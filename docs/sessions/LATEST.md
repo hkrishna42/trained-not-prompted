@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-21T20:41:58Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
-Tasks: 2/70 done. Ledger: 45 events.
+== LAB BRIEF 2026-12-21T20:45:06Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
+Tasks: 2/70 done. Ledger: 47 events.
 In flight:
   T0.1 [blocked] lead: Verify the bootstrap Hari did by hand -- BLOCKED: Acceptance needs a private git remote; none exists (git remote: 0). Waiting on Hari, Q-009. Other pa
   T0.3 [review] run-operator: Toolchain and one-command checks
@@ -15,6 +15,7 @@ Last handover (2026-12-21T20:41:57Z by lead):
   NEXT: Read test-engineer's T0.3a and T0.3 verdicts. Expected fix either way: Makefile lint/test should call 'uv run --locked' so make check fails on a stale lock (run-operator's doubt 1; lead owns the Makefile per D-0001). Apply fixes, commit, send the same reviewer back with docs/review_responses/<task>-round1.md, then close T0.3a/T0.3 with ./h task done <id> --actor lead. Then G0 (T0.6) once T0.1 unbl
   RISKS: G0 and all of Phase 1 wait on Hari's remote (Q-009) and Q-013. Ponytail 4.9.0 is unreviewed (Q-011). Session runs with permissions bypassed; hooks and deny rules still fire (T0.2 audit) but Hari has not recorded the choice. No project tests exist yet, so make test passes on pytest exit 5.
 Reviews not yet passed:
+  task:T0.3 test-engineer: revise (docs/reviews/task-T0.3__test-engineer__r1.md)
   task:T0.3a test-engineer: revise (docs/reviews/task-T0.3a__test-engineer__r1.md)
 Waiting on Hari:
   Q-001 H1 Spend caps. policy.json currently holds placeholders, not estimates: model API 600 USD, GPU 150 USD, GPU at most 0.60 USD/hour and 12 hours per machine. Acce

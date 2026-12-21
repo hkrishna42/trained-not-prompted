@@ -21,17 +21,27 @@ required-version = ">=0.11"
 [tool.ruff]
 # The harness (./h runs it on the system python3) and vendored skills are protected: nobody here may
 # fix them, so they are not linted. force-exclude keeps them out even when a path is passed directly.
+# Every entry starts with "./" so it matches only the top-level folder: a bare name such as "data"
+# would also skip src/<pkg>/data/ or tests/sim/data/ (T0.3a review r1).
 extend-exclude = [
-    ".claude",
-    "tools",
-    "tests/harness",
-    "harness",
-    "results",
-    "data",
-    "paper/generated",
+    "./.claude",
+    "./tools",
+    "./tests/harness",
+    "./harness",
+    "./results",
+    "./data",
+    "./paper/generated",
 ]
 force-exclude = true
 
 [tool.ruff.lint]
 # Defaults plus bugbear (B) and NumPy (NPY002 flags the global np.random state, which breaks seeding).
 extend-select = ["B", "NPY"]
+
+[tool.pytest.ini_options]
+# Bare `uv run pytest` matches `make test`: project tests only. The harness self-tests run under the
+# system python3 via `make test-harness`. --ignore is an exact path (relative to the directory pytest
+# runs from, the repository root), unlike norecursedirs, which matches a name at any depth and would
+# replace pytest's default list.
+testpaths = ["tests"]
+addopts = "--ignore=tests/harness"

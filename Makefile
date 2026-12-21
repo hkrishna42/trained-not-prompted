@@ -5,10 +5,10 @@ include harness.mk
 check: lint test h-check   ## everything that must pass before a commit is called done
 
 lint:            ## ruff over the whole repo; protected and vendored paths are excluded in pyproject.toml (D-0001)
-	uv run ruff check .
+	uv run --locked ruff check .
 
 test:            ## every project test folder; pytest exit 5 ("no tests collected") is the only non-zero code let through
-	@uv run pytest -q tests --ignore=tests/harness; s=$$?; [ $$s -eq 5 ] && echo "test: no project tests yet" && exit 0; exit $$s
+	@uv run --locked pytest -q tests --ignore=tests/harness; s=$$?; [ $$s -eq 5 ] && echo "test: no project tests yet" && exit 0; exit $$s
 
 data:            ## T2.1 fills this in: fetch the public data set and verify it against the manifest
 	@echo "data: defined in T2.1" && ./h data verify
