@@ -1,17 +1,17 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-21T21:54:25Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
-Tasks: 4/70 done. Ledger: 56 events.
+== LAB BRIEF 2026-12-21T22:14:47Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
+Tasks: 4/70 done. Ledger: 68 events.
 In flight:
   T0.1 [blocked] lead: Verify the bootstrap Hari did by hand -- BLOCKED: Acceptance needs a private git remote; none exists (git remote: 0). Waiting on Hari, Q-009. Other pa
   T0.5 [in_progress] lead: Put Hari's open decisions H1 to H10 on the record
 Ready to start (dependencies met):
   none
-Last handover (2026-12-21T20:51:05Z by lead):
-  Phase 0 is done except T0.1. Done and reviewed: T0.2 (integrity-auditor pass), T0.3 (test-engineer pass r2), T0.3a (test-engineer pass r2), T0.4 (no reviewer). ./h check 15/15 PASS. ./h task ready is empty: T0.6 (G0) depends only on T0.1, which is blocked on a private git remote (Q-009). T0.5 stays in progress until Hari answers Q-001..Q-010. T2.2 obligations recorded in two ledger notes (D-0004 exit-5 removal in the merge; tests/conftest.py collect_ignore; T2.2 tests land on a worktree branch, merged to main only with T2.3 passing).
-  NEXT: When Hari has pushed to a private remote: (1) ./h task start T0.1 --actor lead (it is blocked; start re-opens it), confirm git remote -v and the push; (2) dispatch run-operator to rerun the fresh-clone make check from the remote URL, as promised in docs/review_responses/T0.3-round1.md; (3) write docs/review_packages/T0.1.md, request integrity-auditor's review, close T0.1; (4) T0.6: write the G0 pa
-  RISKS: Lab is idle until Hari acts (Q-009). Q-013 (lead write scope, bypass mode unrecorded) is likely to come up at the G0 review. Ponytail 4.9.0 unreviewed (Q-011). code_dirty ignores Makefile/tests (Q-012, before T3.7).
+Last handover (2026-12-21T22:14:47Z by lead):
+  Hari accepted the PLAN.md section 9 defaults for H1-H10 in chat (2026-12-21) and deferred the git remote. Recorded as D-0005..D-0014 (task T0.5, needs-hari), each naming the sub-choice the default leaves open and when it is needed. ./h check 15/15 PASS. Q-001..Q-010 are still open in the ledger because ./h question answer accepts only --actor hari; T0.5 stays in progress until Hari answers them from his own terminal. T0.1 still blocked on the remote (Q-009/D-0013).
+  NEXT: (1) When Hari's signed answers to Q-001..Q-010 are in the ledger, close T0.5: ./h task done T0.5 --actor lead --evidence citing D-0005..D-0014 and the answer events. (2) When the remote is pushed, follow the previous handover: restart T0.1, run-operator reruns the fresh-clone make check from the remote URL, integrity-auditor reviews T0.1, then G0 (T0.6), then T1.1-T1.4 in parallel. (3) Carry the o
+  RISKS: Open sub-choices due later: H5 employer-policy check and affiliation before G1; H2 providers and keys before T4.3; H10 store before T3.4; H4 licence before G7. Q-011..Q-013 unchanged; Q-013 likely at G0.
 Waiting on Hari:
   Q-001 H1 Spend caps. policy.json currently holds placeholders, not estimates: model API 600 USD, GPU 150 USD, GPU at most 0.60 USD/hour and 12 hours per machine. Acce
   Q-002 H2 Prompted-arm models. Default: the current flagship from two or three providers, chosen at G1, with exact model IDs frozen at T4.4. Which providers do you wan
