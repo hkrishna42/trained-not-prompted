@@ -1,22 +1,18 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-21T20:45:06Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
-Tasks: 2/70 done. Ledger: 47 events.
+== LAB BRIEF 2026-12-21T20:50:12Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
+Tasks: 3/70 done. Ledger: 52 events.
 In flight:
   T0.1 [blocked] lead: Verify the bootstrap Hari did by hand -- BLOCKED: Acceptance needs a private git remote; none exists (git remote: 0). Waiting on Hari, Q-009. Other pa
   T0.3 [review] run-operator: Toolchain and one-command checks
   T0.5 [in_progress] lead: Put Hari's open decisions H1 to H10 on the record
-  T0.3a [review] sim-engineer: Project packaging: pyproject.toml, uv.lock, ruff config
 Ready to start (dependencies met):
   none
-Last handover (2026-12-21T20:41:57Z by lead):
-  Phase 0 status. Done: T0.4 (vast.ai read-only: account OK, 2 SSH keys, 12 offers 0.11-0.34 USD/h under the 0.6 cap, no secrets in logs; no reviewer), T0.2 (guardrails; integrity-auditor pass r1, reproduced make test-harness from a fresh clone, refusals matched to transcript; closed by lead). In review with test-engineer (agents running): T0.3a packaging (pyproject.toml ==3.12.*, ruff 0.17.8, pytest 9.2.0, uv.lock 8 pkgs; .python-version 3.12.13 written by lead because the guard refused sim-engineer; D-0003) and T0.3 toolchain (run-operator: fresh clone of d1f9011 passes make check; planted lint error and failing test both make it fail). Lead probed the guard live on docs/TASKS.md: refused (l
-  NEXT: Read test-engineer's T0.3a and T0.3 verdicts. Expected fix either way: Makefile lint/test should call 'uv run --locked' so make check fails on a stale lock (run-operator's doubt 1; lead owns the Makefile per D-0001). Apply fixes, commit, send the same reviewer back with docs/review_responses/<task>-round1.md, then close T0.3a/T0.3 with ./h task done <id> --actor lead. Then G0 (T0.6) once T0.1 unbl
-  RISKS: G0 and all of Phase 1 wait on Hari's remote (Q-009) and Q-013. Ponytail 4.9.0 is unreviewed (Q-011). Session runs with permissions bypassed; hooks and deny rules still fire (T0.2 audit) but Hari has not recorded the choice. No project tests exist yet, so make test passes on pytest exit 5.
-Reviews not yet passed:
-  task:T0.3 test-engineer: revise (docs/reviews/task-T0.3__test-engineer__r1.md)
-  task:T0.3a test-engineer: revise (docs/reviews/task-T0.3a__test-engineer__r1.md)
+Last handover (2026-12-21T20:50:12Z by lead):
+  Phase 0: T0.2, T0.3a, T0.4 done (T0.2 integrity-auditor pass r1; T0.3a test-engineer pass r2). Round-1 fixes at c32e67d: Makefile lint/test use uv run --locked (lead probe: lock drift makes make lint exit 2, uv.lock unchanged); ruff excludes anchored with ./ (sim-engineer probe: nested data/tools/results folders now linted, top-level protected folders still excluded); pytest settings ignore tests/harness; D-0004 removes the exit-5 no-tests pass at T2.2. T0.3 (run-operator verification) is in round-2 review with test-engineer, agent running. T0.1 blocked on the remote (Q-009); T0.5 waits on Hari's answers Q-001..Q-010. Open for Hari: Q-011 plugin drift, Q-012 code_dirty paths, Q-013 lead writ
+  NEXT: Read test-engineer's T0.3 round-2 verdict (docs/reviews/task-T0.3__test-engineer__r2.md). If pass: ./h task done T0.3 --actor lead. Then G0 (T0.6) waits only on T0.1: when Hari pushes a remote, ask run-operator to rerun the fresh-clone make check from the remote URL, unblock and close T0.1 with integrity-auditor's review, then request G0.
+  RISKS: T2.2 must carry two obligations (ledger note): remove the exit-5 mapping (D-0004) and add tests/conftest.py collect_ignore. Guard over-blocks commands that mention protected folder names even in scratch copies (harmless). Session runs with permissions bypassed, not yet recorded by Hari (Q-013).
 Waiting on Hari:
   Q-001 H1 Spend caps. policy.json currently holds placeholders, not estimates: model API 600 USD, GPU 150 USD, GPU at most 0.60 USD/hour and 12 hours per machine. Acce
   Q-002 H2 Prompted-arm models. Default: the current flagship from two or three providers, chosen at G1, with exact model IDs frozen at T4.4. Which providers do you wan
