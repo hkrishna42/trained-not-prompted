@@ -1,0 +1,63 @@
+{
+ "project": "trained-not-prompted",
+ "title": "Trained, Not Prompted: reinforcement learning for long-horizon retail operations (working title)",
+ "actors": {
+  "lead": "build", "hari": "human",
+  "literature-scout": "build", "protocol-author": "build", "calibration-analyst": "build", "sim-engineer": "build",
+  "baseline-engineer": "build", "rl-engineer": "build", "llm-engineer": "build", "run-operator": "build",
+  "test-engineer": "build", "stats-analyst": "build", "paper-writer": "build",
+  "prof-advisor": "board", "prof-rl": "board", "prof-or": "board", "prof-stats": "board",
+  "integrity-auditor": "board", "red-team": "board",
+  "external-reviewer-rl": "board", "external-reviewer-or": "board", "external-reviewer-agents": "board"
+ },
+ "board": ["prof-advisor", "prof-rl", "prof-or", "prof-stats", "integrity-auditor", "red-team",
+           "external-reviewer-rl", "external-reviewer-or", "external-reviewer-agents"],
+ "board_can_execute": ["integrity-auditor", "red-team"],
+ "phases": [
+  {"id": "0", "name": "Bootstrap", "gate": "G0"},
+  {"id": "1", "name": "Proposal and pre-registration", "gate": "G1"},
+  {"id": "2", "name": "Simulator and calibration", "gate": "G2"},
+  {"id": "3", "name": "Classical and RL arms", "gate": "G3"},
+  {"id": "4", "name": "LLM arms", "gate": "G4"},
+  {"id": "5", "name": "Small-model fine-tuning on vast.ai (stretch)", "gate": "G5"},
+  {"id": "6", "name": "Transfer study", "gate": "G6"},
+  {"id": "7", "name": "Paper and reproducibility", "gate": "G7"},
+  {"id": "8", "name": "Release", "gate": "G8"}
+ ],
+ "budget_caps_usd": {"api": 600, "gpu": 150},
+ "gpu_max_hourly_usd": 0.6,
+ "gpu_max_hours_per_instance": 12,
+ "code_paths": ["src", "experiments", "analysis", "configs", "scripts", "pyproject.toml", "uv.lock"],
+ "official_requires_freezes": ["protocol", "sim", "test-worlds"],
+ "test_worlds_require_gate": "G2",
+ "max_test_campaigns_per_arm": 1,
+ "llm_arm_prefixes": ["llm-"],
+ "blob_bytes": 20000000,
+ "handover_after_events": 6,
+ "check_cache_seconds": 120,
+ "scan_paths": ["src", "experiments", "analysis", "scripts", "configs", "paper"],
+ "scan_exempt": ["paper/generated/*", "paper/generated/*/*", "paper/templates/*", "paper/templates/*/*", "paper/numbers_allowlist.tsv"],
+ "number_lint_exempt": ["preamble.tex", "macros.tex"],
+ "protected_write": [
+  "results/", "paper/generated/", "harness/ledger/", "harness/status.html", "harness/state.json", "harness/tasks.json",
+  "docs/sessions/", "docs/TASKS.md", "docs/decisions/", "docs/reviews/", "data/raw/"
+ ],
+ "harness_paths": [
+  "h", "harness.mk", "tools/harness.py", "tools/hguard.py", "tools/status_template.html", "tools/vast.sh",
+  "harness/policy.json", "harness/gates.json", ".claude/settings.json", ".claude/agents/", ".claude/skills/",
+  "tests/harness/", "CLAUDE.md", "docs/INTEGRITY.md", "docs/REVIEW_BOARD.md"
+ ],
+ "write_scopes": {
+  "literature-scout": ["docs/", "paper/refs.bib"],
+  "protocol-author": ["docs/", "configs/protocol/"],
+  "calibration-analyst": ["src/", "scripts/", "configs/", "docs/", "analysis/", "data/derived/", "data/simulated/", "tests/"],
+  "sim-engineer": ["src/", "configs/", "docs/", "scripts/", "pyproject.toml", "uv.lock"],
+  "baseline-engineer": ["src/", "configs/", "experiments/", "docs/"],
+  "rl-engineer": ["src/", "configs/", "experiments/", "docs/", "ops/"],
+  "llm-engineer": ["src/", "configs/", "experiments/", "docs/", "prompts/"],
+  "run-operator": ["ops/", "scripts/ops/", "docs/ops/"],
+  "test-engineer": ["tests/", "docs/"],
+  "stats-analyst": ["analysis/", "docs/"],
+  "paper-writer": ["paper/", "docs/paper/"]
+ }
+}

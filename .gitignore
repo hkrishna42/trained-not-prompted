@@ -1,0 +1,23 @@
+# harness working files (derived; the ledger itself IS committed)
+harness/state.json
+harness/.session.json
+harness/.checks.json
+harness/ledger/.lock
+# never commit raw third-party data; the manifest in the ledger records what it was
+data/raw/*
+!data/raw/.gitkeep
+# large artefacts are hashed in the ledger and stored off-repo (see docs/HARNESS.md)
+results/*/blobs/
+*.safetensors
+*.pt
+*.ckpt
+# scratch space: nothing here can ever be cited
+scratch/
+ops/incoming/
+# usual
+__pycache__/
+.venv/
+.env
+.env.*
+*.pyc
+.DS_Store

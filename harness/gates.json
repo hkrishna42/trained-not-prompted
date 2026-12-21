@@ -1,0 +1,13 @@
+{
+ "gates": [
+  {"id": "G0", "phase": "0", "title": "Harness ready", "reviewers": ["integrity-auditor"], "after": []},
+  {"id": "G1", "phase": "1", "title": "Proposal defence and pre-registration", "reviewers": ["prof-advisor", "prof-rl", "prof-or", "prof-stats", "integrity-auditor"], "after": ["G0"], "human": true},
+  {"id": "G2", "phase": "2", "title": "Simulator and calibration freeze", "reviewers": ["prof-or", "prof-stats", "red-team", "integrity-auditor"], "after": ["G1"]},
+  {"id": "G3", "phase": "3", "title": "Classical and RL results", "reviewers": ["prof-rl", "prof-or", "prof-stats", "integrity-auditor"], "after": ["G2"]},
+  {"id": "G4", "phase": "4", "title": "LLM-arm results", "reviewers": ["prof-rl", "prof-advisor", "integrity-auditor"], "after": ["G2"]},
+  {"id": "G5", "phase": "5", "title": "Small-model fine-tuning results (stretch)", "reviewers": ["prof-rl", "integrity-auditor"], "after": ["G4"], "human": true, "optional": true},
+  {"id": "G6", "phase": "6", "title": "Transfer study", "reviewers": ["prof-stats", "prof-or", "prof-rl"], "after": ["G3"]},
+  {"id": "G7", "phase": "7", "title": "Paper and reproducibility", "reviewers": ["prof-advisor", "external-reviewer-rl", "external-reviewer-or", "external-reviewer-agents", "integrity-auditor"], "after": ["G3", "G4", "G6"]},
+  {"id": "G8", "phase": "8", "title": "Release sign-off", "reviewers": ["integrity-auditor"], "after": ["G7"], "human": true}
+ ]
+}
