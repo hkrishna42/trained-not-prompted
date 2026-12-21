@@ -954,6 +954,18 @@
    "accept": "Hari, not an agent, submits to arXiv and RLJ and makes the repository public; the lead records what was submitted and where.",
    "review": [],
    "needs_gate": "G8"
+  },
+  {
+   "id": "T0.3a",
+   "phase": "0",
+   "title": "Project packaging: pyproject.toml, uv.lock, ruff config",
+   "owner": "sim-engineer",
+   "deps": [],
+   "accept": "pyproject.toml (requires-python, dev group with ruff and pytest) and uv.lock pin every dependency; .python-version pins the interpreter; ruff configured to lint project code and to exclude protected harness and vendored files; 'uv sync' then 'make lint' passes on the main checkout.",
+   "review": [
+    "test-engineer"
+   ],
+   "gate": "G0"
   }
  ]
 }

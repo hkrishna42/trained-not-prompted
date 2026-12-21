@@ -4,11 +4,11 @@ include harness.mk
 .PHONY: check test lint data reproduce-tier1 paper
 check: lint test h-check   ## everything that must pass before a commit is called done
 
-lint:
-	@if [ -d src ]; then uv run ruff check src tests experiments analysis 2>/dev/null || echo "lint: configure ruff in T0.3"; else echo "lint: no code yet"; fi
+lint:            ## ruff over the whole repo; protected and vendored paths are excluded in pyproject.toml (D-0001)
+	uv run ruff check .
 
-test:
-	@if [ -d tests/sim ] || [ -d tests/agents ]; then uv run pytest -q tests --ignore=tests/harness; else echo "test: no project tests yet"; fi
+test:            ## every project test folder; pytest exit 5 ("no tests collected") is the only non-zero code let through
+	@uv run pytest -q tests --ignore=tests/harness; s=$$?; [ $$s -eq 5 ] && echo "test: no project tests yet" && exit 0; exit $$s
 
 data:            ## T2.1 fills this in: fetch the public data set and verify it against the manifest
 	@echo "data: defined in T2.1" && ./h data verify
