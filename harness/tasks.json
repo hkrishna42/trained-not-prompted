@@ -1002,6 +1002,18 @@
     "integrity-auditor"
    ],
    "gate": "G1"
+  },
+  {
+   "id": "T0.9",
+   "phase": "0",
+   "title": "Decide what the run record's python field records",
+   "owner": "hari",
+   "deps": [],
+   "accept": "Hari decides, in a signed answer or decision, whether a run record's python field records the interpreter that ran ./h or the interpreter that ran the command; tools/harness.py and docs/HARNESS.md say the same; until then every registered-run script prints sys.version and sys.executable at start.",
+   "review": [
+    "integrity-auditor"
+   ],
+   "gate": "G1"
   }
  ]
 }

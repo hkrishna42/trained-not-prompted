@@ -122,9 +122,17 @@ signing. Hari's change is commit 086fe21, pushed.
    - At each gate the auditor checks hari events against the transcripts.
    - Before G1 the harness changes so a hari signature needs a passphrase-protected SSH key. That is
      task T0.8, owned by Hari, gate G1, reviewed by you.
-   - Since then Hari has signed only at his own prompts: Terminal tab 0 and the session's `!`
-     prompt. Q-018's answer and the Q-017 kit approval each appear twice. Both pairs are identical,
-     as two lead notes record.
+   - *Corrected after G0 round 2.* Since then Hari has signed four events, seq 136 to 139
+     (23:44:42Z to 23:44:51Z):
+     - seq 136: answer to Q-018
+     - seq 137: kit approval for Q-017
+     - seq 138: answer to Q-017
+     - seq 139: answer to Q-018, the same text again
+   - They match, one for one and in order, the four `!` commands that reached the lead's session
+     later.
+   - The lead's earlier wording here, and its notes seq 145, 150 and 151, counted those late
+     deliveries as more signings. They were not. Its note seq 141 named where each came from
+     without checking. The lead's correction note withdraws all of that.
 10. **Guard limit seen in the second run.** The credential-dump rule (a bare `env`) does not look
     inside a quoted `bash -c` argument, so `env | grep -c '^VIRTUAL_ENV='` ran inside a registered
     run. Only a count was printed. Disclosed here because "guardrails proven" is this gate's claim.
