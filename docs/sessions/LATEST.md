@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-22T03:31:03Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
-Tasks: 5/70 done. Ledger: 88 events.
+== LAB BRIEF 2026-12-22T03:42:44Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
+Tasks: 5/70 done. Ledger: 89 events.
 In flight:
   T0.1 [blocked] lead: Verify the bootstrap Hari did by hand -- BLOCKED: Acceptance needs a private git remote; none exists. Hari accepted the H9 default (Q-009 answered, D-
 Ready to start (dependencies met):
