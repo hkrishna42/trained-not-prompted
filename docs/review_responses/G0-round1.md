@@ -80,8 +80,15 @@ signing. Hari's change is commit 086fe21, pushed.
      - On another machine, nothing records or refuses a different version there.
      - The harness is stdlib-only and tested on both versions, but the hooks' interpreter is not
        pinned.
-   - run-operator is making a registered smoke run: a fresh clone from the GitHub URL plus `make
-     check`. It will show the pinned `./h` from a clean clone. Its run ID will be added here.
+   - run-operator's registered smoke run R-20261222-225055-3e4886 cloned from the GitHub URL at
+     1b2c9ad, a descendant of 086fe21. The clone's `h` is pinned, `make check` exits 0, and the run
+     record says python 3.12.13, not dirty.
+   - That run also found a side effect of the pin, now Q-017. `uv run` activates the main
+     checkout's `.venv` for the harness, and `./h run exec` passes `VIRTUAL_ENV` and the `.venv/bin`
+     PATH entry on to every run. So that run is not a clean-environment test either: the clone's
+     `./h` ran on the main `.venv`'s 3.12.13.
+   - The tested fix is for `h` to exec the interpreter that `uv python find --system 3.12.13`
+     returns. It waits on Hari. run-operator repeats the run after the fix.
 4. **Run-record `python` field.** Under the pin it records the `./h` interpreter, 3.12.13, which is
    also the project's interpreter. Hari's Q-016 answer leaves open, until before T3.x, whether it
    should record the command's own interpreter. The lead's commitment stands until then: run
@@ -93,3 +100,15 @@ signing. Hari's change is commit 086fe21, pushed.
      names 885e02b. 086fe21 and 1b2c9ad were pushed after the signature.
    - gitleaks ran on each pushed range first: no leaks.
    - Q-015(c): Hari has the authority to leave the ComplyChip identifiers public.
+7. **T0.1 passed round 2** (`docs/reviews/task-T0.1__integrity-auditor__r2.md`) and is closed.
+8. **The auditor's T0.1 r2 major finding for this gate: who can sign as hari.**
+   - The guard catches `--actor hari` only in command text, and the key can be read by every
+     process of Hari's user. A script can therefore sign as hari, and C1 cannot tell who did.
+   - Answered so far:
+     - D-0022: the lead no longer writes files that run hari-signed commands. The Q-017 script edits
+       and checks only, and prints the two commands for Hari to paste.
+     - Q-018 (blocks T0.6) asks Hari to choose. (a) Accept the gap with controls: he types or
+       pastes every hari command, and the auditor checks hari events against the transcripts at each
+       gate. (b) A harness change, such as hari events signed with a passphrase-protected SSH key
+       and verified against a public key in the repository. (c) Both, with (b) before G1.
+   - D-0020's "reversible" is corrected in a lead note.
