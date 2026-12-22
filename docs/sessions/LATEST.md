@@ -1,10 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-22T23:50:27Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
-Tasks: 6/73 done. Ledger: 151 events.
-In flight:
-  T0.1b [review] lead: Push main to the private remote and block force pushes
+== LAB BRIEF 2026-12-22T23:51:36Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
+Tasks: 7/73 done. Ledger: 154 events.
 Ready to start (dependencies met):
   T0.6 lead               Request the G0 review and pass the gate
   T0.7 lead               Settle plugin drift (Q-011)
