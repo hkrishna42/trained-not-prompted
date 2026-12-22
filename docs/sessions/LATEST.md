@@ -1,16 +1,16 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-22T23:51:36Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
-Tasks: 7/73 done. Ledger: 154 events.
+== LAB BRIEF 2026-12-22T23:52:31Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
+Tasks: 7/73 done. Ledger: 155 events.
 Ready to start (dependencies met):
   T0.6 lead               Request the G0 review and pass the gate
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
-Last handover (2026-12-22T22:55:53Z by lead):
-  T0.1 passed integrity-auditor round 2 (docs/reviews/task-T0.1__integrity-auditor__r2.md) and is closed. run-operator's registered run R-20261222-225055-3e4886: fresh clone from the GitHub URL at 1b2c9ad, make check exit 0, run record python 3.12.13, not dirty. It also found a side effect of the Q-016 pin: uv run activates the main .venv, so ./h and every registered run inherit VIRTUAL_ENV and .venv/bin on PATH. Fix tested in a throwaway clone (h execs the interpreter that uv python find --system 3.12.13 returns: no VIRTUAL_ENV, PATH unchanged, 0.07 s, exit 2 if missing, ./h check 15/15): Q-017, with docs/review_responses/hari-q017-2026-12-22.sh, which edits and checks only and prints the sig
-  NEXT: Hari: run hari-q017-2026-12-22.sh, paste its two printed commands, answer Q-018. Then: commit and push; run-operator repeats the fresh-clone registered run with a clean environment (show VIRTUAL_ENV unset inside the run and the clone's ./h interpreter); write docs/review_packages/T0.1b.md citing both runs; ./h task done T0.1b, review request, dispatch integrity-auditor (gate G1). Then request G0 r
-  RISKS: G0 r2 may still find the hooks' and make test-harness's interpreter unpinned (disclosed). Q-018 (b) is real harness work that only Hari can approve. Registered runs made before the Q-017 fix inherit the main .venv; only R-20261222-225055-3e4886 so far.
+Last handover (2026-12-22T23:52:31Z by lead):
+  T0.1b passed integrity-auditor r1 (docs/reviews/task-T0.1b__integrity-auditor__r1.md) and is closed, commit 9ba1bfa pinned. Evidence: ruleset 30185323; registered fresh-clone runs R-20261222-225055-3e4886 (inherited the main .venv) and R-20261222-234634-ab3ed6 (clean environment, exit 0); the auditor reproduced make check in its own clone. Hari's Q-017 fix and Q-018 (c) answers are signed; Q-018 has three identical answers and Q-017 and its kit approval two each, all noted as duplicates. T0.8 (hari signatures via a passphrase-protected SSH key, owner hari, gate G1) added. Commitment: from G1 on, every gate package re-reads ruleset 30185323. G0 round 2 is with an integrity-auditor (background
+  NEXT: When the G0 r2 verdict arrives: if pass, ./h gate pass G0 --actor lead, close T0.6 with --commit, then dispatch T1.1, T1.2, T1.3 (literature-scout) and T1.4 (calibration-analyst) in parallel, with briefs per lab-dispatch (T1.1/T1.2 append to paper/refs.bib only with Edit after re-reading; T1.3 covers D-0010 venue facts and D-0012 names; T1.4 follows D-0007 and lab-calibration; no code in data/deri
+  RISKS: G0 r2 may still object to the hooks and make test-harness running on unpinned system python3, to the guard's quoted bash -c limit, or to the signature gap that Hari accepted (Q-018). T0.8 is real harness work only Hari can approve, due before G1.
 Reviews not yet passed:
   gate:G0 integrity-auditor: revise (docs/reviews/gate-G0__integrity-auditor__r1.md)
 Waiting on Hari:
