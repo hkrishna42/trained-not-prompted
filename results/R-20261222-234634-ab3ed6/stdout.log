@@ -1,0 +1,45 @@
+== inherited: env | grep -c ^VIRTUAL_ENV= : 0
+== inherited: first PATH entry: /Users/hari/.nebius/bin
+== tmpdir: /private/tmp/claude-501/s/266707906230/scratchpad/t01b-run2-zXy5rK (entries before clone: 0)
+== start 2026-12-22T23:46:34Z
+Cloning into 'repo'...
+== origin url: https://github.com/hkrishna42/trained-not-prompted.git
+== clone HEAD: b4e1df609f48bb1cc07f1edf10346f15d1f4e90c
+== clone HEAD commit: b4e1df6 2026-12-22T18:45:39-05:00 harness: Hari's Q-017 fix (h execs uv's Python 3.12.13 directly), kit re-approved; Q-017 and Q-018 answered; T0.8 added
+== git ls-remote origin refs/heads/main:
+b4e1df609f48bb1cc07f1edf10346f15d1f4e90c	refs/heads/main
+== last two lines of clone h:
+py=$(uv python find --system 3.12.13) || { echo "h: Python 3.12.13 not found; run: uv python install 3.12.13" >&2; exit 2; }
+exec "$py" "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/tools/harness.py" "$@"
+== uv: uv 0.11.12 (Homebrew 2026-05-08 aarch64-apple-darwin); cache dir: /Users/hari/.cache/uv
+== interpreter the clone h execs (uv python find --system 3.12.13, in the clone):
+/Users/hari/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/bin/python3.12
+== uv python find exit: 0
+== make check:
+uv run --locked ruff check .
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+Installed 6 packages in 45ms
+All checks passed!
+
+no tests ran in 0.00s
+test: no project tests yet
+./h check
+PASS C1-ledger          141 events, chain intact, signed
+PASS C0-harness         harness, hooks, agents and rules are as Hari last approved them
+PASS C2-decisions       22 files on record, unchanged since filing
+PASS C3-reviews         8 files on record, unchanged since filing
+PASS C4-runs            2 runs on record, outputs unchanged
+PASS C5-data            0 data files registered and unchanged
+PASS C6-freezes         0 freezes in force, files unchanged
+PASS C7-claims          0 claims registered, each traced to citable runs
+PASS C8-paper-numbers   no hand-typed result numbers in the paper
+PASS C9-citations       0 bibliography entries checked against the source
+PASS C10-tasks          6 completed tasks with evidence and independent review
+PASS C11-gates          0 passed gates with every required signature
+PASS C12-budget         spend is within the caps
+PASS C13-tripwires      no untriaged fabrication tripwires
+PASS C14-test-seal      test worlds were used only by registered official evaluations
+== make check exit: 0
+== git status --porcelain lines after make check: 0
+== end 2026-12-22T23:46:37Z

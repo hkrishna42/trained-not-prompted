@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-22T23:45:39Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
-Tasks: 6/73 done. Ledger: 141 events.
+== LAB BRIEF 2026-12-22T23:47:23Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
+Tasks: 6/73 done. Ledger: 145 events.
 In flight:
   T0.1b [in_progress] lead: Push main to the private remote and block force pushes
 Ready to start (dependencies met):

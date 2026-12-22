@@ -87,8 +87,12 @@ signing. Hari's change is commit 086fe21, pushed.
      checkout's `.venv` for the harness, and `./h run exec` passes `VIRTUAL_ENV` and the `.venv/bin`
      PATH entry on to every run. So that run is not a clean-environment test either: the clone's
      `./h` ran on the main `.venv`'s 3.12.13.
-   - The tested fix is for `h` to exec the interpreter that `uv python find --system 3.12.13`
-     returns. It waits on Hari. run-operator repeats the run after the fix.
+   - Fixed. Hari answered Q-017 and re-approved the kit: `h` now execs the interpreter that
+     `uv python find --system 3.12.13` returns. Commit b4e1df6.
+   - run-operator's second run, R-20261222-234634-ab3ed6, is a fresh clone of b4e1df6 from the
+     GitHub URL. Inside the run there is no `VIRTUAL_ENV` and PATH is unchanged. The clone's `h`
+     resolves to uv's managed CPython 3.12.13, not a venv, and `make check` exits 0. Run record:
+     python 3.12.13, not dirty.
 4. **Run-record `python` field.** Under the pin it records the `./h` interpreter, 3.12.13, which is
    also the project's interpreter. Hari's Q-016 answer leaves open, until before T3.x, whether it
    should record the command's own interpreter. The lead's commitment stands until then: run
@@ -112,3 +116,16 @@ signing. Hari's change is commit 086fe21, pushed.
        gate. (b) A harness change, such as hari events signed with a passphrase-protected SSH key
        and verified against a public key in the repository. (c) Both, with (b) before G1.
    - D-0020's "reversible" is corrected in a lead note.
+9. **Q-018 answered: (c).** Hari accepts the signature gap for now, with these controls:
+   - He types or pastes every `--actor hari` command.
+   - No agent writes a file that runs one (D-0022).
+   - At each gate the auditor checks hari events against the transcripts.
+   - Before G1 the harness changes so a hari signature needs a passphrase-protected SSH key. That is
+     task T0.8, owned by Hari, gate G1, reviewed by you.
+   - Since then Hari has signed only at his own prompts: Terminal tab 0 and the session's `!`
+     prompt. Q-018's answer and the Q-017 kit approval each appear twice. Both pairs are identical,
+     as two lead notes record.
+10. **Guard limit seen in the second run.** The credential-dump rule (a bare `env`) does not look
+    inside a quoted `bash -c` argument, so `env | grep -c '^VIRTUAL_ENV='` ran inside a registered
+    run. Only a count was printed. Disclosed here because "guardrails proven" is this gate's claim.
+    The guard is a speed bump by design, and the ledger and audits are the detection layer.
