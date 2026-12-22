@@ -966,6 +966,18 @@
     "test-engineer"
    ],
    "gate": "G0"
+  },
+  {
+   "id": "T0.1b",
+   "phase": "0",
+   "title": "Push main to the private remote and block force pushes",
+   "owner": "lead",
+   "deps": [],
+   "accept": "git ls-remote origin shows main at the local main commit; force pushes to main are refused by the host (branch protection or a ruleset), or a decision records why the host cannot and what replaces it; run-operator reruns the fresh-clone make check from the remote URL, as promised in docs/review_responses/T0.3-round1.md, and it exits 0.",
+   "review": [
+    "integrity-auditor"
+   ],
+   "gate": "G1"
   }
  ]
 }

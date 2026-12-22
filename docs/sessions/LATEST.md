@@ -1,12 +1,12 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-22T03:42:44Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
-Tasks: 5/70 done. Ledger: 89 events.
+== LAB BRIEF 2026-12-22T03:52:07Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
+Tasks: 5/71 done. Ledger: 95 events.
 In flight:
-  T0.1 [blocked] lead: Verify the bootstrap Hari did by hand -- BLOCKED: Acceptance needs a private git remote; none exists. Hari accepted the H9 default (Q-009 answered, D-
+  T0.1 [review] lead: Verify the bootstrap Hari did by hand
 Ready to start (dependencies met):
-  none
+  T0.1b lead               Push main to the private remote and block force pushes
 Last handover (2026-12-22T03:30:02Z by lead):
   Hari answered four open sub-choices in chat (2026-12-21); recorded as D-0015 (H2: prompted arms through OpenRouter, key from OPENROUTER_API_KEY, openrouter/free never used, llm-engineer must verify provider pinning and per-call logging), D-0016 (H4: Apache-2.0, files added before G7; lead picked because Hari said either works), D-0017 (H5: employer restriction cleared on Hari's word; affiliation still open), D-0018 (H10: new dedicated GCS bucket in project charged-thought-483401-j6; never ComplyChip's compliance-test-v1, which holds customer documents under SOC 2/GDPR, nor its service-account key). Each supersedes D-0006/8/9/14. Checked: OPENROUTER_API_KEY not set in the agents' shell; gclou
   NEXT: Still waiting for Hari to push main to a private remote (T0.1). Then follow the earlier handover's steps to G0 and T1.1-T1.4. Put D-0015 into the T4.1/T4.3 briefs and D-0018 into the T3.4 brief (bucket created only with Hari's go-ahead).
