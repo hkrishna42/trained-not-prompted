@@ -978,6 +978,18 @@
     "integrity-auditor"
    ],
    "gate": "G1"
+  },
+  {
+   "id": "T0.7",
+   "phase": "0",
+   "title": "Settle plugin drift (Q-011)",
+   "owner": "lead",
+   "deps": [],
+   "accept": "Hari has answered Q-011; project-scope ponytail is the version docs/SKILLS.md reviewed, or a decision records a review of the installed version; user-scope superpowers duplicates and double-shot-latte are disabled for this project, or a decision says why they stay.",
+   "review": [
+    "integrity-auditor"
+   ],
+   "gate": "G1"
   }
  ]
 }
