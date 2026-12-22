@@ -7,7 +7,8 @@ hand, once. After that the lead agent runs the work and you answer questions and
 ## Before you begin
 
 - Claude Code, current release (the agent files use fields added up to v2.1.271). Check with `claude --version`.
-- Python 3.10 or later, git, `uv`, and Node (ponytail's hooks need it).
+- `uv` (it runs `./h` on Python 3.12.13), a system `python3` 3.9 or later (it runs the hooks), git,
+  and Node (ponytail's hooks need it).
 - The vast.ai CLI already configured on this machine, as you have it.
 - API keys for the model providers you want in the prompted arms, exported in your shell. Never put
   them in the repository.

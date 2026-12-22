@@ -48,6 +48,7 @@
   "tests/harness/", "CLAUDE.md", "docs/INTEGRITY.md", "docs/REVIEW_BOARD.md"
  ],
  "write_scopes": {
+  "lead": ["docs/", "PLAN.md", "README.md", "Makefile", ".python-version"],
   "literature-scout": ["docs/", "paper/refs.bib"],
   "protocol-author": ["docs/", "configs/protocol/"],
   "calibration-analyst": ["src/", "scripts/", "configs/", "docs/", "analysis/", "data/derived/", "data/simulated/", "tests/"],

@@ -83,6 +83,7 @@ def guard_write(inp, agent, pol):
         block(f"{rel} is frozen. Changing it after results exist needs a recorded decision and a board review: "
               "./h decision add ... then ./h freeze lift <name> --decision D-xxxx (lead only). Every official run made under the freeze must then be rerun.")
     scopes = pol.get("write_scopes", {})
+    agent = agent or ("" if MAINT else "lead")  # the main session has no agent name: it is the lead
     if agent in scopes and not matches(rel, scopes[agent]):
         block(f"{agent} may write only under: {', '.join(scopes[agent])}. Hand {rel} to the agent that owns it, through the lead.")
 
