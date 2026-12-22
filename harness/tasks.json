@@ -990,6 +990,18 @@
     "integrity-auditor"
    ],
    "gate": "G1"
+  },
+  {
+   "id": "T0.8",
+   "phase": "0",
+   "title": "Hari's signatures need a passphrase-protected SSH key",
+   "owner": "hari",
+   "deps": [],
+   "accept": "./h records an --actor hari event only with a signature made by Hari's passphrase-protected SSH key (ssh-keygen -Y sign, passphrase typed at a terminal, never stored); ./h check verifies every hari event made after the change against the public key committed in the repository (ssh-keygen -Y verify) and FAILs on one that does not verify; make test-harness includes a forged hari event and a valid one; Hari re-approves the kit.",
+   "review": [
+    "integrity-auditor"
+   ],
+   "gate": "G1"
   }
  ]
 }
