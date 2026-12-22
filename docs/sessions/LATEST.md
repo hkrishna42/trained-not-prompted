@@ -1,17 +1,17 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-22T03:59:07Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
-Tasks: 5/72 done. Ledger: 112 events.
+== LAB BRIEF 2026-12-22T13:23:16Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
+Tasks: 5/72 done. Ledger: 114 events.
 In flight:
   T0.1 [blocked] lead: Verify the bootstrap Hari did by hand -- BLOCKED: Integrity-auditor r1 says revise. Waiting on Hari's signed answer to Q-014 (confirm D-0020: public o
   T0.1b [in_progress] lead: Push main to the private remote and block force pushes
 Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
-Last handover (2026-12-22T03:59:07Z by lead):
-  Reviews round 1: T0.1 revise (docs/reviews/task-T0.1__integrity-auditor__r1.md), G0 revise (docs/reviews/gate-G0__integrity-auditor__r1.md). run-operator's fresh-clone make check from the GitHub URL exited 0 at 654612b (two run-operator notes; uv cache was local; ./h ran on python3 3.9.10). Hari's own terminal output showed he ran git push -u origin main (6c98c95); recorded in a lead note. Filed Q-014 (confirm D-0020, blocks T0.1), Q-015 (push go-ahead, confirm D-0015..D-0019, ComplyChip identifiers; blocks T0.6), Q-016 (harness interpreter 3.9.10 vs pin; run-record python field; blocks T0.6). D-0021 moves Q-011 off T0.1 to new task T0.7 (gate G1). The lead stopped pushing (note) until Q-015
-  NEXT: Everything critical waits on Hari: Q-013, Q-014, Q-015, Q-016 (signed, from his terminal). When answered: if Q-015(a) allows, git push; ./h task start T0.1, resubmit with commit, SendMessage the same T0.1 auditor (or dispatch integrity-auditor with docs/review_responses/T0.1-round1.md); submit T0.1b with a package; then G0 round 2 with docs/review_responses/G0-round1.md; on pass, gate pass G0, clo
-  RISKS: Lab fully blocked on Hari. Public history already holds Hari's email and ComplyChip identifiers. Local main is ahead of origin (no push until Q-015).
+Last handover (2026-12-22T13:23:16Z by lead):
+  Hari approved Q-013..Q-016 in chat (verbatim in a lead note: 'Let the auditor know I approve them all'); unsigned. On that approval of Q-015(a) the lead resumed pushing: 885e02b pushed after gitleaks on the unpushed range (1 commit, no leaks). Found that hguard.py applies write scopes by agent_type, which the main session lacks, so Q-013's proposed lead scope alone would not bind it. Prepared docs/review_responses/hari-approvals-2026-12-22.sh for Hari: edits h (uv Python 3.12.13), policy.json (lead scope), hguard.py (main session is the lead outside maintenance mode), START_HERE.md (requirement line); checks before signing (guard probes, make test-harness, tests under 3.12.13); then kit appr
+  NEXT: Hari runs the script (his terminal, or ! in the session). Then: ./h brief to confirm the answers; git diff to confirm the four edits; commit and push. Dispatch run-operator: registered smoke run of a fresh clone from the GitHub URL plus make check at that commit (T0.1b evidence; also shows the pinned ./h from a clean clone). Write docs/review_packages/T0.1b.md. Add the signed answers to docs/revie
+  RISKS: Answers are drafted by the lead in Hari's voice; he may change them. Q-015(c) asserts Hari's authority over ComplyChip identifiers. After the edit the main session's Write/Edit is limited to docs/, PLAN.md, README.md, Makefile, .python-version; Bash writes are not scope-checked (by design). Hooks re
 Reviews not yet passed:
   gate:G0 integrity-auditor: revise (docs/reviews/gate-G0__integrity-auditor__r1.md)
   task:T0.1 integrity-auditor: revise (docs/reviews/task-T0.1__integrity-auditor__r1.md)
