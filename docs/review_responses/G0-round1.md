@@ -39,3 +39,57 @@ answers and T0.1 has passed its own review.
 
 4. See "Run record python field" above.
 5. Will do.
+
+## Update, 2026-12-22, after Hari's signed answers
+
+Hari answered Q-013 to Q-016 under his own signature and re-approved the kit. These are the ledger
+events signed by hari after seq 78. The lead drafted the text in
+`docs/review_responses/hari-approvals-2026-12-22.sh`; Hari ran it in his own terminal. The script's
+first two steps are the edits and the checks, and step 3 signs. If a check fails, it stops before
+signing. Hari's change is commit 086fe21, pushed.
+
+1. **T0.1.** Resubmitted for its round-2 review at 1b2c9ad, after Q-014 and Q-015 were signed. Its
+   passing review, if it comes, is what this gate needs; G0 is not resubmitted on the lead's word.
+2. **Q-013, answered.**
+   - `harness/policy.json` gives the lead a write scope: `docs/`, `PLAN.md`, `README.md`,
+     `Makefile`, `.python-version`.
+   - The lead found a gap in its own proposal. The guard matches scopes against `agent_type`, which
+     the main session does not send, so the scope alone would not have bound it. Hari's change adds
+     one line to `tools/hguard.py`: outside maintenance mode, a session without an agent name is
+     treated as the lead.
+   - Checks:
+     - Hari's run: guard probes ("main session refused src/, allowed docs/"), then `make
+       test-harness` (26 and 1 OK) before he signed.
+     - A live probe from this session: a Write to `src/` was refused with the scope message. It is
+       in a lead note.
+   - Bypass mode: Hari's signed note says he runs the main session with permissions bypassed on
+     purpose.
+   - Still open: Bash writes are not scope-checked, for any agent. The guard was built that way, and
+     it is the same for every scope.
+3. **Q-016, answered: (a), for `./h` only.**
+   - `h` now runs `uv run --no-project --python 3.12.13 python tools/harness.py`. Kit re-approved.
+   - The hooks in `.claude/settings.json` (guard and harness hooks) stay on the system `python3`, on
+     purpose. `uv` is only in `/opt/homebrew/bin` here. A hook started with a short PATH would not
+     find it, and the guard would then fail open. `python3` also resolves from `/usr/bin`.
+   - `START_HERE.md` now says what each part needs.
+   - The harness tests passed on 3.9.10 (`make test-harness`) and on 3.12.13 (same files run with
+     uv) in Hari's terminal before he signed.
+   - Still open:
+     - `make test-harness` (harness.mk) and the hooks still run on whatever `python3` is first on
+       PATH.
+     - On another machine, nothing records or refuses a different version there.
+     - The harness is stdlib-only and tested on both versions, but the hooks' interpreter is not
+       pinned.
+   - run-operator is making a registered smoke run: a fresh clone from the GitHub URL plus `make
+     check`. It will show the pinned `./h` from a clean clone. Its run ID will be added here.
+4. **Run-record `python` field.** Under the pin it records the `./h` interpreter, 3.12.13, which is
+   also the project's interpreter. Hari's Q-016 answer leaves open, until before T3.x, whether it
+   should record the command's own interpreter. The lead's commitment stands until then: run
+   scripts print `sys.version` and `sys.executable`.
+5. **D-0015 to D-0020.** Confirmed by Hari: Q-014 confirms D-0020, and Q-015(b) confirms D-0015 to
+   D-0019.
+6. **Publishing.** Q-015(a): the lead may push without asking each time.
+   - The lead pushed 885e02b and 2dd2f45 on Hari's chat approval, before his signature. Q-015(a)
+     names 885e02b. 086fe21 and 1b2c9ad were pushed after the signature.
+   - gitleaks ran on each pushed range first: no leaks.
+   - Q-015(c): Hari has the authority to leave the ComplyChip identifiers public.
