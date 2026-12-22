@@ -1,10 +1,10 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-22T22:49:12Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
-Tasks: 5/72 done. Ledger: 120 events.
+== LAB BRIEF 2026-12-22T22:50:27Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
+Tasks: 5/72 done. Ledger: 123 events.
 In flight:
-  T0.1 [blocked] lead: Verify the bootstrap Hari did by hand -- BLOCKED: Integrity-auditor r1 says revise. Waiting on Hari's signed answer to Q-014 (confirm D-0020: public o
+  T0.1 [review] lead: Verify the bootstrap Hari did by hand
   T0.1b [in_progress] lead: Push main to the private remote and block force pushes
 Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
@@ -13,8 +13,8 @@ Last handover (2026-12-22T13:23:16Z by lead):
   NEXT: Hari runs the script (his terminal, or ! in the session). Then: ./h brief to confirm the answers; git diff to confirm the four edits; commit and push. Dispatch run-operator: registered smoke run of a fresh clone from the GitHub URL plus make check at that commit (T0.1b evidence; also shows the pinned ./h from a clean clone). Write docs/review_packages/T0.1b.md. Add the signed answers to docs/revie
   RISKS: Answers are drafted by the lead in Hari's voice; he may change them. Q-015(c) asserts Hari's authority over ComplyChip identifiers. After the edit the main session's Write/Edit is limited to docs/, PLAN.md, README.md, Makefile, .python-version; Bash writes are not scope-checked (by design). Hooks re
 Reviews not yet passed:
-  task:T0.1 integrity-auditor: revise (docs/reviews/task-T0.1__integrity-auditor__r1.md)
   gate:G0 integrity-auditor: revise (docs/reviews/gate-G0__integrity-auditor__r1.md)
+  task:T0.1 integrity-auditor: revise (docs/reviews/task-T0.1__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
