@@ -1,6 +1,6 @@
 # Research protocol (pre-registration)
 
-**Status: v1.3, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
+**Status: v1.3.1, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
 2026 (UTC).
 
 - Revised after T1.5's review rounds 1 and 2 (`docs/review_responses/T1.5-round1.md` and
@@ -230,14 +230,15 @@ episodes (env_spec P01, P02).
 This protocol adopts the spec's decisions where they touch the experiment:
 
 - D-0046, which superseded D-0031 (accounting, truncation at day 180, no day index or episode length
-  observed), D-0045 (margins tied to elasticities) and D-0047 (fixed SKU positions);
+  observed);
+- D-0047 (fixed SKU positions);
 - D-0032 option (c) (shifts change true values from the first prehistory day; section 8.3 explains why
   option (b) is not needed);
 - D-0033 (**no cash floor**; section 5.3);
 - D-0034 (the per-SKU fallback, which section 9.4 completes with call-level rules);
 - D-0035 (independent SKUs);
-- D-0070, which superseded D-0065 and D-0069 (the Lerner rule in full, the elasticity sources and the
-  draw);
+- D-0070, which superseded D-0045, D-0065 and D-0069 (margins tied to elasticities, the Lerner rule
+  in full, the elasticity sources and the draw);
 - D-0036 (labels at G1, values at G2).
 
 Section 16 lists the points where env_spec must still change to match this protocol. They are resolved
@@ -286,8 +287,8 @@ backwards from the last day:
 - `T` = 1,941 is the history length the guide states (memo sec. 3). T2.1 confirms it. If the data
   differ, the rule is applied to the real `T`.
 - `R_ref` = 26 weeks is env_spec's regular-price window (P08). Each window needs `R_ref` weeks of real
-  prices before it, for the list price, and a 28-day prehistory, which `R_ref` covers (env_spec
-  section 18). The M5 window 86-265 fails this, so M5 has six train windows.
+  prices before it, for the list price (env_spec P12), and a 28-day prehistory (env_spec section 8),
+  which `R_ref` covers. The M5 window 86-265 fails this, so M5 has six train windows.
 - The 28-day gaps keep the dev and test conditions (trend level, season) from sitting next to the
   periods they are compared with.
 
@@ -301,8 +302,8 @@ fit, price variation or sales in a test window:
 2. **Listed throughout:** the item has a price record in every week that overlaps the span from
    `7 R_ref` days before the earliest train window to day `T` (M5: days 84 to 1,941), in every store
    except the reserve. This covers every window and the `R_ref` weeks before it, which env_spec needs
-   for the list price (section 18). For test stores only the presence of a price record is read, never
-   sales.
+   for the list price (P12) and the prehistory (section 8). For test stores only the presence of a
+   price record is read, never sales.
 3. **Sold often enough:** on the train windows of the six train-and-dev stores, pooled, at least 10% of
    item-store-days have non-zero sales.
 4. **Strata:** rank the eligible items by total unit sales over those train windows and stores, and
@@ -721,7 +722,7 @@ episode. The field names below are binding. Each value is an aggregate of env_sp
 
 | Group | Fields |
 |---|---|
-| identity | `arm`, `run_id`, `campaign`, `world_id`, `world_family` (train, dev, test or shift), `shift_family` and `shift_level` (null if not shifted), `variant` (the S9 parameter ID and value under env_spec 12.1; null if none), `eval_seed`, `train_seed` (null unless the arm is trained), `privileged` (true only for `oracle` and `hindsight`) |
+| identity | `arm`, `run_id`, `campaign`, `world_id`, `world_family` (train, dev, test or shift), `shift_family` and `shift_level` (null if not shifted), `variant` (the S9 parameter ID and value under env_spec 12.1; null if none), `eval_seed`, `train_seed` (null unless the arm is trained), `privileged` (true only for `oracle`, `oracle-list` and `hindsight`) |
 | outcome | `days_run` (always 180), `pricing_regime` (free or constrained, env_spec P47), `profit` (`J`), `revenue`, `cogs`, `spoilage_cost`, `disposal_cost`, `holding_cost`, `order_cost`, `lost_sales_penalty`, `terminal_adjustment`, `purchase_cost`, each as env_spec 14.3 defines it. The code asserts env_spec 14.3's profit identity, cash identity and the link between them |
 | operations | `demand_units` (true demand, capped as env_spec 5.2 says), `sales_units`, `lost_units`, `sku_days`, `stockout_sku_days` (SKU-days with `lost_units > 0`), `received_units`, `spoiled_units`, `price_change_sku_days` (SKU-days whose price index differs from the day before; day 0 is compared with the prehistory's list price), `above_list_sku_days` (SKU-days priced above list), `median_sku_price_changes_per_week` (each SKU's price-change days divided by its weeks, then the median over SKUs), `peak_stock_value` and `mean_stock_value` (end-of-day on-hand at true unit cost, summed over SKUs; the maximum and the mean over days) |
 | validity | `price_clips`, `order_clips` (SKU-days clipped, env_spec section 6), `fallback_days_parse`, `fallback_days_refusal`, `fallback_days_timeout`, `fallback_days_transport`, `fallback_days_exception`, `fallback_sku_fields` (section 9.4), `notes_truncations` |
@@ -741,7 +742,8 @@ descriptive. Every other metric is secondary and is labelled so.
 
 ### 5.3 No cash floor; episodes do not end early
 
-- There is no cash floor (D-0033, adopted by D-0038). Every episode runs 180 days and is truncated,
+- There is no cash floor (D-0033, adopted by D-0059, which superseded D-0038). Every episode runs 180
+  days and is truncated,
   never terminated. There is no survival rate.
 - **Why.** A floor would make the primary metric partly a survival score. It would couple days
   through cash, which the base-stock and planning arms do not model. And it would put cash in the
@@ -1165,11 +1167,18 @@ the levels (D-0043). Each level is given in the spec's own factor, and each fami
   - **Elasticity.** Under env_spec 5.2's rule, list price is each SKU's static optimum at its
     nominal elasticity. Any `s_b` other than 1 moves that optimum off list in the direction of the
     shift, by how much env_spec 5.2's table shows. So every level of this family changes the best
-    price, wherever the grid and the SKU's allowed range let it move. The unit-elasticity point
-    `|β| = 1`, where raising the price stops costing revenue, lies inside the range only for SKUs
-    whose world elasticity `|β|` is at most 3. Under env_spec 5.2 those are the SKUs with book margins
-    of at least one third. Band-edge SKUs (P27), which sit at the band's ends with `r = 1`, all reach a
-    magnitude below 1 at the outermost down level (env_spec 5.2 gives their values).
+    price, wherever the grid and the SKU's allowed range let it move. This holds for every SKU.
+  - **The unit-elasticity point holds only for some SKUs.** `|β| = 1` is where raising the price stops
+    costing revenue. It lies inside the range, at the outermost down level `s_b = 1/3`, only for SKUs
+    whose world elasticity `|β| = b̂ · r` is at most 3:
+    - **At `r = 1`,** `|β| = b̂ = 1/g` under env_spec 5.2, so this means a book margin of at least one
+      third. For drawn SKUs (`r ≠ 1`) the link to the margin is only approximate.
+    - **Inelastic-edge and wrong-sign SKUs** sit at `1/g_hi` with `r = 1`. At P30's defaults they reach
+      a magnitude below 1 at the outermost down level (2.22/3 and 2.86/3). At the end of P30's range
+      a non-perishable inelastic edge may not (3.33/3).
+    - **Elastic-edge SKUs** sit at `1/g_lo` and never reach it (4.00/3 and 6.67/3 at P30's defaults).
+    - The design does not rely on every SKU crossing unit elasticity. It relies on the point above:
+      every level moves the best price.
   - **Unit cost:** `s_c = 3/7` puts the true unit cost above the list price for any gross margin below
     30% (env_spec P30 sets the margins).
   - **Demand level:** halving mean demand makes slow sellers sparse enough that case packs and the
@@ -2081,7 +2090,7 @@ cites the other and does not restate its values.
 | env_spec | Used here for |
 |---|---|
 | section 5.1, inverse-CDF coupling, and section 13, seeds | paired comparisons on the same shocks (0, 7.2); independence of pairs (7.2) |
-| section 5.2, margins tied to elasticities (D-0045); elasticity sources; the draw: one truncation per SKU through a shared department score, loaded by the fitted item-department correlation (D-0070, which superseded D-0065, D-0069 and D-0052) | 3.5, 8.1, 8.2 |
+| section 5.2, margins tied to elasticities, elasticity sources and the Lerner rule in full (D-0070, which superseded D-0045); the draw: one truncation per SKU through a shared department score, loaded by the fitted item-department correlation (D-0070, which superseded D-0065, D-0069 and D-0052) | 3.5, 8.1, 8.2 |
 | section 11, item 5: the calendar date is observable (D-0053) | 4.7 |
 | section 7 and 14.3, reward, accounting and the episode totals (D-0046) | 5.1 |
 | section 9, truncation, and D-0033, no cash floor | 5.3 |
@@ -2095,7 +2104,8 @@ cites the other and does not restate its values.
 
 ### 16.2 Changes made in env_spec round 1
 
-S1 to S6 of v1 are done in env_spec round 1 (env_spec response P11):
+S1 to S6 of v1 were done in env_spec round 1 (env_spec response P11). This is a record of that round;
+later spec rounds have since rewritten some of these sections, section 18 among them.
 
 - 15.4 cites protocol 8.1 and gives no levels;
 - 12 pipeline bins and 61 age bins;
