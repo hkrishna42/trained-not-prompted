@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T02:45:49Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 12/74 done. Ledger: 341 events.
+== LAB BRIEF 2026-12-23T02:46:28Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 12/74 done. Ledger: 342 events.
 In flight:
   T1.5 [review] protocol-author: Finish the research protocol
   T1.6 [review] sim-engineer: Write the environment specification
@@ -11,10 +11,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T02:40:33Z by lead):
-  T1.5 returned: docs/RESEARCH_PROTOCOL.md (1,204 lines, no TBD or placeholders), D-0037..D-0042 and D-0044 (D-0042 and D-0044 need Hari: the language-model arms). H1 is primary (PPO vs each prompted model); H3 keeps RQ2 as worded, marked answered, with the narrower question as secondary set S2. RQ3 has 28 graded levels and 5 outcome categories with fixed sentences. Section 13 covers reporting if PPO loses. Committed 63211df; review package docs/review_packages/T1.5.md; prof-stats and prof-rl dispatched separately. The protocol's requests to the spec (section 16.2, S1-S6) were forwarded to sim-engineer, who is fixing T1.6 after prof-or r1 revise. Lead note: T3.6 needs T3.3 as a dependency (enf
-  NEXT: When prof-stats and prof-rl file, read both before answering, then send the combined findings to protocol-author (resume) with a response file. When sim-engineer returns T1.6, commit by name and send the same prof-or back. When T1.5 and T1.6 both pass, run T1.7 office hours with prof-advisor (agenda: RQ2 wording, H1 vs H2 as primary, the title Q-021, what to cut first). Push only through scratchpa
-  RISKS: The protocol and the spec must converge, and further rounds are likely. H1 primary with at most 24 test pairs is weakly powered. Q-020 may force an amendment to protocol section 3.
+Last handover (2026-12-23T02:46:28Z by lead):
+  T1.5 r1: both reviewers say revise. prof-stats B1: the seed-within-world bootstrap undercovers at 1 or 2 seeds per world (language-model subset). prof-stats B2: A_0 is defined two ways (H4 vs C2.1). prof-rl B1: the flatness rule's signed difference passes a collapsing seed. prof-rl B2: no fresh arm per test episode, so state can carry over. Plus majors, including H1 budget parity (30 vs 8 attempts). Both reports went to protocol-author (resumed), with docs/review_responses/T1.5-round1.md to write. The H1-vs-H2-primary question is held for T1.7. sim-engineer is still revising T1.6 (D-0045..D-0051 filed, uncommitted). Committed 17272dc.
+  NEXT: When protocol-author returns, commit docs/RESEARCH_PROTOCOL.md, the response and new decisions by name, then send the same prof-stats and prof-rl back (SendMessage each). When sim-engineer returns, commit docs/env_spec.md, the response and D-0045..D-0051 by name, then send the same prof-or back. Then T1.7. Push only through scratchpad pushcheck.sh.
+  RISKS: Several rounds are likely before the protocol and the spec converge. B1's coverage figures are analytic. H1 power is low.
 Reviews not yet passed:
   task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r1.md)
   task:T1.5 prof-rl: revise (docs/reviews/task-T1.5__prof-rl__r1.md)
