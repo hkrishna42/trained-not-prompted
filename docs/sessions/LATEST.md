@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T03:37:48Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 13/74 done. Ledger: 405 events.
+== LAB BRIEF 2026-12-23T03:38:49Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 13/74 done. Ledger: 406 events.
 In flight:
   T1.6 [review] sim-engineer: Write the environment specification
 Ready to start (dependencies met):
@@ -14,8 +14,6 @@ Last handover (2026-12-23T03:37:48Z by sim-engineer):
   T1.6 round 6: fixed prof-or r5 B7 with D-0070 (supersedes D-0069). The copula loading is the fitted item-department correlation, floored at 0, and 0 when the fit gives none. Fixed m16 (clamp bound restated; tail-stable quantile) and m17 (draw order stated; shift and variant worlds use their base world's key). No new mechanism. Response in docs/review_responses/T1.6-round5.md. Evidence in note seq 404, read back from the ledger. Verified: ./h check 15 PASS; ./h scan clean; 48 parameters by regex.
   NEXT: Lead: commit docs/env_spec.md, docs/review_responses/T1.6-round5.md and D-0070 by name. Pass T1 to T3 (and optional T4) to protocol-author. Dispatch prof-or for round 6 with note seq 404.
   RISKS: If T2.4's fit gives no item-department correlation, the draws are independent and the spread label collapses (L25). Protocol v1.2 still cites D-0065 until T1 lands.
-Reviews not yet passed:
-  task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r5.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
