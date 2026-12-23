@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T01:23:36Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 9/74 done. Ledger: 226 events.
+== LAB BRIEF 2026-12-23T01:24:31Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 9/74 done. Ledger: 227 events.
 In flight:
   T1.1 [review] literature-scout: Verify every seed source
   T1.2 [in_progress] literature-scout: Novelty and positioning search
@@ -11,10 +11,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T01:22:24Z by literature-scout):
-  T1.1 submitted for review (status review). Marked every row of docs/RELATED_WORK_SEED.md (Status cells plus a new 'T1.1 verification' section): 20 confirmed, 3 corrected, 2 dropped, 2 not verified; 28 ./h ref add records (25 verified yes, 3 no). All sources fetched 22 Dec 2026 via arXiv API/abs/HTML, GitHub API, Zenodo API, raw pages; numbers checked against named tables and sections. D-0025 sets the verification standard for blocked pages. Two notes filed (RetailBench canonical ID; near misses for T1.2). No commit made, per the lead's instruction.
-  NEXT: integrity-auditor reviews T1.1; after a pass, the lead reruns ./h task done T1.1 and commits. T1.2 should read the near-miss note, especially arXiv 2612.10154 (question 3) and 2612.00913 Sec. 6.6 (question 2).
-  RISKS: RetailBench listing title differs from its v3 printed title; Instacart verified through an Internet Archive copy (D-0025); M5 IJF paper unread (403); SalesBench identity unresolved; Kaggle pages unreadable without sign-in.
+Last handover (2026-12-23T01:24:31Z by lead):
+  T1.1 returned and is in review with integrity-auditor (dispatched): 27 seed sources re-fetched (20 confirmed, 3 corrected, 2 dropped, 2 not verified behind Kaggle sign-in), 28 ./h ref add, D-0025 (archive copies of the same URL count as verified). Committed bf13daf. T1.1's near-miss leads (arXiv 2612.10154, an LLM-written program vs a live agent on vending, plus SabreAgent, StoreBench, 2610.06204, ProsusAI/vending-bench, Retail Merchandise Planning 2612.00913) went to the T1.2 agent. T1.4 r1 was revise (rule 8.B quoted short: its last clause does not limit commercial use of competition code or models). The same calibration-analyst is fixing it and will note for Hari what changes behind Q-020
+  NEXT: Wait for the T1.4 fix from calibration-analyst, then send the same T1.4 auditor back with docs/review_responses/T1.4-round1.md. Wait for the T1.1 verdict and for T1.2, then request a prof-advisor review of T1.2. Commit only finished files by name while agents write. Push only with: bash scratchpad/pushcheck.sh and then git push. If the scratchpad is cleared, rewrite pushcheck.sh: gitleaks git over
+  RISKS: Every commit that touches the status page carries citation keys that gitleaks flags. Q-020, Q-021 and Q-019 are unanswered. Q-020 part 2 will be corrected by calibration-analyst's note.
 Reviews not yet passed:
   task:T1.4 integrity-auditor: revise (docs/reviews/task-T1.4__integrity-auditor__r1.md)
 Waiting on Hari:
