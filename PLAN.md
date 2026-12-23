@@ -34,8 +34,10 @@ paper, and the title changes.
    untrained self and much larger prompted models?
 
 Questions 1 and 3 are the core. A paper with only "RL beats prompting in its own simulator" would be
-unsurprising; questions 2 and 3 are what make it worth reading. Question 4 is optional and can be
-dropped by a recorded decision without weakening the rest.
+unsurprising. What makes it worth reading is question 1's comparison with tuned heuristics (H2, the
+primary hypothesis, D-0071) and question 3. Question 2 was answered as worded by arXiv 2612.10154
+before we started (T1.2), so it is reported as a replication (D-0072). Question 4 is optional and can
+be dropped by a recorded decision without weakening the rest.
 
 ## 3. What gets built
 

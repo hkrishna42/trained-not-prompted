@@ -1,11 +1,10 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T03:40:06Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 14/74 done. Ledger: 409 events.
-In flight:
-  T1.7 [in_progress] lead: Office hours with the advisor
+== LAB BRIEF 2026-12-23T03:44:51Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/74 done. Ledger: 419 events.
 Ready to start (dependencies met):
+  T1.8 lead               Proposal defence: request G1, answer the board, get Hari's signature
   T2.1 calibration-analyst Acquire M5 and register every file
   T2.2 test-engineer      Write the simulator tests first, from the spec
   T2.5 calibration-analyst Source the operating parameters
