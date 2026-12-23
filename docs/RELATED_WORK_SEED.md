@@ -23,7 +23,7 @@ citable.
 | gym-invmgmt, arXiv 2605.11355 | Gymnasium inventory benchmark; a PPO-Transformer reaches about 75% of an oracle, residual RL about 73%. Inventory only, no pricing. | lead; T1.1: **confirmed** (oracle definition added below) | The definition of its oracle; the numbers |
 | "Retail Merchandise Planning using Reinforcement Learning", arXiv 2612.00913 (1 December 2026) | RL agent planning inside a learned world model (neural demand plus an operations simulation) for a specialty apparel e-commerce retailer; reports a margin index of 148 against 100 for a siloed engine; outcomes simulated from live inputs; shadow mode planned. | lead; T1.1: **confirmed** (scope note below: bears on question 2) | How close this is to our question 1; whether language-model agents are compared |
 | Vending-Bench and Vending-Bench 2 (Andon Labs) | Long-horizon language-model agent benchmark running a simulated vending business. | lead; T1.1: **confirmed** (Vending-Bench 2 retired in December 2026; Vending-Bench 3 is current; see below) | Current version, what is released |
-| CoffeeBench, InventoryBench, SalesBench, MABIM, OR-Gym, RetailSynth, Thinkingbox | Names collected while searching; details not retained. One open long-horizon sales environment was noted as reporting a small trained model far ahead of its untrained base; which one was not recorded. | lead; T1.1: CoffeeBench, InventoryBench, MABIM, OR-Gym, RetailSynth, Thinkingbox **confirmed** (identified); SalesBench **dropped** (name ambiguous, no match); the trained-sales-environment note **dropped** (not identified) | Find each; say what it simulates and whether agents are trained in it |
+| CoffeeBench, InventoryBench, SalesBench, MABIM, OR-Gym, RetailSynth, Thinkingbox | Names collected while searching; details not retained. One open long-horizon sales environment was noted as reporting a small trained model far ahead of its untrained base; which one was not recorded. | lead; T1.1: CoffeeBench, InventoryBench, MABIM, OR-Gym, RetailSynth, Thinkingbox **confirmed** (identified); SalesBench and the trained-sales-environment note **confirmed** (round 2: both identified as one source, SalesBench in Hamza-Mos/salesbench-prime; round 1 wrongly dropped both) | Find each; say what it simulates and whether agents are trained in it |
 
 ## Methods and tools
 
@@ -59,9 +59,13 @@ citable.
 
 All sources below were fetched on 22 December 2026: arXiv through its API, abstract page and HTML
 full text; GitHub through the API; other pages as raw HTML. Section, table and figure numbers refer
-to the version named. Counts over the 27 sources the seed names: 20 confirmed, 3 corrected,
-2 dropped, 2 not verified. Two sources not in the seed were added (Vending-Bench 3; the M5
-Competitors' Guide) and one more was recorded as not verified (the M5 results paper in IJF).
+to the version named. Counts, revised in round 2 (22 December 2026, after review r1): the seed
+names 27 entries; they resolve to 26 distinct sources, because the SalesBench name and the note about a
+trained small model in a sales environment are the same work. Per entry: **22 confirmed, 3 corrected,
+0 dropped, 2 not verified**. Round 1 counted 20 confirmed and 2 dropped; both drops were wrong (see
+the SalesBench rows and "Round-2 corrections" below). Two sources not in the seed were added
+(Vending-Bench 3; the M5 Competitors' Guide) and one more was recorded as not verified (the M5 results
+paper in IJF).
 
 ### Closest work
 
@@ -76,8 +80,8 @@ Competitors' Guide) and one more was recorded as not verified (the M5 results pa
 | Vending-Bench 3 (added) | **confirmed** | andonlabs.com/evals/vending-bench-3, the current version (BibTeX 2026): teams of two LLM agents, 366 simulated days, scored on cash plus business value minus debt, scripting allowed under a weekly token budget. Evaluation only; no training; no code release stated. | `andonlabs2026vendingbench3` |
 | CoffeeBench | **confirmed** (identified) | arXiv 2606.16613v2 (13 Nov 2026; Sugiura et al.; accepted to NeurIPS 2026 Evaluations and Datasets Track per the arXiv comment). Coffee supply chain with six LLM coding agents as farmers, roasters and retailers over 90 simulated days; eight models scored as one roaster. No training. Code github.com/SakanaAI/CoffeeBench (Apache-2.0). | `sugiura2026coffeebench` |
 | InventoryBench | **confirmed** (identified) | Introduced in arXiv 2602.12631v2, "AI Agents for Inventory Control: Human-LLM-OR Complementarity" (Baek, Fu, Ma, Peng; 4 May 2026). 1,320 single-product ordering instances, 720 synthetic and 600 from H&M sales (Sec. 4.1); compares OR, prompted LLMs and hybrids, plus a classroom human study. Ordering only, no pricing; no agent training. | `baek2026inventorybench` |
-| SalesBench | **dropped** | The name does not identify one work. Found: (a) Actively AI's SalesBench on vals.ai (8 Dec 2026), 275 single sales tasks such as emails and deal review, not a long-horizon environment; (b) GitHub Hamza-Mos/salesbench and salesbench-prime, a simulated insurance-sales environment on Prime Intellect's verifiers framework with an RL harness, no licence and no reported training result. Neither is a store-operations simulator. Not recorded. | none |
-| "Small trained model far ahead of its untrained base" (open long-horizon sales environment) | **dropped** | Not identified after searching arXiv, GitHub and the web with several phrasings. The nearest match is Thinkingbox (below), where a GRPO-fine-tuned Qwen model passes frontier models, but it is a business-workflow benchmark, not a sales environment. Not recorded. | none |
+| SalesBench | **confirmed** (identified; round 2) | **Source**: the manuscript "SalesBench: A Long-Horizon, Agent-to-Agent Benchmark for Tool-Use Agent Behavior", `paper/salesbench_wab.tex` in github.com/Hamza-Mos/salesbench-prime at commit 48ca6f36a556301038b9f424c1fbe805c2d7530b (30 May 2026), read with `tools/results/prime-eval/summary.json`. **What it is**: an anonymous COLM 2026 submission ("Anonymous authors / Paper under double-blind review", COLM `submission` style). It has no arXiv or other public version (arXiv search for "SalesBench": no results) and is not peer-reviewed as far as can be seen. The repository has no licence (GitHub licence field null; no LICENSE file in the 57-file tree); 171 of its 174 commits are by Hamza Mostafa and 3 by Dennis Lee. **What it simulates**: a seller agent in a deterministic insurance-sales simulator with about 100 generated leads and a time budget, plus a separate buyer LLM with personality archetypes (Sec. "The SalesBench environment"). No store operations, inventory or pricing decisions. **Training**: yes. Qwen3.5-2B is trained with GRPO and LoRA over a four-stage curriculum (2, 4, 8, 20 leads) against the Default buyer only, and evaluated on a held-out 128-seed split at 50 and 100 leads, 64 episodes per cell (Sec. "Setup"; App. "Curriculum and training setup", Table tab:hparams). The name "SalesBench" is also used by four unrelated or earlier works, all examined (search log below): Actively AI's SalesBench, zhaoruizhi/salesbench, blobfishai SalesBench-100, and a 2025 hackathon SalesBench by Jeong, Arif and Mostafa, a predecessor of this repository. This one is the most likely referent of the seed name, because the seed's companion note describes it. **Round 1 said** this repository had "no reported training result". That was wrong: round 1 read only the README, which reports no results, and not the tree. | `mos2026salesbench` (recorded in T1.2, ledger seq 257; see D-0028) |
+| "Small trained model far ahead of its untrained base" (open long-horizon sales environment) | **confirmed** (identified; round 2) | Same source as the SalesBench row. Table tab:matrix (Sec. "Main results"), Default buyer, untrained base against trained agent: per-lead conversion 0.013 against 0.268 at 50 leads and 0.003 against 0.185 at 100 leads; composite reward -0.039 against 0.316, and -0.040 against 0.194. The paper's own words: it "raises per-lead conversion from 1.3% to 26.8% at 50 leads". summary.json holds the same values and a "21x mean at 50 leads to 50x at 100 leads" headline. **Precision**: (1) The paper says the 21x and 50x ratios are inflated by a near-zero baseline (Sec. "Main results"). (2) The untrained base is evaluated only against the Default buyer, so the per-buyer lifts in summary.json divide each buyer's trained rate by the base's Default-buyer rate. (3) There is one training run; the +- values are episode SEM, not training-seed variance (Discussion, "Limitations"). (4) The repo contains a summary with prose notes, not raw evaluation or training logs. (5) In a single-episode sweep of prompted hosted models (App. "Preliminary external-model sweep", Table tab:apisweep), GLM-5.1 (0.508) and Opus 4.7 (0.504) score above the trained 2B model (0.316) at 50 leads; the authors say this is not a controlled comparison. So the claim "far ahead of its untrained base" holds, but nothing here shows the trained model ahead of prompted frontier models. **Round 1 said** "not identified". That was wrong for the reason given in the SalesBench row. | `mos2026salesbench` |
 | MABIM | **confirmed** (identified) | arXiv 2306.07542v1 (13 Jun 2023; Yang et al.). Multi-echelon, multi-SKU replenishment simulator from a retail partner's data; selling price is an input, not an action; trains MARL (IPPO, QTRAN) against base-stock and (s,S). Code github.com/VictorYXL/ReplenishmentEnv (Apache-2.0). | `yang2023mabim` |
 | OR-Gym | **confirmed** (identified) | arXiv 2008.06319v2 (17 Oct 2020; Hubbs et al.). RL library for OR problems including multi-echelon supply-chain inventory (Sec. 5); PPO trained and compared with MILP and heuristics. Code github.com/hubbs5/or-gym (MIT). No journal or conference version confirmed. | `hubbs2020orgym` |
 | RetailSynth | **confirmed** (identified) | arXiv 2312.14095v1 (21 Dec 2023; Xia, Arian, Narayanamoorthy, Mabry). Customer shopping-behaviour simulator calibrated on dunnhumby The Complete Journey; evaluates fixed pricing policies; no agents trained in this paper. Code github.com/RetailMarketingAI/retailsynth (licence not detected by GitHub). RetailBench takes its multinomial-logit choice model from it. | `xia2023retailsynth` |
@@ -111,3 +115,70 @@ Competitors' Guide) and one more was recorded as not verified (the M5 results pa
 | Source | Verdict | What was compared; corrections | Ref key |
 |---|---|---|---|
 | RL Journal and RLC 2027 | **corrected** | The mailing-list post was not available to fetch; its claims were checked at rlj.org and rl-conference.cc instead. Confirmed: rolling submissions through OpenReview, four volumes a year; no separate RLC 2027 call; RLJ papers accepted by 1 May can present; review-stage targets add up to eight weeks and are stated as goals, not guarantees; Nyborg with EWRL on 22 to 25 August. **Corrections**: Providence (Brown University) dates are now set, 9 to 13 August; RLJ submissions are paused for December 2026 and reopen on 1 January 2027. Format, length and the AI-assistance policy are T1.3's. | `rlj-submissions`, `rlc2027` |
+
+### Round-2 corrections (after review r1, 22 December 2026)
+
+- **SalesBench and the trained-sales note.** Round 1 marked both "dropped". Both are now confirmed as
+  one source (rows above; `mos2026salesbench`). The round-1 sentence that Hamza-Mos/salesbench-prime
+  had "no reported training result" was false. It came from reading only the repository's README
+  (5,274 bytes, md5 `6c7dc5ba37a818b3f3dc3c560eca8ab2`, the same file today), not its tree, which holds
+  the manuscript and the results summary. Two GitHub matches round 1 had read but left out of this
+  file (zhaoruizhi/salesbench, blobfishai SalesBench-100) are now covered below.
+- **Weak support in round 1 for three negative statements.** Each statement still stands, now on
+  firmer ground (see "Basis for negative statements"):
+  - RetailBench "no training code": round 1 used a recursive tree listing that GitHub had truncated.
+  - Vending-Bench 2 "none found on GitHub": round 1 queried a wrong organisation name (`andon-labs`).
+  - AutoVend "not released today": round 1 rested on the paper alone.
+
+### Search log for the SalesBench and trained-sales verdicts
+
+All searches were run on 22 December 2026. Times are EST, from saved files where they exist.
+
+| # | Round | Where | Query or action | Result |
+|---|---|---|---|---|
+| 1 | 1 | arXiv API (export.arxiv.org) | `search_query=all:SalesBench` | first call rate-limited; retry (about 20:06) returned 0 entries |
+| 2 | 1 | Web search, standard | `SalesBench long-horizon sales environment LLM agent trained model` | arXiv 2606.15862, 2603.16453, 2608.30730 (E-Commerce Bench), 2607.28956 (MerchantBench), 2604.07054, 2606.18543; vals.ai SalesBench. No trained-sales match |
+| 3 | 1 | vals.ai | opened vals.ai/community/salesbench (20:07) | Actively AI SalesBench: 275 sales tasks, 8 Dec 2026 |
+| 4 | 1 | Web search, extended | `open-source long-horizon sales simulation environment RL-trained small model outperforms base model LLM agent benchmark` | AgentGym-RL, Simia, GenEnv and other general agent-RL papers; no sales environment |
+| 5 | 1 | GitHub (`gh search repos`) | `SalesBench`, limit 15 | 6 repos: Hamza-Mos/salesbench-prime, Hamza-Mos/salesbench, zhaoruizhi/salesbench, blobfishai/sales-agent-simulation, code-with-SHAHRUKH/SalesBenchFE (frontend, not opened), Rohan151992/salesbenchmarkindex-telemetry (telemetry, not opened) |
+| 6 | 1 | arXiv listing search | `SalesBench`; `sales environment reinforcement learning agent` | no results; 5 unrelated results (2602.12520, 2507.16796, 2507.01060, 2411.00515, 2205.15455) |
+| 7 | 1 | GitHub API | READMEs of the first four repos in row 5 (salesbench-prime README saved 20:08) | **README only; trees not listed.** This is where round 1 went wrong |
+| 8 | 1 | Prime Intellect Environments Hub | salesbench/salesbench page | loading shell only |
+| 9 | 1 | Web search, extended | `RL fine-tuned small model long-horizon business simulation benchmark beats base model vending store sales GRPO 2026` | no match; arXiv 2610.06204 (GRPO-trained bargaining sellers) |
+| 10 | 2 | GitHub API | recursive tree of Hamza-Mos/salesbench-prime main (68 entries, 57 files, not truncated); 174 commits | `paper/salesbench_wab.tex` and `tools/results/prime-eval/summary.json` read in full at 20:28 |
+| 11 | 2 | arXiv listing search | `"SalesBench"` (20:29) | no results |
+| 12 | 2 | OpenReview API | `notes/search?term=SalesBench` | 0 results |
+| 13 | 2 | Web search, standard | `"SalesBench" "Agent-to-Agent Benchmark" tool-use agent behavior` | no public preprint; unrelated sales papers (2610.34185, 2610.25461) |
+| 14 | 2 | Web search, standard | `SalesBench COLM 2026 insurance sales seller agent buyer language model GRPO Qwen3.5-2B` | no COLM listing; Kyle Jeong's blog post on a 2025 hackathon SalesBench |
+| 15 | 2 | Web | opened that blog post (20:30) | "SalesBench" by Kyle Jeong, Sameel Arif and Hamza Mostafa, 28 Aug 2025: cold-call life-insurance sales to 100 simulated buyers, prompted models only. The predecessor of the Hamza-Mos repositories |
+| 16 | 2 | GitHub API | recursive trees of zhaoruizhi/salesbench (177, not truncated), blobfishai/sales-agent-simulation (54, not truncated), Hamza-Mos/salesbench (149, not truncated); blobfishai `reports/model-evaluation.json` and `LICENSE` | see the next table |
+
+Other works named SalesBench, examined and not the referent:
+
+| Work | What it is | Training? | Why not the referent |
+|---|---|---|---|
+| Actively AI SalesBench (vals.ai, 8 Dec 2026) | 275 single sales tasks (emails, deal review, meeting preparation, buyer-facing artifacts) | none reported on the page | not an environment; no trained model |
+| zhaoruizhi/salesbench (Aug-Sep 2026, no licence) | multimodal VQA benchmark on marketing short videos (README, in Chinese) | no training files in the 177-entry tree | not a sales environment |
+| blobfishai/sales-agent-simulation, "SalesBench-100" (Aug 2026; LICENSE file text is Apache 2.0, GitHub field NOASSERTION) | 100 deterministic B2B sales and RevOps tool tasks across CRM systems | none. `reports/model-evaluation.json` is one prompted model (gpt-5.6-sol) on one task; README says model scores are withheld | no trained model |
+| Hamza-Mos/salesbench (Jan-Feb 2026, no licence) | earlier version of the same environment, with a `salesbench_prime_rl_harness` folder | harness code only; no results files in the tree | superseded by salesbench-prime, which holds the paper |
+| Hackathon SalesBench (blog, 28 Aug 2025) | life-insurance cold-call simulation, prompted models | no | earlier project of the same lineage; no trained model |
+
+### Basis for negative statements
+
+What was opened to support each "no training", "no code" or "no release" statement. "Full-text
+search" means the HTML of the named arXiv version, searched for train, trained, fine-tun,
+reinforcement, GRPO and PPO, with the abstract and the setup section read.
+
+| Row | Statement | Basis |
+|---|---|---|
+| RetailBench | no newer version adds trained agents; no training code | v3 HTML full-text search, Table 1 and Sec. 8 read; v1 HTML searched. Repo: top-level tree, then each top-level directory listed recursively (round 2). All code directories are complete; only the data folder `paper_data` (run outputs per agent framework) is truncated. No file name contains train, rl, ppo, grpo, sft, finetune or reinforce. `requirements.txt` lists openai, numpy, pandas, matplotlib, scipy and similar, with no training library |
+| AutoVend | no agent is trained; code not released | v2 HTML full-text search (the only hit is the title of a cited paper) and Sec. 4.1 read: five models via one harness with identical prompts. Release: Table 1 caption ("upon publication"); App. C says only calibrated parameters will be released; the HTML has no repository URL; `gh search repos AutoVend` (20 results) has none from these authors (round 2) |
+| Retail Merchandise Planning | no trained policy network; no language-model agents | full text read end to end (HTML v1) |
+| Vending-Bench | no environment release | v1 HTML full-text search for github, release and open source; the only release is the sub-agent extension (AndonLabs/multiagent-inspect) |
+| Vending-Bench 2 | no environment code from Andon Labs | page text searched; round 2: GitHub organisation AndonLabs, all 11 public repos, recursive trees (none truncated), no path containing "vend"; `gh search repos vending-bench` returns only third-party repos |
+| Vending-Bench 3 | evaluation only; no training; no code release | full page text read; no repository link and no training described |
+| CoffeeBench | no training | v2 HTML full-text search (the hits are NeurIPS checklist boilerplate and substring matches such as "support") and setup read |
+| InventoryBench | no agent training | v2 HTML full-text search; RL appears only in related work (Sec. 2.1) and the conclusion's open directions (Sec. 7) |
+| RetailSynth | no agents trained in this paper | v1 HTML full-text search: RL and bandits appear only in the introduction (Sec. 1), related work (Sec. 2) and the references |
+| SalesBench (round 2) | the training result exists | tree, manuscript source and summary.json read (rows 10 and 16 of the search log) |
+| Other SalesBench works | no training | READMEs (round 1) and recursive trees (round 2), as in the table above |
