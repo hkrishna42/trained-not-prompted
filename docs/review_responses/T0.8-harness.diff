@@ -1,0 +1,218 @@
+diff --git a/harness/policy.json b/harness/policy.json
+index 5ac9f8f..bf332a8 100644
+--- a/harness/policy.json
++++ b/harness/policy.json
+@@ -44,7 +44,7 @@
+  ],
+  "harness_paths": [
+   "h", "harness.mk", "tools/harness.py", "tools/hguard.py", "tools/status_template.html", "tools/vast.sh",
+-  "harness/policy.json", "harness/gates.json", ".claude/settings.json", ".claude/agents/", ".claude/skills/",
++  "harness/policy.json", "harness/gates.json", "harness/hari.pub", ".claude/settings.json", ".claude/agents/", ".claude/skills/",
+   "tests/harness/", "CLAUDE.md", "docs/INTEGRITY.md", "docs/REVIEW_BOARD.md"
+  ],
+  "write_scopes": {
+diff --git a/tests/harness/test_harness.py b/tests/harness/test_harness.py
+index d28b9af..ecfaf3e 100644
+--- a/tests/harness/test_harness.py
++++ b/tests/harness/test_harness.py
+@@ -3,6 +3,8 @@
+ Each test builds a throwaway repository, drives the real CLI and the real guard, and checks that
+ honest work goes through while the ordinary ways of faking a result are refused or detected.
+ """
++import atexit
++import hashlib
+ import json
+ import os
+ import shutil
+@@ -13,6 +15,10 @@ import unittest
+ from pathlib import Path
+ 
+ KIT = Path(__file__).resolve().parents[2]
++KEYS = Path(tempfile.mkdtemp(prefix="labkeys-"))  # throwaway SSH keys (T0.8): a stand-in for Hari's, an impostor's, one with a passphrase
++atexit.register(shutil.rmtree, KEYS, True)
++for _name, _pw in (("hari", ""), ("mallory", ""), ("locked", "not-typed-here")):
++    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", _pw, "-C", _name, "-f", str(KEYS / _name)], check=True)
+ REPORT = """## Evidence checked
+ - read src/sim.py lines 1-40 and ran the invariant tests (12 passed)
+ - compared results of run R-x against the config
+@@ -46,7 +52,9 @@ class Lab(unittest.TestCase):
+         (self.root / "src" / "sim.py").write_text("X = 1\n")
+         (self.root / "configs" / "a.yaml").write_text("seed: 1\n")
+         (self.root / "docs" / "protocol.md").write_text("protocol v1\n")
+-        self.env = dict(os.environ, HARNESS_HOME=str(self.root), HARNESS_KEY_FILE=str(self.root / "nokey"))
++        shutil.copy(KEYS / "hari.pub", self.root / "harness" / "hari.pub")  # the stand-in key, never Hari's real one
++        self.env = dict(os.environ, HARNESS_HOME=str(self.root), HARNESS_KEY_FILE=str(self.root / "nokey"),
++                        HARNESS_HARI_SSH_KEY=str(KEYS / "hari"))
+         self.git("init", "-q")
+         self.git("config", "user.email", "t@example.com")
+         self.git("config", "user.name", "t")
+@@ -137,6 +145,39 @@ class Lab(unittest.TestCase):
+         self.ok("kit", "approve", "--actor", "hari", "--reason", "reviewed the diff")
+         self.assertEqual(self.checks()["C0-harness"], "PASS")
+ 
++    def test_hari_events_need_hari_ssh_signature(self):  # T0.8
++        self.ok("note", "--actor", "hari", "signed with the stand-in key")
++        self.assertEqual(self.checks()["C15-hari-sig"], "PASS")
++        # another key cannot sign as hari, and a passphrase-protected key does not open without a terminal
++        self.no("note", "--actor", "hari", "impostor", env=dict(self.env, HARNESS_HARI_SSH_KEY=str(KEYS / "mallory")))
++        r = subprocess.run([sys.executable, str(self.root / "tools" / "harness.py"), "note", "--actor", "hari", "no terminal"],
++                           cwd=self.root, env=dict(self.env, HARNESS_HARI_SSH_KEY=str(KEYS / "locked")), stdin=subprocess.DEVNULL,
++                           capture_output=True, text=True, start_new_session=True)
++        self.assertNotEqual(r.returncode, 0)
++        self.assertIn("incorrect passphrase", r.stderr)
++        # a hari line written straight into the ledger keeps the chain intact, so only C15 can catch it
++        led = self.root / "harness" / "ledger" / "events.jsonl"
++        good = led.read_text()
++        last = json.loads(good.splitlines()[-1])
++        for signed_by in (None, "mallory"):
++            body = {"seq": last["seq"] + 1, "ts": last["ts"], "actor": "hari", "session": last["session"], "type": "note",
++                    "data": {"text": "forged", "task": None, "signer": last["data"]["signer"]}}
++            line = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
++            ev = dict(body, prev=last["hash"], hash=hashlib.sha256((last["hash"] + line).encode()).hexdigest())
++            if signed_by:
++                (self.root / "m").write_text(ev["hash"])
++                subprocess.run(["ssh-keygen", "-Y", "sign", "-f", str(KEYS / signed_by), "-n", "lab-harness", str(self.root / "m")],
++                               check=True, capture_output=True)
++                ev["sshsig"] = (self.root / "m.sig").read_text()
++            led.write_text(good + json.dumps(ev, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n")
++            self.assertEqual(self.checks()["C1-ledger"], "PASS")
++            self.assertEqual(self.checks()["C15-hari-sig"], "FAIL", f"forged hari line signed by {signed_by} passed")
++        # swapping the committed public key breaks every earlier signature
++        led.write_text(good)
++        self.assertEqual(self.checks()["C15-hari-sig"], "PASS")
++        shutil.copy(KEYS / "mallory.pub", self.root / "harness" / "hari.pub")
++        self.assertEqual(self.checks()["C15-hari-sig"], "FAIL")
++
+     # ---------------- tasks, reviews, gates
+     def test_task_needs_evidence_dependencies_and_independent_review(self):
+         self.no("task", "start", "T2", "--actor", "sim-engineer")  # dependency open
+diff --git a/tests/harness/test_plan_walk.py b/tests/harness/test_plan_walk.py
+index 8a871d8..86c71b4 100644
+--- a/tests/harness/test_plan_walk.py
++++ b/tests/harness/test_plan_walk.py
+@@ -25,7 +25,9 @@ class PlanWalk(unittest.TestCase):
+             for d in ("tools", "harness"):
+                 shutil.copytree(KIT / d, root / d, ignore=shutil.ignore_patterns("ledger", "state.json", "status.html", ".*", "__pycache__"))
+             (root / "harness" / "ledger").mkdir()
+-            env = dict(os.environ, HARNESS_HOME=str(root), HARNESS_KEY_FILE=str(root / "nokey"))
++            subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "walk", "-f", str(root / "walkkey")], check=True)
++            shutil.copy(root / "walkkey.pub", root / "harness" / "hari.pub")  # a stand-in for Hari's key (T0.8)
++            env = dict(os.environ, HARNESS_HOME=str(root), HARNESS_KEY_FILE=str(root / "nokey"), HARNESS_HARI_SSH_KEY=str(root / "walkkey"))
+ 
+             def h(*a, stdin=None):
+                 r = subprocess.run([sys.executable, str(root / "tools" / "harness.py"), *a], cwd=root, env=env, input=stdin, capture_output=True, text=True)
+diff --git a/tools/harness.py b/tools/harness.py
+index b790118..d1619f5 100755
+--- a/tools/harness.py
++++ b/tools/harness.py
+@@ -21,6 +21,7 @@ import secrets
+ import shutil
+ import subprocess
+ import sys
++import tempfile
+ import time
+ from pathlib import Path
+ 
+@@ -57,6 +58,8 @@ STATE, STATUS, SESSION = H / "state.json", H / "status.html", H / ".session.json
+ DOCS = ROOT / "docs"
+ RESULTS = ROOT / "results"
+ TEMPLATE = Path(__file__).resolve().parent / "status_template.html"
++HARI_PUB = H / "hari.pub"  # T0.8: Hari's SSH public key. The private key stays in his ~/.ssh, passphrase-protected
++SSH_NS = "lab-harness"
+ 
+ 
+ # ---------------------------------------------------------------- small helpers
+@@ -181,8 +184,14 @@ def append(etype: str, actor: str, data: dict) -> dict:
+         fcntl.flock(lk, fcntl.LOCK_EX)
+         evs = read_events()
+         prev = evs[-1]["hash"] if evs else GENESIS
++        pub = hari_pub() if actor == "hari" else ""
++        if pub:  # T0.8: the key goes into the hashed body, so swapping harness/hari.pub later breaks every earlier signature
++            data = dict(data, signer=pub)
+         body = {"seq": len(evs) + 1, "ts": now(), "actor": actor, "session": session_label(), "type": etype, "data": data}
+         ev = dict(body, prev=prev, hash=event_hash(prev, body))
++        if pub:
++            # ponytail: asks for the passphrase while holding the ledger lock; other writers wait until Hari types it
++            ev["sshsig"] = hari_sign(ev)
+         k = key_bytes()
+         if k:
+             ev["mac"] = hmac.new(k, ev["hash"].encode(), "sha256").hexdigest()
+@@ -193,6 +202,63 @@ def append(etype: str, actor: str, data: dict) -> dict:
+     return ev
+ 
+ 
++def hari_pub() -> str:
++    """'ssh-ed25519 AAAA...' from harness/hari.pub, or '' if there is none (before T0.8)."""
++    try:
++        return " ".join(HARI_PUB.read_text().split()[:2])
++    except OSError:
++        return ""
++
++
++def hari_verify(h: str, sig: str, signer: str) -> bool:
++    """True if sig is a lab-harness SSH signature of h made by the key signer, and signer is the key in harness/hari.pub."""
++    if not (h and sig and signer) or signer != hari_pub():
++        return False
++    with tempfile.TemporaryDirectory() as d:
++        (Path(d) / "signers").write_text(f'hari namespaces="{SSH_NS}" {signer}\n')
++        (Path(d) / "sig").write_text(sig)
++        try:
++            r = subprocess.run(["ssh-keygen", "-Y", "verify", "-f", str(Path(d) / "signers"), "-I", "hari", "-n", SSH_NS,
++                                "-s", str(Path(d) / "sig")], input=h, capture_output=True, text=True, timeout=30)
++        except (OSError, subprocess.TimeoutExpired):
++            return False
++    return r.returncode == 0
++
++
++def hari_sign(ev: dict) -> str:
++    """Hari's SSH signature over the event hash (T0.8). The passphrase is typed at his own terminal every time:
++    ssh-agent and askpass are switched off, and without a terminal (an agent's shell) the key does not open."""
++    key = os.environ.get("HARNESS_HARI_SSH_KEY") or str(Path.home() / ".ssh" / "lab_hari")
++    try:
++        tty = os.open("/dev/tty", os.O_RDWR)
++    except OSError:
++        tty = None
++    note = f"Signing as hari: {describe(ev)}\nType the passphrase only for a command you typed yourself.\n"
++    if tty is None:
++        print(note, file=sys.stderr, end="")
++    else:
++        os.write(tty, note.encode())
++    env = {k: v for k, v in os.environ.items() if k not in ("SSH_AUTH_SOCK", "SSH_ASKPASS", "SSH_ASKPASS_REQUIRE", "DISPLAY")}
++    with tempfile.TemporaryDirectory() as d:
++        msg = Path(d) / "event"
++        msg.write_text(ev["hash"])
++        try:
++            r = subprocess.run(["ssh-keygen", "-Y", "sign", "-f", key, "-n", SSH_NS, str(msg)], env=env, timeout=300,
++                               stdin=subprocess.DEVNULL if tty is None else tty, capture_output=True, text=True)
++        except (OSError, subprocess.TimeoutExpired) as ex:
++            die(f"Hari's SSH signature failed, nothing recorded: {ex}")
++        finally:
++            if tty is not None:
++                os.close(tty)
++        if r.returncode != 0:
++            die(f"Hari's SSH signature failed, nothing recorded ({r.stderr.strip()[-160:]}). "
++                f"hari signs at his own terminal, with the passphrase of {key}")
++        sig = (Path(d) / "event.sig").read_text()
++    if not hari_verify(ev["hash"], sig, ev["data"]["signer"]):
++        die(f"{key} is not the key in harness/{HARI_PUB.name}; nothing recorded")
++    return sig
++
++
+ def need_actor(actor: str, kinds=None, names=None):
+     actors = policy().get("actors", {})
+     if actor not in actors:
+@@ -1090,6 +1156,14 @@ def run_checks(S=None, deep=False) -> list[tuple[str, str, str]]:
+     touched = [r["run_id"] for r in S["runs"].values() if r.get("worlds") == "test" and r["kind"] not in ("official", "analysis")]
+     bad += [f"{x} touched test worlds outside an official run" for x in touched]
+     add(not bad, "C14-test-seal", "test worlds were used only by registered official evaluations" if not bad else "; ".join(bad))
++    # C15 Hari's SSH signatures (T0.8): from his first signed event on, every hari event must verify against harness/hari.pub
++    # ponytail: runs ssh-keygen once per signed hari event on every check; cache verified hashes if that gets slow
++    first = next((i for i, e in enumerate(evs) if e.get("actor") == "hari" and "signer" in (e.get("data") or {})), None)
++    bad = [] if first is None else [str(e.get("seq")) for e in evs[first:] if e.get("actor") == "hari" and not hari_verify(
++        e.get("hash", ""), e.get("sshsig", ""), (e.get("data") or {}).get("signer", ""))]
++    add(not bad, "C15-hari-sig", "no SSH-signed hari event yet" if first is None else
++        f"every hari event from seq {evs[first].get('seq')} on carries a valid signature by the key in harness/hari.pub" if not bad
++        else f"hari events without a valid signature by the key in harness/hari.pub: seq {', '.join(bad[:6])}")
+     return R
+ 
+ 
