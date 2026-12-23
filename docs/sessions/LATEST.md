@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T05:21:19Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/77 done. Ledger: 514 events.
+== LAB BRIEF 2026-12-23T05:21:59Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/77 done. Ledger: 516 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
 Ready to start (dependencies met):
@@ -17,8 +17,8 @@ Last handover (2026-12-23T05:20:03Z by lead):
   NEXT: Commit each round-3 report as it lands. If all five pass: tell Hari the exact steps. T0.8, then T0.7 (Q-011) and T0.9. Accept D-0079 and D-0072 with the new signature. Answer Q-020, Q-021, the models and the venue. Type './h note --actor hari "G1 signs commit <full hash>"'. Run './h gate pass G1 --actor hari'. Then T1.9: ./h freeze add protocol over the protocol and the env spec at that commit; ta
   RISKS: If the documents change again, the reviewers' passes no longer name the signed commit.
 Reviews not yet passed:
-  gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r2.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r2.md)
+  gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r3.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r3.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
