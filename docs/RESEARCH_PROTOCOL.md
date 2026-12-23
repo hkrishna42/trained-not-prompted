@@ -1,6 +1,6 @@
 # Research protocol (pre-registration)
 
-**Status: v1.5.3, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
+**Status: v1.5.4, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
 2026 (UTC).
 
 - Revised after T1.5's review rounds 1 and 2 (`docs/review_responses/T1.5-round1.md` and
@@ -299,7 +299,9 @@ This protocol adopts the spec's decisions where they touch the experiment:
   margins tied to elasticities, the Lerner rule in full, the elasticity sources, the draw, the
   calibration rules of env_spec 5.3, and the margin band's trigger;
 - D-0099, which superseded D-0093 in 5.3's candidate set only (the hurdle form is excluded);
-- D-0100 (the episode record's per-SKU static profit at each grid index, which S13 reads);
+- D-0100 (the episode record's per-SKU static profit at each grid index, which S13 reads; and the
+  sold-out flag set to 1 on a day that opens with no sellable stock, which H*'s estimation days and
+  `pto`'s censoring read);
 - D-0082 (the world loader: a sealed world loads only for a run declaring its family; shifted train
   and dev worlds keep their base family);
 - D-0036 (labels at G1, values at G2).
@@ -917,6 +919,9 @@ triggered by expiring stock (prof-advisor G1 B1; D-0092, as revised by D-0096, D
   parameters `θ` below. This keeps H2's matched budgets.
 
 **Formula-set, per SKU `i`, each day** (the arm computes these; tuning never sets them directly).
+H* runs only on worlds with `H >= 7`, so that its carry-forward rule always has a starting estimate
+(D-0102). Every official world has `H >= 14` (env_spec P04). A small configuration with `H < 7`
+(env_spec 14.6) is not used for H*.
 `L_i` is the SKU's book `lead_time` and `SL_i` its book `shelf_life`, with 0 meaning non-perishable:
 
 | Quantity | Formula |
@@ -924,7 +929,7 @@ triggered by expiring stock (prof-advisor G1 B1; D-0092, as revised by D-0096, D
 | Estimation days | the days, within the last `w` of `sales_hist`, on which `soldout_hist` = 0. A sold-out day is never a demand observation (censoring-aware). Its demand is only known to be at least its sales, and a day that opened with no sellable stock, which env_spec 10 flags as sold out (D-0100), shows zero sales whatever its demand. If fewer than 7 such days remain, the window widens to all `H` days of `sales_hist`, still without sold-out days. If fewer than 7 still remain, `μ̂_i`, `σ̂_i` and `ω_{i,v}` keep, within the episode, their last values computed from at least 7 days. Such values always exist, because at day 0 the prehistory gives `H` in-stock days, at least 14 (env_spec 8, P04). So a long stockout never lowers the estimate (sim-engineer's G1 r3 doubt 3; D-0102). How often each fallback fires is recorded (`estimation_fallbacks_by_class`, 5.1) and reported with the clip rate |
 | Demand rate `μ̂_i` | mean daily sales over the estimation days |
 | Spread `σ̂_i` | their standard deviation, floored at `√μ̂_i` |
-| Weekday factors `ω_{i,v}` | if `θ.weekday` is on: mean sales on weekday `v` over mean sales, on the estimation days; otherwise 1 |
+| Weekday factors `ω_{i,v}` | if `θ.weekday` is on: mean sales on weekday `v` over mean sales, on the estimation days; otherwise 1. Where that is undefined (no estimation day falls on weekday `v`, or mean sales are 0), `ω_{i,v}` keeps its last defined value within the episode, as the estimation-days row carries forward, or is 1 if it has none (D-0102) |
 | Critical ratio `CR_i` | from book values, with `g = 1 - unit_cost/list_price`, `r = holding_rate`, `d = disposal_rate` and `π_L = 0`. If `SL_i` = 0, env_spec 7.1's non-perishable form, `g / (g + r(1-g)/365)`. If `SL_i >= 1`, `g / (g + (1-g)(1+d)/SL_i + r(1-g)/365)`: a unit is written off only if it is still unsold after `SL_i` days, so its write-off cost is spread over them. At `SL_i` = 1 it equals 7.1's one-day form up to a holding term of about 5×10⁻⁴, and it rises towards the non-perishable form as `SL_i` grows, as 7.1 says it must |
 | Lead-time demand | `μ_L = μ̂_i Σ ω` over the next `L_i + 1` days, and `σ_L = σ̂_i √(L_i + 1)` |
 | Reorder point `s_i` | `μ_L + (z(CR_i) + Δz[c]) · σ_L`, with `z` the standard normal quantile. The reorder point carries the lead-time protection, as in any (s,S) policy (prof-or G1 r3 B4; D-0098) |
@@ -1058,8 +1063,14 @@ runs exist, and the no-peek test passes."
 
 Every run that plays episodes writes `episodes.jsonl` in `$HARNESS_RUN_DIR`: one JSON object per
 episode. The field names below are binding. Each value is an aggregate of env_spec's episode record
-(section 14.3), which the runner reads after truncation. Arms never read it. The one exception is
-`static_profit`, a per-SKU array copied from that record (below).
+(section 14.3), which the runner reads after truncation. Arms never read it. There are two
+exceptions:
+
+- `static_profit` is a per-SKU array copied from that record;
+- `estimation_fallbacks_by_class` also reads `θ.w` from the arm's configuration for that run, to know
+  H*'s window.
+
+Both are described below.
 
 | Group | Fields |
 |---|---|

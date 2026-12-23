@@ -77,3 +77,17 @@ and its spec-edit report (seq 526; the protocol-line table in `G1-round3-spec.md
 
   The optional citations at 1029 (D-0100) and 994 (D-0099) are made. The S13 register row already
   cited D-0100.
+
+## v1.5.4
+
+Answers sim-engineer's final cross-check of the pair at 68ef3f3 (ledger notes seq 530 and 531).
+`git diff 68ef3f3 -- docs/RESEARCH_PROTOCOL.md` shows: 16 insertions(+), 5 deletions(-).
+
+| # | Where | Change | Decision |
+|---|---|---|---|
+| 1 | 4.10, the weekday-factors row | Where `ω_{i,v}` is undefined (no estimation day on weekday `v`, or mean sales of 0), it keeps its last defined value within the episode, or is 1 if it has none. This is a missing default inside D-0102's carry-forward rule, so the row cites D-0102 and no new decision is filed | D-0102 (cited) |
+| 2 | 4.10, before the formula table | H* runs only on worlds with `H >= 7`, so the carry-forward always has a starting estimate. Official worlds have `H >= 14` (env_spec P04); a small configuration with `H < 7` is not used for H* | D-0102 (cited) |
+| 3a | 2, the D-0100 entry | It now names D-0100's sold-out clause, which H*'s estimation days and `pto`'s censoring read | none |
+| 3b | 5.1, the aggregate sentence | There are now two exceptions: `static_profit`, and `estimation_fallbacks_by_class`, which also reads `θ.w` from the arm's configuration for that run | none |
+
+Status v1.5.4. Nothing else changed.
