@@ -1,0 +1,15 @@
+== uv python find --system 3.12.13: /Users/hari/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/bin/python3.12
+3.12.13 (main, May  8 2026, 18:24:29) [Clang 22.1.3 ] /Users/hari/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/bin/python3.12
+== make test-harness-pinned:
+py=$(uv python find --system 3.12.13) && $py tests/harness/test_harness.py && $py tests/harness/test_plan_walk.py
+..........................
+----------------------------------------------------------------------
+Ran 26 tests in 13.098s
+
+OK
+.
+----------------------------------------------------------------------
+Ran 1 test in 19.761s
+
+OK
+== make exit: 0
