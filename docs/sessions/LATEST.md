@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T05:20:03Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/77 done. Ledger: 510 events.
+== LAB BRIEF 2026-12-23T05:20:59Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/77 done. Ledger: 513 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
 Ready to start (dependencies met):
@@ -18,8 +18,6 @@ Last handover (2026-12-23T05:20:03Z by lead):
   RISKS: If the documents change again, the reviewers' passes no longer name the signed commit.
 Reviews not yet passed:
   gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r2.md)
-  gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r2.md)
-  gate:G1 prof-advisor: revise (docs/reviews/gate-G1__prof-advisor__r2.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r2.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
