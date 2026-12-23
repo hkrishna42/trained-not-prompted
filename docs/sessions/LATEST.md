@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T01:35:19Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 9/74 done. Ledger: 269 events.
+== LAB BRIEF 2026-12-23T01:36:38Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 9/74 done. Ledger: 270 events.
 In flight:
   T1.1 [review] literature-scout: Verify every seed source
   T1.2 [review] literature-scout: Novelty and positioning search
@@ -17,7 +17,6 @@ Last handover (2026-12-23T01:33:26Z by lead):
   RISKS: The RQ verdicts may force a narrower claim or a new title (Q-021). ReStock could undercut RQ1 or RQ4. Q-020 (M5 use rights) may remove M5 altogether.
 Reviews not yet passed:
   task:T1.1 integrity-auditor: revise (docs/reviews/task-T1.1__integrity-auditor__r1.md)
-  task:T1.4 integrity-auditor: revise (docs/reviews/task-T1.4__integrity-auditor__r2.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
