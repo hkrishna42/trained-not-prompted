@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T02:40:33Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 12/74 done. Ledger: 332 events.
+== LAB BRIEF 2026-12-23T02:45:49Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 12/74 done. Ledger: 341 events.
 In flight:
   T1.5 [review] protocol-author: Finish the research protocol
   T1.6 [review] sim-engineer: Write the environment specification
@@ -17,6 +17,8 @@ Last handover (2026-12-23T02:40:33Z by lead):
   RISKS: The protocol and the spec must converge, and further rounds are likely. H1 primary with at most 24 test pairs is weakly powered. Q-020 may force an amendment to protocol section 3.
 Reviews not yet passed:
   task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r1.md)
+  task:T1.5 prof-rl: revise (docs/reviews/task-T1.5__prof-rl__r1.md)
+  task:T1.5 prof-stats: revise (docs/reviews/task-T1.5__prof-stats__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
