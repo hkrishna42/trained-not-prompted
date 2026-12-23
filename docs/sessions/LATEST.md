@@ -1,20 +1,20 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T01:20:06Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 9/74 done. Ledger: 219 events.
+== LAB BRIEF 2026-12-23T01:22:24Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 9/74 done. Ledger: 224 events.
 In flight:
-  T1.1 [in_progress] literature-scout: Verify every seed source
+  T1.1 [review] literature-scout: Verify every seed source
   T1.2 [in_progress] literature-scout: Novelty and positioning search
   T1.4 [review] calibration-analyst: Data licence memo for M5 and the fallbacks
 Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T01:17:38Z by lead):
-  T1.3 done (no reviewer): docs/venue_memo.md, committed 52e36a2. The working title collides with an anonymous paper under review (github.com/sanim-yousuf/trained-not-prompted); storegym is free. RLJ is paused until 2027-01-01; to be presented at RLC 2027, submit by about 2027-03-06. Q-021 (names) filed for Hari. A lead note carries the paper-stage items (anonymity, competing interests, arXiv endorsement, RLJ LLM rule scope). T1.3's near-miss leads (Q-Store Gym, the hackathon environments, BazaarBATNA) were forwarded to the T1.2 agent. T1.4 is in review with integrity-auditor; T1.1 and T1.2 are still running.
-  NEXT: As T1.1 and T1.2 return: check the file, commit it by name (not git add -A while other agents write), request its review (T1.1 integrity-auditor, T1.2 prof-advisor), dispatch the reviewer. When the T1.4 verdict arrives: on pass, rerun ./h task done T1.4 (owner calibration-analyst) to close it; on revise, send the findings to calibration-analyst.
-  RISKS: Hari has not answered Q-020 (M5 non-commercial vs the startup) or Q-021 (title); both bear on G1. Q-019 is still open and blocks G1 through T0.8.
+Last handover (2026-12-23T01:22:24Z by literature-scout):
+  T1.1 submitted for review (status review). Marked every row of docs/RELATED_WORK_SEED.md (Status cells plus a new 'T1.1 verification' section): 20 confirmed, 3 corrected, 2 dropped, 2 not verified; 28 ./h ref add records (25 verified yes, 3 no). All sources fetched 22 Dec 2026 via arXiv API/abs/HTML, GitHub API, Zenodo API, raw pages; numbers checked against named tables and sections. D-0025 sets the verification standard for blocked pages. Two notes filed (RetailBench canonical ID; near misses for T1.2). No commit made, per the lead's instruction.
+  NEXT: integrity-auditor reviews T1.1; after a pass, the lead reruns ./h task done T1.1 and commits. T1.2 should read the near-miss note, especially arXiv 2612.10154 (question 3) and 2612.00913 Sec. 6.6 (question 2).
+  RISKS: RetailBench listing title differs from its v3 printed title; Instacart verified through an Internet Archive copy (D-0025); M5 IJF paper unread (403); SalesBench identity unresolved; Kaggle pages unreadable without sign-in.
 Reviews not yet passed:
   task:T1.4 integrity-auditor: revise (docs/reviews/task-T1.4__integrity-auditor__r1.md)
 Waiting on Hari:
