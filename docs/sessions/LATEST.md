@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T02:50:01Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 12/74 done. Ledger: 344 events.
+== LAB BRIEF 2026-12-23T02:50:54Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 12/74 done. Ledger: 345 events.
 In flight:
   T1.5 [review] protocol-author: Finish the research protocol
   T1.6 [review] sim-engineer: Write the environment specification
@@ -11,10 +11,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T02:50:01Z by sim-engineer):
-  T1.6 round 2: docs/env_spec.md revised and docs/review_responses/T1.6-round1.md written against prof-or r1 (3 blocking, 10 major, 7 minor). Decisions D-0045 to D-0051 (D-0046 supersedes D-0031). Reconciled with the finished protocol (sha256 c96febf9...) under D-0043: levels cited not restated, 61 age bins and 12 pipeline bins, clipping and observation stated once. Round-2 evidence in ledger note seq 343. Verified: ./h check 15 PASS, ./h scan clean, label counts by regex (46 = 13 DATA, 33 ASSUMPTION).
-  NEXT: Lead: commit docs/env_spec.md, docs/review_responses/T1.6-round1.md and D-0045..D-0051 by name; pass protocol changes P1-P11 (end of the response) to protocol-author; dispatch prof-or for round 2 with note seq 343.
-  RISKS: Protocol 8.3 still groups shelf life as visible at day 0 (P1). The Lerner rule may clip many weak M5 elasticities, making elasticity largely an assumption; book cost reveals the point estimate. Operating parameters remain uncited until T2.5. Robustness runs (constrained pricing, picking, pack and co
+Last handover (2026-12-23T02:50:54Z by lead):
+  T1.6 round-1 fixes are in and committed (a996a8a). B1: the spec cites the protocol's levels. B2: Lerner unit cost (D-0045), so list price is the best static price at the point estimate. B3: lost-sale, disposal and terminal costs are labelled parameters. The ten majors are fixed or answered. The spec now has 46 parameters: 13 data, 33 assumptions. Decisions D-0045..D-0051 (D-0046 supersedes D-0031). The same prof-or is back for round 2. The spec's eleven required protocol changes (P1-P11) went to protocol-author. P1 is binding under D-0043: shelf life is mostly hidden at day 0, so the day-0-visible group is 3 family-directions, not 5. protocol-author is revising T1.5 against both round-1 revi
+  NEXT: When prof-or files T1.6 r2: on pass, have sim-engineer close it; on revise, send it the findings. When protocol-author returns T1.5, commit by name and send the same prof-stats and prof-rl back. When both pass, run T1.7. Push only through scratchpad pushcheck.sh.
+  RISKS: The Lerner rule may clip many SKUs, turning elasticity into an assumption. Every operating parameter is uncited until T2.5.
 Reviews not yet passed:
   task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r1.md)
   task:T1.5 prof-rl: revise (docs/reviews/task-T1.5__prof-rl__r1.md)
