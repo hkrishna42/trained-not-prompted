@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T05:03:29Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/77 done. Ledger: 498 events.
+== LAB BRIEF 2026-12-23T05:12:36Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/77 done. Ledger: 504 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
 Ready to start (dependencies met):
@@ -12,10 +12,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T05:03:29Z by lead):
-  G1 r2 is complete. prof-stats passes. prof-advisor: revise (questions 5-7 unanswered; answered in docs/review_responses/G1-round2-lead.md, d90b5ae). prof-rl: revise, B3 (the PPO pilot has no configuration hash). prof-or: revise, B2 (H* perishables cannot hold safety stock) and B3 (the (s,S) branch is disabled for non-perishables), plus M5 and M6. integrity-auditor: revise, B1 (Hari's T0.8, T0.7, T0.9) and B2 (no record carries the signed hash), now answered by D-0094: Hari's signed note before gate pass, T1.9's evidence and tag prereg-v1, all checked by the auditor. Lead: PLAN.md working-title note and score sentence; dispatch rule T3.7a after T3.6. Dispatched: protocol-author (v1.5, every r
-  NEXT: When all three return, commit by name. Ask sim-engineer for the final read-only cross-check on that commit. Update the G1 package (round-3 section, the commit to sign). Send the same five reviewers back for round 3. On five passes, Hari: T0.8, T0.7, T0.9, accept D-0079 and D-0072, his note naming the commit, ./h gate pass G1. Then T1.9 freezes that commit and the auditor checks. Push only through 
-  RISKS: Each revision has produced small cross-reference drift, so the final cross-check matters. The venue question (RLJ for a negative RL result) is added to Hari's G1 items.
+Last handover (2026-12-23T05:12:36Z by lead):
+  Protocol v1.5 written, uncommitted, sha256 39ec7986. D-0095: an attempt-0 hash rule for every arm; T3.5 runs once; T3.6's attempt 0 is the same file. D-0096: H* v2, with a shelf-life-aware critical ratio and additive dz, the gap cap for perishables only, estimated withdrawal, ceil rounding, and a shared static price (the spec's Parity bullet changes). spec n2 and status-line edits done (seq 499). sim-engineer now makes the Parity edit and runs the final cross-check of the working-tree pair, reporting the sha256 of both files. literature-scout adds Broekmeulen and van Donselaar 2009. The related-work line 91 fix was committed at 3eab789.
+  NEXT: When sim-engineer reports consistent, verify both files' sha256 match what it checked, then commit the protocol, the spec, both round-2 responses, D-0095 and D-0096 (and related_work.md once literature-scout returns) by name. Update the G1 package: a round-3 section naming that commit as the one Hari signs. Send the same five G1 reviewers back for round 3 with the commit and paths only. Push only 
+  RISKS: The shared static price is the judgement most open to prof-or's challenge. If he rejects it, the fix goes beyond class H*.
 Reviews not yet passed:
   gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r2.md)
   gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r2.md)
