@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T01:24:31Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 9/74 done. Ledger: 227 events.
+== LAB BRIEF 2026-12-23T01:27:36Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 9/74 done. Ledger: 255 events.
 In flight:
   T1.1 [review] literature-scout: Verify every seed source
   T1.2 [in_progress] literature-scout: Novelty and positioning search
@@ -17,6 +17,7 @@ Last handover (2026-12-23T01:24:31Z by lead):
   RISKS: Every commit that touches the status page carries citation keys that gitleaks flags. Q-020, Q-021 and Q-019 are unanswered. Q-020 part 2 will be corrected by calibration-analyst's note.
 Reviews not yet passed:
   task:T1.4 integrity-auditor: revise (docs/reviews/task-T1.4__integrity-auditor__r1.md)
+  task:T1.1 integrity-auditor: revise (docs/reviews/task-T1.1__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
