@@ -1,20 +1,20 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T02:34:05Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 12/74 done. Ledger: 326 events.
+== LAB BRIEF 2026-12-23T02:39:25Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 12/74 done. Ledger: 329 events.
 In flight:
-  T1.5 [in_progress] protocol-author: Finish the research protocol
+  T1.5 [review] protocol-author: Finish the research protocol
   T1.6 [review] sim-engineer: Write the environment specification
 Ready to start (dependencies met):
   T2.1 calibration-analyst Acquire M5 and register every file
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T02:34:05Z by lead):
-  T1.6 r1 by prof-or is revise (docs/reviews/task-T1.6__prof-or__r1.md). B1: the spec and the protocol contradict each other (observation of shifted values, clipping vs invalid actions, shift levels). B2: margins and elasticities are inconsistent (the best price is often the top of the price grid). B3: lost-sale penalty, disposal cost and terminal stock value are not labelled. Plus ten majors on realism. Lead decision D-0043: the env spec owns mechanics, the protocol owns the experiment, and each cites the other. Both sim-engineer (fixing T1.6) and protocol-author (still on T1.5, with D-0037..D-0042 filed and uncommitted) are told. Committed aca304f.
-  NEXT: When protocol-author returns T1.5: commit docs/RESEARCH_PROTOCOL.md and D-0037..D-0042 by name, write a package, and dispatch prof-stats and prof-rl separately. Pass sim-engineer's list of points where the protocol must change to protocol-author. When sim-engineer returns T1.6, commit by name and send the same prof-or back. Then T1.7 office hours. Push only through scratchpad pushcheck.sh.
-  RISKS: The spec and the protocol may need several rounds to converge. Every operating cost is still assumed (T2.5). The open questions for Hari are unchanged.
+Last handover (2026-12-23T02:39:25Z by protocol-author):
+  T1.5: docs/RESEARCH_PROTOCOL.md v1 written (uncommitted, for the lead; sha256 c96febf9...). No unfinished markers. Reconciled with docs/env_spec.md under the lead's D-0043: env_spec owns mechanics, observation, validity and clipping; the protocol owns levels, splits, seeds, metrics, budgets and analysis. Decisions D-0037 to D-0042, and D-0044 superseding D-0042. Submitted for prof-stats and prof-rl review. ./h check 15 PASS.
+  NEXT: Lead: commit docs/RESEARCH_PROTOCOL.md by name; write the T1.5 review package (known weaknesses in the protocol-author report); dispatch prof-stats and prof-rl separately; take protocol sec. 16.2 S1-S6 to sim-engineer (pipeline 12 bins for lead time +4; ages beyond 21 for shelf-life divisor 1/2; drop the levels from env_spec 15.4). At T1.7: primary hypothesis H1 vs H2, adopting RQ2's narrower ques
+  RISKS: The freeze-order rule (10.1) can delay tier-1 until the LLM arms are frozen. E's 8-hour bound is untested against real throughput. The spread rule may truncate many elasticity draws if T2.4's intervals are wide. The H1 subset is small even at 24 pairs. The section 3 rules are M5-specific if Q-020 mo
 Reviews not yet passed:
   task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r1.md)
 Waiting on Hari:
