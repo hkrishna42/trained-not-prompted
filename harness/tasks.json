@@ -1014,6 +1014,36 @@
     "integrity-auditor"
    ],
    "gate": "G1"
+  },
+  {
+   "id": "T3.3a",
+   "phase": "3",
+   "title": "Phase 2 pilot: how much room the store leaves",
+   "owner": "baseline-engineer",
+   "deps": [
+    "T3.1",
+    "T3.3"
+   ],
+   "accept": "oracle-list (the oracle with every price held at list) is built; registered dev runs of naive, the oracle, oracle-list and the heuristic's attempts 0 to 5 exist on the protocol's pilot worlds (protocol v1.3 section 10.1); the pricing share PS = 1 - NS(oracle-list) and the heuristic's dev NS are reported with the protocol's fixed sentences (sections 5.6 and 13); no pilot result changes the simulator, the margin band, the shift grid, the arms, budgets, hypotheses or analysis.",
+   "review": [
+    "prof-or",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T6.0",
+   "phase": "6",
+   "title": "Shift-seal ledger audits",
+   "owner": "lead",
+   "deps": [
+    "T2.12"
+   ],
+   "accept": "At each arm freeze (T3.6 and the language-model arm freezes), before T6.1 and before G6, the integrity-auditor files a ledger audit showing, with counts, that no run outside an official campaign touched shift or variant worlds; the paper reports the counts (protocol v1.3 section 4.1).",
+   "review": [
+    "integrity-auditor"
+   ],
+   "gate": "G6"
   }
  ]
 }

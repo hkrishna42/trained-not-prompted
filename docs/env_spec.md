@@ -8,8 +8,12 @@ Task T1.6. Author: sim-engineer. Reviewer: prof-or.
   `docs/review_responses/T1.6-round1.md`.
 - Round 3: commit 4d08e27. It answered round 2 in `docs/review_responses/T1.6-round2.md`, against
   protocol v1.1 (commit 9ec7374), including that version's requests N1 and N2.
-- Round 4: this version. It answers `docs/reviews/task-T1.6__prof-or__r3.md` in
-  `docs/review_responses/T1.6-round3.md`.
+- Round 4: commit d5f7522. It answered round 3 in `docs/review_responses/T1.6-round3.md`.
+- Round 5: commit 214b18f. It answered round 4 in `docs/review_responses/T1.6-round4.md`.
+- Round 6: commit c5a7e58. It answered round 5 in `docs/review_responses/T1.6-round5.md`. It passed
+  prof-or's round 6 (`docs/reviews/task-T1.6__prof-or__r6.md`), and T1.6 closed at c5a7e58.
+- Pre-freeze reconciliation with protocol v1.3 (commit 9aec75c): this version. It changes no
+  mechanic or value. The edits are listed in `docs/review_responses/T1.6-reconciliation.md`.
 
 **Status: draft for G1.** It is frozen with the protocol at G1 (protocol section 2).
 
@@ -39,7 +43,7 @@ None is a result.
 |---|---|
 | D-0046 | Accounting, terminal value, the bounds' information; supersedes D-0031 |
 | D-0032 | Book and true values; shift visibility |
-| D-0033 | No cash floor; adopted by protocol D-0038 |
+| D-0033 | No cash floor; adopted by protocol D-0059 (which superseded D-0038) |
 | D-0034 | Fallback for invalid language-model actions; adopted by protocol section 9.4 |
 | D-0035 | Independent SKUs |
 | D-0036 | Labels fixed at G1, values at G2 |
@@ -181,7 +185,7 @@ grid (D-0050):
 |---|---|---|
 | On-hand by age | N x A | As above |
 | Pipeline by order age | N x P | Units ordered k = 1..P days ago, not yet arrived |
-| Day index t, horizon T | scalars | Not observed (D-0046). Given to the bounds only (section 14.4) |
+| Day index t, horizon T | scalars | Not observed (D-0046). Given to the three reference arms only (section 14.4) |
 | Cash | scalar | Starts at 0. Tracked for the cash identity; not observed (D-0033) |
 | Histories of sales, prices, sold-out flags, write-offs | N x H each | Filled from the prehistory at day 0 |
 | Demand shocks U | (W+T) x N | Pre-drawn at reset (section 13). Private |
@@ -441,7 +445,7 @@ not from the band. The margin band is not changed for this reason.
 
 - **The lever is the draw limit of protocol 3.5.** Narrowing it reduces corners. The lead takes that
   to protocol-author, by decision before G2.
-- **The protocol's rule applies to any change of the limit** (3.5, v1.1). A limit must stay strictly
+- **The protocol's rule applies to any change of the limit** (protocol 3.5). A limit must stay strictly
   inside the innermost shift levels. If it were ever widened beyond them, for example because the
   truncated masses were judged too large, the shift grid would widen with it under protocol 8.2.
 - **The current limits sit exactly at the innermost levels**, as open intervals, so any widening
@@ -703,7 +707,7 @@ first days (L11).
 - Episodes last T days (P02; protocol section 2 uses 180). After day T-1, `truncated = True`. It is a
   time limit, not a terminal state: the store goes on, and learners may bootstrap from the last
   state.
-- `terminated` is never True. There is no cash floor (D-0033, adopted by protocol 5.3 and D-0038).
+- `terminated` is never True. There is no cash floor (D-0033, adopted by protocol 5.3 and D-0059).
 - **If a cash floor were adopted** after the freeze (a protocol amendment):
   - initial cash C_0 and floor C_floor become ASSUMPTION parameters with ranges;
   - cash enters the observation and the text wrapper;
@@ -810,8 +814,12 @@ during an episode:
        item 21).
 6. **Money**: cash, the reward, daily profit at true cost, and the reward's cost terms. Revenue at the
    agent's own prices can be computed from the observation; cost at true values cannot.
-7. **The split**: whether the world is train, dev, test or shift. Test and shift worlds are loaded
-   only by runs of kind `official` (lab-runs), and nothing in them is marked as such.
+7. **The split**: whether the world is train, dev, test or shift. Test, shift and variant worlds are
+   loaded only by runs of kind `official` (lab-runs), and no field marks them as such.
+
+   The observable date does reveal one thing (item 5; protocol 11.2). Test windows lie later than
+   every train and dev date, so an arm can tell that a world's window is later. "Not marked" holds
+   only for explicit markers.
 8. **The episode record and the privileged channels** (sections 14.3 to 14.5).
 
 **One parameter can be read off the observation, by design (D-0070).** The book unit cost is set by
@@ -844,7 +852,7 @@ one (D-0032). Its consequences reach the agent only through channels a manager w
 | Shelf life, shorter (f_S > 1) | No | `spoiled_hist`, at the first write-off the book shelf life would not have produced; `on_hand` holds no unit older than S_true - 1 | At the first unit that reaches its true last day unsold, which can be within the first S_true days. If every cohort sells out before then, the shorter life neither shows nor costs anything. At day 0 only if S_true <= J_init (= 3) |
 | Shelf life, longer (f_S < 1) | No | `on_hand`: a unit older than S_book - 1 still on hand; no write-off at the book date | Only once a cohort outlives its book shelf life, at the earliest day S_book - J_init. Never at day 0 |
 
-**The protocol's three reporting groups** (protocol 8.3, v1.1) follow from these rows:
+**The protocol's three reporting groups** (protocol 8.3) follow from these rows:
 
 | Group | Family-directions | Why |
 |---|---|---|
@@ -873,7 +881,8 @@ equal.
 - In a shift world exactly one family moves, for every SKU, from the first prehistory day on
   (D-0032 option (c), adopted by protocol 8.3).
 - **The levels and the grid are the protocol's**: section 8.1 gives the levels, and section 8.2 the
-  widen-only extension rule (D-0043, D-0039). This spec gives only how each factor acts:
+  widen-only extension rule (D-0043; D-0063, which superseded D-0055 and D-0039). This spec gives
+  only how each factor acts:
 
 | Factor | True value | Book value | Bounds that hold at every protocol level |
 |---|---|---|---|
@@ -908,7 +917,7 @@ parameter's stated range. Protocol S9 uses this for P31, P32, P42 and P45 at the
   - a variant combined with a shift factor, unless a decision allows it;
   - a variant that exceeds the shapes of section 4. None of S9's four can do so.
 - **Recording.** The world configuration and the episode record carry the variant as (parameter ID,
-  value). Protocol 5.1 may add it as a field beside `shift_family`.
+  value). Protocol 5.1 records it as the field `variant`, beside `shift_family`.
 - **Sealing.** Variant worlds built on test worlds are sealed with the shift worlds at G2 and load
   only in runs of kind `official` (protocol S9).
 
@@ -1037,13 +1046,19 @@ are at true values.
 | `demand_units`, `sales_units`, `lost_units`, `spoiled_units` | Sums of D, s, l, z. D is capped as in section 5.2 |
 | `received_units` | On-hand before day-0 arrivals plus all arrivals |
 
-Protocol 5.1's profit identity omits `disposal_cost`, `lost_sales_penalty` and `terminal_adjustment`.
-It holds only at their defaults. This is listed for the lead.
+Protocol 5.1 (v1.3) records every term above, and asserts the profit identity, the cash identity and
+the link as this table states them.
 
-### 14.4 Privileged channels, for the bounds only
+### 14.4 Privileged channels, for the three reference arms only
 
-The model-oracle and the hindsight bound (T3.3) need more than the observation. They get it through
-`privileged(kind)` and nowhere else:
+Three reference arms built in T3.3 need more than the observation, and nothing else may have it.
+They get it through `privileged(kind)` and nowhere else:
+
+| Arm | Kind | What it is |
+|---|---|---|
+| `oracle` | `"model"` | The model-oracle |
+| `oracle-list` | `"model"` | The model-oracle with every price held at list (grid index 5), so that only its orders are planned (protocol 4.5). Holding list is an ordinary action: index 5 is always allowed (section 6), and no other mechanic is involved |
+| `hindsight` | `"hindsight"` | The hindsight bound |
 
 - `kind="model"`: every true parameter of the world, including any shift factor, plus t and T; not
   the shocks.
@@ -1066,6 +1081,8 @@ What each one is (D-0046; prof-or M10):
   bins and 12 pipeline bins), so there it is a policy, not a bound. It is an upper bound in expectation only where
   solved exactly, as on T3.3's small instances (section 14.6). The protocol uses it as the normaliser
   (5.4). Its value is not called a bound.
+- **The list-price oracle** is the same reference policy with its prices held at list. It is not a
+  bound either. The protocol uses it only for the pricing share (5.6).
 
 ### 14.5 What each arm may touch (D-0050; prof-or question 9)
 
@@ -1084,10 +1101,13 @@ What each one is (D-0046; prof-or M10):
   reward, so parity holds, but the censoring claim then holds only at pi_L = 0.
 - **Enforcement.**
   - A test shows that the arm view has no attribute leading to the simulator.
-  - A static check rejects arm code that names `episode_record`, `privileged` or the simulator's
-    internals.
+  - A static check rejects arm code that names `episode_record` or the simulator's internals, with no
+    exception.
+  - The same check rejects arm code that names `privileged`, with exactly three exceptions: the code
+    of `oracle`, `oracle-list` and `hindsight` (section 14.4).
   - The red team (T2.9, T3.9) probes the rest; Python cannot make this airtight.
-- **The bounds** are the only callers of `privileged`.
+- **Who calls `privileged`.** The runner gives a `privileged` handle to those three arms and to no
+  other: `kind="model"` to `oracle` and `oracle-list`, and `kind="hindsight"` to `hindsight`.
 
 ### 14.6 Small configurations (prof-or M10)
 
@@ -1110,9 +1130,13 @@ within its spread rule.
 - **FreshRetailNet-50K column.** "Yes" means an equivalent field exists. "Partial" means it gives
   part of what is needed. "No" means the parameter would have to become an ASSUMPTION, by Hari's
   decision (D-0036).
-- **What fits which parameters.** Parameters of train and dev worlds are fitted only on
-  train-and-dev stores' data up to the end of the dev window, and test worlds' parameters are fitted
-  on test stores (protocol 3.5, L1 and L2).
+- **What fits which parameters** (protocol 3.5, L1 and L2).
+  - **Chain-wide parameters** apply to every world, test worlds included. They come from the train
+    and dev stores only, with no data after the dev window and no test-store data. They are:
+    - the elasticity estimates beta_tilde_i behind P11 and P27, with P28's elasticity terms;
+    - the price bounds P19 and P20, and the case-pack statistic P22, which use the train years only.
+  - **Item-store parameters** of train and dev worlds come from the same data. Those of test worlds
+    may be fitted on the test stores' own data.
 
 | ID | Parameter | Label | M5 source (file: fields) | FreshRetailNet-50K equivalent |
 |---|---|---|---|---|
@@ -1196,7 +1220,7 @@ to be plausible for a grocery store, not measurements.
 ### 15.4 Transfer-study factors: ASSUMPTION; mechanics here, levels in the protocol
 
 How each factor acts is section 12. Its levels, its grid and their extension are protocol sections
-8.1 and 8.2 (D-0039, D-0043). They are not restated here.
+8.1 and 8.2 (D-0063, which superseded D-0055 and D-0039; D-0043). They are not restated here.
 
 | ID | Factor | Label | Base value | Range |
 |---|---|---|---|---|
@@ -1252,7 +1276,9 @@ pin down.
       and `capacity`.
 13. **Shapes.** Every sealed world fits within A and P. The loader refuses one that does not.
 14. **Access.** `episode_record()` raises before truncation; `privileged()` marks the record. The arm
-    view exposes neither (section 14.5), and the static check rejects arm code that names them.
+    view exposes neither (section 14.5). The static check rejects arm code that names
+    `episode_record`, and rejects arm code that names `privileged` except the code of `oracle`,
+    `oracle-list` and `hindsight`. Only those three arms receive a `privileged` handle.
 15. **Parameter loader.** It refuses a file in which any of these holds (D-0036, D-0070):
     - a parameter is unlabelled;
     - a DATA parameter lacks its data file and field;
@@ -1262,7 +1288,8 @@ pin down.
       classification band;
     - P30 differs from the classification band recorded by the elasticity run, unless the file cites
       the deviation decision that changed it (section 5.2, step 0).
-16. **Seal.** Test and shift worlds load only when `HARNESS_RUN_KIND` is `official`.
+16. **Seal.** Test, shift and variant worlds (section 12.1) load only when `HARNESS_RUN_KIND` is
+    `official`.
 17. **Small configurations.** N = 1 and T = 5 run, so T3.3 can compare its bounds with brute force.
 18. **Checkers.** Gymnasium's environment checker passes. Text-wrapper parity holds field by field.
     Book unit costs and grid prices are whole cents, in both views and in the accounting.
@@ -1339,36 +1366,27 @@ operations". All results are simulated and are called that.
 
 ## 18. Cross-references
 
-**What the protocol relies on here** (protocol 16.1), and where each item is:
+**What the protocol relies on here** is the protocol's own list, its section 16.1 (v1.3, commit
+9aec75c). Every row there points to a section of this spec, and each resolves. That was checked on
+2026-12-23 (ledger note seq 427). The list is not restated here (D-0043).
 
-| Protocol needs (16 R-items) | Here |
-|---|---|
-| R1 common random numbers | 5.1, 13 |
-| R2 cash floor | 9 (none) |
-| R3 daily profit, cost components, terminal value | 7, 14.3 |
-| R4 list price, allowed prices, packs, order bounds, validity | 5.2, 6, 14.2, 15 |
-| R5 lead times, smallest lead time | 3, 12 (L >= 1) |
-| R6 spoilage by shelf life | 3, 12 |
-| R7 which parameters the observation shows | 10, 11 |
-| R8 state on day 0 | 8 |
-| R9 parameter draw, world IDs | 5.2 steps 4 and 5, 13 |
-| R10 store-day throughput | 14.1 |
-| R11 50 SKUs, the same set in every world | P01, 10 (D-0047) |
-| R12 true demand recorded, unseen | 11, 14.3 |
-
-**What the protocol now settles, cited and not restated:**
+**What the protocol settles, cited and not restated:**
 
 | Item | Protocol section |
 |---|---|
 | Stores, windows, SKU selection | 3.2 to 3.4 |
-| Worlds, parameter draws, spread rule, no randomised operating parameters | 3.5 |
-| Shift levels, grid and extension | 8.1, 8.2 |
-| What a shifted world changes | 8.3 |
+| Worlds, parameter draws, spread rule, no randomised operating parameters; the band fixed before any elasticity estimate, as a G2 check | 3.5 |
+| The reference arms `oracle`, `oracle-list` and `hindsight` | 4.1, 4.5 |
+| Train-world fitting budget of the classical arms | 4.3 |
 | Cash floor (none) | 5.3 |
 | Normaliser | 5.4 |
+| Pricing share | 5.6 |
+| Results by elasticity source (S10), the constrained-regime rerun (S8), the cost sensitivities as variant worlds (S9) | 7.5 |
+| Shift levels, grid and extension | 8.1, 8.2 |
+| What a shifted world changes | 8.3 |
 | Context policy | 9.3 |
 | Call-level fallbacks | 9.4 |
-| Train-world fitting budget of the classical arms | 4.3 |
+| The source counts and this spec's fixed sentences, always reported; the robustness options declined (P43, P44, P46, the lower ends of the cost ranges) | 13.1 |
 
 **Still open elsewhere:**
 
@@ -1377,10 +1395,11 @@ operations". All results are simulated and are called that.
 | Demand family, pooling, event granularity and leads, K_s, a store-day shock; the raw elasticity distribution, the source counts, s_i and the truncated masses, and the corner check (5.2) | T2.4 |
 | Sources for every operating parameter; the case-pack share check (P42) | T2.5 |
 | Capacity-binding check (7.1) | T2.8 |
-| Protocol v1.1 registers the constrained-regime rerun (S8), the price-plausibility label (5.5) and the cost sensitivities for P31, P32, P42 and P45 as variant worlds (S9; section 12.1 here). It declines P43, P44, P46 and the lower ends of the cost ranges in writing (13.1). Not in v1.1, and needed in the committed v1.2 before G1: R1 to R6 of the round-3 response, and T1 to T3 of the round-4 response | The protocol (round-3 and round-4 responses) |
-| Order T2.5's band decision before T2.4's elasticity run (section 5.2, step 0) | The lead: a task dependency, or an explicit check at G2 |
 | The train-window end-date audit (section 16, item 21) | T2.9, T3.9; the protocol's 4.7 end-game check |
 | Whether M5 may be used | Hari, Q-020 (D-0026) |
+
+The order of T2.5's band decision before T2.4's elasticity run (section 5.2, step 0) is now a G2
+check in protocol 3.5, and the lead's dispatch rule (ledger seq 381).
 
 ## 19. Against the closest simulators
 
