@@ -5,7 +5,11 @@ Author: calibration-analyst. Task T1.4.
 - Round 1: decision D-0024 and question for Hari **Q-020** (blocks T2.1).
 - Round 2, after review `docs/reviews/task-T1.4__integrity-auditor__r1.md`: decision D-0026 (supersedes
   D-0024) and a ledger note to Hari that corrects the reading behind Q-020 (section 7).
-- Answers to every review finding: `docs/review_responses/T1.4-round1.md`.
+- Round 3, after review `docs/reviews/task-T1.4__integrity-auditor__r2.md`: the M5 Timeline tabs
+  read, the account of S4b corrected, the third-party Zenodo copy addressed, and a second ledger
+  note to Hari (section 7).
+- Answers to the review findings: `docs/review_responses/T1.4-round1.md` (round 1) and
+  `docs/review_responses/T1.4-round2.md` (round 2).
 
 All reading was done on **2026-12-22**, US Eastern time, with no sign-in:
 
@@ -13,6 +17,9 @@ All reading was done on **2026-12-22**, US Eastern time, with no sign-in:
 - **Round 2:** 20:21 to 20:25 (01:21 to 01:25 UTC). The Kaggle rules were read again (sections 7,
   7.C, 8.A to 8.C, A.1, B.1, B.3 to B.5), along with Kaggle's competition documentation, the S9
   paper, the dunnhumby download form and the Dominick's manual (attempted).
+- **Round 3:** 20:32 to 20:33 (01:32:09 to 01:32:47 UTC). Read: the Timeline tab of both M5 tracks,
+  Kaggle's competition documentation again in full, the M5 data tab again, and the metadata of
+  Zenodo record 12636070 (API only; its file was not downloaded).
 
 Pages were read in a browser pane or by fetching them. **No data set was downloaded**: no Kaggle
 account was used and no competition rules were accepted. One file was saved, the M5 Competitors'
@@ -36,6 +43,12 @@ text of a rule, it says so. Hari decides.
     that code "or model containing or depending on" it (full text in section 3).
   - I found no licence from Walmart. The organisers' own copy of the data, on Google Drive, states no
     terms. The organisers' paper (S9) points to Kaggle for the rules.
+  - A third-party copy on Zenodo (record 12636070) is labelled CC BY 4.0. That label gives no right
+    we can rely on (section 3), and D-0026's "through Kaggle only" rules it out.
+- **Accepting the rules today.** It is not known whether accepting the rules in 2026 gives the 7.A
+  use rights. The Timeline tab of both tracks says the rules had to be accepted before June 23,
+  2020 "in order to compete". Kaggle still offers acceptance for access to the data. No text says
+  what a late acceptance grants (section 5). This is Q-020 part 3, and T2.1 depends on it.
 - **What we may publish.** Section 5 marks each answer as rule text or as my reading.
   - Our code: yes, and under rule 8.B its licence may not limit commercial use. Apache-2.0 (D-0016)
     meets that.
@@ -64,9 +77,12 @@ text of a rule, it says so. Hari decides.
 |---|---|---|---|
 | S1 | M5 Accuracy, Kaggle rules | https://www.kaggle.com/competitions/m5-forecasting-accuracy/rules | Read in full in round 1. Sections 7, 8 and B.1 to B.5 read again in round 2. No sign-in |
 | S2 | M5 Accuracy, Kaggle data tab | https://www.kaggle.com/competitions/m5-forecasting-accuracy/data | Description and licence field read. The files themselves need sign-in and acceptance of the rules (not done) |
+| S1t | M5 Accuracy, Kaggle Timeline tab | https://www.kaggle.com/competitions/m5-forecasting-accuracy/overview/timeline | **Read in round 3**, 2026-12-23T01:32:09Z, no sign-in. Not read before round 3 |
 | S3 | M5 Uncertainty, Kaggle rules | https://www.kaggle.com/competitions/m5-forecasting-uncertainty/rules | Read. Sections 7.A, 7.B, 8.A, 8.B and A.1 are word for word the same as S1 (8.B compared by exact string match in round 2) |
+| S3t | M5 Uncertainty, Kaggle Timeline tab | https://www.kaggle.com/competitions/m5-forecasting-uncertainty/overview/timeline | **Read in round 3**, 2026-12-23T01:32:23Z, no sign-in. The timeline entries are the same as S1t |
 | S4 | Kaggle Terms of Use, effective June 22, 2025 | https://www.kaggle.com/terms | Clauses on content and competitions read |
-| S4b | Kaggle competitions documentation | https://www.kaggle.com/docs/competitions | Read in round 2, for review question 3 |
+| S4b | Kaggle competitions documentation | https://www.kaggle.com/docs/competitions | Read in round 2. Read again in full in round 3 (2026-12-23T01:32:33Z); every line on rules, acceptance or deadlines is in section 3 |
+| S11 | Third-party M5 copy, Zenodo record 12636070 | https://zenodo.org/records/12636070 (metadata from https://zenodo.org/api/records/12636070) | **Metadata read in round 3**, 2026-12-23T01:32:47Z. The file was not downloaded |
 | S5 | Sponsor's M5 page (University of Nicosia) | https://www.unic.ac.cy/iff/research/forecasting/m5-competition/ (redirect from mofc.unic.ac.cy/m5-competition/) | Read. No terms on the page |
 | S6 | Organisers' repository, Mcompetitions/M5-methods | https://github.com/Mcompetitions/M5-methods | README read through the GitHub API. Licence field: `null` |
 | S7 | Organisers' Google Drive folder, linked from the S6 README | https://drive.google.com/drive/folders/1D6EWdVSaOtrP1LEFh1REjI3vej6iUS_4 | Folder listing only (Dataset, Papers and other folders). No terms text. No data file opened |
@@ -132,18 +148,41 @@ Service at www.kaggle.com/terms in addition to these Rules" (S4).
 
 **S1, general rules B.1, B.4 and B.5.** These bear on accepting the rules today.
 
-- B.1: "To enter the Competition, you must agree to these Official Competition Rules", which "form a
-  binding legal agreement between you and the Competition Sponsor".
+- B.1: "To enter the Competition, you must agree to these Official Competition Rules", "which
+  incorporate by reference the provisions and content of the Competition Website", and which "form a
+  binding legal agreement between you and the Competition Sponsor". By B.1, the Timeline tab below
+  is part of the Rules.
 - B.4: the Competition Period is defined "For the purposes of Prizes".
 - B.5: "To enter the Competition, you must register on the Competition Website prior to the Entry
   Deadline".
-- The rules say nothing about accepting them after the deadline.
+- The rules text itself (S1, S3) says nothing about accepting the rules after the deadline. The
+  Timeline tab, which B.1 incorporates, does speak to the acceptance deadline (next paragraph).
 
-**S2, data tab.** The licence field reads "Subject to Competition Rules". A visitor who is not signed
-in sees "To see this data you need to agree to the competition rules."
+**S1t and S3t, the Timeline tab of each track.** Read in round 3, with no sign-in:
 
-**S4b, Kaggle's competition documentation.** It says only: "You must accept the rules before
-downloading data or submitting." It says nothing on late acceptance.
+- https://www.kaggle.com/competitions/m5-forecasting-accuracy/overview/timeline, at
+  2026-12-23T01:32:09Z, reads: "June 23, 2020 - Entry deadline. You must accept the competition rules
+  before this date in order to compete."
+- https://www.kaggle.com/competitions/m5-forecasting-uncertainty/overview/timeline, at
+  2026-12-23T01:32:23Z, has the identical line.
+- Both pages add that all deadlines are at 11:59 PM UTC.
+
+**S2, data tab.** The licence field reads "Subject to Competition Rules". Re-read on
+2026-12-23T01:32:43Z: a visitor who is not signed in still sees "To see this data you need to agree to
+the competition rules." and "Please sign in or register to accept the rules.", next to a "Late
+Submission" button.
+
+**S4b, Kaggle's competition documentation.** Round 2 quoted one line from it and said it "says only"
+that. That was wrong: the line that follows was in my own fetch, and I left it out. Read again in full
+at 2026-12-23T01:32:33Z, it has three lines on rules and acceptance:
+
+- "users can access the complete datasets at the beginning of the competition, after accepting the
+  competition’s rules";
+- "Rules Tab: You must accept the rules before downloading data or submitting.";
+- "Timeline: Watch for the Rules Acceptance Deadline and the Submission Deadline."
+
+It refers to a Rules Acceptance Deadline. It does not say what accepting the rules after that deadline
+grants, or whether it grants anything.
 
 **S4, Kaggle Terms of Use.** Content not owned by the user may not be published, distributed or
 otherwise exploited without the owner's consent. Competition rules may add further restrictions.
@@ -161,6 +200,45 @@ otherwise exploited without the owner's consent. Competition rules may add furth
   - It says the training data became available to download on the Kaggle platform.
 - **I found no licence from Walmart and no post-competition licence from the sponsor.** The only grant
   on record is the Kaggle rules. A copy with no stated terms gives no wider right (D-0024, D-0026).
+
+**S11, a third-party copy labelled CC BY 4.0 (Zenodo record 12636070).**
+
+The record's metadata, read through the Zenodo API at 2026-12-23T01:32:47Z:
+
+- title "M5 Forecasting Accuracy dataset", published 2024-07-03;
+- creator field "Kaggle";
+- description "Taken over from Kaggle", linking the M5 Accuracy data tab (S2);
+- licence `cc-by-4.0`;
+- owner: Zenodo user id 1154422;
+- one file, `m5-forecasting-accuracy.zip`, 48,009,163 bytes;
+- DOI 10.5281/zenodo.12636070.
+
+It is already in the project's references (`zenodo2024m5copy`), and `docs/RELATED_WORK_SEED.md` leaves
+its terms to T1.4.
+
+**Why the CC BY label gives no right we can rely on.** This is my reading, not legal advice.
+
+- **Only a rights holder can grant a licence.** Nothing on the record shows that the sponsor
+  (University of Nicosia) or Walmart granted CC BY. The creator field is free text entered by
+  whoever uploaded the record. The owner is an unnamed user account. The description says the data
+  were "taken over" from Kaggle.
+- **Even an upload by Kaggle would not settle it.** Kaggle is the host, not the rights holder. Rule
+  B.3 calls Kaggle "an independent contractor of Competition Sponsor". The source the record links to
+  (S2) states "License: Subject to Competition Rules", not CC BY.
+- **The rules forbid this kind of copy.** Anyone bound by the rules agreed in 7.B "not to transmit,
+  duplicate, publish, redistribute or otherwise provide or make available the Competition Data to any
+  party not participating in the Competition". A public upload under CC BY is the kind of
+  redistribution 7.B forbids. The rules give no participant a right to relicense the data.
+- **Kaggle's Terms of Use (S4)** forbid distributing content one does not own without the owner's
+  consent.
+
+So the label is a claim made by an uploader who has not shown any right to make it. Using that copy
+would also sidestep the acceptance on which the 7.A grant depends (Q-020 part 3).
+
+**D-0026 covers this copy explicitly.** Its choice, that "T2.1 acquires M5 only through Kaggle", rules
+out the Zenodo copy and any other mirror. The `zenodo2024m5copy` reference must not be cited as a
+licence for M5 or as a source of the data. If it is cited at all, the citation should say it is an
+unofficial third-party copy.
 
 ### Published shape of the data (for T2.1 to check what arrives against)
 
@@ -188,8 +266,9 @@ data, because none was downloaded.
 - **Walmart's own terms**: none found. If Walmart set terms for the release, I have not seen them.
 - **Post-competition terms for the Drive copy (S7)**: none stated. I did not open the data files.
 - **Dominick's data manual** (F3):
-  - It is a 524-page PDF linked from the landing page. I opened it in the browser pane in round 2, but
-    the viewer would not render page text, and the pane could not be scrolled.
+  - It is a 524-page PDF linked from the landing page. I opened it in the browser pane in round 2. The
+    viewer showed page thumbnails but no page text, and a click inside the viewer was refused by the
+    browser tool (embedded frame), so I could not open a page.
   - Reading it would have meant downloading the file, which I did not do.
   - The terms in section 6 are from the landing page only. The auditor reports that the manual's
     introduction repeats the same two terms. I have not checked that myself.
@@ -267,21 +346,51 @@ model.
 - Hari, perhaps with counsel or with an answer from the sponsor, decides. Writing to the sponsor would
   be a message sent on Hari's behalf, so only he can do it.
 
-### Accepting the rules in 2026 (review question 3)
+### Accepting the rules in 2026 (Q-020 part 3)
 
-- **Rule 7.B** speaks of "any party not participating in the Competition".
-- **Rule B.5** says that "to enter the Competition" one must register "prior to the Entry Deadline",
-  June 23, 2020.
-- **Rule B.4** defines the Competition Period "for the purposes of Prizes".
-- **No text in S1, S3, S4 or S4b** addresses accepting the rules after the deadline through Late
-  Submission. Nothing says whether someone who does so is "participating", or whether the 7.A grant
-  attaches to them.
-- **In practice,** Kaggle still offers acceptance and the download (S2), and S4b says acceptance comes
-  before download. That is the only route to a grant on record.
+Rewritten in round 3. Round 2's version said "No text in S1, S3, S4 or S4b" addresses late
+acceptance. That missed S4b's "Rules Acceptance Deadline" line and the Timeline tab, which I had not
+read. Q-020 part 3 rests on this point, and T2.1 depends on Q-020.
 
-Whether Hari's acceptance in 2026 gives him the 7.A rights is supported by the fact that Kaggle offers
-it and undercut by B.5's deadline. The text does not settle it. It is added to Q-020 part 3 by the
-ledger note in section 7.
+**What the texts say:**
+
+- **Timeline tab of both tracks** (S1t, S3t; part of the Rules by B.1): "June 23, 2020 - Entry
+  deadline. You must accept the competition rules before this date in order to compete."
+- **S4b:** "Timeline: Watch for the Rules Acceptance Deadline and the Submission Deadline." It also
+  says: "Rules Tab: You must accept the rules before downloading data or submitting."
+- **Rule B.5:** "to enter the Competition" one must register "prior to the Entry Deadline", June 23,
+  2020.
+- **Rule 7.B:** speaks of "any party not participating in the Competition".
+- **Rule B.4:** defines the Competition Period "For the purposes of Prizes".
+- **S2, read again at 2026-12-23T01:32:43Z:** Kaggle still invites a visitor to "sign in or register
+  to accept the rules" in order to see the data, next to a "Late Submission" button.
+
+**What is known:**
+
+- The rules set an acceptance deadline: June 23, 2020, 11:59 PM UTC.
+- Kaggle's interface still offers acceptance, and access to the data after acceptance, in 2026.
+- The only grant of use rights on record is rule 7.A. It is addressed to whoever has agreed to the
+  rules.
+
+**What is not known:**
+
+- **Whether an acceptance made after the deadline creates the binding agreement of B.1, and so carries
+  the 7.A grant.** The Timeline says acceptance was due "in order to compete". It does not say what a
+  later acceptance gives for use of the data, or that it gives nothing.
+- **Whether someone who accepts in 2026 is "participating in the Competition"** for 7.B.
+- **Whether the sponsor or Kaggle has said anything on this.** I found no statement from either.
+
+**How the texts weigh.** This is my reading.
+
+- Against the reading that a 2026 acceptance gives the 7.A grant: the Timeline line, S4b's "Rules
+  Acceptance Deadline" and B.5. All three tie acceptance to a deadline that passed in 2020.
+- For it: Kaggle still offers acceptance as the way to reach the data, and S4b puts acceptance before
+  download.
+- Neither side settles it. A written answer from the sponsor or from Kaggle could. Asking would be a
+  message sent on Hari's behalf, so only he can do it.
+
+This is added to Q-020 part 3 by the second ledger note in section 7. It replaces the account in note
+254.
 
 **What this means for reproduction.** If fitted parameters are not published, a reader rebuilds the
 simulator's worlds by downloading M5 under the Kaggle rules and running our calibration code. PLAN.md
@@ -311,6 +420,9 @@ What the fallbacks say about the choice:
 - **Dominick's could be added for the elasticity range.** Its randomised price experiments could
   inform the range handed to the transfer study, which M5's weak price variation cannot. That use is
   academic only and must be acknowledged.
+- **If Hari concludes that accepting the rules in 2026 gives no use rights** (Q-020 part 3), M5
+  cannot be used at all. The choice then falls to the fallbacks below, and the Zenodo copy (S11) is
+  not a way around it.
 - **If any commercial use is intended,** only F1 and F6 allow it. F6 is a poor fit. F1 alone would
   calibrate shape and censoring but not absolute levels or price elasticity. Levels and elasticity
   would then be assumptions with ranges. A switch of that kind is Hari's decision, recorded with a
@@ -352,9 +464,24 @@ before answering. What it changes:
   calibrated on it may later be used commercially is not settled by the text, and 8.B and A.1 point
   towards yes for models. The round-1 framing ("M5 is the wrong source" for any commercial use) was my
   reading, not the rule's text.
-- **Part 3.** Rule B.5 required entry before June 23, 2020. No text says whether accepting the rules
-  in 2026 through Late Submission makes Hari "participating" under 7.B, or gives him the 7.A rights.
-  Kaggle still offers it, and it is the only route to a grant on record.
+- **Part 3.** *Superseded by the round-3 note below.* Note 254 left out the Timeline tab and S4b's
+  "Rules Acceptance Deadline" line.
 - **Part 4.** Unchanged, but now quoted in full: 8.B says the sharer is "required to share it on
   Kaggle.com on the discussion forum or kernels associated specifically with the Competition". It
   states no end date, unlike 8.A.
+
+### Correction recorded in round 3
+
+A second ledger note (`./h note --task T1.4`, actor calibration-analyst, event 266,
+2026-12-23T01:34:27Z) replaces note 254's account of part 3. Hari should read notes 254 and 266 before
+answering Q-020.
+
+- **Part 3.** The Timeline tab of both tracks says the rules had to be accepted by June 23, 2020 "in
+  order to compete". S4b refers to a "Rules Acceptance Deadline".
+  - Both weigh against the reading that a 2026 acceptance gives the 7.A grant. Kaggle still offering
+    acceptance for access to the data weighs for it.
+  - Neither settles it. What is and is not known is in section 5, "Accepting the rules in 2026".
+  - If Hari concludes that a 2026 acceptance gives no use rights, M5 cannot be used and T2.1 goes to
+    a fallback.
+- **New: the Zenodo copy (S11).** Its CC BY 4.0 label gives no right we can rely on (section 3), and
+  D-0026's "only through Kaggle" rules it out.
