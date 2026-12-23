@@ -1,6 +1,6 @@
 # Research protocol (pre-registration)
 
-**Status: v1.4.2, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
+**Status: v1.5.1, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
 2026 (UTC).
 
 - Revised after T1.5's review rounds 1 and 2 (`docs/review_responses/T1.5-round1.md` and
@@ -9,13 +9,23 @@
   (`docs/review_responses/T1.5-reconciliation.md`).
 - Revised after G1 round 1 (`docs/review_responses/G1-round1-protocol.md`), including the heuristic
   arm's class H* (4.10), from literature-scout's survey for prof-advisor G1 B1.
+- Revised after G1 round 2 (`docs/review_responses/G1-round2-protocol.md`): H*'s formulas, PPO's
+  attempt-0 hash rule, and the wording items. This is the version the board reviews in round 3.
 - Reviewed by prof-stats and prof-rl (T1.5), and next by the G1 board, which Hari signs.
 
 **The pre-registration is the commit Hari signs at G1** (D-0080). Nothing in this document or in
 `docs/env_spec.md` changes between the five G1 reviewers' passes and that signature. T1.9 then freezes
-both at that commit (`./h freeze add protocol`) and tags it `prereg-v1`. The integrity-auditor checks
-that the tag is the signed commit, and the freeze record names the commit hash. Before the freeze a
-change is an ordinary edit with review. After it, every change or departure follows section 12.
+both at that commit (`./h freeze add protocol`) and tags it `prereg-v1`. Three records carry the
+signed commit's full hash (D-0094):
+
+- a note Hari makes immediately before `./h gate pass G1`;
+- T1.9's task evidence;
+- the tag `prereg-v1`.
+
+The harness's gate and freeze events do not themselves carry the hash. The integrity-auditor checks
+that the three agree, and that `git diff` between the signed commit and `prereg-v1` is empty for this
+document and `docs/env_spec.md`. Before the freeze a change is an ordinary edit with review. After it,
+every change or departure follows section 12.
 
 How to read it:
 
@@ -31,9 +41,9 @@ How to read it:
   - from G1 round 1:
     - D-0084, superseding D-0063, and D-0091, superseding D-0084 (the bite check's timing);
     - D-0085, superseding D-0059;
-    - D-0086 (`pto`) and D-0092 (the heuristic class);
+    - D-0086 (`pto`), and D-0097 (the heuristic class), superseding D-0096, which superseded D-0092;
     - D-0087, superseding D-0060;
-    - D-0088, superseding D-0066;
+    - D-0095, superseding D-0088, which superseded D-0066;
     - D-0089, superseding D-0068;
     - D-0090, superseding D-0077;
   - from round 2, unchanged: D-0064;
@@ -119,7 +129,7 @@ anything about stores outside the test set: three test stores support no such in
 - **Headroom.** The Phase 2 pilot (10.1, D-0073) shows on dev worlds, before any tuning, how much of
   the gap a lightly tuned heuristic already closes. Its result changes the framing only, never the
   design (13.5).
-- **Prior: open in both directions** (D-0079, D-0092; prof-advisor G1 B2). This corrects v1.3, which
+- **Prior: open in both directions** (D-0079, D-0097; prof-advisor G1 B2). This corrects v1.3, which
   misread the closest benchmark. The figures are the published paper's, per cent of its oracle's
   profit, not results of this study (related_work, RQ1).
   - **gym-invmgmt has to be read matched on information.** It is inventory only, with fixed prices.
@@ -577,8 +587,8 @@ A tuning attempt is one registered `tune` run in a `lab-autoresearch` loop.
   | `llm-*` prompts | 0 | 9.5 |
 
   A classical arm whose inner fitting uses randomness fixes the fitting seed at 0 for every attempt.
-  It then also adds `2 σ̂²_fit`, from three fits of attempt 0 with fitting seeds 0, 1 and 2, exactly as
-  PPO adds its training term.
+  It then also adds `2 σ̂²_fit`, from three fits of the attempt-0 file (by the hash below) with
+  fitting seeds 0, 1 and 2, exactly as PPO adds its training term.
 
   This replaces the noise band of the `lab-autoresearch` skill for this experiment. The skill's band
   was the range of three evaluations on different seed sets, which is not on the scale of the paired
@@ -595,10 +605,18 @@ A tuning attempt is one registered `tune` run in a `lab-autoresearch` loop.
   its loop in T3.6 continues from attempt 6.
 - A tuning attempt may change only the arm's editable file. It never changes the evaluator, the world
   sets, `E` or the keep rule.
+- **Attempt 0 is fixed by hash** (prof-rl G1 r2 B3, D-0095).
+  - For every arm, the attempt-0 file is committed, and its SHA-256 recorded in a decision, before
+    that arm's first dev-world run that writes a score. For `heuristic` that run is in the pilot
+    (T3.3a), and for `ppo` it is T3.5's pilot (4.3).
+  - Every dev-world run of attempt 0 records that hash, including the three fits behind `σ̂²_fit`.
+  - The integrity-auditor's audit at each arm's freeze checks that the arm's attempt-0 runs carry the
+    recorded hash.
 - **Before attempt 0, no arm is scored on dev worlds** (prof-rl G1 B2; option (a)). This keeps the
   30-attempt budget, and the H2 headline "under equal, logged tuning budgets", true.
-  - **Development uses train worlds** and env_spec 14.6's small configurations. That includes PPO's
-    own training curves, which are on train worlds anyway.
+  - **Development uses train worlds** and env_spec 14.6's small configurations. PPO trains on train
+    worlds, but its T3.5 pilot scores dev checkpoints (4.3). That pilot is not development: it is the
+    first evaluation of PPO's attempt 0, fixed by hash before it starts (above; 4.3).
   - **A dev-world run before attempt 0 is plumbing only.** It may show its author whether the code
     runs, how fast, and whether it crashes. It computes no NS and no profit-based score, and its
     `result.json` holds no score field.
@@ -634,6 +652,19 @@ A tuning attempt is one registered `tune` run in a `lab-autoresearch` loop.
     reported as an instability.
   - The paper calls PPO "converged" only if all 10 final seeds are flat. Otherwise it says how many
     were rising, flat and falling.
+- **PPO's T3.5 pilot is the first evaluation of its attempt 0** (prof-rl G1 r2 B3, D-0095). The pilot
+  scores dev worlds, so attempt 0 is fixed before it, under 4.2's hash rule:
+  - **What runs.** T3.5 trains the attempt-0 file, whose hash was recorded before T3.5's first run, at
+    training seeds 0, 1 and 2 (section 6), with the dev checkpoints above.
+  - **It runs once.** A rerun is allowed only for an infrastructure failure under 10.4, with its
+    prior ledger note. A poor or puzzling curve is never a reason.
+  - **T3.6's attempt 0 is that file, by hash.** Its dev score is the pilot's seed-0 run. If the
+    flatness rule doubled `E`, its dev score is instead a fresh seed-0 run of the same file at the
+    doubled `E`.
+  - **Nothing changes between them.** Between T3.5 and T3.6's attempt 0 the configuration does not
+    change. Any change is attempt 1, under 4.2's rules.
+  - **The audit checks it.** At PPO's freeze, the integrity-auditor checks that T3.5's runs and T3.6's
+    attempt 0 carry the hash recorded before T3.5.
 - **Parity.** `heuristic` and `pto` may use up to `E` store-days per attempt on train worlds for their
   own parameter fitting, and record the count in `result.json` as `store_days_used`. That fitting goes
   through env_spec's arm view (14.5): observations and rewards only, no episode record and no
@@ -666,8 +697,11 @@ A tuning attempt is one registered `tune` run in a `lab-autoresearch` loop.
     shown beside it.
   - **Agreement:** the two implementations agree if a Welch two-sided 90% interval for the difference
     in mean final NS lies inside `(-δ, δ)`. That is TOST at 0.05.
-  - **Failure:** if they do not agree, T3.4 is not passed. The single-file PPO is debugged, and the
-    check is rerun from scratch with new training seeds. Every attempt is reported.
+  - **Failure:** if they do not agree, T3.4 is not passed. The single-file PPO is debugged.
+  - **A rerun needs a recorded bug fix** (prof-rl G1 r2 minor). Before a rerun starts, a ledger note
+    must name the commit and the bug it fixes. The rerun then starts from scratch with new training
+    seeds. A bare reseed is not allowed, since a chance pass has probability up to 0.05 per attempt.
+    The number of attempts is reported beside the passing one.
 
   Under D-0081 the protocol governs T3.4's text, which says only "agrees within noise". Until Q-024,
   that text should name this rule.
@@ -848,7 +882,7 @@ rate on high-ratio SKUs. No practitioner would accept that as a predict-then-opt
 |---|---|
 | Objective | expected profit over the planning horizon, with env_spec 7's accounting, under the forecast distribution of demand |
 | Re-solving | every day, on the current observation; only the first day's prices and orders are applied |
-| Horizon | at least the SKU's book lead time plus its book shelf life (lead time plus 14 days for non-perishables). A longer horizon is a tuning choice. The observation gives only F = 14 days of calendar (env_spec P05, section 10), so beyond it the forecast uses weekday and season only, with no events or SNAP days |
+| Horizon | at least the SKU's book lead time plus its book shelf life (lead time plus 14 days for non-perishables). A longer horizon is a tuning choice. The observation gives only F days of calendar (env_spec P05, section 10), so beyond them the forecast uses weekday and season only, with no events or SNAP days |
 | Uncertainty | a sample-average approximation over demand scenarios drawn from the forecast distribution, or an equivalent quantile (newsvendor-adjusted) plan. The number of scenarios is a tuning choice. A certainty-equivalent plan does not qualify, with or without a safety-stock term |
 | Prices | chosen from each SKU's allowed grid, jointly with the orders in the plan, markdowns included |
 | Forecast | of env_spec 5.1's form (designer knowledge, 4.8), estimated online from the observation's histories. Censoring-aware: a sold-out day is a censored observation (demand at least sales), as env_spec 14.5 allows |
@@ -865,7 +899,7 @@ the agent may observe, and the no-peek test passes."
 ### 4.10 The heuristic arm (`heuristic`): class H*
 
 `heuristic` is class H*: base-stock ordering, (s,S) where the order fee matters, with markdowns
-triggered by expiring stock (prof-advisor G1 B1, D-0092).
+triggered by expiring stock (prof-advisor G1 B1; D-0092, as revised by D-0096 and D-0097).
 
 - **Where it comes from.** It is the strongest simple class the classical literature on this per-SKU
   problem supports. It is Fadda et al. 2024's best policy (base-stock with an age-threshold discount),
@@ -879,7 +913,8 @@ triggered by expiring stock (prof-advisor G1 B1, D-0092).
   value is a formula of that SKU's observed fields, and the 30 attempts tune only the shared
   parameters `θ` below. This keeps H2's matched budgets.
 
-**Formula-set, per SKU `i`, each day** (the arm computes these; tuning never sets them directly):
+**Formula-set, per SKU `i`, each day** (the arm computes these; tuning never sets them directly).
+`L_i` is the SKU's book `lead_time` and `SL_i` its book `shelf_life`, with 0 meaning non-perishable:
 
 | Quantity | Formula |
 |---|---|
@@ -887,24 +922,37 @@ triggered by expiring stock (prof-advisor G1 B1, D-0092).
 | Demand rate `μ̂_i` | mean daily sales over the estimation days |
 | Spread `σ̂_i` | their standard deviation, floored at `√μ̂_i` |
 | Weekday factors `ω_{i,v}` | if `θ.weekday` is on: mean sales on weekday `v` over mean sales, on the estimation days; otherwise 1 |
-| Critical ratio `CR_i` | env_spec 7.1's formula, from book values: `g = 1 - unit_cost/list_price`, `r = holding_rate`, `d = disposal_rate`, `π_L = 0`. Its non-perishable form when `shelf_life` = 0, and its one-day perishable form otherwise. The tuned `m_S` absorbs the difference for longer shelf lives |
-| Lead-time demand | `μ_L = μ̂_i Σ ω` over the next `lead_time + 1` days, and `σ_L = σ̂_i √(lead_time + 1)` |
-| Order-up-to level `S_i` | `μ_L + m_S[c] · z(CR_i) · σ_L`, with `z` the standard normal quantile. For a perishable, capped at `m_cap · μ̂_i · (lead_time + shelf_life)` |
-| Reorder point `s_i` | `S_i - q_i`, with `q_i = m_Q · min(√(2 · order_fee · μ̂_i / (holding_rate · unit_cost / 365)), μ̂_i · max(shelf_life, 1))`. When `m_Q` = 0 this is pure base-stock |
-| Order | inventory position `IP_i` = all `on_hand` units plus all `pipeline` units. If `IP_i <= s_i`, order `max(1, round((S_i - IP_i) / case_pack))` cases, otherwise none. Capacity clipping applies as for every arm |
+| Critical ratio `CR_i` | from book values, with `g = 1 - unit_cost/list_price`, `r = holding_rate`, `d = disposal_rate` and `π_L = 0`. If `SL_i` = 0, env_spec 7.1's non-perishable form, `g / (g + r(1-g)/365)`. If `SL_i >= 1`, `g / (g + (1-g)(1+d)/SL_i + r(1-g)/365)`: a unit is written off only if it is still unsold after `SL_i` days, so its write-off cost is spread over them. At `SL_i` = 1 it equals 7.1's one-day form up to a holding term of about 5×10⁻⁴, and it rises towards the non-perishable form as `SL_i` grows, as 7.1 says it must |
+| Lead-time demand | `μ_L = μ̂_i Σ ω` over the next `L_i + 1` days, and `σ_L = σ̂_i √(L_i + 1)` |
+| Order-up-to level `S_i` | `μ_L + (z(CR_i) + Δz[c]) · σ_L`, with `z` the standard normal quantile. For a perishable, capped at `m_cap · μ̂_i · (L_i + SL_i)` |
+| Reorder gap `q_i` | `EOQ_i = √(2 · order_fee · μ̂_i / (holding_rate · unit_cost / 365))`. `q_i = m_Q · EOQ_i` if `SL_i` = 0, and `m_Q · min(EOQ_i, μ̂_i · SL_i)` if `SL_i >= 1`, so that the shelf-life cap applies to perishables only. Reorder point `s_i = S_i - q_i`; `m_Q` = 0 is pure base-stock |
 | Expiring stock `E_i(k)` | on-hand units with at most `k` days of shelf life left, read from `on_hand` by age |
+| Projected outdating `W_i` | for a perishable, `max(0, max over k = 1..min(L_i + 1, SL_i) of (E_i(k) - μ̂_i · k))`: under FIFO, the units due to expire within `k` days that expected demand will not reach. This is the estimated-withdrawal ordering rule (Broekmeulen and van Donselaar 2009, whose bibliographic record prof-or verified in G1 r1; not yet in related_work; prof-or G1 r2 M5). It removes nothing from the shelf. 0 for non-perishables |
+| Order | inventory position `IP_i` = all `on_hand` units plus all `pipeline` units, and `IP'_i = IP_i - W_i`. If `IP'_i <= s_i` and `IP'_i < S_i`, order `min(ceil((S_i - IP'_i) / case_pack), Q_max)` cases: the fewest that bring `IP'_i` to at least `S_i`, capped at `Q_max` (env_spec 6, P07; D-0097), since an order above it is outside the action space and a failed run (9.4). Otherwise none. Capacity clipping applies as for every arm |
 | Markdown threshold `ψ_{i,k}` | `m_ψ · μ̂_i · k`: what is expected to sell within `k` days at the base price |
 | Price | base index `5 + b`. For each band `k = 1..K` with `E_i(k) > ψ_{i,k}`, the base index minus `D_k`. If `IP_i > S_i + m_O · μ̂_i`, the base index minus `D_O`. The lowest index among those triggered is charged, clipped to the SKU's allowed range (env_spec 6) |
 
 `c` is the SKU's shelf-life class: short, medium or non-perishable (env_spec 2). Non-perishables have
 no expiry bands; only the overstock trigger can mark them down.
 
+**Safety stock on perishables** (prof-or G1 r2 B2). This is arithmetic on assumed values (`d` = 0,
+`r` = 0.25), not results. At attempt 0 (`Δz` = 0), `z(CR_i)` is:
+
+| `g` | `SL_i` = 1 | 3 | 5 | 7 | 21 |
+|---|---|---|---|---|---|
+| 0.25 | -0.67 | 0.00 | +0.32 | +0.52 | +1.14 |
+| 0.45 | -0.13 | +0.55 | +0.85 | +1.04 | +1.59 |
+
+So a 5- to 7-day item holds positive safety stock at attempt 0 across the perishable margin band.
+At `d` = 0.10 the values fall by at most 0.06. Because `Δz` is additive and reaches +2, tuning can give
+any SKU with `CR_i > Φ(-2)`, about 0.02, a positive safety factor.
+
 **Tuned: the shared parameters `θ`, at most 15 values.** Attempt 0 uses the values in the last column,
 fixed now:
 
 | Parameter | Meaning | Range | Attempt 0 |
 |---|---|---|---|
-| `m_S[c]`, one per class | safety-stock multiplier | 0 to 3 | 1 |
+| `Δz[c]`, one per class | additive safety-factor offset | -2 to +2 | 0 |
 | `m_cap` | perishable cap on `S_i`, in expected sales over lead time plus shelf life | 0.5 to 2 | 1 |
 | `m_Q` | reorder-gap multiplier; 0 is pure base-stock | 0 to 2 | 1 |
 | `K` | number of expiry bands | 2 or 3 | 2 |
@@ -922,11 +970,29 @@ fixed now:
   several candidate `θ` and keep the best on train, as Fadda et al. tune by simulation. This is
   prof-or's G1 m1 "chosen by simulation on train worlds within E", applied to the shared parameters.
   The keep rule of 4.2 then reads the dev evaluator, as for every arm.
-- **Not in the class: age-aware withdrawal** (prof-or G1 m1). env_spec 6 has no action that removes
-  stock before expiry, and units are written off only at expiry. So no arm can withdraw, and the class
-  leaves it out.
+- **Estimated withdrawal is in the class; physical withdrawal is not.** The `W_i` row is the ordering
+  rule prof-or's m1 and M5 meant. env_spec 6 has no action that removes stock before expiry, so no arm
+  can withdraw units, and units are written off only at expiry.
+- **The static price is list plus one shared offset `b`,** not a separate level per SKU (prof-or G1 r2
+  M6, D-0096). No formula from observed fields can set a better per-SKU static level at day 0:
+  - list is each SKU's static optimum at the point estimate by construction, ignoring inventory costs
+    (env_spec 5.2; 5.6 here). The inventory-cost correction is second order, about 0.3% (prof-or G1
+    m2), far below one grid step of 10%;
+  - a SKU's static optimum moves off list only through its world's elasticity draw, or an elasticity
+    or unit-cost shift. The draw is worth a static gain of a few per cent at typical draws (env_spec
+    5.2). Demand-level, lead-time and shelf-life shifts leave the static optimum unchanged, ignoring
+    inventory costs;
+  - none of the three is observable at day 0 (env_spec 11). The true unit cost is never observed, only
+    its book value, and elasticity shows only after a price moves off list, while the prehistory is at
+    list price with no write-offs (env_spec 8). Demand-level and lead-time shifts are visible at day 0,
+    but they do not move the static optimum. Finding the moved optimum needs price experimentation,
+    which this class does not do. `pto`'s online forecast can learn it (4.9), and so can `ppo`.
 
-**Two limits, stated before any data.**
+  So env_spec 5.2's parity sentence changes instead (16.5). Per SKU, prices still move to any allowed
+  lower level through the markdown triggers. That the class cannot capture the elasticity draw's static
+  gain is a fourth limit, below.
+
+**Four limits, stated before any data.**
 
 - **Markdowns are weaker here than in the source.** With FIFO picking and one price per SKU per day
   (env_spec L7), a markdown also discounts fresh units. It helps only by raising total demand. Fadda
@@ -934,7 +1000,15 @@ fixed now:
   0, and the paper reports the kept `θ`.
 - **A practitioner might tune per SKU on that SKU's own history.** Here per-SKU values come from
   formulas with shared multipliers. That is the form that transfers to a new store-window, and the
-  form 30 attempts can tune.
+  form 30 attempts can tune. `ppo` is likewise one policy for every store-window, not one per SKU
+  (felizardo2025, abstract only, finds item-level tuning beats one global setting; prof-advisor G1
+  r2). The paper keeps this parity argument in its baseline paragraph.
+- **Dropping sold-out days biases `μ̂_i` low** (prof-or G1 r2 m6). Sold-out days tend to be high-demand
+  days, so dropping them removes the censoring but not that bias. This is standard and accepted, and
+  `Δz` can offset it.
+- **No static per-SKU price learning.** Where a world's elasticity draw moves a SKU's static
+  optimum off list, H* keeps list plus `b`, giving up that static gain of a few per cent (above).
+  The paper states this beside H2 as a property of the class, not a fault of its tuning.
 
 **Name in the paper:** "a tuned base-stock heuristic with expiry-triggered markdowns (after Fadda et
 al. 2024)".
@@ -1978,6 +2052,7 @@ policy-as-code arm may not. The paper states it.
   - T3.3a, the pilot, after T2.12 and before T3.5 and T3.6 (below);
   - T3.6 after T3.3, since the tuning metric needs the oracle;
   - T3.7 after T3.7a, the frozen analysis code (7.7);
+  - T3.7a's H2 sensitivity record (7.8) after T3.6, since it reads S7's dev runs of the frozen arms;
   - every arm frozen before any official run on test or shift worlds (below).
 - **Before T2.4 reads any M5 sales:** the margin band P30 is recorded, as env_spec 5.2 step 0 says
   (3.5). The integrity-auditor checks this order at G2.
@@ -2159,15 +2234,15 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | T2.8 (baseline-engineer) | the sanity ladder on train worlds, not dev (4.2); builds `experiments/evaluate.py`, the episode runner of 4.7; the capacity check on train worlds, with D_cap (P39) revisited by decision before G2 if capacity binds on more than 5% of SKU-days (env_spec 7.1) | test-engineer |
 | T2.9 (red-team) | the dev-window end-game probe, which gates every tuning loop and the pilot (4.7); the Q_max check, that Q_max never binds before capacity on train or dev worlds (env_spec 6, P07) | prof-or; prof-rl |
 | T2.12 (lead) | the freezes; the six `P_LLM` worlds recorded (6) | none |
-| T3.1 (baseline-engineer) | class H* of 4.10, its formulas, attempt 0's `θ`, and the no-peek test | prof-or |
+| T3.1 (baseline-engineer) | class H* of 4.10, its formulas, attempt 0's `θ` and its hash (4.2), and the no-peek test | prof-or |
 | T3.2 (baseline-engineer) | `pto` as 4.9 defines it | prof-or |
 | T3.3 (baseline-engineer) | `oracle`, `oracle-list` and `hindsight` with their arguments and brute-force checks; the exact-DP quality report (4.5); the normaliser decision (5.4) | prof-or; prof-rl |
 | T3.3a (baseline-engineer) | the Phase 2 pilot, after T2.12 and T2.9, before T3.5 and T3.6, with its fixed triggers (10.1); the bite check (8.9) | prof-or; integrity-auditor; prof-stats |
 | T3.4 (rl-engineer) | the library cross-check and its agreement rule (4.3) | test-engineer; prof-rl |
-| T3.5 (rl-engineer) | `E` from measured throughput, `σ̂²_train`, the flatness doubling (4.3). There is no seed rule: `K` = 10 is fixed | prof-stats; prof-rl |
-| T3.6 (lead) | the 30-attempt loops with the keep rules of 4.2; heuristic attempts from 6; arm freezes; the audits at each freeze (4.1, 4.2, 8.8) | prof-rl |
+| T3.5 (rl-engineer) | the attempt-0 hash recorded before the first run; the pilot run once, rerun only under 10.4 (4.2, 4.3); `E` from measured throughput, `σ̂²_train`, the flatness doubling (4.3). There is no seed rule: `K` = 10 is fixed | prof-stats; prof-rl |
+| T3.6 (lead) | the 30-attempt loops with the keep rules of 4.2; heuristic attempts from 6; every arm's attempt 0 at its recorded hash, PPO's being T3.5's file (4.2, 4.3); arm freezes; the audits at each freeze, including the hash check (4.1, 4.2, 8.8) | prof-rl |
 | T3.7a (stats-analyst) | the analysis code and its tests (7.7); H2's sensitivity record before T3.7 (7.8) | prof-stats |
-| T3.7 (run-operator) | `tier1-v1` with S8; the uniqueness key and retry notes (7.1, 10.4) | integrity-auditor |
+| T3.7 (run-operator) | `tier1-v1` with S8; the uniqueness key and retry notes (7.1, 10.4); the check that the ledger shows the `analysis` freeze and every `arm:*` freeze before the first `tier1-v1` official run (7.7, 10.1) | integrity-auditor |
 | T3.8 (stats-analyst) | the confirmatory analysis of 7.2 and 7.5, from the frozen code | prof-stats |
 | T3.9 (red-team) | the end-game and date checks for every arm (4.7, 11.2) | prof-rl |
 | T3.10 (integrity-auditor) | reproduction, its sampling seed and tolerance (10.8) | prof-stats |
@@ -2298,8 +2373,8 @@ their positions.
 - the matched-and-unmatched table of 4.8;
 - the elasticity sources (env_spec 5.2, D-0093):
   - the count of SKUs from each source (`data`, `weak`, `edge_inelastic`, `edge_elastic`,
-    `wrong_sign`) by shelf-life class, at the margin band recorded before any estimate existed (3.5),
-    and under every specification T2.4 fitted;
+    `wrong_sign`) by shelf-life class, at the margin band recorded before T2.4's first run that reads
+    M5 sales (env_spec 5.2 step 0; 3.5), and under every specification T2.4 fitted;
   - the precision limit `s_max` that separates `data` from `weak`, as the parameter file records it;
   - env_spec 5.2's three fixed sentences: the first or the second, as the 50% threshold decides, and
     the third, which goes beside the truncated-mass figure (3.5);
@@ -2414,7 +2489,8 @@ change only what the paper says first.
 - **Little headroom** (D-0073; prof-or G1 M3, prof-stats G1 m1). If the pilot's
   `NS_dev(heuristic) >= 0.9`, the abstract's first sentence is preceded by: "On development worlds, a
   lightly tuned heuristic already closed most of the gap between the naive rule and the reference
-  planner (`<NS_dev>`, the best of six versions on the pairs it was chosen on), so little headroom was
+  planner (`<NS_dev>`, interval `<lo>` to `<hi>`, the best of six versions on the pairs it was chosen
+  on), so little headroom was
   left for learning relative to that planner."
   - The sentence never says "the optimum": the reference planner is not shown to be optimal on
     full-size worlds (4.5).
@@ -2486,22 +2562,23 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Scope-cut order | none | 10.9 | new at T1.7 | the T1.7 memo, C | D-0076, D-0090 |
 | H2's prior | gym-invmgmt read as tuned OR beating learners | corrected: blind planners trail, the informed one is the oracle's analogue (1) | corrected at G1 | prof-advisor G1 B2 | D-0079, D-0090 |
 | `pto` | certainty-equivalent rolling plan | stochastic rolling-horizon planner, censoring-aware, joint pricing (4.9) | replaced at G1 | prof-or G1 B1 | D-0086 |
-| Heuristic class | base-stock or (s,S) plus a price rule | class H*: base-stock or (s,S) with expiry-triggered markdowns; formulas per SKU, at most 15 shared parameters tuned (4.10) | replaced at G1 | prof-advisor G1 B1 | D-0092 |
-| Pre-attempt-0 dev scoring | allowed, reported | none; audited at each freeze (4.2) | replaced at G1 | prof-rl G1 B2 | D-0088 |
+| Heuristic class | base-stock or (s,S) plus a price rule | class H*: base-stock or (s,S) with expiry-triggered markdowns; a shelf-life-aware critical ratio with an additive safety offset, the reorder-gap cap on perishables only, estimated-withdrawal ordering; formulas per SKU, at most 15 shared parameters tuned (4.10) | replaced at G1; formulas fixed at G1 r2 | prof-advisor G1 B1; prof-or G1 r2 B2, B3, M5 | D-0097 |
+| Attempt 0 fixed by hash | not stated | every arm's attempt-0 file hashed before its first scored dev run; PPO's T3.5 pilot run once on that file (4.2, 4.3) | new at G1 r2 | prof-rl G1 r2 B3 | D-0095 |
+| Pre-attempt-0 dev scoring | allowed, reported | none; audited at each freeze (4.2) | replaced at G1 | prof-rl G1 B2 | D-0095 |
 | naive's replenishment | sales only | sales plus write-offs (4.5) | replaced at G1 | prof-or G1 M1 | D-0085 |
 | Oracle quality | brute force on tiny instances | plus exact DP on full-length single-SKU instances in both price modes (4.5) | extended at G1 | prof-or G1 M3 | D-0085 |
-| Pilot timing | before or after G2 | after T2.12 and T2.9 (10.1) | fixed at G1 | prof-or G1 M2, prof-rl G1 M2, integrity-auditor G1 M1 | D-0081, D-0088 |
+| Pilot timing | before or after G2 | after T2.12 and T2.9 (10.1) | fixed at G1 | prof-or G1 M2, prof-rl G1 M2, integrity-auditor G1 M1 | D-0081, D-0095 |
 | H4a | none | direction-free slope test (1, 8.6) | new at G1 | prof-advisor G1 M1 | D-0084, D-0091 |
 | Bite check on dev | after the campaign only | also in the pilot on dev worlds, oracle only, report only (8.9) | new at G1 | prof-advisor G1 M4 | D-0091 |
 | H2's sensitivity | none | minimum detectable difference and equivalence power from dev pairs (7.8) | new at G1 | prof-stats G1 M1 | D-0090 |
 | Cut timing | none | only before the campaign's first official run (10.9) | new at G1 | prof-stats G1 M2 | D-0090 |
 | Uniqueness key and retries | campaign count | one completed episode per key; retries noted first (7.1, 10.4) | new at G1 | prof-rl G1 M3 | D-0090 |
-| T3.4 cross-check | agreement "within noise" | Welch equivalence at 0.05 against SB3 PPO (4.3) | fixed at G1 | prof-rl G1 M4 | D-0088 |
+| T3.4 cross-check | agreement "within noise" | Welch equivalence at 0.05 against SB3 PPO (4.3) | fixed at G1 | prof-rl G1 M4 | D-0095 |
 | P44 and P46 | declined | exact re-scoring (S12) | registered at G1 | prof-or G1 M4 | D-0087 |
 | Seal audits | shift worlds, non-official runs | declared against loaded family for every run; shifted train and dev worlds (4.1, 8.8) | extended at G1 | prof-rl G1 B1 | D-0082, D-0089 |
 | Calibration rules | by decision at T2.4 | env_spec 5.3, fixed before data (3.5, 8.2) | cited at G1 | prof-stats G1 M3 | D-0093, D-0089 |
 | "Long-horizon" | in the working title | not claimed (7.6) | dropped at G1 | prof-advisor G1 M2 | D-0090 |
-| Duty map | none | 10.10 | new at G1 | prof-rl G1 M1 | D-0088 |
+| Duty map | none | 10.10 | new at G1 | prof-rl G1 M1 | D-0095 |
 | Confirmatory statistic and test | difference of IQMs, stratified bootstrap | mean paired difference over per-pair seed means; sign-flip test on the raw mean | replaced in round 1 | exact error rate at 1-2 seeds per world (prof-stats B1, M4) | D-0090 |
 | Generalisation beyond the test stores | two-level bootstrap | none claimed; per-store table | replaced in round 1 | three clustered stores support no such interval (prof-stats M2) | D-0090 |
 | Training-procedure wording | not stated | none: every claim is about these trained policies; seed values shown, not tested | changed in round 2 | v1.1's two-test rule had a size of about 0.055 (prof-stats N-B1) | D-0090 |
@@ -2510,9 +2587,9 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | H4's practical-size condition | none | C2.1's estimate at least `δ`; support means "fell below `δ`" | new in round 2 | prof-stats N-M3 | D-0084 |
 | Envelope over SKUs; extension | maximum; replace levels | median over drawn SKUs; keep levels and add beyond | changed in round 2 | prof-stats N-M4 | D-0084 |
 | Prompt guard | none | the fresh-dev guard against attempt 0; bias toward H1 stated | new in round 2 | prof-stats N-M2 | D-0064 |
-| End-game across windows | train-window ends | every published window end, every arm; the T2.9 probe gates tuning | extended in round 2 | prof-rl r2 | D-0088 |
+| End-game across windows | train-window ends | every published window end, every arm; the T2.9 probe gates tuning | extended in round 2 | prof-rl r2 | D-0095 |
 | Seal on shift and variant worlds | assumed | loader, freeze and ledger audit; harness change asked of Hari | new in round 2 | prof-rl r2 | D-0089 |
-| Margin band before elasticity estimates | not stated | P30 recorded before T2.4 reads any M5 sales; a later change is a deviation; checked at G2 | new in round 2; trigger moved at G1 | env_spec 5.2 step 0, T1.6 r3 R2 | D-0089, D-0093 |
+| Margin band before T2.4 reads M5 sales | not stated | P30 recorded before T2.4 reads any M5 sales; a later change is a deviation; checked at G2 | new in round 2; trigger moved at G1 | env_spec 5.2 step 0, T1.6 r3 R2 | D-0089, D-0093 |
 | Elasticity source split | none | three ways (data, weak, edge), beside every pricing claim | new in round 2 | env_spec T1.6 r3 R3 | D-0089 |
 | H2's falsifier | "not applicable" | defined, both directions reported | replaced | every hypothesis needs a result that counts against it | D-0090 |
 | Smallest difference of interest | none | `δ` = 0.05 NS | new | equivalence wording, H4's condition 3, flatness | D-0090 |
@@ -2543,17 +2620,17 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Store and SKU rule; SKU positions | open | 3.2 to 3.4 | closed | fixed before any data are seen; meets env_spec sections 8 and 10, P12 | D-0089 |
 | Leakage and the split test | one assertion | L1 to L4 and six assertions | extended in round 1 | prof-stats M9 | D-0089 |
 | SKUs per store | 50 | 50 | confirmed | PLAN.md says about 50; prompt cost grows with the SKU count; five strata of ten | D-0089 |
-| Tuning attempts for heuristic, pto and ppo | 30 each | 30 each, with an equal store-day budget `E` per attempt | confirmed, made comparable | parity in attempts and in simulator use | D-0088 |
-| Keep rule | a band from three evaluations | paired thresholds per arm (4.2) | replaced in round 1 | prof-stats M8 | D-0088 |
-| PPO training seeds | 5, or 10 if the SD is above 0.05 | 10, fixed | replaced in round 1 | prof-stats m6, prof-rl major | D-0088 |
-| Flatness | signed difference, between-seed band | absolute difference below `δ/2`, with a direction | replaced in round 1 | prof-rl B1 and major | D-0088 |
-| State between episodes | not stated | a fresh arm per episode, order-invariance test | new in round 1 | prof-rl B2 | D-0088 |
-| Evaluation seeds | 10 per world | 0 to 9 | confirmed | section 6 | D-0088 |
-| Checkpoint, early stopping, evaluation action | not stated | final checkpoint; none; the mode | new | closes forking paths | D-0088 |
-| Order of freezing | "before the arm's test run" | every arm frozen before any test run (10.1) | made stricter | stops one arm's test results reaching another's tuning | D-0088 |
-| Reproduction tolerance | open | 10.8 | closed | | D-0088 |
-| Retries | "may be retried" | 10.4; timeouts never count | closed | prof-stats M5 | D-0088, D-0064 |
-| Fine-tuning budget | "set in the T5.1 memo" | the rule in 4.6 | closed by rule | the tier is decided at G4 (D-0011) | D-0088 |
+| Tuning attempts for heuristic, pto and ppo | 30 each | 30 each, with an equal store-day budget `E` per attempt | confirmed, made comparable | parity in attempts and in simulator use | D-0095 |
+| Keep rule | a band from three evaluations | paired thresholds per arm (4.2) | replaced in round 1 | prof-stats M8 | D-0095 |
+| PPO training seeds | 5, or 10 if the SD is above 0.05 | 10, fixed | replaced in round 1 | prof-stats m6, prof-rl major | D-0095 |
+| Flatness | signed difference, between-seed band | absolute difference below `δ/2`, with a direction | replaced in round 1 | prof-rl B1 and major | D-0095 |
+| State between episodes | not stated | a fresh arm per episode, order-invariance test | new in round 1 | prof-rl B2 | D-0095 |
+| Evaluation seeds | 10 per world | 0 to 9 | confirmed | section 6 | D-0095 |
+| Checkpoint, early stopping, evaluation action | not stated | final checkpoint; none; the mode | new | closes forking paths | D-0095 |
+| Order of freezing | "before the arm's test run" | every arm frozen before any test run (10.1) | made stricter | stops one arm's test results reaching another's tuning | D-0095 |
+| Reproduction tolerance | open | 10.8 | closed | | D-0095 |
+| Retries | "may be retried" | 10.4; timeouts never count | closed | prof-stats M5 | D-0095, D-0064 |
+| Fine-tuning budget | "set in the T5.1 memo" | the rule in 4.6 | closed by rule | the tier is decided at G4 (D-0011) | D-0095 |
 | Prompt attempts | 8 per model | the baseline plus 8, kept on any paired improvement | confirmed; keep rule changed in round 1 | prof-rl major | D-0064 |
 | Designer knowledge | not stated | every designer may know env_spec 5.1's form (4.8) | new in round 1 | prof-rl major | D-0064 |
 | Practice episodes | 5 | 6 | replaced | one per dev world | D-0064 |
@@ -2563,7 +2640,7 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Context policy | open | 9.3 | closed | env_spec 14.2 leaves it to the protocol | D-0064 |
 | Invalid-output fallback | open | env_spec 14.2 (D-0034); call-level handling in 9.4 | closed | env_spec owns action validity (D-0043) | D-0064 |
 | Price plausibility, pricing regime, cost sensitivities | not stated | S6 label, S8 and S9 registered; the rest declined (13.1) | new in round 1 | env_spec r1 P6, P7 | D-0087 |
-| Heuristic's price rule | markdowns | any allowed grid level as a static price, plus markdowns | extended in round 1 | env_spec r1 P5 | D-0087 |
+| Heuristic's price rule | markdowns | list plus a shared static offset `b`, plus markdowns to any allowed lower level triggered by stock (4.10) | extended in round 1; per-SKU static level replaced at G1 r2 | env_spec r1 P5; prof-or G1 r2 M6 | D-0087, D-0097 |
 
 ## 16. Reconciliation with `docs/env_spec.md` (T1.6)
 
@@ -2614,19 +2691,25 @@ later spec rounds have since rewritten some of these sections, section 18 among 
 - The harness check C14 does not cover shift worlds (4.1). Closing that is a change to
   `tools/harness.py`, which is Hari's. The protocol's three controls hold until then.
 
-### 16.5 What v1.4 needs from env_spec
+### 16.5 What v1.5 needs from env_spec
 
-- **Two requests**, both small:
-  1. **The protocol version it cites.** The spec's header (line 15) and section 18 cite
-     protocol v1.3 (9aec75c) and v1.3.1. At the freeze they should cite v1.4 and the signed commit
-     (prof-or m4, prof-stats m5, prof-rl, prof-advisor and integrity-auditor minors). D-0078 is already
-     in the spec's decision table.
-  2. **14.6's purpose.** It should add T3.3's exact-DP quality report (4.5) to the uses of small
-     configurations. 14.6 already allows `N` = 1 and `T` = 180, so this is wording only.
-- **Already present**, checked for v1.4:
+- **One request from this protocol** (prof-or G1 r2 M6, D-0096). env_spec 5.2's "Parity" bullet says
+  the heuristic's price rule "can hold any allowed grid level as a static per-SKU price". Under class
+  H* (4.10) it should say instead: the heuristic's price rule holds list plus a shared static offset,
+  and moves each SKU to any allowed lower level through stock-triggered markdowns (protocol 4.10,
+  T3.1).
+- **Items the reviewers raised that are the spec's own** (sim-engineer):
+  - the status line and header should name protocol v1.5 at the signed commit, and cite D-0093 where
+    the header still says D-0083 (integrity-auditor G1 r2 minor; prof-stats r2 n5);
+  - 5.3 item 2's "probability below 1%" should say "per run", with series-level multiplicity in the
+    over-flagging sentence (prof-stats r2 n2).
+- **v1.4's two requests are done** (ledger seq 483): the spec cites the protocol at the signed commit,
+  and 14.6 lists T3.3's exact-DP report.
+- **Already present**, checked for v1.5:
   - `spoiled_hist` in the observation, for `naive`'s write-off replacement (4.5);
-  - `on_hand` by age, `pipeline`, `soldout_hist` and the book costs, for class H* (4.10) and the
-    censoring-aware forecast of `pto` (4.9);
-  - 7.1's critical-ratio formulas, which H* uses;
+  - `on_hand` by age, `pipeline`, `soldout_hist` and the book costs, for class H*, including its
+    projected outdating (4.10), and for the censoring-aware forecast of `pto` (4.9);
+  - 7.1's critical-ratio forms. H*'s shelf-life-aware ratio equals the one-day form at `SL` = 1 up to
+    a holding term of about 5×10⁻⁴, and approaches the non-perishable form as `SL` grows;
   - 14.3's exact re-scoring formula, which S12 uses;
   - 14.7's table and 16 item 16's refusal tests, which the seal and the bite check use (4.1, 8.9).
