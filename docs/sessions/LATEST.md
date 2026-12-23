@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T02:33:34Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 12/74 done. Ledger: 325 events.
+== LAB BRIEF 2026-12-23T02:34:05Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 12/74 done. Ledger: 326 events.
 In flight:
   T1.5 [in_progress] protocol-author: Finish the research protocol
   T1.6 [review] sim-engineer: Write the environment specification
@@ -11,10 +11,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T02:25:43Z by sim-engineer):
-  T1.6: docs/env_spec.md written and submitted for prof-or review (task_submit recorded; awaiting review). Spec only, no code, no data. 40 parameters labelled: DATA 12 with M5 file/field and FreshRetailNet-50K equivalent, CITED 0, ASSUMPTION 28 with default and range. Decisions D-0031 (accounting reward, leftover stock at cost, horizon hidden), D-0032 (book vs true values; shifts move true values from the prehistory on), D-0033 (no cash floor, pending T1.5/prof-or), D-0034 (LLM fallback: order 0, keep price; pending T1.5), D-0035 (independent SKUs), D-0036 (labels fixed at G1, values at G2). New ref dingdong2025freshretailnet. Verified: ./h check 15 PASS, ./h scan clean, label counts by regex.
-  NEXT: Lead: commit docs/env_spec.md and docs/decisions/D-0031..D-0036 by name, write the review package, dispatch prof-or. Reconcile with T1.5 when it returns: fallback (D-0034), cash floor (D-0033), shift-family wording and train-world spread (ledger note).
-  RISKS: No operating parameter is cited; all margins, holding, fees, packs, shelf lives and lead times are assumptions until T2.5. Unit-cost shift is hidden by keeping cash out of the observation, which is less realistic than the other families. Under the FreshRetailNet-50K fallback five DATA parameters hav
+Last handover (2026-12-23T02:34:05Z by lead):
+  T1.6 r1 by prof-or is revise (docs/reviews/task-T1.6__prof-or__r1.md). B1: the spec and the protocol contradict each other (observation of shifted values, clipping vs invalid actions, shift levels). B2: margins and elasticities are inconsistent (the best price is often the top of the price grid). B3: lost-sale penalty, disposal cost and terminal stock value are not labelled. Plus ten majors on realism. Lead decision D-0043: the env spec owns mechanics, the protocol owns the experiment, and each cites the other. Both sim-engineer (fixing T1.6) and protocol-author (still on T1.5, with D-0037..D-0042 filed and uncommitted) are told. Committed aca304f.
+  NEXT: When protocol-author returns T1.5: commit docs/RESEARCH_PROTOCOL.md and D-0037..D-0042 by name, write a package, and dispatch prof-stats and prof-rl separately. Pass sim-engineer's list of points where the protocol must change to protocol-author. When sim-engineer returns T1.6, commit by name and send the same prof-or back. Then T1.7 office hours. Push only through scratchpad pushcheck.sh.
+  RISKS: The spec and the protocol may need several rounds to converge. Every operating cost is still assumed (T2.5). The open questions for Hari are unchanged.
 Reviews not yet passed:
   task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r1.md)
 Waiting on Hari:
