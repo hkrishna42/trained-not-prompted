@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T02:39:25Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 12/74 done. Ledger: 329 events.
+== LAB BRIEF 2026-12-23T02:40:33Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 12/74 done. Ledger: 332 events.
 In flight:
   T1.5 [review] protocol-author: Finish the research protocol
   T1.6 [review] sim-engineer: Write the environment specification
@@ -11,10 +11,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T02:39:25Z by protocol-author):
-  T1.5: docs/RESEARCH_PROTOCOL.md v1 written (uncommitted, for the lead; sha256 c96febf9...). No unfinished markers. Reconciled with docs/env_spec.md under the lead's D-0043: env_spec owns mechanics, observation, validity and clipping; the protocol owns levels, splits, seeds, metrics, budgets and analysis. Decisions D-0037 to D-0042, and D-0044 superseding D-0042. Submitted for prof-stats and prof-rl review. ./h check 15 PASS.
-  NEXT: Lead: commit docs/RESEARCH_PROTOCOL.md by name; write the T1.5 review package (known weaknesses in the protocol-author report); dispatch prof-stats and prof-rl separately; take protocol sec. 16.2 S1-S6 to sim-engineer (pipeline 12 bins for lead time +4; ages beyond 21 for shelf-life divisor 1/2; drop the levels from env_spec 15.4). At T1.7: primary hypothesis H1 vs H2, adopting RQ2's narrower ques
-  RISKS: The freeze-order rule (10.1) can delay tier-1 until the LLM arms are frozen. E's 8-hour bound is untested against real throughput. The spread rule may truncate many elasticity draws if T2.4's intervals are wide. The H1 subset is small even at 24 pairs. The section 3 rules are M5-specific if Q-020 mo
+Last handover (2026-12-23T02:40:33Z by lead):
+  T1.5 returned: docs/RESEARCH_PROTOCOL.md (1,204 lines, no TBD or placeholders), D-0037..D-0042 and D-0044 (D-0042 and D-0044 need Hari: the language-model arms). H1 is primary (PPO vs each prompted model); H3 keeps RQ2 as worded, marked answered, with the narrower question as secondary set S2. RQ3 has 28 graded levels and 5 outcome categories with fixed sentences. Section 13 covers reporting if PPO loses. Committed 63211df; review package docs/review_packages/T1.5.md; prof-stats and prof-rl dispatched separately. The protocol's requests to the spec (section 16.2, S1-S6) were forwarded to sim-engineer, who is fixing T1.6 after prof-or r1 revise. Lead note: T3.6 needs T3.3 as a dependency (enf
+  NEXT: When prof-stats and prof-rl file, read both before answering, then send the combined findings to protocol-author (resume) with a response file. When sim-engineer returns T1.6, commit by name and send the same prof-or back. When T1.5 and T1.6 both pass, run T1.7 office hours with prof-advisor (agenda: RQ2 wording, H1 vs H2 as primary, the title Q-021, what to cut first). Push only through scratchpa
+  RISKS: The protocol and the spec must converge, and further rounds are likely. H1 primary with at most 24 test pairs is weakly powered. Q-020 may force an amendment to protocol section 3.
 Reviews not yet passed:
   task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r1.md)
 Waiting on Hari:
