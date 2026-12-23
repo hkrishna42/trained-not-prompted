@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T01:43:34Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 11/74 done. Ledger: 280 events.
+== LAB BRIEF 2026-12-23T01:44:24Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 11/74 done. Ledger: 281 events.
 In flight:
   T1.2 [review] literature-scout: Novelty and positioning search
 Ready to start (dependencies met):
@@ -10,10 +10,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T01:38:55Z by literature-scout):
-  T1.1 round 2 is done and the task is still in review. I re-judged the SalesBench and trained-sales rows against Hamza-Mos/salesbench-prime by reading the tree, paper/salesbench_wab.tex and summary.json: both are confirmed as one source, mos2026salesbench. Round 1's 'no reported training result' was false (README-only reading) and is corrected in docs/RELATED_WORK_SEED.md. New counts per entry: 22 confirmed, 3 corrected, 0 dropped, 2 not verified. Added a 16-entry search log and a basis for each negative statement. Three round-1 negatives with weak support were re-checked and still hold. Answered every finding and question in docs/review_responses/T1.1-round1.md. D-0028 reuses the existing re
-  NEXT: The lead sends integrity-auditor back with docs/review_responses/T1.1-round1.md; after a pass, run ./h task done T1.1 --actor literature-scout. If a T1.1-specific ref key is required despite D-0028, run one ./h ref add.
-  RISKS: D-0028 departs from the coordinator's request for a new key. The seed's 'SalesBench' could refer to Actively AI's 8 Dec 2026 benchmark rather than the Hamza-Mos work. The harness gives no way to update task evidence while in review; the corrected evidence is in a --task T1.1 note.
+Last handover (2026-12-23T01:44:24Z by lead):
+  Phase 1 status: T1.1 done (integrity-auditor r2 pass; final commit a56637b, corrected counts in note 275), T1.3 done, T1.4 done (r3 pass; memo commit 3263f06). T1.2 is with literature-scout for prof-advisor's r1 findings: RQ2 is done as worded, the RQ3 search needs OR journals, SSRN, Semantic Scholar and Besbes-Zeevi, plus the deployed trained inventory policies and the section 5 consequences. A harness gap is noted for Hari: the commit field is set only at first submission.
+  NEXT: When literature-scout returns T1.2: commit docs/related_work.md and docs/review_responses/T1.2-round1.md by name, then send the same prof-advisor back for round 2. On pass, have the owner close it, then dispatch T1.5 (protocol-author) and T1.6 (sim-engineer) in parallel. T1.5's brief: fix the shift range in advance and report no break-even as a result. Then T1.7 office hours, which also covers rew
+  RISKS: Open for Hari: Q-011, Q-019, Q-020 (M5 rights), Q-021 (title). ReStock is unread before G1. The novelty claim narrows to RQ3 plus RQ1's trained arm.
 Reviews not yet passed:
   task:T1.2 prof-advisor: revise (docs/reviews/task-T1.2__prof-advisor__r1.md)
 Waiting on Hari:
