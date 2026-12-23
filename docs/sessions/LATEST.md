@@ -1,20 +1,21 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T04:06:44Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/76 done. Ledger: 434 events.
+== LAB BRIEF 2026-12-23T04:07:16Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/76 done. Ledger: 436 events.
+In flight:
+  T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
 Ready to start (dependencies met):
-  T1.8 lead               Proposal defence: request G1, answer the board, get Hari's signature
   T2.1 calibration-analyst Acquire M5 and register every file
   T2.2 test-engineer      Write the simulator tests first, from the spec
   T2.5 calibration-analyst Source the operating parameters
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T04:03:35Z by protocol-author):
-  Protocol v1.3.1: protocol side of sim-engineer's G1 consistency check (seq 427). Mismatches 1, 2, 3 and 5 fixed: oracle-list is privileged; superseded decisions cited through D-0070 and D-0059; P12 and spec 8 cited for the window constraint; the false band-edge sentence in 8.1 corrected. Evidence note seq 429. ./h check 15 PASS. Uncommitted; no decision filed.
-  NEXT: Lead: commit docs/RESEARCH_PROTOCOL.md and docs/review_responses/T1.5-reconciliation.md together with sim-engineer's spec fixes, then rerun the consistency check on both committed files before G1 and T1.9.
-  RISKS: Spec-side mismatches 4 and 6 are sim-engineer's. Protocol 4.1's citation of spec 16 item 16 for variant worlds is correct only once the spec adds them.
+Last handover (2026-12-23T04:07:16Z by lead):
+  G1 requested, with package docs/review_packages/G1.md at d4df6b9. The five reviewers are dispatched in parallel as fresh agents with the package path only: prof-advisor, prof-rl, prof-or, prof-stats, integrity-auditor. sim-engineer's final recheck of protocol v1.3.1 against the spec at 760aaf1 is consistent (seq 433); two cosmetic gaps are left for the G1 round. D-0078 makes oracle-list the third privileged caller. T1.8 started.
+  NEXT: As each G1 report lands, commit it by name. When all five have filed, read them together. Send each document's findings to its author (protocol-author for the protocol, sim-engineer for the spec, literature-scout or calibration-analyst for their memos), with a docs/review_responses/G1-round1.md written by the lead to collect the answers. Then send the same reviewers back. When all five pass: T1.9 
+  RISKS: The reviewers may want Hari's answers to Q-020 and Q-021 before passing. T0.7, T0.8 and T0.9 wait on Hari. Push only through scratchpad pushcheck.sh.
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
