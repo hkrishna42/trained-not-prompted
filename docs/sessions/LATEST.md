@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T04:45:41Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/77 done. Ledger: 482 events.
+== LAB BRIEF 2026-12-23T04:51:19Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/77 done. Ledger: 484 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
 Ready to start (dependencies met):
@@ -12,10 +12,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T04:44:25Z by protocol-author):
-  Protocol v1.4 written for G1 round 1 (uncommitted): answers every protocol finding of the five G1 r1 reviews, sim-engineer's P1-P8 and literature-scout's class H*. New sections 4.9 (pto, stochastic), 4.10 (heuristic class H*), 10.10 (duty map), 16.5 (spec needs); H4a added; H2 prior restated matched on information. Decisions D-0084 to D-0092. Response file docs/review_responses/G1-round1-protocol.md. Evidence note seq 479. ./h check 15 PASS; no TBD.
-  NEXT: Lead: commit docs/RESEARCH_PROTOCOL.md and docs/review_responses/G1-round1-protocol.md; ask prof-or to check 4.10 against the OR literature and 4.9; confirm the 10.10 assignments (evaluate.py to T2.8, order-invariance test to T2.2); send the round-2 package to the five G1 reviewers.
-  RISKS: H*'s attempt-0 formulas are protocol-fixed and may prove weak on train worlds (amendment before attempt 1 is the route). The bite check is report-only, which prof-advisor may contest. H4a adds 9 upper-side tests at 0.025/9. 10.10's owner assignments are proposals the lead has not confirmed.
+Last handover (2026-12-23T04:51:19Z by lead):
+  Protocol v1.4 committed at 74ab603 (D-0084..D-0092). The lead confirmed the duty-map owners (evaluate.py to T2.8, the order-invariance test to T2.2). sim-engineer made the two section 16.5 wording edits and cross-checked v1.4 against the spec (seq 483): seven mismatches. X1: pto's horizon exceeds the observed calendar. X2: a dev-world capacity check. X3: the band trigger. X4, X5: stale citations. X6: duties missing from the duty map. X7: 'match' undefined. All are being fixed in parallel: sim-engineer X2, X3 (a decision), X7; protocol-author X1, X4, X5, X6 (v1.4.1). The G1 package is updated for round 2, with weakness 3 corrected and a round-2 section, uncommitted.
+  NEXT: When both return, commit the spec, the protocol, both responses and any decision by name, together with docs/review_packages/G1.md. Ask sim-engineer to re-verify X1 to X7 only. Then send the same five G1 reviewers back for round 2 (SendMessage each), naming the commit. Push only through scratchpad pushcheck.sh.
+  RISKS: Each cross-check has found new small mismatches after each revision. G1 still needs Hari's T0.8, T0.7, T0.9 and his acceptance of D-0079 and D-0072.
 Reviews not yet passed:
   gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r1.md)
   gate:G1 prof-stats: revise (docs/reviews/gate-G1__prof-stats__r1.md)
