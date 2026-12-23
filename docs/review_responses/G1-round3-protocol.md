@@ -49,3 +49,31 @@ safety stock (17.2 and 1.4 units).
 - No other section derives `s` or `S`.
 - The round-2 response's arithmetic (`S > μ_L` for 5- to 7-day items) is a record of round 2 and is
   not edited. Under v1.5.2 the same `z` values give `s > μ_L`.
+
+## v1.5.3
+
+Answers sim-engineer's v1.5.2 cross-check (ledger note seq 520), its spec decisions D-0099 and D-0100,
+and its spec-edit report (seq 526; the protocol-line table in `G1-round3-spec.md`).
+`git diff 9189e88 -- docs/RESEARCH_PROTOCOL.md` (v1.5.2) shows: 53 insertions(+), 25 deletions(-).
+
+| Item | What changed | Where | Decision |
+|---|---|---|---|
+| S13's route and formula | S13 reads `static_profit[j]` (env_spec 14.3, D-0100): per SKU, the expected window profit at each allowed grid index, at true parameters with stock not limiting, depending only on the world. It is read from `naive`'s official test episodes in `tier1-v1`. `Γ_{i,w} = max_j static_profit_i[j] - static_profit_i[5]`, which matches seq 526 item 2. S13 adds no reader of the privileged channel and no run | 7.5 (S13); 2; 4.10's fourth limit; 16.1 | D-0100 (spec); D-0102 |
+| `episodes.jsonl` (5.1) | A new "reference" row holds `static_profit`, written only in `naive`'s official episodes and null in every other run, so no tuning author sees a true-parameter quantity. The aggregate sentence gains its one exception. The validity row gains `order_clips_by_class` (clipped SKU-days and SKU-days per shelf-life class), which the clip rate reads | 5.1 | D-0102 |
+| Candidate count | The protocol never stated the count or named the hurdle family. Its two mentions of 36 are the 36 train worlds. So no number changed. Where it cites 5.3's candidates (2, 3.5, the 16.1 row for 5.3, the register's calibration row), it cites D-0099 beside D-0093, without restating the count (D-0043). 4.10's "by construction" line now cites D-0099 | 2, 3.5, 4.10, 15, 16.1 | D-0099 (spec) |
+| H*'s capacity-clip rate | A reported quantity: the share of SKU-days on which the capacity clip reduced H*'s order, by shelf-life class, from `order_clips_by_class`. T3.1 reports it for every version the pilot runs; the paper prints the kept version's rate beside the kept `m_Q`. It changes nothing | 4.10, 5.1, 10.1, 10.10 (T3.1), 15 | D-0101 |
+| H*'s estimation days (seq 526's doubt 3) | A sold-out day, including one that opened with no sellable stock, is never a demand observation. If fewer than 7 valid days remain in the last `w`, the window widens to all `H` days. If still fewer than 7, `μ̂`, `σ̂` and the weekday factors keep their last values from at least 7 days, within the episode. Day 0's prehistory gives `H` (at least 14) in-stock days (env_spec 8, P04), so the fallback is never circular. This replaces v1.5.2's "all `w` days are used", which would have counted stocked-out days as zero demand | 4.10 | D-0102, superseding D-0101 |
+| Estimation-fallback counts | The validity row of 5.1 gains `estimation_fallbacks_by_class`, recorded for `heuristic` only. For each shelf-life class it counts the SKU-days on which the window widened to `H`, and those on which the last estimate was carried forward. T3.1 reports them in the pilot, beside the clip rate. This is the report D-0102 promises | 4.10, 5.1, 10.1, 10.10 (T3.1) | D-0102 |
+| Citations | Header decision list, the H2 prior, 4.10's opening line, S13's line, the two "as carried by" citations, and four register rows now cite D-0102 | header, 1, 4.10, 7.5, 15, 16.5 | none |
+
+- The spec's §14.3 flags order clips as well as price clips, so the clip rate needs no new mechanic.
+- With the hurdle form gone, zero-inflated demand is proportional to `λ`, so 4.10's "list is the
+  static optimum by construction" holds again for slow movers.
+- sim-engineer's table of protocol lines is checked line by line:
+  - 297–299, 399, 2619 and 2706: D-0099 cited;
+  - 1414–1417: S13's source and formula;
+  - 1045–1054: the 5.1 fields and the exception;
+  - 2699: covered by the separate 16.1 row for 14.3's `static_profit`, now used in 5.1 and 7.5.
+
+  The optional citations at 1029 (D-0100) and 994 (D-0099) are made. The S13 register row already
+  cited D-0100.

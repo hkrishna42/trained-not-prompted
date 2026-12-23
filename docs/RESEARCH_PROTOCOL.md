@@ -1,6 +1,6 @@
 # Research protocol (pre-registration)
 
-**Status: v1.5.2, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
+**Status: v1.5.3, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
 2026 (UTC).
 
 - Revised after T1.5's review rounds 1 and 2 (`docs/review_responses/T1.5-round1.md` and
@@ -41,7 +41,8 @@ How to read it:
   - from G1 round 1:
     - D-0084, superseding D-0063, and D-0091, superseding D-0084 (the bite check's timing);
     - D-0085, superseding D-0059;
-    - D-0086 (`pto`), and D-0098 (the heuristic class), superseding D-0097, which superseded D-0096 and through it D-0092;
+    - D-0086 (`pto`), and D-0102 (the heuristic class), superseding D-0101, and through it D-0098,
+      D-0097, D-0096 and D-0092;
     - D-0087, superseding D-0060;
     - D-0095, superseding D-0088, which superseded D-0066;
     - D-0089, superseding D-0068;
@@ -129,7 +130,7 @@ anything about stores outside the test set: three test stores support no such in
 - **Headroom.** The Phase 2 pilot (10.1, D-0073) shows on dev worlds, before any tuning, how much of
   the gap a lightly tuned heuristic already closes. Its result changes the framing only, never the
   design (13.5).
-- **Prior: open in both directions** (D-0079, D-0098; prof-advisor G1 B2). This corrects v1.3, which
+- **Prior: open in both directions** (D-0079, D-0102; prof-advisor G1 B2). This corrects v1.3, which
   misread the closest benchmark. The figures are the published paper's, per cent of its oracle's
   profit, not results of this study (related_work, RQ1).
   - **gym-invmgmt has to be read matched on information.** It is inventory only, with fixed prices.
@@ -297,6 +298,8 @@ This protocol adopts the spec's decisions where they touch the experiment:
 - D-0093, which superseded D-0083, and through it D-0070, D-0045, D-0065 and D-0069. It covers
   margins tied to elasticities, the Lerner rule in full, the elasticity sources, the draw, the
   calibration rules of env_spec 5.3, and the margin band's trigger;
+- D-0099, which superseded D-0093 in 5.3's candidate set only (the hurdle form is excluded);
+- D-0100 (the episode record's per-SKU static profit at each grid index, which S13 reads);
 - D-0082 (the world loader: a sealed world loads only for a run declaring its family; shifted train
   and dev worlds keep their base family);
 - D-0036 (labels at G1, values at G2).
@@ -396,8 +399,8 @@ A world is a store, a 180-day window and a parameter draw.
   shared department score; band-edge and wrong-sign SKUs have `r = 1`.
 - **What the draw reads.**
   - **It comes from the one specification selected by env_spec 5.3's criterion,** among 5.3's
-    candidates, on 5.3's holdout. 5.3 fixes all of these before T2.4 reads any M5 sales (D-0093;
-    prof-stats G1 M3). They are:
+    candidates, on 5.3's holdout. 5.3 fixes all of these before T2.4 reads any M5 sales (D-0093,
+    and D-0099 for the candidate set; prof-stats G1 M3). They are:
     - the rule for suspect stockout runs;
     - the holdout days;
     - the candidate specifications, including the count family;
@@ -899,7 +902,7 @@ the agent may observe, and the no-peek test passes."
 ### 4.10 The heuristic arm (`heuristic`): class H*
 
 `heuristic` is class H*: base-stock ordering, (s,S) where the order fee matters, with markdowns
-triggered by expiring stock (prof-advisor G1 B1; D-0092, as revised by D-0096, D-0097 and D-0098).
+triggered by expiring stock (prof-advisor G1 B1; D-0092, as revised by D-0096, D-0097, D-0098, D-0101 and D-0102).
 
 - **Where it comes from.** It is the strongest simple class the classical literature on this per-SKU
   problem supports. It is Fadda et al. 2024's best policy (base-stock with an age-threshold discount),
@@ -918,7 +921,7 @@ triggered by expiring stock (prof-advisor G1 B1; D-0092, as revised by D-0096, D
 
 | Quantity | Formula |
 |---|---|
-| Estimation days | the last `w` days of `sales_hist` on which `soldout_hist` = 0, so that a sold-out day, whose demand is only known to be at least its sales, is dropped (censoring-aware). If fewer than 7 remain, all `w` days are used |
+| Estimation days | the days, within the last `w` of `sales_hist`, on which `soldout_hist` = 0. A sold-out day is never a demand observation (censoring-aware). Its demand is only known to be at least its sales, and a day that opened with no sellable stock, which env_spec 10 flags as sold out (D-0100), shows zero sales whatever its demand. If fewer than 7 such days remain, the window widens to all `H` days of `sales_hist`, still without sold-out days. If fewer than 7 still remain, `μ̂_i`, `σ̂_i` and `ω_{i,v}` keep, within the episode, their last values computed from at least 7 days. Such values always exist, because at day 0 the prehistory gives `H` in-stock days, at least 14 (env_spec 8, P04). So a long stockout never lowers the estimate (sim-engineer's G1 r3 doubt 3; D-0102). How often each fallback fires is recorded (`estimation_fallbacks_by_class`, 5.1) and reported with the clip rate |
 | Demand rate `μ̂_i` | mean daily sales over the estimation days |
 | Spread `σ̂_i` | their standard deviation, floored at `√μ̂_i` |
 | Weekday factors `ω_{i,v}` | if `θ.weekday` is on: mean sales on weekday `v` over mean sales, on the estimation days; otherwise 1 |
@@ -962,6 +965,18 @@ cost 2.
 - Under v1.5.1, `s_i` was negative in both, so neither SKU would have reordered once its day-0 stock
   was gone.
 
+**The capacity-clip rate, reported** (sim-engineer's G1 r3 cross-check, doubt 2; D-0101).
+`S_i` now includes `q_i`, so env_spec 6's capacity clip may bind often on slow non-perishables, where
+the EOQ is large against capacity.
+
+- **The quantity:** the share of SKU-days on which H*'s order was reduced by the capacity clip. It
+  is read from `order_clips_by_class` (5.1), which carries the clipped SKU-days and the SKU-days of
+  each shelf-life class.
+- **Where:** T3.1 reports it for every heuristic version the pilot runs (attempts 0 to 5, 10.1). The
+  paper prints the kept version's rate.
+- **What it changes: nothing.** No `θ`, formula or capacity changes because of it. A high rate is
+  reported as a property of H* in this store, beside the kept `m_Q`.
+
 **Tuned: the shared parameters `θ`, at most 15 values.** Attempt 0 uses the values in the last column,
 fixed now:
 
@@ -989,10 +1004,10 @@ fixed now:
   rule prof-or's m1 and M5 meant. env_spec 6 has no action that removes stock before expiry, so no arm
   can withdraw units, and units are written off only at expiry.
 - **The static price is list plus one shared offset `b`,** not a separate level per SKU (prof-or G1 r2
-  M6; D-0096, as carried by D-0098). No formula from observed fields can set a better per-SKU static
+  M6; D-0096, as carried by D-0102). No formula from observed fields can set a better per-SKU static
   level at day 0:
   - list is each SKU's static optimum at the point estimate by construction, ignoring inventory costs
-    (env_spec 5.2; 5.6 here). The inventory-cost correction is second order, about 0.3% (prof-or G1
+    (env_spec 5.2, which holds for both candidate count families under D-0099; 5.6 here). The inventory-cost correction is second order, about 0.3% (prof-or G1
     m2), far below one grid step of 10%;
   - a SKU's static optimum moves off list only through its world's elasticity draw, or an elasticity
     or unit-cost shift. The draw is worth a static gain of a few per cent at typical draws (env_spec
@@ -1027,7 +1042,7 @@ fixed now:
   The paper states this beside H2 as a property of the class, not a fault of its tuning.
   - **Its size is registered** (prof-or G1 r3 M7). In NS units it can exceed `δ`, so part of a C2.1
     difference could be this gain. S13 (7.5) computes it on every test pair from the true
-    parameters, and prints it beside C2.1 with a fixed sentence.
+    parameters, through env_spec 14.3's record (D-0100), and prints it beside C2.1 with a fixed sentence.
 
 **Name in the paper:** "a tuned base-stock heuristic with expiry-triggered markdowns (after Fadda et
 al. 2024)".
@@ -1043,15 +1058,17 @@ runs exist, and the no-peek test passes."
 
 Every run that plays episodes writes `episodes.jsonl` in `$HARNESS_RUN_DIR`: one JSON object per
 episode. The field names below are binding. Each value is an aggregate of env_spec's episode record
-(section 14.3), which the runner reads after truncation. Arms never read it.
+(section 14.3), which the runner reads after truncation. Arms never read it. The one exception is
+`static_profit`, a per-SKU array copied from that record (below).
 
 | Group | Fields |
 |---|---|
 | identity | `arm`, `run_id`, `campaign`, `world_id`, `declared_worlds` (the run's `HARNESS_WORLDS`, or null), `world_family` (the family loaded: train, dev, test or shift), `base_world_id` (the base world of a shifted or variant world; null otherwise), `shift_family` and `shift_level` (null if not shifted), `variant` (the S9 parameter ID and value under env_spec 12.1; null if none), `eval_seed`, `train_seed` (null unless the arm is trained), `privileged` (true only for `oracle`, `oracle-list` and `hindsight`) |
 | outcome | `days_run` (always 180), `pricing_regime` (free or constrained, env_spec P47), `profit` (`J`), `revenue`, `cogs`, `spoilage_cost`, `disposal_cost`, `holding_cost`, `order_cost`, `lost_sales_penalty`, `terminal_adjustment`, `purchase_cost`, each as env_spec 14.3 defines it. The code asserts env_spec 14.3's profit identity, cash identity and the link between them |
 | operations | `demand_units` (true demand, capped as env_spec 5.2 says), `sales_units`, `lost_units`, `sku_days`, `stockout_sku_days` (SKU-days with `lost_units > 0`), `received_units`, `spoiled_units`, `price_change_sku_days` (SKU-days whose price index differs from the day before; day 0 is compared with the prehistory's list price), `above_list_sku_days` (SKU-days priced above list), `median_sku_price_changes_per_week` (each SKU's price-change days divided by its weeks, then the median over SKUs), `peak_stock_value` and `mean_stock_value` (end-of-day on-hand at true unit cost, summed over SKUs; the maximum and the mean over days) |
-| validity | `price_clips`, `order_clips` (SKU-days clipped, env_spec section 6), `fallback_days_parse`, `fallback_days_refusal`, `fallback_days_timeout`, `fallback_days_transport`, `fallback_days_exception`, `fallback_sku_fields` (section 9.4), `notes_truncations` |
+| validity | `price_clips`, `order_clips` (SKU-days clipped, env_spec section 6), `order_clips_by_class` (for each of short, medium and non-perishable SKUs, the clipped SKU-days and the SKU-days, for H*'s clip rate, 4.10), `estimation_fallbacks_by_class` (`heuristic` only: for each shelf-life class, the SKU-days on which H*'s estimation window widened to `H`, and those on which its last estimate was carried forward, 4.10), `fallback_days_parse`, `fallback_days_refusal`, `fallback_days_timeout`, `fallback_days_transport`, `fallback_days_exception`, `fallback_sku_fields` (section 9.4), `notes_truncations` |
 | model calls | `api_calls`, `input_tokens`, `output_tokens`, `cost_usd`, `served_model_mismatches` (arms that call a model) |
+| reference | `static_profit`: per SKU, the expected window profit at each allowed grid index, at true parameters with stock not limiting, null outside the allowed range (env_spec 14.3, D-0100). It is written only in `naive`'s official episodes, and is null in every other run, so no tuning author sees a true-parameter quantity. S13 reads it (7.5) |
 
 - Each official run also writes one trajectory per episode under `trajectories/` (or `blobs/` if
   large), with the action, price, order, sales, lost sales, spoilage and stock per SKU-day. These
@@ -1408,13 +1425,20 @@ follow the secondary wording of 7.6.
   not re-planned: the oracle planned for `π_L` = 0 and `v_T` = 1, so under these scores it is no
   longer the reference planner's best effort, and the paper says so. `NS_h` is not reported under
   S12, because hindsight is not a bound for a score it did not optimise.
-- **S13: the static-price gain that class H* forgoes** (prof-or G1 r3 M7, D-0098). It is a reference
+- **S13: the static-price gain that class H* forgoes** (prof-or G1 r3 M7; D-0098, D-0101, D-0102). It is a reference
   quantity, computed from each world's true parameters without any arm, so it is not a result of an
   arm.
-  - **Per SKU-world.** `Γ_{i,w}` is env_spec 5.2's "static gain over list", expressed in money. It is
-    the expected profit over the window of SKU `i` at its best allowed grid price, minus at list
-    price. It uses world `w`'s true parameters, the free pricing regime and stock not limiting, so
-    it ignores inventory costs. It does not depend on the seed.
+  - **Its source** (D-0100). env_spec 14.3 records, per SKU once per episode, `static_profit[j]`:
+    the expected profit over the window at each allowed grid index `j`. The record uses the world's
+    true parameters, with stock not limiting, and depends only on the world. S13 reads it from
+    `naive`'s official test episodes in `tier1-v1`, through the `static_profit` field of 5.1.
+  - **S13 adds nothing.** The simulator writes the record into an episode that runs anyway, and the
+    analysis reads only official episode records. So S13 adds no reader of the privileged channel
+    (env_spec 14.4) and no run.
+  - **Per SKU-world.** `Γ_{i,w} = max_j static_profit_i[j] - static_profit_i[5]`, over the allowed
+    indices `j`, with index 5 being list: env_spec 5.2's "static gain over list", expressed in money. It uses the free
+    pricing regime and stock not limiting, so it ignores inventory costs. It does not depend on the
+    seed.
   - **Per test pair.** `SG(w,s) = Σ_i Γ_{i,w} / D(w,s)`: the gain in NS units, scaled by that pair's
     gap `D` (5.4). Pairs where `D` is undefined (5.4) are listed and left out.
   - **Summary:** the mean and the range over `P_test`, with the descriptive bootstrap of 7.3, and
@@ -2119,7 +2143,9 @@ policy-as-code arm may not. The paper states it.
       label of S7, since it is the best of up to six versions on the same pairs it was chosen on
       (prof-stats G1 m1);
     - the heuristic's `NS_h` on the same pairs;
-    - `D / J_oracle` by pair (5.6).
+    - `D / J_oracle` by pair (5.6);
+    - H*'s capacity-clip rate and its estimation-fallback counts for each version run, by shelf-life
+      class (4.10).
   - **What each result triggers**, fixed now:
     - **always:** every number above is reported in the paper as a dev-world pilot;
     - **if `NS_dev(heuristic) >= 0.9`:** the paper says that a lightly tuned heuristic closed most of
@@ -2272,7 +2298,7 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | T2.8 (baseline-engineer) | the sanity ladder on train worlds, not dev (4.2); builds `experiments/evaluate.py`, the episode runner of 4.7; the capacity check on train worlds, with D_cap (P39) revisited by decision before G2 if capacity binds on more than 5% of SKU-days (env_spec 7.1) | test-engineer |
 | T2.9 (red-team) | the dev-window end-game probe, which gates every tuning loop and the pilot (4.7); the Q_max check, that Q_max never binds before capacity on train or dev worlds (env_spec 6, P07) | prof-or; prof-rl |
 | T2.12 (lead) | the freezes; the six `P_LLM` worlds recorded (6) | none |
-| T3.1 (baseline-engineer) | class H* of 4.10, its formulas, attempt 0's `θ` and its hash (4.2), and the no-peek test | prof-or |
+| T3.1 (baseline-engineer) | class H* of 4.10, its formulas, attempt 0's `θ` and its hash (4.2), and the no-peek test; H*'s capacity-clip rate and estimation-fallback counts, reported in the pilot (4.10, 5.1, 10.1) | prof-or |
 | T3.2 (baseline-engineer) | `pto` as 4.9 defines it | prof-or |
 | T3.3 (baseline-engineer) | `oracle`, `oracle-list` and `hindsight` with their arguments and brute-force checks; the exact-DP quality report (4.5); the normaliser decision (5.4) | prof-or; prof-rl |
 | T3.3a (baseline-engineer) | the Phase 2 pilot, after T2.12 and T2.9, before T3.5 and T3.6, with its fixed triggers (10.1); the bite check (8.9) | prof-or; integrity-auditor; prof-stats |
@@ -2601,9 +2627,10 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Scope-cut order | none | 10.9 | new at T1.7 | the T1.7 memo, C | D-0076, D-0090 |
 | H2's prior | gym-invmgmt read as tuned OR beating learners | corrected: blind planners trail, the informed one is the oracle's analogue (1) | corrected at G1 | prof-advisor G1 B2 | D-0079, D-0090 |
 | `pto` | certainty-equivalent rolling plan | stochastic rolling-horizon planner, censoring-aware, joint pricing (4.9) | replaced at G1 | prof-or G1 B1 | D-0086 |
-| Heuristic class | base-stock or (s,S) plus a price rule | class H*: base-stock or (s,S) with expiry-triggered markdowns; a shelf-life-aware critical ratio with an additive safety offset on the reorder point, `S = s + q`, the reorder-gap cap on perishables only, outdating-adjusted ordering, orders capped at `Q_max`; formulas per SKU, at most 15 shared parameters tuned (4.10) | replaced at G1; formulas fixed at G1 r2 and r3 | prof-advisor G1 B1; prof-or G1 r2 B2, B3, M5, r3 B4 | D-0098 |
+| Heuristic class | base-stock or (s,S) plus a price rule | class H*: base-stock or (s,S) with expiry-triggered markdowns; a shelf-life-aware critical ratio with an additive safety offset on the reorder point, `S = s + q`, the reorder-gap cap on perishables only, outdating-adjusted ordering, orders capped at `Q_max`, sold-out days never demand observations; formulas per SKU, at most 15 shared parameters tuned (4.10) | replaced at G1; formulas fixed at G1 r2 and r3 | prof-advisor G1 B1; prof-or G1 r2 B2, B3, M5, r3 B4 | D-0102 |
 | Attempt 0 fixed by hash | not stated | every arm's attempt-0 file hashed before its first scored dev run; PPO's T3.5 pilot run once on that file (4.2, 4.3) | new at G1 r2 | prof-rl G1 r2 B3 | D-0095 |
-| Static-price gain H* forgoes | not stated | S13: per test pair in NS units, from the true parameters, printed beside C2.1 with a fixed sentence (7.5) | new at G1 r3 | prof-or G1 r3 M7 | D-0098 |
+| Static-price gain H* forgoes | not stated | S13: per test pair in NS units, from the true parameters, printed beside C2.1 with a fixed sentence (7.5) | new at G1 r3 | prof-or G1 r3 M7 | D-0098, D-0102, D-0100 |
+| H*'s capacity-clip rate | not stated | share of SKU-days whose order the capacity clip reduced, by shelf-life class, reported in the pilot (4.10, 10.1) | new at G1 r3 | sim-engineer's v1.5.2 cross-check | D-0101, D-0102 |
 | Pre-attempt-0 dev scoring | allowed, reported | none; audited at each freeze (4.2) | replaced at G1 | prof-rl G1 B2 | D-0095 |
 | naive's replenishment | sales only | sales plus write-offs (4.5) | replaced at G1 | prof-or G1 M1 | D-0085 |
 | Oracle quality | brute force on tiny instances | plus exact DP on full-length single-SKU instances in both price modes (4.5) | extended at G1 | prof-or G1 M3 | D-0085 |
@@ -2616,7 +2643,7 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | T3.4 cross-check | agreement "within noise" | Welch equivalence at 0.05 against SB3 PPO (4.3) | fixed at G1 | prof-rl G1 M4 | D-0095 |
 | P44 and P46 | declined | exact re-scoring (S12) | registered at G1 | prof-or G1 M4 | D-0087 |
 | Seal audits | shift worlds, non-official runs | declared against loaded family for every run; shifted train and dev worlds (4.1, 8.8) | extended at G1 | prof-rl G1 B1 | D-0082, D-0089 |
-| Calibration rules | by decision at T2.4 | env_spec 5.3, fixed before data (3.5, 8.2) | cited at G1 | prof-stats G1 M3 | D-0093, D-0089 |
+| Calibration rules | by decision at T2.4 | env_spec 5.3, fixed before data (3.5, 8.2) | cited at G1 | prof-stats G1 M3 | D-0093, D-0099, D-0089 |
 | "Long-horizon" | in the working title | not claimed (7.6) | dropped at G1 | prof-advisor G1 M2 | D-0090 |
 | Duty map | none | 10.10 | new at G1 | prof-rl G1 M1 | D-0095 |
 | Confirmatory statistic and test | difference of IQMs, stratified bootstrap | mean paired difference over per-pair seed means; sign-flip test on the raw mean | replaced in round 1 | exact error rate at 1-2 seeds per world (prof-stats B1, M4) | D-0090 |
@@ -2680,7 +2707,7 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Context policy | open | 9.3 | closed | env_spec 14.2 leaves it to the protocol | D-0064 |
 | Invalid-output fallback | open | env_spec 14.2 (D-0034); call-level handling in 9.4 | closed | env_spec owns action validity (D-0043) | D-0064 |
 | Price plausibility, pricing regime, cost sensitivities | not stated | S6 label, S8 and S9 registered; the rest declined (13.1) | new in round 1 | env_spec r1 P6, P7 | D-0087 |
-| Heuristic's price rule | markdowns | list plus a shared static offset `b`, plus markdowns to any allowed lower level triggered by stock (4.10) | extended in round 1; per-SKU static level replaced at G1 r2 | env_spec r1 P5; prof-or G1 r2 M6 | D-0087, D-0098 |
+| Heuristic's price rule | markdowns | list plus a shared static offset `b`, plus markdowns to any allowed lower level triggered by stock (4.10) | extended in round 1; per-SKU static level replaced at G1 r2 | env_spec r1 P5; prof-or G1 r2 M6 | D-0087, D-0102 |
 
 ## 16. Reconciliation with `docs/env_spec.md` (T1.6)
 
@@ -2703,7 +2730,8 @@ cites the other and does not restate its values.
 | section 12, how each shift factor acts (D-0032 option (c)) | 8.1, 8.3 |
 | section 14.4, the privileged channels and what each bound is | 4.5, 5.4 |
 | section 14.5, the arm view | 4.3, 4.7 |
-| section 5.3, calibration rules fixed before any data are read: suspect runs, holdout, candidates and criterion, second fits (D-0093) | 3.5, 8.2, 10.1 |
+| section 5.3, calibration rules fixed before any data are read: suspect runs, holdout, candidates and criterion, second fits (D-0093; D-0099 for the candidate set) | 3.5, 8.2, 10.1 |
+| section 14.3, `static_profit`, the per-SKU static profit at each grid index (D-0100) | 5.1, 7.5 (S13) |
 | section 14.7, which runs may load which worlds (D-0082) | 4.1, 7.1, 8.8, 8.9 |
 | section 12.1, variant worlds (D-0061); section 16, item 16, the loader seal | S9, 5.1; 4.1 |
 | P01 `N` = 50, P02 `T` = 180, P04 `H`, P08 `R_ref`; P31, P32, P42, P45 | 3.3, 3.4, 9.3; S9 |
@@ -2733,7 +2761,7 @@ later spec rounds have since rewritten some of these sections, section 18 among 
 
 ### 16.5 What v1.5 needs from env_spec
 
-- **One request from this protocol** (prof-or G1 r2 M6; D-0096, as carried by D-0098). env_spec 5.2's "Parity" bullet says
+- **One request from this protocol** (prof-or G1 r2 M6; D-0096, as carried by D-0102). env_spec 5.2's "Parity" bullet says
   the heuristic's price rule "can hold any allowed grid level as a static per-SKU price". Under class
   H* (4.10) it should say instead: the heuristic's price rule holds list plus a shared static offset,
   and moves each SKU to any allowed lower level through stock-triggered markdowns (protocol 4.10,
