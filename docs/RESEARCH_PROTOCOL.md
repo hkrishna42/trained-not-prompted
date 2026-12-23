@@ -1,6 +1,6 @@
 # Research protocol (pre-registration)
 
-**Status: v1.4, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
+**Status: v1.4.2, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
 2026 (UTC).
 
 - Revised after T1.5's review rounds 1 and 2 (`docs/review_responses/T1.5-round1.md` and
@@ -284,9 +284,9 @@ This protocol adopts the spec's decisions where they touch the experiment:
 - D-0033 (**no cash floor**; section 5.3);
 - D-0034 (the per-SKU fallback, which section 9.4 completes with call-level rules);
 - D-0035 (independent SKUs);
-- D-0083, which superseded D-0070, and through it D-0045, D-0065 and D-0069. It covers margins tied
-  to elasticities, the Lerner rule in full, the elasticity sources, the draw, and the calibration
-  rules of env_spec 5.3;
+- D-0093, which superseded D-0083, and through it D-0070, D-0045, D-0065 and D-0069. It covers
+  margins tied to elasticities, the Lerner rule in full, the elasticity sources, the draw, the
+  calibration rules of env_spec 5.3, and the margin band's trigger;
 - D-0082 (the world loader: a sealed world loads only for a run declaring its family; shifted train
   and dev worlds keep their base family);
 - D-0036 (labels at G1, values at G2).
@@ -381,12 +381,12 @@ A world is a store, a 180-day window and a parameter draw.
 - **A parameter draw** is one draw from the calibration's stated uncertainty in that store-window's
   demand parameters (env_spec section 15.1, as T2.4 defines it), seeded from the world key as env_spec
   section 13 says. For elasticity, the draw is env_spec 5.2 step 4's ratio `r` on the chain-wide
-  estimate (D-0083, which superseded D-0070, D-0065 and D-0052). In short, and the spec governs:
-  `data` and `weak` SKUs are drawn, by one truncation per SKU through a shared department score;
-  band-edge and wrong-sign SKUs have `r = 1`.
+  estimate (D-0093, which superseded D-0083, and through it D-0070, D-0065 and D-0052). In short,
+  and the spec governs: `data` and `weak` SKUs are drawn, by one truncation per SKU through a
+  shared department score; band-edge and wrong-sign SKUs have `r = 1`.
 - **What the draw reads.**
   - **It comes from the one specification selected by env_spec 5.3's criterion,** among 5.3's
-    candidates, on 5.3's holdout. 5.3 fixes all of these before T2.4 reads any M5 sales (D-0083;
+    candidates, on 5.3's holdout. 5.3 fixes all of these before T2.4 reads any M5 sales (D-0093;
     prof-stats G1 M3). They are:
     - the rule for suspect stockout runs;
     - the holdout days;
@@ -398,17 +398,11 @@ A world is a store, a 180-day window and a parameter draw.
     covariance or posterior draws.
   - The fits with and without suspect stockout days, and the unpooled fit, are 5.3's second fits.
     They do not enter the draw. They enter the calibration envelope of 8.2.
-- **The margin band is fixed before any elasticity estimate exists** (env_spec 5.2, step 0; D-0083).
-  - The band P30 that classifies elasticity sources, and that the 50% test of env_spec 5.2 uses, is
-    the band recorded when the first registered run that computes any elasticity estimate starts.
-  - Before that run, T2.5 may replace the G1 default only by a decision whose inputs are verified
-    sources, never an elasticity output. Otherwise the run records "G1 default".
-  - Any later change to P30 is a deviation under section 12. The source counts and the 50% result at
-    the pre-registered band are then reported next to the new ones. P30 is never on section 12's
-    list of values that are not deviations.
-  - The integrity-auditor checks the order at G2: the band's record precedes the first elasticity run
-    in the ledger. The lead enforces it at dispatch, by making T2.4's elasticity fit depend on T2.5's
-    band decision or the "G1 default" record.
+- **The margin band is fixed before T2.4 reads any M5 sales.** env_spec 5.2 step 0 states the rule
+  and governs (D-0093, D-0043). It covers which band classifies, what T2.5 may use to replace the G1
+  default, what each run records, and the G2 check. The protocol adds only two things:
+  - P30 is never on section 12's list of values that are not deviations;
+  - the lead enforces the order at dispatch (10.1).
 - **Nominal operating parameters.** Costs, lead times, shelf lives and case packs (env_spec section
   15.3, T2.5) sit at their nominal values in every world outside the shift family. No world
   randomises them.
@@ -421,7 +415,7 @@ A world is a store, a 180-day window and a parameter draw.
     item's truncated probability mass. The paper reports it as the share of the calibration's
     uncertainty that the nominal worlds leave out, beside env_spec 5.2's third fixed sentence (13.1).
   - The other three families do not vary outside shift worlds.
-- **The limits are tied to the innermost shift levels** (env_spec 5.2, D-0083).
+- **The limits are tied to the innermost shift levels** (env_spec 5.2, D-0093).
   - **If corners are too frequent, the lever is to narrow the limits,** never to raise them. Narrowing
     keeps them inside the innermost shift levels.
   - Widening would answer only a truncated mass judged too large. The limits already sit at the
@@ -434,7 +428,7 @@ A world is a store, a 180-day window and a parameter draw.
     with the range of the same statistic over the 36 train worlds.
   - Lead time, shelf life and unit cost are always outside.
   - The paper reports every RQ3 result with this label.
-- **What the elasticity label means depends on env_spec 5.2's two cases** (D-0083). The paper says
+- **What the elasticity label means depends on env_spec 5.2's two cases** (D-0093). The paper says
   which case held.
   - **With a department correlation (the loading `w_i > 0`):** the draws of one department move
     together, so the train worlds' mean `log|β|` varies by department-level uncertainty. Two more
@@ -854,7 +848,7 @@ rate on high-ratio SKUs. No practitioner would accept that as a predict-then-opt
 |---|---|
 | Objective | expected profit over the planning horizon, with env_spec 7's accounting, under the forecast distribution of demand |
 | Re-solving | every day, on the current observation; only the first day's prices and orders are applied |
-| Horizon | at least the SKU's book lead time plus its book shelf life (lead time plus 14 days for non-perishables). A longer horizon is a tuning choice |
+| Horizon | at least the SKU's book lead time plus its book shelf life (lead time plus 14 days for non-perishables). A longer horizon is a tuning choice. The observation gives only F = 14 days of calendar (env_spec P05, section 10), so beyond it the forecast uses weekday and season only, with no events or SNAP days |
 | Uncertainty | a sample-average approximation over demand scenarios drawn from the forecast distribution, or an equivalent quantile (newsvendor-adjusted) plan. The number of scenarios is a tuning choice. A certainty-equivalent plan does not qualify, with or without a safety-stock term |
 | Prices | chosen from each SKU's allowed grid, jointly with the orders in the plan, markdowns included |
 | Forecast | of env_spec 5.1's form (designer knowledge, 4.8), estimated online from the observation's histories. Censoring-aware: a sold-out day is a censored observation (demand at least sales), as env_spec 14.5 allows |
@@ -1522,7 +1516,7 @@ factor, so that the innermost level stays outside the train-world spread.
   1. the 95% sampling interval of the fitted elasticity, from the selected specification, as a
      ratio to its point estimate;
   2. the range between the fits with and without suspect stockout days, as env_spec 5.3 defines
-     suspect runs and its second fits (D-0083);
+     suspect runs and its second fits (D-0093);
   3. the range between the own-item and the department-pooled estimates, the unpooled fit being one
      of 5.3's second fits.
 
@@ -1568,7 +1562,7 @@ innermost level. The spread rule of 3.5 is tied to that level.
 ### 8.3 What changes in a shifted world
 
 - **What changes** is env_spec section 12's, from the first prehistory day on (D-0032 option (c)).
-  A shift world uses its base test world's key for parameter draws and shocks (env_spec 13, D-0083).
+  A shift world uses its base test world's key for parameter draws and shocks (env_spec 13, D-0093).
   So its draws and each pair's shocks equal the base world's, and only the shifted factor differs.
 - **The anchors are rerun** in each shifted world: `naive`, and `oracle`, which knows the shifted
   parameters through the privileged channel.
@@ -1985,9 +1979,8 @@ policy-as-code arm may not. The paper states it.
   - T3.6 after T3.3, since the tuning metric needs the oracle;
   - T3.7 after T3.7a, the frozen analysis code (7.7);
   - every arm frozen before any official run on test or shift worlds (below).
-- **Before any elasticity estimate:** the margin band P30 is recorded, by T2.5's decision or as the
-  "G1 default", before the first registered run that computes an elasticity estimate starts (3.5). The
-  integrity-auditor checks this order at G2.
+- **Before T2.4 reads any M5 sales:** the margin band P30 is recorded, as env_spec 5.2 step 0 says
+  (3.5). The integrity-auditor checks this order at G2.
 - **The Phase 2 pilot, before any tuning** (D-0073). It is the cheapest experiment that could show
   the study has little to find.
   - **When** (D-0081; prof-or G1 M2, prof-rl G1 M2, integrity-auditor G1 M1). Only after all of
@@ -2160,11 +2153,11 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | Task (owner) | Controls this protocol binds to it | Reviewer |
 |---|---|---|
 | T2.2 (test-engineer) | the loader seal tests, the guard variables and scratch-run refusal (4.1, control 1); the order-invariance test of the runner, written test-first (4.7) | prof-or; prof-rl for 4.1 and 4.7 |
-| T2.4 (calibration-analyst) | reads M5 sales only after the P30 record, and applies env_spec 5.3 (3.5, 10.1); reports the envelope widths, their median, 80th percentile and maximum, and price variation per SKU (8.2); source counts (13.1) | prof-stats |
-| T2.5 (calibration-analyst) | the P30 band decision, or the "G1 default" record, before the first elasticity run (3.5) | prof-or |
+| T2.4 (calibration-analyst) | reads M5 sales only after the P30 record, and applies env_spec 5.3 (3.5, 10.1); reports the envelope widths, their median, 80th percentile and maximum, and price variation per SKU (8.2); source counts (13.1); env_spec 5.2's check before G2, a registered analysis run on train and dev nominal worlds with the reports it lists; and env_spec 5.3 item 6's records, the decision naming the selected specification and the run's scores, fits, suspect-day share and source counts | prof-stats |
+| T2.5 (calibration-analyst) | the P30 band decision, or the "G1 default" record, before T2.4's first run that reads M5 sales (env_spec 5.2 step 0); the P42 share check, the share of perishable SKUs that cannot be stocked at a profit at list, revisited before G2 if above 20% (env_spec 7.1, P42) | prof-or |
 | T2.6 (sim-engineer) | the six-point split test (3.5); the spread labels (3.5); the extension-rule decision (8.2); effective shelf lives per level (8.1) | prof-stats |
-| T2.8 (baseline-engineer) | the sanity ladder on train worlds, not dev (4.2); builds `experiments/evaluate.py`, the episode runner of 4.7 | test-engineer |
-| T2.9 (red-team) | the dev-window end-game probe, which gates every tuning loop and the pilot (4.7) | prof-or; prof-rl |
+| T2.8 (baseline-engineer) | the sanity ladder on train worlds, not dev (4.2); builds `experiments/evaluate.py`, the episode runner of 4.7; the capacity check on train worlds, with D_cap (P39) revisited by decision before G2 if capacity binds on more than 5% of SKU-days (env_spec 7.1) | test-engineer |
+| T2.9 (red-team) | the dev-window end-game probe, which gates every tuning loop and the pilot (4.7); the Q_max check, that Q_max never binds before capacity on train or dev worlds (env_spec 6, P07) | prof-or; prof-rl |
 | T2.12 (lead) | the freezes; the six `P_LLM` worlds recorded (6) | none |
 | T3.1 (baseline-engineer) | class H* of 4.10, its formulas, attempt 0's `θ`, and the no-peek test | prof-or |
 | T3.2 (baseline-engineer) | `pto` as 4.9 defines it | prof-or |
@@ -2291,9 +2284,9 @@ their positions.
   H2's minimum detectable difference and equivalence power (7.8), any widening of the shift grid, the
   shift seed count, `P_LLM`, and the stretch tier's memo values.
   The paper still lists each of them in its design table.
-- **The margin band P30 is not on that list.** Once the first elasticity-estimating run has started,
-  any change to it is a deviation. The source counts and the 50% result at the pre-registered band
-  are then reported next to the new ones (3.5, env_spec 5.2 step 0).
+- **The margin band P30 is not on that list.** Once it is recorded before T2.4's first run that reads
+  M5 sales (env_spec 5.2 step 0), any change to it is a deviation. The source counts and the 50%
+  result at the pre-registered band are then reported next to the new ones (3.5).
 
 ## 13. What is reported regardless of outcome
 
@@ -2303,7 +2296,7 @@ their positions.
 - the tuning budgets table: attempts, store-days, tokens and cost, with pre-attempt development runs
   by kind (4.2);
 - the matched-and-unmatched table of 4.8;
-- the elasticity sources (env_spec 5.2, D-0083):
+- the elasticity sources (env_spec 5.2, D-0093):
   - the count of SKUs from each source (`data`, `weak`, `edge_inelastic`, `edge_elastic`,
     `wrong_sign`) by shelf-life class, at the margin band recorded before any estimate existed (3.5),
     and under every specification T2.4 fitted;
@@ -2506,7 +2499,7 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | T3.4 cross-check | agreement "within noise" | Welch equivalence at 0.05 against SB3 PPO (4.3) | fixed at G1 | prof-rl G1 M4 | D-0088 |
 | P44 and P46 | declined | exact re-scoring (S12) | registered at G1 | prof-or G1 M4 | D-0087 |
 | Seal audits | shift worlds, non-official runs | declared against loaded family for every run; shifted train and dev worlds (4.1, 8.8) | extended at G1 | prof-rl G1 B1 | D-0082, D-0089 |
-| Calibration rules | by decision at T2.4 | env_spec 5.3, fixed before data (3.5, 8.2) | cited at G1 | prof-stats G1 M3 | D-0083, D-0089 |
+| Calibration rules | by decision at T2.4 | env_spec 5.3, fixed before data (3.5, 8.2) | cited at G1 | prof-stats G1 M3 | D-0093, D-0089 |
 | "Long-horizon" | in the working title | not claimed (7.6) | dropped at G1 | prof-advisor G1 M2 | D-0090 |
 | Duty map | none | 10.10 | new at G1 | prof-rl G1 M1 | D-0088 |
 | Confirmatory statistic and test | difference of IQMs, stratified bootstrap | mean paired difference over per-pair seed means; sign-flip test on the raw mean | replaced in round 1 | exact error rate at 1-2 seeds per world (prof-stats B1, M4) | D-0090 |
@@ -2519,7 +2512,7 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Prompt guard | none | the fresh-dev guard against attempt 0; bias toward H1 stated | new in round 2 | prof-stats N-M2 | D-0064 |
 | End-game across windows | train-window ends | every published window end, every arm; the T2.9 probe gates tuning | extended in round 2 | prof-rl r2 | D-0088 |
 | Seal on shift and variant worlds | assumed | loader, freeze and ledger audit; harness change asked of Hari | new in round 2 | prof-rl r2 | D-0089 |
-| Margin band before elasticity estimates | not stated | P30 recorded before the first elasticity run; a later change is a deviation; checked at G2 | new in round 2 | env_spec 5.2 step 0, T1.6 r3 R2 | D-0089 |
+| Margin band before elasticity estimates | not stated | P30 recorded before T2.4 reads any M5 sales; a later change is a deviation; checked at G2 | new in round 2; trigger moved at G1 | env_spec 5.2 step 0, T1.6 r3 R2 | D-0089, D-0093 |
 | Elasticity source split | none | three ways (data, weak, edge), beside every pricing claim | new in round 2 | env_spec T1.6 r3 R3 | D-0089 |
 | H2's falsifier | "not applicable" | defined, both directions reported | replaced | every hypothesis needs a result that counts against it | D-0090 |
 | Smallest difference of interest | none | `δ` = 0.05 NS | new | equivalence wording, H4's condition 3, flatness | D-0090 |
@@ -2547,7 +2540,7 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Train worlds | 24 | 36 (6 stores, 6 windows) | replaced | every window that meets env_spec's `R_ref` constraint is used | D-0089 |
 | Stores | 6 train and dev, 3 test, 1 reserve | the same counts, by hash order within state | confirmed, made reproducible | a test store in each state | D-0089 |
 | Dev and test worlds | 6; 12 | 6; 12 = 3 stores x 2 windows x 2 draws | confirmed | | D-0089 |
-| Store and SKU rule; SKU positions | open | 3.2 to 3.4 | closed | fixed before any data are seen; meets env_spec sections 10 and 18 | D-0089 |
+| Store and SKU rule; SKU positions | open | 3.2 to 3.4 | closed | fixed before any data are seen; meets env_spec sections 8 and 10, P12 | D-0089 |
 | Leakage and the split test | one assertion | L1 to L4 and six assertions | extended in round 1 | prof-stats M9 | D-0089 |
 | SKUs per store | 50 | 50 | confirmed | PLAN.md says about 50; prompt cost grows with the SKU count; five strata of ten | D-0089 |
 | Tuning attempts for heuristic, pto and ppo | 30 each | 30 each, with an equal store-day budget `E` per attempt | confirmed, made comparable | parity in attempts and in simulator use | D-0088 |
@@ -2584,7 +2577,7 @@ cites the other and does not restate its values.
 | env_spec | Used here for |
 |---|---|
 | section 5.1, inverse-CDF coupling, and section 13, seeds | paired comparisons on the same shocks (0, 7.2); independence of pairs (7.2) |
-| section 5.2, margins tied to elasticities, elasticity sources and the Lerner rule in full (D-0083, which superseded D-0070 and D-0045); the draw: one truncation per SKU through a shared department score, loaded by the fitted item-department correlation (D-0070, which superseded D-0065, D-0069 and D-0052) | 3.5, 8.1, 8.2 |
+| section 5.2, margins tied to elasticities, elasticity sources and the Lerner rule in full (D-0093, which superseded D-0083, and through it D-0070 and D-0045); the draw: one truncation per SKU through a shared department score, loaded by the fitted item-department correlation (D-0093, which superseded D-0083, and through it D-0070, D-0065, D-0069 and D-0052) | 3.5, 8.1, 8.2 |
 | section 11, item 5: the calendar date is observable (D-0053) | 4.7 |
 | section 7 and 14.3, reward, accounting and the episode totals (D-0046) | 5.1 |
 | section 9, truncation, and D-0033, no cash floor | 5.3 |
@@ -2593,7 +2586,7 @@ cites the other and does not restate its values.
 | section 12, how each shift factor acts (D-0032 option (c)) | 8.1, 8.3 |
 | section 14.4, the privileged channels and what each bound is | 4.5, 5.4 |
 | section 14.5, the arm view | 4.3, 4.7 |
-| section 5.3, calibration rules fixed before any data are read: suspect runs, holdout, candidates and criterion, second fits (D-0083) | 3.5, 8.2, 10.1 |
+| section 5.3, calibration rules fixed before any data are read: suspect runs, holdout, candidates and criterion, second fits (D-0093) | 3.5, 8.2, 10.1 |
 | section 14.7, which runs may load which worlds (D-0082) | 4.1, 7.1, 8.8, 8.9 |
 | section 12.1, variant worlds (D-0061); section 16, item 16, the loader seal | S9, 5.1; 4.1 |
 | P01 `N` = 50, P02 `T` = 180, P04 `H`, P08 `R_ref`; P31, P32, P42, P45 | 3.3, 3.4, 9.3; S9 |

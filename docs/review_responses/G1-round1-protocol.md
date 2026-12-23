@@ -188,3 +188,34 @@ Everything else v1.4 uses is already in the spec, and 16.5 lists it.
 - **The lead:** the G1 package's weakness 3, PLAN.md section 4, and the dispatch-time orderings of
   D-0081.
 - **prof-or:** must check that 4.10 matches the literature (prof-advisor B1 asks for that check).
+
+## v1.4.1
+
+Answers sim-engineer's v1.4 cross-check, ledger note seq 483 (`G1-round1-spec.md`, "v1.4 cross-check").
+sim-engineer fixes X2, X3 and X7 in the spec. The protocol side changes only these, plus the version
+on the status line:
+
+| # | Where | Change |
+|---|---|---|
+| X1 | 4.9, Horizon row | The observation gives only F = 14 days of calendar (env_spec P05, section 10). So beyond it, `pto`'s forecast uses weekday and season only, with no events or SNAP days. P05 is not changed |
+| X4 | 16.1, the section 5.2 row | The draw cites D-0083, which superseded D-0070, D-0065, D-0069 and D-0052, in place of D-0070 |
+| X5 | 15, the store and SKU rule row | "meets env_spec sections 8 and 10, P12", in place of "sections 10 and 18" |
+| X6 | 10.10, duty map | The duties the spec assigns are added. **T2.4:** env_spec 5.2's check before G2, and 5.3 item 6's records. **T2.5:** the P42 share check (env_spec 7.1, P42). **T2.8:** the capacity check on train worlds (env_spec 7.1). **T2.9:** the Q_max check (env_spec 6, P07) |
+
+No hypothesis, threshold, arm or analysis changed, and no decision was needed.
+
+## v1.4.2
+
+Answers X8: sim-engineer's D-0093 (ledger note seq 487), which supersedes D-0083 and moves the margin
+band's trigger to before T2.4 reads any M5 sales. The protocol changes these, plus the version on the
+status line:
+
+| Where | Change |
+|---|---|
+| 2, 3.5, 8.2, 8.3, 13.1, 15, 16.1 | Every in-force citation of D-0083 now cites D-0093, 12 lines in all. Where a citation names a supersession chain, it reads "D-0093, which superseded D-0083, and through it ...". D-0083 remains only inside those chains |
+| 3.5 | The band rule is no longer restated. It now cites env_spec 5.2 step 0, which governs (D-0043), and keeps only the protocol's own two points: P30 is never on section 12's list of values that are not deviations, and the lead enforces the order at dispatch (10.1) |
+| 10.1 | Checked against spec 5.2 step 0 as now written. The ordering bullet ("T2.4 reads M5 sales only after the margin band P30 is recorded") already matched. The second bullet, "Before any elasticity estimate ... before the first registered run that computes an elasticity estimate", carried the old trigger. It now reads "Before T2.4 reads any M5 sales: the margin band P30 is recorded, as env_spec 5.2 step 0 says (3.5)" |
+| 12, 10.10, 15 | These carried the same old trigger, so they are aligned too (they are knock-ons of X8):<br>- section 12's P30 sentence ("once the first elasticity-estimating run has started") now reads "once it is recorded before T2.4's first run that reads M5 sales";<br>- the T2.5 duty row now has the same trigger;<br>- the register row "Margin band before elasticity estimates" has its current-rule column updated, with D-0093 added |
+
+No hypothesis, threshold, arm or analysis changed, and no protocol decision was needed. The trigger
+is the spec's (D-0093, D-0043).
