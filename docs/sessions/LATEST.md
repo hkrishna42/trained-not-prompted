@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T01:38:55Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 10/74 done. Ledger: 276 events.
+== LAB BRIEF 2026-12-23T01:42:20Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 10/74 done. Ledger: 277 events.
 In flight:
   T1.1 [review] literature-scout: Verify every seed source
   T1.2 [review] literature-scout: Novelty and positioning search
@@ -16,7 +16,6 @@ Last handover (2026-12-23T01:38:55Z by literature-scout):
   NEXT: The lead sends integrity-auditor back with docs/review_responses/T1.1-round1.md; after a pass, run ./h task done T1.1 --actor literature-scout. If a T1.1-specific ref key is required despite D-0028, run one ./h ref add.
   RISKS: D-0028 departs from the coordinator's request for a new key. The seed's 'SalesBench' could refer to Actively AI's 8 Dec 2026 benchmark rather than the Hamza-Mos work. The harness gives no way to update task evidence while in review; the corrected evidence is in a --task T1.1 note.
 Reviews not yet passed:
-  task:T1.1 integrity-auditor: revise (docs/reviews/task-T1.1__integrity-auditor__r1.md)
   task:T1.2 prof-advisor: revise (docs/reviews/task-T1.2__prof-advisor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
