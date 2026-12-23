@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T04:05:16Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/76 done. Ledger: 432 events.
+== LAB BRIEF 2026-12-23T04:06:44Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/76 done. Ledger: 434 events.
 Ready to start (dependencies met):
   T1.8 lead               Proposal defence: request G1, answer the board, get Hari's signature
   T2.1 calibration-analyst Acquire M5 and register every file
