@@ -14,9 +14,15 @@ Task T1.6. Author: sim-engineer. Reviewer: prof-or.
   prof-or's round 6 (`docs/reviews/task-T1.6__prof-or__r6.md`), and T1.6 closed at c5a7e58.
 - Pre-freeze reconciliation with protocol v1.3 (commit 9aec75c): commit 760aaf1. It changed no
   mechanic or value. The edits are listed in `docs/review_responses/T1.6-reconciliation.md`.
-- G1 round 1: this version. It answers the spec items of the five G1 round-1 reviews
+- G1 round 1: commit 2031a4e. It answers the spec items of the five G1 round-1 reviews
   (`docs/reviews/gate-G1__*__r1.md`) in `docs/review_responses/G1-round1-spec.md`. Two rules change:
   the loader (D-0082) and the calibration rules (D-0083, since superseded by D-0093).
+- The v1.4 cross-check (commit b011d10), G1 round 2 and the v1.5 edits: last committed at 9d48d23,
+  sha256 `e3cf35c2…612c6100`. They are listed in `docs/review_responses/G1-round1-spec.md` and
+  `docs/review_responses/G1-round2-spec.md`.
+- G1 round 3: this version. It answers ledger seq 520 in `docs/review_responses/G1-round3-spec.md`.
+  Two rules change: the calibration candidate set (D-0099, superseding D-0093 in that part only) and
+  the episode record (D-0100), which also fixes the sold-out flag at zero opening stock.
 
 **Status: draft for G1.** It is frozen with the protocol version at the commit Hari signs at G1
 (D-0094; protocol section 2).
@@ -52,7 +58,9 @@ None is a result.
 | D-0035 | Independent SKUs |
 | D-0036 | Labels fixed at G1, values at G2 |
 | D-0045, D-0052, D-0065, D-0069, D-0070, D-0083 | Earlier versions of the Lerner rule. All superseded by D-0093 |
-| D-0093 | The Lerner rule in full, and the calibration rules (section 5.3); the band fixed before T2.4 reads any M5 sales: suspect stockout runs, the holdout, the 36 candidate specifications and the selection criterion, all fixed before any data; the band fixed before any elasticity estimate; sources including `weak`; one truncation per SKU through a shared department score whose loading is the fitted item-department correlation; book prices and costs to the cent |
+| D-0093 | The Lerner rule in full, and the calibration rules (section 5.3); the band fixed before T2.4 reads any M5 sales: suspect stockout runs, the holdout, the candidate specifications (36, now 24 by D-0099) and the selection criterion, all fixed before any data; the band fixed before any elasticity estimate; sources including `weak`; one truncation per SKU through a shared department score whose loading is the fitted item-department correlation; book prices and costs to the cent |
+| D-0099 | The calibration candidates without the hurdle form: 24 specifications (sections 5.1, 5.3). Supersedes D-0093 in that part only |
+| D-0100 | The episode record's static profit by grid index, for protocol S13 (section 14.3); the sold-out flag is 1 on a day that opens with no sellable stock (section 10) |
 | D-0047 | Stable SKU identity |
 | D-0048 | Smallest perishable case |
 | D-0049 | Robustness mechanics: picking share and pricing regime |
@@ -227,8 +235,15 @@ D_{i,t} = CDF^{-1}( U_{i,t} ; lambda_{i,t}(p), k_i [, pi_i] )
   it. Whether events are coded by type or by name, and whether E is 0 or 3, are chosen by section
   5.3's criterion. The calendar lookahead F (P05) is at least E.
 - **Count family.** The CDF is that of a negative binomial with mean lambda and size k_i (variance
-  lambda + lambda^2/k_i), or its zero-inflated or hurdle form with zero share pi_i (P18). Section
-  5.3's criterion chooses among the three.
+  lambda + lambda^2/k_i), or its zero-inflated form with zero share pi_i (P18), whose mean is
+  (1 - pi_i) lambda. Section 5.3's criterion chooses between the two.
+  - **Both means are proportional to lambda,** so a price change moves expected demand by exactly
+    the price response, and section 5.2's Lerner tie holds.
+  - **A hurdle form is not a candidate** (D-0099). Its zero share does not move with price, so its
+    mean, (1 - pi_i) lambda / (1 - P(0 | lambda)), responds to price less than lambda does, most for
+    slow movers. List would then not be the static optimum at r = 1. Arithmetic on assumed values:
+    at k_i = 1 the mean given a sale is 1 + lambda, so with b_hat = 4 and lambda = 1 at list, the
+    1.20 price earns 0.45 x 1.48 / (0.25 x 2) = 1.33 times list's static profit.
 - **Inverse-CDF coupling.** Demand is the inverse CDF at a pre-drawn uniform U_{i,t}. Two
   consequences follow, and both are tested:
   - the shocks do not depend on the agent's actions, so every arm on the same world and seed faces
@@ -285,7 +300,7 @@ that is an artefact of two unrelated assumptions, and every arm that moves off l
        which is fixed in this spec now and never reads a source count.
      - The standard-error method is fixed here, in step 1. No other method may set s_i.
      - The source counts under every other specification T2.4 fitted are reported beside the
-       selected one. That covers the other 35 candidates of 5.3, the fit that keeps suspect days, and
+       selected one. That covers the other 23 candidates of 5.3, the fit that keeps suspect days, and
        the unpooled fit. They change nothing.
 1. **The estimate.**
    - beta_tilde_i is T2.4's chain-wide raw point estimate of item i's own-price elasticity, signed,
@@ -388,7 +403,8 @@ that is an artefact of two unrelated assumptions, and every arm that moves off l
 Round 1's P23 and P24 (elasticity ceiling and floor) are replaced by step 2.
 
 **What it gives.** At r = 1, list is the static optimum for every SKU, to within the cent rounding of
-step 3, ignoring inventory costs.
+step 3, ignoring inventory costs. This needs a count family whose mean is proportional to lambda,
+which both of section 5.1's candidates are (D-0099).
 
 - Spoilage, holding and order fees raise the marginal cost of a sold unit, so for perishables the
   static optimum lies slightly above list.
@@ -537,12 +553,12 @@ and in L26.
 - So `demand_units` and the fill rate stay finite and comparable at every level. In particular,
   demand at a deep markdown is at most 8 times demand at list, times the calendar and level effects.
 
-### 5.3 Calibration rules, fixed before any data are read (D-0093; G1 prof-stats M3)
+### 5.3 Calibration rules, fixed before any data are read (D-0093, D-0099; G1 prof-stats M3)
 
 These rules bind T2.4. They are fixed now, before T2.4 reads any M5 sales. T2.4 applies them and
 records what they produce; it chooses none of them.
 
-The constants below (7 days, 1%, 0.001 nats, the 36 candidates) are rules of the calibration
+The constants below (7 days, 1%, 0.001 nats, the 24 candidates) are rules of the calibration
 procedure. They do not enter the simulator, so like s_max and the 50% threshold they are not
 parameters of section 15.
 
@@ -580,12 +596,13 @@ parameters of section 15.
    - The selected specification is then refitted on all data up to the last dev day for the
      parameter file.
 4. **The candidate set, fixed.** Every combination of:
-   - count family: negative binomial, zero-inflated negative binomial, or hurdle negative binomial;
+   - count family: negative binomial or zero-inflated negative binomial. A hurdle form is not a
+     candidate (section 5.1; D-0099);
    - seasonality: K_s = 0, 1 or 2;
    - events: coded by `event_type` or by `event_name`;
    - event leads: E = 0 or 3 days.
 
-   That is 36 specifications. Every one also has the item-store level, the trend, department
+   That is 24 specifications. Every one also has the item-store level, the trend, department
    weekday and SNAP effects, and own-price elasticity pooled within the department with item
    shrinkage. None has a store-day shock (L6).
 5. **The criterion.**
@@ -597,7 +614,7 @@ parameters of section 15.
      specification that classifies elasticity sources (section 5.2, step 0).
 6. **What T2.4 records.**
    - A decision naming the selected specification, citing this section.
-   - In its registered run: all 36 scores, both fits, the share of suspect days, and the source
+   - In its registered run: all 24 scores, both fits, the share of suspect days, and the source
      counts under every specification.
 
 ## 6. Actions and their limits
@@ -835,13 +852,13 @@ schedule. Their effects on demand are hidden.
 | `pipeline` | N x P | Units by days since ordered, not yet arrived |
 | `sales_hist` | N x H | Units sold on each of the last H days |
 | `price_hist` | N x H | Price multiplier charged on each of the last H days |
-| `soldout_hist` | N x H | 1 if every sellable unit was sold that day. That includes days when demand exactly equalled stock, so demand was at least the sales |
+| `soldout_hist` | N x H | 1 if every sellable unit was sold that day, that is, if sales equalled the sellable on-hand. That includes days when demand exactly equalled stock, so demand was at least the sales. It also includes days that opened with no sellable stock after arrivals: sales were 0 and say nothing about demand (D-0100) |
 | `spoiled_hist` | N x H | Units written off at the end of each of the last H days |
 
 The sold-out flag is the censoring indicator a manager sees: the shelf was empty at closing. It says
 that demand was at least the sales, not by how much. The protocol's `stockout_sku_days` (5.1) instead
 counts SKU-days with lost units, which needs true demand, so the two can differ on days when demand
-equalled stock exactly.
+equalled stock exactly, including a day with no stock and no demand.
 
 ## 11. What the agent cannot see
 
@@ -1078,7 +1095,8 @@ The wrapper renders the observation as text and parses replies into actions.
 - **The rules text** may describe the mechanics of sections 3 and 6:
   - what lead times, case packs, FIFO spoilage, lost sales, the price grid, clipping and the pricing
     regime mean;
-  - that the sold-out flag is also 1 when demand exactly equalled stock (prof-or m5).
+  - that the sold-out flag is also 1 when demand exactly equalled stock (prof-or m5), and on a day
+    that opened with no sellable stock (D-0100).
 
   It states no parameter value (the observation carries the book values), no true parameter, no
   demand-model coefficient, no episode length and no store or M5 item identity.
@@ -1113,6 +1131,20 @@ The wrapper renders the observation as text and parses replies into actions.
   compare the declared family with the loaded one;
 - per SKU, once per episode: its elasticity source (section 5.2) and its draw r. These are for the
   protocol's by-source analysis; no arm reads them (prof-or M-E1 iii).
+- per SKU, once per episode: `static_profit`, the expected profit over the window at each grid
+  index, with stock not limiting and at the world's true parameters (protocol 7.5, S13; D-0100):
+  - for index j, static_profit[j] = sum over t = 0..T-1 of (p_{i,j} - c_i) E[D_{i,t}(p_{i,j})].
+    Here p_{i,j} is section 6's rounded grid price and c_i the true unit cost (section 7). E[D] is
+    the mean of section 5.1's count family at lambda_{i,t}(p_{i,j}), with the Lambda_max cap and any
+    shift factor: lambda, or (1 - pi_i) lambda for the zero-inflated form;
+  - indices outside [lo_i, hi_i] are null. The free regime's range is used whatever the run's
+    regime. No holding, spoilage, disposal or order cost enters;
+  - section 5.2's static gain over list is the largest entry minus the entry at index 5;
+  - the simulator computes it at reset from the parameters it holds. It depends on the world alone
+    (section 13), so every episode on a world carries the same values, whatever the arm does;
+  - **it adds no reader of the privileged channel and no run.** It reaches metric code through this
+    record, as demand and r already do. The arm view exposes no record (section 14.5), and no arm
+    reads it. Protocol S13 reads it from naive's official test-world episodes.
 
 It raises if called before the episode is truncated. Only the runner and metric code read it
 (section 14.5).
@@ -1279,7 +1311,7 @@ within its spread rule.
 | P15 | sigma_g, SNAP-day effect | DATA | `calendar.csv` `snap_CA`, `snap_TX`, `snap_WI`, matched to the store by `state_id` | No |
 | P16 | tau_i, trend | DATA | Daily sales over `d_1`..`d_1941`, dated from 2011-01-29 (guide), with `calendar.csv` `date` | No: series are 90 days, shorter than one episode |
 | P17 | k_i, negative-binomial size (dispersion) | DATA | Daily sales | No: normalised, non-integer sales do not identify count dispersion |
-| P18 | pi_i, zero share, only if section 5.3 selects a zero-inflated or hurdle form | DATA | Daily sales | Partial, and better than M5 at the hard part: `stock_hour6_22_cnt` and `hours_stock_status` tell stockout zeros from demand zeros |
+| P18 | pi_i, zero share, only if section 5.3 selects the zero-inflated form (D-0099) | DATA | Daily sales | Partial, and better than M5 at the hard part: `stock_hour6_22_cnt` and `hours_stock_status` tell stockout zeros from demand zeros |
 | P19 | m_lo,g, lowest allowed price multiplier | DATA | `sell_price` relative to the reference of P12, pooled by `dept_id`, at quantile q_lo (P21), on train stores and train years | Yes: `discount` |
 | P20 | m_hi,g, highest allowed price multiplier | DATA | As P19, at quantile q_hi | Partial: `discount` never exceeds 1.0, so m_hi would be 1.00 |
 | P22 | mu_bar_i, chain-wide mean daily sales of the item (input to the case-pack rule) | DATA | Daily sales of the item, train stores and train years | No: normalised |
@@ -1382,6 +1414,8 @@ pin down.
      (FIFO at phi = 0).
    - Nothing is sold at age S_true or more.
    - Write-offs happen only at age S_true - 1.
+   - The sold-out flag is 1 exactly when sales equal the sellable on-hand, including a day that
+     opens with none (D-0100).
 3. **Arrivals** on day t equal the order placed on day t - L_true, including the initial pipeline.
 4. **Identities.** The cash identity and the profit link of sections 7 and 14.3 hold every day, at
    default and non-default values of P44 to P46.
@@ -1393,7 +1427,9 @@ pin down.
 6. **Ceilings.** Daily revenue is at most sum_i p_ref_i x M[hi_i] x cap_i. Demand at any price is at
    most Lambda_max times demand at list.
 7. **Lerner consistency.** At r = 1 and nominal values, the best allowed static grid price is list
-   for every SKU whose b_hat is inside its band.
+   for every SKU whose b_hat is inside its band, under both count families of section 5.1 (D-0099).
+   - It is read from section 14.3's `static_profit`: index 5 holds its largest entry.
+   - `static_profit` matches a brute-force mean over many shock draws with unlimited stock (D-0100).
 8. **Determinism.** The same world, seed and actions give the same episode-record hash.
 9. **Paired shocks.** The shock array does not depend on actions. For a fixed shock, demand is
    non-increasing in price.
