@@ -1,10 +1,9 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T01:42:20Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 10/74 done. Ledger: 277 events.
+== LAB BRIEF 2026-12-23T01:43:34Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 11/74 done. Ledger: 280 events.
 In flight:
-  T1.1 [review] literature-scout: Verify every seed source
   T1.2 [review] literature-scout: Novelty and positioning search
 Ready to start (dependencies met):
   T2.1 calibration-analyst Acquire M5 and register every file
