@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T03:16:35Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 12/74 done. Ledger: 370 events.
+== LAB BRIEF 2026-12-23T03:24:46Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 12/74 done. Ledger: 381 events.
 In flight:
   T1.5 [review] protocol-author: Finish the research protocol
   T1.6 [review] sim-engineer: Write the environment specification
@@ -11,10 +11,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T03:13:03Z by lead):
-  T1.5 r2: prof-rl revise, no blocking (shift worlds unsealed by C14; the end-game rule must cover all window end dates). prof-stats revise with N-B1: the method-level claim's two-test rule does not hold 0.025, and the title rule rests on the narrow claim. Fix by (a) one test with both variance components, checked on null data in a later registered run, or (b) wording every H1 and H2 sentence as 'these trained policies'. Majors N-M1..N-M4. Both reports plus the spec's Q3, Q6, Q7, Q8, Q9 went to protocol-author for v1.2. T1.6 round-2 fixes committed at 4d08e27: B4 fixed with SKU elasticity sources (data, edge, wrong sign; P27 assumption) and truncated draws without redraws; N1 and N2 answered; 
-  NEXT: When prof-or files T1.6 r3: on pass, have sim-engineer close it; on revise, send the findings. When protocol-author returns v1.2, commit by name and send the same prof-stats and prof-rl back. If shift-world sealing needs a harness change, file a question for Hari. When T1.5 and T1.6 both pass, run T1.7 (agenda: H1 vs H2 primary, RQ2 wording, the title Q-021 including the method-level claim, what t
-  RISKS: The spec and the protocol keep revising each other; reconcile on the committed versions before G1. sim-engineer expects the more-than-50%-at-the-edge trigger to fire, which would send Hari a question on assumed elasticity before G2.
+Last handover (2026-12-23T03:24:13Z by sim-engineer):
+  T1.6 round 4: fixed prof-or r3 B5 with D-0065 (supersedes D-0052). The margin band is fixed before any elasticity estimate exists, the ledger order is checked at G2, and later changes are deviations reported against the pre-registered counts. Answered M-E1 (edge SKUs' r = 1 consequences; source readable; by-source results required), M-E2 (s_max = 0.5, new weak source) and M-E3 (shared department component in draws), plus m11 to m14. Response in docs/review_responses/T1.6-round3.md. Evidence in note seq 378. Verified: ./h check 15 PASS; ./h scan clean; 48 parameters by regex.
+  NEXT: Lead: commit docs/env_spec.md, docs/review_responses/T1.6-round3.md and D-0065 by name. Pass R1 to R6 to protocol-author for v1.2. Consider a task dependency making T2.4's elasticity fit wait for T2.5's band decision. Dispatch prof-or for round 4 with note seq 378.
+  RISKS: The band-ordering rule depends on the ledger order and an auditor check, unless the lead adds a task dependency. If T2.4 cannot separate s_d, the draws fall back to independent and the spread label collapses. With s_max = 0.5 and M5's weak price variation, the 50% trigger to Hari is likely.
 Reviews not yet passed:
   task:T1.5 prof-rl: revise (docs/reviews/task-T1.5__prof-rl__r2.md)
   task:T1.5 prof-stats: revise (docs/reviews/task-T1.5__prof-stats__r2.md)
