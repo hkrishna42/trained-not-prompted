@@ -12,8 +12,11 @@ Task T1.6. Author: sim-engineer. Reviewer: prof-or.
 - Round 5: commit 214b18f. It answered round 4 in `docs/review_responses/T1.6-round4.md`.
 - Round 6: commit c5a7e58. It answered round 5 in `docs/review_responses/T1.6-round5.md`. It passed
   prof-or's round 6 (`docs/reviews/task-T1.6__prof-or__r6.md`), and T1.6 closed at c5a7e58.
-- Pre-freeze reconciliation with protocol v1.3 (commit 9aec75c): this version. It changes no
+- Pre-freeze reconciliation with protocol v1.3 (commit 9aec75c): commit 760aaf1. It changed no
   mechanic or value. The edits are listed in `docs/review_responses/T1.6-reconciliation.md`.
+- G1 round 1: this version. It answers the spec items of the five G1 round-1 reviews
+  (`docs/reviews/gate-G1__*__r1.md`) in `docs/review_responses/G1-round1-spec.md`. Two rules change:
+  the loader (D-0082) and the calibration rules (D-0083).
 
 **Status: draft for G1.** It is frozen with the protocol at G1 (protocol section 2).
 
@@ -47,8 +50,8 @@ None is a result.
 | D-0034 | Fallback for invalid language-model actions; adopted by protocol section 9.4 |
 | D-0035 | Independent SKUs |
 | D-0036 | Labels fixed at G1, values at G2 |
-| D-0045, D-0052, D-0065, D-0069 | Earlier versions of the Lerner rule. All superseded by D-0070 |
-| D-0070 | The Lerner rule in full: the band, the selection criterion and the standard-error method are fixed before any elasticity estimate exists; sources including `weak`; one truncation per SKU through a shared department score whose loading is the fitted item-department correlation; book prices and costs to the cent |
+| D-0045, D-0052, D-0065, D-0069, D-0070 | Earlier versions of the Lerner rule. All superseded by D-0083 |
+| D-0083 | The Lerner rule in full, and the calibration rules (section 5.3): suspect stockout runs, the holdout, the 36 candidate specifications and the selection criterion, all fixed before any data; the band fixed before any elasticity estimate; sources including `weak`; one truncation per SKU through a shared department score whose loading is the fitted item-department correlation; book prices and costs to the cent |
 | D-0047 | Stable SKU identity |
 | D-0048 | Smallest perishable case |
 | D-0049 | Robustness mechanics: picking share and pricing regime |
@@ -56,6 +59,8 @@ None is a result.
 | D-0051 | Seasonality |
 | D-0053 | The calendar date is observable; date-keyed behaviour is audited |
 | D-0061 | Variant worlds (book and true moved together, for protocol S9); disposal rate observed |
+| D-0078 | `oracle-list` is the third caller of the privileged channel (the lead's decision; section 14.4) |
+| D-0082 | The world loader: a world loads only for a run whose declared family matches; shifted train and dev worlds keep their base family; the declared family is recorded (section 14.7) |
 
 ## 0. How to read the labels
 
@@ -213,15 +218,16 @@ log lambda_{i,t}(p) = alpha_i                                     item-store lev
 D_{i,t} = CDF^{-1}( U_{i,t} ; lambda_{i,t}(p), k_i [, pi_i] )
 ```
 
-- **Pooling.** g(i) is the SKU's department (`dept_id`) by default. T2.4 may pool differently, by
-  decision.
-- **Seasonality.** K_s is 0, 1 or 2. T2.4 chooses it on the time-split holdout and records the choice
-  as a decision (D-0051).
-- **Events.** `event_e(t)` covers the event day and, if T2.4 models them, up to E days before it. The
-  calendar lookahead F (P05) must be at least E.
+- **Pooling.** g(i) is the SKU's department (`dept_id`). The weekday, event, SNAP and seasonal
+  effects are department-level. The elasticity is pooled within the department, with item effects
+  shrunk towards it (section 5.3).
+- **Seasonality.** K_s is 0, 1 or 2, chosen by section 5.3's criterion (D-0051, D-0083).
+- **Events.** `event_e(t)` covers the event day and, with event leads E = 3, the three days before
+  it. Whether events are coded by type or by name, and whether E is 0 or 3, are chosen by section
+  5.3's criterion. The calendar lookahead F (P05) is at least E.
 - **Count family.** The CDF is that of a negative binomial with mean lambda and size k_i (variance
-  lambda + lambda^2/k_i). If T2.4 shows that a zero-inflated or hurdle version fits slow sellers
-  better, it may use that, with zero share pi_i (P18).
+  lambda + lambda^2/k_i), or its zero-inflated or hurdle form with zero share pi_i (P18). Section
+  5.3's criterion chooses among the three.
 - **Inverse-CDF coupling.** Demand is the inverse CDF at a pre-drawn uniform U_{i,t}. Two
   consequences follow, and both are tested:
   - the shocks do not depend on the agent's actions, so every arm on the same world and seed faces
@@ -235,7 +241,7 @@ D_{i,t} = CDF^{-1}( U_{i,t} ; lambda_{i,t}(p), k_i [, pi_i] )
   reference in the demand model and the list price the agent sees, so T2.4 must fit beta with the
   same definition.
 
-### 5.2 Margins and elasticities are tied (D-0070)
+### 5.2 Margins and elasticities are tied (D-0083)
 
 **The problem.** Take constant elasticity, a unit cost c = (1-g) p_ref and price multiplier m. With
 stock not limiting, daily profit is proportional to (m - (1-g)) m^beta.
@@ -256,7 +262,7 @@ Under round 1's elasticity ceiling of -0.2 and an independently assumed margin, 
 had a static optimum away from list. The naive arm, which prices at list, would then lose a margin
 that is an artefact of two unrelated assumptions, and every arm that moves off list would gain it.
 
-**The rule** (D-0070, which supersedes D-0069, D-0065, D-0052 and D-0045 and restates every part it keeps).
+**The rule** (D-0083, which supersedes D-0070, D-0069, D-0065, D-0052 and D-0045 and restates every part it keeps).
 
 0. **The band is fixed before any estimate exists** (prof-or B5).
    - **The classification band** is P30 as recorded when the first registered run that computes any
@@ -272,17 +278,17 @@ that is an artefact of two unrelated assumptions, and every arm that moves off l
      16, item 15).
    - **Any later change to P30 is a deviation** under protocol section 12. The source counts and the
      50% result at the pre-registered band are reported next to the new ones.
-   - **Specification and standard errors, fixed in advance (prof-or M-F1).**
-     - Classification uses one specification only: the one T2.4 selects by its holdout criterion.
-       T2.4 fixes that criterion by decision before the first beta_tilde run, for example the mean
-       log predictive score on the time-split holdout. The criterion never reads a source count.
+   - **Specification and standard errors, fixed in advance** (prof-or M-F1, G1 prof-stats M3).
+     - Classification uses one specification only: the one selected by section 5.3's criterion,
+       which is fixed in this spec now and never reads a source count.
      - The standard-error method is fixed here, in step 1. No other method may set s_i.
-     - The source counts under every other specification T2.4 fitted (pooling, shrinkage, with or
-       without suspect stockout days) are reported beside the selected one. They change nothing.
+     - The source counts under every other specification T2.4 fitted are reported beside the
+       selected one. That covers the other 35 candidates of 5.3, the fit that keeps suspect days, and
+       the unpooled fit. They change nothing.
 1. **The estimate.**
    - beta_tilde_i is T2.4's chain-wide raw point estimate of item i's own-price elasticity, signed,
-     from the holdout-selected specification. It is fitted on train-and-dev stores' data up to the
-     end of the dev window (protocol 3.5, rules L1 and L2).
+     from the specification section 5.3 selects (its primary fit). It is fitted on train-and-dev
+     stores' data up to the end of the dev window (protocol 3.5, rules L1 and L2).
    - s_i is the **marginal** standard error of ln|beta_tilde_i|, department part included. It comes
      from the selected model's own estimate of its uncertainty: the delta method on its covariance
      matrix for a frequentist fit, or the posterior standard deviation for a Bayesian fit. It is
@@ -318,7 +324,7 @@ that is an artefact of two unrelated assumptions, and every arm that moves off l
      others it follows from an assumption: the band's edge, or an imprecise estimate.
 4. **The world's elasticity** is beta_{i,w} = -b_hat_i x r_{i,w}, further multiplied by s_b in shift
    worlds (section 12).
-   - **`data` and `weak` SKUs: one truncation per SKU, through a shared department score** (D-0070;
+   - **`data` and `weak` SKUs: one truncation per SKU, through a shared department score** (D-0083;
      prof-or M-E3, B6, B7). With a = ln(3)/3, protocol 3.5's limit:
      1. z_d is a standard normal, one per department and world, shared by every drawn SKU of that
         department. e_i is a standard normal, one per SKU and world. Both come from the world's
@@ -380,7 +386,13 @@ that is an artefact of two unrelated assumptions, and every arm that moves off l
 Round 1's P23 and P24 (elasticity ceiling and floor) are replaced by step 2.
 
 **What it gives.** At r = 1, list is the static optimum for every SKU, to within the cent rounding of
-step 3. Edge and wrong-sign SKUs always have r = 1, so at nominal they never have a static corner.
+step 3, ignoring inventory costs.
+
+- Spoilage, holding and order fees raise the marginal cost of a sold unit, so for perishables the
+  static optimum lies slightly above list.
+- By prof-or's arithmetic (G1 r1, m2) the gain is second order, about 0.3% at g = 0.45 with a 5% cost
+  uplift. It is not a finding.
+- Edge and wrong-sign SKUs always have r = 1, so at nominal they never have a static corner.
 Off r = 1, which only `data` and `weak` SKUs reach, by arithmetic on the assumed band (the cap does
 not bind near list):
 
@@ -434,7 +446,7 @@ train and dev nominal worlds; test worlds are not used. It reports:
 - the distribution of s_i and of s_d, the fitted loadings w_i and how many were floored at 0, and
   the truncated masses of step 4;
 - for each department, the realised standard deviation over the 36 train worlds of its mean ln r,
-  next to s_d. It is computed from the draws alone, with no simulation (D-0070's wrong-if);
+  next to s_d. It is computed from the draws alone, with no simulation (a check on the draw of step 4);
 - corners by source. A corner is a SKU-world whose best allowed grid price, with stock not limiting,
   is the top or bottom allowed level and is not list. Edge SKUs have none at nominal, by
   construction;
@@ -499,9 +511,9 @@ and in L26.
 
 **What it means for the arms and the paper.**
 
-- **At nominal values, list price is the static optimum.** This holds for every SKU at r = 1, and
-  for every edge SKU always. It rests on an assumption: regular prices sit at the chain's own
-  elasticity estimate.
+- **At nominal values, list price is the static optimum, ignoring inventory costs.** This holds for
+  every SKU at r = 1, and for every edge SKU always. It rests on an assumption: regular prices sit at
+  the chain's own elasticity estimate.
 - **So a pricing gain over naive at nominal can come from only two sources:**
   - pricing that responds to stock, freshness or the calendar;
   - a draw of a `data` or `weak` SKU away from its point estimate, worth a static gain of a few per
@@ -522,6 +534,62 @@ and in L26.
 - Below list, the cap limits the price effect to 8 times in either case.
 - So `demand_units` and the fill rate stay finite and comparable at every level. In particular,
   demand at a deep markdown is at most 8 times demand at list, times the calendar and level effects.
+
+### 5.3 Calibration rules, fixed before any data are read (D-0083; G1 prof-stats M3)
+
+These rules bind T2.4. They are fixed now, before T2.4 reads any M5 sales. T2.4 applies them and
+records what they produce; it chooses none of them.
+
+The constants below (7 days, 1%, 0.001 nats, the 36 candidates) are rules of the calibration
+procedure. They do not enter the simulator, so like s_max and the 50% threshold they are not
+parameters of section 15.
+
+1. **Which days enter.**
+   - Only days on which the item has a price record at that store, its listed days, enter any fit.
+     The guide says a missing price means the item was not sold that week.
+   - Chain-wide quantities, and the item-store quantities of train and dev worlds, are fitted on the
+     train-and-dev stores up to the last dev day (protocol 3.5, L1 and L2).
+   - The item-store quantities of test worlds are fitted on the test stores up to day T, with the
+     specification selected in item 4. There is no reselection on test-store data.
+2. **Suspect stockout runs** (the "suspect zero runs" of section 15.1, and protocol 3.5 and 8.2).
+   - For an item-store, mu_bar is its mean daily sales over its listed days in the data being fitted.
+   - A run of consecutive listed days with zero sales is **suspect** if its length is at least
+     max(7, ceil(ln(100) / mu_bar)) days. That means at least a week, and at least as long as a run
+     a Poisson process at rate mu_bar would produce with probability below 1%.
+   - Every day of a suspect run is a suspect day.
+   - **The primary fit drops suspect days** from the likelihood, treating them as censored.
+   - **The second fit** keeps them as zeros. It serves only protocol 8.2's calibration envelope,
+     together with an unpooled (own-item) elasticity fit of the same specification.
+   - Poisson flags more runs than an overdispersed count model would. The two fits carry that error
+     into the envelope. T2.4 reports the share of days flagged, by shelf-life class.
+3. **The holdout.** It is time-split.
+   - The holdout is the dev window, days T-567 to T-388 (protocol 3.3), on the train-and-dev stores.
+   - Every candidate specification is fitted on the listed, non-suspect days before the holdout
+     (day T-568 and earlier).
+   - It is scored on the holdout's listed, non-suspect days. Suspect status there uses mu_bar from
+     the fitting days.
+   - The selected specification is then refitted on all data up to the last dev day for the
+     parameter file.
+4. **The candidate set, fixed.** Every combination of:
+   - count family: negative binomial, zero-inflated negative binomial, or hurdle negative binomial;
+   - seasonality: K_s = 0, 1 or 2;
+   - events: coded by `event_type` or by `event_name`;
+   - event leads: E = 0 or 3 days.
+
+   That is 36 specifications. Every one also has the item-store level, the trend, department
+   weekday and SNAP effects, and own-price elasticity pooled within the department with item
+   shrinkage. None has a store-day shock (L6).
+5. **The criterion.**
+   - It is the mean log predictive probability of the observed daily unit sales, per holdout
+     observation, pooled over the 50 selected items and the train-and-dev stores. Highest wins.
+   - Where several specifications lie within 0.001 nats per observation of the best, the one with
+     the fewest parameters among them wins.
+   - This one criterion chooses the count family, K_s, the event coding and the leads, and so the
+     specification that classifies elasticity sources (section 5.2, step 0).
+6. **What T2.4 records.**
+   - A decision naming the selected specification, citing this section.
+   - In its registered run: all 36 scores, both fits, the share of suspect days, and the source
+     counts under every specification.
 
 ## 6. Actions and their limits
 
@@ -815,14 +883,15 @@ during an episode:
 6. **Money**: cash, the reward, daily profit at true cost, and the reward's cost terms. Revenue at the
    agent's own prices can be computed from the observation; cost at true values cannot.
 7. **The split**: whether the world is train, dev, test or shift. Test, shift and variant worlds are
-   loaded only by runs of kind `official` (lab-runs), and no field marks them as such.
+   loaded only by official runs that declare that family (section 14.7), and no field marks them as
+   such.
 
    The observable date does reveal one thing (item 5; protocol 11.2). Test windows lie later than
    every train and dev date, so an arm can tell that a world's window is later. "Not marked" holds
    only for explicit markers.
 8. **The episode record and the privileged channels** (sections 14.3 to 14.5).
 
-**One parameter can be read off the observation, by design (D-0070).** The book unit cost is set by
+**One parameter can be read off the observation, by design (D-0083).** The book unit cost is set by
 the Lerner rule, so b_hat_i = p_ref_i / (p_ref_i - c_i), to within the cent rounding of c_i. A policy
 can therefore read b_hat_i, which a real pricing team would also know:
 
@@ -880,6 +949,14 @@ equal.
 
 - In a shift world exactly one family moves, for every SKU, from the first prehistory day on
   (D-0032 option (c), adopted by protocol 8.3).
+- **A shift factor may apply to any base world** (D-0082).
+  - A shifted test world is a **shift world**, sealed with the test worlds (protocol 3.5), and loads
+    as section 14.7 says.
+  - A shifted train or dev world keeps its base world's family. Protocol 8.8's `ppo-ref` trains on
+    shifted train worlds, and any check the protocol registers on shifted dev worlds uses those.
+  - Its factor is recorded in the world configuration and the episode record.
+  - Which runs may use shifted train or dev worlds is the protocol's to state. The integrity-auditor
+    can find every such run from the recorded factor.
 - **The levels and the grid are the protocol's**: section 8.1 gives the levels, and section 8.2 the
   widen-only extension rule (D-0043; D-0063, which superseded D-0055 and D-0039). This spec gives
   only how each factor acts:
@@ -918,8 +995,8 @@ parameter's stated range. Protocol S9 uses this for P31, P32, P42 and P45 at the
   - a variant that exceeds the shapes of section 4. None of S9's four can do so.
 - **Recording.** The world configuration and the episode record carry the variant as (parameter ID,
   value). Protocol 5.1 records it as the field `variant`, beside `shift_family`.
-- **Sealing.** Variant worlds built on test worlds are sealed with the shift worlds at G2 and load
-  only in runs of kind `official` (protocol S9).
+- **Sealing.** Variant worlds built on test worlds are sealed with the shift worlds at G2. They load
+  only in official runs declared `--worlds shift` (section 14.7; protocol S9).
 
 ## 13. Randomness, seeds and determinism
 
@@ -935,9 +1012,10 @@ parameter's stated range. Protocol S9 uses this for P31, P32, P42 and P45 at the
     4. one per item-store, in SKU position order.
 
     Section 5.2's single inverse-CDF step maps them.
-  - **Shift and variant worlds use their base test world's key** for both the "params" and the
-    "demand" streams. Their parameter draws and shocks are therefore the base world's, and only the
-    named factor differs (protocol 8.3, S9). Small configurations (section 14.6) use their own keys
+  - **Shifted and variant worlds use their base world's key** for both the "params" and the "demand"
+    streams. That covers shift worlds on test bases, and shifted train and dev worlds (section 12).
+    Their parameter draws and shocks are therefore the base world's, and only the named factor
+    differs (protocol 8.3, 8.8, S9). Small configurations (section 14.6) use their own keys
     and never touch a sealed world's streams.
   - The draw always terminates and needs no redraw.
   - SKU positions are fixed across all worlds (D-0047).
@@ -1020,6 +1098,9 @@ The wrapper renders the observation as text and parses replies into actions.
 - prices, clip flags, the sold-out flag;
 - each reward term, and cash;
 - the seed and the privileged flag;
+- once per episode: `declared_worlds`, the run's `HARNESS_WORLDS` (or "none"), next to the loaded
+  world's family, its base world, and any shift factor or variant (D-0082, section 14.7). The audits
+  compare the declared family with the loaded one;
 - per SKU, once per episode: its elasticity source (section 5.2) and its draw r. These are for the
   protocol's by-source analysis; no arm reads them (prof-or M-E1 iii).
 
@@ -1046,8 +1127,18 @@ are at true values.
 | `demand_units`, `sales_units`, `lost_units`, `spoiled_units` | Sums of D, s, l, z. D is capped as in section 5.2 |
 | `received_units` | On-hand before day-0 arrivals plus all arrivals |
 
-Protocol 5.1 (v1.3) records every term above, and asserts the profit identity, the cash identity and
-the link as this table states them.
+Protocol 5.1 records every term above, and asserts the profit identity, the cash identity and the
+link as this table states them.
+
+**Re-scoring at other values of P44 and P46 is exact** (G1 prof-or M4).
+
+- The lost-sale penalty (P44) and the terminal stock value (P46) enter only the reward and the
+  score, never the dynamics. At evaluation, no arm receives the reward (sections 14.1, 14.5).
+- So a frozen arm's trajectory on a pair is the same at any pi_L or v_T, and J at other values follows
+  from the recorded episode alone, with no new run:
+  J' = J - pi_L' sum p_ref l - (1 - v_T') sum c I_T, from a record made at pi_L = 0 and v_T = 1.
+- In training, pi_L > 0 would change the reward, and so the trained arm. Re-scoring is exact only for
+  frozen arms.
 
 ### 14.4 Privileged channels, for the three reference arms only
 
@@ -1116,6 +1207,26 @@ packs, capacities, lead times and shelf lives. This serves T2.2's tests and T3.3
 checks. In small configurations the shapes follow the configuration. Official worlds use the sealed
 shapes of section 4.
 
+### 14.7 Which runs may load which worlds: the seal (D-0082; G1 prof-rl B1)
+
+The world loader serves a world only to a run whose declared world family, `HARNESS_WORLDS` (set by
+`./h run exec --worlds`), matches it. Otherwise it refuses with an error naming both families.
+
+| Declared `HARNESS_WORLDS` | Run kind | May load |
+|---|---|---|
+| `train` or `dev` | any | Train and dev worlds, shifted or not (section 12), and small configurations (14.6) |
+| `test` | `official` only | Test worlds only |
+| `shift` | `official` only | Shift worlds (shifted test worlds) and variant worlds (12.1) only |
+| none (unset) | any | Train and dev worlds and small configurations only |
+
+- **Test, shift and variant worlds are therefore served only to runs that the harness counts as
+  test-world evaluations.** The harness's freeze, G2 and campaign checks, and check C14, read the
+  same declaration.
+- **The loader reads `HARNESS_RUN_KIND` and `HARNESS_WORLDS` as the runner set them** before the
+  arm's process started. The arm cannot change either (protocol 4.1).
+- **The episode record carries both** the declared and the loaded family (section 14.3), so the
+  audits can compare them for every run.
+
 ## 15. Parameter table
 
 Defaults are used in every world unless the world is a shift world. Protocol 3.5 says no world
@@ -1148,17 +1259,17 @@ within its spread rule.
 | P15 | sigma_g, SNAP-day effect | DATA | `calendar.csv` `snap_CA`, `snap_TX`, `snap_WI`, matched to the store by `state_id` | No |
 | P16 | tau_i, trend | DATA | Daily sales over `d_1`..`d_1941`, dated from 2011-01-29 (guide), with `calendar.csv` `date` | No: series are 90 days, shorter than one episode |
 | P17 | k_i, negative-binomial size (dispersion) | DATA | Daily sales | No: normalised, non-integer sales do not identify count dispersion |
-| P18 | pi_i, zero share, only if T2.4 adopts a zero-inflated or hurdle form | DATA | Daily sales | Partial, and better than M5 at the hard part: `stock_hour6_22_cnt` and `hours_stock_status` tell stockout zeros from demand zeros |
+| P18 | pi_i, zero share, only if section 5.3 selects a zero-inflated or hurdle form | DATA | Daily sales | Partial, and better than M5 at the hard part: `stock_hour6_22_cnt` and `hours_stock_status` tell stockout zeros from demand zeros |
 | P19 | m_lo,g, lowest allowed price multiplier | DATA | `sell_price` relative to the reference of P12, pooled by `dept_id`, at quantile q_lo (P21), on train stores and train years | Yes: `discount` |
 | P20 | m_hi,g, highest allowed price multiplier | DATA | As P19, at quantile q_hi | Partial: `discount` never exceeds 1.0, so m_hi would be 1.00 |
 | P22 | mu_bar_i, chain-wide mean daily sales of the item (input to the case-pack rule) | DATA | Daily sales of the item, train stores and train years | No: normalised |
-| P26 | a_{g,k}, b_{g,k}, seasonal coefficients, k = 1..K_s; K_s chosen by T2.4 on the holdout (D-0051) | DATA | `calendar.csv` `date` with the daily sales | No: 90-day series cannot fit an annual cycle |
+| P26 | a_{g,k}, b_{g,k}, seasonal coefficients, k = 1..K_s; K_s chosen by section 5.3 (D-0051, D-0083) | DATA | `calendar.csv` `date` with the daily sales | No: 90-day series cannot fit an annual cycle |
 | P28 | Uncertainty behind the world draws (section 5.2, steps 4 and 5): s_i of ln abs(beta_tilde_i) for each SKU; s_d of each department's pooled log elasticity; the correlation of each item's estimate with its department's (the loading w_i); and the same three for alpha_hat_{i,s} and its (store, department) level | DATA | The same holdout-selected fits as P11 and P10. Marginal standard errors and correlations from the model's own covariance: the delta method, or posterior draws for a Bayesian fit. The method is fixed in section 5.2, step 1, and a bootstrap is a diagnostic only | Partial: as P11 and P10 |
 
 **Censoring.** It is not a parameter, but it touches P10, P11, P17 and P18. M5 holds sales, not
-demand, and no stock levels. T2.4 fits with and without suspect zero runs and carries the difference
-into the ranges (lab-calibration). FreshRetailNet-50K's stock-status fields would help here, but not
-with levels or price.
+demand, and no stock levels. Section 5.3 defines a suspect stockout run before any data are read.
+The primary fit drops suspect days, and a second fit keeps them, for protocol 8.2's envelope.
+FreshRetailNet-50K's stock-status fields would help here, but not with levels or price.
 
 **Under the FreshRetailNet-50K fallback:**
 
@@ -1197,8 +1308,8 @@ to be plausible for a grocery store, not measurements.
 
 | ID | Parameter | Label | Default | Range | Notes |
 |---|---|---|---|---|---|
-| P30 | Gross-margin band [g_lo, g_hi] by shelf-life class | ASSUMPTION | Perishable 0.25 to 0.45; non-perishable 0.15 to 0.35 | Perishable: g_lo 0.15 to 0.30, g_hi 0.40 to 0.55. Non-perishable: g_lo 0.10 to 0.20, g_hi 0.30 to 0.45 | Each SKU's margin is 1/b_hat_i, inside its band (section 5.2, D-0070). By class, not `cat_id`: the protocol uses Foods only, and fresh items usually carry higher margins (prof-or m1; T2.5 to source). **The band is fixed before any elasticity estimate exists** (section 5.2, step 0). After that, any change is a deviation (protocol 12), reported against the pre-registered source counts |
-| P27 | b_hat_i for every SKU whose source is not `data` (section 5.2). For `edge_inelastic`, `edge_elastic` and `wrong_sign` it is the band edge, with r = 1 in every world. For `weak` it is the imprecise in-band point estimate, drawn like `data`. In every case the elasticity and the margin are set by assumption | ASSUMPTION | Edges: 1/g_hi (inelastic edge and wrong sign), 2.22 perishable and 2.86 non-perishable; 1/g_lo (elastic edge), 4.00 perishable and 6.67 non-perishable. `weak`: the point estimate | Edges follow P30's range: 1/g_hi is 1.82 to 2.50 (perishable) and 2.22 to 3.33 (non-perishable); 1/g_lo is 3.33 to 6.67 and 5.00 to 10.0. `weak`: the class band's interval | D-0070. The paper's table gives the count under P27 by class and by source, with section 5.2's fixed sentences; above 50% of SKUs, a question for Hari under D-0036 |
+| P30 | Gross-margin band [g_lo, g_hi] by shelf-life class | ASSUMPTION | Perishable 0.25 to 0.45; non-perishable 0.15 to 0.35 | Perishable: g_lo 0.15 to 0.30, g_hi 0.40 to 0.55. Non-perishable: g_lo 0.10 to 0.20, g_hi 0.30 to 0.45 | Each SKU's margin is 1/b_hat_i, inside its band (section 5.2, D-0083). By class, not `cat_id`: the protocol uses Foods only, and fresh items usually carry higher margins (prof-or m1; T2.5 to source). **The band is fixed before any elasticity estimate exists** (section 5.2, step 0). After that, any change is a deviation (protocol 12), reported against the pre-registered source counts |
+| P27 | b_hat_i for every SKU whose source is not `data` (section 5.2). For `edge_inelastic`, `edge_elastic` and `wrong_sign` it is the band edge, with r = 1 in every world. For `weak` it is the imprecise in-band point estimate, drawn like `data`. In every case the elasticity and the margin are set by assumption | ASSUMPTION | Edges: 1/g_hi (inelastic edge and wrong sign), 2.22 perishable and 2.86 non-perishable; 1/g_lo (elastic edge), 4.00 perishable and 6.67 non-perishable. `weak`: the point estimate | Edges follow P30's range: 1/g_hi is 1.82 to 2.50 (perishable) and 2.22 to 3.33 (non-perishable); 1/g_lo is 3.33 to 6.67 and 5.00 to 10.0. `weak`: the class band's interval | D-0083. The paper's table gives the count under P27 by class and by source, with section 5.2's fixed sentences; above 50% of SKUs, a question for Hari under D-0036 |
 | P31 | r, annual holding cost rate on unit cost | ASSUMPTION | 0.25 | 0.10 to 0.40 | Section 7.1: small beside spoilage at these values |
 | P32 | K, order fee per SKU order line, USD | ASSUMPTION | 0.25 | 0.00 to 1.00 | Per line, not per delivery (D-0035) |
 | P33 | Case-pack grid | ASSUMPTION | 1, 2, 3, 4, 6, 8, 12, 16, 24 | Largest pack 12 to 48 | |
@@ -1279,7 +1390,7 @@ pin down.
     view exposes neither (section 14.5). The static check rejects arm code that names
     `episode_record`, and rejects arm code that names `privileged` except the code of `oracle`,
     `oracle-list` and `hindsight`. Only those three arms receive a `privileged` handle.
-15. **Parameter loader.** It refuses a file in which any of these holds (D-0036, D-0070):
+15. **Parameter loader.** It refuses a file in which any of these holds (D-0036, D-0083):
     - a parameter is unlabelled;
     - a DATA parameter lacks its data file and field;
     - an ASSUMPTION lacks a range;
@@ -1288,15 +1399,25 @@ pin down.
       classification band;
     - P30 differs from the classification band recorded by the elasticity run, unless the file cites
       the deviation decision that changed it (section 5.2, step 0).
-16. **Seal.** Test, shift and variant worlds (section 12.1) load only when `HARNESS_RUN_KIND` is
-    `official`.
+16. **Seal** (section 14.7, D-0082; G1 prof-rl B1). The loader follows section 14.7's table. In
+    particular, it refuses:
+    - a test world requested by an official run declared `--worlds dev`, `train`, `shift`, or
+      undeclared;
+    - a shift or variant world requested by an official run declared `test`, `dev`, `train`, or
+      undeclared;
+    - any test, shift or variant world requested by a non-official run, whatever it declares.
+
+    Each refused case is a test. Further tests check that:
+    - a shifted train or dev world loads under `train` or `dev` and records its factor;
+    - the episode record's `declared_worlds` equals the run's `HARNESS_WORLDS`;
+    - an arm's process cannot change the variables the loader reads (protocol 4.1).
 17. **Small configurations.** N = 1 and T = 5 run, so T3.3 can compare its bounds with brute force.
 18. **Checkers.** Gymnasium's environment checker passes. Text-wrapper parity holds field by field.
     Book unit costs and grid prices are whole cents, in both views and in the accounting.
 19. **Breaks turn tests red.** Breaking the simulator on purpose turns at least one test red: selling
     a spoiled unit, skipping holding cost, delivering a day early, valuing leftover stock at zero,
     ignoring the lift cap, drawing r for an edge SKU.
-20. **World draws** (D-0070).
+20. **World draws** (D-0083).
     - Every r and every level ratio lies strictly inside its limit, for any z_d.
     - The generator draws exactly one z_d per department and world and one e_i per SKU and world, and
       never loops.
@@ -1337,7 +1458,7 @@ The paper's limitations section repeats this list.
 | L2 | Lost sales carry no goodwill penalty by default (P44 = 0) and lose no future customers | Favours lean stock |
 | L3 | Demand has no memory: no reference-price effects, no stockpiling, no post-promotion dip, no menu cost. Under the free regime, price changes are free and daily | Frequent price changes are not punished. The constrained regime (P47) and the protocol's price-change metric address it, if the protocol runs them |
 | L4 | Elasticity is fitted from observational, seven-day-averaged weekly prices, and is not causal. Where the estimate falls outside the band or has the wrong sign, the band edge replaces it, by assumption (P27, section 5.2) | Price response rests on a weakly identified parameter. At the inelastic edge it is stronger than the data say (M-L1 i), which inflates the value of active pricing and favours the arms that price most, in the direction of H1 and H2 if those are the learned policies. The elasticity-down shift levels show the other side |
-| L5 | Calibrated from sales, not demand; M5 has no stock levels | Levels and dispersion may be biased low where stockouts hid demand |
+| L5 | Calibrated from sales, not demand; M5 has no stock levels. Suspect stockout runs are flagged by a fixed Poisson run-length rule (section 5.3) | Levels and dispersion may be biased low where unflagged stockouts hid demand; the rule may flag genuine zero-demand runs of overdispersed slow sellers. The fits with and without suspect days carry both into protocol 8.2's envelope |
 | L6 | Demand shocks are independent across SKUs and days given the parameters (no common store-day shock), unless T2.4 adds one | Understates the correlation of stockouts across SKUs and the variance of store profit |
 | L7 | FIFO picking by default (phi = 0) and one price per SKU per day: a markdown discounts fresh units too, and no near-dated unit can be stickered | Both understate spoilage and the value of markdowns, so both bias against price-and-order policies relative to order-only ones (prof-or M3). phi > 0 is available as a robustness option (P43). Cohort pricing is not modelled |
 | L8 | Deterministic shelf life; every delivery arrives with its full shelf life | No variation in freshness at receipt |
@@ -1353,12 +1474,12 @@ The paper's limitations section repeats this list.
 | L18 | No cash constraint (D-0033) | A policy could tie up working capital no store would finance. The protocol reports stock value instead (5.3) |
 | L19 | Shelf life assigned by item hash within assumed classes, since M5 items are anonymised | Which item is perishable is not known from the data |
 | L20 | Every SKU can be ordered and delivered every day; no delivery calendar per supplier (prof-or m3) | Real stores order some suppliers twice a week, which raises safety stock and spoilage |
-| L21 | List prices are statically optimal at the chain's elasticity estimate, or at the band edge that replaces it (Lerner; D-0070) | Pricing gains at nominal are dynamic by construction, and a real chain's list prices may be off-optimal, which this store cannot show. Edge SKUs carry the band's top margin and a stronger price response than their data, both by assumption |
+| L21 | List prices are statically optimal at the chain's elasticity estimate, or at the band edge that replaces it (Lerner; D-0083) | Pricing gains at nominal are dynamic by construction, and a real chain's list prices may be off-optimal, which this store cannot show. Edge SKUs carry the band's top margin and a stronger price response than their data, both by assumption |
 | L22 | The demand lift from a price cut is capped at Lambda_max | Deep markdowns earn less than constant elasticity would say |
 | L23 | Non-perishables have a critical ratio near 1 at the assumed costs (section 7.1) | The inventory side of the ranking rests on perishables, slow movers and capacity |
 | L24 | The calendar date, and so the year, is observable (D-0053). On train worlds it reveals the window's day index and days remaining | A learner could key an end-game to train-window end dates, which would fire mid-episode on test windows. It is bounded by L12 and audited (section 16, item 21) |
-| L25 | World draws summarise T2.4's uncertainty as a normal on log scale, truncated once per SKU at the protocol's spread limit. Dependence within a department comes from a shared normal score (a Gaussian copula, D-0070). Elasticity is chain-wide, so stores do not differ in price response except through the draws. Censoring bias is not drawn; it is in protocol 8.2's envelope | Understates how far real stores' price response differs. The truncated mass records how much stated uncertainty the nominal worlds leave out. **The department shift is compressed only by each SKU's truncation**, never reversed: at large s_i the truncated marginal is close to uniform on the limit, and a department's mean ln r then moves less than s_d alone would suggest. T2.4 reports its realised spread over the train worlds next to s_d. **If the fit gives no department correlation** (w = 0), the draws are independent and cancel across 50 SKUs (prof-or M-E3). Then (a) the nominal worlds carry almost none of the department-level uncertainty that moves store profit, and (b) protocol 3.5's spread label has a very narrow train range, so nearly every elasticity level would be labelled "outside". T2.4 reports which case holds |
-| L26 | Edge and wrong-sign SKUs are not drawn (r = 1), and their band-edge b_hat can be read off the book cost (D-0070; prof-or M-E1) | The SKUs the data identified least carry no world-to-world uncertainty, and an arm whose designer knows the band can pick them out and know their nominal elasticity exactly. The nominal worlds therefore test no elasticity learning on them, and only the elasticity shift family meets them with a misspecified elasticity. Results by source are required (section 5.2) |
+| L25 | World draws summarise T2.4's uncertainty as a normal on log scale, truncated once per SKU at the protocol's spread limit. Dependence within a department comes from a shared normal score (a Gaussian copula, D-0083). Elasticity is chain-wide, so stores do not differ in price response except through the draws. Censoring bias is not drawn; it is in protocol 8.2's envelope | Understates how far real stores' price response differs. The truncated mass records how much stated uncertainty the nominal worlds leave out. **The department shift is compressed only by each SKU's truncation**, never reversed: at large s_i the truncated marginal is close to uniform on the limit, and a department's mean ln r then moves less than s_d alone would suggest. T2.4 reports its realised spread over the train worlds next to s_d. **If the fit gives no department correlation** (w = 0), the draws are independent and cancel across 50 SKUs (prof-or M-E3). Then (a) the nominal worlds carry almost none of the department-level uncertainty that moves store profit, and (b) protocol 3.5's spread label has a very narrow train range, so nearly every elasticity level would be labelled "outside". T2.4 reports which case holds |
+| L26 | Edge and wrong-sign SKUs are not drawn (r = 1), and their band-edge b_hat can be read off the book cost (D-0083; prof-or M-E1) | The SKUs the data identified least carry no world-to-world uncertainty, and an arm whose designer knows the band can pick them out and know their nominal elasticity exactly. The nominal worlds therefore test no elasticity learning on them, and only the elasticity shift family meets them with a misspecified elasticity. Results by source are required (section 5.2) |
 
 What the paper may say about the data: "demand calibrated to public daily sales data from a large
 retailer" (lab-calibration). Not "a simulator of Walmart", and not "validated against real store
@@ -1366,9 +1487,10 @@ operations". All results are simulated and are called that.
 
 ## 18. Cross-references
 
-**What the protocol relies on here** is the protocol's own list, its section 16.1 (v1.3, commit
-9aec75c). Every row there points to a section of this spec, and each resolves. That was checked on
-2026-12-23 (ledger note seq 427). The list is not restated here (D-0043).
+**What the protocol relies on here** is the protocol's own list, its section 16.1, in the version
+frozen with this spec. The list is not restated here (D-0043). Every row there must point to a
+section of this spec that resolves. The last check, at protocol v1.3.1, is ledger note seq 433, and
+the check is repeated at the freeze.
 
 **What the protocol settles, cited and not restated:**
 
@@ -1397,6 +1519,7 @@ operations". All results are simulated and are called that.
 | Capacity-binding check (7.1) | T2.8 |
 | The train-window end-date audit (section 16, item 21) | T2.9, T3.9; the protocol's 4.7 end-game check |
 | Whether M5 may be used | Hari, Q-020 (D-0026) |
+| Which runs may use shifted train or dev worlds (protocol 8.8's `ppo-ref`; any pre-seal bite check), and the audit of them (section 12, D-0082) | The protocol |
 
 The order of T2.5's band decision before T2.4's elasticity run (section 5.2, step 0) is now a G2
 check in protocol 3.5, and the lead's dispatch rule (ledger seq 381).
