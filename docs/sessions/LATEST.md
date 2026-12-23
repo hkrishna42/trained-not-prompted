@@ -1,20 +1,19 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T03:30:44Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 12/74 done. Ledger: 395 events.
+== LAB BRIEF 2026-12-23T03:31:35Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 13/74 done. Ledger: 397 events.
 In flight:
-  T1.5 [review] protocol-author: Finish the research protocol
   T1.6 [review] sim-engineer: Write the environment specification
 Ready to start (dependencies met):
   T2.1 calibration-analyst Acquire M5 and register every file
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T03:28:27Z by lead):
-  Protocol v1.2 committed at 74a7593 (claims scoped to these trained policies, option b of N-B1; end-game rule covers all windows; shift seal by loader, freeze and audits pending Q-023; R1-R6 from the spec; D-0062..D-0064, D-0066..D-0068). The same prof-stats and prof-rl are on round 3. A lead note lists the duties the protocol assumes, enforced at dispatch: T2.4 waits for the P30 record; G2 order check; the T2.9 dev-window probe gates tuning; shift-seal audits before T6.1 and G6; T3.6 waits for T3.3. Q-023 (C14 to cover shift and variant worlds) was filed for Hari. T1.6 r4 by prof-or is revise, B6 (sequential truncation attenuates the department shift); sim-engineer is fixing it with a steer 
-  NEXT: When prof-stats and prof-rl file round 3, read both, then send protocol-author the combined findings if either is revise; on two passes, have it close T1.5. When sim-engineer returns T1.6, commit by name and send the same prof-or back for round 5. After both pass, reconcile the committed spec and protocol, then T1.7. Push only through scratchpad pushcheck.sh.
-  RISKS: The spec review keeps finding new issues in each new mechanism (four rounds). If round 5 is revise again, take it to prof-advisor on scope. Hari's queue: Q-011, Q-019, Q-020, Q-021, Q-022, Q-023, and D-0064 (language-model arms).
+Last handover (2026-12-23T03:31:35Z by lead):
+  T1.5 passed round 3 from both prof-rl and prof-stats (docs/reviews/task-T1.5__prof-rl__r3.md and prof-stats__r3.md). protocol-author was asked to close it at the reviewed commit 74a7593 without editing. A lead note carries nine minors (prof-stats r1-r6, prof-rl's three) to the reconciliation before the T1.9 freeze. That includes citing D-0069 (spec round 5, superseding D-0065) and telling Hari, with Q-021, that the title should not claim more than 'these trained policies'. T1.6 is with sim-engineer for B6 (truncation attenuation), with a steer to the simplest construction.
+  NEXT: Confirm T1.5 is closed (./h task show T1.5). When sim-engineer returns T1.6, commit its files by name and send the same prof-or back for round 5. If round 5 is revise again, take the spec's scope to prof-advisor. After T1.6 passes, dispatch the reconciliation (protocol-author, with sim-engineer's check) on committed texts, then T1.7 office hours. Push only through scratchpad pushcheck.sh.
+  RISKS: The spec review churn (four rounds). Hari's queue is long: Q-011, Q-019, Q-020, Q-021, Q-022, Q-023 and D-0064.
 Reviews not yet passed:
   task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r4.md)
 Waiting on Hari:
