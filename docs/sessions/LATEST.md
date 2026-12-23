@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T04:36:48Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/77 done. Ledger: 477 events.
+== LAB BRIEF 2026-12-23T04:45:41Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/77 done. Ledger: 482 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
 Ready to start (dependencies met):
@@ -12,10 +12,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T04:36:48Z by lead):
-  G1 r1 fixes progressing. Spec committed at 2031a4e: D-0082 (the world loader matches the declared family; shifted train and dev worlds defined) and D-0083 (calibration rules fixed in spec 5.3: suspect stockout runs, the dev-window holdout, 36 candidates, a log-predictive criterion). Related work committed at fa375d5: an 18-row classical OR per-SKU strand; heuristic class H* (base-stock or (s,S) with expiry-triggered markdowns, Fadda 2024); gym-invmgmt corrected (information-matched: blind RL 58-64 vs blind heuristics 56-61, informed 73-75 vs 70-72, MSSP-I 95 is the oracle analogue); StoreBench's model is a GRPO-tuned language model; no claim that joint pricing and ordering is new. protocol-a
-  NEXT: When protocol-author returns v1.4: commit the protocol, G1-round1-protocol.md and its decisions by name. Run sim-engineer's read-only cross-check of v1.4 against the spec at 2031a4e. Write the round-2 G1 package (correct weakness 3; list the round-1 changes). Send the same five G1 reviewers back (SendMessage each). G1 needs Hari's T0.8, T0.7, T0.9 and acceptance of D-0079 and D-0072 before he sign
-  RISKS: Most of the classical strand is abstract-only. Tuning H* within 30 attempts needs formula-set parameters. The misreading survives in docs/review_responses/T1.2-round1.md as a round record (left as is).
+Last handover (2026-12-23T04:44:25Z by protocol-author):
+  Protocol v1.4 written for G1 round 1 (uncommitted): answers every protocol finding of the five G1 r1 reviews, sim-engineer's P1-P8 and literature-scout's class H*. New sections 4.9 (pto, stochastic), 4.10 (heuristic class H*), 10.10 (duty map), 16.5 (spec needs); H4a added; H2 prior restated matched on information. Decisions D-0084 to D-0092. Response file docs/review_responses/G1-round1-protocol.md. Evidence note seq 479. ./h check 15 PASS; no TBD.
+  NEXT: Lead: commit docs/RESEARCH_PROTOCOL.md and docs/review_responses/G1-round1-protocol.md; ask prof-or to check 4.10 against the OR literature and 4.9; confirm the 10.10 assignments (evaluate.py to T2.8, order-invariance test to T2.2); send the round-2 package to the five G1 reviewers.
+  RISKS: H*'s attempt-0 formulas are protocol-fixed and may prove weak on train worlds (amendment before attempt 1 is the route). The bite check is report-only, which prof-advisor may contest. H4a adds 9 upper-side tests at 0.025/9. 10.10's owner assignments are proposals the lead has not confirmed.
 Reviews not yet passed:
   gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r1.md)
   gate:G1 prof-stats: revise (docs/reviews/gate-G1__prof-stats__r1.md)
