@@ -1,22 +1,23 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T01:36:38Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 9/74 done. Ledger: 270 events.
+== LAB BRIEF 2026-12-23T01:37:44Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 10/74 done. Ledger: 273 events.
 In flight:
   T1.1 [review] literature-scout: Verify every seed source
   T1.2 [review] literature-scout: Novelty and positioning search
-  T1.4 [review] calibration-analyst: Data licence memo for M5 and the fallbacks
 Ready to start (dependencies met):
+  T2.1 calibration-analyst Acquire M5 and register every file
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T01:33:26Z by lead):
-  T1.2 returned: docs/related_work.md, a 20-row closest-work table with a search log (60 arXiv, 17 OpenReview, 36 GitHub, 20 Hugging Face queries), D-0027, and 26 new refs. All four RQs come out partly done. RQ2's direction is published (arXiv 2612.10154: an LLM-written program matches or beats a live agent on vending with pricing). RQ3 is the most novel (no graded shift sweep with LLM arms). StoreBench's RL-trained 27B stays below a rule checklist. The author warns that the working title assumes trained wins without support from the literature. ReStock (OpenReview tqhxBIc3hK) is unread behind a browser check; a lead note says it must be read before G1. Committed 06cfad0; review requested and 
-  NEXT: On the prof-advisor verdict for T1.2: if pass, close T1.2 and dispatch T1.5 (protocol-author, docs/RESEARCH_PROTOCOL.md) and T1.6 (sim-engineer, docs/env_spec.md) in parallel, then T1.7 office hours. If revise, send the findings to literature-scout. When calibration-analyst returns, send the same T1.4 auditor back for round 3. When literature-scout returns T1.1, send the same T1.1 auditor back for
-  RISKS: The RQ verdicts may force a narrower claim or a new title (Q-021). ReStock could undercut RQ1 or RQ4. Q-020 (M5 use rights) may remove M5 altogether.
+Last handover (2026-12-23T01:37:44Z by lead):
+  T1.4 passed integrity-auditor round 3 (docs/reviews/task-T1.4__integrity-auditor__r3.md). The memo at 3263f06 quotes the M5 rules and the rules acceptance deadline (2020-06-23) at their sources. Whether a 2026 acceptance grants use rights is unknown and is left to Hari (Q-020, notes 254 and 266). The Zenodo CC BY copy is ruled out by D-0026. calibration-analyst was asked to close T1.4 itself with --commit 3263f06. T1.2 is with prof-advisor. T1.1 is with literature-scout after r1 revise (its new D-0028 is uncommitted, not yet returned).
+  NEXT: Confirm T1.4 is done (./h task show T1.4). When literature-scout returns T1.1, commit its files by name and send the same T1.1 auditor back for round 2. On a T1.2 pass, close it and dispatch T1.5 (protocol-author) and T1.6 (sim-engineer) in parallel. Push only through scratchpad pushcheck.sh.
+  RISKS: Q-020 may remove M5. ReStock is unread before G1. Q-019 and Q-021 are open.
 Reviews not yet passed:
   task:T1.1 integrity-auditor: revise (docs/reviews/task-T1.1__integrity-auditor__r1.md)
+  task:T1.2 prof-advisor: revise (docs/reviews/task-T1.2__prof-advisor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
