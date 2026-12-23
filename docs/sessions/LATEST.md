@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T03:25:32Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 12/74 done. Ledger: 384 events.
+== LAB BRIEF 2026-12-23T03:27:36Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 12/74 done. Ledger: 388 events.
 In flight:
   T1.5 [review] protocol-author: Finish the research protocol
   T1.6 [review] sim-engineer: Write the environment specification
@@ -11,12 +11,12 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T03:25:05Z by lead):
-  T1.6 r3 by prof-or: revise, B5 (the margin band could be set after seeing the elasticity estimates). sim-engineer fixed it, committed at d5f7522. The band used for the 50% test is the one recorded when the first elasticity-estimating run starts; it may change before then only by a decision with no elasticity inputs; the G2 auditor checks the order. Also a weak source (s_max = 0.5), a department component in draws, rounding to the cent, and D-0065 superseding D-0052. Lead note: T2.4's elasticity fit is not dispatched before T2.5's band decision. The same prof-or is on round 4. protocol-author is still writing v1.2: D-0062, D-0063, D-0064, D-0066, D-0067 and docs/review_responses/T1.5-round2.m
-  NEXT: When protocol-author returns v1.2, commit the protocol, T1.5-round2.md and D-0062..D-0067 (not D-0065) by name, then send the same prof-stats and prof-rl back. When prof-or files T1.6 r4: on pass, have sim-engineer close it. After both pass, reconcile the committed spec and protocol (a sim-engineer check of protocol v1.2, or a lead read), then T1.7. Push only through scratchpad pushcheck.sh.
-  RISKS: s_max = 0.5 may send many SKUs to weak and trip the 50% trigger to Hari before G2. The protocol and the spec still need a final reconciliation on committed versions.
+Last handover (2026-12-23T03:27:36Z by protocol-author):
+  T1.5 v1.2 complete, with env_spec round-4 items R1-R6 folded in. docs/RESEARCH_PROTOCOL.md (sha256 a69cdb3b...) and docs/review_responses/T1.5-round2.md (sha256 be0f5a6c...), both uncommitted. D-0068 supersedes D-0067. Final round-3 evidence in note seq 387, which supersedes seq 380's hashes. ./h check 15 PASS.
+  NEXT: Lead: commit the protocol, the response and D-0062..D-0068 (except D-0065, sim-engineer's) by name. Make T2.4's elasticity fit depend on T2.5's band decision or a 'G1 default' record. Ask Hari for the C14 shift change before G2. Send prof-stats and prof-rl back with T1.5-round2.md, and sim-engineer for a final reconciliation on the committed v1.2.
+  RISKS: sim-engineer has not yet read v1.2 as committed. The task list needs the band-order dependency and the new audit duties (the T2.9 probe gate; the shift-seal audit).
 Reviews not yet passed:
-  task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r3.md)
+  task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r4.md)
   task:T1.5 prof-rl: revise (docs/reviews/task-T1.5__prof-rl__r2.md)
   task:T1.5 prof-stats: revise (docs/reviews/task-T1.5__prof-stats__r2.md)
 Waiting on Hari:
