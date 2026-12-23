@@ -1,0 +1,37 @@
+<!-- gate:G1 | reviewer: prof-rl | verdict: revise | 2026-12-23T05:00:43Z | S-0001 -->
+## Evidence checked
+- Package docs/review_packages/G1.md at dfe28ad, section "Round 2" (lines 92 to 138). It routes the findings and points to the artefacts. It does not argue for a verdict.
+- Response index docs/review_responses/G1-round1.md; protocol-author's docs/review_responses/G1-round1-protocol.md (prof-rl section, lines 61 to 87; task-text table, lines 151 to 169; v1.4.1 and v1.4.2); sim-engineer's docs/review_responses/G1-round1-spec.md, section 1 (D-0082).
+- Documents as committed: `git diff --stat b011d10 HEAD -- docs/RESEARCH_PROTOCOL.md docs/env_spec.md` is empty, and `git status` shows nothing uncommitted under docs/. Protocol header: v1.4.2.
+- env_spec 14.7 (lines 1219 to 1241, the declared-against-loaded table), 14.3 line 1104 (`declared_worlds` in the episode record), and 16 item 16 (lines 1415 to 1426, the refusal tests). Line 21 cites protocol v1.4 and D-0080, and line 63 lists D-0078. My round-1 cosmetic minor is closed.
+- Protocol 4.1 (lines 505 to 557: "one campaign per arm and world family"; the three seal controls; audit items 3 and 4; audit timing), 4.2 (lines 559 to 613, the B2 option (a) text), 4.3 (lines 615 to 673, flatness, the T3.5 pilot, the library cross-check rule), 7.1 (lines 1097 to 1105, the uniqueness key and the declared-family assertion), 10.1 (lines 1971 to 2037, the orderings and pilot timing), 10.4 (lines 2057 to 2061, the prior retry note), 10.10 (lines 2147 to 2178, the duty map), and 11.1 (new rows at lines 2208 to 2211).
+- Decisions D-0080, D-0081, D-0082 (wrong-if read) and D-0088, read in full. sim-engineer's recheck of X1 to X8 on b011d10, ledger seq 489.
+- `./h check`: 15 PASS, no FAIL. `./h run list --kind official`: empty. No arm, simulator or runner code exists yet, so the loader refusals, the order-invariance test and the cross-check are still unverifiable. I will hold T2.2, T2.8 and T3.4 to them.
+
+## Findings
+- **Round-1 B1 (seal keyed on kind only): closed.** env_spec 14.7 makes the loader serve a family only when `HARNESS_WORLDS` names it. Test worlds need `test` with kind official; shift and variant worlds need `shift` with kind official; an undeclared run gets train, dev and small configurations only. 16 item 16 makes each refused case a test, including an official run declared `dev` or undeclared that requests a test world. The episode record carries `declared_worlds`. Protocol 4.1's audit lists every run of any kind whose declared and loaded families disagree, plus shift factors on train or dev bases outside `ppo-ref` and the bite check. The audit runs at each arm freeze, before T3.7, before T6.1 and before G6, and 7.1 asserts the match for every official run. The harness still does not count `--worlds shift` (Q-023). The text says so, and the audit covers it.
+- **Round-1 B2 (dev scoring before attempt 0): closed for the classical and language-model arms,** with one hole for PPO (new blocking finding below). Option (a) is in 4.2. A pre-attempt-0 dev run writes no score, the cost pilot and the sanity ladder move to train worlds, and the integrity-auditor lists each arm's pre-attempt-0 dev runs at its freeze.
+- **Round-1 M1 to M4 and the minors: closed.** The duty map in 10.10 assigns every control I listed to a task, owner and reviewer: T2.2's seal and order-invariance tests, T2.8's `experiments/evaluate.py`, T2.9's probe, T3.5's duties with prof-rl added and "no seed rule", and T3.9 for every arm. D-0081 makes the protocol govern a task text that differs from it, until Q-024. The pilot runs after T2.12 and T2.9 (10.1). The uniqueness key and the prior retry note are in 7.1 and 10.4. T3.4's rule is in 4.3: SB3, a 5-SKU 60-day small configuration, 10 seeds each, and a Welch 90% interval inside (-δ, δ). "One campaign per arm and world family" is stated, and the σ̂²_train re-estimate is printed beside the PPO kept count.
+- [blocking] B3. PPO's T3.5 pilot scores PPO on dev worlds before its attempt 0, and nothing fixes the configuration it scores. 4.3 (lines 623 to 624) evaluates dev NS at 20 checkpoints on seeds 1000 to 1004. 4.2's table (line 576) defines σ̂²_train as "the sample variance of the three pilot seeds' dev scores (T3.5)". T3.5 precedes T3.6, where PPO's attempt 0 is made (10.1, 10.10). So the pilot is dev-world scoring of the learner before its attempt 0. 4.2's new sentence (lines 600 to 601), that PPO's "own training curves ... are on train worlds anyway", is contradicted by 4.3. And no text says:
+  - that the attempt-0 configuration is fixed before the pilot;
+  - that the pilot runs once;
+  - that T3.6's attempt 0 is the configuration the pilot ran.
+
+  As written, the rl-engineer can watch three seeds' dev curves, edit the configuration, and run T3.5 again, any number of times. That is the uncapped dev-world tuning channel B2 closed, reopened for the learner alone, and it bears on the 13.2 sentence "under equal, logged tuning budgets". The heuristic's pilot attempts count towards its 30 (4.2), and PPO's do not. To fix it before the freeze:
+  - (i) PPO's attempt-0 configuration is committed, and its file hash recorded in a decision, before T3.5's first run;
+  - (ii) T3.5 runs once, three seeds. A rerun is allowed only under 10.4's infrastructure rule, with its prior note;
+  - (iii) T3.6's attempt 0 must carry the same hash. Its dev score is the pilot's seed-0 run, or a fresh seed-0 run of that exact file;
+  - (iv) correct the sentence at lines 600 to 601;
+  - (v) the freeze-time audit checks the hash match.
+
+  The same rule should cover 4.2's σ̂²_fit: the "three fits of attempt 0" must be of the attempt-0 file, by hash.
+- [minor] T3.4's failure branch (4.3, "debugged, and the check is rerun from scratch with new training seeds") has no limit. Equivalence passes by chance with probability up to 0.05 per attempt when the implementations truly differ, so repeated bare reseeds can buy a pass. Require each rerun to follow a recorded code change identified as a bug fix, and report the number of attempts beside the passing one.
+- [minor] The three wording items the package lists (13.1 line 2301, 4.9's restated F = 14, the register row's title) are outside my sections. They should go in with the B3 edit, so the signed commit carries them.
+
+## Questions
+1. B3: is PPO's attempt-0 configuration fixed by hash before T3.5? Which record shows the configuration T3.6's attempt 0 runs is that one?
+2. B3: may T3.5 be run more than once, and if so, under what rule?
+3. For T3.4: what counts as a debugging change that permits a rerun, and where is it recorded?
+
+## Verdict
+revise. Every round-1 finding of mine is closed in the committed text, and I checked each against b011d10, not against the responses. The loader keys on the declared family with tests for each refused case. Dev scoring before attempt 0 is barred and audited. The duty map gives every control an owner and a reviewer. The pilot follows the freeze and the probe, and the retry and cross-check rules are fixed. One blocking item remains, and it was opened by the B2 fix: PPO's T3.5 pilot scores the learner on dev worlds before its attempt 0, with nothing fixing or counting the configuration it scores. The protocol's sentence saying otherwise is contradicted four lines later. Five lines of text close it. I will pass when (i) to (v) of B3 are in the committed protocol and questions 1 to 3 have pointers. If B3 needs nothing else, I will not reopen any other section.

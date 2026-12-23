@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T04:58:45Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/77 done. Ledger: 490 events.
+== LAB BRIEF 2026-12-23T05:01:20Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/77 done. Ledger: 495 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
 Ready to start (dependencies met):
@@ -17,11 +17,10 @@ Last handover (2026-12-23T04:58:44Z by lead):
   NEXT: Commit each round-2 report as it lands. When all five have filed, send each document's findings to its author together with the three known wording items, then the same reviewers again. On five passes: Hari completes T0.8, T0.7 and T0.9 and accepts D-0079 and D-0072; he signs ./h gate pass G1 on the named commit; T1.9 freezes exactly that commit and tags prereg-v1; the integrity-auditor checks the
   RISKS: The integrity-auditor's B1 stays blocking until Hari acts on T0.8, T0.7 and T0.9. Each revision has produced small cross-reference drift.
 Reviews not yet passed:
-  gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r1.md)
-  gate:G1 prof-stats: revise (docs/reviews/gate-G1__prof-stats__r1.md)
-  gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r1.md)
-  gate:G1 prof-advisor: revise (docs/reviews/gate-G1__prof-advisor__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r1.md)
+  gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r2.md)
+  gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r2.md)
+  gate:G1 prof-advisor: revise (docs/reviews/gate-G1__prof-advisor__r2.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r2.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
