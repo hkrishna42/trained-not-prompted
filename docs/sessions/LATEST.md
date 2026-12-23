@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T03:39:47Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 14/74 done. Ledger: 408 events.
+== LAB BRIEF 2026-12-23T03:40:06Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 14/74 done. Ledger: 409 events.
 In flight:
   T1.7 [in_progress] lead: Office hours with the advisor
 Ready to start (dependencies met):
@@ -12,10 +12,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T03:37:48Z by sim-engineer):
-  T1.6 round 6: fixed prof-or r5 B7 with D-0070 (supersedes D-0069). The copula loading is the fitted item-department correlation, floored at 0, and 0 when the fit gives none. Fixed m16 (clamp bound restated; tail-stable quantile) and m17 (draw order stated; shift and variant worlds use their base world's key). No new mechanism. Response in docs/review_responses/T1.6-round5.md. Evidence in note seq 404, read back from the ledger. Verified: ./h check 15 PASS; ./h scan clean; 48 parameters by regex.
-  NEXT: Lead: commit docs/env_spec.md, docs/review_responses/T1.6-round5.md and D-0070 by name. Pass T1 to T3 (and optional T4) to protocol-author. Dispatch prof-or for round 6 with note seq 404.
-  RISKS: If T2.4's fit gives no item-department correlation, the draws are independent and the spread label collapses (L25). Protocol v1.2 still cites D-0065 until T1 lands.
+Last handover (2026-12-23T03:40:06Z by lead):
+  T1.6 passed prof-or r6 and is closed by sim-engineer at c5a7e58 (D-0070, the loading is the fitted item-department correlation). T1.5 and T1.6 are both done. T1.7 office hours started: the same prof-advisor (the T1.2 reviewer) is asked for a guidance memo filed as a signed ./h note --task T1.7, with advice on six decisions: H1 or H2 primary, RQ2 wording, the title's scope (Q-021), the fallback data if Q-020 rules out M5, the 50% weak or edge trigger, and the unread papers (Q-022).
+  NEXT: When the memo arrives, record the lead's decisions from it (./h decision add, --needs-hari where they touch scope or title), then close T1.7. Then dispatch one reconciliation pass to protocol-author covering the T1.7 decisions, the spec items T1-T4 (cite D-0070, the spread label, the holdout spec, the base-world key), prof-stats's r3 minors r1-r6 and prof-rl's three, with sim-engineer checking the
+  RISKS: Hari's open items before G1: Q-011, Q-019, Q-020, Q-021, Q-022, Q-023, D-0064, and T0.7, T0.8, T0.9 (G1 dependencies).
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
