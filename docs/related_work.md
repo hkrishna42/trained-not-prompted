@@ -1,10 +1,13 @@
 # Related work and novelty check (T1.2)
 
-Author: literature-scout. Searches run on 22 December 2026 between about 20:00 and 01:30 UTC
-(the evening of 22 December US Eastern, early 23 December UTC). Every source in the tables was
-opened that day; the "Read" column says how much of it. Citation keys refer to `./h ref add`
+Author: literature-scout. Round 1 searches ran on the evening of 22 December 2026 (US Eastern),
+about 01:00 to 01:30 UTC on 23 December. Round 2, answering the prof-advisor review
+(`docs/reviews/task-T1.2__prof-advisor__r1.md`), added searches of operations-research venues,
+Semantic Scholar, Crossref, OpenAlex and SSRN later the same evening. Every source in the tables
+was opened that day; the "Read" column says how much of it. Citation keys refer to `./h ref add`
 records in the ledger. Keys marked (T1.1) were recorded by the seed-verification task. I re-read
-those sources myself for the facts used here, except where the row says otherwise.
+those sources myself for the facts used here, except where the row says otherwise. The answers to
+the review are in `docs/review_responses/T1.2-round1.md`.
 
 The aim of this search was to find the paper that has already done this work. I did not find a
 single source that runs the whole experiment in `PLAN.md`: trained policies, prompted frontier
@@ -17,13 +20,13 @@ which.
 
 | RQ | Verdict | In one line |
 |---|---|---|
-| 1. Gap closed by trained policies vs prompted frontier models vs tuned OR heuristics | **Partly done** | The finding that prompted LLMs fall short of simple rules in store simulators has been reported many times. Trained RL against tuned OR with an oracle-normalised score has been done for inventory only, with a small LLM. No source compares all three in a joint pricing-and-ordering store. |
-| 2. Practice or policy-as-code vs prompting day by day | **Partly done** | Much of this has been done. The same comparison, with a written program and practice notes against the same live model, is published for a vending business, and design-time LLM policies beat per-period LLM agents on an inventory benchmark. What remains is the grocery setting, matched budgets, an RL arm and the shift test. |
-| 3. Change in each arm's advantage under simulator shift; break-even vs tuned heuristic | **Partly done** | Narrow robustness checks exist: four misspecified worlds for a retail planner, and demand-shift scenarios for inventory RL. I found no graded shift sweep with a break-even point, and none that includes LLM arms. |
+| 1. Gap closed by trained policies vs prompted frontier models vs tuned OR heuristics | **Partly done** | The finding that prompted LLMs fall short of simple rules in store simulators has been reported many times. Trained RL against tuned OR is well established in inventory, including field deployments at Alibaba, JD.com and Amazon. All of those are ordering only and have no LLM arm. No source compares all three in a joint pricing-and-ordering store. |
+| 2. Practice or policy-as-code vs prompting day by day | **Done as worded** (one vending business, held-out seeds of that business, no RL or tuned-heuristic arm) | shen2026vendingprograms runs this comparison: the same model live against its own practised program, for three author models; practice against cold agents; the sign depends on the author (Table IV). The narrower question it leaves open is stated in the RQ2 section below. Whether RQ2 is reworded in `PLAN.md` is for the lead and Hari. |
+| 3. Change in each arm's advantage under simulator shift; break-even vs tuned heuristic | **Partly done** | The question "how wrong can the model be before it stops paying" is classical in OR pricing and inventory. Moderate misspecification is often found to cost little (Besbes and Zeevi 2015 and successors). Verma 2612.00913 Sec. 6.6 performs our planned operation at two perturbation levels per parameter family. I found no graded sweep, with results per level, that locates a break-even between a trained policy and a tuned heuristic, and none with LLM arms. |
 | 4. Small open model RL-fine-tuned in the simulator vs its untrained self and larger prompted models | **Partly done** | "Beats its untrained self" is reported in a store-operations simulator and in inventory settings. "Beats larger prompted models" is reported only for bargaining and service workflows. In the store simulator, the trained model stays below a rule-based checklist. |
 
-None of the four is "done" in the form `PLAN.md` states it. None is cleanly "open" either. Details
-and sources follow.
+One of the four questions (RQ2) is done as worded. The other three are partly done. None is open.
+Details and sources follow.
 
 ### RQ1: partly done
 
@@ -57,8 +60,46 @@ What exists:
 - **RL against prompted LLMs in pricing only.** In repeated Bertrand duopolies
   (bichler2026pricecompetition, bichler2026adoptllmpricing), LLM pricing agents are compared with
   tuned PPO and online learners. There is no inventory.
+- **Trained policies against tuned OR in inventory, including field deployments.** "Trained RL
+  against tuned OR" is far more established than gym-invmgmt alone suggests:
+  - **DeepStock** (xie2026deepstock; full text):
+    - DRL with base-stock policy regularisation;
+    - trained by simulating inventory dynamics on historical SKU trajectories;
+    - deployed on Tmall for 100% of more than one million SKU-warehouse pairs by October 2025
+      (deployment section);
+    - the field comparisons are a DiD on a cherry-picked 10% pilot and a simulated counterfactual of
+      the incumbent (Table 2).
+  - **ORPR** (zhao2025orpr; full text):
+    - OR-labelled pretraining then RL fine-tuning;
+    - offline evaluation in a trace-driven simulator;
+    - a 30-day JD.com field experiment on 331 SKUs, with a PSM-matched control and a DiD (Sec. 5,
+      Tables 3-4).
+  - **Structure-Informed DRL** (maggiar2025structure; full text):
+    - Amazon authors; DirectBackprop DRL against known optima and heuristics on classical problems,
+      including perishables;
+    - an out-of-sample example on Favorita grocery demand (Sec. 5.5);
+    - no deployment in that paper.
+  - **Earlier work this line builds on:**
+    - madeka2022deepinventory: a randomised 26-week field deployment at Amazon (Sec. 9.4,
+      Table 2);
+    - gijsbrechts2022drl: tuned A3C matches state-of-the-art heuristics on stationary problems
+      (abstract only);
+    - qi2023e2e: a JD.com field experiment, supervised rather than RL (abstract only);
+    - vanderhaar2026spareparts: ASML spare parts; DRL insights were built into the incumbent
+      algorithm (Sec. 6).
+  - All of these decide order quantities only. None prices, and none has an LLM arm.
+  - What they imply for the paper's motivation is discussed in "Simulator-trained policies in the
+    field" under RQ3 and in section 5.
 - **Joint pricing and replenishment with deep RL against heuristics, without LLMs.** See
-  zheng2024dualagent.
+  zheng2024dualagent. This strand is larger than one paper. OpenAlex returned, for example:
+  - a DRL joint pricing-and-inventory paper for perishables (Complexity, 2021);
+  - a DRL dynamic pricing and ordering paper for perishables (Applied Sciences, 2025);
+  - a multi-agent RL paper on fresh-food inventory and markdowns (Transportation Research Part E,
+    2026);
+  - several SSRN preprints on fresh-product pricing and inventory.
+
+  I saw these only as titles in search results and did not open them. None of the titles indicates
+  an LLM arm.
 
 What I did not find: a trained policy, prompted frontier LLMs and tuned OR heuristics in the same
 store simulator, with joint pricing and ordering, perishables and lead times, on held-out worlds,
@@ -72,31 +113,42 @@ The two nearest misses:
 - **StoreBench.** It trains an LLM with GRPO, but compares it only with its own base model and with
   scripted anchors under a separate harness, not with the frontier models.
 
-What this means for us: the paper cannot claim novelty for "LLMs lose to rules". RQ1 is new only
-through the trained RL arm, tuned under the same budget as the heuristics, in a joint
-pricing-and-ordering store. The gym-invmgmt result (OR 95 against PPO 75) is a warning that the
-tuned heuristic or planner may win.
+What this means for us:
 
-### RQ2: partly done (most of the direction is already published)
+- The paper cannot claim novelty for "LLMs lose to rules".
+- It cannot claim novelty for "trained RL can beat incumbent OR in inventory": DeepStock and ORPR
+  report that from the field, albeit against incumbents rather than tuned textbook heuristics.
+- RQ1 is new only through the three-way comparison, with matched and logged tuning budgets, in a
+  joint pricing-and-ordering store with LLM arms.
+- The gym-invmgmt result (OR 95 against PPO 75) is a warning that the tuned heuristic or planner
+  may win.
 
-- **shen2026vendingprograms** (7 December 2026) is the closest. On Prosus Vending Bench
-  (purchasing, pricing, restocking; 30 and 365 days):
+### RQ2: done as worded (one vending business; no RL or tuned-heuristic arm)
+
+- **shen2026vendingprograms** (7 December 2026) answers RQ2 as `PLAN.md` sec. 2 words it, in a
+  vending business with purchasing, pricing and restocking, over 30 and 365 days.
   - Method: an author model practises on development seeds, writes `operator.py`, freezes it, and
     runs it on held-out seeds 1 to 5. Live agents get the same practice notes and program text.
-  - Table IV (30 days):
-    - Program A, 7,397.34 euro, matches its author run live, 7,352.24.
-    - Program A beats a cheaper live model holding A's playbook, 5,299.75, by 40%.
-    - With weaker rules the result reverses: Program C-best earns 2,630.99 against 4,225.29 for
-      live Flash.
-  - Table V (365 days): the program is ahead in all three comparisons.
-  - Practice alone lifts the cheap live model from 2,374.25 cold to 4,225.29 or 5,299.75, depending
-    on whose playbook it gets (Sec. IV-B).
+  - Table IV (30 days, seeds 1-3). **Same model live against its own program:**
+    - gpt-6-astra: live 7,352.24 euro against program 7,397.34;
+    - Gemini: live 7,211.95 against program 7,168.45;
+    - DeepSeek V4 Pro: live 3,947.65 against its C-best program 2,630.99, so the program loses.
+  - Table IV. **Cross-model rows** (a cheaper live model, Flash, holding another author's playbook):
+    - Program A (7,397.34) against live Flash with A's playbook (5,299.75) is the 40% gap I quoted
+      in round 1. That Flash row includes a second attempt on seed 1 (Table IV footnote a).
+    - Program C-best (2,630.99) against live Flash with C-best's playbook (4,225.29).
+  - **Practice against cold:** live Flash rises from 2,374.25 cold to 4,225.29 or 5,299.75 with a
+    playbook (Sec. IV-B).
+  - Table V (365 days): the program is ahead in all three comparisons. The Gemini row is a single
+    run on seed 1; the Flash rows use seeds 1-3.
   - The paper's own limits (Sec. VII):
     - the published live baselines are one run on one seed each;
     - several year-long rows are single runs;
-    - seeds vary weather and noise within one fixed business.
-  - There is no RL arm and no heuristic tuned under an equal budget. Its scripted reference reads
-    true costs and price sensitivity from the simulator (Sec. II).
+    - the results concern "a known business with day-to-day variation". Seeds vary weather,
+      discounts, demand noise and supplier incidents within one catalogue, supplier set and
+      customer model.
+  - There is no RL arm, no heuristic tuned under an equal budget, and no change of business. Its
+    scripted reference reads true costs and price sensitivity from the simulator (Sec. II).
 - **Inventory control, design time against run time:**
   - SabreAgent (liu2026sabreagent) uses an LLM only at design time and scores 0.6311 against 0.5380
     for the strongest published InventoryBench baseline. Nine of InventoryBench's ten published
@@ -113,34 +165,113 @@ tuned heuristic or planner may win.
   - AhaBench (cheng2026ahabench) tests whether experience becomes reusable insight, including over a
     simulated year of vending.
 
-Verdict, stated plainly: the RQ2 comparison has been made. A model that practises and then writes
-the policy as code can match or beat the same model prompted day by day, and the reverse happens
-when the written rules are weak. This was shown for a vending business with pricing, and for
-ordering-only inventory. Our RQ2 is a replication and extension:
+Verdict: **done as worded.** Here is what has been shown:
 
-- perishable grocery with joint pricing and ordering;
-- tuning budgets matched to RL and OR arms;
-- more seeds and held-out worlds;
-- the shift test.
+- Practice changes the picture: it lifts a cold live agent.
+- Writing the policy as code changes the picture against prompting the same model day by day, and
+  the sign depends on the author. Strong authors' programs match or beat their own live play; a
+  weaker author's program loses to it.
 
-The paper should present it that way and cite shen2026vendingprograms prominently.
+This was shown for one vending business with pricing (shen2026vendingprograms) and, at design time
+against per-period LLM agents, for ordering-only inventory (SabreAgent). Those results answer RQ2 as
+worded. The round-1 list of residuals (grocery setting, matched budgets, an RL arm, the shift test)
+was mostly RQ1 and RQ3 content counted twice, and I withdraw it as a reason for "partly done".
 
-### RQ3: partly done (narrow precedents); the graded break-even form is open as far as I found
+The narrower question Shen does not answer, stated so that it could come out either way:
 
-- **verma2026retailmerch (T1.1), Sec. 6.6.** The chosen plans are re-scored, without
-  re-optimising, in four deliberately wrong world models: elasticity halved or raised by half, and
-  demand 20% below or above forecast. The joint planner's balanced reward (0.604 to 0.670) stays
-  above the markdown engine's (0.577 to 0.619) and the calendar cadence's (0.522 to 0.572).
-  Limits:
-  - four points, not a sweep;
-  - one retailer and 11 weekly periods;
-  - the "RL agent" is Monte Carlo rollout scoring over enumerated plans, with no trained policy;
-  - no LLM arm;
-  - all outcomes are simulated (Sec. 6.1, 7).
-- **gym-invmgmt.** It evaluates generalist checkpoints without retraining across 22 scenarios,
-  including non-stationary demand (Table 4). Imitation learning falls from about 95% of oracle under
-  stationary demand to 33% under non-stationary demand (Sec. 4.3). There is also a zero-shot
-  topology-transfer stress test. The shift is not graded in size and the LLM arm is minimal.
+> On held-out stores and windows, and in shifted worlds, rather than on new seeds of the business
+> it practised in, does a practised or policy-as-code language-model arm close more or less of the
+> naive-to-oracle gap than a PPO policy and a tuned heuristic given equal, logged tuning budgets?
+
+Evidence that it could come out either way:
+
+- Shen's own Table IV has a program losing to live play when the rules are weak.
+- In gym-invmgmt (Table 4) a tuned OR method beats every learned policy.
+- Programs written for one business may not survive a change of business. Shen tests only seeds
+  of the same business (Sec. VII).
+
+Rewording RQ2 in `PLAN.md` to this narrower question is a decision for the lead and Hari. This
+document does not make it. The paper should cite shen2026vendingprograms as having answered the
+question as originally worded.
+
+### RQ3: partly done
+
+Round 1 searched only ML and agent venues for this question, and the review was right that this was
+the wrong place to stop. Round 2 searched operations-research journals (Management Science,
+Operations Research, M&SOM, EJOR, IJPE, POMS) through Crossref, plus Semantic Scholar, OpenAlex and
+SSRN; the log is in section 6. It also followed the papers citing Besbes and Zeevi (2015).
+
+**Conceptual precedents.** These include pre-2024 work; it is the first thing an OR reviewer will
+cite.
+
+- **besbes2015sufficiency** (Management Science 61(4):723-739). I read the authors' 2013 working
+  paper; the publisher and SSRN pages are behind bot checks.
+  - The question is how much revenue a seller loses by pricing with a misspecified parametric
+    demand model, measured against an oracle.
+  - A linear-model semi-myopic policy still converges to the true optimal price and nearly
+    maximises revenue (Sec. 1.2, Theorems 1-2).
+  - Sec. 2.4, Table 1: the linear-based policy keeps a similar fraction of oracle revenue under
+    well-specified linear demand and misspecified exponential and logit demand.
+  - Sec. 5.1: a model with only one degree of freedom can converge to a suboptimal price or
+    oscillate.
+  - The policy keeps learning online and the misspecification is a change of demand family, not a
+    graded level.
+- **Successors found by citation chasing** (Semantic Scholar lists 246 citing papers; I filtered
+  them by title):
+  - nambiar2019misspecification (Management Science 2019, abstract only): misspecification
+    correlates price with prediction error, biases elasticity estimates and leads to suboptimal
+    prices; a random-price-shock algorithm is proposed as a remedy.
+  - cohen2021simplerule (Management Science, abstract only): pricing as if demand were linear earns
+    close to the full-information profit across many true demand curves.
+  - Most of the 246 citing papers are online-learning pricing papers, not tests of frozen policies.
+- **Misspecified models in inventory:**
+  - bijvank2014orderupto (Operations Research 2014, abstract only): base-stock levels computed from
+    a backorder model remain asymptotically optimal in the true lost-sales system, with a numerical
+    test across a wide range of the lost-sales penalty.
+  - inderfurth2015yield (IJPE 2015, abstract only): a counterexample. The penalty for misspecifying
+    the yield model can be substantial.
+- **razumovskiy2026ticket** (arXiv, 2026; full text): a frozen dynamic-programming pricing policy
+  computed on a misspecified demand profile is scored against the oracle in the true world. The
+  aggregate relative revenue loss is 0.42% over 1,215 cases (Table 1), and the worst error type
+  costs 2.26% (Table 2).
+- **The common message.** In pricing and inventory, a policy built on a moderately wrong model often
+  loses little against the oracle. There are exceptions:
+  - models with one degree of freedom (Besbes and Zeevi, Sec. 5.1);
+  - some structural errors (Inderfurth et al.; Razumovskiy et al., Table 2).
+
+  This is a strong prior for RQ3, discussed in section 5.
+
+**Precedents for the operation RQ3 performs** (re-score frozen arms in perturbed worlds, compare
+their advantage):
+
+- **verma2026retailmerch (T1.1), Sec. 6.6.** This is the same operation our RQ3 plans: chosen plans
+  are re-scored, without re-optimising, in deliberately wrong world models, and the arms' standing
+  is compared.
+  - The perturbations: elasticity halved or raised by half, and demand 20% below or above forecast.
+    That is two levels per family besides the nominal world, so three levels per family counting
+    nominal.
+  - The joint planner's balanced reward (0.604 to 0.670) stays above the markdown engine's (0.577 to
+    0.619) and the calendar cadence's (0.522 to 0.572) in every perturbed world.
+  - The paper reports these as ranges across the four worlds, not per level.
+  - Limits:
+    - two levels per family, not a sweep;
+    - one retailer and 11 weekly periods;
+    - the "RL agent" is Monte Carlo rollout scoring over enumerated plans, with no learned policy
+      (Sec. 3.3-3.4);
+    - no LLM arm;
+    - all outcomes are simulated (Sec. 6.1, 7).
+  - I understated this precedent in round 1. It is the nearest published version of RQ3, and it
+    found no break-even inside elasticity x0.5 to x1.5 and demand -20% to +20%.
+- **gym-invmgmt (Sec. 4.1-4.3, Table 4).**
+  - The RL checkpoints are trained with demand profile, goodwill, fulfilment mode and noise
+    randomised at every episode reset (domain randomisation). The 22-scenario grid draws on the same
+    regime types, so it is not a train-in-one, test-shifted protocol.
+  - The imitation baseline DAgger-B scores about 95% of oracle under stationary demand and 33% under
+    non-stationary demand (Sec. 4.3). The paper calls this sensitivity to distribution shift but
+    does not state DAgger-B's training regime.
+  - Regimes are categorical, not graded.
+  - The +- figures in Table 4 are cross-scenario standard deviations, not seed intervals (table
+    caption).
 - **Shift precedents outside store operations:**
   - Learning to Sell (liu2026learningtosell) tests a trained LLM seller in unseen market
     structures (Table 2). This is bargaining.
@@ -153,10 +284,76 @@ The paper should present it that way and cite shen2026vendingprograms prominentl
   None of these trains in one simulator and tests along a controlled, graded misspecification of
   that simulator.
 
-Verdict: partly done. Showing that a planner keeps its edge at a few misspecified points has been
-done. Measuring how the advantage of trained, prompted and heuristic arms each changes along a graded
-shift, per parameter family, and where the trained policy's edge over a tuned heuristic disappears,
-is not in anything I found. This is the most novel of the four questions.
+**Every work found that evaluates a frozen learned or heuristic policy at three or more graded
+levels of a misspecified parameter** (the review's question 2):
+
+| Work | Frozen policy | Misspecified parameter and levels | Per-level results? | Location | Read |
+|---|---|---|---|---|---|
+| verma2026retailmerch | Rollout planner's chosen plans; engine and cadence baselines | Elasticity x0.5, x1 (nominal), x1.5; demand -20%, 0, +20% | No: ranges across the four perturbed worlds | Sec. 6.6 | Full text |
+| bijvank2014orderupto | Base-stock level computed from a backorder model | The model is misspecified (backorder for lost sales). The graded quantity is the true lost-sales penalty, "a wide spectrum" | Not checked | Numerical section (abstract) | Abstract only |
+| razumovskiy2026ticket | DP pricing policy on a wrong demand profile | Five categorical feature errors per scenario; price sensitivity graded at three levels but correctly specified | By error type and regime | Tables 1-2, Sec. 3 | Full text |
+
+Nothing else in what I read meets the criterion:
+
+- besbes2015sufficiency has three demand families with a learning policy.
+- cohen2021simplerule uses random demand curves (abstract only).
+- gym-invmgmt has categorical regimes.
+- Learning to Sell has six out-of-distribution configurations.
+- brandimarte2022perishablerobust (SSRN 2022) has a title promising "robustness to consumer behavior
+  misspecification" of base-stock rules for perishables. It is behind a bot check and **unread**. It
+  is the most likely remaining precedent, and someone should read it before G1.
+
+The queries that returned nothing closer are listed in section 6.
+
+#### Simulator-trained policies in the field
+
+`PLAN.md` sec. 1 says simulator-to-reality transfer is the risk "we cannot test". That is true of
+this project, which has no store. It is not true of the field.
+
+- **Simulator-trained inventory policies have been deployed and compared with incumbents in real
+  operations:**
+  - madeka2022deepinventory: randomised, 10K products, 26 weeks, inventory -12 +- 6% with revenue
+    unchanged (Sec. 9.4, Table 2);
+  - xie2026deepstock: Tmall, full deployment;
+  - zhao2025orpr: JD.com, 30-day field experiment;
+  - qi2023e2e: JD.com (abstract only).
+- **None of them reports a gap between simulated and field performance for the same policy and
+  period** (the review's question 4):
+  - DeepStock reports offline results among DRL variants (Table 1) and field results against the
+    incumbent. The April 2025 field comparison is itself against a simulated counterfactual of the
+    incumbent (deployment section, Table 2).
+  - ORPR reports offline simulator results and a field A/B with DiD (Sec. 4-5). Neither puts the
+    same metric side by side for simulation and field.
+- **All of them decide order quantities only.** Their simulators replay historical demand: ORPR
+  says it uses trace-driven replay "to avoid the model misspecification risks inherent in parametric
+  stochastic modeling" (App. A.3), and Madeka et al. convert historical data into a simulator
+  (Sec. 4). DeepStock notes that real deployment differs from offline evaluation in stochastic
+  review periods and lead times, and in true rather than inferred demand under stockouts.
+
+How RQ3 should position itself against that evidence:
+
+- Field results show that simulator-trained **ordering** policies can beat incumbents. Trace replay
+  sidesteps most of the simulator-misspecification question for ordering.
+- Trace replay cannot supply demand at prices a retailer never charged. A pricing policy needs a
+  price-response model, and that is the part of a simulator that is misspecified and that none of
+  these deployments tested.
+- RQ3 is therefore not a substitute for field evidence. It is a controlled measurement of how much
+  error in the parameters trace replay cannot provide (price sensitivity above all, also demand
+  level, lead time, spoilage and costs) a trained pricing-and-ordering policy tolerates before a
+  tuned heuristic catches up.
+- The paper must cite the deployments and must not say that simulator-to-reality transfer of
+  trained inventory policies is untested.
+
+Verdict: **partly done.** The classical OR question of how much model misspecification costs has a
+long literature that mostly finds moderate misspecification cheap. One retail paper (Verma Sec. 6.6)
+performs our operation at two perturbation levels per family and finds no break-even. Field
+deployments show simulator-trained ordering policies working. In all the venues I searched, I found
+nothing that sweeps graded simulator misspecification per parameter family with results per level
+and locates where a trained policy's advantage over a tuned heuristic disappears. Nothing found
+includes prompted or programmatic LLM arms in such a sweep.
+
+That is where RQ3's contribution would lie. Given the prior above, the most likely single outcome
+is that no break-even appears inside a modest range. Section 5 deals with that.
 
 ### RQ4: partly done
 
@@ -207,7 +404,7 @@ named, read in the sections cited.
 | KiranaBench, 2610.22980v1 (arora2026kiranabench) | Indian general store; four staff roles played by LLM agents; stock, credit, spoilage, GST; multilingual suppliers | No | 4 open-weight LLMs; scripted shopkeeper, unmanaged shop, two further scripted shops (Sec. 5.1, App. H) | 30 days, 3 seeds | Demand calibrated to India's Household Consumption Expenditure Survey (abstract, App. I) | Sec. 5.1: scripted shopkeeper Rs 1,03,434; best average model about an eighth of it; two models below the unmanaged shop | Full text |
 | AutoVend, 2610.36980v2 (shi2026autovend, T1.1) | 20 vending machines, 5 site types, shared warehouse, procurement lead times, paid restock visits, expiry | No | 5 prompted LLMs, 3 runs each; rule-based inventory-control baseline | 180 days | Records of a commercial vending operator; demand model validated on held-out weeks (Sec. 3, Fig. 3) | Abstract and Table 2: four of five LLMs below the rule baseline | Full text |
 | StoreBench, 2610.10942v2 (raghuvanshi2026storebench) | Online apparel store on a commerce backend; 29 merchant tools; suppliers reprice and fail; market shocks | **Yes**: GRPO+LoRA on Qwen3.5-27B (Sec. 7) | 7 frontier LLMs; scripted anchor policies incl. smart triage and a rule-based checklist; human experts | 11 tasks of 30-45 days, plus a 365-day task | Not checked; full environment withheld (abstract) | Abstract: best model passes 49% of cells vs heuristic 97%. Table 2: under a different harness six of seven models exceed the 0.764 anchor over a year. Table 3: trained 0.373 vs base 0.136 on held-out tasks, below the checklist on all 11 | Full text, Sec. 5-8 |
-| gym-invmgmt, 2605.11355v1 (barati2026gyminvmgmt, T1.1) | Multi-echelon inventory (OR-Gym lineage); prices are fixed parameters, not decisions | **Yes**: PPO (MLP, GNN, Transformer), SAC, residual RL, imitation | Non-causal LP oracle; stochastic programming; newsvendor and base-stock heuristics; Qwen2.5-1.5B as a once-per-episode policy-parameter setter | 30-period episodes (per T1.1); 22-scenario core grid | Synthetic demand plus one 30-day M5 item-store trace | Table 4: % of oracle, PPO-Transformer 75, Residual 73, MSSP-I 95, LLM-Policy-C 60 (per T1.1); DAgger 95 to 33 under shift (Sec. 4.3) | Full text |
+| gym-invmgmt, 2605.11355v1 (barati2026gyminvmgmt, T1.1) | Multi-echelon inventory (OR-Gym lineage); prices are fixed parameters, not decisions | **Yes**: PPO (MLP, GNN, Transformer), SAC, residual RL, imitation | Non-causal LP oracle; stochastic programming; newsvendor and base-stock heuristics; Qwen2.5-1.5B as a once-per-episode policy-parameter setter | 30-period episodes (per T1.1); 22-scenario core grid | Synthetic demand plus one 30-day M5 item-store trace | Table 4: % of oracle, PPO-Transformer 75, Residual 73, MSSP-I 95, LLM-Policy-C 60 (per T1.1); +- is cross-scenario SD, not a seed interval. RL checkpoints are trained with demand regimes randomised at reset, so the grid is not a train-in-one, test-shifted protocol (Sec. 4.1). DAgger-B 95 stationary vs 33 non-stationary, which the paper calls distribution shift without stating DAgger-B's training regime (Sec. 4.3) | Full text |
 | InventoryBench, 2602.12631v2 (baek2026inventorybench, T1.1) | Single-product multi-period ordering, demand shifts, uncertain lead times; 1,320 instances | No | OR capped base-stock; prompted LLM (Gemini 3 Flash, Grok 4.1 Fast, GPT-5 Mini); OR and LLM hybrids; classroom humans | Per instance; H&M instances 47 weeks | 720 synthetic, 600 from H&M sales | Table 1(a): OR 0.445, LLM 0.494, OR-to-LLM 0.538, LLM-to-OR 0.501 (Gemini 3 Flash) | Full text, Sec. 1-4 |
 | Retail Merchandise Planning, 2612.00913v1 (verma2026retailmerch, T1.1) | One apparel e-commerce retailer: forecast commitment, markdown, replenishment as one joint plan | **No trained policy**: Monte Carlo rollouts with CVaR values and a softmax over enumerated plans (Sec. 3.3-3.4) | Retailer's calendar cadence; siloed engine plan; hand-off | 11 weekly periods | Live retailer inputs; outcomes simulated, 100 scenarios to choose, 100 to score (Sec. 6.1) | Table 3: margin index 148 vs engine 100. Sec. 6.6: advantage holds in four misspecified worlds | Full text |
 | Turning Agent Experience into Programs, 2612.10154v1 (shen2026vendingprograms) | Prosus Vending Bench: six machines, purchasing, pricing, restocking, supplier events | No (LLM-written programs, not trained) | Live LLM agents cold or with playbooks; programs written after practice; one-run programs and hybrids; scripted reference with privileged parameters | 30 and 365 days | Synthetic open benchmark (prosus2026vendingbench) | Tables IV-V as in RQ2 above | Full text |
@@ -222,6 +419,9 @@ named, read in the sections cited.
 | Q-Store Gym, Hugging Face Space (hf2026qstoregym) | Quick-commerce dark store: pricing multipliers, sourcing with lead time, perishable write-offs, rider capacity | **Yes**: SB3 PPO, one model per task, saved files | Deterministic fallback policy; a GPT-4o inference script | 24-60 steps; 2-3 products per task (tasks.py) | Synthetic | README reports only fallback scores; no PPO or LLM result reported | README, file list, four source files read as text (not run) |
 | SupplyChainBench, GitHub (ertel2026supplychainbench) | Beer-game wholesaler, demand law hidden | **Yes**: GRPO+LoRA on Qwen3.5-4B | Untrained base; adaptive base-stock reference | 36 weeks | Synthetic | README: 11.78 to 38.42 on 16 held-out seeds | README only |
 | SabreAgent, 2609.19760v2 (liu2026sabreagent) | InventoryBench lost-sales ordering | No (LLM at design time) | Published InventoryBench baselines, 9 of 10 per-period LLM | InventoryBench instances | As InventoryBench | Abstract: 0.6311 vs 0.5380 strongest published baseline | Abstract, Sec. 1-3 |
+| DeepStock, 2603.19621v2 (xie2026deepstock) | E-commerce replenishment at Tmall; review periods and lead times per SKU | **Yes**: DDPG, PPO and differentiable-simulator DRL with base-stock regularisation | Unregularised DRL variants; incumbent DRL or predict-then-optimise in the field | 90-day training trajectories; field periods of months | Alibaba historical trajectories (offline); live operations (field) | Table 1: offline variants. Deployment section, Table 2: field turnover cut without a stockout change, against a simulated incumbent counterfactual; full deployment by Oct 2025. No pricing, no LLM | Full text |
+| ORPR, 2512.19001v2 (zhao2025orpr) | JD.com multi-DC replenishment | **Yes**: OR-labelled pretraining, then RL fine-tuning (RLOO) | JD.com current algorithm; other learning baselines offline | 30-day field experiment | Trace-driven replay of JD.com history (App. A.3); live operations | Tables 3-4: -5.27 turnover days, +2.29% in-stock, -29.95% holding cost vs a PSM-matched control; DiD vs Sept 2024. No pricing, no LLM | Full text, Sec. 1, 5, App. A.3 |
+| Structure-Informed DRL, 2507.22040v1 (maggiar2025structure) | Classical inventory problems incl. lost sales with lead time, perishables, dual sourcing | **Yes**: DirectBackprop DRL, structure-informed network | Known optimal policies and heuristics; predict-then-optimise | Not extracted | Synthetic; Favorita grocery demand traces for one example (Sec. 5.5) | Competitive with or better than benchmarks (abstract); no deployment in this paper | Abstract, Sec. 2, 5.5 |
 | InvEvolve, 2605.00369v4 (huang2026invevolve) | Inventory policy generation under non-stationary demand | **Yes**: GRPO on GLM-4.7-Flash as a policy-code generator | Classical and deep-learning inventory methods; base model | Not extracted | Synthetic (47 seed datasets) and real retail data | Success rate 43% base vs 83% trained (numerical section, Fig. 4) | Abstract, Sec. 2, numerical section |
 
 ## 3. Adjacent work (read, judged not as close)
@@ -256,6 +456,13 @@ named, read in the sections cited.
   This could bear on RQ1 and RQ4, but I could not check a single table. It is recorded as
   `restock2026`, verified no, and is not citable. Someone with OpenReview access should read it
   before G1.
+- **Round 2, behind bot checks and unread:**
+  - SSRN abstract pages (Cloudflare "Just a moment" page, HTTP 403);
+  - the INFORMS publisher page for Besbes and Zeevi (same);
+  - therefore brandimarte2022perishablerobust, which has no other open copy.
+
+  I did not try to get past any of them. The OR-journal items marked "abstract only" were read
+  through the Crossref and OpenAlex records.
 - **Leads from the coordinator (T1.3 naming search):**
   - **Q-Store Gym** is included in section 2.
   - **QStorePrice** and its trainer space: no measured results (section 1, RQ4).
@@ -322,28 +529,92 @@ named, read in the sections cited.
 
 ## 5. What this means for positioning (for the advisor and the lead)
 
-1. Claims the paper must not make:
+1. **Claims the paper must not make:**
    - first to show prompted LLMs fall short of rules in store simulations (RetailBench, KiranaBench,
      AutoVend, StoreBench, CoffeeBench);
-   - first to compare an LLM acting live with the same LLM writing the policy as code
-     (shen2026vendingprograms, SabreAgent, gym-invmgmt);
+   - first to compare an LLM acting live with the same LLM writing the policy as code, or first to
+     show practice helps (shen2026vendingprograms answers RQ2 as worded; also SabreAgent and
+     gym-invmgmt);
+   - first to show trained RL can beat incumbent inventory methods, or that simulator-trained
+     inventory policies transfer to real operations (DeepStock, ORPR, Madeka et al.);
+   - that simulator-to-reality transfer of trained inventory policies is untested;
    - first to RL-fine-tune a small model in a business simulator (StoreBench, SalesBench,
-     SupplyChainBench, InvEvolve).
-2. What still looks new, as far as this search reached:
-   - the trained-RL arm against prompted frontier LLMs and tuned OR heuristics, under matched and
-     logged tuning budgets, in one store with joint pricing, ordering, perishables and lead times,
-     scored naive-to-oracle on held-out stores and windows;
-   - above all, the graded shift study with a break-even point (RQ3).
-3. Two published results that bear on the outcome:
-   - In gym-invmgmt, a tuned stochastic-programming method beats every learned policy (Table 4).
-   - In StoreBench, the RL-trained model stays below a rule-based checklist (Sec. 7).
+     SupplyChainBench, InvEvolve);
+   - first to ask how much model misspecification costs a pricing or inventory policy (Besbes and
+     Zeevi and the OR literature around it).
+2. **What the paper rests on if RQ2 is done.**
+   - `PLAN.md` sec. 2 says questions 2 and 3 are "what make it worth reading", and sec. 10 says to
+     reposition around them if scooped. With RQ2 done as worded, the paper rests on two things:
+     - **RQ3**, the graded shift study;
+     - **the RL arm of RQ1**: a trained pricing-and-ordering policy against prompted frontier LLMs
+       and tuned heuristics under matched, logged budgets, on held-out stores and windows.
+   - The practice and policy-as-code arms stay valuable as strong, fair LLM baselines and as a
+     replication of shen2026vendingprograms in a new business. They are no longer a headline
+     contribution unless the narrower question in the RQ2 section is adopted.
+   - Rewording RQ2 is for the lead and Hari.
+3. **What the paper is if the RL arm loses.**
+   - Two published results make this a live possibility:
+     - in gym-invmgmt, tuned stochastic programming reaches 95% of oracle against PPO-Transformer's
+       75% (Table 4);
+     - in StoreBench, the RL-trained model sits below the rule-based checklist on all eleven
+       tasks (Sec. 7).
+   - If the tuned heuristic or the planner beats PPO in the base world, RQ1 becomes the negative
+     finding `PLAN.md` already promises to publish: in a joint pricing-and-ordering store, under
+     equal budgets, training does not pay over tuning, and prompted LLMs trail both or not. The
+     title must change.
+   - RQ3 then changes meaning. The break-even against the heuristic is undefined at zero shift,
+     because there is no advantage to lose. The shift curves become a robustness comparison of the
+     arms, which is still worth reporting but weaker.
+4. **Prior that no break-even appears in a modest range, as an outcome T1.5 must fix in advance.**
+   - The evidence:
+     - Verma's planner keeps its edge at elasticity x0.5 to x1.5 and demand -20% to +20% (Sec. 6.6);
+     - besbes2015sufficiency and cohen2021simplerule find that simple misspecified models often lose
+       little near the optimum;
+     - bijvank2014orderupto finds base-stock levels from the wrong model robust.
 
-   Separately, StoreBench shows LLM scores move a lot with the harness (Sec. 6.3). The working
-   title assumes the trained policy wins; the literature gives no assurance of that.
-4. RetailBench is the closest simulator to ours (single supermarket, 180 days, grounded in public
-   grocery data). Its code is on GitHub under MIT (repository API, 22 Dec 2026). Its reporting
-   rule (best completed run per model) differs from our pre-registered all-seeds reporting. That
-   difference is worth stating in the paper.
+     Together these are a real prior that a trained policy's advantage over a tuned heuristic does
+     not vanish inside a modest shift range. The heuristic is also misspecified and may degrade just
+     as gently.
+   - I recommend that the protocol (T1.5) fix, before any test run:
+     - **(a) The sweep range per parameter family**, wide enough that the oracle's optimal policy
+       changes qualitatively inside it. An example is price sensitivity crossing the point where
+       markdowns stop paying. Verma's Table 2 marks inelastic styles, where cuts lose revenue, as a
+       distinct case. The extremes should be set from the calibration's uncertainty for each family,
+       not chosen after seeing any outcome. This document does not propose numeric values: they
+       depend on T2.4's fitted intervals.
+     - **(b) The outcome categories and the wording for each:**
+       - break-even found at shift s;
+       - no break-even within the pre-registered range;
+       - no advantage at zero shift, so the break-even is undefined;
+       - non-monotone.
+     - **(c) The sentence the paper uses if no break-even appears.** It would read: within the
+       pre-registered range of misspecification for each family, the trained policy's advantage over
+       the tuned heuristic did not disappear. The paper would add that this bounds the simulator
+       error the finding tolerates only within that range, and says nothing about larger errors or
+       real stores.
+   - The review's question 3 asks what range would make a break-even observable. My answer is (a).
+     A range that only spans "plausible calibration error" is likely to show none, and the protocol
+     should say in advance that this is an acceptable finding.
+5. **Who changes what they do because of RQ3.**
+   - The decision RQ3 informs is the one a retailer's analytics team, or a vendor building retail
+     simulators, faces before training: is our simulator accurate enough, in price sensitivity
+     above all, for a trained pricing-and-ordering policy to beat a tuned heuristic, or should we
+     tune the heuristic and stop?
+   - It also tells a simulator builder where calibration effort matters, by showing which parameter
+     families move the break-even most.
+   - It does not tell a retailer whether a trained policy will work in its real store. The field
+     deployments in the RQ3 section are the evidence for that, and only for ordering.
+6. **What a sim-to-sim study adds over the field deployments** (the review's major point).
+   - The deployments show that simulator-trained ordering policies can beat incumbents. Their
+     simulators replay demand history, which avoids demand-model misspecification for ordering.
+   - What they cannot show is how much price-response error a trained pricing policy tolerates,
+     because history contains no demand at prices never charged. RQ3 measures exactly that,
+     cheaply, with graded and controlled errors, and alongside LLM arms. The paper should say so and
+     cite the deployments.
+7. **RetailBench is the closest simulator to ours** (single supermarket, 180 days, grounded in
+   public grocery data). Its code is on GitHub under MIT (repository API, 22 Dec 2026). Its
+   reporting rule (best completed run per model) differs from our pre-registered all-seeds
+   reporting. That difference is worth stating in the paper.
 
 ## 6. Search log
 
@@ -518,11 +789,99 @@ hackathon leads).
 retail store simulator pricing and inventory comparison 2026". It surfaced 2610.21711 and
 2612.15329, which were then opened on arXiv.
 
+### Round 2 (same evening, after the prof-advisor review)
+
+**Crossref** (`https://api.crossref.org/works`, `query.bibliographic`). Filtered to the ISSNs of
+Management Science, Operations Research, M&SOM, EJOR, IJPE and POMS, published 2010 or later, 40
+results listed per query. The format is query | total hits.
+
+1. misspecification inventory | 1,290
+2. misspecified demand model pricing | 3,522
+3. deep reinforcement learning inventory | 2,063
+4. robustness reinforcement learning inventory simulation | 2,351
+5. model misspecification newsvendor robust | 2,311
+6. sim-to-real reinforcement learning | 1,063
+7. parameter uncertainty sensitivity inventory policy demand distribution | 3,530
+8. reinforcement learning dynamic pricing perishable | 2,892
+9. robust dynamic pricing misspecification price elasticity | 3,422
+10. simulation model validity reinforcement learning operations | 9,401
+
+Also: one bibliographic lookup for Besbes and Zeevi (confirmed Management Science 61(4):723-739,
+DOI 10.1287/mnsc.2014.2031), and one for Brandimarte and Gioia.
+
+**OpenAlex** (`https://api.openalex.org/works?search=...`, published 2010 or later, 40 listed). The
+last four queries are restricted to the SSRN source (S4210172589). This covers SSRN, whose own pages
+are behind a bot check. The format is query | total hits.
+
+1. misspecified simulator reinforcement learning inventory policy | 101
+2. model misspecification robustness inventory control policy demand distribution | 3,638
+3. misspecified demand model dynamic pricing revenue loss | 1,610
+4. deep reinforcement learning inventory sim-to-real transfer field deployment | 1,685
+5. robustness learned policy price elasticity misspecification | 1,077
+6. sensitivity analysis base-stock policy misspecified demand parameters | 2,115
+7. deep reinforcement learning joint pricing inventory perishable retail | 703
+8. reinforcement learning versus large language model inventory pricing | 17,955
+9. SSRN: misspecification inventory pricing | 229
+10. SSRN: deep reinforcement learning inventory | 548
+11. SSRN: robust pricing model misspecification | 1,240
+12. SSRN: sim-to-real reinforcement learning operations | 238
+
+Also: DOI lookups for 17 candidate papers (abstracts and open-access locations), and one title
+search for Brandimarte and Gioia.
+
+**Semantic Scholar** (`https://api.semanticscholar.org/graph/v1`).
+
+- Successful calls:
+  - the paper record for DOI 10.1287/mnsc.2014.2031;
+  - the papers citing it, 246 in three pages, filtered by title for misspecification, robustness,
+    simulation, RL and inventory terms;
+  - one keyword search, "model misspecification inventory policy robustness" (year 2010 or later),
+    1,157 hits with 50 listed.
+- Of the 12 planned keyword searches, 1 succeeded (above). 2 were refused with HTTP 429 ("Too
+  Many Requests") after six spaced retries each. The other 9 were never run: the limit persisted and
+  I stopped the batch. All 11 are listed in section 6a. Crossref and OpenAlex cover the same journal
+  and SSRN space, but Semantic Scholar's ranking was not used for them (D-0030, which supersedes
+  D-0029's miscount).
+
+**SSRN directly** (`papers.ssrn.com`): returned a Cloudflare challenge (HTTP 403), which I did not
+try to get past. **INFORMS publisher pages** (pubsonline.informs.org): same. **Google Scholar** was
+not tried; it routinely shows bot checks.
+
+**Full texts read in round 2:**
+
+- arXiv HTML: 2603.19621v2, 2512.19001v2, 2507.22040v1, 2210.03137v3, 2604.13998v1.
+- Open-access PDFs from university repositories, read through the fetch tool and converted to text
+  locally with macOS PDFKit, nothing executed:
+  - the Besbes-Zeevi working paper (Columbia CPRM 2012-3, revised 04/2013);
+  - Gioia et al. 2023 (iris.polito.it);
+  - Dehaybe et al. 2024 (UCLouvain CORE reprint);
+  - van der Haar et al. 2026 (lirias.kuleuven.be).
+
+### 6a. Semantic Scholar queries not completed
+
+If someone reruns this search with an API key, run these. The first two were refused with HTTP 429.
+The other nine were never run.
+
+- misspecified demand model pricing policy revenue loss (refused)
+- deep reinforcement learning inventory robustness demand distribution shift (refused)
+- sim-to-real gap reinforcement learning inventory management
+- simulator misspecification reinforcement learning operations management
+- sensitivity base-stock policy misspecified demand distribution
+- price elasticity misspecification dynamic pricing robustness
+- reinforcement learning inventory field deployment simulator
+- robust reinforcement learning supply chain model uncertainty
+- learned inventory policy transfer distribution shift evaluation
+- deep reinforcement learning retail pricing inventory perishable
+- large language model agents inventory pricing reinforcement learning comparison (2024 or later)
+
 **Limits of this search.**
 
 - GitHub repository search matches poorly on multi-word queries; many returned nothing.
 - OpenReview could be read only through search-API abstracts after the challenge started.
-- SSRN, journal databases and Semantic Scholar were not searched.
-- Operations journals (Management Science, M&SOM, Operations Research) may hold relevant RL-in-retail
-  work that is not on arXiv.
+- SSRN and INFORMS pages could not be opened. SSRN was covered only through OpenAlex records, which
+  often have no abstract. Brandimarte and Gioia (2022) is the clearest gap this leaves.
+- Semantic Scholar keyword search mostly did not complete: 2 queries refused, 9 not run (section
+  6a). Crossref ranks by bibliographic
+  match, not relevance to our question, so its top 40 results per query are a coarse screen.
+- OR-journal items are mostly abstract-only. The paywalled publisher full texts were not read.
 - Work posted after 22 December 2026 is not covered.
