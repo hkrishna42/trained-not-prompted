@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T03:27:36Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 12/74 done. Ledger: 388 events.
+== LAB BRIEF 2026-12-23T03:28:04Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 12/74 done. Ledger: 389 events.
 In flight:
   T1.5 [review] protocol-author: Finish the research protocol
   T1.6 [review] sim-engineer: Write the environment specification
@@ -16,9 +16,9 @@ Last handover (2026-12-23T03:27:36Z by protocol-author):
   NEXT: Lead: commit the protocol, the response and D-0062..D-0068 (except D-0065, sim-engineer's) by name. Make T2.4's elasticity fit depend on T2.5's band decision or a 'G1 default' record. Ask Hari for the C14 shift change before G2. Send prof-stats and prof-rl back with T1.5-round2.md, and sim-engineer for a final reconciliation on the committed v1.2.
   RISKS: sim-engineer has not yet read v1.2 as committed. The task list needs the band-order dependency and the new audit duties (the T2.9 probe gate; the shift-seal audit).
 Reviews not yet passed:
-  task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r4.md)
   task:T1.5 prof-rl: revise (docs/reviews/task-T1.5__prof-rl__r2.md)
   task:T1.5 prof-stats: revise (docs/reviews/task-T1.5__prof-stats__r2.md)
+  task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r4.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
