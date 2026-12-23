@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T03:06:38Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 12/74 done. Ledger: 360 events.
+== LAB BRIEF 2026-12-23T03:10:04Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 12/74 done. Ledger: 362 events.
 In flight:
   T1.5 [review] protocol-author: Finish the research protocol
   T1.6 [review] sim-engineer: Write the environment specification
@@ -16,7 +16,7 @@ Last handover (2026-12-23T03:06:38Z by sim-engineer):
   NEXT: Lead: commit docs/env_spec.md, docs/review_responses/T1.6-round2.md and D-0052/D-0053 by name. Pass protocol changes Q1 to Q7 (end of the response) to protocol-author. Dispatch prof-or for round 3 with note seq 359.
   RISKS: The protocol is uncommitted and still changing; its 3.5 still says 'redrawn' (Q1) and still cites D-0031 (Q5). If M5 elasticities mostly land at the inelastic edge, more than 50% of SKUs go to Hari under D-0036, and pricing findings rest on an assumption. Clipping strengthens price response beyond t
 Reviews not yet passed:
-  task:T1.5 prof-rl: revise (docs/reviews/task-T1.5__prof-rl__r1.md)
+  task:T1.5 prof-rl: revise (docs/reviews/task-T1.5__prof-rl__r2.md)
   task:T1.5 prof-stats: revise (docs/reviews/task-T1.5__prof-stats__r1.md)
   task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r2.md)
 Waiting on Hari:
