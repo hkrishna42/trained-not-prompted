@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T01:37:44Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 10/74 done. Ledger: 273 events.
+== LAB BRIEF 2026-12-23T01:38:21Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 10/74 done. Ledger: 274 events.
 In flight:
   T1.1 [review] literature-scout: Verify every seed source
   T1.2 [review] literature-scout: Novelty and positioning search
@@ -11,13 +11,13 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T01:37:44Z by lead):
-  T1.4 passed integrity-auditor round 3 (docs/reviews/task-T1.4__integrity-auditor__r3.md). The memo at 3263f06 quotes the M5 rules and the rules acceptance deadline (2020-06-23) at their sources. Whether a 2026 acceptance grants use rights is unknown and is left to Hari (Q-020, notes 254 and 266). The Zenodo CC BY copy is ruled out by D-0026. calibration-analyst was asked to close T1.4 itself with --commit 3263f06. T1.2 is with prof-advisor. T1.1 is with literature-scout after r1 revise (its new D-0028 is uncommitted, not yet returned).
-  NEXT: Confirm T1.4 is done (./h task show T1.4). When literature-scout returns T1.1, commit its files by name and send the same T1.1 auditor back for round 2. On a T1.2 pass, close it and dispatch T1.5 (protocol-author) and T1.6 (sim-engineer) in parallel. Push only through scratchpad pushcheck.sh.
-  RISKS: Q-020 may remove M5. ReStock is unread before G1. Q-019 and Q-021 are open.
+Last handover (2026-12-23T01:38:21Z by lead):
+  T1.4 closed by calibration-analyst after the integrity-auditor r3 pass. Its record still shows commit null, because only the first submission sets that field; the memo commit is 3263f06. T1.2 r1 by prof-advisor is revise (docs/reviews/task-T1.2__prof-advisor__r1.md). Blocking: RQ2 is done as worded by arXiv 2612.10154, so the document must say so or state a narrower open question. The RQ3 search must cover OR journals, SSRN, Semantic Scholar and Besbes-Zeevi 2015. Majors: deployed trained inventory policies (DeepStock, ORPR, Structure-Informed DRL) are missing; section 5 must follow the consequences through (a no-break-even result is reportable). The same literature-scout has the findings. T
+  NEXT: When literature-scout returns T1.2, commit its two files by name and send the same prof-advisor back for round 2. When the other literature-scout returns T1.1, commit by name and send the same T1.1 auditor back. On the T1.2 pass, dispatch T1.5 (protocol-author) and T1.6 (sim-engineer) in parallel. Brief T1.5 to fix the shift range in advance and treat no break-even as reportable. Rewording RQ2 in 
+  RISKS: With RQ2 done as worded, the paper's novelty narrows to RQ3 plus RQ1's trained arm, and the title and claim may need to change (Q-021). Q-020 may remove M5. ReStock is unread.
 Reviews not yet passed:
-  task:T1.1 integrity-auditor: revise (docs/reviews/task-T1.1__integrity-auditor__r1.md)
   task:T1.2 prof-advisor: revise (docs/reviews/task-T1.2__prof-advisor__r1.md)
+  task:T1.1 integrity-auditor: revise (docs/reviews/task-T1.1__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
