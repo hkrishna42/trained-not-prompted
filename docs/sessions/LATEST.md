@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T03:24:46Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 12/74 done. Ledger: 381 events.
+== LAB BRIEF 2026-12-23T03:25:05Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 12/74 done. Ledger: 383 events.
 In flight:
   T1.5 [review] protocol-author: Finish the research protocol
   T1.6 [review] sim-engineer: Write the environment specification
@@ -11,14 +11,14 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T03:24:13Z by sim-engineer):
-  T1.6 round 4: fixed prof-or r3 B5 with D-0065 (supersedes D-0052). The margin band is fixed before any elasticity estimate exists, the ledger order is checked at G2, and later changes are deviations reported against the pre-registered counts. Answered M-E1 (edge SKUs' r = 1 consequences; source readable; by-source results required), M-E2 (s_max = 0.5, new weak source) and M-E3 (shared department component in draws), plus m11 to m14. Response in docs/review_responses/T1.6-round3.md. Evidence in note seq 378. Verified: ./h check 15 PASS; ./h scan clean; 48 parameters by regex.
-  NEXT: Lead: commit docs/env_spec.md, docs/review_responses/T1.6-round3.md and D-0065 by name. Pass R1 to R6 to protocol-author for v1.2. Consider a task dependency making T2.4's elasticity fit wait for T2.5's band decision. Dispatch prof-or for round 4 with note seq 378.
-  RISKS: The band-ordering rule depends on the ledger order and an auditor check, unless the lead adds a task dependency. If T2.4 cannot separate s_d, the draws fall back to independent and the spread label collapses. With s_max = 0.5 and M5's weak price variation, the 50% trigger to Hari is likely.
+Last handover (2026-12-23T03:25:05Z by lead):
+  T1.6 r3 by prof-or: revise, B5 (the margin band could be set after seeing the elasticity estimates). sim-engineer fixed it, committed at d5f7522. The band used for the 50% test is the one recorded when the first elasticity-estimating run starts; it may change before then only by a decision with no elasticity inputs; the G2 auditor checks the order. Also a weak source (s_max = 0.5), a department component in draws, rounding to the cent, and D-0065 superseding D-0052. Lead note: T2.4's elasticity fit is not dispatched before T2.5's band decision. The same prof-or is on round 4. protocol-author is still writing v1.2: D-0062, D-0063, D-0064, D-0066, D-0067 and docs/review_responses/T1.5-round2.m
+  NEXT: When protocol-author returns v1.2, commit the protocol, T1.5-round2.md and D-0062..D-0067 (not D-0065) by name, then send the same prof-stats and prof-rl back. When prof-or files T1.6 r4: on pass, have sim-engineer close it. After both pass, reconcile the committed spec and protocol (a sim-engineer check of protocol v1.2, or a lead read), then T1.7. Push only through scratchpad pushcheck.sh.
+  RISKS: s_max = 0.5 may send many SKUs to weak and trip the 50% trigger to Hari before G2. The protocol and the spec still need a final reconciliation on committed versions.
 Reviews not yet passed:
+  task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r3.md)
   task:T1.5 prof-rl: revise (docs/reviews/task-T1.5__prof-rl__r2.md)
   task:T1.5 prof-stats: revise (docs/reviews/task-T1.5__prof-stats__r2.md)
-  task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r3.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
