@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T05:25:52Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/77 done. Ledger: 519 events.
+== LAB BRIEF 2026-12-23T05:34:39Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/77 done. Ledger: 521 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
 Ready to start (dependencies met):
@@ -12,10 +12,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T05:22:42Z by lead):
-  G1 r3: prof-stats, prof-rl and prof-advisor pass on protocol 2d8b7f2 and spec 9d48d23. prof-or revise: B4, H*'s reorder point s = S - q goes negative where q exceeds S, so those SKUs never reorder (fix s = mu_L + (z+dz) sigma_L, S = s + q); M7, register the forgone static-price gain beside H2's heuristic comparison; M8, the unread Broekmeulen-van Donselaar attribution. integrity-auditor revise: B1 still Hari's (T0.7, T0.8, T0.9); B4 is the same attribution as prof-or's M8. Both are in protocol-author's v1.5.2 brief. B2 (records of the signed commit) is closed.
-  NEXT: When protocol-author returns v1.5.2: commit by name; sim-engineer re-checks the protocol alone against spec 9d48d23. Update the G1 package to name the new commit as the one to sign. Send round 4 to all five: prof-or and integrity-auditor re-check their findings; prof-stats, prof-rl and prof-advisor re-confirm on the diff from 2d8b7f2, since the edit voids their passes. Then Hari's steps. Push only
-  RISKS: Every edit voids the standing passes. Keep v1.5.2 to exactly B4, M7 and M8.
+Last handover (2026-12-23T05:34:39Z by lead):
+  Protocol v1.5.2 committed at 9189e88 (D-0098: reorder point fix B4; S13 forgone static-price gain; attribution reworded). sim-engineer's re-check (seq 520): B4 consistent. But S13 has no defined route, and a pre-existing spec defect: in the hurdle NB candidate, P(0) does not move with price, so list is not the static optimum for slow movers (33-79% above list on assumed values), contradicting spec 5.2 and protocol 4.10. Also H*'s capacity-clip rate goes unreported, and soldout_hist at zero stock is ambiguous. Dispatched: sim-engineer (drop the hurdle, preferred; the S13 record in 14.3; the soldout clause), protocol-author (v1.5.3: S13 route, candidate count, clip-rate quantity; waits for the
+  NEXT: When sim-engineer returns, pass its decision ID and count to protocol-author. When both are in, commit by name, then sim-engineer does a final cross-check on one commit. Update the G1 package (round 4: both diffs, from 2d8b7f2 for the protocol and from 9d48d23 for the spec). Send round 4 to all five. Push only through scratchpad pushcheck.sh.
+  RISKS: Each check has found something real; the hurdle defect would have biased the pricing results. Keep edits to exactly these items.
 Reviews not yet passed:
   gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r3.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r3.md)
