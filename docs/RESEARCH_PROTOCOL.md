@@ -1,6 +1,6 @@
 # Research protocol (pre-registration)
 
-**Status: v1.5.1, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
+**Status: v1.5.2, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
 2026 (UTC).
 
 - Revised after T1.5's review rounds 1 and 2 (`docs/review_responses/T1.5-round1.md` and
@@ -41,7 +41,7 @@ How to read it:
   - from G1 round 1:
     - D-0084, superseding D-0063, and D-0091, superseding D-0084 (the bite check's timing);
     - D-0085, superseding D-0059;
-    - D-0086 (`pto`), and D-0097 (the heuristic class), superseding D-0096, which superseded D-0092;
+    - D-0086 (`pto`), and D-0098 (the heuristic class), superseding D-0097, which superseded D-0096 and through it D-0092;
     - D-0087, superseding D-0060;
     - D-0095, superseding D-0088, which superseded D-0066;
     - D-0089, superseding D-0068;
@@ -129,7 +129,7 @@ anything about stores outside the test set: three test stores support no such in
 - **Headroom.** The Phase 2 pilot (10.1, D-0073) shows on dev worlds, before any tuning, how much of
   the gap a lightly tuned heuristic already closes. Its result changes the framing only, never the
   design (13.5).
-- **Prior: open in both directions** (D-0079, D-0097; prof-advisor G1 B2). This corrects v1.3, which
+- **Prior: open in both directions** (D-0079, D-0098; prof-advisor G1 B2). This corrects v1.3, which
   misread the closest benchmark. The figures are the published paper's, per cent of its oracle's
   profit, not results of this study (related_work, RQ1).
   - **gym-invmgmt has to be read matched on information.** It is inventory only, with fixed prices.
@@ -899,7 +899,7 @@ the agent may observe, and the no-peek test passes."
 ### 4.10 The heuristic arm (`heuristic`): class H*
 
 `heuristic` is class H*: base-stock ordering, (s,S) where the order fee matters, with markdowns
-triggered by expiring stock (prof-advisor G1 B1; D-0092, as revised by D-0096 and D-0097).
+triggered by expiring stock (prof-advisor G1 B1; D-0092, as revised by D-0096, D-0097 and D-0098).
 
 - **Where it comes from.** It is the strongest simple class the classical literature on this per-SKU
   problem supports. It is Fadda et al. 2024's best policy (base-stock with an age-threshold discount),
@@ -924,10 +924,11 @@ triggered by expiring stock (prof-advisor G1 B1; D-0092, as revised by D-0096 an
 | Weekday factors `ω_{i,v}` | if `θ.weekday` is on: mean sales on weekday `v` over mean sales, on the estimation days; otherwise 1 |
 | Critical ratio `CR_i` | from book values, with `g = 1 - unit_cost/list_price`, `r = holding_rate`, `d = disposal_rate` and `π_L = 0`. If `SL_i` = 0, env_spec 7.1's non-perishable form, `g / (g + r(1-g)/365)`. If `SL_i >= 1`, `g / (g + (1-g)(1+d)/SL_i + r(1-g)/365)`: a unit is written off only if it is still unsold after `SL_i` days, so its write-off cost is spread over them. At `SL_i` = 1 it equals 7.1's one-day form up to a holding term of about 5×10⁻⁴, and it rises towards the non-perishable form as `SL_i` grows, as 7.1 says it must |
 | Lead-time demand | `μ_L = μ̂_i Σ ω` over the next `L_i + 1` days, and `σ_L = σ̂_i √(L_i + 1)` |
-| Order-up-to level `S_i` | `μ_L + (z(CR_i) + Δz[c]) · σ_L`, with `z` the standard normal quantile. For a perishable, capped at `m_cap · μ̂_i · (L_i + SL_i)` |
-| Reorder gap `q_i` | `EOQ_i = √(2 · order_fee · μ̂_i / (holding_rate · unit_cost / 365))`. `q_i = m_Q · EOQ_i` if `SL_i` = 0, and `m_Q · min(EOQ_i, μ̂_i · SL_i)` if `SL_i >= 1`, so that the shelf-life cap applies to perishables only. Reorder point `s_i = S_i - q_i`; `m_Q` = 0 is pure base-stock |
+| Reorder point `s_i` | `μ_L + (z(CR_i) + Δz[c]) · σ_L`, with `z` the standard normal quantile. The reorder point carries the lead-time protection, as in any (s,S) policy (prof-or G1 r3 B4; D-0098) |
+| Reorder quantity `q_i` | `EOQ_i = √(2 · order_fee · μ̂_i / (holding_rate · unit_cost / 365))`. `q_i = m_Q · EOQ_i` if `SL_i` = 0, and `m_Q · min(EOQ_i, μ̂_i · SL_i)` if `SL_i >= 1`, so that the shelf-life cap applies to perishables only |
+| Order-up-to level `S_i` | `s_i + q_i`. For a perishable, `max(s_i, min(s_i + q_i, m_cap · μ̂_i · (L_i + SL_i)))`: the cap applies to `S_i` and never pushes it below `s_i`. `m_Q` = 0 gives `S_i = s_i`, pure base-stock |
 | Expiring stock `E_i(k)` | on-hand units with at most `k` days of shelf life left, read from `on_hand` by age |
-| Projected outdating `W_i` | for a perishable, `max(0, max over k = 1..min(L_i + 1, SL_i) of (E_i(k) - μ̂_i · k))`: under FIFO, the units due to expire within `k` days that expected demand will not reach. This is the estimated-withdrawal ordering rule (Broekmeulen and van Donselaar 2009, whose bibliographic record prof-or verified in G1 r1; not yet in related_work; prof-or G1 r2 M5). It removes nothing from the shelf. 0 for non-perishables |
+| Projected outdating `W_i` | for a perishable, `max(0, max over k = 1..min(L_i + 1, SL_i) of (E_i(k) - μ̂_i · k))`: under FIFO, the units due to expire within `k` days that expected demand will not reach. It is an outdating-adjusted inventory position, after the estimated-withdrawal idea of Broekmeulen and van Donselaar (2009). The formula is ours: nobody in the lab has read that paper's formulas (prof-or G1 r2 M5, r3 M8). It removes nothing from the shelf. 0 for non-perishables |
 | Order | inventory position `IP_i` = all `on_hand` units plus all `pipeline` units, and `IP'_i = IP_i - W_i`. If `IP'_i <= s_i` and `IP'_i < S_i`, order `min(ceil((S_i - IP'_i) / case_pack), Q_max)` cases: the fewest that bring `IP'_i` to at least `S_i`, capped at `Q_max` (env_spec 6, P07; D-0097), since an order above it is outside the action space and a failed run (9.4). Otherwise none. Capacity clipping applies as for every arm |
 | Markdown threshold `ψ_{i,k}` | `m_ψ · μ̂_i · k`: what is expected to sell within `k` days at the base price |
 | Price | base index `5 + b`. For each band `k = 1..K` with `E_i(k) > ψ_{i,k}`, the base index minus `D_k`. If `IP_i > S_i + m_O · μ̂_i`, the base index minus `D_O`. The lowest index among those triggered is charged, clipped to the SKU's allowed range (env_spec 6) |
@@ -946,6 +947,20 @@ no expiry bands; only the overstock trigger can mark them down.
 So a 5- to 7-day item holds positive safety stock at attempt 0 across the perishable margin band.
 At `d` = 0.10 the values fall by at most 0.06. Because `Δz` is additive and reaches +2, tuning can give
 any SKU with `CR_i > Φ(-2)`, about 0.02, a positive safety factor.
+
+**Reordering before a stockout** (prof-or G1 r3 B4). This arithmetic uses assumed values and is not a
+measurement: attempt 0 (`m_Q` = 1, `Δz` = 0), `g` = 0.25, order fee 0.5, holding rate 0.25 and unit
+cost 2.
+
+| SKU | `μ̂`, `σ̂`, `L`, `SL` | `μ_L`, `σ_L` | `s_i` | `q_i` | `S_i` | v1.5.1's `s_i` |
+|---|---|---|---|---|---|---|
+| non-perishable | 5, 3, 3, 0 | 20, 6.0 | 37.2 (`z` = 2.87) | 60.4 (EOQ) | 97.6 | -23.2 |
+| 5-day perishable | 10, √10, 1, 5 | 20, 4.5 | 21.4 (`z` = 0.32) | 50 (`μ̂ · SL`) | 60 (the cap) | -28.6 |
+
+- In both examples, the SKU now reorders while its inventory position still exceeds expected
+  lead-time demand, by its safety stock.
+- Under v1.5.1, `s_i` was negative in both, so neither SKU would have reordered once its day-0 stock
+  was gone.
 
 **Tuned: the shared parameters `θ`, at most 15 values.** Attempt 0 uses the values in the last column,
 fixed now:
@@ -974,7 +989,8 @@ fixed now:
   rule prof-or's m1 and M5 meant. env_spec 6 has no action that removes stock before expiry, so no arm
   can withdraw units, and units are written off only at expiry.
 - **The static price is list plus one shared offset `b`,** not a separate level per SKU (prof-or G1 r2
-  M6, D-0096). No formula from observed fields can set a better per-SKU static level at day 0:
+  M6; D-0096, as carried by D-0098). No formula from observed fields can set a better per-SKU static
+  level at day 0:
   - list is each SKU's static optimum at the point estimate by construction, ignoring inventory costs
     (env_spec 5.2; 5.6 here). The inventory-cost correction is second order, about 0.3% (prof-or G1
     m2), far below one grid step of 10%;
@@ -1009,6 +1025,9 @@ fixed now:
 - **No static per-SKU price learning.** Where a world's elasticity draw moves a SKU's static
   optimum off list, H* keeps list plus `b`, giving up that static gain of a few per cent (above).
   The paper states this beside H2 as a property of the class, not a fault of its tuning.
+  - **Its size is registered** (prof-or G1 r3 M7). In NS units it can exceed `δ`, so part of a C2.1
+    difference could be this gain. S13 (7.5) computes it on every test pair from the true
+    parameters, and prints it beside C2.1 with a fixed sentence.
 
 **Name in the paper:** "a tuned base-stock heuristic with expiry-triggered markdowns (after Fadda et
 al. 2024)".
@@ -1389,6 +1408,25 @@ follow the secondary wording of 7.6.
   not re-planned: the oracle planned for `π_L` = 0 and `v_T` = 1, so under these scores it is no
   longer the reference planner's best effort, and the paper says so. `NS_h` is not reported under
   S12, because hindsight is not a bound for a score it did not optimise.
+- **S13: the static-price gain that class H* forgoes** (prof-or G1 r3 M7, D-0098). It is a reference
+  quantity, computed from each world's true parameters without any arm, so it is not a result of an
+  arm.
+  - **Per SKU-world.** `Γ_{i,w}` is env_spec 5.2's "static gain over list", expressed in money. It is
+    the expected profit over the window of SKU `i` at its best allowed grid price, minus at list
+    price. It uses world `w`'s true parameters, the free pricing regime and stock not limiting, so
+    it ignores inventory costs. It does not depend on the seed.
+  - **Per test pair.** `SG(w,s) = Σ_i Γ_{i,w} / D(w,s)`: the gain in NS units, scaled by that pair's
+    gap `D` (5.4). Pairs where `D` is undefined (5.4) are listed and left out.
+  - **Summary:** the mean and the range over `P_test`, with the descriptive bootstrap of 7.3, and
+    S10's split by elasticity source.
+  - **It is printed beside C2.1,** in the H2 results table and text, with this fixed sentence:
+    "A policy that set each SKU at its best static grid price would gain about `<SG>` of the
+    naive-to-oracle gap over list prices on these test pairs (range `<lo>` to `<hi>`), computed from
+    the worlds' true parameters. Class H* cannot learn that gain, by construction (4.10). C2.1's
+    difference was `<Δ̄>`."
+  - **What it is not.** It is not an estimate of how much of C2.1's difference came from pricing. No
+    arm's prices are read.
+  - It is secondary and decides nothing.
 - **The split is required for every claim about pricing.** That covers any sentence that attributes an
   arm's advantage to its prices, every result of the elasticity family, S8, and the
   price-plausibility label. Each such claim appears with S10's three-way split beside it. A pricing
@@ -2379,6 +2417,7 @@ their positions.
   - env_spec 5.2's three fixed sentences: the first or the second, as the 50% threshold decides, and
     the third, which goes beside the truncated-mass figure (3.5);
   - the S10 three-way split, beside every claim about pricing (7.5);
+  - S13's static-price gain that class H* forgoes, beside C2.1, with its fixed sentence (7.5);
 - the counts of the seal audits (4.1, 8.8) and of the pre-attempt-0 audit (4.2), each expected to be
   zero;
 - the Phase 2 pilot's two numbers, `PS_dev` and `NS_dev(heuristic)`, with their run IDs (10.1), and
@@ -2562,8 +2601,9 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Scope-cut order | none | 10.9 | new at T1.7 | the T1.7 memo, C | D-0076, D-0090 |
 | H2's prior | gym-invmgmt read as tuned OR beating learners | corrected: blind planners trail, the informed one is the oracle's analogue (1) | corrected at G1 | prof-advisor G1 B2 | D-0079, D-0090 |
 | `pto` | certainty-equivalent rolling plan | stochastic rolling-horizon planner, censoring-aware, joint pricing (4.9) | replaced at G1 | prof-or G1 B1 | D-0086 |
-| Heuristic class | base-stock or (s,S) plus a price rule | class H*: base-stock or (s,S) with expiry-triggered markdowns; a shelf-life-aware critical ratio with an additive safety offset, the reorder-gap cap on perishables only, estimated-withdrawal ordering; formulas per SKU, at most 15 shared parameters tuned (4.10) | replaced at G1; formulas fixed at G1 r2 | prof-advisor G1 B1; prof-or G1 r2 B2, B3, M5 | D-0097 |
+| Heuristic class | base-stock or (s,S) plus a price rule | class H*: base-stock or (s,S) with expiry-triggered markdowns; a shelf-life-aware critical ratio with an additive safety offset on the reorder point, `S = s + q`, the reorder-gap cap on perishables only, outdating-adjusted ordering, orders capped at `Q_max`; formulas per SKU, at most 15 shared parameters tuned (4.10) | replaced at G1; formulas fixed at G1 r2 and r3 | prof-advisor G1 B1; prof-or G1 r2 B2, B3, M5, r3 B4 | D-0098 |
 | Attempt 0 fixed by hash | not stated | every arm's attempt-0 file hashed before its first scored dev run; PPO's T3.5 pilot run once on that file (4.2, 4.3) | new at G1 r2 | prof-rl G1 r2 B3 | D-0095 |
+| Static-price gain H* forgoes | not stated | S13: per test pair in NS units, from the true parameters, printed beside C2.1 with a fixed sentence (7.5) | new at G1 r3 | prof-or G1 r3 M7 | D-0098 |
 | Pre-attempt-0 dev scoring | allowed, reported | none; audited at each freeze (4.2) | replaced at G1 | prof-rl G1 B2 | D-0095 |
 | naive's replenishment | sales only | sales plus write-offs (4.5) | replaced at G1 | prof-or G1 M1 | D-0085 |
 | Oracle quality | brute force on tiny instances | plus exact DP on full-length single-SKU instances in both price modes (4.5) | extended at G1 | prof-or G1 M3 | D-0085 |
@@ -2640,7 +2680,7 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Context policy | open | 9.3 | closed | env_spec 14.2 leaves it to the protocol | D-0064 |
 | Invalid-output fallback | open | env_spec 14.2 (D-0034); call-level handling in 9.4 | closed | env_spec owns action validity (D-0043) | D-0064 |
 | Price plausibility, pricing regime, cost sensitivities | not stated | S6 label, S8 and S9 registered; the rest declined (13.1) | new in round 1 | env_spec r1 P6, P7 | D-0087 |
-| Heuristic's price rule | markdowns | list plus a shared static offset `b`, plus markdowns to any allowed lower level triggered by stock (4.10) | extended in round 1; per-SKU static level replaced at G1 r2 | env_spec r1 P5; prof-or G1 r2 M6 | D-0087, D-0097 |
+| Heuristic's price rule | markdowns | list plus a shared static offset `b`, plus markdowns to any allowed lower level triggered by stock (4.10) | extended in round 1; per-SKU static level replaced at G1 r2 | env_spec r1 P5; prof-or G1 r2 M6 | D-0087, D-0098 |
 
 ## 16. Reconciliation with `docs/env_spec.md` (T1.6)
 
@@ -2693,7 +2733,7 @@ later spec rounds have since rewritten some of these sections, section 18 among 
 
 ### 16.5 What v1.5 needs from env_spec
 
-- **One request from this protocol** (prof-or G1 r2 M6, D-0096). env_spec 5.2's "Parity" bullet says
+- **One request from this protocol** (prof-or G1 r2 M6; D-0096, as carried by D-0098). env_spec 5.2's "Parity" bullet says
   the heuristic's price rule "can hold any allowed grid level as a static per-SKU price". Under class
   H* (4.10) it should say instead: the heuristic's price rule holds list plus a shared static offset,
   and moves each SKU to any allowed lower level through stock-triggered markdowns (protocol 4.10,
