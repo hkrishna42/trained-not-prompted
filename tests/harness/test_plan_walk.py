@@ -25,7 +25,9 @@ class PlanWalk(unittest.TestCase):
             for d in ("tools", "harness"):
                 shutil.copytree(KIT / d, root / d, ignore=shutil.ignore_patterns("ledger", "state.json", "status.html", ".*", "__pycache__"))
             (root / "harness" / "ledger").mkdir()
-            env = dict(os.environ, HARNESS_HOME=str(root), HARNESS_KEY_FILE=str(root / "nokey"))
+            subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "walk", "-f", str(root / "walkkey")], check=True)
+            shutil.copy(root / "walkkey.pub", root / "harness" / "hari.pub")  # a stand-in for Hari's key (T0.8)
+            env = dict(os.environ, HARNESS_HOME=str(root), HARNESS_KEY_FILE=str(root / "nokey"), HARNESS_HARI_SSH_KEY=str(root / "walkkey"))
 
             def h(*a, stdin=None):
                 r = subprocess.run([sys.executable, str(root / "tools" / "harness.py"), *a], cwd=root, env=env, input=stdin, capture_output=True, text=True)

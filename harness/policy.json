@@ -44,7 +44,7 @@
  ],
  "harness_paths": [
   "h", "harness.mk", "tools/harness.py", "tools/hguard.py", "tools/status_template.html", "tools/vast.sh",
-  "harness/policy.json", "harness/gates.json", ".claude/settings.json", ".claude/agents/", ".claude/skills/",
+  "harness/policy.json", "harness/gates.json", "harness/hari.pub", ".claude/settings.json", ".claude/agents/", ".claude/skills/",
   "tests/harness/", "CLAUDE.md", "docs/INTEGRITY.md", "docs/REVIEW_BOARD.md"
  ],
  "write_scopes": {

@@ -3,6 +3,8 @@
 Each test builds a throwaway repository, drives the real CLI and the real guard, and checks that
 honest work goes through while the ordinary ways of faking a result are refused or detected.
 """
+import atexit
+import hashlib
 import json
 import os
 import shutil
@@ -13,6 +15,10 @@ import unittest
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[2]
+KEYS = Path(tempfile.mkdtemp(prefix="labkeys-"))  # throwaway SSH keys (T0.8): a stand-in for Hari's, an impostor's, one with a passphrase
+atexit.register(shutil.rmtree, KEYS, True)
+for _name, _pw in (("hari", ""), ("mallory", ""), ("locked", "not-typed-here")):
+    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", _pw, "-C", _name, "-f", str(KEYS / _name)], check=True)
 REPORT = """## Evidence checked
 - read src/sim.py lines 1-40 and ran the invariant tests (12 passed)
 - compared results of run R-x against the config
@@ -46,7 +52,9 @@ class Lab(unittest.TestCase):
         (self.root / "src" / "sim.py").write_text("X = 1\n")
         (self.root / "configs" / "a.yaml").write_text("seed: 1\n")
         (self.root / "docs" / "protocol.md").write_text("protocol v1\n")
-        self.env = dict(os.environ, HARNESS_HOME=str(self.root), HARNESS_KEY_FILE=str(self.root / "nokey"))
+        shutil.copy(KEYS / "hari.pub", self.root / "harness" / "hari.pub")  # the stand-in key, never Hari's real one
+        self.env = dict(os.environ, HARNESS_HOME=str(self.root), HARNESS_KEY_FILE=str(self.root / "nokey"),
+                        HARNESS_HARI_SSH_KEY=str(KEYS / "hari"))
         self.git("init", "-q")
         self.git("config", "user.email", "t@example.com")
         self.git("config", "user.name", "t")
@@ -136,6 +144,39 @@ class Lab(unittest.TestCase):
         self.no("kit", "approve", "--actor", "lead", "--reason", "trust me")
         self.ok("kit", "approve", "--actor", "hari", "--reason", "reviewed the diff")
         self.assertEqual(self.checks()["C0-harness"], "PASS")
+
+    def test_hari_events_need_hari_ssh_signature(self):  # T0.8
+        self.ok("note", "--actor", "hari", "signed with the stand-in key")
+        self.assertEqual(self.checks()["C15-hari-sig"], "PASS")
+        # another key cannot sign as hari, and a passphrase-protected key does not open without a terminal
+        self.no("note", "--actor", "hari", "impostor", env=dict(self.env, HARNESS_HARI_SSH_KEY=str(KEYS / "mallory")))
+        r = subprocess.run([sys.executable, str(self.root / "tools" / "harness.py"), "note", "--actor", "hari", "no terminal"],
+                           cwd=self.root, env=dict(self.env, HARNESS_HARI_SSH_KEY=str(KEYS / "locked")), stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True, start_new_session=True)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("incorrect passphrase", r.stderr)
+        # a hari line written straight into the ledger keeps the chain intact, so only C15 can catch it
+        led = self.root / "harness" / "ledger" / "events.jsonl"
+        good = led.read_text()
+        last = json.loads(good.splitlines()[-1])
+        for signed_by in (None, "mallory"):
+            body = {"seq": last["seq"] + 1, "ts": last["ts"], "actor": "hari", "session": last["session"], "type": "note",
+                    "data": {"text": "forged", "task": None, "signer": last["data"]["signer"]}}
+            line = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+            ev = dict(body, prev=last["hash"], hash=hashlib.sha256((last["hash"] + line).encode()).hexdigest())
+            if signed_by:
+                (self.root / "m").write_text(ev["hash"])
+                subprocess.run(["ssh-keygen", "-Y", "sign", "-f", str(KEYS / signed_by), "-n", "lab-harness", str(self.root / "m")],
+                               check=True, capture_output=True)
+                ev["sshsig"] = (self.root / "m.sig").read_text()
+            led.write_text(good + json.dumps(ev, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n")
+            self.assertEqual(self.checks()["C1-ledger"], "PASS")
+            self.assertEqual(self.checks()["C15-hari-sig"], "FAIL", f"forged hari line signed by {signed_by} passed")
+        # swapping the committed public key breaks every earlier signature
+        led.write_text(good)
+        self.assertEqual(self.checks()["C15-hari-sig"], "PASS")
+        shutil.copy(KEYS / "mallory.pub", self.root / "harness" / "hari.pub")
+        self.assertEqual(self.checks()["C15-hari-sig"], "FAIL")
 
     # ---------------- tasks, reviews, gates
     def test_task_needs_evidence_dependencies_and_independent_review(self):

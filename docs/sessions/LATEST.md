@@ -1,16 +1,16 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T18:54:46Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/77 done. Ledger: 544 events.
+== LAB BRIEF 2026-12-23T22:38:30Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/77 done. Ledger: 547 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
+  T0.8 [in_progress] hari: Hari's signatures need a passphrase-protected SSH key
 Ready to start (dependencies met):
   T2.1 calibration-analyst Acquire M5 and register every file
   T2.2 test-engineer      Write the simulator tests first, from the spec
   T2.5 calibration-analyst Source the operating parameters
   T0.7 lead               Settle plugin drift (Q-011)
-  T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
 Last handover (2026-12-23T18:54:46Z by lead):
   T0.8 prepared for Hari under D-0022 and D-0104. docs/review_responses/hari-t08-2026-12-23.sh edits tools/harness.py (hari events get data.signer plus sshsig from ssh-keygen -Y sign, made at Hari's terminal with ssh-agent and askpass off, and the append refuses one that does not verify), adds check C15, adds harness/hari.pub to harness_paths, and adds tests (a valid hari event, an impostor key refused, a passphrase key refused without a terminal, forged ledger lines unsigned and signed by another key, a key swap). The diff is docs/review_responses/T0.8-harness.diff. Verified only in a throwaway clone with a throwaway key: make test-harness 27 tests and the plan walk, and make test-harness-pin
