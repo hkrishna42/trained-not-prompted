@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T03:34:25Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 13/74 done. Ledger: 402 events.
+== LAB BRIEF 2026-12-23T03:37:48Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 13/74 done. Ledger: 405 events.
 In flight:
   T1.6 [review] sim-engineer: Write the environment specification
 Ready to start (dependencies met):
@@ -10,10 +10,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T03:31:51Z by sim-engineer):
-  T1.6 round 5: fixed prof-or r4 B6 with D-0069 (supersedes D-0065). The sequential truncation is replaced by one truncated inverse-CDF step per SKU through a Gaussian copula with a shared department score. That is exact by reading, never reverses the department shift, and is simpler than the reviewed construction. Fixed M-F1: the holdout-selected specification is the only one used for classification, and the marginal standard-error method is fixed in the spec. Fixed m15. Response in docs/review_responses/T1.6-round4.md; evidence in note seq 393. Verified: ./h check 15 PASS; ./h scan clean; 48 parameters by regex.
-  NEXT: Lead: commit docs/env_spec.md, docs/review_responses/T1.6-round4.md and D-0069 by name. Pass T1 to T3 to protocol-author (cite D-0069; spread-label wording; selection criterion). Dispatch prof-or for round 5 with note seq 393.
-  RISKS: At large s_i each SKU's truncation still compresses the department shift; T2.4's realised-spread report is the check. If T2.4 cannot produce s_d, the draws are independent and the spread label collapses. Protocol v1.2 still cites D-0065 until T1 lands.
+Last handover (2026-12-23T03:37:48Z by sim-engineer):
+  T1.6 round 6: fixed prof-or r5 B7 with D-0070 (supersedes D-0069). The copula loading is the fitted item-department correlation, floored at 0, and 0 when the fit gives none. Fixed m16 (clamp bound restated; tail-stable quantile) and m17 (draw order stated; shift and variant worlds use their base world's key). No new mechanism. Response in docs/review_responses/T1.6-round5.md. Evidence in note seq 404, read back from the ledger. Verified: ./h check 15 PASS; ./h scan clean; 48 parameters by regex.
+  NEXT: Lead: commit docs/env_spec.md, docs/review_responses/T1.6-round5.md and D-0070 by name. Pass T1 to T3 (and optional T4) to protocol-author. Dispatch prof-or for round 6 with note seq 404.
+  RISKS: If T2.4's fit gives no item-department correlation, the draws are independent and the spread label collapses (L25). Protocol v1.2 still cites D-0065 until T1 lands.
 Reviews not yet passed:
   task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r5.md)
 Waiting on Hari:
