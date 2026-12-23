@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T03:44:51Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/74 done. Ledger: 419 events.
+== LAB BRIEF 2026-12-23T03:45:30Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/74 done. Ledger: 420 events.
 Ready to start (dependencies met):
   T1.8 lead               Proposal defence: request G1, answer the board, get Hari's signature
   T2.1 calibration-analyst Acquire M5 and register every file
@@ -11,10 +11,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T03:40:06Z by lead):
-  T1.6 passed prof-or r6 and is closed by sim-engineer at c5a7e58 (D-0070, the loading is the fitted item-department correlation). T1.5 and T1.6 are both done. T1.7 office hours started: the same prof-advisor (the T1.2 reviewer) is asked for a guidance memo filed as a signed ./h note --task T1.7, with advice on six decisions: H1 or H2 primary, RQ2 wording, the title's scope (Q-021), the fallback data if Q-020 rules out M5, the 50% weak or edge trigger, and the unread papers (Q-022).
-  NEXT: When the memo arrives, record the lead's decisions from it (./h decision add, --needs-hari where they touch scope or title), then close T1.7. Then dispatch one reconciliation pass to protocol-author covering the T1.7 decisions, the spec items T1-T4 (cite D-0070, the spread label, the holdout spec, the base-world key), prof-stats's r3 minors r1-r6 and prof-rl's three, with sim-engineer checking the
-  RISKS: Hari's open items before G1: Q-011, Q-019, Q-020, Q-021, Q-022, Q-023, D-0064, and T0.7, T0.8, T0.9 (G1 dependencies).
+Last handover (2026-12-23T03:45:30Z by lead):
+  T1.7 done. prof-advisor's memo is a signed note at seq 410. Lead decisions: D-0071 (H2 primary, H1 secondary confirmatory; needs Hari), D-0072 (RQ2 kept and reported as a replication; needs Hari; PLAN section 2 edited), D-0073 (Phase 2 pilot and the list-price-oracle pricing share, with fixed triggers and no simulator change allowed), D-0074 (main-text framing if most SKUs take an assumed elasticity), D-0075 (proceed without the Q-022 papers under conditions), D-0076 (cut order). The title and Q-020 advice is in a lead note for Hari. Committed 5233edc. The reconciliation pass (protocol v1.3) went to protocol-author: the T1.7 decisions, outcome-conditional abstracts, the spec items T1-T4 citi
+  NEXT: When protocol-author returns v1.3, commit by name, then ask sim-engineer to check v1.3 against the spec at c5a7e58, read-only, with any mismatch listed. Then T1.9: ./h freeze add protocol over docs/RESEARCH_PROTOCOL.md, docs/env_spec.md and configs/protocol, and push tag prereg-v1. Check first that the freeze is right before G1 rather than after; T1.9 has no dependencies, and G1 reviewers may requ
+  RISKS: Freezing before the G1 review means any G1-required change needs a freeze lift with a decision. Consider freezing after the G1 reviewers pass and before Hari signs. G1 also depends on T0.7, T0.8 and T0.9, which wait on Hari's Q-011, Q-018/T0.8 work and the T0.9 decision.
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
