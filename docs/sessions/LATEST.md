@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T05:53:01Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/77 done. Ledger: 540 events.
+== LAB BRIEF 2026-12-23T05:53:45Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/77 done. Ledger: 542 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
 Ready to start (dependencies met):
@@ -12,10 +12,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T05:51:26Z by lead):
-  G1 round 4 dispatched to the same five reviewers. The pair: protocol v1.5.4 at 0aebf89 (sha256 cec5dff0) and env spec unchanged since 4ffc462 (sha256 2626e621). Package at e1d04d5. Since round 3: D-0098 (H* reorder point carries the lead-time protection; S13 forgone static-price gain), D-0099 (hurdle family dropped, 24 candidates), D-0100 (static_profit record; soldout_hist at zero stock), D-0101 and D-0102 (S13 reads the record; H* estimation days exclude sold-out days, with a non-feeding fallback; clip rate and fallback counts recorded); v1.5.4 adds the weekday-factor default, H >= 7 and wording. sim-engineer's cross-check of 68ef3f3 is consistent (seq 530, 531).
-  NEXT: Commit each round-4 report by name. On five passes, give Hari the exact steps: T0.8, T0.7 and T0.9; accept D-0079 and D-0072 with the new signature; answer Q-020, Q-021, the models and the venue; ./h note --actor hari 'G1 signs commit 0aebf89...' (full hash); ./h gate pass G1 --actor hari. Then T1.9 freezes that commit and tags prereg-v1, and the integrity-auditor checks under D-0094. On any revis
-  RISKS: Any further document edit voids the passes again. The integrity-auditor's B1 stays until Hari acts.
+Last handover (2026-12-23T05:53:45Z by lead):
+  G1 round 4: prof-advisor, prof-stats, prof-or and prof-rl pass on protocol v1.5.4 at 0aebf89 and spec unchanged since 4ffc462. integrity-auditor: revise, B1 only (Hari's T0.7, T0.8, T0.9); its new M4 (nothing names the code, test and audit for static_profit being blank outside naive's official episodes) is answered by D-0103 (writer experiments/evaluate.py in T2.8 and the T4.x runner; test written first in T2.2; audit count before T3.7, G3 and in T6.0) without editing the documents, so the passes stand. Minors are carried in lead notes for briefs and the paper. Response docs/review_responses/G1-round4-lead.md. The documents are final for G1.
+  NEXT: Wait for Hari. His steps: T0.8 (SSH-key signatures, a harness change), then Q-011 (T0.7) and T0.9; accept D-0079 and D-0072 with the new signature; answer Q-020, Q-021, the models and the venue; ./h note --actor hari 'G1 signs commit <full hash of 0aebf89>'; ./h gate pass G1 --actor hari. Then send the integrity-auditor a final round (B1, M2, D-0094's three records); then T1.9: ./h freeze add prot
+  RISKS: Any edit to either document voids the four passes. Hari's queue is the only thing between here and G1.
 Reviews not yet passed:
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
 Waiting on Hari:
