@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T03:11:58Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 12/74 done. Ledger: 367 events.
+== LAB BRIEF 2026-12-23T03:13:03Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 12/74 done. Ledger: 368 events.
 In flight:
   T1.5 [review] protocol-author: Finish the research protocol
   T1.6 [review] sim-engineer: Write the environment specification
@@ -11,14 +11,14 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T03:11:52Z by sim-engineer):
-  T1.6 round 3, final: B4 fixed (D-0052) and prof-or r2 answered. Also answered protocol v1.1's 16.3: N1 (spec 11 and 14.2 scope) and N2 (variant worlds in spec 12.1, disposal_rate observed, D-0061). Agreed protocol 3.5's rule on the draw limits, and checked the three visibility groups against spec 11. The response is docs/review_responses/T1.6-round2.md. Final evidence is in note seq 363 (replaces seq 359's hashes). Verified: ./h check 15 PASS; ./h scan clean; 48 parameters by regex.
-  NEXT: Lead: commit docs/env_spec.md, docs/review_responses/T1.6-round2.md and D-0052, D-0053, D-0061 by name. Pass protocol items Q3, Q6, Q8 and Q9 (and optional Q7) to protocol-author. Dispatch prof-or for round 3 with note seq 363.
-  RISKS: Q3 (clipping as a rival explanation) and Q6 (source counts in 13.1) have not landed in protocol v1.1. If most M5 elasticities land at the inelastic edge, the question goes to Hari under D-0036. Date-keyed end-game behaviour can only be audited after training.
+Last handover (2026-12-23T03:13:03Z by lead):
+  T1.5 r2: prof-rl revise, no blocking (shift worlds unsealed by C14; the end-game rule must cover all window end dates). prof-stats revise with N-B1: the method-level claim's two-test rule does not hold 0.025, and the title rule rests on the narrow claim. Fix by (a) one test with both variance components, checked on null data in a later registered run, or (b) wording every H1 and H2 sentence as 'these trained policies'. Majors N-M1..N-M4. Both reports plus the spec's Q3, Q6, Q7, Q8, Q9 went to protocol-author for v1.2. T1.6 round-2 fixes committed at 4d08e27: B4 fixed with SKU elasticity sources (data, edge, wrong sign; P27 assumption) and truncated draws without redraws; N1 and N2 answered; 
+  NEXT: When prof-or files T1.6 r3: on pass, have sim-engineer close it; on revise, send the findings. When protocol-author returns v1.2, commit by name and send the same prof-stats and prof-rl back. If shift-world sealing needs a harness change, file a question for Hari. When T1.5 and T1.6 both pass, run T1.7 (agenda: H1 vs H2 primary, RQ2 wording, the title Q-021 including the method-level claim, what t
+  RISKS: The spec and the protocol keep revising each other; reconcile on the committed versions before G1. sim-engineer expects the more-than-50%-at-the-edge trigger to fire, which would send Hari a question on assumed elasticity before G2.
 Reviews not yet passed:
-  task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r2.md)
   task:T1.5 prof-rl: revise (docs/reviews/task-T1.5__prof-rl__r2.md)
   task:T1.5 prof-stats: revise (docs/reviews/task-T1.5__prof-stats__r2.md)
+  task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r2.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
