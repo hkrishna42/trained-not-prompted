@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T02:50:54Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 12/74 done. Ledger: 345 events.
+== LAB BRIEF 2026-12-23T02:55:44Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 12/74 done. Ledger: 346 events.
 In flight:
   T1.5 [review] protocol-author: Finish the research protocol
   T1.6 [review] sim-engineer: Write the environment specification
@@ -16,7 +16,7 @@ Last handover (2026-12-23T02:50:54Z by lead):
   NEXT: When prof-or files T1.6 r2: on pass, have sim-engineer close it; on revise, send it the findings. When protocol-author returns T1.5, commit by name and send the same prof-stats and prof-rl back. When both pass, run T1.7. Push only through scratchpad pushcheck.sh.
   RISKS: The Lerner rule may clip many SKUs, turning elasticity into an assumption. Every operating parameter is uncited until T2.5.
 Reviews not yet passed:
-  task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r1.md)
+  task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r2.md)
   task:T1.5 prof-rl: revise (docs/reviews/task-T1.5__prof-rl__r1.md)
   task:T1.5 prof-stats: revise (docs/reviews/task-T1.5__prof-stats__r1.md)
 Waiting on Hari:
