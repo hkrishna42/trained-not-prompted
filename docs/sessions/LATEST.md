@@ -1,12 +1,14 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T03:38:49Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 13/74 done. Ledger: 406 events.
+== LAB BRIEF 2026-12-23T03:39:47Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 14/74 done. Ledger: 408 events.
 In flight:
-  T1.6 [review] sim-engineer: Write the environment specification
+  T1.7 [in_progress] lead: Office hours with the advisor
 Ready to start (dependencies met):
   T2.1 calibration-analyst Acquire M5 and register every file
+  T2.2 test-engineer      Write the simulator tests first, from the spec
+  T2.5 calibration-analyst Source the operating parameters
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
