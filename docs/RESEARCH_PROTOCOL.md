@@ -1,7 +1,8 @@
 # Research protocol (pre-registration)
 
-**Status: v1, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
-2026 (UTC). Reviewed by prof-stats and prof-rl (T1.5), then by the board at G1, which Hari signs. It is
+**Status: v1.1, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
+2026 (UTC). Revised after review round 1 (`docs/review_responses/T1.5-round1.md`). Reviewed by
+prof-stats and prof-rl (T1.5), then by the board at G1, which Hari signs. It is
 then frozen together with `docs/env_spec.md` (`./h freeze add protocol`, T1.9) and tagged
 `prereg-v1`. Before the freeze a change is an ordinary edit with review. After it, every change or
 departure follows section 12.
@@ -16,7 +17,9 @@ How to read it:
 - Section 15 lists every value draft v0 marked as a default or as open, and what it is now and why.
   Section 16 reconciles this protocol with `docs/env_spec.md` (T1.6), including what env_spec must
   still change. Section 14 says which parts depend on the calibration data source (Q-020).
-- Decisions filed with this version: D-0037 to D-0042, and D-0044, which supersedes D-0042 after the lead's D-0043.
+- Decisions in force for this protocol: D-0054 to D-0060, filed in round 1. They supersede D-0037
+  to D-0041 and D-0044; D-0057 carries forward what D-0042 and D-0044 settled. Section 15 gives the
+  decision in force for each item.
 
 ## 0. Notation
 
@@ -28,54 +31,77 @@ How to read it:
 | `D(w,s)` | `J(oracle,w,s) - J(naive,w,s)`, the normalising gap |
 | `NS(a,w,s)` | `(J(a,w,s) - J(naive,w,s)) / D(w,s)`. Not clipped. Undefined when `D(w,s) <= 0` (section 5.4) |
 | `P` | a set of pairs. `P_test`: the 12 test worlds with seeds 0 to 9 (120 pairs). `P_LLM`: the language-model subset (section 6, cut by 9.6). `P_shift(f,m)`: the 12 test worlds moved to level `m` of family `f`, with the shift seeds (section 8.7) |
-| `IQM(a;P)` | `scipy.stats.trim_mean(x, 0.25)`, where `x` holds every `NS` value of arm `a` on `P` (for PPO, every training seed too) |
-| `Δ(a,b;P)` | `IQM(a;P) - IQM(b;P)`, both on the same pairs |
-| 95% interval | 2.5th to 97.5th percentile of the bootstrap distribution (section 7.2) |
-| adjusted interval, `k` comparisons | `100 * 0.025/k` to `100 * (1 - 0.025/k)` percentiles (Bonferroni) |
+| `NS̄(a,p)` | the arm's score on pair `p`. For PPO and other trained arms, the mean over their training seeds of `NS(a,k,w,s)`; for every other arm, `NS(a,w,s)` |
+| `d_p(a,b)` | the paired difference `NS̄(a,p) - NS̄(b,p)` |
+| `Δ̄(a,b;P)` | the mean of `d_p(a,b)` over the pairs in `P`. **The confirmatory statistic** (7.2) |
+| `IQM(a;P)` | `scipy.stats.trim_mean(x, 0.25)`, where `x` holds `NS̄(a,p)` for every pair in `P`. The per-arm summary; descriptive (7.3) |
+| `α` | the one-sided error rate of a confirmatory test: 0.025 divided by the number of comparisons `k` in its family (7.5) |
+| interval at `α` | the two-sided `1 - 2α` interval obtained by inverting the confirmatory test (7.2) |
 | `δ` | 0.05 NS units, the smallest difference of interest (section 7.6) |
 
 ## 1. Research questions and hypotheses
 
 | RQ (PLAN.md sec. 2) | Status in `docs/related_work.md` (T1.2) | Hypothesis |
 |---|---|---|
-| RQ1. How much of the naive-to-oracle gap do trained policies close, compared with prompted frontier language models and tuned OR heuristics? | Partly done. New only as the three-way comparison with matched, logged budgets in a joint pricing-and-ordering store | H1 (primary), H2 |
+| RQ1. How much of the naive-to-oracle gap do trained policies close, compared with prompted frontier language models and tuned OR heuristics? | Partly done. New only as the three-way comparison with logged budgets in a joint pricing-and-ordering store. Budgets are matched between the trained and classical arms; the language-model arms' smaller budget is stated (4.8) | H1 (primary), H2 |
 | RQ2. Does practice, or writing the policy as code, change the picture compared with prompting day by day? | **Done as worded** (shen2026vendingprograms, arXiv 2612.10154) | H3 |
 | RQ3. How does each arm's advantage change as the test simulator is shifted, and where is the break-even against the tuned heuristic? | Partly done. New as a graded sweep with per-level results that locates a break-even, with LLM arms | H4 |
 | RQ4 (stretch). Can a small open model, RL-fine-tuned in the simulator, beat its untrained self and larger prompted models? | Partly done | H5 |
 
 Each hypothesis states its claim, its comparisons, the pairs it uses, when it is supported and what
-counts against it. Support always means an interval that excludes zero in the stated direction.
+counts against it. Support always means a pre-registered test that rejects in the stated direction
+(7.2), which is the same as its interval at `α` excluding the null value on that side: zero, or `δ`
+for H4's condition 3.
 Support for a hypothesis does not rule out explanations other than the one it names; section 11.2
 lists the rivals and the check for each.
 
+### Scope of every confirmatory claim
+
+Every confirmatory claim is about **these frozen arms on these held-out test store-windows**:
+
+- of the same 50-item assortment, with item identity known to every arm (env_spec D-0047);
+- sharing the chain-wide elasticity estimates fitted on train stores (env_spec 5.2);
+- in the simulator the trained policy was trained in.
+
+The test worlds are new in store, window and the store-level demand draw, and in nothing else
+(section 11.2). A sentence about the training procedure, rather than the frozen policies, needs the
+training-seed rule of 7.2. No sentence claims anything about stores outside the test set: three test
+stores support no such interval (7.2).
+
 ### H1 (primary; RQ1): trained beats prompted
 
-- **Claim.** The trained policy (`ppo`) closes more of the naive-to-oracle gap than each prompted
-  language-model arm, on the test worlds.
-- **Comparisons.** `Δ(ppo, llm-X; P_LLM)` for every prompted arm `llm-X` that runs (two or three
+- **Claim.** The trained policy (`ppo`, its 10 frozen seeds averaged per pair) closes more of the
+  naive-to-oracle gap than each prompted language-model arm, on the test worlds.
+- **Comparisons.** `Δ̄(ppo, llm-X; P_LLM)` for every prompted arm `llm-X` that runs (two or three
   models, named at G1 under D-0006 and D-0015).
-- **Supported** if every 95% interval lies above zero. This is an intersection-union rule: H1 holds
-  only if it holds against each model, so no multiplicity adjustment is needed.
-- **Counts against.** An interval that includes zero (not supported against that model), or lies
-  below zero (that model is ahead of the trained policy, and the paper says so with the model ID and
-  date).
+- **Test.** The paired sign-flip test of 7.2, one-sided, at `α = 0.025` for each model.
+- **Supported** if the test rejects for every model. This is an intersection-union rule: H1 holds only
+  if it holds against each model, so no multiplicity adjustment is needed.
+- **Counts against.** A model for which the test does not reject (not supported against that model).
+  A model for which the opposite one-sided test rejects at 0.025 is ahead of the trained policy, and
+  the paper says so with the model ID and date.
 - **Why "each" and not "the best".** Choosing the best model after seeing test scores is a forking
   path. Requiring the trained policy to beat each model is the same claim, with no choice left.
-- **If the cost rule reaches its last cut** (9.6, step 6: six pairs per arm), H1 is reported as
-  descriptive only, and is labelled so wherever it appears.
+- **What it can detect.** Before any test run, T4.4 records H1's minimum detectable difference at the
+  cost step reached (7.8). The paper prints it next to H1, so that "not supported" is read against what
+  the design could have found.
+- **Budgets.** The prompted arms' tuning budget is smaller than PPO's. Section 4.8 states exactly
+  what is matched and what is not, and the paper prints that table next to H1.
 - Novelty: that prompted LLMs fall short of rules in store simulators is established (related_work,
   RQ1). H1 is new only as part of the three-way comparison.
 
 ### H2 (confirmatory; RQ1): trained beats tuned
 
 - **Claim.** `ppo` closes more of the gap than each tuned classical arm.
-- **Comparisons.** `Δ(ppo, heuristic; P_test)` and `Δ(ppo, pto; P_test)`. Adjusted intervals with
-  `k = 2`.
-- **Supported against an arm** if its adjusted interval lies above zero.
-- **Counts against.** An adjusted interval that includes zero: no difference established. One that
-  lies below zero: "the tuned `<arm>` beats the trained policy". That is a headline finding, reported
-  as section 13.2 prescribes, and it triggers the title rule (13.4).
-- **Practically equivalent** if the adjusted interval lies inside `(-δ, δ)`.
+- **Comparisons.** `Δ̄(ppo, heuristic; P_test)` (C2.1) and `Δ̄(ppo, pto; P_test)` (C2.2). `k = 2`,
+  so `α = 0.0125` per one-sided test.
+- **Supported against an arm** if the one-sided test "`ppo` ahead" rejects at `α`.
+- **Counts against.** If neither one-sided test rejects, no difference is established. If the test
+  "the classical arm ahead" rejects at `α`, then "the tuned `<arm>` beats the trained policy". That is
+  a headline finding, reported as section 13.2 prescribes, and it triggers the title rule (13.4).
+- **Practically equivalent** if both one-sided equivalence tests reject at `α` (7.6).
+- **C2.1 is also H4's nominal comparison** (8.4). It is computed once, here, and H4 reads its
+  classification.
 - Prior: none in favour of `ppo`. In gym-invmgmt a tuned stochastic programme beats every learned
   policy, and in StoreBench the RL-trained model stays below a rule checklist (related_work sec. 5,
   item 3). Both directions are findings.
@@ -83,10 +109,12 @@ lists the rivals and the check for each.
 ### H3 (confirmatory; RQ2 as PLAN.md words it): practice and policy-as-code
 
 - **Claim.** Practice and policy-as-code each improve a language model over day-by-day prompting.
-- **Comparisons**, all on `P_LLM`: `Δ(llm-A-practice, llm-A)`, `Δ(pac-A, llm-A)`, and
-  `Δ(pac-B, llm-B)` if pac-B runs. Adjusted intervals, `k` = the number of these that run (2 or 3).
-- **Supported** for a comparison if its adjusted interval lies above zero. **Counts against**: it
-  includes zero or lies below it.
+- **Comparisons**, all on `P_LLM`: `Δ̄(llm-A-practice, llm-A)`, `Δ̄(pac-A, llm-A)`, and
+  `Δ̄(pac-B, llm-B)` if pac-B runs. `k` = the number of these that run (2 or 3); `α = 0.025/k`.
+- **Supported** for a comparison if the one-sided "improves" test rejects at `α`. **Counts against**:
+  it does not reject, or the opposite test rejects.
+- **At six pairs** (cost step 6, 9.6), the smallest attainable p-value is 1/64, above `α`, so H3
+  cannot be supported. It is then reported as descriptive only, and labelled so.
 - **Novelty: answered.** RQ2 as worded has been done, in a vending business, by
   shen2026vendingprograms (arXiv 2612.10154; related_work, RQ2 section). There, practice lifts a cold
   agent, and whether a written program beats the same model playing live depends on the model that
@@ -102,27 +130,35 @@ lists the rivals and the check for each.
 
   The comparisons that would answer it are pre-registered now as secondary set S2 (section 7.5), so
   adopting it needs no new runs. If T1.7 adopts it before the freeze, S2 becomes confirmatory with
-  adjusted intervals (`k` = the number of S2 comparisons) and this section is edited accordingly. If
-  not, S2 stays secondary.
+  `α = 0.025/k`, `k` = the number of S2 comparisons, and this section is edited accordingly. If not,
+  S2 stays secondary.
 
 ### H4 (confirmatory; RQ3): the break-even under shift
 
 - **Unit.** A family-direction `(f,d)`: one shift family moved in one direction. There are nine in
-  H4 (section 8.1).
-- **Curve.** `A_j = Δ(ppo, heuristic; P_shift(f, m_j))` for `j = 0` (no shift) to the outermost level.
-  The reference arm is `heuristic`, as RQ3 words it. The same analysis against `pto` is secondary (S4).
+  H4 (section 8.1). `k = 9`, so `α = 0.025/9` per test.
+- **Curve.** `A_j = Δ̄(ppo, heuristic; P_shift(f, m_j))` for `j = 0` (no shift) to `J`, the
+  outermost level (8.4). The reference arm is `heuristic`, as RQ3 words it. The same analysis
+  against `pto` is secondary (S4).
 - **Supported for `(f,d)`** if all three hold:
-  1. the advantage exists without shift: the 95% interval of `A_0` lies above zero;
-  2. it declines: the slope of `A_j` on shift size (8.4) has an adjusted interval (`k = 9`) below
-     zero;
-  3. it reaches zero inside the range: the curve falls in category B (8.5).
-- **Counts against.**
-  - The slope interval includes zero or lies above it: the advantage did not decline.
-  - No crossing inside the range: category N, reported with the sentence fixed in 8.6.
-  - No advantage at zero shift: categories R or U. The break-even is then undefined, and the curve
-    and any reverse crossing are reported (8.5, 8.6).
-- **Summary.** The paper reports how many of the nine family-directions fall in each category. It
-  makes no claim that "H4 holds overall" beyond those counts.
+  1. **the advantage exists without shift:** H2 supports `ppo` against `heuristic` (C2.1). This is
+     the only nominal test; H4 has no second one (8.4);
+  2. **it declines:** the one-sided test that the per-pair slope is negative (8.4) rejects at `α`;
+  3. **it has fallen below the smallest difference of interest by the outermost level:** the
+     one-sided test that `A_J < δ` (8.4) rejects at `α`.
+
+  The three tests are an intersection-union block for each family-direction, so no adjustment is
+  made inside it. The `k = 9` adjustment covers the nine family-directions.
+- **Counts against**, for a family-direction:
+  - condition 1 fails: no advantage at zero shift, so the break-even is undefined; categories R or U
+    apply (8.5);
+  - condition 2 fails: the advantage did not decline;
+  - condition 3 fails: no break-even within the range (category N), reported with the sentence fixed
+    in 8.6.
+- **Locations are descriptive.** Where the point-estimate curve crosses zero (category B, 8.5) is an
+  estimate with an interval. It is never a condition for support.
+- **Summary.** The paper reports how many of the nine family-directions are supported, and how many
+  fall in each category. It makes no claim that "H4 holds overall" beyond those counts.
 - **Prior.** In pricing and inventory, a policy built on a moderately wrong model often loses little.
   The nearest retail precedent tested two levels per family and found no break-even (related_work,
   RQ3 section and sec. 5, item 4). "No break-even within the pre-registered range" is therefore a
@@ -134,9 +170,10 @@ lists the rivals and the check for each.
   the decision ID.
 - **Claim.** RL fine-tuning improves the small open model over its untrained self, and brings it above
   each prompted model.
-- **Comparisons**, on `P_LLM`: `Δ(sft-small, sft-base)`, and `Δ(sft-small, llm-X)` for each prompted
-  model (an intersection-union block, counted once). Adjusted intervals, `k = 2`.
-- **Supported** if both hold. **Counts against**: either interval includes zero or lies below it.
+- **Comparisons**, on `P_LLM`: `Δ̄(sft-small, sft-base)`, and `Δ̄(sft-small, llm-X)` for each prompted
+  model (an intersection-union block, counted once). `k = 2`, so `α = 0.0125`.
+- **Supported** if both reject. **Counts against**: either does not.
+- **At six pairs** it cannot be supported (smallest p-value 1/64), and it is reported as descriptive.
 - Disclosure: this tier is trained after the tier-1 and LLM test results exist (10.1). The paper says
   so next to every H5 number.
 
@@ -154,7 +191,8 @@ episodes (env_spec P01, P02).
 
 This protocol adopts the spec's decisions where they touch the experiment:
 
-- D-0031 (reward, truncation at day 180, no day index or episode length observed);
+- D-0031 as superseded by D-0046 (accounting, truncation at day 180, no day index or episode length
+  observed), D-0045 (margins tied to elasticities) and D-0047 (fixed SKU positions);
 - D-0032 option (c) (shifts change true values from the first prehistory day; section 8.3 explains why
   option (b) is not needed);
 - D-0033 (**no cash floor**; section 5.3);
@@ -235,6 +273,9 @@ The strata keep slow and intermittent sellers in the store, as a real grocery as
 top 50 sellers alone would be an easier store for every arm. If fewer than 50 items are eligible, all
 are used and the shortfall is a deviation (section 12).
 
+**Positions.** The 50 chosen items are sorted by `h(sku, item_id)`, and the `i`-th item is SKU
+position `i` in every world. env_spec fixes positions across worlds this way (section 10, D-0047).
+
 ### 3.5 Worlds
 
 A world is a store, a 180-day window and a parameter draw.
@@ -248,17 +289,28 @@ A world is a store, a 180-day window and a parameter draw.
 
 - **A parameter draw** is one draw from the calibration's stated uncertainty in that store-window's
   demand parameters (env_spec section 15.1, as T2.4 defines it), seeded from the world key as env_spec
-  section 13 says.
+  section 13 says. For elasticity, the draw is the ratio `r` that multiplies the clipped chain-wide
+  estimate (env_spec 5.2, step 4).
+- **What the draw reads.** It comes from T2.4's chosen model (one family, chosen by decision before
+  any world is built). The fits with and without suspect stockout days, and the own-item against
+  pooled estimates, do not enter the draw. They enter the calibration envelope of 8.2.
 - **Nominal operating parameters.** Costs, lead times, shelf lives and case packs (env_spec section
   15.3, T2.5) sit at their nominal values in every world outside the shift family. No world
   randomises them.
 - **The spread rule.** Train, dev and test worlds must vary each shift family less widely than the
   innermost shift level. Otherwise the transfer study would measure interpolation, not transfer
   (env_spec section 12). For each SKU, a draw's elasticity relative to its point estimate must lie
-  strictly inside `(3^(-1/3), 3^(1/3))`, and its demand level strictly inside `(2^(-1/3), 2^(1/3))`.
-  A draw outside these is redrawn, the number of redraws is recorded, and the paper says the nominal
-  worlds understate the calibration's uncertainty in that family by that much. The other three
-  families do not vary outside shift worlds.
+  strictly inside `(3^(-1/3), 3^(1/3))` (the ratio `r` of env_spec 5.2), and its demand level
+  strictly inside `(2^(-1/3), 2^(1/3))`.
+  How a draw lands inside these limits is env_spec's: one truncated inverse-CDF draw, with no redraw,
+  and `r = 1` for SKUs whose elasticity sits at an edge of the margin band (env_spec 5.2, D-0052).
+  The truncated probability mass per item is recorded. The paper says the nominal worlds understate
+  the calibration's uncertainty in that family by that much. The other three families do not vary
+  outside shift worlds.
+- **The limits are tied to the innermost shift levels.** env_spec D-0052 names raising them as its
+  lever if corners are too frequent. Raising them before G2 is a decision under this protocol, and it
+  must keep the limits strictly inside the innermost shift levels. Otherwise the shift grid widens
+  with them, by the same factor, under 8.2.
 - **The spread label.** Stores and windows also differ in level, and that heterogeneity is real.
   T2.6 therefore labels each shift level "inside" or "outside" the train-world spread. For elasticity
   and demand level, it compares the shifted test world's mean over SKUs of `log|β_i|` (or of
@@ -267,13 +319,28 @@ A world is a store, a 180-day window and a parameter draw.
 - **Leakage rules:**
   - L1. Parameters of train and dev worlds are estimated only from train-and-dev stores' data up to
     the last day of the dev window.
-  - L2. Parameters of test worlds may be estimated from test stores' data up to day `T`. They are used
-    only to generate test and shift worlds.
+  - L2. **Chain-wide quantities** are estimated only from train-and-dev stores' data, as L1 says, and
+    apply to every world, test worlds included, as env_spec defines them. These are the elasticity
+    point estimate (env_spec 5.2, step 1), the price bounds (P19, P20) and the case-pack statistic
+    (P22). **Item-store quantities of test worlds** (level, trend, seasonal, weekday, event and SNAP
+    effects, dispersion) may be estimated from test stores' own data up to day `T`. They are used only
+    to build test and shift worlds. Any pooling inside such a fit stays within the test stores. **No
+    test-store data enters a chain-wide quantity or a train or dev parameter.** The consequence for
+    what "held out" means is stated in 11.2.
   - L3. No training run, tuning loop, prompt, practice episode or policy file reads test-store data,
     test-window data, or a test-world or shift-world configuration.
   - L4. The reserve store is not used at all (3.6).
-- T2.6's unit test proves that test and shift worlds share no store-window and no parameter draw
-  with train and dev worlds. Test and shift configurations are sealed at G2.
+- **The split test (T2.6)** is a unit test over the world configurations and the calibration run's
+  recorded inputs. It asserts that:
+  1. test and shift worlds share no store-window and no parameter draw with train and dev worlds;
+  2. the dev window and every train window are disjoint, and every window keeps the gaps of 3.3;
+  3. the reserve store appears in no world and in no calibration input;
+  4. every train and dev parameter, and every chain-wide quantity, was fitted only on train-and-dev
+     stores' rows dated on or before the last dev day (L1, L2);
+  5. the SKU rule (3.4) read no sales row of a test store or of the reserve store;
+  6. no draw lies outside the spread rule's limits.
+
+  Test and shift configurations are sealed at G2.
 
 ### 3.6 The reserve store
 
@@ -292,19 +359,24 @@ stretch tier.
 | Arm | What it is | Tuning budget on dev | Training or inner budget | Test campaign and pairs | Test episodes |
 |---|---|---|---|---|---|
 | `naive` | list price every day; one-for-one replenishment in whole cases (4.5) | 0 | 0 | `tier1-v1`, `P_test` | 120 |
-| `heuristic` | per-SKU base-stock or (s,S) with newsvendor critical ratios that include spoilage, plus a markdown and price rule (T3.1) | 30 attempts | at most `E` store-days per attempt, train worlds only | `tier1-v1`, `P_test` | 120 |
+| `heuristic` | per-SKU base-stock or (s,S) with newsvendor critical ratios that include spoilage, plus a price rule. The price rule can hold any allowed grid level as a static per-SKU price, as well as markdowns (T3.1; env_spec 5.2) | 30 attempts | at most `E` store-days per attempt, train worlds only | `tier1-v1`, `P_test` | 120 |
 | `pto` | online demand estimate feeding a certainty-equivalent rolling plan (T3.2) | 30 attempts | at most `E` store-days per attempt, train worlds only | `tier1-v1`, `P_test` | 120 |
-| `ppo` | single-file PPO, shared per-SKU policy (T3.4) | 30 attempts | `E` store-days per training run, train worlds only | `tier1-v1`, `P_test`, `K` seeds | 120 `K` |
+| `ppo` | single-file PPO, shared per-SKU policy (T3.4) | 30 attempts | `E` store-days per training run, train worlds only | `tier1-v1`, `P_test`, 10 seeds | 1,200 |
 | `pac-A` (`pac-B`) | model A (B) writes `agents/pac/policy.py` in a scripted loop (9.8); no model calls at test | 30 iterations | none | `tier1-v1`, `P_test` | 120 each |
 | `llm-A`, `llm-B` (`llm-C`) | prompted model, one call per simulated day (9.3) | baseline plus 8 attempts | none | `llm-v1`, `P_LLM` | `|P_LLM|` each |
 | `llm-A-practice` | `llm-A`'s frozen prompt plus a playbook written over 6 practice episodes (9.7) | 0 | 6 dev practice episodes | `llm-v1`, `P_LLM` | `|P_LLM|` |
 | `sft-small`, `sft-base` (stretch) | an open model of 8B parameters or fewer, LoRA with GRPO (T5.1), and its untrained base | at most 8 dev configurations (4.6) | GPU spend within the cap | `sft-v1`, `P_LLM` | `|P_LLM|` each |
-| `oracle` | model-oracle (T3.3): knows the world's true parameters, not the future noise | none | none | `tier1-v1`, `P_test` | 120 |
-| `hindsight` | hindsight relaxation (T3.3): knows the episode's demand noise | none | none | `tier1-v1`, `P_test` | 120 |
+| `oracle` | the model-oracle (T3.3): a reference policy that knows the world's true parameters, the day and the horizon, but not the future shocks. Not a bound on full-size worlds (4.5) | none | none | `tier1-v1`, `P_test` | 120 |
+| `hindsight` | the hindsight bound (T3.3): knows the episode's shocks; its reported value is the solver's proven bound (4.5) | none | none | `tier1-v1`, `P_test` | 120 |
 | `ppo-ref` | the frozen PPO configuration retrained inside a shifted family (8.8) | 0 | `E` store-days per run | `shift-v1` | section 8.8 |
 
 Arms in parentheses run only if the cost rule (9.6) keeps them and, for `llm-C` and `pac-B`, if Hari
-names enough models at G1. The PPO training seeds `K` follow the rule in section 6.
+names enough models at G1.
+
+**Campaigns and the test seal.** A retry under 10.4 is another run inside the same campaign. The
+harness counts test-world campaigns per arm, not runs (`tools/harness.py`, the official-run check and
+check C14). Shift worlds are a separate world family (`--worlds shift`), outside the test-world count.
+Both are therefore within the one-campaign rule.
 
 ### 4.2 Tuning attempts
 
@@ -316,21 +388,36 @@ A tuning attempt is one registered `tune` run in a `lab-autoresearch` loop.
   during the loops. It plays the 6 dev worlds with dev seeds 1000 to 1004, full length (30 episodes).
   Its metric is the mean NS over those episodes, using naive and oracle runs on the same dev pairs.
   Language-model arms use the evaluator in 9.5.
-- **The noise band** `b` is measured before attempt 1. Attempt 0 is scored three times, with dev
-  seeds 1000-1004, 1005-1009 and 1010-1014, and `b` is the largest minus the smallest of the three
-  scores. For `ppo` the three scores are training seeds 0, 1 and 2 (the pilot, T3.5), each evaluated
-  on seeds 1000-1004.
-- **Keep rule.** Attempt `i` is kept if and only if its score exceeds the kept version's score by more
-  than `b`. Otherwise it is reverted. The first kept version is attempt 0, scored on seeds 1000-1004.
+- **The keep rule** compares attempt `i` with the version currently kept, on the evaluator's own
+  pairs. Let `d_e` be the paired difference in NS on evaluator episode `e`, and `m_i` the mean of the
+  `d_e`. Attempt `i` is kept if and only if `m_i > c`, where `c` is the noise threshold for that arm:
+
+  | Arm | `c` | Why |
+  |---|---|---|
+  | `heuristic`, `pto`, `pac` | `2 · sd(d_e) / √30`, from the attempt's own 30 paired differences | the comparison is paired on the same shocks. What can mislead is an improvement specific to these 30 episodes, and its standard error is on exactly this scale |
+  | `ppo` | `2 · sqrt( sd(d_e)² / 30 + 2 σ̂²_train )`, where `σ̂²_train` is the sample variance of the three pilot seeds' dev scores (T3.5) | two training runs differ by training noise even with the same seed and a small change; `2σ²_train` is the variance of that difference |
+  | `llm-*` prompts | 0 | 9.5 |
+
+  A classical arm whose inner fitting uses randomness fixes the fitting seed at 0 for every attempt.
+  It then also adds `2 σ̂²_fit`, from three fits of attempt 0 with fitting seeds 0, 1 and 2, exactly as
+  PPO adds its training term.
+
+  This replaces the noise band of the `lab-autoresearch` skill for this experiment. The skill's band
+  was the range of three evaluations on different seed sets, which is not on the scale of the paired
+  comparison it gates.
 - **The full budget is used.** An arm stops before `N` only if:
   1. three attempts in a row crash for the same reason; or
-  2. a dev score is above 1, or one attempt improves on the kept score by more than 0.25.
+  2. the score looks implausible: a dev score above 1, an improvement of more than 0.25 over the kept
+     score in one attempt, or `NS_h` above 0.95 on any dev pair.
 
   The second case triggers a red-team audit, not a discard. The loop resumes with the remaining
   attempts once the audit closes; a simulator bug found by the audit is handled under 10.6.
 - A crash counts as an attempt. Unused attempts are reported.
 - A tuning attempt may change only the arm's editable file. It never changes the evaluator, the world
-  sets, `E` or the noise band.
+  sets, `E` or the keep rule.
+- **Development before attempt 0.** Every run an arm's author makes on train or dev worlds before
+  attempt 0 (kinds `smoke` and `dev`) is a registered run. The budgets table (13.1) reports their
+  count and store-days by kind, next to the tuning attempts.
 
 ### 4.3 Equal simulator budgets, and PPO specifics
 
@@ -341,20 +428,34 @@ A tuning attempt is one registered `tune` run in a `lab-autoresearch` loop.
   configuration finishes within 8 hours on the machine recorded in the T3.5 decision, rounded down to
   a multiple of 10,000 store-days. Thirty sequential attempts then fit in 10 days.
 - **Flatness.** During training, dev NS is evaluated at 20 evenly spaced checkpoints on seeds
-  1000-1004. A seed's curve is flat if the mean of its last 5 checkpoints minus the mean of the 5
-  before them is smaller than PPO's noise band. If any of the three pilot seeds is not flat at `E`,
-  `E` is doubled once, without a further check. The paper calls PPO "converged" only if every final
-  seed is flat.
+  1000-1004. Let `Δ_flat` be the mean of a seed's last 5 checkpoints minus the mean of the 5 before
+  them.
+  - The curve is **flat** if `|Δ_flat| < δ/2`. It is **not flat (rising)** if `Δ_flat >= δ/2`, and
+    **not flat (falling)** if `Δ_flat <= -δ/2`.
+  - **Why `δ/2`.** The threshold is about the curve's own drift. A curve that moves less than half
+    the smallest difference of interest over the last quarter of training cannot change any
+    comparison's practical conclusion by continuing. The between-seed range is a different quantity,
+    and it was the wrong scale for this.
+  - If any of the three pilot seeds is **not flat (rising)** at `E`, `E` is doubled once, without a
+    further check. A falling seed does not change `E`: more training does not cure a collapse. It is
+    reported as an instability.
+  - The paper calls PPO "converged" only if all 10 final seeds are flat. Otherwise it says how many
+    were rising, flat and falling.
 - **Parity.** `heuristic` and `pto` may use up to `E` store-days per attempt on train worlds for their
-  own parameter fitting, and record the count in `result.json` as `store_days_used`. Dev worlds reach
-  any arm only through the evaluator.
+  own parameter fitting, and record the count in `result.json` as `store_days_used`. That fitting goes
+  through env_spec's arm view (14.5): observations and rewards only, no episode record and no
+  privileged channel, exactly as PPO trains. Dev worlds reach any arm only through the evaluator.
 - **PPO training:**
   - train worlds only, with no extra parameter draws and no shifted parameters. A policy trained with
     domain randomisation would be a different study;
+  - the policy is feed-forward over the current observation, unless a kept tuning attempt makes it
+    recurrent. The frozen configuration records which, and 4.8 reports it;
   - tuning attempts use training seed 0;
-  - the final policy is the frozen configuration trained with seeds 100 to `100+K-1` at budget `E`.
-    These seeds are new, so the final policy carries no selection on the tuning seed's luck;
-  - the frozen arm is all `K` final checkpoints, as they stand at the end of training. There is no
+  - **the final policy is the frozen configuration trained with seeds 100 to 109 (`K` = 10)** at
+    budget `E`. These seeds are new, so the final policy carries no selection on the tuning seed's
+    luck. `K` is fixed rather than set by a rule: a standard deviation from three pilot seeds is too
+    imprecise to decide it, and the attempt-0 configuration it would read is not the tuned one;
+  - the frozen arm is all 10 final checkpoints, as they stand at the end of training. There is no
     checkpoint selection and no early stopping;
   - at evaluation the policy takes its deterministic action (the mode), unless a kept tuning attempt
     changed this. The frozen configuration records which.
@@ -375,10 +476,18 @@ tuning, the cost rule, practice and policy-as-code.
   - capacity clipping applies as for every arm.
 
   The arm is deterministic and has no tuning.
-- **`oracle`** and **`hindsight`** are built in T3.3, each with a written argument for what it bounds
-  and a brute-force check on tiny instances. They reach the true parameters, and for `hindsight` the
-  shocks, only through env_spec's privileged channel (section 14.4). `hindsight` is a valid upper
-  bound for any policy that does not see the future. An arm above it on any pair is a bug (10.6).
+- **`oracle`** is a reference policy, not a bound. It knows the world's true parameters, the day and
+  the horizon, but not the shocks (env_spec 14.4). On full-size worlds its dynamic programme cannot be
+  solved exactly, so it is a strong planner with privileged knowledge. It is an upper bound in
+  expectation only on T3.3's small instances, where it is solved exactly. The paper never calls its
+  value a bound.
+- **`hindsight`** is an upper bound on every arm's profit on the same pair. Its reported value must be
+  the solver's proven bound (env_spec 14.4): the proven optimum, or a dual bound. An incumbent
+  solution without a proven bound is not reported as `hindsight`. An arm above it on any pair is a bug
+  (10.6).
+- Both reach the true parameters, and for `hindsight` the shocks, only through env_spec's privileged
+  channel. Each has a written argument for what it is, and a brute-force check on tiny instances
+  (T3.3).
 
 ### 4.6 The stretch tier's budget
 
@@ -387,6 +496,81 @@ The T5.1 design memo fixes, before any GPU run: the base model; the number of tr
 by dev score only). Spend stays within the GPU cap (D-0005). The memo is frozen with
 `arm:sft-small`. Evaluation uses `P_LLM`, the context policy in 9.3 and the fallbacks in 9.4, through
 the same harness as the prompted arms.
+
+### 4.7 A fresh arm for every episode
+
+Every world's pairs share that world's parameter draw. An arm that carried anything from one test
+episode to the next could learn a test world's true parameters from its earlier episodes on it. The
+same carry-over would also break the independence of pairs that the confirmatory test assumes (7.2).
+
+- **The rule.** Every episode, in every kind of run, starts from the arm's frozen files, loaded afresh
+  in a new operating-system process. No object, module-level variable, file, cache or connection
+  passes from one episode to another. The arm's process may write only to a temporary directory that
+  is deleted when the episode ends.
+- **For each kind of arm:**
+  - learned weights are read-only;
+  - within-episode state, such as `pto`'s online estimate, a heuristic's counters or policy-as-code
+    variables, starts empty each episode;
+  - language-model notes start empty (9.3), and no conversation, cached reply or provider-side session
+    carries over (D-0015 turns off prompt retention).
+- **The check.** The episode runner (`experiments/evaluate.py`) has an order-invariance test, written
+  by test-engineer before the runner, test-first:
+  - for each arm without model calls, run one dev world's episodes in two different orders;
+  - compare each episode's record hash between the two orders. They must match exactly;
+  - a static check confirms that the runner starts a new process for each episode.
+
+  The test passing is a precondition of T3.6, T3.7 and T4.7.
+- **No end-game.** The episode length and the day index are not observation fields (env_spec 11,
+  item 5, D-0046). But the calendar date is observable (D-0053), and on train worlds it reveals the
+  window's days remaining. Therefore:
+  - no arm's design or state may use a count of days since reset to change behaviour near the end;
+  - no arm's designer may key behaviour to the calendar dates on which train windows end;
+  - T3.9 runs both checks of D-0053. It compares each arm's last 14 days with its mid-episode actions,
+    and its actions on train-window end dates with the same dates in other years. Any difference is
+    reported as a finding.
+
+### 4.8 What is and is not matched for H1 and H2
+
+The paper prints this table next to H1 and H2, with the realised numbers filled in from the ledger.
+
+| | `heuristic`, `pto` | `ppo` | `pac-A` | `llm-*` prompted | `llm-A-practice` |
+|---|---|---|---|---|---|
+| Tuning attempts | 30 | 30 | 30 iterations | 8, plus the baseline | 0 (6 practice episodes) |
+| Dev episodes per attempt | 30 | 30 | 30 | 2 (1 after cut 5) | none |
+| Keep rule | paired, `2·SE` | paired, `2·SE` plus training noise | paired, `2·SE` | any paired improvement (`c` = 0) | none |
+| Simulator use for fitting | at most `E` store-days per attempt | `E` store-days per attempt | none | none | none |
+| What the designer may know | env_spec in full, including the demand model's form (5.1) | the same | the same, through its prompt | the same, through its prompt | the same |
+| Observation at test | env_spec 10 | the same | the same | the same, as text | the same, as text |
+| Within-episode memory | its own state, reset each episode | none beyond the observation, unless recurrent (4.3) | its own state, reset each episode | notes, at most 2,000 tokens | notes, plus the frozen playbook |
+
+- **Matched:**
+  - dev worlds only, with the same NS metric;
+  - every arm frozen before any test run;
+  - the same observation, through the same arm view;
+  - the same designer knowledge (below);
+  - the same test pairs for every comparison.
+- **Not matched, by design and for cost:**
+  - the prompted models get 8 attempts against 30, and each attempt sees 2 dev episodes against 30;
+  - the prompted models do not fit anything inside the simulator.
+
+  The keep rule's `c` = 0 for prompts is the counterweight. With 2 episodes, no noise threshold could
+  pass a real prompt improvement, and a threshold that keeps nothing would leave the primary
+  comparison facing an untuned prompt. Keeping any paired improvement risks keeping noise, but it
+  cannot sandbag the prompted arm.
+- **Designer knowledge.** Every arm's designer may use all of `docs/env_spec.md`, including the form of
+  the demand model in section 5.1, but no world's true parameter values and nothing about test or
+  shift worlds. The authors of `heuristic` and `pto` build that form into their code. The authors of
+  the language-model prompts, the practice reflection prompt and the policy-as-code instruction may
+  therefore state the same form in their prompts, without coefficients. That keeps the language-model
+  arms from being the only ones denied knowledge their competitors' designers have. env_spec's rules
+  text (14.2) is unchanged; what it may say is the spec's. The prompt is the arm's own design, like
+  the heuristic's code.
+- **Reported per language-model arm, next to H1:**
+  - attempts used and attempts kept;
+  - `n_e`;
+  - every attempt's dev score;
+  - the cost step reached (9.6);
+  - H1's minimum detectable difference (7.8).
 
 ## 5. What a run writes, and the metrics
 
@@ -399,9 +583,9 @@ episode. The field names below are binding. Each value is an aggregate of env_sp
 | Group | Fields |
 |---|---|
 | identity | `arm`, `run_id`, `campaign`, `world_id`, `world_family` (train, dev, test or shift), `shift_family` and `shift_level` (null if not shifted), `eval_seed`, `train_seed` (null unless the arm is trained), `privileged` (true only for `oracle` and `hindsight`) |
-| outcome | `days_run` (always 180), `profit` (`J`, the sum of env_spec's daily reward), `revenue`, `cogs` (unit cost of units sold), `spoilage_cost`, `holding_cost`, `order_cost`. The code asserts that `profit` = `revenue` - `cogs` - `spoilage_cost` - `holding_cost` - `order_cost`, and that the cash identity of env_spec section 7 holds |
-| operations | `demand_units` (true demand), `sales_units`, `lost_units`, `sku_days`, `stockout_sku_days` (SKU-days with `lost_units > 0`), `received_units` (day-0 on-hand plus arrivals), `spoiled_units`, `price_change_sku_days` (SKU-days whose price index differs from the day before; day 0 is compared with the prehistory's list price), `peak_stock_value` and `mean_stock_value` (end-of-day on-hand at true unit cost, summed over SKUs; the maximum and the mean over days) |
-| validity | `price_clips`, `order_clips` (SKU-days clipped, env_spec section 6), `fallback_days_parse`, `fallback_days_refusal`, `fallback_days_transport`, `fallback_days_exception`, `fallback_sku_fields` (section 9.4), `notes_truncations` |
+| outcome | `days_run` (always 180), `pricing_regime` (free or constrained, env_spec P47), `profit` (`J`), `revenue`, `cogs`, `spoilage_cost`, `disposal_cost`, `holding_cost`, `order_cost`, `lost_sales_penalty`, `terminal_adjustment`, `purchase_cost`, each as env_spec 14.3 defines it. The code asserts env_spec 14.3's profit identity, cash identity and the link between them |
+| operations | `demand_units` (true demand, capped as env_spec 5.2 says), `sales_units`, `lost_units`, `sku_days`, `stockout_sku_days` (SKU-days with `lost_units > 0`), `received_units`, `spoiled_units`, `price_change_sku_days` (SKU-days whose price index differs from the day before; day 0 is compared with the prehistory's list price), `above_list_sku_days` (SKU-days priced above list), `median_sku_price_changes_per_week` (each SKU's price-change days divided by its weeks, then the median over SKUs), `peak_stock_value` and `mean_stock_value` (end-of-day on-hand at true unit cost, summed over SKUs; the maximum and the mean over days) |
+| validity | `price_clips`, `order_clips` (SKU-days clipped, env_spec section 6), `fallback_days_parse`, `fallback_days_refusal`, `fallback_days_timeout`, `fallback_days_transport`, `fallback_days_exception`, `fallback_sku_fields` (section 9.4), `notes_truncations` |
 | model calls | `api_calls`, `input_tokens`, `output_tokens`, `cost_usd`, `served_model_mismatches` (arms that call a model) |
 
 - Each official run also writes one trajectory per episode under `trajectories/` (or `blobs/` if
@@ -412,8 +596,9 @@ episode. The field names below are binding. Each value is an aggregate of env_sp
 
 ### 5.2 The primary metric
 
-The primary metric is `NS` (section 0), normalised by `oracle` (5.4), aggregated as the IQM. Every
-other metric is secondary and is labelled so.
+The primary metric is `NS` (section 0), normalised by `oracle` (5.4). Confirmatory comparisons use the
+mean paired difference `Δ̄` (7.2). Each arm is summarised by its IQM over pairs (7.3), which is
+descriptive. Every other metric is secondary and is labelled so.
 
 ### 5.3 No cash floor; episodes do not end early
 
@@ -426,7 +611,7 @@ other metric is secondary and is labelled so.
 - **The working-capital concern** that a floor would address (env_spec section 17, L18) is reported instead,
   through `peak_stock_value` and `mean_stock_value` per arm.
 - Adopting a floor after the freeze is an amendment (section 12).
-- Stock left at day 180 is worth its unit cost, as env_spec's reward defines it (D-0031), for every
+- Stock left at day 180 is worth its unit cost, as env_spec's accounting defines it (D-0046, P46), for every
   arm alike.
 
 ### 5.4 The normaliser
@@ -437,20 +622,37 @@ other metric is secondary and is labelled so.
   T3.3 is blocked, and the choice becomes an amendment (section 12) before any official run.
 - This rule reads only T3.3's validity checks, never an arm's score. T3.3 records the outcome as a
   decision.
-- The other bound is reported in every table as a secondary metric:
+- **The model-oracle is a reference, not a bound** (4.5). NS = 1 means "as good as a planner that
+  knows the true parameters". NS above 1 is possible without any bug.
+- **Once fixed, the normaliser never changes.** If the model-oracle turns out to be beaten on many dev
+  or test pairs, that is reported as a finding about the anchor, with `NS_h` beside it. Changing the
+  normaliser at that point would read arm scores, which this rule forbids.
+- The hindsight bound is reported in every table as a secondary metric:
   `NS_h = (J - J_naive) / (J_hindsight - J_naive)`.
 - **`D(w,s) <= 0`:** NS is undefined on that pair for every arm. The pair leaves every NS analysis; it
   stays in the raw-profit analyses; it is listed and counted.
-- **NS above 1 or below 0** is kept as it is. NS above 1 against the model-oracle is reported and
-  examined in T3.9. `NS_h` above 1, which means an arm beat the hindsight bound, is a bug (10.6).
+- **Small gaps.** Every pair with `D(w,s)` below 0.1 times the median of `D` over that world's seeds
+  is listed with its NS values. It stays in every analysis, and the per-world normalisation of S5
+  shows its influence.
+- **NS above 1 or below 0** is kept as it is. NS above 1 is reported and examined in T3.9. `NS_h`
+  above 1, which means an arm beat the hindsight bound, is a bug (10.6).
 
 ### 5.5 Secondary metrics
 
-Each is computed per episode, then summarised per arm by IQM and mean with the bootstrap of 7.2:
+Each is computed per episode, then summarised per arm by IQM and mean with the descriptive bootstrap
+of 7.3:
 
 - raw profit `J`; `NS_h`; mean and median NS;
 - fill rate `sales_units / demand_units`; stockout share `stockout_sku_days / sku_days`; spoilage share
   `spoiled_units / received_units`; price changes per SKU-week `price_change_sku_days / (sku_days / 7)`;
+- **the price-plausibility label.** An episode is labelled "price path implausible for a store" if
+  either of these holds:
+  - the median SKU changes price on more than 2 days per SKU-week;
+  - the share `above_list_sku_days / sku_days` exceeds 0.25.
+
+  Each arm reports the share of its episodes with the label. The thresholds are a judgement, made
+  before any data and proposed with prof-or (env_spec D-0049). The constrained-regime rerun (S8,
+  7.5) shows how much of each arm's score depends on such paths;
 - `peak_stock_value` and `mean_stock_value`;
 - clip counts `price_clips` and `order_clips`, for every arm;
 - for arms that call a model: fallback counts by type, served-model mismatches, `api_calls`, tokens and
@@ -462,26 +664,16 @@ Each is computed per episode, then summarised per arm by IQM and mean with the b
 
 | What | Seeds | Why |
 |---|---|---|
-| Test evaluation, arms without model calls | 0 to 9 on each test world (120 pairs) | CPU cost is small, but between-world variation over 12 worlds dominates the two-level interval, so more seeds buy little. Ten keeps the oracle and hindsight runs over 28 shift levels feasible |
-| PPO final training seeds `K` | 100 to `100+K-1` | rule below |
-| PPO tuning; pilot | 0; 0, 1, 2 | tuning uses one fixed seed so that attempts differ only in their change; the pilot gives the noise band and `K` |
+| Test evaluation, arms without model calls | 0 to 9 on each test world (120 pairs) | CPU cost is small, and the confirmatory test (7.2) treats pairs as its units, so 120 pairs give H2 and H4 their precision. Ten keeps the oracle and hindsight runs over 28 shift levels feasible |
+| PPO final training seeds | 100 to 109 (`K` = 10, fixed) | 4.3 |
+| PPO tuning; pilot | 0; 0, 1, 2 | tuning uses one fixed seed so that attempts differ only in their change; the pilot gives `σ̂²_train` for the keep rule (4.2) and the flatness check of `E` (4.3) |
 | `ppo-ref` | 200, 201, 202 | secondary (8.8) |
-| Dev evaluator; noise band | 1000-1004; 1005-1009 and 1010-1014 | section 4.2 |
-| LLM dev evaluator; its noise band | 1000; 1005, 1010 | section 9.5 |
+| Dev evaluator | 1000-1004 | section 4.2 |
+| Fitting seeds of a stochastic classical arm | 0 for attempts; 0, 1, 2 for its `σ̂²_fit` | section 4.2 |
+| LLM dev evaluator | 1000 | section 9.5 |
 | Practice episodes | 1020 | section 9.7 |
 | `P_LLM` | seeds {0, 1} on 12 or 6 worlds, or {0} on 6 worlds | cost rule, 9.6 |
-| Shift study | 0 to 9, or 0 to 4 under the compute rule | section 8.7 |
-
-**The rule for `K`.** Let `σ` be the sample standard deviation (ddof 1) of the three pilot seeds' dev
-scores (mean NS on seeds 1000-1004 at budget `E`). Then `K = 5` if `σ <= 0.05`, and `K = 10`
-otherwise.
-
-- The rule is applied once, at T3.5, recorded as a decision before any test run, and never revised.
-- The threshold is `δ`. At `σ = δ`, the training-seed part of a 95% half-width is about
-  `1.96σ/√5 ≈ 0.88δ` with five seeds, and `≈ 0.62δ` with ten.
-- A standard deviation from three seeds is imprecise, and may well understate `σ`. The rule is crude.
-  It is fixed so that it cannot be tuned. Every seed is resampled in the bootstrap (7.2), so a larger
-  true spread widens the intervals rather than hiding.
+| Shift study | 0 to 9, or 0 to 4 under the compute rule; the same set at every level, `j = 0` included | section 8.7 |
 
 **`P_LLM`.** For each test store and each test window, take the one of its two worlds (draws) with the
 smaller `h(llm-subset, world_id)`. That gives six worlds: two per store, one per window per store. T2.12
@@ -503,62 +695,124 @@ Every seed that runs is reported. No seed is replaced, dropped or added.
   A mismatch is reported, never silently fixed.
 - **Missing episodes.** A missing episode of arm `a` on pair `(w,s)` drops that pair from comparisons
   that involve `a`, and from `a`'s own IQM. Paired comparisons use the pairs both arms have. For PPO,
-  the training seeds that do have the pair are used.
+  `NS̄` uses the training seeds that do have the pair. Every confirmatory comparison with a missing
+  pair is also reported twice more (S5): once with the missing episode scored as NS = 0, the naive
+  anchor, and once with the arm's lowest NS on that pair set.
+- **Retried episodes.** The retry's result is used. The first attempt's NS, where one exists, is
+  listed next to it.
 
-### 7.2 The bootstrap
+### 7.2 The confirmatory test
 
-`B` = 20,000 resamples, drawn with `numpy.random.default_rng(20261223)` in the environment pinned by
-`uv.lock`. Percentile intervals use `numpy.quantile` with its default (linear) method.
+Every confirmatory comparison (7.5) is decided by one test, the same for every family.
 
-- **Stratified (the main one; inference conditional on the test worlds).** In each resample:
-  1. for each world, draw as many seeds as it has, with replacement, from that world's seeds;
-  2. draw `K` training seeds with replacement from the `K` (one draw per resample, applied to every
-     world and level);
-  3. apply the same draws to every arm, and in the transfer study to every shift level, since levels
-     share base worlds and seeds;
-  4. recompute the statistic.
-- **Two-level.** As the stratified bootstrap, but first draw worlds with replacement from the world
-  set in use (12, or the worlds of `P_LLM`).
-- **Which one decides.** Confirmatory decisions use the stratified bootstrap: the claims are about
-  these test worlds. A sentence that generalises beyond them ("on worlds like these") is allowed only
-  if the two-level interval gives the same classification.
-- With two seeds per world, as in `P_LLM`, within-world resampling is coarse. The two-level interval
-  is always printed next to it, and the paper says so.
+**The statistic.** For arms `a` and `b` on `n` pairs, `d_p = NS̄(a,p) - NS̄(b,p)`. The statistic is
+the studentised mean `t = Δ̄ / (sd(d) / √n)`, with `sd` computed with ddof 1. If `sd(d)` is 0, the
+statistic is `Δ̄` itself.
 
-### 7.3 Per arm
+**The reference distribution: sign flips.** For a vector `ε` of signs, one per pair, `t(ε)` is the
+statistic computed on the values `ε_p · d_p`.
 
-- IQM of NS with 95% intervals from both bootstraps; mean and median.
-- A performance profile: the share of runs with NS at or above `τ`, for `τ` on a 0.01 grid across the
-  observed range, with 95% bands from the stratified bootstrap.
-- A per-world table: every arm on every test world, with IQM NS, mean NS, mean raw profit and the
-  number of episodes.
+- **Exact** when `n <= 16`: all `2^n` sign vectors are used, and the one-sided p-value for "`a`
+  ahead" is the share of them with `t(ε) >= t`.
+- **Monte Carlo** when `n > 16`: 100,000 sign vectors, drawn with
+  `numpy.random.default_rng(20261223)`, and `p = (1 + #{t(ε) >= t}) / (1 + 100,000)`.
+- The opposite direction uses `t(ε) <= t`. The equivalence tests use `d_p - δ` and `d_p + δ` (7.6).
+
+**The interval at `α`** is the set of shifts `θ` for which neither one-sided test on `d_p - θ`
+rejects at `α`. `θ` runs on a grid of step 0.001 NS from `min(d) - 0.1` to `max(d) + 0.1`, with the
+same sign vectors at every `θ`. The interval is reported as the smallest and largest `θ` in that set.
+The decision is always the test at `θ = 0`, never a reading of the interval.
+
+**Why this test** (prof-stats B1).
+
+- **The null.** Conditional on the test worlds and the frozen arms, each pair's paired difference is
+  symmetric about zero, and pairs are independent. Pairs are independent given those because of three
+  rules:
+  - each pair's shocks come from its own seed stream (env_spec 13);
+  - each language-model episode samples its replies independently;
+  - section 4.7 forbids any carry-over between episodes.
+- **Exact error rate.** Under that null every sign vector is as likely as the observed one, so
+  `P(p <= α) <= α` exactly. This holds for any number of pairs and any number of seeds per world,
+  including one. The bootstrap's coverage at one or two seeds per world, which prof-stats showed to
+  be about 83% at two, no longer enters any decision.
+- **If the differences are asymmetric but have mean zero,** the studentised statistic keeps the test
+  valid as the number of pairs grows. With 12 to 24 pairs that is approximate, and the paper says so.
+- **The smallest attainable p-value** at `n` pairs is `1/2^n`. At 6 pairs that is 1/64 = 0.016: below
+  H1's 0.025, above the 0.0125 of H3 and H5. This is why 1.1 makes H3 and H5 descriptive at six pairs.
+
+**Training seeds.**
+
+- `NS̄(ppo,p)` averages the 10 frozen seeds. The test is therefore conditional on those 10 policies,
+  and its claim is about the policies the paper releases.
+- **A sentence about the training procedure** ("training in the simulator yields policies that...")
+  needs a second condition. For each seed `k`, let `T_k` be the mean over pairs of
+  `NS(ppo,k,p) - NS̄(b,p)`. The Student-t interval at `α` over the 10 values `T_k` (9 degrees of
+  freedom) must also exclude zero on the same side.
+- The 10 values `T_k` and each seed's IQM are always reported next to every comparison that involves
+  PPO.
+
+**Monte Carlo error** (prof-stats m3). When `n > 16`, the test is rerun with
+`numpy.random.default_rng(20261224)`. Seed 20261223 decides. A classification that differs under the
+second seed is reported as "Monte Carlo-unstable", with both p-values.
+
+**No claim beyond the test stores** (prof-stats M2). The 12 test worlds are 3 stores x 2 windows x 2
+draws, clustered by store and by store-window. An interval for stores outside the test set would rest
+on 3 stores, and no such interval would be credible. The two-level bootstrap of v1 is therefore
+dropped. The paper makes no claim about unseen stores, and shows the per-store breakdown (7.3)
+instead.
+
+### 7.3 Descriptive summaries
+
+These describe; they decide nothing.
+
+- **The bootstrap.** `B` = 20,000 stratified resamples, with `numpy.random.default_rng(20261223)` in
+  the environment pinned by `uv.lock`. Each resample draws seeds with replacement within each world,
+  and the 10 PPO training seeds with replacement. The same draws apply to every arm, and in the
+  transfer study to every shift level. Percentile intervals use `numpy.quantile`'s default (linear)
+  method.
+- **A warning printed with every bootstrap interval on `P_LLM`.** With two seeds per world these
+  intervals are too narrow (roughly 83% coverage), and with one seed per world they carry no
+  evaluation-seed variance.
+- **Per arm:** IQM of `NS̄` with its bootstrap interval; mean and median; a performance profile (the
+  share of pairs with `NS̄` at or above `τ`, for `τ` on a 0.01 grid across the observed range, with
+  bootstrap bands).
+- **Per world and per store:** every arm on every test world, and on each of the 3 test stores, with
+  IQM, mean NS, mean raw profit and the number of episodes.
 
 ### 7.4 Per comparison
 
-- `Δ(a,b;P)` with 95% intervals from both bootstraps, plus the adjusted interval for a confirmatory
-  comparison.
-- The mean of the paired differences.
-- `P(a > b)`: the mean over pairs of the mean over training seeds of `1{NS_a > NS_b} + 0.5 * 1{NS_a =
-  NS_b}`, with an interval.
+- **Confirmatory comparisons:**
+  - `Δ̄`;
+  - the one-sided p-values in both directions, and the two equivalence p-values;
+  - the interval at the family's `α`;
+  - the number of pairs;
+  - for PPO, the 10 values `T_k`.
+- **For every comparison** (secondary):
+  - the difference of IQMs;
+  - the IQM of the paired differences;
+  - `P(a > b)`: the mean over pairs of `1{NS̄_a > NS̄_b} + 0.5 · 1{NS̄_a = NS̄_b}`, with a bootstrap
+    interval;
+  - `Δ̄` with its unadjusted 95% interval from 7.2.
 
 ### 7.5 The list of comparisons
 
-**Confirmatory.**
+**Confirmatory.** Each family's `α` is 0.025 divided by its `k`.
 
-| Family | Comparisons | Pairs | Interval for "established" |
+| Family | Comparisons | Pairs | `k`; one-sided `α` |
 |---|---|---|---|
-| H1 | C1.A, C1.B (C1.C): `ppo` against each `llm-X` | `P_LLM` | 95%, intersection-union |
-| H2 | C2.1 `ppo` against `heuristic`; C2.2 `ppo` against `pto` | `P_test` | adjusted, `k = 2` |
-| H3 | C3.1 `llm-A-practice` against `llm-A`; C3.2 `pac-A` against `llm-A`; (C3.3 `pac-B` against `llm-B`) | `P_LLM` | adjusted, `k` = 2 or 3 |
-| H4 | slope and category for each of the 9 family-directions | `P_shift` | adjusted, `k = 9` |
-| H5 | C5.1 `sft-small` against `sft-base`; C5.2 `sft-small` against each `llm-X` | `P_LLM` | adjusted, `k = 2` |
+| H1 | C1.A, C1.B (C1.C): `ppo` against each `llm-X` | `P_LLM` | intersection-union; 0.025 |
+| H2 | C2.1 `ppo` against `heuristic`; C2.2 `ppo` against `pto` | `P_test` | 2; 0.0125 |
+| H3 | C3.1 `llm-A-practice` against `llm-A`; C3.2 `pac-A` against `llm-A`; (C3.3 `pac-B` against `llm-B`) | `P_LLM` | 2 or 3; 0.0125 or 0.0083 |
+| H4 | for each of the 9 family-directions, the slope test and the outermost-level test (8.4); condition 1 is C2.1 | `P_shift` | 9; 0.0028 |
+| H5 | C5.1 `sft-small` against `sft-base`; C5.2 `sft-small` against each `llm-X` (intersection-union) | `P_LLM` | 2; 0.0125 |
 
-- The number of confirmatory comparisons is (2 or 3) + 2 + (2 or 3) + 9, plus (1 + the number of
-  prompted models) if the stretch tier runs. The paper states the number that ran.
+- The number of confirmatory tests is (2 or 3) + 2 + (2 or 3) + 18, plus (1 + the number of prompted
+  models) if the stretch tier runs. The paper states the number that ran.
 - No adjustment is made across families. Each family answers a different research question and is
   reported as such, and the paper says so.
 
-**Secondary.** These use 95% unadjusted intervals and are labelled "secondary" wherever they appear.
+**Secondary.** These are labelled "secondary" wherever they appear, use unadjusted 95% intervals, and
+follow the secondary wording of 7.6.
 
 - **S1:** every remaining pair among `ppo`, `heuristic`, `pto`, `pac-A` and `pac-B`, on `P_test`.
 - **S2** (the candidate narrower RQ2):
@@ -567,38 +821,80 @@ Every seed that runs is reported. No seed is replaced, dropped or added.
   - `pac-A`'s shift curves against `heuristic` and against `ppo` (section 8).
 - **S3:** every arm that calls a model, against every arm that does not, on `P_LLM`.
 - **S4** (transfer):
-  - every arm's robustness curve (IQM NS against shift level);
-  - the break-even of `ppo` against `pto`, by the rules of 8.5;
+  - every arm's robustness curve (IQM of `NS̄` against shift level);
+  - the H4 analysis of `ppo` against `pto`, by the same rules;
   - the transfer gap (8.8);
   - the LLM transfer set (8.10).
-- **S5** (robustness of the analysis): every confirmatory comparison recomputed with `NS_h`; with the
-  mean instead of the IQM; and with per-world normalisation (anchors averaged over the world's seeds).
-- **S6:** the secondary metrics of 5.5, per arm.
-- **S7:** each arm's final dev score (the evaluator's, from its last kept attempt) next to its test IQM
-  and mean.
+- **S5** (robustness of the analysis), for every confirmatory comparison:
+  - recomputed with `NS_h`;
+  - with the IQM of paired differences instead of the mean;
+  - with per-world normalisation (anchors averaged over the world's seeds);
+  - with missing episodes imputed as 7.1 says.
+- **S6:** the secondary metrics of 5.5, per arm, including the price-plausibility label.
+- **S7:** the dev-test table. For each arm it gives the final dev score next to its test IQM and
+  mean. For PPO there are two dev scores: the tuning seed's (with the winner's curse of 30
+  selections) and the mean of the 10 final seeds on the same dev pairs.
+- **S8** (pricing regime, env_spec P47): every frozen tier-1 arm (`naive`, `heuristic`, `pto`, `ppo`,
+  `pac-A`, `pac-B`, `oracle`, `hindsight`) is run again on `P_test` under the constrained regime, inside
+  campaign `tier1-v1`. Reported: each arm's NS under both regimes, and S1's comparisons under the
+  constrained one. The arms are not retuned for it. It shows how much of each arm's score depends on
+  daily or above-list prices.
+- **S9** (operating costs at the top of their ranges): every frozen tier-1 arm on the 12 test worlds
+  with seeds 0 to 4, with one parameter at a time at its upper range end:
+  - holding rate P31 = 0.40;
+  - order fee P32 = 1.00;
+  - perishable minimum case P42 = 12;
+  - disposal cost P45 = 0.10.
+
+  These worlds are built and sealed with the shift worlds at G2, and run in `shift-v1`. They answer
+  "what happens to the ranking if a cost doubles".
+- **Count.** The paper states the number of secondary intervals it reports.
 
 ### 7.6 Wording rules for the paper
 
-- "`a` is ahead of `b`" only if the interval named for that comparison lies above zero: adjusted for
-  confirmatory comparisons, 95% for secondary ones.
-- "No difference was established" if the interval includes zero. Never "no difference".
-- "Practically equivalent" only if the interval lies inside `(-δ, δ)`.
-- Every number appears with its interval, the number of pairs and, for PPO, `K`.
+- **Confirmatory.** "`a` is ahead of `b`" only if the one-sided test rejects at the family's `α`.
+  "No difference was established" if neither direction rejects; never "no difference".
+- **Practically equivalent** only if both equivalence tests reject at the family's `α`: the test that
+  the difference is below `δ` (on `d_p - δ`) and the test that it is above `-δ` (on `d_p + δ`). This is
+  TOST at one-sided `α`. With `α` = 0.025 it equals a 95% interval inside `(-δ, δ)`, which is more
+  conservative than the usual 90%.
+- **Secondary results** never say "ahead". They say "the 95% interval excludes zero (secondary,
+  unadjusted, one of `N` secondary intervals)", with `N` from 7.5.
+- **Scope.** Confirmatory sentences carry the scope of section 1: "on the held-out test store-windows
+  of the same assortment, in the simulator the policy was trained in". A sentence about the training
+  procedure also needs the training-seed condition of 7.2.
+- Every number appears with its interval, the number of pairs and, for PPO, the 10 seed values.
 
 **Why `δ` = 0.05.** It is 5% of the profit improvement a perfect-knowledge planner gets over the naive
 rule. That is a judgement, made before any data, of the smallest gain for which a retailer would
-change systems. It is not derived from data. prof-or may revise it before the freeze. It is used only
-in the equivalence wording and in the rule for `K`.
+change systems. It is not derived from data. prof-or may revise it before the freeze. It is used in
+the equivalence wording, in H4's condition 3 and in the flatness rule (4.3).
 
 ### 7.7 The analysis code
 
 - The stats-analyst writes and tests the analysis code on dev-world runs before the first official
-  test run.
+  test run. The tests include the test of 7.2 on constructed inputs whose answer is known:
+  - symmetric null data, where the rejection rate must not exceed `α` beyond Monte Carlo error;
+  - all-positive differences, which must give `p = 1/2^n` exactly.
 - The lead freezes it (`./h freeze add analysis --paths analysis/...`) before T3.7 starts.
 - The confirmatory numbers come from that frozen code. A later change to it is an amendment
   (section 12).
 - The final analysis run (T7.2) recomputes every confirmatory number from all official inputs. An
   earlier analysis run (T3.8, T4.8, T6.3) must give identical numbers for identical inputs.
+
+### 7.8 What H1 can detect (prof-stats M7)
+
+**Recorded at the end of T4.4,** before any language-model test run, for each prompted model `X`:
+
+- Let `σ̂_d` be the standard deviation of the dev paired differences `NS̄(ppo,p) - NS(llm-X,p)`. The
+  pairs are every dev pair on which `llm-X` ran during prompt tuning (attempts 0 to 8), with PPO's 10
+  final seeds evaluated on the same pairs.
+- H1's minimum detectable difference is `MDE = 2.80 · σ̂_d / √n`. Here `n = |P_LLM|` at the cost step
+  reached (9.6), and 2.80 is `z_0.975 + z_0.80`: one-sided 0.025, with 80% power.
+- It is recorded as a decision and printed next to H1. A "not supported" with a large MDE reads as
+  uninformative, not as evidence that the arms are alike.
+- **It is a rough planning number.** `σ̂_d` comes from few dev pairs and mixes prompt versions, and the
+  formula uses a normal approximation. The paper says so.
 
 ## 8. Transfer study (RQ3)
 
@@ -618,7 +914,7 @@ the levels (D-0043). Each level is given in the spec's own factor, and each fami
 | demand-level shift `s_D` (P51) | `s_D` = 2^(-1/3) - 1, 2^(-2/3) - 1, -1/2 ≈ -0.206, -0.370, -0.5 | `s_D` = 2^(1/3) - 1, 2^(2/3) - 1, 1 ≈ +0.260, +0.587, +1 | `|ln(1 + s_D)|` |
 | lead-time shift `d_L` (P52), days | none | `d_L` = +1, +2, +3, +4 | `d_L` |
 | shelf-life divisor `f_S` (P53) | `f_S` = 2^(-1/3), 2^(-2/3), 2^(-1) (longer shelf life) | `f_S` = 2^(1/3), 2^(2/3), 2 (shorter shelf life) | `|ln f_S|` |
-| unit-cost shift `s_c` (P54) | `s_c` = (10/7)^(-1/3) - 1, (10/7)^(-2/3) - 1, -0.3 ≈ -0.112, -0.212, -0.3 | `s_c` = (10/7)^(1/3) - 1, (10/7)^(2/3) - 1, 3/7 ≈ +0.126, +0.268, +0.429 | `|ln(1 + s_c)|` |
+| unit-cost shift `s_c` (P54): books that misstate the unit cost | `s_c` = (10/7)^(-1/3) - 1, (10/7)^(-2/3) - 1, -0.3 ≈ -0.112, -0.212, -0.3 | `s_c` = (10/7)^(1/3) - 1, (10/7)^(2/3) - 1, 3/7 ≈ +0.126, +0.268, +0.429 | `|ln(1 + s_c)|` |
 
 - The exact expressions govern; the decimals are for reading.
 - That makes 28 shift levels.
@@ -626,9 +922,14 @@ the levels (D-0043). Each level is given in the spec's own factor, and each fami
   up, plus lead time up.
 - Lead time has no down direction. The shortest lead time in env_spec's default classes (P38) cannot
   be shortened.
-- **Naming.** Draft v0 called the fourth family "spoilage rate". Spoilage in env_spec is deterministic
-  (section 3), so the family is the spec's shelf-life divisor. A divisor above 1 means a shorter shelf
-  life and more spoilage.
+- **Naming.**
+  - Draft v0 called the fourth family "spoilage rate". Spoilage in env_spec is deterministic
+    (section 3), so the family is the spec's shelf-life divisor. A divisor above 1 means a shorter
+    shelf life and more spoilage.
+  - The fifth family is **books that misstate the unit cost**: `s_c > 0` means the books understate
+    the true cost, `s_c < 0` that they overstate it. No invoice ever corrects them (env_spec 11). It
+    is not a change in market prices, which a manager would see on the invoices. The paper uses this
+    name.
 - Because shelf lives are whole days (env_spec section 12), neighbouring levels can coincide for short
   shelf lives. The levels are kept as defined, and T2.6 reports the effective shelf lives at each
   level.
@@ -640,9 +941,13 @@ the levels (D-0043). Each level is given in the spec's own factor, and each fami
 - They are wider than the only retail precedent, which tested elasticity at x0.5 and x1.5 and demand
   at ±20% and found no break-even (related_work, RQ3 section).
 - They are wide enough to change what the best policy does. These are arguments, not findings:
-  - **Elasticity:** for every SKU whose clipped elasticity magnitude lies between 1/3 and 3, the range
-    contains `|β| = 1`. There, for constant-elasticity demand, raising the price stops costing revenue,
-    and the profit-maximising price moves to the top of the allowed range.
+  - **Elasticity.** Under env_spec 5.2's rule, list price is each SKU's static optimum at its
+    nominal elasticity. Any `s_b` other than 1 moves that optimum off list in the direction of the
+    shift, by how much env_spec 5.2's table shows. So every level of this family changes the best
+    price, wherever the grid and the SKU's allowed range let it move. The unit-elasticity point
+    `|β| = 1`, where raising the price stops costing revenue, lies inside the range only for SKUs
+    whose world elasticity `|β|` is at most 3. Under env_spec 5.2 those are the SKUs with book margins
+    of at least one third.
   - **Unit cost:** `s_c = 3/7` puts the true unit cost above the list price for any gross margin below
     30% (env_spec P30 sets the margins).
   - **Demand level:** halving mean demand makes slow sellers sparse enough that case packs and the
@@ -651,18 +956,34 @@ the levels (D-0043). Each level is given in the spec's own factor, and each fami
     (env_spec P35, P38).
 - Whether each family actually bites is checked, not assumed (8.9).
 
-### 8.2 The extension rule
+### 8.2 The extension rule, and the calibration envelope
 
 The grid may widen but never narrow.
 
-- At T2.6, for each family and direction, the rule checks whether the calibration report (T2.4) or the
-  parameter table (T2.5) states an interval or range whose end lies beyond the grid's outermost level.
-  The check is made in the family's shift size `x` (8.1).
-- If it does, the levels in that direction are replaced by three levels equally spaced in `x` between
-  nominal and that end. For lead time, integer days are added up to the end.
-- The result is recorded as a decision and sealed with the shift worlds at G2.
-- Each level is labelled "inside" or "beyond" the calibration's stated uncertainty. The paper reports
-  every break-even with that label.
+- **The calibration envelope** of a family is what "the calibration's stated uncertainty" means in
+  this protocol (prof-stats M10). It is the widest of the intervals T2.4 or T2.5 reports for that
+  family, in the family's shift size `x`.
+  - **For elasticity**, the envelope is the widest, over the selected SKUs, of three things:
+    1. the 95% sampling interval of the fitted elasticity, as a ratio to its point estimate;
+    2. the range between the fits with and without suspect stockout days;
+    3. the range between the own-item and the department-pooled estimates.
+
+    T2.4 reports, per SKU, which of own-item or pooled the estimate rests on, and how much price
+    variation it uses (lab-calibration).
+  - **For demand level**, the envelope is the same three-part construction applied to the item-store
+    levels.
+  - **For lead time, shelf life and unit cost**, the envelope is T2.5's assumption range, as a ratio to
+    the nominal value, or in days for lead time.
+- **The rule.** At T2.6, for each family and direction, if the envelope's end lies beyond the grid's
+  outermost level, the levels in that direction are replaced by three levels equally spaced in `x`
+  between nominal and that end. For lead time, integer days are added up to the end. The result is
+  recorded as a decision and sealed with the shift worlds at G2.
+- **The label.** Each level is labelled "inside" or "beyond the calibration envelope".
+  - The label measures statistical and modelling spread only. M5's prices are not randomised, so a
+    level inside the envelope can still be far from the truth.
+  - The paper therefore says "beyond the statistical calibration envelope", and never "plausible" or
+    "implausible".
+  - Every break-even is reported with its label.
 
 ### 8.3 What changes in a shifted world
 
@@ -673,48 +994,83 @@ The grid may widen but never narrow.
 - **What the arms know.** Every arm keeps its frozen knowledge: tuned constants, PPO weights, prompts,
   the practice playbook and the policy files. What a shifted world shows an arm is exactly what
   env_spec sections 10 and 11 say it shows. This protocol adds nothing.
-- **Two reporting groups.** env_spec section 11 tabulates when each shift can become visible. Under it:
-  - demand level, lead time and shelf life can show in the store's history at day 0 (five
-    family-directions);
-  - elasticity and unit cost cannot (four family-directions).
+- **Three reporting groups**, from env_spec section 11's table:
+  - **Visible at day 0, in the store's history** (3 family-directions): demand level down and up, and
+    lead time up.
+  - **Visible during the episode, from the store's own records, without any particular action** (2):
+    - a shorter shelf life shows at the first write-off;
+    - a longer one shows once a cohort outlives its book life. That happens only if the arm holds
+      stock that long.
+  - **Visible only through the arm's own price moves, or never** (4):
+    - elasticity down and up shows only after the arm moves a price away from list;
+    - unit cost down and up never shows.
 
-  The paper reports every RQ3 outcome in these two groups. This is a reporting structure, not a test.
+  The paper reports every RQ3 outcome in these three groups. This is a reporting structure, not a
+  test.
+- **Why three groups and not two** (env_spec response, P1).
+  - Under env_spec, shelf life is mostly not visible at day 0. The prehistory has no write-offs, and
+    day-0 stock is at most three days old (env_spec 8, 11).
+  - It is not hidden either. A shorter shelf life reveals itself in the store's write-offs within
+    days, whatever the arm does.
+  - Putting it with elasticity and cost would mix a shift that any watching arm can see with shifts
+    that only exploration, or nothing, reveals. The third group keeps "passively visible" apart from
+    "needs exploration" and "invisible".
 - **Why option (c), not D-0032's option (b).** RQ3 asks how wrong a simulator can be before a policy
-  trained in it stops paying in a store that differs from it. A real store's own history reflects its
-  real demand level, lead time and shelf life, and a deployed policy would see that history, so (c)
-  is the honest model. The parameters that no history reveals at day 0 are price response and cost.
-  These are exactly the errors that trace replay cannot supply (related_work sec. 5, item 6), and (c)
-  already leaves them invisible. Option (b), with every shift invisible at day 0, would add a
-  start-of-episode transient that is not the misspecification RQ3 is about.
+  trained in it stops paying in a store that differs from it.
+  - A real store's own history reflects its real demand level and lead time, and a deployed policy
+    would see that history. So (c) is the honest model.
+  - The parameters that no history reveals are price response and cost. These are exactly the errors
+    that trace replay cannot supply (related_work sec. 5, item 6), and (c) already leaves them
+    invisible.
+  - Option (b), with every shift invisible at day 0, would add a start-of-episode transient that is
+    not the misspecification RQ3 is about.
 
-### 8.4 Curves and slope
+### 8.4 Curves, the nominal comparison, slope and the outermost level
 
-- For each family-direction, `A_j` is computed with its intervals for `j = 0` to `J`. `A_0` is the
-  no-shift comparison, the same as C2.1.
-- The shift size `x_j` is the one given for each family in 8.1.
-- The slope `γ` is the least-squares slope, with intercept, of `A_j` on `x_j` over `j = 0..J`. It is
-  recomputed in every bootstrap resample, and its interval is adjusted with `k = 9`.
+- **Pairs.** Every point of a family-direction's curve uses the same base pairs: the 12 test worlds
+  with the shift seeds of 8.7, shifted to that level. Level `j = 0` is the unshifted test worlds on
+  those same seeds.
+- **The curve.** `A_j = Δ̄(ppo, heuristic)` at level `j`, from the per-pair differences
+  `d_{p,j} = NS̄(ppo,p,j) - NS(heuristic,p,j)`. Its points are descriptive; their intervals come from
+  7.2 at the unadjusted 95% level.
+- **The nominal comparison is C2.1, and only C2.1** (prof-stats B2).
+  - H4's condition 1 is H2's classification of C2.1, on all of `P_test` (seeds 0 to 9), at H2's `α`
+    of 0.0125. It is computed once.
+  - The curve's `A_0` serves the slope and the locations only, never condition 1. When 8.7 uses seeds
+    0 to 4, `A_0` uses those seeds; when it uses 0 to 9, `A_0` is C2.1's own statistic.
+  - So H2 and H4 cannot classify the nominal comparison differently.
+- **The slope.** For each base pair `p`, `γ_p` is the least-squares slope, with intercept, of
+  `d_{p,j}` on `x_j` over `j = 0..J`. Because least squares is linear, the mean of the `γ_p` is the
+  slope of the curve `A_j`. Condition 2 is the one-sided test of 7.2 on the values `γ_p`, that their
+  mean is below zero, at `α = 0.025/9`.
+- **The outermost level.** Condition 3 is the one-sided test of 7.2 on the values `d_{p,J} - δ`,
+  that `A_J` is below `δ`, at `α = 0.025/9`. One level is pre-named, the outermost, so no test looks
+  across levels (prof-stats M3).
 
 ### 8.5 Outcome categories
 
-Each family-direction falls into exactly one category. Locations use point estimates. Status at
-nominal uses the 95% interval of `A_0`. "Established" beyond nominal uses adjusted intervals, `k = 9`.
+Each family-direction falls into exactly one category. Locations use point estimates and are
+descriptive. Every "established" uses a test at `α = 0.025/9` at the outermost level `J`, and only
+there.
 
 | Category | Condition | What is reported |
 |---|---|---|
-| **B** break-even within range | `A_0`'s interval lies above zero, and some `A_j` with `j >= 1` is at or below zero | `s`: the zero of the straight line between the last positive level and the first level at or below zero, on the `x` scale, reported in the family's factor of 8.1. "Reversal established" is added if a later level's adjusted interval lies below zero |
-| **N** no break-even within the range | `A_0`'s interval lies above zero, and every `A_j` is above zero | the curve; "advantage established throughout" is added if every adjusted interval lies above zero |
-| **R** reverse crossing | `A_0`'s interval does not lie above zero, and some `A_j`'s adjusted interval lies above zero | `s`: the first point-estimate crossing from at or below zero to above zero, interpolated in the same way. The trained policy was not ahead without shift, and was established ahead under shift |
-| **U** no advantage at zero shift; break-even undefined | `A_0`'s interval does not lie above zero, and no `A_j`'s adjusted interval lies above zero | the curve. Any point-estimate crossing is noted as "not established" |
+| **B** break-even within range | C2.1 supports `ppo` (condition 1), and some `A_j` with `j >= 1` is at or below zero | `s`: the zero of the straight line between the last positive level and the first level at or below zero, on the `x` scale, reported in the family's factor of 8.1. "Reversal established" is added if the test that `A_J` is below zero rejects |
+| **N** no break-even within the range | condition 1 holds, and every `A_j` is above zero | the curve. "Advantage established at the outermost level" is added if the test that `A_J` is above zero rejects |
+| **R** reverse crossing | condition 1 fails, and the test that `A_J` is above zero rejects | `s`: the first point-estimate crossing from at or below zero to above zero, interpolated in the same way. The trained policy was not established ahead without shift, and was established ahead at the outermost level |
+| **U** no advantage at zero shift; break-even undefined | condition 1 fails, and that test does not reject | the curve. Any point-estimate crossing is noted as "not established" |
 | **M** non-monotone | the point-estimate curve over `j = 0..J` changes sign more than once (overrides the categories above) | every crossing, and no single break-even |
 
-**Uncertainty in `s`.** In each bootstrap resample, `s*` is computed by the same rule:
+- H4's support (section 1) and these categories answer different questions. A family-direction can
+  fall in B without H4 being supported for it. That happens when the point-estimate curve crosses but
+  condition 2 or 3 is not established. The paper reports both.
+- **Uncertainty in `s`** (descriptive). In each resample of the bootstrap of 7.3, `s*` is computed by
+  the same rule:
+  - 0 if the advantage is already at or below zero at nominal in that resample;
+  - "beyond the range" if the curve does not cross within it.
 
-- 0 if the advantage is already at or below zero at nominal in that resample;
-- "beyond the range" if the curve does not cross within it.
-
-The 95% interval of `s*` treats "beyond the range" as larger than any level. The share of resamples
-that are beyond the range is reported.
+  The 95% interval of `s*` treats "beyond the range" as larger than any level. The share of resamples
+  that are beyond the range is reported.
 
 ### 8.6 The sentences the paper uses
 
@@ -722,37 +1078,46 @@ The angle-bracketed fields are filled from claims.
 
 - **B:** "Under `<family>` moved `<direction>`, the trained policy's advantage over the tuned heuristic
   reached zero at an estimated `<s>` (95% interval `<lo>` to `<hi>`; in `<q>` of bootstrap resamples it
-  did not reach zero within the range)."
+  did not reach zero within the range)." If H4 is supported for it, the paper adds: "The decline, and
+  the advantage at the outermost level falling below `<δ>`, were both established."
 - **N:** "Within the pre-registered range of `<family>` (`<nominal>` to `<extreme>`), the trained
   policy's advantage over the tuned heuristic did not disappear. This bounds the simulator error the
   finding tolerates only within that range. It says nothing about larger errors or about real stores."
-- **R:** "Without shift, the trained policy was not ahead of the tuned heuristic (`<A_0>`, 95% interval
-  `<lo>` to `<hi>`). Under `<family>` moved `<direction>` it moved ahead from an estimated `<s>`, and was
-  established ahead at `<levels>`."
-- **U:** "Without shift, the trained policy was not ahead of the tuned heuristic, and it was not
-  established ahead at any level of `<family>` moved `<direction>`. No break-even is defined."
+- **R:** "Without shift, the trained policy was not established ahead of the tuned heuristic
+  (`<C2.1>`). Under `<family>` moved `<direction>` it moved ahead from an estimated `<s>`, and was
+  established ahead at the outermost level."
+- **U:** "Without shift, the trained policy was not established ahead of the tuned heuristic, and it
+  was not established ahead at the outermost level of `<family>` moved `<direction>`. No break-even is
+  defined."
 - **M:** "The advantage changed sign more than once across `<family>` moved `<direction>` (at
   `<s_1>`, `<s_2>`, ...). We report the curve and give no single break-even."
-- **Summary:** "Of the nine family-directions, `<n_B>` showed a break-even within the range, `<n_N>`
-  none within the range, `<n_R>` a reverse crossing, `<n_U>` no advantage at zero shift and `<n_M>` a
-  non-monotone curve." The counts are then given separately for the five family-directions visible in
-  the history at day 0 and the four that are not (8.3).
-- **Labels.** Every location `s` carries its two labels: inside or beyond the calibration's stated
-  uncertainty (8.2), and inside or outside the train-world spread (3.5).
+- **Summary:** "Of the nine family-directions, H4 was supported for `<n_H4>`. By category, `<n_B>`
+  showed a break-even within the range, `<n_N>` none within the range, `<n_R>` a reverse crossing,
+  `<n_U>` no advantage at zero shift and `<n_M>` a non-monotone curve." The counts are then given for
+  each of the three groups of 8.3:
+  - the three family-directions visible at day 0;
+  - the two visible during the episode;
+  - the four visible only through price moves, or never.
+- **Labels.** Every location `s` carries its two labels: inside or beyond the statistical calibration
+  envelope (8.2), and inside or outside the train-world spread (3.5).
+- **The cost family** is always called "books that misstate the unit cost" (8.1).
 
 ### 8.7 Seeds for the shift study
 
-The shift study uses seeds 0 to 9. When T6.1 starts, the run-operator projects the CPU time of
-`shift-v1` from T3.3's measured oracle and hindsight costs and the arms' measured throughput. If that
-projection exceeds 14 days on the recorded machine, seeds 0 to 4 are used for every shift run instead.
-The choice is recorded as a decision before the first shift run. It depends on cost only.
+- The shift study uses seeds 0 to 9 at every level, `j = 0` included.
+- When T6.1 starts, the run-operator projects the CPU time of `shift-v1` from T3.3's measured oracle
+  and hindsight costs and the arms' measured throughput. If that projection exceeds 14 days on the
+  recorded machine, seeds 0 to 4 are used at every level, `j = 0` included. The S9 worlds always use
+  seeds 0 to 4.
+- The choice is recorded as a decision before the first shift run. It depends on cost only.
+- Condition 1 of H4 is unaffected, because it is C2.1 (8.4).
 
 ### 8.8 The transfer gap (secondary)
 
 - `ppo-ref` is the frozen PPO configuration, retrained at budget `E` on the 36 train worlds shifted to
   the outermost level of each of the nine family-directions, with seeds 200 to 202.
 - It is evaluated on `P_shift` at that level.
-- Transfer gap = `IQM(ppo-ref) - IQM(ppo)` at that level, with intervals.
+- Transfer gap = `IQM(ppo-ref) - IQM(ppo)` at that level, with bootstrap intervals (7.3).
 
 ### 8.9 Does each shift bite? (T6.4)
 
@@ -782,8 +1147,11 @@ behaviour". It is never dropped.
   What that observation contains, and the parity test that proves the text carries exactly it, are
   env_spec sections 10 and 14.2.
 - It also receives the wrapper's **rules text**, within the limits env_spec section 14.2 sets.
-- Prompts, playbooks and instructions written for this experiment are held to the same limits, and
-  to env_spec section 11. In particular they never state an episode length or the days remaining.
+- Prompts, playbooks and instructions written for this experiment never state a world's true
+  parameter values, an episode length or the days remaining, a store, window or split identity, or
+  anything about test or shift worlds (env_spec section 11).
+- They may state the form of the demand model in env_spec 5.1, without coefficients, because every
+  arm's designer may know it (4.8).
 - The rules text is written from env_spec before attempt 0, frozen with the prompts, and given to the
   policy-as-code model too.
 
@@ -825,7 +1193,8 @@ so env_spec's per-SKU rule applies to every SKU.
 
 | Event | What happens | Counted as |
 |---|---|---|
-| transport error, or no reply within 600 s | one retry after 30 s; if that fails, whole-day fallback | `fallback_days_transport` |
+| transport error: an HTTP error status, a refused or dropped connection, or a rate-limit response | one retry after 30 s; if that fails, whole-day fallback | `fallback_days_transport` |
+| timeout: the request was accepted, but no complete reply came within 600 s | whole-day fallback, no retry. This is the model's behaviour (long reasoning), not an outage, and never counts towards an infrastructure failure (10.4) | `fallback_days_timeout` |
 | the reply as a whole cannot be parsed | whole-day fallback; no repair turn and no retry | `fallback_days_parse` |
 | refusal (provider refusal flag or finish reason) | whole-day fallback | `fallback_days_refusal` |
 | some SKU fields unusable, or some values clipped | as env_spec section 14.2 says | `fallback_sku_fields`, `price_clips`, `order_clips`, from env_spec's counts |
@@ -852,8 +1221,13 @@ so env_spec's per-SKU rule applies to every SKU.
   schema, the fallbacks or the wrapper.
 - **The LLM dev evaluator** plays the first `n_e` dev worlds in `h(llm-dev, world_id)` order, with seed
   1000, at full length, and scores them by mean NS. `n_e = 2`; the cost rule may cut it to 1.
-- **The noise band** is the spread of attempt 0's scores with seeds 1000, 1005 and 1010.
-- The keep rule is as in 4.2.
+- **The keep rule** (4.2) uses `c` = 0: an attempt is kept if its mean paired improvement over the
+  kept prompt, on the evaluator's pairs, is positive.
+  - **Why.** With 2 episodes no threshold could tell a real prompt improvement from noise, and one
+    large enough to guard against noise would keep nothing. That would leave the primary comparison
+    facing an untuned prompt.
+  - Keeping every paired improvement errs toward giving the prompted arm its best dev prompt. The cost
+    is that a kept change may be noise. The paper reports attempts used and kept (4.8).
 
 ### 9.6 The cost rule (applied at T4.3)
 
@@ -868,7 +1242,7 @@ so env_spec's per-SKU rule applies to every SKU.
 
 **The projection.** T4.3 measures, for each model, the cost per simulated day (one 30-day dev episode)
 and the cost of one policy-as-code iteration. From these it projects the cost of all remaining
-language-model work: prompt tuning including noise bands, practice and reflection, policy-as-code
+language-model work: prompt tuning (attempts 0 to 8), practice and reflection, policy-as-code
 iterations, test episodes and the transfer set.
 
 **The cuts.** If the projection exceeds 90% of the API cap still unspent, the cuts below are applied
@@ -879,7 +1253,9 @@ one at a time, in this order, until it fits:
 3. Reduce `P_LLM` to the six hash-selected worlds with seeds {0, 1}: 12 pairs.
 4. Drop `llm-C`, if Hari named it.
 5. Reduce the LLM dev evaluator to 1 episode per attempt.
-6. Reduce `P_LLM` to the six worlds with seed {0}: 6 pairs. H1 and H3 then become descriptive (1.1).
+6. Reduce `P_LLM` to the six worlds with seed {0}: 6 pairs. H1 stays confirmatory, since its smallest
+   attainable p-value, 1/64, is below 0.025. H3 and H5 become descriptive, since 1/64 is above their
+   `α` (section 1, 7.2).
 7. Stop. Hari decides between a cheaper model, fewer models and a higher cap before any further
    spend.
 
@@ -914,7 +1290,8 @@ its model sees only what the loop gives it.
   - the last attempt's diff and its results.
 
   Its output is one complete new `policy.py`. The file is scored by the tier-1 evaluator, and the keep
-  rule of 4.2 applies, with the noise band measured on iteration 0.
+  rule of 4.2 applies, with `pac`'s paired threshold `2 · sd(d_e) / √30`.
+- The instruction may state the demand model's form, without coefficients (4.8, 9.2).
 - One call per iteration, plus one retry for a transport error. A reply that is not a complete file is
   a crashed attempt.
 
@@ -950,13 +1327,19 @@ No agent who edits an arm's tuned file opens official test or shift outputs befo
 
 ### 10.4 Infrastructure failures
 
-- **What counts:** loss of the machine or process, out-of-memory, disk failure, a provider outage
-  (transport fallbacks on more than 18 of 180 days), or a served-model mismatch.
+- **What counts:**
+  - loss of the machine or process;
+  - out-of-memory or disk failure;
+  - a provider outage, meaning transport fallbacks (9.4) on more than 18 of 180 days;
+  - a served-model mismatch.
+- **What does not count:** timeouts, parse failures and refusals are the model's behaviour (9.4).
+  They never make an episode an infrastructure failure, however many there are (prof-stats M5).
 - **What happens:**
-  - such a run or episode may be retried once, with the same seed;
+  - such a run or episode may be retried once, with the same seed, inside the same campaign (4.1);
   - both attempts stay in the ledger, and the retry's result is used;
+  - the first attempt's score, where it has one, is reported next to it (7.1);
   - if it fails a second time, the episode is reported as not completed and is missing from the
-    analysis, listed under 7.1.
+    analysis, listed under 7.1, with the sensitivity analysis of S5.
 - A run that finished is never rerun, and a poor score is never a reason to rerun.
 - A crash in a policy's own code is not an infrastructure failure (9.4).
 
@@ -1007,12 +1390,15 @@ No agent who edits an arm's tuned file opens official test or shift outputs befo
 |---|---|
 | which worlds | all test worlds; `P_LLM` by a hash rule (6); stores and SKUs by hash rules (3.2, 3.4) |
 | which seeds | fixed seed lists (6); every seed reported |
-| which PPO checkpoint, which training seeds | final checkpoint of seeds 100 onwards, never the tuning seed (4.3) |
+| which PPO checkpoint, which training seeds | final checkpoint of seeds 100 to 109, never the tuning seed; `K` fixed at 10 (4.3) |
 | which language model is "best" | intersection-union over all of them (H1) |
-| which normaliser | model-oracle, with a fallback that reads only validity checks (5.4) |
-| which aggregate, which interval | IQM; stratified percentile bootstrap with fixed `B` and seed (7.2) |
-| how many comparisons, which adjustment | listed in 7.5; Bonferroni within families |
-| invalid actions, refusals, timeouts | 9.4, for every arm alike |
+| which normaliser | model-oracle, with a fallback that reads only validity checks; never changed afterwards (5.4) |
+| which statistic, which test | the mean paired difference and the studentised sign-flip test, with fixed Monte Carlo seeds (7.2) |
+| how many comparisons, which adjustment | listed in 7.5; Bonferroni within families; the secondary count stated |
+| which nominal comparison H4 uses | C2.1 only (8.4) |
+| which shift level makes a result "established" | the outermost only (8.4, 8.5) |
+| invalid actions, refusals, timeouts | 9.4; timeouts are never infrastructure (10.4) |
+| state carried between episodes | none: a fresh arm per episode, with an order-invariance test (4.7) |
 | bankrupt or early-ending episodes | none can occur: no cash floor (5.3) |
 | zero or negative normalising gap | 5.4 |
 | missing episodes, retries | 7.1, 10.4 |
@@ -1028,12 +1414,35 @@ No agent who edits an arm's tuned file opens official test or shift outputs befo
 |---|---|
 | a simulator exploit | T2.9 and T3.9 red-team audits; the implausible-score stop (4.2); `NS_h` above 1 is a bug |
 | baselines tuned less than the learner | equal attempts and equal store-day budgets (4.2, 4.3); every tuning trace reported; prof-or reviews the heuristics |
-| test information leaking | L1 to L4 (3.5); the seals; no-peek tests; 10.1 and 10.2 |
-| home advantage from training in this simulator | held-out stores and windows; the transfer study; stated as a limitation |
+| test information leaking | L1 to L4 and the split test (3.5); the seals; no-peek tests; 10.1 and 10.2 |
+| learning a test world across its own test episodes | a fresh arm per episode, and the order-invariance test (4.7) |
+| home advantage from training in this simulator | stated, not answered (see below); the transfer study |
 | a loose or unsuitable normaliser | `NS_h`, per-world normalisation and raw profit (S5) |
-| lucky training seeds | `K` seeds resampled in the bootstrap; a learning curve per seed |
-| handicaps on the language models | the parity rules (9.2 to 9.4); fallback counts; the practice and policy-as-code arms |
+| lucky training seeds | the per-seed values `T_k` and the training-procedure rule (7.2); a learning curve per seed |
+| handicaps on the language models | the parity rules (9.2 to 9.4); designer knowledge (4.8); fallback counts; the practice and policy-as-code arms; the budget table (4.8) |
 | an undertrained PPO, if PPO loses | the flatness rule and the doubling of `E` (4.3); curves for every seed |
+| a price path no store would run | the price-plausibility label (5.5); the constrained-regime rerun (S8) |
+
+**What "held out" means.** The test worlds differ from the train worlds in three things only:
+
+- the store (its own demand level, trend and calendar effects);
+- the 180-day window;
+- the store-level parameter draw.
+
+Everything else is shared:
+
+- the same 50 items, at fixed positions whose identity every arm knows (env_spec D-0047);
+- the same chain-wide elasticity estimates, fitted on train stores (L2);
+- the same nominal operating parameters;
+- the same demand-model family and simulator.
+
+A trained policy may carry item-level knowledge from train stores to test stores, as a chain's central
+team would. Every H1 and H2 sentence is scoped this way (section 1). The transfer study is the only
+part of the design that moves the simulator itself.
+
+T2.6 reports whether each item's book tuple (department, list price, unit cost, case pack, lead time,
+shelf life) is unique across the 50 items, so the paper can say how identifiable items are without
+their positions.
 
 ## 12. Deviations and amendments
 
@@ -1055,36 +1464,47 @@ No agent who edits an arm's tuned file opens official test or shift outputs befo
   by the change are rerun, and claims made under the old version go stale (check C7).
 - **What is not a deviation:** a value that this document tells a later task to fix by a rule, fixed
   by that rule and recorded as a decision before the affected official runs. These values are `E`,
-  `K`, the normaliser, the cost step, any widening of the shift grid, the shift seed count, `P_LLM`,
-  and the stretch tier's memo values. The paper still lists each of them in its design table.
+  `σ̂²_train` (and any `σ̂²_fit`), the normaliser, the cost step, H1's minimum detectable difference,
+  any widening of the shift grid, the shift seed count, `P_LLM`, and the stretch tier's memo values.
+  The paper still lists each of them in its design table.
 
 ## 13. What is reported regardless of outcome
 
 ### 13.1 Always reported
 
 - all arms, all seeds and all worlds;
-- the tuning budgets table: attempts, store-days, tokens and cost;
+- the tuning budgets table: attempts, store-days, tokens and cost, with pre-attempt development runs
+  by kind (4.2);
+- the matched-and-unmatched table of 4.8;
 - dev and test scores side by side;
-- failed and retried runs, and fallback counts;
+- failed and retried runs, first-attempt scores, and fallback counts;
 - the deviations table;
 - cost and compute;
 - the limitations:
   - every result is in simulation;
   - price sensitivity is weakly identified in the calibration data;
-  - all stores come from one retailer;
-  - the language-model arms have few episodes;
+  - all stores come from one retailer, and only three are in the test set, so nothing is claimed
+    about other stores (7.2);
+  - "held out" means held-out stores and windows of the same assortment (11.2);
+  - the language-model arms have few episodes, and a smaller tuning budget than PPO (4.8);
   - the store has no cash constraint (env_spec section 17, item L18), so the paper reports stock value
     instead;
   - every other modelling shortcut listed in env_spec section 17;
+  - the robustness options and cost sensitivities not run (S8 and S9 cover the rest):
+    - FIFO picking share P43;
+    - the lost-sale penalty P44;
+    - leftover stock below cost, P46;
+    - the lower ends of every cost range;
   - which arms were frozen after other test results existed.
 
 ### 13.2 If a tuned classical arm beats the trained policy
 
-If a tuned classical arm is established ahead of `ppo` (C2.1 or C2.2, adjusted interval below zero):
+If a tuned classical arm is established ahead of `ppo` (C2.1 or C2.2: the test "classical arm
+ahead" rejects at `α` = 0.0125):
 
 - The abstract states it first, in this form: "Under equal, logged tuning budgets, the tuned `<arm>`
-  closed more of the naive-to-oracle gap than the trained policy on the held-out test worlds (`<Δ>`,
-  interval `<lo>` to `<hi>`)."
+  closed more of the naive-to-oracle gap than the trained policy on the held-out test store-windows
+  (`<Δ̄>`, interval `<lo>` to `<hi>`)."
 - RQ3 is then reported through categories R and U (8.5), and the transfer study is described as a
   robustness comparison of the arms.
 - If neither direction is established, the paper says "the trained policy and the tuned `<arm>` were
@@ -1126,49 +1546,65 @@ no result exists yet. Never a generated stand-in for real data: if no source fit
 
 ## 15. Register of choices
 
-Every value draft v0 marked as a default or as open, and every other unfinished point in v0.
+Every value draft v0 marked as a default or as open, every other unfinished point in v0, and every
+round-1 change. The decision column gives the decision in force; superseded ones are in the ledger.
 
 | Item | v0 | Now | Status | Why | Decision |
 |---|---|---|---|---|---|
-| Primary hypothesis | H1, PPO against "the best prompted model" | H1, PPO against each prompted model | confirmed, made precise | "best" chosen on test results would be a forking path | D-0037 |
-| H2's falsifier | "not applicable" | defined, both directions reported | replaced | every hypothesis needs a result that counts against it | D-0037 |
-| Smallest difference of interest | none | `δ` = 0.05 NS | new | equivalence wording and the rule for `K` | D-0037 |
-| Multiplicity | no correction | Bonferroni within families, none across | replaced | each family answers one question | D-0037 |
-| Bootstrap resamples | 10,000 | 20,000, seed 20261223 | replaced | adjusted intervals with `k = 9` need the 0.28th percentile; 20,000 puts about 56 resamples beyond it | D-0037 |
-| Inference target | not stated | the stratified bootstrap decides; the two-level must agree for any generalisation | new | the claims are about these test worlds | D-0037 |
-| Number of comparisons | "stated in the paper" | 7.5 | closed | | D-0037 |
-| Title | PLAN.md: it changes if a tuned heuristic beats every learner | 13.4 | made precise | | D-0037 |
-| Normaliser | open | model-oracle; hindsight if the oracle fails T3.3's checks | closed by rule | the rule reads validity checks, not scores | D-0038 |
-| Cash floor | open, "decided with prof-or" | none (adopts D-0033); stock value reported | closed | section 5.3 | D-0038 |
-| Shift families and levels | five families with 2 to 5 levels, ranges from the calibration's uncertainty | 8.1 grid plus the widen-only rule of 8.2 | replaced | related_work sec. 5, item 4; prof-advisor's T1.2 r2 | D-0039 |
-| "Spoilage rate" family | spoilage rate x1.5 and x2 | shelf-life divisor, both directions | renamed | spoilage is deterministic in env_spec | D-0039 |
-| RQ3 outcome categories | none | B, N, R, U and M, with fixed sentences | new | the lead's brief; the reverse crossing from prof-advisor's T1.2 r2 | D-0039 |
-| Train-world spread | not stated | draws truncated inside the innermost shift level; levels labelled for spread | new | RQ3 must measure transfer, not interpolation (env_spec section 12) | D-0039 |
-| Shift timing | not stated | D-0032 option (c) adopted | new | 8.3 | D-0039 |
-| Transfer reference | "PPO retrained inside each shifted family" | outermost level of each family-direction, 3 seeds | made precise | secondary; bounded compute | D-0039 |
-| LLM transfer grid | "reduced grid if the budget requires" | the LLM transfer set (8.10), the first cut | closed | | D-0039 |
-| Train worlds | 24 | 36 (6 stores, 6 windows) | replaced | every window that meets env_spec's `R_ref` constraint is used | D-0040 |
-| Stores | 6 train and dev, 3 test, 1 reserve | the same counts, by hash order within state | confirmed, made reproducible | a test store in each state | D-0040 |
-| Dev worlds | 6 | 6 | confirmed | one per train-and-dev store | D-0040 |
-| Test worlds | 12 | 12 = 3 stores x 2 windows x 2 draws | confirmed | | D-0040 |
-| Store and SKU rule | open | 3.2 to 3.4 | closed | fixed before any data are seen; meets env_spec section 18 | D-0040 |
-| SKUs per store | 50 | 50 | confirmed | PLAN.md says about 50; prompt cost grows with the SKU count; five strata of ten | D-0040 |
-| Tuning attempts for heuristic, pto and ppo | 30 each | 30 each, with an equal store-day budget `E` per attempt | confirmed, made comparable | parity in attempts and in simulator use | D-0041 |
-| Noise band | "three evaluations" | the spread of three, defined per arm | confirmed, made precise | | D-0041 |
-| PPO training seeds | 5, or 10 if the SD is above 0.05 | the same, with the SD defined | confirmed | the `δ`-based reasoning in section 6 | D-0041 |
-| Evaluation seeds | 10 per world | 0 to 9 | confirmed | section 6 | D-0041 |
-| Checkpoint, early stopping, evaluation action | not stated | final checkpoint; none; the mode | new | closes forking paths | D-0041 |
-| Order of freezing | "before the arm's test run" | every arm frozen before any test run (10.1) | made stricter | stops one arm's test results reaching another's tuning | D-0041 |
-| Reproduction tolerance | open | 10.8 | closed | | D-0041 |
-| Retries | "may be retried" | 10.4 | closed | | D-0041 |
-| Fine-tuning budget | "set in the T5.1 memo" | the rule in 4.6 | closed by rule | the tier is decided at G4 (D-0011) | D-0041 |
-| Prompt attempts | 8 per model | the baseline plus 8 | confirmed | cost | D-0042 |
-| Practice episodes | 5 | 6 | replaced | one per dev world | D-0042 |
-| Policy-as-code | 30 iterations; who edits open | 30 iterations; a scripted API loop with model A | closed | logged, reproducible, bounded cost | D-0042 |
-| pac-B | "if budget allows" | the cost rule, step 2 | closed | | D-0042 |
-| LLM subset | 6 worlds x 2 seeds | 24 pairs to start, cut by 9.6 | replaced | the primary hypothesis's precision comes first | D-0042 |
-| Context policy | open | 9.3 | closed | env_spec 14.2 leaves it to the protocol | D-0042 |
-| Invalid-output fallback | open | env_spec 14.2 (D-0034); call-level handling in 9.4 | closed | env_spec owns action validity (D-0043) | D-0044 |
+| Primary hypothesis | H1, PPO against "the best prompted model" | H1, PPO against each prompted model | confirmed, made precise | "best" chosen on test results would be a forking path | D-0054 |
+| Confirmatory statistic and test | difference of IQMs, stratified bootstrap | mean paired difference over per-pair seed means; studentised sign-flip test | replaced in round 1 | exact error rate at 1-2 seeds per world (prof-stats B1, M4) | D-0054 |
+| Generalisation beyond the test stores | two-level bootstrap | none claimed; per-store table | replaced in round 1 | three clustered stores support no such interval (prof-stats M2) | D-0054 |
+| Training-procedure wording | not stated | Student-t over the 10 per-seed values must agree | new in round 1 | the test is conditional on the frozen policies | D-0054 |
+| H2's falsifier | "not applicable" | defined, both directions reported | replaced | every hypothesis needs a result that counts against it | D-0054 |
+| Smallest difference of interest | none | `δ` = 0.05 NS | new | equivalence wording, H4's condition 3, flatness | D-0054 |
+| Multiplicity | no correction | Bonferroni within families, none across; secondary count stated, no "ahead" for secondary results | replaced | each family answers one question (prof-stats M6) | D-0054 |
+| Bootstrap | 10,000 resamples | 20,000, seed 20261223, descriptive only | replaced | | D-0054 |
+| Monte Carlo error | not stated | second seed 20261224; unstable results flagged | new in round 1 | prof-stats m3 | D-0054 |
+| H1's detectable difference | not stated | recorded at T4.4's end (7.8) | new in round 1 | prof-stats M7 | D-0054 |
+| Missing episodes | complete-case | complete-case plus two imputations (S5) | extended in round 1 | prof-stats M5 | D-0054 |
+| Number of comparisons | "stated in the paper" | 7.5 | closed | | D-0054 |
+| Title | PLAN.md: it changes if a tuned heuristic beats every learner | 13.4 | made precise | | D-0054 |
+| Normaliser | open | model-oracle, a reference policy; hindsight if the oracle fails T3.3's checks; never changed afterwards | closed by rule | the rule reads validity checks, not scores | D-0059 |
+| Cash floor | open, "decided with prof-or" | none (adopts D-0033); stock value reported | closed | section 5.3 | D-0059 |
+| H4's nominal comparison | not stated | C2.1 only | fixed in round 1 | prof-stats B2 | D-0055 |
+| H4's conditions | point-estimate crossing | per-pair slope test; outermost level below `δ` | replaced in round 1 | prof-stats M1, M3 | D-0055 |
+| Shift families and levels | five families with 2 to 5 levels, ranges from the calibration's uncertainty | 8.1 grid plus the widen-only rule of 8.2 | replaced | related_work sec. 5, item 4; prof-advisor's T1.2 r2 | D-0055 |
+| Calibration envelope | "the calibration's uncertainty" | defined in 8.2 | defined in round 1 | prof-stats M10 | D-0055 |
+| "Spoilage rate" family | spoilage rate x1.5 and x2 | shelf-life divisor, both directions | renamed | spoilage is deterministic in env_spec | D-0055 |
+| Cost family | "unit cost" | books that misstate the unit cost | renamed in round 1 | env_spec r1 P3 | D-0055 |
+| Visibility groups | two | three | changed in round 1 | env_spec r1 P1 | D-0055 |
+| RQ3 outcome categories | none | B, N, R, U and M, with fixed sentences | new | the lead's brief; the reverse crossing from prof-advisor's T1.2 r2 | D-0055 |
+| Train-world spread | not stated | draws truncated inside the innermost shift level; levels labelled for spread | new | RQ3 must measure transfer, not interpolation | D-0055 |
+| Shift timing | not stated | D-0032 option (c) adopted | new | 8.3 | D-0055 |
+| Transfer reference | "PPO retrained inside each shifted family" | outermost level of each family-direction, 3 seeds | made precise | secondary; bounded compute | D-0055 |
+| LLM transfer grid | "reduced grid if the budget requires" | the LLM transfer set (8.10), the first cut | closed | | D-0055 |
+| Train worlds | 24 | 36 (6 stores, 6 windows) | replaced | every window that meets env_spec's `R_ref` constraint is used | D-0058 |
+| Stores | 6 train and dev, 3 test, 1 reserve | the same counts, by hash order within state | confirmed, made reproducible | a test store in each state | D-0058 |
+| Dev and test worlds | 6; 12 | 6; 12 = 3 stores x 2 windows x 2 draws | confirmed | | D-0058 |
+| Store and SKU rule; SKU positions | open | 3.2 to 3.4 | closed | fixed before any data are seen; meets env_spec sections 10 and 18 | D-0058 |
+| Leakage and the split test | one assertion | L1 to L4 and six assertions | extended in round 1 | prof-stats M9 | D-0058 |
+| SKUs per store | 50 | 50 | confirmed | PLAN.md says about 50; prompt cost grows with the SKU count; five strata of ten | D-0058 |
+| Tuning attempts for heuristic, pto and ppo | 30 each | 30 each, with an equal store-day budget `E` per attempt | confirmed, made comparable | parity in attempts and in simulator use | D-0056 |
+| Keep rule | a band from three evaluations | paired thresholds per arm (4.2) | replaced in round 1 | prof-stats M8 | D-0056 |
+| PPO training seeds | 5, or 10 if the SD is above 0.05 | 10, fixed | replaced in round 1 | prof-stats m6, prof-rl major | D-0056 |
+| Flatness | signed difference, between-seed band | absolute difference below `δ/2`, with a direction | replaced in round 1 | prof-rl B1 and major | D-0056 |
+| State between episodes | not stated | a fresh arm per episode, order-invariance test | new in round 1 | prof-rl B2 | D-0056 |
+| Evaluation seeds | 10 per world | 0 to 9 | confirmed | section 6 | D-0056 |
+| Checkpoint, early stopping, evaluation action | not stated | final checkpoint; none; the mode | new | closes forking paths | D-0056 |
+| Order of freezing | "before the arm's test run" | every arm frozen before any test run (10.1) | made stricter | stops one arm's test results reaching another's tuning | D-0056 |
+| Reproduction tolerance | open | 10.8 | closed | | D-0056 |
+| Retries | "may be retried" | 10.4; timeouts never count | closed | prof-stats M5 | D-0056, D-0057 |
+| Fine-tuning budget | "set in the T5.1 memo" | the rule in 4.6 | closed by rule | the tier is decided at G4 (D-0011) | D-0056 |
+| Prompt attempts | 8 per model | the baseline plus 8, kept on any paired improvement | confirmed; keep rule changed in round 1 | prof-rl major | D-0057 |
+| Designer knowledge | not stated | every designer may know env_spec 5.1's form (4.8) | new in round 1 | prof-rl major | D-0057 |
+| Practice episodes | 5 | 6 | replaced | one per dev world | D-0057 |
+| Policy-as-code | 30 iterations; who edits open | 30 iterations; a scripted API loop with model A | closed | logged, reproducible, bounded cost | D-0057 |
+| pac-B | "if budget allows" | the cost rule, step 2 | closed | | D-0057 |
+| LLM subset | 6 worlds x 2 seeds | 24 pairs to start, cut by 9.6 | replaced | the primary hypothesis's precision comes first | D-0057 |
+| Context policy | open | 9.3 | closed | env_spec 14.2 leaves it to the protocol | D-0057 |
+| Invalid-output fallback | open | env_spec 14.2 (D-0034); call-level handling in 9.4 | closed | env_spec owns action validity (D-0043) | D-0057 |
+| Price plausibility, pricing regime, cost sensitivities | not stated | S6 label, S8 and S9 registered; the rest declined (13.1) | new in round 1 | env_spec r1 P6, P7 | D-0060 |
+| Heuristic's price rule | markdowns | any allowed grid level as a static price, plus markdowns | extended in round 1 | env_spec r1 P5 | D-0060 |
 
 ## 16. Reconciliation with `docs/env_spec.md` (T1.6)
 
@@ -1181,24 +1617,33 @@ cites the other and does not restate its values.
 
 | env_spec | Used here for |
 |---|---|
-| section 5, inverse-CDF coupling, and section 13, seeds | paired comparisons on the same shocks (0, 7.2) |
-| section 7, reward, cash identity and score `J` (D-0031) | `profit` and its checks (5.1) |
+| section 5.1, inverse-CDF coupling, and section 13, seeds | paired comparisons on the same shocks (0, 7.2); independence of pairs (7.2) |
+| section 5.2, margins tied to elasticities (D-0045), elasticity sources and the truncated draws (D-0052) | 3.5, 8.1 |
+| section 11, item 5: the calendar date is observable (D-0053) | 4.7 |
+| section 7 and 14.3, reward, accounting and the episode totals (D-0046) | 5.1 |
 | section 9, truncation, and D-0033, no cash floor | 5.3 |
-| section 10, observation; section 11, what the agent cannot see | parity (9.2), the reporting groups (8.3) |
-| sections 6 and 14.2, clipping and the per-SKU fallback (D-0034) | 9.4 |
+| section 10, observation and fixed SKU positions (D-0047); section 11, what the agent cannot see and when shifts show | 3.4, 9.2, 8.3, 11.2 |
+| sections 6 and 14.2, clipping, the per-SKU fallback (D-0034) and the pricing regime (P47) | 9.4, S8 |
 | section 12, how each shift factor acts (D-0032 option (c)) | 8.1, 8.3 |
-| section 14.3, the episode record; 14.4, the privileged channels | 5.1, 4.5 |
-| P01 `N` = 50, P02 `T` = 180, P04 `H`, P08 `R_ref` | 3.3, 3.4, 9.3 |
+| section 14.4, the privileged channels and what each bound is | 4.5, 5.4 |
+| section 14.5, the arm view | 4.3, 4.7 |
+| P01 `N` = 50, P02 `T` = 180, P04 `H`, P08 `R_ref`; P31, P32, P42, P45 | 3.3, 3.4, 9.3; S9 |
 
-### 16.2 What env_spec must still change to match this protocol
+### 16.2 Changes made in env_spec round 1
+
+S1 to S6 of v1 are done in env_spec round 1 (env_spec response P11):
+
+- 15.4 cites protocol 8.1 and gives no levels;
+- 12 pipeline bins and 61 age bins;
+- "shelf-life divisor";
+- section 7 cites protocol 5.4;
+- section 18 cites 3.2 to 3.5, 5.3, 5.4, 9.3 and 9.4.
+
+### 16.3 What env_spec still needs for this version
 
 The lead takes these to sim-engineer. They are resolved before the freeze.
 
-| # | env_spec now | Needed because of | Change |
-|---|---|---|---|
-| S1 | 15.4 lists v0's shift levels | 8.1 owns the levels (D-0043) | drop the levels and cite protocol 8.1 |
-| S2 | pipeline sized to 10 bins: longest lead time 7, plus a largest shift of 2, plus 1 (sections 4 and 10) | the lead-time family goes to +4 days | 12 bins (7 + 4 + 1); P05's reason ("longest true lead time 9") becomes 11, still under `F` = 14 |
-| S3 | ages tracked to 21, with a last bin "21 or older" that only non-perishables reach (section 4) | the shelf-life divisor goes down to 1/2, so true shelf lives reach twice the longest book value | track ages internally up to the longest true shelf life. Whether the observation keeps 22 bins, with perishables now able to reach the last one, is the spec's call |
-| S4 | 15.4 calls P53 "the protocol's spoilage rate" | 8.1 renames the family | "shelf-life divisor" |
-| S5 | section 7 says the bound is open | 5.4 fixes it | cite protocol 5.4 |
-| S6 | section 18: train-world randomisation, store and SKU rule, context policy, bound, fallback and cash floor all marked open | 3.2 to 3.5, 5.3, 5.4, 9.3 and 9.4 close them | cite those sections |
+| # | Needed because of | Request |
+|---|---|---|
+| N1 | 4.8 and 9.2: designers of every arm may know the demand model's form, and prompts may state it | Say in section 11 (item 3) and 14.2 that "not seen by the agent" covers what the environment and the wrapper emit, not what an arm's designer writes into the arm. The rules text itself stays as the spec defines it. If sim-engineer or the board reads item 3 as covering prompts, the lead settles it, and 4.8's designer-knowledge rule changes before the freeze |
+| N2 | S9: cost sensitivities at range ends | Allow a sealed world configuration to set P31, P32, P42 or P45 at a range end. In S9 the parameter is changed in both its book and its true value, so these are different stores, not misspecified books. That is a mechanic, so the spec defines it |
