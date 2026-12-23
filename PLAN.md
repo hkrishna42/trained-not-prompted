@@ -1,6 +1,8 @@
 # Plan: Trained, Not Prompted
 
 Working title: *Trained, Not Prompted: Reinforcement Learning for Long-Horizon Retail Operations*.
+(Working title only. It collides with another paper, and the protocol makes no "long-horizon" claim;
+Hari chooses the final title under Q-021.)
 Owner and sole author: Hari. Built by a team of Claude Code agents under the harness in this repository.
 
 This file is the plan. `docs/RESEARCH_PROTOCOL.md` is the experiment in detail, `docs/INTEGRITY.md` is
@@ -73,7 +75,9 @@ spoilage, costs). Test and shift worlds are sealed at gate G2.
 
 **Score.** Normalised profit: 0 is the naive policy, 1 is the oracle, per world and seed with the same
 demand draws for every arm. Reported as interquartile mean with bootstrap intervals, performance
-profiles, paired differences and a per-world table. Every seed is shown.
+profiles, paired differences and a per-world table, and every seed is shown. These are descriptive.
+Every confirmatory claim is decided by the protocol's sign-flip test on per-pair mean differences
+(protocol section 7.2).
 
 **Fairness rules.** Equal tuning budgets, logged attempt by attempt. Tuning on dev worlds only. One
 official evaluation per arm on the test worlds. Baselines tuned as hard as the learner.

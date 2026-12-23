@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T05:01:20Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/77 done. Ledger: 495 events.
+== LAB BRIEF 2026-12-23T05:03:29Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/77 done. Ledger: 498 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
 Ready to start (dependencies met):
@@ -12,10 +12,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T04:58:44Z by lead):
-  G1 round 2 is under way. Protocol v1.4.2 and the spec are committed together at b011d10 (X1-X8 fixed; D-0093 supersedes D-0083). sim-engineer's re-verification (seq 489) closes all eight; three wording items remain in the protocol (13.1 line 2301 names the old band trigger; 4.9 restates F = 14; the register row title) and are listed as known in the package. The G1 package is final at dfe28ad. The same five G1 reviewers have been sent back by SendMessage: prof-advisor, prof-rl, prof-or, prof-stats, integrity-auditor.
-  NEXT: Commit each round-2 report as it lands. When all five have filed, send each document's findings to its author together with the three known wording items, then the same reviewers again. On five passes: Hari completes T0.8, T0.7 and T0.9 and accepts D-0079 and D-0072; he signs ./h gate pass G1 on the named commit; T1.9 freezes exactly that commit and tags prereg-v1; the integrity-auditor checks the
-  RISKS: The integrity-auditor's B1 stays blocking until Hari acts on T0.8, T0.7 and T0.9. Each revision has produced small cross-reference drift.
+Last handover (2026-12-23T05:03:29Z by lead):
+  G1 r2 is complete. prof-stats passes. prof-advisor: revise (questions 5-7 unanswered; answered in docs/review_responses/G1-round2-lead.md, d90b5ae). prof-rl: revise, B3 (the PPO pilot has no configuration hash). prof-or: revise, B2 (H* perishables cannot hold safety stock) and B3 (the (s,S) branch is disabled for non-perishables), plus M5 and M6. integrity-auditor: revise, B1 (Hari's T0.8, T0.7, T0.9) and B2 (no record carries the signed hash), now answered by D-0094: Hari's signed note before gate pass, T1.9's evidence and tag prereg-v1, all checked by the auditor. Lead: PLAN.md working-title note and score sentence; dispatch rule T3.7a after T3.6. Dispatched: protocol-author (v1.5, every r
+  NEXT: When all three return, commit by name. Ask sim-engineer for the final read-only cross-check on that commit. Update the G1 package (round-3 section, the commit to sign). Send the same five reviewers back for round 3. On five passes, Hari: T0.8, T0.7, T0.9, accept D-0079 and D-0072, his note naming the commit, ./h gate pass G1. Then T1.9 freezes that commit and the auditor checks. Push only through 
+  RISKS: Each revision has produced small cross-reference drift, so the final cross-check matters. The venue question (RLJ for a negative RL result) is added to Hari's G1 items.
 Reviews not yet passed:
   gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r2.md)
   gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r2.md)
