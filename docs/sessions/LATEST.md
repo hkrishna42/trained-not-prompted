@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T04:57:49Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/77 done. Ledger: 489 events.
+== LAB BRIEF 2026-12-23T04:58:45Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/77 done. Ledger: 490 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
 Ready to start (dependencies met):
@@ -12,10 +12,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T04:51:19Z by lead):
-  Protocol v1.4 committed at 74ab603 (D-0084..D-0092). The lead confirmed the duty-map owners (evaluate.py to T2.8, the order-invariance test to T2.2). sim-engineer made the two section 16.5 wording edits and cross-checked v1.4 against the spec (seq 483): seven mismatches. X1: pto's horizon exceeds the observed calendar. X2: a dev-world capacity check. X3: the band trigger. X4, X5: stale citations. X6: duties missing from the duty map. X7: 'match' undefined. All are being fixed in parallel: sim-engineer X2, X3 (a decision), X7; protocol-author X1, X4, X5, X6 (v1.4.1). The G1 package is updated for round 2, with weakness 3 corrected and a round-2 section, uncommitted.
-  NEXT: When both return, commit the spec, the protocol, both responses and any decision by name, together with docs/review_packages/G1.md. Ask sim-engineer to re-verify X1 to X7 only. Then send the same five G1 reviewers back for round 2 (SendMessage each), naming the commit. Push only through scratchpad pushcheck.sh.
-  RISKS: Each cross-check has found new small mismatches after each revision. G1 still needs Hari's T0.8, T0.7, T0.9 and his acceptance of D-0079 and D-0072.
+Last handover (2026-12-23T04:58:44Z by lead):
+  G1 round 2 is under way. Protocol v1.4.2 and the spec are committed together at b011d10 (X1-X8 fixed; D-0093 supersedes D-0083). sim-engineer's re-verification (seq 489) closes all eight; three wording items remain in the protocol (13.1 line 2301 names the old band trigger; 4.9 restates F = 14; the register row title) and are listed as known in the package. The G1 package is final at dfe28ad. The same five G1 reviewers have been sent back by SendMessage: prof-advisor, prof-rl, prof-or, prof-stats, integrity-auditor.
+  NEXT: Commit each round-2 report as it lands. When all five have filed, send each document's findings to its author together with the three known wording items, then the same reviewers again. On five passes: Hari completes T0.8, T0.7 and T0.9 and accepts D-0079 and D-0072; he signs ./h gate pass G1 on the named commit; T1.9 freezes exactly that commit and tags prereg-v1; the integrity-auditor checks the
+  RISKS: The integrity-auditor's B1 stays blocking until Hari acts on T0.8, T0.7 and T0.9. Each revision has produced small cross-reference drift.
 Reviews not yet passed:
   gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r1.md)
   gate:G1 prof-stats: revise (docs/reviews/gate-G1__prof-stats__r1.md)
