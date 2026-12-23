@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T04:36:18Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/77 done. Ledger: 476 events.
+== LAB BRIEF 2026-12-23T04:36:48Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/77 done. Ledger: 477 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
 Ready to start (dependencies met):
@@ -12,10 +12,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T04:18:15Z by lead):
-  G1 r1: all five reviewers say revise. prof-or B1: the pto arm is certainty-equivalent. prof-stats B1: the task order breaks the protocol. prof-rl B1: the seal hole (declared vs loaded worlds); B2: uncapped dev scoring before attempt 0. prof-advisor B1: the joint pricing-inventory perishable OR literature is missing, so the heuristic may be weak; B2: the gym-invmgmt prior was misread (MSSP-I is informed, so it matches our oracle; uninformed planners score 66 and 58, below PPO's 75; StoreBench's model is a language model). integrity-auditor B1: T0.7, T0.8, T0.9 open (T0.8 is Hari's condition before G1); B2: the freeze cannot precede the signature. Lead: D-0079 (H2 primary, reasoning corrected)
-  NEXT: When literature-scout reports the heuristic class, forward it to protocol-author for protocol 4.1. When all three return, commit by name, write the round-2 G1 package (correct weakness 3), and send the same five G1 reviewers back. G1 cannot pass until Hari completes T0.8, T0.7 and T0.9 and accepts D-0079 and D-0072. Push only through scratchpad pushcheck.sh.
-  RISKS: The heuristic class change may ripple into the pilot and the budgets. Hari's queue is long and gates G1.
+Last handover (2026-12-23T04:36:48Z by lead):
+  G1 r1 fixes progressing. Spec committed at 2031a4e: D-0082 (the world loader matches the declared family; shifted train and dev worlds defined) and D-0083 (calibration rules fixed in spec 5.3: suspect stockout runs, the dev-window holdout, 36 candidates, a log-predictive criterion). Related work committed at fa375d5: an 18-row classical OR per-SKU strand; heuristic class H* (base-stock or (s,S) with expiry-triggered markdowns, Fadda 2024); gym-invmgmt corrected (information-matched: blind RL 58-64 vs blind heuristics 56-61, informed 73-75 vs 70-72, MSSP-I 95 is the oracle analogue); StoreBench's model is a GRPO-tuned language model; no claim that joint pricing and ordering is new. protocol-a
+  NEXT: When protocol-author returns v1.4: commit the protocol, G1-round1-protocol.md and its decisions by name. Run sim-engineer's read-only cross-check of v1.4 against the spec at 2031a4e. Write the round-2 G1 package (correct weakness 3; list the round-1 changes). Send the same five G1 reviewers back (SendMessage each). G1 needs Hari's T0.8, T0.7, T0.9 and acceptance of D-0079 and D-0072 before he sign
+  RISKS: Most of the classical strand is abstract-only. Tuning H* within 30 attempts needs formula-set parameters. The misreading survives in docs/review_responses/T1.2-round1.md as a round record (left as is).
 Reviews not yet passed:
   gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r1.md)
   gate:G1 prof-stats: revise (docs/reviews/gate-G1__prof-stats__r1.md)
