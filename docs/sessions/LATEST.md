@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T03:32:39Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 13/74 done. Ledger: 401 events.
+== LAB BRIEF 2026-12-23T03:34:25Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 13/74 done. Ledger: 402 events.
 In flight:
   T1.6 [review] sim-engineer: Write the environment specification
 Ready to start (dependencies met):
@@ -15,7 +15,7 @@ Last handover (2026-12-23T03:31:51Z by sim-engineer):
   NEXT: Lead: commit docs/env_spec.md, docs/review_responses/T1.6-round4.md and D-0069 by name. Pass T1 to T3 to protocol-author (cite D-0069; spread-label wording; selection criterion). Dispatch prof-or for round 5 with note seq 393.
   RISKS: At large s_i each SKU's truncation still compresses the department shift; T2.4's realised-spread report is the check. If T2.4 cannot produce s_d, the draws are independent and the spread label collapses. Protocol v1.2 still cites D-0065 until T1 lands.
 Reviews not yet passed:
-  task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r4.md)
+  task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r5.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
