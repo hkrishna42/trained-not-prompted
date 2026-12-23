@@ -1044,6 +1044,20 @@
     "integrity-auditor"
    ],
    "gate": "G6"
+  },
+  {
+   "id": "T3.7a",
+   "phase": "3",
+   "title": "Write, test and freeze the analysis code before the official campaign",
+   "owner": "stats-analyst",
+   "deps": [
+    "T2.12"
+   ],
+   "accept": "The pre-registered analysis of protocol section 7 (the sign-flip test on per-pair mean differences, the families and alphas, the fixed sentences of section 13) is code under analysis/, with tests on constructed data including the equal-differences and null cases the protocol names; it runs end to end on dev-world output; it is frozen before any T3.7 run exists.",
+   "review": [
+    "prof-stats"
+   ],
+   "gate": "G3"
   }
  ]
 }
