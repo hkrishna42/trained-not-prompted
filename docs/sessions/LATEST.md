@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T18:54:06Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/77 done. Ledger: 543 events.
+== LAB BRIEF 2026-12-23T18:54:46Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/77 done. Ledger: 544 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
 Ready to start (dependencies met):
@@ -12,10 +12,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T05:53:45Z by lead):
-  G1 round 4: prof-advisor, prof-stats, prof-or and prof-rl pass on protocol v1.5.4 at 0aebf89 and spec unchanged since 4ffc462. integrity-auditor: revise, B1 only (Hari's T0.7, T0.8, T0.9); its new M4 (nothing names the code, test and audit for static_profit being blank outside naive's official episodes) is answered by D-0103 (writer experiments/evaluate.py in T2.8 and the T4.x runner; test written first in T2.2; audit count before T3.7, G3 and in T6.0) without editing the documents, so the passes stand. Minors are carried in lead notes for briefs and the paper. Response docs/review_responses/G1-round4-lead.md. The documents are final for G1.
-  NEXT: Wait for Hari. His steps: T0.8 (SSH-key signatures, a harness change), then Q-011 (T0.7) and T0.9; accept D-0079 and D-0072 with the new signature; answer Q-020, Q-021, the models and the venue; ./h note --actor hari 'G1 signs commit <full hash of 0aebf89>'; ./h gate pass G1 --actor hari. Then send the integrity-auditor a final round (B1, M2, D-0094's three records); then T1.9: ./h freeze add prot
-  RISKS: Any edit to either document voids the four passes. Hari's queue is the only thing between here and G1.
+Last handover (2026-12-23T18:54:46Z by lead):
+  T0.8 prepared for Hari under D-0022 and D-0104. docs/review_responses/hari-t08-2026-12-23.sh edits tools/harness.py (hari events get data.signer plus sshsig from ssh-keygen -Y sign, made at Hari's terminal with ssh-agent and askpass off, and the append refuses one that does not verify), adds check C15, adds harness/hari.pub to harness_paths, and adds tests (a valid hari event, an impostor key refused, a passphrase key refused without a terminal, forged ledger lines unsigned and signed by another key, a key swap). The diff is docs/review_responses/T0.8-harness.diff. Verified only in a throwaway clone with a throwaway key: make test-harness 27 tests and the plan walk, and make test-harness-pin
+  NEXT: Hari, at a real terminal: ssh-keygen -t ed25519 -C lab-hari -f ~/.ssh/lab_hari, then bash docs/review_responses/hari-t08-2026-12-23.sh, then the four printed commands (kit approve, check, task start T0.8, Q-019 answer b). When he says done: check the ledger for his kit_update with sshsig and C15 PASS (quote seq numbers), commit tools/harness.py, the tests, harness/policy.json and harness/hari.pub,
+  RISKS: The harness plus terminal plus passphrase path is untested end to end until Hari runs it. The plan walk is slower with signing (about 2 minutes on python3 3.9). The design ceilings are in D-0104: one key, the prompt holds the ledger lock, and the check is only as honest as the harness code.
 Reviews not yet passed:
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
 Waiting on Hari:
