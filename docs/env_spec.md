@@ -16,10 +16,10 @@ Task T1.6. Author: sim-engineer. Reviewer: prof-or.
   mechanic or value. The edits are listed in `docs/review_responses/T1.6-reconciliation.md`.
 - G1 round 1: this version. It answers the spec items of the five G1 round-1 reviews
   (`docs/reviews/gate-G1__*__r1.md`) in `docs/review_responses/G1-round1-spec.md`. Two rules change:
-  the loader (D-0082) and the calibration rules (D-0083).
+  the loader (D-0082) and the calibration rules (D-0083, since superseded by D-0093).
 
-**Status: draft for G1.** It is frozen with protocol v1.4, at the commit Hari signs at G1 (D-0080;
-protocol section 2).
+**Status: draft for G1.** It is frozen with the protocol version at the commit Hari signs at G1
+(D-0094; protocol section 2).
 
 - **What freezes when (D-0036).** G1 freezes the structure, the order of events, the observation,
   the actions, the costs, and each parameter's label, source and range. G2 freezes the parameter
@@ -521,8 +521,8 @@ and in L26.
   - a draw of a `data` or `weak` SKU away from its point estimate, worth a static gain of a few per
     cent at typical draws.
 - **Under the elasticity shift,** list stops being optimal by design (protocol 8.1).
-- **Parity.** The heuristic's price rule can hold any allowed grid level as a static per-SKU price
-  (protocol 4.1, T3.1).
+- **Parity.** The heuristic's price rule holds list plus a shared static offset. It moves each SKU to
+  any allowed lower level through stock-triggered markdowns (protocol 4.10, T3.1; D-0096).
 - **What the paper may say.** Pricing gains at nominal are dynamic, not corrections of mispriced list
   prices. It reports the source counts in the fixed sentence above, and it states point (i).
 
@@ -557,13 +557,20 @@ parameters of section 15.
    - For an item-store, mu_bar is its mean daily sales over its listed days in the data being fitted.
    - A run of consecutive listed days with zero sales is **suspect** if its length is at least
      max(7, ceil(ln(100) / mu_bar)) days. That means at least a week, and at least as long as a run
-     a Poisson process at rate mu_bar would produce with probability below 1%.
+     a Poisson process at rate mu_bar would produce with probability below 1% per run, that is, for
+     a run starting on a given day.
    - Every day of a suspect run is a suspect day.
    - **The primary fit drops suspect days** from the likelihood, treating them as censored.
    - **The second fit** keeps them as zeros. It serves only protocol 8.2's calibration envelope,
      together with an unpooled (own-item) elasticity fit of the same specification.
-   - Poisson flags more runs than an overdispersed count model would. The two fits carry that error
-     into the envelope. T2.4 reports the share of days flagged, by shelf-life class.
+   - The rule over-flags, for two reasons (G1 r2 prof-stats n2).
+     - Poisson flags more runs than an overdispersed count model would.
+     - The 1% is per run start. Over the hundreds of listed days in a series, the chance that at
+       least one run of that length occurs with no stockout is much higher. Some flagged runs in long
+       series are therefore genuine zero-demand runs.
+
+     The two fits carry both errors into the envelope. T2.4 reports the share of days flagged, by
+     shelf-life class. No rule changes.
 3. **The holdout.** It is time-split.
    - The holdout is the dev window, days T-567 to T-388 (protocol 3.3), on the train-and-dev stores.
    - Every candidate specification is fitted on the listed, non-suspect days before the holdout
@@ -1500,8 +1507,8 @@ operations". All results are simulated and are called that.
 
 ## 18. Cross-references
 
-**What the protocol relies on here** is the protocol's own list: its section 16.1, in protocol v1.4,
-at the commit Hari signs at G1 (D-0080). The list is not restated here (D-0043). Every row there
+**What the protocol relies on here** is the protocol's own list: its section 16.1, in the protocol
+version at the commit Hari signs at G1 (D-0094). The list is not restated here (D-0043). Every row there
 must point to a section of this spec that resolves. The check is recorded in the ledger, and is
 repeated at the freeze.
 
