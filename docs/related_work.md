@@ -88,7 +88,7 @@ What exists:
   - The paper gives no tuning procedure for any heuristic.
   - **Our arms map onto the blind set.** Our `heuristic`, `pto` and `ppo` see what a manager sees,
     not the world's true parameters (env_spec sec. 11). So they correspond to gym-invmgmt's blind
-    arms. Our `pto`, a certainty-equivalent rolling plan, is closest to blind DLP. Our `oracle`,
+    arms. Our `pto`, a stochastic rolling-horizon planner (protocol 4.9, D-0086), is closest to blind MSSP. Our `oracle`,
     which knows the true parameters but not the shocks, corresponds to MSSP-I.
   - **Read that way, gym-invmgmt says three things:**
     - matched on information, the learned policies and the well-structured heuristics overlap:
