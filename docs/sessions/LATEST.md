@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T00:00:34Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
-Tasks: 7/74 done. Ledger: 165 events.
+== LAB BRIEF 2026-12-23T00:01:25Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
+Tasks: 7/74 done. Ledger: 166 events.
 Ready to start (dependencies met):
   T0.6 lead               Request the G0 review and pass the gate
   T0.7 lead               Settle plugin drift (Q-011)

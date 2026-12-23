@@ -56,7 +56,14 @@ Agreed. Only Hari can change the guard.
   - It runs both harness test files on the interpreter that `uv python find --system 3.12.13`
     returns, which is what `./h` execs.
   - The name matches the board's read-only `make test*` pattern, so a reviewer can run it.
-  - run-operator's registered run of it is pending, and its ID will be added here.
+  - run-operator's registered run of it: R-20261222-235951-ac5a83 (task T0.6), commit 67004da,
+    not dirty, exit 0.
+    - The interpreter printed
+      `3.12.13 ... /Users/hari/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/bin/python3.12`.
+    - `test_harness.py` ran 26 tests, OK. `test_plan_walk.py` ran 1 test, OK.
+    - `dirty: false` describes the tree at the start. The lead edited `docs/review_packages/G0.md`
+      and wrote this file during the run. The tests work in temporary roots and do not touch them
+      (run-operator checked).
 - **The run-record `python` field needs a task.** Task T0.9 (owner hari, gate G1, review
   integrity-auditor) carries the decision. That answers your question 4. Until then the lead's
   standing instruction holds: every registered-run script prints `sys.version` and
