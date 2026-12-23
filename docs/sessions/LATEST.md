@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T05:19:13Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/77 done. Ledger: 509 events.
+== LAB BRIEF 2026-12-23T05:20:03Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/77 done. Ledger: 510 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
 Ready to start (dependencies met):
@@ -12,10 +12,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
-Last handover (2026-12-23T05:12:36Z by lead):
-  Protocol v1.5 written, uncommitted, sha256 39ec7986. D-0095: an attempt-0 hash rule for every arm; T3.5 runs once; T3.6's attempt 0 is the same file. D-0096: H* v2, with a shelf-life-aware critical ratio and additive dz, the gap cap for perishables only, estimated withdrawal, ceil rounding, and a shared static price (the spec's Parity bullet changes). spec n2 and status-line edits done (seq 499). sim-engineer now makes the Parity edit and runs the final cross-check of the working-tree pair, reporting the sha256 of both files. literature-scout adds Broekmeulen and van Donselaar 2009. The related-work line 91 fix was committed at 3eab789.
-  NEXT: When sim-engineer reports consistent, verify both files' sha256 match what it checked, then commit the protocol, the spec, both round-2 responses, D-0095 and D-0096 (and related_work.md once literature-scout returns) by name. Update the G1 package: a round-3 section naming that commit as the one Hari signs. Send the same five G1 reviewers back for round 3 with the commit and paths only. Push only 
-  RISKS: The shared static price is the judgement most open to prof-or's challenge. If he rejects it, the fix goes beyond class H*.
+Last handover (2026-12-23T05:20:03Z by lead):
+  G1 round 3 dispatched to the same five reviewers. Under review: protocol v1.5.1 at 2d8b7f2 (sha256 f91bd58e; D-0095 attempt-0 hash rule; D-0096 and D-0097 H* v2 with the Q_max cap); spec at 9d48d23 (sha256 e3cf35c2); related work at 945e057; package at b0615fe. sim-engineer's cross-check of v1.5.1 against the spec is consistent (seq 509). Three lines cite D-0096 in place of D-0097; their content is accurate and they are left. The briefs point to evidence only, with no conclusions (the auditor's round-2 minor).
+  NEXT: Commit each round-3 report as it lands. If all five pass: tell Hari the exact steps. T0.8, then T0.7 (Q-011) and T0.9. Accept D-0079 and D-0072 with the new signature. Answer Q-020, Q-021, the models and the venue. Type './h note --actor hari "G1 signs commit <full hash>"'. Run './h gate pass G1 --actor hari'. Then T1.9: ./h freeze add protocol over the protocol and the env spec at that commit; ta
+  RISKS: If the documents change again, the reviewers' passes no longer name the signed commit.
 Reviews not yet passed:
   gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r2.md)
   gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r2.md)
