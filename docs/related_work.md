@@ -20,7 +20,7 @@ which.
 
 | RQ | Verdict | In one line |
 |---|---|---|
-| 1. Gap closed by trained policies vs prompted frontier models vs tuned OR heuristics | **Partly done** | The finding that prompted LLMs fall short of simple rules in store simulators has been reported many times. Trained RL against tuned OR is well established in inventory, including field deployments at Alibaba, JD.com and Amazon. All of those are ordering only and have no LLM arm. No source compares all three in a joint pricing-and-ordering store. |
+| 1. Gap closed by trained policies vs prompted frontier models vs tuned OR heuristics | **Partly done** | The finding that prompted LLMs fall short of simple rules in store simulators has been reported many times. Trained RL against OR methods is well established in inventory, including field deployments at Alibaba, JD.com and Amazon; those deployments are ordering only and have no LLM arm. Joint pricing and ordering of a single perishable item, our per-SKU problem, is a classical OR problem: structural results exist, and the best simple policy reported is base-stock with an age-threshold discount (Fadda et al. 2024; "Classical OR on the per-SKU problem" under RQ1). "Joint pricing and ordering" is new only relative to the RL papers. No source compares trained, prompted and tuned classical arms in one such store. |
 | 2. Practice or policy-as-code vs prompting day by day | **Done as worded** (one vending business, held-out seeds of that business, no RL or tuned-heuristic arm) | shen2026vendingprograms runs this comparison: the same model live against its own practised program, for three author models; practice against cold agents; the sign depends on the author (Table IV). The narrower question it leaves open is stated in the RQ2 section below. Whether RQ2 is reworded in `PLAN.md` is for the lead and Hari. |
 | 3. Change in each arm's advantage under simulator shift; break-even vs tuned heuristic | **Partly done** | The question "how wrong can the model be before it stops paying" is classical in OR pricing and inventory. Moderate misspecification is often found to cost little (Besbes and Zeevi 2015 and successors). Verma 2612.00913 Sec. 6.6 performs our planned operation at two perturbation levels per parameter family. I found no graded sweep, with results per level, that locates a break-even between a trained policy and a tuned heuristic, and none with LLM arms. |
 | 4. Small open model RL-fine-tuned in the simulator vs its untrained self and larger prompted models | **Partly done** | "Beats its untrained self" is reported in a store-operations simulator and in inventory settings. "Beats larger prompted models" is reported only for bargaining and service workflows. In the store simulator, the trained model stays below a rule-based checklist. |
@@ -51,12 +51,58 @@ What exists:
   (Claude Code), six of seven models score above the 0.764 smart-triage anchor, four of them at 0.966
   or higher (Sec. 6.3, Table 2). The finding that LLMs lose to rules is therefore not uniform. It
   changes with harness and horizon.
-- **Trained RL against tuned OR against an oracle, on an oracle-normalised score.** gym-invmgmt
-  (barati2026gyminvmgmt (T1.1)) reports per cent of oracle profit (Table 4, Sec. 4.3):
-  PPO-Transformer 75, Residual RL 73, and informed multi-stage stochastic programming 95, the
-  strongest causal method. Here a tuned OR method beats every learned policy. The setting is
-  inventory only, with prices fixed. Its only LLM arm uses Qwen2.5-1.5B once per episode to set the
-  parameters of a fixed controller.
+- **Trained RL against OR methods against an oracle, on an oracle-normalised score.** gym-invmgmt
+  (barati2026gyminvmgmt (T1.1)) reports per cent of oracle profit over its 22-scenario core grid
+  (Table 4; +- is cross-scenario SD). Each arm must be read with what it knows. Its "informed"
+  variants receive the current scenario's demand parameters; its "blind" variants estimate demand
+  from history (Sec. 3.1, 4.4). The naming convention: for OR and heuristic arms the plain name is
+  blind and "-I" is informed; for RL arms the plain name is informed and "-B" is blind (Table 2).
+  - **Informed arms** (Tables 4 and 5). Planners and heuristics:
+    - stochastic planner MSSP-I 95;
+    - Echelon base-stock 72;
+    - (s,S) 71;
+    - newsvendor 70;
+    - deterministic planner DLP-I 58;
+    - exponential smoothing 57.
+
+    Learned (all RL arms with a plain name are informed, Table 2):
+    - PPO-Transformer 75, which has no blind variant reported;
+    - Residual 73;
+    - ST-PPO 63;
+    - PPO-MLP 62;
+    - PPO-GNN 61;
+    - SAC 40.
+  - **Blind arms** (Tables 4 and 5). Planners and heuristics:
+    - stochastic planner MSSP 66;
+    - (s,S) 61;
+    - Echelon base-stock 58;
+    - newsvendor 56;
+    - exponential smoothing 56;
+    - deterministic planner DLP 49.
+
+    Learned:
+    - SAC-B 60 and Residual-B 58 (Table 5);
+    - PPO-GNN-B and ST-PPO-B are not tabulated; the paper says they change "by roughly one point"
+      from their informed versions (Sec. 4.4);
+    - DAgger-B, an imitation policy, 53.
+  - The paper gives no tuning procedure for any heuristic.
+  - **Our arms map onto the blind set.** Our `heuristic`, `pto` and `ppo` see what a manager sees,
+    not the world's true parameters (env_spec sec. 11). So they correspond to gym-invmgmt's blind
+    arms. Our `pto`, a certainty-equivalent rolling plan, is closest to blind DLP. Our `oracle`,
+    which knows the true parameters but not the shocks, corresponds to MSSP-I.
+  - **Read that way, gym-invmgmt says three things:**
+    - matched on information, the learned policies and the well-structured heuristics overlap:
+      - blind: RL about 58-64 against heuristics 56-61;
+      - informed: the best RL, 73-75, is 3-5 points above the best heuristics at 70-72, while the
+        other RL variants score 40-63;
+    - a stochastic planner that knows the demand parameters beats both by about 20 points;
+    - among blind arms, the scenario-tree planner (66) leads and the certainty-equivalent planner
+      (49) trails.
+  - It does **not** say that a classical arm like ours beats every learned policy. I wrote that in
+    rounds 1 and 2 by comparing an informed planner with learned policies; the G1 review (B2)
+    caught it.
+  - The setting is inventory only, with prices fixed. Its only LLM arm uses Qwen2.5-1.5B once per
+    episode to set the parameters of a fixed controller.
 - **RL against prompted LLMs in pricing only.** In repeated Bertrand duopolies
   (bichler2026pricecompetition, bichler2026adoptllmpricing), LLM pricing agents are compared with
   tuned PPO and online learners. There is no inventory.
@@ -101,6 +147,116 @@ What exists:
   I saw these only as titles in search results and did not open them. None of the titles indicates
   an LLM arm.
 
+#### Classical OR on the per-SKU problem (added for the G1 review, finding B1)
+
+Under D-0035 and env_spec L1, our store is 50 independent single-item problems. Each one is joint
+pricing and replenishment of one perishable item, with a deterministic shelf life, a lead time,
+lost sales, case packs, an order fee per line, FIFO picking and one price per SKU per day from a
+grid (env_spec L7, sec. 6, sec. 10). Rounds 1 and 2 never searched this strand; the log of the
+search added for G1 is in sec. 6, round 3.
+
+| Work | Setting | Structural result or best policy reported | Read |
+|---|---|---|---|
+| federgruen1999combined (OR 47(3):454-475) | Single item, price-dependent demand, backlogging | Characterises the optimal combined pricing-and-inventory strategy. The abstract does not state the form | Abstract only |
+| chen2004coordinatingfinite (OR 52(6):887-896) | Single item, fixed plus variable order cost, backlogging | Additive demand: an (s, S, p) policy is optimal, with (s,S) ordering and price set by the inventory position. Not necessarily optimal for multiplicative-plus-additive demand | Abstract only |
+| li2009perishablepricing (M&SOM 11(3):538-542) | Perishable, fixed lifetime, price-dependent demand, infinite horizon | Structure for a two-period lifetime; a **base-stock/list-price** heuristic for any fixed lifetime, shown effective | Abstract only |
+| chen2013twoperiod (NRL 2013) | Two-period lifetime, FIFO and LIFO, backlogging | Structure of order and price decisions; bounds for FIFO | Abstract only |
+| chen2014perishablepricing (OR 62(2):284-300) | Fixed lifetime, additive price-dependent demand, disposal, backlogging or lost sales | Monotonicity of the optimal pricing, ordering and disposal policy (L-natural concavity); bounds on order-up-to levels; an effective heuristic in stationary and nonstationary settings | Abstract only |
+| bernstein2016leadtime (MS 2016) | Positive lead time, backorders | Myopic price as a function of inventory, plus base-stock on a "price-deflated" inventory position; near-optimal against an information-relaxation bound | Abstract only |
+| chua2017discounting (IJPE 2017) | Two-period shelf life, no lead time | As summarised by Fadda et al. Sec. 2: the optimal discount is a threshold in old-unit inventory, and the order falls with old units | Unread; known only through Fadda et al. |
+| feng2020lostsales (MS 2020) | Lost sales, general stochastic demand | Prices decreasing in post-order inventory lead to a **base-stock list-price** policy; boundary policies near-optimal | Abstract only |
+| bu2022basestockperishable (MS) | Fixed lifetime, lost or backlogged, FIFO (extensions to LIFO) | Base-stock ordering asymptotically optimal; ordering only | Abstract only |
+| keskin2022perishable (MS 2022) | Perishable, lost sales, unknown and drifting demand | Data-driven pricing and ordering with optimal regret; beats a supermarket chain's historical decisions | Abstract only |
+| gioia2023perishable (C&OR 2023) | Perishables, discrete choice by price and age | Simulation-optimised base-stock-type ordering with weekday-adapted targets (Table 1); robustness to model error is named as future work | Full text |
+| goyal2024lifoclearance (POMS 2024) | LIFO, age-sensitive demand | Joint ordering and clearance quantity; multi-index clearance policy | Abstract only |
+| **fadda2024jointdiscount** (IFAC-PapersOnLine 58-19:427-432) | **Single perishable item, shelf life 5 or 7, lead time 1, batches of 6, discrete choice by price and age, no fixed order cost** | **BStr, base-stock with an age-threshold discount, is best of six policies. On average BStr beats plain base-stock by 8.8%, and base-stock with a constant age discount beats it by 2.4% (Sec. 5). Discounts fall in the last two or three days of shelf life** | **Full text** |
+| hasiloglu2025perishable (C&OR 2025) | Two ages sold together, zero lead time | Order and old-unit price set dynamically from inventory beat static pricing policies | Part (abstract, Sec. 1-3, conclusion) |
+| moshtagh2025shelfphases (TRE 2025) | Per-freshness prices, customer choice | Threshold production; each price non-increasing in inventory; three heuristics | Abstract only |
+| bhatia2026markdown (arXiv 2026) | Joint ordering and markdown, cannibalisation | Early, inventory-based markdowns and successive markdowns raise revenue and cut waste | Part (abstract, implications, introduction) |
+| qiao2021twoshelf (IEEE TASE) | Two shelves (new at list, old at a markdown), lost sales | One-period optimum applied myopically | Abstract only |
+| felizardo2025hyperheuristic (arXiv 2025) | Multi-item perishable ordering | Tuning item by item beats one global setting; ordering only | Abstract only |
+
+What this literature establishes:
+
+- Optimal policies are known in structure for special cases: (s, S, p) with backlogging and
+  additive demand; monotone structure for fixed-lifetime perishables.
+- Base-stock ordering with a list price, or with a discount that depends on inventory, is the
+  recurring near-optimal or best simple policy:
+  - Li et al. 2009, Feng et al. 2020 and Bernstein et al. 2016 report it near-optimal or effective
+    (abstracts);
+  - Fadda et al. 2024 find it best in a perishable setting with lead time (full text).
+- In the inventory papers of this strand, price is non-increasing in stock, and in particular in
+  old stock (Chen, Pang and Pan; Feng et al.; Moshtagh et al.; Chua et al. via Fadda).
+- This is a long literature on exactly our per-SKU problem. "Joint pricing and ordering" is a
+  difference from DeepStock, ORPR and gym-invmgmt, which are ordering only, not a difference from
+  OR.
+
+**The strongest heuristic class this literature supports for a store like ours**
+
+Per SKU: **base-stock ordering, (s, S) when the order fee matters, with an expiry-triggered
+markdown.** I call it class H*. It is Fadda et al.'s BStr adapted to a store with one price per SKU
+per day.
+
+- **What it conditions on.** Only fields the observation carries (env_spec sec. 10):
+  - on-hand by age (`on_hand`, N x A), so the units expiring within k days are known exactly;
+  - the pipeline (`pipeline`);
+  - book lead time, shelf life, case pack, capacity, list price and the allowed grid;
+  - the weekday and the calendar lookahead;
+  - recent sales, for a demand-rate estimate.
+
+  No true parameter is used.
+- **Ordering.**
+  - Inventory position IP = on-hand of all ages plus pipeline (Fadda eq. 6).
+  - If IP <= s_i, order up to S_i, rounded to whole case packs and capped by capacity. Pure
+    base-stock is the case s_i = S_i - 1. A separate s_i is supported by the (s, S, p) result for
+    a fixed order cost, which our order fee per line is (chen2004coordinatingfinite).
+  - S_i may vary by weekday or calendar, as in Gioia et al. 2023 Table 1.
+- **Pricing.**
+  - Let E_i(k) be the on-hand units with residual shelf life at most k days.
+  - For age bands k = 1..K: if E_i(k) > psi_{i,k}, set the price to the markdown level d_{i,k} on
+    the allowed grid. If several bands trigger, take the deepest markdown among them.
+  - Otherwise charge the base level p_i: list, or a tuned static grid level, which 4.1 already
+    allows.
+  - Price is then non-increasing in old stock, matching the structural results above.
+  - An optional second trigger, a markdown when IP exceeds S_i by a margin, is the base-stock
+    list-price idea (Zabel 1970, as Fadda et al. Sec. 4 describe it; Li et al.; Feng et al.).
+- **Parameters per SKU.**
+  - S_i, or seven weekday values;
+  - s_i, only if the order fee matters;
+  - p_i;
+  - psi_{i,k} and d_{i,k} for k = 1..K.
+
+  Fadda et al. use 1 + 2(SL - 1) parameters per item and find discounts used only in the last two or
+  three days of life (Sec. 5), so K = 2 or 3 should suffice. Non-perishables (shelf life 0) keep
+  base-stock or (s,S) with a static price and, at most, the stock-level trigger.
+- **How it is tuned in the source.** Simulation-based optimisation per item: enumeration for small
+  classes, and Bayesian optimisation with 50 + 100 evaluations for BStr (Fadda Sec. 5).
+  felizardo2025hyperheuristic finds item-level tuning beats one global setting.
+
+**Three things this does not settle, for protocol-author and prof-or:**
+
+1. **Our store is harder for markdowns than Fadda's.** There, customers choose by price and age, and
+   a discount targets old units. Here, picking is FIFO and there is one price per SKU per day, so a
+   markdown discounts fresh units too and works only by raising total demand (env_spec L7, which
+   already notes the bias against price-and-order policies). The class carries over; the size of
+   Fadda's gain may not.
+2. **Protocol 4.1 does not name the class.** `heuristic` is "per-SKU base-stock or (s,S) with
+   newsvendor critical ratios that include spoilage, plus a price rule" that "can hold any allowed
+   grid level as a static per-SKU price, as well as markdowns". It does not say what triggers a
+   markdown. As written it neither includes nor excludes an age- or inventory-threshold trigger.
+   Naming H* in 4.1, or a class that contains it, before the freeze would close the question of
+   whether H2 tests PPO against a heuristic weak by construction. That wording is protocol-author's;
+   the check that it matches this literature is prof-or's.
+3. **Tuning budget.** Per-SKU tuning of 2K + 2 or more parameters for 50 SKUs is far beyond 30
+   global attempts. Two options:
+   - set the parameters from formulas: S_i from a critical-ratio quantile of demand over lead time
+     plus review period, as 4.1's critical ratios already do; psi_{i,k} from expected sales over
+     the remaining life; then tune a few shared multipliers;
+   - or run a per-SKU inner search inside each attempt's store-day budget E.
+
+   Which one is protocol-author's call. I note it because Fadda's gains come from per-item
+   optimisation.
+
 What I did not find: a trained policy, prompted frontier LLMs and tuned OR heuristics in the same
 store simulator, with joint pricing and ordering, perishables and lead times, on held-out worlds,
 normalised between naive and oracle.
@@ -120,8 +276,18 @@ What this means for us:
   report that from the field, albeit against incumbents rather than tuned textbook heuristics.
 - RQ1 is new only through the three-way comparison, with matched and logged tuning budgets, in a
   joint pricing-and-ordering store with LLM arms.
-- The gym-invmgmt result (OR 95 against PPO 75) is a warning that the tuned heuristic or planner
-  may win.
+- It cannot claim novelty for joint pricing and ordering of perishables. That is a classical OR
+  problem (next subsection).
+- **The honest prior for H2.**
+  - In gym-invmgmt, matched on information, RL and well-structured heuristics overlap; the best
+    informed RL is 3-5 points above the best informed heuristic. An informed planner beats both by
+    about 20 points.
+  - In the field, DRL beats incumbents (DeepStock, ORPR, Madeka et al.).
+  - In the classical single-item perishables literature, well-structured heuristics are reported as
+    near-optimal or effective: Li et al. 2009, Chen, Pang and Pan 2014 and Bernstein et al. 2016
+    (abstracts); Fadda et al. 2024 (full text).
+  - So a tuned heuristic of the right class may tie or beat PPO in our store. Neither direction is
+    implied by the literature.
 
 ### RQ2: done as worded (one vending business; no RL or tuned-heuristic arm)
 
@@ -186,7 +352,8 @@ The narrower question Shen does not answer, stated so that it could come out eit
 Evidence that it could come out either way:
 
 - Shen's own Table IV has a program losing to live play when the rules are weak.
-- In gym-invmgmt (Table 4) a tuned OR method beats every learned policy.
+- In gym-invmgmt (Tables 4-5), matched on information, learned policies and well-structured
+  heuristics overlap.
 - Programs written for one business may not survive a change of business. Shen tests only seeds
   of the same business (Sec. VII).
 
@@ -404,7 +571,7 @@ named, read in the sections cited.
 | KiranaBench, 2610.22980v1 (arora2026kiranabench) | Indian general store; four staff roles played by LLM agents; stock, credit, spoilage, GST; multilingual suppliers | No | 4 open-weight LLMs; scripted shopkeeper, unmanaged shop, two further scripted shops (Sec. 5.1, App. H) | 30 days, 3 seeds | Demand calibrated to India's Household Consumption Expenditure Survey (abstract, App. I) | Sec. 5.1: scripted shopkeeper Rs 1,03,434; best average model about an eighth of it; two models below the unmanaged shop | Full text |
 | AutoVend, 2610.36980v2 (shi2026autovend, T1.1) | 20 vending machines, 5 site types, shared warehouse, procurement lead times, paid restock visits, expiry | No | 5 prompted LLMs, 3 runs each; rule-based inventory-control baseline | 180 days | Records of a commercial vending operator; demand model validated on held-out weeks (Sec. 3, Fig. 3) | Abstract and Table 2: four of five LLMs below the rule baseline | Full text |
 | StoreBench, 2610.10942v2 (raghuvanshi2026storebench) | Online apparel store on a commerce backend; 29 merchant tools; suppliers reprice and fail; market shocks | **Yes**: GRPO+LoRA on Qwen3.5-27B (Sec. 7) | 7 frontier LLMs; scripted anchor policies incl. smart triage and a rule-based checklist; human experts | 11 tasks of 30-45 days, plus a 365-day task | Not checked; full environment withheld (abstract) | Abstract: best model passes 49% of cells vs heuristic 97%. Table 2: under a different harness six of seven models exceed the 0.764 anchor over a year. Table 3: trained 0.373 vs base 0.136 on held-out tasks, below the checklist on all 11 | Full text, Sec. 5-8 |
-| gym-invmgmt, 2605.11355v1 (barati2026gyminvmgmt, T1.1) | Multi-echelon inventory (OR-Gym lineage); prices are fixed parameters, not decisions | **Yes**: PPO (MLP, GNN, Transformer), SAC, residual RL, imitation | Non-causal LP oracle; stochastic programming; newsvendor and base-stock heuristics; Qwen2.5-1.5B as a once-per-episode policy-parameter setter | 30-period episodes (per T1.1); 22-scenario core grid | Synthetic demand plus one 30-day M5 item-store trace | Table 4: % of oracle, PPO-Transformer 75, Residual 73, MSSP-I 95, LLM-Policy-C 60 (per T1.1); +- is cross-scenario SD, not a seed interval. RL checkpoints are trained with demand regimes randomised at reset, so the grid is not a train-in-one, test-shifted protocol (Sec. 4.1). DAgger-B 95 stationary vs 33 non-stationary, which the paper calls distribution shift without stating DAgger-B's training regime (Sec. 4.3) | Full text |
+| gym-invmgmt, 2605.11355v1 (barati2026gyminvmgmt, T1.1) | Multi-echelon inventory (OR-Gym lineage); prices are fixed parameters, not decisions | **Yes**: PPO (MLP, GNN, Transformer), SAC, residual RL, imitation | Non-causal LP oracle; stochastic programming; newsvendor and base-stock heuristics; Qwen2.5-1.5B as a once-per-episode policy-parameter setter | 30-period episodes (per T1.1); 22-scenario core grid | Synthetic demand plus one 30-day M5 item-store trace | Table 4: % of oracle. Informed arms (given the scenario's demand parameters): MSSP-I 95, PPO-Transformer 75, Residual 73, Echelon-I 72. Blind arms: MSSP 66, (s,S) 61, Echelon 58, newsvendor 56, DLP 49; blind RL in Table 5: SAC-B 60, Residual-B 58. LLM-Policy-C 60. MSSP-I is an informed planner, the analogue of our `oracle`, not of our heuristic. +- is cross-scenario SD, not a seed interval. RL checkpoints are trained with demand regimes randomised at reset, so the grid is not a train-in-one, test-shifted protocol (Sec. 4.1). DAgger-B 95 stationary vs 33 non-stationary, which the paper calls distribution shift without stating DAgger-B's training regime (Sec. 4.3) | Full text |
 | InventoryBench, 2602.12631v2 (baek2026inventorybench, T1.1) | Single-product multi-period ordering, demand shifts, uncertain lead times; 1,320 instances | No | OR capped base-stock; prompted LLM (Gemini 3 Flash, Grok 4.1 Fast, GPT-5 Mini); OR and LLM hybrids; classroom humans | Per instance; H&M instances 47 weeks | 720 synthetic, 600 from H&M sales | Table 1(a): OR 0.445, LLM 0.494, OR-to-LLM 0.538, LLM-to-OR 0.501 (Gemini 3 Flash) | Full text, Sec. 1-4 |
 | Retail Merchandise Planning, 2612.00913v1 (verma2026retailmerch, T1.1) | One apparel e-commerce retailer: forecast commitment, markdown, replenishment as one joint plan | **No trained policy**: Monte Carlo rollouts with CVaR values and a softmax over enumerated plans (Sec. 3.3-3.4) | Retailer's calendar cadence; siloed engine plan; hand-off | 11 weekly periods | Live retailer inputs; outcomes simulated, 100 scenarios to choose, 100 to score (Sec. 6.1) | Table 3: margin index 148 vs engine 100. Sec. 6.6: advantage holds in four misspecified worlds | Full text |
 | Turning Agent Experience into Programs, 2612.10154v1 (shen2026vendingprograms) | Prosus Vending Bench: six machines, purchasing, pricing, restocking, supplier events | No (LLM-written programs, not trained) | Live LLM agents cold or with playbooks; programs written after practice; one-run programs and hybrids; scripted reference with privileged parameters | 30 and 365 days | Synthetic open benchmark (prosus2026vendingbench) | Tables IV-V as in RQ2 above | Full text |
@@ -541,7 +708,11 @@ named, read in the sections cited.
    - first to RL-fine-tune a small model in a business simulator (StoreBench, SalesBench,
      SupplyChainBench, InvEvolve);
    - first to ask how much model misspecification costs a pricing or inventory policy (Besbes and
-     Zeevi and the OR literature around it).
+     Zeevi and the OR literature around it);
+   - that joint pricing and ordering of a perishable item is new, or that our heuristic class is
+     new (RQ1, "Classical OR on the per-SKU problem").
+   - that a classical arm "beats every learned policy" in gym-invmgmt. Its 95% arm is an informed
+     planner (RQ1).
 2. **What the paper rests on if RQ2 is done.**
    - `PLAN.md` sec. 2 says questions 2 and 3 are "what make it worth reading", and sec. 10 says to
      reposition around them if scooped. With RQ2 done as worded, the paper rests on two things:
@@ -553,11 +724,16 @@ named, read in the sections cited.
      contribution unless the narrower question in the RQ2 section is adopted.
    - Rewording RQ2 is for the lead and Hari.
 3. **What the paper is if the RL arm loses.**
-   - Two published results make this a live possibility:
-     - in gym-invmgmt, tuned stochastic programming reaches 95% of oracle against PPO-Transformer's
-       75% (Table 4);
-     - in StoreBench, the RL-trained model sits below the rule-based checklist on all eleven
-       tasks (Sec. 7).
+   - The literature makes this a live possibility, though it does not predict it:
+     - in gym-invmgmt, matched on information, learned policies and well-structured heuristics
+       overlap (Tables 4-5; blind RL about 58-64 against blind heuristics 56-61). The 95% arm is an
+       informed planner, the analogue of our `oracle`, so it is not evidence about our heuristic;
+     - in the classical single-item perishables literature, base-stock with list price or with a
+       threshold discount is reported as effective or best among the simple policies tested (RQ1,
+       "Classical OR on the per-SKU problem").
+   - StoreBench's trained model, which stays below a rule-based checklist on all eleven tasks
+     (Sec. 7), is a GRPO-fine-tuned 27B language model, not a policy network. It bears on RQ4 and
+     H5, not on whether PPO beats a tuned heuristic. Rounds 1 and 2 cited it here; that was wrong.
    - If the tuned heuristic or the planner beats PPO in the base world, RQ1 becomes the negative
      finding `PLAN.md` already promises to publish: in a joint pricing-and-ordering store, under
      equal budgets, training does not pay over tuning, and prompted LLMs trail both or not. The
@@ -856,6 +1032,76 @@ not tried; it routinely shows bot checks.
   - Gioia et al. 2023 (iris.polito.it);
   - Dehaybe et al. 2024 (UCLouvain CORE reprint);
   - van der Haar et al. 2026 (lirias.kuleuven.be).
+
+### Round 3 (G1 review, finding B1: classical joint pricing and inventory for perishables)
+
+Run on the evening of 22 December 2026 US Eastern (23 December UTC).
+
+**Crossref**, filtered to the ISSNs of Management Science, Operations Research, M&SOM, EJOR, IJPE,
+POMS, Omega, Computers & OR, Naval Research Logistics, Mathematics of OR, IIE/IISE Transactions and
+IFAC-PapersOnLine, published 1990 or later, 40 listed per query. The format is query | total hits.
+
+1. joint pricing and inventory control perishable products | 15,119
+2. coordinating inventory control and pricing strategies for perishable products | 15,642
+3. dynamic pricing perishable inventory fixed lifetime lost sales | 8,838
+4. markdown pricing perishable inventory age | 5,070
+5. age-based discount perishable base-stock policy | 10,919
+6. price discount perishable products approaching expiration inventory policy | 6,137
+7. perishable inventory shelf life lead time pricing replenishment heuristic | 11,731
+8. coordinating inventory and pricing stochastic demand base-stock list-price policy | 1,847
+9. issuing policy FIFO LIFO perishable inventory pricing | 5,883
+10. base-stock policy perishable inventory lead time asymptotic optimality | 10,254
+11. stock-age dependent ordering policy perishables | 3,287
+12. clearance pricing near-expiry inventory | 4,966
+
+Also: four Crossref record lookups to confirm volume, issue and pages (Chen-Pang-Pan, Chen and
+Simchi-Levi, Li-Lim-Rodrigues, Federgruen-Heching).
+
+**OpenAlex**, 40 listed per query. My helper added a 2010 floor to every query, so these are
+effectively 2010 or later; queries 3 and 6 are 2015 or later. Earlier work came through Crossref.
+The format is query | total hits.
+
+1. joint pricing and inventory perishable products fixed lifetime | 1,329
+2. perishable inventory dynamic pricing age-dependent discount heuristic | 717
+3. base-stock policy threshold discount perishable item shelf life lead time | 586
+4. inventory-dependent pricing perishable grocery markdown policy | 232
+5. list price base-stock policy optimal joint pricing inventory stochastic demand | 8,652
+6. dynamic pricing ordering perishable lost sales lead time | 5,383
+
+Also: DOI lookups for 25 candidates (abstracts and open-access locations), and one title search.
+
+**Semantic Scholar** keyword search (year 1990 or later, 50 listed):
+
+- answered:
+  - "joint pricing inventory control perishable product fixed lifetime" | 106
+  - "base-stock list-price policy perishable product heuristic" | 166
+- refused with HTTP 429 after spaced retries:
+  - "threshold discount policy perishable inventory age replenishment"
+  - "dynamic pricing ordering perishable lead time lost sales heuristic policy"
+
+**arXiv:** the API record for 2511.00762, and the HTML of 2608.23046.
+
+**Full texts read in round 3:**
+
+- fadda2024jointdiscount: iris.polito.it accepted version, read in full;
+- hasiloglu2025perishable: doras.dcu.ie, read in part;
+- bhatia2026markdown: arXiv HTML, read in part.
+
+All PDFs were read through the fetch tool and converted to text with macOS PDFKit; nothing was
+executed.
+
+**Could not be read:**
+
+- the publisher pages for the INFORMS, Elsevier and Wiley items (paywalled or bot-checked);
+- the Chua et al. 2017 open copy (HTTP 405);
+- the SMU repository page for Li et al. (empty);
+- the ScienceDirect PDF of Moshtagh et al. (HTTP 403);
+- SSRN copies (Cloudflare).
+
+**What these queries found:** the 18 works in the RQ1 table "Classical OR on the per-SKU problem".
+Many more titles in these results are deterministic EOQ-type deteriorating-item models, single-period
+markdown models or supply-chain variants. I judged them further from our problem and did not record
+them.
 
 ### 6a. Semantic Scholar queries not completed
 
