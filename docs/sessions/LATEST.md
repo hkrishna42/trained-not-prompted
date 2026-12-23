@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T03:28:27Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 12/74 done. Ledger: 390 events.
+== LAB BRIEF 2026-12-23T03:29:43Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 12/74 done. Ledger: 393 events.
 In flight:
   T1.5 [review] protocol-author: Finish the research protocol
   T1.6 [review] sim-engineer: Write the environment specification
@@ -16,7 +16,6 @@ Last handover (2026-12-23T03:28:27Z by lead):
   NEXT: When prof-stats and prof-rl file round 3, read both, then send protocol-author the combined findings if either is revise; on two passes, have it close T1.5. When sim-engineer returns T1.6, commit by name and send the same prof-or back for round 5. After both pass, reconcile the committed spec and protocol, then T1.7. Push only through scratchpad pushcheck.sh.
   RISKS: The spec review keeps finding new issues in each new mechanism (four rounds). If round 5 is revise again, take it to prof-advisor on scope. Hari's queue: Q-011, Q-019, Q-020, Q-021, Q-022, Q-023, and D-0064 (language-model arms).
 Reviews not yet passed:
-  task:T1.5 prof-rl: revise (docs/reviews/task-T1.5__prof-rl__r2.md)
   task:T1.5 prof-stats: revise (docs/reviews/task-T1.5__prof-stats__r2.md)
   task:T1.6 prof-or: revise (docs/reviews/task-T1.6__prof-or__r4.md)
 Waiting on Hari:
