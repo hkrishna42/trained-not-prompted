@@ -1,10 +1,13 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-23T00:58:18Z | session S-0001 | phase 0 (working towards G0: Harness ready) ==
-Tasks: 7/74 done. Ledger: 168 events.
+== LAB BRIEF 2026-12-23T00:58:37Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 8/74 done. Ledger: 172 events.
 Ready to start (dependencies met):
-  T0.6 lead               Request the G0 review and pass the gate
+  T1.1 literature-scout   Verify every seed source
+  T1.2 literature-scout   Novelty and positioning search
+  T1.3 literature-scout   Venue, policy and naming memo
+  T1.4 calibration-analyst Data licence memo for M5 and the fallbacks
   T0.7 lead               Settle plugin drift (Q-011)
   T0.8 hari               Hari's signatures need a passphrase-protected SSH key
   T0.9 hari               Decide what the run record's python field records
