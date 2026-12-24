@@ -37,8 +37,8 @@ RENTAL_HOURS = 11.0                                   # usable hours of a 12-hou
 PRICE, CAP = 0.60, 150.0                              # harness/policy.json (D-0005)
 NOTES_CAP_WRAPPER = 2000                              # protocol 9.3
 LORA_R = 16
-STAGES = (("S1", 5, 28), ("S2", 10, 28))              # design (memo section 6); the tail adds no model call
-PLAN_STEPS = {"S1": 80, "S2": 60}                     # one configuration, for the budget line only
+S1_STEPS_AT_28, S2_STEPS = 80, 60                     # one configuration, for the budget line only; S1 keeps its
+                                                      # GPU time if the rule moves it to 14 days (twice the steps)
 GUARD_EPISODES = 4                                    # memo section 8: chosen and C1 on 2 fresh dev pairs
 TOK = "Qwen/Qwen3-4B-Instruct-2507"
 
@@ -112,27 +112,42 @@ def tables(ids, budget, slices, isc, probe, design):
 
     m, sm = slices["metrics"], slices["summary"]
     pols = ["over x2", "over x3", "under x0.5", "all invalid (fallback)", "naive"]
-    md += [f"### A.2 Short slices against 180 days (measured, {ids[1]}; 5 SKUs, 10 seeds, tail L = {m['tail_days']} days)",
-           "", "Mean gap to the canonical reply, (J - J_canonical) / naive revenue over the scored days:", "",
+    md += [(f"### A.2 Short slices against 180 days (measured, {ids[1]}; one store, 5 SKUs, {m['seeds']} seeds, "
+            f"tail L = {m['tail_days']} days)"), "",
+           ("Divisor-free deviation from 180 days: (the policy's gap to the canonical reply / naive's gap, in the same "
+            "scoring) over the same ratio at 180 days, minus 1. In brackets, the 5th and 95th percentiles over "
+            f"{m['bootstrap']:,} bootstrap resamples of the seeds:"), "",
+           "| Slice | over x2 | over x3 | Same ranking of all six policies as 180 days |", "|---|---|---|---|"]
+    for t in (14, 28):
+        for v in ("raw", "tail_rule", "tail_naive"):
+            cells = [f"{m[f'T{t}_{v}_{k}_scale_free']:+.1%} [{m[f'T{t}_{v}_{k}_scale_free_lo90']:+.1%}, "
+                     f"{m[f'T{t}_{v}_{k}_scale_free_hi90']:+.1%}]" for k in ("over x2", "over x3")]
+            md.append(f"| T{t} {v} | " + " | ".join(cells) + f" | {m[f'T{t}_{v}_same_ranking_as_180']} |")
+    md += ["", (f"- The rule fixed before this run: S1 reopens at 14 days if both over-ordering policies' tail_naive "
+                f"intervals at 14 days include 0. Applied by code: {m['rule_reopen_14_days']}."), "",
+           ("Mean gap to the canonical reply, (J - J_canonical) / naive revenue over the days the policy acts. This "
+            "divisor differs between horizons, while tail costs do not scale with them, so compare horizons with the "
+            "table above:"), "",
            "| Policy | T14 raw | T14 tail_rule | T14 tail_naive | T28 raw | T28 tail_rule | T28 tail_naive | 180 days |",
            "|---|---|---|---|---|---|---|---|"]
     for k in pols:
         cells = [f"{sm[f'T{t} {v} {k}']['gap']['mean']:+.3f}" for t in (14, 28) for v in ("raw", "tail_rule", "tail_naive")]
         md.append(f"| {k} | " + " | ".join(cells) + f" | {sm[f'T14 raw {k}']['gap_180']['mean']:+.3f} |")
-    md += ["", ("| Slice | Overstock bias (positive: overstock charged less than at 180 days) | Largest deviation from "
-               "180 days over the five policies | Same ranking as 180 days |"), "|---|---|---|---|"]
+    md += ["", "Paired difference from 180 days of that gap, mean over seeds (standard error):", "",
+           "| Slice | over x2 | over x3 |", "|---|---|---|"]
     for t in (14, 28):
         for v in ("raw", "tail_rule", "tail_naive"):
-            md.append(f"| T{t} {v} | {m[f'T{t}_{v}_overstock_bias']:+.3f} | {m[f'T{t}_{v}_max_abs_dev_from_180']:.3f} | "
-                      f"{m[f'T{t}_{v}_same_ranking_as_180']} |")
-    md += ["", (f"- R of the all-invalid policy (lambda {m['lambda']}), largest over seeds: tail_rule "
-               f"{m['tail_rule_all_invalid_R_max']:+.3f}, tail_naive {m['tail_naive_all_invalid_R_max']:+.3f}."),
+            md.append(f"| T{t} {v} | " + " | ".join(f"{m[f'T{t}_{v}_{k}_paired_diff']:+.3f} ({m[f'T{t}_{v}_{k}_paired_diff_se']:.3f})"
+                                                   for k in ("over x2", "over x3")) + " |")
+    md += ["", (f"- R of the all-invalid policy (lambda {m['lambda']}), largest over seeds and both horizons: tail_rule "
+                f"{m['tail_rule_all_invalid_R_max']:+.3f}, tail_naive {m['tail_naive_all_invalid_R_max']:+.3f}; check passed: "
+                f"{all(slices['checks'].values())}."),
            (f"- Proxy for a GRPO group (8 episodes of a randomised scripted policy on one world and seed, tail_naive): "
-           f"mean within-group standard deviation of R {m['proxy_group_std_T14']:.3f} at T14, "
-           f"{m['proxy_group_std_T28']:.3f} at T28."),
-           (f"- Estimate, one unusable SKU-day at lambda {m['lambda']}: {m['lambda']} / (5 x 28) = "
-           f"{m['lambda'] / 140:.4f}, which is {m['lambda'] / 140 / m['proxy_group_std_T28']:.3f} of that T28 spread; "
-           f"a fully invalid episode costs {m['lambda'] / m['proxy_group_std_T28']:.2f} of it."), ""]
+            f"mean within-group standard deviation of R {m['proxy_group_std_T14']:.3f} at T14, "
+            f"{m['proxy_group_std_T28']:.3f} at T28."),
+           (f"- Estimate, a fully invalid episode at lambda {m['lambda']} costs {m['lambda'] / m['proxy_group_std_T14']:.2f} "
+            f"of the T14 spread and {m['lambda'] / m['proxy_group_std_T28']:.2f} of the T28 spread; one unusable SKU-day "
+            f"costs 1/(5 T) of that."), ""]
 
     md += [f"### A.3 Trainer against sampler logprobs (measured, {ids[2]}; HF generate on CPU stands in for vLLM)", "",
            ("| Model | Sampling | Tokens | Full vocabulary: mean diff per token | Full vocabulary: smallest sequence ratio "
@@ -191,15 +206,19 @@ def tables(ids, budget, slices, isc, probe, design):
            ("| Case | G | Sequence tokens | Sequences decoding at once | Waves | Rollout-phase GB | Update-phase GB | "
            "Prefill s | Decode s | Training s | Seconds per step | Steps per GPU-hour |"), "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     est = {}
-    cases = [("S1 (n 5, T 28)", 5, 28, G, NOTES, PEAK, BW_EFF), ("S2 (n 10, T 28)", 10, 28, G, NOTES, PEAK, BW_EFF),
-             ("S1, G 16 (round 1's C4)", 5, 28, 16, NOTES, PEAK, BW_EFF),
-             ("S1, 2 instances x G 4 (C4 now)", 5, 28, 4, NOTES, PEAK, BW_EFF),
-             ("S1, notes at the output budget", 5, 28, G, NOTES_BUDGET, PEAK, BW_EFF),
+    t1 = 14 if m["rule_reopen_14_days"] else 28  # S1's horizon, by the rule applied in A.2
+    plan_steps = {"S1": S1_STEPS_AT_28 * 28 // t1, "S2": S2_STEPS}
+    s1 = f"S1 (n 5, T {t1})"
+    cases = [(s1, 5, t1, G, NOTES, PEAK, BW_EFF), ("S2 (n 10, T 28)", 10, 28, G, NOTES, PEAK, BW_EFF),
+             *([("S1 at 28 days, for comparison", 5, 28, G, NOTES, PEAK, BW_EFF)] if t1 != 28 else []),
+             ("S1, G 16 (round 1's C4)", 5, t1, 16, NOTES, PEAK, BW_EFF),
+             ("S1, 2 instances x G 4 (C4 now)", 5, t1, 4, NOTES, PEAK, BW_EFF),
+             ("S1, notes at the output budget", 5, t1, G, NOTES_BUDGET, PEAK, BW_EFF),
              ("S2, notes at the output budget", 10, 28, G, NOTES_BUDGET, PEAK, BW_EFF),
-             ("S1, notes at the cap", 5, 28, G, notes_cap, PEAK, BW_EFF),
+             ("S1, notes at the cap", 5, t1, G, notes_cap, PEAK, BW_EFF),
              ("S2, notes at the cap", 10, 28, G, notes_cap, PEAK, BW_EFF),
-             ("S1, half the compute", 5, 28, G, NOTES, PEAK / 2, BW_EFF),
-             ("S1, half the bandwidth", 5, 28, G, NOTES, PEAK, BW_EFF / 2),
+             ("S1, half the compute", 5, t1, G, NOTES, PEAK / 2, BW_EFF),
+             ("S1, half the bandwidth", 5, t1, G, NOTES, PEAK, BW_EFF / 2),
              ("S2, half the compute and bandwidth", 10, 28, G, NOTES, PEAK / 2, BW_EFF / 2)]
     for name, n, t, g, notes, peak, bwe in cases:
         x = stage(*pc(n, notes), t, g=g, peak=peak, bw_eff=bwe)
@@ -220,13 +239,13 @@ def tables(ids, budget, slices, isc, probe, design):
            (f"- Evaluation episode, notes at the protocol cap: sequence {f0(ev_cap['seq'])} tokens, {ev_cap['conc']} at once; "
            f"{ev_cap['hours']:.2f} GPU-hours, {ev_cap['hours'] * PRICE:.2f} USD.")]
     plans = {}
-    for label, e, s_1, s_2 in (("notes 300", ev, est["S1 (n 5, T 28)"], est["S2 (n 10, T 28)"]),
+    for label, e, s_1, s_2 in (("notes 300", ev, est[s1], est["S2 (n 10, T 28)"]),
                                (f"notes at the output budget ({NOTES_BUDGET})", ev_budget,
                                 est["S1, notes at the output budget"], est["S2, notes at the output budget"]),
                                ("notes at the protocol cap", ev_cap, est["S1, notes at the cap"], est["S2, notes at the cap"])):
         official = 2 * 24 * e["hours"]
         dev = (8 * 2 + GUARD_EPISODES) * e["hours"]
-        conf_h = (PLAN_STEPS["S1"] * s_1["total"] + PLAN_STEPS["S2"] * s_2["total"]) / 3600
+        conf_h = (plan_steps["S1"] * s_1["total"] + plan_steps["S2"] * s_2["total"]) / 3600
         fixed = 1.0 + 10.0 / PRICE + official + dev
         setup = SETUP_HOURS * math.ceil(fixed / RENTAL_HOURS)
         train_usd = CAP - (fixed + setup) * PRICE
@@ -235,11 +254,11 @@ def tables(ids, budget, slices, isc, probe, design):
         md += [(f"- Budget, {label}: 150 - dry run 0.60 - pilot cap 10.00 - official (2 arms x 24 pairs) "
                f"{official * PRICE:.1f} - dev evaluator and guard ({8 * 2 + GUARD_EPISODES} episodes) {dev * PRICE:.1f} "
                f"- setup of those rentals {setup * PRICE:.1f} = {train_usd:.1f} USD for training. One configuration "
-               f"({', '.join(f'{k} {v} steps' for k, v in PLAN_STEPS.items())}, {G * sum(PLAN_STEPS.values()):,} episodes): "
+               f"({', '.join(f'{k} {v} steps' for k, v in plan_steps.items())}, {G * sum(plan_steps.values()):,} episodes): "
                f"{conf_h:.1f} GPU-hours plus setup, {per_conf:.1f} USD; configurations that fit: {plans[label]['fit']:.1f}.")]
     md.append(f"- RTX 3090 Ti-class card ({PEAK_3090TI / 1e12:.0f} TFLOPS BF16 dense): compute terms x {PEAK / PEAK_3090TI:.2f}.")
     metrics = {"eval_episode_gpu_hours_estimate": ev["hours"], "eval_episode_gpu_hours_notes_cap_estimate": ev_cap["hours"],
-               "s1_seconds_per_step_estimate": est["S1 (n 5, T 28)"]["total"],
+               "s1_horizon_days": t1, "s1_seconds_per_step_estimate": est[s1]["total"],
                "configurations_that_fit_estimate": plans["notes 300"]["fit"],
                "configurations_that_fit_notes_budget_estimate": plans[f"notes at the output budget ({NOTES_BUDGET})"]["fit"],
                "configurations_that_fit_notes_cap_estimate": plans["notes at the protocol cap"]["fit"]}

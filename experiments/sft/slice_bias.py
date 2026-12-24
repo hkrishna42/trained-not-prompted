@@ -11,16 +11,19 @@ For each slice length T in (14, 28) it scores every policy three ways, the polic
               (spoilage + disposal + holding cost) over days >= T, so tail sales earn nothing and tail spoilage
               of end stock is charged;
   tail_naive  T + L days; on the last L days protocol 4.5's naive arm takes over (its first day counts day T-1's
-              sales and write-offs, experiments/sft/naive.py); J = the whole
-              T + L days' profit, so the end state is valued by what L more days of replenishment make of it.
+              sales and write-offs, experiments/sft/naive.py); J = the whole T + L days' profit, so the end state
+              is valued by what L more days of replenishment make of it.
 L = longest shelf life + longest lead time + 1, so every unit on hand or on order at the end of day T-1 sells
 or spoils within the tail. Each is compared with the 180-day episode, the evaluation's length. Scores are profit
 gaps to the canonical reply (list price, order yesterday's sales in cases), in units of the naive arm's revenue
-over the scored days.
+over the days the policy acts. Because that divisor still differs between horizons, it also reports a
+divisor-free deviation from 180 days (each policy's gap over naive's gap in the same scoring), with a bootstrap
+interval over seeds, and the paired difference from 180 days with its standard error.
 
 It also measures two things for the design, on scripted policies and not the model: the spread of the
 tail-scored reward across 8 episodes of a randomised policy on one world and seed (a GRPO group under common
-random numbers), and what an all-invalid reply (env_spec 14.2's whole-day fallback every day) scores.
+random numbers), and what an all-invalid reply (env_spec 14.2's whole-day fallback every day) scores. It exits
+non-zero unless the all-invalid policy scores below naive under tail_naive at every horizon and seed.
   ./h run exec --actor rl-engineer --arm sft-slice-bias --kind smoke --seed 0 --task T5.1 -- \
       bash -c 'cd <worktree> && <scratch>/ft-env/bin/python -m experiments.sft.slice_bias'
 """
@@ -36,7 +39,7 @@ from experiments.sft.naive import naive_policy
 from scripts.bench import timing_world
 from storegym import StoreEnv, text
 
-N, SEEDS, HORIZONS, EVAL_T, GROUP = 5, 10, (14, 28), 180, 8
+N, SEEDS, HORIZONS, EVAL_T, GROUP, BOOT = 5, 10, (14, 28), 180, 8, 4000
 LAMBDA = 0.1  # memo section 5: the weight on the share of unusable SKU fields, in units of naive revenue
 FALLBACK = "all invalid (fallback)"
 TAIL_COSTS = ("spoilage_cost", "disposal_cost", "holding_cost")
@@ -121,15 +124,16 @@ def main():
         r = play(cut(base, t + tail_len), s, p, t, make_tail=lambda: naive_policy(q_max, counts_yesterday=True))
         return r["J_all"], r
 
+    # Every gap is divided by the naive arm's revenue over the days the policy acts (T, or 180), so that the
+    # length of the tail does not dilute it (lead's review of d07945e).
     variants = ("raw", "tail_rule", "tail_naive")
-    scale_key = {"raw": "revenue", "tail_rule": "revenue", "tail_naive": "revenue_all"}
     rows = []
     for s in seeds:
         long = {k: play(cut(base, EVAL_T), s, p, EVAL_T) for k, p in pols.items()}
         for t in HORIZONS:
             for v in variants:
                 sc = {k: score(v, t, s, p) for k, p in pols.items()}
-                scale = sc["naive"][1][scale_key[v]]
+                scale = sc["naive"][1]["revenue"]
                 for k in pols:
                     rows.append({"seed": s, "T": t, "variant": v, "policy": k,
                                  "gap": (sc[k][0] - sc["canonical"][0]) / scale,
@@ -139,7 +143,17 @@ def main():
                                  for m in ("gap", "gap_180", "R")}
                for t in HORIZONS for v in variants for k in pols}
     others = [k for k in pols if k != "canonical"]
-    metrics = {"tail_days": tail_len, "lambda": LAMBDA}
+    metrics = {"tail_days": tail_len, "lambda": LAMBDA, "seeds": SEEDS, "bootstrap": BOOT}
+    boot = np.random.default_rng(seed0).integers(0, SEEDS, (BOOT, SEEDS))  # one set of resamples, paired everywhere
+
+    def col(t, v, k, m):  # one value per seed, in seed order
+        return np.array([r[m] for r in rows if (r["T"], r["variant"], r["policy"]) == (t, v, k)])
+
+    def scale_free(t, v, k, idx):  # (policy's gap / naive's gap) at T over the same at 180 days, minus 1
+        g, n, g180, n180 = (col(t, v, kk, m)[idx] for kk, m in ((k, "gap"), ("naive", "gap"), (k, "gap_180"),
+                                                                 ("naive", "gap_180")))
+        return (g.sum(-1) / n.sum(-1)) / (g180.sum(-1) / n180.sum(-1)) - 1
+
     for t in HORIZONS:
         for v in variants:
             dev = {k: summary[f"T{t} {v} {k}"]["gap"]["mean"] - summary[f"T{t} {v} {k}"]["gap_180"]["mean"] for k in others}
@@ -148,6 +162,18 @@ def main():
             rank = sorted(pols, key=lambda k: -summary[f"T{t} {v} {k}"]["gap"]["mean"])
             rank180 = sorted(pols, key=lambda k: -summary[f"T{t} {v} {k}"]["gap_180"]["mean"])
             metrics[f"T{t}_{v}_same_ranking_as_180"] = rank == rank180
+            for k in ("over x2", "over x3"):
+                d = col(t, v, k, "gap") - col(t, v, k, "gap_180")
+                b = scale_free(t, v, k, boot)
+                metrics |= {f"T{t}_{v}_{k}_paired_diff": float(d.mean()),
+                            f"T{t}_{v}_{k}_paired_diff_se": float(d.std(ddof=1) / np.sqrt(SEEDS)),
+                            f"T{t}_{v}_{k}_scale_free": float(scale_free(t, v, k, np.arange(SEEDS))),
+                            f"T{t}_{v}_{k}_scale_free_lo90": float(np.percentile(b, 5)),
+                            f"T{t}_{v}_{k}_scale_free_hi90": float(np.percentile(b, 95))}
+    # The rule fixed before this run (ledger note of 2026-12-24): S1 reopens at 14 days if both over-ordering
+    # policies' tail_naive scale-free intervals at 14 days include 0.
+    metrics["rule_reopen_14_days"] = all(metrics[f"T14_tail_naive_{k}_scale_free_lo90"] <= 0.0
+                                         <= metrics[f"T14_tail_naive_{k}_scale_free_hi90"] for k in ("over x2", "over x3"))
     for v in ("tail_rule", "tail_naive"):
         metrics[f"{v}_all_invalid_R_max"] = max(r["R"] for r in rows if r["variant"] == v and r["policy"] == FALLBACK)
     # A GRPO group's spread, by proxy: GROUP episodes of a randomised policy on one world and seed, tail_naive-scored.
@@ -157,22 +183,29 @@ def main():
         for s in seeds:
             nv = score("tail_naive", t, s, pols["naive"])
             r = [(score("tail_naive", t, s, randomised(q_max, np.random.default_rng([s, g])))[0] - nv[0])
-                 / nv[1]["revenue_all"] for g in range(GROUP)]
+                 / nv[1]["revenue"] for g in range(GROUP)]
             stds.append(float(np.std(r)))
         spread[f"T{t}"] = stats(stds)
         metrics[f"proxy_group_std_T{t}"] = spread[f"T{t}"]["mean"]
-    result = {"metrics": metrics, "summary": summary, "proxy_group_spread": spread, "rows": rows, "synthetic": True,
+    checks = {"all_invalid_below_naive_under_tail_naive": metrics["tail_naive_all_invalid_R_max"] < 0.0}
+    result = {"metrics": metrics, "checks": checks, "summary": summary, "proxy_group_spread": spread, "rows": rows,
+              "synthetic": True,
               "world": f"scripts/bench.py timing_world(n={N}, t={EVAL_T + TAIL_MAX}) cut to T days; describes no store",
-              "definitions": "gap = (J_policy - J_canonical) / the naive arm's revenue over the scored days, per "
-                             "variant; gap_180 the same on the 180-day episode. overstock_bias = max over the two "
-                             "over-ordering policies of mean gap - mean gap_180 (positive: the slice charges overstock "
-                             "less than 180 days does). max_abs_dev_from_180 = the largest |mean gap - mean gap_180| "
-                             "over the five non-canonical policies. R = (J - J_naive) / scale, minus lambda for the "
-                             "all-invalid policy (every SKU-day unusable)",
+              "definitions": "gap = (J_policy - J_canonical) / the naive arm's revenue over the days the policy acts, "
+                             "per variant; gap_180 the same on the 180-day episode. paired_diff = mean over seeds of "
+                             "gap - gap_180, with its standard error. scale_free = (sum of the policy's gaps / sum of "
+                             "naive's gaps) at T, over the same at 180 days, minus 1: free of any divisor, because "
+                             "within a seed both gaps share it; lo90 and hi90 are the 5th and 95th percentiles over "
+                             f"{BOOT} bootstrap resamples of the seeds, the same resamples for every quantity. "
+                             "overstock_bias = max over the two over-ordering policies of mean gap - mean gap_180. "
+                             "max_abs_dev_from_180 = the largest |mean gap - mean gap_180| over the five non-canonical "
+                             "policies. R = (J - J_naive) / scale, minus lambda for the all-invalid policy",
               "worktree": {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain"))},
               "seed": seed0}
     Path(out, "result.json").write_text(json.dumps(result, indent=1) + "\n")
-    print(json.dumps(metrics, indent=1))
+    print(json.dumps({"metrics": metrics, "checks": checks}, indent=1))
+    if not all(checks.values()):
+        sys.exit(f"slice_bias: checks failed: {[k for k, v in checks.items() if not v]}")
 
 
 if __name__ == "__main__":

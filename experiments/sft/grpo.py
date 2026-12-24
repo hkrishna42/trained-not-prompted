@@ -12,8 +12,10 @@ GRPOTrainer._generate_and_score_completions), so num_generations = G * T makes o
 with scale_rewards="none" each row's advantage is R_g - mean(R).
 
 Reward (memo section 5): R_g = (J_g - J_naive) / Rev_naive - LAMBDA * f_g, where J is the profit of all T + L days (the
-train view's r_t summed), J_naive and Rev_naive the naive arm's profit and revenue over the same T + L days on
-the same world and seed, and f_g the share of the T x N SKU-days whose reply field was unusable. A group whose
+train view's r_t summed), J_naive the naive arm's profit over the same T + L days and Rev_naive its revenue over the
+T acting days, on the same world and seed, and f_g the share of the T x N SKU-days whose reply field was
+unusable. What an all-invalid reply earns is recorded as a diagnostic only: this smoke's 3-day world is not a
+design horizon, and experiments/sft/slice_bias.py checks it at 14 and 28 days. A group whose
 R are all equal in float64 carries no signal: its rows get reward None, which TRL turns into an advantage of
 exactly 0 (memo section 5).
 
@@ -65,7 +67,8 @@ def user_message(obs, notes):
 
 
 def episode(world, seed, act):
-    """`act` on days 0..T-1, the naive arm taking over for the tail: (J, revenue, demand), all days."""
+    """`act` on days 0..T-1, the naive arm taking over for the tail: (J over all days, revenue over days 0..T-1,
+    demand over all days)."""
     env = StoreEnv(world=world)
     view = ArmView(env, train=True)
     obs, _ = view.reset(seed=seed)
@@ -74,7 +77,7 @@ def episode(world, seed, act):
         obs, r, *_ = view.step(act(obs) if t < T else tail(obs))
         j += r
     rec = env.episode_record()
-    return j, float(rec["revenue"].sum()), rec["demand"]
+    return j, float(rec["revenue"][:T].sum()), rec["demand"]
 
 
 def canonical(obs):  # scripts/text_tokens.py's reply (list price, cover yesterday's sales), parsed back
@@ -279,7 +282,6 @@ def main():
         "sampling_mask_reaches_the_trainer": all(b["has_sampling_mask"] for b in batches),
         "trainer_logps_match_sampler": metrics["logp_trainer_vs_sampler_max_abs_diff"] < 1e-4,
         "base_frozen": base_delta == 0.0, "crn": crn, "deterministic": deterministic,
-        "all_invalid_scores_below_naive": metrics["R_all_invalid_max"] < 0.0,
     }
     if PROBE:
         checks["probe_has_both_kinds_of_group"] = 0 < sum(signal) < len(signal)
