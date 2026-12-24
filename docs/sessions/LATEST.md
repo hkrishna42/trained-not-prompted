@@ -1,14 +1,14 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T05:30:52Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 21/84 done. Ledger: 931 events.
+== LAB BRIEF 2026-12-24T05:33:31Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 21/84 done. Ledger: 936 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.7 [in_progress] sim-engineer: Text and tool wrapper for language-model agents
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
-  T2.3c [in_progress] sim-engineer: storegym enforces D-0157 and passes T2.3b's simulator tests
+  T2.3c [review] sim-engineer: storegym enforces D-0157 and passes T2.3b's simulator tests
   T2.3d [in_progress] test-engineer: Test that S8's constrained regime shows pricing_regime = 1 in every observation
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
