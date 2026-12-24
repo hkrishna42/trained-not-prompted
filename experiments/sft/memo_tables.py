@@ -1,13 +1,14 @@
 """T5.1 analysis run: every number in docs/T5.1_finetune_design.md, formatted by code, never by hand.
 
-Inputs (HARNESS_INPUTS, in this order): the observation-budget run, the tiny-model GRPO smoke and the
-Qwen3-0.6B GRPO smoke. Measured values are read from their result.json files. Estimates are arithmetic on
-those values and on the constants below, each with its source or marked ASSUMPTION; they are not results.
-Writes result.json and tables/t51_memo.md (the memo quotes the tables verbatim).
-  ./h run exec --actor rl-engineer --arm sft-memo-tables --kind analysis --task T5.1 --inputs R-a,R-b,R-c -- \
-      bash -c 'cd <worktree> && python3 -m experiments.sft.memo_tables'
+Inputs (HARNESS_INPUTS, in this order): the observation-budget run, the slice-bias run, the logprob check, the
+GRPO smoke with probe rewards and the GRPO smoke with the design reward. Measured values are read from their
+result.json files. Estimates are arithmetic on those values and on the constants below, each with its source or
+marked ASSUMPTION; they are not results. Writes result.json and tables/t51_memo.md (the memo quotes it verbatim).
+  ./h run exec --actor rl-engineer --arm sft-memo-tables --kind analysis --task T5.1 --inputs R-a,R-b,R-c,R-d,R-e -- \
+      bash -c 'cd <worktree> && <scratch>/ft-env/bin/python -m experiments.sft.memo_tables'
 """
 import json
+import math
 import os
 import subprocess
 import sys
@@ -18,17 +19,27 @@ P, LAYERS, Q_HEADS, KV_HEADS, HEAD, HIDDEN, INTER = 4.0e9, 36, 32, 8, 128, 2560,
 KV_BYTES = LAYERS * KV_HEADS * HEAD * 2 * 2           # K and V, bf16
 ATT = 2 * Q_HEADS * HEAD * LAYERS                     # causal prefill attention FLOPs = L^2 * ATT
 WEIGHTS = 2 * P                                       # bf16 bytes
+# one layer's recompute working set per token in the backward pass, bf16: q, k, v, o and the MLP's three
+# intermediates. ASSUMPTION (an order of magnitude, not a profile)
+LAYER_BYTES_PER_TOKEN = 2 * (Q_HEADS * HEAD + 2 * KV_HEADS * HEAD + HIDDEN + 3 * INTER)
 # Qwen3.5-4B card [M2]: 8 full-attention layers of 32, 4 KV heads and 16 query heads of dimension 256
 KV_BYTES_35, ATT_35 = 8 * 4 * 256 * 2 * 2, 2 * 16 * 256 * 8
 # NVIDIA Ada whitepaper [H1]: RTX 4090 BF16 tensor, FP32 accumulate, dense; bandwidth; RTX 3090 Ti BF16 dense
 PEAK, BW, PEAK_3090TI = 165.2e12, 1008e9, 80e12
+GPU_BYTES = 24e9                                      # [H1] "24 GB"; taken as 24e9 bytes, the smaller reading
 UTIL, BW_EFF = 0.30, 0.60                             # ASSUMPTION
-NOTES, FROZEN, G = 300, 1000, 8                       # ASSUMPTION (notes tokens in and out, frozen prompt); design G
-PRICE, CAP = 0.60, 150.0                              # harness/policy.json (D-0005): cap per hour, GPU budget
+CONTEXT, VLLM_OVERHEAD = 1.0e9, 1.5e9                 # ASSUMPTION: CUDA context and allocator reserve; vLLM's non-cache memory
+VLLM_UTIL_TRAIN, VLLM_UTIL_EVAL = 0.55, 0.90          # design values (memo section 9): vllm_gpu_memory_utilization
+NOTES, FROZEN, G = 300, 1000, 8                       # ASSUMPTION (notes tokens in and out; frozen prompt); design G
+NOTES_BUDGET = 512                                    # design (memo section 7): the output budget's room for notes
+SETUP_HOURS = 0.3                                     # ASSUMPTION: image, install and model download per rental
+RENTAL_HOURS = 11.0                                   # usable hours of a 12-hour rental (harness/policy.json), with margin
+PRICE, CAP = 0.60, 150.0                              # harness/policy.json (D-0005)
 NOTES_CAP_WRAPPER = 2000                              # protocol 9.3
 LORA_R = 16
-STAGES = (("S1", 5, 14), ("S2", 5, 28), ("S3", 10, 28), ("S4 (not planned)", 20, 28))
-PLAN_STEPS = {"S1": 60, "S2": 40, "S3": 40}           # one configuration, for the budget line only
+S1_STEPS_AT_28, S2_STEPS = 80, 60                     # one configuration, for the budget line only; S1 keeps its
+                                                      # GPU time if the rule moves it to 14 days (twice the steps)
+GUARD_EPISODES = 4                                    # memo section 8: chosen and C1 on 2 fresh dev pairs
 TOK = "Qwen/Qwen3-4B-Instruct-2507"
 
 
@@ -40,23 +51,42 @@ def f0(x):
     return f"{x:,.0f}"
 
 
-def step_seconds(p, c, t, g=G, peak=PEAK):
-    flops = peak * UTIL
+def gb(x):
+    return f"{x / 1e9:.1f}"
+
+
+def stage(p, c, t, g=G, util=VLLM_UTIL_TRAIN, peak=PEAK, bw_eff=BW_EFF):
+    """Seconds for one group, and the memory it needs, at prompt p and completion c tokens."""
+    seq = p + c
+    kv_budget = util * GPU_BYTES - WEIGHTS - VLLM_OVERHEAD
+    conc = min(g, int(kv_budget // (seq * KV_BYTES)))
+    waves = math.ceil(g / conc) if conc else math.inf
+    flops, bw = peak * UTIL, BW * bw_eff
     rows = g * t
     prefill = rows * (2 * P * p + p * p * ATT) / flops
-    decode = t * c * (WEIGHTS + g * (p + c / 2) * KV_BYTES) / (BW * BW_EFF)
-    train = rows * (6 * P * (p + c) + 4 * (p + c) ** 2 * ATT) / flops
-    return prefill, decode, train
+    decode = t * c * waves * (WEIGHTS + conc * (p + c / 2) * KV_BYTES) / bw if conc else math.inf
+    train = rows * (6 * P * seq + 4 * seq ** 2 * ATT) / flops
+    lora = LORA_R * LAYERS * ((HIDDEN + Q_HEADS * HEAD) * 2 + (HIDDEN + KV_HEADS * HEAD) * 2 + (HIDDEN + INTER) * 3)
+    rollout_mem = util * GPU_BYTES + WEIGHTS + 16 * lora + CONTEXT
+    update_mem = WEIGHTS + 16 * lora + CONTEXT + LAYERS * seq * HIDDEN * 2 + seq * LAYER_BYTES_PER_TOKEN
+    return {"seq": seq, "conc": conc, "waves": waves, "prefill": prefill, "decode": decode, "train": train,
+            "total": prefill + decode + train, "rollout_mem": rollout_mem, "update_mem": update_mem, "lora": lora}
 
 
-def tables(ids, budget, tiny, small):
-    md = []
-    by = budget["by_size"]
+def eval_episode(p, c):
+    """Two 180-day episodes decoding together, as one 'group' of 2 with no training, per episode."""
+    x = stage(p, c, 180, g=2, util=VLLM_UTIL_EVAL)
+    return {"seq": x["seq"], "conc": x["conc"], "prefill": x["prefill"] / 2, "decode": x["decode"] / 2,
+            "hours": (x["prefill"] + x["decode"]) / 2 / 3600}
+
+
+def tables(ids, budget, slices, isc, probe, design):
+    md, by = [], budget["by_size"]
     q, q35, q06 = (budget["rules_tokens"][k] for k in (TOK, "Qwen/Qwen3.5-4B", "Qwen/Qwen3-0.6B"))
 
     md += ["### A.1 Observation budget (measured, " + ids[0] + ")", "",
-           "| N | Days | Wrapper count of the observation (D-0179), mean | Qwen3-4B-2507 prompt: mean / max | "
-           "Qwen3.5-4B prompt, mean | Qwen3-4B-2507 reply, mean |", "|---|---|---|---|---|---|"]
+           ("| N | Days | Wrapper count of the observation (D-0179), mean | Qwen3-4B-2507 prompt: mean / max | "
+           "Qwen3.5-4B prompt, mean | Qwen3-4B-2507 reply, mean |"), "|---|---|---|---|---|---|"]
     for key in ("N50", "N20", "N10", "N5"):
         r = by[key]
         md.append(f"| {key[1:]} | {r['days']} | {f0(r['wrapper']['obs']['mean'])} | {f0(r[TOK]['prompt']['mean'])} / "
@@ -65,126 +95,186 @@ def tables(ids, budget, tiny, small):
     ratio = by["N50"][TOK]["obs"]["mean"] / by["N50"]["wrapper"]["obs"]["mean"]
     ratio35 = by["N50"]["Qwen/Qwen3.5-4B"]["obs"]["mean"] / by["N50"]["wrapper"]["obs"]["mean"]
     tmpl = sorted({round(by[k]["Qwen/Qwen3-0.6B"]["prompt"]["mean"] - by[k][TOK]["prompt"]["mean"], 6) for k in by})
-    notes = NOTES_CAP_WRAPPER * ratio
+    notes_cap = NOTES_CAP_WRAPPER * ratio
     pmax, rmax = by["N50"][TOK]["prompt"]["max"], by["N50"][TOK]["reply"]["max"]
     md += ["", f"- Observation over wrapper count at N = 50: {ratio:.3f} (Qwen3-4B-2507), {ratio35:.3f} (Qwen3.5-4B).",
-           f"- Rules text: {q} tokens (Qwen3-4B-2507), {q35} (Qwen3.5-4B), {q06} (Qwen3-0.6B); wrapper count "
-           f"{budget['rules_tokens']['wrapper']}.",
+           (f"- Rules text: {q} tokens (Qwen3-4B-2507), {q35} (Qwen3.5-4B), {q06} (Qwen3-0.6B); wrapper count "
+           f"{budget['rules_tokens']['wrapper']}."),
            f"- Qwen3-0.6B prompt minus Qwen3-4B-2507 prompt, per message, at every N: {', '.join(map(str, tmpl))} tokens.",
-           f"- Estimate, notes at the cap: {NOTES_CAP_WRAPPER:,} wrapper tokens x {ratio:.3f} = {f0(notes)} model tokens.",
-           f"- Estimate, evaluation message: {f0(pmax)} (measured maximum) + {f0(notes)} notes = {f0(pmax + notes)} "
-           f"+ the frozen prompt.",
-           f"- Estimate, evaluation reply: {f0(rmax)} (measured maximum) + {f0(notes)} notes = {f0(rmax + notes)}.",
-           f"- Estimate, evaluation context: {f0(pmax + rmax + 2 * notes)} + the frozen prompt.",
-           f"- Estimate, training max_completion_length: reply maximum + notes = "
-           f"{f0(by['N5'][TOK]['reply']['max'] + notes)} at n = 5, {f0(by['N10'][TOK]['reply']['max'] + notes)} at n = 10.",
+           f"- Estimate, notes at the cap: {NOTES_CAP_WRAPPER:,} wrapper tokens x {ratio:.3f} = {f0(notes_cap)} model tokens.",
+           (f"- Estimate, evaluation message: {f0(pmax)} (measured maximum) + {f0(notes_cap)} notes = {f0(pmax + notes_cap)} "
+           f"+ the frozen prompt."),
+           f"- Estimate, evaluation reply: {f0(rmax)} (measured maximum) + {f0(notes_cap)} notes = {f0(rmax + notes_cap)}.",
+           f"- Estimate, evaluation context: {f0(pmax + rmax + 2 * notes_cap)} + the frozen prompt.",
+           (f"- Estimate, training max_completion_length: reply maximum + notes = "
+           f"{f0(by['N5'][TOK]['reply']['max'] + notes_cap)} at n = 5, {f0(by['N10'][TOK]['reply']['max'] + notes_cap)} "
+           f"at n = 10."), ""]
+
+    m, sm = slices["metrics"], slices["summary"]
+    pols = ["over x2", "over x3", "under x0.5", "all invalid (fallback)", "naive"]
+    md += [(f"### A.2 Short slices against 180 days (measured, {ids[1]}; one store, 5 SKUs, {m['seeds']} seeds, "
+            f"tail L = {m['tail_days']} days)"), "",
+           ("Divisor-free deviation from 180 days: (the policy's gap to the canonical reply / naive's gap, in the same "
+            "scoring) over the same ratio at 180 days, minus 1. In brackets, the 5th and 95th percentiles over "
+            f"{m['bootstrap']:,} bootstrap resamples of the seeds:"), "",
+           "| Slice | over x2 | over x3 | Same ranking of all six policies as 180 days |", "|---|---|---|---|"]
+    for t in (14, 28):
+        for v in ("raw", "tail_rule", "tail_naive"):
+            cells = [f"{m[f'T{t}_{v}_{k}_scale_free']:+.1%} [{m[f'T{t}_{v}_{k}_scale_free_lo90']:+.1%}, "
+                     f"{m[f'T{t}_{v}_{k}_scale_free_hi90']:+.1%}]" for k in ("over x2", "over x3")]
+            md.append(f"| T{t} {v} | " + " | ".join(cells) + f" | {m[f'T{t}_{v}_same_ranking_as_180']} |")
+    md += ["", (f"- The rule fixed before this run: S1 reopens at 14 days if both over-ordering policies' tail_naive "
+                f"intervals at 14 days include 0. Applied by code: {m['rule_reopen_14_days']}."), "",
+           ("Mean gap to the canonical reply, (J - J_canonical) / naive revenue over the days the policy acts. This "
+            "divisor differs between horizons, while tail costs do not scale with them, so compare horizons with the "
+            "table above:"), "",
+           "| Policy | T14 raw | T14 tail_rule | T14 tail_naive | T28 raw | T28 tail_rule | T28 tail_naive | 180 days |",
+           "|---|---|---|---|---|---|---|---|"]
+    for k in pols:
+        cells = [f"{sm[f'T{t} {v} {k}']['gap']['mean']:+.3f}" for t in (14, 28) for v in ("raw", "tail_rule", "tail_naive")]
+        md.append(f"| {k} | " + " | ".join(cells) + f" | {sm[f'T14 raw {k}']['gap_180']['mean']:+.3f} |")
+    md += ["", "Paired difference from 180 days of that gap, mean over seeds (standard error):", "",
+           "| Slice | over x2 | over x3 |", "|---|---|---|"]
+    for t in (14, 28):
+        for v in ("raw", "tail_rule", "tail_naive"):
+            md.append(f"| T{t} {v} | " + " | ".join(f"{m[f'T{t}_{v}_{k}_paired_diff']:+.3f} ({m[f'T{t}_{v}_{k}_paired_diff_se']:.3f})"
+                                                   for k in ("over x2", "over x3")) + " |")
+    md += ["", (f"- R of the all-invalid policy (lambda {m['lambda']}), largest over seeds and both horizons: tail_rule "
+                f"{m['tail_rule_all_invalid_R_max']:+.3f}, tail_naive {m['tail_naive_all_invalid_R_max']:+.3f}; check passed: "
+                f"{all(slices['checks'].values())}."),
+           (f"- Proxy for a GRPO group (8 episodes of a randomised scripted policy on one world and seed, tail_naive): "
+            f"mean within-group standard deviation of R {m['proxy_group_std_T14']:.3f} at T14, "
+            f"{m['proxy_group_std_T28']:.3f} at T28."),
+           (f"- Estimate, a fully invalid episode at lambda {m['lambda']} costs {m['lambda'] / m['proxy_group_std_T14']:.2f} "
+            f"of the T14 spread and {m['lambda'] / m['proxy_group_std_T28']:.2f} of the T28 spread; one unusable SKU-day "
+            f"costs 1/(5 T) of that."), ""]
+
+    md += [f"### A.3 Trainer against sampler logprobs (measured, {ids[2]}; HF generate on CPU stands in for vLLM)", "",
+           ("| Model | Sampling | Tokens | Full vocabulary: mean diff per token | Full vocabulary: smallest sequence ratio "
+           "| With the candidate set: largest diff | Mass outside the candidate set, mean | P(no such token in 1,024), estimate |"),
+           "|---|---|---|---|---|---|---|---|"]
+    for r in isc["rows"]:
+        trunc = r["setting"] == "card"
+        masked = f"{r['with_mask_max_abs_diff']:.1e}" if trunc else "n/a"
+        outside = f"{r['outside_mass_mean']:.4f}" if trunc else "n/a"
+        clean = f"{r['p_clean_1024_tokens_estimate']:.4f}" if trunc else "n/a"
+        md.append(f"| {r['model'].split('/')[1]} | {r['setting']} (t {r['temperature']}, k {r['top_k']}, p {r['top_p']}) | "
+                  f"{r['tokens']} | {r['full_vocab_mean_diff']:.2e} | {r['full_vocab_seq_ratio_min']:.3g} | "
+                  f"{masked} | {outside} | {clean} |")
+    md += [f"- Every check passed: {all(isc['checks'].values())} ({len(isc['checks'])} checks, tolerance {isc['tolerance']}).",
            ""]
 
-    md += ["### A.2 Invalid output against naive (measured, " + ids[1] + ", anchors: 2 SKUs, 3 days)", "",
-           "| Seed | Policy | Profit J | (J - J_naive) / D | R as defined, smoke scale |", "|---|---|---|---|---|"]
-    for a in tiny["anchors"]:
-        d = a["D"]
-        md += [f"| {a['seed']} | naive | {a['J_naive']:.2f} | 0 | 0 |",
-               f"| {a['seed']} | every reply invalid | {a['J_all_fallback']:.2f} | "
-               f"{(a['J_all_fallback'] - a['J_naive']) / d:+.4f} | {a['R_all_fallback']:.4f} |",
-               f"| {a['seed']} | canonical valid reply | {a['J_canonical']:.2f} | "
-               f"{(a['J_canonical'] - a['J_naive']) / d:+.4f} | {a['R_canonical']:.4f} |"]
-    md += ["", "| Horizon (days), 5 SKUs, 10 seeds | Seeds where every-reply-invalid earns at least naive | "
-               "Largest (J_invalid - J_naive) / D | Mean (J_canonical - J_naive) / D |", "|---|---|---|---|"]
-    for t, s in tiny["invalid_output_by_horizon"]["summary"].items():
-        md.append(f"| {t} | {s['fallback_beats_naive']} of {s['seeds']} | {s['gap_all_fallback_max']:.4f} | "
-                  f"{s['gap_canonical_mean']:+.4f} |")
-
-    md += ["", "### A.3 GRPO smoke (measured, CPU; " + ids[1] + ", " + ids[2] + ")", "",
-           "| | " + ids[1] + " (tiny, random weights) | " + ids[2] + " (Qwen3-0.6B) |", "|---|---|---|"]
-    rows = (("groups (optimizer steps)", "groups", "{:d}"), ("rows per group (G x T)", "rows_per_group", "{:d}"),
-            ("seconds per step on CPU", "seconds_per_step", "{:.0f}"),
-            ("share of replies parsed", "parsed_share_mean", "{:.3f}"),
-            ("largest advantage error against R_g - mean(R)", "advantage_max_abs_error", "{:.1e}"),
-            ("groups with zero signal (all R equal)", "zero_signal_groups", "{:d}"),
-            ("largest change in a LoRA weight", "lora_max_abs_change", "{:.1e}"),
-            ("largest change in a base weight", "base_max_abs_change", "{:.1e}"),
-            ("same seed, same actions, same profit", "crn_repeat_identical", "{}"),
-            ("largest R of an every-reply-invalid episode", "R_all_fallback_max", "{:.4f}"))
-    for label, key, fmt in rows:
-        md.append(f"| {label} | {fmt.format(tiny['metrics'][key])} | {fmt.format(small['metrics'][key])} |")
-    md.append("| all checks passed | " + str(all(tiny["checks"].values())) + " | " + str(all(small["checks"].values())) + " |")
-    for e in small["groups"]:
-        md.append(f"- Qwen3-0.6B group seed {e['seed']}: R = {', '.join(f'{r:.4f}' for r in e['R'])}; "
-                  f"f = {', '.join(f'{x:.3f}' for x in e['f'])}; parsed {e['parsed_share']:.3f}.")
-    curve = [(h["step"], h["reward"], h.get("reward_std"), h.get("entropy")) for h in small["log_history"] if "reward" in h]
-    md.append("- Qwen3-0.6B per-step log (step, mean reward, reward std, entropy): "
-              + "; ".join(f"{s}, {r:.4f}, {sd:.4f}, {en:.3f}" for s, r, sd, en in curve) + ".")
+    # Label each GRPO run from its own recorded config, never from the order of the inputs.
+    grpo = sorted(((i, r) for i, r in zip(ids[3:], (probe, design), strict=True)), key=lambda x: x[1]["config"]["reward"],
+                  reverse=True)  # "probe" before "design"
+    assert [r["config"]["reward"] for _, r in grpo] == ["probe", "design"], "need one probe run and one design run"
+    names = [f"{i} ({r['config']['model'].split('/')[1]}, {r['config']['reward']} reward)" for i, r in grpo]
+    md += ["### A.4 GRPO smoke (measured, CPU)", "", f"| | {names[0]} | {names[1]} |", "|---|---|---|"]
+    for label, key, fmt in (("groups (optimizer steps)", "groups", "{:d}"), ("rows per group (G x T)", "rows_per_group", "{:d}"),
+                            ("seconds per step on CPU", "seconds_per_step", "{:.0f}"),
+                            ("share of replies parsed", "parsed_share_mean", "{:.3f}"),
+                            ("zero-signal groups (float64 ptp of R = 0)", "zero_signal_groups", "{:d}"),
+                            ("largest advantage error against R_g - mean(R)", "advantage_max_abs_error", "{:.1e}"),
+                            ("largest trainer-sampler logprob diff, with the candidate set", "logp_trainer_vs_sampler_max_abs_diff", "{:.1e}"),
+                            ("largest change in a base weight", "base_max_abs_change", "{:.1e}"),
+                            ("same demand for two policies with equal prices and different orders", "crn_demand_equal_across_policies", "{}"),
+                            ("same policy twice, same profit", "deterministic", "{}"),
+                            ("largest R of an all-invalid episode (scripted)", "R_all_invalid_max", "{:.3f}")):
+        md.append(f"| {label} | " + " | ".join(fmt.format(r["metrics"][key]) for _, r in grpo) + " |")
+    for name, (_, run) in zip(names, grpo, strict=True):
+        md.append(f"- {name}: per step, zero signal {[g['zero_signal'] for g in run['groups']]}; grad_norm "
+                  f"{[float(f'{x:.3g}') for x in run['grad_norms']]}; largest LoRA change "
+                  f"{[float(f'{x:.3g}') for x in run['lora_step_deltas']]}; checks passed "
+                  f"{sum(run['checks'].values())} of {len(run['checks'])}.")
+    md.append("")
 
     # Estimates
-    lora = LORA_R * LAYERS * ((HIDDEN + Q_HEADS * HEAD) * 2 + (HIDDEN + KV_HEADS * HEAD) * 2 + (HIDDEN + INTER) * 3)
-    est, table = {}, []
-    for name, n, t in STAGES:
-        key = f"N{n}" if f"N{n}" in by else None
-        p = by[key][TOK]["prompt"]["mean"] + NOTES + FROZEN
-        c = by[key][TOK]["reply"]["mean"] + NOTES
-        a, b, d = step_seconds(p, c, t)
-        tot = a + b + d
-        a2, b2, d2 = step_seconds(p, c, t, peak=PEAK * 0.5)
-        est[name] = {"p": p, "c": c, "seconds": tot, "seq_tokens": p + c}
-        table.append(f"| {name} (n {n}, T {t}) | {f0(a)} | {f0(b)} | {f0(d)} | {f0(tot)} | {3600 / tot:.1f} | "
-                     f"{G * 3600 / tot:.0f} | {tot / 3600 * PRICE:.3f} | {3600 / (a2 + b2 + d2):.1f} |")
-    p50 = by["N50"][TOK]["prompt"]["mean"] + NOTES + FROZEN
-    c50 = by["N50"][TOK]["reply"]["mean"] + NOTES
-    pre = 180 * (2 * P * p50 + p50 * p50 * ATT) / (PEAK * UTIL)
-    dec = 180 * c50 * (WEIGHTS + 2 * (p50 + c50 / 2) * KV_BYTES) / (BW * BW_EFF) / 2
-    ep_h = (pre + dec) / 3600
-    dry, pilot = 1.0 * PRICE, 10.0
-    official = {k: 2 * k * ep_h for k in (24, 12, 6)}
-    dev8 = 8 * 2 * ep_h
-    train_usd = CAP - dry - pilot - official[24] * PRICE - dev8 * PRICE
-    conf_h = sum(PLAN_STEPS[s] * est[s]["seconds"] for s in PLAN_STEPS) / 3600
-    md += ["", "### A.4 Estimates (arithmetic, not results; constants in experiments/sft/memo_tables.py)", "",
-           f"- LoRA rank {LORA_R} on every linear layer: {lora:,} trainable parameters, {lora * 2 / 1e6:.0f} MB in bf16.",
-           f"- KV cache per token: {KV_BYTES:,} bytes (Qwen3-4B-2507), {KV_BYTES_35:,} (Qwen3.5-4B); at 27,000 tokens "
-           f"{27000 * KV_BYTES / 1e9:.1f} GB and {27000 * KV_BYTES_35 / 1e9:.1f} GB; quadratic attention FLOPs ratio "
-           f"{ATT / ATT_35:.1f}.",
-           f"- Effective compute {PEAK * UTIL / 1e12:.1f} TFLOPS ({UTIL:.0%} of {PEAK / 1e12:.1f}); effective bandwidth "
-           f"{BW * BW_EFF / 1e9:.0f} GB/s ({BW_EFF:.0%} of {BW / 1e9:.0f}).", "",
-           "| Stage | Prefill (s) | Decode (s) | Training (s) | Seconds per step | Steps per GPU-hour | "
-           "Episodes per GPU-hour | USD per step at the cap | Steps per GPU-hour at half the utilisation |",
-           "|---|---|---|---|---|---|---|---|---|", *table, "",
-           f"- Sequence length per row (prompt + completion): S1 {f0(est['S1']['seq_tokens'])}, S3 {f0(est['S3']['seq_tokens'])}.",
-           f"- Rollout memory, S1: weights {WEIGHTS / 1e9:.1f} GB + cache {G} x {f0(est['S1']['seq_tokens'])} tokens = "
-           f"{G * est['S1']['seq_tokens'] * KV_BYTES / 1e9:.1f} GB, plus the trainer's copy {WEIGHTS / 1e9:.1f} GB and "
-           f"LoRA state {lora * 16 / 1e9:.1f} GB (fp32 weights, gradients, two Adam moments): "
-           f"{(2 * WEIGHTS + G * est['S1']['seq_tokens'] * KV_BYTES + lora * 16) / 1e9:.1f} GB in all.",
-           f"- Activation checkpoints per row, S1: {LAYERS} x {f0(est['S1']['seq_tokens'])} x {HIDDEN} x 2 bytes = "
-           f"{LAYERS * est['S1']['seq_tokens'] * HIDDEN * 2 / 1e9:.2f} GB.",
-           f"- Evaluation episode (50 SKUs, 180 days): prompt {f0(p50)}, completion {f0(c50)}; prefill {f0(pre)} s, "
-           f"decode {f0(dec)} s per episode (2 decoding together); {ep_h:.2f} GPU-hours, {ep_h * PRICE:.2f} USD at the cap; "
-           f"cache per sequence {(p50 + c50) * KV_BYTES / 1e9:.1f} GB.",
-           f"- Official evaluation, 2 arms: 24 pairs {official[24]:.1f} h, {official[24] * PRICE:.1f} USD; 12 pairs "
-           f"{official[12] * PRICE:.1f} USD; 6 pairs {official[6] * PRICE:.1f} USD.",
-           f"- LLM dev evaluator (2 episodes): {2 * ep_h:.2f} h, {2 * ep_h * PRICE:.2f} USD; 8 configurations "
-           f"{dev8:.1f} h, {dev8 * PRICE:.1f} USD.",
-           f"- Budget: {CAP:.0f} - dry run {dry:.2f} - pilot cap {pilot:.2f} - official (24 pairs) "
-           f"{official[24] * PRICE:.1f} - dev (8 configurations) {dev8 * PRICE:.1f} = {train_usd:.1f} USD for "
-           f"training, {train_usd / PRICE:.0f} GPU-hours.",
-           f"- One configuration ({', '.join(f'{k} {v} steps' for k, v in PLAN_STEPS.items())}): {conf_h:.1f} GPU-hours, "
-           f"{conf_h * PRICE:.1f} USD, {G * sum(PLAN_STEPS.values()):,} episodes; configurations that fit: "
-           f"{train_usd / (conf_h * PRICE):.1f}.",
-           f"- RTX 3090 Ti-class card ({PEAK_3090TI / 1e12:.0f} TFLOPS BF16 dense): compute terms x {PEAK / PEAK_3090TI:.2f}."]
-    metrics = {"eval_episode_gpu_hours_estimate": ep_h, "s1_seconds_per_step_estimate": est["S1"]["seconds"],
-               "training_usd_left_estimate": train_usd, "configurations_that_fit_estimate": train_usd / (conf_h * PRICE)}
+    def pc(n, notes):
+        return by[f"N{n}"][TOK]["prompt"]["mean"] + notes + FROZEN, by[f"N{n}"][TOK]["reply"]["mean"] + notes
+
+    s1 = stage(*pc(5, NOTES), 28)
+    md += ["### A.5 Estimates (arithmetic, not results; constants in experiments/sft/memo_tables.py)", "",
+           (f"- LoRA rank {LORA_R} on every linear layer: {s1['lora']:,} trainable parameters, {s1['lora'] * 2 / 1e6:.0f} MB in "
+           f"bf16; state with fp32 weights, gradients and two Adam moments {gb(16 * s1['lora'])} GB."),
+           (f"- KV cache per token: {KV_BYTES:,} bytes (Qwen3-4B-2507), {KV_BYTES_35:,} (Qwen3.5-4B); at 27,000 tokens "
+           f"{gb(27000 * KV_BYTES)} GB and {gb(27000 * KV_BYTES_35)} GB; quadratic attention FLOPs ratio {ATT / ATT_35:.1f}."),
+           (f"- Effective compute {PEAK * UTIL / 1e12:.1f} TFLOPS ({UTIL:.0%} of {PEAK / 1e12:.1f}); effective bandwidth "
+           f"{BW * BW_EFF / 1e9:.0f} GB/s ({BW_EFF:.0%} of {BW / 1e9:.0f})."),
+           (f"- vLLM's share in training (vllm_gpu_memory_utilization) {VLLM_UTIL_TRAIN}: {gb(VLLM_UTIL_TRAIN * GPU_BYTES)} GB, "
+           f"of which {gb(VLLM_UTIL_TRAIN * GPU_BYTES - WEIGHTS - VLLM_OVERHEAD)} GB is cache."), "",
+           "Memory and time per optimizer step (one instance):", "",
+           ("| Case | G | Sequence tokens | Sequences decoding at once | Waves | Rollout-phase GB | Update-phase GB | "
+           "Prefill s | Decode s | Training s | Seconds per step | Steps per GPU-hour |"), "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    est = {}
+    t1 = 14 if m["rule_reopen_14_days"] else 28  # S1's horizon, by the rule applied in A.2
+    plan_steps = {"S1": S1_STEPS_AT_28 * 28 // t1, "S2": S2_STEPS}
+    s1 = f"S1 (n 5, T {t1})"
+    cases = [(s1, 5, t1, G, NOTES, PEAK, BW_EFF), ("S2 (n 10, T 28)", 10, 28, G, NOTES, PEAK, BW_EFF),
+             *([("S1 at 28 days, for comparison", 5, 28, G, NOTES, PEAK, BW_EFF)] if t1 != 28 else []),
+             ("S1, G 16 (round 1's C4)", 5, t1, 16, NOTES, PEAK, BW_EFF),
+             ("S1, 2 instances x G 4 (C4 now)", 5, t1, 4, NOTES, PEAK, BW_EFF),
+             ("S1, notes at the output budget", 5, t1, G, NOTES_BUDGET, PEAK, BW_EFF),
+             ("S2, notes at the output budget", 10, 28, G, NOTES_BUDGET, PEAK, BW_EFF),
+             ("S1, notes at the cap", 5, t1, G, notes_cap, PEAK, BW_EFF),
+             ("S2, notes at the cap", 10, 28, G, notes_cap, PEAK, BW_EFF),
+             ("S1, half the compute", 5, t1, G, NOTES, PEAK / 2, BW_EFF),
+             ("S1, half the bandwidth", 5, t1, G, NOTES, PEAK, BW_EFF / 2),
+             ("S2, half the compute and bandwidth", 10, 28, G, NOTES, PEAK / 2, BW_EFF / 2)]
+    for name, n, t, g, notes, peak, bwe in cases:
+        x = stage(*pc(n, notes), t, g=g, peak=peak, bw_eff=bwe)
+        if name.startswith("S1, 2 instances"):
+            x = {**x, **{k: 2 * x[k] for k in ("prefill", "decode", "train", "total")}}
+        est[name] = x
+        md.append(f"| {name} | {g} | {f0(x['seq'])} | {x['conc']} | {x['waves']} | {gb(x['rollout_mem'])} | "
+                  f"{gb(x['update_mem'])} | {f0(x['prefill'])} | {f0(x['decode'])} | {f0(x['train'])} | "
+                  f"{f0(x['total'])} | {3600 / x['total']:.2f} |")
+    ev = eval_episode(*pc(50, NOTES))
+    ev_budget = eval_episode(*pc(50, NOTES_BUDGET))
+    ev_cap = eval_episode(*pc(50, notes_cap))
+    md += ["", (f"- Evaluation episode (50 SKUs, 180 days), notes {NOTES}: sequence {f0(ev['seq'])} tokens, {ev['conc']} "
+               f"decoding at once at vllm_gpu_memory_utilization {VLLM_UTIL_EVAL}; prefill {f0(ev['prefill'])} s, decode "
+               f"{f0(ev['decode'])} s; {ev['hours']:.2f} GPU-hours, {ev['hours'] * PRICE:.2f} USD at the cap."),
+           (f"- Evaluation episode, notes at the output budget ({NOTES_BUDGET}): sequence {f0(ev_budget['seq'])} tokens, "
+           f"{ev_budget['conc']} at once; {ev_budget['hours']:.2f} GPU-hours, {ev_budget['hours'] * PRICE:.2f} USD."),
+           (f"- Evaluation episode, notes at the protocol cap: sequence {f0(ev_cap['seq'])} tokens, {ev_cap['conc']} at once; "
+           f"{ev_cap['hours']:.2f} GPU-hours, {ev_cap['hours'] * PRICE:.2f} USD.")]
+    plans = {}
+    for label, e, s_1, s_2 in (("notes 300", ev, est[s1], est["S2 (n 10, T 28)"]),
+                               (f"notes at the output budget ({NOTES_BUDGET})", ev_budget,
+                                est["S1, notes at the output budget"], est["S2, notes at the output budget"]),
+                               ("notes at the protocol cap", ev_cap, est["S1, notes at the cap"], est["S2, notes at the cap"])):
+        official = 2 * 24 * e["hours"]
+        dev = (8 * 2 + GUARD_EPISODES) * e["hours"]
+        conf_h = (plan_steps["S1"] * s_1["total"] + plan_steps["S2"] * s_2["total"]) / 3600
+        fixed = 1.0 + 10.0 / PRICE + official + dev
+        setup = SETUP_HOURS * math.ceil(fixed / RENTAL_HOURS)
+        train_usd = CAP - (fixed + setup) * PRICE
+        per_conf = (conf_h + SETUP_HOURS * math.ceil(conf_h / RENTAL_HOURS)) * PRICE
+        plans[label] = {"official": official, "dev": dev, "conf_h": conf_h, "train_usd": train_usd, "fit": train_usd / per_conf}
+        md += [(f"- Budget, {label}: 150 - dry run 0.60 - pilot cap 10.00 - official (2 arms x 24 pairs) "
+               f"{official * PRICE:.1f} - dev evaluator and guard ({8 * 2 + GUARD_EPISODES} episodes) {dev * PRICE:.1f} "
+               f"- setup of those rentals {setup * PRICE:.1f} = {train_usd:.1f} USD for training. One configuration "
+               f"({', '.join(f'{k} {v} steps' for k, v in plan_steps.items())}, {G * sum(plan_steps.values()):,} episodes): "
+               f"{conf_h:.1f} GPU-hours plus setup, {per_conf:.1f} USD; configurations that fit: {plans[label]['fit']:.1f}.")]
+    md.append(f"- RTX 3090 Ti-class card ({PEAK_3090TI / 1e12:.0f} TFLOPS BF16 dense): compute terms x {PEAK / PEAK_3090TI:.2f}.")
+    metrics = {"eval_episode_gpu_hours_estimate": ev["hours"], "eval_episode_gpu_hours_notes_cap_estimate": ev_cap["hours"],
+               "s1_horizon_days": t1, "s1_seconds_per_step_estimate": est[s1]["total"],
+               "configurations_that_fit_estimate": plans["notes 300"]["fit"],
+               "configurations_that_fit_notes_budget_estimate": plans[f"notes at the output budget ({NOTES_BUDGET})"]["fit"],
+               "configurations_that_fit_notes_cap_estimate": plans["notes at the protocol cap"]["fit"]}
     return md, metrics
 
 
 def main():
     out = os.environ.get("HARNESS_RUN_DIR")
     ids = [i for i in os.environ.get("HARNESS_INPUTS", "").split(",") if i]
-    if not out or len(ids) != 3:
-        sys.exit("memo_tables: run under ./h run exec with --inputs obs_budget,grpo_tiny,grpo_qwen")
+    if not out or len(ids) != 5:
+        sys.exit("memo_tables: run under ./h run exec with --inputs budget,slice_bias,is_check,grpo_probe,grpo_design")
     md, metrics = tables(ids, *(load(i) for i in ids))
     tables_dir = Path(out, "tables")
     tables_dir.mkdir(exist_ok=True)
     (tables_dir / "t51_memo.md").write_text("\n".join(md) + "\n")
-    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout.strip()  # noqa: E731
+    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout.strip()
     result = {"metrics": metrics, "estimate": True, "inputs": ids,
               "worktree": {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain"))}}
     Path(out, "result.json").write_text(json.dumps(result, indent=1) + "\n")
