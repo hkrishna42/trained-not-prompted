@@ -1,0 +1,40 @@
+{
+ "metrics": {
+  "parameters": 48,
+  "DATA": 14,
+  "CITED": 0,
+  "ASSUMPTION": 34,
+  "data_rows_pending_registered_file": 14,
+  "operating_rows_with_verified_evidence": 8,
+  "problems": 0
+ },
+ "file": "configs/params/operating_t25.json",
+ "file_sha256": "17f505d7dde0363d995492ec21ab6cbe6c0184f318df356cf4f9db2f35fb7211",
+ "spec_sha256": "2626e6214ade47c57e071f8cca0494800f41f3de46c6cd51abf4ed09f1ed795d",
+ "refs_named": [
+  "agmrc2024margins",
+  "broekmeulen2010instore",
+  "broekmeulen2019quantifying",
+  "buzby2014eib121",
+  "census2026artsgmper",
+  "southeastresearch2018autaugaville",
+  "vandonselaar2007ordering"
+ ],
+ "pending_data_rows": [
+  "P10",
+  "P11",
+  "P12",
+  "P13",
+  "P14",
+  "P15",
+  "P16",
+  "P17",
+  "P18",
+  "P19",
+  "P20",
+  "P22",
+  "P26",
+  "P28"
+ ],
+ "problem_list": []
+}
