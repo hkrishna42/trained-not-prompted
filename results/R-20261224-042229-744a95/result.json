@@ -1,0 +1,66 @@
+{
+ "metrics": {
+  "ladder_holds": false,
+  "worlds": 3,
+  "worlds_in_order": 2,
+  "pairs": 15,
+  "pairs_random_below_naive": 1.0,
+  "pairs_naive_below_basestock": 0.6,
+  "basestock_capacity_clip_share": 2.2222222222222223e-05,
+  "capacity_clip_above_limit": false
+ },
+ "world_families": [
+  "small"
+ ],
+ "inputs": [
+  "R-20261224-042059-28d8c2",
+  "R-20261224-042125-dae793",
+  "R-20261224-042152-d219c2"
+ ],
+ "per_world": {
+  "small-50": {
+   "mean_profit": {
+    "random": -190810.8715219178,
+    "naive": 13369.233458904113,
+    "basestock": 15256.659065753429
+   },
+   "seeds": 5,
+   "in_order": true
+  },
+  "small-51": {
+   "mean_profit": {
+    "random": -187353.9530191781,
+    "naive": 17120.185410958904,
+    "basestock": 16336.809309589042
+   },
+   "seeds": 5,
+   "in_order": false
+  },
+  "small-52": {
+   "mean_profit": {
+    "random": -194622.257760274,
+    "naive": 12987.915628767125,
+    "basestock": 15313.65604520548
+   },
+   "seeds": 5,
+   "in_order": true
+  }
+ },
+ "basestock_capacity_clip_by_class": {
+  "short": {
+   "clipped": 3,
+   "sku_days": 89100,
+   "share": 3.367003367003367e-05
+  },
+  "medium": {
+   "clipped": 0,
+   "sku_days": 21600,
+   "share": 0.0
+  },
+  "non_perishable": {
+   "clipped": 0,
+   "sku_days": 24300,
+   "share": 0.0
+  }
+ }
+}

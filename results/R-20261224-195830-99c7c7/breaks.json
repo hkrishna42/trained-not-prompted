@@ -1,0 +1,854 @@
+{
+ "base": {
+  "exit": 0,
+  "summary": "120 passed in 4.05s",
+  "failed": []
+ },
+ "breaks": [
+  {
+   "name": "reserve: completion price dropped from the max",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "8 failed, 112 passed in 4.53s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_reserve_prices_max_tokens_at_the_dearer_output_price_and_counts_utf8_bytes[prices0-4e-06]",
+    "experiments/tests/test_llm_client.py::test_the_reserve_prices_max_tokens_at_the_dearer_output_price_and_counts_utf8_bytes[prices1-4e-06]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[-5.0]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[nan]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[inf]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[True]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[0.1]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[cost5]"
+   ]
+  },
+  {
+   "name": "reserve: reasoning price dropped from the max",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 118 passed in 4.52s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_cost_the_provider_does_not_report_is_booked_at_the_reserve_whenever_the_request_was_sent",
+    "experiments/tests/test_llm_client.py::test_the_reserve_prices_max_tokens_at_the_dearer_output_price_and_counts_utf8_bytes[prices2-5e-06]"
+   ]
+  },
+  {
+   "name": "reserve: characters, not UTF-8 bytes",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "3 failed, 117 passed in 4.52s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_reserve_prices_max_tokens_at_the_dearer_output_price_and_counts_utf8_bytes[prices0-4e-06]",
+    "experiments/tests/test_llm_client.py::test_the_reserve_prices_max_tokens_at_the_dearer_output_price_and_counts_utf8_bytes[prices1-4e-06]",
+    "experiments/tests/test_llm_client.py::test_the_reserve_prices_max_tokens_at_the_dearer_output_price_and_counts_utf8_bytes[prices2-5e-06]"
+   ]
+  },
+  {
+   "name": "reserve: no max_tokens term",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "10 failed, 110 passed in 4.55s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_cost_the_provider_does_not_report_is_booked_at_the_reserve_whenever_the_request_was_sent",
+    "experiments/tests/test_llm_client.py::test_the_reserve_prices_max_tokens_at_the_dearer_output_price_and_counts_utf8_bytes[prices0-4e-06]",
+    "experiments/tests/test_llm_client.py::test_the_reserve_prices_max_tokens_at_the_dearer_output_price_and_counts_utf8_bytes[prices1-4e-06]",
+    "experiments/tests/test_llm_client.py::test_the_reserve_prices_max_tokens_at_the_dearer_output_price_and_counts_utf8_bytes[prices2-5e-06]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[-5.0]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[nan]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[inf]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[True]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[0.1]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[cost5]"
+   ]
+  },
+  {
+   "name": "reserve: no request price",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "6 failed, 114 passed in 5.14s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_budget_stop_refuses_a_call_whose_reserve_would_pass_the_cap_and_sends_nothing_after",
+    "experiments/tests/test_llm_client.py::test_a_cost_the_provider_does_not_report_is_booked_at_the_reserve_whenever_the_request_was_sent",
+    "experiments/tests/test_llm_client.py::test_a_new_client_in_the_same_run_resumes_its_spend_and_its_stop",
+    "experiments/tests/test_llm_client.py::test_an_attempt_in_flight_is_booked_at_its_reserve_so_a_run_killed_mid_request_still_books_it",
+    "experiments/tests/test_llm_client.py::test_two_threads_of_one_run_calling_at_once_never_both_pass_the_cap",
+    "experiments/tests/test_llm_client.py::test_two_processes_of_one_run_calling_at_once_never_both_pass_the_cap"
+   ]
+  },
+  {
+   "name": "_usd: non-finite accepted",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed, 1 warning in 4.58s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[inf]"
+   ]
+  },
+  {
+   "name": "_usd: negative accepted",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.62s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[-5.0]"
+   ]
+  },
+  {
+   "name": "_usd: bool accepted",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.57s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[True]"
+   ]
+  },
+  {
+   "name": "cost: an invalid reported cost falls to the table",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "6 failed, 114 passed in 5.85s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[-5.0]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[nan]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[inf]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[True]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[0.1]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[cost5]"
+   ]
+  },
+  {
+   "name": "cost: table prices input at the completion price",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.48s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_cost_the_provider_does_not_report_is_booked_at_the_reserve_whenever_the_request_was_sent"
+   ]
+  },
+  {
+   "name": "cost: no table",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.73s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_cost_the_provider_does_not_report_is_booked_at_the_reserve_whenever_the_request_was_sent"
+   ]
+  },
+  {
+   "name": "cost: a sent attempt of unknown cost booked at 0",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "12 failed, 108 passed in 5.56s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_cost_the_provider_does_not_report_is_booked_at_the_reserve_whenever_the_request_was_sent",
+    "experiments/tests/test_llm_client.py::test_the_reserve_prices_max_tokens_at_the_dearer_output_price_and_counts_utf8_bytes[prices0-4e-06]",
+    "experiments/tests/test_llm_client.py::test_the_reserve_prices_max_tokens_at_the_dearer_output_price_and_counts_utf8_bytes[prices1-4e-06]",
+    "experiments/tests/test_llm_client.py::test_the_reserve_prices_max_tokens_at_the_dearer_output_price_and_counts_utf8_bytes[prices2-5e-06]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[-5.0]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[nan]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[inf]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[True]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[0.1]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[cost5]",
+    "experiments/tests/test_llm_client.py::test_a_drop_while_the_reply_is_read_counts_as_sent_and_is_booked_at_the_reserve[raised0]",
+    "experiments/tests/test_llm_client.py::test_a_drop_while_the_reply_is_read_counts_as_sent_and_is_booked_at_the_reserve[raised1]"
+   ]
+  },
+  {
+   "name": "cost: an unsent attempt booked at the reserve",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.04s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_cost_the_provider_does_not_report_is_booked_at_the_reserve_whenever_the_request_was_sent"
+   ]
+  },
+  {
+   "name": "_event: finish_reason error ignored",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.29s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_an_error_beside_the_choices_in_the_choice_or_as_the_finish_reason_is_a_transport_error[body2]"
+   ]
+  },
+  {
+   "name": "_event: an error in the choice ignored",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.08s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_an_error_beside_the_choices_in_the_choice_or_as_the_finish_reason_is_a_transport_error[body1]"
+   ]
+  },
+  {
+   "name": "_event: a top-level error beside choices ignored",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.18s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_an_error_beside_the_choices_in_the_choice_or_as_the_finish_reason_is_a_transport_error[body0]"
+   ]
+  },
+  {
+   "name": "_event: a null top-level error is an error (r1 m1)",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.18s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_good_reply_with_a_null_error_field_is_ok_and_sent_once"
+   ]
+  },
+  {
+   "name": "_event: refusal flag ignored",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "3 failed, 117 passed in 5.04s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_timeout_or_a_refusal_is_not_retried[item1-refusal]",
+    "experiments/tests/test_llm_client.py::test_what_a_call_counts_as_after_a_failed_retry[script2-events2-refusal]",
+    "experiments/tests/test_llm_client.py::test_what_a_call_counts_as_after_a_failed_retry[script6-events6-refusal]"
+   ]
+  },
+  {
+   "name": "_event: content_filter ignored",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.97s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_timeout_or_a_refusal_is_not_retried[item2-refusal]"
+   ]
+  },
+  {
+   "name": "_event: native refusal ignored",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.94s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_timeout_or_a_refusal_is_not_retried[item3-refusal]"
+   ]
+  },
+  {
+   "name": "sender: a failed connect counted as sent",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 118 passed in 5.49s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_live_sender_maps_failures_to_protocol_9_4s_transport_error[raised1-False-None-None]",
+    "experiments/tests/test_llm_client.py::test_the_live_sender_maps_failures_to_protocol_9_4s_transport_error[raised2-False-None-None]"
+   ]
+  },
+  {
+   "name": "sender: an HTTP error status counted as unsent",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.44s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_live_sender_maps_failures_to_protocol_9_4s_transport_error[raised0-True-429-body0]"
+   ]
+  },
+  {
+   "name": "sender: a drop at connect counted as unsent",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 118 passed in 5.45s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_live_sender_maps_failures_to_protocol_9_4s_transport_error[raised3-True-None-None]",
+    "experiments/tests/test_llm_client.py::test_the_live_sender_maps_failures_to_protocol_9_4s_transport_error[raised4-True-None-None]"
+   ]
+  },
+  {
+   "name": "sender: a drop while reading counted as unsent",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 118 passed in 5.53s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_drop_while_the_reply_is_read_counts_as_sent_and_is_booked_at_the_reserve[raised0]",
+    "experiments/tests/test_llm_client.py::test_a_drop_while_the_reply_is_read_counts_as_sent_and_is_booked_at_the_reserve[raised1]"
+   ]
+  },
+  {
+   "name": "sender: a timeout from urlopen becomes transport",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.45s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_live_sender_reports_a_timeout_when_no_complete_reply_comes_in_time"
+   ]
+  },
+  {
+   "name": "sender: a timeout while reading becomes transport",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.56s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_live_sender_reports_a_timeout_when_no_complete_reply_comes_in_time"
+   ]
+  },
+  {
+   "name": "sender: no total deadline",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.45s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_live_sender_reports_a_timeout_when_no_complete_reply_comes_in_time"
+   ]
+  },
+  {
+   "name": "sender: no socket timeout",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "10 failed, 110 passed in 5.64s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_live_sender_posts_the_body_to_openrouter_and_the_reported_cost_is_booked",
+    "experiments/tests/test_llm_client.py::test_the_live_sender_maps_failures_to_protocol_9_4s_transport_error[raised0-True-429-body0]",
+    "experiments/tests/test_llm_client.py::test_the_live_sender_maps_failures_to_protocol_9_4s_transport_error[raised1-False-None-None]",
+    "experiments/tests/test_llm_client.py::test_the_live_sender_maps_failures_to_protocol_9_4s_transport_error[raised2-False-None-None]",
+    "experiments/tests/test_llm_client.py::test_the_live_sender_maps_failures_to_protocol_9_4s_transport_error[raised3-True-None-None]",
+    "experiments/tests/test_llm_client.py::test_the_live_sender_maps_failures_to_protocol_9_4s_transport_error[raised4-True-None-None]",
+    "experiments/tests/test_llm_client.py::test_the_live_sender_reports_a_timeout_when_no_complete_reply_comes_in_time",
+    "experiments/tests/test_llm_client.py::test_a_200_reply_that_is_not_json_is_a_transport_error",
+    "experiments/tests/test_llm_client.py::test_a_drop_while_the_reply_is_read_counts_as_sent_and_is_booked_at_the_reserve[raised0]",
+    "experiments/tests/test_llm_client.py::test_a_drop_while_the_reply_is_read_counts_as_sent_and_is_booked_at_the_reserve[raised1]"
+   ]
+  },
+  {
+   "name": "sender: a 200 body that is not an object accepted",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.46s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_200_reply_that_is_not_json_is_a_transport_error"
+   ]
+  },
+  {
+   "name": "gate: none",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "15 failed, 105 passed in 5.48s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_double_refuses_to_run_outside_a_mock_run",
+    "experiments/tests/test_llm_client.py::test_a_mock_run_cannot_reach_the_live_sender",
+    "experiments/tests/test_llm_client.py::test_outside_a_mock_run_every_sender_but_the_live_one_is_refused[undeclared-None]",
+    "experiments/tests/test_llm_client.py::test_outside_a_mock_run_every_sender_but_the_live_one_is_refused[undeclared-dev]",
+    "experiments/tests/test_llm_client.py::test_outside_a_mock_run_every_sender_but_the_live_one_is_refused[undeclared-official]",
+    "experiments/tests/test_llm_client.py::test_outside_a_mock_run_every_sender_but_the_live_one_is_refused[False-None]",
+    "experiments/tests/test_llm_client.py::test_outside_a_mock_run_every_sender_but_the_live_one_is_refused[False-dev]",
+    "experiments/tests/test_llm_client.py::test_outside_a_mock_run_every_sender_but_the_live_one_is_refused[False-official]",
+    "experiments/tests/test_llm_client.py::test_outside_a_mock_run_every_sender_but_the_live_one_is_refused[True-None]",
+    "experiments/tests/test_llm_client.py::test_outside_a_mock_run_every_sender_but_the_live_one_is_refused[True-dev]",
+    "experiments/tests/test_llm_client.py::test_outside_a_mock_run_every_sender_but_the_live_one_is_refused[True-official]",
+    "experiments/tests/test_llm_client.py::test_in_a_mock_run_a_sender_must_declare_mock_true[undeclared]",
+    "experiments/tests/test_llm_client.py::test_in_a_mock_run_a_sender_must_declare_mock_true[False]",
+    "experiments/tests/test_llm_client.py::test_in_a_mock_run_a_sender_must_declare_mock_true[None]",
+    "experiments/tests/test_llm_client.py::test_in_a_mock_run_a_sender_must_declare_mock_true[1]"
+   ]
+  },
+  {
+   "name": "gate: an undeclared sender counts as live (5bfda7a's gate)",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "7 failed, 113 passed in 5.38s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_outside_a_mock_run_every_sender_but_the_live_one_is_refused[undeclared-None]",
+    "experiments/tests/test_llm_client.py::test_outside_a_mock_run_every_sender_but_the_live_one_is_refused[undeclared-dev]",
+    "experiments/tests/test_llm_client.py::test_outside_a_mock_run_every_sender_but_the_live_one_is_refused[undeclared-official]",
+    "experiments/tests/test_llm_client.py::test_outside_a_mock_run_every_sender_but_the_live_one_is_refused[False-None]",
+    "experiments/tests/test_llm_client.py::test_outside_a_mock_run_every_sender_but_the_live_one_is_refused[False-dev]",
+    "experiments/tests/test_llm_client.py::test_outside_a_mock_run_every_sender_but_the_live_one_is_refused[False-official]",
+    "experiments/tests/test_llm_client.py::test_in_a_mock_run_a_sender_must_declare_mock_true[1]"
+   ]
+  },
+  {
+   "name": "gate: any truthy mock attribute runs in a mock run",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.19s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_in_a_mock_run_a_sender_must_declare_mock_true[1]"
+   ]
+  },
+  {
+   "name": "double: no gate",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.28s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_double_refuses_to_run_outside_a_mock_run"
+   ]
+  },
+  {
+   "name": "client: a mock run books its cost to the lab",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 118 passed in 5.22s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_budget_stop_refuses_a_call_whose_reserve_would_pass_the_cap_and_sends_nothing_after",
+    "experiments/tests/test_llm_client.py::test_result_json_keeps_the_runners_keys_and_carries_the_running_totals_after_every_call"
+   ]
+  },
+  {
+   "name": "client: an official run without a served pair",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.29s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_without_a_frozen_served_pair_the_flag_is_unknown_and_an_official_run_refuses"
+   ]
+  },
+  {
+   "name": "B1: cap not checked",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "8 failed, 112 passed in 5.39s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_cap_that_is_not_a_finite_positive_number_is_refused[nan]",
+    "experiments/tests/test_llm_client.py::test_a_cap_that_is_not_a_finite_positive_number_is_refused[inf]",
+    "experiments/tests/test_llm_client.py::test_a_cap_that_is_not_a_finite_positive_number_is_refused[-1.0]",
+    "experiments/tests/test_llm_client.py::test_a_cap_that_is_not_a_finite_positive_number_is_refused[0.0]",
+    "experiments/tests/test_llm_client.py::test_a_cap_that_is_not_a_finite_positive_number_is_refused[0]",
+    "experiments/tests/test_llm_client.py::test_a_cap_that_is_not_a_finite_positive_number_is_refused[True]",
+    "experiments/tests/test_llm_client.py::test_a_cap_that_is_not_a_finite_positive_number_is_refused[1.0]",
+    "experiments/tests/test_llm_client.py::test_a_cap_that_is_not_a_finite_positive_number_is_refused[None]"
+   ]
+  },
+  {
+   "name": "B1: a cap of 0 accepted",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 118 passed in 5.40s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_cap_that_is_not_a_finite_positive_number_is_refused[0.0]",
+    "experiments/tests/test_llm_client.py::test_a_cap_that_is_not_a_finite_positive_number_is_refused[0]"
+   ]
+  },
+  {
+   "name": "B1: prices not checked",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "6 failed, 114 passed in 5.37s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_price_table_without_prompt_and_completion_or_with_a_negative_price_is_refused[prices0]",
+    "experiments/tests/test_llm_client.py::test_a_price_that_is_not_finite_and_non_negative_or_a_zero_reserve_is_refused[prices0]",
+    "experiments/tests/test_llm_client.py::test_a_price_that_is_not_finite_and_non_negative_or_a_zero_reserve_is_refused[prices1]",
+    "experiments/tests/test_llm_client.py::test_a_price_that_is_not_finite_and_non_negative_or_a_zero_reserve_is_refused[prices2]",
+    "experiments/tests/test_llm_client.py::test_a_price_that_is_not_finite_and_non_negative_or_a_zero_reserve_is_refused[prices3]",
+    "experiments/tests/test_llm_client.py::test_a_price_that_is_not_finite_and_non_negative_or_a_zero_reserve_is_refused[prices4]"
+   ]
+  },
+  {
+   "name": "B1: infinite numbers accepted",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 118 passed in 5.37s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_cap_that_is_not_a_finite_positive_number_is_refused[inf]",
+    "experiments/tests/test_llm_client.py::test_a_price_that_is_not_finite_and_non_negative_or_a_zero_reserve_is_refused[prices1]"
+   ]
+  },
+  {
+   "name": "B1: bools accepted as numbers",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 118 passed in 5.44s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_cap_that_is_not_a_finite_positive_number_is_refused[True]",
+    "experiments/tests/test_llm_client.py::test_a_price_that_is_not_finite_and_non_negative_or_a_zero_reserve_is_refused[prices4]"
+   ]
+  },
+  {
+   "name": "B1: max_tokens not checked",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "7 failed, 113 passed in 4.89s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_max_tokens_that_is_not_a_positive_integer_is_refused[0]",
+    "experiments/tests/test_llm_client.py::test_a_max_tokens_that_is_not_a_positive_integer_is_refused[-1]",
+    "experiments/tests/test_llm_client.py::test_a_max_tokens_that_is_not_a_positive_integer_is_refused[-100000]",
+    "experiments/tests/test_llm_client.py::test_a_max_tokens_that_is_not_a_positive_integer_is_refused[1.5]",
+    "experiments/tests/test_llm_client.py::test_a_max_tokens_that_is_not_a_positive_integer_is_refused[True]",
+    "experiments/tests/test_llm_client.py::test_a_max_tokens_that_is_not_a_positive_integer_is_refused[None]",
+    "experiments/tests/test_llm_client.py::test_a_max_tokens_that_is_not_a_positive_integer_is_refused[1000]"
+   ]
+  },
+  {
+   "name": "B1: max_tokens 0 accepted",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.73s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_max_tokens_that_is_not_a_positive_integer_is_refused[0]"
+   ]
+  },
+  {
+   "name": "B1: all prices 0 accepted",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.74s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_price_that_is_not_finite_and_non_negative_or_a_zero_reserve_is_refused[prices6]"
+   ]
+  },
+  {
+   "name": "B1: a NaN passes the cap check",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.78s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_nan_that_reaches_the_cap_check_stops_the_call_instead_of_passing_it"
+   ]
+  },
+  {
+   "name": "stop: spend equal to the cap refused",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.46s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_budget_stop_refuses_a_call_whose_reserve_would_pass_the_cap_and_sends_nothing_after"
+   ]
+  },
+  {
+   "name": "stop: the reserve ignored",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "4 failed, 116 passed in 5.96s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_budget_stop_refuses_a_call_whose_reserve_would_pass_the_cap_and_sends_nothing_after",
+    "experiments/tests/test_llm_client.py::test_a_new_client_in_the_same_run_resumes_its_spend_and_its_stop",
+    "experiments/tests/test_llm_client.py::test_two_threads_of_one_run_calling_at_once_never_both_pass_the_cap",
+    "experiments/tests/test_llm_client.py::test_two_processes_of_one_run_calling_at_once_never_both_pass_the_cap"
+   ]
+  },
+  {
+   "name": "stop: not sticky",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.47s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_new_client_in_the_same_run_resumes_its_spend_and_its_stop"
+   ]
+  },
+  {
+   "name": "stop: no line for a refused call",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "3 failed, 117 passed in 5.44s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_budget_stop_refuses_a_call_whose_reserve_would_pass_the_cap_and_sends_nothing_after",
+    "experiments/tests/test_llm_client.py::test_spend_driven_past_the_cap_by_a_call_dearer_than_its_reserve_is_booked_in_full_and_stops_the_run",
+    "experiments/tests/test_llm_client.py::test_a_new_client_in_the_same_run_resumes_its_spend_and_its_stop"
+   ]
+  },
+  {
+   "name": "stop: no in-flight booking",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.93s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_an_attempt_in_flight_is_booked_at_its_reserve_so_a_run_killed_mid_request_still_books_it"
+   ]
+  },
+  {
+   "name": "retry: timeouts retried too",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "6 failed, 114 passed in 6.15s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_timeout_or_a_refusal_is_not_retried[item0-timeout]",
+    "experiments/tests/test_llm_client.py::test_a_cost_the_provider_does_not_report_is_booked_at_the_reserve_whenever_the_request_was_sent",
+    "experiments/tests/test_llm_client.py::test_the_reserve_prices_max_tokens_at_the_dearer_output_price_and_counts_utf8_bytes[prices0-4e-06]",
+    "experiments/tests/test_llm_client.py::test_the_reserve_prices_max_tokens_at_the_dearer_output_price_and_counts_utf8_bytes[prices1-4e-06]",
+    "experiments/tests/test_llm_client.py::test_the_reserve_prices_max_tokens_at_the_dearer_output_price_and_counts_utf8_bytes[prices2-5e-06]",
+    "experiments/tests/test_llm_client.py::test_what_a_call_counts_as_after_a_failed_retry[script1-events1-timeout]"
+   ]
+  },
+  {
+   "name": "retry: none",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "10 failed, 110 passed in 6.25s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_transport_error_is_retried_once_after_30_seconds",
+    "experiments/tests/test_llm_client.py::test_a_second_transport_error_ends_the_call_without_a_third_attempt",
+    "experiments/tests/test_llm_client.py::test_a_200_reply_with_an_error_body_or_no_choices_is_a_transport_error",
+    "experiments/tests/test_llm_client.py::test_a_cost_the_provider_does_not_report_is_booked_at_the_reserve_whenever_the_request_was_sent",
+    "experiments/tests/test_llm_client.py::test_an_error_beside_the_choices_in_the_choice_or_as_the_finish_reason_is_a_transport_error[body0]",
+    "experiments/tests/test_llm_client.py::test_an_error_beside_the_choices_in_the_choice_or_as_the_finish_reason_is_a_transport_error[body1]",
+    "experiments/tests/test_llm_client.py::test_an_error_beside_the_choices_in_the_choice_or_as_the_finish_reason_is_a_transport_error[body2]",
+    "experiments/tests/test_llm_client.py::test_what_a_call_counts_as_after_a_failed_retry[script3-events3-ok]",
+    "experiments/tests/test_llm_client.py::test_what_a_call_counts_as_after_a_failed_retry[script5-events5-transport]",
+    "experiments/tests/test_llm_client.py::test_what_a_call_counts_as_after_a_failed_retry[script6-events6-refusal]"
+   ]
+  },
+  {
+   "name": "retry: no 30 s wait",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.75s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_transport_error_is_retried_once_after_30_seconds"
+   ]
+  },
+  {
+   "name": "retry: the failed attempt's line not written",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "12 failed, 108 passed in 7.00s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_transport_error_is_retried_once_after_30_seconds",
+    "experiments/tests/test_llm_client.py::test_a_second_transport_error_ends_the_call_without_a_third_attempt",
+    "experiments/tests/test_llm_client.py::test_a_200_reply_with_an_error_body_or_no_choices_is_a_transport_error",
+    "experiments/tests/test_llm_client.py::test_a_cost_the_provider_does_not_report_is_booked_at_the_reserve_whenever_the_request_was_sent",
+    "experiments/tests/test_llm_client.py::test_an_error_beside_the_choices_in_the_choice_or_as_the_finish_reason_is_a_transport_error[body0]",
+    "experiments/tests/test_llm_client.py::test_an_error_beside_the_choices_in_the_choice_or_as_the_finish_reason_is_a_transport_error[body1]",
+    "experiments/tests/test_llm_client.py::test_an_error_beside_the_choices_in_the_choice_or_as_the_finish_reason_is_a_transport_error[body2]",
+    "experiments/tests/test_llm_client.py::test_every_line_is_fsynced_before_the_call_returns",
+    "experiments/tests/test_llm_client.py::test_what_a_call_counts_as_after_a_failed_retry[script3-events3-ok]",
+    "experiments/tests/test_llm_client.py::test_what_a_call_counts_as_after_a_failed_retry[script4-events4-transport]",
+    "experiments/tests/test_llm_client.py::test_what_a_call_counts_as_after_a_failed_retry[script5-events5-transport]",
+    "experiments/tests/test_llm_client.py::test_what_a_call_counts_as_after_a_failed_retry[script6-events6-refusal]"
+   ]
+  },
+  {
+   "name": "routing: fallbacks allowed",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 6.72s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_request_pins_the_provider_with_no_fallbacks_or_retention_and_the_log_keeps_it_without_messages"
+   ]
+  },
+  {
+   "name": "routing: data collection allowed",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 6.50s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_request_pins_the_provider_with_no_fallbacks_or_retention_and_the_log_keeps_it_without_messages"
+   ]
+  },
+  {
+   "name": "routing: zdr off",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 6.47s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_request_pins_the_provider_with_no_fallbacks_or_retention_and_the_log_keeps_it_without_messages"
+   ]
+  },
+  {
+   "name": "routing: require_parameters off",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.94s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_request_pins_the_provider_with_no_fallbacks_or_retention_and_the_log_keeps_it_without_messages"
+   ]
+  },
+  {
+   "name": "M4: params not checked",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "18 failed, 102 passed in 5.00s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[model]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[messages]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[max_tokens]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[provider]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[stream]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[models]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[route]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[n]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[max_completion_tokens]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[plugins]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[tools]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[tool_choice]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[web_search_options]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[seed]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[top_p]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[reasoning_effort]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[usage]",
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[transforms]"
+   ]
+  },
+  {
+   "name": "M4: max_completion_tokens allowed",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.78s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_params_may_set_only_the_temperature_and_the_reasoning_setting[max_completion_tokens]"
+   ]
+  },
+  {
+   "name": "M4: reasoning budget not checked",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.80s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_reasoning_budget_above_max_tokens_is_refused"
+   ]
+  },
+  {
+   "name": "M2: no turn lock",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 118 passed in 4.88s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_two_threads_of_one_run_calling_at_once_never_both_pass_the_cap",
+    "experiments/tests/test_llm_client.py::test_two_processes_of_one_run_calling_at_once_never_both_pass_the_cap"
+   ]
+  },
+  {
+   "name": "M2: merge_result without the folder lock",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.62s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_merging_into_result_json_from_four_threads_loses_no_update"
+   ]
+  },
+  {
+   "name": "M2: merge_result with a fixed temporary name",
+   "verdict": "survived",
+   "exit": 0,
+   "summary": "120 passed in 4.78s",
+   "failed": []
+  },
+  {
+   "name": "M3: counted_as is the last event",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.81s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_what_a_call_counts_as_after_a_failed_retry[script5-events5-transport]"
+   ]
+  },
+  {
+   "name": "M3: a refusal after a transport error counted as transport",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.73s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_what_a_call_counts_as_after_a_failed_retry[script6-events6-refusal]"
+   ]
+  },
+  {
+   "name": "m2: no Unicode check",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.67s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_reply_that_is_not_valid_unicode_is_logged_as_no_reply"
+   ]
+  },
+  {
+   "name": "line: context not checked before the request",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.66s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_context_that_is_not_json_is_refused_before_anything_is_sent"
+   ]
+  },
+  {
+   "name": "line: outcome not checked as JSON",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.70s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_call_whose_outcome_hook_fails_or_gives_no_json_is_still_logged_and_booked[<lambda>-TypeError]"
+   ]
+  },
+  {
+   "name": "line: a failing hook's line not written",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 118 passed in 5.41s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_call_whose_outcome_hook_fails_or_gives_no_json_is_still_logged_and_booked[_broken_hook-ValueError]",
+    "experiments/tests/test_llm_client.py::test_a_call_whose_outcome_hook_fails_or_gives_no_json_is_still_logged_and_booked[<lambda>-TypeError]"
+   ]
+  },
+  {
+   "name": "line: prompt hash not canonical",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.46s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_call_logs_request_id_model_tokens_cost_and_hashes_of_prompt_and_reply"
+   ]
+  },
+  {
+   "name": "line: no fsync",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 5.35s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_every_line_is_fsynced_before_the_call_returns"
+   ]
+  },
+  {
+   "name": "line: served mismatch never flagged",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 118 passed in 5.12s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_reply_served_by_another_model_or_provider_is_flagged[served1-True]",
+    "experiments/tests/test_llm_client.py::test_a_reply_served_by_another_model_or_provider_is_flagged[served2-True]"
+   ]
+  },
+  {
+   "name": "line: raw response dropped",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "3 failed, 117 passed in 4.93s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_call_logs_request_id_model_tokens_cost_and_hashes_of_prompt_and_reply",
+    "experiments/tests/test_llm_client.py::test_a_transport_error_is_retried_once_after_30_seconds",
+    "experiments/tests/test_llm_client.py::test_a_reply_that_is_not_valid_unicode_is_logged_as_no_reply"
+   ]
+  },
+  {
+   "name": "line: provider tokens dropped",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 119 passed in 4.86s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_call_logs_request_id_model_tokens_cost_and_hashes_of_prompt_and_reply"
+   ]
+  },
+  {
+   "name": "sync: another client's lines not read",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "5 failed, 115 passed in 4.91s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_the_budget_stop_refuses_a_call_whose_reserve_would_pass_the_cap_and_sends_nothing_after",
+    "experiments/tests/test_llm_client.py::test_spend_driven_past_the_cap_by_a_call_dearer_than_its_reserve_is_booked_in_full_and_stops_the_run",
+    "experiments/tests/test_llm_client.py::test_a_cost_the_provider_does_not_report_is_booked_at_the_reserve_whenever_the_request_was_sent",
+    "experiments/tests/test_llm_client.py::test_a_new_client_in_the_same_run_resumes_its_spend_and_its_stop",
+    "experiments/tests/test_llm_client.py::test_result_json_keeps_the_runners_keys_and_carries_the_running_totals_after_every_call"
+   ]
+  },
+  {
+   "name": "sync: reserved and reported swapped",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "9 failed, 111 passed in 4.79s",
+   "failed": [
+    "experiments/tests/test_llm_client.py::test_a_cost_the_provider_does_not_report_is_booked_at_the_reserve_whenever_the_request_was_sent",
+    "experiments/tests/test_llm_client.py::test_an_attempt_in_flight_is_booked_at_its_reserve_so_a_run_killed_mid_request_still_books_it",
+    "experiments/tests/test_llm_client.py::test_result_json_keeps_the_runners_keys_and_carries_the_running_totals_after_every_call",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[-5.0]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[nan]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[inf]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[True]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[0.1]",
+    "experiments/tests/test_llm_client.py::test_a_reported_cost_that_is_not_a_finite_non_negative_number_is_booked_at_the_reserve[cost5]"
+   ]
+  }
+ ],
+ "survives": {
+  "M2: merge_result with a fixed temporary name": "merge_result renames its temporary file under the folder lock, so two writers never share the name; the unique name is a second guard that matters only if the lock is gone, and that break is caught"
+ }
+}

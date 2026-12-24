@@ -1,0 +1,28 @@
+{
+ "metrics": {
+  "commit": "ebbb71bac2337802f6c28c53869bb6e7d2b5c403",
+  "src_tree": "8493afb728bf5cabeff6300c361916646470dde6",
+  "tests_sim_tree": "1c91bf18a4ee6356968c927f0ca297cfcf8e6b8b",
+  "code_status": [],
+  "base_failed": [],
+  "base_summary": "370 passed, 12 xfailed in 89.99s (0:01:29)",
+  "new_case_red_on_base": false,
+  "breaks": 2,
+  "caught": 2,
+  "caught_by_assertion": 2,
+  "named_not_red": {},
+  "red_by_break": {
+   "write-off-before-sales": [
+    "tests/sim/test_shelf_life.py::test_units_of_age_s_minus_1_are_sold_on_their_last_day_before_the_rest_is_written_off",
+    "tests/sim/test_stock.py::test_fifo_picking_spoilage_and_ageing",
+    "tests/sim/test_stock.py::test_sales_are_censored_demand",
+    "tests/sim/test_stock.py::test_soldout_flag"
+   ],
+   "write-off-at-age-S-2": [
+    "tests/sim/test_shelf_life.py::test_a_two_day_item_is_written_off_on_its_second_day_and_never_sold_after",
+    "tests/sim/test_shelf_life.py::test_units_of_age_s_minus_1_are_sold_on_their_last_day_before_the_rest_is_written_off",
+    "tests/sim/test_stock.py::test_fifo_picking_spoilage_and_ageing"
+   ]
+  }
+ }
+}

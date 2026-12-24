@@ -56,10 +56,16 @@ Task T1.6. Author: sim-engineer. Reviewer: prof-or.
   is added: the dispersion floor and the zero-inflated map's guard (D-0157). L20 gains the other side
   of D-0116's argument and states that no world has books showing a lead time above 1 day (D-0153,
   D-0154). 14.3 states D-0103's `static_profit` rule. No M5 value was read for any of it (D-0151).
-- G1 round 6: **version 1.3.5**, this version. It answers the round-6 spec items in
+- G1 round 6: **version 1.3.5**, commit 7d5ac99 (unchanged to 2ba498c), sha256 `7293afbc…e8767a2a`,
+  the version G1 rounds 7 to 10 reviewed. It answers the round-6 spec items in
   `docs/review_responses/G1-round6-protocol.md`. 5.1 says which dispersion each report uses (D-0163).
   L20 cites the structural held set (D-0159, superseding D-0152) and the capacity clip's bound. No
   rule of the simulator changes, and no M5 value was read (D-0151).
+- G1 round 10: **version 1.3.6**, this version. 14.2 says that the wrapper's set-down of an order
+  above Q_max is not a clip, and that `price_clips` and `order_clips` are section 6's clips only
+  (D-0178; prof-or's T2.3b r3 review, major 1). It is listed in
+  `docs/review_responses/G1-round10-protocol.md`. No rule of the simulator changes, and no M5 value
+  was read (D-0151).
 
 **Status: draft for G1.** It is frozen with the protocol version at the commit Hari signs at G1
 (D-0094; protocol section 2).
@@ -129,10 +135,11 @@ None is a result.
 | D-0103 | `static_profit` leaves the record only in naive's official episodes; the runners write null elsewhere, a test checks it, and the auditor scans for it (section 14.3) |
 | D-0159 | The trained policies hold the inputs this spec's rules fix in every unshifted, unvaried world at their fixed values (protocol 4.3); it supersedes D-0152 and is cited in L20 |
 | D-0163 | Which dispersion each report uses: the fitted k_hat for selection and holdout scoring, the floored k for every report of the simulator's demand (section 5.1) |
+| D-0178 | `price_clips` and `order_clips` are section 6's clips only; the wrapper's set-down to Q_max is counted as protocol 5.1's `order_qmax_setdowns` (section 14.2) |
 | D-0153, D-0154 | Both sides of the 1-day default's effect, and no world with books that show a lead time above 1 day (L20) |
 | D-0157 | The dispersion floor k_min = 0.01; the zero-inflated map's conditional shock is held below 1 (sections 0, 5.1, 16) |
 
-**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 to 1.3.5 change
+**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 to 1.3.6 change
 these sections and nothing else:
 
 | Version | Section | Change | Finding (prof-or T2.5 r1) | Decision |
@@ -191,6 +198,8 @@ these sections and nothing else:
 | 1.3.5 | header, decision table, this changelog | version lines; the D-0152 row replaced by D-0159; one row for D-0163; rows below | | |
 | 1.3.5 | 5.1, the dispersion floor | which k selection, holdout scoring and every report of the simulator use; the floored item-stores' holdout score; the 5% count under the selected specification | prof-stats G1 r6 m2 | D-0163 |
 | 1.3.5 | 17, L20 | the held set is structural (D-0159); an inventory-position feature would let a policy read stock on order; the capacity clip bounds the repeat orders, by class; oscillation | prof-rl, prof-stats, prof-or G1 r6 blocking; prof-or G1 r6 m14 | D-0159 |
+| 1.3.6 | header, decision table, this changelog | version lines; one decision row; rows below | | |
+| 1.3.6 | 14.2, reply to action | the set-down of an order above Q_max is not a clip and is counted as `order_qmax_setdowns`; the two clip counts are section 6's, the same for every arm | prof-or T2.3b r3 major 1 | D-0178 |
 
 ## 0. How to read the labels
 
@@ -1297,11 +1306,14 @@ The wrapper renders the observation as text and parses replies into actions.
     it to its grid index. A grid price outside the SKU's allowed range is passed on and clipped like
     any action (section 6). A price that is not a grid price makes the field unusable.
   - **Order.** It must be a whole, non-negative number of cases. An order above Q_max is set to Q_max
-    and then clipped like any other. Anything else makes the field unusable.
+    and then clipped like any other. The set-down is not a clip: the runner counts it as protocol
+    5.1's `order_qmax_setdowns`, and only section 6's clips count as `order_clips` (D-0178). Anything
+    else makes the field unusable.
   - **A SKU with an unusable or missing field** gets "keep yesterday's price index, order 0 cases".
     On day 0, yesterday's index is list (5), the prehistory's price.
-  - Every fallback and every clip is counted. Protocol 9.4 adds the call-level events (transport
-    errors, unparseable replies, refusals) and the whole-day fallback.
+  - Every fallback, every clip and every set-down is counted. `price_clips` and `order_clips` are
+    section 6's clips as the view flags them, the same for every arm (D-0178). Protocol 9.4 adds the
+    call-level events (transport errors, unparseable replies, refusals) and the whole-day fallback.
 - **Tokens.** Tokens per simulated day are reported (T2.7).
 - **End-of-episode summary (D-0149).** After an episode is truncated, the wrapper renders a summary
   of it. Protocol 9.7 says who receives it and when: only the practice arm's reflection call, never at

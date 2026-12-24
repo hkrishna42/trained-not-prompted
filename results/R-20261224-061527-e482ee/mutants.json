@@ -1,0 +1,512 @@
+[
+ {
+  "name": "none (baseline)",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/none-baseline-/src/storegym/__init__.py",
+  "summary": "24 passed in 2.08s",
+  "failed": [],
+  "messages": [],
+  "expected": [],
+  "survive_by_design": false,
+  "caught": false,
+  "expected_red": false
+ },
+ {
+  "name": "revenue-at-float-price-not-integer-cents",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/revenue-at-float-price-not-integer-cents/src/storegym/__init__.py",
+  "summary": "4 failed, 20 passed in 3.65s",
+  "failed": [
+   "test_summary_agrees_with_the_record[0.08]",
+   "test_summary_agrees_with_the_record[0.0]",
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": [
+   "AssertionError: ('revenue', 1264.016, np.float64(1264.1499999999999))",
+   "AssertionError: ('revenue', 1264.016, np.float64(1264.1499999999999))",
+   "assert np.float64(0.0020000000000000018) <= 1e-06",
+   "AssertionError: (None, 'profit', '-22.88', -22.8723295281583)"
+  ],
+  "expected": [
+   "test_summary_agrees_with_the_record"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "writeoff-without-disposal",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/writeoff-without-disposal/src/storegym/__init__.py",
+  "summary": "2 failed, 22 passed in 3.73s",
+  "failed": [
+   "test_summary_agrees_with_the_record[0.08]",
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds"
+  ],
+  "messages": [
+   "AssertionError: ('writeoff_cost', 417.80999999999995, np.float64(451.2348))",
+   "assert np.float64(0.030399999999999983) <= 1e-06"
+  ],
+  "expected": [
+   "test_summary_agrees_with_the_record[0.08]"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "holding-includes-age-0",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/holding-includes-age-0/src/storegym/__init__.py",
+  "summary": "4 failed, 20 passed in 2.48s",
+  "failed": [
+   "test_summary_agrees_with_the_record[0.08]",
+   "test_summary_agrees_with_the_record[0.0]",
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": [
+   "AssertionError: ('holding_cost', 1.5906232876712327, np.float64(0.5829931506849315))",
+   "AssertionError: ('holding_cost', 1.5906232876712327, np.float64(0.5829931506849315))",
+   "assert np.float64(0.0001041095890410959) <= 1e-06",
+   "AssertionError: (None, 'holding_cost', '0.09', 0.04010730593607306)"
+  ],
+  "expected": [
+   "test_summary_agrees_with_the_record"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "holding-over-365.25",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/holding-over-365-25/src/storegym/__init__.py",
+  "summary": "3 failed, 21 passed in 3.21s",
+  "failed": [
+   "test_summary_agrees_with_the_record[0.08]",
+   "test_summary_agrees_with_the_record[0.0]",
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds"
+  ],
+  "messages": [
+   "AssertionError: ('holding_cost', 0.5825941136208077, np.float64(0.5829931506849315))",
+   "AssertionError: ('holding_cost', 0.5825941136208077, np.float64(0.5829931506849315))",
+   "assert np.float64(1.7102191218246708e-06) <= 1e-06"
+  ],
+  "expected": [
+   "test_summary_agrees_with_the_record"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "fee-on-sent-not-clipped-order",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/fee-on-sent-not-clipped-order/src/storegym/__init__.py",
+  "summary": "4 failed, 20 passed in 3.67s",
+  "failed": [
+   "test_summary_agrees_with_the_record[0.08]",
+   "test_summary_agrees_with_the_record[0.0]",
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": [
+   "AssertionError: ('order_fees', 15.75, np.float64(11.5))",
+   "AssertionError: ('order_fees', 15.75, np.float64(11.5))",
+   "assert np.float64(0.25) <= 1e-06",
+   "AssertionError: (None, 'order_fees', '0.83', 0.7222222222222222)"
+  ],
+  "expected": [
+   "test_summary_agrees_with_the_record"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "headroom-ceil-not-floor",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/headroom-ceil-not-floor/src/storegym/__init__.py",
+  "summary": "4 failed, 20 passed in 3.75s",
+  "failed": [
+   "test_summary_agrees_with_the_record[0.08]",
+   "test_summary_agrees_with_the_record[0.0]",
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": [
+   "AssertionError: ('order_fees', 13.999999999999998, np.float64(11.5))",
+   "AssertionError: ('order_fees', 13.999999999999998, np.float64(11.5))",
+   "assert np.float64(0.25) <= 1e-06",
+   "AssertionError: (None, 'order_fees', '0.83', 0.7222222222222222)"
+  ],
+  "expected": [
+   "test_summary_agrees_with_the_record"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "ip-from-next-morning",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/ip-from-next-morning/src/storegym/__init__.py",
+  "summary": "4 failed, 20 passed in 4.54s",
+  "failed": [
+   "test_summary_agrees_with_the_record[0.08]",
+   "test_summary_agrees_with_the_record[0.0]",
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": [
+   "AssertionError: ('order_fees', 10.75, np.float64(11.5))",
+   "AssertionError: ('order_fees', 10.75, np.float64(11.5))",
+   "ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)",
+   "AssertionError: ('S03', 'profit', '-0.29', np.float64(-0.2630015220700159))"
+  ],
+  "expected": [
+   "test_summary_agrees_with_the_record"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "day-t-from-o_t-not-o_t+1",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/day-t-from-o-t-not-o-t-1/src/storegym/__init__.py",
+  "summary": "4 failed, 20 passed in 4.92s",
+  "failed": [
+   "test_summary_agrees_with_the_record[0.08]",
+   "test_summary_agrees_with_the_record[0.0]",
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": [
+   "AssertionError: ('revenue', 1189.12, np.float64(1264.1499999999999))",
+   "AssertionError: ('revenue', 1189.12, np.float64(1264.1499999999999))",
+   "ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)",
+   "AssertionError: (None, 'revenue', '77.84', 76.54333333333334)"
+  ],
+  "expected": [
+   "test_summary_agrees_with_the_record"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "mean-over-T+1-days",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/mean-over-t-1-days/src/storegym/__init__.py",
+  "summary": "4 failed, 20 passed in 5.31s",
+  "failed": [
+   "test_summary_agrees_with_the_record[0.08]",
+   "test_summary_agrees_with_the_record[0.0]",
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": [
+   "AssertionError: ('revenue', 1213.5840000000003, np.float64(1264.1499999999999))",
+   "AssertionError: ('revenue', 1213.5840000000003, np.float64(1264.1499999999999))",
+   "ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)",
+   "AssertionError: (None, 'revenue', '68.89', 76.54333333333334)"
+  ],
+  "expected": [
+   "test_summary_agrees_with_the_record"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "profit-from-the-reward",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/profit-from-the-reward/src/storegym/__init__.py",
+  "summary": "9 failed, 15 passed in 2.92s",
+  "failed": [
+   "test_summary_agrees_with_the_record[0.08]",
+   "test_summary_agrees_with_the_record[0.0]",
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "test_summary_is_built_from_the_views_observations_info_and_actions_alone",
+   "test_summary_text_has_exactly_the_fields_at_the_stated_precision",
+   "test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[pi_L]",
+   "test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[s_c-down]",
+   "test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[s_c-up]",
+   "test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[v_T]"
+  ],
+  "messages": [
+   "AssertionError: ('profit', 0.0, np.float64(-237.35299315068488))",
+   "AssertionError: ('profit', 0.0, np.float64(-270.77779315068483))",
+   "assert np.float64(0.0002082191780821918) <= 1e-06",
+   "AssertionError: assert 'revenue: 43....ncations: 3\\n' == 'revenue: 43....ncations: 3\\n'"
+  ],
+  "expected": [
+   "test_summary_text_ignores_true_cost",
+   "test_summary_is_built_from_the_views"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "touches-episode-record",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/touches-episode-record/src/storegym/__init__.py",
+  "summary": "1 failed, 23 passed in 2.08s",
+  "failed": [
+   "test_summary_code_passes_the_static_check"
+  ],
+  "messages": [
+   "assert ['llm-A-pract...v_spec 14.5)'] == []"
+  ],
+  "expected": [
+   "test_summary_code_passes_the_static_check"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "done-not-cleared-on-reset",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/done-not-cleared-on-reset/src/storegym/__init__.py",
+  "summary": "1 failed, 23 passed in 2.05s",
+  "failed": [
+   "test_summary_raises_before_truncation"
+  ],
+  "messages": [
+   "IndexError: shape mismatch: indexing arrays could not be broadcast together with shapes (3,) (0,)"
+  ],
+  "expected": [
+   "test_summary_raises_before_truncation"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "no-truncation-check",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/no-truncation-check/src/storegym/__init__.py",
+  "summary": "1 failed, 23 passed in 2.13s",
+  "failed": [
+   "test_summary_raises_before_truncation"
+  ],
+  "messages": [
+   "IndexError: list index out of range"
+  ],
+  "expected": [
+   "test_summary_raises_before_truncation"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "fallback-days-sums-three",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/fallback-days-sums-three/src/storegym/__init__.py",
+  "summary": "4 failed, 20 passed in 3.44s",
+  "failed": [
+   "test_summary_agrees_with_the_record[0.08]",
+   "test_summary_agrees_with_the_record[0.0]",
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": [
+   "AssertionError: assert {'fallback_da...lips': 5, ...} == {'fallback_da...lips': 5, ...}",
+   "AssertionError: assert {'fallback_da...lips': 5, ...} == {'fallback_da...lips': 5, ...}",
+   "AssertionError: ('fallback_days', '3')",
+   "AssertionError: ('fallback_days', '3')"
+  ],
+  "expected": [
+   "test_summary_agrees_with_the_record",
+   "test_summary_text_has_exactly_the_fields"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "negative-count-accepted",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/negative-count-accepted/src/storegym/__init__.py",
+  "summary": "1 failed, 23 passed in 2.10s",
+  "failed": [
+   "test_summary_refuses_counts_other_than_protocol_9_4s[negative]"
+  ],
+  "messages": [
+   "Failed: DID NOT RAISE ValueError"
+  ],
+  "expected": [
+   "test_summary_refuses_counts_other_than_protocol_9_4s[negative]"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "extra-key-accepted",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/extra-key-accepted/src/storegym/__init__.py",
+  "summary": "1 failed, 23 passed in 2.07s",
+  "failed": [
+   "test_summary_refuses_counts_other_than_protocol_9_4s[extra]"
+  ],
+  "messages": [
+   "Failed: DID NOT RAISE ValueError"
+  ],
+  "expected": [
+   "test_summary_refuses_counts_other_than_protocol_9_4s[extra]"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "fraction-count-accepted",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/fraction-count-accepted/src/storegym/__init__.py",
+  "summary": "1 failed, 23 passed in 2.06s",
+  "failed": [
+   "test_summary_refuses_counts_other_than_protocol_9_4s[fraction]"
+  ],
+  "messages": [
+   "Failed: DID NOT RAISE ValueError"
+  ],
+  "expected": [
+   "test_summary_refuses_counts_other_than_protocol_9_4s[fraction]"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "soldout-share-one-decimal",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/soldout-share-one-decimal/src/storegym/__init__.py",
+  "summary": "2 failed, 22 passed in 3.93s",
+  "failed": [
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": [
+   "AssertionError: ('S01', 'soldout_share', '100.0%', 'share')",
+   "AssertionError: ('S01', 'soldout_share', '44.4%', 'share')"
+  ],
+  "expected": [
+   "test_summary_text_has_exactly_the_fields",
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "units-two-decimals",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/units-two-decimals/src/storegym/__init__.py",
+  "summary": "2 failed, 22 passed in 4.26s",
+  "failed": [
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": [
+   "AssertionError: ('S01', 'units_sold', '0.00', 'units')",
+   "AssertionError: ('S01', 'units_sold', '2.44', 'units')"
+  ],
+  "expected": [
+   "test_summary_text_has_exactly_the_fields",
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "day-count-printed",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/day-count-printed/src/storegym/__init__.py",
+  "summary": "2 failed, 22 passed in 3.64s",
+  "failed": [
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": [
+   "AssertionError: assert [(None, 'days...r_fees'), ...] == [(None, 'reve...profit'), ...]",
+   "AssertionError: assert [(None, 'days...r_fees'), ...] == [(None, 'reve...profit'), ...]"
+  ],
+  "expected": [
+   "test_summary_text_has_exactly_the_fields",
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "money-truncated-not-rounded",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/money-truncated-not-rounded/src/storegym/__init__.py",
+  "summary": "2 failed, 22 passed in 2.70s",
+  "failed": [
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": [
+   "AssertionError: (None, 'profit', '-0.07', -0.06000000000000005)",
+   "AssertionError: (None, 'profit', '-22.88', -22.8723295281583)"
+  ],
+  "expected": [
+   "test_summary_text_has_exactly_the_fields",
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "sku-fields-out-of-order",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/sku-fields-out-of-order/src/storegym/__init__.py",
+  "summary": "2 failed, 22 passed in 3.47s",
+  "failed": [
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "test_summary_text_has_exactly_the_fields_at_the_stated_precision"
+  ],
+  "messages": [
+   "AssertionError: assert [(None, 'reve...profit'), ...] == [(None, 'reve...profit'), ...]",
+   "AssertionError: assert [(None, 'reve...profit'), ...] == [(None, 'reve...profit'), ...]"
+  ],
+  "expected": [
+   "test_summary_text_has_exactly_the_fields",
+   "test_summary_agrees_with_the_record_on_random_unshifted_worlds"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "unit-cost-to-the-dime",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/unit-cost-to-the-dime/src/storegym/__init__.py",
+  "summary": "3 failed, 21 passed in 2.90s",
+  "failed": [
+   "test_events_are_printed_by_name_and_parse_back",
+   "test_render_has_no_hidden_state",
+   "test_text_round_trips_every_field_every_day"
+  ],
+  "messages": [
+   "AssertionError: ('unit_cost', array([0.38]), array([0.4]))",
+   "AssertionError: ('unit_cost', array([1.49, 3.75, 0.54]), array([1.5, 3.8, 0.5]))",
+   "AssertionError: ('unit_cost', array([1.49, 3.75]), array([1.5, 3.8]))"
+  ],
+  "expected": [
+   "test_text_round_trips_every_field_every_day"
+  ],
+  "survive_by_design": false,
+  "caught": true,
+  "expected_red": true
+ },
+ {
+  "name": "pipeline-label-off-by-one (render and parse)",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/pipeline-label-off-by-one-render-and-parse-/src/storegym/__init__.py",
+  "summary": "24 passed in 1.98s",
+  "failed": [],
+  "messages": [],
+  "expected": [],
+  "survive_by_design": true,
+  "caught": false,
+  "expected_red": false
+ },
+ {
+  "name": "history-rows-newest-first (render and parse)",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r2/mutants/history-rows-newest-first-render-and-parse-/src/storegym/__init__.py",
+  "summary": "24 passed in 2.17s",
+  "failed": [],
+  "messages": [],
+  "expected": [],
+  "survive_by_design": true,
+  "caught": false,
+  "expected_red": false
+ }
+]

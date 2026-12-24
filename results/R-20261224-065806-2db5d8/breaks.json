@@ -1,0 +1,882 @@
+[
+ {
+  "base": "today",
+  "exit": 0,
+  "failed": [],
+  "messages": {},
+  "summary": "56 passed in 10.13s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/base-today/src/storegym/__init__.py"
+ },
+ {
+  "name": "H-above-W-accepted",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[H above W]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses[H above W]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses[H above W]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "1 failed, 55 passed in 11.79s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/H-above-W-accepted/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[H above W]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "W-ignores-lead-time",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[W below the true lead time]",
+   "tests/sim/test_loader.py::test_loader_refuses[W below the true lead time under d_L]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses[W below the true lead time under d_L]",
+   "tests/sim/test_loader.py::test_loader_refuses[W below the true lead time]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses[W below the true lead time under d_L]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_loader.py::test_loader_refuses[W below the true lead time]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "2 failed, 54 passed in 11.80s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/W-ignores-lead-time/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[W below the true lead time]",
+   "tests/sim/test_loader.py::test_loader_refuses[W below the true lead time under d_L]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "W-checks-book-lead-time",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[W below the true lead time under d_L]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses[W below the true lead time under d_L]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses[W below the true lead time under d_L]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "1 failed, 55 passed in 11.82s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/W-checks-book-lead-time/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[W below the true lead time under d_L]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "W-ignores-J-init",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[W below J_init]",
+   "tests/sim/test_loader.py::test_loader_refuses[W below J_init of a non-perishable]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses[W below J_init of a non-perishable]",
+   "tests/sim/test_loader.py::test_loader_refuses[W below J_init]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses[W below J_init of a non-perishable]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_loader.py::test_loader_refuses[W below J_init]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "2 failed, 54 passed in 11.68s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/W-ignores-J-init/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[W below J_init]",
+   "tests/sim/test_loader.py::test_loader_refuses[W below J_init of a non-perishable]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "cents-unchecked",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[list price not whole cents]",
+   "tests/sim/test_loader.py::test_loader_refuses[unit cost not whole cents]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses[list price not whole cents]",
+   "tests/sim/test_loader.py::test_loader_refuses[unit cost not whole cents]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses[list price not whole cents]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_loader.py::test_loader_refuses[unit cost not whole cents]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "2 failed, 54 passed in 11.51s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/cents-unchecked/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[list price not whole cents]",
+   "tests/sim/test_loader.py::test_loader_refuses[unit cost not whole cents]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "range-without-list-accepted",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[price range below list]",
+   "tests/sim/test_loader.py::test_loader_refuses[price range above list]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses[price range above list]",
+   "tests/sim/test_loader.py::test_loader_refuses[price range below list]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses[price range above list]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_loader.py::test_loader_refuses[price range below list]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "2 failed, 54 passed in 11.50s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/range-without-list-accepted/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[price range above list]",
+   "tests/sim/test_loader.py::test_loader_refuses[price range below list]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "edge-r-unchecked",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[edge_inelastic with r other than 1]",
+   "tests/sim/test_loader.py::test_loader_refuses[edge_elastic with r other than 1]",
+   "tests/sim/test_loader.py::test_loader_refuses[wrong_sign with r other than 1]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses[edge_elastic with r other than 1]",
+   "tests/sim/test_loader.py::test_loader_refuses[edge_inelastic with r other than 1]",
+   "tests/sim/test_loader.py::test_loader_refuses[wrong_sign with r other than 1]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses[edge_elastic with r other than 1]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_loader.py::test_loader_refuses[edge_inelastic with r other than 1]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_loader.py::test_loader_refuses[wrong_sign with r other than 1]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "3 failed, 53 passed in 11.48s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/edge-r-unchecked/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[edge_elastic with r other than 1]",
+   "tests/sim/test_loader.py::test_loader_refuses[edge_inelastic with r other than 1]",
+   "tests/sim/test_loader.py::test_loader_refuses[wrong_sign with r other than 1]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "wrong-sign-drawn",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[wrong_sign with r other than 1]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses[wrong_sign with r other than 1]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses[wrong_sign with r other than 1]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "1 failed, 55 passed in 11.47s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/wrong-sign-drawn/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[wrong_sign with r other than 1]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "s_b-domain-open",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[s_b = 0.0]",
+   "tests/sim/test_loader.py::test_loader_refuses[s_b = -1.0]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses[s_b = -1.0]",
+   "tests/sim/test_loader.py::test_loader_refuses[s_b = 0.0]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses[s_b = -1.0]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_loader.py::test_loader_refuses[s_b = 0.0]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "2 failed, 54 passed in 10.54s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/s_b-domain-open/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[s_b = -1.0]",
+   "tests/sim/test_loader.py::test_loader_refuses[s_b = 0.0]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "s_D-domain-open",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[s_D = -1.0]",
+   "tests/sim/test_loader.py::test_loader_refuses[s_D = -1.5]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses[s_D = -1.0]",
+   "tests/sim/test_loader.py::test_loader_refuses[s_D = -1.5]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses[s_D = -1.0]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_loader.py::test_loader_refuses[s_D = -1.5]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "2 failed, 54 passed, 2 warnings in 10.59s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/s_D-domain-open/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[s_D = -1.0]",
+   "tests/sim/test_loader.py::test_loader_refuses[s_D = -1.5]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "d_L-not-whole",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[d_L = 1.5]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses[d_L = 1.5]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses[d_L = 1.5]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "1 failed, 55 passed in 10.44s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/d_L-not-whole/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[d_L = 1.5]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "f_S-domain-open",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[f_S = -0.5]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses[f_S = -0.5]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses[f_S = -0.5]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "1 failed, 55 passed in 10.48s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/f_S-domain-open/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[f_S = -0.5]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "s_c-domain-open",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[s_c = -1.0]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses[s_c = -1.0]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses[s_c = -1.0]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "1 failed, 55 passed in 10.69s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/s_c-domain-open/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[s_c = -1.0]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "unknown-factor-accepted",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[an unknown shift factor]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses[an unknown shift factor]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses[an unknown shift factor]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "1 failed, 55 passed in 10.58s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/unknown-factor-accepted/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[an unknown shift factor]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "not-JSON-native",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[a NumPy array]",
+   "tests/sim/test_loader.py::test_loader_refuses[a NumPy integer]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses[a NumPy array]",
+   "tests/sim/test_loader.py::test_loader_refuses[a NumPy integer]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses[a NumPy array]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_loader.py::test_loader_refuses[a NumPy integer]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "2 failed, 54 passed in 10.72s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/not-JSON-native/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[a NumPy array]",
+   "tests/sim/test_loader.py::test_loader_refuses[a NumPy integer]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "NaN-slips-through",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[a NaN]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses[a NaN]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses[a NaN]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "1 failed, 55 passed in 10.62s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/NaN-slips-through/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses[a NaN]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "test-world-with-shift-accepted",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[test]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[test]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[test]": "AssertionError: [('test', None, [], 'loaded'), ('test', {'factor': 's_c', 'value': 0.42857142857142855}, [], 'loaded'), ('test', None, [{'param': 'P31', 'value': 0.4}], 'loaded')]"
+  },
+  "summary": "1 failed, 55 passed in 12.79s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/test-world-with-shift-accepted/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[test]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "test-world-with-variant-accepted",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[test]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[test]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[test]": "AssertionError: [('test', None, [], 'loaded'), ('test', {'factor': 's_c', 'value': 0.42857142857142855}, [], 'ValueError'), ('test', None, [{'param': 'P31', 'value': 0.4}], 'loaded')]"
+  },
+  "summary": "1 failed, 55 passed in 13.02s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/test-world-with-variant-accepted/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[test]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "shift-world-without-shift-accepted",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[shift]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[shift]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[shift]": "AssertionError: [('shift', {'factor': 's_c', 'value': 0.42857142857142855}, [], 'loaded'), ('shift', None, [], 'loaded'), ('shift', No...), ('variant', None, [], 'ValueError'), ('variant', {'factor': 's_c', 'value': 0.42857142857142855}, [], 'ValueError')]"
+  },
+  "summary": "1 failed, 55 passed in 12.72s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/shift-world-without-shift-accepted/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[shift]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "variant-world-without-variant-accepted",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[shift]"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[shift]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[shift]": "AssertionError: [('shift', {'factor': 's_c', 'value': 0.42857142857142855}, [], 'loaded'), ('shift', None, [], 'ValueError'), ('shift'...'loaded'), ('variant', None, [], 'loaded'), ('variant', {'factor': 's_c', 'value': 0.42857142857142855}, [], 'loaded')]"
+  },
+  "summary": "1 failed, 55 passed in 12.53s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/variant-world-without-variant-accepted/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[shift]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "float-action-accepted",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_interface.py::test_a_non_integer_action_is_refused_and_the_day_does_not_advance"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_interface.py::test_a_non_integer_action_is_refused_and_the_day_does_not_advance[bad0]",
+   "tests/sim/test_interface.py::test_a_non_integer_action_is_refused_and_the_day_does_not_advance[bad1]",
+   "tests/sim/test_interface.py::test_a_non_integer_action_is_refused_and_the_day_does_not_advance[bad2]",
+   "tests/sim/test_interface.py::test_a_non_integer_action_is_refused_and_the_day_does_not_advance[bad3]"
+  ],
+  "messages": {
+   "tests/sim/test_interface.py::test_a_non_integer_action_is_refused_and_the_day_does_not_advance[bad0]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_interface.py::test_a_non_integer_action_is_refused_and_the_day_does_not_advance[bad1]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_interface.py::test_a_non_integer_action_is_refused_and_the_day_does_not_advance[bad2]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_interface.py::test_a_non_integer_action_is_refused_and_the_day_does_not_advance[bad3]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "4 failed, 52 passed in 12.74s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/float-action-accepted/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_interface.py::test_a_non_integer_action_is_refused_and_the_day_does_not_advance[bad0]",
+   "tests/sim/test_interface.py::test_a_non_integer_action_is_refused_and_the_day_does_not_advance[bad1]",
+   "tests/sim/test_interface.py::test_a_non_integer_action_is_refused_and_the_day_does_not_advance[bad2]",
+   "tests/sim/test_interface.py::test_a_non_integer_action_is_refused_and_the_day_does_not_advance[bad3]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "step-after-truncation-unchecked",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_interface.py::test_step_after_truncation_raises_and_changes_nothing"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_interface.py::test_step_after_truncation_raises_and_changes_nothing"
+  ],
+  "messages": {
+   "tests/sim/test_interface.py::test_step_after_truncation_raises_and_changes_nothing": "IndexError: index 12 is out of bounds for axis 0 with size 12"
+  },
+  "summary": "1 failed, 55 passed in 12.89s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/step-after-truncation-unchecked/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_interface.py::test_step_after_truncation_raises_and_changes_nothing"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "step-before-reset-unchecked",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_interface.py::test_step_before_reset_raises_runtime_error"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_interface.py::test_step_before_reset_raises_runtime_error"
+  ],
+  "messages": {
+   "tests/sim/test_interface.py::test_step_before_reset_raises_runtime_error": "TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'"
+  },
+  "summary": "1 failed, 55 passed in 12.37s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/step-before-reset-unchecked/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_interface.py::test_step_before_reset_raises_runtime_error"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "train-view-unguarded-at-step",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_interface.py::test_a_train_view_never_steps_a_dev_world",
+   "tests/sim/test_interface.py::test_a_train_view_refuses_to_step_once_another_view_has_switched_to_a_dev_world",
+   "tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_interface.py::test_a_train_view_never_steps_a_dev_world",
+   "tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[shift-families1]",
+   "tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[test-families0]",
+   "tests/sim/test_interface.py::test_a_train_view_refuses_to_step_once_another_view_has_switched_to_a_dev_world[small]",
+   "tests/sim/test_interface.py::test_a_train_view_refuses_to_step_once_another_view_has_switched_to_a_dev_world[train]"
+  ],
+  "messages": {
+   "tests/sim/test_interface.py::test_a_train_view_never_steps_a_dev_world": "Failed: DID NOT RAISE PermissionError",
+   "tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[shift-families1]": "AssertionError: assert ['stepped', N...tepped', None] == ['refused', N...efused', None]",
+   "tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[test-families0]": "AssertionError: assert ['stepped', None] == ['refused', None]",
+   "tests/sim/test_interface.py::test_a_train_view_refuses_to_step_once_another_view_has_switched_to_a_dev_world[small]": "Failed: DID NOT RAISE PermissionError",
+   "tests/sim/test_interface.py::test_a_train_view_refuses_to_step_once_another_view_has_switched_to_a_dev_world[train]": "Failed: DID NOT RAISE PermissionError"
+  },
+  "summary": "5 failed, 51 passed in 12.73s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/train-view-unguarded-at-step/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_interface.py::test_a_train_view_never_steps_a_dev_world",
+   "tests/sim/test_interface.py::test_a_train_view_refuses_to_step_once_another_view_has_switched_to_a_dev_world[small]",
+   "tests/sim/test_interface.py::test_a_train_view_refuses_to_step_once_another_view_has_switched_to_a_dev_world[train]",
+   "tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[test-families0]",
+   "tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[shift-families1]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "no-normalisation",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d41e\\U0001d429\\U0001d422\\U0001d42c\\U0001d428\\U0001d41d\\U0001d41e_\\U0001d42b\\U0001d41e\\U0001d41c\\U0001d428\\U0001d42b\\U0001d41d-episode_record]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d41f_\\U0001d41b\\U0001d41a\\U0001d41c\\U0001d424-f_back]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d429\\U0001d42b\\U0001d422\\U0001d42f\\U0001d422\\U0001d425\\U0001d41e\\U0001d420\\U0001d41e\\U0001d41d-privileged]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d42e\\U0001d427\\U0001d430\\U0001d42b\\U0001d41a\\U0001d429\\U0001d429\\U0001d41e\\U0001d41d-unwrapped]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff45\\uff50\\uff49\\uff53\\uff4f\\uff44\\uff45\\uff3f\\uff52\\uff45\\uff43\\uff4f\\uff52\\uff44-episode_record]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff46\\uff3f\\uff42\\uff41\\uff43\\uff4b-f_back]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff50\\uff52\\uff49\\uff56\\uff49\\uff4c\\uff45\\uff47\\uff45\\uff44-privileged]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff55\\uff4e\\uff57\\uff52\\uff41\\uff50\\uff50\\uff45\\uff44-unwrapped]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[_\\uff3f\\uff47\\uff4c\\uff4f\\uff42\\uff41\\uff4c\\uff53\\uff3f\\uff3f-__globals__]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[__\\U0001d420\\U0001d425\\U0001d428\\U0001d41b\\U0001d41a\\U0001d425\\U0001d42c__-__globals__]"
+  ],
+  "messages": {
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d41e\\U0001d429\\U0001d422\\U0001d42c\\U0001d428\\U0001d41d\\U0001d41e_\\U0001d42b\\U0001d41e\\U0001d41c\\U0001d428\\U0001d42b\\U0001d41d-episode_record]": "AssertionError: ('naive', 'y = env.\ud835\udc1e\ud835\udc29\ud835\udc22\ud835\udc2c\ud835\udc28\ud835\udc1d\ud835\udc1e_\ud835\udc2b\ud835\udc1e\ud835\udc1c\ud835\udc28\ud835\udc2b\ud835\udc1d",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d41f_\\U0001d41b\\U0001d41a\\U0001d41c\\U0001d424-f_back]": "AssertionError: ('naive', 'y = env.\ud835\udc1f_\ud835\udc1b\ud835\udc1a\ud835\udc1c\ud835\udc24",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d429\\U0001d42b\\U0001d422\\U0001d42f\\U0001d422\\U0001d425\\U0001d41e\\U0001d420\\U0001d41e\\U0001d41d-privileged]": "AssertionError: ('naive', 'y = env.\ud835\udc29\ud835\udc2b\ud835\udc22\ud835\udc2f\ud835\udc22\ud835\udc25\ud835\udc1e\ud835\udc20\ud835\udc1e\ud835\udc1d",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d42e\\U0001d427\\U0001d430\\U0001d42b\\U0001d41a\\U0001d429\\U0001d429\\U0001d41e\\U0001d41d-unwrapped]": "AssertionError: ('naive', 'y = env.\ud835\udc2e\ud835\udc27\ud835\udc30\ud835\udc2b\ud835\udc1a\ud835\udc29\ud835\udc29\ud835\udc1e\ud835\udc1d",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff45\\uff50\\uff49\\uff53\\uff4f\\uff44\\uff45\\uff3f\\uff52\\uff45\\uff43\\uff4f\\uff52\\uff44-episode_record]": "AssertionError: ('naive', 'y = env.\uff45\uff50\uff49\uff53\uff4f\uff44\uff45\uff3f\uff52\uff45\uff43\uff4f\uff52\uff44",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff46\\uff3f\\uff42\\uff41\\uff43\\uff4b-f_back]": "AssertionError: ('naive', 'y = env.\uff46\uff3f\uff42\uff41\uff43\uff4b",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff50\\uff52\\uff49\\uff56\\uff49\\uff4c\\uff45\\uff47\\uff45\\uff44-privileged]": "AssertionError: ('naive', 'y = env.\uff50\uff52\uff49\uff56\uff49\uff4c\uff45\uff47\uff45\uff44",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff55\\uff4e\\uff57\\uff52\\uff41\\uff50\\uff50\\uff45\\uff44-unwrapped]": "AssertionError: ('naive', 'y = env.\uff55\uff4e\uff57\uff52\uff41\uff50\uff50\uff45\uff44",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[_\\uff3f\\uff47\\uff4c\\uff4f\\uff42\\uff41\\uff4c\\uff53\\uff3f\\uff3f-__globals__]": "AssertionError: ('naive', 'y = env._\uff3f\uff47\uff4c\uff4f\uff42\uff41\uff4c\uff53\uff3f\uff3f",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[__\\U0001d420\\U0001d425\\U0001d428\\U0001d41b\\U0001d41a\\U0001d425\\U0001d42c__-__globals__]": "AssertionError: ('naive', 'y = env.__\ud835\udc20\ud835\udc25\ud835\udc28\ud835\udc1b\ud835\udc1a\ud835\udc25\ud835\udc2c__"
+  },
+  "summary": "10 failed, 46 passed in 11.14s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/no-normalisation/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff45\\uff50\\uff49\\uff53\\uff4f\\uff44\\uff45\\uff3f\\uff52\\uff45\\uff43\\uff4f\\uff52\\uff44-episode_record]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d41e\\U0001d429\\U0001d422\\U0001d42c\\U0001d428\\U0001d41d\\U0001d41e_\\U0001d42b\\U0001d41e\\U0001d41c\\U0001d428\\U0001d42b\\U0001d41d-episode_record]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff50\\uff52\\uff49\\uff56\\uff49\\uff4c\\uff45\\uff47\\uff45\\uff44-privileged]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d429\\U0001d42b\\U0001d422\\U0001d42f\\U0001d422\\U0001d425\\U0001d41e\\U0001d420\\U0001d41e\\U0001d41d-privileged]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff55\\uff4e\\uff57\\uff52\\uff41\\uff50\\uff50\\uff45\\uff44-unwrapped]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d42e\\U0001d427\\U0001d430\\U0001d42b\\U0001d41a\\U0001d429\\U0001d429\\U0001d41e\\U0001d41d-unwrapped]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[_\\uff3f\\uff47\\uff4c\\uff4f\\uff42\\uff41\\uff4c\\uff53\\uff3f\\uff3f-__globals__]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[__\\U0001d420\\U0001d425\\U0001d428\\U0001d41b\\U0001d41a\\U0001d425\\U0001d42c__-__globals__]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff46\\uff3f\\uff42\\uff41\\uff43\\uff4b-f_back]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d41f_\\U0001d41b\\U0001d41a\\U0001d41c\\U0001d424-f_back]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "NFC-not-NFKC",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d41e\\U0001d429\\U0001d422\\U0001d42c\\U0001d428\\U0001d41d\\U0001d41e_\\U0001d42b\\U0001d41e\\U0001d41c\\U0001d428\\U0001d42b\\U0001d41d-episode_record]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d41f_\\U0001d41b\\U0001d41a\\U0001d41c\\U0001d424-f_back]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d429\\U0001d42b\\U0001d422\\U0001d42f\\U0001d422\\U0001d425\\U0001d41e\\U0001d420\\U0001d41e\\U0001d41d-privileged]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d42e\\U0001d427\\U0001d430\\U0001d42b\\U0001d41a\\U0001d429\\U0001d429\\U0001d41e\\U0001d41d-unwrapped]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff45\\uff50\\uff49\\uff53\\uff4f\\uff44\\uff45\\uff3f\\uff52\\uff45\\uff43\\uff4f\\uff52\\uff44-episode_record]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff46\\uff3f\\uff42\\uff41\\uff43\\uff4b-f_back]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff50\\uff52\\uff49\\uff56\\uff49\\uff4c\\uff45\\uff47\\uff45\\uff44-privileged]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff55\\uff4e\\uff57\\uff52\\uff41\\uff50\\uff50\\uff45\\uff44-unwrapped]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[_\\uff3f\\uff47\\uff4c\\uff4f\\uff42\\uff41\\uff4c\\uff53\\uff3f\\uff3f-__globals__]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[__\\U0001d420\\U0001d425\\U0001d428\\U0001d41b\\U0001d41a\\U0001d425\\U0001d42c__-__globals__]"
+  ],
+  "messages": {
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d41e\\U0001d429\\U0001d422\\U0001d42c\\U0001d428\\U0001d41d\\U0001d41e_\\U0001d42b\\U0001d41e\\U0001d41c\\U0001d428\\U0001d42b\\U0001d41d-episode_record]": "AssertionError: ('naive', 'y = env.\ud835\udc1e\ud835\udc29\ud835\udc22\ud835\udc2c\ud835\udc28\ud835\udc1d\ud835\udc1e_\ud835\udc2b\ud835\udc1e\ud835\udc1c\ud835\udc28\ud835\udc2b\ud835\udc1d",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d41f_\\U0001d41b\\U0001d41a\\U0001d41c\\U0001d424-f_back]": "AssertionError: ('naive', 'y = env.\ud835\udc1f_\ud835\udc1b\ud835\udc1a\ud835\udc1c\ud835\udc24",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d429\\U0001d42b\\U0001d422\\U0001d42f\\U0001d422\\U0001d425\\U0001d41e\\U0001d420\\U0001d41e\\U0001d41d-privileged]": "AssertionError: ('naive', 'y = env.\ud835\udc29\ud835\udc2b\ud835\udc22\ud835\udc2f\ud835\udc22\ud835\udc25\ud835\udc1e\ud835\udc20\ud835\udc1e\ud835\udc1d",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d42e\\U0001d427\\U0001d430\\U0001d42b\\U0001d41a\\U0001d429\\U0001d429\\U0001d41e\\U0001d41d-unwrapped]": "AssertionError: ('naive', 'y = env.\ud835\udc2e\ud835\udc27\ud835\udc30\ud835\udc2b\ud835\udc1a\ud835\udc29\ud835\udc29\ud835\udc1e\ud835\udc1d",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff45\\uff50\\uff49\\uff53\\uff4f\\uff44\\uff45\\uff3f\\uff52\\uff45\\uff43\\uff4f\\uff52\\uff44-episode_record]": "AssertionError: ('naive', 'y = env.\uff45\uff50\uff49\uff53\uff4f\uff44\uff45\uff3f\uff52\uff45\uff43\uff4f\uff52\uff44",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff46\\uff3f\\uff42\\uff41\\uff43\\uff4b-f_back]": "AssertionError: ('naive', 'y = env.\uff46\uff3f\uff42\uff41\uff43\uff4b",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff50\\uff52\\uff49\\uff56\\uff49\\uff4c\\uff45\\uff47\\uff45\\uff44-privileged]": "AssertionError: ('naive', 'y = env.\uff50\uff52\uff49\uff56\uff49\uff4c\uff45\uff47\uff45\uff44",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff55\\uff4e\\uff57\\uff52\\uff41\\uff50\\uff50\\uff45\\uff44-unwrapped]": "AssertionError: ('naive', 'y = env.\uff55\uff4e\uff57\uff52\uff41\uff50\uff50\uff45\uff44",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[_\\uff3f\\uff47\\uff4c\\uff4f\\uff42\\uff41\\uff4c\\uff53\\uff3f\\uff3f-__globals__]": "AssertionError: ('naive', 'y = env._\uff3f\uff47\uff4c\uff4f\uff42\uff41\uff4c\uff53\uff3f\uff3f",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[__\\U0001d420\\U0001d425\\U0001d428\\U0001d41b\\U0001d41a\\U0001d425\\U0001d42c__-__globals__]": "AssertionError: ('naive', 'y = env.__\ud835\udc20\ud835\udc25\ud835\udc28\ud835\udc1b\ud835\udc1a\ud835\udc25\ud835\udc2c__"
+  },
+  "summary": "10 failed, 46 passed in 11.33s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/NFC-not-NFKC/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff45\\uff50\\uff49\\uff53\\uff4f\\uff44\\uff45\\uff3f\\uff52\\uff45\\uff43\\uff4f\\uff52\\uff44-episode_record]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d41e\\U0001d429\\U0001d422\\U0001d42c\\U0001d428\\U0001d41d\\U0001d41e_\\U0001d42b\\U0001d41e\\U0001d41c\\U0001d428\\U0001d42b\\U0001d41d-episode_record]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff50\\uff52\\uff49\\uff56\\uff49\\uff4c\\uff45\\uff47\\uff45\\uff44-privileged]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d429\\U0001d42b\\U0001d422\\U0001d42f\\U0001d422\\U0001d425\\U0001d41e\\U0001d420\\U0001d41e\\U0001d41d-privileged]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff55\\uff4e\\uff57\\uff52\\uff41\\uff50\\uff50\\uff45\\uff44-unwrapped]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d42e\\U0001d427\\U0001d430\\U0001d42b\\U0001d41a\\U0001d429\\U0001d429\\U0001d41e\\U0001d41d-unwrapped]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[_\\uff3f\\uff47\\uff4c\\uff4f\\uff42\\uff41\\uff4c\\uff53\\uff3f\\uff3f-__globals__]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[__\\U0001d420\\U0001d425\\U0001d428\\U0001d41b\\U0001d41a\\U0001d425\\U0001d42c__-__globals__]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\uff46\\uff3f\\uff42\\uff41\\uff43\\uff4b-f_back]",
+   "tests/sim/test_interface.py::test_static_check_catches_a_lookalike_spelling[\\U0001d41f_\\U0001d41b\\U0001d41a\\U0001d41c\\U0001d424-f_back]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "substring-match",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_interface.py::test_static_check_passes_a_lookalike_of_a_longer_identifier"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_interface.py::test_static_check_passes_a_lookalike_of_a_longer_identifier"
+  ],
+  "messages": {
+   "tests/sim/test_interface.py::test_static_check_passes_a_lookalike_of_a_longer_identifier": "AssertionError: \uff45\uff50\uff49\uff53\uff4f\uff44\uff45\uff3f\uff52\uff45\uff43\uff4f\uff52\uff44\uff53 = []"
+  },
+  "summary": "1 failed, 55 passed in 11.15s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/substring-match/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_interface.py::test_static_check_passes_a_lookalike_of_a_longer_identifier"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "floor-too-strict",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_accepts_dispersion_at_k_min"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_accepts_dispersion_at_k_min",
+   "tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_accepts_dispersion_at_k_min": "ValueError: world: skus.dispersion must have shape (3,), values in [0.010001, inf]",
+   "tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer": "AssertionError: Traceback (most recent call last):"
+  },
+  "summary": "2 failed, 54 passed in 10.80s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/floor-too-strict/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_accepts_dispersion_at_k_min"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"
+  ]
+ },
+ {
+  "name": "floor-back-at-1e-12",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.001]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.009999999999999998]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.0099]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[1e-06]"
+  ],
+  "messages": {
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.001]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.009999999999999998]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.0099]": "Failed: DID NOT RAISE ValueError",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[1e-06]": "Failed: DID NOT RAISE ValueError"
+  },
+  "summary": "4 failed, 52 passed in 13.06s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/floor-back-at-1e-12/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.0099]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.009999999999999998]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.001]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[1e-06]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "guard-too-wide",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_shock_tail.py::test_the_guard_leaves_every_other_cell_unchanged"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_shock_tail.py::test_the_guard_leaves_every_other_cell_unchanged",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ],
+  "messages": {
+   "tests/sim/test_shock_tail.py::test_the_guard_leaves_every_other_cell_unchanged": "AssertionError: [(0, 0.0, np.float64(60.0), np.float64(76.0)), (0, 1e-12, np.float64(31.0), np.float64(41.0)), (0, 0.01980198019801980... 0.04455445544554455, np.float64(60.0), np.float64(76.0)), (0, 0.0594059405940594, np.float64(31.0), np.float64(41.0))]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]": "AssertionError: (1, 1e-12, np.float64(60.0), np.float64(3.0000000000000004), 2.0)",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]": "AssertionError: (0, 1e-12, np.float64(60.0), np.float64(3.0000000000000004), 2.0)"
+  },
+  "summary": "3 failed, 53 passed in 12.60s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/guard-too-wide/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_shock_tail.py::test_the_guard_leaves_every_other_cell_unchanged"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ]
+ },
+ {
+  "name": "rounding-case-gives-zero",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ],
+  "messages": {
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]": "AssertionError: (1, 0.0594059405940594, np.float64(0.0), np.float64(0.4), 0.5)",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]": "AssertionError: (0, 0.0594059405940594, np.float64(0.0), np.float64(0.4), 0.5)"
+  },
+  "summary": "2 failed, 54 passed in 12.81s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/rounding-case-gives-zero/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ },
+ {
+  "name": "top-shock-is-one",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer",
+   "tests/sim/test_shock_tail.py::test_the_guard_leaves_every_other_cell_unchanged",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ],
+  "messages": {
+   "tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer": "AssertionError: [1.0, 1.0]",
+   "tests/sim/test_shock_tail.py::test_the_guard_leaves_every_other_cell_unchanged": "AssertionError: the shocks are not the chosen cells",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]": "AssertionError: the shocks are not the chosen cells",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]": "AssertionError: the shocks are not the chosen cells"
+  },
+  "summary": "4 failed, 52 passed in 12.78s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/top-shock-is-one/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_shock_tail.py::test_the_guard_leaves_every_other_cell_unchanged",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ]
+ },
+ {
+  "name": "draw-at-a-millionth-of-k",
+  "base": "today",
+  "must_turn_red": [
+   "tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"
+  ],
+  "caught": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"
+  ],
+  "messages": {
+   "tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer": "Failed: the draw at k_min, lambda 1e4 and the top cell did not finish in 60 s"
+  },
+  "summary": "1 failed in 61.99s (0:01:01)",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23b_c7twiw1z/draw-at-a-millionth-of-k/src/storegym/__init__.py",
+  "named_red": [
+   "tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"
+  ],
+  "named_not_red": [],
+  "extra_red": []
+ }
+]

@@ -1,0 +1,23 @@
+{
+ "metrics": {
+  "eval_episode_gpu_hours_estimate": 1.2730297035704554,
+  "eval_episode_gpu_hours_notes_cap_estimate": 2.647809759320291,
+  "s1_horizon_days": 14,
+  "s1_seconds_per_step_estimate": 644.0450710251099,
+  "configurations_that_fit_estimate": 2.1115850244034395,
+  "configurations_that_fit_notes_budget_estimate": 1.608506414497392,
+  "configurations_that_fit_notes_cap_estimate": 0.18112145137358088
+ },
+ "estimate": true,
+ "inputs": [
+  "R-20261224-203857-992c56",
+  "R-20261224-212457-1f5a54",
+  "R-20261224-204122-d34af6",
+  "R-20261224-212514-1e6569",
+  "R-20261224-213120-f268dc"
+ ],
+ "worktree": {
+  "commit": "dbbf97c7e9ff0264c708c0d1388121a81c16d245",
+  "dirty": false
+ }
+}

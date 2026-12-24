@@ -1,0 +1,1098 @@
+{
+ "metrics": {
+  "obs_tokens_per_day_mean": 21914.105555555554,
+  "obs_tokens_per_day_min": 21105,
+  "obs_tokens_per_day_max": 22246,
+  "rules_tokens": 798,
+  "reply_tokens_per_day_mean": 903.0,
+  "days_bytes_term_binds": 0,
+  "days": 180,
+  "replies_parsed_back_exactly": true
+ },
+ "synthetic": true,
+ "world": "bench.py's generated timing world, family small, N 50, T 180, sealed shapes; describes no store",
+ "tokenizer": "storegym.text.count_tokens: max(cl100k_base pre-tokenizer pieces, ceil(UTF-8 bytes / 4)) (D-0179)",
+ "seed": 0,
+ "by_day": [
+  {
+   "tokens": 21105,
+   "pieces": 21105,
+   "bytes_term": 8554,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21243,
+   "pieces": 21243,
+   "bytes_term": 8591,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21285,
+   "pieces": 21285,
+   "bytes_term": 8600,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21297,
+   "pieces": 21297,
+   "bytes_term": 8604,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21303,
+   "pieces": 21303,
+   "bytes_term": 8608,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21327,
+   "pieces": 21327,
+   "bytes_term": 8617,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21398,
+   "pieces": 21398,
+   "bytes_term": 8637,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21459,
+   "pieces": 21459,
+   "bytes_term": 8653,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21441,
+   "pieces": 21441,
+   "bytes_term": 8650,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21447,
+   "pieces": 21447,
+   "bytes_term": 8653,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21506,
+   "pieces": 21506,
+   "bytes_term": 8669,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21515,
+   "pieces": 21515,
+   "bytes_term": 8676,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21590,
+   "pieces": 21590,
+   "bytes_term": 8696,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21578,
+   "pieces": 21578,
+   "bytes_term": 8694,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21542,
+   "pieces": 21542,
+   "bytes_term": 8687,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21608,
+   "pieces": 21608,
+   "bytes_term": 8705,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21640,
+   "pieces": 21640,
+   "bytes_term": 8714,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21638,
+   "pieces": 21638,
+   "bytes_term": 8715,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21614,
+   "pieces": 21614,
+   "bytes_term": 8712,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21643,
+   "pieces": 21643,
+   "bytes_term": 8720,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21681,
+   "pieces": 21681,
+   "bytes_term": 8731,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21672,
+   "pieces": 21672,
+   "bytes_term": 8728,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21690,
+   "pieces": 21690,
+   "bytes_term": 8732,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21744,
+   "pieces": 21744,
+   "bytes_term": 8747,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21708,
+   "pieces": 21708,
+   "bytes_term": 8736,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21762,
+   "pieces": 21762,
+   "bytes_term": 8754,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21768,
+   "pieces": 21768,
+   "bytes_term": 8756,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21816,
+   "pieces": 21816,
+   "bytes_term": 8768,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21834,
+   "pieces": 21834,
+   "bytes_term": 8774,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21822,
+   "pieces": 21822,
+   "bytes_term": 8769,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21804,
+   "pieces": 21804,
+   "bytes_term": 8765,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21804,
+   "pieces": 21804,
+   "bytes_term": 8766,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21772,
+   "pieces": 21772,
+   "bytes_term": 8758,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21772,
+   "pieces": 21772,
+   "bytes_term": 8759,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21845,
+   "pieces": 21845,
+   "bytes_term": 8776,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21821,
+   "pieces": 21821,
+   "bytes_term": 8771,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21845,
+   "pieces": 21845,
+   "bytes_term": 8775,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21767,
+   "pieces": 21767,
+   "bytes_term": 8756,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21733,
+   "pieces": 21733,
+   "bytes_term": 8751,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21713,
+   "pieces": 21713,
+   "bytes_term": 8746,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21733,
+   "pieces": 21733,
+   "bytes_term": 8750,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21731,
+   "pieces": 21731,
+   "bytes_term": 8749,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21695,
+   "pieces": 21695,
+   "bytes_term": 8741,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21743,
+   "pieces": 21743,
+   "bytes_term": 8755,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21774,
+   "pieces": 21774,
+   "bytes_term": 8764,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21774,
+   "pieces": 21774,
+   "bytes_term": 8763,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21794,
+   "pieces": 21794,
+   "bytes_term": 8768,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21776,
+   "pieces": 21776,
+   "bytes_term": 8763,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21782,
+   "pieces": 21782,
+   "bytes_term": 8765,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21842,
+   "pieces": 21842,
+   "bytes_term": 8784,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21812,
+   "pieces": 21812,
+   "bytes_term": 8775,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21854,
+   "pieces": 21854,
+   "bytes_term": 8788,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21868,
+   "pieces": 21868,
+   "bytes_term": 8791,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21860,
+   "pieces": 21860,
+   "bytes_term": 8788,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21914,
+   "pieces": 21914,
+   "bytes_term": 8802,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21926,
+   "pieces": 21926,
+   "bytes_term": 8807,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21956,
+   "pieces": 21956,
+   "bytes_term": 8814,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21968,
+   "pieces": 21968,
+   "bytes_term": 8817,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21973,
+   "pieces": 21973,
+   "bytes_term": 8820,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21997,
+   "pieces": 21997,
+   "bytes_term": 8828,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22039,
+   "pieces": 22039,
+   "bytes_term": 8839,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21997,
+   "pieces": 21997,
+   "bytes_term": 8827,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22020,
+   "pieces": 22020,
+   "bytes_term": 8836,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21966,
+   "pieces": 21966,
+   "bytes_term": 8820,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21958,
+   "pieces": 21958,
+   "bytes_term": 8820,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22038,
+   "pieces": 22038,
+   "bytes_term": 8837,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22002,
+   "pieces": 22002,
+   "bytes_term": 8827,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21930,
+   "pieces": 21930,
+   "bytes_term": 8809,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21846,
+   "pieces": 21846,
+   "bytes_term": 8789,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21889,
+   "pieces": 21889,
+   "bytes_term": 8802,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21871,
+   "pieces": 21871,
+   "bytes_term": 8795,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21938,
+   "pieces": 21938,
+   "bytes_term": 8809,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21968,
+   "pieces": 21968,
+   "bytes_term": 8812,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21999,
+   "pieces": 21999,
+   "bytes_term": 8819,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21969,
+   "pieces": 21969,
+   "bytes_term": 8812,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21964,
+   "pieces": 21964,
+   "bytes_term": 8809,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21876,
+   "pieces": 21876,
+   "bytes_term": 8786,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21904,
+   "pieces": 21904,
+   "bytes_term": 8797,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21886,
+   "pieces": 21886,
+   "bytes_term": 8793,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21887,
+   "pieces": 21887,
+   "bytes_term": 8795,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21836,
+   "pieces": 21836,
+   "bytes_term": 8785,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21870,
+   "pieces": 21870,
+   "bytes_term": 8796,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21932,
+   "pieces": 21932,
+   "bytes_term": 8815,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21906,
+   "pieces": 21906,
+   "bytes_term": 8808,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21946,
+   "pieces": 21946,
+   "bytes_term": 8818,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21933,
+   "pieces": 21933,
+   "bytes_term": 8816,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21927,
+   "pieces": 21927,
+   "bytes_term": 8814,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21950,
+   "pieces": 21950,
+   "bytes_term": 8820,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21952,
+   "pieces": 21952,
+   "bytes_term": 8823,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21979,
+   "pieces": 21979,
+   "bytes_term": 8829,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22009,
+   "pieces": 22009,
+   "bytes_term": 8836,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21986,
+   "pieces": 21986,
+   "bytes_term": 8828,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21986,
+   "pieces": 21986,
+   "bytes_term": 8829,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22015,
+   "pieces": 22015,
+   "bytes_term": 8840,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22034,
+   "pieces": 22034,
+   "bytes_term": 8846,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22057,
+   "pieces": 22057,
+   "bytes_term": 8850,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22065,
+   "pieces": 22065,
+   "bytes_term": 8851,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22056,
+   "pieces": 22056,
+   "bytes_term": 8847,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22013,
+   "pieces": 22013,
+   "bytes_term": 8838,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22047,
+   "pieces": 22047,
+   "bytes_term": 8844,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22049,
+   "pieces": 22049,
+   "bytes_term": 8846,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22005,
+   "pieces": 22005,
+   "bytes_term": 8836,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22049,
+   "pieces": 22049,
+   "bytes_term": 8850,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22114,
+   "pieces": 22114,
+   "bytes_term": 8864,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22096,
+   "pieces": 22096,
+   "bytes_term": 8858,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22042,
+   "pieces": 22042,
+   "bytes_term": 8844,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22036,
+   "pieces": 22036,
+   "bytes_term": 8840,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21988,
+   "pieces": 21988,
+   "bytes_term": 8827,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21954,
+   "pieces": 21954,
+   "bytes_term": 8819,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22012,
+   "pieces": 22012,
+   "bytes_term": 8833,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21942,
+   "pieces": 21942,
+   "bytes_term": 8815,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21928,
+   "pieces": 21928,
+   "bytes_term": 8811,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21903,
+   "pieces": 21903,
+   "bytes_term": 8806,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21921,
+   "pieces": 21921,
+   "bytes_term": 8811,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21911,
+   "pieces": 21911,
+   "bytes_term": 8808,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21923,
+   "pieces": 21923,
+   "bytes_term": 8811,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21977,
+   "pieces": 21977,
+   "bytes_term": 8826,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21898,
+   "pieces": 21898,
+   "bytes_term": 8806,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21880,
+   "pieces": 21880,
+   "bytes_term": 8800,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21875,
+   "pieces": 21875,
+   "bytes_term": 8800,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21875,
+   "pieces": 21875,
+   "bytes_term": 8803,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21873,
+   "pieces": 21873,
+   "bytes_term": 8804,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21923,
+   "pieces": 21923,
+   "bytes_term": 8821,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21922,
+   "pieces": 21922,
+   "bytes_term": 8821,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21962,
+   "pieces": 21962,
+   "bytes_term": 8831,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21946,
+   "pieces": 21946,
+   "bytes_term": 8827,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21980,
+   "pieces": 21980,
+   "bytes_term": 8835,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 21928,
+   "pieces": 21928,
+   "bytes_term": 8823,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22006,
+   "pieces": 22006,
+   "bytes_term": 8846,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22047,
+   "pieces": 22047,
+   "bytes_term": 8855,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22084,
+   "pieces": 22084,
+   "bytes_term": 8865,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22084,
+   "pieces": 22084,
+   "bytes_term": 8865,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22044,
+   "pieces": 22044,
+   "bytes_term": 8854,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22012,
+   "pieces": 22012,
+   "bytes_term": 8848,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22027,
+   "pieces": 22027,
+   "bytes_term": 8852,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22037,
+   "pieces": 22037,
+   "bytes_term": 8853,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22027,
+   "pieces": 22027,
+   "bytes_term": 8852,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22085,
+   "pieces": 22085,
+   "bytes_term": 8865,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22147,
+   "pieces": 22147,
+   "bytes_term": 8882,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22175,
+   "pieces": 22175,
+   "bytes_term": 8888,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22139,
+   "pieces": 22139,
+   "bytes_term": 8879,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22163,
+   "pieces": 22163,
+   "bytes_term": 8884,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22181,
+   "pieces": 22181,
+   "bytes_term": 8887,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22175,
+   "pieces": 22175,
+   "bytes_term": 8885,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22186,
+   "pieces": 22186,
+   "bytes_term": 8888,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22168,
+   "pieces": 22168,
+   "bytes_term": 8883,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22198,
+   "pieces": 22198,
+   "bytes_term": 8890,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22246,
+   "pieces": 22246,
+   "bytes_term": 8902,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22175,
+   "pieces": 22175,
+   "bytes_term": 8881,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22119,
+   "pieces": 22119,
+   "bytes_term": 8863,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22163,
+   "pieces": 22163,
+   "bytes_term": 8874,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22125,
+   "pieces": 22125,
+   "bytes_term": 8865,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22151,
+   "pieces": 22151,
+   "bytes_term": 8873,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22143,
+   "pieces": 22143,
+   "bytes_term": 8868,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22072,
+   "pieces": 22072,
+   "bytes_term": 8850,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22097,
+   "pieces": 22097,
+   "bytes_term": 8855,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22067,
+   "pieces": 22067,
+   "bytes_term": 8846,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22067,
+   "pieces": 22067,
+   "bytes_term": 8847,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22067,
+   "pieces": 22067,
+   "bytes_term": 8848,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22091,
+   "pieces": 22091,
+   "bytes_term": 8855,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22097,
+   "pieces": 22097,
+   "bytes_term": 8857,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22085,
+   "pieces": 22085,
+   "bytes_term": 8859,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22098,
+   "pieces": 22098,
+   "bytes_term": 8862,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22104,
+   "pieces": 22104,
+   "bytes_term": 8862,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22154,
+   "pieces": 22154,
+   "bytes_term": 8876,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22176,
+   "pieces": 22176,
+   "bytes_term": 8883,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22220,
+   "pieces": 22220,
+   "bytes_term": 8895,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22219,
+   "pieces": 22219,
+   "bytes_term": 8892,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22178,
+   "pieces": 22178,
+   "bytes_term": 8883,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22085,
+   "pieces": 22085,
+   "bytes_term": 8856,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22049,
+   "pieces": 22049,
+   "bytes_term": 8847,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22054,
+   "pieces": 22054,
+   "bytes_term": 8853,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22108,
+   "pieces": 22108,
+   "bytes_term": 8867,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22138,
+   "pieces": 22138,
+   "bytes_term": 8874,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22120,
+   "pieces": 22120,
+   "bytes_term": 8867,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22114,
+   "pieces": 22114,
+   "bytes_term": 8864,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22060,
+   "pieces": 22060,
+   "bytes_term": 8851,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22072,
+   "pieces": 22072,
+   "bytes_term": 8854,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22096,
+   "pieces": 22096,
+   "bytes_term": 8861,
+   "reply_tokens": 903
+  },
+  {
+   "tokens": 22062,
+   "pieces": 22062,
+   "bytes_term": 8855,
+   "reply_tokens": 903
+  }
+ ]
+}

@@ -1,0 +1,170 @@
+{
+ "metrics": {
+  "cells": 18
+ },
+ "by_world_and_shelf_life": {
+  "small-50|S=0": {
+   "naive_profit": 9568.071889041097,
+   "naive_lost": 670.0,
+   "naive_spoiled": 0.0,
+   "skus": 9,
+   "basestock_profit": 10338.136005479455,
+   "basestock_lost": 77.39999999999999,
+   "basestock_spoiled": 0.0
+  },
+  "small-50|S=1": {
+   "naive_profit": -1227.1819999999998,
+   "naive_lost": 3815.6000000000004,
+   "naive_spoiled": 2244.6,
+   "skus": 8,
+   "basestock_profit": -2509.3500000000004,
+   "basestock_lost": 4852.0,
+   "basestock_spoiled": 2252.2
+  },
+  "small-50|S=2": {
+   "naive_profit": -1700.5272191780814,
+   "naive_lost": 620.6,
+   "naive_spoiled": 5621.400000000001,
+   "skus": 8,
+   "basestock_profit": -3624.3916438356114,
+   "basestock_lost": 2077.8,
+   "basestock_spoiled": 2756.6
+  },
+  "small-50|S=3": {
+   "naive_profit": -1395.3074561643862,
+   "naive_lost": 1580.8000000000002,
+   "naive_spoiled": 2450.6000000000004,
+   "skus": 9,
+   "basestock_profit": 1185.2084424657533,
+   "basestock_lost": 3459.0000000000005,
+   "basestock_spoiled": 728.5999999999999
+  },
+  "small-50|S=5": {
+   "naive_profit": 409.30449178082165,
+   "naive_lost": 1066.4,
+   "naive_spoiled": 2973.2,
+   "skus": 8,
+   "basestock_profit": 2773.6050493150688,
+   "basestock_lost": 2897.0,
+   "basestock_spoiled": 690.8
+  },
+  "small-50|S=8": {
+   "naive_profit": 7714.8737534246575,
+   "naive_lost": 1684.0,
+   "naive_spoiled": 443.4,
+   "skus": 8,
+   "basestock_profit": 7093.451212328768,
+   "basestock_lost": 2958.0,
+   "basestock_spoiled": 100.8
+  },
+  "small-51|S=0": {
+   "naive_profit": 9809.96783972603,
+   "naive_lost": 692.8,
+   "naive_spoiled": 0.0,
+   "skus": 9,
+   "basestock_profit": 10530.20918082192,
+   "basestock_lost": 50.2,
+   "basestock_spoiled": 0.0
+  },
+  "small-51|S=1": {
+   "naive_profit": 416.96200000000056,
+   "naive_lost": 4086.7999999999997,
+   "naive_spoiled": 1793.8,
+   "skus": 8,
+   "basestock_profit": -1901.228,
+   "basestock_lost": 4963.6,
+   "basestock_spoiled": 2170.2
+  },
+  "small-51|S=2": {
+   "naive_profit": -1374.3366438356159,
+   "naive_lost": 576.8,
+   "naive_spoiled": 5293.2,
+   "skus": 8,
+   "basestock_profit": -3307.089768493146,
+   "basestock_lost": 2043.9999999999998,
+   "basestock_spoiled": 2741.2
+  },
+  "small-51|S=3": {
+   "naive_profit": 717.84588630137,
+   "naive_lost": 2144.2,
+   "naive_spoiled": 1583.4,
+   "skus": 9,
+   "basestock_profit": 1353.947567123287,
+   "basestock_lost": 3477.8,
+   "basestock_spoiled": 754.8
+  },
+  "small-51|S=5": {
+   "naive_profit": 1185.811598630137,
+   "naive_lost": 1245.2,
+   "naive_spoiled": 2323.0,
+   "skus": 8,
+   "basestock_profit": 3042.607072602739,
+   "basestock_lost": 2871.4000000000005,
+   "basestock_spoiled": 632.6
+  },
+  "small-51|S=8": {
+   "naive_profit": 6363.934730136989,
+   "naive_lost": 1428.2,
+   "naive_spoiled": 1142.2,
+   "skus": 8,
+   "basestock_profit": 6618.363257534247,
+   "basestock_lost": 3160.6,
+   "basestock_spoiled": 165.0
+  },
+  "small-52|S=0": {
+   "naive_profit": 9777.496716438356,
+   "naive_lost": 632.4,
+   "naive_spoiled": 0.0,
+   "skus": 9,
+   "basestock_profit": 10505.735057534246,
+   "basestock_lost": 63.4,
+   "basestock_spoiled": 0.0
+  },
+  "small-52|S=1": {
+   "naive_profit": -635.3599999999994,
+   "naive_lost": 3811.7999999999997,
+   "naive_spoiled": 2309.0,
+   "skus": 8,
+   "basestock_profit": -2616.0739999999996,
+   "basestock_lost": 4899.0,
+   "basestock_spoiled": 2452.6
+  },
+  "small-52|S=2": {
+   "naive_profit": -1388.2798506849313,
+   "naive_lost": 596.8,
+   "naive_spoiled": 5003.4,
+   "skus": 8,
+   "basestock_profit": -3586.8083726027326,
+   "basestock_lost": 2053.4,
+   "basestock_spoiled": 2787.3999999999996
+  },
+  "small-52|S=3": {
+   "naive_profit": -3373.9120452054767,
+   "naive_lost": 1526.2,
+   "naive_spoiled": 3186.4,
+   "skus": 9,
+   "basestock_profit": 876.1969534246573,
+   "basestock_lost": 3738.0,
+   "basestock_spoiled": 792.0
+  },
+  "small-52|S=5": {
+   "naive_profit": 1343.201853424658,
+   "naive_lost": 1431.8000000000002,
+   "naive_spoiled": 2491.0,
+   "skus": 8,
+   "basestock_profit": 3072.787890410959,
+   "basestock_lost": 2799.8,
+   "basestock_spoiled": 673.6000000000001
+  },
+  "small-52|S=8": {
+   "naive_profit": 7264.768954794521,
+   "naive_lost": 1861.4,
+   "naive_spoiled": 477.59999999999997,
+   "skus": 8,
+   "basestock_profit": 7061.818516438357,
+   "basestock_lost": 2906.0,
+   "basestock_spoiled": 102.0
+  }
+ },
+ "note": "scratch diagnosis on synthetic test-kit worlds"
+}

@@ -1139,6 +1139,146 @@
     "test-engineer"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T2.3d",
+   "phase": "2",
+   "title": "Test that S8's constrained regime shows pricing_regime = 1 in every observation",
+   "owner": "test-engineer",
+   "deps": [
+    "T2.3"
+   ],
+   "accept": "A test, written to fail first or shown by a deliberate break to catch the fault, checks that a constrained-regime small configuration shows pricing_regime = 1 in every observation of every episode (protocol v1.6.4, the S8 check routed to 10.6, D-0172). Shown in a registered run from main after the lead merges.",
+   "review": [
+    "prof-or"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T2.7a",
+   "phase": "2",
+   "title": "Tests for the language-model wrapper's reply parser, fallback, rules text and token count (env_spec 14.2, D-0179, D-0180)",
+   "owner": "test-engineer",
+   "deps": [
+    "T2.3"
+   ],
+   "accept": "Tests exist for storegym.text's parse_reply, fallback_action, RULES and count_tokens against env_spec 14.2 and decisions D-0179 and D-0180: every reply-format rule (one JSON object, alone or in one fence; numbers or decimal strings read exactly; a repeated key makes the reply unparseable; grid ties resolved to the level nearest list; per-SKU unusable and fallback flags); the rules text states only what the observation and spec give an arm; the token count matches D-0179's definition. Because the code already exists, each test is shown by a deliberate break of the code to catch its fault, in registered runs from main.",
+   "review": [
+    "prof-rl"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T2.3e",
+   "phase": "2",
+   "title": "storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides",
+   "owner": "sim-engineer",
+   "deps": [
+    "T2.3a"
+   ],
+   "accept": "storegym enforces P07 (ceil(cap_i / pack_i) at most Q_max for every SKU) as the post-freeze amendment decides its seed dependence, and passes tests/sim/test_qmax.py with its strict xfail markers removed. All other gating tests still pass. Cited runs are made from main after the merge, and no test is weakened.",
+   "review": [
+    "test-engineer"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T2.7b",
+   "phase": "2",
+   "title": "Test the long-exponent boundary in parse_reply (prof-rl T2.7a r2, test-engineer T2.7 r3)",
+   "owner": "test-engineer",
+   "deps": [
+    "T2.7a"
+   ],
+   "accept": "A test at the exponent boundary in storegym.text: for example an order like 15e followed by 18 nines, and a near-threshold case with a two-digit mantissa, is set down to Q_max, and such a price is unusable, never a crash. It is shown by a deliberate break that moves the threshold from 18 to 19 digits and turns the test red, in registered runs from main. It also covers the fence indentation reading once sim-engineer's decision on it is recorded.",
+   "review": [
+    "prof-rl"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T2.6a",
+   "phase": "2",
+   "title": "Break the world generator's drawing of r for an edge SKU (env_spec 16 item 19, deferred by D-0186 and D-0188)",
+   "owner": "test-engineer",
+   "deps": [
+    "T2.6"
+   ],
+   "accept": "A deliberate break in T2.6's world generator, which draws r for an edge SKU outside its allowed range or with the wrong sign, is caught by a named test in a registered run from main. The expected outcome is written before the run, and no test is weakened.",
+   "review": [
+    "prof-or"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T2.6b",
+   "phase": "2",
+   "title": "Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed",
+   "owner": "sim-engineer",
+   "deps": [
+    "T2.6"
+   ],
+   "accept": "A registered run from main reports, for each world family on train and dev, how many (world, seed) pairs the P07 check refuses at Q_max = 64, under the capacity rule the post-freeze amendment adopts. It runs before any test world is sealed, and its result goes to the board at G2.",
+   "review": [
+    "prof-or"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T2.3f",
+   "phase": "2",
+   "title": "Show a write-off a day early is caught: a hand-computed shelf-life case with day-2 demand (prof-or T2.3a r2 minor)",
+   "owner": "test-engineer",
+   "deps": [
+    "T2.3a"
+   ],
+   "accept": "A hand-computed shelf-life test in which units are sold on their last sellable day before write-off. It is shown by deliberate breaks (write-off before sales, and write-off at age S - 2) that turn it red by assertion, in registered runs from main against an expected outcome written before them. No test is weakened.",
+   "review": [
+    "prof-or"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T4.3a",
+   "phase": "4",
+   "title": "From the T4.3 pilot's logs, check the wrapper decisions' wrong-if conditions (D-0179, D-0185, D-0190, D-0191)",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.3"
+   ],
+   "accept": "From T4.3's pilot call logs, which keep each raw reply, a registered analysis run reports for each model: (1) the ratio of the provider's token counts to storegym's own count, against D-0179's wrong-if; (2) the count and share of replies refused for fences or parse failure, each classified by cause, against D-0185's wrong-if; (3) the replies FENCE accepted only through its wide indentation or surrounding whitespace, and those refused for whitespace before the closing backticks, against D-0190's and D-0191's wrong-if and sim-engineer's note on T2.7b. Each condition that a count meets goes to the lead as a test-first round before G4.",
+   "review": [
+    "prof-rl"
+   ],
+   "gate": "G4"
+  },
+  {
+   "id": "T4.1a",
+   "phase": "4",
+   "title": "Client: book nothing without a key, and price reasoning tokens in the table cost",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.1"
+   ],
+   "accept": "(1) With no API key, a live client is refused before anything is booked: result.json gets no api_calls and no cost_usd, and a test that fails on 72a7c3d shows it. (2) When a reply reports no cost, the booked cost is never below what the frozen price table gives for the reported tokens, reasoning tokens included, and a reply that reports no reasoning-token count is covered too; a decision superseding D-0193's formula records the rule, with tests that fail on 72a7c3d. (3) breaks_t41.py has a break for each new behaviour, caught in a registered run from main. (4) test-engineer r2's minors m1 to m3, and a reasoning.max_tokens that is a bool or below 1, are each fixed or declined in writing. Merged before T4.3's first live call.",
+   "review": [
+    "test-engineer"
+   ],
+   "gate": "G4"
+  },
+  {
+   "id": "T4.1b",
+   "phase": "4",
+   "title": "make test and bare pytest collect experiments/tests",
+   "owner": "sim-engineer",
+   "deps": [
+    "T4.1"
+   ],
+   "accept": "make test and a bare uv run pytest from the repository root both collect experiments/tests as well as tests/, and still leave out tests/harness; the two collect the same test ids, shown by --collect-only; a deliberate failure in experiments/tests makes make test exit non-zero, shown in a scratch copy; no other setting in pyproject.toml changes and uv.lock is unchanged; a registered run from main shows the full suite.",
+   "review": [
+    "test-engineer"
+   ],
+   "gate": "G4"
   }
  ]
 }

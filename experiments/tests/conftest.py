@@ -1,7 +1,8 @@
-"""T2.8's own tests (baseline-engineer): the reference arms and the runner's episode summary. They live
-here because tests/ is test-engineer's folder; `make test` does not collect them, so run
-`uv run pytest experiments/tests`. They reuse the simulator tests' kit (tests/sim/simkit.py) and its
-no-peek helpers, with the same Hypothesis settings as tests/sim (derandomised, no database)."""
+"""experiments/ runs from the repository root (python -m experiments.<module>); the root goes on sys.path so
+that a bare `pytest experiments/tests` imports it too. T2.8's tests also reuse the simulator tests' kit
+(tests/sim/simkit.py) and its no-peek helpers, so tests/sim goes on the path as well, with the same Hypothesis
+settings as tests/sim (derandomised, no database). tests/ is test-engineer's folder; `make test` does not
+collect these, so run `uv run pytest experiments/tests`."""
 import os
 import sys
 from pathlib import Path

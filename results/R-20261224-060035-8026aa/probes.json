@@ -1,0 +1,1644 @@
+[
+ {
+  "probe": "A1 day 0: last number of S01's 'sold' row in o_1 is day 0's sales (oldest first)",
+  "expected": 0,
+  "got": 0,
+  "ok": true
+ },
+ {
+  "probe": "A1 day 1: last number of S01's 'sold' row in o_2 is day 1's sales (oldest first)",
+  "expected": 1,
+  "got": 1,
+  "ok": true
+ },
+ {
+  "probe": "A1 day 2: last number of S01's 'sold' row in o_3 is day 2's sales (oldest first)",
+  "expected": 1,
+  "got": 1,
+  "ok": true
+ },
+ {
+  "probe": "A1 day 3: last number of S01's 'sold' row in o_4 is day 3's sales (oldest first)",
+  "expected": 6,
+  "got": 6,
+  "ok": true
+ },
+ {
+  "probe": "A1 day 4: last number of S01's 'sold' row in o_5 is day 4's sales (oldest first)",
+  "expected": 5,
+  "got": 5,
+  "ok": true
+ },
+ {
+  "probe": "A1 day 5: last number of S01's 'sold' row in o_6 is day 5's sales (oldest first)",
+  "expected": 8,
+  "got": 8,
+  "ok": true
+ },
+ {
+  "probe": "A1 day 6: last number of S01's 'sold' row in o_7 is day 6's sales (oldest first)",
+  "expected": 0,
+  "got": 0,
+  "ok": true
+ },
+ {
+  "probe": "A1 day 7: last number of S01's 'sold' row in o_8 is day 7's sales (oldest first)",
+  "expected": 0,
+  "got": 0,
+  "ok": true
+ },
+ {
+  "probe": "A2 o_1: S01's day-0 order prints as '1: <units>' (days since ordered)",
+  "expected": true,
+  "got": true,
+  "ok": true
+ },
+ {
+  "probe": "A2 o_2: S01's day-0 order prints as '2: <units>' (days since ordered)",
+  "expected": true,
+  "got": true,
+  "ok": true
+ },
+ {
+  "probe": "A3 o_3: S01's day-0 order (lead time 3) has arrived and prints as age 0",
+  "expected": true,
+  "got": true,
+  "ok": true
+ },
+ {
+  "probe": "A3 o_3: nothing of S01 is left on order",
+  "expected": "none",
+  "got": "none",
+  "ok": true
+ },
+ {
+  "probe": "B1 constrained: the non-perishable SKU's index changes only on days the text calls Saturday",
+  "expected": [
+   "Saturday"
+  ],
+  "got": [
+   "Saturday"
+  ],
+  "ok": true
+ },
+ {
+  "probe": "B1 constrained: the perishable SKU follows the request every day (3/4 alternating, at most list)",
+  "expected": [
+   3,
+   4,
+   3,
+   4,
+   3,
+   4,
+   3,
+   4,
+   3,
+   4,
+   3,
+   4,
+   3,
+   4,
+   3,
+   4
+  ],
+  "got": [
+   3,
+   4,
+   3,
+   4,
+   3,
+   4,
+   3,
+   4,
+   3,
+   4,
+   3,
+   4,
+   3,
+   4,
+   3,
+   4
+  ],
+  "ok": true
+ },
+ {
+  "probe": "B2 action space: Q_max is 64, which RULES does not state",
+  "expected": [
+   64,
+   false
+  ],
+  "got": [
+   64,
+   false
+  ],
+  "ok": true
+ },
+ {
+  "probe": "C0 S01's grid at list 2.49 (section 6 rounding)",
+  "expected": [
+   125,
+   149,
+   174,
+   199,
+   224,
+   249,
+   274,
+   299
+  ],
+  "got": [
+   125,
+   149,
+   174,
+   199,
+   224,
+   249,
+   274,
+   299
+  ],
+  "ok": true
+ },
+ {
+  "probe": "C1 plain JSON",
+  "expected": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    1,
+    0,
+    2
+   ],
+   "fallback": [
+    false,
+    false,
+    false
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": "n"
+  },
+  "got": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    1,
+    0,
+    2
+   ],
+   "fallback": [
+    false,
+    false,
+    false
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": "n"
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 plain JSON with surrounding whitespace",
+  "expected": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    1,
+    0,
+    2
+   ],
+   "fallback": [
+    false,
+    false,
+    false
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": "n"
+  },
+  "got": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    1,
+    0,
+    2
+   ],
+   "fallback": [
+    false,
+    false,
+    false
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": "n"
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 one ```json fence",
+  "expected": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    1,
+    0,
+    2
+   ],
+   "fallback": [
+    false,
+    false,
+    false
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": "n"
+  },
+  "got": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    1,
+    0,
+    2
+   ],
+   "fallback": [
+    false,
+    false,
+    false
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": "n"
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 one bare ``` fence",
+  "expected": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    1,
+    0,
+    2
+   ],
+   "fallback": [
+    false,
+    false,
+    false
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": "n"
+  },
+  "got": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    1,
+    0,
+    2
+   ],
+   "fallback": [
+    false,
+    false,
+    false
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": "n"
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 one ```JSON fence (upper case tag)",
+  "expected": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "got": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 fence closed on the JSON's own line",
+  "expected": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "got": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 prose, then a fence",
+  "expected": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "got": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 a fence, then prose",
+  "expected": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "got": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 two fences",
+  "expected": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "got": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 UTF-8 byte order mark before the object",
+  "expected": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "got": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 repeated top-level key",
+  "expected": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "got": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 repeated key inside a SKU",
+  "expected": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "got": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 a JSON array",
+  "expected": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "got": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 skus is a list",
+  "expected": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "got": {
+   "parsed": false,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    0,
+    0,
+    0
+   ],
+   "fallback": [
+    true,
+    true,
+    true
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": ""
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 price as a JSON number 2.49",
+  "expected": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    1,
+    0,
+    2
+   ],
+   "fallback": [
+    false,
+    false,
+    false
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": "n"
+  },
+  "got": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    1,
+    0,
+    2
+   ],
+   "fallback": [
+    false,
+    false,
+    false
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": "n"
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 price '2.490'",
+  "expected": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    1,
+    0,
+    2
+   ],
+   "fallback": [
+    false,
+    false,
+    false
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": "n"
+  },
+  "got": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    1,
+    0,
+    2
+   ],
+   "fallback": [
+    false,
+    false,
+    false
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": "n"
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 price ' 2.49 ' (spaces)",
+  "expected": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    1,
+    0,
+    2
+   ],
+   "fallback": [
+    false,
+    false,
+    false
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": "n"
+  },
+  "got": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    1,
+    0,
+    2
+   ],
+   "fallback": [
+    false,
+    false,
+    false
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": "n"
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 order 3.0, '3', '3.0'",
+  "expected": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    3,
+    3,
+    3
+   ],
+   "fallback": [
+    false,
+    false,
+    false
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": "n"
+  },
+  "got": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    3,
+    3,
+    3
+   ],
+   "fallback": [
+    false,
+    false,
+    false
+   ],
+   "set_down": [
+    false,
+    false,
+    false
+   ],
+   "notes": "n"
+  },
+  "ok": true
+ },
+ {
+  "probe": "C1 order 65 and 1e2 set down to Q_max; '1e2' unusable",
+  "expected": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    64,
+    64,
+    0
+   ],
+   "fallback": [
+    false,
+    false,
+    true
+   ],
+   "set_down": [
+    true,
+    true,
+    false
+   ],
+   "notes": "n"
+  },
+  "got": {
+   "parsed": true,
+   "price": [
+    5,
+    5,
+    5
+   ],
+   "order": [
+    64,
+    64,
+    0
+   ],
+   "fallback": [
+    false,
+    false,
+    true
+   ],
+   "set_down": [
+    true,
+    true,
+    false
+   ],
+   "notes": "n"
+  },
+  "ok": true
+ },
+ {
+  "probe": "C2 price '$2.49': S01 alone falls back (yesterday's level 5, order 0)",
+  "expected": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "got": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "ok": true
+ },
+ {
+  "probe": "C2 price '2.5' (not a grid price): S01 alone falls back (yesterday's level 5, order 0)",
+  "expected": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "got": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "ok": true
+ },
+ {
+  "probe": "C2 price '2.495': S01 alone falls back (yesterday's level 5, order 0)",
+  "expected": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "got": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "ok": true
+ },
+ {
+  "probe": "C2 price '1e0' string: S01 alone falls back (yesterday's level 5, order 0)",
+  "expected": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "got": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "ok": true
+ },
+ {
+  "probe": "C2 order -1: S01 alone falls back (yesterday's level 5, order 0)",
+  "expected": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "got": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "ok": true
+ },
+ {
+  "probe": "C2 order 2.5: S01 alone falls back (yesterday's level 5, order 0)",
+  "expected": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "got": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "ok": true
+ },
+ {
+  "probe": "C2 order true: S01 alone falls back (yesterday's level 5, order 0)",
+  "expected": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "got": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "ok": true
+ },
+ {
+  "probe": "C2 order null: S01 alone falls back (yesterday's level 5, order 0)",
+  "expected": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "got": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "ok": true
+ },
+ {
+  "probe": "C2 order missing: S01 alone falls back (yesterday's level 5, order 0)",
+  "expected": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "got": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "ok": true
+ },
+ {
+  "probe": "C2 price missing: S01 alone falls back (yesterday's level 5, order 0)",
+  "expected": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "got": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "ok": true
+ },
+ {
+  "probe": "C2 SKU entry a string: S01 alone falls back (yesterday's level 5, order 0)",
+  "expected": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "got": {
+   "parsed": true,
+   "price0": 5,
+   "order0": 0,
+   "fallback": [
+    true,
+    false,
+    false
+   ]
+  },
+  "ok": true
+ },
+ {
+  "probe": "C2 order NaN: S01 falls back",
+  "expected": [
+   true,
+   false,
+   false
+  ],
+  "got": [
+   true,
+   false,
+   false
+  ],
+  "ok": true
+ },
+ {
+  "probe": "C3 unusable price with order 99: S01 sends order 0, and order_set_down is still reported",
+  "expected": {
+   "order0": 0,
+   "fallback0": true,
+   "set_down0": true
+  },
+  "got": {
+   "order0": 0,
+   "fallback0": true,
+   "set_down0": true
+  },
+  "ok": true
+ },
+ {
+  "probe": "C4 order as a 5001-digit JSON integer: set down to Q_max (14.2) rather than the whole reply unparseable",
+  "expected": {
+   "parsed": true,
+   "order0": 64
+  },
+  "got": {
+   "parsed": false,
+   "order0": 0
+  },
+  "ok": false
+ },
+ {
+  "probe": "C4 the same order as a string: set down to Q_max",
+  "expected": {
+   "parsed": true,
+   "order0": 64
+  },
+  "got": {
+   "parsed": true,
+   "order0": 64
+  },
+  "ok": true
+ },
+ {
+  "probe": "C5 labels S1 and s01 are ignored: S01 falls back, extra S04 ignored",
+  "expected": [
+   true,
+   false,
+   false
+  ],
+  "got": [
+   true,
+   false,
+   false
+  ],
+  "ok": true
+ },
+ {
+  "probe": "C6 notes not a string gives ''",
+  "expected": "",
+  "got": "",
+  "ok": true
+ },
+ {
+  "probe": "C7 fallback_action on o_1 keeps the level charged on day 0",
+  "expected": [
+   3,
+   4,
+   5
+  ],
+  "got": [
+   3,
+   4,
+   5
+  ],
+  "ok": true
+ },
+ {
+  "probe": "C7 fallback_action on o_0 is list (5) for every SKU",
+  "expected": [
+   5,
+   5,
+   5
+  ],
+  "got": [
+   5,
+   5,
+   5
+  ],
+  "ok": true
+ },
+ {
+  "probe": "C8 grid at list 0.05",
+  "expected": [
+   3,
+   3,
+   4,
+   4,
+   5,
+   5,
+   6,
+   6
+  ],
+  "got": [
+   3,
+   3,
+   4,
+   4,
+   5,
+   5,
+   6,
+   6
+  ],
+  "ok": true
+ },
+ {
+  "probe": "C8 tied prices map to the level nearest list",
+  "expected": [
+   1,
+   3,
+   5,
+   6
+  ],
+  "got": [
+   1,
+   3,
+   5,
+   6
+  ],
+  "ok": true
+ },
+ {
+  "probe": "D1 count_tokens('')",
+  "expected": 0,
+  "got": 0,
+  "ok": true
+ },
+ {
+  "probe": "D2 8,000 letters with no space count by bytes (2,000)",
+  "expected": 2000,
+  "got": 2000,
+  "ok": true
+ },
+ {
+  "probe": "D3 '  sold: 0 3 12 1000' splits into pieces",
+  "expected": [
+   " ",
+   " sold",
+   ":",
+   " ",
+   "0",
+   " ",
+   "3",
+   " ",
+   "12",
+   " ",
+   "100",
+   "0"
+  ],
+  "got": [
+   " ",
+   " sold",
+   ":",
+   " ",
+   "0",
+   " ",
+   "3",
+   " ",
+   "12",
+   " ",
+   "100",
+   "0"
+  ],
+  "ok": true
+ },
+ {
+  "probe": "D4 every character of a rendered observation is covered by some piece (no gaps)",
+  "expected": true,
+  "got": true,
+  "ok": true
+ },
+ {
+  "probe": "D5 numerals in RULES (list numbering, labels, flag values, shelf life 0)",
+  "expected": [
+   "0",
+   "01",
+   "02",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "got": [
+   "0",
+   "01",
+   "02",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "ok": true
+ },
+ {
+  "probe": "D6 RULES names no Q_max, day count, episode length, data set or store",
+  "expected": [],
+  "got": [],
+  "ok": true
+ },
+ {
+  "probe": "D7 count_tokens(RULES)",
+  "expected": 798,
+  "got": 798,
+  "ok": true
+ }
+]

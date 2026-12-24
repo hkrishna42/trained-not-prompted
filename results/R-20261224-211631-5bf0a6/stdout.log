@@ -1,0 +1,499 @@
+..FFFFFFFFFFFFF......................................................... [ 13%]
+........................................................................ [ 26%]
+........................................................................ [ 39%]
+...................xxxxxxxxxxxx......................................... [ 52%]
+........................................................................ [ 65%]
+........................................................................ [ 78%]
+........................................................................ [ 91%]
+..............................................                           [100%]
+=================================== FAILURES ===================================
+_ test_static_profit_is_written_only_in_naives_official_episodes[smoke-naive] __
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_0')
+arm = 'naive', kind = 'smoke'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_0')
+arm = 'naive', kind = 'smoke', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-m', 'experiments.evaluate', '--arm', 'naiv...urncode=1, stdout='', stderr='/Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate\n').returncode
+
+tests/runner/test_runner.py:35: AssertionError
+_ test_static_profit_is_written_only_in_naives_official_episodes[smoke-random] _
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_1')
+arm = 'random', kind = 'smoke'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_1')
+arm = 'random', kind = 'smoke', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-m', 'experiments.evaluate', '--arm', 'rand...urncode=1, stdout='', stderr='/Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate\n').returncode
+
+tests/runner/test_runner.py:35: AssertionError
+__ test_static_profit_is_written_only_in_naives_official_episodes[dev-naive] ___
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_2')
+arm = 'naive', kind = 'dev'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_2')
+arm = 'naive', kind = 'dev', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-m', 'experiments.evaluate', '--arm', 'naiv...urncode=1, stdout='', stderr='/Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate\n').returncode
+
+tests/runner/test_runner.py:35: AssertionError
+__ test_static_profit_is_written_only_in_naives_official_episodes[dev-random] __
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_3')
+arm = 'random', kind = 'dev'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_3')
+arm = 'random', kind = 'dev', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-m', 'experiments.evaluate', '--arm', 'rand...urncode=1, stdout='', stderr='/Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate\n').returncode
+
+tests/runner/test_runner.py:35: AssertionError
+__ test_static_profit_is_written_only_in_naives_official_episodes[tune-naive] __
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_4')
+arm = 'naive', kind = 'tune'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_4')
+arm = 'naive', kind = 'tune', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-m', 'experiments.evaluate', '--arm', 'naiv...urncode=1, stdout='', stderr='/Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate\n').returncode
+
+tests/runner/test_runner.py:35: AssertionError
+_ test_static_profit_is_written_only_in_naives_official_episodes[tune-random] __
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_5')
+arm = 'random', kind = 'tune'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_5')
+arm = 'random', kind = 'tune', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-m', 'experiments.evaluate', '--arm', 'rand...urncode=1, stdout='', stderr='/Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate\n').returncode
+
+tests/runner/test_runner.py:35: AssertionError
+_ test_static_profit_is_written_only_in_naives_official_episodes[analysis-naive] _
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_6')
+arm = 'naive', kind = 'analysis'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_6')
+arm = 'naive', kind = 'analysis', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-m', 'experiments.evaluate', '--arm', 'naiv...urncode=1, stdout='', stderr='/Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate\n').returncode
+
+tests/runner/test_runner.py:35: AssertionError
+_ test_static_profit_is_written_only_in_naives_official_episodes[analysis-random] _
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_7')
+arm = 'random', kind = 'analysis'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_7')
+arm = 'random', kind = 'analysis', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-m', 'experiments.evaluate', '--arm', 'rand...urncode=1, stdout='', stderr='/Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate\n').returncode
+
+tests/runner/test_runner.py:35: AssertionError
+_ test_static_profit_is_written_only_in_naives_official_episodes[official-naive] _
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_8')
+arm = 'naive', kind = 'official'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_8')
+arm = 'naive', kind = 'official', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-m', 'experiments.evaluate', '--arm', 'naiv...urncode=1, stdout='', stderr='/Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate\n').returncode
+
+tests/runner/test_runner.py:35: AssertionError
+_ test_static_profit_is_written_only_in_naives_official_episodes[official-random] _
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_9')
+arm = 'random', kind = 'official'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_static_profit_is_written_9')
+arm = 'random', kind = 'official', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-m', 'experiments.evaluate', '--arm', 'rand...urncode=1, stdout='', stderr='/Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate\n').returncode
+
+tests/runner/test_runner.py:35: AssertionError
+______________ test_episodes_do_not_depend_on_their_order[naive] _______________
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_episodes_do_not_depend_on0')
+arm = 'naive'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    def test_episodes_do_not_depend_on_their_order(tmp_path, arm):
+        """Protocol 4.7: one dev world's episodes in two orders give the same record for each episode,
+        field by field (run_id aside)."""
+>       first = _run(tmp_path, arm, "dev", [0, 1, 2], tag="a")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_episodes_do_not_depend_on0')
+arm = 'naive', kind = 'dev', seeds = [0, 1, 2], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-m', 'experiments.evaluate', '--arm', 'naiv...urncode=1, stdout='', stderr='/Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate\n').returncode
+
+tests/runner/test_runner.py:35: AssertionError
+______________ test_episodes_do_not_depend_on_their_order[random] ______________
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_episodes_do_not_depend_on1')
+arm = 'random'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    def test_episodes_do_not_depend_on_their_order(tmp_path, arm):
+        """Protocol 4.7: one dev world's episodes in two orders give the same record for each episode,
+        field by field (run_id aside)."""
+>       first = _run(tmp_path, arm, "dev", [0, 1, 2], tag="a")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-3421/test_episodes_do_not_depend_on1')
+arm = 'random', kind = 'dev', seeds = [0, 1, 2], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-m', 'experiments.evaluate', '--arm', 'rand...urncode=1, stdout='', stderr='/Users/hari/Desktop/retail-sim/.venv/bin/python: No module named experiments.evaluate\n').returncode
+
+tests/runner/test_runner.py:35: AssertionError
+______________ test_runner_starts_a_new_process_for_each_episode _______________
+
+    def test_runner_starts_a_new_process_for_each_episode():
+        """Protocol 4.7: a static check that the runner starts a new operating-system process per
+        episode. It looks for a process-creating call in experiments/evaluate.py. This is a weak check;
+        the order-invariance test above is the strong one."""
+>       src = (ROOT / "experiments" / "evaluate.py").read_text()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/Users/hari/Desktop/retail-sim/experiments/evaluate.py')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/Users/hari/Desktop/retail-sim/experiments/evaluate.py'
+
+../../.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[smoke-naive]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[smoke-random]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[dev-naive]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[dev-random]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[tune-naive]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[tune-random]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[analysis-naive]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[analysis-random]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[official-naive]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[official-random]
+FAILED tests/runner/test_runner.py::test_episodes_do_not_depend_on_their_order[naive]
+FAILED tests/runner/test_runner.py::test_episodes_do_not_depend_on_their_order[random]
+FAILED tests/runner/test_runner.py::test_runner_starts_a_new_process_for_each_episode
+13 failed, 525 passed, 12 xfailed in 112.21s (0:01:52)
+make: *** [test] Error 1

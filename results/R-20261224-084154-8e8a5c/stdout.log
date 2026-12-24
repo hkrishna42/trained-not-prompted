@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-ac77be404d7cc844c/experiments/llm_client.py", line 411, in <module>
+    main()
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-ac77be404d7cc844c/experiments/llm_client.py", line 400, in main
+    send=Scripted(itertools.repeat(response("{}", model=model, provider=provider, cost=0.125))))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-ac77be404d7cc844c/experiments/llm_client.py", line 218, in __init__
+    raise RuntimeError("the test double runs only in a mock run (HARNESS_MOCK=1, ./h run exec --mock)")
+RuntimeError: the test double runs only in a mock run (HARNESS_MOCK=1, ./h run exec --mock)

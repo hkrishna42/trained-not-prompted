@@ -28,6 +28,23 @@ THE CONTRACT (the parts the spec does not name are pinned by T2.2's decision rec
   storegym.assign.DEFAULTS, case_packs, shelf_lives, book_lead_times   # item 23 (D-0119)
   storegym.params.load(path), assign_params(rows), elasticity_source(beta_tilde, s, band)  # item 15 (D-0140)
 
+T2.3b (env_spec 1.3.4, commit 9536045) adds tests for D-0148's readings and section 16 item 25 in
+test_loader.py, test_interface.py and test_shock_tail.py (they gate T2.3c), and for 14.2's end-of-episode
+summary at the end of test_text_wrapper.py (it gates T2.7), where storegym.text.Recorder's contract is
+written out. test_shock_tail.py places chosen shock cells by replacing numpy.random.default_rng, through
+which D-0148 (2) records that storegym draws its shocks; each of its tests checks the shocks it got.
+Their readings are D-0169. env_spec 1.3.5 (commit 7d5ac99, sha256 7293afbc) changes none of the rules they
+test: its 5.1 addition says which k each report uses (D-0163).
+
+T2.3a (env_spec 1.3.6) adds test_qmax.py: no episode starts where ceil(cap_i / pack_i) exceeds Q_max
+(P07). The kit's worlds had Q_max = 64 with packs of 1 for SKUs selling 8 a day, so their day-0 capacity
+was up to 168 cases, which P07 forbids. make_world's default Q_max is now Q_KIT, far above any kit
+world's capacity in cases, so the existing tests keep their worlds and pass once storegym refuses
+P07's violations. Q_max does not enter the dynamics: it sizes the action space only (section 6), and the
+kit's policies keep their own order sizes. So no kit world makes Q_max bind: test_bounds.py's "at most Q_max"
+now holds by the space alone, and only test_qmax.py and test_text_reply.py's Q_max = 12 world exercise a
+binding Q_max (prof-or T2.3a r1 minor).
+
 THE WORLD DICT (a resolved world; small configurations of 14.6 use it with family "small")
 -------------------------------------------------------------------------------------------
 JSON-native. Store level: family, world_id, base_world_id, world_key, N, T, W, H, F, age_bins (A),
@@ -66,6 +83,9 @@ import numpy as np
 
 GRID = [0.50, 0.60, 0.70, 0.80, 0.90, 1.00, 1.10, 1.20]  # P06
 LIST = 5  # grid index of list price (section 6)
+# Q_max of the kit's worlds (T2.3a): above ceil(cap_i / pack_i) for every kit world and seed, the top shock
+# cell's prehistory in test_shock_tail.py included (about 1.5e8 cases at k_min and lambda 1e4)
+Q_KIT = 10**9
 
 OBS_FIELDS = {  # section 10
     "weekday", "day_of_year", "season", "cal_events", "cal_snap", "order_fee", "holding_rate", "disposal_rate",
@@ -133,7 +153,7 @@ def make_world(n=3, t=10, w=8, h=8, f=4, *, sku=None, params_seed=0, **store):
         "world_key": 1000 + params_seed,
         "N": n, "T": t, "W": w, "H": h, "F": f, "age_bins": 61, "pipeline_bins": 12,
         "start_date": "2013-03-01", "season_k": 1, "n_dept": 2,
-        "price_grid": list(GRID), "q_max": 64, "lambda_max": 8.0,
+        "price_grid": list(GRID), "q_max": Q_KIT, "lambda_max": 8.0,
         "holding_rate": 0.25, "order_fee": 0.25, "lost_sale_penalty": 0.0, "disposal_rate": 0.0,
         "terminal_value": 1.0, "picking_share": 0.0, "pricing_regime": "free",
         "d_cap": 21, "n_min": 2, "j_init": 3,
@@ -301,7 +321,8 @@ def const_policy(price_index, order=0):
 def naive_policy(q_max=64):
     """Protocol 4.5's `naive`, built from observation fields only. Protocol 4.5 does not say what
     naive does when floor(u / pack) exceeds Q_max; here it orders Q_max and carries the rest in u,
-    so the action stays inside the space (section 6)."""
+    so the action stays inside the space (section 6). Its q_max defaults to P07's 64, not a kit world's
+    Q_KIT: as protocol 4.5's naive on a kit world, pass the world's q_max."""
     state = {}
 
     def act(obs, t):

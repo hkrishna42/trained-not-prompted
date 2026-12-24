@@ -1,0 +1,78 @@
+   Building trained-not-prompted @ file:///Users/hari/Desktop/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/Desktop/retail-sim
+Uninstalled 1 package in 5ms
+Installed 1 package in 3ms
+..F....F......................                                           [100%]
+=================================== FAILURES ===================================
+_ test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence _
+
+    def test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence():
+        """D-0184 (1). D-0180 accepts the object "inside one Markdown code fence", and RULES tells the model
+        "inside one ``` code fence". In Markdown (CommonMark 0.31.2, 4.5) an opening ``` fence may carry any
+        info string, after optional spaces, and a line may end in CR LF. Each reply here is the object inside
+        one ``` fence, so it is read."""
+        env, obs = _o1()
+        body = _reply(_good(obs))
+        for reply in (f"```JSON\n{body}\n```", f"``` json\n{body}\n```", f"```json\r\n{body}\r\n```"):
+            action, report = _parse(reply, obs, env)
+>           _expect(action, report, obs, why=repr(reply[:12]))
+
+tests/sim/test_text_reply.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = {'price': array([3, 4, 2]), 'order': array([0, 0, 0])}
+report = {'parsed': False, 'notes': '', 'price_unusable': array([ True,  True,  True]), 'order_unusable': array([ True,  True,  True]), ...}
+obs = {'order_fee': array([0.25]), 'holding_rate': array([0.25]), 'disposal_rate': array([0.]), 'pricing_regime': array([0.]), ...}
+price = (), order = (), set_down = (), level = None, cases = None
+why = '\'```JSON\\n{"sk\''
+
+    def _expect(action, report, obs, *, price=(), order=(), set_down=(), level=None, cases=None, why=""):
+        """SKUs in `price` and `order` have that field unusable and fall back (yesterday's level, order 0);
+        SKUs in `set_down` were set down; every other SKU gets the good reply's level and order, or the
+        `level` and `cases` given for it ({sku: value})."""
+        n = len(action["price"])
+        want_p = [_yesterday(obs)[i] if i in price or i in order else (level or {}).get(i, LEVELS[i]) for i in range(n)]
+        want_q = [0 if i in price or i in order else (cases or {}).get(i, ORDERS[i]) for i in range(n)]
+>       assert report["parsed"], why
+E       AssertionError: '```JSON\n{"sk'
+E       assert False
+
+tests/sim/test_text_reply.py:107: AssertionError
+_____________________ test_numbers_of_any_length_are_read ______________________
+
+    def test_numbers_of_any_length_are_read():
+        """D-0184 (3). 14.2 and JSON (RFC 8259, 6) set no length on a number. An order of 5,000 digits is a
+        whole number above Q_max, so it is set to Q_max and flagged as set down (D-0178); a price of 5,000
+        digits is off the grid, so that price alone is unusable. Whether the number is written as a JSON
+        integer, in exponent form or as a string, the reply is one JSON object and parses (D-0180)."""
+        env, obs = _o1()
+        big = "9" * 5000
+        for text in (big, "1e5000", f'"{big}"'):
+            action, report = _parse(_raw(obs, 2, "order", text), obs, env)
+>           _expect(action, report, obs, set_down={2}, cases={2: 64}, why=text[:12])
+
+tests/sim/test_text_reply.py:243: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = {'price': array([3, 4, 2]), 'order': array([0, 0, 0])}
+report = {'parsed': False, 'notes': '', 'price_unusable': array([ True,  True,  True]), 'order_unusable': array([ True,  True,  True]), ...}
+obs = {'order_fee': array([0.25]), 'holding_rate': array([0.25]), 'disposal_rate': array([0.]), 'pricing_regime': array([0.]), ...}
+price = (), order = (), set_down = {2}, level = None, cases = {2: 64}
+why = '999999999999'
+
+    def _expect(action, report, obs, *, price=(), order=(), set_down=(), level=None, cases=None, why=""):
+        """SKUs in `price` and `order` have that field unusable and fall back (yesterday's level, order 0);
+        SKUs in `set_down` were set down; every other SKU gets the good reply's level and order, or the
+        `level` and `cases` given for it ({sku: value})."""
+        n = len(action["price"])
+        want_p = [_yesterday(obs)[i] if i in price or i in order else (level or {}).get(i, LEVELS[i]) for i in range(n)]
+        want_q = [0 if i in price or i in order else (cases or {}).get(i, ORDERS[i]) for i in range(n)]
+>       assert report["parsed"], why
+E       AssertionError: 999999999999
+E       assert False
+
+tests/sim/test_text_reply.py:107: AssertionError
+=========================== short test summary info ============================
+FAILED tests/sim/test_text_reply.py::test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence
+FAILED tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read - As...
+2 failed, 28 passed in 4.47s

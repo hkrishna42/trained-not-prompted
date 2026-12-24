@@ -1,0 +1,73 @@
+[
+ {
+  "base": "checkout",
+  "exit": 0,
+  "failed": [],
+  "messages": {},
+  "summary": "370 passed, 12 xfailed in 191.94s (0:03:11)",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23f_sd6arwwo/base/src/storegym/__init__.py"
+ },
+ {
+  "name": "write-off-before-sales",
+  "must_turn_red": [
+   "tests/sim/test_shelf_life.py::test_units_of_age_s_minus_1_are_sold_on_their_last_day_before_the_rest_is_written_off"
+  ],
+  "named_red": [
+   "tests/sim/test_shelf_life.py::test_units_of_age_s_minus_1_are_sold_on_their_last_day_before_the_rest_is_written_off"
+  ],
+  "named_not_red": [],
+  "named_red_by_assertion": [
+   "tests/sim/test_shelf_life.py::test_units_of_age_s_minus_1_are_sold_on_their_last_day_before_the_rest_is_written_off"
+  ],
+  "extra_red": [
+   "tests/sim/test_stock.py::test_fifo_picking_spoilage_and_ageing",
+   "tests/sim/test_stock.py::test_sales_are_censored_demand",
+   "tests/sim/test_stock.py::test_soldout_flag"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_shelf_life.py::test_units_of_age_s_minus_1_are_sold_on_their_last_day_before_the_rest_is_written_off",
+   "tests/sim/test_stock.py::test_fifo_picking_spoilage_and_ageing",
+   "tests/sim/test_stock.py::test_sales_are_censored_demand",
+   "tests/sim/test_stock.py::test_soldout_flag"
+  ],
+  "messages": {
+   "tests/sim/test_shelf_life.py::test_units_of_age_s_minus_1_are_sold_on_their_last_day_before_the_rest_is_written_off": "AssertionError: ('d units sold on day 2, at age S - 1 = 1', 1, array([0., 0., 0., 0.]))",
+   "tests/sim/test_stock.py::test_fifo_picking_spoilage_and_ageing": "AssertionError: (0, 5)",
+   "tests/sim/test_stock.py::test_sales_are_censored_demand": "AssertionError: 0",
+   "tests/sim/test_stock.py::test_soldout_flag": "AssertionError: 0"
+  },
+  "summary": "4 failed, 366 passed, 12 xfailed in 194.39s (0:03:14)",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23f_sd6arwwo/write-off-before-sales/src/storegym/__init__.py"
+ },
+ {
+  "name": "write-off-at-age-S-2",
+  "must_turn_red": [
+   "tests/sim/test_shelf_life.py::test_units_of_age_s_minus_1_are_sold_on_their_last_day_before_the_rest_is_written_off"
+  ],
+  "named_red": [
+   "tests/sim/test_shelf_life.py::test_units_of_age_s_minus_1_are_sold_on_their_last_day_before_the_rest_is_written_off"
+  ],
+  "named_not_red": [],
+  "named_red_by_assertion": [
+   "tests/sim/test_shelf_life.py::test_units_of_age_s_minus_1_are_sold_on_their_last_day_before_the_rest_is_written_off"
+  ],
+  "extra_red": [
+   "tests/sim/test_shelf_life.py::test_a_two_day_item_is_written_off_on_its_second_day_and_never_sold_after",
+   "tests/sim/test_stock.py::test_fifo_picking_spoilage_and_ageing"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_shelf_life.py::test_a_two_day_item_is_written_off_on_its_second_day_and_never_sold_after",
+   "tests/sim/test_shelf_life.py::test_units_of_age_s_minus_1_are_sold_on_their_last_day_before_the_rest_is_written_off",
+   "tests/sim/test_stock.py::test_fifo_picking_spoilage_and_ageing"
+  ],
+  "messages": {
+   "tests/sim/test_shelf_life.py::test_a_two_day_item_is_written_off_on_its_second_day_and_never_sold_after": "AssertionError: ('o_2: 5 units at age 1', array([0., 0., 0.]))",
+   "tests/sim/test_shelf_life.py::test_units_of_age_s_minus_1_are_sold_on_their_last_day_before_the_rest_is_written_off": "AssertionError: ('o_2: 5 units at age 1, on their last day', array([0., 0., 0.]))",
+   "tests/sim/test_stock.py::test_fifo_picking_spoilage_and_ageing": "AssertionError: (0, 2)"
+  },
+  "summary": "3 failed, 367 passed, 12 xfailed in 194.89s (0:03:14)",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23f_sd6arwwo/write-off-at-age-S-2/src/storegym/__init__.py"
+ }
+]

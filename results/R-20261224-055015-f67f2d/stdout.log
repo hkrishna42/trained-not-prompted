@@ -1,0 +1,1360 @@
+   Building trained-not-prompted @ file:///Users/hari/Desktop/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/Desktop/retail-sim
+Uninstalled 1 package in 1ms
+Installed 1 package in 4ms
+........................................................................ [ 23%]
+........................................................................ [ 47%]
+.................................F...................................... [ 70%]
+.......FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF......................... [ 94%]
+.F...............                                                        [100%]
+=================================== FAILURES ===================================
+________ test_loader_refuses_a_family_that_contradicts_the_world[test] _________
+
+declared = 'test'
+
+    @pytest.mark.parametrize("declared", sorted(FAMILY_CASES))
+    def test_loader_refuses_a_family_that_contradicts_the_world(declared):
+        """D-0148 (4): in an official run that declares the family, so the seal lets it through, the loader
+        still refuses a test world carrying a shift or a variant, a shift world without a shift factor and a
+        variant world without its one variant. Without the first rule, a test-declared official run would
+        be served a shifted world (T2.3 r1 mutant d0148-test-world-with-shift-accepted)."""
+        worlds, want = zip(*FAMILY_CASES[declared], strict=True)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND="official", HARNESS_WORLDS=declared)
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds)], env=env, capture_output=True,
+                             text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E           File "/Users/hari/Desktop/retail-sim/.venv/lib/python3.12/site-packages/storegym/__init__.py", line 3, in <module>
+E           File "/Users/hari/Desktop/retail-sim/.venv/lib/python3.12/site-packages/storegym/text.py", line 39, in <module>
+E           File "/Users/hari/Desktop/retail-sim/.venv/lib/python3.12/site-packages/storegym/env.py", line 18, in <module>
+E         ModuleNotFoundError: No module named 'storegym.world'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, sys\nimport storegym\n...n3.12/site-packages/storegym/env.py", line 18, in <module>\nModuleNotFoundError: No module named \'storegym.world\'\n').returncode
+
+tests/sim/test_loader.py:145: AssertionError
+_______________ test_loader_follows_the_seal_table[smoke-train] ________________
+
+kind = 'smoke', declared = 'train'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'smoke', declared = 'train', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+________________ test_loader_follows_the_seal_table[smoke-dev] _________________
+
+kind = 'smoke', declared = 'dev'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'smoke', declared = 'dev', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+________________ test_loader_follows_the_seal_table[smoke-test] ________________
+
+kind = 'smoke', declared = 'test'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'smoke', declared = 'test', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+_______________ test_loader_follows_the_seal_table[smoke-shift] ________________
+
+kind = 'smoke', declared = 'shift'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'smoke', declared = 'shift', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+________________ test_loader_follows_the_seal_table[smoke-None] ________________
+
+kind = 'smoke', declared = None
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'smoke', declared = None, after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+________________ test_loader_follows_the_seal_table[dev-train] _________________
+
+kind = 'dev', declared = 'train'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'dev', declared = 'train', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+_________________ test_loader_follows_the_seal_table[dev-dev] __________________
+
+kind = 'dev', declared = 'dev'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'dev', declared = 'dev', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+_________________ test_loader_follows_the_seal_table[dev-test] _________________
+
+kind = 'dev', declared = 'test'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'dev', declared = 'test', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+________________ test_loader_follows_the_seal_table[dev-shift] _________________
+
+kind = 'dev', declared = 'shift'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'dev', declared = 'shift', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+_________________ test_loader_follows_the_seal_table[dev-None] _________________
+
+kind = 'dev', declared = None
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'dev', declared = None, after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+________________ test_loader_follows_the_seal_table[tune-train] ________________
+
+kind = 'tune', declared = 'train'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'tune', declared = 'train', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+_________________ test_loader_follows_the_seal_table[tune-dev] _________________
+
+kind = 'tune', declared = 'dev'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'tune', declared = 'dev', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+________________ test_loader_follows_the_seal_table[tune-test] _________________
+
+kind = 'tune', declared = 'test'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'tune', declared = 'test', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+________________ test_loader_follows_the_seal_table[tune-shift] ________________
+
+kind = 'tune', declared = 'shift'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'tune', declared = 'shift', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+________________ test_loader_follows_the_seal_table[tune-None] _________________
+
+kind = 'tune', declared = None
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'tune', declared = None, after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+______________ test_loader_follows_the_seal_table[official-train] ______________
+
+kind = 'official', declared = 'train'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'official', declared = 'train', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+_______________ test_loader_follows_the_seal_table[official-dev] _______________
+
+kind = 'official', declared = 'dev'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'official', declared = 'dev', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+______________ test_loader_follows_the_seal_table[official-test] _______________
+
+kind = 'official', declared = 'test'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'official', declared = 'test', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+______________ test_loader_follows_the_seal_table[official-shift] ______________
+
+kind = 'official', declared = 'shift'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'official', declared = 'shift', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+______________ test_loader_follows_the_seal_table[official-None] _______________
+
+kind = 'official', declared = None
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'official', declared = None, after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+______________ test_loader_follows_the_seal_table[analysis-train] ______________
+
+kind = 'analysis', declared = 'train'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'analysis', declared = 'train', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+_______________ test_loader_follows_the_seal_table[analysis-dev] _______________
+
+kind = 'analysis', declared = 'dev'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'analysis', declared = 'dev', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+______________ test_loader_follows_the_seal_table[analysis-test] _______________
+
+kind = 'analysis', declared = 'test'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'analysis', declared = 'test', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+______________ test_loader_follows_the_seal_table[analysis-shift] ______________
+
+kind = 'analysis', declared = 'shift'
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'analysis', declared = 'shift', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+______________ test_loader_follows_the_seal_table[analysis-None] _______________
+
+kind = 'analysis', declared = None
+
+    @pytest.mark.parametrize("kind,declared", [(k, d) for k in KINDS for d in DECLARED])
+    def test_loader_follows_the_seal_table(kind, declared):
+>       got = _probe_many([_world(f) for f in FAMILIES], kind, declared)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}, {'family': 'dev', 'worl... 'world_key': 1000, ...}, {'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'analysis', declared = None, after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+____ test_a_scratch_run_outside_the_harness_cannot_load_sealed_worlds[test] ____
+
+family = 'test'
+
+    @pytest.mark.parametrize("family", ["test", "shift", "variant"])
+    def test_a_scratch_run_outside_the_harness_cannot_load_sealed_worlds(family):
+        """Protocol 4.1: no HARNESS_* variable at all (a run outside ./h run exec)."""
+>       assert _probe(family, None, None)["loaded"] is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_seal.py:58: in _probe
+    return _probe_many([world or _world(family)], kind, declared, after_import)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'test', 'world_id': 'seal-test', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = None, declared = None, after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+___ test_a_scratch_run_outside_the_harness_cannot_load_sealed_worlds[shift] ____
+
+family = 'shift'
+
+    @pytest.mark.parametrize("family", ["test", "shift", "variant"])
+    def test_a_scratch_run_outside_the_harness_cannot_load_sealed_worlds(family):
+        """Protocol 4.1: no HARNESS_* variable at all (a run outside ./h run exec)."""
+>       assert _probe(family, None, None)["loaded"] is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_seal.py:58: in _probe
+    return _probe_many([world or _world(family)], kind, declared, after_import)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'shift', 'world_id': 'seal-shift', 'base_world_id': 'seal-test', 'world_key': 1000, ...}]
+kind = None, declared = None, after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+__ test_a_scratch_run_outside_the_harness_cannot_load_sealed_worlds[variant] ___
+
+family = 'variant'
+
+    @pytest.mark.parametrize("family", ["test", "shift", "variant"])
+    def test_a_scratch_run_outside_the_harness_cannot_load_sealed_worlds(family):
+        """Protocol 4.1: no HARNESS_* variable at all (a run outside ./h run exec)."""
+>       assert _probe(family, None, None)["loaded"] is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_seal.py:58: in _probe
+    return _probe_many([world or _world(family)], kind, declared, after_import)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'variant', 'world_id': 'seal-variant', 'base_world_id': 'seal-test', 'world_key': 1000, ...}]
+kind = None, declared = None, after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+________ test_a_scratch_run_can_load_train_dev_and_small_worlds[train] _________
+
+family = 'train'
+
+    @pytest.mark.parametrize("family", ["train", "dev", "small"])
+    def test_a_scratch_run_can_load_train_dev_and_small_worlds(family):
+>       assert _probe(family, None, None)["loaded"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_seal.py:58: in _probe
+    return _probe_many([world or _world(family)], kind, declared, after_import)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'seal-train', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = None, declared = None, after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+_________ test_a_scratch_run_can_load_train_dev_and_small_worlds[dev] __________
+
+family = 'dev'
+
+    @pytest.mark.parametrize("family", ["train", "dev", "small"])
+    def test_a_scratch_run_can_load_train_dev_and_small_worlds(family):
+>       assert _probe(family, None, None)["loaded"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_seal.py:58: in _probe
+    return _probe_many([world or _world(family)], kind, declared, after_import)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'dev', 'world_id': 'seal-dev', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = None, declared = None, after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+________ test_a_scratch_run_can_load_train_dev_and_small_worlds[small] _________
+
+family = 'small'
+
+    @pytest.mark.parametrize("family", ["train", "dev", "small"])
+    def test_a_scratch_run_can_load_train_dev_and_small_worlds(family):
+>       assert _probe(family, None, None)["loaded"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_seal.py:58: in _probe
+    return _probe_many([world or _world(family)], kind, declared, after_import)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'small', 'world_id': 'seal-small', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = None, declared = None, after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+___ test_the_process_cannot_change_what_the_loader_reads[test-official-test] ___
+
+family = 'test', kind = 'official', declared = 'test'
+
+    @pytest.mark.parametrize("family,kind,declared", [("test", "official", "test"), ("shift", "official", "shift")])
+    def test_the_process_cannot_change_what_the_loader_reads(family, kind, declared):
+        """Protocol 4.1: the arm cannot change the variables the loader reads. A process that sets them
+        after importing storegym does not open the seal; one that unsets them does not close it."""
+>       opened = _probe(family, "smoke", "dev", after_import={"HARNESS_RUN_KIND": kind, "HARNESS_WORLDS": declared})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:95: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_seal.py:58: in _probe
+    return _probe_many([world or _world(family)], kind, declared, after_import)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'test', 'world_id': 'seal-test', 'base_world_id': None, 'world_key': 1000, ...}]
+kind = 'smoke', declared = 'dev'
+after_import = {'HARNESS_RUN_KIND': 'official', 'HARNESS_WORLDS': 'test'}
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+__ test_the_process_cannot_change_what_the_loader_reads[shift-official-shift] __
+
+family = 'shift', kind = 'official', declared = 'shift'
+
+    @pytest.mark.parametrize("family,kind,declared", [("test", "official", "test"), ("shift", "official", "shift")])
+    def test_the_process_cannot_change_what_the_loader_reads(family, kind, declared):
+        """Protocol 4.1: the arm cannot change the variables the loader reads. A process that sets them
+        after importing storegym does not open the seal; one that unsets them does not close it."""
+>       opened = _probe(family, "smoke", "dev", after_import={"HARNESS_RUN_KIND": kind, "HARNESS_WORLDS": declared})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:95: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_seal.py:58: in _probe
+    return _probe_many([world or _world(family)], kind, declared, after_import)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'shift', 'world_id': 'seal-shift', 'base_world_id': 'seal-test', 'world_key': 1000, ...}]
+kind = 'smoke', declared = 'dev'
+after_import = {'HARNESS_RUN_KIND': 'official', 'HARNESS_WORLDS': 'shift'}
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+______ test_shifted_train_world_loads_under_train_and_records_its_factor _______
+
+    def test_shifted_train_world_loads_under_train_and_records_its_factor():
+        """14.7, D-0082: a shifted train or dev world keeps its base family and records its factor."""
+        w = K.with_shift(K.make_world(family="train", world_id="tr-1", base_world_id="tr-1"), "s_b", 3.0)
+>       assert _probe(None, "dev", "train", world=w)["loaded"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_seal.py:104: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_seal.py:58: in _probe
+    return _probe_many([world or _world(family)], kind, declared, after_import)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worlds = [{'family': 'train', 'world_id': 'tr-1', 'base_world_id': 'tr-1', 'world_key': 1000, ...}]
+kind = 'dev', declared = 'train', after_import = None
+
+    def _probe_many(worlds, kind, declared, after_import=None):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        if kind is not None:
+            env["HARNESS_RUN_KIND"] = kind
+        if declared is not None or kind is not None:
+            env["HARNESS_WORLDS"] = declared or ""
+        out = subprocess.run([sys.executable, "-c", PROBE, json.dumps(worlds), json.dumps(after_import or {})],
+                             env=env, capture_output=True, text=True, check=False, timeout=300)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, os, sys\nimport storeg...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:53: AssertionError
+__________ test_record_carries_the_declared_and_loaded_family[train] ___________
+
+declared = 'train'
+
+    @pytest.mark.parametrize("declared", ["train", "dev", None])
+    def test_record_carries_the_declared_and_loaded_family(declared):
+        """14.3, 14.7: declared_worlds is the run's HARNESS_WORLDS, or "none" when unset or empty."""
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND="dev", HARNESS_WORLDS=declared or "")
+        out = subprocess.run([sys.executable, "-c", RECORD_PROBE, json.dumps(K.make_world(family="dev"))],
+                             env=env, capture_output=True, text=True, check=False, timeout=120)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 4, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, sys\nimport numpy as n...(most recent call last):\n  File "<string>", line 4, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:130: AssertionError
+___________ test_record_carries_the_declared_and_loaded_family[dev] ____________
+
+declared = 'dev'
+
+    @pytest.mark.parametrize("declared", ["train", "dev", None])
+    def test_record_carries_the_declared_and_loaded_family(declared):
+        """14.3, 14.7: declared_worlds is the run's HARNESS_WORLDS, or "none" when unset or empty."""
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND="dev", HARNESS_WORLDS=declared or "")
+        out = subprocess.run([sys.executable, "-c", RECORD_PROBE, json.dumps(K.make_world(family="dev"))],
+                             env=env, capture_output=True, text=True, check=False, timeout=120)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 4, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, sys\nimport numpy as n...(most recent call last):\n  File "<string>", line 4, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:130: AssertionError
+___________ test_record_carries_the_declared_and_loaded_family[None] ___________
+
+declared = None
+
+    @pytest.mark.parametrize("declared", ["train", "dev", None])
+    def test_record_carries_the_declared_and_loaded_family(declared):
+        """14.3, 14.7: declared_worlds is the run's HARNESS_WORLDS, or "none" when unset or empty."""
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND="dev", HARNESS_WORLDS=declared or "")
+        out = subprocess.run([sys.executable, "-c", RECORD_PROBE, json.dumps(K.make_world(family="dev"))],
+                             env=env, capture_output=True, text=True, check=False, timeout=120)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 4, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, sys\nimport numpy as n...(most recent call last):\n  File "<string>", line 4, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:130: AssertionError
+___________ test_a_train_view_is_refused_on_sealed_worlds[test-test] ___________
+
+family = 'test', declared = 'test'
+
+    @pytest.mark.parametrize("family,declared", [("test", "test"), ("shift", "shift"), ("variant", "shift")])
+    def test_a_train_view_is_refused_on_sealed_worlds(family, declared):
+        """14.5 in env_spec 1.3.2 (D-0134): train=True raises PermissionError at reset on test, shift and
+        variant worlds, which load here because the run is official and declares their family; an
+        evaluation view on the same world resets."""
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND="official", HARNESS_WORLDS=declared)
+        out = subprocess.run([sys.executable, "-c", VIEW_PROBE, json.dumps(_world(family))],
+                             env=env, capture_output=True, text=True, check=False, timeout=120)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, sys\nimport storegym\n...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:158: AssertionError
+__________ test_a_train_view_is_refused_on_sealed_worlds[shift-shift] __________
+
+family = 'shift', declared = 'shift'
+
+    @pytest.mark.parametrize("family,declared", [("test", "test"), ("shift", "shift"), ("variant", "shift")])
+    def test_a_train_view_is_refused_on_sealed_worlds(family, declared):
+        """14.5 in env_spec 1.3.2 (D-0134): train=True raises PermissionError at reset on test, shift and
+        variant worlds, which load here because the run is official and declares their family; an
+        evaluation view on the same world resets."""
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND="official", HARNESS_WORLDS=declared)
+        out = subprocess.run([sys.executable, "-c", VIEW_PROBE, json.dumps(_world(family))],
+                             env=env, capture_output=True, text=True, check=False, timeout=120)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, sys\nimport storegym\n...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:158: AssertionError
+_________ test_a_train_view_is_refused_on_sealed_worlds[variant-shift] _________
+
+family = 'variant', declared = 'shift'
+
+    @pytest.mark.parametrize("family,declared", [("test", "test"), ("shift", "shift"), ("variant", "shift")])
+    def test_a_train_view_is_refused_on_sealed_worlds(family, declared):
+        """14.5 in env_spec 1.3.2 (D-0134): train=True raises PermissionError at reset on test, shift and
+        variant worlds, which load here because the run is official and declares their family; an
+        evaluation view on the same world resets."""
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND="official", HARNESS_WORLDS=declared)
+        out = subprocess.run([sys.executable, "-c", VIEW_PROBE, json.dumps(_world(family))],
+                             env=env, capture_output=True, text=True, check=False, timeout=120)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 3, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, sys\nimport storegym\n...(most recent call last):\n  File "<string>", line 3, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_seal.py:158: AssertionError
+_ test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer _
+
+    def test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer():
+        """Item 25: at k_i = k_min, lambda = 10^4 and the top shock cell, the draw returns a finite integer
+        within the test's timeout. Run in a child process, so a draw that hangs fails the test instead of
+        hanging the suite. Both draws are at the top cell: the prehistory day's and day 0's."""
+        w = _world([1e4], [K_MIN], [0.0], w=1, t=1)
+        try:
+            out = subprocess.run([sys.executable, "-c", CHILD, json.dumps(w)], capture_output=True, text=True,
+                                 check=False, timeout=TIMEOUT)
+        except subprocess.TimeoutExpired:
+            pytest.fail(f"the draw at k_min, lambda 1e4 and the top cell did not finish in {TIMEOUT} s")
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 10, in <module>
+E         ModuleNotFoundError: No module named 'storegym'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/hari/Desktop/retail-sim/.venv/bin/python', '-c', '\nimport json, sys, time\nimport nump...most recent call last):\n  File "<string>", line 10, in <module>\nModuleNotFoundError: No module named \'storegym\'\n').returncode
+
+tests/sim/test_shock_tail.py:125: AssertionError
+=========================== short test summary info ============================
+FAILED tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[test]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[smoke-train]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[smoke-dev]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[smoke-test]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[smoke-shift]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[smoke-None]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[dev-train]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[dev-dev] - ...
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[dev-test]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[dev-shift]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[dev-None]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[tune-train]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[tune-dev]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[tune-test]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[tune-shift]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[tune-None]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[official-train]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[official-dev]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[official-test]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[official-shift]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[official-None]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[analysis-train]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[analysis-dev]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[analysis-test]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[analysis-shift]
+FAILED tests/sim/test_seal.py::test_loader_follows_the_seal_table[analysis-None]
+FAILED tests/sim/test_seal.py::test_a_scratch_run_outside_the_harness_cannot_load_sealed_worlds[test]
+FAILED tests/sim/test_seal.py::test_a_scratch_run_outside_the_harness_cannot_load_sealed_worlds[shift]
+FAILED tests/sim/test_seal.py::test_a_scratch_run_outside_the_harness_cannot_load_sealed_worlds[variant]
+FAILED tests/sim/test_seal.py::test_a_scratch_run_can_load_train_dev_and_small_worlds[train]
+FAILED tests/sim/test_seal.py::test_a_scratch_run_can_load_train_dev_and_small_worlds[dev]
+FAILED tests/sim/test_seal.py::test_a_scratch_run_can_load_train_dev_and_small_worlds[small]
+FAILED tests/sim/test_seal.py::test_the_process_cannot_change_what_the_loader_reads[test-official-test]
+FAILED tests/sim/test_seal.py::test_the_process_cannot_change_what_the_loader_reads[shift-official-shift]
+FAILED tests/sim/test_seal.py::test_shifted_train_world_loads_under_train_and_records_its_factor
+FAILED tests/sim/test_seal.py::test_record_carries_the_declared_and_loaded_family[train]
+FAILED tests/sim/test_seal.py::test_record_carries_the_declared_and_loaded_family[dev]
+FAILED tests/sim/test_seal.py::test_record_carries_the_declared_and_loaded_family[None]
+FAILED tests/sim/test_seal.py::test_a_train_view_is_refused_on_sealed_worlds[test-test]
+FAILED tests/sim/test_seal.py::test_a_train_view_is_refused_on_sealed_worlds[shift-shift]
+FAILED tests/sim/test_seal.py::test_a_train_view_is_refused_on_sealed_worlds[variant-shift]
+FAILED tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer
+42 failed, 263 passed in 22.95s

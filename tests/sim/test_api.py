@@ -39,7 +39,8 @@ def test_spaces_match_the_spec():
     a = env.action_space
     assert isinstance(a, gym.spaces.Dict) and set(a.spaces) == {"price", "order"}
     assert isinstance(a["price"], gym.spaces.MultiDiscrete) and list(a["price"].nvec) == [8] * 4
-    assert isinstance(a["order"], gym.spaces.MultiDiscrete) and list(a["order"].nvec) == [65] * 4
+    # Q_max + 1 levels; the kit's Q_max is K.Q_KIT, not P07's 64 (T2.3a, simkit's header)
+    assert isinstance(a["order"], gym.spaces.MultiDiscrete) and list(a["order"].nvec) == [w["q_max"] + 1] * 4
     o = env.observation_space
     assert isinstance(o, gym.spaces.Dict) and set(o.spaces) == K.OBS_FIELDS
     n, A, P, H, F, e_cat = 4, w["age_bins"], w["pipeline_bins"], w["H"], w["F"], 2
@@ -133,7 +134,7 @@ def test_reset_to_a_world_of_other_shapes_is_refused():
     {"price": [8, 5, 5], "order": [0, 0, 0]},
     {"price": [-1, 5, 5], "order": [0, 0, 0]},
     {"price": [5, 5, 5], "order": [-1, 0, 0]},
-    {"price": [5, 5, 5], "order": [65, 0, 0]},
+    {"price": [5, 5, 5], "order": [K.Q_KIT + 1, 0, 0]},  # one above the kit's Q_max (T2.3a)
     {"price": [5, 5], "order": [0, 0]},
     {"price": [5, 5, 5]},
 ])

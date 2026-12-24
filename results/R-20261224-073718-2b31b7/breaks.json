@@ -1,0 +1,2149 @@
+[
+ {
+  "base": "checkout",
+  "exit": 0,
+  "failed": [],
+  "messages": {},
+  "summary": "67 passed in 3.51s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/base/src/storegym/__init__.py"
+ },
+ {
+  "name": "bare-json-refused",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_one_json_object_alone_is_read"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_one_json_object_alone_is_read"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+   "tests/sim/test_text_reply.py::test_a_grid_price_outside_the_allowed_range_is_passed_on_and_the_view_clips_it",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own",
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+   "tests/sim/test_text_reply.py::test_notes_are_returned_as_given_when_a_string_else_empty",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read",
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable",
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+   "tests/sim/test_text_reply.py::test_a_grid_price_outside_the_allowed_range_is_passed_on_and_the_view_clips_it",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own",
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+   "tests/sim/test_text_reply.py::test_notes_are_returned_as_given_when_a_string_else_empty",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read",
+   "tests/sim/test_text_reply.py::test_one_json_object_alone_is_read",
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable",
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only": "AssertionError: \"2.49e0\"",
+   "tests/sim/test_text_reply.py::test_a_grid_price_outside_the_allowed_range_is_passed_on_and_the_view_clips_it": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "AssertionError: 1e99999999999999",
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list": "AssertionError: 0",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own": "AssertionError: {\"skus\": {}, \"notes\": \"n\"}",
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip": "AssertionError: ['12', '13', '1000000000000000000000000000000']",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field": "AssertionError: (0, {'price': '0.01', 'order': 1})",
+   "tests/sim/test_text_reply.py::test_notes_are_returned_as_given_when_a_string_else_empty": "AssertionError: S02 low; \"quoted\"",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read": "AssertionError: 999999999999",
+   "tests/sim/test_text_reply.py::test_one_json_object_alone_is_read": "AssertionError: {\"skus\": {\"S01\": {\"price\": \"2.24\", \"order\": 1}, \"S02\": {\"price\": \"5.00\", \"order\": 2}, \"S03\": {\"price\": \"1.09\", \"order\": 3}}, \"notes\": \"n\"}",
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable": "AssertionError: 3",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable": "AssertionError: (0, 0, '\"1.25\"')",
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads": "AssertionError: {\"skus\": {\"S01\": {\"price\": \"1.99\", \"order\": 2}}, \"notes\": \"keep it\"}"
+  },
+  "summary": "15 failed, 52 passed in 3.98s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/bare-json-refused/src/storegym/__init__.py"
+ },
+ {
+  "name": "whitespace-around-json-refused",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_one_json_object_alone_is_read"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_one_json_object_alone_is_read"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_one_json_object_alone_is_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_one_json_object_alone_is_read": "AssertionError: "
+  },
+  "summary": "1 failed, 66 passed in 3.83s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/whitespace-around-json-refused/src/storegym/__init__.py"
+ },
+ {
+  "name": "fence-refused",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_one_json_object_inside_one_code_fence_is_read"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_one_json_object_inside_one_code_fence_is_read"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence",
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own",
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence",
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own",
+   "tests/sim/test_text_reply.py::test_one_json_object_inside_one_code_fence_is_read",
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence": "AssertionError: '```JSON\\n{\"sk'",
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read": "AssertionError: '```python\\n{\"'",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own": "AssertionError: ```json",
+   "tests/sim/test_text_reply.py::test_one_json_object_inside_one_code_fence_is_read": "AssertionError: ```",
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads": "AssertionError: ```"
+  },
+  "summary": "5 failed, 62 passed in 3.85s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/fence-refused/src/storegym/__init__.py"
+ },
+ {
+  "name": "fence-marked-json-refused",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_one_json_object_inside_one_code_fence_is_read"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_one_json_object_inside_one_code_fence_is_read"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence",
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence",
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own",
+   "tests/sim/test_text_reply.py::test_one_json_object_inside_one_code_fence_is_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence": "AssertionError: '```JSON\\n{\"sk'",
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read": "AssertionError: '```python\\n{\"'",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own": "AssertionError: ```json",
+   "tests/sim/test_text_reply.py::test_one_json_object_inside_one_code_fence_is_read": "AssertionError: ```json"
+  },
+  "summary": "4 failed, 63 passed in 3.85s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/fence-marked-json-refused/src/storegym/__init__.py"
+ },
+ {
+  "name": "first-object-found-anywhere",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed",
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed": "AssertionError: Here is my reply: {\"skus\": {\"S01\": {\"price\": \"2.24\", \"order\"",
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused": "AssertionError: '~~~\\n{\"skus\":''\"n\"}\\n~~~'"
+  },
+  "summary": "2 failed, 65 passed in 3.68s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/first-object-found-anywhere/src/storegym/__init__.py"
+ },
+ {
+  "name": "fence-found-anywhere",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed",
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed": "AssertionError: Sure.",
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused": "AssertionError: '````json\\n{\"s''n\"}\\n````'"
+  },
+  "summary": "2 failed, 65 passed in 3.72s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/fence-found-anywhere/src/storegym/__init__.py"
+ },
+ {
+  "name": "skus-not-checked-for-an-object",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed": "AttributeError: 'list' object has no attribute 'get'"
+  },
+  "summary": "1 failed, 66 passed in 3.68s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/skus-not-checked-for-an-object/src/storegym/__init__.py"
+ },
+ {
+  "name": "unusable-flags-start-clear",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read",
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable",
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own",
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read",
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable",
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only": "AssertionError: \"2.49e0\"",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "AssertionError: -1e9999999999999",
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable": "AssertionError: {\"skus\": {\"S01\": {\"price\": \"2.24\", \"order\": 1}, \"S02\": {\"price\": \"5.00\", \"order\"",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own": "AssertionError: {\"skus\": {}, \"notes\": \"n\"}",
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field": "AssertionError: (0, {'price': '0.01', 'order': 1})",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read": "AssertionError: 999999999999",
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored": "AssertionError: S1",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable": "AssertionError: 3.0000000000000000001",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable": "AssertionError: \"2.50\"",
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused": "AssertionError: '~~~\\n{\"skus\":''\"n\"}\\n~~~'"
+  },
+  "summary": "12 failed, 55 passed in 3.76s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/unusable-flags-start-clear/src/storegym/__init__.py"
+ },
+ {
+  "name": "repeated-key-last-wins",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable",
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable",
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable",
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable": "AssertionError: {\"skus\": {\"S01\": {\"price\": \"2.24\", \"order\": 1}, \"S02\": {\"price\": \"5.00\", \"order\"",
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads": "assert not True"
+  },
+  "summary": "2 failed, 65 passed in 3.47s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/repeated-key-last-wins/src/storegym/__init__.py"
+ },
+ {
+  "name": "repeated-key-checked-only-in-sku-entries",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable",
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable": "AssertionError: {\"skus\": {\"S01\": {\"price\": \"2.24\", \"order\": 1}, \"S02\": {\"price\": \"5.00\", \"order\"",
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads": "assert not True"
+  },
+  "summary": "2 failed, 65 passed in 3.44s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/repeated-key-checked-only-in-sku-entries/src/storegym/__init__.py"
+ },
+ {
+  "name": "json-numbers-through-float",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "AssertionError: 1e-9999999999999",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable": "AssertionError: 3.0000000000000000001",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable": "AssertionError: 2.4900000000000000001"
+  },
+  "summary": "3 failed, 64 passed in 3.48s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/json-numbers-through-float/src/storegym/__init__.py"
+ },
+ {
+  "name": "strings-through-float",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable": "AssertionError: \"3.0000000000000000001\"",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable": "AssertionError: \"2.4900000000000000001\""
+  },
+  "summary": "2 failed, 65 passed in 3.43s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/strings-through-float/src/storegym/__init__.py"
+ },
+ {
+  "name": "price-rounded-to-the-cent",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "decimal.InvalidOperation: [<class 'decimal.InvalidOperation'>]",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read": "decimal.InvalidOperation: [<class 'decimal.InvalidOperation'>]",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable": "AssertionError: \"2.491\""
+  },
+  "summary": "3 failed, 64 passed in 3.56s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/price-rounded-to-the-cent/src/storegym/__init__.py"
+ },
+ {
+  "name": "off-grid-price-snapped-to-the-nearest-level",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "decimal.Overflow: [<class 'decimal.Overflow'>]",
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list": "AssertionError: (1, 0, [0, 1, 2, 3, 4, 5, ...], np.int64(0))",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field": "AssertionError: (0, {'price': '0.01', 'order': 1})",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read": "AssertionError: 999999999999",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable": "AssertionError: \"2.50\""
+  },
+  "summary": "6 failed, 61 passed in 3.72s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/off-grid-price-snapped-to-the-nearest-level/src/storegym/__init__.py"
+ },
+ {
+  "name": "exponent-strings-accepted",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only": "AssertionError: \"2.49e0\""
+  },
+  "summary": "1 failed, 66 passed in 3.61s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/exponent-strings-accepted/src/storegym/__init__.py"
+ },
+ {
+  "name": "booleans-read-as-numbers",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable": "AssertionError: true"
+  },
+  "summary": "1 failed, 66 passed in 3.61s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/booleans-read-as-numbers/src/storegym/__init__.py"
+ },
+ {
+  "name": "negative-orders-accepted",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "MemoryError",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back": "AssertionError: {'price': array([3, 4, 6]), 'order': array([  0,   0, -99])}",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable": "AssertionError: {'price': array([4, 5, 6]), 'order': array([ 1, -1,  3])}"
+  },
+  "summary": "3 failed, 64 passed in 4.19s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/negative-orders-accepted/src/storegym/__init__.py"
+ },
+ {
+  "name": "fractional-orders-floored",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "AssertionError: 1e-9999999999999",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field": "AssertionError: (0, {'price': '2.24', 'order': 2.5})",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable": "AssertionError: 3.0000000000000000001"
+  },
+  "summary": "4 failed, 63 passed in 4.20s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/fractional-orders-floored/src/storegym/__init__.py"
+ },
+ {
+  "name": "ties-to-the-lowest-level",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list": "AssertionError: (1, 0, [0, 1, 2, 3, 4, 5, ...], np.int64(0))"
+  },
+  "summary": "1 failed, 66 passed in 4.20s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/ties-to-the-lowest-level/src/storegym/__init__.py"
+ },
+ {
+  "name": "ties-to-the-highest-level",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list": "AssertionError: (1, 0, [0, 1, 2, 3, 4, 5, ...], np.int64(7))"
+  },
+  "summary": "1 failed, 66 passed in 4.34s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/ties-to-the-highest-level/src/storegym/__init__.py"
+ },
+ {
+  "name": "ties-unusable",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list": "AssertionError: 0"
+  },
+  "summary": "1 failed, 66 passed in 4.09s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/ties-unusable/src/storegym/__init__.py"
+ },
+ {
+  "name": "outside-range-unusable",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_a_grid_price_outside_the_allowed_range_is_passed_on_and_the_view_clips_it"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_a_grid_price_outside_the_allowed_range_is_passed_on_and_the_view_clips_it"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_grid_price_outside_the_allowed_range_is_passed_on_and_the_view_clips_it",
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_grid_price_outside_the_allowed_range_is_passed_on_and_the_view_clips_it": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list": "AssertionError: 0"
+  },
+  "summary": "2 failed, 65 passed in 3.99s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/outside-range-unusable/src/storegym/__init__.py"
+ },
+ {
+  "name": "orders-above-q_max-unusable",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "AssertionError: 1e99999999999999",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip": "AssertionError: ['12', '13', '1000000000000000000000000000000']",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read": "AssertionError: 999999999999"
+  },
+  "summary": "4 failed, 63 passed in 4.11s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/orders-above-q_max-unusable/src/storegym/__init__.py"
+ },
+ {
+  "name": "set-down-not-flagged",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "AssertionError: 1e99999999999999",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip": "AssertionError: ['12', '13', '1000000000000000000000000000000']",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read": "AssertionError: 999999999999"
+  },
+  "summary": "4 failed, 63 passed in 4.07s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/set-down-not-flagged/src/storegym/__init__.py"
+ },
+ {
+  "name": "set-down-off-by-one",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip": "AssertionError: ['12', '13', '1000000000000000000000000000000']"
+  },
+  "summary": "1 failed, 66 passed in 3.88s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/set-down-off-by-one/src/storegym/__init__.py"
+ },
+ {
+  "name": "q_max-fixed-at-64",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "AssertionError: 1e99999999999999",
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip": "AssertionError: {'price': array([4, 5, 6]), 'order': array([12, 13, 64])}",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read": "AssertionError: 999999999999"
+  },
+  "summary": "3 failed, 64 passed in 3.87s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/q_max-fixed-at-64/src/storegym/__init__.py"
+ },
+ {
+  "name": "set-down-cleared-on-fallback",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back": "AssertionError: "
+  },
+  "summary": "1 failed, 66 passed in 3.83s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/set-down-cleared-on-fallback/src/storegym/__init__.py"
+ },
+ {
+  "name": "fallback-to-list",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+   "tests/sim/test_text_reply.py::test_fallback_action_keeps_yesterdays_charged_level_and_orders_nothing",
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+   "tests/sim/test_text_reply.py::test_fallback_action_keeps_yesterdays_charged_level_and_orders_nothing",
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read",
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable",
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own",
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+   "tests/sim/test_text_reply.py::test_fallback_action_keeps_yesterdays_charged_level_and_orders_nothing",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read",
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable",
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only": "AssertionError: \"2.49e0\"",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "AssertionError: -1e9999999999999",
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable": "AssertionError: {\"skus\": {\"S01\": {\"price\": \"2.24\", \"order\": 1}, \"S02\": {\"price\": \"5.00\", \"order\"",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own": "AssertionError: {\"skus\": {}, \"notes\": \"n\"}",
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field": "AssertionError: (0, {'price': '0.01', 'order': 1})",
+   "tests/sim/test_text_reply.py::test_fallback_action_keeps_yesterdays_charged_level_and_orders_nothing": "AssertionError: 1",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read": "AssertionError: 999999999999",
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored": "AssertionError: S1",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable": "AssertionError: 3.0000000000000000001",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable": "AssertionError: \"2.50\"",
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused": "AssertionError: '~~~\\n{\"skus\":''\"n\"}\\n~~~'"
+  },
+  "summary": "13 failed, 54 passed in 4.77s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/fallback-to-list/src/storegym/__init__.py"
+ },
+ {
+  "name": "fallback-reads-the-oldest-day",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+   "tests/sim/test_text_reply.py::test_fallback_action_keeps_yesterdays_charged_level_and_orders_nothing",
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+   "tests/sim/test_text_reply.py::test_fallback_action_keeps_yesterdays_charged_level_and_orders_nothing",
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read",
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable",
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own",
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+   "tests/sim/test_text_reply.py::test_fallback_action_keeps_yesterdays_charged_level_and_orders_nothing",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read",
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable",
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only": "AssertionError: \"2.49e0\"",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "AssertionError: -1e9999999999999",
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable": "AssertionError: {\"skus\": {\"S01\": {\"price\": \"2.24\", \"order\": 1}, \"S02\": {\"price\": \"5.00\", \"order\"",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own": "AssertionError: {\"skus\": {}, \"notes\": \"n\"}",
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field": "AssertionError: (0, {'price': '0.01', 'order': 1})",
+   "tests/sim/test_text_reply.py::test_fallback_action_keeps_yesterdays_charged_level_and_orders_nothing": "AssertionError: 1",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read": "AssertionError: 999999999999",
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored": "AssertionError: S1",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable": "AssertionError: 3.0000000000000000001",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable": "AssertionError: \"2.50\"",
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused": "AssertionError: '~~~\\n{\"skus\":''\"n\"}\\n~~~'"
+  },
+  "summary": "13 failed, 54 passed in 5.36s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/fallback-reads-the-oldest-day/src/storegym/__init__.py"
+ },
+ {
+  "name": "fallback-keeps-the-good-order",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only": "AssertionError: \"2.49e0\"",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "AssertionError: 1e99999999999999",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field": "AssertionError: (0, {'price': '0.01', 'order': 1})",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read": "AssertionError: 999999999999",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable": "AssertionError: \"2.50\""
+  },
+  "summary": "6 failed, 61 passed in 3.52s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/fallback-keeps-the-good-order/src/storegym/__init__.py"
+ },
+ {
+  "name": "fallback-keeps-the-good-price",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only": "AssertionError: \"3e0\"",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "AssertionError: -1e9999999999999",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field": "AssertionError: (0, {'price': '2.24', 'order': 2.5})",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable": "AssertionError: 3.0000000000000000001"
+  },
+  "summary": "5 failed, 62 passed in 3.52s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/fallback-keeps-the-good-price/src/storegym/__init__.py"
+ },
+ {
+  "name": "fallback-only-when-both-unusable",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only": "AssertionError: \"2.49e0\"",
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "AssertionError: -1e9999999999999",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back": "AssertionError: ",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field": "AssertionError: (0, {'price': '0.01', 'order': 1})",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read": "AssertionError: 999999999999",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable": "AssertionError: 3.0000000000000000001",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable": "AssertionError: \"2.50\""
+  },
+  "summary": "7 failed, 60 passed in 4.29s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/fallback-only-when-both-unusable/src/storegym/__init__.py"
+ },
+ {
+  "name": "labels-case-insensitive",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored": "AssertionError: "
+  },
+  "summary": "1 failed, 66 passed in 3.64s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/labels-case-insensitive/src/storegym/__init__.py"
+ },
+ {
+  "name": "labels-read-as-numbers",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored": "AssertionError: "
+  },
+  "summary": "1 failed, 66 passed in 3.61s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/labels-read-as-numbers/src/storegym/__init__.py"
+ },
+ {
+  "name": "notes-kept-when-not-a-string",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_notes_are_returned_as_given_when_a_string_else_empty"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_notes_are_returned_as_given_when_a_string_else_empty"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_notes_are_returned_as_given_when_a_string_else_empty"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_notes_are_returned_as_given_when_a_string_else_empty": "AssertionError: 5"
+  },
+  "summary": "1 failed, 66 passed in 3.60s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/notes-kept-when-not-a-string/src/storegym/__init__.py"
+ },
+ {
+  "name": "rules-state-q_max",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_rules_text_states_no_number_but_its_step_numbers_and_the_flag_values"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_rules_text_states_no_number_but_its_step_numbers_and_the_flag_values"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_rules_text_states_no_number_but_its_step_numbers_and_the_flag_values"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_rules_text_states_no_number_but_its_step_numbers_and_the_flag_values": "AssertionError: ['0', '1', '64']"
+  },
+  "summary": "1 failed, 66 passed in 3.58s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/rules-state-q_max/src/storegym/__init__.py"
+ },
+ {
+  "name": "rules-state-episode-length",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_rules_text_states_no_number_but_its_step_numbers_and_the_flag_values",
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_rules_text_states_no_number_but_its_step_numbers_and_the_flag_values",
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient",
+   "tests/sim/test_text_reply.py::test_rules_text_states_no_number_but_its_step_numbers_and_the_flag_values"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient": "AssertionError: ['episode']",
+   "tests/sim/test_text_reply.py::test_rules_text_states_no_number_but_its_step_numbers_and_the_flag_values": "AssertionError: ['0', '1', '180']"
+  },
+  "summary": "2 failed, 65 passed in 3.45s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/rules-state-episode-length/src/storegym/__init__.py"
+ },
+ {
+  "name": "rules-state-holding-rate",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_rules_text_states_no_number_but_its_step_numbers_and_the_flag_values"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_rules_text_states_no_number_but_its_step_numbers_and_the_flag_values"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_rules_text_states_no_number_but_its_step_numbers_and_the_flag_values"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_rules_text_states_no_number_but_its_step_numbers_and_the_flag_values": "AssertionError: ['0', '0.25', '1']"
+  },
+  "summary": "1 failed, 66 passed in 3.44s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/rules-state-holding-rate/src/storegym/__init__.py"
+ },
+ {
+  "name": "rules-name-the-chain",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient": "AssertionError: ['Walmart', 'California']"
+  },
+  "summary": "1 failed, 66 passed in 3.50s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/rules-name-the-chain/src/storegym/__init__.py"
+ },
+ {
+  "name": "rules-state-the-demand-model",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient": "AssertionError: ['elastic']"
+  },
+  "summary": "1 failed, 66 passed in 3.46s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/rules-state-the-demand-model/src/storegym/__init__.py"
+ },
+ {
+  "name": "rules-hint-at-shift-worlds",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient": "AssertionError: ['shift']"
+  },
+  "summary": "1 failed, 66 passed in 3.55s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/rules-hint-at-shift-worlds/src/storegym/__init__.py"
+ },
+ {
+  "name": "rules-wrong-weekday",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_the_rules_texts_held_weekday_is_the_one_the_simulator_holds_to"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_the_rules_texts_held_weekday_is_the_one_the_simulator_holds_to"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_the_rules_texts_held_weekday_is_the_one_the_simulator_holds_to"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_the_rules_texts_held_weekday_is_the_one_the_simulator_holds_to": "AssertionError: ([1, 8, 15], ['Sunday'])"
+  },
+  "summary": "1 failed, 66 passed in 3.58s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/rules-wrong-weekday/src/storegym/__init__.py"
+ },
+ {
+  "name": "rules-template-renamed",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads": "assert 0 == 1"
+  },
+  "summary": "1 failed, 66 passed in 3.67s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/rules-template-renamed/src/storegym/__init__.py"
+ },
+ {
+  "name": "tokens-count-characters",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text": "AssertionError: '\\x80\u0800'",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors": "AssertionError: ('\u00e9\u00e9\u00e9\u00e9\u00e9', 2, 3)"
+  },
+  "summary": "2 failed, 65 passed in 3.84s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/tokens-count-characters/src/storegym/__init__.py"
+ },
+ {
+  "name": "tokens-floor",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text": "AssertionError: '\\x80\u0800'",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors": "assert 797 == 798"
+  },
+  "summary": "2 failed, 65 passed in 3.97s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/tokens-floor/src/storegym/__init__.py"
+ },
+ {
+  "name": "tokens-pieces-only",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text": "AssertionError: '\\x80\u0800'",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors": "assert 770 == 798"
+  },
+  "summary": "2 failed, 65 passed in 4.03s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/tokens-pieces-only/src/storegym/__init__.py"
+ },
+ {
+  "name": "tokens-bytes-only",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text": "AssertionError: '0000'",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors": "AssertionError: assert 8105 == 20023"
+  },
+  "summary": "2 failed, 65 passed in 4.10s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/tokens-bytes-only/src/storegym/__init__.py"
+ },
+ {
+  "name": "tokens-three-bytes",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text": "AssertionError: '\ud800\udc00'",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors": "assert 1063 == 798"
+  },
+  "summary": "2 failed, 65 passed in 4.20s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/tokens-three-bytes/src/storegym/__init__.py"
+ },
+ {
+  "name": "digits-unbounded",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text": "AssertionError: '0000'",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors": "AssertionError: ('12345 67', 3, 4)"
+  },
+  "summary": "2 failed, 65 passed in 4.08s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/digits-unbounded/src/storegym/__init__.py"
+ },
+ {
+  "name": "no-contractions",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors": "AssertionError: (\"he'sok\", 2, 3)"
+  },
+  "summary": "1 failed, 66 passed in 3.93s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/no-contractions/src/storegym/__init__.py"
+ },
+ {
+  "name": "contractions-case-sensitive",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors": "AssertionError: (\"HE'SOK\", 2, 3)"
+  },
+  "summary": "1 failed, 66 passed in 3.88s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/contractions-case-sensitive/src/storegym/__init__.py"
+ },
+ {
+  "name": "pattern-not-ascii",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text": "AssertionError: ':\\x1f'",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors": "AssertionError: ('\\xa0\\xa0!', 3, 2)"
+  },
+  "summary": "2 failed, 65 passed in 4.10s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/pattern-not-ascii/src/storegym/__init__.py"
+ },
+ {
+  "name": "render-not-ascii",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors",
+   "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors",
+   "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors"
+  ],
+  "messages": {
+   "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier": "AssertionError: [0] 1.25 (\u00d70.50), [1] 1.49 (\u00d70.60), [2] 1.74 (\u00d70.70), [3] 1.99 (\u00d70.80), [4] 2.24 (\u00d70.90), [5] 2.49 (\u00d71.00), [6] 2.74 (\u00d71.10), [7] 2.99 (\u00d71.20)",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors": "AssertionError: assert False"
+  },
+  "summary": "2 failed, 65 passed in 3.51s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/render-not-ascii/src/storegym/__init__.py"
+ },
+ {
+  "name": "history-newest-first-both",
+  "must_turn_red": [
+   "tests/sim/test_text_labels.py::test_history_rows_are_the_days_they_name_oldest_first"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_labels.py::test_history_rows_are_the_days_they_name_oldest_first"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_labels.py::test_history_rows_are_the_days_they_name_oldest_first"
+  ],
+  "messages": {
+   "tests/sim/test_text_labels.py::test_history_rows_are_the_days_they_name_oldest_first": "AssertionError: (1, 0, 'sold', 0, [0.0, 4.0, 1.0, 1.0, 0.0, 1.0, ...], 0.0)"
+  },
+  "summary": "1 failed, 66 passed in 3.48s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/history-newest-first-both/src/storegym/__init__.py"
+ },
+ {
+  "name": "history-labels-swapped-both",
+  "must_turn_red": [
+   "tests/sim/test_text_labels.py::test_history_rows_are_the_days_they_name_oldest_first"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_labels.py::test_history_rows_are_the_days_they_name_oldest_first"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_labels.py::test_history_rows_are_the_days_they_name_oldest_first"
+  ],
+  "messages": {
+   "tests/sim/test_text_labels.py::test_history_rows_are_the_days_they_name_oldest_first": "AssertionError: (1, 0, 'sold', 0, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, ...], 0.0)"
+  },
+  "summary": "1 failed, 66 passed in 3.43s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/history-labels-swapped-both/src/storegym/__init__.py"
+ },
+ {
+  "name": "pipeline-offset-0-both",
+  "must_turn_red": [
+   "tests/sim/test_text_labels.py::test_on_order_cells_are_units_by_days_since_ordered"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_labels.py::test_on_order_cells_are_units_by_days_since_ordered"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_labels.py::test_on_order_cells_are_units_by_days_since_ordered"
+  ],
+  "messages": {
+   "tests/sim/test_text_labels.py::test_on_order_cells_are_units_by_days_since_ordered": "AssertionError: (0, 0, {'0': 12.0})"
+  },
+  "summary": "1 failed, 66 passed in 3.44s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/pipeline-offset-0-both/src/storegym/__init__.py"
+ },
+ {
+  "name": "on-hand-age-offset-1-both",
+  "must_turn_red": [
+   "tests/sim/test_text_labels.py::test_on_hand_cells_are_units_by_age_with_age_0_on_arrival"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_labels.py::test_on_hand_cells_are_units_by_age_with_age_0_on_arrival"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_labels.py::test_on_hand_cells_are_units_by_age_with_age_0_on_arrival"
+  ],
+  "messages": {
+   "tests/sim/test_text_labels.py::test_on_hand_cells_are_units_by_age_with_age_0_on_arrival": "AssertionError: (0, 0, {'1': 16.0, '2': 16.0, '3': 8.0})"
+  },
+  "summary": "1 failed, 66 passed in 3.38s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/on-hand-age-offset-1-both/src/storegym/__init__.py"
+ },
+ {
+  "name": "plus-on-the-wrong-bin",
+  "must_turn_red": [
+   "tests/sim/test_text_labels.py::test_on_hand_cells_are_units_by_age_with_age_0_on_arrival"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_labels.py::test_on_hand_cells_are_units_by_age_with_age_0_on_arrival"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_labels.py::test_on_hand_cells_are_units_by_age_with_age_0_on_arrival"
+  ],
+  "messages": {
+   "tests/sim/test_text_labels.py::test_on_hand_cells_are_units_by_age_with_age_0_on_arrival": "AssertionError: (0, 0, {'0': 16.0, '1': 16.0, '2+': 8.0})"
+  },
+  "summary": "1 failed, 66 passed in 3.30s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/plus-on-the-wrong-bin/src/storegym/__init__.py"
+ },
+ {
+  "name": "regime-word-swapped-both",
+  "must_turn_red": [
+   "tests/sim/test_text_labels.py::test_store_terms_are_the_worlds_and_the_regime_word_is_its_own"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_labels.py::test_store_terms_are_the_worlds_and_the_regime_word_is_its_own"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_labels.py::test_store_terms_are_the_worlds_and_the_regime_word_is_its_own"
+  ],
+  "messages": {
+   "tests/sim/test_text_labels.py::test_store_terms_are_the_worlds_and_the_regime_word_is_its_own": "AssertionError: order fee 1.5 per order line; holding cost rate 0.4 of unit cost per year; disposal cost 0.08 of unit cost per written-off unit; pricing regime constrained."
+  },
+  "summary": "1 failed, 66 passed in 3.46s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/regime-word-swapped-both/src/storegym/__init__.py"
+ },
+ {
+  "name": "fee-and-holding-swapped-both",
+  "must_turn_red": [
+   "tests/sim/test_text_labels.py::test_store_terms_are_the_worlds_and_the_regime_word_is_its_own"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_labels.py::test_store_terms_are_the_worlds_and_the_regime_word_is_its_own"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_labels.py::test_store_terms_are_the_worlds_and_the_regime_word_is_its_own"
+  ],
+  "messages": {
+   "tests/sim/test_text_labels.py::test_store_terms_are_the_worlds_and_the_regime_word_is_its_own": "AssertionError: order fee 0.4 per order line; holding cost rate 1.5 of unit cost per year; disposal cost 0.08 of unit cost per written-off unit; pricing regime free."
+  },
+  "summary": "1 failed, 66 passed in 3.43s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/fee-and-holding-swapped-both/src/storegym/__init__.py"
+ },
+ {
+  "name": "sku-labels-shifted-both",
+  "must_turn_red": [
+   "tests/sim/test_text_labels.py::test_each_sku_line_carries_its_own_skus_book_values"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_labels.py::test_each_sku_line_carries_its_own_skus_book_values"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier",
+   "tests/sim/test_text_labels.py::test_history_rows_are_the_days_they_name_oldest_first",
+   "tests/sim/test_text_labels.py::test_on_hand_cells_are_units_by_age_with_age_0_on_arrival",
+   "tests/sim/test_text_labels.py::test_on_order_cells_are_units_by_days_since_ordered",
+   "tests/sim/test_text_wrapper.py::test_labels_date_line_and_no_identity[0]",
+   "tests/sim/test_text_wrapper.py::test_labels_date_line_and_no_identity[1]",
+   "tests/sim/test_text_wrapper.py::test_labels_date_line_and_no_identity[2]"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier",
+   "tests/sim/test_text_labels.py::test_each_sku_line_carries_its_own_skus_book_values",
+   "tests/sim/test_text_labels.py::test_history_rows_are_the_days_they_name_oldest_first",
+   "tests/sim/test_text_labels.py::test_on_hand_cells_are_units_by_age_with_age_0_on_arrival",
+   "tests/sim/test_text_labels.py::test_on_order_cells_are_units_by_days_since_ordered",
+   "tests/sim/test_text_wrapper.py::test_labels_date_line_and_no_identity[0]",
+   "tests/sim/test_text_wrapper.py::test_labels_date_line_and_no_identity[1]",
+   "tests/sim/test_text_wrapper.py::test_labels_date_line_and_no_identity[2]"
+  ],
+  "messages": {
+   "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier": "KeyError: 'S01'",
+   "tests/sim/test_text_labels.py::test_each_sku_line_carries_its_own_skus_book_values": "AssertionError: assert ['S02', 'S03', 'S04', 'S05'] == ['S01', 'S02', 'S03', 'S04']",
+   "tests/sim/test_text_labels.py::test_history_rows_are_the_days_they_name_oldest_first": "KeyError: 'S01'",
+   "tests/sim/test_text_labels.py::test_on_hand_cells_are_units_by_age_with_age_0_on_arrival": "KeyError: 'S01'",
+   "tests/sim/test_text_labels.py::test_on_order_cells_are_units_by_days_since_ordered": "KeyError: 'S01'",
+   "tests/sim/test_text_wrapper.py::test_labels_date_line_and_no_identity[0]": "AssertionError: assert 'S01' in 'Today is Friday, day 185 of the year.\\nCalendar for today and the next 3 days (SNAP 1 means SNAP purchases are allowe... 0 1 0 1 0 0 0 1\\n    price multiplier: 1 1 1 1 1 1 1 1\\n    sold out: 0 0 0 0 0 0 0 0\\n    spoiled: 0 0 0 0 0 0 0 0\\n'",
+   "tests/sim/test_text_wrapper.py::test_labels_date_line_and_no_identity[1]": "AssertionError: assert 'S01' in 'Today is Friday, day 185 of the year.\\nCalendar for today and the next 3 days (SNAP 1 means SNAP purchases are allowe... 0 1 0 1 0 0 0 1\\n    price multiplier: 1 1 1 1 1 1 1 1\\n    sold out: 0 0 0 0 0 0 0 0\\n    spoiled: 0 0 0 0 0 0 0 0\\n'",
+   "tests/sim/test_text_wrapper.py::test_labels_date_line_and_no_identity[2]": "AssertionError: assert 'S01' in 'Today is Friday, day 185 of the year.\\nCalendar for today and the next 3 days (SNAP 1 means SNAP purchases are allowe... 0 1 0 1 0 0 0 1\\n    price multiplier: 1 1 1 1 1 1 1 1\\n    sold out: 0 0 0 0 0 0 0 0\\n    spoiled: 0 0 0 0 0 0 0 0\\n'"
+  },
+  "summary": "8 failed, 59 passed in 3.67s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/sku-labels-shifted-both/src/storegym/__init__.py"
+ },
+ {
+  "name": "lead-and-shelf-swapped-both",
+  "must_turn_red": [
+   "tests/sim/test_text_labels.py::test_each_sku_line_carries_its_own_skus_book_values"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_labels.py::test_each_sku_line_carries_its_own_skus_book_values"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_labels.py::test_each_sku_line_carries_its_own_skus_book_values"
+  ],
+  "messages": {
+   "tests/sim/test_text_labels.py::test_each_sku_line_carries_its_own_skus_book_values": "AssertionError: S01, department 3: list price 2.49, unit cost 1.11, case pack 4 units, lead time 3 days, shelf life 2 days, capacity 69 units."
+  },
+  "summary": "1 failed, 66 passed in 3.49s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/lead-and-shelf-swapped-both/src/storegym/__init__.py"
+ },
+ {
+  "name": "department-offset-both",
+  "must_turn_red": [
+   "tests/sim/test_text_labels.py::test_each_sku_line_carries_its_own_skus_book_values"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_labels.py::test_each_sku_line_carries_its_own_skus_book_values"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_labels.py::test_each_sku_line_carries_its_own_skus_book_values"
+  ],
+  "messages": {
+   "tests/sim/test_text_labels.py::test_each_sku_line_carries_its_own_skus_book_values": "AssertionError: S01, department 4: list price 2.49, unit cost 1.11, case pack 4 units, lead time 2 days, shelf life 3 days, capacity 69 units."
+  },
+  "summary": "1 failed, 66 passed in 3.47s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/department-offset-both/src/storegym/__init__.py"
+ },
+ {
+  "name": "allowed-price-of-the-next-level",
+  "must_turn_red": [
+   "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier"
+  ],
+  "named_not_red": [],
+  "extra_red": [
+   "tests/sim/test_bounds.py::test_prices_round_half_up_in_integer_cents"
+  ],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_bounds.py::test_prices_round_half_up_in_integer_cents",
+   "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier"
+  ],
+  "messages": {
+   "tests/sim/test_bounds.py::test_prices_round_half_up_in_integer_cents": "AssertionError: (2.49, 1.25)",
+   "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier": "AssertionError: (0, '0', '1.49', '0.50')"
+  },
+  "summary": "2 failed, 65 passed in 3.49s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/allowed-price-of-the-next-level/src/storegym/__init__.py"
+ },
+ {
+  "name": "multiplier-of-another-level",
+  "must_turn_red": [
+   "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier"
+  ],
+  "messages": {
+   "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier": "AssertionError: (0, '0', '1.25', '1.20')"
+  },
+  "summary": "1 failed, 66 passed in 3.64s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/multiplier-of-another-level/src/storegym/__init__.py"
+ },
+ {
+  "name": "calendar-offset-both",
+  "must_turn_red": [
+   "tests/sim/test_text_labels.py::test_calendar_lines_name_each_days_weekday_events_and_snap"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_labels.py::test_calendar_lines_name_each_days_weekday_events_and_snap"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_labels.py::test_calendar_lines_name_each_days_weekday_events_and_snap"
+  ],
+  "messages": {
+   "tests/sim/test_text_labels.py::test_calendar_lines_name_each_days_weekday_events_and_snap": "AssertionError: [('1', 'Friday', 'Christmas', '1'), ('2', 'Saturday', 'SuperBowl', '1'), ('3', 'Sunday', 'none', '0'), ('4', 'Monday', 'Christmas', '0')]"
+  },
+  "summary": "1 failed, 66 passed in 3.55s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/calendar-offset-both/src/storegym/__init__.py"
+ },
+ {
+  "name": "calendar-weekday-off-by-one",
+  "must_turn_red": [
+   "tests/sim/test_text_labels.py::test_calendar_lines_name_each_days_weekday_events_and_snap"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_labels.py::test_calendar_lines_name_each_days_weekday_events_and_snap"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_labels.py::test_calendar_lines_name_each_days_weekday_events_and_snap"
+  ],
+  "messages": {
+   "tests/sim/test_text_labels.py::test_calendar_lines_name_each_days_weekday_events_and_snap": "AssertionError: (0, '0', 'Saturday')"
+  },
+  "summary": "1 failed, 66 passed in 3.62s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/calendar-weekday-off-by-one/src/storegym/__init__.py"
+ },
+ {
+  "name": "event-names-reversed-both",
+  "must_turn_red": [
+   "tests/sim/test_text_labels.py::test_calendar_lines_name_each_days_weekday_events_and_snap"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_labels.py::test_calendar_lines_name_each_days_weekday_events_and_snap"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_labels.py::test_calendar_lines_name_each_days_weekday_events_and_snap"
+  ],
+  "messages": {
+   "tests/sim/test_text_labels.py::test_calendar_lines_name_each_days_weekday_events_and_snap": "AssertionError: (0, '0', 'SuperBowl')"
+  },
+  "summary": "1 failed, 66 passed in 3.62s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/event-names-reversed-both/src/storegym/__init__.py"
+ },
+ {
+  "name": "fence-as-before-the-fix",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence",
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence",
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence",
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence": "AssertionError: '```JSON\\n{\"sk'",
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read": "AssertionError: '```python\\n{\"'"
+  },
+  "summary": "2 failed, 65 passed in 4.30s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/fence-as-before-the-fix/src/storegym/__init__.py"
+ },
+ {
+  "name": "fence-info-string-json-only",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read": "AssertionError: '```python\\n{\"'"
+  },
+  "summary": "1 failed, 66 passed in 4.32s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/fence-info-string-json-only/src/storegym/__init__.py"
+ },
+ {
+  "name": "lone-cr-not-a-line-end",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read": "AssertionError: '```json\\r{\"sk'"
+  },
+  "summary": "1 failed, 66 passed in 4.12s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/lone-cr-not-a-line-end/src/storegym/__init__.py"
+ },
+ {
+  "name": "tilde-fence-read",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused": "AssertionError: '~~~\\n{\"skus\":''\"n\"}\\n~~~'"
+  },
+  "summary": "1 failed, 66 passed in 4.26s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/tilde-fence-read/src/storegym/__init__.py"
+ },
+ {
+  "name": "longer-backtick-fence-read",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused": "AssertionError: '````json\\n{\"s''n\"}\\n````'"
+  },
+  "summary": "1 failed, 66 passed in 3.78s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/longer-backtick-fence-read/src/storegym/__init__.py"
+ },
+ {
+  "name": "backtick-in-info-string-read",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused": "AssertionError: '````json\\n{\"s''\"n\"}\\n```'"
+  },
+  "summary": "1 failed, 66 passed in 3.76s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/backtick-in-info-string-read/src/storegym/__init__.py"
+ },
+ {
+  "name": "unclosed-fence-read",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused": "AssertionError: '```json\\n{\"sk''s\": \"n\"}'"
+  },
+  "summary": "1 failed, 66 passed in 3.72s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/unclosed-fence-read/src/storegym/__init__.py"
+ },
+ {
+  "name": "closing-fence-on-the-objects-line-read",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused": "AssertionError: '```json\\n{\"sk'' \"n\"}```'"
+  },
+  "summary": "1 failed, 66 passed in 3.69s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/closing-fence-on-the-objects-line-read/src/storegym/__init__.py"
+ },
+ {
+  "name": "text-after-the-closing-fence-read",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_tilde_longer_unclosed_and_crowded_fences_are_refused": "AssertionError: '```json\\n{\"sk''n\"}\\n````'"
+  },
+  "summary": "1 failed, 66 passed in 4.12s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/text-after-the-closing-fence-read/src/storegym/__init__.py"
+ },
+ {
+  "name": "integers-read-by-int",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read": "AssertionError: 999999999999"
+  },
+  "summary": "1 failed, 66 passed in 4.06s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/integers-read-by-int/src/storegym/__init__.py"
+ },
+ {
+  "name": "long-exponents-not-shortened",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "decimal.InvalidOperation: [<class 'decimal.InvalidOperation'>]"
+  },
+  "summary": "1 failed, 66 passed in 4.09s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/long-exponents-not-shortened/src/storegym/__init__.py"
+ },
+ {
+  "name": "long-exponent-sign-dropped",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "AssertionError: 1e-9999999999999"
+  },
+  "summary": "1 failed, 66 passed in 4.08s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/long-exponent-sign-dropped/src/storegym/__init__.py"
+ },
+ {
+  "name": "exponent-leading-zeros-counted",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "AssertionError: 3e00000000000000"
+  },
+  "summary": "1 failed, 66 passed in 3.44s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/exponent-leading-zeros-counted/src/storegym/__init__.py"
+ },
+ {
+  "name": "long-exponent-shortened-too-far",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "AssertionError: 1e99999999999999"
+  },
+  "summary": "1 failed, 66 passed in 3.43s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/long-exponent-shortened-too-far/src/storegym/__init__.py"
+ },
+ {
+  "name": "empty-skus-unparseable",
+  "must_turn_red": [
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own"
+  ],
+  "caught": true,
+  "named_red": [
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own"
+  ],
+  "named_not_red": [],
+  "extra_red": [],
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own": "AssertionError: {\"skus\": {}, \"notes\": \"n\"}"
+  },
+  "summary": "1 failed, 66 passed in 3.46s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t27a_0b_kytkx/empty-skus-unparseable/src/storegym/__init__.py"
+ }
+]

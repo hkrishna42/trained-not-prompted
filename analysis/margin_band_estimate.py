@@ -37,7 +37,8 @@ def side(x: float) -> str:
 
 
 def main(path: str) -> dict:
-    params = {p["id"]: p for p in json.load(open(path))["parameters"]}
+    with open(path) as f:
+        params = {p["id"]: p for p in json.load(f)["parameters"]}
     band = params["P30"]["default"]
     shares = params["P37"]["default"]
     w_per = shares["short"] + shares["medium"]

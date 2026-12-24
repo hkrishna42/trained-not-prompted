@@ -14,8 +14,8 @@ test-harness-pinned: ## the harness self-tests on the Python ./h runs on (3.12.1
 lint:            ## ruff over the whole repo; protected and vendored paths are excluded in pyproject.toml (D-0001)
 	uv run --locked ruff check .
 
-test:            ## every project test folder; any non-zero pytest exit fails (the exit-5 mapping went with T2.2's tests, D-0004)
-	@uv run --locked pytest -q tests --ignore=tests/harness
+test:            ## a bare pytest: the folders pyproject.toml's testpaths names (D-0224); any non-zero pytest exit fails (the exit-5 mapping went with T2.2's tests, D-0004)
+	@uv run --locked pytest -q
 
 data:            ## fetch M5 with your own Kaggle account (accept the competition rules first; token in ~/.kaggle) and verify it against the manifest (T2.1, D-0150)
 	uvx --from kaggle==2.2.6 kaggle competitions download m5-forecasting-accuracy -p data/raw/m5

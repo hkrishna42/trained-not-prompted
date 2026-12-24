@@ -1,0 +1,18 @@
+{
+ "metrics": {
+  "eval_episode_gpu_hours_estimate": 1.2730297035704554,
+  "s1_seconds_per_step_estimate": 568.6416318716707,
+  "training_usd_left_estimate": 90.51565938289453,
+  "configurations_that_fit_estimate": 3.5554891905325925
+ },
+ "estimate": true,
+ "inputs": [
+  "R-20261224-082525-a376c5",
+  "R-20261224-083200-edebb8",
+  "R-20261224-085055-b69a66"
+ ],
+ "worktree": {
+  "commit": "1f8d45b799d90064245356e5472dd19bc9b2ac79",
+  "dirty": false
+ }
+}
