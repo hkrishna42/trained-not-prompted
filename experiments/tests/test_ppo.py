@@ -453,3 +453,45 @@ def test_a_checkpoint_pickles(tmp_path):
     o = obs_of(world())
     a, b = P.Policy(back).act(o), P.Policy(ck).act(o)
     assert all(np.array_equal(a[k], b[k]) for k in ("price", "order"))
+
+
+def test_sigterm_leaves_no_child_writing_to_the_run(tmp_path):
+    """A run stopped by SIGTERM must take its pool workers and multiprocessing's resource tracker with it
+    before it exits, so nothing writes to the run folder after the wrapper has hashed it
+    (R-20261224-203022-bdb987). The oracle is stubbed so the script reaches its pool in seconds."""
+    import os
+    import signal
+    import subprocess
+    import time
+    code = ("from experiments.ppo import crosscheck as X\n"
+            "X.oracle_profit = lambda w, s: (1e9, {'restricted_skus': 0})\n"
+            "X.main(['--budget', '40960', '--workers', '2', '--impls', 'single', '--seeds', '300', '301'])\n")
+    env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")} | {
+        "HARNESS_RUN_DIR": str(tmp_path), "OMP_NUM_THREADS": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+    log = tmp_path / "stdout.log"
+    with open(log, "w") as out:
+        proc = subprocess.Popen([sys.executable, "-c", code], cwd=ROOT, env=env, stdout=out, stderr=subprocess.STDOUT)
+    try:
+        kids, t0 = [], time.time()
+        while len(kids) < 3 and time.time() - t0 < 120:   # two workers and the resource tracker
+            time.sleep(0.2)
+            kids = subprocess.run(["pgrep", "-P", str(proc.pid)], check=False, capture_output=True,
+                                  text=True).stdout.split()
+        assert len(kids) >= 3, f"the pool never started: {log.read_text()[-500:]}"
+        proc.send_signal(signal.SIGTERM)
+        assert proc.wait(timeout=30) == 143
+        size, alive = log.stat().st_size, [int(k) for k in kids]
+        for _ in range(50):
+            alive = [k for k in alive if subprocess.run(["kill", "-0", str(k)], check=False,
+                                                        capture_output=True).returncode == 0]
+            if not alive:
+                break
+            time.sleep(0.1)
+        assert alive == [], f"children alive after the parent exited: {alive}"
+        time.sleep(1)
+        assert log.stat().st_size == size, log.read_text()[-500:]
+    finally:                                     # a failing run must not leave orphans training on
+        if proc.poll() is None:
+            proc.kill()
+        for k in kids:
+            subprocess.run(["kill", "-9", str(k)], check=False, capture_output=True)

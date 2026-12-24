@@ -10,7 +10,8 @@ hyperparameters and the same budget in store-days on an env_spec 14.6 small conf
 60-day episodes, 10 training seeds each. Each seed's metric is its final checkpoint's mean NS over 20
 evaluation episodes, anchored by naive (protocol 4.5) and the exactly solved model-oracle (T3.3,
 budget 0: no restriction). They agree if the Welch two-sided 90% interval for the difference in mean
-final NS lies inside (-delta, delta), delta = 0.05 (TOST at 0.05). Seeds, world and budget: D-records.
+final NS lies inside (-delta, delta), delta = 0.05 (TOST at 0.05). World and anchors: D-0218; seeds, budget
+rule and evaluator: D-0219.
 
 Outputs in $HARNESS_RUN_DIR: result.json (the rule's numbers, the anchors, versions), curves.csv (every
 seed's 20 checkpoints), episodes.jsonl (every final-checkpoint episode with protocol 5.1's four counts).
@@ -22,6 +23,7 @@ import json
 import multiprocessing as mp
 import os
 import platform
+import signal
 import sys
 import time
 from pathlib import Path
@@ -184,8 +186,12 @@ def main(argv=None):
     p.add_argument("--workers", type=int, default=10)
     p.add_argument("--seeds", type=int, nargs="*", help="pilot only: override the training seeds")
     p.add_argument("--impls", nargs="+", default=["single", "sb3"], choices=["single", "sb3"],
-                   help="pilot only: the budget pilot trains the single-file PPO alone (D-record)")
+                   help="pilot only: the budget pilot trains the single-file PPO alone (D-0219)")
     a = p.parse_args(argv)
+    # SIGTERM would end Python at once, leaving the pool's workers and the resource tracker alive and holding
+    # the run's stdout.log (R-20261224-203022-bdb987). As an exception it closes the Pool block first, which
+    # terminates them. SIGKILL still cannot be caught: never stop a run that way.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     run_dir = os.environ.get("HARNESS_RUN_DIR")
     if not run_dir:
         sys.exit("HARNESS_RUN_DIR is unset: run under ./h run exec (lab-runs)")

@@ -278,7 +278,7 @@ def dists(logits, levels):
 def mode(logits, levels):
     """The deterministic action of 4.3: each categorical's argmax over the network's raw outputs. decode()
     maps several raw outputs to one executed action (indices below lo, levels at or below the stock), so
-    this is not always the most likely executed action; the arm plays the raw mode (D-record)."""
+    this is not always the most likely executed action; the arm plays the raw mode (D-0225)."""
     return tuple(x.argmax(dim=-1).numpy() for x in split(logits.detach(), levels))
 
 
