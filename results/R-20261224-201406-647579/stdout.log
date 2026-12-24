@@ -1,0 +1,16 @@
+{
+ "mean_final_ns_single": 0.7678634998374045,
+ "sd_final_ns_single": 0.006201651698129298,
+ "flatness_single_900": {
+  "delta_flat": 0.01862173973427006,
+  "reading": "flat"
+ },
+ "flatness_single_901": {
+  "delta_flat": 0.01769547258165849,
+  "reading": "flat"
+ },
+ "flatness_single_902": {
+  "delta_flat": 0.03486758424336278,
+  "reading": "rising"
+ }
+}
