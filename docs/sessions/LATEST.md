@@ -1,11 +1,10 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T08:03:29Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 24/87 done. Ledger: 1126 events.
+== LAB BRIEF 2026-12-24T08:05:30Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 25/87 done. Ledger: 1129 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
-  T2.7 [review] sim-engineer: Text and tool wrapper for language-model agents
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T2.3a [review] test-engineer: Break storegym on purpose: the spec's mutation check (section 16 item 19)
@@ -14,6 +13,8 @@ Ready to start (dependencies met):
   T3.2 baseline-engineer  Predict-then-optimise baseline
   T3.3 baseline-engineer  Reference bounds for normalising scores
   T3.4 rl-engineer        PPO in one auditable file
+  T4.1 llm-engineer       One logged client for every model provider
+  T5.1 rl-engineer        Design memo for small-model RL fine-tuning
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
@@ -23,9 +24,9 @@ Last handover (2026-12-24T08:02:43Z by test-engineer):
   NEXT: sim-engineer: run ./h task done T2.7 --commit 5369b66 with the evidence of note seq 1101. Lead: answer r3 question 1 (my T2.7a follow-up for the 18-digit exponent case). sim-engineer: answer r3 question 2 (fence indentation wider than CommonMark).
   RISKS: No test pins EXPONENT's 18-digit threshold until my follow-up lands. Fence indentation is wider than CommonMark and not declared in D-0185. All six of my runs record main's commit, not the scratch copy (Q-026), so they confirm but cannot be cited.
 Reviews not yet passed:
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   task:T2.3a prof-or: revise (docs/reviews/task-T2.3a__prof-or__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
