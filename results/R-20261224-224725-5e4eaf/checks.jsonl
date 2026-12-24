@@ -1,0 +1,352 @@
+{"section": "full_size", "regime": "free", "hindsight": {"cpu_seconds": 438.656095, "bound": 86107.52307497479, "incumbent": 85678.13273287672, "J": 85643.2818561644, "methods": {"dp": 32, "mip": 18, "lp": 0, "trivial": 0}, "price_clips": 0}, "oracle": {"cpu_seconds": 161.69001199999997, "J": 81421.17036986302, "expected_profit": 81587.1661060903, "expected_profit_se": 55.50933878192537, "restricted_skus": 21, "age_blind_skus": 9, "replans": 0, "methods": ["exact", "restricted", "restricted", "restricted", "age-blind-6", "restricted", "exact", "exact", "exact", "exact", "restricted", "exact", "restricted", "age-blind-5", "age-blind-10", "age-blind-5", "exact", "exact", "exact", "exact", "exact", "restricted", "exact", "age-blind-10", "exact", "age-blind-8", "exact", "exact", "exact", "exact", "restricted", "exact", "restricted", "exact", "age-blind-8", "exact", "exact", "exact", "exact", "exact", "restricted", "restricted", "exact", "age-blind-8", "restricted", "age-blind-6", "exact", "exact", "exact", "exact"], "price_clips": 0}, "oracle-list": {"cpu_seconds": 105.52105800000004, "J": 80339.81964383562, "expected_profit": 80542.67931286183, "expected_profit_se": 55.29945538472787, "restricted_skus": 21, "age_blind_skus": 9, "replans": 0, "methods": ["exact", "restricted", "restricted", "restricted", "age-blind-6", "restricted", "exact", "exact", "exact", "exact", "restricted", "exact", "restricted", "age-blind-5", "age-blind-10", "age-blind-5", "exact", "exact", "exact", "exact", "exact", "restricted", "exact", "age-blind-10", "exact", "age-blind-10", "exact", "exact", "exact", "exact", "restricted", "exact", "restricted", "exact", "age-blind-8", "exact", "exact", "exact", "exact", "exact", "restricted", "restricted", "exact", "age-blind-8", "restricted", "age-blind-8", "exact", "exact", "exact", "exact"], "price_clips": 0}, "naive": {"J": 71887.88765068493}, "violations": 0, "price_clips": 0}
+{"section": "full_size", "regime": "constrained", "hindsight": {"cpu_seconds": 454.903064, "bound": 85037.97589136736, "incumbent": 84684.65088356166, "J": 84655.54841780823, "methods": {"dp": 33, "mip": 17, "lp": 0, "trivial": 0}, "price_clips": 0}, "oracle": {"cpu_seconds": 128.19427599999995, "J": 81232.82276027398, "expected_profit": 81354.39900582729, "expected_profit_se": 55.29945538472787, "restricted_skus": 21, "age_blind_skus": 9, "replans": 0, "methods": ["exact", "restricted", "restricted", "restricted", "age-blind-6", "restricted", "exact", "exact", "exact", "exact", "restricted", "exact", "restricted", "age-blind-5", "age-blind-10", "age-blind-5", "exact", "exact", "exact", "exact", "exact", "restricted", "exact", "age-blind-10", "exact", "age-blind-10", "exact", "exact", "exact", "exact", "restricted", "exact", "restricted", "exact", "age-blind-8", "exact", "exact", "exact", "exact", "exact", "restricted", "restricted", "exact", "age-blind-8", "restricted", "age-blind-8", "exact", "exact", "exact", "exact"], "price_clips": 0}, "oracle-list": {"cpu_seconds": 84.53889200000003, "J": 80339.81964383562, "expected_profit": 80542.67931286183, "expected_profit_se": 55.29945538472787, "restricted_skus": 21, "age_blind_skus": 9, "replans": 0, "methods": ["exact", "restricted", "restricted", "restricted", "age-blind-6", "restricted", "exact", "exact", "exact", "exact", "restricted", "exact", "restricted", "age-blind-5", "age-blind-10", "age-blind-5", "exact", "exact", "exact", "exact", "exact", "restricted", "exact", "age-blind-10", "exact", "age-blind-10", "exact", "exact", "exact", "exact", "restricted", "exact", "restricted", "exact", "age-blind-8", "exact", "exact", "exact", "exact", "exact", "restricted", "restricted", "exact", "age-blind-8", "restricted", "age-blind-8", "exact", "exact", "exact", "exact"], "price_clips": 0}, "naive": {"J": 71887.88765068493}, "violations": 0, "price_clips": 0}
+{"section": "full_size_per_sku", "seed": 0, "sku": 0, "method": "exact", "J_oracle": -6.583006849315071, "J_naive": -239.29929452054796, "soldout_share_oracle": 0.9277777777777778}
+{"section": "full_size_per_sku", "seed": 0, "sku": 1, "method": "restricted", "J_oracle": 742.1553082191781, "J_naive": 567.5630136986301, "soldout_share_oracle": 0.10555555555555556}
+{"section": "full_size_per_sku", "seed": 0, "sku": 2, "method": "restricted", "J_oracle": 2404.729205479455, "J_naive": 2041.4938082191784, "soldout_share_oracle": 0.044444444444444446}
+{"section": "full_size_per_sku", "seed": 0, "sku": 3, "method": "restricted", "J_oracle": 242.85160273972645, "J_naive": 206.84819178082228, "soldout_share_oracle": 0.03333333333333333}
+{"section": "full_size_per_sku", "seed": 0, "sku": 4, "method": "age-blind-6", "J_oracle": 2219.245178082195, "J_naive": 2208.6470136986345, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 0, "sku": 5, "method": "restricted", "J_oracle": 784.1071575342498, "J_naive": 784.7111164383596, "soldout_share_oracle": 0.011111111111111112}
+{"section": "full_size_per_sku", "seed": 0, "sku": 6, "method": "exact", "J_oracle": 793.1937260273917, "J_naive": 796.2023835616392, "soldout_share_oracle": 0.016666666666666666}
+{"section": "full_size_per_sku", "seed": 0, "sku": 7, "method": "exact", "J_oracle": 143.06763698630135, "J_naive": 139.4888698630137, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 0, "sku": 8, "method": "exact", "J_oracle": 513.1804657534275, "J_naive": 491.1134794520576, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 0, "sku": 9, "method": "exact", "J_oracle": 47.627301369863346, "J_naive": 44.89436301369881, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 0, "sku": 10, "method": "restricted", "J_oracle": 512.3570958904118, "J_naive": -261.25810958904026, "soldout_share_oracle": 0.1}
+{"section": "full_size_per_sku", "seed": 0, "sku": 11, "method": "exact", "J_oracle": 57.53318493150698, "J_naive": 0.0, "soldout_share_oracle": 0.4722222222222222}
+{"section": "full_size_per_sku", "seed": 0, "sku": 12, "method": "restricted", "J_oracle": 281.25296575342554, "J_naive": 219.80455479452098, "soldout_share_oracle": 0.07777777777777778}
+{"section": "full_size_per_sku", "seed": 0, "sku": 13, "method": "age-blind-5", "J_oracle": 14178.091438356165, "J_naive": 14160.682534246575, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 0, "sku": 14, "method": "age-blind-10", "J_oracle": 198.60331506849366, "J_naive": 181.7290000000005, "soldout_share_oracle": 0.011111111111111112}
+{"section": "full_size_per_sku", "seed": 0, "sku": 15, "method": "age-blind-5", "J_oracle": 4210.519684931502, "J_naive": 3722.342657534242, "soldout_share_oracle": 0.016666666666666666}
+{"section": "full_size_per_sku", "seed": 0, "sku": 16, "method": "exact", "J_oracle": 110.60308219178137, "J_naive": 107.79801369863065, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 0, "sku": 17, "method": "exact", "J_oracle": 9147.987527397258, "J_naive": 9107.714349315065, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 0, "sku": 18, "method": "exact", "J_oracle": 56.483616438355966, "J_naive": 51.713095890410784, "soldout_share_oracle": 0.011111111111111112}
+{"section": "full_size_per_sku", "seed": 0, "sku": 19, "method": "exact", "J_oracle": 2583.899828767123, "J_naive": 2552.52654109589, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 0, "sku": 20, "method": "exact", "J_oracle": 29.450575342465783, "J_naive": -5.857328767123278, "soldout_share_oracle": 0.18333333333333332}
+{"section": "full_size_per_sku", "seed": 0, "sku": 21, "method": "restricted", "J_oracle": 862.5967397260301, "J_naive": -4112.689054794519, "soldout_share_oracle": 0.16666666666666666}
+{"section": "full_size_per_sku", "seed": 0, "sku": 22, "method": "exact", "J_oracle": 1.913452054794817, "J_naive": -111.63465753424632, "soldout_share_oracle": 0.16111111111111112}
+{"section": "full_size_per_sku", "seed": 0, "sku": 23, "method": "age-blind-10", "J_oracle": 3214.9808630136877, "J_naive": 3200.6131369862906, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 0, "sku": 24, "method": "exact", "J_oracle": 23.22727397260259, "J_naive": 0.0, "soldout_share_oracle": 0.05555555555555555}
+{"section": "full_size_per_sku", "seed": 0, "sku": 25, "method": "age-blind-8", "J_oracle": 1021.505308219178, "J_naive": 902.0833904109588, "soldout_share_oracle": 0.011111111111111112}
+{"section": "full_size_per_sku", "seed": 0, "sku": 26, "method": "exact", "J_oracle": 2522.708246575342, "J_naive": 2492.160931506849, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 0, "sku": 27, "method": "exact", "J_oracle": 174.00476027397258, "J_naive": 133.5464589041095, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 0, "sku": 28, "method": "exact", "J_oracle": 2213.5386986301364, "J_naive": 2188.0920273972624, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 0, "sku": 29, "method": "exact", "J_oracle": 686.4855068493139, "J_naive": 669.6223219178073, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 0, "sku": 30, "method": "restricted", "J_oracle": 1330.0275616438366, "J_naive": 576.6104863013761, "soldout_share_oracle": 0.29444444444444445}
+{"section": "full_size_per_sku", "seed": 0, "sku": 31, "method": "exact", "J_oracle": 203.53613013698634, "J_naive": 138.87893835616438, "soldout_share_oracle": 0.16111111111111112}
+{"section": "full_size_per_sku", "seed": 0, "sku": 32, "method": "restricted", "J_oracle": 870.7299452054806, "J_naive": 685.9822328767139, "soldout_share_oracle": 0.05}
+{"section": "full_size_per_sku", "seed": 0, "sku": 33, "method": "exact", "J_oracle": 81.40338356164375, "J_naive": 77.27187671232878, "soldout_share_oracle": 0.011111111111111112}
+{"section": "full_size_per_sku", "seed": 0, "sku": 34, "method": "age-blind-8", "J_oracle": 857.4942465753404, "J_naive": 843.3886849315045, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 0, "sku": 35, "method": "exact", "J_oracle": 218.85953424657595, "J_naive": 203.48165753424718, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 0, "sku": 36, "method": "exact", "J_oracle": 287.0136712328815, "J_naive": 270.1991506849363, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 0, "sku": 37, "method": "exact", "J_oracle": 49.17208904109589, "J_naive": 0.0, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 0, "sku": 38, "method": "exact", "J_oracle": 188.3313150684944, "J_naive": 180.71553424657657, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 0, "sku": 39, "method": "exact", "J_oracle": 3662.3314383561556, "J_naive": 3618.5815479451994, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 0, "sku": 40, "method": "restricted", "J_oracle": 168.741452054795, "J_naive": 108.56569863013709, "soldout_share_oracle": 0.1111111111111111}
+{"section": "full_size_per_sku", "seed": 0, "sku": 41, "method": "restricted", "J_oracle": 13257.398534246586, "J_naive": 12768.115136986318, "soldout_share_oracle": 0.011111111111111112}
+{"section": "full_size_per_sku", "seed": 0, "sku": 42, "method": "exact", "J_oracle": 38.00017808219195, "J_naive": 38.952945205479466, "soldout_share_oracle": 0.14444444444444443}
+{"section": "full_size_per_sku", "seed": 0, "sku": 43, "method": "age-blind-8", "J_oracle": 4672.017294520549, "J_naive": 4641.5988013698625, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 0, "sku": 44, "method": "restricted", "J_oracle": 67.50387671232883, "J_naive": 63.87116438356162, "soldout_share_oracle": 0.011111111111111112}
+{"section": "full_size_per_sku", "seed": 0, "sku": 45, "method": "age-blind-6", "J_oracle": 1441.7416027397248, "J_naive": 1449.7453972602725, "soldout_share_oracle": 0.016666666666666666}
+{"section": "full_size_per_sku", "seed": 0, "sku": 46, "method": "exact", "J_oracle": 35.41593150684923, "J_naive": 31.99291780821909, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 0, "sku": 47, "method": "exact", "J_oracle": 3099.4197876712215, "J_naive": 3067.6585273972487, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 0, "sku": 48, "method": "exact", "J_oracle": 25.207808219178048, "J_naive": 0.0, "soldout_share_oracle": 0.016666666666666666}
+{"section": "full_size_per_sku", "seed": 0, "sku": 49, "method": "exact", "J_oracle": 895.5068493150684, "J_naive": 881.6241438356165, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 1, "sku": 0, "method": "exact", "J_oracle": 0.9631027397260272, "J_naive": 0.0, "soldout_share_oracle": 0.9666666666666667}
+{"section": "full_size_per_sku", "seed": 1, "sku": 1, "method": "restricted", "J_oracle": 723.4520547945206, "J_naive": -390.58321917808235, "soldout_share_oracle": 0.1}
+{"section": "full_size_per_sku", "seed": 1, "sku": 2, "method": "restricted", "J_oracle": 2421.0699589041096, "J_naive": 1428.3819315068458, "soldout_share_oracle": 0.05555555555555555}
+{"section": "full_size_per_sku", "seed": 1, "sku": 3, "method": "restricted", "J_oracle": 267.2157123287675, "J_naive": 260.8681232876718, "soldout_share_oracle": 0.027777777777777776}
+{"section": "full_size_per_sku", "seed": 1, "sku": 4, "method": "age-blind-6", "J_oracle": 2117.265506849308, "J_naive": 2096.1806849315008, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 1, "sku": 5, "method": "restricted", "J_oracle": 779.9751986301401, "J_naive": 758.5581438356196, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 1, "sku": 6, "method": "exact", "J_oracle": 802.0365753424694, "J_naive": 787.7619726027433, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 1, "sku": 7, "method": "exact", "J_oracle": 148.9400684931507, "J_naive": 136.03938356164383, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 1, "sku": 8, "method": "exact", "J_oracle": 551.5870136986323, "J_naive": 530.6155342465775, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 1, "sku": 9, "method": "exact", "J_oracle": 29.8377945205481, "J_naive": 0.0, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 1, "sku": 10, "method": "restricted", "J_oracle": 592.6562739726021, "J_naive": 192.9346027397255, "soldout_share_oracle": 0.12777777777777777}
+{"section": "full_size_per_sku", "seed": 1, "sku": 11, "method": "exact", "J_oracle": 35.47801369863015, "J_naive": 0.0, "soldout_share_oracle": 0.40555555555555556}
+{"section": "full_size_per_sku", "seed": 1, "sku": 12, "method": "restricted", "J_oracle": 272.46680821917926, "J_naive": 181.32654794520636, "soldout_share_oracle": 0.11666666666666667}
+{"section": "full_size_per_sku", "seed": 1, "sku": 13, "method": "age-blind-5", "J_oracle": 13912.421404109587, "J_naive": 13902.928595890411, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 1, "sku": 14, "method": "age-blind-10", "J_oracle": 183.30442465753453, "J_naive": 167.2386849315072, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 1, "sku": 15, "method": "age-blind-5", "J_oracle": 4215.108753424649, "J_naive": 3844.9507534246495, "soldout_share_oracle": 0.022222222222222223}
+{"section": "full_size_per_sku", "seed": 1, "sku": 16, "method": "exact", "J_oracle": 129.69438356164466, "J_naive": 128.49805479452147, "soldout_share_oracle": 0.011111111111111112}
+{"section": "full_size_per_sku", "seed": 1, "sku": 17, "method": "exact", "J_oracle": 9337.641376712327, "J_naive": 9329.79228767123, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 1, "sku": 18, "method": "exact", "J_oracle": 63.31761643835637, "J_naive": 58.62350684931522, "soldout_share_oracle": 0.016666666666666666}
+{"section": "full_size_per_sku", "seed": 1, "sku": 19, "method": "exact", "J_oracle": 2485.9375, "J_naive": 2478.3381849315065, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 1, "sku": 20, "method": "exact", "J_oracle": 23.5731917808219, "J_naive": -134.87046575342475, "soldout_share_oracle": 0.17222222222222222}
+{"section": "full_size_per_sku", "seed": 1, "sku": 21, "method": "restricted", "J_oracle": 665.7833287671247, "J_naive": -698.4447945205484, "soldout_share_oracle": 0.10555555555555556}
+{"section": "full_size_per_sku", "seed": 1, "sku": 22, "method": "exact", "J_oracle": 3.7358356164386066, "J_naive": -98.36750684931481, "soldout_share_oracle": 0.20555555555555555}
+{"section": "full_size_per_sku", "seed": 1, "sku": 23, "method": "age-blind-10", "J_oracle": 3189.850452054788, "J_naive": 3175.3048904109523, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 1, "sku": 24, "method": "exact", "J_oracle": 15.294020547945152, "J_naive": 11.471609589041066, "soldout_share_oracle": 0.05}
+{"section": "full_size_per_sku", "seed": 1, "sku": 25, "method": "age-blind-8", "J_oracle": 972.1662671232878, "J_naive": 960.1472602739725, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 1, "sku": 26, "method": "exact", "J_oracle": 2405.352383561645, "J_naive": 2374.5470410958915, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 1, "sku": 27, "method": "exact", "J_oracle": 182.6049315068492, "J_naive": 140.76971232876713, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 1, "sku": 28, "method": "exact", "J_oracle": 1940.4865479452064, "J_naive": 1916.9018630136998, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 1, "sku": 29, "method": "exact", "J_oracle": 696.2418082191771, "J_naive": 688.2613424657523, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 1, "sku": 30, "method": "restricted", "J_oracle": 1295.1131232876724, "J_naive": 475.4887191780799, "soldout_share_oracle": 0.22777777777777777}
+{"section": "full_size_per_sku", "seed": 1, "sku": 31, "method": "exact", "J_oracle": 215.8328767123288, "J_naive": 166.51147260273967, "soldout_share_oracle": 0.18333333333333332}
+{"section": "full_size_per_sku", "seed": 1, "sku": 32, "method": "restricted", "J_oracle": 801.7056712328774, "J_naive": 535.841986301371, "soldout_share_oracle": 0.016666666666666666}
+{"section": "full_size_per_sku", "seed": 1, "sku": 33, "method": "exact", "J_oracle": 78.504123287671, "J_naive": 68.32494520547942, "soldout_share_oracle": 0.016666666666666666}
+{"section": "full_size_per_sku", "seed": 1, "sku": 34, "method": "age-blind-8", "J_oracle": 812.3578904109552, "J_naive": 802.2315068493106, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 1, "sku": 35, "method": "exact", "J_oracle": 163.01625342465798, "J_naive": 101.39442465753473, "soldout_share_oracle": 0.011111111111111112}
+{"section": "full_size_per_sku", "seed": 1, "sku": 36, "method": "exact", "J_oracle": 285.7087123287715, "J_naive": 274.79942465753834, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 1, "sku": 37, "method": "exact", "J_oracle": 48.815924657534254, "J_naive": 48.83989726027397, "soldout_share_oracle": 0.011111111111111112}
+{"section": "full_size_per_sku", "seed": 1, "sku": 38, "method": "exact", "J_oracle": 183.69578082191947, "J_naive": 174.7564109589058, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 1, "sku": 39, "method": "exact", "J_oracle": 3406.699643835622, "J_naive": 3384.007198630141, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 1, "sku": 40, "method": "restricted", "J_oracle": 183.677342465754, "J_naive": 159.73745205479463, "soldout_share_oracle": 0.15}
+{"section": "full_size_per_sku", "seed": 1, "sku": 41, "method": "restricted", "J_oracle": 14805.272739726017, "J_naive": 13546.828191780824, "soldout_share_oracle": 0.06111111111111111}
+{"section": "full_size_per_sku", "seed": 1, "sku": 42, "method": "exact", "J_oracle": 102.87313698630163, "J_naive": 85.79693835616445, "soldout_share_oracle": 0.2}
+{"section": "full_size_per_sku", "seed": 1, "sku": 43, "method": "age-blind-8", "J_oracle": 4667.578767123288, "J_naive": 4508.659760273973, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 1, "sku": 44, "method": "restricted", "J_oracle": 49.419493150684914, "J_naive": 25.902671232876685, "soldout_share_oracle": 0.011111111111111112}
+{"section": "full_size_per_sku", "seed": 1, "sku": 45, "method": "age-blind-6", "J_oracle": 1278.3081369863007, "J_naive": 1236.8114657534243, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 1, "sku": 46, "method": "exact", "J_oracle": 38.848534246575156, "J_naive": 35.6424794520546, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 1, "sku": 47, "method": "exact", "J_oracle": 3167.15865753424, "J_naive": 3156.4787602739643, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 1, "sku": 48, "method": "exact", "J_oracle": 20.251589041095826, "J_naive": 15.674219178082126, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 1, "sku": 49, "method": "exact", "J_oracle": 917.419520547945, "J_naive": 903.9126712328766, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 0, "method": "exact", "J_oracle": -0.2807397260273973, "J_naive": 0.0, "soldout_share_oracle": 0.9666666666666667}
+{"section": "full_size_per_sku", "seed": 2, "sku": 1, "method": "restricted", "J_oracle": 802.7577054794519, "J_naive": 632.8063356164384, "soldout_share_oracle": 0.08888888888888889}
+{"section": "full_size_per_sku", "seed": 2, "sku": 2, "method": "restricted", "J_oracle": 2461.9621095890425, "J_naive": 1484.2471780821934, "soldout_share_oracle": 0.044444444444444446}
+{"section": "full_size_per_sku", "seed": 2, "sku": 3, "method": "restricted", "J_oracle": 253.3216164383566, "J_naive": 250.00967123287728, "soldout_share_oracle": 0.011111111111111112}
+{"section": "full_size_per_sku", "seed": 2, "sku": 4, "method": "age-blind-6", "J_oracle": 2540.09449315068, "J_naive": 2506.20542465753, "soldout_share_oracle": 0.011111111111111112}
+{"section": "full_size_per_sku", "seed": 2, "sku": 5, "method": "restricted", "J_oracle": 625.822486301372, "J_naive": 622.8361369863037, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 2, "sku": 6, "method": "exact", "J_oracle": 803.1924931506856, "J_naive": 686.0263287671223, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 7, "method": "exact", "J_oracle": 143.1181506849315, "J_naive": 138.8775684931507, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 8, "method": "exact", "J_oracle": 552.2527671232897, "J_naive": 530.0852876712349, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 2, "sku": 9, "method": "exact", "J_oracle": 32.094082191780956, "J_naive": 27.40123287671247, "soldout_share_oracle": 0.022222222222222223}
+{"section": "full_size_per_sku", "seed": 2, "sku": 10, "method": "restricted", "J_oracle": 567.3442465753428, "J_naive": 343.4615068493149, "soldout_share_oracle": 0.09444444444444444}
+{"section": "full_size_per_sku", "seed": 2, "sku": 11, "method": "exact", "J_oracle": 27.224301369863156, "J_naive": 0.0, "soldout_share_oracle": 0.3888888888888889}
+{"section": "full_size_per_sku", "seed": 2, "sku": 12, "method": "restricted", "J_oracle": 317.11006164383775, "J_naive": -180.72256849314795, "soldout_share_oracle": 0.13333333333333333}
+{"section": "full_size_per_sku", "seed": 2, "sku": 13, "method": "age-blind-5", "J_oracle": 13435.654280821916, "J_naive": 13462.314041095891, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 14, "method": "age-blind-10", "J_oracle": 192.17890410958918, "J_naive": 174.6460547945208, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 15, "method": "age-blind-5", "J_oracle": 4110.39452054793, "J_naive": 3846.673808219173, "soldout_share_oracle": 0.016666666666666666}
+{"section": "full_size_per_sku", "seed": 2, "sku": 16, "method": "exact", "J_oracle": 115.52102739726064, "J_naive": 108.99226027397293, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 17, "method": "exact", "J_oracle": 9675.001342465763, "J_naive": 9658.299924657545, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 2, "sku": 18, "method": "exact", "J_oracle": 51.45580821917787, "J_naive": 48.40328767123276, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 19, "method": "exact", "J_oracle": 2395.6746575342468, "J_naive": 2362.429794520548, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 20, "method": "exact", "J_oracle": 32.45279452054787, "J_naive": 0.0, "soldout_share_oracle": 0.18333333333333332}
+{"section": "full_size_per_sku", "seed": 2, "sku": 21, "method": "restricted", "J_oracle": 860.3991506849288, "J_naive": -1185.2473561643837, "soldout_share_oracle": 0.12222222222222222}
+{"section": "full_size_per_sku", "seed": 2, "sku": 22, "method": "exact", "J_oracle": -2.649589041095652, "J_naive": -215.45117808219123, "soldout_share_oracle": 0.12777777777777777}
+{"section": "full_size_per_sku", "seed": 2, "sku": 23, "method": "age-blind-10", "J_oracle": 3230.0936643835553, "J_naive": 3217.6011095890353, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 24, "method": "exact", "J_oracle": 21.36776712328755, "J_naive": 0.0, "soldout_share_oracle": 0.06111111111111111}
+{"section": "full_size_per_sku", "seed": 2, "sku": 25, "method": "age-blind-10", "J_oracle": 1027.6712328767123, "J_naive": 981.3011986301369, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 2, "sku": 26, "method": "exact", "J_oracle": 2382.8431506849256, "J_naive": 2350.903835616432, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 27, "method": "exact", "J_oracle": 188.5019109589041, "J_naive": 185.7677671232875, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 2, "sku": 28, "method": "exact", "J_oracle": 2024.6710684931477, "J_naive": 2000.6956575342438, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 29, "method": "exact", "J_oracle": 663.0754931506845, "J_naive": 659.6202328767117, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 2, "sku": 30, "method": "restricted", "J_oracle": 1196.3238082191783, "J_naive": -784.8890616438357, "soldout_share_oracle": 0.2111111111111111}
+{"section": "full_size_per_sku", "seed": 2, "sku": 31, "method": "exact", "J_oracle": 144.66815068493156, "J_naive": -215.86866438356174, "soldout_share_oracle": 0.17777777777777778}
+{"section": "full_size_per_sku", "seed": 2, "sku": 32, "method": "restricted", "J_oracle": 834.7381506849324, "J_naive": 620.82182191781, "soldout_share_oracle": 0.05555555555555555}
+{"section": "full_size_per_sku", "seed": 2, "sku": 33, "method": "exact", "J_oracle": 90.55591780821925, "J_naive": 70.70165753424658, "soldout_share_oracle": 0.027777777777777776}
+{"section": "full_size_per_sku", "seed": 2, "sku": 34, "method": "age-blind-8", "J_oracle": 770.4304109589038, "J_naive": 758.4848493150685, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 2, "sku": 35, "method": "exact", "J_oracle": 213.28527397260336, "J_naive": 0.0, "soldout_share_oracle": 0.022222222222222223}
+{"section": "full_size_per_sku", "seed": 2, "sku": 36, "method": "exact", "J_oracle": 266.4013972602779, "J_naive": 259.5840547945245, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 37, "method": "exact", "J_oracle": 47.338184931506845, "J_naive": 46.26027397260273, "soldout_share_oracle": 0.011111111111111112}
+{"section": "full_size_per_sku", "seed": 2, "sku": 38, "method": "exact", "J_oracle": 177.6167671232888, "J_naive": 168.6906301369874, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 39, "method": "exact", "J_oracle": 3195.452876712323, "J_naive": 3079.0821027397287, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 40, "method": "restricted", "J_oracle": 157.06019178082238, "J_naive": 150.13567123287686, "soldout_share_oracle": 0.1}
+{"section": "full_size_per_sku", "seed": 2, "sku": 41, "method": "restricted", "J_oracle": 14110.503849315071, "J_naive": 12128.819732876731, "soldout_share_oracle": 0.044444444444444446}
+{"section": "full_size_per_sku", "seed": 2, "sku": 42, "method": "restricted", "J_oracle": 41.3238219178084, "J_naive": -571.8407739726035, "soldout_share_oracle": 0.13333333333333333}
+{"section": "full_size_per_sku", "seed": 2, "sku": 43, "method": "age-blind-8", "J_oracle": 4582.121061643835, "J_naive": 4573.236815068492, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 44, "method": "restricted", "J_oracle": 55.97465753424656, "J_naive": 50.77527397260265, "soldout_share_oracle": 0.027777777777777776}
+{"section": "full_size_per_sku", "seed": 2, "sku": 45, "method": "age-blind-6", "J_oracle": 1514.8776986301373, "J_naive": 1523.5626027397284, "soldout_share_oracle": 0.022222222222222223}
+{"section": "full_size_per_sku", "seed": 2, "sku": 46, "method": "exact", "J_oracle": 35.09483561643823, "J_naive": 33.12209589041085, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 47, "method": "exact", "J_oracle": 3145.9518424657444, "J_naive": 2931.2143150684824, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 48, "method": "exact", "J_oracle": 15.462465753424567, "J_naive": 13.574547945205381, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 2, "sku": 49, "method": "exact", "J_oracle": 820.2602739726026, "J_naive": 807.321917808219, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 3, "sku": 0, "method": "exact", "J_oracle": -12.28635616438356, "J_naive": -229.60697945205493, "soldout_share_oracle": 0.9388888888888889}
+{"section": "full_size_per_sku", "seed": 3, "sku": 1, "method": "restricted", "J_oracle": 704.0217465753424, "J_naive": 419.6727739726027, "soldout_share_oracle": 0.06111111111111111}
+{"section": "full_size_per_sku", "seed": 3, "sku": 2, "method": "restricted", "J_oracle": 2454.7599589041074, "J_naive": 2263.470191780821, "soldout_share_oracle": 0.027777777777777776}
+{"section": "full_size_per_sku", "seed": 3, "sku": 3, "method": "restricted", "J_oracle": 256.0972602739728, "J_naive": 231.32095890410994, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 3, "sku": 4, "method": "age-blind-6", "J_oracle": 2113.258493150689, "J_naive": 2103.6076164383603, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 5, "method": "restricted", "J_oracle": 743.3387739726056, "J_naive": 735.3231095890443, "soldout_share_oracle": 0.022222222222222223}
+{"section": "full_size_per_sku", "seed": 3, "sku": 6, "method": "exact", "J_oracle": 967.4876438356105, "J_naive": 946.5672328767059, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 3, "sku": 7, "method": "exact", "J_oracle": 142.0667808219178, "J_naive": 129.51198630136986, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 8, "method": "exact", "J_oracle": 552.4693150684955, "J_naive": 527.1656164383585, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 9, "method": "exact", "J_oracle": 37.806636986301555, "J_naive": 37.73010273972619, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 3, "sku": 10, "method": "restricted", "J_oracle": 503.85208219178116, "J_naive": 453.1923287671217, "soldout_share_oracle": 0.05555555555555555}
+{"section": "full_size_per_sku", "seed": 3, "sku": 11, "method": "exact", "J_oracle": 88.9493356164387, "J_naive": 105.97844520548017, "soldout_share_oracle": 0.45}
+{"section": "full_size_per_sku", "seed": 3, "sku": 12, "method": "restricted", "J_oracle": 292.9032602739742, "J_naive": -238.8178904109568, "soldout_share_oracle": 0.1111111111111111}
+{"section": "full_size_per_sku", "seed": 3, "sku": 13, "method": "age-blind-5", "J_oracle": 13447.433047945204, "J_naive": 12892.860273972601, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 14, "method": "age-blind-10", "J_oracle": 184.97817808219204, "J_naive": 138.81617808219187, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 15, "method": "age-blind-5", "J_oracle": 3711.9351506849343, "J_naive": 2535.945342465753, "soldout_share_oracle": 0.016666666666666666}
+{"section": "full_size_per_sku", "seed": 3, "sku": 16, "method": "exact", "J_oracle": 127.34034246575465, "J_naive": 120.28954794520672, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 17, "method": "exact", "J_oracle": 9502.325294520542, "J_naive": 9463.645006849314, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 18, "method": "exact", "J_oracle": 58.40158904109592, "J_naive": 56.757616438356195, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 19, "method": "exact", "J_oracle": 2797.7902397260277, "J_naive": 2769.751712328767, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 3, "sku": 20, "method": "exact", "J_oracle": 19.325397260273988, "J_naive": -30.20805479452052, "soldout_share_oracle": 0.16666666666666666}
+{"section": "full_size_per_sku", "seed": 3, "sku": 21, "method": "restricted", "J_oracle": 737.1432465753405, "J_naive": -1341.4004520547924, "soldout_share_oracle": 0.17222222222222222}
+{"section": "full_size_per_sku", "seed": 3, "sku": 22, "method": "exact", "J_oracle": 11.30835616438381, "J_naive": -282.2132602739719, "soldout_share_oracle": 0.2388888888888889}
+{"section": "full_size_per_sku", "seed": 3, "sku": 23, "method": "age-blind-10", "J_oracle": 3233.2794041095835, "J_naive": 3217.3781712328714, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 24, "method": "exact", "J_oracle": 17.59037671232862, "J_naive": -22.273780821917896, "soldout_share_oracle": 0.044444444444444446}
+{"section": "full_size_per_sku", "seed": 3, "sku": 25, "method": "age-blind-10", "J_oracle": 1020.9530821917808, "J_naive": 984.7522260273972, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 3, "sku": 26, "method": "exact", "J_oracle": 2376.369068493147, "J_naive": 2341.994767123284, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 27, "method": "exact", "J_oracle": 202.1881643835609, "J_naive": 199.4272328767115, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 28, "method": "exact", "J_oracle": 2009.5571780821929, "J_naive": 1978.1558219178105, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 29, "method": "exact", "J_oracle": 541.5307260273967, "J_naive": 524.570863013698, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 30, "method": "restricted", "J_oracle": 1175.2726301369867, "J_naive": 601.9599452054827, "soldout_share_oracle": 0.2833333333333333}
+{"section": "full_size_per_sku", "seed": 3, "sku": 31, "method": "exact", "J_oracle": 168.49606164383556, "J_naive": -281.4376712328767, "soldout_share_oracle": 0.13333333333333333}
+{"section": "full_size_per_sku", "seed": 3, "sku": 32, "method": "restricted", "J_oracle": 831.0037397260289, "J_naive": 605.3119589041116, "soldout_share_oracle": 0.027777777777777776}
+{"section": "full_size_per_sku", "seed": 3, "sku": 33, "method": "exact", "J_oracle": 93.17952054794523, "J_naive": 55.90083561643843, "soldout_share_oracle": 0.03333333333333333}
+{"section": "full_size_per_sku", "seed": 3, "sku": 34, "method": "age-blind-8", "J_oracle": 727.0912328767113, "J_naive": 715.8114246575335, "soldout_share_oracle": 0.011111111111111112}
+{"section": "full_size_per_sku", "seed": 3, "sku": 35, "method": "exact", "J_oracle": 253.32078767123386, "J_naive": 213.88732876712396, "soldout_share_oracle": 0.03333333333333333}
+{"section": "full_size_per_sku", "seed": 3, "sku": 36, "method": "exact", "J_oracle": 292.12863013699075, "J_naive": 285.6906027397306, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 3, "sku": 37, "method": "exact", "J_oracle": 41.99315068493152, "J_naive": 0.0, "soldout_share_oracle": 0.016666666666666666}
+{"section": "full_size_per_sku", "seed": 3, "sku": 38, "method": "exact", "J_oracle": 186.43742465753553, "J_naive": 178.35202739726157, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 3, "sku": 39, "method": "exact", "J_oracle": 3408.921876712313, "J_naive": 3269.7298424657492, "soldout_share_oracle": 0.005555555555555556}
+{"section": "full_size_per_sku", "seed": 3, "sku": 40, "method": "restricted", "J_oracle": 191.70005479452118, "J_naive": -59.821780821917514, "soldout_share_oracle": 0.16666666666666666}
+{"section": "full_size_per_sku", "seed": 3, "sku": 41, "method": "restricted", "J_oracle": 14912.448890410957, "J_naive": 13352.986212328768, "soldout_share_oracle": 0.1}
+{"section": "full_size_per_sku", "seed": 3, "sku": 42, "method": "exact", "J_oracle": 100.499294520548, "J_naive": 76.70132191780829, "soldout_share_oracle": 0.22777777777777777}
+{"section": "full_size_per_sku", "seed": 3, "sku": 43, "method": "age-blind-8", "J_oracle": 5050.598287671233, "J_naive": 4967.164383561643, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 44, "method": "restricted", "J_oracle": 58.99832876712328, "J_naive": 0.0, "soldout_share_oracle": 0.022222222222222223}
+{"section": "full_size_per_sku", "seed": 3, "sku": 45, "method": "age-blind-6", "J_oracle": 1525.6771232876754, "J_naive": 1461.5398356164396, "soldout_share_oracle": 0.03333333333333333}
+{"section": "full_size_per_sku", "seed": 3, "sku": 46, "method": "exact", "J_oracle": 33.11594520547936, "J_naive": 31.6307534246575, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 47, "method": "exact", "J_oracle": 3237.5958972602666, "J_naive": 3223.0780616438287, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 48, "method": "exact", "J_oracle": 17.621753424657342, "J_naive": 15.489890410958708, "soldout_share_oracle": 0.0}
+{"section": "full_size_per_sku", "seed": 3, "sku": 49, "method": "exact", "J_oracle": 1033.421232876712, "J_naive": 1021.8099315068494, "soldout_share_oracle": 0.005555555555555556}
+{"section": "lead_time", "d_L": 2, "sku": 0, "method": "exact", "J_oracle": -3.0953219178082207, "J_naive": -177.15830136986307, "value": -3.140709338518926, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 1, "method": "restricted", "J_oracle": 740.0863013698631, "J_naive": 444.1044520547946, "value": 702.7910561266232, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 2, "method": "restricted", "J_oracle": 2253.5479452054765, "J_naive": 2140.4316027397276, "value": 2283.8961389308397, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 3, "method": "age-blind-10", "J_oracle": 240.54246575342506, "J_naive": 160.32246575342492, "value": 244.38736561643825, "se": 1.9332379045254857}
+{"section": "lead_time", "d_L": 2, "sku": 4, "method": "base-stock-5", "J_oracle": 2203.9869863013737, "J_naive": 2179.260849315072, "value": 2279.0023365753427, "se": 7.53514383103616}
+{"section": "lead_time", "d_L": 2, "sku": 5, "method": "restricted", "J_oracle": 770.7646301369886, "J_naive": 773.2680821917843, "value": 697.7725354053078, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 6, "method": "restricted", "J_oracle": 804.1343561643789, "J_naive": 783.9354246575294, "value": 863.4273005840142, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 7, "method": "exact", "J_oracle": 138.59589041095893, "J_naive": 128.97859589041093, "value": 152.95163898042162, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 8, "method": "restricted", "J_oracle": 512.7485753424686, "J_naive": 489.5722191780851, "value": 539.6390786392608, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 9, "method": "exact", "J_oracle": 45.10043150684959, "J_naive": 44.624753424657854, "value": 38.44199206572256, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 10, "method": "restricted", "J_oracle": 509.9164383561647, "J_naive": -165.1370410958898, "value": 524.7480355078798, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 11, "method": "exact", "J_oracle": 64.7081506849317, "J_naive": 0.0, "value": 16.116294611574666, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 12, "method": "restricted", "J_oracle": 257.3670547945219, "J_naive": 165.53586301369933, "value": 293.87464471301104, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 13, "method": "age-blind-5", "J_oracle": 13977.843321917808, "J_naive": 13330.378424657534, "value": 13754.985866438356, "se": 47.35053535189516}
+{"section": "lead_time", "d_L": 2, "sku": 14, "method": "age-blind-10", "J_oracle": 200.28919178082245, "J_naive": 181.5366712328772, "value": 182.7298242465753, "se": 0.7382919237929635}
+{"section": "lead_time", "d_L": 2, "sku": 15, "method": "age-blind-5", "J_oracle": 4127.7929452054705, "J_naive": 3601.3718356164354, "value": 4163.1123521232885, "se": 21.837934071795566}
+{"section": "lead_time", "d_L": 2, "sku": 16, "method": "exact", "J_oracle": 110.01945205479501, "J_naive": 104.30667123287725, "value": 119.23155952673005, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 17, "method": "restricted", "J_oracle": 9140.132595890405, "J_naive": 9069.578513698627, "value": 9259.180662686116, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 18, "method": "exact", "J_oracle": 55.64723287671211, "J_naive": 49.08197260273954, "value": 60.45522894532187, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 19, "method": "restricted", "J_oracle": 2578.859589041096, "J_naive": 2541.184075342466, "value": 2621.20373074689, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 20, "method": "exact", "J_oracle": 30.527972602739737, "J_naive": 6.466602739726042, "value": 27.339447705109787, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 21, "method": "restricted", "J_oracle": 726.6760273972627, "J_naive": -6257.660630136985, "value": 667.2506822440527, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 22, "method": "exact", "J_oracle": 0.3658356164386305, "J_naive": -76.40145205479435, "value": 10.236775120457088, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 23, "method": "age-blind-10", "J_oracle": 3199.3332739725906, "J_naive": 3197.3176301369754, "value": 3265.5039534589037, "se": 10.269150655775372}
+{"section": "lead_time", "d_L": 2, "sku": 24, "method": "exact", "J_oracle": 22.006239726027246, "J_naive": 0.0, "value": 20.713702942910043, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 25, "method": "age-blind-10", "J_oracle": 1009.2727739726026, "J_naive": 833.9462328767124, "value": 1005.1088561643833, "se": 4.383723442876148}
+{"section": "lead_time", "d_L": 2, "sku": 26, "method": "age-blind-10", "J_oracle": 2502.996794520547, "J_naive": 2487.11106849315, "value": 2435.454306849315, "se": 5.357009571039473}
+{"section": "lead_time", "d_L": 2, "sku": 27, "method": "exact", "J_oracle": 172.45697260274005, "J_naive": 169.9362602739725, "value": 188.94217293981774, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 28, "method": "age-blind-10", "J_oracle": 2207.392027397261, "J_naive": 2170.6272602739755, "value": 2065.730909657534, "se": 6.025577882699609}
+{"section": "lead_time", "d_L": 2, "sku": 29, "method": "exact", "J_oracle": 680.8411438356156, "J_naive": 656.0998835616429, "value": 682.0802980439776, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 30, "method": "restricted", "J_oracle": 1319.061157534251, "J_naive": -695.0243767123247, "value": 1146.10246545527, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 31, "method": "exact", "J_oracle": 191.46489726027403, "J_naive": 100.09246575342468, "value": 176.97898131844647, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 32, "method": "restricted", "J_oracle": 866.9532739726042, "J_naive": 637.1691917808234, "value": 810.719803988189, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 33, "method": "restricted", "J_oracle": 74.26852054794517, "J_naive": -4.5200273972602645, "value": 77.17768405212759, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 34, "method": "age-blind-8", "J_oracle": 824.1990410958886, "J_naive": 820.612958904107, "value": 785.7786064383562, "se": 3.1745316879387064}
+{"section": "lead_time", "d_L": 2, "sku": 35, "method": "exact", "J_oracle": 212.9678698630143, "J_naive": 206.86383561643908, "value": 222.43920940346808, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 36, "method": "exact", "J_oracle": 285.7925479452106, "J_naive": 266.34830136986784, "value": 291.2833093298853, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 37, "method": "exact", "J_oracle": 48.86386986301369, "J_naive": 0.0, "value": 49.03887681119139, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 38, "method": "exact", "J_oracle": 183.4461369863027, "J_naive": 180.25263013698753, "value": 179.47616465591133, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 39, "method": "age-blind-8", "J_oracle": 3583.8870273972643, "J_naive": 3606.7664589041087, "value": 3214.515424452055, "se": 13.637743610708887}
+{"section": "lead_time", "d_L": 2, "sku": 40, "method": "restricted", "J_oracle": 168.69350684931595, "J_naive": 103.23117808219178, "value": 162.96260717686954, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 41, "method": "restricted", "J_oracle": 13117.871554794532, "J_naive": 8185.413616438374, "value": 13651.412061592944, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 42, "method": "exact", "J_oracle": 40.553034246575294, "J_naive": 34.19367808219181, "value": 80.35350004222867, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 43, "method": "base-stock-5", "J_oracle": 4650.973116438356, "J_naive": 4216.9607876712325, "value": 4613.670066780823, "se": 16.927491305224176}
+{"section": "lead_time", "d_L": 2, "sku": 44, "method": "restricted", "J_oracle": 64.02532876712328, "J_naive": 61.870602739725996, "value": 58.50048007246064, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 45, "method": "base-stock-5", "J_oracle": 1435.4435068493121, "J_naive": 1386.6072739726014, "value": 1448.2019529452052, "se": 6.6340646563409935}
+{"section": "lead_time", "d_L": 2, "sku": 46, "method": "exact", "J_oracle": 35.08220547945197, "J_naive": 30.18667123287662, "value": 38.39569321718104, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 47, "method": "exact", "J_oracle": 3094.9715136986188, "J_naive": 3044.9647191780705, "value": 3139.019100866937, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 48, "method": "exact", "J_oracle": 24.38794520547944, "J_naive": 0.0, "value": 18.76322753204691, "se": 0.0}
+{"section": "lead_time", "d_L": 2, "sku": 49, "method": "exact", "J_oracle": 893.6823630136987, "J_naive": 874.2885273972602, "value": 900.7075614879902, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 0, "method": "exact", "J_oracle": -2.5863561643835666, "J_naive": -138.09588356164383, "value": -2.242687403434568, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 1, "method": "restricted", "J_oracle": 738.0900684931507, "J_naive": 547.680993150685, "value": 697.1075503243272, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 2, "method": "base-stock-3", "J_oracle": 2168.1189178082222, "J_naive": 2127.262465753428, "value": 2203.2397967123284, "se": 9.38330391979093}
+{"section": "lead_time", "d_L": 4, "sku": 3, "method": "age-blind-10", "J_oracle": 232.3607123287676, "J_naive": 214.0142191780826, "value": 241.09408698630125, "se": 2.0009164973309113}
+{"section": "lead_time", "d_L": 4, "sku": 4, "method": "base-stock-5", "J_oracle": 2184.548383561647, "J_naive": 2039.9912602739769, "value": 2259.231814657535, "se": 7.804486537502199}
+{"section": "lead_time", "d_L": 4, "sku": 5, "method": "base-stock-8", "J_oracle": 763.3039863013732, "J_naive": 760.3599109589074, "value": 695.8448460273976, "se": 4.1870683233455805}
+{"section": "lead_time", "d_L": 4, "sku": 6, "method": "age-blind-10", "J_oracle": 778.9705205479404, "J_naive": 777.8716438356123, "value": 851.5532515068496, "se": 3.8201810968295953}
+{"section": "lead_time", "d_L": 4, "sku": 7, "method": "exact", "J_oracle": 140.51626712328766, "J_naive": 129.65667808219177, "value": 152.79332179134974, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 8, "method": "age-blind-10", "J_oracle": 512.0944931506879, "J_naive": 488.0625205479481, "value": 532.9479069863014, "se": 1.4171681964463758}
+{"section": "lead_time", "d_L": 4, "sku": 9, "method": "exact", "J_oracle": 44.84595205479485, "J_naive": 36.300616438356485, "value": 36.09885471586788, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 10, "method": "restricted", "J_oracle": 486.87473972602766, "J_naive": -102.2744383561635, "value": 510.28578292936606, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 11, "method": "exact", "J_oracle": 64.78031506849334, "J_naive": 0.0, "value": 16.084113065698162, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 12, "method": "restricted", "J_oracle": 255.65848630137043, "J_naive": 97.87722602739814, "value": 290.2666363217949, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 13, "method": "base-stock-5", "J_oracle": 13570.5125, "J_naive": 11743.195034246575, "value": 13476.420689212327, "se": 55.67712635413843}
+{"section": "lead_time", "d_L": 4, "sku": 14, "method": "age-blind-10", "J_oracle": 197.87291780821948, "J_naive": 181.4025068493156, "value": 181.02410369863014, "se": 0.7386728370968046}
+{"section": "lead_time", "d_L": 4, "sku": 15, "method": "age-blind-5", "J_oracle": 3945.156493150678, "J_naive": 3770.043561643828, "value": 4073.5083516438362, "se": 23.33350931262163}
+{"section": "lead_time", "d_L": 4, "sku": 16, "method": "exact", "J_oracle": 109.16035616438404, "J_naive": 100.85938356164439, "value": 118.80637075616754, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 17, "method": "base-stock-6", "J_oracle": 9112.212267123283, "J_naive": 9062.4120479452, "value": 9181.852686849315, "se": 21.3944290124516}
+{"section": "lead_time", "d_L": 4, "sku": 18, "method": "exact", "J_oracle": 53.772986301369656, "J_naive": 43.34926027397239, "value": 59.17937284869747, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 19, "method": "base-stock-6", "J_oracle": 2543.4820205479455, "J_naive": 2529.9648972602736, "value": 2612.6825727739724, "se": 8.874092016346554}
+{"section": "lead_time", "d_L": 4, "sku": 20, "method": "exact", "J_oracle": 30.934643835616413, "J_naive": -10.095520547945185, "value": 26.758651049436075, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 21, "method": "restricted", "J_oracle": 696.9307671232887, "J_naive": -4964.486835616437, "value": 643.6579771764095, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 22, "method": "exact", "J_oracle": -4.1790684931504956, "J_naive": -44.492082191780625, "value": 10.963638990364087, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 23, "method": "base-stock-6", "J_oracle": 3189.618493150673, "J_naive": 3189.7644246575233, "value": 3258.1369942465763, "se": 10.418416096906881}
+{"section": "lead_time", "d_L": 4, "sku": 24, "method": "exact", "J_oracle": 21.177075342465685, "J_naive": 12.172452054794505, "value": 20.82433669160651, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 25, "method": "age-blind-10", "J_oracle": 1012.1157534246574, "J_naive": 894.6352739726028, "value": 995.321101027397, "se": 4.434307294659402}
+{"section": "lead_time", "d_L": 4, "sku": 26, "method": "age-blind-10", "J_oracle": 2491.8677534246563, "J_naive": 2484.01802739726, "value": 2425.3000716438355, "se": 4.889784825940205}
+{"section": "lead_time", "d_L": 4, "sku": 27, "method": "exact", "J_oracle": 171.8921095890414, "J_naive": 168.81842465753448, "value": 187.90254539801276, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 28, "method": "age-blind-10", "J_oracle": 2131.923780821923, "J_naive": 2169.1035616438385, "value": 2053.266944520548, "se": 5.68921397784988}
+{"section": "lead_time", "d_L": 4, "sku": 29, "method": "exact", "J_oracle": 679.6304794520538, "J_naive": 658.0621301369854, "value": 681.6517086180995, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 30, "method": "restricted", "J_oracle": 1275.94555479452, "J_naive": -2349.0513219178047, "value": 1064.905104639415, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 31, "method": "restricted", "J_oracle": 174.62585616438355, "J_naive": -100.42191780821918, "value": 163.64553382908755, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 32, "method": "base-stock-3", "J_oracle": 780.2681643835631, "J_naive": 586.6614657534262, "value": 726.9490777397259, "se": 3.3484606188254715}
+{"section": "lead_time", "d_L": 4, "sku": 33, "method": "restricted", "J_oracle": 68.1011095890409, "J_naive": -48.20269863013698, "value": 75.2485756199859, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 34, "method": "base-stock-6", "J_oracle": 828.5472876712304, "J_naive": 785.5902465753402, "value": 774.4850327397262, "se": 3.432427842268252}
+{"section": "lead_time", "d_L": 4, "sku": 35, "method": "exact", "J_oracle": 204.4145205479457, "J_naive": 134.18656164383634, "value": 212.59848297840009, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 36, "method": "restricted", "J_oracle": 284.9823835616487, "J_naive": 265.6861643835664, "value": 290.42655857047123, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 37, "method": "exact", "J_oracle": 47.4083904109589, "J_naive": 0.0, "value": 48.23958442900465, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 38, "method": "exact", "J_oracle": 188.5843835616451, "J_naive": 179.8002465753437, "value": 179.75163621975665, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 39, "method": "base-stock-8", "J_oracle": 3618.887219178072, "J_naive": 3578.584801369867, "value": 3203.2385011986307, "se": 14.571858735907455}
+{"section": "lead_time", "d_L": 4, "sku": 40, "method": "restricted", "J_oracle": 171.34635616438442, "J_naive": 46.81561643835619, "value": 162.5631075797926, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 41, "method": "base-stock-2", "J_oracle": 12304.829369863033, "J_naive": 6754.268452054814, "value": 12090.63754691781, "se": 40.69008986872208}
+{"section": "lead_time", "d_L": 4, "sku": 42, "method": "exact", "J_oracle": 38.4976643835617, "J_naive": 4.41209589041091, "value": 80.22304261905431, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 43, "method": "base-stock-6", "J_oracle": 4451.546746575343, "J_naive": 3244.924657534246, "value": 4465.176624143836, "se": 19.997518882099136}
+{"section": "lead_time", "d_L": 4, "sku": 44, "method": "restricted", "J_oracle": 61.48753424657542, "J_naive": 47.054794520547915, "value": 55.80891667203101, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 45, "method": "base-stock-5", "J_oracle": 1373.9195205479427, "J_naive": 1285.5141917808205, "value": 1419.2661584246578, "se": 6.901620314479436}
+{"section": "lead_time", "d_L": 4, "sku": 46, "method": "exact", "J_oracle": 32.766383561643735, "J_naive": 26.430999999999898, "value": 36.79362732525043, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 47, "method": "restricted", "J_oracle": 3091.3579931506747, "J_naive": 3037.840910958893, "value": 3135.3786582872954, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 48, "method": "exact", "J_oracle": 23.73216438356164, "J_naive": 0.0, "value": 18.442427194696087, "se": 0.0}
+{"section": "lead_time", "d_L": 4, "sku": 49, "method": "exact", "J_oracle": 892.9931506849316, "J_naive": 867.0453767123286, "value": 899.0824258981892, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 0, "method": "exact", "J_oracle": -1.326109589041101, "J_naive": -109.52755479452058, "value": -1.8771849383398271, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 1, "method": "restricted", "J_oracle": 668.7912671232878, "J_naive": 309.9626712328768, "value": 618.4480004897962, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 2, "method": "base-stock-3", "J_oracle": 2146.837369863017, "J_naive": 2075.3982328767147, "value": 2160.3106949999997, "se": 9.155043947273642}
+{"section": "lead_time", "d_L": 6, "sku": 3, "method": "age-blind-10", "J_oracle": 234.68919178082228, "J_naive": 226.05423287671272, "value": 237.39999479452052, "se": 2.0430221655444774}
+{"section": "lead_time", "d_L": 6, "sku": 4, "method": "base-stock-5", "J_oracle": 2183.7393150684966, "J_naive": 2005.9584931506888, "value": 2238.885401232877, "se": 7.99778481045903}
+{"section": "lead_time", "d_L": 6, "sku": 5, "method": "base-stock-6", "J_oracle": 761.2048356164418, "J_naive": 747.3825821917842, "value": 687.6445553082193, "se": 3.620810644138486}
+{"section": "lead_time", "d_L": 6, "sku": 6, "method": "age-blind-10", "J_oracle": 786.3403835616409, "J_naive": 771.8775616438315, "value": 849.0295094520552, "se": 3.8240429990969256}
+{"section": "lead_time", "d_L": 6, "sku": 7, "method": "exact", "J_oracle": 140.33133561643837, "J_naive": 130.33476027397262, "value": 152.68461989868993, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 8, "method": "age-blind-10", "J_oracle": 510.69106849315324, "J_naive": 487.5101917808248, "value": 532.055637671233, "se": 1.3701063025961173}
+{"section": "lead_time", "d_L": 6, "sku": 9, "method": "exact", "J_oracle": 41.65877397260283, "J_naive": 28.04971232876744, "value": 31.78448817937336, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 10, "method": "restricted", "J_oracle": 474.8386027397264, "J_naive": -204.7272054794514, "value": 473.6055292981349, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 11, "method": "exact", "J_oracle": 54.34115753424675, "J_naive": -32.5888424657534, "value": 16.29778414026168, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 12, "method": "restricted", "J_oracle": 250.49721232876766, "J_naive": 106.02841095890494, "value": 277.3287480490727, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 13, "method": "base-stock-5", "J_oracle": 13420.651198630138, "J_naive": 11970.301198630135, "value": 13423.240200342467, "se": 55.1635894303914}
+{"section": "lead_time", "d_L": 6, "sku": 14, "method": "age-blind-8", "J_oracle": 192.39941095890435, "J_naive": 181.4772191780827, "value": 177.97829089041093, "se": 0.6798823193772435}
+{"section": "lead_time", "d_L": 6, "sku": 15, "method": "age-blind-5", "J_oracle": 3842.458589041091, "J_naive": 3787.8363013698618, "value": 4000.8217020547954, "se": 24.970297476306598}
+{"section": "lead_time", "d_L": 6, "sku": 16, "method": "restricted", "J_oracle": 109.43338356164435, "J_naive": 99.41658904109642, "value": 118.48445527802707, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 17, "method": "base-stock-6", "J_oracle": 9109.055609589035, "J_naive": 9039.974184931503, "value": 9177.492343219177, "se": 21.422763137355382}
+{"section": "lead_time", "d_L": 6, "sku": 18, "method": "restricted", "J_oracle": 52.28501369862994, "J_naive": 37.686246575342295, "value": 57.2047699165159, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 19, "method": "base-stock-8", "J_oracle": 2552.4648972602736, "J_naive": 2518.992294520548, "value": 2608.6436943493154, "se": 9.07507540453205}
+{"section": "lead_time", "d_L": 6, "sku": 20, "method": "exact", "J_oracle": 29.627986301369873, "J_naive": -52.349356164383536, "value": 24.631038810181575, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 21, "method": "restricted", "J_oracle": 583.9970410958917, "J_naive": -3640.334123287672, "value": 576.3360771799278, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 22, "method": "exact", "J_oracle": -6.377999999999744, "J_naive": -78.43673972602716, "value": 9.257545539032854, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 23, "method": "base-stock-6", "J_oracle": 3197.379493150674, "J_naive": 3173.85260958903, "value": 3249.7574483561657, "se": 10.451239825036769}
+{"section": "lead_time", "d_L": 6, "sku": 24, "method": "exact", "J_oracle": 20.80707534246565, "J_naive": 8.948363013698675, "value": 20.30849874859103, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 25, "method": "age-blind-8", "J_oracle": 1006.5875000000001, "J_naive": 833.5388698630136, "value": 988.7887842465751, "se": 3.840097263608985}
+{"section": "lead_time", "d_L": 6, "sku": 26, "method": "age-blind-10", "J_oracle": 2484.4193698630133, "J_naive": 2484.7544657534245, "value": 2425.132650410959, "se": 4.897774722482031}
+{"section": "lead_time", "d_L": 6, "sku": 27, "method": "exact", "J_oracle": 172.38665068493174, "J_naive": 167.35574657534244, "value": 187.3955057539045, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 28, "method": "age-blind-10", "J_oracle": 2092.91547945206, "J_naive": 2159.6833013698642, "value": 2050.489153424657, "se": 5.589867690387349}
+{"section": "lead_time", "d_L": 6, "sku": 29, "method": "restricted", "J_oracle": 681.5367054794513, "J_naive": 652.3033630136977, "value": 679.7020634138585, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 30, "method": "restricted", "J_oracle": 1169.8369931506868, "J_naive": -2001.6284794520507, "value": 969.0587328436077, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 31, "method": "restricted", "J_oracle": 158.58356164383565, "J_naive": -279.57123287671243, "value": 144.06022877589845, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 32, "method": "base-stock-3", "J_oracle": 780.9872054794541, "J_naive": 574.9288082191797, "value": 705.7005551369864, "se": 3.494216963135717}
+{"section": "lead_time", "d_L": 6, "sku": 33, "method": "restricted", "J_oracle": 66.03521917808206, "J_naive": -91.58747945205482, "value": 73.37261279319432, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 34, "method": "base-stock-6", "J_oracle": 827.212547945204, "J_naive": 800.5068219178056, "value": 772.9775250684933, "se": 3.3950777457869012}
+{"section": "lead_time", "d_L": 6, "sku": 35, "method": "restricted", "J_oracle": 163.3842671232881, "J_naive": -46.78798630136896, "value": 179.00339406230546, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 36, "method": "restricted", "J_oracle": 272.0112328767168, "J_naive": 265.00660273973085, "value": 285.4490025821947, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 37, "method": "exact", "J_oracle": 49.11386986301369, "J_naive": 46.47602739726028, "value": 49.493164898539185, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 38, "method": "exact", "J_oracle": 187.97928767123386, "J_naive": 179.34786301369985, "value": 179.84254612372177, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 39, "method": "base-stock-8", "J_oracle": 3603.4433287671236, "J_naive": 3547.6871917808203, "value": 3196.640781643836, "se": 14.325131648454047}
+{"section": "lead_time", "d_L": 6, "sku": 40, "method": "restricted", "J_oracle": 166.05142465753494, "J_naive": 61.16904109589041, "value": 158.31367593834523, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 41, "method": "base-stock-3", "J_oracle": 10996.258431506867, "J_naive": 5806.336445205499, "value": 11466.050225924659, "se": 55.63782211306882}
+{"section": "lead_time", "d_L": 6, "sku": 42, "method": "exact", "J_oracle": 35.76534931506848, "J_naive": -42.37672602739718, "value": 80.19221181476873, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 43, "method": "base-stock-6", "J_oracle": 4236.189897260274, "J_naive": 2794.354965753424, "value": 4365.145250856165, "se": 21.36049220793707}
+{"section": "lead_time", "d_L": 6, "sku": 44, "method": "restricted", "J_oracle": 60.862684931507005, "J_naive": 41.01419178082189, "value": 54.53927684626039, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 45, "method": "base-stock-5", "J_oracle": 1342.8647260273956, "J_naive": 1180.0484246575334, "value": 1383.9446578082195, "se": 7.738530756910597}
+{"section": "lead_time", "d_L": 6, "sku": 46, "method": "restricted", "J_oracle": 32.420534246575215, "J_naive": 24.668808219177976, "value": 35.78023229667041, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 47, "method": "base-stock-6", "J_oracle": 3080.3536780821805, "J_naive": 3030.7597602739606, "value": 3132.191374623287, "se": 9.734754601572213}
+{"section": "lead_time", "d_L": 6, "sku": 48, "method": "exact", "J_oracle": 24.22832876712326, "J_naive": 0.0, "value": 18.143641097965315, "se": 0.0}
+{"section": "lead_time", "d_L": 6, "sku": 49, "method": "restricted", "J_oracle": 887.9058219178082, "J_naive": 859.8638698630139, "value": 896.7471322861617, "se": 0.0}
