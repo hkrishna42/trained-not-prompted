@@ -1,0 +1,970 @@
+.........FFFFFFFFFFFFFFFFFFFFFFFFFFFF                                    [100%]
+=================================== FAILURES ===================================
+___________________ test_summary_agrees_with_the_record[0.0] ___________________
+
+disposal = 0.0
+
+    @pytest.mark.parametrize("disposal", [0.0, 0.08])
+    def test_summary_agrees_with_the_record(disposal):
+        """14.2 check 1, Agreement: on an unshifted small configuration with perishables, orders, clips and
+        write-offs, at pi_L = 0 and v_T = 1, with d = 0 and d > 0, each store value before rounding, times
+        the days, equals the record's revenue, cogs, spoilage_cost + disposal_cost, holding_cost, order_cost
+        and profit (the sum of the rewards) to within 1e-6, and the SKU profits sum to the store's. Each
+        value is also the one 14.2's table gives from the observations and actions."""
+        w = dict(AGREE, disposal_rate=disposal)
+>       rec, obs, _, actions, r = _play(w, 5, K.random_policy(3))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x11422f2c0>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+__________________ test_summary_agrees_with_the_record[0.08] ___________________
+
+disposal = 0.08
+
+    @pytest.mark.parametrize("disposal", [0.0, 0.08])
+    def test_summary_agrees_with_the_record(disposal):
+        """14.2 check 1, Agreement: on an unshifted small configuration with perishables, orders, clips and
+        write-offs, at pi_L = 0 and v_T = 1, with d = 0 and d > 0, each store value before rounding, times
+        the days, equals the record's revenue, cogs, spoilage_cost + disposal_cost, holding_cost, order_cost
+        and profit (the sum of the rewards) to within 1e-6, and the SKU profits sum to the store's. Each
+        value is also the one 14.2's table gives from the observations and actions."""
+        w = dict(AGREE, disposal_rate=disposal)
+>       rec, obs, _, actions, r = _play(w, 5, K.random_policy(3))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x115690dc0>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+________ test_summary_agrees_with_the_record_on_random_unshifted_worlds ________
+
+    @given(K.worlds(shift=False), K.policies(), SEEDS)
+>   def test_summary_agrees_with_the_record_on_random_unshifted_worlds(world, pol, seed):
+                   ^^^
+
+tests/sim/test_text_wrapper.py:294: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:297: in test_summary_agrees_with_the_record_on_random_unshifted_worlds
+    rec, obs, _, actions, r = _play(world, seed, K.make_policy(pol))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x116c17dc0>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+E       Failing test case: test_summary_agrees_with_the_record_on_random_unshifted_worlds(
+E           world={'family': 'small',
+E            'world_id': 'small-0',
+E            'base_world_id': None,
+E            'world_key': 1000,
+E            'N': 1,
+E            'T': 1,
+E            'W': 1,
+E            'H': 1,
+E            'F': 1,
+E            'age_bins': 2,
+E            'pipeline_bins': 2,
+E            'start_date': '2011-01-29',
+E            'season_k': 0,
+E            'n_dept': 3,
+E            'price_grid': [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2],
+E            'q_max': 64,
+E            'lambda_max': 8.0,
+E            'holding_rate': 0.1,
+E            'order_fee': 0.0,
+E            'lost_sale_penalty': 0.0,
+E            'disposal_rate': 0.0,
+E            'terminal_value': 1.0,
+E            'picking_share': 0.0,
+E            'pricing_regime': 'free',
+E            'd_cap': 1,
+E            'n_min': 1,
+E            'j_init': 1,
+E            'calendar': {'events': [[0], [0]], 'snap': [1, 1]},
+E            'shift': None,
+E            'variants': [],
+E            'skus': {'dept': [0],
+E             'list_price': [0.5],
+E             'unit_cost': [0.38],
+E             'case_pack': [1],
+E             'lead_time': [1],
+E             'shelf_life': [0],
+E             'price_range': [[0, 5]],
+E             'log_base': [[0.03771906632801799], [-0.039631458987390566]],
+E             'elasticity': [-1.0],
+E             'dispersion': [1.0],
+E             'zero_share': [0.0],
+E             'source': ['data'],
+E             'draw_r': [1.0]}},
+E           pol=('naive', 0),
+E           seed=0,
+E       )
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+_ test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[s_c-up] _
+
+change = ('s_c', 0.42857142857142855)
+
+    @pytest.mark.parametrize("change", [("s_c", 3 / 7), ("s_c", -0.3), ("pi_L", 0.5), ("v_T", 0.6)],
+                             ids=["s_c-up", "s_c-down", "pi_L", "v_T"])
+    def test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value(change):
+        """14.2 check 2, Invariance: the same world, seed and fixed action sequence, with only s_c, pi_L or
+        v_T changed, give a byte-identical summary text, while the record's profit differs, so the test can
+        fail. The episodes are played through a training view, which hands out the reward, so a summary
+        that read the reward would change too."""
+        name, x = change
+        other = (K.with_shift(INVARIANT, "s_c", x) if name == "s_c" else
+                 dict(INVARIANT, lost_sale_penalty=x) if name == "pi_L" else dict(INVARIANT, terminal_value=x))
+>       a, *_, ra = _play(INVARIANT, 8, K.random_policy(4), train=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:320: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x116d32c40>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+_ test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[s_c-down] _
+
+change = ('s_c', -0.3)
+
+    @pytest.mark.parametrize("change", [("s_c", 3 / 7), ("s_c", -0.3), ("pi_L", 0.5), ("v_T", 0.6)],
+                             ids=["s_c-up", "s_c-down", "pi_L", "v_T"])
+    def test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value(change):
+        """14.2 check 2, Invariance: the same world, seed and fixed action sequence, with only s_c, pi_L or
+        v_T changed, give a byte-identical summary text, while the record's profit differs, so the test can
+        fail. The episodes are played through a training view, which hands out the reward, so a summary
+        that read the reward would change too."""
+        name, x = change
+        other = (K.with_shift(INVARIANT, "s_c", x) if name == "s_c" else
+                 dict(INVARIANT, lost_sale_penalty=x) if name == "pi_L" else dict(INVARIANT, terminal_value=x))
+>       a, *_, ra = _play(INVARIANT, 8, K.random_policy(4), train=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:320: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x116cd4e00>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+_ test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[pi_L] _
+
+change = ('pi_L', 0.5)
+
+    @pytest.mark.parametrize("change", [("s_c", 3 / 7), ("s_c", -0.3), ("pi_L", 0.5), ("v_T", 0.6)],
+                             ids=["s_c-up", "s_c-down", "pi_L", "v_T"])
+    def test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value(change):
+        """14.2 check 2, Invariance: the same world, seed and fixed action sequence, with only s_c, pi_L or
+        v_T changed, give a byte-identical summary text, while the record's profit differs, so the test can
+        fail. The episodes are played through a training view, which hands out the reward, so a summary
+        that read the reward would change too."""
+        name, x = change
+        other = (K.with_shift(INVARIANT, "s_c", x) if name == "s_c" else
+                 dict(INVARIANT, lost_sale_penalty=x) if name == "pi_L" else dict(INVARIANT, terminal_value=x))
+>       a, *_, ra = _play(INVARIANT, 8, K.random_policy(4), train=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:320: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x116c68280>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+_ test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[v_T] _
+
+change = ('v_T', 0.6)
+
+    @pytest.mark.parametrize("change", [("s_c", 3 / 7), ("s_c", -0.3), ("pi_L", 0.5), ("v_T", 0.6)],
+                             ids=["s_c-up", "s_c-down", "pi_L", "v_T"])
+    def test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value(change):
+        """14.2 check 2, Invariance: the same world, seed and fixed action sequence, with only s_c, pi_L or
+        v_T changed, give a byte-identical summary text, while the record's profit differs, so the test can
+        fail. The episodes are played through a training view, which hands out the reward, so a summary
+        that read the reward would change too."""
+        name, x = change
+        other = (K.with_shift(INVARIANT, "s_c", x) if name == "s_c" else
+                 dict(INVARIANT, lost_sale_penalty=x) if name == "pi_L" else dict(INVARIANT, terminal_value=x))
+>       a, *_, ra = _play(INVARIANT, 8, K.random_policy(4), train=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:320: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x116d7a880>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+_______ test_summary_text_has_exactly_the_fields_at_the_stated_precision _______
+
+    def test_summary_text_has_exactly_the_fields_at_the_stated_precision():
+        """14.2 check 3, Content: the text parses back to exactly 14.2's fields, in order, at the stated
+        precision, with the values 14.2's table gives, and to nothing else: every line is one entry. So it
+        holds no day count, date, day of year, weekday or identity; the plainest ways of showing them are
+        also checked by name."""
+        w = K.make_world(n=5, t=9, world_id="zq7731-sealed", world_key=987654321, start_date="2014-07-04",
+                         sku={"shelf_life": [2, 0, 3, 1, 0]})
+>       rec, obs, _, actions, _ = _play(w, 6, K.random_policy(2))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x116d89740>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+____________________ test_summary_raises_before_truncation _____________________
+
+    def test_summary_raises_before_truncation():
+        """14.2 check 4, Timing: building the summary before truncation raises RuntimeError, as
+        episode_record() does: before any reset, after reset, mid-episode, and again after the next reset.
+        After truncation it is the summary of that episode alone."""
+        w = K.make_world(n=3, t=3)
+>       rec = _recorder(K.sg().ArmView(K.env_for(w)))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:348: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x116d91240>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+__________________ test_summary_code_passes_the_static_check ___________________
+
+    def test_summary_code_passes_the_static_check():
+        """14.2 check 5, Source (first half): the module holding the summary code passes 14.5's static
+        check for a non-reference arm, so it names neither episode_record, privileged nor any simulator
+        internal."""
+>       module = inspect.getmodule(_text().Recorder)
+                                   ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:373: AttributeError
+___ test_summary_is_built_from_the_views_observations_info_and_actions_alone ___
+
+    def test_summary_is_built_from_the_views_observations_info_and_actions_alone():
+        """14.2 check 5, Source (second half): the summary's inputs are the episode's observations, info,
+        actions and 9.4's counts alone. Replayed through a view with no simulator, no world and a made-up
+        reward, the same observations, info and actions give the same summary, byte for byte."""
+        w = K.make_world(n=4, t=12, sku={"shelf_life": [2, 0, 3, 1]})
+        env = K.env_for(w)
+>       rec, obs, infos, actions, _ = _play(w, 4, K.random_policy(7))
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:402: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x116ce2380>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+________ test_summary_refuses_counts_other_than_protocol_9_4s[missing] _________
+
+counts = {'fallback_days_transport': 1, 'fallback_days_timeout': 0, 'fallback_days_parse': 2, 'fallback_days_refusal': 1, ...}
+
+    @pytest.mark.parametrize("counts", [
+        {k: v for k, v in COUNTS.items() if k != "notes_truncations"},  # one missing
+        dict(COUNTS, days=12),                                          # an extra key could carry anything
+        dict(COUNTS, price_clips=-1),
+        dict(COUNTS, order_clips=2.5),
+    ], ids=["missing", "extra", "negative", "fraction"])
+    def test_summary_refuses_counts_other_than_protocol_9_4s(counts):
+        """Check 5: the counts are protocol 9.4's eight, as non-negative integers, and nothing else."""
+>       rec, *_ = _play(K.make_world(n=2, t=2), 0, K.random_policy(0))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:419: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x116cda6c0>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+_________ test_summary_refuses_counts_other_than_protocol_9_4s[extra] __________
+
+counts = {'fallback_days_transport': 1, 'fallback_days_timeout': 0, 'fallback_days_parse': 2, 'fallback_days_refusal': 1, ...}
+
+    @pytest.mark.parametrize("counts", [
+        {k: v for k, v in COUNTS.items() if k != "notes_truncations"},  # one missing
+        dict(COUNTS, days=12),                                          # an extra key could carry anything
+        dict(COUNTS, price_clips=-1),
+        dict(COUNTS, order_clips=2.5),
+    ], ids=["missing", "extra", "negative", "fraction"])
+    def test_summary_refuses_counts_other_than_protocol_9_4s(counts):
+        """Check 5: the counts are protocol 9.4's eight, as non-negative integers, and nothing else."""
+>       rec, *_ = _play(K.make_world(n=2, t=2), 0, K.random_policy(0))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:419: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x116d13000>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+________ test_summary_refuses_counts_other_than_protocol_9_4s[negative] ________
+
+counts = {'fallback_days_transport': 1, 'fallback_days_timeout': 0, 'fallback_days_parse': 2, 'fallback_days_refusal': 1, ...}
+
+    @pytest.mark.parametrize("counts", [
+        {k: v for k, v in COUNTS.items() if k != "notes_truncations"},  # one missing
+        dict(COUNTS, days=12),                                          # an extra key could carry anything
+        dict(COUNTS, price_clips=-1),
+        dict(COUNTS, order_clips=2.5),
+    ], ids=["missing", "extra", "negative", "fraction"])
+    def test_summary_refuses_counts_other_than_protocol_9_4s(counts):
+        """Check 5: the counts are protocol 9.4's eight, as non-negative integers, and nothing else."""
+>       rec, *_ = _play(K.make_world(n=2, t=2), 0, K.random_policy(0))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:419: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x116d4eb40>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+________ test_summary_refuses_counts_other_than_protocol_9_4s[fraction] ________
+
+counts = {'fallback_days_transport': 1, 'fallback_days_timeout': 0, 'fallback_days_parse': 2, 'fallback_days_refusal': 1, ...}
+
+    @pytest.mark.parametrize("counts", [
+        {k: v for k, v in COUNTS.items() if k != "notes_truncations"},  # one missing
+        dict(COUNTS, days=12),                                          # an extra key could carry anything
+        dict(COUNTS, price_clips=-1),
+        dict(COUNTS, order_clips=2.5),
+    ], ids=["missing", "extra", "negative", "fraction"])
+    def test_summary_refuses_counts_other_than_protocol_9_4s(counts):
+        """Check 5: the counts are protocol 9.4's eight, as non-negative integers, and nothing else."""
+>       rec, *_ = _play(K.make_world(n=2, t=2), 0, K.random_policy(0))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:419: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x116d1a780>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+_ test_static_profit_is_written_only_in_naives_official_episodes[smoke-naive] __
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_0')
+arm = 'naive', kind = 'smoke'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_0')
+arm = 'naive', kind = 'smoke', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python: Error while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python', '-m', 'experim... while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')\n").returncode
+
+tests/runner/test_runner.py:35: AssertionError
+_ test_static_profit_is_written_only_in_naives_official_episodes[smoke-random] _
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_1')
+arm = 'random', kind = 'smoke'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_1')
+arm = 'random', kind = 'smoke', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python: Error while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python', '-m', 'experim... while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')\n").returncode
+
+tests/runner/test_runner.py:35: AssertionError
+__ test_static_profit_is_written_only_in_naives_official_episodes[dev-naive] ___
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_2')
+arm = 'naive', kind = 'dev'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_2')
+arm = 'naive', kind = 'dev', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python: Error while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python', '-m', 'experim... while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')\n").returncode
+
+tests/runner/test_runner.py:35: AssertionError
+__ test_static_profit_is_written_only_in_naives_official_episodes[dev-random] __
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_3')
+arm = 'random', kind = 'dev'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_3')
+arm = 'random', kind = 'dev', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python: Error while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python', '-m', 'experim... while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')\n").returncode
+
+tests/runner/test_runner.py:35: AssertionError
+__ test_static_profit_is_written_only_in_naives_official_episodes[tune-naive] __
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_4')
+arm = 'naive', kind = 'tune'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_4')
+arm = 'naive', kind = 'tune', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python: Error while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python', '-m', 'experim... while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')\n").returncode
+
+tests/runner/test_runner.py:35: AssertionError
+_ test_static_profit_is_written_only_in_naives_official_episodes[tune-random] __
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_5')
+arm = 'random', kind = 'tune'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_5')
+arm = 'random', kind = 'tune', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python: Error while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python', '-m', 'experim... while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')\n").returncode
+
+tests/runner/test_runner.py:35: AssertionError
+_ test_static_profit_is_written_only_in_naives_official_episodes[analysis-naive] _
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_6')
+arm = 'naive', kind = 'analysis'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_6')
+arm = 'naive', kind = 'analysis', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python: Error while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python', '-m', 'experim... while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')\n").returncode
+
+tests/runner/test_runner.py:35: AssertionError
+_ test_static_profit_is_written_only_in_naives_official_episodes[analysis-random] _
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_7')
+arm = 'random', kind = 'analysis'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_7')
+arm = 'random', kind = 'analysis', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python: Error while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python', '-m', 'experim... while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')\n").returncode
+
+tests/runner/test_runner.py:35: AssertionError
+_ test_static_profit_is_written_only_in_naives_official_episodes[official-naive] _
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_8')
+arm = 'naive', kind = 'official'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_8')
+arm = 'naive', kind = 'official', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python: Error while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python', '-m', 'experim... while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')\n").returncode
+
+tests/runner/test_runner.py:35: AssertionError
+_ test_static_profit_is_written_only_in_naives_official_episodes[official-random] _
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_9')
+arm = 'random', kind = 'official'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm, kind):
+        """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
+        official; null in every other run, so no tuning author sees a true-parameter quantity."""
+>       eps = _run(tmp_path, arm, kind, [0, 1])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_static_profit_is_written_9')
+arm = 'random', kind = 'official', seeds = [0, 1], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python: Error while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python', '-m', 'experim... while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')\n").returncode
+
+tests/runner/test_runner.py:35: AssertionError
+______________ test_episodes_do_not_depend_on_their_order[naive] _______________
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_episodes_do_not_depend_on0')
+arm = 'naive'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    def test_episodes_do_not_depend_on_their_order(tmp_path, arm):
+        """Protocol 4.7: one dev world's episodes in two orders give the same record for each episode,
+        field by field (run_id aside)."""
+>       first = _run(tmp_path, arm, "dev", [0, 1, 2], tag="a")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_episodes_do_not_depend_on0')
+arm = 'naive', kind = 'dev', seeds = [0, 1, 2], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python: Error while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python', '-m', 'experim... while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')\n").returncode
+
+tests/runner/test_runner.py:35: AssertionError
+______________ test_episodes_do_not_depend_on_their_order[random] ______________
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_episodes_do_not_depend_on1')
+arm = 'random'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    def test_episodes_do_not_depend_on_their_order(tmp_path, arm):
+        """Protocol 4.7: one dev world's episodes in two orders give the same record for each episode,
+        field by field (run_id aside)."""
+>       first = _run(tmp_path, arm, "dev", [0, 1, 2], tag="a")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-1862/test_episodes_do_not_depend_on1')
+arm = 'random', kind = 'dev', seeds = [0, 1, 2], declared = 'dev', tag = 'a'
+
+    def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
+        world = tmp_path / "world.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=6, family="dev", world_id="dev-runner-1")))
+        run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
+        run_dir.mkdir()
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
+                   HARNESS_RUN_ID=f"R-test-{tag}")
+        out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+                              "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+                             timeout=600)
+>       assert out.returncode == 0, out.stderr
+E       AssertionError: /private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python: Error while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/.venv/bin/python', '-m', 'experim... while finding module specification for 'experiments.evaluate' (ModuleNotFoundError: No module named 'experiments')\n").returncode
+
+tests/runner/test_runner.py:35: AssertionError
+______________ test_runner_starts_a_new_process_for_each_episode _______________
+
+    def test_runner_starts_a_new_process_for_each_episode():
+        """Protocol 4.7: a static check that the runner starts a new operating-system process per
+        episode. It looks for a process-creating call in experiments/evaluate.py. This is a weak check;
+        the order-invariance test above is the strong one."""
+>       src = (ROOT / "experiments" / "evaluate.py").read_text()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/runner/test_runner.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Users/hari/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/experiments/evaluate.py')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/claude-501/s/266707906230/scratchpad/t23c/clean/experiments/evaluate.py'
+
+/Users/hari/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py:1013: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record[0.0]
+FAILED tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record[0.08]
+FAILED tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds
+FAILED tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[s_c-up]
+FAILED tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[s_c-down]
+FAILED tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[pi_L]
+FAILED tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[v_T]
+FAILED tests/sim/test_text_wrapper.py::test_summary_text_has_exactly_the_fields_at_the_stated_precision
+FAILED tests/sim/test_text_wrapper.py::test_summary_raises_before_truncation
+FAILED tests/sim/test_text_wrapper.py::test_summary_code_passes_the_static_check
+FAILED tests/sim/test_text_wrapper.py::test_summary_is_built_from_the_views_observations_info_and_actions_alone
+FAILED tests/sim/test_text_wrapper.py::test_summary_refuses_counts_other_than_protocol_9_4s[missing]
+FAILED tests/sim/test_text_wrapper.py::test_summary_refuses_counts_other_than_protocol_9_4s[extra]
+FAILED tests/sim/test_text_wrapper.py::test_summary_refuses_counts_other_than_protocol_9_4s[negative]
+FAILED tests/sim/test_text_wrapper.py::test_summary_refuses_counts_other_than_protocol_9_4s[fraction]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[smoke-naive]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[smoke-random]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[dev-naive]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[dev-random]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[tune-naive]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[tune-random]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[analysis-naive]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[analysis-random]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[official-naive]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[official-random]
+FAILED tests/runner/test_runner.py::test_episodes_do_not_depend_on_their_order[naive]
+FAILED tests/runner/test_runner.py::test_episodes_do_not_depend_on_their_order[random]
+FAILED tests/runner/test_runner.py::test_runner_starts_a_new_process_for_each_episode
+28 failed, 9 passed in 3.41s

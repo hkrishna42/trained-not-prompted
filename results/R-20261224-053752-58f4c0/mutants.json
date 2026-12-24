@@ -1,0 +1,291 @@
+[
+ {
+  "name": "none (baseline)",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t23c/mutants/none-baseline-/src/storegym/__init__.py",
+  "summary": "56 passed in 10.13s",
+  "failed": [],
+  "messages": [],
+  "durations": [
+   "1.76s call     tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer",
+   "1.62s call     tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[shift-families1]",
+   "1.61s call     tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[test]"
+  ],
+  "named": [],
+  "named_not_red": [],
+  "caught": true,
+  "extra_red": []
+ },
+ {
+  "name": "floor-removed (lo 1e-12)",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t23c/mutants/floor-removed-lo-1e-12-/src/storegym/__init__.py",
+  "summary": "4 failed, 52 passed in 10.68s",
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.001]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.009999999999999998]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.0099]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[1e-06]"
+  ],
+  "messages": [
+   "Failed: DID NOT RAISE ValueError",
+   "Failed: DID NOT RAISE ValueError",
+   "Failed: DID NOT RAISE ValueError",
+   "Failed: DID NOT RAISE ValueError"
+  ],
+  "durations": [
+   "2.08s call     tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[shift-families1]",
+   "1.93s call     tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer",
+   "1.63s call     tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[test]"
+  ],
+  "named": [
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.0099]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.009999999999999998]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.001]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[1e-06]"
+  ],
+  "named_not_red": [],
+  "caught": true,
+  "extra_red": []
+ },
+ {
+  "name": "floor-one-double-low",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t23c/mutants/floor-one-double-low/src/storegym/__init__.py",
+  "summary": "1 failed, 55 passed in 9.78s",
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.009999999999999998]"
+  ],
+  "messages": [
+   "Failed: DID NOT RAISE ValueError"
+  ],
+  "durations": [
+   "1.67s call     tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer",
+   "1.65s call     tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[shift-families1]",
+   "1.53s call     tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[test-families0]"
+  ],
+  "named": [
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.009999999999999998]"
+  ],
+  "named_not_red": [],
+  "caught": true,
+  "extra_red": []
+ },
+ {
+  "name": "floor-0.0099",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t23c/mutants/floor-0-0099/src/storegym/__init__.py",
+  "summary": "2 failed, 54 passed in 9.60s",
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.009999999999999998]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.0099]"
+  ],
+  "messages": [
+   "Failed: DID NOT RAISE ValueError",
+   "Failed: DID NOT RAISE ValueError"
+  ],
+  "durations": [
+   "1.74s call     tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer",
+   "1.54s call     tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[test]",
+   "1.50s call     tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[shift-families1]"
+  ],
+  "named": [
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.0099]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.009999999999999998]"
+  ],
+  "named_not_red": [],
+  "caught": true,
+  "extra_red": []
+ },
+ {
+  "name": "floor-one-double-high",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t23c/mutants/floor-one-double-high/src/storegym/__init__.py",
+  "summary": "2 failed, 54 passed in 9.67s",
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_accepts_dispersion_at_k_min",
+   "tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"
+  ],
+  "messages": [
+   "ValueError: world: skus.dispersion must have shape (3,), values in [0.010000000000000002, inf]",
+   "AssertionError: Traceback (most recent call last):"
+  ],
+  "durations": [
+   "1.65s call     tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer",
+   "1.62s call     tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[shift-families1]",
+   "1.51s call     tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[shift]"
+  ],
+  "named": [
+   "tests/sim/test_loader.py::test_loader_accepts_dispersion_at_k_min",
+   "tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"
+  ],
+  "named_not_red": [],
+  "caught": true,
+  "extra_red": []
+ },
+ {
+  "name": "floor-exclusive",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t23c/mutants/floor-exclusive/src/storegym/__init__.py",
+  "summary": "2 failed, 54 passed in 9.82s",
+  "failed": [
+   "tests/sim/test_loader.py::test_loader_accepts_dispersion_at_k_min",
+   "tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"
+  ],
+  "messages": [
+   "ValueError: world: k",
+   "AssertionError: Traceback (most recent call last):"
+  ],
+  "durations": [
+   "1.62s call     tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[shift]",
+   "1.56s call     tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[shift-families1]",
+   "1.55s call     tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[test]"
+  ],
+  "named": [
+   "tests/sim/test_loader.py::test_loader_accepts_dispersion_at_k_min",
+   "tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"
+  ],
+  "named_not_red": [],
+  "caught": true,
+  "extra_red": []
+ },
+ {
+  "name": "guard-removed (1.0)",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t23c/mutants/guard-removed-1-0-/src/storegym/__init__.py",
+  "summary": "2 failed, 54 passed, 2 warnings in 10.35s",
+  "failed": [
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ],
+  "messages": [
+   "AssertionError: (1, [0.0594059405940594, 0.06435643564356436, 0.06930693069306931, 0.2871287128712871, 0.29207920792079206])",
+   "OverflowError: cannot convert float infinity to integer"
+  ],
+  "durations": [
+   "2.04s call     tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[test-families0]",
+   "2.02s call     tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer",
+   "1.71s call     tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[shift-families1]"
+  ],
+  "named": [
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ],
+  "named_not_red": [],
+  "caught": true,
+  "extra_red": []
+ },
+ {
+  "name": "guard-2^-54 (rounds to 1.0)",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t23c/mutants/guard-2-54-rounds-to-1-0-/src/storegym/__init__.py",
+  "summary": "2 failed, 54 passed, 2 warnings in 9.88s",
+  "failed": [
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ],
+  "messages": [
+   "AssertionError: (1, [0.0594059405940594, 0.06435643564356436, 0.06930693069306931, 0.2871287128712871, 0.29207920792079206])",
+   "OverflowError: cannot convert float infinity to integer"
+  ],
+  "durations": [
+   "1.88s call     tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer",
+   "1.57s call     tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[shift-families1]",
+   "1.57s call     tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[test]"
+  ],
+  "named": [
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ],
+  "named_not_red": [],
+  "caught": true,
+  "extra_red": []
+ },
+ {
+  "name": "guard-one-double-tight (1-2^-52)",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t23c/mutants/guard-one-double-tight-1-2-52-/src/storegym/__init__.py",
+  "summary": "1 failed, 55 passed in 10.21s",
+  "failed": [
+   "tests/sim/test_shock_tail.py::test_the_guard_leaves_every_other_cell_unchanged"
+  ],
+  "messages": [
+   "AssertionError: [(2, 0.0, np.float64(76.0), np.float64(79.0)), (2, 1e-12, np.float64(41.0), np.float64(42.0)), (2, 0.01980198019801980...0.04455445544554455, np.float64(76.0), np.float64(79.0)), (2, 0.09405940594059406, np.float64(41.0), np.float64(42.0))]"
+  ],
+  "durations": [
+   "1.67s call     tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[shift]",
+   "1.65s call     tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer",
+   "1.57s call     tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[test]"
+  ],
+  "named": [
+   "tests/sim/test_shock_tail.py::test_the_guard_leaves_every_other_cell_unchanged"
+  ],
+  "named_not_red": [],
+  "caught": true,
+  "extra_red": []
+ },
+ {
+  "name": "guard-on-u-not-ratio",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t23c/mutants/guard-on-u-not-ratio/src/storegym/__init__.py",
+  "summary": "2 failed, 54 passed, 2 warnings in 9.92s",
+  "failed": [
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ],
+  "messages": [
+   "AssertionError: (1, [0.0594059405940594, 0.06435643564356436, 0.06930693069306931, 0.2871287128712871, 0.29207920792079206])",
+   "OverflowError: cannot convert float infinity to integer"
+  ],
+  "durations": [
+   "1.78s call     tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer",
+   "1.64s call     tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[test]",
+   "1.64s call     tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[shift]"
+  ],
+  "named": [
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ],
+  "named_not_red": [],
+  "caught": true,
+  "extra_red": []
+ },
+ {
+  "name": "guard-missing-in-prehistory",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t23c/mutants/guard-missing-in-prehistory/src/storegym/__init__.py",
+  "summary": "1 failed, 55 passed in 10.04s",
+  "failed": [
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ],
+  "messages": [
+   "OverflowError: cannot convert float infinity to integer"
+  ],
+  "durations": [
+   "1.74s call     tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer",
+   "1.66s call     tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[shift]",
+   "1.62s call     tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[test-families0]"
+  ],
+  "named": [
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ],
+  "named_not_red": [],
+  "caught": true,
+  "extra_red": []
+ },
+ {
+  "name": "guard-missing-in-episode",
+  "imports_from": "/private/tmp/claude-501/s/266707906230/scratchpad/t23c/mutants/guard-missing-in-episode/src/storegym/__init__.py",
+  "summary": "2 failed, 54 passed, 3 warnings in 12.17s",
+  "failed": [
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ],
+  "messages": [
+   "AssertionError: (1, [0.0594059405940594, 0.06435643564356436, 0.06930693069306931, 0.2871287128712871, 0.29207920792079206])",
+   "AssertionError: (1, [0.0594059405940594, 0.06435643564356436, 0.06930693069306931, 0.2871287128712871, 0.29207920792079206])"
+  ],
+  "durations": [
+   "2.85s call     tests/sim/test_loader.py::test_loader_refuses_a_family_that_contradicts_the_world[shift]",
+   "2.00s call     tests/sim/test_interface.py::test_a_train_view_never_steps_a_sealed_world[test-families0]",
+   "1.92s call     tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"
+  ],
+  "named": [
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]"
+  ],
+  "named_not_red": [],
+  "caught": true,
+  "extra_red": [
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ]
+ }
+]
