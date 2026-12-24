@@ -11,6 +11,9 @@ T2.2's parity tests stay green and only the label tests can see them (D-0183). T
 breaks (round 2) are written for text.py as D-0185 fixed it: its FENCE, the _number hook and EXPONENT;
 fence-marked-json-refused's anchor moved to that FENCE too. On text.py before the fix those anchors do not
 exist, and the driver stops with SystemExit naming the break.
+The breaks of round 3 (T2.7b) move EXPONENT's threshold from 18 to 19 digits, alone and with Decimal's
+errors caught as a whole-day fallback, and narrow FENCE to D-0190's rejected options (b) and (c), or
+widen the closing line's indent to any space.
 
 SELECT runs against each copy and against an unchanged copy (the base): the four test files that call
 storegym.text (every other file only imports it, through storegym/__init__.py). A break is caught when
@@ -65,6 +68,9 @@ D185_REFUSED = R + "tilde_longer_unclosed_and_crowded_fences_are_refused"
 EMPTY = R + "an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own"
 LENGTH = R + "numbers_of_any_length_are_read"
 LONG_EXP = R + "a_number_whose_exponent_has_any_number_of_digits_is_read"
+EXP_EDGE = R + "an_exponent_at_decimals_limit_is_read_and_never_raises"
+EXP_BAND = R + "a_number_whose_exponent_is_near_decimals_limits_is_read_by_its_value"
+INDENT = R + "any_spaces_and_tabs_may_indent_a_fence_line_and_any_space_may_surround_the_fence"
 
 
 def fence(pattern):
@@ -235,6 +241,18 @@ BREAKS = [  # (name, [(file, old, new)], T2.7a cases it must turn red)
     ("long-exponent-shortened-too-far", [(T, "+ str(10**17), text)", '+ "2", text)')], [LONG_EXP]),
     ("empty-skus-unparseable", [(T, 'or not isinstance(msg.get("skus"), dict):',
                                  'or not isinstance(msg.get("skus"), dict) or not msg["skus"]:')], [EMPTY]),
+    # round 3 (T2.7b): EXPONENT's 18-digit boundary (D-0185, D-0190) and D-0190's fence indentation
+    ("exponent-threshold-19-digits", [(T, "0*+[0-9]{18,}", "0*+[0-9]{19,}")], [EXP_EDGE, EXP_BAND]),
+    ("exponent-threshold-19-and-decimal-errors-fall-back",  # no crash, but no set-down either: a whole-day fallback
+     [(T, "0*+[0-9]{18,}", "0*+[0-9]{19,}"),
+      (T, "except (TypeError, ValueError, RecursionError):", "except (TypeError, ValueError, RecursionError, ArithmeticError):")],
+     [EXP_EDGE, EXP_BAND]),
+    ("fence-indent-commonmark", [(T, NEW_FENCE, fence(r"(?:\s*\n)?[ ]{0,3}```[^`\r\n]*(?:\r\n?|\n)(.*)(?:\r\n?|\n)[ ]{0,3}```\s*"))],
+     [INDENT]),  # D-0190's option (b)
+    ("fence-surrounded-by-json-space-only", [(T, NEW_FENCE, fence(r"[ \t\r\n]*```[^`\r\n]*(?:\r\n?|\n)(.*)(?:\r\n?|\n)[ \t]*```[ \t\r\n]*"))],
+     [INDENT]),  # D-0190's option (c)
+    ("closing-fence-indented-by-any-space", [(T, NEW_FENCE, fence(r"\s*```[^`\r\n]*(?:\r\n?|\n)(.*)(?:\r\n?|\n)\s*```\s*"))],
+     [INDENT]),
 ]
 
 

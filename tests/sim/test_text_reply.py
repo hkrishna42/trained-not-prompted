@@ -19,11 +19,13 @@ yesterday's level from o_t's price_hist by P06's multipliers, or from the episod
 parser never reads; the token pattern from tiktoken 0.14.0's own source text by D-0179's substitutions.
 Each test is shown to catch a deliberate break of text.py by tests/sim/breaks_t27a.py.
 """
+import decimal
 import json
 import math
 import re
 
 import numpy as np
+import pytest
 import simkit as K
 from hypothesis import given
 from hypothesis import strategies as st
@@ -190,6 +192,29 @@ def test_tilde_longer_unclosed_and_crowded_fences_are_refused():
         _whole_day_fallback(action, report, obs, why=repr(reply[:12]) + repr(reply[-8:]))
 
 
+def test_any_spaces_and_tabs_may_indent_a_fence_line_and_any_space_may_surround_the_fence():
+    """D-0190 (sim-engineer, on test-engineer's T2.7 r3 question 2), wider than CommonMark 0.31.2, 4.5 on
+    purpose: any number of spaces and tabs before the opening and the closing backticks is ignored (an
+    opening fence indented 4 spaces or by a tab, a closing one indented 8, a whole reply indented 4), and
+    so is any whitespace Python's \\s matches before the opening line and after the closing line (blank
+    lines, a form feed, a vertical tab, U+00A0, U+2028). Each such reply is read. Before the closing
+    backticks only spaces and tabs are (D-0190's Context, kept by its choice (a)): with other space there
+    the line is not a closing fence, the fence is unclosed, and D-0185 refuses it."""
+    env, obs = _o1()
+    body = _reply(_good(obs))
+    pretty = json.dumps(json.loads(body), indent=2)
+    indented = "\n".join("    " + line for line in f"```json\n{pretty}\n```".split("\n"))
+    for reply in (f"    ```json\n{body}\n```", f"\t```json\n{body}\n```", f"```json\n{body}\n        ```",
+                  f" \t  ```\n{body}\n\t \t```", indented, f"\t```json\r\n{body}\r\n\t```\r\n",
+                  f"\f```json\n{body}\n```\v", f" ```json\n{body}\n``` ",
+                  f" \n\v```json\n{body}\n```\n \f"):
+        action, report = _parse(reply, obs, env)
+        _expect(action, report, obs, why=repr(reply[:8]) + repr(reply[-8:]))
+    for reply in (f"```json\n{body}\n ```", f"```json\n{body}\n\f```", f"```json\n{body}\n  ```"):
+        action, report = _parse(reply, obs, env)
+        _whole_day_fallback(action, report, obs, why=repr(reply[-8:]))
+
+
 def test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed():
     """D-0180 and protocol 9.4 (no repair): prose around the object or the fence, two objects, two fences,
     a fence on one line, an object without a skus object, and anything that is not an object cannot be
@@ -289,7 +314,9 @@ def test_numbers_of_any_length_are_read():
 
 def test_a_number_whose_exponent_has_any_number_of_digits_is_read():
     """14.2 and D-0184 (3): a number is read exactly, whatever its length, exponent included (sim-engineer
-    found that an exponent of 19 or more digits made parse_reply raise; D-0185). An order of 1e followed by
+    found that a long exponent made parse_reply raise, D-0185. T2.7b's note: this docstring said "19 or more
+    digits"; D-0190 corrects that, since Decimal's exponent limits are the trigger, and the next two tests
+    pin that boundary). An order of 1e followed by
     19 nines, or 1.2345 times that, is whole and above Q_max, so it is set down; with a minus sign it is
     negative, and with a negative exponent it is not whole, so it is unusable; a zero is an order of 0. An
     exponent padded with zeros is its value: 3e+00...0 is 3. A price like these is off the grid and
@@ -310,6 +337,63 @@ def test_a_number_whose_exponent_has_any_number_of_digits_is_read():
     for text in (f"2.49e{zeros}", f"249e-{zeros}2"):
         action, report = _parse(_raw(obs, 0, "price", text), obs, env)
         _expect(action, report, obs, level={0: 5}, why=text[:16])
+
+
+def test_an_exponent_at_decimals_limit_is_read_and_never_raises():
+    """T2.7b (prof-rl T2.7a r2, test-engineer T2.7 r3): the boundary of D-0185's EXPONENT rule. D-0190:
+    Decimal raises InvalidOperation for a numeral whose adjusted exponent (its exponent plus its
+    coefficient's digits less one) is above MAX_EMAX = 10**18 - 1. So with an exponent of 18 nines a
+    mantissa of two or more digits raises (15e, 10e, 99e), and 1e or 1.5e does not; 249e<17 nines>8 raises
+    and 10e<17 nines>8 sits exactly at the limit. The premise is checked on Decimal itself. Each such order
+    is whole and above Q_max, so it is set down to Q_max (D-0178); with a minus sign, or a negative
+    exponent, it is unusable; a zero is an order of 0. Each such price is off the grid and unusable. The
+    reply always parses and parse_reply never raises."""
+    env, obs = _o1()  # Q_max is the kit's, K.Q_KIT (T2.3a)
+    n18, n17 = "9" * 18, "9" * 17
+    raising = [f"15e{n18}", f"15E+{n18}", f"10e{n18}", f"99e{n18}", f"249e{n17}8", f"-15e{n18}", f"-99E+{n18}"]
+    for text in raising:
+        with pytest.raises(decimal.InvalidOperation):
+            decimal.Decimal(text)
+    for text in (f"1e{n18}", f"1.5e{n18}", f"10e{n17}8", f"15e{n17}", f"0e{n18}", f"15e-{n18}"):
+        decimal.Decimal(text)  # at or inside the limit: Decimal alone reads it
+    for text in raising[:5] + [f"1e{n18}", f"1.5e{n18}", f"10e{n17}8", f"15e{n17}"]:
+        action, report = _parse(_raw(obs, 2, "order", text), obs, env)
+        _expect(action, report, obs, set_down={2}, cases={2: K.Q_KIT}, why=text[:8])
+    for text in raising[5:] + [f"15e-{n18}"]:
+        action, report = _parse(_raw(obs, 2, "order", text), obs, env)
+        _expect(action, report, obs, order={2}, why=text[:8])
+    action, report = _parse(_raw(obs, 2, "order", f"0e{n18}"), obs, env)
+    _expect(action, report, obs, cases={2: 0})
+    for text in raising + [f"1e{n18}", f"0e{n18}", f"15e-{n18}"]:
+        action, report = _parse(_raw(obs, 0, "price", text), obs, env)
+        _expect(action, report, obs, price={0}, why=text[:8])
+
+
+FRACTIONS = st.one_of(st.just(""), st.text("0123456789", min_size=1, max_size=4).map(lambda d: "." + d))
+NEAR_LIMIT = st.sampled_from([10**17, 10**18 - 1, 10**18]).flatmap(lambda b: st.integers(b - 6, b + 6))
+
+
+@given(st.sampled_from(["", "-"]), st.integers(0, 10**6), FRACTIONS, st.sampled_from(["e", "E", "e+", "E-", "e-"]),
+       st.sampled_from(["", "0", "00"]), NEAR_LIMIT)
+def test_a_number_whose_exponent_is_near_decimals_limits_is_read_by_its_value(sign, whole, frac, mark, pad, exponent):
+    """T2.7b: any JSON number whose exponent is within 6 of 10**17, of MAX_EMAX = 10**18 - 1 or of 10**18,
+    with an integer part of up to 7 digits, a fraction of up to 4, a sign and zeros padding the exponent.
+    The oracle is integer arithmetic on the text: the exponent's size is at least 10**17 - 10 even after
+    the fraction's digits are taken from it, so a non-zero value is whole and above Q_max when its exponent
+    is positive, and not whole when it is negative, and never a grid price. So an order is 0 if the
+    mantissa's digits are all zero, else unusable if it has a minus sign or a negative exponent, else set
+    down to Q_max; a price is unusable. The reply parses and parse_reply never raises."""
+    text = f"{sign}{whole}{frac}{mark}{pad}{exponent}"
+    env, obs = _o1()
+    action, report = _parse(_raw(obs, 2, "order", text), obs, env)
+    if int(f"{whole}{frac[1:]}") == 0:
+        _expect(action, report, obs, cases={2: 0}, why=text)
+    elif sign or mark.endswith("-"):
+        _expect(action, report, obs, order={2}, why=text)
+    else:
+        _expect(action, report, obs, set_down={2}, cases={2: K.Q_KIT}, why=text)
+    action, report = _parse(_raw(obs, 0, "price", text), obs, env)
+    _expect(action, report, obs, price={0}, why=text)
 
 
 # ------------------------------------------------- a repeated key
