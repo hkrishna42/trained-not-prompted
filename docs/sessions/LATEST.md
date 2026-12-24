@@ -1,11 +1,12 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T08:11:11Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 25/87 done. Ledger: 1134 events.
+== LAB BRIEF 2026-12-24T08:11:59Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 25/87 done. Ledger: 1136 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
+  T5.1 [in_progress] rl-engineer: Design memo for small-model RL fine-tuning
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T2.3a [review] test-engineer: Break storegym on purpose: the spec's mutation check (section 16 item 19)
   T2.7b [in_progress] test-engineer: Test the long-exponent boundary in parse_reply (prof-rl T2.7a r2, test-engineer T2.7 r3)
@@ -15,7 +16,6 @@ Ready to start (dependencies met):
   T3.3 baseline-engineer  Reference bounds for normalising scores
   T3.4 rl-engineer        PPO in one auditable file
   T4.1 llm-engineer       One logged client for every model provider
-  T5.1 rl-engineer        Design memo for small-model RL fine-tuning
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
@@ -24,9 +24,9 @@ Last handover (2026-12-24T08:06:46Z by lead):
   NEXT: When T2.3a round 2 returns, merge its test-only branch under D-0171 after checking src and the G1 documents, have run-operator restore the venv (uv sync --locked --no-editable) and run tests/sim and breaks_t23a.py from main, reopen T2.3a for resubmission, then prof-or round 2. When T2.7b returns, the same route with prof-rl. Build work beyond this waits on G1, the freeze, and T2.4.
   RISKS: Several expected outcomes depend on merge order; merge one branch at a time and rerun against its fixed outcome. Hari's signatures are the only G1 blocker.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
   task:T2.3a prof-or: revise (docs/reviews/task-T2.3a__prof-or__r1.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
