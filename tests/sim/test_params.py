@@ -7,7 +7,14 @@ loader is storegym's (T2.3), not the world generator's. Interface (D-0140):
   storegym.params.assign_params(rows) -> dict in storegym.assign.DEFAULTS' shape
   storegym.params.elasticity_source(beta_tilde, s, band) -> one of section 5.2's five sources
 Each refusal test starts from a copy of the real file whose pending DATA rows are filled in, changes
-one thing, and expects that one thing to be named. The per-SKU rules (a SKU without a source, a source
+one thing, and expects that one thing to be named.
+
+Registration is not the loader's (D-0145). The loader checks format only: a DATA row needs a
+non-empty registered_data_file and field. Whether that file is registered with the harness, and
+unchanged since, is checked by the registered parameter-file check, scripts/check_param_file.py,
+which calibration-analyst extends in T2.4 when DATA rows first get files. So the fixture's
+"data/derived/FIXTURE.parquet" is a format placeholder, not a registered file, and these tests do not
+ask the loader to look it up. The per-SKU rules (a SKU without a source, a source
 that disagrees with 5.2) wait for T2.4's per-SKU format; 5.2's rule itself is tested now."""
 import json
 from pathlib import Path

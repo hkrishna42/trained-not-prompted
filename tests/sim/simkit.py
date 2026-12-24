@@ -499,6 +499,7 @@ def nb_quantile(u: float, lam_: float, k: float, pi: float = 0.0, max_x: int = 1
     numerical tie at a CDF step from a real disagreement. Recursion p(x+1) = p(x) (x+k)/(x+1) q'."""
     q = k / (k + lam_)
     p = q ** k
+    assert p > 0, ("p(0) underflows; use a log-space start for this k and lambda", k, lam_)  # prof-or r2 minor
     prev, cdf, x = 0.0, pi + (1 - pi) * p, 0
     while cdf < u and x < max_x:
         p *= (x + k) / (x + 1) * (1 - q)

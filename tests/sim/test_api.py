@@ -387,6 +387,21 @@ def test_train_view_is_refused_on_a_dev_world():
     K.sg().ArmView(env).reset(seed=0)  # an evaluation view on the same world is fine
 
 
+@pytest.mark.parametrize("home", ["small", "train"])
+def test_train_view_refuses_a_reset_into_a_dev_world(home):
+    """14.5 (D-0134; prof-or T2.2 r2 major 1): the guard holds at every reset, not once at
+    construction. A train view built on a train or small world, then reset into a dev world through
+    options={"world": ...} (14.1), as one tune run that both trains and plays the dev evaluator might
+    by mistake, raises PermissionError. The dev world itself loads: a default view resets into it."""
+    w = K.make_world(n=3, t=4, family=home, world_id=f"{home}-home")
+    dev = K.make_world(n=3, t=4, family="dev", world_id="dev-into", params_seed=7)
+    view = K.sg().ArmView(K.env_for(w), train=True)
+    view.reset(seed=0)
+    with pytest.raises(PermissionError):
+        view.reset(seed=0, options={"world": dev})
+    K.sg().ArmView(K.env_for(w)).reset(seed=0, options={"world": dev})
+
+
 INTERNALS = ["StoreEnv", "load_world", "unwrapped", "__closure__", "cell_contents", "__globals__", "__self__",
              "f_locals", "f_globals", "f_back", "_getframe", "currentframe", "get_referrers", "get_objects",
              "getclosurevars", "ctypes"]  # 14.5 in env_spec 1.3.2 (D-0141)
