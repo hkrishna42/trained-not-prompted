@@ -1,15 +1,15 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T05:24:17Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 21/84 done. Ledger: 923 events.
+== LAB BRIEF 2026-12-24T05:28:14Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 21/84 done. Ledger: 929 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
+  T2.7 [in_progress] sim-engineer: Text and tool wrapper for language-model agents
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T2.3c [in_progress] sim-engineer: storegym enforces D-0157 and passes T2.3b's simulator tests
 Ready to start (dependencies met):
-  T2.7 sim-engineer       Text and tool wrapper for language-model agents
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
   T3.3 baseline-engineer  Reference bounds for normalising scores
@@ -25,10 +25,7 @@ Last handover (2026-12-24T05:23:40Z by lead):
   RISKS: Two sim-engineer agents run in parallel on different storegym files, so watch for merge conflicts. The clip count may need one more round. Hari's signatures are the critical path for G1.
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
-  gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r10.md)
-  gate:G1 prof-stats: revise (docs/reviews/gate-G1__prof-stats__r10.md)
   gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r10.md)
-  gate:G1 prof-advisor: revise (docs/reviews/gate-G1__prof-advisor__r10.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r10.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
