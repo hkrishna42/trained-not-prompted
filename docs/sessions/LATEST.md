@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T23:21:32Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 32/93 done. Ledger: 1888 events.
+== LAB BRIEF 2026-12-24T23:23:52Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 32/93 done. Ledger: 1891 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,14 +17,14 @@ Ready to start (dependencies met):
   T3.2 baseline-engineer  Predict-then-optimise baseline
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T23:21:32Z by lead):
-  T2.8's runner is on main (d158640, ac021da) and its full suite passes from main: R-20261224-231506-339e4f, 587 passed, 12 expected failures (T2.3e's), made in an environment off the Desktop because numbered duplicates came back into .venv. T2.8 stays blocked on T2.6's worlds. T5.1 round 3 is merged: Appendix A equals R-20261224-231204-d125d6's table file (diff shows no line of the run's file missing from the memo); the review is requested from prof-rl. T4.2 (prompted agent, test double only, no spending) is dispatched to llm-engineer in a worktree.
-  NEXT: When T3.3's author reports: check the diff against D-0235, merge, run-operator makes the two cited runs in docs/review_responses/T3.3-expected.md, then reviews by prof-or and prof-rl; then t34-deps and T3.4. When T4.2 reports: check, merge, cited mock run, review by prof-rl. When prof-rl files T5.1 r3: act on the verdict. Commit R-20261224-224725-5e4eaf once it has ended.
-  RISKS: On the synthetic store D-0236's own 28-day under-ordering test is not met, so T5.3 may stop before any training money is spent. The environment for cited runs is in the session scratchpad and a reboot can clear it. The repository is still on the iCloud-synced Desktop (Q-027). G1 waits on Hari's T0.9
+Last handover (2026-12-24T23:23:51Z by lead):
+  prof-rl's T5.1 round 3 is revise (docs/reviews/task-T5.1__prof-rl__r3.md): two text-level blockers (D-0236 dropped the gate's seeds and subset rule; memo 10.2 contradicts Table A.2) and two majors. The lead checked all four against the files and they hold. They are back with the author. D-0237's money plan is filed for Hari as Q-033, because its flag wrongly said no decision was needed.
+  NEXT: When T5.1's author returns: merge, then prof-rl round 4. T3.3 and T4.2 are still being worked on; see the previous handover for their next steps.
+  RISKS: Q-033 blocks T5.2 (no GPU spending before Hari answers). Other risks as in the previous handover.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
-  task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r2.md)
+  task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r3.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
@@ -39,6 +39,7 @@ Waiting on Hari:
   Q-030 Q-030 Reviewers cannot rerun the work they review (not urgent; a gap in the board's independence). In four reviews today the guard refused a board member's atte
   Q-031 Q-031 C4 fails on one stopped run, and only you can clear it. R-20261224-203022-bdb987 (T3.4's PPO comparison, kind dev, exit -15, no result.json) was stopped a
   Q-032 Harness faults from the lead's whole-repo audit of 2026-12-24 (main at dfd590d). Each was reproduced on a throwaway copy with its own ledger; these are scratch 
+  Q-033 The money plan for the small-model fine-tuning tier (D-0237, from T5.1; its recorded flag says 'Needs Hari: no' by mistake). Two things to decide before T5.2 re
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
