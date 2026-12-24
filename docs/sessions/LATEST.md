@@ -1,14 +1,14 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T01:02:42Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/80 done. Ledger: 596 events.
+== LAB BRIEF 2026-12-24T01:02:52Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/80 done. Ledger: 597 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [in_progress] test-engineer: Write the simulator tests first, from the spec
   T2.5 [review] calibration-analyst: Source the operating parameters
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
-  T1.10 [in_progress] protocol-author: Answer prof-or's T2.5 review in the spec and protocol before the freeze
+  T1.10 [review] protocol-author: Answer prof-or's T2.5 review in the spec and protocol before the freeze
 Ready to start (dependencies met):
   T2.1 calibration-analyst Acquire M5 and register every file
   T0.7 lead               Settle plugin drift (Q-011)

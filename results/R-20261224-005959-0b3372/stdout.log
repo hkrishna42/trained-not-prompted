@@ -13,3 +13,9 @@ noholding          red= 4  5 failed, 149 passed in 35.19s
 early              red= 2  3 failed, 151 passed in 43.14s
     test_arrivals_follow_the_true_lead_time
     test_initial_state
+zero_terminal      red= 5  6 failed, 148 passed in 36.94s
+    test_every_cost_term_follows_section_7_at_true_values
+    test_leftover_stock_is_worth_its_cost_at_default_v_T
+    test_rescoring_at_other_p44_p46_is_exact
+    test_reward_cash_identity_and_profit_link_hold_every_day
+    test_the_episode_length_does_not_reach_observations
