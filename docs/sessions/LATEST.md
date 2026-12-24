@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T05:11:55Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 20/84 done. Ledger: 902 events.
+== LAB BRIEF 2026-12-24T05:13:25Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 20/84 done. Ledger: 903 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -19,18 +19,18 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3a test-engineer      Break storegym on purpose: the spec's mutation check (section 16 item 19)
   T2.3d test-engineer      Test that S8's constrained regime shows pricing_regime = 1 in every observation
-Last handover (2026-12-24T05:06:18Z by protocol-author):
-  G1 round 9 answered in protocol v1.6.4 (sha256 5c9084db...); env_spec unchanged at 1.3.5 (7293afbc...). Response docs/review_responses/G1-round9-protocol.md. D-0172 (supersedes D-0170 in the clip count's unit, wording and scope only): clip_input_days_by_field (clipped input-days and input-days per field) fills the C2.1 sentence's <inputs>; the test and shift shares are read against the dev share, printed beside both C2.1 sentences and each curve; 'counts ... an upper bound', not 'measures'; every attempt's normaliser that divides by an estimated spread clips, which T3.6 confirms; no evaluation updates the normaliser (tested on both implementations); C_run inputs never count as clipped. Minor
-  NEXT: The lead names this commit with both full hashes and sends the diff 0584c85..this commit to the board as round 10. The lead assigns the pre-G2 constrained-regime observation test to an open T2.x test task. Briefs: T2.8 and T3.4 (new field, tests), T3.6 (clip and frozen statistics).
-  RISKS: The per-field clip share may still be high for routinely clipped fields; it is read against the dev share and stated as an upper bound only.
+Last handover (2026-12-24T05:13:24Z by lead):
+  G1 round 10 on 2ba498c (protocol v1.6.4 sha256 5c9084db, env_spec 1.3.5): all four professors revise, converging on the clip-count wording. They want the dev reference share named as S7 frozen-arm dev runs pooled and per seed; in-distribution by construction removed or a training-rollout reference added; upper bound on how often a rarely-varied input was clipped, with moves inside the clip not counted; a bound on the clip value checked at T3.6; the S8 check's three causes; and a threshold or descriptive reading for well above. integrity-auditor r10 is running. T2.3b: merged at c621450 under D-0171, runs from main R-20261224-050418-95792a, R-20261224-050448-4b6e06 and R-20261224-050507-7cec84
+  NEXT: When integrity-auditor r10 files, send all round-10 findings to protocol-author asking for one decisive fix: a fixed bound on every attempt's clip checked at T3.6, the S7 frozen-arm reference named, descriptive wording with no routine inference, and clipped rather than occurred. Then name the new commit and run round 11. When prof-or passes T2.3b, test-engineer closes it, then dispatch T2.3c and T
+  RISKS: The clip count has drawn three rounds; if round 11 does not close it, take it to prof-advisor as chair. Hari's signatures are the critical path. Q-012 and Q-026 still affect run provenance.
 Reviews not yet passed:
+  task:T2.3b prof-or: revise (docs/reviews/task-T2.3b__prof-or__r1.md)
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r10.md)
   gate:G1 prof-stats: revise (docs/reviews/gate-G1__prof-stats__r10.md)
   gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r10.md)
   gate:G1 prof-advisor: revise (docs/reviews/gate-G1__prof-advisor__r10.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r9.md)
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
-  task:T2.3b prof-or: revise (docs/reviews/task-T2.3b__prof-or__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
