@@ -77,7 +77,7 @@ def test_naive_replaces_sales_and_write_offs_in_whole_cases():
 
 def test_naive_at_q_max_orders_q_max_and_carries_the_rest():
     """Protocol 4.5 is silent when floor(u / pack) exceeds Q_max: naive orders Q_max and keeps the
-    rest in u (a reading recorded as a T2.8 decision, as simkit's naive_policy reads it), so the
+    rest in u (D-0166, as simkit's naive_policy reads it), so the
     action stays inside the space (env_spec 6)."""
     act = load_arm("naive").make(*spaces(1, q_max=3), seed=0)
     act(obs())

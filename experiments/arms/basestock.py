@@ -1,4 +1,4 @@
-"""`basestock`: the top rung of T2.8's sanity ladder, a simple base-stock policy at the newsvendor
+"""`basestock` (D-0166): the top rung of T2.8's sanity ladder, a simple base-stock policy at the newsvendor
 critical ratio (env_spec 7.1). Observation fields only (env_spec 10), no tuning.
 
 Per SKU, each day:

@@ -10,9 +10,12 @@ declaration at import, env_spec 14.7), builds the simulator, loads the arm's fil
 working directory and TMPDIR are a temporary directory deleted when the episode ends, it gets no
 HARNESS_RUN_DIR, and it writes no bytecode, so nothing passes from one episode to the next.
 
-An arm is experiments/arms/<arm>.py with make(observation_space, action_space, seed) -> act(obs) -> action.
-Only oracle, oracle-list and hindsight receive a fourth argument, `privileged`, a handle on the
-simulator's channel of the kind env_spec 14.5 gives them.
+Design: D-0164; readings of protocol 5.1: D-0165. An arm is experiments/arms/<arm>.py with
+make(observation_space, action_space, seed) -> act(obs) -> action. Only oracle, oracle-list and hindsight receive a fourth argument, `privileged`, a handle on the
+simulator's channel of the kind env_spec 14.5 gives them. A ppo or ppo-ref arm also exposes
+features(obs), attempt 0's fixed feature map (raw network inputs, before any normaliser), and
+input_sets() -> (C, C_run), each a dict from input index to its fixed or training value, read from the
+frozen checkpoint's files (protocol 4.3, D-0159); the runner counts against them.
 
 Writes:
   $HARNESS_RUN_DIR/episodes.jsonl  one object per episode with protocol 5.1's fields, in run order
@@ -29,12 +32,14 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+
 import storegym
 from storegym.assign import DEFAULTS
 
 ROOT = Path(__file__).resolve().parents[1]
 ARMS_DIR = ROOT / "experiments" / "arms"
 PRIVILEGED = {"oracle": "model", "oracle-list": "model", "hindsight": "hindsight"}  # env_spec 14.4, 14.5
+TRAINED = ("ppo", "ppo-ref")  # protocol 4.3, 5.1: the arms whose held set C and C_run the runner counts against
 LIST = 5  # grid index of list price (env_spec 6)
 COSTS = ("revenue", "cogs", "spoilage_cost", "disposal_cost", "holding_cost", "order_cost",
          "lost_sales_penalty", "terminal_adjustment", "purchase_cost")
@@ -65,6 +70,15 @@ def privileged_handle(arm, env):
     return None if kind is None else (lambda: env.privileged(kind))
 
 
+def input_days(features, sets):
+    """Protocol 4.3, 5.1 (D-0159): the days whose network inputs differ from `sets` ({index: value}) in
+    any input. `features` has one row per observation the arm acted on, days 0 to T-1."""
+    if not sets:
+        return 0
+    idx, val = np.array(list(sets), dtype=np.int64), np.array(list(sets.values()), dtype=np.float64)
+    return int((np.asarray(features)[:, idx] != val).any(axis=1).sum())
+
+
 def shelf_class(book_shelf_life):
     """Each SKU's class from its book shelf life: 0 is non-perishable; up to P35's upper end (7 days at
     storegym.assign.DEFAULTS) is short, longer is medium. The book value never moves under a shift (env_spec 12)."""
@@ -76,8 +90,9 @@ def _close(a, b):
     return abs(a - b) <= 1e-8 * max(1.0, abs(a), abs(b))
 
 
-def summarize(rec, world, *, arm, kind, run_id, campaign):
-    """Protocol 5.1's episode object from env_spec 14.3's record, with its identities asserted."""
+def summarize(rec, world, *, arm, kind, run_id, campaign, held_days=None, untrained_days=None):
+    """Protocol 5.1's episode object from env_spec 14.3's record, with its identities asserted. The
+    held and untrained input days come from play(), for ppo and ppo-ref only; null for other arms."""
     T, N = rec["sales"].shape
     c = storegym.load_world(world).true.c                        # true unit cost (env_spec 12)
     tot = {k: float(rec[k].sum()) for k in COSTS}
@@ -116,7 +131,8 @@ def summarize(rec, world, *, arm, kind, run_id, campaign):
         "order_clips_by_class": {k: {"clipped": int(rec["order_clipped"][:, cls == k].sum()),
                                      "sku_days": int(T * (cls == k).sum())} for k in CLASSES},
         "estimation_fallbacks_by_class": None,                   # heuristic only (protocol 5.1); T3.1 adds it
-        **dict.fromkeys(MODEL_COUNTS, 0), "cost_usd": 0.0,       # no arm here calls a model (D-0159)
+        "held_input_days": held_days, "untrained_input_days": untrained_days,
+        **dict.fromkeys(MODEL_COUNTS, 0), "cost_usd": 0.0,       # no arm here calls a model (D-0165)
         "static_profit": None,
     }
     if arm == "naive" and kind == "official":                    # D-0103, protocol 5.1
@@ -129,17 +145,23 @@ def play(arm, world, seed, *, kind, run_id, campaign):
     env = storegym.StoreEnv(world=world)
     view = storegym.ArmView(env)
     handle = privileged_handle(arm, env)
-    act = load_arm(arm).make(view.observation_space, view.action_space, seed,
-                             **({"privileged": handle} if handle else {}))
+    mod = load_arm(arm)
+    act = mod.make(view.observation_space, view.action_space, seed, **({"privileged": handle} if handle else {}))
     obs, _ = view.reset(seed=seed)
-    actions, truncated = [], False
+    actions, feats, truncated = [], [], False
     while not truncated:
+        if arm in TRAINED:
+            feats.append(np.asarray(mod.features(obs), dtype=np.float64))  # before the arm acts on it
         a = act(obs)
         actions.append(a)
         obs, _, terminated, truncated, _ = view.step(a)
         assert not terminated, "an episode is truncated, never terminated (env_spec 9)"
     rec = env.episode_record()
-    out = {"summary": summarize(rec, world, arm=arm, kind=kind, run_id=run_id, campaign=campaign)}
+    days = {}
+    if arm in TRAINED:
+        held, untrained = mod.input_sets()
+        days = {"held_days": input_days(feats, held), "untrained_days": input_days(feats, untrained)}
+    out = {"summary": summarize(rec, world, arm=arm, kind=kind, run_id=run_id, campaign=campaign, **days)}
     if kind == "official":                                       # protocol 5.1's trajectory, per SKU-day
         out["trajectory"] = {"action_price": [np.asarray(a["price"]).tolist() for a in actions],
                              "action_order": [np.asarray(a["order"]).tolist() for a in actions],
