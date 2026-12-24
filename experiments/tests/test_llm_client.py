@@ -123,15 +123,24 @@ def test_the_parsers_outcome_and_the_raw_reply_go_into_the_calls_line(run):
     assert [(x["reply"], x["outcome"]) for x in lines(run)] == [(reply, first["outcome"]), (tilde, second["outcome"])]
 
 
-def test_a_call_whose_outcome_hook_fails_is_still_logged_and_booked(run):
-    def boom(_):
-        raise ValueError("hook broke")
+def _broken_hook(_):
+    raise ValueError("hook broke")
 
-    with pytest.raises(ValueError):
-        client([ok()]).call(MSGS, outcome=boom)
+
+@pytest.mark.parametrize("hook,error", [(_broken_hook, ValueError), (lambda _: {"labels": {"S01"}}, TypeError)])
+def test_a_call_whose_outcome_hook_fails_or_gives_no_json_is_still_logged_and_booked(run, hook, error):
+    with pytest.raises(error):
+        client([ok()]).call(MSGS, outcome=hook)
     [line] = lines(run)
-    assert line["event"] == "ok" and "hook broke" in line["outcome_error"] and line["outcome"] is None
+    assert line["event"] == "ok" and line["outcome_error"] and line["outcome"] is None
     assert result(run)["api_calls"] == 1
+
+
+def test_a_context_that_is_not_json_is_refused_before_anything_is_sent(run):
+    c = client([ok()])
+    with pytest.raises(TypeError):
+        c.call(MSGS, context={"day": {3}})
+    assert c.send.bodies == [] and not (run / "llm_calls.jsonl").exists()
 
 
 # ------------------------------------------------------------------ protocol 9.4's events
@@ -191,7 +200,7 @@ def test_the_budget_stop_refuses_a_call_whose_reserve_would_pass_the_cap_and_sen
     c = client(itertools.repeat(ok(cost=0.125)), prices={"prompt": 0, "completion": 0, "request": 0.25}, cap_usd=1.0)
     returned = 0
     with pytest.raises(L.BudgetExceeded):
-        while True:
+        for _ in range(20):  # bounded, so a broken stop fails here instead of looping
             c.call(MSGS)
             returned += 1
     assert returned == len(c.send.bodies) == 7
@@ -253,6 +262,22 @@ def test_a_new_client_in_the_same_run_resumes_its_spend_and_its_stop(run):
         client([ok()], cap_usd=100.0).call(MSGS)  # once stopped, the run sends nothing more
     assert [(x["call"], x["event"]) for x in lines(run)] == [(1, "ok"), (2, "ok"), (3, "budget_stop"), (4, "budget_stop")]
     assert result(run)["api_calls"] == 2
+
+
+def test_an_attempt_in_flight_is_booked_at_its_reserve_so_a_run_killed_mid_request_still_books_it(run):
+    seen = []
+
+    def send(body, timeout_s):  # reads result.json while the request is out, as a kill at that moment would leave it
+        seen.append(result(run))
+        return ok(cost=0.01)
+
+    send.mock = True
+    c = L.Client(MODEL, send=send, provider=PROVIDER, prices={"prompt": 0, "completion": 0, "request": 0.25},
+                 cap_usd=1.0, max_tokens=10)
+    c.call(MSGS)
+    assert (seen[0]["api_calls"], seen[0]["llm"]["charged_usd"], seen[0]["llm"]["reserved_usd"]) == (1, 0.25, 0.25)
+    r = result(run)
+    assert (r["api_calls"], r["llm"]["charged_usd"], r["llm"]["reserved_usd"]) == (1, 0.01, 0.0)
 
 
 def test_result_json_keeps_the_runners_keys_and_carries_the_running_totals_after_every_call(run):

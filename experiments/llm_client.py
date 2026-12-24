@@ -31,10 +31,11 @@ stays within the cap unless a reply costs more than its reserve (a provider whos
 reasoning, or a wrong table); then that one reply is booked in full and the run stops.
 
 The log. One JSON line per attempt, and per refused call, appended to $HARNESS_RUN_DIR/llm_calls.jsonl and
-flushed before call() returns. After every line, result.json gets api_calls (attempts made), cost_usd (the
-run's booked spend; 0 in a mock run, whose costs are scripted), cost_kind "api" and llm (calls, charged_usd,
-reported_usd, reserved_usd, budget_stop, mock), merged into what the file holds. The wrapper books cost_usd
-to the lab's API budget even if the run crashes later. A runner that writes result.json merges into it too
+flushed before call() returns. After every line, and before every request (the attempt in flight counted at
+its reserve), result.json gets api_calls (attempts made), cost_usd (the run's booked spend; 0 in a mock run,
+whose costs are scripted), cost_kind "api" and llm (calls, charged_usd, reported_usd, reserved_usd,
+budget_stop, mock), merged into what the file holds. The wrapper books cost_usd to the lab's API budget even
+if the run crashes or is killed. A context that is not JSON is refused before any request. A runner that writes result.json merges into it too
 (merge_result). Every line has these keys, null where they do not apply:
   ts, latency_s              UTC start of the attempt; seconds until it ended
   run_id, mock               HARNESS_RUN_ID; true when the test double served it (HARNESS_MOCK=1)
@@ -298,17 +299,24 @@ class Client:
             else:
                 self.reported += rec["cost_usd"]
 
+    def _book(self, in_flight=0.0):
+        """result.json's totals; an attempt in flight counts at its reserve, so a run killed mid-request books it."""
+        charged = self.charged + in_flight
+        merge_result(self.run_dir, api_calls=self.attempts + (in_flight > 0), cost_usd=0 if self.mock else charged,
+                     cost_kind="api", llm={"mock": self.mock, "calls": self.calls, "charged_usd": charged,
+                                           "reported_usd": self.reported, "reserved_usd": self.reserved + in_flight,
+                                           "budget_stop": self.stopped})
+
     def _write(self, rec):
         with open(self.log, "a") as f:
             f.write(json.dumps(rec) + "\n")
             f.flush()
             os.fsync(f.fileno())
         self._sync()
-        merge_result(self.run_dir, api_calls=self.attempts, cost_usd=0 if self.mock else self.charged, cost_kind="api",
-                     llm={"mock": self.mock, "calls": self.calls, "charged_usd": self.charged,
-                          "reported_usd": self.reported, "reserved_usd": self.reserved, "budget_stop": self.stopped})
+        self._book()
 
     def call(self, messages, *, context=None, outcome=None) -> dict:
+        json.dumps(context)  # a line that cannot be written must fail before the request, not after it
         self._sync()
         call = self.calls + 1
         for attempt in (1, 2):
@@ -319,7 +327,7 @@ class Client:
             self.sleep(RETRY_WAIT_S)
         if outcome is not None and rec["event"] == "ok":
             try:
-                rec["outcome"] = outcome(rec["reply"])
+                rec["outcome"] = json.loads(json.dumps(outcome(rec["reply"])))
             except Exception as e:
                 rec["outcome_error"] = repr(e)
                 self._write(rec)
@@ -341,6 +349,9 @@ class Client:
             self.stopped = True
             self._write(rec | {"event": "budget_stop", "sent": False, "charged_usd": 0.0, "run_charged_usd": self.charged})
             raise BudgetExceeded(f"run spend {self.charged} + reserve {reserve} > cap {self.cap} USD; nothing sent (10.5)")
+        # ponytail: a kill during the request leaves it booked at its reserve but with no line; T4.9 sees api_calls
+        # one above the log's attempts. A line written before sending would close that, at two lines per attempt.
+        self._book(in_flight=reserve)
         t0, resp, status, sent, error = time.monotonic(), None, 200, True, None
         try:
             resp = self.send({**self.request, "messages": messages}, self.timeout_s)
