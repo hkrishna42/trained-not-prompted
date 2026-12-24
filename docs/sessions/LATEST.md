@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T05:15:41Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 20/84 done. Ledger: 905 events.
+== LAB BRIEF 2026-12-24T05:16:57Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 20/84 done. Ledger: 908 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -24,13 +24,13 @@ Last handover (2026-12-24T05:13:24Z by lead):
   NEXT: When integrity-auditor r10 files, send all round-10 findings to protocol-author asking for one decisive fix: a fixed bound on every attempt's clip checked at T3.6, the S7 frozen-arm reference named, descriptive wording with no routine inference, and clipped rather than occurred. Then name the new commit and run round 11. When prof-or passes T2.3b, test-engineer closes it, then dispatch T2.3c and T
   RISKS: The clip count has drawn three rounds; if round 11 does not close it, take it to prof-advisor as chair. Hari's signatures are the critical path. Q-012 and Q-026 still affect run provenance.
 Reviews not yet passed:
+  task:T2.3b prof-or: revise (docs/reviews/task-T2.3b__prof-or__r2.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r10.md)
   gate:G1 prof-stats: revise (docs/reviews/gate-G1__prof-stats__r10.md)
   gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r10.md)
   gate:G1 prof-advisor: revise (docs/reviews/gate-G1__prof-advisor__r10.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r10.md)
-  task:T2.3b prof-or: revise (docs/reviews/task-T2.3b__prof-or__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
