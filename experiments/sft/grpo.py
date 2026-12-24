@@ -1,20 +1,29 @@
 """T5.1 smoke run: GRPO with LoRA on storegym episodes, through TRL's GRPOTrainer and a rollout_func.
 
-The design is docs/T5.1_finetune_design.md section 5. One GRPO group is G episodes of T days on the same
-world and seed, so every member faces the same demand draws (common random numbers, env_spec 13). Each day
-is one call with a fresh prompt (protocol 9.3): the rules as the system message, the rendered observation
-and yesterday's notes as the user message. Every day's (prompt, reply) is one training row, and all T rows
-of episode g carry episode g's reward. TRL normalises advantages over blocks of num_generations consecutive
-rows (trl 1.20.0, GRPOTrainer._generate_and_score_completions), so num_generations = G * T makes one block
-one group of episodes; with scale_rewards="none" each row's advantage is R_g - mean(R). The run checks that.
+The design is docs/T5.1_finetune_design.md sections 3 to 5 (round 2). One GRPO group is G episodes on the same
+world and seed, so every member faces the same demand draws (common random numbers, env_spec 13). The model
+acts on days 0..T-1, one call per day with a fresh prompt (protocol 9.3). Then protocol 4.5's naive arm runs
+the store for L more days (the tail), with no model call, so that the stock and orders the model leaves behind
+are valued by what L days of replenishment make of them (D-0207).
+Every day's (prompt, reply) is one training row, and all T rows of episode g carry episode g's reward. TRL
+normalises advantages over blocks of num_generations consecutive rows (trl 1.20.0,
+GRPOTrainer._generate_and_score_completions), so num_generations = G * T makes one block one group of episodes;
+with scale_rewards="none" each row's advantage is R_g - mean(R).
 
-Reward: R_g = (J_g - J_naive) / D - f_g, with J the episode profit (the train view's reward summed), J_naive
-protocol 4.5's naive arm on the same world and seed, f_g the share of SKU-days whose reply field was unusable,
-and, in this smoke only, D = the naive arm's episode revenue (the design uses D = J_oracle - J_naive).
+Reward (D-0207): R_g = (J_g - J_naive) / Rev_naive - LAMBDA * f_g, where J is the profit of all T + L days (the
+train view's r_t summed), J_naive and Rev_naive the naive arm's profit and revenue over the same T + L days on
+the same world and seed, and f_g the share of the T x N SKU-days whose reply field was unusable. A group whose
+R are all equal in float64 carries no signal: its rows get reward None, which TRL turns into an advantage of
+exactly 0 (D-0208).
 
-Smoke only: a generated timing world (synthetic, describes no store), a few SKUs and days, CPU, a small model.
-Its numbers describe the pipeline, not any policy. It needs trl, peft and transformers, so it runs from the
-scratch environment (not uv.lock). Knobs: SFT_MODEL, SFT_G, SFT_T, SFT_N, SFT_STEPS, SFT_MAXTOK.
+Sampling (D-0206): the replies are sampled with top-k and top-p, and rollout_func returns each token's candidate
+set as "sampling_mask". MaskedGRPOTrainer puts it where TRL 1.20.0's rollout_func path leaves None, so the
+trainer renormalises its logprobs over the candidate set, as vLLM's processed logprobs are.
+
+SFT_REWARD=probe replaces R by injected values to test the contract: the first group all equal (zero signal),
+every later group all distinct. Smoke only: a generated timing world (synthetic), CPU, a small model; its
+numbers describe the pipeline, not any policy. It runs from the scratch environment (not uv.lock).
+Knobs: SFT_MODEL, SFT_G, SFT_T, SFT_N, SFT_STEPS, SFT_MAXTOK, SFT_REWARD.
   ./h run exec --actor rl-engineer --arm sft-grpo-smoke --kind smoke --seed 0 --task T5.1 -- \
       bash -c 'cd <worktree> && <scratch>/ft-env/bin/python -m experiments.sft.grpo'
 """
@@ -31,134 +40,165 @@ import torch
 from datasets import Dataset
 from huggingface_hub import HfApi
 from peft import LoraConfig
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, TrainerCallback
 from trl import GRPOConfig, GRPOTrainer
 
 from scripts.bench import timing_world
 from storegym import ArmView, StoreEnv, text
 
-MODEL = os.environ.get("SFT_MODEL", "Qwen/Qwen3-0.6B")
+MODEL = os.environ.get("SFT_MODEL", "trl-internal-testing/tiny-Qwen3ForCausalLM")
 G, T, N, STEPS, MAXTOK = (int(os.environ.get(k, d)) for k, d in
-                          (("SFT_G", 4), ("SFT_T", 3), ("SFT_N", 2), ("SFT_STEPS", 2), ("SFT_MAXTOK", 160)))
-LOG = []  # one entry per group: seed, R, J, J_naive, D, f, parsed share, sample replies
+                          (("SFT_G", 4), ("SFT_T", 3), ("SFT_N", 2), ("SFT_STEPS", 3), ("SFT_MAXTOK", 96)))
+PROBE = os.environ.get("SFT_REWARD", "probe") == "probe"
+SAMPLING = {"temperature": 0.7, "top_k": 20, "top_p": 0.8}  # the base model's card (D-0206)
+LAMBDA = 0.1                                                   # D-0207
+TAIL_MAX = 23  # bench.py's longest shelf life (21) + lead time (1) + 1; the design takes L per instance
+LOG, ROWS = [], []  # per group: rewards and counts; per row: the sampler's logprobs, in rollout order
 
 
 def user_message(obs, notes):
-    # ponytail: interim layout; the real one is T4.2's frozen user message, and its runner applies 9.3's notes cap
+    # shortcut: interim layout; the real one is T4.2's frozen user message, and its runner applies 9.3's notes cap
     return text.render(obs) + "\nYour notes from yesterday:\n" + (notes or "(none)") + "\n"
 
 
-def naive(world, seed):
-    """Protocol 4.5's naive arm (list price; replace sales and write-offs in whole cases): (J, revenue)."""
+def naive_policy(q_max):
+    """Protocol 4.5's naive arm: list price; replace yesterday's sales and write-offs in whole cases."""
+    state = {"t": 0}
+
+    def act(obs):
+        n_sku = len(obs["case_pack"])
+        if state["t"]:
+            state["u"] += obs["sales_hist"][:, -1] + obs["spoiled_hist"][:, -1]
+        else:
+            state["u"] = np.zeros(n_sku)
+        state["t"] += 1
+        n = np.minimum(np.floor(state["u"] / obs["case_pack"]), q_max)
+        state["u"] -= n * obs["case_pack"]
+        return {"price": np.full(n_sku, 5), "order": n.astype(np.int64)}
+    return act
+
+
+def episode(world, seed, act):
+    """The policy `act` on days 0..T-1, a fresh naive arm on the tail: (J over all days, revenue over all days)."""
     env = StoreEnv(world=world)
-    obs, _ = env.reset(seed=seed)
-    u, j = np.zeros(world["N"]), 0.0
+    view = ArmView(env, train=True)
+    obs, _ = view.reset(seed=seed)
+    tail, j = naive_policy(world["q_max"]), 0.0
     for t in range(world["T"]):
-        if t:
-            u += obs["sales_hist"][:, -1] + obs["spoiled_hist"][:, -1]
-        n = np.minimum(np.floor(u / obs["case_pack"]), world["q_max"])
-        u -= n * obs["case_pack"]
-        obs, r, *_ = env.step({"price": np.full(world["N"], 5), "order": n.astype(np.int64)})
+        obs, r, *_ = view.step(act(obs) if t < T else tail(obs))
         j += r
     return j, float(env.episode_record()["revenue"].sum())
 
 
-def scripted(world, seed, policy):
-    view = ArmView(StoreEnv(world=world), train=True)
-    obs, _ = view.reset(seed=seed)
-    j = 0.0
-    for _ in range(world["T"]):
-        obs, r, *_ = view.step(policy(obs, view))
-        j += r
-    return j
-
-
-def by_horizon(seed, policies):
-    """Profit gap to naive, (J - J_naive) / D, of the all-fallback and canonical policies at N = 5, by horizon."""
-    rows = []
-    for t in (3, 7, 14, 28, 56, 180):
-        world = timing_world(n=5, t=t)
-        for s in range(seed, seed + 10):
-            j_naive, d = naive(world, s)
-            rows.append({"T": t, "seed": s} | {k: (scripted(world, s, f) - j_naive) / d for k, f in policies.items()})
-    return rows
-
-
-def canonical(obs, view):  # scripts/text_tokens.py's reply (list price, cover yesterday's sales), parsed back
-    q = np.minimum(np.ceil(obs["sales_hist"][:, -1] / obs["case_pack"]), view.action_space["order"].nvec[0] - 1)
+def canonical(obs):  # scripts/text_tokens.py's reply (list price, cover yesterday's sales), parsed back
+    q = np.ceil(obs["sales_hist"][:, -1] / obs["case_pack"])
     reply = json.dumps({"skus": {f"S{i + 1:02d}": {"price": f"{p:.2f}", "order": int(c)}
                                  for i, (p, c) in enumerate(zip(obs["list_price"], q, strict=True))}})
-    return text.parse_reply(reply, obs, view.action_space)[0]
+    return text.parse_reply(reply, obs, ACTION_SPACE)[0]
 
 
 @torch.no_grad()
 def generate(model, tok, prompts):
-    """Sample one reply per prompt at TRL's defaults (temperature 1, no top-k or top-p); per-token logprobs."""
+    """One reply per prompt at SAMPLING; per-token logprobs over the candidate set, and the candidate set."""
     width, pad = max(map(len, prompts)), tok.pad_token_id
     x = torch.tensor([[pad] * (width - len(p)) + p for p in prompts])
     mask = (torch.arange(width)[None, :] >= torch.tensor([width - len(p) for p in prompts])[:, None]).long()
-    out = model.generate(input_ids=x, attention_mask=mask, do_sample=True, temperature=1.0, top_p=1.0, top_k=0,
+    out = model.generate(input_ids=x, attention_mask=mask, do_sample=True, min_p=None, repetition_penalty=1.0,
                          max_new_tokens=MAXTOK, return_dict_in_generate=True, output_scores=True,
-                         pad_token_id=pad, use_cache=True)
+                         pad_token_id=pad, use_cache=True, **SAMPLING)
     seq = out.sequences[:, width:]
-    # one step at a time: stacking every step's full-vocabulary scores cost gigabytes (R-20261224-083507-4d8f94)
-    logp = torch.stack([s.float().log_softmax(-1).gather(-1, seq[:, i, None])[:, 0]
-                        for i, s in enumerate(out.scores)], 1)
-    del out
     eos = model.generation_config.eos_token_id
     eos = set(eos if isinstance(eos, list) else [eos])
-    comps, lps = [], []
-    for s, lp in zip(seq.tolist(), logp.tolist(), strict=True):
+    comps, lps, cands = [], [], []
+    for b, s in enumerate(seq.tolist()):
         k = next((i + 1 for i, v in enumerate(s) if v in eos), len(s))
         comps.append(s[:k])
-        lps.append(lp[:k])
-    return comps, lps
+        lps.append([float(out.scores[i][b].float().log_softmax(-1)[s[i]]) for i in range(k)])
+        cands.append([torch.nonzero(torch.isfinite(out.scores[i][b])).flatten().tolist() for i in range(k)])
+    return comps, lps, cands
 
 
 def play(model, tok, seed):
-    """G episodes on one world and seed, one call per day per episode. Rows are episode-major."""
-    world = timing_world(n=N, t=T)
+    """G episodes on one world and seed. Rows are episode-major."""
+    world = timing_world(n=N, t=T + TAIL_MAX)
     views = [ArmView(StoreEnv(world=world), train=True) for _ in range(G)]
     obs = [v.reset(seed=seed)[0] for v in views]
     notes, j, bad, parsed, rows = [""] * G, np.zeros(G), np.zeros(G), 0, [[] for _ in range(G)]
-    samples = []
-    for t in range(T):
+    for _ in range(T):
         ids = [tok.apply_chat_template([{"role": "system", "content": text.RULES},
                                         {"role": "user", "content": user_message(o, n)}],
                                        add_generation_prompt=True, tokenize=True, enable_thinking=False,
                                        return_dict=False) for o, n in zip(obs, notes, strict=True)]
-        comps, lps = generate(model, tok, ids)
+        comps, lps, cands = generate(model, tok, ids)
         for g in range(G):
-            reply = tok.decode(comps[g], skip_special_tokens=True)
-            action, rep = text.parse_reply(reply, obs[g], views[g].action_space)
+            action, rep = text.parse_reply(tok.decode(comps[g], skip_special_tokens=True), obs[g], views[g].action_space)
             notes[g], parsed = rep["notes"], parsed + rep["parsed"]
             bad[g] += int(rep["fallback"].sum())
             obs[g], r, *_ = views[g].step(action)
             j[g] += r
-            rows[g].append((ids[g], comps[g], lps[g]))
-            if t == 0:
-                samples.append(reply[:400])
-    j_naive, d = naive(world, seed)
+            rows[g].append((ids[g], comps[g], lps[g], cands[g]))
+    tails = [naive_policy(world["q_max"]) for _ in range(G)]
+    for _ in range(T, world["T"]):  # the tail: no model call
+        for g in range(G):
+            obs[g], r, *_ = views[g].step(tails[g](obs[g]))
+            j[g] += r
+    j_naive, rev = episode(world, seed, naive_policy(world["q_max"]))
     f = bad / (N * T)
-    reward = (j - j_naive) / d - f
-    LOG.append({"seed": seed, "R": reward.tolist(), "J": j.tolist(), "J_naive": j_naive, "D": d, "f": f.tolist(),
-                "parsed_share": parsed / (G * T), "day0_replies": samples})
-    return [(*row, float(reward[g])) for g in range(G) for row in rows[g]]
+    reward = (j - j_naive) / rev - LAMBDA * f
+    if PROBE:  # injected: first group all equal, later groups all distinct
+        reward = np.full(G, 0.5) if not LOG else len(LOG) + np.arange(G) / G
+    zero = float(np.ptp(reward)) == 0.0  # in float64, before TRL's float32
+    LOG.append({"seed": seed, "R": reward.tolist(), "zero_signal": zero, "J": j.tolist(), "J_naive": j_naive,
+                "revenue_naive": rev, "f": f.tolist(), "parsed_share": parsed / (G * T), "probe": PROBE})
+    return [(*row, None if zero else float(reward[g])) for g in range(G) for row in rows[g]]
 
 
 def rollout(prompts, trainer):
+    # TRL 1.20.0's docstring says rollout_func gets prompts "with no duplication"; its RepeatSampler in fact
+    # repeats each dataset row num_generations times (D-0206 wrong-if). Fail loudly if that ever changes.
     k = G * T
-    assert len(prompts) % k == 0 and all(len(set(prompts[i:i + k])) == 1 for i in range(0, len(prompts), k))
+    assert len(prompts) % k == 0 and all(len(set(prompts[i:i + k])) == 1 for i in range(0, len(prompts), k)), \
+        "rollout_func no longer receives each row num_generations times; the episode grouping is broken"
     rows = [r for spec in prompts[::k] for r in play(trainer.model, trainer.processing_class, json.loads(spec)["seed"])]
-    p, c, lp, rew = zip(*rows, strict=True)
-    return {"prompt_ids": list(p), "completion_ids": list(c), "logprobs": list(lp), "episode_reward": list(rew)}
+    ROWS.extend(r[2] for r in rows)
+    p, c, lp, cand, rew = zip(*rows, strict=True)
+    return {"prompt_ids": list(p), "completion_ids": list(c), "logprobs": list(lp), "sampling_mask": list(cand),
+            "episode_reward": list(rew)}
 
 
 def episode_reward(prompts, completions, episode_reward, **_):
     return list(episode_reward)
 
 
+class MaskedGRPOTrainer(GRPOTrainer):
+    """TRL 1.20.0's rollout_func path sets the sampling mask to None (_generate). Put back the candidate sets that
+    rollout_func returned, so the trainer's logprobs are renormalised over them as vLLM's are (D-0206)."""
+
+    def _generate(self, prompts):
+        out = list(super()._generate(prompts))
+        assert out[5] is None, "TRL now passes a sampling mask on the rollout_func path; drop this subclass"
+        out[5] = out[6].pop("sampling_mask", None)
+        return tuple(out)
+
+
+class StepDelta(TrainerCallback):
+    """The largest change of any LoRA weight in each optimizer step."""
+
+    def __init__(self, model):
+        self.model, self.deltas = model, []
+        self.last = self.snapshot()
+
+    def snapshot(self):
+        return {n: p.detach().clone() for n, p in self.model.named_parameters() if "lora_" in n}
+
+    def on_step_end(self, args, state, control, **kwargs):
+        now = self.snapshot()
+        self.deltas.append(max(float((now[n] - p).abs().max()) for n, p in self.last.items()))
+        self.last = now
+
+
 def main():
+    global ACTION_SPACE
     out = os.environ.get("HARNESS_RUN_DIR")
     if not out:
         sys.exit("grpo: HARNESS_RUN_DIR is unset; run it under ./h run exec (lab-runs)")
@@ -166,25 +206,18 @@ def main():
     os.environ.setdefault("TRL_EXPERIMENTAL_SILENCE", "1")
     git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout.strip()  # noqa: E731
     torch.manual_seed(seed)
-    world = timing_world(n=N, t=T)
-
-    # Checks that need no model: common random numbers, and what an invalid reply earns.
-    fb = lambda o, v: text.fallback_action(o)  # noqa: E731
+    world = timing_world(n=N, t=T + TAIL_MAX)
+    ACTION_SPACE = StoreEnv(world=world).action_space
     seeds = [seed + s for s in range(STEPS)]
-    crn = scripted(world, seeds[0], fb) == scripted(world, seeds[0], fb)
+
+    # Checks that need no model: common random numbers, and what an all-invalid reply earns.
+    fb = text.fallback_action
+    crn = episode(world, seeds[0], fb) == episode(world, seeds[0], fb)
     anchors = []
     for s in seeds:
-        j_naive, d = naive(world, s)
-        j_fb, j_can = scripted(world, s, fb), scripted(world, s, canonical)
-        anchors.append({"seed": s, "J_naive": j_naive, "D": d, "J_all_fallback": j_fb, "J_canonical": j_can,
-                        "R_all_fallback": (j_fb - j_naive) / d - 1.0, "R_canonical": (j_can - j_naive) / d})
-
-    horizon = by_horizon(seed, {"gap_all_fallback": fb, "gap_canonical": canonical})
-    horizon_summary = {t: {"fallback_beats_naive": sum(r["gap_all_fallback"] >= 0 for r in horizon if r["T"] == t),
-                           "seeds": sum(r["T"] == t for r in horizon),
-                           "gap_all_fallback_max": max(r["gap_all_fallback"] for r in horizon if r["T"] == t),
-                           "gap_canonical_mean": float(np.mean([r["gap_canonical"] for r in horizon if r["T"] == t]))}
-                       for t in sorted({r["T"] for r in horizon})}
+        j_naive, rev = episode(world, s, naive_policy(world["q_max"]))
+        anchors.append({"seed": s, "R_all_invalid": (episode(world, s, fb)[0] - j_naive) / rev - LAMBDA,
+                        "R_canonical": (episode(world, s, canonical)[0] - j_naive) / rev})
 
     sha = HfApi().model_info(MODEL).sha
     tok = AutoTokenizer.from_pretrained(MODEL, revision=sha)
@@ -192,62 +225,83 @@ def main():
     args = GRPOConfig(
         output_dir=str(Path(out, "trainer")), use_cpu=True, bf16=False, seed=seed, max_steps=STEPS,
         per_device_train_batch_size=1, gradient_accumulation_steps=G * T, num_generations=G * T,
-        max_completion_length=MAXTOK, temperature=1.0, beta=0.0, loss_type="dapo", scale_rewards="none",
-        learning_rate=2e-5, activation_checkpointing=True, logging_steps=1, save_strategy="no", report_to="none",
+        max_completion_length=MAXTOK, beta=0.0, loss_type="dapo", scale_rewards="none", learning_rate=2e-5,
+        activation_checkpointing=True, logging_steps=1, save_strategy="no", report_to="none", **SAMPLING,
     )
-    trainer = GRPOTrainer(
+    trainer = MaskedGRPOTrainer(
         model=model, processing_class=tok, reward_funcs=[episode_reward], args=args,
         train_dataset=Dataset.from_dict({"prompt": [json.dumps({"seed": s}) for s in seeds]}),
-        peft_config=LoraConfig(r=16, lora_alpha=32, lora_dropout=0.0, target_modules="all-linear",
-                               task_type="CAUSAL_LM"),
+        peft_config=LoraConfig(r=16, lora_alpha=32, lora_dropout=0.0, target_modules="all-linear", task_type="CAUSAL_LM"),
         rollout_func=rollout,
     )
-    advantages, score = [], trainer._generate_and_score_completions
+    batches, score = [], trainer._generate_and_score_completions
 
-    def spy(inputs):
+    def spy(inputs):  # what the trainer will train on: advantages, and its logprobs against the sampler's
         result = score(inputs)
-        advantages.append(result["advantages"].detach().flatten().tolist())
+        ids = torch.cat([result["prompt_ids"], result["completion_ids"]], 1)
+        att = torch.cat([result["prompt_mask"], result["completion_mask"]], 1)
+        with torch.no_grad():
+            lp = trainer._get_per_token_logps_and_entropies(trainer.model, ids, att, result["completion_ids"].size(1),
+                                                            sampling_mask=result.get("sampling_mask"))[0]
+        sampler = ROWS[-len(lp):]
+        diff = max(float((lp[i, :len(s)] - torch.tensor(s)).abs().max()) for i, s in enumerate(sampler))
+        batches.append({"advantages": result["advantages"].detach().flatten().tolist(), "logp_max_abs_diff": diff,
+                        "has_sampling_mask": result.get("sampling_mask") is not None})
         return result
 
     trainer._generate_and_score_completions = spy
-    lora = {n: p.detach().clone() for n, p in trainer.model.named_parameters() if "lora_" in n}
-    base = {n: p.detach().clone() for n, p in trainer.model.named_parameters() if "lora_" not in n and n.endswith("q_proj.base_layer.weight")}
+    deltas = StepDelta(trainer.model)
+    trainer.add_callback(deltas)
+    base = {n: p.detach().clone() for n, p in trainer.model.named_parameters() if n.endswith("q_proj.base_layer.weight")}
     t0 = time.perf_counter()
     trainer.train()
     seconds = time.perf_counter() - t0
     params = {n: p.detach() for n, p in trainer.model.named_parameters()}
-    lora_delta = max(float((params[n] - p).abs().max()) for n, p in lora.items())
     base_delta = max(float((params[n] - p).abs().max()) for n, p in base.items())
 
-    # Every row of episode g must carry R_g - mean(R) of its group (one group per generation batch here).
-    adv_err = 0.0
-    for adv, entry in zip(advantages, LOG, strict=True):
-        r = np.asarray(entry["R"])
-        want = np.repeat(r - r.mean(), T)
-        adv_err = max(adv_err, float(np.abs(np.asarray(adv) - want).max()))
-    zero_signal_groups = sum(float(np.ptp(e["R"])) == 0.0 for e in LOG)
+    adv_err, zero_exact, grad = 0.0, True, [h["grad_norm"] for h in trainer.state.log_history if "grad_norm" in h]
+    for b, entry in zip(batches, LOG, strict=True):
+        adv = np.asarray(b["advantages"])
+        if entry["zero_signal"]:
+            zero_exact &= bool(np.all(adv == 0.0))
+        else:
+            r = np.asarray(entry["R"])
+            adv_err = max(adv_err, float(np.abs(adv - np.repeat(r - r.mean(), T)).max()))
+    signal = [not e["zero_signal"] for e in LOG]
     metrics = {
-        "groups": len(LOG), "rows_per_group": G * T, "seconds_train_total": seconds,
-        "seconds_per_step": seconds / max(1, len(LOG)),
+        "groups": len(LOG), "rows_per_group": G * T, "seconds_per_step": seconds / max(1, len(LOG)),
         "parsed_share_mean": float(np.mean([e["parsed_share"] for e in LOG])),
-        "advantage_max_abs_error": adv_err, "zero_signal_groups": zero_signal_groups,
-        "lora_max_abs_change": lora_delta, "base_max_abs_change": base_delta, "crn_repeat_identical": bool(crn),
-        "R_all_fallback_max": max(a["R_all_fallback"] for a in anchors),
-        "all_fallback_below_naive": all(a["R_all_fallback"] < 0.0 for a in anchors),
+        "zero_signal_groups": sum(not s for s in signal), "advantage_max_abs_error": adv_err,
+        "logp_trainer_vs_sampler_max_abs_diff": max(b["logp_max_abs_diff"] for b in batches),
+        "base_max_abs_change": base_delta, "crn_repeat_identical": bool(crn),
+        "R_all_invalid_max": max(a["R_all_invalid"] for a in anchors),
     }
-    checks = {"advantages_episode_level": adv_err < 1e-5, "base_frozen": base_delta == 0.0,
-              "lora_updated_if_signal": lora_delta > 0.0 or zero_signal_groups == len(LOG),
-              "crn": bool(crn), "invalid_scores_below_naive": metrics["all_fallback_below_naive"]}
+    checks = {
+        "advantages_are_R_g_minus_group_mean": adv_err < 1e-5,
+        "zero_signal_advantages_exactly_0": zero_exact,
+        # A zero-signal first step has zero gradient and, with Adam's moments still 0, moves nothing. A later
+        # zero-signal step has zero gradient too, but Adam's momentum still carries the earlier steps' direction.
+        "zero_signal_steps_have_zero_gradient": all(gn == 0.0 for gn, s in zip(grad, signal, strict=True) if not s),
+        "zero_signal_first_step_moves_nothing": signal[0] or deltas.deltas[0] == 0.0,
+        "signal_steps_move_lora": all(d > 0.0 for d, s in zip(deltas.deltas, signal, strict=True) if s),
+        "sampling_mask_reaches_the_trainer": all(b["has_sampling_mask"] for b in batches),
+        "trainer_logps_match_sampler": metrics["logp_trainer_vs_sampler_max_abs_diff"] < 1e-4,
+        "base_frozen": base_delta == 0.0, "crn": bool(crn),
+        "all_invalid_scores_below_naive": metrics["R_all_invalid_max"] < 0.0,
+    }
+    if PROBE:
+        checks["probe_has_both_kinds_of_group"] = 0 < sum(signal) < len(signal)
     result = {
-        "metrics": metrics, "checks": checks, "groups": LOG, "anchors": anchors,
-        "invalid_output_by_horizon": {"N": 5, "summary": horizon_summary, "rows": horizon},
+        "metrics": metrics, "checks": checks, "groups": LOG, "anchors": anchors, "lora_step_deltas": deltas.deltas,
+        "grad_norms": grad, "batches": [{k: v for k, v in b.items() if k != "advantages"} for b in batches],
         "log_history": trainer.state.log_history,
-        "config": {"model": MODEL, "revision": sha, "G": G, "T": T, "N": N, "steps": STEPS, "max_new_tokens": MAXTOK,
+        "config": {"model": MODEL, "revision": sha, "G": G, "T": T, "N": N, "tail_days": TAIL_MAX, "steps": STEPS,
+                   "max_new_tokens": MAXTOK, "sampling": SAMPLING, "lambda": LAMBDA, "reward": "probe" if PROBE else "design",
                    "lora": {"r": 16, "alpha": 32, "dropout": 0.0, "target_modules": "all-linear"},
                    "grpo": {"loss_type": "dapo", "scale_rewards": "none", "beta": 0.0, "num_generations": G * T,
-                            "lr": 2e-5, "temperature": 1.0}},
+                            "lr": 2e-5}},
         "synthetic": True,
-        "world": f"scripts/bench.py timing_world(n={N}, t={T}): generated, family small; describes no store",
+        "world": f"scripts/bench.py timing_world(n={N}, t={T + TAIL_MAX}): generated, family small; describes no store",
         "machine": {"device": "cpu", "torch_threads": torch.get_num_threads()},
         "versions": {p: metadata.version(p) for p in ("torch", "transformers", "peft", "trl", "accelerate",
                                                       "datasets", "numpy")},
