@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T20:31:36Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 30/93 done. Ledger: 1759 events.
+== LAB BRIEF 2026-12-24T20:42:50Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 30/93 done. Ledger: 1765 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -19,13 +19,13 @@ Ready to start (dependencies met):
   T4.2 llm-engineer       The prompted agent
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T20:26:24Z by lead):
-  integrity-auditor filed: T0.7 pass (closed), T0.9 r1 revise, G1 r12 revise. The one blocking finding: Hari's signed T0.9 decision (seq 1706) and docs/HARNESS.md lines 87 to 91 say each run's stdout.log shows which Python ran the command; 110 of 121 run logs do not. Hari must choose (a) make the scripts print it, with a check, or (b) restate the decision without that claim; the lead recommends (b). The auditor found nothing outstanding in the protocol or env_spec, still identical to be73a69. A second code review Hari asked for (not a board review) covered experiments/sft at 1960bc9 and the round-2 branch at 43f9a47; its findings rest on scratch checks only, not registered runs.
-  NEXT: When Hari picks (a) or (b): for (b), correct docs/HARNESS.md lines 87 to 91, then Hari re-signs task done T0.9, the auditor re-reviews T0.9, and then Hari closes T0.8 and T0.9; then G1 r13; then the note naming be73a69 and gate pass G1. Meanwhile merge and review T4.1a, T4.1b, T3.3, T3.4 and T5.1 r2 as they report.
-  RISKS: R-20261224-201406-647579, R-20261224-202152-85bc3f and R-20261224-202253-05cbed have no ended time and stay uncommitted; never git add -A. T4.1a must merge before T4.3's first live call. Do not edit the protocol or env_spec before G1 is signed.
+Last handover (2026-12-24T20:42:47Z by lead):
+  A third code review Hari asked for (not a board review) covered the PPO branch (T3.4) at ae0aaf8: no must-fix, five smaller findings sent to rl-engineer, resting on scratch checks only. T4.1a has a first commit (66369b3, D-0221 to D-0223) and T4.1b one (08c2612, D-0224); neither has reported as finished. T5.1 r2's author is working through the seven findings sent earlier.
+  NEXT: G1 waits on Hari's choice for T0.9: (a) make scripts print their Python with a check, or (b) correct the wording (the lead's pick). Then as in the handover before this one. Merge T4.1a and T4.1b when they report; D-0224 leaves the Makefile's test line to the lead. Look at putting T2.8's experiments/arms/naive.py on main ahead of the rest of that blocked branch, because T3.4 and T5.1 each carry the
+  RISKS: R-20261224-202152-85bc3f and R-20261224-203022-bdb987 had no ended time when last checked; commit a run folder only when ./h run show gives one. The machine is heavily loaded by agents' runs, so timings taken now are unreliable.
 Reviews not yet passed:
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
