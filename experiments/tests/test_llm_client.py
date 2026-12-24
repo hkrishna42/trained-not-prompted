@@ -1,0 +1,390 @@
+"""T4.1, the logged model client (experiments/llm_client.py).
+
+Acceptance: each call records request ID, model ID, tokens, cost and hashes of prompt and reply; a hard budget
+stop exists; the test double marks its runs as mock so they can never be cited. Also protocol 9.4's call-level
+events (one retry 30 s after a transport error; none after a timeout or a refusal) and what T4.3 needs for
+D-0179's and D-0185's wrong-if checks: the reply text, the parser's outcome, and the token counts as the
+provider reports them.
+
+No test makes a network call or reads an API key: the live sender runs against a patched
+urllib.request.urlopen and a patched _key."""
+import hashlib
+import http.client
+import io
+import itertools
+import json
+import urllib.error
+from datetime import datetime
+
+import pytest
+
+import storegym
+from experiments import llm_client as L
+from scripts.bench import timing_world
+from storegym import text
+
+MODEL, PROVIDER, SERVED = "maker/model-x", "maker", ("maker/model-x", "Maker")
+PRICES = {"prompt": "0.000001", "completion": "0.000004"}  # USD per token, as OpenRouter lists prices; set for the tests
+MSGS = [{"role": "system", "content": "rules"}, {"role": "user", "content": "today's observation"}]
+
+
+def ok(content="{}", **kw):
+    return L.response(content, **({"model": SERVED[0], "provider": SERVED[1], "cost": 0.01} | kw))
+
+
+@pytest.fixture
+def run(tmp_path, monkeypatch):
+    monkeypatch.delenv("HARNESS_RUN_KIND", raising=False)
+    monkeypatch.setenv("HARNESS_RUN_DIR", str(tmp_path))
+    monkeypatch.setenv("HARNESS_RUN_ID", "R-test")
+    monkeypatch.setenv("HARNESS_MOCK", "1")
+    return tmp_path
+
+
+def client(script, waits=None, **kw):
+    args = {"provider": PROVIDER, "prices": PRICES, "cap_usd": 10.0, "max_tokens": 1000, "served": SERVED,
+            "params": {"temperature": 0.0}} | kw
+    return L.Client(MODEL, send=L.Scripted(script), sleep=(waits if waits is not None else []).append, **args)
+
+
+def lines(run_dir):
+    return [json.loads(x) for x in (run_dir / "llm_calls.jsonl").read_text().splitlines()]
+
+
+def result(run_dir):
+    return json.loads((run_dir / "result.json").read_text())
+
+
+# ------------------------------------------------------------------ what one line records
+def test_a_call_logs_request_id_model_tokens_cost_and_hashes_of_prompt_and_reply(run):
+    reply = '{"skus": {}, "notes": "n"}'
+    resp = ok(reply, cost=0.0123, request_id="gen-abc", prompt_tokens=812, completion_tokens=301,
+              reasoning_tokens=200, cached_tokens=5)
+    rec = client([resp]).call(MSGS, context={"purpose": "daily", "day": 3})
+    [line] = lines(run)
+    assert line == rec
+    assert line["request_id"] == "gen-abc"
+    assert line["model"] == MODEL and (line["served_model"], line["served_provider"]) == SERVED
+    assert line["served_mismatch"] is False
+    assert (line["input_tokens"], line["output_tokens"], line["reasoning_tokens"], line["cached_tokens"]) == (812, 301, 200, 5)
+    assert (line["cost_usd"], line["cost_source"], line["charged_usd"]) == (0.0123, "provider", 0.0123)
+    canon = json.dumps(MSGS, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    assert line["prompt_sha256"] == hashlib.sha256(canon.encode()).hexdigest() == L.prompt_sha256(MSGS)
+    assert line["reply"] == reply and line["reply_sha256"] == hashlib.sha256(reply.encode()).hexdigest()
+    assert line["prompt_tokens_wrapper"] == [text.count_tokens(m["content"]) for m in MSGS]
+    assert line["reply_tokens_wrapper"] == text.count_tokens(reply)
+    assert line["response"] == resp  # the reply exactly as the provider sent it
+    assert (line["event"], line["mock"], line["run_id"]) == ("ok", True, "R-test")
+    assert (line["call"], line["attempt"], line["context"]) == (1, 1, {"purpose": "daily", "day": 3})
+    assert datetime.fromisoformat(line["ts"]).utcoffset().total_seconds() == 0 and line["latency_s"] >= 0
+
+
+def test_the_request_pins_the_provider_with_no_fallbacks_or_retention_and_the_log_keeps_it_without_messages(run):
+    c = client([ok()], max_tokens=500, params={"temperature": 0.2, "seed": 7})
+    c.call(MSGS)
+    [body] = c.send.bodies
+    assert body == {"model": MODEL, "max_tokens": 500, "temperature": 0.2, "seed": 7, "messages": MSGS,
+                    "provider": {"order": [PROVIDER], "allow_fallbacks": False, "require_parameters": True,
+                                 "data_collection": "deny", "zdr": True}}
+    assert lines(run)[0]["request"] == {k: v for k, v in body.items() if k != "messages"}
+
+
+@pytest.mark.parametrize("key", ["model", "messages", "max_tokens", "provider", "stream"])
+def test_params_cannot_change_the_model_the_messages_the_output_limit_or_the_routing(run, key):
+    with pytest.raises(ValueError):
+        client([], params={key: 1})
+
+
+@pytest.mark.parametrize("prices", [{"prompt": "-1", "completion": "-1"}, {"completion": "0.1"}, {"prompt": "0.1"}])
+def test_a_price_table_without_prompt_and_completion_or_with_a_negative_price_is_refused(run, prices):
+    with pytest.raises(ValueError):
+        client([], prices=prices)
+
+
+# ------------------------------------------------------------------ the parser's outcome (D-0185's wrong-if; D-0178)
+def test_the_parsers_outcome_and_the_raw_reply_go_into_the_calls_line(run):
+    env = storegym.StoreEnv(world=timing_world(n=3, t=6))
+    obs, _ = env.reset(seed=0)
+    reply = json.dumps({"skus": {"S01": {"price": f"{obs['list_price'][0]:.2f}", "order": 999},
+                                 "S02": {"price": "0.001", "order": 1}}, "notes": "keep S01 stocked"})
+    tilde = "~~~\n{}\n~~~"
+
+    def outcome(r):
+        return L.parse_outcome(text.parse_reply(r, obs, env.action_space)[1])
+
+    c = client([ok(reply), ok(tilde)])
+    first, second = c.call(MSGS, outcome=outcome), c.call(MSGS, outcome=outcome)
+    assert first["outcome"] == {"parsed": True, "fallback": ["S02", "S03"], "price_unusable": ["S02", "S03"],
+                                "order_unusable": ["S03"], "order_set_down": ["S01"],
+                                "notes_tokens": text.count_tokens("keep S01 stocked")}
+    assert second["outcome"] == {"parsed": False, "fallback": ["S01", "S02", "S03"],
+                                 "price_unusable": ["S01", "S02", "S03"], "order_unusable": ["S01", "S02", "S03"],
+                                 "order_set_down": [], "notes_tokens": 0}
+    assert [(x["reply"], x["outcome"]) for x in lines(run)] == [(reply, first["outcome"]), (tilde, second["outcome"])]
+
+
+def test_a_call_whose_outcome_hook_fails_is_still_logged_and_booked(run):
+    def boom(_):
+        raise ValueError("hook broke")
+
+    with pytest.raises(ValueError):
+        client([ok()]).call(MSGS, outcome=boom)
+    [line] = lines(run)
+    assert line["event"] == "ok" and "hook broke" in line["outcome_error"] and line["outcome"] is None
+    assert result(run)["api_calls"] == 1
+
+
+# ------------------------------------------------------------------ protocol 9.4's events
+def test_a_transport_error_is_retried_once_after_30_seconds(run):
+    waits = []
+    busy = L.TransportError("HTTP 429", sent=True, status=429, body={"error": {"code": 429, "message": "rate limited"}})
+    rec = client([busy, ok(request_id="gen-2")], waits).call(MSGS)
+    first, second = lines(run)
+    assert (first["attempt"], first["event"], first["http_status"], first["response"]) == (1, "transport", 429, busy.body)
+    assert (second["attempt"], second["event"], second["request_id"]) == (2, "ok", "gen-2")
+    assert first["call"] == second["call"] == 1 and rec == second and waits == [30.0]
+
+
+def test_a_second_transport_error_ends_the_call_without_a_third_attempt(run):
+    c = client([L.TransportError("dropped", sent=True), L.TransportError("dropped", sent=True), ok()])
+    assert c.call(MSGS)["event"] == "transport"
+    assert len(c.send.bodies) == 2 and [x["attempt"] for x in lines(run)] == [1, 2]
+
+
+@pytest.mark.parametrize("item,event", [
+    (TimeoutError("no complete reply within 600 s"), "timeout"),
+    (ok(refusal="I can't help with that"), "refusal"),
+    (ok(finish_reason="content_filter"), "refusal"),
+    (ok(native_finish_reason="refusal"), "refusal"),
+])
+def test_a_timeout_or_a_refusal_is_not_retried(run, item, event):
+    waits = []
+    c = client([item, ok()], waits)
+    assert c.call(MSGS)["event"] == event
+    assert len(c.send.bodies) == 1 and waits == [] and len(lines(run)) == 1
+
+
+def test_a_200_reply_with_an_error_body_or_no_choices_is_a_transport_error(run):
+    c = client([{"id": "gen-err", "error": {"code": 502, "message": "provider failed"}}, {"id": "gen-x", "choices": []}])
+    assert c.call(MSGS)["event"] == "transport"
+    assert [(x["event"], x["request_id"]) for x in lines(run)] == [("transport", "gen-err"), ("transport", "gen-x")]
+
+
+@pytest.mark.parametrize("served,flag", [(SERVED, False), (("maker/model-x-0301", "Maker"), True),
+                                         (("maker/model-x", "Other"), True)])
+def test_a_reply_served_by_another_model_or_provider_is_flagged(run, served, flag):
+    rec = client([ok(model=served[0], provider=served[1])]).call(MSGS)
+    assert rec["served_mismatch"] is flag and (rec["served_model"], rec["served_provider"]) == served
+
+
+def test_without_a_frozen_served_pair_the_flag_is_unknown_and_an_official_run_refuses(run, monkeypatch):
+    assert client([ok()], served=None).call(MSGS)["served_mismatch"] is None
+    monkeypatch.setenv("HARNESS_RUN_KIND", "official")
+    with pytest.raises(RuntimeError, match="served"):
+        client([], served=None)
+
+
+# ------------------------------------------------------------------ the hard budget stop (protocol 10.5)
+def test_the_budget_stop_refuses_a_call_whose_reserve_would_pass_the_cap_and_sends_nothing_after(run):
+    # Reserve 0.25 a call (the request price; tokens priced 0); each reply reports 0.125; cap 1.00. Call k goes
+    # out while 0.125 (k - 1) + 0.25 <= 1.00: calls 1 to 7 (0.875 spent), and call 8 is stopped unsent.
+    c = client(itertools.repeat(ok(cost=0.125)), prices={"prompt": 0, "completion": 0, "request": 0.25}, cap_usd=1.0)
+    returned = 0
+    with pytest.raises(L.BudgetExceeded):
+        while True:
+            c.call(MSGS)
+            returned += 1
+    assert returned == len(c.send.bodies) == 7
+    log = lines(run)
+    assert [x["event"] for x in log] == ["ok"] * 7 + ["budget_stop"]
+    assert (log[-1]["call"], log[-1]["sent"], log[-1]["charged_usd"]) == (8, False, 0.0)
+    assert sum(x["charged_usd"] for x in log) == 0.875  # within the cap of 1.00
+    with pytest.raises(L.BudgetExceeded):
+        c.call(MSGS)
+    assert len(c.send.bodies) == 7
+    r = result(run)
+    assert (r["api_calls"], r["llm"]["charged_usd"], r["llm"]["budget_stop"]) == (7, 0.875, True)
+    assert r["cost_usd"] == 0  # a mock run books nothing to the lab's API budget
+
+
+def test_spend_driven_past_the_cap_by_a_call_dearer_than_its_reserve_is_booked_in_full_and_stops_the_run(run):
+    # Reserve 0.01 a call, but each reply reports 0.40: the third call takes spend from 0.80 to 1.20, past the
+    # cap of 1.00. It is booked as reported, and the fourth call is refused unsent.
+    c = client(itertools.repeat(ok(cost=0.40)), prices={"prompt": 0, "completion": 0, "request": 0.01}, cap_usd=1.0)
+    for _ in range(3):
+        c.call(MSGS)
+    with pytest.raises(L.BudgetExceeded):
+        c.call(MSGS)
+    log = lines(run)
+    assert [x["charged_usd"] for x in log] == [0.40, 0.40, 0.40, 0.0] and log[3]["event"] == "budget_stop"
+    assert log[2]["run_charged_usd"] == pytest.approx(1.2) and result(run)["llm"]["charged_usd"] == pytest.approx(1.2)
+    assert len(c.send.bodies) == 3
+
+
+def test_a_cost_the_provider_does_not_report_is_booked_at_the_reserve_whenever_the_request_was_sent(run):
+    prices = {"prompt": "0.000001", "completion": "0.000004", "request": "0.002", "internal_reasoning": "0.000005"}
+    no_cost, no_usage = ok(prompt_tokens=100, completion_tokens=50), ok()
+    del no_cost["usage"]["cost"], no_usage["usage"]
+    c = client([TimeoutError(), L.TransportError("refused", sent=False), L.TransportError("HTTP 502", sent=True, status=502),
+                no_cost, no_usage], prices=prices)
+    for _ in range(4):
+        c.call(MSGS)
+    # an upper bound: every token is at least one byte of the messages' JSON, and the output is at most max_tokens
+    reserve = 0.002 + len(json.dumps(MSGS, ensure_ascii=False).encode()) * 1e-6 + 1000 * 5e-6
+    table = 0.002 + 100 * 1e-6 + 50 * 4e-6
+    log = lines(run)
+    assert [(x["event"], x["sent"], x["cost_source"]) for x in log] == [
+        ("timeout", True, None), ("transport", False, None), ("transport", True, None), ("ok", True, "table"), ("ok", True, None)]
+    assert [x["reserve_usd"] for x in log] == pytest.approx([reserve] * 5)
+    assert [x["charged_usd"] for x in log] == pytest.approx([reserve, 0.0, reserve, table, reserve])
+    assert log[3]["cost_usd"] == pytest.approx(table)
+    r = result(run)["llm"]
+    assert (r["reported_usd"], r["reserved_usd"]) == (pytest.approx(table), pytest.approx(3 * reserve))
+
+
+def test_a_new_client_in_the_same_run_resumes_its_spend_and_its_stop(run):
+    prices = {"prompt": 0, "completion": 0, "request": 0.1}
+    a = client(itertools.repeat(ok(cost=0.5)), prices=prices, cap_usd=1.0)
+    a.call(MSGS)
+    client(itertools.repeat(ok(cost=0.5)), prices=prices, cap_usd=1.0).call(MSGS)  # 0.5 + 0.1 <= 1.0
+    with pytest.raises(L.BudgetExceeded):
+        a.call(MSGS)  # a reads b's 0.5 from the log: 1.0 + 0.1 > 1.0
+    with pytest.raises(L.BudgetExceeded):
+        client([ok()], cap_usd=100.0).call(MSGS)  # once stopped, the run sends nothing more
+    assert [(x["call"], x["event"]) for x in lines(run)] == [(1, "ok"), (2, "ok"), (3, "budget_stop"), (4, "budget_stop")]
+    assert result(run)["api_calls"] == 2
+
+
+def test_result_json_keeps_the_runners_keys_and_carries_the_running_totals_after_every_call(run):
+    (run / "result.json").write_text(json.dumps({"metrics": {"days": 2}}))
+    c = client([ok(cost=0.25), ok(cost=0.5)])
+    c.call(MSGS)
+    assert (result(run)["api_calls"], result(run)["metrics"]) == (1, {"days": 2})
+    c.call(MSGS)
+    r = result(run)
+    assert (r["metrics"], r["api_calls"], r["cost_usd"], r["cost_kind"]) == ({"days": 2}, 2, 0, "api")
+    assert r["llm"] == {"mock": True, "calls": 2, "charged_usd": 0.75, "reported_usd": 0.75, "reserved_usd": 0.0,
+                        "budget_stop": False}
+
+
+# ------------------------------------------------------------------ the double runs only in mock runs
+def test_the_double_refuses_to_run_outside_a_mock_run(run, monkeypatch):
+    monkeypatch.setenv("HARNESS_MOCK", "0")
+    with pytest.raises(RuntimeError, match="mock"):
+        L.Scripted([ok()])
+    monkeypatch.delenv("HARNESS_MOCK")
+    with pytest.raises(RuntimeError, match="mock"):
+        L.Scripted([ok()])
+    monkeypatch.setenv("HARNESS_MOCK", "1")
+    double = L.Scripted([ok()])
+    monkeypatch.setenv("HARNESS_MOCK", "0")
+    with pytest.raises(RuntimeError, match="mock"):
+        L.Client(MODEL, send=double, provider=PROVIDER, prices=PRICES, cap_usd=1.0, max_tokens=10)
+    assert not (run / "llm_calls.jsonl").exists()
+
+
+def test_a_mock_run_cannot_reach_the_live_sender(run, monkeypatch):
+    monkeypatch.setattr(L.urllib.request, "urlopen", lambda *a, **k: pytest.fail("a request was made"))
+    with pytest.raises(RuntimeError, match="mock"):
+        L.Client(MODEL, provider=PROVIDER, prices=PRICES, cap_usd=1.0, max_tokens=10)
+
+
+def test_no_run_folder_no_client(run, monkeypatch):
+    monkeypatch.delenv("HARNESS_RUN_DIR")
+    with pytest.raises(RuntimeError, match="HARNESS_RUN_DIR"):
+        client([ok()])
+
+
+# ------------------------------------------------------------------ the live sender, against a patched urlopen
+class Reply:
+    """What urlopen returns: a context manager whose read1 gives the body in the chunks listed."""
+
+    def __init__(self, *chunks):
+        self.chunks = list(chunks)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read1(self, n=-1):
+        return self.chunks.pop(0) if self.chunks else b""
+
+
+@pytest.fixture
+def live(run, monkeypatch):
+    monkeypatch.setenv("HARNESS_MOCK", "0")
+    monkeypatch.setattr(L, "_key", lambda: "unit-test-value")
+    sent = []
+
+    def answer_with(item):
+        def urlopen(req, timeout):
+            sent.append((req, timeout))
+            if isinstance(item, BaseException):
+                raise item
+            return item
+
+        monkeypatch.setattr(L.urllib.request, "urlopen", urlopen)
+        return sent
+
+    return answer_with
+
+
+def test_the_live_sender_posts_the_body_to_openrouter_and_the_reported_cost_is_booked(run, live):
+    sent = live(Reply(json.dumps(ok(cost=0.03, request_id="gen-live")).encode()))
+    rec = L.Client(MODEL, provider=PROVIDER, prices=PRICES, cap_usd=1.0, max_tokens=100, served=SERVED).call(MSGS)
+    [(req, timeout)] = sent
+    assert (req.full_url, req.get_method(), timeout) == ("https://openrouter.ai/api/v1/chat/completions", "POST", 600.0)
+    assert json.loads(req.data) == {**rec["request"], "messages": MSGS}
+    assert req.get_header("Authorization") == "Bearer unit-test-value"
+    assert (rec["mock"], rec["request_id"], rec["event"]) == (False, "gen-live", "ok")
+    assert (result(run)["cost_usd"], result(run)["api_calls"]) == (0.03, 1)  # the wrapper books it to the API budget
+    log = (run / "llm_calls.jsonl").read_text()
+    assert "unit-test-value" not in log and "Authorization" not in log and "Bearer" not in log
+
+
+def _http_error(code, body):
+    return urllib.error.HTTPError(L.URL, code, "error", {}, io.BytesIO(json.dumps(body).encode()))
+
+
+RATE = {"error": {"code": 429, "message": "rate limited"}}
+
+
+@pytest.mark.parametrize("raised,sent,status,body", [
+    (_http_error(429, RATE), True, 429, RATE),
+    (urllib.error.URLError(ConnectionRefusedError(61, "refused")), False, None, None),
+    (urllib.error.URLError(TimeoutError("connect")), False, None, None),
+    (http.client.RemoteDisconnected("closed"), True, None, None),
+    (ConnectionResetError(54, "reset"), True, None, None),
+])
+def test_the_live_sender_maps_failures_to_protocol_9_4s_transport_error(live, raised, sent, status, body):
+    live(raised)
+    with pytest.raises(L.TransportError) as e:
+        L.openrouter({"model": MODEL}, 600.0)
+    assert (e.value.sent, e.value.status, e.value.body) == (sent, status, body)
+
+
+def test_the_live_sender_reports_a_timeout_when_no_complete_reply_comes_in_time(live, monkeypatch):
+    live(TimeoutError("timed out"))  # sent, and no response within the socket timeout
+    with pytest.raises(TimeoutError):
+        L.openrouter({}, 600.0)
+    clock = iter([0.0, 10.0, 700.0])  # the reply is still arriving after 600 s
+    monkeypatch.setattr(L, "_clock", lambda: next(clock))
+    live(Reply(b'{"id": "gen-1",', b' "choices": []}'))
+    with pytest.raises(TimeoutError):
+        L.openrouter({}, 600.0)
+
+
+def test_a_200_reply_that_is_not_json_is_a_transport_error(live):
+    live(Reply(b"<html>bad gateway</html>"))
+    with pytest.raises(L.TransportError) as e:
+        L.openrouter({}, 600.0)
+    assert (e.value.sent, e.value.body) == (True, "<html>bad gateway</html>")
+
+
+def test_without_a_key_the_live_sender_stops_before_any_request(run, monkeypatch):
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.setattr(L.urllib.request, "urlopen", lambda *a, **k: pytest.fail("a request was made"))
+    with pytest.raises(RuntimeError, match="OPENROUTER_API_KEY"):
+        L.openrouter({}, 600.0)
