@@ -1181,6 +1181,20 @@
     "test-engineer"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T2.7b",
+   "phase": "2",
+   "title": "Test the long-exponent boundary in parse_reply (prof-rl T2.7a r2, test-engineer T2.7 r3)",
+   "owner": "test-engineer",
+   "deps": [
+    "T2.7a"
+   ],
+   "accept": "A test at the exponent boundary in storegym.text: for example an order like 15e followed by 18 nines, and a near-threshold case with a two-digit mantissa, is set down to Q_max, and such a price is unusable, never a crash. It is shown by a deliberate break that moves the threshold from 18 to 19 digits and turns the test red, in registered runs from main. It also covers the fence indentation reading once sim-engineer's decision on it is recorded.",
+   "review": [
+    "prof-rl"
+   ],
+   "gate": "G2"
   }
  ]
 }
