@@ -21,3 +21,5 @@ __pycache__/
 .env.*
 *.pyc
 .DS_Store
+# agent worktrees (each is its own checkout, merged by the lead)
+.claude/worktrees/

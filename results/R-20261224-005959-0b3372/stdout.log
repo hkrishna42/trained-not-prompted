@@ -1,0 +1,26 @@
+reference refsim/experiments/evaluate.py 742061c615ffe1c83f1fb8f5ba0714937ddbaac7ec0a7a4eec60512c181aef06
+reference refsim/storegym/__init__.py 31b3981f7cf3eb0afec4a1dd70111e5a4d419483a9abe077868bf26d49208f31
+reference refsim/storegym/text.py 27f3bf531f82866ce2bb48afe55b991d5e1310d62bff8b6fd068092d4c35e67a
+mutants 28
+(none)             red= 0  1 failed, 153 passed in 34.30s
+sell_spoiled       red= 1  2 failed, 152 passed in 33.94s
+    test_fifo_picking_spoilage_and_ageing
+noholding          red= 4  5 failed, 149 passed in 35.19s
+    test_every_cost_term_follows_section_7_at_true_values
+    test_holding_cost_is_charged_on_end_of_day_stock
+    test_reward_cash_identity_and_profit_link_hold_every_day
+    test_variant_moves_book_and_true_together
+early              red= 2  3 failed, 151 passed in 43.14s
+    test_arrivals_follow_the_true_lead_time
+    test_initial_state
+zero_terminal      red= 5  6 failed, 148 passed in 36.94s
+    test_every_cost_term_follows_section_7_at_true_values
+    test_leftover_stock_is_worth_its_cost_at_default_v_T
+    test_rescoring_at_other_p44_p46_is_exact
+    test_reward_cash_identity_and_profit_link_hold_every_day
+    test_the_episode_length_does_not_reach_observations
+nocap              red= 2  10 failed, 141 passed, 3 deselected in 46.94s
+    test_lift_cap_binds_below_list
+    test_static_profit_follows_its_definition
+lifo               red= 1  2 failed, 152 passed in 36.78s
+    test_fifo_picking_spoilage_and_ageing
