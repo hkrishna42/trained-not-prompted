@@ -1,0 +1,37 @@
+{
+ "metrics": {
+  "base_today_failed": [
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.001]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.009999999999999998]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.0099]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[1e-06]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+  ],
+  "base_today_summary": "6 failed, 50 passed, 2 warnings in 9.80s",
+  "base_fixed_failed": [],
+  "base_fixed_summary": "56 passed in 10.06s",
+  "breaks": 32,
+  "caught": 32,
+  "not_caught": [],
+  "cases": 56,
+  "cases_failing_today": 6,
+  "cases_shown_by_a_break_that_names_them": 52,
+  "cases_shown_by_neither": [],
+  "named_not_red": {},
+  "extra_red": {
+   "floor-too-strict": [
+    "tests/sim/test_shock_tail.py::test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"
+   ],
+   "guard-too-wide": [
+    "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+    "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+   ],
+   "top-shock-is-one": [
+    "tests/sim/test_shock_tail.py::test_the_guard_leaves_every_other_cell_unchanged",
+    "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+    "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]"
+   ]
+  }
+ }
+}

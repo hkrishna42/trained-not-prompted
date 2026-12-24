@@ -1,0 +1,483 @@
+.........FFFFFFFFFFFFFFF                                                 [100%]
+=================================== FAILURES ===================================
+___________________ test_summary_agrees_with_the_record[0.0] ___________________
+
+disposal = 0.0
+
+    @pytest.mark.parametrize("disposal", [0.0, 0.08])
+    def test_summary_agrees_with_the_record(disposal):
+        """14.2 check 1, Agreement: on an unshifted small configuration with perishables, orders, clips and
+        write-offs, at pi_L = 0 and v_T = 1, with d = 0 and d > 0, each store value before rounding, times
+        the days, equals the record's revenue, cogs, spoilage_cost + disposal_cost, holding_cost, order_cost
+        and profit (the sum of the rewards) to within 1e-6, and the SKU profits sum to the store's. Each
+        value is also the one 14.2's table gives from the observations and actions."""
+        w = dict(AGREE, disposal_rate=disposal)
+>       rec, obs, _, actions, r = _play(w, 5, K.random_policy(3))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x10a421680>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+__________________ test_summary_agrees_with_the_record[0.08] ___________________
+
+disposal = 0.08
+
+    @pytest.mark.parametrize("disposal", [0.0, 0.08])
+    def test_summary_agrees_with_the_record(disposal):
+        """14.2 check 1, Agreement: on an unshifted small configuration with perishables, orders, clips and
+        write-offs, at pi_L = 0 and v_T = 1, with d = 0 and d > 0, each store value before rounding, times
+        the days, equals the record's revenue, cogs, spoilage_cost + disposal_cost, holding_cost, order_cost
+        and profit (the sum of the rewards) to within 1e-6, and the SKU profits sum to the store's. Each
+        value is also the one 14.2's table gives from the observations and actions."""
+        w = dict(AGREE, disposal_rate=disposal)
+>       rec, obs, _, actions, r = _play(w, 5, K.random_policy(3))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x10907e7c0>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+________ test_summary_agrees_with_the_record_on_random_unshifted_worlds ________
+
+    @given(K.worlds(shift=False), K.policies(), SEEDS)
+>   def test_summary_agrees_with_the_record_on_random_unshifted_worlds(world, pol, seed):
+                   ^^^
+
+tests/sim/test_text_wrapper.py:294: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:297: in test_summary_agrees_with_the_record_on_random_unshifted_worlds
+    rec, obs, _, actions, r = _play(world, seed, K.make_policy(pol))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x10c8f4b40>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+E       Failing test case: test_summary_agrees_with_the_record_on_random_unshifted_worlds(
+E           world={'family': 'small',
+E            'world_id': 'small-0',
+E            'base_world_id': None,
+E            'world_key': 1000,
+E            'N': 1,
+E            'T': 1,
+E            'W': 1,
+E            'H': 1,
+E            'F': 1,
+E            'age_bins': 2,
+E            'pipeline_bins': 2,
+E            'start_date': '2011-01-29',
+E            'season_k': 0,
+E            'n_dept': 3,
+E            'price_grid': [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2],
+E            'q_max': 64,
+E            'lambda_max': 8.0,
+E            'holding_rate': 0.1,
+E            'order_fee': 0.0,
+E            'lost_sale_penalty': 0.0,
+E            'disposal_rate': 0.0,
+E            'terminal_value': 1.0,
+E            'picking_share': 0.0,
+E            'pricing_regime': 'free',
+E            'd_cap': 1,
+E            'n_min': 1,
+E            'j_init': 1,
+E            'calendar': {'events': [[0], [0]], 'snap': [1, 1]},
+E            'shift': None,
+E            'variants': [],
+E            'skus': {'dept': [0],
+E             'list_price': [0.5],
+E             'unit_cost': [0.38],
+E             'case_pack': [1],
+E             'lead_time': [1],
+E             'shelf_life': [0],
+E             'price_range': [[0, 5]],
+E             'log_base': [[0.03771906632801799], [-0.039631458987390566]],
+E             'elasticity': [-1.0],
+E             'dispersion': [1.0],
+E             'zero_share': [0.0],
+E             'source': ['data'],
+E             'draw_r': [1.0]}},
+E           pol=('naive', 0),
+E           seed=0,
+E       )
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+_ test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[s_c-up] _
+
+change = ('s_c', 0.42857142857142855)
+
+    @pytest.mark.parametrize("change", [("s_c", 3 / 7), ("s_c", -0.3), ("pi_L", 0.5), ("v_T", 0.6)],
+                             ids=["s_c-up", "s_c-down", "pi_L", "v_T"])
+    def test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value(change):
+        """14.2 check 2, Invariance: the same world, seed and fixed action sequence, with only s_c, pi_L or
+        v_T changed, give a byte-identical summary text, while the record's profit differs, so the test can
+        fail. The episodes are played through a training view, which hands out the reward, so a summary
+        that read the reward would change too."""
+        name, x = change
+        other = (K.with_shift(INVARIANT, "s_c", x) if name == "s_c" else
+                 dict(INVARIANT, lost_sale_penalty=x) if name == "pi_L" else dict(INVARIANT, terminal_value=x))
+>       a, *_, ra = _play(INVARIANT, 8, K.random_policy(4), train=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:320: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x10ca11f40>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+_ test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[s_c-down] _
+
+change = ('s_c', -0.3)
+
+    @pytest.mark.parametrize("change", [("s_c", 3 / 7), ("s_c", -0.3), ("pi_L", 0.5), ("v_T", 0.6)],
+                             ids=["s_c-up", "s_c-down", "pi_L", "v_T"])
+    def test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value(change):
+        """14.2 check 2, Invariance: the same world, seed and fixed action sequence, with only s_c, pi_L or
+        v_T changed, give a byte-identical summary text, while the record's profit differs, so the test can
+        fail. The episodes are played through a training view, which hands out the reward, so a summary
+        that read the reward would change too."""
+        name, x = change
+        other = (K.with_shift(INVARIANT, "s_c", x) if name == "s_c" else
+                 dict(INVARIANT, lost_sale_penalty=x) if name == "pi_L" else dict(INVARIANT, terminal_value=x))
+>       a, *_, ra = _play(INVARIANT, 8, K.random_policy(4), train=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:320: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x10c9a8c80>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+_ test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[pi_L] _
+
+change = ('pi_L', 0.5)
+
+    @pytest.mark.parametrize("change", [("s_c", 3 / 7), ("s_c", -0.3), ("pi_L", 0.5), ("v_T", 0.6)],
+                             ids=["s_c-up", "s_c-down", "pi_L", "v_T"])
+    def test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value(change):
+        """14.2 check 2, Invariance: the same world, seed and fixed action sequence, with only s_c, pi_L or
+        v_T changed, give a byte-identical summary text, while the record's profit differs, so the test can
+        fail. The episodes are played through a training view, which hands out the reward, so a summary
+        that read the reward would change too."""
+        name, x = change
+        other = (K.with_shift(INVARIANT, "s_c", x) if name == "s_c" else
+                 dict(INVARIANT, lost_sale_penalty=x) if name == "pi_L" else dict(INVARIANT, terminal_value=x))
+>       a, *_, ra = _play(INVARIANT, 8, K.random_policy(4), train=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:320: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x10c96acc0>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+_ test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[v_T] _
+
+change = ('v_T', 0.6)
+
+    @pytest.mark.parametrize("change", [("s_c", 3 / 7), ("s_c", -0.3), ("pi_L", 0.5), ("v_T", 0.6)],
+                             ids=["s_c-up", "s_c-down", "pi_L", "v_T"])
+    def test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value(change):
+        """14.2 check 2, Invariance: the same world, seed and fixed action sequence, with only s_c, pi_L or
+        v_T changed, give a byte-identical summary text, while the record's profit differs, so the test can
+        fail. The episodes are played through a training view, which hands out the reward, so a summary
+        that read the reward would change too."""
+        name, x = change
+        other = (K.with_shift(INVARIANT, "s_c", x) if name == "s_c" else
+                 dict(INVARIANT, lost_sale_penalty=x) if name == "pi_L" else dict(INVARIANT, terminal_value=x))
+>       a, *_, ra = _play(INVARIANT, 8, K.random_policy(4), train=True)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:320: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x10ca4aa80>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+_______ test_summary_text_has_exactly_the_fields_at_the_stated_precision _______
+
+    def test_summary_text_has_exactly_the_fields_at_the_stated_precision():
+        """14.2 check 3, Content: the text parses back to exactly 14.2's fields, in order, at the stated
+        precision, with the values 14.2's table gives, and to nothing else: every line is one entry. So it
+        holds no day count, date, day of year, weekday or identity; the plainest ways of showing them are
+        also checked by name."""
+        w = K.make_world(n=5, t=9, world_id="zq7731-sealed", world_key=987654321, start_date="2014-07-04",
+                         sku={"shelf_life": [2, 0, 3, 1, 0]})
+>       rec, obs, _, actions, _ = _play(w, 6, K.random_policy(2))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:333: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x10c940e40>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+____________________ test_summary_raises_before_truncation _____________________
+
+    def test_summary_raises_before_truncation():
+        """14.2 check 4, Timing: building the summary before truncation raises RuntimeError, as
+        episode_record() does: before any reset, after reset, mid-episode, and again after the next reset.
+        After truncation it is the summary of that episode alone."""
+        w = K.make_world(n=3, t=3)
+>       rec = _recorder(K.sg().ArmView(K.env_for(w)))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:348: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x10ca45300>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+__________________ test_summary_code_passes_the_static_check ___________________
+
+    def test_summary_code_passes_the_static_check():
+        """14.2 check 5, Source (first half): the module holding the summary code passes 14.5's static
+        check for a non-reference arm, so it names neither episode_record, privileged nor any simulator
+        internal."""
+>       module = inspect.getmodule(_text().Recorder)
+                                   ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:373: AttributeError
+___ test_summary_is_built_from_the_views_observations_info_and_actions_alone ___
+
+    def test_summary_is_built_from_the_views_observations_info_and_actions_alone():
+        """14.2 check 5, Source (second half): the summary's inputs are the episode's observations, info,
+        actions and 9.4's counts alone. Replayed through a view with no simulator, no world and a made-up
+        reward, the same observations, info and actions give the same summary, byte for byte."""
+        w = K.make_world(n=4, t=12, sku={"shelf_life": [2, 0, 3, 1]})
+        env = K.env_for(w)
+>       rec, obs, infos, actions, _ = _play(w, 4, K.random_policy(7))
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:402: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x10ca85640>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+________ test_summary_refuses_counts_other_than_protocol_9_4s[missing] _________
+
+counts = {'fallback_days_transport': 1, 'fallback_days_timeout': 0, 'fallback_days_parse': 2, 'fallback_days_refusal': 1, ...}
+
+    @pytest.mark.parametrize("counts", [
+        {k: v for k, v in COUNTS.items() if k != "notes_truncations"},  # one missing
+        dict(COUNTS, days=12),                                          # an extra key could carry anything
+        dict(COUNTS, price_clips=-1),
+        dict(COUNTS, order_clips=2.5),
+    ], ids=["missing", "extra", "negative", "fraction"])
+    def test_summary_refuses_counts_other_than_protocol_9_4s(counts):
+        """Check 5: the counts are protocol 9.4's eight, as non-negative integers, and nothing else."""
+>       rec, *_ = _play(K.make_world(n=2, t=2), 0, K.random_policy(0))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:419: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x10ca96880>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+_________ test_summary_refuses_counts_other_than_protocol_9_4s[extra] __________
+
+counts = {'fallback_days_transport': 1, 'fallback_days_timeout': 0, 'fallback_days_parse': 2, 'fallback_days_refusal': 1, ...}
+
+    @pytest.mark.parametrize("counts", [
+        {k: v for k, v in COUNTS.items() if k != "notes_truncations"},  # one missing
+        dict(COUNTS, days=12),                                          # an extra key could carry anything
+        dict(COUNTS, price_clips=-1),
+        dict(COUNTS, order_clips=2.5),
+    ], ids=["missing", "extra", "negative", "fraction"])
+    def test_summary_refuses_counts_other_than_protocol_9_4s(counts):
+        """Check 5: the counts are protocol 9.4's eight, as non-negative integers, and nothing else."""
+>       rec, *_ = _play(K.make_world(n=2, t=2), 0, K.random_policy(0))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:419: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x10caa30c0>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+________ test_summary_refuses_counts_other_than_protocol_9_4s[negative] ________
+
+counts = {'fallback_days_transport': 1, 'fallback_days_timeout': 0, 'fallback_days_parse': 2, 'fallback_days_refusal': 1, ...}
+
+    @pytest.mark.parametrize("counts", [
+        {k: v for k, v in COUNTS.items() if k != "notes_truncations"},  # one missing
+        dict(COUNTS, days=12),                                          # an extra key could carry anything
+        dict(COUNTS, price_clips=-1),
+        dict(COUNTS, order_clips=2.5),
+    ], ids=["missing", "extra", "negative", "fraction"])
+    def test_summary_refuses_counts_other_than_protocol_9_4s(counts):
+        """Check 5: the counts are protocol 9.4's eight, as non-negative integers, and nothing else."""
+>       rec, *_ = _play(K.make_world(n=2, t=2), 0, K.random_policy(0))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:419: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x10cab6380>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+________ test_summary_refuses_counts_other_than_protocol_9_4s[fraction] ________
+
+counts = {'fallback_days_transport': 1, 'fallback_days_timeout': 0, 'fallback_days_parse': 2, 'fallback_days_refusal': 1, ...}
+
+    @pytest.mark.parametrize("counts", [
+        {k: v for k, v in COUNTS.items() if k != "notes_truncations"},  # one missing
+        dict(COUNTS, days=12),                                          # an extra key could carry anything
+        dict(COUNTS, price_clips=-1),
+        dict(COUNTS, order_clips=2.5),
+    ], ids=["missing", "extra", "negative", "fraction"])
+    def test_summary_refuses_counts_other_than_protocol_9_4s(counts):
+        """Check 5: the counts are protocol 9.4's eight, as non-negative integers, and nothing else."""
+>       rec, *_ = _play(K.make_world(n=2, t=2), 0, K.random_policy(0))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_wrapper.py:419: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/sim/test_text_wrapper.py:188: in _play
+    rec = _recorder(sg.ArmView(env, train=True) if train else sg.ArmView(env))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = <storegym.access.ArmView object at 0x10cac24c0>
+
+    def _recorder(view):
+>       return _text().Recorder(view)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: module 'storegym.text' has no attribute 'Recorder'
+
+tests/sim/test_text_wrapper.py:180: AttributeError
+=========================== short test summary info ============================
+FAILED tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record[0.0]
+FAILED tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record[0.08]
+FAILED tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds
+FAILED tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[s_c-up]
+FAILED tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[s_c-down]
+FAILED tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[pi_L]
+FAILED tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[v_T]
+FAILED tests/sim/test_text_wrapper.py::test_summary_text_has_exactly_the_fields_at_the_stated_precision
+FAILED tests/sim/test_text_wrapper.py::test_summary_raises_before_truncation
+FAILED tests/sim/test_text_wrapper.py::test_summary_code_passes_the_static_check
+FAILED tests/sim/test_text_wrapper.py::test_summary_is_built_from_the_views_observations_info_and_actions_alone
+FAILED tests/sim/test_text_wrapper.py::test_summary_refuses_counts_other_than_protocol_9_4s[missing]
+FAILED tests/sim/test_text_wrapper.py::test_summary_refuses_counts_other_than_protocol_9_4s[extra]
+FAILED tests/sim/test_text_wrapper.py::test_summary_refuses_counts_other_than_protocol_9_4s[negative]
+FAILED tests/sim/test_text_wrapper.py::test_summary_refuses_counts_other_than_protocol_9_4s[fraction]
+15 failed, 9 passed in 3.20s
