@@ -87,6 +87,15 @@ def play_kit(world, seed, policy):
     return float(rec["reward"].sum())
 
 
+TERMS = ("cogs", "spoilage_cost", "disposal_cost", "holding_cost", "order_cost", "lost_sales_penalty",
+         "terminal_adjustment")
+
+
+def sku_profit(rec):
+    """Each SKU's own J from the record's per-SKU terms (env_spec 7, 14.3)."""
+    return rec["revenue"].sum(axis=0) - sum(rec[k].sum(axis=0) for k in TERMS)
+
+
 # ----------------------------------------------------------------------------------- sections
 def sec_expectimax(out):
     diffs = []
@@ -189,21 +198,30 @@ def _z(diff):
 
 
 def sec_monte_carlo(out, seeds):
+    """The value each planner states is conditional on the starting morning, which the seed's prehistory
+    sets; seeds that start from the same morning share one plan and one naive value (finding 2 of the
+    lead's code review), and every seed is still played in the simulator."""
     m, ok = {}, True
     for name, world in mc_worlds().items():
         res = {k: [] for k in ("exact", "oracle", "oracle-list")}
-        naive, bounds, viol = [], [], 0
+        caches = {k: {} for k in res}
+        naive_of, naive, bounds, viol = {}, [], [], 0
         for seed in seeds:
             profits = {}
             for arm, kw in (("exact", {"budget": None, "tail": 0.0}), ("oracle", {}), ("oracle-list", {})):
-                rec, rep, _ = play(world, seed, "oracle-list" if arm == "oracle-list" else "oracle", **kw)
+                rec, rep, _ = play(world, seed, "oracle-list" if arm == "oracle-list" else "oracle",
+                                   cache=caches[arm], **kw)
                 profits[arm] = float(rec["reward"].sum())
                 res[arm].append((profits[arm], rep["expected_profit"]))
             rec, rep, _ = play(world, seed, "hindsight")
             profits["hindsight"] = float(rec["reward"].sum())
             profits["naive"] = play_kit(world, seed, K.naive_policy(q_max=world["q_max"]))
             profits["random"] = play_kit(world, seed, K.random_policy(seed, q_max=world["q_max"]))
-            naive.append((profits["naive"], naive_value(sku_of(world, seed))))
+            sk = sku_of(world, seed)
+            morning = (sk.on_hand, sk.pipeline, sk.cap)
+            if morning not in naive_of:
+                naive_of[morning] = naive_value(sk)
+            naive.append((profits["naive"], naive_of[morning]))
             bounds.append(rep["bound"])
             viol += sum(p > rep["bound"] + 1e-9 for p in profits.values())
             out.append({"section": "monte_carlo", "instance": name, "seed": seed, "bound": rep["bound"],
@@ -212,7 +230,7 @@ def sec_monte_carlo(out, seeds):
         zs = {k: _z([p - v for p, v in res[k]]) for k in res}
         zs["naive"] = _z([p - v for p, v in naive])
         vstar = float(np.mean([v for _, v in res["exact"]]))
-        m[name] = {"seeds": len(seeds), "z_exact": zs["exact"], "z_oracle": zs["oracle"],
+        m[name] = {"seeds": len(seeds), "mornings": len(naive_of), "z_exact": zs["exact"], "z_oracle": zs["oracle"],
                    "z_oracle_list": zs["oracle-list"], "z_naive": zs["naive"], "violations": int(viol),
                    "mean_bound_minus_mean_vstar": float(np.mean(bounds)) - vstar}
         ok &= all(abs(z) <= 4 for z in zs.values()) and viol == 0 and np.mean(bounds) >= vstar
@@ -319,8 +337,9 @@ def sec_full_size(out):
         for arm in ("oracle", "oracle-list"):
             rec, rep, sec = play(world, 0, arm)
             r[arm] = {"cpu_seconds": sec, "J": float(rec["reward"].sum()), "expected_profit": rep["expected_profit"],
-                      "restricted_skus": rep["restricted_skus"], "replans": rep["replans"],
-                      "price_clips": int(rec["price_clipped"].sum())}
+                      "expected_profit_se": rep["expected_profit_se"], "restricted_skus": rep["restricted_skus"],
+                      "age_blind_skus": rep["age_blind_skus"], "replans": rep["replans"],
+                      "methods": [s["method"] for s in rep["skus"]], "price_clips": int(rec["price_clipped"].sum())}
         J_naive = play_kit(world, 0, K.naive_policy(q_max=world["q_max"]))
         r["naive"] = {"J": J_naive}
         viol = sum(r[a]["J"] > bound_rep["bound"] + 1e-9 for a in ("oracle", "oracle-list", "hindsight", "naive"))
@@ -329,8 +348,26 @@ def sec_full_size(out):
         ok &= viol == 0 and clips == 0
         m[regime] = r
         out.append({"section": "full_size", "regime": regime, **r})
-    world = full_size_world("free")                                     # what the restriction costs
-    env = K.env_for(world)
+    world = full_size_world("free")                     # the oracle against naive, SKU by SKU (lead's review)
+    cache, per = {}, []
+    for seed in (0, 1, 2, 3):
+        rec, rep, _ = play(world, seed, "oracle", cache=cache)
+        nrec = K.rollout(K.env_for(world), K.naive_policy(q_max=world["q_max"]), seed, world["T"]).record
+        o, nv = sku_profit(rec), sku_profit(nrec)
+        for i, s in enumerate(rep["skus"]):
+            per.append({"seed": seed, "sku": i, "method": s["method"], "J_oracle": float(o[i]), "J_naive": float(nv[i]),
+                        "soldout_share_oracle": float(rec["soldout"][:, i].mean())})
+    out.extend({"section": "full_size_per_sku", **row} for row in per)
+    by = {}
+    for row in per:
+        b = by.setdefault("age-blind" if row["method"].startswith("age") else row["method"],
+                          {"sku_seeds": 0, "naive_above_oracle": 0, "J_oracle": 0.0, "J_naive": 0.0})
+        b["sku_seeds"] += 1
+        b["naive_above_oracle"] += row["J_naive"] > row["J_oracle"]
+        b["J_oracle"] += row["J_oracle"] / 4
+        b["J_naive"] += row["J_naive"] / 4
+    m["oracle_vs_naive_seeds_0_3"] = by
+    env = K.env_for(world)                                              # what the restriction costs
     obs, _ = env.reset(seed=0)
     rows = []
     for i, sku in enumerate(refmodel.skus(obs, env.privileged("model"), q_max=world["q_max"])):
@@ -365,6 +402,17 @@ def main(argv=None):
     checks, quality, metrics = [], [], {"budget": refdp.BUDGET, "tail": refdp.TAIL, "margin": refmip.MARGIN}
     seeds_mc = range(20) if a.quick else range(200)
     seeds_q = (0,) if a.quick else (0, 1, 2)
+    def write(complete):
+        """Every file after every section, so a run stopped early keeps what it finished (review finding 3)."""
+        metrics["all_pass"] = bool(all(v for k, v in metrics.items() if k.endswith("_pass")))
+        (run_dir / "checks.jsonl").write_text("".join(json.dumps(c, allow_nan=False, default=float) + "\n"
+                                                      for c in checks))
+        (run_dir / "quality.json").write_text(json.dumps(quality, indent=1, default=float) + "\n")
+        (run_dir / "result.json").write_text(json.dumps({"metrics": metrics, "sections": a.sections, "quick": a.quick,
+                                                         "complete": complete,
+                                                         "harness_seed": os.environ.get("HARNESS_SEED") or None},
+                                                        indent=1, default=float) + "\n")
+
     for name in a.sections:
         t0 = cpu()
         if name == "quality":
@@ -374,13 +422,9 @@ def main(argv=None):
         else:
             metrics.update(globals()[f"sec_{name}"](checks))
         metrics[f"{name}_cpu_seconds"] = cpu() - t0
+        write(complete=False)
         print(name, "done", flush=True)
-    metrics["all_pass"] = bool(all(v for k, v in metrics.items() if k.endswith("_pass")))
-    (run_dir / "checks.jsonl").write_text("".join(json.dumps(c, allow_nan=False, default=float) + "\n" for c in checks))
-    (run_dir / "quality.json").write_text(json.dumps(quality, indent=1, default=float) + "\n")
-    (run_dir / "result.json").write_text(json.dumps({"metrics": metrics, "sections": a.sections, "quick": a.quick,
-                                                     "harness_seed": os.environ.get("HARNESS_SEED") or None},
-                                                    indent=1, default=float) + "\n")
+    write(complete=True)
 
 
 if __name__ == "__main__":

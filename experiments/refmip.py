@@ -43,7 +43,7 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 from experiments import refdp
 from experiments.refmodel import LIST, demand_table, skus
 
-MARGIN = 1e-6  # relative safety margin added to the dual bound for solver tolerances (D-record, T3.3)
+MARGIN = 1e-6  # relative safety margin added to the dual bound for solver tolerances (D-0211)
 
 
 class _Prog:
@@ -216,7 +216,7 @@ def _stock_cohorts(g, sku, s, m, fixed_arrivals):
         g.row([oh[tau], m[tau]] + cols, [1.0, float(pack)] + coefs, -math.inf, float(sku.cap - const))
 
 
-GAP, NODES, SAFETY_SECONDS = 1e-4, 1, 600.0     # the root node with HiGHS's cuts (D-record, T3.3)
+GAP, NODES, SAFETY_SECONDS = 1e-4, 1, 600.0     # the root node with HiGHS's cuts (D-0211)
 DP_WORK = 30_000_000                             # transitions the exact deterministic DP may enumerate
 
 

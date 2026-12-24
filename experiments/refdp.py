@@ -25,17 +25,20 @@ rather than the exact DP, and both are restrictions or truncations, never a chan
 `plan` picks cap_plan: the full capacity if the work fits `budget`, else the largest that does.
 A non-perishable with L = 1 has a one-dimensional state and its own exact path (`_solve_line`), checked
 against the general path in the tests.
+
+`choose` is the oracle's planner (D-0231): `plan` where it fits; for a restricted SKU, the better on
+model-drawn demand (`simulate`) of the restricted plan and age-blind candidates (`age_blind`).
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import scipy.sparse as sp
 from scipy.stats import nbinom
 
-from experiments.refmodel import pmf_ge, skus, state
+from experiments.refmodel import LIST, pmf_ge, quantile, skus, state
 
 NEG = -1e30  # value of an order that the capacity forbids; masked before any maximum
-BUDGET = 2_000_000   # work per price-day of backward induction the oracle allows itself (D-record, T3.3)
+BUDGET = 2_000_000   # work per price-day of backward induction the oracle allows itself (D-0232)
 TAIL = 1e-12         # sales outcomes this improbable on every day and price are left out
 
 
@@ -393,43 +396,149 @@ def plan(sku, *, budget=BUDGET, tail=TAIL):
     return solve(sku, cap_plan=lo * sku.pack, tail=tail)
 
 
+CANDIDATE_DAYS = (2, 3, 4, 5, 6, 8, 10)  # stock limits of the age-blind candidates, days of mean demand past L
+PATHS = 200                    # model-drawn demand paths for choosing a plan, and as many again for valuing it
+DRAWS = 20261225               # seed of those draws, with the SKU's position and day: no episode's shocks enter
+
+
+def age_blind(sku, days, tail=TAIL):
+    """A candidate plan for a SKU the budget restricts: its ages ignored and its pipeline folded into
+    stock, so a non-perishable at L = 1 whose stock is the inventory position, never ordered above
+    (L - 1 + days) days of mean demand at list. _solve_line solves that exactly. It is a policy for the
+    SKU, not a model of it: the SKU's true dynamics (write-offs, lead time) judge it in `simulate`."""
+    mean = float(np.mean([sku.mean(t, 5) for t in range(sku.t0, sku.T)]))
+    limit = int(min(sku.cap, max(sku.pack, np.ceil((sku.L - 1 + days) * mean))))
+    twin = replace(sku, S=0, L=1, on_hand=(sum(sku.on_hand) + sum(sku.pipeline),), pipeline=())
+    return solve(twin, cap_plan=limit, tail=tail)
+
+
+@dataclass
+class Choice:
+    """The plan the oracle plays for one SKU, how it reads the state, and what its value is."""
+    sku: object       # the true SKU
+    plan: Plan
+    blind: bool       # the plan is age-blind: it reads the inventory position, not ages and pipeline
+    method: str       # "exact", "restricted" or "age-blind-<days>"
+    value: float      # expected profit from day t0: exact for exact and restricted, else estimated
+    se: float         # standard error of `value` (0 when exact)
+
+    def act(self, t, on_hand, pipeline, held):
+        if self.blind:
+            return self.plan.act(t, (sum(on_hand) + sum(pipeline),), (), held)
+        return self.plan.act(t, on_hand, pipeline, held)
+
+
+def _actor(choice):
+    """Choice -> a function of (t, state rows) giving every row's (index, cases), for `simulate`."""
+    sku, na = choice.sku, _layout(choice.sku)[0]
+    npl = sku.L - 1
+
+    def act(t, X):
+        out = [choice.act(t, row[:na], row[na:na + npl], row[-1] if sku.hold else None) for row in X.tolist()]
+        miss = [a is None for a in out]
+        out = [(LIST, 0) if a is None else a for a in out]
+        return np.array([a[0] for a in out]), np.array([a[1] for a in out]), int(sum(miss))
+    return act
+
+
+
+def simulate(sku, act, u):
+    """Each path's profit for SKU `sku` under policy `act`, over paths of demand drawn from the true
+    model: u (paths, days) uniforms, mapped by env_spec 5.1's inverse CDF at each path's applied price.
+    The day is env_spec 3's at true values (post_sale and next_state, tested against the simulator).
+    Returns (profit per path, states the policy did not know)."""
+    M, na = len(u), _layout(sku)[0]
+    X = np.repeat(_x0(sku)[None, :], M, axis=0)
+    total, missed = np.zeros(M), 0
+    for t in range(sku.t0, sku.T):
+        j, q, miss = act(t, X)
+        missed += miss
+        if sku.hold and not sku.saturday[t]:
+            j = X[:, -1]
+        q = np.minimum(q, _qmax(sku, X, sku.cap))
+        D = quantile(u[:, t - sku.t0], sku.lam[t] * sku.lift[j], sku.k, sku.pi)
+        s = np.minimum(D, X[:, :na].sum(axis=1)).astype(np.int64)
+        Z, z, end = post_sale(sku, X, s)
+        b = sku.h + ((1 - sku.v_T) * sku.c if t == sku.T - 1 else 0.0)
+        total += ((sku.prices[j] - sku.c) * s - (1 + sku.d) * sku.c * z - b * end - sku.K * (q > 0)
+                  - sku.pi_L * sku.p_ref * (D - s))
+        X = next_state(sku, Z, q, j)
+    return total, missed
+
+
+def choose(sku, key, *, budget=BUDGET, tail=TAIL):
+    """The oracle's plan for one SKU (D-0231, D-0232). The exact DP when it fits the budget. Otherwise,
+    the best of the restricted exact DP and the age-blind candidates, by mean profit over PATHS
+    model-drawn paths (the same paths for every candidate). The winner's value is exact if it is the
+    restricted DP; else it is estimated on PATHS fresh paths, so the choice does not bias it."""
+    p = plan(sku, budget=budget, tail=tail) if budget else solve(sku, tail=tail)
+    if p.cap_plan >= sku.cap:
+        return Choice(sku, p, False, "exact", p.value0, 0.0)
+    rng = np.random.default_rng([DRAWS, *key])
+    pick, value = rng.random((PATHS, sku.T - sku.t0)), rng.random((PATHS, sku.T - sku.t0))
+    cands = [Choice(sku, p, False, "restricted", p.value0, 0.0)]
+    cands += [Choice(sku, age_blind(sku, d, tail), True, f"age-blind-{d}", float("nan"), float("nan"))
+              for d in CANDIDATE_DAYS]
+    means = [simulate(sku, _actor(c), pick)[0].mean() for c in cands]
+    best = cands[int(np.argmax(means))]
+    if best.blind:
+        v, _ = simulate(sku, _actor(best), value)
+        best.value, best.se = float(v.mean()), float(v.std(ddof=1) / np.sqrt(PATHS))
+    return best
+
+
 class Oracle:
     """The model-oracle's play (protocol 4.5). On the first morning it plans every SKU from
-    privileged("model"); each morning after, it looks up the plan at the observed state. A state the
-    enumeration did not reach (only a sales outcome below TAIL leads there) is re-planned from that day."""
+    privileged("model") (`choose`); each morning after, it looks up the plan at the observed state. A
+    state the plan does not know (only a sales outcome below TAIL leads there) is re-planned from that day.
+    `cache` (optional, a dict) reuses plans across episodes of one world that start from the same morning;
+    a plan depends on nothing else (D-0136: no privileged key depends on the seed)."""
 
-    def __init__(self, action_space, *, list_only, budget=BUDGET, tail=TAIL):
+    def __init__(self, action_space, *, list_only, budget=BUDGET, tail=TAIL, cache=None):
         self.q_max = int(action_space["order"].nvec[0]) - 1
-        self.list_only, self.budget, self.tail = list_only, budget, tail
+        self.list_only, self.budget, self.tail, self.cache = list_only, budget, tail, cache
         self.plans, self.first, self.t, self.replans = None, None, 0, 0
 
-    def _plan(self, sku):
-        return plan(sku, budget=self.budget, tail=self.tail) if self.budget else solve(sku, tail=self.tail)
+    def _choose(self, sku, i):
+        key = (i, sku.t0, sku.on_hand, sku.pipeline, sku.cap, sku.prev, self.list_only, self.budget, self.tail)
+        if self.cache is not None and key in self.cache:
+            return self.cache[key]
+        c = choose(sku, (i, sku.t0), budget=self.budget, tail=self.tail)
+        if self.cache is not None:
+            self.cache[key] = c
+        return c
 
     def act(self, obs, privileged):
         if self.plans is None:
             priv = privileged()
             assert priv["t"] == 0, "the oracle plans from the morning of day 0"
-            self.plans = [self._plan(s) for s in skus(obs, priv, q_max=self.q_max, list_only=self.list_only)]
+            self.plans = [self._choose(s, i)
+                          for i, s in enumerate(skus(obs, priv, q_max=self.q_max, list_only=self.list_only))]
             self.first = list(self.plans)
         price, order = [], []
-        for i, p in enumerate(self.plans):
-            a = p.act(self.t, *state(obs, i, p.sku.L, p.sku.S))
+        for i, c in enumerate(self.plans):
+            a = c.act(self.t, *state(obs, i, c.sku.L, c.sku.S))
             if a is None:
                 priv = privileged()
                 assert priv["t"] == self.t
-                p = self.plans[i] = self._plan(skus(obs, priv, q_max=self.q_max, list_only=self.list_only)[i])
+                c = self.plans[i] = self._choose(skus(obs, priv, q_max=self.q_max, list_only=self.list_only)[i], i)
                 self.replans += 1
-                a = p.act(self.t, *state(obs, i, p.sku.L, p.sku.S))
+                a = c.act(self.t, *state(obs, i, c.sku.L, c.sku.S))
             price.append(a[0])
             order.append(a[1])
         self.t += 1
         return {"price": np.array(price, dtype=np.int64), "order": np.array(order, dtype=np.int64)}
 
     def report(self):
-        """What the planner did: its own expected profit at day 0 (exact for the policy it plays, up to
-        TAIL), and per SKU the capacity, the planning capacity and the states enumerated."""
-        return {"expected_profit": float(sum(p.value0 for p in self.first)), "replans": self.replans,
-                "restricted_skus": int(sum(p.cap_plan < p.sku.cap for p in self.first)),
-                "skus": [{"cap": p.sku.cap, "cap_plan": p.cap_plan, "states": p.states, "value0": p.value0}
-                         for p in self.first]}
+        """What the planner did. expected_profit is the sum of the SKUs' values at day 0: exact for SKUs
+        planned exactly or restricted (up to TAIL), estimated for age-blind ones, whose standard errors
+        give expected_profit_se. Per SKU: the method, the capacity, the planning capacity (the stock
+        limit of an age-blind plan), the states, the value and its standard error."""
+        return {"expected_profit": float(sum(c.value for c in self.first)),
+                "expected_profit_se": float(np.sqrt(sum(c.se ** 2 for c in self.first))),
+                "expected_profit_exact": bool(all(c.se == 0.0 for c in self.first)),
+                "replans": self.replans,
+                "restricted_skus": int(sum(c.method != "exact" for c in self.first)),
+                "age_blind_skus": int(sum(c.blind for c in self.first)),
+                "skus": [{"method": c.method, "cap": c.sku.cap, "cap_plan": c.plan.cap_plan, "states": c.plan.states,
+                          "value": c.value, "se": c.se} for c in self.first]}

@@ -39,10 +39,15 @@ def demand_table(obs, priv):
     W, T = priv["W"], priv["T"]
     lam = np.exp(priv["log_mean_at_list"])[W:W + T]                  # same shape as the simulator's
     u, k, pi = priv["shocks"][W:W + T], priv["dispersion"], priv["zero_share"]
-    q = np.clip((u - pi) / (1.0 - pi), 0.0, 1.0 - 2.0**-53)
     lift = lifts(obs, priv)
-    return np.stack([np.where(u <= pi, 0.0, nbinom.ppf(q, k, k / (k + lam * lift[:, j]))) for j in range(8)],
-                    axis=2).astype(np.int64)
+    return np.stack([quantile(u, lam * lift[:, j], k, pi) for j in range(8)], axis=2).astype(np.int64)
+
+
+def quantile(u, lam, k, pi):
+    """env_spec 5.1's generalised inverse CDF (D-0137) at uniform u: 0 if u <= pi, else the negative
+    binomial's quantile at min((u - pi) / (1 - pi), 1 - 2^-53), mean lam and size k."""
+    q = np.clip((u - pi) / (1.0 - pi), 0.0, 1.0 - 2.0**-53)
+    return np.where(u <= pi, 0.0, nbinom.ppf(q, k, k / (k + lam)))
 
 
 def pmf_ge(lam, k, pi, n):

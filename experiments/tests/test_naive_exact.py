@@ -21,7 +21,14 @@ def test_naive_value_is_the_mean_of_naive_in_the_simulator(name):
     world["skus"] = dict(world["skus"], log_base=[[0.9]] * (world["W"] + 30))
     world["calendar"] = {"events": [[0, 0]] * (30 + world["F"]), "snap": [0] * (30 + world["F"])}
     seeds = range(300)
-    diff = np.array(_mc(world, seeds)) - np.array([naive_value(sku_of(world, s)) for s in seeds])
+    value = {}                                       # one exact value per distinct morning
+    for s in seeds:
+        sk = sku_of(world, s)
+        morning = (sk.on_hand, sk.pipeline, sk.cap)
+        if morning not in value:
+            value[morning] = naive_value(sk)
+        value[s] = value[morning]
+    diff = np.array(_mc(world, seeds)) - np.array([value[s] for s in seeds])
     assert abs(diff.mean()) <= 4 * diff.std(ddof=1) / np.sqrt(len(diff)) + 1e-9, (diff.mean(), diff.std())
 
 
