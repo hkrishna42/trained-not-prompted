@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T01:56:13Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 17/81 done. Ledger: 663 events.
+== LAB BRIEF 2026-12-24T02:07:34Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 17/81 done. Ledger: 674 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [review] test-engineer: Write the simulator tests first, from the spec
@@ -12,10 +12,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T01:55:21Z by sim-engineer):
-  T2.3 planning only (task not started; T2.2 still open). Wrote docs/plans/T2.3-storegym-plan.md (commit 1e00199) against env_spec 1.3.1 (87ba328, sha256 74ce1aa6) and the T2.2 tests at f9f1407 (read-only). Recorded D-0132: packaged src/storegym via uv_build==0.11.12, runtime numpy==2.5.5, gymnasium==1.4.0, scipy==1.18.1, dev hypothesis==6.177.3; supersedes only D-0003's package=false clause. No code under src/, no runs. ./h check all PASS. D-0132's decision file is written by the harness and left for the lead to commit.
-  NEXT: When T2.2 closes and the lead sends the second brief: ./h task start T2.3, new worktree from main at the T2.2 merge, then the plan's Task 0 onward. Before Task 0 Step 2 the lead and test-engineer answer the plan's doubts D1 to D14 (most urgent: D1 tests/runner scope, D2 date line at K_s=0, D3 half-cent rounding, D4 grid not in the observation, D5 loader tests, D10 PyPI downloads for the lock).
-  RISKS: uv lock must fetch scipy 1.18.1 (not cached) and maybe uv_build 0.11.12. Spec edits D2, D3, D12 must land before G1 freezes sections 6, 10 and 14.2. The parameter-file loader has no tests yet; it refuses today's operating_t25.json because its 14 DATA rows are pending T2.4.
+Last handover (2026-12-24T02:07:34Z by protocol-author):
+  env_spec 1.3.1 -> 1.3.2 (sha256 99f5e3f3...31e3e1); protocol unchanged at v1.5.8. Settled prof-or T2.2 r1 questions 1, 2, 5 and T2.3 plan D2, D3, D4, D6, D7, D12, D13 under T1.8: ArmView(env, *, train=False) returns None as the reward unless train=True on a train or small world (D-0134); new obs field day_of_year (D-0135); exact keys of privileged('model') (D-0136); generalised inverse CDF, shocks row W+d is day d, applied price, hindsight computes demand by the written map (D-0137); half-cent-up integer rounding and the rounded revenue ceiling (D-0138); grid fixed at P06, loader refuses others (D-0139); static-check internals list (D-0141); o_T is the morning of day T (D-0142); fixed event 
+  NEXT: test-engineer implements the tests listed per item in docs/review_responses/T2.2-spec-round1.md, including the D-0136 key mapping that changes D-0140's MODEL_KEYS (holding_rate -> holding_cost per SKU; log_base + demand_scale -> log_mean_at_list; add W; exact set). Then prof-or re-reviews T2.2 against env_spec 1.3.2.
+  RISKS: Protocol 9.7's 'wrapper's end-of-episode summary' is defined nowhere and may carry profit to the practice arm; not settled here. Event names with E=3 leads may mislead the LLM unless T2.7's rules text says what a mark means. None as the eval reward breaks vectorised evaluation wrappers by design.
 Reviews not yet passed:
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
   task:T2.2 prof-or: revise (docs/reviews/task-T2.2__prof-or__r1.md)
