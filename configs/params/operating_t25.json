@@ -1,18 +1,18 @@
 {
  "file": "storegym parameter file: every parameter of env_spec section 15 with its label; the operating parameters (15.3) as sourced by T2.5",
  "task": "T2.5",
- "status": "draft against env_spec 1.1 and protocol v1.5.5 (T1.10; T2.5 round 2). DATA values come from T2.4; all values freeze at G2 (D-0036). Not loadable until T2.4 fills the DATA rows",
+ "status": "draft against env_spec 1.2 and protocol v1.5.6 (T1.10 rounds 1 and 2; T2.5 round 2). DATA values come from T2.4; all values freeze at G2 (D-0036). Not loadable until T2.4 fills the DATA rows",
  "spec": {
   "path": "docs/env_spec.md",
-  "version": "1.1",
-  "commit": "6f3d3e4",
-  "sha256": "78ca6b9923c05a4e52ceed329d3ee0cc3eb7f6d57b8fb9b2eec4ac197313e095"
+  "version": "1.2",
+  "commit": "2b2f130",
+  "sha256": "0481a0043f972e9010aeaacb70aaac35a71c80fdc84cbc764ea24993e4f82168"
  },
  "protocol": {
   "path": "docs/RESEARCH_PROTOCOL.md",
-  "version": "v1.5.5",
-  "commit": "6f3d3e4",
-  "sha256": "99fbc5d6779d16f02d0d5188673387171de6115ac809d431324623296e63e943"
+  "version": "v1.5.6",
+  "commit": "2b2f130",
+  "sha256": "9424b0d7e605591ef90dba0c349c3a645dc6fb778d6cb0792246a708ab08657e"
  },
  "classification_band": {
   "parameter": "P30",
@@ -164,7 +164,7 @@
   },
   {
    "id": "P22",
-   "name": "mu_bar_i, chain-wide mean daily sales of the item (input to the case-pack rule)",
+   "name": "mu_bar_i, chain-wide mean daily sales of the item per store: its total sales over the train stores' listed item-store-days (section 5.3: days it has a price record at that store), divided by the number of those days. A mean over stores, not a chain total (D-0121). Input to the case-pack and shelf-life rules",
    "section": "15.1",
    "label": "DATA",
    "source": {
@@ -509,13 +509,13 @@
   },
   {
    "id": "P34",
-   "name": "kappa_pack, days of chain-wide mean sales per case",
+   "name": "kappa_pack, days of mean item-store sales (P22) per case",
    "section": "15.3",
    "label": "ASSUMPTION",
    "spec_default": "2.0",
    "spec_range": "0.5 to 14",
    "cited": null,
-   "unit": "days of chain-wide mean sales per case",
+   "unit": "days of mean item-store sales (P22) per case",
    "default": 2.0,
    "range": [
     0.5,
@@ -526,7 +526,7 @@
      "ref": "vandonselaar2007ordering",
      "locator": "printed p. 17; Table 3 (printed p. 35)",
      "states": "for a median SKU a case pack represents 1.28 weeks of sales; case pack cover in weeks mean 1.99, median 1.28, min 0.005, max 23.00 (dry grocery, 6 selling days a week)",
-     "bearing": "the same quantity, measured: 1.28 weeks is about 8 to 9 days (arithmetic at 6 or 7 selling days a week), inside the range and above the default. Compares directly only if P22 is a per-store rate, as the source's is; D-0121 (T1.10 round 2, for env_spec 1.2) makes it one",
+     "bearing": "the same quantity, measured: 1.28 weeks is about 8 to 9 days (arithmetic at 6 or 7 selling days a week), inside the range and above the default. Compares directly because P22 is a per-store rate, as the source's is (env_spec 1.2; D-0121)",
      "bears_on_value": true
     }
    ],
@@ -534,7 +534,8 @@
    "decisions": [
     "D-0108",
     "D-0113",
-    "D-0114"
+    "D-0114",
+    "D-0121"
    ],
    "notes": "Under env_spec 1.1 kappa_pack moves a pack only above its class's floor (P42, D-0114); D-0108 P2's single kappa of about 9 days was not adopted (D-0114). The velocity term is 1 when no grid value is at or below kappa_pack x mu_bar (prof-or m3). The grid's top of 24 caps packs for fast movers whatever kappa_pack is."
   },
@@ -738,9 +739,10 @@
     "D-0108",
     "D-0113",
     "D-0116",
+    "D-0120",
     "D-0124"
    ],
-   "notes": "CITED by D-0124 (supersedes D-0108 for this label): the value is the sources' value for every class. What the citation does not cover: both sources are European chains and DC-supplied items only (no direct-store delivery); no verified US source exists. The defaults are not a stand-in for delivery calendars (D-0116; env_spec L20): the nominal protection interval is 2 days. The range is the lead-time family's envelope, not a sensitivity of an assumption; its end over classes is protocol 8.2's."
+   "notes": "CITED by D-0124 (supersedes D-0108 for this label): the value is the sources' value for every class. What the citation does not cover: both sources are European chains and DC-supplied items only (no direct-store delivery); no verified US source exists. The defaults are not a stand-in for delivery calendars (D-0116; env_spec L20): the nominal protection interval is 2 days. The range is the lead-time family's envelope, not a sensitivity of an assumption; protocol 8.2 labels each level against each class's own range (D-0120)."
   },
   {
    "id": "P39",
