@@ -1,0 +1,65 @@
+{
+ "llm_config": {
+  "model": "lab/scripted",
+  "provider": "scripted",
+  "served": [
+   "lab/scripted",
+   "Scripted"
+  ],
+  "prices": {
+   "prompt": 0,
+   "completion": 0,
+   "request": 0.25
+  },
+  "max_tokens": 16000,
+  "params": {},
+  "prompt": "prompts/llm.md",
+  "event_names": null
+ },
+ "prompt_file_sha256": "b3942b698cec9273dd243172796c09c8c0c910794b6cbb2bfcd723a132e551ad",
+ "api_calls": 182,
+ "cost_usd": 0,
+ "cost_kind": "api",
+ "llm": {
+  "mock": true,
+  "calls": 180,
+  "charged_usd": 23.25,
+  "reported_usd": 22.25,
+  "reserved_usd": 1.0,
+  "budget_stop": false
+ },
+ "metrics": {
+  "days": 180,
+  "calls": 180,
+  "attempts": 182,
+  "wall_seconds_per_day_without_the_model": 0.018303153472435142,
+  "system_tokens": 1600,
+  "rules_tokens": 798,
+  "user_tokens_per_day_mean": 19818.11111111111,
+  "user_tokens_per_day_max": 21650,
+  "fallback_days_parse": 1,
+  "fallback_days_refusal": 1,
+  "fallback_days_timeout": 1,
+  "fallback_days_transport": 1,
+  "fallback_days_exception": 0,
+  "fallback_sku_fields": 3,
+  "notes_truncations": 1,
+  "api_calls": 182,
+  "input_tokens": 3812106,
+  "output_tokens": 164022,
+  "served_model_mismatches": 0,
+  "order_qmax_setdowns": 1,
+  "price_clips": 1,
+  "order_clips": 42
+ },
+ "arm": "llm-A",
+ "worlds": [
+  "small-50"
+ ],
+ "seeds": [
+  0
+ ],
+ "harness_seed": null,
+ "note": "counts only; any score is computed from episodes.jsonl by analysis code (protocol 4.2)",
+ "synthetic": true
+}

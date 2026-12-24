@@ -1,0 +1,320 @@
+{
+ "metrics": {
+  "rules_tokens_wrapper": 798,
+  "Qwen3_4B_Instruct_2507_prompt_N50_max": 24932,
+  "Qwen3_4B_Instruct_2507_prompt_N50_mean": 24547.855555555554,
+  "Qwen3_4B_Instruct_2507_prompt_N5_mean": 3335.6428571428573,
+  "Qwen3_4B_Instruct_2507_obs_ratio_to_wrapper_N50": 1.0836789799771278,
+  "Qwen3_4B_Instruct_2507_rules_ratio_to_wrapper": 0.9862155388471178,
+  "Qwen3_4B_Instruct_2507_reply_N50_mean": 1023.8833333333333,
+  "Qwen3_5_4B_prompt_N50_max": 25113,
+  "Qwen3_5_4B_prompt_N50_mean": 24728.855555555554,
+  "Qwen3_5_4B_prompt_N5_mean": 3381.6428571428573,
+  "Qwen3_5_4B_obs_ratio_to_wrapper_N50": 1.0906607844414773,
+  "Qwen3_5_4B_rules_ratio_to_wrapper": 1.018796992481203,
+  "Qwen3_5_4B_reply_N50_mean": 1023.8833333333333,
+  "Qwen3_0_6B_prompt_N50_max": 24936,
+  "Qwen3_0_6B_prompt_N50_mean": 24551.855555555554,
+  "Qwen3_0_6B_prompt_N5_mean": 3339.6428571428573,
+  "Qwen3_0_6B_obs_ratio_to_wrapper_N50": 1.0836789799771278,
+  "Qwen3_0_6B_rules_ratio_to_wrapper": 0.9862155388471178,
+  "Qwen3_0_6B_reply_N50_mean": 1023.8833333333333
+ },
+ "by_size": {
+  "N50": {
+   "days": 180,
+   "wrapper": {
+    "obs": {
+     "mean": 21914.105555555554,
+     "min": 21105,
+     "max": 22246
+    },
+    "reply": {
+     "mean": 903.0,
+     "min": 903,
+     "max": 903
+    }
+   },
+   "Qwen/Qwen3-4B-Instruct-2507": {
+    "obs": {
+     "mean": 23747.855555555554,
+     "min": 22759,
+     "max": 24132
+    },
+    "prompt": {
+     "mean": 24547.855555555554,
+     "min": 23559,
+     "max": 24932
+    },
+    "reply": {
+     "mean": 1023.8833333333333,
+     "min": 1019,
+     "max": 1028
+    }
+   },
+   "Qwen/Qwen3.5-4B": {
+    "obs": {
+     "mean": 23900.855555555554,
+     "min": 22912,
+     "max": 24285
+    },
+    "prompt": {
+     "mean": 24728.855555555554,
+     "min": 23740,
+     "max": 25113
+    },
+    "reply": {
+     "mean": 1023.8833333333333,
+     "min": 1019,
+     "max": 1028
+    }
+   },
+   "Qwen/Qwen3-0.6B": {
+    "obs": {
+     "mean": 23747.855555555554,
+     "min": 22759,
+     "max": 24132
+    },
+    "prompt": {
+     "mean": 24551.855555555554,
+     "min": 23563,
+     "max": 24936
+    },
+    "reply": {
+     "mean": 1023.8833333333333,
+     "min": 1019,
+     "max": 1028
+    }
+   }
+  },
+  "N20": {
+   "days": 28,
+   "wrapper": {
+    "obs": {
+     "mean": 8736.32142857143,
+     "min": 8634,
+     "max": 8823
+    },
+    "reply": {
+     "mean": 363.0,
+     "min": 363,
+     "max": 363
+    }
+   },
+   "Qwen/Qwen3-4B-Instruct-2507": {
+    "obs": {
+     "mean": 9545.357142857143,
+     "min": 9422,
+     "max": 9647
+    },
+    "prompt": {
+     "mean": 10345.357142857143,
+     "min": 10222,
+     "max": 10447
+    },
+    "reply": {
+     "mean": 415.35714285714283,
+     "min": 412,
+     "max": 417
+    }
+   },
+   "Qwen/Qwen3.5-4B": {
+    "obs": {
+     "mean": 9608.357142857143,
+     "min": 9485,
+     "max": 9710
+    },
+    "prompt": {
+     "mean": 10436.357142857143,
+     "min": 10313,
+     "max": 10538
+    },
+    "reply": {
+     "mean": 415.35714285714283,
+     "min": 412,
+     "max": 417
+    }
+   },
+   "Qwen/Qwen3-0.6B": {
+    "obs": {
+     "mean": 9545.357142857143,
+     "min": 9422,
+     "max": 9647
+    },
+    "prompt": {
+     "mean": 10349.357142857143,
+     "min": 10226,
+     "max": 10451
+    },
+    "reply": {
+     "mean": 415.35714285714283,
+     "min": 412,
+     "max": 417
+    }
+   }
+  },
+  "N10": {
+   "days": 28,
+   "wrapper": {
+    "obs": {
+     "mean": 4541.535714285715,
+     "min": 4450,
+     "max": 4610
+    },
+    "reply": {
+     "mean": 183.0,
+     "min": 183,
+     "max": 183
+    }
+   },
+   "Qwen/Qwen3-4B-Instruct-2507": {
+    "obs": {
+     "mean": 4915.107142857143,
+     "min": 4816,
+     "max": 4986
+    },
+    "prompt": {
+     "mean": 5715.107142857143,
+     "min": 5616,
+     "max": 5786
+    },
+    "reply": {
+     "mean": 209.60714285714286,
+     "min": 209,
+     "max": 211
+    }
+   },
+   "Qwen/Qwen3.5-4B": {
+    "obs": {
+     "mean": 4948.107142857143,
+     "min": 4849,
+     "max": 5019
+    },
+    "prompt": {
+     "mean": 5776.107142857143,
+     "min": 5677,
+     "max": 5847
+    },
+    "reply": {
+     "mean": 209.60714285714286,
+     "min": 209,
+     "max": 211
+    }
+   },
+   "Qwen/Qwen3-0.6B": {
+    "obs": {
+     "mean": 4915.107142857143,
+     "min": 4816,
+     "max": 4986
+    },
+    "prompt": {
+     "mean": 5719.107142857143,
+     "min": 5620,
+     "max": 5790
+    },
+    "reply": {
+     "mean": 209.60714285714286,
+     "min": 209,
+     "max": 211
+    }
+   }
+  },
+  "N5": {
+   "days": 28,
+   "wrapper": {
+    "obs": {
+     "mean": 2361.8214285714284,
+     "min": 2334,
+     "max": 2397
+    },
+    "reply": {
+     "mean": 93.0,
+     "min": 93,
+     "max": 93
+    }
+   },
+   "Qwen/Qwen3-4B-Instruct-2507": {
+    "obs": {
+     "mean": 2535.6428571428573,
+     "min": 2511,
+     "max": 2570
+    },
+    "prompt": {
+     "mean": 3335.6428571428573,
+     "min": 3311,
+     "max": 3370
+    },
+    "reply": {
+     "mean": 107.17857142857143,
+     "min": 107,
+     "max": 108
+    }
+   },
+   "Qwen/Qwen3.5-4B": {
+    "obs": {
+     "mean": 2553.6428571428573,
+     "min": 2529,
+     "max": 2588
+    },
+    "prompt": {
+     "mean": 3381.6428571428573,
+     "min": 3357,
+     "max": 3416
+    },
+    "reply": {
+     "mean": 107.17857142857143,
+     "min": 107,
+     "max": 108
+    }
+   },
+   "Qwen/Qwen3-0.6B": {
+    "obs": {
+     "mean": 2535.6428571428573,
+     "min": 2511,
+     "max": 2570
+    },
+    "prompt": {
+     "mean": 3339.6428571428573,
+     "min": 3315,
+     "max": 3374
+    },
+    "reply": {
+     "mean": 107.17857142857143,
+     "min": 107,
+     "max": 108
+    }
+   }
+  }
+ },
+ "rules_tokens": {
+  "wrapper": 798,
+  "Qwen/Qwen3-4B-Instruct-2507": 787,
+  "Qwen/Qwen3.5-4B": 813,
+  "Qwen/Qwen3-0.6B": 787
+ },
+ "synthetic": true,
+ "world": "scripts/bench.py timing_world(n, t): generated, family small, sealed shapes A 61 and P 12; describes no store",
+ "prompt": "chat template of [system: RULES, user: render(o_t)], add_generation_prompt, enable_thinking False; no frozen prompt (not written yet), notes empty",
+ "tokenizers": {
+  "Qwen/Qwen3-4B-Instruct-2507": {
+   "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+  },
+  "Qwen/Qwen3.5-4B": {
+   "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+  },
+  "Qwen/Qwen3-0.6B": {
+   "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+  }
+ },
+ "versions": {
+  "transformers": "5.27.1",
+  "tokenizers": "0.23.3",
+  "huggingface_hub": "2.8.0",
+  "numpy": "2.5.5"
+ },
+ "worktree": {
+  "commit": "3f3c702ff114815cbe532cf2640b56223d982556",
+  "dirty": false
+ },
+ "seed": 0
+}

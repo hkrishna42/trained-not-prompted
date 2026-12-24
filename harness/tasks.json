@@ -1251,6 +1251,34 @@
     "prof-rl"
    ],
    "gate": "G4"
+  },
+  {
+   "id": "T4.1a",
+   "phase": "4",
+   "title": "Client: book nothing without a key, and price reasoning tokens in the table cost",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.1"
+   ],
+   "accept": "(1) With no API key, a live client is refused before anything is booked: result.json gets no api_calls and no cost_usd, and a test that fails on 72a7c3d shows it. (2) When a reply reports no cost, the booked cost is never below what the frozen price table gives for the reported tokens, reasoning tokens included, and a reply that reports no reasoning-token count is covered too; a decision superseding D-0193's formula records the rule, with tests that fail on 72a7c3d. (3) breaks_t41.py has a break for each new behaviour, caught in a registered run from main. (4) test-engineer r2's minors m1 to m3, and a reasoning.max_tokens that is a bool or below 1, are each fixed or declined in writing. Merged before T4.3's first live call.",
+   "review": [
+    "test-engineer"
+   ],
+   "gate": "G4"
+  },
+  {
+   "id": "T4.1b",
+   "phase": "4",
+   "title": "make test and bare pytest collect experiments/tests",
+   "owner": "sim-engineer",
+   "deps": [
+    "T4.1"
+   ],
+   "accept": "make test and a bare uv run pytest from the repository root both collect experiments/tests as well as tests/, and still leave out tests/harness; the two collect the same test ids, shown by --collect-only; a deliberate failure in experiments/tests makes make test exit non-zero, shown in a scratch copy; no other setting in pyproject.toml changes and uv.lock is unchanged; a registered run from main shows the full suite.",
+   "review": [
+    "test-engineer"
+   ],
+   "gate": "G4"
   }
  ]
 }

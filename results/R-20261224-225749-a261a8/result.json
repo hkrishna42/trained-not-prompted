@@ -1,0 +1,83 @@
+{
+ "metrics": {
+  "steps": 4,
+  "resume_lora_max_abs_diff": 0.0,
+  "resume_logs_identical": true,
+  "handoff_loaded_max_abs_diff": 0.0,
+  "handoff_one_step_lora_change": 1.9999488358735107e-05,
+  "straight_lora_change": 8.011530735529959e-05
+ },
+ "checks": {
+  "resumed_run_equals_straight_run": true,
+  "adapter_carries_to_next_stage": true,
+  "next_stage_trains": true,
+  "updates_were_not_trivial": true
+ },
+ "log_straight": [
+  {
+   "step": 1,
+   "loss": -5.587935447692871e-09,
+   "grad_norm": 0.0029018158093094826
+  },
+  {
+   "step": 2,
+   "loss": 0.0,
+   "grad_norm": 0.002476243069395423
+  },
+  {
+   "step": 3,
+   "loss": 0.0,
+   "grad_norm": 0.004286080598831177
+  },
+  {
+   "step": 4,
+   "loss": 0.0,
+   "grad_norm": 0.002304176799952984
+  }
+ ],
+ "log_resumed": [
+  {
+   "step": 1,
+   "loss": -5.587935447692871e-09,
+   "grad_norm": 0.0029018158093094826
+  },
+  {
+   "step": 2,
+   "loss": 0.0,
+   "grad_norm": 0.002476243069395423
+  },
+  {
+   "step": 3,
+   "loss": 0.0,
+   "grad_norm": 0.004286080598831177
+  },
+  {
+   "step": 4,
+   "loss": 0.0,
+   "grad_norm": 0.002304176799952984
+  }
+ ],
+ "config": {
+  "model": "trl-internal-testing/tiny-Qwen3ForCausalLM",
+  "revision": "92ee0a3c801d3ffbec16626c3b9f5fe60e778253",
+  "G": 4,
+  "T": 3,
+  "N": 2,
+  "steps": 4,
+  "resume_after": 2,
+  "lr_scheduler": "constant",
+  "reward": "injected"
+ },
+ "synthetic": true,
+ "versions": {
+  "torch": "2.16.0",
+  "transformers": "5.27.1",
+  "peft": "0.22.0",
+  "trl": "1.20.0"
+ },
+ "worktree": {
+  "commit": "3dfc5e1755b5bcfc34ccac4c9e67e455ea5dd311",
+  "dirty": true
+ },
+ "seed": 0
+}

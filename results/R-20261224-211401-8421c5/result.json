@@ -1,0 +1,19 @@
+{
+ "metrics": {
+  "commit": "6a3c6021d5a8e9e4133b7bf337a61c283c30692a",
+  "experiments_tree": "fe70b4dd77e33a21dbb732278168d298f6665a23",
+  "code_status": [],
+  "base_summary": "153 passed in 4.93s",
+  "breaks": 94,
+  "caught": 93,
+  "errors": [],
+  "survived": [
+   "M2: merge_result with a fixed temporary name"
+  ],
+  "survived_as_expected": [
+   "M2: merge_result with a fixed temporary name"
+  ],
+  "survived_unexpected": [],
+  "expected_survivor_caught": []
+ }
+}

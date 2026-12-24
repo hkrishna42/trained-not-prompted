@@ -1,0 +1,46 @@
+{
+ "llm_config": {
+  "model": "lab/scripted",
+  "provider": "scripted",
+  "served": [
+   "lab/scripted",
+   "Scripted"
+  ],
+  "prices": {
+   "prompt": 0,
+   "completion": 0,
+   "request": 0.25
+  },
+  "max_tokens": 16000,
+  "params": {},
+  "prompt": "prompts/llm.md",
+  "event_names": null
+ },
+ "prompt_file_sha256": "b3942b698cec9273dd243172796c09c8c0c910794b6cbb2bfcd723a132e551ad",
+ "api_calls": 4,
+ "cost_usd": 0,
+ "cost_kind": "api",
+ "llm": {
+  "mock": true,
+  "calls": 4,
+  "charged_usd": 0.5,
+  "reported_usd": 0.5,
+  "reserved_usd": 0.0,
+  "budget_stop": false
+ },
+ "infrastructure_failure": {
+  "cause": "served-model mismatch (protocol 9.4, 10.4)",
+  "served_model_mismatches": 1,
+  "world_id": "small-50",
+  "seed": 0,
+  "day": 3,
+  "frozen": [
+   "lab/scripted",
+   "Scripted"
+  ],
+  "served": [
+   "lab/other",
+   "Scripted"
+  ]
+ }
+}

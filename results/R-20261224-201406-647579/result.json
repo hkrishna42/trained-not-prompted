@@ -1,0 +1,434 @@
+{
+ "metrics": {
+  "mean_final_ns_single": 0.7678634998374045,
+  "sd_final_ns_single": 0.006201651698129298,
+  "flatness_single_900": {
+   "delta_flat": 0.01862173973427006,
+   "reading": "flat"
+  },
+  "flatness_single_901": {
+   "delta_flat": 0.01769547258165849,
+   "reading": "flat"
+  },
+  "flatness_single_902": {
+   "delta_flat": 0.03486758424336278,
+   "reading": "rising"
+  }
+ },
+ "final_ns_by_seed": {
+  "single": {
+   "900": 0.7610974323556274,
+   "901": 0.7692153438016011,
+   "902": 0.7732777233549852
+  }
+ },
+ "budget_store_days": 819200,
+ "rollouts": 400,
+ "checkpoints": 20,
+ "eval_seeds": [
+  5000,
+  5001,
+  5002,
+  5003,
+  5004,
+  5005,
+  5006,
+  5007,
+  5008,
+  5009,
+  5010,
+  5011,
+  5012,
+  5013,
+  5014,
+  5015,
+  5016,
+  5017,
+  5018,
+  5019
+ ],
+ "train_seeds": {
+  "single": [
+   900,
+   901,
+   902
+  ],
+  "sb3": [
+   900,
+   901,
+   902
+  ]
+ },
+ "world": "t34-reduced-1",
+ "hp": {
+  "n_stores": 8,
+  "n_steps": 256,
+  "n_minibatches": 32,
+  "n_epochs": 10,
+  "lr": 0.0003,
+  "adam_eps": 1e-05,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "ent_coef": 0.0,
+  "vf_coef": 0.5,
+  "max_grad_norm": 0.5,
+  "hidden": [
+   64,
+   64
+  ],
+  "levels": 20
+ },
+ "anchors": {
+  "5000": {
+   "naive": -225.37259589041096,
+   "oracle": 475.78474657534247
+  },
+  "5001": {
+   "naive": 447.2586369863014,
+   "oracle": 547.126691780822
+  },
+  "5002": {
+   "naive": 329.2183082191781,
+   "oracle": 592.8294520547945
+  },
+  "5003": {
+   "naive": 348.9933356164384,
+   "oracle": 478.9542876712329
+  },
+  "5004": {
+   "naive": -29.171815068493114,
+   "oracle": 464.8128904109589
+  },
+  "5005": {
+   "naive": 166.8649589041096,
+   "oracle": 475.8088219178082
+  },
+  "5006": {
+   "naive": 398.25133561643844,
+   "oracle": 540.8665136986301
+  },
+  "5007": {
+   "naive": 134.89182191780827,
+   "oracle": 516.8730821917808
+  },
+  "5008": {
+   "naive": -71.6380616438356,
+   "oracle": 460.9974109589041
+  },
+  "5009": {
+   "naive": 168.77726027397262,
+   "oracle": 479.03950000000003
+  },
+  "5010": {
+   "naive": -117.39751369863015,
+   "oracle": 497.64863698630137
+  },
+  "5011": {
+   "naive": 240.42769178082193,
+   "oracle": 583.043280821918
+  },
+  "5012": {
+   "naive": 250.31687671232882,
+   "oracle": 521.0944109589042
+  },
+  "5013": {
+   "naive": 508.55295205479456,
+   "oracle": 576.8433835616438
+  },
+  "5014": {
+   "naive": 86.84077397260276,
+   "oracle": 450.9953698630137
+  },
+  "5015": {
+   "naive": 23.53306164383566,
+   "oracle": 496.63297260273976
+  },
+  "5016": {
+   "naive": -22.916739726027387,
+   "oracle": 451.0388424657534
+  },
+  "5017": {
+   "naive": 356.32692465753433,
+   "oracle": 580.7830890410959
+  },
+  "5018": {
+   "naive": -9.147102739726002,
+   "oracle": 529.9166301369863
+  },
+  "5019": {
+   "naive": 459.43413013698637,
+   "oracle": 553.2250479452056
+  }
+ },
+ "oracle_restricted_skus": 0,
+ "train_seconds": {
+  "single-900": 890.7728650569916,
+  "single-901": 891.8879430294037,
+  "single-902": 887.8570828437805
+ },
+ "versions": {
+  "python": "3.12.13",
+  "torch": "2.16.0",
+  "stable_baselines3": "2.9.2",
+  "numpy": "2.5.5"
+ },
+ "harness_seed": null,
+ "record": {
+  "layout": "shared per-SKU: one row per SKU position, its own fields then the store fields",
+  "features": [
+   {
+    "name": "weekday",
+    "sources": [
+     "weekday"
+    ],
+    "width": 7,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "day_of_year",
+    "sources": [
+     "day_of_year"
+    ],
+    "width": 1,
+    "structural_scale": 366.0,
+    "held": false
+   },
+   {
+    "name": "season",
+    "sources": [
+     "season"
+    ],
+    "width": 2,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "cal_events",
+    "sources": [
+     "cal_events"
+    ],
+    "width": 28,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "cal_snap",
+    "sources": [
+     "cal_snap"
+    ],
+    "width": 14,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "order_fee",
+    "sources": [
+     "order_fee"
+    ],
+    "width": 1,
+    "structural_scale": null,
+    "held": true
+   },
+   {
+    "name": "holding_rate",
+    "sources": [
+     "holding_rate"
+    ],
+    "width": 1,
+    "structural_scale": 1.0,
+    "held": true
+   },
+   {
+    "name": "disposal_rate",
+    "sources": [
+     "disposal_rate"
+    ],
+    "width": 1,
+    "structural_scale": 1.0,
+    "held": true
+   },
+   {
+    "name": "pricing_regime",
+    "sources": [
+     "pricing_regime"
+    ],
+    "width": 1,
+    "structural_scale": 1.0,
+    "held": true
+   },
+   {
+    "name": "category",
+    "sources": [
+     "category"
+    ],
+    "width": 3,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "list_price",
+    "sources": [
+     "list_price"
+    ],
+    "width": 1,
+    "structural_scale": "list_price",
+    "held": false
+   },
+   {
+    "name": "unit_cost/list_price",
+    "sources": [
+     "unit_cost",
+     "list_price"
+    ],
+    "width": 1,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "case_pack/capacity",
+    "sources": [
+     "case_pack",
+     "capacity"
+    ],
+    "width": 1,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "lead_time",
+    "sources": [
+     "lead_time"
+    ],
+    "width": 1,
+    "structural_scale": null,
+    "held": true
+   },
+   {
+    "name": "shelf_life",
+    "sources": [
+     "shelf_life"
+    ],
+    "width": 1,
+    "structural_scale": 30.0,
+    "held": false
+   },
+   {
+    "name": "price_range",
+    "sources": [
+     "price_range"
+    ],
+    "width": 2,
+    "structural_scale": 7.0,
+    "held": false
+   },
+   {
+    "name": "capacity",
+    "sources": [
+     "capacity"
+    ],
+    "width": 1,
+    "structural_scale": "capacity",
+    "held": false
+   },
+   {
+    "name": "on_hand/capacity",
+    "sources": [
+     "on_hand",
+     "capacity"
+    ],
+    "width": 61,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "pipeline",
+    "sources": [
+     "pipeline"
+    ],
+    "width": 12,
+    "structural_scale": "capacity",
+    "held": true
+   },
+   {
+    "name": "sales_hist/capacity",
+    "sources": [
+     "sales_hist",
+     "capacity"
+    ],
+    "width": 28,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "price_hist",
+    "sources": [
+     "price_hist"
+    ],
+    "width": 28,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "soldout_hist",
+    "sources": [
+     "soldout_hist"
+    ],
+    "width": 28,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "spoiled_hist/capacity",
+    "sources": [
+     "spoiled_hist",
+     "capacity"
+    ],
+    "width": 28,
+    "structural_scale": 1.0,
+    "held": false
+   }
+  ],
+  "held_fixed_values": {
+   "pipeline": 0.0,
+   "lead_time": 1.0,
+   "order_fee": 0.25,
+   "holding_rate": 0.25,
+   "disposal_rate": 0.0,
+   "pricing_regime": 0.0
+  },
+  "stock_on_order_read_by_an_unheld_input": false,
+  "normaliser": {
+   "kind": "running mean and variance per column, pooled over SKU positions and stores",
+   "epsilon": 1e-08,
+   "clip": 10.0,
+   "prior_count": 0.0001,
+   "updates": "training only"
+  },
+  "reward_scale": "each SKU's share of r_t divided by its list_price x capacity",
+  "actions": {
+   "price": "index clipped into [lo, hi]",
+   "order": "up to level/20 of capacity, whole cases, at most the room and Q_max"
+  },
+  "hp": {
+   "n_stores": 8,
+   "n_steps": 256,
+   "n_minibatches": 32,
+   "n_epochs": 10,
+   "lr": 0.0003,
+   "adam_eps": 1e-05,
+   "gamma": 0.99,
+   "gae_lambda": 0.95,
+   "clip_range": 0.2,
+   "ent_coef": 0.0,
+   "vf_coef": 0.5,
+   "max_grad_norm": 0.5,
+   "hidden": [
+    64,
+    64
+   ],
+   "levels": 20
+  }
+ }
+}

@@ -7,7 +7,7 @@ N = 50 for the evaluation size and at smaller N for the training sizes. The prom
 the frozen prompt (it does not exist yet) and with empty notes: system = RULES, user = render(o_t). The reply
 is scripts/text_tokens.py's canonical reply (D-0180 JSON, no notes).
 
-Tokenizers are downloaded from the Hugging Face Hub at a pinned revision (recorded) into the user's cache.
+Tokenizers are downloaded from the Hugging Face Hub at the pinned revisions below into the user's cache.
 It needs transformers, so it runs from the scratch environment (not uv.lock):
   ./h run exec --actor rl-engineer --arm sft-obs-budget --kind smoke --seed 0 --task T5.1 -- \
       bash -c 'cd <worktree> && <scratch>/ft-env/bin/python -m experiments.sft.obs_budget'
@@ -20,14 +20,15 @@ from importlib import metadata
 from pathlib import Path
 
 import numpy as np
-from huggingface_hub import HfApi
 from transformers import AutoTokenizer
 
 import storegym
 from scripts.bench import timing_world
 from storegym import text
 
-TOKENIZERS = ("Qwen/Qwen3-4B-Instruct-2507", "Qwen/Qwen3.5-4B", "Qwen/Qwen3-0.6B")
+TOKENIZERS = {"Qwen/Qwen3-4B-Instruct-2507": "cdbee75f17c01a7cc42f958dc650907174af0554",  # pinned revisions,
+              "Qwen/Qwen3.5-4B": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",              # as R-20261224-082525-a376c5
+              "Qwen/Qwen3-0.6B": "c1899de289a04d12100db370d81485cdf75e47ca"}              # recorded them
 SIZES = ((50, 180), (20, 28), (10, 28), (5, 28))  # (N, days rendered)
 
 
@@ -58,10 +59,9 @@ def main():
     if not out:
         sys.exit("obs_budget: HARNESS_RUN_DIR is unset; run it under ./h run exec (lab-runs)")
     seed = int(os.environ.get("HARNESS_SEED") or 0)
-    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout.strip()  # noqa: E731
+    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout.strip()
     toks = {}
-    for repo in TOKENIZERS:
-        sha = HfApi().model_info(repo).sha
+    for repo, sha in TOKENIZERS.items():
         toks[repo] = (sha, AutoTokenizer.from_pretrained(repo, revision=sha))
     rows = {}
     for n, t in SIZES:

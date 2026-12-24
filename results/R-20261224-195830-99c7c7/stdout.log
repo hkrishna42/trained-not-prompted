@@ -1,0 +1,78 @@
+{"base": "checkout", "exit": 0, "summary": "120 passed in 4.05s", "failed": []}
+{"name": "reserve: completion price dropped from the max", "verdict": "caught", "summary": "8 failed, 112 passed in 4.53s"}
+{"name": "reserve: reasoning price dropped from the max", "verdict": "caught", "summary": "2 failed, 118 passed in 4.52s"}
+{"name": "reserve: characters, not UTF-8 bytes", "verdict": "caught", "summary": "3 failed, 117 passed in 4.52s"}
+{"name": "reserve: no max_tokens term", "verdict": "caught", "summary": "10 failed, 110 passed in 4.55s"}
+{"name": "reserve: no request price", "verdict": "caught", "summary": "6 failed, 114 passed in 5.14s"}
+{"name": "_usd: non-finite accepted", "verdict": "caught", "summary": "1 failed, 119 passed, 1 warning in 4.58s"}
+{"name": "_usd: negative accepted", "verdict": "caught", "summary": "1 failed, 119 passed in 4.62s"}
+{"name": "_usd: bool accepted", "verdict": "caught", "summary": "1 failed, 119 passed in 4.57s"}
+{"name": "cost: an invalid reported cost falls to the table", "verdict": "caught", "summary": "6 failed, 114 passed in 5.85s"}
+{"name": "cost: table prices input at the completion price", "verdict": "caught", "summary": "1 failed, 119 passed in 5.48s"}
+{"name": "cost: no table", "verdict": "caught", "summary": "1 failed, 119 passed in 5.73s"}
+{"name": "cost: a sent attempt of unknown cost booked at 0", "verdict": "caught", "summary": "12 failed, 108 passed in 5.56s"}
+{"name": "cost: an unsent attempt booked at the reserve", "verdict": "caught", "summary": "1 failed, 119 passed in 5.04s"}
+{"name": "_event: finish_reason error ignored", "verdict": "caught", "summary": "1 failed, 119 passed in 5.29s"}
+{"name": "_event: an error in the choice ignored", "verdict": "caught", "summary": "1 failed, 119 passed in 5.08s"}
+{"name": "_event: a top-level error beside choices ignored", "verdict": "caught", "summary": "1 failed, 119 passed in 5.18s"}
+{"name": "_event: a null top-level error is an error (r1 m1)", "verdict": "caught", "summary": "1 failed, 119 passed in 5.18s"}
+{"name": "_event: refusal flag ignored", "verdict": "caught", "summary": "3 failed, 117 passed in 5.04s"}
+{"name": "_event: content_filter ignored", "verdict": "caught", "summary": "1 failed, 119 passed in 4.97s"}
+{"name": "_event: native refusal ignored", "verdict": "caught", "summary": "1 failed, 119 passed in 4.94s"}
+{"name": "sender: a failed connect counted as sent", "verdict": "caught", "summary": "2 failed, 118 passed in 5.49s"}
+{"name": "sender: an HTTP error status counted as unsent", "verdict": "caught", "summary": "1 failed, 119 passed in 5.44s"}
+{"name": "sender: a drop at connect counted as unsent", "verdict": "caught", "summary": "2 failed, 118 passed in 5.45s"}
+{"name": "sender: a drop while reading counted as unsent", "verdict": "caught", "summary": "2 failed, 118 passed in 5.53s"}
+{"name": "sender: a timeout from urlopen becomes transport", "verdict": "caught", "summary": "1 failed, 119 passed in 5.45s"}
+{"name": "sender: a timeout while reading becomes transport", "verdict": "caught", "summary": "1 failed, 119 passed in 5.56s"}
+{"name": "sender: no total deadline", "verdict": "caught", "summary": "1 failed, 119 passed in 5.45s"}
+{"name": "sender: no socket timeout", "verdict": "caught", "summary": "10 failed, 110 passed in 5.64s"}
+{"name": "sender: a 200 body that is not an object accepted", "verdict": "caught", "summary": "1 failed, 119 passed in 5.46s"}
+{"name": "gate: none", "verdict": "caught", "summary": "15 failed, 105 passed in 5.48s"}
+{"name": "gate: an undeclared sender counts as live (5bfda7a's gate)", "verdict": "caught", "summary": "7 failed, 113 passed in 5.38s"}
+{"name": "gate: any truthy mock attribute runs in a mock run", "verdict": "caught", "summary": "1 failed, 119 passed in 5.19s"}
+{"name": "double: no gate", "verdict": "caught", "summary": "1 failed, 119 passed in 5.28s"}
+{"name": "client: a mock run books its cost to the lab", "verdict": "caught", "summary": "2 failed, 118 passed in 5.22s"}
+{"name": "client: an official run without a served pair", "verdict": "caught", "summary": "1 failed, 119 passed in 5.29s"}
+{"name": "B1: cap not checked", "verdict": "caught", "summary": "8 failed, 112 passed in 5.39s"}
+{"name": "B1: a cap of 0 accepted", "verdict": "caught", "summary": "2 failed, 118 passed in 5.40s"}
+{"name": "B1: prices not checked", "verdict": "caught", "summary": "6 failed, 114 passed in 5.37s"}
+{"name": "B1: infinite numbers accepted", "verdict": "caught", "summary": "2 failed, 118 passed in 5.37s"}
+{"name": "B1: bools accepted as numbers", "verdict": "caught", "summary": "2 failed, 118 passed in 5.44s"}
+{"name": "B1: max_tokens not checked", "verdict": "caught", "summary": "7 failed, 113 passed in 4.89s"}
+{"name": "B1: max_tokens 0 accepted", "verdict": "caught", "summary": "1 failed, 119 passed in 4.73s"}
+{"name": "B1: all prices 0 accepted", "verdict": "caught", "summary": "1 failed, 119 passed in 4.74s"}
+{"name": "B1: a NaN passes the cap check", "verdict": "caught", "summary": "1 failed, 119 passed in 4.78s"}
+{"name": "stop: spend equal to the cap refused", "verdict": "caught", "summary": "1 failed, 119 passed in 5.46s"}
+{"name": "stop: the reserve ignored", "verdict": "caught", "summary": "4 failed, 116 passed in 5.96s"}
+{"name": "stop: not sticky", "verdict": "caught", "summary": "1 failed, 119 passed in 5.47s"}
+{"name": "stop: no line for a refused call", "verdict": "caught", "summary": "3 failed, 117 passed in 5.44s"}
+{"name": "stop: no in-flight booking", "verdict": "caught", "summary": "1 failed, 119 passed in 5.93s"}
+{"name": "retry: timeouts retried too", "verdict": "caught", "summary": "6 failed, 114 passed in 6.15s"}
+{"name": "retry: none", "verdict": "caught", "summary": "10 failed, 110 passed in 6.25s"}
+{"name": "retry: no 30 s wait", "verdict": "caught", "summary": "1 failed, 119 passed in 5.75s"}
+{"name": "retry: the failed attempt's line not written", "verdict": "caught", "summary": "12 failed, 108 passed in 7.00s"}
+{"name": "routing: fallbacks allowed", "verdict": "caught", "summary": "1 failed, 119 passed in 6.72s"}
+{"name": "routing: data collection allowed", "verdict": "caught", "summary": "1 failed, 119 passed in 6.50s"}
+{"name": "routing: zdr off", "verdict": "caught", "summary": "1 failed, 119 passed in 6.47s"}
+{"name": "routing: require_parameters off", "verdict": "caught", "summary": "1 failed, 119 passed in 4.94s"}
+{"name": "M4: params not checked", "verdict": "caught", "summary": "18 failed, 102 passed in 5.00s"}
+{"name": "M4: max_completion_tokens allowed", "verdict": "caught", "summary": "1 failed, 119 passed in 4.78s"}
+{"name": "M4: reasoning budget not checked", "verdict": "caught", "summary": "1 failed, 119 passed in 4.80s"}
+{"name": "M2: no turn lock", "verdict": "caught", "summary": "2 failed, 118 passed in 4.88s"}
+{"name": "M2: merge_result without the folder lock", "verdict": "caught", "summary": "1 failed, 119 passed in 4.62s"}
+{"name": "M2: merge_result with a fixed temporary name", "verdict": "survived", "summary": "120 passed in 4.78s"}
+{"name": "M3: counted_as is the last event", "verdict": "caught", "summary": "1 failed, 119 passed in 4.81s"}
+{"name": "M3: a refusal after a transport error counted as transport", "verdict": "caught", "summary": "1 failed, 119 passed in 4.73s"}
+{"name": "m2: no Unicode check", "verdict": "caught", "summary": "1 failed, 119 passed in 4.67s"}
+{"name": "line: context not checked before the request", "verdict": "caught", "summary": "1 failed, 119 passed in 4.66s"}
+{"name": "line: outcome not checked as JSON", "verdict": "caught", "summary": "1 failed, 119 passed in 4.70s"}
+{"name": "line: a failing hook's line not written", "verdict": "caught", "summary": "2 failed, 118 passed in 5.41s"}
+{"name": "line: prompt hash not canonical", "verdict": "caught", "summary": "1 failed, 119 passed in 5.46s"}
+{"name": "line: no fsync", "verdict": "caught", "summary": "1 failed, 119 passed in 5.35s"}
+{"name": "line: served mismatch never flagged", "verdict": "caught", "summary": "2 failed, 118 passed in 5.12s"}
+{"name": "line: raw response dropped", "verdict": "caught", "summary": "3 failed, 117 passed in 4.93s"}
+{"name": "line: provider tokens dropped", "verdict": "caught", "summary": "1 failed, 119 passed in 4.86s"}
+{"name": "sync: another client's lines not read", "verdict": "caught", "summary": "5 failed, 115 passed in 4.91s"}
+{"name": "sync: reserved and reported swapped", "verdict": "caught", "summary": "9 failed, 111 passed in 4.79s"}
+{"commit": "9f7f5767818c9f717b156b43421b74128cd9991e", "experiments_tree": "efe9da5c4b41b81458e76c26f95b8f7d6b0d0dda", "code_status": [], "base_summary": "120 passed in 4.05s", "breaks": 76, "caught": 75, "errors": [], "survived": ["M2: merge_result with a fixed temporary name"], "survived_as_expected": ["M2: merge_result with a fixed temporary name"], "survived_unexpected": [], "expected_survivor_caught": []}
