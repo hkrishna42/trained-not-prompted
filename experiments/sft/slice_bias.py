@@ -16,7 +16,7 @@ For each slice length T in (14, 28) it scores every policy three ways, the polic
 L = longest shelf life + longest lead time + 1, so every unit on hand or on order at the end of day T-1 sells
 or spoils within the tail. Each is compared with the 180-day episode, the evaluation's length. Scores are profit
 gaps to the canonical reply (list price, order yesterday's sales in cases), in units of the naive arm's revenue
-over the days the policy acts. Because that divisor still differs between horizons, it also reports a
+over the days the policy acts. Because that divisor still differs between horizons, it also reports a nearly
 divisor-free deviation from 180 days (each policy's gap over naive's gap in the same scoring), with a bootstrap
 interval over seeds, and the paired difference from 180 days with its standard error.
 
@@ -194,8 +194,10 @@ def main():
               "definitions": "gap = (J_policy - J_canonical) / the naive arm's revenue over the days the policy acts, "
                              "per variant; gap_180 the same on the 180-day episode. paired_diff = mean over seeds of "
                              "gap - gap_180, with its standard error. scale_free = (sum of the policy's gaps / sum of "
-                             "naive's gaps) at T, over the same at 180 days, minus 1: free of any divisor, because "
-                             "within a seed both gaps share it; lo90 and hi90 are the 5th and 95th percentiles over "
+                             "naive's gaps) at T, over the same at 180 days, minus 1: nearly divisor-free, since "
+                             "within a seed both gaps share the divisor, but each seed's gaps are divided by its own "
+                             "naive revenue before the seeds are summed, so the divisor still weights the seeds; "
+                             "lo90 and hi90 are the 5th and 95th percentiles over "
                              f"{BOOT} bootstrap resamples of the seeds, the same resamples for every quantity. "
                              "overstock_bias = max over the two over-ordering policies of mean gap - mean gap_180. "
                              "max_abs_dev_from_180 = the largest |mean gap - mean gap_180| over the five non-canonical "
