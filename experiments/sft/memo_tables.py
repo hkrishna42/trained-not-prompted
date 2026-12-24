@@ -1,10 +1,11 @@
 """T5.1 analysis run: every number in docs/T5.1_finetune_design.md, formatted by code, never by hand.
 
-Inputs (HARNESS_INPUTS, in this order): the observation-budget run, the slice-bias run, the logprob check, the
-GRPO smoke with probe rewards and the GRPO smoke with the design reward. Measured values are read from their
+Inputs (HARNESS_INPUTS, in this order): the observation-budget run, the slice-bias run, the logprob check, the two
+GRPO smokes (probe and design reward, in either order: each is labelled from its own config) and the resume check.
+Measured values are read from their
 result.json files. Estimates are arithmetic on those values and on the constants below, each with its source or
 marked ASSUMPTION; they are not results. Writes result.json and tables/t51_memo.md (the memo quotes it verbatim).
-  ./h run exec --actor rl-engineer --arm sft-memo-tables --kind analysis --task T5.1 --inputs R-a,R-b,R-c,R-d,R-e -- \
+  ./h run exec --actor run-operator --arm sft-memo-tables --kind analysis --task T5.1 --inputs R-a,R-b,R-c,R-d,R-e,R-f -- \
       bash -c 'cd <worktree> && <scratch>/ft-env/bin/python -m experiments.sft.memo_tables'
 """
 import json
@@ -13,6 +14,9 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from statistics import NormalDist
+
+import numpy as np
 
 # Qwen3-4B-Instruct-2507 config.json and card [M1]
 P, LAYERS, Q_HEADS, KV_HEADS, HEAD, HIDDEN, INTER = 4.0e9, 36, 32, 8, 128, 2560, 9728
@@ -32,6 +36,7 @@ CONTEXT, VLLM_OVERHEAD = 1.0e9, 1.5e9                 # ASSUMPTION: CUDA context
 VLLM_UTIL_TRAIN, VLLM_UTIL_EVAL = 0.55, 0.90          # design values (memo section 9): vllm_gpu_memory_utilization
 NOTES, FROZEN, G = 300, 1000, 8                       # ASSUMPTION (notes tokens in and out; frozen prompt); design G
 NOTES_BUDGET = 512                                    # design (memo section 7): the output budget's room for notes
+MML_MARGIN, MML_STEP = 1.25, 1024                     # design (D-0239): vllm_max_model_length = longest call x margin, rounded up
 SETUP_HOURS = 0.3                                     # ASSUMPTION: image, install and model download per rental
 RENTAL_HOURS = 11.0                                   # usable hours of a 12-hour rental (harness/policy.json), with margin
 PRICE, CAP = 0.60, 150.0                              # harness/policy.json (D-0005)
@@ -40,6 +45,9 @@ LORA_R = 16
 S1_STEPS_AT_28, S2_STEPS = 80, 60                     # one configuration, for the budget line only; S1 keeps its
                                                       # GPU time if the rule moves it to 14 days (twice the steps)
 GUARD_EPISODES = 4                                    # memo section 8: chosen and C1 on 2 fresh dev pairs
+# D-0236's gate on real train-world instances (memo section 5.1): margins, units, and the variance assumption
+REL_MARGIN, ABS_MARGIN, GATE_UNITS, HETERO = 0.15, 0.10, 360, 2.0
+Z90 = NormalDist().inv_cdf(0.95)
 TOK = "Qwen/Qwen3-4B-Instruct-2507"
 
 
@@ -80,7 +88,7 @@ def eval_episode(p, c):
             "hours": (x["prefill"] + x["decode"]) / 2 / 3600}
 
 
-def tables(ids, budget, slices, isc, probe, design):
+def tables(ids, budget, slices, isc, probe, design, resume):
     md, by = [], budget["by_size"]
     q, q35, q06 = (budget["rules_tokens"][k] for k in (TOK, "Qwen/Qwen3.5-4B", "Qwen/Qwen3-0.6B"))
 
@@ -108,7 +116,17 @@ def tables(ids, budget, slices, isc, probe, design):
            f"- Estimate, evaluation context: {f0(pmax + rmax + 2 * notes_cap)} + the frozen prompt.",
            (f"- Estimate, training max_completion_length: reply maximum + notes = "
            f"{f0(by['N5'][TOK]['reply']['max'] + notes_cap)} at n = 5, {f0(by['N10'][TOK]['reply']['max'] + notes_cap)} "
-           f"at n = 10."), ""]
+           f"at n = 10.")]
+    # The output budget (memo section 7) and vllm_max_model_length per use (D-0239), from the measured maxima.
+    out = {n: math.ceil((by[f"N{n}"][TOK]["reply"]["max"] + NOTES_BUDGET) / 128) * 128 for n in (5, 10, 50)}
+    assert out == {5: 640, 10: 768, 50: 1664}, f"the output budget no longer matches memo section 7: {out}"
+    call = {n: by[f"N{n}"][TOK]["prompt"]["max"] + (notes_cap if n == 50 else NOTES_BUDGET) + FROZEN + out[n]
+            for n in (5, 10, 50)}
+    mml = {n: math.ceil(call[n] * MML_MARGIN / MML_STEP) * MML_STEP for n in call}
+    md += [(f"- Estimate, longest call (measured maximum prompt + notes in, at the output budget in training and at the "
+            f"cap at evaluation, + the frozen prompt {FROZEN:,} + the output budget): S1 {f0(call[5])}, S2 {f0(call[10])}, "
+            f"evaluation {f0(call[50])}. vllm_max_model_length (x {MML_MARGIN}, rounded up to {MML_STEP:,}): S1 "
+            f"{f0(mml[5])}, S2 {f0(mml[10])}, evaluation {f0(mml[50])}."), ""]
 
     m, sm = slices["metrics"], slices["summary"]
     pols = ["over x2", "over x3", "under x0.5", "all invalid (fallback)", "naive"]
@@ -123,8 +141,9 @@ def tables(ids, budget, slices, isc, probe, design):
             cells = [f"{m[f'T{t}_{v}_{k}_scale_free']:+.1%} [{m[f'T{t}_{v}_{k}_scale_free_lo90']:+.1%}, "
                      f"{m[f'T{t}_{v}_{k}_scale_free_hi90']:+.1%}]" for k in ("over x2", "over x3")]
             md.append(f"| T{t} {v} | " + " | ".join(cells) + f" | {m[f'T{t}_{v}_same_ranking_as_180']} |")
-    md += ["", (f"- The rule fixed before this run: S1 reopens at 14 days if both over-ordering policies' tail_naive "
-                f"intervals at 14 days include 0. Applied by code: {m['rule_reopen_14_days']}."), "",
+    md += ["", (f"- The rule, recorded after the lead's note had already given the result (memo 5.1): S1 reopens at 14 "
+                f"days if both over-ordering policies' tail_naive intervals at 14 days include 0. Applied by code: "
+                f"{m['rule_reopen_14_days']}."), "",
            ("Mean gap to the canonical reply, (J - J_canonical) / naive revenue over the days the policy acts. This "
             "divisor differs between horizons, while tail costs do not scale with them, so compare horizons with the "
             "table above:"), "",
@@ -139,6 +158,51 @@ def tables(ids, budget, slices, isc, probe, design):
         for v in ("raw", "tail_rule", "tail_naive"):
             md.append(f"| T{t} {v} | " + " | ".join(f"{m[f'T{t}_{v}_{k}_paired_diff']:+.3f} ({m[f'T{t}_{v}_{k}_paired_diff_se']:.3f})"
                                                    for k in ("over x2", "over x3")) + " |")
+    # Every policy in both directions, computed here from the run's per-seed rows (prof-rl r2, blocking 2).
+    rows = slices["rows"]
+
+    def col(t, v, k, key):
+        return np.array([r[key] for r in rows if (r["T"], r["variant"], r["policy"]) == (t, v, k)])
+
+    n_seeds, n_boot = m["seeds"], m["bootstrap"]
+    boot = np.random.default_rng(slices["seed"]).integers(0, n_seeds, (n_boot, n_seeds))  # slice_bias's own resamples
+    idx_all = np.arange(n_seeds)
+
+    def ratio(t, v, k, idx):  # (policy's gap / naive's gap) at T and at 180 days, summed over the seeds in idx
+        rt = col(t, v, k, "gap")[idx].sum(-1) / col(t, v, "naive", "gap")[idx].sum(-1)
+        r180 = col(t, v, k, "gap_180")[idx].sum(-1) / col(t, v, "naive", "gap_180")[idx].sum(-1)
+        return rt, r180
+
+    four = ("over x2", "over x3", "under x0.5", "all invalid (fallback)")
+    power = {}
+    md += ["", ("Every policy, both ways: relative deviation (r_T / r_180 - 1) and absolute deviation (r_T - r_180, in "
+                "units of naive's gap to the canonical reply), where r is the policy's gap over naive's gap, summed over "
+                f"the seeds (nearly divisor-free, as above). The slice run's own {n_boot:,} bootstrap resamples, 90% intervals. "
+                "D-0236's gate uses the relative form for the over-ordering policies and the absolute form for the "
+                "others:"), "",
+           "| Slice | Policy | r_T | r_180 | Relative [90%] | Absolute [90%] |", "|---|---|---|---|---|---|"]
+    for t in (14, 28):
+        for v in ("raw", "tail_naive"):
+            for k in four:
+                rt, r180 = ratio(t, v, k, idx_all)
+                bt, b180 = ratio(t, v, k, boot)
+                rel, ab = bt / b180 - 1, bt - b180
+                if k.startswith("over"):  # the same resamples must reproduce the slice run's own interval
+                    assert math.isclose(np.percentile(rel, 5), m[f"T{t}_{v}_{k}_scale_free_lo90"], abs_tol=1e-12), (t, v, k)
+                md.append(f"| T{t} {v} | {k} | {rt:+.3f} | {r180:+.3f} | {rt / r180 - 1:+.1%} [{np.percentile(rel, 5):+.1%}, "
+                          f"{np.percentile(rel, 95):+.1%}] | {rt - r180:+.3f} [{np.percentile(ab, 5):+.3f}, "
+                          f"{np.percentile(ab, 95):+.3f}] |")
+                if v == "tail_naive":  # D-0236's power, from this interval's width on one synthetic store
+                    stat, margin = (rel, REL_MARGIN) if k.startswith("over") else (ab, ABS_MARGIN)
+                    se = (np.percentile(stat, 95) - np.percentile(stat, 5)) / (2 * Z90)
+                    se_gate = se * math.sqrt(n_seeds / GATE_UNITS) * HETERO
+                    power[(t, k)] = (se, se_gate, max(0.0, 2 * NormalDist().cdf(margin / se_gate - Z90) - 1))
+    md += ["", (f"Estimate, the power of D-0236's gate at a true deviation of 0: the standard error implied by each "
+                f"tail_naive interval above, times sqrt({n_seeds}/{GATE_UNITS}) and x {HETERO:.0f} for spread between "
+                f"worlds; power = 2 Phi(margin / se - {Z90:.3f}) - 1, with margin {REL_MARGIN} (relative) or {ABS_MARGIN} "
+                "(absolute):"), "", f"| Horizon | Policy | se, {n_seeds} seeds | se at the gate | Power |", "|---|---|---|---|---|"]
+    for (t, k), (se, se_gate, pw) in power.items():
+        md.append(f"| T{t} | {k} | {se:.3f} | {se_gate:.3f} | {pw:.2f} |")
     md += ["", (f"- R of the all-invalid policy (lambda {m['lambda']}), largest over seeds and both horizons: tail_rule "
                 f"{m['tail_rule_all_invalid_R_max']:+.3f}, tail_naive {m['tail_naive_all_invalid_R_max']:+.3f}; check passed: "
                 f"{all(slices['checks'].values())}."),
@@ -165,7 +229,7 @@ def tables(ids, budget, slices, isc, probe, design):
            ""]
 
     # Label each GRPO run from its own recorded config, never from the order of the inputs.
-    grpo = sorted(((i, r) for i, r in zip(ids[3:], (probe, design), strict=True)), key=lambda x: x[1]["config"]["reward"],
+    grpo = sorted(((i, r) for i, r in zip(ids[3:5], (probe, design), strict=True)), key=lambda x: x[1]["config"]["reward"],
                   reverse=True)  # "probe" before "design"
     assert [r["config"]["reward"] for _, r in grpo] == ["probe", "design"], "need one probe run and one design run"
     names = [f"{i} ({r['config']['model'].split('/')[1]}, {r['config']['reward']} reward)" for i, r in grpo]
@@ -179,13 +243,17 @@ def tables(ids, budget, slices, isc, probe, design):
                             ("largest change in a base weight", "base_max_abs_change", "{:.1e}"),
                             ("same demand for two policies with equal prices and different orders", "crn_demand_equal_across_policies", "{}"),
                             ("same policy twice, same profit", "deterministic", "{}"),
-                            ("largest R of an all-invalid episode (scripted)", "R_all_invalid_max", "{:.3f}")):
+                            ("largest R of an all-invalid episode (scripted; 3-day world, a diagnostic, not a check)",
+                             "R_all_invalid_max", "{:.3f}")):
         md.append(f"| {label} | " + " | ".join(fmt.format(r["metrics"][key]) for _, r in grpo) + " |")
     for name, (_, run) in zip(names, grpo, strict=True):
         md.append(f"- {name}: per step, zero signal {[g['zero_signal'] for g in run['groups']]}; grad_norm "
                   f"{[float(f'{x:.3g}') for x in run['grad_norms']]}; largest LoRA change "
                   f"{[float(f'{x:.3g}') for x in run['lora_step_deltas']]}; checks passed "
                   f"{sum(run['checks'].values())} of {len(run['checks'])}.")
+    assert grpo[0][1]["anchors"] == grpo[1][1]["anchors"], "the two GRPO runs should share world and seeds"
+    md.append("- R of the all-invalid episode by seed, both runs (3-day world; a diagnostic, not a check): "
+              + ", ".join(f"seed {a['seed']} {a['R_all_invalid']:+.3f}" for a in grpo[0][1]["anchors"]) + ".")
     md.append("")
 
     # Estimates
@@ -250,13 +318,32 @@ def tables(ids, budget, slices, isc, probe, design):
         setup = SETUP_HOURS * math.ceil(fixed / RENTAL_HOURS)
         train_usd = CAP - (fixed + setup) * PRICE
         per_conf = (conf_h + SETUP_HOURS * math.ceil(conf_h / RENTAL_HOURS)) * PRICE
-        plans[label] = {"official": official, "dev": dev, "conf_h": conf_h, "train_usd": train_usd, "fit": train_usd / per_conf}
+        plans[label] = {"official": official, "dev": dev, "conf_h": conf_h, "train_usd": train_usd, "fit": train_usd / per_conf,
+                        "per_conf": per_conf}
         md += [(f"- Budget, {label}: 150 - dry run 0.60 - pilot cap 10.00 - official (2 arms x 24 pairs) "
                f"{official * PRICE:.1f} - dev evaluator and guard ({8 * 2 + GUARD_EPISODES} episodes) {dev * PRICE:.1f} "
                f"- setup of those rentals {setup * PRICE:.1f} = {train_usd:.1f} USD for training. One configuration "
                f"({', '.join(f'{k} {v} steps' for k, v in plan_steps.items())}, {G * sum(plan_steps.values()):,} episodes): "
                f"{conf_h:.1f} GPU-hours plus setup, {per_conf:.1f} USD; configurations that fit: {plans[label]['fit']:.1f}.")]
+    b = plans[f"notes at the output budget ({NOTES_BUDGET})"]
+    per_ep = ev_budget["hours"] * PRICE
+    freed = (7 * 2 + GUARD_EPISODES) * per_ep  # the dev evaluator of C2 to C8, and the winner's guard
+    left = b["train_usd"] - b["per_conf"]
+    md += [(f"- One configuration, at the output budget: training money {b['train_usd']:.2f} USD - C1 {b['per_conf']:.2f} = "
+            f"{left:.2f} USD left. Releasing the dev money held for C2 to C8 and the guard ({7 * 2 + GUARD_EPISODES} "
+            f"episodes x {per_ep:.4f} USD = {freed:.2f}) gives {left + freed:.2f} USD, against {b['per_conf']:.2f} for a "
+            f"second configuration: a second fits: {left + freed >= b['per_conf']}.")]
     md.append(f"- RTX 3090 Ti-class card ({PEAK_3090TI / 1e12:.0f} TFLOPS BF16 dense): compute terms x {PEAK / PEAK_3090TI:.2f}.")
+    rm, rc = resume["metrics"], resume["checks"]
+    md += ["", f"### A.6 Resume and stage handoff (measured, CPU; {ids[5]})", "",
+           (f"- {resume['config']['model'].split('/')[1]}, injected rewards, {rm['steps']} steps straight against "
+            f"{resume['config']['resume_after']} steps, a checkpoint, and a fresh trainer resuming: largest LoRA "
+            f"difference {rm['resume_lora_max_abs_diff']:.1e}; per-step loss and gradient norm identical: "
+            f"{rm['resume_logs_identical']}."),
+           (f"- Adapter saved and loaded into a new PeftModel, as S2 starts from S1: largest difference "
+            f"{rm['handoff_loaded_max_abs_diff']:.1e}; one GRPO step on it changes LoRA by up to "
+            f"{rm['handoff_one_step_lora_change']:.1e}."),
+           f"- Checks passed: {sum(rc.values())} of {len(rc)}."]
     metrics = {"eval_episode_gpu_hours_estimate": ev["hours"], "eval_episode_gpu_hours_notes_cap_estimate": ev_cap["hours"],
                "s1_horizon_days": t1, "s1_seconds_per_step_estimate": est[s1]["total"],
                "configurations_that_fit_estimate": plans["notes 300"]["fit"],
@@ -268,8 +355,8 @@ def tables(ids, budget, slices, isc, probe, design):
 def main():
     out = os.environ.get("HARNESS_RUN_DIR")
     ids = [i for i in os.environ.get("HARNESS_INPUTS", "").split(",") if i]
-    if not out or len(ids) != 5:
-        sys.exit("memo_tables: run under ./h run exec with --inputs budget,slice_bias,is_check,grpo_probe,grpo_design")
+    if not out or len(ids) != 6:
+        sys.exit("memo_tables: run under ./h run exec with --inputs budget,slice_bias,is_check,grpo_probe,grpo_design,resume")
     md, metrics = tables(ids, *(load(i) for i in ids))
     tables_dir = Path(out, "tables")
     tables_dir.mkdir(exist_ok=True)
