@@ -116,7 +116,8 @@ def test_loader_refuses_a_world_that_exceeds_the_age_shape():
 
 
 def test_loader_refuses_a_world_that_exceeds_the_pipeline_shape():
-    """Section 4, item 13: P is the longest true lead time plus 1 (12 = 7 + 4 + 1)."""
+    """Section 4, item 13: the loader refuses a world whose true lead time does not fit the pipeline
+    shape (P = 12 is a design bound in env_spec 1.3, not derived from the grid; D-0110 (6))."""
     K.env_for(K.with_shift(K.make_world(n=1, pipeline_bins=6, sku={"lead_time": [1]}), "d_L", 4))
     with pytest.raises(ValueError):
         K.env_for(K.with_shift(K.make_world(n=1, pipeline_bins=5, sku={"lead_time": [3]}), "d_L", 4))

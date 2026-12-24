@@ -4,10 +4,11 @@ returned, so a record that agrees with itself but not with the reward still fail
 import numpy as np
 import pytest
 import simkit as K
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 SEEDS = st.integers(0, 2**31)
+OFFICIAL = K.official_size_world()
 TOL = {"rtol": 1e-9, "atol": 1e-7}
 
 
@@ -30,6 +31,7 @@ def _terms(ep, tr):
 
 
 @given(K.worlds(), K.policies(), SEEDS)
+@example(OFFICIAL, ("random", 11), 5)
 def test_every_cost_term_follows_section_7_at_true_values(world, pol, seed):
     ep = K.rollout(K.env_for(world), K.make_policy(pol), seed, world["T"])
     tr = K.full_truth(world)
@@ -38,6 +40,7 @@ def test_every_cost_term_follows_section_7_at_true_values(world, pol, seed):
 
 
 @given(K.worlds(), K.policies(), SEEDS)
+@example(OFFICIAL, ("random", 11), 5)
 def test_reward_cash_identity_and_profit_link_hold_every_day(world, pol, seed):
     """Item 4. r_t = sum_i[(p - c)s - (1+d)cz - hI - K1(q>0) - pi_L p_ref l], minus (1 - v_T) sum c I_T
     on day T-1; cash_{t+1} = cash_t + sum_i[p s - c arrivals - h I - K1(q>0) - d c z]; and on every
@@ -61,6 +64,7 @@ def test_reward_cash_identity_and_profit_link_hold_every_day(world, pol, seed):
 
 
 @given(K.worlds(), K.policies(), SEEDS)
+@example(OFFICIAL, ("random", 11), 5)
 def test_episode_totals_satisfy_the_14_3_table(world, pol, seed):
     """14.3: profit = revenue - cogs - spoilage - disposal - holding - order - penalty - terminal;
     cash_T - cash_0 = revenue - purchase - disposal - holding - order; the link between them;

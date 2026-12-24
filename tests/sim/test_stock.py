@@ -3,10 +3,11 @@ on stock and capacity (item 5), the initial state (section 8). Every check re-de
 the observation and the spec, so a simulator that is self-consistent but wrong still fails."""
 import numpy as np
 import simkit as K
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 SEEDS = st.integers(0, 2**31)
+OFFICIAL = K.official_size_world()
 
 
 def _play(world, pol, seed):
@@ -14,6 +15,7 @@ def _play(world, pol, seed):
 
 
 @given(K.worlds(), K.policies(), SEEDS)
+@example(OFFICIAL, ("random", 11), 5)
 def test_units_are_conserved_every_day_and_over_the_episode(world, pol, seed):
     """Item 1: on-hand(t+1, before arrivals) = on-hand(t, after arrivals) - sales - write-offs, and
     over the episode arrivals = sales + write-offs + I_T - I_0."""
@@ -31,6 +33,7 @@ def test_units_are_conserved_every_day_and_over_the_episode(world, pol, seed):
 
 
 @given(K.worlds(), K.policies(), SEEDS)
+@example(OFFICIAL, ("random", 11), 5)
 def test_sales_are_censored_demand(world, pol, seed):
     """Section 3 step 6 and item 2: s = min(D, sellable on-hand); lost = D - s; the agent's history
     shows sales, never demand."""
@@ -44,6 +47,7 @@ def test_sales_are_censored_demand(world, pol, seed):
 
 
 @given(K.worlds(), K.policies(), SEEDS)
+@example(OFFICIAL, ("random", 11), 5)
 def test_fifo_picking_spoilage_and_ageing(world, pol, seed):
     """Section 3 steps 6, 8, 10 and item 2: floor(phi s + 0.5) units newest-first and the rest
     oldest-first; after sales every unit of age S_true - 1 is written off; nothing is ever on hand at
@@ -67,6 +71,7 @@ def test_fifo_picking_spoilage_and_ageing(world, pol, seed):
 
 
 @given(K.worlds(), K.policies(), SEEDS)
+@example(OFFICIAL, ("random", 11), 5)
 def test_soldout_flag(world, pol, seed):
     """Section 10, item 2, D-0100: 1 exactly when sales equal the sellable on-hand, including a day
     that opens with none."""
@@ -111,6 +116,7 @@ def test_day0_pipeline_at_one_day_lead_times():
 
 
 @given(K.worlds(), K.policies(), SEEDS)
+@example(OFFICIAL, ("random", 11), 5)
 def test_arrivals_follow_the_true_lead_time(world, pol, seed):
     """Item 3: arrivals on day t equal the order placed on day t - L_true, including the initial
     pipeline; the pipeline shows each outstanding order by days since ordered."""
@@ -143,6 +149,7 @@ def test_initial_state(world, seed):
 
 
 @given(K.worlds(), K.policies(), SEEDS)
+@example(OFFICIAL, ("random", 11), 5)
 def test_nothing_is_negative_and_units_are_whole(world, pol, seed):
     """Item 5: nothing is negative; units are integers."""
     ep, _ = _play(world, pol, seed)
@@ -158,6 +165,7 @@ def test_nothing_is_negative_and_units_are_whole(world, pol, seed):
 
 
 @given(K.worlds(), K.policies(), SEEDS)
+@example(OFFICIAL, ("random", 11), 5)
 def test_inventory_position_and_on_hand_never_exceed_capacity(world, pol, seed):
     """Section 6, item 5: IP after ordering, and on-hand, never exceed cap; the order is clipped to
     floor(max(0, cap - IP) / pack) cases with IP measured after this morning's arrivals."""

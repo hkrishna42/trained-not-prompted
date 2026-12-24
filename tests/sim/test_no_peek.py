@@ -29,17 +29,31 @@ def _same_up_to(a, b, t):
     assert a.rewards[: t + 1] == b.rewards[: t + 1]
 
 
-@given(K.worlds(), st.sampled_from(["random", "naive"]), SEEDS, st.data())
+def future_perturbed(world, t, factor):
+    """The same world with every demand parameter of days after t moved by exp(factor)."""
+    other = _copy(world)
+    lb = np.asarray(other["skus"]["log_base"])
+    lb[world["W"] + t + 1:] += factor
+    other["skus"]["log_base"] = lb.tolist()
+    return other
+
+
+# Every policy built from observations goes through this test. Today that is the test kit's random,
+# naive (protocol 4.5) and constant-price policies. The real baselines reuse _same_up_to and
+# future_perturbed as they land: random, naive and base-stock (T2.8), H* (T3.1, its own no-peek test
+# under protocol 10.10), pto (T3.2), oracle and oracle-list with their privileged channel stated as
+# their extra information (T3.3), the PPO policy wrapper (T3.4).
+BASELINES = ["random", "naive", "const"]
+
+
+@given(K.worlds(), st.sampled_from(BASELINES), SEEDS, st.data())
 def test_future_demand_parameters_do_not_reach_the_past(world, kind, seed, data):
     if world["T"] < 2:
         return
     t = data.draw(st.integers(0, world["T"] - 2))
     factor = data.draw(st.sampled_from([np.log(50.0), -np.log(50.0)]))
-    other = _copy(world)
-    lb = np.asarray(other["skus"]["log_base"])
-    lb[world["W"] + t + 1:] += factor
-    other["skus"]["log_base"] = lb.tolist()
-    pol = (kind, seed)
+    other = future_perturbed(world, t, factor)
+    pol = (kind, seed % 8 if kind == "const" else seed)
     a = K.rollout(K.env_for(world), K.make_policy(pol), seed, world["T"])
     b = K.rollout(K.env_for(other), K.make_policy(pol), seed, world["T"])
     _same_up_to(a, b, t)

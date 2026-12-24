@@ -170,7 +170,7 @@ def test_lift_cap_binds_below_list():
     |beta| = 20, the 0.50 multiplier would lift mean demand 10^6 times; capped, it is exactly 8."""
     w = _static_world(n_days=6)
     w["skus"]["elasticity"] = [-20.0] * 7
-    w["skus"]["unit_cost"] = [0.1 * p for p in w["skus"]["list_price"]]
+    w["skus"]["unit_cost"] = [round(0.1 * p, 2) for p in w["skus"]["list_price"]]  # whole cents (item 18)
     sp = K.rollout(K.env_for(w), K.const_policy(K.LIST), 0, 6).record["static_profit"]
     tr = K.full_truth(w)
     for j in range(5):

@@ -141,6 +141,13 @@ def make_world(n=3, t=10, w=8, h=8, f=4, *, sku=None, params_seed=0, **store):
     return world
 
 
+def official_size_world():
+    """N = 50, T = 180, W = H = 28, F = 14 at the sealed shapes A = 61, P = 12 (P01 to P05, section 4):
+    one explicit example for the property tests, so the long-horizon paths a learner exercises
+    (ageing into the last bin, 180 days of cash) are covered (prof-or T2.2 r1 minor)."""
+    return make_world(n=50, t=180, w=28, h=28, f=14, params_seed=50)
+
+
 def with_shift(world, factor, value):
     w = json.loads(json.dumps(world))
     w["shift"] = {"factor": factor, "value": value}

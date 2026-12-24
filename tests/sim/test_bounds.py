@@ -1,13 +1,15 @@
 """Price and order bounds (section 6, item 5), whole cents (item 18), the revenue ceiling (item 6)."""
 import numpy as np
 import simkit as K
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 SEEDS = st.integers(0, 2**31)
+OFFICIAL = K.official_size_world()
 
 
 @given(K.worlds(), K.policies(), SEEDS)
+@example(OFFICIAL, ("random", 11), 5)
 def test_prices_are_clipped_grid_prices_inside_the_regime(world, pol, seed):
     """Section 6 and P47: the index is clipped into [lo, hi]; `constrained` also caps it at list and
     holds a non-perishable SKU at yesterday's index except on M5 wday 1; the charged price is
@@ -52,6 +54,7 @@ def test_constrained_regime_holds_non_perishables_until_saturday():
 
 
 @given(K.worlds(), K.policies(), SEEDS)
+@example(OFFICIAL, ("random", 11), 5)
 def test_orders_are_whole_cases_at_most_q_max(world, pol, seed):
     """Item 5: orders are whole cases, at most Q_max; arrivals are whole cases of the SKU's pack."""
     ep = K.rollout(K.env_for(world), K.make_policy(pol), seed, world["T"])
@@ -62,6 +65,7 @@ def test_orders_are_whole_cases_at_most_q_max(world, pol, seed):
 
 
 @given(K.worlds(), K.policies(), SEEDS)
+@example(OFFICIAL, ("random", 11), 5)
 def test_book_values_are_whole_cents_and_revenue_has_a_ceiling(world, pol, seed):
     """Item 18: book unit costs and grid prices are whole cents. Item 6: daily revenue is at most
     sum_i p_ref M[hi] cap. Reading: the charged price is rounded to the cent, so the ceiling uses the
