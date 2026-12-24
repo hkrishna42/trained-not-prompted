@@ -336,9 +336,9 @@ class Client:
             raise ValueError(f"max_tokens must be a whole number of at least 1, not {max_tokens!r}")
         params = dict(params or {})
         reasoning = params.get("reasoning", {})
-        budget = reasoning.get("max_tokens", 1) if isinstance(reasoning, dict) else None  # absent: no budget to check
-        if set(params) - PARAMS or isinstance(budget, bool) or not isinstance(budget, int) \
-                or not 1 <= budget <= max_tokens:
+        budget = reasoning.get("max_tokens") if isinstance(reasoning, dict) else None
+        if set(params) - PARAMS or not isinstance(reasoning, dict) or "max_tokens" in reasoning and (
+                isinstance(budget, bool) or not isinstance(budget, int) or not 1 <= budget <= max_tokens):
             raise ValueError(f"params may set only {sorted(PARAMS)}; reasoning is an object whose max_tokens, if set, "
                              f"is a whole number from 1 to max_tokens; not {params}")
         if not {"prompt", "completion"} <= set(prices):

@@ -1,4 +1,5 @@
-"""Deliberate breaks of experiments/llm_client.py for T4.1 (round 1 of test-engineer's review, M1). Not a test
+"""Deliberate breaks of experiments/llm_client.py for T4.1 (round 1 of test-engineer's review, M1) and T4.1a (a
+break for each of its behaviours; those named "(72a7c3d's)" restore what the client did before). Not a test
 module: pytest does not collect it. Run from the repository root, under ./h run exec:
 
     uv run --locked --no-editable python experiments/tests/breaks_t41.py
@@ -21,7 +22,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CODE = ("src", "experiments", "analysis", "configs", "scripts", "pyproject.toml", "uv.lock")
-MAX = 'max(p["completion"], p["internal_reasoning"])'
+OUT = '(p["completion"] + p["internal_reasoning"])'  # the reserve's price per output token (D-0222)
+MAX = 'max(p["completion"], p["internal_reasoning"])'  # 72a7c3d's
+TABLE = ('cost = p["request"] + inp * p["prompt"] + out * p["completion"] + thought * p["internal_reasoning"]\n'
+         '            source = "table"')
+BUDGET = (' or "max_tokens" in reasoning and (\n'
+          '                isinstance(budget, bool) or not isinstance(budget, int) or not 1 <= budget <= max_tokens)')
+TMP = ('fd, tmp = tempfile.mkstemp(dir=run_dir, prefix="result.json.", suffix=".tmp")\n        try:\n'
+       '            with os.fdopen(fd, "w") as f:')
 DROP = '        raise TransportError(f"dropped: {type(e).__name__}: {e}", sent=True) from None\n'
 DROPPED = "    except (OSError, http.client.HTTPException) as e:\n" + DROP
 TIMEOUT_PASSES = "    except TimeoutError:\n        raise\n"
@@ -34,11 +42,12 @@ SPLIT = 'self.reserved += rec["charged_usd"]\n            else:\n               
 SWAPPED = 'self.reported += rec["charged_usd"]\n            else:\n                self.reserved += rec["cost_usd"]'
 BREAKS = [  # (name, old, new): old must occur exactly once in llm_client.py
     # the reserve
-    ("reserve: completion price dropped from the max", MAX, 'p["internal_reasoning"]'),
-    ("reserve: reasoning price dropped from the max", MAX, 'p["completion"]'),
+    ("reserve: completion price dropped from the output price", OUT, 'p["internal_reasoning"]'),
+    ("reserve: reasoning price dropped from the output price", OUT, 'p["completion"]'),
+    ("reserve: the dearer of the two prices, not their sum (72a7c3d's)", OUT, MAX),
     ("reserve: characters, not UTF-8 bytes", "len(json.dumps(messages, ensure_ascii=False).encode())",
      "len(json.dumps(messages, ensure_ascii=False))"),
-    ("reserve: no max_tokens term", f" + self.max_tokens * {MAX}", ""),
+    ("reserve: no max_tokens term", f" + self.max_tokens * {OUT}", ""),
     ("reserve: no request price", 'reserve = p["request"] + prompt_bytes', "reserve = prompt_bytes"),
     # the cost booked
     ("_usd: non-finite accepted", "math.isfinite(x) and x >= 0 else None", "x >= 0 else None"),
@@ -48,7 +57,16 @@ BREAKS = [  # (name, old, new): old must occur exactly once in llm_client.py
      "if cost is None and inp is not None"),
     ("cost: table prices input at the completion price", 'inp * p["prompt"] + out * p["completion"]',
      'inp * p["completion"] + out * p["completion"]'),
-    ("cost: no table", 'cost, source = p["request"] + inp * p["prompt"] + out * p["completion"], "table"', "pass"),
+    ("cost: no table", TABLE, "pass"),
+    # the table cost's reasoning tokens (T4.1a, D-0221)
+    ("table: reasoning tokens not priced (72a7c3d's)", ' + thought * p["internal_reasoning"]', ""),
+    ("table: reasoning priced in place of completion", 'out * p["completion"] + thought',
+     '(out - thought) * p["completion"] + thought'),
+    ("table: a missing reasoning count taken as 0", "thought = out if thought is None else thought",
+     "thought = 0 if thought is None else thought"),
+    ("table: an invalid reasoning count used as given",
+     '_usd(_get(usage, "completion_tokens_details", "reasoning_tokens"))',
+     '_get(usage, "completion_tokens_details", "reasoning_tokens")'),
     ("cost: a sent attempt of unknown cost booked at 0", "charged = cost if cost is not None else reserve if sent else 0.0",
      "charged = cost if cost is not None else 0.0"),
     ("cost: an unsent attempt booked at the reserve", "charged = cost if cost is not None else reserve if sent else 0.0",
@@ -86,6 +104,10 @@ BREAKS = [  # (name, old, new): old must occur exactly once in llm_client.py
     ("client: a mock run books its cost to the lab", "cost_usd=0 if self.mock else charged", "cost_usd=charged"),
     ("client: an official run without a served pair", 'if served is None and os.environ.get("HARNESS_RUN_KIND") == "official":',
      "if False:"),
+    ("key: not looked for when the client is made (72a7c3d's)", "            _key()  # no key, no client",
+     "            pass  # no key, no client"),
+    ("m1: a falsy sender swapped for the live one (72a7c3d's)", "self.send = openrouter if send is None else send",
+     "self.send = send or openrouter"),
     # the stop's inputs (r1 B1)
     ("B1: cap not checked", '_number(cap_usd, "cap_usd", positive=True)', "float(cap_usd)"),
     ("B1: a cap of 0 accepted", '"cap_usd", positive=True', '"cap_usd", positive=False'),
@@ -120,14 +142,22 @@ BREAKS = [  # (name, old, new): old must occur exactly once in llm_client.py
     ("M4: params not checked", "set(params) - PARAMS or ", ""),
     ("M4: max_completion_tokens allowed", 'PARAMS = {"temperature", "reasoning"}',
      'PARAMS = {"temperature", "reasoning", "max_completion_tokens"}'),
-    ("M4: reasoning budget not checked", "budget is not None and not (isinstance(budget, int) and budget <= max_tokens)",
-     "False"),
+    ("M4: reasoning budget not checked", BUDGET, ""),
+    ("budget: a bool accepted (72a7c3d's)", "isinstance(budget, bool) or not isinstance(budget, int)",
+     "not isinstance(budget, int)"),
+    ("budget: 0 accepted (72a7c3d's)", "not 1 <= budget <= max_tokens", "not 0 <= budget <= max_tokens"),
+    ("budget: any count below 1 accepted (72a7c3d's)", "not 1 <= budget <= max_tokens", "not budget <= max_tokens"),
+    ("budget: a reasoning that is not an object accepted", " or not isinstance(reasoning, dict)", ""),
     # one call at a time (r1 M2)
     ("M2: no turn lock", "            fcntl.flock(turn, fcntl.LOCK_EX)\n", ""),
     ("M2: merge_result without the folder lock", "        fcntl.flock(folder, fcntl.LOCK_EX)\n", ""),
-    ("M2: merge_result with a fixed temporary name",
-     'fd, tmp = tempfile.mkstemp(dir=run_dir, prefix="result.json.", suffix=".tmp")\n        with os.fdopen(fd, "w") as f:',
-     'tmp = path.with_name("result.json.tmp")\n        with open(tmp, "w") as f:'),
+    ("M2: merge_result with a fixed temporary name", TMP,
+     'tmp = path.with_name("result.json.tmp")\n        try:\n            with open(tmp, "w") as f:'),
+    ("m2: a failed merge keeps its temporary file (72a7c3d's)", "            Path(tmp).unlink(missing_ok=True)\n", ""),
+    # a call from inside a call (T4.1a, r2 m3)
+    ("m3: a call from inside a call to the same run not refused (72a7c3d's)", "        if run in held:",
+     "        if False:"),
+    ("m3: the run left marked as held after a call", "                held.discard(run)", "                pass"),
     # counted_as (r1 M3)
     ("M3: counted_as is the last event", COUNTED, 'rec["counted_as"] = rec["event"]'),
     ("M3: a refusal after a transport error counted as transport", COUNTED,
@@ -207,7 +237,7 @@ def main():
     names = [b[0] for b in BREAKS]
     if len(set(names)) != len(names) or set(SURVIVES) - set(names):
         raise SystemExit("break names repeat, or SURVIVES names a break that is not listed")
-    with ThreadPoolExecutor(4) as ex:
+    with ThreadPoolExecutor(os.cpu_count() or 4) as ex:  # each break is independent of the others
         res = list(ex.map(one, BREAKS))
     for x in res:
         print(json.dumps({k: x[k] for k in ("name", "verdict", "summary")}), flush=True)

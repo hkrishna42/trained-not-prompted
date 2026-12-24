@@ -112,6 +112,12 @@ def test_a_reasoning_budget_above_max_tokens_is_refused(run):
         client([], max_tokens=1000, params={"reasoning": {"max_tokens": 1001}})
 
 
+@pytest.mark.parametrize("reasoning", ["high", ["effort", "high"], 2000])
+def test_a_reasoning_setting_that_is_not_an_object_is_refused(run, reasoning):  # T4.1a: OpenRouter takes an object
+    with pytest.raises(ValueError):
+        client([], params={"reasoning": reasoning})
+
+
 @pytest.mark.parametrize("budget", [True, False, 0, -5, 1.5, "10", None])  # T4.1a: a bool or a count below 1
 def test_a_reasoning_budget_that_is_not_a_whole_number_of_at_least_1_is_refused(run, budget):
     client([], max_tokens=1000, params={"reasoning": {"max_tokens": 1}})
