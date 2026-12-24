@@ -1,0 +1,10 @@
+{
+ "ladder_holds": false,
+ "worlds": 3,
+ "worlds_in_order": 2,
+ "pairs": 15,
+ "pairs_random_below_naive": 1.0,
+ "pairs_naive_below_basestock": 0.6,
+ "basestock_capacity_clip_share": 2.2222222222222223e-05,
+ "capacity_clip_above_limit": false
+}
