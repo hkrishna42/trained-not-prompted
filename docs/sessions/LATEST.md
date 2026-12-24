@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T21:26:23Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 30/93 done. Ledger: 1819 events.
+== LAB BRIEF 2026-12-24T21:41:37Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 30/93 done. Ledger: 1827 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -19,14 +19,14 @@ Ready to start (dependencies met):
   T4.2 llm-engineer       The prompted agent
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T21:21:41Z by llm-engineer):
-  T4.1a's three runs from main at 6a3c602 compared with docs/review_responses/T4.1a-expected.md, in docs/review_responses/T4.1a-runs.md (branch t41a, 3ca6d1b). Read from ./h run show and the run folders: R-20261224-211332-df1b12 153 passed; R-20261224-211349-ff6c45 MOCK, every field as expected and equal to R-20261224-195822-15f125 but ts, latency_s and run_id; R-20261224-211401-8421c5 94 breaks, 93 caught, errors [], only the expected survivor, the 18 new breaks all caught, the 76 old verdicts unchanged. Differences: durations (faster than expected), the run commit two first-parent commits after the merge with identical pinned hashes, and T4.1b's pyproject testpaths change, which no command u
-  NEXT: Wait for the lead's word that C4 is clear (Hari, R-20261224-203022-bdb987), then ./h task done T4.1a --actor llm-engineer --commit a1105cc with this comparison as evidence; test-engineer reviews.
-  RISKS: ./h check fails C4 on rl-engineer's T3.4 run, not this task's; only Hari can clear it. The in-place reading of internal_reasoning waits on T4.3's reported usage.cost.
+Last handover (2026-12-24T21:41:36Z by rl-engineer):
+  T5.1 round 2 now also answers the lead's review of d07945e: branch t5.1-r2 at 49b174c. A ledger note recorded the expected outcome and a rule before the rerun. slice_bias now compares horizons divisor-free, with 90% bootstrap intervals over seeds (R-20261224-212457-1f5a54, at dbbf97c, clean). Raw 14-day slices are biased; tail_naive at 14 and 28 days is not distinguishable from 180 days; the rule reopened S1 at 14 days. D-0233 supersedes D-0229: S1 is 5 SKUs and 14 days, S2 10 SKUs and 28 days, and the reward is divided by acting-day naive revenue. tail_rule's round-2 'over-correction' was a divisor artefact, and the memo says so. The all-invalid check moved to slice_bias at the design horiz
+  NEXT: Lead: resolve the C4 FAIL (T3.4's R-20261224-203022-bdb987), merge t5.1-r2 (experiments/sft and docs only), run ./h task done T5.1, and ask prof-rl for round 2. T5.3 re-applies the 14-day rule on real train-world instances before any training spend.
+  RISKS: The 14-against-28-day evidence is one synthetic store and 10 seeds. The intervals are wide (about +-20%), so the test can miss a moderate bias. On 3-day slices an all-invalid reply beats naive even with lambda 0.1. That horizon is not used, but it shows f is a tie-breaker, not a guarantee. The remai
 Reviews not yet passed:
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
-  task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r1.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
