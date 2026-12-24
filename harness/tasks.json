@@ -1058,6 +1058,18 @@
     "prof-stats"
    ],
    "gate": "G3"
+  },
+  {
+   "id": "T0.10",
+   "phase": "0",
+   "title": "Harden Hari's signatures (T0.8 review r1 residuals)",
+   "owner": "hari",
+   "deps": [],
+   "accept": "./h check FAILs when any version of harness/ledger/events.jsonl committed in git is not a prefix of the current ledger, and make test-harness includes a strip-and-rewrite case. ./h refuses an --actor hari event when harness/hari.pub is missing or when the key signs without a passphrase. Agent sessions are denied mcp__terminal__run_in_terminal and mcp__terminal__open_terminal_tab, or Hari records why not. make test-harness covers a hari line with no signer after the first signed event. Hari re-approves the kit.",
+   "review": [
+    "integrity-auditor"
+   ],
+   "gate": "G2"
   }
  ]
 }
