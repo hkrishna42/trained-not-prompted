@@ -1,18 +1,18 @@
 {
  "file": "storegym parameter file: every parameter of env_spec section 15 with its label; the operating parameters (15.3) as sourced by T2.5",
  "task": "T2.5",
- "status": "draft against env_spec 1.2 and protocol v1.5.6 (T1.10 rounds 1 and 2; T2.5 round 2). DATA values come from T2.4; all values freeze at G2 (D-0036). Not loadable until T2.4 fills the DATA rows",
+ "status": "draft against env_spec 1.3 and protocol v1.5.7 (T1.10 rounds 1 to 3; T2.5 round 2). DATA values come from T2.4; all values freeze at G2 (D-0036). Not loadable until T2.4 fills the DATA rows",
  "spec": {
   "path": "docs/env_spec.md",
-  "version": "1.2",
-  "commit": "2b2f130",
-  "sha256": "0481a0043f972e9010aeaacb70aaac35a71c80fdc84cbc764ea24993e4f82168"
+  "version": "1.3",
+  "commit": "7227984",
+  "sha256": "fec502995eb1f62ef9d5d50a15a9d146ecf671776a6af327534e6250f9a5eb1c"
  },
  "protocol": {
   "path": "docs/RESEARCH_PROTOCOL.md",
-  "version": "v1.5.6",
-  "commit": "2b2f130",
-  "sha256": "9424b0d7e605591ef90dba0c349c3a645dc6fb778d6cb0792246a708ab08657e"
+  "version": "v1.5.7",
+  "commit": "7227984",
+  "sha256": "793705ecfd2975d58688db296e145a331bce1af117291e4e694ed87426335a40"
  },
  "classification_band": {
   "parameter": "P30",
@@ -671,7 +671,7 @@
    "section": "15.3",
    "label": "CITED",
    "spec_default": "Short 1; medium 1; non-perishable 1",
-   "spec_range": "Short 1 to 2; medium 1 to 4; non-perishable 1 to 7",
+   "spec_range": "Short 1 to 2; medium 1 to 4; non-perishable 1 to 7, kept as the lead-time envelope (protocol 8.2)",
    "cited": [
     {
      "ref": "broekmeulen2019quantifying",
@@ -740,7 +740,8 @@
     "D-0113",
     "D-0116",
     "D-0120",
-    "D-0124"
+    "D-0124",
+    "D-0127"
    ],
    "notes": "CITED by D-0124 (supersedes D-0108 for this label): the value is the sources' value for every class. What the citation does not cover: both sources are European chains and DC-supplied items only (no direct-store delivery); no verified US source exists. The defaults are not a stand-in for delivery calendars (D-0116; env_spec L20): the nominal protection interval is 2 days. The range is the lead-time family's envelope, not a sensitivity of an assumption; protocol 8.2 labels each level against each class's own range (D-0120)."
   },

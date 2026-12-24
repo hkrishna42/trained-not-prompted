@@ -69,7 +69,8 @@ def leaves(x) -> list:
 
 
 def nums(text: str) -> list:
-    return [float(m) for m in NUM.findall(text)]
+    # Parenthesised text in a default or range cell is an annotation (a class, a section, a source), not a value.
+    return [float(m) for m in NUM.findall(re.sub(r"\([^()]*\)", "", text))]
 
 
 def p27_decimals(p30: dict) -> tuple:
@@ -125,13 +126,17 @@ def main(path: str) -> int:
         if pid not in rows:
             continue
         cells, label = rows[pid], p.get("label")
+        spec_label = cells[2].split(" (")[0]  # the spec may name the relabelling decision: "CITED (D-0124)"
         labels[label] += 1
         if label not in ("DATA", "CITED", "ASSUMPTION"):
             problems.append(f"{pid}: no valid label")
         cites = p.get("cited") or []
-        relabel = label == "CITED" and cells[2] == "ASSUMPTION" and cites and all(c.get("decision") for c in cites)
-        if label != cells[2] and not relabel:
+        relabel = label == "CITED" and spec_label == "ASSUMPTION" and cites and all(c.get("decision") for c in cites)
+        if label != spec_label and not relabel:
             problems.append(f"{pid}: label {label} but the spec says {cells[2]}")
+        for dn in re.findall(r"D-\d{4}", cells[2]):
+            if dn not in {c.get("decision") for c in cites}:
+                problems.append(f"{pid}: the spec's label names {dn}, which no cited entry of the file gives")
         if label == "DATA":
             if not p.get("source", {}).get("spec_row"):
                 problems.append(f"{pid}: DATA without a source")
