@@ -1,0 +1,11 @@
+{
+ "metrics": {
+  "baseline": "24 passed in 2.08s",
+  "baseline_green": true,
+  "breaks": 23,
+  "caught": 23,
+  "caught_by_expected_check": 23,
+  "mislabel_breaks": 2,
+  "mislabel_caught": 0
+ }
+}
