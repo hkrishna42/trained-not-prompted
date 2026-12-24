@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T02:40:13Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 17/81 done. Ledger: 685 events.
+== LAB BRIEF 2026-12-24T02:47:00Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 17/81 done. Ledger: 691 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [review] test-engineer: Write the simulator tests first, from the spec
@@ -12,10 +12,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T02:24:45Z by test-engineer):
-  T2.2 round 2 done on branch worktree-agent-a7777a3bd03b92c24 at f674e22 (main 45b75fe merged; env_spec 1.3.2 sha256 99f5e3f3; protocol v1.5.8). 265 tests. Added per prof-or r1: the hindsight-shock reconstruction (property test plus a fixed clipped-price case), the model channel (exact 14.4 keys, true values under every shift, seed and day invariance, copies), reward withholding in ArmView(env, *, train=False) including the sealed-world refusals in test_seal, and the parameter-file loader tests against configs/params/operating_t25.json. Also brought the tests to env_spec 1.3.2 item 24 (day_of_year, integer-cent rounding and ceiling, P06-only grid, the final observation, D-0141's static-check 
-  NEXT: prof-or re-reviews T2.2 with docs/review_responses/T2.2-round1.md. After the pass, the lead merges, run-operator reruns the fail-first suite from main (D-0133), then T2.3 builds storegym to tests/sim. test-engineer still owes the per-SKU loader rules once T2.4 fixes its format, and T2.3a's registered mutation runs.
-  RISKS: Event-name lines are checked by parsing and absence, not by counting lines, since the format is T2.7's. The training-view guard on sealed worlds is tested only in a subprocess, which is how those worlds can load. Loader readings in D-0140 (a missing ID counts as unlabelled; deviation_decision as the
+Last handover (2026-12-24T02:47:00Z by lead):
+  Lane A and B work since the last handover. T2.5 closed (prof-or r2 pass, file at env_spec 1.3.1, check run R-20261224-013619-16fbf0). T1.10 closed (prof-or r3 pass): spec and protocol answers to the T2.5 review, then env_spec 1.3.2 from the T2.2 review (D-0134 to D-0143). T2.2 tests (268 cases) passed prof-or r3 and were merged into main at 4c3f121 with the Makefile exit-5 mapping removed (D-0004). The cited fail-first run from main R-20261224-023949-f6529d gave 267 failed and 1 passed and matches the outcome fixed in advance at seq 681, checked independently by test-engineer. T2.2 was then closed on stale evidence by mistake (my route note was wrong), so the lead reopened it. Test-engineer 
+  NEXT: Confirm test-engineer's resubmission of T2.2 (task show T2.2 evidence names R-20261224-023949-f6529d), dispatch prof-or for T2.2 round 4, and after its pass have test-engineer run task done T2.2 to close it. Then brief sim-engineer to start T2.3 in its own worktree from the plan, with D-0131 (tests/sim except test_text_wrapper.py), D-0126 and D-0133 (cited runs from main after merge), D-0146. Afte
+  RISKS: Q-026: runs from a worktree record the main checkout's commit, so only runs from main are cited. The harness ignores new evidence on a task in review, so a resubmission needs reopen by lead. Hari's T0.8 acceptance note is still not recorded (last hari event seq 553), so T0.8 waits on it and on audit
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
