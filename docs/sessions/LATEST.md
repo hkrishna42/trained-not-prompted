@@ -1,22 +1,22 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T00:26:31Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/78 done. Ledger: 572 events.
+== LAB BRIEF 2026-12-24T00:27:19Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/78 done. Ledger: 575 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [in_progress] test-engineer: Write the simulator tests first, from the spec
-  T2.5 [in_progress] calibration-analyst: Source the operating parameters
+  T2.5 [review] calibration-analyst: Source the operating parameters
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
 Ready to start (dependencies met):
   T2.1 calibration-analyst Acquire M5 and register every file
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T00:04:49Z by lead):
-  T0.8 is in review. Hari applied the change (commit 5b5e139), re-approved the kit with his SSH key (seq 545, duplicate at 547), started T0.8 (546), answered Q-019 option b (552) and submitted T0.8 (553). All signed, C15 PASS. Registered runs R-20261223-223923-3f9fa8 (make test-harness) and R-20261223-224705-879367 (pinned) both ok at 5b5e139. Review package docs/review_packages/T0.8.md. Integrity-auditor dispatched on T0.8. At Hari's instruction D-0105 starts T2.2 (test-engineer, own worktree) and T2.5 (calibration-analyst, main checkout) before G1, against the G1-candidate spec, with no result-producing runs. A worktree pointer was committed by mistake in 1e34101 and untracked in 60e6030, .c
-  NEXT: Read the integrity-auditor T0.8 verdict and close T0.8 if it passes. When T2.2 returns, check its run and branch, request the prof-or review, merge after pass, then dispatch T2.3 sim-engineer to build to the tests. When T2.5 returns, check its citations, request the prof-or review. T2.1 waits on Q-020. G1 still waits on Hari: T0.7 (Q-011), T0.9, D-0079 and D-0072 acceptance, Q-020 to Q-024, models
-  RISKS: T2.2 and T2.5 run before the spec is frozen, so a G1 change to env_spec.md means rework (D-0105). The passphrase prompt holds the ledger lock for up to 300 s. Chat ! commands reach the terminal late, so Hari should type hari commands directly in a terminal tab.
+Last handover (2026-12-24T00:27:18Z by calibration-analyst):
+  T2.5 submitted for prof-or review. Wrote configs/params/operating_t25.json (48 parameters, labels and the G1 default and range text verbatim from env_spec 15; the 19 operating rows with verified evidence and locators), docs/T2.5_operating_parameters.md (the sourcing memo), and scripts/check_param_file.py. Seven refs recorded verified (seqs 562-568): all were read in full today, and the ledger text names each number's locator. D-0107 (seq 569) records the P30 classification band as the G1 default before any M5 read. D-0108 keeps every operating parameter ASSUMPTION (0 CITED) and proposes four spec and protocol changes. Verified by registered run R-20261224-002630-63e1b0 (dev, commit ea06302, 
+  NEXT: Lead: request the prof-or review of T2.5. Take the D-0108 proposals (P38 range, P34 default, margin and spoilage realism reports) to the spec author and protocol-author before the G1 freeze. Add a follow-up task for the P42 share check after T2.4 and before G2. If G1 changes env_spec.md, rerun scripts/check_param_file.py under ./h run exec: it fails on a new spec sha256 by design.
+  RISKS: The P30 record (D-0107) must stay ahead of T2.4's first M5 read; a later band change is a protocol 12 deviation. P38 and P34 defaults are less demanding than the only verified sources, so the inventory problem may be easier than real stores. WebFetch cached the source PDFs under ~/.claude/projects (
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
