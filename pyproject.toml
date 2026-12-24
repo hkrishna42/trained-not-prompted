@@ -54,9 +54,12 @@ force-exclude = true
 extend-select = ["B", "NPY"]
 
 [tool.pytest.ini_options]
-# Bare `uv run pytest` matches `make test`: project tests only. The harness self-tests run under the
-# system python3 via `make test-harness`. --ignore is an exact path (relative to the directory pytest
-# runs from, the repository root), unlike norecursedirs, which matches a name at any depth and would
-# replace pytest's default list.
-testpaths = ["tests"]
+# What a bare `uv run pytest` from the repository root collects, which `make test` runs: every test under
+# tests/ except tests/harness, and every test under experiments/tests (the model client's, T4.1). Nothing
+# else: not a test elsewhere in experiments/, nor in any other folder (analysis/, scripts/, src/, or a new
+# one such as agents/). A new test folder goes into testpaths in the commit that creates it (D-0224). The
+# harness self-tests run under the system python3 via `make test-harness`. --ignore is an exact path
+# (relative to the directory pytest runs from, the repository root), unlike norecursedirs, which matches
+# a name at any depth and would replace pytest's default list.
+testpaths = ["tests", "experiments/tests"]
 addopts = "--ignore=tests/harness"
