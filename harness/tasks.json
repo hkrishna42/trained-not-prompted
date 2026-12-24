@@ -1223,6 +1223,20 @@
     "prof-or"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T2.3f",
+   "phase": "2",
+   "title": "Show a write-off a day early is caught: a hand-computed shelf-life case with day-2 demand (prof-or T2.3a r2 minor)",
+   "owner": "test-engineer",
+   "deps": [
+    "T2.3a"
+   ],
+   "accept": "A hand-computed shelf-life test in which units are sold on their last sellable day before write-off. It is shown by deliberate breaks (write-off before sales, and write-off at age S - 2) that turn it red by assertion, in registered runs from main against an expected outcome written before them. No test is weakened.",
+   "review": [
+    "prof-or"
+   ],
+   "gate": "G2"
   }
  ]
 }
