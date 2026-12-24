@@ -1,32 +1,32 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T08:11:59Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 25/87 done. Ledger: 1136 events.
+== LAB BRIEF 2026-12-24T08:28:05Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 25/87 done. Ledger: 1147 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
+  T3.3 [in_progress] baseline-engineer: Reference bounds for normalising scores
+  T4.1 [in_progress] llm-engineer: One logged client for every model provider
   T5.1 [in_progress] rl-engineer: Design memo for small-model RL fine-tuning
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T2.3a [review] test-engineer: Break storegym on purpose: the spec's mutation check (section 16 item 19)
-  T2.7b [in_progress] test-engineer: Test the long-exponent boundary in parse_reply (prof-rl T2.7a r2, test-engineer T2.7 r3)
+  T2.7b [review] test-engineer: Test the long-exponent boundary in parse_reply (prof-rl T2.7a r2, test-engineer T2.7 r3)
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
-  T3.3 baseline-engineer  Reference bounds for normalising scores
   T3.4 rl-engineer        PPO in one auditable file
-  T4.1 llm-engineer       One logged client for every model provider
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T08:06:46Z by lead):
-  T2.7 closed at 5369b66 (test-engineer r3 pass). D-0190 (sim-engineer) states that the wide fence indentation is intended and corrects the exponent trigger to Decimal's limits. T2.7a closed (prof-rl r2). T2.7b (exponent boundary test, test-engineer worktree) dispatched. T2.3a round 2 (L = 1 same-day-delivery break, test_qmax strict xfail under D-0188) is still running in test-engineer's worktree. T2.3e (P07 refusal) waits on the post-freeze amendment. Waiting on Hari: Q-027 (iCloud-synced repository) and the G1 signing batch (last hari event seq 701).
-  NEXT: When T2.3a round 2 returns, merge its test-only branch under D-0171 after checking src and the G1 documents, have run-operator restore the venv (uv sync --locked --no-editable) and run tests/sim and breaks_t23a.py from main, reopen T2.3a for resubmission, then prof-or round 2. When T2.7b returns, the same route with prof-rl. Build work beyond this waits on G1, the freeze, and T2.4.
-  RISKS: Several expected outcomes depend on merge order; merge one branch at a time and rerun against its fixed outcome. Hari's signatures are the only G1 blocker.
+Last handover (2026-12-24T08:25:31Z by test-engineer):
+  T2.7b submitted, now in review (prof-rl). On branch worktree-agent-ae1e6ba383e2ea1e2: tests at 251469a (3 new cases in tests/sim/test_text_reply.py and 5 breaks in breaks_t27a.py) and the expected outcome at c364f7b (docs/review_responses/T2.7b-expected.md). Checked only in scratch, in my worktree venv: 37 and 70 passed; tests/sim 369 passed, 12 xfailed; the breaks driver 88 of 88 caught, twice. The {19,} break turns both exponent tests red with InvalidOperation. D-0191 is recorded. Open: whether D-0191's refusal of non-space/tab whitespace before the closing backticks matches what sim-engineer intends.
+  NEXT: The lead merges the branch into main after R-20261224-081246-3c30b4 (breaks-t23a-r2) has finished. Then run-operator makes the three runs in T2.7b-expected.md, and prof-rl reviews.
+  RISKS: breaks_t23a.py and breaks_t23d.py collect all of tests/sim, so after this merge their counts change by 3 cases. The property test depends on Hypothesis's derandomized draws (lab profile, 40 examples).
 Reviews not yet passed:
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
   task:T2.3a prof-or: revise (docs/reviews/task-T2.3a__prof-or__r1.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde

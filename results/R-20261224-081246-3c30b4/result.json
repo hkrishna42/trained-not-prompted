@@ -1,0 +1,331 @@
+{
+ "metrics": {
+  "commit": "cfb34068b280c053c3102aac856d348bdf5ce4a5",
+  "src_tree": "8493afb728bf5cabeff6300c361916646470dde6",
+  "tests_sim_tree": "925f259827703f8b877c5be518c94b81df9d3157",
+  "code_status": [],
+  "base_today_failed": [
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[0]",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[1]",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[2]",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[3]",
+   "tests/sim/test_qmax.py::test_a_reset_into_such_a_world_is_refused_and_leaves_no_episode",
+   "tests/sim/test_qmax.py::test_capacity_above_q_max_cases_is_refused_and_at_q_max_it_loads",
+   "tests/sim/test_qmax.py::test_capacity_is_counted_in_cases_rounded_up",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[dev-dev-dev]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[shift-official-shift]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[test-official-test]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[train-dev-dev]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[variant-official-shift]"
+  ],
+  "base_today_summary": "12 failed, 366 passed in 127.37s (0:02:07)",
+  "base_fixed_failed": [],
+  "base_fixed_summary": "378 passed in 129.10s (0:02:09)",
+  "base_fixed_as_marked_failed": [
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[0]",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[1]",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[2]",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[3]",
+   "tests/sim/test_qmax.py::test_a_reset_into_such_a_world_is_refused_and_leaves_no_episode",
+   "tests/sim/test_qmax.py::test_capacity_above_q_max_cases_is_refused_and_at_q_max_it_loads",
+   "tests/sim/test_qmax.py::test_capacity_is_counted_in_cases_rounded_up",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[dev-dev-dev]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[shift-official-shift]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[test-official-test]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[train-dev-dev]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[variant-official-shift]"
+  ],
+  "base_fixed_as_marked_summary": "12 failed, 366 passed in 128.96s (0:02:08)",
+  "marked_fail_exactly_test_qmax_once_fixed": true,
+  "item19_breaks": 14,
+  "item19_caught": 14,
+  "item19_caught_by_a_t22_test": 12,
+  "item19_by_break": {
+   "write-off-a-day-late": {
+    "breaks": "selling a spoiled unit",
+    "caught": true,
+    "t22_red": [
+     "tests/sim/test_stock.py::test_fifo_picking_spoilage_and_ageing"
+    ],
+    "red": [
+     "tests/sim/test_shelf_life.py::test_a_two_day_item_is_written_off_on_its_second_day_and_never_sold_after",
+     "tests/sim/test_stock.py::test_fifo_picking_spoilage_and_ageing"
+    ]
+   },
+   "written-off-units-stay-on-hand": {
+    "breaks": "selling a spoiled unit",
+    "caught": true,
+    "t22_red": [
+     "tests/sim/test_accounting.py::test_episode_totals_satisfy_the_14_3_table",
+     "tests/sim/test_accounting.py::test_reward_cash_identity_and_profit_link_hold_every_day",
+     "tests/sim/test_stock.py::test_fifo_picking_spoilage_and_ageing",
+     "tests/sim/test_stock.py::test_units_are_conserved_every_day_and_over_the_episode"
+    ],
+    "red": [
+     "tests/sim/test_accounting.py::test_episode_totals_satisfy_the_14_3_table",
+     "tests/sim/test_accounting.py::test_reward_cash_identity_and_profit_link_hold_every_day",
+     "tests/sim/test_shelf_life.py::test_a_two_day_item_is_written_off_on_its_second_day_and_never_sold_after",
+     "tests/sim/test_stock.py::test_fifo_picking_spoilage_and_ageing",
+     "tests/sim/test_stock.py::test_units_are_conserved_every_day_and_over_the_episode"
+    ]
+   },
+   "holding-cost-zero": {
+    "breaks": "skipping holding cost",
+    "caught": true,
+    "t22_red": [
+     "tests/sim/test_accounting.py::test_every_cost_term_follows_section_7_at_true_values",
+     "tests/sim/test_accounting.py::test_holding_cost_is_charged_on_end_of_day_stock",
+     "tests/sim/test_accounting.py::test_reward_cash_identity_and_profit_link_hold_every_day",
+     "tests/sim/test_shift.py::test_variant_moves_book_and_true_together[P31]"
+    ],
+    "red": [
+     "tests/sim/test_accounting.py::test_every_cost_term_follows_section_7_at_true_values",
+     "tests/sim/test_accounting.py::test_holding_cost_is_charged_on_end_of_day_stock",
+     "tests/sim/test_accounting.py::test_reward_cash_identity_and_profit_link_hold_every_day",
+     "tests/sim/test_shift.py::test_variant_moves_book_and_true_together[P31]",
+     "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record[0.08]",
+     "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record[0.0]",
+     "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds"
+    ]
+   },
+   "holding-cost-not-in-reward": {
+    "breaks": "skipping holding cost",
+    "caught": true,
+    "t22_red": [
+     "tests/sim/test_accounting.py::test_episode_totals_satisfy_the_14_3_table",
+     "tests/sim/test_accounting.py::test_holding_cost_is_charged_on_end_of_day_stock",
+     "tests/sim/test_accounting.py::test_leftover_stock_is_worth_its_cost_at_default_v_T",
+     "tests/sim/test_accounting.py::test_reward_cash_identity_and_profit_link_hold_every_day"
+    ],
+    "red": [
+     "tests/sim/test_accounting.py::test_episode_totals_satisfy_the_14_3_table",
+     "tests/sim/test_accounting.py::test_holding_cost_is_charged_on_end_of_day_stock",
+     "tests/sim/test_accounting.py::test_leftover_stock_is_worth_its_cost_at_default_v_T",
+     "tests/sim/test_accounting.py::test_reward_cash_identity_and_profit_link_hold_every_day",
+     "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record[0.08]",
+     "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record[0.0]",
+     "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds"
+    ]
+   },
+   "holding-cost-not-in-cash": {
+    "breaks": "skipping holding cost",
+    "caught": true,
+    "t22_red": [
+     "tests/sim/test_accounting.py::test_episode_totals_satisfy_the_14_3_table",
+     "tests/sim/test_accounting.py::test_reward_cash_identity_and_profit_link_hold_every_day"
+    ],
+    "red": [
+     "tests/sim/test_accounting.py::test_episode_totals_satisfy_the_14_3_table",
+     "tests/sim/test_accounting.py::test_reward_cash_identity_and_profit_link_hold_every_day"
+    ]
+   },
+   "arrival-a-day-early": {
+    "breaks": "delivering a day early",
+    "caught": true,
+    "t22_red": [
+     "tests/sim/test_stock.py::test_arrivals_follow_the_true_lead_time",
+     "tests/sim/test_stock.py::test_fifo_picking_spoilage_and_ageing",
+     "tests/sim/test_stock.py::test_initial_state",
+     "tests/sim/test_stock.py::test_inventory_position_and_on_hand_never_exceed_capacity",
+     "tests/sim/test_stock.py::test_non_perishable_lead_times_one_to_seven_load_and_arrive",
+     "tests/sim/test_stock.py::test_units_are_conserved_every_day_and_over_the_episode"
+    ],
+    "red": [
+     "tests/sim/test_stock.py::test_arrivals_follow_the_true_lead_time",
+     "tests/sim/test_stock.py::test_fifo_picking_spoilage_and_ageing",
+     "tests/sim/test_stock.py::test_initial_state",
+     "tests/sim/test_stock.py::test_inventory_position_and_on_hand_never_exceed_capacity",
+     "tests/sim/test_stock.py::test_non_perishable_lead_times_one_to_seven_load_and_arrive",
+     "tests/sim/test_stock.py::test_units_are_conserved_every_day_and_over_the_episode"
+    ]
+   },
+   "same-day-delivery-at-lead-time-1": {
+    "breaks": "delivering a day early",
+    "caught": true,
+    "t22_red": [
+     "tests/sim/test_stock.py::test_arrivals_follow_the_true_lead_time",
+     "tests/sim/test_stock.py::test_fifo_picking_spoilage_and_ageing",
+     "tests/sim/test_stock.py::test_non_perishable_lead_times_one_to_seven_load_and_arrive",
+     "tests/sim/test_stock.py::test_sales_are_censored_demand",
+     "tests/sim/test_stock.py::test_soldout_flag",
+     "tests/sim/test_stock.py::test_units_are_conserved_every_day_and_over_the_episode"
+    ],
+    "red": [
+     "tests/sim/test_shelf_life.py::test_a_two_day_item_is_written_off_on_its_second_day_and_never_sold_after",
+     "tests/sim/test_stock.py::test_arrivals_follow_the_true_lead_time",
+     "tests/sim/test_stock.py::test_fifo_picking_spoilage_and_ageing",
+     "tests/sim/test_stock.py::test_non_perishable_lead_times_one_to_seven_load_and_arrive",
+     "tests/sim/test_stock.py::test_sales_are_censored_demand",
+     "tests/sim/test_stock.py::test_soldout_flag",
+     "tests/sim/test_stock.py::test_units_are_conserved_every_day_and_over_the_episode",
+     "tests/sim/test_text_labels.py::test_on_hand_cells_are_units_by_age_with_age_0_on_arrival"
+    ]
+   },
+   "lead-time-shift-ignored": {
+    "breaks": "delivering a day early",
+    "caught": true,
+    "t22_red": [
+     "tests/sim/test_api.py::test_model_channel_holds_the_true_values_and_nothing_realised[shift11]",
+     "tests/sim/test_api.py::test_model_channel_holds_the_true_values_and_nothing_realised[shift1]",
+     "tests/sim/test_api.py::test_model_channel_holds_the_true_values_and_nothing_realised[shift2]",
+     "tests/sim/test_shift.py::test_loader_refuses_a_world_that_exceeds_the_pipeline_shape",
+     "tests/sim/test_stock.py::test_arrivals_follow_the_true_lead_time",
+     "tests/sim/test_stock.py::test_initial_state",
+     "tests/sim/test_stock.py::test_units_are_conserved_every_day_and_over_the_episode"
+    ],
+    "red": [
+     "tests/sim/test_api.py::test_model_channel_holds_the_true_values_and_nothing_realised[shift11]",
+     "tests/sim/test_api.py::test_model_channel_holds_the_true_values_and_nothing_realised[shift1]",
+     "tests/sim/test_api.py::test_model_channel_holds_the_true_values_and_nothing_realised[shift2]",
+     "tests/sim/test_loader.py::test_loader_refuses[W below the true lead time under d_L]",
+     "tests/sim/test_shift.py::test_loader_refuses_a_world_that_exceeds_the_pipeline_shape",
+     "tests/sim/test_stock.py::test_arrivals_follow_the_true_lead_time",
+     "tests/sim/test_stock.py::test_initial_state",
+     "tests/sim/test_stock.py::test_units_are_conserved_every_day_and_over_the_episode"
+    ]
+   },
+   "leftover-worth-zero": {
+    "breaks": "valuing leftover stock at zero",
+    "caught": true,
+    "t22_red": [
+     "tests/sim/test_accounting.py::test_every_cost_term_follows_section_7_at_true_values",
+     "tests/sim/test_accounting.py::test_leftover_stock_is_worth_its_cost_at_default_v_T",
+     "tests/sim/test_accounting.py::test_reward_cash_identity_and_profit_link_hold_every_day",
+     "tests/sim/test_no_peek.py::test_the_episode_length_does_not_reach_observations"
+    ],
+    "red": [
+     "tests/sim/test_accounting.py::test_every_cost_term_follows_section_7_at_true_values",
+     "tests/sim/test_accounting.py::test_leftover_stock_is_worth_its_cost_at_default_v_T",
+     "tests/sim/test_accounting.py::test_reward_cash_identity_and_profit_link_hold_every_day",
+     "tests/sim/test_no_peek.py::test_the_episode_length_does_not_reach_observations",
+     "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record[0.08]",
+     "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record[0.0]",
+     "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+     "tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[v_T]"
+    ]
+   },
+   "leftover-worth-zero-in-reward": {
+    "breaks": "valuing leftover stock at zero",
+    "caught": true,
+    "t22_red": [
+     "tests/sim/test_accounting.py::test_episode_totals_satisfy_the_14_3_table",
+     "tests/sim/test_accounting.py::test_leftover_stock_is_worth_its_cost_at_default_v_T",
+     "tests/sim/test_accounting.py::test_reward_cash_identity_and_profit_link_hold_every_day",
+     "tests/sim/test_no_peek.py::test_the_episode_length_does_not_reach_observations"
+    ],
+    "red": [
+     "tests/sim/test_accounting.py::test_episode_totals_satisfy_the_14_3_table",
+     "tests/sim/test_accounting.py::test_leftover_stock_is_worth_its_cost_at_default_v_T",
+     "tests/sim/test_accounting.py::test_reward_cash_identity_and_profit_link_hold_every_day",
+     "tests/sim/test_no_peek.py::test_the_episode_length_does_not_reach_observations",
+     "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record[0.08]",
+     "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record[0.0]",
+     "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+     "tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[v_T]"
+    ]
+   },
+   "lift-cap-ignored-in-demand": {
+    "breaks": "ignoring the lift cap",
+    "caught": true,
+    "t22_red": [
+     "tests/sim/test_demand.py::test_demand_draws_follow_the_count_family_and_static_profit[0]",
+     "tests/sim/test_demand.py::test_demand_is_the_inverse_cdf_at_the_hindsight_shocks"
+    ],
+    "red": [
+     "tests/sim/test_demand.py::test_demand_draws_follow_the_count_family_and_static_profit[0]",
+     "tests/sim/test_demand.py::test_demand_is_the_inverse_cdf_at_the_hindsight_shocks"
+    ]
+   },
+   "lift-cap-ignored-in-static-profit": {
+    "breaks": "ignoring the lift cap",
+    "caught": true,
+    "t22_red": [
+     "tests/sim/test_demand.py::test_demand_draws_follow_the_count_family_and_static_profit[0]",
+     "tests/sim/test_demand.py::test_lift_cap_binds_below_list",
+     "tests/sim/test_demand.py::test_static_profit_follows_its_definition[0.0-None]",
+     "tests/sim/test_demand.py::test_static_profit_follows_its_definition[0.0-shift1]",
+     "tests/sim/test_demand.py::test_static_profit_follows_its_definition[0.0-shift2]",
+     "tests/sim/test_demand.py::test_static_profit_follows_its_definition[0.0-shift3]",
+     "tests/sim/test_demand.py::test_static_profit_follows_its_definition[0.3-None]",
+     "tests/sim/test_demand.py::test_static_profit_follows_its_definition[0.3-shift1]",
+     "tests/sim/test_demand.py::test_static_profit_follows_its_definition[0.3-shift2]",
+     "tests/sim/test_demand.py::test_static_profit_follows_its_definition[0.3-shift3]"
+    ],
+    "red": [
+     "tests/sim/test_demand.py::test_demand_draws_follow_the_count_family_and_static_profit[0]",
+     "tests/sim/test_demand.py::test_lift_cap_binds_below_list",
+     "tests/sim/test_demand.py::test_static_profit_follows_its_definition[0.0-None]",
+     "tests/sim/test_demand.py::test_static_profit_follows_its_definition[0.0-shift1]",
+     "tests/sim/test_demand.py::test_static_profit_follows_its_definition[0.0-shift2]",
+     "tests/sim/test_demand.py::test_static_profit_follows_its_definition[0.0-shift3]",
+     "tests/sim/test_demand.py::test_static_profit_follows_its_definition[0.3-None]",
+     "tests/sim/test_demand.py::test_static_profit_follows_its_definition[0.3-shift1]",
+     "tests/sim/test_demand.py::test_static_profit_follows_its_definition[0.3-shift2]",
+     "tests/sim/test_demand.py::test_static_profit_follows_its_definition[0.3-shift3]"
+    ]
+   },
+   "edge-r-accepted": {
+    "breaks": "drawing r for an edge SKU",
+    "caught": true,
+    "t22_red": [],
+    "red": [
+     "tests/sim/test_loader.py::test_loader_refuses[edge_elastic with r other than 1]",
+     "tests/sim/test_loader.py::test_loader_refuses[edge_inelastic with r other than 1]",
+     "tests/sim/test_loader.py::test_loader_refuses[wrong_sign with r other than 1]"
+    ]
+   },
+   "wrong-sign-r-accepted": {
+    "breaks": "drawing r for an edge SKU",
+    "caught": true,
+    "t22_red": [],
+    "red": [
+     "tests/sim/test_loader.py::test_loader_refuses[wrong_sign with r other than 1]"
+    ]
+   }
+  },
+  "breaks": 23,
+  "caught": 23,
+  "not_caught": [],
+  "named_not_red": {},
+  "new_cases": [
+   "tests/sim/test_qmax.py::test_capacity_above_q_max_cases_is_refused_and_at_q_max_it_loads",
+   "tests/sim/test_qmax.py::test_capacity_is_counted_in_cases_rounded_up",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[0]",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[1]",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[2]",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[3]",
+   "tests/sim/test_qmax.py::test_a_reset_into_such_a_world_is_refused_and_leaves_no_episode",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[train-dev-dev]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[dev-dev-dev]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[test-official-test]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[shift-official-shift]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[variant-official-shift]",
+   "tests/sim/test_regime_rule.py::test_the_store_enforces_the_rule_its_field_shows",
+   "tests/sim/test_regime_rule.py::test_field_and_rule_agree_across_resets_that_switch_the_world",
+   "tests/sim/test_shelf_life.py::test_a_two_day_item_is_written_off_on_its_second_day_and_never_sold_after"
+  ],
+  "new_cases_failing_on_today": [
+   "tests/sim/test_qmax.py::test_capacity_above_q_max_cases_is_refused_and_at_q_max_it_loads",
+   "tests/sim/test_qmax.py::test_capacity_is_counted_in_cases_rounded_up",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[0]",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[1]",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[2]",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[3]",
+   "tests/sim/test_qmax.py::test_a_reset_into_such_a_world_is_refused_and_leaves_no_episode",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[train-dev-dev]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[dev-dev-dev]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[test-official-test]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[shift-official-shift]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[variant-official-shift]"
+  ],
+  "new_cases_shown_by_no_break": [],
+  "new_breaks_caught_by_no_older_test": [
+   "qmax-check-uses-floor",
+   "qmax-check-reads-n_min-only",
+   "qmax-check-skips-sealed-worlds",
+   "qmax-check-skips-a-world-switch",
+   "qmax-refusal-leaves-the-episode",
+   "rule-kept-from-the-first-world"
+  ]
+ }
+}

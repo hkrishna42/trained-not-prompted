@@ -1,0 +1,25 @@
+N=50: Qwen/Qwen3-4B-Instruct-2507 prompt 24548, Qwen/Qwen3.5-4B prompt 24729, Qwen/Qwen3-0.6B prompt 24552
+N=20: Qwen/Qwen3-4B-Instruct-2507 prompt 10345, Qwen/Qwen3.5-4B prompt 10436, Qwen/Qwen3-0.6B prompt 10349
+N=10: Qwen/Qwen3-4B-Instruct-2507 prompt 5715, Qwen/Qwen3.5-4B prompt 5776, Qwen/Qwen3-0.6B prompt 5719
+N=5: Qwen/Qwen3-4B-Instruct-2507 prompt 3336, Qwen/Qwen3.5-4B prompt 3382, Qwen/Qwen3-0.6B prompt 3340
+{
+ "rules_tokens_wrapper": 798,
+ "Qwen3_4B_Instruct_2507_prompt_N50_max": 24932,
+ "Qwen3_4B_Instruct_2507_prompt_N50_mean": 24547.855555555554,
+ "Qwen3_4B_Instruct_2507_prompt_N5_mean": 3335.6428571428573,
+ "Qwen3_4B_Instruct_2507_obs_ratio_to_wrapper_N50": 1.0836789799771278,
+ "Qwen3_4B_Instruct_2507_rules_ratio_to_wrapper": 0.9862155388471178,
+ "Qwen3_4B_Instruct_2507_reply_N50_mean": 1023.8833333333333,
+ "Qwen3_5_4B_prompt_N50_max": 25113,
+ "Qwen3_5_4B_prompt_N50_mean": 24728.855555555554,
+ "Qwen3_5_4B_prompt_N5_mean": 3381.6428571428573,
+ "Qwen3_5_4B_obs_ratio_to_wrapper_N50": 1.0906607844414773,
+ "Qwen3_5_4B_rules_ratio_to_wrapper": 1.018796992481203,
+ "Qwen3_5_4B_reply_N50_mean": 1023.8833333333333,
+ "Qwen3_0_6B_prompt_N50_max": 24936,
+ "Qwen3_0_6B_prompt_N50_mean": 24551.855555555554,
+ "Qwen3_0_6B_prompt_N5_mean": 3339.6428571428573,
+ "Qwen3_0_6B_obs_ratio_to_wrapper_N50": 1.0836789799771278,
+ "Qwen3_0_6B_rules_ratio_to_wrapper": 0.9862155388471178,
+ "Qwen3_0_6B_reply_N50_mean": 1023.8833333333333
+}
