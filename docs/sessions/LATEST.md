@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T04:57:36Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 20/83 done. Ledger: 880 events.
+== LAB BRIEF 2026-12-24T04:58:49Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 20/83 done. Ledger: 881 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -18,16 +18,16 @@ Ready to start (dependencies met):
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3a test-engineer      Break storegym on purpose: the spec's mutation check (section 16 item 19)
-Last handover (2026-12-24T04:51:58Z by protocol-author):
-  G1 round 8 answered in protocol v1.6.3 (sha256 7cb59764...); env_spec unchanged at 1.3.5 (7293afbc...). Response docs/review_responses/G1-round8-protocol.md. D-0170 (supersedes D-0168 in the wording 'never from data' only): one evaluator at dev checkpoint k (C_run and x_train up to k, the normaliser at k), the same in both cross-check implementations; rarely-varied inputs disclosed and covered by clip_input_days (a clip required where the normaliser divides by an estimated spread), reported with the untrained share and beside C2.1; a structural scale listed per field. Minors: S8 check, seed labels, the scope of the term widened, outputs-in-C wording, env_spec 6 and 8 cited, register row, 13.
-  NEXT: The lead names this commit with both full hashes and sends the diff b63b727..this commit to the board as round 9. Briefs: T3.4 (checkpoint evaluator for both implementations, listed scales, clip_input_days, required clip, tests) and T2.8 (runner field).
-  RISKS: Requiring a clip where the normaliser divides by an estimated spread constrains attempt 0 slightly. The clip-input count measures the artefact's frequency, not its size.
+Last handover (2026-12-24T04:58:49Z by lead):
+  G1 round 9 on 0584c85 (protocol v1.6.3 sha256 7cb59764, env_spec 1.3.5 sha256 7293afbc): prof-stats and prof-or pass. prof-advisor revise: the clip sentence names inputs that the record does not hold, and a daily yes or no count may saturate, so it needs a finer unit by field, the dev share as reference and the wording counts. prof-rl revise: every attempt's normaliser must clip, and T3.6 confirms it. integrity-auditor r9 is running. T2.3b: prof-or r1 revise (runs from main missing). D-0171 lets the test-only branch merge before review and binds T2.7 to the 15 summary tests. test-engineer is tightening the break driver's coverage count on the branch before the merge. T2.8 is blocked on T2.6.
+  NEXT: When integrity-auditor r9 files, send prof-advisor M1 and M2, prof-rl's major and all round-9 minors to protocol-author in one batch, name the new commit under review, and run round 10. When test-engineer reports the break-driver fix, merge the T2.3b branch (D-0171), have run-operator make runs 1 to 3 from main, check them against docs/review_responses/T2.3b-fail-first.md, reopen T2.3b for resubmi
+  RISKS: The clip count may keep drawing rounds; consider asking prof-advisor whether one more change can close it. Every document change voids all passes. Hari's signatures are the critical path. Q-012 and Q-026 still affect run provenance.
 Reviews not yet passed:
-  task:T2.3b prof-or: revise (docs/reviews/task-T2.3b__prof-or__r1.md)
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r9.md)
   gate:G1 prof-advisor: revise (docs/reviews/gate-G1__prof-advisor__r9.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r8.md)
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
+  task:T2.3b prof-or: revise (docs/reviews/task-T2.3b__prof-or__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
