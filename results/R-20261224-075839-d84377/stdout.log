@@ -1,0 +1,20 @@
+/private/tmp/claude-501/s/266707906230/scratchpad/t27r3/main/.venv/lib/python3.12/site-packages/storegym/__init__.py
+
+tests/sim/test_qmax.py:169: AssertionError
+=========================== short test summary info ============================
+FAILED tests/sim/test_qmax.py::test_capacity_above_q_max_cases_is_refused_and_at_q_max_it_loads
+FAILED tests/sim/test_qmax.py::test_capacity_is_counted_in_cases_rounded_up
+FAILED tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[0]
+FAILED tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[1]
+FAILED tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[2]
+FAILED tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[3]
+FAILED tests/sim/test_qmax.py::test_a_reset_into_such_a_world_is_refused_and_leaves_no_episode
+FAILED tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[train-dev-dev]
+FAILED tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[dev-dev-dev]
+FAILED tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[test-official-test]
+FAILED tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[shift-official-shift]
+FAILED tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[variant-official-shift]
+12 failed, 365 passed in 116.05s (0:01:56)
+--- deep profile, four text files
+...................................................................      [100%]
+67 passed in 15.77s

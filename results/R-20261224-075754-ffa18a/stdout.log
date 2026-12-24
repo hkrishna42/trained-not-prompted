@@ -1,0 +1,18 @@
+{
+ "opening indented 3 spaces (CommonMark: a fence)": {
+  "fence_matched": true,
+  "parsed": true
+ },
+ "opening indented 4 spaces (CommonMark: indented code, not a fence)": {
+  "fence_matched": true,
+  "parsed": true
+ },
+ "opening indented by a tab (CommonMark: indented code)": {
+  "fence_matched": true,
+  "parsed": true
+ },
+ "closing indented 8 spaces (CommonMark: not a closing fence, so unclosed)": {
+  "fence_matched": true,
+  "parsed": true
+ }
+}

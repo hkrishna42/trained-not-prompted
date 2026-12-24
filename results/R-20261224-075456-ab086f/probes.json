@@ -1,0 +1,565 @@
+{
+ "q_max": 1000000000,
+ "grid_cents_S01": [
+  125,
+  149,
+  174,
+  199,
+  224,
+  249,
+  274,
+  299
+ ],
+ "decimal": {
+  "InvalidOperation_is_ValueError": false,
+  "MAX_EMAX": 999999999999999999,
+  "1e99999999999999999": "ok adjusted=99999999999999999",
+  "15e99999999999999999": "ok adjusted=100000000000000000",
+  "1e999999999999999999": "ok adjusted=999999999999999999",
+  "1.5e999999999999999999": "ok adjusted=999999999999999999",
+  "15e999999999999999999": "raises InvalidOperation",
+  "1e-999999999999999999": "ok adjusted=-999999999999999999",
+  "0.1e-999999999999999999": "ok adjusted=-1000000000000000000",
+  "1e1000000000000000000": "raises InvalidOperation",
+  "1e0000000000...(1000003 chars)": "ok adjusted=5",
+  "1e0000000000...(1000002 chars)": "ok adjusted=0"
+ },
+ "probes": {
+  "order 15e<18 nines>": {
+   "parsed": true,
+   "price": [
+    4,
+    5,
+    6
+   ],
+   "order": [
+    1,
+    2,
+    1000000000
+   ],
+   "price_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_set_down": [
+    false,
+    false,
+    true
+   ],
+   "s": 0.0002
+  },
+  "order 1e<18 nines>": {
+   "parsed": true,
+   "price": [
+    4,
+    5,
+    6
+   ],
+   "order": [
+    1,
+    2,
+    1000000000
+   ],
+   "price_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_set_down": [
+    false,
+    false,
+    true
+   ],
+   "s": 0.0001
+  },
+  "order 1e<17 nines>": {
+   "parsed": true,
+   "price": [
+    4,
+    5,
+    6
+   ],
+   "order": [
+    1,
+    2,
+    1000000000
+   ],
+   "price_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_set_down": [
+    false,
+    false,
+    true
+   ],
+   "s": 0.0
+  },
+  "order 15e<17 nines>": {
+   "parsed": true,
+   "price": [
+    4,
+    5,
+    6
+   ],
+   "order": [
+    1,
+    2,
+    1000000000
+   ],
+   "price_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_set_down": [
+    false,
+    false,
+    true
+   ],
+   "s": 0.0
+  },
+  "order -15e-<18 nines>": {
+   "parsed": true,
+   "price": [
+    4,
+    5,
+    2
+   ],
+   "order": [
+    1,
+    2,
+    0
+   ],
+   "price_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_unusable": [
+    false,
+    false,
+    true
+   ],
+   "order_set_down": [
+    false,
+    false,
+    false
+   ],
+   "s": 0.0
+  },
+  "order 0.1e-<18 nines>": {
+   "parsed": true,
+   "price": [
+    4,
+    5,
+    2
+   ],
+   "order": [
+    1,
+    2,
+    0
+   ],
+   "price_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_unusable": [
+    false,
+    false,
+    true
+   ],
+   "order_set_down": [
+    false,
+    false,
+    false
+   ],
+   "s": 0.0
+  },
+  "order 3e<10**6 zeros>1": {
+   "parsed": true,
+   "price": [
+    4,
+    5,
+    6
+   ],
+   "order": [
+    1,
+    2,
+    30
+   ],
+   "price_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_set_down": [
+    false,
+    false,
+    false
+   ],
+   "s": 0.0093
+  },
+  "order 1<10**6 zeros>e-1000000": {
+   "parsed": true,
+   "price": [
+    4,
+    5,
+    6
+   ],
+   "order": [
+    1,
+    2,
+    1
+   ],
+   "price_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_set_down": [
+    false,
+    false,
+    false
+   ],
+   "s": 0.0089
+  },
+  "order 1<10**6 ones>e-999999 (not whole)": {
+   "parsed": true,
+   "price": [
+    4,
+    5,
+    2
+   ],
+   "order": [
+    1,
+    2,
+    0
+   ],
+   "price_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_unusable": [
+    false,
+    false,
+    true
+   ],
+   "order_set_down": [
+    false,
+    false,
+    false
+   ],
+   "s": 0.0089
+  },
+  "order 0.0e+<17 nines>": {
+   "parsed": true,
+   "price": [
+    4,
+    5,
+    6
+   ],
+   "order": [
+    1,
+    2,
+    0
+   ],
+   "price_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_set_down": [
+    false,
+    false,
+    false
+   ],
+   "s": 0.0001
+  },
+  "order -0": {
+   "parsed": true,
+   "price": [
+    4,
+    5,
+    6
+   ],
+   "order": [
+    1,
+    2,
+    0
+   ],
+   "price_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_set_down": [
+    false,
+    false,
+    false
+   ],
+   "s": 0.0
+  },
+  "price -0": {
+   "parsed": true,
+   "price": [
+    3,
+    5,
+    6
+   ],
+   "order": [
+    0,
+    2,
+    3
+   ],
+   "price_unusable": [
+    true,
+    false,
+    false
+   ],
+   "order_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_set_down": [
+    false,
+    false,
+    false
+   ],
+   "s": 0.0
+  },
+  "ignored S99 order 1e<19 nines> and top-level x 1e-<19 nines>": {
+   "parsed": true,
+   "price": [
+    4,
+    5,
+    6
+   ],
+   "order": [
+    1,
+    2,
+    3
+   ],
+   "price_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_set_down": [
+    false,
+    false,
+    false
+   ],
+   "s": 0.0
+  },
+  "notes as 1e<19 nines>": {
+   "parsed": true,
+   "price": [
+    4,
+    5,
+    6
+   ],
+   "order": [
+    1,
+    2,
+    3
+   ],
+   "price_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_set_down": [
+    false,
+    false,
+    false
+   ],
+   "s": 0.0
+  },
+  "fenced, 15e<18 nines> order, CR line ends": {
+   "parsed": true,
+   "price": [
+    4,
+    5,
+    6
+   ],
+   "order": [
+    1,
+    2,
+    1000000000
+   ],
+   "price_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_unusable": [
+    false,
+    false,
+    false
+   ],
+   "order_set_down": [
+    false,
+    false,
+    true
+   ],
+   "s": 0.0
+  },
+  "fence: ``` then 10**6 blanks, no newline": {
+   "matched": false,
+   "s": 0.01
+  },
+  "fence: 10**6 newlines": {
+   "matched": false,
+   "s": 0.0019
+  },
+  "fence: ```\\n then 2*10**5 '\\n``` x'": {
+   "matched": false,
+   "s": 0.0172
+  },
+  "fence: ```\\n then 1000 x ('\\n```' + 1000 blanks + 'x')": {
+   "matched": false,
+   "s": 0.0128
+  }
+ },
+ "oracle_fixed": {
+  "cases": 3048,
+  "disagreements": 0,
+  "first": [],
+  "seconds": 0.3
+ },
+ "oracle_threshold_19": {
+  "cases": 3048,
+  "disagreements": 48,
+  "first": [
+   {
+    "num": "836E000000000000000000000000000000999999999999999999",
+    "len": 52,
+    "as": "order",
+    "got": "InvalidOperation: [<class 'decimal.InvalidOperation'>]"
+   },
+   {
+    "num": "836E000000000000000000000000000000999999999999999999",
+    "len": 52,
+    "as": "price",
+    "got": "InvalidOperation: [<class 'decimal.InvalidOperation'>]"
+   },
+   {
+    "num": "51108438319430789943371312.30E0999999999999999999",
+    "len": 49,
+    "as": "order",
+    "got": "InvalidOperation: [<class 'decimal.InvalidOperation'>]"
+   },
+   {
+    "num": "51108438319430789943371312.30E0999999999999999999",
+    "len": 49,
+    "as": "price",
+    "got": "InvalidOperation: [<class 'decimal.InvalidOperation'>]"
+   },
+   {
+    "num": "676096e999999999999999999",
+    "len": 25,
+    "as": "order",
+    "got": "InvalidOperation: [<class 'decimal.InvalidOperation'>]"
+   },
+   {
+    "num": "676096e999999999999999999",
+    "len": 25,
+    "as": "price",
+    "got": "InvalidOperation: [<class 'decimal.InvalidOperation'>]"
+   },
+   {
+    "num": "46248055905715304400271135.148e+0999999999999999999",
+    "len": 51,
+    "as": "order",
+    "got": "InvalidOperation: [<class 'decimal.InvalidOperation'>]"
+   },
+   {
+    "num": "46248055905715304400271135.148e+0999999999999999999",
+    "len": 51,
+    "as": "price",
+    "got": "InvalidOperation: [<class 'decimal.InvalidOperation'>]"
+   },
+   {
+    "num": "-157224.441e0999999999999999999",
+    "len": 31,
+    "as": "order",
+    "got": "InvalidOperation: [<class 'decimal.InvalidOperation'>]"
+   },
+   {
+    "num": "-157224.441e0999999999999999999",
+    "len": 31,
+    "as": "price",
+    "got": "InvalidOperation: [<class 'decimal.InvalidOperation'>]"
+   },
+   {
+    "num": "-69640043091895385135343528.194e0000000000000000000000000000",
+    "len": 80,
+    "as": "order",
+    "got": "InvalidOperation: [<class 'decimal.InvalidOperation'>]"
+   },
+   {
+    "num": "-69640043091895385135343528.194e0000000000000000000000000000",
+    "len": 80,
+    "as": "price",
+    "got": "InvalidOperation: [<class 'decimal.InvalidOperation'>]"
+   }
+  ],
+  "seconds": 0.3
+ }
+}

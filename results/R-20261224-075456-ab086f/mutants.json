@@ -1,0 +1,108 @@
+[
+ {
+  "name": "base",
+  "summary": "67 passed in 4.65s",
+  "failed": [],
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/t27r3_tjb4c_hq/base/src/storegym/__init__.py"
+ },
+ {
+  "name": "exponent-threshold-19-digits",
+  "caught": false,
+  "summary": "67 passed in 4.14s",
+  "red": [],
+  "messages": {}
+ },
+ {
+  "name": "exponent-threshold-17-digits (equivalent)",
+  "caught": false,
+  "summary": "67 passed in 3.87s",
+  "red": [],
+  "messages": {}
+ },
+ {
+  "name": "exponent-written-as-10**16 (equivalent)",
+  "caught": false,
+  "summary": "67 passed in 3.80s",
+  "red": [],
+  "messages": {}
+ },
+ {
+  "name": "exponent-written-as-10**18",
+  "caught": true,
+  "summary": "1 failed, 66 passed in 3.89s",
+  "red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "decimal.InvalidOperation: [<class 'decimal.InvalidOperation'>]"
+  }
+ },
+ {
+  "name": "parse-float-plain-decimal",
+  "caught": true,
+  "summary": "1 failed, 66 passed in 3.89s",
+  "red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "decimal.InvalidOperation: [<class 'decimal.InvalidOperation'>]"
+  }
+ },
+ {
+  "name": "decimal-error-is-a-whole-day-fallback (D-0185 option b)",
+  "caught": true,
+  "summary": "1 failed, 66 passed in 3.86s",
+  "red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "AssertionError: 1e99999999999999"
+  }
+ },
+ {
+  "name": "exponent-sign-plus-only",
+  "caught": true,
+  "summary": "1 failed, 66 passed in 3.78s",
+  "red": [
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_number_whose_exponent_has_any_number_of_digits_is_read": "decimal.InvalidOperation: [<class 'decimal.InvalidOperation'>]"
+  }
+ },
+ {
+  "name": "closing-line-end-lf-only",
+  "caught": true,
+  "summary": "1 failed, 66 passed in 3.54s",
+  "red": [
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read": "AssertionError: '```json\\r{\"sk'"
+  }
+ },
+ {
+  "name": "opening-line-end-lf-or-crlf",
+  "caught": true,
+  "summary": "1 failed, 66 passed in 4.03s",
+  "red": [
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read": "AssertionError: '```json\\r{\"sk'"
+  }
+ },
+ {
+  "name": "closing-indent-not-ignored",
+  "caught": true,
+  "summary": "2 failed, 65 passed in 3.89s",
+  "red": [
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read",
+   "tests/sim/test_text_reply.py::test_one_json_object_inside_one_code_fence_is_read"
+  ],
+  "messages": {
+   "tests/sim/test_text_reply.py::test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read": "AssertionError: '```Json  \\r\\n{'",
+   "tests/sim/test_text_reply.py::test_one_json_object_inside_one_code_fence_is_read": "AssertionError:    ```"
+  }
+ }
+]

@@ -1,0 +1,60 @@
+{
+ "metrics": {
+  "text_py": "/private/tmp/claude-501/s/266707906230/scratchpad/t27r3/main/.venv/lib/python3.12/site-packages/storegym/text.py",
+  "q_max": 1000000000,
+  "oracle_fixed": {
+   "cases": 3048,
+   "disagreements": 0
+  },
+  "oracle_threshold_19": {
+   "cases": 3048,
+   "disagreements": 48
+  },
+  "probes_raised": [],
+  "probes_slowest_s": 0.0172,
+  "base_summary": "67 passed in 4.65s",
+  "base_failed": [],
+  "mutants": {
+   "exponent-threshold-19-digits": {
+    "caught": false,
+    "red": 0
+   },
+   "exponent-threshold-17-digits (equivalent)": {
+    "caught": false,
+    "red": 0
+   },
+   "exponent-written-as-10**16 (equivalent)": {
+    "caught": false,
+    "red": 0
+   },
+   "exponent-written-as-10**18": {
+    "caught": true,
+    "red": 1
+   },
+   "parse-float-plain-decimal": {
+    "caught": true,
+    "red": 1
+   },
+   "decimal-error-is-a-whole-day-fallback (D-0185 option b)": {
+    "caught": true,
+    "red": 1
+   },
+   "exponent-sign-plus-only": {
+    "caught": true,
+    "red": 1
+   },
+   "closing-line-end-lf-only": {
+    "caught": true,
+    "red": 1
+   },
+   "opening-line-end-lf-or-crlf": {
+    "caught": true,
+    "red": 1
+   },
+   "closing-indent-not-ignored": {
+    "caught": true,
+    "red": 2
+   }
+  }
+ }
+}
