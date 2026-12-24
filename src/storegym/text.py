@@ -39,12 +39,17 @@ true value, demand coefficient, episode length or identity (14.2; protocol 9.2).
 
 Replies: parse_reply(reply, obs, action_space) -> (action, report) (14.2, D-0034, D-0180).
   form      one JSON object, alone or inside one Markdown code fence:
-            {"skus": {"S01": {"price": ..., "order": ...}, ...}, "notes": "..."}. A price or an order is a
-            JSON number or a string holding a decimal numeral, read exactly (Decimal, compared, never
-            rounded). A reply that is not such an object, has no skus object, or repeats a key in any
-            object cannot be parsed as a whole: parsed is False, every SKU gets the fallback with every
-            field marked unusable, and protocol 9.4 counts the day as fallback_days_parse. Labels outside
-            S01..S<N>, and other keys, are ignored; notes is returned if it is a string, else "".
+            {"skus": {"S01": {"price": ..., "order": ...}, ...}, "notes": "..."}. The fence is RULES' ```: a
+            line of three backticks and an info string with no backtick (any tag, in any case, or none;
+            CommonMark 0.31.2, 4.5), the object, and a line of three backticks; blank space around the
+            fence lines is ignored, and a line ends in LF, CR LF or CR (CommonMark 2.1). A tilde fence, a
+            longer run of backticks, an unclosed fence or text outside the fence is not that form (D-0184 (1),
+            D-0185). A price or an order is a JSON number of any length or a string holding a decimal
+            numeral, read exactly (Decimal, compared, never rounded; D-0184 (3), D-0185). A reply that is
+            not such an object, has no skus object, or repeats a key in any object cannot be parsed as a
+            whole: parsed is False, every SKU gets the fallback with every field marked unusable, and
+            protocol 9.4 counts the day as fallback_days_parse. Labels outside S01..S<N>, and other keys,
+            are ignored; notes is returned if it is a string, else "".
   price     must equal one of the SKU's eight grid prices to the cent. A level outside the allowed range
             is passed on for section 6 to clip. At a list price of 0.09 or less adjacent levels can share
             a price; the parser takes the level nearest list (5), which is unique, and inside the allowed
@@ -236,14 +241,22 @@ Your reply is one JSON object and nothing else, or that object inside one ``` co
 
 
 # ------------------------------------------------------------------ replies (14.2, D-0034, D-0180)
-FENCE = re.compile(r"\s*```(?:json)?[ \t]*\n(.*)\n[ \t]*```\s*", re.DOTALL)
+FENCE = re.compile(r"\s*```[^`\r\n]*(?:\r\n?|\n)(.*)(?:\r\n?|\n)[ \t]*```\s*", re.DOTALL)
 NUMERAL = re.compile(r"-?[0-9]+(?:\.[0-9]+)?")
+EXPONENT = re.compile(r"[eE]([-+]?)0*+[0-9]{18,}")  # beyond Decimal's exponent range (MAX_EMAX ~ 10**18)
 
 
 def _object(pairs):
     if len({k for k, _ in pairs}) < len(pairs):
         raise ValueError("a key is repeated (D-0180)")
     return dict(pairs)
+
+
+def _number(text):
+    """json's parse_int and parse_float: a JSON number of any length as an exact Decimal. An exponent of 18 or
+    more digits is written as 10**17, which keeps all the parser asks: zero stays zero, any other number stays
+    whole and above every order and price, or not whole and below a cent, with its sign."""
+    return Decimal(EXPONENT.sub(r"E\g<1>" + str(10**17), text))
 
 
 def _decimal(v):
@@ -272,7 +285,7 @@ def parse_reply(reply, obs, action_space) -> tuple[dict, dict]:
               "order_set_down": np.zeros(n, dtype=bool)}
     fenced = FENCE.fullmatch(reply) if isinstance(reply, str) else None
     try:
-        msg = json.loads(fenced[1] if fenced else reply, parse_float=Decimal, object_pairs_hook=_object)
+        msg = json.loads(fenced[1] if fenced else reply, parse_float=_number, parse_int=_number, object_pairs_hook=_object)
     except (TypeError, ValueError, RecursionError):
         return action, report
     if not isinstance(msg, dict) or not isinstance(msg.get("skus"), dict):
