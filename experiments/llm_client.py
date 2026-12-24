@@ -1,7 +1,7 @@
 """The logged model client (T4.1): one code path for every model, through OpenRouter's chat completions
-(D-0015; protocol 9.1, 9.4, 9.6, 10.5). Decisions: D-0192 (the log), D-0221 (the cost booked; supersedes
-D-0208 and D-0193), D-0222 (the budget stop; supersedes D-0207 and D-0194), D-0223 (senders and params;
-supersedes D-0210 and D-0195), D-0209 (what a call counts as after a failed retry).
+(D-0015; protocol 9.1, 9.4, 9.6, 10.5). Decisions: D-0192 (the log), D-0226 (the cost booked; supersedes
+D-0221, D-0208 and D-0193), D-0227 (the budget stop and the key; supersedes D-0222, D-0207 and D-0194), D-0223
+(senders and params; supersedes D-0210 and D-0195), D-0209 (what a call counts as after a failed retry).
 
     c = Client("<model id>", provider="<provider slug>", prices=<OpenRouter pricing>, cap_usd=..., max_tokens=...,
                params={...}, served=("<model as served>", "<provider as served>"))
@@ -26,8 +26,9 @@ a transport error counts as transport (D-0209). Whether a reply parses is the ru
 
 The budget stop (protocol 10.5). cap_usd must be a finite number above 0, every price a finite number of at
 least 0 with some price above 0, and max_tokens a whole number of at least 1; anything else refuses the run.
-A live client also refuses to start without OPENROUTER_API_KEY, so nothing is ever booked for a request that
-cannot be sent. Calls of one run take turns: call() holds an exclusive lock on the run's log for its whole
+A live client also refuses to start unless OPENROUTER_API_KEY is set to printable ASCII with no space, so
+nothing is ever booked for a request that cannot be sent, and no error message can carry the key. Calls of one
+run take turns: call() holds an exclusive lock on the run's log for its whole
 length, so clients in other threads or processes of the run wait, and each check sees every earlier call. A
 call from inside a call to the same run in the same thread (an outcome hook calling a client) is refused,
 since it would wait for ever; a hook that starts another thread and waits for it can still deadlock. Before
@@ -35,14 +36,15 @@ each attempt the client reads the run's spend from the log. Unless that plus the
 most cap_usd (a NaN fails), or if the run has stopped before, it writes a budget_stop line, sends nothing and
 raises BudgetExceeded; every later call in the run does the same. The reserve is an upper bound on the
 attempt's cost: the request price, plus prompt_bytes (the UTF-8 bytes of json.dumps(messages,
-ensure_ascii=False); each token is at least one byte) at the prompt price, plus max_tokens at the completion
-and reasoning prices added. After the attempt it books the cost the provider reports, if that is a finite
-number of at least 0. If the provider reports no cost, it books the table cost: the request price, plus the
-reported prompt tokens at the prompt price, the completion tokens at the completion price, and the reasoning
-tokens at the reasoning price, every completion token counted as reasoning when no valid reasoning count is
-reported (OpenRouter counts reasoning inside completion_tokens; whether its reasoning price replaces the
-completion price or adds to it is not documented, so this covers both). A table cost is never above the
-reserve. Otherwise, including a reported cost that is not such a number, it books the reserve when the
+ensure_ascii=False); each token is at least one byte) at the prompt price, plus max_tokens at the dearer of
+the completion and reasoning prices. After the attempt it books the cost the provider reports, if that is a
+finite number of at least 0. If the provider reports no cost, it books the table cost: the request price, plus
+the reported prompt tokens at the prompt price, the completion tokens at the completion price, and for each
+reasoning token the amount by which the reasoning price exceeds the completion price, if it does. Every
+completion token counts as reasoning when no valid reasoning count is reported. OpenRouter counts reasoning
+inside completion_tokens, and its model list gives every model with a reasoning price one equal to or below
+its completion price, so a reasoning token is read as billed at its own price in place of the completion price
+(D-0226). A table cost is never above the reserve. Otherwise, including a reported cost that is not such a number, it books the reserve when the
 request was sent, else 0. So the run's spend stays within the cap unless a reply costs more than its reserve
 (a provider whose max_tokens does not bound reasoning, or a wrong table); then that one reply is booked in
 full and the run stops.
@@ -100,6 +102,7 @@ import itertools
 import json
 import math
 import os
+import re
 import tempfile
 import threading
 import time
@@ -214,10 +217,16 @@ def parse_outcome(report) -> dict:
 _clock = time.monotonic
 
 
+KEY = re.compile(r"[!-~]+")  # printable ASCII and no space: a value an HTTP header carries as it is
+
+
 def _key() -> str:
-    key = os.environ.get("OPENROUTER_API_KEY")
-    if not key:
-        raise RuntimeError("OPENROUTER_API_KEY is not set (D-0015); no request was made")
+    """The key, or RuntimeError. A line end or a non-ASCII character in it would make http.client raise with the
+    whole Authorization value in its message, so such a key is refused here, and the message never shows it."""
+    key = os.environ.get("OPENROUTER_API_KEY", "")
+    if not KEY.fullmatch(key):
+        raise RuntimeError("OPENROUTER_API_KEY is unset, empty, or holds a space, a line end or a character outside "
+                           "printable ASCII (D-0015, D-0227); its value is not shown, and no request was made")
     return key
 
 
@@ -400,7 +409,7 @@ class Client:
         if run in held:  # this thread holds the run's lock already (an outcome hook calling a client), so it would wait for ever
             raise RuntimeError("a call from inside a call to the same run, in the same thread, is refused (T4.1a)")
         # ponytail: one call at a time per run, so a run's calls never overlap; parallel episodes go in separate
-        # runs, each with its own cap (D-0222). In-flight reserves in a shared file would allow overlap.
+        # runs, each with its own cap (D-0227). In-flight reserves in a shared file would allow overlap.
         with open(self.log, "a") as turn:
             fcntl.flock(turn, fcntl.LOCK_EX)
             held.add(run)
@@ -433,7 +442,7 @@ class Client:
     def _attempt(self, messages, context, call, attempt) -> dict:
         self._sync()
         p, prompt_bytes = self.prices, len(json.dumps(messages, ensure_ascii=False).encode())
-        reserve = p["request"] + prompt_bytes * p["prompt"] + self.max_tokens * (p["completion"] + p["internal_reasoning"])
+        reserve = p["request"] + prompt_bytes * p["prompt"] + self.max_tokens * max(p["completion"], p["internal_reasoning"])
         rec = dict.fromkeys(KEYS) | {
             "ts": dt.datetime.now(dt.UTC).isoformat(timespec="milliseconds"),
             "run_id": os.environ.get("HARNESS_RUN_ID"), "mock": self.mock, "call": call, "attempt": attempt,
@@ -463,7 +472,9 @@ class Client:
         if reported is None and inp is not None and out is not None:
             thought = _usd(_get(usage, "completion_tokens_details", "reasoning_tokens"))
             thought = out if thought is None else thought  # no valid count: every output token may be reasoning
-            cost = p["request"] + inp * p["prompt"] + out * p["completion"] + thought * p["internal_reasoning"]
+            # a reasoning token is billed at its price in place of the completion price (D-0226); a cheaper one is
+            # not discounted, so the cost booked is never below the table
+            cost = p["request"] + inp * p["prompt"] + out * p["completion"] + thought * max(p["internal_reasoning"] - p["completion"], 0)
             source = "table"
         reply = _text(_get(resp, "choices", 0, "message", "content")) if event in ("ok", "refusal") else None
         served = (_get(resp, "model"), _get(resp, "provider"))

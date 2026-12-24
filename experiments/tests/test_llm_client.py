@@ -301,9 +301,8 @@ def test_a_cost_the_provider_does_not_report_is_booked_at_the_reserve_whenever_t
                 no_cost, no_usage], prices=prices)
     for _ in range(4):
         c.call(MSGS)
-    # an upper bound: every token is at least one byte of the messages' JSON, the output is at most max_tokens, and
-    # an output token costs at most the completion and reasoning prices together (T4.1a)
-    reserve = 0.002 + len(json.dumps(MSGS, ensure_ascii=False).encode()) * 1e-6 + 1000 * (4e-6 + 5e-6)
+    # an upper bound: every token is at least one byte of the messages' JSON, and the output is at most max_tokens
+    reserve = 0.002 + len(json.dumps(MSGS, ensure_ascii=False).encode()) * 1e-6 + 1000 * 5e-6
     table = 0.002 + 100 * 1e-6 + 50 * 4e-6  # the reply reports 0 reasoning tokens, so none is priced at 5e-6
     log = lines(run)
     assert [(x["event"], x["sent"], x["cost_source"]) for x in log] == [
@@ -507,12 +506,12 @@ def test_in_a_mock_run_a_sender_must_declare_mock_true(run, declared):
 
 
 # ------------------------------------------------------------------ round 1, M1: breaks that survived r1's set
-@pytest.mark.parametrize("prices,out_price", [  # T4.1a: max_tokens at completion + reasoning, not the dearer of the two
+@pytest.mark.parametrize("prices,out_price", [
     ({"prompt": "0.000001", "completion": "0.000004"}, 4e-6),  # no reasoning price
-    ({"prompt": "0.000001", "completion": "0.000004", "internal_reasoning": "0.000002"}, 6e-6),  # completion dearer
-    ({"prompt": "0.000001", "completion": "0.000004", "internal_reasoning": "0.000005"}, 9e-6),  # reasoning dearer
+    ({"prompt": "0.000001", "completion": "0.000004", "internal_reasoning": "0.000002"}, 4e-6),  # completion dearer
+    ({"prompt": "0.000001", "completion": "0.000004", "internal_reasoning": "0.000005"}, 5e-6),  # reasoning dearer
 ])
-def test_the_reserve_prices_max_tokens_at_the_completion_and_reasoning_prices_and_counts_utf8_bytes(run, prices, out_price):
+def test_the_reserve_prices_max_tokens_at_the_dearer_output_price_and_counts_utf8_bytes(run, prices, out_price):
     msgs = [{"role": "user", "content": "Größe 5 €, Brötchen"}]  # ö, ö and ß take 2 bytes, € 3
     rec = client([TimeoutError()], prices=prices).call(msgs)
     n = len(json.dumps(msgs, ensure_ascii=False).encode())
@@ -677,6 +676,28 @@ def test_without_a_key_a_live_client_is_refused_before_anything_is_booked(run, m
     assert list(run.iterdir()) == []  # no result.json, so the wrapper books nothing
 
 
+# ------------------------------------------------------------------ T4.1a (1): a key a header cannot carry
+@pytest.mark.parametrize("value", [  # test values, not keys
+    "test-value-not-a-key\r", "test-value-not-a-key\n", "test-value-not-a-key\t", "test-value not-a-key",
+    "\u201ctest-value-not-a-key\u201d", ""])
+def test_a_key_a_header_cannot_carry_refuses_the_client_without_showing_it(run, monkeypatch, value):
+    # on a6500fa a trailing \r or \n reached http.client, whose ValueError printed the whole Authorization value
+    monkeypatch.setenv("HARNESS_MOCK", "0")
+    monkeypatch.setenv("OPENROUTER_API_KEY", value)
+    monkeypatch.setattr(L.urllib.request, "urlopen", lambda *a, **k: pytest.fail("a request was made"))
+    with pytest.raises(RuntimeError, match="OPENROUTER_API_KEY") as e:
+        L.Client(MODEL, provider=PROVIDER, prices=PRICES, cap_usd=1.0, max_tokens=10, served=SERVED)
+    assert "not-a-key" not in str(e.value) and list(run.iterdir()) == []
+
+
+def test_a_key_of_printable_ascii_without_spaces_is_accepted(run, monkeypatch):
+    monkeypatch.setenv("HARNESS_MOCK", "0")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-value-not-a-key")
+    monkeypatch.setattr(L.urllib.request, "urlopen", lambda *a, **k: pytest.fail("a request was made"))
+    L.Client(MODEL, provider=PROVIDER, prices=PRICES, cap_usd=1.0, max_tokens=10, served=SERVED)
+    assert list(run.iterdir()) == []  # making the client sends nothing and books nothing
+
+
 # ------------------------------------------------------------------ T4.1a (2): the table cost prices reasoning tokens
 TABLE = {"prompt": "0.000001", "completion": "0.000004", "internal_reasoning": "0.00001"}  # reasoning dearer
 
@@ -692,20 +713,25 @@ def _uncosted(reasoning="absent"):
     return resp
 
 
-def test_the_table_cost_prices_reported_reasoning_tokens_at_the_reasoning_price(run):
-    rec = client([_uncosted(40)], prices=TABLE).call(MSGS)
-    # OpenRouter counts reasoning inside completion_tokens; its listing does not say whether the reasoning price
-    # replaces the completion price for those tokens or is added to it, so the cost booked covers both readings
-    replaced = 100 * 1e-6 + (50 - 40) * 4e-6 + 40 * 1e-5
-    added = 100 * 1e-6 + 50 * 4e-6 + 40 * 1e-5
-    assert rec["cost_source"] == "table" and rec["charged_usd"] == pytest.approx(added) and added > replaced
+@pytest.mark.parametrize("reasoning_price", [
+    1e-5,  # dearer than completion: those 40 tokens cost 1e-5 each, in place of 4e-6
+    4e-6,  # equal, as every model OpenRouter lists with a reasoning price but one has it: the formula is unchanged
+    2e-6,  # cheaper (one model listed): no discount is booked, so the cost stays at the completion price
+])
+def test_the_table_cost_prices_reported_reasoning_tokens_at_the_reasoning_price_in_place_of_completion(run, reasoning_price):
+    # OpenRouter counts reasoning inside completion_tokens (D-0226): a reasoning token is billed at its own price
+    # instead of the completion price, so the booked cost adds the difference when the reasoning price is dearer
+    rec = client([_uncosted(40)], prices=TABLE | {"internal_reasoning": reasoning_price}).call(MSGS)
+    replaced = 100 * 1e-6 + (50 - 40) * 4e-6 + 40 * reasoning_price
+    booked = 100 * 1e-6 + 50 * 4e-6 + 40 * max(reasoning_price - 4e-6, 0)
+    assert rec["cost_source"] == "table" and rec["charged_usd"] == pytest.approx(booked) and booked >= replaced - 1e-12
     assert rec["charged_usd"] <= rec["reserve_usd"]
 
 
 @pytest.mark.parametrize("reasoning", ["absent", None, -3, "40", True, float("nan")])
 def test_a_reply_with_no_valid_reasoning_count_is_priced_as_if_every_output_token_were_reasoning(run, reasoning):
     rec = client([_uncosted(reasoning)], prices=TABLE).call(MSGS)
-    assert rec["cost_source"] == "table" and rec["charged_usd"] == pytest.approx(100 * 1e-6 + 50 * 4e-6 + 50 * 1e-5)
+    assert rec["cost_source"] == "table" and rec["charged_usd"] == pytest.approx(100 * 1e-6 + 50 * 1e-5)  # all at 1e-5
 
 
 def test_a_table_cost_is_never_above_the_reserve(run):

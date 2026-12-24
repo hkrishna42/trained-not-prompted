@@ -1,12 +1,14 @@
 """Deliberate breaks of experiments/llm_client.py for T4.1 (round 1 of test-engineer's review, M1) and T4.1a (a
-break for each of its behaviours; those named "(72a7c3d's)" restore what the client did before). Not a test
-module: pytest does not collect it. Run from the repository root, under ./h run exec:
+break for each of its behaviours; those named "(72a7c3d's)" or "(a6500fa's)" restore what the client did at
+that commit). Not a test module: pytest does not collect it. Run from the repository root, under ./h run exec:
 
     uv run --locked --no-editable python experiments/tests/breaks_t41.py
 
 Each break is an exact text replacement in a copy of experiments/ and scripts/ (the copy refuses an edit whose
 text does not occur exactly once, and checks that experiments.llm_client imports from the copy). The client's
-tests, experiments/tests, run against each copy and against an unchanged copy, the base, which must pass. A
+tests, experiments/tests/test_llm_client.py and nothing else (other suites in experiments/tests may need files
+the copy does not hold, such as tests/sim), run against each copy and against an unchanged copy, the base,
+which must pass. A
 break is caught when the run fails tests (pytest exit 1); a collection error or a timeout is not counted as
 caught. SURVIVES lists the breaks expected to pass every test, with the reason none can matter. Writes
 breaks.json and result.json into $HARNESS_RUN_DIR (or the folder given as argv[1]), with the commit, the
@@ -22,10 +24,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CODE = ("src", "experiments", "analysis", "configs", "scripts", "pyproject.toml", "uv.lock")
-OUT = '(p["completion"] + p["internal_reasoning"])'  # the reserve's price per output token (D-0222)
-MAX = 'max(p["completion"], p["internal_reasoning"])'  # 72a7c3d's
-TABLE = ('cost = p["request"] + inp * p["prompt"] + out * p["completion"] + thought * p["internal_reasoning"]\n'
+MAX = 'max(p["completion"], p["internal_reasoning"])'  # the reserve's price per output token (D-0227)
+OUT = '(p["completion"] + p["internal_reasoning"])'  # a6500fa's
+EXTRA = 'thought * max(p["internal_reasoning"] - p["completion"], 0)'  # the table's reasoning term (D-0226)
+TABLE = (f'cost = p["request"] + inp * p["prompt"] + out * p["completion"] + {EXTRA}\n'
          '            source = "table"')
+KEY_MESSAGE = '"printable ASCII (D-0015, D-0227); its value is not shown, and no request was made")'
 BUDGET = (' or "max_tokens" in reasoning and (\n'
           '                isinstance(budget, bool) or not isinstance(budget, int) or not 1 <= budget <= max_tokens)')
 TMP = ('fd, tmp = tempfile.mkstemp(dir=run_dir, prefix="result.json.", suffix=".tmp")\n        try:\n'
@@ -42,12 +46,12 @@ SPLIT = 'self.reserved += rec["charged_usd"]\n            else:\n               
 SWAPPED = 'self.reported += rec["charged_usd"]\n            else:\n                self.reserved += rec["cost_usd"]'
 BREAKS = [  # (name, old, new): old must occur exactly once in llm_client.py
     # the reserve
-    ("reserve: completion price dropped from the output price", OUT, 'p["internal_reasoning"]'),
-    ("reserve: reasoning price dropped from the output price", OUT, 'p["completion"]'),
-    ("reserve: the dearer of the two prices, not their sum (72a7c3d's)", OUT, MAX),
+    ("reserve: completion price dropped from the max", MAX, 'p["internal_reasoning"]'),
+    ("reserve: reasoning price dropped from the max", MAX, 'p["completion"]'),
+    ("reserve: the sum of the two prices, not the dearer (a6500fa's)", MAX, OUT),
     ("reserve: characters, not UTF-8 bytes", "len(json.dumps(messages, ensure_ascii=False).encode())",
      "len(json.dumps(messages, ensure_ascii=False))"),
-    ("reserve: no max_tokens term", f" + self.max_tokens * {OUT}", ""),
+    ("reserve: no max_tokens term", f" + self.max_tokens * {MAX}", ""),
     ("reserve: no request price", 'reserve = p["request"] + prompt_bytes', "reserve = prompt_bytes"),
     # the cost booked
     ("_usd: non-finite accepted", "math.isfinite(x) and x >= 0 else None", "x >= 0 else None"),
@@ -58,10 +62,11 @@ BREAKS = [  # (name, old, new): old must occur exactly once in llm_client.py
     ("cost: table prices input at the completion price", 'inp * p["prompt"] + out * p["completion"]',
      'inp * p["completion"] + out * p["completion"]'),
     ("cost: no table", TABLE, "pass"),
-    # the table cost's reasoning tokens (T4.1a, D-0221)
-    ("table: reasoning tokens not priced (72a7c3d's)", ' + thought * p["internal_reasoning"]', ""),
-    ("table: reasoning priced in place of completion", 'out * p["completion"] + thought',
-     '(out - thought) * p["completion"] + thought'),
+    # the table cost's reasoning tokens (T4.1a, D-0226)
+    ("table: reasoning tokens not priced (72a7c3d's)", f" + {EXTRA}", ""),
+    ("table: reasoning priced on top of completion (a6500fa's)", EXTRA, 'thought * p["internal_reasoning"]'),
+    ("table: a cheaper reasoning price discounted", f'out * p["completion"] + {EXTRA}',
+     '(out - thought) * p["completion"] + thought * p["internal_reasoning"]'),
     ("table: a missing reasoning count taken as 0", "thought = out if thought is None else thought",
      "thought = 0 if thought is None else thought"),
     ("table: an invalid reasoning count used as given",
@@ -106,6 +111,9 @@ BREAKS = [  # (name, old, new): old must occur exactly once in llm_client.py
      "if False:"),
     ("key: not looked for when the client is made (72a7c3d's)", "            _key()  # no key, no client",
      "            pass  # no key, no client"),
+    ("key: any value that is not empty accepted (a6500fa's)", "if not KEY.fullmatch(key):", "if not key:"),
+    ("key: a space accepted", 'KEY = re.compile(r"[!-~]+")', 'KEY = re.compile(r"[ -~]+")'),
+    ("key: the value shown in the refusal", KEY_MESSAGE, KEY_MESSAGE[:-1] + ' + ": " + key)'),
     ("m1: a falsy sender swapped for the live one (72a7c3d's)", "self.send = openrouter if send is None else send",
      "self.send = send or openrouter"),
     # the stop's inputs (r1 B1)
@@ -207,7 +215,7 @@ def _copy(work, name, edit):
 
 def _pytest(dst):
     try:
-        p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rf", "experiments/tests"],
+        p = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rf", "experiments/tests/test_llm_client.py"],
                            cwd=dst, capture_output=True, text=True, timeout=600, check=False)  # a failing run is the point
     except subprocess.TimeoutExpired:
         return {"exit": None, "summary": "timeout after 600 s", "failed": []}
