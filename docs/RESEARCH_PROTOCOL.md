@@ -1,8 +1,9 @@
 # Research protocol (pre-registration)
 
-**Status: v1.5.6, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
+**Status: v1.5.7, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
 2026 (UTC). v1.5.4 (commit 0aebf89, sha256 `cec5dff0…77522558`) is the version G1 round 4 reviewed;
-v1.5.5 (commit 6f3d3e4, sha256 `99fbc5d6…6e63e943`) the one prof-or's T1.10 round 1 reviewed.
+v1.5.5 (commit 6f3d3e4, sha256 `99fbc5d6…6e63e943`) the one prof-or's T1.10 round 1 reviewed;
+v1.5.6 (commit 2b2f130, sha256 `9424b0d7…ab08657e`) the one its round 2 reviewed.
 
 - Revised after T1.5's review rounds 1 and 2 (`docs/review_responses/T1.5-round1.md` and
   `T1.5-round2.md`).
@@ -19,6 +20,9 @@ v1.5.5 (commit 6f3d3e4, sha256 `99fbc5d6…6e63e943`) the one prof-or's T1.10 ro
 - Revised by T1.10 round 2 as v1.5.6, after prof-or's T1.10 round-1 review
   (`docs/review_responses/T1.10-round1.md`): calibration-envelope labels per class (8.2, 8.6), the
   gross-profit search ordered before T2.4 (10.1, 10.10), and the 4.10 example's lead time.
+- Revised by T1.10 round 3 as v1.5.7, after prof-or's T1.10 round-2 review
+  (`docs/review_responses/T1.10-round2.md`): the envelope label for a class whose range has separate
+  endpoints, with the unit-cost and shelf-life labels (8.2), and P38's CITED label (8.2, 13.1).
 - Reviewed by prof-stats and prof-rl (T1.5), and next by the G1 board, which Hari signs.
 
 **The pre-registration is the commit Hari signs at G1** (D-0080). Nothing in this document or in
@@ -58,14 +62,16 @@ How to read it:
   - from round 2, unchanged: D-0064;
   - the lead's decisions that the protocol implements: D-0071, D-0072, D-0073, D-0074, D-0076,
     D-0079, D-0080 and D-0081;
-  - from T1.10: D-0113 to D-0118, and from its round 2, D-0120 to D-0122.
+  - from T1.10: D-0113 to D-0118; from its round 2, D-0120 to D-0122; from its round 3, D-0125
+    (superseding D-0120 in one part) and D-0127.
 
   Each later decision supersedes or amends its predecessor and carries forward what it does not
   change. The chain goes back to D-0037 to D-0044.
 
-**Changelog.** v1.5.5 and v1.5.6 change these sections and nothing else. v1.5.5 answers prof-or's
+**Changelog.** v1.5.5 to v1.5.7 change these sections and nothing else. v1.5.5 answers prof-or's
 T2.5 round-1 review (`docs/reviews/task-T2.5__prof-or__r1.md`), v1.5.6 prof-or's T1.10 round-1
-review (`docs/reviews/task-T1.10__prof-or__r1.md`).
+review (`docs/reviews/task-T1.10__prof-or__r1.md`), v1.5.7 its round-2 review
+(`docs/reviews/task-T1.10__prof-or__r2.md`).
 
 | Version | Section | Change | Finding | Decision |
 |---|---|---|---|---|
@@ -89,6 +95,11 @@ review (`docs/reviews/task-T1.10__prof-or__r1.md`).
 | v1.5.6 | 10.10, T2.5 | the gross-profit search and its closing decision are T2.5's | T1.10 r1 m-b | D-0122 |
 | v1.5.6 | 13.5, margin | with no verified figure, the set is the two Census rows | T1.10 r1 m-b | D-0122 |
 | v1.5.6 | 15 | one register row | T1.10 r1 MA | D-0120 |
+| v1.5.7 | header | version, the round-3 decisions, these rows | | |
+| v1.5.7 | 8.2, envelope | the extension's widest distance also runs over each class's endpoints; P38 keeps its range though CITED | T1.10 r2 MC, m-g | D-0125, D-0127 |
+| v1.5.7 | 8.2, the label | the per-endpoint rule; "beyond" with no class named when beyond for every class; the unit-cost and shelf-life labels at the G1 values | T1.10 r2 MC | D-0125 |
+| v1.5.7 | 13.1, P38 row | CITED since D-0124, its range kept | T1.10 r2 m-g | D-0127 |
+| v1.5.7 | 15 | one register row | T1.10 r2 MC | D-0125 |
 
 ## 0. Notation
 
@@ -1718,11 +1729,12 @@ factor, so that the innermost level stays outside the train-world spread.
     (lab-calibration).
 - **For demand level**, the same three-part construction is applied to the item-store levels, and the
   end is again the median over SKUs.
-- **For lead time, shelf life and unit cost**, the envelope is T2.5's assumption range, as a ratio to
-  the nominal value, or in days for lead time.
+- **For lead time, shelf life and unit cost**, the envelope is T2.5's recorded range, as a ratio to
+  the nominal value, or in days for lead time. P38 keeps its range although it is CITED (D-0124).
   - **Where the range differs by shelf-life class,** the envelope's end in each direction, for the
-    extension rule below, is the largest distance over the classes, as T2.5 computed it (D-0116).
-    So the grid reaches the widest class. Each level's label is set per class (below; D-0120).
+    extension rule below, is the largest distance over the classes, and over each class's endpoints,
+    as T2.5 computed it (D-0116, D-0125). So the grid reaches the widest class. Each level's label is
+    set per class (below; D-0120).
   - **Arithmetic at the G1 values:** lead time's up end is +6 days (P38's non-perishable range, 1 to
     7, against its default of 1), beyond the grid's +4. So the rule below adds the levels +5 and +6,
     and +6 becomes `J` for lead time. H4's nine family-directions and its `α` are unchanged.
@@ -1749,7 +1761,12 @@ innermost level. The spread rule of 3.5 is tied to that level.
   prof-or T1.10 MA, D-0120). A factor moves every SKU at once (env_spec 12), so each level is
   labelled against each class's own envelope end. The level is "inside" only if it is inside for
   every class. Otherwise its label names the classes it lies beyond, for example "beyond the
-  statistical calibration envelope for short and medium SKUs".
+  statistical calibration envelope for short and medium SKUs". A level beyond for every class is
+  "beyond the statistical calibration envelope", with no class named.
+- **Where a class's range is given per endpoint** (P30's `g_lo` and `g_hi`; P35's and P36's lower and
+  upper days), a level is inside for that class only if every endpoint, moved by the factor as
+  env_spec 12 moves it (whole-day rounding included), stays inside that endpoint's own range
+  (prof-or T1.10 MC, D-0125).
 - **Arithmetic for lead time at the G1 values** (P38: short 1 to 2, medium 1 to 4, non-perishable 1
   to 7, every default 1):
 
@@ -1759,8 +1776,20 @@ innermost level. The spread rule of 3.5 is tied to that level.
   | +2, +3 | beyond | inside | inside | beyond for short SKUs |
   | +4, +5, +6 | beyond | beyond | inside | beyond for short and medium SKUs |
 
-  T2.6 computes the labels of every family from T2.5's recorded ranges and records them with the
-  extension decision.
+- **Arithmetic for unit cost at the G1 values** (P30). A level moves each band edge to
+  `g' = 1 - (1 + s_c)(1 - g)`. The class ends, in `1 + s_c`, are 14/15 to 12/11 for perishables and
+  16/17 to 18/17 for non-perishables:
+
+  | `s_c` | `1 + s_c` | perishable | non-perishable | label |
+  |---|---|---|---|---|
+  | -0.3, -0.212, -0.112 | 0.7, 0.788, 0.888 | beyond | beyond | beyond |
+  | +0.126, +0.268, +0.429 | 1.126, 1.268, 1.429 | beyond | beyond | beyond |
+
+- **Arithmetic for shelf life at the G1 values** (P35, P36, with env_spec 12's rounding): `f_S` =
+  2^(-1/3) and 2^(1/3) are inside for short and medium SKUs. The other four levels are beyond for
+  both.
+- T2.6 computes the labels of every family from T2.5's recorded ranges under these rules and records
+  them with the extension decision.
 - The label measures statistical and modelling spread only. M5's prices are not randomised, so a
   level inside the envelope can still be far from the truth.
 - The paper therefore says "beyond the statistical calibration envelope", and never "plausible" or
@@ -2565,7 +2594,7 @@ varies. "Not run" means no run varies it, and the paper says so. The parameter f
 | P34, `kappa_pack` | not run: it moves a pack only above its class's floor (P42) |
 | P35, P36, shelf-life classes | the shelf-life family's envelope (8.2) |
 | P37, class shares | not run: a share changes which SKUs are perishable, and with it each SKU's margin band and elasticity source, which are fixed before T2.4 reads M5 sales (env_spec 5.2 step 0). A variant would not be the same calibrated store |
-| P38, lead time | the lead-time family's envelope (8.2). It has no lower end (8.1) |
+| P38, lead time (CITED since D-0124, its range kept) | the lead-time family's envelope (8.2). It has no lower end (8.1) |
 | P39, `D_cap` | not run. T2.8's capacity rule may revise the default before G2 (env_spec 7.1); that is a check on the default, not a sensitivity |
 | P40, `n_min` | not run: it sets capacity only where `n_min` cases exceed `D_cap` days of sales |
 | P41, `J_init` | not run: it matters only in the first days (env_spec L11) |
@@ -2888,6 +2917,7 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Lead time's down direction | none, "the shortest default cannot be shortened" | none: every default is 1 day (env_spec P38); an envelope's end over classes is the largest distance; lead time reaches +6 (8.1, 8.2) | corrected at T1.10 | prof-or T2.5 r1 M3 | D-0116 |
 | P42 share check | one share, in T2.5 | four cells by shelf-life assignment and pack_min, with a pack and cover report, in T2.5a (10.10) | extended at T1.10 | prof-or T2.5 r1 M1, M2 | D-0114, D-0115 |
 | Calibration-envelope label where a range differs by class | one label, from the widest class (v1.5.5) | one label per class; "inside" only if inside for every class (8.2) | corrected at T1.10 r2 | prof-or T1.10 r1 MA | D-0120 |
+| Envelope label where a class's range has separate endpoints | the widest endpoint (D-0120's arithmetic) | inside only if every endpoint stays in its own range; unit-cost and shelf-life labels tabled (8.2) | corrected at T1.10 r3 | prof-or T1.10 r2 MC | D-0125 |
 | Store realism | "beside" Census and EIB-121 (D-0108) | `RGM` and `WR_c` of H* attempt 0 in the pilot, fixed comparison sets and bounds, fixed sentences, no value changed (13.5) | new at T1.10 | prof-or T2.5 r1 M4, M5 | D-0117, D-0118 |
 
 ## 16. Reconciliation with `docs/env_spec.md` (T1.6)

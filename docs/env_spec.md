@@ -28,9 +28,13 @@ Task T1.6. Author: sim-engineer. Reviewer: prof-or.
   round-1 review (`docs/reviews/task-T2.5__prof-or__r1.md`) in `docs/review_responses/T2.5-round1.md`.
   Three rules change: the smallest case of non-perishables (P42, D-0114), shelf life within a
   perishable class (P37, D-0115) and the default lead times (P38, D-0116).
-- T1.10 round 2: **version 1.2**, this version. It answers prof-or's T1.10 round-1 review
-  (`docs/reviews/task-T1.10__prof-or__r1.md`) in `docs/review_responses/T1.10-round1.md`. One
-  definition changes, P22's (D-0121); the rest is wording. The changelog below lists every edit.
+- T1.10 round 2: **version 1.2**, commit 2b2f130, sha256 `0481a004…e4f82168`. It answers prof-or's
+  T1.10 round-1 review (`docs/reviews/task-T1.10__prof-or__r1.md`) in
+  `docs/review_responses/T1.10-round1.md`. One definition changes, P22's (D-0121).
+- T1.10 round 3: **version 1.3**, this version. It answers prof-or's T1.10 round-2 review
+  (`docs/reviews/task-T1.10__prof-or__r2.md`) in `docs/review_responses/T1.10-round2.md`. P38's
+  label becomes CITED, as T2.5 set it (D-0124, D-0127); section 4's wording is corrected. The
+  changelog below lists every edit.
 
 **Status: draft for G1.** It is frozen with the protocol version at the commit Hari signs at G1
 (D-0094; protocol section 2).
@@ -84,9 +88,10 @@ None is a result.
 | D-0116 | Every default lead time is 1 day; the non-perishable range is 1 to 7 (P38, L20) |
 | D-0118 | FIFO's direction of bias for H* (L7) |
 | D-0121 | P22 is a mean per store over listed item-store-days, not a chain total |
+| D-0124, D-0127 | P38 is CITED (T2.5's relabel, carried into this spec); its range is kept |
 
-**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 and 1.2 change
-these sections and nothing else:
+**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 to 1.3 change these
+sections and nothing else:
 
 | Version | Section | Change | Finding (prof-or T2.5 r1) | Decision |
 |---|---|---|---|---|
@@ -109,6 +114,12 @@ these sections and nothing else:
 | 1.2 | 15.2, P03 and P05 notes | "the longest true lead time (11)" becomes the shape's design bound | T1.10 r1 m-a | |
 | 1.2 | 15.3, P34 | its unit is days of mean item-store sales | T1.10 r1 m-c | D-0121 |
 | 1.2 | 17, L20 and L23 | which arms the 1-day lead times probably favour | T1.10 r1 MB | |
+| 1.3 | header, decision table, this changelog | version line; one decision row; rows below | | |
+| 1.3 | 0, today's count | 14 DATA, 1 CITED, 33 ASSUMPTION; P38 is cited | T1.10 r2 m-g | D-0127 |
+| 1.3 | 4, pipeline bins | P = 12 is kept from version 1.0 as a design bound, not derived from the grid | T1.10 r2 m-f | |
+| 1.3 | 15.3, heading, preamble and P38 | P38 is CITED, with its sources and their limits; its range is kept | T1.10 r2 m-g | D-0124, D-0127 |
+| 1.3 | 15.4, count | CITED 1: P38; ASSUMPTION 33 | T1.10 r2 m-g | D-0127 |
+| 1.3 | 17, L16 | lead times are cited from European sources, not assumed | T1.10 r2 m-g | D-0127 |
 
 ## 0. How to read the labels
 
@@ -137,9 +148,9 @@ Rules (D-0036):
   lies inside the band and is precise enough. It is ASSUMPTION (P27) where the band edge sets it, or
   where the estimate is too imprecise (section 5.2). Every SKU carries exactly one of the two.
 
-**Today's count: 14 DATA, 0 CITED, 34 ASSUMPTION, 48 in all** (section 15). No operating parameter
-is cited yet. T2.5 finds sources for margins, holding cost, order cost, case packs, shelf lives and
-lead times.
+**Today's count: 14 DATA, 1 CITED, 33 ASSUMPTION, 48 in all** (section 15). One operating
+parameter is cited: P38, the lead time (D-0124, D-0127). T2.5 found sources for margins, holding cost,
+order cost, case packs, shelf lives and lead times; only the lead time's sources give its value.
 
 Whether M5 may be used is open (Q-020, D-0026). This spec does not assume the answer. Each DATA
 parameter names its M5 field and says whether FreshRetailNet-50K has an equivalent. No data were
@@ -231,8 +242,8 @@ grid (D-0050):
   varies P38 (protocol 13.1) and no S9 variant touches it. At the 1-day defaults and the lead-time
   levels up to +6 that protocol 8.2's extension rule gives at the G1 values, the longest true lead
   time is 7 days, so at observation an outstanding order is at most 6 days old and bins 7 to 12 stay
-  empty. P = 12 is kept as the **design bound**: a true lead time of 11 days, P38's range top of 7
-  plus the base grid's +4, plus 1.
+  empty. P = 12 is kept from version 1.0 as the **design bound**, a true lead time of up to 11 days.
+  It is not derived from the current grid.
 - **If the grid is extended.** If the extension rule (protocol 8.2) or T2.5 produces a world that
   needs more, the shapes are recomputed by decision before G2, before any arm is trained. The loader
   refuses a world that exceeds them.
@@ -1396,11 +1407,11 @@ These shape the problem rather than describe the store. No registered run varies
 
 Round 1's P23 and P24 are removed. Section 5.2 derives the elasticity interval from P30.
 
-### 15.3 Operating parameters: ASSUMPTION, to be sourced by T2.5
+### 15.3 Operating parameters: ASSUMPTION unless T2.5 cites them
 
-M5 contains none of these (lab-calibration, "What the data cannot give"). None is cited today. T2.5
-replaces a default with a cited value only by decision (D-0036). The defaults are round numbers chosen
-to be plausible for a grocery store, not measurements.
+M5 contains none of these (lab-calibration, "What the data cannot give"). One is cited, P38
+(D-0124). T2.5 replaces a default with a cited value only by decision (D-0036). The other defaults
+are round numbers chosen to be plausible for a grocery store, not measurements.
 
 | ID | Parameter | Label | Default | Range | Notes |
 |---|---|---|---|---|---|
@@ -1413,7 +1424,7 @@ to be plausible for a grocery store, not measurements.
 | P35 | Short shelf-life class, days | ASSUMPTION | 3 to 7 | Lower end 2 to 4; upper end 5 to 10 | |
 | P36 | Medium shelf-life class, days | ASSUMPTION | 8 to 21 | Lower end 6 to 10; upper end 14 to 30 | The upper end of the range (30) sets the age shape (section 4) |
 | P37 | Shares of shelf-life classes among the selected Foods items | ASSUMPTION | Short 0.3, medium 0.3, non-perishable 0.4 | Each share 0.1 to 0.6, summing to 1 | Each item's class comes from a hash of `item_id`. Within a perishable class, shelf life falls with the item's chain-wide sales rate mu_bar_i (P22): S_i = S_hi - floor(m (k_i - 1) / n_c), where S_lo..S_hi are the class's days (P35, P36), m = S_hi - S_lo + 1, n_c is the class's SKU count among the store's items and k_i the item's place in ascending mu_bar within its class, ties by SKU position (D-0115). The slowest item gets S_hi. broekmeulen2019quantifying Table 2: top-half sellers have 0.60 times the shelf life of bottom-half sellers; with 15 SKUs in a class the rule gives 0.59 (short) and 0.58 (medium), slowest seven against fastest seven (arithmetic). The same item has the same shelf life in every world |
-| P38 | Book lead time by class, days | ASSUMPTION | Short 1; medium 1; non-perishable 1 | Short 1 to 2; medium 1 to 4; non-perishable 1 to 7 | The upper end of the range (7) sets the pipeline shape (section 4). 1 day is the least the simulator allows (section 12) and the lead time both verified sources report for DC-supplied items: broekmeulen2019quantifying p. 266 (fresh) and vandonselaar2007ordering printed p. 7 (dry grocery). With daily review the protection interval is 2 days; the dry source's review periods of 1 to 2 sales days give 2 to 3 (D-0116; L20) |
+| P38 | Book lead time by class, days | CITED (D-0124) | Short 1; medium 1; non-perishable 1 | Short 1 to 2; medium 1 to 4; non-perishable 1 to 7, kept as the lead-time envelope (protocol 8.2) | The upper end of the range (7) sets the pipeline shape (section 4). 1 day is the least the simulator allows (section 12) and the lead time both verified sources report for DC-supplied items: broekmeulen2019quantifying Section 3, p. 266 (fresh; cited for short and medium) and vandonselaar2007ordering Section 3.1, printed p. 7 (dry grocery; cited for non-perishable). Both are European chains; no US source was found (D-0124). With daily review the protection interval is 2 days; the dry source's review periods of 1 to 2 sales days give 2 to 3 (D-0116; L20) |
 | P39 | D_cap, capacity in days of prehistory mean sales | ASSUMPTION | 21 | 7 to 42 | Section 8, step 6; T2.8's check in section 7.1 |
 | P40 | n_min, smallest capacity in cases | ASSUMPTION | 2 | 1 to 4 | |
 | P41 | J_init, days of cohorts on hand at day 0 | ASSUMPTION | 3 | 1 to 7 | Matters only for the first few days |
@@ -1440,8 +1451,8 @@ How each factor acts is section 12. Its levels, its grid and their extension are
 **Count: 48 in all.**
 
 - DATA 14: P10 to P20, P22, P26, P28.
-- CITED 0.
-- ASSUMPTION 34: P01 to P08, P21, P25, P27, P30 to P47, P50 to P54.
+- CITED 1: P38 (D-0124).
+- ASSUMPTION 33: P01 to P08, P21, P25, P27, P30 to P37, P39 to P47, P50 to P54.
 
 Each SKU's elasticity is counted under P11 or under P27, never both. The split is known only after
 T2.4 (section 5.2).
@@ -1577,7 +1588,7 @@ The paper's limitations section repeats this list.
 | L13 | Capacity bounds inventory position, not shelf space | Stricter than a real store; orders are clipped earlier than a backroom would require |
 | L14 | Unit cost constant within an episode; no volume discounts, supplier-funded promotions or price changes | The FIFO cost-layer question never arises |
 | L15 | On-hand known exactly: no shrink, theft, damage or inventory-record errors | Real records are wrong often enough to matter for replenishment |
-| L16 | Margin bands, holding cost, order fee, case packs, shelf lives and lead times are assumptions (section 15.3) | Absolute profit levels. Prof-or's "what if a cost doubles" needs sensitivity runs over the ranges, which the protocol must register |
+| L16 | Margin bands, holding cost, order fee, case packs and shelf lives are assumptions (section 15.3). Lead times are cited from European chains' DC-supplied items, with no US source (P38, D-0124) | Absolute profit levels. Prof-or's "what if a cost doubles" needs sensitivity runs over the ranges, which the protocol must register |
 | L17 | One store, no competitor, no weather | No competitive response to prices |
 | L18 | No cash constraint (D-0033) | A policy could tie up working capital no store would finance. The protocol reports stock value instead (5.3) |
 | L19 | Shelf-life class assigned by item hash within assumed shares, since M5 items are anonymised; within a perishable class, shelf life falls with the item's sales rate by rank (P37, D-0115) | Which item is perishable is not known from the data. The rank rule is deterministic where the real relation is noisy (broekmeulen2019quantifying Table 2 gives only a top-half to bottom-half ratio), so the slowest items always get the longest lives. Against a hash assignment it lowers spoilage, the share of SKUs no policy can stock at a profit at list, and the value of markdowns and of not stocking. T2.5a reports the share under both (protocol 10.10) |

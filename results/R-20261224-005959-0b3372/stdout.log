@@ -24,3 +24,66 @@ nocap              red= 2  10 failed, 141 passed, 3 deselected in 46.94s
     test_static_profit_follows_its_definition
 lifo               red= 1  2 failed, 152 passed in 36.78s
     test_fifo_picking_spoilage_and_ageing
+peek               red= 3  4 failed, 150 passed in 43.13s
+    test_demand_on_each_day_uses_that_days_parameters
+    test_future_demand_parameters_do_not_reach_the_past
+    test_the_episode_length_does_not_reach_observations
+demand_by_stock    red= 6  9 failed, 145 passed in 38.21s
+    test_demand_draws_follow_the_count_family_and_static_profit
+    test_demand_is_non_increasing_in_price_for_fixed_shocks
+    test_demand_level_shift_scales_demand
+    test_demand_on_each_day_uses_that_days_parameters
+    test_elasticity_shift_moves_demand_off_list
+    test_shocks_do_not_depend_on_actions
+t_shape            red= 1  2 failed, 152 passed in 37.82s
+    test_the_episode_length_does_not_reach_observations
+ip_onhand          red= 1  2 failed, 152 passed in 36.60s
+    test_inventory_position_and_on_hand_never_exceed_capacity
+cap_onhand         red= 3  4 failed, 150 passed in 38.61s
+    test_book_values_are_whole_cents_and_revenue_has_a_ceiling
+    test_initial_state
+    test_inventory_position_and_on_hand_never_exceed_capacity
+noclip_price       red= 2  3 failed, 151 passed in 34.98s
+    test_constrained_regime_holds_non_perishables_until_saturday
+    test_prices_are_clipped_grid_prices_inside_the_regime
+soldout_nostock    red= 2  3 failed, 151 passed in 33.25s
+    test_soldout_flag
+    test_soldout_flag_on_a_day_with_no_stock
+cash_on_order      red= 2  3 failed, 151 passed in 35.45s
+    test_episode_totals_satisfy_the_14_3_table
+    test_reward_cash_identity_and_profit_link_hold_every_day
+leak_demand_hist   red= 1  2 failed, 152 passed in 35.13s
+    test_sales_are_censored_demand
+info_leak          red= 1  2 failed, 152 passed in 37.90s
+    test_observation_field_set_and_space_membership
+open_seal          red= 3  31 failed, 123 passed in 36.70s
+    test_a_scratch_run_outside_the_harness_cannot_load_sealed_worlds
+    test_loader_follows_the_seal_table
+    test_the_process_cannot_change_what_the_loader_reads
+text_drop_last     red= 2  3 failed, 151 passed in 36.42s
+    test_render_has_no_hidden_state
+    test_text_round_trips_every_field_every_day
+dL_ignored         red= 3  4 failed, 150 passed in 37.79s
+    test_arrivals_follow_the_true_lead_time
+    test_initial_state
+    test_loader_refuses_a_world_that_exceeds_the_pipeline_shape
+no_round           red= 1  2 failed, 152 passed in 36.07s
+    test_prices_are_clipped_grid_prices_inside_the_regime
+regime_ignored     red= 2  3 failed, 151 passed in 35.16s
+    test_constrained_regime_holds_non_perishables_until_saturday
+    test_prices_are_clipped_grid_prices_inside_the_regime
+phi_ignored        red= 1  2 failed, 152 passed in 36.68s
+    test_fifo_picking_spoilage_and_ageing
+fee_on_request     red= 3  4 failed, 150 passed in 37.49s
+    test_every_cost_term_follows_section_7_at_true_values
+    test_reward_cash_identity_and_profit_link_hold_every_day
+    test_variant_moves_book_and_true_together
+book_cost_cash     red= 2  3 failed, 151 passed in 35.19s
+    test_cost_shift_is_invisible_for_any_actions
+    test_episode_totals_satisfy_the_14_3_table
+shared_rng         red= 1  2 failed, 152 passed in 27.59s
+    test_episodes_do_not_depend_on_their_order
+sp_everywhere      red= 1  10 failed, 144 passed in 33.96s
+    test_static_profit_is_written_only_in_naives_official_episodes
+cap50_dyn          red= 1  2 failed, 152 passed in 36.81s
+    test_demand_draws_follow_the_count_family_and_static_profit
