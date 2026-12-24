@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T02:08:30Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 17/81 done. Ledger: 675 events.
+== LAB BRIEF 2026-12-24T02:29:35Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 17/81 done. Ledger: 679 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [review] test-engineer: Write the simulator tests first, from the spec
@@ -12,13 +12,13 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T02:07:34Z by protocol-author):
-  env_spec 1.3.1 -> 1.3.2 (sha256 99f5e3f3...31e3e1); protocol unchanged at v1.5.8. Settled prof-or T2.2 r1 questions 1, 2, 5 and T2.3 plan D2, D3, D4, D6, D7, D12, D13 under T1.8: ArmView(env, *, train=False) returns None as the reward unless train=True on a train or small world (D-0134); new obs field day_of_year (D-0135); exact keys of privileged('model') (D-0136); generalised inverse CDF, shocks row W+d is day d, applied price, hindsight computes demand by the written map (D-0137); half-cent-up integer rounding and the rounded revenue ceiling (D-0138); grid fixed at P06, loader refuses others (D-0139); static-check internals list (D-0141); o_T is the morning of day T (D-0142); fixed event 
-  NEXT: test-engineer implements the tests listed per item in docs/review_responses/T2.2-spec-round1.md, including the D-0136 key mapping that changes D-0140's MODEL_KEYS (holding_rate -> holding_cost per SKU; log_base + demand_scale -> log_mean_at_list; add W; exact set). Then prof-or re-reviews T2.2 against env_spec 1.3.2.
-  RISKS: Protocol 9.7's 'wrapper's end-of-episode summary' is defined nowhere and may carry profit to the practice arm; not settled here. Event names with E=3 leads may mislead the LLM unless T2.7's rules text says what a mark means. None as the eval reward breaks vectorised evaluation wrappers by design.
+Last handover (2026-12-24T02:24:45Z by test-engineer):
+  T2.2 round 2 done on branch worktree-agent-a7777a3bd03b92c24 at f674e22 (main 45b75fe merged; env_spec 1.3.2 sha256 99f5e3f3; protocol v1.5.8). 265 tests. Added per prof-or r1: the hindsight-shock reconstruction (property test plus a fixed clipped-price case), the model channel (exact 14.4 keys, true values under every shift, seed and day invariance, copies), reward withholding in ArmView(env, *, train=False) including the sealed-world refusals in test_seal, and the parameter-file loader tests against configs/params/operating_t25.json. Also brought the tests to env_spec 1.3.2 item 24 (day_of_year, integer-cent rounding and ceiling, P06-only grid, the final observation, D-0141's static-check 
+  NEXT: prof-or re-reviews T2.2 with docs/review_responses/T2.2-round1.md. After the pass, the lead merges, run-operator reruns the fail-first suite from main (D-0133), then T2.3 builds storegym to tests/sim. test-engineer still owes the per-SKU loader rules once T2.4 fixes its format, and T2.3a's registered mutation runs.
+  RISKS: Event-name lines are checked by parsing and absence, not by counting lines, since the format is T2.7's. The training-view guard on sealed worlds is tested only in a subprocess, which is how those worlds can load. Loader readings in D-0140 (a missing ID counts as unlabelled; deviation_decision as the
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
-  task:T2.2 prof-or: revise (docs/reviews/task-T2.2__prof-or__r1.md)
+  task:T2.2 prof-or: revise (docs/reviews/task-T2.2__prof-or__r2.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
