@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T02:39:06Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 17/81 done. Ledger: 683 events.
+== LAB BRIEF 2026-12-24T02:40:13Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 17/81 done. Ledger: 685 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [review] test-engineer: Write the simulator tests first, from the spec
@@ -17,8 +17,8 @@ Last handover (2026-12-24T02:24:45Z by test-engineer):
   NEXT: prof-or re-reviews T2.2 with docs/review_responses/T2.2-round1.md. After the pass, the lead merges, run-operator reruns the fail-first suite from main (D-0133), then T2.3 builds storegym to tests/sim. test-engineer still owes the per-SKU loader rules once T2.4 fixes its format, and T2.3a's registered mutation runs.
   RISKS: Event-name lines are checked by parsing and absence, not by counting lines, since the format is T2.7's. The training-view guard on sealed worlds is tested only in a subprocess, which is how those worlds can load. Loader readings in D-0140 (a missing ID counts as unlabelled; deviation_decision as the
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
