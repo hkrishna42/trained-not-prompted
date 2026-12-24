@@ -1,15 +1,15 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T03:59:32Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 20/83 done. Ledger: 813 events.
+== LAB BRIEF 2026-12-24T04:00:48Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 20/83 done. Ledger: 816 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
+  T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T2.3b [in_progress] test-engineer: Tests for what the spec added after T2.2: D-0148 readings, the dispersion floor and shock bound, the practice summary
 Ready to start (dependencies met):
   T2.7 sim-engineer       Text and tool wrapper for language-model agents
-  T2.8 baseline-engineer  Reference policies and the sanity ladder
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
   T3.3 baseline-engineer  Reference bounds for normalising scores
@@ -18,11 +18,12 @@ Ready to start (dependencies met):
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3a test-engineer      Break storegym on purpose: the spec's mutation check (section 16 item 19)
-Last handover (2026-12-24T03:55:22Z by literature-scout):
-  G1 r5 m4 source check under T1.8 (lead-owned, not started by me). Opened arXiv 2612.10154v1 (abs, HTML, PDF) and recorded what its practising author saw between practice runs: scores (final balance) and its own program output, dozens of batches on fixed seeds 101-110, best-mean candidate frozen, barred from simulator source and config. Paper silent on demand, lost sales and true parameters in program output; bench source at 08c5a42 shows the sales report prints daily and per-product sales and the previous day demand multipliers incl. location volume. Refs seq 796, 798-801; note seq 803; memo docs/H3_practice_feedback_comparison.md at commit 671fd91. ./h check all PASS.
-  NEXT: Lead: forward the memo to protocol-author or the paper drafter for the H3 replication paragraph, and to prof-advisor for m4. related_work.md RQ2 entry can point to the memo when next revised.
-  RISKS: Bench commit 08c5a42 is not confirmed to be the one Shen ran (version string matches 3.0.0). Only get_sales_report and the demand code were audited, not the other 21 tool replies. gym-invmgmt lead times come from the repo (pushed after paper v1), not from paper text; Fig. 3a not read.
+Last handover (2026-12-24T04:00:47Z by lead):
+  T2.3 closed (test-engineer r2 pass on cited runs from main: 246 passed lab and deep, bench R-20261224-034831-042822). New tasks T2.3b (test-engineer, tests for D-0148 readings, D-0157 floor and shock bound, D-0149 practice summary) and T2.3c (sim-engineer, storegym enforces D-0157), both dispatched as needed: T2.3b and T2.8 (baseline-engineer, runner and reference policies; dev-world ranking waits on T2.6) are running in worktrees. G1 round 5 answered at 9536045 (protocol v1.6.0, env_spec 1.3.4, D-0152 to D-0158, margin estimate R-20261224-034930-1bd26a). G1 round 6: prof-advisor, prof-rl and prof-stats revise (held-inputs rule D-0152 needs raw-field definition and registered counts and cons
+  NEXT: When prof-or and integrity-auditor file G1 r6, send all round-6 findings to protocol-author (resume the same agent) for protocol v1.6.1 or later, then name the new commit in docs/review_packages/G1.md and run round 7. Point Hari to docs/H3_practice_feedback_comparison.md before he signs D-0072 acceptance. When T2.3b returns, merge after prof-or review and dispatch T2.3c and T2.7 to sim-engineer. W
+  RISKS: The held-inputs rule may keep drawing review rounds. Q-012 (dirty flag ignores tests/ and Makefile) and Q-026 (worktree commit) both affect run provenance until Hari fixes the harness (T0.10). Hari's signatures are the critical path for G1.
 Reviews not yet passed:
+  gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r6.md)
   gate:G1 prof-stats: revise (docs/reviews/gate-G1__prof-stats__r6.md)
   gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r6.md)
   gate:G1 prof-advisor: revise (docs/reviews/gate-G1__prof-advisor__r6.md)
