@@ -24,6 +24,32 @@ def test_same_world_seed_and_actions_give_a_bit_identical_episode(world, seed, p
     assert K.episode_digest(a) == K.episode_digest(b)
 
 
+@given(K.worlds(), K.policies(), SEEDS)
+def test_demand_is_the_inverse_cdf_at_the_hindsight_shocks(world, pol, seed):
+    """5.1, 8, 13, 14.4 (prof-or T2.2 r1 major 1): the hindsight bound reads the shocks, so they must
+    be the shocks the arms faced. Row W+d of privileged("hindsight")["shocks"] is day d (-W..T-1).
+    Day t's recorded demand is CDF^-1(U[W+t]; lambda_t(p), k, pi) at the price charged that day,
+    after clipping; each prehistory day's sales in o_0 are the same at list price (8, steps 2-3)."""
+    env = K.env_for(world)
+    obs0, _ = env.reset(seed=seed)
+    U = np.asarray(env.privileged("hindsight")["shocks"], dtype=float)
+    policy, obs = K.make_policy(pol), obs0
+    for t in range(world["T"]):
+        obs, *_ = env.step(policy(obs, t))
+    rec = env.episode_record()
+    tr = K.full_truth(world)
+    price = np.asarray(rec["price"], dtype=float)
+    for t in range(tr.T):
+        lam_t = K.lam(tr, t, price[t])
+        for i in range(tr.N):
+            K.assert_inverse_cdf(int(rec["demand"][t, i]), U[tr.W + t, i], lam_t[i], tr.k[i], tr.pi[i], (t, i))
+    sales = np.asarray(obs0["sales_hist"], dtype=float)
+    for d in range(-tr.H, 0):
+        lam_d = K.lam(tr, d, tr.p_ref)
+        for i in range(tr.N):
+            K.assert_inverse_cdf(int(sales[i, tr.H + d]), U[tr.W + d, i], lam_d[i], tr.k[i], tr.pi[i], (d, i))
+
+
 def test_different_seeds_give_different_shocks():
     w = K.make_world(n=4, t=20)
     a = K.rollout(K.env_for(w), K.const_policy(K.LIST), 1, 20).record["demand"]

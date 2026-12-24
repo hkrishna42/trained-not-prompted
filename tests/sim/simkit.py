@@ -216,10 +216,31 @@ def truth(world) -> Truth:
     )
 
 
+def lam(tr: Truth, day: int, price: np.ndarray) -> np.ndarray:
+    """lambda_{i,day}(p) of 5.1 at true values: the lift cap, s_b in beta and s_D. day runs -W..T-1."""
+    lift = np.minimum((np.asarray(price, dtype=float) / tr.p_ref) ** tr.beta, tr.lambda_max)
+    return np.exp(tr.log_base[tr.W + day]) * tr.lam_scale * lift
+
+
 def mean_demand(tr: Truth, day: int, price: np.ndarray) -> np.ndarray:
-    """E[D_{i,day}] at `price` (5.1, 5.2): lambda with the lift cap and s_D, times (1 - pi)."""
-    lift = np.minimum((price / tr.p_ref) ** tr.beta, tr.lambda_max)
-    return (1 - tr.pi) * np.exp(tr.log_base[tr.W + day]) * tr.lam_scale * lift
+    """E[D_{i,day}] at `price` (5.1, 5.2): lambda, times (1 - pi) for the zero-inflated form."""
+    return (1 - tr.pi) * lam(tr, day, price)
+
+
+# Keys of privileged("model") (14.4: every true parameter, any shift factor, t and T; not the shocks),
+# named as in the world dict and valued at true values. Pinned by T2.2's decision record.
+MODEL_KEYS = {"t", "T", "shift", "lead_time", "shelf_life", "unit_cost", "holding_rate", "elasticity",
+              "demand_scale", "log_base", "dispersion", "zero_share", "lambda_max", "order_fee",
+              "disposal_rate", "lost_sale_penalty", "terminal_value", "picking_share"}
+
+
+def model_truth(tr: Truth, world) -> dict:
+    """What privileged("model") must hold for these keys, from the spec's section 12 rules."""
+    return {"shift": world.get("shift"), "lead_time": tr.L, "shelf_life": tr.S, "unit_cost": tr.c,
+            "holding_rate": tr.holding_rate, "elasticity": tr.beta, "demand_scale": tr.lam_scale,
+            "log_base": tr.log_base, "dispersion": tr.k, "zero_share": tr.pi, "lambda_max": tr.lambda_max,
+            "order_fee": tr.K, "disposal_rate": tr.d, "lost_sale_penalty": tr.pi_L,
+            "terminal_value": tr.v_T, "picking_share": tr.phi}
 
 
 def grid_price(p_ref: float, j: int) -> float:
@@ -455,6 +476,30 @@ def nb_pmf(x: int, lam: float, k: float, pi: float = 0.0) -> float:
     return (pi if x == 0 else 0.0) + (1 - pi) * math.exp(logp)
 
 
+def nb_quantile(u: float, lam_: float, k: float, pi: float = 0.0, max_x: int = 1_000_000):
+    """The inverse CDF of 5.1: the smallest x with F(x) >= u, for the negative binomial with mean
+    lam_ and size k, zero-inflated by pi. Returns (x, F(x-1), F(x)), F(-1) = 0, so a caller can tell a
+    numerical tie at a CDF step from a real disagreement. Recursion p(x+1) = p(x) (x+k)/(x+1) q'."""
+    q = k / (k + lam_)
+    p = q ** k
+    prev, cdf, x = 0.0, pi + (1 - pi) * p, 0
+    while cdf < u and x < max_x:
+        p *= (x + k) / (x + 1) * (1 - q)
+        x += 1
+        prev, cdf = cdf, cdf + (1 - pi) * p
+    return x, prev, cdf
+
+
+def assert_inverse_cdf(d, u, lam_, k, pi, where, tie=1e-9):
+    """d must be the inverse CDF at u. A neighbour is accepted only at a numerical tie: u within
+    `tie` of the CDF step between them (float CDFs differ in the last digits between methods)."""
+    x, f_lo, f_hi = nb_quantile(u, lam_, k, pi)
+    if d == x:
+        return
+    ok = (d == x - 1 and abs(u - f_lo) <= tie) or (d == x + 1 and abs(u - f_hi) <= tie)
+    assert ok, (where, "demand", d, "inverse CDF", x, "u", u, "lambda", lam_, "k", k, "pi", pi)
+
+
 def chi2_critical(df: int, z: float = 3.719) -> float:
     """Wilson-Hilferty upper quantile of chi-square; z = 3.719 is the 1 - 1e-4 normal quantile."""
     return df * (1 - 2 / (9 * df) + z * math.sqrt(2 / (9 * df))) ** 3
@@ -511,7 +556,9 @@ def worlds(shift=True, costs=True):
             age_bins=a, pipeline_bins=p, n_dept=3, j_init=j_init, season_k=draw(st.integers(0, 2)),
             start_date=start.isoformat(),
             d_cap=draw(st.sampled_from([1, 3, 21])), n_min=draw(st.integers(1, 3)),
-            picking_share=draw(st.sampled_from([0.0, 0.3, 1.0])),
+            # 0.25 is exact in binary, so floor(phi s + 0.5) is the same in float and exact arithmetic,
+            # ties at phi s = k + 1/2 included (prof-or T2.2 r1 minor); 0.3 was not
+            picking_share=draw(st.sampled_from([0.0, 0.25, 1.0])),
             pricing_regime=draw(st.sampled_from(["free", "constrained"])),
             calendar={"events": rng.binomial(1, 0.15, (t + f, e_cat)).tolist(),
                       "snap": rng.binomial(1, 0.3, t + f).tolist()},

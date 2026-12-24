@@ -216,6 +216,48 @@ def test_privileged_contents():
         env.privileged("other")
 
 
+MODEL_CASES = [None] + [(f, v) for f, levels in sorted(K.SHIFT_LEVELS.items()) for v in (levels[0], levels[-1])]
+
+
+@pytest.mark.parametrize("shift", MODEL_CASES)
+def test_model_channel_holds_the_true_values_and_nothing_realised(shift):
+    """14.4 (prof-or T2.2 r1 major 2): "model" gives every true parameter, any shift factor, t and T,
+    and not the shocks. Its values are section 12's true values for each shift factor, so `oracle`
+    plans against the shifted store, not the books. No value carries a shock or realised demand,
+    under any key; "hindsight" holds the same plus the shocks. Keys: simkit.MODEL_KEYS (pinned by T2.2 round 2)."""
+    w = K.make_world(n=4, t=6, sku={"shelf_life": [4, 0, 6, 2], "zero_share": [0.0, 0.25, 0.0, 0.25]},
+                     lost_sale_penalty=0.2, terminal_value=0.6, picking_share=0.25, disposal_rate=0.05)
+    if shift:
+        w = K.with_shift(w, *shift)
+    env = K.env_for(w)
+    obs, _ = env.reset(seed=4)
+    policy = K.random_policy(9)
+    for t in range(3):
+        obs, *_ = env.step(policy(obs, t))
+    model, hind = env.privileged("model"), env.privileged("hindsight")
+    for t in range(3, w["T"]):
+        obs, *_ = env.step(policy(obs, t))
+    rec = env.episode_record()
+    U = np.asarray(hind["shocks"], dtype=float)
+    assert set(model) >= K.MODEL_KEYS, K.MODEL_KEYS - set(model)
+    assert "shocks" not in model and set(hind) == set(model) | {"shocks"}
+    assert model["t"] == 3 and model["T"] == w["T"]
+    for key, value in K.model_truth(K.full_truth(w), w).items():
+        if isinstance(value, dict) or value is None:
+            assert model[key] == value, key
+        else:
+            assert np.allclose(np.asarray(model[key], dtype=float), value, rtol=1e-12, atol=0), key
+    for key, value in model.items():
+        if isinstance(value, (list, tuple, np.ndarray)):
+            a = np.asarray(value)
+            if a.dtype.kind == "f":
+                assert not np.isin(a.ravel(), U.ravel()).any(), f"{key} carries a shock value"
+            for days in range(1, w["T"] + 1):
+                assert not np.array_equal(a, rec["demand"][:days]), f"{key} carries realised demand"
+    for key in K.MODEL_KEYS - {"t"}:
+        assert K.digest(hind[key]) == K.digest(model[key]), key
+
+
 def test_arm_view_exposes_no_path_to_the_simulator():
     """14.5, item 14: the arm view has reset and step, and no attribute leading to the simulator,
     episode_record or privileged. Python cannot make this airtight (14.5); this checks attributes."""
