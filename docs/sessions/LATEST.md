@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T01:53:43Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 17/81 done. Ledger: 661 events.
+== LAB BRIEF 2026-12-24T01:56:13Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 17/81 done. Ledger: 663 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [review] test-engineer: Write the simulator tests first, from the spec
@@ -12,14 +12,14 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T01:45:52Z by test-engineer):
-  T2.2: 174 tests written first from env_spec (now 1.3.1) on branch worktree-agent-a7777a3bd03b92c24, commit fca3464: tests/sim (161, the T2.3 gate; test_text_wrapper.py also T2.7) and tests/runner (13, the T2.8 gate). Fail-first run R-20261224-014450-3de6d9: 174 failed, every one on missing storegym or experiments. The contract sim-engineer builds to is the tests/sim/simkit.py docstring plus D-0109 (API, resolved-world schema), D-0110 (readings of silent points), D-0111 (scope, deferrals, runner CLI, test dependencies), D-0119 (storegym.assign for item 23), D-0128 (mutation self-check not cited). Verified: ruff clean on tests; ./h check 16 PASS. An uncited self-check against a scratch referen
-  NEXT: prof-or reviews T2.2, prof-rl for the seal and runner tests (protocol 10.10). After review, the lead merges the branch, removes the Makefile's exit-5 mapping (D-0004), and has sim-engineer pin hypothesis==6.177.3, numpy==2.5.5 and gymnasium==1.4.0 in pyproject (D-0111). Then T2.3 builds storegym to tests/sim. test-engineer writes the deferred tests (items 15, 20, 22-P42, 14.2 reply parsing) when t
-  RISKS: Run records from worktrees carry main's commit, not the code that ran (Q-025). Several readings in D-0110 are mine where the spec is silent (seal for non-official test/shift runs, U independent of T, strict check_env, final observation unpinned). With K_s = 0 the array has no day of year but 14.2's 
+Last handover (2026-12-24T01:55:21Z by sim-engineer):
+  T2.3 planning only (task not started; T2.2 still open). Wrote docs/plans/T2.3-storegym-plan.md (commit 1e00199) against env_spec 1.3.1 (87ba328, sha256 74ce1aa6) and the T2.2 tests at f9f1407 (read-only). Recorded D-0132: packaged src/storegym via uv_build==0.11.12, runtime numpy==2.5.5, gymnasium==1.4.0, scipy==1.18.1, dev hypothesis==6.177.3; supersedes only D-0003's package=false clause. No code under src/, no runs. ./h check all PASS. D-0132's decision file is written by the harness and left for the lead to commit.
+  NEXT: When T2.2 closes and the lead sends the second brief: ./h task start T2.3, new worktree from main at the T2.2 merge, then the plan's Task 0 onward. Before Task 0 Step 2 the lead and test-engineer answer the plan's doubts D1 to D14 (most urgent: D1 tests/runner scope, D2 date line at K_s=0, D3 half-cent rounding, D4 grid not in the observation, D5 loader tests, D10 PyPI downloads for the lock).
+  RISKS: uv lock must fetch scipy 1.18.1 (not cached) and maybe uv_build 0.11.12. Spec edits D2, D3, D12 must land before G1 freezes sections 6, 10 and 14.2. The parameter-file loader has no tests yet; it refuses today's operating_t25.json because its 14 DATA rows are pending T2.4.
 Reviews not yet passed:
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
   task:T2.2 prof-or: revise (docs/reviews/task-T2.2__prof-or__r1.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
