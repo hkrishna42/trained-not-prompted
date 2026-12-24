@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T04:52:47Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 20/83 done. Ledger: 873 events.
+== LAB BRIEF 2026-12-24T04:55:58Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 20/83 done. Ledger: 877 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -23,9 +23,10 @@ Last handover (2026-12-24T04:51:58Z by protocol-author):
   NEXT: The lead names this commit with both full hashes and sends the diff b63b727..this commit to the board as round 9. Briefs: T3.4 (checkpoint evaluator for both implementations, listed scales, clip_input_days, required clip, tests) and T2.8 (runner field).
   RISKS: Requiring a clip where the normaliser divides by an estimated spread constrains attempt 0 slightly. The clip-input count measures the artefact's frequency, not its size.
 Reviews not yet passed:
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r8.md)
+  gate:G1 prof-advisor: revise (docs/reviews/gate-G1__prof-advisor__r9.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r8.md)
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
