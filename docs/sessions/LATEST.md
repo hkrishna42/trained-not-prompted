@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T08:49:12Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 27/91 done. Ledger: 1192 events.
+== LAB BRIEF 2026-12-24T08:50:17Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 27/91 done. Ledger: 1198 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -19,10 +19,10 @@ Ready to start (dependencies met):
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T08:45:33Z by llm-engineer):
-  T4.1 built on branch worktree-agent-ac77be404d7cc844c (ea5ac96): experiments/llm_client.py, one logged client through OpenRouter (stdlib urllib; provider pinned, no fallbacks, data_collection deny, zdr), a per-attempt log llm_calls.jsonl (D-0192), provider-reported cost with a reserve for unknown costs (D-0193), a per-run sticky hard budget stop with an upper-bound reserve (D-0194), 9.4's events and a 30 s retry (D-0195), and the test double Scripted, which runs only under HARNESS_MOCK=1. Verified: 43 tests pass (scratch R-20261224-084056-4975da); 22 of 22 deliberate code breaks caught (scratch script, not a run); mock smoke run R-20261224-084112-bd9a72 sent 7 calls, stopped at call 8, shows
-  NEXT: Lead: review the branch, merge it, and have run-operator make runs 1 to 3 of docs/review_responses/T4.1-expected.md from main; then test-engineer reviews; then llm-engineer runs ./h task done T4.1. The three scratch runs' result folders in the main checkout's results/ need the lead's commit.
-  RISKS: The live path (urllib to OpenRouter) is tested only against a patched urlopen; the served pair, the refusal signals and usage.cost's presence are known only from OpenRouter's docs until T4.3. Q-029 blocks C4 for official llm- runs. make test does not collect experiments/tests.
+Last handover (2026-12-24T08:50:17Z by lead):
+  T2.7b closed (prof-rl r1 pass). T4.3a added: the pilot checks of the wrapper decisions' wrong-if conditions. T4.1, the logged client, was merged at 5bfda7a (experiments b14cf25d; D-0192 to D-0195; Q-029 is the harness api_calls bug, for Hari). T2.3f (write-off a day early) was merged at 90814d1 (tests/sim 1c91bf18). run-operator (agent a3732fae10a03948b) makes T4.1's three runs and then T2.3f's two, all from main. T3.3 and T5.1 are still building; T5.1's run R-20261224-083507-4d8f94 is still running, so it stays uncommitted until it ends.
+  NEXT: When run-operator reports, commit the run folders that have ended. Send T4.1's runs to llm-engineer (agent ac77be404d7cc844c) to compare and run task done, then test-engineer reviews. Send T2.3f's runs to test-engineer (agent af8d1f6d58c098f5e) to compare and run task done, then prof-or reviews. Ask sim-engineer to add experiments/tests to pytest testpaths.
+  RISKS: G1 waits on Hari's signatures. Q-027, Q-028, Q-029. Merged unreviewed code: experiments/llm_client.py, under D-0126's merge-then-run order.
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
