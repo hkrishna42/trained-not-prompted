@@ -1,0 +1,304 @@
+"""T4.2, the prompted arm (experiments/arms/llm.py), its calls through the runner (experiments/evaluate.py) and
+its prompt (prompts/llm.md): protocol 9.2 to 9.4, 4.7, 5.1 and 10.4. No test makes a network call: every reply
+comes from the scripted double (experiments/llm_smoke.py) in a mock run."""
+import json
+import re
+import subprocess
+
+import numpy as np
+import pytest
+import simkit as K
+
+import experiments.evaluate as ev
+from experiments import llm_client as L
+from experiments.llm_smoke import CONFIG, EVERY_EVENT, Double
+from storegym import text
+
+PROMPT = (ev.ROOT / "prompts" / "llm.md").read_text()
+FALLBACKS = ("fallback_days_transport", "fallback_days_timeout", "fallback_days_refusal", "fallback_days_parse")
+
+
+# ------------------------------------------------------------------ the arm alone, with a scripted call()
+class Calls:
+    """The runner's call(messages, read) as the arm sees it: a str or None is an ok reply, anything in a
+    1-tuple is an event that brought no reply to parse."""
+
+    def __init__(self, *script):
+        self.script, self.messages = iter(script), []
+
+    def __call__(self, messages, read):
+        self.messages.append(messages)
+        item = next(self.script)
+        if isinstance(item, tuple):
+            return item[0]
+        read(item)
+        return "ok"
+
+
+@pytest.fixture
+def day():
+    env = K.env_for(K.make_world(n=3, t=6, q_max=K.Q_KIT))
+    obs, _ = env.reset(seed=0)
+    for _ in range(2):  # prices off list, so that "yesterday's price" is not list
+        obs, *_ = env.step({"price": np.array([2, 4, 5]), "order": np.array([1, 1, 1])})
+    return env, obs
+
+
+def arm(env, *script):
+    call = Calls(*script)
+    return ev.load_arm("llm-A").make(env.observation_space, env.action_space, 0, call=call, config=CONFIG), call
+
+
+def reply(obs, notes="n", **skus):
+    entries = {f"S{i + 1:02d}": {"price": f"{p:.2f}", "order": 2} for i, p in enumerate(obs["list_price"])}
+    return json.dumps({"skus": entries | skus} | ({} if notes is None else {"notes": notes}))
+
+
+def notes_sent(messages):
+    return messages[1]["content"].split("\nYour notes:\n")[1]
+
+
+def test_a_day_is_one_call_with_the_frozen_prompt_the_whole_observation_and_yesterdays_notes(day):
+    env, obs = day
+    act, call = arm(env, reply(obs, "first"), reply(obs, "second"))
+    a = act(obs)
+    act(obs)
+    assert np.array_equal(a["price"], [5, 5, 5]) and np.array_equal(a["order"], [2, 2, 2])
+    assert call.messages == [[{"role": "system", "content": PROMPT + "\n" + text.RULES},
+                              {"role": "user", "content": text.render(obs) + "\nYour notes:\n" + notes}]
+                             for notes in ("", "first")]
+
+
+def test_event_names_come_from_the_configuration(day):
+    env, obs = day
+    call = Calls(reply(obs))
+    ev.load_arm("llm-A").make(env.observation_space, env.action_space, 0, call=call,
+                              config=CONFIG | {"event_names": ["Easter", "LaborDay"]})(obs)
+    assert call.messages[0][1]["content"].startswith(text.render(obs, ["Easter", "LaborDay"]))
+
+
+@pytest.mark.parametrize("item, field", [(("transport",), "fallback_days_transport"), (("timeout",), "fallback_days_timeout"),
+                                         (("refusal",), "fallback_days_refusal"), ("I would rather not say.", "fallback_days_parse"),
+                                         (None, "fallback_days_parse")])
+def test_an_event_without_a_usable_reply_is_a_whole_day_fallback_counted_once_and_keeps_the_notes(day, item, field):
+    """9.4: every SKU keeps yesterday's price and orders 0, under the event's own name only. The model wrote no
+    notes that day, so the last ones it wrote stand."""
+    env, obs = day
+    act, call = arm(env, reply(obs, "keep me"), item, reply(obs))
+    act(obs)
+    a = act(obs)
+    act(obs)
+    assert np.array_equal(a["price"], [2, 4, 5]) and np.array_equal(a["order"], [0, 0, 0])
+    assert {k for k, v in act.counts.items() if v} == {field} and act.counts[field] == 1
+    assert notes_sent(call.messages[2]) == "keep me"
+
+
+def test_unusable_fields_and_set_downs_are_counted_on_the_day_they_happen(day):
+    env, obs = day
+    act, _ = arm(env, reply(obs, S01={"price": "1.74 (x0.70)", "order": 1.5}, S02={"price": "5.00"},
+                            S03={"price": "0.99", "order": 10**12}))
+    a = act(obs)
+    assert np.array_equal(a["price"], [2, 4, 5]) and np.array_equal(a["order"], [0, 0, K.Q_KIT])
+    assert {k: v for k, v in act.counts.items() if v} == {"fallback_sku_fields": 3, "order_qmax_setdowns": 1}
+
+
+@pytest.mark.parametrize("notes", ["word " * 3000, "1,2;3 " * 3000, "é" * 9000, "a" * 9000, " \n" * 9000])
+def test_notes_over_the_cap_are_cut_to_the_longest_start_that_fits(day, notes):
+    env, obs = day
+    act, call = arm(env, reply(obs, notes), reply(obs))
+    act(obs)
+    act(obs)
+    kept = notes_sent(call.messages[1])
+    assert notes.startswith(kept) and text.count_tokens(kept) <= 2000 < text.count_tokens(notes)
+    assert text.count_tokens(notes[:len(kept) + 1]) > 2000 and act.counts["notes_truncations"] == 1
+
+
+def test_notes_at_the_cap_are_whole_and_missing_notes_are_empty(day):
+    env, obs = day
+    at_cap = "a " * 1999 + "a"
+    assert text.count_tokens(at_cap) == 2000
+    act, call = arm(env, reply(obs, at_cap), reply(obs, None), reply(obs))
+    for _ in range(3):
+        act(obs)
+    assert notes_sent(call.messages[1]) == at_cap and notes_sent(call.messages[2]) == ""
+    assert act.counts["notes_truncations"] == 0
+
+
+def test_notes_with_half_an_emoji_do_not_stop_the_episode(day):
+    r"""A JSON escape can give a lone surrogate, which UTF-8 cannot hold: the client could neither count nor hash
+    it. It reaches the next message as "?"."""
+    env, obs = day
+    act, call = arm(env, reply(obs, "sold out \ud83d again"), reply(obs))
+    act(obs)
+    act(obs)
+    assert notes_sent(call.messages[1]) == "sold out ? again" and act.counts["notes_truncations"] == 0
+
+
+# ------------------------------------------------------------------ the prompt (9.2, env_spec 11 and 14.2)
+def test_the_prompt_states_no_number_but_the_notes_cap():
+    """No parameter value, episode length, date or level can be stated without a digit or a number word."""
+    assert re.findall(r"\d[\d,.]*\d|\d", PROMPT) == ["2,000"]
+    words = r"\b(two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|thirty|fifty|ninety|hundred|thousand|half|twice|double)\b"
+    assert not re.findall(words, PROMPT, re.IGNORECASE)
+
+
+def test_the_prompt_names_nothing_that_is_hidden_from_every_arm():
+    hidden = (r"episode", r"horizon", r"simulat", r"days? (left|remaining)", r"last day", r"final", r"\bend of (the|your)",
+              r"\bM5\b", r"walmart", r"california|texas|wisconsin", r"\btest", r"\btrain", r"\bdev\b", r"shift", r"window",
+              r"world", r"benchmark", r"experiment", r"oracle", r"score", r"poisson|binomial", r"seed")
+    assert [h for h in hidden if re.search(h, PROMPT, re.IGNORECASE)] == []
+
+
+def test_the_rules_text_is_the_wrappers_and_not_a_copy_that_tuning_could_change():
+    assert not set(filter(None, text.RULES.splitlines())) & set(PROMPT.splitlines())
+
+
+# ------------------------------------------------------------------ through the runner
+@pytest.fixture
+def play(tmp_path, monkeypatch):
+    """play(plan, seeds, world) runs evaluate.main with the double, and gives the double and the run folder."""
+    def go(plan, seeds=(0,), world=None, cap="50", tag="a", arm="llm-A", config=None):
+        rd = tmp_path / f"run-{tag}"
+        rd.mkdir()
+        (tmp_path / "w.json").write_text(json.dumps(world or K.make_world(n=3, t=21)))
+        (tmp_path / "llm.json").write_text(json.dumps(CONFIG | (config or {})))
+        for k, v in {"RUN_DIR": rd, "RUN_ID": "R-t", "RUN_KIND": "dev", "WORLDS": "dev", "MOCK": "1", "SEED": "",
+                     "CONFIG": tmp_path / "llm.json"}.items():
+            monkeypatch.setenv(f"HARNESS_{k}", str(v))
+        double = Double(plan)
+        go.rd = rd
+        ev.main(["--arm", arm, "--world", str(tmp_path / "w.json"), "--seeds", *map(str, seeds),
+                 *(["--cap-usd", cap] if cap else [])], send=double, sleep=lambda s: None)
+        return double, rd
+    return go
+
+
+def jsonl(path):
+    return [json.loads(x) for x in path.read_text().splitlines()]
+
+
+def check_every_event(e, calls, days):
+    """The episode record against the plan EVERY_EVENT and against the log it came from."""
+    assert {k: e[k] for k in FALLBACKS} == dict.fromkeys(FALLBACKS, 1) and e["fallback_days_exception"] == 0
+    assert (e["fallback_sku_fields"], e["order_qmax_setdowns"], e["notes_truncations"]) == (3, 1, 1)
+    assert e["price_clips"] == 1 and e["order_clips"] >= 2 and e["served_model_mismatches"] == 0
+    assert e["api_calls"] == len(calls) == days + 2  # two retries after a transport error
+    assert e["input_tokens"] == sum(c["input_tokens"] or 0 for c in calls) > 0
+    assert e["output_tokens"] == sum(c["output_tokens"] or 0 for c in calls) > 0
+    assert e["cost_usd"] == pytest.approx(sum(c["charged_usd"] for c in calls)) and e["cost_usd"] > 0
+
+
+def test_an_episode_with_every_event_of_9_4_fills_the_record_every_other_arm_has(play):
+    _, rd = play(EVERY_EVENT)
+    [e], calls = jsonl(rd / "episodes.jsonl"), jsonl(rd / "llm_calls.jsonl")
+    check_every_event(e, calls, 21)
+    other = ev.play("naive", K.make_world(n=3, t=21), 0, kind="dev", run_id="R-t", campaign=None)["summary"]
+    assert list(e) == list(other) and (e["arm"], e["days_run"], e["run_id"]) == ("llm-A", 21, "R-t")
+    res = json.loads((rd / "result.json").read_text())
+    assert res["metrics"] == {"episodes": 1, "store_days": 21} and res["api_calls"] == e["api_calls"]
+    assert res["cost_usd"] == 0 and res["llm"]["charged_usd"] == pytest.approx(e["cost_usd"])  # a mock run books nothing
+    assert res["llm_config"] == CONFIG and res["prompt_file_sha256"] == L._sha(PROMPT)
+
+
+def test_the_log_holds_what_the_parser_made_of_each_reply_and_the_message_can_be_rebuilt(play):
+    """One line per attempt, labelled by world, seed and day; the outcome in the reply's own line (D-0192); and
+    the logged hash is that of the frozen prompt, the day's rendered observation and the notes."""
+    double, rd = play(["ok", "drop", "ok", "fields"])
+    calls = jsonl(rd / "llm_calls.jsonl")
+    assert [(c["context"]["day"], c["attempt"]) for c in calls][:5] == [(0, 1), (1, 1), (1, 2), (2, 1), (3, 1)]
+    assert {(c["context"]["world_id"], c["context"]["seed"], c["context"]["purpose"]) for c in calls} == {("small-0", 0, "daily")}
+    assert calls[0]["outcome"]["parsed"] and calls[1]["outcome"] is None
+    assert calls[3]["outcome"]["price_unusable"] == ["S01"] and calls[3]["outcome"]["order_unusable"] == ["S02", "S03"]
+    obs, _ = K.env_for(K.make_world(n=3, t=21)).reset(seed=0)
+    msgs = [{"role": "system", "content": PROMPT + "\n" + text.RULES},
+            {"role": "user", "content": text.render(obs) + "\nYour notes:\n"}]
+    assert calls[0]["prompt_sha256"] == L.prompt_sha256(msgs) and double.bodies[0]["messages"] == msgs
+
+
+def test_the_same_actions_give_the_same_record_as_any_other_arm(play):
+    """The double orders one case of everything at list; a rollout of that policy gives the same aggregates."""
+    _, rd = play(["one case"] * 21)
+    w = K.make_world(n=3, t=21)
+    env = K.env_for(w)
+    K.rollout(env, K.const_policy(5, 1), 0, 21)
+    want = ev.summarize(env.episode_record(), w, arm="llm-A", kind="dev", run_id="R-t", campaign=None)
+    [e] = jsonl(rd / "episodes.jsonl")
+    model = {*ev.MODEL_COUNTS, "cost_usd", "order_qmax_setdowns"}
+    assert {k: v for k, v in e.items() if k not in model} == {k: v for k, v in want.items() if k not in model}
+
+
+def test_nothing_passes_from_one_episode_to_the_next(play, monkeypatch):
+    """4.7: the second episode's records and prompts are those of the same episode played alone, and the arm's
+    process holds neither the run folder nor the API key."""
+    monkeypatch.setenv("OPENROUTER_API_KEY", "not-a-key")
+    envs, popen = [], subprocess.Popen
+    monkeypatch.setattr(ev.subprocess, "Popen", lambda *a, env=None, **kw: envs.append(env) or popen(*a, env=env, **kw))
+    _, both = play([], seeds=(0, 1), tag="both")
+    _, alone = play([], seeds=(1,), tag="alone")
+    assert jsonl(both / "episodes.jsonl")[1] == jsonl(alone / "episodes.jsonl")[0]
+    sha = [[c["prompt_sha256"] for c in jsonl(rd / "llm_calls.jsonl")] for rd in (both, alone)]
+    assert len(sha[0]) == 42 and sha[0][21:] == sha[1]
+    assert len(envs) == 3 and not any({"HARNESS_RUN_DIR", "OPENROUTER_API_KEY"} & set(e) for e in envs)
+
+
+def test_a_reply_from_another_model_ends_the_run_as_an_infrastructure_failure_not_a_fallback_day(play):
+    """9.4, 10.4: the reply is neither played nor replaced by a fallback. The finished episode stands, the other
+    has no record, and result.json says what happened."""
+    with pytest.raises(ev.ServedMismatch, match="10.4"):
+        play(["ok"] * 24 + ["other model"], seeds=(0, 1))
+    assert [e["eval_seed"] for e in jsonl(play.rd / "episodes.jsonl")] == [0]
+    res = json.loads((play.rd / "result.json").read_text())
+    assert "metrics" not in res and res["api_calls"] == 25
+    assert res["infrastructure_failure"] == {
+        "cause": "served-model mismatch (protocol 9.4, 10.4)", "served_model_mismatches": 1, "world_id": "small-0",
+        "seed": 1, "day": 3, "frozen": CONFIG["served"], "served": ["lab/other", CONFIG["served"][1]]}
+    assert jsonl(play.rd / "llm_calls.jsonl")[-1]["served_mismatch"] is True
+
+
+def test_mismatches_are_null_when_no_served_name_is_frozen_yet(play):
+    _, rd = play(["other model"], config={"served": None})
+    assert jsonl(rd / "episodes.jsonl")[0]["served_model_mismatches"] is None
+
+
+def test_the_budget_stop_ends_the_run_and_finished_episodes_stand(play):
+    """10.5. Each call books 0.125 and reserves 0.25, so 3.0 pays for one 21-day episode and 2 or 3 calls more."""
+    with pytest.raises(L.BudgetExceeded):
+        play([], seeds=(0, 1), cap="3.0")
+    res = json.loads((play.rd / "result.json").read_text())
+    assert len(jsonl(play.rd / "episodes.jsonl")) == 1 and "metrics" not in res and res["llm"]["budget_stop"] is True
+
+
+def test_an_error_in_the_episodes_process_shows_its_own_traceback(play):
+    with pytest.raises(RuntimeError, match="ended early") as e:
+        play([], config={"event_names": ["only one name"]})
+    assert "D-0143" in "".join(e.value.__notes__) and not jsonl(play.rd / "episodes.jsonl")
+
+
+@pytest.mark.parametrize("kw, error", [({"cap": None}, "cap-usd"), ({"arm": "llm-A-practice"}, "not built")])
+def test_a_run_without_a_cap_or_of_an_arm_not_built_yet_is_refused_before_any_call(play, capfd, kw, error):
+    with pytest.raises((SystemExit, FileNotFoundError)) as e:
+        play([], **kw)
+    assert error in str(e.value) + capfd.readouterr().err and not (play.rd / "llm_calls.jsonl").exists()
+
+
+def test_a_world_with_real_events_is_refused_without_the_event_names(play):
+    """D-0143: only the small configurations print E1..E_cat; codes in a real store's text would weaken the arm."""
+    with pytest.raises(RuntimeError, match="ended early") as e:
+        play([], world=K.make_world(n=3, t=21, family="dev", world_id="dev-x"))
+    assert "event_names" in "".join(e.value.__notes__)
+
+
+def test_a_180_day_episode_at_the_reference_size_with_every_event(play):
+    w = K.official_size_world()
+    double, rd = play(EVERY_EVENT, world=w)
+    [e], calls = jsonl(rd / "episodes.jsonl"), jsonl(rd / "llm_calls.jsonl")
+    assert (e["days_run"], e["sku_days"]) == (180, 9000)
+    check_every_event(e, calls, 180)
+    users = [b["messages"][1]["content"] for b in double.bodies]
+    space = K.env_for(w).observation_space
+    for u in users[::30]:  # never cut: the whole observation reads back from the message
+        obs = text.parse_observation(u, space)
+        assert u.startswith(text.render(obs) + "\nYour notes:\n")
+    # The double's notes count its mornings, from day 2 (day 1's long notes hold no count) to day 178, the last
+    # whose notes are sent, less the 4 whole-day fallbacks, which wrote none and lost none.
+    assert notes_sent(double.bodies[-1]["messages"]) == f"mornings noted: {178 - 1 - 4}"
