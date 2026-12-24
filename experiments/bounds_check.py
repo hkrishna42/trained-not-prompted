@@ -275,8 +275,9 @@ def sec_quality(rows, seeds):
                     row[f"exact_{tag}"], row[f"exact_states_{tag}"] = None, None
                 row[f"exact_work_{tag}"], row[f"exact_cpu_{tag}"] = w, cpu() - t0
                 for btag, budget in (("", refdp.BUDGET), ("_tenth", refdp.BUDGET // 10)):
-                    p = refdp.plan(sku, budget=budget)
-                    row[f"oracle{btag}_{tag}"], row[f"cap_plan{btag}_{tag}"] = p.value0, p.cap_plan
+                    c = refdp.choose(sku, (0, 0), budget=budget)                # the planner the arms play
+                    row[f"oracle{btag}_{tag}"], row[f"cap_plan{btag}_{tag}"] = c.value, c.plan.cap_plan
+                    row[f"method{btag}_{tag}"], row[f"se{btag}_{tag}"] = c.method, c.se
             row["naive"] = naive_value(free)
             if row["exact_free"] is not None and row["exact_list"] is not None:
                 d_star = row["exact_free"] - row["naive"]
@@ -296,8 +297,12 @@ def sec_quality(rows, seeds):
                                                       if r["gap_oracle_share_of_D"] is not None), default=None),
             "quality_max_gap_oracle_list_share_of_D": max((r["gap_oracle_list_share_of_D"] for r in solved
                                                            if r["gap_oracle_list_share_of_D"] is not None), default=None),
-            "quality_restricted_rows": int(sum(r["cap_plan_free"] < r["cap"] for r in rows)),
-            "quality_negative_gaps": int(sum(r["gap_oracle"] < -1e-6 or r["gap_oracle_list"] < -1e-6 for r in solved))}
+            "quality_restricted_rows": int(sum(r["method_free"] != "exact" for r in rows)),
+            "quality_age_blind_rows": int(sum(r["method_free"].startswith("age") or r["method_list"].startswith("age")
+                                              for r in rows)),
+            # an estimated value (age-blind) may sit above V* by sampling error; beyond 4 standard errors is a finding
+            "quality_negative_gaps": int(sum(r["gap_oracle"] < -4 * r["se_free"] - 1e-6
+                                             or r["gap_oracle_list"] < -4 * r["se_list"] - 1e-6 for r in solved))}
 
 
 def full_size_world(regime="free", shift=None):
