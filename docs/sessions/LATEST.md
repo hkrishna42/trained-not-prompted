@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T22:40:54Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 30/93 done. Ledger: 1849 events.
+== LAB BRIEF 2026-12-24T22:55:59Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 32/93 done. Ledger: 1866 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -11,18 +11,16 @@ In flight:
   T5.1 [review] rl-engineer: Design memo for small-model RL fine-tuning
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T0.9 [review] hari: Decide what the run record's python field records
-  T4.1a [review] llm-engineer: Client: book nothing without a key, and price reasoning tokens in the table cost
-  T4.1b [review] sim-engineer: make test and bare pytest collect experiments/tests
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
   T4.2 llm-engineer       The prompted agent
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T22:38:12Z by lead):
-  C4 is clear (Hari emptied the stopped run's log). T4.1a and T4.1b are with test-engineer; no verdict yet. T5.1 round 2 is revise (docs/reviews/task-T5.1__prof-rl__r2.md); findings sent to rl-engineer a06076afda7e4325f. T3.3 (branch worktree-agent-a2c08ccf11af5b1d1, 92dc11e) got the lead's code review: 119 tests pass in a scratch copy, but the oracle's age-blind plans lose to a plain stock rule when the lead time is above 1 day; must-fix sent to baseline-engineer a2c08ccf11af5b1d1. T3.4 (31ce6c3) and the D-0220 pin (t34-deps, 04f3acf) are ready and held.
-  NEXT: Wait for baseline-engineer's lead-time fix, check the diff, merge T3.3, then run-operator makes its two cited runs. Then merge t34-deps and T3.4 and make T3.4's cited runs. When test-engineer files on T4.1a and T4.1b, tell the owners to rerun task done on a pass. When T5.1's author answers, merge and send back to the same reviewer.
-  RISKS: The lead-time figures are scratch and cover ten SKUs at one starting morning; the whole store against naive at longer lead times was not measured. T0.9 waits on Hari's choice between correcting the wording and making every script print its Python; G1 waits on T0.9.
+Last handover (2026-12-24T22:55:58Z by lead):
+  Whole-repo audit done (/ponytail-audit), no code changed. Read: tools/harness.py, tools/hguard.py, tools/vast.sh, src/storegym, experiments/llm_client.py, scripts/ and the Makefile. Ten harness faults were reproduced on throwaway copies and filed for Hari as one question; none is in the simulator or the model client. Small fixes for nine of them were tried on the copies, and the harness self-tests pass with the harness.py ones in. T5.1's author filed D-0239. No task changed state.
+  NEXT: Run ./h brief, then read the reports of T3.3 (a2c08ccf11af5b1d1), T5.1 (a06076afda7e4325f) and T2.8 (aa8318a14254cf38b) as they come in. First merge due is T3.3: check its diff against D-0235 and that src and both frozen documents are unchanged, merge, then have run-operator (adaa0aa8cdb462ef1) make the two cited runs in docs/review_responses/T3.3-expected.md. If Hari says yes to the harness fixes
+  RISKS: Until the ID fault is fixed, agents should not file decisions at the same moment; check for repeated IDs after parallel work. Hari's closing commands for T0.8 and T0.9 will not store new evidence text, so put it in his signed note. Three T3.3 scratch runs may still be going; commit each folder only 
 Reviews not yet passed:
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
@@ -40,6 +38,7 @@ Waiting on Hari:
   Q-029 Harness finding (yours to fix; not urgent before T4.7). C4's check that an official llm- run has logged API calls (tools/harness.py line 1066, not r.get('api_ca
   Q-030 Q-030 Reviewers cannot rerun the work they review (not urgent; a gap in the board's independence). In four reviews today the guard refused a board member's atte
   Q-031 Q-031 C4 fails on one stopped run, and only you can clear it. R-20261224-203022-bdb987 (T3.4's PPO comparison, kind dev, exit -15, no result.json) was stopped a
+  Q-032 Harness faults from the lead's whole-repo audit of 2026-12-24 (main at dfd590d). Each was reproduced on a throwaway copy with its own ledger; these are scratch 
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
