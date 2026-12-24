@@ -4,19 +4,19 @@ The design is docs/T5.1_finetune_design.md sections 3 to 5 (round 2). One GRPO g
 world and seed, so every member faces the same demand draws (common random numbers, env_spec 13). The model
 acts on days 0..T-1, one call per day with a fresh prompt (protocol 9.3). Then protocol 4.5's naive arm runs
 the store for L more days (the tail), with no model call, so that the stock and orders the model leaves behind
-are valued by what L days of replenishment make of them (D-0207).
+are valued by what L days of replenishment make of them (memo section 5).
 Every day's (prompt, reply) is one training row, and all T rows of episode g carry episode g's reward. TRL
 normalises advantages over blocks of num_generations consecutive rows (trl 1.20.0,
 GRPOTrainer._generate_and_score_completions), so num_generations = G * T makes one block one group of episodes;
 with scale_rewards="none" each row's advantage is R_g - mean(R).
 
-Reward (D-0207): R_g = (J_g - J_naive) / Rev_naive - LAMBDA * f_g, where J is the profit of all T + L days (the
+Reward (memo section 5): R_g = (J_g - J_naive) / Rev_naive - LAMBDA * f_g, where J is the profit of all T + L days (the
 train view's r_t summed), J_naive and Rev_naive the naive arm's profit and revenue over the same T + L days on
 the same world and seed, and f_g the share of the T x N SKU-days whose reply field was unusable. A group whose
 R are all equal in float64 carries no signal: its rows get reward None, which TRL turns into an advantage of
-exactly 0 (D-0208).
+exactly 0 (memo section 5).
 
-Sampling (D-0206): the replies are sampled with top-k and top-p, and rollout_func returns each token's candidate
+Sampling (memo section 3.3): the replies are sampled with top-k and top-p, and rollout_func returns each token's candidate
 set as "sampling_mask". MaskedGRPOTrainer puts it where TRL 1.20.0's rollout_func path leaves None, so the
 trainer renormalises its logprobs over the candidate set, as vLLM's processed logprobs are.
 
@@ -50,8 +50,8 @@ MODEL = os.environ.get("SFT_MODEL", "trl-internal-testing/tiny-Qwen3ForCausalLM"
 G, T, N, STEPS, MAXTOK = (int(os.environ.get(k, d)) for k, d in
                           (("SFT_G", 4), ("SFT_T", 3), ("SFT_N", 2), ("SFT_STEPS", 3), ("SFT_MAXTOK", 96)))
 PROBE = os.environ.get("SFT_REWARD", "probe") == "probe"
-SAMPLING = {"temperature": 0.7, "top_k": 20, "top_p": 0.8}  # the base model's card (D-0206)
-LAMBDA = 0.1                                                   # D-0207
+SAMPLING = {"temperature": 0.7, "top_k": 20, "top_p": 0.8}  # the base model's card (memo section 3.3)
+LAMBDA = 0.1                                                   # memo section 5
 TAIL_MAX = 23  # bench.py's longest shelf life (21) + lead time (1) + 1; the design takes L per instance
 LOG, ROWS = [], []  # per group: rewards and counts; per row: the sampler's logprobs, in rollout order
 
@@ -155,7 +155,7 @@ def play(model, tok, seed):
 
 def rollout(prompts, trainer):
     # TRL 1.20.0's docstring says rollout_func gets prompts "with no duplication"; its RepeatSampler in fact
-    # repeats each dataset row num_generations times (D-0206 wrong-if). Fail loudly if that ever changes.
+    # repeats each dataset row num_generations times (memo section 3.3). Fail loudly if that ever changes.
     k = G * T
     assert len(prompts) % k == 0 and all(len(set(prompts[i:i + k])) == 1 for i in range(0, len(prompts), k)), \
         "rollout_func no longer receives each row num_generations times; the episode grouping is broken"
@@ -172,7 +172,7 @@ def episode_reward(prompts, completions, episode_reward, **_):
 
 class MaskedGRPOTrainer(GRPOTrainer):
     """TRL 1.20.0's rollout_func path sets the sampling mask to None (_generate). Put back the candidate sets that
-    rollout_func returned, so the trainer's logprobs are renormalised over them as vLLM's are (D-0206)."""
+    rollout_func returned, so the trainer's logprobs are renormalised over them as vLLM's are (memo section 3.3)."""
 
     def _generate(self, prompts):
         out = list(super()._generate(prompts))

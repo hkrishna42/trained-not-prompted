@@ -35,7 +35,7 @@ from scripts.bench import timing_world
 from storegym import StoreEnv, text
 
 N, SEEDS, HORIZONS, EVAL_T, GROUP = 5, 10, (14, 28), 180, 8
-LAMBDA = 0.1  # the design's weight on the share of unusable SKU fields, in units of naive revenue
+LAMBDA = 0.1  # memo section 5: the weight on the share of unusable SKU fields, in units of naive revenue
 FALLBACK = "all invalid (fallback)"
 TAIL_COSTS = ("spoilage_cost", "disposal_cost", "holding_cost")
 TAIL_MAX = 23  # bench.py draws shelf lives from {0, ..., 21} and lead time 1: 21 + 1 + 1
