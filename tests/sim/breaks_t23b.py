@@ -11,9 +11,16 @@ Two bases, each a copy of src/storegym:
 Each break is one or more exact text replacements in a copy of its base. FILES run against the copy
 (PYTHONPATH puts it first; the checkout's tests and venv are used, and every run checks that storegym
 imports from the copy). A break is caught when every test it names passes on its base and fails on
-the break. result.json's cases_shown_by_neither lists every collected case that passes on today's
-storegym and that no break turns red; it should be empty. Writes breaks.json and result.json into
-$HARNESS_RUN_DIR (or the folder given as argv[1]).
+the break; a name without [...] is a test function and stands for all its cases.
+
+Coverage counts named tests only (prof-or T2.3b r1, second major). A case is shown by a break only if
+that break names it (or its function) and turns it red; a case another break turns red as a side effect
+does not count. result.json's cases_shown_by_neither lists every collected case that passes on today's
+storegym and that no break shows in this sense; it should be empty. breaks.json records, for each
+break, named_red (named cases turned red), named_not_red (named cases that stayed green), extra_red
+(cases turned red that the break does not name) and the failure message of each red case, so a reader
+can see which assertion caught it. Writes breaks.json and result.json into $HARNESS_RUN_DIR (or the
+folder given as argv[1]).
 """
 import json
 import os
@@ -134,13 +141,19 @@ def _pytest(src, select):
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *(select or FILES)],
                        env=env, cwd=ROOT, capture_output=True, text=True, check=False, timeout=1800)
     lines = r.stdout.splitlines()
-    failed = sorted({x.split(" ", 1)[1].split(" - ", 1)[0] for x in lines if x.startswith(("FAILED ", "ERROR "))})
-    return {"exit": r.returncode, "failed": failed, "summary": lines[-1] if lines else "", "imported_from": where}
+    messages = dict(sorted((x.split(" ", 1)[1].split(" - ", 1) + [""])[:2]
+                           for x in lines if x.startswith(("FAILED ", "ERROR "))))
+    return {"exit": r.returncode, "failed": sorted(messages), "messages": messages,
+            "summary": lines[-1] if lines else "", "imported_from": where}
+
+
+def _is(case, test):
+    """`test` is a node id, or a function's id standing for all its cases."""
+    return case == test or case.startswith(test + "[")
 
 
 def _red(failed, test):
-    """`test` is a node id, or a function's id standing for all its cases."""
-    return any(f == test or f.startswith(test + "[") for f in failed)
+    return any(_is(f, test) for f in failed)
 
 
 def main():
@@ -161,20 +174,29 @@ def main():
 
     with ThreadPoolExecutor(4) as ex:
         res = list(ex.map(one, BREAKS))
-    for x in res:
-        print(json.dumps(x), flush=True)
-    # Every case must fail on today's storegym, or pass there and be turned red by some break of its base.
     collected = subprocess.run([sys.executable, "-m", "pytest", "-q", "--collect-only", "-p", "no:cacheprovider", *FILES],
                                cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
     cases = [x for x in collected if "::" in x]
-    turned = {f for x in res for f in x["failed"] if f not in base_runs[x["base"]]["failed"]}
-    unshown = [c for c in cases if c not in base_runs["today"]["failed"] and c not in turned]
+    for x in res:  # what each break turned red, split into what it names and what it does not
+        base_failed = base_runs[x["base"]]["failed"]
+        new_red = [f for f in x["failed"] if f not in base_failed]
+        named = [c for c in cases if any(_is(c, t) for t in x["must_turn_red"]) and c not in base_failed]
+        x["named_red"] = [c for c in named if c in new_red]
+        x["named_not_red"] = [c for c in named if c not in new_red]
+        x["extra_red"] = [f for f in new_red if f not in named]
+        print(json.dumps(x), flush=True)
+    # Every case must fail on today's storegym, or pass there and be turned red by a break that names it.
+    shown = {c for x in res for c in x["named_red"]}
+    unshown = [c for c in cases if c not in base_runs["today"]["failed"] and c not in shown]
     metrics = {"base_today_failed": base_runs["today"]["failed"], "base_today_summary": base_runs["today"]["summary"],
                "base_fixed_failed": base_runs["fixed"]["failed"], "base_fixed_summary": base_runs["fixed"]["summary"],
                "breaks": len(res), "caught": sum(x["caught"] for x in res),
                "not_caught": [x["name"] for x in res if not x["caught"]],
                "cases": len(cases), "cases_failing_today": len(base_runs["today"]["failed"]),
-               "cases_turned_red_by_a_break": sum(c in turned for c in cases), "cases_shown_by_neither": unshown}
+               "cases_shown_by_a_break_that_names_them": sum(c in shown for c in cases),
+               "cases_shown_by_neither": unshown,
+               "named_not_red": {x["name"]: x["named_not_red"] for x in res if x["named_not_red"]},
+               "extra_red": {x["name"]: x["extra_red"] for x in res if x["extra_red"]}}
     (out / "breaks.json").write_text(json.dumps([{"base": b, **r} for b, r in base_runs.items()] + res, indent=1) + "\n")
     (out / "result.json").write_text(json.dumps({"metrics": metrics}, indent=1) + "\n")
     shutil.rmtree(work, ignore_errors=True)
