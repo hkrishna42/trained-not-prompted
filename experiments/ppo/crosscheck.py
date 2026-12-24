@@ -94,7 +94,7 @@ def evaluate(ck, world, seeds):
         obs, _ = view.reset(seed=seed)
         raws, truncated = [], False
         while not truncated:
-            raws.append(P.features(obs, ck["specs"]))      # the raw inputs, before the arm acts on them
+            raws.append(P.features(obs))      # the raw inputs, before the arm acts on them
             obs, _, _, truncated, _ = view.step(pol.act(obs))
         out.append({"eval_seed": seed, "profit": float(env.episode_record()["reward"].sum()),
                     **P.input_counts(np.stack(raws), ck)})
@@ -197,6 +197,7 @@ def main(argv=None):
     if a.budget % per:
         sys.exit(f"the budget must be a multiple of one rollout, {per} store-days")
     world, rollouts = reduced_world(), a.budget // per
+    P.marks(rollouts, 20)                      # 20 distinct checkpoints, checked before any work
     anchors, reports = {}, []
     for s in EVAL_SEEDS:
         j_or, rep = oracle_profit(world, s)
@@ -206,22 +207,22 @@ def main(argv=None):
             sys.exit(f"D(w, s) <= 0 on eval seed {s}: NS is undefined (protocol 5.4)")
     seeds = {k: list(a.seeds or v) for k, v in SEEDS.items()}
     jobs = [(impl, s, rollouts, anchors) for impl in a.impls for s in seeds[impl]]
-    with mp.get_context("spawn").Pool(a.workers) as pool:
-        runs = pool.map(one_seed, jobs, chunksize=1)
+    out, runs = Path(run_dir), []
+    with (open(out / "curves.csv", "w", newline="") as fc, open(out / "episodes.jsonl", "w") as fe,
+          open(out / "diagnostics.jsonl", "w") as fd, mp.get_context("spawn").Pool(a.workers) as pool):
+        wr = csv.writer(fc)
+        wr.writerow(["impl", "train_seed", "rollout", "store_days", "mean_ns", "mean_profit", "c_run_inputs"])
+        for r in pool.imap(one_seed, jobs, chunksize=1):   # in job order; each seed is written as it returns
+            runs.append(r)
+            wr.writerows([r["impl"], r["seed"], c["rollout"], c["store_days"], c["mean_ns"], c["mean_profit"],
+                          c["c_run_inputs"]] for c in r["curve"])
+            fe.writelines(json.dumps(e) + "\n" for e in r["final"])
+            fd.writelines(json.dumps({"impl": r["impl"], "seed": r["seed"], **d}) + "\n" for d in r["diagnostics"])
+            for f in (fc, fe, fd):
+                f.flush()
     final = {impl: [float(np.mean([e["ns"] for e in r["final"]])) for r in runs if r["impl"] == impl]
              for impl in a.impls}
     rule = welch(final["single"], final["sb3"]) if len(final) == 2 else None
-    out = Path(run_dir)
-    with open(out / "curves.csv", "w", newline="") as f:
-        wr = csv.writer(f)
-        wr.writerow(["impl", "train_seed", "rollout", "store_days", "mean_ns", "mean_profit", "c_run_inputs"])
-        for r in runs:
-            for c in r["curve"]:
-                wr.writerow([r["impl"], r["seed"], c["rollout"], c["store_days"], c["mean_ns"], c["mean_profit"],
-                             c["c_run_inputs"]])
-    (out / "episodes.jsonl").write_text("".join(json.dumps(e) + "\n" for r in runs for e in r["final"]))
-    (out / "diagnostics.jsonl").write_text("".join(json.dumps({"impl": r["impl"], "seed": r["seed"], **d}) + "\n"
-                                                   for r in runs for d in r["diagnostics"]))
     result = {
         "metrics": ({"agree": rule["agree"], "diff_mean_final_ns": rule["diff"], "ci90_low": rule["ci90"][0],
                      "ci90_high": rule["ci90"][1], "welch_df": rule["df"], "delta": DELTA} if rule else {})

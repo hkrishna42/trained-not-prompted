@@ -151,13 +151,14 @@ class Encoder:
 
     def observe(self, obs_list):
         raw = np.vstack([features(o, self.specs) for o in obs_list])
-        x = np.vstack([features(o, self.specs, self.fixed, self.held) for o in obs_list])
         if self.names is None:
             self.names = columns(obs_list[0], self.specs)
             self.held_cols = np.isin(self.names, self.held)
-            self.fixed_row = np.where(self.held_cols, x[0], 0.0)
-            self.mean, self.var, self.count = np.zeros(x.shape[1]), np.ones(x.shape[1]), COUNT0
-            self.first, self.varied = raw[0].copy(), np.zeros(x.shape[1], dtype=bool)
+            held_row = features(obs_list[0], self.specs, self.fixed, self.held)[0]   # held outputs read fixed fields only
+            self.fixed_row = np.where(self.held_cols, held_row, 0.0)
+            self.mean, self.var, self.count = np.zeros(raw.shape[1]), np.ones(raw.shape[1]), COUNT0
+            self.first, self.varied = raw[0].copy(), np.zeros(raw.shape[1], dtype=bool)
+        x = np.where(self.held_cols, self.fixed_row, raw)                          # the hold
         if not np.array_equal(raw[:, self.held_cols], x[:, self.held_cols]):
             moved = sorted(set(self.names[self.held_cols & (raw != x).any(axis=0)]))
             raise ValueError(f"a held input moved in training ({moved}): C is wrong for these worlds (protocol 4.3)")
@@ -173,7 +174,7 @@ class Encoder:
         return {"names": self.names, "held_cols": self.held_cols, "fixed_row": self.fixed_row.copy(),
                 "c_run": ~self.varied & ~self.held_cols, "first": self.first.copy(), "mean": self.mean.copy(),
                 "var": self.var.copy(), "count": self.count, "clip": self.clip, "eps": self.eps,
-                "observed_batches": self.batches, "fixed": dict(self.fixed), "specs": self.specs}
+                "observed_batches": self.batches, "fixed": dict(self.fixed)}
 
 
 def substitute(raw, scale, ck):
@@ -187,12 +188,13 @@ def substitute(raw, scale, ck):
     return z
 
 
-def encode(obs, ck):
-    """(network input z, raw inputs) for one observation at evaluation. Nothing in `ck` changes."""
-    raw = features(obs, ck["specs"])
-    if not np.array_equal(columns(obs, ck["specs"]), ck["names"]):
+def encode(obs, ck, specs=FEATURES):
+    """(network input z, raw inputs) for one observation at evaluation. Nothing in `ck` changes. A
+    checkpoint stores its column names, not the map's functions (so it pickles); they must match."""
+    raw = features(obs, specs)
+    if not np.array_equal(columns(obs, specs), ck["names"]):
         raise ValueError("the observation's layout differs from the checkpoint's")
-    return substitute(raw, scales(obs, ck["specs"]), ck).astype(np.float32), raw
+    return substitute(raw, scales(obs, specs), ck).astype(np.float32), raw
 
 
 def input_counts(days, ck):
@@ -274,6 +276,9 @@ def dists(logits, levels):
 
 
 def mode(logits, levels):
+    """The deterministic action of 4.3: each categorical's argmax over the network's raw outputs. decode()
+    maps several raw outputs to one executed action (indices below lo, levels at or below the stock), so
+    this is not always the most likely executed action; the arm plays the raw mode (D-record)."""
     return tuple(x.argmax(dim=-1).numpy() for x in split(logits.detach(), levels))
 
 
@@ -455,32 +460,19 @@ def train(views, worlds, fixed, seed, rollouts, hp=HP, checkpoints=20, specs=FEA
 
 
 class Policy:
-    """A checkpoint's deterministic policy (the mode, 4.3). Feed-forward and frozen: acting changes nothing."""
+    """A checkpoint's deterministic policy (the raw mode, 4.3). Feed-forward and frozen: acting changes nothing."""
 
-    def __init__(self, ck):
-        self.ck, self.net = ck, ActorCritic(ck["d"], ck["levels"], ck["hidden"])
+    def __init__(self, ck, specs=FEATURES):
+        self.ck, self.specs, self.net = ck, specs, ActorCritic(ck["d"], ck["levels"], ck["hidden"])
         self.net.load_state_dict(ck["net"])
         self.net.eval()
 
     def act(self, obs):
-        z, _ = encode(obs, self.ck)
+        z, _ = encode(obs, self.ck, self.specs)
         with torch.no_grad():
             logits, _ = self.net(torch.as_tensor(z))
         a = np.stack(mode(logits, self.ck["levels"]), axis=1)
         return decode(a, held_obs(obs, self.ck["fixed"]), self.ck["q_max"], self.ck["levels"])
-
-
-def same(a, b):
-    """Deep equality of checkpoints (tests: nothing at evaluation changes one)."""
-    if isinstance(a, dict):
-        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
-    if isinstance(a, torch.Tensor):
-        return torch.equal(a, b)
-    if isinstance(a, np.ndarray):
-        return np.array_equal(a, b)
-    if isinstance(a, (list, tuple)):
-        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b, strict=True))
-    return a == b
 
 
 def describe(obs, fixed=FIXED_G1, specs=FEATURES):

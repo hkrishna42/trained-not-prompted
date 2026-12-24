@@ -9,17 +9,31 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
-torch = pytest.importorskip("torch")  # torch and stable-baselines3 join uv.lock with T3.4 (sim-engineer pins)
+import stable_baselines3  # D-0220: pinned with torch in uv.lock; a missing pin fails here, never skips
+import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests" / "sim"))
 import simkit as K
 
 import storegym
 from experiments.ppo import crosscheck as X
+from experiments.ppo import sb3_ref as S
 from experiments.ppo import train as P
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def same(a, b):
+    """Deep equality of checkpoints: nothing at evaluation may change one."""
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, torch.Tensor):
+        return torch.equal(a, b)
+    if isinstance(a, np.ndarray):
+        return np.array_equal(a, b)
+    if isinstance(a, (list, tuple)):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b, strict=True))
+    return a == b
 
 
 def world(n=3, t=10, **kw):
@@ -69,10 +83,9 @@ def test_gae_does_not_cross_an_episode_boundary():
 
 def test_gae_matches_stable_baselines3():
     """The same rollout through SB3's RolloutBuffer.compute_returns_and_advantage gives the same numbers."""
-    sb3 = pytest.importorskip("stable_baselines3")
     from gymnasium import spaces
     from stable_baselines3.common.buffers import RolloutBuffer
-    assert sb3.__version__ == "2.9.2"
+    assert stable_baselines3.__version__ == "2.9.2"
     rng = np.random.default_rng(0)
     T, n, g, lam = 40, 6, 0.97, 0.9
     r = rng.normal(size=(T, n)).astype(np.float32)
@@ -188,7 +201,7 @@ def shifted_world():
 
 def trained_checkpoint(w=None, rollouts=3, impl="single"):
     w = w or world()
-    fn = P.train if impl == "single" else pytest.importorskip("experiments.ppo.sb3_ref").train_sb3
+    fn = P.train if impl == "single" else S.train_sb3
     return fn(views(w), [w], fixed=FIXED, seed=0, rollouts=rollouts, hp=TINY, checkpoints=rollouts)
 
 
@@ -206,7 +219,7 @@ def test_hold_acts_on_the_un_normalised_outputs_before_the_normaliser():
     x = P.features(obs, fixed=FIXED, held=P.held_names(FIXED))
     assert not x[:, names == "pipeline"].any() and raw[:, names == "pipeline"].any()
     assert np.array_equal(z[:, names == "pipeline"], P.normalise(x, ck)[:, names == "pipeline"])
-    assert P.same(ck, frozen)
+    assert same(ck, frozen)
 
 
 def test_a_feature_from_pipeline_and_an_unheld_field_sees_the_unheld_value():
@@ -307,7 +320,7 @@ def test_no_evaluation_updates_the_normaliser(impl):
     ck = trained_checkpoint(impl=impl)[-1]
     before = copy.deepcopy(ck)
     out = X.evaluate(ck, world(), seeds=[0, 1])
-    assert len(out) == 2 and P.same(ck, before)
+    assert len(out) == 2 and same(ck, before)
 
 
 # ------------------------------------------------------------------ rewards, actions and the library glue
@@ -353,7 +366,6 @@ def test_decoded_actions_stay_inside_every_bound():
 def test_sb3_weights_give_the_same_actions_and_values_in_our_network():
     """The library's trained MlpPolicy, exported into train.ActorCritic, gives SB3's own deterministic
     action and value on random inputs, so one evaluator serves both implementations."""
-    S = pytest.importorskip("experiments.ppo.sb3_ref")
     w = world()
     model = S.model_for(views(w), [w], fixed=FIXED, seed=0, hp=TINY)
     model.learn(total_timesteps=TINY["n_stores"] * TINY["n_steps"] * 3 * 2)
@@ -371,7 +383,6 @@ def test_sb3_weights_give_the_same_actions_and_values_in_our_network():
 def test_sb3_settings_match_the_single_file_hyperparameters():
     """Matched settings (4.3): the library gets attempt 0's hyperparameters, rollout and minibatch sizes in
     per-SKU samples, and the same network."""
-    S = pytest.importorskip("experiments.ppo.sb3_ref")
     w = world()
     m = S.model_for(views(w), [w], fixed=FIXED, seed=0, hp=TINY)
     n_envs = TINY["n_stores"] * 3
@@ -425,8 +436,20 @@ def test_training_is_deterministic_for_a_seed(impl):
     """Same seed, same world, same code: the same checkpoints, bit for bit, so a run from main can
     reproduce a scratch run's numbers (and a different seed gives different weights)."""
     a, b = trained_checkpoint(impl=impl), trained_checkpoint(impl=impl)
-    assert all(P.same(x, y) for x, y in zip(a, b, strict=True))
+    assert all(same(x, y) for x, y in zip(a, b, strict=True))
     w = world()
-    fn = P.train if impl == "single" else pytest.importorskip("experiments.ppo.sb3_ref").train_sb3
+    fn = P.train if impl == "single" else S.train_sb3
     c = fn(views(w), [w], fixed=FIXED, seed=1, rollouts=3, hp=TINY, checkpoints=3)
-    assert not P.same(a[-1]["net"], c[-1]["net"])
+    assert not same(a[-1]["net"], c[-1]["net"])
+
+
+def test_a_checkpoint_pickles(tmp_path):
+    """T3.6 will keep checkpoints (D-0205 waits for the bucket): one must survive torch.save and load whole.
+    The file goes to pytest's temporary folder and is deleted with it; nothing is kept."""
+    ck = trained_checkpoint()[-1]
+    torch.save(ck, tmp_path / "ck.pt")
+    back = torch.load(tmp_path / "ck.pt", weights_only=False)
+    assert same(ck, back)
+    o = obs_of(world())
+    a, b = P.Policy(back).act(o), P.Policy(ck).act(o)
+    assert all(np.array_equal(a[k], b[k]) for k in ("price", "order"))
