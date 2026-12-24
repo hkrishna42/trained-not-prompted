@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T01:17:23Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/80 done. Ledger: 611 events.
+== LAB BRIEF 2026-12-24T01:23:32Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/80 done. Ledger: 628 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [in_progress] test-engineer: Write the simulator tests first, from the spec
@@ -14,15 +14,15 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T01:16:48Z by protocol-author):
-  T1.10 round 2: answered prof-or's T1.10 r1 (revise; MA, MB, m-a..m-e) in docs/env_spec.md 1.2 (sha256 0481a004...) and docs/RESEARCH_PROTOCOL.md v1.5.6 (sha256 9424b0d7...), from 1.1 and v1.5.5 at 6f3d3e4. D-0120: envelope labels per class in protocol 8.2/8.6 (the largest distance still sets the extension). D-0121: P22 is a per-store mean over listed item-store-days. D-0122: the gross-profit search is T2.5's and its decision precedes T2.4's first M5 run (10.1 ordering). MB written in env_spec L20/L23. m-a: section 4 and 12 restate the pipeline bound (P stays 12). m-d: 4.10 example clause. Response: docs/review_responses/T1.10-round1.md. ./h check 16 PASS; ./h scan clean; arithmetic rechecked
-  NEXT: prof-or re-reviews T1.10; calibration-analyst copies P22/P34 names into the T2.5 file and closes the gross-profit search by decision before T2.4; T2.6 labels shift levels per class; the lead enforces the new T2.4 ordering.
-  RISKS: Commit includes the shared ledger, whose events include test-engineer's D-0119 (its file is left uncommitted for its owner); per-class labels for unit cost depend on how T2.6 reads the P30-to-cost envelope for data and weak SKUs.
+Last handover (2026-12-24T01:21:18Z by calibration-analyst):
+  T2.5 round 2. The parameter file is brought to env_spec 1.2 and protocol v1.5.6 (2b2f130): P42 by class, the P37 rank rule, P38 at 1 day with range 1 to 7, P22 and P34 names, and every 15.3 transfer_study quoting protocol 13.1. The check script now also checks numbers against the spec text (m1), bears_on_value (m2) and the 13.1 quotes, and reads spec and protocol from git at the declared commit. Mutations in scratch were each caught. Registered run R-20261224-011840-417595: 14 DATA, 1 CITED, 33 ASSUMPTION, 0 problems. Three Walmart annual-report refs verified. D-0123 closes the gross-profit search (D-0122) and leaves the bounds unchanged. D-0124 relabels P38 CITED. Memo and docs/review_respo
+  NEXT: prof-or re-reviews T2.5 against docs/review_responses/T2.5-round2.md. If the T1.10 re-review changes env_spec past 1.2, revise the file's spec block and rerun the param-file-check. T2.5a after T2.3 and T2.4.
+  RISKS: P38 CITED rests on European DC-supplied sources and the round-1 reads (PDFs not re-opened in round 2). The Walmart rate is consolidated, and its cost-of-sales note was not read. The Walmart figures were read through a web-fetch extraction, cross-checked across three reports and the income-statement 
 Reviews not yet passed:
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
-  task:T2.5 prof-or: revise (docs/reviews/task-T2.5__prof-or__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
-  task:T1.10 prof-or: revise (docs/reviews/task-T1.10__prof-or__r1.md)
+  task:T2.5 prof-or: revise (docs/reviews/task-T2.5__prof-or__r1.md)
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
+  task:T1.10 prof-or: revise (docs/reviews/task-T1.10__prof-or__r2.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
@@ -32,6 +32,7 @@ Waiting on Hari:
   Q-023 Q-023 Seal the shift and variant worlds in the harness (T1.5 r2, prof-rl major; protocol v1.2 section 4.1). Check C14 (test-seal) covers only runs that declare 
   Q-024 Q-024 Let the task list carry the protocol (G1 r1: prof-stats B1, prof-rl M1, integrity-auditor B2). The harness can add tasks but cannot amend an existing task
   Q-025 Should ./h run exec record the commit and dirty status of the directory it runs in, rather than of the main checkout? Today a run started from a git worktree (w
+  Q-026 Q-025 Harness finding (not urgent; matters before any cited run is made from a worktree, and before official runs). ./h run exec records the run's commit and di
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
