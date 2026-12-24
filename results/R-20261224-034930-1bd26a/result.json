@@ -1,0 +1,134 @@
+{
+ "input": "configs/params/operating_t25.json",
+ "p30_default": {
+  "perishable": [
+   0.25,
+   0.45
+  ],
+  "non_perishable": [
+   0.15,
+   0.35
+  ]
+ },
+ "p37_default": {
+  "short": 0.3,
+  "medium": 0.3,
+  "non_perishable": 0.4
+ },
+ "perishable_sku_share": 0.6,
+ "bounds": [
+  0.214,
+  0.277
+ ],
+ "rows": [
+  {
+   "case": "all_g_lo",
+   "wr_perishable": 0.0,
+   "perishable": 0.25,
+   "non_perishable": 0.15,
+   "store_equal_revenue": 0.21,
+   "vs_bounds": "below",
+   "store_range_any_weights": [
+    0.15,
+    0.25
+   ]
+  },
+  {
+   "case": "all_g_lo",
+   "wr_perishable": 0.04,
+   "perishable": 0.2188,
+   "non_perishable": 0.15,
+   "store_equal_revenue": 0.1913,
+   "vs_bounds": "below",
+   "store_range_any_weights": [
+    0.15,
+    0.2188
+   ]
+  },
+  {
+   "case": "all_g_lo",
+   "wr_perishable": 0.12,
+   "perishable": 0.1477,
+   "non_perishable": 0.15,
+   "store_equal_revenue": 0.1486,
+   "vs_bounds": "below",
+   "store_range_any_weights": [
+    0.1477,
+    0.15
+   ]
+  },
+  {
+   "case": "midpoint",
+   "wr_perishable": 0.0,
+   "perishable": 0.35,
+   "non_perishable": 0.25,
+   "store_equal_revenue": 0.31,
+   "vs_bounds": "above",
+   "store_range_any_weights": [
+    0.25,
+    0.35
+   ]
+  },
+  {
+   "case": "midpoint",
+   "wr_perishable": 0.04,
+   "perishable": 0.3229,
+   "non_perishable": 0.25,
+   "store_equal_revenue": 0.2937,
+   "vs_bounds": "above",
+   "store_range_any_weights": [
+    0.25,
+    0.3229
+   ]
+  },
+  {
+   "case": "midpoint",
+   "wr_perishable": 0.12,
+   "perishable": 0.2614,
+   "non_perishable": 0.25,
+   "store_equal_revenue": 0.2568,
+   "vs_bounds": "inside",
+   "store_range_any_weights": [
+    0.25,
+    0.2614
+   ]
+  },
+  {
+   "case": "all_g_hi",
+   "wr_perishable": 0.0,
+   "perishable": 0.45,
+   "non_perishable": 0.35,
+   "store_equal_revenue": 0.41,
+   "vs_bounds": "above",
+   "store_range_any_weights": [
+    0.35,
+    0.45
+   ]
+  },
+  {
+   "case": "all_g_hi",
+   "wr_perishable": 0.04,
+   "perishable": 0.4271,
+   "non_perishable": 0.35,
+   "store_equal_revenue": 0.3962,
+   "vs_bounds": "above",
+   "store_range_any_weights": [
+    0.35,
+    0.4271
+   ]
+  },
+  {
+   "case": "all_g_hi",
+   "wr_perishable": 0.12,
+   "perishable": 0.375,
+   "non_perishable": 0.35,
+   "store_equal_revenue": 0.365,
+   "vs_bounds": "above",
+   "store_range_any_weights": [
+    0.35,
+    0.375
+   ]
+  }
+ ],
+ "label": "arithmetic on assumed values (P30, P37), not a result; no M5 value read"
+}

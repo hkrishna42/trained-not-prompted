@@ -1,0 +1,15 @@
+   Building trained-not-prompted @ file:///Users/hari/Desktop/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/Desktop/retail-sim
+Uninstalled 1 package in 13ms
+Installed 1 package in 2ms
+perishable SKU share 0.6; bounds (0.214, 0.277)
+case      WR    perishable  non-per  store(eq. rev.)  vs bounds  store, any weights
+all_g_lo  0.00  0.2500      0.1500   0.2100           below      [0.15, 0.25]
+all_g_lo  0.04  0.2188      0.1500   0.1913           below      [0.15, 0.2188]
+all_g_lo  0.12  0.1477      0.1500   0.1486           below      [0.1477, 0.15]
+midpoint  0.00  0.3500      0.2500   0.3100           above      [0.25, 0.35]
+midpoint  0.04  0.3229      0.2500   0.2937           above      [0.25, 0.3229]
+midpoint  0.12  0.2614      0.2500   0.2568           inside     [0.25, 0.2614]
+all_g_hi  0.00  0.4500      0.3500   0.4100           above      [0.35, 0.45]
+all_g_hi  0.04  0.4271      0.3500   0.3962           above      [0.35, 0.4271]
+all_g_hi  0.12  0.3750      0.3500   0.3650           above      [0.35, 0.375]
