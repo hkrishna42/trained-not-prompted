@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T08:05:30Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 25/87 done. Ledger: 1129 events.
+== LAB BRIEF 2026-12-24T08:06:46Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 25/87 done. Ledger: 1130 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -19,14 +19,14 @@ Ready to start (dependencies met):
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.7b test-engineer      Test the long-exponent boundary in parse_reply (prof-rl T2.7a r2, test-engineer T2.7 r3)
-Last handover (2026-12-24T08:02:43Z by test-engineer):
-  T2.7 round-3 review filed: pass (docs/reviews/task-T2.7__test-engineer__r3.md). I checked the fix 728b8f9 (text.py only, src 8493afb7), D-0185 against D-0184 and CommonMark 0.31.2 (fetched), the cited runs R-20261224-073950-bbed9b (67 passed), R-20261224-074032-24cd24 (12 test_qmax failures, 365 passed) and R-20261224-074232-38a62f (result.json cmp-identical; stdout identical after four uv rebuild lines caused by the git-commit cache key). My scratch-copy runs: R-20261224-075456-ab086f (integer oracle, 0 of 3,048 disagreements; no probe raised; 10 breaks, 7 caught, 2 equivalent, 1 gap); R-20261224-075754-ffa18a (indented fences are read); R-20261224-075839-d84377 (tests/sim 12 failed and 365
-  NEXT: sim-engineer: run ./h task done T2.7 --commit 5369b66 with the evidence of note seq 1101. Lead: answer r3 question 1 (my T2.7a follow-up for the 18-digit exponent case). sim-engineer: answer r3 question 2 (fence indentation wider than CommonMark).
-  RISKS: No test pins EXPONENT's 18-digit threshold until my follow-up lands. Fence indentation is wider than CommonMark and not declared in D-0185. All six of my runs record main's commit, not the scratch copy (Q-026), so they confirm but cannot be cited.
+Last handover (2026-12-24T08:06:46Z by lead):
+  T2.7 closed at 5369b66 (test-engineer r3 pass). D-0190 (sim-engineer) states that the wide fence indentation is intended and corrects the exponent trigger to Decimal's limits. T2.7a closed (prof-rl r2). T2.7b (exponent boundary test, test-engineer worktree) dispatched. T2.3a round 2 (L = 1 same-day-delivery break, test_qmax strict xfail under D-0188) is still running in test-engineer's worktree. T2.3e (P07 refusal) waits on the post-freeze amendment. Waiting on Hari: Q-027 (iCloud-synced repository) and the G1 signing batch (last hari event seq 701).
+  NEXT: When T2.3a round 2 returns, merge its test-only branch under D-0171 after checking src and the G1 documents, have run-operator restore the venv (uv sync --locked --no-editable) and run tests/sim and breaks_t23a.py from main, reopen T2.3a for resubmission, then prof-or round 2. When T2.7b returns, the same route with prof-rl. Build work beyond this waits on G1, the freeze, and T2.4.
+  RISKS: Several expected outcomes depend on merge order; merge one branch at a time and rerun against its fixed outcome. Hari's signatures are the only G1 blocker.
 Reviews not yet passed:
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   task:T2.3a prof-or: revise (docs/reviews/task-T2.3a__prof-or__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
