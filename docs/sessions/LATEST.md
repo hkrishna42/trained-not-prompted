@@ -1,26 +1,26 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T23:34:28Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 32/93 done. Ledger: 1900 events.
+== LAB BRIEF 2026-12-24T23:34:59Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/93 done. Ledger: 1902 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.3 [in_progress] baseline-engineer: Reference bounds for normalising scores
   T3.4 [in_progress] rl-engineer: PPO in one auditable file
   T4.2 [in_progress] llm-engineer: The prompted agent
-  T5.1 [review] rl-engineer: Design memo for small-model RL fine-tuning
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T0.9 [review] hari: Decide what the run record's python field records
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
+  T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T23:34:28Z by lead):
-  T5.1 passed prof-rl's round 4 (docs/reviews/task-T5.1__prof-rl__r4.md, four minors); its owner is closing it. Q-034 replaces Q-033, which called the 10 USD pilot T5.2 (it is T5.3) and did not say that the synthetic store fails D-0241's 28-day under-ordering condition. The minors are in a ledger note under T5.3.
-  NEXT: Commit once T5.1 shows done. T3.3 and T4.2 are still being worked on; on their reports: check, merge, cited runs, reviews. T5.2 waits on Q-034 and on Q-032's vast.sh and budget fixes.
-  RISKS: The pass covers the design, not the method: nothing has run on a GPU.
+Last handover (2026-12-24T23:34:58Z by lead):
+  T5.1 is done: ./h task show T5.1 says done, after prof-rl's round 4 pass (docs/reviews/task-T5.1__prof-rl__r4.md). main holds the memo, D-0241 and both cited runs; ./h check shows no FAIL. In progress: T3.3 (baseline-engineer; scratch run R-20261224-224725-5e4eaf still running) and T4.2 (llm-engineer, test double only). Neither has reported, so nothing is known of their results.
+  NEXT: Run ./h brief. When T3.3's author reports: check the diff against D-0235, merge, and have run-operator make the cited runs in docs/review_responses/T3.3-expected.md. When T4.2 reports: check, merge, cited mock run, then prof-rl. Commit R-20261224-224725-5e4eaf only once it has ended.
+  RISKS: Waiting on Hari: Q-034 (fine-tuning money, replaces Q-033), T0.9's wording choice (holds G1), Q-032 (harness fixes, needed before T5.2 rents a machine), Q-027 (iCloud). The run environment in the session scratchpad can be cleared by a reboot. T5.1's pass covers the design; nothing has run on a GPU.
 Reviews not yet passed:
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
