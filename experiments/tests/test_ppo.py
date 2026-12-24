@@ -13,11 +13,11 @@ import pytest
 torch = pytest.importorskip("torch")  # torch and stable-baselines3 join uv.lock with T3.4 (sim-engineer pins)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests" / "sim"))
-import simkit as K  # noqa: E402
+import simkit as K
 
-import storegym  # noqa: E402
-from experiments.ppo import crosscheck as X  # noqa: E402
-from experiments.ppo import train as P  # noqa: E402
+import storegym
+from experiments.ppo import crosscheck as X
+from experiments.ppo import train as P
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -122,7 +122,7 @@ def test_value_converges_to_the_known_value_under_truncation():
     hp = dict(P.HP, n_steps=14, n_minibatches=2, lr=3e-3, gamma=0.9)
     P.learn(vec, net, rollouts=150, hp=hp, seed=0)
     _, v = net(torch.ones(1, 3))
-    assert abs(float(v) - 10.0) < 0.5, float(v)
+    assert abs(float(v.detach()) - 10.0) < 0.5, float(v.detach())
 
 
 def test_truncated_reward_gets_the_bootstrap():
