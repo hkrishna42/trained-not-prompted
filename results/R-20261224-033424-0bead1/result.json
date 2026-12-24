@@ -1,0 +1,33 @@
+{
+ "metrics": {
+  "pi_grid": 20001,
+  "share_pi_with_a_top_cell_at_q1": 0.08314584270786461,
+  "max_cells_at_q1": 1,
+  "example_pi": 0.0063509872999999994,
+  "demand_at_top_cell_example_pi": Infinity,
+  "ppf_k1e-3_lam1": {
+   "value": 27201.0,
+   "seconds": 0.0006560417823493481
+  },
+  "ppf_k1e-3_lam160": {
+   "value": 4350153.0,
+   "seconds": 0.011490124743431807
+  },
+  "ppf_k1e-6_lam1": {
+   "value": 20546236.0,
+   "seconds": 0.03915383294224739
+  },
+  "ppf_k1e-6_lam160": {
+   "value": 3287396261.0,
+   "seconds": 3.8376362090930343
+  },
+  "ppf_k1e-9_lam1": {
+   "value": null,
+   "seconds": ">60 (timed out)"
+  },
+  "ppf_k1e-9_lam160": {
+   "value": null,
+   "seconds": ">60 (timed out)"
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "metrics": {
+  "store_days": 3600,
+  "store_days_per_second": 3226.4397266195892,
+  "step_only_store_days_per_second": 3462.766807211891,
+  "reset_seconds_mean": 0.0038074936950579286,
+  "wall_seconds": 1.1433227080851793
+ },
+ "world": "generated timing world, family small, N 50, T 180; describes no store",
+ "machine": {
+  "platform": "macOS-15.6.1-arm64-arm-64bit",
+  "processor": "arm",
+  "cpu_count": 10,
+  "python": "3.12.13"
+ },
+ "versions": {
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "gymnasium": "1.4.0"
+ },
+ "seed": 0,
+ "episodes": 20
+}

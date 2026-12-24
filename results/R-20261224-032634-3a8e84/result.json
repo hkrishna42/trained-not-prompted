@@ -1,0 +1,19 @@
+{
+ "metrics": {
+  "baseline_exit": 0,
+  "spec_mutants": 45,
+  "spec_killed": 45,
+  "spec_survived": [],
+  "d0148_mutants": 7,
+  "d0148_killed": 1,
+  "d0148_survived": [
+   "d0148-train-view-no-guard-at-step",
+   "d0148-float-action-accepted",
+   "d0148-step-after-truncation-no-check",
+   "d0148-no-nfkc",
+   "d0148-test-world-with-shift-accepted",
+   "d0148-H-gt-W-accepted"
+  ],
+  "errors": []
+ }
+}

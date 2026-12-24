@@ -1,0 +1,2 @@
+bench: seed 0, 20 episodes
+{"store_days": 3600, "store_days_per_second": 3226.4397266195892, "step_only_store_days_per_second": 3462.766807211891, "reset_seconds_mean": 0.0038074936950579286, "wall_seconds": 1.1433227080851793}
