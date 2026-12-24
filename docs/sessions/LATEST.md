@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T23:52:52Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/93 done. Ledger: 1933 events.
+== LAB BRIEF 2026-12-24T23:53:38Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/93 done. Ledger: 1935 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,10 +17,10 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T23:52:51Z by lead):
-  T4.2 is submitted by llm-engineer (its three mock runs match T4.2-expected.md in every deterministic value) and its review is requested from prof-rl with docs/review_packages/T4.2.md.
-  NEXT: Act on prof-rl's verdict on T4.2. MERGE NOTHING that changes code into main until run-operator reports T3.3's five runs; the rest is as in the previous handover.
-  RISKS: As in the previous handover. For T4.3: failed calls are booked at their full reserve.
+Last handover (2026-12-24T23:53:37Z by lead):
+  T3.3's five cited runs were held once by run-operator over machine load and are released; D-0247's wording on time limits is corrected in a note. T4.2 is with a fresh prof-rl for round 1.
+  NEXT: As in the previous handover: no code merges into main until T3.3's five runs are reported; then commit them and have baseline-engineer compare and submit. Act on prof-rl's T4.2 verdict.
+  RISKS: As in the previous two handovers.
 Reviews not yet passed:
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
