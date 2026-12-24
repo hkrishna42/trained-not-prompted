@@ -23,6 +23,10 @@ build-backend = "uv_build"
 
 [tool.uv]
 required-version = ">=0.11"
+# storegym is installed non-editable (`uv sync --no-editable`, `uv run --no-editable`), because on this
+# machine an editable install's .pth file inside .venv is flagged hidden and Python 3.12.13 skips hidden
+# .pth files. A non-editable install is rebuilt whenever any of these change, so it is never stale.
+cache-keys = [{ file = "pyproject.toml" }, { file = "uv.lock" }, { file = "src/**/*.py" }, { git = { commit = true } }]
 
 [tool.uv.build-backend]
 # The distribution keeps the repository's name; the import name is the simulator's working name
