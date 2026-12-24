@@ -1,30 +1,30 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T23:20:30Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 32/93 done. Ledger: 1886 events.
+== LAB BRIEF 2026-12-24T23:21:32Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 32/93 done. Ledger: 1888 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.3 [in_progress] baseline-engineer: Reference bounds for normalising scores
   T3.4 [in_progress] rl-engineer: PPO in one auditable file
+  T4.2 [in_progress] llm-engineer: The prompted agent
   T5.1 [review] rl-engineer: Design memo for small-model RL fine-tuning
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T0.9 [review] hari: Decide what the run record's python field records
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
-  T4.2 llm-engineer       The prompted agent
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T23:19:23Z by rl-engineer):
-  T5.1 round 3 is complete on branch t5.1-r2 at f5e33a4. Appendix A is the verbatim tables of analysis R-20261224-231204-d125d6 (diff empty), over smoke inputs including the resume check R-20261224-225749-a261a8 (4 of 4). Memo 4.3, 5.1 and 3.3 quote A.1 to A.3. The body was checked number by number against Appendix A: stale or uncomputed figures were fixed in 3.3, 5.4 and 9, and section 0 now matches D-0236 and D-0237. HF_HUB_OFFLINE=1 is in the run instructions (10.1). The response names the table behind each finding and explains the result.json dirty flag. task done was refused as awaiting prof-rl; its evidence is in a ledger note.
-  NEXT: Lead merges t5.1-r2 (f5e33a4) and sends T5.1 to prof-rl for round 3; after a pass, rl-engineer reruns ./h task done T5.1 --commit <merge>. Hari decides D-0237, the pilot cap and D-0196.
-  RISKS: By A.2, the synthetic store fails D-0236's 28-day under-ordering test (+0.099 [+0.024, +0.172] against a 0.10 margin), so T5.3 may stop the curriculum before spend. The vLLM keep-awake wrapper is untested on GPU. The scratch venv holding trl and a copied storegym can be cleared by a reboot.
+Last handover (2026-12-24T23:21:32Z by lead):
+  T2.8's runner is on main (d158640, ac021da) and its full suite passes from main: R-20261224-231506-339e4f, 587 passed, 12 expected failures (T2.3e's), made in an environment off the Desktop because numbered duplicates came back into .venv. T2.8 stays blocked on T2.6's worlds. T5.1 round 3 is merged: Appendix A equals R-20261224-231204-d125d6's table file (diff shows no line of the run's file missing from the memo); the review is requested from prof-rl. T4.2 (prompted agent, test double only, no spending) is dispatched to llm-engineer in a worktree.
+  NEXT: When T3.3's author reports: check the diff against D-0235, merge, run-operator makes the two cited runs in docs/review_responses/T3.3-expected.md, then reviews by prof-or and prof-rl; then t34-deps and T3.4. When T4.2 reports: check, merge, cited mock run, review by prof-rl. When prof-rl files T5.1 r3: act on the verdict. Commit R-20261224-224725-5e4eaf once it has ended.
+  RISKS: On the synthetic store D-0236's own 28-day under-ordering test is not met, so T5.3 may stop before any training money is spent. The environment for cited runs is in the session scratchpad and a reboot can clear it. The repository is still on the iCloud-synced Desktop (Q-027). G1 waits on Hari's T0.9
 Reviews not yet passed:
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
-  task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r2.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
