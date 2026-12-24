@@ -129,19 +129,43 @@ def _s_cut(sku, tail, hi):
     return int(min(hi, np.max(nbinom.ppf(q, sku.k, sku.k / (sku.k + lam)))))
 
 
+_MIX = np.random.default_rng(20261224).integers(1, 2**63, size=64, dtype=np.uint64) | np.uint64(1)
+
+
+def _hash(A):
+    """One 64-bit key per row: a random odd linear combination of its entries, modulo 2^64. Every
+    use below checks that rows with equal keys are equal, so a collision fails loudly instead of
+    merging two states."""
+    with np.errstate(over="ignore"):
+        return (A.astype(np.uint64) * _MIX[:A.shape[1]]).sum(axis=1, dtype=np.uint64)
+
+
+def _unique(A):
+    """Distinct rows of A (first occurrences, in key order) and each row's index among them."""
+    h = _hash(A)
+    _, first, inv = np.unique(h, return_index=True, return_inverse=True)
+    U = A[first]
+    assert np.array_equal(U[inv], A), "a 64-bit key collision between two different states"
+    return U, inv
+
+
 def _rows_unique(A):
-    return np.unique(A, axis=0) if len(A) else A
+    return _unique(A)[0] if len(A) else A
 
 
 def _lookup(X, rows):
     """Index in X (distinct rows) of each row of `rows`, or -1 where it is not in X."""
     if not len(rows):
         return np.zeros(0, dtype=np.int64)
-    _, inv = np.unique(np.vstack([X, rows]), axis=0, return_inverse=True)
-    inv = inv.ravel()
-    pos = np.full(inv.max() + 1, -1, dtype=np.int64)
-    pos[inv[:len(X)]] = np.arange(len(X))
-    return pos[inv[len(X):]]
+    hx = _hash(X)
+    order = np.argsort(hx, kind="stable")
+    hs = hx[order]
+    hr = _hash(rows)
+    pos = np.minimum(np.searchsorted(hs, hr), len(hs) - 1)
+    idx = np.where(hs[pos] == hr, order[pos], -1)
+    hit = idx >= 0
+    assert np.array_equal(X[idx[hit]], rows[hit]), "a 64-bit key collision between two different states"
+    return idx
 
 
 def _pairs(sku, X, s_cut):
@@ -167,9 +191,9 @@ def enumerate_states(sku, cap_plan, s_cut, limit=None):
     while len(frontier):
         px, ps = _pairs(sku, frontier, s_cut)
         Z, _, _ = post_sale(sku, frontier[px], ps)
-        Z, inv = np.unique(Z, axis=0, return_inverse=True)
+        Z, inv = _unique(Z)
         qm = np.zeros(len(Z), dtype=np.int64)
-        np.maximum.at(qm, inv.ravel(), _qmax(sku, frontier, cap_plan)[px])
+        np.maximum.at(qm, inv, _qmax(sku, frontier, cap_plan)[px])
         reps = qm + 1
         zi = np.repeat(np.arange(len(Z)), reps)
         q = np.arange(reps.sum()) - np.repeat(np.cumsum(reps) - reps, reps)
@@ -179,6 +203,8 @@ def enumerate_states(sku, cap_plan, s_cut, limit=None):
         else:
             j = np.zeros(len(zi), dtype=np.int64)
         cand = _rows_unique(next_state(sku, Z[zi], q, j))
+        if limit is not None and len(cand) > limit:                   # every candidate is reachable
+            raise TooBig(len(cand))
         new = cand[_lookup(X, cand) < 0]
         X = np.vstack([X, new])
         frontier = new
@@ -193,8 +219,7 @@ def _build(sku, cap_plan, s_cut, limit=None):
     keys = {row.tobytes(): n for n, row in enumerate(X)}
     px, ps = _pairs(sku, X, s_cut)
     Z, z, end = post_sale(sku, X[px], ps)
-    Z, pz = np.unique(Z, axis=0, return_inverse=True)
-    pz = pz.ravel()
+    Z, pz = _unique(Z)
     held = sorted(set(sku.allowed) | {sku.prev}) if sku.hold else [0]
     C = int(_qmax(sku, X, cap_plan).max())
     NX = np.full((len(Z), C + 1, len(held)), -1, dtype=np.int64)
@@ -335,33 +360,37 @@ def work(sku, cap_plan, s_cut, limit):
 
 def plan(sku, *, budget=BUDGET, tail=TAIL):
     """The oracle's planner: the exact DP of the SKU's MDP when its work fits `budget`, else the exact
-    DP restricted to the largest planning capacity cap_plan whose work does. cap_plan is searched
-    upward from one case (doubling, then bisection), so no enumeration much larger than the budget is
-    ever attempted; if even one case does not fit, the planner keeps one case. Returns the solved Plan."""
+    DP restricted to the largest planning capacity cap_plan, in whole cases, whose work does. cap_plan
+    is searched upward from one case (doubling, then bisection), and an enumeration gives up once its
+    states alone imply more work than the budget, so none much larger than the budget is attempted. If
+    even one case does not fit, the planner keeps one case. Returns the solved Plan."""
     if sku.S == 0 and sku.L == 1:
         return solve(sku, tail=tail)
     ip0 = sum(sku.on_hand) + sum(sku.pipeline)
     s_cut = _s_cut(sku, tail, int(max(sku.cap, ip0)))
 
-    def fits(cp):
+    def fits(cases):
+        cp = min(sku.cap, cases * sku.pack)
+        orders = min(sku.q_max, cp // sku.pack) + 1          # work >= states x the empty state's choices
         try:
-            w, _ = work(sku, cp, min(s_cut, int(max(cp, ip0))), max(1, budget // 4))
+            w, _ = work(sku, cp, min(s_cut, int(max(cp, ip0))), max(1, budget // orders))
         except TooBig:
             return False
         return w <= budget
 
-    lo, hi = None, sku.pack
-    while hi < sku.cap and fits(hi):
+    top = -(-sku.cap // sku.pack)                           # cases that reach the full capacity
+    lo, hi = 0, 1
+    while hi < top and fits(hi):
         lo, hi = hi, 2 * hi
-    if hi >= sku.cap and fits(sku.cap):
+    if hi >= top and fits(top):
         return solve(sku, tail=tail)
-    if lo is None:
+    if lo == 0:
         return solve(sku, cap_plan=sku.pack, tail=tail)
-    hi = min(hi, sku.cap)
+    hi = min(hi, top)
     while hi - lo > 1:
         mid = (lo + hi) // 2
         lo, hi = (mid, hi) if fits(mid) else (lo, mid)
-    return solve(sku, cap_plan=lo, tail=tail)
+    return solve(sku, cap_plan=lo * sku.pack, tail=tail)
 
 
 class Oracle:

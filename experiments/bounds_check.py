@@ -34,7 +34,15 @@ import numpy as np
 
 import storegym
 from experiments import refdp, refmip, refmodel
-from experiments.bruteforce import TINY, K, best_sequence, expectimax, hindsight_dp, short, sku_of
+from experiments.bruteforce import (
+    TINY,
+    K,
+    best_sequence,
+    expectimax,
+    hindsight_dp,
+    short,
+    sku_of,
+)
 from experiments.naive_exact import naive_value
 
 LIST = refmodel.LIST
@@ -94,12 +102,13 @@ def sec_expectimax(out):
             "expectimax_pass": bool(max(diffs) <= 1e-9)}
 
 
-def _bound(world, seed):
+def _bound(world, seed, **kw):
+    """SKU 0's hindsight bound; dp_work=0 forces the programme where the one-dimensional DP does not apply."""
     env = K.env_for(world)
     obs, _ = env.reset(seed=seed)
     priv = env.privileged("hindsight")
     D = refmodel.demand_table(obs, priv)
-    return refmip.bound(refmodel.skus(obs, priv, q_max=world["q_max"])[0], D[:, 0, :])
+    return refmip.bound(refmodel.skus(obs, priv, q_max=world["q_max"])[0], D[:, 0, :], **kw)
 
 
 def sec_sequences(out):
@@ -121,23 +130,36 @@ def sec_sequences(out):
 
 
 def sec_hindsight(out):
-    below, gaps, methods = 0, {"fifo": [], "phi": []}, []
+    """Fifteen days, every TINY instance, seeds 0 to 2: the default route (exact DP on these) must equal
+    the brute-force hindsight optimum; the programme, forced, must be above it; its relaxation's size
+    is reported separately for FIFO and for phi > 0."""
+    below = unequal = 0
+    gaps, methods = {"fifo": [], "phi": []}, []
     for name in sorted(TINY):
         base = TINY[name]
         world = short(dict(base, T=15, skus=dict(base["skus"], log_base=[[0.6]] * (base["W"] + 15)),
                            calendar={"events": [[0, 0]] * (15 + base["F"]), "snap": [0] * (15 + base["F"])}), 15)
+        line = base["skus"]["shelf_life"][0] == 0 and base["skus"]["lead_time"][0] == 1
         for seed in (0, 1, 2):
             exact, b = hindsight_dp(world, seed), _bound(world, seed)
+            unequal += b["method"] != "dp" or abs(b["dual"] - exact) > 1e-9
             below += b["bound"] < exact - 1e-9
-            gaps["phi" if world["picking_share"] else "fifo"].append((b["dual"] - exact) / max(1.0, abs(exact)))
             methods.append(b["method"])
-            out.append({"section": "hindsight", "instance": name, "seed": seed, "exact": exact, "bound": b["bound"],
-                        "dual": b["dual"], "incumbent": b["incumbent"], "method": b["method"]})
-    return {"hindsight_cases": len(methods), "hindsight_bound_below": int(below),
-            "hindsight_gap_fifo_max": max(gaps["fifo"]), "hindsight_gap_fifo_mean": float(np.mean(gaps["fifo"])),
-            "hindsight_gap_phi_max": max(gaps["phi"]),
-            "hindsight_methods": {k: methods.count(k) for k in ("mip", "lp", "trivial")},
-            "hindsight_pass": bool(below == 0)}
+            row = {"section": "hindsight", "instance": name, "seed": seed, "exact": exact, "bound": b["bound"],
+                   "method": b["method"]}
+            if not line:
+                f = _bound(world, seed, dp_work=0)
+                below += f["bound"] < exact - 1e-9
+                gaps["phi" if world["picking_share"] else "fifo"].append((f["dual"] - exact) / max(1.0, abs(exact)))
+                row.update(programme_bound=f["bound"], programme_dual=f["dual"], programme_method=f["method"])
+            out.append(row)
+    return {"hindsight_cases": len(methods), "hindsight_default_not_exact": int(unequal),
+            "hindsight_bound_below": int(below), "hindsight_programme_cases": len(gaps["fifo"]) + len(gaps["phi"]),
+            "hindsight_programme_gap_fifo_max": max(gaps["fifo"]),
+            "hindsight_programme_gap_fifo_mean": float(np.mean(gaps["fifo"])),
+            "hindsight_programme_gap_phi_max": max(gaps["phi"]),
+            "hindsight_methods": {k: methods.count(k) for k in ("dp", "mip", "lp", "trivial")},
+            "hindsight_pass": bool(below == 0 and unequal == 0)}
 
 
 def mc_worlds():
@@ -307,6 +329,21 @@ def sec_full_size(out):
         ok &= viol == 0 and clips == 0
         m[regime] = r
         out.append({"section": "full_size", "regime": regime, **r})
+    world = full_size_world("free")                                     # what the restriction costs
+    env = K.env_for(world)
+    obs, _ = env.reset(seed=0)
+    rows = []
+    for i, sku in enumerate(refmodel.skus(obs, env.privileged("model"), q_max=world["q_max"])):
+        p = refdp.plan(sku)
+        if p.cap_plan < sku.cap:
+            p5 = refdp.plan(sku, budget=5 * refdp.BUDGET)
+            mean = float((1 - sku.pi) * sku.lam.mean())
+            rows.append({"sku": i, "S": sku.S, "pack": sku.pack, "mean_demand": mean, "cap": sku.cap,
+                         "cap_plan": p.cap_plan, "cap_plan_days": p.cap_plan / mean, "value": p.value0,
+                         "cap_plan_5x": p5.cap_plan, "value_5x": p5.value0})
+    m["restricted_free_seed0"] = rows
+    m["restricted_value_gain_5x_max_share"] = max((r["value_5x"] - r["value"]) / max(1.0, abs(r["value"]))
+                                                  for r in rows) if rows else 0.0
     for d_l in (2, 6):                                                  # descriptive: the lead-time family
         rec, rep, sec = play(full_size_world("free", ("d_L", d_l)), 0, "oracle")
         m[f"oracle_d_L_plus_{d_l}"] = {"cpu_seconds": sec, "J": float(rec["reward"].sum()),
