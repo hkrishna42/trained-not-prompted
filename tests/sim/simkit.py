@@ -63,7 +63,7 @@ GRID = [0.50, 0.60, 0.70, 0.80, 0.90, 1.00, 1.10, 1.20]  # P06
 LIST = 5  # grid index of list price (section 6)
 
 OBS_FIELDS = {  # section 10
-    "weekday", "season", "cal_events", "cal_snap", "order_fee", "holding_rate", "disposal_rate",
+    "weekday", "day_of_year", "season", "cal_events", "cal_snap", "order_fee", "holding_rate", "disposal_rate",
     "pricing_regime", "category", "list_price", "unit_cost", "case_pack", "lead_time", "shelf_life",
     "price_range", "capacity", "on_hand", "pipeline", "sales_hist", "price_hist", "soldout_hist",
     "spoiled_hist",
@@ -236,22 +236,27 @@ def mean_demand(tr: Truth, day: int, price: np.ndarray) -> np.ndarray:
 
 # Keys of privileged("model") (14.4: every true parameter, any shift factor, t and T; not the shocks),
 # named as in the world dict and valued at true values. Pinned by T2.2's decision record.
-MODEL_KEYS = {"t", "T", "shift", "lead_time", "shelf_life", "unit_cost", "holding_rate", "elasticity",
-              "demand_scale", "log_base", "dispersion", "zero_share", "lambda_max", "order_fee",
-              "disposal_rate", "lost_sale_penalty", "terminal_value", "picking_share"}
+MODEL_KEYS = {"t", "T", "W", "shift", "lambda_max", "picking_share", "order_fee", "disposal_rate",  # 14.4's
+              "lost_sale_penalty", "terminal_value", "lead_time", "shelf_life", "unit_cost",           # table,
+              "holding_cost", "elasticity", "dispersion", "zero_share", "log_mean_at_list"}            # D-0136
 
 
 def model_truth(tr: Truth, world) -> dict:
-    """What privileged("model") must hold for these keys, from the spec's section 12 rules."""
-    return {"shift": world.get("shift"), "lead_time": tr.L, "shelf_life": tr.S, "unit_cost": tr.c,
-            "holding_rate": tr.holding_rate, "elasticity": tr.beta, "demand_scale": tr.lam_scale,
-            "log_base": tr.log_base, "dispersion": tr.k, "zero_share": tr.pi, "lambda_max": tr.lambda_max,
-            "order_fee": tr.K, "disposal_rate": tr.d, "lost_sale_penalty": tr.pi_L,
-            "terminal_value": tr.v_T, "picking_share": tr.phi}
+    """What privileged("model") must hold, key by key, at section 12's true values (14.4, D-0136)."""
+    return {"T": tr.T, "W": tr.W, "shift": world.get("shift"), "lambda_max": tr.lambda_max,
+            "picking_share": tr.phi, "order_fee": tr.K, "disposal_rate": tr.d, "lost_sale_penalty": tr.pi_L,
+            "terminal_value": tr.v_T, "lead_time": tr.L, "shelf_life": tr.S, "unit_cost": tr.c,
+            "holding_cost": tr.h, "elasticity": tr.beta, "dispersion": tr.k, "zero_share": tr.pi,
+            "log_mean_at_list": tr.log_base + np.log(tr.lam_scale)}
+
+
+def grid_price_cents(p_ref: float, j: int) -> int:
+    """Section 6 (D-0138): floor((P m + 50) / 100) with P = 100 p_ref and m = 100 M_j, both integers."""
+    return (round(p_ref * 100) * round(GRID[j] * 100) + 50) // 100
 
 
 def grid_price(p_ref: float, j: int) -> float:
-    return round(p_ref * GRID[j], 2)
+    return grid_price_cents(p_ref, j) / 100
 
 
 def is_cents(x) -> bool:

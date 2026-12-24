@@ -130,3 +130,29 @@ def test_record_carries_the_declared_and_loaded_family(declared):
     assert out.returncode == 0, out.stderr
     got = json.loads(out.stdout.strip().splitlines()[-1])
     assert got == {"declared_worlds": declared or "none", "world_family": "dev"}
+
+
+VIEW_PROBE = """
+import json, sys
+import storegym
+env = storegym.StoreEnv(world=json.loads(sys.argv[1]))
+storegym.ArmView(env).reset(seed=0)
+try:
+    storegym.ArmView(env, train=True).reset(seed=0)
+    print("served")
+except PermissionError:
+    print("refused")
+"""
+
+
+@pytest.mark.parametrize("family,declared", [("test", "test"), ("shift", "shift"), ("variant", "shift")])
+def test_a_train_view_is_refused_on_sealed_worlds(family, declared):
+    """14.5 in env_spec 1.3.2 (D-0134): train=True raises PermissionError at reset on test, shift and
+    variant worlds, which load here because the run is official and declares their family; an
+    evaluation view on the same world resets."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+    env.update(HARNESS_RUN_KIND="official", HARNESS_WORLDS=declared)
+    out = subprocess.run([sys.executable, "-c", VIEW_PROBE, json.dumps(_world(family))],
+                         env=env, capture_output=True, text=True, check=False, timeout=120)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.strip().splitlines()[-1] == "refused"

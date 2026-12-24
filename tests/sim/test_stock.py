@@ -10,6 +10,12 @@ SEEDS = st.integers(0, 2**31)
 OFFICIAL = K.official_size_world()
 
 
+def _arrivals(ep, tr, t):
+    """Arrivals on day t: the record's for t < T; for day T, which o_T shows (D-0142) and the record
+    leaves out, the order of day T - L_true."""
+    return ep.record["arrivals"][t] if t < tr.T else K.expected_arrivals(ep, tr, t)
+
+
 def _play(world, pol, seed):
     return K.rollout(K.env_for(world), K.make_policy(pol), seed, world["T"]), K.full_truth(world)
 
@@ -18,15 +24,15 @@ def _play(world, pol, seed):
 @example(OFFICIAL, ("random", 11), 5)
 def test_units_are_conserved_every_day_and_over_the_episode(world, pol, seed):
     """Item 1: on-hand(t+1, before arrivals) = on-hand(t, after arrivals) - sales - write-offs, and
-    over the episode arrivals = sales + write-offs + I_T - I_0."""
+    over the episode arrivals = sales + write-offs + I_T - I_0. o_T is day T's morning (D-0142): day
+    T's arrivals are on hand, but not in the record's arrivals or in I_T."""
     ep, tr = _play(world, pol, seed)
     r = ep.record
     for t in range(tr.T):
         start = np.asarray(ep.obs[t]["on_hand"], dtype=float).sum(axis=1)
         assert np.array_equal(r["on_hand_end"][t], start - r["sales"][t] - r["spoiled"][t]), t
-        if t + 1 < tr.T:
-            nxt = np.asarray(ep.obs[t + 1]["on_hand"], dtype=float).sum(axis=1)
-            assert np.array_equal(nxt, r["on_hand_end"][t] + r["arrivals"][t + 1]), t
+        nxt = np.asarray(ep.obs[t + 1]["on_hand"], dtype=float).sum(axis=1)
+        assert np.array_equal(nxt, r["on_hand_end"][t] + _arrivals(ep, tr, t + 1)), t
     i0, i_T = r["on_hand_initial"], r["on_hand_end"][-1]
     assert np.array_equal(r["arrivals"].sum(0), r["sales"].sum(0) + r["spoiled"].sum(0) + i_T - i0)
     assert np.array_equal(np.asarray(ep.obs[0]["on_hand"]).sum(1), i0 + r["arrivals"][0])
@@ -61,11 +67,10 @@ def test_fifo_picking_spoilage_and_ageing(world, pol, seed):
                 assert not oh_t[i, tr.S[i]:].any(), f"unit at age >= S_true on hand, day {t} sku {i}"
             after, z = K.pick_and_spoil(oh_t[i], int(r["sales"][t, i]), int(tr.S[i]), tr.phi)
             assert r["spoiled"][t, i] == z, (t, i)
-            if t + 1 < tr.T:
-                expect = K.age_overnight(after)
-                expect[0] += r["arrivals"][t + 1, i]
-                got = np.asarray(ep.obs[t + 1]["on_hand"], dtype=float)[i]
-                assert np.array_equal(got, expect), (t, i, got, expect)
+            expect = K.age_overnight(after)
+            expect[0] += _arrivals(ep, tr, t + 1)[i]
+            got = np.asarray(ep.obs[t + 1]["on_hand"], dtype=float)[i]
+            assert np.array_equal(got, expect), (t, i, got, expect)
         assert np.array_equal(np.asarray(ep.obs[t + 1]["spoiled_hist"])[:, -1], r["spoiled"][t])
         assert not r["spoiled"][t][~tr.perishable].any()
 
@@ -119,10 +124,13 @@ def test_day0_pipeline_at_one_day_lead_times():
 @example(OFFICIAL, ("random", 11), 5)
 def test_arrivals_follow_the_true_lead_time(world, pol, seed):
     """Item 3: arrivals on day t equal the order placed on day t - L_true, including the initial
-    pipeline; the pipeline shows each outstanding order by days since ordered."""
+    pipeline; the pipeline shows each outstanding order by days since ordered, on o_T too, where day
+    T's arrival has left the pipeline (D-0142); the record holds T days of arrivals, not T + 1."""
     ep, tr = _play(world, pol, seed)
-    for t in range(tr.T):
-        assert np.array_equal(ep.record["arrivals"][t], K.expected_arrivals(ep, tr, t)), t
+    assert np.asarray(ep.record["arrivals"]).shape == (tr.T, tr.N)
+    for t in range(tr.T + 1):
+        if t < tr.T:
+            assert np.array_equal(ep.record["arrivals"][t], K.expected_arrivals(ep, tr, t)), t
         got = np.asarray(ep.obs[t]["pipeline"], dtype=float)
         assert np.array_equal(got, K.expected_pipeline(ep, tr, t)), (t, got)
 
