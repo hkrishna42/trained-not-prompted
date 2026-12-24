@@ -100,10 +100,11 @@ def git_show(commit: str, rel: str) -> bytes:
 def verified_refs() -> dict:
     refs = {}
     for f in sorted(glob.glob(str(ROOT / "harness" / "ledger" / "*.jsonl"))):
-        for line in open(f, encoding="utf-8"):
-            e = json.loads(line)
-            if e.get("type") == "ref":
-                refs[e["data"]["key"]] = e["data"].get("verified", False)  # latest record wins
+        with open(f, encoding="utf-8") as fh:
+            for line in fh:
+                e = json.loads(line)
+                if e.get("type") == "ref":
+                    refs[e["data"]["key"]] = e["data"].get("verified", False)  # latest record wins
     return refs
 
 
