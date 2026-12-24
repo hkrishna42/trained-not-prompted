@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T01:26:30Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/80 done. Ledger: 630 events.
+== LAB BRIEF 2026-12-24T01:26:45Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/80 done. Ledger: 631 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [in_progress] test-engineer: Write the simulator tests first, from the spec
@@ -19,9 +19,9 @@ Last handover (2026-12-24T01:26:30Z by protocol-author):
   NEXT: prof-or re-reviews T1.10; calibration-analyst repoints the T2.5 file's spec sha to 1.3; if D-0124 is rejected in T2.5's review, the P38 rows revert by decision before the freeze.
   RISKS: P38's CITED label in the spec depends on T2.5's review accepting D-0124.
 Reviews not yet passed:
-  task:T2.5 prof-or: revise (docs/reviews/task-T2.5__prof-or__r1.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   task:T1.10 prof-or: revise (docs/reviews/task-T1.10__prof-or__r2.md)
+  task:T2.5 prof-or: revise (docs/reviews/task-T2.5__prof-or__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
