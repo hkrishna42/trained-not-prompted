@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T03:21:28Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 18/81 done. Ledger: 729 events.
+== LAB BRIEF 2026-12-24T03:23:28Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 18/81 done. Ledger: 733 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.1 [in_progress] calibration-analyst: Acquire M5 and register every file
@@ -12,15 +12,15 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T03:18:48Z by sim-engineer):
-  T2.3 built on branch worktree-agent-a02d3a667534022c4 at 1a78b8f: storegym (src/storegym: assign, world/load_world and the seal, env/StoreEnv, access/ArmView and check_arm_source, text render/parse, params loader) and scripts/bench.py. Scratch runs from the worktree: tests/sim without test_text_wrapper.py 246 passed at lab (R-20261224-031346-f69895) and deep (R-20261224-031516-3d1c6c); test_text_wrapper.py 9 passed at both (R-20261224-031734-153fa9, R-20261224-031737-a8b8c2); bench R-20261224-031751-530a00. Decisions D-0147 (non-editable install, because hidden .pth files are skipped on this machine) and D-0148 (readings). ./h task done submitted; it waits for test-engineer's review.
-  NEXT: test-engineer reviews the branch (and runs D-0128's mutation driver). Then the lead merges, and run-operator runs from main: ./h run exec --actor run-operator --arm sim-tests --kind smoke --task T2.3 -- uv run --locked --no-editable pytest -q -p no:cacheprovider tests/sim --ignore=tests/sim/test_text_wrapper.py ; the same with env HYPOTHESIS_PROFILE=deep ; and ./h run exec --actor run-operator --a
-  RISKS: Every uv command that imports storegym needs --no-editable (D-0147); the Makefile's test target (lead's file) lacks it and will fail with ModuleNotFoundError. make lint fails on a pre-existing ruff SIM115 in scripts/check_param_file.py (T2.5's). nbinom.ppf takes more than 20 s at dispersion 1e-12 wi
+Last handover (2026-12-24T03:23:28Z by lead):
+  T2.3 storegym built by sim-engineer on branch worktree-agent-a02d3a667534022c4 at 1a78b8f (scratch: 246 gating tests pass at lab and deep, text wrapper 9 pass, bench about 3449 store-days per second, no test file changed), in review by test-engineer (package docs/review_packages/T2.3.md). Q-020 signed by Hari at seq 701, Kaggle token saved by Hari at ~/.kaggle/access_token (lead never read it, opened nano at his request, noted in ledger), T2.1 M5 download in progress by calibration-analyst. Protocol 9.7 practice summary settled (v1.5.9, env_spec 1.3.3, D-0149). G1 round 5 requested on the delta 0aebf89 to 69ec3d9: prof-or pass, prof-stats revise (3 majors), prof-advisor revise (2 majors plus
+  NEXT: When the integrity-auditor's G1 r5 report lands, forward its findings to protocol-author. When protocol-author returns, add G1.md a round-5 section naming the exact commit Hari signs (prof-advisor M3), get a clean ./h check, and send all five board members back for round 6. When test-engineer's T2.3 verdict lands: if pass, merge the branch into main with export UV_NO_EDITABLE := 1 in the Makefile 
+  RISKS: prof-rl's blocking finding may need a design change (lead-time variation in train worlds) rather than wording. Q-026 worktree commit bug still open. make lint fails on scripts/check_param_file.py (ruff SIM115, calibration-analyst to fix). Hari's T0.8 acceptance note still not recorded (last hari eve
 Reviews not yet passed:
   gate:G1 prof-stats: revise (docs/reviews/gate-G1__prof-stats__r5.md)
   gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r5.md)
   gate:G1 prof-advisor: revise (docs/reviews/gate-G1__prof-advisor__r5.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r5.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
