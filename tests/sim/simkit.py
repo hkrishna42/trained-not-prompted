@@ -1,9 +1,9 @@
 """Test kit for storegym (T2.2), written from docs/env_spec.md before the simulator exists.
 
-Spec: docs/env_spec.md version 1.3, sha256 fec502995eb1f62ef9d5d50a15a9d146ecf671776a6af327534e6250f9a5eb1c
-(written against 1.0, sha256 2626e621; 1.1 adds section 16 item 23, tested in test_assign.py; 1.2 and
-1.3 change no rule these tests pin).
-Protocol: docs/RESEARCH_PROTOCOL.md v1.5.6. Section numbers below are the spec's unless marked "protocol".
+Spec: docs/env_spec.md version 1.3.1, sha256 74ce1aa617645c5282cd1695373411473a086f91d3a7fdcad45379bbcc7cc358
+(written against 1.0, sha256 2626e621; 1.1 adds section 16 item 23, tested in test_assign.py; 1.2 to
+1.3.1 change no rule these tests pin).
+Protocol: docs/RESEARCH_PROTOCOL.md v1.5.8. Section numbers below are the spec's unless marked "protocol".
 
 Everything here is independent of the simulator: the oracles re-derive each quantity from the spec, so a
 test compares the simulator with the spec, never with itself. The contract the simulator builds to is
