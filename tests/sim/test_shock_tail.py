@@ -143,18 +143,15 @@ def _rounds_to_one(u, pi):
     return (u - pi) / (1 - pi) == 1.0
 
 
-def test_the_spread_of_pi_reaches_the_rounding_case():
-    """The cases the guard exists for are in PI, so the next test can fail."""
-    assert sum(_rounds_to_one(U_TOP, p) for p in PI) >= 10
-
-
 @pytest.mark.parametrize("where", ["episode", "prehistory"])
 def test_zero_inflated_demand_at_the_top_cell_is_finite(monkeypatch, where):
     """Item 25 and section 5.1 (D-0157): with pi_i > 0 at the top shock cell, demand is finite for pi_i
     spread over (0, 1), and equals F_NB's generalised inverse at q = min((U - pi) / (1 - pi), 1 - 2^-53).
     Without the guard, q rounds to 1 for some pi, demand is infinite, and at pi_L = 0 the lost-sale
     penalty 0 x inf makes the reward NaN; in the prehistory the capacity rule cannot round an infinite
-    mean. `where` puts the top cell on day 0 (the prehistory day at a middle cell) or on both days."""
+    mean. `where` puts the top cell on day 0 (the prehistory day at a middle cell) or on both days. The
+    first assertion keeps the cases the guard exists for inside PI."""
+    assert sum(_rounds_to_one(U_TOP, p) for p in PI) >= 10
     n = len(PI)
     lam, k = zip(*[SHAPES[i % 3] for i in range(n)], strict=True)
     cells = np.full((2, n), TOP if where == "prehistory" else 2**51, dtype=np.int64)

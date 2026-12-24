@@ -75,8 +75,10 @@ for _src in ("edge_inelastic", "edge_elastic", "wrong_sign"):
     PAIRS[f"{_src} with r other than 1"] = (
         _with_sku(BASE, source=[_src, "data", "weak"], draw_r=[1.0, 1.1, 0.9]),
         _with_sku(BASE, source=[_src, "data", "weak"], draw_r=[1.1, 1.1, 0.9]))
-# Section 12: s_b, f_S > 0; s_D, s_c > -1; d_L a whole number of days
-for _fac, _ok, _bad in [("s_b", 3.0, 0.0), ("s_b", 3.0, -1.0), ("f_S", 2.0, 0.0), ("f_S", 2.0, -0.5),
+# Section 12: s_b, f_S > 0; s_D, s_c > -1; d_L a whole number of days. f_S = 0 is left out: dividing by it
+# gives an infinite shelf life whose cast to an integer is platform-dependent, so the shape check may or
+# may not refuse it after a domain check that failed, and no break could show the test catching anything.
+for _fac, _ok, _bad in [("s_b", 3.0, 0.0), ("s_b", 3.0, -1.0), ("f_S", 2.0, -0.5),
                         ("s_D", 1.0, -1.0), ("s_D", 1.0, -1.5), ("s_c", 3 / 7, -1.0), ("d_L", 2, 1.5)]:
     PAIRS[f"{_fac} = {_bad}"] = (K.with_shift(BASE, _fac, _ok), K.with_shift(BASE, _fac, _bad))
 PAIRS["an unknown shift factor"] = (K.with_shift(BASE, "s_c", 3 / 7), K.with_shift(BASE, "s_x", 1.0))

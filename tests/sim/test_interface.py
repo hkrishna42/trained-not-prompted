@@ -171,18 +171,12 @@ LOOKALIKES = [(spell(name), name) for name in ("episode_record", "privileged", "
 
 
 @pytest.mark.parametrize("spelling,name", LOOKALIKES)
-def test_python_reads_a_lookalike_spelling_as_the_name(spelling, name):
-    """Why D-0148 (7) normalises: Python NFKC-normalises identifiers, so env.<lookalike> is
-    env.<name>. If this ever stops holding, the static check's normalisation is moot, not wrong."""
-    assert spelling != name
-    assert ast.parse(f"env.{spelling}", mode="eval").body.attr == name
-
-
-@pytest.mark.parametrize("spelling,name", LOOKALIKES)
 def test_static_check_catches_a_lookalike_spelling(spelling, name):
     """14.5 and D-0148 (7): the static check normalises the source as Python does, so a full-width or
     mathematical-bold spelling of a banned name is caught, as an attribute, in getattr and in a
-    comment. `privileged` stays allowed for the three reference arms."""
+    comment. `privileged` stays allowed for the three reference arms. The first assertion is the
+    reason: Python's parser reads env.<lookalike> as env.<name> (NFKC, PEP 3131)."""
+    assert spelling != name and ast.parse(f"env.{spelling}", mode="eval").body.attr == name
     for arm in ("naive", "ppo", "llm-A", "oracle", "hindsight"):
         allowed = name == "privileged" and arm in ("oracle", "hindsight")
         for src in (f"y = env.{spelling}\n", f'y = getattr(env, "{spelling}")\n', f"# {spelling}\n"):

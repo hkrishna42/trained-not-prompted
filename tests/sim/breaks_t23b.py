@@ -11,7 +11,9 @@ Two bases, each a copy of src/storegym:
 Each break is one or more exact text replacements in a copy of its base. FILES run against the copy
 (PYTHONPATH puts it first; the checkout's tests and venv are used, and every run checks that storegym
 imports from the copy). A break is caught when every test it names passes on its base and fails on
-the break. Writes breaks.json and result.json into $HARNESS_RUN_DIR (or the folder given as argv[1]).
+the break. result.json's cases_shown_by_neither lists every collected case that passes on today's
+storegym and that no break turns red; it should be empty. Writes breaks.json and result.json into
+$HARNESS_RUN_DIR (or the folder given as argv[1]).
 """
 import json
 import os
@@ -63,6 +65,11 @@ BREAKS = [  # (name, base, [(file, old, new)], tests that must turn red, pytest 
      [REFUSES + "[an unknown shift factor]"], None),
     ("not-JSON-native", "today", [(WD, "w = json.loads(json.dumps(world, allow_nan=False))", 'w = __import__("copy").deepcopy(world)')],
      [REFUSES + "[a NumPy array]", REFUSES + "[a NumPy integer]"], None),
+    ("NaN-slips-through", "today",  # NaN allowed through JSON, and past the range test (NaN compares False)
+     [(WD, "json.dumps(world, allow_nan=False)", "json.dumps(world)"),
+      (WD, "a.shape == shape and np.all(np.isfinite(a)) and np.all((a >= lo) & (a <= hi))",
+       "a.shape == shape and np.all(np.isnan(a) | ((a >= lo) & (a <= hi)))")],
+     [REFUSES + "[a NaN]"], None),
     ("test-world-with-shift-accepted", "today", [(WD, '_need(family != "test" or not (shift or variants),', "_need(True,")],
      [L + "test_loader_refuses_a_family_that_contradicts_the_world[test]"], None),
     ("test-world-with-variant-accepted", "today", [(WD, 'family != "test" or not (shift or variants)', 'family != "test" or not shift')],
@@ -88,6 +95,8 @@ BREAKS = [  # (name, base, [(file, old, new)], tests that must turn red, pytest 
      [I + "test_static_check_catches_a_lookalike_spelling"], None),
     ("NFC-not-NFKC", "today", [(AC, 'unicodedata.normalize("NFKC", source)', 'unicodedata.normalize("NFC", source)')],
      [I + "test_static_check_catches_a_lookalike_spelling"], None),
+    ("substring-match", "today", [(AC, 'rf"(?<!\\w){re.escape(name)}(?!\\w)"', "re.escape(name)")],
+     [I + "test_static_check_passes_a_lookalike_of_a_longer_identifier"], None),
     # Item 25 (D-0157), on the fixed base
     ("floor-too-strict", "fixed", [(WD, 'sku("dispersion", lo=0.01)', 'sku("dispersion", lo=0.010001)')],
      [L + "test_loader_accepts_dispersion_at_k_min"], None),
@@ -154,10 +163,18 @@ def main():
         res = list(ex.map(one, BREAKS))
     for x in res:
         print(json.dumps(x), flush=True)
+    # Every case must fail on today's storegym, or pass there and be turned red by some break of its base.
+    collected = subprocess.run([sys.executable, "-m", "pytest", "-q", "--collect-only", "-p", "no:cacheprovider", *FILES],
+                               cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    cases = [x for x in collected if "::" in x]
+    turned = {f for x in res for f in x["failed"] if f not in base_runs[x["base"]]["failed"]}
+    unshown = [c for c in cases if c not in base_runs["today"]["failed"] and c not in turned]
     metrics = {"base_today_failed": base_runs["today"]["failed"], "base_today_summary": base_runs["today"]["summary"],
                "base_fixed_failed": base_runs["fixed"]["failed"], "base_fixed_summary": base_runs["fixed"]["summary"],
                "breaks": len(res), "caught": sum(x["caught"] for x in res),
-               "not_caught": [x["name"] for x in res if not x["caught"]]}
+               "not_caught": [x["name"] for x in res if not x["caught"]],
+               "cases": len(cases), "cases_failing_today": len(base_runs["today"]["failed"]),
+               "cases_turned_red_by_a_break": sum(c in turned for c in cases), "cases_shown_by_neither": unshown}
     (out / "breaks.json").write_text(json.dumps([{"base": b, **r} for b, r in base_runs.items()] + res, indent=1) + "\n")
     (out / "result.json").write_text(json.dumps({"metrics": metrics}, indent=1) + "\n")
     shutil.rmtree(work, ignore_errors=True)
