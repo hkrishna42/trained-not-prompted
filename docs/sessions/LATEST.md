@@ -1,21 +1,21 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T01:37:52Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 17/80 done. Ledger: 650 events.
+== LAB BRIEF 2026-12-24T01:47:15Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 17/80 done. Ledger: 657 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
-  T2.2 [in_progress] test-engineer: Write the simulator tests first, from the spec
+  T2.2 [review] test-engineer: Write the simulator tests first, from the spec
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
 Ready to start (dependencies met):
   T2.1 calibration-analyst Acquire M5 and register every file
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T01:37:52Z by calibration-analyst):
-  T2.5 done on prof-or r2 pass. Closing evidence is a ledger note, because task done stores none for a task in review. Follow-up: file re-pinned to env_spec 1.3.1 / protocol v1.5.8 (87ba328); P38's range recorded as an assumption (D-0116, D-0130); P34 evidence not bearing on the value; check tests per-class defaults. Run R-20261224-013619-16fbf0, 0 problems, 14/1/33. Commits 6dcf12d, 2f17fd9. Paper-writer note for minors a and c. ./h check 16 PASS.
-  NEXT: T2.5a after T2.3 and T2.4. If env_spec 15.3 or protocol 13.1 changes again, re-pin the file and rerun param-file-check.
-  RISKS: P38 CITED rests on European DC-supplied sources; no US lead-time or DSD source was searched. The Walmart rate is consolidated and Note 1 is unread. The band-shaped defaults (P30, P35-P37) are not range-checked by this script.
+Last handover (2026-12-24T01:45:52Z by test-engineer):
+  T2.2: 174 tests written first from env_spec (now 1.3.1) on branch worktree-agent-a7777a3bd03b92c24, commit fca3464: tests/sim (161, the T2.3 gate; test_text_wrapper.py also T2.7) and tests/runner (13, the T2.8 gate). Fail-first run R-20261224-014450-3de6d9: 174 failed, every one on missing storegym or experiments. The contract sim-engineer builds to is the tests/sim/simkit.py docstring plus D-0109 (API, resolved-world schema), D-0110 (readings of silent points), D-0111 (scope, deferrals, runner CLI, test dependencies), D-0119 (storegym.assign for item 23), D-0128 (mutation self-check not cited). Verified: ruff clean on tests; ./h check 16 PASS. An uncited self-check against a scratch referen
+  NEXT: prof-or reviews T2.2, prof-rl for the seal and runner tests (protocol 10.10). After review, the lead merges the branch, removes the Makefile's exit-5 mapping (D-0004), and has sim-engineer pin hypothesis==6.177.3, numpy==2.5.5 and gymnasium==1.4.0 in pyproject (D-0111). Then T2.3 builds storegym to tests/sim. test-engineer writes the deferred tests (items 15, 20, 22-P42, 14.2 reply parsing) when t
+  RISKS: Run records from worktrees carry main's commit, not the code that ran (Q-025). Several readings in D-0110 are mine where the spec is silent (seal for non-official test/shift runs, U independent of T, strict check_env, final observation unpinned). With K_s = 0 the array has no day of year but 14.2's 
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
