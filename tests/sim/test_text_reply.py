@@ -41,10 +41,11 @@ def _tx():
     return K.sg().text
 
 
-def _o1(**store):
+def _o1(sku=None, **store):
     """o_1 of a 3-SKU world (list prices 2.49, 5.00, 0.99; no two levels share a price) after day 0 at
-    DAY0's levels. Returns the env, at day 1, and o_1."""
-    env = K.env_for(K.make_world(n=3, t=4, sku={"price_range": RANGES}, **store))
+    DAY0's levels. Returns the env, at day 1, and o_1. Its Q_max is the kit's, K.Q_KIT, unless `store`
+    sets one (T2.3a: simkit's header)."""
+    env = K.env_for(K.make_world(n=3, t=4, sku={"price_range": RANGES, **(sku or {})}, **store))
     env.reset(seed=0)
     obs = env.step({"price": np.array(DAY0), "order": np.zeros(3, dtype=np.int64)})[0]
     assert _yesterday(obs) == DAY0
@@ -240,7 +241,7 @@ def test_numbers_of_any_length_are_read():
     big = "9" * 5000
     for text in (big, "1e5000", f'"{big}"'):
         action, report = _parse(_raw(obs, 2, "order", text), obs, env)
-        _expect(action, report, obs, set_down={2}, cases={2: 64}, why=text[:12])
+        _expect(action, report, obs, set_down={2}, cases={2: K.Q_KIT}, why=text[:12])  # the world's Q_max (T2.3a)
         action, report = _parse(_raw(obs, 2, "price", text), obs, env)
         _expect(action, report, obs, price={2}, why=text[:12])
 
@@ -335,9 +336,16 @@ def _finish(env, t, T):
 def test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip():
     """14.2 and D-0178: an order above Q_max, the action space's (12 in this world), is set to Q_max and
     reported as order_set_down, with no field unusable; Q_max itself is not set down. The view is sent
-    Q_max, so its order_clipped flag is the capacity's clip alone, and the set-down is not one."""
+    Q_max, so its order_clipped flag is the capacity's clip alone, and the set-down is not one.
+    T2.3a: the world is one P07 allows at Q_max = 12 (test_qmax.py), so it still loads once storegym
+    refuses the rest. S03 sells nothing, so it opens day 1 with no stock and capacity n_min x pack = 12
+    cases: room for Q_max (checked). S01 and S02 sell and hold stock, so an order of 12 may be clipped."""
+    low = {"log_base": [[math.log(3.0), 0.0, -30.0]] * 12, "case_pack": [4, 1, 6]}  # W + T = 12 rows
     for orders, set_down in ((["12", "13", str(10**30)], {1, 2}), (['"13"', '"12"', "1e3"], {0, 2})):
-        env, obs = _o1(q_max=12)
+        env, obs = _o1(sku=low, q_max=12, n_min=12, j_init=0, d_cap=1)
+        cap, pack = np.asarray(obs["capacity"]), np.asarray(obs["case_pack"])
+        assert np.all(np.ceil(cap / pack) <= 12), ("P07 at Q_max = 12", cap, pack)
+        assert cap[2] == 12 * pack[2] and np.asarray(obs["on_hand"])[2].sum() + np.asarray(obs["pipeline"])[2].sum() == 0
         skus = _good(obs)
         reply = _reply(skus)
         for i, text in enumerate(orders):
@@ -352,11 +360,11 @@ def test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip():
 
 
 def test_a_set_down_is_reported_even_when_the_sku_falls_back():
-    """D-0184 (4): D-0178 counts the SKU-days on which a reply's order exceeded Q_max (64 here). A SKU whose price is
-    unusable sends order 0 (14.2), and its set-down is still reported. An order that is unusable is never
-    a set-down."""
+    """D-0184 (4): D-0178 counts the SKU-days on which a reply's order exceeded Q_max (the kit's, K.Q_KIT,
+    here; T2.3a). A SKU whose price is unusable sends order 0 (14.2), and its set-down is still reported.
+    An order that is unusable is never a set-down."""
     env, obs = _o1()
-    reply = _reply({"S01": {"price": "2.50", "order": 99}, "S02": {"price": _price(obs, 1, 5), "order": 99.5},
+    reply = _reply({"S01": {"price": "2.50", "order": K.Q_KIT + 1}, "S02": {"price": _price(obs, 1, 5), "order": 99.5},
                     "S03": {"price": _price(obs, 2, 6), "order": -99}})
     action, report = _parse(reply, obs, env)
     _expect(action, report, obs, price={0}, order={1, 2}, set_down={0})
