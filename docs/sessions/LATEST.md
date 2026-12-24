@@ -1,21 +1,20 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T03:35:44Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 18/81 done. Ledger: 767 events.
+== LAB BRIEF 2026-12-24T03:36:51Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 19/81 done. Ledger: 774 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
-  T2.1 [review] calibration-analyst: Acquire M5 and register every file
   T2.3 [review] sim-engineer: Build the store simulator to pass those tests
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
 Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T03:27:03Z by calibration-analyst):
-  T2.1 submitted for integrity-auditor review. M5 Accuracy was downloaded from Kaggle with Hari's account by kaggle==2.2.6 under uvx (D-0150), with the token found by the CLI itself, then extracted with the zip kept. All 6 files are registered public-real with the URL and rules 7.A/7.B verbatim (seq 741-746). The shape check (scripts/check_m5_shape.py at bda1984, run R-20261224-032557-f56186) passes 51 of 51 against figures cited to the guide (sha256 f2650a2d...), the Kaggle data tab, the evaluation tab and Kaggle's API file list (R-20261224-031845-fe4e16). data verify ok, ./h check no FAIL (C5 PASS). D-0151 disclosure note filed: the first shape run's csv.reader split sell_price strings, whic
-  NEXT: integrity-auditor reviews T2.1 (./h review submit). After a pass, calibration-analyst reruns ./h task done T2.1 with the same evidence. The lead commits the ledger and results/ for these runs; only the script and test were committed here (c906d56, bda1984). The Makefile 'data' target, which says T2.1 fills it in, is the lead's to write.
-  RISKS: No published row count for sell_prices.csv was found: 6841121 is reported, not judged against a source. Transitive dependencies of kaggle 2.2.6 are not locked by uvx (versions in D-0150). The guide figures come from the PDF saved in T1.4, whose hash matches the memo; it was not fetched again today.
+Last handover (2026-12-24T03:36:51Z by lead):
+  T2.1 passed (integrity-auditor r1): M5 downloaded on Hari's Kaggle account (token saved by Hari, never read), six files registered at seq 741 to 746, cited shape run R-20261224-032557-f56186 51 of 51, no sales or price value read (D-0151). calibration-analyst is closing T2.1 and fixing ruff in scripts/check_param_file.py. Makefile data target filled in. G1 round 5: prof-or pass, prof-stats, prof-advisor, prof-rl (blocking) and integrity-auditor revise. protocol-author is answering (G1-round5-protocol.md), and its margin-band script (prof-advisor M2) goes to stats-analyst as analysis/margin_band_estimate.py. integrity-auditor M6 explained in a ledger note. Hari's choices on Q-011, T0.9, D-007
+  NEXT: When protocol-author returns: dispatch stats-analyst to write and run analysis/margin_band_estimate.py from the appendix of docs/review_responses/G1-round5-protocol.md, from main. Add a round-5 section to docs/review_packages/G1.md naming the commit Hari signs. Get a clean ./h check, then send all five board members back for round 6. When test-engineer's T2.3 verdict lands, merge if it passes (set
+  RISKS: prof-rl's blocking finding (constant pipeline input) may need a design change. Q-026 worktree commit bug. Hari's batch of signatures is outstanding. G1 also waits on Q-021 to Q-026, models and venue.
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 prof-stats: revise (docs/reviews/gate-G1__prof-stats__r5.md)
