@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T23:44:50Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/93 done. Ledger: 1917 events.
+== LAB BRIEF 2026-12-24T23:45:15Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/93 done. Ledger: 1918 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,10 +17,10 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T23:34:58Z by lead):
-  T5.1 is done: ./h task show T5.1 says done, after prof-rl's round 4 pass (docs/reviews/task-T5.1__prof-rl__r4.md). main holds the memo, D-0241 and both cited runs; ./h check shows no FAIL. In progress: T3.3 (baseline-engineer; scratch run R-20261224-224725-5e4eaf still running) and T4.2 (llm-engineer, test double only). Neither has reported, so nothing is known of their results.
-  NEXT: Run ./h brief. When T3.3's author reports: check the diff against D-0235, merge, and have run-operator make the cited runs in docs/review_responses/T3.3-expected.md. When T4.2 reports: check, merge, cited mock run, then prof-rl. Commit R-20261224-224725-5e4eaf only once it has ended.
-  RISKS: Waiting on Hari: Q-034 (fine-tuning money, replaces Q-033), T0.9's wording choice (holds G1), Q-032 (harness fixes, needed before T5.2 rents a machine), Q-027 (iCloud). The run environment in the session scratchpad can be cleared by a reboot. T5.1's pass covers the design; nothing has run on a GPU.
+Last handover (2026-12-24T23:45:15Z by lead):
+  T4.2, the prompted agent, is on main (d4b9a30; D-0242 to D-0246) after the lead's read and scratch check: 245 tests pass on the merge, scripted double only, API spend 0. Three mock runs from main are with run-operator (tests, a 180-day episode with every event of protocol 9.4, and a wrong-model reply that must fail).
+  NEXT: When run-operator reports: commit the run folders, have llm-engineer compare them with docs/review_responses/T4.2-expected.md and run ./h task done T4.2, then write docs/review_packages/T4.2.md and request prof-rl's review. T3.3's author is still working. Merge nothing into main while the runs are going.
+  RISKS: For T4.2's reviewer: the prompt's pricing advice (D-0245), notes on fallback days (D-0244), and a provider outage that ends as an ok run and shows only in fallback_days_transport. T4.3 needs the model IDs from Hari and T2.6's event names. Waiting on Hari: Q-034, T0.9, Q-032, Q-027.
 Reviews not yet passed:
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
