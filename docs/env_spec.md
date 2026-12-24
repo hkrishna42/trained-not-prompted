@@ -45,10 +45,16 @@ Task T1.6. Author: sim-engineer. Reviewer: prof-or.
   the observation's day of year, the privileged channels' contents, the inverse CDF, rounding to the
   cent, the price grid, the static check, the final observation and the event names (D-0134 to
   D-0139, D-0141 to D-0143). The changelog below lists every edit.
-- Before G1 round 5: **version 1.3.3**, this version. It defines the text wrapper's end-of-episode
-  summary, which protocol 9.7's reflection call reads (D-0149). It also makes section 0 say that the
-  parameter-file check, not the loader, checks a DATA row's registration (D-0145). The edits are
-  listed in `docs/review_responses/G1-pre-r5-9.7.md` and in the changelog below.
+- Before G1 round 5: **version 1.3.3**, commit 69ec3d9, sha256 `fdbbaff1…77c6ec13`, the version G1
+  round 5 reviewed. It defines the text wrapper's end-of-episode summary, which protocol 9.7's
+  reflection call reads (D-0149). It also makes section 0 say that the parameter-file check, not the
+  loader, checks a DATA row's registration (D-0145). The edits are listed in
+  `docs/review_responses/G1-pre-r5-9.7.md` and in the changelog below.
+- G1 round 5: **version 1.3.4**, this version. It answers the spec items of the round-5 reviews and
+  test-engineer's T2.3 review in `docs/review_responses/G1-round5-protocol.md`. One rule is added:
+  the dispersion floor and the zero-inflated map's guard (D-0157). L20 gains the other side of
+  D-0116's argument and states that no world has books showing a lead time above 1 day (D-0153,
+  D-0154). 14.3 states D-0103's `static_profit` rule. No M5 value was read for any of it (D-0151).
 
 **Status: draft for G1.** It is frozen with the protocol version at the commit Hari signs at G1
 (D-0094; protocol section 2).
@@ -115,8 +121,12 @@ None is a result.
 | D-0143 | Event columns have fixed names in a fixed order; the text prints the names (sections 10, 14.2) |
 | D-0145 | The parameter-file check, `scripts/check_param_file.py`, checks that a DATA row's file is registered and unchanged; the loader checks format only (section 0) |
 | D-0149 | The end-of-episode summary: book-value accounting of the arm's own observations, as means per day, with no day count (section 14.2; protocol 9.7) |
+| D-0103 | `static_profit` leaves the record only in naive's official episodes; the runners write null elsewhere, a test checks it, and the auditor scans for it (section 14.3) |
+| D-0152 | The trained policies hold inputs that never varied in training at their training values (protocol 4.3); cited in L20 |
+| D-0153, D-0154 | Both sides of the 1-day default's effect, and no world with books that show a lead time above 1 day (L20) |
+| D-0157 | The dispersion floor k_min = 0.01; the zero-inflated map's conditional shock is held below 1 (sections 0, 5.1, 16) |
 
-**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 to 1.3.3 change
+**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 to 1.3.4 change
 these sections and nothing else:
 
 | Version | Section | Change | Finding (prof-or T2.5 r1) | Decision |
@@ -165,6 +175,13 @@ these sections and nothing else:
 | 1.3.3 | header, decision table, this changelog | version lines; two decision rows; rows below | | |
 | 1.3.3 | 0, the loader's refusals | the loader checks only that a DATA parameter names a data file and field; the parameter-file check checks that the file is registered and unchanged | lead, pre-G1 r5 item 2 | D-0145 |
 | 1.3.3 | 14.2, new bullet | the end-of-episode summary: its source, its fields, its relation to the reward, and what T2.7's tests check | lead note seq 675; T2.2 spec r1 doubts | D-0149 |
+| 1.3.4 | header, decision table, this changelog | version lines; four decision rows; rows below | | |
+| 1.3.4 | 0, the loader's refusals | a SKU's k_i below k_min | test-engineer T2.3 r1 major 2 | D-0157 |
+| 1.3.4 | 5.1, count family | the dispersion floor k_min = 0.01: the file carries max(k_hat, k_min), T2.4 counts it, Hari above 5%, a deviation after T2.4's first M5 read | test-engineer T2.3 r1 major 2 | D-0157 |
+| 1.3.4 | 5.1, inverse-CDF coupling | the zero-inflated map's conditional shock held at or below 1 - 2^-53 | test-engineer T2.3 r1 minor | D-0157 |
+| 1.3.4 | 14.3, `static_profit` | it leaves the record only in naive's official episodes, null elsewhere, tested and scanned | integrity-auditor G1 r4 M4, r5 | D-0103 |
+| 1.3.4 | 16, item 15 and new item 25 | the floor's refusal and acceptance; the draw at k_min; the zero-inflated top cell | test-engineer T2.3 r1 major 2, minor | D-0157 |
+| 1.3.4 | 17, L20 | the other side of the 1-day default (H* counts stock on order, the trained policy never saw any); no world has books that show a lead time above 1 day | prof-rl G1 r5 major; prof-advisor G1 r5 M1 | D-0152, D-0153, D-0154 |
 
 ## 0. How to read the labels
 
@@ -192,6 +209,7 @@ Rules (D-0036):
     parameter-file check, `scripts/check_param_file.py`, run under `./h run exec`, not by the loader
     (D-0145);
   - an ASSUMPTION has no range;
+  - a SKU's negative-binomial size k_i is below k_min = 0.01 (section 5.1, D-0157);
   - a SKU has no elasticity source (section 5.2);
   - the margin band differs from the one fixed before T2.4 read any M5 sales, without a deviation
     decision (section 5.2, step 0).
@@ -344,6 +362,17 @@ D_{i,t} = CDF^{-1}( U_{i,t} ; lambda_{i,t}(p), k_i [, pi_i] )
   (1 - pi_i) lambda. Section 5.3's criterion chooses between the two.
   - **Both means are proportional to lambda,** so a price change moves expected demand by exactly
     the price response, and section 5.2's Lerner tie holds.
+  - **The dispersion has a floor** (D-0157; test-engineer T2.3 r1 major 2). In every world k_i >=
+    k_min = 0.01, a design value chosen for computation before any fit, not a measurement of
+    demand.
+    - As k falls the draw slows sharply, and below k_min a world might not finish.
+    - The parameter file carries max(k_hat_i, k_min), where k_hat_i is T2.4's fitted value, and the
+      loader refuses a k_i below k_min (section 0).
+    - T2.4 records how many item-stores the floor sets. Above 5% of those fitted, the lead files a
+      question for Hari under D-0036 before G2 (protocol 10.10).
+    - Where the floor binds, it understates that SKU's dispersion, which makes the store slightly
+      easier for every arm.
+    - After T2.4's first run that reads M5 sales, a change to k_min is a deviation (protocol 12).
   - **A hurdle form is not a candidate** (D-0099). Its zero share does not move with price, so its
     mean, (1 - pi_i) lambda / (1 - P(0 | lambda)), responds to price less than lambda does, most for
     slow movers. List would then not be the static optimum at r = 1. Arithmetic on assumed values:
@@ -353,6 +382,10 @@ D_{i,t} = CDF^{-1}( U_{i,t} ; lambda_{i,t}(p), k_i [, pi_i] )
   - **The inverse CDF is the generalised one** (D-0137): CDF^{-1}(U) is the smallest integer x >= 0
     with F(x) >= U, where F is the count family's CDF, zero inflation included:
     F(x) = pi_i + (1 - pi_i) F_NB(x), with pi_i = 0 for the negative binomial.
+  - **In the zero-inflated form** demand is 0 when U <= pi_i. Otherwise it is F_NB's generalised
+    inverse at q = min((U - pi_i) / (1 - pi_i), 1 - 2^-53), the largest double below 1. In floating
+    point, (U - pi_i) / (1 - pi_i) can round to exactly 1 at the top shock cell, which would give an
+    infinite demand. The guard changes only that case (D-0157; test-engineer T2.3 r1 minor).
   - **p is the applied price**: section 6's rounded grid price at the index after clipping, the price
     charged and recorded. It is never the requested price.
 
@@ -1335,7 +1368,11 @@ The wrapper renders the observation as text and parses replies into actions.
     (section 13), so every episode on a world carries the same values, whatever the arm does;
   - **it adds no reader of the privileged channel and no run.** It reaches metric code through this
     record, as demand and r already do. The arm view exposes no record (section 14.5), and no arm
-    reads it. Protocol S13 reads it from naive's official test-world episodes.
+    reads it. Protocol S13 reads it from naive's official test-world episodes;
+  - **it leaves the record only in naive's official episodes** (D-0103; integrity-auditor G1 r4 M4).
+    The episode runners write it to the protocol's `episodes.jsonl` (protocol 5.1) only when the
+    arm is `naive` and the run kind is official, and as null in every other run. T2.2's test checks
+    this, and the integrity-auditor's scans count any non-null value elsewhere (protocol 10.10).
 
 It raises if called before the episode is truncated. Only the runner and metric code read it
 (section 14.5).
@@ -1714,7 +1751,9 @@ pin down.
     - a SKU's source disagrees with the rule of section 5.2 applied to its beta_tilde_i, s_i and the
       classification band;
     - P30 differs from the classification band recorded before T2.4's first run that read M5 sales,
-      unless the file cites the deviation decision that changed it (section 5.2, step 0).
+      unless the file cites the deviation decision that changed it (section 5.2, step 0);
+    - a SKU's k_i is below k_min (section 5.1, D-0157). The test also checks that k_min itself is
+      accepted.
 16. **Seal** (section 14.7, D-0082; G1 prof-rl B1). The loader follows section 14.7's table. In
     particular, it refuses:
     - a test world requested by an official run declared `--worlds dev`, `train`, `shift`, or
@@ -1789,6 +1828,12 @@ pin down.
       same columns. Given none, it prints E1 to E_cat.
     - **The static check** (14.5). Each listed name is rejected for every arm, and a longer identifier
       containing one is not.
+25. **Settled in version 1.3.4** (D-0157).
+    - **The dispersion floor** (5.1). The loader refuses k_i a little below k_min and accepts k_min.
+      At k_i = k_min, lambda = 10^4 and the top shock cell, the draw returns a finite integer within
+      the test's timeout.
+    - **The zero-inflated map** (5.1). With pi_i > 0, at the top shock cell, demand is finite for
+      pi_i spread over (0, 1). The guard leaves every other cell's demand unchanged.
 
 ## 17. Limitations and modelling shortcuts
 
@@ -1816,7 +1861,7 @@ The paper's limitations section repeats this list.
 | L17 | One store, no competitor, no weather | No competitive response to prices |
 | L18 | No cash constraint (D-0033) | A policy could tie up working capital no store would finance. The protocol reports stock value instead (5.3) |
 | L19 | Shelf-life class assigned by item hash within assumed shares, since M5 items are anonymised; within a perishable class, shelf life falls with the item's sales rate by rank (P37, D-0115) | Which item is perishable is not known from the data. The rank rule is deterministic where the real relation is noisy (broekmeulen2019quantifying Table 2 gives only a top-half to bottom-half ratio), so the slowest items always get the longest lives. Against a hash assignment it lowers spoilage, the share of SKUs no policy can stock at a profit at list, and the value of markdowns and of not stocking. T2.5a reports the share under both (protocol 10.10) |
-| L20 | Every SKU can be ordered and delivered every day, with a lead time of 1 day by default (P38); no delivery calendar per supplier (prof-or m3) | The nominal protection interval is 2 days. A store that delivers on fewer days protects over longer intervals, which raises safety stock and spoilage: the dry-grocery stores of vandonselaar2007ordering protect over 2 to 3 sales days. Only the lead-time shift levels lengthen it (protocol 8.1; D-0116). **Which arms the 1-day default favours** (an argument, not a finding; prof-or T1.10 MB): an order placed in the morning arrives the next morning, before the observation, so at every observation the pipeline is empty and the ordering state is on-hand by age. That is where a base-stock rule probably loses least to a planner that knows the parameters. Against version 1.0's 2- and 3-day defaults, H*'s order-side gap to the oracle therefore probably shrinks, and protocol 10.1's little-headroom trigger becomes more likely to fire. The trained policy's headroom over H* then rests more on perishables, pricing and capacity (L23). `pto`'s order-side gap probably shrinks too; its rank against H* is not signed by argument |
+| L20 | Every SKU can be ordered and delivered every day, with a lead time of 1 day by default (P38); no delivery calendar per supplier (prof-or m3) | The nominal protection interval is 2 days. A store that delivers on fewer days protects over longer intervals, which raises safety stock and spoilage: the dry-grocery stores of vandonselaar2007ordering protect over 2 to 3 sales days. Only the lead-time shift levels lengthen it (protocol 8.1; D-0116). **Which arms the 1-day default favours** (an argument, not a finding; prof-or T1.10 MB): an order placed in the morning arrives the next morning, before the observation, so at every observation the pipeline is empty and the ordering state is on-hand by age. That is where a base-stock rule probably loses least to a planner that knows the parameters. Against version 1.0's 2- and 3-day defaults, H*'s order-side gap to the oracle therefore probably shrinks, and protocol 10.1's little-headroom trigger becomes more likely to fire. The trained policy's headroom over H* then rests more on perishables, pricing and capacity (L23). `pto`'s order-side gap probably shrinks too; its rank against H* is not signed by argument. **The other side** (an argument, not a finding; prof-rl G1 r5; D-0153): H* counts stock on order by formula (protocol 4.10: IP = on-hand plus pipeline), so it handles an outstanding order at any lead time. A trained policy learns from a store in which no order is ever outstanding at an observation, so it cannot have learned to count one, and protocol 4.3 holds its never-varying `pipeline` input at that empty value (D-0152). Where the true lead time exceeds the book's (protocol 8.1's lead-time levels), such a policy sees low on-hand and orders again, which raises overstock and spoilage at every level. Part of the lead-time decline in protocol H4 is therefore built in by the nominal design. H4 keeps that direction confirmatory and states this beside it (protocol 8.6). **No world has books that show a lead time above 1 day** (prof-advisor G1 r5 M1; D-0154). Every world, whether train, dev, test, shift or variant, keeps P38's 1-day defaults as its book lead time: no world varies P38 (section 4; protocol 3.5, 13.1), a lead-time shift moves only the true value (section 12), and no variant touches P38 (section 12.1). So no world tests a store whose books correctly show a multi-day lead time, where pipeline planning is most of the ordering problem, and the paper says so (protocol section 1, 13.1) |
 | L21 | List prices are statically optimal at the chain's elasticity estimate, or at the band edge that replaces it (Lerner; D-0093) | Pricing gains at nominal are dynamic by construction, and a real chain's list prices may be off-optimal, which this store cannot show. Edge SKUs carry the band's top margin and a stronger price response than their data, both by assumption |
 | L22 | The demand lift from a price cut is capped at Lambda_max | Deep markdowns earn less than constant elasticity would say |
 | L23 | Non-perishables have a critical ratio near 1 at the assumed costs (section 7.1) | The inventory side of the ranking rests on perishables, slow movers and capacity. With 1-day lead times it rests little on planning a pipeline, so a base-stock rule probably loses less there (L20) |

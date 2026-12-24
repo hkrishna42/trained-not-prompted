@@ -1,11 +1,12 @@
 # Research protocol (pre-registration)
 
-**Status: v1.5.9, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
+**Status: v1.6.0, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
 2026 (UTC). v1.5.4 (commit 0aebf89, sha256 `cec5dff0…77522558`) is the version G1 round 4 reviewed;
 v1.5.5 (commit 6f3d3e4, sha256 `99fbc5d6…6e63e943`) the one prof-or's T1.10 round 1 reviewed;
 v1.5.6 (commit 2b2f130, sha256 `9424b0d7…ab08657e`) the one its round 2 reviewed; v1.5.7 (commit
 7227984, sha256 `793705ec…26335a40`) the one it passed in round 3; v1.5.8 (commit 87ba328, sha256
-`35874cd9…405f1e65`) the base of v1.5.9.
+`35874cd9…405f1e65`) the base of v1.5.9; v1.5.9 (commit 69ec3d9, sha256 `f9691604…53edddff`) the one
+G1 round 5 reviewed, and the base of v1.6.0.
 
 - Revised after T1.5's review rounds 1 and 2 (`docs/review_responses/T1.5-round1.md` and
   `T1.5-round2.md`).
@@ -30,6 +31,16 @@ v1.5.6 (commit 2b2f130, sha256 `9424b0d7…ab08657e`) the one its round 2 review
 - v1.5.9, before G1 round 5 (`docs/review_responses/G1-pre-r5-9.7.md`): what the practice arm's
   end-of-episode summary shows, who sees it and when (9.7, D-0149), with its duties (10.10), its
   forking-path row (11.1) and its point of the spec (16.1).
+- v1.6.0, after G1 round 5 (`docs/review_responses/G1-round5-protocol.md`). It is material.
+  - PPO holds inputs that never varied in training at their training values (4.3, D-0152).
+  - H4's lead-time direction keeps its confirmatory status, with its built-in lean stated (D-0153).
+  - H2's prior is tilted by the 1-day lead times, and the scope says that no world has books showing
+    a longer one (D-0154).
+  - The envelope label reads "the assumed range" for the three T2.5-range families (D-0155).
+  - The practice summary's reach is corrected (D-0156).
+  - The dispersion floor's duties are added (D-0157).
+  - The realism figures carry intervals, and the counts and minors are fixed.
+  - No M5 value was read for any of it (D-0151).
 - Reviewed by prof-stats and prof-rl (T1.5), and next by the G1 board, which Hari signs.
 
 **The pre-registration is the commit Hari signs at G1** (D-0080). Nothing in this document or in
@@ -73,17 +84,22 @@ How to read it:
     and D-0127; from its follow-up, D-0129 and D-0130. D-0125 supersedes D-0120 only in how a
     class's envelope end is read when its range has separate endpoints. The rest of D-0120 is in
     force (ledger note, T1.10);
-  - before G1 round 5: D-0149 (the practice summary), which relies on D-0134 (env_spec 14.5).
+  - before G1 round 5: D-0149 (the practice summary), which relies on D-0134 (env_spec 14.5);
+  - from G1 round 5: D-0152 to D-0157. D-0155 supersedes D-0120 and D-0125 in the envelope label's
+    wording only (ledger note, T1.8). D-0156 corrects D-0149's first reason and keeps its choice. The
+    lead's D-0103 (`static_profit`) and D-0151 (no M5 value read before T1.9) bind T2.8, T3.7, T6.0
+    and every edit before the freeze.
 
   Each later decision supersedes or amends its predecessor and carries forward what it does not
   change. The chain goes back to D-0037 to D-0044.
 
-**Changelog.** v1.5.5 to v1.5.9 change these sections and nothing else. v1.5.5 answers prof-or's
+**Changelog.** v1.5.5 to v1.6.0 change these sections and nothing else. v1.5.5 answers prof-or's
 T2.5 round-1 review (`docs/reviews/task-T2.5__prof-or__r1.md`), v1.5.6 prof-or's T1.10 round-1
 review (`docs/reviews/task-T1.10__prof-or__r1.md`), v1.5.7 its round-2 review
 (`docs/reviews/task-T1.10__prof-or__r2.md`), v1.5.8 the minors of its round-3 pass
 (`docs/reviews/task-T1.10__prof-or__r3.md`), v1.5.9 the lead's pre-round-5 item on 9.7 (ledger
-seq 675).
+seq 675). v1.6.0 answers the G1 round-5 reports (`docs/reviews/gate-G1__*__r5.md`; "rl", "stats",
+"adv", "or" and "aud" below) and test-engineer's T2.3 round-1 major 2 (`T2.3 te`).
 
 | Version | Section | Change | Finding | Decision |
 |---|---|---|---|---|
@@ -120,6 +136,33 @@ seq 675).
 | v1.5.9 | 10.10 | rows for T2.7 and T4.5 | lead, seq 675 | D-0149 |
 | v1.5.9 | 11.1 | one forking path closed: what the practice reflection sees | lead, seq 675 | D-0149 |
 | v1.5.9 | 16.1 | one row: env_spec 14.2's end-of-episode summary | lead, seq 675 | D-0149 |
+| v1.6.0 | header | version; v1.5.9's commit and hash; the round-5 decisions in force; these rows | | |
+| v1.6.0 | 1, scope | every book lead time is one day; no world's books show a longer one | adv M1 | D-0154 |
+| v1.6.0 | 1, H2 prior | tilted towards H* on the order side by the 1-day regime; Fadda's lead-time-1 setting; the RL figures' lead times not recorded | adv M1 | D-0154 |
+| v1.6.0 | 1, H3 | two exploratory candidate reasons for a null; what C3.1 cannot separate, and the SKU-label count; the comparison with what Shen's practising agent saw | stats M2, m6; adv m1, m4 | D-0156 |
+| v1.6.0 | 1, H4 | the lead-time direction's built-in lean, kept confirmatory | rl major | D-0153 |
+| v1.6.0 | 3.5, world table | shift levels: 28 before the extension rule, 30 at the G1 values | or m13; stats m2 | |
+| v1.6.0 | 4.1, control 3 | audit item: `train=True` on a small configuration copied from a dev or sealed world | rl minor | |
+| v1.6.0 | 4.3 | inputs constant in training held at their training value; where it acts; outside tuning; checked at the freeze | rl blocking | D-0152 |
+| v1.6.0 | 4.7 | T3.9 lists every window's end date first; `ppo`'s train-window dates reported separately | rl minor | |
+| v1.6.0 | 6, test seeds row | the level count | or m13; stats m2 | |
+| v1.6.0 | 7.1 | `shift-v1`'s expected row count, read from T2.6's and 8.7's decisions | stats m2; or m13 | |
+| v1.6.0 | 7.5, S8, S9 | PPO holds `pricing_regime` and the S9 store terms; 8.6's sentence beside its results | rl blocking | D-0152 |
+| v1.6.0 | 7.5, S13 | the sentence says "with stock not limiting" | or m9 | |
+| v1.6.0 | 8.1 | the level count before and after the extension rule | or m13; stats m2 | |
+| v1.6.0 | 8.2, the envelope and the label | the envelope is statistical for elasticity and demand level and an assumed range for the other three; the label reads "the statistical calibration envelope" for elasticity and demand level, "the assumed range" for lead time, shelf life and unit cost; seven labels rest on closed ranges | stats M1, m1; or m12 | D-0155 |
+| v1.6.0 | 8.3 | the groups say what the observation shows, not what each arm reads | rl blocking | D-0152 |
+| v1.6.0 | 8.6 | the sentence for a shift that reaches the trained policies only through inputs constant in training; the label bullet's wording | rl blocking, major; stats M1 | D-0152, D-0153, D-0155 |
+| v1.6.0 | 8.9 | the lead-time bite check also at +4 | stats m3 | D-0153 |
+| v1.6.0 | 9.7 | what the summary's profit allows and does not; the playbook read at its freeze | stats M2; rl minor | D-0156 |
+| v1.6.0 | 10.1 | the realism quantities with their intervals | stats M3 | |
+| v1.6.0 | 10.10 | rows T2.4 (dispersion floor count), T2.6 (the list of inputs constant in training; the level count), T3.4, T3.6, T4.5, T6.0; a new row for D-0103's `static_profit` rule | rl blocking, minors; aud r4 M4, r5; T2.3 te | D-0152, D-0156, D-0157, D-0103 |
+| v1.6.0 | 11.1 | one forking path closed: inputs constant in training | rl blocking | D-0152 |
+| v1.6.0 | 11.2 | two rows: inputs a trained policy never saw vary; a built-in lead-time decline | rl blocking, major | D-0152, D-0153 |
+| v1.6.0 | 13.1 | the realism figures' intervals; the dispersion-floor count; two limitations | stats M3; adv M1; rl blocking; T2.3 te | D-0154, D-0152, D-0157 |
+| v1.6.0 | 13.5, store realism | intervals and the point-estimate rule; the band's role in the sentence; D-0123's addition and its caveat; the set's description | stats M3, m4; adv m2 | D-0117, D-0118, D-0123 |
+| v1.6.0 | 15 | six register rows, one of them for D-0149 | stats m5; round 5 | D-0149, D-0152 to D-0156 |
+| v1.6.0 | 16.1 | three rows: env_spec L20, the inputs that shifts and variants move, 14.3's `static_profit` rule | round 5; aud M4 | D-0152 to D-0154, D-0103 |
 
 ## 0. Notation
 
@@ -163,6 +206,8 @@ held-out test store-windows**:
 
 - of the same 50-item assortment, with item identity known to every arm (env_spec D-0047);
 - sharing the chain-wide elasticity estimates fitted on train stores (env_spec 5.2);
+- in a store whose every book lead time is one day: no world in the study has books that show a
+  longer one, and the lead-time levels of H4 lengthen only the true lead time (env_spec L20; D-0154);
 - in the simulator the trained policy was trained in.
 
 The test worlds are new in store, window and the store-level demand draw, and in nothing else
@@ -197,9 +242,21 @@ anything about stores outside the test set: three test stores support no such in
 - **Headroom.** The Phase 2 pilot (10.1, D-0073) shows on dev worlds, before any tuning, how much of
   the gap a lightly tuned heuristic already closes. Its result changes the framing only, never the
   design (13.5).
-- **Prior: open in both directions** (D-0079, D-0102; prof-advisor G1 B2). This corrects v1.3, which
+- **Prior: open in both directions, tilted towards H* on the order side by the 1-day lead times**
+  (D-0079, D-0102; prof-advisor G1 B2; D-0154, prof-advisor G1 r5 M1). This corrects v1.3, which
   misread the closest benchmark. The figures are the published paper's, per cent of its oracle's
   profit, not results of this study (related_work, RQ1).
+  - **The 1-day regime.** Every lead time in this store is 1 day (env_spec P38, D-0116), so no order
+    is outstanding at any observation, and the ordering problem is close to a perishable newsvendor
+    with carry-over (env_spec L20). That is Fadda et al. 2024's setting (lead time 1, shelf life 5 or
+    7; related_work, the Fadda row, full text). There, base-stock with an age-threshold discount, the
+    source of class H* (4.10), is best of six policies. It is the closest evidence for this store,
+    and it favours H*.
+  - **What the RL-side figures below do not say about it.** related_work does not record the lead
+    times behind gym-invmgmt's Tables 4 and 5 or behind DeepStock's results. They are therefore not
+    cited here as evidence about a store with 1-day lead times.
+  - The trained policy's room over H* then rests on perishables, pricing and capacity (env_spec L20,
+    L23), not on planning a pipeline.
   - **gym-invmgmt has to be read matched on information.** It is inventory only, with fixed prices.
   - **Arms not told the demand parameters** are what our `heuristic`, `pto` and `ppo` know. Among them,
     blind RL scores about 58 to 64 (Table 5 and Sec. 4.4), overlapping the blind heuristics at 56 to
@@ -264,8 +321,23 @@ anything about stores outside the test set: three test stores support no such in
   - H3 replicates that in a different business: a grocery store with joint pricing and ordering,
     scored on held-out stores and windows. The paper presents it as a short replication paragraph and
     cites Shen as having answered the question.
-  - If practice or code does not help here, the paper contrasts the result with Shen's. It names the
-    change of business as a candidate reason, labelled exploratory.
+  - If practice or code does not help here, the paper contrasts the result with Shen's. It names two
+    candidate reasons, each labelled exploratory (D-0156; prof-stats G1 r5 M2):
+    - the change of business;
+    - for C3.1, the practice summary's design. Its profit compares SKUs and cost terms within one
+      episode, but not playbooks across practice episodes, which run on different dev stores (9.7).
+  - **What C3.1 cannot separate** (D-0156; prof-advisor G1 r5 m1, prof-stats G1 r5 m6). The summary
+    gives per-SKU sales, sold-out shares, prices and profit from the dev worlds, and SKU labels are
+    stable across worlds (D-0047). This is observed information, not leakage. A playbook can carry
+    it into the test worlds, as PPO carries item knowledge from train worlds. So C3.1 cannot tell a
+    better strategy from remembered dev-world item facts. Beside C3.1 the paper reports the number of
+    distinct SKU labels (S01 to S50) that the frozen playbook names, counted at its freeze (10.10,
+    T6.0). It is descriptive.
+  - **What each practising agent saw** (prof-advisor G1 r5 m4). The replication paragraph sets 9.7's
+    practice signal beside what Shen's practising agent saw. 9.7's signal is book-value profit and
+    per-SKU accounting, with no score and no per-day trace. related_work's RQ2 entry does not yet
+    record what Shen's agent saw, so literature-scout records it, from shen2026vendingprograms, before
+    that paragraph is drafted.
 - **Wording.** RQ2 stays as PLAN.md words it (D-0072).
 - **The narrower question stays secondary** (D-0072). The comparisons that would answer
   related_work's narrower RQ2 question are pre-registered as secondary set S2 (section 7.5). They are
@@ -326,6 +398,17 @@ anything about stores outside the test set: three test stores support no such in
   The nearest retail precedent tested two levels per family and found no break-even (related_work,
   RQ3 section and sec. 5, item 4). "No break-even within the pre-registered range" is therefore a
   likely and acceptable outcome. Its wording is fixed in 8.6.
+- **The lead-time direction leans towards support by design, and stays confirmatory** (D-0153;
+  prof-rl G1 r5).
+  - Every book and true lead time in training is 1 day, so no order is outstanding at any training
+    observation (env_spec L20).
+  - The trained policies hold the never-varying `pipeline` input at its training value (4.3), so
+    they cannot have learned to count stock on order. H* counts it by formula (4.10).
+  - So part of any decline along lead time is built into the design, before any data.
+  - It stays confirmatory because RQ3 asks how wrong the simulator can be before its trained policy
+    stops paying, and a simulator with a wrong lead time yields exactly such a policy. H1 is kept
+    confirmatory with an expected result on the same ground.
+  - 8.6 prints the lean beside the result.
 
 ### H5 (stretch; RQ4): the fine-tuned small model
 
@@ -458,7 +541,7 @@ A world is a store, a 180-day window and a parameter draw.
 | train | 6 train-and-dev | the 6 train windows | 1 | 36 | PPO training; inner optimisation of the classical arms |
 | dev | 6 train-and-dev | the dev window | 1 | 6 | tuning, prompts, practice, pilots |
 | test | 3 test | the 2 test windows | 2 | 12 | one official campaign per arm |
-| shift | the 12 test worlds with one family moved | as test | as test | 12 per level, 28 levels (section 8.1) | transfer study |
+| shift | the 12 test worlds with one family moved | as test | as test | 12 per level: 28 levels before 8.2's extension rule, 30 at the G1 values (360 worlds), as T2.6's extension decision records (8.1, 8.2) | transfer study |
 
 - **A parameter draw** is one draw from the calibration's stated uncertainty in that store-window's
   demand parameters (env_spec section 15.1, as T2.4 defines it), seeded from the world key as env_spec
@@ -631,7 +714,11 @@ Until then, three controls hold the seal, and the paper reports the third:
      the `world_family` loaded, as env_spec 14.7 defines a match** (prof-rl G1 B1; env_spec 14.3
      carries both fields);
    - every run whose episode records carry a shift factor on a train or dev base, other than
-     `ppo-ref`'s training and the bite check of 8.9 (8.8).
+     `ppo-ref`'s training and the bite check of 8.9 (8.8);
+   - every run that built an arm view with `train=True` on a small configuration (env_spec 14.5,
+     14.6) whose parameters are copied from a dev, test, shift or variant world, found by comparing
+     its configuration with theirs (prof-rl G1 r5 minor). 4.3's "train worlds only" forbids it, and
+     the view's own refusal does not catch it.
 
    The audit runs at each `./h freeze add arm:*`, before T3.7, before T6.1, and again before G6.
    A leak into tuning would happen before an arm freezes, so the freeze-time audit catches it before
@@ -755,6 +842,40 @@ A tuning attempt is one registered `tune` run in a `lab-autoresearch` loop.
     checkpoint selection and no early stopping;
   - at evaluation the policy takes its deterministic action (the mode), unless a kept tuning attempt
     changed this. The frozen configuration records which.
+- **Inputs that never varied in training are held at their training value** (D-0152; prof-rl G1 r5
+  blocking).
+  - **The rule.** Every PPO training run records, for each scalar its network receives, whether that
+    scalar took more than one value over all the observations of the run's training. This covers
+    tuning attempts, the T3.5 pilot, seeds 100 to 109, `ppo-ref`, and both implementations in T3.4's
+    cross-check. The set `C` of scalars that took exactly one value is saved with each checkpoint,
+    with that value, and is part of the frozen arm. At every evaluation, each scalar in `C` is set to
+    its training value before the network sees it.
+  - **Why.** A scalar that is constant in training gives its first-layer weights no gradient, and a
+    normaliser's statistics no spread. When it then moves, its effect on the action would be set by
+    the initialisation, a normaliser's epsilon or its clip, not by training. No dev score could show
+    this, because dev worlds share the nominal values. Held at its training value, it has no effect.
+    So the policy's response to a shift is what training taught it about the inputs that did vary.
+  - **Where it acts.** Nowhere that the held scalars sit at their training values. T2.6's list
+    (10.10) is expected to show that this covers every train, dev and nominal test observation, so
+    neither tuning, nor the pilot, nor H1 and H2 can see the rule. It acts where such a scalar moves.
+    From env_spec 10 to 12.1, at the G1 values:
+    - the lead-time levels (`pipeline`, empty at every observation when lead times are 1 day,
+      env_spec L20);
+    - S8 (`pricing_regime`);
+    - S9's holding-rate, order-fee and disposal variants (`holding_rate`, `order_fee`,
+      `disposal_rate`);
+    - possibly the longer shelf lives and S9's case-pack variant, if the network reads inputs per SKU
+      position. A position's age bins at or beyond its book shelf life are empty in training, and its
+      `case_pack` is the same in every train world.
+  - **Outside tuning.** The rule is part of attempt 0's file and its hash (4.2), and no tuning attempt
+    may change it. An attempt that changes the network's inputs changes `C`, by the same rule. How
+    the other inputs are normalised is attempt 0's choice, with its constants in the hashed file.
+  - **Checked at the freeze.** At PPO's freeze, each frozen checkpoint's `C` is checked against T2.6's
+    list: every input the list shows taking one value over every train observation and every SKU
+    position must be in `C` (10.10, T3.6).
+  - **What it means for the results.** The trained policies meet such a shift only through its
+    effect on inputs that did vary. 8.6 says so beside every affected result. `ppo-ref` (8.8) trains
+    with the input varying, so its transfer gap shows what that would have given.
 - **The library cross-check of T3.4** (prof-rl G1 M4). Its agreement rule is fixed now, before T3.4
   starts:
   - **The library:** Stable-Baselines3 PPO. It is not yet a dependency: T3.4 adds and pins it in
@@ -875,6 +996,10 @@ same carry-over would also break the independence of pairs that the confirmatory
     window with its mid-episode actions. It also compares its actions on every window-end date (train,
     dev and test) with its actions on the same calendar dates where they fall mid-episode in other
     windows. Any difference is reported as a finding.
+  - **The dates are named first** (prof-rl G1 r5 minor). Before it compares, T3.9's run output lists
+    every train, dev and test window's end date, computed from 3.3's day numbers and the calendar
+    T2.1 registers. For `ppo`, whose input includes `day_of_year` as a single scalar (env_spec 10,
+    D-0135), it reports the comparison on the train windows' end dates separately.
   - **For the language-model arms,** T4.8 applies the same comparison to their test episodes, from
     their trajectories.
   - **The prompt loop can keep what the probe gate lets through** (prof-rl r3). T2.9's gate (below)
@@ -1253,7 +1378,7 @@ slightly above list (prof-or G1 m2). The pricing share measures how much of the 
 
 | What | Seeds | Why |
 |---|---|---|
-| Test evaluation, arms without model calls | 0 to 9 on each test world (120 pairs) | CPU cost is small, and the confirmatory test (7.2) treats pairs as its units, so 120 pairs give H2 and H4 their precision. Ten keeps the oracle and hindsight runs over 28 shift levels feasible |
+| Test evaluation, arms without model calls | 0 to 9 on each test world (120 pairs) | CPU cost is small, and the confirmatory test (7.2) treats pairs as its units, so 120 pairs give H2 and H4 their precision. Ten keeps the oracle and hindsight runs over the shift levels feasible (28 before 8.2's extension rule, 30 at the G1 values) |
 | PPO final training seeds | 100 to 109 (`K` = 10, fixed) | 4.3 |
 | PPO tuning; pilot | 0; 0, 1, 2 | tuning uses one fixed seed so that attempts differ only in their change; the pilot gives `σ̂²_train` for the keep rule (4.2) and the flatness check of `E` (4.3) |
 | `ppo-ref` | 200, 201, 202 | secondary (8.8) |
@@ -1283,6 +1408,15 @@ Every seed that runs is reported. No seed is replaced, dropped or added.
 - **Row-count check.** The analysis asserts that the number of episode records per arm and campaign
   equals the count this protocol expects (sections 4.1 and 8). It lists every missing or extra record.
   A mismatch is reported, never silently fixed.
+  - **For `shift-v1`** the count is a formula that reads two recorded decisions (prof-stats G1 r5 m2,
+    prof-or G1 r5 m13). These are `n_L`, the number of shift levels in T2.6's extension decision
+    (8.2: 28 before the rule, 30 at the G1 values), and `n_s`, the seed count in 8.7's decision (10
+    or 5).
+  - Each arm that runs the grid has `n_L · 12 · n_s` shift episodes.
+  - Each frozen tier-1 arm also has S9's `4 · 12 · 5` variant episodes.
+  - For `ppo`, both counts are multiplied by 10, its training seeds.
+  - `ppo-ref` and the LLM transfer set have the counts of 8.8 and 8.10.
+  - Level `j = 0` is read from `tier1-v1` (8.4), so it is not counted in `shift-v1`.
 - **The uniqueness key** (prof-rl G1 M3). For each (arm, world, eval seed, training seed, pricing
   regime, variant, shift family and level) there is exactly one completed official episode.
   - The one exception is a retry under 10.4 whose ledger record was made before the retry started.
@@ -1524,8 +1658,8 @@ follow the secondary wording of 7.6.
     S10's split by elasticity source.
   - **It is printed beside C2.1,** in the H2 results table and text, with this fixed sentence:
     "A policy that set each SKU at its best static grid price would gain about `<SG>` of the
-    naive-to-oracle gap over list prices on these test pairs (range `<lo>` to `<hi>`), computed from
-    the worlds' true parameters. Class H* cannot learn that gain, by construction (4.10). C2.1's
+    naive-to-oracle gap over list prices on these test pairs, with stock not limiting (range `<lo>`
+    to `<hi>`), computed from the worlds' true parameters. Class H* cannot learn that gain, by construction (4.10). C2.1's
     difference was `<Δ̄>`."
   - **What it is not.** It is not an estimate of how much of C2.1's difference came from pricing. No
     arm's prices are read.
@@ -1538,7 +1672,9 @@ follow the secondary wording of 7.6.
   `pac-A`, `pac-B`, `oracle`, `hindsight`) is run again on `P_test` under the constrained regime, inside
   campaign `tier1-v1`. Reported: each arm's NS under both regimes, and S1's comparisons under the
   constrained one. The arms are not retuned for it. It shows how much of each arm's score depends on
-  daily or above-list prices.
+  daily or above-list prices. `pricing_regime` is 0 throughout PPO's training, so PPO holds it at 0
+  (4.3, D-0152). It meets the regime only through the simulator's clipping of its prices, and 8.6's
+  sentence for inputs constant in training goes beside its S8 results.
 - **S9** (operating costs at the top of their ranges): every frozen tier-1 arm on the 12 test worlds
   with seeds 0 to 4, with one parameter at a time at its upper range end:
   - holding rate P31 = 0.40;
@@ -1548,6 +1684,9 @@ follow the secondary wording of 7.6.
 
   These worlds are built and sealed with the shift worlds at G2, and run in `shift-v1`. They answer
   "what happens to the ranking if a cost doubles".
+  - The holding-rate, order-fee and disposal variants move store terms that are constant over the
+    train worlds. PPO holds them at their training values (4.3, D-0152), while H*'s formulas read
+    them (4.10). 8.6's sentence for inputs constant in training goes beside PPO's S9 results.
 - **Count.** The paper states the number of secondary intervals it reports.
 
 ### 7.6 Wording rules for the paper
@@ -1670,7 +1809,9 @@ the levels (D-0043). Each level is given in the spec's own factor, and each fami
 | unit-cost shift `s_c` (P54): books that misstate the unit cost | `s_c` = (10/7)^(-1/3) - 1, (10/7)^(-2/3) - 1, -0.3 ≈ -0.112, -0.212, -0.3 | `s_c` = (10/7)^(1/3) - 1, (10/7)^(2/3) - 1, 3/7 ≈ +0.126, +0.268, +0.429 | `|ln(1 + s_c)|` |
 
 - The exact expressions govern; the decimals are for reading.
-- That makes 28 shift levels.
+- That makes 28 shift levels before the extension rule of 8.2. At the G1 values the rule adds lead
+  time +5 and +6, which makes 30 levels and 360 shift worlds. T2.6's extension decision records the
+  sealed count, and 7.1's row-count check reads it.
 - H4's nine family-directions are elasticity, demand level, shelf life and unit cost, each down and
   up, plus lead time up.
 - Lead time has no down direction. Every class's default book lead time is 1 day (env_spec P38,
@@ -1727,7 +1868,9 @@ factor, so that the innermost level stays outside the train-world spread.
 
 - **The calibration envelope** of a family is what "the calibration's stated uncertainty" means in
   this protocol (prof-stats M10). It is computed in the family's shift size `x`, one end for each
-  direction.
+  direction. For elasticity and demand level it is statistical. For lead time, shelf life and unit
+  cost no calibration states an uncertainty, so the envelope is T2.5's assumed range (below), and the
+  label calls it that (D-0155).
 - **For elasticity**, take each SKU that the simulator draws, of source `data` or `weak` (env_spec
   5.2). For each, in each direction, take the widest of three things:
   1. the 95% sampling interval of the fitted elasticity, from the selected specification, as a
@@ -1775,21 +1918,32 @@ The result is recorded as a decision and sealed with the shift worlds at G2.
 lose the resolution near nominal, where a break-even is most likely, and could remove the old
 innermost level. The spread rule of 3.5 is tied to that level.
 
-**The label.** Each level is labelled "inside" or "beyond the calibration envelope".
+**The label.** Each level is labelled "inside" or "beyond" its family's envelope. The label names
+the envelope by its kind (D-0155, which supersedes D-0120 and D-0125 in this wording only;
+prof-stats G1 r5 M1):
+
+- **elasticity and demand level:** "the statistical calibration envelope". It is built from the
+  calibration's own uncertainty (above);
+- **lead time, shelf life and unit cost:** "the assumed range". It is T2.5's recorded range, an
+  ASSUMPTION. P38's range is assumed although its value is CITED (D-0130).
+
+The rules:
 
 - **One label per class where the range differs by class** (lead time, shelf life, unit cost;
   prof-or T1.10 MA, D-0120). A factor moves every SKU at once (env_spec 12), so each level is
   labelled against each class's own envelope end. The level is "inside" only if it is inside for
-  every class. Otherwise its label names the classes it lies beyond, for example "beyond the
-  statistical calibration envelope for short and medium SKUs". A level beyond for every class is
-  "beyond the statistical calibration envelope", with no class named.
+  every class. Otherwise its label names the classes it lies beyond, for example "beyond the assumed
+  range for short and medium SKUs". A level beyond for every class is "beyond the assumed range",
+  with no class named.
 - **Where a class's range is given per endpoint** (P30's `g_lo` and `g_hi`; P35's and P36's lower and
   upper days), a level is inside for that class only if every endpoint, moved by the factor as
   env_spec 12 moves it (whole-day rounding included), stays inside that endpoint's own range
   (prof-or T1.10 MC, D-0125).
-- **Every range here is closed** (D-0129). A value moved exactly onto a range end is inside. Five of
-  the labels below rest on this: lead time +1 (short), +3 (medium) and +6
-  (non-perishable), and shelf life's 2^(1/3) (both classes' lower ends).
+- **Every range here is closed** (D-0129). A value moved exactly onto a range end is inside. Seven
+  of the level-class labels below rest on this (prof-or G1 r5 m12, prof-stats G1 r5 m1):
+  - lead time +1 (short), +3 (medium) and +6 (non-perishable);
+  - shelf life's 2^(1/3), for both classes' lower ends (short 3 to 2, medium 8 to 6);
+  - shelf life's 2^(-1/3), for both classes' lower ends (short 3 to 4, medium 8 to 10).
 - **Arithmetic for lead time at the G1 values** (P38: short 1 to 2, medium 1 to 4, non-perishable 1
   to 7, every default 1):
 
@@ -1813,10 +1967,12 @@ innermost level. The spread rule of 3.5 is tied to that level.
   both.
 - T2.6 computes the labels of every family from T2.5's recorded ranges under these rules and records
   them with the extension decision.
-- The label measures statistical and modelling spread only. M5's prices are not randomised, so a
-  level inside the envelope can still be far from the truth.
-- The paper therefore says "beyond the statistical calibration envelope", and never "plausible" or
-  "implausible".
+- For elasticity and demand level the label measures statistical and modelling spread only. M5's
+  prices are not randomised, so a level inside the envelope can still be far from the truth. For
+  lead time, shelf life and unit cost it measures distance from a range we chose, which no data set
+  measured.
+- The paper therefore says "beyond the statistical calibration envelope" or "beyond the assumed
+  range", as the family's kind is, and never "plausible" or "implausible".
 - Every break-even is reported with its label, which names the classes beyond, if any. A location `s`
   between two levels is labelled by the same rule at `s` itself.
 
@@ -1844,6 +2000,10 @@ innermost level. The spread rule of 3.5 is tied to that level.
 
   The paper reports every RQ3 outcome in these three groups. This is a reporting structure, not a
   test.
+- **The groups say what the observation shows any arm, not what each arm reads** (D-0152). Lead
+  time shows at day 0 in `pipeline`. H* reads that field by formula (4.10). The trained policies
+  hold it at its training value, empty (4.3), so for them the lead-time shift shows only through its
+  consequences: later arrivals and emptier shelves. 8.6's sentence says so.
 - **Why three groups and not two** (env_spec response, P1).
   - Under env_spec, shelf life is mostly not visible at day 0. The prehistory has no write-offs, and
     day-0 stock is at most three days old (env_spec 8, 11).
@@ -1962,9 +2122,30 @@ The angle-bracketed fields are filled from claims.
   - the three family-directions visible at day 0;
   - the two visible during the episode;
   - the four visible only through price moves, or never.
-- **Labels.** Every location `s` carries its two labels: inside or beyond the statistical calibration
-  envelope (8.2, naming the classes beyond, if any; D-0120), and inside or outside the train-world
-  spread (3.5).
+- **A shift that reaches the trained policies only through inputs constant in their training**
+  (D-0152, D-0153; prof-rl G1 r5).
+  - **When it applies.** The sentence below is used for every family-direction, and for S8 and each
+    S9 variant, whose levels move an input that the frozen checkpoints hold at its training value
+    (4.3). T2.6's list and the frozen checkpoints' sets `C` settle this before any test run (10.10).
+  - **Lead time up.** It is certain at the G1 values for lead time up (`pipeline`), and for S8 and
+    S9's holding-rate, order-fee and disposal variants (7.5).
+  - **Longer shelf lives and S9's case-pack variant.** Whether it applies depends on whether the
+    frozen network reads stock ages and `case_pack` per SKU position.
+  - **The sentence**, placed after the family-direction's other sentences: "In this family the shift
+    first shows in `<inputs>`, which never varied in the trained policies' training: `<reason>`. The
+    trained policies hold those inputs at their training values (section 4.3), so they meet the
+    shift only through its effect on inputs that did vary. [The tuned heuristic reads them by
+    formula.] Part of any decline here is therefore built into the design."
+  - The clause in square brackets is used only where H*'s formulas read the inputs (4.10). They read
+    `pipeline`, `holding_rate`, `order_fee`, `disposal_rate` and every `on_hand` age bin, but not
+    `pricing_regime`.
+  - **For lead time,** `<inputs>` is "the stock on order (`pipeline`)". `<reason>` is "every lead time
+    in training is one day, so no order is ever outstanding when the policy observes the store". The
+    paper prints `ppo-ref`'s transfer gap at +6 (8.8) beside it.
+- **Labels.** Every location `s` carries its two labels (D-0155):
+  - inside or beyond its family's envelope, worded by its kind (8.2): "the statistical calibration
+    envelope" or "the assumed range", naming the classes beyond, if any (D-0120);
+  - inside or outside the train-world spread (3.5).
 - **The cost family** is always called "books that misstate the unit cost" (8.1).
 
 ### 8.7 Seeds for the shift study
@@ -2004,10 +2185,12 @@ The angle-bracketed fields are filled from claims.
 - **When:** in T3.3a, beside the pilot (10.1), on the frozen simulator. It needs the oracle (T3.3),
   and on an unfrozen simulator it would describe a store that may still change.
 - **What runs:** `oracle` only, on the 6 dev worlds shifted to each family-direction's outermost
-  level, declared `--worlds dev` (env_spec 12, 14.7), at seed 1000. Its comparison is the pilot's
-  nominal oracle run on the same world and seed.
+  level, declared `--worlds dev` (env_spec 12, 14.7), at seed 1000. For lead time it also runs at
+  +4, the outermost level before 8.2's extension (D-0153; prof-stats G1 r5 m3). Its comparison is
+  the pilot's nominal oracle run on the same world and seed.
 - **What is reported:** the oracle's mean price and mean order quantity, relative to nominal, for each
-  family-direction.
+  family-direction. For lead time it is reported at +4 and at the outermost level, so that D-0116's
+  wrong-if (the added levels change nothing that +4 does not) can be read.
 - **What it may change: nothing.** A family that changes neither is reported as "did not change the
   oracle's behaviour on dev worlds". It still runs, the grid is not changed, and H4's `α` stays at
   0.025/9.
@@ -2211,9 +2394,15 @@ these are for money, those are for time. They agree.
   evaluator, the guard of 9.5, the cost pilot, the official test and shift campaigns and the LLM
   transfer set. The frozen `llm-A-practice` makes no reflection call, and its playbook does not change
   after the freeze. `pac`'s inputs are those of 9.8.
-- **Why profit, and why nothing more** (H3).
-  - Without an outcome measure, a reflection cannot tell a better playbook from a worse one. C3.1
-    would then fail partly by construction.
+- **Why profit, and why nothing more** (H3; D-0156 corrects D-0149's first reason).
+  - Without an outcome measure, a reflection cannot see what went well or badly in an episode, and
+    C3.1 would then fail partly by construction.
+  - **What profit allows, and what it does not.** Within one episode, the summary's profit lets the
+    reflection compare SKUs and cost terms. Across episodes it does not compare playbooks. Episodes e
+    and e + 1 run on different dev worlds, which are different stores, so a change in profit between
+    two summaries confounds the playbook with the store (prof-stats G1 r5 M2). Only a normalised
+    score would remove the store, and that is the oracle-based score rejected below. H3 names this as
+    a candidate reason for a null.
   - Demand, lost units and true values are hidden from every arm (env_spec 11), and SKU identity is
     stable across worlds (D-0047). A playbook could carry them into the test worlds, and C3.1 would
     credit that information to practice. An oracle-based score would add a number computed from the
@@ -2221,6 +2410,13 @@ these are for money, those are for time. They agree.
   - Book-value profit is the outcome every keep rule scores through NS. The arm could compute it from
     its own observations, so a gain from practice measures learning from experience.
   - The paper lists the summary's fields next to H3.
+- **Checked at the freeze** (D-0156; prof-rl G1 r5 minor). At `arm:llm-A-practice`'s freeze, the
+  integrity-auditor reads the frozen playbook against 9.2's list of what no playbook may state, and
+  4.7's window end dates: a true parameter value, an episode length or the days remaining, a store,
+  window or split identity, the end date of any published window, anything about test or shift
+  worlds (D-0149's wrong-if). It records any hit as a deviation (section
+  12). It also records the number of distinct SKU labels (S01 to S50) the playbook names, which H3
+  reports beside C3.1 (10.10, T6.0).
 
 ### 9.8 Policy-as-code
 
@@ -2301,8 +2497,9 @@ policy-as-code arm may not. The paper states it.
     - `D / J_oracle` by pair (5.6);
     - H*'s capacity-clip rate and its estimation-fallback counts for each version run, by shelf-life
       class (4.10);
-    - the store realism quantities of 13.5, `RGM` and `WR_c`, for `heuristic` at attempt 0, with
-      `naive`'s and `oracle`'s beside them (D-0117, D-0118).
+    - the store realism quantities of 13.5, `RGM` and `WR_c`, for `heuristic` at attempt 0, each with
+      its descriptive bootstrap interval (7.3), with `naive`'s and `oracle`'s beside them (D-0117,
+      D-0118; prof-stats G1 r5 M3).
   - **What each result triggers**, fixed now:
     - **always:** every number above is reported in the paper as a dev-world pilot;
     - **always:** 13.5's margin and spoilage sentences, each chosen by its fixed bounds;
@@ -2450,10 +2647,11 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | Task (owner) | Controls this protocol binds to it | Reviewer |
 |---|---|---|
 | T2.2 (test-engineer) | the loader seal tests, the guard variables and scratch-run refusal (4.1, control 1); the order-invariance test of the runner, written test-first (4.7) | prof-or; prof-rl for 4.1 and 4.7 |
-| T2.4 (calibration-analyst) | reads M5 sales only after the P30 record, and applies env_spec 5.3 (3.5, 10.1); reports the envelope widths, their median, 80th percentile and maximum, and price variation per SKU (8.2); source counts (13.1); env_spec 5.2's check before G2, a registered analysis run on train and dev nominal worlds with the reports it lists; and env_spec 5.3 item 6's records, the decision naming the selected specification and the run's scores, fits, suspect-day share and source counts | prof-stats |
+| T2.4 (calibration-analyst) | reads M5 sales only after the P30 record, and applies env_spec 5.3 (3.5, 10.1); reports the envelope widths, their median, 80th percentile and maximum, and price variation per SKU (8.2); source counts (13.1); env_spec 5.2's check before G2, a registered analysis run on train and dev nominal worlds with the reports it lists; and env_spec 5.3 item 6's records, the decision naming the selected specification and the run's scores, fits, suspect-day share and source counts; in the run that fits P17, the number of item-stores whose fitted dispersion `k_i` is below env_spec 5.1's floor `k_min`, which the parameter file then carries, and a question for Hari before G2 if that is more than 5% of the item-stores fitted (D-0157) | prof-stats |
 | T2.5 (calibration-analyst) | the P30 band decision, or the "G1 default" record, before T2.4's first run that reads M5 sales (env_spec 5.2 step 0); in the parameter file, each operating parameter's `transfer_study` field quotes 13.1's range table; the search for the M5 retailer's own reported gross profit rate for fiscal years in 2011 to 2016, closed by a decision that records what was found and whether it joins 13.5's margin set, before T2.4's first run that reads M5 sales (10.1; D-0122) | prof-or |
 | T2.5a (calibration-analyst) | the P42 share check (env_spec 7.1), as a registered analysis run: the share of perishable SKUs that cannot be stocked at a profit at list, in four cells, shelf life assigned by sales rate (env_spec P37, nominal) or by the same formula with `k_i` taken in SKU position order, which is independent of sales rate as env_spec 1.0's hash rule was, times perishable pack_min 4 (nominal) or 1. The 20% rule reads the nominal cell only, and the P42 value it revisits is the perishable one; the other three cells are reported (D-0115). Beside it, by shelf-life class, the median and quartiles of `case_pack` and of `case_pack / μ̄` (days of cover), and among perishables the top-half to bottom-half ratios of case pack and of shelf life, next to vandonselaar2007ordering Table 3 and broekmeulen2019quantifying Tables 1 and 2. These are reports: none changes a value (D-0114) | prof-or |
-| T2.6 (sim-engineer) | the six-point split test (3.5); the spread labels (3.5); the extension-rule decision (8.2); effective shelf lives per level (8.1) | prof-stats |
+| T2.6 (sim-engineer) | the six-point split test (3.5); the spread labels (3.5); the extension-rule decision (8.2), whose level count 7.1's row-count check reads; effective shelf lives per level (8.1); before G2, the list of observation inputs (env_spec 10, by field, SKU position and bin) that are constant over the 36 train worlds for every action sequence, split into those that take one value over every train observation and every SKU position, and those that are constant only within a SKU position or only at some positions. For each family-direction's levels, S8 and each S9 variant, it names which of them can take another value there, and whether any can on a nominal dev or test world. It is derived from the world configurations and env_spec 3, 10, 12 and 12.1, with no run of any arm (4.3, 8.6, 11.2; D-0152) | prof-stats; prof-rl for the list |
+| T2.8 (baseline-engineer), the language-model arms' runner (T4.x, llm-engineer), T3.7 and T6.0 (integrity-auditor) | D-0103: the runners write `static_profit` only in `naive`'s official episodes and null in every other run (5.1); T2.2's test, written first, gates T2.8 and T4.x; the integrity-auditor's scan of every `episodes.jsonl` counts non-null `static_profit` outside `naive`'s official episodes, before T3.7, before G3 and at each T6.0 audit, and a non-zero count is a deviation that blocks the campaign (integrity-auditor G1 r4 M4, r5) | test-engineer; integrity-auditor |
 | T2.7 (sim-engineer) | the end-of-episode summary exactly as env_spec 14.2 lists it, with the five tests listed there written first by test-engineer (9.7, D-0149) | test-engineer |
 | T2.8 (baseline-engineer) | the sanity ladder on train worlds, not dev (4.2); builds `experiments/evaluate.py`, the episode runner of 4.7; the capacity check on train worlds, with D_cap (P39) revisited by decision before G2 if capacity binds on more than 5% of SKU-days (env_spec 7.1) | test-engineer |
 | T2.9 (red-team) | the dev-window end-game probe, which gates every tuning loop and the pilot (4.7); the Q_max check, that Q_max never binds before capacity on train or dev worlds (env_spec 6, P07) | prof-or; prof-rl |
@@ -2462,9 +2660,9 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | T3.2 (baseline-engineer) | `pto` as 4.9 defines it | prof-or |
 | T3.3 (baseline-engineer) | `oracle`, `oracle-list` and `hindsight` with their arguments and brute-force checks; the exact-DP quality report (4.5); the normaliser decision (5.4) | prof-or; prof-rl |
 | T3.3a (baseline-engineer) | the Phase 2 pilot, after T2.12 and T2.9, before T3.5 and T3.6, with its fixed triggers (10.1); the bite check (8.9); the store realism checks of 13.5, from the pilot's own episodes | prof-or; integrity-auditor; prof-stats |
-| T3.4 (rl-engineer) | the library cross-check and its agreement rule (4.3) | test-engineer; prof-rl |
+| T3.4 (rl-engineer) | the library cross-check and its agreement rule (4.3); the held-inputs rule of 4.3 in the single-file PPO and around the library PPO, with a unit test that a scalar constant in training is held at evaluation (D-0152) | test-engineer; prof-rl |
 | T3.5 (rl-engineer) | the attempt-0 hash recorded before the first run; the pilot run once, rerun only under 10.4 (4.2, 4.3); `E` from measured throughput, `σ̂²_train`, the flatness doubling (4.3). There is no seed rule: `K` = 10 is fixed | prof-stats; prof-rl |
-| T3.6 (lead) | the 30-attempt loops with the keep rules of 4.2; heuristic attempts from 6; every arm's attempt 0 at its recorded hash, PPO's being T3.5's file (4.2, 4.3); arm freezes; the audits at each freeze, including the hash check (4.1, 4.2, 8.8) | prof-rl |
+| T3.6 (lead) | the 30-attempt loops with the keep rules of 4.2; heuristic attempts from 6; every arm's attempt 0 at its recorded hash, PPO's being T3.5's file (4.2, 4.3); arm freezes; the audits at each freeze, including the hash check (4.1, 4.2, 8.8); at PPO's freeze, each frozen checkpoint's held set `C` against T2.6's list: every input the list shows taking one value over every train observation and SKU position is in `C` (4.3, D-0152) | prof-rl |
 | T3.7a (stats-analyst) | the analysis code and its tests (7.7); H2's sensitivity record before T3.7 (7.8) | prof-stats |
 | T3.7 (run-operator) | `tier1-v1` with S8; the uniqueness key and retry notes (7.1, 10.4); the check that the ledger shows the `analysis` freeze and every `arm:*` freeze before the first `tier1-v1` official run (7.7, 10.1) | integrity-auditor |
 | T3.8 (stats-analyst) | the confirmatory analysis of 7.2 and 7.5, from the frozen code | prof-stats |
@@ -2472,9 +2670,9 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | T3.10 (integrity-auditor) | reproduction, its sampling seed and tolerance (10.8) | prof-stats |
 | T4.3 (llm-engineer) | the cost pilot on a train world; the cut step (9.6) | integrity-auditor |
 | T4.4 (llm-engineer) | prompt tuning with `c` = 0 and the fresh-dev guard (9.5); H1's sensitivity record (7.8) | prof-rl |
-| T4.5 (llm-engineer) | the reflection prompt's hash recorded before the first practice episode; episode e played with playbook e - 1; practice views built with `train=False`; each reflection call's input is the summary of the episode just played and the current playbook, nothing else; no summary in any other logged call, checked in the API logs (9.7, D-0149) | prof-rl |
+| T4.5 (llm-engineer) | the reflection prompt's hash recorded before the first practice episode; episode e played with playbook e - 1; practice views built with `train=False`; each reflection call's input is the summary of the episode just played and the current playbook, nothing else; no summary in any other logged call, checked in the API logs (9.7, D-0149); the frozen playbook goes to T6.0's read at its freeze (9.7, D-0156) | prof-rl |
 | T4.8 (stats-analyst) | the end-game checks on language-model episodes, including the prompt loop's kept prompts (4.7) | prof-stats |
-| T6.0 (lead; the integrity-auditor files the audits) | the seal audits at each arm freeze, before T3.7, before T6.1 and before G6 (4.1, 8.8) | integrity-auditor |
+| T6.0 (lead; the integrity-auditor files the audits) | the seal audits at each arm freeze, before T3.7, before T6.1 and before G6 (4.1, 8.8), including the `train=True` small-configuration item (4.1); at `arm:llm-A-practice`'s freeze, the frozen playbook read against 9.2's list and 4.7's window end dates, and its count of distinct SKU labels (9.7, D-0156) | integrity-auditor |
 | T6.1 (run-operator) | the shift seed decision (8.7); the timing rule for cuts (10.9) | integrity-auditor |
 
 ## 11. Forking paths
@@ -2509,6 +2707,7 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | tuning outside the budget, before attempt 0 | no dev-world scoring before attempt 0, audited at each freeze (4.2) |
 | what the practice reflection learns from | env_spec 14.2's end-of-episode summary, fixed before T2.7: book-value accounting of the arm's own episode, profit included; no reward, record, true value, demand, score or day count; only after each practice episode, never at evaluation (9.7, D-0149) |
 | a retry used as a second look | the uniqueness key and the prior retry note (7.1, 10.4) |
+| how a trained policy treats an input that never varied in its training, when a shift moves it | held at its training value, by a rule in attempt 0's hashed file that no tuning attempt may change (4.3, D-0152) |
 | a weak comparator for the primary hypothesis | `pto` defined as a stochastic planner (4.9); class H* from the OR literature, its per-SKU values set by formula (4.10) |
 | which assumption ranges count as tested | 13.1's table; a range no registered run varies is reported as not run (D-0113) |
 | how simulated margins and spoilage are judged against US data, and what follows | 13.5's quantities, comparison sets, bounds and sentences, fixed before T2.4 reads any M5 sales; they change no value (D-0117, D-0118) |
@@ -2530,6 +2729,8 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | elasticity exaggerated beyond the data, for SKUs clipped at the band's inelastic edge (env_spec 5.2), which favours arms that price most actively | the elasticity-down levels of the transfer study; every confirmatory comparison split three ways by elasticity source, `data`, `weak` and edge (S10) |
 | an end-game keyed to dates | the end-game rule and both T3.9 date checks (4.7); the T2.9 probe on dev windows (4.7) |
 | a tuning or development run touching shift worlds | the loader refusal, the freeze, and the ledger audit (4.1) |
+| a trained policy meeting inputs it never saw vary: the lead-time levels (`pipeline`), S8 (`pricing_regime`), S9's store terms, and possibly longer shelf lives and S9's case-pack variant (prof-rl G1 r5) | the policies hold such inputs at their training values (4.3), so their response is what training taught them about the inputs that varied, not an artefact of initialisation or normalisation; T2.6's list of such inputs and each frozen checkpoint's held set, checked at PPO's freeze (10.10); 8.6's fixed sentence beside each affected result; `ppo-ref`'s transfer gap at the outermost level (8.8) |
+| a lead-time decline that the training design builds in, since H* counts stock on order by formula and the trained policies never saw any (prof-rl G1 r5) | stated before data, in H4 and 8.6, and kept confirmatory with that lean (D-0153); `ppo-ref` at +6 (8.8) |
 
 **What "held out" means.** The test worlds differ from the train worlds in three things only:
 
@@ -2608,12 +2809,15 @@ their positions.
     the third, which goes beside the truncated-mass figure (3.5);
   - the S10 three-way split, beside every claim about pricing (7.5);
   - S13's static-price gain that class H* forgoes, beside C2.1, with its fixed sentence (7.5);
+  - the number of item-stores whose fitted dispersion was below env_spec 5.1's floor and was set to
+    it, with the direction of that bias: less dispersed demand, so a slightly easier store for every
+    arm (D-0157);
 - the counts of the seal audits (4.1, 8.8) and of the pre-attempt-0 audit (4.2), each expected to be
   zero;
 - the Phase 2 pilot's two numbers, `PS_dev` and `NS_dev(heuristic)`, with their run IDs (10.1), and
   the pricing share on `P_test` (5.6, S11);
-- the store realism checks of 13.5: `RGM` and each `WR_c`, with their run IDs and the sentence each
-  selected;
+- the store realism checks of 13.5: `RGM` and each `WR_c`, each with its descriptive bootstrap
+  interval (7.3), their run IDs and the sentence each selected by its point estimate;
 - which framing rules of 13.5 applied, and why;
 - dev and test scores side by side;
 - failed and retried runs, first-attempt scores, and fallback counts;
@@ -2625,6 +2829,10 @@ their positions.
   - all stores come from one retailer, and only three are in the test set, so nothing is claimed
     about other stores (7.2);
   - "held out" means held-out stores and windows of the same assortment (11.2);
+  - every book lead time is one day, and no world has books that show a longer one, so nothing is
+    claimed about stores whose books show multi-day lead times (section 1; env_spec L20; D-0154);
+  - the trained policies hold inputs that never varied in training at their training values (4.3),
+    so in the lead-time family, S8 and S9 they meet the shift only through its consequences (8.6);
   - the language-model arms have few episodes, and a smaller tuning budget than PPO (4.8);
   - the store has no cash constraint (env_spec section 17, item L18), so the paper reports stock value
     instead;
@@ -2779,6 +2987,11 @@ realism rule, what it says about the store.
     base-stock rule with expiry-triggered markdowns, fixed by hash before any scoring (4.2). Sums run
     over its 30 episodes, from the fields of 5.1. `naive`'s and `oracle`'s values on the same pairs are
     printed beside it and select nothing.
+  - **Its interval, and what selects the sentence** (prof-stats G1 r5 M3). `RGM` and each `WR_c` are
+    ratios of sums over 30 dev pairs. Each is printed with 7.3's descriptive stratified bootstrap
+    interval: seeds resampled within each of the 6 dev worlds, and the ratio of sums recomputed in
+    each resample. The sentence is chosen by the point estimate, and the paper says so beside it,
+    with the interval. The little-headroom trigger is treated the same way (10.1).
   - **What follows: a sentence, and nothing else.** No parameter changes for this reason. The pilot
     runs on the frozen simulator (10.1), and P30 may not move on price-response output (env_spec 5.2
     step 0). A proposal to change any value because of either check is a deviation (12), and its
@@ -2791,25 +3004,34 @@ realism rule, what it says about the store.
     - **Why both rows.** The store sells Foods only. The supercenter row covers whole stores, general
       merchandise included, and the grocery row covers food stores. Neither matches, so the pair
       brackets the store.
-    - **One addition is allowed, and only before T2.4's first run that reads M5 sales.** If
-      calibration-analyst records a verified ref giving the M5 retailer's own reported gross profit
-      rate for fiscal years in 2011 to 2016, a decision made before that run adds those values to the
-      set. The bounds are then the set's lowest and highest values. Nothing is added later. The
-      search and its closing decision are T2.5's (10.10); if it finds no verified figure, the set is
-      the two Census rows alone (D-0122).
+    - **One addition was allowed, only before T2.4's first run that reads M5 sales, and was made.** If
+      calibration-analyst recorded a verified ref giving the M5 retailer's own reported gross profit
+      rate for fiscal years in 2011 to 2016, a decision made before that run added those values to the
+      set, and the bounds became the set's lowest and highest values. Nothing is added later. The
+      search and its closing decision were T2.5's (10.10; D-0122). D-0123 added the retailer's
+      consolidated rate for fiscal years ended January 2012 to January 2017. That rate covers
+      Walmart U.S., International and Sam's Club, all departments. Every value lies between the Census
+      bounds, which stay 0.214 and 0.277.
+    - **What the retailer's rate is.** It is consolidated and store-wide, and its cost-of-sales scope
+      (the annual report's Note 1) was not read (D-0123). The paper says so beside the margin sentence
+      (prof-stats G1 r5 m4).
+    - **What sets `RGM`** (prof-advisor G1 r5 m2). Each SKU's margin at list is set inside the assumed
+      band P30 (env_spec 5.2), so the band largely sets `RGM`. The sentence says so, so that it is
+      never read as evidence that the store is realistic.
     - **Inside the bounds:** "Under an untuned base-stock rule with expiry-triggered markdowns, the
-      simulated store's realised gross margin on development worlds was `<RGM>`, within the `<lo>` to
-      `<hi>` range of store-wide gross margins reported for US grocery stores and supercenters in 2011
-      to 2016."
+      simulated store's realised gross margin on development worlds, which the assumed margin band
+      largely sets, was `<RGM>` (interval `<RGM_lo>` to `<RGM_hi>`), within the `<lo>` to `<hi>` range
+      of store-wide gross margins reported for US grocery stores and supercenters, and for the M5
+      retailer as a whole, in 2011 to 2016."
     - **Above:** the same opening, then "above the `<lo>` to `<hi>` range of store-wide gross margins
-      reported for US grocery stores and supercenters in 2011 to 2016. Markdowns and clearance are
-      worth more at higher margins, so the pricing results may overstate what they would earn at a US
-      grocer's margins."
+      reported for US grocery stores and supercenters, and for the M5 retailer as a whole, in 2011 to
+      2016. Markdowns and clearance are worth more at higher margins, so the pricing results may
+      overstate what they would earn at a US grocer's margins."
     - **Below:** the same opening, then "below the `<lo>` to `<hi>` range of store-wide gross margins
-      reported for US grocery stores and supercenters in 2011 to 2016. Markdowns and clearance are
-      worth less at lower margins, so the pricing results may understate what they would earn at a US
-      grocer's margins."
-    - **The bounds are inclusive,** and `RGM` is compared at full precision.
+      reported for US grocery stores and supercenters, and for the M5 retailer as a whole, in 2011 to
+      2016. Markdowns and clearance are worth less at lower margins, so the pricing results may
+      understate what they would earn at a US grocer's margins."
+    - **The bounds are inclusive,** and `RGM` is compared at full precision, by its point estimate.
   - **Spoilage**, for each perishable class `c` (short, medium):
     `WR_c = Σ spoiled_units_by_class[c] / Σ received_units_by_class[c]`, the share of the units
     received that expired.
@@ -2823,9 +3045,9 @@ realism rule, what it says about the store.
       flagged as possibly understated, not called wrong. The simulator has no shrink but expiry
       (env_spec L15), and shelf-stable losses have no counterpart in it.
     - **Inside the bounds:** "Under an untuned base-stock rule with expiry-triggered markdowns, the
-      simulated store wrote off `<WR_c>` of the units it received in the `<c>` shelf-life class on
-      development worlds, within the 4 to 12 percent all-cause retail loss of US fresh food groups in
-      2010."
+      simulated store wrote off `<WR_c>` (interval `<WR_lo>` to `<WR_hi>`) of the units it received in
+      the `<c>` shelf-life class on development worlds, within the 4 to 12 percent all-cause retail
+      loss of US fresh food groups in 2010."
     - **Above 0.12:** the same opening, then "above the all-cause retail loss of every US fresh food
       group in 2010 (4 to 12 percent), so the simulated store's `<c>` items spoil more than US retail
       data suggest."
@@ -2833,7 +3055,8 @@ realism rule, what it says about the store.
       group in 2010 (4 to 12 percent). Expiry is only part of that loss, but the simulator's picking
       rule, oldest first, and its single daily price both understate spoilage (env_spec L7), so
       spoilage, and with it the value of markdowns, may be understated here."
-    - **The bounds are inclusive,** and each `WR_c` is compared at full precision.
+    - **The bounds are inclusive,** and each `WR_c` is compared at full precision, by its point
+      estimate.
   - **Where the sentences go:** in the section that describes the simulated store, and the margin
     sentence again beside the pricing share (5.6, S11).
 
@@ -2973,6 +3196,12 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Calibration-envelope label where a range differs by class | one label, from the widest class (v1.5.5) | one label per class; "inside" only if inside for every class (8.2) | corrected at T1.10 r2 | prof-or T1.10 r1 MA | D-0120 |
 | Envelope label where a class's range has separate endpoints | the widest endpoint (D-0120's arithmetic) | inside only if every endpoint stays in its own closed range; unit-cost and shelf-life labels tabled (8.2) | corrected at T1.10 r3 | prof-or T1.10 r2 MC, r3 m-h | D-0125 (superseding D-0120 in this part only), D-0129 |
 | Store realism | "beside" Census and EIB-121 (D-0108) | `RGM` and `WR_c` of H* attempt 0 in the pilot, fixed comparison sets and bounds, fixed sentences, no value changed (13.5) | new at T1.10 | prof-or T2.5 r1 M4, M5 | D-0117, D-0118 |
+| Store realism figures, as printed | point estimates | each with its descriptive bootstrap interval, the sentence chosen by the point estimate; the margin sentence says the assumed band largely sets `RGM`, and names the M5 retailer's consolidated rate in the set (13.5) | extended at G1 r5 | prof-stats G1 r5 M3, m4; prof-advisor G1 r5 m2 | D-0117, D-0118, D-0123 |
+| Practice reflection's input | "the wrapper's end-of-episode summary", not defined | env_spec 14.2's summary: book-value accounting of the arm's own episode, means per day, profit included; episode e played with playbook e − 1; only the reflection call reads it. Its profit compares SKUs within an episode, not playbooks across stores; the frozen playbook's SKU-label count is reported beside C3.1; the playbook is read against 9.2 at its freeze (9.7, H3) | defined before G1 r5; its reason corrected at G1 r5 | lead seq 675; prof-stats G1 r5 M2, m6; prof-advisor G1 r5 m1; prof-rl G1 r5 minor | D-0149, D-0156 |
+| Inputs constant in PPO's training | not stated | held at their training value at every evaluation, by a rule in attempt 0's hashed file that tuning cannot change; T2.6 lists them; an 11.2 row and an 8.6 sentence (4.3) | new at G1 r5 | prof-rl G1 r5 blocking | D-0152 |
+| H4's lead-time direction | confirmatory | confirmatory, with its built-in lean towards a decline stated in H4 and 8.6; the dev bite check also runs +4 (8.9) | made explicit at G1 r5 | prof-rl G1 r5 major; prof-stats G1 r5 m3 | D-0153 |
+| H2's prior; lead-time scope | open in both directions | tilted towards H* on the order side by the 1-day lead times; no world has books that show a lead time above 1 day (1, 13.1) | corrected at G1 r5 | prof-advisor G1 r5 M1 | D-0154 |
+| Envelope label's wording | "beyond the statistical calibration envelope" for every family | kept for elasticity and demand level; "beyond the assumed range" for lead time, shelf life and unit cost (8.2, 8.6) | corrected at G1 r5 | prof-stats G1 r5 M1 | D-0155 (superseding D-0120 and D-0125 in this wording only) |
 
 ## 16. Reconciliation with `docs/env_spec.md` (T1.6)
 
@@ -2993,6 +3222,9 @@ cites the other and does not restate its values.
 | section 10, observation and fixed SKU positions (D-0047); section 11, what the agent cannot see and when shifts show | 3.4, 9.2, 8.3, 11.2 |
 | sections 6 and 14.2, clipping, the per-SKU fallback (D-0034) and the pricing regime (P47) | 9.4, S8 |
 | section 14.2, the end-of-episode summary (D-0149) | 9.7 |
+| section 17, L20: every book lead time is 1 day in every world, so the pipeline is empty at every unshifted observation; which arms that favours, both sides (D-0116, D-0153, D-0154) | 1, H2, H4, 4.3, 8.6, 13.1 |
+| sections 3, 10, 12 and 12.1: which observation inputs can move in a shifted or variant world, for T2.6's list of inputs constant in training (D-0152) | 4.3, 10.10 (T2.6) |
+| section 14.3, `static_profit` written only in `naive`'s official episodes (D-0103) | 5.1, 10.10 |
 | section 12, how each shift factor acts (D-0032 option (c)) | 8.1, 8.3 |
 | section 14.4, the privileged channels and what each bound is | 4.5, 5.4 |
 | section 14.5, the arm view | 4.3, 4.7 |
