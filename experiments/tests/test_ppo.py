@@ -116,7 +116,7 @@ def test_value_converges_to_the_known_value_under_truncation():
     """Reward 1 on every step, gamma 0.9, truncated every 7 steps: the infinite-horizon value is 10
     everywhere, and the observation cannot tell the steps apart. Bootstrapping V(s_T) at truncation, as
     SB3 does, makes 10 the fixed point. Treating truncation as termination would give the average
-    7-step return, about 4.5."""
+    remaining 7-step return, (1/7) sum over k = 1..7 of (1 - 0.9^k) / 0.1, about 3.3."""
     vec = ToyVec(lambda a: np.ones(len(a)))
     net = toy_net()
     hp = dict(P.HP, n_steps=14, n_minibatches=2, lr=3e-3, gamma=0.9)
