@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T09:01:55Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 27/91 done. Ledger: 1213 events.
+== LAB BRIEF 2026-12-24T09:02:53Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 28/91 done. Ledger: 1215 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -10,7 +10,6 @@ In flight:
   T4.1 [review] llm-engineer: One logged client for every model provider
   T5.1 [in_progress] rl-engineer: Design memo for small-model RL fine-tuning
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
-  T2.3f [review] test-engineer: Show a write-off a day early is caught: a hand-computed shelf-life case with day-2 demand (prof-or T2.3a r2 minor)
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
@@ -19,13 +18,13 @@ Ready to start (dependencies met):
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T09:00:02Z by lead):
-  Runs from main are committed. T4.1: R-20261224-084951-c502ed (43 passed), R-20261224-085011-2afabd (mock, budget stop at call 8, api spend 0), R-20261224-085043-5b0421 (the double refuses without --mock, exit 1). T2.3f: R-20261224-085128-76e3b9 (370 passed, 12 xfailed, named) and R-20261224-085327-f44734 (2 of 2 breaks). T2.3f is submitted and prof-or is reviewing it. T4.1 is being compared and submitted by llm-engineer. T3.3 and T5.1 are still building; T5.1's run R-20261224-085055-b69a66 was still running at this handover, so it is not committed.
-  NEXT: When prof-or files on T2.3f, have test-engineer (agent af8d1f6d58c098f5e) close it if it passes. When llm-engineer submits T4.1, dispatch test-engineer to review it (a fresh reviewer context). When T3.3 or T5.1 report, read DOUBTS and follow the merge-then-run route.
-  RISKS: G1 waits on Hari's signatures. Q-027, Q-028, Q-029.
+Last handover (2026-12-24T09:02:52Z by lead):
+  T2.3f passed prof-or r1; test-engineer is closing it. Q-030 filed: the guard stops board members from rerunning work in scratch copies, so four verdicts today rest on registered runs and file comparisons. T4.1 is submitted and being reviewed by test-engineer (agent a8bce39b24e940525), who is also checking Q-029's api_calls claim. T3.3 (baseline-engineer) and T5.1 (rl-engineer) are still building; T5.1's run R-20261224-085055-b69a66 may still be running, so check that it has ended before committing it.
+  NEXT: When test-engineer files on T4.1, have llm-engineer (agent ac77be404d7cc844c) rerun task done if it passes. When T3.3 or T5.1 report, read DOUBTS and follow the merge-then-run route (one branch at a time, check src and the G1 documents, run-operator from main).
+  RISKS: G1 waits on Hari's signatures. Q-027 to Q-030 are open.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
