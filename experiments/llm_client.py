@@ -1,7 +1,7 @@
 """The logged model client (T4.1): one code path for every model, through OpenRouter's chat completions
-(D-0015; protocol 9.1, 9.4, 9.6, 10.5). Decisions: D-0192 (the log), D-0208 (the cost booked; supersedes
-D-0193), D-0207 (the budget stop; supersedes D-0194), D-0210 (events, routing, senders; supersedes D-0195),
-D-0209 (what a call counts as after a failed retry).
+(D-0015; protocol 9.1, 9.4, 9.6, 10.5). Decisions: D-0192 (the log), D-0226 (the cost booked; supersedes
+D-0221, D-0208 and D-0193), D-0227 (the budget stop and the key; supersedes D-0222, D-0207 and D-0194), D-0223
+(senders and params; supersedes D-0210 and D-0195), D-0209 (what a call counts as after a failed retry).
 
     c = Client("<model id>", provider="<provider slug>", prices=<OpenRouter pricing>, cap_usd=..., max_tokens=...,
                params={...}, served=("<model as served>", "<provider as served>"))
@@ -9,8 +9,8 @@ D-0209 (what a call counts as after a failed retry).
 
 Routing. Every request names one provider in provider.order with allow_fallbacks false, require_parameters
 true, data_collection "deny" and zdr true (zero data retention). params may set only what protocol 9.5 lets a
-tuning attempt change, temperature and reasoning (the output limit is max_tokens); a reasoning.max_tokens above
-max_tokens is refused.
+tuning attempt change, temperature and reasoning (the output limit is max_tokens). reasoning must be an object,
+and its max_tokens, if set, a whole number from 1 to max_tokens.
 
 Events (protocol 9.4). call() makes one attempt, and a second 30 s after a transport error. It returns the last
 attempt's line. rec["event"] is that attempt's event:
@@ -26,19 +26,28 @@ a transport error counts as transport (D-0209). Whether a reply parses is the ru
 
 The budget stop (protocol 10.5). cap_usd must be a finite number above 0, every price a finite number of at
 least 0 with some price above 0, and max_tokens a whole number of at least 1; anything else refuses the run.
-Calls of one run take turns: call() holds an exclusive lock on the run's log for its whole length, so clients
-in other threads or processes of the run wait, and each check sees every earlier call. Before each attempt
-the client reads the run's spend from the log. Unless that plus the attempt's reserve is at most cap_usd (a
-NaN fails), or if the run has stopped before, it writes a budget_stop line, sends nothing and raises
-BudgetExceeded; every later call in the run does the same. The reserve is an upper bound on the attempt's
-cost: the request price, plus prompt_bytes (the UTF-8 bytes of json.dumps(messages, ensure_ascii=False); each
-token is at least one byte) at the prompt price, plus max_tokens at the dearer of the completion and reasoning
-prices. After the attempt it books the cost the provider reports, if that is a finite number of at least 0.
-If the provider reports no cost, it books the cost from the price table and the reported tokens. Otherwise,
-including a reported cost that is not such a number, it books the reserve when the request was sent, else 0.
-So the run's spend stays within the cap unless a reply costs more than its reserve (a provider whose
-max_tokens does not bound reasoning, or a wrong table); then that one reply is booked in full and the run
-stops.
+A live client also refuses to start unless OPENROUTER_API_KEY is set to printable ASCII with no space, so
+nothing is ever booked for a request that cannot be sent, and no error message can carry the key. Calls of one
+run take turns: call() holds an exclusive lock on the run's log for its whole
+length, so clients in other threads or processes of the run wait, and each check sees every earlier call. A
+call from inside a call to the same run in the same thread (an outcome hook calling a client) is refused,
+since it would wait for ever; a hook that starts another thread and waits for it can still deadlock. Before
+each attempt the client reads the run's spend from the log. Unless that plus the attempt's reserve is at
+most cap_usd (a NaN fails), or if the run has stopped before, it writes a budget_stop line, sends nothing and
+raises BudgetExceeded; every later call in the run does the same. The reserve is an upper bound on the
+attempt's cost: the request price, plus prompt_bytes (the UTF-8 bytes of json.dumps(messages,
+ensure_ascii=False); each token is at least one byte) at the prompt price, plus max_tokens at the dearer of
+the completion and reasoning prices. After the attempt it books the cost the provider reports, if that is a
+finite number of at least 0. If the provider reports no cost, it books the table cost: the request price, plus
+the reported prompt tokens at the prompt price, the completion tokens at the completion price, and for each
+reasoning token the amount by which the reasoning price exceeds the completion price, if it does. Every
+completion token counts as reasoning when no valid reasoning count is reported. OpenRouter counts reasoning
+inside completion_tokens, and its model list gives every model with a reasoning price one equal to or below
+its completion price, so a reasoning token is read as billed at its own price in place of the completion price
+(D-0226). A table cost is never above the reserve. Otherwise, including a reported cost that is not such a number, it books the reserve when the
+request was sent, else 0. So the run's spend stays within the cap unless a reply costs more than its reserve
+(a provider whose max_tokens does not bound reasoning, or a wrong table); then that one reply is booked in
+full and the run stops.
 
 The log. One JSON line per attempt, and per refused call, appended to $HARNESS_RUN_DIR/llm_calls.jsonl, and
 flushed and fsynced before call() returns. After every line, and before every request (the attempt in flight
@@ -73,7 +82,8 @@ null where they do not apply:
   response                   the provider's body exactly as received (JSON, or text if it is not JSON)
   outcome, outcome_error     outcome(reply), or the error it raised
 
-Senders and mock runs. Outside a mock run only the live sender, openrouter, may run. In a mock run (HARNESS_MOCK
+Senders and mock runs. send=None means the live sender; any other value, even a falsy one, is the sender itself.
+Outside a mock run only the live sender, openrouter, may run. In a mock run (HARNESS_MOCK
 is "1", which ./h run exec sets only for --mock runs) only a sender whose mock attribute is True may run, such as
 Scripted, the test double, which itself refuses to start outside a mock run. The harness marks mock runs,
 never lets them be official and never lets them be cited. A model call outside ./h run exec (no
@@ -92,7 +102,9 @@ import itertools
 import json
 import math
 import os
+import re
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -103,8 +115,9 @@ from storegym.text import count_tokens
 URL = "https://openrouter.ai/api/v1/chat/completions"
 TIMEOUT_S = 600.0  # protocol 9.4
 RETRY_WAIT_S = 30.0  # protocol 9.4
-PARAMS = {"temperature", "reasoning"}  # protocol 9.5's call parameters; the output limit is max_tokens (D-0210)
+PARAMS = {"temperature", "reasoning"}  # protocol 9.5's call parameters; the output limit is max_tokens (D-0223)
 FLAGS = ("fallback", "price_unusable", "order_unusable", "order_set_down")
+_HELD = threading.local()  # per thread: the run logs whose lock this thread holds in a call
 KEYS = ("ts", "latency_s", "run_id", "mock", "call", "attempt", "context", "model", "request", "prompt_sha256",
         "prompt_bytes", "prompt_tokens_wrapper", "event", "counted_as", "sent", "http_status", "error", "request_id",
         "served_model", "served_provider", "served_mismatch", "finish_reason", "native_finish_reason", "refusal",
@@ -175,15 +188,20 @@ def _text(x):
 def merge_result(run_dir, **keys):
     """Set keys in run_dir/result.json, keeping the rest. It holds a lock on the run folder, so writers in other
     threads or processes lose no update, and writes a temporary file of its own that it renames, so the file is
-    never half written."""
+    never half written. A merge that fails (a value JSON cannot hold, a full disk) removes its temporary file, since
+    ./h run exec records every file in the run folder."""
     path, folder = Path(run_dir) / "result.json", os.open(run_dir, os.O_RDONLY)
     try:
         fcntl.flock(folder, fcntl.LOCK_EX)
         data = json.loads(path.read_text()) if path.exists() else {}
         fd, tmp = tempfile.mkstemp(dir=run_dir, prefix="result.json.", suffix=".tmp")
-        with os.fdopen(fd, "w") as f:
-            f.write(json.dumps(data | keys, indent=1))
-        os.replace(tmp, path)
+        try:
+            with os.fdopen(fd, "w") as f:
+                f.write(json.dumps(data | keys, indent=1))
+            os.replace(tmp, path)
+        except BaseException:
+            Path(tmp).unlink(missing_ok=True)
+            raise
     finally:
         os.close(folder)  # releases the lock
 
@@ -199,10 +217,16 @@ def parse_outcome(report) -> dict:
 _clock = time.monotonic
 
 
+KEY = re.compile(r"[!-~]+")  # printable ASCII and no space: a value an HTTP header carries as it is
+
+
 def _key() -> str:
-    key = os.environ.get("OPENROUTER_API_KEY")
-    if not key:
-        raise RuntimeError("OPENROUTER_API_KEY is not set (D-0015); no request was made")
+    """The key, or RuntimeError. A line end or a non-ASCII character in it would make http.client raise with the
+    whole Authorization value in its message, so such a key is refused here, and the message never shows it."""
+    key = os.environ.get("OPENROUTER_API_KEY", "")
+    if not KEY.fullmatch(key):
+        raise RuntimeError("OPENROUTER_API_KEY is unset, empty, or holds a space, a line end or a character outside "
+                           "printable ASCII (D-0015, D-0227); its value is not shown, and no request was made")
     return key
 
 
@@ -305,11 +329,13 @@ class Client:
     def __init__(self, model, *, provider, prices, cap_usd, max_tokens, params=None, served=None, zdr=True,
                  send=None, sleep=time.sleep, timeout_s=TIMEOUT_S):
         self.mock = os.environ.get("HARNESS_MOCK") == "1"
-        self.send = send or openrouter
+        self.send = openrouter if send is None else send  # an empty (falsy) sender is still that sender
         live = self.send is openrouter
         if (live or getattr(self.send, "mock", None) is not True) if self.mock else not live:
             raise RuntimeError("in a mock run (HARNESS_MOCK=1) only a sender declaring mock = True runs, such as the "
-                               "test double; outside a mock run only the live sender, openrouter (D-0210)")
+                               "test double; outside a mock run only the live sender, openrouter (D-0223)")
+        if live:
+            _key()  # no key, no client: nothing may be booked for a request that cannot be sent (T4.1a)
         run_dir = os.environ.get("HARNESS_RUN_DIR")
         if not run_dir:
             raise RuntimeError("HARNESS_RUN_DIR is unset: model calls are made only inside ./h run exec (lab-runs)")
@@ -318,10 +344,12 @@ class Client:
         if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or max_tokens < 1:
             raise ValueError(f"max_tokens must be a whole number of at least 1, not {max_tokens!r}")
         params = dict(params or {})
-        budget = _get(params, "reasoning", "max_tokens")
-        if set(params) - PARAMS or budget is not None and not (isinstance(budget, int) and budget <= max_tokens):
-            raise ValueError(f"params may set only {sorted(PARAMS)}, with reasoning.max_tokens at most max_tokens; "
-                             f"not {params}")
+        reasoning = params.get("reasoning", {})
+        budget = reasoning.get("max_tokens") if isinstance(reasoning, dict) else None
+        if set(params) - PARAMS or not isinstance(reasoning, dict) or "max_tokens" in reasoning and (
+                isinstance(budget, bool) or not isinstance(budget, int) or not 1 <= budget <= max_tokens):
+            raise ValueError(f"params may set only {sorted(PARAMS)}; reasoning is an object whose max_tokens, if set, "
+                             f"is a whole number from 1 to max_tokens; not {params}")
         if not {"prompt", "completion"} <= set(prices):
             raise ValueError(f"prices need prompt and completion, not {prices}")
         self.prices = {k: _number(prices.get(k, 0), f"price {k}", text=True)  # OpenRouter's -1 (variable) refused
@@ -377,11 +405,18 @@ class Client:
 
     def call(self, messages, *, context=None, outcome=None) -> dict:
         json.dumps(context)  # a line that cannot be written must fail before the request, not after it
+        held, run = _HELD.__dict__.setdefault("logs", set()), os.path.realpath(self.log)
+        if run in held:  # this thread holds the run's lock already (an outcome hook calling a client), so it would wait for ever
+            raise RuntimeError("a call from inside a call to the same run, in the same thread, is refused (T4.1a)")
         # ponytail: one call at a time per run, so a run's calls never overlap; parallel episodes go in separate
-        # runs, each with its own cap (D-0207). In-flight reserves in a shared file would allow overlap.
+        # runs, each with its own cap (D-0227). In-flight reserves in a shared file would allow overlap.
         with open(self.log, "a") as turn:
             fcntl.flock(turn, fcntl.LOCK_EX)
-            return self._call(messages, context, outcome)
+            held.add(run)
+            try:
+                return self._call(messages, context, outcome)
+            finally:
+                held.discard(run)
 
     def _call(self, messages, context, outcome) -> dict:
         self._sync()
@@ -435,7 +470,12 @@ class Client:
         cost = _usd(reported)  # a reported cost that is not a finite number of at least 0 is booked at the reserve
         source = "provider" if cost is not None else None
         if reported is None and inp is not None and out is not None:
-            cost, source = p["request"] + inp * p["prompt"] + out * p["completion"], "table"
+            thought = _usd(_get(usage, "completion_tokens_details", "reasoning_tokens"))
+            thought = out if thought is None else thought  # no valid count: every output token may be reasoning
+            # a reasoning token is billed at its price in place of the completion price (D-0226); a cheaper one is
+            # not discounted, so the cost booked is never below the table
+            cost = p["request"] + inp * p["prompt"] + out * p["completion"] + thought * max(p["internal_reasoning"] - p["completion"], 0)
+            source = "table"
         reply = _text(_get(resp, "choices", 0, "message", "content")) if event in ("ok", "refusal") else None
         served = (_get(resp, "model"), _get(resp, "provider"))
         charged = cost if cost is not None else reserve if sent else 0.0

@@ -23,6 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 import storegym
@@ -109,6 +110,19 @@ def test_a_reasoning_budget_above_max_tokens_is_refused(run):
     client([], max_tokens=1000, params={"reasoning": {"max_tokens": 1000}})
     with pytest.raises(ValueError):
         client([], max_tokens=1000, params={"reasoning": {"max_tokens": 1001}})
+
+
+@pytest.mark.parametrize("reasoning", ["high", ["effort", "high"], 2000])
+def test_a_reasoning_setting_that_is_not_an_object_is_refused(run, reasoning):  # T4.1a: OpenRouter takes an object
+    with pytest.raises(ValueError):
+        client([], params={"reasoning": reasoning})
+
+
+@pytest.mark.parametrize("budget", [True, False, 0, -5, 1.5, "10", None])  # T4.1a: a bool or a count below 1
+def test_a_reasoning_budget_that_is_not_a_whole_number_of_at_least_1_is_refused(run, budget):
+    client([], max_tokens=1000, params={"reasoning": {"max_tokens": 1}})
+    with pytest.raises(ValueError):
+        client([], max_tokens=1000, params={"reasoning": {"max_tokens": budget}})
 
 
 @pytest.mark.parametrize("prices", [{"prompt": "-1", "completion": "-1"}, {"completion": "0.1"}, {"prompt": "0.1"}])
@@ -289,7 +303,7 @@ def test_a_cost_the_provider_does_not_report_is_booked_at_the_reserve_whenever_t
         c.call(MSGS)
     # an upper bound: every token is at least one byte of the messages' JSON, and the output is at most max_tokens
     reserve = 0.002 + len(json.dumps(MSGS, ensure_ascii=False).encode()) * 1e-6 + 1000 * 5e-6
-    table = 0.002 + 100 * 1e-6 + 50 * 4e-6
+    table = 0.002 + 100 * 1e-6 + 50 * 4e-6  # the reply reports 0 reasoning tokens, so none is priced at 5e-6
     log = lines(run)
     assert [(x["event"], x["sent"], x["cost_source"]) for x in log] == [
         ("timeout", True, None), ("transport", False, None), ("transport", True, None), ("ok", True, "table"), ("ok", True, None)]
@@ -649,3 +663,140 @@ def test_a_reply_that_is_not_valid_unicode_is_logged_as_no_reply(run):
     [line] = lines(run)
     assert (rec["event"], rec["reply"], rec["reply_sha256"], rec["outcome"], seen) == ("ok", None, None, "hook ran", [None])
     assert line["response"]["choices"][0]["message"]["content"] == content and result(run)["api_calls"] == 1
+
+
+# ------------------------------------------------------------------ T4.1a (1): no key, no client
+def test_without_a_key_a_live_client_is_refused_before_anything_is_booked(run, monkeypatch):
+    monkeypatch.setenv("HARNESS_MOCK", "0")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.setattr(L.urllib.request, "urlopen", lambda *a, **k: pytest.fail("a request was made"))
+    with pytest.raises(RuntimeError, match="OPENROUTER_API_KEY"):
+        c = L.Client(MODEL, provider=PROVIDER, prices=PRICES, cap_usd=1.0, max_tokens=10, served=SERVED)
+        c.call(MSGS)
+    assert list(run.iterdir()) == []  # no result.json, so the wrapper books nothing
+
+
+# ------------------------------------------------------------------ T4.1a (1): a key a header cannot carry
+@pytest.mark.parametrize("value", [  # test values, not keys
+    "test-value-not-a-key\r", "test-value-not-a-key\n", "test-value-not-a-key\t", "test-value not-a-key",
+    "\u201ctest-value-not-a-key\u201d", ""])
+def test_a_key_a_header_cannot_carry_refuses_the_client_without_showing_it(run, monkeypatch, value):
+    # on a6500fa a trailing \r or \n reached http.client, whose ValueError printed the whole Authorization value
+    monkeypatch.setenv("HARNESS_MOCK", "0")
+    monkeypatch.setenv("OPENROUTER_API_KEY", value)
+    monkeypatch.setattr(L.urllib.request, "urlopen", lambda *a, **k: pytest.fail("a request was made"))
+    with pytest.raises(RuntimeError, match="OPENROUTER_API_KEY") as e:
+        L.Client(MODEL, provider=PROVIDER, prices=PRICES, cap_usd=1.0, max_tokens=10, served=SERVED)
+    assert "not-a-key" not in str(e.value) and list(run.iterdir()) == []
+
+
+def test_a_key_of_printable_ascii_without_spaces_is_accepted(run, monkeypatch):
+    monkeypatch.setenv("HARNESS_MOCK", "0")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-value-not-a-key")
+    monkeypatch.setattr(L.urllib.request, "urlopen", lambda *a, **k: pytest.fail("a request was made"))
+    L.Client(MODEL, provider=PROVIDER, prices=PRICES, cap_usd=1.0, max_tokens=10, served=SERVED)
+    assert list(run.iterdir()) == []  # making the client sends nothing and books nothing
+
+
+# ------------------------------------------------------------------ T4.1a (2): the table cost prices reasoning tokens
+TABLE = {"prompt": "0.000001", "completion": "0.000004", "internal_reasoning": "0.00001"}  # reasoning dearer
+
+
+def _uncosted(reasoning="absent"):
+    """A reply of 100 prompt and 50 completion tokens that reports no cost, with the reasoning count given."""
+    resp = ok(prompt_tokens=100, completion_tokens=50)
+    del resp["usage"]["cost"]
+    if reasoning == "absent":
+        del resp["usage"]["completion_tokens_details"]
+    else:
+        resp["usage"]["completion_tokens_details"]["reasoning_tokens"] = reasoning
+    return resp
+
+
+@pytest.mark.parametrize("reasoning_price", [
+    1e-5,  # dearer than completion: those 40 tokens cost 1e-5 each, in place of 4e-6
+    4e-6,  # equal, as every model OpenRouter lists with a reasoning price but one has it: the formula is unchanged
+    2e-6,  # cheaper (one model listed): no discount is booked, so the cost stays at the completion price
+])
+def test_the_table_cost_prices_reported_reasoning_tokens_at_the_reasoning_price_in_place_of_completion(run, reasoning_price):
+    # OpenRouter counts reasoning inside completion_tokens (D-0226): a reasoning token is billed at its own price
+    # instead of the completion price, so the booked cost adds the difference when the reasoning price is dearer
+    rec = client([_uncosted(40)], prices=TABLE | {"internal_reasoning": reasoning_price}).call(MSGS)
+    replaced = 100 * 1e-6 + (50 - 40) * 4e-6 + 40 * reasoning_price
+    booked = 100 * 1e-6 + 50 * 4e-6 + 40 * max(reasoning_price - 4e-6, 0)
+    assert rec["cost_source"] == "table" and rec["charged_usd"] == pytest.approx(booked) and booked >= replaced - 1e-12
+    assert rec["charged_usd"] <= rec["reserve_usd"]
+
+
+@pytest.mark.parametrize("reasoning", ["absent", None, -3, "40", True, float("nan")])
+def test_a_reply_with_no_valid_reasoning_count_is_priced_as_if_every_output_token_were_reasoning(run, reasoning):
+    rec = client([_uncosted(reasoning)], prices=TABLE).call(MSGS)
+    assert rec["cost_source"] == "table" and rec["charged_usd"] == pytest.approx(100 * 1e-6 + 50 * 1e-5)  # all at 1e-5
+
+
+def test_a_table_cost_is_never_above_the_reserve(run):
+    msgs = [{"role": "user", "content": "x"}]
+    n = len(json.dumps(msgs, ensure_ascii=False).encode())
+    resp = ok(prompt_tokens=n, completion_tokens=1000)  # a token for every byte, and max_tokens of output
+    del resp["usage"]["cost"], resp["usage"]["completion_tokens_details"]  # so every output token may be reasoning
+    rec = client([resp], prices=TABLE | {"request": "0.001"}).call(msgs)
+    assert rec["cost_source"] == "table" and rec["charged_usd"] == pytest.approx(rec["reserve_usd"])
+
+
+# ------------------------------------------------------------------ T4.1a (4), r2 m1: an empty sender is still a sender
+class Falsy(list):
+    """A callable sender that is falsy, as an empty list is."""
+
+    def __call__(self, body, timeout_s):
+        return ok()
+
+
+def test_a_falsy_sender_outside_a_mock_run_is_refused_not_swapped_for_the_live_one(run, monkeypatch):
+    monkeypatch.setenv("HARNESS_MOCK", "0")
+    monkeypatch.setattr(L, "_key", lambda: "unit-test-value")
+    monkeypatch.setattr(L.urllib.request, "urlopen", lambda *a, **k: pytest.fail("a request was made"))
+    with pytest.raises(RuntimeError, match="mock"):
+        L.Client(MODEL, send=Falsy(), provider=PROVIDER, prices=PRICES, cap_usd=1.0, max_tokens=10, served=SERVED)
+
+
+def test_a_falsy_sender_in_a_mock_run_is_the_one_used(run):
+    send = Falsy()
+    send.mock = True
+    rec = L.Client(MODEL, send=send, provider=PROVIDER, prices=PRICES, cap_usd=1.0, max_tokens=10, served=SERVED).call(MSGS)
+    assert (rec["event"], rec["mock"]) == ("ok", True)
+
+
+# ------------------------------------------------------------------ T4.1a (4), r2 m2: a failed merge leaves no file
+def test_a_merge_that_cannot_be_serialised_leaves_no_temporary_file(run):
+    L.merge_result(run, metrics={"days": 2})
+    with pytest.raises(TypeError):
+        L.merge_result(run, metrics={"days": np.int64(2)})  # numpy integers are not JSON
+    assert sorted(p.name for p in run.iterdir()) == ["result.json"] and result(run)["metrics"] == {"days": 2}
+
+
+def test_a_merge_whose_rename_fails_leaves_no_temporary_file(run, monkeypatch):
+    def refuse(src, dst):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(L.os, "replace", refuse)
+    with pytest.raises(OSError, match="disk full"):
+        L.merge_result(run, metrics={"days": 2})
+    assert list(run.iterdir()) == []
+
+
+# ------------------------------------------------------------------ T4.1a (4), r2 m3: a call inside a call is refused
+def test_a_call_made_from_inside_a_call_to_the_same_run_is_refused_not_left_waiting(run):
+    c, out = client([ok(), ok()]), {}
+
+    def go():
+        try:
+            c.call(MSGS, outcome=lambda _: c.call(MSGS))  # the inner call needs the run's lock, which this thread holds
+        except RuntimeError as e:
+            out["error"] = str(e)
+
+    t = threading.Thread(target=go, daemon=True)  # daemon, so a call left waiting cannot hold up the test run
+    t.start()
+    t.join(timeout=10)
+    assert not t.is_alive() and "same run" in out.get("error", "")
+    [line] = lines(run)
+    assert "same run" in line["outcome_error"] and len(c.send.bodies) == 1
