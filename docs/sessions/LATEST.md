@@ -1,24 +1,25 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T01:37:52Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 17/80 done. Ledger: 650 events.
+== LAB BRIEF 2026-12-24T01:56:13Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 17/81 done. Ledger: 663 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
-  T2.2 [in_progress] test-engineer: Write the simulator tests first, from the spec
+  T2.2 [review] test-engineer: Write the simulator tests first, from the spec
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
 Ready to start (dependencies met):
   T2.1 calibration-analyst Acquire M5 and register every file
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T01:37:52Z by calibration-analyst):
-  T2.5 done on prof-or r2 pass. Closing evidence is a ledger note, because task done stores none for a task in review. Follow-up: file re-pinned to env_spec 1.3.1 / protocol v1.5.8 (87ba328); P38's range recorded as an assumption (D-0116, D-0130); P34 evidence not bearing on the value; check tests per-class defaults. Run R-20261224-013619-16fbf0, 0 problems, 14/1/33. Commits 6dcf12d, 2f17fd9. Paper-writer note for minors a and c. ./h check 16 PASS.
-  NEXT: T2.5a after T2.3 and T2.4. If env_spec 15.3 or protocol 13.1 changes again, re-pin the file and rerun param-file-check.
-  RISKS: P38 CITED rests on European DC-supplied sources; no US lead-time or DSD source was searched. The Walmart rate is consolidated and Note 1 is unread. The band-shaped defaults (P30, P35-P37) are not range-checked by this script.
+Last handover (2026-12-24T01:55:21Z by sim-engineer):
+  T2.3 planning only (task not started; T2.2 still open). Wrote docs/plans/T2.3-storegym-plan.md (commit 1e00199) against env_spec 1.3.1 (87ba328, sha256 74ce1aa6) and the T2.2 tests at f9f1407 (read-only). Recorded D-0132: packaged src/storegym via uv_build==0.11.12, runtime numpy==2.5.5, gymnasium==1.4.0, scipy==1.18.1, dev hypothesis==6.177.3; supersedes only D-0003's package=false clause. No code under src/, no runs. ./h check all PASS. D-0132's decision file is written by the harness and left for the lead to commit.
+  NEXT: When T2.2 closes and the lead sends the second brief: ./h task start T2.3, new worktree from main at the T2.2 merge, then the plan's Task 0 onward. Before Task 0 Step 2 the lead and test-engineer answer the plan's doubts D1 to D14 (most urgent: D1 tests/runner scope, D2 date line at K_s=0, D3 half-cent rounding, D4 grid not in the observation, D5 loader tests, D10 PyPI downloads for the lock).
+  RISKS: uv lock must fetch scipy 1.18.1 (not cached) and maybe uv_build 0.11.12. Spec edits D2, D3, D12 must land before G1 freezes sections 6, 10 and 14.2. The parameter-file loader has no tests yet; it refuses today's operating_t25.json because its 14 DATA rows are pending T2.4.
 Reviews not yet passed:
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
+  task:T2.2 prof-or: revise (docs/reviews/task-T2.2__prof-or__r1.md)
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
