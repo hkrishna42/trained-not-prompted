@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T20:48:40Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 30/93 done. Ledger: 1773 events.
+== LAB BRIEF 2026-12-24T21:11:38Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 30/93 done. Ledger: 1797 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -12,17 +12,17 @@ In flight:
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T0.9 [review] hari: Decide what the run record's python field records
   T4.1a [in_progress] llm-engineer: Client: book nothing without a key, and price reasoning tokens in the table cost
-  T4.1b [in_progress] sim-engineer: make test and bare pytest collect experiments/tests
+  T4.1b [blocked] sim-engineer: make test and bare pytest collect experiments/tests -- BLOCKED: The Makefile is in the lead's write scope only (the guard refused sim-engineer's edit), and pyprojec
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
   T4.2 llm-engineer       The prompted agent
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T20:42:47Z by lead):
-  A third code review Hari asked for (not a board review) covered the PPO branch (T3.4) at ae0aaf8: no must-fix, five smaller findings sent to rl-engineer, resting on scratch checks only. T4.1a has a first commit (66369b3, D-0221 to D-0223) and T4.1b one (08c2612, D-0224); neither has reported as finished. T5.1 r2's author is working through the seven findings sent earlier.
-  NEXT: G1 waits on Hari's choice for T0.9: (a) make scripts print their Python with a check, or (b) correct the wording (the lead's pick). Then as in the handover before this one. Merge T4.1a and T4.1b when they report; D-0224 leaves the Makefile's test line to the lead. Look at putting T2.8's experiments/arms/naive.py on main ahead of the rest of that blocked branch, because T3.4 and T5.1 each carry the
-  RISKS: R-20261224-202152-85bc3f and R-20261224-203022-bdb987 had no ended time when last checked; commit a run folder only when ./h run show gives one. The machine is heavily loaded by agents' runs, so timings taken now are unreliable.
+Last handover (2026-12-24T21:05:19Z by rl-engineer):
+  T5.1 round 2 is committed on branch t5.1-r2 (from main 8af5302) at d07945e. It answers prof-rl r1 and the lead's code review in docs/review_responses/T5.1-round1.md, and revises docs/T5.1_finetune_design.md. B1: the sampling mask is passed through a 6-line MaskedGRPOTrainer, keeping the card's sampling (D-0228, supersedes D-0197). B2: 28-day slices with a naive-arm tail that counts day T-1, and a reward scaled by naive revenue, with exact zeros for zero-signal groups and a hindsight tripwire (D-0229, supersedes D-0198). Budget: an output budget of reply + 512 notes tokens, about 1.6 configurations fit, pilot cap 10 USD (D-0230, supersedes D-0204, needs Hari). Registered runs at 3f3c702, all 
+  NEXT: Lead: resolve the C4 FAIL from T3.4's R-20261224-203022-bdb987 (not a T5.1 run), then merge t5.1-r2 (experiments/sft and docs only), run ./h task done T5.1, and ask prof-rl for round 2. Route memo section 11.1's three env_spec items (14.5 train=True for sft-small training, 14.6 training slices, 14.5 the naive tail) to the post-freeze amendment list. File Hari's questions for D-0196 (adapter public
+  RISKS: Every throughput, memory and cost figure is an estimate resting on 30% compute and 60% bandwidth, with about 1.3 GB of headroom in the rollout phase. The mask path is checked on CPU against HF generate, not vLLM, so T5.2 must confirm vllm_generation returns it. All measurements are on synthetic timi
 Reviews not yet passed:
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
