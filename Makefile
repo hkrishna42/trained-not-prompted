@@ -13,8 +13,10 @@ lint:            ## ruff over the whole repo; protected and vendored paths are e
 test:            ## every project test folder; any non-zero pytest exit fails (the exit-5 mapping went with T2.2's tests, D-0004)
 	@uv run --locked pytest -q tests --ignore=tests/harness
 
-data:            ## T2.1 fills this in: fetch the public data set and verify it against the manifest
-	@echo "data: defined in T2.1" && ./h data verify
+data:            ## fetch M5 with your own Kaggle account (accept the competition rules first; token in ~/.kaggle) and verify it against the manifest (T2.1, D-0150)
+	uvx --from kaggle==2.2.6 kaggle competitions download m5-forecasting-accuracy -p data/raw/m5
+	unzip -n data/raw/m5/m5-forecasting-accuracy.zip -d data/raw/m5
+	./h data verify
 
 reproduce-tier1: ## T3.7/T7.7 fill this in: regenerate every CPU table and figure from a clean clone
 	@echo "reproduce-tier1: defined in T3.7"
