@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T08:43:41Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 26/90 done. Ledger: 1182 events.
+== LAB BRIEF 2026-12-24T08:44:44Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 26/90 done. Ledger: 1186 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -20,10 +20,10 @@ Ready to start (dependencies met):
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T08:37:26Z by lead):
-  T2.3a passed prof-or r2 on runs from main (R-20261224-081040-969ab3: 366 passed, 12 xfailed; R-20261224-081246-3c30b4: 23 of 23 caught); test-engineer is closing it. Tasks T2.6a (generator r break) and T2.6b (P07 refusal count) were added at prof-or's request. T2.7b (exponent boundary and fence tests) was merged at ed2bc9d (src 8493afb7, tests/sim b51269a6); run-operator is making its three runs from main, after moving the iCloud leftovers in .venv to the scratchpad. sim-engineer confirmed D-0191's closing-fence refusal in a note. Lanes C and D are open: T3.3 (baseline-engineer), T4.1 (llm-engineer) and T5.1 (rl-engineer) are building in worktrees. T3.4 is held on Q-028 (the D-0018 bucket go
-  NEXT: When run-operator reports T2.7b's runs, commit them (after checking ended), have test-engineer compare them with T2.7b-expected.md and add a note, then send prof-rl to review T2.7b. When T3.3, T4.1 or T5.1 report, check DOUBTS, merge after review evidence, and have run-operator make the cited runs from main.
-  RISKS: Hari's signatures (G1), Q-027 and Q-028 are open. Merge one branch at a time and rerun against its fixed outcome.
+Last handover (2026-12-24T08:44:42Z by lead):
+  T2.3a closed (prof-or r2 pass). Task T2.3f (write-off a day early) added and dispatched to test-engineer. T2.7b's three runs from main match T2.7b-expected.md: R-20261224-083214-63f9e5 (37 passed), R-20261224-083234-f1e0b4 (88 of 88), R-20261224-083617-57c4ff (369 passed, 12 xfailed). test-engineer's comparison is a note on T2.7b, and prof-rl is reviewing it; the brief's wrong diff base 5fd1c9b was corrected to 35153fc. 25 iCloud leftovers were moved from the main .venv to the scratchpad (note). Lanes C and D are building: T3.3, T4.1, T5.1. T5.1's qwen3-0.6b smoke run R-20261224-083507-4d8f94 is still running; commit it only after it has ended. T3.4 is held on Q-028.
+  NEXT: When prof-rl files on T2.7b, have test-engineer (agent ae1e6ba383e2ea1e2) rerun task done if it passes. When T2.3f, T3.3, T4.1 or T5.1 report, read DOUBTS, merge one branch at a time after checking src and the G1 documents, and have run-operator make the cited runs from main.
+  RISKS: G1 waits on Hari's signatures. Q-027, Q-028. The shared scratchpad is not durable.
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
