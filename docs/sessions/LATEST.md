@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T04:50:13Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 20/83 done. Ledger: 871 events.
+== LAB BRIEF 2026-12-24T04:51:58Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 20/83 done. Ledger: 872 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -18,10 +18,10 @@ Ready to start (dependencies met):
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3a test-engineer      Break storegym on purpose: the spec's mutation check (section 16 item 19)
-Last handover (2026-12-24T04:49:14Z by test-engineer):
-  T2.3b: failing-first tests written on branch worktree-agent-a81192ba37ed861b7 (tests fdc694b, response e3a616d). New: tests/sim/test_loader.py, test_interface.py, test_shock_tail.py (D-0148 readings 4-7, item 25; gate T2.3c), 15 summary cases in test_text_wrapper.py (14.2's five checks; gate T2.7), break driver tests/sim/breaks_t23b.py. Verified in scratch only: 6 of 56 simulator cases fail on today's storegym, 32 of 32 breaks caught, a D-0157-fixed copy plus a scratch Recorder passes all 326 tests/sim cases. Decision D-0169.
-  NEXT: Lead merges the branch; run-operator makes runs 1-3 from main exactly as docs/review_responses/T2.3b-fail-first.md states, then prof-or reviews; rerun ./h task done T2.3b after the pass.
-  RISKS: D-0169 pins storegym.text.Recorder and the summary text form for T2.7; the shock tests depend on D-0148 (2)'s default_rng draw (checked, fails loudly); the k_min test's 60 s timeout depends on the machine; item 15's parameter-file k floor waits for T2.4's format.
+Last handover (2026-12-24T04:51:58Z by protocol-author):
+  G1 round 8 answered in protocol v1.6.3 (sha256 7cb59764...); env_spec unchanged at 1.3.5 (7293afbc...). Response docs/review_responses/G1-round8-protocol.md. D-0170 (supersedes D-0168 in the wording 'never from data' only): one evaluator at dev checkpoint k (C_run and x_train up to k, the normaliser at k), the same in both cross-check implementations; rarely-varied inputs disclosed and covered by clip_input_days (a clip required where the normaliser divides by an estimated spread), reported with the untrained share and beside C2.1; a structural scale listed per field. Minors: S8 check, seed labels, the scope of the term widened, outputs-in-C wording, env_spec 6 and 8 cited, register row, 13.
+  NEXT: The lead names this commit with both full hashes and sends the diff b63b727..this commit to the board as round 9. Briefs: T3.4 (checkpoint evaluator for both implementations, listed scales, clip_input_days, required clip, tests) and T2.8 (runner field).
+  RISKS: Requiring a clip where the normaliser divides by an estimated spread constrains attempt 0 slightly. The clip-input count measures the artefact's frequency, not its size.
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r8.md)
