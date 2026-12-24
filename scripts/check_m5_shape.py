@@ -1,7 +1,9 @@
 """T2.1: check the downloaded M5 files against the shape their sources publish.
 
-It reads identifiers, headers, calendar dates and price keys only. It never parses a sales value or a
-price value and computes no statistic of either: demand work (T2.4) waits for the protocol freeze.
+It reads identifiers, headers, calendar dates and price keys only (D-0151). Each line of a sales, price
+or submission file is cut at the comma before its first value with head(); the part holding sales or
+price values is never split, converted, compared, summarised or written. Row widths come from counting
+commas. Demand work (T2.4) waits for the protocol freeze (T1.9).
 
 Run it inside a registered run, with the run that listed Kaggle's files (name and bytes) as input:
   ./h run exec --actor calibration-analyst --kind dev --arm m5-shape --task T2.1 --inputs R-<listing> \
@@ -46,19 +48,28 @@ ZIP_NAME = "m5-forecasting-accuracy.zip"
 
 
 def read_csv(path):
+    """calendar.csv only: dates, weeks and events, no sales or price values."""
     with open(path, encoding="utf-8", newline="") as f:
         rows = list(csv.reader(f))
     return rows[0], rows[1:]
 
 
-def read_sales_ids(path):
-    """Header, the six id fields of each row, and the set of row widths. Sales values are never split out."""
+def head(line: str, n: int) -> list[str]:
+    """The first n comma-separated fields. The rest of the line is sliced off unsplit and never looked at."""
+    end = -1
+    for _ in range(n):
+        end = line.index(",", end + 1)
+    return line[:end].split(",")
+
+
+def read_ids(path, n: int):
+    """Header, the first n (identifier) fields of each row, and the set of row widths."""
     ids, widths = [], set()
     with open(path, encoding="utf-8", newline="") as f:
         header = f.readline().rstrip("\r\n").split(",")
         for line in f:
             widths.add(line.count(",") + 1)
-            ids.append(line.split(",", 6)[:6])
+            ids.append(head(line, n))
     return header, ids, widths
 
 
@@ -101,7 +112,7 @@ def check(root: Path, pub: dict, listing: dict) -> list[dict]:
     pairs, ncols = {}, len(ch)
     for suffix, key in (("validation", "validation_last_day"), ("evaluation", "evaluation_last_day")):
         name = f"sales_train_{suffix}.csv"
-        header, ids, widths = read_sales_ids(root / name)
+        header, ids, widths = read_ids(root / name, 6)
         ncols += len(header)
         n = pub[key][0]
         expected = ["id", *SALES_ID_FIELDS, *(f"d_{i}" for i in range(1, n + 1))]
@@ -123,15 +134,15 @@ def check(root: Path, pub: dict, listing: dict) -> list[dict]:
         add(f"{name} id = item_id_store_id_{suffix}", bad, published=0, source=EVAL_TAB + ": id concatenates item_id and store_id")
     add("validation and evaluation files hold the same series", pairs["validation"] == pairs["evaluation"], published=True, source=DATA_TAB)
 
-    # sell_prices.csv, streamed: keys only; sell_price is never parsed
+    # sell_prices.csv, streamed: the three key fields only; the sell_price field is never split out
     pidx = {pair: k for k, pair in enumerate(sorted(pairs["evaluation"]))}
     widx = {wk: j for j, wk in enumerate(sorted(weeks))}
     unknown_pairs, unknown_weeks, keys, nrows = set(), set(), set(), 0
     with open(root / "sell_prices.csv", encoding="utf-8", newline="") as f:
-        reader = csv.reader(f)
-        ph = next(reader)
-        s, i, w = (ph.index(x) if x in ph else 0 for x in ("store_id", "item_id", "wm_yr_wk"))
-        for r in reader:
+        ph = f.readline().rstrip("\r\n").split(",")
+        s, i, w = (ph.index(x) if x in ph[:3] else 0 for x in ("store_id", "item_id", "wm_yr_wk"))
+        for line in f:
+            r = head(line, 3)
             nrows += 1
             pk, wk = pidx.get((r[i], r[s])), widx.get(r[w])
             if pk is None:
@@ -148,7 +159,7 @@ def check(root: Path, pub: dict, listing: dict) -> list[dict]:
     add("sell_prices.csv rows (no published count found; reported, not judged)", nrows, published=None, source=None, ok=True)
 
     # sample_submission.csv
-    sh, srows = read_csv(root / "sample_submission.csv")
+    sh, srows, _ = read_ids(root / "sample_submission.csv", 1)
     h = pub["horizon"][0]
     add("sample_submission.csv header", sh, published=["id", *(f"F{k}" for k in range(1, h + 1))], source=pub["horizon"][1])
     want = sorted(f"{it}_{st}_{sx}" for sx in ("validation", "evaluation") for it, st in pairs["evaluation"])

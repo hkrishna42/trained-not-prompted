@@ -1,7 +1,8 @@
 """T2.1: the M5 shape check passes a tree of the published shape and fails one that is not.
 
 The tree is a tiny synthetic fixture written to pytest's tmp_path: two items, two stores, four days.
-It is test input for the checker, not data, and never goes under data/.
+It is test input for the checker, not data, and never goes under data/. Every sales and price value
+is "?", so a checker that converted or compared one would fail here (D-0151).
 """
 import importlib.util
 import zipfile
@@ -30,8 +31,8 @@ def write_tree(d: Path, drop_series: bool = False) -> dict:
     files = {"calendar.csv": cal, "sell_prices.csv": ["store_id,item_id,wm_yr_wk,sell_price"]}
     for suffix, n in (("validation", 3), ("evaluation", 4)):
         files[f"sales_train_{suffix}.csv"] = ["id,item_id,dept_id,cat_id,store_id,state_id," + ",".join(f"d_{j}" for j in range(1, n + 1))]
-        files[f"sales_train_{suffix}.csv"] += [f"{it}_{st}_{suffix},{it},FOODS_1,FOODS,{st},CA," + ",".join("0" * n) for it, st in rows]
-    files["sell_prices.csv"] += [f"{st},{it},{wk},1.0" for it, st in SERIES for wk in (11101, 11102)]
+        files[f"sales_train_{suffix}.csv"] += [f"{it}_{st}_{suffix},{it},FOODS_1,FOODS,{st},CA," + ",".join("?" * n) for it, st in rows]
+    files["sell_prices.csv"] += [f"{st},{it},{wk},?" for it, st in SERIES for wk in (11101, 11102)]
     files["sample_submission.csv"] = ["id,F1,F2"] + [f"{it}_{st}_{sx},0,0" for sx in ("validation", "evaluation") for it, st in SERIES]
     for name, lines in files.items():
         (d / name).write_text("\n".join(lines) + "\n")
