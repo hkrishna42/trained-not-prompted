@@ -38,13 +38,17 @@ Task T1.6. Author: sim-engineer. Reviewer: prof-or.
 - T1.10 follow-up: **version 1.3.1**, commit 87ba328, sha256 `74ce1aa6…bbcc7cc358`. It answers the
   minors of prof-or's round-3 pass in `docs/review_responses/T1.10-round3.md`. Section 0 says how a
   CITED value's kept range is labelled (D-0130).
-- T2.2 spec round 1: **version 1.3.2**, this version. It settles the points where prof-or's T2.2
-  review (`docs/reviews/task-T2.2__prof-or__r1.md`) and the T2.3 build plan
+- T2.2 spec round 1: **version 1.3.2**, commit 2936cd2, sha256 `99f5e3f3…dd31e3e1`. It settles the
+  points where prof-or's T2.2 review (`docs/reviews/task-T2.2__prof-or__r1.md`) and the T2.3 build plan
   (`docs/plans/T2.3-storegym-plan.md`, D2 to D13) found this spec silent, in
   `docs/review_responses/T2.2-spec-round1.md`. Rules change or are added for: the arm view's reward,
   the observation's day of year, the privileged channels' contents, the inverse CDF, rounding to the
   cent, the price grid, the static check, the final observation and the event names (D-0134 to
   D-0139, D-0141 to D-0143). The changelog below lists every edit.
+- Before G1 round 5: **version 1.3.3**, this version. It defines the text wrapper's end-of-episode
+  summary, which protocol 9.7's reflection call reads (D-0149). It also makes section 0 say that the
+  parameter-file check, not the loader, checks a DATA row's registration (D-0145). The edits are
+  listed in `docs/review_responses/G1-pre-r5-9.7.md` and in the changelog below.
 
 **Status: draft for G1.** It is frozen with the protocol version at the commit Hari signs at G1
 (D-0094; protocol section 2).
@@ -109,8 +113,10 @@ None is a result.
 | D-0141 | The static check's list of the simulator's internals (section 14.5) |
 | D-0142 | The final observation is the morning of day T (section 9) |
 | D-0143 | Event columns have fixed names in a fixed order; the text prints the names (sections 10, 14.2) |
+| D-0145 | The parameter-file check, `scripts/check_param_file.py`, checks that a DATA row's file is registered and unchanged; the loader checks format only (section 0) |
+| D-0149 | The end-of-episode summary: book-value accounting of the arm's own observations, as means per day, with no day count (section 14.2; protocol 9.7) |
 
-**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 to 1.3.2 change
+**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 to 1.3.3 change
 these sections and nothing else:
 
 | Version | Section | Change | Finding (prof-or T2.5 r1) | Decision |
@@ -156,6 +162,9 @@ these sections and nothing else:
 | 1.3.2 | 14.5, arm view and static check | `ArmView(env, *, train=False)`; the reward only with `train=True` on train or small worlds, `None` otherwise; the list of internals and how a name is matched | T2.2 r1 major 3, question 2; plan D6 | D-0134, D-0141 |
 | 1.3.2 | 15.2, P06 | the loader refuses any other grid | plan D4 | D-0139 |
 | 1.3.2 | 16, item 6 and new item 24 | the ceiling with the rounded price; what T2.2 pins for 1.3.2 | T2.2 r1; plan D2 to D13 | D-0134 to D-0139, D-0141 to D-0143 |
+| 1.3.3 | header, decision table, this changelog | version lines; two decision rows; rows below | | |
+| 1.3.3 | 0, the loader's refusals | the loader checks only that a DATA parameter names a data file and field; the parameter-file check checks that the file is registered and unchanged | lead, pre-G1 r5 item 2 | D-0145 |
+| 1.3.3 | 14.2, new bullet | the end-of-episode summary: its source, its fields, its relation to the reward, and what T2.7's tests check | lead note seq 675; T2.2 spec r1 doubts | D-0149 |
 
 ## 0. How to read the labels
 
@@ -178,7 +187,10 @@ Rules (D-0036):
   become an ASSUMPTION. That is a superseding decision for Hari.
 - The simulator refuses to load a parameter file in which:
   - a parameter has no label;
-  - a DATA parameter has no registered data file and field;
+  - a DATA parameter names no data file and field. The loader checks only that both are given.
+    Whether the file is registered in the ledger and unchanged is checked by the registered
+    parameter-file check, `scripts/check_param_file.py`, run under `./h run exec`, not by the loader
+    (D-0145);
   - an ASSUMPTION has no range;
   - a SKU has no elasticity source (section 5.2);
   - the margin band differs from the one fixed before T2.4 read any M5 sales, without a deviation
@@ -1243,6 +1255,57 @@ The wrapper renders the observation as text and parses replies into actions.
   - Every fallback and every clip is counted. Protocol 9.4 adds the call-level events (transport
     errors, unparseable replies, refusals) and the whole-day fallback.
 - **Tokens.** Tokens per simulated day are reported (T2.7).
+- **End-of-episode summary (D-0149).** After an episode is truncated, the wrapper renders a summary
+  of it. Protocol 9.7 says who receives it and when: only the practice arm's reflection call, never at
+  evaluation.
+  - **Source.** Every value comes from what passed through the arm view in that episode: the
+    observations o_0 to o_T, the `info` returned and the actions the wrapper sent, at the book values
+    the observations carry. Nothing comes from the reward, the episode record, a privileged channel
+    or the world configuration. So the summary holds nothing the arm was not shown during the
+    episode. Revenue at its own prices and costs at book values can be computed from the observation
+    (section 11, item 6).
+  - **No day count.** Money and units are means per day over days 0 to T-1. The summary states no
+    number of days, no date, day of year or weekday, and no world, store, window or split identity
+    (section 11, item 5; protocol 4.7, 9.2). SKUs carry their labels S01 to S50.
+  - **Fields**, in this order. Day t's sales s, write-offs z and charged multiplier are the last
+    column of `sales_hist`, `spoiled_hist` and `price_hist` in o_{t+1}. c_i is the book `unit_cost`.
+
+    | Field | Mean per day of | Printed |
+    |---|---|---|
+    | `revenue` | sum_i p_{i,t} s_{i,t}, with p the charged multiplier's grid price, rounded as section 6 rounds it | to the cent |
+    | `cogs` | sum_i c_i s_{i,t} | to the cent |
+    | `writeoff_cost` | sum_i (1 + d) c_i z_{i,t}, with d the book `disposal_rate` | to the cent |
+    | `holding_cost` | sum_i h_i I_{i,t}^end, with h_i = `holding_rate` x c_i / 365 and I^end the units of age 1 or more in o_{t+1}'s `on_hand` | to the cent |
+    | `order_fees` | the book `order_fee` times the SKU lines whose order after clipping is positive. That order is min(sent, floor(max(0, cap_i - IP_i) / pack_i)) cases, with IP_i from o_t's `on_hand` and `pipeline` (section 6) | to the cent |
+    | `profit` | `revenue` - `cogs` - `writeoff_cost` - `holding_cost` - `order_fees` | to the cent |
+    | per SKU: `units_sold`, `units_written_off` | s_{i,t} and z_{i,t} | one decimal |
+    | per SKU: `soldout_share` | `soldout_hist` = 1 | whole per cent |
+    | per SKU: `price_multiplier` | the charged multiplier | two decimals |
+    | per SKU: `profit` | that SKU's terms of the store's `profit` | to the cent |
+    | `fallback_days`, `fallback_sku_fields`, `price_clips`, `order_clips`, `notes_truncations` | not a mean: the episode's counts of protocol 9.4, with its four whole-day fallback counts summed as `fallback_days` | integers |
+
+  - **How it relates to the reward.** `profit` times the number of days equals J = sum_t r_t
+    (section 7) when the world's true values equal its book values (no unit-cost shift, section 12),
+    pi_L = 0 and v_T = 1. Every practice world meets all three (protocol 9.7). Elsewhere it leaves out
+    exactly what the reward knows and the observation does not: the true cost, the lost-sale penalty
+    and the terminal adjustment. The summary is not the view's reward and leaves D-0134's rule as it
+    is: on every day of a practice episode the view returns `None`.
+  - **What T2.7's tests check**, in `tests/sim/test_text_wrapper.py`, written by test-engineer
+    before the summary code:
+    1. **Agreement.** On an unshifted small configuration (14.6) with perishables, orders, clips and
+       write-offs, at pi_L = 0 and v_T = 1, once with d = 0 and once with d > 0: each store value
+       before rounding, times the number of days, equals the record's `revenue`, `cogs`,
+       `spoilage_cost` + `disposal_cost`, `holding_cost`, `order_cost` and `profit` to within 1e-6.
+       The SKU `profit` values sum to the store's.
+    2. **Invariance.** The same world, seed and fixed action sequence, with only s_c, pi_L or v_T
+       changed: the summary text is byte-identical to the base world's, while the record's `profit`
+       differs, so the test can fail.
+    3. **Content.** The text parses back to exactly the fields above, in order and at the stated
+       precision, and to nothing else. It contains no day count, date, day of year, weekday or
+       identity.
+    4. **Timing.** Building the summary before truncation raises, as `episode_record()` does.
+    5. **Source.** The summary code passes section 14.5's static check, and its inputs are the
+       episode's observations, `info`, actions and protocol 9.4's counts alone.
 
 ### 14.3 Episode record
 

@@ -1,10 +1,11 @@
 # Research protocol (pre-registration)
 
-**Status: v1.5.8, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
+**Status: v1.5.9, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
 2026 (UTC). v1.5.4 (commit 0aebf89, sha256 `cec5dff0…77522558`) is the version G1 round 4 reviewed;
 v1.5.5 (commit 6f3d3e4, sha256 `99fbc5d6…6e63e943`) the one prof-or's T1.10 round 1 reviewed;
 v1.5.6 (commit 2b2f130, sha256 `9424b0d7…ab08657e`) the one its round 2 reviewed; v1.5.7 (commit
-7227984, sha256 `793705ec…26335a40`) the one it passed in round 3.
+7227984, sha256 `793705ec…26335a40`) the one it passed in round 3; v1.5.8 (commit 87ba328, sha256
+`35874cd9…405f1e65`) the base of v1.5.9.
 
 - Revised after T1.5's review rounds 1 and 2 (`docs/review_responses/T1.5-round1.md` and
   `T1.5-round2.md`).
@@ -26,6 +27,9 @@ v1.5.6 (commit 2b2f130, sha256 `9424b0d7…ab08657e`) the one its round 2 review
   endpoints, with the unit-cost and shelf-life labels (8.2), and P38's CITED label (8.2, 13.1).
 - v1.5.8, after prof-or's T1.10 round-3 minors (`docs/review_responses/T1.10-round3.md`): the
   envelope's ranges are closed (8.2); D-0125's partial supersession of D-0120 is spelled out.
+- v1.5.9, before G1 round 5 (`docs/review_responses/G1-pre-r5-9.7.md`): what the practice arm's
+  end-of-episode summary shows, who sees it and when (9.7, D-0149), with its duties (10.10), its
+  forking-path row (11.1) and its point of the spec (16.1).
 - Reviewed by prof-stats and prof-rl (T1.5), and next by the G1 board, which Hari signs.
 
 **The pre-registration is the commit Hari signs at G1** (D-0080). Nothing in this document or in
@@ -68,16 +72,18 @@ How to read it:
   - from T1.10: D-0113 to D-0118; from its round 2, D-0120 to D-0122; from its round 3, D-0125
     and D-0127; from its follow-up, D-0129 and D-0130. D-0125 supersedes D-0120 only in how a
     class's envelope end is read when its range has separate endpoints. The rest of D-0120 is in
-    force (ledger note, T1.10).
+    force (ledger note, T1.10);
+  - before G1 round 5: D-0149 (the practice summary), which relies on D-0134 (env_spec 14.5).
 
   Each later decision supersedes or amends its predecessor and carries forward what it does not
   change. The chain goes back to D-0037 to D-0044.
 
-**Changelog.** v1.5.5 to v1.5.8 change these sections and nothing else. v1.5.5 answers prof-or's
+**Changelog.** v1.5.5 to v1.5.9 change these sections and nothing else. v1.5.5 answers prof-or's
 T2.5 round-1 review (`docs/reviews/task-T2.5__prof-or__r1.md`), v1.5.6 prof-or's T1.10 round-1
 review (`docs/reviews/task-T1.10__prof-or__r1.md`), v1.5.7 its round-2 review
 (`docs/reviews/task-T1.10__prof-or__r2.md`), v1.5.8 the minors of its round-3 pass
-(`docs/reviews/task-T1.10__prof-or__r3.md`).
+(`docs/reviews/task-T1.10__prof-or__r3.md`), v1.5.9 the lead's pre-round-5 item on 9.7 (ledger
+seq 675).
 
 | Version | Section | Change | Finding | Decision |
 |---|---|---|---|---|
@@ -109,6 +115,11 @@ review (`docs/reviews/task-T1.10__prof-or__r1.md`), v1.5.7 its round-2 review
 | v1.5.8 | header | version; D-0129, D-0130 in force; D-0125's partial supersession of D-0120 spelled out | T1.10 r3 m-j | |
 | v1.5.8 | 8.2, the label | ranges are closed: a value on a range end is inside | T1.10 r3 m-h | D-0129 |
 | v1.5.8 | 15 | the D-0125 register row names what of D-0120 it supersedes | T1.10 r3 m-j | |
+| v1.5.9 | header | version; D-0149 in force; these rows | lead, seq 675 | |
+| v1.5.9 | 9.7 | episode e is played with playbook e - 1; the reflection reads that episode's summary and the playbook only; what the summary shows, its relation to J, who sees it, and why | lead, seq 675; T2.2 spec r1 doubts | D-0149 |
+| v1.5.9 | 10.10 | rows for T2.7 and T4.5 | lead, seq 675 | D-0149 |
+| v1.5.9 | 11.1 | one forking path closed: what the practice reflection sees | lead, seq 675 | D-0149 |
+| v1.5.9 | 16.1 | one row: env_spec 14.2's end-of-episode summary | lead, seq 675 | D-0149 |
 
 ## 0. Notation
 
@@ -2177,11 +2188,39 @@ these are for money, those are for time. They agree.
 ### 9.7 The practice arm
 
 - Six practice episodes, one per dev world in `h(practice, world_id)` order, with seed 1020, played
-  with `llm-A`'s frozen prompt.
+  with `llm-A`'s frozen prompt. Episode e's system message also holds playbook e - 1 in the playbook's
+  place (9.3). For e = 1 the playbook is empty (D-0149).
 - After each episode there is one reflection call. Its prompt is fixed before the first practice
-  episode and is not tuned. Its input is the wrapper's end-of-episode summary and the current
-  playbook. Its output is the new playbook, at most 2,000 tokens.
+  episode and is not tuned. Its input is the wrapper's end-of-episode summary of that episode
+  (env_spec 14.2, D-0149) and the current playbook, and nothing else. Its output is the new
+  playbook, at most 2,000 tokens.
 - The sixth playbook is frozen with `arm:llm-A-practice`.
+- **What the summary shows** (D-0149). The episode's accounting at book values, as means per day,
+  for the store and for each SKU, with the counts of 9.4. env_spec 14.2 lists the fields.
+  - Every value is computed from what the arm observed and sent during the episode. None comes from
+    the reward, the episode record or a privileged channel.
+  - It includes profit. Every practice world is an unshifted dev world at pi_L = 0 and v_T = 1. There
+    the summary's profit times the days equals the episode's `profit` J, which is the sum of the
+    rewards a training view would return.
+  - It shows no demand or lost units, no true value, no NS or other normalised score, no day count or
+    date, and no world, store or window identity.
+  - Practice episodes use the evaluation view (`train=False`, env_spec 14.5, D-0134), so the view
+    returns no reward on any day.
+- **Who sees it, and when.** Only this reflection call, once after each of the six practice episodes.
+  No daily call, no other arm and no evaluation builds or receives a summary. That covers the LLM dev
+  evaluator, the guard of 9.5, the cost pilot, the official test and shift campaigns and the LLM
+  transfer set. The frozen `llm-A-practice` makes no reflection call, and its playbook does not change
+  after the freeze. `pac`'s inputs are those of 9.8.
+- **Why profit, and why nothing more** (H3).
+  - Without an outcome measure, a reflection cannot tell a better playbook from a worse one. C3.1
+    would then fail partly by construction.
+  - Demand, lost units and true values are hidden from every arm (env_spec 11), and SKU identity is
+    stable across worlds (D-0047). A playbook could carry them into the test worlds, and C3.1 would
+    credit that information to practice. An oracle-based score would add a number computed from the
+    dev world's true parameters. Practice has no keep rule, so it does not need one.
+  - Book-value profit is the outcome every keep rule scores through NS. The arm could compute it from
+    its own observations, so a gain from practice measures learning from experience.
+  - The paper lists the summary's fields next to H3.
 
 ### 9.8 Policy-as-code
 
@@ -2415,6 +2454,7 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | T2.5 (calibration-analyst) | the P30 band decision, or the "G1 default" record, before T2.4's first run that reads M5 sales (env_spec 5.2 step 0); in the parameter file, each operating parameter's `transfer_study` field quotes 13.1's range table; the search for the M5 retailer's own reported gross profit rate for fiscal years in 2011 to 2016, closed by a decision that records what was found and whether it joins 13.5's margin set, before T2.4's first run that reads M5 sales (10.1; D-0122) | prof-or |
 | T2.5a (calibration-analyst) | the P42 share check (env_spec 7.1), as a registered analysis run: the share of perishable SKUs that cannot be stocked at a profit at list, in four cells, shelf life assigned by sales rate (env_spec P37, nominal) or by the same formula with `k_i` taken in SKU position order, which is independent of sales rate as env_spec 1.0's hash rule was, times perishable pack_min 4 (nominal) or 1. The 20% rule reads the nominal cell only, and the P42 value it revisits is the perishable one; the other three cells are reported (D-0115). Beside it, by shelf-life class, the median and quartiles of `case_pack` and of `case_pack / μ̄` (days of cover), and among perishables the top-half to bottom-half ratios of case pack and of shelf life, next to vandonselaar2007ordering Table 3 and broekmeulen2019quantifying Tables 1 and 2. These are reports: none changes a value (D-0114) | prof-or |
 | T2.6 (sim-engineer) | the six-point split test (3.5); the spread labels (3.5); the extension-rule decision (8.2); effective shelf lives per level (8.1) | prof-stats |
+| T2.7 (sim-engineer) | the end-of-episode summary exactly as env_spec 14.2 lists it, with the five tests listed there written first by test-engineer (9.7, D-0149) | test-engineer |
 | T2.8 (baseline-engineer) | the sanity ladder on train worlds, not dev (4.2); builds `experiments/evaluate.py`, the episode runner of 4.7; the capacity check on train worlds, with D_cap (P39) revisited by decision before G2 if capacity binds on more than 5% of SKU-days (env_spec 7.1) | test-engineer |
 | T2.9 (red-team) | the dev-window end-game probe, which gates every tuning loop and the pilot (4.7); the Q_max check, that Q_max never binds before capacity on train or dev worlds (env_spec 6, P07) | prof-or; prof-rl |
 | T2.12 (lead) | the freezes; the six `P_LLM` worlds recorded (6) | none |
@@ -2432,6 +2472,7 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | T3.10 (integrity-auditor) | reproduction, its sampling seed and tolerance (10.8) | prof-stats |
 | T4.3 (llm-engineer) | the cost pilot on a train world; the cut step (9.6) | integrity-auditor |
 | T4.4 (llm-engineer) | prompt tuning with `c` = 0 and the fresh-dev guard (9.5); H1's sensitivity record (7.8) | prof-rl |
+| T4.5 (llm-engineer) | the reflection prompt's hash recorded before the first practice episode; episode e played with playbook e - 1; practice views built with `train=False`; each reflection call's input is the summary of the episode just played and the current playbook, nothing else; no summary in any other logged call, checked in the API logs (9.7, D-0149) | prof-rl |
 | T4.8 (stats-analyst) | the end-game checks on language-model episodes, including the prompt loop's kept prompts (4.7) | prof-stats |
 | T6.0 (lead; the integrity-auditor files the audits) | the seal audits at each arm freeze, before T3.7, before T6.1 and before G6 (4.1, 8.8) | integrity-auditor |
 | T6.1 (run-operator) | the shift seed decision (8.7); the timing rule for cuts (10.9) | integrity-auditor |
@@ -2466,6 +2507,7 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | what is cut if time runs short | the fixed order of 10.9 |
 | when a cut is decided | only before the first official run of its campaign (10.9) |
 | tuning outside the budget, before attempt 0 | no dev-world scoring before attempt 0, audited at each freeze (4.2) |
+| what the practice reflection learns from | env_spec 14.2's end-of-episode summary, fixed before T2.7: book-value accounting of the arm's own episode, profit included; no reward, record, true value, demand, score or day count; only after each practice episode, never at evaluation (9.7, D-0149) |
 | a retry used as a second look | the uniqueness key and the prior retry note (7.1, 10.4) |
 | a weak comparator for the primary hypothesis | `pto` defined as a stochastic planner (4.9); class H* from the OR literature, its per-SKU values set by formula (4.10) |
 | which assumption ranges count as tested | 13.1's table; a range no registered run varies is reported as not run (D-0113) |
@@ -2950,6 +2992,7 @@ cites the other and does not restate its values.
 | section 9, truncation, and D-0033, no cash floor | 5.3 |
 | section 10, observation and fixed SKU positions (D-0047); section 11, what the agent cannot see and when shifts show | 3.4, 9.2, 8.3, 11.2 |
 | sections 6 and 14.2, clipping, the per-SKU fallback (D-0034) and the pricing regime (P47) | 9.4, S8 |
+| section 14.2, the end-of-episode summary (D-0149) | 9.7 |
 | section 12, how each shift factor acts (D-0032 option (c)) | 8.1, 8.3 |
 | section 14.4, the privileged channels and what each bound is | 4.5, 5.4 |
 | section 14.5, the arm view | 4.3, 4.7 |
