@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T08:44:44Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 26/90 done. Ledger: 1186 events.
+== LAB BRIEF 2026-12-24T08:45:34Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 26/90 done. Ledger: 1188 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -20,10 +20,10 @@ Ready to start (dependencies met):
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T08:44:42Z by lead):
-  T2.3a closed (prof-or r2 pass). Task T2.3f (write-off a day early) added and dispatched to test-engineer. T2.7b's three runs from main match T2.7b-expected.md: R-20261224-083214-63f9e5 (37 passed), R-20261224-083234-f1e0b4 (88 of 88), R-20261224-083617-57c4ff (369 passed, 12 xfailed). test-engineer's comparison is a note on T2.7b, and prof-rl is reviewing it; the brief's wrong diff base 5fd1c9b was corrected to 35153fc. 25 iCloud leftovers were moved from the main .venv to the scratchpad (note). Lanes C and D are building: T3.3, T4.1, T5.1. T5.1's qwen3-0.6b smoke run R-20261224-083507-4d8f94 is still running; commit it only after it has ended. T3.4 is held on Q-028.
-  NEXT: When prof-rl files on T2.7b, have test-engineer (agent ae1e6ba383e2ea1e2) rerun task done if it passes. When T2.3f, T3.3, T4.1 or T5.1 report, read DOUBTS, merge one branch at a time after checking src and the G1 documents, and have run-operator make the cited runs from main.
-  RISKS: G1 waits on Hari's signatures. Q-027, Q-028. The shared scratchpad is not durable.
+Last handover (2026-12-24T08:45:33Z by llm-engineer):
+  T4.1 built on branch worktree-agent-ac77be404d7cc844c (ea5ac96): experiments/llm_client.py, one logged client through OpenRouter (stdlib urllib; provider pinned, no fallbacks, data_collection deny, zdr), a per-attempt log llm_calls.jsonl (D-0192), provider-reported cost with a reserve for unknown costs (D-0193), a per-run sticky hard budget stop with an upper-bound reserve (D-0194), 9.4's events and a 30 s retry (D-0195), and the test double Scripted, which runs only under HARNESS_MOCK=1. Verified: 43 tests pass (scratch R-20261224-084056-4975da); 22 of 22 deliberate code breaks caught (scratch script, not a run); mock smoke run R-20261224-084112-bd9a72 sent 7 calls, stopped at call 8, shows
+  NEXT: Lead: review the branch, merge it, and have run-operator make runs 1 to 3 of docs/review_responses/T4.1-expected.md from main; then test-engineer reviews; then llm-engineer runs ./h task done T4.1. The three scratch runs' result folders in the main checkout's results/ need the lead's commit.
+  RISKS: The live path (urllib to OpenRouter) is tested only against a patched urlopen; the served pair, the refusal signals and usage.cost's presence are known only from OpenRouter's docs until T4.3. Q-029 blocks C4 for official llm- runs. make test does not collect experiments/tests.
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
