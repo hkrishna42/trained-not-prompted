@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T04:21:51Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 20/83 done. Ledger: 837 events.
+== LAB BRIEF 2026-12-24T04:27:09Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 20/83 done. Ledger: 849 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
@@ -18,10 +18,10 @@ Ready to start (dependencies met):
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3a test-engineer      Break storegym on purpose: the spec's mutation check (section 16 item 19)
-Last handover (2026-12-24T04:20:11Z by lead):
-  G1 round 6 answered by protocol-author at 7d5ac99 (protocol v1.6.1 sha256 65fae542, env_spec 1.3.5 sha256 7293afbc, D-0159 to D-0163). The package names 7d5ac99 and its top now points Hari to the last section. Round 7 is under way: prof-advisor pass with minors m1 to m3, prof-stats revise with one major (define unshifted, unvaried world in 4.3 and compute both C2.1 sentences on C2.1's own episodes). prof-rl, prof-or and integrity-auditor are pending. T2.3b (test-engineer) and T2.8 (baseline-engineer, told about held_input_days and untrained_input_days) are building in worktrees. Hari's signing batch (plugins, Q-011, three-part note, T0.9) has not reached the ledger (last hari event seq 701).
-  NEXT: When prof-rl, prof-or and integrity-auditor file round 7, send every round-7 finding (prof-stats M1, prof-advisor m1 to m3, and any new ones) to protocol-author in one batch, then name the new commit in docs/review_packages/G1.md and run round 8 as a short delta check. Keep prompting Hari for the signing batch, which is the integrity-auditor's B1 and M2.
-  RISKS: Every document change voids all passes, so batch fixes. Hari's signatures are the critical path. Q-012 and Q-026 affect run provenance until T0.10.
+Last handover (2026-12-24T04:27:08Z by protocol-author):
+  G1 round 7 answered in protocol v1.6.2 (sha256 c3723c2e...); env_spec unchanged at 1.3.5 (7293afbc...). Response docs/review_responses/G1-round7-protocol.md. D-0167 (supersedes D-0159 in this term's scope only): 'unshifted, unvaried' means no shift, no S9 variant and the free regime, so S8 is varied, pricing_regime is in C by rule, and the tier1-v1 shares and both C2.1 sentences read C2.1's own episodes, with S8 reported with S8. D-0168: an input in C_run enters at a structural scale fixed in attempt 0's file, never through epsilon or the clip; the share is stated to bound frequency, not effect, and single inputs, not combinations. Minors: hold on the feature map's outputs; T3.6 re-records t
+  NEXT: The lead names this commit in the G1 package with both full hashes and sends the diff 7d5ac99..this commit to the board as round 8. Briefs: T3.4 (hold order, ordering test, structural scales, recorded constants) and T3.6 (frozen-configuration record).
+  RISKS: Structural scales other than capacity and 1 are left to attempt 0's file and stated there; a reviewer may want them fixed in the protocol.
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r7.md)
