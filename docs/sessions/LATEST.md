@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T03:36:51Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 19/81 done. Ledger: 774 events.
+== LAB BRIEF 2026-12-24T03:37:43Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 19/81 done. Ledger: 777 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.3 [review] sim-engineer: Build the store simulator to pass those tests
@@ -11,10 +11,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T03:36:51Z by lead):
-  T2.1 passed (integrity-auditor r1): M5 downloaded on Hari's Kaggle account (token saved by Hari, never read), six files registered at seq 741 to 746, cited shape run R-20261224-032557-f56186 51 of 51, no sales or price value read (D-0151). calibration-analyst is closing T2.1 and fixing ruff in scripts/check_param_file.py. Makefile data target filled in. G1 round 5: prof-or pass, prof-stats, prof-advisor, prof-rl (blocking) and integrity-auditor revise. protocol-author is answering (G1-round5-protocol.md), and its margin-band script (prof-advisor M2) goes to stats-analyst as analysis/margin_band_estimate.py. integrity-auditor M6 explained in a ledger note. Hari's choices on Q-011, T0.9, D-007
-  NEXT: When protocol-author returns: dispatch stats-analyst to write and run analysis/margin_band_estimate.py from the appendix of docs/review_responses/G1-round5-protocol.md, from main. Add a round-5 section to docs/review_packages/G1.md naming the commit Hari signs. Get a clean ./h check, then send all five board members back for round 6. When test-engineer's T2.3 verdict lands, merge if it passes (set
-  RISKS: prof-rl's blocking finding (constant pipeline input) may need a design change. Q-026 worktree commit bug. Hari's batch of signatures is outstanding. G1 also waits on Q-021 to Q-026, models and venue.
+Last handover (2026-12-24T03:37:11Z by calibration-analyst):
+  T2.1 closed on integrity-auditor r1 pass (task done recorded). Lint fix in scripts/check_param_file.py: open() in verified_refs() is now in a with block (ruff SIM115), commit 3402b31. make lint: All checks passed. SIM102 does not fire anywhere in the repo with the locked ruff 0.17.8, so there was nothing to fix for it. T2.5 rerun from main R-20261224-033635-2ba086 (3402b31, dirty=False, exit 0, the same command as R-20261224-013619-16fbf0) has identical metrics: parameters 48, ASSUMPTION 33, CITED 1, DATA 14, problems 0, data_rows_pending_registered_file 14, operating_rows_range_not_run 7, operating_rows_with_evidence_bearing_on_value 4, operating_rows_with_verified_evidence 9. The only outp
+  NEXT: Lead: commit the ledger and results for R-20261224-033635-2ba086. Decide whether configs/params/operating_t25.json should be re-pinned to env_spec 1.3.3 and protocol v1.5.9; it still declares 87ba328. The auditor's T2.1 r1 minors that are notes for later: rule 7.B's first sentence for the T2.4 and vast.ai runbooks, and the registry pointer at seq 742 to 746 that names the pre-fix shape run.
+  RISKS: None from the edit. The T2.5 parameter file declares superseded spec and protocol texts.
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 prof-stats: revise (docs/reviews/gate-G1__prof-stats__r5.md)
