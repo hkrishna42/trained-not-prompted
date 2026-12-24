@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T07:17:31Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 24/85 done. Ledger: 1073 events.
+== LAB BRIEF 2026-12-24T07:34:50Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 24/85 done. Ledger: 1080 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.7 [review] sim-engineer: Text and tool wrapper for language-model agents
@@ -22,8 +22,8 @@ Last handover (2026-12-24T07:14:17Z by test-engineer):
   NEXT: Lead: merge the branch under D-0171 after checking the G1 documents are unchanged; run-operator makes runs 1 to 3 of T2.3a-expected.md from main with --no-editable and checks them against it; test-engineer resubmits citing them; prof-or reviews. Before sim-engineer's P07 fix, take the seed-dependence question (ledger note, D-0187) to the board.
   RISKS: A reset-time P07 refusal is seed-dependent and could refuse a sealed campaign's (world, seed). If T2.7's text.py fix merges before the runs, T2.7a's two failures disappear and the counts move as the note says. write-off-a-day-late is caught by one test only.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde

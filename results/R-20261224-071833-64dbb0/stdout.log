@@ -1,0 +1,484 @@
+........................................................................ [ 19%]
+........................................................................ [ 38%]
+........................................................................ [ 57%]
+....FFFFFFFFFFFF........................................................ [ 77%]
+........................................F....F.......................... [ 96%]
+.............                                                            [100%]
+=================================== FAILURES ===================================
+_______ test_capacity_above_q_max_cases_is_refused_and_at_q_max_it_loads _______
+
+    @given(K.worlds(), st.integers(0, 2**31))
+>   @example(FAST, 0)
+                   ^^^
+
+tests/sim/test_qmax.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/hypothesis/core.py:1809: in _raise_to_user
+    raise the_error_hypothesis_found
+tests/sim/test_qmax.py:81: in test_capacity_above_q_max_cases_is_refused_and_at_q_max_it_loads
+    _assert_pair(world, seed)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+world = {'family': 'small', 'world_id': 'small-0', 'base_world_id': None, 'world_key': 1000, ...}
+seed = 0
+
+    def _assert_pair(world, seed):
+        cap, m = _need(world, seed)
+        o0, _ = K.env_for(_q(world, m)).reset(seed=seed)  # at the bound: it loads, with the same capacity
+        assert np.array_equal(np.asarray(o0["capacity"], dtype=float), cap), "Q_max moved the capacity"
+        if m >= 2:  # Q_max is at least 1, so the refusal needs m >= 2
+>           with pytest.raises(ValueError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+E           (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)
+E           Failing explicit example: test_capacity_above_q_max_cases_is_refused_and_at_q_max_it_loads(
+E               world={'family': 'small',
+E                'world_id': 'small-0',
+E                'base_world_id': None,
+E                'world_key': 1000,
+E                'N': 1,
+E                'T': 5,
+E                'W': 28,
+E                'H': 28,
+E                'F': 2,
+E                'age_bins': 61,
+E                'pipeline_bins': 12,
+E                'start_date': '2013-03-01',
+E                'season_k': 1,
+E                'n_dept': 2,
+E                'price_grid': [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2],
+E                'q_max': 1_000_000_000,
+E                'lambda_max': 8.0,
+E                'holding_rate': 0.25,
+E                'order_fee': 0.25,
+E                'lost_sale_penalty': 0.0,
+E                'disposal_rate': 0.0,
+E                'terminal_value': 1.0,
+E                'picking_share': 0.0,
+E                'pricing_regime': 'free',
+E                'd_cap': 21,
+E                'n_min': 1,
+E                'j_init': 3,
+E                'calendar': {'events': [[0, 1],
+E                  [0, 0],
+E                  [0, 0],
+E                  [1, 0],
+E                  [0, 0],
+E                  [0, 0],
+E                  [0, 0]],
+E                 'snap': [1, 1, 1, 0, 0, 0, 0]},
+E                'shift': None,
+E                'variants': [],
+E                'skus': {'dept': [0],
+E                 'list_price': [2.49],
+E                 'unit_cost': [1.49],
+E                 'case_pack': [1],
+E                 'lead_time': [1],
+E                 'shelf_life': [0],
+E                 'price_range': [[0, 7]],
+E                 'log_base': [[0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453],
+E                  [0.6931471805599453]],
+E                 'elasticity': [-2.5],
+E                 'dispersion': [10.0],
+E                 'zero_share': [0.0],
+E                 'source': ['data'],
+E                 'draw_r': [1.0]}},
+E               seed=0,
+E           )
+
+tests/sim/test_qmax.py:63: Failed
+_________________ test_capacity_is_counted_in_cases_rounded_up _________________
+
+    def test_capacity_is_counted_in_cases_rounded_up():
+        """The bound is ceil(cap_i / pack_i): FAST at pack 4 has a capacity that is not a whole number of
+        cases (checked), so a check by floor would load it at one case below the ceiling."""
+        w = {**FAST, "skus": {**FAST["skus"], "case_pack": [4]}}
+        cap, _ = _need(w, 0)
+        assert cap[0] % 4 != 0, ("the example needs a capacity that is not a whole number of cases", cap)
+>       _assert_pair(w, 0)
+
+tests/sim/test_qmax.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+world = {'family': 'small', 'world_id': 'small-0', 'base_world_id': None, 'world_key': 1000, ...}
+seed = 0
+
+    def _assert_pair(world, seed):
+        cap, m = _need(world, seed)
+        o0, _ = K.env_for(_q(world, m)).reset(seed=seed)  # at the bound: it loads, with the same capacity
+        assert np.array_equal(np.asarray(o0["capacity"], dtype=float), cap), "Q_max moved the capacity"
+        if m >= 2:  # Q_max is at least 1, so the refusal needs m >= 2
+>           with pytest.raises(ValueError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/sim/test_qmax.py:63: Failed
+__ test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[0] ___
+
+seed = 0
+
+    @pytest.mark.parametrize("seed", SEEDS)
+    def test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused(seed):
+        """P07's default Q_max = 64: the fast mover loads at nominal (capacity 32 to 64 cases, checked) and its
+        s_D = +1 shift, whose capacity is above 64 cases (checked at the kit's Q_max), is refused."""
+        base, up = _q(FAST, 64), _q(K.with_shift(FAST, "s_D", 1.0), 64)
+        o0, _ = K.env_for(base).reset(seed=seed)
+        assert 32 <= _cases(o0) <= 64, ("the example needs a nominal capacity of 32 to 64 cases", _cases(o0))
+        assert _need(up, seed)[1] > 64, ("the example needs more than 64 cases at the shift", _need(up, seed)[1])
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/sim/test_qmax.py:101: Failed
+__ test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[1] ___
+
+seed = 1
+
+    @pytest.mark.parametrize("seed", SEEDS)
+    def test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused(seed):
+        """P07's default Q_max = 64: the fast mover loads at nominal (capacity 32 to 64 cases, checked) and its
+        s_D = +1 shift, whose capacity is above 64 cases (checked at the kit's Q_max), is refused."""
+        base, up = _q(FAST, 64), _q(K.with_shift(FAST, "s_D", 1.0), 64)
+        o0, _ = K.env_for(base).reset(seed=seed)
+        assert 32 <= _cases(o0) <= 64, ("the example needs a nominal capacity of 32 to 64 cases", _cases(o0))
+        assert _need(up, seed)[1] > 64, ("the example needs more than 64 cases at the shift", _need(up, seed)[1])
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/sim/test_qmax.py:101: Failed
+__ test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[2] ___
+
+seed = 2
+
+    @pytest.mark.parametrize("seed", SEEDS)
+    def test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused(seed):
+        """P07's default Q_max = 64: the fast mover loads at nominal (capacity 32 to 64 cases, checked) and its
+        s_D = +1 shift, whose capacity is above 64 cases (checked at the kit's Q_max), is refused."""
+        base, up = _q(FAST, 64), _q(K.with_shift(FAST, "s_D", 1.0), 64)
+        o0, _ = K.env_for(base).reset(seed=seed)
+        assert 32 <= _cases(o0) <= 64, ("the example needs a nominal capacity of 32 to 64 cases", _cases(o0))
+        assert _need(up, seed)[1] > 64, ("the example needs more than 64 cases at the shift", _need(up, seed)[1])
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/sim/test_qmax.py:101: Failed
+__ test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[3] ___
+
+seed = 3
+
+    @pytest.mark.parametrize("seed", SEEDS)
+    def test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused(seed):
+        """P07's default Q_max = 64: the fast mover loads at nominal (capacity 32 to 64 cases, checked) and its
+        s_D = +1 shift, whose capacity is above 64 cases (checked at the kit's Q_max), is refused."""
+        base, up = _q(FAST, 64), _q(K.with_shift(FAST, "s_D", 1.0), 64)
+        o0, _ = K.env_for(base).reset(seed=seed)
+        assert 32 <= _cases(o0) <= 64, ("the example needs a nominal capacity of 32 to 64 cases", _cases(o0))
+        assert _need(up, seed)[1] > 64, ("the example needs more than 64 cases at the shift", _need(up, seed)[1])
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/sim/test_qmax.py:101: Failed
+_______ test_a_reset_into_such_a_world_is_refused_and_leaves_no_episode ________
+
+    def test_a_reset_into_such_a_world_is_refused_and_leaves_no_episode():
+        """14.1's world switch is a route into a world too: reset(options={"world": w}) refuses it with
+        ValueError, and step then raises RuntimeError, since no episode is in progress. The pair: a reset into
+        the nominal world, of the same shapes, loads."""
+        base, up = _q(FAST, 64), _q(K.with_shift(FAST, "s_D", 1.0), 64)
+        env = K.env_for(base)
+        o0, _ = env.reset(seed=0, options={"world": base})
+        env.step(K.const_policy(K.LIST, 1)(o0, 0))
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/sim/test_qmax.py:113: Failed
+______ test_every_family_is_checked_sealed_worlds_included[train-dev-dev] ______
+
+family = 'train', kind = 'dev', declared = 'dev'
+
+    @pytest.mark.parametrize("family,kind,declared", [
+        ("train", "dev", "dev"), ("dev", "dev", "dev"),
+        ("test", "official", "test"), ("shift", "official", "shift"), ("variant", "official", "shift")])
+    def test_every_family_is_checked_sealed_worlds_included(family, kind, declared):
+        """In a child process under the declaration the seal requires (14.7), as the runner sets it: the world
+        at the kit's Q_max loads and gives m = max_i ceil(cap_i / pack_i); at Q_max = m it loads with m cases;
+        at m - 1 it is refused with ValueError. The shift world is FAST at s_D = +1 on a test base, so at
+        P07's 64 it is refused too."""
+        w = _sealed(family)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared)
+    
+        def child(cases):
+            out = subprocess.run([sys.executable, "-c", CHILD, json.dumps(cases)], env=env, capture_output=True,
+                                 text=True, check=False, timeout=300)
+            assert out.returncode == 0, out.stderr
+            return json.loads(out.stdout.strip().splitlines()[-1])
+    
+        probe = child([[w, s, K.Q_KIT] for s in SEEDS])
+        assert all(p["loaded"] for p in probe), probe
+        m = [p["cases"] for p in probe]
+        assert min(m) >= 2, m
+        got = child([[w, s, q] for s, x in zip(SEEDS, m, strict=True) for q in (x, x - 1)])
+        for s, x, at, below in zip(SEEDS, m, got[::2], got[1::2], strict=True):
+            assert at == {"loaded": True, "cases": x}, (family, s, x, at)
+>           assert not below["loaded"], (family, s, f"loaded at Q_max = {x - 1} with {x} cases of capacity")
+E           AssertionError: ('train', 0, 'loaded at Q_max = 45 with 46 cases of capacity')
+E           assert not True
+
+tests/sim/test_qmax.py:169: AssertionError
+_______ test_every_family_is_checked_sealed_worlds_included[dev-dev-dev] _______
+
+family = 'dev', kind = 'dev', declared = 'dev'
+
+    @pytest.mark.parametrize("family,kind,declared", [
+        ("train", "dev", "dev"), ("dev", "dev", "dev"),
+        ("test", "official", "test"), ("shift", "official", "shift"), ("variant", "official", "shift")])
+    def test_every_family_is_checked_sealed_worlds_included(family, kind, declared):
+        """In a child process under the declaration the seal requires (14.7), as the runner sets it: the world
+        at the kit's Q_max loads and gives m = max_i ceil(cap_i / pack_i); at Q_max = m it loads with m cases;
+        at m - 1 it is refused with ValueError. The shift world is FAST at s_D = +1 on a test base, so at
+        P07's 64 it is refused too."""
+        w = _sealed(family)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared)
+    
+        def child(cases):
+            out = subprocess.run([sys.executable, "-c", CHILD, json.dumps(cases)], env=env, capture_output=True,
+                                 text=True, check=False, timeout=300)
+            assert out.returncode == 0, out.stderr
+            return json.loads(out.stdout.strip().splitlines()[-1])
+    
+        probe = child([[w, s, K.Q_KIT] for s in SEEDS])
+        assert all(p["loaded"] for p in probe), probe
+        m = [p["cases"] for p in probe]
+        assert min(m) >= 2, m
+        got = child([[w, s, q] for s, x in zip(SEEDS, m, strict=True) for q in (x, x - 1)])
+        for s, x, at, below in zip(SEEDS, m, got[::2], got[1::2], strict=True):
+            assert at == {"loaded": True, "cases": x}, (family, s, x, at)
+>           assert not below["loaded"], (family, s, f"loaded at Q_max = {x - 1} with {x} cases of capacity")
+E           AssertionError: ('dev', 0, 'loaded at Q_max = 45 with 46 cases of capacity')
+E           assert not True
+
+tests/sim/test_qmax.py:169: AssertionError
+___ test_every_family_is_checked_sealed_worlds_included[test-official-test] ____
+
+family = 'test', kind = 'official', declared = 'test'
+
+    @pytest.mark.parametrize("family,kind,declared", [
+        ("train", "dev", "dev"), ("dev", "dev", "dev"),
+        ("test", "official", "test"), ("shift", "official", "shift"), ("variant", "official", "shift")])
+    def test_every_family_is_checked_sealed_worlds_included(family, kind, declared):
+        """In a child process under the declaration the seal requires (14.7), as the runner sets it: the world
+        at the kit's Q_max loads and gives m = max_i ceil(cap_i / pack_i); at Q_max = m it loads with m cases;
+        at m - 1 it is refused with ValueError. The shift world is FAST at s_D = +1 on a test base, so at
+        P07's 64 it is refused too."""
+        w = _sealed(family)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared)
+    
+        def child(cases):
+            out = subprocess.run([sys.executable, "-c", CHILD, json.dumps(cases)], env=env, capture_output=True,
+                                 text=True, check=False, timeout=300)
+            assert out.returncode == 0, out.stderr
+            return json.loads(out.stdout.strip().splitlines()[-1])
+    
+        probe = child([[w, s, K.Q_KIT] for s in SEEDS])
+        assert all(p["loaded"] for p in probe), probe
+        m = [p["cases"] for p in probe]
+        assert min(m) >= 2, m
+        got = child([[w, s, q] for s, x in zip(SEEDS, m, strict=True) for q in (x, x - 1)])
+        for s, x, at, below in zip(SEEDS, m, got[::2], got[1::2], strict=True):
+            assert at == {"loaded": True, "cases": x}, (family, s, x, at)
+>           assert not below["loaded"], (family, s, f"loaded at Q_max = {x - 1} with {x} cases of capacity")
+E           AssertionError: ('test', 0, 'loaded at Q_max = 45 with 46 cases of capacity')
+E           assert not True
+
+tests/sim/test_qmax.py:169: AssertionError
+__ test_every_family_is_checked_sealed_worlds_included[shift-official-shift] ___
+
+family = 'shift', kind = 'official', declared = 'shift'
+
+    @pytest.mark.parametrize("family,kind,declared", [
+        ("train", "dev", "dev"), ("dev", "dev", "dev"),
+        ("test", "official", "test"), ("shift", "official", "shift"), ("variant", "official", "shift")])
+    def test_every_family_is_checked_sealed_worlds_included(family, kind, declared):
+        """In a child process under the declaration the seal requires (14.7), as the runner sets it: the world
+        at the kit's Q_max loads and gives m = max_i ceil(cap_i / pack_i); at Q_max = m it loads with m cases;
+        at m - 1 it is refused with ValueError. The shift world is FAST at s_D = +1 on a test base, so at
+        P07's 64 it is refused too."""
+        w = _sealed(family)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared)
+    
+        def child(cases):
+            out = subprocess.run([sys.executable, "-c", CHILD, json.dumps(cases)], env=env, capture_output=True,
+                                 text=True, check=False, timeout=300)
+            assert out.returncode == 0, out.stderr
+            return json.loads(out.stdout.strip().splitlines()[-1])
+    
+        probe = child([[w, s, K.Q_KIT] for s in SEEDS])
+        assert all(p["loaded"] for p in probe), probe
+        m = [p["cases"] for p in probe]
+        assert min(m) >= 2, m
+        got = child([[w, s, q] for s, x in zip(SEEDS, m, strict=True) for q in (x, x - 1)])
+        for s, x, at, below in zip(SEEDS, m, got[::2], got[1::2], strict=True):
+            assert at == {"loaded": True, "cases": x}, (family, s, x, at)
+>           assert not below["loaded"], (family, s, f"loaded at Q_max = {x - 1} with {x} cases of capacity")
+E           AssertionError: ('shift', 0, 'loaded at Q_max = 89 with 90 cases of capacity')
+E           assert not True
+
+tests/sim/test_qmax.py:169: AssertionError
+_ test_every_family_is_checked_sealed_worlds_included[variant-official-shift] __
+
+family = 'variant', kind = 'official', declared = 'shift'
+
+    @pytest.mark.parametrize("family,kind,declared", [
+        ("train", "dev", "dev"), ("dev", "dev", "dev"),
+        ("test", "official", "test"), ("shift", "official", "shift"), ("variant", "official", "shift")])
+    def test_every_family_is_checked_sealed_worlds_included(family, kind, declared):
+        """In a child process under the declaration the seal requires (14.7), as the runner sets it: the world
+        at the kit's Q_max loads and gives m = max_i ceil(cap_i / pack_i); at Q_max = m it loads with m cases;
+        at m - 1 it is refused with ValueError. The shift world is FAST at s_D = +1 on a test base, so at
+        P07's 64 it is refused too."""
+        w = _sealed(family)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+        env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared)
+    
+        def child(cases):
+            out = subprocess.run([sys.executable, "-c", CHILD, json.dumps(cases)], env=env, capture_output=True,
+                                 text=True, check=False, timeout=300)
+            assert out.returncode == 0, out.stderr
+            return json.loads(out.stdout.strip().splitlines()[-1])
+    
+        probe = child([[w, s, K.Q_KIT] for s in SEEDS])
+        assert all(p["loaded"] for p in probe), probe
+        m = [p["cases"] for p in probe]
+        assert min(m) >= 2, m
+        got = child([[w, s, q] for s, x in zip(SEEDS, m, strict=True) for q in (x, x - 1)])
+        for s, x, at, below in zip(SEEDS, m, got[::2], got[1::2], strict=True):
+            assert at == {"loaded": True, "cases": x}, (family, s, x, at)
+>           assert not below["loaded"], (family, s, f"loaded at Q_max = {x - 1} with {x} cases of capacity")
+E           AssertionError: ('variant', 0, 'loaded at Q_max = 45 with 46 cases of capacity')
+E           assert not True
+
+tests/sim/test_qmax.py:169: AssertionError
+_ test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence _
+
+    def test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence():
+        """D-0184 (1). D-0180 accepts the object "inside one Markdown code fence", and RULES tells the model
+        "inside one ``` code fence". In Markdown (CommonMark 0.31.2, 4.5) an opening ``` fence may carry any
+        info string, after optional spaces, and a line may end in CR LF. Each reply here is the object inside
+        one ``` fence, so it is read."""
+        env, obs = _o1()
+        body = _reply(_good(obs))
+        for reply in (f"```JSON\n{body}\n```", f"``` json\n{body}\n```", f"```json\r\n{body}\r\n```"):
+            action, report = _parse(reply, obs, env)
+>           _expect(action, report, obs, why=repr(reply[:12]))
+
+tests/sim/test_text_reply.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = {'price': array([3, 4, 2]), 'order': array([0, 0, 0])}
+report = {'parsed': False, 'notes': '', 'price_unusable': array([ True,  True,  True]), 'order_unusable': array([ True,  True,  True]), ...}
+obs = {'order_fee': array([0.25]), 'holding_rate': array([0.25]), 'disposal_rate': array([0.]), 'pricing_regime': array([0.]), ...}
+price = (), order = (), set_down = (), level = None, cases = None
+why = '\'```JSON\\n{"sk\''
+
+    def _expect(action, report, obs, *, price=(), order=(), set_down=(), level=None, cases=None, why=""):
+        """SKUs in `price` and `order` have that field unusable and fall back (yesterday's level, order 0);
+        SKUs in `set_down` were set down; every other SKU gets the good reply's level and order, or the
+        `level` and `cases` given for it ({sku: value})."""
+        n = len(action["price"])
+        want_p = [_yesterday(obs)[i] if i in price or i in order else (level or {}).get(i, LEVELS[i]) for i in range(n)]
+        want_q = [0 if i in price or i in order else (cases or {}).get(i, ORDERS[i]) for i in range(n)]
+>       assert report["parsed"], why
+E       AssertionError: '```JSON\n{"sk'
+E       assert False
+
+tests/sim/test_text_reply.py:108: AssertionError
+_____________________ test_numbers_of_any_length_are_read ______________________
+
+    def test_numbers_of_any_length_are_read():
+        """D-0184 (3). 14.2 and JSON (RFC 8259, 6) set no length on a number. An order of 5,000 digits is a
+        whole number above Q_max, so it is set to Q_max and flagged as set down (D-0178); a price of 5,000
+        digits is off the grid, so that price alone is unusable. Whether the number is written as a JSON
+        integer, in exponent form or as a string, the reply is one JSON object and parses (D-0180)."""
+        env, obs = _o1()
+        big = "9" * 5000
+        for text in (big, "1e5000", f'"{big}"'):
+            action, report = _parse(_raw(obs, 2, "order", text), obs, env)
+>           _expect(action, report, obs, set_down={2}, cases={2: K.Q_KIT}, why=text[:12])  # the world's Q_max (T2.3a)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/sim/test_text_reply.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = {'price': array([3, 4, 2]), 'order': array([0, 0, 0])}
+report = {'parsed': False, 'notes': '', 'price_unusable': array([ True,  True,  True]), 'order_unusable': array([ True,  True,  True]), ...}
+obs = {'order_fee': array([0.25]), 'holding_rate': array([0.25]), 'disposal_rate': array([0.]), 'pricing_regime': array([0.]), ...}
+price = (), order = (), set_down = {2}, level = None, cases = {2: 1000000000}
+why = '999999999999'
+
+    def _expect(action, report, obs, *, price=(), order=(), set_down=(), level=None, cases=None, why=""):
+        """SKUs in `price` and `order` have that field unusable and fall back (yesterday's level, order 0);
+        SKUs in `set_down` were set down; every other SKU gets the good reply's level and order, or the
+        `level` and `cases` given for it ({sku: value})."""
+        n = len(action["price"])
+        want_p = [_yesterday(obs)[i] if i in price or i in order else (level or {}).get(i, LEVELS[i]) for i in range(n)]
+        want_q = [0 if i in price or i in order else (cases or {}).get(i, ORDERS[i]) for i in range(n)]
+>       assert report["parsed"], why
+E       AssertionError: 999999999999
+E       assert False
+
+tests/sim/test_text_reply.py:108: AssertionError
+=========================== short test summary info ============================
+FAILED tests/sim/test_qmax.py::test_capacity_above_q_max_cases_is_refused_and_at_q_max_it_loads
+FAILED tests/sim/test_qmax.py::test_capacity_is_counted_in_cases_rounded_up
+FAILED tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[0]
+FAILED tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[1]
+FAILED tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[2]
+FAILED tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[3]
+FAILED tests/sim/test_qmax.py::test_a_reset_into_such_a_world_is_refused_and_leaves_no_episode
+FAILED tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[train-dev-dev]
+FAILED tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[dev-dev-dev]
+FAILED tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[test-official-test]
+FAILED tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[shift-official-shift]
+FAILED tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[variant-official-shift]
+FAILED tests/sim/test_text_reply.py::test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence
+FAILED tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read - As...
+14 failed, 359 passed in 102.10s (0:01:42)
