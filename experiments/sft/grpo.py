@@ -44,7 +44,7 @@ LOG = []  # one entry per group: seed, R, J, J_naive, D, f, parsed share, sample
 
 
 def user_message(obs, notes):
-    # ponytail: placeholder layout; the real one is T4.2's frozen user message, and its runner applies 9.3's notes cap
+    # ponytail: interim layout; the real one is T4.2's frozen user message, and its runner applies 9.3's notes cap
     return text.render(obs) + "\nYour notes from yesterday:\n" + (notes or "(none)") + "\n"
 
 
