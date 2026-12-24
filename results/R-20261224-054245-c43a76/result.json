@@ -1,0 +1,67 @@
+{
+ "metrics": {
+  "base_failed": [
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.001]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.009999999999999998]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[0.0099]",
+   "tests/sim/test_loader.py::test_loader_refuses_dispersion_below_k_min[1e-06]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[episode]",
+   "tests/sim/test_shock_tail.py::test_zero_inflated_demand_at_the_top_cell_is_finite[prehistory]",
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record[0.08]",
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record[0.0]",
+   "tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds",
+   "tests/sim/test_text_wrapper.py::test_summary_code_passes_the_static_check",
+   "tests/sim/test_text_wrapper.py::test_summary_is_built_from_the_views_observations_info_and_actions_alone",
+   "tests/sim/test_text_wrapper.py::test_summary_raises_before_truncation",
+   "tests/sim/test_text_wrapper.py::test_summary_refuses_counts_other_than_protocol_9_4s[extra]",
+   "tests/sim/test_text_wrapper.py::test_summary_refuses_counts_other_than_protocol_9_4s[fraction]",
+   "tests/sim/test_text_wrapper.py::test_summary_refuses_counts_other_than_protocol_9_4s[missing]",
+   "tests/sim/test_text_wrapper.py::test_summary_refuses_counts_other_than_protocol_9_4s[negative]",
+   "tests/sim/test_text_wrapper.py::test_summary_text_has_exactly_the_fields_at_the_stated_precision",
+   "tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[pi_L]",
+   "tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[s_c-down]",
+   "tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[s_c-up]",
+   "tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[v_T]"
+  ],
+  "base_summary": "21 failed, 308 passed, 2 warnings in 97.77s (0:01:37)",
+  "new_cases": [
+   "tests/sim/test_s8_regime.py::test_every_observation_of_every_episode_shows_the_constrained_regime",
+   "tests/sim/test_s8_regime.py::test_the_constrained_regime_shows_on_every_day_at_official_shapes",
+   "tests/sim/test_s8_regime.py::test_the_regime_shown_follows_the_world_across_resets"
+  ],
+  "new_cases_failing_on_base": [],
+  "breaks": 8,
+  "caught": 8,
+  "not_caught": [],
+  "new_cases_shown_by_no_break": [],
+  "named_not_red": {},
+  "extra_red": {
+   "regime-never-shown": [
+    "tests/sim/test_api.py::test_observation_contents_match_section_10"
+   ],
+   "regime-not-loaded": [
+    "tests/sim/test_api.py::test_observation_contents_match_section_10",
+    "tests/sim/test_bounds.py::test_constrained_regime_holds_non_perishables_until_saturday",
+    "tests/sim/test_bounds.py::test_prices_are_clipped_grid_prices_inside_the_regime"
+   ],
+   "regime-shown-only-at-reset": [
+    "tests/sim/test_api.py::test_observation_contents_match_section_10"
+   ],
+   "regime-hidden-on-saturdays": [
+    "tests/sim/test_api.py::test_observation_contents_match_section_10"
+   ],
+   "regime-hidden-at-o_T": [
+    "tests/sim/test_api.py::test_observation_contents_match_section_10"
+   ],
+   "regime-kept-from-the-first-world": [],
+   "regime-always-constrained": [
+    "tests/sim/test_api.py::test_observation_contents_match_section_10"
+   ],
+   "view-hides-regime": []
+  },
+  "caught_by_no_older_test": [
+   "regime-kept-from-the-first-world",
+   "view-hides-regime"
+  ]
+ }
+}
