@@ -1,0 +1,4 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:03<15:52,  3.07s/it]Loading weights:  60%|█████▉    | 186/311 [00:03<00:01, 82.17it/s]Loading weights:  92%|█████████▏| 285/311 [00:04<00:00, 80.88it/s]Loading weights: 100%|██████████| 311/311 [00:04<00:00, 66.13it/s]
+  0%|          | 0/2 [00:00<?, ?it/s]bash: line 1: 39034 Terminated: 15          SFT_MODEL=Qwen/Qwen3-0.6B SFT_STEPS=2 SFT_MAXTOK=256 /private/tmp/claude-501/s/266707906230/scratchpad/ft-env/bin/python -m experiments.sft.grpo
+/Users/hari/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
