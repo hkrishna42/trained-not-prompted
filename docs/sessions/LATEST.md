@@ -1,14 +1,14 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T09:17:41Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 28/91 done. Ledger: 1220 events.
+== LAB BRIEF 2026-12-24T09:32:06Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 28/91 done. Ledger: 1230 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.3 [in_progress] baseline-engineer: Reference bounds for normalising scores
-  T4.1 [review] llm-engineer: One logged client for every model provider
-  T5.1 [in_progress] rl-engineer: Design memo for small-model RL fine-tuning
+  T4.1 [in_progress] llm-engineer: One logged client for every model provider
+  T5.1 [review] rl-engineer: Design memo for small-model RL fine-tuning
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
@@ -18,14 +18,14 @@ Ready to start (dependencies met):
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T09:02:52Z by lead):
-  T2.3f passed prof-or r1; test-engineer is closing it. Q-030 filed: the guard stops board members from rerunning work in scratch copies, so four verdicts today rest on registered runs and file comparisons. T4.1 is submitted and being reviewed by test-engineer (agent a8bce39b24e940525), who is also checking Q-029's api_calls claim. T3.3 (baseline-engineer) and T5.1 (rl-engineer) are still building; T5.1's run R-20261224-085055-b69a66 may still be running, so check that it has ended before committing it.
-  NEXT: When test-engineer files on T4.1, have llm-engineer (agent ac77be404d7cc844c) rerun task done if it passes. When T3.3 or T5.1 report, read DOUBTS and follow the merge-then-run route (one branch at a time, check src and the G1 documents, run-operator from main).
-  RISKS: G1 waits on Hari's signatures. Q-027 to Q-030 are open.
+Last handover (2026-12-24T09:31:11Z by rl-engineer):
+  T5.1 design memo written and committed: docs/T5.1_finetune_design.md, branch worktree-agent-a06076afda7e4325f at a569a94, with scripts experiments/sft/{obs_budget,grpo,memo_tables}.py. Decisions D-0196 (Qwen3-4B-Instruct-2507, Apache-2.0, needs Hari for adapter publication), D-0197 (TRL 1.20.0 rollout_func with num_generations = G x T), D-0198 (reward NS - f) and D-0204 (budget plan and 10 USD pilot cap, needs Hari). Verified by registered smoke runs on CPU in a scratch venv outside the repo: R-20261224-082525-a376c5 (tokens), R-20261224-083200-edebb8 (tiny model, 5 checks pass) and R-20261224-085055-b69a66 (Qwen3-0.6B, 5 checks pass). R-20261224-083507-4d8f94 failed when I stopped it during
+  NEXT: Lead: merge the branch (experiments/sft/ and docs/ only). Ask prof-rl for the T5.1 review. Route memo section 11.1, env_spec 14.5's train=True list missing sft-small training, to sim-engineer and protocol-author. Decide the owner of the GPU environment lock (11.2). File Hari's questions for D-0196 (adapter publication) and D-0204 (pilot cap).
+  RISKS: Throughput and cost are estimates that rest on 30% compute and 60% bandwidth utilisation, which T5.2 must measure. Token counts come from the synthetic timing world. The 4B model's parse rate is unmeasured: the 0.6B parsed 0.062 of replies, and an all-invalid group gives no GRPO signal. The reward n
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   task:T4.1 test-engineer: revise (docs/reviews/task-T4.1__test-engineer__r1.md)
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
