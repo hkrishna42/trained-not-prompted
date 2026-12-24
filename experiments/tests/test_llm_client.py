@@ -607,15 +607,17 @@ def test_two_processes_of_one_run_calling_at_once_never_both_pass_the_cap(run):
     assert sum(x["charged_usd"] for x in lines(run)) == 0.6 == result(run)["llm"]["charged_usd"]
 
 
-def test_merging_into_result_json_from_two_threads_loses_no_update(run):
+def test_merging_into_result_json_from_four_threads_loses_no_update(run):
+    keys = ("a", "b", "c", "d")
+
     def go(key):
-        for i in range(200):
+        for i in range(300):
             L.merge_result(run, **{key: i})
 
-    with ThreadPoolExecutor(2) as pool:
-        for f in [pool.submit(go, k) for k in ("a", "b")]:
-            f.result()  # a crash in either thread raises here
-    assert (result(run)["a"], result(run)["b"]) == (199, 199)
+    with ThreadPoolExecutor(len(keys)) as pool:
+        for f in [pool.submit(go, k) for k in keys]:
+            f.result()  # a crash in any thread raises here
+    assert [result(run)[k] for k in keys] == [299] * len(keys)
     assert sorted(p.name for p in run.iterdir()) == ["result.json"]  # no temporary file left behind
 
 
