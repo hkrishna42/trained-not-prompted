@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T04:29:03Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 20/83 done. Ledger: 855 events.
+== LAB BRIEF 2026-12-24T04:32:04Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 20/83 done. Ledger: 861 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -24,9 +24,7 @@ Last handover (2026-12-24T04:27:33Z by baseline-engineer):
   RISKS: The base-stock rung lacks an outdating adjustment, so it can lose to naive on very short lives (seen at 1-2 days on synthetic worlds); on T2.6 worlds a failing world is investigated as D-0166 says, and the cause may be the rung. episodes.jsonl always carries per-episode profit (protocol 5.1), so a p
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
-  gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r7.md)
-  gate:G1 prof-stats: revise (docs/reviews/gate-G1__prof-stats__r7.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r6.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r7.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
