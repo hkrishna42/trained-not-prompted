@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T07:39:43Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 24/85 done. Ledger: 1088 events.
+== LAB BRIEF 2026-12-24T07:40:33Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 24/85 done. Ledger: 1092 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.7 [review] sim-engineer: Text and tool wrapper for language-model agents
@@ -17,10 +17,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T07:14:17Z by test-engineer):
-  T2.3a submitted on branch worktree-agent-af8d1f6d58c098f5e at 4721a82 (test-only; src ff3c6284 untouched). breaks_t23a.py applies item 19's six breaks as 13 variants: all caught, 11 by T2.2's tests, the r break only by T2.3b's loader tests (storegym does not draw r; D-0186). New: test_qmax.py (12 cases, failing first, P07 ceil(cap/pack) <= Q_max) and test_regime_rule.py (2 cases, pass). breaks_t23b.py retargeted to T2.3c's text, 33/33. Kit Q_max raised to 10^9 and T2.7a's Q_max-dependent tests adapted, so a P07 check leaves tests/sim green (D-0187). Verified by registered scratch runs R-20261224-065804-0fde92, -065806-2db5d8, -070126-1aa226, -070409-e35dae; expected outcome of the runs from 
-  NEXT: Lead: merge the branch under D-0171 after checking the G1 documents are unchanged; run-operator makes runs 1 to 3 of T2.3a-expected.md from main with --no-editable and checks them against it; test-engineer resubmits citing them; prof-or reviews. Before sim-engineer's P07 fix, take the seed-dependence question (ledger note, D-0187) to the board.
-  RISKS: A reset-time P07 refusal is seed-dependent and could refuse a sealed campaign's (world, seed). If T2.7's text.py fix merges before the runs, T2.7a's two failures disappear and the counts move as the note says. write-off-a-day-late is caught by one test only.
+Last handover (2026-12-24T07:40:33Z by lead):
+  T2.3a: runs from main (R-20261224-071833-64dbb0, R-20261224-072029-090cec, R-20261224-073150-4bb2ad) match the expected outcome; resubmitted; prof-or reviewing. The main .venv had flipped to editable a second time, likely from a reviewer's plain uv run in main. run-operator now restores with uv sync --locked --no-editable before cited runs, and reviewer briefs say to run only in a scratch copy. T2.7 fix (728b8f9) and T2.7a round-2 tests (ae517c6) are merged as 5369b66 and ce558ef (src 8493afb7, tests/sim 9d19294c, G1 documents unchanged). run-operator is making their five runs from main against docs/review_responses/T2.7a-round2.md. A post-freeze amendment list is in a ledger note. Waiting o
+  NEXT: When the five runs land, compare them with T2.7a-round2.md (34 passed, 83 of 83, 67 passed, 365 passed plus 12 test_qmax failures, token files byte-identical to R-20261224-060549-7d0d50). Reopen T2.7a for round 2 if needed, and have sim-engineer resubmit T2.7 citing runs c to e for test-engineer's review. When prof-or files on T2.3a, close or answer it. After G1 is signed: freeze (T1.9), then the 
+  RISKS: The iCloud-synced Desktop keeps producing hidden flags and duplicate files in .venv until Q-027 is answered. test_qmax.py stays red until the P07 seed question is decided, so G2 cannot pass before then. Hari's signatures are the only G1 blocker.
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
