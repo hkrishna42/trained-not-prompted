@@ -3,12 +3,11 @@ collect it. Run from the repository root, under ./h run exec:
 
     uv run --locked --no-editable python tests/sim/breaks_t23b.py
 
-Two bases, each a copy of src/storegym:
-  today  the checkout's storegym, unchanged;
-  fixed  today's plus D-0157's two rules exactly as env_spec 1.3.4 section 5.1 states them (k_i >= 0.01;
-         q = min(q, 1 - 2^-53)). It is here only to show that the tests can pass and to carry the
-         item-25 breaks. It is not storegym's implementation, which T2.3c writes.
-Each break is one or more exact text replacements in a copy of its base. FILES run against the copy
+One base, `today`: a copy of the checkout's src/storegym, unchanged. Until T2.3c a second base, `fixed`,
+added D-0157's two rules to it, to carry the item-25 breaks. T2.3c (merged at 3d2c44f) put them in
+storegym (K_MIN = 0.01 in world.py, the clip at 1 - 2**-53 in env.py), so T2.3a retargeted the item-25
+breaks to that text and dropped `fixed`: every break now applies to `today`.
+Each break is one or more exact text replacements in a copy of the base. FILES run against the copy
 (PYTHONPATH puts it first; the checkout's tests and venv are used, and every run checks that storegym
 imports from the copy). A break is caught when every test it names passes on its base and fails on
 the break; a name without [...] is a test function and stands for all its cases.
@@ -34,8 +33,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 FILES = ["tests/sim/test_loader.py", "tests/sim/test_interface.py", "tests/sim/test_shock_tail.py"]
 E, WD, AC = "env.py", "world.py", "access.py"
-FIX = [(WD, 'sku("dispersion", lo=1e-12)', 'sku("dispersion", lo=0.01)'),
-       (E, "q = np.clip((u - pi) / (1.0 - pi), 0.0, 1.0)", "q = np.clip((u - pi) / (1.0 - pi), 0.0, 1.0 - 2.0**-53)")]
 L, I, S = "tests/sim/test_loader.py::", "tests/sim/test_interface.py::", "tests/sim/test_shock_tail.py::"
 REFUSES = L + "test_loader_refuses"
 W_CHECK = "_need(W >= max(int(L.max()), int(J.max())),"
@@ -104,18 +101,22 @@ BREAKS = [  # (name, base, [(file, old, new)], tests that must turn red, pytest 
      [I + "test_static_check_catches_a_lookalike_spelling"], None),
     ("substring-match", "today", [(AC, 'rf"(?<!\\w){re.escape(name)}(?!\\w)"', "re.escape(name)")],
      [I + "test_static_check_passes_a_lookalike_of_a_longer_identifier"], None),
-    # Item 25 (D-0157), on the fixed base
-    ("floor-too-strict", "fixed", [(WD, 'sku("dispersion", lo=0.01)', 'sku("dispersion", lo=0.010001)')],
+    # Item 25 (D-0157), retargeted by T2.3a to T2.3c's text
+    ("floor-too-strict", "today", [(WD, "K_MIN = 0.01  #", "K_MIN = 0.010001  #")],
      [L + "test_loader_accepts_dispersion_at_k_min"], None),
-    ("guard-too-wide", "fixed", [(E, "0.0, 1.0 - 2.0**-53)", "0.0, 1.0 - 1e-12)")],
+    # Added by T2.3a: these cases failed on T2.3b's `today` and so needed no break; since T2.3c they pass,
+    # and this break, the floor T2.3c replaced, is what shows them
+    ("floor-back-at-1e-12", "today", [(WD, "K_MIN = 0.01  #", "K_MIN = 1e-12  #")],
+     [L + "test_loader_refuses_dispersion_below_k_min"], None),
+    ("guard-too-wide", "today", [(E, "0.0, 1.0 - 2.0**-53)", "0.0, 1.0 - 1e-12)")],
      [S + "test_the_guard_leaves_every_other_cell_unchanged"], None),
-    ("rounding-case-gives-zero", "fixed",
+    ("rounding-case-gives-zero", "today",
      [(E, "0.0, 1.0 - 2.0**-53)", "0.0, 1.0)"),
       (E, "return np.where(u <= pi, 0.0, " + DRAW, "return np.where((u <= pi) | (q >= 1.0), 0.0, " + DRAW)],
      [S + "test_zero_inflated_demand_at_the_top_cell_is_finite"], None),
-    ("top-shock-is-one", "fixed", [(E, "dtype=np.int64) + 0.5) / 2.0**52", "dtype=np.int64) + 1.0) / 2.0**52")],
+    ("top-shock-is-one", "today", [(E, "dtype=np.int64) + 0.5) / 2.0**52", "dtype=np.int64) + 1.0) / 2.0**52")],
      [S + "test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"], None),
-    ("draw-at-a-millionth-of-k", "fixed", [(E, DRAW, "nbinom.ppf(q, k * 1e-6, k * 1e-6 / (k * 1e-6 + lam))")],
+    ("draw-at-a-millionth-of-k", "today", [(E, DRAW, "nbinom.ppf(q, k * 1e-6, k * 1e-6 / (k * 1e-6 + lam))")],
      [S + "test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"],
      [S + "test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"]),
 ]
@@ -159,15 +160,13 @@ def _red(failed, test):
 def main():
     out = Path(os.environ.get("HARNESS_RUN_DIR") or sys.argv[1])
     work = Path(tempfile.mkdtemp(prefix="breaks_t23b_"))
-    bases = {"today": _copy(work, "base-today", []), "fixed": _copy(work, "base-fixed", FIX)}
-    with ThreadPoolExecutor(2) as ex:
-        base_runs = dict(zip(bases, ex.map(lambda b: _pytest(bases[b], None), bases), strict=True))
+    base_runs = {"today": _pytest(_copy(work, "base-today", []), None)}
     for b, r in base_runs.items():
         print(json.dumps({"base": b, **r}), flush=True)
 
     def one(spec):
         name, base, edits, tests, select = spec
-        r = _pytest(_copy(work, name, ([] if base == "today" else FIX) + edits), select)
+        r = _pytest(_copy(work, name, edits), select)
         green_on_base = [t for t in tests if not _red(base_runs[base]["failed"], t)]
         caught = len(green_on_base) == len(tests) and all(_red(r["failed"], t) for t in tests)
         return {"name": name, "base": base, "must_turn_red": tests, "caught": caught, **r}
@@ -189,7 +188,6 @@ def main():
     shown = {c for x in res for c in x["named_red"]}
     unshown = [c for c in cases if c not in base_runs["today"]["failed"] and c not in shown]
     metrics = {"base_today_failed": base_runs["today"]["failed"], "base_today_summary": base_runs["today"]["summary"],
-               "base_fixed_failed": base_runs["fixed"]["failed"], "base_fixed_summary": base_runs["fixed"]["summary"],
                "breaks": len(res), "caught": sum(x["caught"] for x in res),
                "not_caught": [x["name"] for x in res if not x["caught"]],
                "cases": len(cases), "cases_failing_today": len(base_runs["today"]["failed"]),
