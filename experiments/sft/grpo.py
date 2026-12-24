@@ -101,7 +101,10 @@ def generate(model, tok, prompts):
                          max_new_tokens=MAXTOK, return_dict_in_generate=True, output_scores=True,
                          pad_token_id=pad, use_cache=True)
     seq = out.sequences[:, width:]
-    logp = torch.stack(out.scores, 1).float().log_softmax(-1).gather(-1, seq[..., None])[..., 0]
+    # one step at a time: stacking every step's full-vocabulary scores cost gigabytes (R-20261224-083507-4d8f94)
+    logp = torch.stack([s.float().log_softmax(-1).gather(-1, seq[:, i, None])[:, 0]
+                        for i, s in enumerate(out.scores)], 1)
+    del out
     eos = model.generation_config.eos_token_id
     eos = set(eos if isinstance(eos, list) else [eos])
     comps, lps = [], []
