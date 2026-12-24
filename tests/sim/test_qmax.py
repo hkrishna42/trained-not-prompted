@@ -21,7 +21,13 @@ Every refusal is a pair, as in test_loader.py: the same world and seed with Q_ma
 pack_i) loads, and with Q_max one below it is refused. So a world refused for another reason cannot make
 a test pass. That maximum is read from o_0 of the same world and seed at the kit's Q_max (K.Q_KIT), which
 Q_max cannot reach; Q_max sizes the action space only, so it does not move the capacity (checked).
-Today's storegym has no such check, so the refusals fail; sim-engineer adds it.
+
+Today's storegym has no such check, so every case fails, and fails in one way only: storegym loads a world
+P07 forbids, which raises NotRefused. T2.3e (sim-engineer) adds the refusal once the post-freeze amendment
+settles P07's seed dependence (D-0187, D-0188). Until then the module is xfail(raises=NotRefused,
+strict=True) (prof-or T2.3a r1): a NotRefused is the expected failure; any other failure, a precondition's
+included, is reported as a failure; and when the refusal lands every case passes, which strict turns into a
+failure until the marker is removed (T2.3e's acceptance). `pytest --runxfail` shows the cases as they are.
 """
 import json
 import math
@@ -36,6 +42,23 @@ from hypothesis import example, given
 from hypothesis import strategies as st
 
 SEEDS = (0, 1, 2, 3)
+
+
+class NotRefused(AssertionError):
+    """storegym loaded a world P07 forbids: the refusal T2.3e adds is missing."""
+
+
+pytestmark = pytest.mark.xfail(raises=NotRefused, strict=True,
+                               reason="the P07 refusal is T2.3e's, after the post-freeze amendment (D-0188)")
+
+
+def _refused(load, what):
+    """load() builds and resets a world P07 forbids; it must raise ValueError."""
+    try:
+        load()
+    except ValueError:
+        return
+    raise NotRefused(what)
 
 
 def _q(world, q_max):
@@ -60,8 +83,7 @@ def _assert_pair(world, seed):
     o0, _ = K.env_for(_q(world, m)).reset(seed=seed)  # at the bound: it loads, with the same capacity
     assert np.array_equal(np.asarray(o0["capacity"], dtype=float), cap), "Q_max moved the capacity"
     if m >= 2:  # Q_max is at least 1, so the refusal needs m >= 2
-        with pytest.raises(ValueError):
-            K.env_for(_q(world, m - 1)).reset(seed=seed)
+        _refused(lambda: K.env_for(_q(world, m - 1)).reset(seed=seed), f"loaded at Q_max = {m - 1} with {m} cases")
     return m
 
 
@@ -98,8 +120,7 @@ def test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused(seed)
     o0, _ = K.env_for(base).reset(seed=seed)
     assert 32 <= _cases(o0) <= 64, ("the example needs a nominal capacity of 32 to 64 cases", _cases(o0))
     assert _need(up, seed)[1] > 64, ("the example needs more than 64 cases at the shift", _need(up, seed)[1])
-    with pytest.raises(ValueError):
-        K.env_for(up).reset(seed=seed)
+    _refused(lambda: K.env_for(up).reset(seed=seed), "the s_D = +1 world loaded at Q_max = 64")
 
 
 def test_a_reset_into_such_a_world_is_refused_and_leaves_no_episode():
@@ -110,8 +131,7 @@ def test_a_reset_into_such_a_world_is_refused_and_leaves_no_episode():
     env = K.env_for(base)
     o0, _ = env.reset(seed=0, options={"world": base})
     env.step(K.const_policy(K.LIST, 1)(o0, 0))
-    with pytest.raises(ValueError):
-        env.reset(seed=0, options={"world": up})
+    _refused(lambda: env.reset(seed=0, options={"world": up}), "a reset switched into the s_D = +1 world at Q_max = 64")
     with pytest.raises(RuntimeError):
         env.step(K.const_policy(K.LIST, 1)(o0, 0))
 
@@ -166,7 +186,9 @@ def test_every_family_is_checked_sealed_worlds_included(family, kind, declared):
     got = child([[w, s, q] for s, x in zip(SEEDS, m, strict=True) for q in (x, x - 1)])
     for s, x, at, below in zip(SEEDS, m, got[::2], got[1::2], strict=True):
         assert at == {"loaded": True, "cases": x}, (family, s, x, at)
-        assert not below["loaded"], (family, s, f"loaded at Q_max = {x - 1} with {x} cases of capacity")
+        if below["loaded"]:
+            raise NotRefused((family, s, f"loaded at Q_max = {x - 1} with {x} cases of capacity"))
     if family == "shift":
         assert min(m) > 64, m
-        assert not any(r["loaded"] for r in child([[w, s, 64] for s in SEEDS])), "the +1 shift loaded at Q_max = 64"
+        if any(r["loaded"] for r in child([[w, s, 64] for s in SEEDS])):
+            raise NotRefused("the +1 shift loaded at Q_max = 64")

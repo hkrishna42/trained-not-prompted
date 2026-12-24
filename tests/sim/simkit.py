@@ -41,7 +41,9 @@ T2.3a (env_spec 1.3.6) adds test_qmax.py: no episode starts where ceil(cap_i / p
 was up to 168 cases, which P07 forbids. make_world's default Q_max is now Q_KIT, far above any kit
 world's capacity in cases, so the existing tests keep their worlds and pass once storegym refuses
 P07's violations. Q_max does not enter the dynamics: it sizes the action space only (section 6), and the
-kit's policies keep their own order sizes.
+kit's policies keep their own order sizes. So no kit world makes Q_max bind: test_bounds.py's "at most Q_max"
+now holds by the space alone, and only test_qmax.py and test_text_reply.py's Q_max = 12 world exercise a
+binding Q_max (prof-or T2.3a r1 minor).
 
 THE WORLD DICT (a resolved world; small configurations of 14.6 use it with family "small")
 -------------------------------------------------------------------------------------------
@@ -319,7 +321,8 @@ def const_policy(price_index, order=0):
 def naive_policy(q_max=64):
     """Protocol 4.5's `naive`, built from observation fields only. Protocol 4.5 does not say what
     naive does when floor(u / pack) exceeds Q_max; here it orders Q_max and carries the rest in u,
-    so the action stays inside the space (section 6)."""
+    so the action stays inside the space (section 6). Its q_max defaults to P07's 64, not a kit world's
+    Q_KIT: as protocol 4.5's naive on a kit world, pass the world's q_max."""
     state = {}
 
     def act(obs, t):
