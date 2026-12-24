@@ -1,0 +1,6 @@
+   Building trained-not-prompted @ file:///Users/hari/Desktop/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/Desktop/retail-sim
+Uninstalled 1 package in 6ms
+Installed 1 package in 1ms
+bench: seed 0, 20 episodes
+{"store_days": 3600, "store_days_per_second": 2858.433557690476, "step_only_store_days_per_second": 3069.4076922964655, "reset_seconds_mean": 0.004328316799364984, "wall_seconds": 1.293924457859248}
