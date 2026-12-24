@@ -1195,6 +1195,34 @@
     "prof-rl"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T2.6a",
+   "phase": "2",
+   "title": "Break the world generator's drawing of r for an edge SKU (env_spec 16 item 19, deferred by D-0186 and D-0188)",
+   "owner": "test-engineer",
+   "deps": [
+    "T2.6"
+   ],
+   "accept": "A deliberate break in T2.6's world generator, which draws r for an edge SKU outside its allowed range or with the wrong sign, is caught by a named test in a registered run from main. The expected outcome is written before the run, and no test is weakened.",
+   "review": [
+    "prof-or"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T2.6b",
+   "phase": "2",
+   "title": "Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed",
+   "owner": "sim-engineer",
+   "deps": [
+    "T2.6"
+   ],
+   "accept": "A registered run from main reports, for each world family on train and dev, how many (world, seed) pairs the P07 check refuses at Q_max = 64, under the capacity rule the post-freeze amendment adopts. It runs before any test world is sealed, and its result goes to the board at G2.",
+   "review": [
+    "prof-or"
+   ],
+   "gate": "G2"
   }
  ]
 }

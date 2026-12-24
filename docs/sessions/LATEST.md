@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T08:32:19Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 25/87 done. Ledger: 1153 events.
+== LAB BRIEF 2026-12-24T08:36:28Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 25/89 done. Ledger: 1162 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -25,7 +25,6 @@ Last handover (2026-12-24T08:25:31Z by test-engineer):
   RISKS: breaks_t23a.py and breaks_t23d.py collect all of tests/sim, so after this merge their counts change by 3 cases. The property test depends on Hypothesis's derandomized draws (lab profile, 40 examples).
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
-  task:T2.3a prof-or: revise (docs/reviews/task-T2.3a__prof-or__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
