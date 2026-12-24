@@ -1,15 +1,14 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T05:52:50Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 21/85 done. Ledger: 985 events.
+== LAB BRIEF 2026-12-24T05:53:46Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 22/85 done. Ledger: 988 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.7 [review] sim-engineer: Text and tool wrapper for language-model agents
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T2.3c [review] sim-engineer: storegym enforces D-0157 and passes T2.3b's simulator tests
-  T2.3d [review] test-engineer: Test that S8's constrained regime shows pricing_regime = 1 in every observation
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
@@ -20,10 +19,10 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3a test-engineer      Break storegym on purpose: the spec's mutation check (section 16 item 19)
   T2.7a test-engineer      Tests for the language-model wrapper's reply parser, fallback, rules text and token count (env_spec 14.2, D-0179, D-0180)
-Last handover (2026-12-24T05:43:10Z by sim-engineer):
-  T2.7 built on branch worktree-agent-a1c916dd79daab484, commit dbbabe4: storegym.text gains Recorder (summary_values, summary per D-0169, counts printed as given per D-0177), parse_reply and fallback_action (env_spec 14.2, D-0034, D-0180), RULES (rules text), count_tokens (D-0179), and scripts/text_tokens.py. env_spec 14.2 is v1.3.6 with the reply form, tie rule, yesterday's index, the parser's report and the token count. Verified in the worktree: test_text_wrapper.py 24 passed; tests/sim 320 passed and 6 failed (T2.3c's, red on main by design); 11 of 11 scratch breaks of the Recorder turned test_text_wrapper.py red; scratch smoke run R-20261224-054215-c85b5b (synthetic world). The reply pars
-  NEXT: Lead: request test-engineer's T2.7 review; ask test-engineer to write tests for parse_reply, fallback_action and count_tokens (D-0180, D-0179) and for RULES' limits; merge after review and after T2.3b's runs (D-0171), reconciling env_spec's version number with protocol-author's G1 round-10 change set; then run-operator makes the cited runs from main: pytest -q tests/sim/test_text_wrapper.py and sc
-  RISKS: env_spec 1.3.6 may collide with protocol-author's G1 change set, which also edits 14.2 for order_clips. fallback_sku_fields (fields or SKUs) and order_clips (does the Q_max set-down count) are open in protocol 9.4. The rules text's sentence on event marks waits for T2.4's event coding. Tokens per da
+Last handover (2026-12-24T05:53:46Z by lead):
+  T2.3d passed (prof-or r1) on runs from main R-20261224-054238-88be96 and R-20261224-054245-c43a76; test-engineer is closing it with a ledger note naming the runs. T2.3c merged at 3d2c44f after test-engineer r1 pass (src 35fb7b19, G1 documents still byte-identical to be73a69). Run-operator is making its three cited runs from main; expected counts 56, 305, 305 were fixed in a lead note first. T2.7 submitted at 034db7c with the env_spec edit reverted, and is in review by test-engineer. New task T2.7a covers parser, rules and token tests. G1: four professors pass be73a69, and the integrity-auditor waits only on Hari's signed items. Hari's signing batch has not reached the ledger (last hari event
+  NEXT: When T2.3c's runs land, check them against the lead note (56, 305, 305), reopen T2.3c, have sim-engineer resubmit citing them, then test-engineer confirms in round 2. When T2.7's review passes, merge after checking that git diff be73a69 HEAD on both documents stays empty, then cite runs from main. Then dispatch T2.3a (mutation, retarget breaks_t23b, Q_max load check, regime label and rule test) an
+  RISKS: Hari's signatures are the only G1 blocker. Never merge anything that touches the two G1 documents before the signature. Q-012 and Q-026 provenance gaps become blocking at G2.
 Reviews not yet passed:
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
