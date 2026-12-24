@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2354d7b1c5d16ab6/experiments/llm_smoke.py", line 92, in <module>
+    main()
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2354d7b1c5d16ab6/experiments/llm_smoke.py", line 76, in main
+    evaluate.main(["--arm", "llm-A", "--world", str(run_dir / "world.json"), "--seeds", "0", "--cap-usd", "50"],
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2354d7b1c5d16ab6/experiments/evaluate.py", line 367, in main
+    d = episode(a.arm, w.resolve(), s, a.campaign, client)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2354d7b1c5d16ab6/experiments/evaluate.py", line 321, in episode
+    out = converse(cmd, client, cwd=tmp, env=env)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2354d7b1c5d16ab6/experiments/evaluate.py", line 289, in converse
+    raise ServedMismatch(failure)
+experiments.evaluate.ServedMismatch: {'cause': 'served-model mismatch (protocol 9.4, 10.4)', 'served_model_mismatches': 1, 'world_id': 'small-50', 'seed': 0, 'day': 3, 'frozen': ['lab/scripted', 'Scripted'], 'served': ['lab/other', 'Scripted']}
+stderr of the episode's process:
+
