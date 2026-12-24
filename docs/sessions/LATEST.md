@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T01:23:32Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/80 done. Ledger: 628 events.
+== LAB BRIEF 2026-12-24T01:26:30Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/80 done. Ledger: 630 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [in_progress] test-engineer: Write the simulator tests first, from the spec
@@ -14,15 +14,15 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T01:21:18Z by calibration-analyst):
-  T2.5 round 2. The parameter file is brought to env_spec 1.2 and protocol v1.5.6 (2b2f130): P42 by class, the P37 rank rule, P38 at 1 day with range 1 to 7, P22 and P34 names, and every 15.3 transfer_study quoting protocol 13.1. The check script now also checks numbers against the spec text (m1), bears_on_value (m2) and the 13.1 quotes, and reads spec and protocol from git at the declared commit. Mutations in scratch were each caught. Registered run R-20261224-011840-417595: 14 DATA, 1 CITED, 33 ASSUMPTION, 0 problems. Three Walmart annual-report refs verified. D-0123 closes the gross-profit search (D-0122) and leaves the bounds unchanged. D-0124 relabels P38 CITED. Memo and docs/review_respo
-  NEXT: prof-or re-reviews T2.5 against docs/review_responses/T2.5-round2.md. If the T1.10 re-review changes env_spec past 1.2, revise the file's spec block and rerun the param-file-check. T2.5a after T2.3 and T2.4.
-  RISKS: P38 CITED rests on European DC-supplied sources and the round-1 reads (PDFs not re-opened in round 2). The Walmart rate is consolidated, and its cost-of-sales note was not read. The Walmart figures were read through a web-fetch extraction, cross-checked across three reports and the income-statement 
+Last handover (2026-12-24T01:26:30Z by protocol-author):
+  T1.10 round 3: answered prof-or's T1.10 r2 (revise; MC, m-f, m-g). env_spec 1.3 (sha256 fec50299...) and protocol v1.5.7 (sha256 793705ec...) from 1.2 and v1.5.6 at 2b2f130. D-0125 (supersedes D-0120 in that part): a class whose range has separate endpoints is inside only if every endpoint stays in its own range; at the G1 values all six unit-cost levels are beyond for both classes, shelf life's innermost levels inside and the rest beyond. D-0127: P38 carried into the spec as CITED (D-0124), counts 14/1/33, range kept. m-f: section 4 keeps P = 12 as a design bound, not derived. Response docs/review_responses/T1.10-round2.md. ./h check 16 PASS, scan clean, labels recomputed by script.
+  NEXT: prof-or re-reviews T1.10; calibration-analyst repoints the T2.5 file's spec sha to 1.3; if D-0124 is rejected in T2.5's review, the P38 rows revert by decision before the freeze.
+  RISKS: P38's CITED label in the spec depends on T2.5's review accepting D-0124.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
   task:T2.5 prof-or: revise (docs/reviews/task-T2.5__prof-or__r1.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   task:T1.10 prof-or: revise (docs/reviews/task-T1.10__prof-or__r2.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
