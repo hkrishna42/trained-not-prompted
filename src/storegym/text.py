@@ -30,11 +30,40 @@ Field by field (section 10 -> text), the mapping 14.2 asks T2.7 to document:
 Numbers print exactly: integers without a decimal point, money to the cent, other values in Python's
 shortest round-trip form.
 
+Where env_spec 14.2 (version 1.3.6, as signed at G1) is silent, this module follows D-0179 and D-0180, and
+this docstring is where those rules are written down until the spec takes them at its first amendment
+after the freeze.
+
 RULES is the rules text: the mechanics of sections 3 and 6 and the reply's form, with no parameter value,
 true value, demand coefficient, episode length or identity (14.2; protocol 9.2).
-parse_reply(reply, obs, action_space) turns a reply into an action, with the per-SKU fallback of D-0034
-and the form of D-0180; fallback_action(obs) is protocol 9.4's whole-day fallback.
-count_tokens(text) is the wrapper's token count, the same for every model (D-0179).
+
+Replies: parse_reply(reply, obs, action_space) -> (action, report) (14.2, D-0034, D-0180).
+  form      one JSON object, alone or inside one Markdown code fence:
+            {"skus": {"S01": {"price": ..., "order": ...}, ...}, "notes": "..."}. A price or an order is a
+            JSON number or a string holding a decimal numeral, read exactly (Decimal, compared, never
+            rounded). A reply that is not such an object, has no skus object, or repeats a key in any
+            object cannot be parsed as a whole: parsed is False, every SKU gets the fallback with every
+            field marked unusable, and protocol 9.4 counts the day as fallback_days_parse. Labels outside
+            S01..S<N>, and other keys, are ignored; notes is returned if it is a string, else "".
+  price     must equal one of the SKU's eight grid prices to the cent. A level outside the allowed range
+            is passed on for section 6 to clip. At a list price of 0.09 or less adjacent levels can share
+            a price; the parser takes the level nearest list (5), which is unique, and inside the allowed
+            range whenever any of the tied levels is. The charged price is the same either way.
+  order     a whole number of cases, 0 or more. Above Q_max (read from action_space) it is set to Q_max
+            and reported as order_set_down. The set-down is not a clip: the runner counts it as protocol
+            5.1's order_qmax_setdowns, and order_clips counts section 6's clips only (D-0178).
+  fallback  a SKU with an unusable or missing field keeps yesterday's level, the grid index of the last
+            column of o_t's price_hist (list on day 0), and orders 0. fallback_action(obs) gives that for
+            every SKU: protocol 9.4's whole-day fallback.
+  report    parsed, notes, and per SKU price_unusable, order_unusable, fallback and order_set_down. Which of
+            them fallback_sku_fields counts is protocol 9.4's.
+
+Tokens: count_tokens(text) (14.2, D-0179) is the larger of the number of pieces cl100k_base's pre-tokenizer
+splits the text into (its pattern, with letters and digits as ASCII classes) and ceil(UTF-8 bytes / 4). It
+is the same for every model, needs no download and calls no API, and protocol 9.3's notes cap uses it. On
+ASCII text, wherever the piece count is the larger term, it is a lower bound on cl100k_base's count. A
+model's own token counts come from its call log (T4.1). scripts/text_tokens.py reports it per simulated day.
+
 Recorder(view) passes an arm view's reset and step through and builds the end-of-episode summary from
 the observations and actions alone (14.2; D-0149, D-0169, D-0177).
 """
