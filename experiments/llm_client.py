@@ -1,7 +1,7 @@
 """The logged model client (T4.1): one code path for every model, through OpenRouter's chat completions
-(D-0015; protocol 9.1, 9.4, 9.6, 10.5). Decisions: D-0192 (the log), D-0193 and D-0204 (the cost booked),
-D-0194 and D-0203 (the budget stop), D-0195 and D-0206 (events, routing, senders), D-0205 (what a call counts
-as after a failed retry).
+(D-0015; protocol 9.1, 9.4, 9.6, 10.5). Decisions: D-0192 (the log), D-0208 (the cost booked; supersedes
+D-0193), D-0207 (the budget stop; supersedes D-0194), D-0210 (events, routing, senders; supersedes D-0195),
+D-0209 (what a call counts as after a failed retry).
 
     c = Client("<model id>", provider="<provider slug>", prices=<OpenRouter pricing>, cap_usd=..., max_tokens=...,
                params={...}, served=("<model as served>", "<provider as served>"))
@@ -21,7 +21,7 @@ attempt's line. rec["event"] is that attempt's event:
               has no choice, has an error in the choice, ends with finish_reason "error" or is not JSON
   timeout     sent, and no complete reply within 600 s; never retried
 rec["counted_as"] is what the runner acts on and counts: the event, except that a retry which times out after
-a transport error counts as transport (D-0205). Whether a reply parses is the runner's
+a transport error counts as transport (D-0209). Whether a reply parses is the runner's
 (storegym.text.parse_reply); outcome(reply), run on an ok reply, puts its result in the same line.
 
 The budget stop (protocol 10.5). cap_usd must be a finite number above 0, every price a finite number of at
@@ -103,7 +103,7 @@ from storegym.text import count_tokens
 URL = "https://openrouter.ai/api/v1/chat/completions"
 TIMEOUT_S = 600.0  # protocol 9.4
 RETRY_WAIT_S = 30.0  # protocol 9.4
-PARAMS = {"temperature", "reasoning"}  # protocol 9.5's call parameters; the output limit is max_tokens (D-0206)
+PARAMS = {"temperature", "reasoning"}  # protocol 9.5's call parameters; the output limit is max_tokens (D-0210)
 FLAGS = ("fallback", "price_unusable", "order_unusable", "order_set_down")
 KEYS = ("ts", "latency_s", "run_id", "mock", "call", "attempt", "context", "model", "request", "prompt_sha256",
         "prompt_bytes", "prompt_tokens_wrapper", "event", "counted_as", "sent", "http_status", "error", "request_id",
@@ -309,7 +309,7 @@ class Client:
         live = self.send is openrouter
         if (live or getattr(self.send, "mock", None) is not True) if self.mock else not live:
             raise RuntimeError("in a mock run (HARNESS_MOCK=1) only a sender declaring mock = True runs, such as the "
-                               "test double; outside a mock run only the live sender, openrouter (D-0206)")
+                               "test double; outside a mock run only the live sender, openrouter (D-0210)")
         run_dir = os.environ.get("HARNESS_RUN_DIR")
         if not run_dir:
             raise RuntimeError("HARNESS_RUN_DIR is unset: model calls are made only inside ./h run exec (lab-runs)")
@@ -378,7 +378,7 @@ class Client:
     def call(self, messages, *, context=None, outcome=None) -> dict:
         json.dumps(context)  # a line that cannot be written must fail before the request, not after it
         # ponytail: one call at a time per run, so a run's calls never overlap; parallel episodes go in separate
-        # runs, each with its own cap (D-0203). In-flight reserves in a shared file would allow overlap.
+        # runs, each with its own cap (D-0207). In-flight reserves in a shared file would allow overlap.
         with open(self.log, "a") as turn:
             fcntl.flock(turn, fcntl.LOCK_EX)
             return self._call(messages, context, outcome)
@@ -392,7 +392,7 @@ class Client:
                 break
             self._write(rec)
             self.sleep(RETRY_WAIT_S)
-        # 9.4: "if that fails" read as "if the retry brings no reply" (D-0205)
+        # 9.4: "if that fails" read as "if the retry brings no reply" (D-0209)
         rec["counted_as"] = "transport" if attempt == 2 and rec["event"] == "timeout" else rec["event"]
         if outcome is not None and rec["event"] == "ok":
             try:
