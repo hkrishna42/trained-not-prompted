@@ -221,11 +221,14 @@ def test_privileged_contents():
         env.privileged("other")
 
 
-MODEL_CASES = [None] + [(f, v) for f, levels in sorted(K.SHIFT_LEVELS.items()) for v in (levels[0], levels[-1])]
+# levels[0] is the innermost level on one side of 1 (or 0), levels[-1] the outermost on the other; plus
+# protocol 8.2's extended lead-time level +6 (prof-or T2.2 r2 minor)
+MODEL_CASES = ([None] + [(f, v) for f, levels in sorted(K.SHIFT_LEVELS.items()) for v in (levels[0], levels[-1])]
+               + [("d_L", K.EXTENDED_LEVELS["d_L"][-1])])
 
 
 def _model_world(shift):
-    w = K.make_world(n=4, t=6, sku={"shelf_life": [4, 0, 6, 2], "zero_share": [0.0, 0.25, 0.0, 0.25]},
+    w = K.make_world(n=4, t=6, w=12, h=12, sku={"shelf_life": [4, 0, 6, 2], "zero_share": [0.0, 0.25, 0.0, 0.25]},
                      lost_sale_penalty=0.2, terminal_value=0.6, picking_share=0.25, disposal_rate=0.05)
     return K.with_shift(w, *shift) if shift else w
 
