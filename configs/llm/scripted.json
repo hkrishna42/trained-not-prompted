@@ -1,0 +1,10 @@
+{
+ "model": "lab/scripted",
+ "provider": "scripted",
+ "served": ["lab/scripted", "Scripted"],
+ "prices": {"prompt": 0, "completion": 0, "request": 0.25},
+ "max_tokens": 16000,
+ "params": {},
+ "prompt": "prompts/llm.md",
+ "event_names": null
+}
