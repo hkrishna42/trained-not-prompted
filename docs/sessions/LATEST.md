@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T22:25:27Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 30/93 done. Ledger: 1837 events.
+== LAB BRIEF 2026-12-24T22:29:17Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 30/93 done. Ledger: 1838 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -24,9 +24,9 @@ Last handover (2026-12-24T22:13:14Z by rl-engineer):
   NEXT: Lead: have sim-engineer pin torch 2.16.0 and stable-baselines3 2.9.2 (D-0220); merge T3.3's refdp.py and refmodel.py, then this branch; run-operator makes runs 1 and 2 of docs/review_responses/T3.4-expected.md from main; then test-engineer and prof-rl review. Do not mark T3.4 done until C4 passes (Hari) and the runs from main match.
   RISKS: The anchors use T3.3's WIP oracle (c83dbc1); if T3.3 changes it before merging, run 2's numbers change. Checkpoint evaluation runs in-process, not one process per episode (D-0219; 4.7 reading for prof-rl). T2.8's unmerged runner counts only two of the four counts and expects one feature row per day;
 Reviews not yet passed:
-  task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r1.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
@@ -41,7 +41,6 @@ Waiting on Hari:
   Q-030 Q-030 Reviewers cannot rerun the work they review (not urgent; a gap in the board's independence). In four reviews today the guard refused a board member's atte
   Q-031 Q-031 C4 fails on one stopped run, and only you can clear it. R-20261224-203022-bdb987 (T3.4's PPO comparison, kind dev, exit -15, no result.json) was stopped a
 Budget: api $0/$600, gpu $0/$150
-INTEGRITY FAILURES (fix before anything else):
-  C4-runs: R-20261224-203022-bdb987/stdout.log changed after the run
+Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
 ```
