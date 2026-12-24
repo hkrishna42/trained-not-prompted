@@ -1,14 +1,13 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T06:10:46Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 22/85 done. Ledger: 1016 events.
+== LAB BRIEF 2026-12-24T06:12:48Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 23/85 done. Ledger: 1018 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.7 [review] sim-engineer: Text and tool wrapper for language-model agents
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
-  T2.3c [review] sim-engineer: storegym enforces D-0157 and passes T2.3b's simulator tests
   T2.7a [in_progress] test-engineer: Tests for the language-model wrapper's reply parser, fallback, rules text and token count (env_spec 14.2, D-0179, D-0180)
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
@@ -24,8 +23,8 @@ Last handover (2026-12-24T06:10:45Z by test-engineer):
   NEXT: Lead: mark T2.3c done. Two minors to record or answer: a ledger note that D-0182's rerun ran at 248bffb, not 3d2c44f, with equal code trees; and the submission's 'only docs and the ledger differ' also omits harness/status.html and results/. Questions for the lead: who ran uv editable in the main checkout at 05:50:30Z; whether to ask Hari for a guard rule on --no-editable; whether the repo on an iC
   RISKS: The actor behind the 05:50:30Z editable build is unknown, and D-0182's control lives only in briefs, so a flip can recur. The repo sits on an iCloud-synced Desktop, which may explain the hidden .pth flags (D-0147) and the 'trained_not_prompted 2.pth' copy.
 Reviews not yet passed:
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
@@ -35,6 +34,7 @@ Waiting on Hari:
   Q-024 Q-024 Let the task list carry the protocol (G1 r1: prof-stats B1, prof-rl M1, integrity-auditor B2). The harness can add tasks but cannot amend an existing task
   Q-025 Should ./h run exec record the commit and dirty status of the directory it runs in, rather than of the main checkout? Today a run started from a git worktree (w
   Q-026 Q-025 Harness finding (not urgent; matters before any cited run is made from a worktree, and before official runs). ./h run exec records the run's commit and di
+  Q-027 Q-027 The repository sits on an iCloud-synced Desktop, and that is a risk to the lab's records (test-engineer T2.3c r2 question). Finder's iCloud Desktop and Do
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
