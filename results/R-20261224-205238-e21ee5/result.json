@@ -1,0 +1,560 @@
+{
+ "metrics": {
+  "agree": true,
+  "diff_mean_final_ns": 0.008146050038493224,
+  "ci90_low": -0.004792643983187012,
+  "ci90_high": 0.02108474406017346,
+  "welch_df": 17.42524965728515,
+  "delta": 0.05,
+  "mean_final_ns_single": 0.8023970013522543,
+  "sd_final_ns_single": 0.015066512671959303,
+  "mean_final_ns_sb3": 0.7942509513137611,
+  "sd_final_ns_sb3": 0.0181038777405745,
+  "flatness_single_300": {
+   "delta_flat": 0.021320082474316604,
+   "reading": "flat"
+  },
+  "flatness_single_301": {
+   "delta_flat": 0.024195273619954882,
+   "reading": "flat"
+  },
+  "flatness_single_302": {
+   "delta_flat": 0.03221389792190321,
+   "reading": "rising"
+  },
+  "flatness_single_303": {
+   "delta_flat": 0.00827037007830056,
+   "reading": "flat"
+  },
+  "flatness_single_304": {
+   "delta_flat": 0.011892998626085949,
+   "reading": "flat"
+  },
+  "flatness_single_305": {
+   "delta_flat": 0.01897921020578197,
+   "reading": "flat"
+  },
+  "flatness_single_306": {
+   "delta_flat": 0.00925762596556512,
+   "reading": "flat"
+  },
+  "flatness_single_307": {
+   "delta_flat": 0.006562138779765414,
+   "reading": "flat"
+  },
+  "flatness_single_308": {
+   "delta_flat": 0.014827861605442916,
+   "reading": "flat"
+  },
+  "flatness_single_309": {
+   "delta_flat": 0.02645240554078465,
+   "reading": "rising"
+  },
+  "flatness_sb3_310": {
+   "delta_flat": 0.005050986146908576,
+   "reading": "flat"
+  },
+  "flatness_sb3_311": {
+   "delta_flat": -0.013213565602402277,
+   "reading": "flat"
+  },
+  "flatness_sb3_312": {
+   "delta_flat": 0.025686694135292787,
+   "reading": "rising"
+  },
+  "flatness_sb3_313": {
+   "delta_flat": 0.00987750010553301,
+   "reading": "flat"
+  },
+  "flatness_sb3_314": {
+   "delta_flat": 0.016122194124085443,
+   "reading": "flat"
+  },
+  "flatness_sb3_315": {
+   "delta_flat": 0.01533289618925382,
+   "reading": "flat"
+  },
+  "flatness_sb3_316": {
+   "delta_flat": 0.012020980545618398,
+   "reading": "flat"
+  },
+  "flatness_sb3_317": {
+   "delta_flat": 0.017712023687401546,
+   "reading": "flat"
+  },
+  "flatness_sb3_318": {
+   "delta_flat": 0.03019187225235742,
+   "reading": "rising"
+  },
+  "flatness_sb3_319": {
+   "delta_flat": 0.01526684828249425,
+   "reading": "flat"
+  }
+ },
+ "final_ns_by_seed": {
+  "single": {
+   "300": 0.7825889435090058,
+   "301": 0.8163155286726628,
+   "302": 0.8146378837957613,
+   "303": 0.7944863597427438,
+   "304": 0.8240579486877502,
+   "305": 0.7907757076207477,
+   "306": 0.8034493611653757,
+   "307": 0.8172439266275505,
+   "308": 0.7824122161915462,
+   "309": 0.798002137509399
+  },
+  "sb3": {
+   "310": 0.7715262262102749,
+   "311": 0.7624144964967916,
+   "312": 0.828192108134956,
+   "313": 0.80063876715054,
+   "314": 0.7998455713706154,
+   "315": 0.7877453238309969,
+   "316": 0.8050443462461694,
+   "317": 0.799625851971613,
+   "318": 0.7956669997435972,
+   "319": 0.7918098219820574
+  }
+ },
+ "budget_store_days": 1638400,
+ "rollouts": 800,
+ "checkpoints": 20,
+ "eval_seeds": [
+  5000,
+  5001,
+  5002,
+  5003,
+  5004,
+  5005,
+  5006,
+  5007,
+  5008,
+  5009,
+  5010,
+  5011,
+  5012,
+  5013,
+  5014,
+  5015,
+  5016,
+  5017,
+  5018,
+  5019
+ ],
+ "train_seeds": {
+  "single": [
+   300,
+   301,
+   302,
+   303,
+   304,
+   305,
+   306,
+   307,
+   308,
+   309
+  ],
+  "sb3": [
+   310,
+   311,
+   312,
+   313,
+   314,
+   315,
+   316,
+   317,
+   318,
+   319
+  ]
+ },
+ "world": "t34-reduced-1",
+ "hp": {
+  "n_stores": 8,
+  "n_steps": 256,
+  "n_minibatches": 32,
+  "n_epochs": 10,
+  "lr": 0.0003,
+  "adam_eps": 1e-05,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "ent_coef": 0.0,
+  "vf_coef": 0.5,
+  "max_grad_norm": 0.5,
+  "hidden": [
+   64,
+   64
+  ],
+  "levels": 20
+ },
+ "anchors": {
+  "5000": {
+   "naive": -225.37259589041096,
+   "oracle": 475.78474657534247
+  },
+  "5001": {
+   "naive": 447.2586369863014,
+   "oracle": 547.126691780822
+  },
+  "5002": {
+   "naive": 329.2183082191781,
+   "oracle": 592.8294520547945
+  },
+  "5003": {
+   "naive": 348.9933356164384,
+   "oracle": 478.9542876712329
+  },
+  "5004": {
+   "naive": -29.171815068493114,
+   "oracle": 464.8128904109589
+  },
+  "5005": {
+   "naive": 166.8649589041096,
+   "oracle": 475.8088219178082
+  },
+  "5006": {
+   "naive": 398.25133561643844,
+   "oracle": 540.8665136986301
+  },
+  "5007": {
+   "naive": 134.89182191780827,
+   "oracle": 516.8730821917808
+  },
+  "5008": {
+   "naive": -71.6380616438356,
+   "oracle": 460.9974109589041
+  },
+  "5009": {
+   "naive": 168.77726027397262,
+   "oracle": 479.03950000000003
+  },
+  "5010": {
+   "naive": -117.39751369863015,
+   "oracle": 497.64863698630137
+  },
+  "5011": {
+   "naive": 240.42769178082193,
+   "oracle": 583.043280821918
+  },
+  "5012": {
+   "naive": 250.31687671232882,
+   "oracle": 521.0944109589042
+  },
+  "5013": {
+   "naive": 508.55295205479456,
+   "oracle": 576.8433835616438
+  },
+  "5014": {
+   "naive": 86.84077397260276,
+   "oracle": 450.9953698630137
+  },
+  "5015": {
+   "naive": 23.53306164383566,
+   "oracle": 496.63297260273976
+  },
+  "5016": {
+   "naive": -22.916739726027387,
+   "oracle": 451.0388424657534
+  },
+  "5017": {
+   "naive": 356.32692465753433,
+   "oracle": 580.7830890410959
+  },
+  "5018": {
+   "naive": -9.147102739726002,
+   "oracle": 529.9166301369863
+  },
+  "5019": {
+   "naive": 459.43413013698637,
+   "oracle": 553.2250479452056
+  }
+ },
+ "oracle_restricted_skus": 0,
+ "train_seconds": {
+  "single-300": 2671.4042007923126,
+  "single-301": 2677.390467643738,
+  "single-302": 2656.203399181366,
+  "single-303": 2672.7819719314575,
+  "single-304": 2693.294149875641,
+  "single-305": 2668.0582909584045,
+  "single-306": 2669.389475107193,
+  "single-307": 2668.238708972931,
+  "single-308": 2666.685693025589,
+  "single-309": 2691.2891340255737,
+  "sb3-310": 1936.8379600048065,
+  "sb3-311": 1929.834979057312,
+  "sb3-312": 1940.061232805252,
+  "sb3-313": 1954.5334258079529,
+  "sb3-314": 1947.6146059036255,
+  "sb3-315": 1948.4040219783783,
+  "sb3-316": 1946.4668848514557,
+  "sb3-317": 1950.5146000385284,
+  "sb3-318": 1948.36860704422,
+  "sb3-319": 1938.1519060134888
+ },
+ "versions": {
+  "python": "3.12.13",
+  "torch": "2.16.0",
+  "stable_baselines3": "2.9.2",
+  "numpy": "2.5.5"
+ },
+ "harness_seed": null,
+ "record": {
+  "layout": "shared per-SKU: one row per SKU position, its own fields then the store fields",
+  "features": [
+   {
+    "name": "weekday",
+    "sources": [
+     "weekday"
+    ],
+    "width": 7,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "day_of_year",
+    "sources": [
+     "day_of_year"
+    ],
+    "width": 1,
+    "structural_scale": 366.0,
+    "held": false
+   },
+   {
+    "name": "season",
+    "sources": [
+     "season"
+    ],
+    "width": 2,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "cal_events",
+    "sources": [
+     "cal_events"
+    ],
+    "width": 28,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "cal_snap",
+    "sources": [
+     "cal_snap"
+    ],
+    "width": 14,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "order_fee",
+    "sources": [
+     "order_fee"
+    ],
+    "width": 1,
+    "structural_scale": null,
+    "held": true
+   },
+   {
+    "name": "holding_rate",
+    "sources": [
+     "holding_rate"
+    ],
+    "width": 1,
+    "structural_scale": 1.0,
+    "held": true
+   },
+   {
+    "name": "disposal_rate",
+    "sources": [
+     "disposal_rate"
+    ],
+    "width": 1,
+    "structural_scale": 1.0,
+    "held": true
+   },
+   {
+    "name": "pricing_regime",
+    "sources": [
+     "pricing_regime"
+    ],
+    "width": 1,
+    "structural_scale": 1.0,
+    "held": true
+   },
+   {
+    "name": "category",
+    "sources": [
+     "category"
+    ],
+    "width": 3,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "list_price",
+    "sources": [
+     "list_price"
+    ],
+    "width": 1,
+    "structural_scale": "list_price",
+    "held": false
+   },
+   {
+    "name": "unit_cost/list_price",
+    "sources": [
+     "unit_cost",
+     "list_price"
+    ],
+    "width": 1,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "case_pack/capacity",
+    "sources": [
+     "case_pack",
+     "capacity"
+    ],
+    "width": 1,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "lead_time",
+    "sources": [
+     "lead_time"
+    ],
+    "width": 1,
+    "structural_scale": null,
+    "held": true
+   },
+   {
+    "name": "shelf_life",
+    "sources": [
+     "shelf_life"
+    ],
+    "width": 1,
+    "structural_scale": 30.0,
+    "held": false
+   },
+   {
+    "name": "price_range",
+    "sources": [
+     "price_range"
+    ],
+    "width": 2,
+    "structural_scale": 7.0,
+    "held": false
+   },
+   {
+    "name": "capacity",
+    "sources": [
+     "capacity"
+    ],
+    "width": 1,
+    "structural_scale": "capacity",
+    "held": false
+   },
+   {
+    "name": "on_hand/capacity",
+    "sources": [
+     "on_hand",
+     "capacity"
+    ],
+    "width": 61,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "pipeline",
+    "sources": [
+     "pipeline"
+    ],
+    "width": 12,
+    "structural_scale": "capacity",
+    "held": true
+   },
+   {
+    "name": "sales_hist/capacity",
+    "sources": [
+     "sales_hist",
+     "capacity"
+    ],
+    "width": 28,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "price_hist",
+    "sources": [
+     "price_hist"
+    ],
+    "width": 28,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "soldout_hist",
+    "sources": [
+     "soldout_hist"
+    ],
+    "width": 28,
+    "structural_scale": 1.0,
+    "held": false
+   },
+   {
+    "name": "spoiled_hist/capacity",
+    "sources": [
+     "spoiled_hist",
+     "capacity"
+    ],
+    "width": 28,
+    "structural_scale": 1.0,
+    "held": false
+   }
+  ],
+  "held_fixed_values": {
+   "pipeline": 0.0,
+   "lead_time": 1.0,
+   "order_fee": 0.25,
+   "holding_rate": 0.25,
+   "disposal_rate": 0.0,
+   "pricing_regime": 0.0
+  },
+  "stock_on_order_read_by_an_unheld_input": false,
+  "normaliser": {
+   "kind": "running mean and variance per column, pooled over SKU positions and stores",
+   "epsilon": 1e-08,
+   "clip": 10.0,
+   "prior_count": 0.0001,
+   "updates": "training only"
+  },
+  "reward_scale": "each SKU's share of r_t divided by its list_price x capacity",
+  "actions": {
+   "price": "index clipped into [lo, hi]",
+   "order": "up to level/20 of capacity, whole cases, at most the room and Q_max"
+  },
+  "hp": {
+   "n_stores": 8,
+   "n_steps": 256,
+   "n_minibatches": 32,
+   "n_epochs": 10,
+   "lr": 0.0003,
+   "adam_eps": 1e-05,
+   "gamma": 0.99,
+   "gae_lambda": 0.95,
+   "clip_range": 0.2,
+   "ent_coef": 0.0,
+   "vf_coef": 0.5,
+   "max_grad_norm": 0.5,
+   "hidden": [
+    64,
+    64
+   ],
+   "levels": 20
+  }
+ }
+}

@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T21:47:01Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 30/93 done. Ledger: 1829 events.
+== LAB BRIEF 2026-12-24T22:14:18Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 30/93 done. Ledger: 1833 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -19,14 +19,14 @@ Ready to start (dependencies met):
   T4.2 llm-engineer       The prompted agent
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T21:47:00Z by rl-engineer):
-  T5.1 round 2, the lead's review of 49b174c, is answered on branch t5.1-r2 at 4911dcb. D-0234 (supersedes D-0233's re-application rule) has T5.3 keep 14-day S1 slices only if an equivalence test passes before any training spend: TOST at 0.05 as in protocol 4.3, both over-ordering policies' 90% intervals inside +-15%, on 36 train worlds x 10 seeds (360 units), with a fully divisor-free statistic and a two-level bootstrap. Estimated power is about 0.97 at a true deviation of 0. If 14 days fails, S1 is 28 days if that passes; if neither passes, there is no spend. The memo now says 'nearly divisor-free' for the synthetic measure. The response lists for prof-rl, as known weaknesses: the all-invali
-  NEXT: Lead: merge t5.1-r2 at 4911dcb, resolve C4, run ./h task done T5.1, and ask prof-rl for round 2. Correct slice_bias's definition text ('nearly divisor-free') when the script next changes. T5.3 implements D-0234's test before any spend.
-  RISKS: D-0234's power estimate assumes between-world spread at most doubles the synthetic store's standard error. If real worlds spread more, the test fails for lack of data, and S1 falls back to 28 days or the curriculum stops.
+Last handover (2026-12-24T22:13:14Z by rl-engineer):
+  T3.4 built and checked in scratch on branch worktree-agent-a73dded850820e108 (head 31ce6c3): experiments/ppo/train.py (single-file PPO, shared per-SKU layout, bounded actions, hold, pooled normaliser clipped at 10, C_run with structural scales, four counts), sb3_ref.py (SB3 2.9.2 on the same adapter), crosscheck.py (one checkpoint evaluator, reduced world t34-reduced-1, naive and exact-oracle anchors, Welch-TOST), experiments/tests/test_ppo.py (29 tests, R-20261224-212448-5d7053: 29 passed). Pilot R-20261224-201406-647579 doubled the budget to 1,638,400 store-days by D-0219's rule. Cross-check attempt 1 R-20261224-205238-e21ee5: agree, difference 0.0081, Welch 90% [-0.0048, 0.0211]. Decision
+  NEXT: Lead: have sim-engineer pin torch 2.16.0 and stable-baselines3 2.9.2 (D-0220); merge T3.3's refdp.py and refmodel.py, then this branch; run-operator makes runs 1 and 2 of docs/review_responses/T3.4-expected.md from main; then test-engineer and prof-rl review. Do not mark T3.4 done until C4 passes (Hari) and the runs from main match.
+  RISKS: The anchors use T3.3's WIP oracle (c83dbc1); if T3.3 changes it before merging, run 2's numbers change. Checkpoint evaluation runs in-process, not one process per episode (D-0219; 4.7 reading for prof-rl). T2.8's unmerged runner counts only two of the four counts and expects one feature row per day;
 Reviews not yet passed:
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
