@@ -1,0 +1,168 @@
+"""Deliberate breaks for T2.3b's simulator tests (test-engineer). Not a test module: pytest does not
+collect it. Run from the repository root, under ./h run exec:
+
+    uv run --locked --no-editable python tests/sim/breaks_t23b.py
+
+Two bases, each a copy of src/storegym:
+  today  the checkout's storegym, unchanged;
+  fixed  today's plus D-0157's two rules exactly as env_spec 1.3.4 section 5.1 states them (k_i >= 0.01;
+         q = min(q, 1 - 2^-53)). It is here only to show that the tests can pass and to carry the
+         item-25 breaks. It is not storegym's implementation, which T2.3c writes.
+Each break is one or more exact text replacements in a copy of its base. FILES run against the copy
+(PYTHONPATH puts it first; the checkout's tests and venv are used, and every run checks that storegym
+imports from the copy). A break is caught when every test it names passes on its base and fails on
+the break. Writes breaks.json and result.json into $HARNESS_RUN_DIR (or the folder given as argv[1]).
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+FILES = ["tests/sim/test_loader.py", "tests/sim/test_interface.py", "tests/sim/test_shock_tail.py"]
+E, WD, AC = "env.py", "world.py", "access.py"
+FIX = [(WD, 'sku("dispersion", lo=1e-12)', 'sku("dispersion", lo=0.01)'),
+       (E, "q = np.clip((u - pi) / (1.0 - pi), 0.0, 1.0)", "q = np.clip((u - pi) / (1.0 - pi), 0.0, 1.0 - 2.0**-53)")]
+L, I, S = "tests/sim/test_loader.py::", "tests/sim/test_interface.py::", "tests/sim/test_shock_tail.py::"
+REFUSES = L + "test_loader_refuses"
+W_CHECK = "_need(W >= max(int(L.max()), int(J.max())),"
+SHIFT_RULE = ('and shift["factor"] in SHIFT_OK\n              and _is_num(shift["value"]) and SHIFT_OK[shift["factor"]](shift["value"])')
+DRAW = "nbinom.ppf(q, k, k / (k + lam))"
+
+BREAKS = [  # (name, base, [(file, old, new)], tests that must turn red, pytest selection or None for FILES)
+    # D-0148 (4): the loader's refusals
+    ("H-above-W-accepted", "today", [(WD, '_need(H <= W, "H must', '_need(True, "H must')], [REFUSES + "[H above W]"], None),
+    ("W-ignores-lead-time", "today", [(WD, W_CHECK, "_need(W >= int(J.max()),")],
+     [REFUSES + "[W below the true lead time]", REFUSES + "[W below the true lead time under d_L]"], None),
+    ("W-checks-book-lead-time", "today", [(WD, W_CHECK, "_need(W >= max(int(L_book.max()), int(J.max())),")],
+     [REFUSES + "[W below the true lead time under d_L]"], None),
+    ("W-ignores-J-init", "today", [(WD, W_CHECK, "_need(W >= int(L.max()),")],
+     [REFUSES + "[W below J_init]", REFUSES + "[W below J_init of a non-perishable]"], None),
+    ("cents-unchecked", "today", [(WD, "np.all(np.abs(a * 100 - cents) < 1e-6)", "True")],
+     [REFUSES + "[list price not whole cents]", REFUSES + "[unit cost not whole cents]"], None),
+    ("range-without-list-accepted", "today", [(WD, "np.all((pr[:, 0] <= LIST) & (LIST <= pr[:, 1]))", "True")],
+     [REFUSES + "[price range below list]", REFUSES + "[price range above list]"], None),
+    ("edge-r-unchecked", "today", [(WD, "all(r == 1.0 for x, r in zip(source, draw_r, strict=True) if x in EDGE)", "True")],
+     [REFUSES + f"[{s} with r other than 1]" for s in ("edge_inelastic", "edge_elastic", "wrong_sign")], None),
+    ("wrong-sign-drawn", "today", [(WD, 'EDGE = ("edge_inelastic", "edge_elastic", "wrong_sign")',
+                                    'EDGE = ("edge_inelastic", "edge_elastic")')],
+     [REFUSES + "[wrong_sign with r other than 1]"], None),
+    ("s_b-domain-open", "today", [(WD, '"s_b": lambda v: v > 0', '"s_b": lambda v: True')],
+     [REFUSES + "[s_b = 0.0]", REFUSES + "[s_b = -1.0]"], None),
+    ("s_D-domain-open", "today", [(WD, '"s_D": lambda v: v > -1', '"s_D": lambda v: True')],
+     [REFUSES + "[s_D = -1.0]", REFUSES + "[s_D = -1.5]"], None),
+    ("d_L-not-whole", "today", [(WD, '"d_L": lambda v: v == int(v)', '"d_L": lambda v: True')], [REFUSES + "[d_L = 1.5]"], None),
+    ("f_S-domain-open", "today", [(WD, '"f_S": lambda v: v > 0', '"f_S": lambda v: True')], [REFUSES + "[f_S = -0.5]"], None),
+    ("s_c-domain-open", "today", [(WD, '"s_c": lambda v: v > -1}', '"s_c": lambda v: True}')], [REFUSES + "[s_c = -1.0]"], None),
+    ("unknown-factor-accepted", "today",
+     [(WD, SHIFT_RULE, 'and _is_num(shift["value"]) and SHIFT_OK.get(shift["factor"], lambda v: True)(shift["value"])')],
+     [REFUSES + "[an unknown shift factor]"], None),
+    ("not-JSON-native", "today", [(WD, "w = json.loads(json.dumps(world, allow_nan=False))", 'w = __import__("copy").deepcopy(world)')],
+     [REFUSES + "[a NumPy array]", REFUSES + "[a NumPy integer]"], None),
+    ("test-world-with-shift-accepted", "today", [(WD, '_need(family != "test" or not (shift or variants),', "_need(True,")],
+     [L + "test_loader_refuses_a_family_that_contradicts_the_world[test]"], None),
+    ("test-world-with-variant-accepted", "today", [(WD, 'family != "test" or not (shift or variants)', 'family != "test" or not shift')],
+     [L + "test_loader_refuses_a_family_that_contradicts_the_world[test]"], None),
+    ("shift-world-without-shift-accepted", "today", [(WD, '_need(family != "shift" or shift,', "_need(True,")],
+     [L + "test_loader_refuses_a_family_that_contradicts_the_world[shift]"], None),
+    ("variant-world-without-variant-accepted", "today", [(WD, '_need(family != "variant" or variants,', "_need(True,")],
+     [L + "test_loader_refuses_a_family_that_contradicts_the_world[shift]"], None),
+    # D-0148 (5): the action and the episode's bounds
+    ("float-action-accepted", "today", [(E, " or not np.issubdtype(a.dtype, np.integer)", "")],
+     [I + "test_a_non_integer_action_is_refused_and_the_day_does_not_advance"], None),
+    ("step-after-truncation-unchecked", "today", [(E, "if t is None or t >= b.T:", "if t is None:")],
+     [I + "test_step_after_truncation_raises_and_changes_nothing"], None),
+    ("step-before-reset-unchecked", "today", [(E, "if t is None or t >= b.T:", "if t is not None and t >= b.T:")],
+     [I + "test_step_before_reset_raises_runtime_error"], None),
+    # D-0148 (6): the training view's check at step
+    ("train-view-unguarded-at-step", "today", [(AC, "            guard(env.world_family)\n            obs, reward", "            obs, reward")],
+     [I + "test_a_train_view_never_steps_a_dev_world",
+      I + "test_a_train_view_refuses_to_step_once_another_view_has_switched_to_a_dev_world",
+      I + "test_a_train_view_never_steps_a_sealed_world"], None),
+    # D-0148 (7): the static check's normalisation
+    ("no-normalisation", "today", [(AC, 'text = unicodedata.normalize("NFKC", source)', "text = source")],
+     [I + "test_static_check_catches_a_lookalike_spelling"], None),
+    ("NFC-not-NFKC", "today", [(AC, 'unicodedata.normalize("NFKC", source)', 'unicodedata.normalize("NFC", source)')],
+     [I + "test_static_check_catches_a_lookalike_spelling"], None),
+    # Item 25 (D-0157), on the fixed base
+    ("floor-too-strict", "fixed", [(WD, 'sku("dispersion", lo=0.01)', 'sku("dispersion", lo=0.010001)')],
+     [L + "test_loader_accepts_dispersion_at_k_min"], None),
+    ("guard-too-wide", "fixed", [(E, "0.0, 1.0 - 2.0**-53)", "0.0, 1.0 - 1e-12)")],
+     [S + "test_the_guard_leaves_every_other_cell_unchanged"], None),
+    ("rounding-case-gives-zero", "fixed",
+     [(E, "0.0, 1.0 - 2.0**-53)", "0.0, 1.0)"),
+      (E, "return np.where(u <= pi, 0.0, " + DRAW, "return np.where((u <= pi) | (q >= 1.0), 0.0, " + DRAW)],
+     [S + "test_zero_inflated_demand_at_the_top_cell_is_finite"], None),
+    ("top-shock-is-one", "fixed", [(E, "dtype=np.int64) + 0.5) / 2.0**52", "dtype=np.int64) + 1.0) / 2.0**52")],
+     [S + "test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"], None),
+    ("draw-at-a-millionth-of-k", "fixed", [(E, DRAW, "nbinom.ppf(q, k * 1e-6, k * 1e-6 / (k * 1e-6 + lam))")],
+     [S + "test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"],
+     [S + "test_a_draw_at_k_min_and_lambda_1e4_at_the_top_cell_finishes_with_a_finite_integer"]),
+]
+
+
+def _copy(work, name, edits):
+    d = work / name
+    shutil.copytree(ROOT / "src", d / "src")
+    for file, old, new in edits:
+        p = d / "src/storegym" / file
+        text = p.read_text()
+        if text.count(old) != 1:
+            raise SystemExit(f"{name}: the text to replace occurs {text.count(old)} times in {file}: {old!r}")
+        p.write_text(text.replace(old, new))
+    return d / "src"
+
+
+def _pytest(src, select):
+    env = {**os.environ, "PYTHONPATH": str(src), "COLUMNS": "1000"}  # wide, so no node id is cut short
+    where = subprocess.run([sys.executable, "-c", "import storegym; print(storegym.__file__)"], env=env, cwd=ROOT,
+                           capture_output=True, text=True, check=True).stdout.strip()
+    assert where.startswith(str(src)), (where, src)
+    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *(select or FILES)],
+                       env=env, cwd=ROOT, capture_output=True, text=True, check=False, timeout=1800)
+    lines = r.stdout.splitlines()
+    failed = sorted({x.split(" ", 1)[1].split(" - ", 1)[0] for x in lines if x.startswith(("FAILED ", "ERROR "))})
+    return {"exit": r.returncode, "failed": failed, "summary": lines[-1] if lines else "", "imported_from": where}
+
+
+def _red(failed, test):
+    """`test` is a node id, or a function's id standing for all its cases."""
+    return any(f == test or f.startswith(test + "[") for f in failed)
+
+
+def main():
+    out = Path(os.environ.get("HARNESS_RUN_DIR") or sys.argv[1])
+    work = Path(tempfile.mkdtemp(prefix="breaks_t23b_"))
+    bases = {"today": _copy(work, "base-today", []), "fixed": _copy(work, "base-fixed", FIX)}
+    with ThreadPoolExecutor(2) as ex:
+        base_runs = dict(zip(bases, ex.map(lambda b: _pytest(bases[b], None), bases), strict=True))
+    for b, r in base_runs.items():
+        print(json.dumps({"base": b, **r}), flush=True)
+
+    def one(spec):
+        name, base, edits, tests, select = spec
+        r = _pytest(_copy(work, name, ([] if base == "today" else FIX) + edits), select)
+        green_on_base = [t for t in tests if not _red(base_runs[base]["failed"], t)]
+        caught = len(green_on_base) == len(tests) and all(_red(r["failed"], t) for t in tests)
+        return {"name": name, "base": base, "must_turn_red": tests, "caught": caught, **r}
+
+    with ThreadPoolExecutor(4) as ex:
+        res = list(ex.map(one, BREAKS))
+    for x in res:
+        print(json.dumps(x), flush=True)
+    metrics = {"base_today_failed": base_runs["today"]["failed"], "base_today_summary": base_runs["today"]["summary"],
+               "base_fixed_failed": base_runs["fixed"]["failed"], "base_fixed_summary": base_runs["fixed"]["summary"],
+               "breaks": len(res), "caught": sum(x["caught"] for x in res),
+               "not_caught": [x["name"] for x in res if not x["caught"]]}
+    (out / "breaks.json").write_text(json.dumps([{"base": b, **r} for b, r in base_runs.items()] + res, indent=1) + "\n")
+    (out / "result.json").write_text(json.dumps({"metrics": metrics}, indent=1) + "\n")
+    shutil.rmtree(work, ignore_errors=True)
+    print(json.dumps(metrics, indent=1))
+
+
+if __name__ == "__main__":
+    main()

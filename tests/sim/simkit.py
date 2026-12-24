@@ -28,6 +28,14 @@ THE CONTRACT (the parts the spec does not name are pinned by T2.2's decision rec
   storegym.assign.DEFAULTS, case_packs, shelf_lives, book_lead_times   # item 23 (D-0119)
   storegym.params.load(path), assign_params(rows), elasticity_source(beta_tilde, s, band)  # item 15 (D-0140)
 
+T2.3b (env_spec 1.3.4, commit 9536045) adds tests for D-0148's readings and section 16 item 25 in
+test_loader.py, test_interface.py and test_shock_tail.py (they gate T2.3c), and for 14.2's end-of-episode
+summary at the end of test_text_wrapper.py (it gates T2.7), where storegym.text.Recorder's contract is
+written out. test_shock_tail.py places chosen shock cells by replacing numpy.random.default_rng, through
+which D-0148 (2) records that storegym draws its shocks; each of its tests checks the shocks it got.
+Their readings are D-0169. env_spec 1.3.5 (commit 7d5ac99, sha256 7293afbc) changes none of the rules they
+test: its 5.1 addition says which k each report uses (D-0163).
+
 THE WORLD DICT (a resolved world; small configurations of 14.6 use it with family "small")
 -------------------------------------------------------------------------------------------
 JSON-native. Store level: family, world_id, base_world_id, world_key, N, T, W, H, F, age_bins (A),
