@@ -56,9 +56,11 @@ def spaces(b):
 def quantile(u, lam, k, pi):
     """Section 5.1 (D-0137): the generalised inverse CDF, the smallest x >= 0 with F(x) >= u, where
     F(x) = pi + (1 - pi) F_NB(x) and F_NB is the negative binomial with mean lam and size k. For u <= pi
-    that is 0; otherwise F_NB's quantile at (u - pi) / (1 - pi). It never decreases in lam, so for a
-    fixed u demand never increases with the price."""
-    q = np.clip((u - pi) / (1.0 - pi), 0.0, 1.0)
+    that is 0; otherwise F_NB's quantile at q = min((u - pi) / (1 - pi), 1 - 2^-53). The ratio can round
+    to exactly 1 at the top shock cell, where the quantile is infinite; the bound, the largest double
+    below 1, changes only that case (D-0157). It never decreases in lam, so for a fixed u demand never
+    increases with the price."""
+    q = np.clip((u - pi) / (1.0 - pi), 0.0, 1.0 - 2.0**-53)
     return np.where(u <= pi, 0.0, nbinom.ppf(q, k, k / (k + lam)))
 
 

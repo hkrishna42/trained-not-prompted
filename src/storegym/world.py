@@ -25,6 +25,7 @@ _DECLARED = os.environ.get("HARNESS_WORLDS") or None
 GRID = (0.50, 0.60, 0.70, 0.80, 0.90, 1.00, 1.10, 1.20)  # P06, the only grid any world may use (D-0139)
 GRID_PCT = np.array([50, 60, 70, 80, 90, 100, 110, 120], dtype=np.int64)  # 100 M_j, exact integers
 LIST = 5                                                 # index of list price, always allowed (section 6)
+K_MIN = 0.01  # 5.1 (D-0157): the dispersion floor, a design value for computation; below it a draw may not finish
 FAMILIES = ("train", "dev", "test", "shift", "variant", "small")
 SOURCES = ("data", "weak", "edge_inelastic", "edge_elastic", "wrong_sign")
 EDGE = ("edge_inelastic", "edge_elastic", "wrong_sign")
@@ -135,7 +136,7 @@ def load_world(world) -> World:
     pr = sku("price_range", (N, 2), 0, len(GRID) - 1, integer=True)
     _need(np.all((pr[:, 0] <= LIST) & (LIST <= pr[:, 1])), "every price range must hold list, index 5 (section 6)")
     log_base = sku("log_base", (W + T, N))
-    beta, k = sku("elasticity", hi=0.0), sku("dispersion", lo=1e-12)
+    beta, k = sku("elasticity", hi=0.0), sku("dispersion", lo=K_MIN)
     pi, draw_r = sku("zero_share", lo=0.0, hi=1 - 1e-12), sku("draw_r", lo=1e-12)
     source = s.get("source")
     _need(isinstance(source, list) and len(source) == N and all(x in SOURCES for x in source),
