@@ -23,7 +23,7 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   acts on, before it acts, and writes train.input_counts(days (T, N, d), act.checkpoint): protocol 5.1's
   held_input_days, untrained_input_days, clip_input_days and clip_input_days_by_field (4.3, D-0159,
   D-0170, D-0172).
-- llm-A, llm-B and llm-C (T4.2) share experiments/arms/llm.py. make gets call= and config=, and act carries
+- llm-A, llm-B and llm-C (T4.2; D-0242, D-0243, D-0246) share experiments/arms/llm.py. make gets call= and config=, and act carries
   act.counts, protocol 9.4's counts and order_qmax_setdowns. The model client stays in this runner's process:
   the episode's process sends each day's messages over a pipe and gets the event back, so the call log lands
   in the run folder while the arm's process has no run folder, no API key and nothing of another episode. The

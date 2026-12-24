@@ -4,7 +4,8 @@ run's configuration; this file is the same for all.
 Each day is one call: the system message is the prompt file and the wrapper's rules text, the user message is
 the whole rendered observation and the notes the model last wrote. Nothing else is sent. call(messages, read)
 is the runner's: it makes the logged call, has read(reply) parse a reply that came, and returns protocol 9.4's
-event ("ok", "refusal", "transport" or "timeout"). The arm never sees the client, the run folder or a key.
+event ("ok", "refusal", "transport" or "timeout"). The arm never sees the client, the run folder or a key
+(D-0242). Decisions: D-0244 (notes and counts), D-0245 (the prompt).
 """
 from bisect import bisect_right
 from pathlib import Path
