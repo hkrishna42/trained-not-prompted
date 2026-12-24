@@ -16,8 +16,9 @@ protocol-author, and test-engineer's T2.3 round-1 major 2 and its zero-share min
 - The diff: `git diff 69ec3d9 <this commit> -- docs/RESEARCH_PROTOCOL.md docs/env_spec.md`. The
   commit that adds this file holds both documents. protocol-author's report to the lead names it,
   because a file cannot carry its own commit hash (integrity-auditor r5 M3).
-- Decisions: D-0152 to D-0157, all under T1.8. There is also one ledger note: D-0155 also supersedes
-  D-0120 in the label's wording only.
+- Decisions: D-0152 to D-0158, all under T1.8. D-0158 (P30 stays) followed the item-4 run and
+  changes neither document. There is also one ledger note: D-0155 also supersedes D-0120 in the
+  label's wording only.
 - Not edited:
   - 13.1's range table, so the T2.5 parameter file's `transfer_study` quotes still match it;
   - every section 15 row of env_spec, so `scripts/check_param_file.py` still matches its rows.
@@ -33,7 +34,9 @@ For every edit in this change set:
 The only parameter file it read is `configs/params/operating_t25.json`. That file holds no M5 value:
 its DATA rows are empty, with status "pending T2.4". The dispersion floor (D-0157) was chosen from
 the simulator's computation alone. The margin estimate (item 4 below) uses only P30 and P37 from that
-file. protocol-author launched no run in this change set.
+file. protocol-author launched no run in this change set. The one run behind it,
+R-20261224-034930-1bd26a, was stats-analyst's, and its record shows that its only input was that
+file.
 
 ---
 
@@ -213,15 +216,51 @@ shows what (f) or (g) would have bought, and 8.6 prints it beside the lead-time 
    - env_spec 12.1: the variants are P31, P32, P42 and P45 only.
    - The paper states it in its scope (section 1) and limitations (13.1), from env_spec L20.
 
-### M2: the margin the realism check will likely find (pending a registered run; not yet answered)
+### M2: the margin the realism check will likely find (answered by a registered run and D-0158)
 
-- **Not done in this change set.** The guard lets protocol-author write only under `docs/` and
-  `configs/protocol/`, so it could not commit the script the brief asks for.
-- **The handoff.** By the lead's instruction, stats-analyst writes `analysis/margin_band_estimate.py`
-  from the text in the appendix, commits it, and runs it under `./h run exec` from the main checkout.
-- **The input.** Only `configs/params/operating_t25.json` (P30, P37), and no M5 file.
-- **Then the decision.** protocol-author records whether P30 stays, citing that run, as a follow-up
-  under T1.8 and before T1.9. T2.4, the first task that may read sales, depends on T1.9.
+- **The run.** R-20261224-034930-1bd26a.
+  - It ran with kind dev, task T1.8, actor stats-analyst, at commit febda4b, exit 0, not dirty.
+  - The script is `analysis/margin_band_estimate.py`, identical to this file's appendix (checked
+    with `diff`).
+  - The hashes of its `result.json` and `stdout.log` match the run record.
+  - Its only input was `configs/params/operating_t25.json` (P30, P37), and it read no M5 value.
+  - protocol-author could not write the script itself, because the guard limits it to `docs/` and
+    `configs/protocol/`, so stats-analyst committed it and ran it, at the lead's instruction.
+- **What it found**, copied from its `result.json`. The values are the store margin with revenue
+  weighted by P37's SKU shares (perishable 0.6, an assumption), against 13.5's inclusive bounds 0.214
+  to 0.277. This is arithmetic on assumed values, not a result:
+
+  | Every SKU at | Write-off rate 0 (at list) | 0.04 | 0.12 | At list, any revenue weights |
+  |---|---|---|---|---|
+  | g_lo | 0.21, below | 0.1913, below | 0.1486, below | 0.15 to 0.25 |
+  | band midpoint | 0.31, above | 0.2937, above | 0.2568, inside | 0.25 to 0.35 |
+  | g_hi | 0.41, above | 0.3962, above | 0.365, above | 0.35 to 0.45 |
+
+- **The reading.**
+  - The assumptions do not fix the outcome. It depends on where T2.4's elasticity estimates place
+    the SKUs in their bands, and on spoilage in the pilot. Neither is known now.
+  - At the midpoint and at g_hi the store sits above the range, except at the midpoint with spoilage
+    at the top of EIB-121's range. Markdowns, which H* attempt 0 applies, lower `RGM` further and are
+    not in the table.
+  - So your suspicion holds: 13.5's "above" sentence is the likely one, unless many SKUs sit low in
+    their bands.
+- **The decision (D-0158): the band stays, and its consequence is stated now.**
+  - P30 stays at perishable 0.25 to 0.45 and non-perishable 0.15 to 0.35, and D-0107 stands.
+  - The paper accepts in advance that the realism check will probably print "the pricing results
+    may overstate what they would earn at a US grocer's margins".
+  - It was recorded before T2.4's first M5 read: T2.4 is todo and depends on T1.9.
+- **Why not lower or narrow the band.**
+  - P30 is an item-level margin at list, while the comparison is a store-wide realised margin, after
+    markdowns and shrink, over departments this store does not stock.
+  - D-0107's sources support the band as it is, and none supports lowering it.
+  - Lowering it would raise every edge SKU's elasticity, b_hat = 1/g. That makes active pricing worth
+    more, which favours the arms that price most, in the direction the "above" sentence warns about.
+  - It would tune an assumption to the check meant to test it, and it still would not secure
+    "inside".
+  - Changing the comparison set after this estimate would be a forking path.
+- **What must follow: nothing.**
+  - The protocol, env_spec, the T2.5 parameter file and 13.1's range table are unchanged.
+  - The commit that adds this answer leaves both documents byte-identical to c91e845.
 - **No estimate appears in either document,** and none was computed by hand.
 - **What the script computes.**
   - The store margin at list, under three cases: every SKU at g_lo, at the band midpoint, and at
@@ -459,3 +498,6 @@ stays. It cites the run ID, and weighs these options:
 - change the comparison set, which is rejected in advance as a forking path.
 
 P30 stays recorded as D-0107 until then.
+
+**Done.** stats-analyst committed this script unchanged at febda4b and ran it as
+R-20261224-034930-1bd26a. D-0158 keeps P30, with the consequence stated (prof-advisor M2 above).
