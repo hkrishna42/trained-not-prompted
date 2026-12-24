@@ -1070,6 +1070,21 @@
     "integrity-auditor"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T2.5a",
+   "phase": "2",
+   "title": "P42 share check: perishable SKUs unprofitable at list",
+   "owner": "calibration-analyst",
+   "deps": [
+    "T2.3",
+    "T2.4"
+   ],
+   "accept": "A registered analysis run reports the share of perishable SKUs that cannot be stocked at a profit at list price (min(1, mu S / n) <= 1 - g, env_spec 7.1 and P42), using each SKU's M5 mean sales (P22), its margin from T2.4 and the pack and shelf-life rules as T2.3 implements them. If the share is above 20 percent, P42 is revisited with a decision record before G2 (protocol 10.10).",
+   "review": [
+    "prof-or"
+   ],
+   "gate": "G2"
   }
  ]
 }
