@@ -1,28 +1,27 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T06:21:56Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 24/85 done. Ledger: 1033 events.
+== LAB BRIEF 2026-12-24T06:38:06Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 23/85 done. Ledger: 1038 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T2.3a [in_progress] test-engineer: Break storegym on purpose: the spec's mutation check (section 16 item 19)
-  T2.7a [in_progress] test-engineer: Tests for the language-model wrapper's reply parser, fallback, rules text and token count (env_spec 14.2, D-0179, D-0180)
+  T2.7a [review] test-engineer: Tests for the language-model wrapper's reply parser, fallback, rules text and token count (env_spec 14.2, D-0179, D-0180)
 Ready to start (dependencies met):
+  T2.7 sim-engineer       Text and tool wrapper for language-model agents
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
   T3.3 baseline-engineer  Reference bounds for normalising scores
   T3.4 rl-engineer        PPO in one auditable file
-  T4.1 llm-engineer       One logged client for every model provider
-  T5.1 rl-engineer        Design memo for small-model RL fine-tuning
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T06:21:56Z by lead):
-  T2.7 passed (test-engineer r2); sim-engineer is closing it with --commit d0ae296. D-0183 binds the label tests (history oldest first, pipeline days-since-ordered offset, age 0 on arrival, regime word) to T2.7a, and the T2.7a agent was told. test-engineer flagged probe C4 as a possible deviation of text.py from env_spec 14.2, for T2.7a to confirm. Still running: T2.7a and T2.3a (test-engineer worktrees). Waiting on Hari: Q-027 (iCloud-synced repository, guard enforcement of --no-editable) and the G1 signing batch (last hari event seq 701).
-  NEXT: Confirm T2.7 shows done. When T2.7a returns, write its package citing D-0183, merge the test-only branch under D-0171 after checking the G1 documents are unchanged, have run-operator make the cited runs from main, then prof-rl reviews. If a test exposes a text.py fault, reopen T2.7 and send the fix to sim-engineer. When T2.3a returns, the same route with prof-or; any src fix (the Q_max loader refu
-  RISKS: A text.py deviation (probe C4) may reopen T2.7. The iCloud sync risk stays open until Hari answers Q-027. Hari's signatures are the only G1 blocker.
+Last handover (2026-12-24T06:36:45Z by test-engineer):
+  T2.7a: 30 new tests for storegym.text (parse_reply, fallback_action, RULES, count_tokens; labels per D-0183) and a 68-break driver, at 7534a9c on worktree-agent-a1d7e8caa5f6685bb; expected outcome of the runs from main fixed in docs/review_responses/T2.7a-fail-first.md (cd763fa). Verified by scratch runs only: 28 pass and 2 fail on text.py at src ff3c6284; 68 of 68 breaks caught, every passing case shown. The 2 failures are faults in text.py (fence info string or CRLF; JSON integers over 4,300 digits), recorded in a ledger note, not fixed. Readings D-0184.
+  NEXT: Lead: merge the test-only branch (D-0171), have run-operator make runs 1 and 2 from main exactly as the note writes them, route the two faults to sim-engineer (reopens T2.7), then send prof-rl the package. If src moves off ff3c6284 first, ask test-engineer to restate the outcome before the runs.
+  RISKS: The two red tests stay red on main until sim-engineer fixes text.py or D-0180's owner records a narrower rule (then correct the tests with a note, never delete). count_tokens is pinned to D-0179's definition, not checked against tiktoken's engine or BPE. Cases D-0184 leaves open are untested.
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
