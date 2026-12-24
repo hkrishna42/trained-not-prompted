@@ -1,0 +1,15 @@
+   Building trained-not-prompted @ file:///Users/hari/Desktop/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/Desktop/retail-sim
+Uninstalled 1 package in 12ms
+Installed 1 package in 1ms
+text_tokens: seed 0, one episode
+{
+ "obs_tokens_per_day_mean": 21914.105555555554,
+ "obs_tokens_per_day_min": 21105,
+ "obs_tokens_per_day_max": 22246,
+ "rules_tokens": 798,
+ "reply_tokens_per_day_mean": 903.0,
+ "days_bytes_term_binds": 0,
+ "days": 180,
+ "replies_parsed_back_exactly": true
+}
