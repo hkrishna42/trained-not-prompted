@@ -10,7 +10,8 @@ For each slice length T in (14, 28) it scores every policy three ways, the polic
   tail_rule   T + L days; on the last L days list price and no orders; J = sum of r_t over days < T minus
               (spoilage + disposal + holding cost) over days >= T, so tail sales earn nothing and tail spoilage
               of end stock is charged;
-  tail_naive  T + L days; on the last L days protocol 4.5's naive arm (fresh counter) runs on; J = the whole
+  tail_naive  T + L days; on the last L days protocol 4.5's naive arm takes over (its first day counts day T-1's
+              sales and write-offs, experiments/sft/naive.py); J = the whole
               T + L days' profit, so the end state is valued by what L more days of replenishment make of it.
 L = longest shelf life + longest lead time + 1, so every unit on hand or on order at the end of day T-1 sells
 or spoils within the tail. Each is compared with the 180-day episode, the evaluation's length. Scores are profit
@@ -31,6 +32,7 @@ from pathlib import Path
 
 import numpy as np
 
+from experiments.sft.naive import naive_policy
 from scripts.bench import timing_world
 from storegym import StoreEnv, text
 
@@ -55,41 +57,35 @@ def cases(obs, q_max, k=1.0):
 
 
 def policies(q_max):
+    """Factories: each call makes a fresh policy, so no state passes from one episode to the next."""
     n5 = np.full(N, 5)
-
-    def naive(o, s):  # protocol 4.5: list price; replace yesterday's sales and write-offs in whole cases
-        if s.get("t", 0):
-            s["u"] = s["u"] + o["sales_hist"][:, -1] + o["spoiled_hist"][:, -1]
-        s.setdefault("u", np.zeros(N))
-        s["t"] = s.get("t", 0) + 1
-        n = np.minimum(np.floor(s["u"] / o["case_pack"]), q_max)
-        s["u"] = s["u"] - n * o["case_pack"]
-        return {"price": n5, "order": n.astype(np.int64)}
-
-    return {"canonical": lambda o, s: {"price": n5, "order": cases(o, q_max)},
-            "over x2": lambda o, s: {"price": n5, "order": cases(o, q_max, 2.0)},
-            "over x3": lambda o, s: {"price": n5, "order": cases(o, q_max, 3.0)},
-            "under x0.5": lambda o, s: {"price": n5, "order": cases(o, q_max, 0.5)},
-            FALLBACK: lambda o, s: text.fallback_action(o),
-            "naive": naive}
+    return {"canonical": lambda: lambda o: {"price": n5, "order": cases(o, q_max)},
+            "over x2": lambda: lambda o: {"price": n5, "order": cases(o, q_max, 2.0)},
+            "over x3": lambda: lambda o: {"price": n5, "order": cases(o, q_max, 3.0)},
+            "under x0.5": lambda: lambda o: {"price": n5, "order": cases(o, q_max, 0.5)},
+            FALLBACK: lambda: text.fallback_action,
+            "naive": lambda: naive_policy(q_max)}
 
 
 def randomised(q_max, rng):
-    def act(o, s):  # canonical orders times a lognormal, price one grid level either side of list
+    def act(o):  # canonical orders times a lognormal, price one grid level either side of list
         base = np.ceil(o["sales_hist"][:, -1] / o["case_pack"])
         return {"price": rng.integers(4, 7, N),
                 "order": np.minimum(np.round(base * rng.lognormal(0.0, 0.5, N)), q_max).astype(np.int64)}
-    return act
+    return lambda: act
 
 
-def play(world, seed, policy, t_act, tail=None):
-    """The policy acts on days < t_act; on later days `tail` acts (default: list price, order nothing)."""
+def no_orders():
+    return lambda o: {"price": np.full(N, 5), "order": np.zeros(N, dtype=np.int64)}
+
+
+def play(world, seed, make, t_act, make_tail=no_orders):
+    """A fresh policy from `make` acts on days < t_act; a fresh one from `make_tail` on the later days."""
     env = StoreEnv(world=world)
     obs, _ = env.reset(seed=seed)
-    state, tail_state = {}, {}
-    rule = tail or (lambda o, s: {"price": np.full(N, 5), "order": np.zeros(N, dtype=np.int64)})
+    act, tail = make(), make_tail()
     for t in range(world["T"]):
-        obs, *_ = env.step(policy(obs, state) if t < t_act else rule(obs, tail_state))
+        obs, *_ = env.step(act(obs) if t < t_act else tail(obs))
     rec = env.episode_record()
     window = float(rec["reward"][:t_act].sum())
     return {"J": window, "J_tail": window - float(sum(rec[k][t_act:].sum() for k in TAIL_COSTS)),
@@ -106,7 +102,7 @@ def main():
     if not out:
         sys.exit("slice_bias: HARNESS_RUN_DIR is unset; run it under ./h run exec (lab-runs)")
     seed0 = int(os.environ.get("HARNESS_SEED") or 0)
-    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout.strip()  # noqa: E731
+    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout.strip()
     base = timing_world(n=N, t=EVAL_T + TAIL_MAX)  # its draws depend on its length, so build it once, long enough
     tail_len = int(max(base["skus"]["shelf_life"]) + max(base["skus"]["lead_time"]) + 1)
     assert tail_len <= TAIL_MAX
@@ -114,7 +110,7 @@ def main():
     # Three ways to score a T-day slice, each as (J, scale) for every policy:
     #   raw         the T-day episode as the simulator scores it;
     #   tail_rule   T + L days, list price and no orders after day T-1, tail sales not credited (J_tail);
-    #   tail_naive  T + L days, the naive arm (fresh counter) after day T-1, the whole T + L days scored.
+    #   tail_naive  T + L days, the naive arm taking over after day T-1, the whole T + L days scored.
     def score(variant, t, s, p):
         if variant == "raw":
             r = play(cut(base, t), s, p, t)
@@ -122,7 +118,7 @@ def main():
         if variant == "tail_rule":
             r = play(cut(base, t + tail_len), s, p, t)
             return r["J_tail"], r
-        r = play(cut(base, t + tail_len), s, p, t, tail=pols["naive"])
+        r = play(cut(base, t + tail_len), s, p, t, make_tail=lambda: naive_policy(q_max, counts_yesterday=True))
         return r["J_all"], r
 
     variants = ("raw", "tail_rule", "tail_naive")

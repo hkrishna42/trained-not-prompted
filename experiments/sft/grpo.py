@@ -2,9 +2,10 @@
 
 The design is docs/T5.1_finetune_design.md sections 3 to 5 (round 2). One GRPO group is G episodes on the same
 world and seed, so every member faces the same demand draws (common random numbers, env_spec 13). The model
-acts on days 0..T-1, one call per day with a fresh prompt (protocol 9.3). Then protocol 4.5's naive arm runs
-the store for L more days (the tail), with no model call, so that the stock and orders the model leaves behind
-are valued by what L days of replenishment make of them (memo section 5).
+acts on days 0..T-1, one call per day with a fresh prompt (protocol 9.3). Then protocol 4.5's naive arm takes
+over the store for L more days (the tail; its first day counts day T-1's flows), with no model call, so that
+the stock and orders the model leaves behind are valued by what L days of replenishment make of them (memo
+section 5).
 Every day's (prompt, reply) is one training row, and all T rows of episode g carry episode g's reward. TRL
 normalises advantages over blocks of num_generations consecutive rows (trl 1.20.0,
 GRPOTrainer._generate_and_score_completions), so num_generations = G * T makes one block one group of episodes;
@@ -38,14 +39,16 @@ from pathlib import Path
 import numpy as np
 import torch
 from datasets import Dataset
-from huggingface_hub import HfApi
 from peft import LoraConfig
 from transformers import AutoModelForCausalLM, AutoTokenizer, TrainerCallback
 from trl import GRPOConfig, GRPOTrainer
 
+from experiments.sft.naive import naive_policy
 from scripts.bench import timing_world
 from storegym import ArmView, StoreEnv, text
 
+REVISIONS = {"trl-internal-testing/tiny-Qwen3ForCausalLM": "92ee0a3c801d3ffbec16626c3b9f5fe60e778253",
+             "Qwen/Qwen3-0.6B": "c1899de289a04d12100db370d81485cdf75e47ca"}  # pinned, as recorded in round 1's runs
 MODEL = os.environ.get("SFT_MODEL", "trl-internal-testing/tiny-Qwen3ForCausalLM")
 G, T, N, STEPS, MAXTOK = (int(os.environ.get(k, d)) for k, d in
                           (("SFT_G", 4), ("SFT_T", 3), ("SFT_N", 2), ("SFT_STEPS", 3), ("SFT_MAXTOK", 96)))
@@ -61,33 +64,17 @@ def user_message(obs, notes):
     return text.render(obs) + "\nYour notes from yesterday:\n" + (notes or "(none)") + "\n"
 
 
-def naive_policy(q_max):
-    """Protocol 4.5's naive arm: list price; replace yesterday's sales and write-offs in whole cases."""
-    state = {"t": 0}
-
-    def act(obs):
-        n_sku = len(obs["case_pack"])
-        if state["t"]:
-            state["u"] += obs["sales_hist"][:, -1] + obs["spoiled_hist"][:, -1]
-        else:
-            state["u"] = np.zeros(n_sku)
-        state["t"] += 1
-        n = np.minimum(np.floor(state["u"] / obs["case_pack"]), q_max)
-        state["u"] -= n * obs["case_pack"]
-        return {"price": np.full(n_sku, 5), "order": n.astype(np.int64)}
-    return act
-
-
 def episode(world, seed, act):
-    """The policy `act` on days 0..T-1, a fresh naive arm on the tail: (J over all days, revenue over all days)."""
+    """`act` on days 0..T-1, the naive arm taking over for the tail: (J, revenue, demand), all days."""
     env = StoreEnv(world=world)
     view = ArmView(env, train=True)
     obs, _ = view.reset(seed=seed)
-    tail, j = naive_policy(world["q_max"]), 0.0
+    tail, j = naive_policy(world["q_max"], counts_yesterday=True), 0.0
     for t in range(world["T"]):
         obs, r, *_ = view.step(act(obs) if t < T else tail(obs))
         j += r
-    return j, float(env.episode_record()["revenue"].sum())
+    rec = env.episode_record()
+    return j, float(rec["revenue"].sum()), rec["demand"]
 
 
 def canonical(obs):  # scripts/text_tokens.py's reply (list price, cover yesterday's sales), parsed back
@@ -137,12 +124,12 @@ def play(model, tok, seed):
             obs[g], r, *_ = views[g].step(action)
             j[g] += r
             rows[g].append((ids[g], comps[g], lps[g], cands[g]))
-    tails = [naive_policy(world["q_max"]) for _ in range(G)]
+    tails = [naive_policy(world["q_max"], counts_yesterday=True) for _ in range(G)]
     for _ in range(T, world["T"]):  # the tail: no model call
         for g in range(G):
             obs[g], r, *_ = views[g].step(tails[g](obs[g]))
             j[g] += r
-    j_naive, rev = episode(world, seed, naive_policy(world["q_max"]))
+    j_naive, rev, _ = episode(world, seed, naive_policy(world["q_max"]))
     f = bad / (N * T)
     reward = (j - j_naive) / rev - LAMBDA * f
     if PROBE:  # injected: first group all equal, later groups all distinct
@@ -204,22 +191,27 @@ def main():
         sys.exit("grpo: HARNESS_RUN_DIR is unset; run it under ./h run exec (lab-runs)")
     seed = int(os.environ.get("HARNESS_SEED") or 0)
     os.environ.setdefault("TRL_EXPERIMENTAL_SILENCE", "1")
-    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout.strip()  # noqa: E731
+    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout.strip()
     torch.manual_seed(seed)
     world = timing_world(n=N, t=T + TAIL_MAX)
     ACTION_SPACE = StoreEnv(world=world).action_space
     seeds = [seed + s for s in range(STEPS)]
 
-    # Checks that need no model: common random numbers, and what an all-invalid reply earns.
+    # Checks that need no model. Common random numbers: two policies with the same prices (list every day) and
+    # different orders must face the same demand draws (env_spec 13); a store whose demand depended on the
+    # orders would fail it. Determinism: the same policy twice gives the same profit. And what an all-invalid
+    # reply earns.
     fb = text.fallback_action
-    crn = episode(world, seeds[0], fb) == episode(world, seeds[0], fb)
+    a, b = episode(world, seeds[0], fb), episode(world, seeds[0], canonical)
+    crn = bool(np.array_equal(a[2], b[2])) and a[0] != b[0]
+    deterministic = episode(world, seeds[0], fb)[:2] == a[:2]
     anchors = []
     for s in seeds:
-        j_naive, rev = episode(world, s, naive_policy(world["q_max"]))
+        j_naive, rev, _ = episode(world, s, naive_policy(world["q_max"]))
         anchors.append({"seed": s, "R_all_invalid": (episode(world, s, fb)[0] - j_naive) / rev - LAMBDA,
                         "R_canonical": (episode(world, s, canonical)[0] - j_naive) / rev})
 
-    sha = HfApi().model_info(MODEL).sha
+    sha = REVISIONS[MODEL]
     tok = AutoTokenizer.from_pretrained(MODEL, revision=sha)
     model = AutoModelForCausalLM.from_pretrained(MODEL, revision=sha, dtype=torch.float32)
     args = GRPOConfig(
@@ -273,7 +265,7 @@ def main():
         "parsed_share_mean": float(np.mean([e["parsed_share"] for e in LOG])),
         "zero_signal_groups": sum(not s for s in signal), "advantage_max_abs_error": adv_err,
         "logp_trainer_vs_sampler_max_abs_diff": max(b["logp_max_abs_diff"] for b in batches),
-        "base_max_abs_change": base_delta, "crn_repeat_identical": bool(crn),
+        "base_max_abs_change": base_delta, "crn_demand_equal_across_policies": crn, "deterministic": deterministic,
         "R_all_invalid_max": max(a["R_all_invalid"] for a in anchors),
     }
     checks = {
@@ -286,7 +278,7 @@ def main():
         "signal_steps_move_lora": all(d > 0.0 for d, s in zip(deltas.deltas, signal, strict=True) if s),
         "sampling_mask_reaches_the_trainer": all(b["has_sampling_mask"] for b in batches),
         "trainer_logps_match_sampler": metrics["logp_trainer_vs_sampler_max_abs_diff"] < 1e-4,
-        "base_frozen": base_delta == 0.0, "crn": bool(crn),
+        "base_frozen": base_delta == 0.0, "crn": crn, "deterministic": deterministic,
         "all_invalid_scores_below_naive": metrics["R_all_invalid_max"] < 0.0,
     }
     if PROBE:

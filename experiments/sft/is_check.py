@@ -29,7 +29,6 @@ from pathlib import Path
 import numpy as np
 import torch
 from datasets import Dataset
-from huggingface_hub import HfApi
 from peft import LoraConfig
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from trl import GRPOConfig, GRPOTrainer
@@ -38,10 +37,11 @@ import storegym
 from scripts.bench import timing_world
 from storegym import text
 
-MODELS = ("trl-internal-testing/tiny-Qwen3ForCausalLM", "Qwen/Qwen3-0.6B")
+MODELS = {"trl-internal-testing/tiny-Qwen3ForCausalLM": "92ee0a3c801d3ffbec16626c3b9f5fe60e778253",  # pinned
+          "Qwen/Qwen3-0.6B": "c1899de289a04d12100db370d81485cdf75e47ca"}
 SETTINGS = {"card": {"temperature": 0.7, "top_k": 20, "top_p": 0.8},
             "untruncated": {"temperature": 0.7, "top_k": 0, "top_p": 1.0}}
-G, NEW_TOKENS, TOL = 4, int(os.environ.get("SFT_NEW_TOKENS", 64)), 1e-4
+G, NEW_TOKENS, TOL = 4, int(os.environ.get("SFT_NEW_TOKENS", "64")), 1e-4
 
 
 def prompt_ids(tok):
@@ -59,7 +59,7 @@ def zero_reward(completions, **_):
 
 @torch.no_grad()
 def check(model_id, setting, out, seed):
-    sha = HfApi().model_info(model_id).sha
+    sha = MODELS[model_id]
     tok = AutoTokenizer.from_pretrained(model_id, revision=sha)
     model = AutoModelForCausalLM.from_pretrained(model_id, revision=sha, dtype=torch.float32)
     s = SETTINGS[setting]
@@ -126,7 +126,7 @@ def main():
     if not out:
         sys.exit("is_check: HARNESS_RUN_DIR is unset; run it under ./h run exec (lab-runs)")
     seed = int(os.environ.get("HARNESS_SEED") or 0)
-    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout.strip()  # noqa: E731
+    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout.strip()
     rows = [check(m, st, out, seed) for m in MODELS for st in SETTINGS]
     checks = {}
     for r in rows:
