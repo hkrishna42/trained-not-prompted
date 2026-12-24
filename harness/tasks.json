@@ -1085,6 +1085,18 @@
     "prof-or"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T1.10",
+   "phase": "1",
+   "title": "Answer prof-or's T2.5 review in the spec and protocol before the freeze",
+   "owner": "protocol-author",
+   "deps": [],
+   "accept": "Each of prof-or's T2.5 r1 findings (B1, M1 to M5, questions 1 to 6 in docs/reviews/task-T2.5__prof-or__r1.md) is answered either by a change to docs/env_spec.md or docs/RESEARCH_PROTOCOL.md or in writing with evidence, finding by finding, in docs/review_responses/T2.5-round1.md. Both documents carry a version bump and a changelog entry for every change. Every choice has a decision record. No M5 data is read.",
+   "review": [
+    "prof-or"
+   ],
+   "gate": "G1"
   }
  ]
 }
