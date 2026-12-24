@@ -1237,6 +1237,20 @@
     "prof-or"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T4.3a",
+   "phase": "4",
+   "title": "From the T4.3 pilot's logs, check the wrapper decisions' wrong-if conditions (D-0179, D-0185, D-0190, D-0191)",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.3"
+   ],
+   "accept": "From T4.3's pilot call logs, which keep each raw reply, a registered analysis run reports for each model: (1) the ratio of the provider's token counts to storegym's own count, against D-0179's wrong-if; (2) the count and share of replies refused for fences or parse failure, each classified by cause, against D-0185's wrong-if; (3) the replies FENCE accepted only through its wide indentation or surrounding whitespace, and those refused for whitespace before the closing backticks, against D-0190's and D-0191's wrong-if and sim-engineer's note on T2.7b. Each condition that a count meets goes to the lead as a test-first round before G4.",
+   "review": [
+    "prof-rl"
+   ],
+   "gate": "G4"
   }
  ]
 }
