@@ -1,16 +1,16 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T06:38:06Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 23/85 done. Ledger: 1038 events.
+== LAB BRIEF 2026-12-24T06:42:40Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 23/85 done. Ledger: 1043 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
+  T2.7 [in_progress] sim-engineer: Text and tool wrapper for language-model agents
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T2.3a [in_progress] test-engineer: Break storegym on purpose: the spec's mutation check (section 16 item 19)
   T2.7a [review] test-engineer: Tests for the language-model wrapper's reply parser, fallback, rules text and token count (env_spec 14.2, D-0179, D-0180)
 Ready to start (dependencies met):
-  T2.7 sim-engineer       Text and tool wrapper for language-model agents
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
   T3.3 baseline-engineer  Reference bounds for normalising scores
@@ -23,8 +23,8 @@ Last handover (2026-12-24T06:36:45Z by test-engineer):
   NEXT: Lead: merge the test-only branch (D-0171), have run-operator make runs 1 and 2 from main exactly as the note writes them, route the two faults to sim-engineer (reopens T2.7), then send prof-rl the package. If src moves off ff3c6284 first, ask test-engineer to restate the outcome before the runs.
   RISKS: The two red tests stay red on main until sim-engineer fixes text.py or D-0180's owner records a narrower rule (then correct the tests with a note, never delete). count_tokens is pinned to D-0179's definition, not checked against tiktoken's engine or BPE. Cases D-0184 leaves open are untested.
 Reviews not yet passed:
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde

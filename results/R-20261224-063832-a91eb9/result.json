@@ -1,0 +1,197 @@
+{
+ "metrics": {
+  "base_failed": [
+   "tests/sim/test_text_reply.py::test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read"
+  ],
+  "base_summary": "2 failed, 61 passed in 5.65s",
+  "new_cases": [
+   "tests/sim/test_text_reply.py::test_one_json_object_alone_is_read",
+   "tests/sim/test_text_reply.py::test_one_json_object_inside_one_code_fence_is_read",
+   "tests/sim/test_text_reply.py::test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence",
+   "tests/sim/test_text_reply.py::test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed",
+   "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable",
+   "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+   "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read",
+   "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable",
+   "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list",
+   "tests/sim/test_text_reply.py::test_a_grid_price_outside_the_allowed_range_is_passed_on_and_the_view_clips_it",
+   "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip",
+   "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+   "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+   "tests/sim/test_text_reply.py::test_fallback_action_keeps_yesterdays_charged_level_and_orders_nothing",
+   "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored",
+   "tests/sim/test_text_reply.py::test_notes_are_returned_as_given_when_a_string_else_empty",
+   "tests/sim/test_text_reply.py::test_rules_text_states_no_number_but_its_step_numbers_and_the_flag_values",
+   "tests/sim/test_text_reply.py::test_rules_text_names_no_episode_length_identity_true_value_split_or_demand_coefficient",
+   "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads",
+   "tests/sim/test_text_reply.py::test_the_rules_texts_held_weekday_is_the_one_the_simulator_holds_to",
+   "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text",
+   "tests/sim/test_text_reply.py::test_token_count_on_the_wrappers_texts_and_hand_counted_vectors",
+   "tests/sim/test_text_labels.py::test_history_rows_are_the_days_they_name_oldest_first",
+   "tests/sim/test_text_labels.py::test_on_order_cells_are_units_by_days_since_ordered",
+   "tests/sim/test_text_labels.py::test_on_hand_cells_are_units_by_age_with_age_0_on_arrival",
+   "tests/sim/test_text_labels.py::test_store_terms_are_the_worlds_and_the_regime_word_is_its_own",
+   "tests/sim/test_text_labels.py::test_each_sku_line_carries_its_own_skus_book_values",
+   "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier",
+   "tests/sim/test_text_labels.py::test_calendar_lines_name_each_days_weekday_events_and_snap"
+  ],
+  "new_cases_failing_on_base": [
+   "tests/sim/test_text_reply.py::test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read"
+  ],
+  "breaks": 68,
+  "caught": 68,
+  "not_caught": [],
+  "new_cases_shown_by_no_break": [],
+  "named_not_red": {},
+  "extra_red": {
+   "bare-json-refused": [
+    "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+    "tests/sim/test_text_reply.py::test_a_grid_price_outside_the_allowed_range_is_passed_on_and_the_view_clips_it",
+    "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list",
+    "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+    "tests/sim/test_text_reply.py::test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip",
+    "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field",
+    "tests/sim/test_text_reply.py::test_notes_are_returned_as_given_when_a_string_else_empty",
+    "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored",
+    "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+    "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable",
+    "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads"
+   ],
+   "whitespace-around-json-refused": [],
+   "fence-refused": [
+    "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads"
+   ],
+   "fence-marked-json-refused": [],
+   "first-object-found-anywhere": [],
+   "fence-found-anywhere": [],
+   "skus-not-checked-for-an-object": [],
+   "unusable-flags-start-clear": [
+    "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+    "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable",
+    "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+    "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored",
+    "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+    "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+   ],
+   "repeated-key-last-wins": [],
+   "repeated-key-checked-only-in-sku-entries": [
+    "tests/sim/test_text_reply.py::test_the_reply_form_in_the_rules_text_is_the_one_the_parser_reads"
+   ],
+   "json-numbers-through-float": [],
+   "strings-through-float": [],
+   "price-rounded-to-the-cent": [],
+   "off-grid-price-snapped-to-the-nearest-level": [
+    "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list",
+    "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+    "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field"
+   ],
+   "exponent-strings-accepted": [],
+   "booleans-read-as-numbers": [],
+   "negative-orders-accepted": [],
+   "fractional-orders-floored": [
+    "tests/sim/test_text_reply.py::test_each_sku_falls_back_alone_on_an_unusable_or_missing_field"
+   ],
+   "ties-to-the-lowest-level": [],
+   "ties-to-the-highest-level": [],
+   "ties-unusable": [],
+   "outside-range-unusable": [
+    "tests/sim/test_text_reply.py::test_a_price_two_levels_share_maps_to_the_level_nearest_list"
+   ],
+   "orders-above-q_max-unusable": [],
+   "set-down-not-flagged": [],
+   "set-down-off-by-one": [
+    "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable"
+   ],
+   "q_max-fixed-at-64": [],
+   "set-down-cleared-on-fallback": [],
+   "fallback-to-list": [
+    "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+    "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable",
+    "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+    "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored",
+    "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+    "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+   ],
+   "fallback-reads-the-oldest-day": [
+    "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+    "tests/sim/test_text_reply.py::test_a_repeated_key_in_any_object_makes_the_reply_unparseable",
+    "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+    "tests/sim/test_text_reply.py::test_only_the_labels_s01_to_sn_are_read_and_other_keys_are_ignored",
+    "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+    "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+   ],
+   "fallback-keeps-the-good-order": [
+    "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+    "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+    "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+   ],
+   "fallback-keeps-the-good-price": [
+    "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+    "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+    "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable"
+   ],
+   "fallback-only-when-both-unusable": [
+    "tests/sim/test_text_reply.py::test_a_decimal_string_holds_a_plain_decimal_numeral_only",
+    "tests/sim/test_text_reply.py::test_a_set_down_is_reported_even_when_the_sku_falls_back",
+    "tests/sim/test_text_reply.py::test_orders_are_read_exactly_and_only_whole_non_negative_numbers_are_usable",
+    "tests/sim/test_text_reply.py::test_prices_are_read_exactly_and_only_grid_prices_are_usable"
+   ],
+   "labels-case-insensitive": [],
+   "labels-read-as-numbers": [],
+   "notes-kept-when-not-a-string": [],
+   "rules-state-q_max": [],
+   "rules-state-episode-length": [],
+   "rules-state-holding-rate": [],
+   "rules-name-the-chain": [],
+   "rules-state-the-demand-model": [],
+   "rules-hint-at-shift-worlds": [],
+   "rules-wrong-weekday": [],
+   "rules-template-renamed": [],
+   "tokens-count-characters": [],
+   "tokens-floor": [],
+   "tokens-pieces-only": [],
+   "tokens-bytes-only": [],
+   "tokens-three-bytes": [],
+   "digits-unbounded": [
+    "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text"
+   ],
+   "no-contractions": [],
+   "contractions-case-sensitive": [],
+   "pattern-not-ascii": [
+    "tests/sim/test_text_reply.py::test_token_count_is_d0179s_definition_on_any_text"
+   ],
+   "render-not-ascii": [],
+   "history-newest-first-both": [],
+   "history-labels-swapped-both": [],
+   "pipeline-offset-0-both": [],
+   "on-hand-age-offset-1-both": [],
+   "plus-on-the-wrong-bin": [],
+   "regime-word-swapped-both": [],
+   "fee-and-holding-swapped-both": [],
+   "sku-labels-shifted-both": [
+    "tests/sim/test_text_labels.py::test_allowed_prices_list_each_allowed_levels_grid_price_and_multiplier",
+    "tests/sim/test_text_labels.py::test_history_rows_are_the_days_they_name_oldest_first",
+    "tests/sim/test_text_labels.py::test_on_hand_cells_are_units_by_age_with_age_0_on_arrival",
+    "tests/sim/test_text_labels.py::test_on_order_cells_are_units_by_days_since_ordered",
+    "tests/sim/test_text_wrapper.py::test_labels_date_line_and_no_identity[0]",
+    "tests/sim/test_text_wrapper.py::test_labels_date_line_and_no_identity[1]",
+    "tests/sim/test_text_wrapper.py::test_labels_date_line_and_no_identity[2]"
+   ],
+   "lead-and-shelf-swapped-both": [],
+   "department-offset-both": [],
+   "allowed-price-of-the-next-level": [
+    "tests/sim/test_bounds.py::test_prices_round_half_up_in_integer_cents"
+   ],
+   "multiplier-of-another-level": [],
+   "calendar-offset-both": [],
+   "calendar-weekday-off-by-one": [],
+   "event-names-reversed-both": []
+  },
+  "label_breaks_caught_by_a_parity_test": [
+   "sku-labels-shifted-both"
+  ]
+ }
+}
