@@ -1,8 +1,8 @@
-Latest session: [S-0001](S-0001.md)
+Latest session: [S-0444](S-0444.md)
 
 ```
-== LAB BRIEF 2026-12-24T09:48:49Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 28/91 done. Ledger: 1244 events.
+== LAB BRIEF 2026-12-24T20:02:47Z | session S-0444 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 28/91 done. Ledger: 1695 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -23,10 +23,10 @@ Last handover (2026-12-24T09:48:15Z by llm-engineer):
   NEXT: Lead: merge t41-r1 (it merges cleanly with main 8af5302), put protocol 9.4's 'if that fails' on the post-freeze amendment list (D-0209), carry Q2 and Q3 into T4.2's brief, and have run-operator make runs 1, 2 and 4 of the expected file from main; then llm-engineer compares them and runs ./h task done T4.1, and test-engineer reviews round 1.
   RISKS: The live sender is still tested only against a patched urlopen. Calls within one run now never overlap, so parallel episodes must be separate runs. seed and top_p are refused by the allowlist until a decision adds them. Q-029 still blocks C4 for official llm- runs.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
-  task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r1.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   task:T4.1 test-engineer: revise (docs/reviews/task-T4.1__test-engineer__r1.md)
+  task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
