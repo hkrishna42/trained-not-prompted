@@ -149,6 +149,13 @@ def welch(x, y):
             "agree": bool(-DELTA < diff - half and diff + half < DELTA)}
 
 
+def flatness(curve):
+    """Protocol 4.3's reading of a 20-point curve: Delta_flat is the mean of the last 5 points minus the
+    mean of the 5 before them; flat if |Delta_flat| < delta / 2, else rising or falling."""
+    d = float(np.mean(curve[-5:]) - np.mean(curve[-10:-5]))
+    return {"delta_flat": d, "reading": "flat" if abs(d) < DELTA / 2 else "rising" if d > 0 else "falling"}
+
+
 def one_seed(job):
     """One training run in its own process, then every checkpoint through the evaluator."""
     import torch
@@ -175,7 +182,9 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--budget", type=int, required=True, help="training store-days per run")
     p.add_argument("--workers", type=int, default=10)
-    p.add_argument("--seeds", type=int, nargs="*", help="development only: override the training seeds")
+    p.add_argument("--seeds", type=int, nargs="*", help="pilot only: override the training seeds")
+    p.add_argument("--impls", nargs="+", default=["single", "sb3"], choices=["single", "sb3"],
+                   help="pilot only: the budget pilot trains the single-file PPO alone (D-record)")
     a = p.parse_args(argv)
     run_dir = os.environ.get("HARNESS_RUN_DIR")
     if not run_dir:
@@ -196,12 +205,12 @@ def main(argv=None):
         if j_or <= anchors[s][0]:
             sys.exit(f"D(w, s) <= 0 on eval seed {s}: NS is undefined (protocol 5.4)")
     seeds = {k: list(a.seeds or v) for k, v in SEEDS.items()}
-    jobs = [(impl, s, rollouts, anchors) for impl in ("single", "sb3") for s in seeds[impl]]
+    jobs = [(impl, s, rollouts, anchors) for impl in a.impls for s in seeds[impl]]
     with mp.get_context("spawn").Pool(a.workers) as pool:
         runs = pool.map(one_seed, jobs, chunksize=1)
     final = {impl: [float(np.mean([e["ns"] for e in r["final"]])) for r in runs if r["impl"] == impl]
-             for impl in ("single", "sb3")}
-    rule = welch(final["single"], final["sb3"])
+             for impl in a.impls}
+    rule = welch(final["single"], final["sb3"]) if len(final) == 2 else None
     out = Path(run_dir)
     with open(out / "curves.csv", "w", newline="") as f:
         wr = csv.writer(f)
@@ -214,12 +223,11 @@ def main(argv=None):
     (out / "diagnostics.jsonl").write_text("".join(json.dumps({"impl": r["impl"], "seed": r["seed"], **d}) + "\n"
                                                    for r in runs for d in r["diagnostics"]))
     result = {
-        "metrics": {"agree": rule["agree"], "diff_mean_final_ns": rule["diff"], "ci90_low": rule["ci90"][0],
-                    "ci90_high": rule["ci90"][1], "welch_df": rule["df"], "delta": DELTA,
-                    "mean_final_ns_single": float(np.mean(final["single"])),
-                    "mean_final_ns_sb3": float(np.mean(final["sb3"])),
-                    "sd_final_ns_single": float(np.std(final["single"], ddof=1)),
-                    "sd_final_ns_sb3": float(np.std(final["sb3"], ddof=1))},
+        "metrics": ({"agree": rule["agree"], "diff_mean_final_ns": rule["diff"], "ci90_low": rule["ci90"][0],
+                     "ci90_high": rule["ci90"][1], "welch_df": rule["df"], "delta": DELTA} if rule else {})
+        | {f"{k}_final_ns_{impl}": f(v) for impl, v in final.items()
+           for k, f in (("mean", np.mean), ("sd", lambda x: np.std(x, ddof=1)))}
+        | {f"flatness_{r['impl']}_{r['seed']}": flatness([c["mean_ns"] for c in r["curve"]]) for r in runs},
         "final_ns_by_seed": {impl: dict(zip(map(str, seeds[impl]), v, strict=True)) for impl, v in final.items()},
         "budget_store_days": a.budget, "rollouts": rollouts, "checkpoints": 20, "eval_seeds": list(EVAL_SEEDS),
         "train_seeds": seeds, "world": world["world_id"], "hp": {k: list(v) if isinstance(v, tuple) else v for k, v in P.HP.items()},

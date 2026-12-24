@@ -402,3 +402,19 @@ def test_evaluator_writes_the_four_counts_and_zero_held_days_on_a_nominal_world(
         assert set(e["clip_input_days_by_field"]) == set(P.columns(obs_of(world())))
     shifted = X.evaluate(ck, shifted_world(), seeds=[0])[0]
     assert shifted["held_input_days"] > 0
+
+
+def test_agreement_rule_is_welchs_90_percent_interval_inside_delta():
+    """Protocol 4.3: Welch two-sided 90% interval for the difference in mean final NS inside (-0.05, 0.05),
+    checked against SciPy's own Welch interval."""
+    from scipy import stats
+    rng = np.random.default_rng(3)
+    x, y = rng.normal(0.60, 0.03, 10), rng.normal(0.61, 0.05, 10)
+    got = X.welch(x, y)
+    ci = stats.ttest_ind(x, y, equal_var=False).confidence_interval(0.90)
+    assert np.allclose(got["ci90"], [ci.low, ci.high]) and X.DELTA == 0.05
+    assert got["agree"] == (-0.05 < ci.low and ci.high < 0.05)
+    assert X.welch(x, y + 0.2)["agree"] is False
+    assert X.flatness([0.0] * 15 + [0.03] * 5)["reading"] == "rising"
+    assert X.flatness([0.0] * 15 + [-0.03] * 5)["reading"] == "falling"
+    assert X.flatness([0.0] * 15 + [0.02] * 5)["reading"] == "flat"
