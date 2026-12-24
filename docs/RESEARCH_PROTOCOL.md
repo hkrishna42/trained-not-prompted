@@ -1,7 +1,8 @@
 # Research protocol (pre-registration)
 
-**Status: v1.5.5, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
-2026 (UTC). v1.5.4 (commit 0aebf89, sha256 `cec5dff0…77522558`) is the version G1 round 4 reviewed.
+**Status: v1.5.6, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
+2026 (UTC). v1.5.4 (commit 0aebf89, sha256 `cec5dff0…77522558`) is the version G1 round 4 reviewed;
+v1.5.5 (commit 6f3d3e4, sha256 `99fbc5d6…6e63e943`) the one prof-or's T1.10 round 1 reviewed.
 
 - Revised after T1.5's review rounds 1 and 2 (`docs/review_responses/T1.5-round1.md` and
   `T1.5-round2.md`).
@@ -15,6 +16,9 @@
   (`docs/review_responses/T2.5-round1.md`, D-0112): every assumption range run or not run (13.1),
   lead time's reason and envelope (8.1, 8.2), the store realism checks (10.1, 13.5), the case-pack
   share check in four cells (10.10). The changelog below lists every edit.
+- Revised by T1.10 round 2 as v1.5.6, after prof-or's T1.10 round-1 review
+  (`docs/review_responses/T1.10-round1.md`): calibration-envelope labels per class (8.2, 8.6), the
+  gross-profit search ordered before T2.4 (10.1, 10.10), and the 4.10 example's lead time.
 - Reviewed by prof-stats and prof-rl (T1.5), and next by the G1 board, which Hari signs.
 
 **The pre-registration is the commit Hari signs at G1** (D-0080). Nothing in this document or in
@@ -54,13 +58,14 @@ How to read it:
   - from round 2, unchanged: D-0064;
   - the lead's decisions that the protocol implements: D-0071, D-0072, D-0073, D-0074, D-0076,
     D-0079, D-0080 and D-0081;
-  - from T1.10: D-0113 to D-0118.
+  - from T1.10: D-0113 to D-0118, and from its round 2, D-0120 to D-0122.
 
   Each later decision supersedes or amends its predecessor and carries forward what it does not
   change. The chain goes back to D-0037 to D-0044.
 
-**Changelog.** v1.5.5 changes these sections and nothing else. Each answers prof-or's T2.5 round-1
-review (`docs/reviews/task-T2.5__prof-or__r1.md`).
+**Changelog.** v1.5.5 and v1.5.6 change these sections and nothing else. v1.5.5 answers prof-or's
+T2.5 round-1 review (`docs/reviews/task-T2.5__prof-or__r1.md`), v1.5.6 prof-or's T1.10 round-1
+review (`docs/reviews/task-T1.10__prof-or__r1.md`).
 
 | Version | Section | Change | Finding | Decision |
 |---|---|---|---|---|
@@ -76,6 +81,14 @@ review (`docs/reviews/task-T2.5__prof-or__r1.md`).
 | v1.5.5 | 13.5 | new rule: store realism, margin and spoilage; the preamble names it | M4, M5, questions 4, 5 | D-0117, D-0118 |
 | v1.5.5 | 15 | four register rows | B1, M2 to M5 | D-0113, D-0115 to D-0118 |
 | v1.5.5 | 16.1 | a row for env_spec's P37, P38 and P42 rules | M1 to M3 | D-0114 to D-0116 |
+| v1.5.6 | header | version, the round-2 decisions, these rows | | |
+| v1.5.6 | 4.10, "Reordering before a stockout" | the example's L = 3 is a world shifted by +2 | T1.10 r1 m-d | |
+| v1.5.6 | 8.2 | the largest distance over classes sets the extension only; each level is labelled per class, "inside" only if inside for every class; lead-time arithmetic by class | T1.10 r1 MA | D-0120 |
+| v1.5.6 | 8.6, labels | the envelope label is the per-class one of 8.2 | T1.10 r1 MA | D-0120 |
+| v1.5.6 | 10.1, orderings | T2.4 reads M5 sales only after T2.5's gross-profit decision too | T1.10 r1 m-b | D-0122 |
+| v1.5.6 | 10.10, T2.5 | the gross-profit search and its closing decision are T2.5's | T1.10 r1 m-b | D-0122 |
+| v1.5.6 | 13.5, margin | with no verified figure, the set is the two Census rows | T1.10 r1 m-b | D-0122 |
+| v1.5.6 | 15 | one register row | T1.10 r1 MA | D-0120 |
 
 ## 0. Notation
 
@@ -981,7 +994,8 @@ any SKU with `CR_i > Φ(-2)`, about 0.02, a positive safety factor.
 
 **Reordering before a stockout** (prof-or G1 r3 B4). This arithmetic uses assumed values and is not a
 measurement: attempt 0 (`m_Q` = 1, `Δz` = 0), `g` = 0.25, order fee 0.5, holding rate 0.25 and unit
-cost 2.
+cost 2. The non-perishable's `L` = 3 is a world shifted by `d_L` = +2 from the 1-day default
+(env_spec P38).
 
 | SKU | `μ̂`, `σ̂`, `L`, `SL` | `μ_L`, `σ_L` | `s_i` | `q_i` | `S_i` | v1.5.1's `s_i` |
 |---|---|---|---|---|---|---|
@@ -1706,8 +1720,9 @@ factor, so that the innermost level stays outside the train-world spread.
   end is again the median over SKUs.
 - **For lead time, shelf life and unit cost**, the envelope is T2.5's assumption range, as a ratio to
   the nominal value, or in days for lead time.
-  - **Where the range differs by shelf-life class,** the envelope's end in each direction is the
-    largest distance over the classes, as T2.5 computed it (D-0116).
+  - **Where the range differs by shelf-life class,** the envelope's end in each direction, for the
+    extension rule below, is the largest distance over the classes, as T2.5 computed it (D-0116).
+    So the grid reaches the widest class. Each level's label is set per class (below; D-0120).
   - **Arithmetic at the G1 values:** lead time's up end is +6 days (P38's non-perishable range, 1 to
     7, against its default of 1), beyond the grid's +4. So the rule below adds the levels +5 and +6,
     and +6 becomes `J` for lead time. H4's nine family-directions and its `α` are unchanged.
@@ -1730,11 +1745,28 @@ innermost level. The spread rule of 3.5 is tied to that level.
 
 **The label.** Each level is labelled "inside" or "beyond the calibration envelope".
 
+- **One label per class where the range differs by class** (lead time, shelf life, unit cost;
+  prof-or T1.10 MA, D-0120). A factor moves every SKU at once (env_spec 12), so each level is
+  labelled against each class's own envelope end. The level is "inside" only if it is inside for
+  every class. Otherwise its label names the classes it lies beyond, for example "beyond the
+  statistical calibration envelope for short and medium SKUs".
+- **Arithmetic for lead time at the G1 values** (P38: short 1 to 2, medium 1 to 4, non-perishable 1
+  to 7, every default 1):
+
+  | `d_L` | short (own end +1) | medium (+3) | non-perishable (+6) | label |
+  |---|---|---|---|---|
+  | +1 | inside | inside | inside | inside |
+  | +2, +3 | beyond | inside | inside | beyond for short SKUs |
+  | +4, +5, +6 | beyond | beyond | inside | beyond for short and medium SKUs |
+
+  T2.6 computes the labels of every family from T2.5's recorded ranges and records them with the
+  extension decision.
 - The label measures statistical and modelling spread only. M5's prices are not randomised, so a
   level inside the envelope can still be far from the truth.
 - The paper therefore says "beyond the statistical calibration envelope", and never "plausible" or
   "implausible".
-- Every break-even is reported with its label.
+- Every break-even is reported with its label, which names the classes beyond, if any. A location `s`
+  between two levels is labelled by the same rule at `s` itself.
 
 ### 8.3 What changes in a shifted world
 
@@ -1879,7 +1911,8 @@ The angle-bracketed fields are filled from claims.
   - the two visible during the episode;
   - the four visible only through price moves, or never.
 - **Labels.** Every location `s` carries its two labels: inside or beyond the statistical calibration
-  envelope (8.2), and inside or outside the train-world spread (3.5).
+  envelope (8.2, naming the classes beyond, if any; D-0120), and inside or outside the train-world
+  spread (3.5).
 - **The cost family** is always called "books that misstate the unit cost" (8.1).
 
 ### 8.7 Seeds for the shift study
@@ -2149,8 +2182,9 @@ policy-as-code arm may not. The paper states it.
 
 - **The orderings this protocol binds** (D-0081). The lead enforces them at dispatch until Q-024 lets
   task dependencies carry them:
-  - T2.4 reads M5 sales only after the margin band P30 is recorded, and applies env_spec 5.3's
-    calibration rules, which are fixed before any data are read;
+  - T2.4 reads M5 sales only after the margin band P30 is recorded and after T2.5's decision on the
+    M5 retailer's gross profit rate (13.5; D-0122), and applies env_spec 5.3's calibration rules,
+    which are fixed before any data are read;
   - the T2.9 dev-window end-game probe (4.7) passes before any tuning loop or the pilot;
   - T3.3a, the pilot, after T2.12 and before T3.5 and T3.6 (below);
   - T3.6 after T3.3, since the tuning metric needs the oracle;
@@ -2337,7 +2371,7 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 |---|---|---|
 | T2.2 (test-engineer) | the loader seal tests, the guard variables and scratch-run refusal (4.1, control 1); the order-invariance test of the runner, written test-first (4.7) | prof-or; prof-rl for 4.1 and 4.7 |
 | T2.4 (calibration-analyst) | reads M5 sales only after the P30 record, and applies env_spec 5.3 (3.5, 10.1); reports the envelope widths, their median, 80th percentile and maximum, and price variation per SKU (8.2); source counts (13.1); env_spec 5.2's check before G2, a registered analysis run on train and dev nominal worlds with the reports it lists; and env_spec 5.3 item 6's records, the decision naming the selected specification and the run's scores, fits, suspect-day share and source counts | prof-stats |
-| T2.5 (calibration-analyst) | the P30 band decision, or the "G1 default" record, before T2.4's first run that reads M5 sales (env_spec 5.2 step 0); in the parameter file, each operating parameter's `transfer_study` field quotes 13.1's range table; any decision adding the M5 retailer's own gross profit rate to 13.5's margin set, before T2.4's first run that reads M5 sales | prof-or |
+| T2.5 (calibration-analyst) | the P30 band decision, or the "G1 default" record, before T2.4's first run that reads M5 sales (env_spec 5.2 step 0); in the parameter file, each operating parameter's `transfer_study` field quotes 13.1's range table; the search for the M5 retailer's own reported gross profit rate for fiscal years in 2011 to 2016, closed by a decision that records what was found and whether it joins 13.5's margin set, before T2.4's first run that reads M5 sales (10.1; D-0122) | prof-or |
 | T2.5a (calibration-analyst) | the P42 share check (env_spec 7.1), as a registered analysis run: the share of perishable SKUs that cannot be stocked at a profit at list, in four cells, shelf life assigned by sales rate (env_spec P37, nominal) or by the same formula with `k_i` taken in SKU position order, which is independent of sales rate as env_spec 1.0's hash rule was, times perishable pack_min 4 (nominal) or 1. The 20% rule reads the nominal cell only, and the P42 value it revisits is the perishable one; the other three cells are reported (D-0115). Beside it, by shelf-life class, the median and quartiles of `case_pack` and of `case_pack / μ̄` (days of cover), and among perishables the top-half to bottom-half ratios of case pack and of shelf life, next to vandonselaar2007ordering Table 3 and broekmeulen2019quantifying Tables 1 and 2. These are reports: none changes a value (D-0114) | prof-or |
 | T2.6 (sim-engineer) | the six-point split test (3.5); the spread labels (3.5); the extension-rule decision (8.2); effective shelf lives per level (8.1) | prof-stats |
 | T2.8 (baseline-engineer) | the sanity ladder on train worlds, not dev (4.2); builds `experiments/evaluate.py`, the episode runner of 4.7; the capacity check on train worlds, with D_cap (P39) revisited by decision before G2 if capacity binds on more than 5% of SKU-days (env_spec 7.1) | test-engineer |
@@ -2677,7 +2711,9 @@ realism rule, what it says about the store.
     - **One addition is allowed, and only before T2.4's first run that reads M5 sales.** If
       calibration-analyst records a verified ref giving the M5 retailer's own reported gross profit
       rate for fiscal years in 2011 to 2016, a decision made before that run adds those values to the
-      set. The bounds are then the set's lowest and highest values. Nothing is added later.
+      set. The bounds are then the set's lowest and highest values. Nothing is added later. The
+      search and its closing decision are T2.5's (10.10); if it finds no verified figure, the set is
+      the two Census rows alone (D-0122).
     - **Inside the bounds:** "Under an untuned base-stock rule with expiry-triggered markdowns, the
       simulated store's realised gross margin on development worlds was `<RGM>`, within the `<lo>` to
       `<hi>` range of store-wide gross margins reported for US grocery stores and supercenters in 2011
@@ -2851,6 +2887,7 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Which assumption ranges are run | implied for every range ("sensitivity") | one table: each range run by S8, S9, S12, an envelope or the grid, or not run, with a reason (13.1) | new at T1.10 | prof-or T2.5 r1 B1 | D-0113 |
 | Lead time's down direction | none, "the shortest default cannot be shortened" | none: every default is 1 day (env_spec P38); an envelope's end over classes is the largest distance; lead time reaches +6 (8.1, 8.2) | corrected at T1.10 | prof-or T2.5 r1 M3 | D-0116 |
 | P42 share check | one share, in T2.5 | four cells by shelf-life assignment and pack_min, with a pack and cover report, in T2.5a (10.10) | extended at T1.10 | prof-or T2.5 r1 M1, M2 | D-0114, D-0115 |
+| Calibration-envelope label where a range differs by class | one label, from the widest class (v1.5.5) | one label per class; "inside" only if inside for every class (8.2) | corrected at T1.10 r2 | prof-or T1.10 r1 MA | D-0120 |
 | Store realism | "beside" Census and EIB-121 (D-0108) | `RGM` and `WR_c` of H* attempt 0 in the pilot, fixed comparison sets and bounds, fixed sentences, no value changed (13.5) | new at T1.10 | prof-or T2.5 r1 M4, M5 | D-0117, D-0118 |
 
 ## 16. Reconciliation with `docs/env_spec.md` (T1.6)

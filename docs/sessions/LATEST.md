@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T01:04:16Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/80 done. Ledger: 599 events.
+== LAB BRIEF 2026-12-24T01:16:48Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/80 done. Ledger: 610 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [in_progress] test-engineer: Write the simulator tests first, from the spec
@@ -14,14 +14,15 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T01:02:42Z by protocol-author):
-  T1.10: answered prof-or's T2.5 r1 (B1, M1-M5, q1-q6) in docs/env_spec.md v1.1 (sha256 78ca6b99...) and docs/RESEARCH_PROTOCOL.md v1.5.5 (sha256 99fbc5d6...), from env_spec 1.0 at 4ffc462 and protocol v1.5.4 at 0aebf89. Decisions D-0113 (range table in protocol 13.1), D-0114 (non-perishable pack floor 12; m3), D-0115 (shelf life by sales-rate rank within class; T2.5a four cells), D-0116 (lead times 1/1/1, np range 1-7; envelope over classes; grid gains +5,+6 by rule), D-0117 (margin realism: RGM of H* attempt 0 in the pilot vs Census 0.214-0.277, sentence only), D-0118 (spoilage realism: WR_c vs EIB-121 fresh 0.04-0.12, sentence only; FIFO direction; P43 not run). Response with per-document c
-  NEXT: prof-or reviews T1.10; the G1 board re-reviews the change set (D-0112). calibration-analyst updates configs/params/operating_t25.json and the T2.5 memo to env_spec 1.1 and sources the M5 retailer's gross profit rate (must be recorded before T2.4's first M5-reading run). Lead: widen T2.5a's acceptance text to the four cells and pack/cover report; brief T2.2 (pack floor 12, shelf-life rank rule, lea
-  RISKS: Two extra lead-time shift levels (24 shift worlds) follow from D-0116 under the registered 8.2 rule; the realism checks moved from pre-G2 (D-0108) to the pilot, which prof-or may contest; protocol 4.10's H* example still uses L=3 (valid arithmetic, now a shifted world); T2.2 tests written against en
+Last handover (2026-12-24T01:16:48Z by protocol-author):
+  T1.10 round 2: answered prof-or's T1.10 r1 (revise; MA, MB, m-a..m-e) in docs/env_spec.md 1.2 (sha256 0481a004...) and docs/RESEARCH_PROTOCOL.md v1.5.6 (sha256 9424b0d7...), from 1.1 and v1.5.5 at 6f3d3e4. D-0120: envelope labels per class in protocol 8.2/8.6 (the largest distance still sets the extension). D-0121: P22 is a per-store mean over listed item-store-days. D-0122: the gross-profit search is T2.5's and its decision precedes T2.4's first M5 run (10.1 ordering). MB written in env_spec L20/L23. m-a: section 4 and 12 restate the pipeline bound (P stays 12). m-d: 4.10 example clause. Response: docs/review_responses/T1.10-round1.md. ./h check 16 PASS; ./h scan clean; arithmetic rechecked
+  NEXT: prof-or re-reviews T1.10; calibration-analyst copies P22/P34 names into the T2.5 file and closes the gross-profit search by decision before T2.4; T2.6 labels shift levels per class; the lead enforces the new T2.4 ordering.
+  RISKS: Commit includes the shared ledger, whose events include test-engineer's D-0119 (its file is left uncommitted for its owner); per-class labels for unit cost depend on how T2.6 reads the P30-to-cost envelope for data and weak SKUs.
 Reviews not yet passed:
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
-  task:T2.5 prof-or: revise (docs/reviews/task-T2.5__prof-or__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
+  task:T1.10 prof-or: revise (docs/reviews/task-T1.10__prof-or__r1.md)
+  task:T2.5 prof-or: revise (docs/reviews/task-T2.5__prof-or__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde

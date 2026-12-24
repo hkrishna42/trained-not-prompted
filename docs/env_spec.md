@@ -24,10 +24,13 @@ Task T1.6. Author: sim-engineer. Reviewer: prof-or.
   reviewed. It answers ledger seq 520 in `docs/review_responses/G1-round3-spec.md`. Two rules change:
   the calibration candidate set (D-0099, superseding D-0093 in that part only) and the episode record
   (D-0100), which also fixes the sold-out flag at zero opening stock.
-- T1.10: **version 1.1**, this version. It answers prof-or's T2.5 round-1 review
-  (`docs/reviews/task-T2.5__prof-or__r1.md`) in `docs/review_responses/T2.5-round1.md`. Three rules
-  change: the smallest case of non-perishables (P42, D-0114), shelf life within a perishable class
-  (P37, D-0115) and the default lead times (P38, D-0116). The changelog below lists every edit.
+- T1.10: **version 1.1**, commit 6f3d3e4, sha256 `78ca6b99…7313e095`. It answers prof-or's T2.5
+  round-1 review (`docs/reviews/task-T2.5__prof-or__r1.md`) in `docs/review_responses/T2.5-round1.md`.
+  Three rules change: the smallest case of non-perishables (P42, D-0114), shelf life within a
+  perishable class (P37, D-0115) and the default lead times (P38, D-0116).
+- T1.10 round 2: **version 1.2**, this version. It answers prof-or's T1.10 round-1 review
+  (`docs/reviews/task-T1.10__prof-or__r1.md`) in `docs/review_responses/T1.10-round1.md`. One
+  definition changes, P22's (D-0121); the rest is wording. The changelog below lists every edit.
 
 **Status: draft for G1.** It is frozen with the protocol version at the commit Hari signs at G1
 (D-0094; protocol section 2).
@@ -80,9 +83,10 @@ None is a result.
 | D-0115 | Shelf life within a perishable class falls with the item's chain-wide sales rate (P37, L19) |
 | D-0116 | Every default lead time is 1 day; the non-perishable range is 1 to 7 (P38, L20) |
 | D-0118 | FIFO's direction of bias for H* (L7) |
+| D-0121 | P22 is a mean per store over listed item-store-days, not a chain total |
 
-**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Version 1.1 changes these
-sections and nothing else:
+**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 and 1.2 change
+these sections and nothing else:
 
 | Version | Section | Change | Finding (prof-or T2.5 r1) | Decision |
 |---|---|---|---|---|
@@ -98,6 +102,13 @@ sections and nothing else:
 | 1.1 | 16, new item 23 | what T2.2 pins down for the pack rule, the shelf-life rule and the lead-time defaults | M1 to M3 | D-0114 to D-0116 |
 | 1.1 | 17, L7, L19, L20 | FIFO's direction for H*; the rank rule and its remaining bias; the 1-day lead time and the protection interval | M5, M2, M3 | D-0118, D-0115, D-0116 |
 | 1.1 | 18, both tables | protocol 13.1 names every range run or not run; T2.5a owns the share check | B1, M2 | D-0113, D-0115 |
+| 1.2 | header, decision table, this changelog | version line; one decision row; rows below | | |
+| 1.2 | 4, pipeline bins | the derivation of P = 12 restated: worlds use P38's defaults, so the longest true lead time is 7 days; 12 stays as the design bound of 11 days plus 1 | T1.10 r1 m-a | |
+| 1.2 | 12, d_L row | "at most 11 days" becomes 7 in any world built, within the design bound | T1.10 r1 m-a | |
+| 1.2 | 15.1, P22 | mean daily sales per store over listed item-store-days, not a chain total | T1.10 r1 m-c | D-0121 |
+| 1.2 | 15.2, P03 and P05 notes | "the longest true lead time (11)" becomes the shape's design bound | T1.10 r1 m-a | |
+| 1.2 | 15.3, P34 | its unit is days of mean item-store sales | T1.10 r1 m-c | D-0121 |
+| 1.2 | 17, L20 and L23 | which arms the 1-day lead times probably favour | T1.10 r1 MB | |
 
 ## 0. How to read the labels
 
@@ -216,9 +227,12 @@ grid (D-0050):
   longest-life factor is f_S = 1/2 (protocol 8.1). So the longest true shelf life is 60 days, and a
   perishable unit can reach age 59. Bins 0..59 hold one age each; bin 60 holds "60 or older", which
   only non-perishables reach.
-- **Pipeline bins P = 12.** The longest book lead time in P38's range is 7 days, plus the largest
-  lead-time shift of 4 (protocol 8.1), plus 1. At observation time an outstanding order is at most
-  L - 1 = 10 days old, so bins 11 and 12 stay empty unless the grid is extended.
+- **Pipeline bins P = 12.** Every world's book lead time is its class default in P38, since no world
+  varies P38 (protocol 13.1) and no S9 variant touches it. At the 1-day defaults and the lead-time
+  levels up to +6 that protocol 8.2's extension rule gives at the G1 values, the longest true lead
+  time is 7 days, so at observation an outstanding order is at most 6 days old and bins 7 to 12 stay
+  empty. P = 12 is kept as the **design bound**: a true lead time of 11 days, P38's range top of 7
+  plus the base grid's +4, plus 1.
 - **If the grid is extended.** If the extension rule (protocol 8.2) or T2.5 produces a world that
   needs more, the shapes are recomputed by decision before G2, before any arm is trained. The loader
   refuses a world that exceeds them.
@@ -1021,7 +1035,7 @@ equal.
 |---|---|---|---|
 | Elasticity scale s_b (P50) | beta_i^true = s_b x beta_i (beta_i as in section 5.2, step 4) | Not observed in any world | |beta| in [0.51, 28.8] at P30's defaults, [0.42, 43.3] at the ends of its range; price effect capped at Lambda_max (section 5.2) |
 | Demand-level shift s_D (P51) | lambda_true = lambda x (1 + s_D) | Not observed in any world | 1 + s_D > 0 |
-| Lead-time shift d_L (P52) | L_i^true = L_i^book + d_L | L_i^book | L^true >= 1 always. At most 11 days, within the pipeline shape (section 4) |
+| Lead-time shift d_L (P52) | L_i^true = L_i^book + d_L | L_i^book | L^true >= 1 always. At most 7 days in any world built at the G1 values (1 + 6), within the pipeline shape's design bound of 11 days (section 4) |
 | Shelf-life divisor f_S (P53) | S_i^true = max(1, floor(S_i^book / f_S + 0.5)) for perishables; non-perishables unchanged. f_S > 1 shortens, f_S < 1 lengthens | S_i^book | S^true at most 60 days, within the age shape (section 4) |
 | Unit-cost shift s_c (P54) | c_i^true = (1 + s_c) c_i^book; holding cost follows c^true | c_i^book | c^true > 0 |
 
@@ -1344,7 +1358,7 @@ within its spread rule.
 | P18 | pi_i, zero share, only if section 5.3 selects the zero-inflated form (D-0099) | DATA | Daily sales | Partial, and better than M5 at the hard part: `stock_hour6_22_cnt` and `hours_stock_status` tell stockout zeros from demand zeros |
 | P19 | m_lo,g, lowest allowed price multiplier | DATA | `sell_price` relative to the reference of P12, pooled by `dept_id`, at quantile q_lo (P21), on train stores and train years | Yes: `discount` |
 | P20 | m_hi,g, highest allowed price multiplier | DATA | As P19, at quantile q_hi | Partial: `discount` never exceeds 1.0, so m_hi would be 1.00 |
-| P22 | mu_bar_i, chain-wide mean daily sales of the item (input to the case-pack rule) | DATA | Daily sales of the item, train stores and train years | No: normalised |
+| P22 | mu_bar_i, chain-wide mean daily sales of the item per store: its total sales over the train stores' listed item-store-days (section 5.3: days it has a price record at that store), divided by the number of those days. A mean over stores, not a chain total (D-0121). Input to the case-pack and shelf-life rules | DATA | Daily sales of the item, train stores and train years; listed days from `sell_prices.csv` | No: normalised |
 | P26 | a_{g,k}, b_{g,k}, seasonal coefficients, k = 1..K_s; K_s chosen by section 5.3 (D-0051, D-0093) | DATA | `calendar.csv` `date` with the daily sales | No: 90-day series cannot fit an annual cycle |
 | P28 | Uncertainty behind the world draws (section 5.2, steps 4 and 5): s_i of ln abs(beta_tilde_i) for each SKU; s_d of each department's pooled log elasticity; the correlation of each item's estimate with its department's (the loading w_i); and the same three for alpha_hat_{i,s} and its (store, department) level | DATA | The same holdout-selected fits as P11 and P10. Marginal standard errors and correlations from the model's own covariance: the delta method, or posterior draws for a Bayesian fit. The method is fixed in section 5.2, step 1, and a bootstrap is a diagnostic only | Partial: as P11 and P10 |
 
@@ -1371,9 +1385,9 @@ These shape the problem rather than describe the store. No registered run varies
 |---|---|---|---|---|---|
 | P01 | N, SKUs per store | ASSUMPTION | 50 | 20 to 100 | Protocol 3.4 uses 50 |
 | P02 | T, episode days | ASSUMPTION | 180 | 90 to 365 | Protocol section 2 uses 180 |
-| P03 | W, prehistory days | ASSUMPTION | 28 | 14 to 56 | Four weeks fill every history and cover the longest true lead time (11) |
+| P03 | W, prehistory days | ASSUMPTION | 28 | 14 to 56 | Four weeks fill every history and cover the pipeline shape's design bound of 11 days (section 4) |
 | P04 | H, history days in the observation | ASSUMPTION | 28 | 14 to 56, at most W | Four weekly cycles |
-| P05 | F, calendar lookahead days | ASSUMPTION | 14 | 11 to 28, and at least E | At least the longest true lead time (11 days, section 4) |
+| P05 | F, calendar lookahead days | ASSUMPTION | 14 | 11 to 28, and at least E | At least the pipeline shape's design bound of 11 days (section 4) |
 | P06 | Price grid M | ASSUMPTION | 0.50, 0.60, ..., 1.00, 1.10, 1.20 (8 levels) | 5 to 12 levels within 0.40 to 1.30 | Ten-point steps. The data bounds P19 and P20 decide which levels are allowed |
 | P07 | Q_max, largest order in the action space, cases | ASSUMPTION | 64 | 32 to 128 | Must exceed what capacity allows on any day; T2.9 checks it never binds first |
 | P08 | R_ref, weeks used for the regular price | ASSUMPTION | 26 | 8 to 52 | Long enough to see through a promotion, short enough to follow price changes |
@@ -1395,7 +1409,7 @@ to be plausible for a grocery store, not measurements.
 | P31 | r, annual holding cost rate on unit cost | ASSUMPTION | 0.25 | 0.10 to 0.40 | Section 7.1: small beside spoilage at these values |
 | P32 | K, order fee per SKU order line, USD | ASSUMPTION | 0.25 | 0.00 to 1.00 | Per line, not per delivery (D-0035) |
 | P33 | Case-pack grid | ASSUMPTION | 1, 2, 3, 4, 6, 8, 12, 16, 24 | Largest pack 12 to 48 | |
-| P34 | kappa_pack, days of chain-wide mean sales per case | ASSUMPTION | 2.0 | 0.5 to 14 | pack_i = max(pack_min of the SKU's class (P42), n_i), where n_i is the largest grid value not above kappa_pack x mu_bar_i, or 1 if none is (prof-or T2.5 m3; D-0114). It uses a chain-wide statistic from train data, so a pack reveals nothing about a test window. Arithmetic at the sources' medians: a dry item at mu_bar 1.5 gets 12 units, 8 days of sales (vandonselaar2007ordering Table 3: 12 units, 1.28 weeks); fresh items at 0.71, 1.04, 2.18 and 1.07 get 4 each (broekmeulen2019quantifying Table 1: 4, 4, 6, 4) |
+| P34 | kappa_pack, days of mean item-store sales (P22) per case | ASSUMPTION | 2.0 | 0.5 to 14 | pack_i = max(pack_min of the SKU's class (P42), n_i), where n_i is the largest grid value not above kappa_pack x mu_bar_i, or 1 if none is (prof-or T2.5 m3; D-0114). It uses a chain-wide statistic from train data, so a pack reveals nothing about a test window. Arithmetic at the sources' medians: a dry item at mu_bar 1.5 gets 12 units, 8 days of sales (vandonselaar2007ordering Table 3: 12 units, 1.28 weeks); fresh items at 0.71, 1.04, 2.18 and 1.07 get 4 each (broekmeulen2019quantifying Table 1: 4, 4, 6, 4) |
 | P35 | Short shelf-life class, days | ASSUMPTION | 3 to 7 | Lower end 2 to 4; upper end 5 to 10 | |
 | P36 | Medium shelf-life class, days | ASSUMPTION | 8 to 21 | Lower end 6 to 10; upper end 14 to 30 | The upper end of the range (30) sets the age shape (section 4) |
 | P37 | Shares of shelf-life classes among the selected Foods items | ASSUMPTION | Short 0.3, medium 0.3, non-perishable 0.4 | Each share 0.1 to 0.6, summing to 1 | Each item's class comes from a hash of `item_id`. Within a perishable class, shelf life falls with the item's chain-wide sales rate mu_bar_i (P22): S_i = S_hi - floor(m (k_i - 1) / n_c), where S_lo..S_hi are the class's days (P35, P36), m = S_hi - S_lo + 1, n_c is the class's SKU count among the store's items and k_i the item's place in ascending mu_bar within its class, ties by SKU position (D-0115). The slowest item gets S_hi. broekmeulen2019quantifying Table 2: top-half sellers have 0.60 times the shelf life of bottom-half sellers; with 15 SKUs in a class the rule gives 0.59 (short) and 0.58 (medium), slowest seven against fastest seven (arithmetic). The same item has the same shelf life in every world |
@@ -1567,10 +1581,10 @@ The paper's limitations section repeats this list.
 | L17 | One store, no competitor, no weather | No competitive response to prices |
 | L18 | No cash constraint (D-0033) | A policy could tie up working capital no store would finance. The protocol reports stock value instead (5.3) |
 | L19 | Shelf-life class assigned by item hash within assumed shares, since M5 items are anonymised; within a perishable class, shelf life falls with the item's sales rate by rank (P37, D-0115) | Which item is perishable is not known from the data. The rank rule is deterministic where the real relation is noisy (broekmeulen2019quantifying Table 2 gives only a top-half to bottom-half ratio), so the slowest items always get the longest lives. Against a hash assignment it lowers spoilage, the share of SKUs no policy can stock at a profit at list, and the value of markdowns and of not stocking. T2.5a reports the share under both (protocol 10.10) |
-| L20 | Every SKU can be ordered and delivered every day, with a lead time of 1 day by default (P38); no delivery calendar per supplier (prof-or m3) | The nominal protection interval is 2 days. A store that delivers on fewer days protects over longer intervals, which raises safety stock and spoilage: the dry-grocery stores of vandonselaar2007ordering protect over 2 to 3 sales days. Only the lead-time shift levels lengthen it (protocol 8.1; D-0116) |
+| L20 | Every SKU can be ordered and delivered every day, with a lead time of 1 day by default (P38); no delivery calendar per supplier (prof-or m3) | The nominal protection interval is 2 days. A store that delivers on fewer days protects over longer intervals, which raises safety stock and spoilage: the dry-grocery stores of vandonselaar2007ordering protect over 2 to 3 sales days. Only the lead-time shift levels lengthen it (protocol 8.1; D-0116). **Which arms the 1-day default favours** (an argument, not a finding; prof-or T1.10 MB): an order placed in the morning arrives the next morning, before the observation, so at every observation the pipeline is empty and the ordering state is on-hand by age. That is where a base-stock rule probably loses least to a planner that knows the parameters. Against version 1.0's 2- and 3-day defaults, H*'s order-side gap to the oracle therefore probably shrinks, and protocol 10.1's little-headroom trigger becomes more likely to fire. The trained policy's headroom over H* then rests more on perishables, pricing and capacity (L23). `pto`'s order-side gap probably shrinks too; its rank against H* is not signed by argument |
 | L21 | List prices are statically optimal at the chain's elasticity estimate, or at the band edge that replaces it (Lerner; D-0093) | Pricing gains at nominal are dynamic by construction, and a real chain's list prices may be off-optimal, which this store cannot show. Edge SKUs carry the band's top margin and a stronger price response than their data, both by assumption |
 | L22 | The demand lift from a price cut is capped at Lambda_max | Deep markdowns earn less than constant elasticity would say |
-| L23 | Non-perishables have a critical ratio near 1 at the assumed costs (section 7.1) | The inventory side of the ranking rests on perishables, slow movers and capacity |
+| L23 | Non-perishables have a critical ratio near 1 at the assumed costs (section 7.1) | The inventory side of the ranking rests on perishables, slow movers and capacity. With 1-day lead times it rests little on planning a pipeline, so a base-stock rule probably loses less there (L20) |
 | L24 | The calendar date, and so the year, is observable (D-0053). On train worlds it reveals the window's day index and days remaining | A learner could key an end-game to train-window end dates, which would fire mid-episode on test windows. It is bounded by L12 and audited (section 16, item 21) |
 | L25 | World draws summarise T2.4's uncertainty as a normal on log scale, truncated once per SKU at the protocol's spread limit. Dependence within a department comes from a shared normal score (a Gaussian copula, D-0093). Elasticity is chain-wide, so stores do not differ in price response except through the draws. Censoring bias is not drawn; it is in protocol 8.2's envelope | Understates how far real stores' price response differs. The truncated mass records how much stated uncertainty the nominal worlds leave out. **The department shift is compressed only by each SKU's truncation**, never reversed: at large s_i the truncated marginal is close to uniform on the limit, and a department's mean ln r then moves less than s_d alone would suggest. T2.4 reports its realised spread over the train worlds next to s_d. **If the fit gives no department correlation** (w = 0), the draws are independent and cancel across 50 SKUs (prof-or M-E3). Then (a) the nominal worlds carry almost none of the department-level uncertainty that moves store profit, and (b) protocol 3.5's spread label has a very narrow train range, so nearly every elasticity level would be labelled "outside". T2.4 reports which case holds |
 | L26 | Edge and wrong-sign SKUs are not drawn (r = 1), and their band-edge b_hat can be read off the book cost (D-0093; prof-or M-E1) | The SKUs the data identified least carry no world-to-world uncertainty, and an arm whose designer knows the band can pick them out and know their nominal elasticity exactly. The nominal worlds therefore test no elasticity learning on them, and only the elasticity shift family meets them with a misspecified elasticity. Results by source are required (section 5.2) |
