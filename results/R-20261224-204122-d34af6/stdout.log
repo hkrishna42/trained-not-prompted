@@ -1,0 +1,82 @@
+Loading weights:   0%|          | 0/25 [00:00<?, ?it/s]Loading weights: 100%|██████████| 25/25 [00:00<00:00, 11271.37it/s]
+Loading weights:   0%|          | 0/25 [00:00<?, ?it/s]Loading weights: 100%|██████████| 25/25 [00:00<00:00, 20372.57it/s]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:01<05:56,  1.15s/it]Loading weights:  49%|████▉     | 152/311 [00:01<00:00, 167.20it/s]Loading weights:  77%|███████▋  | 240/311 [00:02<00:00, 125.56it/s]Loading weights:  94%|█████████▍| 293/311 [00:02<00:00, 131.81it/s]Loading weights: 100%|██████████| 311/311 [00:02<00:00, 118.46it/s]
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 1/311 [00:00<03:33,  1.45it/s]Loading weights:  66%|██████▌   | 204/311 [00:00<00:00, 349.44it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 321.95it/s]
+{
+ "checks": {
+  "tiny-Qwen3ForCausalLM card: with the candidate set, trainer = sampler": true,
+  "tiny-Qwen3ForCausalLM card: without it, trainer < sampler (the bias is there)": true,
+  "tiny-Qwen3ForCausalLM untruncated: no truncation, trainer = sampler": true,
+  "Qwen3-0.6B card: with the candidate set, trainer = sampler": true,
+  "Qwen3-0.6B card: without it, trainer < sampler (the bias is there)": true,
+  "Qwen3-0.6B untruncated: no truncation, trainer = sampler": true
+ },
+ "rows": [
+  {
+   "model": "trl-internal-testing/tiny-Qwen3ForCausalLM",
+   "revision": "92ee0a3c801d3ffbec16626c3b9f5fe60e778253",
+   "setting": "card",
+   "temperature": 0.7,
+   "top_k": 20,
+   "top_p": 0.8,
+   "tokens": 256,
+   "full_vocab_mean_diff": -9.110760688781738,
+   "full_vocab_max_abs_diff": 9.117575645446777,
+   "full_vocab_seq_log_ratio_min": -583.0963134765625,
+   "full_vocab_seq_ratio_min": 5.814182224013469e-254,
+   "full_vocab_seq_ratio_max": 5.923792695214375e-254,
+   "candidate_set_max_size": 16,
+   "with_mask_max_abs_diff": 2.384185791015625e-07,
+   "outside_mass_mean": 0.9998895286116749,
+   "outside_mass_max": 0.9998902678489685,
+   "p_clean_1024_tokens_estimate": 0.0
+  },
+  {
+   "model": "trl-internal-testing/tiny-Qwen3ForCausalLM",
+   "revision": "92ee0a3c801d3ffbec16626c3b9f5fe60e778253",
+   "setting": "untruncated",
+   "temperature": 0.7,
+   "top_k": 0,
+   "top_p": 1.0,
+   "tokens": 256,
+   "full_vocab_mean_diff": 1.862645149230957e-08,
+   "full_vocab_max_abs_diff": 3.814697265625e-06,
+   "full_vocab_seq_log_ratio_min": -1.52587890625e-05,
+   "full_vocab_seq_ratio_min": 0.9999847413273523,
+   "full_vocab_seq_ratio_max": 1.0000162125948016
+  },
+  {
+   "model": "Qwen/Qwen3-0.6B",
+   "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+   "setting": "card",
+   "temperature": 0.7,
+   "top_k": 20,
+   "top_p": 0.8,
+   "tokens": 256,
+   "full_vocab_mean_diff": -0.006363881751894951,
+   "full_vocab_max_abs_diff": 0.19708815217018127,
+   "full_vocab_seq_log_ratio_min": -0.5378343462944031,
+   "full_vocab_seq_ratio_min": 0.584011650834168,
+   "full_vocab_seq_ratio_max": 0.7582496624731638,
+   "candidate_set_max_size": 2,
+   "with_mask_max_abs_diff": 3.0159950256347656e-05,
+   "outside_mass_mean": 0.00600040378049016,
+   "outside_mass_max": 0.1788833737373352,
+   "p_clean_1024_tokens_estimate": 0.001479239448034128
+  },
+  {
+   "model": "Qwen/Qwen3-0.6B",
+   "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+   "setting": "untruncated",
+   "temperature": 0.7,
+   "top_k": 0,
+   "top_p": 1.0,
+   "tokens": 256,
+   "full_vocab_mean_diff": -3.3706888302731386e-07,
+   "full_vocab_max_abs_diff": 3.135204315185547e-05,
+   "full_vocab_seq_log_ratio_min": -4.4634674850385636e-05,
+   "full_vocab_seq_ratio_min": 0.9999553663212619,
+   "full_vocab_seq_ratio_max": 0.9999960402479883
+  }
+ ]
+}
