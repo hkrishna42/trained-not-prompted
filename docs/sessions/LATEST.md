@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T06:44:56Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 23/85 done. Ledger: 1047 events.
+== LAB BRIEF 2026-12-24T06:51:43Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 23/85 done. Ledger: 1050 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.7 [in_progress] sim-engineer: Text and tool wrapper for language-model agents
