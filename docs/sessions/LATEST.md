@@ -1,14 +1,15 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T05:28:14Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 21/84 done. Ledger: 929 events.
+== LAB BRIEF 2026-12-24T05:30:52Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 21/84 done. Ledger: 931 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.7 [in_progress] sim-engineer: Text and tool wrapper for language-model agents
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T2.3c [in_progress] sim-engineer: storegym enforces D-0157 and passes T2.3b's simulator tests
+  T2.3d [in_progress] test-engineer: Test that S8's constrained regime shows pricing_regime = 1 in every observation
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
@@ -18,15 +19,13 @@ Ready to start (dependencies met):
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3a test-engineer      Break storegym on purpose: the spec's mutation check (section 16 item 19)
-  T2.3d test-engineer      Test that S8's constrained regime shows pricing_regime = 1 in every observation
 Last handover (2026-12-24T05:23:40Z by lead):
   T2.3b passed (prof-or r4) and is closed. prof-or's remaining major is to put D-0177's count check in protocol 10.10's T4.5 row, sent to protocol-author with the order_clips test form. Running in worktrees: T2.3c (sim-engineer, D-0157 floor and shock bound in world.py and env.py), T2.7 (sim-engineer, text wrapper, Recorder and summary per D-0169 and D-0177, tokens per day with a pinned offline tokenizer, text.py only), T2.3d (test-engineer, S8 regime test). protocol-author is making the round-10 change set for G1 round 11. Hari's signing batch has not reached the ledger (last hari event seq 701).
   NEXT: When protocol-author returns, name the new commit as under review in docs/review_packages/G1.md, noting non-pair changes in the range, and send all five reviewers for round 11. As each build task returns, write its package and request review: T2.3c and T2.7 by test-engineer, T2.3d by prof-or. Merge after review (D-0133, or D-0171 for test-only merges), have run-operator make the cited runs from ma
   RISKS: Two sim-engineer agents run in parallel on different storegym files, so watch for merge conflicts. The clip count may need one more round. Hari's signatures are the critical path for G1.
 Reviews not yet passed:
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
-  gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r10.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r10.md)
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
