@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T03:20:57Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 18/81 done. Ledger: 728 events.
+== LAB BRIEF 2026-12-24T03:21:28Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 18/81 done. Ledger: 729 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.1 [in_progress] calibration-analyst: Acquire M5 and register every file
@@ -18,6 +18,7 @@ Last handover (2026-12-24T03:18:48Z by sim-engineer):
   RISKS: Every uv command that imports storegym needs --no-editable (D-0147); the Makefile's test target (lead's file) lacks it and will fail with ModuleNotFoundError. make lint fails on a pre-existing ruff SIM115 in scripts/check_param_file.py (T2.5's). nbinom.ppf takes more than 20 s at dispersion 1e-12 wi
 Reviews not yet passed:
   gate:G1 prof-stats: revise (docs/reviews/gate-G1__prof-stats__r5.md)
+  gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r5.md)
   gate:G1 prof-advisor: revise (docs/reviews/gate-G1__prof-advisor__r5.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)

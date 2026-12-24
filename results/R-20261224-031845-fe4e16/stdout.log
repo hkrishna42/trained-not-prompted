@@ -1,0 +1,6 @@
+name,size,creationDate
+calendar.csv,103469,2020-06-01 14:58:12.717000
+sales_train_evaluation.csv,121736518,2020-06-01 14:58:15.568000
+sales_train_validation.csv,120007726,2020-06-01 14:58:16.398000
+sample_submission.csv,5228786,2020-06-01 14:58:14.222000
+sell_prices.csv,203395785,2020-06-01 14:58:18.810000
