@@ -1,27 +1,23 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T01:26:45Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/80 done. Ledger: 631 events.
+== LAB BRIEF 2026-12-24T01:37:52Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 17/80 done. Ledger: 650 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [in_progress] test-engineer: Write the simulator tests first, from the spec
-  T2.5 [review] calibration-analyst: Source the operating parameters
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
-  T1.10 [review] protocol-author: Answer prof-or's T2.5 review in the spec and protocol before the freeze
 Ready to start (dependencies met):
   T2.1 calibration-analyst Acquire M5 and register every file
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T01:26:30Z by protocol-author):
-  T1.10 round 3: answered prof-or's T1.10 r2 (revise; MC, m-f, m-g). env_spec 1.3 (sha256 fec50299...) and protocol v1.5.7 (sha256 793705ec...) from 1.2 and v1.5.6 at 2b2f130. D-0125 (supersedes D-0120 in that part): a class whose range has separate endpoints is inside only if every endpoint stays in its own range; at the G1 values all six unit-cost levels are beyond for both classes, shelf life's innermost levels inside and the rest beyond. D-0127: P38 carried into the spec as CITED (D-0124), counts 14/1/33, range kept. m-f: section 4 keeps P = 12 as a design bound, not derived. Response docs/review_responses/T1.10-round2.md. ./h check 16 PASS, scan clean, labels recomputed by script.
-  NEXT: prof-or re-reviews T1.10; calibration-analyst repoints the T2.5 file's spec sha to 1.3; if D-0124 is rejected in T2.5's review, the P38 rows revert by decision before the freeze.
-  RISKS: P38's CITED label in the spec depends on T2.5's review accepting D-0124.
+Last handover (2026-12-24T01:37:52Z by calibration-analyst):
+  T2.5 done on prof-or r2 pass. Closing evidence is a ledger note, because task done stores none for a task in review. Follow-up: file re-pinned to env_spec 1.3.1 / protocol v1.5.8 (87ba328); P38's range recorded as an assumption (D-0116, D-0130); P34 evidence not bearing on the value; check tests per-class defaults. Run R-20261224-013619-16fbf0, 0 problems, 14/1/33. Commits 6dcf12d, 2f17fd9. Paper-writer note for minors a and c. ./h check 16 PASS.
+  NEXT: T2.5a after T2.3 and T2.4. If env_spec 15.3 or protocol 13.1 changes again, re-pin the file and rerun param-file-check.
+  RISKS: P38 CITED rests on European DC-supplied sources; no US lead-time or DSD source was searched. The Walmart rate is consolidated and Note 1 is unread. The band-shaped defaults (P30, P35-P37) are not range-checked by this script.
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
-  task:T1.10 prof-or: revise (docs/reviews/task-T1.10__prof-or__r2.md)
-  task:T2.5 prof-or: revise (docs/reviews/task-T2.5__prof-or__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe

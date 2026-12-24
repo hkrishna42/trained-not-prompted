@@ -1,9 +1,10 @@
 # Research protocol (pre-registration)
 
-**Status: v1.5.7, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
+**Status: v1.5.8, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
 2026 (UTC). v1.5.4 (commit 0aebf89, sha256 `cec5dff0…77522558`) is the version G1 round 4 reviewed;
 v1.5.5 (commit 6f3d3e4, sha256 `99fbc5d6…6e63e943`) the one prof-or's T1.10 round 1 reviewed;
-v1.5.6 (commit 2b2f130, sha256 `9424b0d7…ab08657e`) the one its round 2 reviewed.
+v1.5.6 (commit 2b2f130, sha256 `9424b0d7…ab08657e`) the one its round 2 reviewed; v1.5.7 (commit
+7227984, sha256 `793705ec…26335a40`) the one it passed in round 3.
 
 - Revised after T1.5's review rounds 1 and 2 (`docs/review_responses/T1.5-round1.md` and
   `T1.5-round2.md`).
@@ -23,6 +24,8 @@ v1.5.6 (commit 2b2f130, sha256 `9424b0d7…ab08657e`) the one its round 2 review
 - Revised by T1.10 round 3 as v1.5.7, after prof-or's T1.10 round-2 review
   (`docs/review_responses/T1.10-round2.md`): the envelope label for a class whose range has separate
   endpoints, with the unit-cost and shelf-life labels (8.2), and P38's CITED label (8.2, 13.1).
+- v1.5.8, after prof-or's T1.10 round-3 minors (`docs/review_responses/T1.10-round3.md`): the
+  envelope's ranges are closed (8.2); D-0125's partial supersession of D-0120 is spelled out.
 - Reviewed by prof-stats and prof-rl (T1.5), and next by the G1 board, which Hari signs.
 
 **The pre-registration is the commit Hari signs at G1** (D-0080). Nothing in this document or in
@@ -63,15 +66,18 @@ How to read it:
   - the lead's decisions that the protocol implements: D-0071, D-0072, D-0073, D-0074, D-0076,
     D-0079, D-0080 and D-0081;
   - from T1.10: D-0113 to D-0118; from its round 2, D-0120 to D-0122; from its round 3, D-0125
-    (superseding D-0120 in one part) and D-0127.
+    and D-0127; from its follow-up, D-0129 and D-0130. D-0125 supersedes D-0120 only in how a
+    class's envelope end is read when its range has separate endpoints. The rest of D-0120 is in
+    force (ledger note, T1.10).
 
   Each later decision supersedes or amends its predecessor and carries forward what it does not
   change. The chain goes back to D-0037 to D-0044.
 
-**Changelog.** v1.5.5 to v1.5.7 change these sections and nothing else. v1.5.5 answers prof-or's
+**Changelog.** v1.5.5 to v1.5.8 change these sections and nothing else. v1.5.5 answers prof-or's
 T2.5 round-1 review (`docs/reviews/task-T2.5__prof-or__r1.md`), v1.5.6 prof-or's T1.10 round-1
 review (`docs/reviews/task-T1.10__prof-or__r1.md`), v1.5.7 its round-2 review
-(`docs/reviews/task-T1.10__prof-or__r2.md`).
+(`docs/reviews/task-T1.10__prof-or__r2.md`), v1.5.8 the minors of its round-3 pass
+(`docs/reviews/task-T1.10__prof-or__r3.md`).
 
 | Version | Section | Change | Finding | Decision |
 |---|---|---|---|---|
@@ -100,6 +106,9 @@ review (`docs/reviews/task-T1.10__prof-or__r1.md`), v1.5.7 its round-2 review
 | v1.5.7 | 8.2, the label | the per-endpoint rule; "beyond" with no class named when beyond for every class; the unit-cost and shelf-life labels at the G1 values | T1.10 r2 MC | D-0125 |
 | v1.5.7 | 13.1, P38 row | CITED since D-0124, its range kept | T1.10 r2 m-g | D-0127 |
 | v1.5.7 | 15 | one register row | T1.10 r2 MC | D-0125 |
+| v1.5.8 | header | version; D-0129, D-0130 in force; D-0125's partial supersession of D-0120 spelled out | T1.10 r3 m-j | |
+| v1.5.8 | 8.2, the label | ranges are closed: a value on a range end is inside | T1.10 r3 m-h | D-0129 |
+| v1.5.8 | 15 | the D-0125 register row names what of D-0120 it supersedes | T1.10 r3 m-j | |
 
 ## 0. Notation
 
@@ -1767,6 +1776,9 @@ innermost level. The spread rule of 3.5 is tied to that level.
   upper days), a level is inside for that class only if every endpoint, moved by the factor as
   env_spec 12 moves it (whole-day rounding included), stays inside that endpoint's own range
   (prof-or T1.10 MC, D-0125).
+- **Every range here is closed** (D-0129). A value moved exactly onto a range end is inside. Five of
+  the labels below rest on this: lead time +1 (short), +3 (medium) and +6
+  (non-perishable), and shelf life's 2^(1/3) (both classes' lower ends).
 - **Arithmetic for lead time at the G1 values** (P38: short 1 to 2, medium 1 to 4, non-perishable 1
   to 7, every default 1):
 
@@ -2917,7 +2929,7 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Lead time's down direction | none, "the shortest default cannot be shortened" | none: every default is 1 day (env_spec P38); an envelope's end over classes is the largest distance; lead time reaches +6 (8.1, 8.2) | corrected at T1.10 | prof-or T2.5 r1 M3 | D-0116 |
 | P42 share check | one share, in T2.5 | four cells by shelf-life assignment and pack_min, with a pack and cover report, in T2.5a (10.10) | extended at T1.10 | prof-or T2.5 r1 M1, M2 | D-0114, D-0115 |
 | Calibration-envelope label where a range differs by class | one label, from the widest class (v1.5.5) | one label per class; "inside" only if inside for every class (8.2) | corrected at T1.10 r2 | prof-or T1.10 r1 MA | D-0120 |
-| Envelope label where a class's range has separate endpoints | the widest endpoint (D-0120's arithmetic) | inside only if every endpoint stays in its own range; unit-cost and shelf-life labels tabled (8.2) | corrected at T1.10 r3 | prof-or T1.10 r2 MC | D-0125 |
+| Envelope label where a class's range has separate endpoints | the widest endpoint (D-0120's arithmetic) | inside only if every endpoint stays in its own closed range; unit-cost and shelf-life labels tabled (8.2) | corrected at T1.10 r3 | prof-or T1.10 r2 MC, r3 m-h | D-0125 (superseding D-0120 in this part only), D-0129 |
 | Store realism | "beside" Census and EIB-121 (D-0108) | `RGM` and `WR_c` of H* attempt 0 in the pilot, fixed comparison sets and bounds, fixed sentences, no value changed (13.5) | new at T1.10 | prof-or T2.5 r1 M4, M5 | D-0117, D-0118 |
 
 ## 16. Reconciliation with `docs/env_spec.md` (T1.6)

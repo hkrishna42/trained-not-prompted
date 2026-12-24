@@ -12,7 +12,9 @@ What it checks (env_spec section 0 and 15; protocol 10.10 and 13.1; D-0036):
   text's numbers in the same order, and every string in them occurs in the spec text (prof-or T2.5 r1
   m1). P27 keeps its formula; its decimals in the spec are checked as 1/g of P30's numbers;
 - every 15.3 row's `transfer_study` quotes protocol 13.1's range table for that parameter (B1);
-- every ASSUMPTION row has a range; every CITED row names refs, locators and a decision; every DATA
+- every default lies inside its range, scalar or class by class (prof-or T2.5 r2 f);
+- every ASSUMPTION row has a range; every CITED row names refs, locators and a decision, and a CITED
+  row that keeps a range records it as an assumption with the decision that set it (D-0130); every DATA
   row points at its spec row (its registered data file is counted as pending until T2.4 fills it);
 - every ref the file names is recorded as verified in the ledger, every evidence item says whether it
   bears on the value (m2), and every decision exists;
@@ -66,6 +68,16 @@ def leaves(x) -> list:
     if isinstance(x, list):
         return [v for y in x for v in leaves(y)]
     return [x]
+
+
+def inside(default, rng) -> list:
+    """(value, [lo, hi]) pairs to check: a scalar default against a two-value range, or class by class by key.
+    ponytail: band-shaped rows (P30's g_lo/g_hi, P35/P36's ends, P37's shares) are left to T2.3's loader test."""
+    if isinstance(default, (int, float)) and not isinstance(default, bool) and isinstance(rng, list) and len(rng) == 2:
+        return [(default, rng)]
+    if isinstance(default, dict) and isinstance(rng, dict):
+        return [pair for k in default if k in rng for pair in inside(default[k], rng[k])]
+    return []
 
 
 def nums(text: str) -> list:
@@ -177,10 +189,13 @@ def main(path: str) -> int:
                 for s in (v for v in vals if isinstance(v, str)):
                     if not re.search(rf"(?<!\w){re.escape(s)}(?!\w)", text):
                         problems.append(f"{pid}: {field} string '{s}' does not occur in the spec text")
-        lo_hi, default = p.get("range"), p.get("default")
-        if isinstance(default, (int, float)) and isinstance(lo_hi, list) and len(lo_hi) == 2:
-            if not lo_hi[0] <= default <= lo_hi[1]:
-                problems.append(f"{pid}: default {default} outside range {lo_hi}")
+        if label == "CITED" and p.get("range") is not None:  # env_spec 0, D-0130: a kept range stays an assumption
+            basis = p.get("range_basis") or {}
+            if basis.get("label") != "ASSUMPTION" or basis.get("decision") not in decisions:
+                problems.append(f"{pid}: CITED with a range, but the range is not recorded as an assumption with its decision")
+        for v, (lo, hi) in inside(p.get("default"), p.get("range")):
+            if not lo <= v <= hi:
+                problems.append(f"{pid}: default {v} outside range {[lo, hi]}")
 
     band, p30 = doc["classification_band"], params.get("P30", {}).get("default", {})
     if [band.get("perishable"), band.get("non_perishable")] != [p30.get("perishable"), p30.get("non_perishable")]:

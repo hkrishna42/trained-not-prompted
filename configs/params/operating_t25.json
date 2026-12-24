@@ -1,18 +1,18 @@
 {
  "file": "storegym parameter file: every parameter of env_spec section 15 with its label; the operating parameters (15.3) as sourced by T2.5",
  "task": "T2.5",
- "status": "draft against env_spec 1.3 and protocol v1.5.7 (T1.10 rounds 1 to 3; T2.5 round 2). DATA values come from T2.4; all values freeze at G2 (D-0036). Not loadable until T2.4 fills the DATA rows",
+ "status": "draft against env_spec 1.3.1 and protocol v1.5.8 (T1.10 and its follow-up; T2.5, passed by prof-or in round 2). DATA values come from T2.4; all values freeze at G2 (D-0036). Not loadable until T2.4 fills the DATA rows",
  "spec": {
   "path": "docs/env_spec.md",
-  "version": "1.3",
-  "commit": "7227984",
-  "sha256": "fec502995eb1f62ef9d5d50a15a9d146ecf671776a6af327534e6250f9a5eb1c"
+  "version": "1.3.1",
+  "commit": "87ba328",
+  "sha256": "74ce1aa617645c5282cd1695373411473a086f91d3a7fdcad45379bbcc7cc358"
  },
  "protocol": {
   "path": "docs/RESEARCH_PROTOCOL.md",
-  "version": "v1.5.7",
-  "commit": "7227984",
-  "sha256": "793705ecfd2975d58688db296e145a331bce1af117291e4e694ed87426335a40"
+  "version": "v1.5.8",
+  "commit": "87ba328",
+  "sha256": "35874cd9e013626a971e59f20d8e1f8892cd2121bf3ce38d423af086405f1e65"
  },
  "classification_band": {
   "parameter": "P30",
@@ -28,7 +28,7 @@
    0.35
   ]
  },
- "conventions": "label, spec_default and spec_range are copied verbatim from env_spec section 15 and checked by scripts/check_param_file.py. default and range restate them as numbers for the 15.3 rows only; the check compares those numbers with the spec text (prof-or T2.5 r1 m1). P27 keeps its formula. cited is null unless a decision relabels the parameter CITED; then it lists each ref, its locator, the classes it covers and the decision. evidence lists verified refs (./h ref) with the locator of each number; bearing says how it relates to the value, and bears_on_value is true only where the source reports the same quantity for the same kind of item as a measured or operating value (not a target, a design level in a simulation, a bound, an all-cause loss, or a different statistic such as a median standing for a minimum) (m2). transfer_study quotes protocol 13.1's table 'Where each assumption range is used' (protocol 10.10; D-0113). Arithmetic is marked as such.",
+ "conventions": "label, spec_default and spec_range are copied verbatim from env_spec section 15 and checked by scripts/check_param_file.py. default and range restate them as numbers for the 15.3 rows only; the check compares those numbers with the spec text (prof-or T2.5 r1 m1). P27 keeps its formula. cited is null unless a decision relabels the parameter CITED; then it lists each ref, its locator, the classes it covers and the decision. A CITED parameter that keeps a range we chose records it in range_basis as an ASSUMPTION with the decision that set it, and every table generated from this file prints that range as assumed (env_spec 0; D-0130). evidence lists verified refs (./h ref) with the locator of each number; bearing says how it relates to the value, and bears_on_value is true only where the source reports the same quantity for the same kind of item as a measured or operating value (not a target, a design level in a simulation, a bound, an all-cause loss, or a different statistic such as a median standing for a minimum) (m2). transfer_study quotes protocol 13.1's table 'Where each assumption range is used' (protocol 10.10; D-0113). Arithmetic is marked as such.",
  "parameters": [
   {
    "id": "P10",
@@ -526,8 +526,8 @@
      "ref": "vandonselaar2007ordering",
      "locator": "printed p. 17; Table 3 (printed p. 35)",
      "states": "for a median SKU a case pack represents 1.28 weeks of sales; case pack cover in weeks mean 1.99, median 1.28, min 0.005, max 23.00 (dry grocery, 6 selling days a week)",
-     "bearing": "the same quantity, measured: 1.28 weeks is about 8 to 9 days (arithmetic at 6 or 7 selling days a week), inside the range and above the default. Compares directly because P22 is a per-store rate, as the source's is (env_spec 1.2; D-0121)",
-     "bears_on_value": true
+     "bearing": "a different statistic: the source reports realised cover (median 1.28 weeks, about 8 to 9 days by arithmetic at 6 or 7 selling days a week), while kappa_pack caps cover above the class floor. At the source's median the floor sets the cover: P42's 12 units at 1.5 a day is 8 days (arithmetic), where kappa_pack alone would give 2. So the source disagrees with the default by about four times and agrees only with the rule's output, through P42 (prof-or T2.5 r2 b)",
+     "bears_on_value": false
     }
    ],
    "transfer_study": "Protocol 13.1: not run: it moves a pack only above its class's floor (P42)",
@@ -537,7 +537,7 @@
     "D-0114",
     "D-0121"
    ],
-   "notes": "Under env_spec 1.1 kappa_pack moves a pack only above its class's floor (P42, D-0114); D-0108 P2's single kappa of about 9 days was not adopted (D-0114). The velocity term is 1 when no grid value is at or below kappa_pack x mu_bar (prof-or m3). The grid's top of 24 caps packs for fast movers whatever kappa_pack is."
+   "notes": "Since env_spec 1.1, kappa_pack moves a pack only above its class's floor (P42, D-0114); D-0108 P2's single kappa of about 9 days was not adopted (D-0114). The velocity term is 1 when no grid value is at or below kappa_pack x mu_bar (prof-or m3). The grid's top of 24 caps packs for fast movers whatever kappa_pack is."
   },
   {
    "id": "P35",
@@ -711,6 +711,12 @@
      7
     ]
    },
+   "range_basis": {
+    "label": "ASSUMPTION",
+    "decision": "D-0116",
+    "print_as": "assumed",
+    "note": "the label CITED is the value's only; the range is ours, kept as protocol 8.2's lead-time envelope (D-0130)"
+   },
    "evidence": [
     {
      "ref": "broekmeulen2019quantifying",
@@ -741,7 +747,8 @@
     "D-0116",
     "D-0120",
     "D-0124",
-    "D-0127"
+    "D-0127",
+    "D-0130"
    ],
    "notes": "CITED by D-0124 (supersedes D-0108 for this label): the value is the sources' value for every class. What the citation does not cover: both sources are European chains and DC-supplied items only (no direct-store delivery); no verified US source exists. The defaults are not a stand-in for delivery calendars (D-0116; env_spec L20): the nominal protection interval is 2 days. The range is the lead-time family's envelope, not a sensitivity of an assumption; protocol 8.2 labels each level against each class's own range (D-0120)."
   },
