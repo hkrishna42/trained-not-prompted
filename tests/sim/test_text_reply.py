@@ -294,9 +294,9 @@ def test_a_number_whose_exponent_has_any_number_of_digits_is_read():
     negative, and with a negative exponent it is not whole, so it is unusable; a zero is an order of 0. An
     exponent padded with zeros is its value: 3e+00...0 is 3. A price like these is off the grid and
     unusable, unless its value is a grid price, as 2.49e+00...0 is. The reply always parses."""
-    env, obs = _o1()
-    nines, zeros = "9" * 19, "0" * 25
-    for text, q, down in ((f"1e{nines}", 64, True), (f"1.5E+{nines}", 64, True), (f"1.2345e+{nines}", 64, True),
+    env, obs = _o1()  # Q_max is the kit's, K.Q_KIT (T2.3a)
+    nines, zeros, q_max = "9" * 19, "0" * 25, K.Q_KIT
+    for text, q, down in ((f"1e{nines}", q_max, True), (f"1.5E+{nines}", q_max, True), (f"1.2345e+{nines}", q_max, True),
                           (f"0e{nines}", 0, False), (f"-0.0e-{nines}", 0, False), (f"3e{zeros}", 3, False),
                           (f"0.5e+{zeros}1", 5, False), (f"7e-{zeros}", 7, False)):
         action, report = _parse(_raw(obs, 2, "order", text), obs, env)
