@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T04:58:49Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 20/83 done. Ledger: 881 events.
+== LAB BRIEF 2026-12-24T05:02:23Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 20/83 done. Ledger: 883 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -23,10 +23,10 @@ Last handover (2026-12-24T04:58:49Z by lead):
   NEXT: When integrity-auditor r9 files, send prof-advisor M1 and M2, prof-rl's major and all round-9 minors to protocol-author in one batch, name the new commit under review, and run round 10. When test-engineer reports the break-driver fix, merge the T2.3b branch (D-0171), have run-operator make runs 1 to 3 from main, check them against docs/review_responses/T2.3b-fail-first.md, reopen T2.3b for resubmi
   RISKS: The clip count may keep drawing rounds; consider asking prof-advisor whether one more change can close it. Every document change voids all passes. Hari's signatures are the critical path. Q-012 and Q-026 still affect run provenance.
 Reviews not yet passed:
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r9.md)
   gate:G1 prof-advisor: revise (docs/reviews/gate-G1__prof-advisor__r9.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r8.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r9.md)
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   task:T2.3b prof-or: revise (docs/reviews/task-T2.3b__prof-or__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
