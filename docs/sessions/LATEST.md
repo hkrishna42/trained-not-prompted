@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T21:11:38Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 30/93 done. Ledger: 1797 events.
+== LAB BRIEF 2026-12-24T21:20:01Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 30/93 done. Ledger: 1809 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -19,14 +19,14 @@ Ready to start (dependencies met):
   T4.2 llm-engineer       The prompted agent
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T21:05:19Z by rl-engineer):
-  T5.1 round 2 is committed on branch t5.1-r2 (from main 8af5302) at d07945e. It answers prof-rl r1 and the lead's code review in docs/review_responses/T5.1-round1.md, and revises docs/T5.1_finetune_design.md. B1: the sampling mask is passed through a 6-line MaskedGRPOTrainer, keeping the card's sampling (D-0228, supersedes D-0197). B2: 28-day slices with a naive-arm tail that counts day T-1, and a reward scaled by naive revenue, with exact zeros for zero-signal groups and a hindsight tripwire (D-0229, supersedes D-0198). Budget: an output budget of reply + 512 notes tokens, about 1.6 configurations fit, pilot cap 10 USD (D-0230, supersedes D-0204, needs Hari). Registered runs at 3f3c702, all 
-  NEXT: Lead: resolve the C4 FAIL from T3.4's R-20261224-203022-bdb987 (not a T5.1 run), then merge t5.1-r2 (experiments/sft and docs only), run ./h task done T5.1, and ask prof-rl for round 2. Route memo section 11.1's three env_spec items (14.5 train=True for sft-small training, 14.6 training slices, 14.5 the naive tail) to the post-freeze amendment list. File Hari's questions for D-0196 (adapter public
-  RISKS: Every throughput, memory and cost figure is an estimate resting on 30% compute and 60% bandwidth, with about 1.3 GB of headroom in the rollout phase. The mask path is checked on CPU against HF generate, not vLLM, so T5.2 must confirm vllm_generation returns it. All measurements are on synthetic timi
+Last handover (2026-12-24T21:20:00Z by lead):
+  Since the 21:05Z handover: t41a and t41b were merged and make test is now a bare pytest (6a3c602). run-operator made the five cited runs from 6a3c602: T4.1a's tests, mock client and breaks (R-20261224-211332-df1b12, -211349-ff6c45, -211401-8421c5, all exit 0) and T4.1b's collection (R-20261224-211611-4dc198, exit 0) and full suite (R-20261224-211631-5bf0a6, exit 2: 13 failed, all in tests/runner, which need experiments/evaluate.py from T2.8). The lead's code reviews of T3.3, T3.4 (6af54ce) and T5.1 round 2 (d07945e) are with their authors. The C4 failure was reproduced in scratch: crosscheck.py leaves its workers running after a SIGTERM, and they write to the closed log when they end.
+  NEXT: 1) T3.4's author adds the SIGTERM handler; T5.1's author redoes the slice-length evidence, then merge t5.1-r2 and ask prof-rl for round 2; T3.3's author answers four findings and merges first, before T3.4. 2) T4.1a's and T4.1b's authors compare their runs; task done only once C4 is clear, then test-engineer reviews. 3) Hari: clear C4 (Q-031) and choose for T0.9; then T0.9 r2, G1 r13 and the final 
+  RISKS: No task can be called done while C4 fails. R-20261224-205238-e21ee5 (ppo-xcheck, running) uses the script without the fix: if it is stopped by a signal, C4 can fail for it too. R-20261224-202152-85bc3f and R-20261224-205238-e21ee5 are still running and not committed. The review numbers come from scr
 Reviews not yet passed:
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r1.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2

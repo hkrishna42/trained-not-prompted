@@ -1,0 +1,1 @@
+llm_client smoke: 7 calls sent, budget stop at call 8: run spend 0.875 + reserve 0.25 > cap 1.0 USD; nothing sent (10.5)
