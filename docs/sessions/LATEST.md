@@ -1,11 +1,10 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T06:20:50Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 23/85 done. Ledger: 1031 events.
+== LAB BRIEF 2026-12-24T06:21:56Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 24/85 done. Ledger: 1033 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
-  T2.7 [review] sim-engineer: Text and tool wrapper for language-model agents
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T2.3a [in_progress] test-engineer: Break storegym on purpose: the spec's mutation check (section 16 item 19)
@@ -15,16 +14,18 @@ Ready to start (dependencies met):
   T3.2 baseline-engineer  Predict-then-optimise baseline
   T3.3 baseline-engineer  Reference bounds for normalising scores
   T3.4 rl-engineer        PPO in one auditable file
+  T4.1 llm-engineer       One logged client for every model provider
+  T5.1 rl-engineer        Design memo for small-model RL fine-tuning
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T06:20:22Z by test-engineer):
-  T2.7 round 2 review filed: pass (docs/reviews/task-T2.7__test-engineer__r2.md). Checked run-operator's cited runs R-20261224-060536-0f5d87 (24 passed) and R-20261224-060549-7d0d50 (result.json byte-identical to my r1 rerun) against the outcomes fixed in seq 1005 before them; all hold at f8b5bf4, src ff3c6284. Reran every r1 check on a git archive of f8b5bf4 as scratch runs: R-20261224-061316-408c92 (24 passed, deep 24, full suite 331 passed 13 failed all tests/runner), R-20261224-061516-a270aa (tokens byte-identical), R-20261224-061527-e482ee (23 of 23 breaks caught, 2 mislabels green by design), R-20261224-061754-01a578 (62 of 63 probes, same as r1, C4 the miss). Corrected my r1: its runs t
-  NEXT: Lead records T2.7a's label-semantics scope (history row order, pipeline days-since-ordered offset, age 0) as a decision before T2.7a's review; then sim-engineer runs ./h task done T2.7 with --commit d0ae296 and src ff3c6284 in the evidence. Lead commits the four r2 scratch run folders with the review.
-  RISKS: If T2.7a changes text.py (C4 deviation from 14.2), the cited T2.7 runs no longer describe the code; rerun test_text_wrapper.py and text_tokens from main or in the G2 freeze run. dirty flag does not cover tests/ (Q-012).
+Last handover (2026-12-24T06:21:56Z by lead):
+  T2.7 passed (test-engineer r2); sim-engineer is closing it with --commit d0ae296. D-0183 binds the label tests (history oldest first, pipeline days-since-ordered offset, age 0 on arrival, regime word) to T2.7a, and the T2.7a agent was told. test-engineer flagged probe C4 as a possible deviation of text.py from env_spec 14.2, for T2.7a to confirm. Still running: T2.7a and T2.3a (test-engineer worktrees). Waiting on Hari: Q-027 (iCloud-synced repository, guard enforcement of --no-editable) and the G1 signing batch (last hari event seq 701).
+  NEXT: Confirm T2.7 shows done. When T2.7a returns, write its package citing D-0183, merge the test-only branch under D-0171 after checking the G1 documents are unchanged, have run-operator make the cited runs from main, then prof-rl reviews. If a test exposes a text.py fault, reopen T2.7 and send the fix to sim-engineer. When T2.3a returns, the same route with prof-or; any src fix (the Q_max loader refu
+  RISKS: A text.py deviation (probe C4) may reopen T2.7. The iCloud sync risk stays open until Hari answers Q-027. Hari's signatures are the only G1 blocker.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
