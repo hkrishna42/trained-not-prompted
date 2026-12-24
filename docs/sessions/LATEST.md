@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T08:48:45Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 26/91 done. Ledger: 1191 events.
+== LAB BRIEF 2026-12-24T08:49:12Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 27/91 done. Ledger: 1192 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -10,7 +10,6 @@ In flight:
   T4.1 [in_progress] llm-engineer: One logged client for every model provider
   T5.1 [in_progress] rl-engineer: Design memo for small-model RL fine-tuning
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
-  T2.7b [review] test-engineer: Test the long-exponent boundary in parse_reply (prof-rl T2.7a r2, test-engineer T2.7 r3)
   T2.3f [in_progress] test-engineer: Show a write-off a day early is caught: a hand-computed shelf-life case with day-2 demand (prof-or T2.3a r2 minor)
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
