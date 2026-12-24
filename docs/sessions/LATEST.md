@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T04:20:12Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 20/83 done. Ledger: 832 events.
+== LAB BRIEF 2026-12-24T04:21:51Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 20/83 done. Ledger: 837 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
@@ -23,11 +23,10 @@ Last handover (2026-12-24T04:20:11Z by lead):
   NEXT: When prof-rl, prof-or and integrity-auditor file round 7, send every round-7 finding (prof-stats M1, prof-advisor m1 to m3, and any new ones) to protocol-author in one batch, then name the new commit in docs/review_packages/G1.md and run round 8 as a short delta check. Keep prompting Hari for the signing batch, which is the integrity-auditor's B1 and M2.
   RISKS: Every document change voids all passes, so batch fixes. Hari's signatures are the critical path. Q-012 and Q-026 affect run provenance until T0.10.
 Reviews not yet passed:
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r7.md)
   gate:G1 prof-stats: revise (docs/reviews/gate-G1__prof-stats__r7.md)
-  gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r6.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r6.md)
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
