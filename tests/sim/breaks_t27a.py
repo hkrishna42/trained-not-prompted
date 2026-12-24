@@ -7,7 +7,10 @@ T2.7a's tests were written after text.py, so each is shown by a break instead of
 break is exact text replacements in a copy of the checkout's src/storegym/text.py, with T2.3b's helpers
 (breaks_t23b.py: an edit whose text does not occur exactly once stops the driver, and every run checks
 that storegym imports from the copy). The label breaks change render and parse_observation together, so
-T2.2's parity tests stay green and only the label tests can see them (D-0183).
+T2.2's parity tests stay green and only the label tests can see them (D-0183). The breaks after the label
+breaks (round 2) are written for text.py as D-0185 fixed it: its FENCE, the _number hook and EXPONENT;
+fence-marked-json-refused's anchor moved to that FENCE too. On text.py before the fix those anchors do not
+exist, and the driver stops with SystemExit naming the break.
 
 SELECT runs against each copy and against an unchanged copy (the base): the four test files that call
 storegym.text (every other file only imports it, through storegym/__init__.py). A break is caught when
@@ -56,6 +59,20 @@ TERMS, SKU, ALLOWED, CAL = (L + "store_terms_are_the_worlds_and_the_regime_word_
                             L + "allowed_prices_list_each_allowed_levels_grid_price_and_multiplier",
                             L + "calendar_lines_name_each_days_weekday_events_and_snap")
 TOKENS = [TOK_ANY, TOK_HAND]
+INFO = R + "a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence"
+D185_READ = R + "a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read"
+D185_REFUSED = R + "tilde_longer_unclosed_and_crowded_fences_are_refused"
+EMPTY = R + "an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own"
+LENGTH = R + "numbers_of_any_length_are_read"
+LONG_EXP = R + "a_number_whose_exponent_has_any_number_of_digits_is_read"
+
+
+def fence(pattern):
+    """The FENCE line of text.py with `pattern` as its regular expression."""
+    return f'FENCE = re.compile(r"{pattern}", re.DOTALL)'
+
+
+NEW_FENCE = fence(r"\s*```[^`\r\n]*(?:\r\n?|\n)(.*)(?:\r\n?|\n)[ \t]*```\s*")  # D-0185
 
 LOADS = "msg = json.loads(fenced[1] if fenced else reply,"
 ORDER_OK = "if order is not None and order >= 0 and order == order.to_integral_value():"
@@ -75,8 +92,8 @@ BREAKS = [  # (name, [(file, old, new)], T2.7a cases it must turn red)
     ("whitespace-around-json-refused", [(T, LOADS, 'msg = json.loads(fenced[1] if fenced else reply if reply == reply.strip() else "",')],
      [ALONE]),
     ("fence-refused", [(T, "fenced = FENCE.fullmatch(reply) if isinstance(reply, str) else None", "fenced = None")], [FENCED]),
-    ("fence-marked-json-refused", [(T, r'FENCE = re.compile(r"\s*```(?:json)?[ \t]*\n', r'FENCE = re.compile(r"\s*```[ \t]*\n')],
-     [FENCED]),
+    ("fence-marked-json-refused", [(T, r'FENCE = re.compile(r"\s*```[^`\r\n]*', r'FENCE = re.compile(r"\s*```[ \t]*')],
+     [FENCED]),  # anchor moved to D-0185's FENCE; the same mutation: no info string is read
     ("first-object-found-anywhere", [(T, LOADS, 'msg = json.loads(fenced[1] if fenced else re.search(r"\\{.*\\}", reply, re.DOTALL)[0],')],
      [NOT_ONE]),
     ("fence-found-anywhere", [(T, "fenced = FENCE.fullmatch(reply)", "fenced = FENCE.search(reply)")], [NOT_ONE]),
@@ -193,6 +210,31 @@ BREAKS = [  # (name, [(file, old, new)], T2.7a cases it must turn red)
     ("calendar-weekday-off-by-one", [(T, "({WEEKDAYS[(wd + k) % 7]})", "({WEEKDAYS[(wd + k + 1) % 7]})")], [CAL]),
     ("event-names-reversed-both", [(T, 'raise ValueError("event names must be distinct")\n    return names',
                                     'raise ValueError("event names must be distinct")\n    return names[::-1]')], [CAL]),
+    # round 2, on D-0185's fix: the two faults the first round found, its fence decisions, long exponents
+    ("fence-as-before-the-fix", [(T, NEW_FENCE, fence(r"\s*```(?:json)?[ \t]*\n(.*)\n[ \t]*```\s*"))], [INFO, D185_READ]),
+    ("fence-info-string-json-only", [(T, NEW_FENCE, fence(r"\s*```[ \t]*(?i:json)?[ \t]*(?:\r\n?|\n)(.*)(?:\r\n?|\n)[ \t]*```\s*"))],
+     [D185_READ]),
+    ("lone-cr-not-a-line-end", [(T, NEW_FENCE, fence(r"\s*```[^`\r\n]*(?:\r\n|\n)(.*)(?:\r\n|\n)[ \t]*```\s*"))], [D185_READ]),
+    ("tilde-fence-read", [(T, NEW_FENCE, fence(r"\s*(?:```|~~~)[^`\r\n]*(?:\r\n?|\n)(.*)(?:\r\n?|\n)[ \t]*(?:```|~~~)\s*"))],
+     [D185_REFUSED]),
+    ("longer-backtick-fence-read", [(T, NEW_FENCE, fence(r"\s*````?[^`\r\n]*(?:\r\n?|\n)(.*)(?:\r\n?|\n)[ \t]*````?\s*"))],
+     [D185_REFUSED]),
+    ("backtick-in-info-string-read", [(T, NEW_FENCE, fence(r"\s*```[^\r\n]*(?:\r\n?|\n)(.*)(?:\r\n?|\n)[ \t]*```\s*"))],
+     [D185_REFUSED]),
+    ("unclosed-fence-read", [(T, NEW_FENCE, fence(r"\s*```[^`\r\n]*(?:\r\n?|\n)(.*?)(?:(?:\r\n?|\n)[ \t]*```)?\s*"))],
+     [D185_REFUSED]),
+    ("closing-fence-on-the-objects-line-read", [(T, NEW_FENCE, fence(r"\s*```[^`\r\n]*(?:\r\n?|\n)(.*)(?:\r\n?|\n)?[ \t]*```\s*"))],
+     [D185_REFUSED]),
+    ("text-after-the-closing-fence-read", [(T, NEW_FENCE, fence(r"\s*```[^`\r\n]*(?:\r\n?|\n)(.*)(?:\r\n?|\n)[ \t]*```[^\r\n]*\s*"))],
+     [D185_REFUSED]),
+    ("integers-read-by-int", [(T, "parse_int=_number", "parse_int=int")], [LENGTH]),
+    ("long-exponents-not-shortened", [(T, r'return Decimal(EXPONENT.sub(r"E\g<1>" + str(10**17), text))', "return Decimal(text)")],
+     [LONG_EXP]),
+    ("long-exponent-sign-dropped", [(T, r'r"E\g<1>" + str(10**17)', r'r"E" + str(10**17)')], [LONG_EXP]),
+    ("exponent-leading-zeros-counted", [(T, "0*+[0-9]{18,}", "[0-9]{18,}")], [LONG_EXP]),
+    ("long-exponent-shortened-too-far", [(T, "+ str(10**17), text)", '+ "2", text)')], [LONG_EXP]),
+    ("empty-skus-unparseable", [(T, 'or not isinstance(msg.get("skus"), dict):',
+                                 'or not isinstance(msg.get("skus"), dict) or not msg["skus"]:')], [EMPTY]),
 ]
 
 

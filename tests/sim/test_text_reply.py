@@ -3,7 +3,7 @@
 Spec: env_spec 1.3.6 section 14.2 (reply to action, D-0034; rules text; tokens), sections 3 and 6, protocol
 9.2 to 9.4, and the rules 14.2 leaves to T2.7, as src/storegym/text.py's module docstring writes them down:
 D-0178 (the set-down above Q_max), D-0179 (the token count), D-0180 (the reply's form). Where those are
-silent, the readings pinned here are D-0184's.
+silent, the readings pinned here are D-0184's; the fence cases D-0184 left to D-0180's owner are D-0185's.
 
 The contract (text.py, D-0180):
   parse_reply(reply, obs, action_space) -> (action, report)
@@ -162,6 +162,33 @@ def test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fe
         _expect(action, report, obs, why=repr(reply[:12]))
 
 
+def test_a_three_backtick_fence_with_any_info_string_and_any_line_end_is_read():
+    """D-0185, by D-0180's owner: RULES' fence is three backticks and an info string with no backtick, any
+    tag in any case or none (CommonMark 0.31.2, 4.5), and a line ends in LF, CR LF or CR (CommonMark 2.1);
+    blank space around the fence lines is ignored."""
+    env, obs = _o1()
+    body = _reply(_good(obs))
+    pretty = json.dumps(json.loads(body), indent=2)
+    for reply in (f"```python\n{body}\n```", f"```jsonc\n{body}\n```", f"```json\r{body}\r```",
+                  f"```Json  \r\n{body}\r\n   ```\r\n", f"```\t json\n{body}\n```", "```json\r" + pretty.replace("\n", "\r") + "\r```"):
+        action, report = _parse(reply, obs, env)
+        _expect(action, report, obs, why=repr(reply[:12]))
+
+
+def test_tilde_longer_unclosed_and_crowded_fences_are_refused():
+    """D-0185, where D-0184 left the choice to D-0180's owner: only RULES' literal form is read, three
+    backticks on an opening line and on a closing line of its own. A tilde fence, four or more backticks
+    on either line, a backtick in the info string, an unclosed fence, a fence closed on the object's last
+    line and text after the closing backticks are not that form: the whole-day fallback."""
+    env, obs = _o1()
+    body = _reply(_good(obs))
+    for reply in (f"~~~\n{body}\n~~~", f"~~~json\n{body}\n~~~", f"````json\n{body}\n````", f"````json\n{body}\n```",
+                  f"```json\n{body}\n````", f"```js`on\n{body}\n```", f"```json\n{body}", f"```json\n{body}\n",
+                  f"```json\n{body}```", f"```json\n{body}\n``` json", f"```json\n{body}\n``` Done."):
+        action, report = _parse(reply, obs, env)
+        _whole_day_fallback(action, report, obs, why=repr(reply[:12]) + repr(reply[-8:]))
+
+
 def test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed():
     """D-0180 and protocol 9.4 (no repair): prose around the object or the fence, two objects, two fences,
     a fence on one line, an object without a skus object, and anything that is not an object cannot be
@@ -179,6 +206,20 @@ def test_anything_but_one_object_alone_or_in_one_fence_cannot_be_parsed():
     for reply in replies:
         action, report = _parse(reply, obs, env)
         _whole_day_fallback(action, report, obs, why=reply[:60])
+
+
+def test_an_empty_skus_object_parses_and_every_sku_falls_back_on_its_own():
+    """D-0180: only a reply that is not one such object, or has no skus object, cannot be parsed as a whole.
+    {"skus": {}} has one, so it parses (not fallback_days_parse; prof-rl T2.7a r1 minor), and every SKU is
+    missing, so each falls back on its own (14.2): both fields unusable, yesterday's level, order 0."""
+    env, obs = _o1()
+    for reply in ('{"skus": {}, "notes": "n"}', '```json\n{"skus": {}, "notes": "n"}\n```'):
+        action, report = _parse(reply, obs, env)
+        _expect(action, report, obs, price={0, 1, 2}, order={0, 1, 2}, why=reply)
+        assert report["notes"] == "n"
+    action, report = _parse('{"skus": {}}', obs, env)
+    _expect(action, report, obs, price={0, 1, 2}, order={0, 1, 2})
+    assert report["notes"] == ""
 
 
 # ------------------------------------------------- numbers and decimal strings, read exactly
@@ -243,6 +284,31 @@ def test_numbers_of_any_length_are_read():
         _expect(action, report, obs, set_down={2}, cases={2: 64}, why=text[:12])
         action, report = _parse(_raw(obs, 2, "price", text), obs, env)
         _expect(action, report, obs, price={2}, why=text[:12])
+
+
+def test_a_number_whose_exponent_has_any_number_of_digits_is_read():
+    """14.2 and D-0184 (3): a number is read exactly, whatever its length, exponent included (sim-engineer
+    found that an exponent of 19 or more digits made parse_reply raise; D-0185). An order of 1e followed by
+    19 nines, or 1.2345 times that, is whole and above Q_max, so it is set down; with a minus sign it is
+    negative, and with a negative exponent it is not whole, so it is unusable; a zero is an order of 0. An
+    exponent padded with zeros is its value: 3e+00...0 is 3. A price like these is off the grid and
+    unusable, unless its value is a grid price, as 2.49e+00...0 is. The reply always parses."""
+    env, obs = _o1()
+    nines, zeros = "9" * 19, "0" * 25
+    for text, q, down in ((f"1e{nines}", 64, True), (f"1.5E+{nines}", 64, True), (f"1.2345e+{nines}", 64, True),
+                          (f"0e{nines}", 0, False), (f"-0.0e-{nines}", 0, False), (f"3e{zeros}", 3, False),
+                          (f"0.5e+{zeros}1", 5, False), (f"7e-{zeros}", 7, False)):
+        action, report = _parse(_raw(obs, 2, "order", text), obs, env)
+        _expect(action, report, obs, set_down={2} if down else set(), cases={2: q}, why=text[:16])
+    for text in (f"-1e{nines}", f"1e-{nines}", f"-1.5e-{nines}"):
+        action, report = _parse(_raw(obs, 2, "order", text), obs, env)
+        _expect(action, report, obs, order={2}, why=text[:16])
+    for text in (f"1e{nines}", f"-1e{nines}", f"1e-{nines}", f"0e{nines}", f"2.49e-{nines}", f"249e{nines}"):
+        action, report = _parse(_raw(obs, 0, "price", text), obs, env)
+        _expect(action, report, obs, price={0}, why=text[:16])
+    for text in (f"2.49e{zeros}", f"249e-{zeros}2"):
+        action, report = _parse(_raw(obs, 0, "price", text), obs, env)
+        _expect(action, report, obs, level={0: 5}, why=text[:16])
 
 
 # ------------------------------------------------- a repeated key
