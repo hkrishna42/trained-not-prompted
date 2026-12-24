@@ -224,7 +224,7 @@ def test_model_channel_holds_the_true_values_and_nothing_realised(shift):
     """14.4 (prof-or T2.2 r1 major 2): "model" gives every true parameter, any shift factor, t and T,
     and not the shocks. Its values are section 12's true values for each shift factor, so `oracle`
     plans against the shifted store, not the books. No value carries a shock or realised demand,
-    under any key; "hindsight" holds the same plus the shocks. Keys: simkit.MODEL_KEYS (pinned by T2.2 round 2)."""
+    under any key; "hindsight" holds the same plus the shocks. Keys: simkit.MODEL_KEYS (D-0140)."""
     w = K.make_world(n=4, t=6, sku={"shelf_life": [4, 0, 6, 2], "zero_share": [0.0, 0.25, 0.0, 0.25]},
                      lost_sale_penalty=0.2, terminal_value=0.6, picking_share=0.25, disposal_rate=0.05)
     if shift:

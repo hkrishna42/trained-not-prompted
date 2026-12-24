@@ -2,7 +2,7 @@
 tested against the format of configs/params/operating_t25.json (T2.5, passed by prof-or r2).
 
 Section 0 says "the simulator refuses to load a parameter file in which" its listed rules fail, so the
-loader is storegym's (T2.3), not the world generator's. Interface (pinned by T2.2 round 2's decision):
+loader is storegym's (T2.3), not the world generator's. Interface (D-0140):
   storegym.params.load(path) -> dict keyed by parameter ID; ValueError naming the ID that breaks a rule
   storegym.params.assign_params(rows) -> dict in storegym.assign.DEFAULTS' shape
   storegym.params.elasticity_source(beta_tilde, s, band) -> one of section 5.2's five sources
@@ -84,7 +84,7 @@ def test_a_complete_file_loads(tmp_path):
 @pytest.mark.parametrize("pid", ["P10", "P01", "P30", "P38", "P50"])
 def test_a_parameter_without_a_label_is_refused(tmp_path, pid):
     """Section 0: "a parameter has no label". A label outside DATA, CITED, ASSUMPTION is no label, and
-    a section 15 parameter missing from the file has none either (T2.2 round 2 reading)."""
+    a section 15 parameter missing from the file has none either (D-0140)."""
     d = _complete()
     del _row(d, pid)["label"]
     _refused(tmp_path, d, pid)
@@ -141,7 +141,7 @@ def test_a_cited_value_without_a_range_loads_and_one_without_a_source_does_not(t
 def test_p30_must_equal_the_recorded_classification_band(tmp_path):
     """5.2 step 0, item 15: P30 differs from the band recorded before T2.4 read any M5 sales, unless
     the file cites the deviation decision that changed it (key `deviation_decision` in the file's
-    classification_band record; T2.2 round 2 reading, since the file has no such key today)."""
+    classification_band record; D-0140, since the file has no such key today)."""
     d = _complete()
     _row(d, "P30")["default"]["perishable"] = [0.25, 0.50]
     _refused(tmp_path, d, "P30")
