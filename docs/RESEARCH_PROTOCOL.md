@@ -1,7 +1,7 @@
 # Research protocol (pre-registration)
 
-**Status: v1.5.4, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
-2026 (UTC).
+**Status: v1.5.5, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
+2026 (UTC). v1.5.4 (commit 0aebf89, sha256 `cec5dff0…77522558`) is the version G1 round 4 reviewed.
 
 - Revised after T1.5's review rounds 1 and 2 (`docs/review_responses/T1.5-round1.md` and
   `T1.5-round2.md`).
@@ -11,6 +11,10 @@
   arm's class H* (4.10), from literature-scout's survey for prof-advisor G1 B1.
 - Revised after G1 round 2 (`docs/review_responses/G1-round2-protocol.md`): H*'s formulas, PPO's
   attempt-0 hash rule, and the wording items. This is the version the board reviews in round 3.
+- Revised by T1.10 as v1.5.5, after prof-or's T2.5 round-1 review
+  (`docs/review_responses/T2.5-round1.md`, D-0112): every assumption range run or not run (13.1),
+  lead time's reason and envelope (8.1, 8.2), the store realism checks (10.1, 13.5), the case-pack
+  share check in four cells (10.10). The changelog below lists every edit.
 - Reviewed by prof-stats and prof-rl (T1.5), and next by the G1 board, which Hari signs.
 
 **The pre-registration is the commit Hari signs at G1** (D-0080). Nothing in this document or in
@@ -49,10 +53,29 @@ How to read it:
     - D-0090, superseding D-0077;
   - from round 2, unchanged: D-0064;
   - the lead's decisions that the protocol implements: D-0071, D-0072, D-0073, D-0074, D-0076,
-    D-0079, D-0080 and D-0081.
+    D-0079, D-0080 and D-0081;
+  - from T1.10: D-0113 to D-0118.
 
   Each later decision supersedes or amends its predecessor and carries forward what it does not
   change. The chain goes back to D-0037 to D-0044.
+
+**Changelog.** v1.5.5 changes these sections and nothing else. Each answers prof-or's T2.5 round-1
+review (`docs/reviews/task-T2.5__prof-or__r1.md`).
+
+| Version | Section | Change | Finding | Decision |
+|---|---|---|---|---|
+| v1.5.5 | header | version, this changelog, the T1.10 decisions | | |
+| v1.5.5 | 5.1, operations | new fields `spoiled_units_by_class`, `received_units_by_class` | M5 | D-0118 |
+| v1.5.5 | 7.5, S9 | the P42 variant is its perishable value | M1 | D-0114 |
+| v1.5.5 | 8.1 | lead time's missing down direction, with a reason that holds for every class | M3 | D-0116 |
+| v1.5.5 | 8.2 | the envelope's end over shelf-life classes; the arithmetic for lead time at the new values | M3 | D-0116 |
+| v1.5.5 | 10.1 | the pilot also gives the store realism quantities, and always triggers 13.5's realism sentences | M4, M5 | D-0117, D-0118 |
+| v1.5.5 | 10.10 | T2.5's row loses the share check; new T2.5a row (four cells, pack and cover report); T3.3a's row gains the realism checks | M1, M2, question 6 | D-0114, D-0115 |
+| v1.5.5 | 11.1 | two forking paths closed: which ranges count as tested, and the realism comparison | B1, M4, M5 | D-0113, D-0117, D-0118 |
+| v1.5.5 | 13.1 | the realism checks always reported; the not-run list replaced by a table of every assumption range | B1, question 1 | D-0113 |
+| v1.5.5 | 13.5 | new rule: store realism, margin and spoilage; the preamble names it | M4, M5, questions 4, 5 | D-0117, D-0118 |
+| v1.5.5 | 15 | four register rows | B1, M2 to M5 | D-0113, D-0115 to D-0118 |
+| v1.5.5 | 16.1 | a row for env_spec's P37, P38 and P42 rules | M1 to M3 | D-0114 to D-0116 |
 
 ## 0. Notation
 
@@ -1076,7 +1099,7 @@ Both are described below.
 |---|---|
 | identity | `arm`, `run_id`, `campaign`, `world_id`, `declared_worlds` (the run's `HARNESS_WORLDS`, or null), `world_family` (the family loaded: train, dev, test or shift), `base_world_id` (the base world of a shifted or variant world; null otherwise), `shift_family` and `shift_level` (null if not shifted), `variant` (the S9 parameter ID and value under env_spec 12.1; null if none), `eval_seed`, `train_seed` (null unless the arm is trained), `privileged` (true only for `oracle`, `oracle-list` and `hindsight`) |
 | outcome | `days_run` (always 180), `pricing_regime` (free or constrained, env_spec P47), `profit` (`J`), `revenue`, `cogs`, `spoilage_cost`, `disposal_cost`, `holding_cost`, `order_cost`, `lost_sales_penalty`, `terminal_adjustment`, `purchase_cost`, each as env_spec 14.3 defines it. The code asserts env_spec 14.3's profit identity, cash identity and the link between them |
-| operations | `demand_units` (true demand, capped as env_spec 5.2 says), `sales_units`, `lost_units`, `sku_days`, `stockout_sku_days` (SKU-days with `lost_units > 0`), `received_units`, `spoiled_units`, `price_change_sku_days` (SKU-days whose price index differs from the day before; day 0 is compared with the prehistory's list price), `above_list_sku_days` (SKU-days priced above list), `median_sku_price_changes_per_week` (each SKU's price-change days divided by its weeks, then the median over SKUs), `peak_stock_value` and `mean_stock_value` (end-of-day on-hand at true unit cost, summed over SKUs; the maximum and the mean over days) |
+| operations | `demand_units` (true demand, capped as env_spec 5.2 says), `sales_units`, `lost_units`, `sku_days`, `stockout_sku_days` (SKU-days with `lost_units > 0`), `received_units`, `spoiled_units`, `received_units_by_class` and `spoiled_units_by_class` (for each of short, medium and non-perishable SKUs, the sums of `received_units` and of `spoiled_units` over that class's SKUs, for 13.5's spoilage check; D-0118), `price_change_sku_days` (SKU-days whose price index differs from the day before; day 0 is compared with the prehistory's list price), `above_list_sku_days` (SKU-days priced above list), `median_sku_price_changes_per_week` (each SKU's price-change days divided by its weeks, then the median over SKUs), `peak_stock_value` and `mean_stock_value` (end-of-day on-hand at true unit cost, summed over SKUs; the maximum and the mean over days) |
 | validity | `price_clips`, `order_clips` (SKU-days clipped, env_spec section 6), `order_clips_by_class` (for each of short, medium and non-perishable SKUs, the clipped SKU-days and the SKU-days, for H*'s clip rate, 4.10), `estimation_fallbacks_by_class` (`heuristic` only: for each shelf-life class, the SKU-days on which H*'s estimation window widened to `H`, and those on which its last estimate was carried forward, 4.10), `fallback_days_parse`, `fallback_days_refusal`, `fallback_days_timeout`, `fallback_days_transport`, `fallback_days_exception`, `fallback_sku_fields` (section 9.4), `notes_truncations` |
 | model calls | `api_calls`, `input_tokens`, `output_tokens`, `cost_usd`, `served_model_mismatches` (arms that call a model) |
 | reference | `static_profit`: per SKU, the expected window profit at each allowed grid index, at true parameters with stock not limiting, null outside the allowed range (env_spec 14.3, D-0100). It is written only in `naive`'s official episodes, and is null in every other run, so no tuning author sees a true-parameter quantity. S13 reads it (7.5) |
@@ -1475,7 +1498,7 @@ follow the secondary wording of 7.6.
   with seeds 0 to 4, with one parameter at a time at its upper range end:
   - holding rate P31 = 0.40;
   - order fee P32 = 1.00;
-  - perishable minimum case P42 = 12;
+  - perishable minimum case, P42's perishable value = 12 (D-0114);
   - disposal cost P45 = 0.10.
 
   These worlds are built and sealed with the shift worlds at G2, and run in `shift-v1`. They answer
@@ -1605,8 +1628,10 @@ the levels (D-0043). Each level is given in the spec's own factor, and each fami
 - That makes 28 shift levels.
 - H4's nine family-directions are elasticity, demand level, shelf life and unit cost, each down and
   up, plus lead time up.
-- Lead time has no down direction. The shortest lead time in env_spec's default classes (P38) cannot
-  be shortened.
+- Lead time has no down direction. Every class's default book lead time is 1 day (env_spec P38,
+  D-0116), the lead time both verified sources report, and the true lead time is at least 1
+  (env_spec 12), so no class can be shortened. Each class's range starts at its default, so 8.2's
+  envelope has no lower end either.
 - **Naming.**
   - Draft v0 called the fourth family "spoilage rate". Spoilage in env_spec is deterministic
     (section 3), so the family is the spec's shelf-life divisor. A divisor above 1 means a shorter
@@ -1681,6 +1706,11 @@ factor, so that the innermost level stays outside the train-world spread.
   end is again the median over SKUs.
 - **For lead time, shelf life and unit cost**, the envelope is T2.5's assumption range, as a ratio to
   the nominal value, or in days for lead time.
+  - **Where the range differs by shelf-life class,** the envelope's end in each direction is the
+    largest distance over the classes, as T2.5 computed it (D-0116).
+  - **Arithmetic at the G1 values:** lead time's up end is +6 days (P38's non-perishable range, 1 to
+    7, against its default of 1), beyond the grid's +4. So the rule below adds the levels +5 and +6,
+    and +6 becomes `J` for lead time. H4's nine family-directions and its `α` are unchanged.
 
 **The rule.** At T2.6, for each family and direction, if the envelope's end lies beyond the grid's
 outermost level:
@@ -2156,9 +2186,12 @@ policy-as-code arm may not. The paper states it.
     - the heuristic's `NS_h` on the same pairs;
     - `D / J_oracle` by pair (5.6);
     - H*'s capacity-clip rate and its estimation-fallback counts for each version run, by shelf-life
-      class (4.10).
+      class (4.10);
+    - the store realism quantities of 13.5, `RGM` and `WR_c`, for `heuristic` at attempt 0, with
+      `naive`'s and `oracle`'s beside them (D-0117, D-0118).
   - **What each result triggers**, fixed now:
     - **always:** every number above is reported in the paper as a dev-world pilot;
+    - **always:** 13.5's margin and spoilage sentences, each chosen by its fixed bounds;
     - **if `NS_dev(heuristic) >= 0.9`:** the paper says that a lightly tuned heuristic closed most of
       the gap to the reference planner on dev worlds, so H2 had little headroom relative to it, and
       the abstract says so (13.5). The trigger reads the point estimate, and 13.5's sentence says so;
@@ -2304,7 +2337,8 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 |---|---|---|
 | T2.2 (test-engineer) | the loader seal tests, the guard variables and scratch-run refusal (4.1, control 1); the order-invariance test of the runner, written test-first (4.7) | prof-or; prof-rl for 4.1 and 4.7 |
 | T2.4 (calibration-analyst) | reads M5 sales only after the P30 record, and applies env_spec 5.3 (3.5, 10.1); reports the envelope widths, their median, 80th percentile and maximum, and price variation per SKU (8.2); source counts (13.1); env_spec 5.2's check before G2, a registered analysis run on train and dev nominal worlds with the reports it lists; and env_spec 5.3 item 6's records, the decision naming the selected specification and the run's scores, fits, suspect-day share and source counts | prof-stats |
-| T2.5 (calibration-analyst) | the P30 band decision, or the "G1 default" record, before T2.4's first run that reads M5 sales (env_spec 5.2 step 0); the P42 share check, the share of perishable SKUs that cannot be stocked at a profit at list, revisited before G2 if above 20% (env_spec 7.1, P42) | prof-or |
+| T2.5 (calibration-analyst) | the P30 band decision, or the "G1 default" record, before T2.4's first run that reads M5 sales (env_spec 5.2 step 0); in the parameter file, each operating parameter's `transfer_study` field quotes 13.1's range table; any decision adding the M5 retailer's own gross profit rate to 13.5's margin set, before T2.4's first run that reads M5 sales | prof-or |
+| T2.5a (calibration-analyst) | the P42 share check (env_spec 7.1), as a registered analysis run: the share of perishable SKUs that cannot be stocked at a profit at list, in four cells, shelf life assigned by sales rate (env_spec P37, nominal) or by the same formula with `k_i` taken in SKU position order, which is independent of sales rate as env_spec 1.0's hash rule was, times perishable pack_min 4 (nominal) or 1. The 20% rule reads the nominal cell only, and the P42 value it revisits is the perishable one; the other three cells are reported (D-0115). Beside it, by shelf-life class, the median and quartiles of `case_pack` and of `case_pack / μ̄` (days of cover), and among perishables the top-half to bottom-half ratios of case pack and of shelf life, next to vandonselaar2007ordering Table 3 and broekmeulen2019quantifying Tables 1 and 2. These are reports: none changes a value (D-0114) | prof-or |
 | T2.6 (sim-engineer) | the six-point split test (3.5); the spread labels (3.5); the extension-rule decision (8.2); effective shelf lives per level (8.1) | prof-stats |
 | T2.8 (baseline-engineer) | the sanity ladder on train worlds, not dev (4.2); builds `experiments/evaluate.py`, the episode runner of 4.7; the capacity check on train worlds, with D_cap (P39) revisited by decision before G2 if capacity binds on more than 5% of SKU-days (env_spec 7.1) | test-engineer |
 | T2.9 (red-team) | the dev-window end-game probe, which gates every tuning loop and the pilot (4.7); the Q_max check, that Q_max never binds before capacity on train or dev worlds (env_spec 6, P07) | prof-or; prof-rl |
@@ -2312,7 +2346,7 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | T3.1 (baseline-engineer) | class H* of 4.10, its formulas, attempt 0's `θ` and its hash (4.2), and the no-peek test; H*'s capacity-clip rate and estimation-fallback counts, reported in the pilot (4.10, 5.1, 10.1) | prof-or |
 | T3.2 (baseline-engineer) | `pto` as 4.9 defines it | prof-or |
 | T3.3 (baseline-engineer) | `oracle`, `oracle-list` and `hindsight` with their arguments and brute-force checks; the exact-DP quality report (4.5); the normaliser decision (5.4) | prof-or; prof-rl |
-| T3.3a (baseline-engineer) | the Phase 2 pilot, after T2.12 and T2.9, before T3.5 and T3.6, with its fixed triggers (10.1); the bite check (8.9) | prof-or; integrity-auditor; prof-stats |
+| T3.3a (baseline-engineer) | the Phase 2 pilot, after T2.12 and T2.9, before T3.5 and T3.6, with its fixed triggers (10.1); the bite check (8.9); the store realism checks of 13.5, from the pilot's own episodes | prof-or; integrity-auditor; prof-stats |
 | T3.4 (rl-engineer) | the library cross-check and its agreement rule (4.3) | test-engineer; prof-rl |
 | T3.5 (rl-engineer) | the attempt-0 hash recorded before the first run; the pilot run once, rerun only under 10.4 (4.2, 4.3); `E` from measured throughput, `σ̂²_train`, the flatness doubling (4.3). There is no seed rule: `K` = 10 is fixed | prof-stats; prof-rl |
 | T3.6 (lead) | the 30-attempt loops with the keep rules of 4.2; heuristic attempts from 6; every arm's attempt 0 at its recorded hash, PPO's being T3.5's file (4.2, 4.3); arm freezes; the audits at each freeze, including the hash check (4.1, 4.2, 8.8) | prof-rl |
@@ -2359,6 +2393,8 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | tuning outside the budget, before attempt 0 | no dev-world scoring before attempt 0, audited at each freeze (4.2) |
 | a retry used as a second look | the uniqueness key and the prior retry note (7.1, 10.4) |
 | a weak comparator for the primary hypothesis | `pto` defined as a stochastic planner (4.9); class H* from the OR literature, its per-SKU values set by formula (4.10) |
+| which assumption ranges count as tested | 13.1's table; a range no registered run varies is reported as not run (D-0113) |
+| how simulated margins and spoilage are judged against US data, and what follows | 13.5's quantities, comparison sets, bounds and sentences, fixed before T2.4 reads any M5 sales; they change no value (D-0117, D-0118) |
 
 ### 11.2 Rival explanations of a headline result
 
@@ -2459,6 +2495,8 @@ their positions.
   zero;
 - the Phase 2 pilot's two numbers, `PS_dev` and `NS_dev(heuristic)`, with their run IDs (10.1), and
   the pricing share on `P_test` (5.6, S11);
+- the store realism checks of 13.5: `RGM` and each `WR_c`, with their run IDs and the sentence each
+  selected;
 - which framing rules of 13.5 applied, and why;
 - dev and test scores side by side;
 - failed and retried runs, first-attempt scores, and fallback counts;
@@ -2474,10 +2512,39 @@ their positions.
   - the store has no cash constraint (env_spec section 17, item L18), so the paper reports stock value
     instead;
   - every other modelling shortcut listed in env_spec section 17;
-  - the robustness options and cost sensitivities not run (S8, S9 and S12 cover the rest):
-    - FIFO picking share P43;
-    - the lower ends of every cost range;
+  - every assumption range that the table below marks "not run";
   - which arms were frozen after other test results existed.
+
+**Where each assumption range is used** (prof-or T2.5 r1 B1; D-0113). An ASSUMPTION's range bounds
+what a sensitivity may vary (env_spec 0). This table is the one list of which ranges a registered run
+varies. "Not run" means no run varies it, and the paper says so. The parameter file's
+`transfer_study` field quotes this table (10.10).
+
+| env_spec parameter | Its range is used by |
+|---|---|
+| P01 to P08, P21, P25 (design values, 15.2) | not run: they shape the problem rather than describe the store |
+| P30, margin band | the unit-cost family's envelope (8.2), for the cost half only: moving a band edge also moves the edge SKUs' elasticity (env_spec 5.2, M-L1 iii), which no run does. The band itself is never varied (3.5, 12) |
+| P27, elasticity at the band edge | follows P30; the elasticity family (8.1) moves every SKU's elasticity |
+| P31, holding rate | S9 at 0.40. Lower end not run |
+| P32, order fee | S9 at 1.00. Lower end not run |
+| P33, case-pack grid | not run: its top caps only the fastest movers' packs |
+| P34, `kappa_pack` | not run: it moves a pack only above its class's floor (P42) |
+| P35, P36, shelf-life classes | the shelf-life family's envelope (8.2) |
+| P37, class shares | not run: a share changes which SKUs are perishable, and with it each SKU's margin band and elasticity source, which are fixed before T2.4 reads M5 sales (env_spec 5.2 step 0). A variant would not be the same calibrated store |
+| P38, lead time | the lead-time family's envelope (8.2). It has no lower end (8.1) |
+| P39, `D_cap` | not run. T2.8's capacity rule may revise the default before G2 (env_spec 7.1); that is a check on the default, not a sensitivity |
+| P40, `n_min` | not run: it sets capacity only where `n_min` cases exceed `D_cap` days of sales |
+| P41, `J_init` | not run: it matters only in the first days (env_spec L11) |
+| P42, smallest case | the perishable value: S9 at 12; T2.5a's 20% rule may revise it before G2 (10.10). The non-perishable value and both lower ends: not run |
+| P43, newest-first share | not run: it is not in the observation, so a variant would hide a change from the arms, which env_spec 12.1 does not allow. FIFO probably understates spoilage and the value of markdowns, and it is the picking rule under which H*'s outdating formula (4.10) is exact, so it probably favours H* over the trained policy, against H2 (env_spec L7; D-0118) |
+| P44, lost-sale penalty | S12 re-scoring at 0.5 |
+| P45, disposal cost | S9 at 0.10. Lower end not run |
+| P46, leftover stock value | S12 re-scoring at 0.5 |
+| P47, pricing regime | S8 |
+| P50 to P54, shift factors | the transfer grid (8.1, 8.2) |
+
+The lower ends of the cost ranges are not run because they make the store easier for every arm
+(D-0060).
 
 ### 13.2 The abstract's first sentence, fixed now for each of H2's outcomes
 
@@ -2558,9 +2625,10 @@ detectable difference is reported as "not distinguished", never as "equal" (7.8)
 
 ### 13.5 Framing rules, fixed now
 
-Each rule reads only quantities fixed before any test result: the dev pilot of 10.1, and the source
-counts recorded at G2. None of them changes the design, the arms, the tests or the simulator. They
-change only what the paper says first.
+Each rule reads only quantities fixed before any test result: the dev pilot of 10.1 (the store
+realism rule included), and the source counts recorded at G2. None of them changes the design, the
+arms, the tests or the simulator. They change only what the paper says first, or, for the store
+realism rule, what it says about the store.
 
 - **Little headroom** (D-0073; prof-or G1 M3, prof-stats G1 m1). If the pilot's
   `NS_dev(heuristic) >= 0.9`, the abstract's first sentence is preceded by: "On development worlds, a
@@ -2588,6 +2656,67 @@ change only what the paper says first.
     separately;
   - if the little-pricing-value rule also applies, the paper says it is in effect an ordering study
     with markdowns, as above.
+- **Store realism: margin and spoilage** (prof-or T2.5 r1 M4, M5; D-0117, D-0118). Fixed before
+  T2.4 reads any M5 sales.
+  - **What it reads.** `heuristic` at attempt 0, on the pilot's 30 dev pairs (10.1): an untuned
+    base-stock rule with expiry-triggered markdowns, fixed by hash before any scoring (4.2). Sums run
+    over its 30 episodes, from the fields of 5.1. `naive`'s and `oracle`'s values on the same pairs are
+    printed beside it and select nothing.
+  - **What follows: a sentence, and nothing else.** No parameter changes for this reason. The pilot
+    runs on the frozen simulator (10.1), and P30 may not move on price-response output (env_spec 5.2
+    step 0). A proposal to change any value because of either check is a deviation (12), and its
+    decision states that the check's result was known.
+  - **Margin.** `RGM = Σ(revenue − cogs − spoilage_cost) / Σ revenue`: the realised gross margin,
+    after markdowns and write-offs.
+    - **The comparison set** is the store-wide gross margin, 2011 to 2016, of US grocery stores (NAICS
+      4451) and of warehouse clubs and supercenters (NAICS 452311), from Census ARTS
+      (`census2026artsgmper`, rows 16 and 34). Its lowest and highest values are 0.214 and 0.277.
+    - **Why both rows.** The store sells Foods only. The supercenter row covers whole stores, general
+      merchandise included, and the grocery row covers food stores. Neither matches, so the pair
+      brackets the store.
+    - **One addition is allowed, and only before T2.4's first run that reads M5 sales.** If
+      calibration-analyst records a verified ref giving the M5 retailer's own reported gross profit
+      rate for fiscal years in 2011 to 2016, a decision made before that run adds those values to the
+      set. The bounds are then the set's lowest and highest values. Nothing is added later.
+    - **Inside the bounds:** "Under an untuned base-stock rule with expiry-triggered markdowns, the
+      simulated store's realised gross margin on development worlds was `<RGM>`, within the `<lo>` to
+      `<hi>` range of store-wide gross margins reported for US grocery stores and supercenters in 2011
+      to 2016."
+    - **Above:** the same opening, then "above the `<lo>` to `<hi>` range of store-wide gross margins
+      reported for US grocery stores and supercenters in 2011 to 2016. Markdowns and clearance are
+      worth more at higher margins, so the pricing results may overstate what they would earn at a US
+      grocer's margins."
+    - **Below:** the same opening, then "below the `<lo>` to `<hi>` range of store-wide gross margins
+      reported for US grocery stores and supercenters in 2011 to 2016. Markdowns and clearance are
+      worth less at lower margins, so the pricing results may understate what they would earn at a US
+      grocer's margins."
+    - **The bounds are inclusive,** and `RGM` is compared at full precision.
+  - **Spoilage**, for each perishable class `c` (short, medium):
+    `WR_c = Σ spoiled_units_by_class[c] / Σ received_units_by_class[c]`, the share of the units
+    received that expired.
+    - **The comparison set** is the 2010 retail-level loss of the US fresh food groups in EIB-121,
+      Table 1 (`buzby2014eib121`): fresh fruit 12, fresh vegetables 10, fluid milk 12, other dairy 10,
+      meat 4, poultry 4, fish and seafood 8 and eggs 7 percent. Its lowest and highest values are 0.04
+      and 0.12.
+    - **Why these bounds.** The source's loss covers all causes, and its authors note that some users
+      think the retail estimates high, so 0.12 is an upper reference for expiry alone. 0.04 is a floor
+      by argument: expiry is only part of all-cause loss, so a rate below every fresh group's is
+      flagged as possibly understated, not called wrong. The simulator has no shrink but expiry
+      (env_spec L15), and shelf-stable losses have no counterpart in it.
+    - **Inside the bounds:** "Under an untuned base-stock rule with expiry-triggered markdowns, the
+      simulated store wrote off `<WR_c>` of the units it received in the `<c>` shelf-life class on
+      development worlds, within the 4 to 12 percent all-cause retail loss of US fresh food groups in
+      2010."
+    - **Above 0.12:** the same opening, then "above the all-cause retail loss of every US fresh food
+      group in 2010 (4 to 12 percent), so the simulated store's `<c>` items spoil more than US retail
+      data suggest."
+    - **Below 0.04:** the same opening, then "below the all-cause retail loss of every US fresh food
+      group in 2010 (4 to 12 percent). Expiry is only part of that loss, but the simulator's picking
+      rule, oldest first, and its single daily price both understate spoilage (env_spec L7), so
+      spoilage, and with it the value of markdowns, may be understated here."
+    - **The bounds are inclusive,** and each `WR_c` is compared at full precision.
+  - **Where the sentences go:** in the section that describes the simulated store, and the margin
+    sentence again beside the pricing share (5.6, S11).
 
 ## 14. What depends on the calibration data source
 
@@ -2719,6 +2848,10 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Invalid-output fallback | open | env_spec 14.2 (D-0034); call-level handling in 9.4 | closed | env_spec owns action validity (D-0043) | D-0064 |
 | Price plausibility, pricing regime, cost sensitivities | not stated | S6 label, S8 and S9 registered; the rest declined (13.1) | new in round 1 | env_spec r1 P6, P7 | D-0087 |
 | Heuristic's price rule | markdowns | list plus a shared static offset `b`, plus markdowns to any allowed lower level triggered by stock (4.10) | extended in round 1; per-SKU static level replaced at G1 r2 | env_spec r1 P5; prof-or G1 r2 M6 | D-0087, D-0102 |
+| Which assumption ranges are run | implied for every range ("sensitivity") | one table: each range run by S8, S9, S12, an envelope or the grid, or not run, with a reason (13.1) | new at T1.10 | prof-or T2.5 r1 B1 | D-0113 |
+| Lead time's down direction | none, "the shortest default cannot be shortened" | none: every default is 1 day (env_spec P38); an envelope's end over classes is the largest distance; lead time reaches +6 (8.1, 8.2) | corrected at T1.10 | prof-or T2.5 r1 M3 | D-0116 |
+| P42 share check | one share, in T2.5 | four cells by shelf-life assignment and pack_min, with a pack and cover report, in T2.5a (10.10) | extended at T1.10 | prof-or T2.5 r1 M1, M2 | D-0114, D-0115 |
+| Store realism | "beside" Census and EIB-121 (D-0108) | `RGM` and `WR_c` of H* attempt 0 in the pilot, fixed comparison sets and bounds, fixed sentences, no value changed (13.5) | new at T1.10 | prof-or T2.5 r1 M4, M5 | D-0117, D-0118 |
 
 ## 16. Reconciliation with `docs/env_spec.md` (T1.6)
 
@@ -2746,6 +2879,7 @@ cites the other and does not restate its values.
 | section 14.7, which runs may load which worlds (D-0082) | 4.1, 7.1, 8.8, 8.9 |
 | section 12.1, variant worlds (D-0061); section 16, item 16, the loader seal | S9, 5.1; 4.1 |
 | P01 `N` = 50, P02 `T` = 180, P04 `H`, P08 `R_ref`; P31, P32, P42, P45 | 3.3, 3.4, 9.3; S9 |
+| P37's shelf-life rule and P42's floors by class (D-0114, D-0115); P38's 1-day defaults (D-0116); every assumption range (section 0, 15) | 10.10 (T2.5a); 8.1, 8.2; 13.1 |
 
 ### 16.2 Changes made in env_spec round 1
 

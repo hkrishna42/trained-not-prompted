@@ -20,9 +20,14 @@ Task T1.6. Author: sim-engineer. Reviewer: prof-or.
 - The v1.4 cross-check (commit b011d10), G1 round 2 and the v1.5 edits: last committed at 9d48d23,
   sha256 `e3cf35c2…612c6100`. They are listed in `docs/review_responses/G1-round1-spec.md` and
   `docs/review_responses/G1-round2-spec.md`.
-- G1 round 3: this version. It answers ledger seq 520 in `docs/review_responses/G1-round3-spec.md`.
-  Two rules change: the calibration candidate set (D-0099, superseding D-0093 in that part only) and
-  the episode record (D-0100), which also fixes the sold-out flag at zero opening stock.
+- G1 round 3: commit 4ffc462, sha256 `2626e621…f1ed795d`, **version 1.0**, the version G1 round 4
+  reviewed. It answers ledger seq 520 in `docs/review_responses/G1-round3-spec.md`. Two rules change:
+  the calibration candidate set (D-0099, superseding D-0093 in that part only) and the episode record
+  (D-0100), which also fixes the sold-out flag at zero opening stock.
+- T1.10: **version 1.1**, this version. It answers prof-or's T2.5 round-1 review
+  (`docs/reviews/task-T2.5__prof-or__r1.md`) in `docs/review_responses/T2.5-round1.md`. Three rules
+  change: the smallest case of non-perishables (P42, D-0114), shelf life within a perishable class
+  (P37, D-0115) and the default lead times (P38, D-0116). The changelog below lists every edit.
 
 **Status: draft for G1.** It is frozen with the protocol version at the commit Hari signs at G1
 (D-0094; protocol section 2).
@@ -70,6 +75,29 @@ None is a result.
 | D-0061 | Variant worlds (book and true moved together, for protocol S9); disposal rate observed |
 | D-0078 | `oracle-list` is the third caller of the privileged channel (the lead's decision; section 14.4) |
 | D-0082 | The world loader: a world loads only for a run whose declared family matches; shifted train and dev worlds keep their base family; the declared family is recorded (section 14.7) |
+| D-0113 | A range bounds what a sensitivity may vary; which ranges a registered run varies is protocol 13.1's table (sections 0, 15.2) |
+| D-0114 | Smallest case by class: non-perishables 12 units; the pack rule's velocity term is 1 when no grid value fits (P34, P42) |
+| D-0115 | Shelf life within a perishable class falls with the item's chain-wide sales rate (P37, L19) |
+| D-0116 | Every default lead time is 1 day; the non-perishable range is 1 to 7 (P38, L20) |
+| D-0118 | FIFO's direction of bias for H* (L7) |
+
+**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Version 1.1 changes these
+sections and nothing else:
+
+| Version | Section | Change | Finding (prof-or T2.5 r1) | Decision |
+|---|---|---|---|---|
+| 1.1 | header, decision table, this changelog | version lines; five decision rows; this table | | |
+| 1.1 | 0, ASSUMPTION row | a range bounds what a sensitivity may vary; whether a run varies it is protocol 13.1's table | B1 | D-0113 |
+| 1.1 | 7.1, case packs | the share check is T2.5a's, split as protocol 10.10 says | M2, question 6 | D-0115 |
+| 1.1 | 12.1 | S9's P42 variant sets the perishable value | M1 | D-0114 |
+| 1.1 | 15.2, preamble | no registered run varies the design values | B1 | D-0113 |
+| 1.1 | 15.3, P34 | pack_min by class; the velocity term is 1 when no grid value fits; arithmetic at the sources' medians | M1, m3 | D-0114 |
+| 1.1 | 15.3, P37 | shelf life within a perishable class by rank of mu_bar | M2 | D-0115 |
+| 1.1 | 15.3, P38 | defaults 1, 1, 1 days; non-perishable range 1 to 7 | M3 | D-0116 |
+| 1.1 | 15.3, P42 | by class: perishables 4 (1 to 12), non-perishables 12 (1 to 24) | M1 | D-0114 |
+| 1.1 | 16, new item 23 | what T2.2 pins down for the pack rule, the shelf-life rule and the lead-time defaults | M1 to M3 | D-0114 to D-0116 |
+| 1.1 | 17, L7, L19, L20 | FIFO's direction for H*; the rank rule and its remaining bias; the 1-day lead time and the protection interval | M5, M2, M3 | D-0118, D-0115, D-0116 |
+| 1.1 | 18, both tables | protocol 13.1 names every range run or not run; T2.5a owns the share check | B1, M2 | D-0113, D-0115 |
 
 ## 0. How to read the labels
 
@@ -79,7 +107,7 @@ Every parameter in section 15 carries exactly one label.
 |---|---|---|
 | **DATA** | Calibrated from a public data set by T2.4 | The data set, file and field it comes from, and the registered data file it was fitted on. Also whether FreshRetailNet-50K, the CC BY 4.0 fallback (`docs/data_licence_memo.md` F1), has an equivalent field |
 | **CITED** | Taken from a source | A `./h ref add` key, verified on the day it was read |
-| **ASSUMPTION** | Chosen by us, not measured | A default and a range. The range is what sensitivity checks vary; for the shift factors it is the protocol's grid (section 8.1) |
+| **ASSUMPTION** | Chosen by us, not measured | A default and a range. The range bounds what a sensitivity may vary. Whether any registered run varies it is protocol 13.1's table, and a range that no run varies is reported as not run (D-0113). For the shift factors the range is the protocol's grid (section 8.1) |
 
 Rules (D-0036):
 
@@ -765,7 +793,8 @@ of n units, and cases ordered one at a time.
 
 - Such a SKU can be stocked at a profit at list price only if min(1, mu S / n) > 1 - g. Below that,
   only markdowns or not stocking it help.
-- T2.5 reports the share of perishable SKUs that fail this test (section 15.3, P42).
+- T2.5a reports the share of perishable SKUs that fail this test (section 15.3, P42), split by the
+  shelf-life assignment and by pack_min as protocol 10.10 says (D-0115).
 
 ## 8. Prehistory and initial state
 
@@ -1005,7 +1034,8 @@ the innermost shift level. Without it, the transfer study would measure interpol
 ### 12.1 Variant worlds: book and true moved together (protocol 16.3, N2; D-0061)
 
 A sealed world configuration may set one operating parameter of section 15.3 to a value inside that
-parameter's stated range. Protocol S9 uses this for P31, P32, P42 and P45 at their upper range ends.
+parameter's stated range. Protocol S9 uses this for P31, P32, P42 and P45 at their upper range ends
+(for P42, its perishable value).
 
 - **Book and true both take the value.** The world is a different store, not a store with
   misspecified books, so it hides nothing that the base world does not hide. This is what separates
@@ -1334,8 +1364,8 @@ this spec or T2.4 does quietly.
 
 ### 15.2 Design values: ASSUMPTION
 
-These shape the problem rather than describe the store. Their ranges are for sensitivity checks; the
-transfer study does not vary them.
+These shape the problem rather than describe the store. No registered run varies them (protocol
+13.1).
 
 | ID | Parameter | Label | Default | Range | Why the default |
 |---|---|---|---|---|---|
@@ -1365,15 +1395,15 @@ to be plausible for a grocery store, not measurements.
 | P31 | r, annual holding cost rate on unit cost | ASSUMPTION | 0.25 | 0.10 to 0.40 | Section 7.1: small beside spoilage at these values |
 | P32 | K, order fee per SKU order line, USD | ASSUMPTION | 0.25 | 0.00 to 1.00 | Per line, not per delivery (D-0035) |
 | P33 | Case-pack grid | ASSUMPTION | 1, 2, 3, 4, 6, 8, 12, 16, 24 | Largest pack 12 to 48 | |
-| P34 | kappa_pack, days of chain-wide mean sales per case | ASSUMPTION | 2.0 | 0.5 to 14 | pack_i = max(pack_min, largest grid value not above kappa_pack x mu_bar_i). It uses a chain-wide statistic from train data, so a pack reveals nothing about a test window |
+| P34 | kappa_pack, days of chain-wide mean sales per case | ASSUMPTION | 2.0 | 0.5 to 14 | pack_i = max(pack_min of the SKU's class (P42), n_i), where n_i is the largest grid value not above kappa_pack x mu_bar_i, or 1 if none is (prof-or T2.5 m3; D-0114). It uses a chain-wide statistic from train data, so a pack reveals nothing about a test window. Arithmetic at the sources' medians: a dry item at mu_bar 1.5 gets 12 units, 8 days of sales (vandonselaar2007ordering Table 3: 12 units, 1.28 weeks); fresh items at 0.71, 1.04, 2.18 and 1.07 get 4 each (broekmeulen2019quantifying Table 1: 4, 4, 6, 4) |
 | P35 | Short shelf-life class, days | ASSUMPTION | 3 to 7 | Lower end 2 to 4; upper end 5 to 10 | |
 | P36 | Medium shelf-life class, days | ASSUMPTION | 8 to 21 | Lower end 6 to 10; upper end 14 to 30 | The upper end of the range (30) sets the age shape (section 4) |
-| P37 | Shares of shelf-life classes among the selected Foods items | ASSUMPTION | Short 0.3, medium 0.3, non-perishable 0.4 | Each share 0.1 to 0.6, summing to 1 | Each item's class, then its shelf life uniformly within the class, from a hash of `item_id`: the same item has the same shelf life in every world |
-| P38 | Book lead time by class, days | ASSUMPTION | Short 1; medium 2; non-perishable 3 | Short 1 to 2; medium 1 to 4; non-perishable 2 to 7 | The upper end of the range (7) sets the pipeline shape (section 4) |
+| P37 | Shares of shelf-life classes among the selected Foods items | ASSUMPTION | Short 0.3, medium 0.3, non-perishable 0.4 | Each share 0.1 to 0.6, summing to 1 | Each item's class comes from a hash of `item_id`. Within a perishable class, shelf life falls with the item's chain-wide sales rate mu_bar_i (P22): S_i = S_hi - floor(m (k_i - 1) / n_c), where S_lo..S_hi are the class's days (P35, P36), m = S_hi - S_lo + 1, n_c is the class's SKU count among the store's items and k_i the item's place in ascending mu_bar within its class, ties by SKU position (D-0115). The slowest item gets S_hi. broekmeulen2019quantifying Table 2: top-half sellers have 0.60 times the shelf life of bottom-half sellers; with 15 SKUs in a class the rule gives 0.59 (short) and 0.58 (medium), slowest seven against fastest seven (arithmetic). The same item has the same shelf life in every world |
+| P38 | Book lead time by class, days | ASSUMPTION | Short 1; medium 1; non-perishable 1 | Short 1 to 2; medium 1 to 4; non-perishable 1 to 7 | The upper end of the range (7) sets the pipeline shape (section 4). 1 day is the least the simulator allows (section 12) and the lead time both verified sources report for DC-supplied items: broekmeulen2019quantifying p. 266 (fresh) and vandonselaar2007ordering printed p. 7 (dry grocery). With daily review the protection interval is 2 days; the dry source's review periods of 1 to 2 sales days give 2 to 3 (D-0116; L20) |
 | P39 | D_cap, capacity in days of prehistory mean sales | ASSUMPTION | 21 | 7 to 42 | Section 8, step 6; T2.8's check in section 7.1 |
 | P40 | n_min, smallest capacity in cases | ASSUMPTION | 2 | 1 to 4 | |
 | P41 | J_init, days of cohorts on hand at day 0 | ASSUMPTION | 3 | 1 to 7 | Matters only for the first few days |
-| P42 | pack_min, smallest case for perishables, units (non-perishables: 1) | ASSUMPTION | 4 | 1 to 12 | D-0048. T2.5 reports the share of perishable SKUs that cannot be stocked at a profit at list (section 7.1); above 20%, revisited before G2 |
+| P42 | pack_min, smallest case by shelf-life class, units (a grid value) | ASSUMPTION | Perishables 4; non-perishables 12 | Perishables 1 to 12; non-perishables 1 to 24 | D-0048, D-0114. Each is its source's median case pack: fresh 4 (broekmeulen2019quantifying Table 1), dry grocery 12 (vandonselaar2007ordering Table 3), so each sits on the demanding side for slow movers. T2.5a reports the share of perishable SKUs that cannot be stocked at a profit at list (section 7.1); above 20%, the perishable value is revisited before G2 |
 | P43 | phi, share of each day's sales taken newest-first | ASSUMPTION | 0 (FIFO) | 0 to 1 | D-0049. A robustness option; whether it is run is the protocol's |
 | P44 | pi_L, lost-sale penalty per lost unit, as a share of list price | ASSUMPTION | 0 | 0 to 0.5 | D-0046. Not cash. If positive, the training reward reveals each day's aggregate lost units, so the censoring of section 14.5 holds only at 0 (prof-or m9). It also raises the underage in section 7.1 |
 | P45 | d, disposal cost per written-off unit, as a share of unit cost | ASSUMPTION | 0 | 0 to 0.10 | D-0046. Cash. Observed as the book value `disposal_rate` (section 10) |
@@ -1502,6 +1532,14 @@ pin down.
       with a shift.
     - Outside the variant parameter, a variant world's observation at day 0 equals its base world's,
       except where P42 changes case packs, and through them capacity and stock.
+23. **Assignment rules** (P34, P37, P38, P42; D-0114 to D-0116).
+    - pack_i is max(pack_min of the SKU's class, n_i), with n_i the largest grid value at or below
+      kappa_pack x mu_bar_i, or 1 if none is. At mu_bar 0.2, a non-perishable gets 12 and a perishable
+      gets 4.
+    - Within each perishable class, S_i is non-increasing in mu_bar_i, equals S_hi for the slowest
+      item, and lies inside the class's days. Ties go by SKU position.
+    - Every world gives each item the same pack_i and S_i.
+    - At the defaults, every book lead time is 1 day.
 
 ## 17. Limitations and modelling shortcuts
 
@@ -1516,7 +1554,7 @@ The paper's limitations section repeats this list.
 | L4 | Elasticity is fitted from observational, seven-day-averaged weekly prices, and is not causal. Where the estimate falls outside the band or has the wrong sign, the band edge replaces it, by assumption (P27, section 5.2) | Price response rests on a weakly identified parameter. At the inelastic edge it is stronger than the data say (M-L1 i), which inflates the value of active pricing and favours the arms that price most, in the direction of H1 and H2 if those are the learned policies. The elasticity-down shift levels show the other side |
 | L5 | Calibrated from sales, not demand; M5 has no stock levels. Suspect stockout runs are flagged by a fixed Poisson run-length rule (section 5.3) | Levels and dispersion may be biased low where unflagged stockouts hid demand; the rule may flag genuine zero-demand runs of overdispersed slow sellers. The fits with and without suspect days carry both into protocol 8.2's envelope |
 | L6 | Demand shocks are independent across SKUs and days given the parameters (no common store-day shock), unless T2.4 adds one | Understates the correlation of stockouts across SKUs and the variance of store profit |
-| L7 | FIFO picking by default (phi = 0) and one price per SKU per day: a markdown discounts fresh units too, and no near-dated unit can be stickered | Both understate spoilage and the value of markdowns, so both bias against price-and-order policies relative to order-only ones (prof-or M3). phi > 0 is available as a robustness option (P43). Cohort pricing is not modelled |
+| L7 | FIFO picking by default (phi = 0) and one price per SKU per day: a markdown discounts fresh units too, and no near-dated unit can be stickered | Both understate spoilage and the value of markdowns, so both bias against price-and-order policies relative to order-only ones (prof-or M3). phi > 0 is available as a robustness option (P43), which no registered run varies (protocol 13.1). Cohort pricing is not modelled. FIFO is also the picking rule under which H*'s projected outdating (protocol 4.10) is exact; newest-first picking would leave that formula misspecified, while an arm trained in the store learns whatever picking it has. So FIFO probably favours H* over the trained policy, against H2 (an argument, not a finding; D-0118) |
 | L8 | Deterministic shelf life; every delivery arrives with its full shelf life | No variation in freshness at receipt |
 | L9 | Deterministic lead times; every order delivered in full; no supplier failure | Safety-stock policies earn less than they would against variable supply |
 | L10 | No intra-day timing: deliveries arrive before opening; one price per SKU per day | No intra-day markdowns |
@@ -1528,8 +1566,8 @@ The paper's limitations section repeats this list.
 | L16 | Margin bands, holding cost, order fee, case packs, shelf lives and lead times are assumptions (section 15.3) | Absolute profit levels. Prof-or's "what if a cost doubles" needs sensitivity runs over the ranges, which the protocol must register |
 | L17 | One store, no competitor, no weather | No competitive response to prices |
 | L18 | No cash constraint (D-0033) | A policy could tie up working capital no store would finance. The protocol reports stock value instead (5.3) |
-| L19 | Shelf life assigned by item hash within assumed classes, since M5 items are anonymised | Which item is perishable is not known from the data |
-| L20 | Every SKU can be ordered and delivered every day; no delivery calendar per supplier (prof-or m3) | Real stores order some suppliers twice a week, which raises safety stock and spoilage |
+| L19 | Shelf-life class assigned by item hash within assumed shares, since M5 items are anonymised; within a perishable class, shelf life falls with the item's sales rate by rank (P37, D-0115) | Which item is perishable is not known from the data. The rank rule is deterministic where the real relation is noisy (broekmeulen2019quantifying Table 2 gives only a top-half to bottom-half ratio), so the slowest items always get the longest lives. Against a hash assignment it lowers spoilage, the share of SKUs no policy can stock at a profit at list, and the value of markdowns and of not stocking. T2.5a reports the share under both (protocol 10.10) |
+| L20 | Every SKU can be ordered and delivered every day, with a lead time of 1 day by default (P38); no delivery calendar per supplier (prof-or m3) | The nominal protection interval is 2 days. A store that delivers on fewer days protects over longer intervals, which raises safety stock and spoilage: the dry-grocery stores of vandonselaar2007ordering protect over 2 to 3 sales days. Only the lead-time shift levels lengthen it (protocol 8.1; D-0116) |
 | L21 | List prices are statically optimal at the chain's elasticity estimate, or at the band edge that replaces it (Lerner; D-0093) | Pricing gains at nominal are dynamic by construction, and a real chain's list prices may be off-optimal, which this store cannot show. Edge SKUs carry the band's top margin and a stronger price response than their data, both by assumption |
 | L22 | The demand lift from a price cut is capped at Lambda_max | Deep markdowns earn less than constant elasticity would say |
 | L23 | Non-perishables have a critical ratio near 1 at the assumed costs (section 7.1) | The inventory side of the ranking rests on perishables, slow movers and capacity |
@@ -1564,14 +1602,15 @@ repeated at the freeze.
 | What a shifted world changes | 8.3 |
 | Context policy | 9.3 |
 | Call-level fallbacks | 9.4 |
-| The source counts and this spec's fixed sentences, always reported; the robustness options declined (P43, P44, P46, the lower ends of the cost ranges) | 13.1 |
+| The source counts and this spec's fixed sentences, always reported; which assumption ranges a registered run varies, and which none does (D-0113) | 13.1 |
 
 **Still open elsewhere:**
 
 | Item | Owner |
 |---|---|
 | Demand family, pooling, event granularity and leads, K_s, a store-day shock; the raw elasticity distribution, the source counts, s_i and the truncated masses, and the corner check (5.2) | T2.4 |
-| Sources for every operating parameter; the case-pack share check (P42) | T2.5 |
+| Sources for every operating parameter | T2.5 |
+| The case-pack share check (P42), split by shelf-life assignment and by pack_min (protocol 10.10) | T2.5a |
 | Capacity-binding check (7.1) | T2.8 |
 | The train-window end-date audit (section 16, item 21) | T2.9, T3.9; the protocol's 4.7 end-game check |
 | Whether M5 may be used | Hari, Q-020 (D-0026) |
