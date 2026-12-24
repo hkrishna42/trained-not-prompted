@@ -31,10 +31,13 @@ Task T1.6. Author: sim-engineer. Reviewer: prof-or.
 - T1.10 round 2: **version 1.2**, commit 2b2f130, sha256 `0481a004…e4f82168`. It answers prof-or's
   T1.10 round-1 review (`docs/reviews/task-T1.10__prof-or__r1.md`) in
   `docs/review_responses/T1.10-round1.md`. One definition changes, P22's (D-0121).
-- T1.10 round 3: **version 1.3**, this version. It answers prof-or's T1.10 round-2 review
-  (`docs/reviews/task-T1.10__prof-or__r2.md`) in `docs/review_responses/T1.10-round2.md`. P38's
-  label becomes CITED, as T2.5 set it (D-0124, D-0127); section 4's wording is corrected. The
-  changelog below lists every edit.
+- T1.10 round 3: **version 1.3**, commit 7227984, sha256 `fec50299…f9a5eb1c`, which prof-or passed in
+  round 3. It answers prof-or's T1.10 round-2 review (`docs/reviews/task-T1.10__prof-or__r2.md`) in
+  `docs/review_responses/T1.10-round2.md`. P38's label becomes CITED, as T2.5 set it (D-0124,
+  D-0127); section 4's wording is corrected.
+- T1.10 follow-up: **version 1.3.1**, this version. It answers the minors of prof-or's round-3 pass
+  in `docs/review_responses/T1.10-round3.md`. Section 0 says how a CITED value's kept range is
+  labelled (D-0130). The changelog below lists every edit.
 
 **Status: draft for G1.** It is frozen with the protocol version at the commit Hari signs at G1
 (D-0094; protocol section 2).
@@ -89,9 +92,10 @@ None is a result.
 | D-0118 | FIFO's direction of bias for H* (L7) |
 | D-0121 | P22 is a mean per store over listed item-store-days, not a chain total |
 | D-0124, D-0127 | P38 is CITED (T2.5's relabel, carried into this spec); its range is kept |
+| D-0130 | A CITED value's kept range is an assumption, and every generated table prints it as assumed (section 0) |
 
-**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 to 1.3 change these
-sections and nothing else:
+**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 to 1.3.1 change
+these sections and nothing else:
 
 | Version | Section | Change | Finding (prof-or T2.5 r1) | Decision |
 |---|---|---|---|---|
@@ -120,6 +124,8 @@ sections and nothing else:
 | 1.3 | 15.3, heading, preamble and P38 | P38 is CITED, with its sources and their limits; its range is kept | T1.10 r2 m-g | D-0124, D-0127 |
 | 1.3 | 15.4, count | CITED 1: P38; ASSUMPTION 33 | T1.10 r2 m-g | D-0127 |
 | 1.3 | 17, L16 | lead times are cited from European sources, not assumed | T1.10 r2 m-g | D-0127 |
+| 1.3.1 | header, decision table, this changelog | version line; one decision row; rows below | | |
+| 1.3.1 | 0, CITED row and rules | a CITED parameter may keep a range we chose; the label is the value's; the range is an assumption, printed as assumed in every generated table | T1.10 r3 m-i | D-0130 |
 
 ## 0. How to read the labels
 
@@ -128,12 +134,16 @@ Every parameter in section 15 carries exactly one label.
 | Label | Means | What must accompany it |
 |---|---|---|
 | **DATA** | Calibrated from a public data set by T2.4 | The data set, file and field it comes from, and the registered data file it was fitted on. Also whether FreshRetailNet-50K, the CC BY 4.0 fallback (`docs/data_licence_memo.md` F1), has an equivalent field |
-| **CITED** | Taken from a source | A `./h ref add` key, verified on the day it was read |
+| **CITED** | Taken from a source | A `./h ref add` key, verified on the day it was read. If it keeps a range we chose, that range is marked as assumed (rules below) |
 | **ASSUMPTION** | Chosen by us, not measured | A default and a range. The range bounds what a sensitivity may vary. Whether any registered run varies it is protocol 13.1's table, and a range that no run varies is reported as not run (D-0113). For the shift factors the range is the protocol's grid (section 8.1) |
 
 Rules (D-0036):
 
 - An ASSUMPTION becomes CITED only in T2.5, with a decision record and a verified ref.
+- **A CITED parameter may keep a range we chose** (today only P38; D-0116, D-0124, D-0130). Its label
+  describes the value only. The range stays an assumption. The parameter file records it with the
+  decision that set it, and every table generated from that file, the paper's included, prints it as
+  "assumed", so a sourced value never makes its range look sourced.
 - A DATA parameter that cannot be calibrated, for example if Q-020 rules M5 out, does not quietly
   become an ASSUMPTION. That is a superseding decision for Hari.
 - The simulator refuses to load a parameter file in which:
