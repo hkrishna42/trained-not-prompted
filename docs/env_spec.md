@@ -56,10 +56,14 @@ Task T1.6. Author: sim-engineer. Reviewer: prof-or.
   is added: the dispersion floor and the zero-inflated map's guard (D-0157). L20 gains the other side
   of D-0116's argument and states that no world has books showing a lead time above 1 day (D-0153,
   D-0154). 14.3 states D-0103's `static_profit` rule. No M5 value was read for any of it (D-0151).
-- G1 round 6: **version 1.3.5**, this version. It answers the round-6 spec items in
+- G1 round 6: **version 1.3.5**. It answers the round-6 spec items in
   `docs/review_responses/G1-round6-protocol.md`. 5.1 says which dispersion each report uses (D-0163).
   L20 cites the structural held set (D-0159, superseding D-0152) and the capacity clip's bound. No
   rule of the simulator changes, and no M5 value was read (D-0151).
+- T2.7: **version 1.3.6**, this version. 14.2 settles what it left open about the text wrapper: the
+  reply's form, a price at which two grid levels meet, where yesterday's index is read, what the
+  parser reports (D-0180), and how tokens are counted (D-0179). It names where the field mapping and
+  the rules text live. No rule of the simulator changes, and no M5 value was read (D-0151).
 
 **Status: draft for G1.** It is frozen with the protocol version at the commit Hari signs at G1
 (D-0094; protocol section 2).
@@ -131,8 +135,10 @@ None is a result.
 | D-0163 | Which dispersion each report uses: the fitted k_hat for selection and holdout scoring, the floored k for every report of the simulator's demand (section 5.1) |
 | D-0153, D-0154 | Both sides of the 1-day default's effect, and no world with books that show a lead time above 1 day (L20) |
 | D-0157 | The dispersion floor k_min = 0.01; the zero-inflated map's conditional shock is held below 1 (sections 0, 5.1, 16) |
+| D-0179 | The wrapper's token count: the larger of cl100k_base's pre-tokenizer pieces and UTF-8 bytes / 4, the same for every model (section 14.2; protocol 9.3) |
+| D-0180 | The reply's form, two grid levels at one price, yesterday's index from o_t, and what the parser reports (section 14.2) |
 
-**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 to 1.3.5 change
+**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 to 1.3.6 change
 these sections and nothing else:
 
 | Version | Section | Change | Finding (prof-or T2.5 r1) | Decision |
@@ -191,6 +197,10 @@ these sections and nothing else:
 | 1.3.5 | header, decision table, this changelog | version lines; the D-0152 row replaced by D-0159; one row for D-0163; rows below | | |
 | 1.3.5 | 5.1, the dispersion floor | which k selection, holdout scoring and every report of the simulator use; the floored item-stores' holdout score; the 5% count under the selected specification | prof-stats G1 r6 m2 | D-0163 |
 | 1.3.5 | 17, L20 | the held set is structural (D-0159); an inventory-position feature would let a policy read stock on order; the capacity clip bounds the repeat orders, by class; oscillation | prof-rl, prof-stats, prof-or G1 r6 blocking; prof-or G1 r6 m14 | D-0159 |
+| 1.3.6 | header, decision table, this changelog | version lines; two decision rows; rows below | | |
+| 1.3.6 | 14.2, field mapping and rules text | where the mapping and the rules text live (`storegym/text.py`) | T2.7 | |
+| 1.3.6 | 14.2, reply to action | the reply's form; two grid levels at one price; yesterday's index from o_t; what the parser reports | T2.7 | D-0180 |
+| 1.3.6 | 14.2, tokens | how the wrapper counts tokens | T2.7 | D-0179 |
 
 ## 0. How to read the labels
 
@@ -1268,7 +1278,8 @@ The wrapper renders the observation as text and parses replies into actions.
   - A parity test parses the text back and compares it with the array observation, field by field.
   - How the text reaches the model is the protocol's context policy (9.3): all of it in one message
     per day, with no read tools.
-- **Field-level mapping** (T2.7 documents it value by value and tests it):
+- **Field-level mapping** (T2.7 documents it value by value, in `storegym/text.py`'s docstring, and
+  `tests/sim/test_text_wrapper.py` tests it):
 
   | Array field | Text |
   |---|---|
@@ -1286,6 +1297,8 @@ The wrapper renders the observation as text and parses replies into actions.
   - that the sold-out flag is also 1 when demand exactly equalled stock (prof-or m5), and on a day
     that opened with no sellable stock (D-0100).
 
+  T2.7's rules text is `storegym.text.RULES`.
+
   It states no parameter value (the observation carries the book values), no true parameter, no
   demand-model coefficient, no episode length and no store or M5 item identity.
 
@@ -1302,7 +1315,28 @@ The wrapper renders the observation as text and parses replies into actions.
     On day 0, yesterday's index is list (5), the prehistory's price.
   - Every fallback and every clip is counted. Protocol 9.4 adds the call-level events (transport
     errors, unparseable replies, refusals) and the whole-day fallback.
-- **Tokens.** Tokens per simulated day are reported (T2.7).
+  - **The reply's form** (D-0180). One JSON object, alone or inside one Markdown code fence:
+    `{"skus": {"S01": {"price": ..., "order": ...}, ...}, "notes": "..."}`.
+    - A price or an order is a JSON number or a string holding a decimal number, read exactly.
+    - A reply that is not such an object, has no `skus` object, or repeats a key in any object cannot
+      be parsed as a whole (protocol 9.4). Labels outside S01 to S<N>, and other keys, are ignored.
+  - **Two grid levels at one price.** At a list price of 0.09 or less, section 6's rounding can give
+    adjacent grid levels the same price. The parser takes the level nearest list (5). It is unique,
+    and inside the allowed range whenever any of the tied levels is. The charged price is the same
+    either way.
+  - **Yesterday's index** is the grid index of the last column of o_t's `price_hist`: the level
+    charged yesterday, list on day 0.
+  - **What the parser reports**, per SKU: an unusable or missing price, an unusable or missing
+    order, the fallback, and an order set down to Q_max. Which of them protocol 9.4's
+    `fallback_sku_fields` and `order_clips` count is protocol 9.4's (D-0177).
+- **Tokens.** Tokens per simulated day are reported (T2.7), by a registered smoke run.
+  - The wrapper's count (D-0179) is the larger of the number of pieces cl100k_base's pre-tokenizer
+    splits the text into (its pattern, with letters and digits as ASCII classes) and the text's UTF-8
+    bytes divided by 4, rounded up.
+  - It is the same for every model, needs no download and calls no API. Protocol 9.3's notes cap uses
+    it. On ASCII text, wherever the piece count is the larger term, it is a lower bound on
+    cl100k_base's count.
+  - A model's own token counts come from its call log (T4.1), and its cost from T4.3.
 - **End-of-episode summary (D-0149).** After an episode is truncated, the wrapper renders a summary
   of it. Protocol 9.7 says who receives it and when: only the practice arm's reflection call, never at
   evaluation.
