@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T06:03:07Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 22/85 done. Ledger: 1003 events.
+== LAB BRIEF 2026-12-24T06:04:08Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 22/85 done. Ledger: 1005 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.7 [review] sim-engineer: Text and tool wrapper for language-model agents
@@ -24,8 +24,8 @@ Last handover (2026-12-24T06:03:06Z by lead):
   NEXT: When test-engineer passes T2.3c round 2, sim-engineer runs task done T2.3c. When T2.7's review lands, merge if it passes, after checking that git diff be73a69 HEAD on both G1 documents stays empty, then have run-operator make T2.7's cited runs from main (test_text_wrapper.py, text_tokens). Then dispatch T2.3a and T2.7a to test-engineer, with the notes on Q_max, the breaks_t23b retarget and the reg
   RISKS: A hidden macOS duplicate .pth in .venv points at src (harmless while hidden). Concurrent agents running uv in main can flip the install. Hari's signatures are the only G1 blocker.
 Reviews not yet passed:
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
