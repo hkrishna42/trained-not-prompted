@@ -1,0 +1,907 @@
+{
+ "file": "storegym parameter file: every parameter of env_spec section 15 with its label; the operating parameters (15.3) as sourced by T2.5",
+ "task": "T2.5",
+ "status": "draft against the G1-candidate spec (D-0105). DATA values come from T2.4; all values freeze at G2 (D-0036). Not loadable until T2.4 fills the DATA rows",
+ "spec": {
+  "path": "docs/env_spec.md",
+  "sha256": "2626e6214ade47c57e071f8cca0494800f41f3de46c6cd51abf4ed09f1ed795d"
+ },
+ "classification_band": {
+  "parameter": "P30",
+  "basis": "G1 default",
+  "decision": "D-0107",
+  "ledger_seq": 569,
+  "perishable": [
+   0.25,
+   0.45
+  ],
+  "non_perishable": [
+   0.15,
+   0.35
+  ]
+ },
+ "conventions": "label, spec_default and spec_range are copied verbatim from env_spec section 15 and checked by scripts/check_param_file.py. default and range restate them as numbers for the 15.3 rows only. cited is null unless a decision relabels the parameter CITED. evidence lists verified refs (./h ref) with the locator of each number; bearing says how it relates to the G1 value. Arithmetic is marked as such.",
+ "parameters": [
+  {
+   "id": "P10",
+   "name": "alpha_i, item-store demand level",
+   "section": "15.1",
+   "label": "DATA",
+   "source": {
+    "spec_row": "env_spec 15.1",
+    "registered_data_file": null,
+    "field": null
+   },
+   "status": "pending T2.4; M5 not acquired (T2.1 waits on Q-020)"
+  },
+  {
+   "id": "P11",
+   "name": "b_hat_i for SKUs whose source is `data` (section 5.2): the magnitude of the chain-wide raw estimate beta_tilde_i, negative and inside its class band. Department pooling and item shrinkage allowed. SKUs outside the band or of the wrong sign take P27 instead",
+   "section": "15.1",
+   "label": "DATA",
+   "source": {
+    "spec_row": "env_spec 15.1",
+    "registered_data_file": null,
+    "field": null
+   },
+   "status": "pending T2.4; M5 not acquired (T2.1 waits on Q-020)"
+  },
+  {
+   "id": "P12",
+   "name": "p_ref_i, regular (list) price",
+   "section": "15.1",
+   "label": "DATA",
+   "source": {
+    "spec_row": "env_spec 15.1",
+    "registered_data_file": null,
+    "field": null
+   },
+   "status": "pending T2.4; M5 not acquired (T2.1 waits on Q-020)"
+  },
+  {
+   "id": "P13",
+   "name": "w_{g,weekday}, weekday effects",
+   "section": "15.1",
+   "label": "DATA",
+   "source": {
+    "spec_row": "env_spec 15.1",
+    "registered_data_file": null,
+    "field": null
+   },
+   "status": "pending T2.4; M5 not acquired (T2.1 waits on Q-020)"
+  },
+  {
+   "id": "P14",
+   "name": "e_{g,e}, event effects",
+   "section": "15.1",
+   "label": "DATA",
+   "source": {
+    "spec_row": "env_spec 15.1",
+    "registered_data_file": null,
+    "field": null
+   },
+   "status": "pending T2.4; M5 not acquired (T2.1 waits on Q-020)"
+  },
+  {
+   "id": "P15",
+   "name": "sigma_g, SNAP-day effect",
+   "section": "15.1",
+   "label": "DATA",
+   "source": {
+    "spec_row": "env_spec 15.1",
+    "registered_data_file": null,
+    "field": null
+   },
+   "status": "pending T2.4; M5 not acquired (T2.1 waits on Q-020)"
+  },
+  {
+   "id": "P16",
+   "name": "tau_i, trend",
+   "section": "15.1",
+   "label": "DATA",
+   "source": {
+    "spec_row": "env_spec 15.1",
+    "registered_data_file": null,
+    "field": null
+   },
+   "status": "pending T2.4; M5 not acquired (T2.1 waits on Q-020)"
+  },
+  {
+   "id": "P17",
+   "name": "k_i, negative-binomial size (dispersion)",
+   "section": "15.1",
+   "label": "DATA",
+   "source": {
+    "spec_row": "env_spec 15.1",
+    "registered_data_file": null,
+    "field": null
+   },
+   "status": "pending T2.4; M5 not acquired (T2.1 waits on Q-020)"
+  },
+  {
+   "id": "P18",
+   "name": "pi_i, zero share, only if section 5.3 selects the zero-inflated form (D-0099)",
+   "section": "15.1",
+   "label": "DATA",
+   "source": {
+    "spec_row": "env_spec 15.1",
+    "registered_data_file": null,
+    "field": null
+   },
+   "status": "pending T2.4; M5 not acquired (T2.1 waits on Q-020)"
+  },
+  {
+   "id": "P19",
+   "name": "m_lo,g, lowest allowed price multiplier",
+   "section": "15.1",
+   "label": "DATA",
+   "source": {
+    "spec_row": "env_spec 15.1",
+    "registered_data_file": null,
+    "field": null
+   },
+   "status": "pending T2.4; M5 not acquired (T2.1 waits on Q-020)"
+  },
+  {
+   "id": "P20",
+   "name": "m_hi,g, highest allowed price multiplier",
+   "section": "15.1",
+   "label": "DATA",
+   "source": {
+    "spec_row": "env_spec 15.1",
+    "registered_data_file": null,
+    "field": null
+   },
+   "status": "pending T2.4; M5 not acquired (T2.1 waits on Q-020)"
+  },
+  {
+   "id": "P22",
+   "name": "mu_bar_i, chain-wide mean daily sales of the item (input to the case-pack rule)",
+   "section": "15.1",
+   "label": "DATA",
+   "source": {
+    "spec_row": "env_spec 15.1",
+    "registered_data_file": null,
+    "field": null
+   },
+   "status": "pending T2.4; M5 not acquired (T2.1 waits on Q-020)"
+  },
+  {
+   "id": "P26",
+   "name": "a_{g,k}, b_{g,k}, seasonal coefficients, k = 1..K_s; K_s chosen by section 5.3 (D-0051, D-0093)",
+   "section": "15.1",
+   "label": "DATA",
+   "source": {
+    "spec_row": "env_spec 15.1",
+    "registered_data_file": null,
+    "field": null
+   },
+   "status": "pending T2.4; M5 not acquired (T2.1 waits on Q-020)"
+  },
+  {
+   "id": "P28",
+   "name": "Uncertainty behind the world draws (section 5.2, steps 4 and 5): s_i of ln abs(beta_tilde_i) for each SKU; s_d of each department's pooled log elasticity; the correlation of each item's estimate with its department's (the loading w_i); and the same three for alpha_hat_{i,s} and its (store, department) level",
+   "section": "15.1",
+   "label": "DATA",
+   "source": {
+    "spec_row": "env_spec 15.1",
+    "registered_data_file": null,
+    "field": null
+   },
+   "status": "pending T2.4; M5 not acquired (T2.1 waits on Q-020)"
+  },
+  {
+   "id": "P01",
+   "name": "N, SKUs per store",
+   "section": "15.2",
+   "label": "ASSUMPTION",
+   "spec_default": "50",
+   "spec_range": "20 to 100",
+   "owner": "design value of env_spec 15.2, not sourced by T2.5"
+  },
+  {
+   "id": "P02",
+   "name": "T, episode days",
+   "section": "15.2",
+   "label": "ASSUMPTION",
+   "spec_default": "180",
+   "spec_range": "90 to 365",
+   "owner": "design value of env_spec 15.2, not sourced by T2.5"
+  },
+  {
+   "id": "P03",
+   "name": "W, prehistory days",
+   "section": "15.2",
+   "label": "ASSUMPTION",
+   "spec_default": "28",
+   "spec_range": "14 to 56",
+   "owner": "design value of env_spec 15.2, not sourced by T2.5"
+  },
+  {
+   "id": "P04",
+   "name": "H, history days in the observation",
+   "section": "15.2",
+   "label": "ASSUMPTION",
+   "spec_default": "28",
+   "spec_range": "14 to 56, at most W",
+   "owner": "design value of env_spec 15.2, not sourced by T2.5"
+  },
+  {
+   "id": "P05",
+   "name": "F, calendar lookahead days",
+   "section": "15.2",
+   "label": "ASSUMPTION",
+   "spec_default": "14",
+   "spec_range": "11 to 28, and at least E",
+   "owner": "design value of env_spec 15.2, not sourced by T2.5"
+  },
+  {
+   "id": "P06",
+   "name": "Price grid M",
+   "section": "15.2",
+   "label": "ASSUMPTION",
+   "spec_default": "0.50, 0.60, ..., 1.00, 1.10, 1.20 (8 levels)",
+   "spec_range": "5 to 12 levels within 0.40 to 1.30",
+   "owner": "design value of env_spec 15.2, not sourced by T2.5"
+  },
+  {
+   "id": "P07",
+   "name": "Q_max, largest order in the action space, cases",
+   "section": "15.2",
+   "label": "ASSUMPTION",
+   "spec_default": "64",
+   "spec_range": "32 to 128",
+   "owner": "design value of env_spec 15.2, not sourced by T2.5"
+  },
+  {
+   "id": "P08",
+   "name": "R_ref, weeks used for the regular price",
+   "section": "15.2",
+   "label": "ASSUMPTION",
+   "spec_default": "26",
+   "spec_range": "8 to 52",
+   "owner": "design value of env_spec 15.2, not sourced by T2.5"
+  },
+  {
+   "id": "P21",
+   "name": "Quantiles q_lo, q_hi for the price bounds",
+   "section": "15.2",
+   "label": "ASSUMPTION",
+   "spec_default": "0.01, 0.99",
+   "spec_range": "0.005 to 0.05; 0.95 to 0.995",
+   "owner": "design value of env_spec 15.2, not sourced by T2.5"
+  },
+  {
+   "id": "P25",
+   "name": "Lambda_max, cap on the demand lift from price",
+   "section": "15.2",
+   "label": "ASSUMPTION",
+   "spec_default": "8",
+   "spec_range": "4 to 20",
+   "owner": "design value of env_spec 15.2, not sourced by T2.5"
+  },
+  {
+   "id": "P30",
+   "name": "Gross-margin band [g_lo, g_hi] by shelf-life class",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "Perishable 0.25 to 0.45; non-perishable 0.15 to 0.35",
+   "spec_range": "Perishable: g_lo 0.15 to 0.30, g_hi 0.40 to 0.55. Non-perishable: g_lo 0.10 to 0.20, g_hi 0.30 to 0.45",
+   "cited": null,
+   "unit": "share of list price",
+   "default": {
+    "perishable": [
+     0.25,
+     0.45
+    ],
+    "non_perishable": [
+     0.15,
+     0.35
+    ]
+   },
+   "range": {
+    "perishable": {
+     "g_lo": [
+      0.15,
+      0.3
+     ],
+     "g_hi": [
+      0.4,
+      0.55
+     ]
+    },
+    "non_perishable": {
+     "g_lo": [
+      0.1,
+      0.2
+     ],
+     "g_hi": [
+      0.3,
+      0.45
+     ]
+    }
+   },
+   "evidence": [
+    {
+     "ref": "census2026artsgmper",
+     "locator": "sheet 1, rows 16 and 34, years 2011-2016",
+     "states": "store-wide gross margin as percent of sales: grocery stores (NAICS 4451) 27.7, 27.2, 26.9, 26.6, 26.9, 26.9; warehouse clubs and supercenters (452311) 22.8, 21.4, 22.5, 23.5, 24.0, 24.0",
+     "bearing": "consistent: both lie inside the union of the two bands; store-wide, all departments, so it cannot split the classes"
+    },
+    {
+     "ref": "agmrc2024margins",
+     "locator": "p. 1, Figure 1; p. 2",
+     "states": "suggested department targets: grocery 25, frozen 30, dairy 30, produce 40-45, meat 28-30, deli 40, bakery 55; rural-store recommendations grocery and general merchandise 24, meat 27, produce 34, dairy 25, blended 25.96",
+     "bearing": "consistent: fresh departments 25-55 fall in the perishable band except bakery; grocery and frozen 24-30 fall in the non-perishable band. Targets for small rural stores, not measurements"
+    },
+    {
+     "ref": "southeastresearch2018autaugaville",
+     "locator": "PDF p. 9 (printed p. 8); PDF p. 18 (printed p. 17)",
+     "states": "the same four recommended margins and the 25.96 blend; most stores target 24-25 percent",
+     "bearing": "primary of the second AgMRC list; one proposed rural store"
+    }
+   ],
+   "classification_band": {
+    "basis": "G1 default",
+    "decision": "D-0107",
+    "ledger_seq": 569
+   },
+   "transfer_study": "Unit-cost envelope (protocol 8.2) for edge SKUs: moving a band edge across this range moves the book cost (1 - g) by a ratio between 9/11 and 17/15 (arithmetic on the range), inside the unit-cost grid's outermost levels 0.7 and 10/7. For data and weak SKUs the cost follows b_hat, whose uncertainty is T2.4's.",
+   "decisions": [
+    "D-0107",
+    "D-0108"
+   ],
+   "notes": "Fixed before T2.4 reads any M5 sales (env_spec 5.2 step 0). Any later change is a protocol 12 deviation. D-0108 P3 proposes reporting the simulated store's book margin beside the Census figures."
+  },
+  {
+   "id": "P27",
+   "name": "b_hat_i for every SKU whose source is not `data` (section 5.2). For `edge_inelastic`, `edge_elastic` and `wrong_sign` it is the band edge, with r = 1 in every world. For `weak` it is the imprecise in-band point estimate, drawn like `data`. In every case the elasticity and the margin are set by assumption",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "Edges: 1/g_hi (inelastic edge and wrong sign), 2.22 perishable and 2.86 non-perishable; 1/g_lo (elastic edge), 4.00 perishable and 6.67 non-perishable. `weak`: the point estimate",
+   "spec_range": "Edges follow P30's range: 1/g_hi is 1.82 to 2.50 (perishable) and 2.22 to 3.33 (non-perishable); 1/g_lo is 3.33 to 6.67 and 5.00 to 10.0. `weak`: the class band's interval",
+   "cited": null,
+   "unit": "elasticity magnitude",
+   "default": {
+    "inelastic_edge_and_wrong_sign": "1/g_hi",
+    "elastic_edge": "1/g_lo",
+    "weak": "the in-band point estimate"
+   },
+   "range": {
+    "follows": "P30's range"
+   },
+   "evidence": [],
+   "transfer_study": "Varied through P30's range and the elasticity shift family (P50, protocol 8.1).",
+   "decisions": [
+    "D-0107"
+   ],
+   "notes": "Derived from P30 by env_spec 5.2; no separate source exists or is needed. Per-SKU values come from T2.4."
+  },
+  {
+   "id": "P31",
+   "name": "r, annual holding cost rate on unit cost",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "0.25",
+   "spec_range": "0.10 to 0.40",
+   "cited": null,
+   "unit": "per year, share of unit cost",
+   "default": 0.25,
+   "range": [
+    0.1,
+    0.4
+   ],
+   "evidence": [],
+   "transfer_study": "Sensitivity: protocol S9 runs the range's top, 0.40, as a variant world.",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": "No verified source found on 23 Dec 2026; the open hits were vendor blogs, which are not cited. Spoilage is charged separately (env_spec 7), so a rate that includes obsolescence would double-count it. Second-order at these values (env_spec 7.1)."
+  },
+  {
+   "id": "P32",
+   "name": "K, order fee per SKU order line, USD",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "0.25",
+   "spec_range": "0.00 to 1.00",
+   "cited": null,
+   "unit": "USD per SKU order line",
+   "default": 0.25,
+   "range": [
+    0.0,
+    1.0
+   ],
+   "evidence": [
+    {
+     "ref": "broekmeulen2010instore",
+     "locator": "PDF p. 12 (printed p. 10)",
+     "states": "relative handling cost per in-store backroom replenishment varied 0 to 0.1 of unit purchase cost; the authors argue 10% of an average EUR 2.5 perishable unit covers the labour of one replenishment",
+     "bearing": "magnitude only: an argued bound in a simulation study, per backroom trip not per order line, in EUR"
+    }
+   ],
+   "transfer_study": "Sensitivity: protocol S9 runs the range's top, 1.00, as a variant world.",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": "No measured order or handling cost per order line was found."
+  },
+  {
+   "id": "P33",
+   "name": "Case-pack grid",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "1, 2, 3, 4, 6, 8, 12, 16, 24",
+   "spec_range": "Largest pack 12 to 48",
+   "cited": null,
+   "unit": "units per case",
+   "default": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    8,
+    12,
+    16,
+    24
+   ],
+   "range": {
+    "largest_pack": [
+     12,
+     48
+    ]
+   },
+   "evidence": [
+    {
+     "ref": "vandonselaar2007ordering",
+     "locator": "Table 3 (printed p. 35)",
+     "states": "dry grocery, one Dutch chain: case pack size mean 11.86, SD 6.06, median 12, min 1, max 90",
+     "bearing": "the median is in the grid; the observed maximum exceeds the grid's top and its range"
+    },
+    {
+     "ref": "broekmeulen2019quantifying",
+     "locator": "Table 1 (p. 267)",
+     "states": "DC-supplied fresh items, three European chains: median case pack 4 (convenience), 4 (fresh meat), 6 (fruits and vegetables), 4 (all)",
+     "bearing": "consistent: the medians are grid values"
+    }
+   ],
+   "transfer_study": "Sensitivity only; packs are never shifted (env_spec 12).",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "P34",
+   "name": "kappa_pack, days of chain-wide mean sales per case",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "2.0",
+   "spec_range": "0.5 to 14",
+   "cited": null,
+   "unit": "days of chain-wide mean sales per case",
+   "default": 2.0,
+   "range": [
+    0.5,
+    14
+   ],
+   "evidence": [
+    {
+     "ref": "vandonselaar2007ordering",
+     "locator": "printed p. 17; Table 3 (printed p. 35)",
+     "states": "for a median SKU a case pack represents 1.28 weeks of sales; case pack cover in weeks mean 1.99, median 1.28, min 0.005, max 23.00 (dry grocery, 6 selling days a week)",
+     "bearing": "default below source: 1.28 weeks is about 8 to 9 days (arithmetic at 6 or 7 selling days a week), inside the range"
+    }
+   ],
+   "transfer_study": "Sensitivity only. D-0108 P2 proposes revisiting the default or registering P34 in protocol S9.",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": "The grid's top of 24 caps packs for fast movers whatever kappa_pack is."
+  },
+  {
+   "id": "P35",
+   "name": "Short shelf-life class, days",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "3 to 7",
+   "spec_range": "Lower end 2 to 4; upper end 5 to 10",
+   "cited": null,
+   "unit": "days",
+   "default": [
+    3,
+    7
+   ],
+   "range": {
+    "lower_end": [
+     2,
+     4
+    ],
+    "upper_end": [
+     5,
+     10
+    ]
+   },
+   "evidence": [
+    {
+     "ref": "broekmeulen2019quantifying",
+     "locator": "Table 1 (p. 267)",
+     "states": "median store shelf life of DC-supplied fruits and vegetables 7 days (shelf life when the product enters the store)",
+     "bearing": "consistent: at the class's upper end"
+    },
+    {
+     "ref": "buzby2014eib121",
+     "locator": "Table 1 (printed p. 12); printed p. 11",
+     "states": "US retail-level loss, 2010: fresh fruit 12, fresh vegetables 10, fluid milk 12, meat 4, poultry 4 percent; supermarket losses 2005-2006 averaged 11.4 fresh fruit, 9.7 fresh vegetables, 4.5 fresh meat, poultry and seafood",
+     "bearing": "realism reference for simulated write-offs (D-0108 P4), not a value; loss covers all causes"
+    }
+   ],
+   "transfer_study": "Shelf-life envelope (protocol 8.2): class-bound ratios between 2/3 and 10/7 (arithmetic on the range), a divisor f_S between 0.7 and 1.5, inside the grid's 1/2 and 2.",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": "The source's sample excludes items with 1 to 2 day lives that are not DC-supplied, so it says nothing about the class's lower end."
+  },
+  {
+   "id": "P36",
+   "name": "Medium shelf-life class, days",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "8 to 21",
+   "spec_range": "Lower end 6 to 10; upper end 14 to 30",
+   "cited": null,
+   "unit": "days",
+   "default": [
+    8,
+    21
+   ],
+   "range": {
+    "lower_end": [
+     6,
+     10
+    ],
+    "upper_end": [
+     14,
+     30
+    ]
+   },
+   "evidence": [
+    {
+     "ref": "broekmeulen2019quantifying",
+     "locator": "Table 1 (p. 267)",
+     "states": "median store shelf life: fresh meat 9 days, convenience 14 days, all fresh items 8 days",
+     "bearing": "consistent: inside the class"
+    }
+   ],
+   "transfer_study": "As P35.",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": "The upper end of the range (30) sets the age shape (env_spec 4)."
+  },
+  {
+   "id": "P37",
+   "name": "Shares of shelf-life classes among the selected Foods items",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "Short 0.3, medium 0.3, non-perishable 0.4",
+   "spec_range": "Each share 0.1 to 0.6, summing to 1",
+   "cited": null,
+   "unit": "share of the 50 SKUs",
+   "default": {
+    "short": 0.3,
+    "medium": 0.3,
+    "non_perishable": 0.4
+   },
+   "range": {
+    "each": [
+     0.1,
+     0.6
+    ],
+    "sum": 1
+   },
+   "evidence": [],
+   "transfer_study": "Sensitivity only.",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": "M5 items are anonymised, so no source can say which are perishable (L19)."
+  },
+  {
+   "id": "P38",
+   "name": "Book lead time by class, days",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "Short 1; medium 2; non-perishable 3",
+   "spec_range": "Short 1 to 2; medium 1 to 4; non-perishable 2 to 7",
+   "cited": null,
+   "unit": "days",
+   "default": {
+    "short": 1,
+    "medium": 2,
+    "non_perishable": 3
+   },
+   "range": {
+    "short": [
+     1,
+     2
+    ],
+    "medium": [
+     1,
+     4
+    ],
+    "non_perishable": [
+     2,
+     7
+    ]
+   },
+   "evidence": [
+    {
+     "ref": "broekmeulen2019quantifying",
+     "locator": "Section 3, p. 266",
+     "states": "the lead time and review period for the 27 stores are equal to 1 day (DC-supplied fresh items whose median store shelf lives are 7 to 14 days)",
+     "bearing": "short default matches; medium default (2) is above the source"
+    },
+    {
+     "ref": "vandonselaar2007ordering",
+     "locator": "Section 3.1, printed p. 7; printed p. 17",
+     "states": "store orders placed in the morning are shelved the same evening; the lead time is one sales day; review periods 0.167, 0.25 and 0.333 weeks (deliveries on 6, 4 or 3 of 6 days)",
+     "bearing": "non-perishable default (3) is above the source; 1 day is outside the G1 range 2 to 7. With 1 to 2 day review, protection spans 2 to 3 sales days, a sim lead time of 1 to 2 with daily review (arithmetic)"
+    },
+    {
+     "ref": "broekmeulen2010instore",
+     "locator": "PDF p. 12 (printed p. 10)",
+     "states": "the authors state that a review period and lead time of one day are often encountered for perishables at grocery retailers",
+     "bearing": "consistent with the short default; a statement, not a measurement"
+    }
+   ],
+   "transfer_study": "Lead-time envelope in days, up only (protocol 8.2): +1 short, +2 medium, +4 non-perishable to the range tops, within the grid's +4.",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": "Not relabelled CITED: one label per parameter, and the non-perishable value would fall outside its G1 range. D-0108 P1 proposes widening that range to 1 to 7."
+  },
+  {
+   "id": "P39",
+   "name": "D_cap, capacity in days of prehistory mean sales",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "21",
+   "spec_range": "7 to 42",
+   "cited": null,
+   "unit": "days of prehistory mean sales",
+   "default": 21,
+   "range": [
+    7,
+    42
+   ],
+   "evidence": [],
+   "transfer_study": "Sensitivity only; T2.8's capacity check (env_spec 7.1).",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": "Design value; no source sought."
+  },
+  {
+   "id": "P40",
+   "name": "n_min, smallest capacity in cases",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "2",
+   "spec_range": "1 to 4",
+   "cited": null,
+   "unit": "cases",
+   "default": 2,
+   "range": [
+    1,
+    4
+   ],
+   "evidence": [],
+   "transfer_study": "Sensitivity only.",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": "Design value; no source sought."
+  },
+  {
+   "id": "P41",
+   "name": "J_init, days of cohorts on hand at day 0",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "3",
+   "spec_range": "1 to 7",
+   "cited": null,
+   "unit": "days",
+   "default": 3,
+   "range": [
+    1,
+    7
+   ],
+   "evidence": [],
+   "transfer_study": "Sensitivity only.",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": "Warm start; matters only in the first days (L11)."
+  },
+  {
+   "id": "P42",
+   "name": "pack_min, smallest case for perishables, units (non-perishables: 1)",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "4",
+   "spec_range": "1 to 12",
+   "cited": null,
+   "unit": "units",
+   "default": 4,
+   "range": [
+    1,
+    12
+   ],
+   "evidence": [
+    {
+     "ref": "broekmeulen2019quantifying",
+     "locator": "Table 1 (p. 267)",
+     "states": "median case pack of DC-supplied fresh items 4 (all), 6 (fruits and vegetables)",
+     "bearing": "a minimum of 4 equals the source's median, so it sits on the demanding side for slow movers"
+    }
+   ],
+   "transfer_study": "Sensitivity: protocol S9 runs the range's top, 12, as a variant world.",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": "The share check (env_spec 7.1; protocol 10.10) needs each SKU's mean sales from M5 and is outstanding until T2.4."
+  },
+  {
+   "id": "P43",
+   "name": "phi, share of each day's sales taken newest-first",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "0 (FIFO)",
+   "spec_range": "0 to 1",
+   "cited": null,
+   "unit": "share",
+   "default": 0,
+   "range": [
+    0,
+    1
+   ],
+   "evidence": [],
+   "transfer_study": "Robustness option (protocol 13.1).",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": "Design value."
+  },
+  {
+   "id": "P44",
+   "name": "pi_L, lost-sale penalty per lost unit, as a share of list price",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "0",
+   "spec_range": "0 to 0.5",
+   "cited": null,
+   "unit": "share of list price per lost unit",
+   "default": 0,
+   "range": [
+    0,
+    0.5
+   ],
+   "evidence": [],
+   "transfer_study": "Exact re-scoring at the range end (protocol S12).",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": "Design value."
+  },
+  {
+   "id": "P45",
+   "name": "d, disposal cost per written-off unit, as a share of unit cost",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "0",
+   "spec_range": "0 to 0.10",
+   "cited": null,
+   "unit": "share of unit cost per written-off unit",
+   "default": 0,
+   "range": [
+    0,
+    0.1
+   ],
+   "evidence": [],
+   "transfer_study": "Sensitivity: protocol S9 runs the range's top, 0.10, as a variant world.",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": "No verified source found."
+  },
+  {
+   "id": "P46",
+   "name": "v_T, value of leftover stock as a share of unit cost",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "1.0",
+   "spec_range": "0.5 to 1.0",
+   "cited": null,
+   "unit": "share of unit cost",
+   "default": 1.0,
+   "range": [
+    0.5,
+    1.0
+   ],
+   "evidence": [],
+   "transfer_study": "Exact re-scoring at the range end (protocol S12).",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": "Design value."
+  },
+  {
+   "id": "P47",
+   "name": "Pricing regime",
+   "section": "15.3",
+   "label": "ASSUMPTION",
+   "spec_default": "free",
+   "spec_range": "free or constrained",
+   "cited": null,
+   "unit": "regime",
+   "default": "free",
+   "range": [
+    "free",
+    "constrained"
+   ],
+   "evidence": [],
+   "transfer_study": "Protocol S8.",
+   "decisions": [
+    "D-0108"
+   ],
+   "notes": "Design value."
+  },
+  {
+   "id": "P50",
+   "name": "Elasticity scale s_b",
+   "section": "15.4",
+   "label": "ASSUMPTION",
+   "spec_default": "1",
+   "spec_range": "Protocol 8.1, 8.2",
+   "owner": "transfer-study factor; levels are protocol 8.1 and 8.2"
+  },
+  {
+   "id": "P51",
+   "name": "Demand-level shift s_D",
+   "section": "15.4",
+   "label": "ASSUMPTION",
+   "spec_default": "0",
+   "spec_range": "Protocol 8.1, 8.2",
+   "owner": "transfer-study factor; levels are protocol 8.1 and 8.2"
+  },
+  {
+   "id": "P52",
+   "name": "Lead-time shift d_L, days",
+   "section": "15.4",
+   "label": "ASSUMPTION",
+   "spec_default": "0",
+   "spec_range": "Protocol 8.1, 8.2",
+   "owner": "transfer-study factor; levels are protocol 8.1 and 8.2"
+  },
+  {
+   "id": "P53",
+   "name": "Shelf-life divisor f_S (both directions)",
+   "section": "15.4",
+   "label": "ASSUMPTION",
+   "spec_default": "1",
+   "spec_range": "Protocol 8.1, 8.2",
+   "owner": "transfer-study factor; levels are protocol 8.1 and 8.2"
+  },
+  {
+   "id": "P54",
+   "name": "Unit-cost shift s_c",
+   "section": "15.4",
+   "label": "ASSUMPTION",
+   "spec_default": "0",
+   "spec_range": "Protocol 8.1, 8.2",
+   "owner": "transfer-study factor; levels are protocol 8.1 and 8.2"
+  }
+ ]
+}
