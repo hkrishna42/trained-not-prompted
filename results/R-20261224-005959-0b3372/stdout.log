@@ -19,3 +19,8 @@ zero_terminal      red= 5  6 failed, 148 passed in 36.94s
     test_rescoring_at_other_p44_p46_is_exact
     test_reward_cash_identity_and_profit_link_hold_every_day
     test_the_episode_length_does_not_reach_observations
+nocap              red= 2  10 failed, 141 passed, 3 deselected in 46.94s
+    test_lift_cap_binds_below_list
+    test_static_profit_follows_its_definition
+lifo               red= 1  2 failed, 152 passed in 36.78s
+    test_fifo_picking_spoilage_and_ageing

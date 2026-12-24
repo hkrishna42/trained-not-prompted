@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T01:02:52Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/80 done. Ledger: 597 events.
+== LAB BRIEF 2026-12-24T01:04:16Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/80 done. Ledger: 599 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [in_progress] test-engineer: Write the simulator tests first, from the spec
@@ -19,9 +19,9 @@ Last handover (2026-12-24T01:02:42Z by protocol-author):
   NEXT: prof-or reviews T1.10; the G1 board re-reviews the change set (D-0112). calibration-analyst updates configs/params/operating_t25.json and the T2.5 memo to env_spec 1.1 and sources the M5 retailer's gross profit rate (must be recorded before T2.4's first M5-reading run). Lead: widen T2.5a's acceptance text to the four cells and pack/cover report; brief T2.2 (pack floor 12, shelf-life rank rule, lea
   RISKS: Two extra lead-time shift levels (24 shift worlds) follow from D-0116 under the registered 8.2 rule; the realism checks moved from pre-G2 (D-0108) to the pilot, which prof-or may contest; protocol 4.10's H* example still uses L=3 (valid arithmetic, now a shifted world); T2.2 tests written against en
 Reviews not yet passed:
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   task:T2.5 prof-or: revise (docs/reviews/task-T2.5__prof-or__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
