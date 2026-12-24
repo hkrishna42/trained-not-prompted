@@ -1,0 +1,350 @@
+"""T3.3's registered checks: the reference arms against brute force, protocol 4.5's exact-DP quality
+report, and the three arms on a world of the official shapes.
+
+    ./h run exec --actor run-operator --arm t3.3-bounds --kind dev --task T3.3 -- \\
+        uv run --locked --no-editable python -m experiments.bounds_check
+
+Every world here is a constructed small configuration (env_spec 14.6, family "small"), built in code
+and never loaded from disk; none is a T2.6 world. Their demand and cost parameters are the test kit's
+readable defaults or env_spec 15's design defaults, so every number is simulated and describes
+problems of these shapes, not the calibrated store.
+
+Sections (docs/T3.3_reference_bounds.md, section 6):
+  expectimax   the DP engine against plain expectimax recursion (tiny instances)
+  sequences    exact hindsight DP against every action sequence replayed in the simulator; the bound
+  hindsight    the bound against the exact hindsight optimum, and the relaxation's size
+  monte_carlo  the exact DP's, the oracle's and naive's predicted values against their mean profit;
+               no policy above the bound on any seed; E[bound] >= V*
+  quality      protocol 4.5: oracle and oracle-list against exact DP at T = 180, the pricing share
+  full_size    the three arms at N = 50, T = 180, both regimes: CPU time, restriction, no clip, bound
+
+Writes under $HARNESS_RUN_DIR (it refuses to run without one):
+  result.json   {"metrics": {...}}: counts, pass flags and summaries
+  checks.jsonl  one object per comparison
+  quality.json  the quality report, one row per instance and seed
+"""
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+import storegym
+from experiments import refdp, refmip, refmodel
+from experiments.bruteforce import TINY, K, best_sequence, expectimax, hindsight_dp, short, sku_of
+from experiments.naive_exact import naive_value
+
+LIST = refmodel.LIST
+EXACT_WORK = 100_000_000  # work per price-day above which the quality report does not attempt the exact DP
+EXACT_STATES = 300_000    # states at which its enumeration gives up (it would not fit EXACT_WORK)
+
+
+def cpu():
+    return time.process_time()
+
+
+# ----------------------------------------------------------------------------------- play
+class _Space:
+    def __init__(self, q_max):
+        self.nvec = np.array([q_max + 1])
+
+
+def reference(arm, q_max, **kw):
+    """A reference arm's play object with the arm files' settings, or the exact DP's (budget=None)."""
+    space = {"order": _Space(q_max)}
+    if arm == "hindsight":
+        return refmip.Hindsight(space), "hindsight"
+    return refdp.Oracle(space, list_only=(arm == "oracle-list"), **kw), "model"
+
+
+def play(world, seed, arm, **kw):
+    """One episode through an arm view, the handle bound to the arm's kind (env_spec 14.5)."""
+    env = storegym.StoreEnv(world=world)
+    view = storegym.ArmView(env)
+    player, kind = reference(arm, world["q_max"], **kw)
+    obs, _ = view.reset(seed=seed)
+    t0 = cpu()
+    done = False
+    while not done:
+        obs, _, _, done, _ = view.step(player.act(obs, lambda: env.privileged(kind)))
+    rec = env.episode_record()
+    return rec, player.report(), cpu() - t0
+
+
+def play_kit(world, seed, policy):
+    rec = K.rollout(K.env_for(world), policy, seed, world["T"]).record
+    return float(rec["reward"].sum())
+
+
+# ----------------------------------------------------------------------------------- sections
+def sec_expectimax(out):
+    diffs = []
+    for name in sorted(TINY):
+        for seed in (0, 1):
+            for list_only in (False, True):
+                v = refdp.solve(sku_of(TINY[name], seed, list_only=list_only)).value0
+                b = expectimax(TINY[name], seed, list_only=list_only)
+                diffs.append(abs(v - b) / max(1.0, abs(b)))
+                out.append({"section": "expectimax", "instance": name, "seed": seed, "list_only": list_only,
+                            "dp": v, "brute_force": b})
+    return {"expectimax_cases": len(diffs), "expectimax_max_rel_diff": max(diffs),
+            "expectimax_pass": bool(max(diffs) <= 1e-9)}
+
+
+def _bound(world, seed):
+    env = K.env_for(world)
+    obs, _ = env.reset(seed=seed)
+    priv = env.privileged("hindsight")
+    D = refmodel.demand_table(obs, priv)
+    return refmip.bound(refmodel.skus(obs, priv, q_max=world["q_max"])[0], D[:, 0, :])
+
+
+def sec_sequences(out):
+    equal = below = 0
+    for name in sorted(TINY):
+        world, seed = short(TINY[name], 3), 1
+        env = K.env_for(world)
+        obs, _ = env.reset(seed=seed)
+        lo, hi = (int(v) for v in obs["price_range"][0])
+        best, _ = best_sequence(world, seed, range(lo, hi + 1), range(3))
+        dp2, dp = hindsight_dp(world, seed, max_order=2), hindsight_dp(world, seed)
+        b = _bound(world, seed)
+        equal += abs(dp2 - best) <= 1e-9
+        below += b["bound"] < dp - 1e-9
+        out.append({"section": "sequences", "instance": name, "seed": seed, "replay_best_orders_le_2": best,
+                    "hindsight_dp_orders_le_2": dp2, "hindsight_dp": dp, "bound": b["bound"], "method": b["method"]})
+    return {"sequence_cases": len(TINY), "sequence_dp_equals_replay": int(equal), "sequence_bound_below": int(below),
+            "sequence_pass": bool(equal == len(TINY) and below == 0)}
+
+
+def sec_hindsight(out):
+    below, gaps, methods = 0, {"fifo": [], "phi": []}, []
+    for name in sorted(TINY):
+        base = TINY[name]
+        world = short(dict(base, T=15, skus=dict(base["skus"], log_base=[[0.6]] * (base["W"] + 15)),
+                           calendar={"events": [[0, 0]] * (15 + base["F"]), "snap": [0] * (15 + base["F"])}), 15)
+        for seed in (0, 1, 2):
+            exact, b = hindsight_dp(world, seed), _bound(world, seed)
+            below += b["bound"] < exact - 1e-9
+            gaps["phi" if world["picking_share"] else "fifo"].append((b["dual"] - exact) / max(1.0, abs(exact)))
+            methods.append(b["method"])
+            out.append({"section": "hindsight", "instance": name, "seed": seed, "exact": exact, "bound": b["bound"],
+                        "dual": b["dual"], "incumbent": b["incumbent"], "method": b["method"]})
+    return {"hindsight_cases": len(methods), "hindsight_bound_below": int(below),
+            "hindsight_gap_fifo_max": max(gaps["fifo"]), "hindsight_gap_fifo_mean": float(np.mean(gaps["fifo"])),
+            "hindsight_gap_phi_max": max(gaps["phi"]),
+            "hindsight_methods": {k: methods.count(k) for k in ("mip", "lp", "trivial")},
+            "hindsight_pass": bool(below == 0)}
+
+
+def mc_worlds():
+    """Single-SKU, 60 days, small capacities so that the exact DP is cheap for every seed."""
+    week = np.array([0.0, 0.0, 0.05, 0.1, 0.25, 0.3, -0.1])
+
+    def w(mean, **kw):
+        store = {k: kw.pop(k) for k in list(kw) if k not in K.make_world(n=1)["skus"]}
+        lb = [[float(np.log(mean) + week[d % 7])] for d in range(28 + 60)]
+        sku = {"case_pack": [4], "shelf_life": [3], "lead_time": [1], "price_range": [[3, 6]], "log_base": lb,
+               "dispersion": [3.0]}
+        sku.update(kw)
+        world = K.make_world(n=1, t=60, w=28, h=28, f=14, sku=sku, d_cap=6, n_min=2, j_init=3, q_max=64)
+        world.update(store)
+        return world
+
+    return {"perishable-S3": w(2.5),
+            "perishable-L2-costs": w(1.5, shelf_life=[4], lead_time=[2], zero_share=[0.2], order_fee=0.5,
+                                     disposal_rate=0.1, lost_sale_penalty=0.2, terminal_value=0.6),
+            "constrained-non-perishable": w(3.0, shelf_life=[0], case_pack=[6], pricing_regime="constrained",
+                                            price_range=[[2, 7]], d_cap=10)}
+
+
+def _z(diff):
+    diff = np.asarray(diff)
+    return float(diff.mean() / (diff.std(ddof=1) / np.sqrt(len(diff)))) if diff.std() > 0 else 0.0
+
+
+def sec_monte_carlo(out, seeds):
+    m, ok = {}, True
+    for name, world in mc_worlds().items():
+        res = {k: [] for k in ("exact", "oracle", "oracle-list")}
+        naive, bounds, viol = [], [], 0
+        for seed in seeds:
+            profits = {}
+            for arm, kw in (("exact", {"budget": None, "tail": 0.0}), ("oracle", {}), ("oracle-list", {})):
+                rec, rep, _ = play(world, seed, "oracle-list" if arm == "oracle-list" else "oracle", **kw)
+                profits[arm] = float(rec["reward"].sum())
+                res[arm].append((profits[arm], rep["expected_profit"]))
+            rec, rep, _ = play(world, seed, "hindsight")
+            profits["hindsight"] = float(rec["reward"].sum())
+            profits["naive"] = play_kit(world, seed, K.naive_policy(q_max=world["q_max"]))
+            profits["random"] = play_kit(world, seed, K.random_policy(seed, q_max=world["q_max"]))
+            naive.append((profits["naive"], naive_value(sku_of(world, seed))))
+            bounds.append(rep["bound"])
+            viol += sum(p > rep["bound"] + 1e-9 for p in profits.values())
+            out.append({"section": "monte_carlo", "instance": name, "seed": seed, "bound": rep["bound"],
+                        **{f"J_{k}": v for k, v in profits.items()},
+                        **{f"V_{k}": res[k][-1][1] for k in res}, "V_naive": naive[-1][1]})
+        zs = {k: _z([p - v for p, v in res[k]]) for k in res}
+        zs["naive"] = _z([p - v for p, v in naive])
+        vstar = float(np.mean([v for _, v in res["exact"]]))
+        m[name] = {"seeds": len(seeds), "z_exact": zs["exact"], "z_oracle": zs["oracle"],
+                   "z_oracle_list": zs["oracle-list"], "z_naive": zs["naive"], "violations": int(viol),
+                   "mean_bound_minus_mean_vstar": float(np.mean(bounds)) - vstar}
+        ok &= all(abs(z) <= 4 for z in zs.values()) and viol == 0 and np.mean(bounds) >= vstar
+    return {"monte_carlo": m, "monte_carlo_pass": bool(ok)}
+
+
+def quality_worlds():
+    """protocol 4.5: single SKU, short shelf life, L = 1, T = 180. Packs and capacity by env_spec 15.3's
+    defaults (P34 pack from mean sales, P39 D_cap = 21, P40 n_min = 2, P41 J_init = 3), margin 0.35 with
+    Lerner elasticity -1/g, a weekly demand pattern, prices 0.70 to 1.10 of list."""
+    from storegym import assign
+    week = np.array([0.0, 0.0, 0.05, 0.1, 0.25, 0.3, -0.1])
+    out = {}
+    for S in (1, 2, 3, 4, 5, 7):
+        for mu in (1.0, 2.5, 6.0):
+            pack = int(assign.case_packs([mu], ["short"])[0])
+            lb = [[float(np.log(mu) + week[d % 7])] for d in range(28 + 180)]
+            out[f"S{S}-mu{mu}"] = K.make_world(
+                n=1, t=180, w=28, h=28, f=14, q_max=64, d_cap=21, n_min=2, j_init=3,
+                sku={"case_pack": [pack], "shelf_life": [S], "lead_time": [1], "price_range": [[2, 6]],
+                     "log_base": lb, "dispersion": [3.0], "list_price": [3.49], "unit_cost": [2.27],
+                     "elasticity": [-1 / 0.35]})
+    return out
+
+
+def sec_quality(rows, seeds):
+    for name, world in quality_worlds().items():
+        for seed in seeds:
+            row = {"instance": name, "seed": seed}
+            free, lst = sku_of(world, seed), sku_of(world, seed, list_only=True)
+            row.update(cap=free.cap, pack=free.pack, S=free.S)
+            for tag, sku in (("free", free), ("list", lst)):
+                t0 = cpu()
+                try:
+                    w, _ = refdp.work(sku, sku.cap, refdp._s_cut(sku, 0.0, sku.cap), EXACT_STATES)
+                except refdp.TooBig:
+                    w = None
+                if w is not None and w <= EXACT_WORK:
+                    ex = refdp.solve(sku)
+                    row[f"exact_{tag}"], row[f"exact_states_{tag}"] = ex.value0, ex.states
+                else:
+                    row[f"exact_{tag}"], row[f"exact_states_{tag}"] = None, None
+                row[f"exact_work_{tag}"], row[f"exact_cpu_{tag}"] = w, cpu() - t0
+                for btag, budget in (("", refdp.BUDGET), ("_tenth", refdp.BUDGET // 10)):
+                    p = refdp.plan(sku, budget=budget)
+                    row[f"oracle{btag}_{tag}"], row[f"cap_plan{btag}_{tag}"] = p.value0, p.cap_plan
+            row["naive"] = naive_value(free)
+            if row["exact_free"] is not None and row["exact_list"] is not None:
+                d_star = row["exact_free"] - row["naive"]
+                row["gap_oracle"] = row["exact_free"] - row["oracle_free"]
+                row["gap_oracle_list"] = row["exact_list"] - row["oracle_list"]
+                row["gap_oracle_tenth"] = row["exact_free"] - row["oracle_tenth_free"]
+                row["gap_oracle_list_tenth"] = row["exact_list"] - row["oracle_tenth_list"]
+                row["gap_oracle_share_of_D"] = row["gap_oracle"] / d_star if d_star > 0 else None
+                row["gap_oracle_list_share_of_D"] = row["gap_oracle_list"] / d_star if d_star > 0 else None
+                row["ps_exact"] = (row["exact_free"] - row["exact_list"]) / d_star if d_star > 0 else None
+                d_o = row["oracle_free"] - row["naive"]
+                row["ps_planner"] = (row["oracle_free"] - row["oracle_list"]) / d_o if d_o > 0 else None
+            rows.append(row)
+    solved = [r for r in rows if r.get("gap_oracle") is not None]
+    return {"quality_rows": len(rows), "quality_solved": len(solved),
+            "quality_max_gap_oracle_share_of_D": max((r["gap_oracle_share_of_D"] for r in solved
+                                                      if r["gap_oracle_share_of_D"] is not None), default=None),
+            "quality_max_gap_oracle_list_share_of_D": max((r["gap_oracle_list_share_of_D"] for r in solved
+                                                           if r["gap_oracle_list_share_of_D"] is not None), default=None),
+            "quality_restricted_rows": int(sum(r["cap_plan_free"] < r["cap"] for r in rows)),
+            "quality_negative_gaps": int(sum(r["gap_oracle"] < -1e-6 or r["gap_oracle_list"] < -1e-6 for r in solved))}
+
+
+def full_size_world(regime="free", shift=None):
+    """N = 50, T = 180, W = H = 28, F = 14 at the sealed shapes. Mean sales at list spread from 0.2 to
+    40 units a day (an assumption, not a calibration), shelf-life classes 0.3 / 0.3 / 0.4 by position,
+    and env_spec 15.3's rules for packs, shelf lives and lead times (storegym.assign)."""
+    from storegym import assign
+    n = 50
+    mu = np.geomspace(0.2, 40.0, n)[np.argsort((np.arange(n) * 37) % n)]
+    pattern = ("short",) * 3 + ("medium",) * 3 + ("non_perishable",) * 4
+    cls = [pattern[i % 10] for i in range(n)]
+    g = np.where(np.array(cls) == "non_perishable", np.array([0.15, 0.25, 0.35])[np.arange(n) % 3],
+                 np.array([0.25, 0.35, 0.45])[np.arange(n) % 3])
+    price = np.array([2.49, 5.00, 0.99, 3.49, 1.79, 7.99])[np.arange(n) % 6]
+    rng = np.random.default_rng(50)
+    week = np.array([0.0, 0.0, 0.05, 0.1, 0.25, 0.3, -0.1])
+    lb = np.log(mu)[None, :] + week[np.arange(28 + 180) % 7][:, None] + rng.normal(0, 0.1, (28 + 180, n))
+    sku = {"case_pack": assign.case_packs(mu, cls).tolist(), "shelf_life": assign.shelf_lives(mu, cls).tolist(),
+           "lead_time": assign.book_lead_times(cls).tolist(), "list_price": price.tolist(),
+           "unit_cost": np.round(price * (1 - g), 2).tolist(), "elasticity": (-1 / g).tolist(),
+           "price_range": [[[2, 6], [3, 6], [3, 7], [4, 6]][i % 4] for i in range(n)], "log_base": lb.tolist(),
+           "dispersion": [[1.5, 3.0, 6.0][i % 3] for i in range(n)]}
+    world = K.make_world(n=n, t=180, w=28, h=28, f=14, sku=sku, params_seed=50, q_max=64, d_cap=21, n_min=2,
+                         j_init=3, pricing_regime=regime)
+    return K.with_shift(world, *shift) if shift else world
+
+
+def sec_full_size(out):
+    m, ok = {}, True
+    for regime in ("free", "constrained"):
+        world = full_size_world(regime)
+        r = {}
+        bound_rec, bound_rep, bound_cpu = play(world, 0, "hindsight")
+        r["hindsight"] = {"cpu_seconds": bound_cpu, "bound": bound_rep["bound"], "incumbent": bound_rep["incumbent"],
+                          "J": float(bound_rec["reward"].sum()), "methods": bound_rep["methods"],
+                          "price_clips": int(bound_rec["price_clipped"].sum())}
+        for arm in ("oracle", "oracle-list"):
+            rec, rep, sec = play(world, 0, arm)
+            r[arm] = {"cpu_seconds": sec, "J": float(rec["reward"].sum()), "expected_profit": rep["expected_profit"],
+                      "restricted_skus": rep["restricted_skus"], "replans": rep["replans"],
+                      "price_clips": int(rec["price_clipped"].sum())}
+        J_naive = play_kit(world, 0, K.naive_policy(q_max=world["q_max"]))
+        r["naive"] = {"J": J_naive}
+        viol = sum(r[a]["J"] > bound_rep["bound"] + 1e-9 for a in ("oracle", "oracle-list", "hindsight", "naive"))
+        clips = sum(r[a]["price_clips"] for a in ("oracle", "oracle-list", "hindsight"))
+        r["violations"], r["price_clips"] = int(viol), int(clips)
+        ok &= viol == 0 and clips == 0
+        m[regime] = r
+        out.append({"section": "full_size", "regime": regime, **r})
+    for d_l in (2, 6):                                                  # descriptive: the lead-time family
+        rec, rep, sec = play(full_size_world("free", ("d_L", d_l)), 0, "oracle")
+        m[f"oracle_d_L_plus_{d_l}"] = {"cpu_seconds": sec, "J": float(rec["reward"].sum()),
+                                       "restricted_skus": rep["restricted_skus"], "replans": rep["replans"]}
+        out.append({"section": "full_size", "shift": ["d_L", d_l], **m[f"oracle_d_L_plus_{d_l}"]})
+    return {"full_size": m, "full_size_pass": bool(ok)}
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--quick", action="store_true", help="fewer seeds and sections, for a smoke run")
+    p.add_argument("--sections", nargs="+", default=["expectimax", "sequences", "hindsight", "monte_carlo",
+                                                     "quality", "full_size"])
+    a = p.parse_args(argv)
+    run_dir = os.environ.get("HARNESS_RUN_DIR")
+    if not run_dir:
+        sys.exit("HARNESS_RUN_DIR is unset: run under ./h run exec (lab-runs)")
+    run_dir = Path(run_dir)
+    checks, quality, metrics = [], [], {"budget": refdp.BUDGET, "tail": refdp.TAIL, "margin": refmip.MARGIN}
+    seeds_mc = range(20) if a.quick else range(200)
+    seeds_q = (0,) if a.quick else (0, 1, 2)
+    for name in a.sections:
+        t0 = cpu()
+        if name == "quality":
+            metrics.update(sec_quality(quality, seeds_q))
+        elif name == "monte_carlo":
+            metrics.update(sec_monte_carlo(checks, seeds_mc))
+        else:
+            metrics.update(globals()[f"sec_{name}"](checks))
+        metrics[f"{name}_cpu_seconds"] = cpu() - t0
+        print(name, "done", flush=True)
+    metrics["all_pass"] = bool(all(v for k, v in metrics.items() if k.endswith("_pass")))
+    (run_dir / "checks.jsonl").write_text("".join(json.dumps(c, allow_nan=False, default=float) + "\n" for c in checks))
+    (run_dir / "quality.json").write_text(json.dumps(quality, indent=1, default=float) + "\n")
+    (run_dir / "result.json").write_text(json.dumps({"metrics": metrics, "sections": a.sections, "quick": a.quick,
+                                                     "harness_seed": os.environ.get("HARNESS_SEED") or None},
+                                                    indent=1, default=float) + "\n")
+
+
+if __name__ == "__main__":
+    main()

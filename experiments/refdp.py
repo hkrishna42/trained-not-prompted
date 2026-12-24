@@ -1,0 +1,406 @@
+"""Finite-horizon dynamic programming for one SKU (T3.3): the model-oracle's planner and the exact DP.
+
+The MDP is env_spec 3's day for one SKU at true values (experiments/refmodel.Sku):
+
+- state, each morning after arrivals: units on hand by age 0..S-1 (one total for a non-perishable),
+  the units ordered 1..L-1 days ago, and under the constrained regime for a non-perishable the index
+  held since yesterday;
+- action: an allowed price index and an order of 0..Q_max cases with inventory position after it at
+  most the capacity;
+- transition: demand at the applied price from section 5.1's count family; sales = min(demand,
+  on hand), floor(phi s + 0.5) newest first and the rest oldest first; write-off at age S-1; ageing;
+  the order of day t - L + 1 arrives the next morning;
+- reward: env_spec 7's r_t for this SKU, and V_T = 0, since stock left at the end is already valued by
+  the terminal term of r_{T-1} and orders still in the pipeline are neither paid for nor counted.
+
+`solve` enumerates every state reachable from the morning's state (all sales outcomes, all orders
+allowed), then runs backward induction from day T-1 to t0. Two settings make it the oracle's planner
+rather than the exact DP, and both are restrictions or truncations, never a change of dynamics:
+
+- `cap_plan`: the planner never orders above this inventory position. That restricts its policy class;
+  V of the restricted problem is the exact expected profit of the policy it returns.
+- `tail`: sales outcomes whose probability is at most `tail` on every day and price are left out of the
+  enumeration and the expectation. With tail = 0 nothing is left out.
+
+`plan` picks cap_plan: the full capacity if the work fits `budget`, else the largest that does.
+A non-perishable with L = 1 has a one-dimensional state and its own exact path (`_solve_line`), checked
+against the general path in the tests.
+"""
+from dataclasses import dataclass
+
+import numpy as np
+import scipy.sparse as sp
+from scipy.stats import nbinom
+
+from experiments.refmodel import pmf_ge, skus, state
+
+NEG = -1e30  # value of an order that the capacity forbids; masked before any maximum
+BUDGET = 2_000_000   # work per price-day of backward induction the oracle allows itself (D-record, T3.3)
+TAIL = 1e-12         # sales outcomes this improbable on every day and price are left out
+
+
+@dataclass
+class Plan:
+    """A solved SKU: the value from the starting morning and the policy for every day and state."""
+    sku: object
+    value0: float           # expected profit from day t0's state under this plan
+    cap_plan: int
+    states: int
+    keys: dict              # state row bytes -> index
+    price: np.ndarray       # (T - t0, n) chosen grid index
+    order: np.ndarray       # (T - t0, n) chosen cases
+    layout: tuple           # (age columns, pipeline columns, held column?)
+
+    def key(self, on_hand, pipeline, held):
+        na, npl, hd = self.layout
+        row = list(on_hand)[:na] + list(pipeline)[:npl] + ([held] if hd else [])
+        return np.asarray(row, dtype=np.int64).tobytes()
+
+    def act(self, t, on_hand, pipeline, held):
+        """(price index, cases) on day t at this state, or None if the state was not enumerated."""
+        x = self.keys.get(self.key(on_hand, pipeline, held))
+        if x is None:
+            return None
+        return int(self.price[t - self.sku.t0, x]), int(self.order[t - self.sku.t0, x])
+
+
+def _layout(sku):
+    return (max(sku.S, 1), sku.L - 1, int(sku.hold))
+
+
+def _x0(sku):
+    _na, _npl, hd = _layout(sku)
+    return np.array(list(sku.on_hand) + list(sku.pipeline) + ([sku.prev] if hd else []), dtype=np.int64)
+
+
+def _take(bins, x):
+    """Remove x[r] units from row r, first column first (env_spec 3 step 6, as the simulator does)."""
+    kept = np.maximum(np.cumsum(bins, axis=1) - x[:, None], 0)
+    return np.diff(kept, axis=1, prepend=0)
+
+
+def post_sale(sku, X, s):
+    """Rows X of morning states and sales s -> (carried rows Z, written off, end-of-day on hand).
+    Z holds the aged on-hand (S-1 columns, or one total) and the pipeline, before tomorrow's arrival."""
+    na, npl, _ = _layout(sku)
+    oh, pipe = X[:, :na], X[:, na:na + npl]
+    if sku.S == 0:
+        left = oh - s[:, None]
+        return np.hstack([left, pipe]), np.zeros(len(s), dtype=np.int64), left[:, 0]
+    new = np.floor(sku.phi * s + 0.5).astype(np.int64)
+    oh = _take(oh, new)
+    oh = _take(oh[:, ::-1], s - new)[:, ::-1]
+    z = oh[:, sku.S - 1].copy()
+    end = oh.sum(axis=1) - z
+    return np.hstack([oh[:, :sku.S - 1], pipe]), z, end
+
+
+def next_state(sku, Z, q, j):
+    """Carried rows Z, order q (cases) and today's applied index j -> tomorrow's morning rows."""
+    _na, npl, hd = _layout(sku)
+    nz = Z.shape[1] - npl
+    carried, pipe = Z[:, :nz], Z[:, nz:]
+    units = (q * sku.pack)[:, None]
+    arrival, pipe = (units, pipe) if npl == 0 else (pipe[:, -1:], np.hstack([units, pipe[:, :-1]]))
+    oh = carried + arrival if sku.S == 0 else np.hstack([arrival, carried])
+    cols = [oh, pipe] + ([j[:, None]] if hd else [])
+    return np.hstack(cols).astype(np.int64)
+
+
+def _ip(sku, X):
+    na, npl, _ = _layout(sku)
+    return X[:, :na + npl].sum(axis=1)
+
+
+def _qmax(sku, X, cap_plan):
+    room = np.maximum(0, min(sku.cap, cap_plan) - _ip(sku, X))
+    return np.minimum(sku.q_max, room // sku.pack)
+
+
+def _s_cut(sku, tail, hi):
+    """Largest sales outcome kept: every outcome above it has probability at most `tail` on every day
+    and price (all outcomes when tail = 0)."""
+    if tail <= 0:
+        return hi
+    lam = np.outer(sku.lam[sku.t0:], sku.lift[list(set(sku.allowed) | {sku.prev})]).ravel()
+    q = 1.0 - tail / max(1e-300, 1.0 - sku.pi)
+    if q <= 0:
+        return hi
+    return int(min(hi, np.max(nbinom.ppf(q, sku.k, sku.k / (sku.k + lam)))))
+
+
+def _rows_unique(A):
+    return np.unique(A, axis=0) if len(A) else A
+
+
+def _lookup(X, rows):
+    """Index in X (distinct rows) of each row of `rows`, or -1 where it is not in X."""
+    if not len(rows):
+        return np.zeros(0, dtype=np.int64)
+    _, inv = np.unique(np.vstack([X, rows]), axis=0, return_inverse=True)
+    inv = inv.ravel()
+    pos = np.full(inv.max() + 1, -1, dtype=np.int64)
+    pos[inv[:len(X)]] = np.arange(len(X))
+    return pos[inv[len(X):]]
+
+
+def _pairs(sku, X, s_cut):
+    """(x index, sales) for every state and kept outcome 0..min(stock, s_cut)."""
+    na = _layout(sku)[0]
+    stock = X[:, :na].sum(axis=1)
+    n = np.minimum(stock, s_cut) + 1
+    px = np.repeat(np.arange(len(X)), n)
+    ps = np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)
+    return px, ps
+
+
+class TooBig(Exception):
+    pass
+
+
+def enumerate_states(sku, cap_plan, s_cut, limit=None):
+    """Every morning state reachable from day t0's under every price, every allowed order and every
+    kept sales outcome, held prices included. Closed under the transition, so the DP never leaves it."""
+    held = sorted(set(sku.allowed) | {sku.prev})
+    X = _x0(sku)[None, :]
+    frontier = X
+    while len(frontier):
+        px, ps = _pairs(sku, frontier, s_cut)
+        Z, _, _ = post_sale(sku, frontier[px], ps)
+        Z, inv = np.unique(Z, axis=0, return_inverse=True)
+        qm = np.zeros(len(Z), dtype=np.int64)
+        np.maximum.at(qm, inv.ravel(), _qmax(sku, frontier, cap_plan)[px])
+        reps = qm + 1
+        zi = np.repeat(np.arange(len(Z)), reps)
+        q = np.arange(reps.sum()) - np.repeat(np.cumsum(reps) - reps, reps)
+        if sku.hold:
+            j = np.tile(np.array(held), len(zi))
+            zi, q = np.repeat(zi, len(held)), np.repeat(q, len(held))
+        else:
+            j = np.zeros(len(zi), dtype=np.int64)
+        cand = _rows_unique(next_state(sku, Z[zi], q, j))
+        new = cand[_lookup(X, cand) < 0]
+        X = np.vstack([X, new])
+        frontier = new
+        if limit is not None and len(X) > limit:
+            raise TooBig(len(X))
+    return X
+
+
+def _build(sku, cap_plan, s_cut, limit=None):
+    X = enumerate_states(sku, cap_plan, s_cut, limit)
+    X = X[np.lexsort(X.T[::-1])]
+    keys = {row.tobytes(): n for n, row in enumerate(X)}
+    px, ps = _pairs(sku, X, s_cut)
+    Z, z, end = post_sale(sku, X[px], ps)
+    Z, pz = np.unique(Z, axis=0, return_inverse=True)
+    pz = pz.ravel()
+    held = sorted(set(sku.allowed) | {sku.prev}) if sku.hold else [0]
+    C = int(_qmax(sku, X, cap_plan).max())
+    NX = np.full((len(Z), C + 1, len(held)), -1, dtype=np.int64)
+    zz, qq, hh = (a.ravel() for a in np.meshgrid(np.arange(len(Z)), np.arange(C + 1), np.arange(len(held)),
+                                                   indexing="ij"))
+    NX[zz, qq, hh] = _lookup(X, next_state(sku, Z[zz], qq, np.array(held)[hh]))
+    return X, keys, px, ps, z, end, Z, pz, NX, held, C
+
+
+def solve(sku, *, cap_plan=None, tail=0.0, limit=None, line=True):
+    """Backward induction from day T-1 to day t0 over the enumerated states. Returns a Plan. line=False
+    sends a non-perishable with L = 1 down the general path too (the tests compare the two)."""
+    cap_plan = sku.cap if cap_plan is None else min(cap_plan, sku.cap)
+    if line and sku.S == 0 and sku.L == 1:
+        return _solve_line(sku, cap_plan, tail)
+    stock_hi = int(max(cap_plan, sum(sku.on_hand) + sum(sku.pipeline)))
+    s_cut = _s_cut(sku, tail, stock_hi)
+    X, keys, px, ps, z, end, Z, pz, NX, held, C = _build(sku, cap_plan, s_cut, limit)
+    n = len(X)
+    na = _layout(sku)[0]
+    stock = X[:, :na].sum(axis=1)
+    qmax = _qmax(sku, X, cap_plan)
+    feasible = np.arange(C + 1)[None, :] <= qmax[:, None]
+    pen = np.where(feasible, -np.where(np.arange(C + 1) > 0, sku.K, 0.0)[None, :], -np.inf)  # fee or forbidden
+    hcol = X[:, -1] if sku.hold else None
+    counts = np.bincount(px, minlength=n)
+    indptr = np.concatenate([[0], np.cumsum(counts)])
+    starts = indptr[:-1]                                             # every state has at least one outcome
+    hi = int(stock.max())
+    ext = ps + (hi + 1) * (ps == stock[px])                          # into [pmf, P(D >= .)]: sell-out uses the tail
+    base = -(1 + sku.d) * sku.c * z - sku.h * end                    # write-off and holding, per pair
+    mat = sp.csr_matrix((np.ones(len(pz)), pz, indptr), shape=(n, len(Z)))
+    days = sku.T - sku.t0
+    P_idx = np.zeros((days, n), dtype=np.int8)
+    Q_idx = np.zeros((days, n), dtype=np.int16)
+    V = np.zeros(n)
+    rows = np.arange(n)
+    for t in range(sku.T - 1, sku.t0 - 1, -1):
+        G = np.where(NX >= 0, V[np.maximum(NX, 0)], NEG)            # (Z, C+1, held)
+        rest = base - ((1 - sku.v_T) * sku.c * end if t == sku.T - 1 else 0.0)
+        best = np.full(n, -np.inf)
+        bj = np.zeros(n, dtype=np.int64)
+        bq = np.zeros(n, dtype=np.int64)
+        js = held if sku.hold and not sku.saturday[t] else list(sku.allowed)
+        for j in js:
+            pmf, ge = pmf_ge(sku.lam[t] * sku.lift[j], sku.k, sku.pi, hi)
+            P = np.concatenate([pmf, ge])[ext]
+            gain = sku.prices[j] - sku.c + sku.pi_L * sku.p_ref
+            R = np.add.reduceat(P * (gain * ps + rest), starts) - sku.pi_L * sku.p_ref * sku.mean(t, j)
+            k = held.index(j) if sku.hold else 0
+            mat.data = P
+            M = mat @ G[:, :, k]
+            M += pen
+            q = np.argmax(M, axis=1)
+            val = R + M[rows, q]
+            if sku.hold and not sku.saturday[t]:
+                val = np.where(hcol == j, val, -np.inf)
+            better = val > best
+            best, bj, bq = np.where(better, val, best), np.where(better, j, bj), np.where(better, q, bq)
+        V = best
+        P_idx[t - sku.t0], Q_idx[t - sku.t0] = bj, bq
+    x0 = keys[_x0(sku).tobytes()]
+    return Plan(sku, float(V[x0]), int(cap_plan), n, keys, P_idx, Q_idx, _layout(sku))
+
+
+def _solve_line(sku, cap_plan, tail):
+    """A non-perishable with L = 1: state = units on hand (and the held index), exact over 0..cap_plan.
+    E[V(n - min(D, n) + q pack)] for every n and q from one cumulative table per price and day."""
+    held = sorted(set(sku.allowed) | {sku.prev}) if sku.hold else [None]
+    top = int(max(cap_plan, sku.on_hand[0]))
+    s_cut = _s_cut(sku, tail, top)
+    n = np.arange(top + 1)
+    m_idx = np.arange(top + 1)
+    C = int(min(sku.q_max, cap_plan // sku.pack))
+    qmax = np.minimum(sku.q_max, np.maximum(0, cap_plan - n) // sku.pack)
+    feasible = np.arange(C + 1)[None, :] <= qmax[:, None]
+    fee = np.where(np.arange(C + 1) > 0, sku.K, 0.0)[None, :]
+    days = sku.T - sku.t0
+    H = len(held)
+    P_idx = np.zeros((days, (top + 1) * H), dtype=np.int8)
+    Q_idx = np.zeros((days, (top + 1) * H), dtype=np.int16)
+    V = np.zeros((top + 1, H))                      # V[n, held]
+    s_rows = np.arange(min(s_cut, top) + 1)
+    shifted = m_idx[None, :] - s_rows[:, None]      # (s, m) -> m - s
+    valid = shifted >= 0
+    q_units = np.arange(C + 1) * sku.pack
+    for t in range(sku.T - 1, sku.t0 - 1, -1):
+        b = sku.h + ((1 - sku.v_T) * sku.c if t == sku.T - 1 else 0.0)
+        js = held if sku.hold and not sku.saturday[t] else list(sku.allowed)
+        vals = {}
+        for j in js:
+            k = held.index(j) if sku.hold else 0
+            Vn = V[:, k]
+            pmf, ge = pmf_ge(sku.lam[t] * sku.lift[j], sku.k, sku.pi, top)
+            pk = pmf[s_rows]
+            # A[r, m] = sum_{s <= r} pmf(s) V(m - s): sales s < stock n use row n - 1 (or s_cut)
+            A = np.cumsum(np.where(valid, pk[:, None] * Vn[np.maximum(shifted, 0)], 0.0), axis=0)
+            r = np.minimum(n, s_cut + 1) - 1                       # last kept s below n
+            m = n[:, None] + q_units[None, :]                     # (n, q) inventory after the order
+            cont = np.where(r[:, None] >= 0, A[np.maximum(r, 0)[:, None], np.minimum(m, top)], 0.0)
+            tailp = np.where(n <= s_cut, ge[n], 0.0)              # P(D >= n): sales = n, nothing left
+            cont = cont + tailp[:, None] * Vn[np.minimum(q_units, top)][None, :]
+            M = np.where(feasible & (m <= top), cont - fee, -np.inf)
+            q = np.argmax(M, axis=1)
+            # immediate reward: E[min(D, n)] = sum_{x=1..n} P(D >= x), and E[end] = n - E[s]
+            Es = np.concatenate([[0.0], np.cumsum(ge[1:])])
+            R =((sku.prices[j] - sku.c + sku.pi_L * sku.p_ref) * Es - b * (n - Es)
+                 - sku.pi_L * sku.p_ref * sku.mean(t, j))
+            vals[j] = (R + M[n, q], q)
+        newV = np.full((top + 1, H), -np.inf)
+        pj = np.zeros((top + 1, H), dtype=np.int64)
+        pq = np.zeros((top + 1, H), dtype=np.int64)
+        for k, hk in enumerate(held):
+            cands = [hk] if sku.hold and not sku.saturday[t] else list(sku.allowed)
+            for j in cands:
+                v, q = vals[j]
+                better = v > newV[:, k]
+                newV[:, k] = np.where(better, v, newV[:, k])
+                pj[:, k], pq[:, k] = np.where(better, j, pj[:, k]), np.where(better, q, pq[:, k])
+        V = newV
+        P_idx[t - sku.t0], Q_idx[t - sku.t0] = pj.ravel(), pq.ravel()
+    keys = {}
+    for nn in range(top + 1):
+        for k, hk in enumerate(held):
+            row = [nn] + ([hk] if sku.hold else [])
+            keys[np.asarray(row, dtype=np.int64).tobytes()] = nn * H + k
+    k0 = held.index(sku.prev) if sku.hold else 0
+    return Plan(sku, float(V[sku.on_hand[0], k0]), int(cap_plan), (top + 1) * H, keys, P_idx, Q_idx,
+                _layout(sku))
+
+
+def work(sku, cap_plan, s_cut, limit):
+    """Pairs times order choices of the general path: the cost of one price-day of backward induction."""
+    X = enumerate_states(sku, cap_plan, s_cut, limit)
+    px, _ = _pairs(sku, X, s_cut)
+    return len(px) * (int(_qmax(sku, X, cap_plan).max()) + 1), len(X)
+
+
+def plan(sku, *, budget=BUDGET, tail=TAIL):
+    """The oracle's planner: the exact DP of the SKU's MDP when its work fits `budget`, else the exact
+    DP restricted to the largest planning capacity cap_plan whose work does. cap_plan is searched
+    upward from one case (doubling, then bisection), so no enumeration much larger than the budget is
+    ever attempted; if even one case does not fit, the planner keeps one case. Returns the solved Plan."""
+    if sku.S == 0 and sku.L == 1:
+        return solve(sku, tail=tail)
+    ip0 = sum(sku.on_hand) + sum(sku.pipeline)
+    s_cut = _s_cut(sku, tail, int(max(sku.cap, ip0)))
+
+    def fits(cp):
+        try:
+            w, _ = work(sku, cp, min(s_cut, int(max(cp, ip0))), max(1, budget // 4))
+        except TooBig:
+            return False
+        return w <= budget
+
+    lo, hi = None, sku.pack
+    while hi < sku.cap and fits(hi):
+        lo, hi = hi, 2 * hi
+    if hi >= sku.cap and fits(sku.cap):
+        return solve(sku, tail=tail)
+    if lo is None:
+        return solve(sku, cap_plan=sku.pack, tail=tail)
+    hi = min(hi, sku.cap)
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        lo, hi = (mid, hi) if fits(mid) else (lo, mid)
+    return solve(sku, cap_plan=lo, tail=tail)
+
+
+class Oracle:
+    """The model-oracle's play (protocol 4.5). On the first morning it plans every SKU from
+    privileged("model"); each morning after, it looks up the plan at the observed state. A state the
+    enumeration did not reach (only a sales outcome below TAIL leads there) is re-planned from that day."""
+
+    def __init__(self, action_space, *, list_only, budget=BUDGET, tail=TAIL):
+        self.q_max = int(action_space["order"].nvec[0]) - 1
+        self.list_only, self.budget, self.tail = list_only, budget, tail
+        self.plans, self.first, self.t, self.replans = None, None, 0, 0
+
+    def _plan(self, sku):
+        return plan(sku, budget=self.budget, tail=self.tail) if self.budget else solve(sku, tail=self.tail)
+
+    def act(self, obs, privileged):
+        if self.plans is None:
+            priv = privileged()
+            assert priv["t"] == 0, "the oracle plans from the morning of day 0"
+            self.plans = [self._plan(s) for s in skus(obs, priv, q_max=self.q_max, list_only=self.list_only)]
+            self.first = list(self.plans)
+        price, order = [], []
+        for i, p in enumerate(self.plans):
+            a = p.act(self.t, *state(obs, i, p.sku.L, p.sku.S))
+            if a is None:
+                priv = privileged()
+                assert priv["t"] == self.t
+                p = self.plans[i] = self._plan(skus(obs, priv, q_max=self.q_max, list_only=self.list_only)[i])
+                self.replans += 1
+                a = p.act(self.t, *state(obs, i, p.sku.L, p.sku.S))
+            price.append(a[0])
+            order.append(a[1])
+        self.t += 1
+        return {"price": np.array(price, dtype=np.int64), "order": np.array(order, dtype=np.int64)}
+
+    def report(self):
+        """What the planner did: its own expected profit at day 0 (exact for the policy it plays, up to
+        TAIL), and per SKU the capacity, the planning capacity and the states enumerated."""
+        return {"expected_profit": float(sum(p.value0 for p in self.first)), "replans": self.replans,
+                "restricted_skus": int(sum(p.cap_plan < p.sku.cap for p in self.first)),
+                "skus": [{"cap": p.sku.cap, "cap_plan": p.cap_plan, "states": p.states, "value0": p.value0}
+                         for p in self.first]}
