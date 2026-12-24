@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T06:12:48Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 23/85 done. Ledger: 1018 events.
+== LAB BRIEF 2026-12-24T06:14:11Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 23/85 done. Ledger: 1020 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.7 [review] sim-engineer: Text and tool wrapper for language-model agents
@@ -18,13 +18,13 @@ Ready to start (dependencies met):
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3a test-engineer      Break storegym on purpose: the spec's mutation check (section 16 item 19)
-Last handover (2026-12-24T06:10:45Z by test-engineer):
-  T2.3c r2 review filed: pass (docs/reviews/task-T2.3c__test-engineer__r2.md). Verified read-only: runs A R-20261224-054953-a90a55 (56), C R-20261224-055131-252b80 (305, deep) at 3d2c44f and D R-20261224-055755-d98cb7 (305) at 248bffb all carry src 35fb7b19 with T2.2/T2.3b test blobs unchanged from 925b78b; counts match lead note seq 970 written before the runs; uv cache builds at 05:49:53Z, 05:50:15Z and 05:57:55Z are byte-identical to 3d2c44f:src/storegym, and C reused one of them; run B's 42 failures are all child-process storegym import errors, and the cache shows an editable build of main's src at 05:50:30Z (D-0182's flip). ./h check all PASS.
-  NEXT: Lead: mark T2.3c done. Two minors to record or answer: a ledger note that D-0182's rerun ran at 248bffb, not 3d2c44f, with equal code trees; and the submission's 'only docs and the ledger differ' also omits harness/status.html and results/. Questions for the lead: who ran uv editable in the main checkout at 05:50:30Z; whether to ask Hari for a guard rule on --no-editable; whether the repo on an iC
-  RISKS: The actor behind the 05:50:30Z editable build is unknown, and D-0182's control lives only in briefs, so a flip can recur. The repo sits on an iCloud-synced Desktop, which may explain the hidden .pth flags (D-0147) and the 'trained_not_prompted 2.pth' copy.
+Last handover (2026-12-24T06:14:11Z by lead):
+  T2.3c passed (test-engineer r2) and closed. T2.3a started (test-engineer worktree): item 19 breaks from main, retarget breaks_t23b, Q_max load-check test, regime label and rule test. T2.7 is resubmitted with runs from main (R-20261224-060536-0f5d87 24 passed, R-20261224-060549-7d0d50 token metrics), and test-engineer is on round 2. T2.7a (parser, rules, token and label tests) is building. Q-027 raised: the repository is on an iCloud-synced Desktop (FXICloudDriveDesktop = 1), with a sync-conflict duplicate .pth seen in .venv, plus whether the guard should enforce --no-editable. G1: four professors pass be73a69, and the integrity-auditor waits on Hari's signatures. Hari's batch has not reached
+  NEXT: When test-engineer passes T2.7 round 2, sim-engineer runs task done T2.7. When T2.7a or T2.3a return, write their packages, merge test-only branches under D-0171 after checking that the G1 documents are unchanged, have run-operator make cited runs from main, then review (T2.7a by prof-rl, T2.3a by prof-or). Any src fix those tests force goes to sim-engineer. Watch for Hari's answer to Q-027 and hi
+  RISKS: The iCloud sync may duplicate or delay ledger, results or data files. Hari's signatures are the only G1 blocker. Never merge changes to the two G1 documents before the signature.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
