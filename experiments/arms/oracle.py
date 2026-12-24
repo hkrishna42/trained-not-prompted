@@ -1,9 +1,10 @@
 """`oracle` (protocol 4.5, env_spec 14.4): the model-oracle, a reference policy, not a bound.
 
 It knows every true parameter of the world, the day and the horizon through privileged("model"), and
-not the shocks. On the morning of day 0 it solves, for each SKU, the finite-horizon DP of that SKU's
-MDP at the true demand distribution (experiments/refdp.plan), within a work budget that may restrict
-the inventory position it will order up to; then it plays that plan. Prices follow the run's regime
+not the shocks. On the morning of day 0 it plans each SKU with experiments/refdp.choose: the exact
+finite-horizon DP of that SKU's MDP at the true demand distribution where it fits a work budget, else
+the best, on demand drawn from the true model, of that DP restricted in the inventory position it may
+order up to and simpler candidate plans (D-0231, D-0235); then it plays those plans. Prices follow the run's regime
 (env_spec 6, P47): under the constrained regime it plans within the rule, never above list, and a
 non-perishable's price is chosen only on a Saturday for the week. The argument for what it is and is
 not: docs/T3.3_reference_bounds.md.

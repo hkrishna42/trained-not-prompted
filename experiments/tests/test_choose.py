@@ -121,3 +121,27 @@ def test_choose_is_deterministic_and_reads_no_episode():
     sku = sku_of(world, 0)
     a, b = refdp.choose(sku, (0, 0), budget=20_000), refdp.choose(sku, (0, 0), budget=20_000)
     assert (a.method, a.value) == (b.method, b.value)
+
+
+def test_at_a_long_lead_time_the_choice_is_no_worse_than_a_plain_base_stock_rule():
+    """At L = 5 a plan that thinks today's order lands tomorrow leaves a fast seller short (the lead's
+    review of 92dc11e). The plan choose() picks must earn at least what an order-up-to rule on the
+    inventory position at list earns, its level tuned on separate paths. The rule is written here, apart
+    from refdp's own candidates."""
+    world = fast_seller(t=60, mean=20.0, shelf=8, pack=24, lead=5)
+    sku = sku_of(world, 0)
+    best = refdp.choose(sku, (0, 0), budget=20_000)
+    mean = np.mean([sku.mean(t, 5) for t in range(sku.T)])
+
+    def rule(level):
+        def act(t, X):
+            ip = X[:, :sku.S + sku.L - 1].sum(axis=1)                    # S age columns, L - 1 pipeline
+            return np.full(len(X), 5), np.ceil(np.maximum(0, level - ip) / sku.pack).astype(np.int64), 0
+        return act
+
+    tune = np.random.default_rng(12).random((200, world["T"]))
+    level = max(((sku.L + d) * mean for d in (0, 1, 2, 3, 5)),
+                key=lambda lv: refdp.simulate(sku, rule(lv), tune)[0].mean())
+    u = np.random.default_rng(13).random((300, world["T"]))
+    d = refdp.simulate(sku, refdp._actor(best), u)[0] - refdp.simulate(sku, rule(level), u)[0]
+    assert d.mean() >= -4 * d.std(ddof=1) / np.sqrt(len(d)), (best.method, d.mean())

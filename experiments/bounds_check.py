@@ -16,7 +16,9 @@ Sections (docs/T3.3_reference_bounds.md, section 6):
   monte_carlo  the exact DP's, the oracle's and naive's predicted values against their mean profit;
                no policy above the bound on any seed; E[bound] >= V*
   quality      protocol 4.5: oracle and oracle-list against exact DP at T = 180, the pricing share
-  full_size    the three arms at N = 50, T = 180, both regimes: CPU time, restriction, no clip, bound
+  full_size    the three arms at N = 50, T = 180, both regimes: CPU time, restriction, no clip, bound;
+               the oracle against naive SKU by SKU, seeds 0 to 3
+  lead_time    the oracle against naive SKU by SKU at d_L = +2, +4, +6, seed 0 (descriptive)
 
 Writes under $HARNESS_RUN_DIR (it refuses to run without one):
   result.json   {"metrics": {...}}: counts, pass flags and summaries
@@ -386,19 +388,46 @@ def sec_full_size(out):
     m["restricted_free_seed0"] = rows
     m["restricted_value_gain_5x_max_share"] = max((r["value_5x"] - r["value"]) / max(1.0, abs(r["value"]))
                                                   for r in rows) if rows else 0.0
-    for d_l in (2, 6):                                                  # descriptive: the lead-time family
-        rec, rep, sec = play(full_size_world("free", ("d_L", d_l)), 0, "oracle")
-        m[f"oracle_d_L_plus_{d_l}"] = {"cpu_seconds": sec, "J": float(rec["reward"].sum()),
-                                       "restricted_skus": rep["restricted_skus"], "replans": rep["replans"]}
-        out.append({"section": "full_size", "shift": ["d_L", d_l], **m[f"oracle_d_L_plus_{d_l}"]})
     return {"full_size": m, "full_size_pass": bool(ok)}
+
+
+def _by_method(rows):
+    by = {}
+    for row in rows:
+        b = by.setdefault(row["method"].rsplit("-", 1)[0] if row["method"][-1].isdigit() else row["method"],
+                          {"skus": 0, "naive_above_oracle": 0, "J_oracle": 0.0, "J_naive": 0.0})
+        b["skus"] += 1
+        b["naive_above_oracle"] += row["J_naive"] > row["J_oracle"]
+        b["J_oracle"] += row["J_oracle"]
+        b["J_naive"] += row["J_naive"]
+    return by
+
+
+def sec_lead_time(out):
+    """The lead-time family (protocol 8.1, d_L = +2, +4, +6 on the full-size world, seed 0): the oracle
+    and protocol 4.5's naive, SKU by SKU, beside each SKU's method; descriptive, no threshold (the lead's
+    review of 92dc11e: the oracle is the normaliser at every shifted level, protocol 8.4)."""
+    m = {}
+    for d_l in (2, 4, 6):
+        world = full_size_world("free", ("d_L", d_l))
+        rec, rep, sec = play(world, 0, "oracle")
+        nrec = K.rollout(K.env_for(world), K.naive_policy(q_max=world["q_max"]), 0, world["T"]).record
+        o, nv = sku_profit(rec), sku_profit(nrec)
+        rows = [{"sku": i, "method": s["method"], "J_oracle": float(o[i]), "J_naive": float(nv[i]),
+                 "value": s["value"], "se": s["se"]} for i, s in enumerate(rep["skus"])]
+        out.extend({"section": "lead_time", "d_L": d_l, **row} for row in rows)
+        m[f"d_L_plus_{d_l}"] = {"cpu_seconds": sec, "J_oracle": float(o.sum()), "J_naive": float(nv.sum()),
+                                "expected_profit": rep["expected_profit"], "expected_profit_se": rep["expected_profit_se"],
+                                "restricted_skus": rep["restricted_skus"], "replans": rep["replans"],
+                                "price_clips": int(rec["price_clipped"].sum()), "by_method": _by_method(rows)}
+    return {"lead_time": m, "lead_time_pass": bool(all(v["price_clips"] == 0 for v in m.values()))}
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--quick", action="store_true", help="fewer seeds and sections, for a smoke run")
     p.add_argument("--sections", nargs="+", default=["expectimax", "sequences", "hindsight", "monte_carlo",
-                                                     "quality", "full_size"])
+                                                     "quality", "full_size", "lead_time"])
     a = p.parse_args(argv)
     run_dir = os.environ.get("HARNESS_RUN_DIR")
     if not run_dir:

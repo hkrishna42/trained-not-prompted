@@ -401,14 +401,27 @@ PATHS = 200                    # model-drawn demand paths for choosing a plan, a
 DRAWS = 20261225               # seed of those draws, with the SKU's position and day: no episode's shocks enter
 
 
+def _mean_at_list(sku):
+    return float(np.mean([sku.mean(t, LIST) for t in range(sku.t0, sku.T)]))
+
+
+def lead_demand(sku):
+    """(T - t0,) mean demand at list over days t .. t+L-2 (to day T-1), the days the stock now on hand
+    and in the pipeline must cover before an order placed on day t arrives. Zero at L = 1."""
+    m = np.array([sku.mean(t, LIST) for t in range(sku.t0, sku.T)])
+    return np.array([m[k:k + sku.L - 1].sum() for k in range(len(m))])
+
+
 def age_blind(sku, days, tail=TAIL):
-    """A candidate plan for a SKU the budget restricts: its ages ignored and its pipeline folded into
-    stock, so a non-perishable at L = 1 whose stock is the inventory position, never ordered above
-    (L - 1 + days) days of mean demand at list. _solve_line solves that exactly. It is a policy for the
-    SKU, not a model of it: the SKU's true dynamics (write-offs, lead time) judge it in `simulate`."""
-    mean = float(np.mean([sku.mean(t, 5) for t in range(sku.t0, sku.T)]))
-    limit = int(min(sku.cap, max(sku.pack, np.ceil((sku.L - 1 + days) * mean))))
-    twin = replace(sku, S=0, L=1, on_hand=(sum(sku.on_hand) + sum(sku.pipeline),), pipeline=())
+    """A candidate plan for a SKU the budget restricts (D-0231; for L > 1, D-0235): its ages ignored, so
+    a non-perishable at L = 1 whose stock is the projected inventory position (on hand plus pipeline,
+    less the mean demand at list before today's order lands, `lead_demand`), never ordered above `days`
+    days of mean demand at list. _solve_line solves that exactly. It is a policy for the SKU, not a model
+    of it: the SKU's true dynamics (write-offs, the true lead time) judge it in `simulate`."""
+    limit = int(min(sku.cap, max(sku.pack, np.ceil(days * _mean_at_list(sku)))))
+    ip = sum(sku.on_hand) + sum(sku.pipeline)
+    start = max(0, ip - round(lead_demand(sku)[0]))
+    twin = replace(sku, S=0, L=1, on_hand=(start,), pipeline=())
     return solve(twin, cap_plan=limit, tail=tail)
 
 
@@ -416,16 +429,28 @@ def age_blind(sku, days, tail=TAIL):
 class Choice:
     """The plan the oracle plays for one SKU, how it reads the state, and what its value is."""
     sku: object       # the true SKU
-    plan: Plan
-    blind: bool       # the plan is age-blind: it reads the inventory position, not ages and pipeline
-    method: str       # "exact", "restricted" or "age-blind-<days>"
+    plan: object      # a Plan, or None for a base-stock rule
+    blind: bool       # the plan is age-blind: it reads the projected inventory position
+    method: str       # "exact", "restricted", "age-blind-<days>" or "base-stock-<days>"
     value: float      # expected profit from day t0: exact for exact and restricted, else estimated
     se: float         # standard error of `value` (0 when exact)
+    level: float = 0.0  # a base-stock rule's order-up-to inventory position, units
+    ahead: object = None  # lead_demand(sku), for an age-blind plan
 
     def act(self, t, on_hand, pipeline, held):
+        sku = self.sku
+        if self.method == "exact" or self.method == "restricted":
+            return self.plan.act(t, on_hand, pipeline, held)
+        ip = sum(on_hand) + sum(pipeline)
+        room = min(sku.q_max, max(0, sku.cap - ip) // sku.pack)
         if self.blind:
-            return self.plan.act(t, (sum(on_hand) + sum(pipeline),), (), held)
-        return self.plan.act(t, on_hand, pipeline, held)
+            if self.ahead is None:
+                self.ahead = lead_demand(sku)
+            proj = max(0, ip - round(self.ahead[t - sku.t0]))
+            a = self.plan.act(t, (proj,), (), held)
+            return None if a is None else (a[0], min(a[1], room))
+        j = held if sku.hold and not sku.saturday[t] else LIST          # base-stock: list price
+        return j, min(room, int(np.ceil(max(0.0, self.level - ip) / sku.pack)))
 
 
 def _actor(choice):
@@ -479,9 +504,13 @@ def choose(sku, key, *, budget=BUDGET, tail=TAIL):
     cands = [Choice(sku, p, False, "restricted", p.value0, 0.0)]
     cands += [Choice(sku, age_blind(sku, d, tail), True, f"age-blind-{d}", float("nan"), float("nan"))
               for d in CANDIDATE_DAYS]
+    if sku.L > 1:                                                       # D-0235: base-stock rules at list
+        mean = _mean_at_list(sku)
+        cands += [Choice(sku, None, False, f"base-stock-{d}", float("nan"), float("nan"), (sku.L - 1 + d) * mean)
+                  for d in CANDIDATE_DAYS]
     means = [simulate(sku, _actor(c), pick)[0].mean() for c in cands]
     best = cands[int(np.argmax(means))]
-    if best.blind:
+    if best.method != "restricted":
         v, _ = simulate(sku, _actor(best), value)
         best.value, best.se = float(v.mean()), float(v.std(ddof=1) / np.sqrt(PATHS))
     return best
@@ -531,14 +560,18 @@ class Oracle:
 
     def report(self):
         """What the planner did. expected_profit is the sum of the SKUs' values at day 0: exact for SKUs
-        planned exactly or restricted (up to TAIL), estimated for age-blind ones, whose standard errors
-        give expected_profit_se. Per SKU: the method, the capacity, the planning capacity (the stock
-        limit of an age-blind plan), the states, the value and its standard error."""
+        planned exactly or restricted (up to TAIL), estimated for age-blind and base-stock ones, whose
+        standard errors give expected_profit_se. Per SKU: the method, the capacity, the planning capacity
+        (the stock limit of an age-blind plan, the level of a base-stock rule), the states, the value and
+        its standard error."""
         return {"expected_profit": float(sum(c.value for c in self.first)),
                 "expected_profit_se": float(np.sqrt(sum(c.se ** 2 for c in self.first))),
                 "expected_profit_exact": bool(all(c.se == 0.0 for c in self.first)),
                 "replans": self.replans,
                 "restricted_skus": int(sum(c.method != "exact" for c in self.first)),
                 "age_blind_skus": int(sum(c.blind for c in self.first)),
-                "skus": [{"method": c.method, "cap": c.sku.cap, "cap_plan": c.plan.cap_plan, "states": c.plan.states,
-                          "value": c.value, "se": c.se} for c in self.first]}
+                "base_stock_skus": int(sum(c.method.startswith("base") for c in self.first)),
+                "skus": [{"method": c.method, "cap": c.sku.cap,
+                          "cap_plan": c.plan.cap_plan if c.plan else int(np.ceil(c.level)),
+                          "states": c.plan.states if c.plan else 0, "value": c.value, "se": c.se}
+                         for c in self.first]}
