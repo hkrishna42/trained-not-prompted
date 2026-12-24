@@ -3,20 +3,31 @@ name = "trained-not-prompted"
 version = "0.0.0"
 description = "Store simulator and experiments for 'Trained, Not Prompted' (working title)"
 requires-python = "==3.12.*"
-# Direct dependencies are pinned exactly (==); uv.lock pins every transitive one with hashes (D-0003).
-dependencies = []
+# Direct dependencies are pinned exactly (==); uv.lock pins every transitive one with hashes (D-0003, D-0132).
+dependencies = [
+    "gymnasium==1.4.0",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+]
 
 [dependency-groups]
 dev = [
+    "hypothesis==6.177.3",
     "pytest==9.2.0",
     "ruff==0.17.8",
 ]
 
+[build-system]
+requires = ["uv_build==0.11.12"]
+build-backend = "uv_build"
+
 [tool.uv]
-# No package directory yet: the simulator's name is Hari's decision H8. Switch to a packaged
-# project (build-system + src/<name>/) when that name is fixed.
-package = false
 required-version = ">=0.11"
+
+[tool.uv.build-backend]
+# The distribution keeps the repository's name; the import name is the simulator's working name
+# (D-0012, Q-021 open; D-0132).
+module-name = "storegym"
 
 [tool.ruff]
 # The harness (./h runs it on the system python3) and vendored skills are protected: nobody here may
