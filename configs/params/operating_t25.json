@@ -1,10 +1,18 @@
 {
  "file": "storegym parameter file: every parameter of env_spec section 15 with its label; the operating parameters (15.3) as sourced by T2.5",
  "task": "T2.5",
- "status": "draft against the G1-candidate spec (D-0105). DATA values come from T2.4; all values freeze at G2 (D-0036). Not loadable until T2.4 fills the DATA rows",
+ "status": "draft against env_spec 1.1 and protocol v1.5.5 (T1.10; T2.5 round 2). DATA values come from T2.4; all values freeze at G2 (D-0036). Not loadable until T2.4 fills the DATA rows",
  "spec": {
   "path": "docs/env_spec.md",
-  "sha256": "2626e6214ade47c57e071f8cca0494800f41f3de46c6cd51abf4ed09f1ed795d"
+  "version": "1.1",
+  "commit": "6f3d3e4",
+  "sha256": "78ca6b9923c05a4e52ceed329d3ee0cc3eb7f6d57b8fb9b2eec4ac197313e095"
+ },
+ "protocol": {
+  "path": "docs/RESEARCH_PROTOCOL.md",
+  "version": "v1.5.5",
+  "commit": "6f3d3e4",
+  "sha256": "99fbc5d6779d16f02d0d5188673387171de6115ac809d431324623296e63e943"
  },
  "classification_band": {
   "parameter": "P30",
@@ -20,7 +28,7 @@
    0.35
   ]
  },
- "conventions": "label, spec_default and spec_range are copied verbatim from env_spec section 15 and checked by scripts/check_param_file.py. default and range restate them as numbers for the 15.3 rows only. cited is null unless a decision relabels the parameter CITED. evidence lists verified refs (./h ref) with the locator of each number; bearing says how it relates to the G1 value. Arithmetic is marked as such.",
+ "conventions": "label, spec_default and spec_range are copied verbatim from env_spec section 15 and checked by scripts/check_param_file.py. default and range restate them as numbers for the 15.3 rows only; the check compares those numbers with the spec text (prof-or T2.5 r1 m1). P27 keeps its formula. cited is null unless a decision relabels the parameter CITED; then it lists each ref, its locator, the classes it covers and the decision. evidence lists verified refs (./h ref) with the locator of each number; bearing says how it relates to the value, and bears_on_value is true only where the source reports the same quantity for the same kind of item as a measured or operating value (not a target, a design level in a simulation, a bound, an all-cause loss, or a different statistic such as a median standing for a minimum) (m2). transfer_study quotes protocol 13.1's table 'Where each assumption range is used' (protocol 10.10; D-0113). Arithmetic is marked as such.",
  "parameters": [
   {
    "id": "P10",
@@ -326,19 +334,36 @@
      "ref": "census2026artsgmper",
      "locator": "sheet 1, rows 16 and 34, years 2011-2016",
      "states": "store-wide gross margin as percent of sales: grocery stores (NAICS 4451) 27.7, 27.2, 26.9, 26.6, 26.9, 26.9; warehouse clubs and supercenters (452311) 22.8, 21.4, 22.5, 23.5, 24.0, 24.0",
-     "bearing": "consistent: both lie inside the union of the two bands; store-wide, all departments, so it cannot split the classes"
+     "bearing": "consistent: both lie inside the union of the two bands; store-wide, all departments, so it cannot split the classes",
+     "bears_on_value": false
     },
     {
      "ref": "agmrc2024margins",
      "locator": "p. 1, Figure 1; p. 2",
      "states": "suggested department targets: grocery 25, frozen 30, dairy 30, produce 40-45, meat 28-30, deli 40, bakery 55; rural-store recommendations grocery and general merchandise 24, meat 27, produce 34, dairy 25, blended 25.96",
-     "bearing": "consistent: fresh departments 25-55 fall in the perishable band except bakery; grocery and frozen 24-30 fall in the non-perishable band. Targets for small rural stores, not measurements"
+     "bearing": "consistent: fresh departments 25-55 fall in the perishable band except bakery; grocery and frozen 24-30 fall in the non-perishable band. Targets for small rural stores, not measurements",
+     "bears_on_value": false
     },
     {
      "ref": "southeastresearch2018autaugaville",
      "locator": "PDF p. 9 (printed p. 8); PDF p. 18 (printed p. 17)",
      "states": "the same four recommended margins and the 25.96 blend; most stores target 24-25 percent",
-     "bearing": "primary of the second AgMRC list; one proposed rural store"
+     "bearing": "primary of the second AgMRC list; one proposed rural store",
+     "bears_on_value": false
+    },
+    {
+     "ref": "walmart2017ars",
+     "locator": "Five-Year Financial Summary, row 'Gross profit margin'; MD&A, Consolidated Results of Operations, row 'Gross profit rate'",
+     "states": "the M5 retailer's consolidated gross profit rate, fiscal years ended 31 January: 2017 24.9, 2016 24.6, 2015 24.3, 2014 24.3, 2013 24.3 percent of net sales; no Walmart U.S. segment level is published",
+     "bearing": "consistent: inside the union of the two bands; consolidated (all segments, all departments), so it cannot split the classes. Joins protocol 13.5's margin set (D-0123)",
+     "bears_on_value": false
+    },
+    {
+     "ref": "walmart2016ars",
+     "locator": "Five-Year Financial Summary, row 'Gross profit margin'",
+     "states": "fiscal year ended 31 January 2012: 24.5 percent (consolidated)",
+     "bearing": "as walmart2017ars, for FY2012 (D-0123)",
+     "bears_on_value": false
     }
    ],
    "classification_band": {
@@ -346,12 +371,15 @@
     "decision": "D-0107",
     "ledger_seq": 569
    },
-   "transfer_study": "Unit-cost envelope (protocol 8.2) for edge SKUs: moving a band edge across this range moves the book cost (1 - g) by a ratio between 9/11 and 17/15 (arithmetic on the range), inside the unit-cost grid's outermost levels 0.7 and 10/7. For data and weak SKUs the cost follows b_hat, whose uncertainty is T2.4's.",
+   "transfer_study": "Protocol 13.1: the unit-cost family's envelope (8.2), for the cost half only: moving a band edge also moves the edge SKUs' elasticity (env_spec 5.2, M-L1 iii), which no run does. The band itself is never varied (3.5, 12)",
    "decisions": [
     "D-0107",
-    "D-0108"
+    "D-0108",
+    "D-0113",
+    "D-0117",
+    "D-0123"
    ],
-   "notes": "Fixed before T2.4 reads any M5 sales (env_spec 5.2 step 0). Any later change is a protocol 12 deviation. D-0108 P3 proposes reporting the simulated store's book margin beside the Census figures."
+   "notes": "Fixed before T2.4 reads any M5 sales (env_spec 5.2 step 0); any later change is a protocol 12 deviation. The envelope mapping covers the cost half only (prof-or m4; protocol 13.1): moving a band edge in a real store moves cost and elasticity together, with correct books, while the unit-cost family moves true cost only, behind wrong books. The store's margin realism check is protocol 13.5's RGM (D-0117), whose set now includes the M5 retailer's own consolidated rate (D-0123); its bounds stay 0.214 and 0.277."
   },
   {
    "id": "P27",
@@ -365,15 +393,16 @@
    "default": {
     "inelastic_edge_and_wrong_sign": "1/g_hi",
     "elastic_edge": "1/g_lo",
-    "weak": "the in-band point estimate"
+    "weak": "the point estimate"
    },
    "range": {
     "follows": "P30's range"
    },
    "evidence": [],
-   "transfer_study": "Varied through P30's range and the elasticity shift family (P50, protocol 8.1).",
+   "transfer_study": "Protocol 13.1: follows P30; the elasticity family (8.1) moves every SKU's elasticity",
    "decisions": [
-    "D-0107"
+    "D-0107",
+    "D-0113"
    ],
    "notes": "Derived from P30 by env_spec 5.2; no separate source exists or is needed. Per-SKU values come from T2.4."
   },
@@ -392,11 +421,12 @@
     0.4
    ],
    "evidence": [],
-   "transfer_study": "Sensitivity: protocol S9 runs the range's top, 0.40, as a variant world.",
+   "transfer_study": "Protocol 13.1: S9 at 0.40. Lower end not run",
    "decisions": [
-    "D-0108"
+    "D-0108",
+    "D-0113"
    ],
-   "notes": "No verified source found on 23 Dec 2026; the open hits were vendor blogs, which are not cited. Spoilage is charged separately (env_spec 7), so a rate that includes obsolescence would double-count it. Second-order at these values (env_spec 7.1)."
+   "notes": "No verified source found on 23 Dec 2026; the open hits were vendor blogs, which are not cited. Spoilage is charged separately (env_spec 7), so a rate that includes obsolescence would double-count it. The default 0.25 is the range's midpoint; a rate that excludes obsolescence points to the lower half of 0.10 to 0.40 (prof-or m5), so the default probably sits above where that argument points, on the side that makes holding costlier. S9 runs only the top, 0.40; the lower half is not run (protocol 13.1; D-0060). Second-order at these values (env_spec 7.1)."
   },
   {
    "id": "P32",
@@ -417,12 +447,14 @@
      "ref": "broekmeulen2010instore",
      "locator": "PDF p. 12 (printed p. 10)",
      "states": "relative handling cost per in-store backroom replenishment varied 0 to 0.1 of unit purchase cost; the authors argue 10% of an average EUR 2.5 perishable unit covers the labour of one replenishment",
-     "bearing": "magnitude only: an argued bound in a simulation study, per backroom trip not per order line, in EUR"
+     "bearing": "magnitude only: an argued bound in a simulation study, per backroom trip not per order line, in EUR",
+     "bears_on_value": false
     }
    ],
-   "transfer_study": "Sensitivity: protocol S9 runs the range's top, 1.00, as a variant world.",
+   "transfer_study": "Protocol 13.1: S9 at 1.00. Lower end not run",
    "decisions": [
-    "D-0108"
+    "D-0108",
+    "D-0113"
    ],
    "notes": "No measured order or handling cost per order line was found."
   },
@@ -457,20 +489,23 @@
      "ref": "vandonselaar2007ordering",
      "locator": "Table 3 (printed p. 35)",
      "states": "dry grocery, one Dutch chain: case pack size mean 11.86, SD 6.06, median 12, min 1, max 90",
-     "bearing": "the median is in the grid; the observed maximum exceeds the grid's top and its range"
+     "bearing": "the median is in the grid; the observed maximum exceeds the grid's top and its range",
+     "bears_on_value": true
     },
     {
      "ref": "broekmeulen2019quantifying",
      "locator": "Table 1 (p. 267)",
      "states": "DC-supplied fresh items, three European chains: median case pack 4 (convenience), 4 (fresh meat), 6 (fruits and vegetables), 4 (all)",
-     "bearing": "consistent: the medians are grid values"
+     "bearing": "consistent: the medians are grid values",
+     "bears_on_value": true
     }
    ],
-   "transfer_study": "Sensitivity only; packs are never shifted (env_spec 12).",
+   "transfer_study": "Protocol 13.1: not run: its top caps only the fastest movers' packs",
    "decisions": [
-    "D-0108"
+    "D-0108",
+    "D-0113"
    ],
-   "notes": ""
+   "notes": "The range is not run (protocol 13.1): the grid's top caps only the fastest movers' packs."
   },
   {
    "id": "P34",
@@ -491,14 +526,17 @@
      "ref": "vandonselaar2007ordering",
      "locator": "printed p. 17; Table 3 (printed p. 35)",
      "states": "for a median SKU a case pack represents 1.28 weeks of sales; case pack cover in weeks mean 1.99, median 1.28, min 0.005, max 23.00 (dry grocery, 6 selling days a week)",
-     "bearing": "default below source: 1.28 weeks is about 8 to 9 days (arithmetic at 6 or 7 selling days a week), inside the range"
+     "bearing": "the same quantity, measured: 1.28 weeks is about 8 to 9 days (arithmetic at 6 or 7 selling days a week), inside the range and above the default. Compares directly only if P22 is a per-store rate, as the source's is; D-0121 (T1.10 round 2, for env_spec 1.2) makes it one",
+     "bears_on_value": true
     }
    ],
-   "transfer_study": "Sensitivity only. D-0108 P2 proposes revisiting the default or registering P34 in protocol S9.",
+   "transfer_study": "Protocol 13.1: not run: it moves a pack only above its class's floor (P42)",
    "decisions": [
-    "D-0108"
+    "D-0108",
+    "D-0113",
+    "D-0114"
    ],
-   "notes": "The grid's top of 24 caps packs for fast movers whatever kappa_pack is."
+   "notes": "Under env_spec 1.1 kappa_pack moves a pack only above its class's floor (P42, D-0114); D-0108 P2's single kappa of about 9 days was not adopted (D-0114). The velocity term is 1 when no grid value is at or below kappa_pack x mu_bar (prof-or m3). The grid's top of 24 caps packs for fast movers whatever kappa_pack is."
   },
   {
    "id": "P35",
@@ -528,18 +566,23 @@
      "ref": "broekmeulen2019quantifying",
      "locator": "Table 1 (p. 267)",
      "states": "median store shelf life of DC-supplied fruits and vegetables 7 days (shelf life when the product enters the store)",
-     "bearing": "consistent: at the class's upper end"
+     "bearing": "consistent: at the class's upper end",
+     "bears_on_value": true
     },
     {
      "ref": "buzby2014eib121",
      "locator": "Table 1 (printed p. 12); printed p. 11",
      "states": "US retail-level loss, 2010: fresh fruit 12, fresh vegetables 10, fluid milk 12, meat 4, poultry 4 percent; supermarket losses 2005-2006 averaged 11.4 fresh fruit, 9.7 fresh vegetables, 4.5 fresh meat, poultry and seafood",
-     "bearing": "realism reference for simulated write-offs (D-0108 P4), not a value; loss covers all causes"
+     "bearing": "realism reference for simulated write-offs, not a value: protocol 13.5's spoilage check reads 0.04 to 0.12 from this table (D-0118); loss covers all causes",
+     "bears_on_value": false
     }
    ],
-   "transfer_study": "Shelf-life envelope (protocol 8.2): class-bound ratios between 2/3 and 10/7 (arithmetic on the range), a divisor f_S between 0.7 and 1.5, inside the grid's 1/2 and 2.",
+   "transfer_study": "Protocol 13.1: the shelf-life family's envelope (8.2)",
    "decisions": [
-    "D-0108"
+    "D-0108",
+    "D-0113",
+    "D-0115",
+    "D-0118"
    ],
    "notes": "The source's sample excludes items with 1 to 2 day lives that are not DC-supplied, so it says nothing about the class's lower end."
   },
@@ -571,12 +614,15 @@
      "ref": "broekmeulen2019quantifying",
      "locator": "Table 1 (p. 267)",
      "states": "median store shelf life: fresh meat 9 days, convenience 14 days, all fresh items 8 days",
-     "bearing": "consistent: inside the class"
+     "bearing": "consistent: inside the class",
+     "bears_on_value": true
     }
    ],
-   "transfer_study": "As P35.",
+   "transfer_study": "Protocol 13.1: the shelf-life family's envelope (8.2)",
    "decisions": [
-    "D-0108"
+    "D-0108",
+    "D-0113",
+    "D-0115"
    ],
    "notes": "The upper end of the range (30) sets the age shape (env_spec 4)."
   },
@@ -601,26 +647,54 @@
     ],
     "sum": 1
    },
-   "evidence": [],
-   "transfer_study": "Sensitivity only.",
-   "decisions": [
-    "D-0108"
+   "evidence": [
+    {
+     "ref": "broekmeulen2019quantifying",
+     "locator": "Table 2 (p. 267)",
+     "states": "top-half sellers have 0.60 times the store shelf life of bottom-half sellers (normalised; DC-supplied fresh items, three European chains)",
+     "bearing": "on env_spec 1.1's within-class shelf-life rule (D-0115), which gives 0.59 and 0.58 by the spec's arithmetic; not on the class shares",
+     "bears_on_value": false
+    }
    ],
-   "notes": "M5 items are anonymised, so no source can say which are perishable (L19)."
+   "transfer_study": "Protocol 13.1: not run: a share changes which SKUs are perishable, and with it each SKU's margin band and elasticity source, which are fixed before T2.4 reads M5 sales (env_spec 5.2 step 0). A variant would not be the same calibrated store",
+   "decisions": [
+    "D-0108",
+    "D-0113",
+    "D-0115"
+   ],
+   "notes": "Shares unsourced: M5 items are anonymised, so no source can say which are perishable (L19). Each item's class comes from a hash of item_id; within a perishable class, shelf life falls with the item's sales rate by rank (D-0115). Direction of the remaining bias: env_spec L19. The rank rule depends on mu_bar only through ranks within a class."
   },
   {
    "id": "P38",
    "name": "Book lead time by class, days",
    "section": "15.3",
-   "label": "ASSUMPTION",
-   "spec_default": "Short 1; medium 2; non-perishable 3",
-   "spec_range": "Short 1 to 2; medium 1 to 4; non-perishable 2 to 7",
-   "cited": null,
+   "label": "CITED",
+   "spec_default": "Short 1; medium 1; non-perishable 1",
+   "spec_range": "Short 1 to 2; medium 1 to 4; non-perishable 1 to 7",
+   "cited": [
+    {
+     "ref": "broekmeulen2019quantifying",
+     "locator": "Section 3, p. 266",
+     "classes": [
+      "short",
+      "medium"
+     ],
+     "decision": "D-0124"
+    },
+    {
+     "ref": "vandonselaar2007ordering",
+     "locator": "Section 3.1, printed p. 7",
+     "classes": [
+      "non_perishable"
+     ],
+     "decision": "D-0124"
+    }
+   ],
    "unit": "days",
    "default": {
     "short": 1,
-    "medium": 2,
-    "non_perishable": 3
+    "medium": 1,
+    "non_perishable": 1
    },
    "range": {
     "short": [
@@ -632,7 +706,7 @@
      4
     ],
     "non_perishable": [
-     2,
+     1,
      7
     ]
    },
@@ -641,26 +715,32 @@
      "ref": "broekmeulen2019quantifying",
      "locator": "Section 3, p. 266",
      "states": "the lead time and review period for the 27 stores are equal to 1 day (DC-supplied fresh items whose median store shelf lives are 7 to 14 days)",
-     "bearing": "short default matches; medium default (2) is above the source"
+     "bearing": "the default of every perishable class equals the source's 1 day; the source covers DC-supplied fresh items with median store shelf lives of 7 to 14 days (Table 1)",
+     "bears_on_value": true
     },
     {
      "ref": "vandonselaar2007ordering",
      "locator": "Section 3.1, printed p. 7; printed p. 17",
      "states": "store orders placed in the morning are shelved the same evening; the lead time is one sales day; review periods 0.167, 0.25 and 0.333 weeks (deliveries on 6, 4 or 3 of 6 days)",
-     "bearing": "non-perishable default (3) is above the source; 1 day is outside the G1 range 2 to 7. With 1 to 2 day review, protection spans 2 to 3 sales days, a sim lead time of 1 to 2 with daily review (arithmetic)"
+     "bearing": "the non-perishable default equals the source's one sales day; with review periods of 1 to 2 sales days the source's stores protect over 2 to 3 sales days, against the simulator's 2 (arithmetic; env_spec L20)",
+     "bears_on_value": true
     },
     {
      "ref": "broekmeulen2010instore",
      "locator": "PDF p. 12 (printed p. 10)",
      "states": "the authors state that a review period and lead time of one day are often encountered for perishables at grocery retailers",
-     "bearing": "consistent with the short default; a statement, not a measurement"
+     "bearing": "consistent with 1 day; a statement in a simulation study, not a measurement",
+     "bears_on_value": false
     }
    ],
-   "transfer_study": "Lead-time envelope in days, up only (protocol 8.2): +1 short, +2 medium, +4 non-perishable to the range tops, within the grid's +4.",
+   "transfer_study": "Protocol 13.1: the lead-time family's envelope (8.2). It has no lower end (8.1)",
    "decisions": [
-    "D-0108"
+    "D-0108",
+    "D-0113",
+    "D-0116",
+    "D-0124"
    ],
-   "notes": "Not relabelled CITED: one label per parameter, and the non-perishable value would fall outside its G1 range. D-0108 P1 proposes widening that range to 1 to 7."
+   "notes": "CITED by D-0124 (supersedes D-0108 for this label): the value is the sources' value for every class. What the citation does not cover: both sources are European chains and DC-supplied items only (no direct-store delivery); no verified US source exists. The defaults are not a stand-in for delivery calendars (D-0116; env_spec L20): the nominal protection interval is 2 days. The range is the lead-time family's envelope, not a sensitivity of an assumption; its end over classes is protocol 8.2's."
   },
   {
    "id": "P39",
@@ -677,9 +757,10 @@
     42
    ],
    "evidence": [],
-   "transfer_study": "Sensitivity only; T2.8's capacity check (env_spec 7.1).",
+   "transfer_study": "Protocol 13.1: not run. T2.8's capacity rule may revise the default before G2 (env_spec 7.1); that is a check on the default, not a sensitivity",
    "decisions": [
-    "D-0108"
+    "D-0108",
+    "D-0113"
    ],
    "notes": "Design value; no source sought."
   },
@@ -698,9 +779,10 @@
     4
    ],
    "evidence": [],
-   "transfer_study": "Sensitivity only.",
+   "transfer_study": "Protocol 13.1: not run: it sets capacity only where `n_min` cases exceed `D_cap` days of sales",
    "decisions": [
-    "D-0108"
+    "D-0108",
+    "D-0113"
    ],
    "notes": "Design value; no source sought."
   },
@@ -719,39 +801,60 @@
     7
    ],
    "evidence": [],
-   "transfer_study": "Sensitivity only.",
+   "transfer_study": "Protocol 13.1: not run: it matters only in the first days (env_spec L11)",
    "decisions": [
-    "D-0108"
+    "D-0108",
+    "D-0113"
    ],
    "notes": "Warm start; matters only in the first days (L11)."
   },
   {
    "id": "P42",
-   "name": "pack_min, smallest case for perishables, units (non-perishables: 1)",
+   "name": "pack_min, smallest case by shelf-life class, units (a grid value)",
    "section": "15.3",
    "label": "ASSUMPTION",
-   "spec_default": "4",
-   "spec_range": "1 to 12",
+   "spec_default": "Perishables 4; non-perishables 12",
+   "spec_range": "Perishables 1 to 12; non-perishables 1 to 24",
    "cited": null,
    "unit": "units",
-   "default": 4,
-   "range": [
-    1,
-    12
-   ],
+   "default": {
+    "perishable": 4,
+    "non_perishable": 12
+   },
+   "range": {
+    "perishable": [
+     1,
+     12
+    ],
+    "non_perishable": [
+     1,
+     24
+    ]
+   },
    "evidence": [
     {
      "ref": "broekmeulen2019quantifying",
      "locator": "Table 1 (p. 267)",
      "states": "median case pack of DC-supplied fresh items 4 (all), 6 (fruits and vegetables)",
-     "bearing": "a minimum of 4 equals the source's median, so it sits on the demanding side for slow movers"
+     "bearing": "the perishable floor of 4 equals the source's median fresh case pack; a median is not a minimum, so it sits on the demanding side for slow movers",
+     "bears_on_value": false
+    },
+    {
+     "ref": "vandonselaar2007ordering",
+     "locator": "Table 3 (printed p. 35); printed p. 17",
+     "states": "dry grocery, one Dutch chain: case pack size median 12, mean 11.86, SD 6.06, min 1",
+     "bearing": "the non-perishable floor of 12 equals the source's median; a median is not a minimum (the source's minimum is 1)",
+     "bears_on_value": false
     }
    ],
-   "transfer_study": "Sensitivity: protocol S9 runs the range's top, 12, as a variant world.",
+   "transfer_study": "Protocol 13.1: the perishable value: S9 at 12; T2.5a's 20% rule may revise it before G2 (10.10). The non-perishable value and both lower ends: not run",
    "decisions": [
-    "D-0108"
+    "D-0108",
+    "D-0113",
+    "D-0114",
+    "D-0115"
    ],
-   "notes": "The share check (env_spec 7.1; protocol 10.10) needs each SKU's mean sales from M5 and is outstanding until T2.4."
+   "notes": "By class (D-0114). Neither floor is CITED: each is a median, not a minimum (D-0108). T2.5a reports the share of perishable SKUs that cannot be stocked at a profit at list in the four cells of D-0115 (protocol 10.10); above 20% in the nominal cell, the perishable value is revisited before G2."
   },
   {
    "id": "P43",
@@ -768,11 +871,13 @@
     1
    ],
    "evidence": [],
-   "transfer_study": "Robustness option (protocol 13.1).",
+   "transfer_study": "Protocol 13.1: not run: it is not in the observation, so a variant would hide a change from the arms, which env_spec 12.1 does not allow. FIFO probably understates spoilage and the value of markdowns, and it is the picking rule under which H*'s outdating formula (4.10) is exact, so it probably favours H* over the trained policy, against H2 (env_spec L7; D-0118)",
    "decisions": [
-    "D-0108"
+    "D-0108",
+    "D-0113",
+    "D-0118"
    ],
-   "notes": "Design value."
+   "notes": "Design value. FIFO probably understates spoilage and the value of markdowns, and probably favours H* over the trained policy (env_spec L7; D-0118). The spoilage realism check is protocol 13.5's (D-0118)."
   },
   {
    "id": "P44",
@@ -789,9 +894,10 @@
     0.5
    ],
    "evidence": [],
-   "transfer_study": "Exact re-scoring at the range end (protocol S12).",
+   "transfer_study": "Protocol 13.1: S12 re-scoring at 0.5",
    "decisions": [
-    "D-0108"
+    "D-0108",
+    "D-0113"
    ],
    "notes": "Design value."
   },
@@ -810,9 +916,10 @@
     0.1
    ],
    "evidence": [],
-   "transfer_study": "Sensitivity: protocol S9 runs the range's top, 0.10, as a variant world.",
+   "transfer_study": "Protocol 13.1: S9 at 0.10. Lower end not run",
    "decisions": [
-    "D-0108"
+    "D-0108",
+    "D-0113"
    ],
    "notes": "No verified source found."
   },
@@ -831,9 +938,10 @@
     1.0
    ],
    "evidence": [],
-   "transfer_study": "Exact re-scoring at the range end (protocol S12).",
+   "transfer_study": "Protocol 13.1: S12 re-scoring at 0.5",
    "decisions": [
-    "D-0108"
+    "D-0108",
+    "D-0113"
    ],
    "notes": "Design value."
   },
@@ -852,9 +960,10 @@
     "constrained"
    ],
    "evidence": [],
-   "transfer_study": "Protocol S8.",
+   "transfer_study": "Protocol 13.1: S8",
    "decisions": [
-    "D-0108"
+    "D-0108",
+    "D-0113"
    ],
    "notes": "Design value."
   },
