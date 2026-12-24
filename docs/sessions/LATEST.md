@@ -1,14 +1,14 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T06:59:33Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 24/85 done. Ledger: 1062 events.
+== LAB BRIEF 2026-12-24T07:15:38Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 24/85 done. Ledger: 1072 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.7 [review] sim-engineer: Text and tool wrapper for language-model agents
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
-  T2.3a [in_progress] test-engineer: Break storegym on purpose: the spec's mutation check (section 16 item 19)
+  T2.3a [review] test-engineer: Break storegym on purpose: the spec's mutation check (section 16 item 19)
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
@@ -17,13 +17,13 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T06:59:32Z by sim-engineer):
-  T2.7 reopened and resubmitted (status review). Commit 728b8f9 on branch worktree-agent-a060d202b208213c6 changes src/storegym/text.py only: FENCE reads any info string without a backtick and LF/CR LF/CR line ends (D-0184 (1)); json numbers go through one hook _number, an exact Decimal of any length, which also fixes an exponent of 19+ digits raising InvalidOperation out of parse_reply (D-0184 (3)). Decision D-0185. Verified in scratch from the committed tree: T2.7a files 30 passed, test_text_wrapper 24 passed, tests/sim 359 passed, deep profile 54 passed, ruff clean, scratch probe 25/25, scripts.text_tokens exit 0 with replies parsed back exactly; breaks 68/68 caught with one break anchor mo
-  NEXT: Lead: merge 728b8f9 only after T2.7a's two runs from main are recorded; test-engineer first moves the anchor of break fence-marked-json-refused in tests/sim/breaks_t27a.py (old FENCE text is gone), refixes the expected outcome for HEAD:src 8493afb7, and reviews T2.7; then the cited runs from main (text tests, tests/sim, text_tokens, breaks).
-  RISKS: Unmodified breaks_t27a.py stops with SystemExit until its anchor moves. No test yet pins the long-exponent sibling or the fence cases D-0185 decides. D-0185 refuses tilde, four-backtick and unclosed fences, narrower than full CommonMark; the T4.3 pilot is the check.
+Last handover (2026-12-24T07:14:17Z by test-engineer):
+  T2.3a submitted on branch worktree-agent-af8d1f6d58c098f5e at 4721a82 (test-only; src ff3c6284 untouched). breaks_t23a.py applies item 19's six breaks as 13 variants: all caught, 11 by T2.2's tests, the r break only by T2.3b's loader tests (storegym does not draw r; D-0186). New: test_qmax.py (12 cases, failing first, P07 ceil(cap/pack) <= Q_max) and test_regime_rule.py (2 cases, pass). breaks_t23b.py retargeted to T2.3c's text, 33/33. Kit Q_max raised to 10^9 and T2.7a's Q_max-dependent tests adapted, so a P07 check leaves tests/sim green (D-0187). Verified by registered scratch runs R-20261224-065804-0fde92, -065806-2db5d8, -070126-1aa226, -070409-e35dae; expected outcome of the runs from 
+  NEXT: Lead: merge the branch under D-0171 after checking the G1 documents are unchanged; run-operator makes runs 1 to 3 of T2.3a-expected.md from main with --no-editable and checks them against it; test-engineer resubmits citing them; prof-or reviews. Before sim-engineer's P07 fix, take the seed-dependence question (ledger note, D-0187) to the board.
+  RISKS: A reset-time P07 refusal is seed-dependent and could refuse a sealed campaign's (world, seed). If T2.7's text.py fix merges before the runs, T2.7a's two failures disappear and the counts move as the note says. write-off-a-day-late is caught by one test only.
 Reviews not yet passed:
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
