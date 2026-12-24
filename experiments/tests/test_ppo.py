@@ -418,3 +418,15 @@ def test_agreement_rule_is_welchs_90_percent_interval_inside_delta():
     assert X.flatness([0.0] * 15 + [0.03] * 5)["reading"] == "rising"
     assert X.flatness([0.0] * 15 + [-0.03] * 5)["reading"] == "falling"
     assert X.flatness([0.0] * 15 + [0.02] * 5)["reading"] == "flat"
+
+
+@pytest.mark.parametrize("impl", ["single", "sb3"])
+def test_training_is_deterministic_for_a_seed(impl):
+    """Same seed, same world, same code: the same checkpoints, bit for bit, so a run from main can
+    reproduce a scratch run's numbers (and a different seed gives different weights)."""
+    a, b = trained_checkpoint(impl=impl), trained_checkpoint(impl=impl)
+    assert all(P.same(x, y) for x, y in zip(a, b, strict=True))
+    w = world()
+    fn = P.train if impl == "single" else pytest.importorskip("experiments.ppo.sb3_ref").train_sb3
+    c = fn(views(w), [w], fixed=FIXED, seed=1, rollouts=3, hp=TINY, checkpoints=3)
+    assert not P.same(a[-1]["net"], c[-1]["net"])
