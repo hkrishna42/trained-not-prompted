@@ -1,0 +1,29 @@
+# D-0169: T2.3b: what the tests pin where env_spec 1.3.4 leaves it open: storegym.text.Recorder and the summary's text form (14.2), how the top shock cell is reached and what 'unchanged' is measured against (item 25), and the scope of the D-0148 tests
+
+- Date: 2026-12-24T04:37:00Z
+- Actor: test-engineer
+- Session: S-0001
+- Task: T2.3b
+- Reversible: yes
+- Needs Hari: no
+- Supersedes: n/a
+
+## Context
+
+T2.3b writes failing-first tests for D-0148's six untested readings (test-engineer T2.3 r1 major 1), section 16 item 25 (D-0157) and 14.2's five summary checks (D-0149; protocol 10.10's T2.7 row). The spec does not name the summary's interface or text form, how a test reaches the top shock cell (probability 2^-52 per SKU-day), the k_min draw's timeout, or what the guard's 'every other cell unchanged' is measured against near 1, where floats cannot resolve the inverse CDF.
+
+## Options considered
+
+Summary interface: (a) a pure function of the observation, info and action lists, which cannot tell whether the episode was truncated, so check 4 could not fail; (b) a method of T2.7's full text wrapper, which pins T2.7's reply grammar, which no spec item gives T2.3b; (c) a recorder around the arm view that passes reset and step through and builds the summary. Text form: (a) the implementer's, read back by the implementer's parser, so check 3's 'nothing else' could not fail; (b) a fixed form the test parses. Top cell: (a) search seeds, infeasible; (b) call storegym.env.quantile, an internal no contract names, which skips the episode path where the NaN reward and the capacity overflow arise; (c) replace numpy.random.default_rng, through which D-0148 (2) records storegym draws its shocks, and check through privileged('hindsight') that the shocks are the chosen cells. 'Unchanged' reference: (a) an exact inverse with a tolerance, which no float implementation meets near 1 (at lambda 3, k 2 and a tail of 2^-53 the exact inverse is 78 and scipy's 79; at lambda 1e4, k 0.01 they are 28,778,531 and 29,449,572; scratch computation, not a run); (b) D-0148 (3)'s map before the guard, scipy.stats.nbinom.ppf at q = (U - pi) / (1 - pi).
+
+## Decision
+
+(1) storegym.text.Recorder(view): reset(seed=, options=) and step(action) pass through and keep o_t, the info returned and the action sent; summary_values(counts) gives the values before rounding and summary(counts) the text; both raise RuntimeError until a step returns truncated=True and again after the next reset. counts are exactly protocol 9.4's eight (fallback_days_transport, _timeout, _parse, _refusal, fallback_sku_fields, price_clips, order_clips, notes_truncations) as non-negative ints, else ValueError; the summary prints them as given, the four fallback_days_* summed as fallback_days. The full contract is the docstring of tests/sim/test_text_wrapper.py. (2) The text: one entry per line in 14.2's order, '<field>: <value>' for the six store fields and the five counts, 'S<nn> <field>: <value>' for the SKU fields, SKU by SKU (all five of S01, then S02); money -?D.DD, units D.D, soldout_share D%, price_multiplier D.DD, counts D; blank lines allowed, nothing else. (3) Check 2 plays through a training view, which hands out the reward, so a summary that read it would change; check 5 also replays the episode through a view with no simulator and a made-up reward. (4) Item 25's draws reach the top cell by (c); the k_min draw runs in a child process with a 60 s timeout, start-up included; 'unchanged' is (b); the guarded top cell's value is checked against an exact tail sum, as any inverse whose tail lies within a factor of 4 of the target. (5) The floor is refused at 0.0099, the largest double below 0.01, 1e-3 and 1e-6 and accepted at exactly 0.01, through load_world and StoreEnv. Item 15's parameter-file rule for k_i waits for T2.4's per-SKU format, as D-0148 (9) defers the other per-SKU rules. (6) D-0148 (4)'s family rule is tested in child processes of an official run declaring test or shift, refusal ValueError; every other refusal is a pair, the refused world and one that differs in the named field only and loads. (7) Bool actions are not tested: gymnasium's MultiDiscrete counts them inside the space, D-0148 (5) refuses them, and the spec does not decide.
+
+## Why
+
+Each is the narrowest choice that lets every check fail. (1) Only a recorder knows when truncation happened, which check 4 needs, and it sees only what the view returns, which check 5 needs; T2.7's reply parsing and call loop stay its own. summary_values exists because check 1 compares values before rounding to 1e-6. The counts are passed in because the Q_max set-down and the call-level events happen outside the view. (2) A form the test parses is the only way 'nothing else' can fail; SKU by SKU reads as one block per SKU. (4) The patch is checked, so a change in storegym's draw turns the tests red instead of passing them unexamined. 60 s is far above the two draws (well under a second each in scratch runs on this machine) and below a hang (over 60 s at k 1e-9, R-20261224-033424-0bead1). The scipy reference says exactly what 'unchanged' means for the map storegym ships; that map's agreement with the spec's inverse stays test_demand.py's. (6) Pairs make a refusal for some other reason unable to pass.
+
+## How we would know it was wrong
+
+T2.7 shows a need the Recorder cannot meet without weakening a check (for example a summary built from a log after the process ends); or a summary form the spec allows, and that matters, is refused by (2); or a correct implementation's k_min draw exceeds 60 s on the recorded machine; or storegym changes its quantile engine by decision and the 'unchanged' test then fails at a cell that does not round to 1; or a reviewer shows a fault in one of the six readings, item 25 or the five checks that these tests let through.
