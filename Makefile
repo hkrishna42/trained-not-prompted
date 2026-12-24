@@ -10,8 +10,8 @@ test-harness-pinned: ## the harness self-tests on the Python ./h runs on (3.12.1
 lint:            ## ruff over the whole repo; protected and vendored paths are excluded in pyproject.toml (D-0001)
 	uv run --locked ruff check .
 
-test:            ## every project test folder; pytest exit 5 ("no tests collected") is the only non-zero code let through
-	@uv run --locked pytest -q tests --ignore=tests/harness; s=$$?; [ $$s -eq 5 ] && echo "test: no project tests yet" && exit 0; exit $$s
+test:            ## every project test folder; any non-zero pytest exit fails (the exit-5 mapping went with T2.2's tests, D-0004)
+	@uv run --locked pytest -q tests --ignore=tests/harness
 
 data:            ## T2.1 fills this in: fetch the public data set and verify it against the manifest
 	@echo "data: defined in T2.1" && ./h data verify
