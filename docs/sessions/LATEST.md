@@ -1,26 +1,24 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T01:33:24Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 16/80 done. Ledger: 641 events.
+== LAB BRIEF 2026-12-24T01:37:52Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 17/80 done. Ledger: 650 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [in_progress] test-engineer: Write the simulator tests first, from the spec
-  T2.5 [review] calibration-analyst: Source the operating parameters
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
 Ready to start (dependencies met):
   T2.1 calibration-analyst Acquire M5 and register every file
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T01:33:23Z by protocol-author):
-  T1.10 closed on prof-or's r3 pass (evidence names 7227984). Follow-up minors before the freeze: env_spec 1.3.1 (sha256 74ce1aa6...) and protocol v1.5.8 (sha256 35874cd9...) from 1.3 and v1.5.7 at 7227984. D-0129: 8.2's ranges are closed (five labels sit on an end). D-0130: env_spec section 0, a CITED value's kept range is an assumption, printed as assumed in every generated table. m-j: ledger note and protocol text say D-0125 supersedes D-0120 only in the per-endpoint reading. P38's row and label untouched (D-0124 under review). Response docs/review_responses/T1.10-round3.md. ./h check 16 PASS; scan clean.
-  NEXT: G1 board reviews the T1.10 change set. calibration-analyst marks P38's range as assumed (D-0116) in the T2.5 file and repoints its spec sha to 1.3.1. If prof-or rejects D-0124, protocol-author reverts the P38 rows by a superseding decision.
-  RISKS: P38's CITED label in env_spec still depends on D-0124's review.
+Last handover (2026-12-24T01:37:52Z by calibration-analyst):
+  T2.5 done on prof-or r2 pass. Closing evidence is a ledger note, because task done stores none for a task in review. Follow-up: file re-pinned to env_spec 1.3.1 / protocol v1.5.8 (87ba328); P38's range recorded as an assumption (D-0116, D-0130); P34 evidence not bearing on the value; check tests per-class defaults. Run R-20261224-013619-16fbf0, 0 problems, 14/1/33. Commits 6dcf12d, 2f17fd9. Paper-writer note for minors a and c. ./h check 16 PASS.
+  NEXT: T2.5a after T2.3 and T2.4. If env_spec 15.3 or protocol 13.1 changes again, re-pin the file and rerun param-file-check.
+  RISKS: P38 CITED rests on European DC-supplied sources; no US lead-time or DSD source was searched. The Walmart rate is consolidated and Note 1 is unread. The band-shaped defaults (P30, P35-P37) are not range-checked by this script.
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
-  task:T2.5 prof-or: revise (docs/reviews/task-T2.5__prof-or__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
