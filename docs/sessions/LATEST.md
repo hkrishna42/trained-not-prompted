@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T02:07:34Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 17/81 done. Ledger: 674 events.
+== LAB BRIEF 2026-12-24T02:08:30Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 17/81 done. Ledger: 675 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [review] test-engineer: Write the simulator tests first, from the spec
@@ -17,9 +17,9 @@ Last handover (2026-12-24T02:07:34Z by protocol-author):
   NEXT: test-engineer implements the tests listed per item in docs/review_responses/T2.2-spec-round1.md, including the D-0136 key mapping that changes D-0140's MODEL_KEYS (holding_rate -> holding_cost per SKU; log_base + demand_scale -> log_mean_at_list; add W; exact set). Then prof-or re-reviews T2.2 against env_spec 1.3.2.
   RISKS: Protocol 9.7's 'wrapper's end-of-episode summary' is defined nowhere and may carry profit to the practice arm; not settled here. Event names with E=3 leads may mislead the LLM unless T2.7's rules text says what a mark means. None as the eval reward breaks vectorised evaluation wrappers by design.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
-  task:T2.2 prof-or: revise (docs/reviews/task-T2.2__prof-or__r1.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
+  task:T2.2 prof-or: revise (docs/reviews/task-T2.2__prof-or__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
