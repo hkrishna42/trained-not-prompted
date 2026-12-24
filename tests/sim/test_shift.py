@@ -161,8 +161,8 @@ def test_variant_moves_book_and_true_together(param):
     [{"param": "P31", "value": 0.40}, {"param": "P32", "value": 1.00}],
 ])
 def test_loader_refuses_bad_variants(variants):
-    """12.1: a value outside the parameter's range (P31 0.10-0.40, P32 0-1.00, P42 1-12, P45 0-0.10)
-    or more than one variant in a world."""
+    """12.1: a value outside the parameter's range (P31 0.10-0.40, P32 0-1.00, P45 0-0.10; P42's
+    variant sets the perishable value, range 1-12 in env_spec 1.1) or more than one variant."""
     with pytest.raises(ValueError):
         K.sg().load_world(dict(K.make_world(), variants=variants))
 

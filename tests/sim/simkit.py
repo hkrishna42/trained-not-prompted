@@ -1,7 +1,8 @@
 """Test kit for storegym (T2.2), written from docs/env_spec.md before the simulator exists.
 
-Spec: docs/env_spec.md, sha256 2626e6214ade47c57e071f8cca0494800f41f3de46c6cd51abf4ed09f1ed795d (G1 candidate).
-Protocol: docs/RESEARCH_PROTOCOL.md v1.5.4. Section numbers below are the spec's unless marked "protocol".
+Spec: docs/env_spec.md version 1.2, sha256 0481a0043f972e9010aeaacb70aaac35a71c80fdc84cbc764ea24993e4f82168
+(written against 1.0, sha256 2626e621; 1.1 and 1.2 add section 16 item 23, tested in test_assign.py).
+Protocol: docs/RESEARCH_PROTOCOL.md v1.5.6. Section numbers below are the spec's unless marked "protocol".
 
 Everything here is independent of the simulator: the oracles re-derive each quantity from the spec, so a
 test compares the simulator with the spec, never with itself. The contract the simulator builds to is
@@ -77,6 +78,9 @@ SHIFT_LEVELS = {
     "s_c": [(10 / 7) ** (-1 / 3) - 1, (10 / 7) ** (-2 / 3) - 1, -0.3, (10 / 7) ** (1 / 3) - 1,
             (10 / 7) ** (2 / 3) - 1, 3 / 7],
 }
+# Protocol 8.2 at the G1 values adds lead-time levels +5 and +6 (P38's non-perishable range 1 to 7).
+# Only the random worlds use them, since they size the prehistory to the true lead time.
+EXTENDED_LEVELS = {"d_L": [5, 6]}
 
 
 def sg():
@@ -470,9 +474,10 @@ def worlds(shift=True, costs=True):
         sh = None
         if shift and draw(st.booleans()):
             fac = draw(st.sampled_from(sorted(SHIFT_LEVELS)))
-            sh = {"factor": fac, "value": draw(st.sampled_from(SHIFT_LEVELS[fac]))}
+            sh = {"factor": fac, "value": draw(st.sampled_from(SHIFT_LEVELS[fac] + EXTENDED_LEVELS.get(fac, [])))}
         S_book = draw(st.lists(st.sampled_from([0, 1, 2, 3, 4, 6]), min_size=n, max_size=n))
-        L_book = draw(st.lists(st.integers(1, 4), min_size=n, max_size=n))
+        # P38 ranges in env_spec 1.1: non-perishable 1 to 7; short 1 to 2 and medium 1 to 4 (here 1 to 4)
+        L_book = [draw(st.integers(1, 7 if s == 0 else 4)) for s in S_book]
         L_true = np.asarray(L_book) + (sh["value"] if sh and sh["factor"] == "d_L" else 0)
         S_true = np.asarray(S_book)
         if sh and sh["factor"] == "f_S":

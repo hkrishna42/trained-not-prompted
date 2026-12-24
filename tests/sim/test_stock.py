@@ -89,6 +89,27 @@ def test_soldout_flag_on_a_day_with_no_stock():
         assert r["sales"][t, 0] == 0 and int(r["soldout"][t, 0]) == 1
 
 
+def test_non_perishable_lead_times_one_to_seven_load_and_arrive():
+    """P38 in env_spec 1.1 (D-0116): book lead times 1 to 7 for non-perishables load, and each
+    order arrives after its lead time."""
+    w = K.make_world(n=7, t=12, sku={"shelf_life": [0] * 7, "lead_time": list(range(1, 8))})
+    ep = K.rollout(K.env_for(w), K.random_policy(3), 0, 12)
+    tr = K.full_truth(w)
+    for t in range(12):
+        assert np.array_equal(ep.record["arrivals"][t], K.expected_arrivals(ep, tr, t)), t
+        assert np.array_equal(np.asarray(ep.obs[t]["pipeline"], dtype=float), K.expected_pipeline(ep, tr, t)), t
+
+
+def test_day0_pipeline_at_one_day_lead_times():
+    """Section 8 step 5 at env_spec 1.1's default lead time of 1 day: one prehistory order per SKU,
+    placed on day -1, which arrives in step 1 of day 0, so o_0's pipeline is empty."""
+    w = K.make_world(n=4, t=3, sku={"lead_time": [1] * 4})
+    ep = K.rollout(K.env_for(w), K.const_policy(K.LIST, 0), 0, 3)
+    tr = K.full_truth(w)
+    assert not np.asarray(ep.obs[0]["pipeline"]).any()
+    assert np.array_equal(ep.record["arrivals"][0], [K.initial_order_units(ep.obs[0], tr, i, -1) for i in range(4)])
+
+
 @given(K.worlds(), K.policies(), SEEDS)
 def test_arrivals_follow_the_true_lead_time(world, pol, seed):
     """Item 3: arrivals on day t equal the order placed on day t - L_true, including the initial
