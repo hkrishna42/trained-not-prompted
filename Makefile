@@ -1,6 +1,10 @@
 # Project targets. Agents extend this file as the code appears (T0.3 onward).
 include harness.mk
 
+# storegym is installed non-editable: on this machine the installed .pth files get the hidden flag and
+# Python 3.12 skips them, so an editable install never imports (D-0147). uv rebuilds it on a source edit.
+export UV_NO_EDITABLE := 1
+
 .PHONY: check test lint data reproduce-tier1 paper test-harness-pinned
 check: lint test h-check   ## everything that must pass before a commit is called done
 
