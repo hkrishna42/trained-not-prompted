@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T01:16:48Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 15/80 done. Ledger: 610 events.
+== LAB BRIEF 2026-12-24T01:17:23Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 15/80 done. Ledger: 611 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [in_progress] test-engineer: Write the simulator tests first, from the spec
@@ -19,10 +19,10 @@ Last handover (2026-12-24T01:16:48Z by protocol-author):
   NEXT: prof-or re-reviews T1.10; calibration-analyst copies P22/P34 names into the T2.5 file and closes the gross-profit search by decision before T2.4; T2.6 labels shift levels per class; the lead enforces the new T2.4 ordering.
   RISKS: Commit includes the shared ledger, whose events include test-engineer's D-0119 (its file is left uncommitted for its owner); per-class labels for unit cost depend on how T2.6 reads the P30-to-cost envelope for data and weak SKUs.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
-  task:T1.10 prof-or: revise (docs/reviews/task-T1.10__prof-or__r1.md)
   task:T2.5 prof-or: revise (docs/reviews/task-T2.5__prof-or__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
+  task:T1.10 prof-or: revise (docs/reviews/task-T1.10__prof-or__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
