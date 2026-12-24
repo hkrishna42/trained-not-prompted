@@ -150,19 +150,19 @@ def test_a_trained_arms_counts_come_from_its_input_counts_on_every_days_raw_inpu
     (T, N, d) and passes them with the arm's act.checkpoint to train.input_counts, T3.4's tested
     function; it writes the four counts and act.train_seed. A stand-in for train.py pins the runner's half."""
     calls = []
-    fake = types.ModuleType("experiments.ppo.train")
-    fake.features = lambda obs: np.stack([obs["on_hand"].sum(axis=1), obs["capacity"]], axis=1)
-    fake.input_counts = lambda days, ck: calls.append((days, ck)) or {
+    stand_in = types.ModuleType("experiments.ppo.train")
+    stand_in.features = lambda obs: np.stack([obs["on_hand"].sum(axis=1), obs["capacity"]], axis=1)
+    stand_in.input_counts = lambda days, ck: calls.append((days, ck)) or {
         "held_input_days": 0, "untrained_input_days": 2, "clip_input_days": 3,
         "clip_input_days_by_field": {"on_hand": {"clipped": 4, "input_days": 63}}}
-    monkeypatch.setitem(sys.modules, "experiments.ppo.train", fake)
+    monkeypatch.setitem(sys.modules, "experiments.ppo.train", stand_in)
     arm_file(tmp_path, monkeypatch, arm, FAKE_PPO)
     w = world()
     s = ev.play(arm, w, 0, kind="dev", run_id="R", campaign=None)["summary"]
     (days, ck), = calls
     ep = K.rollout(K.env_for(w), lambda o, t: {"price": np.full(3, 5), "order": np.ones(3, dtype=np.int64)}, 0, 21)
     assert days.shape == (21, 3, 2) and ck == {"names": "the frozen checkpoint"}
-    assert all(np.array_equal(days[t], fake.features(ep.obs[t])) for t in range(21))
+    assert all(np.array_equal(days[t], stand_in.features(ep.obs[t])) for t in range(21))
     assert (s["held_input_days"], s["untrained_input_days"], s["clip_input_days"]) == (0, 2, 3)
     assert s["clip_input_days_by_field"] == {"on_hand": {"clipped": 4, "input_days": 63}} and s["train_seed"] == 104
 
