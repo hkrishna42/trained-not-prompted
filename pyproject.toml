@@ -8,6 +8,8 @@ dependencies = [
     "gymnasium==1.4.0",
     "numpy==2.5.5",
     "scipy==1.18.1",
+    "stable-baselines3==2.9.2",  # T3.4's cross-check library (protocol 4.3, D-0220)
+    "torch==2.16.0",             # the PPO arm, at train and evaluation time (D-0220)
 ]
 
 [dependency-groups]
