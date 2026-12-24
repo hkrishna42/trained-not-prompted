@@ -1139,6 +1139,20 @@
     "test-engineer"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T2.3d",
+   "phase": "2",
+   "title": "Test that S8's constrained regime shows pricing_regime = 1 in every observation",
+   "owner": "test-engineer",
+   "deps": [
+    "T2.3"
+   ],
+   "accept": "A test, written to fail first or shown by a deliberate break to catch the fault, checks that a constrained-regime small configuration shows pricing_regime = 1 in every observation of every episode (protocol v1.6.4, the S8 check routed to 10.6, D-0172). Shown in a registered run from main after the lead merges.",
+   "review": [
+    "prof-or"
+   ],
+   "gate": "G2"
   }
  ]
 }

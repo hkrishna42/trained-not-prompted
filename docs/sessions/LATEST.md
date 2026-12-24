@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T05:06:18Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 20/83 done. Ledger: 891 events.
+== LAB BRIEF 2026-12-24T05:06:51Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 20/84 done. Ledger: 893 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -18,6 +18,7 @@ Ready to start (dependencies met):
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3a test-engineer      Break storegym on purpose: the spec's mutation check (section 16 item 19)
+  T2.3d test-engineer      Test that S8's constrained regime shows pricing_regime = 1 in every observation
 Last handover (2026-12-24T05:06:18Z by protocol-author):
   G1 round 9 answered in protocol v1.6.4 (sha256 5c9084db...); env_spec unchanged at 1.3.5 (7293afbc...). Response docs/review_responses/G1-round9-protocol.md. D-0172 (supersedes D-0170 in the clip count's unit, wording and scope only): clip_input_days_by_field (clipped input-days and input-days per field) fills the C2.1 sentence's <inputs>; the test and shift shares are read against the dev share, printed beside both C2.1 sentences and each curve; 'counts ... an upper bound', not 'measures'; every attempt's normaliser that divides by an estimated spread clips, which T3.6 confirms; no evaluation updates the normaliser (tested on both implementations); C_run inputs never count as clipped. Minor
   NEXT: The lead names this commit with both full hashes and sends the diff 0584c85..this commit to the board as round 10. The lead assigns the pre-G2 constrained-regime observation test to an open T2.x test task. Briefs: T2.8 and T3.4 (new field, tests), T3.6 (clip and frozen statistics).
