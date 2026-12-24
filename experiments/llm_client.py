@@ -1,0 +1,411 @@
+"""The logged model client (T4.1): one code path for every model, through OpenRouter's chat completions
+(D-0015; protocol 9.1, 9.4, 9.6, 10.5). Decisions: the log schema, the cost source and the budget stop are
+recorded under T4.1.
+
+    c = Client("<model id>", provider="<provider slug>", prices=<OpenRouter pricing>, cap_usd=..., max_tokens=...,
+               params={...}, served=("<model as served>", "<provider as served>"))
+    rec = c.call(messages, context={...}, outcome=lambda reply: parse_outcome(parse_reply(reply, obs, space)[1]))
+
+Routing. Every request names one provider in provider.order with allow_fallbacks false, require_parameters
+true, data_collection "deny" and zdr true (zero data retention). params (temperature, seed, reasoning, ...) are
+added to the body and may not set model, messages, max_tokens, provider or stream.
+
+Events (protocol 9.4). call() makes one attempt, and a second 30 s after a transport error. It returns the last
+attempt's line; rec["event"] is what the runner acts on:
+  ok          a reply came; rec["reply"] is its text, or None if the message had none
+  refusal     message.refusal set, finish_reason "content_filter" or native_finish_reason "refusal"
+  transport   an HTTP error status, a refused or dropped connection, or a 200 whose body is an error, has no
+              choices or is not JSON
+  timeout     sent, and no complete reply within 600 s; never retried
+Whether a reply parses is the runner's (storegym.text.parse_reply); outcome(reply), run on an ok reply, puts
+its result in the same line.
+
+The budget stop (protocol 10.5). Before each attempt the client reads the run's spend from the log. If that
+plus the attempt's reserve passes cap_usd, or the run has stopped before, it writes a budget_stop line, sends
+nothing and raises BudgetExceeded; every later call in the run does the same. The reserve is an upper bound
+on the attempt's cost: the request price, plus the UTF-8 bytes of the messages' JSON (each token is at least
+one byte) at the prompt price, plus max_tokens at the dearer of the completion and reasoning prices. After
+the attempt it books the cost the provider reports; if none is reported, the cost from the price table and
+the reported tokens; if no tokens either, the reserve when the request was sent, else 0. So the run's spend
+stays within the cap unless a reply costs more than its reserve (a provider whose max_tokens does not bound
+reasoning, or a wrong table); then that one reply is booked in full and the run stops.
+
+The log. One JSON line per attempt, and per refused call, appended to $HARNESS_RUN_DIR/llm_calls.jsonl and
+flushed before call() returns. After every line, and before every request (the attempt in flight counted at
+its reserve), result.json gets api_calls (attempts made), cost_usd (the run's booked spend; 0 in a mock run,
+whose costs are scripted), cost_kind "api" and llm (calls, charged_usd, reported_usd, reserved_usd,
+budget_stop, mock), merged into what the file holds. The wrapper books cost_usd to the lab's API budget even
+if the run crashes or is killed. A context that is not JSON is refused before any request. A runner that writes result.json merges into it too
+(merge_result). Every line has these keys, null where they do not apply:
+  ts, latency_s              UTC start of the attempt; seconds until it ended
+  run_id, mock               HARNESS_RUN_ID; true when the test double served it (HARNESS_MOCK=1)
+  call, attempt, context     the run's call number, 1 or 2, and the caller's labels (episode, day, purpose)
+  model, request             the model ID exactly as requested; the body as sent, without messages
+  prompt_sha256, prompt_bytes, prompt_tokens_wrapper
+                             SHA-256 of the messages' canonical JSON (prompt_sha256()), its UTF-8 bytes, and
+                             storegym.text.count_tokens of each message's content (D-0179)
+  event, sent, http_status, error
+  request_id                 the provider's ID for the generation (OpenRouter's "id")
+  served_model, served_provider, served_mismatch
+                             as the reply names them; true if they differ from served, null if served is None
+  finish_reason, native_finish_reason, refusal
+  input_tokens, output_tokens, reasoning_tokens, cached_tokens
+                             as the provider reports them (usage.prompt_tokens, .completion_tokens,
+                             .completion_tokens_details.reasoning_tokens, .prompt_tokens_details.cached_tokens)
+  cost_usd, cost_source      the attempt's cost and "provider" or "table"; null if unknown
+  reserve_usd, charged_usd, run_charged_usd, cap_usd
+                             the reserve, what was booked, the run's spend after it, the cap
+  reply, reply_sha256, reply_tokens_wrapper
+                             the reply's text, its SHA-256 (UTF-8) and its count_tokens
+  response                   the provider's body exactly as received (JSON, or text if it is not JSON)
+  outcome, outcome_error     outcome(reply), or the error it raised
+
+Mock runs. Scripted is the test double. It and the client refuse to run unless HARNESS_MOCK is "1", which
+./h run exec sets only for --mock runs. The harness marks such runs mock, never lets them be official and
+never lets them be cited. The live sender refuses to run in a mock run. A model call outside ./h run exec
+(no HARNESS_RUN_DIR) is refused.
+
+`python -m experiments.llm_client` is the smoke check: the double through the real wrapper, played until the
+budget stop (main()).
+"""
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import http.client
+import itertools
+import json
+import math
+import os
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from storegym.text import count_tokens
+
+URL = "https://openrouter.ai/api/v1/chat/completions"
+TIMEOUT_S = 600.0  # protocol 9.4
+RETRY_WAIT_S = 30.0  # protocol 9.4
+FIXED = {"model", "messages", "max_tokens", "provider", "stream"}  # the client's, not params'
+FLAGS = ("fallback", "price_unusable", "order_unusable", "order_set_down")
+KEYS = ("ts", "latency_s", "run_id", "mock", "call", "attempt", "context", "model", "request", "prompt_sha256",
+        "prompt_bytes", "prompt_tokens_wrapper", "event", "sent", "http_status", "error", "request_id", "served_model",
+        "served_provider", "served_mismatch", "finish_reason", "native_finish_reason", "refusal", "input_tokens",
+        "output_tokens", "reasoning_tokens", "cached_tokens", "cost_usd", "cost_source", "reserve_usd", "charged_usd",
+        "run_charged_usd", "cap_usd", "reply", "reply_sha256", "reply_tokens_wrapper", "response", "outcome",
+        "outcome_error")
+
+
+class TransportError(Exception):
+    """Protocol 9.4's transport error. sent: the request may have reached the provider, so it may be billed."""
+
+    def __init__(self, msg, *, sent, status=None, body=None):
+        super().__init__(msg)
+        self.sent, self.status, self.body = sent, status, body
+
+
+class BudgetExceeded(RuntimeError):
+    """The run's spend plus the next attempt's reserve passes the cap (protocol 10.5). Nothing was sent."""
+
+
+def _sha(s: str) -> str:
+    return hashlib.sha256(s.encode()).hexdigest()
+
+
+def prompt_sha256(messages) -> str:
+    return _sha(json.dumps(messages, sort_keys=True, ensure_ascii=False, separators=(",", ":")))
+
+
+def _get(x, *path):
+    for k in path:
+        try:
+            x = x[k]
+        except (KeyError, IndexError, TypeError):
+            return None
+    return x
+
+
+def _usd(x):
+    return x if isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and x >= 0 else None
+
+
+def merge_result(run_dir, **keys):
+    """Set keys in run_dir/result.json, keeping the rest; written whole and renamed, so it is never half a file."""
+    path = Path(run_dir) / "result.json"
+    data = json.loads(path.read_text()) if path.exists() else {}
+    tmp = path.with_name("result.json.tmp")
+    tmp.write_text(json.dumps(data | keys, indent=1))
+    os.replace(tmp, path)
+
+
+def parse_outcome(report) -> dict:
+    """storegym.text.parse_reply's report as the log keeps it: parsed, the SKU labels under each flag, and the
+    notes' count_tokens. The runner sums order_set_down into order_qmax_setdowns (D-0178) and applies 9.3's cap."""
+    return {"parsed": bool(report["parsed"]), "notes_tokens": count_tokens(report["notes"]),
+            **{k: [f"S{i + 1:02d}" for i, f in enumerate(report[k]) if f] for k in FLAGS}}
+
+
+# ------------------------------------------------------------------ the live sender
+_clock = time.monotonic
+
+
+def _key() -> str:
+    key = os.environ.get("OPENROUTER_API_KEY")
+    if not key:
+        raise RuntimeError("OPENROUTER_API_KEY is not set (D-0015); no request was made")
+    return key
+
+
+def _body(raw: bytes):
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return raw.decode(errors="replace")
+
+
+def openrouter(body: dict, timeout_s: float) -> dict:
+    """POST body to OpenRouter; the reply's JSON, or TransportError, or TimeoutError (sent, no complete reply in
+    time). The key goes in the Authorization header only, which nothing logs."""
+    req = urllib.request.Request(URL, data=json.dumps(body).encode(), method="POST",
+                                 headers={"Authorization": f"Bearer {_key()}", "Content-Type": "application/json"})
+    deadline = _clock() + timeout_s
+    try:
+        r = urllib.request.urlopen(req, timeout=timeout_s)
+    except urllib.error.HTTPError as e:
+        try:
+            raw = e.read()
+        except (OSError, http.client.HTTPException):
+            raw = b""
+        raise TransportError(f"HTTP {e.code}", sent=True, status=e.code, body=_body(raw) if raw else None) from None
+    except urllib.error.URLError as e:  # connecting or sending failed: nothing reached OpenRouter
+        raise TransportError(f"not sent: {e.reason}", sent=False) from None
+    except TimeoutError:
+        raise
+    except (OSError, http.client.HTTPException) as e:
+        raise TransportError(f"dropped: {type(e).__name__}: {e}", sent=True) from None
+    chunks = []
+    # ponytail: the socket timeout is per read, so a stall is noticed up to timeout_s after the last byte; the
+    # verdict is still exact, because any reply not complete by the deadline is a timeout.
+    try:
+        with r:
+            while True:
+                chunk = r.read1(65536)
+                if _clock() > deadline:
+                    raise TimeoutError(f"no complete reply within {timeout_s:g} s")
+                if not chunk:
+                    break
+                chunks.append(chunk)
+    except TimeoutError:
+        raise
+    except (OSError, http.client.HTTPException) as e:
+        raise TransportError(f"dropped: {type(e).__name__}: {e}", sent=True) from None
+    resp = _body(b"".join(chunks))
+    if not isinstance(resp, dict):
+        raise TransportError("a 200 reply that is not a JSON object", sent=True, status=200, body=resp)
+    return resp
+
+
+# ------------------------------------------------------------------ the test double
+class Scripted:
+    """The test double: plays the items of script in order, returning each reply (a dict in OpenRouter's shape,
+    see response()) or raising each exception. It runs only when HARNESS_MOCK is "1"."""
+
+    mock = True
+
+    def __init__(self, script):
+        if os.environ.get("HARNESS_MOCK") != "1":
+            raise RuntimeError("the test double runs only in a mock run (HARNESS_MOCK=1, ./h run exec --mock)")
+        self.script, self.bodies = iter(script), []
+
+    def __call__(self, body, timeout_s):
+        self.bodies.append(body)
+        item = next(self.script, None)
+        if item is None:
+            raise RuntimeError("the double's script is used up")
+        if isinstance(item, BaseException):
+            raise item
+        return item
+
+
+def response(content, *, model, provider, cost=0.0, prompt_tokens=0, completion_tokens=0, reasoning_tokens=0,
+             cached_tokens=0, finish_reason="stop", native_finish_reason=None, refusal=None, request_id="gen-0"):
+    """A chat-completions reply in OpenRouter's documented shape, for the double's scripts."""
+    return {"id": request_id, "object": "chat.completion", "model": model, "provider": provider,
+            "choices": [{"index": 0, "finish_reason": finish_reason,
+                         "native_finish_reason": native_finish_reason or finish_reason,
+                         "message": {"role": "assistant", "content": content, "refusal": refusal}}],
+            "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens,
+                      "total_tokens": prompt_tokens + completion_tokens, "cost": cost,
+                      "prompt_tokens_details": {"cached_tokens": cached_tokens},
+                      "completion_tokens_details": {"reasoning_tokens": reasoning_tokens}}}
+
+
+# ------------------------------------------------------------------ the client
+def _event(resp) -> str:
+    choice = _get(resp, "choices", 0)
+    if not isinstance(choice, dict) or "error" in resp or choice.get("error") or choice.get("finish_reason") == "error":
+        return "transport"
+    if _get(choice, "message", "refusal") or choice.get("finish_reason") == "content_filter" \
+            or choice.get("native_finish_reason") == "refusal":
+        return "refusal"
+    return "ok"
+
+
+class Client:
+    def __init__(self, model, *, provider, prices, cap_usd, max_tokens, params=None, served=None, zdr=True,
+                 send=None, sleep=time.sleep, timeout_s=TIMEOUT_S):
+        self.mock = os.environ.get("HARNESS_MOCK") == "1"
+        self.send = send or openrouter
+        if getattr(self.send, "mock", False) != self.mock:
+            raise RuntimeError("the test double runs only in a mock run (HARNESS_MOCK=1), and the live sender never does")
+        run_dir = os.environ.get("HARNESS_RUN_DIR")
+        if not run_dir:
+            raise RuntimeError("HARNESS_RUN_DIR is unset: model calls are made only inside ./h run exec (lab-runs)")
+        if served is None and os.environ.get("HARNESS_RUN_KIND") == "official":
+            raise RuntimeError("an official run needs the frozen served model and provider (protocol 9.4)")
+        params = dict(params or {})
+        if FIXED & set(params) or not {"prompt", "completion"} <= set(prices):
+            raise ValueError(f"params may not set {sorted(FIXED)}; prices need prompt and completion")
+        self.prices = {k: float(prices.get(k) or 0) for k in ("prompt", "completion", "request", "internal_reasoning")}
+        if min(self.prices.values()) < 0:  # OpenRouter lists -1 for routers whose price varies
+            raise ValueError(f"a negative price: {prices}")
+        self.model, self.cap, self.max_tokens, self.served = model, float(cap_usd), int(max_tokens), served
+        self.sleep, self.timeout_s, self.run_dir = sleep, timeout_s, Path(run_dir)
+        self.request = {"model": model, "max_tokens": self.max_tokens, **params,
+                        "provider": {"order": [provider], "allow_fallbacks": False, "require_parameters": True,
+                                     "data_collection": "deny", "zdr": zdr}}
+        self.log = self.run_dir / "llm_calls.jsonl"
+        self._offset, self.calls, self.attempts, self.stopped = 0, 0, 0, False
+        self.charged = self.reported = self.reserved = 0.0
+
+    def _sync(self):
+        """Read the lines added to the run's log since the last read, by any client of this run."""
+        if not self.log.exists():
+            return
+        with open(self.log, "rb") as f:
+            f.seek(self._offset)
+            new = f.read()
+        self._offset += len(new)
+        for rec in map(json.loads, new.splitlines()):
+            self.calls = max(self.calls, rec["call"])
+            if rec["event"] == "budget_stop":
+                self.stopped = True
+                continue
+            self.attempts += 1
+            self.charged += rec["charged_usd"]
+            if rec["cost_usd"] is None:
+                self.reserved += rec["charged_usd"]
+            else:
+                self.reported += rec["cost_usd"]
+
+    def _book(self, in_flight=0.0):
+        """result.json's totals; an attempt in flight counts at its reserve, so a run killed mid-request books it."""
+        charged = self.charged + in_flight
+        merge_result(self.run_dir, api_calls=self.attempts + (in_flight > 0), cost_usd=0 if self.mock else charged,
+                     cost_kind="api", llm={"mock": self.mock, "calls": self.calls, "charged_usd": charged,
+                                           "reported_usd": self.reported, "reserved_usd": self.reserved + in_flight,
+                                           "budget_stop": self.stopped})
+
+    def _write(self, rec):
+        with open(self.log, "a") as f:
+            f.write(json.dumps(rec) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        self._sync()
+        self._book()
+
+    def call(self, messages, *, context=None, outcome=None) -> dict:
+        json.dumps(context)  # a line that cannot be written must fail before the request, not after it
+        self._sync()
+        call = self.calls + 1
+        for attempt in (1, 2):
+            rec = self._attempt(messages, context, call, attempt)
+            if rec["event"] != "transport" or attempt == 2:
+                break
+            self._write(rec)
+            self.sleep(RETRY_WAIT_S)
+        if outcome is not None and rec["event"] == "ok":
+            try:
+                rec["outcome"] = json.loads(json.dumps(outcome(rec["reply"])))
+            except Exception as e:
+                rec["outcome_error"] = repr(e)
+                self._write(rec)
+                raise
+        self._write(rec)
+        return rec
+
+    def _attempt(self, messages, context, call, attempt) -> dict:
+        self._sync()
+        p, prompt_bytes = self.prices, len(json.dumps(messages, ensure_ascii=False).encode())
+        reserve = p["request"] + prompt_bytes * p["prompt"] + self.max_tokens * max(p["completion"], p["internal_reasoning"])
+        rec = dict.fromkeys(KEYS) | {
+            "ts": dt.datetime.now(dt.UTC).isoformat(timespec="milliseconds"),
+            "run_id": os.environ.get("HARNESS_RUN_ID"), "mock": self.mock, "call": call, "attempt": attempt,
+            "context": context, "model": self.model, "request": self.request, "prompt_sha256": prompt_sha256(messages),
+            "prompt_bytes": prompt_bytes, "prompt_tokens_wrapper": [count_tokens(m.get("content") or "") for m in messages],
+            "reserve_usd": reserve, "cap_usd": self.cap}
+        if self.stopped or self.charged + reserve > self.cap:
+            self.stopped = True
+            self._write(rec | {"event": "budget_stop", "sent": False, "charged_usd": 0.0, "run_charged_usd": self.charged})
+            raise BudgetExceeded(f"run spend {self.charged} + reserve {reserve} > cap {self.cap} USD; nothing sent (10.5)")
+        # ponytail: a kill during the request leaves it booked at its reserve but with no line; T4.9 sees api_calls
+        # one above the log's attempts. A line written before sending would close that, at two lines per attempt.
+        self._book(in_flight=reserve)
+        t0, resp, status, sent, error = time.monotonic(), None, 200, True, None
+        try:
+            resp = self.send({**self.request, "messages": messages}, self.timeout_s)
+            event = _event(resp)
+            error = "a 200 reply with an error or no choice" if event == "transport" else None
+        except TransportError as e:
+            resp, status, sent, error, event = e.body, e.status, e.sent, str(e), "transport"
+        except TimeoutError as e:
+            status, error, event = None, str(e) or f"no complete reply within {self.timeout_s:g} s", "timeout"
+        usage = _get(resp, "usage")
+        inp, out, cost = (_usd(_get(usage, k)) for k in ("prompt_tokens", "completion_tokens", "cost"))
+        source = "provider" if cost is not None else None
+        if cost is None and inp is not None and out is not None:
+            cost, source = p["request"] + inp * p["prompt"] + out * p["completion"], "table"
+        reply = _get(resp, "choices", 0, "message", "content") if event in ("ok", "refusal") else None
+        reply = reply if isinstance(reply, str) else None
+        served = (_get(resp, "model"), _get(resp, "provider"))
+        charged = cost if cost is not None else reserve if sent else 0.0
+        return rec | {
+            "latency_s": time.monotonic() - t0, "event": event, "sent": sent, "http_status": status, "error": error,
+            "request_id": _get(resp, "id") if isinstance(resp, dict) else None,
+            "served_model": served[0], "served_provider": served[1],
+            "served_mismatch": None if self.served is None or event in ("transport", "timeout") else served != tuple(self.served),
+            "finish_reason": _get(resp, "choices", 0, "finish_reason"),
+            "native_finish_reason": _get(resp, "choices", 0, "native_finish_reason"),
+            "refusal": _get(resp, "choices", 0, "message", "refusal"),
+            "input_tokens": _get(usage, "prompt_tokens"), "output_tokens": _get(usage, "completion_tokens"),
+            "reasoning_tokens": _get(usage, "completion_tokens_details", "reasoning_tokens"),
+            "cached_tokens": _get(usage, "prompt_tokens_details", "cached_tokens"),
+            "cost_usd": cost, "cost_source": source, "charged_usd": charged, "run_charged_usd": self.charged + charged,
+            "reply": reply, "reply_sha256": _sha(reply) if reply is not None else None,
+            "reply_tokens_wrapper": count_tokens(reply) if reply is not None else None, "response": resp}
+
+
+# ------------------------------------------------------------------ smoke check
+def main():
+    """The double through the real wrapper, until the budget stop. Each reply reports 0.125 USD and each attempt
+    reserves 0.25 (the request price; tokens priced 0); the cap is 1.00, so calls 1 to 7 are sent and call 8 is
+    stopped unsent. Run it as
+      ./h run exec --mock --actor run-operator --arm smoke --kind smoke --task T4.1 -- \\
+          uv run --locked --no-editable python -m experiments.llm_client
+    Without --mock it exits non-zero before any call, because the double refuses to run."""
+    model, provider = "lab/scripted", "Scripted"
+    c = Client(model, provider="scripted", prices={"prompt": 0, "completion": 0, "request": 0.25}, cap_usd=1.0,
+               max_tokens=1, served=(model, provider),
+               send=Scripted(itertools.repeat(response("{}", model=model, provider=provider, cost=0.125))))
+    try:
+        while True:
+            c.call([{"role": "user", "content": "smoke"}], context={"purpose": "smoke"})
+    except BudgetExceeded as e:
+        print(f"llm_client smoke: {c.attempts} calls sent, budget stop at call {c.calls}: {e}")
+    merge_result(c.run_dir, metrics={"calls_sent": c.attempts, "budget_stop_at_call": c.calls,
+                                     "charged_usd": c.charged, "cap_usd": c.cap, "budget_stop": c.stopped})
+
+
+if __name__ == "__main__":
+    main()
