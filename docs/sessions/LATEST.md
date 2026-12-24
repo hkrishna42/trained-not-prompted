@@ -1,32 +1,32 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T09:45:04Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 28/91 done. Ledger: 1241 events.
+== LAB BRIEF 2026-12-24T09:48:49Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 28/91 done. Ledger: 1244 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.3 [in_progress] baseline-engineer: Reference bounds for normalising scores
   T3.4 [in_progress] rl-engineer: PPO in one auditable file
   T4.1 [in_progress] llm-engineer: One logged client for every model provider
+  T5.1 [in_progress] rl-engineer: Design memo for small-model RL fine-tuning
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
-  T5.1 rl-engineer        Design memo for small-model RL fine-tuning
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T09:45:03Z by lead):
-  T4.1 test-engineer r1 revise: the budget stop can be disabled by NaN or non-positive inputs; the mock gate trusts a missing attribute; 10 of 35 breaks survive; concurrent clients; retry category; params allowlist. Reopened; llm-engineer (agent ac77be404d7cc844c) is on a test-first fix round. T5.1's memo was merged at 1960bc9; prof-rl r1 revise (B1: TRL rollout_func biased ratios; B2: short-slice overstock reward). Reopened; rl-engineer (agent a06076afda7e4325f) is on round 2. T3.4 (PPO) was dispatched to a fresh rl-engineer (agent a73dded850820e108) under D-0205: no checkpoint kept until Q-028, file at experiments/ppo/, and torch and SB3 to be pinned by sim-engineer on request. T3.3 (baselin
-  NEXT: When any of T3.3, T3.4, T4.1 round 2 or T5.1 round 2 reports: read DOUBTS, merge one branch at a time after checking src and the G1 documents, have run-operator make the cited runs from main, then dispatch the named reviewers. When T3.4 names its torch and SB3 versions, brief sim-engineer to add them to pyproject and uv.lock (D-0003, exact pins) on a branch before T3.4's cited runs.
-  RISKS: G1 waits on Hari's signatures. Q-027 to Q-030; D-0196 and D-0204 need Hari. experiments/llm_client.py is on main with known review findings, but nothing uses it yet.
+Last handover (2026-12-24T09:48:15Z by llm-engineer):
+  T4.1 round 1 (test-engineer r1, revise) on branch t41-r1 at e9e5d4e, from main 453e126. Fixed: B1 (cap, prices, max_tokens validated; NaN-safe cap check), B2 (identity gate: only openrouter outside a mock run, mock True required inside), M1 (each survivor has a test; experiments/tests/breaks_t41.py with 76 breaks, r1's 35 among them), M2 (one call at a time per run: flock on the log; merge_result locks the folder and uses mkstemp), M3 (D-0209: a retry that times out after a transport error counts as transport; counted_as on the last line; the protocol is ambiguous), M4 (params allowlist temperature and reasoning; reasoning.max_tokens at most max_tokens), m1, m2, m3. Decisions D-0207 (superse
+  NEXT: Lead: merge t41-r1 (it merges cleanly with main 8af5302), put protocol 9.4's 'if that fails' on the post-freeze amendment list (D-0209), carry Q2 and Q3 into T4.2's brief, and have run-operator make runs 1, 2 and 4 of the expected file from main; then llm-engineer compares them and runs ./h task done T4.1, and test-engineer reviews round 1.
+  RISKS: The live sender is still tested only against a patched urlopen. Calls within one run now never overlap, so parallel episodes must be separate runs. seed and top_p are refused by the allowlist until a decision adds them. Q-029 still blocks C4 for official llm- runs.
 Reviews not yet passed:
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
   task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r1.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   task:T4.1 test-engineer: revise (docs/reviews/task-T4.1__test-engineer__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
