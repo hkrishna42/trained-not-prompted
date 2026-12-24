@@ -1167,6 +1167,20 @@
     "prof-rl"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T2.3e",
+   "phase": "2",
+   "title": "storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides",
+   "owner": "sim-engineer",
+   "deps": [
+    "T2.3a"
+   ],
+   "accept": "storegym enforces P07 (ceil(cap_i / pack_i) at most Q_max for every SKU) as the post-freeze amendment decides its seed dependence, and passes tests/sim/test_qmax.py with its strict xfail markers removed. All other gating tests still pass. Cited runs are made from main after the merge, and no test is weakened.",
+   "review": [
+    "test-engineer"
+   ],
+   "gate": "G2"
   }
  ]
 }

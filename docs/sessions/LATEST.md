@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T07:43:50Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 24/85 done. Ledger: 1096 events.
+== LAB BRIEF 2026-12-24T07:44:40Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 23/86 done. Ledger: 1100 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.7 [review] sim-engineer: Text and tool wrapper for language-model agents
@@ -17,14 +17,15 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
+  T2.7a test-engineer      Tests for the language-model wrapper's reply parser, fallback, rules text and token count (env_spec 14.2, D-0179, D-0180)
 Last handover (2026-12-24T07:40:33Z by lead):
   T2.3a: runs from main (R-20261224-071833-64dbb0, R-20261224-072029-090cec, R-20261224-073150-4bb2ad) match the expected outcome; resubmitted; prof-or reviewing. The main .venv had flipped to editable a second time, likely from a reviewer's plain uv run in main. run-operator now restores with uv sync --locked --no-editable before cited runs, and reviewer briefs say to run only in a scratch copy. T2.7 fix (728b8f9) and T2.7a round-2 tests (ae517c6) are merged as 5369b66 and ce558ef (src 8493afb7, tests/sim 9d19294c, G1 documents unchanged). run-operator is making their five runs from main against docs/review_responses/T2.7a-round2.md. A post-freeze amendment list is in a ledger note. Waiting o
   NEXT: When the five runs land, compare them with T2.7a-round2.md (34 passed, 83 of 83, 67 passed, 365 passed plus 12 test_qmax failures, token files byte-identical to R-20261224-060549-7d0d50). Reopen T2.7a for round 2 if needed, and have sim-engineer resubmit T2.7 citing runs c to e for test-engineer's review. When prof-or files on T2.3a, close or answer it. After G1 is signed: freeze (T1.9), then the 
   RISKS: The iCloud-synced Desktop keeps producing hidden flags and duplicate files in .venv until Q-027 is answered. test_qmax.py stays red until the P07 seed question is decided, so G2 cannot pass before then. Hari's signatures are the only G1 blocker.
 Reviews not yet passed:
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
   task:T2.3a prof-or: revise (docs/reviews/task-T2.3a__prof-or__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
