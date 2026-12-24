@@ -32,13 +32,13 @@ Your notes
 - The message already shows recent days of sales, prices, sold-out days and write-offs. Use the notes for what
   it does not show: your estimates for each item, what you tried and learned, and what you plan.
 - The notes in your reply replace the old ones, so repeat what you want to keep. They can hold at most 2,000
-  tokens; anything beyond that is cut off at the end. If no reply of yours can be read one day, your old notes
-  stay.
+  tokens; anything beyond that is cut off at the end. On a day when your reply is missing or cannot be read,
+  your old notes stay.
 
-Your reply
+Your reply is the JSON object described below, after the rules.
 - Give one entry for every item label in today's message (the labels at the start of the item lines), and no
   entry for any other label.
 - "price" is the bare amount and nothing else: copy only the price itself from the item's allowed prices, not
   the level in brackets before it, not the multiplier after it, and no currency sign.
-- "order" is a number of cases, not of units. Write zero as a digit when you order nothing.
+- "order" is a number of cases, not of units.
 - Write nothing before or after the object. Anything you want to explain goes in the notes.

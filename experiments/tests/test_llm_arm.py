@@ -223,7 +223,7 @@ def test_the_same_actions_give_the_same_record_as_any_other_arm(play):
     K.rollout(env, K.const_policy(5, 1), 0, 21)
     want = ev.summarize(env.episode_record(), w, arm="llm-A", kind="dev", run_id="R-t", campaign=None)
     [e] = jsonl(rd / "episodes.jsonl")
-    model = {*ev.MODEL_COUNTS, "cost_usd", "order_qmax_setdowns"}
+    model = {*ev.MODEL_COUNTS, "cost_usd", "order_qmax_setdowns", "declared_worlds"}  # the rollout declares no worlds
     assert {k: v for k, v in e.items() if k not in model} == {k: v for k, v in want.items() if k not in model}
 
 
