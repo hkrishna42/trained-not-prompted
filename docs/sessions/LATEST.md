@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T01:47:15Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 17/80 done. Ledger: 657 events.
+== LAB BRIEF 2026-12-24T01:53:43Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 17/81 done. Ledger: 661 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.2 [review] test-engineer: Write the simulator tests first, from the spec
@@ -17,6 +17,7 @@ Last handover (2026-12-24T01:45:52Z by test-engineer):
   NEXT: prof-or reviews T2.2, prof-rl for the seal and runner tests (protocol 10.10). After review, the lead merges the branch, removes the Makefile's exit-5 mapping (D-0004), and has sim-engineer pin hypothesis==6.177.3, numpy==2.5.5 and gymnasium==1.4.0 in pyproject (D-0111). Then T2.3 builds storegym to tests/sim. test-engineer writes the deferred tests (items 15, 20, 22-P42, 14.2 reply parsing) when t
   RISKS: Run records from worktrees carry main's commit, not the code that ran (Q-025). Several readings in D-0110 are mine where the spec is silent (seal for non-official test/shift runs, U independent of T, strict check_env, final observation unpinned). With K_s = 0 the array has no day of year but 14.2's 
 Reviews not yet passed:
+  task:T2.2 prof-or: revise (docs/reviews/task-T2.2__prof-or__r1.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r4.md)
 Waiting on Hari:

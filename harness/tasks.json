@@ -1097,6 +1097,20 @@
     "prof-or"
    ],
    "gate": "G1"
+  },
+  {
+   "id": "T2.3a",
+   "phase": "2",
+   "title": "Break storegym on purpose: the spec's mutation check (section 16 item 19)",
+   "owner": "test-engineer",
+   "deps": [
+    "T2.3"
+   ],
+   "accept": "Each break listed in env_spec section 16 item 19 is applied to storegym in a registered run launched from the main checkout, and each turns at least one T2.2 test red. The run names the break, the test that caught it and the commit. A break that no test catches becomes a new failing test and then a fix.",
+   "review": [
+    "prof-or"
+   ],
+   "gate": "G2"
   }
  ]
 }
