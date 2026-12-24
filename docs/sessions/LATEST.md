@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T05:22:29Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 21/84 done. Ledger: 920 events.
+== LAB BRIEF 2026-12-24T05:23:21Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 21/84 done. Ledger: 921 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -19,10 +19,10 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3a test-engineer      Break storegym on purpose: the spec's mutation check (section 16 item 19)
   T2.3d test-engineer      Test that S8's constrained regime shows pricing_regime = 1 in every observation
-Last handover (2026-12-24T05:20:58Z by lead):
-  G1 round 10: all five filed revise. The integrity-auditor's points are Hari's items; the lead answered its question 4 (one named commit, no edit or merge while a report is open, the package notes non-pair changes). protocol-author is making one decisive clip-count change for round 11: S7 frozen-arm reference, descriptive wording, clipped not occurred, a bound on every clip checked at T3.6, the S8 causes and reruns, plus the order_clips definition. T2.3b: runs from main match the expected outcome. prof-or r2 and r3 asked who checks the summary's counts. The lead's D-0173 conflicted with the merged tests, so D-0177 supersedes it: Recorder prints the counts as given, and T4.5's runner produces 
-  NEXT: When protocol-author returns, name the new commit as under review in docs/review_packages/G1.md (noting non-pair changes in the range) and run round 11 with all five. When prof-or passes T2.3b round 4, test-engineer closes it, then dispatch T2.3c and T2.7 (sim-engineer) and T2.3a and T2.3d (test-engineer), with D-0171, D-0177 and the 15 summary test IDs in T2.7's brief.
-  RISKS: The lead wrote D-0173 without reading the tests it bound: read the pinned tests before any decision that constrains code. The clip count has drawn three rounds; if round 11 does not close it, take it to prof-advisor as chair. Hari's signatures are the critical path.
+Last handover (2026-12-24T05:23:20Z by protocol-author):
+  G1 round 10 answered in protocol v1.6.5 (sha256 1ba0b880...) and env_spec 1.3.6 (sha256 b37e95c0...); response docs/review_responses/G1-round10-protocol.md. D-0174 (supersedes D-0172 in the reference and its reading): <dev share> is the frozen arm's on S7's dev pairs, pooled and per training seed, never the pilot; dev is not in-distribution; the reading is descriptive with no threshold, with its lean stated. D-0175 (supersedes D-0172 in wording and the clip's bound): 'how often a rarely-varied input was clipped', silent inside the clip; every attempt's clip at most 10, tested and checked at the freeze, and printed in the C2.1 sentence. D-0176: S8 routed by cause, 10.6 in full for the observa
+  NEXT: The lead names this commit with both full hashes and sends the diff 2ba498c..this commit to all five reviewers as round 11. Briefs: T3.4 and T3.6 (the clip ceiling), T4.5 (count tests), T4.x runner (order_qmax_setdowns), T3.8 (the reference source).
+  RISKS: The clip ceiling of 10 constrains attempt 0's normaliser slightly. Under a 10-unit clip, moves inside the clip are uncounted, which is disclosed.
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r10.md)

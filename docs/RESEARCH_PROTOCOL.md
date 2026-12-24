@@ -1,6 +1,6 @@
 # Research protocol (pre-registration)
 
-**Status: v1.6.4, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
+**Status: v1.6.5, candidate for G1.** Written by protocol-author in T1.5 from draft v0, on 23 December
 2026 (UTC). v1.5.4 (commit 0aebf89, sha256 `cec5dff0…77522558`) is the version G1 round 4 reviewed;
 v1.5.5 (commit 6f3d3e4, sha256 `99fbc5d6…6e63e943`) the one prof-or's T1.10 round 1 reviewed;
 v1.5.6 (commit 2b2f130, sha256 `9424b0d7…ab08657e`) the one its round 2 reviewed; v1.5.7 (commit
@@ -10,7 +10,9 @@ G1 round 5 reviewed, and the base of v1.6.0; v1.6.0 (commit c91e845, unchanged a
 `3579f6de…a631e816`) the one G1 round 6 reviewed, and the base of v1.6.1; v1.6.1 (commit 7d5ac99,
 sha256 `65fae542…2dff6ab9`) the one G1 round 7 reviewed, and the base of v1.6.2; v1.6.2 (commit
 b63b727, sha256 `c3723c2e…24da93f2`) the one G1 round 8 reviewed, and the base of v1.6.3; v1.6.3
-(commit 0584c85, sha256 `7cb59764…8b2f0ff8`) the one G1 round 9 reviewed, and the base of v1.6.4.
+(commit 0584c85, sha256 `7cb59764…8b2f0ff8`) the one G1 round 9 reviewed, and the base of v1.6.4;
+v1.6.4 (commit 2ba498c, sha256 `5c9084db…01223773`) the one G1 round 10 reviewed, and the base of
+v1.6.5.
 
 - Revised after T1.5's review rounds 1 and 2 (`docs/review_responses/T1.5-round1.md` and
   `T1.5-round2.md`).
@@ -78,6 +80,16 @@ b63b727, sha256 `c3723c2e…24da93f2`) the one G1 round 8 reviewed, and the base
   - The S8 check is routed to 10.6.
   - The minors are fixed.
   - No M5 value was read for any of it (D-0151).
+- v1.6.5, after G1 round 10 (`docs/review_responses/G1-round10-protocol.md`), in 4.3 and the places
+  that cite it.
+  - The reference is the frozen arm's share on S7's dev pairs, read descriptively, because dev is
+    not in-distribution (D-0174).
+  - The clip fields bound only how often a rarely-varied input was clipped, and are silent inside the
+    clip, whose value is at most 10 and printed (D-0175).
+  - The S8 check is routed by cause, and follows 10.6 in full for the observation (D-0176).
+  - `price_clips` and `order_clips` are env_spec 6's clips only. The wrapper's set-down to Q_max is
+    counted as `order_qmax_setdowns` (9.4, 5.1, 5.5; D-0178, from prof-or's T2.3b r3 review).
+  - No M5 value was read for any of it (D-0151).
 - Reviewed by prof-stats and prof-rl (T1.5), and next by the G1 board, which Hari signs.
 
 **The pre-registration is the commit Hari signs at G1** (D-0080). Nothing in this document or in
@@ -133,7 +145,10 @@ How to read it:
     D-0168;
   - from G1 round 8: D-0170 (superseding D-0168 in its wording "never from data" only). A ledger
     note under T1.8 corrects D-0167's context: T2.8 runs on scratch worlds existed when it was filed;
-  - from G1 round 9: D-0172 (superseding D-0170 in the clip count's unit, wording and scope only).
+  - from G1 round 9: D-0172 (superseding D-0170 in the clip count's unit, wording and scope only);
+  - from G1 round 10: D-0174 and D-0175 (each superseding D-0172 in one part: the reference and its
+    reading; the wording and the clip's bound), D-0176, and D-0178 (the clip counts and the
+    set-down). The lead's D-0177 binds T4.5's runner to produce and check the summary's eight counts.
 
   Each later decision supersedes or amends its predecessor and carries forward what it does not
   change. The chain goes back to D-0037 to D-0044.
@@ -146,7 +161,8 @@ review (`docs/reviews/task-T1.10__prof-or__r1.md`), v1.5.7 its round-2 review
 seq 675). v1.6.0 answers the G1 round-5 reports (`docs/reviews/gate-G1__*__r5.md`; "rl", "stats",
 "adv", "or" and "aud" below) and test-engineer's T2.3 round-1 major 2 (`T2.3 te`). v1.6.1 answers
 the G1 round-6 reports (`docs/reviews/gate-G1__*__r6.md`; "r6" below), and v1.6.2 the round-7
-reports ("r7"), v1.6.3 the round-8 reports ("r8"), and v1.6.4 the round-9 reports ("r9").
+reports ("r7"), v1.6.3 the round-8 reports ("r8"), v1.6.4 the round-9 reports ("r9"), and v1.6.5
+the round-10 reports ("r10").
 
 | Version | Section | Change | Finding | Decision |
 |---|---|---|---|---|
@@ -254,6 +270,16 @@ reports ("r7"), v1.6.3 the round-8 reports ("r8"), and v1.6.4 the round-9 report
 | v1.6.4 | 11.2 | the untrained-input row: per-field input-days, an upper bound, read against the dev share | adv r9 M2 | D-0172 |
 | v1.6.4 | 13.1 | "counts clipping ... an upper bound ... does not measure it" | adv r9 M2; stats r9 m1 | D-0172 |
 | v1.6.4 | 15 | the held-input row's clip count, the clip requirement and decisions | r9 | D-0172 |
+| v1.6.5 | header | version; v1.6.4's commit and hash; the round-10 decisions in force; these rows | | |
+| v1.6.5 | 4.3 | the clip fields bound how often a rarely-varied input was clipped, silent inside the clip; every attempt's clip at most 10, tested and checked at the freeze; the S8 check routed by cause, 10.6 in full for the observation, with two fixed sentences; the shares reported for the pilot and S7's dev runs; the reference named (the frozen arm on S7's dev pairs, never the pilot), what dev is (calendar inputs included), a descriptive reading with no threshold, and its lean; the C2.1 clip sentence prints the clip and the inside-clip silence | all four r10; aud r10 Q2, Q3 | D-0174, D-0175, D-0176 |
+| v1.6.5 | 8.6 | the curve's reference named and read descriptively; the clip in T3.6's printed record; the narrower wording | adv r10 B; stats r10 M1 | D-0174, D-0175 |
+| v1.6.5 | 10.10 | rows T3.4 (the clip's bound and its test), T3.6 (checks the bound), T4.5 (the runner produces and tests the eight summary counts; the clip counts equal the info flags; the set-down is tested against the parser's log) | rl r10 major; or T2.3b r4 | D-0175, D-0177, D-0178 |
+| v1.6.5 | 11.2 | the untrained-input row: the clip's bound, the inside-clip silence, the named reference | r10 | D-0174, D-0175 |
+| v1.6.5 | 13.1 | the clip-input limitation: the reference, the clip, the inside-clip silence | adv r10 B; stats r10 m1 | D-0174, D-0175 |
+| v1.6.5 | 15 | the held-input row's wording, clip bound, reference and decisions | r10 | D-0174 to D-0176 |
+| v1.6.5 | 5.1 | `price_clips` and `order_clips` defined as env_spec 6's clips; new field `order_qmax_setdowns` | or T2.3b r3 major 1 | D-0178 |
+| v1.6.5 | 5.5 | the set-downs reported for arms that call a model | or T2.3b r3 major 1 | D-0178 |
+| v1.6.5 | 9.4 | the clip counts' definition; a row for an order above Q_max | or T2.3b r3 major 1 | D-0178 |
 
 ## 0. Notation
 
@@ -1047,12 +1073,15 @@ A tuning attempt is one registered `tune` run in a `lab-autoresearch` loop.
         - `clip_input_days_by_field`: for each env_spec 10 field, and each feature-map output, the
           clipped input-days and the input-days.
 
-        These count clipping. The rarely-varied-input artefact is one cause of clipping, and routine
-        clipping, which training also saw, is another. So they give an upper bound on how often the
-        artefact occurred, and they do not measure it (prof-advisor G1 r9 M2, prof-stats G1 r9 m1).
-        - **Every attempt clips** (prof-rl G1 r9 major). Any tuning attempt's normaliser, attempt 0's
-          included, that divides by a spread estimated from training must clip. T3.4 and T3.6 record
-          its clip, and T3.6's freeze check confirms it for the frozen configuration.
+        These count clipping. A rarely-varied input that is clipped is one cause, and clipping of
+        inputs that varied often is another. So they give an upper bound on how often a rarely-varied
+        input was clipped. A move that stays inside the clip is not counted, so the fields are silent
+        on it, and they do not measure the artefact (D-0175; prof-advisor G1 r10 B, prof-stats G1 r10
+        m1, prof-or G1 r10).
+        - **Every attempt clips, at most at 10** (prof-rl G1 r9 major, r10 major; D-0175). Any tuning
+          attempt's normaliser, attempt 0's included, that divides by a spread estimated from
+          training must clip, at no more than 10 normalised units. T3.4 and T3.6 record its clip,
+          T3.4 tests the bound, and T3.6's freeze check confirms it for the frozen configuration.
         - **No evaluation updates the normaliser** (prof-rl G1 r9 minor). At every checkpoint, pilot,
           cross-check and official run, the normaliser's statistics stay as they stand at `k`, or at
           the end of training. A library normaliser that would update by default is set not to, and
@@ -1065,15 +1094,21 @@ A tuning attempt is one registered `tune` run in a `lab-autoresearch` loop.
     on C2.1's own episodes only: `P_test`, the free regime, evaluation seeds 0 to 9 (D-0167). In S8,
     PPO's held-input days are expected on every day, by design. They are reported with S8, with S8's
     untrained-input and clip-input shares.
-    - **The S8 check** (prof-advisor G1 r8 m2, r9 m1). A PPO episode in S8 whose `held_input_days`
-      is below its days means that `pricing_regime` failed to show the constrained regime in the
-      observation. That is a simulator bug under 10.6, because env_spec 10 shows the regime, and it
-      affects every arm that reads it.
-      - Before G2, test-engineer adds a test on a constrained-regime small configuration that every
-        observation's `pricing_regime` is 1, so the fault is caught before any official run.
-      - If it is still found in S8, S8 is redone under 10.6, and the paper reports it: "In
-        `<n>` of S8's episodes the observation did not show the constrained regime on every day; S8
-        was rerun after the fix (`<decision>`)."
+    - **The S8 check** (prof-advisor G1 r8 m2, r9 m1; D-0176; prof-or, prof-stats G1 r10). A PPO
+      episode in S8 whose `held_input_days` is below its days means the constrained regime failed to
+      reach the held input. That has three possible causes, each with its own route.
+      - **The observation.** Before G2, test-engineer's T2.3d test checks, on a constrained-regime
+        small configuration, that every observation's `pricing_regime` is 1. If that test, or a check
+        of S8's recorded observations, shows the observation at fault, it is a simulator bug under
+        10.6, which applies in full: every official run is redone, and tuning made under the faulty
+        version is stale unless 10.6's reviewed decision says otherwise. The paper reports: "In `<n>`
+        of S8's episodes the observation did not show the constrained regime on every day; the
+        simulator was fixed under 10.6 and every official run was redone (`<decision>`)."
+      - **The feature map's mapping, or the runner.** Otherwise the fault is fixed under this
+        section's recorded-bug-fix rule, reported with S8 and listed as a deviation. S8's comparisons
+        stay those of the frozen arm. The paper reports: "In `<n>` of PPO's S8 episodes the held
+        regime input did not register the constrained regime on every day, through a fault in `<the
+        feature map | the runner>`; S8's comparisons are those of the frozen arm (`<decision>`)."
     - **A held-input day on an unshifted, unvaried world is a bug** (in T2.6's list, the feature
       map's mapping or the runner).
       - Found before any test run, it is fixed under this section's recorded-bug-fix rule: a ledger
@@ -1084,22 +1119,39 @@ A tuning attempt is one registered `tune` run in a `lab-autoresearch` loop.
         (`<inputs>`); the trained policies did not see the difference." It is listed as a deviation,
         and H2's test stays the test of the frozen arm.
     - **The untrained-input and clip-input shares** (`untrained_input_days` and `clip_input_days`
-      over episode days) are reported for the dev evaluations (the T3.5 pilot and S7's dev runs),
-      `tier1-v1`, each shift level, S8 and S9. Each is pooled, and is also given for each training
-      seed, 100 to 109 (prof-stats G1 r7 m2, r8 m1). The clip-input share is also given per field,
-      as input-days, from `clip_input_days_by_field`.
-    - **The dev share is the reference** (D-0172; prof-rl, prof-or, prof-advisor G1 r9). The test
-      and shift shares are read against the dev evaluations' shares, which are in-distribution by
-      construction. A share near the dev share says the clipping is routine; one well above it points
-      to clipping new at test. The dev shares are printed beside the C2.1 sentences and beside each
-      curve.
+      over episode days) are reported for the T3.5 pilot, S7's dev runs, `tier1-v1`, each shift level,
+      S8 and S9. Each is pooled, and is also given for each training seed, 100 to 109 (prof-stats G1 r7
+      m2, r8 m1). The clip-input share is also given per field, as input-days, from
+      `clip_input_days_by_field`.
+    - **The reference, and how it is read** (D-0174, which supersedes D-0172 in this part; all four
+      professors and the integrity-auditor, G1 r10).
+      - **The source.** `<dev share>` is always the frozen arm's share on S7's dev pairs: the 6 dev
+        worlds, evaluation seeds 1000 to 1004, training seeds 100 to 109, pooled and per training
+        seed. The same frozen checkpoints, normaliser and clip run there as at test. The T3.5 pilot's
+        shares come from attempt 0, perhaps under another normaliser, so they are reported with the
+        pilot and are never the reference.
+      - **What dev is.** The dev worlds are the train stores on a later, disjoint window with a new
+        parameter draw (3.3, 3.5), so they are not in-distribution, and the dev share can itself hold
+        the artefact. That holds for the calendar inputs too: the disjoint dev window can move a
+        calendar input that training never or rarely moved, and the per-field breakdown shows which
+        fields carry the clipping.
+      - **The reading is descriptive.** A test share near the dev share means no more clipping at
+        test than on that held-out window. It does not separate the artefact from clipping training
+        saw. The excess over it is clipping that the new store and window, or the shift level, added.
+        No threshold is set. The paper prints both shares with the per-seed range, and draws no
+        conclusion beyond that.
+      - **It may lean low.** The dev pairs are the ones tuning selected on, so the dev share may be
+        lower than a fresh window's (prof-or G1 r10). The comparison then errs towards reporting test
+        clipping as excess, and it favours no arm.
+      - The dev shares are printed beside the C2.1 sentences and beside each curve.
     - **What the share does and does not measure** (D-0168; prof-or G1 r7 M1, m1). It bounds how
       often an untrained input moved, not how much the action changed. Each move reaches the network
       at its structural scale, but through weights that training did not shape. It detects new values
       of single inputs, not new combinations: perishable stock older than its book shelf life, under
       the shared layout, is a new combination of inputs that each varied, so it adds nothing to the
-      share. It also misses inputs that varied rarely in training, for which the clip-input share
-      gives an upper bound.
+      share. It also misses inputs that varied rarely in training. For them the clip-input share
+      gives an upper bound on how often such an input was clipped, and it is silent on moves that
+      stay inside the clip (D-0175).
       Wherever the share is printed, these statements, the clip-input share and T3.6's record of the
       scales and the normaliser (its epsilon and clip) are printed with it (prof-rl G1 r7 minor, r8
       major).
@@ -1109,13 +1161,16 @@ A tuning attempt is one registered `tune` run in a `lab-autoresearch` loop.
       policies' response to it was not trained (on the dev worlds: `<dev share>`)." `<inputs>` names
       separately the inputs in every seed's `C_run`, such as a calendar column that no train window
       holds, and those in only some seeds' `C_run` (prof-rl G1 r7 minor). Nothing else follows.
-    - **The clip-input share beside C2.1** (D-0170, D-0172). When it is non-zero on C2.1's episodes,
-      this sentence goes beside C2.1, with the values for training seeds 100 to 109: "On `<share>` of
-      their test observations, a normalised input sat at the normaliser's clip (`<inputs>`); on the
-      dev worlds the share was `<dev share>`. This counts clipping that training may also have seen,
-      and is an upper bound on how often a rarely-varied input was clipped." `<inputs>` lists the
-      fields of `clip_input_days_by_field` with a non-zero share, each with its input-day share on
-      C2.1's episodes and on the dev worlds. Nothing else follows.
+    - **The clip-input share beside C2.1** (D-0170, D-0172, D-0174, D-0175). When it is non-zero on
+      C2.1's episodes, this sentence goes beside C2.1, with the values for training seeds 100 to 109:
+      "On `<share>` of their test observations, a normalised input sat at the normaliser's clip of
+      `<clip>` (`<inputs>`); on the dev worlds the share was `<dev share>`. This counts clipping that
+      training may also have seen, and is an upper bound on how often a rarely-varied input was
+      clipped; moves inside the clip are not counted."
+      - `<clip>` is the frozen configuration's clip, from T3.6's record.
+      - `<inputs>` lists the fields of `clip_input_days_by_field` whose share is non-zero on C2.1's
+        episodes, each with its input-day share there and on the dev worlds.
+      - Nothing else follows.
   - **Outside tuning.** The rule is part of attempt 0's file and its hash (4.2), and no tuning attempt
     may change it. A kept attempt that changes the feature map or the layout changes `C`, by the same
     rule.
@@ -1124,8 +1179,8 @@ A tuning attempt is one registered `tune` run in a `lab-autoresearch` loop.
       layout, and its `C_run` is recorded.
     - T3.6 also records the frozen configuration's layout, its feature map, whether any input that is
       not held carries stock on order, the structural scales and the normaliser's constants.
-    - It confirms that the frozen normaliser clips if it divides by a spread estimated from training,
-      and that no evaluation updates it (D-0172).
+    - It confirms that the frozen normaliser clips, at no more than 10 normalised units, if it divides
+      by a spread estimated from training, and that no evaluation updates it (D-0172, D-0175).
     - A mismatch is a recorded bug fix: the final seeds are retrained before any test run, and the
       count of such events is reported.
   - **What it means for the results.** The trained policies meet such a shift only through its
@@ -1531,7 +1586,7 @@ Both are described below.
 | identity | `arm`, `run_id`, `campaign`, `world_id`, `declared_worlds` (the run's `HARNESS_WORLDS`, or null), `world_family` (the family loaded: train, dev, test or shift), `base_world_id` (the base world of a shifted or variant world; null otherwise), `shift_family` and `shift_level` (null if not shifted), `variant` (the S9 parameter ID and value under env_spec 12.1; null if none), `eval_seed`, `train_seed` (null unless the arm is trained), `privileged` (true only for `oracle`, `oracle-list` and `hindsight`) |
 | outcome | `days_run` (always 180), `pricing_regime` (free or constrained, env_spec P47), `profit` (`J`), `revenue`, `cogs`, `spoilage_cost`, `disposal_cost`, `holding_cost`, `order_cost`, `lost_sales_penalty`, `terminal_adjustment`, `purchase_cost`, each as env_spec 14.3 defines it. The code asserts env_spec 14.3's profit identity, cash identity and the link between them |
 | operations | `demand_units` (true demand, capped as env_spec 5.2 says), `sales_units`, `lost_units`, `sku_days`, `stockout_sku_days` (SKU-days with `lost_units > 0`), `received_units`, `spoiled_units`, `received_units_by_class` and `spoiled_units_by_class` (for each of short, medium and non-perishable SKUs, the sums of `received_units` and of `spoiled_units` over that class's SKUs, for 13.5's spoilage check; D-0118), `price_change_sku_days` (SKU-days whose price index differs from the day before; day 0 is compared with the prehistory's list price), `above_list_sku_days` (SKU-days priced above list), `median_sku_price_changes_per_week` (each SKU's price-change days divided by its weeks, then the median over SKUs), `peak_stock_value` and `mean_stock_value` (end-of-day on-hand at true unit cost, summed over SKUs; the maximum and the mean over days) |
-| validity | `price_clips`, `order_clips` (SKU-days clipped, env_spec section 6), `order_clips_by_class` (for each of short, medium and non-perishable SKUs, the clipped SKU-days and the SKU-days, for H*'s clip rate, 4.10), `estimation_fallbacks_by_class` (`heuristic` only: for each shelf-life class, the SKU-days on which H*'s estimation window widened to `H`, and those on which its last estimate was carried forward, 4.10), `fallback_days_parse`, `fallback_days_refusal`, `fallback_days_timeout`, `fallback_days_transport`, `fallback_days_exception`, `fallback_sku_fields` (section 9.4), `notes_truncations`, `held_input_days`, `untrained_input_days` and `clip_input_days` (`ppo` and `ppo-ref` only, per training seed: days on which an input of the held set `C` differed from its fixed value, days on which an input of the run's set `C_run` differed from its training value, and days on which any network input outside `C` and `C_run`, after the normaliser, sat at the normaliser's clip, null if it has none; `clip_input_days_by_field` holds, for each env_spec 10 field and each feature-map output, the clipped input-days (summed over days, that field's network inputs outside `C` and `C_run` at the clip) and the input-days (those inputs times the episode's days); null for every other arm; 4.3, D-0159, D-0170, D-0172) |
+| validity | `price_clips`, `order_clips` (SKU-days clipped, env_spec section 6, as the view's flags show them, the same for every arm; D-0178), `order_qmax_setdowns` (language-model arms only: SKU-days on which the reply's order exceeded Q_max and the wrapper set it to Q_max, written by the language-model arms' runner; null for every other arm; env_spec 14.2, D-0178), `order_clips_by_class` (for each of short, medium and non-perishable SKUs, the clipped SKU-days and the SKU-days, for H*'s clip rate, 4.10), `estimation_fallbacks_by_class` (`heuristic` only: for each shelf-life class, the SKU-days on which H*'s estimation window widened to `H`, and those on which its last estimate was carried forward, 4.10), `fallback_days_parse`, `fallback_days_refusal`, `fallback_days_timeout`, `fallback_days_transport`, `fallback_days_exception`, `fallback_sku_fields` (section 9.4), `notes_truncations`, `held_input_days`, `untrained_input_days` and `clip_input_days` (`ppo` and `ppo-ref` only, per training seed: days on which an input of the held set `C` differed from its fixed value, days on which an input of the run's set `C_run` differed from its training value, and days on which any network input outside `C` and `C_run`, after the normaliser, sat at the normaliser's clip, null if it has none; `clip_input_days_by_field` holds, for each env_spec 10 field and each feature-map output, the clipped input-days (summed over days, that field's network inputs outside `C` and `C_run` at the clip) and the input-days (those inputs times the episode's days); null for every other arm; 4.3, D-0159, D-0170, D-0172) |
 | model calls | `api_calls`, `input_tokens`, `output_tokens`, `cost_usd`, `served_model_mismatches` (arms that call a model) |
 | reference | `static_profit`: per SKU, the expected window profit at each allowed grid index, at true parameters with stock not limiting, null outside the allowed range (env_spec 14.3, D-0100). It is written only in `naive`'s official episodes, and is null in every other run, so no tuning author sees a true-parameter quantity. S13 reads it (7.5) |
 
@@ -1604,8 +1659,8 @@ of 7.3:
   7.5) shows how much of each arm's score depends on such paths;
 - `peak_stock_value` and `mean_stock_value`;
 - clip counts `price_clips` and `order_clips`, for every arm;
-- for arms that call a model: fallback counts by type, served-model mismatches, `api_calls`, tokens and
-  `cost_usd` per episode;
+- for arms that call a model: fallback counts by type, the set-downs to Q_max (`order_qmax_setdowns`,
+  D-0178), served-model mismatches, `api_calls`, tokens and `cost_usd` per episode;
 - for every arm, from the ledger: tuning attempts used, store-days used, and, for language-model arms,
   total tuning tokens and cost.
 
@@ -2411,11 +2466,13 @@ The angle-bracketed fields are filled from claims.
 - **The untrained-input share beside each curve** (D-0159). Beside each family-direction's curve, the
   paper prints PPO's untrained-input share at each level (4.3, 5.1). It shows how often the shift took
   an input outside what that policy's own training had covered, for example stock left to age longer
-  at a lower demand level. The clip-input share is printed beside it. Both carry the dev share as
-  their reference (4.3, D-0172). The values for training seeds 100 to 109, and the clip-input share
-  per field, go in the appendix. Printed with them are 4.3's statements (frequency rather than effect;
-  single inputs rather than combinations; the clip-input share as an upper bound for rarely-varied
-  inputs) and T3.6's record of the scales and the normaliser (D-0168, D-0170, D-0172). At the demand-level levels, a unit
+  at a lower demand level. The clip-input share is printed beside it. Both carry as their reference
+  the frozen arm's share on S7's dev pairs, read descriptively (4.3, D-0174). The values for training
+  seeds 100 to 109, and the clip-input share per field, go in the appendix. Printed with them are
+  4.3's statements and T3.6's record of the scales and the normaliser, its clip included (D-0168,
+  D-0170, D-0174, D-0175). The statements are: frequency rather than effect; single inputs rather
+  than combinations; the clip-input share as an upper bound on how often a rarely-varied input was
+  clipped, silent on moves inside the clip. At the demand-level levels, a unit
   count in `C_run` is scaled by the shifted world's capacity (env_spec 8), while inputs outside
   `C_run` keep their training spread. So the substitution's units move with the level (prof-rl G1 r8
   minor).
@@ -2578,7 +2635,8 @@ so env_spec's per-SKU rule applies to every SKU.
 | timeout: the request was accepted, but no complete reply came within 600 s | whole-day fallback, no retry. This is the model's behaviour (long reasoning), not an outage, and never counts towards an infrastructure failure (10.4) | `fallback_days_timeout` |
 | the reply as a whole cannot be parsed | whole-day fallback; no repair turn and no retry | `fallback_days_parse` |
 | refusal (provider refusal flag or finish reason) | whole-day fallback | `fallback_days_refusal` |
-| some SKU fields unusable, or some values clipped | as env_spec section 14.2 says | `fallback_sku_fields`, `price_clips`, `order_clips`, from env_spec's counts |
+| some SKU fields unusable, or some values clipped | as env_spec section 14.2 says | `fallback_sku_fields`, `price_clips`, `order_clips`, from env_spec's counts. The two clip counts are the SKU-days that env_spec 6 clips, as the view's flags show them: the allowed price range, the constrained regime's rule and the capacity headroom. They mean the same for every arm (D-0178) |
+| an order above Q_max | set to Q_max by the wrapper, then clipped like any order (env_spec 14.2). The set-down is not a clip | `order_qmax_setdowns` (5.1), not one of the end-of-episode summary's eight counts (D-0178) |
 | notes over the cap (9.3) | truncated to the cap | `notes_truncations` |
 | a call served by a model or provider other than the frozen one | the episode is an infrastructure failure (10.4) | `served_model_mismatches` |
 
@@ -2962,9 +3020,9 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | T3.2 (baseline-engineer) | `pto` as 4.9 defines it | prof-or |
 | T3.3 (baseline-engineer) | `oracle`, `oracle-list` and `hindsight` with their arguments and brute-force checks; the exact-DP quality report (4.5); the normaliser decision (5.4) | prof-or; prof-rl |
 | T3.3a (baseline-engineer) | the Phase 2 pilot, after T2.12 and T2.9, before T3.5 and T3.6, with its fixed triggers (10.1); the bite check (8.9); the store realism checks of 13.5, from the pilot's own episodes | prof-or; integrity-auditor; prof-stats |
-| T3.4 (rl-engineer) | the library cross-check and its agreement rule (4.3); the held-inputs rule of 4.3 in the single-file PPO and around the library PPO, applied to the feature map's un-normalised outputs before any normaliser, with `C` computed from T2.6's list for the network's layout and feature map; the trainer's record of `C_run`, and of `C_run` up to each dev checkpoint; the structural scales of 4.3's list for inputs in `C_run` (D-0168, D-0170); one evaluator, the same at every checkpoint and wrapping both the single-file and the library PPO in the cross-check (4.3, D-0170); the runner's `held_input_days`, `untrained_input_days`, `clip_input_days` and `clip_input_days_by_field` (5.1); unit tests that a held input is held at evaluation, that a normaliser never sees it move, that a feature built from `pipeline` and an unheld field sees the unheld value while a passed-through `pipeline` is held, that a moving input in `C_run` enters at its structural scale and never counts in a clip field, that a checkpoint uses `C_run` up to that checkpoint, that no evaluation updates the normaliser's statistics in either implementation, and that the four counts are right on a constructed episode; a record of attempt 0's layout, feature map, structural scales and normaliser constants (its epsilon and clip; every attempt's normaliser that divides by an estimated spread must clip), and of whether any input that is not held carries stock on order (D-0159, D-0168, D-0170, D-0172) | test-engineer; prof-rl |
+| T3.4 (rl-engineer) | the library cross-check and its agreement rule (4.3); the held-inputs rule of 4.3 in the single-file PPO and around the library PPO, applied to the feature map's un-normalised outputs before any normaliser, with `C` computed from T2.6's list for the network's layout and feature map; the trainer's record of `C_run`, and of `C_run` up to each dev checkpoint; the structural scales of 4.3's list for inputs in `C_run` (D-0168, D-0170); one evaluator, the same at every checkpoint and wrapping both the single-file and the library PPO in the cross-check (4.3, D-0170); the runner's `held_input_days`, `untrained_input_days`, `clip_input_days` and `clip_input_days_by_field` (5.1); unit tests that a held input is held at evaluation, that a normaliser never sees it move, that a feature built from `pipeline` and an unheld field sees the unheld value while a passed-through `pipeline` is held, that a moving input in `C_run` enters at its structural scale and never counts in a clip field, that a checkpoint uses `C_run` up to that checkpoint, that no evaluation updates the normaliser's statistics in either implementation, and that the four counts are right on a constructed episode; a record of attempt 0's layout, feature map, structural scales and normaliser constants (its epsilon and clip; every attempt's normaliser that divides by an estimated spread must clip, at no more than 10 normalised units, with a test of the bound), and of whether any input that is not held carries stock on order (D-0159, D-0168, D-0170, D-0172, D-0175) | test-engineer; prof-rl |
 | T3.5 (rl-engineer) | the attempt-0 hash recorded before the first run; the pilot run once, rerun only under 10.4 (4.2, 4.3); `E` from measured throughput, `σ̂²_train`, the flatness doubling (4.3). There is no seed rule: `K` = 10 is fixed | prof-stats; prof-rl |
-| T3.6 (lead) | the 30-attempt loops with the keep rules of 4.2; heuristic attempts from 6; every arm's attempt 0 at its recorded hash, PPO's being T3.5's file (4.2, 4.3); arm freezes; the audits at each freeze, including the hash check (4.1, 4.2, 8.8); at PPO's freeze, a two-sided check: each frozen checkpoint's held set equals the rule's `C` for the frozen layout and feature map, and its `C_run` is recorded. It also records the frozen configuration's layout, its feature map, whether any input that is not held carries stock on order (the record 8.3, 8.6 and H4 read), its structural scales and its normaliser constants, and confirms that the frozen normaliser clips if it divides by an estimated spread and is not updated by any evaluation (D-0172). A mismatch is a recorded bug fix, with the final seeds retrained before any test run and the count reported; `held_input_days` is 0 on every dev evaluation, and a non-zero day before any test run is handled the same way (4.3, D-0159) | prof-rl |
+| T3.6 (lead) | the 30-attempt loops with the keep rules of 4.2; heuristic attempts from 6; every arm's attempt 0 at its recorded hash, PPO's being T3.5's file (4.2, 4.3); arm freezes; the audits at each freeze, including the hash check (4.1, 4.2, 8.8); at PPO's freeze, a two-sided check: each frozen checkpoint's held set equals the rule's `C` for the frozen layout and feature map, and its `C_run` is recorded. It also records the frozen configuration's layout, its feature map, whether any input that is not held carries stock on order (the record 8.3, 8.6 and H4 read), its structural scales and its normaliser constants, and confirms that the frozen normaliser clips, at no more than 10 normalised units, if it divides by an estimated spread, and is not updated by any evaluation (D-0172, D-0175). A mismatch is a recorded bug fix, with the final seeds retrained before any test run and the count reported; `held_input_days` is 0 on every dev evaluation, and a non-zero day before any test run is handled the same way (4.3, D-0159) | prof-rl |
 | T3.7a (stats-analyst) | the analysis code and its tests (7.7); H2's sensitivity record before T3.7 (7.8) | prof-stats |
 | T3.7 (run-operator) | `tier1-v1` with S8; the uniqueness key and retry notes (7.1, 10.4); the check that the ledger shows the `analysis` freeze and every `arm:*` freeze before the first `tier1-v1` official run (7.7, 10.1) | integrity-auditor |
 | T3.8 (stats-analyst) | the confirmatory analysis of 7.2 and 7.5, from the frozen code | prof-stats |
@@ -2972,7 +3030,7 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | T3.10 (integrity-auditor) | reproduction, its sampling seed and tolerance (10.8) | prof-stats |
 | T4.3 (llm-engineer) | the cost pilot on a train world; the cut step (9.6) | integrity-auditor |
 | T4.4 (llm-engineer) | prompt tuning with `c` = 0 and the fresh-dev guard (9.5); H1's sensitivity record (7.8) | prof-rl |
-| T4.5 (llm-engineer) | the reflection prompt's hash recorded before the first practice episode; episode e played with playbook e - 1; practice views built with `train=False`; each reflection call's input is the summary of the episode just played and the current playbook, nothing else; no summary in any other logged call, checked in the API logs (9.7, D-0149); the frozen playbook goes to T6.0's read at its freeze (9.7, D-0156) | prof-rl |
+| T4.5 (llm-engineer) | the reflection prompt's hash recorded before the first practice episode; episode e played with playbook e - 1; practice views built with `train=False`; each reflection call's input is the summary of the episode just played and the current playbook, nothing else; no summary in any other logged call, checked in the API logs (9.7, D-0149); the frozen playbook goes to T6.0's read at its freeze (9.7, D-0156); the runner produces 9.4's eight summary counts and, before the reflection call reads the summary, tests each against its own per-day log. `price_clips` and `order_clips` are also tested to equal exactly the episode's env_spec 6 clip flags in `info`, since under D-0178 the set-down to Q_max is not a clip. `order_qmax_setdowns` is tested against the parser's per-day log of replies above Q_max (D-0177, D-0178; prof-or T2.3b r4) | prof-rl |
 | T4.8 (stats-analyst) | the end-game checks on language-model episodes, including the prompt loop's kept prompts (4.7) | prof-stats |
 | T6.0 (lead; the integrity-auditor files the audits) | the seal audits at each arm freeze, before T3.7, before T6.1 and before G6 (4.1, 8.8), including the `train=True` small-configuration item (4.1); at `arm:llm-A-practice`'s freeze, the frozen playbook read against 9.2's list and 4.7's window end dates, and its count of distinct SKU labels (9.7, D-0156) | integrity-auditor |
 | T6.1 (run-operator) | the shift seed decision (8.7); the timing rule for cuts (10.9) | integrity-auditor |
@@ -3032,7 +3090,7 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | an end-game keyed to dates | the end-game rule and both T3.9 date checks (4.7); the T2.9 probe on dev windows (4.7) |
 | a tuning or development run touching shift worlds | the loader refusal, the freeze, and the ledger audit (4.1) |
 | a trained policy meeting inputs that the design fixes in training: the lead-time levels (`pipeline`), S8 (`pricing_regime`), S9's store terms (prof-rl G1 r5, r6) | the policies hold such inputs at their fixed values (4.3), so their response is what training taught them about the inputs they read, not an artefact of initialisation or normalisation; "unshifted, unvaried" excludes S8's constrained regime, whose held-input days are reported with S8 and never beside C2.1 (4.3, D-0167); the two-sided freeze check against T2.6's list (10.10); 8.6's fixed sentence beside each affected result; `ppo-ref`'s transfer gap at the outermost level (8.8) |
-| a trained policy meeting an input that its own training happened never to move, or moved only rarely, such as stock aged longer than its policy ever kept, at nominal or at a shift level (prof-stats, prof-or G1 r6, r7; prof-rl G1 r8) | an input that never moved is not held: it enters at a structural scale, never through epsilon or the clip (D-0168), and is counted as `untrained_input_days`; a rarely-moved input is neither rescaled nor counted as untrained, and clipping is counted as `clip_input_days` and per field as input-days, an upper bound on how often such an input was clipped (D-0170, D-0172); both are reported pooled and for training seeds 100 to 109, for dev, `tier1-v1` (C2.1's episodes, evaluation seeds 0 to 9), each shift level, S8 and S9, read against the dev share and with fixed sentences beside C2.1 when non-zero; the untrained share is stated to bound frequency, not effect, and single inputs, not combinations (5.1, 4.3, D-0159) |
+| a trained policy meeting an input that its own training happened never to move, or moved only rarely, such as stock aged longer than its policy ever kept, at nominal or at a shift level (prof-stats, prof-or G1 r6, r7; prof-rl G1 r8) | an input that never moved is not held: it enters at a structural scale, never through epsilon or the clip (D-0168), and is counted as `untrained_input_days`; a rarely-moved input is neither rescaled nor counted as untrained, and clipping, under a clip of at most 10, is counted as `clip_input_days` and per field as input-days: an upper bound on how often such an input was clipped, silent on moves inside the clip (D-0170, D-0172, D-0175); both are reported pooled and for training seeds 100 to 109, for S7's dev runs, `tier1-v1` (C2.1's episodes, evaluation seeds 0 to 9), each shift level, S8 and S9, read descriptively against the frozen arm's share on S7's dev pairs (D-0174) and with fixed sentences beside C2.1 when non-zero; the untrained share is stated to bound frequency, not effect, and single inputs, not combinations (5.1, 4.3, D-0159) |
 | a lead-time decline that the training design builds in, since H* counts stock on order by formula and the trained policies never saw any (prof-rl G1 r5) | stated before data, in H4 and 8.6, and kept confirmatory with that lean (D-0153); `ppo-ref` at +6 (8.8) |
 
 **What "held out" means.** The test worlds differ from the train worlds in three things only:
@@ -3139,9 +3197,11 @@ their positions.
     untrained-input share is reported at nominal and at every shift level (4.3, D-0159). It counts
     how often an untrained input moved, not how much the action changed, and new values of single
     inputs, not new combinations of inputs that each varied (D-0168). Inputs that varied only
-    rarely in training are neither rescaled nor counted as untrained. The clip-input share, reported
-    beside it per field and against the dev share, counts clipping, so it gives an upper bound on how
-    often they were clipped and does not measure it (D-0170, D-0172);
+    rarely in training are neither rescaled nor counted as untrained. The clip-input share is
+    reported beside it per field, with the frozen arm's dev share as a descriptive reference and the
+    clip (at most 10) printed. It counts clipping, so it gives an upper bound on how often such an
+    input was clipped. A move that stays inside the clip is not counted, and the share does not
+    measure the artefact (D-0170, D-0172, D-0174, D-0175);
   - the language-model arms have few episodes, and a smaller tuning budget than PPO (4.8);
   - the store has no cash constraint (env_spec section 17, item L18), so the paper reports stock value
     instead;
@@ -3517,7 +3577,7 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Store realism | "beside" Census and EIB-121 (D-0108) | `RGM` and `WR_c` of H* attempt 0 in the pilot, fixed comparison sets and bounds, fixed sentences, no value changed (13.5) | new at T1.10 | prof-or T2.5 r1 M4, M5 | D-0117, D-0118 |
 | Store realism figures, as printed | point estimates | each with its descriptive bootstrap interval, the sentence chosen by the point estimate; the margin sentence says the assumed band largely sets `RGM`, and names the M5 retailer's consolidated rate in the set (13.5) | extended at G1 r5 | prof-stats G1 r5 M3, m4; prof-advisor G1 r5 m2 | D-0117, D-0118, D-0123 |
 | Practice reflection's input | "the wrapper's end-of-episode summary", not defined | env_spec 14.2's summary: book-value accounting of the arm's own episode, means per day, profit included; episode e played with playbook e − 1; only the reflection call reads it. Its profit compares SKUs within an episode, not playbooks across stores; the frozen playbook's SKU-label count is reported beside C3.1; the playbook is read against 9.2 at its freeze (9.7, H3) | defined before G1 r5; its reason corrected at G1 r5 | lead seq 675; prof-stats G1 r5 M2, m6; prof-advisor G1 r5 m1; prof-rl G1 r5 minor | D-0149, D-0156 |
-| Inputs constant in PPO's training | not stated | the inputs env_spec's rules fix in every unshifted, unvaried world (no shift, no variant, free regime), after attempt 0's fixed feature map and before any normaliser, held at their fixed value; the same for every seed; inputs that one run's training left constant counted, not held (`untrained_input_days`), and entering at a structural scale listed per field; rarely-varied inputs bounded above by `clip_input_days` and its per-field input-days, read against the dev share; every attempt's normaliser that divides by an estimated spread clips, and no evaluation updates it; one evaluator at every dev checkpoint and in both cross-check implementations; the shares stated to bound frequency, not effect; a held-input day at nominal a bug with a fixed remedy; a two-sided freeze check (4.3) | new at G1 r5 (empirical, D-0152); made structural at G1 r6; scoped and scaled at G1 r7 and r8; the clip count refined at G1 r9 | prof-rl G1 r5 blocking; prof-rl, prof-stats, prof-or G1 r6 blocking; prof-or G1 r7 B1, M1; prof-stats G1 r7 M1; prof-rl G1 r8 majors; prof-advisor G1 r9 M1, M2; prof-rl G1 r9 major | D-0159 (superseding D-0152), D-0167, D-0168, D-0170, D-0172 |
+| Inputs constant in PPO's training | not stated | the inputs env_spec's rules fix in every unshifted, unvaried world (no shift, no variant, free regime), after attempt 0's fixed feature map and before any normaliser, held at their fixed value; the same for every seed; inputs that one run's training left constant counted, not held (`untrained_input_days`), and entering at a structural scale listed per field; how often a rarely-varied input was clipped bounded above by `clip_input_days` and its per-field input-days, silent on moves inside the clip, read descriptively against the frozen arm's share on S7's dev pairs; every attempt's normaliser that divides by an estimated spread clips, at no more than 10, and no evaluation updates it; one evaluator at every dev checkpoint and in both cross-check implementations; the shares stated to bound frequency, not effect; a held-input day at nominal a bug with a fixed remedy; a two-sided freeze check (4.3) | new at G1 r5 (empirical, D-0152); made structural at G1 r6; scoped and scaled at G1 r7 and r8; the clip count refined at G1 r9 and r10 | prof-rl G1 r5 blocking; prof-rl, prof-stats, prof-or G1 r6 blocking; prof-or G1 r7 B1, M1; prof-stats G1 r7 M1; prof-rl G1 r8 majors; prof-advisor G1 r9 M1, M2; prof-rl G1 r9 major; all four professors G1 r10 | D-0159 (superseding D-0152), D-0167, D-0168, D-0170, D-0172, D-0174, D-0175, D-0176 |
 | H4's summary counts | over the nine | given twice, over the nine and over those whose levels move no held input, naming the ones left out; lead time marked in the day-0 group (8.3, 8.6) | new at G1 r6 | prof-advisor G1 r6 M-A; prof-stats G1 r6 M1 | D-0161 |
 | H3's replication | "replicates that in a different business" | Shen's question, not his conditions: a different business, a weaker practice signal and a harder transfer; three exploratory candidate reasons, practice conditions first (1, H3) | qualified at G1 r6 | prof-advisor G1 r6 M-B; literature-scout's memo | D-0162 |
 | Margin sentences' direction | "worth more at higher margins, so ... may overstate" (and its mirror) | no direction: through the Lerner tie the margins set the price responses, and the net effect is not signed (13.5); P30 stays | corrected at G1 r6 | prof-advisor G1 r6 B1; prof-or G1 r6 B2 | D-0160 (superseding D-0158) |
