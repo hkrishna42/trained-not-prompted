@@ -1,0 +1,52 @@
+== storegym from: /private/tmp/claude-501/s/266707906230/scratchpad/t27r2/main/.venv/lib/python3.12/site-packages/storegym/__init__.py
+== collect
+tests/sim/test_text_wrapper.py::test_text_round_trips_every_field_every_day
+tests/sim/test_text_wrapper.py::test_render_has_no_hidden_state
+tests/sim/test_text_wrapper.py::test_labels_date_line_and_no_identity[0]
+tests/sim/test_text_wrapper.py::test_labels_date_line_and_no_identity[1]
+tests/sim/test_text_wrapper.py::test_labels_date_line_and_no_identity[2]
+tests/sim/test_text_wrapper.py::test_events_are_printed_by_name_and_parse_back
+tests/sim/test_text_wrapper.py::test_a_name_list_of_the_wrong_length_is_refused
+tests/sim/test_text_wrapper.py::test_cost_shift_text_identity_holds_with_names
+tests/sim/test_text_wrapper.py::test_identical_observations_give_identical_text_across_a_cost_shift
+tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record[0.0]
+tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record[0.08]
+tests/sim/test_text_wrapper.py::test_summary_agrees_with_the_record_on_random_unshifted_worlds
+tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[s_c-up]
+tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[s_c-down]
+tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[pi_L]
+tests/sim/test_text_wrapper.py::test_summary_text_ignores_true_cost_lost_sale_penalty_and_terminal_value[v_T]
+tests/sim/test_text_wrapper.py::test_summary_text_has_exactly_the_fields_at_the_stated_precision
+tests/sim/test_text_wrapper.py::test_summary_raises_before_truncation
+tests/sim/test_text_wrapper.py::test_summary_code_passes_the_static_check
+tests/sim/test_text_wrapper.py::test_summary_is_built_from_the_views_observations_info_and_actions_alone
+tests/sim/test_text_wrapper.py::test_summary_refuses_counts_other_than_protocol_9_4s[missing]
+tests/sim/test_text_wrapper.py::test_summary_refuses_counts_other_than_protocol_9_4s[extra]
+tests/sim/test_text_wrapper.py::test_summary_refuses_counts_other_than_protocol_9_4s[negative]
+tests/sim/test_text_wrapper.py::test_summary_refuses_counts_other_than_protocol_9_4s[fraction]
+
+24 tests collected in 0.20s
+== gating -ra
+........................                                                 [100%]
+24 passed in 2.07s
+exit 0
+== gating deep
+........................                                                 [100%]
+24 passed in 7.87s
+exit 0
+== full suite
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[smoke-naive]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[smoke-random]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[dev-naive]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[dev-random]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[tune-naive]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[tune-random]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[analysis-naive]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[analysis-random]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[official-naive]
+FAILED tests/runner/test_runner.py::test_static_profit_is_written_only_in_naives_official_episodes[official-random]
+FAILED tests/runner/test_runner.py::test_episodes_do_not_depend_on_their_order[naive]
+FAILED tests/runner/test_runner.py::test_episodes_do_not_depend_on_their_order[random]
+FAILED tests/runner/test_runner.py::test_runner_starts_a_new_process_for_each_episode
+13 failed, 331 passed in 93.09s (0:01:33)
+exit 1

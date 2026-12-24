@@ -1,0 +1,65 @@
+ok   A1 day 0: last number of S01's 'sold' row in o_1 is day 0's sales (oldest first)
+ok   A1 day 1: last number of S01's 'sold' row in o_2 is day 1's sales (oldest first)
+ok   A1 day 2: last number of S01's 'sold' row in o_3 is day 2's sales (oldest first)
+ok   A1 day 3: last number of S01's 'sold' row in o_4 is day 3's sales (oldest first)
+ok   A1 day 4: last number of S01's 'sold' row in o_5 is day 4's sales (oldest first)
+ok   A1 day 5: last number of S01's 'sold' row in o_6 is day 5's sales (oldest first)
+ok   A1 day 6: last number of S01's 'sold' row in o_7 is day 6's sales (oldest first)
+ok   A1 day 7: last number of S01's 'sold' row in o_8 is day 7's sales (oldest first)
+ok   A2 o_1: S01's day-0 order prints as '1: <units>' (days since ordered)
+ok   A2 o_2: S01's day-0 order prints as '2: <units>' (days since ordered)
+ok   A3 o_3: S01's day-0 order (lead time 3) has arrived and prints as age 0
+ok   A3 o_3: nothing of S01 is left on order
+ok   B1 constrained: the non-perishable SKU's index changes only on days the text calls Saturday
+ok   B1 constrained: the perishable SKU follows the request every day (3/4 alternating, at most list)
+ok   B2 action space: Q_max is 64, which RULES does not state
+ok   C0 S01's grid at list 2.49 (section 6 rounding)
+ok   C1 plain JSON
+ok   C1 plain JSON with surrounding whitespace
+ok   C1 one ```json fence
+ok   C1 one bare ``` fence
+ok   C1 one ```JSON fence (upper case tag)
+ok   C1 fence closed on the JSON's own line
+ok   C1 prose, then a fence
+ok   C1 a fence, then prose
+ok   C1 two fences
+ok   C1 UTF-8 byte order mark before the object
+ok   C1 repeated top-level key
+ok   C1 repeated key inside a SKU
+ok   C1 a JSON array
+ok   C1 skus is a list
+ok   C1 price as a JSON number 2.49
+ok   C1 price '2.490'
+ok   C1 price ' 2.49 ' (spaces)
+ok   C1 order 3.0, '3', '3.0'
+ok   C1 order 65 and 1e2 set down to Q_max; '1e2' unusable
+ok   C2 price '$2.49': S01 alone falls back (yesterday's level 5, order 0)
+ok   C2 price '2.5' (not a grid price): S01 alone falls back (yesterday's level 5, order 0)
+ok   C2 price '2.495': S01 alone falls back (yesterday's level 5, order 0)
+ok   C2 price '1e0' string: S01 alone falls back (yesterday's level 5, order 0)
+ok   C2 order -1: S01 alone falls back (yesterday's level 5, order 0)
+ok   C2 order 2.5: S01 alone falls back (yesterday's level 5, order 0)
+ok   C2 order true: S01 alone falls back (yesterday's level 5, order 0)
+ok   C2 order null: S01 alone falls back (yesterday's level 5, order 0)
+ok   C2 order missing: S01 alone falls back (yesterday's level 5, order 0)
+ok   C2 price missing: S01 alone falls back (yesterday's level 5, order 0)
+ok   C2 SKU entry a string: S01 alone falls back (yesterday's level 5, order 0)
+ok   C2 order NaN: S01 falls back
+ok   C3 unusable price with order 99: S01 sends order 0, and order_set_down is still reported
+DIFF C4 order as a 5001-digit JSON integer: set down to Q_max (14.2) rather than the whole reply unparseable
+       expected {'parsed': True, 'order0': 64}
+       got      {'parsed': False, 'order0': 0}
+ok   C4 the same order as a string: set down to Q_max
+ok   C5 labels S1 and s01 are ignored: S01 falls back, extra S04 ignored
+ok   C6 notes not a string gives ''
+ok   C7 fallback_action on o_1 keeps the level charged on day 0
+ok   C7 fallback_action on o_0 is list (5) for every SKU
+ok   C8 grid at list 0.05
+ok   C8 tied prices map to the level nearest list
+ok   D1 count_tokens('')
+ok   D2 8,000 letters with no space count by bytes (2,000)
+ok   D3 '  sold: 0 3 12 1000' splits into pieces
+ok   D4 every character of a rendered observation is covered by some piece (no gaps)
+ok   D5 numerals in RULES (list numbering, labels, flag values, shelf life 0)
+ok   D6 RULES names no Q_max, day count, episode length, data set or store
+ok   D7 count_tokens(RULES)
