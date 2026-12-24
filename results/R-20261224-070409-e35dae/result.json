@@ -1,0 +1,79 @@
+{
+ "metrics": {
+  "base_failed": [
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[0]",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[1]",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[2]",
+   "tests/sim/test_qmax.py::test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused[3]",
+   "tests/sim/test_qmax.py::test_a_reset_into_such_a_world_is_refused_and_leaves_no_episode",
+   "tests/sim/test_qmax.py::test_capacity_above_q_max_cases_is_refused_and_at_q_max_it_loads",
+   "tests/sim/test_qmax.py::test_capacity_is_counted_in_cases_rounded_up",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[dev-dev-dev]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[shift-official-shift]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[test-official-test]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[train-dev-dev]",
+   "tests/sim/test_qmax.py::test_every_family_is_checked_sealed_worlds_included[variant-official-shift]",
+   "tests/sim/test_text_reply.py::test_a_code_fence_with_another_info_string_or_crlf_line_ends_is_still_one_fence",
+   "tests/sim/test_text_reply.py::test_numbers_of_any_length_are_read"
+  ],
+  "base_summary": "14 failed, 359 passed in 122.77s (0:02:02)",
+  "new_cases": [
+   "tests/sim/test_s8_regime.py::test_every_observation_of_every_episode_shows_the_constrained_regime",
+   "tests/sim/test_s8_regime.py::test_the_constrained_regime_shows_on_every_day_at_official_shapes",
+   "tests/sim/test_s8_regime.py::test_the_regime_shown_follows_the_world_across_resets"
+  ],
+  "new_cases_failing_on_base": [],
+  "breaks": 8,
+  "caught": 8,
+  "not_caught": [],
+  "new_cases_shown_by_no_break": [],
+  "named_not_red": {},
+  "extra_red": {
+   "regime-never-shown": [
+    "tests/sim/test_api.py::test_observation_contents_match_section_10",
+    "tests/sim/test_regime_rule.py::test_field_and_rule_agree_across_resets_that_switch_the_world",
+    "tests/sim/test_regime_rule.py::test_the_store_enforces_the_rule_its_field_shows",
+    "tests/sim/test_text_labels.py::test_store_terms_are_the_worlds_and_the_regime_word_is_its_own"
+   ],
+   "regime-not-loaded": [
+    "tests/sim/test_api.py::test_observation_contents_match_section_10",
+    "tests/sim/test_bounds.py::test_constrained_regime_holds_non_perishables_until_saturday",
+    "tests/sim/test_bounds.py::test_prices_are_clipped_grid_prices_inside_the_regime",
+    "tests/sim/test_regime_rule.py::test_field_and_rule_agree_across_resets_that_switch_the_world",
+    "tests/sim/test_regime_rule.py::test_the_store_enforces_the_rule_its_field_shows",
+    "tests/sim/test_text_labels.py::test_store_terms_are_the_worlds_and_the_regime_word_is_its_own",
+    "tests/sim/test_text_reply.py::test_the_rules_texts_held_weekday_is_the_one_the_simulator_holds_to"
+   ],
+   "regime-shown-only-at-reset": [
+    "tests/sim/test_api.py::test_observation_contents_match_section_10",
+    "tests/sim/test_regime_rule.py::test_field_and_rule_agree_across_resets_that_switch_the_world",
+    "tests/sim/test_regime_rule.py::test_the_store_enforces_the_rule_its_field_shows",
+    "tests/sim/test_text_labels.py::test_store_terms_are_the_worlds_and_the_regime_word_is_its_own"
+   ],
+   "regime-hidden-on-saturdays": [
+    "tests/sim/test_api.py::test_observation_contents_match_section_10",
+    "tests/sim/test_regime_rule.py::test_field_and_rule_agree_across_resets_that_switch_the_world",
+    "tests/sim/test_regime_rule.py::test_the_store_enforces_the_rule_its_field_shows",
+    "tests/sim/test_text_labels.py::test_store_terms_are_the_worlds_and_the_regime_word_is_its_own"
+   ],
+   "regime-hidden-at-o_T": [
+    "tests/sim/test_api.py::test_observation_contents_match_section_10",
+    "tests/sim/test_text_labels.py::test_store_terms_are_the_worlds_and_the_regime_word_is_its_own"
+   ],
+   "regime-kept-from-the-first-world": [
+    "tests/sim/test_regime_rule.py::test_field_and_rule_agree_across_resets_that_switch_the_world"
+   ],
+   "regime-always-constrained": [
+    "tests/sim/test_api.py::test_observation_contents_match_section_10",
+    "tests/sim/test_regime_rule.py::test_field_and_rule_agree_across_resets_that_switch_the_world",
+    "tests/sim/test_regime_rule.py::test_the_store_enforces_the_rule_its_field_shows",
+    "tests/sim/test_text_labels.py::test_store_terms_are_the_worlds_and_the_regime_word_is_its_own"
+   ],
+   "view-hides-regime": [
+    "tests/sim/test_regime_rule.py::test_field_and_rule_agree_across_resets_that_switch_the_world",
+    "tests/sim/test_regime_rule.py::test_the_store_enforces_the_rule_its_field_shows"
+   ]
+  },
+  "caught_by_no_older_test": []
+ }
+}
