@@ -1,11 +1,11 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T04:27:09Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 20/83 done. Ledger: 849 events.
+== LAB BRIEF 2026-12-24T04:27:34Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 20/83 done. Ledger: 851 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
-  T2.8 [in_progress] baseline-engineer: Reference policies and the sanity ladder
+  T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T2.3b [in_progress] test-engineer: Tests for what the spec added after T2.2: D-0148 readings, the dispersion floor and shock bound, the practice summary
 Ready to start (dependencies met):
@@ -18,10 +18,10 @@ Ready to start (dependencies met):
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3a test-engineer      Break storegym on purpose: the spec's mutation check (section 16 item 19)
-Last handover (2026-12-24T04:27:08Z by protocol-author):
-  G1 round 7 answered in protocol v1.6.2 (sha256 c3723c2e...); env_spec unchanged at 1.3.5 (7293afbc...). Response docs/review_responses/G1-round7-protocol.md. D-0167 (supersedes D-0159 in this term's scope only): 'unshifted, unvaried' means no shift, no S9 variant and the free regime, so S8 is varied, pricing_regime is in C by rule, and the tier1-v1 shares and both C2.1 sentences read C2.1's own episodes, with S8 reported with S8. D-0168: an input in C_run enters at a structural scale fixed in attempt 0's file, never through epsilon or the clip; the share is stated to bound frequency, not effect, and single inputs, not combinations. Minors: hold on the feature map's outputs; T3.6 re-records t
-  NEXT: The lead names this commit in the G1 package with both full hashes and sends the diff 7d5ac99..this commit to the board as round 8. Briefs: T3.4 (hold order, ordering test, structural scales, recorded constants) and T3.6 (frozen-configuration record).
-  RISKS: Structural scales other than capacity and 1 are left to attempt 0's file and stated there; a reviewer may want them fixed in the protocol.
+Last handover (2026-12-24T04:27:33Z by baseline-engineer):
+  T2.8 blocked on T2.6 (train worlds). Built on branch worktree-agent-aa8318a14254cf38b at a2e8883 (main merged at deb8de8 for protocol v1.6.1): experiments/evaluate.py (one process per episode, arm view, static check, privileged handle only to the three reference arms, protocol 5.1 fields with 14.3's identities asserted, held/untrained input days for ppo and ppo-ref and null otherwise, counts-only result.json, npz trajectories in official runs), arms experiments/arms/random.py, naive.py, basestock.py, ladder analysis experiments/ladder.py, own tests in experiments/tests (guard keeps tests/ for test-engineer). Decisions D-0164 (runner), D-0165 (5.1 readings, D9), D-0166 (arms and ladder criter
+  NEXT: Lead merges the branch into main (no rebase); run-operator reruns from main: ./h run exec --actor run-operator --arm t2.8-tests --kind smoke --task T2.8 -- env UV_NO_EDITABLE=1 uv run --locked pytest -q tests experiments/tests --ignore=tests/harness. test-engineer reviews, and adopts experiments/tests into tests/ or the make test target. When T2.6's train worlds exist: for each arm in random naive
+  RISKS: The base-stock rung lacks an outdating adjustment, so it can lose to naive on very short lives (seen at 1-2 days on synthetic worlds); on T2.6 worlds a failing world is investigated as D-0166 says, and the cause may be the rung. episodes.jsonl always carries per-episode profit (protocol 5.1), so a p
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 prof-or: revise (docs/reviews/gate-G1__prof-or__r7.md)
