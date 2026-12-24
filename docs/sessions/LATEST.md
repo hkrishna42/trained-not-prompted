@@ -1,15 +1,14 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T07:50:45Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 23/86 done. Ledger: 1109 events.
+== LAB BRIEF 2026-12-24T07:51:33Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 24/86 done. Ledger: 1111 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.7 [review] sim-engineer: Text and tool wrapper for language-model agents
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T2.3a [review] test-engineer: Break storegym on purpose: the spec's mutation check (section 16 item 19)
-  T2.7a [review] test-engineer: Tests for the language-model wrapper's reply parser, fallback, rules text and token count (env_spec 14.2, D-0179, D-0180)
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
@@ -18,10 +17,10 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T07:47:30Z by lead):
-  The T2.7 fix and T2.7a round-2 tests are merged (5369b66, ce558ef). The five runs from main match the expected outcome except run e's stdout.log (four uv rebuild lines; result.json identical), which test-engineer owns as its prediction error. T2.7 was reopened and resubmitted at 5369b66 and is in review by test-engineer. T2.7a was reopened and resubmitted, and is in round 2 with prof-rl. T2.3a: prof-or r1 revise (the early-delivery break misses L = 1, the default). test-engineer is adding a same-day-delivery variant and marking test_qmax xfail(strict=True) under D-0188. New task T2.3e (sim-engineer: P07 refusal after the amendment). T2.6's brief gains the r break and the refusal count. Waiti
-  NEXT: When test-engineer passes T2.7, sim-engineer reruns task done T2.7. When prof-rl files T2.7a round 2, test-engineer closes it if it passes. When T2.3a's round-2 branch returns, merge it under D-0171 after checking src and the G1 documents, then have run-operator restore the venv and run tests/sim and breaks_t23a.py from main, then prof-or round 2.
-  RISKS: Every expected outcome should fix program outputs, not uv-dependent logs. The venv can flip if anyone runs plain uv in main. Hari's signatures are the only G1 blocker.
+Last handover (2026-12-24T07:51:33Z by lead):
+  T2.7a passed round 2 (prof-rl); test-engineer is closing it. Notes recorded for T4.3 (raw replies in call logs, measure the D-0179 and D-0185 wrong-if conditions), the next test round (an 18-digit exponent threshold test) and G2 (strict-xfail does not count as fixed). T2.7 is in review by test-engineer after resubmission at 5369b66. T2.3a round 2 (L = 1 same-day-delivery break, test_qmax strict xfail) is with test-engineer. Waiting on Hari: Q-027 and the G1 signing batch (last hari event seq 701).
+  NEXT: Confirm T2.7a shows done. When test-engineer files on T2.7, have sim-engineer close it if it passes. When T2.3a round 2 returns, merge under D-0171 after checking src and the G1 documents, have run-operator restore the venv and run from main, then prof-or round 2.
+  RISKS: Hari's signatures are the only G1 blocker; G2 also waits on T2.3e (P07), which waits on the post-freeze amendment.
 Reviews not yet passed:
   task:T2.3a prof-or: revise (docs/reviews/task-T2.3a__prof-or__r1.md)
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
