@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T22:55:59Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 32/93 done. Ledger: 1866 events.
+== LAB BRIEF 2026-12-24T23:11:02Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 32/93 done. Ledger: 1876 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,14 +17,14 @@ Ready to start (dependencies met):
   T4.2 llm-engineer       The prompted agent
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T22:55:58Z by lead):
-  Whole-repo audit done (/ponytail-audit), no code changed. Read: tools/harness.py, tools/hguard.py, tools/vast.sh, src/storegym, experiments/llm_client.py, scripts/ and the Makefile. Ten harness faults were reproduced on throwaway copies and filed for Hari as one question; none is in the simulator or the model client. Small fixes for nine of them were tried on the copies, and the harness self-tests pass with the harness.py ones in. T5.1's author filed D-0239. No task changed state.
-  NEXT: Run ./h brief, then read the reports of T3.3 (a2c08ccf11af5b1d1), T5.1 (a06076afda7e4325f) and T2.8 (aa8318a14254cf38b) as they come in. First merge due is T3.3: check its diff against D-0235 and that src and both frozen documents are unchanged, merge, then have run-operator (adaa0aa8cdb462ef1) make the two cited runs in docs/review_responses/T3.3-expected.md. If Hari says yes to the harness fixes
-  RISKS: Until the ID fault is fixed, agents should not file decisions at the same moment; check for repeated IDs after parallel work. Hari's closing commands for T0.8 and T0.9 will not store new evidence text, so put it in his signed note. Three T3.3 scratch runs may still be going; commit each folder only 
+Last handover (2026-12-24T23:07:22Z by baseline-engineer):
+  T2.8's runner fixed after the lead's code review (D-0240, superseding D-0164's arm interface), on branch worktree-agent-aa8318a14254cf38b at 6720312 (fea7eda plus main merged at 3dfc5e1). (1) each episode is written (trajectory, then its line, flushed) before the next; result.json only at the end; (2) protocol 5.1 v1.6.5's fields read from the protocol's table in the test; clip_input_days, clip_input_days_by_field and order_qmax_setdowns null for non-trained and non-LM arms; ppo's four counts via T3.4's experiments.ppo.train.input_counts on (T, N, d) days with act.checkpoint and act.train_seed; reference_report and hindsight_bound kept, bound asserted not below hindsight's played profit; (3)
+  NEXT: Lead merges the branch into main (no rebase); run-operator reruns from main: ./h run exec --actor run-operator --arm t2.8-tests --kind smoke --task T2.8 -- env UV_NO_EDITABLE=1 uv run --locked pytest -q tests experiments/tests --ignore=tests/harness. rl-engineer builds experiments/arms/ppo.py to D-0240's interface (act.checkpoint, act.train_seed). protocol-author adds reference_report and hindsigh
+  RISKS: The runner imports experiments.ppo.train for ppo and ppo-ref, which is not on main until T3.4 merges; until then those arms cannot run (no arm file exists either). The static check does not read modules outside experiments/ or code built at run time. Exclusive create refuses a rerun into the same ru
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r2.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
