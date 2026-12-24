@@ -83,8 +83,9 @@ def test_the_oracles_expected_value_is_its_mean_profit():
 def test_no_reference_arm_beats_hindsight_on_any_pair():
     world = K.make_world(n=4, t=25, q_max=64)
     for seed in range(3):
-        _, rep = play("hindsight", world, seed)
-        for arm in ("oracle", "oracle-list", "hindsight"):
+        rec, rep = play("hindsight", world, seed)                       # its own played profit too
+        assert rec["reward"].sum() <= rep["bound"] + 1e-9, ("hindsight", seed)
+        for arm in ("oracle", "oracle-list"):
             rec, _ = play(arm, world, seed)
             assert rec["reward"].sum() <= rep["bound"] + 1e-9, (arm, seed)
 
