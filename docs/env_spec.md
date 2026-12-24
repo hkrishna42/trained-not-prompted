@@ -35,9 +35,16 @@ Task T1.6. Author: sim-engineer. Reviewer: prof-or.
   round 3. It answers prof-or's T1.10 round-2 review (`docs/reviews/task-T1.10__prof-or__r2.md`) in
   `docs/review_responses/T1.10-round2.md`. P38's label becomes CITED, as T2.5 set it (D-0124,
   D-0127); section 4's wording is corrected.
-- T1.10 follow-up: **version 1.3.1**, this version. It answers the minors of prof-or's round-3 pass
-  in `docs/review_responses/T1.10-round3.md`. Section 0 says how a CITED value's kept range is
-  labelled (D-0130). The changelog below lists every edit.
+- T1.10 follow-up: **version 1.3.1**, commit 87ba328, sha256 `74ce1aa6…bbcc7cc358`. It answers the
+  minors of prof-or's round-3 pass in `docs/review_responses/T1.10-round3.md`. Section 0 says how a
+  CITED value's kept range is labelled (D-0130).
+- T2.2 spec round 1: **version 1.3.2**, this version. It settles the points where prof-or's T2.2
+  review (`docs/reviews/task-T2.2__prof-or__r1.md`) and the T2.3 build plan
+  (`docs/plans/T2.3-storegym-plan.md`, D2 to D13) found this spec silent, in
+  `docs/review_responses/T2.2-spec-round1.md`. Rules change or are added for: the arm view's reward,
+  the observation's day of year, the privileged channels' contents, the inverse CDF, rounding to the
+  cent, the price grid, the static check, the final observation and the event names (D-0134 to
+  D-0139, D-0141 to D-0143). The changelog below lists every edit.
 
 **Status: draft for G1.** It is frozen with the protocol version at the commit Hari signs at G1
 (D-0094; protocol section 2).
@@ -93,8 +100,17 @@ None is a result.
 | D-0121 | P22 is a mean per store over listed item-store-days, not a chain total |
 | D-0124, D-0127 | P38 is CITED (T2.5's relabel, carried into this spec); its range is kept |
 | D-0130 | A CITED value's kept range is an assumption, and every generated table prints it as assumed (section 0) |
+| D-0134 | The arm view returns the reward only when built with `train=True`, and only on a train or small world; otherwise `None` (section 14.5) |
+| D-0135 | The observation field `day_of_year`: the date is observable whatever K_s is (sections 10, 11, 14.2) |
+| D-0136 | The keys of `privileged("model")`: true values in resolved form, none that depends on the seed (section 14.4) |
+| D-0137 | The inverse CDF is the generalised one; the shocks' rows; demand at the applied price; how `hindsight` gets the demand path (sections 5.1, 14.4) |
+| D-0138 | Rounding to the cent: a half cent rounds up, in integer cents; the revenue ceiling uses the rounded price (sections 5.2, 6, 7, 16) |
+| D-0139 | The price grid is P06's default in every world; the loader refuses any other (sections 6, 15.2) |
+| D-0141 | The static check's list of the simulator's internals (section 14.5) |
+| D-0142 | The final observation is the morning of day T (section 9) |
+| D-0143 | Event columns have fixed names in a fixed order; the text prints the names (sections 10, 14.2) |
 
-**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 to 1.3.1 change
+**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 to 1.3.2 change
 these sections and nothing else:
 
 | Version | Section | Change | Finding (prof-or T2.5 r1) | Decision |
@@ -126,6 +142,20 @@ these sections and nothing else:
 | 1.3 | 17, L16 | lead times are cited from European sources, not assumed | T1.10 r2 m-g | D-0127 |
 | 1.3.1 | header, decision table, this changelog | version line; one decision row; rows below | | |
 | 1.3.1 | 0, CITED row and rules | a CITED parameter may keep a range we chose; the label is the value's; the range is an assumption, printed as assumed in every generated table | T1.10 r3 m-i | D-0130 |
+| 1.3.2 | header, decision table, this changelog | version lines; nine decision rows; rows below | | |
+| 1.3.2 | 3, step 5 | demand is drawn at the applied price, after clipping | T2.2 r1 major 1 | D-0137 |
+| 1.3.2 | 5.1, inverse-CDF coupling | the generalised inverse CDF, zero inflation included; p is the applied price | T2.2 r1 major 1, question 1 | D-0137 |
+| 1.3.2 | 5.2, step 3 | the book cost rounds a half cent up, in exact decimal arithmetic | plan D3 | D-0138 |
+| 1.3.2 | 6, price row and two new paragraphs | rounding to the cent in integer cents, a half cent up; the grid is P06's in every world, refused otherwise, and not an observation field | plan D3, D4 | D-0138, D-0139 |
+| 1.3.2 | 7, revenue ceiling | uses the rounded top grid price | plan D12 | D-0138 |
+| 1.3.2 | 9, final observation | o_T is the morning of day T; day T's arrivals are neither paid nor recorded | plan D7 | D-0142 |
+| 1.3.2 | 10, `day_of_year`, `season`, `cal_events` | new field `day_of_year`; `season` computed from it; event columns have fixed names in a fixed order | plan D2, D13 | D-0135, D-0143 |
+| 1.3.2 | 11, item 5 | the day of year comes from `day_of_year` | plan D2 | D-0135 |
+| 1.3.2 | 14.2, field mapping | the date line maps `day_of_year`; events printed by name from the fixed list, E1 to E_cat without one; allowed prices from P06's grid | plan D2, D4, D13 | D-0135, D-0139, D-0143 |
+| 1.3.2 | 14.4, after the kinds | the exact keys of each kind; no key depends on the seed; copies; the shocks' rows; how `hindsight` gets the demand path | T2.2 r1 majors 1, 2, questions 1, 5 | D-0136, D-0137 |
+| 1.3.2 | 14.5, arm view and static check | `ArmView(env, *, train=False)`; the reward only with `train=True` on train or small worlds, `None` otherwise; the list of internals and how a name is matched | T2.2 r1 major 3, question 2; plan D6 | D-0134, D-0141 |
+| 1.3.2 | 15.2, P06 | the loader refuses any other grid | plan D4 | D-0139 |
+| 1.3.2 | 16, item 6 and new item 24 | the ceiling with the rounded price; what T2.2 pins for 1.3.2 | T2.2 r1; plan D2 to D13 | D-0134 to D-0139, D-0141 to D-0143 |
 
 ## 0. How to read the labels
 
@@ -220,8 +250,8 @@ For day t, in this order, for every SKU at once:
      `cap_i`.
    - If the order is still positive, the order fee K is charged and the order enters the pipeline,
      due on day t + L_i.
-5. **Demand.** Demand D_{i,t} is drawn at today's price from the pre-drawn shock U_{i,t}
-   (section 5). It depends on nothing else the agent did.
+5. **Demand.** Demand D_{i,t} is drawn at today's applied price, after step 4's clipping, from the
+   pre-drawn shock U_{i,t} (section 5.1). It depends on nothing else the agent did.
 6. **Sales.** Sales s_{i,t} = min(D_{i,t}, sellable on-hand).
    - floor(phi x s + 0.5) of the day's sales are taken newest cohort first and the rest oldest
      first, with phi = 0 (pure FIFO) by default (P43).
@@ -307,8 +337,14 @@ D_{i,t} = CDF^{-1}( U_{i,t} ; lambda_{i,t}(p), k_i [, pi_i] )
     slow movers. List would then not be the static optimum at r = 1. Arithmetic on assumed values:
     at k_i = 1 the mean given a sale is 1 + lambda, so with b_hat = 4 and lambda = 1 at list, the
     1.20 price earns 0.45 x 1.48 / (0.25 x 2) = 1.33 times list's static profit.
-- **Inverse-CDF coupling.** Demand is the inverse CDF at a pre-drawn uniform U_{i,t}. Two
-  consequences follow, and both are tested:
+- **Inverse-CDF coupling.** Demand is the inverse CDF at a pre-drawn uniform U_{i,t}.
+  - **The inverse CDF is the generalised one** (D-0137): CDF^{-1}(U) is the smallest integer x >= 0
+    with F(x) >= U, where F is the count family's CDF, zero inflation included:
+    F(x) = pi_i + (1 - pi_i) F_NB(x), with pi_i = 0 for the negative binomial.
+  - **p is the applied price**: section 6's rounded grid price at the index after clipping, the price
+    charged and recorded. It is never the requested price.
+
+  Two consequences follow, and both are tested:
   - the shocks do not depend on the agent's actions, so every arm on the same world and seed faces
     the same shocks;
   - for a fixed U, demand never increases when the price rises.
@@ -396,7 +432,9 @@ that is an artefact of two unrelated assumptions, and every arm that moves off l
    | `wrong_sign` | beta_tilde >= 0 | 1/g_hi, the least price response the band allows | ASSUMPTION (P27) | 1 |
 
 3. **Book margin and cost.** g_i = 1/b_hat_i. The book unit cost is
-   c_i = round(p_ref_i x (1 - 1/b_hat_i), 2), to the cent (prof-or m12).
+   c_i = p_ref_i x (1 - 1/b_hat_i), rounded to the cent (prof-or m12), a half cent up, as section 6
+   rounds (D-0138). The product is computed in exact decimal arithmetic. For an edge SKU, 1 - 1/b_hat_i
+   is 1 - g, a decimal, so ties are common and the rule decides them.
    - That rounded value is the book cost in both the array and the text, and it is the true cost
      outside the cost family.
    - In cost-shift worlds the true cost is (1 + s_c) times it.
@@ -686,8 +724,21 @@ Per SKU, every day:
 
 | Action | Space | Meaning | Limit and what happens at it |
 |---|---|---|---|
-| Price index a^p_i | {0, ..., 7} | p = round(p_ref_i x M[a^p_i], 2), to the cent, with the grid M = (0.50, 0.60, 0.70, 0.80, 0.90, 1.00, 1.10, 1.20) (P06). The same index means the same multiplier for every SKU. The rounded price is the one charged and shown (prof-or m12) | Clipped into [lo_i, hi_i], the grid indices inside the SKU's data-supported range [m_lo, m_hi] (P19, P20). Index 5 (list price) is always allowed. Under the constrained regime (P47), see below. A clip is flagged in `info` and counted |
+| Price index a^p_i | {0, ..., 7} | p = p_ref_i x M[a^p_i], rounded to the cent, with the grid M = (0.50, 0.60, 0.70, 0.80, 0.90, 1.00, 1.10, 1.20) (P06). The same index means the same multiplier for every SKU. The rounded price is the one charged and shown (prof-or m12). Rounding is defined below the table | Clipped into [lo_i, hi_i], the grid indices inside the SKU's data-supported range [m_lo, m_hi] (P19, P20). Index 5 (list price) is always allowed. Under the constrained regime (P47), see below. A clip is flagged in `info` and counted |
 | Order a^q_i | {0, ..., Q_max}, Q_max = 64 cases (P07) | Order a^q_i x pack_i units | Clipped to floor(max(0, cap_i - IP_i) / pack_i) cases, with IP_i measured after this morning's arrivals. A clip is flagged in `info` and counted |
+
+**Rounding to the cent (D-0138).** A half cent rounds up, computed exactly in integer cents, never by
+rounding binary floats. With P_i = 100 p_ref_i and m_j = 100 M[j], both integers (list prices are whole
+cents, section 16 item 18), the grid price in cents is floor((P_i m_j + 50) / 100). For example, 0.99
+at 0.50 is 0.50, and 2.49 at 0.50 is 1.25. The simulator, the text wrapper and every reference arm
+compute it the same way.
+
+**The grid is the same in every world (D-0139).** The loader refuses a world whose grid is not P06's
+default, small configurations included. No registered run varies P06 (section 15.2; protocol 13.1),
+and the action space's 8 levels already fix its length. So the grid is design knowledge, like Q_max,
+and is not an observation field. The wrapper lists each SKU's allowed prices from `list_price`,
+`price_range` and this grid. A run that varied P06 would first need the grid as an observation field,
+by decision.
 
 **Pricing regime (P47, D-0049).**
 
@@ -767,7 +818,9 @@ where I_{i,0} is on-hand before day-0 arrivals and I_{i,T} is on-hand at the end
 - Orders still in the pipeline are neither paid for nor counted.
 - The one gap: a unit that would spoil after day T-1 is still valued at cost (L12; probed by T2.9).
 
-**Revenue ceiling** (tests check it): daily revenue is at most sum_i p_ref_i x M[hi_i] x cap_i.
+**Revenue ceiling** (tests check it): daily revenue is at most sum_i p_{i,hi_i} x cap_i, where
+p_{i,hi_i} is section 6's rounded grid price at index hi_i. Rounding can add up to half a cent to
+p_ref_i x M[hi_i] (D-0138).
 
 The normaliser is the protocol's (section 5.4: the model-oracle, with hindsight as fallback). Its
 metrics read the episode record, whose fields are defined in section 14.3.
@@ -866,6 +919,15 @@ first days (L11).
 - Episodes last T days (P02; protocol section 2 uses 180). After day T-1, `truncated = True`. It is a
   time limit, not a terminal state: the store goes on, and learners may bootstrap from the last
   state.
+- **The final observation** o_T, returned by the step of day T-1, is the morning of day T, built like
+  every o_t (D-0142). It shows the stock aged overnight, then day T's arrivals (section 3, step 1) as
+  age-0 units, and the pipeline after them. Its histories run through day T-1, and its calendar starts
+  at day T, so the world's calendar covers days 0 to T+F-1.
+  - Day T's arrivals are not paid for and not recorded. They are outside the record's `arrivals`,
+    outside cash, and outside I_T, which stays the stock at the end of day T-1 (section 7: orders still
+    in the pipeline are neither paid for nor counted).
+  - A learner that bootstraps from o_T therefore reads an observation of the same form as every
+    other.
 - `terminated` is never True. There is no cash floor (D-0033, adopted by protocol 5.3 and D-0059).
 - **If a cash floor were adopted** after the freeze (a protocol amendment):
   - initial cash C_0 and floor C_floor become ASSUMPTION parameters with ranges;
@@ -889,8 +951,9 @@ protocol 3.4's item list, in its hash order. The text wrapper labels the positio
 | Field | Shape | Content |
 |---|---|---|
 | `weekday` | 7 | One-hot of today's weekday |
-| `season` | 2 K_s | sin and cos of 2 pi k doy / 365.25 for k = 1..K_s, today. Empty if K_s = 0 (D-0051) |
-| `cal_events` | F x E_cat | For today and the next F-1 days, the event indicators the demand model uses, at the model's granularity (event name or event type, as T2.4 chooses; E_cat categories) |
+| `day_of_year` | 1 | Today's day of the year, 1 to 366; 1 January is 1 (D-0135). Present whatever K_s is |
+| `season` | 2 K_s | sin and cos of 2 pi k doy / 365.25 for k = 1..K_s, today, with doy = `day_of_year`. Empty if K_s = 0 (D-0051). It is a function of `day_of_year`, so K_s changes the features, not what the observation tells |
+| `cal_events` | F x E_cat | For today and the next F-1 days, the event indicators the demand model uses, at the model's granularity (event name or event type, as T2.4 chooses; E_cat categories). **The columns have fixed names in a fixed order, the same in every world** (D-0143), as SKU positions are (D-0047). They are every event name, or every event type, of the M5 calendar, whichever T2.4 selects, in an order T2.6 fixes and records with the parameter file. The array carries positions only; the text prints the names (section 14.2) |
 | `cal_snap` | F | For today and the next F-1 days, whether SNAP purchases are allowed in this store's state |
 | `order_fee` | 1 | Book order fee per order line |
 | `holding_rate` | 1 | Book annual holding rate |
@@ -961,8 +1024,8 @@ during an episode:
    - **The item.** SKU positions are stable across worlds (D-0047), so the agent knows which item is
      which. That is chain knowledge, open to every arm alike.
    - **The date, and with it the year** (corrected in round 3, prof-or M-b; D-0053). The weekday
-     together with the day of year fixes the date. The day of year comes from `season` when K_s >= 1,
-     from the wrapper's "day <doy>", and on most days from the event names in the lookahead. In 2011
+     together with the day of year fixes the date. The day of year is the field `day_of_year`
+     (section 10; D-0135), which the wrapper prints as "day <doy>", whatever K_s is. In 2011
      to 2016 the date also fixes the year, since 1 January falls on a different weekday in each.
      - A manager knows the date, so it is not hidden.
      - The consequence: train windows are fixed 180-day blocks (protocol 3.3), so on train worlds a
@@ -1149,11 +1212,11 @@ The wrapper renders the observation as text and parses replies into actions.
 
   | Array field | Text |
   |---|---|
-  | `weekday`, `season` | "Today is <weekday>, day <doy> of the year." The seasonal regressors follow from the day of year |
-  | `cal_events`, `cal_snap` | A calendar for today and the next F-1 days, by weekday and offset, with the same event categories as the array, and SNAP days |
+  | `weekday`, `day_of_year`, `season` | "Today is <weekday>, day <doy> of the year.", with doy = `day_of_year`. The seasonal regressors follow from the day of year |
+  | `cal_events`, `cal_snap` | A calendar for today and the next F-1 days, by weekday and offset, with the same event categories as the array, and SNAP days. Each event is printed by its name from section 10's fixed list (D-0143). The wrapper takes the list as a fixed input, the same for every world and never read from the world, so the text carries no world information the array lacks. A configuration with no list (the small configurations of 14.6) prints E1 to E_cat |
   | `order_fee`, `holding_rate`, `disposal_rate`, `pricing_regime` | Store terms, stated once per message |
   | `category`, `list_price`, `unit_cost`, `case_pack`, `lead_time`, `shelf_life`, `capacity` | A per-SKU line under its stable label (S01..S50) and department |
-  | `price_range` | The allowed prices for the SKU, in currency and as multipliers |
+  | `price_range` | The allowed prices for the SKU, in currency and as multipliers, from P06's grid, the same in every world (section 6; D-0139) |
   | `on_hand`, `pipeline` | Units by age, and units on order by days since ordered |
   | `sales_hist`, `price_hist`, `soldout_hist`, `spoiled_hist` | Daily rows for the last H days |
 
@@ -1262,6 +1325,48 @@ They get it through `privileged(kind)` and nowhere else:
   the shocks.
 - `kind="hindsight"`: all of the above, plus the shock array U.
 
+**What each kind returns** (D-0136; prof-or T2.2 r1 question 5). `privileged("model")` returns a dict
+with exactly these keys, each at its true value (section 12), and no others:
+
+| Key | Shape | Content |
+|---|---|---|
+| `t` | scalar | Steps taken in this episode: 0 after reset, so t on day t before its step |
+| `T`, `W` | scalars | Episode and prehistory lengths |
+| `shift` | null or dict | The world's shift factor, as in its configuration: `{"factor", "value"}` |
+| `lambda_max`, `picking_share` | scalars | Lambda_max (P25) and phi (P43) |
+| `order_fee`, `disposal_rate`, `lost_sale_penalty`, `terminal_value` | scalars | K, d, pi_L and v_T (P32, P45, P44, P46) |
+| `lead_time`, `shelf_life` | N | L_i^true and S_i^true; shelf life 0 means non-perishable |
+| `unit_cost`, `holding_cost` | N | c_i^true, and h_i = r c_i^true / 365 per unit per day |
+| `elasticity` | N | beta_i^true, with s_b applied |
+| `dispersion`, `zero_share` | N | k_i, and pi_i (0 for the negative binomial) |
+| `log_mean_at_list` | (W+T) x N | Row r holds day r - W: log lambda_{i,d}(p_ref_i), every term of section 5.1 at true values, log(1 + s_D) included. The price term is 0 at list |
+
+- **Not repeated.** Fields the observation carries and no shift moves are read from the observation:
+  `case_pack`, `list_price`, `price_range`, `capacity`, `pricing_regime`. The grid is P06's (section 6).
+- **No key depends on the seed.** Two episodes on one world with different seeds return equal
+  values for every key at the same t. So no key carries the shocks, realised demand or anything
+  computed from them.
+- **The values are copies.** Changing them changes nothing in the simulator.
+
+`privileged("hindsight")` returns the same keys plus `shocks`, (W+T) x N, whose row r holds U for day
+r - W (section 13).
+
+**How `hindsight` gets the realised demand path** (D-0137; prof-or T2.2 r1 question 1). The channel
+carries no demand array, because demand depends on the price the solver chooses. Demand is a
+function of the channel and the price alone, the map of section 3 step 5:
+
+```
+D_{i,t}(p) = CDF^{-1}( shocks[W+t, i] ;  exp(log_mean_at_list[W+t, i]) x min( (p / p_ref_i)^elasticity_i , lambda_max ),
+                       dispersion_i, zero_share_i )
+```
+
+- CDF^{-1} is the generalised inverse of section 5.1, and p is the applied price: section 6's rounded
+  grid price at the index after clipping.
+- Prehistory day d (-W..-1) is the same map at row W + d and at list price, which gives the history
+  of section 8.
+- T3.3's solver computes demand by this map and no other, so every arm's action sequence is feasible
+  for it with exactly the demand that sequence meets. That is what makes `hindsight` a bound.
+
 A call marks the episode as privileged in its record, so a privileged episode can never be scored as
 an ordinary arm.
 
@@ -1289,6 +1394,22 @@ What each one is (D-0046; prof-or M10):
   - `reset`;
   - `step`, returning the observation, the reward (only in train-world fitting and training) and
     `info`.
+- **How the view knows its phase, and what it returns at evaluation** (D-0134; prof-or T2.2 r1
+  question 2). The view is `ArmView(env, *, train=False)`.
+  - **The runner sets `train=True` only** for train-world fitting (`heuristic` and `pto`, protocol
+    4.3) and training (`ppo`, `ppo-ref`). Every other view, the dev evaluator's, every official run's
+    and every language-model arm's, uses the default.
+  - **`train=True` is refused off train worlds.** A view built with it raises `PermissionError` at
+    reset on a world of family dev, test, shift or variant. It is allowed on family train, shifted or
+    not, and on small configurations (14.6), so the rule holds on every dev and sealed world even if
+    the runner errs.
+  - **What step returns.** With `train=True`, the simulator's r_t, equal to the record's `reward[t]`.
+    With `train=False`, `None` in the reward's place, on every day of every world. The observation,
+    `terminated`, `truncated` and `info` are the same in both.
+  - **Why not `HARNESS_RUN_KIND`.** One `tune` run both trains PPO on train worlds and plays the dev
+    evaluator, so the run kind cannot tell the two phases apart.
+  - **Why `None`.** Any constant carries no information. `None` also fails loudly if code ever reads
+    the view's reward where the episode record is meant.
 - **The arm view exposes neither `episode_record` nor `privileged`**, and gives no path to the
   simulator object.
 - **Classical arms.** When `heuristic` and `pto` fit their parameters on train worlds (protocol 4.3),
@@ -1301,6 +1422,16 @@ What each one is (D-0046; prof-or M10):
   - A test shows that the arm view has no attribute leading to the simulator.
   - A static check rejects arm code that names `episode_record` or the simulator's internals, with no
     exception.
+    - **The internals are these names** (D-0141). The simulator objects are `StoreEnv`, `load_world`
+      and `unwrapped`. The routes to objects behind the view are `__closure__`, `cell_contents`,
+      `__globals__`, `__self__`, `f_locals`, `f_globals`, `f_back`, `_getframe`, `currentframe`,
+      `get_referrers`, `get_objects`, `getclosurevars` and `ctypes`.
+    - **How a name is matched.** As a whole word anywhere in the arm's source, strings and comments
+      included, so `getattr(x, "name")` is caught. A longer identifier that contains a name is not
+      a match.
+    - **Changes.** The list changes only by decision, with a test, and T2.9's red team proposes
+      additions. A name added later applies to every arm not yet frozen, and is checked again at
+      each arm freeze.
   - The same check rejects arm code that names `privileged`, with exactly three exceptions: the code
     of `oracle`, `oracle-list` and `hindsight` (section 14.4).
   - The red team (T2.9, T3.9) probes the rest; Python cannot make this airtight.
@@ -1409,7 +1540,7 @@ These shape the problem rather than describe the store. No registered run varies
 | P03 | W, prehistory days | ASSUMPTION | 28 | 14 to 56 | Four weeks fill every history and cover the pipeline shape's design bound of 11 days (section 4) |
 | P04 | H, history days in the observation | ASSUMPTION | 28 | 14 to 56, at most W | Four weekly cycles |
 | P05 | F, calendar lookahead days | ASSUMPTION | 14 | 11 to 28, and at least E | At least the pipeline shape's design bound of 11 days (section 4) |
-| P06 | Price grid M | ASSUMPTION | 0.50, 0.60, ..., 1.00, 1.10, 1.20 (8 levels) | 5 to 12 levels within 0.40 to 1.30 | Ten-point steps. The data bounds P19 and P20 decide which levels are allowed |
+| P06 | Price grid M | ASSUMPTION | 0.50, 0.60, ..., 1.00, 1.10, 1.20 (8 levels) | 5 to 12 levels within 0.40 to 1.30 | Ten-point steps. The data bounds P19 and P20 decide which levels are allowed. The loader refuses any other grid, so varying it needs a decision first (section 6, D-0139) |
 | P07 | Q_max, largest order in the action space, cases | ASSUMPTION | 64 | 32 to 128 | Must exceed what capacity allows on any day; T2.9 checks it never binds first |
 | P08 | R_ref, weeks used for the regular price | ASSUMPTION | 26 | 8 to 52 | Long enough to see through a promotion, short enough to follow price changes |
 | P21 | Quantiles q_lo, q_hi for the price bounds | ASSUMPTION | 0.01, 0.99 | 0.005 to 0.05; 0.95 to 0.995 | Drops data errors, keeps real promotions |
@@ -1489,7 +1620,8 @@ pin down.
    - Orders are whole cases, at most Q_max.
    - IP after ordering, and on-hand, never exceed cap.
    - Nothing is negative.
-6. **Ceilings.** Daily revenue is at most sum_i p_ref_i x M[hi_i] x cap_i. Demand at any price is at
+6. **Ceilings.** Daily revenue is at most sum_i p_{i,hi_i} x cap_i, with p_{i,hi_i} section 6's
+   rounded grid price at index hi_i (D-0138). Demand at any price is at
    most Lambda_max times demand at list.
 7. **Lerner consistency.** At r = 1 and nominal values, the best allowed static grid price is list
    for every SKU whose b_hat is inside its band, under both count families of section 5.1 (D-0099).
@@ -1575,6 +1707,25 @@ pin down.
       item, and lies inside the class's days. Ties go by SKU position.
     - Every world gives each item the same pack_i and S_i.
     - At the defaults, every book lead time is 1 day.
+24. **Settled in version 1.3.2** (D-0134 to D-0139, D-0141 to D-0143).
+    - **The arm view's reward** (14.5). With the default `train=False`, step returns `None` as the
+      reward every day, including on cost-shift worlds and at pi_L > 0. With `train=True`, it returns
+      the record's `reward[t]`. `train=True` is refused at reset on dev, test, shift and variant worlds.
+    - **The model channel** (14.4). Its keys are exactly 14.4's table. Each value equals the world's
+      true value under every shift factor. No value changes with the seed, and changing a value
+      changes nothing.
+    - **The demand map** (5.1, 14.4). Record demand equals the map at `shocks[W+t]` and the record's
+      price, every day and SKU. Prehistory sales equal it at row W + d and list price.
+    - **Rounding** (6). Grid prices follow the integer-cent rule on ties.
+    - **The grid** (6). The loader refuses any grid but P06's default.
+    - **The final observation** (9). o_T is day T's morning: day T's arrivals are on hand and absent
+      from the record, cash and I_T.
+    - **`day_of_year`** (10). It is in the field set and is today's day of the year. The wrapper's
+      date line prints it, whatever K_s is.
+    - **Event names** (14.2). Given a name list, the text prints the names and parses back to the
+      same columns. Given none, it prints E1 to E_cat.
+    - **The static check** (14.5). Each listed name is rejected for every arm, and a longer identifier
+      containing one is not.
 
 ## 17. Limitations and modelling shortcuts
 
