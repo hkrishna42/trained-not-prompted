@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T06:00:15Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 22/85 done. Ledger: 995 events.
+== LAB BRIEF 2026-12-24T06:03:07Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 22/85 done. Ledger: 1003 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.7 [review] sim-engineer: Text and tool wrapper for language-model agents
@@ -19,10 +19,10 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3a test-engineer      Break storegym on purpose: the spec's mutation check (section 16 item 19)
   T2.7a test-engineer      Tests for the language-model wrapper's reply parser, fallback, rules text and token count (env_spec 14.2, D-0179, D-0180)
-Last handover (2026-12-24T05:53:46Z by lead):
-  T2.3d passed (prof-or r1) on runs from main R-20261224-054238-88be96 and R-20261224-054245-c43a76; test-engineer is closing it with a ledger note naming the runs. T2.3c merged at 3d2c44f after test-engineer r1 pass (src 35fb7b19, G1 documents still byte-identical to be73a69). Run-operator is making its three cited runs from main; expected counts 56, 305, 305 were fixed in a lead note first. T2.7 submitted at 034db7c with the env_spec edit reverted, and is in review by test-engineer. New task T2.7a covers parser, rules and token tests. G1: four professors pass be73a69, and the integrity-auditor waits only on Hari's signed items. Hari's signing batch has not reached the ledger (last hari event
-  NEXT: When T2.3c's runs land, check them against the lead note (56, 305, 305), reopen T2.3c, have sim-engineer resubmit citing them, then test-engineer confirms in round 2. When T2.7's review passes, merge after checking that git diff be73a69 HEAD on both documents stays empty, then cite runs from main. Then dispatch T2.3a (mutation, retarget breaks_t23b, Q_max load check, regime label and rule test) an
-  RISKS: Hari's signatures are the only G1 blocker. Never merge anything that touches the two G1 documents before the signature. Q-012 and Q-026 provenance gaps become blocking at G2.
+Last handover (2026-12-24T06:03:06Z by lead):
+  T2.3d closed (prof-or r1 pass; cited runs in a ledger note). T2.3c merged at 3d2c44f. Its cited runs from main: A R-20261224-054953-a90a55 56 passed, B R-20261224-055015-f67f2d failed on a mid-run venv flip to an editable install (D-0182 infrastructure failure, control: every uv command in main uses --no-editable), B rerun R-20261224-055755-d98cb7 305 passed at 248bffb with the same code trees, C R-20261224-055131-252b80 305 passed. The lead reopened T2.3c, sim-engineer resubmitted, and test-engineer is on round 2. T2.7 at 034db7c (env_spec edit reverted) is in review by test-engineer. G1: four professors pass be73a69, and the integrity-auditor waits only on Hari's signatures. Hari's batch h
+  NEXT: When test-engineer passes T2.3c round 2, sim-engineer runs task done T2.3c. When T2.7's review lands, merge if it passes, after checking that git diff be73a69 HEAD on both G1 documents stays empty, then have run-operator make T2.7's cited runs from main (test_text_wrapper.py, text_tokens). Then dispatch T2.3a and T2.7a to test-engineer, with the notes on Q_max, the breaks_t23b retarget and the reg
+  RISKS: A hidden macOS duplicate .pth in .venv points at src (harmless while hidden). Concurrent agents running uv in main can flip the install. Hari's signatures are the only G1 blocker.
 Reviews not yet passed:
   task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
