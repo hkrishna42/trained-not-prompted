@@ -284,11 +284,12 @@ def _exact(sku, D, dp_work):
     the transitions enumerated exceed dp_work; bound() then falls back to the programme."""
     layers, work = [refdp._x0(sku)[None, :]], 0
     for t in range(sku.T - 1):
-        rows = _successors(sku, D, t, layers[t])[0]
-        work += len(rows)
+        X = layers[t]                                                   # count before building any row
+        per = 1 if sku.hold and not sku.saturday[t] else len(sku.allowed)
+        work += per * int((refdp._qmax(sku, X, sku.cap) + 1).sum())
         if work > dp_work:
             raise refdp.TooBig(work)
-        layers.append(refdp._rows_unique(rows))
+        layers.append(refdp._rows_unique(_successors(sku, D, t, X)[0]))
     V, choice = None, [None] * sku.T
     for t in range(sku.T - 1, -1, -1):
         rows, r, src, jj, q = _successors(sku, D, t, layers[t])
