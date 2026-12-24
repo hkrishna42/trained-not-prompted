@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T22:14:18Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 30/93 done. Ledger: 1833 events.
+== LAB BRIEF 2026-12-24T22:25:27Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 30/93 done. Ledger: 1837 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -24,8 +24,8 @@ Last handover (2026-12-24T22:13:14Z by rl-engineer):
   NEXT: Lead: have sim-engineer pin torch 2.16.0 and stable-baselines3 2.9.2 (D-0220); merge T3.3's refdp.py and refmodel.py, then this branch; run-operator makes runs 1 and 2 of docs/review_responses/T3.4-expected.md from main; then test-engineer and prof-rl review. Do not mark T3.4 done until C4 passes (Hari) and the runs from main match.
   RISKS: The anchors use T3.3's WIP oracle (c83dbc1); if T3.3 changes it before merging, run 2's numbers change. Checkpoint evaluation runs in-process, not one process per episode (D-0219; 4.7 reading for prof-rl). T2.8's unmerged runner counts only two of the four counts and expects one feature row per day;
 Reviews not yet passed:
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r1.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
