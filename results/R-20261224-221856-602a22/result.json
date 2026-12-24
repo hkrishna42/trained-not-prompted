@@ -1,0 +1,22 @@
+{
+ "metrics": {
+  "budget": 2000000,
+  "tail": 1e-12,
+  "margin": 1e-06,
+  "quality_rows": 54,
+  "quality_solved": 43,
+  "quality_max_gap_oracle_share_of_D": 4.1953748294247946e-07,
+  "quality_max_gap_oracle_list_share_of_D": 0.0,
+  "quality_restricted_rows": 26,
+  "quality_age_blind_rows": 0,
+  "quality_negative_gaps": 0,
+  "quality_cpu_seconds": 1886.741219,
+  "all_pass": true
+ },
+ "sections": [
+  "quality"
+ ],
+ "quick": false,
+ "complete": true,
+ "harness_seed": null
+}
