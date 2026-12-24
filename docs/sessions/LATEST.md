@@ -1,15 +1,14 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T06:51:43Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 23/85 done. Ledger: 1050 events.
+== LAB BRIEF 2026-12-24T06:52:42Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 24/85 done. Ledger: 1054 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.7 [in_progress] sim-engineer: Text and tool wrapper for language-model agents
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T2.3a [in_progress] test-engineer: Break storegym on purpose: the spec's mutation check (section 16 item 19)
-  T2.7a [review] test-engineer: Tests for the language-model wrapper's reply parser, fallback, rules text and token count (env_spec 14.2, D-0179, D-0180)
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
@@ -18,13 +17,13 @@ Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T06:36:45Z by test-engineer):
-  T2.7a: 30 new tests for storegym.text (parse_reply, fallback_action, RULES, count_tokens; labels per D-0183) and a 68-break driver, at 7534a9c on worktree-agent-a1d7e8caa5f6685bb; expected outcome of the runs from main fixed in docs/review_responses/T2.7a-fail-first.md (cd763fa). Verified by scratch runs only: 28 pass and 2 fail on text.py at src ff3c6284; 68 of 68 breaks caught, every passing case shown. The 2 failures are faults in text.py (fence info string or CRLF; JSON integers over 4,300 digits), recorded in a ledger note, not fixed. Readings D-0184.
-  NEXT: Lead: merge the test-only branch (D-0171), have run-operator make runs 1 and 2 from main exactly as the note writes them, route the two faults to sim-engineer (reopens T2.7), then send prof-rl the package. If src moves off ff3c6284 first, ask test-engineer to restate the outcome before the runs.
-  RISKS: The two red tests stay red on main until sim-engineer fixes text.py or D-0180's owner records a narrower rule (then correct the tests with a note, never delete). count_tokens is pinned to D-0179's definition, not checked against tiktoken's engine or BPE. Cases D-0184 leaves open are untested.
+Last handover (2026-12-24T06:52:41Z by lead):
+  T2.7a passed (prof-rl r1); test-engineer is closing it. Its runs from main (R-20261224-063811-2eb490 2 failed 28 passed, R-20261224-063832-a91eb9 68 of 68 breaks caught) expose two text.py faults: fences and integers over 4300 digits. T2.7 is reopened and sim-engineer is fixing both in a worktree; D-0180's owner must decide in writing on D-0184 readings (1) and (3). G2 conditions are noted: main must have no red gating tests, and a rerun of T2.7a's two commands with a new expected outcome written first. T2.3a's break driver (22 breaks) is running. Waiting on Hari: Q-027 and the G1 signing batch (last hari event seq 701).
+  NEXT: When sim-engineer's T2.7 fix returns, have test-engineer write the new expected outcome for T2.7a's two commands and for test_text_wrapper.py, merge the fix after checking the G1 documents are unchanged, have run-operator rerun from main, then test-engineer reviews T2.7. When T2.3a returns, merge its test-only branch under D-0171, cite runs from main, prof-or reviews; the Q_max loader refusal goes
+  RISKS: Merge order matters: T2.3a's expected outcome is tied to the src tree. Fix both text.py faults before G2. Hari's signatures are the only G1 blocker.
 Reviews not yet passed:
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
