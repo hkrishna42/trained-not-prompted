@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T22:46:58Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 30/93 done. Ledger: 1856 events.
+== LAB BRIEF 2026-12-24T22:47:57Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 32/93 done. Ledger: 1860 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -11,22 +11,20 @@ In flight:
   T5.1 [review] rl-engineer: Design memo for small-model RL fine-tuning
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T0.9 [review] hari: Decide what the run record's python field records
-  T4.1a [review] llm-engineer: Client: book nothing without a key, and price reasoning tokens in the table cost
-  T4.1b [review] sim-engineer: make test and bare pytest collect experiments/tests
 Ready to start (dependencies met):
   T3.1 baseline-engineer  Tuned inventory and pricing heuristics
   T3.2 baseline-engineer  Predict-then-optimise baseline
   T4.2 llm-engineer       The prompted agent
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T22:46:57Z by lead):
-  T4.1a and T4.1b passed review; their owners were asked to rerun task done. T2.8's runner got the lead's code review: four findings sent to its author aa8318a14254cf38b, who will also merge main and bring the runner to protocol 5.1 v1.6.5 so that it can go to main ahead of the ladder. T3.3's author filed D-0235, the fix for longer lead times, and is still working. T5.1's author filed D-0236 and D-0237 answering round 2 and is still working.
-  NEXT: Check T3.3's diff against D-0235 when its author reports, merge it, then run-operator makes its two cited runs. Then t34-deps and T3.4. Merge T2.8's runner when its fixes are in. When T5.1's author reports, merge and send back to the same reviewer (prof-rl, a30e5d180b0897cf6).
-  RISKS: D-0237 needs Hari, with D-0230. T0.9 still waits on Hari's choice and holds G1. git fetch fails on an iCloud duplicate inside .git (Q-027); pushes work. The review figures are scratch.
+Last handover (2026-12-24T22:47:56Z by lead):
+  T4.1a and T4.1b are done: test-engineer passed both (docs/reviews/task-T4.1a__test-engineer__r1.md, task-T4.1b__test-engineer__r1.md) and their owners closed them. The lead's eighth code review found four faults in T2.8's runner (two must-fix), each reproduced in a scratch merge; the author aa8318a14254cf38b is fixing them and merging main into its branch. T3.3's author (a2c08ccf11af5b1d1) filed D-0235 for longer lead times and started scratch run R-20261224-224725-5e4eaf to check it. T5.1's author (a06076afda7e4325f) filed D-0236 to D-0238 answering round 2. No code landed on main since 79c8a08.
+  NEXT: Run ./h brief, then read the reports of T3.3, T5.1 and T2.8 as they come in. First merge due is T3.3: check its diff against D-0235 and that src and both frozen documents are unchanged, merge, then have run-operator (adaa0aa8cdb462ef1) make the two cited runs in docs/review_responses/T3.3-expected.md. After those: t34-deps (04f3acf) and T3.4 (31ce6c3) together, then T3.4's cited runs. T5.1 goes ba
+  RISKS: Three T3.3 scratch runs are still going (213052-936292, 221856-602a22, 224725-5e4eaf), so their folders are uncommitted on purpose; commit each only once it has ended. Follow-ups the owners accepted, not started: before T4.3's first live call, llm-engineer refuses a non-JSON param when the client is
 Reviews not yet passed:
-  task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r2.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
