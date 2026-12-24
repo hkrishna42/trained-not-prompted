@@ -1,0 +1,501 @@
+{
+ "metrics": {
+  "checks": 51,
+  "failed": 0
+ },
+ "failed": [],
+ "listing_run": "R-20261224-031845-fe4e16",
+ "checks": [
+  {
+   "name": "csv files present",
+   "observed": [
+    "calendar.csv",
+    "sales_train_evaluation.csv",
+    "sales_train_validation.csv",
+    "sample_submission.csv",
+    "sell_prices.csv"
+   ],
+   "published": [
+    "calendar.csv",
+    "sales_train_evaluation.csv",
+    "sales_train_validation.csv",
+    "sample_submission.csv",
+    "sell_prices.csv"
+   ],
+   "source": "Kaggle API file list (input run)",
+   "ok": true
+  },
+  {
+   "name": "csv file count",
+   "observed": 5,
+   "published": 5,
+   "source": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/data, read 2026-12-24T03:21Z: Files list and explorer summary '5 files'",
+   "ok": true
+  },
+  {
+   "name": "calendar.csv bytes",
+   "observed": 103469,
+   "published": 103469,
+   "source": "Kaggle API file list (input run)",
+   "ok": true
+  },
+  {
+   "name": "sales_train_evaluation.csv bytes",
+   "observed": 121736518,
+   "published": 121736518,
+   "source": "Kaggle API file list (input run)",
+   "ok": true
+  },
+  {
+   "name": "sales_train_validation.csv bytes",
+   "observed": 120007726,
+   "published": 120007726,
+   "source": "Kaggle API file list (input run)",
+   "ok": true
+  },
+  {
+   "name": "sample_submission.csv bytes",
+   "observed": 5228786,
+   "published": 5228786,
+   "source": "Kaggle API file list (input run)",
+   "ok": true
+  },
+  {
+   "name": "sell_prices.csv bytes",
+   "observed": 203395785,
+   "published": 203395785,
+   "source": "Kaggle API file list (input run)",
+   "ok": true
+  },
+  {
+   "name": "zip entries (name, bytes)",
+   "observed": [
+    [
+     "calendar.csv",
+     103469
+    ],
+    [
+     "sales_train_evaluation.csv",
+     121736518
+    ],
+    [
+     "sales_train_validation.csv",
+     120007726
+    ],
+    [
+     "sample_submission.csv",
+     5228786
+    ],
+    [
+     "sell_prices.csv",
+     203395785
+    ]
+   ],
+   "published": [
+    [
+     "calendar.csv",
+     103469
+    ],
+    [
+     "sales_train_evaluation.csv",
+     121736518
+    ],
+    [
+     "sales_train_validation.csv",
+     120007726
+    ],
+    [
+     "sample_submission.csv",
+     5228786
+    ],
+    [
+     "sell_prices.csv",
+     203395785
+    ]
+   ],
+   "source": "Kaggle API file list (input run)",
+   "ok": true
+  },
+  {
+   "name": "calendar.csv guide fields present",
+   "observed": [],
+   "published": [],
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), File 1 field list",
+   "ok": true
+  },
+  {
+   "name": "calendar.csv fields beyond the guide's list (reported, not judged)",
+   "observed": [
+    "d"
+   ],
+   "published": null,
+   "source": null,
+   "ok": true
+  },
+  {
+   "name": "calendar.csv rows = days in the published date range",
+   "observed": 1969,
+   "published": 1969,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109): historical data range from 2011-01-29; M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109): ... to 2016-06-19",
+   "ok": true
+  },
+  {
+   "name": "calendar.csv first date",
+   "observed": "2011-01-29",
+   "published": "2011-01-29",
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109): historical data range from 2011-01-29",
+   "ok": true
+  },
+  {
+   "name": "calendar.csv last date",
+   "observed": "2016-06-19",
+   "published": "2016-06-19",
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109): ... to 2016-06-19",
+   "ok": true
+  },
+  {
+   "name": "calendar.csv dates consecutive",
+   "observed": true,
+   "published": true,
+   "source": "daily calendar",
+   "ok": true
+  },
+  {
+   "name": "calendar.csv d column is d_1..d_n in order",
+   "observed": true,
+   "published": true,
+   "source": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/overview/evaluation, read 2026-12-24T03:21Z",
+   "ok": true
+  },
+  {
+   "name": "calendar.csv last d",
+   "observed": "d_1969",
+   "published": "d_1969",
+   "source": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/overview/evaluation, read 2026-12-24T03:21Z: evaluation rows correspond to d_1942 - d_1969",
+   "ok": true
+  },
+  {
+   "name": "sales_train_validation.csv header is id, guide id fields, d_1..d_1913",
+   "observed": true,
+   "published": true,
+   "source": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/data, read 2026-12-24T03:21Z: sales_train_validation.csv [d_1 - d_1913]; M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), File 3",
+   "ok": true
+  },
+  {
+   "name": "sales_train_validation.csv last day column",
+   "observed": "d_1913",
+   "published": "d_1913",
+   "source": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/data, read 2026-12-24T03:21Z: sales_train_validation.csv [d_1 - d_1913]",
+   "ok": true
+  },
+  {
+   "name": "sales_train_validation.csv rows",
+   "observed": 30490,
+   "published": 30490,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), Table 1 level 12 and section 'Submission'",
+   "ok": true
+  },
+  {
+   "name": "sales_train_validation.csv every row has the header's width",
+   "observed": [
+    1919
+   ],
+   "published": [
+    1919
+   ],
+   "source": "header",
+   "ok": true
+  },
+  {
+   "name": "sales_train_validation.csv distinct (item_id, store_id)",
+   "observed": 30490,
+   "published": 30490,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), Table 1 level 12 and section 'Submission'",
+   "ok": true
+  },
+  {
+   "name": "sales_train_validation.csv distinct item_id",
+   "observed": 3049,
+   "published": 3049,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), section 'The dataset': 3,049 products",
+   "ok": true
+  },
+  {
+   "name": "sales_train_validation.csv distinct store_id",
+   "observed": 10,
+   "published": 10,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), section 'The dataset': ten stores",
+   "ok": true
+  },
+  {
+   "name": "sales_train_validation.csv distinct state_id",
+   "observed": 3,
+   "published": 3,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), section 'The dataset': three States (CA, TX, and WI)",
+   "ok": true
+  },
+  {
+   "name": "sales_train_validation.csv distinct cat_id",
+   "observed": 3,
+   "published": 3,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), section 'The dataset': 3 product categories",
+   "ok": true
+  },
+  {
+   "name": "sales_train_validation.csv distinct dept_id",
+   "observed": 7,
+   "published": 7,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), section 'The dataset': 7 product departments",
+   "ok": true
+  },
+  {
+   "name": "sales_train_validation.csv every item in every store",
+   "observed": 30490,
+   "published": 30490,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109): 3,049 products sold across ten stores",
+   "ok": true
+  },
+  {
+   "name": "sales_train_validation.csv id = item_id_store_id_validation",
+   "observed": 0,
+   "published": 0,
+   "source": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/overview/evaluation, read 2026-12-24T03:21Z: id concatenates item_id and store_id",
+   "ok": true
+  },
+  {
+   "name": "sales_train_evaluation.csv header is id, guide id fields, d_1..d_1941",
+   "observed": true,
+   "published": true,
+   "source": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/data, read 2026-12-24T03:21Z: sales_train_evaluation.csv [d_1 - d_1941]; M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), File 3: d_1941; M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), File 3",
+   "ok": true
+  },
+  {
+   "name": "sales_train_evaluation.csv last day column",
+   "observed": "d_1941",
+   "published": "d_1941",
+   "source": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/data, read 2026-12-24T03:21Z: sales_train_evaluation.csv [d_1 - d_1941]; M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), File 3: d_1941",
+   "ok": true
+  },
+  {
+   "name": "sales_train_evaluation.csv rows",
+   "observed": 30490,
+   "published": 30490,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), Table 1 level 12 and section 'Submission'",
+   "ok": true
+  },
+  {
+   "name": "sales_train_evaluation.csv every row has the header's width",
+   "observed": [
+    1947
+   ],
+   "published": [
+    1947
+   ],
+   "source": "header",
+   "ok": true
+  },
+  {
+   "name": "sales_train_evaluation.csv distinct (item_id, store_id)",
+   "observed": 30490,
+   "published": 30490,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), Table 1 level 12 and section 'Submission'",
+   "ok": true
+  },
+  {
+   "name": "sales_train_evaluation.csv distinct item_id",
+   "observed": 3049,
+   "published": 3049,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), section 'The dataset': 3,049 products",
+   "ok": true
+  },
+  {
+   "name": "sales_train_evaluation.csv distinct store_id",
+   "observed": 10,
+   "published": 10,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), section 'The dataset': ten stores",
+   "ok": true
+  },
+  {
+   "name": "sales_train_evaluation.csv distinct state_id",
+   "observed": 3,
+   "published": 3,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), section 'The dataset': three States (CA, TX, and WI)",
+   "ok": true
+  },
+  {
+   "name": "sales_train_evaluation.csv distinct cat_id",
+   "observed": 3,
+   "published": 3,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), section 'The dataset': 3 product categories",
+   "ok": true
+  },
+  {
+   "name": "sales_train_evaluation.csv distinct dept_id",
+   "observed": 7,
+   "published": 7,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), section 'The dataset': 7 product departments",
+   "ok": true
+  },
+  {
+   "name": "sales_train_evaluation.csv every item in every store",
+   "observed": 30490,
+   "published": 30490,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109): 3,049 products sold across ten stores",
+   "ok": true
+  },
+  {
+   "name": "sales_train_evaluation.csv id = item_id_store_id_evaluation",
+   "observed": 0,
+   "published": 0,
+   "source": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/overview/evaluation, read 2026-12-24T03:21Z: id concatenates item_id and store_id",
+   "ok": true
+  },
+  {
+   "name": "validation and evaluation files hold the same series",
+   "observed": true,
+   "published": true,
+   "source": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/data, read 2026-12-24T03:21Z",
+   "ok": true
+  },
+  {
+   "name": "sell_prices.csv fields",
+   "observed": [
+    "store_id",
+    "item_id",
+    "wm_yr_wk",
+    "sell_price"
+   ],
+   "published": [
+    "store_id",
+    "item_id",
+    "wm_yr_wk",
+    "sell_price"
+   ],
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), File 2 field list",
+   "ok": true
+  },
+  {
+   "name": "sell_prices.csv (item_id, store_id) not among the sales series",
+   "observed": 0,
+   "published": 0,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109): prices of the products sold per store",
+   "ok": true
+  },
+  {
+   "name": "sell_prices.csv wm_yr_wk not in calendar.csv",
+   "observed": 0,
+   "published": 0,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), File 2: wm_yr_wk, the id of the week",
+   "ok": true
+  },
+  {
+   "name": "sell_prices.csv (store, item, week) keys unique",
+   "observed": 6841121,
+   "published": 6841121,
+   "source": "M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109): price provided per week and store",
+   "ok": true
+  },
+  {
+   "name": "sell_prices.csv rows <= series x calendar weeks",
+   "observed": 6841121,
+   "published": "<= 8598180",
+   "source": "bound from the series count and the calendar's weeks",
+   "ok": true
+  },
+  {
+   "name": "sell_prices.csv rows (no published count found; reported, not judged)",
+   "observed": 6841121,
+   "published": null,
+   "source": null,
+   "ok": true
+  },
+  {
+   "name": "sample_submission.csv header",
+   "observed": [
+    "id",
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10",
+    "F11",
+    "F12",
+    "F13",
+    "F14",
+    "F15",
+    "F16",
+    "F17",
+    "F18",
+    "F19",
+    "F20",
+    "F21",
+    "F22",
+    "F23",
+    "F24",
+    "F25",
+    "F26",
+    "F27",
+    "F28"
+   ],
+   "published": [
+    "id",
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10",
+    "F11",
+    "F12",
+    "F13",
+    "F14",
+    "F15",
+    "F16",
+    "F17",
+    "F18",
+    "F19",
+    "F20",
+    "F21",
+    "F22",
+    "F23",
+    "F24",
+    "F25",
+    "F26",
+    "F27",
+    "F28"
+   ],
+   "source": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/overview/evaluation, read 2026-12-24T03:21Z: 28 forecast days (F1-F28)",
+   "ok": true
+  },
+  {
+   "name": "sample_submission.csv ids",
+   "observed": true,
+   "published": true,
+   "source": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/overview/evaluation, read 2026-12-24T03:21Z: one validation and one evaluation row per series",
+   "ok": true
+  },
+  {
+   "name": "sample_submission.csv rows",
+   "observed": 60980,
+   "published": 60980,
+   "source": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/overview/evaluation, read 2026-12-24T03:21Z; M5 Competitors' Guide, github.com/Mcompetitions/M5-methods/blob/master/M5-Competitors-Guide.pdf (sha256 f2650a2dbfb14d2c7d4482bda66c129ce5eec9341a76b76a833219559bf17109), Table 1 level 12 and section 'Submission'",
+   "ok": true
+  },
+  {
+   "name": "columns across the five CSV files",
+   "observed": 3913,
+   "published": 3913,
+   "source": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/data, read 2026-12-24T03:21Z: Data Explorer summary '3913 columns'",
+   "ok": true
+  }
+ ]
+}
