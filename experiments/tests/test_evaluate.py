@@ -1,10 +1,13 @@
 """The runner's episode summary (protocol 5.1) against the simulator's record (env_spec 14.3), the
-privileged handle (env_spec 14.5) and what a run writes. tests/runner (T2.2) covers static_profit,
-order invariance and the process per episode; these cover the rest of T2.8's runner."""
+privileged handle and the static check (env_spec 14.5), the reference arms' reports (protocol 4.5, D-0200),
+the trained arms' input counts (protocol 4.3) and what a run writes. tests/runner (T2.2) covers
+static_profit, order invariance and the process per episode; these cover the rest of T2.8's runner."""
 import json
 import os
+import re
 import subprocess
 import sys
+import types
 
 import numpy as np
 import pytest
@@ -12,20 +15,22 @@ import simkit as K
 
 import experiments.evaluate as ev
 
-FIELDS = {  # protocol 5.1, by group, as the protocol names them
-    "arm", "run_id", "campaign", "world_id", "declared_worlds", "world_family", "base_world_id", "shift_family",
-    "shift_level", "variant", "eval_seed", "train_seed", "privileged",
-    "days_run", "pricing_regime", "profit", "revenue", "cogs", "spoilage_cost", "disposal_cost", "holding_cost",
-    "order_cost", "lost_sales_penalty", "terminal_adjustment", "purchase_cost",
-    "demand_units", "sales_units", "lost_units", "sku_days", "stockout_sku_days", "received_units", "spoiled_units",
-    "received_units_by_class", "spoiled_units_by_class", "price_change_sku_days", "above_list_sku_days",
-    "median_sku_price_changes_per_week", "peak_stock_value", "mean_stock_value",
-    "price_clips", "order_clips", "order_clips_by_class", "estimation_fallbacks_by_class", "fallback_days_parse",
-    "fallback_days_refusal", "fallback_days_timeout", "fallback_days_transport", "fallback_days_exception",
-    "fallback_sku_fields", "notes_truncations", "held_input_days", "untrained_input_days",
-    "api_calls", "input_tokens", "output_tokens", "cost_usd", "served_model_mismatches",
-    "static_profit",
-}
+DOC = (ev.ROOT / "docs" / "RESEARCH_PROTOCOL.md").read_text()
+
+
+def _table(head, nxt, col):
+    """The backticked lower-case names in column `col` of the table in the protocol section `head`."""
+    sec = DOC[DOC.index(head):DOC.index(nxt)]
+    rows = [r for r in sec.splitlines() if r.startswith("| ") and not set(r) <= set("|- ")][1:]
+    return set().union(*(re.findall(r"`([a-z][a-z0-9_]*)`", r.split("|")[col]) for r in rows))
+
+
+# Protocol 5.1's table, read from the protocol itself, less the arm names its descriptions mention
+# (protocol 4.1's table); plus the runner's two named extensions (D-0240).
+FIELDS = _table("### 5.1 The episode record", "### 5.2 ", 2) - _table("### 4.1 The arms", "### 4.2 ", 1)
+EXTENSIONS = {"reference_report", "hindsight_bound"}
+NOT_FOR_THESE_ARMS = ("held_input_days", "untrained_input_days", "clip_input_days", "clip_input_days_by_field",
+                      "order_qmax_setdowns", "reference_report", "hindsight_bound")
 CLASSES = ("short", "medium", "non_perishable")
 
 
@@ -43,9 +48,10 @@ def episode(w, seed=3):
 
 
 def test_the_summary_carries_exactly_protocol_5_1s_fields():
+    assert len(FIELDS) > 50 and {"clip_input_days_by_field", "order_qmax_setdowns", "static_profit"} <= FIELDS
     rec, _ = episode(world())
     s = ev.summarize(rec, world(), arm="random", kind="dev", run_id="R-x", campaign=None)
-    assert set(s) == FIELDS
+    assert set(s) == FIELDS | EXTENSIONS, (sorted(FIELDS - set(s)), sorted(set(s) - FIELDS - EXTENSIONS))
     json.dumps(s, allow_nan=False)  # JSON-native, no NaN
 
 
@@ -112,42 +118,119 @@ def test_static_profit_is_written_only_for_naive_official():
 
 
 @pytest.mark.parametrize("arm", ["random", "naive", "basestock"])
-def test_held_and_untrained_input_days_are_null_for_the_reference_arms(arm):
-    """Protocol 5.1 (v1.6.1, D-0159): the two counts are for ppo and ppo-ref only and null for every
-    other arm. These arms have no network inputs, so the counts do not apply: null, not 0."""
+def test_fields_of_other_arm_types_are_null_for_these_arms(arm):
+    """Protocol 5.1: the four input counts are for ppo and ppo-ref only, order_qmax_setdowns for the
+    language-model arms only, null for every other arm; these arms have no network inputs and no reply,
+    so the fields do not apply: null, not 0. The report and the bound are the reference arms' (D-0240)."""
     s = ev.play(arm, world(), 0, kind="dev", run_id="R", campaign=None)["summary"]
-    assert s["held_input_days"] is None and s["untrained_input_days"] is None
+    assert {k: s[k] for k in NOT_FOR_THESE_ARMS} == dict.fromkeys(NOT_FOR_THESE_ARMS)
 
 
-FAKE_PPO = '''
+def arm_file(tmp_path, monkeypatch, name, source):
+    arms = tmp_path / "arms"
+    arms.mkdir(exist_ok=True)
+    (arms / f"{name.replace('-', '_')}.py").write_text(source)
+    monkeypatch.setattr(ev, "ARMS_DIR", arms)
+
+
+FAKE_PPO = """
 import numpy as np
-def features(obs):
-    """input 0: total pipeline (the design fixes it at 0 when L = 1); 1: holding_rate; 2: on-hand of SKU 0."""
-    return np.array([obs["pipeline"].sum(), obs["holding_rate"][0], obs["on_hand"][0].sum()])
-def input_sets():
-    return {0: 0.0, 1: HELD_RATE}, {2: 0.0}
 def make(observation_space, action_space, seed):
     n = len(action_space["order"].nvec)
-    return lambda obs: {"price": np.full(n, 5), "order": np.where(np.arange(n) == 0, 0, 1)}
-'''
+    act = lambda obs: {"price": np.full(n, 5), "order": np.ones(n, dtype=np.int64)}
+    act.checkpoint, act.train_seed = {"names": "the frozen checkpoint"}, 104
+    return act
+"""
 
 
-@pytest.mark.parametrize("held_rate", [0.25, 0.40])
-def test_held_and_untrained_input_days_count_a_constructed_episode(tmp_path, monkeypatch, held_rate):
-    """Protocol 4.3, 5.1 (D-0159), by hand. A fake ppo arm never orders SKU 0, so its on-hand (input
-    2, in C_run at 0) is non-zero exactly on the days before its day-0 stock runs out; the pipeline is
-    empty at lead time 1 and the holding rate is 0.25, so with C fixed at (0, 0.25) no day is a
-    held-input day, and with 0.40 every day is."""
-    (tmp_path / "ppo.py").write_text(FAKE_PPO.replace("HELD_RATE", str(held_rate)))
-    monkeypatch.setattr(ev, "ARMS_DIR", tmp_path)
-    w = world(sku={"lead_time": [1, 1, 1]})
-    s = ev.play("ppo", w, 0, kind="dev", run_id="R", campaign=None)["summary"]
-    env = K.env_for(w)
-    ep = K.rollout(env, lambda o, t: {"price": np.full(3, 5), "order": np.array([0, 1, 1])}, 0, w["T"])
-    stocked = sum(ep.obs[t]["on_hand"][0].sum() != 0 for t in range(w["T"]))
-    assert 0 < stocked < w["T"]
-    assert s["untrained_input_days"] == stocked
-    assert s["held_input_days"] == (0 if held_rate == 0.25 else w["T"])
+@pytest.mark.parametrize("arm", ["ppo", "ppo-ref"])
+def test_a_trained_arms_counts_come_from_its_input_counts_on_every_days_raw_inputs(tmp_path, monkeypatch, arm):
+    """Protocol 4.3, 5.1 (D-0159, D-0170, D-0172; D-0240 for the interface). The runner computes
+    experiments.ppo.train.features(obs) on each of the T observations the arm acts on, stacks them as
+    (T, N, d) and passes them with the arm's act.checkpoint to train.input_counts, T3.4's tested
+    function; it writes the four counts and act.train_seed. A stand-in for train.py pins the runner's half."""
+    calls = []
+    fake = types.ModuleType("experiments.ppo.train")
+    fake.features = lambda obs: np.stack([obs["on_hand"].sum(axis=1), obs["capacity"]], axis=1)
+    fake.input_counts = lambda days, ck: calls.append((days, ck)) or {
+        "held_input_days": 0, "untrained_input_days": 2, "clip_input_days": 3,
+        "clip_input_days_by_field": {"on_hand": {"clipped": 4, "input_days": 63}}}
+    monkeypatch.setitem(sys.modules, "experiments.ppo.train", fake)
+    arm_file(tmp_path, monkeypatch, arm, FAKE_PPO)
+    w = world()
+    s = ev.play(arm, w, 0, kind="dev", run_id="R", campaign=None)["summary"]
+    (days, ck), = calls
+    ep = K.rollout(K.env_for(w), lambda o, t: {"price": np.full(3, 5), "order": np.ones(3, dtype=np.int64)}, 0, 21)
+    assert days.shape == (21, 3, 2) and ck == {"names": "the frozen checkpoint"}
+    assert all(np.array_equal(days[t], fake.features(ep.obs[t])) for t in range(21))
+    assert (s["held_input_days"], s["untrained_input_days"], s["clip_input_days"]) == (0, 2, 3)
+    assert s["clip_input_days_by_field"] == {"on_hand": {"clipped": 4, "input_days": 63}} and s["train_seed"] == 104
+
+
+FAKE_REFERENCE = """
+import numpy as np
+def make(observation_space, action_space, seed, privileged):
+    n, seen = len(action_space["order"].nvec), []
+    def act(obs):
+        if not seen:
+            seen.append(privileged()["T"])
+        return {"price": np.full(n, 5), "order": np.zeros(n, dtype=np.int64)}
+    act.report = lambda: {"bound": BOUND, "methods": {"dp": np.int64(n)}, "skus": [{"value": np.float64(1.5)}] * n}
+    return act
+"""
+
+
+@pytest.mark.parametrize("arm", ["oracle", "oracle-list", "hindsight"])
+def test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value(tmp_path, monkeypatch, arm):
+    """D-0200, protocol 4.5: hindsight's reported value is act.report()["bound"], not the profit it
+    plays; the oracles' act.report() is kept too. Both go into the summary (D-0240), numpy made plain."""
+    arm_file(tmp_path, monkeypatch, arm, FAKE_REFERENCE.replace("BOUND", "1e9"))
+    s = ev.play(arm, world(), 0, kind="dev", run_id="R", campaign=None)["summary"]
+    assert s["privileged"] is True
+    assert s["reference_report"] == {"bound": 1e9, "methods": {"dp": 3}, "skus": [{"value": 1.5}] * 3}
+    assert s["hindsight_bound"] == (1e9 if arm == "hindsight" else None)
+    json.dumps(s, allow_nan=False)
+
+
+def test_a_hindsight_bound_below_its_own_played_profit_is_refused(tmp_path, monkeypatch):
+    """Protocol 4.5, 10.6: an arm above hindsight's bound on a pair is a bug, its own episode included."""
+    arm_file(tmp_path, monkeypatch, "hindsight", FAKE_REFERENCE.replace("BOUND", "-1e9"))
+    with pytest.raises(AssertionError, match="bound"):
+        ev.play("hindsight", world(), 0, kind="dev", run_id="R", campaign=None)
+
+
+PEEK = "import gc\ndef find():\n    return [o for o in gc.get_objects() if type(o).__name__ == 'Env']\n"
+
+
+def test_the_static_check_reads_every_experiments_module_the_arms_import_loads(tmp_path, monkeypatch):
+    """env_spec 14.5 (D-0141, D-0240): a helper the arm imports from experiments/ is checked like the arm's
+    own file, so a thin arm file over a module that names an internal is refused at load."""
+    monkeypatch.setattr(ev, "CHECKED", tmp_path)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    (tmp_path / "t28_peek_load.py").write_text(PEEK)
+    arm_file(tmp_path, monkeypatch, "peeker", "import t28_peek_load\ndef make(o, a, seed):\n    return t28_peek_load.find\n")
+    try:
+        with pytest.raises(PermissionError, match="get_objects"):
+            ev.load_arm("peeker")
+    finally:
+        sys.modules.pop("t28_peek_load", None)
+
+
+def test_a_module_imported_later_inside_act_is_checked_after_the_episode(tmp_path, monkeypatch):
+    """An import made inside make() or act() is not seen at load; the runner checks again after the
+    episode and refuses it then, so the run fails and its episode is not written."""
+    monkeypatch.setattr(ev, "CHECKED", tmp_path)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    (tmp_path / "t28_peek_late.py").write_text(PEEK)
+    late = ("import numpy as np\ndef make(o, a, seed):\n    n = len(a['order'].nvec)\n    def act(obs):\n"
+            "        import t28_peek_late\n        return {'price': np.full(n, 5), 'order': np.zeros(n, dtype=np.int64)}\n"
+            "    return act\n")
+    arm_file(tmp_path, monkeypatch, "late", late)
+    try:
+        with pytest.raises(PermissionError, match="get_objects"):
+            ev.play("late", world(), 0, kind="dev", run_id="R", campaign=None)
+    finally:
+        sys.modules.pop("t28_peek_late", None)
 
 
 def test_the_privileged_handle_goes_only_to_the_three_reference_arms():
@@ -161,18 +244,52 @@ def test_the_privileged_handle_goes_only_to_the_three_reference_arms():
     assert "shocks" in ev.privileged_handle("hindsight", env)()
 
 
-def run(tmp_path, kind, seeds=(0, 1), arm="basestock"):
-    wpath = tmp_path / "w.json"
-    wpath.write_text(json.dumps(world(family="dev", world_id="dev-x")))
+def call(tmp_path, kind, worlds, seeds=(0, 1), arm="basestock"):
+    paths = []
+    for i, w in enumerate(worlds):
+        paths.append(tmp_path / f"w{i}.json")
+        paths[-1].write_text(json.dumps(w))
     rd = tmp_path / f"run-{kind}"
     rd.mkdir()
     env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
     env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS="dev", HARNESS_RUN_DIR=str(rd), HARNESS_RUN_ID="R-t")
-    out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(wpath),
+    out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", *map(str, paths),
                           "--seeds", *map(str, seeds)], cwd=ev.ROOT, env=env, capture_output=True, text=True,
                          check=False, timeout=600)
+    return out, rd
+
+
+def run(tmp_path, kind, seeds=(0, 1), arm="basestock"):
+    out, rd = call(tmp_path, kind, [world(family="dev", world_id="dev-x")], seeds, arm)
     assert out.returncode == 0, out.stderr
     return rd
+
+
+def lines(rd):
+    return [json.loads(x) for x in (rd / "episodes.jsonl").read_text().splitlines()]
+
+
+@pytest.mark.parametrize("kind", ["dev", "official"])
+def test_a_run_that_fails_part_way_keeps_the_episodes_it_finished(tmp_path, kind):
+    """Each episode is written (trajectory, then its line, flushed) before the next starts. A run that
+    fails part-way keeps what it finished and has no result.json, so it is recognisably incomplete.
+    The third episode fails: its world is a test world, which the seal refuses to a run declared dev."""
+    good, sealed = world(family="dev", world_id="dev-x"), world(family="test", world_id="test-x")
+    out, rd = call(tmp_path, kind, [good, sealed], seeds=(0, 1))
+    assert out.returncode != 0 and "seal" in out.stderr
+    assert [e["eval_seed"] for e in lines(rd)] == [0, 1] and not (rd / "result.json").exists()
+    traj = sorted(f.name for f in (rd / "trajectories").iterdir()) if kind == "official" else []
+    assert traj == (["dev-x__seed0.npz", "dev-x__seed1.npz"] if kind == "official" else [])
+
+
+def test_two_episodes_with_one_world_id_and_seed_do_not_overwrite_a_trajectory(tmp_path):
+    """Two shift levels written with the same world_id would share a trajectory file name: the second
+    is refused, not written over the first."""
+    w = world(family="dev", world_id="dev-x")
+    out, rd = call(tmp_path, "official", [K.with_shift(w, "d_L", 1), K.with_shift(w, "d_L", 2)], seeds=(0,))
+    assert out.returncode != 0 and "FileExistsError" in out.stderr
+    assert len(lines(rd)) == 1 and len(list((rd / "trajectories").iterdir())) == 1
+    assert not (rd / "result.json").exists()
 
 
 def test_a_run_writes_episodes_and_a_result_without_a_score(tmp_path):

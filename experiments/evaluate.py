@@ -1,26 +1,38 @@
-"""The episode runner (T2.8; protocol 4.7 and 5.1, env_spec 14.3 to 14.5).
+"""The episode runner (T2.8; protocol 4.5, 4.7 and 5.1, env_spec 14.3 to 14.5).
 
     python -m experiments.evaluate --arm ARM --world W.json [W.json ...] --seeds S [S ...] [--campaign NAME]
 
 Run from the repository root under ./h run exec, which sets HARNESS_RUN_KIND, HARNESS_WORLDS,
 HARNESS_RUN_DIR and HARNESS_RUN_ID. For each world in turn and each seed in the order given, it starts a
 new operating-system process (protocol 4.7). That process imports storegym (whose seal reads the run's
-declaration at import, env_spec 14.7), builds the simulator, loads the arm's file after the static check
-(env_spec 14.5), gives the arm an arm view, plays the episode and prints the episode's summary. Its
-working directory and TMPDIR are a temporary directory deleted when the episode ends, it gets no
-HARNESS_RUN_DIR, and it writes no bytecode, so nothing passes from one episode to the next.
+declaration at import, env_spec 14.7), loads the arm after the static check, then builds the simulator,
+gives the arm an arm view (env_spec 14.5), plays the episode and prints the episode's summary. Its working
+directory and TMPDIR are a temporary directory deleted when the episode ends, it gets no HARNESS_RUN_DIR,
+and it writes no bytecode, so nothing passes from one episode to the next. Decisions: D-0164 (design),
+D-0165 (readings of protocol 5.1), D-0240 (this interface, superseding D-0164's arm interface).
 
-Design: D-0164; readings of protocol 5.1: D-0165. An arm is experiments/arms/<arm>.py with
-make(observation_space, action_space, seed) -> act(obs) -> action. Only oracle, oracle-list and hindsight receive a fourth argument, `privileged`, a handle on the
-simulator's channel of the kind env_spec 14.5 gives them. A ppo or ppo-ref arm also exposes
-features(obs), attempt 0's fixed feature map (raw network inputs, before any normaliser), and
-input_sets() -> (C, C_run), each a dict from input index to its fixed or training value, read from the
-frozen checkpoint's files (protocol 4.3, D-0159); the runner counts against them.
+The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") with
+    make(observation_space, action_space, seed) -> act, and act(obs) -> {"price": int[N], "order": int[N]}.
+- oracle, oracle-list and hindsight get a fourth argument, `privileged`, a handle on the simulator's channel
+  of the kind env_spec 14.5 gives them, and their act carries act.report() -> dict, kept in the summary as
+  `reference_report`; hindsight's report()["bound"] is the value protocol 4.5 reports, `hindsight_bound`
+  (D-0200). No other arm gets the handle.
+- ppo and ppo-ref: act carries act.checkpoint, the evaluated checkpoint as experiments/ppo/train.py builds
+  it, and act.train_seed. The runner computes train.features(obs) on each of the T observations the arm
+  acts on, before it acts, and writes train.input_counts(days (T, N, d), act.checkpoint): protocol 5.1's
+  held_input_days, untrained_input_days, clip_input_days and clip_input_days_by_field (4.3, D-0159,
+  D-0170, D-0172).
+- The static check (env_spec 14.5, D-0141) reads the arm's file and every module under experiments/ that
+  importing it adds, before the simulator exists; after the episode it checks again every module under
+  experiments/ that make() or act() imported, and refuses the episode if one fails. It reads source
+  files only: code built at run time (exec of a string, a module outside experiments/) is beyond it, as
+  14.5 says Python cannot be made airtight.
 
-Writes:
+Writes, each episode before the next starts (its trajectory, then its line in episodes.jsonl, flushed):
   $HARNESS_RUN_DIR/episodes.jsonl  one object per episode with protocol 5.1's fields, in run order
-  $HARNESS_RUN_DIR/result.json     counts only, never a score (protocol 4.2)
-  $HARNESS_RUN_DIR/trajectories/   official runs only: one .npz per episode (protocol 5.1)
+  $HARNESS_RUN_DIR/trajectories/   official runs only: <world_id>__seed<s>.npz, never overwritten
+  $HARNESS_RUN_DIR/result.json     at the end only, so a run that failed part-way has none; counts only,
+                                   never a score (protocol 4.2)
 """
 import argparse
 import importlib.util
@@ -38,8 +50,10 @@ from storegym.assign import DEFAULTS
 
 ROOT = Path(__file__).resolve().parents[1]
 ARMS_DIR = ROOT / "experiments" / "arms"
+CHECKED = ROOT / "experiments"  # the static check reads every module under here that an arm loads (D-0240)
 PRIVILEGED = {"oracle": "model", "oracle-list": "model", "hindsight": "hindsight"}  # env_spec 14.4, 14.5
-TRAINED = ("ppo", "ppo-ref")  # protocol 4.3, 5.1: the arms whose held set C and C_run the runner counts against
+TRAINED = ("ppo", "ppo-ref")  # protocol 4.3, 5.1: the arms whose network inputs the runner counts
+INPUT_COUNTS = ("held_input_days", "untrained_input_days", "clip_input_days", "clip_input_days_by_field")
 LIST = 5  # grid index of list price (env_spec 6)
 COSTS = ("revenue", "cogs", "spoilage_cost", "disposal_cost", "holding_cost", "order_cost",
          "lost_sales_penalty", "terminal_adjustment", "purchase_cost")
@@ -50,17 +64,33 @@ MODEL_COUNTS = ("fallback_days_parse", "fallback_days_refusal", "fallback_days_t
                 "output_tokens", "served_model_mismatches")
 
 
+def check_modules(arm, names):
+    """env_spec 14.5's static check on every module in `names` whose file lies under CHECKED."""
+    bad = []
+    for name in sorted(names):
+        f = getattr(sys.modules.get(name), "__file__", None)
+        if f and Path(f).resolve().is_relative_to(CHECKED.resolve()):
+            bad += [f"{v} in {Path(f).name}" for v in storegym.check_arm_source(arm, Path(f).read_text())]
+    if bad:
+        raise PermissionError("; ".join(bad))
+
+
 def load_arm(arm):
-    """The arm's module, after env_spec 14.5's static check of its source."""
+    """The arm's module, after env_spec 14.5's static check of its own source and of every experiments/
+    module its import loads (for ppo and ppo-ref, experiments.ppo.train too, which the runner calls)."""
     path = ARMS_DIR / f"{arm.replace('-', '_')}.py"
     if not path.is_file():
         raise FileNotFoundError(f"arm {arm!r} is not built: no experiments/arms/{path.name}")
     bad = storegym.check_arm_source(arm, path.read_text())
     if bad:
         raise PermissionError("; ".join(bad))
+    before = set(sys.modules)
     spec = importlib.util.spec_from_file_location("arm", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    if arm in TRAINED:
+        importlib.import_module("experiments.ppo.train")
+    check_modules(arm, set(sys.modules) - before)
     return mod
 
 
@@ -68,15 +98,6 @@ def privileged_handle(arm, env):
     """env_spec 14.5: kind "model" for oracle and oracle-list, "hindsight" for hindsight, nothing for any other arm."""
     kind = PRIVILEGED.get(arm)
     return None if kind is None else (lambda: env.privileged(kind))
-
-
-def input_days(features, sets):
-    """Protocol 4.3, 5.1 (D-0159): the days whose network inputs differ from `sets` ({index: value}) in
-    any input. `features` has one row per observation the arm acted on, days 0 to T-1."""
-    if not sets:
-        return 0
-    idx, val = np.array(list(sets), dtype=np.int64), np.array(list(sets.values()), dtype=np.float64)
-    return int((np.asarray(features)[:, idx] != val).any(axis=1).sum())
 
 
 def shelf_class(book_shelf_life):
@@ -90,9 +111,15 @@ def _close(a, b):
     return abs(a - b) <= 1e-8 * max(1.0, abs(a), abs(b))
 
 
-def summarize(rec, world, *, arm, kind, run_id, campaign, held_days=None, untrained_days=None):
-    """Protocol 5.1's episode object from env_spec 14.3's record, with its identities asserted. The
-    held and untrained input days come from play(), for ppo and ppo-ref only; null for other arms."""
+def plain(x):
+    """JSON-native copy of an arm's report (numpy scalars and arrays made plain)."""
+    return None if x is None else json.loads(json.dumps(x, default=lambda o: o.tolist()))
+
+
+def summarize(rec, world, *, arm, kind, run_id, campaign, counts=None, train_seed=None, report=None):
+    """Protocol 5.1's episode object from env_spec 14.3's record, with its identities asserted, plus the
+    two extensions of D-0240. counts and train_seed come from play() for ppo and ppo-ref, report for the
+    three reference arms; each is null for every other arm."""
     T, N = rec["sales"].shape
     c = storegym.load_world(world).true.c                        # true unit cost (env_spec 12)
     tot = {k: float(rec[k].sum()) for k in COSTS}
@@ -105,6 +132,11 @@ def summarize(rec, world, *, arm, kind, run_id, campaign, held_days=None, untrai
                   - tot["order_cost"]), "cash identity (env_spec 14.3)"
     assert _close(profit, cash + float(c @ (rec["on_hand_end"][-1] - rec["on_hand_initial"]))
                   - tot["lost_sales_penalty"] - tot["terminal_adjustment"]), "profit-cash link (env_spec 14.3)"
+    if counts is not None:
+        assert set(counts) == set(INPUT_COUNTS), f"input_counts must return exactly {INPUT_COUNTS}"
+    if arm == "hindsight":
+        assert report["bound"] >= profit - 1e-8 * max(1.0, abs(profit)), \
+            "hindsight played a profit above its own bound (protocol 4.5, 10.6)"
     cls = shelf_class(world["skus"]["shelf_life"])
     received = rec["on_hand_initial"] + rec["arrivals"].sum(axis=0)
     pi = rec["price_index"]
@@ -116,7 +148,7 @@ def summarize(rec, world, *, arm, kind, run_id, campaign, held_days=None, untrai
         "declared_worlds": None if rec["declared_worlds"] == "none" else rec["declared_worlds"],
         "world_family": rec["world_family"], "base_world_id": rec["base_world_id"],
         "shift_family": shift["factor"] if shift else None, "shift_level": shift["value"] if shift else None,
-        "variant": variants[0] if variants else None, "eval_seed": int(rec["seed"]), "train_seed": None,
+        "variant": variants[0] if variants else None, "eval_seed": int(rec["seed"]), "train_seed": train_seed,
         "privileged": bool(rec["privileged"]),
         "days_run": T, "pricing_regime": world["pricing_regime"], "profit": profit, **tot,
         "demand_units": int(rec["demand"].sum()), "sales_units": int(rec["sales"].sum()),
@@ -131,9 +163,12 @@ def summarize(rec, world, *, arm, kind, run_id, campaign, held_days=None, untrai
         "order_clips_by_class": {k: {"clipped": int(rec["order_clipped"][:, cls == k].sum()),
                                      "sku_days": int(T * (cls == k).sum())} for k in CLASSES},
         "estimation_fallbacks_by_class": None,                   # heuristic only (protocol 5.1); T3.1 adds it
-        "held_input_days": held_days, "untrained_input_days": untrained_days,
+        **(counts or dict.fromkeys(INPUT_COUNTS)),               # ppo and ppo-ref only (protocol 5.1)
+        "order_qmax_setdowns": None,                             # the language-model arms' runner writes it (D-0178)
         **dict.fromkeys(MODEL_COUNTS, 0), "cost_usd": 0.0,       # no arm here calls a model (D-0165)
         "static_profit": None,
+        "reference_report": plain(report),                       # D-0200, D-0240
+        "hindsight_bound": float(report["bound"]) if arm == "hindsight" else None,
     }
     if arm == "naive" and kind == "official":                    # D-0103, protocol 5.1
         out["static_profit"] = [[None if np.isnan(v) else float(v) for v in row] for row in rec["static_profit"]]
@@ -141,27 +176,30 @@ def summarize(rec, world, *, arm, kind, run_id, campaign, held_days=None, untrai
 
 
 def play(arm, world, seed, *, kind, run_id, campaign):
-    """One episode in this process: the simulator stays here; the arm gets an arm view (env_spec 14.5)."""
+    """One episode in this process: the simulator stays here; the arm gets an arm view (env_spec 14.5).
+    The arm is loaded before the simulator exists, so no code run by its import can find a simulator."""
+    mod = load_arm(arm)
+    loaded = set(sys.modules)
     env = storegym.StoreEnv(world=world)
     view = storegym.ArmView(env)
     handle = privileged_handle(arm, env)
-    mod = load_arm(arm)
     act = mod.make(view.observation_space, view.action_space, seed, **({"privileged": handle} if handle else {}))
+    train = importlib.import_module("experiments.ppo.train") if arm in TRAINED else None
     obs, _ = view.reset(seed=seed)
-    actions, feats, truncated = [], [], False
+    actions, days, truncated = [], [], False
     while not truncated:
-        if arm in TRAINED:
-            feats.append(np.asarray(mod.features(obs), dtype=np.float64))  # before the arm acts on it
+        if train:
+            days.append(np.asarray(train.features(obs)))         # the raw inputs, before the arm acts on them
         a = act(obs)
         actions.append(a)
         obs, _, terminated, truncated, _ = view.step(a)
         assert not terminated, "an episode is truncated, never terminated (env_spec 9)"
+    check_modules(arm, set(sys.modules) - loaded)                # imports made inside make() or act()
     rec = env.episode_record()
-    days = {}
-    if arm in TRAINED:
-        held, untrained = mod.input_sets()
-        days = {"held_days": input_days(feats, held), "untrained_days": input_days(feats, untrained)}
-    out = {"summary": summarize(rec, world, arm=arm, kind=kind, run_id=run_id, campaign=campaign, **days)}
+    extra = {"report": act.report()} if arm in PRIVILEGED else {}
+    if train:
+        extra.update(counts=train.input_counts(np.stack(days), act.checkpoint), train_seed=act.train_seed)
+    out = {"summary": summarize(rec, world, arm=arm, kind=kind, run_id=run_id, campaign=campaign, **extra)}
     if kind == "official":                                       # protocol 5.1's trajectory, per SKU-day
         out["trajectory"] = {"action_price": [np.asarray(a["price"]).tolist() for a in actions],
                              "action_order": [np.asarray(a["order"]).tolist() for a in actions],
@@ -199,14 +237,21 @@ def main(argv=None):
     if not os.environ.get("HARNESS_RUN_DIR"):
         sys.exit("HARNESS_RUN_DIR is unset: run under ./h run exec (lab-runs)")
     run_dir = Path(os.environ["HARNESS_RUN_DIR"])
-    done = [episode(a.arm, w.resolve(), s, a.campaign) for w in a.world for s in a.seeds]
-    eps = [d["summary"] for d in done]
-    (run_dir / "episodes.jsonl").write_text("".join(json.dumps(e, allow_nan=False) + "\n" for e in eps))
+    traj = run_dir / "trajectories"
     if kind == "official":
-        (run_dir / "trajectories").mkdir()
-        for e, d in zip(eps, done, strict=True):
-            np.savez_compressed(run_dir / "trajectories" / f"{e['world_id']}__seed{e['eval_seed']}.npz",
-                                **{k: np.asarray(v) for k, v in d["trajectory"].items()})
+        traj.mkdir()
+    eps = []
+    with open(run_dir / "episodes.jsonl", "x") as out:           # each episode on disk before the next starts
+        for w in a.world:
+            for s in a.seeds:
+                d = episode(a.arm, w.resolve(), s, a.campaign)
+                e = d["summary"]
+                if kind == "official":                           # "xb": two episodes never share a file
+                    with open(traj / f"{e['world_id']}__seed{e['eval_seed']}.npz", "xb") as f:
+                        np.savez_compressed(f, **{k: np.asarray(v) for k, v in d["trajectory"].items()})
+                out.write(json.dumps(e, allow_nan=False) + "\n")
+                out.flush()
+                eps.append(e)
     result = {"metrics": {"episodes": len(eps), "store_days": sum(e["days_run"] for e in eps)},
               "arm": a.arm, "worlds": sorted({e["world_id"] for e in eps}), "seeds": a.seeds,
               "harness_seed": os.environ.get("HARNESS_SEED") or None,
