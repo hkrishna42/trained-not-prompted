@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T22:30:15Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 30/93 done. Ledger: 1844 events.
+== LAB BRIEF 2026-12-24T22:38:13Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 30/93 done. Ledger: 1847 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -19,14 +19,14 @@ Ready to start (dependencies met):
   T4.2 llm-engineer       The prompted agent
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T22:13:14Z by rl-engineer):
-  T3.4 built and checked in scratch on branch worktree-agent-a73dded850820e108 (head 31ce6c3): experiments/ppo/train.py (single-file PPO, shared per-SKU layout, bounded actions, hold, pooled normaliser clipped at 10, C_run with structural scales, four counts), sb3_ref.py (SB3 2.9.2 on the same adapter), crosscheck.py (one checkpoint evaluator, reduced world t34-reduced-1, naive and exact-oracle anchors, Welch-TOST), experiments/tests/test_ppo.py (29 tests, R-20261224-212448-5d7053: 29 passed). Pilot R-20261224-201406-647579 doubled the budget to 1,638,400 store-days by D-0219's rule. Cross-check attempt 1 R-20261224-205238-e21ee5: agree, difference 0.0081, Welch 90% [-0.0048, 0.0211]. Decision
-  NEXT: Lead: have sim-engineer pin torch 2.16.0 and stable-baselines3 2.9.2 (D-0220); merge T3.3's refdp.py and refmodel.py, then this branch; run-operator makes runs 1 and 2 of docs/review_responses/T3.4-expected.md from main; then test-engineer and prof-rl review. Do not mark T3.4 done until C4 passes (Hari) and the runs from main match.
-  RISKS: The anchors use T3.3's WIP oracle (c83dbc1); if T3.3 changes it before merging, run 2's numbers change. Checkpoint evaluation runs in-process, not one process per episode (D-0219; 4.7 reading for prof-rl). T2.8's unmerged runner counts only two of the four counts and expects one feature row per day;
+Last handover (2026-12-24T22:38:12Z by lead):
+  C4 is clear (Hari emptied the stopped run's log). T4.1a and T4.1b are with test-engineer; no verdict yet. T5.1 round 2 is revise (docs/reviews/task-T5.1__prof-rl__r2.md); findings sent to rl-engineer a06076afda7e4325f. T3.3 (branch worktree-agent-a2c08ccf11af5b1d1, 92dc11e) got the lead's code review: 119 tests pass in a scratch copy, but the oracle's age-blind plans lose to a plain stock rule when the lead time is above 1 day; must-fix sent to baseline-engineer a2c08ccf11af5b1d1. T3.4 (31ce6c3) and the D-0220 pin (t34-deps, 04f3acf) are ready and held.
+  NEXT: Wait for baseline-engineer's lead-time fix, check the diff, merge T3.3, then run-operator makes its two cited runs. Then merge t34-deps and T3.4 and make T3.4's cited runs. When test-engineer files on T4.1a and T4.1b, tell the owners to rerun task done on a pass. When T5.1's author answers, merge and send back to the same reviewer.
+  RISKS: The lead-time figures are scratch and cover ten SKUs at one starting morning; the whole store against naive at longer lead times was not measured. T0.9 waits on Hari's choice between correcting the wording and making every script print its Python; G1 waits on T0.9.
 Reviews not yet passed:
-  task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
