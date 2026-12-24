@@ -1,27 +1,27 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T03:24:09Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 18/81 done. Ledger: 740 events.
+== LAB BRIEF 2026-12-24T03:27:28Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 18/81 done. Ledger: 756 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
-  T2.1 [in_progress] calibration-analyst: Acquire M5 and register every file
+  T2.1 [review] calibration-analyst: Acquire M5 and register every file
   T2.3 [review] sim-engineer: Build the store simulator to pass those tests
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
 Ready to start (dependencies met):
   T0.7 lead               Settle plugin drift (Q-011)
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
-Last handover (2026-12-24T03:23:28Z by lead):
-  T2.3 storegym built by sim-engineer on branch worktree-agent-a02d3a667534022c4 at 1a78b8f (scratch: 246 gating tests pass at lab and deep, text wrapper 9 pass, bench about 3449 store-days per second, no test file changed), in review by test-engineer (package docs/review_packages/T2.3.md). Q-020 signed by Hari at seq 701, Kaggle token saved by Hari at ~/.kaggle/access_token (lead never read it, opened nano at his request, noted in ledger), T2.1 M5 download in progress by calibration-analyst. Protocol 9.7 practice summary settled (v1.5.9, env_spec 1.3.3, D-0149). G1 round 5 requested on the delta 0aebf89 to 69ec3d9: prof-or pass, prof-stats revise (3 majors), prof-advisor revise (2 majors plus
-  NEXT: When the integrity-auditor's G1 r5 report lands, forward its findings to protocol-author. When protocol-author returns, add G1.md a round-5 section naming the exact commit Hari signs (prof-advisor M3), get a clean ./h check, and send all five board members back for round 6. When test-engineer's T2.3 verdict lands: if pass, merge the branch into main with export UV_NO_EDITABLE := 1 in the Makefile 
-  RISKS: prof-rl's blocking finding may need a design change (lead-time variation in train worlds) rather than wording. Q-026 worktree commit bug still open. make lint fails on scripts/check_param_file.py (ruff SIM115, calibration-analyst to fix). Hari's T0.8 acceptance note still not recorded (last hari eve
+Last handover (2026-12-24T03:27:03Z by calibration-analyst):
+  T2.1 submitted for integrity-auditor review. M5 Accuracy was downloaded from Kaggle with Hari's account by kaggle==2.2.6 under uvx (D-0150), with the token found by the CLI itself, then extracted with the zip kept. All 6 files are registered public-real with the URL and rules 7.A/7.B verbatim (seq 741-746). The shape check (scripts/check_m5_shape.py at bda1984, run R-20261224-032557-f56186) passes 51 of 51 against figures cited to the guide (sha256 f2650a2d...), the Kaggle data tab, the evaluation tab and Kaggle's API file list (R-20261224-031845-fe4e16). data verify ok, ./h check no FAIL (C5 PASS). D-0151 disclosure note filed: the first shape run's csv.reader split sell_price strings, whic
+  NEXT: integrity-auditor reviews T2.1 (./h review submit). After a pass, calibration-analyst reruns ./h task done T2.1 with the same evidence. The lead commits the ledger and results/ for these runs; only the script and test were committed here (c906d56, bda1984). The Makefile 'data' target, which says T2.1 fills it in, is the lead's to write.
+  RISKS: No published row count for sell_prices.csv was found: 6841121 is reported, not judged against a source. Transitive dependencies of kaggle 2.2.6 are not locked by uvx (versions in D-0150). The guide figures come from the PDF saved in T1.4, whose hash matches the memo; it was not fetched again today.
 Reviews not yet passed:
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
   gate:G1 prof-stats: revise (docs/reviews/gate-G1__prof-stats__r5.md)
   gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r5.md)
   gate:G1 prof-advisor: revise (docs/reviews/gate-G1__prof-advisor__r5.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r5.md)
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
@@ -32,7 +32,6 @@ Waiting on Hari:
   Q-025 Should ./h run exec record the commit and dirty status of the directory it runs in, rather than of the main checkout? Today a run started from a git worktree (w
   Q-026 Q-025 Harness finding (not urgent; matters before any cited run is made from a worktree, and before official runs). ./h run exec records the run's commit and di
 Budget: api $0/$600, gpu $0/$150
-INTEGRITY FAILURES (fix before anything else):
-  C5-data: data/raw/m5/calendar.csv is not in the manifest; data/raw/m5/m5-forecasting-accuracy.zip is not in the manifest; data/raw/m5/sales_train_evaluation.csv is not in the manifest; data/raw/m5/sales_train_validation.
+Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
 ```

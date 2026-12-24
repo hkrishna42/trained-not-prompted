@@ -84,6 +84,12 @@ written under `results/<run>/blobs/` (ignored by git); their hashes are in the l
 Raw data under `data/raw/` is never committed; a missing registered file is a warning, a changed one
 is a failure.
 
+A run record's `python` field is the interpreter that ran `./h` (`platform.python_version()` inside
+`tools/harness.py`, Python 3.12.13 per Q-017), not the interpreter the command ran. A command may run
+another Python, as `make test-harness` runs the system `python3`, or no Python at all. So every
+registered-run script prints `sys.version` and `sys.executable` at start, and the command's own
+interpreter is read from its `stdout.log` (T0.9, Hari's decision).
+
 ## The protected set
 
 `harness_paths` in `policy.json`: the CLI, the guard, the template, `vast.sh`, `policy.json`,
