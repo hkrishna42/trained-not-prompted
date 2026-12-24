@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T20:15:09Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 28/91 done. Ledger: 1726 events.
+== LAB BRIEF 2026-12-24T20:16:14Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 28/91 done. Ledger: 1727 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -18,14 +18,14 @@ Ready to start (dependencies met):
   T3.2 baseline-engineer  Predict-then-optimise baseline
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T09:48:15Z by llm-engineer):
-  T4.1 round 1 (test-engineer r1, revise) on branch t41-r1 at e9e5d4e, from main 453e126. Fixed: B1 (cap, prices, max_tokens validated; NaN-safe cap check), B2 (identity gate: only openrouter outside a mock run, mock True required inside), M1 (each survivor has a test; experiments/tests/breaks_t41.py with 76 breaks, r1's 35 among them), M2 (one call at a time per run: flock on the log; merge_result locks the folder and uses mkstemp), M3 (D-0209: a retry that times out after a transport error counts as transport; counted_as on the last line; the protocol is ambiguous), M4 (params allowlist temperature and reasoning; reasoning.max_tokens at most max_tokens), m1, m2, m3. Decisions D-0207 (superse
-  NEXT: Lead: merge t41-r1 (it merges cleanly with main 8af5302), put protocol 9.4's 'if that fails' on the post-freeze amendment list (D-0209), carry Q2 and Q3 into T4.2's brief, and have run-operator make runs 1, 2 and 4 of the expected file from main; then llm-engineer compares them and runs ./h task done T4.1, and test-engineer reviews round 1.
-  RISKS: The live sender is still tested only against a patched urlopen. Calls within one run now never overlap, so parallel episodes must be separate runs. seed and top_p are refused by the allowlist until a decision adds them. Q-029 still blocks C4 for official llm- runs.
+Last handover (2026-12-24T20:16:13Z by lead):
+  G1 signing, 2026-12-24. Hari signed the Q-011 answer (seq 1700), the note accepting T0.8's residuals (D-0106), D-0079 and D-0072 (seq 1704), and T0.9's start and decision (1705, 1706); 1709, 1711 and 1712 are identical repeats. C15 passes. T0.8 r2 (integrity-auditor) is pass; its owner Hari still has to run task done again to close it. T0.7 is submitted with D-0212: this project now loads superpowers 7.1.0 and ponytail 5.4.0 (c01848810e99), both checked against text in the plugin folders. T4.1's three round-1 runs from main (R-20261224-195809-e06fa3, 195822-15f125, 195830-99c7c7) match the expected file by the author's comparison; round 2 review is with test-engineer. The one-event sessions 
+  NEXT: When the integrity-auditor files T0.7, T0.9 and G1: if all pass, the lead runs ./h task done T0.7 --actor lead, then sends Hari, under the heading Final G1 signatures, the four commands to type: task done T0.8, task done T0.9, the note G1 signs commit be73a69, and gate pass G1. If any is revise, tell Hari what was found first. After G1: T1.9 freeze and tag prereg-v1, then T2.4.
+  RISKS: Not finished: the integrity-auditor's T0.7, T0.9 and G1 reports, T4.1 round 2, and T3.3, T3.4 and T5.1 round 2 in worktrees. Two run folders were still running at this note and are uncommitted on purpose (R-20261224-201406-647579, R-20261224-201448-2a54b8): commit them only once ./h run show gives a
 Reviews not yet passed:
+  task:T4.1 test-engineer: revise (docs/reviews/task-T4.1__test-engineer__r1.md)
   task:T5.1 prof-rl: revise (docs/reviews/task-T5.1__prof-rl__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r11.md)
-  task:T4.1 test-engineer: revise (docs/reviews/task-T4.1__test-engineer__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
