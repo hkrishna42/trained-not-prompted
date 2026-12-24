@@ -79,20 +79,41 @@ def test_book_values_are_whole_cents_and_revenue_has_a_ceiling(world, pol, seed)
     assert np.all(ep.record["revenue"].sum(axis=1) <= ceiling + 1e-9)
 
 
+TIES = [(0.99, 0, 0.50), (2.49, 0, 1.25), (0.15, 2, 0.11), (1.05, 4, 0.95), (0.25, 6, 0.28)]  # D-0138
+
+
 def test_prices_round_half_up_in_integer_cents():
-    """Section 6 by example (D-0138): 0.99 x 0.50 = 0.495 is a tie and charges 0.50; 2.49 x 0.70 =
-    1.743 charges 1.74; 1.25 x 0.90 = 1.125 is a tie and charges 1.13."""
-    w = K.make_world(n=3, t=2, sku={"list_price": [0.99, 2.49, 1.25], "unit_cost": [0.5, 1.5, 0.7],
-                                    "price_range": [[0, 7]] * 3})
-    for j, want in ((0, [0.50, 1.25, 0.63]), (2, [0.69, 1.74, 0.88]), (4, [0.89, 2.24, 1.13])):
-        price = K.rollout(K.env_for(w), K.const_policy(j), 0, 2).record["price"][0]
-        assert np.allclose(price, want, rtol=0, atol=1e-9), (j, price, want)
-        assert want == [K.grid_price(p, j) for p in w["skus"]["list_price"]]
+    """Section 6 in env_spec 1.3.2 (D-0138): every case is an exact half cent (0.495, 1.245, 0.105,
+    0.945, 0.275), and each rounds up; one SKU per case, each playing its own index. The wrapper's
+    allowed prices print the same cents."""
+    n = len(TIES)
+    w = K.make_world(n=n, t=2, sku={"list_price": [p for p, _, _ in TIES], "price_range": [[0, 7]] * n,
+                                    "unit_cost": [0.10] * n})
+    env = K.env_for(w)
+    obs, _ = env.reset(seed=0)
+    text = K.sg().text.render(obs)
+    action = {"price": np.array([j for _, j, _ in TIES], dtype=np.int64), "order": np.zeros(n, dtype=np.int64)}
+    for _ in range(2):
+        env.step(action)
+    price = env.episode_record()["price"][0]
+    for i, (p, j, want) in enumerate(TIES):
+        assert round(price[i] * 100) == round(want * 100) == K.grid_price_cents(p, j), (p, j, price[i])
+        assert f"{want:.2f}" in text, (p, want)
 
 
-def test_loader_refuses_any_grid_but_p06():
-    """Section 6 in env_spec 1.3.2 (D-0139): the grid is P06's default for every family, small
-    configurations included."""
-    grid = [0.40, 0.60, 0.70, 0.80, 0.90, 1.00, 1.10, 1.20]
+@pytest.mark.parametrize("grid", [
+    [0.50, 0.60, 0.70, 0.80, 0.90, 1.00, 1.10],        # 7 levels
+    [0.50, 0.60, 0.70, 0.80, 0.90, 1.00, 1.10, 1.30],  # one level changed
+    [0.50, 0.70, 0.60, 0.80, 0.90, 1.00, 1.10, 1.20],  # another order
+])
+def test_any_grid_but_p06_is_refused(grid):
+    """Section 6 in env_spec 1.3.2 (D-0139): from load_world, from StoreEnv and from reset's options,
+    for every family, small configurations included. P06's own grid loads."""
+    bad = K.make_world(price_grid=grid)
     with pytest.raises(ValueError):
-        K.sg().load_world(K.make_world(price_grid=grid))
+        K.sg().load_world(bad)
+    with pytest.raises(ValueError):
+        K.env_for(bad)
+    env = K.env_for(K.make_world(price_grid=list(K.GRID)))
+    with pytest.raises(ValueError):
+        env.reset(seed=0, options={"world": bad})

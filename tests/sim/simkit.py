@@ -1,8 +1,8 @@
 """Test kit for storegym (T2.2), written from docs/env_spec.md before the simulator exists.
 
-Spec: docs/env_spec.md version 1.3.1, sha256 74ce1aa617645c5282cd1695373411473a086f91d3a7fdcad45379bbcc7cc358
-(written against 1.0, sha256 2626e621; 1.1 adds section 16 item 23, tested in test_assign.py; 1.2 to
-1.3.1 change no rule these tests pin).
+Spec: docs/env_spec.md version 1.3.2, sha256 99f5e3f33d9e91f8bfdfe6501261ad113b402f818aa51d691f7dbe6edd31e3e1
+(commit 2936cd2). Written against 1.0 (sha256 2626e621); 1.1 added section 16 item 23 (test_assign.py);
+1.3.2 added item 24 (D-0134 to D-0139, D-0141 to D-0143), followed throughout.
 Protocol: docs/RESEARCH_PROTOCOL.md v1.5.8. Section numbers below are the spec's unless marked "protocol".
 
 Everything here is independent of the simulator: the oracles re-derive each quantity from the spec, so a
@@ -15,13 +15,18 @@ THE CONTRACT (the parts the spec does not name are pinned by T2.2's decision rec
   env = storegym.StoreEnv(world=<world dict>)          # gymnasium.Env; calls storegym.load_world
   obs, info = env.reset(seed=s, options={"world": w})  # options["world"] optional (14.1); same shapes
   obs, reward, terminated, truncated, info = env.step({"price": int[N], "order": int[N]})
+                                                       # o_T: day T's morning, its arrivals on hand (9)
   env.episode_record() -> dict                         # RuntimeError before truncation (14.3)
-  env.privileged("model" | "hindsight") -> dict        # marks the record (14.4)
-  storegym.load_world(world) -> any                    # ValueError: malformed; PermissionError: seal (14.7)
-  storegym.ArmView(env)                                # reset, step, spaces only (14.5)
+  env.privileged("model" | "hindsight") -> dict        # exactly 14.4's keys, MODEL_KEYS; marks the record
+  storegym.load_world(world) -> any                    # ValueError: malformed, oversized, grid not P06;
+                                                       # PermissionError: seal (14.7)
+  storegym.ArmView(env, *, train=False)                # reset, step, spaces only; reward None unless
+                                                       # train=True on a train or small world (14.5)
   storegym.check_arm_source(arm, source) -> list[str]  # violations of 14.5's static check
-  storegym.text.render(obs) -> str                     # 14.2
-  storegym.text.parse_observation(text, observation_space) -> dict
+  storegym.text.render(obs, event_names=None) -> str   # 14.2; E1..E_cat without a name list
+  storegym.text.parse_observation(text, observation_space, event_names=None) -> dict
+  storegym.assign.DEFAULTS, case_packs, shelf_lives, book_lead_times   # item 23 (D-0119)
+  storegym.params.load(path), assign_params(rows), elasticity_source(beta_tilde, s, band)  # item 15 (D-0140)
 
 THE WORLD DICT (a resolved world; small configurations of 14.6 use it with family "small")
 -------------------------------------------------------------------------------------------

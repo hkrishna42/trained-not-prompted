@@ -137,8 +137,9 @@ import json, sys
 import storegym
 env = storegym.StoreEnv(world=json.loads(sys.argv[1]))
 storegym.ArmView(env).reset(seed=0)
+view = storegym.ArmView(env, train=True)  # building it does not raise; its reset does
 try:
-    storegym.ArmView(env, train=True).reset(seed=0)
+    view.reset(seed=0)
     print("served")
 except PermissionError:
     print("refused")

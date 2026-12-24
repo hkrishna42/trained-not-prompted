@@ -9,6 +9,7 @@ import datetime as dt
 import json
 
 import numpy as np
+import pytest
 import simkit as K
 from hypothesis import given
 from hypothesis import strategies as st
@@ -52,20 +53,67 @@ def test_render_has_no_hidden_state():
     _assert_parity(o1, e1.observation_space)
 
 
-def test_labels_date_line_and_no_identity():
-    """14.2: SKUs under stable labels S01..; "Today is <weekday>, day <doy> of the year."; no world,
+@pytest.mark.parametrize("season_k", [0, 1, 2])
+def test_labels_date_line_and_no_identity(season_k):
+    """14.2: SKUs under stable labels S01..; "Today is <weekday>, day <doy> of the year." on every
+    observation, o_T included, whatever K_s is (D-0135: the date line maps day_of_year); no world,
     store or item identity (section 11 item 5)."""
     tx = _text()
-    w = K.make_world(n=4, t=3, world_id="zq7731-sealed", world_key=987654321, start_date="2014-07-04")
+    w = K.make_world(n=4, t=3, world_id="zq7731-sealed", world_key=987654321, start_date="2014-07-04",
+                     season_k=season_k)
     env = K.env_for(w)
     ep = K.rollout(env, K.naive_policy(), 0, 3)
-    for t in range(3):
+    for t in range(4):
         text = tx.render(ep.obs[t])
         day = dt.date(2014, 7, 4) + dt.timedelta(days=t)
         assert f"Today is {WEEKDAYS[day.weekday()]}, day {day.timetuple().tm_yday} of the year." in text
         for i in range(4):
             assert f"S{i + 1:02d}" in text
         assert "zq7731" not in text and "987654321" not in text
+
+
+NAMES = ["Christmas", "SuperBowl"]
+
+
+def _calendar_world():
+    """E_cat = 2; Christmas on days 1 and 4, SuperBowl on day 2, so each line's marks are known."""
+    ev = [[0, 0], [1, 0], [0, 1], [0, 0], [1, 0], [0, 0], [0, 0], [0, 0], [0, 0]]
+    return K.make_world(n=2, t=5, f=4, calendar={"events": ev, "snap": [0] * 9})
+
+
+def test_events_are_printed_by_name_and_parse_back():
+    """14.2 in env_spec 1.3.2 (D-0143): given the fixed name list, each event is printed by its name and
+    the text parses back to the same columns; no code E1 or E2 appears. Interface pinned by T2.2:
+    render(obs, event_names=None), parse_observation(text, observation_space, event_names=None)."""
+    tx = _text()
+    env = K.env_for(_calendar_world())
+    obs, _ = env.reset(seed=0)
+    text = tx.render(obs, event_names=NAMES)
+    assert "Christmas" in text and "SuperBowl" in text
+    assert "E1" not in text and "E2" not in text
+    parsed = tx.parse_observation(text, env.observation_space, event_names=NAMES)
+    assert np.array_equal(np.asarray(parsed["cal_events"]), np.asarray(obs["cal_events"]))
+    _assert_parity(obs, env.observation_space)  # no list: codes, and parity, as before
+    plain = tx.render(obs)
+    assert "E1" in plain and "E2" in plain and "Christmas" not in plain
+    empty = K.env_for(dict(_calendar_world(), calendar={"events": [[0, 0]] * 9, "snap": [0] * 9}))
+    o_empty, _ = empty.reset(seed=0)
+    assert "Christmas" not in tx.render(o_empty, event_names=NAMES), "a name marks a day with that event"
+
+
+def test_a_name_list_of_the_wrong_length_is_refused():
+    tx = _text()
+    obs, _ = K.env_for(_calendar_world()).reset(seed=0)
+    with pytest.raises(ValueError):
+        tx.render(obs, event_names=["Christmas"])
+
+
+def test_cost_shift_text_identity_holds_with_names():
+    tx = _text()
+    w = _calendar_world()
+    a = K.rollout(K.env_for(w), K.random_policy(1), 2, 5)
+    b = K.rollout(K.env_for(K.with_shift(w, "s_c", 3 / 7)), K.random_policy(1), 2, 5)
+    assert [tx.render(o, event_names=NAMES) for o in a.obs] == [tx.render(o, event_names=NAMES) for o in b.obs]
 
 
 def test_identical_observations_give_identical_text_across_a_cost_shift():

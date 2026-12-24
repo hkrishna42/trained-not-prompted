@@ -50,6 +50,9 @@ def test_spaces_match_the_spec():
               "on_hand": (n, A), "pipeline": (n, P), "sales_hist": (n, H), "price_hist": (n, H),
               "soldout_hist": (n, H), "spoiled_hist": (n, H)}
     assert {k: o[k].shape for k in shapes} == shapes
+    d = o["day_of_year"]  # D-0135: 1 to 366
+    assert all(d.contains(np.array([v], dtype=d.dtype)) for v in (1, 366))
+    assert not any(d.contains(np.array([v], dtype=d.dtype)) for v in (0, 367))
 
 
 def test_season_is_empty_when_k_s_is_zero():
@@ -235,11 +238,13 @@ def _channels_at(world, seed, t_call, mutate=False):
     for t in range(world["T"]):
         if t == t_call:
             model, hind = env.privileged("model"), env.privileged("hindsight")
-            if mutate:
+            if mutate:  # overwrite every returned array and replace every scalar (D-0136: copies)
                 for ch in (env.privileged("model"), env.privileged("hindsight")):
-                    for v in ch.values():
-                        if isinstance(v, np.ndarray) and v.dtype.kind == "f":
-                            v[...] = -1.0
+                    for key, v in list(ch.items()):
+                        if isinstance(v, np.ndarray):
+                            v.fill(0)
+                        else:
+                            ch[key] = -7
         obs, *_ = env.step(policy(obs, t))
     return model, hind, env.episode_record()
 
@@ -251,7 +256,7 @@ def test_model_channel_holds_the_true_values_and_nothing_realised(shift):
     store, not the books. No key depends on the seed, so none carries the shocks or realised demand;
     "hindsight" is the same plus `shocks`; the values are copies."""
     w = _model_world(shift)
-    model, hind, rec = _channels_at(w, seed=4, t_call=3)
+    model, hind, _ = _channels_at(w, seed=4, t_call=3)
     assert set(model) == K.MODEL_KEYS, set(model) ^ K.MODEL_KEYS
     assert set(hind) == K.MODEL_KEYS | {"shocks"}
     assert model["t"] == 3, "t is the number of steps taken"
@@ -273,10 +278,29 @@ def test_model_channel_holds_the_true_values_and_nothing_realised(shift):
 
 def test_privileged_values_are_copies():
     """14.4 (D-0136): changing a returned value changes nothing in the simulator."""
-    w = _model_world(("s_c", 3 / 7))
-    _, _, clean = _channels_at(w, seed=4, t_call=2)
-    _, _, scribbled = _channels_at(w, seed=4, t_call=2, mutate=True)
-    assert K.digest(clean) == K.digest(scribbled)
+    for t_call in (0, 2):
+        w = _model_world(("s_c", 3 / 7))
+        _, _, clean = _channels_at(w, seed=4, t_call=t_call)
+        _, _, scribbled = _channels_at(w, seed=4, t_call=t_call, mutate=True)
+        assert K.digest(clean) == K.digest(scribbled), t_call
+
+
+def test_model_channel_does_not_move_with_the_seed_or_the_day():
+    """14.4 (D-0136): after reset(seed=0) and reset(seed=1) every key is equal; after k steps with any
+    actions t is k and every other key equals its value at reset."""
+    w = _model_world(("s_D", 1.0))
+    env = K.env_for(w)
+    env.reset(seed=0)
+    first = env.privileged("model")
+    obs, _ = env.reset(seed=1)
+    again = env.privileged("model")
+    assert all(K.digest(first[k]) == K.digest(again[k]) for k in K.MODEL_KEYS), "a key moves with the seed"
+    policy = K.random_policy(2)
+    for k in range(1, w["T"]):
+        obs, *_ = env.step(policy(obs, k - 1))
+        now = env.privileged("model")
+        assert now["t"] == k
+        assert all(K.digest(now[x]) == K.digest(first[x]) for x in K.MODEL_KEYS - {"t"}), k
 
 
 def test_arm_view_exposes_no_path_to_the_simulator():
@@ -300,35 +324,48 @@ def test_arm_view_exposes_no_path_to_the_simulator():
     assert K.digest(last_v) == K.digest(last_e), "the view plays the same episode as the simulator"
 
 
-def _view_steps(world, train, seed=3, pol_seed=8):
+def _view_steps(world, train, seed=3, policy=None):
     sg = K.sg()
     env = K.env_for(world)
     view = sg.ArmView(env, train=train) if train else sg.ArmView(env)
     obs, info = view.reset(seed=seed)
-    out, policy = [(obs, None, False, False, info)], K.random_policy(pol_seed)
+    out, policy = [(obs, None, False, False, info)], policy or K.random_policy(8)
     for t in range(world["T"]):
         out.append(view.step(policy(obs, t)))
         obs = out[-1][0]
     return out, env.episode_record()
 
 
+@given(K.worlds(), K.policies(), SEEDS)
+def test_an_evaluation_view_returns_no_reward(world, pol, seed):
+    """14.5 in env_spec 1.3.2 (D-0134; prof-or T2.2 r1 major 3): with the default train=False, step
+    returns None as the reward on every day of every world, cost shifts and pi_L > 0 included, while
+    the record still carries the reward."""
+    steps, rec = _view_steps(world, train=False, seed=seed, policy=K.make_policy(pol))
+    assert all(step[1] is None for step in steps[1:]), "an evaluation view leaks the reward"
+    assert len(rec["reward"]) == world["T"] and np.all(np.isfinite(rec["reward"]))
+
+
 @pytest.mark.parametrize("world", [
     K.make_world(n=3, t=6),
     K.with_shift(K.make_world(n=3, t=6), "s_c", 3 / 7),
     K.make_world(n=3, t=6, lost_sale_penalty=0.5),
-    K.make_world(n=3, t=6, family="train", world_id="tr-view"),
+    K.make_world(family="train", world_id="tr-r"),
 ])
-def test_an_evaluation_view_withholds_the_reward(world):
-    """14.5 in env_spec 1.3.2 (D-0134; prof-or T2.2 r1 major 3): with the default train=False, step
-    returns None as the reward every day, including on cost-shift worlds and at pi_L > 0; with
-    train=True on a train or small world it returns the record's reward[t]. The observation,
-    terminated, truncated and info are the same in both."""
+def test_a_training_view_returns_the_records_reward(world):
+    """14.5 (D-0134): with train=True on a small or train world, step returns the record's reward[t]
+    exactly; the observation, terminated, truncated and info equal an evaluation view's."""
     ev, _ = _view_steps(world, train=False)
     tr, rec = _view_steps(world, train=True)
-    assert all(step[1] is None for step in ev[1:]), "an evaluation view leaks the reward"
-    assert np.allclose([step[1] for step in tr[1:]], rec["reward"], rtol=1e-12, atol=1e-12)
+    assert [step[1] for step in tr[1:]] == rec["reward"].tolist()
+    assert all(isinstance(step[1], float) for step in tr[1:]) and all(step[1] is None for step in ev[1:])
     for a, b in zip(ev, tr, strict=True):
         assert K.digest(a[0], a[2], a[3], a[4]) == K.digest(b[0], b[2], b[3], b[4])
+
+
+def test_train_is_keyword_only():
+    with pytest.raises(TypeError):
+        K.sg().ArmView(K.env_for(K.make_world()), True)
 
 
 def test_cost_shift_is_invisible_through_an_evaluation_view():
@@ -381,8 +418,19 @@ def test_static_check_rejects_every_internal_for_every_arm(name):
     """14.5 in env_spec 1.3.2 (D-0141): each listed name is rejected for every arm, the three
     reference arms included, as a whole word anywhere (getattr(x, "name") too); a longer identifier
     that contains it is not."""
+    imports = {"StoreEnv": "from storegym import StoreEnv\n", "load_world": "from storegym import load_world\n",
+               "ctypes": "import ctypes\n"}
     for arm in ARMS:
-        for src in (f"y = x.{name}\n", f"y = getattr(x, '{name}')\n", f"# {name}\n"):
-            assert K.sg().check_arm_source(arm, src) != [], (arm, src)
+        for src in (f"y = x.{name}\n", f'y = getattr(x, "{name}")\n', f"# {name}\n", imports.get(name, "")):
+            if src:
+                assert K.sg().check_arm_source(arm, src) != [], (arm, src)
         for src in (f"my{name}x = 1\n", f"{name}_helper = 2\n"):
             assert K.sg().check_arm_source(arm, src) == [], (arm, src)
+
+
+@pytest.mark.parametrize("src", ["my_unwrapped_value = 1\n", "load_world_count = 2\n", "f_locals_copy = 3\n",
+                                 "def act(obs):\n    return obs\n"])
+def test_static_check_passes_longer_identifiers(src):
+    """D-0141's negatives: a longer identifier that contains a listed name is not a match."""
+    for arm in ("naive", "oracle"):
+        assert K.sg().check_arm_source(arm, src) == [], (arm, src)

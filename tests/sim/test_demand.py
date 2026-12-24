@@ -50,6 +50,30 @@ def test_demand_is_the_inverse_cdf_at_the_hindsight_shocks(world, pol, seed):
             K.assert_inverse_cdf(int(sales[i, tr.H + d]), U[tr.W + d, i], lam_d[i], tr.k[i], tr.pi[i], (d, i))
 
 
+def test_demand_map_by_example_with_a_clipped_price():
+    """14.4 in env_spec 1.3.2 (D-0137), a case either wrong reading fails: the requested index 0 is
+    clipped to the SKU's only allowed index 5, so demand follows the list price, not the eight-fold
+    capped lift at 0.50; and W = 8, so row W+t is not row t. Demand of about 20 a day separates both."""
+    T = 10
+    w = K.make_world(n=1, t=T, sku={"price_range": [[5, 5]], "log_base": [[3.0]] * (8 + T), "dispersion": [50.0],
+                                    "elasticity": [-4.0], "list_price": [2.00], "unit_cost": [1.50]})
+    env = K.env_for(w)
+    env.reset(seed=3)
+    U = np.asarray(env.privileged("hindsight")["shocks"], dtype=float)
+    for _ in range(T):
+        env.step({"price": np.array([0]), "order": np.array([0])})
+    rec = env.episode_record()
+    assert np.all(rec["price_index"] == 5) and np.all(rec["price_clipped"])
+    tr = K.full_truth(w)
+    at = {name: [K.nb_quantile(U[row(t), 0], lam_, 50.0)[0] for t in range(T)]
+          for name, row, lam_ in (("right", lambda t: 8 + t, K.lam(tr, 0, tr.p_ref)[0]),
+                                  ("requested price", lambda t: 8 + t, K.lam(tr, 0, np.array([1.00]))[0]),
+                                  ("row t", lambda t: t, K.lam(tr, 0, tr.p_ref)[0]))}
+    for t in range(T):
+        K.assert_inverse_cdf(int(rec["demand"][t, 0]), U[8 + t, 0], K.lam(tr, 0, tr.p_ref)[0], 50.0, 0.0, t)
+    assert at["requested price"] != at["right"] and at["row t"] != at["right"], "the case must separate them"
+
+
 def test_different_seeds_give_different_shocks():
     w = K.make_world(n=4, t=20)
     a = K.rollout(K.env_for(w), K.const_policy(K.LIST), 1, 20).record["demand"]
