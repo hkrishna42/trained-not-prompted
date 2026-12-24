@@ -1,8 +1,8 @@
 Latest session: [S-0001](S-0001.md)
 
 ```
-== LAB BRIEF 2026-12-24T04:32:04Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 20/83 done. Ledger: 861 events.
+== LAB BRIEF 2026-12-24T04:33:12Z | session S-0001 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 20/83 done. Ledger: 863 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -18,13 +18,14 @@ Ready to start (dependencies met):
   T0.9 hari               Decide what the run record's python field records
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3a test-engineer      Break storegym on purpose: the spec's mutation check (section 16 item 19)
-Last handover (2026-12-24T04:27:33Z by baseline-engineer):
-  T2.8 blocked on T2.6 (train worlds). Built on branch worktree-agent-aa8318a14254cf38b at a2e8883 (main merged at deb8de8 for protocol v1.6.1): experiments/evaluate.py (one process per episode, arm view, static check, privileged handle only to the three reference arms, protocol 5.1 fields with 14.3's identities asserted, held/untrained input days for ppo and ppo-ref and null otherwise, counts-only result.json, npz trajectories in official runs), arms experiments/arms/random.py, naive.py, basestock.py, ladder analysis experiments/ladder.py, own tests in experiments/tests (guard keeps tests/ for test-engineer). Decisions D-0164 (runner), D-0165 (5.1 readings, D9), D-0166 (arms and ladder criter
-  NEXT: Lead merges the branch into main (no rebase); run-operator reruns from main: ./h run exec --actor run-operator --arm t2.8-tests --kind smoke --task T2.8 -- env UV_NO_EDITABLE=1 uv run --locked pytest -q tests experiments/tests --ignore=tests/harness. test-engineer reviews, and adopts experiments/tests into tests/ or the make test target. When T2.6's train worlds exist: for each arm in random naive
-  RISKS: The base-stock rung lacks an outdating adjustment, so it can lose to naive on very short lives (seen at 1-2 days on synthetic worlds); on T2.6 worlds a failing world is investigated as D-0166 says, and the cause may be the rung. episodes.jsonl always carries per-episode profit (protocol 5.1), so a p
+Last handover (2026-12-24T04:33:12Z by lead):
+  G1 round 8 on commit b63b727 (protocol v1.6.2 sha256 c3723c2e, env_spec 1.3.5 sha256 7293afbc): prof-advisor, prof-or and prof-stats pass with wording minors. prof-rl revise with two one-clause majors: which C_run and scale apply at the 20 dev checkpoints and the library cross-check, and near-constant inputs that can still reach the clip. integrity-auditor r7 revise (no fabrication; B1 and M2 are Hari's signatures; asked which round is of record, answered in a lead note: round 8, and documents change only after every reviewer has filed). integrity-auditor r8 is running. T2.8 is blocked on T2.6 train worlds (branch at a2e8883). T2.3b is building. make lint passes. Hari's signing batch has not
+  NEXT: When integrity-auditor r8 is filed, send prof-rl's two majors and every reviewer's round-8 minors (advisor m1 to m4, prof-or n1 to n4, prof-stats m1 to m4, prof-rl minors) to protocol-author in one batch, then name the new commit as under review and run round 9 as a delta check. Keep prompting Hari for the signing batch.
+  RISKS: Each document change voids all passes, so batch fixes and edit only after every reviewer files. Q-012 and Q-026 still affect run provenance. Two T2.8 scratch runs are labelled train while loading unregistered synthetic worlds: check at T2.8's review.
 Reviews not yet passed:
-  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
+  gate:G1 prof-rl: revise (docs/reviews/gate-G1__prof-rl__r8.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r7.md)
+  task:T0.8 integrity-auditor: revise (docs/reviews/task-T0.8__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-011 Plugin drift (decision D-0002, not one of H1-H10). docs/SKILLS.md reviewed ponytail 5.4.0, but the project-scope install gave 4.9.0, an unreviewed version. supe
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
