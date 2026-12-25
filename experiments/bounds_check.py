@@ -667,15 +667,21 @@ NEW_DAYS = (0.5, 1, 1.5)                                    # (B) of D-0288
 EXT_DAYS, EXT_Z, EXT_G = (0, 42, 56), (-3, -2.5, 2.5, 3), (3,)  # the one declared extension (2427 3c)
 
 
+# The planner as D-0288 tested it, before the rule was applied (R-20261225-142207-2c6ac7): the grid
+# section records that test, so its comparisons are fixed here and do not follow the final grid.
+TESTED_DAYS = (2, 3, 4, 5, 6, 8, 10, 14, 21, 28, 0.5, 1, 1.5)
+TESTED_Z, TESTED_G = (-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2), (0, 1, 2)
+
+
 def grid_variants():
-    """The planner as it stands and the three variants event 2427 3c compares it with."""
-    days = refdp.CANDIDATE_DAYS
-    full = (refdp.AWARE_Z, refdp.AWARE_G)
+    """The planner as D-0288 tested it and the three variants event 2427 3c compares it with."""
+    days = TESTED_DAYS
+    full = (TESTED_Z, TESTED_G)
     return {"full": {"days": days, "aware": full},
             "without_A": {"days": days, "aware": ((), ())},
             "without_B": {"days": tuple(d for d in days if d not in NEW_DAYS), "aware": full},
             "extended": {"days": days + EXT_DAYS,
-                         "aware": (tuple(sorted(refdp.AWARE_Z + EXT_Z)), refdp.AWARE_G + EXT_G)}}
+                         "aware": (tuple(sorted(TESTED_Z + EXT_Z)), TESTED_G + EXT_G)}}
 
 
 def _is_extension(method):
@@ -718,7 +724,7 @@ def sec_grid(out, levels=LEVELS, world_fn=None):
     below 2 days (B), and with the declared extension, each pair on the same 400 fresh model paths.
     The rule: an addition stays if its summed gain exceeds 1.96 standard errors at one level or more;
     if the extension gains so, its winning points are added once."""
-    top, low = max(refdp.CANDIDATE_DAYS), min(refdp.CANDIDATE_DAYS)
+    top, low = max(TESTED_DAYS), min(TESTED_DAYS)
     m, res = {}, levels_map(_grid_level, levels, "grid", world_fn)
     for d_l in levels:
         rows = res[d_l]
@@ -820,7 +826,7 @@ def sec_lead_time(out, levels=LEVELS, world_fn=None):
         for fam, b in by.items():
             b["mean_price_multiplier"] = float(np.mean([r["mean_price_multiplier"] for r in rows if family(r["method"]) == fam]))
         mult = float(np.mean([r["mean_price_multiplier"] for r in rows]))
-        base = mult if d_l == 0 else base
+        base = mult if base is None else base         # the first level, d_L = 0 in a full run
         m[f"d_L_plus_{d_l}"] = {**tot, "D": tot["J_oracle"] - tot["J_naive"],
                                 "restricted_skus": int(sum(r["method"] != "exact" for r in rows)),
                                 "methods": {f: sum(family(r["method"]) == f for r in rows) for f in by},
@@ -862,7 +868,8 @@ def main(argv=None):
     p.add_argument("--sections", nargs="+", default=["expectimax", "sequences", "hindsight", "monte_carlo",
                                                      "quality", "full_size", "lead_time", "branches", "route3",
                                                      "grid", "naive_all"])
-    p.add_argument("--levels", nargs="+", type=int, default=list(LEVELS), help="naive_all's d_L levels (to time one)")
+    p.add_argument("--levels", nargs="+", type=int, default=list(LEVELS),
+                   help="d_L levels of lead_time, grid and naive_all (all four for a cited run; one to time or size)")
     p.add_argument("--workers", type=int, default=1, help="processes for the levels of lead_time, grid and naive_all")
     a = p.parse_args(argv)
     global WORKERS
@@ -891,8 +898,8 @@ def main(argv=None):
             metrics.update(sec_quality(quality, seeds_q))
         elif name == "monte_carlo":
             metrics.update(sec_monte_carlo(checks, seeds_mc))
-        elif name == "naive_all":
-            metrics.update(sec_naive_all(checks, tuple(a.levels)))
+        elif name in ("naive_all", "lead_time", "grid"):
+            metrics.update(globals()[f"sec_{name}"](checks, levels=tuple(a.levels)))
         else:
             metrics.update(globals()[f"sec_{name}"](checks))
         metrics[f"{name}_cpu_seconds"] = cpu() - t0

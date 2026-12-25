@@ -159,14 +159,24 @@ def test_the_variance_is_the_zero_inflated_negative_binomials():
 def test_oracle_list_never_leaves_list_and_has_only_g_zero():
     sku = sku_at(lead=3, shelf=3, list_only=True)
     cands = refdp.age_aware_candidates(sku, refdp.AWARE_Z, refdp.AWARE_G)
-    assert len(cands) == 9 and all(c.rule.g == 0 for c in cands)
+    assert len(cands) == 11 and all(c.rule.g == 0 for c in cands)          # the same z values, g = 0 only
     rng = np.random.default_rng(3)
     for c in cands:
         for t in range(sku.T):
             X = np.array([list(oh) + list(p) for oh, p in states(sku, rng, 20)], dtype=np.int64)
             assert (c.rule.rows(t, X)[0] == LIST).all()
     free = sku_at(lead=3, shelf=3)
-    assert len(refdp.age_aware_candidates(free, refdp.AWARE_Z, refdp.AWARE_G)) == 27
+    assert len(refdp.age_aware_candidates(free, refdp.AWARE_Z, refdp.AWARE_G)) == 33
+
+
+def test_the_family_grid_is_the_one_d0288s_rule_left():
+    """z from -2 to 2 by 0.5 as event 2427 fixed it, plus 2.5 and 3, the declared extension's winning
+    values (event 2497); g in 0, 1, 2. The grid section still compares the planner as it was tested."""
+    assert refdp.AWARE_Z == (-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3) and refdp.AWARE_G == (0, 1, 2)
+    from experiments import bounds_check as B
+    v = B.grid_variants()
+    assert v["full"] == {"days": B.TESTED_DAYS, "aware": (B.TESTED_Z, B.TESTED_G)}
+    assert B.TESTED_Z == (-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2) and set(B.TESTED_DAYS) - set(refdp.CANDIDATE_DAYS) == {0.5, 1, 1.5}
 
 
 def test_the_family_is_only_for_perishables_and_choose_plays_it():
@@ -179,11 +189,10 @@ def test_the_family_is_only_for_perishables_and_choose_plays_it():
     assert with_a.method == without.method or with_a.method.startswith("age-aware")
 
 
-def test_the_grid_reaches_below_two_days_and_keeps_its_old_points_first():
-    """(B): 0.5, 1 and 1.5 days join both families; they come after the old points, so where an old
-    and a new point give the same plan the old one keeps winning the tie."""
-    assert refdp.CANDIDATE_DAYS[:10] == (2, 3, 4, 5, 6, 8, 10, 14, 21, 28)
-    assert set(refdp.CANDIDATE_DAYS[10:]) == {0.5, 1, 1.5}
+def test_the_grid_is_the_one_d0288s_rule_left():
+    """(B), 0.5, 1 and 1.5 days, was tested and removed by D-0288's rule (no choice changed at any level);
+    the age-blind and base-stock grid is D-0283's. A plan below 2 days is still well defined."""
+    assert refdp.CANDIDATE_DAYS == (2, 3, 4, 5, 6, 8, 10, 14, 21, 28)
     sku = sku_at(lead=1, shelf=8, mean=6.0, pack=4)
     assert refdp.age_blind(sku, 0.5).cap_plan == max(sku.pack, math.ceil(0.5 * refdp._mean_at_list(sku)))
 

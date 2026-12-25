@@ -433,9 +433,10 @@ def plan(sku, *, budget=BUDGET, tail=TAIL):
     return solve(sku, cap_plan=lo * sku.pack, tail=tail)
 
 
-CANDIDATE_DAYS = (2, 3, 4, 5, 6, 8, 10, 14, 21, 28, 0.5, 1, 1.5)  # days of mean demand past L (D-0283, D-0288);
-#   the points below 2 come last so that, where an old and a new point give the same plan, the old one keeps the tie
-AWARE_Z = (-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2)  # the age-aware family's safety factors (D-0288, event 2427)
+CANDIDATE_DAYS = (2, 3, 4, 5, 6, 8, 10, 14, 21, 28)  # days of mean demand past L (D-0283); D-0288's 0.5, 1 and
+#   1.5 were tested and removed by its rule: they changed no choice at any lead-time level (R-20261225-142207-2c6ac7)
+AWARE_Z = (-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3)  # the age-aware family's safety factors (D-0288, event
+#   2427); 2.5 and 3 are the declared extension's winning values, added once by its rule (event 2497); not extended again
 AWARE_G = (0, 1, 2)                               # and its markdown steps (only 0 when list is the one index)
 PATHS = 200                    # model-drawn demand paths for choosing a plan, and as many again for valuing it
 DRAWS = 20261225               # seed of those draws, with the SKU's position and day: no episode's shocks enter
