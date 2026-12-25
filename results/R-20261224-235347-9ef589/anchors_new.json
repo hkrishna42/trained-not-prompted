@@ -1,0 +1,323 @@
+{
+ "refdp_file": "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a73dded850820e108/experiments/refdp.py",
+ "5000": {
+  "oracle": 475.78474657534247,
+  "naive": -225.37259589041096,
+  "via_crosscheck": 475.78474657534247,
+  "expected_profit": 495.3423525485712,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "5701adaf2927e261008dc093f64386e7d090ee64082b96ec2f0e9bc49de4534a"
+ },
+ "5001": {
+  "oracle": 547.126691780822,
+  "naive": 447.2586369863014,
+  "via_crosscheck": 547.126691780822,
+  "expected_profit": 531.5672183424164,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "8b9404fad36b46d309f8829fd7220728d734127c961d51a560204a7f1bc71334"
+ },
+ "5002": {
+  "oracle": 592.8294520547945,
+  "naive": 329.2183082191781,
+  "via_crosscheck": 592.8294520547945,
+  "expected_profit": 523.8683707630315,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "b4b5a265e1507f258f2885a8b3fa1eec8241b5f9cc63101c633a2f130ce143cc"
+ },
+ "5003": {
+  "oracle": 478.9542876712329,
+  "naive": 348.9933356164384,
+  "via_crosscheck": 478.9542876712329,
+  "expected_profit": 527.1920783554259,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "c549d60f78c28cc6b9361237040bbf4c8447eff20a31837209254388879cdad0"
+ },
+ "5004": {
+  "oracle": 464.8128904109589,
+  "naive": -29.171815068493114,
+  "via_crosscheck": 464.8128904109589,
+  "expected_profit": 512.0475872664441,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "f1f9e33570fbefdd54026cd98e69c06f86c069c5704e67a9f75a2fcbfce8877e"
+ },
+ "5005": {
+  "oracle": 475.8088219178082,
+  "naive": 166.8649589041096,
+  "via_crosscheck": 475.8088219178082,
+  "expected_profit": 521.8844551963581,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "3b09e778fa091c5a5ff5ef71a74f03b3db4c1d37856ca282cfc682ddfd5b42dc"
+ },
+ "5006": {
+  "oracle": 540.8665136986301,
+  "naive": 398.25133561643844,
+  "via_crosscheck": 540.8665136986301,
+  "expected_profit": 525.4555832336579,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "9b30548665c128b4033859ea5adf57793b20fdd51d02ce0f42bbc050b5f23783"
+ },
+ "5007": {
+  "oracle": 516.8730821917808,
+  "naive": 134.89182191780827,
+  "via_crosscheck": 516.8730821917808,
+  "expected_profit": 516.2667133570395,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "1d9cb685625dca57bbb98dea016b2b01466867b975b8b774787f66de157ccf1a"
+ },
+ "5008": {
+  "oracle": 460.9974109589041,
+  "naive": -71.6380616438356,
+  "via_crosscheck": 460.9974109589041,
+  "expected_profit": 511.614877828955,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "5289a6e69f01fd3c00f71be6f9454bca39abdb22e60bd44ef27ec090902a1125"
+ },
+ "5009": {
+  "oracle": 479.03950000000003,
+  "naive": 168.77726027397262,
+  "via_crosscheck": 479.03950000000003,
+  "expected_profit": 521.441906575899,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "ace1114da8f72ece2da79e22f4d22a1a6c1dc08e6cf99b0cb72f2ef6f354889f"
+ },
+ "5010": {
+  "oracle": 497.64863698630137,
+  "naive": -117.39751369863015,
+  "via_crosscheck": 497.64863698630137,
+  "expected_profit": 502.53487173021557,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "c34c1b21ec7844efd32e2d06ae732dc659867d5d481b441d9c4728f66fcb5a79"
+ },
+ "5011": {
+  "oracle": 583.043280821918,
+  "naive": 240.42769178082193,
+  "via_crosscheck": 583.043280821918,
+  "expected_profit": 513.3478174769986,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "85585cad24dbfcc85278f205ef35ec2f380f428a828d91cdbdff1970ac18b395"
+ },
+ "5012": {
+  "oracle": 521.0944109589042,
+  "naive": 250.31687671232882,
+  "via_crosscheck": 521.0944109589042,
+  "expected_profit": 523.6916046836891,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "158b23d0021315a4cb10ea047ee11e828cb8f802dc54db59fc56ec21eaf4d9b6"
+ },
+ "5013": {
+  "oracle": 576.8433835616438,
+  "naive": 508.55295205479456,
+  "via_crosscheck": 576.8433835616438,
+  "expected_profit": 532.6095940258946,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "d99b49b319ff81048c7e54f6acf39ce28e79e15ec628b02ebccd51f578a70d97"
+ },
+ "5014": {
+  "oracle": 450.9953698630137,
+  "naive": 86.84077397260276,
+  "via_crosscheck": 450.9953698630137,
+  "expected_profit": 520.6053665701415,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "ba7780eb6242dd44b225741ba717c8d949a3898f334277bb058181c0c3da4640"
+ },
+ "5015": {
+  "oracle": 496.63297260273976,
+  "naive": 23.53306164383566,
+  "via_crosscheck": 496.63297260273976,
+  "expected_profit": 510.31146337453686,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "6354ad57c973c81d8afaa47759d35633c614f21751d24a4bd8a678efe47edd04"
+ },
+ "5016": {
+  "oracle": 451.0388424657534,
+  "naive": -22.916739726027387,
+  "via_crosscheck": 451.0388424657534,
+  "expected_profit": 510.0894151909863,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "a6e93f6ba3bb997f01910787cc8984f47b1bf1b9469b93d2368da30cb6b98a57"
+ },
+ "5017": {
+  "oracle": 580.7830890410959,
+  "naive": 356.32692465753433,
+  "via_crosscheck": 580.7830890410959,
+  "expected_profit": 529.6517739809753,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "63b86dd9ec54b8688e86e34856527c0ced41d0994804cd9145e44ded72428bce"
+ },
+ "5018": {
+  "oracle": 529.9166301369863,
+  "naive": -9.147102739726002,
+  "via_crosscheck": 529.9166301369863,
+  "expected_profit": 512.5851983656996,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "3242641325ec8b1a7aed1460a1770044295b7feadaee5ba7f645f9c3be2420af"
+ },
+ "5019": {
+  "oracle": 553.2250479452056,
+  "naive": 459.43413013698637,
+  "via_crosscheck": 553.2250479452056,
+  "expected_profit": 536.1240727776808,
+  "restricted_skus": 0,
+  "replans": 0,
+  "methods": [
+   "exact",
+   "exact",
+   "exact",
+   "exact",
+   "exact"
+  ],
+  "actions_sha": "0730ddde387b2af22f3842cfe6389ad9879ae90742956a787b2a5e1da2e49753"
+ }
+}

@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T23:58:02Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/93 done. Ledger: 1947 events.
+== LAB BRIEF 2026-12-25T00:07:55Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/93 done. Ledger: 1959 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,14 +17,14 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T23:58:01Z by lead):
-  prof-rl's T4.2 round 1 is revise with four majors (docs/reviews/task-T4.2__prof-rl__r1.md): the prompt's wording on elasticity, no automatic outage flag, a prompt hash that does not bind every episode, and two reviewers the protocol adds that the lead had not requested. llm-engineer is fixing the first three; test-engineer is extending tests/runner to a language-model arm. T3.3's five cited runs are going.
-  NEXT: No code merges into main until T3.3's runs are reported. Then: T3.3's compare and submit; merge T4.2's fix and test-engineer's tests; new mock runs from main; T4.2 round 2 with prof-rl, test-engineer and integrity-auditor; t34-deps and T3.4.
-  RISKS: As in the previous handovers. T4.2's prompt will change, so its token figures will too.
+Last handover (2026-12-25T00:07:54Z by lead):
+  T3.4 is ready to merge at b411c45 (it already contains main at 7d4e2d9 and t34-deps); its anchors are identical under T3.3's final oracle (R-20261224-235347-9ef589). One T2.8 test is stale and fails on main since T3.3's merge; baseline-engineer is fixing it on a branch. T3.3's cited runs: tests, the first section group and lead_time have ended with exit 0; quality and full_size are still going.
+  NEXT: When T3.3's last two runs end: commit all five, have T3.3's author compare and submit. Then merge the stale-test fix and T3.4 (running experiments/tests and tests/runner on the merged tree first), rebuild run-env for the new lock, and have run-operator make T3.4's two cited runs. T4.2's fix and test-engineer's tests follow.
+  RISKS: Main has one known failing test until the fix is merged. The rest as in the previous handovers.
 Reviews not yet passed:
-  task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2

@@ -1,0 +1,126 @@
+{
+ "metrics": {
+  "budget": 2000000,
+  "tail": 1e-12,
+  "margin": 1e-06,
+  "lead_time": {
+   "d_L_plus_2": {
+    "cpu_seconds": 213.14817,
+    "J_oracle": 80397.44571232877,
+    "J_naive": 62088.89847945206,
+    "expected_profit": 80228.66481587724,
+    "expected_profit_se": 59.12971794039972,
+    "restricted_skus": 29,
+    "replans": 3,
+    "price_clips": 0,
+    "by_method": {
+     "exact": {
+      "skus": 21,
+      "naive_above_oracle": 0,
+      "J_oracle": 6328.38638356164,
+      "J_naive": 5643.125815068488
+     },
+     "restricted": {
+      "skus": 16,
+      "naive_above_oracle": 1,
+      "J_oracle": 33905.1068561644,
+      "J_naive": 18272.95274657537
+     },
+     "age-blind": {
+      "skus": 10,
+      "naive_above_oracle": 1,
+      "J_oracle": 31873.548863013682,
+      "J_naive": 30389.991006849305
+     },
+     "base-stock": {
+      "skus": 3,
+      "naive_above_oracle": 0,
+      "J_oracle": 8290.40360958904,
+      "J_naive": 7782.828910958906
+     }
+    }
+   },
+   "d_L_plus_4": {
+    "cpu_seconds": 247.49375999999998,
+    "J_oracle": 78235.89956849316,
+    "J_naive": 57314.5744041096,
+    "expected_profit": 77594.42401479372,
+    "expected_profit_se": 83.01529097719184,
+    "restricted_skus": 32,
+    "replans": 3,
+    "price_clips": 0,
+    "by_method": {
+     "exact": {
+      "skus": 18,
+      "naive_above_oracle": 0,
+      "J_oracle": 2738.341417808221,
+      "J_naive": 2168.410739726029
+     },
+     "restricted": {
+      "skus": 11,
+      "naive_above_oracle": 0,
+      "J_oracle": 7305.400849315066,
+      "J_naive": -3521.4815068493153
+     },
+     "base-stock": {
+      "skus": 13,
+      "naive_above_oracle": 1,
+      "J_oracle": 56889.79487671232,
+      "J_naive": 47688.493856164394
+     },
+     "age-blind": {
+      "skus": 8,
+      "naive_above_oracle": 1,
+      "J_oracle": 11302.362424657531,
+      "J_naive": 10979.151315068488
+     }
+    }
+   },
+   "d_L_plus_6": {
+    "cpu_seconds": 298.554082,
+    "J_oracle": 75936.15019863014,
+    "J_naive": 56636.930698630145,
+    "expected_profit": 76195.90822393174,
+    "expected_profit_se": 92.21983912856379,
+    "restricted_skus": 38,
+    "replans": 4,
+    "price_clips": 0,
+    "by_method": {
+     "exact": {
+      "skus": 12,
+      "naive_above_oracle": 0,
+      "J_oracle": 748.5357054794536,
+      "J_naive": 245.23325342465944
+     },
+     "restricted": {
+      "skus": 16,
+      "naive_above_oracle": 0,
+      "J_oracle": 5798.470965753433,
+      "J_naive": -3807.5167123287574
+     },
+     "base-stock": {
+      "skus": 14,
+      "naive_above_oracle": 0,
+      "J_oracle": 58238.64253424656,
+      "J_naive": 49266.48201369862
+     },
+     "age-blind": {
+      "skus": 8,
+      "naive_above_oracle": 2,
+      "J_oracle": 11150.500993150685,
+      "J_naive": 10932.732143835616
+     }
+    }
+   }
+  },
+  "lead_time_pass": true,
+  "lead_time_cpu_seconds": 759.478633,
+  "all_pass": true
+ },
+ "sections": [
+  "lead_time"
+ ],
+ "quick": false,
+ "complete": true,
+ "harness_seed": null
+}

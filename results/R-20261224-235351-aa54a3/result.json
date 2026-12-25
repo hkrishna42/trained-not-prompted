@@ -1,0 +1,75 @@
+{
+ "metrics": {
+  "budget": 2000000,
+  "tail": 1e-12,
+  "margin": 1e-06,
+  "expectimax_cases": 52,
+  "expectimax_max_rel_diff": 6.5250067450087395e-15,
+  "expectimax_pass": true,
+  "expectimax_cpu_seconds": 12.064052,
+  "all_pass": true,
+  "sequence_cases": 13,
+  "sequence_dp_equals_replay": 13,
+  "sequence_bound_below": 0,
+  "sequence_pass": true,
+  "sequences_cpu_seconds": 14.532783,
+  "hindsight_cases": 39,
+  "hindsight_default_not_exact": 0,
+  "hindsight_bound_below": 0,
+  "hindsight_programme_cases": 33,
+  "hindsight_programme_gap_fifo_max": 0.01039196205824322,
+  "hindsight_programme_gap_fifo_mean": 0.0006372064926818544,
+  "hindsight_programme_gap_phi_max": 0.1611683524630644,
+  "hindsight_methods": {
+   "dp": 39,
+   "mip": 0,
+   "lp": 0,
+   "trivial": 0
+  },
+  "hindsight_pass": true,
+  "hindsight_cpu_seconds": 125.349096,
+  "monte_carlo": {
+   "perishable-S3": {
+    "seeds": 200,
+    "mornings": 54,
+    "z_exact": 0.10709081845925197,
+    "z_oracle": 0.10709081845925197,
+    "z_oracle_list": -0.3066288270576726,
+    "z_naive": -0.22775228289728272,
+    "violations": 0,
+    "mean_bound_minus_mean_vstar": 56.537289281260556
+   },
+   "perishable-L2-costs": {
+    "seeds": 200,
+    "mornings": 31,
+    "z_exact": -0.48118403178451413,
+    "z_oracle": -0.48118403178451413,
+    "z_oracle_list": 0.3580619471454678,
+    "z_naive": -0.45030270771868014,
+    "violations": 0,
+    "mean_bound_minus_mean_vstar": 51.46303389689048
+   },
+   "constrained-non-perishable": {
+    "seeds": 200,
+    "mornings": 71,
+    "z_exact": -0.5245537082963417,
+    "z_oracle": -0.5245537082963417,
+    "z_oracle_list": -0.5245537082963417,
+    "z_naive": -0.372675437251583,
+    "violations": 0,
+    "mean_bound_minus_mean_vstar": 3.0161106808573663
+   }
+  },
+  "monte_carlo_pass": true,
+  "monte_carlo_cpu_seconds": 88.472882
+ },
+ "sections": [
+  "expectimax",
+  "sequences",
+  "hindsight",
+  "monte_carlo"
+ ],
+ "quick": false,
+ "complete": true,
+ "harness_seed": null
+}

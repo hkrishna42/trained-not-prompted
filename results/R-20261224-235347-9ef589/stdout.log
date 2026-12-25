@@ -1,0 +1,1 @@
+{"metrics": {"seeds_compared": 20, "seeds_differing": 0, "identical": true}, "differing": {}, "refdp_files": {"old": "/private/tmp/claude-501/s/266707906230/scratchpad/rl-engineer-T3.4/anchor_old/experiments/refdp.py", "new": "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a73dded850820e108/experiments/refdp.py"}}
