@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from experiments.bruteforce import TINY, K, expectimax, sku_of
-from experiments.naive_exact import naive_value
+from experiments.naive_exact import naive_value, unique_rows
 
 
 def _mc(world, seeds):
@@ -37,3 +37,15 @@ def test_naive_never_beats_the_list_price_optimum():
     for name in sorted(TINY):
         for seed in (0, 1):
             assert naive_value(sku_of(TINY[name], seed)) <= expectimax(TINY[name], seed, list_only=True) + 1e-9, name
+
+
+@pytest.mark.parametrize("cols,hi", [(1, 5), (3, 4), (8, 30), (12, 200), (5, 2**20)])
+def test_unique_rows_is_numpys_row_unique_exactly(cols, hi):
+    """naive_exact.unique_rows (round 1, for speed) returns np.unique(axis=0)'s rows, order and inverse,
+    so naive_value's sums run in the same order and its value is the same to the last bit."""
+    rng = np.random.default_rng(cols * 1000 + hi)
+    A = rng.integers(0, hi, (4000, cols)).astype(np.int64)
+    A = np.vstack([A, A[rng.integers(0, len(A), 3000)]])           # duplicates
+    want, winv = np.unique(A, axis=0, return_inverse=True)
+    got, ginv = unique_rows(A)
+    assert np.array_equal(got, want) and np.array_equal(ginv, winv.ravel())

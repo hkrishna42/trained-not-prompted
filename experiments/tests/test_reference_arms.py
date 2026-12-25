@@ -119,7 +119,8 @@ def oracle_arm(arm):
 
 
 def tight_oracle(view, env):
-    """The same planner at a budget so small that the restricted, age-blind and base-stock branches play."""
+    """The same planner at a budget so small that it cannot plan every SKU exactly (the test asserts
+    that some SKU plays another branch)."""
     o = refdp.Oracle(view.action_space, list_only=False, budget=2_000)
 
     def act(obs):

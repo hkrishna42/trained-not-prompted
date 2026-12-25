@@ -12,6 +12,28 @@ from experiments import refdp
 from experiments.refmodel import LIST, pmf_ge
 
 
+def unique_rows(A):
+    """np.unique(A, axis=0, return_inverse=True) for non-negative integer rows, faster (round 1: the
+    row sort dominated naive_value at long lead times). Each row becomes one mixed-radix key with the
+    first column most significant, so the keys sort exactly as the rows do and the unique rows, their
+    order and the inverse are the same. Where that key could overflow int64 (many age columns), the
+    rows are merged by refdp's 64-bit hash, checked for collisions, and the distinct rows then sorted
+    lexicographically, which again gives np.unique's rows, order and inverse."""
+    if len(A) == 0 or A.min() < 0:
+        u, inv = np.unique(A, axis=0, return_inverse=True)
+        return u, inv.ravel()
+    span = A.max(axis=0).astype(object) + 1
+    if np.prod(span) < 2**62:
+        w = np.cumprod([1, *[int(s) for s in span[:0:-1]]])[::-1].astype(np.int64)  # weights, last column 1
+        _keys, first, inv = np.unique(A @ w, return_index=True, return_inverse=True)
+        return A[first], inv.ravel()
+    U, inv = refdp._unique(A)                                    # asserts no collision
+    order = np.lexsort(U.T[::-1])                                # column 0 most significant
+    rank = np.empty(len(U), dtype=np.int64)
+    rank[order] = np.arange(len(U))
+    return U[order], rank[inv.ravel()]
+
+
 def naive_value(sku):
     """E[J] of naive for this SKU from the morning of day 0 (sku.t0 == 0)."""
     assert sku.t0 == 0
@@ -36,7 +58,7 @@ def naive_value(sku):
         total -= sku.pi_L * sku.p_ref * sku.mean(t, LIST) * prob.sum()
         nxt = refdp.next_state(sku, Z, placed[px], np.full(len(px), LIST))
         both = np.hstack([nxt, (u[px] + ps + z)[:, None]])
-        both, inv = np.unique(both, axis=0, return_inverse=True)
+        both, inv = unique_rows(both)
         prob = np.bincount(inv.ravel(), P, len(both))
         rows, u = both[:, :-1], both[:, -1]
     return total
