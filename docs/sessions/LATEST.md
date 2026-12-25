@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T03:33:40Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/94 done. Ledger: 2230 events.
+== LAB BRIEF 2026-12-25T03:34:10Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/94 done. Ledger: 2233 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -18,19 +18,19 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T03:33:40Z by lead):
-  T3.4's round 2 tests are on main (8518013); experiments/ppo is unchanged (tree 3a0a137), so prof-rl's pass and the cross-check stand. 45 tests pass on the trial merge; run-operator is making the cited run. T3.4's round 3 package is drafted.
-  NEXT: When run-operator reports: fill in the run in docs/review_packages/T3.4.md, request round 3, and send it to the same test-engineer (acfa4099e7ed5064a). If it passes, rl-engineer runs task done on T3.4. Merge no code before that report.
+Last handover (2026-12-25T03:34:09Z by lead):
+  T3.4 round 3 is requested: the cited run R-20261225-033328-e85815 shows 45 passed from main at 8518013, as T3.4-expected.md says, and experiments/ppo is unchanged since prof-rl's round 2 pass. The same test-engineer as in round 2 checks its own conditions.
+  NEXT: If test-engineer passes: rl-engineer (a73dded850820e108) runs task done on T3.4. T4.2a is with llm-engineer; T3.2 and T3.3 are with their authors; T3.1 is on hold until G1. Code merges are possible again.
   RISKS: As in the previous handover.
 Reviews not yet passed:
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.4 test-engineer: revise (docs/reviews/task-T3.4__test-engineer__r2.md)
+  task:T4.2a test-engineer: revise (docs/reviews/task-T4.2a__test-engineer__r1.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
-  task:T4.2a test-engineer: revise (docs/reviews/task-T4.2a__test-engineer__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
