@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T03:32:01Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/94 done. Ledger: 2227 events.
+== LAB BRIEF 2026-12-25T03:33:40Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/94 done. Ledger: 2230 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -18,19 +18,19 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T03:31:46Z by rl-engineer):
-  T3.4 round 2 (test-engineer r2, tests only) answered on branch worktree-agent-a73dded850820e108 at 0acc24f (tests and break script at 283820d; experiments/ppo unchanged, tree 3a0a137, so prof-rl's pass and the cross-check stand). test_ppo.py has 45 tests (R-20261225-033020-157b67: 45 passed): B1 by one rollout equal to SB3's collect_rollouts with V varying; M1 to M5 and m1 by the reviewer's g1, g2, g4 to g11, four as new tests and the rest folded in, each marked as theirs. breaks_t34.py adds round 2's 24 breaks; R-20261225-032112-abc720 ran only those: 24 of 24 caught, the 19 missed at review among them (an earlier attempt, R-20261225-031948-343020, failed on my script's ID check before any 
-  NEXT: Lead: merge the branch; run-operator makes run 1b of T3.4-expected.md from main (45 passed expected), and 1c (24 caught) if test-engineer wants it; test-engineer round 3; then ./h task done T3.4. Put the question-1 text into T3.5's brief.
-  RISKS: Break counts are not coverage: each set of tests was written against the breaks that caught it. The full cross-check's sensitivity to a learner fault is still unmeasured; the rollout and the minibatched update now equal SB3's own code instead.
+Last handover (2026-12-25T03:33:40Z by lead):
+  T3.4's round 2 tests are on main (8518013); experiments/ppo is unchanged (tree 3a0a137), so prof-rl's pass and the cross-check stand. 45 tests pass on the trial merge; run-operator is making the cited run. T3.4's round 3 package is drafted.
+  NEXT: When run-operator reports: fill in the run in docs/review_packages/T3.4.md, request round 3, and send it to the same test-engineer (acfa4099e7ed5064a). If it passes, rl-engineer runs task done on T3.4. Merge no code before that report.
+  RISKS: As in the previous handover.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T3.4 test-engineer: revise (docs/reviews/task-T3.4__test-engineer__r2.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  task:T4.2a test-engineer: revise (docs/reviews/task-T4.2a__test-engineer__r1.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
-  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
-  task:T3.4 test-engineer: revise (docs/reviews/task-T3.4__test-engineer__r2.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
+  task:T4.2a test-engineer: revise (docs/reviews/task-T4.2a__test-engineer__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
