@@ -1,7 +1,7 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T20:09:32Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+== LAB BRIEF 2026-12-25T20:09:55Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
 Tasks: 38/99 done. Ledger: 2544 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
@@ -22,14 +22,14 @@ Last handover (2026-12-25T19:57:40Z by lead):
   NEXT: When protocol-author reports: run the quote check, read the diff against event 2535 and D-0296, merge (documents only), send the diff to the three reviewers. When run-operator (adaa0aa8cdb462ef1) reports steps A and B: compare with docs/review_responses/T3.3-expected.md, then the T3.3 author's before-and-after report, then T3.3 round 2.
   RISKS: B2 describes D-0295's planner, and T3.3's round 2 has not passed. Do not change experiments, src, tests or uv.lock on main while the runs go, and run nothing heavy beside lead_time. T0.9 waits for Hari's choice and holds up G1; Q-027, Q-036, Q-037 and Q-038 are open. T2.3e must not be dispatched bef
 Reviews not yet passed:
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
-  task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
-  task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
   task:T1.11 prof-stats: revise (docs/reviews/task-T1.11__prof-stats__r3.md)
   task:T1.11 prof-or: revise (docs/reviews/task-T1.11__prof-or__r3.md)
   task:T1.11 prof-rl: revise (docs/reviews/task-T1.11__prof-rl__r3.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
+  task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
