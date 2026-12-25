@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T23:02:38Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/100 done. Ledger: 2593 events.
+== LAB BRIEF 2026-12-25T23:06:01Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/100 done. Ledger: 2595 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,14 +17,14 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T22:57:54Z by baseline-engineer):
-  T3.3: docs only, commit 782755f on worktree branch (main merged at 48f6d20 first). T3.3-pass-D0288.md and T3.3_reference_bounds.md now cite R-20261225-225623-264319 (analysis from main) for the report tables and say once that scratch R-20261225-224515-fb2a9f gave the same files. The report's introduction and the note's two places resting on round 1 or tested-planner runs say these are scratch runs of kind smoke (checked: 67ea15, 91530c, f8b251, b140b4, 37a897, c9838a are all kind smoke), serving the review and never cited in the paper. No code, no run. ./h check: all PASS.
-  NEXT: Lead: merge 782755f; open T3.3 round 2 with prof-or and prof-rl.
-  RISKS: None new; the doubts in the earlier handover stand.
+Last handover (2026-12-25T23:06:00Z by baseline-engineer):
+  T3.3 round 2 minors, documents only, commit 24aba79 on the worktree branch (main merged at 01276b4 first). docs/T3.3_reference_bounds.md: the opening no longer says the note holds no result; the age-aware rules are named in section 3 (replans, 'What its value is', 'What it bounds'), section 4 (g = 0 under oracle-list), section 7 (the quality report's methods) and section 8 ('Long lead times', 'Candidates' values are estimates'); section 7 gives the quality gap with '43 of 54 solved, the 11 unsolved all restricted at S = 5 and 7' (checked in quality.json of R-20261225-193612-d6dcdc) beside the branches gaps; section 8 adds the z = 3 limit (8 of 16 at nominal, D-0295, not extended). T3.3-pass-
+  NEXT: Lead: merge 24aba79; then baseline-engineer runs ./h task done T3.3 with the final runs, D-0295 and D-0297 as evidence (not before the merge).
+  RISKS: T3.3d holds the wrong label, the five-times-budget check at +2 to +6 and the base-index tie; untouched here.
 Reviews not yet passed:
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
