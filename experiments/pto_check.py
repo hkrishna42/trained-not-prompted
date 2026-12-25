@@ -154,10 +154,10 @@ def window(sku, act, u):
 
 def optimum(case):
     sku = exact_sku(case)
-    exact = refdp.solve(sku, tail=1e-10)
+    exact, na = refdp.solve(sku, tail=1e-10), max(sku.S, 1)
 
     def act(t, X):
-        a = [exact.act(t, row, (), None) for row in X.tolist()]
+        a = [exact.act(t, row[:na], row[na:], None) for row in X.tolist()]
         return np.array([x[0] for x in a]), np.array([x[1] for x in a]), 0
     return sku, act
 

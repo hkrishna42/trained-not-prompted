@@ -307,6 +307,15 @@ def test_a_case_that_only_a_deep_markdown_pays_for_is_ordered(x, pays_at):
     assert pto.plan(s, demand(means, k, 2 * life + life // 2, m=512))[1] == (1 if pays_at else 0)
 
 
+@pytest.mark.parametrize("lead", [1, 2])
+def test_the_yardstick_earns_the_exact_solvers_own_value(lead):
+    """pto_check's exact optimum, played on 2,000 paths, against the value the DP states for it, lead time 2 included."""
+    sku, act = pto_check.optimum((2, 2, 1.0, 2, 0.4, lead, 6, True))
+    total, _ = pto_check.refdp.simulate(sku, act, np.random.default_rng(0).random((2000, sku.T)))
+    value = pto_check.refdp.solve(sku, tail=1e-10).value0
+    assert value > 10 and abs(total.mean() - value) < 4 * total.std() / 2000**0.5
+
+
 @pytest.mark.parametrize("name", ["d1", "d4", "d17"])
 def test_told_the_true_demand_the_shipped_arm_stays_near_the_optimum_on_cases_it_was_developed_on(name):
     """A regression check, not evidence of quality: three development cases (pto_check.DEV), two ordinary perishables and
