@@ -1337,6 +1337,22 @@
     "prof-or"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T3.3b",
+   "phase": "3",
+   "title": "The runner writes the reference arms' figures by SKU to a file of their own",
+   "owner": "baseline-engineer",
+   "deps": [
+    "T3.1",
+    "T1.11"
+   ],
+   "accept": "In every kind of run experiments/evaluate.py writes reference_report and the realised profit by SKU of naive, oracle, oracle-list and hindsight to one file of its own in the run folder, as protocol 5.1 says after the first amendment, and no longer writes reference_report to episodes.jsonl; hindsight_bound stays there. The profits by SKU add up to the episode's profit, by test. No other arm's record changes, shown by a comparison from main. It is merged before T3.3a's first run and before T4.4 freezes evaluate.py.",
+   "review": [
+    "test-engineer",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
   }
  ]
 }
