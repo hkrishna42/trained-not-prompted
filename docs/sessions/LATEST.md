@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T12:40:34Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 37/96 done. Ledger: 2408 events.
+== LAB BRIEF 2026-12-25T12:46:48Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 37/96 done. Ledger: 2410 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,17 +17,17 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T12:40:33Z by lead):
-  T3.2: five of the six runs from main have ended ok and match the predictions apart from the new cases' missed bar: tests 58 passed (R-20261225-123535-f5f2e6), replay (R-20261225-123541-4b2100), full (R-20261225-111054-78f54a), cases (R-20261225-111705-569c21; the two older versions equal the earlier run to the last digit), new (R-20261225-111700-f8a817). The round 2 package is drafted in docs/review_packages/T3.2.md; its forecast row is still open.
-  NEXT: When forecast (R-20261225-123546-b3aac4) ends: compare it with part 4 of docs/review_responses/T3.2-round1.md, tell the author (a9de005226e6b6038), who is writing part 5, merge that document, fill the package's forecast row, then ./h review request --task T3.2 and send prof-or (a852cefba7b146766) round 2. T3.3 is with its author. T3.1 is on hold until G1; T0.9 waits for Hari's choice.
-  RISKS: All three misses are the new cases with dispersion 0.5 or less and a life of 5 days or less, the class the bounded round was meant to fix; the package says so. Q-035 is open.
+Last handover (2026-12-25T12:46:47Z by lead):
+  T3.2: the author's part 5 (9138ed0, on worktree-agent-a9de005226e6b6038, documents only) compares the runs from main with the predictions. I read it against the raw rows for cases 1, 2, 4 and 18, and it is right. D-0278's third wrong-if fired: neither assumed cause explains the three misses. Package drafted, not committed.
+  NEXT: When forecast (R-20261225-123546-b3aac4) ends: send the author (a9de005226e6b6038) back to fill its part and to correct one line (the lead-time shift can reach lead 7 under 8.2, not only 5), merge the branch, fill the package's forecast row, request round 2 and send prof-or (a852cefba7b146766). T3.3 is with its author. T3.1 is on hold until G1; T0.9 waits for Hari's choice.
+  RISKS: The cause of the three misses is untested, and the limit leans towards our own hypothesis. Q-035 is open.
 Reviews not yet passed:
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
