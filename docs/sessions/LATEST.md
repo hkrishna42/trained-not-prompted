@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T14:17:47Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/98 done. Ledger: 2452 events.
+== LAB BRIEF 2026-12-25T14:22:21Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/98 done. Ledger: 2463 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,18 +17,15 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T14:17:45Z by lead):
-  T1.11 round 2 is with prof-stats, prof-rl, prof-or and integrity-auditor. The revised draft and the answers are on main as documents; the draft's script finds all 128 old texts once in copies of the be73a69 documents, and neither frozen document has changed. T3.3's author (a2c08ccf11af5b1d1) is still on D-0288's bounded pass.
-  NEXT: When round 2 is filed: if all pass, record by decision that by_sku.jsonl also holds heuristic's figures (T3.3b) and prepare the new texts for T2.3e and T2.6b, to be recorded when Hari has approved D3; then the amendment waits for G1. On T3.3's report: trial merge, full tests, merge, cited runs, round 2, then B2's text by protocol-author (ac8e6a08c2cd4e837). T3.1 is on hold until G1; T0.9 waits for
-  RISKS: Nothing of the amendment may enter the documents before Hari signs G1. For Hari's approval with it: A1 to A7, B1's H4 part, B2, C4, C5, D3. Q-035 is open.
+Last handover (2026-12-25T14:22:20Z by lead):
+  T1.11 round 2: prof-stats, prof-rl and prof-or pass; integrity-auditor's conditions are met with X1 and X2 (event 2453). protocol-author (ac8e6a08c2cd4e837) puts in the last wording, one list. D-0290: T3.10's reruns live in the clean clone's ledger. D-0291: new acceptance texts for T3.3b, T2.3e and T2.6b, the last two only once Hari has approved D3. Q-036 asks Hari to keep the session logs longer. T3.3's author (a2c08ccf11af5b1d1) is on the scratch runs of D-0288's pass.
+  NEXT: On protocol-author's report: run the script, check that the diff against 0877236 shows only the listed points, merge the documents, and let the amendment wait for G1. prof-rl confirms two softened sentences. On T3.3's report: trial merge, full tests, merge, cited runs, round 2, then B2's text and its own review.
+  RISKS: Nothing of the amendment may enter the documents before Hari signs G1. T2.3e is listed as ready but must not be dispatched before Hari approves D3 (D-0291). T0.9 waits for Hari's choice; Q-035 and Q-036 are open.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
-  task:T1.11 prof-stats: revise (docs/reviews/task-T1.11__prof-stats__r1.md)
-  task:T1.11 prof-or: revise (docs/reviews/task-T1.11__prof-or__r1.md)
-  task:T1.11 prof-rl: revise (docs/reviews/task-T1.11__prof-rl__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
@@ -47,6 +44,7 @@ Waiting on Hari:
   Q-033 The money plan for the small-model fine-tuning tier (D-0237, from T5.1; its recorded flag says 'Needs Hari: no' by mistake). Two things to decide before T5.2 re
   Q-034 Replaces Q-033, which named the wrong task and left out a risk (prof-rl, T5.1 r4). Answer this one; Q-033 needs no separate answer. The money plan for the small
   Q-035 Should ./h run exec refuse a command that sets a HARNESS_ variable itself? (Harness finding, yours to decide; wanted before T2.6 writes the first test world.) s
+  Q-036 Q-036 Keep Claude Code's session logs until the last arm is frozen (integrity-auditor, event 2453; wanted before T2.6 writes the first dev world, not urgent). T
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
