@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T14:38:29Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/98 done. Ledger: 2479 events.
+== LAB BRIEF 2026-12-25T14:40:53Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/98 done. Ledger: 2483 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -22,11 +22,11 @@ Last handover (2026-12-25T14:38:27Z by lead):
   NEXT: On the auditor's words: protocol-author (ac8e6a08c2cd4e837) puts them in, the lead checks the diff against caa5e8f and merges, prof-stats confirms S1 to S3 and the new words in one note, and the lead records new acceptance texts for the tasks the auditor names. Then T1.11 waits for G1, with B2 (after T3.3) and D5 (last) still to be drafted and reviewed.
   RISKS: Nothing of the amendment may enter the documents before Hari signs G1. The changed sampling rule needs Hari's approval with C5. T2.3e is listed as ready but must not be dispatched before Hari approves D3 (D-0291). T0.9 waits for Hari's choice; Q-027, Q-035 and Q-036 are open.
 Reviews not yet passed:
-  task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
-  task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
+  task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
@@ -45,6 +45,7 @@ Waiting on Hari:
   Q-034 Replaces Q-033, which named the wrong task and left out a risk (prof-rl, T5.1 r4). Answer this one; Q-033 needs no separate answer. The money plan for the small
   Q-035 Should ./h run exec refuse a command that sets a HARNESS_ variable itself? (Harness finding, yours to decide; wanted before T2.6 writes the first test world.) s
   Q-036 Q-036 Keep Claude Code's session logs until the last arm is frozen (integrity-auditor, event 2453; wanted before T2.6 writes the first dev world, not urgent). T
+  Q-037 Q-037 One sentence in docs/INTEGRITY.md promises more than we will do (integrity-auditor, event 2480; not urgent, before the paper's reproducibility statement).
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
