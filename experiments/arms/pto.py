@@ -34,17 +34,16 @@ from scipy.stats.qmc import Sobol
 
 PARAMS = {  # every tunable value; a tuning attempt may change only this file
     "scenarios": 128,                # a power of 2, so that every day's uniforms fill the M strata once
-    # the plan's value is averaged over horizon ends from the shortest protocol 4.9 allows to this share of the shelf
-    # life later (0 for a non-perishable). With a single end, an order pays best by falling just inside it
+    # for a slow perishable (plan()) the value is averaged over horizon ends, from the shortest protocol 4.9 allows to
+    # this share of the shelf life later
     "spread": 0.5,
     # prior sds of the log-mean's coefficients; the elasticity's is a share of the book elasticity, its mean
     "level_sd": 2.0, "trend_sd": 0.3, "elasticity_sd": 0.2, "weekday_sd": 0.3, "snap_sd": 0.2, "event_sd": 0.3,
     "season_sd": 0.2,
     "k_grid": (0.1, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 20.0, 100.0),
     # later days: reorder below mean + z sd of demand over lead time + 1 days (-99: never), up to that level
-    # plus a multiple of the EOQ, at a base price this many grid steps from the static optimum, with and without
-    # marking down stock that would expire (simulate())
-    "z": (-99.0, -2.0, -1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0), "gap": (0.0, 0.5, 1.0), "base": (0, -1, 1),
+    # plus a multiple of the EOQ, at a base price searched over every allowed index
+    "z": (-99.0, -2.0, -1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0), "gap": (0.0, 0.5, 1.0),
     "order_width": 4,                # today's order is searched this many cases either side of the policy's
 }
 GRID_PCT = np.array([50, 60, 70, 80, 90, 100, 110, 120])      # env_spec 6
@@ -287,14 +286,20 @@ def simulate(s, D, level, gap, base, clear, price, order):
 
 def plan(s, D):
     """(position in s.price, cases) for today."""
-    P, days = PARAMS, max(s.horizon + s.spread - s.L, 1)
+    P, rate = PARAMS, D.mean(axis=(0, 2))
+    static = int(np.argmax((s.price - s.cost) * rate))
+    # A slow perishable: at the best constant price a case outlasts its shelf life, so an order pays only if the later
+    # days mark down what is left. Its orders are also so rare that with one horizon end the plan would wait a day, every
+    # day, to keep a late order out of the horizon. For the rest, a plain base price re-planned daily does better.
+    slow = 0 < s.S * rate[static] < s.pack
+    if not slow:
+        s, D = s._replace(spread=0), D[:len(D) - s.spread]
+    days = max(s.horizon + s.spread - s.L, 1)
     mean, var = (np.vstack([np.zeros(D.shape[1]), np.cumsum(m, axis=0)]) for m in (D.mean(axis=2), D.var(axis=2)))
     end = np.minimum(np.arange(days) + s.L + 1, len(D))
     mu, sd = mean[end] - mean[:days], np.sqrt(var[end] - var[:days])
-    static = int(np.argmax((s.price - s.cost) * mean[-1]))
-    base = np.array(sorted({min(max(static + b, 0), len(s.price) - 1) for b in P["base"]}, key=lambda j: abs(j - static)))
-    rate = mean[-1] / len(D)
     lot = np.minimum(np.sqrt(2 * s.fee * rate / max(s.holding, 1e-12)), rate * s.S if s.S else s.cap)
+    base = np.argsort(np.abs(np.arange(len(s.price)) - static), kind="stable")       # the static optimum wins ties
     z, gap, base = (a.ravel() for a in np.meshgrid(P["z"], P["gap"], base, indexing="ij"))
     level, gap = mu[:, base] + z * sd[:, base], gap * lot[base]
     position = s.on_hand.sum() + s.pipeline.sum()
@@ -302,7 +307,7 @@ def plan(s, D):
     first = np.where(np.isin(base, s.today), base, s.today[0])
     value = simulate(s, D, level, gap, base, False, first, order)
     c, clear = int(np.argmax(value)), False
-    if s.S:                                                         # the rule goes below the static optimum by itself
+    if slow:                                                        # the rule goes below the static optimum by itself
         m = np.flatnonzero(base == static)
         marked = simulate(s, D, level[:, m], gap[m], base[m], True, first[m], order[m])
         if marked.max() > value[c]:
