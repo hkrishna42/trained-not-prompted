@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T03:23:46Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/94 done. Ledger: 2212 events.
+== LAB BRIEF 2026-12-25T03:25:04Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/94 done. Ledger: 2214 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -18,18 +18,18 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T03:23:45Z by lead):
-  T4.2a round 2: integrity-auditor passes, test-engineer says revise on two majors (docs/reviews/task-T4.2a__test-engineer__r1.md): an official run filed as llm-A can play llm-B, and the installed rules text is not compared with the frozen file. llm-engineer is adding both refusals to the runner. T3.4 is with rl-engineer (tests only); prof-or is ruling on T3.1's text; T3.2 and T3.3 are with their authors.
-  NEXT: On llm-engineer's report: trial merge with the full tests, merge, cited runs from main, then test-engineer (a13d0f7bc4e2b9b34) on its two conditions and integrity-auditor (a7f5885d71b530e79) on the changed check. T3.4 as in the previous handover.
-  RISKS: T4.2 stays open and no live model call is made before T4.2a passes (D-0260).
+Last handover (2026-12-25T03:25:03Z by lead):
+  T3.1: prof-or's short ruling is in the ledger (note under T3.1). M1 and M2 are closed, the class stands, wording changes 1a, 1b, 2, 3 and 4a to 4d go into the unmerged amendment, with one small registered run over filed rows. Round 3 checks the merge only, after the G1 signature.
+  NEXT: On T3.1's report: check that the texts carry the ruling, then hold the branch until G1. Others as before: T4.2a with llm-engineer (two refusals), T3.4 with rl-engineer (tests only), T3.2 and T3.3 with their authors. T0.9 waits for Hari's choice, and G1 waits on it.
+  RISKS: As in the previous handover.
 Reviews not yet passed:
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  task:T4.2a test-engineer: revise (docs/reviews/task-T4.2a__test-engineer__r1.md)
   task:T3.4 test-engineer: revise (docs/reviews/task-T3.4__test-engineer__r2.md)
   task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T4.2a test-engineer: revise (docs/reviews/task-T4.2a__test-engineer__r1.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
