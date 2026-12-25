@@ -227,22 +227,35 @@ def test_hold_acts_on_the_un_normalised_outputs_before_the_normaliser():
     assert same(ck, frozen)
 
 
+def moved_obs():
+    """A lead-time-shifted small configuration after one order: its pipeline holds that order."""
+    env = storegym.StoreEnv(world=shifted_world())
+    env.reset(seed=1)
+    obs, *_ = env.step({"price": np.full(3, 5), "order": np.full(3, 1)})
+    assert obs["pipeline"].any()
+    return obs
+
+
 def test_a_feature_from_pipeline_and_an_unheld_field_sees_the_unheld_value():
     """4.3: the feature map runs on the unheld observation; only outputs built from fixed fields alone are
     held. An inventory position (on_hand + pipeline) is not held and reads the true pipeline, while the
-    passed-through pipeline is held at 0."""
+    passed-through pipeline is held at 0: in the map's output, and in what encode() gives the network, the
+    path evaluation takes (test-engineer T3.4 r1 B2; the encode() check is test-engineer's)."""
     ip = P.Feature("inventory_position", ("on_hand", "pipeline"),
                    lambda o: (o["on_hand"].sum(1) + o["pipeline"].sum(1))[:, None], lambda o: o["capacity"][:, None])
     specs = (*P.FEATURES, ip)
     held = P.held_names(FIXED, specs)
     assert "pipeline" in held and "inventory_position" not in held
-    env = storegym.StoreEnv(world=shifted_world())
-    env.reset(seed=1)
-    obs, *_ = env.step({"price": np.full(3, 5), "order": np.full(3, 1)})
-    x = P.features(obs, specs, fixed=FIXED, held=held)
-    names = P.columns(obs, specs)
-    assert np.array_equal(x[:, names == "inventory_position"][:, 0], obs["on_hand"].sum(1) + obs["pipeline"].sum(1))
-    assert not x[:, names == "pipeline"].any() and obs["pipeline"].any()
+    obs = moved_obs()
+    x, names = P.features(obs, specs, fixed=FIXED, held=held), P.columns(obs, specs)
+    true_ip, c, pipe = obs["on_hand"].sum(1) + obs["pipeline"].sum(1), names == "inventory_position", names == "pipeline"
+    assert np.array_equal(x[:, c][:, 0], true_ip) and not x[:, pipe].any()
+    w = world()
+    ck = P.train(views(w), [w], fixed=FIXED, seed=0, rollouts=3, hp=TINY, checkpoints=3, specs=specs)[-1]
+    z, _ = P.encode(obs, ck, specs)
+    assert not ck["c_run"][c].any()
+    assert np.allclose(z[:, c][:, 0], P.clipped((true_ip - ck["mean"][c]) / np.sqrt(ck["var"][c] + ck["eps"])), atol=1e-5)
+    assert np.array_equal(z[:, pipe], P.normalise(np.zeros_like(x), ck)[:, pipe].astype(np.float32))
 
 
 def test_training_refuses_a_world_that_moves_a_held_input():
@@ -274,48 +287,82 @@ def test_c_run_input_enters_at_its_structural_scale_and_is_never_clipped():
     counts = P.input_counts(raw[None], ck)
     assert counts["untrained_input_days"] == 1 and counts["clip_input_days"] == 0
     assert counts["clip_input_days_by_field"]["b"] == {"clipped": 0, "input_days": 0}
+    # Through encode(), with the scale scales() gives (test-engineer T3.4 r1 B6; their check): every
+    # shelf life is 5 in training, so shelf_life is in C_run, and a move of 15 days enters as 15 / 30.
+    w = K.make_world(n=3, t=10, sku={"lead_time": [1] * 3, "shelf_life": [5] * 3})
+    ck = P.train(views(w), [w], fixed=FIXED, seed=0, rollouts=2, hp=TINY, checkpoints=2)[-1]
+    o = obs_of(w)
+    c = ck["names"] == "shelf_life"
+    assert ck["c_run"][c].all()
+    moved = {**o, "shelf_life": np.asarray(o["shelf_life"], float) + 15}
+    assert np.allclose((P.encode(moved, ck)[0] - P.encode(o, ck)[0])[:, c], 15 / 30, atol=1e-5)
 
 
 def test_the_four_counts_on_a_constructed_episode():
-    """Protocol 5.1 by hand. Day 0 nominal; day 1 the held input moves; day 2 the C_run input moves on
-    SKU 1 and field c sits at the clip on SKU 0; day 3 field c is below -clip on SKU 1 and the C_run input
-    moves on SKU 0. So held 1, untrained 2, clip 2; field c: 2 clipped input-days of 2 SKUs x 4 days."""
+    """Protocol 5.1 by hand. The three day counts count days, not SKU-days: on each counted day of each kind
+    the input moves on both SKUs at least once, as a store field such as pricing_regime moves on every
+    position at once (test-engineer T3.4 r1 B3). Day 0 nominal, with field c at 10 / sqrt(1 + eps), just
+    inside the clip. Day 1: the held input moves on both SKUs. Day 2: the C_run input moves on both SKUs and
+    field c sits above the clip on SKU 0. Day 3: field c is below -clip on both SKUs and the C_run input
+    moves on SKU 0. So held 1 day (2 SKU-days), untrained 2 days (3), clip 2 days (3); field c: 3 clipped
+    input-days of 2 SKUs x 4 days."""
     ck = constructed_checkpoint()
     days = np.zeros((4, 2, 3))
     days[:, :, 1] = 5.0
-    days[1, 0, 0] = 1.0
-    days[2, 1, 1], days[2, 0, 2] = 6.0, 11.0
-    days[0, 1, 2] = 10.0      # 10 / sqrt(1 + eps) is just below 10: inside the clip, not counted
-    days[3, 1, 2], days[3, 0, 1] = -20.0, 7.0
+    days[0, 1, 2] = 10.0
+    days[1, :, 0] = 1.0
+    days[2, :, 1], days[2, 0, 2] = 6.0, 11.0
+    days[3, :, 2], days[3, 0, 1] = -20.0, 7.0
     c = P.input_counts(days, ck)
     assert (c["held_input_days"], c["untrained_input_days"], c["clip_input_days"]) == (1, 2, 2)
     assert c["clip_input_days_by_field"] == {"a": {"clipped": 0, "input_days": 0},
                                              "b": {"clipped": 0, "input_days": 0},
-                                             "c": {"clipped": 2, "input_days": 8}}
+                                             "c": {"clipped": 3, "input_days": 8}}
 
 
 def test_every_normaliser_clips_at_no_more_than_10():
-    """D-0175: the normaliser divides by an estimated spread, so it clips, at most at 10 units."""
+    """D-0175: the normaliser divides by an estimated spread, so it clips, at most at 10 units: the
+    constant, the constructor's refusal, the stored clip, and the values that reach the network, at
+    evaluation and in training, for an input that would be far beyond 10 unclipped (test-engineer T3.4 r1
+    B1; the two value checks are test-engineer's)."""
     assert 0 < P.CLIP <= 10
     with pytest.raises(ValueError):
         P.Encoder(FIXED, clip=10.5)
     with pytest.raises(ValueError):
         P.Encoder(FIXED, clip=None)
-    assert trained_checkpoint()[-1]["clip"] == P.CLIP
+    ck, o = trained_checkpoint()[-1], obs_of(world())
+    assert ck["clip"] == P.CLIP
+    o["list_price"] = o["list_price"] * 1e6
+    z, raw = P.encode(o, ck)
+    free = ~ck["c_run"] & ~ck["held_cols"]
+    assert np.abs((raw - ck["mean"]) / np.sqrt(ck["var"] + ck["eps"]))[:, free].max() > 10
+    assert np.abs(z[:, free]).max() <= P.CLIP
+    enc, o = P.Encoder(FIXED), obs_of(world())
+    for _ in range(200):
+        enc.observe([o])
+    assert np.abs(enc.observe([{**o, "list_price": o["list_price"] * 1e6}])).max() <= P.CLIP
 
 
-def test_checkpoint_uses_c_run_up_to_that_checkpoint():
-    """D-0170: the checkpoint at k takes C_run and x_train over the training observations up to k. The
-    trainer's checkpoints equal the sets recomputed from every raw training row it logged up to k."""
-    w = world(n=2, t=6)
-    log = []
-    cks = P.train(views(w), [w], fixed=FIXED, seed=1, rollouts=4, hp=TINY, checkpoints=4, log_rows=log)
+@pytest.mark.parametrize("impl", ["single", "sb3"])
+def test_checkpoint_k_is_the_state_after_update_k(impl):
+    """D-0170: the checkpoint at k takes C_run and x_train over the training observations up to k, the
+    normaliser as it stands at k, and the weights after update k, in both implementations. C_run, x_train,
+    the mean and the variance equal those recomputed from every raw training row logged up to k, and a
+    shorter run's checkpoints have the same weights as the longer run's at the same k (test-engineer T3.4
+    r1 B5; the normaliser and weight checks are test-engineer's)."""
+    fn = P.train if impl == "single" else S.train_sb3
+    w, log = world(n=2, t=6), []
+    cks = fn(views(w), [w], fixed=FIXED, seed=1, rollouts=4, hp=TINY, checkpoints=4, log_rows=log)
+    assert cks[0]["c_run"].sum() > cks[-1]["c_run"].sum()      # else the C_run check below proves nothing
     for ck in cks:
         rows = np.vstack(log[:ck["observed_batches"]])
         one = (rows == rows[0]).all(axis=0) & ~ck["held_cols"]
         assert np.array_equal(ck["c_run"], one) and np.array_equal(ck["first"][one], rows[0][one])
+        assert np.allclose(ck["mean"], rows.mean(0), rtol=1e-4, atol=1e-4)
+        assert np.allclose(ck["var"], rows.var(0), rtol=1e-2, atol=1e-3)
     assert [ck["observed_batches"] for ck in cks] == sorted({ck["observed_batches"] for ck in cks})
-    assert cks[0]["c_run"].sum() >= cks[-1]["c_run"].sum()
+    short = fn(views(w), [w], fixed=FIXED, seed=1, rollouts=2, hp=TINY, checkpoints=2)
+    assert same(short[0]["net"], cks[0]["net"]) and same(short[1]["net"], cks[1]["net"])
 
 
 @pytest.mark.parametrize("impl", ["single", "sb3"])
@@ -326,21 +373,41 @@ def test_no_evaluation_updates_the_normaliser(impl):
     before = copy.deepcopy(ck)
     out = X.evaluate(ck, world(), seeds=[0, 1])
     assert len(out) == 2 and same(ck, before)
+    # The policy's own state too: its checkpoint, any attribute it might keep, and its weights, before and
+    # after ten days of play (test-engineer T3.4 r1 B4; their check, widened to every attribute).
+    pol = P.Policy(ck)
+
+    def state(p):
+        return {k: copy.deepcopy(v) for k, v in vars(p).items() if k != "net"} | {"net": copy.deepcopy(p.net.state_dict())}
+
+    start = state(pol)
+    view = storegym.ArmView(storegym.StoreEnv(world=world()))
+    obs, _ = view.reset(seed=0)
+    for _ in range(10):
+        obs, *_ = view.step(pol.act(obs))
+    assert same(state(pol), start)
 
 
 # ------------------------------------------------------------------ rewards, actions and the library glue
-def test_sku_rewards_sum_to_the_store_reward():
-    """env_spec 7 at the defaults (d = 0, pi_L = 0, v_T = 1): each SKU's share rebuilt from the next
-    observation sums to the view's reward on every day, at lead times 1 to 4 (orders seen in on_hand or in
-    pipeline) and with random prices and orders."""
+def test_sku_rewards_are_each_skus_own_terms():
+    """env_spec 7 at the defaults (d = 0, pi_L = 0, v_T = 1): each SKU's share, rebuilt from the next
+    observation, equals that SKU's own terms in the simulator's record (revenue - cogs - spoilage - disposal -
+    holding - order fee) on every day, so it also sums to the view's reward. A split that keeps the sum but
+    moves a term between SKUs fails (test-engineer T3.4 r1 M1). Lead times 1 to 4 (orders seen in on_hand
+    or in pipeline), random prices and orders; a wrong total is refused."""
     w = K.make_world(n=5, t=20)
-    view = storegym.ArmView(storegym.StoreEnv(world=w), train=True)
+    env = storegym.StoreEnv(world=w)
+    view = storegym.ArmView(env, train=True)
     obs, _ = view.reset(seed=4)
-    act = K.random_policy(7, q_max=6)
+    act, rows = K.random_policy(7, q_max=6), []
     for t in range(20):
         nxt, r, _, _, _ = view.step(act(obs, t))
-        assert np.isclose(P.sku_rewards(obs, nxt, r).sum(), r, rtol=1e-9, atol=1e-9)
+        rows.append(P.sku_rewards(obs, nxt, r))
+        assert np.isclose(rows[-1].sum(), r, rtol=1e-9, atol=1e-9)
         obs = nxt
+    rec = env.episode_record()
+    own = rec["revenue"] - rec["cogs"] - rec["spoilage_cost"] - rec["disposal_cost"] - rec["holding_cost"] - rec["order_cost"]
+    assert np.allclose(np.array(rows), own, rtol=1e-9, atol=1e-9)
     with pytest.raises(ValueError, match="sum"):
         P.sku_rewards(obs, nxt, r + 1.0)
 
@@ -626,6 +693,38 @@ def test_the_decoder_change_leaves_every_action_unchanged_while_the_pipeline_is_
     assert seen == 20 * rw["T"]
 
 
+def test_the_network_does_not_read_stock_on_order_and_the_decoder_does():
+    """D-0258's split (test-engineer T3.4 r1 M2, written for the decoder before D-0258 and turned round for
+    it; their check). With the pipeline full and emptied, the network's input is the same, while the order
+    differs: the policy is set to the top level, so its order fills the room under capacity, which stock on
+    order shrinks."""
+    ck = copy.deepcopy(trained_checkpoint()[-1])
+    ck["net"]["pi_out.bias"][P.PRICES + ck["levels"]] = 1e3       # always the top order level
+    full = moved_obs()
+    bare = {**full, "pipeline": np.zeros_like(full["pipeline"])}
+    assert np.array_equal(P.encode(full, ck)[0], P.encode(bare, ck)[0])
+    pol = P.Policy(ck)
+    a, b = pol.act(full), pol.act(bare)
+    assert np.array_equal(a["price"], b["price"]) and (a["order"] <= b["order"]).all() and (a["order"] < b["order"]).any()
+
+
+def test_each_features_declared_sources_are_the_fields_it_reads():
+    """The held set (4.3) and describe()'s stock-on-order record are computed from each feature's declared
+    sources, so a feature that reads a field it does not declare would put an unheld pipeline into the
+    network unseen (test-engineer T3.4 r1 M2; their check, made an equality). list_price may be read only
+    for the number of SKUs."""
+    class Spy(dict):
+        def __getitem__(self, k):
+            self.seen.add(k)
+            return dict.__getitem__(self, k)
+
+    for f in P.FEATURES:
+        o = Spy(obs_of(world()))
+        o.seen = set()
+        f.value(o)
+        assert set(f.sources) <= o.seen and o.seen - set(f.sources) <= {"list_price"}, f.name
+
+
 def test_the_decoder_counts_stock_on_order_at_a_longer_lead_time():
     """Not vacuous: with true lead time 2 the pipeline holds yesterday's order, and the new rule orders less
     than the old one on some day, because it counts that stock; describe() says what the decoder reads."""
@@ -653,3 +752,99 @@ def test_sb3s_own_training_diagnostics_are_kept():
                 on_update=lambda k, s: log.append((k, s)))
     assert [k for k, _ in log] == [1, 2, 3]
     assert all({"approx_kl", "clip_fraction", "entropy_loss", "explained_variance"} <= set(s) for _, s in log)
+
+
+
+# ------------------------------------------------------------------ the shared adapter, the learner, the anchor
+class Recorded:
+    """An arm view that keeps, for the test, every episode seed it is given and each episode's record at
+    truncation (before the adapter resets the store)."""
+
+    def __init__(self, w):
+        self.env = storegym.StoreEnv(world=w)
+        self.view = storegym.ArmView(self.env, train=True)
+        self.action_space, self.seeds, self.records, self.last = self.view.action_space, [], [], None
+
+    def reset(self, *, seed=None, options=None):
+        self.seeds.append(seed)
+        return self.view.reset(seed=seed, options=options)
+
+    def step(self, action):
+        out = self.view.step(action)
+        self.last = out[0]
+        if out[3]:
+            self.records.append(self.env.episode_record())
+        return out
+
+
+def test_the_adapter_routes_rewards_actions_terminals_and_seeds():
+    """train.SkuVec, the part both learners share and the cross-check cannot see (test-engineer T3.4 r1 M1;
+    their check, rewritten). Over one 10-day episode of two stores: each SKU's reward is its own terms in its
+    store's record, over its own list_price x capacity; each store's applied prices and requested orders are
+    the decoded actions of its own rows; each terminal observation is the store's last observation as the
+    normaliser encodes it, not the next episode's first; and every training episode seed is at least 2^32,
+    so none can be an evaluation seed (crosscheck.EVAL_SEEDS, 5000 to 5019, or any other below 2^32)."""
+    w = world()
+    stores = [Recorded(w) for _ in range(2)]
+    vec = P.SkuVec(stores, [w], FIXED, 0, TINY)
+    vec.reset()
+    first, rng, rewards, wanted = [dict(o) for o in vec.obs], np.random.default_rng(0), [], []
+    for _ in range(w["T"]):
+        a = np.stack([rng.integers(0, P.PRICES, 6), rng.integers(0, TINY["levels"] + 1, 6)], axis=1)
+        wanted.append([P.decode(a.reshape(2, 3, 2)[j], vec.obs[j], vec.q_max, TINY["levels"]) for j in range(2)])
+        _, r, done, terminal = vec.step(a)
+        rewards.append(r.reshape(2, 3))
+    assert done.all() and sorted(terminal) == list(range(6))
+    for j, store in enumerate(stores):
+        rec = store.records[0]
+        own = rec["revenue"] - rec["cogs"] - rec["spoilage_cost"] - rec["disposal_cost"] - rec["holding_cost"] - rec["order_cost"]
+        assert np.allclose(np.array(rewards)[:, j], own / (first[j]["list_price"] * first[j]["capacity"]), atol=1e-6)
+        assert np.array_equal(rec["order_requested"], [x[j]["order"] for x in wanted])
+        assert np.array_equal(rec["price_index"], [x[j]["price"] for x in wanted])
+    last = np.vstack([P.normalise(P.features(store.last), vec.enc.state()) for store in stores]).astype(np.float32)
+    assert np.array_equal(np.stack([terminal[i] for i in range(6)]), last)
+    seeds = [x for store in stores for x in store.seeds]
+    assert len(seeds) == 4 and min(seeds) >= 2**32 and not set(seeds) & set(X.EVAL_SEEDS)
+
+
+def test_one_update_equals_sb3s_own_update():
+    """The learner against the library's own code (test-engineer T3.4 r1 M3; their check). Same starting
+    weights, same rollout, one minibatch per epoch, so no permutation can differ: ten epochs of train.update
+    and of SB3's PPO.train() end on the same weights, within float error, while the weights move far more
+    than that. The entropy term (ent_coef 0.05), the surrogate clip (clip fraction above 0) and the
+    gradient-norm clip (max_grad_norm 0.05) are all active, so a fault in any of them shows."""
+    from stable_baselines3.common.logger import configure
+    w = world()
+    hp = dict(TINY, n_minibatches=1, n_epochs=10, lr=3e-3, ent_coef=0.05, max_grad_norm=0.05)
+    m = S.model_for(views(w), [w], fixed=FIXED, seed=0, hp=hp)
+    m.set_logger(configure(None, []))
+    vec = P.SkuVec(views(w), [w], FIXED, 0, hp)
+    z = vec.reset()
+    net = P.ActorCritic(vec.d, hp["levels"])
+    net.load_state_dict(S.export(m.policy))
+    opt = torch.optim.Adam(net.parameters(), lr=hp["lr"], eps=hp["adam_eps"])
+    roll = P.collect(vec, net, z, np.ones(vec.n, dtype=np.float32), hp)
+    buf = m.rollout_buffer
+    buf.reset()
+    for t in range(hp["n_steps"]):
+        buf.add(roll["obs"][t], roll["actions"][t], roll["rewards"][t], roll["starts"][t],
+                torch.tensor(roll["values"][t]), torch.tensor(roll["logp"][t]))
+    buf.compute_returns_and_advantage(torch.tensor(roll["last_values"]), roll["dones"])
+    start = {k: v.clone() for k, v in net.state_dict().items()}
+    stats = P.update(net, opt, roll, hp, np.random.default_rng(0))
+    m._current_progress_remaining = 1.0
+    m.train()
+    theirs, ours = S.export(m.policy), net.state_dict()
+    gap = max(float((ours[k] - theirs[k]).abs().max()) for k in ours)
+    step = max(float((ours[k] - start[k]).abs().max()) for k in ours)
+    assert stats["clipfrac"] > 0 and gap < 1e-4 and step > 1e-2, (gap, step, stats["clipfrac"])
+
+
+def test_the_naive_anchor_is_the_runners_naive_arm():
+    """crosscheck.naive_profit, which sets the NS scale, plays protocol 4.5's naive exactly as T2.8's tested
+    arm does through experiments/evaluate.py (test-engineer T3.4 r1 M3; their check), on two of the
+    cross-check's own evaluation seeds."""
+    from experiments import evaluate as ev
+    w = X.reduced_world()
+    for seed in (5000, 5007):
+        assert X.naive_profit(w, seed) == ev.play("naive", w, seed, kind="dev", run_id="R", campaign=None)["summary"]["profit"]
