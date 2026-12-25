@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a73dded850820e108/experiments/tests/breaks_t34.py", line 241, in <module>
+    main()
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a73dded850820e108/experiments/tests/breaks_t34.py", line 208, in main
+    if len(set(ids)) != len(ids) or set(SURVIVES) - set(ids) or MISSED_AT_REVIEW - set(ids):
+                                                                ~~~~~~~~~~~~~~~~~^~~~~~~~~~
+TypeError: unsupported operand type(s) for -: 'dict' and 'set'

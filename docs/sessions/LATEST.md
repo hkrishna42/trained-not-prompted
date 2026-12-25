@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T03:15:27Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/94 done. Ledger: 2198 events.
+== LAB BRIEF 2026-12-25T03:21:12Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/94 done. Ledger: 2209 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -18,18 +18,18 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T03:15:26Z by lead):
-  T3.4 round 2: prof-rl passed; test-engineer says revise on tests only (docs/reviews/task-T3.4__test-engineer__r2.md). 19 of 24 new breakages pass test_ppo.py, three of them in the returns and advantages that the acceptance names. rl-engineer is adding the reviewer's ready checks without changing experiments/ppo (tree 3a0a137), so prof-rl's pass and the cross-check stand.
-  NEXT: On rl-engineer's report: check that experiments/ppo is unchanged, trial merge, merge, cited test run from main, then round 3 with the same test-engineer (acfa4099e7ed5064a) on its own conditions. T4.2a waits on test-engineer's round 2. T3.1, T3.2 and T3.3 are with their authors.
-  RISKS: Any review with new breakages finds new gaps; round 3 is asked only whether round 2's conditions are met.
+Last handover (2026-12-25T03:21:11Z by lead):
+  T3.1's author has closed prof-or's M1 and M2 on the unmerged branch (39716c7; D-0273; R-20261225-030856-0454d8, R-20261225-031607-952f3a, R-20261225-031614-b7a6d6: 149 passed). prof-or is asked for a short ruling by ledger note. T3.4 is with rl-engineer (tests only), T4.2a with test-engineer, T3.2 and T3.3 with their authors.
+  NEXT: On prof-or's ruling: pass any wording to T3.1's author, then hold the branch until G1. On T3.4: check experiments/ppo is unchanged (tree 3a0a137), trial merge, merge, cited test run, round 3 with acfa4099e7ed5064a. On T4.2a: if test-engineer passes, llm-engineer closes T4.2a and T4.2.
+  RISKS: As in the previous handover.
 Reviews not yet passed:
+  task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
+  task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
-  task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
-  task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
   task:T3.4 test-engineer: revise (docs/reviews/task-T3.4__test-engineer__r2.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
