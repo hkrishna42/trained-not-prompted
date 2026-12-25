@@ -33,9 +33,11 @@ Writes under $HARNESS_RUN_DIR (it refuses to run without one):
 """
 import argparse
 import json
+import multiprocessing
 import os
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 import numpy as np
@@ -637,6 +639,30 @@ def sec_route3(out):
             "route3_pass": bool(all(r["programme_bound"] >= r["exact"] for r in rows))}
 
 
+LEVELS = (0, 2, 4, 6)  # the lead-time levels d_L of lead_time, grid and naive_all
+WORKERS = 1            # --workers: levels played in that many processes; the rows are the serial ones (tested)
+
+
+def levels_map(fn, levels, name, world_fn=None):
+    """{d_L: fn(world_fn, d_L)} for every level, in up to WORKERS spawned processes (the levels share
+    nothing; each is seeded and HiGHS stops at a node limit, so the output does not depend on the order).
+    Each level's output is written to the run folder as it ends, levels/<name>_d_L_<d>.json, so a run
+    stopped early keeps the levels it finished."""
+    world_fn = world_fn or full_size_world
+    run_dir = os.environ.get("HARNESS_RUN_DIR")
+
+    def keep(d, res):
+        if run_dir:
+            (Path(run_dir) / "levels").mkdir(exist_ok=True)
+            (Path(run_dir) / "levels" / f"{name}_d_L_{d}.json").write_text(json.dumps(res, default=float) + "\n")
+        return res
+    if WORKERS <= 1 or len(levels) <= 1:
+        return {d: keep(d, fn(world_fn, d)) for d in levels}
+    with ProcessPoolExecutor(min(WORKERS, len(levels)), mp_context=multiprocessing.get_context("spawn")) as ex:
+        futures = {ex.submit(fn, world_fn, d): d for d in levels}
+        return {futures[f]: keep(futures[f], f.result()) for f in as_completed(futures)}
+
+
 NEW_DAYS = (0.5, 1, 1.5)                                    # (B) of D-0288
 EXT_DAYS, EXT_Z, EXT_G = (0, 42, 56), (-3, -2.5, 2.5, 3), (3,)  # the one declared extension (2427 3c)
 
@@ -662,33 +688,40 @@ def _is_extension(method):
     return False
 
 
-def sec_grid(out):
+def _grid_level(world_fn, d_l):
+    """grid's rows at one level: every restricted SKU at seed 0's morning (a top-level function, so that
+    levels_map can play it in another process)."""
+    var = grid_variants()
+    world = world_fn("free", ("d_L", d_l) if d_l else None)
+    env = K.env_for(world)
+    obs, _ = env.reset(seed=0)
+    rows = []
+    for i, sku in enumerate(refmodel.skus(obs, env.privileged("model"), q_max=world["q_max"])):
+        ch = {"full": refdp.choose(sku, (i, 0), **var["full"])}
+        if ch["full"].method == "exact":
+            continue
+        ch.update({k: refdp.choose(sku, (i, 0), **v) for k, v in var.items() if k != "full"})
+        u = np.random.default_rng([refdp.DRAWS, i, 1]).random((400, sku.T))
+        v = {k: refdp.simulate(sku, refdp._actor(c), u)[0] for k, c in ch.items()}
+        row = {"d_L": d_l, "sku": i, "S": sku.S, **{f"method_{k}": c.method for k, c in ch.items()}}
+        for name, (a, b) in {"A": ("full", "without_A"), "B": ("full", "without_B"),
+                             "extension": ("extended", "full")}.items():
+            d = v[a] - v[b]
+            row[f"gain_{name}"], row[f"se_{name}"] = float(d.mean()), float(d.std(ddof=1) / np.sqrt(len(d)))
+        rows.append(row)
+    return rows
+
+
+def sec_grid(out, levels=LEVELS, world_fn=None):
     """D-0288 (event 2427 3c): for every SKU the budget restricts, at seed 0's morning at d_L = 0, +2, +4,
     +6, the planner's choice beside its choice without the age-aware family (A), without the points
     below 2 days (B), and with the declared extension, each pair on the same 400 fresh model paths.
     The rule: an addition stays if its summed gain exceeds 1.96 standard errors at one level or more;
     if the extension gains so, its winning points are added once."""
-    var = grid_variants()
     top, low = max(refdp.CANDIDATE_DAYS), min(refdp.CANDIDATE_DAYS)
-    m = {}
-    for d_l in (0, 2, 4, 6):
-        world = full_size_world("free", ("d_L", d_l) if d_l else None)
-        env = K.env_for(world)
-        obs, _ = env.reset(seed=0)
-        rows = []
-        for i, sku in enumerate(refmodel.skus(obs, env.privileged("model"), q_max=world["q_max"])):
-            ch = {"full": refdp.choose(sku, (i, 0), **var["full"])}
-            if ch["full"].method == "exact":
-                continue
-            ch.update({k: refdp.choose(sku, (i, 0), **v) for k, v in var.items() if k != "full"})
-            u = np.random.default_rng([refdp.DRAWS, i, 1]).random((400, sku.T))
-            v = {k: refdp.simulate(sku, refdp._actor(c), u)[0] for k, c in ch.items()}
-            row = {"d_L": d_l, "sku": i, "S": sku.S, **{f"method_{k}": c.method for k, c in ch.items()}}
-            for name, (a, b) in {"A": ("full", "without_A"), "B": ("full", "without_B"),
-                                 "extension": ("extended", "full")}.items():
-                d = v[a] - v[b]
-                row[f"gain_{name}"], row[f"se_{name}"] = float(d.mean()), float(d.std(ddof=1) / np.sqrt(len(d)))
-            rows.append(row)
+    m, res = {}, levels_map(_grid_level, levels, "grid", world_fn)
+    for d_l in levels:
+        rows = res[d_l]
         out.extend({"section": "grid", **r} for r in rows)
         lvl = {"restricted": len(rows),
                "edge_winners": {f"{fam}_{edge}": int(sum(r["method_full"] == f"{fam}-{d}" for r in rows))
@@ -705,9 +738,9 @@ def sec_grid(out):
                                              != r[{"A": "method_without_A", "B": "method_without_B",
                                                    "extension": "method_full"}[name]] for r in rows))
         m[f"d_L_plus_{d_l}"] = lvl
-    levels = [v for k, v in m.items() if k.startswith("d_L")]
-    m["rule"] = {name: bool(any(v[f"gain_{name}_beyond_1_96_se"] for v in levels)) for name in ("A", "B", "extension")}
-    m["rule"]["extension_points_won"] = sorted({w for v in levels for w in v["extension_winners"]})
+    lv = [v for k, v in m.items() if k.startswith("d_L")]
+    m["rule"] = {name: bool(any(v[f"gain_{name}_beyond_1_96_se"] for v in lv)) for name in ("A", "B", "extension")}
+    m["rule"]["extension_points_won"] = sorted({w for v in lv for w in v["extension_winners"]})
     return {"grid": m}
 
 
@@ -715,10 +748,33 @@ NAIVE_SEEDS = (0, 1, 2, 3)  # mornings of the oracle-against-naive check (prof-o
 NAIVE_PATHS = 2000          # fresh model paths on which the oracle's plan and naive are paired in that check
 
 
-LEVELS = (0, 2, 4, 6)  # the lead-time levels d_L of lead_time, grid and naive_all
+def _naive_level(world_fn, d_l):
+    """naive_all at one level: for each seed, (seed, the morning's stated D, the rows of the SKUs not
+    planned exactly)."""
+    world = world_fn("free", ("d_L", d_l) if d_l else None)
+    res = []
+    for seed in NAIVE_SEEDS:
+        env = K.env_for(world)
+        obs, _ = env.reset(seed=seed)
+        D, rows = 0.0, []
+        for i, sku in enumerate(refmodel.skus(obs, env.privileged("model"), q_max=world["q_max"])):
+            c = refdp.choose(sku, (i, 0))
+            u = np.random.default_rng([refdp.DRAWS, i, 2, seed]).random((NAIVE_PATHS, sku.T))
+            nv = naive_paths(sku, u)
+            D += c.value - float(nv.mean())
+            if c.method == "exact":
+                continue
+            v, miss = refdp.simulate(sku, refdp._actor(c), u)
+            d = v - nv
+            se = float(d.std(ddof=1) / np.sqrt(len(d)))
+            rows.append({"d_L": d_l, "seed": seed, "sku": i, "method": c.method, "S": sku.S, "L": sku.L,
+                         "oracle": float(v.mean()), "naive": float(nv.mean()), "oracle_minus_naive": float(d.mean()),
+                         "se": se, "misses": miss, "naive_ahead_beyond_1_96_se": bool(d.mean() + 1.96 * se < 0)})
+        res.append((seed, D, rows))
+    return res
 
 
-def sec_naive_all(out, levels=LEVELS):
+def sec_naive_all(out, levels=LEVELS, world_fn=None):
     """D-0288 (event 2427 3d; prof-rl r1): at each level and from the store's own morning of each of
     seeds 0 to 3, every SKU the oracle does not plan exactly, with the plan it plays there (choose with
     the oracle's key) and protocol 4.5's naive on the same NAIVE_PATHS fresh model paths (refdp.simulate
@@ -726,26 +782,9 @@ def sec_naive_all(out, levels=LEVELS):
     where naive is ahead, of naive minus the oracle; it is given over that morning's stated D (every
     SKU's stated value minus naive's mean on the same kind of paths), and for the SKUs where naive is
     ahead beyond 1.96 standard errors."""
-    m = {}
+    m, res = {}, levels_map(_naive_level, levels, "naive_all", world_fn)
     for d_l in levels:
-        world = full_size_world("free", ("d_L", d_l) if d_l else None)
-        for seed in NAIVE_SEEDS:
-            env = K.env_for(world)
-            obs, _ = env.reset(seed=seed)
-            D, rows = 0.0, []
-            for i, sku in enumerate(refmodel.skus(obs, env.privileged("model"), q_max=world["q_max"])):
-                c = refdp.choose(sku, (i, 0))
-                u = np.random.default_rng([refdp.DRAWS, i, 2, seed]).random((NAIVE_PATHS, sku.T))
-                nv = naive_paths(sku, u)
-                D += c.value - float(nv.mean())
-                if c.method == "exact":
-                    continue
-                v, miss = refdp.simulate(sku, refdp._actor(c), u)
-                d = v - nv
-                se = float(d.std(ddof=1) / np.sqrt(len(d)))
-                rows.append({"d_L": d_l, "seed": seed, "sku": i, "method": c.method, "S": sku.S, "L": sku.L,
-                             "oracle": float(v.mean()), "naive": float(nv.mean()), "oracle_minus_naive": float(d.mean()),
-                             "se": se, "misses": miss, "naive_ahead_beyond_1_96_se": bool(d.mean() + 1.96 * se < 0)})
+        for seed, D, rows in res[d_l]:
             out.extend({"section": "naive_all", **r} for r in rows)
             short = sum(-r["oracle_minus_naive"] for r in rows if r["oracle_minus_naive"] < 0)
             short_se = sum(-r["oracle_minus_naive"] for r in rows if r["naive_ahead_beyond_1_96_se"])
@@ -758,7 +797,12 @@ def sec_naive_all(out, levels=LEVELS):
     return {"naive_all": m}
 
 
-def sec_lead_time(out):
+def _lead_level(world_fn, d_l):
+    """lead_time's slow part at one level: the oracle, naive and hindsight at seed 0."""
+    return episode_rows(world_fn("free", ("d_L", d_l) if d_l else None), 0, {})
+
+
+def sec_lead_time(out, levels=LEVELS, world_fn=None):
     """The lead-time family (protocol 8.1) on the full-size world, seed 0, with nominal as the reference:
     the oracle, naive and hindsight SKU by SKU at d_L = 0, +2, +4, +6; by branch, D, the share of the
     naive-to-bound gap closed and the price response (protocol 8.9, T6.4); hindsight's methods, statuses
@@ -767,9 +811,9 @@ def sec_lead_time(out):
     value of perfect information: it caps the oracle's shortfall in expectation, it does not estimate
     it. Naive against the oracle on every SKU not planned exactly is section naive_all. Descriptive."""
     m, base, level_rows = {}, None, {}
-    for d_l in LEVELS:
-        world = full_size_world("free", ("d_L", d_l) if d_l else None)
-        rows, tot = episode_rows(world, 0, {})
+    res = levels_map(_lead_level, levels, "lead_time", world_fn)
+    for d_l in levels:                                  # in order, so d_L = 0 sets the nominal price base
+        rows, tot = res[d_l]
         level_rows[d_l] = rows
         out.extend({"section": "lead_time", "d_L": d_l, **row} for row in rows)
         by = branch_summary(rows)
@@ -819,7 +863,10 @@ def main(argv=None):
                                                      "quality", "full_size", "lead_time", "branches", "route3",
                                                      "grid", "naive_all"])
     p.add_argument("--levels", nargs="+", type=int, default=list(LEVELS), help="naive_all's d_L levels (to time one)")
+    p.add_argument("--workers", type=int, default=1, help="processes for the levels of lead_time, grid and naive_all")
     a = p.parse_args(argv)
+    global WORKERS
+    WORKERS = a.workers
     run_dir = os.environ.get("HARNESS_RUN_DIR")
     if not run_dir:
         sys.exit("HARNESS_RUN_DIR is unset: run under ./h run exec (lab-runs)")
