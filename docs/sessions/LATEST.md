@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T07:28:28Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 37/96 done. Ledger: 2375 events.
+== LAB BRIEF 2026-12-25T09:56:50Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 37/96 done. Ledger: 2383 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,17 +17,17 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T07:28:27Z by lead):
-  T4.2b passed both reviews (integrity-auditor r2, test-engineer r2); llm-engineer closes it. The reviewers' minors are task T4.2c, to be done with the next change to evaluate.py. Answers to test-engineer's questions are noted under T3.7; the conditions before evaluate.py is frozen are listed under T4.4.
-  NEXT: Check that T4.2b is done. Do not start T4.2c before T3.1's merge or T2.8's change to evaluate.py. On reports: T3.3 (a2c08ccf11af5b1d1; its lead-time check R-20261225-045705-554870 has been computing for 2.5 hours and is alive), T3.2 (a9de005226e6b6038; then new cases from prof-or, D-0278). T3.1 is on hold until G1; T0.9 waits for Hari's choice.
-  RISKS: A program other than evaluate.py can still open the test-world seal (Q-035); T2.6 stops until it is answered.
+Last handover (2026-12-25T09:56:49Z by lead):
+  T3.2's author finished the one round D-0278 allows (D-0284): arm final at 0481128 on worktree-agent-a9de005226e6b6038, unmerged, sha256 c124b746acef7d86854b2dc96b41f9ae7ac1561107b9d542794f139934ad4711, which I recomputed and found in the ledger (event 2382). All figures for it are scratch and in-sample. prof-or (a852cefba7b146766) is asked for new cases by ledger note, before seeing its results.
+  NEXT: When prof-or's note is in: send the cases to the author (a9de005226e6b6038), who adds them unchanged and commits the expectations; then a trial merge with every experiments/tests and tests/runner test (the branch predates T4.2b's evaluate.py), the merge without squashing (pto_check.py reads 9404a8c and 3281094), the cited runs by run-operator, and round 2 with prof-or. T3.3 (a2c08ccf11af5b1d1) is 
+  RISKS: pto is untested against main's evaluate.py. Its author expects a miss if the new cases go to dispersion 0.25 (D-0284); a miss is stated as a limit, with no third round. Q-035 is open.
 Reviews not yet passed:
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
   task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
