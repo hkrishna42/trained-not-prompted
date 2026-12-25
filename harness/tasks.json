@@ -1309,6 +1309,20 @@
     "integrity-auditor"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T4.2c",
+   "phase": "4",
+   "title": "The last small gaps in evaluate.py's run check, before it is frozen",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.2b"
+   ],
+   "accept": "(1) A run's own folder means the results folder of the lab whose ledger is read, not any folder of that name (integrity-auditor, T4.2b r2, first finding), with a test. (2) Tests that turn red on each breakage that survived test-engineer's T4.2b r2: the episode's process no longer compares the arm (X23) or the campaign (X22), it refuses every shift episode (X21), the runner no longer follows links (X18). (3) The list of what is still possible names --episode started by hand on train and dev worlds. (4) A registered run shows the tests passing, and it is merged before T4.4 freezes evaluate.py.",
+   "review": [
+    "test-engineer"
+   ],
+   "gate": "G4"
   }
  ]
 }
