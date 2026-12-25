@@ -1,33 +1,33 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T04:45:04Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 35/95 done. Ledger: 2299 events.
+== LAB BRIEF 2026-12-25T04:45:35Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 36/95 done. Ledger: 2304 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
   T3.2 [review] baseline-engineer: Predict-then-optimise baseline
   T3.3 [review] baseline-engineer: Reference bounds for normalising scores
-  T4.2 [review] llm-engineer: The prompted agent
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T0.9 [review] hari: Decide what the run record's python field records
+  T4.2b [in_progress] llm-engineer: The runner refuses a run whose kind, worlds or campaign differ from the ledger, for every arm
 Ready to start (dependencies met):
+  T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-  T4.2b llm-engineer       The runner refuses a run whose kind, worlds or campaign differ from the ledger, for every arm
-Last handover (2026-12-25T04:45:03Z by lead):
-  T4.2a passed both reviews (integrity-auditor r3, test-engineer r2). llm-engineer closes T4.2a and T4.2, then starts T4.2b, a small new task: evaluate.py compares kind, worlds and campaign with the ledger for every arm, and checks storegym in the process that plays. The lead first gave it the ID T2.6a, which is another task; corrected by message.
-  NEXT: Check that T4.2a and T4.2 are done and that nobody started T2.6a. On llm-engineer's T4.2b report: read, trial merge with the full suite, merge, cited runs, both reviewers. T3.2 and T3.3 are with their authors; T3.1 is on hold until G1; T0.9 waits for Hari's choice.
-  RISKS: Until T4.2b is merged a command could open the test-world seal unseen by C14; no test world exists.
+Last handover (2026-12-25T04:45:35Z by lead):
+  T4.2a is done (integrity-auditor r3, test-engineer r2; code on main at 81b2bfe, five cited runs from df435a5). llm-engineer (a2354d7b1c5d16ab6) is closing T4.2 and then starts T4.2b, which closes the test-world seal gap in evaluate.py for every arm. T2.6a is a different task and was not started.
+  NEXT: Check that T4.2 is done. On llm-engineer's T4.2b report: read the change, trial merge with the full suite, merge, cited runs, both reviewers. T3.2 (a9de005226e6b6038) and T3.3 (a2c08ccf11af5b1d1) are with their authors; T3.1 is on hold until G1; T0.9 waits for Hari's choice.
+  RISKS: Until T4.2b is merged a command could open the test-world seal unseen by C14; no test world exists. The run folders of T3.2 and T3.3 stay uncommitted until those runs have ended.
 Reviews not yet passed:
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
