@@ -1,0 +1,40 @@
+case 1 (7, 4, 0.24, 1, 0.35, 1, 8, False): optimum 0.0000 a day, 0.0 orders; before: ratio nan, gap +0.0000 (se 0.0000), 0.0 orders, 2 s; B1 only: ratio nan, gap +0.0000 (se 0.0000), 0.0 orders, 3 s; after: ratio nan, gap +0.0000 (se 0.0000), 0.0 orders, 7 s
+case 2 (7, 4, 0.28, 1, 0.35, 1, 8, True): optimum 0.0000 a day, 0.0 orders; before: ratio nan, gap +0.0000 (se 0.0000), 0.0 orders, 2 s; B1 only: ratio nan, gap +0.0000 (se 0.0000), 0.0 orders, 3 s; after: ratio nan, gap +0.0000 (se 0.0000), 0.0 orders, 7 s
+case 3 (7, 4, 0.36, 1, 0.35, 1, 8, False): optimum 0.0703 a day, 9.5 orders; before: ratio 0.0000, gap -0.0703 (se 0.0031), 0.0 orders, 2 s; B1 only: ratio 0.3503, gap -0.0457 (se 0.0107), 4.4 orders, 8 s; after: ratio 0.8112, gap -0.0133 (se 0.0038), 7.7 orders, 63 s
+case 4 (20, 4, 0.1, 1, 0.35, 1, 8, True): optimum 0.0240 a day, 3.6 orders; before: ratio 0.0000, gap -0.0240 (se 0.0017), 0.0 orders, 3 s; B1 only: ratio 0.4597, gap -0.0130 (se 0.0041), 2.1 orders, 25 s; after: ratio 0.5130, gap -0.0117 (se 0.0028), 3.0 orders, 198 s
+case 5 (5, 4, 0.4, 1, 0.45, 1, 8, False): optimum 0.0015 a day, 12.8 orders; before: ratio 0.0000, gap -0.0015 (se 0.0056), 0.0 orders, 2 s; B1 only: ratio 0.0000, gap -0.0015 (se 0.0056), 0.0 orders, 3 s; after: ratio 0.0000, gap -0.0015 (se 0.0056), 0.0 orders, 6 s
+case 6 (5, 4, 2.0, 1, 0.45, 1, 16, True): optimum 2.8883 a day, 31.8 orders; before: ratio 0.9899, gap -0.0292 (se 0.0046), 32.8 orders, 8 s; B1 only: ratio 0.9834, gap -0.0478 (se 0.0043), 34.5 orders, 13 s; after: ratio 0.9838, gap -0.0468 (se 0.0052), 34.5 orders, 84 s
+case 7 (3, 4, 3.0, 0.5, 0.25, 1, 20, False): optimum 0.5701 a day, 22.0 orders; before: ratio 0.7355, gap -0.1508 (se 0.0056), 27.8 orders, 3 s; B1 only: ratio 0.6402, gap -0.2051 (se 0.0533), 25.3 orders, 4 s; after: ratio 0.7416, gap -0.1473 (se 0.0061), 27.7 orders, 17 s
+case 8 (3, 4, 3.0, 4, 0.25, 1, 20, True): optimum 2.3091 a day, 51.8 orders; before: ratio 0.9724, gap -0.0638 (se 0.0072), 54.5 orders, 4 s; B1 only: ratio 0.9723, gap -0.0640 (se 0.0071), 55.2 orders, 5 s; after: ratio 0.9703, gap -0.0686 (se 0.0038), 54.3 orders, 24 s
+case 9 (0, 12, 0.2, 1, 0.25, 1, 24, False): optimum 0.1824 a day, 1.0 orders; before: ratio 0.9976, gap -0.0004 (se 0.0003), 0.9 orders, 4 s; B1 only: ratio 0.9971, gap -0.0005 (se 0.0003), 0.9 orders, 6 s; after: ratio 0.9996, gap -0.0001 (se 0.0002), 0.9 orders, 39 s
+case 10 (0, 12, 2.0, 1, 0.25, 1, 48, True): optimum 2.1149 a day, 5.2 orders; before: ratio 0.9993, gap -0.0015 (se 0.0007), 5.6 orders, 8 s; B1 only: ratio 1.0002, gap +0.0004 (se 0.0003), 5.2 orders, 13 s; after: ratio 0.9997, gap -0.0006 (se 0.0004), 5.3 orders, 109 s
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a9de005226e6b6038/experiments/pto_check.py", line 434, in <module>
+    main()
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a9de005226e6b6038/experiments/pto_check.py", line 422, in main
+    done[name] = {"cases": lambda: sec_cases(out, arms, DEV if a.dev_cases else CASES),
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a9de005226e6b6038/experiments/pto_check.py", line 422, in <lambda>
+    done[name] = {"cases": lambda: sec_cases(out, arms, DEV if a.dev_cases else CASES),
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a9de005226e6b6038/experiments/pto_check.py", line 186, in sec_cases
+    row = rows[name] = compare(case, arms)
+                       ^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a9de005226e6b6038/experiments/pto_check.py", line 169, in compare
+    best, orders = window(sku, act, u)
+                   ^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a9de005226e6b6038/experiments/pto_check.py", line 151, in window
+    late = refdp.simulate(replace(sku, T=TO), counted, u)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a9de005226e6b6038/experiments/refdp.py", line 479, in simulate
+    j, q, miss = act(t, X)
+                 ^^^^^^^^^
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a9de005226e6b6038/experiments/pto_check.py", line 148, in counted
+    j, q, miss = act(t, X)
+                 ^^^^^^^^^
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a9de005226e6b6038/experiments/pto_check.py", line 161, in act
+    return np.array([x[0] for x in a]), np.array([x[1] for x in a]), 0
+                     ~^^^
+TypeError: 'NoneType' object is not subscriptable
