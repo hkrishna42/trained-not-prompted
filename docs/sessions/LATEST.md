@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T03:43:50Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 34/94 done. Ledger: 2247 events.
+== LAB BRIEF 2026-12-25T03:44:10Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 34/94 done. Ledger: 2248 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,17 +17,17 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T03:43:49Z by rl-engineer):
-  T3.4 closed: ./h task done recorded (status done) after prof-rl's round 2 pass and test-engineer's round 3 pass. Round 3's minors answered on branch worktree-agent-a73dded850820e108 at 1b91801: m1, breaks_t34.py P1 P2 P3 run against the 45-test file in R-20261225-034057-7d9626 (3 of 3 caught by test_an_update_in_minibatches_equals_sb3s_own_update), cited in the response; m2, T3.4-expected.md now says the tests catch the breaks. Evidence (also in a note under T3.4): R-20261225-033328-e85815 (45 passed from main at 8518013), R-20261225-004403-5fd625 (cross-check, agree), the two passing reviews and R-20261225-034057-7d9626. experiments/ppo unchanged, tree 3a0a137.
-  NEXT: Lead: merge the two documents (T3.4-round1.md, T3.4-expected.md) from 1b91801. T3.5 starts from tree 3a0a137 with its brief's world and episode record (T3.4-round1.md, round 2 question 1) and the FIXED_G1 check against T2.6's list before attempt 0's hash.
-  RISKS: Break counts are not coverage; the cross-check's sensitivity to a learner fault is unmeasured beyond the SB3 equalities; the held set awaits T2.6's list.
+Last handover (2026-12-25T03:44:09Z by lead):
+  T3.4 is done: PPO in one file (experiments/ppo tree 3a0a137), its tests and its library cross-check, passed by prof-rl (r2) and test-engineer (r3). Its two document corrections are merged; no code changed.
+  NEXT: Leave experiments/ppo alone until T3.5, which waits on G1, T2.6, D-0269 and D-0271. On reports from T4.2a, T3.2 and T3.3: check, trial merge with the full tests, merge, cited runs, next review round. T3.1 is on hold until G1; T0.9 waits for Hari's choice.
+  RISKS: As in the previous handover.
 Reviews not yet passed:
-  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  task:T4.2a test-engineer: revise (docs/reviews/task-T4.2a__test-engineer__r1.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T4.2a test-engineer: revise (docs/reviews/task-T4.2a__test-engineer__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
