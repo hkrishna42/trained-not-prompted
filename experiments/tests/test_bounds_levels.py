@@ -37,3 +37,15 @@ def test_parallel_levels_give_the_serial_rows_and_are_kept_as_they_end(section, 
         for d in (0, 2):
             assert json.loads((tmp_path / f"w{workers}" / "levels" / f"{section}_d_L_{d}.json").read_text())
     assert json.dumps(runs[1], sort_keys=True, default=float) == json.dumps(runs[2], sort_keys=True, default=float)
+
+
+def test_lead_time_runs_on_a_level_list_without_nominal(monkeypatch):
+    """A run of one level (to size its memory) takes that level as its price base; its level is the same
+    as in a run that has nominal first, apart from the ratio to nominal."""
+    monkeypatch.setattr(B, "WORKERS", 1)
+    monkeypatch.delenv("HARNESS_RUN_DIR", raising=False)
+    one = strip(B.sec_lead_time([], levels=(2,), world_fn=small_world))["lead_time"]["d_L_plus_2"]
+    two = strip(B.sec_lead_time([], levels=(0, 2), world_fn=small_world))["lead_time"]["d_L_plus_2"]
+    for m in (one, two):
+        m.pop("mean_price_multiplier_vs_nominal")
+    assert json.dumps(one, sort_keys=True, default=float) == json.dumps(two, sort_keys=True, default=float)

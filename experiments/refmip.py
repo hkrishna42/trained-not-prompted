@@ -34,6 +34,7 @@ Three reductions change no optimum, so the bound stays a bound:
 - HiGHS stops at a node limit (deterministic), with a time limit only as a safety net; its dual bound
   is valid wherever it stops.
 """
+import itertools
 import math
 
 import numpy as np
@@ -218,6 +219,7 @@ def _stock_cohorts(g, sku, s, m, fixed_arrivals):
 
 GAP, NODES, SAFETY_SECONDS = 1e-4, 1, 600.0     # the root node with HiGHS's cuts (D-0211)
 DP_WORK = 30_000_000                             # transitions the exact deterministic DP may enumerate
+PIECE_ROWS = 1_000_000  # successor rows the exact route builds at once (D-0294: memory only, output unchanged)
 
 
 def bound(sku, D, *, gap=GAP, nodes=NODES, time_limit=SAFETY_SECONDS, dp_work=DP_WORK, exact_routes=True):
@@ -279,6 +281,15 @@ def _successors(sku, D, t, X):
     return rows, r[k] - sku.K * (q > 0), xi[k], jj[k], q
 
 
+def _pieces(sku, t, X):
+    """Contiguous slices of X's states whose successors number about PIECE_ROWS (one state at least)."""
+    per = 1 if sku.hold and not sku.saturday[t] else len(sku.allowed)
+    n = per * (refdp._qmax(sku, X, sku.cap) + 1)
+    start = (np.cumsum(n) - n) // PIECE_ROWS                            # the piece each state starts in
+    cuts = [0, *(np.flatnonzero(np.diff(start)) + 1).tolist(), len(X)]
+    return list(itertools.pairwise(cuts))
+
+
 def _exact(sku, D, dp_work):
     """The hindsight optimum itself for any SKU whose reachable states are few: exact deterministic DP
     over the true state (on hand by age, pipeline, held index), the states reachable from day 0's on
@@ -291,14 +302,20 @@ def _exact(sku, D, dp_work):
         work += per * int((refdp._qmax(sku, X, sku.cap) + 1).sum())
         if work > dp_work:
             raise refdp.TooBig(work)
-        layers.append(refdp._rows_unique(_successors(sku, D, t, X)[0]))
+        # in pieces (D-0294): the distinct rows of the pieces' distinct rows are the layer's, in hash order
+        layers.append(refdp._rows_unique(np.concatenate(
+            [refdp._rows_unique(_successors(sku, D, t, X[a:b])[0]) for a, b in _pieces(sku, t, X)])))
     V, choice = None, [None] * sku.T
     for t in range(sku.T - 1, -1, -1):
-        rows, r, src, jj, q = _successors(sku, D, t, layers[t])
-        val = r if V is None else r + V[refdp._lookup(layers[t + 1], rows)]
-        order = np.lexsort((-val, src))                                 # best action first, per state
-        first = order[np.r_[True, src[order][1:] != src[order][:-1]]]
-        V, choice[t] = val[first], (jj[first], q[first], rows[first])
+        parts = []
+        for a, b in _pieces(sku, t, layers[t]):                         # each state's actions in one piece
+            rows, r, src, jj, q = _successors(sku, D, t, layers[t][a:b])
+            val = r if V is None else r + V[refdp._lookup(layers[t + 1], rows)]
+            order = np.lexsort((-val, src))                             # best action first, per state
+            first = order[np.r_[True, src[order][1:] != src[order][:-1]]]
+            parts.append((val[first], jj[first], q[first], rows[first]))
+        V = np.concatenate([p[0] for p in parts])
+        choice[t] = tuple(np.concatenate([p[k] for p in parts]) for k in (1, 2, 3))
     best = float(V[0])
     prices, orders, x = [], [], 0
     for t in range(sku.T):                                              # the optimal sequence, forward
