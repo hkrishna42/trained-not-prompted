@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T03:34:10Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/94 done. Ledger: 2233 events.
+== LAB BRIEF 2026-12-25T03:40:28Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/94 done. Ledger: 2240 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -18,19 +18,18 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T03:34:09Z by lead):
-  T3.4 round 3 is requested: the cited run R-20261225-033328-e85815 shows 45 passed from main at 8518013, as T3.4-expected.md says, and experiments/ppo is unchanged since prof-rl's round 2 pass. The same test-engineer as in round 2 checks its own conditions.
-  NEXT: If test-engineer passes: rl-engineer (a73dded850820e108) runs task done on T3.4. T4.2a is with llm-engineer; T3.2 and T3.3 are with their authors; T3.1 is on hold until G1. Code merges are possible again.
-  RISKS: As in the previous handover.
+Last handover (2026-12-25T03:40:27Z by lead):
+  T3.4 (PPO in one file and its library cross-check) passed both reviews: prof-rl r2, test-engineer r3 (docs/reviews/task-T3.4__test-engineer__r3.md). rl-engineer makes one short run for a minor, corrects a sentence and then runs task done.
+  NEXT: When rl-engineer reports: check that T3.4 is done, merge the two documents, tell nobody else to touch experiments/ppo. T3.5 waits on T2.6 and on D-0269 and D-0271. T4.2a, T3.2 and T3.3 are with their authors; T3.1 is on hold until G1.
+  RISKS: The cross-check's sensitivity to a learner fault is still unknown; the direct comparisons with SB3's own rollout and update stand in for it.
 Reviews not yet passed:
-  task:T3.4 test-engineer: revise (docs/reviews/task-T3.4__test-engineer__r2.md)
-  task:T4.2a test-engineer: revise (docs/reviews/task-T4.2a__test-engineer__r1.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
+  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
+  task:T4.2a test-engineer: revise (docs/reviews/task-T4.2a__test-engineer__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
