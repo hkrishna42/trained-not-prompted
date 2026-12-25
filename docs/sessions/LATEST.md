@@ -1,14 +1,14 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-24T23:51:55Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/93 done. Ledger: 1928 events.
+== LAB BRIEF 2026-12-24T23:58:02Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/93 done. Ledger: 1947 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.3 [in_progress] baseline-engineer: Reference bounds for normalising scores
   T3.4 [in_progress] rl-engineer: PPO in one auditable file
-  T4.2 [in_progress] llm-engineer: The prompted agent
+  T4.2 [review] llm-engineer: The prompted agent
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T0.9 [review] hari: Decide what the run record's python field records
 Ready to start (dependencies met):
@@ -17,11 +17,12 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-24T23:51:54Z by lead):
-  T3.3, the reference bounds, is merged (82db270; conftest.py conflicted and main's copy was kept). The lead's scratch check: its three arms play through the episode runner at L = 1 and 5. D-0247 splits its cited check into four parallel runs, plus the tests; run-operator is making all five from 791a4d2. T4.2's three mock runs from main match their written expected outcome (245 tests; a 180-day episode; the wrong-model stop), and llm-engineer is submitting the task. rl-engineer is making T3.4 ready against main.
-  NEXT: MERGE NOTHING into main until run-operator reports T3.3's five runs. Then: commit them, have T3.3's author (baseline-engineer) compare them with docs/review_responses/T3.3-expected.md and submit, and request reviews by prof-or and prof-rl. When T4.2 is submitted: write docs/review_packages/T4.2.md and request prof-rl. Then merge t34-deps and T3.4.
-  RISKS: T3.3: the oracle is a good policy, not an optimum, on the SKUs its budget restricts (21 of 50 at nominal), and hindsight's third route is its least certain argument. Waiting on Hari: Q-034, T0.9, Q-032, Q-027.
+Last handover (2026-12-24T23:58:01Z by lead):
+  prof-rl's T4.2 round 1 is revise with four majors (docs/reviews/task-T4.2__prof-rl__r1.md): the prompt's wording on elasticity, no automatic outage flag, a prompt hash that does not bind every episode, and two reviewers the protocol adds that the lead had not requested. llm-engineer is fixing the first three; test-engineer is extending tests/runner to a language-model arm. T3.3's five cited runs are going.
+  NEXT: No code merges into main until T3.3's runs are reported. Then: T3.3's compare and submit; merge T4.2's fix and test-engineer's tests; new mock runs from main; T4.2 round 2 with prof-rl, test-engineer and integrity-auditor; t34-deps and T3.4.
+  RISKS: As in the previous handovers. T4.2's prompt will change, so its token figures will too.
 Reviews not yet passed:
+  task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
