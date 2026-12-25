@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/hari/Desktop/retail-sim/experiments/llm_smoke.py", line 93, in <module>
+    main()
+  File "/Users/hari/Desktop/retail-sim/experiments/llm_smoke.py", line 77, in main
+    evaluate.main(["--arm", "llm-A", "--world", str(run_dir / "world.json"), "--seeds", "0", "--cap-usd", "50"],
+  File "/Users/hari/Desktop/retail-sim/experiments/evaluate.py", line 394, in main
+    d = episode(a.arm, w.resolve(), s, a.campaign, client, config)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/Desktop/retail-sim/experiments/evaluate.py", line 342, in episode
+    out = converse(cmd, client, config, cwd=tmp, env=env)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/Desktop/retail-sim/experiments/evaluate.py", line 306, in converse
+    fail("served-model mismatch (protocol 9.4, 10.4)", served_model_mismatches=1, frozen=client.served,
+  File "/Users/hari/Desktop/retail-sim/experiments/evaluate.py", line 298, in fail
+    raise InfrastructureFailure(failure)
+experiments.evaluate.InfrastructureFailure: {'cause': 'served-model mismatch (protocol 9.4, 10.4)', 'world_id': 'small-50', 'seed': 0, 'day': 3, 'served_model_mismatches': 1, 'frozen': ['lab/scripted', 'Scripted'], 'served': ['lab/other', 'Scripted']}
+stderr of the episode's process:
+
