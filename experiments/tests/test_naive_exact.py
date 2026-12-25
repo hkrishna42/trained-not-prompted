@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from experiments.bruteforce import TINY, K, expectimax, sku_of
-from experiments.naive_exact import naive_value, unique_rows
+from experiments.naive_exact import naive_paths, naive_value, unique_rows
 
 
 def _mc(world, seeds):
@@ -49,3 +49,13 @@ def test_unique_rows_is_numpys_row_unique_exactly(cols, hi):
     want, winv = np.unique(A, axis=0, return_inverse=True)
     got, ginv = unique_rows(A)
     assert np.array_equal(got, want) and np.array_equal(ginv, winv.ravel())
+
+
+@pytest.mark.parametrize("name", sorted(TINY))
+def test_naive_on_model_paths_has_naives_exact_value(name):
+    """naive_paths (round 1) plays naive on model-drawn paths, as refdp.simulate plays the oracle; its
+    mean over many paths is naive_value, within sampling error, at every TINY instance (L = 1 and 2,
+    perishable and not, phi > 0, the constrained regime)."""
+    sku = sku_of(TINY[name], 0)
+    v = naive_paths(sku, np.random.default_rng(7).random((4000, sku.T)))
+    assert abs(v.mean() - naive_value(sku)) <= 4 * v.std(ddof=1) / np.sqrt(len(v)) + 1e-9

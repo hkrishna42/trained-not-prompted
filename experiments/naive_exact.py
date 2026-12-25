@@ -9,7 +9,7 @@ denominator V* - E[J_naive] is as exact as its numerator (protocol 4.5, 5.6).
 import numpy as np
 
 from experiments import refdp
-from experiments.refmodel import LIST, pmf_ge
+from experiments.refmodel import LIST, pmf_ge, quantile
 
 
 def unique_rows(A):
@@ -32,6 +32,30 @@ def unique_rows(A):
     rank = np.empty(len(U), dtype=np.int64)
     rank[order] = np.arange(len(U))
     return U[order], rank[inv.ravel()]
+
+
+def naive_paths(sku, u):
+    """naive's profit on each of the paths `u` (paths, days) of model-drawn uniforms, the same paths
+    refdp.simulate plays, so a policy and naive can be compared path by path (T3.3 round 1: exact
+    naive_value costs hours at long lead times). The rule and the day are naive_value's."""
+    assert sku.t0 == 0
+    M, na = len(u), refdp._layout(sku)[0]
+    X = np.repeat(refdp._x0(sku)[None, :], M, axis=0)
+    acc, total = np.zeros(M, dtype=np.int64), np.zeros(M)
+    j = np.full(M, LIST)
+    for t in range(sku.T):
+        n = np.minimum(acc // sku.pack, sku.q_max)
+        placed = np.minimum(n, refdp._qmax(sku, X, sku.cap))
+        acc = acc - n * sku.pack
+        D = quantile(u[:, t], sku.lam[t] * sku.lift[LIST], sku.k, sku.pi)
+        s = np.minimum(D, X[:, :na].sum(axis=1)).astype(np.int64)
+        Z, z, end = refdp.post_sale(sku, X, s)
+        b = sku.h + ((1 - sku.v_T) * sku.c if t == sku.T - 1 else 0.0)
+        total += ((sku.prices[LIST] - sku.c) * s - (1 + sku.d) * sku.c * z - b * end - sku.K * (placed > 0)
+                  - sku.pi_L * sku.p_ref * (D - s))
+        X = refdp.next_state(sku, Z, placed, j)
+        acc = acc + s + z
+    return total
 
 
 def naive_value(sku):

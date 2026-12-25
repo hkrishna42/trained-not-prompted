@@ -19,7 +19,7 @@ Sections (docs/T3.3_reference_bounds.md, section 6):
   full_size    the three arms at N = 50, T = 180, both regimes: CPU time, restriction, no clip, bound;
                the oracle against naive SKU by SKU, seeds 0 to 3
   lead_time    the oracle, naive and hindsight SKU by SKU at d_L = 0, +2, +4, +6, seed 0, by branch,
-               with the price response; SKUs where naive led, naive exact against the oracle (descriptive)
+               with the price response; SKUs where naive led, paired with the oracle on model paths (descriptive)
   branches     every branch of refdp.choose against the exact DP, forced on solvable instances
   route3       hindsight's programme forced at T = 180 on full-size SKUs an exact route solves
   grid         the production choice against a wider grid and against doubled PATHS, on fresh paths
@@ -49,7 +49,7 @@ from experiments.bruteforce import (
     short,
     sku_of,
 )
-from experiments.naive_exact import naive_value
+from experiments.naive_exact import naive_paths, naive_value
 
 LIST = refmodel.LIST
 EXACT_WORK = 100_000_000  # work per price-day above which the quality report does not attempt the exact DP
@@ -653,14 +653,15 @@ def sec_grid(out):
 
 
 NAIVE_SEEDS = (0, 1, 2, 3)  # mornings of the oracle-against-naive check (prof-or, prof-rl r1: SKU 28)
-NAIVE_PATHS = 2000          # fresh model paths valuing the oracle's plan in that check
+NAIVE_PATHS = 2000          # fresh model paths on which the oracle's plan and naive are paired in that check
 
 
 def naive_check(world, i, seeds):
-    """D-0235's wrong-if without episode noise (prof-rl r1's second option): from the store's own
-    morning of each seed, naive's exact expected profit on SKU i (naive_exact) beside the expected
-    profit of the plan the oracle plays there (choose with the oracle's key), valued on NAIVE_PATHS
-    fresh model paths."""
+    """D-0235's wrong-if (prof-or and prof-rl r1, SKU 28): from the store's own morning of each seed,
+    the plan the oracle plays for SKU i there (choose with the oracle's key) and protocol 4.5's naive,
+    both played on the same NAIVE_PATHS fresh model paths (refdp.simulate and naive_exact.naive_paths,
+    the simulator's day at true values), so their difference is paired. Exact naive_value would do
+    without paths but costs hours at long lead times (round 1, scratch)."""
     rows = []
     for seed in seeds:
         env = K.env_for(world)
@@ -669,11 +670,11 @@ def naive_check(world, i, seeds):
         c = refdp.choose(sku, (i, 0))
         u = np.random.default_rng([refdp.DRAWS, i, 2, seed]).random((NAIVE_PATHS, sku.T))
         v, miss = refdp.simulate(sku, refdp._actor(c), u)
-        se = float(v.std(ddof=1) / np.sqrt(len(v)))
-        nv = naive_value(sku)
+        d = v - naive_paths(sku, u)
+        se = float(d.std(ddof=1) / np.sqrt(len(d)))
         rows.append({"sku": i, "seed": seed, "method": c.method, "S": sku.S, "L": sku.L, "oracle": float(v.mean()),
-                     "oracle_se": se, "naive_exact": nv, "oracle_minus_naive": float(v.mean()) - nv, "misses": miss,
-                     "naive_ahead_beyond_sampling_error": bool(float(v.mean()) - nv + 1.96 * se < 0)})
+                     "naive": float(v.mean() - d.mean()), "oracle_minus_naive": float(d.mean()), "se": se,
+                     "misses": miss, "naive_ahead_beyond_sampling_error": bool(d.mean() + 1.96 * se < 0)})
     return rows
 
 
