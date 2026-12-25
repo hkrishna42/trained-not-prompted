@@ -1,8 +1,10 @@
 """T4.2, the prompted arm (experiments/arms/llm.py), its calls through the runner (experiments/evaluate.py) and
-its prompt (prompts/llm.md): protocol 9.2 to 9.4, 4.7, 5.1 and 10.4. No test makes a network call: every reply
-comes from the scripted double (experiments/llm_smoke.py) in a mock run."""
+its prompt (prompts/llm.md): protocol 9.2 to 9.4, 4.7, 5.1 and 10.4; its official runs and the program that rebuilds
+the logged prompts (experiments/llm_replay.py; T4.2a). No test makes a network call: every reply comes from the
+scripted double (experiments/llm_smoke.py), in a mock run or, for official runs, in the live sender's place."""
 import json
 import re
+import shutil
 import subprocess
 
 import numpy as np
@@ -11,6 +13,7 @@ import simkit as K
 
 import experiments.evaluate as ev
 from experiments import llm_client as L
+from experiments import llm_replay
 from experiments.llm_smoke import CONFIG, EVERY_EVENT, Double
 from storegym import text
 
@@ -196,16 +199,8 @@ def result(rd):
 def check_messages(double, calls, world):
     """Protocol 9.2, 9.3 on every attempt of every day: the messages sent are the frozen prompt, the rendering of
     the observation that a second simulator gives for the replies in the log, and the notes those replies left."""
-    env = K.env_for(world)
-    (obs, _), notes = env.reset(seed=0), ""
-    for body, c in zip(double.bodies, calls, strict=True):
-        assert body["messages"] == [{"role": "system", "content": PROMPT + "\n" + text.RULES},
-                                    {"role": "user", "content": text.render(obs) + "\nYour notes:\n" + notes}], c["context"]
-        if c["counted_as"]:  # the day's last attempt
-            action, report = text.parse_reply(c["reply"] if c["counted_as"] == "ok" else None, obs, env.action_space)
-            if report["parsed"]:
-                notes = report["notes"] if len(report["notes"]) < 8000 else report["notes"][:8000]  # 2,000 tokens of "word "
-            obs, *_ = env.step(action)
+    for body, (c, messages) in zip(double.bodies, llm_replay.prompts(GIVEN, world, 0, calls), strict=True):
+        assert body["messages"] == messages, c["context"]
 
 
 def check_every_event(e, calls, days):
@@ -389,3 +384,154 @@ def test_a_180_day_episode_at_the_reference_size_with_every_event(play):
     # The double's notes count its mornings, from day 2 (day 1's long notes hold no count) to day 178, the last
     # whose notes are sent, less the 4 whole-day fallbacks, which wrote none and lost none.
     assert notes_sent(double.bodies[-1]["messages"]) == f"mornings noted: {178 - 1 - 4}"
+
+
+# ------------------------------------------------------------------ official runs (T4.2a; D-0260, D-0261)
+OWN = "configs/llm/llm-A.json"
+CODE = ("experiments/arms/llm.py", "experiments/evaluate.py", "experiments/llm_client.py", "src/storegym/text.py")
+CODE_ROOT = ev.ROOT
+
+
+@pytest.fixture
+def official(tmp_path, monkeypatch):
+    """official(plan) is an official run of llm-A in a throwaway lab: the real harness, with arm:llm-A frozen there. The
+    double stands in the live sender's place, because outside a mock run the client takes no other sender."""
+    lab = (tmp_path / "lab").resolve()
+    for d in ("tools", "harness"):
+        shutil.copytree(ev.ROOT / d, lab / d, ignore=shutil.ignore_patterns("ledger", "state.json", "status.html", ".*", "__pycache__"))
+    for f in ("h", "prompts/llm.md", *CODE):
+        (lab / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ev.ROOT / f, lab / f)
+    for d in ("harness/ledger", "configs/llm", "results/R-t"):
+        (lab / d).mkdir(parents=True)
+    monkeypatch.setattr(ev, "ROOT", lab)
+    monkeypatch.setenv("PYTHONPATH", str(CODE_ROOT))
+
+    def go(plan=(), seeds=(0,), worlds=1, arm="llm-A", config=OWN, prompt="prompts/llm.md", frozen=(OWN, "prompts/llm.md"),
+           code=CODE, after=lambda lab: None, rd="lab/results/R-t"):
+        go.rd, go.double = tmp_path / rd, Double(plan)
+        go.rd.mkdir(parents=True, exist_ok=True)
+        files = [tmp_path / f"w{i}.json" for i in range(worlds)]
+        for i, f in enumerate(files):
+            f.write_text(json.dumps(K.make_world(n=3, t=21, world_id=f"small-{i}")))
+        (lab / OWN).write_text(json.dumps(CONFIG | {"prompt": prompt}))
+        (lab / "configs/llm/other.json").write_text(json.dumps(CONFIG | {"model": "lab/other", "served": ["lab/other", "Scripted"]}))
+        (lab / "prompts/other.md").write_text("Another prompt.")
+        for k, v in {"HOME": lab, "KEY_FILE": lab / "none", "RUN_DIR": go.rd, "RUN_ID": "R-t", "RUN_KIND": "official",
+                     "WORLDS": "dev", "MOCK": "0", "SEED": "", "CONFIG": config}.items():
+            monkeypatch.setenv(f"HARNESS_{k}", str(v))
+        if frozen:
+            subprocess.run([lab / "h", "freeze", "add", "arm:llm-A", "--actor", "lead", "--paths", *frozen, *code], check=True)
+        after(lab)
+        monkeypatch.setenv("OPENROUTER_API_KEY", "not-a-key")
+        monkeypatch.setattr(L, "openrouter", go.double)
+        ev.main(["--arm", arm, "--world", *map(str, files), "--seeds", *map(str, seeds), "--cap-usd", "50"], sleep=lambda s: None)
+        return go.rd
+    return go
+
+
+def test_an_official_run_plays_its_one_episode_with_the_frozen_files_of_its_label(official):
+    rd = official()
+    [e] = jsonl(rd / "episodes.jsonl")
+    assert (e["arm"], e["days_run"], e["api_calls"]) == ("llm-A", 21, 21) and len(official.double.bodies) == 21
+    assert [f.name for f in (rd / "trajectories").iterdir()] == ["small-0__seed0.npz"]
+    assert result(rd)["llm_config"] == GIVEN and result(rd)["metrics"]["episodes"] == 1
+
+
+@pytest.mark.parametrize("plan, error", [(["ok"] * 3 + ["other model"], "InfrastructureFailure"), (["drop"] * 6, "InfrastructureFailure")])
+def test_an_official_run_that_stops_holds_no_finished_episode(official, plan, error):
+    """T4.2a (1): the harness lets no claim rest on a failed run, so a finished episode must never sit in one."""
+    with pytest.raises(RuntimeError) as e:
+        official(plan)
+    assert type(e.value).__name__ == error and jsonl(official.rd / "episodes.jsonl") == []
+    assert not list((official.rd / "trajectories").iterdir()) and result(official.rd)["not_started"] == []
+
+
+@pytest.mark.parametrize("case, says", [
+    ({"seeds": (0, 1)}, "one episode"),
+    ({"worlds": 2}, "one episode"),
+    ({"config": "configs/llm/other.json"}, OWN),  # committed, and naming another model
+    ({"arm": "llm-B"}, "configs/llm/llm-B.json"),  # llm-A's files under another label
+    ({"prompt": "prompts/other.md"}, "prompts/other.md"),  # llm-A's own configuration names a prompt outside the freeze
+    ({"frozen": ("prompts/llm.md",)}, OWN),
+    ({"frozen": ()}, OWN),
+    ({"code": ()}, "experiments/llm_client.py"),
+    ({"after": lambda lab: (lab / "prompts/llm.md").write_text("Edited after the freeze.")}, "prompts/llm.md"),
+    ({"rd": "elsewhere/results/R-t"}, "main checkout"),  # as from a git worktree, whose files the harness does not check
+], ids=["two seeds", "two worlds", "another configuration", "another label", "prompt outside the freeze",
+        "configuration not frozen", "no freeze", "code not frozen", "edited after the freeze", "worktree"])
+def test_an_official_run_is_refused_before_any_call(official, capfd, case, says):
+    """T4.2a (1) and (2)."""
+    with pytest.raises(SystemExit) as e:
+        official(**case)
+    assert e.value.code == 2 and says in capfd.readouterr().err
+    assert official.double.bodies == [] and not list(official.rd.iterdir())
+
+
+# ------------------------------------------------------------------ the logged prompts, rebuilt (T4.2a (3), T4.9)
+class HalfAnEmoji(Double):
+    """Every reply's notes also hold a lone surrogate, as a JSON escape can write one."""
+
+    def __call__(self, body, timeout_s):
+        back = super().__call__(body, timeout_s)
+        message = back["choices"][0]["message"]
+        message["content"] = message["content"] and message["content"].replace('"notes": "', '"notes": "\\ud83d ')
+        return back
+
+
+@pytest.fixture
+def replay(tmp_path, monkeypatch):
+    def go(rd, *argv):
+        out = tmp_path / f"replay-{rd.name}"
+        out.mkdir()
+        for k, v in {"RUN_DIR": out, "RUN_KIND": "analysis", "INPUTS": rd.name}.items():
+            monkeypatch.setenv(f"HARNESS_{k}", str(v))
+        go.out = out
+        llm_replay.main(list(argv))
+        return result(out)["metrics"]
+    return go
+
+
+def test_every_logged_prompt_of_a_run_is_rebuilt_from_its_folder(play, replay):
+    double, rd = play(HalfAnEmoji(EVERY_EVENT), seeds=(0, 1))
+    shutil.copy(rd.parent / "w.json", rd / "world.json")
+    assert "\ud83d" not in double.bodies[-1]["messages"][1]["content"] and len(double.bodies) == 44
+    assert replay(rd) == {"log_lines": 44, "prompts_equal": 44, "episodes": 2, "episodes_with_days_missing": 0}
+
+
+@pytest.mark.parametrize("plan, cap, lines", [(["ok"] * 3 + ["other model"], "50", 4), (["drop"] * 6, "50", 6), ([], "0.8", 6)])
+def test_the_prompts_of_a_stopped_run_are_rebuilt_too(play, replay, plan, cap, lines):
+    """A mismatch, an outage and a budget stop, whose last line is of a prompt that was not sent."""
+    with pytest.raises(RuntimeError):
+        play(plan, cap=cap)
+    got = replay(play.rd, "--world", str(play.rd.parent / "w.json"))
+    assert got == {"log_lines": lines, "prompts_equal": lines, "episodes": 0, "episodes_with_days_missing": 0}
+
+
+def other_notes(rd):
+    lines = jsonl(rd / "llm_calls.jsonl")
+    lines[5]["reply"] = lines[5]["reply"].replace("mornings noted", "evenings noted")
+    (rd / "llm_calls.jsonl").write_text("".join(json.dumps(c) + "\n" for c in lines))
+
+
+def other_prompt(rd):
+    res = result(rd)
+    res["llm_config"]["prompt_text"] += " "
+    (rd / "result.json").write_text(json.dumps(res))
+
+
+def last_day_gone(rd):
+    lines = (rd / "llm_calls.jsonl").read_text().splitlines(keepends=True)
+    (rd / "llm_calls.jsonl").write_text("".join(lines[:-1]))
+
+
+@pytest.mark.parametrize("change, want", [
+    (other_notes, {"log_lines": 21, "prompts_equal": 20, "episodes": 1, "episodes_with_days_missing": 0}),
+    (other_prompt, {"log_lines": 21, "prompts_equal": 0, "episodes": 1, "episodes_with_days_missing": 0}),
+    (last_day_gone, {"log_lines": 20, "prompts_equal": 20, "episodes": 1, "episodes_with_days_missing": 1})])
+def test_the_replay_fails_when_a_run_folder_does_not_give_its_prompts(play, replay, change, want):
+    _, rd = play([])
+    change(rd)
+    with pytest.raises(SystemExit):
+        replay(rd, "--world", str(rd.parent / "w.json"))
+    assert result(replay.out)["metrics"] == want
