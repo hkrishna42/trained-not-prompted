@@ -4,6 +4,8 @@ answers, Stable-Baselines3's own code, and protocol 4.3's held-input rules (D-01
 D-0172, D-0175). Worlds are constructed small configurations (env_spec 14.6) from tests/sim/simkit.py;
 nothing here loads a train, dev, test, shift or variant world."""
 import copy
+import functools
+import math
 import sys
 from pathlib import Path
 
@@ -14,6 +16,9 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests" / "sim"))
 import simkit as K
+from hypothesis import given
+from hypothesis import strategies as st
+from test_no_peek import _same_up_to, future_perturbed
 
 import storegym
 from experiments.ppo import crosscheck as X
@@ -537,3 +542,104 @@ def test_the_episode_runner_counts_with_this_file_as_d0240_says(tmp_path, monkey
         assert s["profit"] == mine["profit"] and s["train_seed"] == 7
         assert {k: s[k] for k in ev.INPUT_COUNTS} == {k: mine[k] for k in ev.INPUT_COUNTS}
     assert s["held_input_days"] > 0          # the shifted world moved the held pipeline
+
+
+# ------------------------------------------------------------------ the no-peek test (D-0146)
+PINNED = {"age_bins": 61, "pipeline_bins": 16, "H": 1, "F": 1, "season_k": 0, "n_dept": 3}
+
+
+def pinned(w):
+    """A world at the observation shapes of the no-peek checkpoint. The input layout depends on these
+    shapes and not on N; none of them moves the dynamics (A and P only add empty bins, H, F and season_k
+    only shorten what the observation shows), so every mechanic K.worlds() varies is kept."""
+    w = {**w, **PINNED}
+    w["calendar"] = {"events": [row[:1] for row in w["calendar"]["events"][:w["T"] + 1]],
+                     "snap": w["calendar"]["snap"][:w["T"] + 1]}
+    return w
+
+
+@functools.lru_cache(maxsize=1)
+def no_peek_checkpoint():
+    """A few rollouts of training on a nominal world at the pinned shapes (lead time 1, store terms at FIXED)."""
+    w = pinned(K.make_world(n=3, t=10, sku={"lead_time": [1] * 3}))
+    return P.train(views(w), [w], fixed=FIXED, seed=0, rollouts=3, hp=TINY, checkpoints=3)[-1]
+
+
+def ppo_policy():
+    pol = P.Policy(no_peek_checkpoint())   # a fresh policy for each episode (protocol 4.7)
+    return lambda obs, t: pol.act(obs)
+
+
+@given(K.worlds(), st.integers(0, 2**31), st.data())
+def test_future_demand_parameters_do_not_reach_the_past(world, seed, data):
+    """T2.2's no-peek test (tests/sim/test_no_peek.py, D-0146) with a trained train.Policy in place of the
+    kit's policies: moving every demand parameter after day t leaves observations, infos and actions up to
+    day t + 1 and rewards up to day t unchanged, and the move does reach the simulator."""
+    world = pinned(world)
+    if world["T"] < 2:
+        return
+    t = data.draw(st.integers(0, world["T"] - 2))
+    factor = data.draw(st.sampled_from([math.log(50.0), -math.log(50.0)]))
+    other = future_perturbed(world, t, factor)
+    a = K.rollout(K.env_for(world), ppo_policy(), seed, world["T"])
+    b = K.rollout(K.env_for(other), ppo_policy(), seed, world["T"])
+    _same_up_to(a, b, t)
+    assert not np.allclose(a.record["static_profit"], b.record["static_profit"], equal_nan=True), \
+        "the perturbation must reach the simulator"
+
+
+# ------------------------------------------------------------------ the decoder reads the true pipeline (prof-rl r1)
+def old_rule(obs, ck):
+    """The decoder before D-0216 was superseded: the network's mode, decoded on the held observation."""
+    with torch.no_grad():
+        logits, _ = P.Policy(ck).net(torch.as_tensor(P.encode(obs, ck)[0]))
+    a = np.stack(P.mode(logits, ck["levels"]), axis=1)
+    return P.decode(a, P.held_obs(obs, ck["fixed"]), ck["q_max"], ck["levels"])
+
+
+def acts_equal(x, y):
+    return all(np.array_equal(x[k], y[k]) for k in ("price", "order"))
+
+
+def test_the_decoder_change_leaves_every_action_unchanged_while_the_pipeline_is_empty():
+    """The cross-check (R-20261225-004403-5fd625) ran with every lead time 1, so the pipeline was empty on
+    every observation it trained or evaluated on. On all 1,200 observations of t34-reduced-1's 20 evaluation
+    episodes, played by a trained policy, the new rule's action equals the old rule's, and so does the
+    decoded order at every one of the 21 levels for every SKU."""
+    rw = X.reduced_world()
+    ck = P.train(X.train_views(rw, TINY["n_stores"]), [rw], fixed=X.fixed_of(rw), seed=0, rollouts=3, hp=TINY,
+                 checkpoints=3)[-1]
+    seen = 0
+    for seed in X.EVAL_SEEDS:
+        view = storegym.ArmView(storegym.StoreEnv(world=rw))
+        pol, (obs, _), done = P.Policy(ck), view.reset(seed=seed), False
+        while not done:
+            assert not obs["pipeline"].any()
+            new = pol.act(obs)
+            assert acts_equal(new, old_rule(obs, ck))
+            for level in range(ck["levels"] + 1):
+                a = np.stack([np.full(len(obs["capacity"]), 5), np.full(len(obs["capacity"]), level)], axis=1)
+                assert acts_equal(P.decode(a, obs, ck["q_max"], ck["levels"]),
+                                  P.decode(a, P.held_obs(obs, ck["fixed"]), ck["q_max"], ck["levels"]))
+            obs, _, _, done, _ = view.step(new)
+            seen += 1
+    assert seen == 20 * rw["T"]
+
+
+def test_the_decoder_counts_stock_on_order_at_a_longer_lead_time():
+    """Not vacuous: with true lead time 2 the pipeline holds yesterday's order, and the new rule orders less
+    than the old one on some day, because it counts that stock; describe() says what the decoder reads."""
+    ck = trained_checkpoint()[-1]
+    env = storegym.StoreEnv(world=shifted_world())
+    view, pol = storegym.ArmView(env), P.Policy(ck)
+    obs, _ = view.reset(seed=0)
+    differ = 0
+    for _ in range(10):
+        new, old = pol.act(obs), old_rule(obs, ck)
+        assert (new["order"] <= old["order"]).all() and np.array_equal(new["price"], old["price"])
+        differ += int(not acts_equal(new, old))
+        obs, *_ = view.step(new)
+    assert differ > 0
+    d = P.describe(obs_of(world()))["action_decoder"]
+    assert d["reads_stock_on_order"] is True and "pipeline" in d["reads"] and d["observation"] == "unheld"
+    assert P.describe(obs_of(world()))["stock_on_order_read_by_an_unheld_input"] is False

@@ -10,7 +10,8 @@ What the arm is, in order (protocol 4.3: the hold, the substitution and the norm
 2. The hold (D-0159). An input is in C when env_spec's rules fix every source field it reads (FIXED_G1 at
    the G1 values; T2.6's list confirms it before G2). Its value is set to the fixed value on the feature
    map's un-normalised output, before the normaliser. The map itself runs on the unheld observation, and
-   the action decoder reads the held observation, so the policy reads stock on order nowhere.
+   so does the action decoder (D-0258): the network has no trained response to stock on order, but the
+   decoder's inventory position counts it, as H*'s formula does.
 3. The normaliser. A running mean and variance per input column, pooled over SKU positions and stores
    (the update of SB3's RunningMeanStd), clipped at CLIP <= 10 (D-0175). It updates only in training.
 4. C_run (D-0168, D-0170). The trainer tracks, per column pooled over positions, whether an input outside C
@@ -233,7 +234,8 @@ def sku_rewards(obs, nxt, r):
 
 def decode(a, obs, q_max, levels):
     """Rows (price action, level) -> the env action. The order brings the inventory position (on hand plus
-    pipeline, as `obs` shows them) up to at least level / levels of capacity, in whole cases."""
+    pipeline, as `obs` shows them; the arm passes the unheld observation, D-0258) up to at least
+    level / levels of capacity, in whole cases."""
     a = np.asarray(a, dtype=np.int64)
     lo, hi = np.rint(obs["price_range"]).astype(np.int64).T
     cap, pack = np.rint(obs["capacity"]).astype(np.int64), np.rint(obs["case_pack"]).astype(np.int64)
@@ -407,7 +409,7 @@ class SkuVec:
         rewards, ended, last = [], [], []
         for j, view in enumerate(self.views):
             o = self.obs[j]
-            nxt, r, terminated, truncated, _ = view.step(decode(a[j], held_obs(o, self.enc.fixed), self.q_max, self.levels))
+            nxt, r, terminated, truncated, _ = view.step(decode(a[j], o, self.q_max, self.levels))
             if terminated or r is None:
                 raise RuntimeError("training needs a train view (reward) and episodes that are truncated, never terminated")
             rewards.append(sku_rewards(o, nxt, r) / (o["list_price"] * o["capacity"]))
@@ -472,7 +474,7 @@ class Policy:
         with torch.no_grad():
             logits, _ = self.net(torch.as_tensor(z))
         a = np.stack(mode(logits, self.ck["levels"]), axis=1)
-        return decode(a, held_obs(obs, self.ck["fixed"]), self.ck["q_max"], self.ck["levels"])
+        return decode(a, obs, self.ck["q_max"], self.ck["levels"])                 # unheld (D-0258)
 
 
 def describe(obs, fixed=FIXED_G1, specs=FEATURES):
@@ -488,6 +490,9 @@ def describe(obs, fixed=FIXED_G1, specs=FEATURES):
                           "structural_scale": scale(f), "held": f.name in held} for f in specs],
             "held_fixed_values": {k: v for k, v in fixed.items()},
             "stock_on_order_read_by_an_unheld_input": any("pipeline" in f.sources and f.name not in held for f in specs),
+            "action_decoder": {"reads": ["price_range", "capacity", "case_pack", "on_hand", "pipeline"],
+                               "observation": "unheld", "reads_stock_on_order": True,
+                               "rule": "order-up-to: IP = on hand + pipeline, whole cases, at most the room and Q_max"},
             "normaliser": {"kind": "running mean and variance per column, pooled over SKU positions and stores",
                            "epsilon": EPS, "clip": CLIP, "prior_count": COUNT0, "updates": "training only"},
             "reward_scale": "each SKU's share of r_t divided by its list_price x capacity",
