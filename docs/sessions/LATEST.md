@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T05:37:39Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 36/95 done. Ledger: 2327 events.
+== LAB BRIEF 2026-12-25T05:37:42Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 36/95 done. Ledger: 2328 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,15 +17,15 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T05:31:55Z by lead):
-  T4.2 and T4.2a are done. T4.2b (evaluate.py compares every arm's run with the ledger; D-0277) is read and in order on worktree-agent-a2354d7b1c5d16ab6 at c82c27f; the full suite is running on the trial merge in scratch (lead-t42b). Its package is drafted with placeholders. Q-035 asks Hari whether run exec should refuse a command that sets a HARNESS_ variable. T3.2 is in its bounded round (D-0278).
-  NEXT: When the suite passes: merge --no-ff, compare main with the scratch copy, have run-operator (adaa0aa8cdb462ef1) make the four runs of T4.2b-expected.md (run 4 is meant to be refused; no --remote run), fill in the package, then send test-engineer (a13d0f7bc4e2b9b34) and integrity-auditor (a7f5885d71b530e79). T3.3 is with a2c08ccf11af5b1d1, T3.2 with a9de005226e6b6038; T3.1 is on hold until G1; T0.9
-  RISKS: The seal gap stays open until T4.2b is merged, and for other programs until Q-035 is answered; no test world exists.
+Last handover (2026-12-25T05:37:41Z by lead):
+  T4.2b is on main (735eb50): evaluate.py compares every arm's run with the ledger before any episode. All 586 tests passed on the trial merge and main equals the tested copy. run-operator is making the four cited runs; the package waits for their IDs.
+  NEXT: When run-operator reports: compare with docs/review_responses/T4.2b-expected.md, fill in docs/review_packages/T4.2b.md, request the review, send test-engineer (a13d0f7bc4e2b9b34) and integrity-auditor (a7f5885d71b530e79). Merge no code before that report. If both pass, llm-engineer (a2354d7b1c5d16ab6) runs task done on T4.2b.
+  RISKS: Other programs can still open the seal from inside a command until Q-035 is answered; no test world exists.
 Reviews not yet passed:
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
 Waiting on Hari:
