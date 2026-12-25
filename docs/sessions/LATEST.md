@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T20:29:10Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/99 done. Ledger: 2562 events.
+== LAB BRIEF 2026-12-25T20:50:34Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/99 done. Ledger: 2565 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -22,11 +22,11 @@ Last handover (2026-12-25T20:29:09Z by lead):
   NEXT: When run-operator (adaa0aa8cdb462ef1) reports step A: commit the run folder, compare with docs/review_responses/T3.3-expected.md. After all seven: the T3.3 author's before-and-after report (a2c08ccf11af5b1d1), then round 2 with prof-or and prof-rl. If T3.3 changes the planner, B2 of the amendment comes back.
   RISKS: Do not change experiments, src, tests or uv.lock on main while the runs go, and run nothing heavy beside lead_time. T0.9 waits for Hari's choice and holds up G1; Q-027, Q-036, Q-037 and Q-038 are open. T2.3e must not be dispatched before Hari approves D3 (D-0291), and T4.3's pilot plays a train worl
 Reviews not yet passed:
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
