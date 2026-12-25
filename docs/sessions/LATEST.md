@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T01:56:26Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/93 done. Ledger: 2037 events.
+== LAB BRIEF 2026-12-25T01:58:04Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/93 done. Ledger: 2044 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,16 +17,17 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T01:56:25Z by lead):
-  The six cited runs from main ended as intended: T4.2's tests (236 passed), 180-day mock episode, wrong-model stop and outage stop; T3.1's tests (58 passed); T3.2's tests (35 passed). Their authors are comparing them with the expected outcomes, T3.1 and T3.2 for a first submission. T3.4 is with prof-rl and test-engineer. Main is free for merges.
-  NEXT: When the authors report: packages and reviews for T4.2 round 2 (prof-rl, test-engineer, integrity-auditor), T3.1 and T3.2 (prof-or). Merge test-engineer's runner tests for heuristic and pto when they arrive, after a trial merge with the full tests. Act on T3.4's verdicts. T3.3's fix is still being made.
-  RISKS: As in the previous handovers: the heuristic's stocking rule, D-0251, and the two iCloud questions of Q-027.
+Last handover (2026-12-25T01:58:03Z by lead):
+  T3.4 round 1: prof-rl says revise (docs/reviews/task-T3.4__prof-rl__r1.md): a missing no-peek test (blocking, D-0146), an order decoder that ignores stock on order (major), and two departures from the protocol's words to be recorded (major). The agreement itself held up when prof-rl recomputed it. rl-engineer has the brief. The lead found that T3.3's oracles lack the same test and told their author. test-engineer's review of T3.4 is still out.
+  NEXT: When test-engineer files on T3.4, send that report to rl-engineer too, then merge, make the cited test run and request round 2. T3.1, T3.2 and T4.2: their authors are comparing the cited runs; then packages and reviews. T3.3: its author is on round 1's fixes and the no-peek test.
+  RISKS: As in the previous handovers. Amendment items 14 and 15 (note under T3.4).
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T3.4 prof-rl: revise (docs/reviews/task-T3.4__prof-rl__r1.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
-  task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
