@@ -307,11 +307,28 @@ def main(argv=None):
     rows = []
     for k, v in R["naive"]["metrics"]["naive_all"].items():
         rows.append([k, v["skus_not_exact"], v["D_stated"], ", ".join(map(str, v["naive_ahead_beyond_1_96_se"])) or "-",
-                     v["shortfall_beyond_se"], pct(v["shortfall_beyond_se_over_D"])])
+                     v["shortfall_beyond_se"], f"{100 * v['shortfall_beyond_se_over_D']:.4f}%"])
     tables["prediction_6"] = md(["level and seed", "SKUs not exact", "stated D", "naive ahead beyond 1.96 se",
                                  "their shortfall", "over D"], rows)
 
-    # 12. the label of oracle_vs_naive_seeds_0_3, against the rows
+    # 12. the age-aware plans by z and by g, at each level (seed 0) and at nominal over seeds 0 to 3; z = 3 is the top
+    def zg(rows_):
+        z, g = {}, {}
+        for r in rows_:
+            if family(r["method"]) == "age-aware":
+                zz, gg = r["method"][len("age-aware-z"):].rsplit("-g", 1)
+                z[float(zz)] = z.get(float(zz), 0) + 1
+                g[int(gg)] = g.get(int(gg), 0) + 1
+        return z, g
+    rows = []
+    for name, rows_ in [("0, seeds 0 to 3", [r for s in F["full_final"] for r in F["full_final"][s].values()])] + \
+            [(f"+{d}, seed 0", list(L["lead_final"][d].values())) for d in LEVELS]:
+        z, g = zg(rows_)
+        rows.append([name, sum(z.values()), ", ".join(f"{k:+g}: {v}" for k, v in sorted(z.items())),
+                     ", ".join(f"{k}: {v}" for k, v in sorted(g.items())), z.get(3.0, 0)])
+    tables["age_aware_z_g"] = md(["level", "age-aware plans", "by z", "by g", "at the top, z = 3"], rows)
+
+    # 13. the label of oracle_vs_naive_seeds_0_3, against the rows
     lab = R["full_final"]["metrics"]["full_size"]["oracle_vs_naive_seeds_0_3"]
     rows_split = {}
     for s in F["full_final"]:
