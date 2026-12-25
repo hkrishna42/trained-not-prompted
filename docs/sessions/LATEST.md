@@ -1,32 +1,36 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T01:56:26Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/93 done. Ledger: 2037 events.
+== LAB BRIEF 2026-12-25T02:14:06Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/94 done. Ledger: 2099 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
-  T3.1 [in_progress] baseline-engineer: Tuned inventory and pricing heuristics
-  T3.2 [in_progress] baseline-engineer: Predict-then-optimise baseline
+  T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
+  T3.2 [review] baseline-engineer: Predict-then-optimise baseline
   T3.3 [review] baseline-engineer: Reference bounds for normalising scores
   T3.4 [review] rl-engineer: PPO in one auditable file
   T4.2 [review] llm-engineer: The prompted agent
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T0.9 [review] hari: Decide what the run record's python field records
+  T4.2a [in_progress] llm-engineer: The model arms' runner in official runs: citable episodes and the frozen configuration
 Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T01:56:25Z by lead):
-  The six cited runs from main ended as intended: T4.2's tests (236 passed), 180-day mock episode, wrong-model stop and outage stop; T3.1's tests (58 passed); T3.2's tests (35 passed). Their authors are comparing them with the expected outcomes, T3.1 and T3.2 for a first submission. T3.4 is with prof-rl and test-engineer. Main is free for merges.
-  NEXT: When the authors report: packages and reviews for T4.2 round 2 (prof-rl, test-engineer, integrity-auditor), T3.1 and T3.2 (prof-or). Merge test-engineer's runner tests for heuristic and pto when they arrive, after a trial merge with the full tests. Act on T3.4's verdicts. T3.3's fix is still being made.
-  RISKS: As in the previous handovers: the heuristic's stocking rule, D-0251, and the two iCloud questions of Q-027.
+Last handover (2026-12-25T02:14:05Z by lead):
+  T3.4's author has answered prof-rl's round 1 on the branch (4b4c2e2; D-0258, D-0262, D-0263): no-peek test added, the decoder counts stock on order, 35 tests pass in scratch. The lead read the change and documented its own unregistered review trainings for question 3. T3.1's author has filed D-0261 on the amended class.
+  NEXT: When test-engineer files on T3.4: send any findings to rl-engineer, else merge 4b4c2e2 after a trial merge with the full tests, have run-operator make the cited test run (T3.4-expected.md's dated section: 35 passed), and request round 2 from both. The rest as in the previous handover.
+  RISKS: As in the previous handover.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
-  task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
+  task:T4.2a integrity-auditor: revise (docs/reviews/task-T4.2a__integrity-auditor__r1.md)
+  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T3.4 prof-rl: revise (docs/reviews/task-T3.4__prof-rl__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2

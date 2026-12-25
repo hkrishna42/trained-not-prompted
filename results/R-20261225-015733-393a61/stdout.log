@@ -1,0 +1,50 @@
+{
+ "A": {
+  "sku_episodes": 500,
+  "nothing_stocked_or_ordered_in_the_last_30_days": 44
+ },
+ "B": {
+  "markdowns_on": {
+   "short": {
+    "mean_estimate_over_true_mean_days_28_on": 1.1928980112527021,
+    "share_of_sku_days_below_list": 0.5549812030075189
+   },
+   "medium": {
+    "mean_estimate_over_true_mean_days_28_on": 1.0590172372646993,
+    "share_of_sku_days_below_list": 0.1255639097744361
+   },
+   "non_perishable": {
+    "mean_estimate_over_true_mean_days_28_on": 1.0060221983726352,
+    "share_of_sku_days_below_list": 0.0
+   }
+  },
+  "markdowns_off": {
+   "short": {
+    "mean_estimate_over_true_mean_days_28_on": 0.8874426280410559,
+    "share_of_sku_days_below_list": 0.0
+   },
+   "medium": {
+    "mean_estimate_over_true_mean_days_28_on": 0.9785166751194707,
+    "share_of_sku_days_below_list": 0.0
+   },
+   "non_perishable": {
+    "mean_estimate_over_true_mean_days_28_on": 1.0060221983726352,
+    "share_of_sku_days_below_list": 0.0
+   }
+  }
+ },
+ "C": {
+  "fails_7_1_at_list": {
+   "skus": 10,
+   "highest_mean": 0.5129085093300529,
+   "orders_per_sku_episode": 20.529999999999998,
+   "spoiled_over_received": 0.60997171145686
+  },
+  "passes": {
+   "skus": 20,
+   "highest_mean": 11.884591785129816,
+   "orders_per_sku_episode": 37.415000000000006,
+   "spoiled_over_received": 0.15619952440775306
+  }
+ }
+}

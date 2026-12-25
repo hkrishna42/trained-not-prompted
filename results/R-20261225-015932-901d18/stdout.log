@@ -1,0 +1,22 @@
+   Building trained-not-prompted @ file:///Users/hari/Desktop/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/Desktop/retail-sim
+Uninstalled 1 package in 0.99ms
+Installed 1 package in 1ms
+       17.12 real        16.06 user         1.73 sys
+           258097152  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               44394  page reclaims
+                  52  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   1  messages sent
+                   1  messages received
+                   1  signals received
+                  76  voluntary context switches
+               61091  involuntary context switches
+           178215154  instructions retired
+            87151196  cycles elapsed
+            17728576  peak memory footprint
