@@ -6,11 +6,13 @@ Every morning, on all the days seen this episode:
    elasticity; department weekday, SNAP, event and season effects; the lift cap) under a negative binomial
    with normal priors. A sold-out day enters as P(D >= sales). Each SKU's dispersion k has weights on a grid.
 2. Scenarios. Each draws every coefficient from the posterior and k from its weights, then demand by 5.1's
-   inverse CDF, with one uniform per SKU and day shared by all prices, from a scrambled Sobol net per SKU.
+   inverse CDF, with one uniform per SKU and day shared by all prices, from a scrambled Sobol net per SKU that is
+   shifted anew every morning.
 3. Plan, SKU by SKU (they are independent, env_spec 1), by mean profit over the scenarios, simulated by
    env_spec 3's day and 7's accounting over lead time plus shelf life (plus 14 days if non-perishable): first a
-   reorder policy and base price for the later days, then today's price and order jointly, given that policy.
-Only today's prices and orders are played.
+   reorder policy and base price for the later days, any allowed one, then today's price and order jointly, given
+   that policy. For a perishable whose case may well outlast its shelf life the later days may also mark down what
+   would expire (plan(), simulate()). Only today's prices and orders are played.
 
 The later days follow a base-stock policy at a base price, the class li2009perishablepricing and
 feng2020lostsales (abstracts only) support for perishable and lost-sales joint pricing, its levels set by
@@ -23,6 +25,7 @@ shortcut: no zero-inflated family (env_spec 5.1's other candidate); small k stan
 5.3 selects it.
 shortcut: FIFO picking (P43's default, the only value a registered run uses).
 """
+import functools
 import math
 from collections import namedtuple
 
@@ -33,15 +36,22 @@ from scipy.stats import nbinom
 from scipy.stats.qmc import Sobol
 
 PARAMS = {  # every tunable value; a tuning attempt may change only this file
-    "scenarios": 128,                # a power of 2, so that every day's uniforms fill the M strata once
-    "extra_days": 0,                 # horizon beyond the shortest that protocol 4.9 allows
+    # powers of 2, so that every day's uniforms fill the strata once: candidates are screened on the first `coarse`
+    # scenarios, and the best `finalists` compared on all of them (search())
+    "scenarios": 1024, "coarse": 128, "finalists": 16,
+    # a perishable is planned with later-day markdowns (plan()) unless expected demand over its shelf life exceeds one
+    # case by this many standard deviations
+    "margin_sd": 1.0,
+    # its value is then averaged over horizon ends, from the shortest protocol 4.9 allows to this share of the shelf
+    # life later
+    "spread": 0.5,
     # prior sds of the log-mean's coefficients; the elasticity's is a share of the book elasticity, its mean
     "level_sd": 2.0, "trend_sd": 0.3, "elasticity_sd": 0.2, "weekday_sd": 0.3, "snap_sd": 0.2, "event_sd": 0.3,
     "season_sd": 0.2,
     "k_grid": (0.1, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 20.0, 100.0),
     # later days: reorder below mean + z sd of demand over lead time + 1 days (-99: never), up to that level
-    # plus a multiple of the EOQ, at a base price this many grid steps from the static optimum
-    "z": (-99.0, -2.0, -1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0), "gap": (0.0, 0.5, 1.0), "base": (0, -1, 1),
+    # plus a multiple of the EOQ, at a base price searched over every allowed index
+    "z": (-99.0, -2.0, -1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0), "gap": (0.0, 0.5, 1.0),
     "order_width": 4,                # today's order is searched this many cases either side of the policy's
 }
 GRID_PCT = np.array([50, 60, 70, 80, 90, 100, 110, 120])      # env_spec 6
@@ -50,7 +60,7 @@ LOG_CAP = math.log(8.0)                                       # Lambda_max, P25
 LOG0, LOG1, STEP = math.log(0.01), math.log(2e4), 0.05        # the demand table's log-mean grid
 STREAM = int.from_bytes(b"pto", "big")
 
-Sku = namedtuple("Sku", "price today cost holding fee disposal pack cap q_max L S horizon hold on_hand pipeline")
+Sku = namedtuple("Sku", "price today cost holding fee disposal pack cap q_max L S horizon spread hold on_hand pipeline")
 
 
 # ---------------------------------------------------------------------------------------- forecast
@@ -119,9 +129,18 @@ def log_ratio(obs):
     return np.log((cents[:, None] * GRID_PCT + 50) // 100 / cents[:, None])
 
 
+@functools.cache
+def quantiles(M, grid):
+    """Demand by dispersion, log mean and stratum. Constants, so built once a process and not once an episode."""
+    lam, size = np.exp(np.arange(LOG0, LOG1 + STEP, STEP))[:, None], np.array(grid)[:, None, None]
+    table = nbinom.ppf((np.arange(M) + 0.5) / M, size, size / (size + lam)).astype(np.float32)
+    table.flags.writeable = False
+    return table
+
+
 class Forecast:
     def __init__(self, seed):
-        self.rng = np.random.default_rng([seed, STREAM])
+        self.seed = [seed, STREAM]
         self.y = self.theta = None
 
     def record(self, obs):
@@ -174,35 +193,35 @@ class Forecast:
 
     def scenarios(self, obs, days):
         """One function per morning: demand(i, indices, d) -> (d, prices, M) units for SKU i, d <= days."""
-        M, grid = PARAMS["scenarios"], np.array(PARAMS["k_grid"])
-        N = len(obs["list_price"])
-        if not hasattr(self, "table"):                              # the episode's draws, made once
-            strata = (np.arange(M) + 0.5) / M
-            lam = np.exp(np.arange(LOG0, LOG1 + STEP, STEP))[:, None]
-            size = grid[:, None, None]
-            self.table = nbinom.ppf(strata, size, size / (size + lam)).astype(np.float32)
-            half = self.rng.standard_normal((3 * N + self.rows.shape[1], M // 2))
-            self.normal = np.hstack([half, -half])
-            longest = obs["pipeline"].shape[1] + 2 * obs["on_hand"].shape[1] + 14 + PARAMS["extra_days"]
-            net = np.stack([Sobol(longest + 1, rng=self.rng).random(M).T for _ in range(N)])
-            self.u, self.v = (net[:, 1:] * M).astype(np.int64), net[:, 0]
+        M, N = PARAMS["scenarios"], len(obs["list_price"])
+        if not hasattr(self, "table"):                              # made once an episode
+            self.table = quantiles(M, PARAMS["k_grid"])
+            longest = obs["pipeline"].shape[1] + int((2 + PARAMS["spread"]) * obs["on_hand"].shape[1]) + 16
+            rng = np.random.default_rng(self.seed)
+            self.net = np.stack([Sobol(longest, rng=rng).random(M).T * M for _ in range(N)]).astype(np.int64)
+        # New draws every morning, from the seed and the day, so that no SKU keeps one sample's error all episode. A
+        # digital shift of the net leaves each of its days with one uniform in each of the M strata.
+        rng = np.random.default_rng([*self.seed, self.y.shape[1]])
+        half = rng.standard_normal((3 * N + self.rows.shape[1], M // 2))
+        normal = np.stack([half, -half], axis=2).reshape(len(half), M)
+        net = self.net ^ rng.integers(M, size=(*self.net.shape[:2], 1))
         future, ratio = ahead(obs, days), log_ratio(obs)
         level, trend, beta = (np.zeros((N, M)) for _ in range(3))
         common = np.zeros((N, days, M))
         for g, who in self.members.items():
             n = len(who)
             root = np.linalg.cholesky(self.precision[g])
-            th = self.theta[g][:, None] + solve_triangular(root.T, self.normal[:len(root)], lower=False)
+            th = self.theta[g][:, None] + solve_triangular(root.T, normal[:len(root)], lower=False)
             level[who], trend[who], beta[who] = th[:n], th[n:2 * n], np.minimum(th[2 * n:3 * n], 0.0)
             common[who] = future @ th[3 * n:]
         cum = np.cumsum(self.weights, axis=1)
-        k = np.stack([np.searchsorted(cum[i], self.v[i] * cum[i, -1]) for i in range(N)])
+        k = np.stack([np.searchsorted(cum[i], (net[i, 0] + 0.5) / M * cum[i, -1]) for i in range(N)])
 
         def demand(i, indices, d):
             at_list = level[i] + trend[i] * np.arange(d)[:, None] / 365.25 + common[i, :d]
             lift = np.minimum(beta[i] * ratio[i, indices][:, None], LOG_CAP)
             row = np.rint((at_list[:, None] + lift - LOG0) / STEP).astype(np.int64)
-            return self.table[k[i], np.clip(row, 0, self.table.shape[1] - 1), self.u[i, :d, None]]
+            return self.table[k[i], np.clip(row, 0, self.table.shape[1] - 1), net[i, 1:d + 1, None]]
 
         return demand
 
@@ -216,18 +235,27 @@ def reorder(s, counted, position, level, target):
     return np.where(counted < level, np.minimum(np.ceil(lack / s.pack), s.q_max), np.float32(0))
 
 
-def simulate(s, D, level, gap, base, price, order):
-    """Mean profit over D's scenarios of C plans: today price[c] (for s.hold days) and order[c], then base[c] and
-    reorder at level[t, c]. D is (days, prices, M); indices are positions in s.price. env_spec 3's day in cumulative
-    units: under FIFO all that was received S - 1 days ago or earlier has left by tonight, sold or written off.
-    From day s.horizon on nothing is earned, so stock left is worth its cost unless it is written off."""
+def simulate(s, D, level, gap, base, clear, price, order):
+    """Mean profit over D's scenarios of C plans: today price[c] (for s.hold days) and order[c], then base[c], marked
+    down if `clear`, and reorder at level[t, c]. D is (days, prices, M); indices are positions in s.price.
+    env_spec 3's day in cumulative units: under FIFO all that was received S - 1 days ago or earlier has left by
+    tonight, sold or written off.
+    Markdown: the highest price, at most the base price, at which expected demand sells all units on the shelf by their
+    last day (the lowest price if none does). With elasticity below -1 this is what stock already paid for earns most at.
+    The value is the mean over the horizon ends s.horizon to s.horizon + s.spread. Stock left at an end is worth its
+    cost unless it is written off later or sold below cost. Under FIFO later arrivals do not change the fate of what an
+    end counts, so one path serves all ends: each amount is weighted by the share of ends that count it."""
     level, target = level.astype(np.float32), (level + gap).astype(np.float32)
-    margin, fee = (s.price - s.cost).astype(np.float32)[:, None], np.float32(s.fee)
+    margin, fee = (s.price - s.cost).astype(np.float32), np.float32(s.fee)
     holding, writeoff = np.float32(s.holding), np.float32((1 + s.disposal) * s.cost)
     on_hand, units = np.float32(s.on_hand.sum()), np.float32(s.on_hand.sum() + s.pipeline.sum())
-    mean = np.vstack([np.zeros((1, D.shape[1])), np.cumsum(D.mean(axis=2), axis=0)]).astype(np.float32)[:, base, None]
+    mean = np.vstack([np.zeros((1, D.shape[1])), np.cumsum(D.mean(axis=2), axis=0)]).astype(np.float32)
+    share = (mean.sum(axis=1) / max(mean[-1].sum(), 1e-9)).astype(np.float32)         # of the window's demand, by day
+    mean_base, scenario = mean[:, base, None], np.arange(D.shape[2])
+    weight = np.clip((s.horizon + s.spread - np.arange(len(D) + s.L)) / (s.spread + 1), 0, 1).astype(np.float32)
     out = np.zeros((len(order), D.shape[2]), dtype=np.float32)      # left the shelf since this morning
     profit, placed, received = np.zeros_like(out), [], []
+    lands = [s.on_hand[0] > 0, *(s.pipeline[s.L - t - 1] > 0 for t in range(1, s.L))]    # units for any plan on day t
 
     def due(t):                                                     # units whose last sellable day is t or earlier
         return received[t - s.S + 1] if t >= s.S - 1 else np.float32(s.on_hand[s.S - 1 - t:].sum())
@@ -235,57 +263,95 @@ def simulate(s, D, level, gap, base, price, order):
     for t in range(len(D)):
         got = placed[t - s.L] if t >= s.L else on_hand + np.float32(s.pipeline[s.L - t - 1:].sum())
         received.append(got)
-        if t < max(s.horizon - s.L, 1):
+        if t < max(s.horizon + s.spread - s.L, 1):
             if t:                                                   # units due before an order could land and not
                 gone = out                                          # expected to sell by then do not count
                 for n in range(min(s.L, s.S)):
-                    gone = np.maximum(gone, due(t + n) - (mean[t + n + 1] - mean[t]))
+                    gone = np.maximum(gone, due(t + n) - (mean_base[t + n + 1] - mean_base[t]))
                 cases = reorder(s, units - gone, units - out, level[t][:, None], target[t][:, None])
             else:
                 cases = order[:, None].astype(np.float32)
+            lands.append(cases.any())
             units = units + cases * s.pack
-            profit -= fee * (cases > 0)
+            profit -= weight[t + s.L] * fee * (cases > 0)
         placed.append(units)
-        j = price if t < s.hold else base
         left = got - out
-        sold = np.minimum(D[t, j], left)
-        left -= sold
-        if t < s.horizon:
-            profit += np.multiply(sold, margin[j], out=sold)
+        if clear and t >= s.hold:
+            need = np.zeros_like(out)                               # demand over the window that would sell all in time
+            for u in range(t, min(t + s.S, len(D))):
+                if lands[u - s.S + 1] if u >= s.S - 1 else s.on_hand[s.S - 1 - u] > 0:
+                    np.maximum(need, (due(u) - out) / max(share[u + 1] - share[t], np.float32(1e-9)), out=need)
+            j = np.searchsorted(-mean[-1], -need, side="right") - 1
+            np.maximum(np.minimum(j, base[:, None], out=j), 0, out=j)
+            sold, gain = np.minimum(D[t].ravel()[j * D.shape[2] + scenario], left), margin[j]
+        else:
+            j = price if t < s.hold else base
+            sold, gain = np.minimum(D[t, j], left), margin[j, None]
+        left = left - sold
+        profit += weight[t] * gain * sold
+        landed = weight[max(t - s.S + 1, 0)]                        # the ends that count the oldest units on the shelf
+        if weight[t] < landed:
+            profit += (landed - weight[t]) * np.minimum(gain, 0) * sold
         if s.S:
             kept = np.minimum(left, got - due(t))                   # younger than their last day
-            profit -= writeoff * (left - kept)
+            profit -= landed * writeoff * (left - kept)
             left = kept
-        profit -= holding * left
+        profit -= weight[t] * holding * left
         out = got - left
     return profit.mean(axis=1)
 
 
+def search(s, D, level, gap, base, clear, price, order):
+    """(position, value) of the best candidate. A choice among hundreds on few scenarios is partly luck, most of all
+    under erratic demand; all of them on many costs too much. So few scenarios screen, and many decide."""
+    v = simulate(s, D[..., :PARAMS["coarse"]], level, gap, base, clear, price, order)
+    top = np.argsort(-v, kind="stable")[:PARAMS["finalists"]]
+    v = simulate(s, D, level[:, top], gap[top], base[top], clear, price[top], order[top])
+    b = int(np.argmax(v))
+    return int(top[b]), v[b]
+
+
 def plan(s, D):
     """(position in s.price, cases) for today."""
-    P, days = PARAMS, max(s.horizon - s.L, 1)
+    P, rate = PARAMS, D.mean(axis=(0, 2))
+    static = int(np.argmax((s.price - s.cost) * rate))
+    # A slow or erratic perishable: at the best constant price a case may well outlast its shelf life, so an order may
+    # pay only if the later days mark down what is left. A slow one's orders are also so rare that with one horizon end
+    # the plan would wait a day, every day, to keep a late order out of the horizon. For the rest, a plain base price
+    # re-planned daily does better.
+    slow = s.S > 0 and s.S * rate[static] - s.pack < P["margin_sd"] * np.sqrt(s.S * D.var(axis=2).mean(axis=0)[static])
+    if not slow:
+        s, D = s._replace(spread=0), D[:len(D) - s.spread]
+    days = max(s.horizon + s.spread - s.L, 1)
     mean, var = (np.vstack([np.zeros(D.shape[1]), np.cumsum(m, axis=0)]) for m in (D.mean(axis=2), D.var(axis=2)))
     end = np.minimum(np.arange(days) + s.L + 1, len(D))
     mu, sd = mean[end] - mean[:days], np.sqrt(var[end] - var[:days])
-    static = int(np.argmax((s.price - s.cost) * mean[-1]))
-    base = np.array(sorted({min(max(static + b, 0), len(s.price) - 1) for b in P["base"]}, key=lambda j: abs(j - static)))
-    rate = mean[-1] / len(D)
     lot = np.minimum(np.sqrt(2 * s.fee * rate / max(s.holding, 1e-12)), rate * s.S if s.S else s.cap)
+    base = np.argsort(np.abs(np.arange(len(s.price)) - static), kind="stable")       # the static optimum wins ties
     z, gap, base = (a.ravel() for a in np.meshgrid(P["z"], P["gap"], base, indexing="ij"))
     level, gap = mu[:, base] + z * sd[:, base], gap * lot[base]
     position = s.on_hand.sum() + s.pipeline.sum()
     order = reorder(s, position, position, level[0], level[0] + gap)
     first = np.where(np.isin(base, s.today), base, s.today[0])
-    c = int(np.argmax(simulate(s, D, level, gap, base, first, order)))
+    (c, value), clear = search(s, D, level, gap, base, False, first, order), False
+    if slow:                                                        # the rule goes below the static optimum by itself
+        m = np.flatnonzero(base == static)
+        b, marked = search(s, D, level[:, m], gap[m], base[m], True, first[m], order[m])
+        if marked > value:
+            c, clear = int(m[b]), True
     room, best = int(np.clip((s.cap - position) // s.pack, 0, s.q_max)), int(order[c])
     today = s.today[np.argsort(np.abs(s.today - base[c]), kind="stable")]
-    while True:                                                     # recentre while the best order is at the edge
+    value, action = -np.inf, None
+    while True:                                                     # recentre while the best is at the edge and better
         lo, hi = max(best - P["order_width"], 0), min(best + P["order_width"], room)
         j, q = (a.ravel() for a in np.meshgrid(today, np.union1d(0, np.arange(lo, hi + 1)), indexing="ij"))
         same = np.full(len(q), c)
-        b = int(np.argmax(simulate(s, D, level[:, same], gap[same], base[same], j, q)))
+        b, v = search(s, D, level[:, same], gap[same], base[same], clear, j, q)
+        if v <= value:
+            return action
+        value, action = v, (int(j[b]), int(q[b]))
         if q[b] in (0, room, best) or lo < q[b] < hi:
-            return int(j[b]), int(q[b])
+            return action
         best = int(q[b])
 
 
@@ -317,8 +383,8 @@ def make(observation_space, action_space, seed):
         forecast.record(obs)
         forecast.update(obs)
         L, S, book = records.L, records.S, obs["shelf_life"].astype(np.int64)
-        horizon = L + np.where(book > 0, np.maximum(S, book), 14) + PARAMS["extra_days"]
-        days = horizon + np.maximum(S - 1, 0)
+        horizon, spread = L + np.where(book > 0, np.maximum(S, book), 14), np.rint(PARAMS["spread"] * S).astype(np.int64)
+        days = horizon + spread + np.maximum(S - 1, 0)
         demand = forecast.scenarios(obs, int(days.max()))
         cents = (np.rint(obs["list_price"] * 100).astype(np.int64)[:, None] * GRID_PCT + 50) // 100
         constrained = obs["pricing_regime"][0] == 1
@@ -335,7 +401,7 @@ def make(observation_space, action_space, seed):
             s = Sku(price=cents[i, indices] / 100, today=today, cost=obs["unit_cost"][i],
                     holding=obs["holding_rate"][0] * obs["unit_cost"][i] / 365, fee=obs["order_fee"][0],
                     disposal=obs["disposal_rate"][0], pack=int(obs["case_pack"][i]), cap=int(obs["capacity"][i]),
-                    q_max=q_max, L=int(L[i]), S=int(S[i]), horizon=int(horizon[i]), hold=hold,
+                    q_max=q_max, L=int(L[i]), S=int(S[i]), horizon=int(horizon[i]), spread=int(spread[i]), hold=hold,
                     on_hand=obs["on_hand"][i], pipeline=obs["pipeline"][i])
             j, order[i] = plan(s, demand(i, indices, int(days[i])))
             price[i] = indices[j]
