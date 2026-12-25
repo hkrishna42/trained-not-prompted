@@ -23,7 +23,7 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   acts on, before it acts, and writes train.input_counts(days (T, N, d), act.checkpoint): protocol 5.1's
   held_input_days, untrained_input_days, clip_input_days and clip_input_days_by_field (4.3, D-0159,
   D-0170, D-0172).
-- llm-A, llm-B and llm-C (T4.2, T4.2a; D-0242, D-0250, D-0264, D-0265) share experiments/arms/llm.py. make gets
+- llm-A, llm-B and llm-C (T4.2, T4.2a; D-0242, D-0250, D-0264, D-0265, D-0274) share experiments/arms/llm.py. make gets
   call= and config=, and act carries act.counts, protocol 9.4's counts and order_qmax_setdowns. The model client
   stays in this runner's process: the episode's process sends each day's messages over a pipe and gets the event back, so the call log lands
   in the run folder while the arm's process has no run folder, no API key and nothing of another episode. The
@@ -43,12 +43,16 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   An official run plays one episode, so no finished episode sits in a run that ends as failed, which the harness
   lets no claim rest on (D-0264). It is refused before any call unless its --config is configs/llm/<arm>.json and
   the harness finds the freeze arm:<arm> intact, with that file, the prompt it names and MODEL_CODE among its paths
-  (D-0265). Neither rule binds a mock run, which the harness never lets be official.
+  (D-0265). Whether a run is official is what the harness filed it as. Before any call the runner reads that record
+  (./h run show, by the run folder's name) and refuses a run of any kind that has none, or whose run ID, kind, mock flag,
+  configuration hash or, outside a mock run, arm is not what it is about to play (D-0274). So a HARNESS_ variable set
+  inside the command, or an --arm other than the one filed, ends the run. Only a mock run without a record plays: a test.
 - The static check (env_spec 14.5, D-0141) reads the arm's file and every module under experiments/ that
   importing it adds, before the simulator exists; after the episode it checks again every module under
   experiments/ that make() or act() imported, and refuses the episode if one fails. It reads source
   files only: code built at run time (exec of a string, a module outside experiments/) is beyond it, as
   14.5 says Python cannot be made airtight.
+- An official run of any arm is refused unless the storegym it imports is file for file src/storegym (D-0274).
 
 Writes, each episode before the next starts (its trajectory, then its line in episodes.jsonl, flushed):
   $HARNESS_RUN_DIR/episodes.jsonl  one object per episode with protocol 5.1's fields, in run order
@@ -279,6 +283,21 @@ def play(arm, world, seed, *, kind, run_id, campaign, config=None):
     return out
 
 
+def stale_files():
+    """The files in which the storegym this process imports differs from src/storegym (D-0274). The harness checks src;
+    what plays is the installed copy, and a command that skips uv's sync can leave an old one there."""
+    installed, source = ({f.relative_to(d).as_posix(): f.read_bytes() for f in d.rglob("*.py")}
+                         for d in (Path(storegym.__file__).parent, ROOT / "src" / "storegym"))
+    return sorted(f for f in installed.keys() | source.keys() if installed.get(f) != source.get(f))
+
+
+def ledger_record(run_dir):
+    """What the harness recorded of the run whose folder this is, before it started the command; {} if nothing (D-0274).
+    It goes by the folder, because what lands there is what the harness files under that run."""
+    out = subprocess.run([ROOT / "h", "run", "show", run_dir.resolve().name], check=False, capture_output=True, text=True)
+    return json.loads(out.stdout) if out.returncode == 0 else {}
+
+
 def official_faults(arm, episodes, config, prompt, run_dir):
     """Why this official run of a language-model arm may not start (D-0264, D-0265); empty if it may. config and prompt
     are the paths the runner has just read, so an edit since the harness's own check shows as a changed freeze."""
@@ -394,19 +413,27 @@ def main(argv=None, **double):
     if not os.environ.get("HARNESS_RUN_DIR"):
         sys.exit("HARNESS_RUN_DIR is unset: run under ./h run exec (lab-runs)")
     run_dir = Path(os.environ["HARNESS_RUN_DIR"])
+    if kind == "official" and (stale := stale_files()):
+        p.error(f"an official run is refused: the installed storegym differs from src/storegym in {', '.join(stale)}")
     client = config = None
     if a.arm in MODEL_ARMS:
         from experiments.llm_client import Client, merge_result
         if a.cap_usd is None:
             p.error(f"--cap-usd is required for {a.arm} (D-0207)")
         path = os.environ.get("HARNESS_CONFIG") or p.error(f"{a.arm} needs ./h run exec --config <file>.json")
-        config = json.loads((ROOT / path).read_text())
+        raw = (ROOT / path).read_bytes()
+        config = json.loads(raw)
         prompt = (ROOT / config["prompt"]).read_bytes()
         config["prompt_text"] = prompt.decode()
-        if kind == "official" and os.environ.get("HARNESS_MOCK") != "1":
-            faults = official_faults(a.arm, len(a.world) * len(a.seeds), path, config["prompt"], run_dir)
+        filed, mock = ledger_record(run_dir), os.environ.get("HARNESS_MOCK") == "1"
+        if filed or not mock:                                    # a mock run that nobody filed is a test: no spending, no run to cite
+            played = {"run_id": run_id, "kind": kind, "config_sha": hashlib.sha256(raw).hexdigest(), "mock": mock,
+                      **({} if mock else {"arm": a.arm})}        # a mock run may carry any label, such as smoke
+            faults = [f"the ledger has {k} {filed.get(k)}, not {v}" for k, v in played.items() if filed.get(k) != v]
+            if filed.get("kind") == "official":
+                faults += official_faults(a.arm, len(a.world) * len(a.seeds), path, config["prompt"], run_dir)
             if faults:
-                p.error(f"an official run of {a.arm} is refused: " + "; ".join(faults))
+                p.error(f"this run of {a.arm} is refused: " + "; ".join(faults))
         client = Client(config["model"], cap_usd=a.cap_usd, **double,
                         **{k: config[k] for k in ("provider", "prices", "max_tokens", "params", "served")})
         merge_result(run_dir, llm_config=config, prompt_file_sha256=hashlib.sha256(prompt).hexdigest())

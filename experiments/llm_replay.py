@@ -10,9 +10,11 @@ text and the installed wrapper's rules, the rendered observation, and the notes 
 replies step the simulator. --world names the runs' world files; without it the world is world.json in the run's
 folder. Finished and stopped runs both work.
 
-result.json: metrics with log_lines, prompts_equal, episodes (finished ones) and episodes_with_days_missing (a finished
-episode with a day that has no final line in the log), and per run the first lines that differ. The run fails unless
-every line's hash is equal and no day is missing.
+result.json: metrics with log_lines, prompts_equal, lines_lost (the attempts that the run's result.json counts, its
+api_calls, less those in the log), episodes (finished ones) and episodes_with_days_missing (a finished episode with a day
+that has no final line in the log), and per run the first lines that differ. It fails unless, in every input run, there
+is a line, every line's hash is equal, no line is lost and no day is missing. A run killed during a request fails by one
+line: the client books the attempt before it sends it, and logs it after.
 
 Limits: a later change to storegym's rules text or rendering makes old runs differ. The seal serves test and shift
 worlds to runs of kind official only (env_spec 14.7), so an analysis run cannot replay those.
@@ -47,15 +49,16 @@ def prompts(config, world, seed, lines):
 
 def replay(folder, world_files):
     lines, episodes = ([json.loads(x) for x in (folder / f).read_text().splitlines()] for f in ("llm_calls.jsonl", "episodes.jsonl"))
-    config = json.loads((folder / "result.json").read_text())["llm_config"]
+    result = json.loads((folder / "result.json").read_text())
     worlds = {w["world_id"]: w for w in (json.loads(f.read_text()) for f in world_files or [folder / "world.json"])}
     days, differ = Counter(), []
     for (world_id, seed), its in groupby(lines, lambda c: (c["context"]["world_id"], c["context"]["seed"])):
-        for c, messages in prompts(config, worlds[world_id], seed, its):
+        for c, messages in prompts(result["llm_config"], worlds[world_id], seed, its):
             days[world_id, seed] += c["counted_as"] is not None
             if prompt_sha256(messages) != c["prompt_sha256"]:
                 differ.append({"world_id": world_id, "seed": seed, "day": c["context"]["day"], "attempt": c["attempt"]})
-    return {"log_lines": len(lines), "prompts_equal": len(lines) - len(differ), "episodes": len(episodes),
+    return {"log_lines": len(lines), "prompts_equal": len(lines) - len(differ),
+            "lines_lost": result["api_calls"] - sum(c["event"] != "budget_stop" for c in lines), "episodes": len(episodes),
             "episodes_with_days_missing": sum(days[e["world_id"], e["eval_seed"]] != e["days_run"] for e in episodes)}, differ[:5]
 
 
@@ -70,8 +73,10 @@ def main(argv=None):
     out = {"metrics": total, "runs": {rid: m | {"first_differences": d} for rid, (m, d) in runs.items()}}
     (run_dir / "result.json").write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out, indent=1))
-    if total["episodes_with_days_missing"] or not 0 < total["prompts_equal"] == total["log_lines"]:
-        sys.exit("the run folders do not give every logged prompt")
+    bad = [rid for rid, (m, _) in runs.items()
+           if m["lines_lost"] or m["episodes_with_days_missing"] or not 0 < m["prompts_equal"] == m["log_lines"]]
+    if bad:
+        sys.exit(f"{', '.join(bad)}: the folder does not give every prompt that was sent")
 
 
 if __name__ == "__main__":
