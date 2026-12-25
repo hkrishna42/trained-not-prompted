@@ -1,6 +1,9 @@
-"""Deliberate breaks of experiments/ppo for T3.4 (round 1 of test-engineer's review): the reviewer's 49 breaks,
-named by their IDs, adapted where the code has changed since (H2 and A6, after D-0258), plus the SIGTERM
-handler. Not a test module: pytest does not collect it. Run from the repository root, under ./h run exec:
+"""Deliberate breaks of experiments/ppo for T3.4, from test-engineer's reviews, named by the reviewers' IDs.
+Round 1: 49 breaks (H1 to S1), H2 and A6 adapted after D-0258; the cited test file missed 26 of them.
+Round 2: 24 more of other kinds (n01 to n24), written against the round 1 test file, which missed 19 of them
+(n01 to n17, n20, n24) until round 2. So "all 49 caught" in round 1 was not a coverage figure: tests written
+against a list of breaks catch that list, and the next 24 found 19 gaps. Not a test module: pytest does not
+collect it. Run from the repository root, under ./h run exec:
 
     uv run --locked --no-editable python experiments/tests/breaks_t34.py [ID ...]
 
@@ -10,7 +13,8 @@ experiments/tests/test_ppo.py, run against each copy and against an unchanged co
 One copy at a time, one pytest process at a time. The SIGTERM test starts subprocesses, so it runs only against
 the base and against the break of its own handler (S1); every other break runs the rest of the file. A break
 is caught when the run fails tests (pytest exit 1); a collection error or a timeout is not counted as caught.
-MISSED_AT_REVIEW lists the 26 breaks the cited test file missed. Writes breaks.json and result.json into
+MISSED_AT_REVIEW names, for each break a review's test file missed, that review's round. Writes breaks.json
+and result.json into
 $HARNESS_RUN_DIR (or the folder given as --out), with the commit, the experiments tree and code_status."""
 import argparse
 import json
@@ -111,9 +115,51 @@ BREAKS = [  # (ID and name, file, old, new): old must occur exactly once in expe
     ("R2 Welch interval at 80%", X, 'stats.t.ppf(0.95, df)', 'stats.t.ppf(0.90, df)'),
     ("R3 delta 0.10", X, 'DELTA = 0.05 ', 'DELTA = 0.10 '),
     ("S1 no SIGTERM handler", X, '    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))\n', ''),
+    # round 2 (test-engineer T3.4 r2, mutate.py): training randomness and worlds
+    ("n01 every episode of every store has one fixed seed", T, 'seed, w = int(self.rng.integers(2**32, 2**62)),', 'seed, w = 2**32 + 7,'),
+    ("n02 episode stream ignores the training seed", T, 'np.random.default_rng([seed, 1])', 'np.random.default_rng([0, 1])'),
+    ("n03 initial weights and sampling ignore the training seed", T, '    torch.manual_seed(seed)\n', '    torch.manual_seed(0)\n'),
+    ("n04 training only ever uses the first world", T, 'self.worlds[int(self.rng.integers(len(self.worlds)))]', 'self.worlds[0]'),
+    # round 2: the update
+    ("n05 only the first minibatch of each epoch is used", T, 'for s in range(0, size, batch):', 'for s in range(0, batch, batch):'),
+    ("n06 minibatches never shuffled", T, 'idx = gen.permutation(size)', 'idx = np.arange(size)'),
+    ("n07 advantages normalised over the rollout, not the minibatch", T, 'a = (a - a.mean()) / (a.std() + 1e-8)',
+     'a = (a - adv.mean()) / (adv.std() + 1e-8)'),
+    # round 2: returns and advantages
+    ("n08 rollout-end bootstrap from the previous observation", T, 'last = net(torch.as_tensor(obs))[1].numpy()',
+     'last = net(torch.as_tensor(out["obs"][-1]))[1].numpy()'),
+    ("n09 terminal values added to the wrong SKUs", T, 'np.stack([terminal[i] for i in rows])))[1].numpy()',
+     'np.stack([terminal[i] for i in rows])))[1].numpy()[::-1]'),
+    ("n10 learn() ignores hp lr and eps", T, 'lr=hp["lr"], eps=hp["adam_eps"]', 'lr=3e-3'),
+    # round 2: the shared per-SKU layout
+    ("n11 each SKU's row holds its neighbour's stock and sales", T, 'return lambda o: _sku(f)(o) / capacity(o)',
+     'return lambda o: np.roll(_sku(f)(o), 1, axis=0) / capacity(o)'),
+    ("n12 a feature leaks the SKU's position", T, 'Feature("category", ("category",), _sku("category"), 1.0)',
+     'Feature("category", ("category",), lambda o: _sku("category")(o) + np.arange(len(o["list_price"]))[:, None], 1.0)'),
+    # round 2: what an action means
+    ("n13 order level rounds down, not up", T, 'n = -((levels * ip - a[:, 1] * cap) // (levels * pack))',
+     'n = (a[:, 1] * cap - levels * ip) // (levels * pack)'),
+    ("n14 middle order levels are doubled", T, 'np.clip(n, 0, np.minimum(room, q_max))', 'np.clip(2 * n, 0, np.minimum(room, q_max))'),
+    ("n15 price index shifted by one", T, 'np.clip(a[:, 0], lo, hi)', 'np.clip(a[:, 0] + 1, lo, hi)'),
+    # round 2: the cross-check's helpers
+    ("n16 flatness against all earlier points", X, 'np.mean(curve[-10:-5])', 'np.mean(curve[:-5])'),
+    ("n17 checkpoints are the last k rollouts", T, 'int(np.ceil(i * rollouts / k)) for i in range(1, k + 1)',
+     'rollouts - k + i for i in range(1, k + 1)'),
+    # round 2: the normaliser, C_run and the counts
+    ("n18 normaliser epsilon 1.0", T, 'CLIP, EPS, COUNT0 = 10.0, 1e-8', 'CLIP, EPS, COUNT0 = 10.0, 1.0'),
+    ("n19 variance update drops the between-batch term", T, ' + delta**2 * self.count * bc / tot) / tot', ') / tot'),
+    ("n20 SB3 glue drops the truncation flag", B, '"TimeLimit.truncated": True', '"TimeLimit.truncated": False'),
+    ("n21 held-input refusal removed", T, 'raise ValueError(f"a held input moved', 'print(f"a held input moved'),
+    ("n22 x_train is the last value, and C_run tracked per store 0 only", T, 'self.varied |= (raw != self.first).any(axis=0)',
+     'self.varied |= (raw[:1] != self.first).any(axis=0)'),
+    ("n23 evaluator drops the last day from the counts", X, 'P.input_counts(np.stack(raws), ck)', 'P.input_counts(np.stack(raws[:-1]), ck)'),
+    ("n24 policy's checkpoint clip ignored at evaluation in substitute", T,
+     'z = normalise(np.where(ck["held_cols"], ck["fixed_row"], raw), ck)',
+     'z = normalise(np.where(ck["held_cols"], ck["fixed_row"], raw), {**ck, "clip": 5.0})'),
 ]
-MISSED_AT_REVIEW = {"H2", "N2", "F1", "F3", "C2", "K2", "K3", "K4", "K5", "Q3", "Q5", "Q6", "L1", "L2", "L3",
-                    "A1", "A2", "A3", "A4", "A5", "A6", "A7", "P1", "P2", "P3", "R1"}
+MISSED_AT_REVIEW = dict.fromkeys(["H2", "N2", "F1", "F3", "C2", "K2", "K3", "K4", "K5", "Q3", "Q5", "Q6", "L1", "L2",
+                                  "L3", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "P1", "P2", "P3", "R1"], "r1")
+MISSED_AT_REVIEW |= dict.fromkeys([f"n{i:02d}" for i in (*range(1, 18), 20, 24)], "r2")
 SURVIVES = {}  # break ID: why no test can see it, and why it cannot matter. None is expected to survive.
 
 
@@ -159,7 +205,7 @@ def main():
     a = p.parse_args()
     out, only = Path(os.environ.get("HARNESS_RUN_DIR") or a.out), a.ids
     ids = [b[0].split()[0] for b in BREAKS]
-    if len(set(ids)) != len(ids) or set(SURVIVES) - set(ids) or MISSED_AT_REVIEW - set(ids):
+    if len(set(ids)) != len(ids) or set(SURVIVES) - set(ids) or set(MISSED_AT_REVIEW) - set(ids):
         raise SystemExit("break IDs repeat, or a set names a break that is not listed")
     work = Path(tempfile.mkdtemp(prefix="breaks_t34_"))
     base = _pytest(_copy(work, "base", None), [])
@@ -173,7 +219,7 @@ def main():
             continue
         r = _pytest(_copy(work, name, (fname, old, new)), ["-k", "sigterm" if bid == "S1" else "not sigterm"])
         verdict = "caught" if r["exit"] == 1 else "survived" if r["exit"] == 0 else "error"
-        res.append({"id": bid, "name": name, "file": fname, "missed_at_review": bid in MISSED_AT_REVIEW,
+        res.append({"id": bid, "name": name, "file": fname, "missed_at_review": MISSED_AT_REVIEW.get(bid),
                     "verdict": verdict, **r})
         print(json.dumps({k: res[-1][k] for k in ("id", "verdict", "summary", "failed")}), flush=True)
     survived = [x["id"] for x in res if x["verdict"] == "survived"]
@@ -181,7 +227,8 @@ def main():
     metrics = {"commit": _git("rev-parse", "HEAD"), "experiments_tree": _git("rev-parse", "HEAD:experiments"),
                "experiments_ppo_tree": _git("rev-parse", "HEAD:experiments/ppo"), "code_status": status.splitlines(),
                "base_summary": base["summary"], "breaks": len(res), "caught": sum(x["verdict"] == "caught" for x in res),
-               "missed_at_review_now_caught": sum(x["verdict"] == "caught" and x["missed_at_review"] for x in res),
+               "missed_at_review_now_caught": {r: sum(x["verdict"] == "caught" and x["missed_at_review"] == r for x in res)
+                                               for r in ("r1", "r2")},
                "errors": [x["id"] for x in res if x["verdict"] == "error"], "survived": survived,
                "survived_unexpected": sorted(set(survived) - set(SURVIVES))}
     (out / "breaks.json").write_text(json.dumps({"base": base, "breaks": res, "survives": SURVIVES}, indent=1) + "\n")
