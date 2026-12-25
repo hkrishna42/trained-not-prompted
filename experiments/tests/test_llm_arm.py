@@ -277,7 +277,7 @@ def test_the_prompt_and_the_configuration_played_are_the_ones_recorded_even_if_t
     """prof-rl r1: both files are read once. An edit between two episodes changes neither what the second one
     plays nor what result.json says was played."""
     prompt = tmp_path / "prompt.md"
-    prompt.write_text(PROMPT)
+    prompt.write_text("The first prompt.")
 
     class Editor(Double):
         def __call__(self, body, timeout_s):
@@ -289,9 +289,10 @@ def test_the_prompt_and_the_configuration_played_are_the_ones_recorded_even_if_t
     config = CONFIG | {"prompt": str(prompt)}
     double, rd = play(Editor([]), seeds=(0, 1), config=config)
     assert prompt.read_text() == "Another prompt." and len(double.bodies) == 42
-    assert {b["messages"][0]["content"] for b in double.bodies} == {PROMPT + "\n" + text.RULES}
+    assert {b["messages"][0]["content"] for b in double.bodies} == {"The first prompt.\n" + text.RULES}
     assert not any("LaborDay" in b["messages"][1]["content"] for b in double.bodies)
-    assert result(rd)["prompt_file_sha256"] == L._sha(PROMPT) and result(rd)["llm_config"] == GIVEN | config
+    assert result(rd)["prompt_file_sha256"] == L._sha("The first prompt.")
+    assert result(rd)["llm_config"] == config | {"prompt_text": "The first prompt."}
 
 
 def test_a_reply_from_another_model_ends_the_run_as_an_infrastructure_failure_not_a_fallback_day(play, tmp_path):
@@ -326,6 +327,14 @@ def test_a_provider_outage_is_an_infrastructure_failure_from_the_first_day_past_
     assert res["infrastructure_failure"] == {"cause": "provider outage (protocol 10.4)", "world_id": "small-0", "seed": 0,
                                              "day": 2 * limit, "fallback_days_transport": limit + 1, "days": days}
     assert "metrics" not in res and not jsonl(play.rd / "episodes.jsonl")
+
+
+def test_timeouts_refusals_and_unreadable_replies_are_never_an_outage(play):
+    """10.4: they are the model's behaviour, however many there are. A retry that times out is transport (D-0209)."""
+    _, rd = play(["late"] * 60 + ["refusal"] * 30 + ["prose"] * 30 + ["drop", "late"] * 18, world=K.make_world(n=3, t=180), cap="99")
+    [e] = jsonl(rd / "episodes.jsonl")
+    assert {k: e[k] for k in FALLBACKS} == {"fallback_days_transport": 18, "fallback_days_timeout": 60,
+                                            "fallback_days_refusal": 30, "fallback_days_parse": 30}
 
 
 @pytest.mark.parametrize("reserves, ends", [(38, "InfrastructureFailure"), (37, "BudgetExceeded")])
