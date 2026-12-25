@@ -1,30 +1,31 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T23:06:01Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/100 done. Ledger: 2595 events.
+== LAB BRIEF 2026-12-25T23:29:57Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 39/100 done. Ledger: 2605 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
-  T3.3 [review] baseline-engineer: Reference bounds for normalising scores
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T0.9 [review] hari: Decide what the run record's python field records
   T1.11 [in_progress] protocol-author: The first amendment after the G1 signature
+  T3.3d [in_progress] baseline-engineer: Three small points left by the oracle's second review
 Ready to start (dependencies met):
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T23:06:00Z by baseline-engineer):
-  T3.3 round 2 minors, documents only, commit 24aba79 on the worktree branch (main merged at 01276b4 first). docs/T3.3_reference_bounds.md: the opening no longer says the note holds no result; the age-aware rules are named in section 3 (replans, 'What its value is', 'What it bounds'), section 4 (g = 0 under oracle-list), section 7 (the quality report's methods) and section 8 ('Long lead times', 'Candidates' values are estimates'); section 7 gives the quality gap with '43 of 54 solved, the 11 unsolved all restricted at S = 5 and 7' (checked in quality.json of R-20261225-193612-d6dcdc) beside the branches gaps; section 8 adds the z = 3 limit (8 of 16 at nominal, D-0295, not extended). T3.3-pass-
-  NEXT: Lead: merge 24aba79; then baseline-engineer runs ./h task done T3.3 with the final runs, D-0295 and D-0297 as evidence (not before the merge).
-  RISKS: T3.3d holds the wrong label, the five-times-budget check at +2 to +6 and the base-index tie; untouched here.
+  T3.3c baseline-engineer  hindsight needs less memory, with exactly the same output
+Last handover (2026-12-25T23:29:56Z by lead):
+  T3.3 (oracle, oracle-list, hindsight) is done: seven cited runs from main as predicted, the before-and-after report merged (ee10419, b063877, abf64e4), its tables repeated from main (R-20261225-225623-264319, equal to the scratch run), and round 2 passed by prof-or and prof-rl with minor findings only. The planner is D-0295's and did not change, so T1.11's text stays closed. Verified by the lead: 700 tests on the merged tree, the merged trees equal the tested ones, the comparisons of all seven runs by jq. New task T3.3d (wrong label, a tie in the base index, a five-times-budget run at the far levels) is with baseline-engineer in worktree-agent-a2c08ccf11af5b1d1; run R-20261225-232112-3fbc76 
+  NEXT: Read T3.3d's return, test the merged tree with t33-merge.21xd/run.sh plus test_t33_report.py, merge, have run-operator make the cited restricted_5x run, compare with T3.3d-expected.md, then prof-or reviews. When Hari answers T0.9: correct docs/HARNESS.md lines 87 to 91 (choice b) or brief the change (a), Hari signs task done T0.9 again, a02509a894fe32a39 re-reviews, G1 r13, then the message headed
+  RISKS: Everything about the oracle is on one constructed world; T3.3a must show it on T2.6's. T3.3's runs are kind dev and cannot back a number in the paper; official repeats are planned by note only. The repository still sits on iCloud (Q-027). G1 waits on Hari for T0.9 and T0.8.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
