@@ -68,3 +68,6 @@ def test_either_limit_asks_for_the_count_to_be_revisited():
     assert D.summary([world([near] * 2 + [far] * 18, k=2.0)])["revisit_the_count"] is False     # 10% is not above 10%
     assert D.summary([world([near] * 3 + [far] * 17, k=2.0)])["revisit_the_count"] is True
     assert D.summary([world([far] * 20, k=0.5)])["revisit_the_count"] is True                   # by the reading alone
+    mixed = D.summary([world([far] * 12, k=2.0), world([far] * 8, k=0.5)])
+    assert mixed["revisit_the_count"] is False                                                  # the median hides the 8
+    assert mixed["short"]["share_of_those_reading_below_the_limit"] == pytest.approx(0.4)       # so their share is reported

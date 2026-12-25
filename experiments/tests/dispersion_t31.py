@@ -9,7 +9,7 @@ parameters, so it is a diagnosis: no arm and no choice of theta uses it.
     python experiments/tests/dispersion_t31.py                      the smoke configuration at assumed sizes: arithmetic, no episode
     python experiments/tests/dispersion_t31.py WORLD.json [...]     the check, on T2.6's train and dev worlds
 
-Run from the repository root under ./h run exec."""
+Run from the repository root under ./h run exec. When, by whom and what follows if a limit fires: D-0273."""
 import json
 import os
 import sys
@@ -84,6 +84,7 @@ def summary(worlds):
         its, hit = g["class"] == c, (g["class"] == c) & g["in_gap"]
         out[c] = {"skus": int(its.sum()), "in_gap": int(hit.sum()), "share": float(hit.sum() / max(its.sum(), 1)),
                   "median_reading_at_1_a_day_or_more": float(np.nanmedian(g["reading"][its])) if (g["reading"][its] > 0).any() else None,
+                  "share_of_those_reading_below_the_limit": float((g["reading"][its & (g["reading"] > 0)] < LOW).mean()) if (g["reading"][its] > 0).any() else None,
                   "x_in_gap": [float(v) for v in np.sort(g["x"][hit])[[0, -1]]] if hit.any() else None,
                   "worst_case_earns": float(g["loss_a_case"][hit].min()) if hit.any() else None,
                   "worst_loss_an_episode": float((g["loss_a_case"] * 180 / np.maximum(g["life"], 1))[hit].min()) if hit.any() else None}
