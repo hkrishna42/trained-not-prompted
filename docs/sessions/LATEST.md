@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T04:25:56Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 34/94 done. Ledger: 2281 events.
+== LAB BRIEF 2026-12-25T04:27:48Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 34/94 done. Ledger: 2285 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,17 +17,17 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T04:25:55Z by lead):
-  T4.2a round 3 is requested. The five cited runs from main (df435a5) equal the predictions committed before them: 295 passed, 182 of 182 and 42 of 42 prompts rebuilt, the same call-log digest, and the mislabelled run refused before any call.
-  NEXT: On the reviewers' reports: if test-engineer (a13d0f7bc4e2b9b34) and integrity-auditor (a7f5885d71b530e79) both pass, llm-engineer (a2354d7b1c5d16ab6) runs task done on T4.2a, then on T4.2 (D-0260). Code merges are possible again. T3.2 and T3.3 are with their authors; T3.1 is on hold until G1; T0.9 waits for Hari's choice.
-  RISKS: As in the previous handover.
+Last handover (2026-12-25T04:27:47Z by lead):
+  integrity-auditor passed T4.2a in round 3 with two minors: a command that changes HARNESS_WORLDS (and, for arms that are not model arms, the kind) could open the test-world seal unseen by C14. No test world exists. Recorded under T3.7 and T2.6.
+  NEXT: Wait for test-engineer (a13d0f7bc4e2b9b34) on T4.2a. If it passes: llm-engineer closes T4.2a, then T4.2. Then open one small task that compares kind, worlds and campaign with the ledger for every arm, reviewed by test-engineer and integrity-auditor, due before T2.6 and T4.4.
+  RISKS: As in the previous handover, plus the seal gap above.
 Reviews not yet passed:
-  task:T4.2a test-engineer: revise (docs/reviews/task-T4.2a__test-engineer__r1.md)
+  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T4.2a test-engineer: revise (docs/reviews/task-T4.2a__test-engineer__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
