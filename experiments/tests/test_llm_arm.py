@@ -420,6 +420,7 @@ def official(tmp_path, monkeypatch):
         for k, v in {"HOME": lab, "KEY_FILE": lab / "none", "RUN_DIR": go.rd, "RUN_ID": "R-t", "RUN_KIND": "official",
                      "WORLDS": "dev", "MOCK": "0", "SEED": "", "CONFIG": config}.items():
             monkeypatch.setenv(f"HARNESS_{k}", str(v))
+        subprocess.run([lab / "h", "init", "--actor", "lead"], check=True)
         if frozen:
             subprocess.run([lab / "h", "freeze", "add", "arm:llm-A", "--actor", "lead", "--paths", *frozen, *code], check=True)
         after(lab)
@@ -438,13 +439,13 @@ def test_an_official_run_plays_its_one_episode_with_the_frozen_files_of_its_labe
     assert result(rd)["llm_config"] == GIVEN and result(rd)["metrics"]["episodes"] == 1
 
 
-@pytest.mark.parametrize("plan, error", [(["ok"] * 3 + ["other model"], "InfrastructureFailure"), (["drop"] * 6, "InfrastructureFailure")])
-def test_an_official_run_that_stops_holds_no_finished_episode(official, plan, error):
-    """T4.2a (1): the harness lets no claim rest on a failed run, so a finished episode must never sit in one."""
-    with pytest.raises(RuntimeError) as e:
-        official(plan)
-    assert type(e.value).__name__ == error and jsonl(official.rd / "episodes.jsonl") == []
-    assert not list((official.rd / "trajectories").iterdir()) and result(official.rd)["not_started"] == []
+@pytest.mark.parametrize("plan, seeds", [(["ok"] * 3 + ["other model"], (0,)), (["drop"] * 6, (0,)), (["ok"] * 24 + ["other model"], (0, 1))])
+def test_no_finished_episode_sits_in_an_official_run_that_ends_as_failed(official, plan, seeds):
+    """T4.2a (1): the harness lets no claim rest on a failed run, nor on an analysis of one. The third run would stop
+    in its second episode, so it may not start."""
+    with pytest.raises((RuntimeError, SystemExit)):
+        official(plan, seeds=seeds)
+    assert not list(official.rd.glob("trajectories/*")) and not any(f.read_text() for f in official.rd.glob("episodes.jsonl"))
 
 
 @pytest.mark.parametrize("case, says", [
