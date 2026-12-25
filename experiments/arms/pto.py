@@ -6,11 +6,13 @@ Every morning, on all the days seen this episode:
    elasticity; department weekday, SNAP, event and season effects; the lift cap) under a negative binomial
    with normal priors. A sold-out day enters as P(D >= sales). Each SKU's dispersion k has weights on a grid.
 2. Scenarios. Each draws every coefficient from the posterior and k from its weights, then demand by 5.1's
-   inverse CDF, with one uniform per SKU and day shared by all prices, from a scrambled Sobol net per SKU.
+   inverse CDF, with one uniform per SKU and day shared by all prices, from a scrambled Sobol net per SKU that is
+   shifted anew every morning.
 3. Plan, SKU by SKU (they are independent, env_spec 1), by mean profit over the scenarios, simulated by
    env_spec 3's day and 7's accounting over lead time plus shelf life (plus 14 days if non-perishable): first a
-   reorder policy and base price for the later days, then today's price and order jointly, given that policy.
-Only today's prices and orders are played.
+   reorder policy and base price for the later days, any allowed one, then today's price and order jointly, given
+   that policy. For a perishable whose case outlasts its shelf life the later days may also mark down what would
+   expire (plan(), simulate()). Only today's prices and orders are played.
 
 The later days follow a base-stock policy at a base price, the class li2009perishablepricing and
 feng2020lostsales (abstracts only) support for perishable and lost-sales joint pricing, its levels set by
@@ -123,7 +125,7 @@ def log_ratio(obs):
 
 class Forecast:
     def __init__(self, seed):
-        self.rng = np.random.default_rng([seed, STREAM])
+        self.seed = [seed, STREAM]
         self.y = self.theta = None
 
     def record(self, obs):
@@ -178,33 +180,36 @@ class Forecast:
         """One function per morning: demand(i, indices, d) -> (d, prices, M) units for SKU i, d <= days."""
         M, grid = PARAMS["scenarios"], np.array(PARAMS["k_grid"])
         N = len(obs["list_price"])
-        if not hasattr(self, "table"):                              # the episode's draws, made once
+        if not hasattr(self, "table"):                              # made once an episode
             strata = (np.arange(M) + 0.5) / M
             lam = np.exp(np.arange(LOG0, LOG1 + STEP, STEP))[:, None]
             size = grid[:, None, None]
             self.table = nbinom.ppf(strata, size, size / (size + lam)).astype(np.float32)
-            half = self.rng.standard_normal((3 * N + self.rows.shape[1], M // 2))
-            self.normal = np.hstack([half, -half])
-            longest = obs["pipeline"].shape[1] + int((2 + PARAMS["spread"]) * obs["on_hand"].shape[1]) + 15
-            net = np.stack([Sobol(longest + 1, rng=self.rng).random(M).T for _ in range(N)])
-            self.u, self.v = (net[:, 1:] * M).astype(np.int64), net[:, 0]
+            longest = obs["pipeline"].shape[1] + int((2 + PARAMS["spread"]) * obs["on_hand"].shape[1]) + 16
+            rng = np.random.default_rng(self.seed)
+            self.net = np.stack([Sobol(longest, rng=rng).random(M).T * M for _ in range(N)]).astype(np.int64)
+        # New draws every morning, from the seed and the day, so that no SKU keeps one sample's error all episode. A
+        # digital shift of the net leaves each of its days with one uniform in each of the M strata.
+        rng = np.random.default_rng([*self.seed, self.y.shape[1]])
+        half = rng.standard_normal((3 * N + self.rows.shape[1], M // 2))
+        normal, net = np.hstack([half, -half]), self.net ^ rng.integers(M, size=(*self.net.shape[:2], 1))
         future, ratio = ahead(obs, days), log_ratio(obs)
         level, trend, beta = (np.zeros((N, M)) for _ in range(3))
         common = np.zeros((N, days, M))
         for g, who in self.members.items():
             n = len(who)
             root = np.linalg.cholesky(self.precision[g])
-            th = self.theta[g][:, None] + solve_triangular(root.T, self.normal[:len(root)], lower=False)
+            th = self.theta[g][:, None] + solve_triangular(root.T, normal[:len(root)], lower=False)
             level[who], trend[who], beta[who] = th[:n], th[n:2 * n], np.minimum(th[2 * n:3 * n], 0.0)
             common[who] = future @ th[3 * n:]
         cum = np.cumsum(self.weights, axis=1)
-        k = np.stack([np.searchsorted(cum[i], self.v[i] * cum[i, -1]) for i in range(N)])
+        k = np.stack([np.searchsorted(cum[i], (net[i, 0] + 0.5) / M * cum[i, -1]) for i in range(N)])
 
         def demand(i, indices, d):
             at_list = level[i] + trend[i] * np.arange(d)[:, None] / 365.25 + common[i, :d]
             lift = np.minimum(beta[i] * ratio[i, indices][:, None], LOG_CAP)
             row = np.rint((at_list[:, None] + lift - LOG0) / STEP).astype(np.int64)
-            return self.table[k[i], np.clip(row, 0, self.table.shape[1] - 1), self.u[i, :d, None]]
+            return self.table[k[i], np.clip(row, 0, self.table.shape[1] - 1), net[i, 1:d + 1, None]]
 
         return demand
 
@@ -238,7 +243,7 @@ def simulate(s, D, level, gap, base, clear, price, order):
     weight = np.clip((s.horizon + s.spread - np.arange(len(D) + s.L)) / (s.spread + 1), 0, 1).astype(np.float32)
     out = np.zeros((len(order), D.shape[2]), dtype=np.float32)      # left the shelf since this morning
     profit, placed, received = np.zeros_like(out), [], []
-    lands = [s.on_hand[0] > 0, *(s.pipeline[s.L - t - 1] > 0 for t in range(1, s.L))]    # does any plan receive units on t
+    lands = [s.on_hand[0] > 0, *(s.pipeline[s.L - t - 1] > 0 for t in range(1, s.L))]    # units for any plan on day t
 
     def due(t):                                                     # units whose last sellable day is t or earlier
         return received[t - s.S + 1] if t >= s.S - 1 else np.float32(s.on_hand[s.S - 1 - t:].sum())
