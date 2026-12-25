@@ -1,0 +1,29 @@
+# D-0252: T3.2: pto's design: a censored negative-binomial forecast of 5.1's form with posterior draws, and a daily sample-average search over joint price-and-order policies simulated with the true cohort dynamics
+
+- Date: 2026-12-25T00:49:33Z
+- Actor: baseline-engineer
+- Session: S-0445
+- Task: T3.2
+- Reversible: yes
+- Needs Hari: no
+- Supersedes: n/a
+
+## Context
+
+Protocol 4.9 requires a stochastic rolling-horizon planner: expected profit under the forecast distribution, re-solved daily, horizon at least book lead time plus book shelf life (lead time plus 14 days for non-perishables), prices and orders planned jointly from the allowed grid, a censoring-aware online forecast of env_spec 5.1's form, observation only. T3.2's task text still says certainty-equivalent; under D-0081 the protocol governs. One tuning attempt plays 30 episodes of 180 days and 50 SKUs, 30 attempts, so the plan must be cheap: 900 episodes. Recorded before the planner is written. Only primitives were timed (scratch), no arm was played.
+
+## Options considered
+
+Forecast: (a) moving averages per SKU on in-stock days (not 5.1's form, drops censored days); (b) a penalised censored negative-binomial regression per department, normal priors on every 5.1 term, normal approximation to the posterior; (c) MCMC (too slow for a daily solve). Estimation error: (d) plug-in estimates; (e) each scenario draws its own parameters from the posterior. Plan: (f) an exact DP per SKU as the oracle's (seconds per SKU, cannot be re-solved daily); (g) an age-blind DP (loses what markdowns react to); (h) two-stage SAA with one fixed order path for all scenarios (no recourse, overstates the need for stock); (i) SAA over a parametric policy for the later days with today's price and order searched freely (rollout); (j) a newsvendor quantile level with a separate markdown rule (not joint, and close to H*).
+
+## Decision
+
+(b), (e), (i). FORECAST. Per department, MAP by Newton's method over all days seen this episode (the prehistory included) of 5.1's log-mean: SKU level, SKU trend, SKU elasticity on the log of the charged price ratio with 5.1's lift cap, and department weekday, SNAP, event and season effects, each with a normal prior centred at 0, except elasticity, centred at -list/(list - unit_cost), which env_spec 11 says any arm may read. A sold-out day contributes P(D >= sales), so a day opened empty contributes nothing. Dispersion k per SKU: posterior weights on a fixed grid at the fitted mean. The prehistory's events are not observed and enter as 0, its SNAP flag as the mean of the first lookahead. UNCERTAINTY. M scenarios; each draws all regression coefficients from the normal posterior and k from its weights, and one uniform per SKU and day, stratified over the M scenarios, mapped through the inverse CDF, the same uniforms at every price. PLAN. Per SKU and day, two searches by mean simulated profit over the same scenarios: first a policy for the later days (reorder level = mean + z sd of demand over lead time + 1 days, a reorder gap in multiples of the EOQ, a base price index), then today's price index (every allowed one) jointly with today's order in cases, given that policy. The simulation uses env_spec 3's order of events and 7's accounting: cohorts, FIFO, write-off, lead time, case packs, capacity, order fee, holding, disposal. HORIZON H = L + S (perishable) or L + 14, the shortest 4.9 allows; no order that would arrive after it; stock left then is worth its cost unless it expires in S - 1 further days of simulated demand without orders. LEAD TIME AND SHELF LIFE start at book values and move to what the store's records show (an order still outstanding past the book lead time; the age at which units were written off, or units on hand past the book life): the observed pipeline and stock cannot be simulated otherwise. CONSTRAINED REGIME: index at most list; a non-perishable's price is held to the next Saturday. RANDOMNESS: scenario draws are made once per episode from [seed, 'pto'], so a repeat gives the same actions. TUNABLE, all in PARAMS in pto.py: M, extra horizon days, the prior sds, the k grid, the z, gap and base-price grids, the width of today's order search. Attempt 0 uses no train-world store-days (4.3 allows up to E). TIME TARGET: at most 60 CPU seconds per 180-day, 50-SKU episode on one core, i.e. at most 15 CPU hours for 30 attempts of 30 episodes.
+
+## Why
+
+Every row of 4.9 is met by one mechanism: a policy is judged by its expected profit under draws of both demand and the estimates, so safety stock comes out of the search instead of being added. Rollout keeps the true cohort dynamics, which decide spoilage and markdowns, and gives later days recourse, at the cost of restricting later days to a base-stock policy at a base price; the verified sources support that class for perishable and lost-sales joint pricing (li2009perishablepricing and feng2020lostsales, abstracts only; gioia2023perishable, full text, simulation-optimised base-stock with weekday targets), and barati2026gyminvmgmt's blind stochastic planner is the nearest precedent. Under FIFO a cohort's fate follows from cumulative receipts and issues, so no age array is simulated and the search is cheap. The censored score has a closed form, so Newton costs milliseconds.
+
+## How we would know it was wrong
+
+An episode at the official shapes takes more than 60 CPU seconds; or on small instances solved exactly the plan at the true parameters earns clearly less than the exact optimum, so the policy class for later days is too narrow; or env_spec 5.3 selects the zero-inflated family, which this likelihood approximates only through small k (then the forecast is revisited by decision before attempt 0's first dev run); or T2.4's fits put many k below the grid's lowest value; or prof-or judges that a plan whose later days follow a parametric policy is not 4.9's plan.

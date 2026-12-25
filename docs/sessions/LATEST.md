@@ -1,30 +1,32 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T00:31:28Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/93 done. Ledger: 1976 events.
+== LAB BRIEF 2026-12-25T00:53:52Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/93 done. Ledger: 2000 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
-  T3.3 [in_progress] baseline-engineer: Reference bounds for normalising scores
+  T3.1 [in_progress] baseline-engineer: Tuned inventory and pricing heuristics
+  T3.2 [in_progress] baseline-engineer: Predict-then-optimise baseline
+  T3.3 [review] baseline-engineer: Reference bounds for normalising scores
   T3.4 [in_progress] rl-engineer: PPO in one auditable file
   T4.2 [review] llm-engineer: The prompted agent
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T0.9 [review] hari: Decide what the run record's python field records
 Ready to start (dependencies met):
-  T3.1 baseline-engineer  Tuned inventory and pricing heuristics
-  T3.2 baseline-engineer  Predict-then-optimise baseline
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T00:31:28Z by lead):
-  T4.2's round-1 fix is ready on its branch (047300c), with D-0248 to D-0250. It clashes with 7 of test-engineer's new runner tests over the outage share on 6-day worlds; test-engineer is deciding which is right and adding a check of the outage rule. T3.3's full_size run is still going.
-  NEXT: As in the previous handover for T3.3, the stale-test fix and T3.4. For T4.2: when test-engineer reports, run both branches together on a scratch copy with 07408a5, merge, have run-operator make the four runs in T4.2-expected.md, then request round 2 from prof-rl, test-engineer and integrity-auditor.
-  RISKS: As in the previous handover.
+Last handover (2026-12-25T00:53:51Z by lead):
+  T4.2's fix and test-engineer's runner tests agree and pass together on a scratch merge with main (291 tests); one branch, worktree-agent-a2c0902693836c889 at 6bdfae2, holds both. T3.3's author is fixing round 1's findings. T3.4's cross-check is still running.
+  NEXT: When R-20261225-004403-5fd625 ends: commit it, have rl-engineer compare and submit T3.4, merge 6bdfae2, and have run-operator make T4.2's four mock runs. Then T4.2 round 2 (prof-rl, test-engineer, integrity-auditor) and T3.4 round 1 (test-engineer, prof-rl).
+  RISKS: test-engineer wrote part of T4.2's tests, so its review of the runner is not fully independent of them; integrity-auditor and prof-rl are. T3.1 fills one field of experiments/evaluate.py, which T4.2 also changes.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
-  task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
+  task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
+  task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
