@@ -22,7 +22,7 @@ import pytest
 import simkit as K
 
 ROOT = Path(__file__).resolve().parents[2]
-ARMS = ["naive", "random", "llm-A"]  # add each new arm here when it lands
+ARMS = ["naive", "random", "heuristic", "pto", "llm-A"]  # add each new arm here when it lands
 KINDS = ["smoke", "dev", "tune", "analysis", "official"]
 # The runner's main() with the double. argv[2] says how many days of each episode, in run order, lose both attempts to
 # transport errors: every second day from its second. On any other day a hash of the user message picks the event of
@@ -64,7 +64,8 @@ Path(sys.argv[1]).write_text(json.dumps(sent))
 
 def _start(tmp_path, arm, kind, seeds, declared="dev", tag="a", days=10, lost=None):
     """The finished process of one run and its folder. By default each llm-A episode loses 1 day of 10 to transport
-    errors, the most that is not an outage (protocol 10.4, D-0248), so a second, passed on, would end the run."""
+    errors, the most that is not an outage (protocol 10.4, D-0248), so a second, passed on, would end the run. The
+    kit's worlds have 8 days of history: heuristic needs 7 (protocol 4.10)."""
     world = tmp_path / "world.json"
     world.write_text(json.dumps(K.make_world(n=3, t=days, family="dev", world_id="dev-runner-1")))
     run_dir = tmp_path / f"run-{arm}-{kind}-{tag}"
@@ -108,6 +109,21 @@ def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm
             assert any(v is not None for row in sp for v in row)
         else:
             assert e["static_profit"] is None, (arm, kind)
+
+
+@pytest.mark.parametrize("arm", ARMS)
+def test_estimation_fallbacks_are_written_for_the_heuristic_only(tmp_path, arm):
+    """Protocol 5.1: for each shelf-life class, the SKU-days on which H*'s window widened and those on which its last
+    estimate was carried (4.10; the two names are D-0253's); null for every other arm."""
+    [e] = _run(tmp_path, arm, "dev", [0])
+    got = e["estimation_fallbacks_by_class"]
+    if arm == "heuristic":
+        assert got is not None and set(got) == {"short", "medium", "non_perishable"}
+        for c, v in got.items():
+            assert set(v) == {"widened", "carried"} and min(v.values()) >= 0, (c, v)
+            assert sum(v.values()) <= e["order_clips_by_class"][c]["sku_days"], (c, v)
+    else:
+        assert got is None
 
 
 @pytest.mark.parametrize("arm", ARMS)
