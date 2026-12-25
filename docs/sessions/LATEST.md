@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T02:01:30Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/93 done. Ledger: 2066 events.
+== LAB BRIEF 2026-12-25T02:02:15Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/93 done. Ledger: 2068 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,17 +17,17 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T02:01:29Z by lead):
-  T3.2 (pto) has its timing run and its round 1 package (docs/review_packages/T3.2.md); the review is requested and goes to prof-or once T3.1's is filed. In review now: T3.1 (prof-or), T3.4 (test-engineer), T4.2 round 2 (prof-rl, integrity-auditor).
-  NEXT: When prof-or files on T3.1, dispatch T3.2's review. When test-engineer files on T3.4, dispatch a fresh test-engineer on T4.2 round 2 and send the T3.4 report to rl-engineer. Main is free for merges: test-engineer's runner tests for heuristic and pto, then rl-engineer's and T3.3's fixes, each after a trial merge with the full tests.
-  RISKS: As in the previous handover. Two failed smoke runs under T3.4 (R-20261225-020005-267c08, R-20261225-020034-668736) are rl-engineer's and not yet explained; ask if the report does not mention them.
+Last handover (2026-12-25T02:02:14Z by lead):
+  test-engineer added heuristic and pto to the runner's tests, with a test that only heuristic writes estimation_fallbacks_by_class (10e0ea2 on worktree-agent-a2c0902693836c889; 38 passed on main's code, which has not changed since). The lead read the diff: one test file, no existing assertion changed. It is ready to merge and held only so that the file does not change under T4.2's two reviewers.
+  NEXT: When prof-rl and integrity-auditor have filed on T4.2: merge 10e0ea2 (no retest needed while main's code equals 072452d), then dispatch a fresh test-engineer on T4.2 round 2 if the one on T3.4 has filed. When prof-or files on T3.1, dispatch T3.2's review.
+  RISKS: As in the previous handover.
 Reviews not yet passed:
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
   task:T3.4 prof-rl: revise (docs/reviews/task-T3.4__prof-rl__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
-  task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
