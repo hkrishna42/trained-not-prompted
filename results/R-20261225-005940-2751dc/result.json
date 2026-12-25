@@ -1,0 +1,19 @@
+{
+ "metrics": {
+  "episodes": 5,
+  "store_days": 900
+ },
+ "arm": "heuristic",
+ "worlds": [
+  "small-50"
+ ],
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "harness_seed": null,
+ "note": "counts only; any score is computed from episodes.jsonl by analysis code (protocol 4.2)"
+}

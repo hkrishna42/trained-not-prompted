@@ -3,11 +3,12 @@ with the scripted double in the model's place and every event of protocol 9.4. M
 measures a model. The world is tests/sim/simkit.py's, built in code, and describes no store.
 
     ./h run exec --mock --actor run-operator --arm smoke --kind smoke --config configs/llm/scripted.json --task T4.2 -- \\
-        uv run --locked --no-editable python -m experiments.llm_smoke [--mismatch]
+        uv run --locked --no-editable python -m experiments.llm_smoke [--mismatch | --outage]
 
 It writes what the runner writes, the world, and in result.json's metrics the prompt's tokens per day (the
 wrapper's count) and the wall time per simulated day with the double's answers included. With --mismatch the
-fourth reply comes from another model, and the run must fail (protocol 10.4).
+fourth reply comes from another model, and with --outage no attempt gets a reply; both runs must fail as
+infrastructure failures (protocol 10.4), the second on its nineteenth day.
 """
 import json
 import os
@@ -26,6 +27,7 @@ CONFIG = json.loads((evaluate.ROOT / "configs" / "llm" / "scripted.json").read_t
 # One entry per attempt; an empty plan, or the end of one, is "ok". "drop" is a transport error, which is retried.
 EVERY_EVENT = ["ok", "long notes", "drop", "ok", "ok", "drop", "drop", "ok", "late", "ok", "refusal", "ok", "prose",
                "ok", "fields", "ok", "above Q_max", "ok", "clips"]
+FAILURES = {"--mismatch": ["ok"] * 3 + ["other model"], "--outage": ["drop"] * 360}
 ITEM = re.compile(r"^S(\d+), .*?list price (\S+),.*?case pack (\d+) .*?^    sold: [^\n]*?(\d+)$", re.MULTILINE | re.DOTALL)
 
 
@@ -71,8 +73,7 @@ def main():
     sys.path.insert(0, str(evaluate.ROOT / "tests" / "sim"))
     import simkit
     (run_dir / "world.json").write_text(json.dumps(simkit.official_size_world()))
-    plan = ["ok"] * 3 + ["other model"] if "--mismatch" in sys.argv else EVERY_EVENT
-    double, start = Double(plan), time.perf_counter()
+    double, start = Double(FAILURES.get(sys.argv[-1], EVERY_EVENT)), time.perf_counter()
     evaluate.main(["--arm", "llm-A", "--world", str(run_dir / "world.json"), "--seeds", "0", "--cap-usd", "50"],
                   send=double, sleep=lambda s: None)
     wall = time.perf_counter() - start

@@ -1,32 +1,31 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T00:51:53Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/93 done. Ledger: 1998 events.
+== LAB BRIEF 2026-12-25T13:22:08Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/96 done. Ledger: 2423 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
-  T3.1 [in_progress] baseline-engineer: Tuned inventory and pricing heuristics
-  T3.2 [in_progress] baseline-engineer: Predict-then-optimise baseline
+  T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
   T3.3 [review] baseline-engineer: Reference bounds for normalising scores
-  T3.4 [in_progress] rl-engineer: PPO in one auditable file
-  T4.2 [review] llm-engineer: The prompted agent
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T0.9 [review] hari: Decide what the run record's python field records
 Ready to start (dependencies met):
+  T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T00:51:52Z by lead):
-  T3.3 round 1 is revise from both prof-or and prof-rl. The lead confirmed a real bug: at lead times above one day the oracle's age-blind plans are read for the wrong day. The author has one combined brief: fix it test-first, measure the approximate branches against exact optima, settle the grid (D-0232's wrong-if fired), and supersede D-0251 afterwards.
-  NEXT: MERGE NO CODE until R-20261225-004403-5fd625 (T3.4's cross-check) ends; then rl-engineer compares and submits, and test-engineer and prof-rl review T3.4. T3.3: round 2 needs new cited runs of the changed sections. T4.2: waits on test-engineer.
-  RISKS: No score may use D-0251 until T3.3's planner is settled. The make-up of the score's denominator is a protocol question for the amendment.
+  T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
+Last handover (2026-12-25T13:22:07Z by lead):
+  T3.2 is done (closed by its author after prof-or's round 2 pass; D-0285 attempt 0, D-0287 the limit's text and the trigger).
+  NEXT: T3.3 (a2c08ccf11af5b1d1) should report soon: read D-0282, D-0283 and D-0286, trial merge, full tests, merge, runs from main, then round 2 with prof-or and prof-rl. T3.1 is on hold until G1; T0.9 waits for Hari's choice.
+  RISKS: D-0286: the model oracle is up to 29% below the optimum on small solvable instances where it uses its age-blind branch. Q-035 is open.
 Reviews not yet passed:
-  task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
@@ -43,6 +42,7 @@ Waiting on Hari:
   Q-032 Harness faults from the lead's whole-repo audit of 2026-12-24 (main at dfd590d). Each was reproduced on a throwaway copy with its own ledger; these are scratch 
   Q-033 The money plan for the small-model fine-tuning tier (D-0237, from T5.1; its recorded flag says 'Needs Hari: no' by mistake). Two things to decide before T5.2 re
   Q-034 Replaces Q-033, which named the wrong task and left out a risk (prof-rl, T5.1 r4). Answer this one; Q-033 needs no separate answer. The money plan for the small
+  Q-035 Should ./h run exec refuse a command that sets a HARNESS_ variable itself? (Harness finding, yours to decide; wanted before T2.6 writes the first test world.) s
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.

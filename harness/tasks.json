@@ -1279,6 +1279,50 @@
     "test-engineer"
    ],
    "gate": "G4"
+  },
+  {
+   "id": "T4.2a",
+   "phase": "4",
+   "title": "The model arms' runner in official runs: citable episodes and the frozen configuration",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.1"
+   ],
+   "accept": "(1) In official runs no finished episode of a language-model arm can sit in a run that ends as failed, so that every episode D-0248 says stands can back a claim; a recorded decision fixes the rule, the runner enforces it, and a test shows it. (2) An official run of llm-A, llm-B or llm-C is refused before any call unless its configuration and its prompt are the frozen ones for that label; tests cover a committed configuration naming another model and a prompt file outside the freeze. (3) A program rebuilds every logged prompt of a finished run from its folder and compares the hashes; a registered run gives the count for R-20261225-015449-d1e6f8. (4) integrity-auditor's minors and questions of T4.2 round 2 are answered in writing. (5) The runner's language-model part passes the review that protocol 10.10 asks for (D-0103's row). Merged before T4.4 freezes any model arm.",
+   "review": [
+    "test-engineer",
+    "integrity-auditor"
+   ],
+   "gate": "G4"
+  },
+  {
+   "id": "T4.2b",
+   "phase": "4",
+   "title": "The runner refuses a run whose kind, worlds or campaign differ from the ledger, for every arm",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.2a"
+   ],
+   "accept": "(1) For every arm, experiments/evaluate.py refuses before any episode a run whose run ID, kind, mock flag, declared worlds or campaign is not what the ledger recorded for the run whose folder it writes to; one test per value, one of them integrity-auditor's case of T4.2a r3 through the real ./h in a throwaway lab (filed with --worlds dev, HARNESS_WORLDS=test inside the command, a test-family world), and a registered run shows them passing. (2) What a run without a ledger record may do is decided and recorded, so that evaluate.py cannot give a citable result or open the test-world seal that way; tests/runner still passes. (3) The check that the installed storegym equals src/storegym also holds in the process that plays the episode (probe R of test-engineer's T4.2a r2 is a test), and a file left over in the installed copy is tested. (4) Merged before T2.6 writes any test world and before T4.4 freezes evaluate.py.",
+   "review": [
+    "test-engineer",
+    "integrity-auditor"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T4.2c",
+   "phase": "4",
+   "title": "The last small gaps in evaluate.py's run check, before it is frozen",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.2b"
+   ],
+   "accept": "(1) A run's own folder means the results folder of the lab whose ledger is read, not any folder of that name (integrity-auditor, T4.2b r2, first finding), with a test. (2) Tests that turn red on each breakage that survived test-engineer's T4.2b r2: the episode's process no longer compares the arm (X23) or the campaign (X22), it refuses every shift episode (X21), the runner no longer follows links (X18). (3) The list of what is still possible names --episode started by hand on train and dev worlds. (4) A registered run shows the tests passing, and it is merged before T4.4 freezes evaluate.py.",
+   "review": [
+    "test-engineer"
+   ],
+   "gate": "G4"
   }
  ]
 }

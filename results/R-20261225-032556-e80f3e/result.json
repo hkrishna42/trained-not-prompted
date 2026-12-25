@@ -1,0 +1,1291 @@
+{
+ "label": "DEVELOPMENT ON ASSUMED VALUES, from filed rows; not a result about any store",
+ "from": "R-20261225-030856-0454d8",
+ "metrics": {
+  "split": {
+   "1/3|g|short, under 1 a day|dropped at least once": {
+    "sku_episodes": 80,
+    "skus": [
+     0,
+     3,
+     6,
+     10,
+     13,
+     16,
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     0.9523216354391151,
+     0.8521224823345968,
+     0.7953318663566362,
+     0.7681887297471719,
+     0.7429331694022433,
+     0.7249615624372514
+    ],
+    "true_demand_at_list_over_its_mean": 1.0366432896508015
+   },
+   "1/3|g|short, under 1 a day|never dropped": {
+    "sku_episodes": 0,
+    "skus": [],
+    "estimate_over_true_by_30_days": null,
+    "true_demand_at_list_over_its_mean": null
+   },
+   "1/3|a|short, under 1 a day|ends at exactly 0": {
+    "sku_episodes": 23,
+    "skus": [
+     0,
+     3,
+     6,
+     10
+    ],
+    "estimate_over_true_by_30_days": [
+     0.7306754567158594,
+     0.40977191595075896,
+     0.18689006012388698,
+     0.06561454846362531,
+     0.003555335659702229,
+     0.0
+    ],
+    "true_demand_at_list_over_its_mean": 1.031742592847135
+   },
+   "1/3|a|short, under 1 a day|does not": {
+    "sku_episodes": 57,
+    "skus": [
+     3,
+     6,
+     10,
+     13,
+     16,
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     1.0660725699967872,
+     1.0669858962846541,
+     1.0776142502707258,
+     1.2058915543930364,
+     0.9892819236816432,
+     1.0028472899016185
+    ],
+    "true_demand_at_list_over_its_mean": 1.0444675787121886
+   },
+   "1/3|g|medium, under 1 a day|dropped at least once": {
+    "sku_episodes": 59,
+    "skus": [
+     1,
+     4,
+     7,
+     11,
+     14,
+     17
+    ],
+    "estimate_over_true_by_30_days": [
+     0.880568847746964,
+     0.6096531644064186,
+     0.6076138402490988,
+     0.547477710630067,
+     0.5237734503781095,
+     0.46777937737965036
+    ],
+    "true_demand_at_list_over_its_mean": 0.9876981677797583
+   },
+   "1/3|g|medium, under 1 a day|never dropped": {
+    "sku_episodes": 21,
+    "skus": [
+     17,
+     21,
+     24
+    ],
+    "estimate_over_true_by_30_days": [
+     0.9937667323980076,
+     0.9355863458554254,
+     0.9994866234635227,
+     1.080227003362315,
+     0.9549800411420761,
+     0.9594093467751373
+    ],
+    "true_demand_at_list_over_its_mean": 1.0193092071603687
+   },
+   "1/3|a|medium, under 1 a day|ends at exactly 0": {
+    "sku_episodes": 25,
+    "skus": [
+     1,
+     4,
+     7
+    ],
+    "estimate_over_true_by_30_days": [
+     0.6737125559931703,
+     0.5136735392868655,
+     0.2738118878187369,
+     0.18986078016666902,
+     0.2353035839266023,
+     0.10656851608176447
+    ],
+    "true_demand_at_list_over_its_mean": 0.9852572123040372
+   },
+   "1/3|a|medium, under 1 a day|does not": {
+    "sku_episodes": 55,
+    "skus": [
+     1,
+     7,
+     11,
+     14,
+     17,
+     21,
+     24
+    ],
+    "estimate_over_true_by_30_days": [
+     1.021170431040062,
+     0.9959511830655332,
+     1.050920874827657,
+     1.029502194573396,
+     0.9688199107370107,
+     0.9691005785183975
+    ],
+    "true_demand_at_list_over_its_mean": 1.0328432576696454
+   },
+   "0.481|g|short, under 1 a day|dropped at least once": {
+    "sku_episodes": 80,
+    "skus": [
+     0,
+     3,
+     6,
+     10,
+     13,
+     16,
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     0.9629704092590747,
+     0.8707329266435687,
+     0.8110907069659241,
+     0.7773683756382878,
+     0.7464474525913359,
+     0.7303063197383495
+    ],
+    "true_demand_at_list_over_its_mean": 1.0300791158059894
+   },
+   "0.481|g|short, under 1 a day|never dropped": {
+    "sku_episodes": 0,
+    "skus": [],
+    "estimate_over_true_by_30_days": null,
+    "true_demand_at_list_over_its_mean": null
+   },
+   "0.481|a|short, under 1 a day|ends at exactly 0": {
+    "sku_episodes": 22,
+    "skus": [
+     0,
+     3,
+     6,
+     10
+    ],
+    "estimate_over_true_by_30_days": [
+     0.7116355788054288,
+     0.4053373455743669,
+     0.2267027040130838,
+     0.0716381621605602,
+     0.0037169418260523304,
+     0.0
+    ],
+    "true_demand_at_list_over_its_mean": 1.0528641768186477
+   },
+   "0.481|a|short, under 1 a day|does not": {
+    "sku_episodes": 58,
+    "skus": [
+     3,
+     6,
+     10,
+     13,
+     16,
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     1.0919144682463993,
+     1.0923560087858348,
+     1.1038306393130024,
+     1.2371134353088546,
+     1.0126356623910522,
+     1.0551184383297096
+    ],
+    "true_demand_at_list_over_its_mean": 1.04055803006947
+   },
+   "0.481|g|medium, under 1 a day|dropped at least once": {
+    "sku_episodes": 57,
+    "skus": [
+     1,
+     4,
+     7,
+     11,
+     14,
+     17
+    ],
+    "estimate_over_true_by_30_days": [
+     0.8825734676313399,
+     0.6291432052957259,
+     0.6317344868070165,
+     0.5852588098783148,
+     0.5447153532340245,
+     0.49419609177948426
+    ],
+    "true_demand_at_list_over_its_mean": 0.9869843627139507
+   },
+   "0.481|g|medium, under 1 a day|never dropped": {
+    "sku_episodes": 23,
+    "skus": [
+     17,
+     21,
+     24
+    ],
+    "estimate_over_true_by_30_days": [
+     0.9985733711914773,
+     0.9513751426422161,
+     0.9695299036420109,
+     1.0422242026769544,
+     0.9454041323832797,
+     0.9423845751566684
+    ],
+    "true_demand_at_list_over_its_mean": 1.001572231814853
+   },
+   "0.481|a|medium, under 1 a day|ends at exactly 0": {
+    "sku_episodes": 25,
+    "skus": [
+     1,
+     4,
+     7
+    ],
+    "estimate_over_true_by_30_days": [
+     0.6737125559931703,
+     0.5136735392868655,
+     0.2738118878187369,
+     0.18986078016666902,
+     0.2353035839266023,
+     0.10656851608176447
+    ],
+    "true_demand_at_list_over_its_mean": 0.9832175673196167
+   },
+   "0.481|a|medium, under 1 a day|does not": {
+    "sku_episodes": 55,
+    "skus": [
+     1,
+     7,
+     11,
+     14,
+     17,
+     21,
+     24
+    ],
+    "estimate_over_true_by_30_days": [
+     1.024464287459445,
+     1.0109107097239676,
+     1.0580540147958202,
+     1.0389386306296964,
+     0.9742724830241103,
+     0.9800720921875451
+    ],
+    "true_demand_at_list_over_its_mean": 1.0337670084253783
+   },
+   "0.693|g|short, under 1 a day|dropped at least once": {
+    "sku_episodes": 80,
+    "skus": [
+     0,
+     3,
+     6,
+     10,
+     13,
+     16,
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     0.9776797127810314,
+     0.8971922500515671,
+     0.8561515525476043,
+     0.8324368783409286,
+     0.8004570507664741,
+     0.7838771624709702
+    ],
+    "true_demand_at_list_over_its_mean": 1.023781850226418
+   },
+   "0.693|g|short, under 1 a day|never dropped": {
+    "sku_episodes": 0,
+    "skus": [],
+    "estimate_over_true_by_30_days": null,
+    "true_demand_at_list_over_its_mean": null
+   },
+   "0.693|a|short, under 1 a day|ends at exactly 0": {
+    "sku_episodes": 21,
+    "skus": [
+     0,
+     3,
+     6,
+     10
+    ],
+    "estimate_over_true_by_30_days": [
+     0.6913225022797602,
+     0.3651680547182138,
+     0.17590303489626824,
+     0.09478142181611317,
+     0.09305450575291845,
+     0.020408163265306117
+    ],
+    "true_demand_at_list_over_its_mean": 1.050584669755251
+   },
+   "0.693|a|short, under 1 a day|does not": {
+    "sku_episodes": 59,
+    "skus": [
+     3,
+     6,
+     10,
+     13,
+     16,
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     1.1181634610085855,
+     1.1360746572143887,
+     1.1464273644275471,
+     1.2901482841386986,
+     1.0548782470567173,
+     1.1292641331068483
+    ],
+    "true_demand_at_list_over_its_mean": 1.0421483717716196
+   },
+   "0.693|g|medium, under 1 a day|dropped at least once": {
+    "sku_episodes": 53,
+    "skus": [
+     1,
+     4,
+     7,
+     11,
+     14,
+     17
+    ],
+    "estimate_over_true_by_30_days": [
+     0.8845380560953032,
+     0.6707562159955711,
+     0.6598188995579714,
+     0.6061746480823936,
+     0.5702026402340415,
+     0.5281991362753176
+    ],
+    "true_demand_at_list_over_its_mean": 1.010509204836385
+   },
+   "0.693|g|medium, under 1 a day|never dropped": {
+    "sku_episodes": 27,
+    "skus": [
+     14,
+     17,
+     21,
+     24
+    ],
+    "estimate_over_true_by_30_days": [
+     1.0161341216457491,
+     0.9388858054727509,
+     0.9856982761742503,
+     1.026277143110273,
+     0.934668623609326,
+     0.9250757305054271
+    ],
+    "true_demand_at_list_over_its_mean": 0.9904726237412534
+   },
+   "0.693|a|medium, under 1 a day|ends at exactly 0": {
+    "sku_episodes": 25,
+    "skus": [
+     1,
+     4,
+     7
+    ],
+    "estimate_over_true_by_30_days": [
+     0.6737125559931703,
+     0.5136735392868655,
+     0.2738118878187369,
+     0.20166654878761975,
+     0.2353035839266023,
+     0.10656851608176447
+    ],
+    "true_demand_at_list_over_its_mean": 0.9816304354216412
+   },
+   "0.693|a|medium, under 1 a day|does not": {
+    "sku_episodes": 55,
+    "skus": [
+     1,
+     7,
+     11,
+     14,
+     17,
+     21,
+     24
+    ],
+    "estimate_over_true_by_30_days": [
+     1.0272355945923475,
+     1.0215260074095416,
+     1.064487077076653,
+     1.0525532952244883,
+     0.9852590922893867,
+     0.9898809214086245
+    ],
+    "true_demand_at_list_over_its_mean": 1.0309387533522751
+   },
+   "1|g|short, under 1 a day|dropped at least once": {
+    "sku_episodes": 78,
+    "skus": [
+     0,
+     3,
+     6,
+     10,
+     13,
+     16,
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     0.998569179167444,
+     0.9422353216452682,
+     0.9131035850653336,
+     0.8952520696415645,
+     0.8666146843529083,
+     0.8417533669974702
+    ],
+    "true_demand_at_list_over_its_mean": 1.0198318923558767
+   },
+   "1|g|short, under 1 a day|never dropped": {
+    "sku_episodes": 2,
+    "skus": [
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     1.1203895326329654,
+     1.0512593463967785,
+     1.064450309815622,
+     1.180476970772303,
+     1.0653353712205966,
+     0.9625143099659865
+    ],
+    "true_demand_at_list_over_its_mean": 1.1500672720870502
+   },
+   "1|a|short, under 1 a day|ends at exactly 0": {
+    "sku_episodes": 21,
+    "skus": [
+     0,
+     3,
+     6,
+     10
+    ],
+    "estimate_over_true_by_30_days": [
+     0.6913225022797602,
+     0.39691408646424553,
+     0.2677397695901458,
+     0.15344439317749714,
+     0.1021667926429831,
+     0.020408163265306117
+    ],
+    "true_demand_at_list_over_its_mean": 1.061218493303883
+   },
+   "1|a|short, under 1 a day|does not": {
+    "sku_episodes": 59,
+    "skus": [
+     3,
+     6,
+     10,
+     13,
+     16,
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     1.1595550025765098,
+     1.2218157272232368,
+     1.1908304443582238,
+     1.3587798159834823,
+     1.1259074071268846,
+     1.204211747264947
+    ],
+    "true_demand_at_list_over_its_mean": 1.0327523263335918
+   },
+   "1|g|medium, under 1 a day|dropped at least once": {
+    "sku_episodes": 50,
+    "skus": [
+     1,
+     4,
+     7,
+     11,
+     14,
+     17
+    ],
+    "estimate_over_true_by_30_days": [
+     0.9056984648244302,
+     0.7526403152651702,
+     0.7521105869716845,
+     0.7026504586039171,
+     0.6686625081001973,
+     0.6155176325251754
+    ],
+    "true_demand_at_list_over_its_mean": 1.0121514188743992
+   },
+   "1|g|medium, under 1 a day|never dropped": {
+    "sku_episodes": 30,
+    "skus": [
+     14,
+     17,
+     21,
+     24
+    ],
+    "estimate_over_true_by_30_days": [
+     1.0155462043439405,
+     0.9644778914464146,
+     1.0342358076696374,
+     1.0184326001327881,
+     0.9312207527526085,
+     0.9305890227832386
+    ],
+    "true_demand_at_list_over_its_mean": 0.9906245230408411
+   },
+   "1|a|medium, under 1 a day|ends at exactly 0": {
+    "sku_episodes": 25,
+    "skus": [
+     1,
+     4,
+     7
+    ],
+    "estimate_over_true_by_30_days": [
+     0.6737125559931703,
+     0.5221062311589733,
+     0.27718496456757996,
+     0.20166654878761975,
+     0.2353035839266023,
+     0.10656851608176447
+    ],
+    "true_demand_at_list_over_its_mean": 0.9791512698890058
+   },
+   "1|a|medium, under 1 a day|does not": {
+    "sku_episodes": 55,
+    "skus": [
+     1,
+     7,
+     11,
+     14,
+     17,
+     21,
+     24
+    ],
+    "estimate_over_true_by_30_days": [
+     1.0329699192738848,
+     1.040591217473324,
+     1.0869929375758638,
+     1.0710137879172863,
+     1.0051369788705833,
+     1.0247271812233294
+    ],
+    "true_demand_at_list_over_its_mean": 1.0323517073480721
+   },
+   "1.442|g|short, under 1 a day|dropped at least once": {
+    "sku_episodes": 72,
+    "skus": [
+     0,
+     3,
+     6,
+     10,
+     13,
+     16,
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     1.0410596566836845,
+     1.0487154755431916,
+     1.0577618714604566,
+     1.0538810252516215,
+     1.0449968136185532,
+     1.0249128292099554
+    ],
+    "true_demand_at_list_over_its_mean": 1.0224187397289732
+   },
+   "1.442|g|short, under 1 a day|never dropped": {
+    "sku_episodes": 8,
+    "skus": [
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     1.2970226958612232,
+     1.2448399949830211,
+     1.196330760979287,
+     1.2163604066217637,
+     1.159478549652674,
+     1.108455685767574
+    ],
+    "true_demand_at_list_over_its_mean": 1.0318780105464365
+   },
+   "1.442|a|short, under 1 a day|ends at exactly 0": {
+    "sku_episodes": 21,
+    "skus": [
+     0,
+     3,
+     6,
+     10
+    ],
+    "estimate_over_true_by_30_days": [
+     0.7565468002174929,
+     0.5947206045288208,
+     0.4275447276513976,
+     0.33015523816351544,
+     0.20051717243158157,
+     0.05878879928036892
+    ],
+    "true_demand_at_list_over_its_mean": 1.0529646133628117
+   },
+   "1.442|a|short, under 1 a day|does not": {
+    "sku_episodes": 59,
+    "skus": [
+     3,
+     6,
+     10,
+     13,
+     16,
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     1.2460914530388103,
+     1.3796951506059483,
+     1.3614443274283263,
+     1.5782356710994812,
+     1.274577807723601,
+     1.3239366393956769
+    ],
+    "true_demand_at_list_over_its_mean": 1.0388212383230941
+   },
+   "1.442|g|medium, under 1 a day|dropped at least once": {
+    "sku_episodes": 46,
+    "skus": [
+     1,
+     4,
+     7,
+     11,
+     14,
+     17
+    ],
+    "estimate_over_true_by_30_days": [
+     0.9278846451039441,
+     0.8493049546055955,
+     0.8701681568987304,
+     0.9134139717315138,
+     0.8307901964133864,
+     0.7999177132113493
+    ],
+    "true_demand_at_list_over_its_mean": 1.0130541554404304
+   },
+   "1.442|g|medium, under 1 a day|never dropped": {
+    "sku_episodes": 34,
+    "skus": [
+     14,
+     17,
+     21,
+     24
+    ],
+    "estimate_over_true_by_30_days": [
+     1.0346752548223408,
+     0.9833530141060519,
+     1.047851041029522,
+     1.0602968019963477,
+     0.9647621365320438,
+     0.9408082011053015
+    ],
+    "true_demand_at_list_over_its_mean": 0.991720184043225
+   },
+   "1.442|a|medium, under 1 a day|ends at exactly 0": {
+    "sku_episodes": 23,
+    "skus": [
+     1,
+     4,
+     7
+    ],
+    "estimate_over_true_by_30_days": [
+     0.6306783594438822,
+     0.4725494668226039,
+     0.24690336297456558,
+     0.22859533959167785,
+     0.17669906507049432,
+     0.1001707799809209
+    ],
+    "true_demand_at_list_over_its_mean": 0.9632793165910071
+   },
+   "1.442|a|medium, under 1 a day|does not": {
+    "sku_episodes": 57,
+    "skus": [
+     1,
+     7,
+     11,
+     14,
+     17,
+     21,
+     24
+    ],
+    "estimate_over_true_by_30_days": [
+     1.0486292683240712,
+     1.0950388019391162,
+     1.1337011950818492,
+     1.1004557673496727,
+     1.068548831622078,
+     1.054439176491652
+    ],
+    "true_demand_at_list_over_its_mean": 1.0364690713531253
+   },
+   "2.080|g|short, under 1 a day|dropped at least once": {
+    "sku_episodes": 66,
+    "skus": [
+     0,
+     3,
+     6,
+     10,
+     13,
+     16,
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     1.1200206963220427,
+     1.1911433460687821,
+     1.262697291519083,
+     1.3092516333566213,
+     1.3105512709791864,
+     1.3362018686924149
+    ],
+    "true_demand_at_list_over_its_mean": 1.0217627019564346
+   },
+   "2.080|g|short, under 1 a day|never dropped": {
+    "sku_episodes": 14,
+    "skus": [
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     1.3553547029583746,
+     1.377218639532407,
+     1.3806551790275299,
+     1.3741739579319496,
+     1.3764382574638332,
+     1.2753074951862025
+    ],
+    "true_demand_at_list_over_its_mean": 0.9884681276611521
+   },
+   "2.080|a|short, under 1 a day|ends at exactly 0": {
+    "sku_episodes": 17,
+    "skus": [
+     0,
+     3,
+     6,
+     10
+    ],
+    "estimate_over_true_by_30_days": [
+     0.6691126977894254,
+     0.5662408530530534,
+     0.43629351520011633,
+     0.37826299426244214,
+     0.17706051304171125,
+     0.02521008403361344
+    ],
+    "true_demand_at_list_over_its_mean": 1.051017353231276
+   },
+   "2.080|a|short, under 1 a day|does not": {
+    "sku_episodes": 63,
+    "skus": [
+     0,
+     3,
+     6,
+     10,
+     13,
+     16,
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     1.377801723518704,
+     1.5663449838694217,
+     1.6156304278556488,
+     1.8894233950294221,
+     1.6291682161168317,
+     1.6623603628964607
+    ],
+    "true_demand_at_list_over_its_mean": 1.0321757832736231
+   },
+   "2.080|g|medium, under 1 a day|dropped at least once": {
+    "sku_episodes": 42,
+    "skus": [
+     1,
+     4,
+     7,
+     11,
+     14,
+     17
+    ],
+    "estimate_over_true_by_30_days": [
+     1.016453078333019,
+     1.0616317667532702,
+     1.0566301993736367,
+     1.1429134651345907,
+     1.0658609807177515,
+     1.061024810095006
+    ],
+    "true_demand_at_list_over_its_mean": 1.0080608570677765
+   },
+   "2.080|g|medium, under 1 a day|never dropped": {
+    "sku_episodes": 38,
+    "skus": [
+     11,
+     14,
+     17,
+     21,
+     24
+    ],
+    "estimate_over_true_by_30_days": [
+     1.06907739185411,
+     1.04459469891873,
+     1.1024603479677726,
+     1.0952086752815382,
+     1.031658654710814,
+     1.0210470931700797
+    ],
+    "true_demand_at_list_over_its_mean": 0.9972853979750788
+   },
+   "2.080|a|medium, under 1 a day|ends at exactly 0": {
+    "sku_episodes": 22,
+    "skus": [
+     1,
+     4,
+     7
+    ],
+    "estimate_over_true_by_30_days": [
+     0.6306154899637592,
+     0.4675699417553514,
+     0.2787792116250792,
+     0.2620346564611817,
+     0.20006300779571254,
+     0.10472399725278093
+    ],
+    "true_demand_at_list_over_its_mean": 0.9667468796210564
+   },
+   "2.080|a|medium, under 1 a day|does not": {
+    "sku_episodes": 58,
+    "skus": [
+     1,
+     7,
+     11,
+     14,
+     17,
+     21,
+     24
+    ],
+    "estimate_over_true_by_30_days": [
+     1.0714174267326886,
+     1.1809118012924817,
+     1.1882789573221841,
+     1.1501432843925954,
+     1.097686122631563,
+     1.1103479692409004
+    ],
+    "true_demand_at_list_over_its_mean": 1.0383825738434849
+   },
+   "3|g|short, under 1 a day|dropped at least once": {
+    "sku_episodes": 64,
+    "skus": [
+     0,
+     3,
+     6,
+     10,
+     13,
+     16,
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     1.1263020059596545,
+     1.2122841851808013,
+     1.3020676409086116,
+     1.3719952478178694,
+     1.4066414458574992,
+     1.4425634954749134
+    ],
+    "true_demand_at_list_over_its_mean": 1.0233539927991027
+   },
+   "3|g|short, under 1 a day|never dropped": {
+    "sku_episodes": 16,
+    "skus": [
+     16,
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     1.5222552961403808,
+     1.6025721779160396,
+     1.6123565618122495,
+     1.5840865975486795,
+     1.5847939677018432,
+     1.4779026495664818
+    ],
+    "true_demand_at_list_over_its_mean": 0.9952186996610999
+   },
+   "3|a|short, under 1 a day|ends at exactly 0": {
+    "sku_episodes": 13,
+    "skus": [
+     0,
+     3,
+     6,
+     10
+    ],
+    "estimate_over_true_by_30_days": [
+     0.6850204497317758,
+     0.7949396282729615,
+     0.5677655677655676,
+     0.3736263736263736,
+     0.28571428571428575,
+     0.06593406593406591
+    ],
+    "true_demand_at_list_over_its_mean": 1.0824351506550811
+   },
+   "3|a|short, under 1 a day|does not": {
+    "sku_episodes": 67,
+    "skus": [
+     0,
+     3,
+     6,
+     10,
+     13,
+     16,
+     20,
+     23
+    ],
+    "estimate_over_true_by_30_days": [
+     1.5463757619534737,
+     1.9395501253544851,
+     2.1368301988299594,
+     2.4306902557861036,
+     2.1541574441662172,
+     2.213123652745862
+    ],
+    "true_demand_at_list_over_its_mean": 1.0336414887175176
+   },
+   "3|g|medium, under 1 a day|dropped at least once": {
+    "sku_episodes": 39,
+    "skus": [
+     1,
+     4,
+     7,
+     11,
+     14,
+     17
+    ],
+    "estimate_over_true_by_30_days": [
+     1.0469479906757326,
+     1.173477375164854,
+     1.1101852927474078,
+     1.1725213512085928,
+     1.11341266176003,
+     1.057849643790992
+    ],
+    "true_demand_at_list_over_its_mean": 1.0114001740245904
+   },
+   "3|g|medium, under 1 a day|never dropped": {
+    "sku_episodes": 41,
+    "skus": [
+     11,
+     14,
+     17,
+     21,
+     24
+    ],
+    "estimate_over_true_by_30_days": [
+     1.1198293098922814,
+     1.0941395335704036,
+     1.1475202463268193,
+     1.1864951092362865,
+     1.078174978887766,
+     1.0732846830321496
+    ],
+    "true_demand_at_list_over_its_mean": 0.9927411821410363
+   },
+   "3|a|medium, under 1 a day|ends at exactly 0": {
+    "sku_episodes": 20,
+    "skus": [
+     1,
+     4,
+     7
+    ],
+    "estimate_over_true_by_30_days": [
+     0.5918023152399707,
+     0.5129310884139417,
+     0.34042342242911144,
+     0.2707592167659786,
+     0.18212219515079933,
+     0.09780396999183698
+    ],
+    "true_demand_at_list_over_its_mean": 0.9501471602777259
+   },
+   "3|a|medium, under 1 a day|does not": {
+    "sku_episodes": 60,
+    "skus": [
+     1,
+     7,
+     11,
+     14,
+     17,
+     21,
+     24
+    ],
+    "estimate_over_true_by_30_days": [
+     1.1262099302466428,
+     1.3059318382470224,
+     1.3428564497788718,
+     1.2968927265956778,
+     1.272668949740799,
+     1.236476998279017
+    ],
+    "true_demand_at_list_over_its_mean": 1.0452179668039772
+   }
+  },
+  "block_6_minus_block_3": {
+   "1/3|g|short, under 1 a day": -0.07037030391938481,
+   "1/3|a|short, under 1 a day": -0.10700235154860671,
+   "1/3|g|medium, under 1 a day": -0.11364820149691945,
+   "1/3|a|medium, under 1 a day": -0.10851500738041964,
+   "0.481|g|short, under 1 a day": -0.08078438722757464,
+   "0.481|a|short, under 1 a day": -0.097659589316485,
+   "0.481|g|medium, under 1 a day": -0.10580038839665273,
+   "0.481|a|medium, under 1 a day": -0.10587612546099312,
+   "0.693|g|short, under 1 a day": -0.07227439007663417,
+   "0.693|a|short, under 1 a day": -0.053475286902143204,
+   "0.693|g|medium, under 1 a day": -0.10765820233798606,
+   "0.693|a|medium, under 1 a day": -0.10355528568957384,
+   "1|g|short, under 1 a day": -0.07211486261240807,
+   "1|a|short, under 1 a day": -0.055055835766562256,
+   "1|g|medium, under 1 a day": -0.12423814086146756,
+   "1|a|medium, under 1 a day": -0.09612534764418479,
+   "1.442|g|short, under 1 a day": -0.038351645546622626,
+   "1.442|a|short, under 1 a day": -0.12446035112147402,
+   "1.442|g|medium, under 1 a day": -0.08588721208803807,
+   "1.442|a|medium, under 1 a day": -0.09865980585618861,
+   "2.080|g|short, under 1 a day": 0.04220543149576628,
+   "2.080|a|short, under 1 a day": -0.050555405278242205,
+   "2.080|g|medium, under 1 a day": -0.03636412540018519,
+   "2.080|a|medium, under 1 a day": -0.10436515031131233,
+   "3|g|short, under 1 a day": 0.08550590120388768,
+   "3|a|short, under 1 a day": -0.017651851393050366,
+   "3|g|medium, under 1 a day": -0.0635593550547715,
+   "3|a|medium, under 1 a day": -0.14043945173420935
+  },
+  "skus": {
+   "0": {
+    "class": "short",
+    "mean": 0.05000000000000001,
+    "x": 0.08750000000000002,
+    "pays": false,
+    "share_of_days_dropped": 1.0,
+    "episodes_dropped": 10,
+    "last_block": 1.1031228547578538,
+    "last_block_dropped": 1.1031228547578538,
+    "last_block_never_dropped": null,
+    "profit_per_episode": -2.086041095890411
+   },
+   "1": {
+    "class": "medium",
+    "mean": 0.056172467201025755,
+    "x": 0.2949054528053852,
+    "pays": false,
+    "share_of_days_dropped": 0.9544444444444444,
+    "episodes_dropped": 10,
+    "last_block": 0.7638688125557765,
+    "last_block_dropped": 0.7638688125557765,
+    "last_block_never_dropped": null,
+    "profit_per_episode": -5.295109589041097
+   },
+   "3": {
+    "class": "short",
+    "mean": 0.07089742948257126,
+    "x": 0.1240705015944997,
+    "pays": false,
+    "share_of_days_dropped": 1.0,
+    "episodes_dropped": 10,
+    "last_block": 0.7416075836976803,
+    "last_block_dropped": 0.7416075836976803,
+    "last_block_never_dropped": null,
+    "profit_per_episode": -2.570328767123288
+   },
+   "4": {
+    "class": "medium",
+    "mean": 0.07964967064493539,
+    "x": 0.4181607708859108,
+    "pays": false,
+    "share_of_days_dropped": 0.9805555555555555,
+    "episodes_dropped": 10,
+    "last_block": 0.3020219346211956,
+    "last_block_dropped": 0.3020219346211956,
+    "last_block_never_dropped": null,
+    "profit_per_episode": -2.385369863013699
+   },
+   "6": {
+    "class": "short",
+    "mean": 0.10052891014472326,
+    "x": 0.1759255927532657,
+    "pays": false,
+    "share_of_days_dropped": 1.0,
+    "episodes_dropped": 10,
+    "last_block": 0.874279415923272,
+    "last_block_dropped": 0.874279415923272,
+    "last_block_never_dropped": null,
+    "profit_per_episode": -5.644931506849316
+   },
+   "7": {
+    "class": "medium",
+    "mean": 0.11293913815718663,
+    "x": 0.5646956907859332,
+    "pays": true,
+    "share_of_days_dropped": 0.8177777777777777,
+    "episodes_dropped": 10,
+    "last_block": 0.6420827872704691,
+    "last_block_dropped": 0.6420827872704691,
+    "last_block_never_dropped": null,
+    "profit_per_episode": -6.502698630136988
+   },
+   "10": {
+    "class": "short",
+    "mean": 0.16014189166643014,
+    "x": 0.24021283749964523,
+    "pays": false,
+    "share_of_days_dropped": 1.0,
+    "episodes_dropped": 10,
+    "last_block": 0.8984672736468674,
+    "last_block_dropped": 0.8984672736468674,
+    "last_block_never_dropped": null,
+    "profit_per_episode": -14.456260273972608
+   },
+   "11": {
+    "class": "medium",
+    "mean": 0.17991130314285533,
+    "x": 0.8545786899285628,
+    "pays": true,
+    "share_of_days_dropped": 0.3105555555555556,
+    "episodes_dropped": 10,
+    "last_block": 0.6446014541234525,
+    "last_block_dropped": 0.6446014541234525,
+    "last_block_never_dropped": null,
+    "profit_per_episode": 11.3690410958904
+   },
+   "13": {
+    "class": "short",
+    "mean": 0.2270729694325259,
+    "x": 0.34060945414878885,
+    "pays": false,
+    "share_of_days_dropped": 0.9883333333333333,
+    "episodes_dropped": 10,
+    "last_block": 0.8339630972008919,
+    "last_block_dropped": 0.8339630972008919,
+    "last_block_never_dropped": null,
+    "profit_per_episode": -11.725643835616443
+   },
+   "14": {
+    "class": "medium",
+    "mean": 0.2551049785537617,
+    "x": 1.1479724034919276,
+    "pays": true,
+    "share_of_days_dropped": 0.2422222222222222,
+    "episodes_dropped": 8,
+    "last_block": 0.7259131297125325,
+    "last_block_dropped": 0.6879088963468822,
+    "last_block_never_dropped": 0.8779300631751337,
+    "profit_per_episode": 29.4600821917808
+   },
+   "16": {
+    "class": "short",
+    "mean": 0.3219777967548112,
+    "x": 0.4829666951322168,
+    "pays": false,
+    "share_of_days_dropped": 0.9800000000000001,
+    "episodes_dropped": 10,
+    "last_block": 0.7166103985563689,
+    "last_block_dropped": 0.7166103985563689,
+    "last_block_never_dropped": null,
+    "profit_per_episode": -13.167534246575352
+   },
+   "17": {
+    "class": "medium",
+    "mean": 0.36172574455336326,
+    "x": 1.5373344143517937,
+    "pays": true,
+    "share_of_days_dropped": 0.03888888888888889,
+    "episodes_dropped": 2,
+    "last_block": 0.8496612796673123,
+    "last_block_dropped": 0.8734302848873885,
+    "last_block_never_dropped": 0.8437190283622932,
+    "profit_per_episode": 61.86964383561644
+   },
+   "20": {
+    "class": "short",
+    "mean": 0.5129085093300529,
+    "x": 0.6411356366625662,
+    "pays": true,
+    "share_of_days_dropped": 0.7644444444444445,
+    "episodes_dropped": 10,
+    "last_block": 0.7268409704335275,
+    "last_block_dropped": 0.7268409704335275,
+    "last_block_never_dropped": null,
+    "profit_per_episode": -13.724397260273985
+   },
+   "21": {
+    "class": "medium",
+    "mean": 0.5762267283493882,
+    "x": 2.3049069133975526,
+    "pays": true,
+    "share_of_days_dropped": 0.0,
+    "episodes_dropped": 0,
+    "last_block": 0.9920798025135324,
+    "last_block_dropped": null,
+    "last_block_never_dropped": 0.9920798025135324,
+    "profit_per_episode": 121.53628767123283
+   },
+   "23": {
+    "class": "short",
+    "mean": 0.7272778974247632,
+    "x": 0.9090973717809541,
+    "pays": true,
+    "share_of_days_dropped": 0.175,
+    "episodes_dropped": 8,
+    "last_block": 0.8632875303570003,
+    "last_block_dropped": 0.8384808354547538,
+    "last_block_never_dropped": 0.9625143099659865,
+    "profit_per_episode": 34.45941095890409
+   },
+   "24": {
+    "class": "medium",
+    "mean": 0.8170598767824696,
+    "x": 3.063974537934261,
+    "pays": true,
+    "share_of_days_dropped": 0.0,
+    "episodes_dropped": 0,
+    "last_block": 0.9491260305113229,
+    "last_block_dropped": null,
+    "last_block_never_dropped": 0.9491260305113229,
+    "profit_per_episode": 181.16002739726014
+   }
+  },
+  "arithmetic": {
+   "gross_profit_a_day_at_s_b_3_by_price": {
+    "0.7": 0.39999999999999947,
+    "0.8": 1.0156603848317494,
+    "0.9": 0.6168038425668365,
+    "1.0": 0.35,
+    "1.1": 0.19880077337706273
+   },
+   "best_price_over_list_price": 2.9018868138049982,
+   "critical_ratio_margin_0.25_life_3": 0.49948682860075266,
+   "critical_ratio_margin_0.15_life_2": 0.26060570000594996,
+   "variance_over_mean": {
+    "SKU 43, 7.46 a day, size 2": 4.73,
+    "scaled to a third, 2.49 a day, size 4.3": 1.5790697674418606
+   }
+  }
+ }
+}

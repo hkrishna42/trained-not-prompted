@@ -1,0 +1,3 @@
+usage: evaluate.py [-h] --arm ARM --world WORLD [WORLD ...] --seeds SEEDS
+                   [SEEDS ...] [--campaign CAMPAIGN] [--cap-usd CAP_USD]
+evaluate.py: error: this run of naive is refused: the ledger has kind dev, not official; the ledger has worlds dev, not test

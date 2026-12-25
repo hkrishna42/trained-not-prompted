@@ -1,0 +1,96 @@
+   Building trained-not-prompted @ file:///Users/hari/Desktop/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/Desktop/retail-sim
+Uninstalled 1 package in 0.88ms
+Installed 1 package in 1ms
+{
+ "agree": true,
+ "diff_mean_final_ns": 0.008146050038493224,
+ "ci90_low": -0.004792643983187012,
+ "ci90_high": 0.02108474406017346,
+ "welch_df": 17.42524965728515,
+ "delta": 0.05,
+ "mean_final_ns_single": 0.8023970013522543,
+ "sd_final_ns_single": 0.015066512671959303,
+ "mean_final_ns_sb3": 0.7942509513137611,
+ "sd_final_ns_sb3": 0.0181038777405745,
+ "flatness_single_300": {
+  "delta_flat": 0.021320082474316604,
+  "reading": "flat"
+ },
+ "flatness_single_301": {
+  "delta_flat": 0.024195273619954882,
+  "reading": "flat"
+ },
+ "flatness_single_302": {
+  "delta_flat": 0.03221389792190321,
+  "reading": "rising"
+ },
+ "flatness_single_303": {
+  "delta_flat": 0.00827037007830056,
+  "reading": "flat"
+ },
+ "flatness_single_304": {
+  "delta_flat": 0.011892998626085949,
+  "reading": "flat"
+ },
+ "flatness_single_305": {
+  "delta_flat": 0.01897921020578197,
+  "reading": "flat"
+ },
+ "flatness_single_306": {
+  "delta_flat": 0.00925762596556512,
+  "reading": "flat"
+ },
+ "flatness_single_307": {
+  "delta_flat": 0.006562138779765414,
+  "reading": "flat"
+ },
+ "flatness_single_308": {
+  "delta_flat": 0.014827861605442916,
+  "reading": "flat"
+ },
+ "flatness_single_309": {
+  "delta_flat": 0.02645240554078465,
+  "reading": "rising"
+ },
+ "flatness_sb3_310": {
+  "delta_flat": 0.005050986146908576,
+  "reading": "flat"
+ },
+ "flatness_sb3_311": {
+  "delta_flat": -0.013213565602402277,
+  "reading": "flat"
+ },
+ "flatness_sb3_312": {
+  "delta_flat": 0.025686694135292787,
+  "reading": "rising"
+ },
+ "flatness_sb3_313": {
+  "delta_flat": 0.00987750010553301,
+  "reading": "flat"
+ },
+ "flatness_sb3_314": {
+  "delta_flat": 0.016122194124085443,
+  "reading": "flat"
+ },
+ "flatness_sb3_315": {
+  "delta_flat": 0.01533289618925382,
+  "reading": "flat"
+ },
+ "flatness_sb3_316": {
+  "delta_flat": 0.012020980545618398,
+  "reading": "flat"
+ },
+ "flatness_sb3_317": {
+  "delta_flat": 0.017712023687401546,
+  "reading": "flat"
+ },
+ "flatness_sb3_318": {
+  "delta_flat": 0.03019187225235742,
+  "reading": "rising"
+ },
+ "flatness_sb3_319": {
+  "delta_flat": 0.01526684828249425,
+  "reading": "flat"
+ }
+}

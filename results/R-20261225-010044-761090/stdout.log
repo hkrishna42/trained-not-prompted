@@ -1,0 +1,33 @@
+0 {'short': {'widened': 0, 'carried': 84}, 'medium': {'widened': 0, 'carried': 371}, 'non_perishable': {'widened': 0, 'carried': 0}}
+1 {'short': {'widened': 0, 'carried': 186}, 'medium': {'widened': 0, 'carried': 233}, 'non_perishable': {'widened': 0, 'carried': 0}}
+2 {'short': {'widened': 0, 'carried': 158}, 'medium': {'widened': 0, 'carried': 158}, 'non_perishable': {'widened': 0, 'carried': 316}}
+3 {'short': {'widened': 0, 'carried': 402}, 'medium': {'widened': 0, 'carried': 294}, 'non_perishable': {'widened': 0, 'carried': 158}}
+4 {'short': {'widened': 0, 'carried': 218}, 'medium': {'widened': 0, 'carried': 195}, 'non_perishable': {'widened': 0, 'carried': 0}}
+5 {'short': {'widened': 0, 'carried': 272}, 'medium': {'widened': 0, 'carried': 316}, 'non_perishable': {'widened': 0, 'carried': 0}}
+6 {'short': {'widened': 0, 'carried': 408}, 'medium': {'widened': 0, 'carried': 452}, 'non_perishable': {'widened': 0, 'carried': 0}}
+7 {'short': {'widened': 0, 'carried': 39}, 'medium': {'widened': 0, 'carried': 256}, 'non_perishable': {'widened': 0, 'carried': 0}}
+8 {'short': {'widened': 0, 'carried': 288}, 'medium': {'widened': 0, 'carried': 158}, 'non_perishable': {'widened': 0, 'carried': 0}}
+9 {'short': {'widened': 0, 'carried': 468}, 'medium': {'widened': 0, 'carried': 136}, 'non_perishable': {'widened': 0, 'carried': 0}}
+{
+ "short": {
+  "sku_episodes": 150,
+  "stopped_30_days_or_more_at_the_end": 20,
+  "of_those_with_end_mu_0": 20,
+  "highest_mean_that_stopped": 0.16014189166643014,
+  "median_end_mu_over_mean_at_means_of_1_or_more": 1.1846897599173531
+ },
+ "medium": {
+  "sku_episodes": 150,
+  "stopped_30_days_or_more_at_the_end": 21,
+  "of_those_with_end_mu_0": 21,
+  "highest_mean_that_stopped": 0.11293913815718663,
+  "median_end_mu_over_mean_at_means_of_1_or_more": 1.0691467600769704
+ },
+ "non_perishable": {
+  "sku_episodes": 200,
+  "stopped_30_days_or_more_at_the_end": 3,
+  "of_those_with_end_mu_0": 3,
+  "highest_mean_that_stopped": 0.2021212354977168,
+  "median_end_mu_over_mean_at_means_of_1_or_more": 0.9599524153387704
+ }
+}

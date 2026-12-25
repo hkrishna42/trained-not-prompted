@@ -1,0 +1,243 @@
+{
+ "metrics": {
+  "full": {
+   "before, free": {
+    "cpu_s": 23.750061999999986,
+    "declined": 2,
+    "declined_mean_a_day": [
+     0.25,
+     0.2722222222222222
+    ],
+    "fill": 0.9790275715115904,
+    "fill_non_perishable": 0.9982187603779851,
+    "price_moves_share_of_sku_days": 0.3,
+    "move_gain_median": 0.0845111608505249,
+    "move_gain_median_share_of_plan": 0.0040696790100572845,
+    "moves_gaining_under_1_percent": 0.6585185185185185,
+    "clips": 0
+   },
+   "before, constrained": {
+    "cpu_s": 20.280940999999988,
+    "declined": 2,
+    "declined_mean_a_day": [
+     0.25,
+     0.2722222222222222
+    ],
+    "fill": 0.9720174921383647,
+    "fill_non_perishable": 0.9991281079943477,
+    "price_moves_share_of_sku_days": 0.15155555555555555,
+    "move_gain_median": 0.09136390686035156,
+    "move_gain_median_share_of_plan": 0.006119639935137292,
+    "moves_gaining_under_1_percent": 0.5681818181818182,
+    "clips": 0
+   },
+   "D-0275, free": {
+    "cpu_s": 35.07802199999995,
+    "declined": 1,
+    "declined_mean_a_day": [
+     0.24444444444444444
+    ],
+    "fill": 0.9786058569612766,
+    "fill_non_perishable": 0.9985524292047407,
+    "price_moves_share_of_sku_days": 0.33555555555555555,
+    "move_gain_median": 0.07255887985229492,
+    "move_gain_median_share_of_plan": 0.005080976448155632,
+    "moves_gaining_under_1_percent": 0.6347682119205298,
+    "clips": 0
+   },
+   "D-0275, constrained": {
+    "cpu_s": 29.472019000000103,
+    "declined": 1,
+    "declined_mean_a_day": [
+     0.25
+    ],
+    "fill": 0.968582749161841,
+    "fill_non_perishable": 0.9975947083583885,
+    "price_moves_share_of_sku_days": 0.1761111111111111,
+    "move_gain_median": 0.08879280090332031,
+    "move_gain_median_share_of_plan": 0.007121394634644415,
+    "moves_gaining_under_1_percent": 0.5665615141955836,
+    "clips": 0
+   },
+   "after, free": {
+    "cpu_s": 99.39333599999996,
+    "declined": 2,
+    "declined_mean_a_day": [
+     0.25,
+     0.3111111111111111
+    ],
+    "fill": 0.9803306475074945,
+    "fill_non_perishable": 0.9994280553883202,
+    "price_moves_share_of_sku_days": 0.23533333333333334,
+    "move_gain_median": 0.07527017593383789,
+    "move_gain_median_share_of_plan": 0.0061924890566244055,
+    "moves_gaining_under_1_percent": 0.5859301227573183,
+    "clips": 0
+   },
+   "after, constrained": {
+    "cpu_s": 82.12022700000014,
+    "declined": 2,
+    "declined_mean_a_day": [
+     0.25,
+     0.3111111111111111
+    ],
+    "fill": 0.9719110826014014,
+    "fill_non_perishable": 0.9991280817799159,
+    "price_moves_share_of_sku_days": 0.12955555555555556,
+    "move_gain_median": 0.07809638977050781,
+    "move_gain_median_share_of_plan": 0.008241842811976747,
+    "moves_gaining_under_1_percent": 0.5317324185248714,
+    "clips": 0
+   }
+  }
+ },
+ "arms": {
+  "before": {
+   "revision": "9404a8c",
+   "sha256": "38048eb56ec6c0ebca57859d55bc6d408a57661edab76a8b78fdf6426b45a35b",
+   "PARAMS": {
+    "scenarios": 128,
+    "extra_days": 0,
+    "level_sd": 2.0,
+    "trend_sd": 0.3,
+    "elasticity_sd": 0.2,
+    "weekday_sd": 0.3,
+    "snap_sd": 0.2,
+    "event_sd": 0.3,
+    "season_sd": 0.2,
+    "k_grid": [
+     0.1,
+     0.25,
+     0.5,
+     1.0,
+     2.0,
+     4.0,
+     8.0,
+     20.0,
+     100.0
+    ],
+    "z": [
+     -99.0,
+     -2.0,
+     -1.5,
+     -1.0,
+     -0.5,
+     0.0,
+     0.5,
+     1.0,
+     1.5,
+     2.0,
+     3.0,
+     4.0
+    ],
+    "gap": [
+     0.0,
+     0.5,
+     1.0
+    ],
+    "base": [
+     0,
+     -1,
+     1
+    ],
+    "order_width": 4
+   }
+  },
+  "D-0275": {
+   "revision": "3281094",
+   "sha256": "74bcf66b44d440668a5a3cc714d2eba9eca31f4c4a84594e907112fb870376d8",
+   "PARAMS": {
+    "scenarios": 128,
+    "spread": 0.5,
+    "level_sd": 2.0,
+    "trend_sd": 0.3,
+    "elasticity_sd": 0.2,
+    "weekday_sd": 0.3,
+    "snap_sd": 0.2,
+    "event_sd": 0.3,
+    "season_sd": 0.2,
+    "k_grid": [
+     0.1,
+     0.25,
+     0.5,
+     1.0,
+     2.0,
+     4.0,
+     8.0,
+     20.0,
+     100.0
+    ],
+    "z": [
+     -99.0,
+     -2.0,
+     -1.5,
+     -1.0,
+     -0.5,
+     0.0,
+     0.5,
+     1.0,
+     1.5,
+     2.0,
+     3.0,
+     4.0
+    ],
+    "gap": [
+     0.0,
+     0.5,
+     1.0
+    ],
+    "order_width": 4
+   }
+  },
+  "after": {
+   "revision": null,
+   "sha256": "c124b746acef7d86854b2dc96b41f9ae7ac1561107b9d542794f139934ad4711",
+   "PARAMS": {
+    "scenarios": 1024,
+    "coarse": 128,
+    "finalists": 16,
+    "margin_sd": 1.0,
+    "spread": 0.5,
+    "level_sd": 2.0,
+    "trend_sd": 0.3,
+    "elasticity_sd": 0.2,
+    "weekday_sd": 0.3,
+    "snap_sd": 0.2,
+    "event_sd": 0.3,
+    "season_sd": 0.2,
+    "k_grid": [
+     0.1,
+     0.25,
+     0.5,
+     1.0,
+     2.0,
+     4.0,
+     8.0,
+     20.0,
+     100.0
+    ],
+    "z": [
+     -99.0,
+     -2.0,
+     -1.5,
+     -1.0,
+     -0.5,
+     0.0,
+     0.5,
+     1.0,
+     1.5,
+     2.0,
+     3.0,
+     4.0
+    ],
+    "gap": [
+     0.0,
+     0.5,
+     1.0
+    ],
+    "order_width": 4
+   }
+  }
+ },
+ "note": "development on constructed instances with assumed values, before pto's attempt 0; not a score"
+}

@@ -96,10 +96,11 @@ def train_sb3(views, worlds, fixed, seed, rollouts, hp=P.HP, checkpoints=20, spe
     vec, want, cks = model.env.vec, set(P.marks(rollouts, checkpoints)), []
 
     def snap(k):
-        if on_update:
-            on_update(k, {})
+        if on_update:   # SB3's logger still holds update k's values here: it dumps them after the next rollout
+            on_update(k, {n.split("/", 1)[1]: float(v) for n, v in model.logger.name_to_value.items()
+                          if n.startswith("train/")})
         if k in want:
-            cks.append(P.checkpoint(export(model.policy), vec, k, hp))
+            cks.append(P.checkpoint(export(model.policy), vec, k, hp, seed))
 
     class Snap(BaseCallback):
         """A rollout starts right after the previous update, so the k-th start follows update k - 1."""

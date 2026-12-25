@@ -1,0 +1,19 @@
+{
+ "metrics": {
+  "log_lines": 182,
+  "prompts_equal": 182,
+  "lines_lost": 0,
+  "episodes": 1,
+  "episodes_with_days_missing": 0
+ },
+ "runs": {
+  "R-20261225-015449-d1e6f8": {
+   "log_lines": 182,
+   "prompts_equal": 182,
+   "lines_lost": 0,
+   "episodes": 1,
+   "episodes_with_days_missing": 0,
+   "first_differences": []
+  }
+ }
+}

@@ -23,21 +23,48 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   acts on, before it acts, and writes train.input_counts(days (T, N, d), act.checkpoint): protocol 5.1's
   held_input_days, untrained_input_days, clip_input_days and clip_input_days_by_field (4.3, D-0159,
   D-0170, D-0172).
-- llm-A, llm-B and llm-C (T4.2; D-0242, D-0243, D-0246) share experiments/arms/llm.py. make gets call= and config=, and act carries
-  act.counts, protocol 9.4's counts and order_qmax_setdowns. The model client stays in this runner's process:
-  the episode's process sends each day's messages over a pipe and gets the event back, so the call log lands
+- llm-A, llm-B and llm-C (T4.2, T4.2a; D-0242, D-0250, D-0264, D-0265, D-0274) share experiments/arms/llm.py. make gets
+  call= and config=, and act carries act.counts, protocol 9.4's counts and order_qmax_setdowns. The model client
+  stays in this runner's process: the episode's process sends each day's messages over a pipe and gets the event back, so the call log lands
   in the run folder while the arm's process has no run folder, no API key and nothing of another episode. The
   runner takes api_calls (attempts), the tokens as the provider reports them (0 where it reports none) and
-  cost_usd (what the client booked) from the episode's lines in the log. The model, provider, served names,
-  prices, parameters, prompt file and event names come from the run's --config (HARNESS_CONFIG), the cap from
-  --cap-usd: at most what ./h budget show leaves of the API cap, less the caps of language-model runs in flight
-  (D-0207). A reply served by another model ends the run (ServedMismatch) with infrastructure_failure in
-  result.json: that episode has no record (protocol 10.4). So does the budget stop, with llm.budget_stop.
+  cost_usd (what the client booked) from the episode's lines in the log. fallback_sku_fields counts fields, not
+  SKUs: a SKU with no usable price and no usable order adds 2. The model, provider, served names, prices,
+  parameters, prompt file and event names come from the run's --config (HARNESS_CONFIG). The runner reads it and
+  the prompt file once and hands both to each episode's process, so what result.json records (llm_config,
+  prompt_file_sha256) is what every episode played. The cap comes from --cap-usd: at most what ./h budget show
+  leaves of the API cap, less the caps of language-model runs in flight (D-0207), and at least the episodes'
+  expected cost plus 38 reserves, or an outage can end as a budget stop.
+  An infrastructure failure (protocol 10.4) stops the run at once: a reply served by another model, or transport
+  fallbacks on more than a tenth of the episode's days (18 of 180). That episode has no record, so no profit is
+  there to be seen before the retry is decided, and result.json has infrastructure_failure. The budget stop
+  leaves llm.budget_stop. However a run ends, result.json's playing and not_started name the episode it was in
+  and those it had not begun.
+  An official run plays one episode, so no finished episode sits in a run that ends as failed, which the harness
+  lets no claim rest on (D-0264). It is refused before any call unless its --config is configs/llm/<arm>.json and
+  the harness finds the freeze arm:<arm> intact, with that file, the prompt it names and MODEL_CODE among its paths
+  (D-0265). Whether a run is official is what the harness filed it as (D-0274).
 - The static check (env_spec 14.5, D-0141) reads the arm's file and every module under experiments/ that
   importing it adds, before the simulator exists; after the episode it checks again every module under
   experiments/ that make() or act() imported, and refuses the episode if one fails. It reads source
   files only: code built at run time (exec of a string, a module outside experiments/) is beyond it, as
   14.5 says Python cannot be made airtight.
+
+The run's record (D-0281). Before any episode the runner reads what the harness filed the run as (./h run show, by the
+name of the run's folder, which must lie directly in a results/ folder with no other results/ above it). It refuses a run
+of any arm that has ended, or whose run ID, kind, declared worlds, campaign, mock flag or, outside a mock run, arm is not
+what it is about to play, and for llm-A, llm-B and llm-C whose configuration's hash is not. So a command that sets
+HARNESS_RUN_ID, _RUN_KIND, _WORLDS, _MOCK or (for those three) _CONFIG to something else ends the run. HARNESS_SEED and
+HARNESS_INPUTS are not compared; the seeds played are --seeds.
+A run without a record plays only as a test: in a folder with no results/ anywhere above it, with worlds undeclared, train
+or dev, and with no live model. A --remote run has no record while it runs, so it is refused. So is a folder inside a
+run's own, whose files the harness would record as that run's.
+The episode's process can be started without the runner. When test or shift worlds are declared, it makes the same
+comparison itself, the configuration's hash aside, by HARNESS_RUN_ID.
+Neither sees that HARNESS_HOME points to another ledger, or HARNESS_RUN_DIR to a folder outside results/. The ledger's cmd
+shows it when a command did it; a plain shell leaves no cmd.
+An official run of any arm is refused unless storegym is file for file src/storegym, both as the runner imports it and as
+the episode's process does.
 
 Writes, each episode before the next starts (its trajectory, then its line in episodes.jsonl, flushed):
   $HARNESS_RUN_DIR/episodes.jsonl  one object per episode with protocol 5.1's fields, in run order
@@ -69,6 +96,8 @@ CHECKED = ROOT / "experiments"  # the static check reads every module under here
 PRIVILEGED = {"oracle": "model", "oracle-list": "model", "hindsight": "hindsight"}  # env_spec 14.4, 14.5
 TRAINED = ("ppo", "ppo-ref")  # protocol 4.3, 5.1: the arms whose network inputs the runner counts
 MODEL_ARMS = ("llm-A", "llm-B", "llm-C")  # protocol 4.1's prompted arms, one module: experiments/arms/llm.py
+MODEL_CODE = ("experiments/arms/llm.py", "experiments/evaluate.py", "experiments/llm_client.py", "src/storegym/text.py")
+OUTAGE = 18 / 180  # protocol 10.4: an outage is transport fallbacks on more than this share of the days
 INPUT_COUNTS = ("held_input_days", "untrained_input_days", "clip_input_days", "clip_input_days_by_field")
 LIST = 5  # grid index of list price (env_spec 6)
 COSTS = ("revenue", "cogs", "spoilage_cost", "disposal_cost", "holding_cost", "order_cost",
@@ -80,8 +109,8 @@ MODEL_COUNTS = ("fallback_days_parse", "fallback_days_refusal", "fallback_days_t
                 "output_tokens", "served_model_mismatches")
 
 
-class ServedMismatch(RuntimeError):
-    """A reply came from a model or provider other than the frozen one: an infrastructure failure (protocol 10.4)."""
+class InfrastructureFailure(RuntimeError):
+    """Protocol 10.4's failures that the runner sees: a served-model mismatch and a provider outage."""
 
 
 def check_modules(arm, names):
@@ -127,6 +156,16 @@ def shelf_class(book_shelf_life):
     return np.where(s == 0, "non_perishable", np.where(s <= DEFAULTS["shelf_days"]["short"][1], "short", "medium"))
 
 
+def estimation_fallbacks(rec, w, H, cls):
+    """Protocol 4.10, 5.1: by class, the SKU-days on which H*'s window of w days (None: H) widened to H, and those
+    on which its last estimate was carried, from the sold-out flags (none in the prehistory, env_spec 8)."""
+    out = rec["soldout"]
+    in_stock = np.lib.stride_tricks.sliding_window_view(np.vstack([np.ones((H, out.shape[1]), bool), ~out[:-1]]), H, axis=0)
+    carried = in_stock.sum(axis=2) < 7                           # (T, N): fewer than 7 in the H days before each morning
+    widened = (in_stock[:, :, H - (w or H):].sum(axis=2) < 7) & ~carried
+    return {k: {"widened": int(widened[:, cls == k].sum()), "carried": int(carried[:, cls == k].sum())} for k in CLASSES}
+
+
 def _close(a, b):
     return abs(a - b) <= 1e-8 * max(1.0, abs(a), abs(b))
 
@@ -137,7 +176,7 @@ def plain(x):
 
 
 def summarize(rec, world, *, arm, kind, run_id, campaign, counts=None, train_seed=None, report=None,
-              model=None):
+              model=None, fallbacks=None):
     """Protocol 5.1's episode object from env_spec 14.3's record, with its identities asserted, plus the
     two extensions of D-0240. counts and train_seed come from play() for ppo and ppo-ref, report for the
     three reference arms; each is null for every other arm. model is a language-model arm's act.counts."""
@@ -183,7 +222,7 @@ def summarize(rec, world, *, arm, kind, run_id, campaign, counts=None, train_see
         "price_clips": int(rec["price_clipped"].sum()), "order_clips": int(rec["order_clipped"].sum()),
         "order_clips_by_class": {k: {"clipped": int(rec["order_clipped"][:, cls == k].sum()),
                                      "sku_days": int(T * (cls == k).sum())} for k in CLASSES},
-        "estimation_fallbacks_by_class": None,                   # heuristic only (protocol 5.1); T3.1 adds it
+        "estimation_fallbacks_by_class": fallbacks,              # heuristic only (protocol 5.1)
         **(counts or dict.fromkeys(INPUT_COUNTS)),               # ppo and ppo-ref only (protocol 5.1)
         "order_qmax_setdowns": None,                             # the language-model arms' runner writes it (D-0178)
         **dict.fromkeys(MODEL_COUNTS, 0), "cost_usd": 0.0,       # 0 for an arm that calls no model (D-0165)
@@ -197,13 +236,7 @@ def summarize(rec, world, *, arm, kind, run_id, campaign, counts=None, train_see
     return out
 
 
-def model_config():
-    """The language-model arm's configuration, which ./h run exec --config names and hashes."""
-    path = os.environ.get("HARNESS_CONFIG") or sys.exit("a language-model arm needs ./h run exec --config <file>.json")
-    return json.loads((ROOT / path).read_text())
-
-
-def model_call(world_id, seed):
+def model_call(world_id, seed, T):
     """The `call` a language-model arm gets, in the episode's process; converse() answers it from the runner's."""
     days = itertools.count()
 
@@ -212,7 +245,8 @@ def model_call(world_id, seed):
         return json.loads(sys.stdin.readline())
 
     def call(messages, read):
-        back = say({"messages": messages, "context": {"purpose": "daily", "world_id": world_id, "seed": seed, "day": next(days)}})
+        back = say({"messages": messages, "context": {"purpose": "daily", "world_id": world_id, "seed": seed,
+                                                      "day": next(days), "days": T}})
         if "reply" in back:
             back = say(plain(read(back["reply"])))
         return back["counted_as"]
@@ -220,7 +254,7 @@ def model_call(world_id, seed):
     return call
 
 
-def play(arm, world, seed, *, kind, run_id, campaign):
+def play(arm, world, seed, *, kind, run_id, campaign, config=None):
     """One episode in this process: the simulator stays here; the arm gets an arm view (env_spec 14.5).
     The arm is loaded before the simulator exists, so no code run by its import can find a simulator."""
     mod = load_arm(arm)
@@ -230,8 +264,8 @@ def play(arm, world, seed, *, kind, run_id, campaign):
     handle = privileged_handle(arm, env)
     given = {"privileged": handle} if handle else {}
     if arm in MODEL_ARMS:
-        given = {"call": model_call(world["world_id"], seed), "config": model_config()}
-        if given["config"]["event_names"] is None and world["family"] != "small":
+        given = {"call": model_call(world["world_id"], seed, world["T"]), "config": config}
+        if config["event_names"] is None and world["family"] != "small":
             raise ValueError("event_names is null: only small configurations print E1..E_cat (D-0143)")
     act = mod.make(view.observation_space, view.action_space, seed, **given)
     train = importlib.import_module("experiments.ppo.train") if arm in TRAINED else None
@@ -249,6 +283,8 @@ def play(arm, world, seed, *, kind, run_id, campaign):
     extra = {"report": act.report()} if arm in PRIVILEGED else {}
     if arm in MODEL_ARMS:
         extra["model"] = act.counts
+    if arm == "heuristic":
+        extra["fallbacks"] = estimation_fallbacks(rec, mod.THETA["w"], world["H"], shelf_class(world["skus"]["shelf_life"]))
     if train:
         extra.update(counts=train.input_counts(np.stack(days), act.checkpoint), train_seed=act.train_seed)
     out = {"summary": summarize(rec, world, arm=arm, kind=kind, run_id=run_id, campaign=campaign, **extra)}
@@ -259,9 +295,47 @@ def play(arm, world, seed, *, kind, run_id, campaign):
     return out
 
 
-def converse(cmd, client, **kw):
-    """subprocess.run for a language-model arm's episode: answers each call its process asks for with the
-    client, which logs the call before the next can come, and returns when the summary arrives."""
+def stale_files():
+    """The files in which the storegym this process imports differs from src/storegym (D-0274). The harness checks src;
+    what plays is the installed copy, and a command that skips uv's sync can leave an old one there."""
+    installed, source = ({f.relative_to(d).as_posix(): f.read_bytes() for f in d.rglob("*.py")}
+                         for d in (Path(storegym.__file__).parent, ROOT / "src" / "storegym"))
+    return sorted(f for f in installed.keys() | source.keys() if installed.get(f) != source.get(f))
+
+
+def ledger_record(run_id):
+    """What the harness has recorded of this run; {} if nothing (D-0274)."""
+    out = subprocess.run([ROOT / "h", "run", "show", run_id], check=False, capture_output=True, text=True)
+    return json.loads(out.stdout) if out.returncode == 0 else {}
+
+
+def differences(filed, played):
+    return [f"the ledger has {k} {filed.get(k)}, not {v}" for k, v in played.items() if filed.get(k) != v]
+
+
+def official_faults(arm, episodes, config, prompt, run_dir):
+    """Why this official run of a language-model arm may not start (D-0264, D-0265); empty if it may. config and prompt
+    are the paths the runner has just read, so an edit since the harness's own check shows as a changed freeze."""
+    own, faults = f"configs/llm/{arm}.json", []
+    if episodes != 1:
+        faults.append(f"it plays one episode, not {episodes}")
+    if run_dir.resolve().parents[1] != ROOT:
+        faults.append(f"it starts from the main checkout, whose files the harness checks, not from {ROOT}")
+    if (ROOT / config).resolve() != ROOT / own:
+        faults.append(f"its --config is {own}, not {config}")
+    listed = [x.split() for x in subprocess.run([ROOT / "h", "freeze", "verify"], check=False,
+                                                capture_output=True, text=True).stdout.splitlines()]
+    frozen = next((paths for state, name, _, *paths in listed if (state, name) == ("intact", f"arm:{arm}")), [])
+    missing = [f for f in (own, prompt, *MODEL_CODE) if f not in frozen]
+    if missing:
+        faults.append(f"the freeze arm:{arm} must be intact and name {', '.join(missing)}")
+    return faults
+
+
+def converse(cmd, client, config, **kw):
+    """subprocess.run for a language-model arm's episode: hands its process the configuration, answers each call
+    it asks for with the client, which logs the call before the next can come, and returns when the summary
+    arrives."""
     from experiments.llm_client import merge_result, parse_outcome
     with tempfile.TemporaryFile("w+") as err, subprocess.Popen(cmd, **kw, text=True, stdin=subprocess.PIPE,
                                                                stdout=subprocess.PIPE, stderr=err) as p:
@@ -276,17 +350,22 @@ def converse(cmd, client, **kw):
             p.stdin.flush()
             return hear()
 
+        def fail(cause, **what):
+            failure = {"cause": cause, **{k: msg["context"][k] for k in ("world_id", "seed", "day")}, **what}
+            merge_result(client.run_dir, infrastructure_failure=failure)
+            raise InfrastructureFailure(failure)
+
         try:
-            msg = hear()
+            msg, outages = say(config), 0
             while "messages" in msg:
                 rec = client.call(msg["messages"], context=msg["context"],
                                   outcome=lambda reply: parse_outcome(say({"reply": reply})))
                 if rec["served_mismatch"]:                       # neither played nor a fallback day (protocol 10.4)
-                    failure = {"cause": "served-model mismatch (protocol 9.4, 10.4)", "served_model_mismatches": 1,
-                               **{k: msg["context"][k] for k in ("world_id", "seed", "day")},
-                               "frozen": client.served, "served": [rec["served_model"], rec["served_provider"]]}
-                    merge_result(client.run_dir, infrastructure_failure=failure)
-                    raise ServedMismatch(failure)
+                    fail("served-model mismatch (protocol 9.4, 10.4)", served_model_mismatches=1, frozen=client.served,
+                         served=[rec["served_model"], rec["served_provider"]])
+                outages += rec["counted_as"] == "transport"
+                if outages / msg["context"]["days"] > OUTAGE:    # the count never falls, so the episode is lost already
+                    fail("provider outage (protocol 10.4)", fallback_days_transport=outages, days=msg["context"]["days"])
                 msg = say({"counted_as": rec["counted_as"]})
         except BaseException as e:
             p.kill()
@@ -308,7 +387,7 @@ def model_fields(client, start):
             "served_model_mismatches": None if client.served is None else sum(bool(c["served_mismatch"]) for c in calls)}
 
 
-def episode(arm, world_path, seed, campaign, client=None):
+def episode(arm, world_path, seed, campaign, client=None, config=None):
     """One episode in a new process whose working and temporary directory is deleted when it ends (protocol 4.7)."""
     with tempfile.TemporaryDirectory(prefix="episode-") as tmp:
         env = {k: v for k, v in os.environ.items() if k not in ("HARNESS_RUN_DIR", "OPENROUTER_API_KEY")}
@@ -318,7 +397,7 @@ def episode(arm, world_path, seed, campaign, client=None):
                "--seeds", str(seed), *(["--campaign", campaign] if campaign else [])]
         if client:
             start = client.log.stat().st_size if client.log.exists() else 0
-            out = converse(cmd, client, cwd=tmp, env=env)
+            out = converse(cmd, client, config, cwd=tmp, env=env)
         else:
             out = subprocess.run(cmd, cwd=tmp, env=env, capture_output=True, text=True, check=False)
     if out.returncode:
@@ -340,31 +419,58 @@ def main(argv=None, **double):
     p.add_argument("--episode", action="store_true", help=argparse.SUPPRESS)  # the per-episode process
     a = p.parse_args(argv)
     kind, run_id = os.environ.get("HARNESS_RUN_KIND") or None, os.environ.get("HARNESS_RUN_ID") or None
+    if kind == "official" and (stale := stale_files()):          # in the episode's process too: its path can differ
+        p.error(f"an official run is refused: the installed storegym differs from src/storegym in {', '.join(stale)}")
+    mock = os.environ.get("HARNESS_MOCK") == "1"
+    played = {"run_id": run_id, "kind": kind, "worlds": os.environ.get("HARNESS_WORLDS") or None, "campaign": a.campaign,
+              "mock": mock, "ended": None, **({} if mock else {"arm": a.arm})}  # a mock run may carry any label, such as smoke
+    sealed = played["worlds"] not in (None, "train", "dev")
     if a.episode:
+        if sealed and (faults := differences(ledger_record(run_id or ""), played)):  # started without the runner (D-0281)
+            p.error(f"this episode of {a.arm} is refused: " + "; ".join(faults))
         world = json.loads(a.world[0].read_text())
-        print(json.dumps(play(a.arm, world, a.seeds[0], kind=kind, run_id=run_id, campaign=a.campaign), allow_nan=False))
+        config = json.loads(sys.stdin.readline()) if a.arm in MODEL_ARMS else None
+        print(json.dumps(play(a.arm, world, a.seeds[0], kind=kind, run_id=run_id, campaign=a.campaign, config=config),
+                         allow_nan=False))
         return
     if not os.environ.get("HARNESS_RUN_DIR"):
         sys.exit("HARNESS_RUN_DIR is unset: run under ./h run exec (lab-runs)")
     run_dir = Path(os.environ["HARNESS_RUN_DIR"])
-    client = None
+    parts = [part.lower() for part in run_dir.resolve().parts]   # lower: on a Mac, RESULTS opens results
+    own = parts.count("results") == 1 and parts[-2] == "results"  # a run's own folder, not one inside it: what lands
+    filed = ledger_record(run_dir.resolve().name) if own else {}  # there is what the harness files under that run
+    test = "results" not in parts and not sealed and (mock or a.arm not in MODEL_ARMS)  # all that plays without a record
+    client, config, faults = None, None, []
     if a.arm in MODEL_ARMS:
         from experiments.llm_client import Client, merge_result
         if a.cap_usd is None:
             p.error(f"--cap-usd is required for {a.arm} (D-0207)")
-        cfg = model_config()
-        client = Client(cfg["model"], cap_usd=a.cap_usd, **double,
-                        **{k: cfg[k] for k in ("provider", "prices", "max_tokens", "params", "served")})
-        merge_result(run_dir, llm_config=cfg,
-                     prompt_file_sha256=hashlib.sha256((ROOT / cfg["prompt"]).read_bytes()).hexdigest())
+        path = os.environ.get("HARNESS_CONFIG") or p.error(f"{a.arm} needs ./h run exec --config <file>.json")
+        raw = (ROOT / path).read_bytes()
+        config = json.loads(raw)
+        prompt = (ROOT / config["prompt"]).read_bytes()
+        config["prompt_text"] = prompt.decode()
+        played["config_sha"] = hashlib.sha256(raw).hexdigest()
+        if filed.get("kind") == "official":
+            faults = official_faults(a.arm, len(a.world) * len(a.seeds), path, config["prompt"], run_dir)
+    if not test:
+        faults = differences(filed, played) + faults
+    if faults:
+        p.error(f"this run of {a.arm} is refused: " + "; ".join(faults))
+    if a.arm in MODEL_ARMS:
+        client = Client(config["model"], cap_usd=a.cap_usd, **double,
+                        **{k: config[k] for k in ("provider", "prices", "max_tokens", "params", "served")})
+        merge_result(run_dir, llm_config=config, prompt_file_sha256=hashlib.sha256(prompt).hexdigest())
     traj = run_dir / "trajectories"
     if kind == "official":
         traj.mkdir()
-    eps = []
+    eps, todo = [], [{"world": str(w), "seed": s} for w in a.world for s in a.seeds]
     with open(run_dir / "episodes.jsonl", "x") as out:           # each episode on disk before the next starts
         for w in a.world:
             for s in a.seeds:
-                d = episode(a.arm, w.resolve(), s, a.campaign, client)
+                if client:                                       # on disk before it starts, so a killed run shows it too
+                    merge_result(run_dir, playing=todo[len(eps)], not_started=todo[len(eps) + 1:])
+                d = episode(a.arm, w.resolve(), s, a.campaign, client, config)
                 e = d["summary"]
                 if kind == "official":                           # "xb": two episodes never share a file
                     with open(traj / f"{e['world_id']}__seed{e['eval_seed']}.npz", "xb") as f:
@@ -377,7 +483,7 @@ def main(argv=None, **double):
               "harness_seed": os.environ.get("HARNESS_SEED") or None,
               "note": "counts only; any score is computed from episodes.jsonl by analysis code (protocol 4.2)"}
     if client:
-        merge_result(run_dir, **result)                          # beside the client's api_calls and cost_usd
+        merge_result(run_dir, **result, playing=None)            # beside the client's api_calls and cost_usd
     else:
         (run_dir / "result.json").write_text(json.dumps(result, indent=1) + "\n")
 

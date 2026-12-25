@@ -1,0 +1,87 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________ test_a_peeking_policy_is_caught ________________________
+
+    @settings(max_examples=40, derandomize=True, deadline=None, database=None)
+>   @given(K.worlds(), st.integers(0, 2**31), st.data())
+                   ^^^
+
+test_peek_breaks.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_peek_breaks.py:38: in test_a_peeking_policy_is_caught
+    a = K.rollout(K.env_for(world), peeking_policy(world), seed, world["T"])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a73dded850820e108/tests/sim/simkit.py:355: in rollout
+    a = policy(obs, t)
+        ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+obs = {'order_fee': array([0.]), 'holding_rate': array([0.1]), 'disposal_rate': array([0.]), 'pricing_regime': array([0.]), ...}
+t = 1
+
+    def act(obs, t):
+        a = pol.act(obs)
+>       if lb[w + t + 1, 0] > lb[w + t, 0] + 1:      # something from the future: day t + 1's demand parameter
+           ^^^^^^^^^^^^^^^^
+E       IndexError: index 3 is out of bounds for axis 0 with size 3
+E       Failing test case: test_a_peeking_policy_is_caught(
+E           # The test always failed when commented parts were varied together.
+E           world={'family': 'small',
+E            'world_id': 'small-0',
+E            'base_world_id': None,
+E            'world_key': 1000,
+E            'N': 1,
+E            'T': 2,
+E            'W': 1,
+E            'H': 1,
+E            'F': 1,
+E            'age_bins': 2,
+E            'pipeline_bins': 2,
+E            'start_date': '2011-01-29',
+E            'season_k': 0,
+E            'n_dept': 3,
+E            'price_grid': [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2],
+E            'q_max': 1_000_000_000,
+E            'lambda_max': 8.0,
+E            'holding_rate': 0.1,
+E            'order_fee': 0.0,
+E            'lost_sale_penalty': 0.0,
+E            'disposal_rate': 0.0,
+E            'terminal_value': 1.0,
+E            'picking_share': 0.0,
+E            'pricing_regime': 'free',
+E            'd_cap': 1,
+E            'n_min': 1,
+E            'j_init': 1,
+E            'calendar': {'events': [[0], [0], [1]], 'snap': [0, 1, 0]},
+E            'shift': None,
+E            'variants': [],
+E            'skus': {'dept': [0],
+E             'list_price': [0.5],
+E             'unit_cost': [0.38],
+E             'case_pack': [1],
+E             'lead_time': [1],
+E             'shelf_life': [0],
+E             'price_range': [[0, 5]],
+E             'log_base': [[0.03771906632801799],
+E              [-0.039631458987390566],
+E              [0.1921267951329846]],
+E             'elasticity': [-1.0],
+E             'dispersion': [1.0],
+E             'zero_share': [0.0],
+E             'source': ['data'],
+E             'draw_r': [1.0]}},
+E           seed=0,  # or any other generated value
+E           data=data(...),
+E       )
+E       Draw 1: 0  # or any other generated value
+E       Draw 2: 3.912023005428146  # or any other generated value
+E       Explanation:
+E           This is the first line which was always and only run by failing test cases:
+E               /private/tmp/claude-501/s/266707906230/scratchpad/rl-engineer-T3.4/peek/test_peek_breaks.py:35
+E           (and 981 more with settings.verbosity >= verbose)
+
+test_peek_breaks.py:23: IndexError
+=========================== short test summary info ============================
+FAILED test_peek_breaks.py::test_a_peeking_policy_is_caught - IndexError: ind...
+1 failed in 6.59s
