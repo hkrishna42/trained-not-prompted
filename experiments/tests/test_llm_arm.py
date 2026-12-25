@@ -6,6 +6,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 
 import numpy as np
 import pytest
@@ -387,44 +388,58 @@ def test_a_180_day_episode_at_the_reference_size_with_every_event(play):
 
 
 # ------------------------------------------------------------------ official runs (T4.2a; D-0260, D-0261)
-OWN = "configs/llm/llm-A.json"
+OWN, OTHER = "configs/llm/llm-A.json", "configs/llm/other.json"
 CODE = ("experiments/arms/llm.py", "experiments/evaluate.py", "experiments/llm_client.py", "src/storegym/text.py")
 CODE_ROOT = ev.ROOT
 
 
+def h(lab, *args, ok=True):
+    out = subprocess.run([lab / "h", *map(str, args)], cwd=lab, capture_output=True, text=True, check=False)
+    assert (out.returncode == 0) is ok, out.stdout + out.stderr
+    return out.stdout
+
+
 @pytest.fixture
-def official(tmp_path, monkeypatch):
-    """official(plan) is an official run of llm-A in a throwaway lab: the real harness, with arm:llm-A frozen there. The
-    double stands in the live sender's place, because outside a mock run the client takes no other sender."""
+def lab(tmp_path, monkeypatch):
+    """A throwaway lab: the real harness with a ledger of its own (as tests/harness makes one), the model arms' code, the
+    prompt, llm-A's configuration and another model's."""
     lab = (tmp_path / "lab").resolve()
     for d in ("tools", "harness"):
         shutil.copytree(ev.ROOT / d, lab / d, ignore=shutil.ignore_patterns("ledger", "state.json", "status.html", ".*", "__pycache__"))
-    for f in ("h", "prompts/llm.md", *CODE):
+    for d in ("harness/ledger", "configs/llm", "docs"):
+        (lab / d).mkdir(parents=True)
+    for f in ("h", "prompts/llm.md", "configs/llm/scripted.json", *CODE):
         (lab / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ev.ROOT / f, lab / f)
-    for d in ("harness/ledger", "configs/llm", "results/R-t"):
-        (lab / d).mkdir(parents=True)
+    (lab / OWN).write_text(json.dumps(CONFIG))
+    (lab / OTHER).write_text(json.dumps(CONFIG | {"model": "lab/other", "served": ["lab/other", "Scripted"]}))
+    (lab / "prompts/other.md").write_text("Another prompt.")
+    for k, v in {"HARNESS_HOME": lab, "HARNESS_KEY_FILE": lab / "none", "PYTHONPATH": CODE_ROOT, "OPENROUTER_API_KEY": "not-a-key"}.items():
+        monkeypatch.setenv(k, str(v))
+    h(lab, "init", "--actor", "lead")
+    return lab
+
+
+@pytest.fixture
+def official(lab, tmp_path, monkeypatch):
+    """official(plan) is an official run of llm-A in the throwaway lab, by default with arm:llm-A frozen there. The double
+    stands in the live sender's place, because outside a mock run the client takes no other sender."""
     monkeypatch.setattr(ev, "ROOT", lab)
-    monkeypatch.setenv("PYTHONPATH", str(CODE_ROOT))
 
     def go(plan=(), seeds=(0,), worlds=1, arm="llm-A", config=OWN, prompt="prompts/llm.md", frozen=(OWN, "prompts/llm.md"),
            code=CODE, after=lambda lab: None, rd="lab/results/R-t"):
         go.rd, go.double = tmp_path / rd, Double(plan)
-        go.rd.mkdir(parents=True, exist_ok=True)
+        go.rd.mkdir(parents=True)
         files = [tmp_path / f"w{i}.json" for i in range(worlds)]
         for i, f in enumerate(files):
             f.write_text(json.dumps(K.make_world(n=3, t=21, world_id=f"small-{i}")))
         (lab / OWN).write_text(json.dumps(CONFIG | {"prompt": prompt}))
-        (lab / "configs/llm/other.json").write_text(json.dumps(CONFIG | {"model": "lab/other", "served": ["lab/other", "Scripted"]}))
-        (lab / "prompts/other.md").write_text("Another prompt.")
-        for k, v in {"HOME": lab, "KEY_FILE": lab / "none", "RUN_DIR": go.rd, "RUN_ID": "R-t", "RUN_KIND": "official",
-                     "WORLDS": "dev", "MOCK": "0", "SEED": "", "CONFIG": config}.items():
+        for k, v in {"RUN_DIR": go.rd, "RUN_ID": "R-t", "RUN_KIND": "official", "WORLDS": "dev", "MOCK": "0", "SEED": "",
+                     "CONFIG": config}.items():
             monkeypatch.setenv(f"HARNESS_{k}", str(v))
-        subprocess.run([lab / "h", "init", "--actor", "lead"], check=True)
         if frozen:
-            subprocess.run([lab / "h", "freeze", "add", "arm:llm-A", "--actor", "lead", "--paths", *frozen, *code], check=True)
+            h(lab, "freeze", "add", "arm:llm-A", "--actor", "lead", "--paths", *frozen, *code)
         after(lab)
-        monkeypatch.setenv("OPENROUTER_API_KEY", "not-a-key")
         monkeypatch.setattr(L, "openrouter", go.double)
         ev.main(["--arm", arm, "--world", *map(str, files), "--seeds", *map(str, seeds), "--cap-usd", "50"], sleep=lambda s: None)
         return go.rd
@@ -451,12 +466,12 @@ def test_no_finished_episode_sits_in_an_official_run_that_ends_as_failed(officia
 @pytest.mark.parametrize("case, says", [
     ({"seeds": (0, 1)}, "one episode"),
     ({"worlds": 2}, "one episode"),
-    ({"config": "configs/llm/other.json"}, OWN),  # committed, and naming another model
+    ({"config": OTHER}, OWN),  # committed, and naming another model
     ({"arm": "llm-B"}, "configs/llm/llm-B.json"),  # llm-A's files under another label
     ({"prompt": "prompts/other.md"}, "prompts/other.md"),  # llm-A's own configuration names a prompt outside the freeze
     ({"frozen": ("prompts/llm.md",)}, OWN),
     ({"frozen": ()}, OWN),
-    ({"code": ()}, "experiments/llm_client.py"),
+    ({"code": ()}, ", ".join(CODE)),
     ({"after": lambda lab: (lab / "prompts/llm.md").write_text("Edited after the freeze.")}, "prompts/llm.md"),
     ({"rd": "elsewhere/results/R-t"}, "main checkout"),  # as from a git worktree, whose files the harness does not check
 ], ids=["two seeds", "two worlds", "another configuration", "another label", "prompt outside the freeze",
@@ -469,14 +484,47 @@ def test_an_official_run_is_refused_before_any_call(official, capfd, case, says)
     assert official.double.bodies == [] and not list(official.rd.iterdir())
 
 
+def test_under_the_real_harness_a_finished_official_episode_backs_a_claim_and_a_swap_is_refused(lab, tmp_path):
+    """integrity-auditor's questions 1 and 2, with ./h itself: the episode's run and an analysis of it carry a claim. A
+    committed configuration naming another model, and a run of two episodes, end before any call."""
+    world = tmp_path / "w.json"
+    world.write_text(json.dumps(K.make_world(n=3, t=21)))
+    (lab / "docs/protocol.md").write_text("protocol")
+    for args in (["init"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-m", "lab"]):
+        subprocess.run(["git", *args], cwd=lab, capture_output=True, check=True)
+    for name, *paths in (("protocol", "docs/protocol.md"), ("sim", "src"), ("test-worlds", "docs/protocol.md"), ("arm:llm-A", OWN, "prompts/llm.md", *CODE)):
+        h(lab, "freeze", "add", name, "--actor", "lead", "--paths", *paths)
+    play = """if True:
+        import sys
+        from experiments import evaluate, llm_client
+        from experiments.llm_smoke import Double
+        llm_client.openrouter = Double([])
+        evaluate.main(sys.argv[1:])"""
+
+    def run(config, *seeds, ok):
+        rid = h(lab, "run", "exec", "--actor", "run-operator", "--arm", "llm-A", "--kind", "official", "--worlds", "dev", "--config", config,
+                "--", sys.executable, "-c", play, "--arm", "llm-A", "--world", world, "--seeds", *seeds, "--cap-usd", "50", ok=ok).split()[0]
+        return rid, (lab / "results" / rid / "stdout.log").read_text()
+
+    rid, _ = run(OWN, 0, ok=True)
+    claims = "import json, os; json.dump({'days': '21'}, open(os.environ['HARNESS_RUN_DIR'] + '/claims.json', 'w'))"
+    analysis = h(lab, "run", "exec", "--actor", "stats-analyst", "--arm", "analysis", "--kind", "analysis", "--inputs", rid,
+                 "--", sys.executable, "-c", claims).split()[0]
+    h(lab, "claim", "add", "--actor", "stats-analyst", "--id", "C-days", "--run", analysis, "--key", "days", "--text", "days played")
+    for config, seeds, says in ((OTHER, (0,), "its --config is " + OWN), (OWN, (0, 1), "one episode, not 2")):
+        rid, log = run(config, *seeds, ok=False)
+        assert says in log and [f.name for f in (lab / "results" / rid).iterdir()] == ["stdout.log"]
+
+
 # ------------------------------------------------------------------ the logged prompts, rebuilt (T4.2a (3), T4.9)
-class HalfAnEmoji(Double):
-    """Every reply's notes also hold a lone surrogate, as a JSON escape can write one."""
+class Awkward(Double):
+    """Every reply's notes also hold a lone surrogate, as a JSON escape can write one, and a refusal comes with a
+    readable reply, which the arm does not play."""
 
     def __call__(self, body, timeout_s):
         back = super().__call__(body, timeout_s)
         message = back["choices"][0]["message"]
-        message["content"] = message["content"] and message["content"].replace('"notes": "', '"notes": "\\ud83d ')
+        message["content"] = (message["content"] or '{"skus": {}, "notes": "refused"}').replace('"notes": "', '"notes": "\\ud83d ')
         return back
 
 
@@ -494,7 +542,7 @@ def replay(tmp_path, monkeypatch):
 
 
 def test_every_logged_prompt_of_a_run_is_rebuilt_from_its_folder(play, replay):
-    double, rd = play(HalfAnEmoji(EVERY_EVENT), seeds=(0, 1))
+    double, rd = play(Awkward(EVERY_EVENT), seeds=(0, 1))
     shutil.copy(rd.parent / "w.json", rd / "world.json")
     assert "\ud83d" not in double.bodies[-1]["messages"][1]["content"] and len(double.bodies) == 44
     assert replay(rd) == {"log_lines": 44, "prompts_equal": 44, "episodes": 2, "episodes_with_days_missing": 0}
