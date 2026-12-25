@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T01:11:16Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/93 done. Ledger: 2010 events.
+== LAB BRIEF 2026-12-25T01:30:07Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/93 done. Ledger: 2015 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,10 +17,10 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T01:11:15Z by lead):
-  T3.1 (class H*) is built on its branch (ab02e8f; D-0253, D-0254) and merges cleanly after T4.2's branch (6bdfae2): 149 tests pass on the scratch merge. Its author found that 4.10 as written makes the heuristic stop stocking a SKU for good after 28 in-stock days without a sale; that weakens a baseline and is on the amendment list. T3.2 (pto) has its design decision (D-0252) and is being built. T3.4's cross-check is still running.
-  NEXT: When R-20261225-004403-5fd625 ends: commit it, have rl-engineer compare and submit, merge 6bdfae2 and then ab02e8f, run ./h scan and ./h check, then have run-operator make T4.2's four mock runs and T3.1's test run. Then reviews: T3.4 (test-engineer, prof-rl), T4.2 round 2 (prof-rl, test-engineer, integrity-auditor), T3.1 (prof-or).
-  RISKS: The heuristic's stocking rule favours our hypothesis until 4.10 is settled. No score may use D-0251 until T3.3's planner is fixed.
+Last handover (2026-12-25T01:30:06Z by lead):
+  T3.2 (pto) is built on its branch (f5fe738; D-0252, D-0255, D-0256): 35 tests, about 25 to 36 CPU-seconds per full episode in scratch. Three branches now wait for the same moment, and their authors' and the lead's scratch merges show no conflict: T4.2 (6bdfae2), T3.1 (ab02e8f), T3.2 (f5fe738). T3.4's cross-check is still running.
+  NEXT: When R-20261225-004403-5fd625 ends: commit it, have rl-engineer compare and submit, merge the three branches in that order, run experiments/tests and tests/runner on the merged tree, then have run-operator make T4.2's four mock runs and the test runs of T3.1 and T3.2. Reviews: T3.4 (test-engineer, prof-rl), T4.2 round 2 (prof-rl, test-engineer, integrity-auditor), T3.1 and T3.2 (prof-or). test-eng
+  RISKS: As in the previous handover.
 Reviews not yet passed:
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
