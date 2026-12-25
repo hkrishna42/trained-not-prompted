@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T09:57:18Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 37/96 done. Ledger: 2384 events.
+== LAB BRIEF 2026-12-25T09:59:27Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 37/96 done. Ledger: 2386 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,17 +17,17 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T09:57:17Z by lead):
-  T3.2's author finished the one round D-0278 allows: arm final at 0481128 on worktree-agent-a9de005226e6b6038, unmerged, sha256 c124b746acef7d86854b2dc96b41f9ae7ac1561107b9d542794f139934ad4711, recomputed by me and in the ledger (event 2382). prof-or (a852cefba7b146766) is asked for new cases by ledger note, before seeing its results. This handover replaces the one before it, which carried a line about the arm's results that prof-or should not read first.
-  NEXT: When prof-or's note is in: send the cases to the author (a9de005226e6b6038), who adds them unchanged and commits the expectations; then a trial merge with every experiments/tests and tests/runner test (the branch predates T4.2b's evaluate.py), the merge without squashing (pto_check.py reads 9404a8c and 3281094), the cited runs by run-operator, and round 2 with prof-or. T3.3 (a2c08ccf11af5b1d1) is 
-  RISKS: pto is untested against main's evaluate.py. Q-035 is open. Until prof-or's cases are filed, no note or handover quotes T3.2's results.
+Last handover (2026-12-25T09:59:26Z by lead):
+  prof-or set 20 new cases for T3.2's final arm (event 2385), without having read its results or the handover I replaced (they say so in the note). The author (a9de005226e6b6038) adds them unchanged to pto_check.py, with the note's rules as code, and commits the expectations; the arm is not played on a new case before the registered run.
+  NEXT: On the author's report: check that the arm's sha256 is still c124b746... and that the 20 cases equal event 2385's table; full trial merge with every experiments/tests and tests/runner test; merge without squashing; cited runs by run-operator (adaa0aa8cdb462ef1); round 2 with prof-or. An early trial merge of 0481128 with main merges cleanly; its tests are running in my scratch folder. T3.3 (a2c08cc
+  RISKS: Whether the exact solver fits all 20 cases is not known; the note has a rule for it. Q-035 is open.
 Reviews not yet passed:
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
+  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
