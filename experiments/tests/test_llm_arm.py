@@ -388,7 +388,7 @@ def test_a_180_day_episode_at_the_reference_size_with_every_event(play):
     assert notes_sent(double.bodies[-1]["messages"]) == f"mornings noted: {178 - 1 - 4}"
 
 
-# ------------------------------------------------------------------ official runs (T4.2a; D-0264, D-0265)
+# ------------------------------------------------------------------ official runs (T4.2a; D-0264, D-0265, D-0274)
 OWN, OTHER, ELSEWHERE = "configs/llm/llm-A.json", "configs/llm/other.json", "configs/llm-A.json"
 CODE = ("experiments/arms/llm.py", "experiments/evaluate.py", "experiments/llm_client.py", "src/storegym/text.py")
 CODE_ROOT = ev.ROOT
@@ -500,14 +500,15 @@ def test_no_finished_episode_sits_in_an_official_run_that_ends_as_failed(officia
     ({"env": {"RUN_KIND": "dev"}}, "kind official, not dev"),
     ({"env": {"RUN_KIND": "dev", "CONFIG": OTHER}}, "kind official, not dev"),
     ({"filed": {"config_sha": "0" * 64}}, "config_sha " + "0" * 64),
-    ({"env": {"MOCK": "1"}}, "mock False, not True"),
+    ({"env": {"MOCK": "1", "RUN_ID": "R-other"}}, "mock False, not True"),  # the folder tells which run it is
+    ({"filed": {"kind": "dev", "mock": True}, "env": {"RUN_KIND": "dev"}}, "mock True, not False"),  # it would spend
     ({"env": {"RUN_ID": "R-other"}}, "run_id R-t, not R-other"),
     ({"filed": None}, "run_id None, not R-t"),
 ], ids=["two seeds", "two worlds", "another configuration", "another label", "prompt outside the freeze",
         "configuration not frozen", "no freeze", "code not frozen", "edited after the freeze", "worktree",
         "own file name in another folder", "frozen under another label", "filed under another label",
         "live dev run filed under another label", "kind raised", "kind lowered", "kind lowered and configuration changed",
-        "configuration changed", "mock inside the command", "run id changed", "no record"])
+        "configuration changed", "mock inside the command", "live inside the command", "run id changed", "no record"])
 def test_an_official_run_is_refused_before_any_call(official, capfd, case, says):
     """T4.2a (1) and (2)."""
     with pytest.raises(SystemExit) as e:
