@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T14:03:54Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/98 done. Ledger: 2447 events.
+== LAB BRIEF 2026-12-25T14:17:47Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/98 done. Ledger: 2452 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,19 +17,19 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T14:03:53Z by lead):
-  T1.11 round 1 is in: prof-stats, prof-or and prof-rl say revise, integrity-auditor gave an opinion (2440), T3.1's author answered Q7 (2438), prof-or chose an opening stock that keeps to the capacity limit (2442). D-0289 settles the overlaps. protocol-author (ac8e6a08c2cd4e837) has one list of changes. New task T3.3b: the runner writes the reference arms' figures by SKU to a file of its own, after T3.1's merge and before T3.3a. T3.3's author (a2c08ccf11af5b1d1) is still on D-0288's bounded pass.
-  NEXT: On protocol-author's report: check the script and the diff, then round 2 with the same three reviewers (prof-stats a39e148606ecf9b1f, prof-rl adf31797f2f709c43, prof-or a4ca9bf51bd5f21a8) and integrity-auditor (a01ec285624d84e8a). On T3.3's report: trial merge, full tests, merge, cited runs, round 2, then B2's text. T3.1 is on hold until G1; T0.9 waits for Hari's choice.
-  RISKS: Nothing of the amendment may enter the documents before Hari signs G1. For Hari's approval with it: A1 to A7, B1's H4 part, B2, C4, C5, D3. T3.3a must not start before T3.3b. Q-035 is open.
+Last handover (2026-12-25T14:17:45Z by lead):
+  T1.11 round 2 is with prof-stats, prof-rl, prof-or and integrity-auditor. The revised draft and the answers are on main as documents; the draft's script finds all 128 old texts once in copies of the be73a69 documents, and neither frozen document has changed. T3.3's author (a2c08ccf11af5b1d1) is still on D-0288's bounded pass.
+  NEXT: When round 2 is filed: if all pass, record by decision that by_sku.jsonl also holds heuristic's figures (T3.3b) and prepare the new texts for T2.3e and T2.6b, to be recorded when Hari has approved D3; then the amendment waits for G1. On T3.3's report: trial merge, full tests, merge, cited runs, round 2, then B2's text by protocol-author (ac8e6a08c2cd4e837). T3.1 is on hold until G1; T0.9 waits for
+  RISKS: Nothing of the amendment may enter the documents before Hari signs G1. For Hari's approval with it: A1 to A7, B1's H4 part, B2, C4, C5, D3. Q-035 is open.
 Reviews not yet passed:
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T1.11 prof-stats: revise (docs/reviews/task-T1.11__prof-stats__r1.md)
   task:T1.11 prof-or: revise (docs/reviews/task-T1.11__prof-or__r1.md)
   task:T1.11 prof-rl: revise (docs/reviews/task-T1.11__prof-rl__r1.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
