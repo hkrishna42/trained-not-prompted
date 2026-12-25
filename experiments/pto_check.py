@@ -1,6 +1,6 @@
 """How good is `pto`? The checks prof-or asked for in T3.2 round 1 (docs/reviews/task-T3.2__prof-or__r1.md).
 
-    python -m experiments.pto_check --sections cases            question 1 (his 12 cases and 2 added), and question 5
+    python -m experiments.pto_check --sections cases            question 1's 14 cases, in-sample since D-0278; question 5
     python -m experiments.pto_check --sections forecast         questions 2 and 3
     python -m experiments.pto_check --sections replay           question 4
     python -m experiments.pto_check --sections full             questions 5 and 6, and minor finding m4
@@ -32,9 +32,9 @@ from experiments.bounds_check import K, full_size_world
 
 ROOT = Path(__file__).resolve().parents[1]
 LIST, MULT = 5, np.arange(5, 13) / 10
-# The arm before round 1 (D-0256's file), with B1's change alone, and as it is in this checkout.
-VERSIONS = {"before": "9404a8c", "B1 only": "37694d6", "after": None}
-ONE_DRAW = {"before", "B1 only"}                                    # their scenario draws last the whole episode
+# D-0256's file, D-0275's (what prof-or's 14 cases were first played with), and the arm in this checkout.
+VERSIONS = {"before": "9404a8c", "D-0275": "3281094", "after": None}
+ONE_DRAW = {"before"}                                               # its scenario draws last the whole episode
 
 
 def load(name, folder):
@@ -67,7 +67,9 @@ def told(pto, level, beta, k, effects):
 WEEKDAY = np.array([0, 0, 0.05, 0.1, 0.25, 0.3, -0.1])              # log factors by weekday, Monday first; day 0 a Monday
 FROM, TO, PLAN_TO, PATHS, NETS = 20, 80, 140, 2000, 8
 
-# prof-or's cases, fixed in his report: life, pack, mean a day, k, margin, lead time, capacity, weekday pattern.
+# prof-or's cases, fixed in his report: life, pack, mean a day, k, margin, lead time, capacity, weekday pattern. First
+# played by D-0275's file (R-20261225-035026-0539cb); D-0278's round was made on them, so for the arm now they are
+# development cases.
 CASES = {1: (7, 4, 0.24, 1, 0.35, 1, 8, False), 2: (7, 4, 0.28, 1, 0.35, 1, 8, True),
          3: (7, 4, 0.36, 1, 0.35, 1, 8, False), 4: (20, 4, 0.10, 1, 0.35, 1, 8, True),
          5: (5, 4, 0.40, 1, 0.45, 1, 8, False), 6: (5, 4, 2.0, 1, 0.45, 1, 16, True),
@@ -348,14 +350,17 @@ def sec_replay(out, arms, run="R-20261225-015932-901d18", world_run="R-20261225-
 
 # ---------------------------------------------- questions 5 and 6 and m4: one episode at the official shapes
 def full_episode(pto, world):
-    """(record, CPU seconds in the arm, price moves). A move: how much more the plan expected of the new price than of
-    yesterday's, with the best order for each, and the plan's whole value, over its horizon."""
+    """(record, CPU seconds in the arm, price moves). A move: how much more the plan expected of its best price than of
+    yesterday's, with the best order for each, and the plan's whole value, over its horizon, on the 128 scenarios that
+    every version tries every candidate on."""
     simulate, plan, today, moves, cpu = pto.simulate, pto.plan, [], [], 0.0
     search = {}
 
     def simulated(*args):
-        search["value"], search["price"] = simulate(*args), args[-2]                # plan()'s last call is today's search
-        return search["value"]
+        value = simulate(*args)
+        if args[1].shape[2] == 128:                                 # plan()'s last such call is today's search
+            search["value"], search["price"] = value, args[-2]
+        return value
 
     def planned(s, D):
         j, q = plan(s, D)
@@ -410,8 +415,7 @@ def main(argv=None):
         sys.exit("HARNESS_RUN_DIR is unset: run under ./h run exec (lab-runs)")
     folder = Path(os.environ["HARNESS_RUN_DIR"])
     shutil.copy(__file__, folder / Path(__file__).name)
-    arms = {name: load(name, folder) for name in VERSIONS}
-    done = {}
+    arms, done = {name: load(name, folder) for name in VERSIONS}, {}
     with open(folder / "rows.jsonl", "x") as rows:
         def out(row):
             rows.write(json.dumps(row, default=float) + "\n")

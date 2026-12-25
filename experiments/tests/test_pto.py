@@ -307,6 +307,25 @@ def test_a_case_that_only_a_deep_markdown_pays_for_is_ordered(x, pays_at):
     assert pto.plan(s, demand(means, k, 2 * life + life // 2, m=512))[1] == (1 if pays_at else 0)
 
 
+def test_the_order_search_ends_when_neighbouring_windows_disagree(monkeypatch):
+    """The screening pass sees one window of orders at a time, so two windows can each prefer the other's edge. That hung
+    an episode in development, about one plan in 59,000. Here every odd window likes its top edge and every even one, a
+    little more, its bottom edge: the plan is the better of the two."""
+    seen = []
+
+    def disagree(s, D, level, gap, base, clear, price, order):
+        seen.append(order)
+        assert len(seen) < 50, "the search does not end"
+        if len(seen) == 1:
+            return int(np.argmin(np.abs(order - 20))), 1.0          # a later-day policy that orders about 20
+        up = len(seen) % 2 == 0
+        return int(np.argmax(order) if up else np.argmin(np.where(order > 0, order, np.inf))), 2.0 if up else 3.0
+    monkeypatch.setattr(pto, "search", disagree)
+    s = one_sku(cost=3.0)
+    _, q = pto.plan(s, demand([10.0], 2.0, 15, m=64))
+    assert len(seen) == 4 and q == seen[2][seen[2] > 0].min()
+
+
 @pytest.mark.parametrize("lead", [1, 2])
 def test_the_yardstick_earns_the_exact_solvers_own_value(lead):
     """pto_check's exact optimum, played on 2,000 paths, against the value the DP states for it, lead time 2 included."""
@@ -316,14 +335,14 @@ def test_the_yardstick_earns_the_exact_solvers_own_value(lead):
     assert value > 10 and abs(total.mean() - value) < 4 * total.std() / 2000**0.5
 
 
-@pytest.mark.parametrize("name", ["d1", "d4", "d17"])
-def test_told_the_true_demand_the_shipped_arm_stays_near_the_optimum_on_cases_it_was_developed_on(name):
-    """A regression check, not evidence of quality: three development cases (pto_check.DEV), two ordinary perishables and
-    a slow one, steady demand, lead time 1. The whole arm, PARAMS as shipped, with the truth for a forecast, earns at
-    least 95% of the exact optimum a day over days 20 to 79, on 200 demand paths. Known misses among the development
-    cases, so not in this test: the slow d14 and d18."""
-    row = pto_check.compare(pto_check.DEV[name], {"pto": pto}, paths=200, nets=4)
-    assert row["arms"]["pto"]["ratio"] > 0.95, row
+@pytest.mark.parametrize("name,case", [("d1", pto_check.DEV["d1"]), ("d4", pto_check.DEV["d4"]), ("7", pto_check.CASES[7])])
+def test_told_the_true_demand_the_shipped_arm_stays_near_the_optimum_on_cases_it_was_developed_on(name, case):
+    """A regression check, not evidence of quality: three development cases, steady demand, lead time 1. Case 7 is the
+    erratic one (k 0.5) that D-0278's round was for; D-0275's arm earns 0.74 of the optimum on it
+    (R-20261225-035026-0539cb). The whole arm, PARAMS as shipped, with the truth for a forecast, earns at least 95% of
+    the exact optimum a day over days 20 to 79, on 200 demand paths."""
+    row = pto_check.compare(case, {"pto": pto}, paths=200, nets=4)
+    assert row["arms"]["pto"]["ratio"] > 0.95, (name, row)
 
 
 # --------------------------------------------------------------------------- the whole arm
@@ -389,6 +408,9 @@ def test_the_draws_change_by_the_day_and_fill_every_stratum():
     other = f.scenarios(obs, 5)(7, np.array([LIST]), 5)[:, 0]
     assert (first == again).all() and (first != other).any(axis=1).all()
     assert (np.sort(first) == np.sort(other)).all() and first.shape == (5, M)
+    few = pto.PARAMS["coarse"]                                      # the coarse pass sees a stratified sample too
+    blocks, part = np.sort(first).reshape(5, few, -1), np.sort(first[:, :few])
+    assert M > few and ((blocks[..., 0] <= part) & (part <= blocks[..., -1])).all()
 
 
 def test_an_episode_repeats_exactly():
