@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T10:28:23Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 37/96 done. Ledger: 2389 events.
+== LAB BRIEF 2026-12-25T11:09:41Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 37/96 done. Ledger: 2391 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,16 +17,16 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T10:28:20Z by lead):
-  T3.2: prof-or's 20 cases are in pto_check.py at 8d45b5c (I compared them with event 2385: equal; the arm's sha256 is unchanged). prof-or settled the open rules in event 2388, before anyone ran the arm on a new case: exact dispersion counts, the grid's version is printed beside it, eight sampler seeds, no mean after an error in the arm. The author (a9de005226e6b6038) is changing the script and the expectations.
-  NEXT: On the author's report: compare the script with events 2385 and 2388, rerun test_pto and ruff on a trial merge (every other test is running now on the merge of 8d45b5c with main; pto_check.py is imported only by test_pto.py), merge without squashing, cited runs by run-operator (adaa0aa8cdb462ef1), round 2 with prof-or. T3.3 (a2c08ccf11af5b1d1) is with its author. T3.1 is on hold until G1; T0.9 wai
-  RISKS: Q-035 is open.
+Last handover (2026-12-25T11:09:39Z by lead):
+  T3.2's final arm is merged (ada16a5, history kept): arm sha256 c124b746acef7d86854b2dc96b41f9ae7ac1561107b9d542794f139934ad4711, prof-or's 20 cases and rulings (events 2385 and 2388) as code in pto_check.py, which I read against both notes. Main equals the scratch copy on which 61 affected tests passed; the other 559 passed on the merge of 8d45b5c, and no file they use has changed since. The author's expectations were committed before the merge (0568dee); the arm has not been run on a new case.
+  NEXT: run-operator (adaa0aa8cdb462ef1) makes T3.2's six cited runs from main; the one on the new cases is made once. Merge no code into main until they have ended. Then compare them with docs/review_responses/T3.2-expected.md, write docs/review_packages/T3.2.md and request round 2 with prof-or. T3.3 (a2c08ccf11af5b1d1) is with its author. T3.1 is on hold until G1; T0.9 waits for Hari's choice.
+  RISKS: T3.2's author expects the bar to be missed on the new cases; the miss is then stated as a limit beside C2.2 (D-0278). Q-035 is open.
 Reviews not yet passed:
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
