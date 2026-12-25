@@ -505,7 +505,7 @@ def test_no_finished_episode_sits_in_an_official_run_that_ends_as_failed(officia
     ({"env": {"MOCK": "1", "RUN_ID": "R-other"}}, "mock False, not True"),  # the folder tells which run it is
     ({"filed": {"kind": "dev", "mock": True}, "env": {"RUN_KIND": "dev"}}, "mock True, not False"),  # it would spend
     ({"env": {"RUN_ID": "R-other"}}, "run_id R-t, not R-other"),
-    ({"filed": None}, "run_id None, not R-t"),
+    ({"filed": None, "rd": "own"}, "run_id None, not R-t"),  # a live model never plays without a record, a test's folder or not
 ], ids=["two seeds", "two worlds", "another configuration", "another label", "prompt outside the freeze",
         "configuration not frozen", "no freeze", "code not frozen", "edited after the freeze", "worktree",
         "own file name in another folder", "frozen under another label", "filed under another label",
