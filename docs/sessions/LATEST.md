@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T01:51:10Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/93 done. Ledger: 2020 events.
+== LAB BRIEF 2026-12-25T01:52:21Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/93 done. Ledger: 2028 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,15 +17,15 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T01:51:10Z by lead):
-  T3.4's cross-check from main (R-20261225-004403-5fd625) agrees with the library and equals its scratch run in every summary figure; rl-engineer is comparing it in full and submitting. T4.2's fix, T3.1 and T3.2 are merged (072452d; 437 tests on the merged tree). run-operator is making six short cited runs for them; test-engineer is adding heuristic and pto to the runner's tests.
-  NEXT: When run-operator reports: commit the six runs; T4.2, T3.1 and T3.2 are compared and submitted by their authors; then reviews: T4.2 round 2 (prof-rl, test-engineer, integrity-auditor), T3.1 and T3.2 (prof-or), T3.4 (test-engineer, prof-rl). T3.3's author is on round 1's fixes.
-  RISKS: MERGE NO CODE until the six runs are reported. The heuristic's stocking rule (T3.1 note) and D-0251 (T3.3) stay open before any score.
+Last handover (2026-12-25T01:52:20Z by lead):
+  T3.4 is submitted (its cited cross-check repeats the scratch run's data files byte for byte; agree true) and its review is requested from test-engineer and prof-rl with docs/review_packages/T3.4.md. T3.1's cited test run gave 58 passed; the runs for T4.2 and T3.2 are still going.
+  NEXT: MERGE NO CODE until run-operator reports the six runs. Act on T3.4's verdicts. Then as in the previous handover.
+  RISKS: As in the previous handover; and ppo-ref cannot train under cost or lead-time shifts as built (note under T3.6).
 Reviews not yet passed:
   task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
