@@ -27,6 +27,12 @@ def blocks(rs):
     return np.mean([r["estimate_over_true_by_30_days"] for r in rs], axis=0).tolist() if rs else None
 
 
+def change(rs, first):
+    """Block 6 minus an earlier block, by SKU-episode: mean and standard error."""
+    d = np.array([r["estimate_over_true_by_30_days"][5] - r["estimate_over_true_by_30_days"][first - 1] for r in rs])
+    return {"mean": float(d.mean()), "se": float(d.std(ddof=1) / np.sqrt(len(d)))} if len(d) > 1 else None
+
+
 split, fall = {}, {}
 for level in dict.fromkeys(r["s_b"] for r in rows):
     for c in ("short", "medium"):
@@ -41,6 +47,7 @@ for level in dict.fromkeys(r["s_b"] for r in rows):
             for label, p in parts.items():
                 split[f"{level}|{name}|{group}|{label}"] = {
                     "sku_episodes": len(p), "skus": sorted({r["sku"] for r in p}), "estimate_over_true_by_30_days": blocks(p),
+                    "block_6_minus_1": change(p, 1), "block_6_minus_3": change(p, 3),
                     "true_demand_at_list_over_its_mean": float(np.mean([r["demand_at_list_all_days_over_true"] for r in p])) if p else None}
 
 skus = {}
@@ -65,9 +72,10 @@ def show(v):
 
 
 md = [f"From the rows of {sys.argv[1]}: development on assumed values. Estimate over true mean by 30-day block.\n",
-      "**Slow perishables at `s_b` = 1**\n", "| | | SKU-episodes | SKUs | blocks 1 to 6 | true demand over its mean |", "|---|---|---|---|---|---|"]
+      "**Slow perishables at `s_b` = 1**\n", "| | | SKU-episodes | SKUs | blocks 1 to 6 | 6 minus 1 (se) | 6 minus 3 (se) | true demand over its mean |", "|" + "---|" * 8]
 md += [f"| ({k.split('|')[1]}), {k.split('|')[2].split(',')[0]} life | {k.split('|')[3]} | {v['sku_episodes']} | {len(v['skus'])} | "
-       f"{show(v['estimate_over_true_by_30_days'])} | {v['true_demand_at_list_over_its_mean'] or 0:.2f} |" for k, v in split.items() if k.startswith("1|")]
+       f"{show(v['estimate_over_true_by_30_days'])} | " + " | ".join(f"{v[k]['mean']:+.2f} ({v[k]['se']:.2f})" for k in ("block_6_minus_1", "block_6_minus_3"))
+       + f" | {v['true_demand_at_list_over_its_mean'] or 0:.2f} |" for k, v in split.items() if k.startswith("1|")]
 levels = list(dict.fromkeys(k.split("|")[0] for k in fall))
 md += ["\n**Block 6 minus block 3, slow perishables**\n", "| | " + " | ".join(levels) + " |", "|" + "---|" * (len(levels) + 1)]
 md += [f"| ({n}), {c} life | " + " | ".join(f"{fall[f'{s}|{n}|{c}, under 1 a day']:+.3f}" for s in levels) + " |" for n in "ga" for c in ("short", "medium")]
