@@ -8,7 +8,7 @@ from experiments import bounds_check as B
 from experiments import refdp, refmodel
 from experiments.bruteforce import K
 
-SMALL = 3_000    # a budget that restricts SKUs of the small world, so the section has rows
+SMALL = 10_000   # a budget at which the small world has a SKU on the restricted DP at d_L +2 (SKU 0)
 
 
 def row(method, jo, jn, seed=0, sku=0):

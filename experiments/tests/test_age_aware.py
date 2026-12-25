@@ -1,7 +1,7 @@
 """T3.3, D-0288 (ledger event 2427 section 1): the age-aware candidate family and the lower grid edge.
 
 The family, at true parameters, for a SKU with shelf life S >= 1: base index b (the allowed index with
-the largest (price - c) x lift, ties nearest list); m_t the mean demand on day t at b; order up to
+the largest (price - c) x lift, ties nearest list, then the lower: D-0298); m_t the mean demand on day t at b; order up to
 the mean demand over days t .. min(t+L, T-1) plus z true standard deviations of that demand; position
 = on hand + pipeline - W, W the largest excess of the units with at most k days left over the demand of
 the next k days, k = 1 .. min(L+1, S); price b - g (not below the lowest allowed index) on a day when,

@@ -469,8 +469,9 @@ def age_blind(sku, days, tail=TAIL):
 class AgeAware:
     """A candidate of the age-aware family for a perishable SKU the budget restricts (D-0288; ledger
     event 2427 section 1(A), with the lead's clarification of the horizon). All at true parameters:
-    base index b, the allowed index with the largest (price - c) x lift, ties nearest list; m_t the
-    mean demand on day t at b. Order: the fewest cases that bring on hand + pipeline - W up to the mean
+    base index b, the allowed index with the largest (price - c) x lift, ties nearest list, then the
+    lower (D-0298); m_t the mean demand on day t at b. Order: the fewest cases that bring on hand +
+    pipeline - W up to the mean
     demand over days t .. min(t+L, T-1) plus z true standard deviations of it, clipped to room and
     Q_max, none if t + L > T - 1. W, projected outdating: the largest excess, and at least 0, of E(k),
     the units with at most k days left (ages S-k .. S-1), over the demand of days t .. t+k-1, for
@@ -484,8 +485,7 @@ class AgeAware:
         value = {j: (sku.prices[j] - sku.c) * sku.lift[j] for j in sku.allowed}
         top = [j for j in sku.allowed if value[j] == max(value.values())]
         near = [j for j in top if abs(j - LIST) == min(abs(i - LIST) for i in top)]
-        assert len(near) == 1, "base index: a tie at equal distance from list, which event 2427 does not settle"
-        self.b = near[0]
+        self.b = min(near)      # D-0298: a tie at equal distance from list goes to the lower index
         self.low = max(min(sku.allowed), self.b - self.g)
         n, L, S = sku.T - sku.t0, sku.L, sku.S
         lam = [sku.lam[t] * sku.lift[self.b] for t in range(sku.t0, sku.T)]
