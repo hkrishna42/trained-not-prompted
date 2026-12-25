@@ -5,7 +5,7 @@ tables/*.md and result.json in $HARNESS_RUN_DIR. Every run it reads must be one 
     ./h run exec --actor <you> --arm t3.3-report --kind analysis --task T3.3 --inputs <the ids below> -- \\
         uv run --locked --no-editable python -m experiments.t33_report --lead-final R-... --lead-tested R-... \\
         --lead-r1 R-... --full-final R-... --full-tested R-... --full-r1 R-... --naive R-... --grid R-... \\
-        --run2 R-... --quality R-... --ref-checks R-... --ref-naive R-... --ref-grid R-...
+        --run2 R-... --quality R-... --ref-checks R-... --ref-naive R-... --ref-grid R-... --ref-tested R-...
 
 "Before" is round 1's planner (lead-r1, full-r1) and the planner as D-0288 tested it (lead-tested,
 full-tested); "after" is the final planner of D-0295 (lead-final, full-final, the cited runs).
@@ -140,7 +140,7 @@ def pct(x):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     for role in ("lead-final", "lead-tested", "lead-r1", "full-final", "full-tested", "full-r1", "naive", "grid",
-                 "run2", "quality", "ref-checks", "ref-naive", "ref-grid"):
+                 "run2", "quality", "ref-checks", "ref-naive", "ref-grid", "ref-tested"):
         p.add_argument(f"--{role}", required=True)
     a = p.parse_args(argv)
     run_dir = os.environ.get("HARNESS_RUN_DIR")
@@ -181,10 +181,12 @@ def main(argv=None):
         for run in ("lead_r1", "lead_tested", "lead_final"):
             x = lm[run][k]
             row += [x["J_oracle"] - x["J_naive"], x["expected_profit"], x["expected_profit_se"]]
+        D1, Dt, Df = (lm[run][k]["J_oracle"] - lm[run][k]["J_naive"] for run in ("lead_r1", "lead_tested", "lead_final"))
+        row += [Df - D1, pct(Df / D1 - 1), Df - Dt]
         rows.append(row)
         m[f"D_d_L_{d}"] = {run: lm[run][k]["J_oracle"] - lm[run][k]["J_naive"] for run in lm}
     tables["D_by_level"] = md(["d_L", "D r1", "stated r1", "se", "D tested", "stated tested", "se", "D final",
-                               "stated final", "se"], rows)
+                               "stated final", "se", "D final - r1", "as a share", "D final - tested"], rows)
 
     # 3. D at nominal by seed, before and after; what changed realised against what changed stated
     sr = {k: {s["seed"]: s for s in R[k]["metrics"]["full_size"]["stated_and_realised_by_seed"]}
@@ -204,6 +206,8 @@ def main(argv=None):
                                       "se of the stated change (independent)"], rows)
     m["nominal_D_change_mean_se"] = mean_se(dD)
     m["nominal_stated_change_mean_se"] = mean_se(dS)
+    tables["nominal_change_over_seeds"] = md(["change, final - round 1, over seeds 0 to 3", "mean", "se from the 4 seeds"],
+                                             [["realised D", *mean_se(dD)], ["stated value", *mean_se(dS)]])
 
     # 4. exactly planned SKUs unchanged, row for row (the planner's fields; hindsight's are table 7)
     fields = ("method", "value", "J_oracle", "J_naive")
@@ -241,6 +245,7 @@ def main(argv=None):
             split.append([f"+{d}", k, len(sel), pct(ceiling(fin, sel, Ds["lead_final"]))])
         m[f"ceiling_fixed_d_L_{d}"] = ceiling(fin, set(fixed), Ds["lead_final"])
     m["fixed_set"] = fixed
+    tables["fixed_set"] = md(["SKUs in the fixed set", "SKUs"], [[len(fixed), ", ".join(map(str, fixed))]])
     tables["ceiling"] = md(["d_L", "fixed set, r1", "fixed set, tested", "fixed set, final", "own set, final",
                             "bound - incumbent, tested", "bound - incumbent, final", "over D, final"], rows)
     tables["ceiling_by_kind"] = md(["d_L", "kind at that level", "SKUs of the fixed set", "ceiling over D, final"], split)
@@ -278,7 +283,11 @@ def main(argv=None):
     ref = {"run 2 against its reference": differences(R["run2"], R["ref_checks"], ["expectimax", "sequences", "hindsight", "monte_carlo", "branches", "route3"]),
            "quality against its reference": differences(R["quality"], R["ref_checks"], ["quality"]),
            "naive_all against its reference": differences(R["naive"], R["ref_naive"], ["naive_all"]),
-           "grid against its reference": differences(R["grid"], R["ref_grid"], ["grid"])}
+           "grid against its reference": differences(R["grid"], R["ref_grid"], ["grid"]),
+           "run 2 against the tested planner, brute force and route3 (prediction 1)":
+               differences(R["run2"], R["ref_tested"], ["expectimax", "sequences", "hindsight", "monte_carlo", "route3"]),
+           "run 2 against the tested planner, branches": differences(R["run2"], R["ref_tested"], ["branches"]),
+           "quality against the tested planner (prediction 2)": differences(R["quality"], R["ref_tested"], ["quality"])}
     m["reference_differences"] = ref
     tables["references"] = md(["comparison", "values that differ (CPU left out)"], [[k, v] for k, v in ref.items()])
 
