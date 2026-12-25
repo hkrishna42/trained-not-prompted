@@ -35,6 +35,7 @@ import argparse
 import json
 import multiprocessing
 import os
+import resource
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -61,7 +62,9 @@ EXACT_STATES = 300_000    # states at which its enumeration gives up (it would n
 
 
 def cpu():
-    return time.process_time()
+    """CPU seconds of this process and of its finished workers (levels_map's pool, reaped at its end)."""
+    ch = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return time.process_time() + ch.ru_utime + ch.ru_stime
 
 
 # ----------------------------------------------------------------------------------- play
@@ -340,6 +343,14 @@ def full_size_world(regime="free", shift=None):
     world = K.make_world(n=n, t=180, w=28, h=28, f=14, sku=sku, params_seed=50, q_max=64, d_cap=21, n_min=2,
                          j_init=3, pricing_regime=regime)
     return K.with_shift(world, *shift) if shift else world
+
+
+def quick_world(regime="free", shift=None):
+    """--quick's stand-in for full_size_world: 6 SKUs, T = 30, perishables and lead times 1 to 4, so
+    that every section runs to its end in minutes (a smoke of the code paths, not a check)."""
+    w = K.make_world(n=6, t=30, w=14, h=14, q_max=64, pricing_regime=regime,
+                     sku={"shelf_life": [3, 0, 5, 1, 8, 2], "lead_time": [1, 2, 3, 1, 4, 2]})
+    return K.with_shift(w, *shift) if shift else w
 
 
 def sec_full_size(out):
@@ -865,7 +876,7 @@ def sec_lead_time(out, levels=LEVELS, world_fn=None):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--quick", action="store_true", help="fewer seeds and sections, for a smoke run")
+    p.add_argument("--quick", action="store_true", help="fewer seeds, and a small world for the full-size sections: a smoke run")
     p.add_argument("--sections", nargs="+", default=["expectimax", "sequences", "hindsight", "monte_carlo",
                                                      "quality", "full_size", "lead_time", "branches", "route3",
                                                      "grid", "naive_all"])
@@ -873,8 +884,10 @@ def main(argv=None):
                    help="d_L levels of lead_time, grid and naive_all (all four for a cited run; one to time or size)")
     p.add_argument("--workers", type=int, default=1, help="processes for the levels of lead_time, grid and naive_all")
     a = p.parse_args(argv)
-    global WORKERS
+    global WORKERS, full_size_world
     WORKERS = a.workers
+    if a.quick:                       # full_size, route3, lead_time, grid and naive_all on a small world
+        full_size_world = quick_world
     run_dir = os.environ.get("HARNESS_RUN_DIR")
     if not run_dir:
         sys.exit("HARNESS_RUN_DIR is unset: run under ./h run exec (lab-runs)")
