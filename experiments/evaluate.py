@@ -50,14 +50,15 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   files only: code built at run time (exec of a string, a module outside experiments/) is beyond it, as
   14.5 says Python cannot be made airtight.
 
-The run's record (D-0274, D-0277). Before any episode the runner reads what the harness filed the run as (./h run show,
+The run's record (D-0274, D-0277, D-0280). Before any episode the runner reads what the harness filed the run as (./h run show,
 by the name of the run's folder). It refuses a run of any arm whose run ID, kind, declared worlds, campaign, mock flag
 or, outside a mock run, arm is not what it is about to play, and for llm-A, llm-B and llm-C whose configuration's hash is
 not. So a command that sets HARNESS_RUN_ID, _RUN_KIND, _WORLDS, _MOCK or (for those three) _CONFIG to something else ends
 the run. HARNESS_SEED and HARNESS_INPUTS are not compared; the seeds played are --seeds. The runner cannot see that a
 command has moved HARNESS_HOME or HARNESS_RUN_DIR; the ledger's cmd shows it.
-A run without a record plays only as a test: in a folder that is not in results/, with worlds undeclared, train or dev,
-and with no live model. A --remote run has no record while it runs, so it is refused.
+A run without a record plays only as a test: in a folder with no results/ anywhere above it, with worlds undeclared, train
+or dev, and with no live model. A --remote run has no record while it runs, so it is refused. So is a folder inside a
+run's own, whose files the harness would record as that run's (D-0280).
 An official run of any arm is refused unless storegym is file for file src/storegym, both as the runner imports it and as
 the episode's process does.
 
@@ -422,11 +423,13 @@ def main(argv=None, **double):
     if not os.environ.get("HARNESS_RUN_DIR"):
         sys.exit("HARNESS_RUN_DIR is unset: run under ./h run exec (lab-runs)")
     run_dir = Path(os.environ["HARNESS_RUN_DIR"])
-    filed, mock = ledger_record(run_dir), os.environ.get("HARNESS_MOCK") == "1"
+    parts = [part.lower() for part in run_dir.resolve().parts]   # lower: on a Mac, RESULTS opens results
+    own = parts.count("results") == 1 and parts[-2] == "results"  # a run's own folder, not one inside it (D-0280)
+    filed, mock = ledger_record(run_dir) if own else {}, os.environ.get("HARNESS_MOCK") == "1"
     played = {"run_id": run_id, "kind": kind, "worlds": os.environ.get("HARNESS_WORLDS") or None, "campaign": a.campaign,
               "mock": mock, **({} if mock else {"arm": a.arm})}  # a mock run may carry any label, such as smoke
-    test = (not filed and run_dir.resolve().parent.name != "results" and played["worlds"] in (None, "train", "dev")
-            and (mock or a.arm not in MODEL_ARMS))               # all that plays without a record (D-0277)
+    test = ("results" not in parts and played["worlds"] in (None, "train", "dev")
+            and (mock or a.arm not in MODEL_ARMS))               # all that plays without a record (D-0277, D-0280)
     client, config, faults = None, None, []
     if a.arm in MODEL_ARMS:
         from experiments.llm_client import Client, merge_result
