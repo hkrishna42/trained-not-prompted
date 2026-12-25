@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T07:01:00Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 36/95 done. Ledger: 2363 events.
+== LAB BRIEF 2026-12-25T07:02:41Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 36/95 done. Ledger: 2366 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,19 +17,18 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T07:01:00Z by lead):
-  T4.2b round 2 is requested. The two new cited runs from main (7a40498) equal the predictions committed before them: 337 passed, and naive accepted with the same episode record as before.
-  NEXT: On the reports of test-engineer (a13d0f7bc4e2b9b34) and integrity-auditor (a7f5885d71b530e79): if both pass, llm-engineer (a2354d7b1c5d16ab6) runs task done on T4.2b. Code merges are possible again. T3.2 (a9de005226e6b6038) and T3.3 (a2c08ccf11af5b1d1) are with their authors; T3.1 is on hold until G1; T0.9 waits for Hari's choice.
-  RISKS: A program other than evaluate.py can still open the seal, from a command or a plain shell (Q-035); no test world exists.
+Last handover (2026-12-25T07:02:41Z by lead):
+  integrity-auditor passed T4.2b in round 2 with two minors: any folder named results counts as a run's place, not only the lab's own; and Q-035 has to be settled before T2.6 writes a test world (noted under T2.6).
+  NEXT: Wait for test-engineer (a13d0f7bc4e2b9b34) on T4.2b round 2. If it passes: llm-engineer (a2354d7b1c5d16ab6) runs task done, and the folder minor goes with whatever test-engineer adds, before T4.4 freezes evaluate.py. T3.2 (a9de005226e6b6038) and T3.3 (a2c08ccf11af5b1d1) are with their authors; T3.1 is on hold until G1; T0.9 waits for Hari's choice.
+  RISKS: A program other than evaluate.py can still open the seal (Q-035); no test world exists.
 Reviews not yet passed:
-  task:T4.2b integrity-auditor: revise (docs/reviews/task-T4.2b__integrity-auditor__r1.md)
-  task:T4.2b test-engineer: revise (docs/reviews/task-T4.2b__test-engineer__r1.md)
-  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
+  task:T4.2b test-engineer: revise (docs/reviews/task-T4.2b__test-engineer__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
