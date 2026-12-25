@@ -434,9 +434,11 @@ def marks(rollouts, k):
     return m
 
 
-def checkpoint(net_state, vec, k, hp):
-    """In memory only (D-0205). C_run, x_train and the normaliser are as they stand after update k (D-0170)."""
+def checkpoint(net_state, vec, k, hp, seed):
+    """In memory only (D-0205). C_run, x_train and the normaliser are as they stand after update k (D-0170).
+    It names its own training seed, so an arm can report train_seed from the checkpoint itself (D-0240)."""
     return vec.enc.state() | {"net": {n: t.detach().clone() for n, t in net_state.items()}, "rollout": k,
+                              "train_seed": seed,
                               "store_days": k * hp["n_steps"] * len(vec.views), "levels": hp["levels"],
                               "hidden": tuple(hp["hidden"]), "q_max": vec.q_max, "d": vec.d}
 
@@ -455,7 +457,7 @@ def train(views, worlds, fixed, seed, rollouts, hp=HP, checkpoints=20, specs=FEA
         if on_update:
             on_update(k, stats)
         if k in want:
-            cks.append(checkpoint(net.state_dict(), vec, k, hp))
+            cks.append(checkpoint(net.state_dict(), vec, k, hp, seed))
 
     learn(vec, net, rollouts, hp, seed, done, obs)
     return cks

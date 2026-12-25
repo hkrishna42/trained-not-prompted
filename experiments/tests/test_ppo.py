@@ -361,6 +361,7 @@ def test_checkpoint_k_is_the_state_after_update_k(impl):
         assert np.allclose(ck["mean"], rows.mean(0), rtol=1e-4, atol=1e-4)
         assert np.allclose(ck["var"], rows.var(0), rtol=1e-2, atol=1e-3)
     assert [ck["observed_batches"] for ck in cks] == sorted({ck["observed_batches"] for ck in cks})
+    assert all(ck["train_seed"] == 1 for ck in cks)            # the checkpoint names its own training seed
     short = fn(views(w), [w], fixed=FIXED, seed=1, rollouts=2, hp=TINY, checkpoints=2)
     assert same(short[0]["net"], cks[0]["net"]) and same(short[1]["net"], cks[1]["net"])
 
@@ -581,7 +582,7 @@ def make(observation_space, action_space, seed):
     def act(obs):
         return pol.act(obs)
 
-    act.checkpoint, act.train_seed = ck, 7
+    act.checkpoint, act.train_seed = ck, ck["train_seed"]
     return act
 """
 
@@ -606,7 +607,7 @@ def test_the_episode_runner_counts_with_this_file_as_d0240_says(tmp_path, monkey
     for w in (world(), shifted_world()):
         s = ev.play(arm, w, 0, kind="dev", run_id="R", campaign=None)["summary"]
         mine = X.evaluate(ck, w, seeds=[0])[0]
-        assert s["profit"] == mine["profit"] and s["train_seed"] == 7
+        assert s["profit"] == mine["profit"] and s["train_seed"] == 0      # trained_checkpoint's seed
         assert {k: s[k] for k in ev.INPUT_COUNTS} == {k: mine[k] for k in ev.INPUT_COUNTS}
     assert s["held_input_days"] > 0          # the shifted world moved the held pipeline
 
