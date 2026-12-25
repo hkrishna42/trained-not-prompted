@@ -315,5 +315,11 @@ def test_an_official_run_writes_one_trajectory_per_episode(tmp_path):
 
 
 def test_an_arm_that_is_not_built_is_refused(tmp_path):
-    with pytest.raises(AssertionError, match="oracle"):
-        run(tmp_path, "dev", arm="oracle")
+    """load_arm refuses an arm with no file under experiments/arms/, and the run's error names it. The arm
+    name is this test's own and is checked to have no file, so the test does not depend on which real
+    arms are built. The message is load_arm's own, so the test fails if that check is removed."""
+    arm = "t28-unbuilt-arm"
+    assert not (ev.ARMS_DIR / f"{arm.replace('-', '_')}.py").exists()
+    out, rd = call(tmp_path, "dev", [world(family="dev", world_id="dev-x")], seeds=(0,), arm=arm)
+    assert out.returncode != 0 and f"arm {arm!r} is not built" in out.stderr, out.stderr
+    assert lines(rd) == [] and not (rd / "result.json").exists()
