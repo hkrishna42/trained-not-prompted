@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T22:57:13Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/99 done. Ledger: 2586 events.
+== LAB BRIEF 2026-12-25T22:57:55Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/99 done. Ledger: 2587 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,16 +17,16 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T22:48:41Z by baseline-engineer):
-  T3.3 (worktree agent-a2c08ccf11af5b1d1, branch tip c9ff229): the before-and-after report from the seven cited runs is written. experiments/t33_report.py (new; test experiments/tests/test_t33_report.py, 5 passed) reads the cited run folders plus round 1's (67ea15, 91530c), the tested planner's (f8b251, b140b4, 37a897) and the references (a460da, 6de4db, 2c6ac7) and writes tables/*.md; the tables quoted are from scratch analysis run R-20261225-224515-fb2a9f (14 inputs). The report replaces the promise section of docs/review_responses/T3.3-pass-D0288.md ('The cited runs: before and after', items 1-10) and adds 'Round 1's findings, and where each is answered now'. docs/T3.3_reference_bounds.md i
-  NEXT: Lead: merge c9ff229 into main; have run-operator repeat the t33_report analysis from main with the same 14 inputs (command in the docstring) and swap the run ID R-20261225-224515-fb2a9f for the cited one in T3.3-pass-D0288.md and T3.3_reference_bounds.md; then open round 2 with prof-or and prof-rl.
-  RISKS: At nominal the stated value rose (mean 31, se 5.053 over seeds 0-3) but the realised D did not rise measurably (mean 22, se 39; seed 2 fell by 87): the report says so. The grid's top, z = 3, is chosen on 8 of 16 age-aware plans at nominal; under D-0288 it is reported, not extended. The 'age-blind' l
+Last handover (2026-12-25T22:57:54Z by baseline-engineer):
+  T3.3: docs only, commit 782755f on worktree branch (main merged at 48f6d20 first). T3.3-pass-D0288.md and T3.3_reference_bounds.md now cite R-20261225-225623-264319 (analysis from main) for the report tables and say once that scratch R-20261225-224515-fb2a9f gave the same files. The report's introduction and the note's two places resting on round 1 or tested-planner runs say these are scratch runs of kind smoke (checked: 67ea15, 91530c, f8b251, b140b4, 37a897, c9838a are all kind smoke), serving the review and never cited in the paper. No code, no run. ./h check: all PASS.
+  NEXT: Lead: merge 782755f; open T3.3 round 2 with prof-or and prof-rl.
+  RISKS: None new; the doubts in the earlier handover stand.
 Reviews not yet passed:
-  task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
-  task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
+  task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
