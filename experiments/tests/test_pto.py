@@ -180,16 +180,17 @@ def demand(lams, k, days, m=2000, seed=0):
 
 def one_sku(**kw):
     s = {"price": np.array([4.0]), "today": np.array([0]), "cost": 2.8, "holding": 0.0, "fee": 0.0,
-         "disposal": 0.0, "pack": 1, "cap": 500, "q_max": 64, "L": 1, "S": 0, "horizon": 15, "hold": 1,
+         "disposal": 0.0, "pack": 1, "cap": 500, "q_max": 64, "L": 1, "S": 0, "horizon": 15, "spread": 0, "hold": 1,
          "on_hand": np.zeros(61), "pipeline": np.zeros(12)}
     return pto.Sku(**{**s, **kw})
 
 
+@pytest.mark.parametrize("markdown", [False, True])
 @pytest.mark.parametrize("disposal_rate", [0.0, 0.1])
-def test_the_plans_day_is_the_simulators_day(disposal_rate):
+def test_the_plans_day_is_the_simulators_day(disposal_rate, markdown):
     """One scenario that is the episode's own demand at every price: the plan's simulated profit of a reorder
-    policy on the outdating-adjusted position equals the simulator's profit of the same policy played from the
-    observed ages, SKU by SKU, to the cent. Lead times 1 to 4, shelf lives 0 to 8."""
+    policy on the outdating-adjusted position, with and without the markdown rule, equals the simulator's profit of
+    the same policy played from the observed ages, SKU by SKU, to the cent. Lead times 1 to 4, shelf lives 0 to 8."""
     T = 14
     world = K.make_world(n=6, t=T, w=8, h=8, f=4, disposal_rate=disposal_rate,
                          sku={"price_range": [[0, 7]] * 6})
@@ -211,9 +212,11 @@ def test_the_plans_day_is_the_simulators_day(disposal_rate):
         room = (s.cap - obs["on_hand"][i].sum() - obs["pipeline"][i].sum()) // s.pack
         q0[i] = min(q0[i], room)
         want.append(pto.simulate(s, D[:, i, :, None], level[:, i:i + 1], gap[i:i + 1], base[i:i + 1],
-                                 first[i:i + 1], q0[i:i + 1])[0])
+                                 markdown, first[i:i + 1], q0[i:i + 1])[0])
     lead, pack, S = (obs[key].astype(int) for key in ("lead_time", "case_pack", "shelf_life"))
     mean = D[:, np.arange(6), base]                                 # the one scenario's demand at the base price
+    total, share = D.sum(axis=0), D.sum(axis=2) / D.sum(axis=(0, 2))
+    marked = 0
     for t in range(T):
         ip = obs["on_hand"].sum(axis=1) + obs["pipeline"].sum(axis=1)
         for i in range(6):                                          # less the units due before an order placed today
@@ -223,8 +226,16 @@ def test_the_plans_day_is_the_simulators_day(disposal_rate):
         q = np.where(ip < level[t], np.ceil((level[t] + gap - ip) / pack), 0)
         q = np.minimum(q, (obs["capacity"] - obs["on_hand"].sum(axis=1) - obs["pipeline"].sum(axis=1)) // pack)
         q = np.where(t <= T - 1 - lead, np.clip(q, 0, world["q_max"]), 0) if t else q0
-        obs, *_ = env.step({"price": base if t else first, "order": q.astype(int)})
+        price = base.copy()
+        for i in range(6 if markdown else 0):                       # the highest price that sells each age in time
+            due = [obs["on_hand"][i, S[i] - 1 - n:].sum() for n in range(min(S[i], T - t))]
+            clears = [all(total[i, j] * share[t:t + n + 1, i].sum() >= u - 1e-3 for n, u in enumerate(due))
+                      for j in range(base[i] + 1)]
+            price[i] = max(np.flatnonzero(clears), default=0)
+        marked += (price < base).sum()
+        obs, *_ = env.step({"price": price if t else first, "order": q.astype(int)})
     rec = env.episode_record()
+    assert (marked > 0) == markdown, "the rule must act"
     got = rec["revenue"] - sum(rec[c] for c in ("cogs", "spoilage_cost", "disposal_cost", "holding_cost", "order_cost"))
     assert rec["spoiled"].sum() > 0 and rec["lost"].sum() > 0, "the episode must exercise both"
     assert got.sum(axis=0) == pytest.approx(want, abs=0.01)
@@ -237,8 +248,26 @@ def test_stock_left_at_the_horizon_is_worth_its_cost_unless_it_spoils():
     1.2 - 2 x 2.8. An order wanted on day 3 would land after the horizon and is not placed."""
     level = np.array([[-99.0], [-99.0], [1.0], [50.0]])
     value = pto.simulate(one_sku(S=3, horizon=4), np.ones((6, 1, 1), np.float32), level, np.array([4.0]),
-                         np.array([0]), np.array([0]), np.array([0]))
+                         np.array([0]), False, np.array([0]), np.array([0]))
     assert value[0] == pytest.approx(1.2 - 2 * 2.8, abs=1e-5)
+
+
+def test_the_plans_value_is_the_mean_over_its_horizon_ends():
+    """One path weighted by the share of ends that count each amount gives the mean of the values computed one end at
+    a time, for six policies with fees, holding, disposal and write-offs."""
+    S, L, D = 4, 2, demand([1.5, 1.0], 1.0, 12, m=64)
+    rng = np.random.default_rng(4)
+    level, gap = rng.uniform(1, 8, (12, 6)), rng.uniform(0, 6, 6)
+    args = np.array([0, 1] * 3), False, np.array([1, 0] * 3), np.array([0, 0, 1, 1, 2, 2])
+
+    def value(horizon, spread):
+        s = one_sku(price=np.array([4.0, 4.8]), today=np.arange(2), fee=0.25, holding=0.02, disposal=0.1, pack=3, L=L,
+                    S=S, horizon=horizon, spread=spread, on_hand=np.r_[2.0, 0, 1, 1, np.zeros(57)],
+                    pipeline=np.r_[3.0, np.zeros(11)])
+        return pto.simulate(s, D, level, gap, *args)
+
+    assert value(6, 3) == pytest.approx(np.mean([value(h, 0) for h in (6, 7, 8, 9)], axis=0), abs=1e-3)
+    assert np.ptp([value(h, 0)[0] for h in (6, 7, 8, 9)]) > 0.1, "the ends must differ for this to test it"
 
 
 # --------------------------------------------------------------------------- the plan, known optima
@@ -283,6 +312,22 @@ def test_the_last_day_markdown_is_the_enumerated_optimum():
         want.append(int(np.argmax(price * (pmf * np.minimum(x, n)).sum(axis=1))))
     assert got == want
     assert want[0] >= LIST and want[-1] <= 2, "the case must span the grid"
+
+
+@pytest.mark.parametrize("x,pays_at", [(0.48, [0.7, 0.8]), (0.25, [])])
+def test_a_case_that_only_a_deep_markdown_pays_for_is_ordered(x, pays_at):
+    """prof-or T3.2 r1 B1. A case of 12 that lives 14 days, of which demand at list would take the share x. By
+    enumeration, sold at one price for its whole life it returns more than its cost and the fee only at the prices
+    `pays_at`, none within a grid step of list, the static optimum. An order never meets today's price, so the
+    plan must see the later markdown to buy; where no price pays it must not buy."""
+    pack, life, k, cost, fee, mult = 12, 14, 20.0, 2.6, 0.25, np.arange(5, 13) / 10
+    means = x * pack / life * np.minimum(mult ** (-1 / 0.35), 8.0)
+    sold = nbinom.sf(np.arange(pack)[:, None], life * k, k / (k + means)).sum(axis=0)
+    assert list(mult[4 * mult * sold > cost * pack + fee]) == pays_at
+    s = one_sku(price=4 * mult, today=np.arange(8), cost=cost, fee=fee, holding=0.25 * cost / 365, pack=pack, cap=24,
+                S=life, horizon=1 + life, spread=life // 2)
+    assert int(np.argmax((4 * mult - cost) * means)) == 5, "the static optimum is list"
+    assert pto.plan(s, demand(means, k, 2 * life + life // 2, m=512))[1] == (1 if pays_at else 0)
 
 
 @pytest.mark.parametrize("S,lam,k,cap", [(2, 2.5, 2.0, 16), (3, 2.5, 2.0, 20), (3, 1.0, 1.0, 8)])
