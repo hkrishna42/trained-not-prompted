@@ -1,7 +1,7 @@
 """T3.3, D-0288 (ledger event 2427 section 1): the age-aware candidate family and the lower grid edge.
 
 The family, at true parameters, for a SKU with shelf life S >= 1: base index b (the allowed index with
-the largest (price - c) x lift, ties nearest list); m_t the mean demand on day t at b; order up to
+the largest (price - c) x lift, ties nearest list, then the lower: D-0298); m_t the mean demand on day t at b; order up to
 the mean demand over days t .. min(t+L, T-1) plus z true standard deviations of that demand; position
 = on hand + pipeline - W, W the largest excess of the units with at most k days left over the demand of
 the next k days, k = 1 .. min(L+1, S); price b - g (not below the lowest allowed index) on a day when,
@@ -11,6 +11,7 @@ lead's clarification of 2427, before any result of the family existed). No order
 
 The expected values here are written out in the test from the SKU's true parameters, apart from refdp.
 """
+import dataclasses
 import math
 
 import numpy as np
@@ -222,3 +223,32 @@ def test_the_markdown_never_goes_below_the_lowest_allowed_index():
     for g in (1, 2):
         j, _ = refdp.AgeAware(sku, 0.0, g).act(3, (0, 0, 40), ())
         assert j == max(4, b - g) == by_hand(sku, 0.0, g, 3, (0, 0, 40), ())[0]
+
+
+def tied(sku, allowed=None):
+    """sku with (price - c) x lift exactly 4.0 at LIST - 1 and LIST + 1 and below 4 elsewhere: a tie at equal
+    distance from list (dyadic numbers, so the products are exact in floating point)."""
+    prices, lift = sku.prices.astype(float).copy(), sku.lift.astype(float).copy()
+    prices[LIST - 1], prices[LIST + 1], lift[LIST - 1], lift[LIST + 1] = 3.0, 5.0, 2.0, 1.0
+    for j in range(len(lift)):
+        if j not in (LIST - 1, LIST + 1):
+            lift[j] = 1.0 / max(prices[j] - 1.0, 1.0)     # (price - 1) x lift at most 1
+    return dataclasses.replace(sku, prices=prices, lift=lift, c=1.0,
+                               allowed=sku.allowed if allowed is None else allowed)
+
+
+def test_a_tie_at_equal_distance_from_list_goes_to_the_lower_index():
+    """D-0298: T3.3's code stopped with an assertion here. The lower index is the one the constrained
+    regime gives, where the higher is not allowed; the rule then plays as written out by hand."""
+    sku = tied(sku_at(lead=2, shelf=3))
+    assert {LIST - 1, LIST + 1} <= set(sku.allowed)
+    value = {j: (sku.prices[j] - sku.c) * sku.lift[j] for j in sku.allowed}
+    assert value[LIST - 1] == value[LIST + 1] == max(value.values()) and value[LIST] < 4.0
+    rule = refdp.AgeAware(sku, 1.0, 1)
+    assert rule.b == LIST - 1 == base_index(sku)
+    held = tied(sku_at(lead=2, shelf=3), allowed=tuple(j for j in sku.allowed if j <= LIST))
+    assert refdp.AgeAware(held, 1.0, 1).b == rule.b
+    rng = np.random.default_rng(7)
+    for t in range(sku.T):
+        for oh, pipe in states(sku, rng, 5):
+            assert rule.act(t, oh, pipe) == by_hand(sku, 1.0, 1, t, oh, pipe), (t, oh, pipe)

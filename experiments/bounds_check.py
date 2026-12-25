@@ -313,11 +313,31 @@ def sec_quality(rows, seeds):
             "quality_max_gap_oracle_list_share_of_D": max((r["gap_oracle_list_share_of_D"] for r in solved
                                                            if r["gap_oracle_list_share_of_D"] is not None), default=None),
             "quality_restricted_rows": int(sum(r["method_free"] != "exact" for r in rows)),
-            "quality_age_blind_rows": int(sum(r["method_free"].startswith("age") or r["method_list"].startswith("age")
-                                              for r in rows)),
+            **quality_kind_rows(rows),
             # an estimated value (age-blind) may sit above V* by sampling error; beyond 4 standard errors is a finding
             "quality_negative_gaps": int(sum(r["gap_oracle"] < -4 * r["se_free"] - 1e-6
                                              or r["gap_oracle_list"] < -4 * r["se_list"] - 1e-6 for r in solved))}
+
+
+def quality_kind_rows(rows):
+    """Quality rows where oracle or oracle-list played an age-blind plan, and an age-aware rule (T3.3d)."""
+    return {f"quality_{f.replace('-', '_')}_rows": int(sum(f in (family(r["method_free"]), family(r["method_list"]))
+                                                           for r in rows))
+            for f in ("age-blind", "age-aware")}
+
+
+def oracle_vs_naive(per):
+    """full_size's rows over seeds 0 to 3 by the oracle's kind of plan: SKU-seeds, how many naive is
+    ahead on, and the mean profits per seed."""
+    by = {}
+    for row in per:
+        b = by.setdefault(family(row["method"]),
+                          {"sku_seeds": 0, "naive_above_oracle": 0, "J_oracle": 0.0, "J_naive": 0.0})
+        b["sku_seeds"] += 1
+        b["naive_above_oracle"] += row["J_naive"] > row["J_oracle"]
+        b["J_oracle"] += row["J_oracle"] / 4
+        b["J_naive"] += row["J_naive"] / 4
+    return by
 
 
 def full_size_world(regime="free", shift=None):
@@ -386,15 +406,7 @@ def sec_full_size(out):
             per.append({"seed": seed, "sku": i, "method": s["method"], "J_oracle": float(o[i]), "J_naive": float(nv[i]),
                         "soldout_share_oracle": float(rec["soldout"][:, i].mean())})
     out.extend({"section": "full_size_per_sku", **row} for row in per)
-    by = {}
-    for row in per:
-        b = by.setdefault("age-blind" if row["method"].startswith("age") else row["method"],
-                          {"sku_seeds": 0, "naive_above_oracle": 0, "J_oracle": 0.0, "J_naive": 0.0})
-        b["sku_seeds"] += 1
-        b["naive_above_oracle"] += row["J_naive"] > row["J_oracle"]
-        b["J_oracle"] += row["J_oracle"] / 4
-        b["J_naive"] += row["J_naive"] / 4
-    m["oracle_vs_naive_seeds_0_3"] = by
+    m["oracle_vs_naive_seeds_0_3"] = oracle_vs_naive(per)
     env = K.env_for(world)                                              # what the restriction costs
     obs, _ = env.reset(seed=0)
     rows = []
@@ -761,6 +773,68 @@ def sec_grid(out, levels=LEVELS, world_fn=None):
     return {"grid": m}
 
 
+BASE_BUDGET = refdp.BUDGET  # the budget the oracle plays; restricted_5x plans at five times it
+
+
+def valuation_paths(sku, key):
+    """choose's fresh valuation paths for this key: it draws the choosing paths first, then these."""
+    rng = np.random.default_rng([refdp.DRAWS, *key])
+    rng.random((refdp.PATHS, sku.T - sku.t0))
+    return rng.random((refdp.PATHS, sku.T - sku.t0))
+
+
+def _restricted_5x_level(world_fn, d_l):
+    """restricted_5x's rows at one level (a top-level function, so that levels_map can play it in
+    another process)."""
+    world = world_fn("free", ("d_L", d_l) if d_l else None)
+    env = K.env_for(world)
+    obs, _ = env.reset(seed=0)
+    rows = []
+    for i, sku in enumerate(refmodel.skus(obs, env.privileged("model"), q_max=world["q_max"])):
+        c = refdp.choose(sku, (i, 0), budget=BASE_BUDGET)              # the plan the oracle plays
+        if c.method != "restricted":
+            continue
+        u = valuation_paths(sku, (i, 0))
+        v, miss = refdp.simulate(sku, refdp._actor(c), u)
+        row = {"d_L": d_l, "sku": i, "S": sku.S, "L": sku.L, "cap": sku.cap,
+               "cap_plan": c.plan.cap_plan, "value": c.value, "se": c.se}
+        del c                                   # its tables go before the larger plan is built (memory)
+        t = time.process_time()
+        p5 = refdp.plan(sku, budget=5 * BASE_BUDGET)
+        cpu5 = time.process_time() - t
+        c5 = refdp.Choice(sku, p5, False, "exact" if p5.cap_plan >= sku.cap else "restricted", p5.value0, 0.0)
+        v5, miss5 = refdp.simulate(sku, refdp._actor(c5), u)
+        n = np.sqrt(len(v))
+        rows.append({**row, "method_5x": c5.method, "cap_plan_5x": p5.cap_plan, "value_5x": p5.value0,
+                     "paths_mean": float(v.mean()), "paths_se": float(v.std(ddof=1) / n),
+                     "paths_mean_5x": float(v5.mean()), "paths_se_5x": float(v5.std(ddof=1) / n),
+                     "paths_diff": float((v5 - v).mean()), "paths_diff_se": float((v5 - v).std(ddof=1) / n),
+                     "misses": int(miss), "misses_5x": int(miss5), "cpu_seconds_5x": cpu5})
+        del p5, c5
+    return rows
+
+
+def sec_restricted_5x(out, levels=(2, 4, 6), world_fn=None):
+    """T3.3d (prof-or T3.3 r2): at each level, from seed 0's morning, every SKU the oracle plays by its
+    restricted DP (choose, the oracle's key), with refdp.plan at 5 x BUDGET beside it, as full_size does
+    at nominal: both DP values (each the exact value of its policy, up to the left-out tail), and both
+    policies played on choose's own valuation paths for that key, paired. Reported whatever it shows;
+    it informs wording only and does not change the planner (D-0295)."""
+    m, res = {}, levels_map(_restricted_5x_level, levels, "restricted_5x", world_fn)
+    for d_l in levels:
+        rows = res[d_l]
+        out.extend({"section": "restricted_5x", **r} for r in rows)
+        m[f"d_L_plus_{d_l}"] = {
+            "skus": len(rows), "exact_at_5x": int(sum(r["method_5x"] == "exact" for r in rows)),
+            "gain_stated": float(sum(r["value_5x"] - r["value"] for r in rows)),
+            "gain_paths": float(sum(r["paths_diff"] for r in rows)),
+            "gain_paths_se": float(np.sqrt(sum(r["paths_diff_se"] ** 2 for r in rows))),
+            "max_gain_share": max(((r["value_5x"] - r["value"]) / max(1.0, abs(r["value"])) for r in rows), default=0.0),
+            "misses": int(sum(r["misses"] for r in rows)), "misses_5x": int(sum(r["misses_5x"] for r in rows)),
+            "cpu_seconds_5x": float(sum(r["cpu_seconds_5x"] for r in rows))}
+    return {"restricted_5x": m}
+
+
 NAIVE_SEEDS = (0, 1, 2, 3)  # mornings of the oracle-against-naive check (prof-or, prof-rl r1: SKU 28)
 NAIVE_PATHS = 2000          # fresh model paths on which the oracle's plan and naive are paired in that check
 
@@ -879,10 +953,10 @@ def main(argv=None):
     p.add_argument("--quick", action="store_true", help="fewer seeds, and a small world for the full-size sections: a smoke run")
     p.add_argument("--sections", nargs="+", default=["expectimax", "sequences", "hindsight", "monte_carlo",
                                                      "quality", "full_size", "lead_time", "branches", "route3",
-                                                     "grid", "naive_all"])
+                                                     "grid", "naive_all", "restricted_5x"])
     p.add_argument("--levels", nargs="+", type=int, default=list(LEVELS),
-                   help="d_L levels of lead_time, grid and naive_all (all four for a cited run; one to time or size)")
-    p.add_argument("--workers", type=int, default=1, help="processes for the levels of lead_time, grid and naive_all")
+                   help="d_L levels of lead_time, grid, naive_all and restricted_5x (one to time or size)")
+    p.add_argument("--workers", type=int, default=1, help="processes for the levels of lead_time, grid, naive_all and restricted_5x")
     a = p.parse_args(argv)
     global WORKERS, full_size_world
     WORKERS = a.workers
@@ -912,7 +986,7 @@ def main(argv=None):
             metrics.update(sec_quality(quality, seeds_q))
         elif name == "monte_carlo":
             metrics.update(sec_monte_carlo(checks, seeds_mc))
-        elif name in ("naive_all", "lead_time", "grid"):
+        elif name in ("naive_all", "lead_time", "grid", "restricted_5x"):
             metrics.update(globals()[f"sec_{name}"](checks, levels=tuple(a.levels)))
         else:
             metrics.update(globals()[f"sec_{name}"](checks))
