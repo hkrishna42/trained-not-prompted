@@ -1367,6 +1367,20 @@
     "test-engineer"
    ],
    "gate": "G3"
+  },
+  {
+   "id": "T3.3d",
+   "phase": "3",
+   "title": "Three small points left by the oracle's second review",
+   "owner": "baseline-engineer",
+   "deps": [
+    "T3.3"
+   ],
+   "accept": "(1) metrics.full_size.oracle_vs_naive_seeds_0_3 and quality_age_blind_rows in experiments/bounds_check.py count each row under its own kind of plan, age-aware apart from age-blind, with a test that fails on the old code. (2) A registered run values refdp.plan at five times BUDGET for every SKU that plays the restricted DP at d_L +2, +4 and +6, seed 0, and prints its stated value beside the one played, with standard errors; it is reported whatever it shows, informs wording only and does not change the planner (D-0295). (3) A tie in the age-aware family's base index at equal distance from list no longer stops an episode: the rule is settled by a recorded decision before the code, has a test, and is reached only where the code of T3.3 stopped with an assertion, so no finished run changes. All merged before the first official run of oracle or oracle-list.",
+   "review": [
+    "prof-or"
+   ],
+   "gate": "G3"
   }
  ]
 }
