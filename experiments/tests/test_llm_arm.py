@@ -1,6 +1,6 @@
 """T4.2, the prompted arm (experiments/arms/llm.py), its calls through the runner (experiments/evaluate.py) and
 its prompt (prompts/llm.md): protocol 9.2 to 9.4, 4.7, 5.1 and 10.4; its official runs and the program that rebuilds
-the logged prompts (experiments/llm_replay.py; T4.2a). No test makes a network call: every reply comes from the
+the logged prompts (experiments/llm_replay.py; T4.2a); every arm's run against the ledger's record of it (T4.2b). No test makes a network call: every reply comes from the
 scripted double (experiments/llm_smoke.py), in a mock run or, for official runs, in the live sender's place."""
 import hashlib
 import json
@@ -403,14 +403,14 @@ def h(lab, *args, ok=True):
 
 @pytest.fixture
 def lab(tmp_path, monkeypatch):
-    """A throwaway lab: the real harness with a ledger of its own (as tests/harness makes one), src, the model arms' code,
-    the prompt, llm-A's and llm-B's configurations and another model's, once under llm-A's file name in another folder."""
+    """A throwaway lab: the real harness with a ledger of its own (as tests/harness makes one), src, the model arms' code
+    and naive's, the prompt, llm-A's and llm-B's configurations and another model's, once under llm-A's file name in another folder."""
     lab = (tmp_path / "lab").resolve()
     for d in ("tools", "harness", "src"):
         shutil.copytree(ev.ROOT / d, lab / d, ignore=shutil.ignore_patterns("ledger", "state.json", "status.html", ".*", "__pycache__"))
     for d in ("harness/ledger", "configs/llm", "docs"):
         (lab / d).mkdir(parents=True)
-    for f in ("h", "prompts/llm.md", "configs/llm/scripted.json", *CODE):
+    for f in ("h", "prompts/llm.md", "configs/llm/scripted.json", "experiments/arms/naive.py", *CODE):
         (lab / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ev.ROOT / f, lab / f)
     for f in (OWN, "configs/llm/llm-B.json"):
@@ -432,7 +432,7 @@ def official(lab, tmp_path, monkeypatch):
     monkeypatch.setattr(ev, "ROOT", lab)
 
     def go(plan=(), seeds=(0,), worlds=1, arm="llm-A", config=OWN, prompt="prompts/llm.md", frozen=(OWN, "prompts/llm.md"),
-           code=CODE, after=lambda lab: None, rd="lab/results/R-t", filed=(), env=()):
+           code=CODE, after=lambda lab: None, rd="lab/results/R-t", filed=(), env=(), campaign=None):
         go.rd, go.double = tmp_path / rd, Double(plan)
         go.rd.mkdir(parents=True)
         files = [tmp_path / f"w{i}.json" for i in range(worlds)]
@@ -443,7 +443,7 @@ def official(lab, tmp_path, monkeypatch):
                      "CONFIG": config, **dict(env)}.items():
             monkeypatch.setenv(f"HARNESS_{k}", str(v))
         if filed is not None:
-            start = {"run_id": "R-t", "arm": arm, "kind": "official", "mock": False,
+            start = {"run_id": "R-t", "arm": arm, "kind": "official", "mock": False, "worlds": "dev", "campaign": None,
                      "config_sha": hashlib.sha256((lab / config).read_bytes()).hexdigest(), **dict(filed)}
             subprocess.run([sys.executable, "-c", "import harness, json, sys; harness.append('run_start', 'lead', json.loads(sys.argv[1]))",
                             json.dumps(start)], cwd=lab / "tools", check=True)
@@ -453,7 +453,8 @@ def official(lab, tmp_path, monkeypatch):
         mock = dict(env).get("MOCK") == "1"
         if not mock:
             monkeypatch.setattr(L, "openrouter", go.double)
-        ev.main(["--arm", arm, "--world", *map(str, files), "--seeds", *map(str, seeds), "--cap-usd", "50"],
+        ev.main(["--arm", arm, "--world", *map(str, files), "--seeds", *map(str, seeds), "--cap-usd", "50",
+                 *(["--campaign", campaign] if campaign else [])],
                 sleep=lambda s: None, **({"send": go.double} if mock else {}))
         return go.rd
     return go
@@ -504,7 +505,7 @@ def test_no_finished_episode_sits_in_an_official_run_that_ends_as_failed(officia
     ({"env": {"MOCK": "1", "RUN_ID": "R-other"}}, "mock False, not True"),  # the folder tells which run it is
     ({"filed": {"kind": "dev", "mock": True}, "env": {"RUN_KIND": "dev"}}, "mock True, not False"),  # it would spend
     ({"env": {"RUN_ID": "R-other"}}, "run_id R-t, not R-other"),
-    ({"filed": None}, "run_id None, not R-t"),
+    ({"filed": None, "rd": "own"}, "run_id None, not R-t"),  # a live model never plays without a record, a test's folder or not
 ], ids=["two seeds", "two worlds", "another configuration", "another label", "prompt outside the freeze",
         "configuration not frozen", "no freeze", "code not frozen", "edited after the freeze", "worktree",
         "own file name in another folder", "frozen under another label", "filed under another label",
@@ -518,11 +519,60 @@ def test_an_official_run_is_refused_before_any_call(official, capfd, case, says)
     assert official.double.bodies == [] and not list(official.rd.iterdir())
 
 
-@pytest.mark.parametrize("arm, file", [("llm-A", "text.py"), ("naive", "new.py")])
+DIFFER = {"kind": ({"filed": {"kind": "tune"}}, "kind tune, not official"),
+          "worlds": ({"env": {"WORLDS": "test"}}, "worlds dev, not test"),
+          "campaign only filed": ({"filed": {"campaign": "tier1"}}, "campaign tier1, not None"),
+          "campaign only played": ({"campaign": "tier1"}, "campaign None, not tier1"),
+          "mock": ({"env": {"MOCK": "1"}}, "mock False, not True"),
+          "run id": ({"env": {"RUN_ID": "R-other"}}, "run_id R-t, not R-other"),
+          "arm": ({"filed": {"arm": "basestock"}}, "arm basestock, not "),
+          "no record": ({"filed": None}, "run_id None, not R-t"),
+          "no record, dev": ({"filed": None, "env": {"RUN_KIND": "dev", "WORLDS": ""}}, "run_id None, not R-t"),  # as --remote
+          "no record, test worlds": ({"filed": None, "env": {"WORLDS": "test"}, "rd": "own"}, "worlds None, not test"),
+          "no record, shift worlds": ({"filed": None, "env": {"WORLDS": "shift"}, "rd": "own"}, "worlds None, not shift")}
+
+
+@pytest.mark.parametrize("arm", ["llm-A", "naive"])
+@pytest.mark.parametrize("what", DIFFER)
+def test_a_run_of_any_arm_is_refused_when_it_is_not_what_the_ledger_says(official, capfd, arm, what):
+    """T4.2b (1) and (2): the seal and the harness's once-per-arm count both rest on these values."""
+    case, says = DIFFER[what]
+    with pytest.raises(SystemExit) as e:
+        official(arm=arm, **case)
+    assert e.value.code == 2 and says in capfd.readouterr().err
+    assert official.double.bodies == [] and not list(official.rd.iterdir())
+
+
+def test_a_run_of_another_arm_that_is_what_the_ledger_says_plays(official):
+    rd = official(arm="naive", frozen=(), seeds=(0, 1), campaign="c", filed={"campaign": "c"})
+    assert [(e["arm"], e["campaign"], e["declared_worlds"]) for e in jsonl(rd / "episodes.jsonl")] == [("naive", "c", "dev")] * 2
+
+
+def test_no_command_opens_the_test_seal_for_a_run_filed_otherwise_under_the_real_harness(lab, tmp_path):
+    """integrity-auditor's second finding on T4.2a r3: a tuning run whose command calls itself official and declares test
+    worlds. A --remote run has no record while it runs, so it is refused too."""
+    def run(family, *env, ok, remote=(), kind="tune"):
+        (tmp_path / "w.json").write_text(json.dumps(K.make_world(n=3, t=21, family=family, world_id=f"{family}-kit")))
+        rid = h(lab, "run", "exec", *remote, "--actor", "run-operator", "--arm", "naive", "--kind", kind, "--worlds", "dev", "--",
+                "env", *env, sys.executable, "-m", "experiments.evaluate", "--arm", "naive", "--world", tmp_path / "w.json", "--seeds", 0,
+                ok=ok).split()[0]
+        return lab / "results" / rid
+
+    assert len(jsonl(run("dev", ok=True) / "episodes.jsonl")) == 1
+    for rd, says in ((run("test", "HARNESS_RUN_KIND=official", "HARNESS_WORLDS=test", ok=False), "kind tune, not official; the ledger has worlds dev, not test"),
+                     (run("dev", ok=False, remote=["--remote"], kind="dev"), "run_id None, not R-")):
+        assert says in (rd / "stdout.log").read_text() and {f.name for f in rd.iterdir()} <= {"stdout.log", "run_manifest.json"}
+
+
+@pytest.mark.parametrize("arm, file", [("llm-A", "text.py"), ("naive", "new.py"), ("naive", "assign.py")])
 def test_an_official_run_of_any_arm_is_refused_while_the_installed_storegym_is_not_src(official, lab, capfd, arm, file):
-    """The harness checks the files under src, and the runner plays the installed package."""
-    with open(lab / "src/storegym" / file, "a") as f:
-        f.write("# another version\n")
+    """The harness checks the files under src, and the runner plays the installed package: here a changed file, one that
+    was never installed, and one left over in the installed package."""
+    if file == "assign.py":
+        (lab / "src/storegym" / file).unlink()
+    else:
+        with open(lab / "src/storegym" / file, "a") as f:
+            f.write("# another version\n")
     with pytest.raises(SystemExit) as e:
         official(arm=arm)
     assert e.value.code == 2 and f"differs from src/storegym in {file}" in capfd.readouterr().err
@@ -532,9 +582,11 @@ def test_an_official_run_of_any_arm_is_refused_while_the_installed_storegym_is_n
 def test_under_the_real_harness_a_finished_official_episode_backs_a_claim_and_a_swap_is_refused(lab, tmp_path):
     """integrity-auditor's questions 1 and 2, with ./h itself: the episode's run and an analysis of it carry a claim. These
     end before any call: a committed configuration naming another model; two episodes; llm-B played in a run filed as
-    llm-A; HARNESS_ variables set inside the command, with the double; an older storegym on the path."""
-    world = tmp_path / "w.json"
+    llm-A; HARNESS_ variables set inside the command, with the double, or with a test world (T4.2a r3); an older
+    storegym on the path, first for both processes, then only for the episode's, which runs in a folder of its own."""
+    world, sealed = tmp_path / "w.json", tmp_path / "sealed.json"
     world.write_text(json.dumps(K.make_world(n=3, t=21)))
+    sealed.write_text(json.dumps(K.make_world(n=3, t=21, family="test", world_id="test-kit")))
     (lab / "docs/protocol.md").write_text("protocol")
     for args in (["init"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-m", "lab"]):
         subprocess.run(["git", *args], cwd=lab, capture_output=True, check=True)
@@ -551,7 +603,7 @@ def test_under_the_real_harness_a_finished_official_episode_backs_a_claim_and_a_
             llm_client.openrouter = Double([])
             evaluate.main(sys.argv[1:])"""
 
-    def run(config, *seeds, ok, arm="llm-A", env=()):
+    def run(config, *seeds, ok, arm="llm-A", env=(), world=world):
         rid = h(lab, "run", "exec", "--actor", "run-operator", "--arm", "llm-A", "--kind", "official", "--worlds", "dev", "--config", config,
                 "--", "env", *env, sys.executable, "-c", play, "--arm", arm, "--world", world, "--seeds", *seeds, "--cap-usd", "50", ok=ok).split()[0]
         return rid, (lab / "results" / rid / "stdout.log").read_text()
@@ -568,9 +620,12 @@ def test_under_the_real_harness_a_finished_official_episode_backs_a_claim_and_a_
             ("configs/llm/llm-B.json", (0,), {"arm": "llm-B"}, "arm llm-A, not llm-B"),
             (OWN, (0,), {"env": ["HARNESS_MOCK=1"]}, "mock False, not True"),
             (OWN, (0,), {"env": ["HARNESS_RUN_KIND=dev", f"HARNESS_CONFIG={OTHER}"]}, "kind official, not dev"),
+            (OWN, (0,), {"env": ["HARNESS_WORLDS=test"], "world": sealed}, "worlds dev, not test"),
             (OWN, (0,), {"env": [f"PYTHONPATH={tmp_path / 'old'}:{CODE_ROOT}"]}, "differs from src/storegym in text.py")):
         rid, log = run(config, *seeds, ok=False, **kw)
         assert says in log and [f.name for f in (lab / "results" / rid).iterdir()] == ["stdout.log"]
+    rid, log = run(OWN, 0, ok=False, env=[f"PYTHONPATH=src:{tmp_path / 'old'}:{CODE_ROOT}"])
+    assert "differs from src/storegym in text.py" in log and not (lab / "results" / rid / "llm_calls.jsonl").exists()
 
 
 # ------------------------------------------------------------------ the logged prompts, rebuilt (T4.2a (3), T4.9)
