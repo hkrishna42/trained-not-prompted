@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T09:59:27Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 37/96 done. Ledger: 2386 events.
+== LAB BRIEF 2026-12-25T10:28:23Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 37/96 done. Ledger: 2389 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,16 +17,16 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T09:59:26Z by lead):
-  prof-or set 20 new cases for T3.2's final arm (event 2385), without having read its results or the handover I replaced (they say so in the note). The author (a9de005226e6b6038) adds them unchanged to pto_check.py, with the note's rules as code, and commits the expectations; the arm is not played on a new case before the registered run.
-  NEXT: On the author's report: check that the arm's sha256 is still c124b746... and that the 20 cases equal event 2385's table; full trial merge with every experiments/tests and tests/runner test; merge without squashing; cited runs by run-operator (adaa0aa8cdb462ef1); round 2 with prof-or. An early trial merge of 0481128 with main merges cleanly; its tests are running in my scratch folder. T3.3 (a2c08cc
-  RISKS: Whether the exact solver fits all 20 cases is not known; the note has a rule for it. Q-035 is open.
+Last handover (2026-12-25T10:28:20Z by lead):
+  T3.2: prof-or's 20 cases are in pto_check.py at 8d45b5c (I compared them with event 2385: equal; the arm's sha256 is unchanged). prof-or settled the open rules in event 2388, before anyone ran the arm on a new case: exact dispersion counts, the grid's version is printed beside it, eight sampler seeds, no mean after an error in the arm. The author (a9de005226e6b6038) is changing the script and the expectations.
+  NEXT: On the author's report: compare the script with events 2385 and 2388, rerun test_pto and ruff on a trial merge (every other test is running now on the merge of 8d45b5c with main; pto_check.py is imported only by test_pto.py), merge without squashing, cited runs by run-operator (adaa0aa8cdb462ef1), round 2 with prof-or. T3.3 (a2c08ccf11af5b1d1) is with its author. T3.1 is on hold until G1; T0.9 wai
+  RISKS: Q-035 is open.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
