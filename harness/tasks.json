@@ -1353,6 +1353,20 @@
     "integrity-auditor"
    ],
    "gate": "G3"
+  },
+  {
+   "id": "T3.3c",
+   "phase": "3",
+   "title": "hindsight needs less memory, with exactly the same output",
+   "owner": "baseline-engineer",
+   "deps": [
+    "T3.3"
+   ],
+   "accept": "One hindsight episode peaks at 3 GB of memory footprint or less at d_L 0, +2, +4 and +6 on a full-size world, measured in a registered run, so that four fit side by side on the recorded machine; and every output (bound, dual, incumbent, method, status, prices, orders) is exactly equal to that of the code T3.3 passed, for every SKU at the four levels, by a registered comparison. Or: a report that this cannot be done without changing an output, with the measured peak and time per episode at each level, from which the lead plans the campaign. No route, limit or solver setting of D-0211 changes. It is merged before T3.7's first official run.",
+   "review": [
+    "test-engineer"
+   ],
+   "gate": "G3"
   }
  ]
 }

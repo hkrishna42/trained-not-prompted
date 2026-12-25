@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T17:11:06Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/98 done. Ledger: 2508 events.
+== LAB BRIEF 2026-12-25T19:27:38Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/99 done. Ledger: 2520 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,16 +17,16 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T17:11:05Z by lead):
-  Replaces the handover of a few minutes ago, which said the final planner was not committed: it is, on the author's branch at a8ebced, and the new expected outcome at 594334d, before the reruns started. T3.3's grid run ended (R-20261225-142207-2c6ac7, scratch; the lead read its result.json and rows): the age-aware family stays, the days below 2 go, the declared extension gained at all four levels and is added once as event 2497 says (33 candidates, 11 for oracle-list; note 2498 corrects what the lead had told prof-advisor). Reruns on the final planner: naive_all (R-20261225-171002-6de4db) and quality with branches (R-20261225-171002-a460da) are running; full_size and lead_time wait for D-0294
-  NEXT: Wait for T3.3's author (a2c08ccf11af5b1d1, running; do not spawn a duplicate). On the report: read DOUBTS, check D-0294's exact equality against R-20261225-142856-f8b251 and R-20261225-140621-b140b4, trial merge, all tests on the merged tree, merge --no-ff, cited runs by run-operator with workers sized from the measured peak, comparison with the expected file, round 2 with prof-or and prof-rl; the
-  RISKS: The expected file was committed before D-0294's change, so the author must say whether anything in it moves. z = 3 is the new edge of the grid and may still win; it is reported, not extended. Under memory pressure the solver's 600 s wall limit could change a bound: check status 1 in every rerun. T0.
+Last handover (2026-12-25T19:27:37Z by baseline-engineer):
+  T3.3 D-0288 pass done on branch worktree-agent-a2c08ccf11af5b1d1 (tip 27f1a60; merged with main at e99dca9). Final planner (a8ebced): age-aware family kept, (B) removed, z = 2.5 and 3 added by event 2497; D-0295 supersedes D-0283 and D-0286 and closes D-0282's wrong-if. D-0294's pieced hindsight route was exactly equal but left 8.85 GB at +6, so it was dropped (c1760ef). Scratch evidence: tests R-20261225-190620-f81bf6 (189 passed, tip code); checks/quality/branches on the final planner R-20261225-171002-a460da; naive_all R-20261225-171002-6de4db; grid R-20261225-142207-2c6ac7; quick smokes of every section R-20261225-182841-708882 and -d04d23. Hindsight episode peaks measured: 7.0-8.9 GB at
+  NEXT: Lead: merge the branch; run-operator makes the cited runs per docs/review_responses/T3.3-expected.md (one command per run; lead_time alone; hindsight-playing runs not side by side); then baseline-engineer reports full_size and lead_time against the predictions and the before-and-after tables, and asks for round 2.
+  RISKS: full_size and lead_time have no full-length run on the final planner yet (by ruling): a fault would show first in a cited run. A hindsight episode at d_L +4/+6 needs 12-15 GB of footprint for seconds: running it beside anything heavy risks a kernel kill. z = 3 is the top of the grid and may still wi
 Reviews not yet passed:
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
