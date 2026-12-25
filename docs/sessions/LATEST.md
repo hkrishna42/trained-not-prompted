@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T03:10:34Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/94 done. Ledger: 2184 events.
+== LAB BRIEF 2026-12-25T03:13:17Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/94 done. Ledger: 2193 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -18,19 +18,18 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T03:10:33Z by lead):
-  T4.2a round 2 is requested: the four cited runs from main equal the expected file (R-20261225-030414-04fc87, R-20261225-030329-07f116, R-20261225-030347-321853, R-20261225-030358-066d26). integrity-auditor and a fresh test-engineer are on it. T3.4 waits on test-engineer; T3.1's author closes M1 and M2; T3.2 and T3.3 are with their authors.
-  NEXT: If T4.2a passes both reviews: llm-engineer (a2354d7b1c5d16ab6) runs task done on T4.2a and then on T4.2 (D-0260). If T3.4 passes: rl-engineer (a73dded850820e108) runs task done on T3.4. Code merges into main are possible again.
-  RISKS: No live model call before T4.2a passes. T4.2a's reviewers read main; a code merge that touches experiments/evaluate.py or the model arms waits for their reports.
+Last handover (2026-12-25T03:13:16Z by lead):
+  T4.2a round 2: integrity-auditor passes (docs/reviews/task-T4.2a__integrity-auditor__r2.md), five minors. D-0272 supersedes D-0257: it reconciles it with D-0264 rule 3 on replays after a budget stop, and gives T3.7a the frozen-file comparisons of D-0265. test-engineer's reports on T4.2a (round 2) and T3.4 (round 2) are still out.
+  NEXT: If test-engineer passes T4.2a: llm-engineer (a2354d7b1c5d16ab6) runs task done on T4.2a and T4.2 (D-0260). If test-engineer passes T3.4: rl-engineer (a73dded850820e108) runs task done. T3.1, T3.2 and T3.3 are with their authors.
+  RISKS: No live model call before T4.2a passes. T3.7a's checks are rules on paper until that task is built.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
-  task:T4.2a integrity-auditor: revise (docs/reviews/task-T4.2a__integrity-auditor__r1.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  task:T3.4 test-engineer: revise (docs/reviews/task-T3.4__test-engineer__r1.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
+  task:T3.4 test-engineer: revise (docs/reviews/task-T3.4__test-engineer__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2

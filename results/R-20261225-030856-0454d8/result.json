@@ -1,0 +1,4720 @@
+{
+ "label": "DEVELOPMENT ON ASSUMED VALUES: not a train, dev, test or shift world; not a result about any store",
+ "levels": {
+  "1/3": 0.3333333333333333,
+  "0.481": 0.4807498567691362,
+  "0.693": 0.6933612743506348,
+  "1": 1.0,
+  "1.442": 1.4422495703074083,
+  "2.080": 2.080083823051904,
+  "3": 3.0
+ },
+ "metrics": {
+  "table": {
+   "1/3|a|short, 1 a day or more": {
+    "estimate_over_true": 0.9786123687874475,
+    "estimate_over_true_by_30_days": [
+     1.007881173252063,
+     1.001015414008469,
+     0.9915966693811595,
+     0.9758886987890283,
+     0.9620380842575478,
+     0.9597127458846799
+    ],
+    "spoiled_over_received": 0.2757001489167507,
+    "lost_over_demand": 0.0565754075011869,
+    "below_list": 0.5591165413533835,
+    "marked_down_below_base": 0.5591165413533835,
+    "share_of_days_sold_out": 0.08599624060150377,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 5.367597765363129,
+      "highest_sku": 6.210055865921788
+     },
+     "price_in_stock": {
+      "mean": 5.323463687150839,
+      "highest_sku": 6.151396648044693
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": -309.157684931507,
+    "profit_g_minus_a": {
+     "mean": 4358.975109589041,
+     "se": 57.4370992225258,
+     "seeds_above_0": 10
+    }
+   },
+   "1/3|g|short, 1 a day or more": {
+    "estimate_over_true": 0.8082435212127,
+    "estimate_over_true_by_30_days": [
+     0.8856037249649339,
+     0.8341326689092947,
+     0.82624870690531,
+     0.7885643765680879,
+     0.7930500014906022,
+     0.7989216369782463
+    ],
+    "spoiled_over_received": 0.10399675175652297,
+    "lost_over_demand": 0.1662200165425972,
+    "below_list": 0.38186090225563907,
+    "marked_down_below_base": 0.26231203007518794,
+    "share_of_days_sold_out": 0.24013157894736845,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.03857142857142857,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 2.822905027932961,
+      "highest_sku": 3.398324022346369
+     },
+     "price_in_stock": {
+      "mean": 2.7424581005586584,
+      "highest_sku": 3.308379888268156
+     },
+     "base": {
+      "mean": 0.12625698324022344,
+      "highest_sku": 0.512290502793296
+     }
+    },
+    "profit_per_episode": 4049.817424657535,
+    "profit_g_minus_a": {
+     "mean": 4358.975109589041,
+     "se": 57.4370992225258,
+     "seeds_above_0": 10
+    }
+   },
+   "1/3|a|short, under 1 a day": {
+    "estimate_over_true": 0.8007204746793315,
+    "estimate_over_true_by_30_days": [
+     0.9696458999285206,
+     0.8780368769386591,
+     0.8215310456035099,
+     0.8780619151883311,
+     0.7058855296253352,
+     0.7145286940549032
+    ],
+    "spoiled_over_received": 0.5846496557310652,
+    "lost_over_demand": 0.08180535966149506,
+    "below_list": 0.2946546052631579,
+    "marked_down_below_base": 0.2946546052631579,
+    "share_of_days_sold_out": 0.2640625,
+    "empty_last_30": 23,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 10,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 70,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 3.17786312849162,
+      "highest_sku": 4.841340782122905
+     },
+     "price_in_stock": {
+      "mean": 3.162709497206704,
+      "highest_sku": 4.813966480446926
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": -1131.297657534245,
+    "profit_g_minus_a": {
+     "mean": 1009.2145205479432,
+     "se": 63.83889965046026,
+     "seeds_above_0": 10
+    }
+   },
+   "1/3|g|short, under 1 a day": {
+    "estimate_over_true": 0.7784790890386413,
+    "estimate_over_true_by_30_days": [
+     0.9523216354391151,
+     0.8521224823345968,
+     0.7953318663566362,
+     0.7681887297471719,
+     0.7429331694022433,
+     0.7249615624372514
+    ],
+    "spoiled_over_received": 0.3709876543209877,
+    "lost_over_demand": 0.8171241592437739,
+    "below_list": 0.9997532894736842,
+    "marked_down_below_base": 0.0077302631578947375,
+    "share_of_days_sold_out": 0.9262335526315789,
+    "empty_last_30": 59,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 10,
+    "share_of_their_days_dropped": 0.7094444444444444,
+    "do_not_pay_at_true_rate": 70,
+    "share_of_their_days_not_dropped": 0.0087301587301587,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.14860335195530724,
+      "highest_sku": 0.9581005586592178
+     },
+     "price_in_stock": {
+      "mean": 0.14615921787709496,
+      "highest_sku": 0.9463687150837988
+     },
+     "base": {
+      "mean": 0.04106145251396648,
+      "highest_sku": 0.23072625698324023
+     }
+    },
+    "profit_per_episode": -122.08313698630143,
+    "profit_g_minus_a": {
+     "mean": 1009.2145205479432,
+     "se": 63.83889965046026,
+     "seeds_above_0": 10
+    }
+   },
+   "1/3|a|medium, 1 a day or more": {
+    "estimate_over_true": 1.0016575318033343,
+    "estimate_over_true_by_30_days": [
+     1.01626183719956,
+     1.0492475784745972,
+     1.007368200649142,
+     0.9687994520103604,
+     0.9826167120305198,
+     0.9971292779711427
+    ],
+    "spoiled_over_received": 0.09803151738329903,
+    "lost_over_demand": 0.013405071610901365,
+    "below_list": 0.12349624060150372,
+    "marked_down_below_base": 0.12349624060150372,
+    "share_of_days_sold_out": 0.015037593984962409,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.2865921787709496,
+      "highest_sku": 1.6659217877094972
+     },
+     "price_in_stock": {
+      "mean": 1.2865921787709496,
+      "highest_sku": 1.6659217877094972
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 6438.265712328766,
+    "profit_g_minus_a": {
+     "mean": 1705.0345616438353,
+     "se": 81.86442240084719,
+     "seeds_above_0": 10
+    }
+   },
+   "1/3|g|medium, 1 a day or more": {
+    "estimate_over_true": 0.9701458953369589,
+    "estimate_over_true_by_30_days": [
+     1.0024311991809143,
+     1.0104991416418352,
+     0.9798800545557833,
+     0.9385337033559397,
+     0.9539178141082036,
+     0.9653965449706986
+    ],
+    "spoiled_over_received": 0.0029999340673831343,
+    "lost_over_demand": 0.06455696202531645,
+    "below_list": 0.002161654135338346,
+    "marked_down_below_base": 0.002161654135338346,
+    "share_of_days_sold_out": 0.0881578947368421,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.04748603351955307,
+      "highest_sku": 0.11340782122905027
+     },
+     "price_in_stock": {
+      "mean": 0.04748603351955307,
+      "highest_sku": 0.11340782122905027
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 8143.300273972602,
+    "profit_g_minus_a": {
+     "mean": 1705.0345616438353,
+     "se": 81.86442240084719,
+     "seeds_above_0": 10
+    }
+   },
+   "1/3|a|medium, under 1 a day": {
+    "estimate_over_true": 0.7720515673761065,
+    "estimate_over_true_by_30_days": [
+     0.9125898450879081,
+     0.8452394193846995,
+     0.8080743163873694,
+     0.7671142525712941,
+     0.739596058608758,
+     0.6995593090069497
+    ],
+    "spoiled_over_received": 0.21944644140905822,
+    "lost_over_demand": 0.0739732244157023,
+    "below_list": 0.06842105263157895,
+    "marked_down_below_base": 0.06842105263157895,
+    "share_of_days_sold_out": 0.24259868421052633,
+    "empty_last_30": 21,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 50,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.7210195530726257,
+      "highest_sku": 0.9932960893854748
+     },
+     "price_in_stock": {
+      "mean": 0.7102653631284915,
+      "highest_sku": 0.9932960893854748
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 197.16949315068481,
+    "profit_g_minus_a": {
+     "mean": 129.399506849315,
+     "se": 17.11696938768156,
+     "seeds_above_0": 10
+    }
+   },
+   "1/3|g|medium, under 1 a day": {
+    "estimate_over_true": 0.666338409537375,
+    "estimate_over_true_by_30_days": [
+     0.910283292467863,
+     0.6952106245367831,
+     0.7104804458428852,
+     0.687324399972282,
+     0.6369651804536507,
+     0.5968322443459657
+    ],
+    "spoiled_over_received": 0.07898622047244094,
+    "lost_over_demand": 0.24174676138737985,
+    "below_list": 0.6610197368421054,
+    "marked_down_below_base": 0.015213815789473683,
+    "share_of_days_sold_out": 0.48807565789473684,
+    "empty_last_30": 34,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 50,
+    "share_of_their_days_dropped": 0.2638888888888889,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 0.036666666666666625,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.3710195530726257,
+      "highest_sku": 1.0675977653631286
+     },
+     "price_in_stock": {
+      "mean": 0.35488826815642455,
+      "highest_sku": 0.9972067039106145
+     },
+     "base": {
+      "mean": 0.21752793296089384,
+      "highest_sku": 0.6882681564245811
+     }
+    },
+    "profit_per_episode": 326.56899999999985,
+    "profit_g_minus_a": {
+     "mean": 129.399506849315,
+     "se": 17.11696938768156,
+     "seeds_above_0": 10
+    }
+   },
+   "1/3|a|non-perishable": {
+    "estimate_over_true": 0.9845720067158622,
+    "estimate_over_true_by_30_days": [
+     0.9854147244546684,
+     1.0084591676787484,
+     0.9847357648207218,
+     0.9842013753646717,
+     0.9845692751134901,
+     0.9601241254945972
+    ],
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.002584201912309415,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "share_of_days_sold_out": 0.01684210526315789,
+    "empty_last_30": 3,
+    "sku_episodes": 200,
+    "pay_at_true_rate": 0,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "price_in_stock": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 11316.483424657536,
+    "profit_g_minus_a": {
+     "mean": 10.038972602738795,
+     "se": 7.257553218881681,
+     "seeds_above_0": 6
+    }
+   },
+   "1/3|g|non-perishable": {
+    "estimate_over_true": 1.007860164895901,
+    "estimate_over_true_by_30_days": [
+     1.0007610737046095,
+     1.0299306623167261,
+     1.004215040270731,
+     1.0093898237707875,
+     1.0087744476195377,
+     0.9866132928940213
+    ],
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.0019036954087346025,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "share_of_days_sold_out": 0.002302631578947368,
+    "empty_last_30": 0,
+    "sku_episodes": 200,
+    "pay_at_true_rate": 0,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "price_in_stock": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 11326.522397260273,
+    "profit_g_minus_a": {
+     "mean": 10.038972602738795,
+     "se": 7.257553218881681,
+     "seeds_above_0": 6
+    }
+   },
+   "1/3|a|short": {
+    "estimate_over_true": 0.8837366919297854,
+    "estimate_over_true_by_30_days": [
+     0.9874890274795072,
+     0.9354268609045706,
+     0.9008950033664125,
+     0.9237144142019896,
+     0.8254233884537008,
+     0.8289479182421322
+    ],
+    "spoiled_over_received": 0.30845787168255606,
+    "lost_over_demand": 0.058166775398849416,
+    "below_list": 0.4180701754385965,
+    "marked_down_below_base": 0.4180701754385965,
+    "share_of_days_sold_out": 0.18096491228070177,
+    "empty_last_30": 23,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 80,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 70,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 4.199739292364991,
+      "highest_sku": 6.210055865921788
+     },
+     "price_in_stock": {
+      "mean": 4.171061452513967,
+      "highest_sku": 6.151396648044693
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": -1440.4553424657518,
+    "profit_g_minus_a": {
+     "mean": 5368.189630136984,
+     "se": 86.60339452706948,
+     "seeds_above_0": 10
+    }
+   },
+   "1/3|g|short": {
+    "estimate_over_true": 0.7923691573865355,
+    "estimate_over_true_by_30_days": [
+     0.9211866105511639,
+     0.8437272360694564,
+     0.809759725279351,
+     0.777697364930266,
+     0.7663210243768108,
+     0.7594762638897158
+    ],
+    "spoiled_over_received": 0.1114200391308825,
+    "lost_over_demand": 0.22051219845036465,
+    "below_list": 0.7114035087719299,
+    "marked_down_below_base": 0.12653508771929825,
+    "share_of_days_sold_out": 0.6060526315789474,
+    "empty_last_30": 59,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 80,
+    "share_of_their_days_dropped": 0.12243055555555556,
+    "do_not_pay_at_true_rate": 70,
+    "share_of_their_days_not_dropped": 0.0087301587301587,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.3966108007448788,
+      "highest_sku": 3.398324022346369
+     },
+     "price_in_stock": {
+      "mean": 1.3577653631284912,
+      "highest_sku": 3.308379888268156
+     },
+     "base": {
+      "mean": 0.0808193668528864,
+      "highest_sku": 0.512290502793296
+     }
+    },
+    "profit_per_episode": 3927.734287671233,
+    "profit_g_minus_a": {
+     "mean": 5368.189630136984,
+     "se": 86.60339452706948,
+     "seeds_above_0": 10
+    }
+   },
+   "1/3|a|medium": {
+    "estimate_over_true": 0.8792010174421463,
+    "estimate_over_true_by_30_days": [
+     0.9609701080733463,
+     0.9404432269599855,
+     0.9010781290428637,
+     0.8612340123095253,
+     0.8530056968722467,
+     0.8384252945235732
+    ],
+    "spoiled_over_received": 0.10653673767437176,
+    "lost_over_demand": 0.017227552627810398,
+    "below_list": 0.09412280701754386,
+    "marked_down_below_base": 0.09412280701754386,
+    "share_of_days_sold_out": 0.1364035087719298,
+    "empty_last_30": 21,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 120,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.9849534450651768,
+      "highest_sku": 1.6659217877094972
+     },
+     "price_in_stock": {
+      "mean": 0.9792178770949719,
+      "highest_sku": 1.6659217877094972
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 6635.435205479453,
+    "profit_g_minus_a": {
+     "mean": 1834.4340684931508,
+     "se": 88.28007318272937,
+     "seeds_above_0": 10
+    }
+   },
+   "1/3|g|medium": {
+    "estimate_over_true": 0.8081152362438475,
+    "estimate_over_true_by_30_days": [
+     0.9532856489339531,
+     0.8423452658524733,
+     0.8362002632422372,
+     0.804555408217989,
+     0.7848764094924415,
+     0.7688289179708412
+    ],
+    "spoiled_over_received": 0.00777049990731014,
+    "lost_over_demand": 0.07688728626264976,
+    "below_list": 0.3535526315789474,
+    "marked_down_below_base": 0.009122807017543859,
+    "share_of_days_sold_out": 0.3014473684210526,
+    "empty_last_30": 34,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 120,
+    "share_of_their_days_dropped": 0.1099537037037037,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 0.036666666666666625,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.22003724394785845,
+      "highest_sku": 1.0675977653631286
+     },
+     "price_in_stock": {
+      "mean": 0.2114338919925512,
+      "highest_sku": 0.9972067039106145
+     },
+     "base": {
+      "mean": 0.11601489757914339,
+      "highest_sku": 0.6882681564245811
+     }
+    },
+    "profit_per_episode": 8469.869273972601,
+    "profit_g_minus_a": {
+     "mean": 1834.4340684931508,
+     "se": 88.28007318272937,
+     "seeds_above_0": 10
+    }
+   },
+   "1/3|a|all": {
+    "estimate_over_true": 0.9227101154979245,
+    "estimate_over_true_by_30_days": [
+     0.9787036304477232,
+     0.966144693430866,
+     0.9344862456510712,
+     0.9291650780993232,
+     0.8973564356431808,
+     0.8842616140275502
+    ],
+    "spoiled_over_received": 0.1266584482101019,
+    "lost_over_demand": 0.021415828610220868,
+    "below_list": 0.1536578947368421,
+    "marked_down_below_base": 0.1536578947368421,
+    "share_of_days_sold_out": 0.10194736842105263,
+    "empty_last_30": 47,
+    "sku_episodes": 500,
+    "pay_at_true_rate": 200,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 100,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.5554078212290503,
+      "highest_sku": 6.210055865921788
+     },
+     "price_in_stock": {
+      "mean": 1.5450837988826813,
+      "highest_sku": 6.151396648044693
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 16511.463287671235,
+    "profit_g_minus_a": {
+     "mean": 7212.662671232874,
+     "se": 136.90395029871803,
+     "seeds_above_0": 10
+    }
+   },
+   "1/3|g|all": {
+    "estimate_over_true": 0.8832893840474753,
+    "estimate_over_true_by_30_days": [
+     0.9626461073273787,
+     0.9177940155032689,
+     0.8954740126647678,
+     0.8784317614527921,
+     0.868869009208591,
+     0.8531368717157758
+    ],
+    "spoiled_over_received": 0.0286522975087452,
+    "lost_over_demand": 0.07994673407304928,
+    "below_list": 0.3194868421052632,
+    "marked_down_below_base": 0.04069736842105263,
+    "share_of_days_sold_out": 0.273171052631579,
+    "empty_last_30": 93,
+    "sku_episodes": 500,
+    "pay_at_true_rate": 200,
+    "share_of_their_days_dropped": 0.11494444444444445,
+    "do_not_pay_at_true_rate": 100,
+    "share_of_their_days_not_dropped": 0.017111111111111077,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.4849944134078212,
+      "highest_sku": 3.398324022346369
+     },
+     "price_in_stock": {
+      "mean": 0.47075977653631285,
+      "highest_sku": 3.308379888268156
+     },
+     "base": {
+      "mean": 0.05905027932960893,
+      "highest_sku": 0.6882681564245811
+     }
+    },
+    "profit_per_episode": 23724.125958904107,
+    "profit_g_minus_a": {
+     "mean": 7212.662671232874,
+     "se": 136.90395029871803,
+     "seeds_above_0": 10
+    }
+   },
+   "0.481|a|short, 1 a day or more": {
+    "estimate_over_true": 1.0267557783597212,
+    "estimate_over_true_by_30_days": [
+     1.0295594664540992,
+     1.0554550356657248,
+     1.0429378022457925,
+     1.0126124563072532,
+     1.012977736525855,
+     1.0074834292826327
+    ],
+    "spoiled_over_received": 0.26154777425963865,
+    "lost_over_demand": 0.054245781386784195,
+    "below_list": 0.5594924812030075,
+    "marked_down_below_base": 0.5594924812030075,
+    "share_of_days_sold_out": 0.08355263157894736,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 5.370391061452515,
+      "highest_sku": 6.194413407821229
+     },
+     "price_in_stock": {
+      "mean": 5.324581005586593,
+      "highest_sku": 6.139664804469273
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 63.02547945205472,
+    "profit_g_minus_a": {
+     "mean": 4279.201999999999,
+     "se": 68.86900668153665,
+     "seeds_above_0": 10
+    }
+   },
+   "0.481|g|short, 1 a day or more": {
+    "estimate_over_true": 0.8388759555216915,
+    "estimate_over_true_by_30_days": [
+     0.8987590470983724,
+     0.8634448417873365,
+     0.8551446523449624,
+     0.8224853794665647,
+     0.8228590879881482,
+     0.8305495916692922
+    ],
+    "spoiled_over_received": 0.097416744475568,
+    "lost_over_demand": 0.1593859919277714,
+    "below_list": 0.35404135338345866,
+    "marked_down_below_base": 0.25206766917293233,
+    "share_of_days_sold_out": 0.22640977443609026,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.02277777777777778,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 2.7787709497206703,
+      "highest_sku": 3.1988826815642457
+     },
+     "price_in_stock": {
+      "mean": 2.684916201117318,
+      "highest_sku": 3.0972067039106146
+     },
+     "base": {
+      "mean": 0.1418994413407821,
+      "highest_sku": 0.617877094972067
+     }
+    },
+    "profit_per_episode": 4342.2274794520545,
+    "profit_g_minus_a": {
+     "mean": 4279.201999999999,
+     "se": 68.86900668153665,
+     "seeds_above_0": 10
+    }
+   },
+   "0.481|a|short, under 1 a day": {
+    "estimate_over_true": 0.8376133752840168,
+    "estimate_over_true_by_30_days": [
+     0.9873377736501325,
+     0.9034258764026811,
+     0.8626204571055245,
+     0.9166077351930737,
+     0.7351830142356771,
+     0.7649608677890395
+    ],
+    "spoiled_over_received": 0.5738409272581935,
+    "lost_over_demand": 0.07566462167689161,
+    "below_list": 0.2977796052631579,
+    "marked_down_below_base": 0.2977796052631579,
+    "share_of_days_sold_out": 0.25411184210526316,
+    "empty_last_30": 22,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 10,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 70,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 3.2081703910614525,
+      "highest_sku": 4.853072625698323
+     },
+     "price_in_stock": {
+      "mean": 3.1959497206703906,
+      "highest_sku": 4.841340782122905
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": -1113.1702465753408,
+    "profit_g_minus_a": {
+     "mean": 1006.1419452054777,
+     "se": 68.88399964109507,
+     "seeds_above_0": 10
+    }
+   },
+   "0.481|g|short, under 1 a day": {
+    "estimate_over_true": 0.7889844419417209,
+    "estimate_over_true_by_30_days": [
+     0.9629704092590747,
+     0.8707329266435687,
+     0.8110907069659241,
+     0.7773683756382878,
+     0.7464474525913359,
+     0.7303063197383495
+    ],
+    "spoiled_over_received": 0.32838479809976245,
+    "lost_over_demand": 0.8212987833781008,
+    "below_list": 0.9995888157894737,
+    "marked_down_below_base": 0.007483552631578946,
+    "share_of_days_sold_out": 0.9268092105263157,
+    "empty_last_30": 55,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 10,
+    "share_of_their_days_dropped": 0.7144444444444444,
+    "do_not_pay_at_true_rate": 70,
+    "share_of_their_days_not_dropped": 0.011349206349206331,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.16717877094972067,
+      "highest_sku": 1.0519553072625698
+     },
+     "price_in_stock": {
+      "mean": 0.16131284916201116,
+      "highest_sku": 1.024581005586592
+     },
+     "base": {
+      "mean": 0.05719273743016759,
+      "highest_sku": 0.33631284916201115
+     }
+    },
+    "profit_per_episode": -107.02830136986306,
+    "profit_g_minus_a": {
+     "mean": 1006.1419452054777,
+     "se": 68.88399964109507,
+     "seeds_above_0": 10
+    }
+   },
+   "0.481|a|medium, 1 a day or more": {
+    "estimate_over_true": 1.0125094124092768,
+    "estimate_over_true_by_30_days": [
+     1.0187322655932298,
+     1.0599978092723332,
+     1.0174539199236763,
+     0.984991660529388,
+     0.9896948724024455,
+     1.0075338217520644
+    ],
+    "spoiled_over_received": 0.09461102106969206,
+    "lost_over_demand": 0.01228609039052216,
+    "below_list": 0.12189849624060149,
+    "marked_down_below_base": 0.12189849624060149,
+    "share_of_days_sold_out": 0.014097744360902257,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.270949720670391,
+      "highest_sku": 1.5877094972067038
+     },
+     "price_in_stock": {
+      "mean": 1.270949720670391,
+      "highest_sku": 1.5877094972067038
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 6567.628493150684,
+    "profit_g_minus_a": {
+     "mean": 1580.801808219178,
+     "se": 71.98368340542306,
+     "seeds_above_0": 10
+    }
+   },
+   "0.481|g|medium, 1 a day or more": {
+    "estimate_over_true": 0.9692394220753336,
+    "estimate_over_true_by_30_days": [
+     1.003012834869145,
+     1.0102003405918678,
+     0.9801188522086198,
+     0.9372944875646109,
+     0.9535359731492895,
+     0.9624123171122617
+    ],
+    "spoiled_over_received": 0.0028344484361095545,
+    "lost_over_demand": 0.06446825793551612,
+    "below_list": 0.002161654135338346,
+    "marked_down_below_base": 0.002161654135338346,
+    "share_of_days_sold_out": 0.0887218045112782,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.04692737430167597,
+      "highest_sku": 0.11340782122905027
+     },
+     "price_in_stock": {
+      "mean": 0.04692737430167597,
+      "highest_sku": 0.11340782122905027
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 8148.430301369862,
+    "profit_g_minus_a": {
+     "mean": 1580.801808219178,
+     "se": 71.98368340542306,
+     "seeds_above_0": 10
+    }
+   },
+   "0.481|a|medium, under 1 a day": {
+    "estimate_over_true": 0.7786404712739857,
+    "estimate_over_true_by_30_days": [
+     0.9148543713762338,
+     0.8555240939623733,
+     0.8129783501154817,
+     0.7736018023600005,
+     0.743344702056139,
+     0.7071022246544886
+    ],
+    "spoiled_over_received": 0.2152080344332855,
+    "lost_over_demand": 0.07330784798740723,
+    "below_list": 0.06866776315789473,
+    "marked_down_below_base": 0.06866776315789473,
+    "share_of_days_sold_out": 0.24276315789473685,
+    "empty_last_30": 21,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 50,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.7229748603351955,
+      "highest_sku": 1.0050279329608938
+     },
+     "price_in_stock": {
+      "mean": 0.711731843575419,
+      "highest_sku": 1.0050279329608938
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 205.78815068493137,
+    "profit_g_minus_a": {
+     "mean": 136.89756164383556,
+     "se": 18.136500135307916,
+     "seeds_above_0": 10
+    }
+   },
+   "0.481|g|medium, under 1 a day": {
+    "estimate_over_true": 0.6908529534805259,
+    "estimate_over_true_by_30_days": [
+     0.9159234399048796,
+     0.7217848872828421,
+     0.7288506691470773,
+     0.7166363603079235,
+     0.6599133772394357,
+     0.6230502807504246
+    ],
+    "spoiled_over_received": 0.07197330791229743,
+    "lost_over_demand": 0.2484496899379876,
+    "below_list": 0.6505756578947368,
+    "marked_down_below_base": 0.018174342105263155,
+    "share_of_days_sold_out": 0.47121710526315785,
+    "empty_last_30": 32,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 50,
+    "share_of_their_days_dropped": 0.22744444444444445,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 0.03722222222222227,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.4184357541899441,
+      "highest_sku": 1.083240223463687
+     },
+     "price_in_stock": {
+      "mean": 0.40670391061452515,
+      "highest_sku": 1.036312849162011
+     },
+     "base": {
+      "mean": 0.239036312849162,
+      "highest_sku": 0.6530726256983239
+     }
+    },
+    "profit_per_episode": 342.68571232876695,
+    "profit_g_minus_a": {
+     "mean": 136.89756164383556,
+     "se": 18.136500135307916,
+     "seeds_above_0": 10
+    }
+   },
+   "0.481|a|non-perishable": {
+    "estimate_over_true": 0.9845720067158622,
+    "estimate_over_true_by_30_days": [
+     0.9854147244546684,
+     1.0084591676787484,
+     0.9847357648207218,
+     0.9842013753646717,
+     0.9845692751134901,
+     0.9601241254945972
+    ],
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.002584201912309415,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "share_of_days_sold_out": 0.01684210526315789,
+    "empty_last_30": 3,
+    "sku_episodes": 200,
+    "pay_at_true_rate": 0,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "price_in_stock": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 11316.483424657536,
+    "profit_g_minus_a": {
+     "mean": 9.793561643834982,
+     "se": 7.410739489404589,
+     "seeds_above_0": 6
+    }
+   },
+   "0.481|g|non-perishable": {
+    "estimate_over_true": 1.00784391049149,
+    "estimate_over_true_by_30_days": [
+     1.0007612583063719,
+     1.0299094798101673,
+     1.0041705506726357,
+     1.0093860924802662,
+     1.008752597709546,
+     0.9866221251811139
+    ],
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.0019381514342320613,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "share_of_days_sold_out": 0.0023355263157894737,
+    "empty_last_30": 0,
+    "sku_episodes": 200,
+    "pay_at_true_rate": 0,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "price_in_stock": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 11326.276986301371,
+    "profit_g_minus_a": {
+     "mean": 9.793561643834982,
+     "se": 7.410739489404589,
+     "seeds_above_0": 6
+    }
+   },
+   "0.481|a|short": {
+    "estimate_over_true": 0.9258798300526788,
+    "estimate_over_true_by_30_days": [
+     1.0070412302919836,
+     0.9743728173921012,
+     0.9467685515043163,
+     0.96140993837969,
+     0.8648205513044269,
+     0.8781380631527171
+    ],
+    "spoiled_over_received": 0.29413420635582616,
+    "lost_over_demand": 0.05557993064892789,
+    "below_list": 0.4199122807017544,
+    "marked_down_below_base": 0.4199122807017544,
+    "share_of_days_sold_out": 0.17451754385964913,
+    "empty_last_30": 22,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 80,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 70,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 4.217206703910615,
+      "highest_sku": 6.194413407821229
+     },
+     "price_in_stock": {
+      "mean": 4.1893109869646175,
+      "highest_sku": 6.139664804469273
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": -1050.144767123286,
+    "profit_g_minus_a": {
+     "mean": 5285.343945205478,
+     "se": 97.22325284006057,
+     "seeds_above_0": 10
+    }
+   },
+   "0.481|g|short": {
+    "estimate_over_true": 0.8122671482790405,
+    "estimate_over_true_by_30_days": [
+     0.9330051069174137,
+     0.867331820377327,
+     0.8316492148094755,
+     0.798422977424817,
+     0.7821062157765155,
+     0.777086513306123
+    ],
+    "spoiled_over_received": 0.10395174569037938,
+    "lost_over_demand": 0.22097262650319013,
+    "below_list": 0.6983333333333334,
+    "marked_down_below_base": 0.12162280701754388,
+    "share_of_days_sold_out": 0.5999561403508773,
+    "empty_last_30": 55,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 80,
+    "share_of_their_days_dropped": 0.10923611111111112,
+    "do_not_pay_at_true_rate": 70,
+    "share_of_their_days_not_dropped": 0.011349206349206331,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.3859217877094971,
+      "highest_sku": 3.1988826815642457
+     },
+     "price_in_stock": {
+      "mean": 1.338994413407821,
+      "highest_sku": 3.0972067039106146
+     },
+     "base": {
+      "mean": 0.09672253258845437,
+      "highest_sku": 0.617877094972067
+     }
+    },
+    "profit_per_episode": 4235.199178082192,
+    "profit_g_minus_a": {
+     "mean": 5285.343945205478,
+     "se": 97.22325284006057,
+     "seeds_above_0": 10
+    }
+   },
+   "0.481|a|medium": {
+    "estimate_over_true": 0.8877793104704549,
+    "estimate_over_true_by_30_days": [
+     0.9633307220108324,
+     0.9509451611070212,
+     0.9084002826926394,
+     0.8722504028390478,
+     0.8583081148844154,
+     0.8473036366333574
+    ],
+    "spoiled_over_received": 0.10305717443729903,
+    "lost_over_demand": 0.016133148090390993,
+    "below_list": 0.09350877192982457,
+    "marked_down_below_base": 0.09350877192982457,
+    "share_of_days_sold_out": 0.13605263157894734,
+    "empty_last_30": 21,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 120,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.9786964618249535,
+      "highest_sku": 1.5877094972067038
+     },
+     "price_in_stock": {
+      "mean": 0.9727001862197394,
+      "highest_sku": 1.5877094972067038
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 6773.416643835616,
+    "profit_g_minus_a": {
+     "mean": 1717.6993698630135,
+     "se": 82.64843297417922,
+     "seeds_above_0": 10
+    }
+   },
+   "0.481|g|medium": {
+    "estimate_over_true": 0.8207666388247695,
+    "estimate_over_true_by_30_days": [
+     0.95656515755487,
+     0.85637876549372,
+     0.8461091545757974,
+     0.8196101530277109,
+     0.796937255330701,
+     0.781419231052615
+    ],
+    "spoiled_over_received": 0.007306020530842504,
+    "lost_over_demand": 0.07779468231543868,
+    "below_list": 0.3479824561403509,
+    "marked_down_below_base": 0.010701754385964912,
+    "share_of_days_sold_out": 0.29271929824561405,
+    "empty_last_30": 32,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 120,
+    "share_of_their_days_dropped": 0.09476851851851852,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 0.03722222222222227,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.2450651769087523,
+      "highest_sku": 1.083240223463687
+     },
+     "price_in_stock": {
+      "mean": 0.23880819366852887,
+      "highest_sku": 1.036312849162011
+     },
+     "base": {
+      "mean": 0.12748603351955307,
+      "highest_sku": 0.6530726256983239
+     }
+    },
+    "profit_per_episode": 8491.116013698631,
+    "profit_g_minus_a": {
+     "mean": 1717.6993698630135,
+     "se": 82.64843297417922,
+     "seeds_above_0": 10
+    }
+   },
+   "0.481|a|all": {
+    "estimate_over_true": 0.937926544843285,
+    "estimate_over_true_by_30_days": [
+     0.9852774754727122,
+     0.9809790606212366,
+     0.9504449561873742,
+     0.9437786525114906,
+     0.9107663099020487,
+     0.9016821601336608
+    ],
+    "spoiled_over_received": 0.1227764966082723,
+    "lost_over_demand": 0.020852524263165462,
+    "below_list": 0.15402631578947368,
+    "marked_down_below_base": 0.15402631578947368,
+    "share_of_days_sold_out": 0.09990789473684208,
+    "empty_last_30": 46,
+    "sku_episodes": 500,
+    "pay_at_true_rate": 200,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 100,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.5587709497206703,
+      "highest_sku": 6.194413407821229
+     },
+     "price_in_stock": {
+      "mean": 1.5486033519553073,
+      "highest_sku": 6.139664804469273
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 17039.755301369863,
+    "profit_g_minus_a": {
+     "mean": 7012.836876712327,
+     "se": 133.33280079022714,
+     "seeds_above_0": 10
+    }
+   },
+   "0.481|g|all": {
+    "estimate_over_true": 0.893047700327739,
+    "estimate_over_true_by_30_days": [
+     0.9671755826642335,
+     0.9290769676853804,
+     0.9049957310846357,
+     0.8891643761278649,
+     0.8772140804159838,
+     0.8622005733800665
+    ],
+    "spoiled_over_received": 0.02712575338002932,
+    "lost_over_demand": 0.08148083768227017,
+    "below_list": 0.3138947368421053,
+    "marked_down_below_base": 0.03969736842105263,
+    "share_of_days_sold_out": 0.2687368421052631,
+    "empty_last_30": 87,
+    "sku_episodes": 500,
+    "pay_at_true_rate": 200,
+    "share_of_their_days_dropped": 0.10055555555555555,
+    "do_not_pay_at_true_rate": 100,
+    "share_of_their_days_not_dropped": 0.01911111111111108,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.4892960893854748,
+      "highest_sku": 3.1988826815642457
+     },
+     "price_in_stock": {
+      "mean": 0.473340782122905,
+      "highest_sku": 3.0972067039106146
+     },
+     "base": {
+      "mean": 0.06726256983240222,
+      "highest_sku": 0.6530726256983239
+     }
+    },
+    "profit_per_episode": 24052.592178082192,
+    "profit_g_minus_a": {
+     "mean": 7012.836876712327,
+     "se": 133.33280079022714,
+     "seeds_above_0": 10
+    }
+   },
+   "0.693|a|short, 1 a day or more": {
+    "estimate_over_true": 1.0934876800421527,
+    "estimate_over_true_by_30_days": [
+     1.0521504754556454,
+     1.1179431491090435,
+     1.1154695989959849,
+     1.08875766335224,
+     1.0645825394466413,
+     1.0793381975371918
+    ],
+    "spoiled_over_received": 0.2416966696669667,
+    "lost_over_demand": 0.0600377879924424,
+    "below_list": 0.5607142857142858,
+    "marked_down_below_base": 0.5607142857142858,
+    "share_of_days_sold_out": 0.08120300751879699,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 5.403910614525139,
+      "highest_sku": 6.213966480446927
+     },
+     "price_in_stock": {
+      "mean": 5.354748603351955,
+      "highest_sku": 6.147486033519552
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 654.5821643835613,
+    "profit_g_minus_a": {
+     "mean": 4043.2693835616437,
+     "se": 56.338596989868144,
+     "seeds_above_0": 10
+    }
+   },
+   "0.693|g|short, 1 a day or more": {
+    "estimate_over_true": 0.879701805411227,
+    "estimate_over_true_by_30_days": [
+     0.9141682567806374,
+     0.8930745901454312,
+     0.8902055294916691,
+     0.870082277246222,
+     0.8665757568754773,
+     0.8794276823771144
+    ],
+    "spoiled_over_received": 0.08239434236794911,
+    "lost_over_demand": 0.15741739769511032,
+    "below_list": 0.32565789473684215,
+    "marked_down_below_base": 0.25432330827067673,
+    "share_of_days_sold_out": 0.21024436090225565,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.00015873015873015873,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 2.845251396648045,
+      "highest_sku": 3.2418994413407822
+     },
+     "price_in_stock": {
+      "mean": 2.7206703910614523,
+      "highest_sku": 3.108938547486033
+     },
+     "base": {
+      "mean": 0.14972067039106143,
+      "highest_sku": 0.7938547486033519
+     }
+    },
+    "profit_per_episode": 4697.851547945205,
+    "profit_g_minus_a": {
+     "mean": 4043.2693835616437,
+     "se": 56.338596989868144,
+     "seeds_above_0": 10
+    }
+   },
+   "0.693|a|short, under 1 a day": {
+    "estimate_over_true": 0.8892768653185804,
+    "estimate_over_true_by_30_days": [
+     1.0061177093422693,
+     0.933711674059143,
+     0.8916647279255864,
+     0.97636448277902,
+     0.8023995149644702,
+     0.8381894410234432
+    ],
+    "spoiled_over_received": 0.5620352250489237,
+    "lost_over_demand": 0.07066753642096107,
+    "below_list": 0.29917763157894733,
+    "marked_down_below_base": 0.29917763157894733,
+    "share_of_days_sold_out": 0.24580592105263155,
+    "empty_last_30": 20,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 10,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 70,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 3.220391061452514,
+      "highest_sku": 4.821787709497206
+     },
+     "price_in_stock": {
+      "mean": 3.2052374301675974,
+      "highest_sku": 4.810055865921788
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": -1095.8863424657518,
+    "profit_g_minus_a": {
+     "mean": 1017.9958356164367,
+     "se": 64.21810225660404,
+     "seeds_above_0": 10
+    }
+   },
+   "0.693|g|short, under 1 a day": {
+    "estimate_over_true": 0.8354536872654282,
+    "estimate_over_true_by_30_days": [
+     0.9776797127810314,
+     0.8971922500515671,
+     0.8561515525476043,
+     0.8324368783409286,
+     0.8004570507664741,
+     0.7838771624709702
+    ],
+    "spoiled_over_received": 0.24663865546218489,
+    "lost_over_demand": 0.7655731172798512,
+    "below_list": 0.9939144736842106,
+    "marked_down_below_base": 0.017023026315789475,
+    "share_of_days_sold_out": 0.8915296052631578,
+    "empty_last_30": 52,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 10,
+    "share_of_their_days_dropped": 0.45166666666666666,
+    "do_not_pay_at_true_rate": 70,
+    "share_of_their_days_not_dropped": 0.017698412698412658,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.26689944134078214,
+      "highest_sku": 1.7402234636871508
+     },
+     "price_in_stock": {
+      "mean": 0.2527234636871508,
+      "highest_sku": 1.654189944134078
+     },
+     "base": {
+      "mean": 0.09043296089385475,
+      "highest_sku": 0.5631284916201117
+     }
+    },
+    "profit_per_episode": -77.89050684931513,
+    "profit_g_minus_a": {
+     "mean": 1017.9958356164367,
+     "se": 64.21810225660404,
+     "seeds_above_0": 10
+    }
+   },
+   "0.693|a|medium, 1 a day or more": {
+    "estimate_over_true": 1.0304679053734165,
+    "estimate_over_true_by_30_days": [
+     1.0239320693522147,
+     1.07556281380821,
+     1.0344039812749726,
+     0.9968462264072459,
+     1.0119750004636547,
+     1.0309800718825666
+    ],
+    "spoiled_over_received": 0.08758842614754535,
+    "lost_over_demand": 0.011263132902000357,
+    "below_list": 0.12593984962406016,
+    "marked_down_below_base": 0.12593984962406016,
+    "share_of_days_sold_out": 0.01381578947368421,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.3078212290502793,
+      "highest_sku": 1.669832402234637
+     },
+     "price_in_stock": {
+      "mean": 1.3078212290502793,
+      "highest_sku": 1.669832402234637
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 6751.960273972601,
+    "profit_g_minus_a": {
+     "mean": 1399.7578904109596,
+     "se": 72.47714016569616,
+     "seeds_above_0": 10
+    }
+   },
+   "0.693|g|medium, 1 a day or more": {
+    "estimate_over_true": 0.969659202799502,
+    "estimate_over_true_by_30_days": [
+     1.0038303002025117,
+     1.01143387248048,
+     0.9802742933543538,
+     0.9380618594836828,
+     0.9533406772187574,
+     0.9625081843712316
+    ],
+    "spoiled_over_received": 0.002440069904705378,
+    "lost_over_demand": 0.06517327505463628,
+    "below_list": 0.002067669172932331,
+    "marked_down_below_base": 0.002067669172932331,
+    "share_of_days_sold_out": 0.08853383458646617,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.046368715083798875,
+      "highest_sku": 0.1094972067039106
+     },
+     "price_in_stock": {
+      "mean": 0.046368715083798875,
+      "highest_sku": 0.1094972067039106
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 8151.71816438356,
+    "profit_g_minus_a": {
+     "mean": 1399.7578904109596,
+     "se": 72.47714016569616,
+     "seeds_above_0": 10
+    }
+   },
+   "0.693|a|medium, under 1 a day": {
+    "estimate_over_true": 0.7864353010085365,
+    "estimate_over_true_by_30_days": [
+     0.9167596450301042,
+     0.8628221111212054,
+     0.8174010804335545,
+     0.786651186962967,
+     0.7508979959260167,
+     0.7138457947439807
+    ],
+    "spoiled_over_received": 0.20997140814867762,
+    "lost_over_demand": 0.07287720080231781,
+    "below_list": 0.06866776315789473,
+    "marked_down_below_base": 0.06866776315789473,
+    "share_of_days_sold_out": 0.2419407894736842,
+    "empty_last_30": 21,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 50,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.723463687150838,
+      "highest_sku": 0.9854748603351955
+     },
+     "price_in_stock": {
+      "mean": 0.7127094972067038,
+      "highest_sku": 0.9854748603351955
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 215.14147945205474,
+    "profit_g_minus_a": {
+     "mean": 148.4850684931505,
+     "se": 20.68193310837531,
+     "seeds_above_0": 10
+    }
+   },
+   "0.693|g|medium, under 1 a day": {
+    "estimate_over_true": 0.7275739151699201,
+    "estimate_over_true_by_30_days": [
+     0.928951728218579,
+     0.7612499524441194,
+     0.7698031891659656,
+     0.7479592401543032,
+     0.6932099096231998,
+     0.6621449868279795
+    ],
+    "spoiled_over_received": 0.06657483930211203,
+    "lost_over_demand": 0.26497005988023953,
+    "below_list": 0.63125,
+    "marked_down_below_base": 0.02039473684210526,
+    "share_of_days_sold_out": 0.44465460526315786,
+    "empty_last_30": 31,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 50,
+    "share_of_their_days_dropped": 0.16433333333333333,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 0.05203703703703699,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.45705307262569833,
+      "highest_sku": 1.0793296089385476
+     },
+     "price_in_stock": {
+      "mean": 0.4335893854748603,
+      "highest_sku": 1.012849162011173
+     },
+     "base": {
+      "mean": 0.2654329608938547,
+      "highest_sku": 0.6374301675977654
+     }
+    },
+    "profit_per_episode": 363.62654794520523,
+    "profit_g_minus_a": {
+     "mean": 148.4850684931505,
+     "se": 20.68193310837531,
+     "seeds_above_0": 10
+    }
+   },
+   "0.693|a|non-perishable": {
+    "estimate_over_true": 0.9845720067158622,
+    "estimate_over_true_by_30_days": [
+     0.9854147244546684,
+     1.0084591676787484,
+     0.9847357648207218,
+     0.9842013753646717,
+     0.9845692751134901,
+     0.9601241254945972
+    ],
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.002584201912309415,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "share_of_days_sold_out": 0.01684210526315789,
+    "empty_last_30": 3,
+    "sku_episodes": 200,
+    "pay_at_true_rate": 0,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "price_in_stock": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 11316.483424657536,
+    "profit_g_minus_a": {
+     "mean": 10.17513698630064,
+     "se": 7.175349932297654,
+     "seeds_above_0": 6
+    }
+   },
+   "0.693|g|non-perishable": {
+    "estimate_over_true": 1.0078724508476933,
+    "estimate_over_true_by_30_days": [
+     1.000761374842276,
+     1.0299302697457984,
+     1.0042952294018974,
+     1.0093937506819035,
+     1.0087479604824812,
+     0.9866182482495743
+    ],
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.0019123094151089672,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "share_of_days_sold_out": 0.0023355263157894737,
+    "empty_last_30": 0,
+    "sku_episodes": 200,
+    "pay_at_true_rate": 0,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "price_in_stock": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 11326.658561643835,
+    "profit_g_minus_a": {
+     "mean": 10.17513698630064,
+     "se": 7.175349932297654,
+     "seeds_above_0": 6
+    }
+   },
+   "0.693|a|short": {
+    "estimate_over_true": 0.9845752455229141,
+    "estimate_over_true_by_30_days": [
+     1.0275996668618448,
+     1.0196863624157642,
+     0.9961070010917731,
+     1.0288146337131892,
+     0.9247515930561498,
+     0.9507255273965264
+    ],
+    "spoiled_over_received": 0.27473259334006056,
+    "lost_over_demand": 0.060685107453555966,
+    "below_list": 0.4212280701754386,
+    "marked_down_below_base": 0.4212280701754386,
+    "share_of_days_sold_out": 0.16899122807017544,
+    "empty_last_30": 20,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 80,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 70,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 4.239366852886406,
+      "highest_sku": 6.213966480446927
+     },
+     "price_in_stock": {
+      "mean": 4.2083426443202985,
+      "highest_sku": 6.147486033519552
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": -441.3041780821903,
+    "profit_g_minus_a": {
+     "mean": 5061.265219178082,
+     "se": 72.50260803066655,
+     "seeds_above_0": 10
+    }
+   },
+   "0.693|g|short": {
+    "estimate_over_true": 0.856102809066801,
+    "estimate_over_true_by_30_days": [
+     0.9480410333141809,
+     0.8952706754287039,
+     0.872043408454835,
+     0.8500047311633989,
+     0.8313124469506757,
+     0.8284674050938381
+    ],
+    "spoiled_over_received": 0.08875191100413102,
+    "lost_over_demand": 0.22147453833240066,
+    "below_list": 0.6820614035087719,
+    "marked_down_below_base": 0.12776315789473686,
+    "share_of_days_sold_out": 0.5735964912280701,
+    "empty_last_30": 52,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 80,
+    "share_of_their_days_dropped": 0.05659722222222222,
+    "do_not_pay_at_true_rate": 70,
+    "share_of_their_days_not_dropped": 0.017698412698412658,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.4701303538175046,
+      "highest_sku": 3.2418994413407822
+     },
+     "price_in_stock": {
+      "mean": 1.4044320297951585,
+      "highest_sku": 3.108938547486033
+     },
+     "base": {
+      "mean": 0.11810055865921787,
+      "highest_sku": 0.7938547486033519
+     }
+    },
+    "profit_per_episode": 4619.961041095889,
+    "profit_g_minus_a": {
+     "mean": 5061.265219178082,
+     "se": 72.50260803066655,
+     "seeds_above_0": 10
+    }
+   },
+   "0.693|a|medium": {
+    "estimate_over_true": 0.9003171830454805,
+    "estimate_over_true_by_30_days": [
+     0.9667734430470892,
+     0.9621011057084741,
+     0.9186691008262161,
+     0.8847422053702968,
+     0.8727339313769141,
+     0.8618417907419873
+    ],
+    "spoiled_over_received": 0.09606435643564357,
+    "lost_over_demand": 0.015109565217391305,
+    "below_list": 0.09539473684210527,
+    "marked_down_below_base": 0.09539473684210527,
+    "share_of_days_sold_out": 0.13548245614035087,
+    "empty_last_30": 21,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 120,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.9961638733705771,
+      "highest_sku": 1.669832402234637
+     },
+     "price_in_stock": {
+      "mean": 0.9904283054003724,
+      "highest_sku": 1.669832402234637
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 6967.101753424657,
+    "profit_g_minus_a": {
+     "mean": 1548.2429589041099,
+     "se": 79.74715120727224,
+     "seeds_above_0": 10
+    }
+   },
+   "0.693|g|medium": {
+    "estimate_over_true": 0.8405470493970583,
+    "estimate_over_true_by_30_days": [
+     0.9638950618110802,
+     0.878002448461087,
+     0.8680230377872129,
+     0.8366737958413467,
+     0.8146042678344599,
+     0.8023144790148306
+    ],
+    "spoiled_over_received": 0.0067374250115366865,
+    "lost_over_demand": 0.08055731658117687,
+    "below_list": 0.3376315789473684,
+    "marked_down_below_base": 0.011842105263157893,
+    "share_of_days_sold_out": 0.27846491228070175,
+    "empty_last_30": 31,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 120,
+    "share_of_their_days_dropped": 0.06847222222222223,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 0.05203703703703699,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.26540037243947856,
+      "highest_sku": 1.0793296089385476
+     },
+     "price_in_stock": {
+      "mean": 0.2528864059590316,
+      "highest_sku": 1.012849162011173
+     },
+     "base": {
+      "mean": 0.14156424581005586,
+      "highest_sku": 0.6374301675977654
+     }
+    },
+    "profit_per_episode": 8515.344712328766,
+    "profit_g_minus_a": {
+     "mean": 1548.2429589041099,
+     "se": 79.74715120727224,
+     "seeds_above_0": 10
+    }
+   },
+   "0.693|a|all": {
+    "estimate_over_true": 0.9592965312568633,
+    "estimate_over_true_by_30_days": [
+     0.9924778227545475,
+     0.9979199075087705,
+     0.9683271365036844,
+     0.9677476018709144,
+     0.9330733673753153,
+     0.9278198456393929
+    ],
+    "spoiled_over_received": 0.11624847163893466,
+    "lost_over_demand": 0.0226539550488451,
+    "below_list": 0.15498684210526315,
+    "marked_down_below_base": 0.15498684210526315,
+    "share_of_days_sold_out": 0.09807894736842106,
+    "empty_last_30": 44,
+    "sku_episodes": 500,
+    "pay_at_true_rate": 200,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 100,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.5706592178770946,
+      "highest_sku": 6.213966480446927
+     },
+     "price_in_stock": {
+      "mean": 1.559631284916201,
+      "highest_sku": 6.147486033519552
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 17842.281,
+    "profit_g_minus_a": {
+     "mean": 6619.683315068492,
+     "se": 113.99956964532865,
+     "seeds_above_0": 10
+    }
+   },
+   "0.693|g|all": {
+    "estimate_over_true": 0.912143937878235,
+    "estimate_over_true_by_30_days": [
+     0.9738853784744885,
+     0.9439540450652568,
+     0.923738025633373,
+     0.9097610583741854,
+     0.8972741986285331,
+     0.8838818645324306
+    ],
+    "spoiled_over_received": 0.023810100814269097,
+    "lost_over_demand": 0.08422641979344214,
+    "below_list": 0.3059078947368421,
+    "marked_down_below_base": 0.04188157894736842,
+    "share_of_days_sold_out": 0.2565526315789474,
+    "empty_last_30": 83,
+    "sku_episodes": 500,
+    "pay_at_true_rate": 200,
+    "share_of_their_days_dropped": 0.06372222222222222,
+    "do_not_pay_at_true_rate": 100,
+    "share_of_their_days_not_dropped": 0.028000000000000025,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.520659217877095,
+      "highest_sku": 3.2418994413407822
+     },
+     "price_in_stock": {
+      "mean": 0.497195530726257,
+      "highest_sku": 3.108938547486033
+     },
+     "base": {
+      "mean": 0.07789944134078212,
+      "highest_sku": 0.7938547486033519
+     }
+    },
+    "profit_per_episode": 24461.96431506849,
+    "profit_g_minus_a": {
+     "mean": 6619.683315068492,
+     "se": 113.99956964532865,
+     "seeds_above_0": 10
+    }
+   },
+   "1|a|short, 1 a day or more": {
+    "estimate_over_true": 1.1928980112527021,
+    "estimate_over_true_by_30_days": [
+     1.0989032591212515,
+     1.2185862986978884,
+     1.2059169104144303,
+     1.1793363299650186,
+     1.1878401130473966,
+     1.1719060395222902
+    ],
+    "spoiled_over_received": 0.21457403866581687,
+    "lost_over_demand": 0.06878333821339003,
+    "below_list": 0.5549812030075187,
+    "marked_down_below_base": 0.5549812030075187,
+    "share_of_days_sold_out": 0.08609022556390976,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 5.418435754189944,
+      "highest_sku": 6.194413407821229
+     },
+     "price_in_stock": {
+      "mean": 5.347486033519552,
+      "highest_sku": 6.124022346368714
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 1499.594410958904,
+    "profit_g_minus_a": {
+     "mean": 3637.634493150685,
+     "se": 80.85475283849031,
+     "seeds_above_0": 10
+    }
+   },
+   "1|g|short, 1 a day or more": {
+    "estimate_over_true": 0.9207113651439901,
+    "estimate_over_true_by_30_days": [
+     0.9472209079951734,
+     0.9445145633513814,
+     0.9258109889049257,
+     0.9048704280156749,
+     0.910389050862035,
+     0.9174404536257047
+    ],
+    "spoiled_over_received": 0.06798245614035088,
+    "lost_over_demand": 0.16383827557460998,
+    "below_list": 0.28909774436090224,
+    "marked_down_below_base": 0.2390977443609023,
+    "share_of_days_sold_out": 0.2118421052631579,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 2.741899441340782,
+      "highest_sku": 3.1284916201117317
+     },
+     "price_in_stock": {
+      "mean": 2.585474860335195,
+      "highest_sku": 2.9642458100558655
+     },
+     "base": {
+      "mean": 0.12067039106145251,
+      "highest_sku": 0.6687150837988827
+     }
+    },
+    "profit_per_episode": 5137.228904109589,
+    "profit_g_minus_a": {
+     "mean": 3637.634493150685,
+     "se": 80.85475283849031,
+     "seeds_above_0": 10
+    }
+   },
+   "1|a|short, under 1 a day": {
+    "estimate_over_true": 0.9502976014350686,
+    "estimate_over_true_by_30_days": [
+     1.0366439712486128,
+     1.0052790465240014,
+     0.9485191422316035,
+     1.0423792674969112,
+     0.8571754958248604,
+     0.8934633064650412
+    ],
+    "spoiled_over_received": 0.5408829174664107,
+    "lost_over_demand": 0.06710044733631558,
+    "below_list": 0.30057565789473684,
+    "marked_down_below_base": 0.30057565789473684,
+    "share_of_days_sold_out": 0.24333881578947367,
+    "empty_last_30": 20,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 20,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 60,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 3.2301675977653628,
+      "highest_sku": 4.794413407821229
+     },
+     "price_in_stock": {
+      "mean": 3.2071927374301676,
+      "highest_sku": 4.743575418994413
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": -1046.3146164383543,
+    "profit_g_minus_a": {
+     "mean": 1017.3988904109572,
+     "se": 70.8616829766543,
+     "seeds_above_0": 10
+    }
+   },
+   "1|g|short, under 1 a day": {
+    "estimate_over_true": 0.8972196060367033,
+    "estimate_over_true_by_30_days": [
+     1.0016146880040822,
+     0.944960922264056,
+     0.9168872531840908,
+     0.902382692169833,
+     0.8715827015246005,
+     0.8447723905716827
+    ],
+    "spoiled_over_received": 0.18137847642079807,
+    "lost_over_demand": 0.720012560184216,
+    "below_list": 0.9862664473684211,
+    "marked_down_below_base": 0.03231907894736842,
+    "share_of_days_sold_out": 0.8482730263157894,
+    "empty_last_30": 48,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 20,
+    "share_of_their_days_dropped": 0.4697222222222222,
+    "do_not_pay_at_true_rate": 60,
+    "share_of_their_days_not_dropped": 0.005277777777777826,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.4360335195530726,
+      "highest_sku": 2.6865921787709497
+     },
+     "price_in_stock": {
+      "mean": 0.4145251396648045,
+      "highest_sku": 2.577094972067039
+     },
+     "base": {
+      "mean": 0.13442737430167598,
+      "highest_sku": 0.7743016759776536
+     }
+    },
+    "profit_per_episode": -28.91572602739732,
+    "profit_g_minus_a": {
+     "mean": 1017.3988904109572,
+     "se": 70.8616829766543,
+     "seeds_above_0": 10
+    }
+   },
+   "1|a|medium, 1 a day or more": {
+    "estimate_over_true": 1.0590172372646993,
+    "estimate_over_true_by_30_days": [
+     1.0302387113795888,
+     1.102818101493328,
+     1.0675809451696965,
+     1.02653419898748,
+     1.0383897111937768,
+     1.057848527441973
+    ],
+    "spoiled_over_received": 0.07920843776106934,
+    "lost_over_demand": 0.011749610749091748,
+    "below_list": 0.12556390977443613,
+    "marked_down_below_base": 0.12556390977443613,
+    "share_of_days_sold_out": 0.014191729323308267,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.307262569832402,
+      "highest_sku": 1.6972067039106145
+     },
+     "price_in_stock": {
+      "mean": 1.306703910614525,
+      "highest_sku": 1.6972067039106145
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 7024.701301369862,
+    "profit_g_minus_a": {
+     "mean": 1140.3977945205484,
+     "se": 74.43570749526509,
+     "seeds_above_0": 10
+    }
+   },
+   "1|g|medium, 1 a day or more": {
+    "estimate_over_true": 0.9695328622183336,
+    "estimate_over_true_by_30_days": [
+     1.0050094097808517,
+     1.0114481340370547,
+     0.979309108546106,
+     0.937983365173389,
+     0.9532652088843993,
+     0.9627995626777779
+    ],
+    "spoiled_over_received": 0.0020913611961927347,
+    "lost_over_demand": 0.06482549979727412,
+    "below_list": 0.002067669172932331,
+    "marked_down_below_base": 0.002067669172932331,
+    "share_of_days_sold_out": 0.08890977443609022,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.04692737430167598,
+      "highest_sku": 0.1094972067039106
+     },
+     "price_in_stock": {
+      "mean": 0.04692737430167598,
+      "highest_sku": 0.1094972067039106
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 8165.09909589041,
+    "profit_g_minus_a": {
+     "mean": 1140.3977945205484,
+     "se": 74.43570749526509,
+     "seeds_above_0": 10
+    }
+   },
+   "1|a|medium, under 1 a day": {
+    "estimate_over_true": 0.8028588482033594,
+    "estimate_over_true_by_30_days": [
+     0.9207019932486613,
+     0.8785646592500896,
+     0.8339279460107752,
+     0.7993427756892657,
+     0.7645640429505892,
+     0.7378025983665905
+    ],
+    "spoiled_over_received": 0.199644128113879,
+    "lost_over_demand": 0.06987951807228916,
+    "below_list": 0.06916118421052632,
+    "marked_down_below_base": 0.06916118421052632,
+    "share_of_days_sold_out": 0.24120065789473685,
+    "empty_last_30": 21,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 60,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 20,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.728840782122905,
+      "highest_sku": 0.9893854748603351
+     },
+     "price_in_stock": {
+      "mean": 0.7180865921787709,
+      "highest_sku": 0.9815642458100559
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 235.9699726027397,
+    "profit_g_minus_a": {
+     "mean": 155.24193150684914,
+     "se": 20.391042160664885,
+     "seeds_above_0": 10
+    }
+   },
+   "1|g|medium, under 1 a day": {
+    "estimate_over_true": 0.8026315638916742,
+    "estimate_over_true_by_30_days": [
+     0.9468913671442467,
+     0.8320794063331372,
+     0.8579075447334169,
+     0.8210687616772437,
+     0.7671218498448514,
+     0.7336694038719493
+    ],
+    "spoiled_over_received": 0.057692307692307696,
+    "lost_over_demand": 0.2920068027210884,
+    "below_list": 0.6017269736842106,
+    "marked_down_below_base": 0.022039473684210525,
+    "share_of_days_sold_out": 0.4050164473684211,
+    "empty_last_30": 27,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 60,
+    "share_of_their_days_dropped": 0.2349074074074074,
+    "do_not_pay_at_true_rate": 20,
+    "share_of_their_days_not_dropped": 0.03249999999999997,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.5235335195530726,
+      "highest_sku": 1.106703910614525
+     },
+     "price_in_stock": {
+      "mean": 0.4966480446927375,
+      "highest_sku": 1.036312849162011
+     },
+     "base": {
+      "mean": 0.3138268156424581,
+      "highest_sku": 0.8525139664804469
+     }
+    },
+    "profit_per_episode": 391.21190410958883,
+    "profit_g_minus_a": {
+     "mean": 155.24193150684914,
+     "se": 20.391042160664885,
+     "seeds_above_0": 10
+    }
+   },
+   "1|a|non-perishable": {
+    "estimate_over_true": 0.9845720067158622,
+    "estimate_over_true_by_30_days": [
+     0.9854147244546684,
+     1.0084591676787484,
+     0.9847357648207218,
+     0.9842013753646717,
+     0.9845692751134901,
+     0.9601241254945972
+    ],
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.002584201912309415,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "share_of_days_sold_out": 0.01684210526315789,
+    "empty_last_30": 3,
+    "sku_episodes": 200,
+    "pay_at_true_rate": 0,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "price_in_stock": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 11316.483424657536,
+    "profit_g_minus_a": {
+     "mean": 10.096369863013024,
+     "se": 7.151167980011845,
+     "seeds_above_0": 6
+    }
+   },
+   "1|g|non-perishable": {
+    "estimate_over_true": 1.0078850093584621,
+    "estimate_over_true_by_30_days": [
+     1.0007612332149514,
+     1.0299313260660221,
+     1.0043050946077843,
+     1.0094485262932946,
+     1.0087498729666253,
+     0.9866142765614855
+    ],
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.0019123094151089672,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "share_of_days_sold_out": 0.0023684210526315787,
+    "empty_last_30": 0,
+    "sku_episodes": 200,
+    "pay_at_true_rate": 0,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "price_in_stock": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 11326.579794520547,
+    "profit_g_minus_a": {
+     "mean": 10.096369863013024,
+     "se": 7.151167980011845,
+     "seeds_above_0": 6
+    }
+   },
+   "1|a|short": {
+    "estimate_over_true": 1.063511126016631,
+    "estimate_over_true_by_30_days": [
+     1.0656983055891778,
+     1.104822430871816,
+     1.068638100716922,
+     1.1062925633153615,
+     1.0114856505287106,
+     1.0234032485584248
+    ],
+    "spoiled_over_received": 0.24709257842387147,
+    "lost_over_demand": 0.06868418215145743,
+    "below_list": 0.41929824561403506,
+    "marked_down_below_base": 0.41929824561403506,
+    "share_of_days_sold_out": 0.1699561403508772,
+    "empty_last_30": 20,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 90,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 60,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 4.251359404096834,
+      "highest_sku": 6.194413407821229
+     },
+     "price_in_stock": {
+      "mean": 4.205996275605214,
+      "highest_sku": 6.124022346368714
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 453.2797945205496,
+    "profit_g_minus_a": {
+     "mean": 4655.033383561642,
+     "se": 90.60163348939108,
+     "seeds_above_0": 10
+    }
+   },
+   "1|g|short": {
+    "estimate_over_true": 0.908182426953437,
+    "estimate_over_true_by_30_days": [
+     0.9762309239999255,
+     0.9447526214381414,
+     0.921051663187147,
+     0.9035436355645593,
+     0.8896923312154028,
+     0.8786841533302268
+    ],
+    "spoiled_over_received": 0.07384764525611358,
+    "lost_over_demand": 0.23309005604066207,
+    "below_list": 0.660921052631579,
+    "marked_down_below_base": 0.1288157894736842,
+    "share_of_days_sold_out": 0.5512719298245614,
+    "empty_last_30": 48,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 90,
+    "share_of_their_days_dropped": 0.10438271604938272,
+    "do_not_pay_at_true_rate": 60,
+    "share_of_their_days_not_dropped": 0.005277777777777826,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.5121042830540037,
+      "highest_sku": 3.1284916201117317
+     },
+     "price_in_stock": {
+      "mean": 1.4276350093109866,
+      "highest_sku": 2.9642458100558655
+     },
+     "base": {
+      "mean": 0.12800744878957168,
+      "highest_sku": 0.7743016759776536
+     }
+    },
+    "profit_per_episode": 5108.313178082191,
+    "profit_g_minus_a": {
+     "mean": 4655.033383561642,
+     "se": 90.60163348939108,
+     "seeds_above_0": 10
+    }
+   },
+   "1|a|medium": {
+    "estimate_over_true": 0.9223994297653182,
+    "estimate_over_true_by_30_days": [
+     0.9718191283764279,
+     0.9832162656302675,
+     0.9429660122849388,
+     0.9053654398950987,
+     0.89234935479741,
+     0.8871573652684356
+    ],
+    "spoiled_over_received": 0.08743980152746023,
+    "lost_over_demand": 0.015339041512802824,
+    "below_list": 0.09548245614035088,
+    "marked_down_below_base": 0.09548245614035088,
+    "share_of_days_sold_out": 0.13526315789473686,
+    "empty_last_30": 21,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 130,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 20,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.9987709497206703,
+      "highest_sku": 1.6972067039106145
+     },
+     "price_in_stock": {
+      "mean": 0.9927746741154562,
+      "highest_sku": 1.6972067039106145
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 7260.671273972602,
+    "profit_g_minus_a": {
+     "mean": 1295.639726027397,
+     "se": 80.30322757983089,
+     "seeds_above_0": 10
+    }
+   },
+   "1|g|medium": {
+    "estimate_over_true": 0.8805188364441153,
+    "estimate_over_true_by_30_days": [
+     0.9740131203746618,
+     0.9157848125949647,
+     0.9145616078460044,
+     0.8756289099754446,
+     0.8539887507299735,
+     0.8405968113146688
+    ],
+    "spoiled_over_received": 0.005987565465069983,
+    "lost_over_demand": 0.08390709367768477,
+    "below_list": 0.3218859649122807,
+    "marked_down_below_base": 0.012719298245614035,
+    "share_of_days_sold_out": 0.2575,
+    "empty_last_30": 27,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 130,
+    "share_of_their_days_dropped": 0.10841880341880342,
+    "do_not_pay_at_true_rate": 20,
+    "share_of_their_days_not_dropped": 0.03249999999999997,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.3011173184357541,
+      "highest_sku": 1.106703910614525
+     },
+     "price_in_stock": {
+      "mean": 0.286778398510242,
+      "highest_sku": 1.036312849162011
+     },
+     "base": {
+      "mean": 0.16737430167597767,
+      "highest_sku": 0.8525139664804469
+     }
+    },
+    "profit_per_episode": 8556.310999999998,
+    "profit_g_minus_a": {
+     "mean": 1295.639726027397,
+     "se": 80.30322757983089,
+     "seeds_above_0": 10
+    }
+   },
+   "1|a|all": {
+    "estimate_over_true": 0.9896019694209297,
+    "estimate_over_true_by_30_days": [
+     1.0054211199715484,
+     1.029795276022124,
+     0.9973755398288461,
+     0.9971779511090066,
+     0.9649782116432319,
+     0.9572178343458964
+    ],
+    "spoiled_over_received": 0.10727464075046124,
+    "lost_over_demand": 0.026205903001228572,
+    "below_list": 0.15443421052631578,
+    "marked_down_below_base": 0.15443421052631578,
+    "share_of_days_sold_out": 0.09830263157894736,
+    "empty_last_30": 44,
+    "sku_episodes": 500,
+    "pay_at_true_rate": 220,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 80,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.5750391061452513,
+      "highest_sku": 6.194413407821229
+     },
+     "price_in_stock": {
+      "mean": 1.5596312849162006,
+      "highest_sku": 6.124022346368714
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 19030.434493150686,
+    "profit_g_minus_a": {
+     "mean": 5960.769479452052,
+     "se": 135.81964853326267,
+     "seeds_above_0": 10
+    }
+   },
+   "1|g|all": {
+    "estimate_over_true": 0.9397643827626505,
+    "estimate_over_true_by_30_days": [
+     0.9853777065983566,
+     0.9701337606363409,
+     0.9524060191530583,
+     0.9375311741793187,
+     0.9266042737702634,
+     0.9104300000180627
+    ],
+    "spoiled_over_received": 0.020425443536469443,
+    "lost_over_demand": 0.09124287551459902,
+    "below_list": 0.29484210526315785,
+    "marked_down_below_base": 0.042460526315789476,
+    "share_of_days_sold_out": 0.24357894736842103,
+    "empty_last_30": 75,
+    "sku_episodes": 500,
+    "pay_at_true_rate": 220,
+    "share_of_their_days_dropped": 0.10676767676767676,
+    "do_not_pay_at_true_rate": 80,
+    "share_of_their_days_not_dropped": 0.012083333333333335,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.5439664804469274,
+      "highest_sku": 3.1284916201117317
+     },
+     "price_in_stock": {
+      "mean": 0.5143240223463686,
+      "highest_sku": 2.9642458100558655
+     },
+     "base": {
+      "mean": 0.0886145251396648,
+      "highest_sku": 0.8525139664804469
+     }
+    },
+    "profit_per_episode": 24991.203972602736,
+    "profit_g_minus_a": {
+     "mean": 5960.769479452052,
+     "se": 135.81964853326267,
+     "seeds_above_0": 10
+    }
+   },
+   "1.442|a|short, 1 a day or more": {
+    "estimate_over_true": 1.3518668325884189,
+    "estimate_over_true_by_30_days": [
+     1.139791985307678,
+     1.3238744395007593,
+     1.3723001691595755,
+     1.3621140736035073,
+     1.3489222717137588,
+     1.3567188060036095
+    ],
+    "spoiled_over_received": 0.18574782090011738,
+    "lost_over_demand": 0.0812989405803777,
+    "below_list": 0.5467105263157894,
+    "marked_down_below_base": 0.5467105263157894,
+    "share_of_days_sold_out": 0.08975563909774438,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 5.3798882681564235,
+      "highest_sku": 5.9715083798882675
+     },
+     "price_in_stock": {
+      "mean": 5.274860335195529,
+      "highest_sku": 5.82290502793296
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 2532.2142602739723,
+    "profit_g_minus_a": {
+     "mean": 3121.0533835616434,
+     "se": 72.54721617473427,
+     "seeds_above_0": 10
+    }
+   },
+   "1.442|g|short, 1 a day or more": {
+    "estimate_over_true": 0.9724731991194316,
+    "estimate_over_true_by_30_days": [
+     0.9818621002355477,
+     0.9850988400177605,
+     0.978086833258713,
+     0.9544426288097152,
+     0.9629442916472547,
+     0.9815332525318301
+    ],
+    "spoiled_over_received": 0.051714258428039346,
+    "lost_over_demand": 0.18151541533656704,
+    "below_list": 0.2519736842105263,
+    "marked_down_below_base": 0.2292293233082707,
+    "share_of_days_sold_out": 0.22396616541353384,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 2.684357541899441,
+      "highest_sku": 3.194972067039106
+     },
+     "price_in_stock": {
+      "mean": 2.471508379888268,
+      "highest_sku": 2.909497206703911
+     },
+     "base": {
+      "mean": 0.09553072625698324,
+      "highest_sku": 0.5670391061452513
+     }
+    },
+    "profit_per_episode": 5653.267643835617,
+    "profit_g_minus_a": {
+     "mean": 3121.0533835616434,
+     "se": 72.54721617473427,
+     "seeds_above_0": 10
+    }
+   },
+   "1.442|a|short, under 1 a day": {
+    "estimate_over_true": 1.1059772599369102,
+    "estimate_over_true_by_30_days": [
+     1.1175859816732145,
+     1.1736393322607024,
+     1.1162956824868826,
+     1.2506145574537901,
+     0.9926368909594459,
+     0.9918353313654086
+    ],
+    "spoiled_over_received": 0.5091287057122198,
+    "lost_over_demand": 0.05736965542125203,
+    "below_list": 0.309375,
+    "marked_down_below_base": 0.309375,
+    "share_of_days_sold_out": 0.21825657894736844,
+    "empty_last_30": 19,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 30,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 50,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 3.3030027932960895,
+      "highest_sku": 4.65754189944134
+     },
+     "price_in_stock": {
+      "mean": 3.2770949720670384,
+      "highest_sku": 4.583240223463687
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": -1002.0755753424644,
+    "profit_g_minus_a": {
+     "mean": 1092.9038082191769,
+     "se": 66.34167278996054,
+     "seeds_above_0": 10
+    }
+   },
+   "1.442|g|short, under 1 a day": {
+    "estimate_over_true": 1.0601817885461848,
+    "estimate_over_true_by_30_days": [
+     1.0666559606014385,
+     1.0683279274871746,
+     1.0716187604123397,
+     1.0701289633886355,
+     1.056444987221965,
+     1.033267114865717
+    ],
+    "spoiled_over_received": 0.11442006269592477,
+    "lost_over_demand": 0.6435469710272168,
+    "below_list": 0.9624177631578947,
+    "marked_down_below_base": 0.059128289473684204,
+    "share_of_days_sold_out": 0.7592927631578947,
+    "empty_last_30": 40,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 30,
+    "share_of_their_days_dropped": 0.3787037037037037,
+    "do_not_pay_at_true_rate": 50,
+    "share_of_their_days_not_dropped": 0.010222222222222244,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.7395949720670391,
+      "highest_sku": 3.0932960893854746
+     },
+     "price_in_stock": {
+      "mean": 0.6868016759776535,
+      "highest_sku": 2.882122905027933
+     },
+     "base": {
+      "mean": 0.2297486033519553,
+      "highest_sku": 0.8681564245810055
+     }
+    },
+    "profit_per_episode": 90.82823287671228,
+    "profit_g_minus_a": {
+     "mean": 1092.9038082191769,
+     "se": 66.34167278996054,
+     "seeds_above_0": 10
+    }
+   },
+   "1.442|a|medium, 1 a day or more": {
+    "estimate_over_true": 1.1088461099198494,
+    "estimate_over_true_by_30_days": [
+     1.0406115768498103,
+     1.1468118110340415,
+     1.1281218777387811,
+     1.0857068365034275,
+     1.0831898436372722,
+     1.0997709651111942
+    ],
+    "spoiled_over_received": 0.06569029190064249,
+    "lost_over_demand": 0.010381956874948365,
+    "below_list": 0.125281954887218,
+    "marked_down_below_base": 0.125281954887218,
+    "share_of_days_sold_out": 0.012406015037593985,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.3022346368715085,
+      "highest_sku": 1.6307262569832401
+     },
+     "price_in_stock": {
+      "mean": 1.3,
+      "highest_sku": 1.6229050279329609
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 7503.630493150685,
+    "profit_g_minus_a": {
+     "mean": 672.3285890410959,
+     "se": 74.91040798324049,
+     "seeds_above_0": 10
+    }
+   },
+   "1.442|g|medium, 1 a day or more": {
+    "estimate_over_true": 0.9701931826016459,
+    "estimate_over_true_by_30_days": [
+     1.0060975766104094,
+     1.0136738900269018,
+     0.9789626948491029,
+     0.9387579039403706,
+     0.9537962126332034,
+     0.9628960024114915
+    ],
+    "spoiled_over_received": 0.0013999604717043284,
+    "lost_over_demand": 0.06617589840163106,
+    "below_list": 0.0018796992481203006,
+    "marked_down_below_base": 0.0018796992481203006,
+    "share_of_days_sold_out": 0.08890977443609022,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.04469273743016759,
+      "highest_sku": 0.10167597765363129
+     },
+     "price_in_stock": {
+      "mean": 0.04413407821229049,
+      "highest_sku": 0.09776536312849161
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 8175.959082191781,
+    "profit_g_minus_a": {
+     "mean": 672.3285890410959,
+     "se": 74.91040798324049,
+     "seeds_above_0": 10
+    }
+   },
+   "1.442|a|medium, under 1 a day": {
+    "estimate_over_true": 0.8470633926895914,
+    "estimate_over_true_by_30_days": [
+     0.9284683820210168,
+     0.9160731180931192,
+     0.8787468183510054,
+     0.8497958943692492,
+     0.8121420237384978,
+     0.7800870124948168
+    ],
+    "spoiled_over_received": 0.19117647058823528,
+    "lost_over_demand": 0.06411889596602972,
+    "below_list": 0.0716282894736842,
+    "marked_down_below_base": 0.0716282894736842,
+    "share_of_days_sold_out": 0.2254934210526316,
+    "empty_last_30": 20,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 10,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.7518156424581005,
+      "highest_sku": 1.0402234636871508
+     },
+     "price_in_stock": {
+      "mean": 0.740572625698324,
+      "highest_sku": 1.0402234636871508
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 250.8819041095889,
+    "profit_g_minus_a": {
+     "mean": 178.4404520547944,
+     "se": 21.869317245265535,
+     "seeds_above_0": 10
+    }
+   },
+   "1.442|g|medium, under 1 a day": {
+    "estimate_over_true": 0.9145863727414664,
+    "estimate_over_true_by_30_days": [
+     0.9732706542342626,
+     0.9062753798932899,
+     0.9456833826543173,
+     0.9758391745940683,
+     0.8877282709638161,
+     0.8597961705662792
+    ],
+    "spoiled_over_received": 0.04634946677604594,
+    "lost_over_demand": 0.3322888689943301,
+    "below_list": 0.5610197368421053,
+    "marked_down_below_base": 0.025164473684210525,
+    "share_of_days_sold_out": 0.3499177631578947,
+    "empty_last_30": 20,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.2919047619047619,
+    "do_not_pay_at_true_rate": 10,
+    "share_of_their_days_not_dropped": 0.12722222222222224,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.583659217877095,
+      "highest_sku": 1.4391061452513965
+     },
+     "price_in_stock": {
+      "mean": 0.5587290502793296,
+      "highest_sku": 1.3726256983240224
+     },
+     "base": {
+      "mean": 0.35488826815642455,
+      "highest_sku": 1.0910614525139664
+     }
+    },
+    "profit_per_episode": 429.3223561643834,
+    "profit_g_minus_a": {
+     "mean": 178.4404520547944,
+     "se": 21.869317245265535,
+     "seeds_above_0": 10
+    }
+   },
+   "1.442|a|non-perishable": {
+    "estimate_over_true": 0.9845720067158622,
+    "estimate_over_true_by_30_days": [
+     0.9854147244546684,
+     1.0084591676787484,
+     0.9847357648207218,
+     0.9842013753646717,
+     0.9845692751134901,
+     0.9601241254945972
+    ],
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.002584201912309415,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "share_of_days_sold_out": 0.01684210526315789,
+    "empty_last_30": 3,
+    "sku_episodes": 200,
+    "pay_at_true_rate": 0,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "price_in_stock": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 11316.483424657536,
+    "profit_g_minus_a": {
+     "mean": 10.273356164382676,
+     "se": 7.084961603461138,
+     "seeds_above_0": 6
+    }
+   },
+   "1.442|g|non-perishable": {
+    "estimate_over_true": 1.0078567920525734,
+    "estimate_over_true_by_30_days": [
+     1.0007616544893705,
+     1.0299338224470562,
+     1.004299773689315,
+     1.0093990900438232,
+     1.008637335767549,
+     0.9866360375225518
+    ],
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.0018778533896115083,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "share_of_days_sold_out": 0.0023684210526315787,
+    "empty_last_30": 0,
+    "sku_episodes": 200,
+    "pay_at_true_rate": 0,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "price_in_stock": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 11326.756780821917,
+    "profit_g_minus_a": {
+     "mean": 10.273356164382676,
+     "se": 7.084961603461138,
+     "seeds_above_0": 6
+    }
+   },
+   "1.442|a|short": {
+    "estimate_over_true": 1.220725727174281,
+    "estimate_over_true_by_30_days": [
+     1.1279487833692972,
+     1.2437490489727285,
+     1.2357644429341395,
+     1.3026476649903245,
+     1.158903401978126,
+     1.1621142861965683
+    ],
+    "spoiled_over_received": 0.21685825087386745,
+    "lost_over_demand": 0.07992762987852157,
+    "below_list": 0.4201315789473684,
+    "marked_down_below_base": 0.4201315789473684,
+    "share_of_days_sold_out": 0.15828947368421054,
+    "empty_last_30": 19,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 100,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 50,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 4.2722160148975785,
+      "highest_sku": 5.9715083798882675
+     },
+     "price_in_stock": {
+      "mean": 4.209385474860335,
+      "highest_sku": 5.82290502793296
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 1530.1386849315084,
+    "profit_g_minus_a": {
+     "mean": 4213.957191780821,
+     "se": 78.78895806657843,
+     "seeds_above_0": 10
+    }
+   },
+   "1.442|g|short": {
+    "estimate_over_true": 1.0192511134803668,
+    "estimate_over_true_by_30_days": [
+     1.0270854924306898,
+     1.0294876866681142,
+     1.0279705277406477,
+     1.0161420072518061,
+     1.0128113292871002,
+     1.0091246457765704
+    ],
+    "spoiled_over_received": 0.056425732371558956,
+    "lost_over_demand": 0.24970550817509307,
+    "below_list": 0.6308771929824563,
+    "marked_down_below_base": 0.13850877192982455,
+    "share_of_days_sold_out": 0.5094736842105263,
+    "empty_last_30": 40,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 100,
+    "share_of_their_days_dropped": 0.11361111111111111,
+    "do_not_pay_at_true_rate": 50,
+    "share_of_their_days_not_dropped": 0.010222222222222244,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.6471508379888269,
+      "highest_sku": 3.194972067039106
+     },
+     "price_in_stock": {
+      "mean": 1.5196648044692735,
+      "highest_sku": 2.909497206703911
+     },
+     "base": {
+      "mean": 0.16711359404096834,
+      "highest_sku": 0.8681564245810055
+     }
+    },
+    "profit_per_episode": 5744.095876712328,
+    "profit_g_minus_a": {
+     "mean": 4213.957191780821,
+     "se": 78.78895806657843,
+     "seeds_above_0": 10
+    }
+   },
+   "1.442|a|medium": {
+    "estimate_over_true": 0.9692286607303784,
+    "estimate_over_true_by_30_days": [
+     0.980801872941121,
+     1.0237511747988826,
+     0.9951218460653005,
+     0.9598876673651993,
+     0.9386310063579261,
+     0.9292728570491262
+    ],
+    "spoiled_over_received": 0.07423863850650575,
+    "lost_over_demand": 0.013654701562015103,
+    "below_list": 0.09666666666666666,
+    "marked_down_below_base": 0.09666666666666666,
+    "share_of_days_sold_out": 0.12605263157894736,
+    "empty_last_30": 20,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 140,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 10,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.008677839851024,
+      "highest_sku": 1.6307262569832401
+     },
+     "price_in_stock": {
+      "mean": 1.0016387337057728,
+      "highest_sku": 1.6229050279329609
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 7754.512397260274,
+    "profit_g_minus_a": {
+     "mean": 850.7690410958901,
+     "se": 71.37996125900293,
+     "seeds_above_0": 10
+    }
+   },
+   "1.442|g|medium": {
+    "estimate_over_true": 0.9405362173428834,
+    "estimate_over_true_by_30_days": [
+     0.9885898846764638,
+     0.9563946846223083,
+     0.9612137283452169,
+     0.9585345816223425,
+     0.9185599770761964,
+     0.9079094254273783
+    ],
+    "spoiled_over_received": 0.004741431881936821,
+    "lost_over_demand": 0.0913113945458389,
+    "below_list": 0.3000877192982456,
+    "marked_down_below_base": 0.014298245614035086,
+    "share_of_days_sold_out": 0.22811403508771927,
+    "empty_last_30": 20,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 140,
+    "share_of_their_days_dropped": 0.14595238095238094,
+    "do_not_pay_at_true_rate": 10,
+    "share_of_their_days_not_dropped": 0.12722222222222224,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.3321415270018621,
+      "highest_sku": 1.4391061452513965
+     },
+     "price_in_stock": {
+      "mean": 0.31858472998137793,
+      "highest_sku": 1.3726256983240224
+     },
+     "base": {
+      "mean": 0.18927374301675975,
+      "highest_sku": 1.0910614525139664
+     }
+    },
+    "profit_per_episode": 8605.281438356164,
+    "profit_g_minus_a": {
+     "mean": 850.7690410958901,
+     "se": 71.37996125900293,
+     "seeds_above_0": 10
+    }
+   },
+   "1.442|a|all": {
+    "estimate_over_true": 1.0508151190577428,
+    "estimate_over_true_by_30_days": [
+     1.026791086674992,
+     1.0836337342029823,
+     1.06316019262812,
+     1.072441149852526,
+     1.023088032546212,
+     1.0114657931715472
+    ],
+    "spoiled_over_received": 0.09733898357897361,
+    "lost_over_demand": 0.03131817570851039,
+    "below_list": 0.15503947368421053,
+    "marked_down_below_base": 0.15503947368421053,
+    "share_of_days_sold_out": 0.09203947368421052,
+    "empty_last_30": 42,
+    "sku_episodes": 500,
+    "pay_at_true_rate": 240,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 60,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.584268156424581,
+      "highest_sku": 5.9715083798882675
+     },
+     "price_in_stock": {
+      "mean": 1.563307262569832,
+      "highest_sku": 5.82290502793296
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 20601.134506849317,
+    "profit_g_minus_a": {
+     "mean": 5074.999589041094,
+     "se": 73.67952349547814,
+     "seeds_above_0": 10
+    }
+   },
+   "1.442|g|all": {
+    "estimate_over_true": 0.9910789160680044,
+    "estimate_over_true_by_30_days": [
+     1.0050072749278944,
+     1.007738240365949,
+     0.9984751863014846,
+     0.9961626126797738,
+     0.9828663262160086,
+     0.9697646363702055
+    ],
+    "spoiled_over_received": 0.01627485017240973,
+    "lost_over_demand": 0.10257890614370241,
+    "below_list": 0.27928947368421053,
+    "marked_down_below_base": 0.04584210526315789,
+    "share_of_days_sold_out": 0.22222368421052632,
+    "empty_last_30": 60,
+    "sku_episodes": 500,
+    "pay_at_true_rate": 240,
+    "share_of_their_days_dropped": 0.13247685185185185,
+    "do_not_pay_at_true_rate": 60,
+    "share_of_their_days_not_dropped": 0.029722222222222205,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.5937877094972067,
+      "highest_sku": 3.194972067039106
+     },
+     "price_in_stock": {
+      "mean": 0.5514748603351955,
+      "highest_sku": 2.909497206703911
+     },
+     "base": {
+      "mean": 0.10691620111731844,
+      "highest_sku": 1.0910614525139664
+     }
+    },
+    "profit_per_episode": 25676.13409589041,
+    "profit_g_minus_a": {
+     "mean": 5074.999589041094,
+     "se": 73.67952349547814,
+     "seeds_above_0": 10
+    }
+   },
+   "2.080|a|short, 1 a day or more": {
+    "estimate_over_true": 1.6057623285145346,
+    "estimate_over_true_by_30_days": [
+     1.186600153729081,
+     1.4961048736595484,
+     1.5862251769079416,
+     1.6229822201104147,
+     1.6792804823707936,
+     1.6573982398565033
+    ],
+    "spoiled_over_received": 0.1474613281770903,
+    "lost_over_demand": 0.11644146899963292,
+    "below_list": 0.5379699248120301,
+    "marked_down_below_base": 0.5379699248120301,
+    "share_of_days_sold_out": 0.1079887218045113,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 5.356983240223463,
+      "highest_sku": 5.9949720670391065
+     },
+     "price_in_stock": {
+      "mean": 5.175977653631285,
+      "highest_sku": 5.729050279329608
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 4235.711465753425,
+    "profit_g_minus_a": {
+     "mean": 2004.2408767123293,
+     "se": 116.99529564055868,
+     "seeds_above_0": 10
+    }
+   },
+   "2.080|g|short, 1 a day or more": {
+    "estimate_over_true": 1.0361806214343894,
+    "estimate_over_true_by_30_days": [
+     1.0312048964523415,
+     1.05111277804736,
+     1.043086041962648,
+     1.019141990189081,
+     1.0278642166862866,
+     1.038227286844399
+    ],
+    "spoiled_over_received": 0.03427708454098911,
+    "lost_over_demand": 0.23437956204379562,
+    "below_list": 0.22537593984962406,
+    "marked_down_below_base": 0.21785714285714286,
+    "share_of_days_sold_out": 0.2459586466165414,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 2.5960893854748606,
+      "highest_sku": 3.0385474860335195
+     },
+     "price_in_stock": {
+      "mean": 2.2966480446927373,
+      "highest_sku": 2.6631284916201112
+     },
+     "base": {
+      "mean": 0.05027932960893854,
+      "highest_sku": 0.32849162011173183
+     }
+    },
+    "profit_per_episode": 6239.952342465755,
+    "profit_g_minus_a": {
+     "mean": 2004.2408767123293,
+     "se": 116.99529564055868,
+     "seeds_above_0": 10
+    }
+   },
+   "2.080|a|short, under 1 a day": {
+    "estimate_over_true": 1.384267854892202,
+    "estimate_over_true_by_30_days": [
+     1.227205305551232,
+     1.3538228560709433,
+     1.365021333916348,
+     1.5683018098664385,
+     1.3205953292133685,
+     1.3144659286381057
+    ],
+    "spoiled_over_received": 0.447272122421823,
+    "lost_over_demand": 0.059782608695652176,
+    "below_list": 0.31957236842105263,
+    "marked_down_below_base": 0.31957236842105263,
+    "share_of_days_sold_out": 0.19029605263157895,
+    "empty_last_30": 16,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 50,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 3.3846368715083797,
+      "highest_sku": 4.54022346368715
+     },
+     "price_in_stock": {
+      "mean": 3.3460195530726256,
+      "highest_sku": 4.42290502793296
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": -858.9510273972592,
+    "profit_g_minus_a": {
+     "mean": 1113.5014520547932,
+     "se": 47.38600978811004,
+     "seeds_above_0": 10
+    }
+   },
+   "2.080|g|short, under 1 a day": {
+    "estimate_over_true": 1.2939967539694373,
+    "estimate_over_true_by_30_days": [
+     1.161204147483401,
+     1.223706522424917,
+     1.2833399218330614,
+     1.3206130401573044,
+     1.322081493614,
+     1.3255453533288277
+    ],
+    "spoiled_over_received": 0.06866705135603,
+    "lost_over_demand": 0.6335235460257075,
+    "below_list": 0.9287006578947368,
+    "marked_down_below_base": 0.0834703947368421,
+    "share_of_days_sold_out": 0.6691611842105263,
+    "empty_last_30": 35,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 50,
+    "share_of_their_days_dropped": 0.4348888888888889,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 0.0038888888888889417,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.0837290502793295,
+      "highest_sku": 3.073743016759776
+     },
+     "price_in_stock": {
+      "mean": 0.9937849162011173,
+      "highest_sku": 2.7960893854748603
+     },
+     "base": {
+      "mean": 0.3485335195530726,
+      "highest_sku": 0.9189944134078212
+     }
+    },
+    "profit_per_episode": 254.55042465753422,
+    "profit_g_minus_a": {
+     "mean": 1113.5014520547932,
+     "se": 47.38600978811004,
+     "seeds_above_0": 10
+    }
+   },
+   "2.080|a|medium, 1 a day or more": {
+    "estimate_over_true": 1.1976152367128376,
+    "estimate_over_true_by_30_days": [
+     1.0547066250443613,
+     1.201340464814989,
+     1.216172421640527,
+     1.1814350108929823,
+     1.187188784647693,
+     1.2050455677806988
+    ],
+    "spoiled_over_received": 0.04942577326851265,
+    "lost_over_demand": 0.01231322634200332,
+    "below_list": 0.13317669172932334,
+    "marked_down_below_base": 0.13317669172932334,
+    "share_of_days_sold_out": 0.01137218045112782,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.377653631284916,
+      "highest_sku": 1.8536312849162009
+     },
+     "price_in_stock": {
+      "mean": 1.3709497206703907,
+      "highest_sku": 1.8301675977653629
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 8213.115493150684,
+    "profit_g_minus_a": {
+     "mean": -12.83306849315004,
+     "se": 67.38974693109094,
+     "seeds_above_0": 3
+    }
+   },
+   "2.080|g|medium, 1 a day or more": {
+    "estimate_over_true": 0.9718821384989492,
+    "estimate_over_true_by_30_days": [
+     1.0084300235470265,
+     1.0182413298603619,
+     0.9790849656344213,
+     0.9379754240055042,
+     0.9561585375497325,
+     0.9648519984374817
+    ],
+    "spoiled_over_received": 0.0006745861989535687,
+    "lost_over_demand": 0.066745330621497,
+    "below_list": 0.0017857142857142857,
+    "marked_down_below_base": 0.0017857142857142857,
+    "share_of_days_sold_out": 0.08928571428571429,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.04189944134078212,
+      "highest_sku": 0.09385474860335194
+     },
+     "price_in_stock": {
+      "mean": 0.03910614525139665,
+      "highest_sku": 0.08603351955307263
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 8200.282424657533,
+    "profit_g_minus_a": {
+     "mean": -12.83306849315004,
+     "se": 67.38974693109094,
+     "seeds_above_0": 3
+    }
+   },
+   "2.080|a|medium, under 1 a day": {
+    "estimate_over_true": 0.902480820787142,
+    "estimate_over_true_by_30_days": [
+     0.9501968941212325,
+     0.9847427899197708,
+     0.9381665272554802,
+     0.9059134117114563,
+     0.8508397660517046,
+     0.8338013769441679
+    ],
+    "spoiled_over_received": 0.162212449255751,
+    "lost_over_demand": 0.058787878787878785,
+    "below_list": 0.07014802631578947,
+    "marked_down_below_base": 0.07014802631578947,
+    "share_of_days_sold_out": 0.2185032894736842,
+    "empty_last_30": 19,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 80,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.740572625698324,
+      "highest_sku": 0.9776536312849161
+     },
+     "price_in_stock": {
+      "mean": 0.7293296089385475,
+      "highest_sku": 0.9737430167597764
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 309.88579452054785,
+    "profit_g_minus_a": {
+     "mean": 171.8485342465752,
+     "se": 17.290504888264923,
+     "seeds_above_0": 10
+    }
+   },
+   "2.080|g|medium, under 1 a day": {
+    "estimate_over_true": 1.0678222209504915,
+    "estimate_over_true_by_30_days": [
+     1.0414496272555374,
+     1.0535391595318635,
+     1.0783995199558505,
+     1.120253689954391,
+     1.0496148758644561,
+     1.0420353945556653
+    ],
+    "spoiled_over_received": 0.03424657534246575,
+    "lost_over_demand": 0.4013955196474477,
+    "below_list": 0.5037006578947368,
+    "marked_down_below_base": 0.029276315789473685,
+    "share_of_days_sold_out": 0.28980263157894737,
+    "empty_last_30": 16,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 80,
+    "share_of_their_days_dropped": 0.2920138888888889,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.6863128491620112,
+      "highest_sku": 1.4821229050279328
+     },
+     "price_in_stock": {
+      "mean": 0.6472067039106145,
+      "highest_sku": 1.3960893854748604
+     },
+     "base": {
+      "mean": 0.42479050279329605,
+      "highest_sku": 1.0675977653631286
+     }
+    },
+    "profit_per_episode": 481.734328767123,
+    "profit_g_minus_a": {
+     "mean": 171.8485342465752,
+     "se": 17.290504888264923,
+     "seeds_above_0": 10
+    }
+   },
+   "2.080|a|non-perishable": {
+    "estimate_over_true": 0.9845720067158622,
+    "estimate_over_true_by_30_days": [
+     0.9854147244546684,
+     1.0084591676787484,
+     0.9847357648207218,
+     0.9842013753646717,
+     0.9845692751134901,
+     0.9601241254945972
+    ],
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.002584201912309415,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "share_of_days_sold_out": 0.01684210526315789,
+    "empty_last_30": 3,
+    "sku_episodes": 200,
+    "pay_at_true_rate": 0,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "price_in_stock": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 11316.483424657536,
+    "profit_g_minus_a": {
+     "mean": 9.432739726026739,
+     "se": 7.250592062354952,
+     "seeds_above_0": 5
+    }
+   },
+   "2.080|g|non-perishable": {
+    "estimate_over_true": 1.007872138269167,
+    "estimate_over_true_by_30_days": [
+     1.000761897197168,
+     1.0299316194504953,
+     1.004183906610609,
+     1.0094278438485056,
+     1.008700913978585,
+     0.9867394832610717
+    ],
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.001981221466103885,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "share_of_days_sold_out": 0.0024013157894736837,
+    "empty_last_30": 0,
+    "sku_episodes": 200,
+    "pay_at_true_rate": 0,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "price_in_stock": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 11325.916164383561,
+    "profit_g_minus_a": {
+     "mean": 9.432739726026739,
+     "se": 7.250592062354952,
+     "seeds_above_0": 5
+    }
+   },
+   "2.080|a|short": {
+    "estimate_over_true": 1.4876319425826237,
+    "estimate_over_true_by_30_days": [
+     1.2082562347008947,
+     1.4202211309456252,
+     1.4682497939790922,
+     1.5938193346469611,
+     1.4879817340201669,
+     1.474501007206691
+    ],
+    "spoiled_over_received": 0.1747697109266105,
+    "lost_over_demand": 0.11325953178361077,
+    "below_list": 0.4214912280701754,
+    "marked_down_below_base": 0.4214912280701754,
+    "share_of_days_sold_out": 0.15188596491228068,
+    "empty_last_30": 16,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 120,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 4.305065176908752,
+      "highest_sku": 5.9949720670391065
+     },
+     "price_in_stock": {
+      "mean": 4.2,
+      "highest_sku": 5.729050279329608
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 3376.760438356165,
+    "profit_g_minus_a": {
+     "mean": 3117.7423287671227,
+     "se": 109.4593540576057,
+     "seeds_above_0": 10
+    }
+   },
+   "2.080|g|short": {
+    "estimate_over_true": 1.173682558786415,
+    "estimate_over_true_by_30_days": [
+     1.100537830335574,
+     1.1431627750487234,
+     1.1712214445602023,
+     1.1799265501721328,
+     1.1847800977143996,
+     1.1914635889694274
+    ],
+    "spoiled_over_received": 0.037565874789614546,
+    "lost_over_demand": 0.3039407728857146,
+    "below_list": 0.6004824561403509,
+    "marked_down_below_base": 0.1461842105263158,
+    "share_of_days_sold_out": 0.4716666666666667,
+    "empty_last_30": 35,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 120,
+    "share_of_their_days_dropped": 0.1812037037037037,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 0.0038888888888889417,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.7894972067039103,
+      "highest_sku": 3.073743016759776
+     },
+     "price_in_stock": {
+      "mean": 1.6017877094972064,
+      "highest_sku": 2.7960893854748603
+     },
+     "base": {
+      "mean": 0.20934823091247673,
+      "highest_sku": 0.9189944134078212
+     }
+    },
+    "profit_per_episode": 6494.502767123287,
+    "profit_g_minus_a": {
+     "mean": 3117.7423287671227,
+     "se": 109.4593540576057,
+     "seeds_above_0": 10
+    }
+   },
+   "2.080|a|medium": {
+    "estimate_over_true": 1.0402102148858001,
+    "estimate_over_true_by_30_days": [
+     0.9989681018853596,
+     1.0858217048708725,
+     1.067902611301835,
+     1.0344901579961685,
+     1.007802641396499,
+     1.0070486660012157
+    ],
+    "spoiled_over_received": 0.05674755682442077,
+    "lost_over_demand": 0.015037059840394043,
+    "below_list": 0.09956140350877195,
+    "marked_down_below_base": 0.09956140350877195,
+    "share_of_days_sold_out": 0.1218421052631579,
+    "empty_last_30": 19,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 150,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.037877094972067,
+      "highest_sku": 1.8536312849162009
+     },
+     "price_in_stock": {
+      "mean": 1.0287523277467412,
+      "highest_sku": 1.8301675977653629
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 8523.001287671232,
+    "profit_g_minus_a": {
+     "mean": 159.01546575342473,
+     "se": 69.30843936519574,
+     "seeds_above_0": 7
+    }
+   },
+   "2.080|g|medium": {
+    "estimate_over_true": 1.023050182473105,
+    "estimate_over_true_by_30_days": [
+     1.0260404788582322,
+     1.0370668390184963,
+     1.0320527279391838,
+     1.035190499178243,
+     1.0060019179842519,
+     1.0060164763671797
+    ],
+    "spoiled_over_received": 0.0033467607596086866,
+    "lost_over_demand": 0.10441180523023506,
+    "below_list": 0.2694736842105263,
+    "marked_down_below_base": 0.01644736842105263,
+    "share_of_days_sold_out": 0.19622807017543858,
+    "empty_last_30": 16,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 150,
+    "share_of_their_days_dropped": 0.15574074074074074,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.38558659217877095,
+      "highest_sku": 1.4821229050279328
+     },
+     "price_in_stock": {
+      "mean": 0.36342644320297957,
+      "highest_sku": 1.3960893854748604
+     },
+     "base": {
+      "mean": 0.22655493482309125,
+      "highest_sku": 1.0675977653631286
+     }
+    },
+    "profit_per_episode": 8682.016753424658,
+    "profit_g_minus_a": {
+     "mean": 159.01546575342473,
+     "se": 69.30843936519574,
+     "seeds_above_0": 7
+    }
+   },
+   "2.080|a|all": {
+    "estimate_over_true": 1.152181449926872,
+    "estimate_over_true_by_30_days": [
+     1.0563331907577433,
+     1.1551965178164474,
+     1.1547400275125672,
+     1.1821733979388076,
+     1.1425630226703958,
+     1.1285145521602111
+    ],
+    "spoiled_over_received": 0.08205338307850556,
+    "lost_over_demand": 0.0475489007812937,
+    "below_list": 0.1563157894736842,
+    "marked_down_below_base": 0.1563157894736842,
+    "share_of_days_sold_out": 0.08885526315789474,
+    "empty_last_30": 38,
+    "sku_episodes": 500,
+    "pay_at_true_rate": 270,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.6028826815642458,
+      "highest_sku": 5.9949720670391065
+     },
+     "price_in_stock": {
+      "mean": 1.5686256983240225,
+      "highest_sku": 5.729050279329608
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 23216.245150684932,
+    "profit_g_minus_a": {
+     "mean": 3286.1905342465748,
+     "se": 134.55906709454496,
+     "seeds_above_0": 10
+    }
+   },
+   "2.080|g|all": {
+    "estimate_over_true": 1.0621686776855228,
+    "estimate_over_true_by_30_days": [
+     1.0382782516370077,
+     1.0660415320003636,
+     1.0626558143940585,
+     1.0683062523445148,
+     1.0607149703010295,
+     1.0539398129054107
+    ],
+    "spoiled_over_received": 0.011336331710923542,
+    "lost_over_demand": 0.13207062733981687,
+    "below_list": 0.26098684210526313,
+    "marked_down_below_base": 0.04878947368421052,
+    "share_of_days_sold_out": 0.20132894736842108,
+    "empty_last_30": 51,
+    "sku_episodes": 500,
+    "pay_at_true_rate": 270,
+    "share_of_their_days_dropped": 0.16705761316872428,
+    "do_not_pay_at_true_rate": 30,
+    "share_of_their_days_not_dropped": 0.0038888888888889417,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.6525251396648045,
+      "highest_sku": 3.073743016759776
+     },
+     "price_in_stock": {
+      "mean": 0.5895642458100557,
+      "highest_sku": 2.7960893854748603
+     },
+     "base": {
+      "mean": 0.13077094972067038,
+      "highest_sku": 1.0675977653631286
+     }
+    },
+    "profit_per_episode": 26502.435684931505,
+    "profit_g_minus_a": {
+     "mean": 3286.1905342465748,
+     "se": 134.55906709454496,
+     "seeds_above_0": 10
+    }
+   },
+   "3|a|short, 1 a day or more": {
+    "estimate_over_true": 1.8464898517614359,
+    "estimate_over_true_by_30_days": [
+     1.1950063111565836,
+     1.5393325032766603,
+     1.7669073915190445,
+     1.8567457837328842,
+     2.014234485759204,
+     2.0825693016685873
+    ],
+    "spoiled_over_received": 0.09058855438025495,
+    "lost_over_demand": 0.21254638363797648,
+    "below_list": 0.49257518796992483,
+    "marked_down_below_base": 0.49257518796992483,
+    "share_of_days_sold_out": 0.17011278195488722,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 5.063687150837988,
+      "highest_sku": 5.768156424581005
+     },
+     "price_in_stock": {
+      "mean": 4.694972067039106,
+      "highest_sku": 5.275418994413408
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 7379.849,
+    "profit_g_minus_a": {
+     "mean": -578.6986164383566,
+     "se": 106.68880067859067,
+     "seeds_above_0": 0
+    }
+   },
+   "3|g|short, 1 a day or more": {
+    "estimate_over_true": 1.1031532725418074,
+    "estimate_over_true_by_30_days": [
+     1.0817711478455447,
+     1.116945079556307,
+     1.1108616589338947,
+     1.089302189612308,
+     1.0969855701216986,
+     1.0989707651929266
+    ],
+    "spoiled_over_received": 0.021955882352941176,
+    "lost_over_demand": 0.3411684958680981,
+    "below_list": 0.20009398496240602,
+    "marked_down_below_base": 0.19859022556390976,
+    "share_of_days_sold_out": 0.26315789473684215,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 2.475418994413407,
+      "highest_sku": 2.8977653631284914
+     },
+     "price_in_stock": {
+      "mean": 2.1050279329608936,
+      "highest_sku": 2.44804469273743
+     },
+     "base": {
+      "mean": 0.02290502793296089,
+      "highest_sku": 0.1525139664804469
+     }
+    },
+    "profit_per_episode": 6801.150383561643,
+    "profit_g_minus_a": {
+     "mean": -578.6986164383566,
+     "se": 106.68880067859067,
+     "seeds_above_0": 0
+    }
+   },
+   "3|a|short, under 1 a day": {
+    "estimate_over_true": 1.8873994064109447,
+    "estimate_over_true_by_30_days": [
+     1.4064055237174478,
+     1.7535509195787378,
+     1.8818571962819957,
+     2.0964173749351476,
+     1.8505354309177782,
+     1.8642053448889453
+    ],
+    "spoiled_over_received": 0.3396715004439183,
+    "lost_over_demand": 0.07859281437125748,
+    "below_list": 0.32401315789473684,
+    "marked_down_below_base": 0.32401315789473684,
+    "share_of_days_sold_out": 0.16546052631578947,
+    "empty_last_30": 12,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 60,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 20,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 3.3939245810055865,
+      "highest_sku": 4.176536312849161
+     },
+     "price_in_stock": {
+      "mean": 3.309357541899441,
+      "highest_sku": 4.0240223463687155
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": -505.9911232876706,
+    "profit_g_minus_a": {
+     "mean": 866.4442602739718,
+     "se": 47.62960775845868,
+     "seeds_above_0": 10
+    }
+   },
+   "3|g|short, under 1 a day": {
+    "estimate_over_true": 1.3907180864597422,
+    "estimate_over_true_by_30_days": [
+     1.2054926639958004,
+     1.2903417837278492,
+     1.3641254250893395,
+     1.4144135177640313,
+     1.4422719502263681,
+     1.4496313262932272
+    ],
+    "spoiled_over_received": 0.05732926152137701,
+    "lost_over_demand": 0.6224460920255815,
+    "below_list": 0.8708059210526315,
+    "marked_down_below_base": 0.0868421052631579,
+    "share_of_days_sold_out": 0.6623355263157895,
+    "empty_last_30": 35,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 60,
+    "share_of_their_days_dropped": 0.5043518518518518,
+    "do_not_pay_at_true_rate": 20,
+    "share_of_their_days_not_dropped": 0.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.1282122905027931,
+      "highest_sku": 3.046368715083799
+     },
+     "price_in_stock": {
+      "mean": 1.0133379888268155,
+      "highest_sku": 2.7374301675977653
+     },
+     "base": {
+      "mean": 0.35146648044692735,
+      "highest_sku": 1.0284916201117318
+     }
+    },
+    "profit_per_episode": 360.4531369863014,
+    "profit_g_minus_a": {
+     "mean": 866.4442602739718,
+     "se": 47.62960775845868,
+     "seeds_above_0": 10
+    }
+   },
+   "3|a|medium, 1 a day or more": {
+    "estimate_over_true": 1.3521301115290014,
+    "estimate_over_true_by_30_days": [
+     1.0764703171852015,
+     1.3001996504102098,
+     1.341357934209757,
+     1.362648130299857,
+     1.3569813615887645,
+     1.408715278129232
+    ],
+    "spoiled_over_received": 0.03149037965808088,
+    "lost_over_demand": 0.026116655104327872,
+    "below_list": 0.13656015037593983,
+    "marked_down_below_base": 0.13656015037593983,
+    "share_of_days_sold_out": 0.01889097744360902,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.4100558659217874,
+      "highest_sku": 1.7636871508379888
+     },
+     "price_in_stock": {
+      "mean": 1.376536312849162,
+      "highest_sku": 1.7089385474860335
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 9368.804739726027,
+    "profit_g_minus_a": {
+     "mean": -1147.9486849315067,
+     "se": 62.78620875072265,
+     "seeds_above_0": 0
+    }
+   },
+   "3|g|medium, 1 a day or more": {
+    "estimate_over_true": 0.9734361806661151,
+    "estimate_over_true_by_30_days": [
+     1.0119853262500649,
+     1.0195067134429319,
+     0.9789252766389283,
+     0.9386500198241693,
+     0.9583165420657787,
+     0.9684273941633965
+    ],
+    "spoiled_over_received": 0.00045961917268548915,
+    "lost_over_demand": 0.06813472303838183,
+    "below_list": 0.0017857142857142857,
+    "marked_down_below_base": 0.0017857142857142857,
+    "share_of_days_sold_out": 0.08843984962406015,
+    "empty_last_30": 0,
+    "sku_episodes": 70,
+    "pay_at_true_rate": 70,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.041340782122905026,
+      "highest_sku": 0.08212290502793296
+     },
+     "price_in_stock": {
+      "mean": 0.03854748603351955,
+      "highest_sku": 0.0782122905027933
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 8220.85605479452,
+    "profit_g_minus_a": {
+     "mean": -1147.9486849315067,
+     "se": 62.78620875072265,
+     "seeds_above_0": 0
+    }
+   },
+   "3|a|medium, under 1 a day": {
+    "estimate_over_true": 1.0380197321558937,
+    "estimate_over_true_by_30_days": [
+     0.992608026494975,
+     1.1076816507887524,
+     1.0922481929414312,
+     1.040359349138253,
+     1.0000322610932992,
+     0.9518087412072218
+    ],
+    "spoiled_over_received": 0.1194006309148265,
+    "lost_over_demand": 0.05836159200428342,
+    "below_list": 0.07516447368421052,
+    "marked_down_below_base": 0.07516447368421052,
+    "share_of_days_sold_out": 0.19999999999999998,
+    "empty_last_30": 18,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 80,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.786522346368715,
+      "highest_sku": 1.0167597765363128
+     },
+     "price_in_stock": {
+      "mean": 0.7669692737430167,
+      "highest_sku": 1.0050279329608938
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 402.5796849315067,
+    "profit_g_minus_a": {
+     "mean": 115.88235616438354,
+     "se": 13.227043520148307,
+     "seeds_above_0": 10
+    }
+   },
+   "3|g|medium, under 1 a day": {
+    "estimate_over_true": 1.119963528814268,
+    "estimate_over_true_by_30_days": [
+     1.084299666774214,
+     1.1328167313476978,
+     1.1293194564568567,
+     1.1796829021977853,
+     1.0953533492879948,
+     1.0657601014020852
+    ],
+    "spoiled_over_received": 0.02449513836948392,
+    "lost_over_demand": 0.39789069990412274,
+    "below_list": 0.45271381578947373,
+    "marked_down_below_base": 0.027467105263157897,
+    "share_of_days_sold_out": 0.28651315789473686,
+    "empty_last_30": 20,
+    "sku_episodes": 80,
+    "pay_at_true_rate": 80,
+    "share_of_their_days_dropped": 0.276875,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.6462290502793295,
+      "highest_sku": 1.317877094972067
+     },
+     "price_in_stock": {
+      "mean": 0.5958798882681564,
+      "highest_sku": 1.212290502793296
+     },
+     "base": {
+      "mean": 0.39350558659217877,
+      "highest_sku": 0.9620111731843576
+     }
+    },
+    "profit_per_episode": 518.4620410958902,
+    "profit_g_minus_a": {
+     "mean": 115.88235616438354,
+     "se": 13.227043520148307,
+     "seeds_above_0": 10
+    }
+   },
+   "3|a|non-perishable": {
+    "estimate_over_true": 0.9845720067158622,
+    "estimate_over_true_by_30_days": [
+     0.9854147244546684,
+     1.0084591676787484,
+     0.9847357648207218,
+     0.9842013753646717,
+     0.9845692751134901,
+     0.9601241254945972
+    ],
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.002584201912309415,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "share_of_days_sold_out": 0.01684210526315789,
+    "empty_last_30": 3,
+    "sku_episodes": 200,
+    "pay_at_true_rate": 0,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "price_in_stock": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 11316.483424657536,
+    "profit_g_minus_a": {
+     "mean": 9.35253424657476,
+     "se": 6.979771676988646,
+     "seeds_above_0": 5
+    }
+   },
+   "3|g|non-perishable": {
+    "estimate_over_true": 1.0078817350678024,
+    "estimate_over_true_by_30_days": [
+     1.000761231733948,
+     1.0299316849440125,
+     1.0041841125425726,
+     1.0094273034069359,
+     1.0087044195272727,
+     0.986784935946729
+    ],
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.002007063485226979,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "share_of_days_sold_out": 0.002434210526315789,
+    "empty_last_30": 0,
+    "sku_episodes": 200,
+    "pay_at_true_rate": 0,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "price_in_stock": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 11325.835958904108,
+    "profit_g_minus_a": {
+     "mean": 9.35253424657476,
+     "se": 6.979771676988646,
+     "seeds_above_0": 5
+    }
+   },
+   "3|a|short": {
+    "estimate_over_true": 1.8683082809078406,
+    "estimate_over_true_by_30_days": [
+     1.307752557855711,
+     1.653582325304436,
+     1.8282139540592852,
+     1.9845706323740915,
+     1.9269283231771108,
+     1.9661085247194448
+    ],
+    "spoiled_over_received": 0.11250341747926729,
+    "lost_over_demand": 0.20515257038304904,
+    "below_list": 0.40267543859649124,
+    "marked_down_below_base": 0.40267543859649124,
+    "share_of_days_sold_out": 0.1676315789473684,
+    "empty_last_30": 12,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 130,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 20,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 4.17314711359404,
+      "highest_sku": 5.768156424581005
+     },
+     "price_in_stock": {
+      "mean": 3.9559776536312854,
+      "highest_sku": 5.275418994413408
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 6873.85787671233,
+    "profit_g_minus_a": {
+     "mean": 287.74564383561574,
+     "se": 109.26235673575378,
+     "seeds_above_0": 8
+    }
+   },
+   "3|g|short": {
+    "estimate_over_true": 1.2565211732980395,
+    "estimate_over_true_by_30_days": [
+     1.147755956459015,
+     1.2094233217811299,
+     1.2459356675501323,
+     1.262694897959893,
+     1.2811383061775228,
+     1.2859897311130868
+    ],
+    "spoiled_over_received": 0.025344396574650284,
+    "lost_over_demand": 0.3832912379434848,
+    "below_list": 0.5578070175438596,
+    "marked_down_below_base": 0.13899122807017544,
+    "share_of_days_sold_out": 0.4760526315789474,
+    "empty_last_30": 35,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 130,
+    "share_of_their_days_dropped": 0.23277777777777778,
+    "do_not_pay_at_true_rate": 20,
+    "share_of_their_days_not_dropped": 0.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.7569087523277465,
+      "highest_sku": 3.046368715083799
+     },
+     "price_in_stock": {
+      "mean": 1.5227932960893855,
+      "highest_sku": 2.7374301675977653
+     },
+     "base": {
+      "mean": 0.19813780260707636,
+      "highest_sku": 1.0284916201117318
+     }
+    },
+    "profit_per_episode": 7161.603520547945,
+    "profit_g_minus_a": {
+     "mean": 287.74564383561574,
+     "se": 109.26235673575378,
+     "seeds_above_0": 8
+    }
+   },
+   "3|a|medium": {
+    "estimate_over_true": 1.184604575863344,
+    "estimate_over_true_by_30_days": [
+     1.0317437621504135,
+     1.1975233839454316,
+     1.208499405533317,
+     1.1907607803470015,
+     1.1666085079911837,
+     1.1650317917708273
+    ],
+    "spoiled_over_received": 0.036884690578966726,
+    "lost_over_demand": 0.0279361115027493,
+    "below_list": 0.10381578947368421,
+    "marked_down_below_base": 0.10381578947368421,
+    "share_of_days_sold_out": 0.1154824561403509,
+    "empty_last_30": 18,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 150,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.0775046554934822,
+      "highest_sku": 1.7636871508379888
+     },
+     "price_in_stock": {
+      "mean": 1.0514338919925512,
+      "highest_sku": 1.7089385474860335
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 9771.384424657534,
+    "profit_g_minus_a": {
+     "mean": -1032.066328767123,
+     "se": 66.37486601995334,
+     "seeds_above_0": 0
+    }
+   },
+   "3|g|medium": {
+    "estimate_over_true": 1.0515840996784633,
+    "estimate_over_true_by_30_days": [
+     1.0505529745296105,
+     1.07993872299214,
+     1.0591355058751566,
+     1.0672008904234305,
+     1.03140283925096,
+     1.020338171357363
+    ],
+    "spoiled_over_received": 0.002399348101647854,
+    "lost_over_demand": 0.1058211203944665,
+    "below_list": 0.24228070175438593,
+    "marked_down_below_base": 0.015482456140350875,
+    "share_of_days_sold_out": 0.19407894736842105,
+    "empty_last_30": 20,
+    "sku_episodes": 150,
+    "pay_at_true_rate": 150,
+    "share_of_their_days_dropped": 0.14766666666666667,
+    "do_not_pay_at_true_rate": 0,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.36394785847299815,
+      "highest_sku": 1.317877094972067
+     },
+     "price_in_stock": {
+      "mean": 0.33579143389199256,
+      "highest_sku": 1.212290502793296
+     },
+     "base": {
+      "mean": 0.20986964618249535,
+      "highest_sku": 0.9620111731843576
+     }
+    },
+    "profit_per_episode": 8739.318095890409,
+    "profit_g_minus_a": {
+     "mean": -1032.066328767123,
+     "se": 66.37486601995334,
+     "seeds_above_0": 0
+    }
+   },
+   "3|a|all": {
+    "estimate_over_true": 1.3097026597177,
+    "estimate_over_true_by_30_days": [
+     1.096014785783705,
+     1.2587153798464596,
+     1.3049083138060695,
+     1.346279973962197,
+     1.3218887593958837,
+     1.3233917451449206
+    ],
+    "spoiled_over_received": 0.05580128035553674,
+    "lost_over_demand": 0.09831400818049052,
+    "below_list": 0.15194736842105264,
+    "marked_down_below_base": 0.15194736842105264,
+    "share_of_days_sold_out": 0.09167105263157893,
+    "empty_last_30": 33,
+    "sku_episodes": 500,
+    "pay_at_true_rate": 280,
+    "share_of_their_days_dropped": 0.0,
+    "do_not_pay_at_true_rate": 20,
+    "share_of_their_days_not_dropped": 1.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 1.5751955307262568,
+      "highest_sku": 5.768156424581005
+     },
+     "price_in_stock": {
+      "mean": 1.5022234636871508,
+      "highest_sku": 5.275418994413408
+     },
+     "base": {
+      "mean": 0.0,
+      "highest_sku": 0.0
+     }
+    },
+    "profit_per_episode": 27961.7257260274,
+    "profit_g_minus_a": {
+     "mean": -734.9681506849327,
+     "se": 127.25397070306363,
+     "seeds_above_0": 0
+    }
+   },
+   "3|g|all": {
+    "estimate_over_true": 1.0955842759200718,
+    "estimate_over_true_by_30_days": [
+     1.0597971719901669,
+     1.0987812874095868,
+     1.0931949970446146,
+     1.1027396578777717,
+     1.0972441114394542,
+     1.0866123451198262
+    ],
+    "spoiled_over_received": 0.007863072119412078,
+    "lost_over_demand": 0.1731827566219235,
+    "below_list": 0.2400263157894737,
+    "marked_down_below_base": 0.04634210526315789,
+    "share_of_days_sold_out": 0.2020131578947368,
+    "empty_last_30": 55,
+    "sku_episodes": 500,
+    "pay_at_true_rate": 280,
+    "share_of_their_days_dropped": 0.18718253968253967,
+    "do_not_pay_at_true_rate": 20,
+    "share_of_their_days_not_dropped": 0.0,
+    "changes_per_sku_week": {
+     "price": {
+      "mean": 0.6362569832402234,
+      "highest_sku": 3.046368715083799
+     },
+     "price_in_stock": {
+      "mean": 0.5575754189944133,
+      "highest_sku": 2.7374301675977653
+     },
+     "base": {
+      "mean": 0.12240223463687151,
+      "highest_sku": 1.0284916201117318
+     }
+    },
+    "profit_per_episode": 27226.757575342468,
+    "profit_g_minus_a": {
+     "mean": -734.9681506849327,
+     "se": 127.25397070306363,
+     "seeds_above_0": 0
+    }
+   }
+  }
+ }
+}
