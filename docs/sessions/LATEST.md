@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T13:35:22Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/97 done. Ledger: 2433 events.
+== LAB BRIEF 2026-12-25T13:35:45Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/97 done. Ledger: 2435 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -10,17 +10,17 @@ In flight:
   T3.3 [review] baseline-engineer: Reference bounds for normalising scores
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T0.9 [review] hari: Decide what the run record's python field records
+  T1.11 [in_progress] protocol-author: The first amendment after the G1 signature
 Ready to start (dependencies met):
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-  T1.11 protocol-author    The first amendment after the G1 signature
-Last handover (2026-12-25T13:32:04Z by lead):
-  T3.3 round 1's answers are in (4c0ebc7 on worktree-agent-a2c08ccf11af5b1d1), tested as a trial merge (664 passed) and not merged. prof-or and prof-rl differed on the oracle's substitute plans; prof-advisor settled it (event 2427) and D-0288 adopts it: one bounded pass with an age-aware family and a lower grid edge, then the planner is final. The author (a2c08ccf11af5b1d1) has the brief.
-  NEXT: On the author's report: trial merge, full tests, merge --no-ff, cited runs from main by run-operator (adaa0aa8cdb462ef1), then round 2 with prof-or (a7668ed01c1815eb0) and prof-rl (a734e621afb52db5e). T3.1 is on hold until G1; T0.9 waits for Hari's choice.
-  RISKS: H4 has a known defect: the reference gap D doubles at longer lead times because naive collapses, so a constant advantage looks like a decline. It goes in the first amendment after the G1 signature, and Hari must be told with the G1 request. Two superseded T3.3 scratch runs are still going (R-2026122
+Last handover (2026-12-25T13:35:43Z by lead):
+  T1.11 added: the first amendment after G1, owner protocol-author, reviewed by prof-stats, prof-rl and prof-or. docs/plans/amendment-1-items.md lists what goes in, with sources, and replaces the item numbers in earlier notes. protocol-author drafts it in a worktree as docs/review_responses/T1.11-amendment-1-draft.md; the frozen documents are not touched. T3.3's author works on D-0288's bounded pass; one horizon detail of event 2427 was clarified before any result (ledger note).
+  NEXT: On protocol-author's report: read A1 to A4 first, then ask prof-stats, prof-rl and prof-or for reviews of the draft. On T3.3's report (a2c08ccf11af5b1d1): trial merge, full tests, merge, cited runs, round 2. T3.1 is on hold until G1; T0.9 waits for Hari's choice.
+  RISKS: Nothing of the amendment may enter the documents before Hari signs G1. H4's scale defect (A1) is known and Hari must hear of it with the G1 request. Q-035 is open.
 Reviews not yet passed:
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
