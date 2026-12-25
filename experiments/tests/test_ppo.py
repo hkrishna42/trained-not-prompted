@@ -362,6 +362,11 @@ def test_checkpoint_k_is_the_state_after_update_k(impl):
         assert np.allclose(ck["var"], rows.var(0), rtol=1e-2, atol=1e-3)
     assert [ck["observed_batches"] for ck in cks] == sorted({ck["observed_batches"] for ck in cks})
     assert all(ck["train_seed"] == 1 for ck in cks)            # the checkpoint names its own training seed
+    # Evenly spaced, with their store-days (test-engineer T3.4 r2 m1; their check): 4.3's 20 checkpoints of
+    # 800 rollouts fall every 40, and each checkpoint knows its rollout and store-days.
+    assert P.marks(800, 20) == list(range(40, 801, 40)) and P.marks(4, 2) == [2, 4]
+    per = TINY["n_steps"] * TINY["n_stores"]
+    assert [(ck["rollout"], ck["store_days"]) for ck in cks] == [(k, k * per) for k in (1, 2, 3, 4)]
     short = fn(views(w), [w], fixed=FIXED, seed=1, rollouts=2, hp=TINY, checkpoints=2)
     assert same(short[0]["net"], cks[0]["net"]) and same(short[1]["net"], cks[1]["net"])
 
@@ -416,7 +421,24 @@ def test_sku_rewards_are_each_skus_own_terms():
 def test_decoded_actions_stay_inside_every_bound():
     """Bounded actions: prices inside [lo, hi]; orders whole cases, at most Q_max and never above the room
     under capacity, so the simulator never clips either (free regime, lead time 1); level 0 orders nothing
-    and the top level fills to within a case of capacity."""
+    and the top level fills to within a case of capacity. And what each action means, D-0216 and D-0258, at
+    every level and every price index (test-engineer T3.4 r2 M4; their check): level j orders the fewest whole
+    cases that bring on hand plus pipeline to at least j/20 of capacity, at most the room and Q_max, and the
+    price is the index clipped into [lo, hi]. Checked on a day of this episode and on one with stock on order."""
+    L = P.HP["levels"]
+    for o in (played(world(n=5)), moved_obs()):
+        ip = o["on_hand"].sum(1) + o["pipeline"].sum(1)
+        for level in range(L + 1):
+            for price in range(P.PRICES):
+                n = len(o["capacity"])
+                got = P.decode(np.stack([np.full(n, price), np.full(n, level)], 1), o, 6, L)
+                for i in range(n):
+                    cap, pack, cases = int(o["capacity"][i]), int(o["case_pack"][i]), 0
+                    while L * (ip[i] + cases * pack) < level * cap:
+                        cases += 1
+                    assert got["order"][i] == min(cases, max(0, int(cap - ip[i])) // pack, 6)
+                    lo, hi = o["price_range"][i]
+                    assert got["price"][i] == min(max(price, lo), hi)
     w = world(n=5, t=30)
     view = storegym.ArmView(storegym.StoreEnv(world=w))
     obs, _ = view.reset(seed=2)
@@ -453,10 +475,16 @@ def test_sb3_weights_give_the_same_actions_and_values_in_our_network():
     assert torch.allclose(v.detach(), v_sb3, atol=1e-6)
 
 
-def test_sb3_settings_match_the_single_file_hyperparameters():
+def test_sb3_settings_match_the_single_file_hyperparameters(monkeypatch):
     """Matched settings (4.3): the library gets attempt 0's hyperparameters, rollout and minibatch sizes in
-    per-SKU samples, and the same network."""
+    per-SKU samples, and the same network; and the single file's own Adam takes hp's learning rate and
+    epsilon, the settings T3.6 will edit (test-engineer T3.4 r2 M2; their check)."""
+    got, real = {}, torch.optim.Adam
+    monkeypatch.setattr(torch.optim, "Adam", lambda params, **k: got.update(k) or real(params, **k))
     w = world()
+    P.train(views(w), [w], fixed=FIXED, seed=0, rollouts=1, hp=dict(TINY, lr=1.25e-3, adam_eps=3e-6), checkpoints=1)
+    assert got == {"lr": 1.25e-3, "eps": 3e-6}
+    monkeypatch.undo()
     m = S.model_for(views(w), [w], fixed=FIXED, seed=0, hp=TINY)
     n_envs = TINY["n_stores"] * 3
     assert (m.n_steps, m.n_epochs, m.gamma, m.gae_lambda, m.ent_coef, m.vf_coef, m.max_grad_norm) == (
@@ -502,18 +530,34 @@ def test_agreement_rule_is_welchs_90_percent_interval_inside_delta():
     assert X.flatness([0.0] * 15 + [0.03] * 5)["reading"] == "rising"
     assert X.flatness([0.0] * 15 + [-0.03] * 5)["reading"] == "falling"
     assert X.flatness([0.0] * 15 + [0.02] * 5)["reading"] == "flat"
+    # the window is the 5 points before the last 5, not every earlier point (test-engineer T3.4 r2 m1; theirs)
+    assert np.isclose(X.flatness([9.0] * 10 + [0.1] * 5 + [0.4] * 5)["delta_flat"], 0.3)
 
 
 @pytest.mark.parametrize("impl", ["single", "sb3"])
 def test_training_is_deterministic_for_a_seed(impl):
     """Same seed, same world, same code: the same checkpoints, bit for bit, so a run from main can
-    reproduce a scratch run's numbers (and a different seed gives different weights)."""
+    reproduce a scratch run's numbers. And training is random the way the design assumes (test-engineer
+    T3.4 r2 M1; their checks): a different training seed gives different initial weights (learning rate 0, so
+    nothing else can tell them apart), and every training episode has its own seed, with no seed shared
+    between two training seeds. T3.5's variance estimate rests on that independence."""
     a, b = trained_checkpoint(impl=impl), trained_checkpoint(impl=impl)
     assert all(same(x, y) for x, y in zip(a, b, strict=True))
-    w = world()
-    fn = P.train if impl == "single" else S.train_sb3
-    c = fn(views(w), [w], fixed=FIXED, seed=1, rollouts=3, hp=TINY, checkpoints=3)
-    assert not same(a[-1]["net"], c[-1]["net"])
+    w, fn = world(), (P.train if impl == "single" else S.train_sb3)
+    x, y = (fn(views(w), [w], fixed=FIXED, seed=s, rollouts=1, hp=dict(TINY, lr=0.0), checkpoints=1)[0]["net"]
+            for s in (0, 1))
+    assert not torch.equal(x["pi.0.weight"], y["pi.0.weight"])
+
+    def episode_seeds(seed, episodes=4):
+        stores = [Recorded(w) for _ in range(2)]
+        vec = P.SkuVec(stores, [w], FIXED, seed, TINY)
+        vec.reset()
+        for _ in range(w["T"] * episodes):
+            vec.step(np.zeros((vec.n, 2), dtype=int))
+        return [x for st_ in stores for x in st_.seeds]
+
+    s0, s1 = episode_seeds(0), episode_seeds(1)
+    assert len(s0) == 10 and len(set(s0)) == len(s0) and not set(s0) & set(s1)
 
 
 def test_a_checkpoint_pickles(tmp_path):
@@ -713,7 +757,23 @@ def test_each_features_declared_sources_are_the_fields_it_reads():
     """The held set (4.3) and describe()'s stock-on-order record are computed from each feature's declared
     sources, so a feature that reads a field it does not declare would put an unheld pipeline into the
     network unseen (test-engineer T3.4 r1 M2; their check, made an equality). list_price may be read only
-    for the number of SKUs."""
+    for the number of SKUs. And each SKU's row holds the documented values of its own fields: unit counts
+    over its own capacity, unit cost over its own list price, every other field raw, the store's fields the
+    same in every row (test-engineer T3.4 r2 M3; their check)."""
+    o = played(world(n=4))
+    x, names, n = P.features(o), P.columns(o), 4
+    cap = np.asarray(o["capacity"], float)[:, None]
+    want = {f"{f}/capacity": np.asarray(o[f], float).reshape(n, -1) / cap
+            for f in ("case_pack", "on_hand", "sales_hist", "spoiled_hist")}
+    want |= {f: np.asarray(o[f], float).reshape(n, -1) for f in ("category", "list_price", "lead_time", "shelf_life",
+             "price_range", "capacity", "pipeline", "price_hist", "soldout_hist")}
+    want |= {f: np.broadcast_to(np.asarray(o[f], float).reshape(1, -1), (n, np.size(o[f])))
+             for f in ("weekday", "day_of_year", "season", "cal_events", "cal_snap", "order_fee", "holding_rate",
+                       "disposal_rate", "pricing_regime")}
+    want["unit_cost/list_price"] = (o["unit_cost"] / o["list_price"])[:, None]
+    assert set(want) == set(names)
+    for k, v in want.items():
+        assert np.allclose(x[:, names == k], v), k
     class Spy(dict):
         def __getitem__(self, k):
             self.seen.add(k)
@@ -757,6 +817,20 @@ def test_sb3s_own_training_diagnostics_are_kept():
 
 
 # ------------------------------------------------------------------ the shared adapter, the learner, the anchor
+SKU_FIELDS = ("category", "list_price", "unit_cost", "case_pack", "lead_time", "shelf_life", "price_range", "capacity",
+              "on_hand", "pipeline", "sales_hist", "price_hist", "soldout_hist", "spoiled_hist")
+
+
+def played(w, seed=3, days=6):
+    """An observation after a few days of random play, so stock, sales and prices differ between SKUs."""
+    env = storegym.StoreEnv(world=w)
+    obs, _ = env.reset(seed=seed)
+    act = K.random_policy(5, q_max=4)
+    for t in range(days):
+        obs, *_ = env.step(act(obs, t))
+    return obs
+
+
 class Recorded:
     """An arm view that keeps, for the test, every episode seed it is given and each episode's record at
     truncation (before the adapter resets the store)."""
@@ -808,15 +882,17 @@ def test_the_adapter_routes_rewards_actions_terminals_and_seeds():
     assert len(seeds) == 4 and min(seeds) >= 2**32 and not set(seeds) & set(X.EVAL_SEEDS)
 
 
-def test_one_update_equals_sb3s_own_update():
-    """The learner against the library's own code (test-engineer T3.4 r1 M3; their check). Same starting
-    weights, same rollout, one minibatch per epoch, so no permutation can differ: ten epochs of train.update
-    and of SB3's PPO.train() end on the same weights, within float error, while the weights move far more
-    than that. The entropy term (ent_coef 0.05), the surrogate clip (clip fraction above 0) and the
-    gradient-norm clip (max_grad_norm 0.05) are all active, so a fault in any of them shows."""
+def test_an_update_in_minibatches_equals_sb3s_own_update(monkeypatch):
+    """The learner against the library's own code (test-engineer T3.4 r1 M3 and r2 M2; their checks). Same
+    starting weights, same rollout, 4 minibatches in each of 3 epochs, and the same minibatches on both sides
+    (SB3's permutation is set to ours, mapped from our time-major rows to its env-major ones): train.update and
+    SB3's PPO.train() end on the same weights, within float error, while the weights move far more than that.
+    The entropy term (ent_coef 0.05), the surrogate clip (clip fraction above 0) and the gradient-norm clip
+    (max_grad_norm 0.05) are all active, and every minibatch, its shuffling and its own advantage
+    normalisation count, so a fault in any of them shows. This replaces round 1's one-minibatch comparison."""
     from stable_baselines3.common.logger import configure
     w = world()
-    hp = dict(TINY, n_minibatches=1, n_epochs=10, lr=3e-3, ent_coef=0.05, max_grad_norm=0.05)
+    hp = dict(TINY, n_steps=16, n_minibatches=4, n_epochs=3, lr=3e-3, ent_coef=0.05, max_grad_norm=0.05)
     m = S.model_for(views(w), [w], fixed=FIXED, seed=0, hp=hp)
     m.set_logger(configure(None, []))
     vec = P.SkuVec(views(w), [w], FIXED, 0, hp)
@@ -831,10 +907,29 @@ def test_one_update_equals_sb3s_own_update():
         buf.add(roll["obs"][t], roll["actions"][t], roll["rewards"][t], roll["starts"][t],
                 torch.tensor(roll["values"][t]), torch.tensor(roll["logp"][t]))
     buf.compute_returns_and_advantage(torch.tensor(roll["last_values"]), roll["dones"])
+    T, n = hp["n_steps"], vec.n
+    perms = [np.random.default_rng(e).permutation(T * n) for e in range(hp["n_epochs"])]
+
+    class Ours:
+        def __init__(self):
+            self.epoch = -1
+
+        def permutation(self, size):
+            self.epoch += 1
+            return perms[self.epoch]
+
     start = {k: v.clone() for k, v in net.state_dict().items()}
-    stats = P.update(net, opt, roll, hp, np.random.default_rng(0))
+    stats = P.update(net, opt, roll, hp, Ours())
+    order = iter(perms)
+
+    def theirs(size):                        # our time-major row q is SB3's env-major row (q % n) * T + q // n
+        q = next(order)
+        return (q % n) * T + q // n
+
+    monkeypatch.setattr(np.random, "permutation", theirs)
     m._current_progress_remaining = 1.0
     m.train()
+    monkeypatch.undo()
     theirs, ours = S.export(m.policy), net.state_dict()
     gap = max(float((ours[k] - theirs[k]).abs().max()) for k in ours)
     step = max(float((ours[k] - start[k]).abs().max()) for k in ours)
@@ -849,3 +944,99 @@ def test_the_naive_anchor_is_the_runners_naive_arm():
     w = X.reduced_world()
     for seed in (5000, 5007):
         assert X.naive_profit(w, seed) == ev.play("naive", w, seed, kind="dev", run_id="R", campaign=None)["summary"]["profit"]
+
+
+def test_the_policy_is_shared_across_skus_and_reads_each_skus_own_row():
+    """The acceptance's shared per-SKU policy (test-engineer T3.4 r2 M3; their check). With weights perturbed so
+    that the action really depends on the row, permuting the SKUs permutes the actions, and changing one SKU's
+    stock and sales changes that SKU's network input and no other's."""
+    ck = trained_checkpoint(world(n=5))[-1]
+    torch.manual_seed(1)
+    ck["net"] = {k: t + 0.5 * torch.randn_like(t) for k, t in ck["net"].items()}
+    obs, pol, rng = played(world(n=5)), P.Policy(ck), np.random.default_rng(0)
+    a = pol.act(obs)
+    for _ in range(5):
+        perm = rng.permutation(5)
+        b = pol.act({k: (np.asarray(v)[perm] if k in SKU_FIELDS else v) for k, v in obs.items()})
+        assert all(np.array_equal(a[k][perm], b[k]) for k in a)
+    z = P.encode(obs, ck)[0]
+    for i in range(5):
+        o = {k: np.array(v, copy=True) for k, v in obs.items()}
+        o["on_hand"][i] += 3
+        o["sales_hist"][i] += 2
+        assert np.flatnonzero((P.encode(o, ck)[0] != z).any(axis=1)).tolist() == [i]
+
+
+def test_one_rollout_equals_sb3s_own_collect():
+    """Returns and advantages where V differs between steps and rows (test-engineer T3.4 r2 B1; their check).
+    From the same weights, perturbed so that V varies, and the same torch seed, one rollout of train.collect
+    equals SB3's own collect_rollouts on the same adapter: observations, actions and episode starts exactly,
+    and the rewards with the bootstrap at truncation, the values, the log-probs, the advantages and the returns
+    within float error. The rollout crosses one truncation and ends mid-episode, so both the truncation
+    bootstrap and the rollout-end bootstrap are compared, row by row."""
+    from stable_baselines3.common.callbacks import BaseCallback
+
+    class Nothing(BaseCallback):
+        def _on_step(self):
+            return True
+
+    w, hp = world(), dict(TINY, n_steps=15)
+    m = S.model_for(views(w), [w], fixed=FIXED, seed=4, hp=hp)
+    vec = P.SkuVec(views(w), [w], FIXED, 4, hp)
+    z = vec.reset()
+    with torch.no_grad():
+        for p in m.policy.parameters():
+            p.add_(0.3 * torch.randn_like(p))
+    net = P.ActorCritic(vec.d, hp["levels"])
+    net.load_state_dict(S.export(m.policy))
+    torch.manual_seed(9)
+    roll = P.collect(vec, net, z, np.ones(vec.n, dtype=np.float32), hp)
+    _, callback = m._setup_learn(10**6, Nothing())
+    torch.manual_seed(9)
+    assert m.collect_rollouts(m.env, callback, m.rollout_buffer, n_rollout_steps=hp["n_steps"])
+    b = m.rollout_buffer
+    assert np.array_equal(b.actions, roll["actions"]) and np.array_equal(b.observations, roll["obs"])
+    assert np.array_equal(b.episode_starts, roll["starts"]) and roll["starts"][1:].any() and not roll["dones"].any()
+    assert np.allclose(b.rewards, roll["rewards"], atol=1e-6) and np.allclose(b.values, roll["values"], atol=1e-6)
+    assert np.allclose(b.log_probs, roll["logp"], atol=1e-6)
+    assert np.ptp(roll["values"], axis=1).min() > 0 and np.ptp(roll["values"], axis=0).min() > 0   # V really varies
+    adv, ret = P.gae(roll["rewards"], roll["values"], roll["starts"], roll["last_values"], roll["dones"], hp["gamma"],
+                     hp["gae_lambda"])
+    assert np.allclose(b.advantages, adv, atol=1e-5) and np.allclose(b.returns, ret, atol=1e-5)
+
+
+def test_training_visits_every_world_it_is_given():
+    """T3.5 trains on many train worlds through one adapter: given three worlds, training episodes are drawn
+    from all three (test-engineer T3.4 r2 M1; their check)."""
+    worlds, seen = [dict(world(), world_id=f"w{i}") for i in range(3)], []
+
+    class Seen(Recorded):
+        def reset(self, *, seed=None, options=None):
+            seen.append(options["world"]["world_id"])
+            return super().reset(seed=seed, options=options)
+
+    vec = P.SkuVec([Seen(worlds[0]) for _ in range(2)], worlds, FIXED, 0, TINY)
+    vec.reset()
+    for _ in range(worlds[0]["T"] * 15):
+        vec.step(np.zeros((vec.n, 2), dtype=int))
+    assert set(seen) == {"w0", "w1", "w2"}
+
+
+def test_evaluation_encodes_an_observation_as_training_did():
+    """4.3: at x = x_train an input is exactly what the network saw in training, with the normaliser as it
+    stands at k (test-engineer T3.4 r2 M5; their check). After an encoder has trained on one observation,
+    encode() of each next observation equals the encoder's own training encoding of it (exactly outside C_run,
+    within float error inside), including a rarely filled stock bin that the clip acts on, so evaluation uses
+    the training clip and the training statistics."""
+    enc, base = P.Encoder(FIXED), obs_of(world())
+    for _ in range(300):
+        enc.observe([base])
+    rare = {**base, "on_hand": np.array(base["on_hand"], copy=True)}
+    rare["on_hand"][0, 3] += 1
+    for x in (played(world()), rare, base):
+        z = enc.observe([x]).astype(np.float32)
+        ck = enc.state()
+        e = P.encode(x, ck)[0]
+        free = ~ck["c_run"]
+        assert np.array_equal(e[:, free], z[:, free]) and np.allclose(e, z, atol=1e-5)
+    assert np.abs(z).max() <= P.CLIP
