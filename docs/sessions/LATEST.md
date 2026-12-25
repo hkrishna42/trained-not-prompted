@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T14:48:26Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/98 done. Ledger: 2489 events.
+== LAB BRIEF 2026-12-25T17:11:06Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/98 done. Ledger: 2508 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,16 +17,16 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T14:48:24Z by lead):
-  T1.11: prof-stats' final 10.8 (event 2485) is in the amendment's draft on main at 8acd7ec (documents only), and integrity-auditor can carry it out as worded (event 2487). The lead's check: the script finds all 136 old texts once; the new 10.8 equals prof-stats' text, with Selection and Tolerance as before; env_spec's amended text has not moved. D-0293 replaces D-0292 (acceptance of T3.10, T4.7a, T6.1a). T3.3's author (a2c08ccf11af5b1d1) is on the scratch runs of D-0288's pass; the lead asked whether the four lead-time levels can run side by side, because the older run has gone on for almost ten hours.
-  NEXT: T1.11 waits for G1, with B2 (after T3.3) and D5 (last) still to be drafted and reviewed; the draft's status line is brought up to date with B2. On T3.3's report: trial merge, full tests, merge, cited runs, round 2.
-  RISKS: Nothing of the amendment may enter the documents before Hari signs G1. The changed sampling rule needs Hari's approval with C5; if Hari declines, its replacement words go in by hand. T2.3e is listed as ready but must not be dispatched before Hari approves D3 (D-0291). T0.9 waits for Hari's choice; Q
+Last handover (2026-12-25T17:11:05Z by lead):
+  Replaces the handover of a few minutes ago, which said the final planner was not committed: it is, on the author's branch at a8ebced, and the new expected outcome at 594334d, before the reruns started. T3.3's grid run ended (R-20261225-142207-2c6ac7, scratch; the lead read its result.json and rows): the age-aware family stays, the days below 2 go, the declared extension gained at all four levels and is added once as event 2497 says (33 candidates, 11 for oracle-list; note 2498 corrects what the lead had told prof-advisor). Reruns on the final planner: naive_all (R-20261225-171002-6de4db) and quality with branches (R-20261225-171002-a460da) are running; full_size and lead_time wait for D-0294
+  NEXT: Wait for T3.3's author (a2c08ccf11af5b1d1, running; do not spawn a duplicate). On the report: read DOUBTS, check D-0294's exact equality against R-20261225-142856-f8b251 and R-20261225-140621-b140b4, trial merge, all tests on the merged tree, merge --no-ff, cited runs by run-operator with workers sized from the measured peak, comparison with the expected file, round 2 with prof-or and prof-rl; the
+  RISKS: The expected file was committed before D-0294's change, so the author must say whether anything in it moves. z = 3 is the new edge of the grid and may still win; it is reported, not extended. Under memory pressure the solver's 600 s wall limit could change a bound: check status 1 in every rerun. T0.
 Reviews not yet passed:
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2

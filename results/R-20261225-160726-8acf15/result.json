@@ -1,0 +1,211 @@
+{
+ "metrics": {
+  "budget": 2000000,
+  "tail": 1e-12,
+  "margin": 1e-06,
+  "naive_all": {
+   "d_L_plus_0_seed_0": {
+    "D_stated": 10434.358072014955,
+    "skus_not_exact": 21,
+    "misses": 0,
+    "naive_ahead": [
+     45
+    ],
+    "naive_ahead_beyond_1_96_se": [
+     45
+    ],
+    "shortfall": 1.5612067602739352,
+    "shortfall_over_D": 0.0001496217351847553,
+    "shortfall_beyond_se": 1.5612067602739352,
+    "shortfall_beyond_se_over_D": 0.0001496217351847553
+   },
+   "d_L_plus_0_seed_1": {
+    "D_stated": 8537.337562636318,
+    "skus_not_exact": 21,
+    "misses": 0,
+    "naive_ahead": [],
+    "naive_ahead_beyond_1_96_se": [],
+    "shortfall": 0,
+    "shortfall_over_D": 0.0,
+    "shortfall_beyond_se": 0,
+    "shortfall_beyond_se_over_D": 0.0
+   },
+   "d_L_plus_0_seed_2": {
+    "D_stated": 11363.202212151333,
+    "skus_not_exact": 22,
+    "misses": 0,
+    "naive_ahead": [
+     45
+    ],
+    "naive_ahead_beyond_1_96_se": [
+     45
+    ],
+    "shortfall": 0.9628074109588824,
+    "shortfall_over_D": 8.47302893131037e-05,
+    "shortfall_beyond_se": 0.9628074109588824,
+    "shortfall_beyond_se_over_D": 8.47302893131037e-05
+   },
+   "d_L_plus_0_seed_3": {
+    "D_stated": 10123.169076233014,
+    "skus_not_exact": 21,
+    "misses": 0,
+    "naive_ahead": [],
+    "naive_ahead_beyond_1_96_se": [],
+    "shortfall": 0,
+    "shortfall_over_D": 0.0,
+    "shortfall_beyond_se": 0,
+    "shortfall_beyond_se_over_D": 0.0
+   },
+   "d_L_plus_2_seed_0": {
+    "D_stated": 18509.70937796695,
+    "skus_not_exact": 29,
+    "misses": 0,
+    "naive_ahead": [],
+    "naive_ahead_beyond_1_96_se": [],
+    "shortfall": 0,
+    "shortfall_over_D": 0.0,
+    "shortfall_beyond_se": 0,
+    "shortfall_beyond_se_over_D": 0.0
+   },
+   "d_L_plus_2_seed_1": {
+    "D_stated": 19138.160145888432,
+    "skus_not_exact": 30,
+    "misses": 0,
+    "naive_ahead": [],
+    "naive_ahead_beyond_1_96_se": [],
+    "shortfall": 0,
+    "shortfall_over_D": 0.0,
+    "shortfall_beyond_se": 0,
+    "shortfall_beyond_se_over_D": 0.0
+   },
+   "d_L_plus_2_seed_2": {
+    "D_stated": 19191.880054924015,
+    "skus_not_exact": 29,
+    "misses": 0,
+    "naive_ahead": [],
+    "naive_ahead_beyond_1_96_se": [],
+    "shortfall": 0,
+    "shortfall_over_D": 0.0,
+    "shortfall_beyond_se": 0,
+    "shortfall_beyond_se_over_D": 0.0
+   },
+   "d_L_plus_2_seed_3": {
+    "D_stated": 19557.72684240408,
+    "skus_not_exact": 30,
+    "misses": 0,
+    "naive_ahead": [],
+    "naive_ahead_beyond_1_96_se": [],
+    "shortfall": 0,
+    "shortfall_over_D": 0.0,
+    "shortfall_beyond_se": 0,
+    "shortfall_beyond_se_over_D": 0.0
+   },
+   "d_L_plus_4_seed_0": {
+    "D_stated": 22189.5403907766,
+    "skus_not_exact": 32,
+    "misses": 0,
+    "naive_ahead": [],
+    "naive_ahead_beyond_1_96_se": [],
+    "shortfall": 0,
+    "shortfall_over_D": 0.0,
+    "shortfall_beyond_se": 0,
+    "shortfall_beyond_se_over_D": 0.0
+   },
+   "d_L_plus_4_seed_1": {
+    "D_stated": 22404.536235080282,
+    "skus_not_exact": 31,
+    "misses": 0,
+    "naive_ahead": [
+     17
+    ],
+    "naive_ahead_beyond_1_96_se": [],
+    "shortfall": 0.7252441746574827,
+    "shortfall_over_D": 3.237041673381836e-05,
+    "shortfall_beyond_se": 0,
+    "shortfall_beyond_se_over_D": 0.0
+   },
+   "d_L_plus_4_seed_2": {
+    "D_stated": 19416.9074572222,
+    "skus_not_exact": 31,
+    "misses": 0,
+    "naive_ahead": [
+     17
+    ],
+    "naive_ahead_beyond_1_96_se": [
+     17
+    ],
+    "shortfall": 1.7302220582190675,
+    "shortfall_over_D": 8.910904385937649e-05,
+    "shortfall_beyond_se": 1.7302220582190675,
+    "shortfall_beyond_se_over_D": 8.910904385937649e-05
+   },
+   "d_L_plus_4_seed_3": {
+    "D_stated": 19174.414317195442,
+    "skus_not_exact": 33,
+    "misses": 0,
+    "naive_ahead": [],
+    "naive_ahead_beyond_1_96_se": [],
+    "shortfall": 0,
+    "shortfall_over_D": 0.0,
+    "shortfall_beyond_se": 0,
+    "shortfall_beyond_se_over_D": 0.0
+   },
+   "d_L_plus_6_seed_0": {
+    "D_stated": 21468.152669287825,
+    "skus_not_exact": 38,
+    "misses": 0,
+    "naive_ahead": [],
+    "naive_ahead_beyond_1_96_se": [],
+    "shortfall": 0,
+    "shortfall_over_D": 0.0,
+    "shortfall_beyond_se": 0,
+    "shortfall_beyond_se_over_D": 0.0
+   },
+   "d_L_plus_6_seed_1": {
+    "D_stated": 20403.869949644788,
+    "skus_not_exact": 38,
+    "misses": 0,
+    "naive_ahead": [
+     19
+    ],
+    "naive_ahead_beyond_1_96_se": [
+     19
+    ],
+    "shortfall": 1.251360445205473,
+    "shortfall_over_D": 6.132956386674372e-05,
+    "shortfall_beyond_se": 1.251360445205473,
+    "shortfall_beyond_se_over_D": 6.132956386674372e-05
+   },
+   "d_L_plus_6_seed_2": {
+    "D_stated": 18414.503557650794,
+    "skus_not_exact": 36,
+    "misses": 0,
+    "naive_ahead": [],
+    "naive_ahead_beyond_1_96_se": [],
+    "shortfall": 0,
+    "shortfall_over_D": 0.0,
+    "shortfall_beyond_se": 0,
+    "shortfall_beyond_se_over_D": 0.0
+   },
+   "d_L_plus_6_seed_3": {
+    "D_stated": 19501.018394630843,
+    "skus_not_exact": 40,
+    "misses": 0,
+    "naive_ahead": [],
+    "naive_ahead_beyond_1_96_se": [],
+    "shortfall": 0,
+    "shortfall_over_D": 0.0,
+    "shortfall_beyond_se": 0,
+    "shortfall_beyond_se_over_D": 0.0
+   }
+  },
+  "naive_all_cpu_seconds": 0.04497200000000001,
+  "all_pass": true
+ },
+ "sections": [
+  "naive_all"
+ ],
+ "quick": false,
+ "complete": true,
+ "harness_seed": null
+}
