@@ -261,7 +261,8 @@ def test_nothing_passes_from_one_episode_to_the_next(play, monkeypatch):
     process holds neither the run folder nor the API key."""
     monkeypatch.setenv("OPENROUTER_API_KEY", "not-a-key")
     envs, popen = [], subprocess.Popen
-    monkeypatch.setattr(ev.subprocess, "Popen", lambda *a, env=None, **kw: envs.append(env) or popen(*a, env=env, **kw))
+    monkeypatch.setattr(ev.subprocess, "Popen", lambda cmd, env=None, **kw: ("--episode" in cmd and envs.append(env))
+                        or popen(cmd, env=env, **kw))  # the runner also asks ./h what it is, which is no episode
     _, both = play([], seeds=(0, 1), tag="both")
     _, alone = play([], seeds=(1,), tag="alone")
     assert jsonl(both / "episodes.jsonl")[1] == jsonl(alone / "episodes.jsonl")[0]
