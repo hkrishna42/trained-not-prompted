@@ -495,3 +495,45 @@ def test_sigterm_leaves_no_child_writing_to_the_run(tmp_path):
             proc.kill()
         for k in kids:
             subprocess.run(["kill", "-9", str(k)], check=False, capture_output=True)
+
+
+ARM = """
+import torch
+from experiments.ppo import train as P
+
+
+def make(observation_space, action_space, seed):
+    ck = torch.load(CKPT, weights_only=False)
+    pol = P.Policy(ck)
+
+    def act(obs):
+        return pol.act(obs)
+
+    act.checkpoint, act.train_seed = ck, 7
+    return act
+"""
+
+
+@pytest.mark.parametrize("arm", ["ppo", "ppo-ref"])
+def test_the_episode_runner_counts_with_this_file_as_d0240_says(tmp_path, monkeypatch, arm):
+    """D-0240: experiments/evaluate.py checks train.py with env_spec 14.5's static check, calls
+    train.features(obs) on each day's observation before the arm acts, and writes
+    train.input_counts(days, act.checkpoint) and act.train_seed. Through the real runner, a checkpoint saved
+    and loaded as a frozen arm would be gives the same profit and the same four counts as the checkpoint
+    evaluator, on a nominal and on a lead-time-shifted world. The checkpoint file lives in pytest's
+    temporary folder and is deleted with it (D-0205)."""
+    from experiments import evaluate as ev
+    src = (ROOT / "experiments" / "ppo" / "train.py").read_text()
+    assert storegym.check_arm_source(arm, src) == []
+    ev.check_modules(arm, {"experiments.ppo.train"})
+    ck = trained_checkpoint()[-1]
+    torch.save(ck, tmp_path / "ck.pt")
+    (tmp_path / "arms").mkdir()
+    (tmp_path / "arms" / f"{arm.replace('-', '_')}.py").write_text(ARM.replace("CKPT", repr(str(tmp_path / "ck.pt"))))
+    monkeypatch.setattr(ev, "ARMS_DIR", tmp_path / "arms")
+    for w in (world(), shifted_world()):
+        s = ev.play(arm, w, 0, kind="dev", run_id="R", campaign=None)["summary"]
+        mine = X.evaluate(ck, w, seeds=[0])[0]
+        assert s["profit"] == mine["profit"] and s["train_seed"] == 7
+        assert {k: s[k] for k in ev.INPUT_COUNTS} == {k: mine[k] for k in ev.INPUT_COUNTS}
+    assert s["held_input_days"] > 0          # the shifted world moved the held pipeline
