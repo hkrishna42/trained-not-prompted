@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T00:07:55Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/93 done. Ledger: 1959 events.
+== LAB BRIEF 2026-12-25T00:29:14Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/93 done. Ledger: 1970 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,14 +17,14 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T00:07:54Z by lead):
-  T3.4 is ready to merge at b411c45 (it already contains main at 7d4e2d9 and t34-deps); its anchors are identical under T3.3's final oracle (R-20261224-235347-9ef589). One T2.8 test is stale and fails on main since T3.3's merge; baseline-engineer is fixing it on a branch. T3.3's cited runs: tests, the first section group and lead_time have ended with exit 0; quality and full_size are still going.
-  NEXT: When T3.3's last two runs end: commit all five, have T3.3's author compare and submit. Then merge the stale-test fix and T3.4 (running experiments/tests and tests/runner on the merged tree first), rebuild run-env for the new lock, and have run-operator make T3.4's two cited runs. T4.2's fix and test-engineer's tests follow.
-  RISKS: Main has one known failing test until the fix is merged. The rest as in the previous handovers.
+Last handover (2026-12-25T00:29:13Z by lead):
+  T3.3: four of five cited runs have ended with exit 0 (tests 120 passed, first section group, quality, lead_time); full_size is still going. Ready to merge once it ends: the stale-test fix (07408a5), T3.4 (b411c45) and test-engineer's llm-A runner tests (9cc7c43). The first two were tried together on a scratch copy: 345 tests passed. llm-engineer is still on T4.2's round-1 fix (D-0248 to D-0250) and is making scratch runs.
+  NEXT: When full_size ends: commit it, have T3.3's author compare all five and submit, merge the stale-test fix and T3.4, rebuild run-env for the new lock, and start T3.4's two cited runs. When llm-engineer reports: try its branch with 9cc7c43 on a scratch copy, merge both, make new mock runs, and request T4.2 round 2 from prof-rl, test-engineer and integrity-auditor.
+  RISKS: Q-027: four duplicate refs in .git, none holding unique commits. Main has one failing test until 07408a5 is merged.
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2

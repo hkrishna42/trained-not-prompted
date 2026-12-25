@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2354d7b1c5d16ab6/experiments/llm_smoke.py", line 93, in <module>
+    main()
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2354d7b1c5d16ab6/experiments/llm_smoke.py", line 77, in main
+    evaluate.main(["--arm", "llm-A", "--world", str(run_dir / "world.json"), "--seeds", "0", "--cap-usd", "50"],
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2354d7b1c5d16ab6/experiments/evaluate.py", line 382, in main
+    d = episode(a.arm, w.resolve(), s, a.campaign, client, config)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2354d7b1c5d16ab6/experiments/evaluate.py", line 330, in episode
+    out = converse(cmd, client, config, cwd=tmp, env=env)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2354d7b1c5d16ab6/experiments/evaluate.py", line 298, in converse
+    fail("provider outage (protocol 10.4)", fallback_days_transport=outages, days=msg["context"]["days"])
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2354d7b1c5d16ab6/experiments/evaluate.py", line 286, in fail
+    raise InfrastructureFailure(failure)
+experiments.evaluate.InfrastructureFailure: {'cause': 'provider outage (protocol 10.4)', 'world_id': 'small-50', 'seed': 0, 'day': 18, 'fallback_days_transport': 19, 'days': 180}
+stderr of the episode's process:
+

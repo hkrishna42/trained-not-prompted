@@ -1,0 +1,68 @@
+{
+ "llm_config": {
+  "model": "lab/scripted",
+  "provider": "scripted",
+  "served": [
+   "lab/scripted",
+   "Scripted"
+  ],
+  "prices": {
+   "prompt": 0,
+   "completion": 0,
+   "request": 0.25
+  },
+  "max_tokens": 16000,
+  "params": {},
+  "prompt": "prompts/llm.md",
+  "event_names": null,
+  "prompt_text": "You run one grocery store. Every morning you set today's price and today's order for every item. Your aim is\nto make as much profit in total as you can.\n\nProfit is what customers pay, less the unit cost of what they bought, the cost of units written off, the cost\nof holding stock and the order fees. A sale lost for lack of stock earns nothing.\n\nHow customers buy\n- Each item has its own usual level of demand. Sales on any single day vary widely around the level expected\n  for that day, and a slow item can go days without a sale. Judge an item by many days.\n- The expected level rises and falls with the weekday, the season, the calendar's named events (sometimes from\n  a few days before the event) and SNAP days, and it can drift slowly. These effects multiply each other. Items\n  of the same department share the weekday, season, event and SNAP effects.\n- Expected demand also depends on today's price: it is multiplied by (price / list price) raised to a negative\n  power. The size of that power is the item's price sensitivity, and it differs between items. There is a limit\n  to how far a price cut can lift demand.\n- You can read the chain's estimate of an item's price sensitivity from its terms: it is the list price divided\n  by (list price minus unit cost). A thin margin means customers who react strongly to price, a wide margin\n  customers who react less. The true sensitivity can be higher or lower than the estimate, and only sales at\n  prices other than list price show it.\n- Yesterday's price, a sale you lost and the prices of other items do not change today's demand.\n\nRunning the store well\n- Estimate an item's demand from the days it did not sell out. On a day it sold out, demand was at least the\n  sales and may have been more.\n- Count what is on hand and what is on order. Together they should cover expected demand until the order after\n  this one could arrive, plus a margin for a busy day. Keep a larger margin where a lost sale costs much more\n  than a leftover unit, and a smaller one where units spoil before they would sell.\n- Weigh the order fee and the case pack against the cost of holding or writing off the extra units.\n- If the chain's estimate is right, list price is about the best everyday price for an item. If its customers\n  react less than that, a price somewhat above list earns more; if they react more, a price somewhat below. To\n  find out, try another price for several days, compare sales with what you expected at list, and keep the price\n  that earns more.\n- Cut a price as well when units would otherwise be written off.\n\nYour notes\n- Each message ends with \"Your notes:\", followed by the notes you last wrote. They start empty. You see none of\n  your earlier messages or replies, so your notes are your only memory.\n- The message already shows recent days of sales, prices, sold-out days and write-offs. Use the notes for what\n  it does not show: your estimates for each item, what you tried and learned, and what you plan.\n- The notes in your reply replace the old ones, so repeat what you want to keep. They can hold at most 2,000\n  tokens; anything beyond that is cut off at the end. On a day when your reply is missing or cannot be read,\n  your old notes stay.\n\nYour reply is the JSON object described below, after the rules.\n- Give one entry for every item label in today's message (the labels at the start of the item lines), and no\n  entry for any other label.\n- \"price\" is the bare amount and nothing else: copy only the price itself from the item's allowed prices, not\n  the level in brackets before it, not the multiplier after it, and no currency sign.\n- \"order\" is a number of cases, not of units.\n- Write nothing before or after the object. Anything you want to explain goes in the notes.\n"
+ },
+ "prompt_file_sha256": "ee985f051466a39d7ba39509956d3b5a81a6719257484d26de54bd48e726336f",
+ "playing": null,
+ "not_started": [],
+ "api_calls": 182,
+ "cost_usd": 0,
+ "cost_kind": "api",
+ "llm": {
+  "mock": true,
+  "calls": 180,
+  "charged_usd": 23.25,
+  "reported_usd": 22.25,
+  "reserved_usd": 1.0,
+  "budget_stop": false
+ },
+ "metrics": {
+  "days": 180,
+  "calls": 180,
+  "attempts": 182,
+  "wall_seconds_per_day_without_the_model": 0.019007505554084977,
+  "system_tokens": 1738,
+  "rules_tokens": 798,
+  "user_tokens_per_day_mean": 19818.11111111111,
+  "user_tokens_per_day_max": 21650,
+  "fallback_days_parse": 1,
+  "fallback_days_refusal": 1,
+  "fallback_days_timeout": 1,
+  "fallback_days_transport": 1,
+  "fallback_days_exception": 0,
+  "fallback_sku_fields": 3,
+  "notes_truncations": 1,
+  "api_calls": 182,
+  "input_tokens": 3836670,
+  "output_tokens": 164022,
+  "served_model_mismatches": 0,
+  "order_qmax_setdowns": 1,
+  "price_clips": 1,
+  "order_clips": 42
+ },
+ "arm": "llm-A",
+ "worlds": [
+  "small-50"
+ ],
+ "seeds": [
+  0
+ ],
+ "harness_seed": null,
+ "note": "counts only; any score is computed from episodes.jsonl by analysis code (protocol 4.2)",
+ "synthetic": true
+}
