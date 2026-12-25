@@ -1,0 +1,10 @@
+{
+ "metrics": {
+  "arrays_compared": 360,
+  "arrays_differing": 0,
+  "identical": true
+ },
+ "differing": [],
+ "old_root": "/private/tmp/claude-501/s/266707906230/scratchpad/rl-engineer-T3.4/old2",
+ "new_root": "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a73dded850820e108"
+}
