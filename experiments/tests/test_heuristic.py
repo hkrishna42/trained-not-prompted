@@ -1,5 +1,5 @@
-"""`heuristic`, class H* (T3.1; protocol 4.10 as D-0261 amends it): every formula by hand, textbook cases with
-published answers, the estimation window and its two fallbacks, the ranges of theta, a second implementation
+"""`heuristic`, class H* (T3.1; protocol 4.10 as D-0268 amends it): every formula by hand, textbook cases with
+published answers, the days the estimate uses and what a sold-out one says, the ranges of theta, a second implementation
 (plain_hstar.py) on random worlds, and the no-peek test (protocol 10.10).
 
 ORDER_MU is the set-up most tests read numbers through: book shelf life 1, margin 1/2 and a vanishing holding
@@ -14,7 +14,7 @@ import pytest
 import simkit as K
 from hypothesis import given
 from hypothesis import strategies as st
-from plain_hstar import Plain, expected_sales
+from plain_hstar import Plain, at_least, expected_sales
 from test_arms import obs, with_stock
 from test_no_peek import _same_up_to, future_perturbed
 
@@ -43,6 +43,17 @@ def morning(today=0, n=1, **f):
 
 def order(act, **f):
     return act(morning(**f))["order"].tolist()
+
+
+def follow(act, o, days):
+    """What `act` orders on the mornings after each of `days` = (sales, sold out), which follow o's history."""
+    out = []
+    for sold, empty in days:
+        for key, v in (("sales_hist", sold), ("soldout_hist", empty), ("price_hist", 1.0)):
+            o[key] = np.hstack([o[key][:, 1:], np.full((len(o[key]), 1), float(v))])
+        o["weekday"] = np.roll(o["weekday"], 1)
+        out += act(o)["order"].tolist()
+    return out
 
 
 def alternating(mean, sd, h=28):
@@ -140,7 +151,7 @@ def test_textbook_eoq():
 
 
 def test_attempt_0_gives_a_perishable_no_reorder_gap_and_a_non_perishable_its_eoq():
-    """M2 (D-0261): the first m_Q is the perishable one."""
+    """M2 (D-0268): the first m_Q is the perishable one."""
     f = {"shelf_life": [5, 0]}
     s, S = levels([10, 10], [4, 4], [2, 2], **f)
     assert S - s == pytest.approx([0, math.sqrt(2 * 0.25 * 10 / (0.25 * 3 / 365))])
@@ -214,7 +225,7 @@ def test_outdating_looks_over_each_skus_own_lead_time_plus_one_day():
 
 
 def test_the_estimate_is_floored_at_half_a_sale_per_history():
-    """B3 (D-0261): no sale in 28 days gives mu = 1/56. A non-perishable then has s = 2/56 + z sqrt(2/56) = 0.578
+    """B3 (D-0268): no sale in 28 days gives mu = 1/56. A non-perishable then has s = 2/56 + z sqrt(2/56) = 0.578
     and S = 2.66 (prof-or r1), so an empty shelf gets one case and a shelf with one unit gets nothing. A
     perishable at the floor fails the case rule."""
     s, S = levels(1 / 56, math.sqrt(1 / 56), 2)
@@ -227,7 +238,7 @@ def test_the_estimate_is_floored_at_half_a_sale_per_history():
                  price_hist=np.ones((1, 14))) == [4]                # 1/28 with H = 14: S = 3.9
 
 
-# ------------------------------------------------------------- the case rule and the base price (B2, D-0261)
+# ------------------------------------------------------------- the case rule and the base price (B2, D-0268)
 def slow(units, life=6, pack=4, **f):
     """A SKU that sold `units` in 28 days at list: price 4, cost 2.6 (g = 0.35), fee 0.25."""
     sales = np.zeros((1, 28))
@@ -257,7 +268,7 @@ def test_a_perishable_is_ordered_only_if_a_case_is_expected_to_pay():
     assert [sold(27), sold(28)] == [[0], [2]]
     assert [sold(28, disposal_rate=[0.1]), sold(29, disposal_rate=[0.1])] == [[0], [2]]
     assert sold(28, order_fee=[0.3]) == [0]
-    assert sold(27, shelf_life=[0], holding_rate=[0.25]) != [0]                          # a non-perishable has no case rule
+    assert sold(27, shelf_life=[0], holding_rate=[0.25]) != [0]     # a non-perishable has no case rule
 
 
 def test_the_base_price_is_the_index_at_which_a_case_earns_most():
@@ -286,32 +297,25 @@ def test_markdown_bands_step_down_from_the_skus_own_base_price():
     assert arm()(o)["price"].tolist() == [1]                        # base 3
 
 
-# --------------------------------------------------------------------------- the second look (B2, D-0261)
-def empty(days_in_stock=0, sales=0.0, h=28):
-    """The last `days_in_stock` days in stock at `sales` a day; every other day of the history sold out."""
-    flags, sold = np.ones((1, h)), np.zeros((1, h))
-    if days_in_stock:
-        flags[0, -days_in_stock:], sold[0, -days_in_stock:] = 0, sales
-    return {"soldout_hist": flags, "sales_hist": sold}
-
-
+# --------------------------------------------------------------------------- the second look (B2, D-0268)
 def test_a_dropped_sku_is_looked_at_again_once_its_history_is_empty():
-    """9 sales in 28 days do not pay (x = 0.48) but twice that rate would. Dropped while any day of the history
-    is in stock; ordered again from the first all-empty history until 7 in-stock days give a fresh estimate."""
-    act = arm(weekday=False)
-    assert order(act, **slow(9)) == [0]
-    assert order(act, **{**slow(9), **empty(1)}) == [0]             # estimate carried, one in-stock day left
-    assert order(act, **{**slow(9), **empty()}) == [1]              # 28 empty days: the second look
-    assert order(act, **{**slow(9), **empty(3)}) == [1]             # it lasts while the estimate is old
-    assert order(act, **{**slow(9), **empty(7)}) == [0]             # 7 days, no sale: dropped again
-    assert order(act, **{**slow(9), **empty(6)}) == [0]             # and the look is over
-    assert order(act, **{**slow(9), **empty(7, 2.0)}) == [2]        # a fresh estimate that pays: ordinary orders
+    """9 sales in 28 days do not pay (x = 0.48) but twice that rate would. The SKU gets no order while a day of its
+    history was stocked, and one from the first morning that sees 28 empty days. The case's days then join the
+    remembered ones: each new day replaces one of the first 9, which sold 1, so after selling 2 on two days the sum is
+    11 (x = 0.59), a case pays, and orders go on. Selling nothing ends the look."""
+    act, o = arm(weekday=False), morning(**slow(9))
+    assert act(o)["order"].tolist() == [0]
+    assert follow(act, o, [(0, 1)] * 28) == [0] * 27 + [1]
+    assert follow(act, o, [(2, 0), (2, 0)]) == [0, 1]
+    act, o = arm(weekday=False), morning(**slow(9))
+    act(o)
+    assert follow(act, o, [(0, 1)] * 28)[-1] == 1 and follow(act, o, [(0, 0)] * 3) == [0] * 3
 
 
 def test_there_is_no_second_look_where_twice_the_estimate_would_not_pay():
-    act = arm()
-    assert order(act, **slow(4)) == [0]                             # x = 0.21
-    assert order(act, **{**slow(4), **empty()}) == [0]
+    act, o = arm(weekday=False), morning(**slow(4))                 # x = 0.21
+    act(o)
+    assert follow(act, o, [(0, 1)] * 40) == [0] * 40
 
 
 # ------------------------------------------------------------------------------ price-corrected sales (B1)
@@ -355,18 +359,17 @@ def test_weekday_factors_cover_today_and_the_next_L_days():
 def test_a_weekday_factor_keeps_its_last_defined_value():
     """4.10: undefined when no estimation day falls on weekday v or mean sales are 0; 1 if it never was defined."""
     v = np.arange(28) % 7
-    seen = {"sales_hist": np.where(v == 0, 24.0, 10.0)[None, :], **ORDER_MU}       # mu 12, omega_0 = 2
-    hidden = {"sales_hist": np.where(v == 0, 0.0, 10.0)[None, :], "soldout_hist": (v == 0)[None, :], **ORDER_MU}
-    act = arm()
-    assert order(act, **seen) == [34]                               # 24 + 10
-    assert order(act, **hidden) == [30]                             # mu 10: omega_0 still 2, omega_1 now 1
-    assert order(arm(), **hidden) == [20]                    # never defined: 1
-    assert order(act, sales_hist=np.zeros((1, 28)), **ORDER_MU) == [0]
-    assert order(act, **hidden) == [30]                             # a zero-sales window defined nothing new
+    hidden = {"sales_hist": np.where(v == 0, 0.0, 10.0)[None, :], "soldout_hist": (v == 0)[None, :]}
+    assert order(arm(), **hidden, **ORDER_MU) == [20]               # never defined: 1
+    act, o = arm(w=14), morning(sales_hist=np.where(v == 0, 24.0, 10.0)[None, :], **ORDER_MU)
+    assert act(o)["order"].tolist() == [34]                         # mu 12, omega_0 = 2: 24 + 10
+    weeks = [(0, 1), *[(10, 0)] * 6] * 3                            # weekday 0 opens empty: 14 days without it
+    got = follow(act, o, weeks)                                     # last defined by one day at 24 and 13 at 10,
+    assert got[-1] == math.ceil(10 * (24 / 11 + 1)) == 32           # so omega_0 = 24 / 11; mu 10, omega_1 = 1
 
 
 def test_weekday_factors_are_pooled_over_the_department():
-    """M1 (D-0261): one SKU sells 17 on weekday 3 and 10 otherwise (mu 11), the other 11 a day. Together weekday 3
+    """M1 (D-0268): one SKU sells 17 on weekday 3 and 10 otherwise (mu 11), the other 11 a day. Together weekday 3
     is 28 / 22 and the rest 21 / 22, so on weekday 3 at L = 1 both want 11 (49 / 22) = 24.5. In departments of
     their own they want 27 and 22."""
     f = {k: v * 2 for k, v in ORDER_MU.items()}
@@ -376,7 +379,7 @@ def test_weekday_factors_are_pooled_over_the_department():
 
 
 def test_the_spread_is_taken_around_the_weekday_means():
-    """m2 (D-0261), dz = 1. 17,000 on weekday 3 and 10,000 otherwise has no spread left once the weekday is
+    """m2 (D-0268), dz = 1. 17,000 on weekday 3 and 10,000 otherwise has no spread left once the weekday is
     known, so sigma is its floor; without weekday factors it is the plain sample sd."""
     sales = np.where(np.arange(28) % 7 == 3, 17e3, 1e4)[None, :]
     f = {"sales_hist": sales, **ORDER_MU}
@@ -392,31 +395,59 @@ def test_the_spread_is_the_sample_sd_floored_at_the_root_of_the_mean():
     assert order(arm(**theta), sales_hist=np.full((1, 28), 1e4), **ORDER_MU) == [math.ceil(20_000 + 100 * math.sqrt(2))]
 
 
-def window(in_stock_recent, in_stock_old, recent=10.0, old=20.0):
-    """28 days, `old` then `recent` in halves of 14; the days beyond the in-stock counts are sold out at 0."""
-    flags = np.ones((1, 28))
-    flags[0, :in_stock_old] = 0
-    flags[0, 28 - in_stock_recent:] = 0
-    sales = np.where(np.arange(28) < 14, old, recent) * (1 - flags)
-    return {"sales_hist": sales, "soldout_hist": flags, **ORDER_MU}
+def test_the_estimate_uses_the_last_w_days_with_stock_to_sell():
+    """14 days at 20, then 14 at 10. A day that opened empty (sold out, no sales) is passed over, not counted."""
+    f = {"sales_hist": np.repeat([20.0, 10.0], 14)[None, :], **ORDER_MU}
+    assert order(arm(w=14, **FLAT), **f) == [20] and order(arm(**FLAT), **f) == [30]
+    gap = {**f, "soldout_hist": np.zeros((1, 28)), "sales_hist": f["sales_hist"].copy()}
+    gap["soldout_hist"][0, 14:18], gap["sales_hist"][0, 14:18] = 1, 0
+    assert order(arm(w=14, **FLAT), **gap) == [26]                  # 10 days at 10 and 4 at 20: 12.86
 
 
-def test_the_window_widens_below_7_in_stock_days_and_never_uses_a_sold_out_day():
-    act = arm(w=14, **FLAT)
-    assert order(act, **window(14, 14)) == [20]                     # mu 10: the last 14 days only
-    assert order(act, **window(7, 14)) == [20]                      # 7 are enough
-    assert order(act, **window(6, 14)) == [34]                      # 6 are not: (6 x 10 + 14 x 20) / 20 = 17
-    assert order(arm(**FLAT), **window(14, 14)) == [30]             # w = H: mu 15
+def test_the_arm_remembers_its_stocked_days_through_a_stockout():
+    """However long the shelf is empty the estimate stands, and the days after it replace the oldest one by one."""
+    act, o = arm(w=14, **FLAT), morning(**ORDER_MU)
+    assert act(o)["order"].tolist() == [20]
+    assert follow(act, o, [(0, 1)] * 40) == [20] * 40
+    assert follow(act, o, [(24, 0)] * 14) == [20 + 2 * k for k in range(1, 15)]
 
 
-@pytest.mark.parametrize("w", [None, 14])
-def test_the_last_estimate_is_carried_below_7_in_stock_days_in_all_of_H(w):
-    """dz = 1 and z = 0: S = 2 mu + sigma sqrt(2), with sigma = sqrt(mu) and flat weekdays at first."""
-    act = arm(w=w, dz=(1.0, 0.0, 0.0))
-    assert order(act, **window(14, 14, 10, 10)) == [25]             # 20 + sqrt(20)
-    assert order(act, **window(3, 3, 3, 1)) == [25]                 # 6 left: mu, sigma and omega carried
-    assert order(act, **window(0, 0)) == [25]                       # a long stockout never lowers it
-    assert order(act, **window(4, 3, 1, 1)) == [4]                  # 7 left: a fresh estimate, 2 + sqrt(2)
+def test_a_sold_out_day_counts_as_demand_of_at_least_its_sales():
+    """E[X | X >= x] for X Poisson with mean 1: 1 / (1 - e^-1) at x = 1 and (1 - e^-1) / (1 - 2 e^-1) at x = 2."""
+    e = math.exp(-1)
+    want = [1 / (1 - e), (1 - e) / (1 - 2 * e)]
+    assert H.at_least(np.array([1.0, 2.0]), np.ones(2)) == pytest.approx(want)
+    assert [at_least(x, 1.0) for x in (1, 2)] == pytest.approx(want)
+    assert H.at_least(np.array([500.0, 3.0]), np.array([0.01, 0.0])) == pytest.approx([500, 3])  # far above the mean
+    assert H.at_least(np.array([2.0]), np.array([400.0])) == pytest.approx([400])                # and far below it
+
+
+def test_the_estimate_settles_at_the_likeliest_rate():
+    """14 days in stock at 1 and 14 sold out at 2, read every morning: the likeliest Poisson rate m has
+    14 (1 - m) + 14 (E[X | X >= 2] - m) = 0. Dropping the sold-out days would say 1, and taking them as they are 1.5."""
+    f = {"sales_hist": np.tile([1.0, 2.0], 14)[None, :], "soldout_hist": np.tile([0, 1], 14)[None, :]}
+    seen, real = [], H.levels
+    act = arm(**FLAT)
+    H.levels = lambda mu, *a: (seen.append(mu.item()), real(mu, *a))[1]
+    try:
+        act(morning(**f))
+        o = morning(**f)
+        for k in range(100):
+            follow(act, o, [(1, 0) if k % 2 == 0 else (2, 1)])
+    finally:
+        H.levels = real
+    m = seen[-1]
+    assert seen[0] == pytest.approx((1 + at_least(2, 1.5)) / 2)     # one step, from the sales as they stand
+    assert m == pytest.approx((1 + at_least(2, m)) / 2) and 1.7 < m < 2
+
+
+def test_a_sold_out_marked_down_day_is_read_at_its_own_price():
+    """ORDER_MU, b = 2: at half price demand is 4 mu. The day's bound is on that demand, and the rate at list is a
+    quarter of it: 14 days in stock at 10, and 14 at half price sold out at 40."""
+    out = np.repeat([0.0, 1.0], 14)[None, :]
+    f = {**ORDER_MU, "soldout_hist": out, "price_hist": 1 - out / 2, "sales_hist": 10 + 30 * out}
+    want = 2 * (10 + at_least(40, 40.0) / 4) / 2
+    assert order(arm(**FLAT), **f) == [math.ceil(want)] == [22]
 
 
 # ---------------------------------------------------------------------------------- the price
@@ -492,8 +523,7 @@ def test_the_arm_equals_the_plain_version_and_every_branch_is_met(theta):
         plain, act = Plain(theta) if seed else plain, H.make(env.observation_space, env.action_space, 0, theta)
         K.rollout(env, beside(plain, act, int(env.action_space["order"].nvec[0]) - 1), seed, 120)
         met = {k for k, v in plain.seen.items() if v}
-        assert met >= {"dropped", "looked", "ordered", "below_list", "marked_down", "carried"}, plain.seen
-        assert ("widened" in met) == (theta["w"] is not None)
+        assert met >= {"dropped", "looked", "ordered", "below_list", "marked_down", "filled"}, plain.seen
 
 
 @given(K.worlds(costs=True).map(longer), st.sampled_from([ATTEMPT_0, FULL]), st.integers(0, 2**31))

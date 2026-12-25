@@ -1,4 +1,4 @@
-"""Deliberate breaks of experiments/arms/heuristic.py (class H* as D-0261 amends it) and of the runner's fallback
+"""Deliberate breaks of experiments/arms/heuristic.py (class H* as D-0268 amends it) and of the runner's fallback
 count, for T3.1. Not a test module: pytest does not collect it. Run from the repository root, one process at a
 time (about five minutes), under ./h run exec:
 
@@ -43,38 +43,40 @@ BREAKS = [
     (ARM, "base = np.where(life > 0, best, top)", "base = top"),
     (ARM, "base = np.where(life > 0, best, top)", "base = best"),
     (ARM, "(life == 0) | (earns > 0)", "(earns > 0)"),
-    (ARM, "stocked & (net <= s)", "(net <= s)"),
+    (ARM, "wanted & (net <= s)", "(net <= s)"),
     # the second look
-    (ARM, " | (look & (best_case(LOOK * rate, top, obs)[1] > 0))", ""),
-    (ARM, "look & (best_case(LOOK * rate, top, obs)[1] > 0)", "look"),
-    (ARM, "(look | ~in_stock.any(axis=1)) & ~fresh", "~in_stock.any(axis=1)"),
-    (ARM, "(look | ~in_stock.any(axis=1)) & ~fresh", "look | ~in_stock.any(axis=1)"),
-    (ARM, "~in_stock.any(axis=1)) & ~fresh", "~fresh)"),
-    # the estimate
+    (ARM, " | (earns > 0) | look", " | (earns > 0)"),
+    (ARM, "look = ~stocked[:, -H:].any(axis=1) & (best_case(LOOK * rate, top, obs)[1] > 0)", "look = ~stocked[:, -H:].any(axis=1)"),
+    (ARM, "look = ~stocked[:, -H:].any(axis=1) & ", "look = "),
+    (ARM, "~stocked[:, -H:].any(axis=1)", "~stocked[:, -H + 1:].any(axis=1)"),
+    # the days the estimate uses
     (ARM, '(theta["w"] or H)', "H"),
-    (ARM, "np.arange(H) >= H -", "np.arange(H) > H -"),
-    (ARM, "days = in_stock & recent", "days = np.broadcast_to(recent, in_stock.shape)"),
-    (ARM, "keepdims=True) < MIN_DAYS", "keepdims=True) <= MIN_DAYS"),
-    (ARM, "fresh, mean = n >= MIN_DAYS", "fresh, mean = n > MIN_DAYS"),
-    (ARM, "fresh, mean = n >= MIN_DAYS", "fresh, mean = n >= 1"),
-    (ARM, ' / lift(obs["price_hist"], b[:, None]) * days', " * days"),
+    (ARM, 'axis=1)[:, ::-1] <= (theta["w"] or H)', 'axis=1)[:, ::-1] < (theta["w"] or H)'),
+    (ARM, "stocked = ~out | (sold > 0)", "stocked = ~out"),
+    (ARM, "stocked = ~out | (sold > 0)", "stocked = np.ones_like(out)"),
+    (ARM, "np.concatenate([past, new[:, :, -1:]], axis=2)", "new"),
+    (ARM, "np.cumsum(stocked[:, ::-1], axis=1)[:, ::-1]", "np.cumsum(np.ones_like(stocked)[:, ::-1], axis=1)[:, ::-1]"),
+    # a sold-out day
+    (ARM, "mean * gammainc(sold - 1, mean)", "mean * gammainc(sold, mean)"),
+    (ARM, "out=sold.copy(), where=tail > 1e-300", "out=np.zeros_like(sold), where=tail > 1e-300"),
+    (ARM, "np.where(out, at_least(np.maximum(sold, 1), expected), sold)", "sold"),
+    (ARM, "@ profile @ on.T) * charged", "@ profile @ on.T)"),
+    (ARM, '(obs["category"] @ profile @ on.T) * charged', "charged"),
+    (ARM, "rate = (sold / charged * days).sum(axis=1) / n", "rate = (sold * days).sum(axis=1) / n"),
+    # the estimate
+    (ARM, "sold) / charged * days", "sold) * days"),
     (ARM, "np.maximum(mean, 1 / (2 * H))", "mean"),
     (ARM, "1 / (2 * H)", "1 / H"),
     (ARM, "1 / (2 * H)", "1 / 56"),
-    (ARM, "rate = np.where(fresh, np.maximum(mean, 1 / (2 * H)), rate)", "rate = np.maximum(mean, 1 / (2 * H))"),
     (ARM, "np.maximum(n - 1, 1)", "np.maximum(n, 1)"),
-    (ARM, "spread = np.where(fresh, np.sqrt((off ** 2).sum(axis=1) / np.maximum(n - 1, 1)), spread)",
-     "spread = np.sqrt((off ** 2).sum(axis=1) / np.maximum(n - 1, 1))"),
     (ARM, "mean[:, None] * (omega @ on.T)) * days", "mean[:, None]) * days"),
     (ARM, "(omega @ on.T)) * days", "(omega @ on.T))"),
     (ARM, "up = lift(MULT[base], b)", "up = 1.0"),
     (ARM, "spread * up, np.sqrt(mu)", "spread, np.sqrt(mu)"),
     (ARM, "np.maximum(spread * up, np.sqrt(mu))", "spread * up"),
     # weekday factors
-    (ARM, "(today - H + np.arange(H)) % 7", "(today - H + 1 + np.arange(H)) % 7"),
+    (ARM, "(today + np.arange(-out.shape[1], 0)) % 7", "(today + 1 + np.arange(-out.shape[1], 0)) % 7"),
     (ARM, "out=profile.copy()", "out=np.ones_like(profile)"),
-    (ARM, "(fresh * mean)[:, None] * (days @ on)", "mean[:, None] * (days @ on)"),
-    (ARM, "fresh[:, None] * (sales @ on)", "sales @ on"),
     (ARM, 'if theta["weekday"]:', "if True:"),
     (ARM, "(today + h) % 7", "(today + 1 + h) % 7"),
     (ARM, "h <= L[:, None]", "h < L[:, None]"),

@@ -1,14 +1,14 @@
 """`heuristic` (T3.1): class H* of protocol 4.10, whose table gives every formula below and its source. Per SKU:
 base-stock ordering, (s,S) through the EOQ reorder gap, newsvendor critical ratios, an outdating-adjusted
 inventory position, and markdowns triggered by expiring stock (after Fadda et al. 2024, fadda2024jointdiscount).
-Sales are corrected for the price they were sold at, and a perishable is stocked, at the base price that pays
-best, only if one case is expected to pay (D-0261).
+Sales are corrected for the price they were sold at, a sold-out day counts as demand of at least its sales, and
+a perishable is stocked, at the base price that pays best, only if one case is expected to pay (D-0268).
 
 THETA is all a tuning attempt may change (4.10); it is attempt 0 as first committed. The formulas and the
-constants below it are the class. Observation fields only (env_spec 10); the state is the last estimate, which
-starts empty each episode. D-0253 and D-0261 record how 4.10 is read where its text leaves a choice."""
+constants below it are the class. Observation fields only (env_spec 10); the state is the days observed so far
+and yesterday's estimate, and it starts empty each episode. D-0253 and D-0268 record how 4.10 is read."""
 import numpy as np
-from scipy.special import pdtr, pdtrc
+from scipy.special import gammainc, pdtr, pdtrc
 
 from experiments.arms.basestock import LIST, MIN_DAYS, Z, critical_ratio
 from storegym.assign import DEFAULTS
@@ -22,7 +22,7 @@ THETA = {
     "overstock": None,       # (m_O, D_O), or None: off
     "b": 0,                  # base price offset from list, in grid steps
     "weekday": True,         # weekday factors
-    "w": None,               # estimation window in days, or None: all H days of history
+    "w": None,               # stocked days the estimate uses, or None: H
 }
 RANGES = {  # protocol 4.10's; a value outside them is not in the class
     "dz": lambda v, H: len(v) == 3 and all(-2 <= x <= 2 for x in v),
@@ -49,6 +49,12 @@ def lift(mult, b):
 def expected_sales(n, mean):
     """E[min(n, X)], X Poisson: what one case of n units sells in its life."""
     return n * pdtrc(n, mean) + mean * pdtr(n - 1, mean)
+
+
+def at_least(sold, mean):
+    """E[X | X >= sold], X Poisson, sold >= 1: the demand of a day that sold out at `sold` units."""
+    tail = gammainc(sold, mean)                                             # P(X >= sold)
+    return np.divide(mean * gammainc(sold - 1, mean), tail, out=sold.copy(), where=tail > 1e-300)
 
 
 def best_case(rate, top, obs):
@@ -81,38 +87,44 @@ def make(observation_space, action_space, seed, theta=THETA):
     if bad:
         raise ValueError(f"theta outside protocol 4.10's ranges: {bad}")
     n_sku, q_max = len(action_space["order"].nvec), int(action_space["order"].nvec[0]) - 1
-    recent = np.arange(H) >= H - (theta["w"] or H)
-    rate, spread, look = np.zeros(n_sku), np.zeros(n_sku), np.zeros(n_sku, dtype=bool)
+    past, rate = None, None
     profile = np.ones((observation_space["category"].shape[1], 7))            # weekday factors by department
 
     def act(obs):
-        nonlocal rate, spread, look, profile
+        nonlocal past, rate, profile
         L, life, today = obs["lead_time"], obs["shelf_life"], int(np.argmax(obs["weekday"]))
         lo, hi = obs["price_range"].T
         b = obs["list_price"] / (obs["list_price"] - obs["unit_cost"])
 
-        # the rate at list: in-stock days of the last w, else of all H, else the last estimate stands
-        in_stock = obs["soldout_hist"] == 0
-        days = in_stock & recent
-        days = np.where(days.sum(axis=1, keepdims=True) < MIN_DAYS, in_stock, days)
-        n, sales = days.sum(axis=1), obs["sales_hist"] / lift(obs["price_hist"], b[:, None]) * days
-        fresh, mean = n >= MIN_DAYS, sales.sum(axis=1) / np.maximum(n, 1)
-        on = np.eye(7)[(today - H + np.arange(H)) % 7]                        # the weekday of each history column
+        # the last w days on which each SKU had stock to sell: the history on day 0, then yesterday, remembered
+        new = np.stack([obs[k] for k in ("sales_hist", "price_hist", "soldout_hist")])
+        past = new if past is None else np.concatenate([past, new[:, :, -1:]], axis=2)
+        sold, charged, out = past[0], lift(past[1], b[:, None]), past[2] == 1
+        stocked = ~out | (sold > 0)
+        days = stocked & (np.cumsum(stocked[:, ::-1], axis=1)[:, ::-1] <= (theta["w"] or H))
+        n = np.maximum(days.sum(axis=1), 1)
+
+        # demand at list on those days, a sold-out one read as at least its sales at yesterday's estimate
+        on = np.eye(7)[(today + np.arange(-out.shape[1], 0)) % 7]             # the weekday of each day
+        if rate is None:
+            rate = (sold / charged * days).sum(axis=1) / n
+        expected = rate[:, None] * (obs["category"] @ profile @ on.T) * charged
+        sales = np.where(out, at_least(np.maximum(sold, 1), expected), sold) / charged * days
+        mean = sales.sum(axis=1) / n
         if theta["weekday"]:
-            due = obs["category"].T @ ((fresh * mean)[:, None] * (days @ on))
-            profile = np.divide(obs["category"].T @ (fresh[:, None] * (sales @ on)), due, out=profile.copy(), where=due > 0)
+            due = obs["category"].T @ (mean[:, None] * (days @ on))
+            profile = np.divide(obs["category"].T @ sales @ on, due, out=profile.copy(), where=due > 0)
         omega = obs["category"] @ profile
         off = (sales - mean[:, None] * (omega @ on.T)) * days                 # around the weekday means
-        rate = np.where(fresh, np.maximum(mean, 1 / (2 * H)), rate)
-        spread = np.where(fresh, np.sqrt((off ** 2).sum(axis=1) / np.maximum(n - 1, 1)), spread)
+        rate, spread = np.maximum(mean, 1 / (2 * H)), np.sqrt((off ** 2).sum(axis=1) / np.maximum(n - 1, 1))
 
-        # the base price, and whether a case of a perishable pays there; a dropped SKU is looked at again once
-        # its history holds no in-stock day, until it has a fresh estimate
+        # the base price, and whether a case of a perishable pays there. A dropped SKU gets a second look when none
+        # of its H days of history had stock
         top = np.clip(LIST + theta["b"], lo, hi).astype(int)
         best, earns = best_case(rate, top, obs)
         base = np.where(life > 0, best, top)
-        look = (look | ~in_stock.any(axis=1)) & ~fresh
-        stocked = (life == 0) | (earns > 0) | (look & (best_case(LOOK * rate, top, obs)[1] > 0))
+        look = ~stocked[:, -H:].any(axis=1) & (best_case(LOOK * rate, top, obs)[1] > 0)
+        wanted = (life == 0) | (earns > 0) | look
         up = lift(MULT[base], b)
         mu = rate * up
         sd = np.maximum(spread * up, np.sqrt(mu))
@@ -132,7 +144,7 @@ def make(observation_space, action_space, seed, theta=THETA):
             outdating = np.where(k <= np.minimum(L + 1, life), np.maximum(outdating, expiring(k) - mu * k), outdating)
         net = ip - outdating
         cases = np.ceil(np.round((S - net) / obs["case_pack"], 9))            # 27.000000000000004 / 3 is 9 cases
-        order = np.where(stocked & (net <= s) & (net < S), np.minimum(cases, q_max), 0)
+        order = np.where(wanted & (net <= s) & (net < S), np.minimum(cases, q_max), 0)
 
         price = base
         for k, depth in enumerate(theta["D"], 1):
