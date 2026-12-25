@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T05:50:02Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 36/95 done. Ledger: 2342 events.
+== LAB BRIEF 2026-12-25T06:02:14Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 36/95 done. Ledger: 2345 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,18 +17,19 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T05:50:02Z by lead):
-  integrity-auditor said revise on T4.2b (r1): a subfolder of a run's own folder escapes the comparison with the ledger, and its files are part of the run's record. Confirmed by reading. llm-engineer is fixing it: any folder below results/ that is not a run's own is refused. test-engineer has not reported yet.
-  NEXT: Pass test-engineer's (a13d0f7bc4e2b9b34) report on T4.2b to llm-engineer (a2354d7b1c5d16ab6) when it arrives, without showing either reviewer the other's. Then: read the fix, trial merge with the full suite, merge, cited runs, round 2 with both. T3.2 and T3.3 are with their authors; T3.1 is on hold until G1; T0.9 waits for Hari's choice.
-  RISKS: The subfolder path is open on main until the fix is merged; no run has used it. Other programs can still open the seal until Q-035 is answered; no test world exists.
+Last handover (2026-12-25T06:02:13Z by lead):
+  Both reviewers said revise on T4.2b. Both found that a subfolder of a run's folder escapes the comparison (test-engineer showed it through the real ./h); test-engineer also found that evaluate.py --episode, and the runner with an ended run's record, can open the test-world seal from a plain shell. llm-engineer has both reports and is closing all of it, with the reviewers' probes as tests.
+  NEXT: On llm-engineer's (a2354d7b1c5d16ab6) report: read the change, trial merge with the full suite, merge, cited runs by run-operator, round 2 with test-engineer (a13d0f7bc4e2b9b34) and integrity-auditor (a7f5885d71b530e79). T3.2 (a9de005226e6b6038) and T3.3 (a2c08ccf11af5b1d1) are with their authors; T3.1 is on hold until G1; T0.9 waits for Hari's choice.
+  RISKS: These paths are open on main until the fix is merged; no run has used them and no test world exists. A program other than evaluate.py can still open the seal, from a command (Q-035) or a plain shell.
 Reviews not yet passed:
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
   task:T4.2b integrity-auditor: revise (docs/reviews/task-T4.2b__integrity-auditor__r1.md)
+  task:T4.2b test-engineer: revise (docs/reviews/task-T4.2b__test-engineer__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
