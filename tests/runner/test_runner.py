@@ -5,8 +5,13 @@ Contract (pinned by T2.2's decision record; the protocol names the file and its 
   python -m experiments.evaluate --arm ARM --world WORLD.json --seeds S [S ...]
 run from the repository root, with HARNESS_RUN_KIND, HARNESS_WORLDS and HARNESS_RUN_DIR set as
 ./h run exec sets them. It writes $HARNESS_RUN_DIR/episodes.jsonl, one object per episode with
-protocol 5.1's fields, in the order the seeds were given."""
+protocol 5.1's fields, in the order the seeds were given.
+
+llm-A (T4.2; protocol 9.3, 9.4) also needs --cap-usd and HARNESS_CONFIG (D-0246). Its model is the scripted double
+of experiments/llm_smoke.py in a mock run (HARNESS_MOCK=1, which refuses the live sender): no network, no key. A kind
+of "official" is only an environment variable of a process these tests start, never a registered run."""
 import ast
+import itertools
 import json
 import os
 import subprocess
@@ -17,8 +22,37 @@ import pytest
 import simkit as K
 
 ROOT = Path(__file__).resolve().parents[2]
-ARMS = ["naive", "random"]  # T2.8's arms without model calls; add each new arm here when it lands
+ARMS = ["naive", "random", "llm-A"]  # add each new arm here when it lands
 KINDS = ["smoke", "dev", "tune", "analysis", "official"]
+EVENTS = ["fallback_days_parse", "fallback_days_refusal", "fallback_days_timeout", "fallback_days_transport",
+          "fallback_sku_fields", "notes_truncations", "order_qmax_setdowns"]  # protocol 9.4
+# The runner's main() with the double, whose answer depends on the request alone: a hash of the user message picks the
+# day's event of 9.4 and opens the notes. The hash is there because the double's own notes, a count of mornings, can
+# be the same at the end of two episodes, and notes passed on would then go unseen (a breakage showed it). argv[1]
+# gets the messages of every attempt in the order sent, with a null wherever the runner started a process.
+WITH_DOUBLE = """
+import json, sys, zlib
+from pathlib import Path
+from experiments import evaluate
+from experiments.llm_smoke import Double
+
+PLAN = ["ok", "ok", "ok", "long notes", "fields", "above Q_max", "drop", "late", "refusal", "prose"]
+sent = []
+
+class ByMessage(Double):
+    def __call__(self, body, timeout_s):
+        sent.append(body["messages"])
+        seen = zlib.crc32(body["messages"][1]["content"].encode())
+        self.plan = iter([PLAN[seen % len(PLAN)]])
+        back = super().__call__(body, timeout_s)
+        reply = back["choices"][0]["message"]
+        reply["content"] = reply["content"] and reply["content"].replace('"notes": "', f'"notes": "{seen} ')
+        return back
+
+sys.addaudithook(lambda event, args: sent.append(None) if event == "subprocess.Popen" else None)
+evaluate.main(sys.argv[2:], send=ByMessage([]), sleep=lambda s: None)
+Path(sys.argv[1]).write_text(json.dumps(sent))
+"""
 
 
 def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
@@ -29,7 +63,14 @@ def _run(tmp_path, arm, kind, seeds, declared="dev", tag="a"):
     env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
     env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared, HARNESS_RUN_DIR=str(run_dir),
                HARNESS_RUN_ID=f"R-test-{tag}")
-    out = subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", str(world),
+    how, cap = ["-m", "experiments.evaluate"], []
+    if arm == "llm-A":
+        config = json.loads((ROOT / "configs" / "llm" / "scripted.json").read_text())
+        config["event_names"] = ["Event one", "Event two"]  # a dev world needs its events' names (D-0246)
+        (tmp_path / "llm.json").write_text(json.dumps(config))
+        env.update(HARNESS_MOCK="1", HARNESS_CONFIG=str(tmp_path / "llm.json"))
+        how, cap = ["-c", WITH_DOUBLE, str(tmp_path / f"sent-{tag}.json")], ["--cap-usd", "50"]
+    out = subprocess.run([sys.executable, *how, "--arm", arm, "--world", str(world), *cap,
                           "--seeds", *map(str, seeds)], cwd=ROOT, env=env, capture_output=True, text=True, check=False,
                          timeout=600)
     assert out.returncode == 0, out.stderr
@@ -64,6 +105,27 @@ def test_episodes_do_not_depend_on_their_order(tmp_path, arm):
     assert [e["eval_seed"] for e in first] == [0, 1, 2]
     for e in second:
         assert {k: v for k, v in e.items() if k != "run_id"} == key[e["eval_seed"]], e["eval_seed"]
+
+
+def test_llm_a_episodes_are_isolated_from_the_ones_before_them(tmp_path):
+    """Protocol 4.7, 9.3: each llm-A episode has a process of its own, and the messages it sends, retries included,
+    and its record are the same whether it is played first, last or alone: no notes, conversation or count of an
+    earlier episode reaches it."""
+    def played(tag, *seeds):
+        eps = _run(tmp_path, "llm-A", "dev", seeds, tag=tag)
+        sent = json.loads((tmp_path / f"sent-{tag}.json").read_text())
+        processes = [list(g) for started, g in itertools.groupby(sent, lambda m: m is None) if not started]
+        assert len(processes) == len(seeds), "one process per episode"
+        return {s: ({k: v for k, v in e.items() if k != "run_id"}, m)
+                for s, e, m in zip(seeds, eps, processes, strict=True)}
+
+    first = played("a", 0, 1, 2)
+    assert any(e[k] for e, _ in first.values() for k in EVENTS), "no event of 9.4 happened, so no count could pass on"
+    assert len({m[-1][-1]["content"].splitlines()[-1] for _, m in first.values()}) == 3, "the notes must differ"
+    for again in (played("b", 2, 1, 0), played("c", 1)):
+        for seed, (record, messages) in again.items():
+            assert messages == first[seed][1], seed
+            assert record == first[seed][0], seed
 
 
 def test_runner_starts_a_new_process_for_each_episode():
