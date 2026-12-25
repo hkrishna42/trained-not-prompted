@@ -23,9 +23,9 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   acts on, before it acts, and writes train.input_counts(days (T, N, d), act.checkpoint): protocol 5.1's
   held_input_days, untrained_input_days, clip_input_days and clip_input_days_by_field (4.3, D-0159,
   D-0170, D-0172).
-- llm-A, llm-B and llm-C (T4.2; D-0242, D-0248, D-0250) share experiments/arms/llm.py. make gets call= and config=, and act carries
-  act.counts, protocol 9.4's counts and order_qmax_setdowns. The model client stays in this runner's process:
-  the episode's process sends each day's messages over a pipe and gets the event back, so the call log lands
+- llm-A, llm-B and llm-C (T4.2, T4.2a; D-0242, D-0250, D-0264, D-0265) share experiments/arms/llm.py. make gets
+  call= and config=, and act carries act.counts, protocol 9.4's counts and order_qmax_setdowns. The model client
+  stays in this runner's process: the episode's process sends each day's messages over a pipe and gets the event back, so the call log lands
   in the run folder while the arm's process has no run folder, no API key and nothing of another episode. The
   runner takes api_calls (attempts), the tokens as the provider reports them (0 where it reports none) and
   cost_usd (what the client booked) from the episode's lines in the log. fallback_sku_fields counts fields, not
@@ -40,6 +40,10 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   there to be seen before the retry is decided, and result.json has infrastructure_failure. The budget stop
   leaves llm.budget_stop. However a run ends, result.json's playing and not_started name the episode it was in
   and those it had not begun.
+  An official run plays one episode, so no finished episode sits in a run that ends as failed, which the harness
+  lets no claim rest on (D-0264). It is refused before any call unless its --config is configs/llm/<arm>.json and
+  the harness finds the freeze arm:<arm> intact, with that file, the prompt it names and MODEL_CODE among its paths
+  (D-0265). Neither rule binds a mock run, which the harness never lets be official.
 - The static check (env_spec 14.5, D-0141) reads the arm's file and every module under experiments/ that
   importing it adds, before the simulator exists; after the episode it checks again every module under
   experiments/ that make() or act() imported, and refuses the episode if one fails. It reads source
@@ -76,6 +80,7 @@ CHECKED = ROOT / "experiments"  # the static check reads every module under here
 PRIVILEGED = {"oracle": "model", "oracle-list": "model", "hindsight": "hindsight"}  # env_spec 14.4, 14.5
 TRAINED = ("ppo", "ppo-ref")  # protocol 4.3, 5.1: the arms whose network inputs the runner counts
 MODEL_ARMS = ("llm-A", "llm-B", "llm-C")  # protocol 4.1's prompted arms, one module: experiments/arms/llm.py
+MODEL_CODE = ("experiments/arms/llm.py", "experiments/evaluate.py", "experiments/llm_client.py", "src/storegym/text.py")
 OUTAGE = 18 / 180  # protocol 10.4: an outage is transport fallbacks on more than this share of the days
 INPUT_COUNTS = ("held_input_days", "untrained_input_days", "clip_input_days", "clip_input_days_by_field")
 LIST = 5  # grid index of list price (env_spec 6)
@@ -274,6 +279,25 @@ def play(arm, world, seed, *, kind, run_id, campaign, config=None):
     return out
 
 
+def official_faults(arm, episodes, config, prompt, run_dir):
+    """Why this official run of a language-model arm may not start (D-0264, D-0265); empty if it may. config and prompt
+    are the paths the runner has just read, so an edit since the harness's own check shows as a changed freeze."""
+    own, faults = f"configs/llm/{arm}.json", []
+    if episodes != 1:
+        faults.append(f"it plays one episode, not {episodes}")
+    if run_dir.resolve().parents[1] != ROOT:
+        faults.append(f"it starts from the main checkout, whose files the harness checks, not from {ROOT}")
+    if (ROOT / config).resolve() != ROOT / own:
+        faults.append(f"its --config is {own}, not {config}")
+    listed = [x.split() for x in subprocess.run([ROOT / "h", "freeze", "verify"], check=False,
+                                                capture_output=True, text=True).stdout.splitlines()]
+    frozen = next((paths for state, name, _, *paths in listed if (state, name) == ("intact", f"arm:{arm}")), [])
+    missing = [f for f in (own, prompt, *MODEL_CODE) if f not in frozen]
+    if missing:
+        faults.append(f"the freeze arm:{arm} must be intact and name {', '.join(missing)}")
+    return faults
+
+
 def converse(cmd, client, config, **kw):
     """subprocess.run for a language-model arm's episode: hands its process the configuration, answers each call
     it asks for with the client, which logs the call before the next can come, and returns when the summary
@@ -379,6 +403,10 @@ def main(argv=None, **double):
         config = json.loads((ROOT / path).read_text())
         prompt = (ROOT / config["prompt"]).read_bytes()
         config["prompt_text"] = prompt.decode()
+        if kind == "official" and os.environ.get("HARNESS_MOCK") != "1":
+            faults = official_faults(a.arm, len(a.world) * len(a.seeds), path, config["prompt"], run_dir)
+            if faults:
+                p.error(f"an official run of {a.arm} is refused: " + "; ".join(faults))
         client = Client(config["model"], cap_usd=a.cap_usd, **double,
                         **{k: config[k] for k in ("provider", "prices", "max_tokens", "params", "served")})
         merge_result(run_dir, llm_config=config, prompt_file_sha256=hashlib.sha256(prompt).hexdigest())
