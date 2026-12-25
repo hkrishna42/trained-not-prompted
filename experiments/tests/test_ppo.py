@@ -643,3 +643,13 @@ def test_the_decoder_counts_stock_on_order_at_a_longer_lead_time():
     d = P.describe(obs_of(world()))["action_decoder"]
     assert d["reads_stock_on_order"] is True and "pipeline" in d["reads"] and d["observation"] == "unheld"
     assert P.describe(obs_of(world()))["stock_on_order_read_by_an_unheld_input"] is False
+
+
+def test_sb3s_own_training_diagnostics_are_kept():
+    """prof-rl r1 minor: the library's KL, clip fraction, entropy and explained variance after each update go
+    to on_update, as the single file's do, so a run's diagnostics.jsonl can compare the learners directly."""
+    w, log = world(), []
+    S.train_sb3(views(w), [w], fixed=FIXED, seed=0, rollouts=3, hp=TINY, checkpoints=3,
+                on_update=lambda k, s: log.append((k, s)))
+    assert [k for k, _ in log] == [1, 2, 3]
+    assert all({"approx_kl", "clip_fraction", "entropy_loss", "explained_variance"} <= set(s) for _, s in log)
