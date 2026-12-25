@@ -13,6 +13,7 @@ import os
 import sys
 from pathlib import Path
 
+sys.path.insert(0, os.getcwd())
 import numpy as np
 from scipy.optimize import brentq
 from scipy.stats import binom, nbinom, poisson
