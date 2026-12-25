@@ -4,6 +4,7 @@ the logged prompts (experiments/llm_replay.py; T4.2a); every arm's run against t
 scripted double (experiments/llm_smoke.py), in a mock run or, for official runs, in the live sender's place."""
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -401,6 +402,12 @@ def h(lab, *args, ok=True):
     return out.stdout
 
 
+def append(lab, event, **data):
+    """An event written straight into the throwaway lab's ledger."""
+    subprocess.run([sys.executable, "-c", "import harness, json, sys; harness.append(sys.argv[1], 'lead', json.loads(sys.argv[2]))",
+                    event, json.dumps(data)], cwd=lab / "tools", check=True)
+
+
 @pytest.fixture
 def lab(tmp_path, monkeypatch):
     """A throwaway lab: the real harness with a ledger of its own (as tests/harness makes one), src, the model arms' code
@@ -445,8 +452,7 @@ def official(lab, tmp_path, monkeypatch):
         if filed is not None:
             start = {"run_id": "R-t", "arm": arm, "kind": "official", "mock": False, "worlds": "dev", "campaign": None,
                      "config_sha": hashlib.sha256((lab / config).read_bytes()).hexdigest(), **dict(filed)}
-            subprocess.run([sys.executable, "-c", "import harness, json, sys; harness.append('run_start', 'lead', json.loads(sys.argv[1]))",
-                            json.dumps(start)], cwd=lab / "tools", check=True)
+            append(lab, "run_start", **start)
         if frozen:
             h(lab, "freeze", "add", "arm:llm-A", "--actor", "lead", "--paths", *frozen, *code)
         after(lab)
@@ -521,6 +527,9 @@ def test_an_official_run_is_refused_before_any_call(official, capfd, case, says)
 
 DIFFER = {"kind": ({"filed": {"kind": "tune"}}, "kind tune, not official"),
           "worlds": ({"env": {"WORLDS": "test"}}, "worlds dev, not test"),
+          "worlds, in a dev run": ({"filed": {"kind": "dev", "worlds": "train"}, "env": {"RUN_KIND": "dev"}}, "worlds train, not dev"),
+          "ended": ({"filed": {"kind": "dev"}, "env": {"RUN_KIND": "dev"},
+                     "after": lambda lab: append(lab, "run_end", run_id="R-t", exit=1, seconds=0, files={})}, "the ledger has ended 20"),
           "campaign only filed": ({"filed": {"campaign": "tier1"}}, "campaign tier1, not None"),
           "campaign only played": ({"campaign": "tier1"}, "campaign None, not tier1"),
           "mock": ({"env": {"MOCK": "1"}}, "mock False, not True"),
@@ -569,6 +578,39 @@ def test_no_command_opens_the_test_seal_for_a_run_filed_otherwise_under_the_real
     for rd, says in ((run("test", "HARNESS_RUN_KIND=official", "HARNESS_WORLDS=test", ok=False), "kind tune, not official; the ledger has worlds dev, not test"),
                      (run("dev", ok=False, remote=["--remote"], kind="dev"), "run_id None, not R-")):
         assert says in (rd / "stdout.log").read_text() and {f.name for f in rd.iterdir()} <= {"stdout.log", "run_manifest.json"}
+
+
+def test_a_sealed_world_is_played_only_in_a_live_official_run_that_declares_it(lab, tmp_path):
+    """test-engineer's probes 5, 6 and 8 on T4.2b r1, with the real ./h: the episode's process started by hand, inside a
+    tuning run or from a plain shell, and the runner in the folder of an official run that has ended."""
+    (tmp_path / "w.json").write_text(json.dumps(K.make_world(n=3, t=21, family="test", world_id="test-kit")))
+    (lab / "docs/protocol.md").write_text("protocol")
+    for args in (["init"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-m", "lab"]):
+        subprocess.run(["git", *args], cwd=lab, capture_output=True, check=True)
+    for name, path in (("protocol", "docs/protocol.md"), ("sim", "src"), ("test-worlds", "docs/protocol.md"), ("arm:naive", "experiments/arms/naive.py")):
+        h(lab, "freeze", "add", name, "--actor", "lead", "--paths", path)
+    append(lab, "gate_pass", id="G2")
+    play = [sys.executable, "-m", "experiments.evaluate", "--arm", "naive", "--world", str(tmp_path / "w.json"), "--seeds", "0", "--campaign", "c"]
+    sealed = {"HARNESS_RUN_KIND": "official", "HARNESS_WORLDS": "test"}
+
+    def run(kind, worlds, *cmd, ok):
+        rid = h(lab, "run", "exec", "--actor", "run-operator", "--arm", "naive", "--kind", kind, "--worlds", worlds, "--config", OWN,
+                "--campaign", "c", "--", *cmd, ok=ok).split()[0]
+        return lab / "results" / rid
+
+    [e] = jsonl(run("official", "test", *play, ok=True) / "episodes.jsonl")
+    assert (e["world_family"], e["declared_worlds"], e["days_run"]) == ("test", "test", 21)
+    log = (run("tune", "dev", "env", *(f"{k}={v}" for k, v in sealed.items()), *play, "--episode", ok=False) / "stdout.log").read_text()
+    assert "the ledger has kind tune, not official; the ledger has worlds dev, not test" in log
+
+    ended = run("official", "test", "false", ok=False)
+    shell = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_") or k in ("HARNESS_HOME", "HARNESS_KEY_FILE")} | sealed
+    for args, env, says in ((["--episode"], {}, "kind None, not official"), (["--episode"], {"HARNESS_WORLDS": "shift"}, "worlds None, not shift"),
+                            (["--episode"], {"HARNESS_RUN_ID": ended.name}, "the ledger has ended 20"),
+                            ([], {"HARNESS_RUN_ID": ended.name, "HARNESS_RUN_DIR": str(ended)}, "the ledger has ended 20")):
+        out = subprocess.run([*play, *args], cwd=lab, env=shell | env, capture_output=True, text=True, check=False)
+        assert (out.returncode, out.stdout) == (2, "") and says in out.stderr
+    assert [f.name for f in ended.iterdir()] == ["stdout.log"]
 
 
 @pytest.mark.parametrize("arm, file", [("llm-A", "text.py"), ("naive", "new.py"), ("naive", "assign.py")])
@@ -633,9 +675,10 @@ def test_under_the_real_harness_a_finished_official_episode_backs_a_claim_and_a_
         assert says in log and [f.name for f in (lab / "results" / rid).iterdir()] == ["stdout.log"]
     rid, log = run(OWN, 0, ok=False, env=[f"PYTHONPATH=src:{tmp_path / 'old'}:{CODE_ROOT}"])
     assert "differs from src/storegym in text.py" in log and not (lab / "results" / rid / "llm_calls.jsonl").exists()
-    # T4.2b r1: another arm than the one filed, played in a folder inside the run's, whose files the harness records
-    rid = h(lab, "run", "exec", "--actor", "run-operator", "--arm", "basestock", "--kind", "official", "--worlds", "dev", "--config", OWN,
-            "--", "sh", "-c", 'mkdir "$HARNESS_RUN_DIR/x" && export HARNESS_RUN_DIR="$HARNESS_RUN_DIR/x" && exec "$@"', "sh",
+    # test-engineer's probe 2 on T4.2b r1: another arm than the one filed, without its campaign, played in a folder inside
+    # the run's, whose files the harness records
+    rid = h(lab, "run", "exec", "--actor", "run-operator", "--arm", "heuristic", "--kind", "official", "--worlds", "dev", "--config", OWN,
+            "--campaign", "tier1", "--", "sh", "-c", 'mkdir "$HARNESS_RUN_DIR/x" && export HARNESS_RUN_DIR="$HARNESS_RUN_DIR/x" && exec "$@"', "sh",
             sys.executable, "-m", "experiments.evaluate", "--arm", "naive", "--world", world, "--seeds", 0, ok=False).split()[0]
     folder = lab / "results" / rid
     assert f"run_id None, not {rid}" in (folder / "stdout.log").read_text() and not list((folder / "x").iterdir())
