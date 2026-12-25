@@ -249,11 +249,11 @@ def episode(pto, forecast, world, seed, morning=None):
         if morning:
             morning(t, obs, a["price"], made[0])
         obs, *_ = env.step(a)
-    return env.episode_record()["reward"][:180].sum(axis=0)
+    return float(env.episode_record()["reward"][:180].sum())
 
 
 def graded(pto, kw, seed):
-    """One world and seed: the graded forecasts, and each SKU's profit with the arm's own forecast and told the truth."""
+    """One world and seed: the graded forecasts, and the store's profit with the arm's own forecast and told the truth."""
     world, level, _ = known_world(184, **kw)
     log_base, beta, k = (np.array(world["skus"][key]) for key in ("log_base", "elasticity", "dispersion"))
     Told, rows = told(pto, level, beta, k, np.r_[WEEK, SNAP, EVENT]), []
@@ -297,11 +297,9 @@ def sec_forecast(out, arms, seeds):
                         table[f"{name}|day {t}|{a} to {b}"] = cell
                         print(f"{config} | {name} | day {t} | {a} to {b} a day | coverage {cell['coverage']:.3f} "
                               f"(content {cell['content']:.3f}) | bias {cell['bias']:+.3f} | rms {cell['rms']:.3f}", flush=True)
-        own, truth = np.array(own), np.array(truth)                 # (seeds, SKUs)
-        gap = (own - truth).sum(axis=1)
-        cost = {"seeds": seeds, "profit_told_the_truth": truth.sum(axis=1).mean(), "cost_of_errors": -gap.mean(),
-                "se": gap.std(ddof=1) / len(gap)**0.5, "share": -gap.mean() / truth.sum(axis=1).mean(),
-                "share_by_sku": (1 - own.mean(axis=0) / truth.mean(axis=0)).tolist()}
+        gap = np.array(own) - np.array(truth)                       # paired by seed
+        cost = {"seeds": seeds, "profit_told_the_truth": np.mean(truth), "cost_of_errors": -gap.mean(),
+                "se": gap.std(ddof=1) / len(gap)**0.5, "share": -gap.mean() / np.mean(truth)}
         print(f"{config} | cost of forecast errors {cost['cost_of_errors']:.2f} (se {cost['se']:.2f}) of "
               f"{cost['profit_told_the_truth']:.2f}, share {cost['share']:.4f}", flush=True)
         out({"section": "forecast", "config": config, "table": table, "cost": cost})
