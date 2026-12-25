@@ -1323,6 +1323,20 @@
     "test-engineer"
    ],
    "gate": "G4"
+  },
+  {
+   "id": "T1.11",
+   "phase": "1",
+   "title": "The first amendment after the G1 signature",
+   "owner": "protocol-author",
+   "deps": [],
+   "accept": "Every item of docs/plans/amendment-1-items.md is drafted as exact replacement text for the protocol or env_spec, or answered with a reason, with the hypotheses it touches and the expected effect on each; the drafts are reviewed by prof-stats, prof-rl and prof-or; nothing enters either document before Hari has signed G1 and approved the items protocol 12 reserves for Hari; after that the merged text equals the reviewed text.",
+   "review": [
+    "prof-stats",
+    "prof-rl",
+    "prof-or"
+   ],
+   "gate": "G2"
   }
  ]
 }
