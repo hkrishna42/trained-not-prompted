@@ -344,7 +344,7 @@ def test_told_the_true_demand_the_shipped_arm_stays_near_the_optimum_on_cases_it
     assert row["arms"]["pto"]["ratio"] > 0.95, (name, row)
 
 
-# ----------------------------------------------- prof-or's new cases: his rules (ledger event 2385), on development cases
+# ---------------------------------- prof-or's new cases: his rules (ledger events 2385 and 2388), on development cases
 def test_a_case_under_ten_cents_a_day_is_judged_by_its_gap_and_stays_out_of_the_mean():
     rows = {1: {"optimum": 1.0, "arm": 0.96}, 2: {"optimum": 0.10, "arm": 0.102}, 3: {"optimum": 0.099, "arm": 0.0895},
             4: {"optimum": 0.05, "arm": 0.0395}, 5: {"optimum": 0.0, "arm": 0.0}}
@@ -364,6 +364,16 @@ def test_a_case_under_ten_cents_a_day_is_judged_by_its_gap_and_stays_out_of_the_
     v = pto_check.judge(rows, {"A": (1, 2), "B": (3,)})
     assert v["misses"] == {1: {"error": True}} and v["mean_ratio"] is None and v["groups"]["A"]["mean_ratio"] is None
     assert v["total_over_total"] is None and not v["bar_met"]
+    assert v["groups"]["B"] == {"mean_ratio": None, "cases": 0}
+    assert pto_check.judge(rows, {"A": (1,), "B": (2,)})["groups"]["B"]["mean_ratio"] == pytest.approx(1.02)
+
+
+def test_the_result_names_the_cases_that_were_not_solved():
+    rows = {1: {"optimum": 1.0, "arm": 0.98}, 3: {"optimum": 1.0, "arm": 0.97}}
+    assert pto_check.judge(rows, {})["result"] == "met on 2 of 2 cases"
+    assert pto_check.judge(rows, {}, [2, 4])["result"] == "met on 2 of 4 cases; not solved: 2, 4"
+    rows[1]["arm"] = 0.9
+    assert pto_check.judge(rows, {}, [2])["result"] == "not met on 2 of 3 cases; not solved: 2"
 
 
 def test_a_case_too_large_to_solve_loses_a_pack_at_a_time_down_to_two():
@@ -395,35 +405,60 @@ def test_the_new_cases_refuse_any_other_arm_and_any_other_section(tmp_path, monk
 
 
 def test_the_new_section_solves_everything_first_and_outlives_an_error_in_the_arm(monkeypatch):
-    """Two development cases, few paths. The arm that breaks on the first one is a miss there and is still played on the
-    second, where it is the shipped arm."""
+    """One development case twice, few paths. The arm that breaks on the first one is a miss there and is still played on
+    the second, where it is the shipped arm. Eight seeds each, 0 to 7."""
     out, made, shipped = [], [], pto.make
 
     def make(*args):
-        assert [r["case"] for r in out if "value" in r] == ["d10", "d4"]                    # both solved before any play
-        made.append(1)
+        assert [r["case"] for r in out if "value" in r] == ["one", "two"]                   # both solved before any play
+        made.append(args[-1])
         if len(made) == 1:
             raise ValueError("broken")
         return shipped(*args)
     monkeypatch.setattr(pto, "make", make)
-    m = pto_check.sec_new(out.append, pto, {n: pto_check.DEV[n] for n in ("d10", "d4")}, 0, paths=40)
-    assert m["misses"]["d10"] == {"error": True} and m["mean_ratio"] is None and len(made) == 2
+    m = pto_check.sec_new(out.append, pto, dict.fromkeys(("one", "two"), pto_check.DEV["d10"]), 0, paths=40)
+    assert m["misses"]["one"] == {"error": True} and m["mean_ratio"] is None and made == [*range(8), *range(8)]
     assert "ValueError: broken" in next(r["error"] for r in out if r.get("error"))
     row = out[-1]
-    assert row["case"] == "d4" and 0.8 < row["ratio"] < 1.2 and row["se"] > 0 and row["arm"]["ever_ordered"]
+    assert row["case"] == "two" and 0.8 < row["ratio"] < 1.2 and row["arm"]["ever_ordered"] and "neighbours" not in row
+
+
+def test_the_paths_go_to_the_seeds_in_turn_whatever_the_number_of_processes(monkeypatch):
+    """A development case moved off the grid, so that both versions are played; three seeds for time. Two processes give
+    what one gives, and that is what one player of the three seeds gives, path by path. The figures by seed and both
+    errors follow from it."""
+    monkeypatch.setattr(pto_check, "NETS", 3)
+    case, runs = (*pto_check.DEV["d1"][:3], 3, *pto_check.DEV["d1"][4:]), []
+    for processes in (1, 2):
+        out = []
+        pto_check.sec_new(out.append, pto, {"d1 at k 3": case}, 0, paths=12, processes=processes)
+        for row in (out[-1], out[-1]["neighbours"]):
+            assert row.pop("cpu_s") > 0
+        runs.append(out[-1])
+    assert runs[0] == runs[1]
+    u, (sku, act, _) = np.random.default_rng(0).random((12, pto_check.PLAN_TO)), pto_check.optimum(case)
+    best = pto_check.window(sku, act, u)[0]
+    for row, mixed in ((runs[0], False), (runs[0]["neighbours"], True)):
+        got = pto_check.window(sku, pto_check.Player(pto, case, range(3), mixed), u)[0]
+        gaps = [(got - best)[n::3].mean() for n in range(3)]
+        assert row["ratio"] == pytest.approx(got.mean() / best.mean()) and row["gap_by_seed"] == pytest.approx(gaps)
+        assert row["ratio_by_seed"] == pytest.approx([got[n::3].mean() / best[n::3].mean() for n in range(3)])
+        assert row["se_paths"] == pytest.approx((got - best).std(ddof=1) / 12**0.5)
+        assert row["se_seeds"] == pytest.approx(np.std(gaps, ddof=1) / 3**0.5) and row["se_seeds"] > 0
 
 
 def test_what_is_printed_beside_a_profit_is_what_happened():
     """Orders, write-offs, lost units, price and days below list of a fixed policy, against a day-by-day loop over whole
-    units, oldest sold first, on four paths, over all days and over those with stock. The loop's own profit is the section's."""
+    units, oldest sold first, on four paths; lost units and prices over the days with stock. The loop's own profit is the
+    section's."""
     case = (3, 4, 2.0, 1, 0.35, 2, 12, True)
     sku, u = pto_check.exact_sku(case), np.random.default_rng(5).random((4, pto_check.PLAN_TO))
 
     def act(t, X):
         room = X.sum(axis=1) <= 8
         return np.where(X[:, 2] > 0, 2, 5), room.astype(int), 0     # 70% of list when something is on its last day
-    profit, seen = pto_check.watched(sku, act, u)
-    want, stocked = np.zeros((4, 6)), []
+    paths = pto_check.watched(sku, act, u)
+    want, stocked = np.zeros((4, 3)), []
     for m in range(4):
         shelf, coming = [], 0                                       # days left of each unit, oldest first
         for t in range(80):
@@ -434,32 +469,72 @@ def test_what_is_printed_beside_a_profit_is_what_happened():
             waste = left.count(0)
             gain = (sku.prices[j] - sku.c) * sold - sku.c * waste - sku.h * (len(left) - waste) - 0.25 * q
             if t >= 20:
-                want[m] += [gain / 60, q, waste, d - sold, sku.prices[j] / 60, (j < 5) / 60]
+                want[m] += [gain / 60, q, waste]
                 stocked += [(d - sold, sku.prices[j], j < 5)] if shelf else []
             shelf, coming = [x for x in left if x] + [3] * coming, 4 * q
-    np.testing.assert_allclose(profit, want[:, 0], atol=1e-9)
-    assert [seen[k] for k in ("profit", "orders", "units_written_off", "units_lost", "mean_price", "share_of_days_below_list")
-            ] == pytest.approx(want.mean(axis=0).tolist())
+    np.testing.assert_allclose(paths["profit"], want[:, 0], atol=1e-9)
     lost, price, below = np.array(stocked, dtype=float).T
+    seen = pto_check.means(paths)
+    assert [seen[k] for k in ("profit", "orders", "units_written_off")] == pytest.approx(want.mean(axis=0).tolist())
     assert [seen[f"with_stock_{k}"] for k in ("units_lost", "mean_price", "share_below_list")
             ] == pytest.approx([lost.sum() / 4, price.mean(), below.mean()])
-    assert want.mean(axis=0)[2:4].min() > 0 and seen["share_of_days_with_stock"] == pytest.approx(len(price) / 240) and len(price) < 240
+    assert want[:, 2].sum() > 0 and lost.sum() > 0 and seen["ever_ordered"]
+    assert seen["share_of_days_with_stock"] == pytest.approx(len(price) / 240) and len(price) < 240
+
+
+def draws(k, mixed=False):
+    """(days, scenarios) of the arm's own sampler at list on day 0, one unit a day, told dispersion k."""
+    player = pto_check.Player(pto, (3, 2, 1.0, k, 0.40, 1, 8, False), [0], mixed)
+    f = player.forecast(0)
+    f.record({**player.obs, "day": 0})
+    f.update(player.obs)
+    return f.scenarios(player.obs, 3)(0, np.array([LIST]), 3)[:, 0]
 
 
 @pytest.mark.parametrize("k", [0.3, 1.0])
 def test_told_the_truth_means_the_true_dispersion_even_off_the_arms_grid(k):
     """0.3 is not on the arm's grid. Its scenarios are then the true distribution's strata all the same, and PARAMS is
-    untouched. 1 is on it: either way gives the same draws."""
-    shipped = dict(pto.PARAMS)
-    case = (3, 2, 1.0, k, 0.40, 1, 8, False)
-    player, M = pto_check.Player(pto, case, nets=1), pto.PARAMS["scenarios"]
-    f = player.forecast(0)
-    f.record({**player.obs, "day": 0})
-    f.update(player.obs)
-    x = f.scenarios(player.obs, 3)(0, np.array([LIST]), 3)[:, 0]
+    untouched. 1 is on it."""
+    shipped, M = dict(pto.PARAMS), pto.PARAMS["scenarios"]
     lam = math.exp(pto.LOG0 + round(-pto.LOG0 / pto.STEP) * pto.STEP)                 # the table's log mean nearest to 0
-    assert all(np.array_equal(np.sort(day), nbinom.ppf((np.arange(M) + 0.5) / M, k, k / (k + lam))) for day in x)
+    want = nbinom.ppf((np.arange(M) + 0.5) / M, k, k / (k + lam))
+    assert all(np.array_equal(np.sort(day), want) for day in draws(k))
     assert pto.PARAMS == shipped
+
+
+@pytest.mark.parametrize("name,case", [("d4", pto_check.DEV["d4"]), ("7", pto_check.CASES[7])])
+def test_given_the_true_dispersion_nothing_in_the_arm_reads_its_grid(name, case, monkeypatch):
+    """Two development cases, the second an erratic one planned with later-day markdowns. With a grid that has nothing to
+    do with them, every path's profit is the one the shipped grid gives, which holds both true values: so the plan's
+    reorder levels, its test for the markdown rule and its values know the dispersion from the scenarios alone."""
+    sku, u = pto_check.exact_sku(case), np.random.default_rng(3).random((10, pto_check.TO))
+    shipped = pto_check.window(sku, pto_check.Player(pto, case, [0]), u)[0]
+    monkeypatch.setitem(pto.PARAMS, "k_grid", (7.0,))
+    assert np.array_equal(pto_check.window(sku, pto_check.Player(pto, case, [0]), u)[0], shipped)
+
+
+def test_the_two_neighbours_keep_the_mean_of_one_over_k():
+    grid = pto.PARAMS["k_grid"]
+    w = pto_check.neighbours(3, grid)
+    assert dict(zip(grid, w, strict=True)) == {**dict.fromkeys(grid, 0.0), 2.0: pytest.approx(1 / 3), 4.0: pytest.approx(2 / 3)}
+    for k in (0.12, 0.3, 0.8, 1.5, 60):
+        w = pto_check.neighbours(k, grid)
+        assert w.sum() == pytest.approx(1) and w @ (1 / np.array(grid)) == pytest.approx(1 / k)
+        lo, hi = np.flatnonzero(w)
+        assert hi == lo + 1 and grid[lo] < k < grid[hi]
+    assert pto_check.neighbours(2.0, grid).tolist() == [float(g == 2) for g in grid]
+    with pytest.raises(AssertionError):
+        pto_check.neighbours(0.05, grid)
+
+
+def test_a_scenario_keeps_one_of_the_two_neighbours_throughout():
+    """On the same uniforms, each scenario of the mixture at k = 3 is on all its days the one for k = 2 or the one for
+    k = 4, a third and two thirds of them."""
+    mixed, two, four = draws(3, mixed=True), draws(2), draws(4)
+    is_two, is_four = (mixed == two).all(axis=0), (mixed == four).all(axis=0)
+    assert (is_two | is_four).all() and not np.array_equal(two, four)
+    assert (~is_four).mean() <= 1 / 3 + 0.01 and (~is_two).mean() <= 2 / 3 + 0.01
+    assert not np.array_equal(mixed, draws(3))
 
 
 # --------------------------------------------------------------------------- the whole arm
