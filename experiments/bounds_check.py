@@ -841,7 +841,8 @@ def sec_lead_time(out, levels=LEVELS, world_fn=None):
         m[f"d_L_plus_{d_l}"]["ceiling_level_set_over_D"] = float(sum(r["bound"] - r["J_oracle"] for r in rows
                                                                      if r["method"] != "exact") / D)
     # the price response on a fixed set: SKUs planned exactly at every level, so no change of branch
-    fixed = [i for i in range(len(level_rows[0])) if all(level_rows[d][i]["method"] == "exact" for d in level_rows)]
+    first = level_rows[levels[0]]
+    fixed = [i for i in range(len(first)) if all(level_rows[d][i]["method"] == "exact" for d in level_rows)]
     m["exact_at_every_level"] = {"skus": fixed, "mean_price_multiplier": {
         f"d_L_plus_{d}": float(np.mean([level_rows[d][i]["mean_price_multiplier"] for i in fixed])) if fixed else None
         for d in level_rows}}
