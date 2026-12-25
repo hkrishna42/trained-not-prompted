@@ -220,18 +220,20 @@ GAP, NODES, SAFETY_SECONDS = 1e-4, 1, 600.0     # the root node with HiGHS's cut
 DP_WORK = 30_000_000                             # transitions the exact deterministic DP may enumerate
 
 
-def bound(sku, D, *, gap=GAP, nodes=NODES, time_limit=SAFETY_SECONDS, dp_work=DP_WORK):
+def bound(sku, D, *, gap=GAP, nodes=NODES, time_limit=SAFETY_SECONDS, dp_work=DP_WORK, exact_routes=True):
     """The SKU's hindsight bound from day 0. D is (T, 8) demand at each index (refmodel.demand_table).
     Returns a dict: `bound` (the value reported: the exact optimum or the dual bound, plus MARGIN),
-    `incumbent` (the best feasible value found), the method that produced the bound, and a plan."""
+    `incumbent` (the best feasible value found), the method that produced the bound, and a plan.
+    exact_routes=False sends every SKU to the programme (route 3), for the checks of T3.3 round 1."""
     assert sku.t0 == 0, "hindsight plans the whole episode from the morning of day 0"
     D = np.asarray(D, dtype=np.int64)
-    if sku.S == 0 and sku.L == 1:
+    if exact_routes and sku.S == 0 and sku.L == 1:
         return _line(sku, D)
-    try:
-        return _exact(sku, D, dp_work)
-    except refdp.TooBig:
-        pass
+    if exact_routes:
+        try:
+            return _exact(sku, D, dp_work)
+        except refdp.TooBig:
+            pass
     g, x, days_J, m = _program(sku, D.astype(float))
     res = g.solve(time_limit=time_limit, gap=gap, nodes=nodes)
     dual = getattr(res, "mip_dual_bound", None)

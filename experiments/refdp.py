@@ -29,6 +29,7 @@ against the general path in the tests.
 `choose` is the oracle's planner (D-0231): `plan` where it fits; for a restricted SKU, the better on
 model-drawn demand (`simulate`) of the restricted plan and age-blind candidates (`age_blind`).
 """
+import math
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -288,6 +289,42 @@ def solve(sku, *, cap_plan=None, tail=0.0, limit=None, line=True):
     return Plan(sku, float(V[x0]), int(cap_plan), n, keys, P_idx, Q_idx, _layout(sku))
 
 
+def evaluate(sku, act):
+    """The exact expected profit from day t0 of a fixed policy on the SKU's full MDP (T3.3 round 1: the
+    branches against the exact DP). `act(t, X)` gives every morning state row's (index, cases). The
+    states, outcomes and transition are `solve`'s at the full capacity with nothing left out; only the
+    action at each state is the policy's instead of the arg max. Orders are clipped to the capacity and
+    a held index is enforced, as the simulator does."""
+    stock_hi = int(max(sku.cap, sum(sku.on_hand) + sum(sku.pipeline)))
+    X, keys, px, ps, z, end, _Z, pz, NX, held, _C = _build(sku, sku.cap, stock_hi)
+    n, na = len(X), _layout(sku)[0]
+    stock = X[:, :na].sum(axis=1)
+    qmax = _qmax(sku, X, sku.cap)
+    starts = np.concatenate([[0], np.cumsum(np.bincount(px, minlength=n))])[:-1]
+    hi = int(stock.max())
+    ext = ps + (hi + 1) * (ps == stock[px])
+    base = -(1 + sku.d) * sku.c * z - sku.h * end
+    V = np.zeros(n)
+    for t in range(sku.T - 1, sku.t0 - 1, -1):
+        j, q = act(t, X)
+        j = X[:, -1] if sku.hold and not sku.saturday[t] else np.asarray(j)
+        q = np.minimum(np.asarray(q), qmax)
+        rest = base - ((1 - sku.v_T) * sku.c * end if t == sku.T - 1 else 0.0)
+        P = np.empty(len(px))
+        jp = j[px]
+        for jj in np.unique(j):
+            pmf, ge = pmf_ge(sku.lam[t] * sku.lift[jj], sku.k, sku.pi, hi)
+            sel = jp == jj
+            P[sel] = np.concatenate([pmf, ge])[ext[sel]]
+        gain = sku.prices[j] - sku.c + sku.pi_L * sku.p_ref
+        R = np.add.reduceat(P * (gain[px] * ps + rest), starts) - sku.pi_L * sku.p_ref * (1 - sku.pi) * sku.lam[t] * sku.lift[j]
+        k = np.searchsorted(np.array(held), j) if sku.hold else np.zeros(n, dtype=np.int64)
+        nxt = NX[pz, q[px], k[px]]
+        assert (nxt >= 0).all(), "a policy reached a state outside the enumeration"
+        V = R + np.bincount(px, P * V[nxt], n) - sku.K * (q > 0)
+    return float(V[keys[_x0(sku).tobytes()]])
+
+
 def _solve_line(sku, cap_plan, tail):
     """A non-perishable with L = 1: state = units on hand (and the held index), exact over 0..cap_plan.
     E[V(n - min(D, n) + q pack)] for every n and q from one cumulative table per price and day."""
@@ -396,7 +433,11 @@ def plan(sku, *, budget=BUDGET, tail=TAIL):
     return solve(sku, cap_plan=lo * sku.pack, tail=tail)
 
 
-CANDIDATE_DAYS = (2, 3, 4, 5, 6, 8, 10)  # stock limits of the age-blind candidates, days of mean demand past L
+CANDIDATE_DAYS = (2, 3, 4, 5, 6, 8, 10, 14, 21, 28)  # days of mean demand past L (D-0283); D-0288's 0.5, 1 and
+#   1.5 were tested and removed by its rule: they changed no choice at any lead-time level (R-20261225-142207-2c6ac7)
+AWARE_Z = (-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3)  # the age-aware family's safety factors (D-0288, event
+#   2427); 2.5 and 3 are the declared extension's winning values, added once by its rule (event 2497); not extended again
+AWARE_G = (0, 1, 2)                               # and its markdown steps (only 0 when list is the one index)
 PATHS = 200                    # model-drawn demand paths for choosing a plan, and as many again for valuing it
 DRAWS = 20261225               # seed of those draws, with the SKU's position and day: no episode's shocks enter
 
@@ -425,6 +466,85 @@ def age_blind(sku, days, tail=TAIL):
     return solve(twin, cap_plan=limit, tail=tail)
 
 
+class AgeAware:
+    """A candidate of the age-aware family for a perishable SKU the budget restricts (D-0288; ledger
+    event 2427 section 1(A), with the lead's clarification of the horizon). All at true parameters:
+    base index b, the allowed index with the largest (price - c) x lift, ties nearest list; m_t the
+    mean demand on day t at b. Order: the fewest cases that bring on hand + pipeline - W up to the mean
+    demand over days t .. min(t+L, T-1) plus z true standard deviations of it, clipped to room and
+    Q_max, none if t + L > T - 1. W, projected outdating: the largest excess, and at least 0, of E(k),
+    the units with at most k days left (ages S-k .. S-1), over the demand of days t .. t+k-1, for
+    k = 1 .. min(L+1, S). Price: b, or b - g (not below the lowest allowed index) when E(k) exceeds
+    that demand for k = 1 or 2. Only the k with t + k - 1 <= T - 1 count: a unit whose last day falls
+    after the horizon is never written off. Imports nothing from the heuristic arms."""
+
+    def __init__(self, sku, z, g):
+        assert sku.S >= 1, "the age-aware family is for perishables"
+        self.sku, self.z, self.g = sku, float(z), int(g)
+        value = {j: (sku.prices[j] - sku.c) * sku.lift[j] for j in sku.allowed}
+        top = [j for j in sku.allowed if value[j] == max(value.values())]
+        near = [j for j in top if abs(j - LIST) == min(abs(i - LIST) for i in top)]
+        assert len(near) == 1, "base index: a tie at equal distance from list, which event 2427 does not settle"
+        self.b = near[0]
+        self.low = max(min(sku.allowed), self.b - self.g)
+        n, L, S = sku.T - sku.t0, sku.L, sku.S
+        lam = [sku.lam[t] * sku.lift[self.b] for t in range(sku.t0, sku.T)]
+        self.m = np.array([sku.mean(t, self.b) for t in range(sku.t0, sku.T)])
+        self.var = np.array([(1 - sku.pi) * (x + x * x / sku.k) + sku.pi * (1 - sku.pi) * x * x for x in lam])
+        last = [min(i + L, n - 1) + 1 for i in range(n)]
+        self.level = np.array([sum(self.m[i:last[i]]) + self.z * math.sqrt(sum(self.var[i:last[i]]))
+                               for i in range(n)])
+        self.kw = min(L + 1, S)                                  # W's k; the trigger's are 1 and 2
+        kmax = max(self.kw, min(2, S))
+        self.A = np.array([[sum(self.m[i:i + k]) if i + k <= n else np.nan for k in range(1, kmax + 1)]
+                           for i in range(n)])                   # demand of days t .. t+k-1, nan past T-1
+
+    def _ks(self, i, ks):
+        return [k for k in ks if not np.isnan(self.A[i, k - 1])]
+
+    def W(self, t, on_hand):
+        i, S = t - self.sku.t0, self.sku.S
+        return max([0.0] + [sum(on_hand[S - k:]) - self.A[i, k - 1] for k in self._ks(i, range(1, self.kw + 1))])
+
+    def act(self, t, on_hand, pipeline):
+        sku, i, S = self.sku, t - self.sku.t0, self.sku.S
+        trigger = any(sum(on_hand[S - k:]) > self.A[i, k - 1] for k in self._ks(i, [k for k in (1, 2) if k <= S]))
+        j = self.low if trigger else self.b
+        if t + sku.L > sku.T - 1:
+            return j, 0
+        ip = sum(on_hand) + sum(pipeline)
+        room = min(sku.q_max, max(0, sku.cap - ip) // sku.pack)
+        return j, min(room, max(0, math.ceil((self.level[i] - (ip - self.W(t, on_hand))) / sku.pack)))
+
+    def rows(self, t, X):
+        """act for every state row at once (a test checks them equal row by row)."""
+        sku, i, S = self.sku, t - self.sku.t0, self.sku.S
+        E = np.cumsum(X[:, :S][:, ::-1], axis=1)               # E[:, k-1]: ages S-k .. S-1
+        trigger = np.zeros(len(X), dtype=bool)
+        for k in self._ks(i, [k for k in (1, 2) if k <= S]):
+            trigger |= E[:, k - 1] > self.A[i, k - 1]
+        j = np.where(trigger, self.low, self.b).astype(np.int64)
+        if t + sku.L > sku.T - 1:
+            return j, np.zeros(len(X), dtype=np.int64)
+        W = np.zeros(len(X))
+        for k in self._ks(i, range(1, self.kw + 1)):
+            W = np.maximum(W, E[:, k - 1] - self.A[i, k - 1])
+        ip = X[:, :S + sku.L - 1].sum(axis=1)
+        room = np.minimum(sku.q_max, np.maximum(0, sku.cap - ip) // sku.pack)
+        q = np.maximum(0, np.ceil((self.level[i] - (ip - W)) / sku.pack)).astype(np.int64)
+        return j, np.minimum(room, q)
+
+
+def age_aware_candidates(sku, zs, gs):
+    """The family's candidates for one SKU: none for a non-perishable; g = 0 only where list is the
+    one allowed index (oracle-list), since a markdown step cannot go below it."""
+    if sku.S < 1:
+        return []
+    gs = gs if len(sku.allowed) > 1 else tuple(g for g in gs if g == 0)
+    return [Choice(sku, None, False, f"age-aware-z{z:+g}-g{g}", float("nan"), float("nan"), rule=AgeAware(sku, z, g))
+            for z in zs for g in gs]
+
+
 @dataclass
 class Choice:
     """The plan the oracle plays for one SKU, how it reads the state, and what its value is."""
@@ -436,25 +556,51 @@ class Choice:
     se: float         # standard error of `value` (0 when exact)
     level: float = 0.0  # a base-stock rule's order-up-to inventory position, units
     ahead: object = None  # lead_demand(sku), for an age-blind plan
+    misses: int = 0     # path-days on which simulate met a state the plan did not know (choice + valuation)
+    rule: object = None  # an AgeAware rule, for the age-aware family (D-0288)
 
     def act(self, t, on_hand, pipeline, held):
         sku = self.sku
+        if self.rule is not None:
+            return self.rule.act(t, on_hand, pipeline)
         if self.method == "exact" or self.method == "restricted":
             return self.plan.act(t, on_hand, pipeline, held)
         ip = sum(on_hand) + sum(pipeline)
         room = min(sku.q_max, max(0, sku.cap - ip) // sku.pack)
         if self.blind:
+            # The twin's order of day tau lands on day tau + 1; the real order of day t lands on day t + L.
+            # So today's order is the twin's order of day t + L - 1 at the stock projected to that morning
+            # (prof-or T3.3 r1), and today's price is the twin's price of day t at the stock on hand today.
+            # Both stocks are clipped to the twin's largest state; past the horizon nothing is ordered.
             if self.ahead is None:
                 self.ahead = lead_demand(sku)
-            proj = max(0, ip - round(self.ahead[t - sku.t0]))
-            a = self.plan.act(t, (proj,), (), held)
-            return None if a is None else (a[0], min(a[1], room))
+            top = max(self.plan.cap_plan, self.plan.sku.on_hand[0])
+            j = self.plan.act(t, (min(sum(on_hand), top),), (), held)[0]
+            tau = t + sku.L - 1
+            if tau > sku.T - 1:
+                return j, 0
+            proj = min(top, max(0, ip - round(self.ahead[t - sku.t0])))
+            return j, min(self.plan.act(tau, (proj,), (), held)[1], room)
         j = held if sku.hold and not sku.saturday[t] else LIST          # base-stock: list price
         return j, min(room, int(np.ceil(max(0.0, self.level - ip) / sku.pack)))
 
 
 def _actor(choice):
-    """Choice -> a function of (t, state rows) giving every row's (index, cases), for `simulate`."""
+    """Choice -> a function of (t, state rows) giving every row's (index, cases) and the rows it did not
+    know, for `simulate`. The DP branches read their tables row by row; the others play their vectorised
+    form, which a test checks equal to `_row_actor` to the last bit of profit (D-0288: speed only)."""
+    if choice.method in ("exact", "restricted"):
+        return _row_actor(choice)
+    act = actions(choice)
+
+    def vec(t, X):
+        j, q = act(t, X)
+        return j, q, 0
+    return vec
+
+
+def _row_actor(choice):
+    """Choice -> a function of (t, state rows), row by row through Choice.act."""
     sku, na = choice.sku, _layout(choice.sku)[0]
     npl = sku.L - 1
 
@@ -465,6 +611,37 @@ def _actor(choice):
         return np.array([a[0] for a in out]), np.array([a[1] for a in out]), int(sum(miss))
     return act
 
+
+
+def actions(choice):
+    """An age-blind or base-stock Choice as a function of (t, state rows) -> (index, cases) for every row
+    at once, for `evaluate` on large state spaces. Identical to Choice.act row by row (a test checks it)."""
+    sku = choice.sku
+    na, npl = _layout(sku)[0], sku.L - 1
+    if choice.rule is not None:
+        return choice.rule.rows
+    if choice.method in ("exact", "restricted"):
+        raise ValueError("actions() covers the age-blind, base-stock and age-aware branches only")
+    if choice.blind:
+        twin = choice.plan.sku
+        held = sorted(set(twin.allowed) | {twin.prev}) if twin.hold else [None]
+        H, top = len(held), max(choice.plan.cap_plan, twin.on_hand[0])
+        ahead = lead_demand(sku)
+
+    def act(t, X):
+        oh, ip = X[:, :na].sum(axis=1), X[:, :na + npl].sum(axis=1)
+        room = np.minimum(sku.q_max, np.maximum(0, sku.cap - ip) // sku.pack)
+        if not choice.blind:
+            j = X[:, -1] if sku.hold and not sku.saturday[t] else np.full(len(X), LIST)
+            return j, np.minimum(room, np.ceil(np.maximum(0.0, choice.level - ip) / sku.pack).astype(np.int64))
+        k = np.searchsorted(np.array(held), X[:, -1]) if twin.hold else np.zeros(len(X), dtype=np.int64)
+        j = choice.plan.price[t - twin.t0, np.minimum(oh, top) * H + k].astype(np.int64)
+        tau = t + sku.L - 1
+        if tau > sku.T - 1:
+            return j, np.zeros(len(X), dtype=np.int64)
+        proj = np.clip(ip - round(ahead[t - sku.t0]), 0, top)
+        return j, np.minimum(choice.plan.order[tau - twin.t0, proj * H + k].astype(np.int64), room)
+    return act
 
 
 def simulate(sku, act, u):
@@ -491,11 +668,12 @@ def simulate(sku, act, u):
     return total, missed
 
 
-def choose(sku, key, *, budget=BUDGET, tail=TAIL):
+def choose(sku, key, *, budget=BUDGET, tail=TAIL, days=None, aware=None):
     """The oracle's plan for one SKU (D-0231, D-0232). The exact DP when it fits the budget. Otherwise,
     the best of the restricted exact DP and the age-blind candidates, by mean profit over PATHS
     model-drawn paths (the same paths for every candidate). The winner's value is exact if it is the
     restricted DP; else it is estimated on PATHS fresh paths, so the choice does not bias it."""
+    days = CANDIDATE_DAYS if days is None else days
     p = plan(sku, budget=budget, tail=tail) if budget else solve(sku, tail=tail)
     if p.cap_plan >= sku.cap:
         return Choice(sku, p, False, "exact", p.value0, 0.0)
@@ -503,16 +681,20 @@ def choose(sku, key, *, budget=BUDGET, tail=TAIL):
     pick, value = rng.random((PATHS, sku.T - sku.t0)), rng.random((PATHS, sku.T - sku.t0))
     cands = [Choice(sku, p, False, "restricted", p.value0, 0.0)]
     cands += [Choice(sku, age_blind(sku, d, tail), True, f"age-blind-{d}", float("nan"), float("nan"))
-              for d in CANDIDATE_DAYS]
+              for d in days]
     if sku.L > 1:                                                       # D-0235: base-stock rules at list
         mean = _mean_at_list(sku)
         cands += [Choice(sku, None, False, f"base-stock-{d}", float("nan"), float("nan"), (sku.L - 1 + d) * mean)
-                  for d in CANDIDATE_DAYS]
-    means = [simulate(sku, _actor(c), pick)[0].mean() for c in cands]
-    best = cands[int(np.argmax(means))]
+                  for d in days]
+    cands += age_aware_candidates(sku, *(aware or (AWARE_Z, AWARE_G)))  # D-0288: perishables only
+    runs = [simulate(sku, _actor(c), pick) for c in cands]
+    k = int(np.argmax([r[0].mean() for r in runs]))
+    best = cands[k]
+    best.misses = runs[k][1]
     if best.method != "restricted":
-        v, _ = simulate(sku, _actor(best), value)
+        v, miss = simulate(sku, _actor(best), value)
         best.value, best.se = float(v.mean()), float(v.std(ddof=1) / np.sqrt(PATHS))
+        best.misses += miss
     return best
 
 
@@ -526,7 +708,7 @@ class Oracle:
     def __init__(self, action_space, *, list_only, budget=BUDGET, tail=TAIL, cache=None):
         self.q_max = int(action_space["order"].nvec[0]) - 1
         self.list_only, self.budget, self.tail, self.cache = list_only, budget, tail, cache
-        self.plans, self.first, self.t, self.replans = None, None, 0, 0
+        self.plans, self.first, self.t, self.replans, self.replan_log = None, None, 0, 0, []
 
     def _choose(self, sku, i):
         key = (i, sku.t0, sku.on_hand, sku.pipeline, sku.cap, sku.prev, self.list_only, self.budget, self.tail)
@@ -548,6 +730,9 @@ class Oracle:
         for i, c in enumerate(self.plans):
             a = c.act(self.t, *state(obs, i, c.sku.L, c.sku.S))
             if a is None:
+                oh, pipe, held = state(obs, i, c.sku.L, c.sku.S)
+                self.replan_log.append({"sku": i, "day": self.t, "method": c.method, "on_hand": list(oh),
+                                        "pipeline": list(pipe), "held": held})
                 priv = privileged()
                 assert priv["t"] == self.t
                 c = self.plans[i] = self._choose(skus(obs, priv, q_max=self.q_max, list_only=self.list_only)[i], i)
@@ -567,11 +752,12 @@ class Oracle:
         return {"expected_profit": float(sum(c.value for c in self.first)),
                 "expected_profit_se": float(np.sqrt(sum(c.se ** 2 for c in self.first))),
                 "expected_profit_exact": bool(all(c.se == 0.0 for c in self.first)),
-                "replans": self.replans,
+                "replans": self.replans, "replan_events": self.replan_log,
                 "restricted_skus": int(sum(c.method != "exact" for c in self.first)),
                 "age_blind_skus": int(sum(c.blind for c in self.first)),
                 "base_stock_skus": int(sum(c.method.startswith("base") for c in self.first)),
                 "skus": [{"method": c.method, "cap": c.sku.cap,
                           "cap_plan": c.plan.cap_plan if c.plan else int(np.ceil(c.level)),
-                          "states": c.plan.states if c.plan else 0, "value": c.value, "se": c.se}
+                          "states": c.plan.states if c.plan else 0, "value": c.value, "se": c.se,
+                          "misses": c.misses}
                          for c in self.first]}
