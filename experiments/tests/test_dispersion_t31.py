@@ -49,3 +49,22 @@ def test_zero_inflation_is_read_and_non_perishables_are_left_out():
 def test_a_sealed_world_is_refused():
     with pytest.raises(PermissionError):
         D.gap({**world([0.5]), "family": "test"})
+
+
+def test_the_sold_out_reading_is_the_arithmetic_runs_and_falls_with_the_size():
+    # R-20261225-022832-8a8e30: at 3 a day and size 2, 6 units sell out on 16% of days and the estimate settles at 0.93
+    assert D.long_run(3.0, 6, 2.0, 0.0) == pytest.approx(0.926, abs=0.001)
+    assert D.stock(3.0, 2.0, 0.0) == 6
+    low = [D.gap(world([3.0], k=k))["reading"][0] for k in (0.25, 0.5, 2.0, 1e6)]
+    assert low == sorted(low)
+    assert low[-1] == pytest.approx(1, abs=1e-3)
+    assert D.gap(world([3.0], k=2.0, pi=0.3))["reading"][0] < low[2]
+    assert np.isnan(D.gap(world([0.5]))["reading"][0])            # under 1 a day the shelf is one or two units: not read
+
+
+def test_either_limit_asks_for_the_count_to_be_revisited():
+    near, far = 0.6 * 4 / 5, 3.0
+    assert D.summary([world([far] * 20, k=2.0)])["revisit_the_count"] is False
+    assert D.summary([world([near] * 2 + [far] * 18, k=2.0)])["revisit_the_count"] is False     # 10% is not above 10%
+    assert D.summary([world([near] * 3 + [far] * 17, k=2.0)])["revisit_the_count"] is True
+    assert D.summary([world([far] * 20, k=0.5)])["revisit_the_count"] is True                   # by the reading alone
