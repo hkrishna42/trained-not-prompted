@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T14:40:53Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/98 done. Ledger: 2483 events.
+== LAB BRIEF 2026-12-25T14:43:14Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/98 done. Ledger: 2484 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,14 +17,14 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T14:38:27Z by lead):
-  T1.11: the draft is on main at caa5e8f (documents only), with prof-stats' R1 to R3 (event 2477) and integrity-auditor's S1 to S4 (event 2478) for 10.8: the reproduction sample is drawn by arm, and what is reported. The lead's check: the script finds all 133 old texts once; since 665d20e only 10.8 and one changelog row differ. Two gaps remain in 10.8 and are with integrity-auditor: T7.7's acceptance does not repeat shift-v1 or training runs, and the sampling seed exists only after pac-A and pac-B have run (phase 4), while T3.10 belongs to G3. T3.3's author (a2c08ccf11af5b1d1) is on the scratch runs of D-0288's pass.
-  NEXT: On the auditor's words: protocol-author (ac8e6a08c2cd4e837) puts them in, the lead checks the diff against caa5e8f and merges, prof-stats confirms S1 to S3 and the new words in one note, and the lead records new acceptance texts for the tasks the auditor names. Then T1.11 waits for G1, with B2 (after T3.3) and D5 (last) still to be drafted and reviewed.
-  RISKS: Nothing of the amendment may enter the documents before Hari signs G1. The changed sampling rule needs Hari's approval with C5. T2.3e is listed as ready but must not be dispatched before Hari approves D3 (D-0291). T0.9 waits for Hari's choice; Q-027, Q-035 and Q-036 are open.
+Last handover (2026-12-25T14:43:12Z by lead):
+  T1.11: the draft is on main at 6fcd79c (documents only). 10.8 now draws the reproduction sample once for each of three sets of runs (integrity-auditor's U1 to U7, event 2480; D-0292). The lead's check: the script finds all 135 old texts once; since caa5e8f only 10.8, T3.10's row in 10.10 and one changelog row differ. protocol-author found six sentences in 10.8 that do not fit their neighbours; prof-stats is asked to confirm S1 to S3 and U1 to U7 and to settle the six with exact words. Q-037 asks Hari to correct one sentence in docs/INTEGRITY.md. T3.3's author (a2c08ccf11af5b1d1) is on the scratch runs of D-0288's pass.
+  NEXT: On prof-stats' words: integrity-auditor (a01ec285624d84e8a) says whether they can be carried out, protocol-author (ac8e6a08c2cd4e837) puts them in, the lead checks the diff against 6fcd79c, merges, and records the corrected acceptance for T3.10, T4.7a and T6.1a (superseding D-0292). Then T1.11 waits for G1, with B2 (after T3.3) and D5 (last) still to be drafted and reviewed.
+  RISKS: Nothing of the amendment may enter the documents before Hari signs G1. The changed sampling rule needs Hari's approval with C5. T2.3e is listed as ready but must not be dispatched before Hari approves D3 (D-0291). T0.9 waits for Hari's choice; Q-027, Q-035, Q-036 and Q-037 are open.
 Reviews not yet passed:
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
 Waiting on Hari:
