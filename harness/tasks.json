@@ -1294,6 +1294,21 @@
     "integrity-auditor"
    ],
    "gate": "G4"
+  },
+  {
+   "id": "T4.2b",
+   "phase": "4",
+   "title": "The runner refuses a run whose kind, worlds or campaign differ from the ledger, for every arm",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.2a"
+   ],
+   "accept": "(1) For every arm, experiments/evaluate.py refuses before any episode a run whose run ID, kind, mock flag, declared worlds or campaign is not what the ledger recorded for the run whose folder it writes to; one test per value, one of them integrity-auditor's case of T4.2a r3 through the real ./h in a throwaway lab (filed with --worlds dev, HARNESS_WORLDS=test inside the command, a test-family world), and a registered run shows them passing. (2) What a run without a ledger record may do is decided and recorded, so that evaluate.py cannot give a citable result or open the test-world seal that way; tests/runner still passes. (3) The check that the installed storegym equals src/storegym also holds in the process that plays the episode (probe R of test-engineer's T4.2a r2 is a test), and a file left over in the installed copy is tested. (4) Merged before T2.6 writes any test world and before T4.4 freezes evaluate.py.",
+   "review": [
+    "test-engineer",
+    "integrity-auditor"
+   ],
+   "gate": "G2"
   }
  ]
 }
