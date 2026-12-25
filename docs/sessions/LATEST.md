@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T00:29:14Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/93 done. Ledger: 1970 events.
+== LAB BRIEF 2026-12-25T00:31:28Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/93 done. Ledger: 1976 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,14 +17,14 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T00:29:13Z by lead):
-  T3.3: four of five cited runs have ended with exit 0 (tests 120 passed, first section group, quality, lead_time); full_size is still going. Ready to merge once it ends: the stale-test fix (07408a5), T3.4 (b411c45) and test-engineer's llm-A runner tests (9cc7c43). The first two were tried together on a scratch copy: 345 tests passed. llm-engineer is still on T4.2's round-1 fix (D-0248 to D-0250) and is making scratch runs.
-  NEXT: When full_size ends: commit it, have T3.3's author compare all five and submit, merge the stale-test fix and T3.4, rebuild run-env for the new lock, and start T3.4's two cited runs. When llm-engineer reports: try its branch with 9cc7c43 on a scratch copy, merge both, make new mock runs, and request T4.2 round 2 from prof-rl, test-engineer and integrity-auditor.
-  RISKS: Q-027: four duplicate refs in .git, none holding unique commits. Main has one failing test until 07408a5 is merged.
+Last handover (2026-12-25T00:31:28Z by lead):
+  T4.2's round-1 fix is ready on its branch (047300c), with D-0248 to D-0250. It clashes with 7 of test-engineer's new runner tests over the outage share on 6-day worlds; test-engineer is deciding which is right and adding a check of the outage rule. T3.3's full_size run is still going.
+  NEXT: As in the previous handover for T3.3, the stale-test fix and T3.4. For T4.2: when test-engineer reports, run both branches together on a scratch copy with 07408a5, merge, have run-operator make the four runs in T4.2-expected.md, then request round 2 from prof-rl, test-engineer and integrity-auditor.
+  RISKS: As in the previous handover.
 Reviews not yet passed:
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
-  task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
