@@ -313,11 +313,30 @@ def sec_quality(rows, seeds):
             "quality_max_gap_oracle_list_share_of_D": max((r["gap_oracle_list_share_of_D"] for r in solved
                                                            if r["gap_oracle_list_share_of_D"] is not None), default=None),
             "quality_restricted_rows": int(sum(r["method_free"] != "exact" for r in rows)),
-            "quality_age_blind_rows": int(sum(r["method_free"].startswith("age") or r["method_list"].startswith("age")
-                                              for r in rows)),
+            **quality_kind_rows(rows),
             # an estimated value (age-blind) may sit above V* by sampling error; beyond 4 standard errors is a finding
             "quality_negative_gaps": int(sum(r["gap_oracle"] < -4 * r["se_free"] - 1e-6
                                              or r["gap_oracle_list"] < -4 * r["se_list"] - 1e-6 for r in solved))}
+
+
+def quality_kind_rows(rows):
+    """Quality rows where oracle or oracle-list played an age-blind plan."""
+    return {"quality_age_blind_rows": int(sum(r["method_free"].startswith("age") or r["method_list"].startswith("age")
+                                              for r in rows))}
+
+
+def oracle_vs_naive(per):
+    """full_size's rows over seeds 0 to 3 by the oracle's kind of plan: SKU-seeds, how many naive is
+    ahead on, and the mean profits per seed."""
+    by = {}
+    for row in per:
+        b = by.setdefault("age-blind" if row["method"].startswith("age") else row["method"],
+                          {"sku_seeds": 0, "naive_above_oracle": 0, "J_oracle": 0.0, "J_naive": 0.0})
+        b["sku_seeds"] += 1
+        b["naive_above_oracle"] += row["J_naive"] > row["J_oracle"]
+        b["J_oracle"] += row["J_oracle"] / 4
+        b["J_naive"] += row["J_naive"] / 4
+    return by
 
 
 def full_size_world(regime="free", shift=None):
@@ -386,15 +405,7 @@ def sec_full_size(out):
             per.append({"seed": seed, "sku": i, "method": s["method"], "J_oracle": float(o[i]), "J_naive": float(nv[i]),
                         "soldout_share_oracle": float(rec["soldout"][:, i].mean())})
     out.extend({"section": "full_size_per_sku", **row} for row in per)
-    by = {}
-    for row in per:
-        b = by.setdefault("age-blind" if row["method"].startswith("age") else row["method"],
-                          {"sku_seeds": 0, "naive_above_oracle": 0, "J_oracle": 0.0, "J_naive": 0.0})
-        b["sku_seeds"] += 1
-        b["naive_above_oracle"] += row["J_naive"] > row["J_oracle"]
-        b["J_oracle"] += row["J_oracle"] / 4
-        b["J_naive"] += row["J_naive"] / 4
-    m["oracle_vs_naive_seeds_0_3"] = by
+    m["oracle_vs_naive_seeds_0_3"] = oracle_vs_naive(per)
     env = K.env_for(world)                                              # what the restriction costs
     obs, _ = env.reset(seed=0)
     rows = []
