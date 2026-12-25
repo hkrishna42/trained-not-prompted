@@ -19,10 +19,12 @@ Sections (docs/T3.3_reference_bounds.md, section 6):
   full_size    the three arms at N = 50, T = 180, both regimes: CPU time, restriction, no clip, bound;
                the oracle against naive SKU by SKU, seeds 0 to 3
   lead_time    the oracle, naive and hindsight SKU by SKU at d_L = 0, +2, +4, +6, seed 0, by branch,
-               with the price response; SKUs where naive led, paired with the oracle on model paths (descriptive)
+               with the price response, the ceiling and the bound's looseness (descriptive)
+  naive_all    every SKU not planned exactly, paired with naive on model paths, seeds 0 to 3 (D-0288)
   branches     every branch of refdp.choose against the exact DP, forced on solvable instances
   route3       hindsight's programme forced at T = 180 on full-size SKUs an exact route solves
-  grid         the production choice against a wider grid and against doubled PATHS, on fresh paths
+  grid         the planner against itself without the age-aware family, without the points below 2
+               days, and with the declared extension (D-0288), on fresh paths
 
 Writes under $HARNESS_RUN_DIR (it refuses to run without one):
   result.json   {"metrics": {...}}: counts, pass flags and summaries
@@ -425,7 +427,10 @@ def price_stats(rec):
 
 
 def family(method):
-    return method.rsplit("-", 1)[0] if method[-1].isdigit() else method
+    for f in ("age-blind", "base-stock", "age-aware"):
+        if method.startswith(f):
+            return f
+    return method
 
 
 def episode_rows(world, seed, cache):
@@ -443,7 +448,8 @@ def episode_rows(world, seed, cache):
         rows.append({"seed": seed, "sku": i, "method": s["method"], "value": s["value"], "se": s["se"],
                      "misses": s["misses"], "J_oracle": float(o[:, i].sum()), "J_naive": float(nv[:, i].sum()),
                      "J_oracle_last14": float(o[-14:, i].sum()), "J_naive_last14": float(nv[-14:, i].sum()),
-                     "bound": b["bound"], "bound_method": b["method"], "bound_status": b["status"],
+                     "bound": b["bound"], "incumbent": b["incumbent"], "bound_method": b["method"],
+                     "bound_status": b["status"],
                      "price_changes_per_week": float(chg[i]), "above_list_share": float(above[i]),
                      "mean_price_multiplier": float(mult[i])})
     J = float(rec["reward"].sum())
@@ -486,14 +492,20 @@ def d_make_up(rows):
             "last14_share": float(last / D), "by_sku": [float(x) for x in d]}
 
 
+STARVED = ("L3-S3-mu3.0", "L4-S3-mu2.5")  # D-0288 (2427 3b): perishables at L >= 3 whose budget is set
+                                          # so the restricted DP plans at most 2 days past the lead time
+
+
 def branch_worlds():
     """One SKU, T = 180, a weekly pattern and a small capacity (D_cap 6), so that the exact DP solves it at
     the full capacity: L = 1 with lives of 5 and 8 days; L = 2 and 3 with a 3-day life and a
-    non-perishable. Packs by P34; margin 0.35 with Lerner elasticity; prices 0.70 to 1.10 of list."""
+    non-perishable; and the two STARVED perishables at L = 3 and 4. Packs by P34; margin 0.35 with
+    Lerner elasticity; prices 0.70 to 1.10 of list."""
     from storegym import assign
     week = np.array([0.0, 0.0, 0.05, 0.1, 0.25, 0.3, -0.1])
     out = {}
-    for L, S, mu in ((1, 5, 3.0), (1, 8, 2.5), (2, 3, 3.0), (2, 0, 4.0), (3, 3, 2.0), (3, 0, 3.0)):
+    for L, S, mu in ((1, 5, 3.0), (1, 8, 2.5), (2, 3, 3.0), (2, 0, 4.0), (3, 3, 2.0), (3, 0, 3.0), (3, 3, 3.0),
+                     (4, 3, 2.5)):
         pack = int(assign.case_packs([mu], ["non_perishable" if S == 0 else "short"])[0])
         lb = [[float(np.log(mu) + week[d % 7])] for d in range(28 + 180)]
         out[f"L{L}-S{S}-mu{mu}"] = K.make_world(
@@ -503,13 +515,23 @@ def branch_worlds():
     return out
 
 
+def _starved_budget(sku):
+    """The work of the restricted DP at (L + 2) days of mean demand at list, in whole cases (at least one)."""
+    mean = refdp._mean_at_list(sku)
+    target = sku.pack * max(1, int((sku.L + 2) * mean // sku.pack))
+    ip0 = sum(sku.on_hand) + sum(sku.pipeline)
+    s_cut = refdp._s_cut(sku, refdp.TAIL, int(max(sku.cap, ip0)))
+    return refdp.work(sku, target, min(s_cut, int(max(target, ip0))), None)[0]
+
+
 def sec_branches(out):
-    """prof-rl and prof-or T3.3 r1: every branch of refdp.choose against the exact DP, where the exact DP
-    is available. The work budget is forced to a twentieth of the full DP's, so the SKU is restricted;
-    the restricted DP's value is exact; every age-blind and (at L > 1) base-stock candidate is valued
-    exactly by refdp.evaluate on the full MDP; choose()'s pick under the forced budget is valued exactly
-    too, beside the estimate it states. Gaps are V* minus the branch's value, as a share of D* = V* -
-    E[J_naive] (naive exact)."""
+    """prof-rl and prof-or T3.3 r1, D-0288: every branch of refdp.choose against the exact DP, where the
+    exact DP is available. The work budget is forced, to a twentieth of the full DP's or (STARVED) to
+    the restricted DP's at L + 2 days, so the SKU is restricted; the restricted DP's value is exact; every
+    age-blind, base-stock (L > 1) and age-aware (perishables) candidate is valued exactly by
+    refdp.evaluate on the full MDP; choose()'s pick under that budget is valued exactly too, beside the
+    estimate it states. Gaps are V* minus the value, as shares of D* = V* - E[J_naive] (naive exact) and
+    of V*. Small instances: they illustrate the branches, they bound nothing at full size."""
     rows = []
     for name, world in branch_worlds().items():
         for seed in (0, 1):
@@ -518,44 +540,56 @@ def sec_branches(out):
             naive = naive_value(sku)
             d_star = v_star - naive
             full = refdp.work(sku, sku.cap, refdp._s_cut(sku, 0.0, sku.cap), None)[0]
-            budget = max(1, full // 20)
+            budget = _starved_budget(sku) if name in STARVED else max(1, full // 20)
             p = refdp.plan(sku, budget=budget)
+            mean = refdp._mean_at_list(sku)
             r = {"instance": name, "seed": seed, "L": sku.L, "S": sku.S, "cap": sku.cap, "pack": sku.pack,
                  "V_star": v_star, "naive": naive, "D_star": d_star, "budget": budget, "cap_plan": p.cap_plan,
+                 "cap_plan_days_past_L": p.cap_plan / mean - sku.L, "starved": name in STARVED,
                  "values": {"restricted": p.value0}}
-            mean = refdp._mean_at_list(sku)
             for d in refdp.CANDIDATE_DAYS:
                 c = refdp.Choice(sku, refdp.age_blind(sku, d), True, f"age-blind-{d}", 0.0, 0.0)
                 r["values"][c.method] = refdp.evaluate(sku, refdp.actions(c))
                 if sku.L > 1:
                     b = refdp.Choice(sku, None, False, f"base-stock-{d}", 0.0, 0.0, (sku.L - 1 + d) * mean)
                     r["values"][b.method] = refdp.evaluate(sku, refdp.actions(b))
+            for c in refdp.age_aware_candidates(sku, refdp.AWARE_Z, refdp.AWARE_G):
+                r["values"][c.method] = refdp.evaluate(sku, refdp.actions(c))
             ch = refdp.choose(sku, (0, seed), budget=budget)
             exact_of_chosen = (ch.value if ch.method == "exact" else p.value0 if ch.method == "restricted"
                                else refdp.evaluate(sku, refdp.actions(ch)))
+            best = {}
+            for k, v in r["values"].items():
+                f = family(k)
+                if f not in best or v > r["values"][best[f]]:
+                    best[f] = k
             r.update(chosen=ch.method, chosen_value=exact_of_chosen, chosen_stated=ch.value, chosen_se=ch.se,
                      gaps={k: (v_star - v) / d_star for k, v in r["values"].items()},
+                     gaps_V={k: (v_star - v) / abs(v_star) for k, v in r["values"].items()},
+                     best_by_family={f: {"method": k, "gap_D": (v_star - r["values"][k]) / d_star,
+                                         "gap_V": (v_star - r["values"][k]) / abs(v_star)} for f, k in best.items()},
                      chosen_gap=(v_star - exact_of_chosen) / d_star,
+                     chosen_gap_V=(v_star - exact_of_chosen) / abs(v_star),
                      stated_minus_exact_z=(ch.value - exact_of_chosen) / ch.se if ch.se > 0 else 0.0)
             rows.append(r)
             out.append({"section": "branches", **r})
-    fams = {}
-    for r in rows:
-        for k, g in r["gaps"].items():
-            fams.setdefault(family(k), []).append((r["instance"], r["seed"], g))
-    best = {f: [min(g for (i, s, g) in v if (i, s) == key) for key in sorted({(i, s) for i, s, _ in v})]
-            for f, v in fams.items()}
     chosen = {}
     for r in rows:
-        chosen.setdefault(family(r["chosen"]), []).append(r["chosen_gap"])
+        chosen.setdefault(family(r["chosen"]), []).append((r["chosen_gap"], r["chosen_gap_V"]))
+    perish = [r for r in rows if r["S"] >= 1]
     return {"branches": {"cases": len(rows), "distinct": len({(r["instance"], r["V_star"]) for r in rows}),
-                         "best_gap_share_by_branch": {f: {"max": max(v), "mean": float(np.mean(v))} for f, v in best.items()},
-                         "chosen_by_branch": {f: {"cases": len(v), "max_gap_share": max(v), "mean_gap_share": float(np.mean(v))}
+                         "chosen_by_branch": {f: {"cases": len(v), "max_gap_D": max(g for g, _ in v),
+                                                  "max_gap_V": max(h for _, h in v),
+                                                  "mean_gap_D": float(np.mean([g for g, _ in v]))}
                                               for f, v in chosen.items()},
-                         "chosen_max_gap_share": max(r["chosen_gap"] for r in rows),
+                         "chosen_max_gap_D": max(r["chosen_gap"] for r in rows),
+                         "perishable_best_non_dp_gap_D": [min(b["gap_D"] for f, b in r["best_by_family"].items()
+                                                              if f != "restricted") for r in perish],
+                         "starved_days_past_L": [r["cap_plan_days_past_L"] for r in rows if r["starved"]],
                          "stated_minus_exact_max_abs_z": max(abs(r["stated_minus_exact_z"]) for r in rows),
                          "negative_gaps": int(sum(g < -1e-9 for r in rows for g in r["gaps"].values()))},
-            "branches_pass": bool(all(g >= -1e-9 for r in rows for g in r["gaps"].values()))}
+            "branches_pass": bool(all(g >= -1e-9 for r in rows for g in r["gaps"].values())
+                                  and all(r["cap_plan_days_past_L"] <= 2 for r in rows if r["starved"]))}
 
 
 def highs_tolerances():
@@ -603,52 +637,77 @@ def sec_route3(out):
             "route3_pass": bool(all(r["programme_bound"] >= r["exact"] for r in rows))}
 
 
-WIDE_DAYS = (42, 56)  # added to the production grid to test whether a wider one gains (D-0232's wrong-if)
+NEW_DAYS = (0.5, 1, 1.5)                                    # (B) of D-0288
+EXT_DAYS, EXT_Z, EXT_G = (0, 42, 56), (-3, -2.5, 2.5, 3), (3,)  # the one declared extension (2427 3c)
+
+
+def grid_variants():
+    """The planner as it stands and the three variants event 2427 3c compares it with."""
+    days = refdp.CANDIDATE_DAYS
+    full = (refdp.AWARE_Z, refdp.AWARE_G)
+    return {"full": {"days": days, "aware": full},
+            "without_A": {"days": days, "aware": ((), ())},
+            "without_B": {"days": tuple(d for d in days if d not in NEW_DAYS), "aware": full},
+            "extended": {"days": days + EXT_DAYS,
+                         "aware": (tuple(sorted(refdp.AWARE_Z + EXT_Z)), refdp.AWARE_G + EXT_G)}}
+
+
+def _is_extension(method):
+    """Whether a chosen method is one of the extension's points (a day count, a z or a g it adds)."""
+    if family(method) == "age-aware":
+        z, g = method[len("age-aware-z"):].rsplit("-g", 1)
+        return float(z) in EXT_Z or int(g) in EXT_G
+    if family(method) in ("age-blind", "base-stock"):
+        return float(method.rsplit("-", 1)[1]) in EXT_DAYS
+    return False
 
 
 def sec_grid(out):
-    """prof-or and prof-rl T3.3 r1, D-0232's wrong-ifs: for every SKU the budget restricts, at seed 0's
-    morning at d_L = 0, +2, +4, +6, the production choice against (a) the choice under the grid widened
-    by WIDE_DAYS and (b) the choice with PATHS doubled, each pair valued on the same 400 fresh model
-    paths. Reports the winners at each edge of the grid by family, and each change's gain with its
-    standard error."""
-    wide = tuple(sorted(set(refdp.CANDIDATE_DAYS) | set(WIDE_DAYS)))
+    """D-0288 (event 2427 3c): for every SKU the budget restricts, at seed 0's morning at d_L = 0, +2, +4,
+    +6, the planner's choice beside its choice without the age-aware family (A), without the points
+    below 2 days (B), and with the declared extension, each pair on the same 400 fresh model paths.
+    The rule: an addition stays if its summed gain exceeds 1.96 standard errors at one level or more;
+    if the extension gains so, its winning points are added once."""
+    var = grid_variants()
     top, low = max(refdp.CANDIDATE_DAYS), min(refdp.CANDIDATE_DAYS)
-    paths = refdp.PATHS
     m = {}
     for d_l in (0, 2, 4, 6):
         world = full_size_world("free", ("d_L", d_l) if d_l else None)
         env = K.env_for(world)
         obs, _ = env.reset(seed=0)
         rows = []
-        for i, s in enumerate(refmodel.skus(obs, env.privileged("model"), q_max=world["q_max"])):
-            a = refdp.choose(s, (i, 0))
-            if a.method == "exact":
+        for i, sku in enumerate(refmodel.skus(obs, env.privileged("model"), q_max=world["q_max"])):
+            ch = {"full": refdp.choose(sku, (i, 0), **var["full"])}
+            if ch["full"].method == "exact":
                 continue
-            b = refdp.choose(s, (i, 0), days=wide)
-            try:
-                refdp.PATHS = 2 * paths
-                c = refdp.choose(s, (i, 0))
-            finally:
-                refdp.PATHS = paths
-            u = np.random.default_rng([refdp.DRAWS, i, 1]).random((400, s.T))
-            va = refdp.simulate(s, refdp._actor(a), u)[0]
-            dw = refdp.simulate(s, refdp._actor(b), u)[0] - va
-            dp = refdp.simulate(s, refdp._actor(c), u)[0] - va
-            rows.append({"d_L": d_l, "sku": i, "S": s.S, "production": a.method, "wide": b.method, "paths_2x": c.method,
-                         "gain_wide": float(dw.mean()), "se_wide": float(dw.std(ddof=1) / np.sqrt(len(dw))),
-                         "gain_paths_2x": float(dp.mean()), "se_paths_2x": float(dp.std(ddof=1) / np.sqrt(len(dp)))})
+            ch.update({k: refdp.choose(sku, (i, 0), **v) for k, v in var.items() if k != "full"})
+            u = np.random.default_rng([refdp.DRAWS, i, 1]).random((400, sku.T))
+            v = {k: refdp.simulate(sku, refdp._actor(c), u)[0] for k, c in ch.items()}
+            row = {"d_L": d_l, "sku": i, "S": sku.S, **{f"method_{k}": c.method for k, c in ch.items()}}
+            for name, (a, b) in {"A": ("full", "without_A"), "B": ("full", "without_B"),
+                                 "extension": ("extended", "full")}.items():
+                d = v[a] - v[b]
+                row[f"gain_{name}"], row[f"se_{name}"] = float(d.mean()), float(d.std(ddof=1) / np.sqrt(len(d)))
+            rows.append(row)
         out.extend({"section": "grid", **r} for r in rows)
-
-        def total(key, rs=rows):
-            return float(sum(r[f"gain_{key}"] for r in rs)), float(np.sqrt(sum(r[f"se_{key}"] ** 2 for r in rs)))
-        edges = {f"{fam}_{edge}": int(sum(r["production"] == f"{fam}-{d}" for r in rows))
-                 for fam in ("age-blind", "base-stock") for edge, d in (("top", top), ("bottom", low))}
-        m[f"d_L_plus_{d_l}"] = {"restricted": len(rows), "edge_winners": edges,
-                                "changed_wide": int(sum(r["production"] != r["wide"] for r in rows)),
-                                "gain_wide": total("wide")[0], "gain_wide_se": total("wide")[1],
-                                "changed_paths_2x": int(sum(r["production"] != r["paths_2x"] for r in rows)),
-                                "gain_paths_2x": total("paths_2x")[0], "gain_paths_2x_se": total("paths_2x")[1]}
+        lvl = {"restricted": len(rows),
+               "edge_winners": {f"{fam}_{edge}": int(sum(r["method_full"] == f"{fam}-{d}" for r in rows))
+                                for fam in ("age-blind", "base-stock") for edge, d in (("top", top), ("bottom", low))},
+               "methods_full": {f: int(sum(family(r["method_full"]) == f for r in rows))
+                                for f in sorted({family(r["method_full"]) for r in rows})},
+               "extension_winners": sorted({r["method_extended"] for r in rows if _is_extension(r["method_extended"])})}
+        for name in ("A", "B", "extension"):
+            g = float(sum(r[f"gain_{name}"] for r in rows))
+            se = float(np.sqrt(sum(r[f"se_{name}"] ** 2 for r in rows)))
+            lvl[f"gain_{name}"], lvl[f"gain_{name}_se"] = g, se
+            lvl[f"gain_{name}_beyond_1_96_se"] = bool(g > 1.96 * se)
+            lvl[f"changed_{name}"] = int(sum(r["method_full" if name != "extension" else "method_extended"]
+                                             != r[{"A": "method_without_A", "B": "method_without_B",
+                                                   "extension": "method_full"}[name]] for r in rows))
+        m[f"d_L_plus_{d_l}"] = lvl
+    levels = [v for k, v in m.items() if k.startswith("d_L")]
+    m["rule"] = {name: bool(any(v[f"gain_{name}_beyond_1_96_se"] for v in levels)) for name in ("A", "B", "extension")}
+    m["rule"]["extension_points_won"] = sorted({w for v in levels for w in v["extension_winners"]})
     return {"grid": m}
 
 
@@ -656,36 +715,59 @@ NAIVE_SEEDS = (0, 1, 2, 3)  # mornings of the oracle-against-naive check (prof-o
 NAIVE_PATHS = 2000          # fresh model paths on which the oracle's plan and naive are paired in that check
 
 
-def naive_check(world, i, seeds):
-    """D-0235's wrong-if (prof-or and prof-rl r1, SKU 28): from the store's own morning of each seed,
-    the plan the oracle plays for SKU i there (choose with the oracle's key) and protocol 4.5's naive,
-    both played on the same NAIVE_PATHS fresh model paths (refdp.simulate and naive_exact.naive_paths,
-    the simulator's day at true values), so their difference is paired. Exact naive_value would do
-    without paths but costs hours at long lead times (round 1, scratch)."""
-    rows = []
-    for seed in seeds:
-        env = K.env_for(world)
-        obs, _ = env.reset(seed=seed)
-        sku = refmodel.skus(obs, env.privileged("model"), q_max=world["q_max"])[i]
-        c = refdp.choose(sku, (i, 0))
-        u = np.random.default_rng([refdp.DRAWS, i, 2, seed]).random((NAIVE_PATHS, sku.T))
-        v, miss = refdp.simulate(sku, refdp._actor(c), u)
-        d = v - naive_paths(sku, u)
-        se = float(d.std(ddof=1) / np.sqrt(len(d)))
-        rows.append({"sku": i, "seed": seed, "method": c.method, "S": sku.S, "L": sku.L, "oracle": float(v.mean()),
-                     "naive": float(v.mean() - d.mean()), "oracle_minus_naive": float(d.mean()), "se": se,
-                     "misses": miss, "naive_ahead_beyond_sampling_error": bool(d.mean() + 1.96 * se < 0)})
-    return rows
+LEVELS = (0, 2, 4, 6)  # the lead-time levels d_L of lead_time, grid and naive_all
+
+
+def sec_naive_all(out, levels=LEVELS):
+    """D-0288 (event 2427 3d; prof-rl r1): at each level and from the store's own morning of each of
+    seeds 0 to 3, every SKU the oracle does not plan exactly, with the plan it plays there (choose with
+    the oracle's key) and protocol 4.5's naive on the same NAIVE_PATHS fresh model paths (refdp.simulate
+    and naive_exact.naive_paths), so their difference is paired. The shortfall is the sum, over the SKUs
+    where naive is ahead, of naive minus the oracle; it is given over that morning's stated D (every
+    SKU's stated value minus naive's mean on the same kind of paths), and for the SKUs where naive is
+    ahead beyond 1.96 standard errors."""
+    m = {}
+    for d_l in levels:
+        world = full_size_world("free", ("d_L", d_l) if d_l else None)
+        for seed in NAIVE_SEEDS:
+            env = K.env_for(world)
+            obs, _ = env.reset(seed=seed)
+            D, rows = 0.0, []
+            for i, sku in enumerate(refmodel.skus(obs, env.privileged("model"), q_max=world["q_max"])):
+                c = refdp.choose(sku, (i, 0))
+                u = np.random.default_rng([refdp.DRAWS, i, 2, seed]).random((NAIVE_PATHS, sku.T))
+                nv = naive_paths(sku, u)
+                D += c.value - float(nv.mean())
+                if c.method == "exact":
+                    continue
+                v, miss = refdp.simulate(sku, refdp._actor(c), u)
+                d = v - nv
+                se = float(d.std(ddof=1) / np.sqrt(len(d)))
+                rows.append({"d_L": d_l, "seed": seed, "sku": i, "method": c.method, "S": sku.S, "L": sku.L,
+                             "oracle": float(v.mean()), "naive": float(nv.mean()), "oracle_minus_naive": float(d.mean()),
+                             "se": se, "misses": miss, "naive_ahead_beyond_1_96_se": bool(d.mean() + 1.96 * se < 0)})
+            out.extend({"section": "naive_all", **r} for r in rows)
+            short = sum(-r["oracle_minus_naive"] for r in rows if r["oracle_minus_naive"] < 0)
+            short_se = sum(-r["oracle_minus_naive"] for r in rows if r["naive_ahead_beyond_1_96_se"])
+            m[f"d_L_plus_{d_l}_seed_{seed}"] = {
+                "D_stated": D, "skus_not_exact": len(rows), "misses": int(sum(r["misses"] for r in rows)),
+                "naive_ahead": [r["sku"] for r in rows if r["oracle_minus_naive"] < 0],
+                "naive_ahead_beyond_1_96_se": [r["sku"] for r in rows if r["naive_ahead_beyond_1_96_se"]],
+                "shortfall": short, "shortfall_over_D": short / D,
+                "shortfall_beyond_se": short_se, "shortfall_beyond_se_over_D": short_se / D}
+    return {"naive_all": m}
 
 
 def sec_lead_time(out):
     """The lead-time family (protocol 8.1) on the full-size world, seed 0, with nominal as the reference:
     the oracle, naive and hindsight SKU by SKU at d_L = 0, +2, +4, +6; by branch, D, the share of the
     naive-to-bound gap closed and the price response (protocol 8.9, T6.4); hindsight's methods, statuses
-    and CPU; replans. Then, at each level, every SKU where naive beat the oracle at seed 0 (and SKU 28),
-    by naive_check (D-0235's wrong-if). Descriptive, no threshold."""
-    m, pairs, base, level_rows = {}, [], None, {}
-    for d_l in (0, 2, 4, 6):
+    and CPU; replans; hindsight's own looseness (bound minus incumbent); and the ceiling, hindsight's
+    bound minus the oracle over D, on the SKUs not planned exactly (D-0288). The ceiling includes the
+    value of perfect information: it caps the oracle's shortfall in expectation, it does not estimate
+    it. Naive against the oracle on every SKU not planned exactly is section naive_all. Descriptive."""
+    m, base, level_rows = {}, None, {}
+    for d_l in LEVELS:
         world = full_size_world("free", ("d_L", d_l) if d_l else None)
         rows, tot = episode_rows(world, 0, {})
         level_rows[d_l] = rows
@@ -700,17 +782,32 @@ def sec_lead_time(out):
                                 "methods": {f: sum(family(r["method"]) == f for r in rows) for f in by},
                                 "mean_price_multiplier": mult, "mean_price_multiplier_vs_nominal": mult / base,
                                 "by_branch": by, "misses": int(sum(r["misses"] for r in rows))}
-        flagged = sorted({r["sku"] for r in rows if r["J_naive"] >= r["J_oracle"]} | {28})
-        for row in (x for i in flagged for x in naive_check(world, i, NAIVE_SEEDS)):
-            pairs.append({"d_L": d_l, **row})
-            out.append({"section": "lead_time_naive", "d_L": d_l, **row})
+        D = tot["J_oracle"] - tot["J_naive"]
+        inc = [r["incumbent"] for r in rows if r["incumbent"] is not None]
+        m[f"d_L_plus_{d_l}"]["bound_minus_incumbent"] = float(sum(r["bound"] - r["incumbent"] for r in rows
+                                                                  if r["incumbent"] is not None))
+        m[f"d_L_plus_{d_l}"]["bound_minus_incumbent_over_D"] = m[f"d_L_plus_{d_l}"]["bound_minus_incumbent"] / D
+        m[f"d_L_plus_{d_l}"]["incumbent_missing"] = len(rows) - len(inc)
+        m[f"d_L_plus_{d_l}"]["ceiling_level_set_over_D"] = float(sum(r["bound"] - r["J_oracle"] for r in rows
+                                                                     if r["method"] != "exact") / D)
     # the price response on a fixed set: SKUs planned exactly at every level, so no change of branch
     fixed = [i for i in range(len(level_rows[0])) if all(level_rows[d][i]["method"] == "exact" for d in level_rows)]
     m["exact_at_every_level"] = {"skus": fixed, "mean_price_multiplier": {
         f"d_L_plus_{d}": float(np.mean([level_rows[d][i]["mean_price_multiplier"] for i in fixed])) if fixed else None
         for d in level_rows}}
-    m["naive_check"] = pairs
-    m["naive_ahead"] = [(p["d_L"], p["sku"], p["seed"]) for p in pairs if p["naive_ahead_beyond_sampling_error"]]
+    # the ceiling on a FIXED set (D-0288): every SKU not planned exactly at one level or more, at every level,
+    # with the split by the branch each plays at that level
+    union = sorted({r["sku"] for rows in level_rows.values() for r in rows if r["method"] != "exact"})
+    m["fixed_set"] = {"skus": union}
+    for d, rows in level_rows.items():
+        D = sum(r["J_oracle"] - r["J_naive"] for r in rows)
+        sel = [rows[i] for i in union]
+        m["fixed_set"][f"d_L_plus_{d}"] = {
+            "ceiling_over_D": float(sum(r["bound"] - r["J_oracle"] for r in sel) / D),
+            "by_branch": {f: {"skus": int(sum(family(r["method"]) == f for r in sel)),
+                              "ceiling_over_D": float(sum(r["bound"] - r["J_oracle"] for r in sel
+                                                          if family(r["method"]) == f) / D)}
+                          for f in sorted({family(r["method"]) for r in sel})}}
     return {"lead_time": m, "lead_time_pass": bool(all(v["violations"] == 0 and v["price_clips"] == 0
                                                        for k, v in m.items() if k.startswith("d_L")))}
 
@@ -720,7 +817,8 @@ def main(argv=None):
     p.add_argument("--quick", action="store_true", help="fewer seeds and sections, for a smoke run")
     p.add_argument("--sections", nargs="+", default=["expectimax", "sequences", "hindsight", "monte_carlo",
                                                      "quality", "full_size", "lead_time", "branches", "route3",
-                                                     "grid"])
+                                                     "grid", "naive_all"])
+    p.add_argument("--levels", nargs="+", type=int, default=list(LEVELS), help="naive_all's d_L levels (to time one)")
     a = p.parse_args(argv)
     run_dir = os.environ.get("HARNESS_RUN_DIR")
     if not run_dir:
@@ -746,6 +844,8 @@ def main(argv=None):
             metrics.update(sec_quality(quality, seeds_q))
         elif name == "monte_carlo":
             metrics.update(sec_monte_carlo(checks, seeds_mc))
+        elif name == "naive_all":
+            metrics.update(sec_naive_all(checks, tuple(a.levels)))
         else:
             metrics.update(globals()[f"sec_{name}"](checks))
         metrics[f"{name}_cpu_seconds"] = cpu() - t0

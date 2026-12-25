@@ -100,7 +100,7 @@ def test_where_the_budget_starves_a_fast_seller_choose_finds_a_better_plan_and_s
     starved = refdp.plan(sku, budget=20_000)
     assert starved.cap_plan < sku.cap
     best = refdp.choose(sku, (0, 0), budget=20_000)
-    assert best.blind and best.se > 0
+    assert best.method != "restricted" and best.se > 0   # an estimated candidate (age-aware since D-0288)
     u = np.random.default_rng(11).random((400, world["T"]))
     a, _ = refdp.simulate(sku, refdp._actor(refdp.Choice(sku, starved, False, "restricted", 0.0, 0.0)), u)
     b, _ = refdp.simulate(sku, refdp._actor(best), u)
