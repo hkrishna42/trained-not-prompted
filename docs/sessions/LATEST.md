@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T00:46:43Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/93 done. Ledger: 1989 events.
+== LAB BRIEF 2026-12-25T00:50:59Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/93 done. Ledger: 1994 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,14 +17,16 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T00:46:42Z by lead):
-  T3.3 is submitted (every computed value of its five cited runs matches the expected outcome; D-0251 makes the model-oracle the primary normaliser, as protocol 5.4 provides) and its review is requested from prof-or and prof-rl with docs/review_packages/T3.3.md. T3.4's cross-check R-20261225-004403-5fd625 is running from main.
-  NEXT: MERGE NO CODE until R-20261225-004403-5fd625 ends. Act on the two T3.3 verdicts. The rest as in the previous handover.
-  RISKS: As in the previous handover.
+Last handover (2026-12-25T00:50:58Z by lead):
+  prof-rl's T3.3 round 1 is revise (docs/reviews/task-T3.3__prof-rl__r1.md): the oracle's approximate branches were never compared with an exact optimum, and D-0232's own wrong-if has fired without a record. prof-or's review of the same package is still going.
+  NEXT: When prof-or has filed: send both reports to T3.3's author in one brief. MERGE NO CODE until R-20261225-004403-5fd625 ends.
+  RISKS: T3.3's planner will probably change, so its full-size runs, D-0251's wording and the anchors that T3.4's cross-check reads (budget-0 exact DP only) must be rechecked afterwards.
 Reviews not yet passed:
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
+  task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
