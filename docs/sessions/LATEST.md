@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T13:16:12Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 37/96 done. Ledger: 2413 events.
+== LAB BRIEF 2026-12-25T13:17:52Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 37/96 done. Ledger: 2415 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,10 +17,10 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T12:46:47Z by lead):
-  T3.2: the author's part 5 (9138ed0, on worktree-agent-a9de005226e6b6038, documents only) compares the runs from main with the predictions. I read it against the raw rows for cases 1, 2, 4 and 18, and it is right. D-0278's third wrong-if fired: neither assumed cause explains the three misses. Package drafted, not committed.
-  NEXT: When forecast (R-20261225-123546-b3aac4) ends: send the author (a9de005226e6b6038) back to fill its part and to correct one line (the lead-time shift can reach lead 7 under 8.2, not only 5), merge the branch, fill the package's forecast row, request round 2 and send prof-or (a852cefba7b146766). T3.3 is with its author. T3.1 is on hold until G1; T0.9 waits for Hari's choice.
-  RISKS: The cause of the three misses is untested, and the limit leans towards our own hypothesis. Q-035 is open.
+Last handover (2026-12-25T13:17:51Z by lead):
+  T3.2 is ready for round 2: all six runs from main ended ok, the author's part 5 is merged (documents only), D-0285 fixes attempt 0 by hash in place of D-0256, and the package is docs/review_packages/T3.2.md. The arm's hash on main is unchanged.
+  NEXT: prof-or (a852cefba7b146766) reviews T3.2, round 2. On a pass the author (a9de005226e6b6038) runs task done T3.2. On T3.3's report (a2c08ccf11af5b1d1): trial merge, full tests, merge, runs from main, round 2. T3.1 is on hold until G1; T0.9 waits for Hari's choice.
+  RISKS: The bar on the new cases is missed by three erratic short-life cases, cause untested; whether a stated limit is enough is prof-or's to say. Q-035 is open.
 Reviews not yet passed:
   task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
