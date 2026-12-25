@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T13:35:45Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/97 done. Ledger: 2435 events.
+== LAB BRIEF 2026-12-25T13:55:12Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/97 done. Ledger: 2437 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,16 +17,16 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T13:35:43Z by lead):
-  T1.11 added: the first amendment after G1, owner protocol-author, reviewed by prof-stats, prof-rl and prof-or. docs/plans/amendment-1-items.md lists what goes in, with sources, and replaces the item numbers in earlier notes. protocol-author drafts it in a worktree as docs/review_responses/T1.11-amendment-1-draft.md; the frozen documents are not touched. T3.3's author works on D-0288's bounded pass; one horizon detail of event 2427 was clarified before any result (ledger note).
-  NEXT: On protocol-author's report: read A1 to A4 first, then ask prof-stats, prof-rl and prof-or for reviews of the draft. On T3.3's report (a2c08ccf11af5b1d1): trial merge, full tests, merge, cited runs, round 2. T3.1 is on hold until G1; T0.9 waits for Hari's choice.
-  RISKS: Nothing of the amendment may enter the documents before Hari signs G1. H4's scale defect (A1) is known and Hari must hear of it with the G1 request. Q-035 is open.
+Last handover (2026-12-25T13:55:10Z by lead):
+  T1.11: protocol-author's draft of the first amendment is on main as a document (docs/review_responses/T1.11-amendment-1-draft.md): 22 of 24 items drafted, B2 and D5 stubs. The lead ran its quote check on copies of the be73a69 documents (99 of 99 old texts found once) and recomputed the figures of A1, A2, A4 and B3 from the filed rows; they match. Neither frozen document has changed. Review requested from prof-stats, prof-rl and prof-or; integrity-auditor gives an opinion on C4, C5, Q5 and Q6; T3.1's author answers Q7. T3.3's author (a2c08ccf11af5b1d1) is still on D-0288's bounded pass.
+  NEXT: When all reviews are filed: one list of changes to protocol-author (ac8e6a08c2cd4e837); disagreements go to prof-advisor. On T3.3's report: trial merge, full tests, merge, cited runs, round 2. T3.1 is on hold until G1; T0.9 waits for Hari's choice.
+  RISKS: Nothing of the amendment may enter the documents before Hari signs G1. D3 (capacity at most Q_max cases) departs from D-0188 and from prof-or's earlier preference; T2.3e and T2.6 wait on it. Hari must hear of A1 with the G1 request. Q-035 is open.
 Reviews not yet passed:
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
