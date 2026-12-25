@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T03:28:26Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/94 done. Ledger: 2222 events.
+== LAB BRIEF 2026-12-25T03:32:01Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/94 done. Ledger: 2227 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -18,19 +18,19 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T03:28:25Z by lead):
-  T3.1 is final on its unmerged branch (67c5a79) and on hold until the G1 signature; prof-or's ruling is written in and checked. In flight: T4.2a (llm-engineer, two refusals), T3.4 (rl-engineer, tests only), T3.2 and T3.3 (their authors).
-  NEXT: On each report: check, trial merge with the full tests, merge, cited runs, next review round. After Hari's T0.9 choice: re-review, G1 round 13, then the final G1 message, which names class H*'s faults (D-0259) and the decoder text in H4 (D-0271).
-  RISKS: As in the previous handover.
+Last handover (2026-12-25T03:31:46Z by rl-engineer):
+  T3.4 round 2 (test-engineer r2, tests only) answered on branch worktree-agent-a73dded850820e108 at 0acc24f (tests and break script at 283820d; experiments/ppo unchanged, tree 3a0a137, so prof-rl's pass and the cross-check stand). test_ppo.py has 45 tests (R-20261225-033020-157b67: 45 passed): B1 by one rollout equal to SB3's collect_rollouts with V varying; M1 to M5 and m1 by the reviewer's g1, g2, g4 to g11, four as new tests and the rest folded in, each marked as theirs. breaks_t34.py adds round 2's 24 breaks; R-20261225-032112-abc720 ran only those: 24 of 24 caught, the 19 missed at review among them (an earlier attempt, R-20261225-031948-343020, failed on my script's ID check before any 
+  NEXT: Lead: merge the branch; run-operator makes run 1b of T3.4-expected.md from main (45 passed expected), and 1c (24 caught) if test-engineer wants it; test-engineer round 3; then ./h task done T3.4. Put the question-1 text into T3.5's brief.
+  RISKS: Break counts are not coverage: each set of tests was written against the breaks that caught it. The full cross-check's sensitivity to a learner fault is still unmeasured; the rollout and the minibatched update now equal SB3's own code instead.
 Reviews not yet passed:
-  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
-  task:T4.2a test-engineer: revise (docs/reviews/task-T4.2a__test-engineer__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
+  task:T4.2a test-engineer: revise (docs/reviews/task-T4.2a__test-engineer__r1.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
   task:T3.4 test-engineer: revise (docs/reviews/task-T3.4__test-engineer__r2.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
