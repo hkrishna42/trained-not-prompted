@@ -11,8 +11,12 @@ How customers buy
   a few days before the event) and SNAP days, and it can drift slowly. These effects multiply each other. Items
   of the same department share the weekday, season, event and SNAP effects.
 - Expected demand also depends on today's price: it is multiplied by (price / list price) raised to a negative
-  power, the item's price elasticity. The power differs between items and is not shown to you. There is a limit
+  power. The size of that power is the item's price sensitivity, and it differs between items. There is a limit
   to how far a price cut can lift demand.
+- You can read the chain's estimate of an item's price sensitivity from its terms: it is the list price divided
+  by (list price minus unit cost). A thin margin means customers who react strongly to price, a wide margin
+  customers who react less. The true sensitivity can be higher or lower than the estimate, and only sales at
+  prices other than list price show it.
 - Yesterday's price, a sale you lost and the prices of other items do not change today's demand.
 
 Running the store well
@@ -22,9 +26,11 @@ Running the store well
   this one could arrive, plus a margin for a busy day. Keep a larger margin where a lost sale costs much more
   than a leftover unit, and a smaller one where units spoil before they would sell.
 - Weigh the order fee and the case pack against the cost of holding or writing off the extra units.
-- List price is a sensible everyday price for most items. Cut a price mainly to sell units that would
-  otherwise be written off. If you move a price for another reason, watch what sales do, and go back if profit
-  does not improve.
+- If the chain's estimate is right, list price is about the best everyday price for an item. If its customers
+  react less than that, a price somewhat above list earns more; if they react more, a price somewhat below. To
+  find out, try another price for several days, compare sales with what you expected at list, and keep the price
+  that earns more.
+- Cut a price as well when units would otherwise be written off.
 
 Your notes
 - Each message ends with "Your notes:", followed by the notes you last wrote. They start empty. You see none of

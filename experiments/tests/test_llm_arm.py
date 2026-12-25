@@ -15,6 +15,7 @@ from experiments.llm_smoke import CONFIG, EVERY_EVENT, Double
 from storegym import text
 
 PROMPT = (ev.ROOT / "prompts" / "llm.md").read_text()
+GIVEN = CONFIG | {"prompt_text": PROMPT}  # what the runner gives the arm and keeps in result.json
 FALLBACKS = ("fallback_days_transport", "fallback_days_timeout", "fallback_days_refusal", "fallback_days_parse")
 
 
@@ -46,7 +47,7 @@ def day():
 
 def arm(env, *script):
     call = Calls(*script)
-    return ev.load_arm("llm-A").make(env.observation_space, env.action_space, 0, call=call, config=CONFIG), call
+    return ev.load_arm("llm-A").make(env.observation_space, env.action_space, 0, call=call, config=GIVEN), call
 
 
 def reply(obs, notes="n", **skus):
@@ -73,7 +74,7 @@ def test_event_names_come_from_the_configuration(day):
     env, obs = day
     call = Calls(reply(obs))
     ev.load_arm("llm-A").make(env.observation_space, env.action_space, 0, call=call,
-                              config=CONFIG | {"event_names": ["Easter", "LaborDay"]})(obs)
+                              config=GIVEN | {"event_names": ["Easter", "LaborDay"]})(obs)
     assert call.messages[0][1]["content"].startswith(text.render(obs, ["Easter", "LaborDay"]))
 
 
@@ -153,6 +154,17 @@ def test_the_rules_text_is_the_wrappers_and_not_a_copy_that_tuning_could_change(
     assert not set(filter(None, text.RULES.splitlines())) & set(PROMPT.splitlines())
 
 
+def test_the_prompt_gives_the_margin_tie_that_the_other_arms_designers_may_build_in():
+    """env_spec 11, protocol 4.8 (prof-rl r1): the chain's estimate of an item's elasticity can be read off its
+    list price and unit cost, so the prompt says how and never that it is unavailable. The rule in the prompt is
+    checked against the kit's worlds, whose costs follow env_spec 5.2 at r = 1."""
+    flat = " ".join(PROMPT.split())
+    assert "the list price divided by (list price minus unit cost)" in flat and "not shown" not in flat
+    skus = K.make_world(n=5)["skus"]
+    for p, c, beta in zip(skus["list_price"], skus["unit_cost"], skus["elasticity"], strict=True):
+        assert p / (p - c) == pytest.approx(-beta, rel=0.02)  # the unit cost is rounded to the cent
+
+
 # ------------------------------------------------------------------ through the runner
 @pytest.fixture
 def play(tmp_path, monkeypatch):
@@ -165,7 +177,7 @@ def play(tmp_path, monkeypatch):
         for k, v in {"RUN_DIR": rd, "RUN_ID": "R-t", "RUN_KIND": "dev", "WORLDS": "dev", "MOCK": "1", "SEED": "",
                      "CONFIG": tmp_path / "llm.json"}.items():
             monkeypatch.setenv(f"HARNESS_{k}", str(v))
-        double = Double(plan)
+        double = plan if isinstance(plan, Double) else Double(plan)
         go.rd = rd
         ev.main(["--arm", arm, "--world", str(tmp_path / "w.json"), "--seeds", *map(str, seeds),
                  *(["--cap-usd", cap] if cap else [])], send=double, sleep=lambda s: None)
@@ -175,6 +187,25 @@ def play(tmp_path, monkeypatch):
 
 def jsonl(path):
     return [json.loads(x) for x in path.read_text().splitlines()]
+
+
+def result(rd):
+    return json.loads((rd / "result.json").read_text())
+
+
+def check_messages(double, calls, world):
+    """Protocol 9.2, 9.3 on every attempt of every day: the messages sent are the frozen prompt, the rendering of
+    the observation that a second simulator gives for the replies in the log, and the notes those replies left."""
+    env = K.env_for(world)
+    (obs, _), notes = env.reset(seed=0), ""
+    for body, c in zip(double.bodies, calls, strict=True):
+        assert body["messages"] == [{"role": "system", "content": PROMPT + "\n" + text.RULES},
+                                    {"role": "user", "content": text.render(obs) + "\nYour notes:\n" + notes}], c["context"]
+        if c["counted_as"]:  # the day's last attempt
+            action, report = text.parse_reply(c["reply"] if c["counted_as"] == "ok" else None, obs, env.action_space)
+            if report["parsed"]:
+                notes = report["notes"] if len(report["notes"]) < 8000 else report["notes"][:8000]  # 2,000 tokens of "word "
+            obs, *_ = env.step(action)
 
 
 def check_every_event(e, calls, days):
@@ -194,10 +225,11 @@ def test_an_episode_with_every_event_of_9_4_fills_the_record_every_other_arm_has
     check_every_event(e, calls, 21)
     other = ev.play("naive", K.make_world(n=3, t=21), 0, kind="dev", run_id="R-t", campaign=None)["summary"]
     assert list(e) == list(other) and (e["arm"], e["days_run"], e["run_id"]) == ("llm-A", 21, "R-t")
-    res = json.loads((rd / "result.json").read_text())
+    res = result(rd)
     assert res["metrics"] == {"episodes": 1, "store_days": 21} and res["api_calls"] == e["api_calls"]
     assert res["cost_usd"] == 0 and res["llm"]["charged_usd"] == pytest.approx(e["cost_usd"])  # a mock run books nothing
-    assert res["llm_config"] == CONFIG and res["prompt_file_sha256"] == L._sha(PROMPT)
+    assert res["llm_config"] == GIVEN and res["prompt_file_sha256"] == L._sha(PROMPT)
+    assert res["playing"] is None and res["not_started"] == []
 
 
 def test_the_log_holds_what_the_parser_made_of_each_reply_and_the_message_can_be_rebuilt(play):
@@ -241,18 +273,76 @@ def test_nothing_passes_from_one_episode_to_the_next(play, monkeypatch):
     assert len(envs) == 3 and not any({"HARNESS_RUN_DIR", "OPENROUTER_API_KEY"} & set(e) for e in envs)
 
 
-def test_a_reply_from_another_model_ends_the_run_as_an_infrastructure_failure_not_a_fallback_day(play):
-    """9.4, 10.4: the reply is neither played nor replaced by a fallback. The finished episode stands, the other
-    has no record, and result.json says what happened."""
-    with pytest.raises(ev.ServedMismatch, match="10.4"):
-        play(["ok"] * 24 + ["other model"], seeds=(0, 1))
+def test_the_prompt_and_the_configuration_played_are_the_ones_recorded_even_if_the_files_change(play, tmp_path):
+    """prof-rl r1: both files are read once. An edit between two episodes changes neither what the second one
+    plays nor what result.json says was played."""
+    prompt = tmp_path / "prompt.md"
+    prompt.write_text("The first prompt.")
+
+    class Editor(Double):
+        def __call__(self, body, timeout_s):
+            if len(self.bodies) == 10:  # during the first episode
+                prompt.write_text("Another prompt.")
+                (tmp_path / "llm.json").write_text(json.dumps(config | {"event_names": ["Easter", "LaborDay"]}))
+            return super().__call__(body, timeout_s)
+
+    config = CONFIG | {"prompt": str(prompt)}
+    double, rd = play(Editor([]), seeds=(0, 1), config=config)
+    assert prompt.read_text() == "Another prompt." and len(double.bodies) == 42
+    assert {b["messages"][0]["content"] for b in double.bodies} == {"The first prompt.\n" + text.RULES}
+    assert not any("LaborDay" in b["messages"][1]["content"] for b in double.bodies)
+    assert result(rd)["prompt_file_sha256"] == L._sha("The first prompt.")
+    assert result(rd)["llm_config"] == config | {"prompt_text": "The first prompt."}
+
+
+def test_a_reply_from_another_model_ends_the_run_as_an_infrastructure_failure_not_a_fallback_day(play, tmp_path):
+    """9.4, 10.4: the reply is neither played nor replaced by a fallback. The finished episode stands, the failed
+    one has no record, and result.json says what happened and which episodes were never started."""
+    with pytest.raises(ev.InfrastructureFailure, match="10.4"):
+        play(["ok"] * 24 + ["other model"], seeds=(0, 1, 2, 3))
     assert [e["eval_seed"] for e in jsonl(play.rd / "episodes.jsonl")] == [0]
-    res = json.loads((play.rd / "result.json").read_text())
+    res, w = result(play.rd), str(tmp_path / "w.json")
     assert "metrics" not in res and res["api_calls"] == 25
     assert res["infrastructure_failure"] == {
-        "cause": "served-model mismatch (protocol 9.4, 10.4)", "served_model_mismatches": 1, "world_id": "small-0",
-        "seed": 1, "day": 3, "frozen": CONFIG["served"], "served": ["lab/other", CONFIG["served"][1]]}
+        "cause": "served-model mismatch (protocol 9.4, 10.4)", "world_id": "small-0", "seed": 1, "day": 3,
+        "served_model_mismatches": 1, "frozen": CONFIG["served"], "served": ["lab/other", CONFIG["served"][1]]}
+    assert res["playing"] == {"world": w, "seed": 1}
+    assert res["not_started"] == [{"world": w, "seed": 2}, {"world": w, "seed": 3}]
     assert jsonl(play.rd / "llm_calls.jsonl")[-1]["served_mismatch"] is True
+
+
+@pytest.mark.parametrize("days, limit", [(180, 18), (30, 3)])
+def test_a_provider_outage_is_an_infrastructure_failure_from_the_first_day_past_the_limit(play, days, limit):
+    """10.4: transport fallbacks on more than 18 of 180 days, a tenth of an episode of another length (D-0248). At
+    the limit the episode is an ordinary one. Past it the runner stops there, so no profit exists to look at. The
+    days need not be consecutive, and a retry that brings a reply is no fallback."""
+    w = K.make_world(n=3, t=days)
+    failing = ["drop", "drop", "drop", "ok"]  # a transport fallback, then a day saved by its retry
+    _, rd = play(failing * limit, world=w, tag="at-the-limit", cap="99")
+    [e] = jsonl(rd / "episodes.jsonl")
+    assert (e["days_run"], e["fallback_days_transport"]) == (days, limit) and "infrastructure_failure" not in result(rd)
+    with pytest.raises(ev.InfrastructureFailure, match="outage"):
+        play(failing * (limit + 1), world=w, tag="past-it", cap="99")
+    res = result(play.rd)
+    assert res["infrastructure_failure"] == {"cause": "provider outage (protocol 10.4)", "world_id": "small-0", "seed": 0,
+                                             "day": 2 * limit, "fallback_days_transport": limit + 1, "days": days}
+    assert "metrics" not in res and not jsonl(play.rd / "episodes.jsonl")
+
+
+def test_timeouts_refusals_and_unreadable_replies_are_never_an_outage(play):
+    """10.4: they are the model's behaviour, however many there are. A retry that times out is transport (D-0209)."""
+    _, rd = play(["late"] * 60 + ["refusal"] * 30 + ["prose"] * 30 + ["drop", "late"] * 18, world=K.make_world(n=3, t=180), cap="99")
+    [e] = jsonl(rd / "episodes.jsonl")
+    assert {k: e[k] for k in FALLBACKS} == {"fallback_days_transport": 18, "fallback_days_timeout": 60,
+                                            "fallback_days_refusal": 30, "fallback_days_parse": 30}
+
+
+@pytest.mark.parametrize("reserves, ends", [(38, "InfrastructureFailure"), (37, "BudgetExceeded")])
+def test_a_full_outage_ends_as_one_if_the_cap_leaves_38_reserves_for_it(play, reserves, ends):
+    """Each failed attempt that was sent books its reserve (D-0226), 0.25 USD here, and 19 days fail twice each."""
+    with pytest.raises(RuntimeError) as e:
+        play(["drop"] * 40, world=K.make_world(n=3, t=180), cap=str(reserves * 0.25))
+    assert type(e.value).__name__ == ends and not jsonl(play.rd / "episodes.jsonl")
 
 
 def test_mismatches_are_null_when_no_served_name_is_frozen_yet(play):
@@ -264,8 +354,9 @@ def test_the_budget_stop_ends_the_run_and_finished_episodes_stand(play):
     """10.5. Each call books 0.125 and reserves 0.25, so 3.0 pays for one 21-day episode and 2 or 3 calls more."""
     with pytest.raises(L.BudgetExceeded):
         play([], seeds=(0, 1), cap="3.0")
-    res = json.loads((play.rd / "result.json").read_text())
+    res = result(play.rd)
     assert len(jsonl(play.rd / "episodes.jsonl")) == 1 and "metrics" not in res and res["llm"]["budget_stop"] is True
+    assert res["playing"]["seed"] == 1 and "infrastructure_failure" not in res
 
 
 def test_an_error_in_the_episodes_process_shows_its_own_traceback(play):
@@ -294,11 +385,7 @@ def test_a_180_day_episode_at_the_reference_size_with_every_event(play):
     [e], calls = jsonl(rd / "episodes.jsonl"), jsonl(rd / "llm_calls.jsonl")
     assert (e["days_run"], e["sku_days"]) == (180, 9000)
     check_every_event(e, calls, 180)
-    users = [b["messages"][1]["content"] for b in double.bodies]
-    space = K.env_for(w).observation_space
-    for u in users[::30]:  # never cut: the whole observation reads back from the message
-        obs = text.parse_observation(u, space)
-        assert u.startswith(text.render(obs) + "\nYour notes:\n")
+    check_messages(double, calls, w)  # every day, so nothing is ever cut or added
     # The double's notes count its mornings, from day 2 (day 1's long notes hold no count) to day 178, the last
     # whose notes are sent, less the 4 whole-day fallbacks, which wrote none and lost none.
     assert notes_sent(double.bodies[-1]["messages"]) == f"mornings noted: {178 - 1 - 4}"
