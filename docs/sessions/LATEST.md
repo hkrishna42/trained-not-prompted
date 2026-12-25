@@ -1,26 +1,26 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T00:40:40Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/93 done. Ledger: 1977 events.
+== LAB BRIEF 2026-12-25T00:43:26Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/93 done. Ledger: 1981 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
+  T3.1 [in_progress] baseline-engineer: Tuned inventory and pricing heuristics
+  T3.2 [in_progress] baseline-engineer: Predict-then-optimise baseline
   T3.3 [in_progress] baseline-engineer: Reference bounds for normalising scores
   T3.4 [in_progress] rl-engineer: PPO in one auditable file
   T4.2 [review] llm-engineer: The prompted agent
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T0.9 [review] hari: Decide what the run record's python field records
 Ready to start (dependencies met):
-  T3.1 baseline-engineer  Tuned inventory and pricing heuristics
-  T3.2 baseline-engineer  Predict-then-optimise baseline
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T00:31:28Z by lead):
-  T4.2's round-1 fix is ready on its branch (047300c), with D-0248 to D-0250. It clashes with 7 of test-engineer's new runner tests over the outage share on 6-day worlds; test-engineer is deciding which is right and adding a check of the outage rule. T3.3's full_size run is still going.
-  NEXT: As in the previous handover for T3.3, the stale-test fix and T3.4. For T4.2: when test-engineer reports, run both branches together on a scratch copy with 07408a5, merge, have run-operator make the four runs in T4.2-expected.md, then request round 2 from prof-rl, test-engineer and integrity-auditor.
-  RISKS: As in the previous handover.
+Last handover (2026-12-25T00:43:26Z by lead):
+  T3.3's five cited runs all exited 0 with every pass flag true (120 tests; the four section groups), and its author is comparing them and submitting. The stale T2.8 test's fix (84cc027) and T3.4 (8a06cf5) are merged, so main has no known failing test. run-operator is making T3.4's cited runs. T3.1 (heuristic) and T3.2 (pto) are dispatched to two baseline-engineers in their own worktrees. test-engineer is settling its llm-A tests against T4.2's fix.
+  NEXT: MERGE NO CODE into main until run-operator reports T3.4's cross-check (40 to 80 minutes). When T3.3 is submitted: write docs/review_packages/T3.3.md and request prof-or and prof-rl. When T3.4's runs end: rl-engineer compares and submits; request test-engineer and prof-rl. Then T4.2's two branches, tried together on a scratch copy first.
+  RISKS: T3.1 fills one field in experiments/evaluate.py while T4.2's unmerged branch edits the same file: expect a small conflict. Q-027 (iCloud copies in .git) is still open.
 Reviews not yet passed:
   task:T4.2 prof-rl: revise (docs/reviews/task-T4.2__prof-rl__r1.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
