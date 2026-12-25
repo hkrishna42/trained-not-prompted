@@ -529,7 +529,14 @@ DIFFER = {"kind": ({"filed": {"kind": "tune"}}, "kind tune, not official"),
           "no record": ({"filed": None}, "run_id None, not R-t"),
           "no record, dev": ({"filed": None, "env": {"RUN_KIND": "dev", "WORLDS": ""}}, "run_id None, not R-t"),  # as --remote
           "no record, test worlds": ({"filed": None, "env": {"WORLDS": "test"}, "rd": "own"}, "worlds None, not test"),
-          "no record, shift worlds": ({"filed": None, "env": {"WORLDS": "shift"}, "rd": "own"}, "worlds None, not shift")}
+          "no record, shift worlds": ({"filed": None, "env": {"WORLDS": "shift"}, "rd": "own"}, "worlds None, not shift"),
+          # folders that are not the run's own; the harness files what lands in the first five under a run (T4.2b r1)
+          "in the run's folder": ({"rd": "lab/results/R-t/x"}, "run_id None, not R-t"),
+          "in the run's folder, mock": ({"rd": "lab/results/R-t/x", "env": {"MOCK": "1"}}, "run_id None, not R-t"),
+          "in another run's, under this run's id": ({"rd": "lab/results/R-a/R-t"}, "run_id None, not R-t"),
+          "in another run's, in a folder called results": ({"rd": "lab/results/R-a/results/R-t"}, "run_id None, not R-t"),
+          "in the run's, by the name RESULTS": ({"rd": "lab/RESULTS/R-t/x"}, "run_id None, not R-t"),  # the same folder on macOS
+          "results itself": ({"rd": "lab/results"}, "run_id None, not R-t")}
 
 
 @pytest.mark.parametrize("arm", ["llm-A", "naive"])
@@ -626,6 +633,12 @@ def test_under_the_real_harness_a_finished_official_episode_backs_a_claim_and_a_
         assert says in log and [f.name for f in (lab / "results" / rid).iterdir()] == ["stdout.log"]
     rid, log = run(OWN, 0, ok=False, env=[f"PYTHONPATH=src:{tmp_path / 'old'}:{CODE_ROOT}"])
     assert "differs from src/storegym in text.py" in log and not (lab / "results" / rid / "llm_calls.jsonl").exists()
+    # T4.2b r1: another arm than the one filed, played in a folder inside the run's, whose files the harness records
+    rid = h(lab, "run", "exec", "--actor", "run-operator", "--arm", "basestock", "--kind", "official", "--worlds", "dev", "--config", OWN,
+            "--", "sh", "-c", 'mkdir "$HARNESS_RUN_DIR/x" && export HARNESS_RUN_DIR="$HARNESS_RUN_DIR/x" && exec "$@"', "sh",
+            sys.executable, "-m", "experiments.evaluate", "--arm", "naive", "--world", world, "--seeds", 0, ok=False).split()[0]
+    folder = lab / "results" / rid
+    assert f"run_id None, not {rid}" in (folder / "stdout.log").read_text() and not list((folder / "x").iterdir())
 
 
 # ------------------------------------------------------------------ the logged prompts, rebuilt (T4.2a (3), T4.9)
