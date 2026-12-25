@@ -205,7 +205,7 @@ def main():
     a = p.parse_args()
     out, only = Path(os.environ.get("HARNESS_RUN_DIR") or a.out), a.ids
     ids = [b[0].split()[0] for b in BREAKS]
-    if len(set(ids)) != len(ids) or set(SURVIVES) - set(ids) or MISSED_AT_REVIEW - set(ids):
+    if len(set(ids)) != len(ids) or set(SURVIVES) - set(ids) or set(MISSED_AT_REVIEW) - set(ids):
         raise SystemExit("break IDs repeat, or a set names a break that is not listed")
     work = Path(tempfile.mkdtemp(prefix="breaks_t34_"))
     base = _pytest(_copy(work, "base", None), [])
