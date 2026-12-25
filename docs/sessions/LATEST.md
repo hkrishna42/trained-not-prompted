@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T22:50:27Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/99 done. Ledger: 2582 events.
+== LAB BRIEF 2026-12-25T22:57:13Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/99 done. Ledger: 2586 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -22,10 +22,10 @@ Last handover (2026-12-25T22:48:41Z by baseline-engineer):
   NEXT: Lead: merge c9ff229 into main; have run-operator repeat the t33_report analysis from main with the same 14 inputs (command in the docstring) and swap the run ID R-20261225-224515-fb2a9f for the cited one in T3.3-pass-D0288.md and T3.3_reference_bounds.md; then open round 2 with prof-or and prof-rl.
   RISKS: At nominal the stated value rose (mean 31, se 5.053 over seeds 0-3) but the realised D did not rise measurably (mean 22, se 39; seed 2 fell by 87): the report says so. The grid's top, z = 3, is chosen on 8 of 16 age-aware plans at nominal; under D-0288 it is reported, not extended. The 'age-blind' l
 Reviews not yet passed:
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde

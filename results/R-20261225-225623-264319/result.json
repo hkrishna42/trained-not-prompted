@@ -1,0 +1,316 @@
+{
+ "metrics": {
+  "D_d_L_0": {
+   "lead_final": 9598.59628082192,
+   "lead_tested": 9541.236815068492,
+   "lead_r1": 9533.282719178082
+  },
+  "D_d_L_2": {
+   "lead_final": 18609.15952054794,
+   "lead_tested": 18602.723061643846,
+   "lead_r1": 18293.73030136987
+  },
+  "D_d_L_4": {
+   "lead_final": 21826.62624657534,
+   "lead_tested": 21807.172349315064,
+   "lead_r1": 20954.911513698637
+  },
+  "D_d_L_6": {
+   "lead_final": 21249.94671232876,
+   "lead_tested": 21243.474547945196,
+   "lead_r1": 19403.26908219178
+  },
+  "nominal_D_change_mean_se": [
+   22.256529109588882,
+   38.63104037344662
+  ],
+  "nominal_stated_change_mean_se": [
+   30.730793938357237,
+   5.053339425765697
+  ],
+  "exact_rows_and_rows_changed": {
+   "lead": [
+    80,
+    0
+   ],
+   "full": [
+    115,
+    0
+   ]
+  },
+  "ceiling_fixed_d_L_0": 0.4251855717574994,
+  "ceiling_fixed_d_L_2": 0.25640271514131563,
+  "ceiling_fixed_d_L_4": 0.2876397257054429,
+  "ceiling_fixed_d_L_6": 0.3503661088144542,
+  "fixed_set": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   10,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   21,
+   23,
+   25,
+   26,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   39,
+   40,
+   41,
+   43,
+   44,
+   45,
+   46,
+   47,
+   49
+  ],
+  "shares_nominal_seeds_0_3": {
+   "age-aware": {
+    "skus": 16,
+    "share_of_skus": 0.08,
+    "share_of_gap": 0.0885844707581159,
+    "mean_pair_share": 0.090668180017241
+   },
+   "age-blind": {
+    "skus": 20,
+    "share_of_skus": 0.1,
+    "share_of_gap": 0.013120822183505843,
+    "mean_pair_share": 0.01298501230811972
+   },
+   "exact": {
+    "skus": 115,
+    "share_of_skus": 0.575,
+    "share_of_gap": 0.1276383742279058,
+    "mean_pair_share": 0.12573659237897938
+   },
+   "restricted": {
+    "skus": 49,
+    "share_of_skus": 0.245,
+    "share_of_gap": 0.7706563328304725,
+    "mean_pair_share": 0.7706102152956598
+   },
+   "rules (age-aware + base-stock)": {
+    "skus": 16,
+    "share_of_skus": 0.08,
+    "share_of_gap": 0.0885844707581159,
+    "mean_pair_share": 0.090668180017241
+   },
+   "age-aware with markdown step 0": {
+    "skus": 0
+   }
+  },
+  "shares_left_out_nominal": [],
+  "shares_d_L_0": {
+   "age-aware": {
+    "skus": 4,
+    "share_of_skus": 0.08,
+    "share_of_gap": 0.06181259992841568,
+    "mean_pair_share": 0.06181259992841568
+   },
+   "age-blind": {
+    "skus": 5,
+    "share_of_skus": 0.1,
+    "share_of_gap": 0.018270138653700054,
+    "mean_pair_share": 0.018270138653700054
+   },
+   "exact": {
+    "skus": 29,
+    "share_of_skus": 0.58,
+    "share_of_gap": 0.09950217413960807,
+    "mean_pair_share": 0.09950217413960807
+   },
+   "restricted": {
+    "skus": 12,
+    "share_of_skus": 0.24,
+    "share_of_gap": 0.8204150872782761,
+    "mean_pair_share": 0.8204150872782761
+   },
+   "rules (age-aware + base-stock)": {
+    "skus": 4,
+    "share_of_skus": 0.08,
+    "share_of_gap": 0.06181259992841568,
+    "mean_pair_share": 0.06181259992841568
+   },
+   "age-aware with markdown step 0": {
+    "skus": 0
+   }
+  },
+  "shares_d_L_2": {
+   "age-aware": {
+    "skus": 6,
+    "share_of_skus": 0.12,
+    "share_of_gap": 0.08492465131574686,
+    "mean_pair_share": 0.08492465131574686
+   },
+   "age-blind": {
+    "skus": 9,
+    "share_of_skus": 0.18,
+    "share_of_gap": 0.0441707938720956,
+    "mean_pair_share": 0.0441707938720956
+   },
+   "exact": {
+    "skus": 21,
+    "share_of_skus": 0.42,
+    "share_of_gap": 0.03682383224973151,
+    "mean_pair_share": 0.03682383224973151
+   },
+   "restricted": {
+    "skus": 14,
+    "share_of_skus": 0.28,
+    "share_of_gap": 0.834080722562426,
+    "mean_pair_share": 0.834080722562426
+   },
+   "rules (age-aware + base-stock)": {
+    "skus": 6,
+    "share_of_skus": 0.12,
+    "share_of_gap": 0.08492465131574686,
+    "mean_pair_share": 0.08492465131574686
+   },
+   "age-aware with markdown step 0": {
+    "skus": 0
+   }
+  },
+  "shares_d_L_4": {
+   "age-aware": {
+    "skus": 10,
+    "share_of_skus": 0.2,
+    "share_of_gap": 0.455355657548531,
+    "mean_pair_share": 0.455355657548531
+   },
+   "age-blind": {
+    "skus": 10,
+    "share_of_skus": 0.2,
+    "share_of_gap": 0.020210876458497905,
+    "mean_pair_share": 0.020210876458497905
+   },
+   "base-stock": {
+    "skus": 1,
+    "share_of_skus": 0.02,
+    "share_of_gap": 0.002281626973197258,
+    "mean_pair_share": 0.002281626973197258
+   },
+   "exact": {
+    "skus": 18,
+    "share_of_skus": 0.36,
+    "share_of_gap": 0.02611171656323274,
+    "mean_pair_share": 0.02611171656323274
+   },
+   "restricted": {
+    "skus": 11,
+    "share_of_skus": 0.22,
+    "share_of_gap": 0.49604012245654094,
+    "mean_pair_share": 0.49604012245654094
+   },
+   "rules (age-aware + base-stock)": {
+    "skus": 11,
+    "share_of_skus": 0.22,
+    "share_of_gap": 0.4576372845217283,
+    "mean_pair_share": 0.4576372845217283
+   },
+   "age-aware with markdown step 0": {
+    "skus": 0
+   }
+  },
+  "shares_d_L_6": {
+   "age-aware": {
+    "skus": 11,
+    "share_of_skus": 0.22,
+    "share_of_gap": 0.5186430872016821,
+    "mean_pair_share": 0.5186430872016821
+   },
+   "age-blind": {
+    "skus": 9,
+    "share_of_skus": 0.18,
+    "share_of_gap": 0.013056397930306458,
+    "mean_pair_share": 0.013056397930306458
+   },
+   "base-stock": {
+    "skus": 4,
+    "share_of_skus": 0.08,
+    "share_of_gap": 0.009783746049168039,
+    "mean_pair_share": 0.009783746049168039
+   },
+   "exact": {
+    "skus": 12,
+    "share_of_skus": 0.24,
+    "share_of_gap": 0.023684880666679006,
+    "mean_pair_share": 0.023684880666679006
+   },
+   "restricted": {
+    "skus": 14,
+    "share_of_skus": 0.28,
+    "share_of_gap": 0.43483188815216445,
+    "mean_pair_share": 0.43483188815216445
+   },
+   "rules (age-aware + base-stock)": {
+    "skus": 15,
+    "share_of_skus": 0.3,
+    "share_of_gap": 0.5284268332508502,
+    "mean_pair_share": 0.5284268332508502
+   },
+   "age-aware with markdown step 0": {
+    "skus": 0
+   }
+  },
+  "hindsight_rows_that_differ": {
+   "lead": 0,
+   "full": 0
+  },
+  "reference_differences": {
+   "run 2 against its reference": 0,
+   "quality against its reference": 0,
+   "naive_all against its reference": 0,
+   "grid against its reference": 0,
+   "run 2 against the tested planner, brute force and route3 (prediction 1)": 0,
+   "run 2 against the tested planner, branches": 16,
+   "quality against the tested planner (prediction 2)": 0
+  },
+  "label_check": {
+   "metric_label_sku_seeds": {
+    "exact": 115,
+    "restricted": 49,
+    "age-blind": 36
+   },
+   "rows_by_kind": {
+    "exact": 115,
+    "restricted": 49,
+    "age-blind": 20,
+    "age-aware": 16
+   }
+  }
+ },
+ "inputs": {
+  "lead_final": "R-20261225-204937-dc24ec",
+  "lead_tested": "R-20261225-142856-f8b251",
+  "lead_r1": "R-20261225-113544-67ea15",
+  "full_final": "R-20261225-193607-94c150",
+  "full_tested": "R-20261225-140621-b140b4",
+  "full_r1": "R-20261225-033722-91530c",
+  "naive": "R-20261225-214013-49bce9",
+  "grid": "R-20261225-214018-1b780b",
+  "run2": "R-20261225-221202-532bb3",
+  "quality": "R-20261225-193612-d6dcdc",
+  "ref_checks": "R-20261225-171002-a460da",
+  "ref_naive": "R-20261225-171002-6de4db",
+  "ref_grid": "R-20261225-142207-2c6ac7",
+  "ref_tested": "R-20261225-140621-37a897"
+ }
+}
