@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T19:50:37Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/99 done. Ledger: 2528 events.
+== LAB BRIEF 2026-12-25T19:57:41Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/99 done. Ledger: 2538 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,16 +17,19 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T19:36:35Z by lead):
-  T3.3's final planner is on main: 27f1a60 merged at 88ac14d (--no-ff) after 695 tests passed on the merged tree and the lead read the planner's diff, D-0295 and the expected outcome. D-0294's memory change was dropped under its own rule; T3.3c (new, G3, before T3.7) cuts hindsight's memory with exactly equal output. The one tripwire the merge raised was waived by integrity-auditor (event 2522), and ./h check shows no FAIL. run-operator (adaa0aa8cdb462ef1) is making the seven cited runs from 88ac14d: full_size R-20261225-193607-94c150, quality R-20261225-193612-d6dcdc and tests R-20261225-193618-f27fde are running; then lead_time alone; then naive_all with grid; then the brute-force sections w
-  NEXT: Wait for run-operator's messages after steps A and B. Compare each cited run with docs/review_responses/T3.3-expected.md (references by run in that file; quick must be false; no hindsight status 1), then the author (a2c08ccf11af5b1d1) reports full_size and lead_time before and after, then round 2 with prof-or (a7668ed01c1815eb0) and prof-rl (a734e621afb52db5e). B2 goes to prof-or, prof-rl and prof
-  RISKS: full_size and lead_time have only been smoke-run on the final planner, so a fault would show first in the cited runs. lead_time needs up to 14.5 GB for seconds: nothing heavy may run beside it. Do not change experiments, src, tests or uv.lock on main while the runs go. T0.9 waits for Hari's choice a
+Last handover (2026-12-25T19:57:40Z by lead):
+  T1.11 round 3 (B2, D5, D6): D5 and D6 pass with prof-stats, prof-rl and prof-or; B2 is revise with all three, on wording only. prof-advisor settled the two disagreements (event 2535, exact texts), integrity-auditor asks for one clause in B3.2 (2531), D-0296 says whose words stand where, and protocol-author (ac8e6a08c2cd4e837) is taking all of it in one pass. Q-038 (new, optional) asks Hari whether official runs of other arms may stay when only a reference arm is repaired. T3.3's cited runs go on from main's tree e9366fb: tests ended (R-20261225-193618-f27fde, 189 passed by run-operator's report); full_size (R-20261225-193607-94c150) and quality (R-20261225-193612-d6dcdc) are running.
+  NEXT: When protocol-author reports: run the quote check, read the diff against event 2535 and D-0296, merge (documents only), send the diff to the three reviewers. When run-operator (adaa0aa8cdb462ef1) reports steps A and B: compare with docs/review_responses/T3.3-expected.md, then the T3.3 author's before-and-after report, then T3.3 round 2.
+  RISKS: B2 describes D-0295's planner, and T3.3's round 2 has not passed. Do not change experiments, src, tests or uv.lock on main while the runs go, and run nothing heavy beside lead_time. T0.9 waits for Hari's choice and holds up G1; Q-027, Q-036, Q-037 and Q-038 are open. T2.3e must not be dispatched bef
 Reviews not yet passed:
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T1.11 prof-stats: revise (docs/reviews/task-T1.11__prof-stats__r3.md)
+  task:T1.11 prof-or: revise (docs/reviews/task-T1.11__prof-or__r3.md)
+  task:T1.11 prof-rl: revise (docs/reviews/task-T1.11__prof-rl__r3.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
@@ -46,6 +49,7 @@ Waiting on Hari:
   Q-035 Should ./h run exec refuse a command that sets a HARNESS_ variable itself? (Harness finding, yours to decide; wanted before T2.6 writes the first test world.) s
   Q-036 Q-036 Keep Claude Code's session logs until the last arm is frozen (integrity-auditor, event 2453; wanted before T2.6 writes the first dev world, not urgent). T
   Q-037 Q-037 One sentence in docs/INTEGRITY.md promises more than we will do (integrity-auditor, event 2480; not urgent, before the paper's reproducibility statement).
+  Q-038 Q-038 May finished official runs of the other arms stay when only a reference arm is repaired? (prof-advisor, event 2535; optional, wanted before the first offi
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
