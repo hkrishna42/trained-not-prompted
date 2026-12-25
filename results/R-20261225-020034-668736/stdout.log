@@ -1,0 +1,202 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________ test_a_peeking_policy_is_caught ________________________
+  + Exception Group Traceback (most recent call last):
+  |   File "/private/tmp/claude-501/s/266707906230/scratchpad/rl-engineer-T3.4/peek/test_peek_breaks.py", line 30, in test_a_peeking_policy_is_caught
+  |     @given(K.worlds(), st.integers(0, 2**31), st.data())
+  |                    ^^^
+  | ExceptionGroup: Hypothesis found 3 distinct failures. (3 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/private/tmp/claude-501/s/266707906230/scratchpad/rl-engineer-T3.4/peek/test_peek_breaks.py", line 40, in test_a_peeking_policy_is_caught
+    |     _same_up_to(a, b, t)
+    |   File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a73dded850820e108/tests/sim/test_no_peek.py", line 28, in _same_up_to
+    |     assert K.digest(a.actions[s]) == K.digest(b.actions[s]), f"action {s}"
+    | AssertionError: action 0
+    | assert 'e3403a1175b4...bc050dadbf8fd' == '473e83711399...0c8fd83d26b1a'
+    |   
+    |   - 473e837113997389a22a6a151946706b1e3f5af9d767b41707f0c8fd83d26b1a
+    |   + e3403a1175b4b49a6f18722a0963fe5b00405fcd0fcf1c27e90bc050dadbf8fd
+    | Failing test case: test_a_peeking_policy_is_caught(
+    |     world={'family': 'small',
+    |      'world_id': 'small-0',
+    |      'base_world_id': None,
+    |      'world_key': 1000,
+    |      'N': 2,
+    |      'T': 2,
+    |      'W': 3,
+    |      'H': 3,
+    |      'F': 1,
+    |      'age_bins': 2,
+    |      'pipeline_bins': 3,
+    |      'start_date': '2011-01-29',
+    |      'season_k': 0,
+    |      'n_dept': 3,
+    |      'price_grid': [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2],
+    |      'q_max': 1_000_000_000,
+    |      'lambda_max': 8.0,
+    |      'holding_rate': 0.1,
+    |      'order_fee': 0.0,
+    |      'lost_sale_penalty': 0.0,
+    |      'disposal_rate': 0.0,
+    |      'terminal_value': 1.0,
+    |      'picking_share': 0.0,
+    |      'pricing_regime': 'free',
+    |      'd_cap': 1,
+    |      'n_min': 1,
+    |      'j_init': 1,
+    |      'calendar': {'events': [[0], [0], [1]], 'snap': [0, 1, 0]},
+    |      'shift': {'factor': 'd_L', 'value': 1},
+    |      'variants': [],
+    |      'skus': {'dept': [0, 0],
+    |       'list_price': [0.5, 0.5],
+    |       'unit_cost': [0.38, 0.38],
+    |       'case_pack': [1, 1],
+    |       'lead_time': [1, 1],
+    |       'shelf_life': [0, 0],
+    |       'price_range': [[3, 5], [3, 5]],
+    |       'log_base': [[0.03771906632801799, -0.039631458987390566],
+    |        [0.1921267951329846, 0.03147003514591191],
+    |        [-0.16070081194833327, 0.10847851647284541],
+    |        [0.39120001353904116, 0.2841242889387726],
+    |        [-0.21112057074209778, -0.37962644131381573]],
+    |       'elasticity': [-1.0, -1.0],
+    |       'dispersion': [1.0, 1.0],
+    |       'zero_share': [0.0, 0.0],
+    |       'source': ['data', 'data'],
+    |       'draw_r': [1.0, 1.0]}},
+    |     seed=0,
+    |     data=data(...),
+    | )
+    | Draw 1: 0  # or any other generated value
+    | Draw 2: 3.912023005428146
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/private/tmp/claude-501/s/266707906230/scratchpad/rl-engineer-T3.4/peek/test_peek_breaks.py", line 40, in test_a_peeking_policy_is_caught
+    |     _same_up_to(a, b, t)
+    |   File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a73dded850820e108/tests/sim/test_no_peek.py", line 25, in _same_up_to
+    |     assert K.digest(a.obs[s]) == K.digest(b.obs[s]), f"observation {s}"
+    | AssertionError: observation 1
+    | assert '1cfa3a9d542a...c63cda928665a' == '09a3a6f3fce4...f2660c4232169'
+    |   
+    |   - 09a3a6f3fce426e445c68dc7c69dc340764b1d225486d2e2945f2660c4232169
+    |   + 1cfa3a9d542a19aa61e7fe392db67be27785cc49fd5906ee0d9c63cda928665a
+    | Failing test case: test_a_peeking_policy_is_caught(
+    |     # The test always failed when commented parts were varied together.
+    |     world={'family': 'small',
+    |      'world_id': 'small-0',
+    |      'base_world_id': None,
+    |      'world_key': 1000,
+    |      'N': 1,
+    |      'T': 2,
+    |      'W': 1,
+    |      'H': 1,
+    |      'F': 1,
+    |      'age_bins': 2,
+    |      'pipeline_bins': 2,
+    |      'start_date': '2011-01-29',
+    |      'season_k': 0,
+    |      'n_dept': 3,
+    |      'price_grid': [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2],
+    |      'q_max': 1_000_000_000,
+    |      'lambda_max': 8.0,
+    |      'holding_rate': 0.1,
+    |      'order_fee': 0.0,
+    |      'lost_sale_penalty': 0.0,
+    |      'disposal_rate': 0.0,
+    |      'terminal_value': 1.0,
+    |      'picking_share': 0.0,
+    |      'pricing_regime': 'free',
+    |      'd_cap': 1,
+    |      'n_min': 2,
+    |      'j_init': 1,
+    |      'calendar': {'events': [[0], [0], [1]], 'snap': [0, 1, 0]},
+    |      'shift': None,
+    |      'variants': [],
+    |      'skus': {'dept': [0],
+    |       'list_price': [0.5],
+    |       'unit_cost': [0.38],
+    |       'case_pack': [1],
+    |       'lead_time': [1],
+    |       'shelf_life': [0],
+    |       'price_range': [[0, 5]],
+    |       'log_base': [[0.03771906632801799],
+    |        [-0.039631458987390566],
+    |        [0.1921267951329846]],
+    |       'elasticity': [-1.0],
+    |       'dispersion': [1.0],
+    |       'zero_share': [0.0],
+    |       'source': ['data'],
+    |       'draw_r': [1.0]}},
+    |     seed=0,  # or any other generated value
+    |     data=data(...),
+    | )
+    | Draw 1: 0  # or any other generated value
+    | Draw 2: 3.912023005428146
+    +---------------- 3 ----------------
+    | Traceback (most recent call last):
+    |   File "/private/tmp/claude-501/s/266707906230/scratchpad/rl-engineer-T3.4/peek/test_peek_breaks.py", line 40, in test_a_peeking_policy_is_caught
+    |     _same_up_to(a, b, t)
+    |   File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a73dded850820e108/tests/sim/test_no_peek.py", line 26, in _same_up_to
+    |     assert K.digest(a.infos[s]) == K.digest(b.infos[s]), f"info {s}"
+    | AssertionError: info 1
+    | assert '6be4aa81d798...fbafb635271be' == '3721643168bc...6dc68756dc196'
+    |   
+    |   - 3721643168bca2d0f038a0288e94f19b52483ada1eadaea6aba6dc68756dc196
+    |   + 6be4aa81d798bb2cc87ce28734135a5d9986e8e7e9c7e6c9cfafbafb635271be
+    | Failing test case: test_a_peeking_policy_is_caught(
+    |     # The test always failed when commented parts were varied together.
+    |     world={'family': 'small',
+    |      'world_id': 'small-0',
+    |      'base_world_id': None,
+    |      'world_key': 1000,
+    |      'N': 1,
+    |      'T': 2,
+    |      'W': 1,
+    |      'H': 1,
+    |      'F': 1,
+    |      'age_bins': 2,
+    |      'pipeline_bins': 2,
+    |      'start_date': '2011-01-29',
+    |      'season_k': 0,
+    |      'n_dept': 3,
+    |      'price_grid': [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2],
+    |      'q_max': 1_000_000_000,
+    |      'lambda_max': 8.0,
+    |      'holding_rate': 0.1,
+    |      'order_fee': 0.0,
+    |      'lost_sale_penalty': 0.0,
+    |      'disposal_rate': 0.0,
+    |      'terminal_value': 1.0,
+    |      'picking_share': 0.0,
+    |      'pricing_regime': 'free',
+    |      'd_cap': 1,
+    |      'n_min': 1,
+    |      'j_init': 1,
+    |      'calendar': {'events': [[0], [0], [1]], 'snap': [0, 1, 0]},
+    |      'shift': None,
+    |      'variants': [],
+    |      'skus': {'dept': [0],
+    |       'list_price': [0.5],
+    |       'unit_cost': [0.38],
+    |       'case_pack': [1],
+    |       'lead_time': [1],
+    |       'shelf_life': [0],
+    |       'price_range': [[0, 5]],
+    |       'log_base': [[0.03771906632801799],
+    |        [-0.039631458987390566],
+    |        [0.1921267951329846]],
+    |       'elasticity': [-1.0],
+    |       'dispersion': [1.0],
+    |       'zero_share': [0.0],
+    |       'source': ['data'],
+    |       'draw_r': [1.0]}},
+    |     seed=0,  # or any other generated value
+    |     data=data(...),
+    | )
+    | Draw 1: 0  # or any other generated value
+    | Draw 2: 3.912023005428146
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED test_peek_breaks.py::test_a_peeking_policy_is_caught - ExceptionGroup:...
+1 failed in 14.49s
