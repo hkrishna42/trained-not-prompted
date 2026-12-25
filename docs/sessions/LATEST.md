@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T20:27:25Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/99 done. Ledger: 2560 events.
+== LAB BRIEF 2026-12-25T20:29:10Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/99 done. Ledger: 2562 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,14 +17,14 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T19:57:40Z by lead):
-  T1.11 round 3 (B2, D5, D6): D5 and D6 pass with prof-stats, prof-rl and prof-or; B2 is revise with all three, on wording only. prof-advisor settled the two disagreements (event 2535, exact texts), integrity-auditor asks for one clause in B3.2 (2531), D-0296 says whose words stand where, and protocol-author (ac8e6a08c2cd4e837) is taking all of it in one pass. Q-038 (new, optional) asks Hari whether official runs of other arms may stay when only a reference arm is repaired. T3.3's cited runs go on from main's tree e9366fb: tests ended (R-20261225-193618-f27fde, 189 passed by run-operator's report); full_size (R-20261225-193607-94c150) and quality (R-20261225-193612-d6dcdc) are running.
-  NEXT: When protocol-author reports: run the quote check, read the diff against event 2535 and D-0296, merge (documents only), send the diff to the three reviewers. When run-operator (adaa0aa8cdb462ef1) reports steps A and B: compare with docs/review_responses/T3.3-expected.md, then the T3.3 author's before-and-after report, then T3.3 round 2.
-  RISKS: B2 describes D-0295's planner, and T3.3's round 2 has not passed. Do not change experiments, src, tests or uv.lock on main while the runs go, and run nothing heavy beside lead_time. T0.9 waits for Hari's choice and holds up G1; Q-027, Q-036, Q-037 and Q-038 are open. T2.3e must not be dispatched bef
+Last handover (2026-12-25T20:29:09Z by lead):
+  T1.11, the first amendment: every item has its reviewers' pass and the text is closed at 5ac1f54. It waits for Hari's G1 signature and then Hari's approval of the reserved items. T3.3's cited runs go on from main's tree e9366fb: tests (R-20261225-193618-f27fde) and quality (R-20261225-193612-d6dcdc) ended with exit 0 and quality equals its scratch run in every field but CPU times; full_size (R-20261225-193607-94c150) is running, then lead_time alone, naive_all with grid, and expectimax and the rest.
+  NEXT: When run-operator (adaa0aa8cdb462ef1) reports step A: commit the run folder, compare with docs/review_responses/T3.3-expected.md. After all seven: the T3.3 author's before-and-after report (a2c08ccf11af5b1d1), then round 2 with prof-or and prof-rl. If T3.3 changes the planner, B2 of the amendment comes back.
+  RISKS: Do not change experiments, src, tests or uv.lock on main while the runs go, and run nothing heavy beside lead_time. T0.9 waits for Hari's choice and holds up G1; Q-027, Q-036, Q-037 and Q-038 are open. T2.3e must not be dispatched before Hari approves D3 (D-0291), and T4.3's pilot plays a train worl
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
