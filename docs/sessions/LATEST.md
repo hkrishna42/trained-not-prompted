@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T14:22:21Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/98 done. Ledger: 2463 events.
+== LAB BRIEF 2026-12-25T14:26:19Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/98 done. Ledger: 2464 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,16 +17,16 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T14:22:20Z by lead):
-  T1.11 round 2: prof-stats, prof-rl and prof-or pass; integrity-auditor's conditions are met with X1 and X2 (event 2453). protocol-author (ac8e6a08c2cd4e837) puts in the last wording, one list. D-0290: T3.10's reruns live in the clean clone's ledger. D-0291: new acceptance texts for T3.3b, T2.3e and T2.6b, the last two only once Hari has approved D3. Q-036 asks Hari to keep the session logs longer. T3.3's author (a2c08ccf11af5b1d1) is on the scratch runs of D-0288's pass.
-  NEXT: On protocol-author's report: run the script, check that the diff against 0877236 shows only the listed points, merge the documents, and let the amendment wait for G1. prof-rl confirms two softened sentences. On T3.3's report: trial merge, full tests, merge, cited runs, round 2, then B2's text and its own review.
+Last handover (2026-12-25T14:26:18Z by lead):
+  T1.11: the final draft of the first amendment is on main at a352a2b (documents only). The lead's check: the script finds all 131 old texts once; since round 2 the amended protocol differs only at the reviewers' points and three the author proposed; env_spec's amended text has not moved. prof-stats and integrity-auditor are asked to confirm the final text by note. T3.3's author (a2c08ccf11af5b1d1) is on the scratch runs of D-0288's pass.
+  NEXT: On both confirmations: protocol-author (ac8e6a08c2cd4e837) updates the draft's status line, and T1.11 waits for G1, with B2 (after T3.3) and D5 (last) still to be drafted and reviewed. On T3.3's report: trial merge, full tests, merge, cited runs, round 2.
   RISKS: Nothing of the amendment may enter the documents before Hari signs G1. T2.3e is listed as ready but must not be dispatched before Hari approves D3 (D-0291). T0.9 waits for Hari's choice; Q-035 and Q-036 are open.
 Reviews not yet passed:
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
