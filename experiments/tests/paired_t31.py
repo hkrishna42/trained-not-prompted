@@ -1,8 +1,9 @@
 """T3.1 round 1, the sales correction's error, paired. DEVELOPMENT ON ASSUMED VALUES. Written after the third run was read:
 its bands of r hold few and different SKUs, so comparing them mixes the error with chance. No episode is played here.
  - error: demand corrected at the book lift minus demand corrected at the true lift, over the same days of the third run
+ - on_minus_off: the arm's estimate at attempt 0 minus the same with every D = 0, both in the third run
  - estimate: the arm's estimate in the third run minus in the second, for the same SKU, seed and shocks
-both as shares of the SKU's true mean, from day 28; and each variant's gain over (a), third run minus second, by seed.
+all as shares of the SKU's true mean, from day 28; and each variant's gain over (a), third run minus second, by seed.
 
     uv run --locked --no-editable python experiments/tests/paired_t31.py <second run id> <third run id>"""
 import json
@@ -14,9 +15,10 @@ import numpy as np
 
 BANDS = {"r below 0.833": (0, 1 / 1.2), "r 0.833 to 1.2": (1 / 1.2, 1.2), "r above 1.2": (1.2, 9)}
 out = Path(os.environ["HARNESS_RUN_DIR"])
-book, drawn = ({(x["variant"], x["seed"], x["sku"]): x for x in map(json.loads, (out.parent / run / "rows.jsonl").read_text().splitlines())
-                if x["markdowns"] == "attempt_0"} for run in sys.argv[1:3])
-assert book.keys() == drawn.keys()
+book, drawn, off = ({(x["variant"], x["seed"], x["sku"]): x for x in map(json.loads, (out.parent / run / "rows.jsonl").read_text().splitlines())
+                     if x["markdowns"] == depth} for run, depth in zip(
+                         (*sys.argv[1:3], sys.argv[2]), ("attempt_0", "attempt_0", "no_markdowns"), strict=True))
+assert book.keys() == drawn.keys() == off.keys()
 assert len(book) == 7 * 10 * 50
 
 
@@ -33,6 +35,7 @@ for name in "abcdefg":
                 errors[f"{name}|{c}|{speed}|{band}"] = {
                     "sku_episodes": len(keys), "below_list": float(np.mean([drawn[k]["below_list"] for k in keys])),
                     "error": spread([drawn[k]["demand_corrected_at_book_all_days_over_true"] - drawn[k]["demand_at_list_all_days_over_true"] for k in keys]),
+                    "on_minus_off": float(np.mean([drawn[k]["estimate_over_true"] - off[k]["estimate_over_true"] for k in keys])),
                     "estimate": spread([drawn[k]["estimate_over_true"] - book[k]["estimate_over_true"] for k in keys])}
     for c in ("short", "medium", "non_perishable", "all"):
         gain = [np.array([sum(x["profit"] - run["a", s, k[2]]["profit"] for k, x in run.items() if k[:2] == (name, s) and c in (x["class"], "all"))
