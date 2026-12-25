@@ -23,7 +23,7 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   acts on, before it acts, and writes train.input_counts(days (T, N, d), act.checkpoint): protocol 5.1's
   held_input_days, untrained_input_days, clip_input_days and clip_input_days_by_field (4.3, D-0159,
   D-0170, D-0172).
-- llm-A, llm-B and llm-C (T4.2, T4.2a; D-0242, D-0250, D-0260, D-0261) share experiments/arms/llm.py. make gets
+- llm-A, llm-B and llm-C (T4.2, T4.2a; D-0242, D-0250, D-0264, D-0265) share experiments/arms/llm.py. make gets
   call= and config=, and act carries act.counts, protocol 9.4's counts and order_qmax_setdowns. The model client stays in this runner's process:
   the episode's process sends each day's messages over a pipe and gets the event back, so the call log lands
   in the run folder while the arm's process has no run folder, no API key and nothing of another episode. The
@@ -41,9 +41,9 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   leaves llm.budget_stop. However a run ends, result.json's playing and not_started name the episode it was in
   and those it had not begun.
   An official run plays one episode, so no finished episode sits in a run that ends as failed, which the harness
-  lets no claim rest on (D-0260). It is refused before any call unless its --config is configs/llm/<arm>.json and
+  lets no claim rest on (D-0264). It is refused before any call unless its --config is configs/llm/<arm>.json and
   the harness finds the freeze arm:<arm> intact, with that file, the prompt it names and MODEL_CODE among its paths
-  (D-0261). Neither rule binds a mock run, which the harness never lets be official.
+  (D-0265). Neither rule binds a mock run, which the harness never lets be official.
 - The static check (env_spec 14.5, D-0141) reads the arm's file and every module under experiments/ that
   importing it adds, before the simulator exists; after the episode it checks again every module under
   experiments/ that make() or act() imported, and refuses the episode if one fails. It reads source
@@ -280,7 +280,7 @@ def play(arm, world, seed, *, kind, run_id, campaign, config=None):
 
 
 def official_faults(arm, episodes, config, prompt, run_dir):
-    """Why this official run of a language-model arm may not start (D-0260, D-0261); empty if it may. config and prompt
+    """Why this official run of a language-model arm may not start (D-0264, D-0265); empty if it may. config and prompt
     are the paths the runner has just read, so an edit since the harness's own check shows as a changed freeze."""
     own, faults = f"configs/llm/{arm}.json", []
     if episodes != 1:

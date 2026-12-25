@@ -309,7 +309,7 @@ def test_a_reply_from_another_model_ends_the_run_as_an_infrastructure_failure_no
 
 @pytest.mark.parametrize("days, limit", [(180, 18), (30, 3)])
 def test_a_provider_outage_is_an_infrastructure_failure_from_the_first_day_past_the_limit(play, days, limit):
-    """10.4: transport fallbacks on more than 18 of 180 days, a tenth of an episode of another length (D-0248). At
+    """10.4: transport fallbacks on more than 18 of 180 days, a tenth of an episode of another length (D-0264). At
     the limit the episode is an ordinary one. Past it the runner stops there, so no profit exists to look at. The
     days need not be consecutive, and a retry that brings a reply is no fallback."""
     w = K.make_world(n=3, t=days)
@@ -387,7 +387,7 @@ def test_a_180_day_episode_at_the_reference_size_with_every_event(play):
     assert notes_sent(double.bodies[-1]["messages"]) == f"mornings noted: {178 - 1 - 4}"
 
 
-# ------------------------------------------------------------------ official runs (T4.2a; D-0260, D-0261)
+# ------------------------------------------------------------------ official runs (T4.2a; D-0264, D-0265)
 OWN, OTHER = "configs/llm/llm-A.json", "configs/llm/other.json"
 CODE = ("experiments/arms/llm.py", "experiments/evaluate.py", "experiments/llm_client.py", "src/storegym/text.py")
 CODE_ROOT = ev.ROOT
