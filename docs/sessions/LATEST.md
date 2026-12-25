@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T02:04:22Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 33/93 done. Ledger: 2076 events.
+== LAB BRIEF 2026-12-25T02:05:40Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 33/94 done. Ledger: 2081 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,17 +17,18 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T02:04:21Z by lead):
-  T3.1 round 1: prof-or says revise (docs/reviews/task-T3.1__prof-or__r1.md). The code is faithful; class H* itself must be strengthened (B1 to B3 blocking, M1 to M4 major). The lead's decision: amend 4.10 right after the G1 signature, with design, code, comparison run and draft text prepared now by baseline-engineer on the branch. T3.2 round 1 is with prof-or.
-  NEXT: Act on: T3.2 (prof-or), T4.2 (integrity-auditor, then a fresh test-engineer after merging 10e0ea2), T3.4 (test-engineer; rl-engineer's fixes), T3.3 (author). The final G1 message to Hari must name the three faults of class H* and say that the amendment follows.
-  RISKS: G1 is now on the path of T3.1 as well as T1.9, T2.4 and T2.6. It waits on Hari's choice for T0.9.
+  T4.2a llm-engineer       The model arms' runner in official runs: citable episodes and the frozen configuration
+Last handover (2026-12-25T02:05:39Z by lead):
+  T4.2 round 2: prof-rl passes; integrity-auditor says revise on two gaps in official runs of model arms (a finished episode in a failed run cannot back a claim; nothing ties llm-A to its frozen model and prompt). Both are verified and are now T4.2a (reviewers test-engineer, integrity-auditor), which llm-engineer has started. test-engineer's runner tests for heuristic and pto are merged (fb9f0ab); main's code equals the tested branch.
+  NEXT: T4.2a: author's fix, merge, cited runs, then a fresh test-engineer and integrity-auditor; only then close T4.2. T3.4: test-engineer's review and rl-engineer's fixes. T3.2: prof-or. T3.1: the stronger class. T3.3: the author's fixes. Before each package, search the decisions for ones that bind the task.
+  RISKS: As in the previous handover. T4.2 can be closed by the harness on prof-rl's pass alone: do not.
 Reviews not yet passed:
+  task:T3.4 prof-rl: revise (docs/reviews/task-T3.4__prof-rl__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r1.md)
-  task:T3.4 prof-rl: revise (docs/reviews/task-T3.4__prof-rl__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
@@ -45,6 +46,7 @@ Waiting on Hari:
   Q-033 The money plan for the small-model fine-tuning tier (D-0237, from T5.1; its recorded flag says 'Needs Hari: no' by mistake). Two things to decide before T5.2 re
   Q-034 Replaces Q-033, which named the wrong task and left out a risk (prof-rl, T5.1 r4). Answer this one; Q-033 needs no separate answer. The money plan for the small
 Budget: api $0/$600, gpu $0/$150
-Integrity: all checks pass.
+INTEGRITY FAILURES (fix before anything else):
+  C4-runs: results/R-20261225-020540-272601 is not a registered run
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
 ```
