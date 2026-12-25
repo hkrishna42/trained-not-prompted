@@ -127,6 +127,16 @@ def shelf_class(book_shelf_life):
     return np.where(s == 0, "non_perishable", np.where(s <= DEFAULTS["shelf_days"]["short"][1], "short", "medium"))
 
 
+def estimation_fallbacks(rec, w, H, cls):
+    """Protocol 4.10, 5.1: by class, the SKU-days on which H*'s window of w days (None: H) widened to H, and those
+    on which its last estimate was carried, from the sold-out flags (none in the prehistory, env_spec 8)."""
+    out = rec["soldout"]
+    in_stock = np.lib.stride_tricks.sliding_window_view(np.vstack([np.ones((H, out.shape[1]), bool), ~out[:-1]]), H, axis=0)
+    carried = in_stock.sum(axis=2) < 7                           # (T, N): fewer than 7 in the H days before each morning
+    widened = (in_stock[:, :, H - (w or H):].sum(axis=2) < 7) & ~carried
+    return {k: {"widened": int(widened[:, cls == k].sum()), "carried": int(carried[:, cls == k].sum())} for k in CLASSES}
+
+
 def _close(a, b):
     return abs(a - b) <= 1e-8 * max(1.0, abs(a), abs(b))
 
@@ -137,7 +147,7 @@ def plain(x):
 
 
 def summarize(rec, world, *, arm, kind, run_id, campaign, counts=None, train_seed=None, report=None,
-              model=None):
+              model=None, fallbacks=None):
     """Protocol 5.1's episode object from env_spec 14.3's record, with its identities asserted, plus the
     two extensions of D-0240. counts and train_seed come from play() for ppo and ppo-ref, report for the
     three reference arms; each is null for every other arm. model is a language-model arm's act.counts."""
@@ -183,7 +193,7 @@ def summarize(rec, world, *, arm, kind, run_id, campaign, counts=None, train_see
         "price_clips": int(rec["price_clipped"].sum()), "order_clips": int(rec["order_clipped"].sum()),
         "order_clips_by_class": {k: {"clipped": int(rec["order_clipped"][:, cls == k].sum()),
                                      "sku_days": int(T * (cls == k).sum())} for k in CLASSES},
-        "estimation_fallbacks_by_class": None,                   # heuristic only (protocol 5.1); T3.1 adds it
+        "estimation_fallbacks_by_class": fallbacks,              # heuristic only (protocol 5.1)
         **(counts or dict.fromkeys(INPUT_COUNTS)),               # ppo and ppo-ref only (protocol 5.1)
         "order_qmax_setdowns": None,                             # the language-model arms' runner writes it (D-0178)
         **dict.fromkeys(MODEL_COUNTS, 0), "cost_usd": 0.0,       # 0 for an arm that calls no model (D-0165)
@@ -249,6 +259,8 @@ def play(arm, world, seed, *, kind, run_id, campaign):
     extra = {"report": act.report()} if arm in PRIVILEGED else {}
     if arm in MODEL_ARMS:
         extra["model"] = act.counts
+    if arm == "heuristic":
+        extra["fallbacks"] = estimation_fallbacks(rec, mod.THETA["w"], world["H"], shelf_class(world["skus"]["shelf_life"]))
     if train:
         extra.update(counts=train.input_counts(np.stack(days), act.checkpoint), train_seed=act.train_seed)
     out = {"summary": summarize(rec, world, arm=arm, kind=kind, run_id=run_id, campaign=campaign, **extra)}
