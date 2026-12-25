@@ -1,0 +1,151 @@
+{
+ "metrics": {
+  "budget": 2000000,
+  "tail": 1e-12,
+  "margin": 1e-06,
+  "grid": {
+   "d_L_plus_0": {
+    "restricted": 21,
+    "edge_winners": {
+     "age-blind_top": 0,
+     "age-blind_bottom": 0,
+     "base-stock_top": 0,
+     "base-stock_bottom": 0
+    },
+    "methods_full": {
+     "age-aware": 2,
+     "age-blind": 7,
+     "restricted": 12
+    },
+    "extension_winners": [
+     "age-aware-z+2.5-g2",
+     "age-aware-z+3-g1",
+     "age-aware-z+3-g2"
+    ],
+    "gain_A": 12.70965116438397,
+    "gain_A_se": 2.2312532052264467,
+    "gain_A_beyond_1_96_se": true,
+    "changed_A": 2,
+    "gain_B": 0.0,
+    "gain_B_se": 0.0,
+    "gain_B_beyond_1_96_se": false,
+    "changed_B": 0,
+    "gain_extension": 25.223396130137377,
+    "gain_extension_se": 3.731908343860349,
+    "gain_extension_beyond_1_96_se": true,
+    "changed_extension": 3
+   },
+   "d_L_plus_2": {
+    "restricted": 29,
+    "edge_winners": {
+     "age-blind_top": 0,
+     "age-blind_bottom": 0,
+     "base-stock_top": 0,
+     "base-stock_bottom": 0
+    },
+    "methods_full": {
+     "age-aware": 4,
+     "age-blind": 10,
+     "restricted": 15
+    },
+    "extension_winners": [
+     "age-aware-z+2.5-g1",
+     "age-aware-z+2.5-g2"
+    ],
+    "gain_A": 126.69414404109571,
+    "gain_A_se": 6.673261482146364,
+    "gain_A_beyond_1_96_se": true,
+    "changed_A": 4,
+    "gain_B": 0.0,
+    "gain_B_se": 0.0,
+    "gain_B_beyond_1_96_se": false,
+    "changed_B": 0,
+    "gain_extension": 33.53684267123357,
+    "gain_extension_se": 4.523971391936441,
+    "gain_extension_beyond_1_96_se": true,
+    "changed_extension": 4
+   },
+   "d_L_plus_4": {
+    "restricted": 32,
+    "edge_winners": {
+     "age-blind_top": 0,
+     "age-blind_bottom": 0,
+     "base-stock_top": 0,
+     "base-stock_bottom": 0
+    },
+    "methods_full": {
+     "age-aware": 8,
+     "age-blind": 12,
+     "base-stock": 1,
+     "restricted": 11
+    },
+    "extension_winners": [
+     "age-aware-z+2.5-g2",
+     "age-aware-z+3-g1"
+    ],
+    "gain_A": 1426.0635606335613,
+    "gain_A_se": 18.477110227641997,
+    "gain_A_beyond_1_96_se": true,
+    "changed_A": 8,
+    "gain_B": 0.0,
+    "gain_B_se": 0.0,
+    "gain_B_beyond_1_96_se": false,
+    "changed_B": 0,
+    "gain_extension": 6.081057791096118,
+    "gain_extension_se": 1.4691373748588838,
+    "gain_extension_beyond_1_96_se": true,
+    "changed_extension": 4
+   },
+   "d_L_plus_6": {
+    "restricted": 38,
+    "edge_winners": {
+     "age-blind_top": 0,
+     "age-blind_bottom": 0,
+     "base-stock_top": 0,
+     "base-stock_bottom": 0
+    },
+    "methods_full": {
+     "age-aware": 10,
+     "age-blind": 9,
+     "base-stock": 5,
+     "restricted": 14
+    },
+    "extension_winners": [
+     "age-aware-z+2.5-g1",
+     "age-aware-z+2.5-g2"
+    ],
+    "gain_A": 1709.3990504280823,
+    "gain_A_se": 20.996983641156856,
+    "gain_A_beyond_1_96_se": true,
+    "changed_A": 10,
+    "gain_B": 0.0,
+    "gain_B_se": 0.0,
+    "gain_B_beyond_1_96_se": false,
+    "changed_B": 0,
+    "gain_extension": 6.306676404109526,
+    "gain_extension_se": 0.6213823548240114,
+    "gain_extension_beyond_1_96_se": true,
+    "changed_extension": 2
+   },
+   "rule": {
+    "A": true,
+    "B": false,
+    "extension": true,
+    "extension_points_won": [
+     "age-aware-z+2.5-g1",
+     "age-aware-z+2.5-g2",
+     "age-aware-z+3-g1",
+     "age-aware-z+3-g2"
+    ]
+   }
+  },
+  "grid_cpu_seconds": 6081.674495,
+  "all_pass": true
+ },
+ "sections": [
+  "grid"
+ ],
+ "quick": false,
+ "complete": true,
+ "harness_seed": null
+}
