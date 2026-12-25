@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T04:45:35Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 36/95 done. Ledger: 2304 events.
+== LAB BRIEF 2026-12-25T04:54:35Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 36/95 done. Ledger: 2309 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,17 +17,17 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-25T04:45:35Z by lead):
-  T4.2a is done (integrity-auditor r3, test-engineer r2; code on main at 81b2bfe, five cited runs from df435a5). llm-engineer (a2354d7b1c5d16ab6) is closing T4.2 and then starts T4.2b, which closes the test-world seal gap in evaluate.py for every arm. T2.6a is a different task and was not started.
-  NEXT: Check that T4.2 is done. On llm-engineer's T4.2b report: read the change, trial merge with the full suite, merge, cited runs, both reviewers. T3.2 (a9de005226e6b6038) and T3.3 (a2c08ccf11af5b1d1) are with their authors; T3.1 is on hold until G1; T0.9 waits for Hari's choice.
-  RISKS: Until T4.2b is merged a command could open the test-world seal unseen by C14; no test world exists. The run folders of T3.2 and T3.3 stay uncommitted until those runs have ended.
+Last handover (2026-12-25T04:54:34Z by lead):
+  T3.2's round 1 answers are ready on worktree-agent-a9de005226e6b6038 (3c285a8, arm sha256 74bcf66b), unmerged. B1 is fixed; the bar on prof-or's 12 cases is missed (mean 0.949 against 0.97; case 7, erratic demand at life 3, 0.742 against 0.95), and the planner before the change missed it too. D-0278: one bounded round fixes the erratic perishables, judged on new cases prof-or sets after the arm's hash is final.
+  NEXT: On the author's report (a9de005226e6b6038): check that the arm's sha256 is in the ledger, then ask prof-or (a852cefba7b146766) for new cases by ledger note, without showing the arm's results on them; then expectations, trial merge, merge, cited runs, round 2. T4.2b is with llm-engineer (a2354d7b1c5d16ab6), T3.3 with a2c08ccf11af5b1d1; T3.1 is on hold until G1; T0.9 waits for Hari's choice.
+  RISKS: The seal gap stays open until T4.2b is merged; no test world exists. How much T3.2's weak spot matters depends on T2.4's fitted dispersions.
 Reviews not yet passed:
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
-  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
