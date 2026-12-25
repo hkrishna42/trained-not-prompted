@@ -1,0 +1,18 @@
+{
+ "metrics": {
+  "breaks": 91,
+  "caught": 90,
+  "survived": [
+   "range(1, int(L.max()) + 2) -> range(1, int(L.max()) + 3)"
+  ],
+  "survived_unexpected": [],
+  "errors": [],
+  "unchanged_copy": "57 passed in 3.65s"
+ },
+ "sha256": {
+  "experiments/arms/heuristic.py": "53b56218697719ce9df558a08c36fa0360813f714c4114558c60a3719482fb12",
+  "experiments/evaluate.py": "39cad04bc159bbad94b2bd2d3349e9868f7659b7a556fd54c527383d8404e01a",
+  "experiments/tests/test_heuristic.py": "72d9d6748a3ffdfaa1fa51d0bd3ab11b22c93e073a3426a86c02f663039e2455",
+  "experiments/tests/plain_hstar.py": "34729b284277c7f3104925d93c1de82f1d85c1201b6c7856cfb7730b710e8367"
+ }
+}

@@ -1,0 +1,1083 @@
+{
+ "label": "DEVELOPMENT ON ASSUMED VALUES: not a train, dev or test world; not a result about any store",
+ "metrics": {
+  "rows_of_a_equal_to_the_earlier_run": [
+   500,
+   500
+  ],
+  "table": {
+   "a|attempt_0|short": {
+    "estimate_over_true_at_1_a_day_or_more": 1.1928980112527021,
+    "below_list_at_1_a_day_or_more": 0.5549812030075187,
+    "below_list": 0.41929824561403506,
+    "marked_down_below_base": 0.41929824561403506,
+    "spoiled_over_received": 0.24709257842387147,
+    "lost_over_demand": 0.06868418215145743,
+    "orders_per_sku_episode": 47.586666666666666,
+    "order_clips": 52,
+    "empty_last_30_pays_at_true_rate": 0,
+    "empty_last_30_does_not_pay": 20,
+    "sku_episodes": 150,
+    "profit_per_episode": 453.2797945205496,
+    "profit_minus_a": {
+     "mean": 0.0,
+     "se": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "seeds_above_0": 0
+    }
+   },
+   "a|attempt_0|medium": {
+    "estimate_over_true_at_1_a_day_or_more": 1.0590172372646993,
+    "below_list_at_1_a_day_or_more": 0.12556390977443613,
+    "below_list": 0.09548245614035088,
+    "marked_down_below_base": 0.09548245614035088,
+    "spoiled_over_received": 0.08743980152746023,
+    "lost_over_demand": 0.015339041512802824,
+    "orders_per_sku_episode": 15.986666666666666,
+    "order_clips": 495,
+    "empty_last_30_pays_at_true_rate": 6,
+    "empty_last_30_does_not_pay": 15,
+    "sku_episodes": 150,
+    "profit_per_episode": 7260.671273972602,
+    "profit_minus_a": {
+     "mean": 0.0,
+     "se": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "seeds_above_0": 0
+    }
+   },
+   "a|attempt_0|non_perishable": {
+    "estimate_over_true_at_1_a_day_or_more": 1.006022198372635,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.002584201912309415,
+    "orders_per_sku_episode": 12.17,
+    "order_clips": 369,
+    "empty_last_30_pays_at_true_rate": 3,
+    "empty_last_30_does_not_pay": 0,
+    "sku_episodes": 200,
+    "profit_per_episode": 11316.483424657534,
+    "profit_minus_a": {
+     "mean": 0.0,
+     "se": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "seeds_above_0": 0
+    }
+   },
+   "a|attempt_0|all": {
+    "estimate_over_true_at_1_a_day_or_more": 1.0759845301395068,
+    "below_list_at_1_a_day_or_more": 0.19849232456140348,
+    "below_list": 0.15443421052631578,
+    "marked_down_below_base": 0.15443421052631578,
+    "spoiled_over_received": 0.10727464075046124,
+    "lost_over_demand": 0.026205903001228572,
+    "orders_per_sku_episode": 23.94,
+    "order_clips": 916,
+    "empty_last_30_pays_at_true_rate": 9,
+    "empty_last_30_does_not_pay": 35,
+    "sku_episodes": 500,
+    "profit_per_episode": 19030.434493150686,
+    "profit_minus_a": {
+     "mean": 0.0,
+     "se": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "seeds_above_0": 0
+    }
+   },
+   "a|no_markdowns|short": {
+    "estimate_over_true_at_1_a_day_or_more": 0.8874426280410558,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.338057976983092,
+    "lost_over_demand": 0.06331963845521775,
+    "orders_per_sku_episode": 46.86666666666667,
+    "order_clips": 15,
+    "empty_last_30_pays_at_true_rate": 0,
+    "empty_last_30_does_not_pay": 23,
+    "sku_episodes": 150,
+    "profit_per_episode": 91.77232876712412,
+    "profit_minus_a": {
+     "mean": -361.5074657534255,
+     "se": 92.72965889856503,
+     "min": -807.4095890410961,
+     "max": -1.0658904109607192,
+     "seeds_above_0": 0
+    }
+   },
+   "a|no_markdowns|medium": {
+    "estimate_over_true_at_1_a_day_or_more": 0.978516675119471,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.11594332397242788,
+    "lost_over_demand": 0.018305362739068038,
+    "orders_per_sku_episode": 15.84,
+    "order_clips": 406,
+    "empty_last_30_pays_at_true_rate": 6,
+    "empty_last_30_does_not_pay": 16,
+    "sku_episodes": 150,
+    "profit_per_episode": 6892.697301369862,
+    "profit_minus_a": {
+     "mean": -367.9739726027402,
+     "se": 65.58146771718512,
+     "min": -882.7839726027387,
+     "max": -184.80136986301204,
+     "seeds_above_0": 0
+    }
+   },
+   "a|no_markdowns|non_perishable": {
+    "estimate_over_true_at_1_a_day_or_more": 1.006022198372635,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.002584201912309415,
+    "orders_per_sku_episode": 12.17,
+    "order_clips": 369,
+    "empty_last_30_pays_at_true_rate": 3,
+    "empty_last_30_does_not_pay": 0,
+    "sku_episodes": 200,
+    "profit_per_episode": 11316.483424657534,
+    "profit_minus_a": {
+     "mean": 0.0,
+     "se": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "seeds_above_0": 0
+    }
+   },
+   "a|no_markdowns|all": {
+    "estimate_over_true_at_1_a_day_or_more": 0.9634140460770849,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.13469302374228637,
+    "lost_over_demand": 0.022032737148589464,
+    "orders_per_sku_episode": 23.68,
+    "order_clips": 790,
+    "empty_last_30_pays_at_true_rate": 9,
+    "empty_last_30_does_not_pay": 39,
+    "sku_episodes": 500,
+    "profit_per_episode": 18300.95305479452,
+    "profit_minus_a": {
+     "mean": -729.4814383561658,
+     "se": 142.62586974467234,
+     "min": -1690.193561643835,
+     "max": -256.54547945205195,
+     "seeds_above_0": 0
+    }
+   },
+   "b|attempt_0|short": {
+    "estimate_over_true_at_1_a_day_or_more": 0.8111147338114746,
+    "below_list_at_1_a_day_or_more": 0.4650375939849624,
+    "below_list": 0.3744736842105263,
+    "marked_down_below_base": 0.3744736842105263,
+    "spoiled_over_received": 0.17883100082323886,
+    "lost_over_demand": 0.132485386718848,
+    "orders_per_sku_episode": 47.8,
+    "order_clips": 19,
+    "empty_last_30_pays_at_true_rate": 0,
+    "empty_last_30_does_not_pay": 20,
+    "sku_episodes": 150,
+    "profit_per_episode": 2745.72479452055,
+    "profit_minus_a": {
+     "mean": 2292.4450000000006,
+     "se": 80.00187330210983,
+     "min": 1910.1675342465744,
+     "max": 2673.6634246575354,
+     "seeds_above_0": 10
+    }
+   },
+   "b|attempt_0|medium": {
+    "estimate_over_true_at_1_a_day_or_more": 0.9767634629513459,
+    "below_list_at_1_a_day_or_more": 0.11560150375939848,
+    "below_list": 0.08991228070175439,
+    "marked_down_below_base": 0.08991228070175439,
+    "spoiled_over_received": 0.07284660174681257,
+    "lost_over_demand": 0.02010386770534372,
+    "orders_per_sku_episode": 16.013333333333332,
+    "order_clips": 417,
+    "empty_last_30_pays_at_true_rate": 6,
+    "empty_last_30_does_not_pay": 15,
+    "sku_episodes": 150,
+    "profit_per_episode": 7601.940575342465,
+    "profit_minus_a": {
+     "mean": 341.2693013698625,
+     "se": 39.77572766668716,
+     "min": 156.1369863013706,
+     "max": 530.0713698630143,
+     "seeds_above_0": 10
+    }
+   },
+   "b|attempt_0|non_perishable": {
+    "estimate_over_true_at_1_a_day_or_more": 1.006022198372635,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.002584201912309415,
+    "orders_per_sku_episode": 12.17,
+    "order_clips": 369,
+    "empty_last_30_pays_at_true_rate": 3,
+    "empty_last_30_does_not_pay": 0,
+    "sku_episodes": 200,
+    "profit_per_episode": 11316.483424657534,
+    "profit_minus_a": {
+     "mean": 0.0,
+     "se": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "seeds_above_0": 0
+    }
+   },
+   "b|attempt_0|all": {
+    "estimate_over_true_at_1_a_day_or_more": 0.9406403900444206,
+    "below_list_at_1_a_day_or_more": 0.16935307017543857,
+    "below_list": 0.13931578947368423,
+    "marked_down_below_base": 0.13931578947368423,
+    "spoiled_over_received": 0.07351798848121374,
+    "lost_over_demand": 0.045850651716471735,
+    "orders_per_sku_episode": 24.012,
+    "order_clips": 805,
+    "empty_last_30_pays_at_true_rate": 9,
+    "empty_last_30_does_not_pay": 35,
+    "sku_episodes": 500,
+    "profit_per_episode": 21664.148794520548,
+    "profit_minus_a": {
+     "mean": 2633.714301369862,
+     "se": 96.83135690824737,
+     "min": 2181.9117808219125,
+     "max": 3045.725616438358,
+     "seeds_above_0": 10
+    }
+   },
+   "b|no_markdowns|short": {
+    "estimate_over_true_at_1_a_day_or_more": 0.8874426280410558,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.338057976983092,
+    "lost_over_demand": 0.06331963845521775,
+    "orders_per_sku_episode": 46.86666666666667,
+    "order_clips": 15,
+    "empty_last_30_pays_at_true_rate": 0,
+    "empty_last_30_does_not_pay": 23,
+    "sku_episodes": 150,
+    "profit_per_episode": 91.77232876712412,
+    "profit_minus_a": {
+     "mean": -361.5074657534255,
+     "se": 92.72965889856503,
+     "min": -807.4095890410961,
+     "max": -1.0658904109607192,
+     "seeds_above_0": 0
+    }
+   },
+   "b|no_markdowns|medium": {
+    "estimate_over_true_at_1_a_day_or_more": 0.978516675119471,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.11594332397242788,
+    "lost_over_demand": 0.018305362739068038,
+    "orders_per_sku_episode": 15.84,
+    "order_clips": 406,
+    "empty_last_30_pays_at_true_rate": 6,
+    "empty_last_30_does_not_pay": 16,
+    "sku_episodes": 150,
+    "profit_per_episode": 6892.697301369862,
+    "profit_minus_a": {
+     "mean": -367.9739726027402,
+     "se": 65.58146771718512,
+     "min": -882.7839726027387,
+     "max": -184.80136986301204,
+     "seeds_above_0": 0
+    }
+   },
+   "b|no_markdowns|non_perishable": {
+    "estimate_over_true_at_1_a_day_or_more": 1.006022198372635,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.002584201912309415,
+    "orders_per_sku_episode": 12.17,
+    "order_clips": 369,
+    "empty_last_30_pays_at_true_rate": 3,
+    "empty_last_30_does_not_pay": 0,
+    "sku_episodes": 200,
+    "profit_per_episode": 11316.483424657534,
+    "profit_minus_a": {
+     "mean": 0.0,
+     "se": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "seeds_above_0": 0
+    }
+   },
+   "b|no_markdowns|all": {
+    "estimate_over_true_at_1_a_day_or_more": 0.9634140460770849,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.13469302374228637,
+    "lost_over_demand": 0.022032737148589464,
+    "orders_per_sku_episode": 23.68,
+    "order_clips": 790,
+    "empty_last_30_pays_at_true_rate": 9,
+    "empty_last_30_does_not_pay": 39,
+    "sku_episodes": 500,
+    "profit_per_episode": 18300.95305479452,
+    "profit_minus_a": {
+     "mean": -729.4814383561658,
+     "se": 142.62586974467234,
+     "min": -1690.193561643835,
+     "max": -256.54547945205195,
+     "seeds_above_0": 0
+    }
+   },
+   "c|attempt_0|short": {
+    "estimate_over_true_at_1_a_day_or_more": 1.200891080338804,
+    "below_list_at_1_a_day_or_more": 0.5610902255639098,
+    "below_list": 0.7499122807017543,
+    "marked_down_below_base": 0.3437280701754386,
+    "spoiled_over_received": 0.23061810931269058,
+    "lost_over_demand": 0.09952886429671132,
+    "orders_per_sku_episode": 41.16,
+    "order_clips": 528,
+    "empty_last_30_pays_at_true_rate": 0,
+    "empty_last_30_does_not_pay": 50,
+    "sku_episodes": 150,
+    "profit_per_episode": 895.3563013698629,
+    "profit_minus_a": {
+     "mean": 442.0765068493133,
+     "se": 72.6119205974165,
+     "min": 118.5076712328754,
+     "max": 912.2635616438329,
+     "seeds_above_0": 10
+    }
+   },
+   "c|attempt_0|medium": {
+    "estimate_over_true_at_1_a_day_or_more": 1.0590172372646993,
+    "below_list_at_1_a_day_or_more": 0.12556390977443613,
+    "below_list": 0.3428947368421053,
+    "marked_down_below_base": 0.0887280701754386,
+    "spoiled_over_received": 0.08607095926412615,
+    "lost_over_demand": 0.028637327182796272,
+    "orders_per_sku_episode": 15.58,
+    "order_clips": 628,
+    "empty_last_30_pays_at_true_rate": 9,
+    "empty_last_30_does_not_pay": 18,
+    "sku_episodes": 150,
+    "profit_per_episode": 7259.763301369862,
+    "profit_minus_a": {
+     "mean": -0.9079726027397556,
+     "se": 10.19310095504974,
+     "min": -59.5406849315068,
+     "max": 42.52027397260281,
+     "seeds_above_0": 5
+    }
+   },
+   "c|attempt_0|non_perishable": {
+    "estimate_over_true_at_1_a_day_or_more": 1.006022198372635,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.0019123094151089672,
+    "orders_per_sku_episode": 12.215,
+    "order_clips": 369,
+    "empty_last_30_pays_at_true_rate": 0,
+    "empty_last_30_does_not_pay": 0,
+    "sku_episodes": 200,
+    "profit_per_episode": 11323.166849315068,
+    "profit_minus_a": {
+     "mean": 6.683424657534306,
+     "se": 4.616625546430909,
+     "min": 0.0,
+     "max": 41.52465753424622,
+     "seeds_above_0": 2
+    }
+   },
+   "c|attempt_0|all": {
+    "estimate_over_true_at_1_a_day_or_more": 1.0783158419562864,
+    "below_list_at_1_a_day_or_more": 0.20027412280701756,
+    "below_list": 0.32784210526315793,
+    "marked_down_below_base": 0.12973684210526318,
+    "spoiled_over_received": 0.10032909802279479,
+    "lost_over_demand": 0.039526603335687825,
+    "orders_per_sku_episode": 21.908,
+    "order_clips": 1525,
+    "empty_last_30_pays_at_true_rate": 9,
+    "empty_last_30_does_not_pay": 68,
+    "sku_episodes": 500,
+    "profit_per_episode": 19478.286452054796,
+    "profit_minus_a": {
+     "mean": 447.85195890410796,
+     "se": 73.59562628019438,
+     "min": 174.04890410958978,
+     "max": 889.8738356164358,
+     "seeds_above_0": 10
+    }
+   },
+   "c|no_markdowns|short": {
+    "estimate_over_true_at_1_a_day_or_more": 0.9167262628774608,
+    "below_list_at_1_a_day_or_more": 0.049060150375939846,
+    "below_list": 0.518421052631579,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.3214227613934788,
+    "lost_over_demand": 0.10658866612873193,
+    "orders_per_sku_episode": 40.24666666666667,
+    "order_clips": 451,
+    "empty_last_30_pays_at_true_rate": 0,
+    "empty_last_30_does_not_pay": 53,
+    "sku_episodes": 150,
+    "profit_per_episode": 455.1624657534238,
+    "profit_minus_a": {
+     "mean": 1.8826712328742843,
+     "se": 81.70094573964025,
+     "min": -462.375342465755,
+     "max": 258.8198630136957,
+     "seeds_above_0": 7
+    }
+   },
+   "c|no_markdowns|medium": {
+    "estimate_over_true_at_1_a_day_or_more": 0.978516675119471,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.2739035087719298,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.1145913105631286,
+    "lost_over_demand": 0.03195583550744483,
+    "orders_per_sku_episode": 15.486666666666666,
+    "order_clips": 550,
+    "empty_last_30_pays_at_true_rate": 8,
+    "empty_last_30_does_not_pay": 18,
+    "sku_episodes": 150,
+    "profit_per_episode": 6888.007986301369,
+    "profit_minus_a": {
+     "mean": -372.6632876712332,
+     "se": 70.39503835833848,
+     "min": -934.6460273972598,
+     "max": -187.63109589041142,
+     "seeds_above_0": 0
+    }
+   },
+   "c|no_markdowns|non_perishable": {
+    "estimate_over_true_at_1_a_day_or_more": 1.006022198372635,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.0019123094151089672,
+    "orders_per_sku_episode": 12.215,
+    "order_clips": 369,
+    "empty_last_30_pays_at_true_rate": 0,
+    "empty_last_30_does_not_pay": 0,
+    "sku_episodes": 200,
+    "profit_per_episode": 11323.166849315068,
+    "profit_minus_a": {
+     "mean": 6.683424657534306,
+     "se": 4.616625546430909,
+     "min": 0.0,
+     "max": 41.52465753424622,
+     "seeds_above_0": 2
+    }
+   },
+   "c|no_markdowns|all": {
+    "estimate_over_true_at_1_a_day_or_more": 0.971955106237703,
+    "below_list_at_1_a_day_or_more": 0.014309210526315789,
+    "below_list": 0.23769736842105263,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.1282923071536118,
+    "lost_over_demand": 0.03724525931231518,
+    "orders_per_sku_episode": 21.606,
+    "order_clips": 1370,
+    "empty_last_30_pays_at_true_rate": 8,
+    "empty_last_30_does_not_pay": 71,
+    "sku_episodes": 500,
+    "profit_per_episode": 18666.337301369862,
+    "profit_minus_a": {
+     "mean": -364.0971917808245,
+     "se": 129.14173634395482,
+     "min": -1397.0213698630141,
+     "max": 8.467671232876455,
+     "seeds_above_0": 1
+    }
+   },
+   "d|attempt_0|short": {
+    "estimate_over_true_at_1_a_day_or_more": 0.8270590160834023,
+    "below_list_at_1_a_day_or_more": 0.544924812030075,
+    "below_list": 0.7847368421052632,
+    "marked_down_below_base": 0.24197368421052634,
+    "spoiled_over_received": 0.13972280658334366,
+    "lost_over_demand": 0.19602517775964565,
+    "orders_per_sku_episode": 36.50666666666667,
+    "order_clips": 125,
+    "empty_last_30_pays_at_true_rate": 6,
+    "empty_last_30_does_not_pay": 57,
+    "sku_episodes": 150,
+    "profit_per_episode": 3473.036,
+    "profit_minus_a": {
+     "mean": 3019.7562054794507,
+     "se": 95.19917592966719,
+     "min": 2579.482602739725,
+     "max": 3422.7093150684927,
+     "seeds_above_0": 10
+    }
+   },
+   "d|attempt_0|medium": {
+    "estimate_over_true_at_1_a_day_or_more": 0.9767634629513459,
+    "below_list_at_1_a_day_or_more": 0.11560150375939848,
+    "below_list": 0.4029824561403509,
+    "marked_down_below_base": 0.07649122807017543,
+    "spoiled_over_received": 0.06936685288640596,
+    "lost_over_demand": 0.03869274745283903,
+    "orders_per_sku_episode": 15.18,
+    "order_clips": 466,
+    "empty_last_30_pays_at_true_rate": 14,
+    "empty_last_30_does_not_pay": 19,
+    "sku_episodes": 150,
+    "profit_per_episode": 7616.4128904109575,
+    "profit_minus_a": {
+     "mean": 355.7416164383558,
+     "se": 44.33376580298228,
+     "min": 109.74178082191884,
+     "max": 562.720684931508,
+     "seeds_above_0": 10
+    }
+   },
+   "d|attempt_0|non_perishable": {
+    "estimate_over_true_at_1_a_day_or_more": 1.006022198372635,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.0019123094151089672,
+    "orders_per_sku_episode": 12.215,
+    "order_clips": 369,
+    "empty_last_30_pays_at_true_rate": 0,
+    "empty_last_30_does_not_pay": 0,
+    "sku_episodes": 200,
+    "profit_per_episode": 11323.166849315068,
+    "profit_minus_a": {
+     "mean": 6.683424657534306,
+     "se": 4.616625546430909,
+     "min": 0.0,
+     "max": 41.52465753424622,
+     "seeds_above_0": 2
+    }
+   },
+   "d|attempt_0|all": {
+    "estimate_over_true_at_1_a_day_or_more": 0.9452908057070661,
+    "below_list_at_1_a_day_or_more": 0.19265350877192983,
+    "below_list": 0.35631578947368414,
+    "marked_down_below_base": 0.09553947368421052,
+    "spoiled_over_received": 0.059700856219135255,
+    "lost_over_demand": 0.07205744637000987,
+    "orders_per_sku_episode": 20.392,
+    "order_clips": 960,
+    "empty_last_30_pays_at_true_rate": 20,
+    "empty_last_30_does_not_pay": 76,
+    "sku_episodes": 500,
+    "profit_per_episode": 22412.61573972603,
+    "profit_minus_a": {
+     "mean": 3382.1812465753405,
+     "se": 118.38624935147962,
+     "min": 2689.2243835616428,
+     "max": 3903.110958904108,
+     "seeds_above_0": 10
+    }
+   },
+   "d|no_markdowns|short": {
+    "estimate_over_true_at_1_a_day_or_more": 0.896890910613584,
+    "below_list_at_1_a_day_or_more": 0.09765037593984963,
+    "below_list": 0.5730701754385965,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.3065345525990249,
+    "lost_over_demand": 0.15783349990304152,
+    "orders_per_sku_episode": 35.38,
+    "order_clips": 109,
+    "empty_last_30_pays_at_true_rate": 10,
+    "empty_last_30_does_not_pay": 57,
+    "sku_episodes": 150,
+    "profit_per_episode": 898.0049726027388,
+    "profit_minus_a": {
+     "mean": 444.72517808218936,
+     "se": 91.31248516468798,
+     "min": -133.94657534246699,
+     "max": 760.1131506849285,
+     "seeds_above_0": 9
+    }
+   },
+   "d|no_markdowns|medium": {
+    "estimate_over_true_at_1_a_day_or_more": 0.978516675119471,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.332280701754386,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.11246223951666581,
+    "lost_over_demand": 0.03781855687825003,
+    "orders_per_sku_episode": 14.973333333333333,
+    "order_clips": 462,
+    "empty_last_30_pays_at_true_rate": 13,
+    "empty_last_30_does_not_pay": 19,
+    "sku_episodes": 150,
+    "profit_per_episode": 6909.634958904108,
+    "profit_minus_a": {
+     "mean": -351.0363150684934,
+     "se": 73.00047789166818,
+     "min": -930.052191780821,
+     "max": -154.12191780822104,
+     "seeds_above_0": 0
+    }
+   },
+   "d|no_markdowns|non_perishable": {
+    "estimate_over_true_at_1_a_day_or_more": 1.006022198372635,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.0019123094151089672,
+    "orders_per_sku_episode": 12.215,
+    "order_clips": 369,
+    "empty_last_30_pays_at_true_rate": 0,
+    "empty_last_30_does_not_pay": 0,
+    "sku_episodes": 200,
+    "profit_per_episode": 11323.166849315068,
+    "profit_minus_a": {
+     "mean": 6.683424657534306,
+     "se": 4.616625546430909,
+     "min": 0.0,
+     "max": 41.52465753424622,
+     "seeds_above_0": 2
+    }
+   },
+   "d|no_markdowns|all": {
+    "estimate_over_true_at_1_a_day_or_more": 0.966169795160739,
+    "below_list_at_1_a_day_or_more": 0.02848135964912281,
+    "below_list": 0.27160526315789474,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.12088571205485481,
+    "lost_over_demand": 0.05314783186260556,
+    "orders_per_sku_episode": 19.992,
+    "order_clips": 940,
+    "empty_last_30_pays_at_true_rate": 23,
+    "empty_last_30_does_not_pay": 76,
+    "sku_episodes": 500,
+    "profit_per_episode": 19130.806780821917,
+    "profit_minus_a": {
+     "mean": 100.37228767122978,
+     "se": 144.77223642237658,
+     "min": -1063.9987671232884,
+     "max": 487.2646575342442,
+     "seeds_above_0": 8
+    }
+   },
+   "e|attempt_0|short": {
+    "estimate_over_true_at_1_a_day_or_more": 0.6159899375959986,
+    "below_list_at_1_a_day_or_more": 0.5088345864661653,
+    "below_list": 0.7707894736842105,
+    "marked_down_below_base": 0.09166666666666666,
+    "spoiled_over_received": 0.04943073332861891,
+    "lost_over_demand": 0.35117559993206027,
+    "orders_per_sku_episode": 43.446666666666665,
+    "order_clips": 2,
+    "empty_last_30_pays_at_true_rate": 12,
+    "empty_last_30_does_not_pay": 55,
+    "sku_episodes": 150,
+    "profit_per_episode": 4643.861356164384,
+    "profit_minus_a": {
+     "mean": 4190.581561643834,
+     "se": 107.26811298508954,
+     "min": 3485.4034246575343,
+     "max": 4502.450821917806,
+     "seeds_above_0": 10
+    }
+   },
+   "e|attempt_0|medium": {
+    "estimate_over_true_at_1_a_day_or_more": 0.8340720312898954,
+    "below_list_at_1_a_day_or_more": 0.0018796992481203006,
+    "below_list": 0.3516666666666667,
+    "marked_down_below_base": 0.009122807017543859,
+    "spoiled_over_received": 0.0046980290423613525,
+    "lost_over_demand": 0.11283680768299112,
+    "orders_per_sku_episode": 44.846666666666664,
+    "order_clips": 0,
+    "empty_last_30_pays_at_true_rate": 15,
+    "empty_last_30_does_not_pay": 20,
+    "sku_episodes": 150,
+    "profit_per_episode": 8324.21820547945,
+    "profit_minus_a": {
+     "mean": 1063.546931506849,
+     "se": 91.49776732530123,
+     "min": 733.2150684931503,
+     "max": 1409.0656164383581,
+     "seeds_above_0": 10
+    }
+   },
+   "e|attempt_0|non_perishable": {
+    "estimate_over_true_at_1_a_day_or_more": 1.0060443734235585,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.002007063485226979,
+    "orders_per_sku_episode": 12.23,
+    "order_clips": 369,
+    "empty_last_30_pays_at_true_rate": 0,
+    "empty_last_30_does_not_pay": 0,
+    "sku_episodes": 200,
+    "profit_per_episode": 11327.259726027396,
+    "profit_minus_a": {
+     "mean": 10.776301369862448,
+     "se": 7.017855922377859,
+     "min": -15.841095890411452,
+     "max": 52.381506849313155,
+     "seeds_above_0": 6
+    }
+   },
+   "e|attempt_0|all": {
+    "estimate_over_true_at_1_a_day_or_more": 0.842119896518202,
+    "below_list_at_1_a_day_or_more": 0.14895833333333333,
+    "below_list": 0.33673684210526317,
+    "marked_down_below_base": 0.03023684210526316,
+    "spoiled_over_received": 0.012846071419671558,
+    "lost_over_demand": 0.138066297725691,
+    "orders_per_sku_episode": 31.38,
+    "order_clips": 371,
+    "empty_last_30_pays_at_true_rate": 27,
+    "empty_last_30_does_not_pay": 75,
+    "sku_episodes": 500,
+    "profit_per_episode": 24295.33928767123,
+    "profit_minus_a": {
+     "mean": 5264.904794520547,
+     "se": 144.88095801759547,
+     "min": 4591.694931506849,
+     "max": 5920.477945205472,
+     "seeds_above_0": 10
+    }
+   },
+   "e|no_markdowns|short": {
+    "estimate_over_true_at_1_a_day_or_more": 0.7068820927558167,
+    "below_list_at_1_a_day_or_more": 0.23656015037593991,
+    "below_list": 0.6431140350877192,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.12044896527534199,
+    "lost_over_demand": 0.28081321473951715,
+    "orders_per_sku_episode": 43.98,
+    "order_clips": 2,
+    "empty_last_30_pays_at_true_rate": 12,
+    "empty_last_30_does_not_pay": 56,
+    "sku_episodes": 150,
+    "profit_per_episode": 4611.6041643835615,
+    "profit_minus_a": {
+     "mean": 4158.324369863012,
+     "se": 81.23880154152108,
+     "min": 3585.71301369863,
+     "max": 4399.189041095889,
+     "seeds_above_0": 10
+    }
+   },
+   "e|no_markdowns|medium": {
+    "estimate_over_true_at_1_a_day_or_more": 0.8347382408110575,
+    "below_list_at_1_a_day_or_more": 0.0008458646616541353,
+    "below_list": 0.3439035087719299,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.006936306337693599,
+    "lost_over_demand": 0.11213616534363155,
+    "orders_per_sku_episode": 44.92,
+    "order_clips": 0,
+    "empty_last_30_pays_at_true_rate": 15,
+    "empty_last_30_does_not_pay": 20,
+    "sku_episodes": 150,
+    "profit_per_episode": 8300.578438356164,
+    "profit_minus_a": {
+     "mean": 1039.9071643835614,
+     "se": 96.08206105421894,
+     "min": 651.9658904109601,
+     "max": 1426.7331506849332,
+     "seeds_above_0": 10
+    }
+   },
+   "e|no_markdowns|non_perishable": {
+    "estimate_over_true_at_1_a_day_or_more": 1.005589409002289,
+    "below_list_at_1_a_day_or_more": 0.0,
+    "below_list": 0.0,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.0,
+    "lost_over_demand": 0.00197260745972952,
+    "orders_per_sku_episode": 12.205,
+    "order_clips": 362,
+    "empty_last_30_pays_at_true_rate": 0,
+    "empty_last_30_does_not_pay": 0,
+    "sku_episodes": 200,
+    "profit_per_episode": 11328.069520547946,
+    "profit_minus_a": {
+     "mean": 11.586095890410252,
+     "se": 7.395758131524027,
+     "min": -20.13630136986467,
+     "max": 56.66986301369434,
+     "seeds_above_0": 7
+    }
+   },
+   "e|no_markdowns|all": {
+    "estimate_over_true_at_1_a_day_or_more": 0.8686348510412921,
+    "below_list_at_1_a_day_or_more": 0.06924342105263158,
+    "below_list": 0.29610526315789476,
+    "marked_down_below_base": 0.0,
+    "spoiled_over_received": 0.030305544263682295,
+    "lost_over_demand": 0.10779946799550265,
+    "orders_per_sku_episode": 31.552,
+    "order_clips": 364,
+    "empty_last_30_pays_at_true_rate": 27,
+    "empty_last_30_does_not_pay": 76,
+    "sku_episodes": 500,
+    "profit_per_episode": 24240.252123287668,
+    "profit_minus_a": {
+     "mean": 5209.817630136983,
+     "se": 133.39289211726356,
+     "min": 4614.386438356163,
+     "max": 5814.503561643825,
+     "seeds_above_0": 10
+    }
+   }
+  },
+  "dropped_although_it_pays_at_true_rate": {
+   "c|short": {
+    "skus_that_pay_at_true_rate": 9,
+    "sku_episodes": 90,
+    "share_of_sku_days_dropped": 0.005925925925925926,
+    "sku_episodes_ever_dropped": 8,
+    "spells": 16,
+    "spells_open_at_the_end": 0,
+    "median_days_of_a_closed_spell": 2.0,
+    "longest_spell_days": 37,
+    "days_on_second_look": 8,
+    "by_sku": {
+     "20": {
+      "mean": 0.5129085093300529,
+      "x": 0.6411356366625662,
+      "share_of_days_dropped": 0.05
+     },
+     "23": {
+      "mean": 0.7272778974247632,
+      "x": 0.9090973717809541,
+      "share_of_days_dropped": 0.0033333333333333335
+     }
+    }
+   },
+   "c|medium": {
+    "skus_that_pay_at_true_rate": 13,
+    "sku_episodes": 130,
+    "share_of_sku_days_dropped": 0.072008547008547,
+    "sku_episodes_ever_dropped": 25,
+    "spells": 66,
+    "spells_open_at_the_end": 11,
+    "median_days_of_a_closed_spell": 2.0,
+    "longest_spell_days": 180,
+    "days_on_second_look": 0,
+    "by_sku": {
+     "7": {
+      "mean": 0.11293913815718663,
+      "x": 0.5646956907859332,
+      "share_of_days_dropped": 0.6072222222222222
+     },
+     "11": {
+      "mean": 0.17991130314285533,
+      "x": 0.8545786899285628,
+      "share_of_days_dropped": 0.10555555555555556
+     },
+     "14": {
+      "mean": 0.2551049785537617,
+      "x": 1.1479724034919276,
+      "share_of_days_dropped": 0.12333333333333334
+     },
+     "17": {
+      "mean": 0.36172574455336326,
+      "x": 1.5373344143517937,
+      "share_of_days_dropped": 0.1
+     }
+    }
+   },
+   "d|short": {
+    "skus_that_pay_at_true_rate": 9,
+    "sku_episodes": 90,
+    "share_of_sku_days_dropped": 0.10685185185185185,
+    "sku_episodes_ever_dropped": 19,
+    "spells": 68,
+    "spells_open_at_the_end": 13,
+    "median_days_of_a_closed_spell": 3.0,
+    "longest_spell_days": 180,
+    "days_on_second_look": 183,
+    "by_sku": {
+     "20": {
+      "mean": 0.5129085093300529,
+      "x": 0.6411356366625662,
+      "share_of_days_dropped": 0.7322222222222222
+     },
+     "23": {
+      "mean": 0.7272778974247632,
+      "x": 0.9090973717809541,
+      "share_of_days_dropped": 0.22833333333333333
+     },
+     "30": {
+      "mean": 1.6427627787184707,
+      "x": 1.6427627787184707,
+      "share_of_days_dropped": 0.0011111111111111111
+     }
+    }
+   },
+   "d|medium": {
+    "skus_that_pay_at_true_rate": 13,
+    "sku_episodes": 130,
+    "share_of_sku_days_dropped": 0.11833333333333333,
+    "sku_episodes_ever_dropped": 32,
+    "spells": 107,
+    "spells_open_at_the_end": 21,
+    "median_days_of_a_closed_spell": 3.0,
+    "longest_spell_days": 180,
+    "days_on_second_look": 32,
+    "by_sku": {
+     "7": {
+      "mean": 0.11293913815718663,
+      "x": 0.5646956907859332,
+      "share_of_days_dropped": 0.8761111111111111
+     },
+     "11": {
+      "mean": 0.17991130314285533,
+      "x": 0.8545786899285628,
+      "share_of_days_dropped": 0.40555555555555556
+     },
+     "14": {
+      "mean": 0.2551049785537617,
+      "x": 1.1479724034919276,
+      "share_of_days_dropped": 0.15
+     },
+     "17": {
+      "mean": 0.36172574455336326,
+      "x": 1.5373344143517937,
+      "share_of_days_dropped": 0.10666666666666667
+     }
+    }
+   },
+   "e|short": {
+    "skus_that_pay_at_true_rate": 9,
+    "sku_episodes": 90,
+    "share_of_sku_days_dropped": 0.19290123456790123,
+    "sku_episodes_ever_dropped": 31,
+    "spells": 92,
+    "spells_open_at_the_end": 26,
+    "median_days_of_a_closed_spell": 3.0,
+    "longest_spell_days": 180,
+    "days_on_second_look": 391,
+    "by_sku": {
+     "20": {
+      "mean": 0.5129085093300529,
+      "x": 0.6411356366625662,
+      "share_of_days_dropped": 0.8855555555555555
+     },
+     "23": {
+      "mean": 0.7272778974247632,
+      "x": 0.9090973717809541,
+      "share_of_days_dropped": 0.55
+     },
+     "26": {
+      "mean": 1.0312426689380967,
+      "x": 1.2890533361726209,
+      "share_of_days_dropped": 0.17444444444444446
+     },
+     "30": {
+      "mean": 1.6427627787184707,
+      "x": 1.6427627787184707,
+      "share_of_days_dropped": 0.06833333333333333
+     },
+     "33": {
+      "mean": 2.329353165215711,
+      "x": 2.329353165215711,
+      "share_of_days_dropped": 0.057777777777777775
+     }
+    }
+   },
+   "e|medium": {
+    "skus_that_pay_at_true_rate": 13,
+    "sku_episodes": 130,
+    "share_of_sku_days_dropped": 0.130982905982906,
+    "sku_episodes_ever_dropped": 34,
+    "spells": 98,
+    "spells_open_at_the_end": 23,
+    "median_days_of_a_closed_spell": 3.0,
+    "longest_spell_days": 180,
+    "days_on_second_look": 57,
+    "by_sku": {
+     "7": {
+      "mean": 0.11293913815718663,
+      "x": 0.5646956907859332,
+      "share_of_days_dropped": 0.9
+     },
+     "11": {
+      "mean": 0.17991130314285533,
+      "x": 0.8545786899285628,
+      "share_of_days_dropped": 0.48277777777777775
+     },
+     "14": {
+      "mean": 0.2551049785537617,
+      "x": 1.1479724034919276,
+      "share_of_days_dropped": 0.19444444444444445
+     },
+     "17": {
+      "mean": 0.36172574455336326,
+      "x": 1.5373344143517937,
+      "share_of_days_dropped": 0.12555555555555556
+     }
+    }
+   }
+  },
+  "weekday_factor_rms_error_true_value_1": {
+   "d is per SKU, e pooled over make_world's 2 departments of 25 SKUs (i mod 2)": {
+    "0.05 to 0.25 a day": {
+     "d": 1.8079751551102912,
+     "e": 0.1435305635922192
+    },
+    "0.25 to 1 a day": {
+     "d": 0.9506702687731917,
+     "e": 0.1435305635922192
+    },
+    "1 to 5 a day": {
+     "d": 0.462128449285385,
+     "e": 0.1435305635922192
+    },
+    "5 to 15.01 a day": {
+     "d": 0.37828132225829025,
+     "e": 0.1435305635922192
+    }
+   }
+  },
+  "declined_at_the_true_rate": {
+   "short": {
+    "skus": 15,
+    "does_not_pay_at_true_rate": 6
+   },
+   "medium": {
+    "skus": 15,
+    "does_not_pay_at_true_rate": 2
+   }
+  }
+ },
+ "configuration": "weak.py of R-20261225-015733-393a61; means log-spaced 0.05 to 15, dispersion 2, margins 0.35 and 0.25, all assumed",
+ "old_class": "5f18a9f",
+ "sha256": {
+  "experiments/arms/heuristic.py": "e0a6ce2ad96e8105ee76ef5eebe8a02a55a82c4c37a2ee79667161e320f35bfd",
+  "experiments/arms/basestock.py": "2e6a908102b033418a8099ae776e9dbf86cf02a797858ec774f1fc003db49b1c",
+  "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a6d9a4c787b7284b6/experiments/tests/compare_t31.py": "4911f35cf455e232058fc49f55f0783fb646882f56b8e20e49c52445300e36e8"
+ },
+ "days_averaged": "28 to 179 for estimates, prices and weekday factors; all days otherwise",
+ "worktree_commit": "a07cf17e25267c58b24618a4225b3b16ea571430",
+ "worktree_status": [
+  "?? docs/review_responses/T3.1-4.10-amendment.md"
+ ]
+}
