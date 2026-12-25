@@ -17,10 +17,15 @@ TERMS = ("cogs", "spoilage_cost", "disposal_cost", "holding_cost", "order_cost",
          "terminal_adjustment")
 
 
-def fast_seller(t=40, mean=20.0, shelf=8, pack=24, lead=1, **store):
-    """One perishable that sells fast for its pack and shelf life: the kind the work budget restricts."""
+WEEK = np.log([0.7, 0.8, 0.9, 1.0, 1.3, 1.5, 0.9])  # a strong weekly pattern of mean demand
+
+
+def fast_seller(t=40, mean=20.0, shelf=8, pack=24, lead=1, week=None, **store):
+    """One perishable that sells fast for its pack and shelf life: the kind the work budget restricts.
+    `week` (7 log factors) gives its mean demand a weekly pattern."""
+    week = np.zeros(7) if week is None else week
     sku = {"case_pack": [pack], "shelf_life": [shelf], "lead_time": [lead], "price_range": [[3, 6]],
-           "log_base": [[float(np.log(mean))]] * (28 + t), "dispersion": [3.0]}
+           "log_base": [[float(np.log(mean) + week[d % 7])] for d in range(28 + t)], "dispersion": [3.0]}
     w = K.make_world(n=1, t=t, w=28, h=28, f=14, sku=sku, d_cap=21, n_min=2, j_init=3, q_max=64)
     w["calendar"] = {"events": [[0, 0]] * (t + 14), "snap": [0] * (t + 14)}
     w.update(store)
@@ -145,3 +150,127 @@ def test_at_a_long_lead_time_the_choice_is_no_worse_than_a_plain_base_stock_rule
     u = np.random.default_rng(13).random((300, world["T"]))
     d = refdp.simulate(sku, refdp._actor(best), u)[0] - refdp.simulate(sku, rule(level), u)[0]
     assert d.mean() >= -4 * d.std(ddof=1) / np.sqrt(len(d)), (best.method, d.mean())
+
+
+@pytest.mark.parametrize("lead", [3, 5])
+def test_with_a_weekly_pattern_at_a_long_lead_time_the_choice_is_no_worse_than_a_weekday_aware_rule(lead):
+    """prof-or T3.3 r1 blocking: at L > 1 an age-blind plan must order for the day its order lands. With
+    demand that moves through the week, the plan choose() picks must earn at least an order-up-to rule
+    on the inventory position that follows the week: up to the mean demand at list over days
+    t .. t+L-1+extra, extra tuned on separate paths. The rule is written here, apart from refdp."""
+    world = fast_seller(t=63, mean=20.0, shelf=8, pack=24, lead=lead, week=WEEK)
+    sku = sku_of(world, 0)
+    best = refdp.choose(sku, (0, 0), budget=20_000)
+    m = np.array([sku.mean(t, 5) for t in range(sku.T)])
+
+    def rule(extra):
+        def act(t, X):
+            ip = X[:, :sku.S + sku.L - 1].sum(axis=1)                    # S age columns, L - 1 pipeline
+            q = np.ceil(np.maximum(0, m[t:t + sku.L + extra].sum() - ip) / sku.pack).astype(np.int64)
+            return np.full(len(X), 5), q, 0
+        return act
+
+    tune = np.random.default_rng(22).random((200, world["T"]))
+    extra = max(range(6), key=lambda e: refdp.simulate(sku, rule(e), tune)[0].mean())
+    u = np.random.default_rng(23).random((300, world["T"]))
+    d = refdp.simulate(sku, refdp._actor(best), u)[0] - refdp.simulate(sku, rule(extra), u)[0]
+    assert d.mean() >= -4 * d.std(ddof=1) / np.sqrt(len(d)), (best.method, extra, d.mean())
+
+
+def test_at_a_long_lead_time_the_age_blind_branch_follows_the_week():
+    """prof-or T3.3 r1 blocking, on the branch itself: choose() can hide a weak age-blind plan behind a
+    base-stock rule, so this plays the age-blind candidates alone. With a weekly pattern at L = 4, the
+    best of them must earn at least the weekday-aware order-up-to rule. An age-blind plan read on day t
+    instead of the day its order lands (t + L - 1) orders for the wrong day of the week and fails this
+    by a wide margin (scratch: z about -20 on 92dc11e's reading, +12 on the corrected one)."""
+    world = fast_seller(t=63, mean=20.0, shelf=8, pack=24, lead=4, week=WEEK)
+    sku = sku_of(world, 0)
+    m = np.array([sku.mean(t, 5) for t in range(sku.T)])
+
+    def rule(extra):
+        def act(t, X):
+            ip = X[:, :sku.S + sku.L - 1].sum(axis=1)
+            q = np.ceil(np.maximum(0, m[t:t + sku.L + extra].sum() - ip) / sku.pack).astype(np.int64)
+            return np.full(len(X), 5), q, 0
+        return act
+
+    def blind(d):
+        return refdp.Choice(sku, refdp.age_blind(sku, d), True, f"age-blind-{d}", 0.0, 0.0)
+
+    tune = np.random.default_rng(32).random((200, world["T"]))
+    extra = max(range(6), key=lambda e: refdp.simulate(sku, rule(e), tune)[0].mean())
+    d = max(refdp.CANDIDATE_DAYS, key=lambda d: refdp.simulate(sku, refdp._actor(blind(d)), tune)[0].mean())
+    u = np.random.default_rng(33).random((300, world["T"]))
+    got, missed = refdp.simulate(sku, refdp._actor(blind(d)), u)
+    diff = got - refdp.simulate(sku, rule(extra), u)[0]
+    assert missed == 0
+    assert diff.mean() >= -4 * diff.std(ddof=1) / np.sqrt(len(diff)), (d, extra, diff.mean())
+
+
+def test_an_age_blind_plan_knows_every_state_and_orders_nothing_that_lands_after_the_horizon():
+    """prof-rl T3.3 r1 (replans): the projected stock is clipped to the twin's states, so no state is
+    unknown; an order whose arrival day t + L is past day T - 1 is never placed."""
+    world = fast_seller(t=30, mean=10.0, shelf=8, pack=12, lead=4, week=WEEK)
+    sku = sku_of(world, 0)
+    c = refdp.Choice(sku, refdp.age_blind(sku, 10), True, "age-blind-10", 0.0, 0.0)
+    rng = np.random.default_rng(5)
+    for t in range(sku.T):
+        for _ in range(20):
+            oh = tuple(int(x) for x in rng.integers(0, 40, sku.S))
+            pipe = tuple(int(x) * sku.pack for x in rng.integers(0, 5, sku.L - 1))
+            a = c.act(t, oh, pipe, 5)
+            assert a is not None
+            if t + sku.L > sku.T - 1:
+                assert a[1] == 0
+
+
+def _plan_act(p):
+    """An exact Plan as a function of (t, state rows), by look-up row by row (small state spaces only)."""
+    def act(t, X):
+        idx = np.array([p.keys[row.tobytes()] for row in X])
+        return p.price[t - p.sku.t0, idx].astype(np.int64), p.order[t - p.sku.t0, idx].astype(np.int64)
+    return act
+
+
+@pytest.mark.parametrize("kw", [{"mean": 3.0, "pack": 4, "shelf": 3, "lead": 1, "d_cap": 6},
+                                {"mean": 2.0, "pack": 4, "shelf": 3, "lead": 2, "d_cap": 5},
+                                {"mean": 3.0, "pack": 6, "shelf": 0, "lead": 3, "d_cap": 6, "pricing_regime": "constrained",
+                                     "start_date": "2013-03-01"}])
+def test_evaluate_gives_the_optimal_plan_its_own_value(kw):
+    """refdp.evaluate plays a fixed policy on the full MDP; playing the exact DP's own policy must give
+    the DP's value, to rounding."""
+    world = fast_seller(t=30, week=WEEK, **kw)
+    sku = sku_of(world, 0)
+    p = refdp.solve(sku, line=False)
+    assert refdp.evaluate(sku, _plan_act(p)) == pytest.approx(p.value0, rel=1e-10, abs=1e-9)
+
+
+@pytest.mark.parametrize("kw", [{"mean": 6.0, "pack": 8, "shelf": 8, "lead": 1}, {"mean": 6.0, "pack": 8, "shelf": 5, "lead": 3},
+                                {"mean": 8.0, "pack": 12, "shelf": 0, "lead": 4, "pricing_regime": "constrained",
+                                     "start_date": "2013-03-01"}])
+def test_the_vectorised_actions_are_choice_act_state_by_state(kw):
+    world = fast_seller(t=40, week=WEEK, **kw)
+    sku = sku_of(world, 0)
+    rng = np.random.default_rng(9)
+    na = max(sku.S, 1)
+    choices = [refdp.Choice(sku, refdp.age_blind(sku, d), True, f"age-blind-{d}", 0.0, 0.0) for d in (3, 10)]
+    if sku.L > 1:
+        choices.append(refdp.Choice(sku, None, False, "base-stock-4", 0.0, 0.0, 70.0))
+    for c in choices:
+        act = refdp.actions(c)
+        for t in (0, 7, sku.T - sku.L, sku.T - 1):
+            X = np.hstack([rng.integers(0, 30, (60, na)), rng.integers(0, 4, (60, sku.L - 1)) * sku.pack,
+                           *([rng.choice(list(sku.allowed), (60, 1))] if sku.hold else [])]).astype(np.int64)
+            j, q = act(t, X)
+            for r, row in enumerate(X.tolist()):
+                want = c.act(t, row[:na], row[na:na + sku.L - 1], row[-1] if sku.hold else None)
+                assert (int(j[r]), int(q[r])) == want, (c.method, t, row)
+
+
+def test_evaluate_of_an_age_blind_plan_is_its_simulated_mean():
+    world = fast_seller(t=40, mean=4.0, pack=4, shelf=4, lead=2, week=WEEK, d_cap=6)
+    sku = sku_of(world, 0)
+    c = refdp.Choice(sku, refdp.age_blind(sku, 4), True, "age-blind-4", 0.0, 0.0)
+    exact = refdp.evaluate(sku, refdp.actions(c))
+    v, missed = refdp.simulate(sku, refdp._actor(c), np.random.default_rng(3).random((3000, world["T"])))
+    assert missed == 0 and abs(v.mean() - exact) <= 4 * v.std(ddof=1) / np.sqrt(len(v))
