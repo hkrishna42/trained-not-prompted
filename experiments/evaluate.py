@@ -50,14 +50,19 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   files only: code built at run time (exec of a string, a module outside experiments/) is beyond it, as
   14.5 says Python cannot be made airtight.
 
-The run's record (D-0274, D-0277). Before any episode the runner reads what the harness filed the run as (./h run show,
-by the name of the run's folder). It refuses a run of any arm whose run ID, kind, declared worlds, campaign, mock flag
-or, outside a mock run, arm is not what it is about to play, and for llm-A, llm-B and llm-C whose configuration's hash is
-not. So a command that sets HARNESS_RUN_ID, _RUN_KIND, _WORLDS, _MOCK or (for those three) _CONFIG to something else ends
-the run. HARNESS_SEED and HARNESS_INPUTS are not compared; the seeds played are --seeds. The runner cannot see that a
-command has moved HARNESS_HOME or HARNESS_RUN_DIR; the ledger's cmd shows it.
-A run without a record plays only as a test: in a folder that is not in results/, with worlds undeclared, train or dev,
-and with no live model. A --remote run has no record while it runs, so it is refused.
+The run's record (D-0281). Before any episode the runner reads what the harness filed the run as (./h run show, by the
+name of the run's folder, which must lie directly in a results/ folder with no other results/ above it). It refuses a run
+of any arm that has ended, or whose run ID, kind, declared worlds, campaign, mock flag or, outside a mock run, arm is not
+what it is about to play, and for llm-A, llm-B and llm-C whose configuration's hash is not. So a command that sets
+HARNESS_RUN_ID, _RUN_KIND, _WORLDS, _MOCK or (for those three) _CONFIG to something else ends the run. HARNESS_SEED and
+HARNESS_INPUTS are not compared; the seeds played are --seeds.
+A run without a record plays only as a test: in a folder with no results/ anywhere above it, with worlds undeclared, train
+or dev, and with no live model. A --remote run has no record while it runs, so it is refused. So is a folder inside a
+run's own, whose files the harness would record as that run's.
+The episode's process can be started without the runner. When test or shift worlds are declared, it makes the same
+comparison itself, the configuration's hash aside, by HARNESS_RUN_ID.
+Neither sees that HARNESS_HOME points to another ledger, or HARNESS_RUN_DIR to a folder outside results/. The ledger's cmd
+shows it when a command did it; a plain shell leaves no cmd.
 An official run of any arm is refused unless storegym is file for file src/storegym, both as the runner imports it and as
 the episode's process does.
 
@@ -298,11 +303,14 @@ def stale_files():
     return sorted(f for f in installed.keys() | source.keys() if installed.get(f) != source.get(f))
 
 
-def ledger_record(run_dir):
-    """What the harness recorded of the run whose folder this is, before it started the command; {} if nothing (D-0274).
-    It goes by the folder, because what lands there is what the harness files under that run."""
-    out = subprocess.run([ROOT / "h", "run", "show", run_dir.resolve().name], check=False, capture_output=True, text=True)
+def ledger_record(run_id):
+    """What the harness has recorded of this run; {} if nothing (D-0274)."""
+    out = subprocess.run([ROOT / "h", "run", "show", run_id], check=False, capture_output=True, text=True)
     return json.loads(out.stdout) if out.returncode == 0 else {}
+
+
+def differences(filed, played):
+    return [f"the ledger has {k} {filed.get(k)}, not {v}" for k, v in played.items() if filed.get(k) != v]
 
 
 def official_faults(arm, episodes, config, prompt, run_dir):
@@ -413,7 +421,13 @@ def main(argv=None, **double):
     kind, run_id = os.environ.get("HARNESS_RUN_KIND") or None, os.environ.get("HARNESS_RUN_ID") or None
     if kind == "official" and (stale := stale_files()):          # in the episode's process too: its path can differ
         p.error(f"an official run is refused: the installed storegym differs from src/storegym in {', '.join(stale)}")
+    mock = os.environ.get("HARNESS_MOCK") == "1"
+    played = {"run_id": run_id, "kind": kind, "worlds": os.environ.get("HARNESS_WORLDS") or None, "campaign": a.campaign,
+              "mock": mock, "ended": None, **({} if mock else {"arm": a.arm})}  # a mock run may carry any label, such as smoke
+    sealed = played["worlds"] not in (None, "train", "dev")
     if a.episode:
+        if sealed and (faults := differences(ledger_record(run_id or ""), played)):  # started without the runner (D-0281)
+            p.error(f"this episode of {a.arm} is refused: " + "; ".join(faults))
         world = json.loads(a.world[0].read_text())
         config = json.loads(sys.stdin.readline()) if a.arm in MODEL_ARMS else None
         print(json.dumps(play(a.arm, world, a.seeds[0], kind=kind, run_id=run_id, campaign=a.campaign, config=config),
@@ -422,11 +436,10 @@ def main(argv=None, **double):
     if not os.environ.get("HARNESS_RUN_DIR"):
         sys.exit("HARNESS_RUN_DIR is unset: run under ./h run exec (lab-runs)")
     run_dir = Path(os.environ["HARNESS_RUN_DIR"])
-    filed, mock = ledger_record(run_dir), os.environ.get("HARNESS_MOCK") == "1"
-    played = {"run_id": run_id, "kind": kind, "worlds": os.environ.get("HARNESS_WORLDS") or None, "campaign": a.campaign,
-              "mock": mock, **({} if mock else {"arm": a.arm})}  # a mock run may carry any label, such as smoke
-    test = (not filed and run_dir.resolve().parent.name != "results" and played["worlds"] in (None, "train", "dev")
-            and (mock or a.arm not in MODEL_ARMS))               # all that plays without a record (D-0277)
+    parts = [part.lower() for part in run_dir.resolve().parts]   # lower: on a Mac, RESULTS opens results
+    own = parts.count("results") == 1 and parts[-2] == "results"  # a run's own folder, not one inside it: what lands
+    filed = ledger_record(run_dir.resolve().name) if own else {}  # there is what the harness files under that run
+    test = "results" not in parts and not sealed and (mock or a.arm not in MODEL_ARMS)  # all that plays without a record
     client, config, faults = None, None, []
     if a.arm in MODEL_ARMS:
         from experiments.llm_client import Client, merge_result
@@ -441,7 +454,7 @@ def main(argv=None, **double):
         if filed.get("kind") == "official":
             faults = official_faults(a.arm, len(a.world) * len(a.seeds), path, config["prompt"], run_dir)
     if not test:
-        faults = [f"the ledger has {k} {filed.get(k)}, not {v}" for k, v in played.items() if filed.get(k) != v] + faults
+        faults = differences(filed, played) + faults
     if faults:
         p.error(f"this run of {a.arm} is refused: " + "; ".join(faults))
     if a.arm in MODEL_ARMS:
