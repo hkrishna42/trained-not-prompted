@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T14:29:48Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 38/98 done. Ledger: 2473 events.
+== LAB BRIEF 2026-12-25T14:33:35Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/98 done. Ledger: 2476 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,16 +17,16 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T14:29:47Z by lead):
-  T1.11: prof-stats confirmed the final text at a352a2b (event 2465). integrity-auditor confirmed B3 and D4, and C4 and C5 with one wording each (Z1, Z2; event 2469), and gave three optional ones for 10.8 (Z3 to Z5). protocol-author (ac8e6a08c2cd4e837) is putting all five in. The auditor's stray no-op run R-20261225-142717-e82da0 is committed; it backs nothing. A plain git clone of this checkout fails because of the stray iCloud copies in .git (noted for Q-027). T3.3's author (a2c08ccf11af5b1d1) is on the scratch runs of D-0288's pass.
-  NEXT: On protocol-author's report: run the script, check that the diff against a352a2b shows only Z1 to Z5, merge the documents, and ask prof-stats to confirm Z1 to Z5 (they asked to see any change to C4 or C5). If Z5 leaves the other fields unclear, ask integrity-auditor. Then T1.11 waits for G1, with B2 (after T3.3) and D5 (last) still to be drafted and reviewed. On T3.3's report: trial merge, full te
-  RISKS: Nothing of the amendment may enter the documents before Hari signs G1. T2.3e is listed as ready but must not be dispatched before Hari approves D3 (D-0291). T0.9 waits for Hari's choice; Q-027, Q-035 and Q-036 are open.
+Last handover (2026-12-25T14:33:33Z by lead):
+  T1.11: the draft of the first amendment is on main at 665d20e (documents only), with integrity-auditor's Z1 to Z5 and stop 8 (events 2469, 2474). The lead's check: the script finds all 132 old texts once; since a352a2b the amended protocol differs only at those places and one changelog row; env_spec's amended text has not moved. prof-stats is asked to confirm these last wordings by note. T3.3's author (a2c08ccf11af5b1d1) is on the scratch runs of D-0288's pass.
+  NEXT: On prof-stats' confirmation: protocol-author (ac8e6a08c2cd4e837) updates the draft's status line when B2 is drafted, not before; T1.11 waits for G1, with B2 (after T3.3) and D5 (last) still to be drafted and reviewed. On T3.3's report: trial merge, full tests, merge, cited runs, round 2.
+  RISKS: Nothing of the amendment may enter the documents before Hari signs G1. T2.3e is listed as ready but must not be dispatched before Hari approves D3 (D-0291). T4.6's fallbacks.jsonl part must be merged before T4.4 freezes evaluate.py. T0.9 waits for Hari's choice; Q-027, Q-035 and Q-036 are open.
 Reviews not yet passed:
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
