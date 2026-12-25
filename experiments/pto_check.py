@@ -4,6 +4,7 @@
     python -m experiments.pto_check --sections forecast         questions 2 and 3
     python -m experiments.pto_check --sections replay           question 4
     python -m experiments.pto_check --sections full             questions 5 and 6, and minor finding m4
+    python -m experiments.pto_check --sections new              his 20 new cases for the final arm (ledger event 2385)
 
 Run from the repository root under ./h run exec: it writes only in $HARNESS_RUN_DIR (result.json, rows.jsonl, and a
 copy of this script and of every version of the arm it played). Development on small configurations and constructed
@@ -17,11 +18,15 @@ import hashlib
 import importlib.util
 import itertools
 import json
+import multiprocessing
 import os
+import resource
 import shutil
+import signal
 import subprocess
 import sys
 import time
+import traceback
 from dataclasses import replace
 from pathlib import Path
 
@@ -50,16 +55,24 @@ def load(name, folder):
 
 
 def told(pto, level, beta, k, effects):
-    """The arm's Forecast with the truth for an estimate: one department, no trend, dispersions on the arm's grid."""
+    """The arm's Forecast with the truth for an estimate: one department, no trend. Dispersions that are not all on the
+    arm's grid get a demand table of their own, made by the arm's own function; its sampler and PARAMS are untouched."""
     n, grid = len(level), np.array(pto.PARAMS["k_grid"])
     theta = np.r_[level, np.zeros(n), beta, effects]
     weights = (np.asarray(k)[:, None] == grid).astype(float)
-    assert (weights.sum(axis=1) == 1).all()
+    if exact := not weights.any(axis=1).all():
+        weights = np.eye(n)
 
     class Told(pto.Forecast):
         def update(self, obs):
             self.members, self.weights = {0: np.arange(n)}, weights
             self.theta, self.precision = {0: theta}, {0: 1e12 * np.eye(len(theta))}
+
+        def scenarios(self, obs, days):
+            demand = super().scenarios(obs, days)
+            if exact:                                               # demand() reads the table when it is called
+                self.table = pto.quantiles(pto.PARAMS["scenarios"], tuple(k))
+            return demand
     return Told
 
 
@@ -102,19 +115,29 @@ def exact_sku(case, days=PLAN_TO):
                         q_max=64, L=L, S=S, on_hand=(0,) * max(S, 1), pipeline=(0,) * (L - 1))
 
 
+def case_env(case):
+    """The simulator on a case's SKU, for the spaces and the first observation an arm is given."""
+    S, pack, mean, k, margin, L, _cap, _weekly = case
+    return K.env_for(K.make_world(
+        n=1, t=10, w=28, h=28, f=14, n_dept=1, season_k=0, d_cap=21, q_max=64,
+        calendar={"events": [[0]] * 24, "snap": [0] * 24},
+        sku={"dept": [0], "list_price": [4.0], "unit_cost": [round(4 * (1 - margin), 2)], "elasticity": [-1 / margin],
+             "case_pack": [pack], "lead_time": [L], "shelf_life": [S], "price_range": [[0, 7]], "dispersion": [float(k)],
+             "log_base": [[np.log(mean)]] * 38}))
+
+
+class ArmError(Exception):
+    """Raised for an error inside the arm, so that it is told from one in this script."""
+
+
 class Player:
     """The arm on a case, for refdp.simulate: path m is played by the arm of episode seed m % nets. The forecast is told
     the truth, so its action depends only on the state and the day (the weekday, if its draws never change), and each
     pair is planned once."""
 
     def __init__(self, pto, case, nets=NETS):
-        S, pack, mean, k, margin, L, cap, weekly = case
-        world = K.make_world(n=1, t=10, w=28, h=28, f=14, n_dept=1, season_k=0, d_cap=21, q_max=64,
-                             calendar={"events": [[0]] * 24, "snap": [0] * 24},
-                             sku={"dept": [0], "list_price": [4.0], "unit_cost": [round(4 * (1 - margin), 2)],
-                                  "elasticity": [-1 / margin], "case_pack": [pack], "lead_time": [L], "shelf_life": [S],
-                                  "price_range": [[0, 7]], "dispersion": [float(k)], "log_base": [[np.log(mean)]] * 38})
-        env = K.env_for(world)
+        S, _pack, mean, k, margin, _L, cap, weekly = case
+        env = case_env(case)
         self.obs, _ = env.reset(seed=0)
         self.obs = {**self.obs, "capacity": np.array([float(cap)]), "spoiled_hist": 0 * self.obs["spoiled_hist"]}
         self.na, self.nets, self.known = max(S, 1), nets, {}
@@ -123,9 +146,13 @@ class Player:
         class Day(told(pto, [np.log(mean)], [-1 / margin], [k], np.r_[WEEKDAY * weekly, 0.0, 0.0])):
             def record(self, obs):
                 self.rows, self.y = np.zeros((1, 9)), np.empty((1, 28 + int(obs["day"])))
-        pto.Forecast, shipped = Day, pto.Forecast
-        self.acts = [pto.make(env.observation_space, env.action_space, seed) for seed in range(nets)]
-        pto.Forecast = shipped
+        self.forecast, shipped, pto.Forecast = Day, pto.Forecast, Day
+        try:
+            self.acts = [pto.make(env.observation_space, env.action_space, seed) for seed in range(nets)]
+        except Exception as e:
+            raise ArmError(case) from e
+        finally:
+            pto.Forecast = shipped
 
     def __call__(self, t, X):
         j, q = np.empty(len(X), dtype=np.int64), np.empty(len(X), dtype=np.int64)
@@ -134,9 +161,12 @@ class Player:
             if key not in self.known:
                 on_hand, pipeline = np.zeros((1, 61)), np.zeros((1, 12))
                 on_hand[0, :self.na], pipeline[0, :len(row) - self.na] = row[:self.na], row[self.na:]
-                a = self.acts[m % self.nets]({**self.obs, "day": t, "on_hand": on_hand, "pipeline": pipeline,
-                                              "weekday": np.eye(7)[t % 7]})
-                self.known[key] = int(a["price"][0]), int(a["order"][0])
+                obs = {**self.obs, "day": t, "on_hand": on_hand, "pipeline": pipeline, "weekday": np.eye(7)[t % 7]}
+                try:
+                    a = self.acts[m % self.nets](obs)
+                    self.known[key] = int(a["price"][0]), int(a["order"][0])
+                except Exception as e:
+                    raise ArmError(f"day {t}, state {row}") from e
             j[m], q[m] = self.known[key]
         return j, q, 0
 
@@ -155,18 +185,19 @@ def window(sku, act, u):
 
 
 def optimum(case):
+    """(the SKU, its exact policy, the profit the solver states for it over days 0 to PLAN_TO - 1)."""
     sku = exact_sku(case)
     exact, na = refdp.solve(sku, tail=1e-10), max(sku.S, 1)
 
     def act(t, X):
         a = [exact.act(t, row[:na], row[na:], None) for row in X.tolist()]
         return np.array([x[0] for x in a]), np.array([x[1] for x in a]), 0
-    return sku, act
+    return sku, act, exact.value0
 
 
 def compare(case, arms, paths=PATHS, nets=NETS):
     """The exact optimum's and each arm's profit a day on the same demand paths. se: of the gap, over the nets."""
-    sku, act = optimum(case)
+    sku, act, _ = optimum(case)
     u = np.random.default_rng(20261225).random((paths, TO))
     best, orders = window(sku, act, u)
     row = {"optimum": best.mean(), "optimum_orders": orders.mean(), "arms": {}}
@@ -203,6 +234,164 @@ def sec_cases(out, arms, cases):
                       "declined": [c for c, r in rows.items() if r["arms"][a]["orders"] == 0],
                       "declined_by_optimum": [c for c, r in rows.items() if r["optimum_orders"] == 0]}
     return metrics
+
+
+# ------------------------------------------ the final arm on prof-or's new cases, by his rules (ledger event 2385)
+FINAL = "c124b746acef7d86854b2dc96b41f9ae7ac1561107b9d542794f139934ad4711"          # the arm he set them for (D-0284)
+NEW_SEED = 2026122520                                               # of the demand paths, for this section's run alone
+NEW = {1: (3, 4, 2.2, 0.5, 0.40, 1, 20, False), 2: (5, 4, 1.1, 0.25, 0.35, 1, 16, True),
+       3: (6, 4, 0.8, 0.5, 0.25, 1, 16, False), 4: (7, 4, 0.6, 0.25, 0.45, 1, 16, True),
+       5: (11, 4, 1.4, 0.3, 0.30, 1, 20, False), 6: (18, 4, 0.3, 0.25, 0.35, 1, 12, True),
+       7: (6, 4, 0.6, 2, 0.30, 1, 12, False), 8: (13, 4, 0.25, 1, 0.40, 1, 12, True),
+       9: (7, 4, 0.15, 1, 0.30, 1, 8, False), 10: (3, 8, 4.5, 3, 0.35, 1, 32, True),
+       11: (4, 12, 7.0, 2, 0.25, 1, 48, False), 12: (5, 6, 3.4, 1.5, 0.45, 1, 30, True),
+       13: (9, 4, 1.3, 1, 0.25, 1, 16, False), 14: (12, 6, 3.0, 2, 0.35, 1, 24, True),
+       15: (21, 4, 0.35, 0.8, 0.45, 1, 12, False), 16: (0, 12, 0.6, 0.4, 0.15, 1, 24, True),
+       17: (0, 12, 4.0, 0.8, 0.35, 1, 84, False), 18: (4, 4, 1.6, 0.5, 0.35, 2, 20, True),
+       19: (10, 4, 1.0, 1, 0.30, 3, 16, False), 20: (0, 12, 1.5, 0.6, 0.25, 4, 32, True)}
+GROUPS = {"A erratic perishables": range(1, 7), "B slow perishables": range(7, 10), "C fast, short life": range(10, 13),
+          "D medium life": range(13, 16), "E non-perishables": range(16, 18), "F lead times 2 to 4": range(18, 21)}
+
+
+def watched(sku, act, u):
+    """window()'s profit a day on each path, and the means over the paths of what happened on the same days. On a day with
+    an empty shelf the price changes nothing, and the exact solver then names the lowest one: so lost units and prices are
+    also given over the days with stock."""
+    na, seen, ever = max(sku.S, 1), dict.fromkeys(("waste", "days", "lost", "price", "below", "days_", "lost_", "price_",
+                                                   "below_"), 0.0), []
+
+    def seeing(t, X):
+        j, q, miss = act(t, X)
+        ever.append((q > 0).any())
+        if t >= FROM:
+            D, stock = refmodel.quantile(u[:, t], sku.lam[t] * sku.lift[j], sku.k, sku.pi), X[:, :na].sum(axis=1)
+            s = np.minimum(D, stock).astype(np.int64)
+            seen["waste"] += refdp.post_sale(sku, X, s)[1].sum()
+            for mark, on in (("", stock >= 0), ("_", stock > 0)):
+                seen["days" + mark] += on.sum()
+                seen["lost" + mark] += (D - s)[on].sum()
+                seen["price" + mark] += sku.prices[j][on].sum()
+                seen["below" + mark] += (j < LIST)[on].sum()
+        return j, q, miss
+    profit, orders = window(sku, seeing, u)
+    n, days, stocked = len(u), seen["days"], seen["days_"] or np.nan
+    return profit, {"profit": float(profit.mean()), "orders": float(orders.mean()), "ever_ordered": bool(any(ever)),
+                    "units_written_off": float(seen["waste"] / n), "units_lost": float(seen["lost"] / n),
+                    "mean_price": float(seen["price"] / days), "share_of_days_below_list": float(seen["below"] / days),
+                    "share_of_days_with_stock": float(seen["days_"] / days), "with_stock_units_lost": float(seen["lost_"] / n),
+                    "with_stock_mean_price": float(seen["price_"] / stocked),
+                    "with_stock_share_below_list": float(seen["below_"] / stocked)}
+
+
+def solve(case, u, pipe):
+    """The exact optimum of a case, in a process of its own: its value, the same by simulation, and its play."""
+    try:
+        t0 = time.monotonic()
+        sku, act, value = optimum(case)
+        seconds, total = time.monotonic() - t0, refdp.simulate(sku, act, u)[0]
+        paths, seen = watched(sku, act, u)
+    except MemoryError:
+        return pipe.send("out of memory")
+    pipe.send({"solve_s": seconds, "peak_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+               * (1 if sys.platform == "darwin" else 1024), "value": value, "simulated": total.mean(),
+               "value_se": total.std(ddof=1) / len(u)**0.5 if len(u) > 1 else 0.0, "optimum": seen, "paths": paths})
+
+
+def attempt(case, u, limit=3600):
+    """solve()'s answer, or in words why there is none: too much memory, or more than `limit` seconds."""
+    context = multiprocessing.get_context("spawn")
+    mine, its = context.Pipe(duplex=False)
+    child = context.Process(target=solve, args=(case, u, its))
+    child.start()
+    its.close()
+    try:
+        return mine.recv() if mine.poll(limit) else f"over {limit / 60:g} minutes"
+    except EOFError:                                                # it ended without an answer
+        child.join()
+        if child.exitcode == -signal.SIGKILL:                       # how the system stops a process that takes its memory
+            return "out of memory (killed)"
+        raise RuntimeError(f"the solver failed on {case}, see its traceback above") from None
+    finally:
+        child.kill()
+        child.join()
+
+
+def fitted(case, attempt):
+    """His rule for a case too large to solve: a pack less capacity, and again, down to two packs. Returns the case as
+    solved, attempt()'s answer, and what stopped each larger capacity; (None, None, all of them) if nothing fits."""
+    pack, cap, tried = case[1], case[6], {}
+    while not tried or cap >= 2 * pack:
+        now = (*case[:6], cap, *case[7:])
+        answer = attempt(now)
+        if not isinstance(answer, str):
+            return now, answer, tried
+        tried[cap] = answer
+        cap -= pack
+    return None, None, tried
+
+
+def judge(rows, groups):
+    """His bar on {case: {"optimum": profit a day, "arm": the same, or None after an error inside the arm}}. Under 0.10 a
+    day at the optimum a case has no ratio, is not in the mean, and passes if at most 0.01 a day is lost. Point estimates
+    decide. An error is a miss. What it would count as in a mean or a total is not in his note, so there is none then."""
+    large = [c for c, r in rows.items() if r["optimum"] >= 0.10]
+    ratio = {c: rows[c]["arm"] / rows[c]["optimum"] for c in large if rows[c]["arm"] is not None}
+    gap = {c: r["arm"] - r["optimum"] for c, r in rows.items() if r["arm"] is not None}
+
+    def mean(cases):
+        return np.mean([ratio[c] for c in cases]) if cases and all(c in ratio for c in cases) else None
+    by_ratio, by_gap = [c for c, x in ratio.items() if x >= 0.95], [c for c in gap if c not in large and gap[c] >= -0.01]
+    misses = {c: {"error": True} if c not in gap else {"ratio": ratio[c], "gap": gap[c]} if c in ratio else {"gap": gap[c]}
+              for c in rows if c not in by_ratio and c not in by_gap}
+    total = sum(r["optimum"] for r in rows.values())
+    return {"mean_ratio": mean(large), "cases_in_mean": len(large), "passed_by_ratio": by_ratio, "passed_by_gap": by_gap,
+            "misses": misses, "bar_met": bool(not misses and large and mean(large) >= 0.97),
+            "above_1.01": {c: x for c, x in ratio.items() if x > 1.01},
+            "groups": {g: {"mean_ratio": mean(own := [c for c in large if c in members]), "cases": len(own)}
+                       for g, members in groups.items()},
+            "total_over_total": sum(r["arm"] for r in rows.values()) / total if len(gap) == len(rows) and total else None}
+
+
+def sec_new(out, pto, cases, seed, paths=PATHS):
+    """Every case solved and checked, then every case played by the arm at seed 0, on the same demand paths."""
+    u, solved = np.random.default_rng(seed).random((paths, PLAN_TO)), {}
+    for name, case in cases.items():
+        now, best, tried = fitted(case, lambda c: attempt(c, u))
+        if now is None:
+            out({"section": "new", "case": name, "settings": case, "not_solved": tried})
+            print(f"case {name} {case}: NOT SOLVED {tried}", flush=True)
+            continue
+        solved[name] = now, best, best.pop("paths")
+        best["agrees"] = bool(abs(best["simulated"] - best["value"]) <= 4 * best["value_se"])
+        out({"section": "new", "case": name, "settings": now, "larger_capacities": tried, **best})
+        print(f"case {name} {now}: solved in {best['solve_s']:.0f} s, {best['peak_bytes'] / 1e9:.2f} GB; larger capacities "
+              f"{tried or 'none'}; value {best['value']:.4f}, simulated {best['simulated']:.4f} (se {best['value_se']:.4f})",
+              flush=True)
+    if wrong := [name for name, (_, best, _) in solved.items() if not best["agrees"]]:
+        sys.exit(f"the solver and its simulation disagree by over 4 standard errors on {wrong}: the comparison is broken")
+    rows = {}
+    for name, (case, best, theirs) in solved.items():
+        row, t0 = {"optimum": best["optimum"], "arm": None}, time.process_time()
+        try:
+            got, row["arm"] = watched(exact_sku(case), Player(pto, case, nets=1), u)
+            row |= {"gap": (got - theirs).mean(), "se": (got - theirs).std(ddof=1) / paths**0.5,
+                    "ratio": got.mean() / theirs.mean() if theirs.mean() >= 0.10 else None}
+        except ArmError:
+            row["error"] = traceback.format_exc()
+        row["cpu_s"] = time.process_time() - t0
+        rows[name] = {who: row[who] and row[who]["profit"] for who in ("optimum", "arm")}
+        out({"section": "new", "case": name, "settings": case, **row})
+        if row["arm"] is None:
+            said = row["error"]
+        elif row["ratio"] is None:
+            said = f"gap {row['gap']:+.4f} a day (se {row['se']:.4f}), judged by it: the optimum earns under 0.10 a day"
+        else:
+            said = (f"ratio {row['ratio']:.4f}{' ABOVE 1.01' if row['ratio'] > 1.01 else ''}, gap {row['gap']:+.4f} a day "
+                    f"(se {row['se']:.4f})")
+        print(f"case {name} {case}:", said, f"[{row['cpu_s']:.0f} s]", flush=True)
+        for who in ("optimum", "arm"):
+            print("   ", who, {k: v if v is True or v is False else round(v, 4) for k, v in (row[who] or {}).items()}, flush=True)
+    return {**judge(rows, GROUPS), "not_solved": [name for name in cases if name not in solved]}
 
 
 # ------------------------------------------------------------ questions 2 and 3: the forecast at episode length
@@ -407,15 +596,19 @@ def sec_full(out, arms):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--sections", nargs="+", required=True, choices=["cases", "forecast", "replay", "full"])
+    p.add_argument("--sections", nargs="+", required=True, choices=["cases", "forecast", "replay", "full", "new"])
     p.add_argument("--dev-cases", action="store_true", help="the development cases instead of prof-or's")
     p.add_argument("--seeds", type=int, default=20, help="episodes per configuration in `forecast`")
     a = p.parse_args(argv)
+    if "new" in a.sections and a.sections != ["new"]:
+        p.error("the new cases are run alone, and only by the final arm")
     if not os.environ.get("HARNESS_RUN_DIR"):
         sys.exit("HARNESS_RUN_DIR is unset: run under ./h run exec (lab-runs)")
     folder = Path(os.environ["HARNESS_RUN_DIR"])
     shutil.copy(__file__, folder / Path(__file__).name)
-    arms, done = {name: load(name, folder) for name in VERSIONS}, {}
+    arms, done = {name: load(name, folder) for name in (["after"] if a.sections == ["new"] else VERSIONS)}, {}
+    if a.sections == ["new"] and arms["after"].sha256 != FINAL:
+        sys.exit(f"experiments/arms/pto.py has sha256 {arms['after'].sha256}, not {FINAL}, for which the cases were set")
     with open(folder / "rows.jsonl", "x") as rows:
         def out(row):
             rows.write(json.dumps(row, default=float) + "\n")
@@ -423,7 +616,9 @@ def main(argv=None):
         for name in a.sections:
             done[name] = {"cases": lambda: sec_cases(out, arms, DEV if a.dev_cases else CASES),
                           "forecast": lambda: sec_forecast(out, arms, a.seeds), "replay": lambda: sec_replay(out, arms),
-                          "full": lambda: sec_full(out, arms)}[name]()
+                          "full": lambda: sec_full(out, arms),
+                          "new": lambda: sec_new(out, arms["after"], *((DEV, 20261225) if a.dev_cases else (NEW, NEW_SEED)))
+                          }[name]()
             print(json.dumps({name: done[name]}, default=float), flush=True)
     (folder / "result.json").write_text(json.dumps({
         "metrics": done, "arms": {name: {"revision": VERSIONS[name], "sha256": m.sha256, "PARAMS": m.PARAMS}

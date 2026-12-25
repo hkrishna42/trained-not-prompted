@@ -329,9 +329,8 @@ def test_the_order_search_ends_when_neighbouring_windows_disagree(monkeypatch):
 @pytest.mark.parametrize("lead", [1, 2])
 def test_the_yardstick_earns_the_exact_solvers_own_value(lead):
     """pto_check's exact optimum, played on 2,000 paths, against the value the DP states for it, lead time 2 included."""
-    sku, act = pto_check.optimum((2, 2, 1.0, 2, 0.4, lead, 6, True))
+    sku, act, value = pto_check.optimum((2, 2, 1.0, 2, 0.4, lead, 6, True))
     total, _ = pto_check.refdp.simulate(sku, act, np.random.default_rng(0).random((2000, sku.T)))
-    value = pto_check.refdp.solve(sku, tail=1e-10).value0
     assert value > 10 and abs(total.mean() - value) < 4 * total.std() / 2000**0.5
 
 
@@ -343,6 +342,124 @@ def test_told_the_true_demand_the_shipped_arm_stays_near_the_optimum_on_cases_it
     the exact optimum a day over days 20 to 79, on 200 demand paths."""
     row = pto_check.compare(case, {"pto": pto}, paths=200, nets=4)
     assert row["arms"]["pto"]["ratio"] > 0.95, (name, row)
+
+
+# ----------------------------------------------- prof-or's new cases: his rules (ledger event 2385), on development cases
+def test_a_case_under_ten_cents_a_day_is_judged_by_its_gap_and_stays_out_of_the_mean():
+    rows = {1: {"optimum": 1.0, "arm": 0.96}, 2: {"optimum": 0.10, "arm": 0.102}, 3: {"optimum": 0.099, "arm": 0.0895},
+            4: {"optimum": 0.05, "arm": 0.0395}, 5: {"optimum": 0.0, "arm": 0.0}}
+    v = pto_check.judge(rows, {"A": (1, 2, 3), "B": (4, 5)})
+    assert v["cases_in_mean"] == 2 and v["mean_ratio"] == pytest.approx((0.96 + 1.02) / 2)
+    assert v["passed_by_ratio"] == [1, 2] and v["passed_by_gap"] == [3, 5]
+    assert v["misses"] == {4: {"gap": pytest.approx(-0.0105)}} and not v["bar_met"]
+    assert v["above_1.01"] == {2: pytest.approx(1.02)}
+    assert v["groups"] == {"A": {"mean_ratio": pytest.approx(0.99), "cases": 2}, "B": {"mean_ratio": None, "cases": 0}}
+    assert v["total_over_total"] == pytest.approx((0.96 + 0.102 + 0.0895 + 0.0395) / 1.249)
+    del rows[4]
+    assert pto_check.judge(rows, {})["bar_met"]
+    rows[1]["arm"] = 0.949                                          # one case under 0.95, though the mean is over 0.97
+    v = pto_check.judge(rows, {})
+    assert v["mean_ratio"] > 0.97 and v["misses"] == {1: {"ratio": 0.949, "gap": pytest.approx(-0.051)}} and not v["bar_met"]
+    rows[1]["arm"] = None                                           # an error inside the arm: a miss, and no mean at all
+    v = pto_check.judge(rows, {"A": (1, 2), "B": (3,)})
+    assert v["misses"] == {1: {"error": True}} and v["mean_ratio"] is None and v["groups"]["A"]["mean_ratio"] is None
+    assert v["total_over_total"] is None and not v["bar_met"]
+
+
+def test_a_case_too_large_to_solve_loses_a_pack_at_a_time_down_to_two():
+    case, asked = (3, 4, 2.0, 1, 0.35, 1, 20, True), []
+
+    def attempt(c, fits=0):
+        asked.append(c[6])
+        assert c[:6] + c[7:] == case[:6] + case[7:]                 # nothing else changes
+        return {"solved": c[6]} if c[6] <= fits else "out of memory"
+    assert pto_check.fitted(case, attempt) == (None, None, dict.fromkeys((20, 16, 12, 8), "out of memory"))
+    assert asked == [20, 16, 12, 8]
+    now, got, tried = pto_check.fitted(case, lambda c: attempt(c, 12))
+    assert now[6] == 12 and got == {"solved": 12} and list(tried) == [20, 16]
+    assert pto_check.fitted(case, lambda c: attempt(c, 20)) == (case, {"solved": 20}, {})
+
+
+def test_a_solve_over_its_time_is_stopped():
+    assert pto_check.attempt(pto_check.DEV["d10"], np.zeros((1, pto_check.PLAN_TO)), limit=0) == "over 0 minutes"
+
+
+def test_the_new_cases_refuse_any_other_arm_and_any_other_section(tmp_path, monkeypatch):
+    monkeypatch.setenv("HARNESS_RUN_DIR", str(tmp_path))
+    monkeypatch.setattr(pto_check, "FINAL", "0" * 64)
+    monkeypatch.setattr(pto_check, "sec_new", lambda *a: pytest.fail("went on with another arm"))
+    with pytest.raises(SystemExit, match="sha256"):
+        pto_check.main(["--sections", "new"])
+    with pytest.raises(SystemExit):
+        pto_check.main(["--sections", "new", "full"])
+
+
+def test_the_new_section_solves_everything_first_and_outlives_an_error_in_the_arm(monkeypatch):
+    """Two development cases, few paths. The arm that breaks on the first one is a miss there and is still played on the
+    second, where it is the shipped arm."""
+    out, made, shipped = [], [], pto.make
+
+    def make(*args):
+        assert [r["case"] for r in out if "value" in r] == ["d10", "d4"]                    # both solved before any play
+        made.append(1)
+        if len(made) == 1:
+            raise ValueError("broken")
+        return shipped(*args)
+    monkeypatch.setattr(pto, "make", make)
+    m = pto_check.sec_new(out.append, pto, {n: pto_check.DEV[n] for n in ("d10", "d4")}, 0, paths=40)
+    assert m["misses"]["d10"] == {"error": True} and m["mean_ratio"] is None and len(made) == 2
+    assert "ValueError: broken" in next(r["error"] for r in out if r.get("error"))
+    row = out[-1]
+    assert row["case"] == "d4" and 0.8 < row["ratio"] < 1.2 and row["se"] > 0 and row["arm"]["ever_ordered"]
+
+
+def test_what_is_printed_beside_a_profit_is_what_happened():
+    """Orders, write-offs, lost units, price and days below list of a fixed policy, against a day-by-day loop over whole
+    units, oldest sold first, on four paths, over all days and over those with stock. The loop's own profit is the section's."""
+    case = (3, 4, 2.0, 1, 0.35, 2, 12, True)
+    sku, u = pto_check.exact_sku(case), np.random.default_rng(5).random((4, pto_check.PLAN_TO))
+
+    def act(t, X):
+        room = X.sum(axis=1) <= 8
+        return np.where(X[:, 2] > 0, 2, 5), room.astype(int), 0     # 70% of list when something is on its last day
+    profit, seen = pto_check.watched(sku, act, u)
+    want, stocked = np.zeros((4, 6)), []
+    for m in range(4):
+        shelf, coming = [], 0                                       # days left of each unit, oldest first
+        for t in range(80):
+            j, q = (2 if 1 in shelf else 5), int(len(shelf) + coming <= 8)
+            d = nbinom.ppf(u[m, t], 1, 1 / (1 + sku.lam[t] * sku.lift[j]))
+            sold = int(min(d, len(shelf)))
+            left = [x - 1 for x in shelf[sold:]]
+            waste = left.count(0)
+            gain = (sku.prices[j] - sku.c) * sold - sku.c * waste - sku.h * (len(left) - waste) - 0.25 * q
+            if t >= 20:
+                want[m] += [gain / 60, q, waste, d - sold, sku.prices[j] / 60, (j < 5) / 60]
+                stocked += [(d - sold, sku.prices[j], j < 5)] if shelf else []
+            shelf, coming = [x for x in left if x] + [3] * coming, 4 * q
+    np.testing.assert_allclose(profit, want[:, 0], atol=1e-9)
+    assert [seen[k] for k in ("profit", "orders", "units_written_off", "units_lost", "mean_price", "share_of_days_below_list")
+            ] == pytest.approx(want.mean(axis=0).tolist())
+    lost, price, below = np.array(stocked, dtype=float).T
+    assert [seen[f"with_stock_{k}"] for k in ("units_lost", "mean_price", "share_below_list")
+            ] == pytest.approx([lost.sum() / 4, price.mean(), below.mean()])
+    assert want.mean(axis=0)[2:4].min() > 0 and seen["share_of_days_with_stock"] == pytest.approx(len(price) / 240) and len(price) < 240
+
+
+@pytest.mark.parametrize("k", [0.3, 1.0])
+def test_told_the_truth_means_the_true_dispersion_even_off_the_arms_grid(k):
+    """0.3 is not on the arm's grid. Its scenarios are then the true distribution's strata all the same, and PARAMS is
+    untouched. 1 is on it: either way gives the same draws."""
+    shipped = dict(pto.PARAMS)
+    case = (3, 2, 1.0, k, 0.40, 1, 8, False)
+    player, M = pto_check.Player(pto, case, nets=1), pto.PARAMS["scenarios"]
+    f = player.forecast(0)
+    f.record({**player.obs, "day": 0})
+    f.update(player.obs)
+    x = f.scenarios(player.obs, 3)(0, np.array([LIST]), 3)[:, 0]
+    lam = math.exp(pto.LOG0 + round(-pto.LOG0 / pto.STEP) * pto.STEP)                 # the table's log mean nearest to 0
+    assert all(np.array_equal(np.sort(day), nbinom.ppf((np.arange(M) + 0.5) / M, k, k / (k + lam))) for day in x)
+    assert pto.PARAMS == shipped
 
 
 # --------------------------------------------------------------------------- the whole arm
