@@ -1,13 +1,12 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T13:17:52Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 37/96 done. Ledger: 2415 events.
+== LAB BRIEF 2026-12-25T13:21:44Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 38/96 done. Ledger: 2421 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
-  T3.2 [review] baseline-engineer: Predict-then-optimise baseline
   T3.3 [review] baseline-engineer: Reference bounds for normalising scores
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T0.9 [review] hari: Decide what the run record's python field records
@@ -17,17 +16,16 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-25T13:17:51Z by lead):
-  T3.2 is ready for round 2: all six runs from main ended ok, the author's part 5 is merged (documents only), D-0285 fixes attempt 0 by hash in place of D-0256, and the package is docs/review_packages/T3.2.md. The arm's hash on main is unchanged.
-  NEXT: prof-or (a852cefba7b146766) reviews T3.2, round 2. On a pass the author (a9de005226e6b6038) runs task done T3.2. On T3.3's report (a2c08ccf11af5b1d1): trial merge, full tests, merge, runs from main, round 2. T3.1 is on hold until G1; T0.9 waits for Hari's choice.
-  RISKS: The bar on the new cases is missed by three erratic short-life cases, cause untested; whether a stated limit is enough is prof-or's to say. Q-035 is open.
+Last handover (2026-12-25T13:21:42Z by lead):
+  T3.2: prof-or passed round 2. D-0287 closes their two major findings: the text beside C2.2, and a count of erratic short-life products (5% of SKUs or 2% of expected sales value on train and dev worlds) that would open D-0278's rule again. A note gives later tasks what the review asks of them. T3.3's author filed D-0286 and one of its three lead-time scratch runs has ended ok (R-20261225-113544-67ea15).
+  NEXT: The author (a9de005226e6b6038) runs task done T3.2. T3.3 (a2c08ccf11af5b1d1) should report soon: read D-0282, D-0283 and D-0286, trial merge, full tests, merge, runs from main, then round 2 with prof-or and prof-rl. T3.1 is on hold until G1; T0.9 waits for Hari's choice.
+  RISKS: D-0286 says the model oracle is up to 29% below the optimum on small solvable instances where it uses its age-blind branch, and those branches carry much of its profit at full size; the reviewers must weigh that. Q-035 is open.
 Reviews not yet passed:
-  task:T3.2 prof-or: revise (docs/reviews/task-T3.2__prof-or__r1.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.3 prof-rl: revise (docs/reviews/task-T3.3__prof-rl__r1.md)
   task:T3.3 prof-or: revise (docs/reviews/task-T3.3__prof-or__r1.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
