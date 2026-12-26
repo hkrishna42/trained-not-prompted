@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-26T03:48:07Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 41/100 done. Ledger: 2729 events.
+== LAB BRIEF 2026-12-26T03:48:42Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 41/100 done. Ledger: 2730 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -16,13 +16,13 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-26T03:43:44Z by baseline-engineer):
-  T3.3c closed (task done). Last commit d7e9159 on the worktree branch, after merging main b274820: the test-engineer's test_the_storage_type_holds_every_state in experiments/tests/test_exact_lean.py (with import dataclasses); it fails 10 of 12 in a scratch copy with states always int8 (R-20261226-033901-e0276d, exit 1 as intended) and passes on the real code; test_exact_lean.py 26 passed, ruff clean (R-20261226-033922-475dc6). T3.3c-expected.md's limits name the reviewer's scratch footprints (constrained seed 0, 0.50 to 1.35 GB; seed 1 at +4, 1.04 GB): 0.79 GB is not a planning figure; registered figures come with T3.3a's projection. No other code changed; the memory test is as it was; the fo
-  NEXT: Lead: merge d7e9159.
-  RISKS: Planning figures for hindsight's memory and time on the constrained regime and other seeds are not registered yet (T3.3a).
+Last handover (2026-12-26T03:48:41Z by lead):
+  T3.3c is closed and fully on main (c562a36): test-engineer passed round 1, the reviewer's storage-type test is merged, test_exact_lean.py gives 26 passed on the merged tree. No agent is working and no run is active. The five tasks listed as ready are all held: T4.3 (Hari's model IDs, T2.6's event names), T5.2 (Q-034), T0.10 (Hari), T2.3e (Hari's approval of D3, D-0291), T4.2c (T3.1's merge or T2.8's change to evaluate.py). The source checks for T3.1 and T3.2 belong to T7.4.
+  NEXT: Wait for Hari. On T0.9 = b: correct docs/HARNESS.md lines 87 to 91, give Hari the command to re-sign T0.9, then the auditor (a02509a894fe32a39) re-reviews, then G1 round 13 and the message headed Final G1 signatures. On yes to Q-027: plan the move to ~/code now, while no run is active.
+  RISKS: Constrained prices and other seeds at full size are measured only in scratch until T3.3a. R-20261226-031953-e97e17 will always show as running. The repository sits on iCloud with duplicate files in .git (Q-027).
 Reviews not yet passed:
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
