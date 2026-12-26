@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-26T01:55:12Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 40/100 done. Ledger: 2656 events.
+== LAB BRIEF 2026-12-26T02:20:10Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 40/100 done. Ledger: 2670 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,14 +17,14 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-26T01:44:59Z by baseline-engineer):
-  T3.3d closed (done, with prof-or r1). T3.3c, idea 1 of 2, branch tip 785158e: refmip._exact holds only its layers (each state in the SKU's smallest integer type, widened per piece of 200,000 rows), merges each piece's distinct rows into the day's in key order, keeps layer keys and chosen next-state indices, drops layers no longer read; refmip_t33.py keeps T3.3's route for comparison; hindsight_episode.py and hindsight_compare.py. Tests first: R-20261225-234938-d4ba41 (14 fail on old code); after: R-20261226-001905-e782d1, 216 passed. Scratch comparison R-20261226-014432-859993 on eight episodes each alone among registered runs: all 50 SKUs at d_L 0/+2/+4/+6 equal in bound, dual, incumbent, m
-  NEXT: Lead: merge 785158e; run-operator makes runs A, B0-B6, C0-C6 (each alone) and D from main as in T3.3c-expected.md; then baseline-engineer adds the outcome and requests review.
-  RISKS: Two scratch comparison runs failed on my own mistakes (R-20261226-014339-faaf32 shell word-splitting, R-20261226-014350-742a02 input path) and stay on record. The first lean runs at 0 and +6 (R-20261226-003057-ca6cde, R-20261226-001913-34abd6) overlapped the scratch test run and are not in the compa
+Last handover (2026-12-26T02:20:09Z by lead):
+  T3.3d is done. T3.3c (hindsight's memory) is merged at 86cec51: refmip._exact only, idea 1 of 2; 722 tests on the merged tree, merged trees equal the tested one, the kept old route identical to abf64e4. The author's scratch comparison R-20261226-014432-859993: no output differs on 50 SKUs at four levels, footprint 0.30 to 0.73 GB against 8.43 to 14.42. run-operator (adaa0aa8cdb462ef1) is making ten cited runs from main: tests R-20261226-015621-1b5eb2 and the four new-code episodes R-20261226-015627-6a05c8, -015632-8372de, -015638-928913, -015643-ee87fd have ended (peaks 0.34, 0.40, 0.79, 0.74 GB, side by side); the four with T3.3's route run alone, one at a time, then the comparison. Not yet
+  NEXT: When run-operator returns: read the comparison run's all_equal and all_under_3GB and docs/review_responses/T3.3c-expected.md, note the outcome, commit the ten run folders, have baseline-engineer (a2c08ccf11af5b1d1) write the outcome and run task done T3.3c, write docs/review_packages/T3.3c.md and brief a test-engineer (reviewer named on the task). Do not change experiments, src, tests or uv.lock o
+  RISKS: The cited CPU ratio is not a fair one, because the new-code episodes ran side by side; quote the scratch ratio as measured alone. Other seeds and the constrained regime are not measured; T3.3a's and T3.7's briefs take that up. G1 waits on Hari (T0.9, then T0.8); after T3.3c no main building work can
 Reviews not yet passed:
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
