@@ -1,0 +1,13 @@
+{
+ "metrics": {
+  "regime": "constrained",
+  "compared": 360,
+  "solved_by_both": 92,
+  "held_solved": 44,
+  "toobig_same_count": 268,
+  "differing": [],
+  "max_cap": 1180,
+  "max_L": 7,
+  "max_S": 21
+ }
+}

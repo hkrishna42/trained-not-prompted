@@ -1,0 +1,8 @@
+free 0 max bytes per stored row 34 cols 13 largest entry bound 928 types [1, 2] layers ceiling GB 1.02
+free 2 max bytes per stored row 38 cols 15 largest entry bound 1180 types [1, 2] layers ceiling GB 1.14
+free 4 max bytes per stored row 42 cols 17 largest entry bound 1180 types [1, 2] layers ceiling GB 1.26
+free 6 max bytes per stored row 46 cols 19 largest entry bound 1180 types [1, 2] layers ceiling GB 1.38
+constrained 0 max bytes per stored row 34 cols 13 largest entry bound 928 types [1, 2] layers ceiling GB 1.02
+constrained 2 max bytes per stored row 38 cols 15 largest entry bound 1180 types [1, 2] layers ceiling GB 1.14
+constrained 4 max bytes per stored row 42 cols 17 largest entry bound 1180 types [1, 2] layers ceiling GB 1.26
+constrained 6 max bytes per stored row 46 cols 19 largest entry bound 1180 types [1, 2] layers ceiling GB 1.38

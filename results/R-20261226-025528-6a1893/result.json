@@ -1,0 +1,39 @@
+{
+ "metrics": {
+  "cases": 4000,
+  "comparisons": 42960,
+  "differ": [],
+  "toobig": 105,
+  "hold": 712,
+  "over_cap": 1338,
+  "prev_outside": 142,
+  "T1": 367,
+  "max_states": 41204,
+  "multi_piece": 6930,
+  "entry_above_top": 0,
+  "entry_equals_top": 465,
+  "near_limit": 144,
+  "dtypes": {
+   "int8": 2296,
+   "int16": 760,
+   "int32": 640,
+   "int64": 304
+  },
+  "S": {
+   "0": 1138,
+   "5": 573,
+   "2": 571,
+   "4": 564,
+   "3": 594,
+   "1": 560
+  },
+  "L": {
+   "1": 778,
+   "2": 788,
+   "3": 802,
+   "5": 841,
+   "4": 791
+  },
+  "seconds": 304.8343689441681
+ }
+}

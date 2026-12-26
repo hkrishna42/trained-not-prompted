@@ -1,0 +1,4 @@
+none                         author tests: green | my fuzz: green | 323 s | 14 passed in 303.43s (0:05:03) | equal
+int8_always                  author tests: green | my fuzz: RED | 311 s | 14 passed in 308.80s (0:05:08) | AssertionError: a state outside the layer's integer type
+int8_always_no_assert        author tests: green | my fuzz: RED | 298 s | 14 passed in 296.33s (0:04:56) | AssertionError: a 64-bit key collision between two different states
+ties_last                    author tests: RED | my fuzz: RED | 19 s | 1 failed in 1.32s | differ
