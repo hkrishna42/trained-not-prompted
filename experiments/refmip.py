@@ -219,7 +219,7 @@ def _stock_cohorts(g, sku, s, m, fixed_arrivals):
 
 GAP, NODES, SAFETY_SECONDS = 1e-4, 1, 600.0     # the root node with HiGHS's cuts (D-0211)
 DP_WORK = 30_000_000                             # transitions the exact deterministic DP may enumerate
-PIECE_ROWS = 500_000  # successor rows the exact route builds at once (T3.3c: memory only, every output as before)
+PIECE_ROWS = 200_000  # successor rows the exact route builds at once (T3.3c: memory only, every output as before)
 
 
 def bound(sku, D, *, gap=GAP, nodes=NODES, time_limit=SAFETY_SECONDS, dp_work=DP_WORK, exact_routes=True):
@@ -298,18 +298,20 @@ def _compact(A):
     return A
 
 
-def _merge(H, R, U):
-    """The distinct rows of R and U in key order, with their keys. H holds R's keys (ascending, distinct);
-    U is one piece's distinct rows in key order (refdp._unique). Equal keys must be equal rows."""
+def _merge(H, R, U, dt):
+    """The distinct rows of R and U in key order, with their keys, stored as dt. H holds R's keys
+    (ascending, distinct); U is one piece's distinct rows in key order (refdp._unique), keyed as int64.
+    Equal keys must be equal rows."""
     h = refdp._hash(U)
+    assert U.min() >= 0 and U.max() <= np.iinfo(dt).max, "a state outside the layer's integer type"
     if not len(H):
-        return h, U
+        return h, U.astype(dt)
     pos = np.searchsorted(H, h)
     at = np.minimum(pos, len(H) - 1)
     dup = H[at] == h
     assert np.array_equal(R[at[dup]], U[dup]), "a 64-bit key collision between two different states"
     new = ~dup
-    return np.insert(H, pos[new], h[new]), np.insert(R, pos[new], U[new], axis=0)
+    return np.insert(H, pos[new], h[new]), np.insert(R, pos[new], U[new].astype(dt), axis=0)
 
 
 def _find(H, X, rows):
@@ -335,8 +337,11 @@ def _exact(sku, D, dp_work):
     the index of each state's chosen next state, and drops each layer once it is no longer read. The
     states, their order, each state's actions and their order, the work count and every operation on
     the values are T3.3's (experiments/refmip_t33.py), so every output is too."""
-    X = refdp._x0(sku)[None, :]
-    layers, keys, work = [_compact(X)], [refdp._hash(X)], 0
+    x0 = refdp._x0(sku)[None, :]
+    top = max(sku.cap, sum(sku.on_hand) + sum(sku.pipeline), max(sku.allowed), sku.prev)  # bounds every entry
+    dt = next(d for d in (np.int8, np.int16, np.int32, np.int64) if top <= np.iinfo(d).max)
+    X = x0.astype(dt)
+    layers, keys, work = [X], [refdp._hash(x0)], 0
     for t in range(sku.T - 1):
         per = 1 if sku.hold and not sku.saturday[t] else len(sku.allowed)  # count before building any row
         work += per * int((refdp._qmax(sku, X, sku.cap) + 1).sum())
@@ -344,16 +349,16 @@ def _exact(sku, D, dp_work):
             raise refdp.TooBig(work)
         H, R = np.zeros(0, dtype=np.uint64), None
         for a, b in _pieces(sku, t, X):
-            H, R = _merge(H, R, refdp._rows_unique(_successors(sku, D, t, X[a:b])[0]))
+            H, R = _merge(H, R, refdp._rows_unique(_successors(sku, D, t, X[a:b].astype(np.int64))[0]), dt)
         X, R = R, None
-        layers.append(_compact(X))
+        layers.append(X)
         keys.append(H)
     V, choice = None, [None] * sku.T
     for t in range(sku.T - 1, -1, -1):
-        X = layers[t].astype(np.int64)
+        X = layers[t]
         parts = []
         for a, b in _pieces(sku, t, X):                                 # each state's actions in one piece
-            rows, r, src, jj, q = _successors(sku, D, t, X[a:b])
+            rows, r, src, jj, q = _successors(sku, D, t, X[a:b].astype(np.int64))
             idx = None if V is None else _find(keys[t + 1], layers[t + 1], rows)
             val = r if V is None else r + V[idx]
             order = np.lexsort((-val, src))                             # best action first, per state
