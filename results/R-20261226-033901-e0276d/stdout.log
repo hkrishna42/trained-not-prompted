@@ -1,0 +1,392 @@
+342:    dt = np.int8  # BREAK: always int8
+.FFFFF.FFFFF                                                             [100%]
+=================================== FAILURES ===================================
+____________ test_the_storage_type_holds_every_state[3-free-128-0] _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x104dbe600>, cap = 128
+first = 0, shelf = 3, regime = 'free'
+
+    @pytest.mark.parametrize("cap,first", [(127, 0), (128, 0), (32767, 0), (32768, 0), (100, 300), (127, 40000)])
+    @pytest.mark.parametrize("shelf,regime", [(3, "free"), (0, "constrained")])
+    def test_the_storage_type_holds_every_state(monkeypatch, cap, first, shelf, regime):
+        """test-engineer, T3.3c r1: states at the edges of each storage type, and a first morning above the
+        capacity, give exactly T3.3's output (the type is chosen from the capacity and that morning's stock)."""
+        sku, D = case(2, shelf, regime, t=8)
+        sku = dataclasses.replace(sku, cap=cap, pack=cap, on_hand=(first,) + (0,) * (max(shelf, 1) - 1), pipeline=(0,))
+        D = D * (max(cap, first) // 40)
+        ref = t33(sku, D)
+        assert first or any(ref["orders"])                                   # an entry of cap units is reached
+        for piece in (1, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/tests/test_exact_lean.py:38: in lean
+    out = refmip._exact(sku, D, dp_work)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+experiments/refmip.py:352: in _exact
+    H, R = _merge(H, R, refdp._rows_unique(_successors(sku, D, t, X[a:b].astype(np.int64))[0]), dt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+H = array([], dtype=uint64), R = None
+U = array([[  0,   0,   0,   0],
+       [  0,   0,   0, 128]])
+dt = <class 'numpy.int8'>
+
+    def _merge(H, R, U, dt):
+        """The distinct rows of R and U in key order, with their keys, stored as dt. H holds R's keys
+        (ascending, distinct); U is one piece's distinct rows in key order (refdp._unique), keyed as int64.
+        Equal keys must be equal rows."""
+        h = refdp._hash(U)
+>       assert U.min() >= 0 and U.max() <= np.iinfo(dt).max, "a state outside the layer's integer type"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: a state outside the layer's integer type
+
+experiments/refmip.py:306: AssertionError
+___________ test_the_storage_type_holds_every_state[3-free-32767-0] ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1091ba960>
+cap = 32767, first = 0, shelf = 3, regime = 'free'
+
+    @pytest.mark.parametrize("cap,first", [(127, 0), (128, 0), (32767, 0), (32768, 0), (100, 300), (127, 40000)])
+    @pytest.mark.parametrize("shelf,regime", [(3, "free"), (0, "constrained")])
+    def test_the_storage_type_holds_every_state(monkeypatch, cap, first, shelf, regime):
+        """test-engineer, T3.3c r1: states at the edges of each storage type, and a first morning above the
+        capacity, give exactly T3.3's output (the type is chosen from the capacity and that morning's stock)."""
+        sku, D = case(2, shelf, regime, t=8)
+        sku = dataclasses.replace(sku, cap=cap, pack=cap, on_hand=(first,) + (0,) * (max(shelf, 1) - 1), pipeline=(0,))
+        D = D * (max(cap, first) // 40)
+        ref = t33(sku, D)
+        assert first or any(ref["orders"])                                   # an entry of cap units is reached
+        for piece in (1, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/tests/test_exact_lean.py:38: in lean
+    out = refmip._exact(sku, D, dp_work)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+experiments/refmip.py:352: in _exact
+    H, R = _merge(H, R, refdp._rows_unique(_successors(sku, D, t, X[a:b].astype(np.int64))[0]), dt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+H = array([], dtype=uint64), R = None
+U = array([[    0,     0,     0,     0],
+       [    0,     0,     0, 32767]])
+dt = <class 'numpy.int8'>
+
+    def _merge(H, R, U, dt):
+        """The distinct rows of R and U in key order, with their keys, stored as dt. H holds R's keys
+        (ascending, distinct); U is one piece's distinct rows in key order (refdp._unique), keyed as int64.
+        Equal keys must be equal rows."""
+        h = refdp._hash(U)
+>       assert U.min() >= 0 and U.max() <= np.iinfo(dt).max, "a state outside the layer's integer type"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: a state outside the layer's integer type
+
+experiments/refmip.py:306: AssertionError
+___________ test_the_storage_type_holds_every_state[3-free-32768-0] ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ad83c50>
+cap = 32768, first = 0, shelf = 3, regime = 'free'
+
+    @pytest.mark.parametrize("cap,first", [(127, 0), (128, 0), (32767, 0), (32768, 0), (100, 300), (127, 40000)])
+    @pytest.mark.parametrize("shelf,regime", [(3, "free"), (0, "constrained")])
+    def test_the_storage_type_holds_every_state(monkeypatch, cap, first, shelf, regime):
+        """test-engineer, T3.3c r1: states at the edges of each storage type, and a first morning above the
+        capacity, give exactly T3.3's output (the type is chosen from the capacity and that morning's stock)."""
+        sku, D = case(2, shelf, regime, t=8)
+        sku = dataclasses.replace(sku, cap=cap, pack=cap, on_hand=(first,) + (0,) * (max(shelf, 1) - 1), pipeline=(0,))
+        D = D * (max(cap, first) // 40)
+        ref = t33(sku, D)
+        assert first or any(ref["orders"])                                   # an entry of cap units is reached
+        for piece in (1, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/tests/test_exact_lean.py:38: in lean
+    out = refmip._exact(sku, D, dp_work)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+experiments/refmip.py:352: in _exact
+    H, R = _merge(H, R, refdp._rows_unique(_successors(sku, D, t, X[a:b].astype(np.int64))[0]), dt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+H = array([], dtype=uint64), R = None
+U = array([[    0,     0,     0,     0],
+       [    0,     0,     0, 32768]])
+dt = <class 'numpy.int8'>
+
+    def _merge(H, R, U, dt):
+        """The distinct rows of R and U in key order, with their keys, stored as dt. H holds R's keys
+        (ascending, distinct); U is one piece's distinct rows in key order (refdp._unique), keyed as int64.
+        Equal keys must be equal rows."""
+        h = refdp._hash(U)
+>       assert U.min() >= 0 and U.max() <= np.iinfo(dt).max, "a state outside the layer's integer type"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: a state outside the layer's integer type
+
+experiments/refmip.py:306: AssertionError
+___________ test_the_storage_type_holds_every_state[3-free-100-300] ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10acf1670>, cap = 100
+first = 300, shelf = 3, regime = 'free'
+
+    @pytest.mark.parametrize("cap,first", [(127, 0), (128, 0), (32767, 0), (32768, 0), (100, 300), (127, 40000)])
+    @pytest.mark.parametrize("shelf,regime", [(3, "free"), (0, "constrained")])
+    def test_the_storage_type_holds_every_state(monkeypatch, cap, first, shelf, regime):
+        """test-engineer, T3.3c r1: states at the edges of each storage type, and a first morning above the
+        capacity, give exactly T3.3's output (the type is chosen from the capacity and that morning's stock)."""
+        sku, D = case(2, shelf, regime, t=8)
+        sku = dataclasses.replace(sku, cap=cap, pack=cap, on_hand=(first,) + (0,) * (max(shelf, 1) - 1), pipeline=(0,))
+        D = D * (max(cap, first) // 40)
+        ref = t33(sku, D)
+        assert first or any(ref["orders"])                                   # an entry of cap units is reached
+        for piece in (1, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref
+E           AssertionError: assert {'bound': 101...d': 'dp', ...} == {'bound': -23...d': 'dp', ...}
+E             
+E             Omitting 4 identical items, use -vv to show
+E             Differing items:
+E             {'incumbent': 101.3689589041096} != {'incumbent': -234.63069863013695}
+E             {'bound': 101.36906027306851} != {'bound': -234.63046399943832}
+E             {'dual': 101.3689589041096} != {'dual': -234.63069863013695}
+E             {'prices': [5, 5, 4, 3, 3, 3, ...]} != {'prices': [3, 3, 4, 3, 3, 3, ...]}
+E             Use -v to get more diff
+
+experiments/tests/test_exact_lean.py:136: AssertionError
+__________ test_the_storage_type_holds_every_state[3-free-127-40000] ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10acf43b0>, cap = 127
+first = 40000, shelf = 3, regime = 'free'
+
+    @pytest.mark.parametrize("cap,first", [(127, 0), (128, 0), (32767, 0), (32768, 0), (100, 300), (127, 40000)])
+    @pytest.mark.parametrize("shelf,regime", [(3, "free"), (0, "constrained")])
+    def test_the_storage_type_holds_every_state(monkeypatch, cap, first, shelf, regime):
+        """test-engineer, T3.3c r1: states at the edges of each storage type, and a first morning above the
+        capacity, give exactly T3.3's output (the type is chosen from the capacity and that morning's stock)."""
+        sku, D = case(2, shelf, regime, t=8)
+        sku = dataclasses.replace(sku, cap=cap, pack=cap, on_hand=(first,) + (0,) * (max(shelf, 1) - 1), pipeline=(0,))
+        D = D * (max(cap, first) // 40)
+        ref = t33(sku, D)
+        assert first or any(ref["orders"])                                   # an entry of cap units is reached
+        for piece in (1, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref
+E           AssertionError: assert {'bound': 397...d': 'dp', ...} == {'bound': -37...d': 'dp', ...}
+E             
+E             Omitting 3 identical items, use -vv to show
+E             Differing items:
+E             {'bound': 397.0003970000001} != {'bound': -37367.79824860273}
+E             {'dual': 397.00000000000006} != {'dual': -37367.83561643835}
+E             {'orders': [0, 1, 0, 0, 0, 1, ...]} != {'orders': [0, 0, 0, 0, 0, 1, ...]}
+E             {'incumbent': 397.00000000000006} != {'incumbent': -37367.83561643835}
+E             {'prices': [6, 3, 3, 6, 3, 3, ...]} != {'prices': [3, 3, 4, 3, 3, 3, ...]}
+E             Use -v to get more diff
+
+experiments/tests/test_exact_lean.py:136: AssertionError
+_________ test_the_storage_type_holds_every_state[0-constrained-128-0] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10acf2780>, cap = 128
+first = 0, shelf = 0, regime = 'constrained'
+
+    @pytest.mark.parametrize("cap,first", [(127, 0), (128, 0), (32767, 0), (32768, 0), (100, 300), (127, 40000)])
+    @pytest.mark.parametrize("shelf,regime", [(3, "free"), (0, "constrained")])
+    def test_the_storage_type_holds_every_state(monkeypatch, cap, first, shelf, regime):
+        """test-engineer, T3.3c r1: states at the edges of each storage type, and a first morning above the
+        capacity, give exactly T3.3's output (the type is chosen from the capacity and that morning's stock)."""
+        sku, D = case(2, shelf, regime, t=8)
+        sku = dataclasses.replace(sku, cap=cap, pack=cap, on_hand=(first,) + (0,) * (max(shelf, 1) - 1), pipeline=(0,))
+        D = D * (max(cap, first) // 40)
+        ref = t33(sku, D)
+        assert first or any(ref["orders"])                                   # an entry of cap units is reached
+        for piece in (1, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/tests/test_exact_lean.py:38: in lean
+    out = refmip._exact(sku, D, dp_work)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+experiments/refmip.py:352: in _exact
+    H, R = _merge(H, R, refdp._rows_unique(_successors(sku, D, t, X[a:b].astype(np.int64))[0]), dt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+H = array([], dtype=uint64), R = None
+U = array([[  0,   0,   5],
+       [  0, 128,   5]]), dt = <class 'numpy.int8'>
+
+    def _merge(H, R, U, dt):
+        """The distinct rows of R and U in key order, with their keys, stored as dt. H holds R's keys
+        (ascending, distinct); U is one piece's distinct rows in key order (refdp._unique), keyed as int64.
+        Equal keys must be equal rows."""
+        h = refdp._hash(U)
+>       assert U.min() >= 0 and U.max() <= np.iinfo(dt).max, "a state outside the layer's integer type"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: a state outside the layer's integer type
+
+experiments/refmip.py:306: AssertionError
+________ test_the_storage_type_holds_every_state[0-constrained-32767-0] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ad84c50>
+cap = 32767, first = 0, shelf = 0, regime = 'constrained'
+
+    @pytest.mark.parametrize("cap,first", [(127, 0), (128, 0), (32767, 0), (32768, 0), (100, 300), (127, 40000)])
+    @pytest.mark.parametrize("shelf,regime", [(3, "free"), (0, "constrained")])
+    def test_the_storage_type_holds_every_state(monkeypatch, cap, first, shelf, regime):
+        """test-engineer, T3.3c r1: states at the edges of each storage type, and a first morning above the
+        capacity, give exactly T3.3's output (the type is chosen from the capacity and that morning's stock)."""
+        sku, D = case(2, shelf, regime, t=8)
+        sku = dataclasses.replace(sku, cap=cap, pack=cap, on_hand=(first,) + (0,) * (max(shelf, 1) - 1), pipeline=(0,))
+        D = D * (max(cap, first) // 40)
+        ref = t33(sku, D)
+        assert first or any(ref["orders"])                                   # an entry of cap units is reached
+        for piece in (1, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/tests/test_exact_lean.py:38: in lean
+    out = refmip._exact(sku, D, dp_work)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+experiments/refmip.py:352: in _exact
+    H, R = _merge(H, R, refdp._rows_unique(_successors(sku, D, t, X[a:b].astype(np.int64))[0]), dt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+H = array([], dtype=uint64), R = None
+U = array([[    0, 32767,     5],
+       [    0,     0,     5]])
+dt = <class 'numpy.int8'>
+
+    def _merge(H, R, U, dt):
+        """The distinct rows of R and U in key order, with their keys, stored as dt. H holds R's keys
+        (ascending, distinct); U is one piece's distinct rows in key order (refdp._unique), keyed as int64.
+        Equal keys must be equal rows."""
+        h = refdp._hash(U)
+>       assert U.min() >= 0 and U.max() <= np.iinfo(dt).max, "a state outside the layer's integer type"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: a state outside the layer's integer type
+
+experiments/refmip.py:306: AssertionError
+________ test_the_storage_type_holds_every_state[0-constrained-32768-0] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10aced820>
+cap = 32768, first = 0, shelf = 0, regime = 'constrained'
+
+    @pytest.mark.parametrize("cap,first", [(127, 0), (128, 0), (32767, 0), (32768, 0), (100, 300), (127, 40000)])
+    @pytest.mark.parametrize("shelf,regime", [(3, "free"), (0, "constrained")])
+    def test_the_storage_type_holds_every_state(monkeypatch, cap, first, shelf, regime):
+        """test-engineer, T3.3c r1: states at the edges of each storage type, and a first morning above the
+        capacity, give exactly T3.3's output (the type is chosen from the capacity and that morning's stock)."""
+        sku, D = case(2, shelf, regime, t=8)
+        sku = dataclasses.replace(sku, cap=cap, pack=cap, on_hand=(first,) + (0,) * (max(shelf, 1) - 1), pipeline=(0,))
+        D = D * (max(cap, first) // 40)
+        ref = t33(sku, D)
+        assert first or any(ref["orders"])                                   # an entry of cap units is reached
+        for piece in (1, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/tests/test_exact_lean.py:38: in lean
+    out = refmip._exact(sku, D, dp_work)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+experiments/refmip.py:352: in _exact
+    H, R = _merge(H, R, refdp._rows_unique(_successors(sku, D, t, X[a:b].astype(np.int64))[0]), dt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+H = array([], dtype=uint64), R = None
+U = array([[    0,     0,     5],
+       [    0, 32768,     5]])
+dt = <class 'numpy.int8'>
+
+    def _merge(H, R, U, dt):
+        """The distinct rows of R and U in key order, with their keys, stored as dt. H holds R's keys
+        (ascending, distinct); U is one piece's distinct rows in key order (refdp._unique), keyed as int64.
+        Equal keys must be equal rows."""
+        h = refdp._hash(U)
+>       assert U.min() >= 0 and U.max() <= np.iinfo(dt).max, "a state outside the layer's integer type"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: a state outside the layer's integer type
+
+experiments/refmip.py:306: AssertionError
+________ test_the_storage_type_holds_every_state[0-constrained-100-300] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10acea7b0>, cap = 100
+first = 300, shelf = 0, regime = 'constrained'
+
+    @pytest.mark.parametrize("cap,first", [(127, 0), (128, 0), (32767, 0), (32768, 0), (100, 300), (127, 40000)])
+    @pytest.mark.parametrize("shelf,regime", [(3, "free"), (0, "constrained")])
+    def test_the_storage_type_holds_every_state(monkeypatch, cap, first, shelf, regime):
+        """test-engineer, T3.3c r1: states at the edges of each storage type, and a first morning above the
+        capacity, give exactly T3.3's output (the type is chosen from the capacity and that morning's stock)."""
+        sku, D = case(2, shelf, regime, t=8)
+        sku = dataclasses.replace(sku, cap=cap, pack=cap, on_hand=(first,) + (0,) * (max(shelf, 1) - 1), pipeline=(0,))
+        D = D * (max(cap, first) // 40)
+        ref = t33(sku, D)
+        assert first or any(ref["orders"])                                   # an entry of cap units is reached
+        for piece in (1, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref
+E           AssertionError: assert {'bound': 100...d': 'dp', ...} == {'bound': 145...d': 'dp', ...}
+E             
+E             Omitting 4 identical items, use -vv to show
+E             Differing items:
+E             {'orders': [0, 0, 0, 1, 0, 0, ...]} != {'orders': [0, 0, 0, 0, 0, 0, ...]}
+E             {'incumbent': 100.81834246575346} != {'incumbent': 145.34365068493156}
+E             {'bound': 100.81844328409592} != {'bound': 145.34379602858223}
+E             {'dual': 100.81834246575346} != {'dual': 145.34365068493156}
+E             Use -v to get more diff
+
+experiments/tests/test_exact_lean.py:136: AssertionError
+_______ test_the_storage_type_holds_every_state[0-constrained-127-40000] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ace86e0>, cap = 127
+first = 40000, shelf = 0, regime = 'constrained'
+
+    @pytest.mark.parametrize("cap,first", [(127, 0), (128, 0), (32767, 0), (32768, 0), (100, 300), (127, 40000)])
+    @pytest.mark.parametrize("shelf,regime", [(3, "free"), (0, "constrained")])
+    def test_the_storage_type_holds_every_state(monkeypatch, cap, first, shelf, regime):
+        """test-engineer, T3.3c r1: states at the edges of each storage type, and a first morning above the
+        capacity, give exactly T3.3's output (the type is chosen from the capacity and that morning's stock)."""
+        sku, D = case(2, shelf, regime, t=8)
+        sku = dataclasses.replace(sku, cap=cap, pack=cap, on_hand=(first,) + (0,) * (max(shelf, 1) - 1), pipeline=(0,))
+        D = D * (max(cap, first) // 40)
+        ref = t33(sku, D)
+        assert first or any(ref["orders"])                                   # an entry of cap units is reached
+        for piece in (1, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref
+E           AssertionError: assert {'bound': 317...d': 'dp', ...} == {'bound': 207...d': 'dp', ...}
+E             
+E             Omitting 3 identical items, use -vv to show
+E             Differing items:
+E             {'bound': 317.50031750000005} != {'bound': 20786.726266157537}
+E             {'dual': 317.50000000000006} != {'dual': 20786.70547945206}
+E             {'orders': [0, 1, 0, 0, 0, 1, ...]} != {'orders': [0, 0, 0, 0, 0, 0, ...]}
+E             {'incumbent': 317.50000000000006} != {'incumbent': 20786.70547945206}
+E             {'prices': [5, 5, 5, 5, 5, 5, ...]} != {'prices': [5, 4, 4, 4, 4, 4, ...]}
+E             Use -v to get more diff
+
+experiments/tests/test_exact_lean.py:136: AssertionError
+=========================== short test summary info ============================
+FAILED experiments/tests/test_exact_lean.py::test_the_storage_type_holds_every_state[3-free-128-0]
+FAILED experiments/tests/test_exact_lean.py::test_the_storage_type_holds_every_state[3-free-32767-0]
+FAILED experiments/tests/test_exact_lean.py::test_the_storage_type_holds_every_state[3-free-32768-0]
+FAILED experiments/tests/test_exact_lean.py::test_the_storage_type_holds_every_state[3-free-100-300]
+FAILED experiments/tests/test_exact_lean.py::test_the_storage_type_holds_every_state[3-free-127-40000]
+FAILED experiments/tests/test_exact_lean.py::test_the_storage_type_holds_every_state[0-constrained-128-0]
+FAILED experiments/tests/test_exact_lean.py::test_the_storage_type_holds_every_state[0-constrained-32767-0]
+FAILED experiments/tests/test_exact_lean.py::test_the_storage_type_holds_every_state[0-constrained-32768-0]
+FAILED experiments/tests/test_exact_lean.py::test_the_storage_type_holds_every_state[0-constrained-100-300]
+FAILED experiments/tests/test_exact_lean.py::test_the_storage_type_holds_every_state[0-constrained-127-40000]
+10 failed, 2 passed, 14 deselected in 1.44s
