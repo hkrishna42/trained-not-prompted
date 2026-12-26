@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-26T03:37:41Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 40/100 done. Ledger: 2720 events.
+== LAB BRIEF 2026-12-26T03:38:18Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 40/100 done. Ledger: 2721 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,14 +17,14 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-26T02:51:27Z by baseline-engineer):
-  T3.3c documents, commit ef933b1 on the worktree branch (main bdbfee2 merged first): T3.3c-expected.md gains the outcome of the ten cited runs (IDs, footprints 0.34/0.40/0.79/0.74 GB against 8.42/9.50/12.40/14.42, cited CPU ratios up to 1.169 with the new code beside other processes, the like-for-like 0.956-0.993 from scratch R-20261226-014432-859993), the limits (seed 0, free prices, constructed world; constrained regime and other seeds before the campaign is planned) and that refmip_t33.py stays. T3.3-pass-D0288.md's memory section gets one pointer line; its old figures stay. docs/T3.3_reference_bounds.md has no passage on route 2's memory or storage, so it is unchanged. I checked every cit
-  NEXT: Lead: merge ef933b1; a test-engineer reviews T3.3c; then baseline-engineer closes T3.3c with ./h task done.
-  RISKS: Seed 0 and free prices only; the constrained regime and other seeds are unmeasured.
+Last handover (2026-12-26T03:38:17Z by lead):
+  T3.3c (hindsight's memory) passed round 1 by test-engineer (docs/reviews/task-T3.3c__test-engineer__r1.md, four minor findings). The code has been on main since 86cec51. Ten cited runs by run-operator: comparison R-20261226-024857-25c37f, all_equal and all_under_3GB true, footprint 0.34 to 0.79 GB on seed 0 with free prices; the lead found the skus.json files byte for byte equal. The reviewer's scratch runs reach 1.35 GB under constrained prices, so 0.79 GB is not a planning figure. baseline-engineer (a2c08ccf11af5b1d1) is adding the reviewer's storage-type test to test_exact_lean.py and two lines to T3.3c-expected.md, and then closes T3.3c. main is pushed at b274820.
+  NEXT: When baseline-engineer returns: read the diff (only experiments/tests/test_exact_lean.py and docs may change), run that test file on a merged copy, merge with --no-ff, commit its run folder, push, and check that T3.3c is done. If Hari has answered T0.9, do that first: for b, correct docs/HARNESS.md lines 87 to 91, then Hari re-signs and the auditor (a02509a894fe32a39) re-reviews.
+  RISKS: Main building work waits on Hari: T0.9, then T0.8's and G1's signatures. Constrained prices and other seeds at full size are measured only in scratch; T3.3a's projection makes the registered runs. R-20261226-031953-e97e17 will always show as running (wrapper killed by mistake, work redone; see the l
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
