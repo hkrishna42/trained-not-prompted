@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-26T00:18:51Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 39/100 done. Ledger: 2621 events.
+== LAB BRIEF 2026-12-26T00:20:59Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 39/100 done. Ledger: 2625 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -11,7 +11,7 @@ In flight:
   T0.9 [review] hari: Decide what the run record's python field records
   T1.11 [in_progress] protocol-author: The first amendment after the G1 signature
   T3.3c [in_progress] baseline-engineer: hindsight needs less memory, with exactly the same output
-  T3.3d [in_progress] baseline-engineer: Three small points left by the oracle's second review
+  T3.3d [review] baseline-engineer: Three small points left by the oracle's second review
 Ready to start (dependencies met):
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
