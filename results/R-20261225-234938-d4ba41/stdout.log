@@ -1,0 +1,453 @@
+FFFFFFFFFFFFFF                                                           [100%]
+=================================== FAILURES ===================================
+___ test_the_lean_route_gives_exactly_the_output_t33_passed[1-3-free-False] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110d52a50>, lead = 1
+shelf = 3, regime = 'free', zero_days = False
+
+    @pytest.mark.parametrize("lead,shelf,regime,zero_days", CASES)
+    def test_the_lean_route_gives_exactly_the_output_t33_passed(monkeypatch, lead, shelf, regime, zero_days):
+        sku, D = case(lead, shelf, regime, zero_days)
+        assert sku.hold == (regime == "constrained" and shelf == 0)
+        ref = t33(sku, D)
+        for piece in (1, 7, 50, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref, piece
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110d52a50>
+sku = Sku(T=18, t0=0, prices=array([1.25, 1.49, 1.74, 1.99, 2.24, 2.49, 2.74, 2.99]), allowed=(3, 4, 5, 6), hold=False, satu....25, d=0.0, pi_L=0.0, v_T=1.0, p_ref=2.49, phi=0.0, pack=2, cap=19, q_max=64, L=1, S=3, on_hand=(6, 6, 4), pipeline=())
+D = array([[17, 11,  8,  5,  4,  3,  2,  2],
+       [15, 10,  7,  5,  3,  3,  2,  2],
+       [ 5,  3,  2,  1,  1,  0,  0, ...   [16, 10,  7,  5,  4,  3,  2,  2],
+       [32, 21, 14, 11,  8,  6,  5,  4],
+       [ 8,  5,  3,  2,  2,  1,  1,  1]])
+piece = 1, dp_work = 30000000
+
+    def lean(monkeypatch, sku, D, piece, dp_work=refmip.DP_WORK):
+>       monkeypatch.setattr(refmip, "PIECE_ROWS", piece)
+E       AttributeError: <module 'experiments.refmip' from '/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/refmip.py'> has no attribute 'PIECE_ROWS'
+
+experiments/tests/test_exact_lean.py:36: AttributeError
+___ test_the_lean_route_gives_exactly_the_output_t33_passed[3-3-free-False] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x105486db0>, lead = 3
+shelf = 3, regime = 'free', zero_days = False
+
+    @pytest.mark.parametrize("lead,shelf,regime,zero_days", CASES)
+    def test_the_lean_route_gives_exactly_the_output_t33_passed(monkeypatch, lead, shelf, regime, zero_days):
+        sku, D = case(lead, shelf, regime, zero_days)
+        assert sku.hold == (regime == "constrained" and shelf == 0)
+        ref = t33(sku, D)
+        for piece in (1, 7, 50, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref, piece
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x105486db0>
+sku = Sku(T=18, t0=0, prices=array([1.25, 1.49, 1.74, 1.99, 2.24, 2.49, 2.74, 2.99]), allowed=(3, 4, 5, 6), hold=False, satu... d=0.0, pi_L=0.0, v_T=1.0, p_ref=2.49, phi=0.0, pack=2, cap=24, q_max=64, L=3, S=3, on_hand=(4, 6, 4), pipeline=(6, 4))
+D = array([[17, 11,  8,  5,  4,  3,  2,  2],
+       [15, 10,  7,  5,  3,  3,  2,  2],
+       [ 5,  3,  2,  1,  1,  0,  0, ...   [16, 10,  7,  5,  4,  3,  2,  2],
+       [32, 21, 14, 11,  8,  6,  5,  4],
+       [ 8,  5,  3,  2,  2,  1,  1,  1]])
+piece = 1, dp_work = 30000000
+
+    def lean(monkeypatch, sku, D, piece, dp_work=refmip.DP_WORK):
+>       monkeypatch.setattr(refmip, "PIECE_ROWS", piece)
+E       AttributeError: <module 'experiments.refmip' from '/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/refmip.py'> has no attribute 'PIECE_ROWS'
+
+experiments/tests/test_exact_lean.py:36: AttributeError
+_ test_the_lean_route_gives_exactly_the_output_t33_passed[2-0-constrained-False] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bddee0>, lead = 2
+shelf = 0, regime = 'constrained', zero_days = False
+
+    @pytest.mark.parametrize("lead,shelf,regime,zero_days", CASES)
+    def test_the_lean_route_gives_exactly_the_output_t33_passed(monkeypatch, lead, shelf, regime, zero_days):
+        sku, D = case(lead, shelf, regime, zero_days)
+        assert sku.hold == (regime == "constrained" and shelf == 0)
+        ref = t33(sku, D)
+        for piece in (1, 7, 50, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref, piece
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bddee0>
+sku = Sku(T=18, t0=0, prices=array([1.25, 1.49, 1.74, 1.99, 2.24, 2.49, 2.74, 2.99]), allowed=(3, 4, 5), hold=np.True_, satu...=0.25, d=0.0, pi_L=0.0, v_T=1.0, p_ref=2.49, phi=0.0, pack=2, cap=24, q_max=64, L=2, S=0, on_hand=(18,), pipeline=(6,))
+D = array([[17, 11,  8,  5,  4,  3,  2,  2],
+       [15, 10,  7,  5,  3,  3,  2,  2],
+       [ 5,  3,  2,  1,  1,  0,  0, ...   [16, 10,  7,  5,  4,  3,  2,  2],
+       [32, 21, 14, 11,  8,  6,  5,  4],
+       [ 8,  5,  3,  2,  2,  1,  1,  1]])
+piece = 1, dp_work = 30000000
+
+    def lean(monkeypatch, sku, D, piece, dp_work=refmip.DP_WORK):
+>       monkeypatch.setattr(refmip, "PIECE_ROWS", piece)
+E       AttributeError: <module 'experiments.refmip' from '/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/refmip.py'> has no attribute 'PIECE_ROWS'
+
+experiments/tests/test_exact_lean.py:36: AttributeError
+____ test_the_lean_route_gives_exactly_the_output_t33_passed[1-3-free-True] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bde060>, lead = 1
+shelf = 3, regime = 'free', zero_days = True
+
+    @pytest.mark.parametrize("lead,shelf,regime,zero_days", CASES)
+    def test_the_lean_route_gives_exactly_the_output_t33_passed(monkeypatch, lead, shelf, regime, zero_days):
+        sku, D = case(lead, shelf, regime, zero_days)
+        assert sku.hold == (regime == "constrained" and shelf == 0)
+        ref = t33(sku, D)
+        for piece in (1, 7, 50, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref, piece
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bde060>
+sku = Sku(T=18, t0=0, prices=array([1.25, 1.49, 1.74, 1.99, 2.24, 2.49, 2.74, 2.99]), allowed=(3, 4, 5, 6), hold=False, satu....25, d=0.0, pi_L=0.0, v_T=1.0, p_ref=2.49, phi=0.0, pack=2, cap=19, q_max=64, L=1, S=3, on_hand=(6, 6, 4), pipeline=())
+D = array([[ 0,  0,  0,  0,  0,  0,  0,  0],
+       [15, 10,  7,  5,  3,  3,  2,  2],
+       [ 0,  0,  0,  0,  0,  0,  0, ...   [16, 10,  7,  5,  4,  3,  2,  2],
+       [ 0,  0,  0,  0,  0,  0,  0,  0],
+       [ 8,  5,  3,  2,  2,  1,  1,  1]])
+piece = 1, dp_work = 30000000
+
+    def lean(monkeypatch, sku, D, piece, dp_work=refmip.DP_WORK):
+>       monkeypatch.setattr(refmip, "PIECE_ROWS", piece)
+E       AttributeError: <module 'experiments.refmip' from '/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/refmip.py'> has no attribute 'PIECE_ROWS'
+
+experiments/tests/test_exact_lean.py:36: AttributeError
+_ test_the_lean_route_gives_exactly_the_output_t33_passed[3-2-constrained-True] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bde210>, lead = 3
+shelf = 2, regime = 'constrained', zero_days = True
+
+    @pytest.mark.parametrize("lead,shelf,regime,zero_days", CASES)
+    def test_the_lean_route_gives_exactly_the_output_t33_passed(monkeypatch, lead, shelf, regime, zero_days):
+        sku, D = case(lead, shelf, regime, zero_days)
+        assert sku.hold == (regime == "constrained" and shelf == 0)
+        ref = t33(sku, D)
+        for piece in (1, 7, 50, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref, piece
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bde210>
+sku = Sku(T=18, t0=0, prices=array([1.25, 1.49, 1.74, 1.99, 2.24, 2.49, 2.74, 2.99]), allowed=(3, 4, 5), hold=np.False_, sat...25, d=0.0, pi_L=0.0, v_T=1.0, p_ref=2.49, phi=0.0, pack=2, cap=20, q_max=64, L=3, S=2, on_hand=(4, 6), pipeline=(6, 4))
+D = array([[ 0,  0,  0,  0,  0,  0,  0,  0],
+       [15, 10,  7,  5,  3,  3,  2,  2],
+       [ 0,  0,  0,  0,  0,  0,  0, ...   [16, 10,  7,  5,  4,  3,  2,  2],
+       [ 0,  0,  0,  0,  0,  0,  0,  0],
+       [ 8,  5,  3,  2,  2,  1,  1,  1]])
+piece = 1, dp_work = 30000000
+
+    def lean(monkeypatch, sku, D, piece, dp_work=refmip.DP_WORK):
+>       monkeypatch.setattr(refmip, "PIECE_ROWS", piece)
+E       AttributeError: <module 'experiments.refmip' from '/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/refmip.py'> has no attribute 'PIECE_ROWS'
+
+experiments/tests/test_exact_lean.py:36: AttributeError
+___ test_the_lean_route_gives_exactly_the_output_t33_passed[4-2-free-False] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bdb9e0>, lead = 4
+shelf = 2, regime = 'free', zero_days = False
+
+    @pytest.mark.parametrize("lead,shelf,regime,zero_days", CASES)
+    def test_the_lean_route_gives_exactly_the_output_t33_passed(monkeypatch, lead, shelf, regime, zero_days):
+        sku, D = case(lead, shelf, regime, zero_days)
+        assert sku.hold == (regime == "constrained" and shelf == 0)
+        ref = t33(sku, D)
+        for piece in (1, 7, 50, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref, piece
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bdb9e0>
+sku = Sku(T=18, t0=0, prices=array([1.25, 1.49, 1.74, 1.99, 2.24, 2.49, 2.74, 2.99]), allowed=(3, 4, 5, 6), hold=False, satu...d=0.0, pi_L=0.0, v_T=1.0, p_ref=2.49, phi=0.0, pack=2, cap=30, q_max=64, L=4, S=2, on_hand=(10, 6), pipeline=(6, 4, 4))
+D = array([[17, 11,  8,  5,  4,  3,  2,  2],
+       [15, 10,  7,  5,  3,  3,  2,  2],
+       [ 5,  3,  2,  1,  1,  0,  0, ...   [16, 10,  7,  5,  4,  3,  2,  2],
+       [32, 21, 14, 11,  8,  6,  5,  4],
+       [ 8,  5,  3,  2,  2,  1,  1,  1]])
+piece = 1, dp_work = 30000000
+
+    def lean(monkeypatch, sku, D, piece, dp_work=refmip.DP_WORK):
+>       monkeypatch.setattr(refmip, "PIECE_ROWS", piece)
+E       AttributeError: <module 'experiments.refmip' from '/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/refmip.py'> has no attribute 'PIECE_ROWS'
+
+experiments/tests/test_exact_lean.py:36: AttributeError
+_ test_the_lean_route_gives_exactly_the_output_t33_passed[2-4-constrained-False] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110be7620>, lead = 2
+shelf = 4, regime = 'constrained', zero_days = False
+
+    @pytest.mark.parametrize("lead,shelf,regime,zero_days", CASES)
+    def test_the_lean_route_gives_exactly_the_output_t33_passed(monkeypatch, lead, shelf, regime, zero_days):
+        sku, D = case(lead, shelf, regime, zero_days)
+        assert sku.hold == (regime == "constrained" and shelf == 0)
+        ref = t33(sku, D)
+        for piece in (1, 7, 50, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref, piece
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110be7620>
+sku = Sku(T=18, t0=0, prices=array([1.25, 1.49, 1.74, 1.99, 2.24, 2.49, 2.74, 2.99]), allowed=(3, 4, 5), hold=np.False_, sat...d=0.0, pi_L=0.0, v_T=1.0, p_ref=2.49, phi=0.0, pack=2, cap=24, q_max=64, L=2, S=4, on_hand=(4, 6, 4, 4), pipeline=(6,))
+D = array([[17, 11,  8,  5,  4,  3,  2,  2],
+       [15, 10,  7,  5,  3,  3,  2,  2],
+       [ 5,  3,  2,  1,  1,  0,  0, ...   [16, 10,  7,  5,  4,  3,  2,  2],
+       [32, 21, 14, 11,  8,  6,  5,  4],
+       [ 8,  5,  3,  2,  2,  1,  1,  1]])
+piece = 1, dp_work = 30000000
+
+    def lean(monkeypatch, sku, D, piece, dp_work=refmip.DP_WORK):
+>       monkeypatch.setattr(refmip, "PIECE_ROWS", piece)
+E       AttributeError: <module 'experiments.refmip' from '/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/refmip.py'> has no attribute 'PIECE_ROWS'
+
+experiments/tests/test_exact_lean.py:36: AttributeError
+____ test_the_lean_route_gives_exactly_the_output_t33_passed[1-0-free-True] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bd5d90>, lead = 1
+shelf = 0, regime = 'free', zero_days = True
+
+    @pytest.mark.parametrize("lead,shelf,regime,zero_days", CASES)
+    def test_the_lean_route_gives_exactly_the_output_t33_passed(monkeypatch, lead, shelf, regime, zero_days):
+        sku, D = case(lead, shelf, regime, zero_days)
+        assert sku.hold == (regime == "constrained" and shelf == 0)
+        ref = t33(sku, D)
+        for piece in (1, 7, 50, 10**12):
+>           assert lean(monkeypatch, sku, D, piece) == ref, piece
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bd5d90>
+sku = Sku(T=18, t0=0, prices=array([1.25, 1.49, 1.74, 1.99, 2.24, 2.49, 2.74, 2.99]), allowed=(3, 4, 5, 6), hold=False, satu... K=0.25, d=0.0, pi_L=0.0, v_T=1.0, p_ref=2.49, phi=0.0, pack=2, cap=20, q_max=64, L=1, S=0, on_hand=(20,), pipeline=())
+D = array([[ 0,  0,  0,  0,  0,  0,  0,  0],
+       [15, 10,  7,  5,  3,  3,  2,  2],
+       [ 0,  0,  0,  0,  0,  0,  0, ...   [16, 10,  7,  5,  4,  3,  2,  2],
+       [ 0,  0,  0,  0,  0,  0,  0,  0],
+       [ 8,  5,  3,  2,  2,  1,  1,  1]])
+piece = 1, dp_work = 30000000
+
+    def lean(monkeypatch, sku, D, piece, dp_work=refmip.DP_WORK):
+>       monkeypatch.setattr(refmip, "PIECE_ROWS", piece)
+E       AttributeError: <module 'experiments.refmip' from '/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/refmip.py'> has no attribute 'PIECE_ROWS'
+
+experiments/tests/test_exact_lean.py:36: AttributeError
+_________ test_the_switch_to_the_programme_comes_at_the_same_work[3-3] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bd2960>, lead = 3
+shelf = 3
+
+    @pytest.mark.parametrize("lead,shelf", [(3, 3), (4, 2), (2, 0)])
+    def test_the_switch_to_the_programme_comes_at_the_same_work(monkeypatch, lead, shelf):
+        """The smallest dp_work at which T3.3's route completes is the lean route's too: one unit below it,
+        both raise TooBig with the same count, and bound() goes on to route 3 in both."""
+        sku, D = case(lead, shelf)
+        lo, hi = 1, refmip.DP_WORK
+        while lo < hi:
+            mid = (lo + hi) // 2
+            try:
+                refmip_t33._exact(sku, D, mid)
+                hi = mid
+            except refdp.TooBig:
+                lo = mid + 1
+        with pytest.raises(refdp.TooBig) as old:
+            refmip_t33._exact(sku, D, lo - 1)
+        for piece in (5, 10**12):
+>           assert lean(monkeypatch, sku, D, piece, dp_work=lo) == t33(sku, D, dp_work=lo)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bd2960>
+sku = Sku(T=18, t0=0, prices=array([1.25, 1.49, 1.74, 1.99, 2.24, 2.49, 2.74, 2.99]), allowed=(3, 4, 5, 6), hold=False, satu... d=0.0, pi_L=0.0, v_T=1.0, p_ref=2.49, phi=0.0, pack=2, cap=24, q_max=64, L=3, S=3, on_hand=(4, 6, 4), pipeline=(6, 4))
+D = array([[17, 11,  8,  5,  4,  3,  2,  2],
+       [15, 10,  7,  5,  3,  3,  2,  2],
+       [ 5,  3,  2,  1,  1,  0,  0, ...   [16, 10,  7,  5,  4,  3,  2,  2],
+       [32, 21, 14, 11,  8,  6,  5,  4],
+       [ 8,  5,  3,  2,  2,  1,  1,  1]])
+piece = 5, dp_work = 1149056
+
+    def lean(monkeypatch, sku, D, piece, dp_work=refmip.DP_WORK):
+>       monkeypatch.setattr(refmip, "PIECE_ROWS", piece)
+E       AttributeError: <module 'experiments.refmip' from '/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/refmip.py'> has no attribute 'PIECE_ROWS'
+
+experiments/tests/test_exact_lean.py:36: AttributeError
+_________ test_the_switch_to_the_programme_comes_at_the_same_work[4-2] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bd2de0>, lead = 4
+shelf = 2
+
+    @pytest.mark.parametrize("lead,shelf", [(3, 3), (4, 2), (2, 0)])
+    def test_the_switch_to_the_programme_comes_at_the_same_work(monkeypatch, lead, shelf):
+        """The smallest dp_work at which T3.3's route completes is the lean route's too: one unit below it,
+        both raise TooBig with the same count, and bound() goes on to route 3 in both."""
+        sku, D = case(lead, shelf)
+        lo, hi = 1, refmip.DP_WORK
+        while lo < hi:
+            mid = (lo + hi) // 2
+            try:
+                refmip_t33._exact(sku, D, mid)
+                hi = mid
+            except refdp.TooBig:
+                lo = mid + 1
+        with pytest.raises(refdp.TooBig) as old:
+            refmip_t33._exact(sku, D, lo - 1)
+        for piece in (5, 10**12):
+>           assert lean(monkeypatch, sku, D, piece, dp_work=lo) == t33(sku, D, dp_work=lo)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bd2de0>
+sku = Sku(T=18, t0=0, prices=array([1.25, 1.49, 1.74, 1.99, 2.24, 2.49, 2.74, 2.99]), allowed=(3, 4, 5, 6), hold=False, satu...d=0.0, pi_L=0.0, v_T=1.0, p_ref=2.49, phi=0.0, pack=2, cap=30, q_max=64, L=4, S=2, on_hand=(10, 6), pipeline=(6, 4, 4))
+D = array([[17, 11,  8,  5,  4,  3,  2,  2],
+       [15, 10,  7,  5,  3,  3,  2,  2],
+       [ 5,  3,  2,  1,  1,  0,  0, ...   [16, 10,  7,  5,  4,  3,  2,  2],
+       [32, 21, 14, 11,  8,  6,  5,  4],
+       [ 8,  5,  3,  2,  2,  1,  1,  1]])
+piece = 5, dp_work = 3401312
+
+    def lean(monkeypatch, sku, D, piece, dp_work=refmip.DP_WORK):
+>       monkeypatch.setattr(refmip, "PIECE_ROWS", piece)
+E       AttributeError: <module 'experiments.refmip' from '/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/refmip.py'> has no attribute 'PIECE_ROWS'
+
+experiments/tests/test_exact_lean.py:36: AttributeError
+_________ test_the_switch_to_the_programme_comes_at_the_same_work[2-0] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bbad20>, lead = 2
+shelf = 0
+
+    @pytest.mark.parametrize("lead,shelf", [(3, 3), (4, 2), (2, 0)])
+    def test_the_switch_to_the_programme_comes_at_the_same_work(monkeypatch, lead, shelf):
+        """The smallest dp_work at which T3.3's route completes is the lean route's too: one unit below it,
+        both raise TooBig with the same count, and bound() goes on to route 3 in both."""
+        sku, D = case(lead, shelf)
+        lo, hi = 1, refmip.DP_WORK
+        while lo < hi:
+            mid = (lo + hi) // 2
+            try:
+                refmip_t33._exact(sku, D, mid)
+                hi = mid
+            except refdp.TooBig:
+                lo = mid + 1
+        with pytest.raises(refdp.TooBig) as old:
+            refmip_t33._exact(sku, D, lo - 1)
+        for piece in (5, 10**12):
+>           assert lean(monkeypatch, sku, D, piece, dp_work=lo) == t33(sku, D, dp_work=lo)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bbad20>
+sku = Sku(T=18, t0=0, prices=array([1.25, 1.49, 1.74, 1.99, 2.24, 2.49, 2.74, 2.99]), allowed=(3, 4, 5, 6), hold=False, satu...=0.25, d=0.0, pi_L=0.0, v_T=1.0, p_ref=2.49, phi=0.0, pack=2, cap=24, q_max=64, L=2, S=0, on_hand=(18,), pipeline=(6,))
+D = array([[17, 11,  8,  5,  4,  3,  2,  2],
+       [15, 10,  7,  5,  3,  3,  2,  2],
+       [ 5,  3,  2,  1,  1,  0,  0, ...   [16, 10,  7,  5,  4,  3,  2,  2],
+       [32, 21, 14, 11,  8,  6,  5,  4],
+       [ 8,  5,  3,  2,  2,  1,  1,  1]])
+piece = 5, dp_work = 40148
+
+    def lean(monkeypatch, sku, D, piece, dp_work=refmip.DP_WORK):
+>       monkeypatch.setattr(refmip, "PIECE_ROWS", piece)
+E       AttributeError: <module 'experiments.refmip' from '/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/refmip.py'> has no attribute 'PIECE_ROWS'
+
+experiments/tests/test_exact_lean.py:36: AttributeError
+____________________ test_bound_is_unchanged_on_every_route ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bb73b0>
+
+    def test_bound_is_unchanged_on_every_route(monkeypatch):
+        """bound() with the lean route against bound() with T3.3's, SKU by SKU, on a world whose SKUs take
+        route 1, route 2 and, with a small dp_work, route 3."""
+        world = K.make_world(n=4, t=16, w=10, h=10, q_max=64, d_cap=5, start_date="2013-03-01",
+                             sku={"shelf_life": [0, 3, 2, 4], "lead_time": [1, 2, 3, 1], "case_pack": [2, 2, 3, 2],
+                                  "price_range": [[3, 6]] * 4, "log_base": [[1.0] * 4] * 26})
+        env = K.env_for(world)
+        obs, _ = env.reset(seed=3)
+        priv = env.privileged("hindsight")
+        D = refmodel.demand_table(obs, priv)
+        skus = refmodel.skus(obs, priv, q_max=world["q_max"])
+>       monkeypatch.setattr(refmip, "PIECE_ROWS", 11)
+E       AttributeError: <module 'experiments.refmip' from '/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/refmip.py'> has no attribute 'PIECE_ROWS'
+
+experiments/tests/test_exact_lean.py:88: AttributeError
+_________ test_the_pieces_cover_every_state_once_and_respect_the_size __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bb19a0>
+
+    def test_the_pieces_cover_every_state_once_and_respect_the_size(monkeypatch):
+        sku, _ = case(3, 3)
+        X = np.array(refdp.enumerate_states(sku, sku.cap, sku.cap, None))[:200]
+        n = len(sku.allowed) * (refdp._qmax(sku, X, sku.cap) + 1)
+        for size in (1, 50, 10**9):
+>           monkeypatch.setattr(refmip, "PIECE_ROWS", size)
+E           AttributeError: <module 'experiments.refmip' from '/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/refmip.py'> has no attribute 'PIECE_ROWS'
+
+experiments/tests/test_exact_lean.py:103: AttributeError
+___________________ test_the_lean_route_holds_less_than_t33s ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bb2420>
+
+    def test_the_lean_route_holds_less_than_t33s(monkeypatch):
+        """The point of the change, on one larger case: the traced peak (numpy reports its buffers to
+        tracemalloc) falls well below T3.3's, with the output equal."""
+        sku, D = case(3, 4, t=40, cap_days=8)
+        tracemalloc.start()
+        ref = t33(sku, D)
+        old = tracemalloc.get_traced_memory()[1]
+        tracemalloc.reset_peak()
+>       out = lean(monkeypatch, sku, D, 20_000)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_exact_lean.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110bb2420>
+sku = Sku(T=40, t0=0, prices=array([1.25, 1.49, 1.74, 1.99, 2.24, 2.49, 2.74, 2.99]), allowed=(3, 4, 5, 6), hold=False, satu...0.0, pi_L=0.0, v_T=1.0, p_ref=2.49, phi=0.0, pack=2, cap=30, q_max=64, L=3, S=4, on_hand=(4, 6, 4, 4), pipeline=(6, 4))
+D = array([[17, 11,  8,  5,  4,  3,  2,  2],
+       [15, 10,  7,  5,  3,  3,  2,  2],
+       [ 5,  3,  2,  1,  1,  0,  0, ...   [16, 10,  7,  5,  4,  3,  2,  2],
+       [42, 28, 19, 14, 11,  9,  7,  6],
+       [ 7,  4,  3,  2,  1,  1,  1,  0]])
+piece = 20000, dp_work = 30000000
+
+    def lean(monkeypatch, sku, D, piece, dp_work=refmip.DP_WORK):
+>       monkeypatch.setattr(refmip, "PIECE_ROWS", piece)
+E       AttributeError: <module 'experiments.refmip' from '/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/refmip.py'> has no attribute 'PIECE_ROWS'
+
+experiments/tests/test_exact_lean.py:36: AttributeError
+=========================== short test summary info ============================
+FAILED experiments/tests/test_exact_lean.py::test_the_lean_route_gives_exactly_the_output_t33_passed[1-3-free-False]
+FAILED experiments/tests/test_exact_lean.py::test_the_lean_route_gives_exactly_the_output_t33_passed[3-3-free-False]
+FAILED experiments/tests/test_exact_lean.py::test_the_lean_route_gives_exactly_the_output_t33_passed[2-0-constrained-False]
+FAILED experiments/tests/test_exact_lean.py::test_the_lean_route_gives_exactly_the_output_t33_passed[1-3-free-True]
+FAILED experiments/tests/test_exact_lean.py::test_the_lean_route_gives_exactly_the_output_t33_passed[3-2-constrained-True]
+FAILED experiments/tests/test_exact_lean.py::test_the_lean_route_gives_exactly_the_output_t33_passed[4-2-free-False]
+FAILED experiments/tests/test_exact_lean.py::test_the_lean_route_gives_exactly_the_output_t33_passed[2-4-constrained-False]
+FAILED experiments/tests/test_exact_lean.py::test_the_lean_route_gives_exactly_the_output_t33_passed[1-0-free-True]
+FAILED experiments/tests/test_exact_lean.py::test_the_switch_to_the_programme_comes_at_the_same_work[3-3]
+FAILED experiments/tests/test_exact_lean.py::test_the_switch_to_the_programme_comes_at_the_same_work[4-2]
+FAILED experiments/tests/test_exact_lean.py::test_the_switch_to_the_programme_comes_at_the_same_work[2-0]
+FAILED experiments/tests/test_exact_lean.py::test_bound_is_unchanged_on_every_route
+FAILED experiments/tests/test_exact_lean.py::test_the_pieces_cover_every_state_once_and_respect_the_size
+FAILED experiments/tests/test_exact_lean.py::test_the_lean_route_holds_less_than_t33s
+14 failed in 71.65s (0:01:11)
