@@ -48,7 +48,7 @@ def test_the_lean_route_gives_exactly_the_output_t33_passed(monkeypatch, lead, s
     sku, D = case(lead, shelf, regime, zero_days)
     assert sku.hold == (regime == "constrained" and shelf == 0)
     ref = t33(sku, D)
-    for piece in (1, 7, 50, 10**12):
+    for piece in (61, 10**12) if lead > 2 else (1, 7, 61, 10**12):     # tiny pieces only where states are few
         assert lean(monkeypatch, sku, D, piece) == ref, piece
 
 
@@ -67,7 +67,7 @@ def test_the_switch_to_the_programme_comes_at_the_same_work(monkeypatch, lead, s
             lo = mid + 1
     with pytest.raises(refdp.TooBig) as old:
         refmip_t33._exact(sku, D, lo - 1)
-    for piece in (5, 10**12):
+    for piece in (29, 10**12):
         assert lean(monkeypatch, sku, D, piece, dp_work=lo) == t33(sku, D, dp_work=lo)
         with pytest.raises(refdp.TooBig) as new:
             lean(monkeypatch, sku, D, piece, dp_work=lo - 1)

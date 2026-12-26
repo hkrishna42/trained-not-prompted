@@ -34,6 +34,7 @@ Three reductions change no optimum, so the bound stays a bound:
 - HiGHS stops at a node limit (deterministic), with a time limit only as a safety net; its dual bound
   is valid wherever it stops.
 """
+import itertools
 import math
 
 import numpy as np
@@ -218,6 +219,7 @@ def _stock_cohorts(g, sku, s, m, fixed_arrivals):
 
 GAP, NODES, SAFETY_SECONDS = 1e-4, 1, 600.0     # the root node with HiGHS's cuts (D-0211)
 DP_WORK = 30_000_000                             # transitions the exact deterministic DP may enumerate
+PIECE_ROWS = 500_000  # successor rows the exact route builds at once (T3.3c: memory only, every output as before)
 
 
 def bound(sku, D, *, gap=GAP, nodes=NODES, time_limit=SAFETY_SECONDS, dp_work=DP_WORK, exact_routes=True):
@@ -279,33 +281,97 @@ def _successors(sku, D, t, X):
     return rows, r[k] - sku.K * (q > 0), xi[k], jj[k], q
 
 
+def _pieces(sku, t, X):
+    """Contiguous runs of whole states of X whose successors number about PIECE_ROWS (one state at least)."""
+    per = 1 if sku.hold and not sku.saturday[t] else len(sku.allowed)
+    n = per * (refdp._qmax(sku, X, sku.cap) + 1)
+    start = (np.cumsum(n) - n) // PIECE_ROWS                            # the piece each state starts in
+    cuts = [0, *(np.flatnonzero(np.diff(start)) + 1).tolist(), len(X)]
+    return list(itertools.pairwise(cuts))
+
+
+def _compact(A):
+    """A in the smallest signed integer type that holds it: exact, and widened back before any arithmetic."""
+    for dt in (np.int8, np.int16, np.int32):
+        if not len(A) or (A.min() >= np.iinfo(dt).min and A.max() <= np.iinfo(dt).max):
+            return A.astype(dt)
+    return A
+
+
+def _merge(H, R, U):
+    """The distinct rows of R and U in key order, with their keys. H holds R's keys (ascending, distinct);
+    U is one piece's distinct rows in key order (refdp._unique). Equal keys must be equal rows."""
+    h = refdp._hash(U)
+    if not len(H):
+        return h, U
+    pos = np.searchsorted(H, h)
+    at = np.minimum(pos, len(H) - 1)
+    dup = H[at] == h
+    assert np.array_equal(R[at[dup]], U[dup]), "a 64-bit key collision between two different states"
+    new = ~dup
+    return np.insert(H, pos[new], h[new]), np.insert(R, pos[new], U[new], axis=0)
+
+
+def _find(H, X, rows):
+    """refdp._lookup(X, rows) for a layer X in key order with keys H (ascending, distinct), without
+    hashing X again: the index of each row of `rows` in X, or -1 where it is not in X."""
+    hr = refdp._hash(rows)
+    pos = np.minimum(np.searchsorted(H, hr), len(H) - 1)
+    idx = np.where(H[pos] == hr, pos, -1)
+    hit = idx >= 0
+    assert np.array_equal(X[idx[hit]], rows[hit]), "a 64-bit key collision between two different states"
+    return idx
+
+
 def _exact(sku, D, dp_work):
     """The hindsight optimum itself for any SKU whose reachable states are few: exact deterministic DP
     over the true state (on hand by age, pipeline, held index), the states reachable from day 0's on
     each day enumerated forward, then backward induction. Nothing is relaxed. Raises refdp.TooBig once
-    the transitions enumerated exceed dp_work; bound() then falls back to the programme."""
-    layers, work = [refdp._x0(sku)[None, :]], 0
+    the transitions enumerated exceed dp_work; bound() then falls back to the programme.
+
+    T3.3c, memory only: a day is built in pieces of whole states (PIECE_ROWS successor rows), and each
+    piece's distinct rows are merged at once into the day's distinct rows in key order, which is the
+    layer refdp._rows_unique gives. Layers are stored compactly with their keys; the backward step keeps
+    the index of each state's chosen next state, and drops each layer once it is no longer read. The
+    states, their order, each state's actions and their order, the work count and every operation on
+    the values are T3.3's (experiments/refmip_t33.py), so every output is too."""
+    X = refdp._x0(sku)[None, :]
+    layers, keys, work = [_compact(X)], [refdp._hash(X)], 0
     for t in range(sku.T - 1):
-        X = layers[t]                                                   # count before building any row
-        per = 1 if sku.hold and not sku.saturday[t] else len(sku.allowed)
+        per = 1 if sku.hold and not sku.saturday[t] else len(sku.allowed)  # count before building any row
         work += per * int((refdp._qmax(sku, X, sku.cap) + 1).sum())
         if work > dp_work:
             raise refdp.TooBig(work)
-        layers.append(refdp._rows_unique(_successors(sku, D, t, X)[0]))
+        H, R = np.zeros(0, dtype=np.uint64), None
+        for a, b in _pieces(sku, t, X):
+            H, R = _merge(H, R, refdp._rows_unique(_successors(sku, D, t, X[a:b])[0]))
+        X, R = R, None
+        layers.append(_compact(X))
+        keys.append(H)
     V, choice = None, [None] * sku.T
     for t in range(sku.T - 1, -1, -1):
-        rows, r, src, jj, q = _successors(sku, D, t, layers[t])
-        val = r if V is None else r + V[refdp._lookup(layers[t + 1], rows)]
-        order = np.lexsort((-val, src))                                 # best action first, per state
-        first = order[np.r_[True, src[order][1:] != src[order][:-1]]]
-        V, choice[t] = val[first], (jj[first], q[first], rows[first])
+        X = layers[t].astype(np.int64)
+        parts = []
+        for a, b in _pieces(sku, t, X):                                 # each state's actions in one piece
+            rows, r, src, jj, q = _successors(sku, D, t, X[a:b])
+            idx = None if V is None else _find(keys[t + 1], layers[t + 1], rows)
+            val = r if V is None else r + V[idx]
+            order = np.lexsort((-val, src))                             # best action first, per state
+            first = order[np.r_[True, src[order][1:] != src[order][:-1]]]
+            parts.append((val[first], jj[first], q[first], None if idx is None else idx[first]))
+        last = V is None
+        V = np.concatenate([p[0] for p in parts])
+        choice[t] = tuple(None if last and k == 3 else _compact(np.concatenate([p[k] for p in parts]))
+                          for k in (1, 2, 3))
+        if t + 1 < sku.T:
+            layers[t + 1] = keys[t + 1] = None                         # no longer read
     best = float(V[0])
     prices, orders, x = [], [], 0
     for t in range(sku.T):                                              # the optimal sequence, forward
         prices.append(int(choice[t][0][x]))
         orders.append(int(choice[t][1][x]))
         if t < sku.T - 1:
-            x = int(refdp._lookup(layers[t + 1], choice[t][2][x:x + 1])[0])
+            x = int(choice[t][2][x])
     return {"bound": best + MARGIN * max(1.0, abs(best)), "dual": best, "method": "dp", "status": 0,
             "message": "exact deterministic DP", "incumbent": best, "prices": prices, "orders": orders}
 
