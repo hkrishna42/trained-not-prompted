@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-26T03:38:18Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 40/100 done. Ledger: 2721 events.
+== LAB BRIEF 2026-12-26T03:43:45Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 41/100 done. Ledger: 2728 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -10,20 +10,19 @@ In flight:
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T0.9 [review] hari: Decide what the run record's python field records
   T1.11 [in_progress] protocol-author: The first amendment after the G1 signature
-  T3.3c [in_progress] baseline-engineer: hindsight needs less memory, with exactly the same output
 Ready to start (dependencies met):
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-26T03:38:17Z by lead):
-  T3.3c (hindsight's memory) passed round 1 by test-engineer (docs/reviews/task-T3.3c__test-engineer__r1.md, four minor findings). The code has been on main since 86cec51. Ten cited runs by run-operator: comparison R-20261226-024857-25c37f, all_equal and all_under_3GB true, footprint 0.34 to 0.79 GB on seed 0 with free prices; the lead found the skus.json files byte for byte equal. The reviewer's scratch runs reach 1.35 GB under constrained prices, so 0.79 GB is not a planning figure. baseline-engineer (a2c08ccf11af5b1d1) is adding the reviewer's storage-type test to test_exact_lean.py and two lines to T3.3c-expected.md, and then closes T3.3c. main is pushed at b274820.
-  NEXT: When baseline-engineer returns: read the diff (only experiments/tests/test_exact_lean.py and docs may change), run that test file on a merged copy, merge with --no-ff, commit its run folder, push, and check that T3.3c is done. If Hari has answered T0.9, do that first: for b, correct docs/HARNESS.md lines 87 to 91, then Hari re-signs and the auditor (a02509a894fe32a39) re-reviews.
-  RISKS: Main building work waits on Hari: T0.9, then T0.8's and G1's signatures. Constrained prices and other seeds at full size are measured only in scratch; T3.3a's projection makes the registered runs. R-20261226-031953-e97e17 will always show as running (wrapper killed by mistake, work redone; see the l
+Last handover (2026-12-26T03:43:44Z by baseline-engineer):
+  T3.3c closed (task done). Last commit d7e9159 on the worktree branch, after merging main b274820: the test-engineer's test_the_storage_type_holds_every_state in experiments/tests/test_exact_lean.py (with import dataclasses); it fails 10 of 12 in a scratch copy with states always int8 (R-20261226-033901-e0276d, exit 1 as intended) and passes on the real code; test_exact_lean.py 26 passed, ruff clean (R-20261226-033922-475dc6). T3.3c-expected.md's limits name the reviewer's scratch footprints (constrained seed 0, 0.50 to 1.35 GB; seed 1 at +4, 1.04 GB): 0.79 GB is not a planning figure; registered figures come with T3.3a's projection. No other code changed; the memory test is as it was; the fo
+  NEXT: Lead: merge d7e9159.
+  RISKS: Planning figures for hindsight's memory and time on the constrained regime and other seeds are not registered yet (T3.3a).
 Reviews not yet passed:
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
