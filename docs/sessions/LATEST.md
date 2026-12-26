@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-26T00:17:39Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 39/100 done. Ledger: 2620 events.
+== LAB BRIEF 2026-12-26T00:18:51Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 39/100 done. Ledger: 2621 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -23,8 +23,8 @@ Last handover (2026-12-25T23:34:17Z by baseline-engineer):
   NEXT: Lead: merge 3afe875; run-operator makes run A (tests) and run B (restricted_5x, --workers 1, about 25-35 min, about 5 GB peak) from main with the commands in T3.3d-expected.md; then baseline-engineer compares them with the expected file and requests prof-or's review.
   RISKS: An ad hoc timing probe outside the harness printed both DP values for every SKU at both budgets, so the stated gains are not a blind prediction; the expected file says so and quotes none. Time and memory are estimates from that probe and from lead_time's CPU.
 Reviews not yet passed:
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
