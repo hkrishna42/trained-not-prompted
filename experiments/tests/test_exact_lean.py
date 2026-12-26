@@ -2,6 +2,7 @@
 successor rows, for memory only. Every output must be exactly, with ==, that of the route T3.3 passed
 (experiments/refmip_t33.py, refmip.py at abf64e4), and the switch to the programme must come at the
 same work."""
+import dataclasses
 import itertools
 import tracemalloc
 
@@ -119,3 +120,17 @@ def test_the_lean_route_holds_less_than_t33s(monkeypatch):
     tracemalloc.stop()
     assert out == ref
     assert new < 0.5 * old, (new, old)
+
+
+@pytest.mark.parametrize("cap,first", [(127, 0), (128, 0), (32767, 0), (32768, 0), (100, 300), (127, 40000)])
+@pytest.mark.parametrize("shelf,regime", [(3, "free"), (0, "constrained")])
+def test_the_storage_type_holds_every_state(monkeypatch, cap, first, shelf, regime):
+    """test-engineer, T3.3c r1: states at the edges of each storage type, and a first morning above the
+    capacity, give exactly T3.3's output (the type is chosen from the capacity and that morning's stock)."""
+    sku, D = case(2, shelf, regime, t=8)
+    sku = dataclasses.replace(sku, cap=cap, pack=cap, on_hand=(first,) + (0,) * (max(shelf, 1) - 1), pipeline=(0,))
+    D = D * (max(cap, first) // 40)
+    ref = t33(sku, D)
+    assert first or any(ref["orders"])                                   # an entry of cap units is reached
+    for piece in (1, 10**12):
+        assert lean(monkeypatch, sku, D, piece) == ref
