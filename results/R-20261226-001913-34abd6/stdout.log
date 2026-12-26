@@ -1,0 +1,19 @@
+hindsight episode done 6 0 lean 716.1
+      702.04 real       587.43 user       130.14 sys
+          2356969472  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             4318862  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               83958  involuntary context switches
+       5875150009469  instructions retired
+       2230137047793  cycles elapsed
+           681481344  peak memory footprint

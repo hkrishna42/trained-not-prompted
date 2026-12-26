@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-26T00:22:13Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 39/100 done. Ledger: 2626 events.
+== LAB BRIEF 2026-12-26T00:34:38Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 40/100 done. Ledger: 2630 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -11,17 +11,16 @@ In flight:
   T0.9 [review] hari: Decide what the run record's python field records
   T1.11 [in_progress] protocol-author: The first amendment after the G1 signature
   T3.3c [in_progress] baseline-engineer: hindsight needs less memory, with exactly the same output
-  T3.3d [review] baseline-engineer: Three small points left by the oracle's second review
 Ready to start (dependencies met):
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-26T00:21:51Z by lead):
-  T3.3 is done (round 2 passed by prof-or and prof-rl; planner D-0295 unchanged, so T1.11's text stays closed). T3.3d (label, five-times-budget run, base-index tie) is merged (e65cf61, faa5a83), its two cited runs from main came out as predicted (R-20261225-234156-861946, 199 passed; R-20261225-234202-66c68d), the gap at +4 was settled on 4,000 paths (R-20261226-001646-20c9ec), and prof-or passed it in round 1 with minor text points. Verified by the lead: 705 tests on the merged tree, merged trees equal the tested ones, every condition of T3.3d-expected.md by jq. T3.3c (hindsight at 3 GB or less with equal outputs) is with baseline-engineer a2c08ccf11af5b1d1 in worktree-agent-a2c08ccf11af5b1d1
-  NEXT: Wait for baseline-engineer: (1) a document commit on branch t33d-report with prof-or's four text points: read it, merge it, then they run task done T3.3d; (2) T3.3c's return: read DOUBTS first, test the merged tree with t33-merge.21xd/run.sh plus the new test files, merge, cited runs by run-operator, then test-engineer reviews. If Hari has answered T0.9, do that first: choice b means the lead corr
-  RISKS: G1 waits on Hari (T0.9, then T0.8). Never edit the protocol or env_spec before the G1 signature. Commit by explicit path: running run folders must stay out. The repository sits on iCloud (Q-027), and git log --all fails on a duplicate branch file. T3.3's runs are kind dev and cannot back a number in
+Last handover (2026-12-26T00:34:37Z by lead):
+  T3.3d's round 1 text points are merged (7f8da89, documents only; figures checked against the rows of R-20261225-234202-66c68d, the check script equal to the file that ran). T3.3d's status in the ledger is now: done. T3.3c is with baseline-engineer a2c08ccf11af5b1d1: idea 1 of 2 (route 2 keeps compact layers and one piece, no per-day concatenation). From their probes, not yet from episodes: route 2's traced peak at +6 at most 0.551 GiB on SKU 23, which was 13.19; outputs equal in unit tests and on SKU 2 at +6. Full-size episodes, new and old code, run one at a time in the background. Everything before is in the previous handover (0ec3084).
+  NEXT: Wait for baseline-engineer's T3.3c return; read DOUBTS first, check the field-by-field comparison and the footprints per level, test the merged tree with t33-merge.21xd/run.sh plus the new test files, merge, have run-operator make the cited comparison, then test-engineer reviews. Start nothing heavy meanwhile. If Hari has answered T0.9, do that first.
+  RISKS: T3.3c's figures are probes only until the episodes end. G1 waits on Hari (T0.9, then T0.8). The repository sits on iCloud (Q-027). Running run folders stay out of commits.
 Reviews not yet passed:
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
