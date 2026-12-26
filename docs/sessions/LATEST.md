@@ -1,7 +1,7 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-26T00:21:51Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+== LAB BRIEF 2026-12-26T00:22:13Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
 Tasks: 39/100 done. Ledger: 2626 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
@@ -23,8 +23,8 @@ Last handover (2026-12-26T00:21:51Z by lead):
   NEXT: Wait for baseline-engineer: (1) a document commit on branch t33d-report with prof-or's four text points: read it, merge it, then they run task done T3.3d; (2) T3.3c's return: read DOUBTS first, test the merged tree with t33-merge.21xd/run.sh plus the new test files, merge, cited runs by run-operator, then test-engineer reviews. If Hari has answered T0.9, do that first: choice b means the lead corr
   RISKS: G1 waits on Hari (T0.9, then T0.8). Never edit the protocol or env_spec before the G1 signature. Commit by explicit path: running run folders must stay out. The repository sits on iCloud (Q-027), and git log --all fails on a duplicate branch file. T3.3's runs are kind dev and cannot back a number in
 Reviews not yet passed:
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
