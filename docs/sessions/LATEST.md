@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-25T23:40:37Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 39/100 done. Ledger: 2608 events.
+== LAB BRIEF 2026-12-26T00:09:29Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 39/100 done. Ledger: 2617 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -10,6 +10,7 @@ In flight:
   T0.8 [review] hari: Hari's signatures need a passphrase-protected SSH key
   T0.9 [review] hari: Decide what the run record's python field records
   T1.11 [in_progress] protocol-author: The first amendment after the G1 signature
+  T3.3c [in_progress] baseline-engineer: hindsight needs less memory, with exactly the same output
   T3.3d [in_progress] baseline-engineer: Three small points left by the oracle's second review
 Ready to start (dependencies met):
   T4.3 llm-engineer       Cost pilot on dev worlds
@@ -17,15 +18,14 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-  T3.3c baseline-engineer  hindsight needs less memory, with exactly the same output
 Last handover (2026-12-25T23:34:17Z by baseline-engineer):
   T3.3 closed (note and task done, final evidence: seven cited runs, report run R-20261225-225623-264319, both r2 reviews, D-0282/0288/0295/0297, merges 88ac14d ee10419 b063877 abf64e4). T3.3d started; worktree branch tip 3afe875 (main abf64e4 merged first). (1) Label: bounds_check's oracle_vs_naive and quality_kind_rows use family(); quality gains quality_age_aware_rows. (2) Tie: D-0298 recorded before the code; AgeAware takes min(near), reached only where T3.3's assertion stopped. (3) Section restricted_5x: choose with the oracle's key at d_L +2/+4/+6 seed 0, plan at 5 x BUDGET for the SKUs on the restricted DP, both DP values and both policies on choose's valuation paths, paired. Tests firs
   NEXT: Lead: merge 3afe875; run-operator makes run A (tests) and run B (restricted_5x, --workers 1, about 25-35 min, about 5 GB peak) from main with the commands in T3.3d-expected.md; then baseline-engineer compares them with the expected file and requests prof-or's review.
   RISKS: An ad hoc timing probe outside the harness printed both DP values for every SKU at both budgets, so the stated gains are not a blind prediction; the expected file says so and quotes none. Time and memory are estimates from that probe and from lead_time's CPU.
 Reviews not yet passed:
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
