@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-26T01:46:07Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 40/100 done. Ledger: 2655 events.
+== LAB BRIEF 2026-12-26T01:55:12Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 40/100 done. Ledger: 2656 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -22,8 +22,8 @@ Last handover (2026-12-26T01:44:59Z by baseline-engineer):
   NEXT: Lead: merge 785158e; run-operator makes runs A, B0-B6, C0-C6 (each alone) and D from main as in T3.3c-expected.md; then baseline-engineer adds the outcome and requests review.
   RISKS: Two scratch comparison runs failed on my own mistakes (R-20261226-014339-faaf32 shell word-splitting, R-20261226-014350-742a02 input path) and stay on record. The first lean runs at 0 and +6 (R-20261226-003057-ca6cde, R-20261226-001913-34abd6) overlapped the scratch test run and are not in the compa
 Reviews not yet passed:
-  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
   task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
