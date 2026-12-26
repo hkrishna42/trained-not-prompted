@@ -13,7 +13,6 @@ import re
 import sys
 from pathlib import Path
 
-RESULTS = Path(__file__).resolve().parents[1] / "results"
 KEYS = ("bound", "dual", "incumbent", "method", "status", "message", "prices", "orders")
 LIMIT = 3e9     # the acceptance's 3 GB of footprint per episode
 
@@ -26,8 +25,8 @@ def time_l(log):
             (float(t.group(2)) + float(t.group(3))) if t else None, float(t.group(1)) if t else None)
 
 
-def load(rid):
-    d = RESULTS / rid
+def load(rid, root):
+    d = root / rid
     m = json.loads((d / "result.json").read_text())["metrics"]
     foot, cpu, wall = time_l((d / "stdout.log").read_text())
     return {"id": rid, "metrics": m, "skus": json.loads((d / "skus.json").read_text()),
@@ -52,8 +51,9 @@ def main(argv=None):
     missing = sorted(set(a.lean + a.t33) - declared)
     if missing:
         sys.exit(f"not among --inputs: {missing}")
-    lean = {r["metrics"]["level"]: r for r in map(load, a.lean)}
-    old = {r["metrics"]["level"]: r for r in map(load, a.t33)}
+    root = Path(run_dir).parent                     # the input runs sit beside this run's own folder
+    lean = {r["metrics"]["level"]: r for r in (load(x, root) for x in a.lean)}
+    old = {r["metrics"]["level"]: r for r in (load(x, root) for x in a.t33)}
     assert set(lean) == set(old), "the same levels on both sides"
     m, rows = {}, []
     for d in sorted(lean):
