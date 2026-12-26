@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-26T00:34:38Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 40/100 done. Ledger: 2630 events.
+== LAB BRIEF 2026-12-26T01:46:07Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 40/100 done. Ledger: 2655 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,14 +17,14 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-26T00:34:37Z by lead):
-  T3.3d's round 1 text points are merged (7f8da89, documents only; figures checked against the rows of R-20261225-234202-66c68d, the check script equal to the file that ran). T3.3d's status in the ledger is now: done. T3.3c is with baseline-engineer a2c08ccf11af5b1d1: idea 1 of 2 (route 2 keeps compact layers and one piece, no per-day concatenation). From their probes, not yet from episodes: route 2's traced peak at +6 at most 0.551 GiB on SKU 23, which was 13.19; outputs equal in unit tests and on SKU 2 at +6. Full-size episodes, new and old code, run one at a time in the background. Everything before is in the previous handover (0ec3084).
-  NEXT: Wait for baseline-engineer's T3.3c return; read DOUBTS first, check the field-by-field comparison and the footprints per level, test the merged tree with t33-merge.21xd/run.sh plus the new test files, merge, have run-operator make the cited comparison, then test-engineer reviews. Start nothing heavy meanwhile. If Hari has answered T0.9, do that first.
-  RISKS: T3.3c's figures are probes only until the episodes end. G1 waits on Hari (T0.9, then T0.8). The repository sits on iCloud (Q-027). Running run folders stay out of commits.
+Last handover (2026-12-26T01:44:59Z by baseline-engineer):
+  T3.3d closed (done, with prof-or r1). T3.3c, idea 1 of 2, branch tip 785158e: refmip._exact holds only its layers (each state in the SKU's smallest integer type, widened per piece of 200,000 rows), merges each piece's distinct rows into the day's in key order, keeps layer keys and chosen next-state indices, drops layers no longer read; refmip_t33.py keeps T3.3's route for comparison; hindsight_episode.py and hindsight_compare.py. Tests first: R-20261225-234938-d4ba41 (14 fail on old code); after: R-20261226-001905-e782d1, 216 passed. Scratch comparison R-20261226-014432-859993 on eight episodes each alone among registered runs: all 50 SKUs at d_L 0/+2/+4/+6 equal in bound, dual, incumbent, m
+  NEXT: Lead: merge 785158e; run-operator makes runs A, B0-B6, C0-C6 (each alone) and D from main as in T3.3c-expected.md; then baseline-engineer adds the outcome and requests review.
+  RISKS: Two scratch comparison runs failed on my own mistakes (R-20261226-014339-faaf32 shell word-splitting, R-20261226-014350-742a02 input path) and stay on record. The first lean runs at 0 and +6 (R-20261226-003057-ca6cde, R-20261226-001913-34abd6) overlapped the scratch test run and are not in the compa
 Reviews not yet passed:
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2

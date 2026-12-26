@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/hindsight_compare.py", line 91, in <module>
+    main()
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/hindsight_compare.py", line 55, in main
+    lean = {r["metrics"]["level"]: r for r in map(load, a.lean)}
+                                              ^^^^^^^^^^^^^^^^^
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/experiments/hindsight_compare.py", line 31, in load
+    m = json.loads((d / "result.json").read_text())["metrics"]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a2c08ccf11af5b1d1/results/R-20261226-012719-4b2e74/result.json'
