@@ -1441,6 +1441,22 @@
     "prof-stats"
    ],
    "gate": "G3"
+  },
+  {
+   "id": "T3.5a",
+   "phase": "3",
+   "title": "The runner names ppo's training seed in its command, and checks it against the checkpoint",
+   "owner": "rl-engineer",
+   "deps": [
+    "T3.1",
+    "T4.2c"
+   ],
+   "accept": "experiments/evaluate.py takes the training seed of ppo and ppo-ref as an argument, so that it stands in the run's recorded command. The argument is required for these two arms and refused for every other arm. The arm plays the checkpoint of that seed, and the run stops before its first episode if the seed stored in the checkpoint differs (D-0267; condition 2 of D-0269). Each of these conditions has a test that fails without it. No other arm's episode record or command changes: the runner's existing tests pass unchanged. Merged before T3.5 records attempt 0's hash and before T4.4 freezes evaluate.py.",
+   "review": [
+    "test-engineer",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
   }
  ]
 }
