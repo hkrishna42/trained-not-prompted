@@ -1,0 +1,22 @@
+F........................                                                [100%]
+=================================== FAILURES ===================================
+____________ test_the_summary_carries_exactly_protocol_5_1s_fields _____________
+
+    def test_the_summary_carries_exactly_protocol_5_1s_fields():
+        assert len(FIELDS) > 50 and {"clip_input_days_by_field", "order_qmax_setdowns", "static_profit"} <= FIELDS
+        rec, _ = episode(world())
+        s = ev.summarize(rec, world(), arm="random", kind="dev", run_id="R-x", campaign=None)
+>       assert set(s) == FIELDS | EXTENSIONS, (sorted(FIELDS - set(s)), sorted(set(s) - FIELDS - EXTENSIONS))
+E       AssertionError: (['estimation_fallbacks_by_class'], ['unstocked_sku_days_by_class'])
+E       assert {'above_list_...ut_days', ...} == {'above_list_...ut_days', ...}
+E         
+E         Extra items in the left set:
+E         'unstocked_sku_days_by_class'
+E         Extra items in the right set:
+E         'estimation_fallbacks_by_class'
+E         Use -v to get more diff
+
+experiments/tests/test_evaluate.py:54: AssertionError
+=========================== short test summary info ============================
+FAILED experiments/tests/test_evaluate.py::test_the_summary_carries_exactly_protocol_5_1s_fields
+1 failed, 24 passed in 28.54s

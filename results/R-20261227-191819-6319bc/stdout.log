@@ -1,0 +1,84 @@
+.........................FFFFF........                                   [100%]
+=================================== FAILURES ===================================
+_____ test_estimation_fallbacks_are_written_for_the_heuristic_only[naive] ______
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-4156/test_estimation_fallbacks_are_0')
+arm = 'naive'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    def test_estimation_fallbacks_are_written_for_the_heuristic_only(tmp_path, arm):
+        """Protocol 5.1: for each shelf-life class, the SKU-days on which H*'s window widened and those on which its last
+        estimate was carried (4.10; the two names are D-0253's); null for every other arm."""
+        [e] = _run(tmp_path, arm, "dev", [0])
+>       got = e["estimation_fallbacks_by_class"]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'estimation_fallbacks_by_class'
+
+tests/runner/test_runner.py:119: KeyError
+_____ test_estimation_fallbacks_are_written_for_the_heuristic_only[random] _____
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-4156/test_estimation_fallbacks_are_1')
+arm = 'random'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    def test_estimation_fallbacks_are_written_for_the_heuristic_only(tmp_path, arm):
+        """Protocol 5.1: for each shelf-life class, the SKU-days on which H*'s window widened and those on which its last
+        estimate was carried (4.10; the two names are D-0253's); null for every other arm."""
+        [e] = _run(tmp_path, arm, "dev", [0])
+>       got = e["estimation_fallbacks_by_class"]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'estimation_fallbacks_by_class'
+
+tests/runner/test_runner.py:119: KeyError
+___ test_estimation_fallbacks_are_written_for_the_heuristic_only[heuristic] ____
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-4156/test_estimation_fallbacks_are_2')
+arm = 'heuristic'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    def test_estimation_fallbacks_are_written_for_the_heuristic_only(tmp_path, arm):
+        """Protocol 5.1: for each shelf-life class, the SKU-days on which H*'s window widened and those on which its last
+        estimate was carried (4.10; the two names are D-0253's); null for every other arm."""
+        [e] = _run(tmp_path, arm, "dev", [0])
+>       got = e["estimation_fallbacks_by_class"]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'estimation_fallbacks_by_class'
+
+tests/runner/test_runner.py:119: KeyError
+______ test_estimation_fallbacks_are_written_for_the_heuristic_only[pto] _______
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-4156/test_estimation_fallbacks_are_3')
+arm = 'pto'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    def test_estimation_fallbacks_are_written_for_the_heuristic_only(tmp_path, arm):
+        """Protocol 5.1: for each shelf-life class, the SKU-days on which H*'s window widened and those on which its last
+        estimate was carried (4.10; the two names are D-0253's); null for every other arm."""
+        [e] = _run(tmp_path, arm, "dev", [0])
+>       got = e["estimation_fallbacks_by_class"]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'estimation_fallbacks_by_class'
+
+tests/runner/test_runner.py:119: KeyError
+_____ test_estimation_fallbacks_are_written_for_the_heuristic_only[llm-A] ______
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-4156/test_estimation_fallbacks_are_4')
+arm = 'llm-A'
+
+    @pytest.mark.parametrize("arm", ARMS)
+    def test_estimation_fallbacks_are_written_for_the_heuristic_only(tmp_path, arm):
+        """Protocol 5.1: for each shelf-life class, the SKU-days on which H*'s window widened and those on which its last
+        estimate was carried (4.10; the two names are D-0253's); null for every other arm."""
+        [e] = _run(tmp_path, arm, "dev", [0])
+>       got = e["estimation_fallbacks_by_class"]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'estimation_fallbacks_by_class'
+
+tests/runner/test_runner.py:119: KeyError
+=========================== short test summary info ============================
+FAILED tests/runner/test_runner.py::test_estimation_fallbacks_are_written_for_the_heuristic_only[naive]
+FAILED tests/runner/test_runner.py::test_estimation_fallbacks_are_written_for_the_heuristic_only[random]
+FAILED tests/runner/test_runner.py::test_estimation_fallbacks_are_written_for_the_heuristic_only[heuristic]
+FAILED tests/runner/test_runner.py::test_estimation_fallbacks_are_written_for_the_heuristic_only[pto]
+FAILED tests/runner/test_runner.py::test_estimation_fallbacks_are_written_for_the_heuristic_only[llm-A]
+5 failed, 33 passed in 233.28s (0:03:53)

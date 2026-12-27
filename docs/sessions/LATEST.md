@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-27T19:01:05Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
-Tasks: 41/100 done. Ledger: 2735 events.
+== LAB BRIEF 2026-12-27T19:38:32Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+Tasks: 41/101 done. Ledger: 2773 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -16,14 +16,15 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
+  T2.4a calibration-analyst The demand model's fitting code, written and tested on simulated sales only
 Last handover (2026-12-27T19:01:04Z by lead):
   Hari chose (b) on T0.9 and said yes to Q-027. The repository moved to /Users/hari/code/retail-sim (D-0299), with a link at the old path; every check and all 1,101 tests pass there. docs/HARNESS.md is corrected for T0.9, and the auditor agrees with the wording. docs/review_responses/T1.11-for-hari.md tells Hari in plain English what amendment 1 asks for. Two agents are working on T3.1 on their own branches: baseline-engineer a6d9a4c787b7284b6 prepares the merge and the runner's new field, and test-engineer a2c0902693836c889 writes the runner's test of that field from the text.
   NEXT: When Hari has signed the note on T0.9 and task done T0.8: request the T0.9 re-review and G1 round 13 from integrity-auditor a02509a894fe32a39, then send Hari one message headed Final G1 signatures (task done T0.9, the note G1 signs commit be73a69, gate pass G1, then the signed approval of amendment 1: A1 to A7, B1, B2, B5, C2, C4, C5, C6, D3). When the two T3.1 agents report: read DOUBTS, test the
   RISKS: The sandbox copy from before the move is in the session scratchpad and can vanish on a restart. 27 iCloud duplicates from .git sit in /Users/hari/code/retail-sim-icloud-duplicates until Hari deletes them. The lead tried a command signed as hari; the guard blocked it and it is noted.
 Reviews not yet passed:
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2

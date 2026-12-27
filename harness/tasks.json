@@ -1381,6 +1381,21 @@
     "prof-or"
    ],
    "gate": "G3"
+  },
+  {
+   "id": "T2.4a",
+   "phase": "2",
+   "title": "The demand model's fitting code, written and tested on simulated sales only",
+   "owner": "calibration-analyst",
+   "deps": [
+    "T2.1"
+   ],
+   "accept": "The code T2.4 will run exists and passes its tests. It takes the data folder on the command line and covers what env_spec 5.1 to 5.3 and protocol 3.4, 3.5, 8.2 and 10.10 ask of T2.4: the item rule, listed days, suspect runs, the holdout, the 24 candidates, both fits, the criterion with its tie rule, the elasticity steps of 5.2, a parameter file that storegym accepts, and every record that 5.3 item 6 and 10.10 name. Its tests use simulated sales only, drawn from storegym's own demand model at values chosen before the run and not taken from M5, and written in M5's file format. The simulated files are registered as simulated, lie outside data/raw and carry a marker that the M5 loader refuses. The errors within which the fit must recover the true values are committed before the first recovery run, whose record holds the seed and the true values. A registered run measures the time and memory of the full fit on simulated data of M5's size, taken from T2.1's registered counts. Every run is registered. No run, test or script of this task opens or names data/raw: a test shows that the input path is passed in, and the report carries a no-read statement (D-0151). Gaps found in env_spec 5 are in a dated file of their own, and neither frozen document is edited. The code's hash is recorded and it is frozen before T2.4 starts; a later change is a deviation.",
+   "review": [
+    "prof-stats",
+    "integrity-auditor"
+   ],
+   "gate": "G2"
   }
  ]
 }
