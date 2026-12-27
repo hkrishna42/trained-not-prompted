@@ -61,12 +61,12 @@ where its links lead, with worlds undeclared, train or dev, and with no live mod
 runs, so it is refused. So is a folder inside a run's own, whose files the harness would record as that run's.
 The episode's process can be started without the runner. When test or shift worlds are declared, it makes the same
 comparison itself, the configuration's hash aside, by HARNESS_RUN_ID.
-Still possible (D-0303 has the whole list, with what would notice each): --episode started by hand on train and dev worlds
-compares nothing with the ledger, and plays them as official if told so, naive's static_profit included; on a test or shift
-world it plays for the run ID, arm and campaign of a live official run that declares it; HARNESS_RUN_DIR can point outside
-results/, where the runner plays as a test, and a command can copy or link those files into a run's folder; HARNESS_HOME,
-or git's GIT_DIR, can point ./h to another ledger. The ledger's cmd shows it when a command did it; a plain shell leaves
-no cmd.
+Still possible (D-0303 and ledger note 2837 have the whole list, with what would notice each): --episode started by hand on
+train and dev worlds compares nothing with the ledger, and plays them as official if told so, naive's static_profit
+included; on a test or shift world it plays for the run ID, arm and campaign of a live official run that declares it;
+HARNESS_RUN_DIR can point outside results/, where the runner plays as a test, and a command can copy or link those files
+into a run's folder; HARNESS_HOME, or git's GIT_DIR, can point ./h to another ledger. The ledger's cmd shows it when a
+command did it; a plain shell leaves no cmd.
 An official run of any arm is refused unless storegym is file for file src/storegym, both as the runner imports it and as
 the episode's process does.
 
