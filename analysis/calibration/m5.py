@@ -114,6 +114,7 @@ class Files:
                 raise ValueError(f"{SALES}: the header is not {ID_FIELDS} and d_1..d_T")
             self.series = [tuple(line.split(",", len(ID_FIELDS))[1:len(ID_FIELDS)]) for line in f]
         self.states = {store: state for *_, store, state in self.series}
+        self.counts = {"series": len(self.series), "items": len({s[0] for s in self.series}), "stores": len(self.states), "days": self.T, "calendar_days": len(self.dates)}
         self._check_marker(SALES, self.states)
 
     def sales(self, items, stores, last_day: int, why: str) -> np.ndarray:
@@ -138,13 +139,13 @@ class Files:
         """Weekly prices in whole cents, items x stores x weeks of the calendar; 0 where there is no record."""
         item_at, store_at = ({x: k for k, x in enumerate(v)} for v in (items, stores))
         week_at = {w: k for k, w in enumerate(self.weeks)}
-        out, seen = np.zeros((len(items), len(stores), len(self.weeks)), dtype=np.int64), set()
+        out, rows = np.zeros((len(items), len(stores), len(self.weeks)), dtype=np.int64), Counter()
         with open(self.folder / PRICES, encoding="utf-8", newline="") as f:
             if f.readline().rstrip("\r\n").split(",") != ["store_id", "item_id", "wm_yr_wk", "sell_price"]:
                 raise ValueError(f"{PRICES}: unexpected header")
             for line in f:
                 store, item, week, price = line.split(",")
-                seen.add(store)
+                rows[store] += 1
                 if item in item_at and store in store_at:
                     x = 100 * float(price)
                     cents = round(x)
@@ -152,5 +153,6 @@ class Files:
                         raise ValueError(f"{PRICES}: price {price.strip()} of {item} at {store} in week {week}")
                     self.not_whole_cents += abs(x - cents) > 1e-6
                     out[item_at[item], store_at[store], week_at[week]] = cents
-        self._check_marker(PRICES, seen)
+        self._check_marker(PRICES, rows)
+        self.counts["price_rows"] = rows.total()
         return out

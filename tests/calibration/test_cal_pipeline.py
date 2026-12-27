@@ -10,12 +10,12 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from runkit import LAST_DEV, OPERATING, T
+from runkit import LAST_DEV, OPERATING, T, world, world_log_mean
 from scipy.stats import nbinom
 
 import storegym
 from analysis.calibration import fit, m5, model, rules
-from storegym import assign, params
+from storegym import params
 from storegym.world import SOURCES
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -249,21 +249,6 @@ def test_list_prices_are_the_reference_on_each_windows_first_day(done):
             assert x["list_price_cents"] == [int(ref[i, s, d - 1]) for d in starts]
 
 
-def world_log_mean(done, table, row, w, days):
-    """The docstring's formula: a world's log mean at list price on the given days of the data (counted from 1)."""
-    f, spec = done.files, model.Spec(**table["specification"])
-    e = next(g["effects"] for g in table["departments"] if g["dept"] == next(x["dept"] for x in done.skus if x["item"] == row["item"]))
-    names, x = model.shared_columns(f.dates, f.events, f.snap[row["state"]], spec)
-    out = []
-    for day in days:
-        date, t = f.dates[day - 1], day - table["windows"][w]["first_day"]
-        angle = 2 * math.pi * date.timetuple().tm_yday / 365.25
-        out.append(row["level"][w] + row["trend"] * (t - 89) / 365.25 + e["weekday"][date.weekday()] + e["snap"] * f.snap[row["state"]][day - 1]
-                   + sum(a * math.sin(k * angle) + b * math.cos(k * angle) for k, (a, b) in enumerate(e["season"], 1))
-                   + sum(v * x[day - 1, names.index(name)] for name, v in e["events"].items()))
-    return np.array(out)
-
-
 def test_a_world_at_its_list_price_has_the_mean_the_fit_predicts_there(done):
     """On the days of a window when the reference price is the world's list price, the parameter file's formula and the
     fit's own estimates, written out from the reference date, give the same log mean. Test stores alike."""
@@ -302,34 +287,12 @@ def test_the_correlation_of_the_level_estimates_is_reported_and_no_loading_is_gi
 def test_the_file_holds_what_a_world_needs(done):
     """One train world at r = 1, built from the parameter file and the calendar by the docstring's words, loads in
     storegym and plays 20 days. T2.6's generator is another program; this one only shows that nothing is missing."""
-    f, table, rows = done.files, done.fitted, params.load(done.out / "parameters.json")
-    store, w, first = done.split["train_dev"][0], 0, table["windows"][0]["first_day"]
-    mine = [next(x for x in table["item_stores"] if (x["item"], x["store"]) == (i, store)) for i in done.items]
-    band, depts = done.parameters["classification_band"], [g["dept"] for g in table["departments"]]
-    classes, mu = [x["shelf_class"] for x in done.skus], [x["mu_bar"] for x in done.skus]
-    spec, n = model.Spec(**table["specification"]), len(done.items)
-    names, x = model.shared_columns(f.dates, f.events, f.snap[mine[0]["state"]], spec)
-    columns = [names.index(k) for k in table["departments"][0]["effects"]["events"]]
-    shown = np.arange(first - 1, first - 1 + 180 + 14)
-    cost = [rules.unit_cost_cents(m["list_price_cents"][w], s, rules.band_of(s["shelf_class"], band)) for m, s in zip(mine, done.skus, strict=True)]
-    a = params.assign_params(rows)
-    world = {"family": "train", "world_id": "made-up", "base_world_id": None, "world_key": 1, "N": n, "T": 180, "W": 28, "H": 28, "F": 14,
-             "age_bins": 61, "pipeline_bins": 12, "start_date": table["windows"][w]["start_date"], "season_k": spec.harmonics, "n_dept": len(depts),
-             "price_grid": [m / 100 for m in GRID], "q_max": 10**9, "lambda_max": 8.0, "holding_rate": 0.25, "order_fee": 0.25, "lost_sale_penalty": 0.0,
-             "disposal_rate": 0.0, "terminal_value": 1.0, "picking_share": 0.0, "pricing_regime": "free", "d_cap": 21, "n_min": 2, "j_init": 3,
-             "calendar": {"events": x[shown][:, columns].astype(int).tolist(), "snap": f.snap[mine[0]["state"]][shown].tolist()}, "shift": None, "variants": [],
-             "skus": {"dept": [depts.index(s["dept"]) for s in done.skus], "list_price": [m["list_price_cents"][w] / 100 for m in mine],
-                      "unit_cost": [c / 100 for c in cost], "case_pack": assign.case_packs(mu, classes, a).tolist(),
-                      "lead_time": assign.book_lead_times(classes, a).tolist(), "shelf_life": assign.shelf_lives(mu, classes, a).tolist(),
-                      "price_range": [table["departments"][depts.index(s["dept"])]["price_range"] for s in done.skus],
-                      "log_base": np.column_stack([world_log_mean(done, table, m, w, range(first - 28, first + 180)) for m in mine]).tolist(),
-                      "elasticity": [-s["b_hat"] for s in done.skus], "dispersion": [m["k"] for m in mine], "zero_share": [m["zero_share"] for m in mine],
-                      "source": [s["source"] for s in done.skus], "draw_r": [1.0] * n}}
-    env = storegym.StoreEnv(world=world)
+    w, n = world(done, done.split["train_dev"][0], 0), len(done.items)
+    env = storegym.StoreEnv(world=w)
     env.reset(seed=0)
     for _ in range(20):
         obs, *_ = env.step({"price": np.full(n, 5), "order": np.ones(n, dtype=int)})
-    assert obs["sales_hist"].sum() > 0 and all(c < m["list_price_cents"][w] for c, m in zip(cost, mine, strict=True))
+    assert obs["sales_hist"].sum() > 0 and all(0 < c < p for c, p in zip(w["skus"]["unit_cost"], w["skus"]["list_price"], strict=True))
 
 
 # ---------------------------------------------------------------- the other records of 5.3 item 6, 8.2, 10.10 and D-0304
@@ -481,7 +444,16 @@ def test_versions_and_inputs_are_recorded(done):
     r = done.result
     assert set(r["inputs"]["sha256"]) == {"calendar.csv", "sales_train_evaluation.csv", "sell_prices.csv", "SIMULATED.json", "operating_t25.json"}
     assert re.fullmatch(r"[0-9a-f]{64}", r["code"]["tree"]) and r["code"]["files"] >= 5 and r["code"]["path"] == "analysis/calibration"
-    assert r["seconds"]["total"] > 0 and r["memory_bytes"]["largest_process"] > 0
+    price_rows = len((done.folder / "sell_prices.csv").read_text().splitlines()) - 1
+    assert r["inputs"]["counts"] == {"series": 47 * 5, "items": 47, "stores": 5, "days": T, "calendar_days": 1008, "price_rows": price_rows}
+
+
+def test_time_and_memory_are_recorded(done):
+    """The time and memory run is this program on a set of M5's size. With one process there is no worker to measure."""
+    r = done.result
+    assert r["jobs"] == 1 and r["memory_bytes"] == {"main_process": r["memory_bytes"]["main_process"], "largest_worker": 0} and r["memory_bytes"]["main_process"] > 10**7
+    assert set(r["seconds"]) == {"reading", "candidates", "refits", "total", "cpu"}
+    assert 0 < sum(r["seconds"][k] for k in ("reading", "candidates", "refits")) <= r["seconds"]["total"] and r["seconds"]["cpu"] > 0
 
 
 def test_a_run_needs_the_marker_flag(tmp_path, done):

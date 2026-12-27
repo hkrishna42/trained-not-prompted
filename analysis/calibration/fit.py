@@ -78,6 +78,8 @@ CODE = "analysis/calibration"
 OPERATING = ROOT / "configs" / "params" / "operating_t25.json"
 KINDS = ("primary", "keeps_suspect_days", "unpooled")  # 5.3 items 2 and 3; the first gives the parameter file
 MARGIN = 0.001            # 5.3 item 5, nats per observation
+CRITERION = {"rule": "env_spec 5.3 item 5: the highest mean log predictive probability per holdout observation; within 0.001 nats of it the fewest parameters, then the higher score",
+             "decisions": [{"decision": "D-0093", "ledger_seq": 485}, {"decision": "D-0099", "ledger_seq": 522}, {"decision": "D-0304", "ledger_seq": 2825}]}
 MIDDLE = 89               # E3: a world's level is the one on day 89 of its window, the first day being 0
 LIFT_CAP = 8.0            # P25, for the reports only: there is no cap in the fit (E5)
 DEEP = {"0.50 to 0.70": (50, 70), "below 0.50": (0, 49)}  # E11, in hundredths of the reference price
@@ -556,6 +558,7 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
         fits = {kind: [next(got) for _ in depts] for kind in KINDS}
         tests = list(go(partial(refit, theirs, cal, test_windows, spec, files.T, "test stores"), depts, [p["beta"] for p in fits["primary"]]))
         seconds["refits"] = time.perf_counter() - started - sum(seconds.values())
+    memory, cpu = usage()  # once the workers have ended, and before git is called
 
     skus, sku_report, envelope = sku_records(c, fits, classes, bands)
     levels, prices = level_envelope(fits, len(windows) - 1), price_reports(files, c, len(stores), win)
@@ -584,9 +587,9 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
         "data_origin": data_origin,
         "code": code_version(), "versions": {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__},
         "inputs": {"folder": shown(folder), "sha256": {f.name: sha256(f) for f in [*sorted(folder.iterdir()), Path(params_path)] if f.is_file()},
-                   "sales_reads": files.reads, "prices_not_in_whole_cents": files.not_whole_cents},
+                   "counts": files.counts, "sales_reads": files.reads, "prices_not_in_whole_cents": files.not_whole_cents},
         "stores": split, "windows": windows + test_windows, "items": c.counts,
-        "classification_band": operating["classification_band"],
+        "classification_band": operating["classification_band"], "criterion": CRITERION,
         "candidates": [{k: v for k, v in r.items() if k != "source_counts"} for r in rows],
         "selected": {k: chosen[k] for k in ("spec", "score", "parameters")}, "holdout_checks": checks,
         "fits": {kind: by_dept(depts, fits[kind], "told") for kind in KINDS}, "days": day_counts(c.items, classes, fits["primary"]),
@@ -602,12 +605,12 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
         "perishables_without_a_markdown": {"skus": listed_only, "perishable_skus": perishable}, "dispersion_floor": {**low, "holdout": floored},
         "questions_for_hari": {"sources": max(v for v in not_data.values() if v is not None) > 0.5,
                                "dispersion": low["train_and_dev"]["floored"] > 0.05 * low["train_and_dev"]["item_stores"], "markdowns": listed_only > perishable / 2},
-        "seconds": {**seconds, "total": time.perf_counter() - started}, "memory_bytes": memory()}
+        "jobs": jobs, "seconds": {**seconds, "total": time.perf_counter() - started, "cpu": cpu}, "memory_bytes": memory}
     file = {**operating, "file": "The parameter file T2.4's code wrote: the operating parameters as they were, the DATA rows' sources, and the fitted values (format: analysis/calibration/fit.py)",
             "status": f"written by {CODE}/fit.py in run {os.environ.get('HARNESS_RUN_ID', 'none')}", "data_origin": data_origin, "fitted": fitted,
             "parameters": [_with_source(row, folder) for row in operating["parameters"]]}
     for name, content in (("result", result), ("parameters", file), ("test_store_parameters", test_stores), ("estimates", {kind: by_dept(depts, fits[kind], "estimates") for kind in KINDS})):
-        (out / f"{name}.json").write_text(json.dumps(content, indent=1, allow_nan=False, default=_plain) + "\n")
+        (out / f"{name}.json").write_text(json.dumps(content, indent=1, allow_nan=False, default=plain) + "\n")
 
 
 def input_rows(split: dict, win: dict, T: int) -> list[dict]:
@@ -635,7 +638,7 @@ def shown(path) -> str:
     return str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path)
 
 
-def _plain(x):
+def plain(x):
     if isinstance(x, (np.ndarray, np.generic)):
         return x.tolist()
     raise TypeError(f"{type(x)} is not JSON")
@@ -655,11 +658,11 @@ def code_version() -> dict:
     return {"path": CODE, "tree": h.hexdigest(), "files": len(files), "commit": git("rev-parse", "HEAD"), "uncommitted_changes": bool(git("status", "--porcelain", "--", CODE))}
 
 
-def memory() -> dict:
-    """The largest resident size of this process and of any one worker so far."""
+def usage() -> tuple[dict, float]:
+    """(the largest resident size of this process and of any one worker that has ended, in bytes; CPU seconds of all)."""
     unit = 1 if sys.platform == "darwin" else 1024
-    main, worker = (resource.getrusage(who).ru_maxrss * unit for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN))
-    return {"main_process": main, "largest_worker": worker, "largest_process": max(main, worker)}
+    main, workers = (resource.getrusage(who) for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN))
+    return {"main_process": main.ru_maxrss * unit, "largest_worker": workers.ru_maxrss * unit}, sum(x.ru_utime + x.ru_stime for x in (main, workers))
 
 
 def main(argv) -> None:

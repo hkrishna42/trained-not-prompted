@@ -1,0 +1,118 @@
+"""analysis/calibration/worldcheck.py, env_spec 5.2's check before G2, on worlds built from the test run's parameter
+file (runkit.world). T2.6 writes the real ones."""
+import json
+import math
+
+import numpy as np
+import pytest
+from runkit import world
+
+from analysis.calibration import rules, worldcheck
+from storegym.world import GRID
+
+LIST = 5
+
+
+@pytest.fixture(scope="module")
+def checked(done, tmp_path_factory):
+    """(the check's report, the worlds): two train and two dev worlds, with ln r drawn as 5.2 step 4 says."""
+    folder, rng, worlds = tmp_path_factory.mktemp("worlds"), np.random.default_rng(1), []
+    s, loading = (np.array([x[k] for x in done.skus]) for k in ("s", "loading"))
+    drawn = np.array([x["source"] in ("data", "weak") for x in done.skus])
+    for w in (0, 1):
+        for store in done.split["train_dev"]:
+            z = {g: rng.normal() for g in sorted(set(done.dept))}
+            r = np.where(drawn, np.exp(rules.log_ratio(s, loading, np.array([z[g] for g in done.dept]), rng.normal(size=len(s)), math.log(3) / 3)), 1.0)
+            worlds.append(world(done, store, w, r))
+            (folder / f"{store}-{w}.json").write_text(json.dumps(worlds[-1]))
+    return worldcheck.check(done.out, [folder]), worlds
+
+
+@pytest.mark.parametrize("r,best,gain", [(3 ** (-1 / 3), 7, 0.086), (1 / 1.2, 6, 0.019), (1.0, LIST, 0.0), (1.2, LIST, 0.0), (3 ** (1 / 3), 4, 0.102)])
+def test_static_prices_are_those_of_the_specs_table(done, r, best, gain):
+    """env_spec 5.2's table for b_hat = 4.00 (g = 0.25): the best grid price and its static gain over list."""
+    w = world(done, done.split["train_dev"][0], 0)
+    n = len(done.items)
+    w["skus"] |= {"list_price": [100.0] * n, "unit_cost": [75.0] * n, "elasticity": [-4.0 * r] * n, "draw_r": [r] * n, "source": ["data"] * n, "price_range": [[0, 7]] * n}
+    j, g = worldcheck.static_optimum(worldcheck.load_world(w))
+    assert set(j) == {best} and g == pytest.approx(np.full(n, gain), abs=5e-4)
+
+
+def test_corners_and_gains_are_counted_by_source(done, checked):
+    """A corner: the best allowed grid price, with stock not limiting, is the lowest or the highest allowed and is not
+    list. Written out here from the profit per day, (p - c) min((p / p_ref)^beta, 8)."""
+    report, worlds = checked
+    count, corners, gains = {}, {}, {}
+    for w in worlds:
+        k = w["skus"]
+        for i, source in enumerate(k["source"]):
+            lo, hi = k["price_range"][i]
+            price = [math.floor(100 * k["list_price"][i] * GRID[j] + 0.5 + 1e-9) / 100 for j in range(8)]
+            profit = {j: (price[j] - k["unit_cost"][i]) * min((price[j] / k["list_price"][i]) ** k["elasticity"][i], 8.0) for j in range(lo, hi + 1)}
+            best = max(profit, key=profit.get)
+            count[source] = count.get(source, 0) + 1
+            corners[source] = corners.get(source, 0) + (best in (lo, hi) and best != LIST)
+            gains.setdefault(source, []).append(profit[best] / profit[LIST] - 1)
+    assert {k: (v["sku_worlds"], v["corners"]) for k, v in report["corners"].items()} == {k: (n, corners[k]) for k, n in count.items()}
+    for k, v in gains.items():
+        assert report["static_gain_over_list"][k]["median"] == pytest.approx(np.median(v), abs=1e-9)
+        assert report["static_gain_over_list"][k]["max"] == pytest.approx(max(v), abs=1e-9)
+    assert all(report["corners"][k]["corners"] == 0 for k in ("edge_inelastic", "edge_elastic", "wrong_sign") if k in count)  # by construction
+    assert report["too_many_corners"] == (corners["data"] > 0.1 * count["data"])
+
+
+def test_the_draws_spread_is_set_beside_the_departments_standard_error(done, checked):
+    report, worlds = checked
+    train = [w for w in worlds if w["family"] == "train"]
+    for x in report["departments"]:
+        mine = [i for i, g in enumerate(done.dept) if g == x["dept"] and done.skus[i]["source"] in ("data", "weak")]
+        assert x["drawn_skus"] == len(mine)
+        assert x["s_d"] == next(g["s_d"] for g in done.fitted["departments"] if g["dept"] == x["dept"])
+        means = [np.mean([math.log(w["skus"]["draw_r"][i]) for i in mine]) for w in train]
+        assert x["sd_of_mean_log_r"] == pytest.approx(np.std(means, ddof=1))
+
+
+def test_the_fits_side_of_the_report(done, checked):
+    report, _ = checked
+    assert report["classification_band"] == done.result["classification_band"] and report["classification_band"]["ledger_seq"] > 0
+    assert report["criterion"] == done.result["criterion"] and all(d["ledger_seq"] > 0 for d in report["criterion"]["decisions"])
+    assert report["selected"] == done.result["selected"] and report["source_counts"] == done.result["source_counts"]
+    for name, x in report["beta_tilde"].items():
+        assert x["values"] == sorted(k["beta_tilde"] for k in done.skus if k["shelf_class"] == name)
+        assert x["wrong_sign"] == sum(v >= 0 for v in x["values"])
+    assert report["s"]["median"] == pytest.approx(np.median([x["s"] for x in done.skus]))
+    assert report["loading"]["max"] == max(x["loading"] for x in done.skus) and report["loadings_floored_at_0"] == done.result["loadings_floored_at_0"]
+    masses = [m["truncated_mass"] for m, x in zip(done.result["skus"], done.skus, strict=True) if x["source"] in ("data", "weak")]
+    assert report["truncated_mass"]["median"] == pytest.approx(np.median(masses)) and report["truncated_mass"]["mean"] == pytest.approx(np.mean(masses))
+    assert report["worlds"]["train"] == report["worlds"]["dev"] == 2 and len(report["worlds"]["sha256"]) == 4
+
+
+def refused(done, tmp_path, worlds, match):
+    for i, w in enumerate(worlds):
+        (tmp_path / f"{i}.json").write_text(json.dumps(w))
+    with pytest.raises((ValueError, PermissionError), match=match):
+        worldcheck.check(done.out, [tmp_path])
+
+
+def test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read(done, tmp_path):
+    """5.2: test worlds are not used, and storegym's seal refuses them. A world missing, shifted, or written from
+    another parameter file stops the check."""
+    all_four = [world(done, store, w) for w in (0, 1) for store in done.split["train_dev"]]
+    for k in range(4):
+        (tmp_path / str(k)).mkdir()
+    refused(done, tmp_path / "0", all_four[:3], "3 worlds|dev")
+    refused(done, tmp_path / "1", [*all_four[:3], {**all_four[3], "family": "test"}], "seal")
+    refused(done, tmp_path / "2", [*all_four[:3], {**all_four[3], "shift": {"factor": "s_b", "value": 2.0}}], "nominal")
+    other = {**all_four[3], "skus": {**all_four[3]["skus"], "elasticity": [2 * b for b in all_four[3]["skus"]["elasticity"]]}}
+    refused(done, tmp_path / "3", [*all_four[:3], other], "parameter file")
+
+
+def test_the_program_writes_its_report(done, tmp_path, monkeypatch):
+    for store in done.split["train_dev"]:
+        for w in (0, 1):
+            (tmp_path / f"{store}-{w}.json").write_text(json.dumps(world(done, store, w)))
+    monkeypatch.setenv("HARNESS_RUN_DIR", str(tmp_path / "run"))
+    (tmp_path / "run").mkdir()
+    worldcheck.main([str(done.out), *(str(f) for f in sorted(tmp_path.glob("*.json")))])
+    r = json.loads((tmp_path / "run" / "result.json").read_text())
+    assert r["metrics"]["data_corner_share"] == r["corners"]["data"]["share"] and r["data_origin"] == "simulated"
