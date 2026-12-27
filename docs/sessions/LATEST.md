@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-27T20:09:42Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 45/102 done. Ledger: 2815 events.
+== LAB BRIEF 2026-12-27T20:11:40Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 45/102 done. Ledger: 2816 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -16,10 +16,10 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T2.4b protocol-author    The gaps in env_spec 5 that T2.4a found, settled as amendment text before T2.4 reads M5
-Last handover (2026-12-27T20:05:10Z by lead):
-  T1.11 round 5 (13.5's clause on unstocked items, merged at 4634171): prof-or's pass holds (event 2802), prof-stats asks for a revision of this one point (its r5 report), integrity-auditor's pass on B3 holds with one addition required in B1.9 (event 2805). The lead combined their words (scratchpad rec/t111-r5-text.md); protocol-author ac8e6a08c2cd4e837 is placing them. A wrong statement in the lead's package (plain_hstar.py unchanged since its review) is corrected. T2.4a listed 19 gaps in env_spec 5, first written 19:58:28Z, after gate G1 (event 2806). D-0302 and task T2.4b: they are settled now and signed together with the first amendment. Full rehearsal of main + T3.1's branch d5ac461 + cf5
-  NEXT: Six agents report next. (1) protocol-author: check its diff against rec/t111-r5-text.md, merge the documents, then ask prof-or a4ca9bf51bd5f21a8, prof-stats a39e148606ecf9b1f, integrity-auditor a01ec285624d84e8a and prof-rl adf31797f2f709c43 (B1.9 and B3.5) to confirm by a note at that commit; rehearse once more with t111-amended-3. (2) prof-stats a257ba010d679b9ed and prof-or a14cc7ffd929ea0ed: r
-  RISKS: T2.4 is listed as ready but must not start before T2.4a and T2.4b are done. T1.11-for-hari.md is stale on its line 5, on B1's row and on the cost of B1's extra run until round 5 closes. plain_hstar.py's line refused (0d5d950) has no filed review yet; T3.1's round 3 package must name it.
+Last handover (2026-12-27T20:11:39Z by lead):
+  T2.4b: both reviewers' rulings on the gaps in env_spec 5 are filed (prof-stats events 2813 and 2815, prof-or 2812 and 2814), with integrity-auditor's list of points reserved for Hari (2809: 4, 6, 7, 8, 14 and the world key of 18). A 20th gap, the lift cap in the fit, was added at 20:08Z (3610ea3). The undisputed rulings went to calibration-analyst. Six points are back with the two reviewers, who now read each other's notes: 1 (term rho), 7 and 19 (how the bounds are read), 10 (an effect of its own for the days before an event), 16, 20 (cap in the fit). Fact for point 10, checked in the code by the lead: the simulator, the observation and pto read events as a plain 0/1 matrix, so lead columns
+  NEXT: When both answers are in: anything still open goes to prof-advisor; then the final rulings go to calibration-analyst ae6598863af53ec3b (code), and to protocol-author ac8e6a08c2cd4e837 (text) as T2.4b's draft docs/review_responses/T2.4b-amendment-draft.md, items E1 to E11, blocks quoted from T1.11's amended pair t111-amended-3 and run through the same script. Planned grouping: E1 reference price; E
+  RISKS: The recovery runs of T2.4a that touch elasticities or levels do not carry over from before these rulings. An effect of its own for the days before an event would favour H2 (the heuristic does not read the event calendar) and must be disclosed if it is taken.
 Reviews not yet passed:
   task:T1.11 prof-stats: revise (docs/reviews/task-T1.11__prof-stats__r5.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
