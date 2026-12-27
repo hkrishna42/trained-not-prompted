@@ -451,6 +451,7 @@ def test_days_listed_suspect_and_set_aside_add_up(done):
     h = 100 * cents / np.maximum(ref, 1)
     outside = (cents > 0) & ((h < 49.5) | (h >= 120.5))
     assert sum(e["days"] for e in done.estimates["keeps_suspect_days"].values()) == int(((cents > 0) & ~outside).sum())
+    assert {g: e["days"] for g, e in done.estimates["unpooled"].items()} == {g: e["days"] for g, e in done.estimates["primary"].items()}  # E4: the days of the refit
     removed = [x["days_set_aside_by_price"] for x in done.sku_report]
     assert 0 < sum(removed) == r["outside_span"] and all(a <= b for a, b in zip(removed, outside.sum(axis=(1, 2)).tolist(), strict=True))
     assert r["item_stores_with_no_sale"] == 0
