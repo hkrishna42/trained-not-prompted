@@ -396,6 +396,17 @@ def test_a_change_that_the_two_scales_do_not_share(n, words, ratio):
     assert s.endswith(verdict + f" At the outermost level the reference gap was {ratio} times its size without shift.")
 
 
+@pytest.mark.parametrize("ratio, nominal, up, down, joint", [(1, 0, 1, 1, "none"), (2, 0.151217, 1 / 4096, 1, "one"), (0.5, -0.075608, 1, 1 / 4096, "one")])
+def test_a_difference_that_is_the_same_at_every_level_has_no_slope(ratio, nominal, up, down, joint):
+    """What rounding leaves of a slope of zero is no slope, however many pairs it has the same sign on."""
+    ns = np.full((12, 4, 10), 0.5) + (0.05 + 0.01 * np.arange(12))[:, None, None]
+    d = data(ns, np.full((12, 4, 1), 0.5), x=X, gap=(100 + 5.0 * np.arange(12))[:, None] * ratio**T)
+    c = A.curve(d, NOMINAL, "s_D", "up")
+    assert c.main.slope == (0, pytest.approx(nominal, abs=1e-6)) and c.main.joint == joint
+    assert [t.p for t in (*c.main.rises, *c.main.falls)] == [1, up, 1, down]
+    assert np.all(c.seed_values()["T_k slope_own"] == 0)
+
+
 def test_a_decline_on_both_scales():
     for n in (4, 5):
         s = curve(n).change_sentence()

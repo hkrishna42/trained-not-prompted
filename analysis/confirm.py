@@ -557,9 +557,12 @@ class CurveOutcome:
 
 
 def slopes(d, x):
-    """Each pair's least-squares slope on the shift size (8.4)."""
+    """Each pair's least-squares slope on the shift size (8.4). What rounding leaves of a slope of zero is zero: its sign is the same
+    on many pairs, and 7.2's test would take it for a change."""
     w = x - x.mean()
-    return d @ (w / (w @ w))
+    w /= w @ w
+    slope = d @ w
+    return np.where(np.abs(slope) <= TIE * (np.abs(d) @ np.abs(w)), 0.0, slope)
 
 
 def curve_outcome(data, nominal, how=MAIN, seed=SEED):
