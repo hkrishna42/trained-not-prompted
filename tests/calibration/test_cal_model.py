@@ -227,7 +227,7 @@ def test_an_event_on_no_fitted_day_has_no_effect_and_is_not_a_parameter():
     data.x[:] = [np.column_stack([x, np.zeros(len(x))]) for x in data.x]
     after = model.fit(data, mask, False)
     assert after.theta[after.at["effects"]][-1] == 0
-    assert after.n_parameters == before.n_parameters
+    assert after.n_parameters == before.n_parameters and before.unused == [] and after.unused == ["event SIM_never"]
 
 
 def test_parameters_are_the_coefficients_estimated():
@@ -242,6 +242,7 @@ def test_parameters_are_the_coefficients_estimated():
     data.r[:] = 0
     f = model.fit(data, mask, False)
     assert f.n_parameters == 36 + 11 + 5 and f.theta[f.at["reference"]] == 0 and f.se("reference") == pytest.approx(10)
+    assert f.unused == ["reference price"]
 
 
 # ---------------------------------------------------------------- when a fit has converged (events 2818 and 2826)

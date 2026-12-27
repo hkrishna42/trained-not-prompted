@@ -62,14 +62,16 @@ def listed_throughout(listed, week_of_day, first_window: int, last_day: int):
     return listed[:, :, weeks].all(axis=(1, 2))
 
 
-def choose_items(items, volume: dict, nonzero_share: dict) -> list[str]:
-    """Protocol 3.4 items 3 to 5 and its positions, for items already known to be Foods listed throughout."""
+def choose_items(items, volume: dict, nonzero_share: dict) -> dict[str, int]:
+    """Protocol 3.4 items 3 to 5, for items already known to be Foods listed throughout: the chosen items in their
+    positions' order, each with its volume group, 1 for the best sellers. With fewer than 50 eligible items all are
+    chosen, and the shortfall is a deviation."""
     eligible = [x for x in hash_order("sku", items) if nonzero_share[x] >= 0.10]
     ranked = sorted(eligible, key=lambda x: -volume[x])  # stable: equal volumes keep their hash order
-    if len(eligible) < N_ITEMS:
-        return eligible  # all of them; the shortfall is a deviation (protocol 3.4)
-    picked = [x for group in np.array_split(ranked, STRATA) for x in hash_order("sku", group)[:N_ITEMS // STRATA]]
-    return hash_order("sku", [str(x) for x in picked])
+    group = {str(x): k for k, part in enumerate(np.array_split(ranked, STRATA), 1) for x in part}
+    if len(eligible) >= N_ITEMS:
+        eligible = [x for k in range(1, STRATA + 1) for x in [x for x in eligible if group[x] == k][:N_ITEMS // STRATA]]
+    return {x: group[x] for x in hash_order("sku", eligible)}
 
 
 class Files:

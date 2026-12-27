@@ -147,9 +147,9 @@ def log_ratio(s, w, z_group, e, limit: float):
 
 # ---------------------------------------------------------------- protocol 8.2 (E4)
 def log_ratio_to(other, estimate):
-    """ln(other / estimate), minus infinity where the other estimate has the other sign or is 0."""
+    """ln(other / estimate): minus infinity where the other estimate has the other sign or is 0, nan where there is none."""
     r = np.asarray(other, dtype=np.float64) / estimate
-    return np.log(r, out=np.full(r.shape, -np.inf), where=r > 0)
+    return np.log(r, out=np.where(np.isnan(r), np.nan, -np.inf), where=r > 0)
 
 
 def envelope(s, alternatives) -> dict:

@@ -45,4 +45,4 @@ def write(folder, sales, prices, *, days, calendar_days=None, start="2011-01-29"
 # follow the elasticity. True values of a simulated set, chosen here, not taken from M5.
 CHANGES = {"run_up_effect": [0.2, 0.5], "reference_effect": {"FOODS_1": -3.0, "FOODS_2": 0.0, "OTHER_1": -1.0},
            "list_changes": {"per_item": [1, 2], "steps": [0.8, 0.9, 1.1, 1.2], "weeks_apart": 40},
-           "odd_weeks": {"rate": 0.01, "ratios": [0.3, 0.4, 1.4], "lift": 1.5}}
+           "odd_weeks": {"rate": 0.04, "ratios": [0.3, 0.4, 1.4], "lift": 1.5}}

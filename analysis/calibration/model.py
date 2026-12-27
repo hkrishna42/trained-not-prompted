@@ -138,9 +138,10 @@ class Problem:
         self.y = np.where(mask, data.y, 0).astype(np.int64)  # masked days carry no weight; 0 keeps the tables small
         self.states = [np.flatnonzero(data.state == s) for s in range(len(data.x))]
         used = sum(np.abs(x).T @ mask[j].any(axis=0) for x, j in zip(data.x, self.states, strict=True)) > 0
-        # The coefficients estimated (E8): not the spread omega, nor a column that is 0 on every fitted day
-        self.n_parameters = (n * (3 + zero_inflated) + int(used.sum()) + int(np.any(data.r[mask])) + self.n_items * (elasticity is None)
-                             + self.pooled)
+        named = [*zip(data.columns, used, strict=True), ("reference price", np.any(data.r[mask]))]
+        self.unused = [name for name, on in named if not on]  # 0 on every fitted day, so the effect stays 0 (E8)
+        # The coefficients estimated (E8): not the spread omega, nor an unused column
+        self.n_parameters = n * (3 + zero_inflated) + len(named) - len(self.unused) + self.n_items * (elasticity is None) + self.pooled
 
     def start(self) -> np.ndarray:
         theta, n = np.zeros(self.size), self.mask.sum(axis=1)
@@ -258,6 +259,7 @@ class Fit:
     at: dict                 # parameter block -> its places in theta and cov
     elasticity: np.ndarray   # by item, estimated or given
     n_parameters: int
+    unused: list[str]        # columns that are 0 on every fitted day
     n_days: int              # item-store days fitted
     log_likelihood: float
     half_decrement: float    # these three say how the fit converged (E2)
@@ -282,7 +284,7 @@ def fit(data: Department, mask, zero_inflated: bool, pooled: bool = True, elasti
             limits = CONVERGED if iteration == MAX_ITERATIONS - 1 else TIGHT
             if half <= limits[0] and moved <= limits[1] and not ridged:
                 return Fit(theta, cho_solve(factor, np.eye(p.size)), omega if p.pooled else None, p.at, p.elasticities(theta).copy(),
-                           p.n_parameters, int(mask.sum()), p.by_day(theta)[0], half, moved, iteration)
+                           p.n_parameters, p.unused, int(mask.sum()), p.by_day(theta)[0], half, moved, iteration)
             size = 1.0
             while not p.value(theta + size * step, omega) >= value - 1e-9 * abs(value) and size > 1e-10:
                 size /= 2

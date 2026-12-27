@@ -59,15 +59,16 @@ def test_sku_rule_takes_ten_smallest_hashes_from_each_volume_fifth():
     share["I000"] = 0.0999  # just below the rule's 10%
     got = m5.choose_items(items, volume, share)
     fifths = np.array_split(items[1:], 5)
-    want = [x for g in fifths for x in sorted(g, key=lambda s: h("sku", s))[:10]]
-    assert got == sorted(want, key=lambda s: h("sku", s))  # and positions are in hash order
-    assert len(got) == 50
+    want = {x: k for k, g in enumerate(fifths, 1) for x in sorted(g, key=lambda s: h("sku", s))[:10]}
+    assert list(got) == sorted(want, key=lambda s: h("sku", s))  # and positions are in hash order
+    assert len(got) == 50 and got == want  # with each item's volume group, 1 for the best sellers
 
 
 def test_sku_rule_uses_every_eligible_item_when_there_are_fewer_than_fifty():
     items = [f"I{i:02d}" for i in range(12)]
-    got = m5.choose_items(items, dict.fromkeys(items, 5), dict.fromkeys(items, 1.0))
-    assert got == sorted(items, key=lambda s: h("sku", s))
+    got = m5.choose_items(items, {x: -i for i, x in enumerate(items)}, dict.fromkeys(items, 1.0))
+    assert list(got) == sorted(items, key=lambda s: h("sku", s))
+    assert [got[x] for x in items] == [1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5, 5]
 
 
 def test_equal_volumes_keep_their_hash_order():
@@ -75,7 +76,7 @@ def test_equal_volumes_keep_their_hash_order():
     got = m5.choose_items(items, dict.fromkeys(items, 5), dict.fromkeys(items, 1.0))
     ranked = sorted(items, key=lambda s: h("sku", s))
     want = [x for g in np.array_split(ranked, 5) for x in g[:10]]
-    assert got == sorted(want, key=lambda s: h("sku", s))
+    assert list(got) == sorted(want, key=lambda s: h("sku", s))
 
 
 def test_listed_throughout_covers_every_week_from_182_days_before_the_first_window():

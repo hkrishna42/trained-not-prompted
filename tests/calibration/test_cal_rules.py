@@ -231,3 +231,4 @@ def test_an_envelope_over_nothing_has_no_end():
 def test_ratio_of_a_wrong_signed_alternative_is_infinitely_far_below():
     got = rules.log_ratio_to(np.array([-4.0, 1.0, -1.0]), np.array([-2.0, -2.0, -2.0]))
     assert got.tolist() == [math.log(2), -math.inf, -math.log(2)]
+    assert np.isnan(rules.log_ratio_to(np.array([np.nan]), np.array([-2.0]))).all()  # no such estimate is not a wrong sign
