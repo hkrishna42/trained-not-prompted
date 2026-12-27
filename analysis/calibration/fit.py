@@ -543,7 +543,8 @@ def item_stores(panel: Panel, parts) -> list[dict]:
 
 
 def dispersion_limits(rows) -> dict:
-    """5.1: how many item-stores have the floor or the ceiling as their k. The ceiling's count triggers nothing."""
+    """5.1: how many item-stores have the floor or the ceiling as their k. The ceiling's count triggers nothing, and it does
+    not say where sales vary no more than Poisson counts: the prior on ln k holds k_hat down there."""
     return {"item_stores": len(rows), "floored": sum(x["k_hat"] < K_MIN for x in rows), "capped": sum(x["k_hat"] > K_MAX for x in rows)}
 
 

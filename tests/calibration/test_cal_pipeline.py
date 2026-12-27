@@ -368,6 +368,14 @@ def test_without_a_drawn_sku_the_elasticity_has_no_envelope_and_says_so():
     assert "label" not in made_records([-3.0, 0.5, -9.0], [0.1, 0.4, 0.1])[2]
 
 
+def test_each_alternative_estimate_can_be_the_end_of_an_items_envelope():
+    """Protocol 8.2, parts 2 and 3. Here the fit that keeps suspect days is a tenth steeper, the item's own estimate a tenth
+    flatter and the department's -2, and part 1 is narrow."""
+    _, report, _ = made_records([-3.0, -2.0, -1.9], [0.01] * 3)
+    assert [x["envelope"]["up"] for x in report] == pytest.approx([1.1] * 3)              # the fit that keeps suspect days
+    assert [x["envelope"]["down"] for x in report] == pytest.approx([2 / 3, 0.9, 0.9])    # the department's, then the item's own
+
+
 def test_an_estimate_next_to_0_can_be_written():
     """The standard error of its log is huge, and e to that power is no number any more."""
     _, report, _ = made_records([-0.0001, -3.0, -3.0], [9000.0, 0.1, 0.1])
@@ -699,6 +707,14 @@ def test_the_level_envelope_can_be_recomputed_from_the_three_fits(done):
         width = [max(1.96 * v["se"][dev], *(sign * (o[k]["log_expected_demand"][dev] - v["log_expected_demand"][dev]) for o in others)) for k, v in primary.items()]
         want = {"median": np.median(width), "p80": np.quantile(width, 0.8), "max": max(width)}
         assert done.result["envelope"]["level"][side] == {k: pytest.approx(math.exp(sign * v)) for k, v in want.items()}
+
+
+def test_each_of_the_other_two_fits_can_be_the_end_of_the_level_envelope():
+    """E4: part 2 is the fit that keeps suspect days, part 3 the unpooled one. Part 1 is narrow here."""
+    part = lambda demand, **more: [{"levels": [{"log_expected_demand": np.array(demand), **more}]}]
+    fits = {"primary": part([0.0, 1.0, 2.0], se=np.full(3, 0.01)), "keeps_suspect_days": part([-0.2, 0.8, 1.8]), "unpooled": part([0.1, 1.1, 2.1])}
+    got = fit.level_envelope(fits, 0)
+    assert got["down"]["median"] == pytest.approx(math.exp(-0.2)) and got["up"]["median"] == pytest.approx(math.exp(0.1))
 
 
 @pytest.fixture(scope="module")
