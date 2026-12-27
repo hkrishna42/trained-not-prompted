@@ -115,13 +115,12 @@ def test_a_group_of_fewer_than_five_items_gives_its_count_and_no_value():
 
 def test_no_number_of_a_test_store_is_in_the_open_record(done):
     """V6 of docs/review_responses/T2.6c-words.md: the open record names the test stores and their windows, and says that
-    their fit passed. The count of floored dispersions, which triggers nothing, is in their own file (E7)."""
+    their fit passed. How many dispersions the floor and the ceiling set is in their own file (E7; event 2929)."""
     r = done.result
     assert len(numbers(done.test_stores["report"])) > 300 and numbers([done.test_stores[k] for k in ("departments", "item_stores", "report")]) & numbers(r) == set()
-    assert r["test_stores_fit"] == "passed" and set(r["dispersion_floor"]) == {"train_and_dev", "holdout"}
+    assert r["test_stores_fit"] == "passed" and set(r["dispersion_limits"]) == {"train_and_dev", "holdout"}
     assert all(set(x) == {"purpose", "table", "stores", "first_day", "last_day"} for x in r["inputs"]["reads"])
-    n = 2 * len(done.items)
-    assert done.test_stores["report"]["dispersion_floor"] == {"item_stores": n, "floored": sum(x["k_hat"] < 0.01 for x in done.test_stores["item_stores"])}
+    assert done.test_stores["report"]["dispersion_limits"] == limits(done.test_stores["item_stores"]) and len(done.test_stores["item_stores"]) == 2 * len(done.items)
 
 
 def test_a_failed_fit_of_the_test_stores_is_reported_without_a_number(one_department, monkeypatch):
@@ -200,6 +199,21 @@ def test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count(on
     logp = nbinom.logpmf(panel.y[:, 0], k, k / (k + np.exp(eta)))[:, at]
     assert a["sum"] == pytest.approx(logp[counts[:, at]].sum(), rel=1e-9)
     assert f.n_days == 4 * 400 - 10 - 4  # the fit drops the run's ten days before day 401 and the four priced at 0.40
+
+
+def test_mean_sales_and_suspect_runs_come_before_days_are_set_aside_for_their_price():
+    """E5. a: a clearance price begins inside a run of eight days without sales, and the whole run is suspect. b: with its
+    clearance days it sells 5.6 a day, so that its run needs seven days; without them 0.5 a day, and it would need ten."""
+    y, cents = np.full((2, 1, 200), 5), np.full((2, 1, 200), 500)
+    y[1, 0] = np.arange(200) % 2
+    y[1, 0, [49, 58]], y[1, 0, 150:170] = 1, 50
+    y[:, 0, 50:58] = 0
+    cents[0, 0, 54:58] = cents[1, 0, 150:170] = 150
+    dates = [dt.date(2012, 1, 1) + dt.timedelta(days=i) for i in range(200)]
+    cal = m5.Calendar(dates, [[] for _ in dates], {"CA": np.array([d.day < 9 for d in dates], dtype=int)}, np.arange(200) // 7, [str(w) for w in range(29)])
+    s = fit.Sample(fit.Panel(["a", "b"], ["D"] * 2, ["s"], ["CA"], y, cents, np.full(y.shape, 500)), cal, "D", model.Spec(False, 0, "event_type", 0), 200)
+    assert s.mu_bar.tolist() == y[:, 0].mean(axis=1).tolist() == [4.8, 5.435]
+    assert s.suspect.sum(axis=1).tolist() == [8, 8] and s.mask().sum(axis=1).tolist() == [200 - 8, 200 - 8 - 20]
 
 
 def test_the_fit_never_sees_the_holdout(one_department):
@@ -348,7 +362,7 @@ def test_the_files_have_the_documented_form(done):
         for x in rows:
             assert set(x) == {"item", "store", "state", "trend", "k_hat", "k", "zero_share", "list_price_cents", "level", "level_se"}
             assert len(x["list_price_cents"]) == len(x["level"]) == len(x["level_se"]) == windows and x["state"] == done.files.states[x["store"]]
-            assert x["k"] == max(x["k_hat"], 0.01) and (x["zero_share"] > 0) == spec["zero_inflated"] and min(x["level_se"]) > 0
+            assert x["k"] == min(max(x["k_hat"], 0.01), 1e6) and (x["zero_share"] > 0) == spec["zero_inflated"] and min(x["level_se"]) > 0
 
 
 def test_the_test_stores_file_names_the_parameter_file_it_belongs_to(done):
@@ -357,11 +371,30 @@ def test_the_test_stores_file_names_the_parameter_file_it_belongs_to(done):
     assert done.test_stores["parameters_sha256"] == hashlib.sha256((done.out / "blobs" / "parameters.json").read_bytes()).hexdigest()
 
 
+def limits(rows):
+    return {"item_stores": len(rows), "floored": sum(x["k_hat"] < 0.01 for x in rows), "capped": sum(x["k_hat"] > 1_000_000 for x in rows)}
+
+
 def test_a_low_dispersion_is_floored_and_only_the_train_and_dev_count_asks_a_question(done):
-    d, n = done.result["dispersion_floor"], 2 * len(done.items)
-    assert d["train_and_dev"] == {"item_stores": n, "floored": sum(x["k_hat"] < 0.01 for x in done.fitted["item_stores"])}
+    d, n = done.result["dispersion_limits"], 2 * len(done.items)
+    assert d["train_and_dev"] == limits(done.fitted["item_stores"]) and d["train_and_dev"]["item_stores"] == n
     assert set(d["holdout"]) == {"item_stores", "days", "score_at_k_min", "score_at_k_hat"}
     assert done.result["questions_for_hari"]["dispersion"] == (d["train_and_dev"]["floored"] > 0.05 * n)
+
+
+def test_the_dispersion_a_world_gets_is_held_between_the_floor_and_the_ceiling():
+    """env_spec 5.1, with the ceiling of prof-stats (event 2929, point 4). k_hat stays beside it as it was estimated."""
+    k_hat = np.array([0.001, 0.01, 3.0, 1e6, 1.5e6, 1e13])
+    panel = fit.Panel(list("abcdef"), ["D"] * 6, ["s"], ["CA"], None, None, None)
+    rows = fit.item_stores(panel, [{"items": panel.items, "trend": np.zeros(6), "k_hat": k_hat, "zero_share": np.zeros(6), "levels": []}])
+    assert [x["k"] for x in rows] == [0.01, 0.01, 3.0, 1e6, 1e6, 1e6] and [x["k_hat"] for x in rows] == k_hat.tolist()
+    assert fit.dispersion_limits(rows) == limits(rows) == {"item_stores": 6, "floored": 1, "capped": 2}
+    assert getattr(storegym.world, "K_MAX", fit.K_MAX) == fit.K_MAX  # the loader's own limit, once it has one
+
+
+def test_a_file_fitted_to_m5_says_so_and_does_not_take_the_raw_files_label(done):
+    """The harness calls the raw files "public-real". A parameter file, or a world, is made from them."""
+    assert fit.ORIGIN == {True: "simulated", False: "fitted-M5"} and done.result["data_origin"] == fit.ORIGIN[True]
 
 
 def test_mean_sales_and_price_bounds_use_the_train_windows_only(done):

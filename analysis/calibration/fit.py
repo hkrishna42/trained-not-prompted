@@ -18,7 +18,7 @@ The folder is an argument and has no default. The output goes to $HARNESS_RUN_DI
     Only programs read it, until V6 lets it be opened.
 
 THE PARAMETER FILE is the operating parameters' file with the source of each DATA row filled in, so that
-storegym.params.load accepts it, and two more entries. "data_origin" is "simulated" or "public-real". "fitted" is:
+storegym.params.load accepts it, and two more entries. "data_origin" is "simulated" or "fitted-M5". "fitted" is:
 
   specification  {"zero_inflated": bool, "harmonics": K_s, "events": "event_type" or "event_name", "leads": E}
   stores         {store: state} of every store in the files, the reserve store's too, in ascending order
@@ -30,7 +30,7 @@ storegym.params.load accepts it, and two more entries. "data_origin" is "simulat
                  exact), mu_bar (P22)
   departments    in ascending dept_id: dept, beta_d, s_d, m_lo and m_hi (P19, P20, in hundredths of the reference
                  price), price_range ([lowest, highest] allowed index of the price grid), effects
-  item_stores    item, store, state, trend (per year), k_hat, k (k_hat or 0.01, whichever is larger; worlds use k),
+  item_stores    item, store, state, trend (per year), k_hat, k (k_hat held between 0.01 and 1,000,000; worlds use k),
                  zero_share (0 for the negative binomial), and three lists with one entry per window, in the order of
                  "windows": list_price_cents, level, level_se
   envelope       {"elasticity": {"drawn_skus": n, "up", "down"}, "level": {"up", "down"}}: protocol 8.2's ends as
@@ -101,6 +101,8 @@ KINDS = ("primary", "keeps_suspect_days", "unpooled")  # 5.3 items 2 and 3; the 
 MARGIN = 0.001            # 5.3 item 5, nats per observation
 CRITERION = {"rule": "env_spec 5.3 item 5: the highest mean log predictive probability per holdout observation; within 0.001 nats of it the fewest parameters, then the higher score",
              "decisions": [{"decision": "D-0093", "ledger_seq": 485}, {"decision": "D-0099", "ledger_seq": 522}, {"decision": "D-0304", "ledger_seq": 2825}]}
+K_MAX = 1_000_000.0       # 5.1's ceiling (event 2929, point 4): above it storegym's draw loses its precision
+ORIGIN = {True: "simulated", False: "fitted-M5"}  # by --simulated. "public-real" is the harness's word for the raw files
 MIDDLE = 89               # E3: a world's level is the one on day 89 of its window, the first day being 0
 LIFT_CAP = 8.0            # P25, for the reports only: there is no cap in the fit (E5)
 DEEP = {"0.50 to 0.70": (50, 70), "below 0.50": (0, 49)}  # E11, in hundredths of the reference price
@@ -534,10 +536,15 @@ def item_stores(panel: Panel, parts) -> list[dict]:
     out = {}
     for p in parts:
         for j, (i, k) in enumerate((i, k) for i in p["items"] for k in range(len(panel.stores))):
-            out[i, k] = {"item": i, "store": panel.stores[k], "state": panel.states[k], "trend": p["trend"][j], "k_hat": p["k_hat"][j], "k": max(p["k_hat"][j], K_MIN),
+            out[i, k] = {"item": i, "store": panel.stores[k], "state": panel.states[k], "trend": p["trend"][j], "k_hat": p["k_hat"][j], "k": min(max(p["k_hat"][j], K_MIN), K_MAX),
                          "zero_share": p["zero_share"][j], **{name: [w[key][j] for w in p["levels"]] for name, key in
                                                               (("list_price_cents", "list_price_cents"), ("level", "level"), ("level_se", "se"))}}
     return [out[i, k] for i in panel.items for k in range(len(panel.stores))]
+
+
+def dispersion_limits(rows) -> dict:
+    """5.1: how many item-stores have the floor or the ceiling as their k. The ceiling's count triggers nothing."""
+    return {"item_stores": len(rows), "floored": sum(x["k_hat"] < K_MIN for x in rows), "capped": sum(x["k_hat"] > K_MAX for x in rows)}
 
 
 def level_correlation(panel: Panel, depts, parts) -> dict:
@@ -622,9 +629,7 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
     not_data = {name: 1 - sum(counts["primary"][k]["data"] for k in part) / n if (n := sum(classes.count(k) for k in part)) else None for name, part in SHARES.items()}
     listed_only = sum(x != "non_perishable" and prices[d]["price_range"][0] == LIST for x, d in zip(classes, c.depts, strict=True))
     perishable = sum(x != "non_perishable" for x in classes)
-    data_origin = "simulated" if simulated else "public-real"
     ours_read, theirs_read = ([r for r in files.reads if (r["purpose"] == "test_fit") == test_stores] for test_stores in (False, True))
-    floor = lambda rows: {"item_stores": len(rows), "floored": sum(x["k_hat"] < K_MIN for x in rows)}
     fitted = {"specification": asdict(spec), "stores": dict(sorted(files.states.items())), "windows": windows, "skus": skus,
               "departments": [{"dept": d, "beta_d": p["beta_d"], "s_d": p["s_d"], **{k: prices[d][k] for k in ("m_lo", "m_hi", "price_range")}, "effects": p["effects"]}
                               for d, p in zip(depts, fits["primary"], strict=True)],
@@ -632,15 +637,15 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
               "envelope": {"elasticity": {"drawn_skus": envelope["drawn_skus"], "up": envelope["up"]["median"], "down": envelope["down"]["median"]},
                            "level": {"up": levels["up"]["median"], "down": levels["down"]["median"]}},
               "inputs": ours_read, "calendar_sha256": hashes[m5.CALENDAR]}
-    test_stores = {"data_origin": data_origin, "specification": asdict(spec), "windows": test_windows,
+    test_stores = {"data_origin": ORIGIN[simulated], "specification": asdict(spec), "windows": test_windows,
                    "departments": [{"dept": d, "effects": p["effects"]} for d, p in zip(depts, tests, strict=True)], "item_stores": item_stores(theirs, tests),
                    "inputs": theirs_read,
                    "report": {"estimates": by_dept(depts, tests, "estimates"), "fits": by_dept(depts, tests, "told"), "weak_estimates": by_dept(depts, tests, "weak"),
                               "days": day_counts(c.items, classes, tests), "level_correlation": level_correlation(theirs, depts, tests)}}
-    test_stores["report"]["dispersion_floor"], low = floor(test_stores["item_stores"]), floor(fitted["item_stores"])
+    test_stores["report"]["dispersion_limits"], held = dispersion_limits(test_stores["item_stores"]), dispersion_limits(fitted["item_stores"])
     result = {
         "metrics": {"skus": len(c.items), "data_skus": sum(x["source"] == "data" for x in skus), "drawn_skus": envelope["drawn_skus"], "selected_score": chosen["score"]},
-        "data_origin": data_origin,
+        "data_origin": ORIGIN[simulated],
         "code": code_version(), "versions": {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__},
         "inputs": {"folder": shown(folder), "sha256": hashes, "counts": files.counts, "reads": [{k: r[k] for k in ("purpose", "table", "stores", "first_day", "last_day")} for r in files.reads],
                    "prices_not_in_whole_cents": sum(r["not_whole_cents"] for r in ours_read if r["purpose"] == "fit" and r["table"] == "prices")},
@@ -661,12 +666,12 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
                         for k, (d, p) in enumerate(zip(depts, fits["primary"], strict=True))],
         "level_correlation": level_correlation(ours, depts, fits["primary"]), "deep_discounts": deep_report(sku_report),
         "lift_above_8": {source: {"skus_with_such_days": sum(v > 0 for v in v_), "days": sum(v_)} for source in SOURCES for v_ in [[x["days_with_a_lift_above_8"] for x in sku_report if x["source"] == source]]},
-        "perishables_without_a_markdown": {"skus": listed_only, "perishable_skus": perishable}, "dispersion_floor": {"train_and_dev": low, "holdout": holdout_floor},
+        "perishables_without_a_markdown": {"skus": listed_only, "perishable_skus": perishable}, "dispersion_limits": {"train_and_dev": held, "holdout": holdout_floor},
         "questions_for_hari": {"sources": max(v for v in not_data.values() if v is not None) > 0.5,
-                               "dispersion": low["floored"] > 0.05 * low["item_stores"], "markdowns": listed_only > perishable / 2},
+                               "dispersion": held["floored"] > 0.05 * held["item_stores"], "markdowns": listed_only > perishable / 2},
         "jobs": jobs, "seconds": {**seconds, "total": time.perf_counter() - started, "cpu": cpu}, "memory_bytes": memory}
     file = {**operating, "file": "The parameter file T2.4's code wrote: the operating parameters as they were, the DATA rows' sources, and the fitted values (format: analysis/calibration/fit.py)",
-            "status": f"written by {CODE}/fit.py; the ledger has its sha256 under the run that wrote it", "data_origin": data_origin, "fitted": fitted,
+            "status": f"written by {CODE}/fit.py; the ledger has its sha256 under the run that wrote it", "data_origin": ORIGIN[simulated], "fitted": fitted,
             "parameters": [_with_source(row, folder) for row in operating["parameters"]]}
     of_fits = lambda key: {kind: by_dept(depts, fits[kind], key) for kind in KINDS}
     write = lambda path, content: path.write_text(json.dumps(content, indent=1, allow_nan=False, default=plain) + "\n")
