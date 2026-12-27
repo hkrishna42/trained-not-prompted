@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-27T20:54:25Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 45/105 done. Ledger: 2855 events.
+== LAB BRIEF 2026-12-27T20:55:51Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 45/105 done. Ledger: 2856 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -18,10 +18,10 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-27T20:43:01Z by lead):
-  T3.7b's list of gaps is on main (docs/review_responses/T3.7b-gaps.md, e9eb9bd, merged at a3c9e32): 19 points that the protocol leaves open to whoever writes the confirmatory analysis; 1 to 14 bear on H1, H2 or H4. No score of any arm was read. Rulings are asked, each filed before the others are read: prof-stats a39e148606ecf9b1f on all 19, prof-rl adf31797f2f709c43 on 2, 3, 4, 6, 11, 13 and 16, integrity-auditor a01ec285624d84e8a on 3, 14, 19, part C and who approves, prof-or a14cc7ffd929ea0ed on 17. The reviewers of the resulting text will be other contexts: prof-stats a257ba010d679b9ed, prof-rl a734e621afb52db5e, integrity-auditor a02509a894fe32a39. The parameter file's format (docstring o
-  NEXT: When the rulings are in: a decision that says whose words hold for each point, as D-0304 does; then protocol-author ac8e6a08c2cd4e837 writes them as items F1 onwards after T2.4b's E items, if they are in time for the end of 28 December 2026 (UTC). Otherwise they are settled before the first official run. T2.4b's draft, T2.6c's list of gaps, T2.4a's branch and T4.2c's branch are still to come; the 
-  RISKS: The amendment that Hari approves now has three parts (T1.11, T2.4b, and perhaps T3.7b). The page for Hari must stay short enough to read.
+Last handover (2026-12-27T20:55:50Z by lead):
+  All four rulings on T3.7b's 19 points are in and joined: D-0306 with docs/review_responses/T3.7b-words.md (items W1 to W24), checked by the three whose words are joined (events 2851 to 2853). T2.4b's draft (aa7cb5c on worktree-agent-ac8e6a08c2cd4e837) passed the lead's checks: 49 old passages found once, the pair equal to the author's, every added sentence traced to an event of D-0304. Both rulers confirmed it (events 2846, 2848), with own words for four follow-on wordings; version 2 is being written. D-0304's Why and wrong-if carried a wrong claim about which count shows the cost of leaving the lift cap out of the fit; corrected in event 2849. New task T3.5a: the runner names ppo's training
+  NEXT: 1. T2.4b version 2 from protocol-author ac8e6a08c2cd4e837: quote check on t111-amended-4 against t24b-amended-2, trace of the changed words to events 2846 and 2848, merge (documents only), complete the package in scratch rec/T2.4b-package.md, reviews by prof-stats a39e148606ecf9b1f, prof-or a4ca9bf51bd5f21a8 and integrity-auditor a02509a894fe32a39. 2. T3.7b's text by the same author: the same step
+  RISKS: T3.7b's text is the newest and touches every main claim. If its reviews find much, it must not hold up the other two texts.
 Reviews not yet passed:
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
