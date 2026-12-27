@@ -1,21 +1,23 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-27T20:17:13Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 45/102 done. Ledger: 2825 events.
+== LAB BRIEF 2026-12-27T20:20:47Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 45/104 done. Ledger: 2831 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
   T4.2c [in_progress] llm-engineer: The last small gaps in evaluate.py's run check, before it is frozen
   T1.11 [in_progress] protocol-author: The first amendment after the G1 signature
   T2.4a [in_progress] calibration-analyst: The demand model's fitting code, written and tested on simulated sales only
+  T2.4b [in_progress] protocol-author: The gaps in env_spec 5 that T2.4a found, settled as amendment text before T2.4 reads M5
 Ready to start (dependencies met):
   T2.4 calibration-analyst Fit and stress the demand model
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-  T2.4b protocol-author    The gaps in env_spec 5 that T2.4a found, settled as amendment text before T2.4 reads M5
+  T2.6c sim-engineer       The world generator's code, written and tested on a made-up parameter file only
+  T3.7b stats-analyst      The confirmatory analysis code, written and tested on constructed inputs before any arm has a score
 Last handover (2026-12-27T20:11:39Z by lead):
   T2.4b: both reviewers' rulings on the gaps in env_spec 5 are filed (prof-stats events 2813 and 2815, prof-or 2812 and 2814), with integrity-auditor's list of points reserved for Hari (2809: 4, 6, 7, 8, 14 and the world key of 18). A 20th gap, the lift cap in the fit, was added at 20:08Z (3610ea3). The undisputed rulings went to calibration-analyst. Six points are back with the two reviewers, who now read each other's notes: 1 (term rho), 7 and 19 (how the bounds are read), 10 (an effect of its own for the days before an event), 16, 20 (cap in the fit). Fact for point 10, checked in the code by the lead: the simulator, the observation and pto read events as a plain 0/1 matrix, so lead columns
   NEXT: When both answers are in: anything still open goes to prof-advisor; then the final rulings go to calibration-analyst ae6598863af53ec3b (code), and to protocol-author ac8e6a08c2cd4e837 (text) as T2.4b's draft docs/review_responses/T2.4b-amendment-draft.md, items E1 to E11, blocks quoted from T1.11's amended pair t111-amended-3 and run through the same script. Planned grouping: E1 reference price; E

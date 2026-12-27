@@ -1412,6 +1412,35 @@
     "integrity-auditor"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T2.6c",
+   "phase": "2",
+   "title": "The world generator's code, written and tested on a made-up parameter file only",
+   "owner": "sim-engineer",
+   "deps": [
+    "T1.9"
+   ],
+   "accept": "The code T2.6 will run exists and passes its tests. From a parameter file, a calendar file and the operating parameters, all named on the command line, it builds the train, dev, test, shift and variant worlds that env_spec 5.2, 8, 10, 12, 12.1 and 13 and protocol 3.2 to 3.5, 8.1, 8.2, 8.7 and 8.8 describe, in the format storegym loads. It covers the six-point split test and the spread labels (3.5), the envelope labels and the extension rule (8.2), the effective shelf lives (8.1) and the list of fixed inputs (10.10). Before any code is written, a dated file of its own lists every point those sections leave open, each with the options, what it can move and which one the code takes for now. The documents are read as T1.11's draft and D-0304 will leave them, and neither is edited. Tests use a made-up parameter file and calendar only, with values chosen before the run and not taken from M5. The worlds they give are marked as made up and refused as study worlds, and no world of the study is written. No run, test or script opens or names data/raw, and the report carries a no-read statement (D-0151). The cited test run is made from main after the merge. T2.6 runs this code after T2.4.",
+   "review": [
+    "prof-stats",
+    "integrity-auditor"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T3.7b",
+   "phase": "3",
+   "title": "The confirmatory analysis code, written and tested on constructed inputs before any arm has a score",
+   "owner": "stats-analyst",
+   "deps": [
+    "T1.9"
+   ],
+   "accept": "Code under analysis/ does what protocol 7.7 asks of T3.7a: 7.1's uniqueness key and world-family check, 7.2's sign-flip test with its second-seed rerun and its interval, 7.5's families, alphas and comparison list, 7.6's equivalence tests and wording classes, 7.8's records, and the fixed sentences of section 13 that these decide. It passes 7.7's tests on constructed inputs, whose answers are written down before the code runs. Before any code is written, a dated file of its own lists every point that protocol 5, 7, 8 and 13 leave open to whoever writes this code, each with the options, what it can move and which one the code takes for now. The documents are read as T1.11's draft and D-0304 will leave them, and neither is edited. The code reads run and episode records in the runner's own format. The files it is tested on are constructed, marked as such and refused as evidence. No score of any arm is read, on dev worlds or elsewhere. The cited test run is made from main after the merge. The code is not frozen here: T3.7a runs it on dev-world output and freezes it.",
+   "review": [
+    "prof-stats"
+   ],
+   "gate": "G3"
   }
  ]
 }
