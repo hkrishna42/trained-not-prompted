@@ -466,8 +466,9 @@ def official(lab, tmp_path, monkeypatch):
     return go
 
 
-def test_an_official_run_plays_its_one_episode_with_the_frozen_files_of_its_label(official):
-    rd = official()
+@pytest.mark.parametrize("after", [lambda lab: None, lambda lab: moved(lab / "results", lab.parent / "store")], ids=["", "results is a link"])
+def test_an_official_run_plays_its_one_episode_with_the_frozen_files_of_its_label(official, after):
+    rd = official(after=after)
     [e] = jsonl(rd / "episodes.jsonl")
     assert (e["arm"], e["days_run"], e["api_calls"]) == ("llm-A", 21, 21) and len(official.double.bodies) == 21
     assert [f.name for f in (rd / "trajectories").iterdir()] == ["small-0__seed0.npz"]
