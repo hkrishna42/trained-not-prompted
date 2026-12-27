@@ -2,7 +2,8 @@
 
 What the tests are written from, and never from the generator's code:
 - docs/review_responses/T2.6c-gaps.md, Part 2, the interface. "2.5" in a comment is its section 2.5.
-- docs/review_responses/T2.6c-words.md, V1 to V17 (D-0308). Where the two differ, the words hold.
+- docs/review_responses/T2.6c-words.md, V1 to V17 (D-0308), and T2.9a-words.md, V18 to V20 (the secret part of the world
+  key, k's ceiling, the book cost). Where the interface differs from the words, the words hold.
 - env_spec and the protocol as the first amendment leaves them (T1.11's draft with T2.4b's text). "env_spec 5.2" and
   "protocol 8.2" are their sections.
 
@@ -11,13 +12,17 @@ them, so that each rule meets each of its cases. None is taken from M5 or from a
 names start with SIM_ (m5.MARK). No test may use the ID of a real store, or work out a key, a hash or a draw for one (V6).
 
 Two sets of inputs:
-- FULL is the frozen set. write_inputs(folder) writes its four files, whose bytes never change (test_worldkit.py holds
+- FULL is the frozen set. write_inputs(folder) writes its five files, whose bytes never change (test_worldkit.py holds
   their SHA-256). The decision that freezes the generator names the SHA-256 of the index made from them, and an equal
   one after a later change shows that no world changed (2.9). By hand: python tests/worlds/worldkit.py <folder>
 - TINY is smaller, for the tests that change an input: another specification (negative binomial, event types, no
   run-ups, one harmonic), one state, and one SKU of each source.
 
 Expected values are typed, or worked out here or in a test from the documents' formulas, one field at a time.
+
+NAMES THAT THE TESTS CHOSE, because neither the words nor the interface give them (test-engineer's report lists them):
+the arguments --secret and --secret-sha256; `secret` as the last argument of world_key() and build(), and as the key of the
+file's SHA-256 in the index's inputs; open/arms.json with its keys. Each stands in one place here.
 """
 from __future__ import annotations
 
@@ -42,8 +47,11 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 STUDY = ROOT / "configs" / "params" / "operating_t25.json"  # the study's own operating file, read only
 START = dt.date(2003, 3, 1)  # day 1. FULL's first train window then holds 29 February 2004
+SECRET = "5e1f0c9a7b3d2846e0f1a2b3c4d5e6f7089a1b2c3d4e5f60718293a4b5c6d7e8"  # V18's r. Typed here, so this one hides nothing
 LIMIT = {"elasticity": math.log(3) / 3, "level": math.log(2) / 3}  # protocol 3.5, on the log scale
 FOLDERS = ["open/train", "open/dev", "sealed/test", "sealed/constrained", "sealed/shift", "sealed/variant"]  # 2.5's order
+ARMS = "open/arms.json"  # for the arms' authors, who may open neither a world nor a record: no draw and no fitted value
+ARMS_KEYS = {"data_origin", "fixed_inputs", "held", "constant_in_files", "event_names", "levels"}
 VARIANTS = {"P31": ("holding_rate", 0.40), "P32": ("order_fee", 1.00), "P42": (None, 12), "P45": ("disposal_rate", 0.10)}  # protocol 7.5, S9
 
 
@@ -171,11 +179,12 @@ def operating_file() -> dict:
 # ---------------------------------------------------------------- the tables of a set
 @dataclass
 class Tables:
-    """The contents of the four input files. write() puts in the hashes that tie them together."""
+    """The contents of the five input files. write() puts in the hashes that tie them together."""
     operating: dict
     params: dict
     test_params: dict
     calendar: list
+    secret: str = SECRET
 
 
 def _jump(*place) -> int:
@@ -297,7 +306,7 @@ def set_parameter(t: Tables, parameter: str, **values) -> None:
         row_of(table, parameter).update(copy.deepcopy(values))
 
 
-NAMES = {"params": "parameters.json", "test_params": "test_store_parameters.json", "operating": "operating.json", "calendar": "calendar.csv"}
+NAMES = {"params": "parameters.json", "test_params": "test_store_parameters.json", "operating": "operating.json", "calendar": "calendar.csv", "secret": "secret.txt"}
 
 
 def sha256(path) -> str:
@@ -305,7 +314,8 @@ def sha256(path) -> str:
 
 
 def write(folder, t: Tables) -> Path:
-    """The four files. The calendar's hash goes into the parameter file, and that file's into the test stores' (2.4)."""
+    """The five files. The calendar's hash goes into the parameter file, and that file's into the test stores' (2.4). The
+    secret part is "the only content" of its file (V18), so no line feed follows it."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     put = lambda key, content: (folder / NAMES[key]).write_text(json.dumps(content, indent=1, allow_nan=False) + "\n")
@@ -314,6 +324,7 @@ def write(folder, t: Tables) -> Path:
     put("operating", t.operating)
     put("params", {**t.params, "fitted": {**t.params["fitted"], "calendar_sha256": sha256(folder / NAMES["calendar"])}})
     put("test_params", {**t.test_params, "parameters_sha256": sha256(folder / NAMES["params"])})
+    (folder / NAMES["secret"]).write_text(t.secret)
     return folder
 
 
@@ -332,7 +343,8 @@ def argv(folder, out, *more) -> list[str]:
     """The command's arguments (2.2). One place, so that one more input is one change."""
     folder = Path(folder)
     return [str(x) for x in ("--params", folder / NAMES["params"], "--test-params", folder / NAMES["test_params"], "--operating", folder / NAMES["operating"],
-                             "--calendar", folder / NAMES["calendar"], "--out", out, *more)]
+                             "--calendar", folder / NAMES["calendar"], "--secret", folder / NAMES["secret"], "--secret-sha256", sha256(folder / NAMES["secret"]),
+                             "--out", out, *more)]
 
 
 def command(*args) -> SimpleNamespace:
@@ -351,7 +363,8 @@ def build(folder, t: Tables):
     from analysis.calibration import m5
     folder = write(folder, t)
     read = lambda key: json.loads((folder / NAMES[key]).read_text())
-    return gen().build(read("params"), read("test_params"), read("operating"), m5.read_calendar(folder / NAMES["calendar"], simulated=t.params["data_origin"] == "simulated"))
+    calendar = m5.read_calendar(folder / NAMES["calendar"], simulated=t.params["data_origin"] == "simulated")
+    return gen().build(read("params"), read("test_params"), read("operating"), calendar, t.secret)
 
 
 class Run:
@@ -385,6 +398,10 @@ class Run:
     @cached_property
     def sealed_record(self) -> dict:
         return self.read("sealed/record.json")
+
+    @cached_property
+    def arms(self) -> dict:
+        return self.read(ARMS)
 
     @cached_property
     def worlds(self) -> dict:
@@ -421,15 +438,15 @@ def h(label: str, x: str) -> str:
     return hashlib.sha256(f"prereg-v1|{label}|{x}".encode()).hexdigest()
 
 
-def world_key(store: str, first_day: int, draw: int) -> int:
-    """env_spec 13: the first 12 hexadecimal digits of h(world, "<store>|<first day>|<draw>"), as an integer. THE ONE PLACE
-    OF THE FORMULA in the tests: the board is ruling on a key with a secret part (event 2922, finding 1)."""
-    return int(h("world", f"{store}|{first_day}|{draw}")[:12], 16)
+def world_key(store: str, first_day: int, draw: int, secret: str = SECRET) -> int:
+    """env_spec 13 with V18: the first 12 hexadecimal digits of h(world, r|x), as an integer, with x = <store>|<first
+    day>|<draw>. The one place of the formula in the tests."""
+    return int(h("world", f"{secret}|{store}|{first_day}|{draw}")[:12], 16)
 
 
-def generated_key(store: str, first_day: int, draw: int) -> int:
-    """The generator's own. One place, so that one more argument is one change."""
-    return gen().world_key(store, first_day, draw)
+def generated_key(store: str, first_day: int, draw: int, secret: str = SECRET) -> int:
+    """The generator's own. The one place of its call."""
+    return gen().world_key(store, first_day, draw, secret)
 
 
 PARAMS_STREAM = 0x706172616D73  # "params" in ASCII, most significant byte first (env_spec 13)

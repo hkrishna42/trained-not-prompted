@@ -14,7 +14,8 @@ FROZEN = {  # of the files that write_inputs writes. They never change: the gene
     "calendar": "ed23fad4926ba439a60cc08b083ddceb319271dfd6f6c3dc69a388898a9d4d6b",
     "operating": "bf8ec2f1b40c9bb63862417ca2c219c56d22b524d5b5cd887109cf4e6d3eb28c",
     "params": "d519a92055dffeacda6d1c82676ee79575b686b919000a9268bced3876862c22",
-    "test_params": "c5446e213448905e5237775c019bcffc2a7e94a957fd6a56771c9c4c72536090"}
+    "test_params": "c5446e213448905e5237775c019bcffc2a7e94a957fd6a56771c9c4c72536090",
+    "secret": "e4f9336a9ceed97ce5f96525d39db29a6a1d774345ced8af14521d4c3facf513"}
 
 
 def test_the_frozen_set_never_changes(tmp_path):
@@ -65,8 +66,8 @@ def test_the_operating_file_has_the_form_of_the_studys():
 
 
 def test_the_one_place_for_the_key_has_the_documents_formula():
-    """By another tool: printf 'prereg-v1|world|SIM_M1|821|1' | shasum -a 256 gives 0cb43c8b7647856200e7..."""
-    assert K.world_key("SIM_M1", 821, 1) == 0x0CB43C8B7647
+    """By another tool: printf 'prereg-v1|world|<K.SECRET>|SIM_M1|821|1' | shasum -a 256 gives 40a49a7ca3ac43f1496b..."""
+    assert K.world_key("SIM_M1", 821, 1) == 0x40A49A7CA3AC and len(K.SECRET) == 64 and set(K.SECRET) <= set("0123456789abcdef")
     assert bytes.fromhex(f"{K.PARAMS_STREAM:x}") == b"params"
 
 
