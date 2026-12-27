@@ -1,0 +1,76 @@
+"""The kit itself: its frozen files, and that the tables typed in it are what the documents' rules give. These tests need no
+generator, so they pass before it exists. Without them a refusal of the kit's inputs could be the kit's own fault."""
+import json
+import re
+
+import pytest
+import worldkit as K
+
+from analysis.calibration import m5, model, rules
+from storegym import assign, params
+
+SHAPES = pytest.mark.parametrize("shape", [K.FULL, K.TINY], ids=["full", "tiny"])
+FROZEN = {  # of the files that write_inputs writes. They never change: the generator's freeze rests on them (2.9)
+    "calendar": "ed23fad4926ba439a60cc08b083ddceb319271dfd6f6c3dc69a388898a9d4d6b",
+    "operating": "bf8ec2f1b40c9bb63862417ca2c219c56d22b524d5b5cd887109cf4e6d3eb28c",
+    "params": "d519a92055dffeacda6d1c82676ee79575b686b919000a9268bced3876862c22",
+    "test_params": "c5446e213448905e5237775c019bcffc2a7e94a957fd6a56771c9c4c72536090"}
+
+
+def test_the_frozen_set_never_changes(tmp_path):
+    folder = K.write_inputs(tmp_path)
+    assert {key: K.sha256(folder / name) for key, name in K.NAMES.items()} == FROZEN
+
+
+@SHAPES
+def test_the_typed_tables_are_what_the_shared_rules_give(shape, tmp_path):
+    split, windows = m5.split_stores({s: state for s, (state, _) in shape.stores.items()}), m5.windows(shape.T)
+    assert {role: shape.of_role(role) for role in ("train_dev", "reserve")} == {"train_dev": split["train_dev"], "reserve": [split["reserve"]]}
+    assert shape.of_role("test") == sorted(split["test"])
+    assert shape.windows == {"train": windows["train"], "dev": [windows["dev"]], "test": windows["test"]}
+    items, classes, mu = [x.item for x in shape.skus], [x.shelf for x in shape.skus], [x.mu for x in shape.skus]
+    assert items == m5.hash_order("sku", items) and classes == rules.shelf_classes(items)
+    assert [x.pack for x in shape.skus] == assign.case_packs(mu, classes).tolist()
+    assert [x.life for x in shape.skus] == assign.shelf_lives(mu, classes).tolist()
+    for x in shape.skus:
+        assert rules.source_of(x.beta, x.s, rules.band_of(x.shelf, K.CHOSEN["P30"][0])) == {"source": x.source, "b_hat": K.b_hat(x), "margin": K.margin(x)}
+    assert all(rules.price_range(lo, hi) == tuple(span) for _, _, lo, hi, span in shape.departments.values())
+    calendar = m5.read_calendar(K.write(tmp_path, K.tables(shape)) / K.NAMES["calendar"], simulated=True)
+    names, x = model.shared_columns(calendar.dates, calendar.events, calendar.snap[next(iter(calendar.snap))], model.Spec(**shape.spec))
+    ours = K.days_on(shape)
+    assert [c for c in names if c.startswith(("event ", "run-up "))] == list(ours)
+    assert all({d for d in range(1, len(x) + 1) if x[d - 1, names.index(c)]} == days for c, days in ours.items())
+    assert len(calendar.dates) == shape.T + 17
+
+
+@SHAPES
+def test_the_parameter_file_loads(shape, tmp_path):
+    folder = K.write(tmp_path, K.tables(shape))
+    assert len(params.load(folder / K.NAMES["params"])) == 48
+
+
+def test_the_operating_file_has_the_form_of_the_studys():
+    """Its rows are typed in the kit, so that a new word in the study's file cannot change the frozen set."""
+    def form(x):
+        return {k: form(v) for k, v in x.items()} if isinstance(x, dict) else [form(v) for v in x] if isinstance(x, list) else isinstance(x, str)
+    study, ours = json.loads(K.STUDY.read_text()), K.operating_file()
+    assert {r["id"] for r in study["parameters"]} == {r["id"] for r in ours["parameters"]}
+    for r in ours["parameters"]:
+        theirs = K.row_of(study, r["id"])
+        assert r["label"] == theirs["label"], r["id"]
+        for key in ("default", "range"):
+            assert (key in r) == (key in theirs) and form(r.get(key)) == form(theirs.get(key)), (r["id"], key)
+        assert ("spec_default" in r) == ("spec_default" in theirs) and r["id"] not in ("P02", "P03", "P04", "P05", "P07", "P25") or r["spec_default"] == theirs["spec_default"]
+    assert form(ours["classification_band"]) == form(study["classification_band"])
+
+
+def test_the_one_place_for_the_key_has_the_documents_formula():
+    """By another tool: printf 'prereg-v1|world|SIM_M1|821|1' | shasum -a 256 gives 0cb43c8b7647856200e7..."""
+    assert K.world_key("SIM_M1", 821, 1) == 0x0CB43C8B7647
+    assert bytes.fromhex(f"{K.PARAMS_STREAM:x}") == b"params"
+
+
+def test_no_test_of_the_generator_types_a_real_store_id():
+    """V6. M5's store IDs are a state's two letters, an underscore and a digit."""
+    files = sorted((K.ROOT / "tests" / "worlds").glob("*.py"))
+    assert files and not [f.name for f in files if re.search(r"(?<![A-Z])[A-Z]{2}_\d", f.read_text())]
