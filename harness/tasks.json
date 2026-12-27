@@ -1505,6 +1505,36 @@
     "prof-or"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T2.9b",
+   "phase": "2",
+   "title": "The red team's points on the arm's process, the end of an episode and the shift sentences, as amendment text",
+   "owner": "protocol-author",
+   "deps": [],
+   "accept": "docs/review_responses holds amendment text for items X1 to X6 of docs/review_responses/T2.9a-words.md (D-0309), in the form of the earlier drafts: each old text found once in the pair that the texts before it make, each item with its direction and with whether Hari approves it. Neither frozen document is edited. The four reviewers pass it in contexts that did not rule on these points. It is in force before T2.9 plays a dev world and before T3.3a's first run, and it holds up neither T2.4 nor the signing of the earlier texts.",
+   "review": [
+    "prof-rl",
+    "prof-or",
+    "prof-stats",
+    "integrity-auditor"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T4.2d",
+   "phase": "4",
+   "title": "The arm plays in a process of its own",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.2c"
+   ],
+   "accept": "(1) In every scored episode the arm runs in an operating-system process of its own, as item X1 of docs/review_responses/T2.9a-words.md says: it never holds the simulator; it is handed the two spaces, a seed, the observation and the two clip flags, and nothing that names the world, its file, its key, the evaluation seed, the episode length, the run or the family; what it returns is read as JSON; what it prints is a log and never a result; no code of an arm runs beside the simulator before the episode's record and every score taken from it are written. (2) oracle, oracle-list and hindsight stay in the simulator's process, and a clean process replays their recorded actions; the records must agree but for the privileged flag, or the run fails. (3) Tests by test-engineer come first: the red team's arm files and three new ones (an arm that reads the world's path, one that forges the last printed line, one that tells tuning from testing by its seed) fail to gain anything, and each condition has a test that fails without it. (4) With the same arm seed, every arm's episode record equals the present runner's; only then is X1's seed rule switched on. (5) The episode record gains profit_before_tail (X4, X5). (6) It is built on T3.1's branch, which changes the same file, and merged after it and after T2.9b's text is in force; before T3.3a's first run and before T4.4 freezes evaluate.py. A registered run shows the tests passing.",
+   "review": [
+    "prof-rl",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
   }
  ]
 }
