@@ -424,18 +424,21 @@ class Study:
     left_out = property(lambda s: left_out(s.data))
     fewer_seeds = property(lambda s: fewer_seeds(s.data))
 
-    def ns(self, arm):
-        """The arm's NS on the pairs of the main analysis, one column for each training seed."""
-        d, ok = self.data, scored(self.data).ok
-        return (d.profit[arm][ok, 0] - d.naive[ok]) / (d.oracle - d.naive)[ok]
+    def seed_values(self):
+        """7.2: for each training seed the mean over pairs of its NS minus the other arm's, and its own interquartile mean."""
+        ns, other, _ = per_seed(self.data)
+        return {"T_k": np.nanmean(ns[:, 0] - np.nanmean(other[:, 0], 1, keepdims=True), 0), "IQM of NS": seeds_iqm(ns[:, 0])}
 
-    def t_k(self):
-        """7.2: for each training seed the mean over pairs of its NS minus the other arm's."""
-        return np.nanmean(self.ns(self.data.a) - np.nanmean(self.ns(self.data.b), 1, keepdims=True), 0)
 
-    def seed_iqm(self):
-        """7.2: for each training seed the interquartile mean over pairs of its NS."""
-        return np.array([trim_mean(v[~np.isnan(v)], 0.25) for v in self.ns(self.data.a).T])
+def per_seed(data):
+    """The NS of the two arms on the pairs of the main analysis (pairs, levels, training seeds), and the pairs' gaps."""
+    ok = scored(data).ok
+    low, gap = data.naive[ok][..., None], (data.oracle - data.naive)[ok][..., None]
+    return (data.profit[data.a][ok] - low) / gap, (data.profit[data.b][ok] - low) / gap, gap[..., 0]
+
+
+def seeds_iqm(ns):
+    return np.array([trim_mean(v[~np.isnan(v)], 0.25) for v in ns.T])
 
 
 def compare(data, alpha):
@@ -508,7 +511,7 @@ def categorise(points, x, ahead, last_above):
 class CurveOutcome:
     n: int
     x: np.ndarray = None
-    level: np.ndarray = None      # the mean difference at each level, on the level's own scale
+    level: np.ndarray = None      # the difference at each level (its mean, or the rerun's interquartile mean), on the level's own scale
     level0: np.ndarray = None     # and on the nominal one
     slope: tuple = ()             # on the two scales, or on the one profit scale
     ends: tuple = ()              # its intervals
@@ -581,11 +584,13 @@ def curve_outcome(data, nominal, how=MAIN, seed=SEED):
     def last(scale):
         return lambda s: getattr(s, scale)[:, -1]
 
-    middle = np.mean if how.stat == "mean" else lambda d: trim_mean(d, 0.25)
+    def middle(d):  # over the pairs
+        return d.mean(0) if how.stat == "mean" else trim_mean(d, 0.25)
+
     k = len(scales)
     of_scales = [slope(s) for s in scales] + ([] if how.profit else [last(s) for s in scales])  # delta and zero at the outermost level
     values = tuple(float(middle(v(main))) for v in of_scales)
-    o = CurveOutcome(len(main.own), data.x, main.own.mean(0), None if how.profit else main.nominal.mean(0), nominal=nominal,
+    o = CurveOutcome(len(main.own), data.x, middle(main.own), None if how.profit else middle(main.nominal), nominal=nominal,
                      slope=values[:k], outer=values[k:], able=could_reject(len(main.own), alpha, how.stat),
                      falls=tuple(test(slope(s), 1, 0.0, data.b) for s in scales),
                      rises=tuple(test(slope(s), 0, 0.0, data.a) for s in scales))
@@ -670,6 +675,15 @@ class Curve:
         return ([WORDS["unstable"].format(other=join(unstable))] if unstable else []) + depends(
             self.changes(), lambda how, o: join(self.parts(how, o)))
 
+    def seed_values(self):
+        """7.2's ten values for H4's comparisons: each training seed's slope and difference at the outermost level, on the two scales,
+        and its interquartile mean of NS there. A pair counts for the seeds whose episodes the value needs."""
+        ns, other, gap = per_seed(self.data)
+        own = np.moveaxis(ns - np.nanmean(other, 2, keepdims=True), 1, 2)  # pairs, training seeds, levels
+        scales = {"own": own, "nominal": own * (gap / gap[:, :1])[:, None]}
+        return {**{f"T_k slope_{k}": np.nanmean(slopes(v, self.data.x), 0) for k, v in scales.items()},
+                **{f"T_k outermost_{k}": np.nanmean(v[..., -1], 0) for k, v in scales.items()}, "IQM of NS outermost": seeds_iqm(ns[:, -1])}
+
     def ratio(self):
         """The mean over the pairs of D at the outermost level over D without shift."""
         gap = (self.data.oracle - self.data.naive)[scored(self.data).ok]
@@ -753,10 +767,8 @@ def bootstrap(data):
     worlds = np.array([w for w, _ in data.pairs])[s.ok]
     drawn = [np.flatnonzero(worlds == w)[rng.integers(0, (worlds == w).sum(), size=(B, (worlds == w).sum()))] for w in sorted(set(worlds))]
     counts = np.stack([(np.concatenate(drawn, 1) == i).sum(1) for i in range(len(worlds))], 1).astype(float)
-    low, gap = data.naive[s.ok][..., None], (data.oracle - data.naive)[s.ok][..., None]
     d = [0.0] * len(data.x)  # for each level, pairs by resamples; NaN where no drawn training seed has an episode
-    for arm, sign in ((data.a, 1), (data.b, -1)):
-        ns = (data.profit[arm][s.ok] - low) / gap
+    for ns, sign in zip(per_seed(data), (1, -1), strict=False):
         k = ns.shape[2]
         picks = rng.integers(0, k, size=(B, k)) if k > 1 else np.zeros((B, 1), int)
         seeds = np.stack([(picks == i).sum(1) for i in range(k)]).astype(float)
@@ -1079,6 +1091,8 @@ def detectable_h1(sigma, n):
 
 def sensitivity(d, family, n=120):
     """7.8's record from the dev pairs' differences d: the estimate, with the table over sigma that it is marked on."""
+    if len(d) < 2:
+        raise R.Refused(f"7.8's standard deviation needs two differences, and the runs given hold {len(d)}")
     sigma, grid = float(np.std(d, ddof=1)), (0.05, 0.10, 0.15, 0.20, 0.30)
 
     def row(s):
@@ -1088,7 +1102,8 @@ def sensitivity(d, family, n=120):
 
 
 def dev_differences(rows, other):
-    """The paired differences ppo minus other on dev pairs. Each episode of a prompted model is a pair, whatever its attempt."""
+    """The paired differences ppo minus other on dev pairs, and the pairs that are out because their gap is 0 or less (5.4). Each
+    episode of a prompted model is a pair, whatever its attempt."""
     if any(r["world_family"] != "dev" for r in rows):
         raise R.Refused("7.8's records read dev worlds only")
     found, trials = {}, []
@@ -1102,14 +1117,20 @@ def dev_differences(rows, other):
             found[k] = r["profit"]
     trials = trials or [{"world_id": k[1], "eval_seed": k[2], "profit": v} for k, v in found.items() if k[0] == other]
 
-    def ns(profit, place):
-        naive, oracle = (found[arm, *place, None] for arm in ("naive", "oracle"))
-        return (profit - naive) / (oracle - naive)
-    out = []
+    def profit(*k):
+        if k not in found:
+            raise R.Refused(f"the dev runs given hold no record of {R.show(k)}")
+        return found[k]
+
+    out, gone = [], {}
     for r in trials:
-        place = (r["world_id"], r["eval_seed"])
-        out.append(float(np.mean([ns(found["ppo", *place, k], place) for k in R.PPO_SEEDS]) - ns(r["profit"], place)))
-    return out
+        place = r["world_id"], r["eval_seed"]
+        naive, oracle = profit("naive", *place, None), profit("oracle", *place, None)
+        if oracle <= naive:
+            gone[f"{place[0]}/{place[1]}"] = None
+        else:
+            out.append(float((np.mean([profit("ppo", *place, k) for k in R.PPO_SEEDS]) - r["profit"]) / (oracle - naive)))
+    return out, list(gone)
 
 
 # --------------------------------------------------------------------------------------- from records to results
@@ -1171,6 +1192,12 @@ def results(c, families, sens=None):
     def say(place, texts):
         res.sentences += [{"place": place, "text": t} for t in texts]
 
+    def rest(family, found, cut=False):
+        """H3 and H5. 13.2 has no sentence for their results, so what is written is what follows one."""
+        res.verdicts[family] = standing(found.values(), cut)
+        for name, s in found.items() if not res.verdicts[family].startswith("descriptive") else ():
+            say(f"{family} {name}", after(s))
+
     if "H2" in families or "H4" in families:
         c21, c22 = (study(n, "ppo", arm, base_pairs(c, 1, ("ppo", arm)), ALPHA["H2"]) for n, arm in (("C2.1", "heuristic"), ("C2.2", "pto")))
     if "H2" in families:
@@ -1185,8 +1212,7 @@ def results(c, families, sens=None):
         if "H2" in families:
             res.title = title(c21, c22, found)
     if "H3" in families:
-        found = [study(n, *H3[n], base_pairs(c, 3, (H3[n][1],)), alpha_h3(config["h3"])) for n in config["h3"]]
-        res.verdicts["H3"] = "descriptive (10.9)" if config["h3_descriptive"] else verdict(found)
+        rest("H3", {n: study(n, *H3[n], base_pairs(c, 3, (H3[n][1],)), alpha_h3(config["h3"])) for n in config["h3"]}, config["h3_descriptive"])
     if "H4" in families:
         for other, nominal in (("heuristic", c21), ("pto", c22)):
             res.curves[other] = {}
@@ -1201,16 +1227,32 @@ def results(c, families, sens=None):
         ran = list(res.curves["heuristic"].values())
         res.verdicts["H4"] = f"supported for {sum(x.main.supported for x in ran)} of the {len(ran)} family-directions that ran"
     if "H5" in families:
-        pairs = base_pairs(c, 6, ("sft-small",))
-        found = [study("C5.1", "sft-small", "sft-base", pairs, ALPHA["H5"]),
-                 *(study(f"C5.2 {m}", "sft-small", m, pairs, ALPHA["H5"]) for m in config["h1"])]
-        res.verdicts["H5"] = verdict(found)
+        pairs, against = base_pairs(c, 6, ("sft-small",)), {"C5.1": "sft-base", **{f"C5.2 {m}": m for m in config["h1"]}}
+        rest("H5", {n: study(n, "sft-small", b, pairs, ALPHA["H5"]) for n, b in against.items()})
     return res
+
+
+def standing(studies, cut=False):
+    """Section 1 on H3 and H5: descriptive if 10.9 made the family so, or if the pairs on its list are too few for its tests to
+    reject. Pairs lost later do not change it (W11)."""
+    studies = list(studies)
+    few = [len(s.data.pairs) for s in studies if not could_reject(len(s.data.pairs), s.alpha)]
+    if cut or few:
+        return "descriptive (10.9)" if cut else f"descriptive: with {min(few)} pairs planned, its tests could not reject (section 1)"
+    return verdict(studies)
+
+
+def after(study):
+    """What follows a result that 13.2 has no sentence for: W11, W20, practical equivalence, the flags and event 2917's sentences."""
+    few = [WORDS["too few"].format(n=study.main.n)] if study.main.n and not study.main.able else []
+    return [*few, *remarks(study, study.name(study.data.b)), *could_not_check(study.unchecked())]
 
 
 def verdict(studies):
     """A family is supported if the first arm is ahead in every comparison on its list (section 1; W2)."""
     studies = list(studies)
+    if not studies:
+        raise R.Refused("a family without a comparison has no result")
     says = {"behind": "is ahead", "neither": "is not distinguished", "none": "has no pair left"}
     lacking = [f"{s.name(s.data.b)} {says[s.main.lead]}" for s in studies if s.main.lead != "ahead"]
     return f"not supported: {join(lacking)}" if lacking else "supported"
@@ -1279,7 +1321,8 @@ def curve_row(x, o, how=MAIN):
             for tail, found in (("", {"": (*o.ends, *o.outer_ends)}), ("_own_errors", o.own_ends)):
                 row[f"interval_{what}{tail}"] = "; ".join(f"{arm}: {span(e[i], digits)}".removeprefix(": ") for arm, e in found.items() if i < len(e))
         if o.under:
-            row["crossings"] = "; ".join(factor(x.family, x.direction, s) for s in o.crossings)
+            row["crossings"] = "; ".join(factor(x.family, x.direction, s) for s in o.crossings) + (
+                " (not established)" if o.category == "U" and o.crossings else "")  # 8.5
             row["category_on_the_nominal_scale"] = categorise(o.level0, o.x, o.nominal.lead == "ahead", o.last == "above")[0]
     return row
 
@@ -1303,7 +1346,8 @@ def write(res, c, inputs, out, constructed=False):
     if held - set(inputs):
         raise R.Refused(f"{min(held - set(inputs))} holds 7.8's records, and it is not an input (7.1)")
     others = R.other_runs(c, res.used, set(inputs) - held)
-    beside = {n: record_of(res.sens, n.removeprefix("C1 ")) for n in res.studies if n[:2] in ("C1", "C2") and {"C1": "H1", "C2": "H2"}[n[:2]] in res.verdicts}
+    beside = {n: record_of(res.sens, n.removeprefix("C1 ")) for n in res.studies if n[1] in "12" and f"H{n[1]}" in res.verdicts}
+    confirmatory = {f for f, v in res.verdicts.items() if not v.startswith("descriptive")}
     out, prefix = Path(out), "constructed_" if constructed else ""
     (out / "tables").mkdir(parents=True, exist_ok=True)
 
@@ -1325,7 +1369,7 @@ def write(res, c, inputs, out, constructed=False):
         rows.append({"family": family, "comparison": "verdict", "result": words})
         claims[f"{family}.verdict"] = words
         for name, s in res.studies.items():
-            home = {"C1": "H1", "C2": "H2", "C3": "H3", "C5": "H5"}[name[:2]]
+            home = f"H{name[1]}"
             if family != (home if home in res.verdicts else "H4"):  # without H2, its two comparisons are H4's condition 1
                 continue
             rows.append(study_row(family, name, s, s.main, sens=beside.get(name)))
@@ -1352,16 +1396,18 @@ def write(res, c, inputs, out, constructed=False):
                              if h is MAIN or h.scale in ("NS_h", "share") for r in left_out(s.data, h)])
     table("pairs_with_fewer_seeds", [{"comparison": n} | r for n, s in both for r in s.fewer_seeds])
     table("training_seeds", [
-        {"comparison": n, "what": what, **{str(k): num(t) for k, t in zip(R.PPO_SEEDS, v, strict=True)}, "above_zero": int((v > 0).sum()) if what == "T_k" else ""}
-        for n, s in res.studies.items() if s.data.a == "ppo" and s.main.n for what, v in (("T_k", s.t_k()), ("IQM of NS", s.seed_iqm()))])
+        {"comparison": n, "what": what, **{str(k): num(t, 4 if "slope" in what else 3) for k, t in zip(R.PPO_SEEDS, v, strict=True)},
+         "above_zero": int((v > 0).sum()) if what.startswith("T_k") else ""}
+        for n, s in both if s.data.a == "ppo" and s.main.n for what, v in s.seed_values().items()])
     table("other_official_runs", others)
     table("records_not_used", unused_records(c))
-    made = [s for s in res.studies.values() if s.main.n]
+    made = [s for n, s in res.studies.items() if s.main.n and (f"H{n[1]}" in confirmatory or n[1] == "2")]
     dump("sentences", res.sentences)
     dump("claims", claims)
     dump("checks", R.report(c, expected(c)))
     dump("result", {"metrics": {"comparisons_with_a_test": len(made) + 2 * sum(bool(x.main.n) for x in res.curves.get("heuristic", {}).values())},
-                    "planned": planned(len(c.log.config["h1"]), len(c.log.config["h3"]), "H5" in res.verdicts), "verdicts": res.verdicts,
+                    "planned": planned(len(c.log.config["h1"]), 0 if res.verdicts.keys() - confirmatory >= {"H3"} else len(c.log.config["h3"]),
+                                       "H5" in confirmatory), "verdicts": res.verdicts,
                     "title": res.title, "last_event": c.log.last, "inputs": sorted(inputs)})
 
 
@@ -1443,13 +1489,14 @@ def sensitivity_records(rows, families, config):
     out = {}
     if "H2" in families:
         for name, other in (("C2.1", "heuristic"), ("C2.2", "pto")):
-            d = dev_differences([r for r in rows if r["arm"] in ("naive", "oracle", "ppo", other)], other)
-            if len(d) != 30:
-                raise R.Refused(f"7.8 takes the 30 evaluator pairs, and the runs given hold {len(d)} for {name}")
-            out[name] = sensitivity(d, "H2")
+            d, gone = dev_differences([r for r in rows if r["arm"] in ("naive", "oracle", "ppo", other)], other)
+            if len(d) + len(gone) != 30:
+                raise R.Refused(f"7.8 takes the 30 evaluator pairs, and the runs given hold {len(d) + len(gone)} for {name}")
+            out[name] = sensitivity(d, "H2") | {"left_out": gone}
     if "H1" in families:
         for m in config["h1"]:
-            out[m] = sensitivity(dev_differences([r for r in rows if r["arm"] in ("naive", "oracle", "ppo", m)], m), "H1", config["p_llm"])
+            d, gone = dev_differences([r for r in rows if r["arm"] in ("naive", "oracle", "ppo", m)], m)
+            out[m] = sensitivity(d, "H1", config["p_llm"]) | {"left_out": gone}
     return out
 
 

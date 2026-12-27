@@ -713,6 +713,56 @@ def test_a_rerun_lists_the_pairs_that_its_own_denominator_leaves_out():
                          "distinguished from the tuned heuristic.")]
 
 
+def test_the_points_of_the_interquartile_means_rerun():
+    """Its curve is made of interquartile means, so its category can differ. A category is no classification of W9."""
+    last = cents(*[-1] * 10, 20, 20)
+    ns = np.stack([np.full(12, 0.10), np.full(12, 0.05), last], 1)[..., None]
+    c = A.curve(data(ns, np.zeros((12, 3, 1)), x=(0.0, 1.0, 2.0)), A.compare(simple(cents(*range(10, 22))), 0.0125), "s_D", "up")
+    iqm = c.reruns["iqm"]
+    assert c.main.level == pytest.approx([0.10, 0.05, 0.025]) and (c.main.category, c.main.crossings) == ("N", [])
+    assert iqm.level == pytest.approx([0.10, 0.05, -0.01]) and (iqm.category, iqm.crossings) == ("B", [pytest.approx(11 / 6)])
+    assert (c.main.falls[0].p, iqm.falls[0].p) == (14 / 4096, 44 / 4096) and c.flags() == []
+
+
+def test_a_crossing_in_category_u_is_noted_as_not_established():
+    def cell(nominal):
+        ns = np.tile(np.array([0.02, -0.01, -0.02])[None, :, None], (12, 1, 1))
+        c = A.curve(data(ns, np.zeros((12, 3, 1)), x=(0.0, 1.0, 2.0)), nominal, "s_D", "up")
+        return c.main.category, A.curve_row(c, c.main)["crossings"]
+    assert cell(A.compare(simple(UNCLEAR), 0.0125)) == ("U", "s_D = 0.948 (not established)")
+    assert cell(NOMINAL) == ("B", "s_D = 0.948")
+
+
+def test_the_ten_seed_values_of_a_curve():
+    k = np.arange(10)
+    ns = np.stack([np.stack([0.5 + 0.01 * k + 0.1 * pair, 0.305 + 0.02 * k]) for pair in (0, 1)])
+    c = A.curve(data(ns, np.full((2, 2, 1), 0.4), x=(0.0, 1.0), gap=[[1, 2], [1, 2]], lost=[("ppo", (1, 1, 9))]), NOMINAL, "s_D", "up")
+    got = c.seed_values()
+    assert {what: [round(float(v[i]), 4) for i in (0, 8, 9)] for what, v in got.items()} == {
+        "T_k slope_own": [-0.245, -0.165, -0.105], "T_k slope_nominal": [-0.34, -0.1, -0.02], "T_k outermost_own": [-0.095, 0.065, 0.085],
+        "T_k outermost_nominal": [-0.19, 0.13, 0.17], "IQM of NS outermost": [0.305, 0.465, 0.485]}
+    assert [int((v > 0).sum()) for v in got.values()] == [0, 0, 5, 5, 10]
+
+
+# ------------------------------------------------------------------------------------------------------- H3 and H5
+def test_what_follows_a_result_without_a_sentence_in_13_2():
+    lost = A.compare(simple(cents(20, 21, 22, 23, 24, 25, 26), a="sft-small", b="sft-base", lost=[("sft-small", (6, 0, 0))]), 0.0125)
+    assert A.standing([lost]) == "not supported: sft-base is not distinguished"
+    assert A.after(lost) == ["With 6 pairs left, this test could not have rejected, whatever the differences were.",
+                             ("This depends on how missing episodes are scored: with missing episodes scored at the arm's lowest result, the "
+                              "result is sft-small ahead of sft-base.")]
+    assert (lost.reruns["lowest"].up.p, lost.reruns["zero"].up.p) == (1 / 128, 2 / 128)
+    six = A.compare(simple(cents(20, 21, 22, 23, 24, 25), a="sft-small", b="sft-base"), 0.0125)
+    assert A.standing([six]) == "descriptive: with 6 pairs planned, its tests could not reject (section 1)"
+    assert A.standing([lost], cut=True) == "descriptive (10.9)"
+    nine = A.compare(simple([0.1] * 9, a="pac-A", b="llm-A", names={"llm-A": "model-a"}), 0.0125)
+    for judged in (A.standing, A.verdict):
+        with pytest.raises(A.R.Refused, match="without a comparison"):
+            judged([])
+    assert A.standing([nine]) == "supported" and A.after(nine) == [
+        "This depends on the summary statistic: with the interquartile mean, the result is pac-A not distinguished from model-a."]
+
+
 def test_a_resample_leaves_out_a_pair_whose_drawn_seeds_are_all_missing():
     """7.3's bootstrap: such a pair has no score in that resample. Every score is 0.3, so every resample gives the same curve."""
     ns = np.full((4, 2, 10), 0.8)

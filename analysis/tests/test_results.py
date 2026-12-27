@@ -74,9 +74,9 @@ def test_the_base_campaign(tmp_path):
         s = res.studies[name]
         assert s.main.estimate == pytest.approx(mean) and A.span(s.main.ends) == ends and s.main.up.p == 1 / 256
         assert s.main.n == 8 and s.flags() == [] and s.left_out == [] and s.fewer_seeds == []
-    assert res.studies["C2.1"].t_k() == pytest.approx(np.arange(19, 29) / 100)
-    assert res.studies["C2.2"].t_k() == pytest.approx(np.arange(29, 39) / 100)
-    assert res.studies["C2.1"].seed_iqm() == pytest.approx(0.655 + np.arange(10) / 100)
+    values, k = {name: s.seed_values() for name, s in res.studies.items()}, np.arange(10) / 100
+    assert values["C2.1"]["T_k"] == pytest.approx(0.19 + k) and values["C2.2"]["T_k"] == pytest.approx(0.29 + k)
+    assert values["C2.1"]["IQM of NS"] == pytest.approx(0.655 + k)
     first, unable, second = texts(res)
     assert first.startswith("Under equal, logged tuning budgets, these trained policies closed more of the gap")
     assert unable == UNABLE + "Its estimates were 0.235 against the tuned heuristic and 0.335 against the planner."
@@ -224,14 +224,24 @@ def test_the_estimate_is_read_from_the_dev_records():
         w, s = f"D{i // 5}", 1000 + i % 5
         rows += [row("naive", w, s, 0.0), row("oracle", w, s, 100.0), row("heuristic", w, s, 50.0), row("pto", w, s, 50.0)]
         rows += [row("ppo", w, s, 50.0 + 20 * (i % 2), k) for k in C.PPO]
-    d = A.dev_differences(rows, "heuristic")
-    assert A.sensitivity(d, "H2")["mde"] == pytest.approx(0.028625, abs=1e-6)
+    d, gone = A.dev_differences(rows, "heuristic")
+    assert A.sensitivity(d, "H2")["mde"] == pytest.approx(0.028625, abs=1e-6) and gone == []
     with pytest.raises(R.Refused, match="twice"):
         A.dev_differences(rows + [rows[3]], "pto")
     again = rows + [row("llm-A", "D0", 1000, 30.0), row("llm-A", "D0", 1000, 40.0)]
-    assert A.dev_differences(again, "llm-A") == pytest.approx([0.2, 0.1]), "a prompt attempt repeats a dev pair"
+    assert A.dev_differences(again, "llm-A")[0] == pytest.approx([0.2, 0.1]), "a prompt attempt repeats a dev pair"
     with pytest.raises(R.Refused, match="dev worlds"):
         A.dev_differences([*rows, row("heuristic", "S1", 0, 1.0) | {"world_family": "test"}], "heuristic")
+
+    gaps = {("oracle", "D0", 1000): 0.0, ("oracle", "D0", 1001): -10.0}
+    flat = [r | {"profit": gaps.get((r["arm"], r["world_id"], r["eval_seed"]), r["profit"])} for r in rows]
+    found = A.sensitivity_records(flat, ("H2",), {})["C2.1"]
+    assert (found["dev_pairs"], found["left_out"]) == (28, ["D0/1000", "D0/1001"]), "5.4: no gap, no NS"
+    assert [found[k] for k in ("sigma", "mde", "power")] == [pytest.approx(x, abs=1e-6) for x in (0.1018350, 0.028660, 0.998294)]
+    with pytest.raises(R.Refused, match="no record of naive/D0/1000/-"):
+        A.sensitivity_records(rows[1:], ("H2",), {})
+    with pytest.raises(R.Refused, match="29 for C2.1"):
+        A.sensitivity_records([r for r in rows if (r["arm"], r["world_id"], r["eval_seed"]) != ("heuristic", "D5", 1004)], ("H2",), {})
 
 
 # ------------------------------------------------------------------------------------ all five families, and the tables
@@ -269,8 +279,22 @@ def test_all_five_families(tmp_path):
         assert (o.estimate, A.span(o.ends), getattr(o, side).p) == (pytest.approx(x), ends, 1 / 256), name
     assert res.verdicts["H3"].startswith("not supported: model-a-1 is ahead") and res.verdicts["H5"] == "supported"
     assert res.verdicts["H4"] == "supported for 0 of the 2 family-directions that ran"
+    said = {x["place"]: x["text"] for x in res.sentences if x["place"][:2] in ("H3", "H5")}
+    assert said == {place: "This could not be checked with the interquartile mean: with 8 pairs, that test could not have rejected, whatever "
+                           f"the differences were. Its estimate was {x}." for place, x in
+                    (("H3 C3.1", "0.100"), ("H3 C3.2", "0.100"), ("H5 C5.1", "0.565"), ("H5 C5.2 llm-A", "0.400"))}
 
     A.write(res, c, sorted(res.used), tmp_path / "all", constructed=True)
+    with_all = json.loads((tmp_path / "all" / "constructed_result.json").read_text())
+    assert with_all["planned"] == A.planned(1, 2, True) and with_all["metrics"]["comparisons_with_a_test"] == 2 + 1 + 2 + 2 + 2 * 2
+    lab.config["h3_descriptive"] = True
+    fewer = A.results(checked(lab, families), families, SENS)
+    assert fewer.verdicts["H3"] == "descriptive (10.9)" and not any(x["place"].startswith("H3") for x in fewer.sentences)
+    A.write(fewer, c, sorted(fewer.used), tmp_path / "fewer", constructed=True)
+    without = json.loads((tmp_path / "fewer" / "constructed_result.json").read_text())
+    assert without["planned"] == A.planned(1, 0, True) and without["metrics"]["comparisons_with_a_test"] == 2 + 1 + 2 + 2 * 2
+    seeds = {(r["comparison"], r["what"]) for r in table(tmp_path / "all", "training_seeds")}
+    assert len(seeds) == 2 * 3 + 5 * 4, "7.2: beside every comparison that involves PPO, the curves against both arms included"
     rows = table(tmp_path / "all", "confirmatory")
     assert [r["family"] for r in rows if r["comparison"] == "verdict"] == ["H2", "H1", "H3", "H4", "H5"]
     assert [(r["comparison"], r["alpha"]) for r in rows if r["family"] == "H3"][1:] == [("C3.1", "0.0125000"), ("C3.2", "0.0125000")]
