@@ -47,8 +47,9 @@ storegym.params.load accepts it, and two more entries. "data_origin" is "simulat
   calendar_sha256  of the calendar file the fit read
 
 test_store_parameters.json has data_origin, specification, windows ("test"), departments (dept, effects),
-item_stores and inputs, all in the same form; "report" holds what T2.4 reports of that fit. The same input files give
-the same bytes of every file in blobs/.
+item_stores and inputs, all in the same form; "parameters_sha256", of the parameters.json that the same run wrote, so
+that no other pair is used; and "report", what T2.4 reports of that fit. The same input files give the same bytes of
+every file in blobs/.
 
 A WORLD'S LOG MEAN at its list price, on day t of its window (t = 0 on the first day, negative before it):
 
@@ -648,10 +649,13 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
             "status": f"written by {CODE}/fit.py; the ledger has its sha256 under the run that wrote it", "data_origin": data_origin, "fitted": fitted,
             "parameters": [_with_source(row, folder) for row in operating["parameters"]]}
     of_fits = lambda key: {kind: by_dept(depts, fits[kind], key) for kind in KINDS}
-    for path, content in ((closed / "skus.json", sku_report), (closed / "estimates.json", of_fits("estimates")),
-                          (closed / "weak_estimates.json", {"candidates": [r["weak"] for r in rows], **of_fits("weak")}),
-                          (closed / "parameters.json", file), (closed / "test_store_parameters.json", test_stores), (Path(out) / "result.json", result)):
-        path.write_text(json.dumps(content, indent=1, allow_nan=False, default=plain) + "\n")
+    write = lambda path, content: path.write_text(json.dumps(content, indent=1, allow_nan=False, default=plain) + "\n")
+    write(closed / "skus.json", sku_report)
+    write(closed / "estimates.json", of_fits("estimates"))
+    write(closed / "weak_estimates.json", {"candidates": [r["weak"] for r in rows], **of_fits("weak")})
+    write(closed / "parameters.json", file)
+    write(closed / "test_store_parameters.json", {**test_stores, "parameters_sha256": sha256(closed / "parameters.json")})
+    write(Path(out) / "result.json", result)
 
 
 def _with_source(row: dict, folder: Path) -> dict:
