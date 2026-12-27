@@ -558,12 +558,12 @@ DIFFER = {"kind": ({"filed": {"kind": "tune"}}, "kind tune, not official"),
           "in a results folder that is not the lab's": ({"rd": "elsewhere/results/R-t"}, "run_id None, not R-t"),
           "in the run's folder, by a link from outside": ({"rd": "own", "after": lambda lab: moved(lab.parent / "own", lab / "RESULTS/R-t/x")},
                                                           "run_id None, not R-t"),  # only the place it leads to shows the name
-          "in the run's folder, itself a link to a place outside": ({"after": lambda lab: moved(lab / "results/R-t", lab.parent / "far")},
+          "in the run's folder, itself a link to a place outside": ({"after": lambda lab: moved(lab / "results/R-t", lab.parent / "far/R-t")},
                                                                     "run_id None, not R-t"),
           "arm, where results is a link": ({"filed": {"arm": "basestock"}, "after": lambda lab: moved(lab / "results", lab.parent / "store")},
                                            "arm basestock, not "),
-          "in the run's folder, where results is a link": ({"rd": "lab/results/R-t/x", "after": lambda lab: moved(lab / "results", lab.parent / "store")},
-                                                           "run_id None, not R-t")}
+          "in the run's folder, by the place results links to": ({"rd": "store/R-t/x", "after": lambda lab: (lab / "results").symlink_to(lab.parent / "store")},
+                                                                 "run_id None, not R-t")}
 
 
 @pytest.mark.parametrize("arm", ["llm-A", "naive"])
