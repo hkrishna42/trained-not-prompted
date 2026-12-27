@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-27T23:18:53Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 46/110 done. Ledger: 3004 events.
+== LAB BRIEF 2026-12-27T23:29:29Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 46/110 done. Ledger: 3012 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -28,10 +28,7 @@ Last handover (2026-12-27T22:16:22Z by lead):
   RISKS: The limit for the texts is the end of 28 December UTC (D-0302). T3.7c touches every main claim and is not written yet; if its reviews find much, it goes to Hari separately. No code of T2.4a, T2.6c or T3.7b is on main, and none has been reviewed. A finding of the red team could reopen a rule that a t
 Reviews not yet passed:
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  task:T3.7c integrity-auditor: revise (docs/reviews/task-T3.7c__integrity-auditor__r1.md)
-  task:T3.7c prof-or: revise (docs/reviews/task-T3.7c__prof-or__r1.md)
-  task:T3.7c prof-stats: revise (docs/reviews/task-T3.7c__prof-stats__r1.md)
-  task:T3.7c prof-rl: revise (docs/reviews/task-T3.7c__prof-rl__r1.md)
+  task:T3.7c prof-stats: revise (docs/reviews/task-T3.7c__prof-stats__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
