@@ -192,6 +192,25 @@ def test_between_item_spread_solves_the_ruled_equation(zero_share):
     assert right_hand_side(f) == pytest.approx(8 * f.omega**2, rel=1e-4) and 0.05 < f.omega < 5
 
 
+def test_a_spread_without_a_solution_above_the_floor_is_the_floor_at_once():
+    """E2: "If the equation has no solution above 0.01, omega_d is 0.01." Here the right-hand side is less than n omega^2
+    at every omega, but only by 1.2% near 0. A search by that ratio would need hundreds of steps to get there."""
+    data, mask = department(1141, n_items=3, n_stores=1, days=339, k=0.0736, level=-0.214, zero_share=0.05)
+    f = model.fit(data, mask, False)
+    assert f.omega == 0.01 and right_hand_side(f) < 3 * f.omega**2 and f.iterations < 60
+
+
+def test_a_spread_whose_variances_alone_exceed_the_left_side_is_moved_up():
+    """With very few sales the data can widen an item's elasticity instead of narrowing it. Then sum(Var u) alone is more
+    than n omega^2, so the right-hand side is the larger one and omega is too small."""
+    data, mask = department(205, n_items=3, n_stores=4, days=298, k=1.423, level=-3.826, zero_share=0.95)
+    p = model.Problem(data, mask, True)
+    unit = np.eye(p.size)  # as a covariance: Var u_i = 2, and sum(Var u) = 6 > 3 x 0.8^2
+    assert model._spread(p, np.zeros(p.size), (unit, False), 0.8) > 0.8
+    f = model.fit(data, mask, True)
+    assert right_hand_side(f) == pytest.approx(3 * f.omega**2, rel=1e-3)
+
+
 def test_a_wide_spread_is_found_and_the_end_of_the_search_is_no_solution(monkeypatch):
     """The ruled equation has a floor and no ceiling. Price ratios a tenth as large on the log scale make every
     elasticity, and so the spread, ten times as large. A search that ends at its own upper end has not converged."""
@@ -296,6 +315,16 @@ def test_sales_that_vary_like_poisson_counts_are_fitted(seed):
     data, mask = department(seed, n_items=6, n_stores=4, days=400, k=300, level=1.5, zero_share=0.2)
     f = model.fit(data, mask, True)
     assert f.iterations < 60 and f.half_decrement < 1e-6 and np.all(f.theta[f.at["log_k"]] > 1.5)
+
+
+@pytest.mark.parametrize("seed, zero_inflated, case", [
+    (370, False, {"n_items": 7, "n_stores": 4, "days": 843, "k": 0.304, "level": 1.042, "zero_share": 0.7}),
+    (271, True, {"n_items": 12, "n_stores": 4, "days": 680, "k": 0.045, "level": 2.171, "zero_share": 0.95}),
+    (296, True, {"n_items": 6, "n_stores": 3, "days": 899, "k": 0.357, "level": 0.391, "zero_share": 0.95})])
+def test_no_single_step_leaves_the_range_a_computer_can_hold(seed, zero_inflated, case):
+    """Far from the maximum one step can move ln k by hundreds. The likelihood there is still a number, its derivatives
+    are not, and the search could not go on."""
+    assert model.fit(*department(seed, **case), zero_inflated).half_decrement < 1e-6
 
 
 @pytest.mark.parametrize("zero_share, seed", [(0.0, 3), (0.2, 0), (0.6, 0)])

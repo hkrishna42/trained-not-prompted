@@ -38,7 +38,8 @@ OMEGA_MIN, OMEGA_MAX = 0.01, 1000.0  # the floor is a rule (E2); the other is on
 MAX_ITERATIONS = 200
 CONVERGED = (0.01, 0.001)       # E2: half the squared Newton decrement, in nats; omega's last relative change
 TIGHT = (5e-10, 1e-5)           # the same two where the steps stop, so that no digit we report hangs on the stopping rule
-SETTLED = 1e-8                  # half the squared decrement at which omega is moved
+SETTLED = 1e-12                 # half the squared decrement at which omega is moved: its equation holds for a fit that has settled
+MAX_MOVE = 10.0                 # the most one step changes a parameter; ln k could go by hundreds, where derivatives overflow
 
 
 @dataclass(frozen=True)
@@ -286,16 +287,21 @@ def fit(data: Department, mask, zero_inflated: bool, pooled: bool = True, elasti
             if half <= limits[0] and moved <= limits[1] and omega < OMEGA_MAX and not turned:
                 return Fit(theta, cho_solve(factor, np.eye(p.size)), omega if p.pooled else None, p.at, p.elasticities(theta).copy(),
                            p.n_parameters, p.unused, int(mask.sum()), p.by_day(theta)[0], half, moved, iteration)
-            size = 1.0
+            size = min(1.0, MAX_MOVE / np.abs(step).max())
             while not p.value(theta + size * step, omega) >= value - 1e-9 * abs(value) and size > 1e-10:
                 size /= 2
             theta = theta + size * step
             if p.pooled and half < SETTLED and not turned:
-                x, change = math.log(omega), math.log(_spread(p, theta, factor, omega) / omega)
-                # The plain step creeps when the spread is near 0. Two of them give its slope, and so a secant step
-                pull = (x - last[0]) / (last[1] - change) if last and (x - last[0]) * (last[1] - change) > 0 else 1.0
-                last = x, change
-                new = min(max(omega * math.exp(min(pull * change, 10.0)), OMEGA_MIN), OMEGA_MAX)
+                # omega solves gap = 0, with gap the log of what the plain step multiplies it by. That step creeps near 0, so:
+                # a secant step where the gap falls as omega grows, else twice the last step. But omega is at most halved at
+                # once, since the gap can be negative again below a solution, and the floor is right only without one (E2)
+                x, gap = math.log(omega), math.log(_spread(p, theta, factor, omega) / omega)
+                go = gap
+                if last and x != last[0]:
+                    fall = (last[1] - gap) / (x - last[0])
+                    go = gap / fall if fall > 0 else math.copysign(2 * (x - last[0]), gap)
+                last = x, gap
+                new = min(max(omega * math.exp(min(max(go, -math.log(2)), 10.0)), OMEGA_MIN), OMEGA_MAX)
                 moved, omega = abs(math.log(new / omega)), new
     raise RuntimeError(f"no convergence in {MAX_ITERATIONS} iterations: half the squared decrement {half:.3g} nats, spread moved {moved:.3g}")
 
@@ -320,7 +326,7 @@ def _spread(p: Problem, theta, factor, omega: float) -> float:
     pick[d] = -1.0
     var = np.einsum("ij,ij->j", pick, cho_solve(factor, pick))
     free = len(b) - var.sum() / omega**2
-    new = math.sqrt(np.sum((theta[b] - theta[d]) ** 2) / free) if free > 0 else OMEGA_MIN
+    new = math.sqrt(np.sum((theta[b] - theta[d]) ** 2) / free) if free > 0 else OMEGA_MAX  # sum(Var u) > n omega^2: too small
     return min(max(new, OMEGA_MIN), OMEGA_MAX)
 
 
