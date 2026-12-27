@@ -1,0 +1,6 @@
+3c7b15c655783eb16478934512c197d54ae552abdf97ad6bc971955c79232188  docs/RESEARCH_PROTOCOL.md
+29742b5d6d34a04f5adaf7352b686b1adebc56ade12e7825fc026bb0d68cee50  docs/env_spec.md
+651a7330b987256148f47c89f04fc4d6c498fde45d7be2675c88179e43a5f362  experiments/evaluate.py
+8ba895e9a4abe4f9e3875639c9aff8a9e02ece6ade0478b516fb34ad607950a7  experiments/tests/test_evaluate.py
+.........................                                                [100%]
+25 passed in 27.77s
