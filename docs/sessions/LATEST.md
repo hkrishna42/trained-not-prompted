@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-27T21:50:53Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 45/105 done. Ledger: 2893 events.
+== LAB BRIEF 2026-12-27T21:52:07Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 45/105 done. Ledger: 2895 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -23,8 +23,6 @@ Last handover (2026-12-27T20:55:50Z by lead):
   NEXT: 1. T2.4b version 2 from protocol-author ac8e6a08c2cd4e837: quote check on t111-amended-4 against t24b-amended-2, trace of the changed words to events 2846 and 2848, merge (documents only), complete the package in scratch rec/T2.4b-package.md, reviews by prof-stats a39e148606ecf9b1f, prof-or a4ca9bf51bd5f21a8 and integrity-auditor a02509a894fe32a39. 2. T3.7b's text by the same author: the same step
   RISKS: T3.7b's text is the newest and touches every main claim. If its reviews find much, it must not hold up the other two texts.
 Reviews not yet passed:
-  task:T2.4b prof-or: revise (docs/reviews/task-T2.4b__prof-or__r1.md)
-  task:T2.4b prof-stats: revise (docs/reviews/task-T2.4b__prof-stats__r1.md)
   task:T2.4b integrity-auditor: revise (docs/reviews/task-T2.4b__integrity-auditor__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
