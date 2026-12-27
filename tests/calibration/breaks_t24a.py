@@ -52,6 +52,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E1.1", "lasting changes apart from the rest", R, "same & (~off[..., w + 1] | lasting[..., w + 1])", "same", ["test_days_off_the_reference_split_into_lasting_changes_and_the_rest", "test_the_share_of_days_off_the_reference_price_is_split_in_two"]),
     ("E1.2", "the test stores' fit reads no other store", F, 'panel_of(files, c, split["test"], files.T, "test_fit")', 'panel_of(files, c, split["train_dev"][:1] + split["test"], files.T, "test_fit")', ["test_the_reads_follow_the_leakage_rules"]),
     ("E1.4", "a world's list price is the reference on its first day", F, 'price = s.reference[:, w["first_day"] - 1]', 'price = s.reference[:, w["first_day"] + 41]', ["test_list_prices_are_the_reference_on_each_windows_first_day"]),
+    ("E1.4", "a window that begins with a week has that week's list price", F, 'price = s.reference[:, w["first_day"] - 1]', 'price = s.reference[:, w["first_day"] - 2]', ["test_a_day_that_begins_or_ends_a_week_has_that_weeks_reference_price"]),
 
     ("E2.1", "the mean is over observations", F, '"score": sum(p["sum"] for p in parts) / days', '"score": sum(p["sum"] / p["days"] for p in parts) / len(parts)', ["test_a_candidates_score_is_the_mean_over_the_days_of_all_departments"]),
     ("E2.2", "Var(u) holds the uncertainty of beta_d", M, "    pick[d] = -1.0\n", "    pick[d] = 0.0\n", ["test_between_item_spread_solves_the_ruled_equation"]),
@@ -66,6 +67,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E2.2", "the priors' precision enters the clustered error once", M, "(score.T @ score + p.precision(f.omega or 1.0))", "(score.T @ score)", ["test_clustered_covariance_is_the_sandwich_over_item_and_price_week"]),
     ("E2.2", "every coefficient's score is clustered", M, '    score[:, :, f.at["reference"][0]] = by_week(items.T @ (g["e"] * data.r))\n', '    score[:, :, f.at["reference"][0]] = 0\n', ["test_clustered_covariance_is_the_sandwich_over_item_and_price_week"]),
     ("E2.2, E2.4", "the source counts under the clustered error", F, 'sources(items, fits["primary"], bands, "s_clustered")', 'sources(items, fits["primary"], bands)', ["test_the_clustered_errors_have_a_count_of_their_own_and_an_item_without_an_estimate_is_counted_apart"]),
+    ("E2.2, E2.4", "the clustered error is relative to the estimate, as s is", F, "f, s.week))[b]) / np.abs(f.theta[b])", "f, s.week))[b])", ["test_the_clustered_error_is_relative_to_the_estimate_as_the_models_own_is"]),
     ("E2.2", "half the squared decrement below 0.01 nats", M, "CONVERGED = (0.01, 0.001)", "CONVERGED = (0.1, 0.001)", ["test_no_fit_is_accepted_further_from_its_end_than_the_ruled_distances"]),
     ("E2.2", "omega within 0.1% of its solution", M, "CONVERGED = (0.01, 0.001)", "CONVERGED = (0.01, 0.01)", ["test_no_fit_is_accepted_further_from_its_end_than_the_ruled_distances"]),
     ("E2.2", "omega is judged from its last two values", M, "moved, omega = abs(math.log(new / omega)), new", "moved, omega = 0.0, new", ["test_between_item_spread_solves_the_ruled_equation"]),
@@ -111,6 +113,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E5.2", "suspect runs come before days are set aside", F, SUSPECT, SUSPECT.replace("self.fitting,", "self.fitting & self.inside,"), ["test_mean_sales_and_suspect_runs_come_before_days_are_set_aside_for_their_price"]),
     ("E5.2", "the days removed, by item", F, '"outside_span": s.by_item(listed & ~s.suspect & ~s.inside)', '"outside_span": s.by_item(listed & ~s.inside)', [DAYS]),
     ("E5.2", "the days with a fitted lift above 8, by item", F, "LIFT_CAP = 8.0", "LIFT_CAP = 1.5", ["test_deep_discounts_are_compared_with_the_cap_in_two_ranges"]),
+    ("E5.2", "those days and their SKUs by source", F, "sum(v > 0 for v in each)", "len(each)", ["test_lifts_above_the_cap_are_counted_by_source"]),
     ("E5.3", "P19 and P20 from the train windows", F, 'first, last = win["train"][0][0], win["train"][-1][1]\n    cents', 'first, last = win["train"][0][0], win["dev"][1]\n    cents', [TRAIN, "test_the_reads_follow_the_leakage_rules"]),
     ("E5.3", "P22 from the train windows", F, P22, P22.replace("last,", 'win["dev"][1],'), [TRAIN, "test_the_reads_follow_the_leakage_rules"]),
     ("E5.3", "P22 from the train-and-dev stores", F, P22, P22.replace("ours,", 'ours + split["test"],'), [TRAIN, "test_the_reads_follow_the_leakage_rules"]),
@@ -141,6 +144,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E8.1", "a type counts once a day", M, "on = np.array([any(e[key] == name for e in day) for day in events])", "on = np.array([sum(e[key] == name for e in day) for day in events])", ["test_an_event_has_a_column_for_its_day_and_with_leads_one_for_its_run_up"]),
     ("E8.1", "a column on no fitted day is no parameter", M, "+ len(named) - len(self.unused) +", "+ len(named) +", ["test_an_event_on_no_fitted_day_has_no_effect_and_is_not_a_parameter"]),
     ("E8.1", "a column on no fitted day is named", F, '"columns_on_no_fitted_day": f.unused', '"columns_on_no_fitted_day": []', ["test_an_event_after_the_last_day_has_its_run_up_and_a_column_on_no_fitted_day_is_named"]),
+    ("E8.1", "one fitted day is enough for a column", M, "for x, j in zip(data.x, self.states, strict=True)) > 0", "for x, j in zip(data.x, self.states, strict=True)) > 1", ["test_an_event_on_no_fitted_day_has_no_effect_and_is_not_a_parameter"]),
     ("E8.2", "within 0.001 nats of the best", F, "MARGIN = 0.001 ", "MARGIN = 0.01 ", ["test_tie_rule"]),
     ("E8.2", "then the higher score", F, 'key=lambda r: (r["parameters"], -r["score"])', 'key=lambda r: (r["parameters"], r["score"])', ["test_tie_rule"]),
 
@@ -151,6 +155,9 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E10.1", "the spread of a world's mean draw", W, "log_r[:, mine].mean(axis=1).std(ddof=1)", "log_r[:, mine].std(ddof=1)", ["test_the_draws_spread_is_set_beside_the_departments_standard_error"]),
     ("E10.1", "that spread is over the train worlds", W, 'for w in worlds.values() if w.raw["family"] == "train"])', "for w in worlds.values()])", ["test_the_draws_spread_is_set_beside_the_departments_standard_error"]),
     ("E10.1", "nominal train and dev worlds only", W, 'if w.raw["family"] not in want or w.raw["shift"] or w.raw["variants"]:', "if False:", ["test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read"]),
+    ("E10.1", "more than a tenth of corners is too many", W, "data > CORNER_LIMIT", "data >= CORNER_LIMIT", ["test_only_more_than_a_tenth_of_corners_is_too_many"]),
+    ("E10.1", "a department's standard error is relative to beta_d", F, "math.sqrt(f.cov[d, d]) / abs(f.theta[d])", "math.sqrt(f.cov[d, d])", ["test_the_files_have_the_documented_form"]),
+    ("E10.1", "estimates with the wrong sign are counted", W, "sum(b >= 0 for b in v)", "sum(b >= 1 for b in v)", ["test_wrong_signs_and_worlds_are_counted"]),
 
     ("E11.1", "an unlisted day ends a run", R, "zero = np.concatenate([[False], listed[j] & (sales[j] == 0), [False]])", "zero = np.concatenate([[False], sales[j] == 0, [False]])", ["test_an_unlisted_day_ends_a_run"]),
     ("E11.1", "in the holdout a run keeps its length", F, "~rules.suspect_days(self.data.y, self.listed, self.mu_bar)", "~rules.suspect_days(self.data.y, self.listed & ~self.fitting, self.mu_bar)", [SCORE]),
@@ -175,6 +182,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("D-0307", "a refused row of sales is reported without its item", D, "raise ValueError(refused.format(SALES, purpose, store)) from None", "raise ValueError(refused.format(SALES, purpose, store) + item) from None", ["test_a_refused_row_of_sales_is_reported_without_its_item_or_a_value"]),
     ("D-0307", "a refused price is reported without its value", D, "is not a number of cents above 0\") from None", "is not a number of cents above 0: {price}\") from None", ["test_a_refused_price_is_reported_without_its_item_or_its_value"]),
     ("event 2914", "fewer than five items give their count only", F, "FEW, TOO_FEW = 5,", "FEW, TOO_FEW = 1,", ["test_a_group_of_fewer_than_five_items_gives_its_count_and_no_value"]),
+    ("event 2914", "five are enough", W, "if len(mass) >= few", "if len(mass) > few", ["test_groups_of_fewer_than_five_skus_give_their_count_only"]),
 
     ("event 2878, N3", "the list of reads comes from the rows converted", D, 'self._record(purpose, "prices", rows, first_day, last_day)', 'self._record(purpose, "prices", Counter({(i, s): 1 for i in items for s in stores}), first_day, last_day)', ["test_a_store_without_a_record_is_not_in_the_list_of_reads"]),
     ("event 2878, N3", "the item rule converts no price", F, 'files.listed(foods, ours + split["test"], first - 7 * m5.R_REF, files.T, "sku_rule")', 'files.prices(list(foods), ours + split["test"], first - 7 * m5.R_REF, files.T, "sku_rule") > 0', ["test_the_reads_follow_the_leakage_rules"]),
@@ -183,8 +191,12 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("T2.6c-gaps 2.4", "the test stores' file names its parameter file", F, '"parameters_sha256": sha256(closed / "parameters.json")', '"parameters_sha256": sha256(closed / "skus.json")', ["test_the_test_stores_file_names_the_parameter_file_it_belongs_to"]),
     ("event 2888", "the same files give the same bytes", F, '"status": f"written by {CODE}/fit.py; the ledger', '"status": f"{os.environ.get(\'HARNESS_RUN_ID\')} written by {CODE}/fit.py; the ledger', ["test_the_same_files_give_the_same_bytes"]),
     ("T2.6d", "a file fitted to M5 is labelled fitted-M5", F, 'False: "fitted-M5"', 'False: "simulated"', ["test_a_file_fitted_to_m5_says_so_and_does_not_take_the_raw_files_label"]),
+    ("lab-calibration", "the holdout's interval coverage comes from the PIT", F, "{k: pit[b] - pit[a] for k, (a, b) in INTERVALS.items()}", '{k: total("inside", k) / n for k in INTERVALS}', ["test_holdout_checks_are_those_of_the_predicted_distribution"]),
+    ("lab-calibration", "a residual is divided by the model's own standard deviation", F, "np.sqrt(mean * (1 + mu / k + pi * mu))", "np.sqrt(mean * (1 + mu / k))", ["test_holdout_checks_are_those_of_the_predicted_distribution"]),
+    ("lab-calibration", "the residuals' correlation is taken within an item-store", F, "e - (e.sum(axis=1) / np.maximum(on.sum(axis=1), 1))[:, None]", "e", ["test_holdout_checks_are_those_of_the_predicted_distribution"]),
     ("event 2770", "simulated files are refused as M5's", D, "if any(marked) and not simulated:", "if False:", ["test_each_simulated_file_is_refused_on_its_own"]),
     ("D-0151", "the data folder has no default", F, 'p.add_argument("folder", help', 'p.add_argument("folder", nargs="?", default=".", help', ["test_the_data_folder_is_an_argument_without_a_default"]),
+    ("protocol 3.4", "one unit makes a day with sales", F, "(y > 0).mean(axis=(1, 2))", "(y > 1).mean(axis=(1, 2))", ["test_one_unit_on_a_tenth_of_the_item_store_days_is_enough_and_less_is_not"]),
 ]
 
 

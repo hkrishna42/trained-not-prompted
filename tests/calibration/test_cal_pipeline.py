@@ -75,6 +75,24 @@ def test_items_are_the_protocols(done):
     assert [x["shelf_class"] for x in done.skus] == rules.shelf_classes(done.items)
 
 
+def test_one_unit_on_a_tenth_of_the_item_store_days_is_enough_and_less_is_not():
+    """Protocol 3.4 item 3, with the stores pooled: 'a' sells one unit on exactly a tenth of its item-store-days, all of
+    them at one store, and 'b' more units on one day fewer."""
+    win, week = m5.windows(T), np.arange(T) // 7
+    days = win["train"][-1][1] - win["train"][0][0] + 1
+    assert 2 * days % 10 == 0
+
+    def sales(items, stores, first, last, purpose):
+        y = np.zeros((len(items), len(stores), last - first + 1), dtype=int)
+        for i, item in enumerate(items):
+            y[i, 0, :2 * days // 10 - (item == "b")] = {"a": 1, "b": 9}[item]
+        return y
+
+    files = SimpleNamespace(series=[("a", "D", "FOODS"), ("b", "D", "FOODS")], T=T, calendar=SimpleNamespace(week=week), sales=sales,
+                            listed=lambda foods, stores, *_: np.ones((len(foods), len(stores), week[-1] + 1), dtype=bool))
+    assert fit.choose(files, {"train_dev": ["s", "t"], "test": ["u"]}, win).items == ["a"]
+
+
 # ---------------------------------------------------------------- where each value is written
 def numbers(x) -> set:
     """Every number in a tree that is not round, so that two of them are equal by copy and not by chance."""
@@ -411,6 +429,9 @@ def test_the_files_have_the_documented_form(done):
     depts = [g["dept"] for g in done.fitted["departments"]]
     assert depts == sorted(set(done.dept)) == [g["dept"] for g in done.test_stores["departments"]]
     assert all(set(g) == {"dept", "beta_d", "s_d", "m_lo", "m_hi", "price_range", "effects"} for g in done.fitted["departments"])
+    for g in done.fitted["departments"]:
+        beta_d, se = done.estimates["primary"][g["dept"]]["department"]
+        assert g["beta_d"] == beta_d and g["s_d"] == pytest.approx(se / abs(beta_d))
     assert all(set(g) == {"dept", "effects"} for g in done.test_stores["departments"])
     spec, cal = done.fitted["specification"], done.files.calendar
     columns = model.shared_columns(cal.dates, cal.events, cal.snap["CA"], model.Spec(**spec))[0]
@@ -578,6 +599,7 @@ def test_days_listed_suspect_and_set_aside_add_up(done):
     assert set(r["by_class"]) == set(CLASSES) and 0 < r["suspect_share"] < 0.5 and r["suspect_share"] == pytest.approx(r["suspect"] / r["listed"])
     for key in ("listed", "suspect", "outside_span", "fitted"):
         assert sum(v[key] for v in r["by_class"].values()) == r[key]
+    assert all(v["suspect_share"] == pytest.approx(v["suspect"] / v["listed"]) for v in r["by_class"].values()) and len({v["suspect_share"] for v in r["by_class"].values()}) == 3
     assert r["fitted"] == r["listed"] - r["suspect"] - r["outside_span"] == sum(e["days"] for e in done.estimates["primary"].values())
     cents, ref = done.prices("train_dev")
     h = 100 * cents / np.maximum(ref, 1)
@@ -764,6 +786,35 @@ def test_the_mean_correlation_is_that_of_two_items_expected_demand_at_one_store(
     got = fit.window_levels(s, f, [{"first_day": 500}])[0]
     assert len(pairs(0)) == 6 and got["mean_pairwise"] == pytest.approx([np.mean(pairs(0)), np.mean(pairs(1))], rel=1e-9)
     assert abs(got["mean_pairwise"][0] - got["mean_pairwise"][1]) > 1e-6 and got["se"] == pytest.approx(np.sqrt(np.diag(cov)))
+    for n in (1, 2):  # one item has no pair, and two have one
+        few = dataclasses.replace(panel, items=panel.items[:n], depts=["D"] * n, y=panel.y[:n], cents=panel.cents[:n], reference=panel.reference[:n])
+        s = fit.Sample(few, cal, "D", s.spec, 700)
+        mean = fit.window_levels(s, fit.make_fit(s, s.mask(), "a fit"), [{"first_day": 500}])[0]["mean_pairwise"]
+        assert mean == [None, None] if n == 1 else all(-1 < v < 1 for v in mean)
+
+
+def test_the_clustered_error_is_relative_to_the_estimate_as_the_models_own_is(much_out_of_stock):
+    panel, cal = much_out_of_stock
+    spec = model.Spec(False, 0, "event_type", 0)
+    s = fit.Sample(panel, cal, "D", spec, 700)
+    f, got = fit.make_fit(s, s.mask(), "a fit"), fit.refit(panel, cal, [{"first_day": 500}], spec, 700, "primary", "D")
+    var = np.diag(model.clustered(s.data, s.mask(), f, s.week))[f.at["elasticity"]]
+    assert got["s_clustered"] == pytest.approx(np.sqrt(var) / np.abs(f.elasticity)) and got["s"] == pytest.approx(f.se("elasticity") / np.abs(f.elasticity))
+
+
+@pytest.mark.parametrize("last,mid,at_mid", [(685, 343, 450), (687, 344, 500)])
+def test_a_day_that_begins_or_ends_a_week_has_that_weeks_reference_price(much_out_of_stock, last, mid, at_mid):
+    """Prices change with the week, so a day too early or too late is seen only where a week begins: here on day 344,
+    which is or follows the fit's reference date, and on day 498, which is or follows a window's first day."""
+    panel, cal = much_out_of_stock
+    reference = np.select([np.arange(1, 701) < 344, np.arange(1, 701) < 498], [450, 500], 600) + 0 * panel.reference
+    s = fit.Sample(dataclasses.replace(panel, reference=reference), cal, "D", model.Spec(False, 0, "event_type", 0), last)
+    f = fit.make_fit(s, s.mask(), "a fit")
+    assert s.mid == mid and {x["reference_cents"] for x in fit.estimates(s, f)["item_stores"]} == {at_mid}
+    level, trend, (rho,) = (f.theta[f.at[name]] for name in ("level", "trend", "reference"))
+    for day, price in ((497, 500), (498, 600)):
+        w = fit.window_levels(s, f, [{"first_day": day}])[0]
+        assert set(w["list_price_cents"]) == {price} and w["level"] == pytest.approx(level + trend * (day + 89 - mid) / 365.25 + rho * math.log(price / at_mid))
 
 
 def test_a_level_is_given_with_the_price_it_holds_at(done):
@@ -789,11 +840,24 @@ def test_deep_discounts_are_compared_with_the_cap_in_two_ranges(done):
         assert e["days_with_a_lift_above_8"] == 0 or -x["beta_tilde"] > 3  # below that not even 0.50 lifts by 8
 
 
+def test_lifts_above_the_cap_are_counted_by_source(done):
+    rows = [{"source": source, "days_with_a_lift_above_8": n} for source, n in (("data", 0), ("data", 3), ("data", 4), ("weak", 5), ("edge_elastic", 0))]
+    want = {"data": (2, 7), "weak": (1, 5)}
+    assert fit.lifts_above_the_cap(rows) == {k: dict(zip(("skus_with_such_days", "days"), want.get(k, (0, 0)), strict=True)) for k in SOURCES}
+    assert done.result["lift_above_8"] == fit.lifts_above_the_cap(done.sku_report)
+
+
 def test_price_variation_is_reported_per_sku(done):
-    cents, ref = done.prices("train_dev")
+    """Protocol 8.2: the fitted days off the reference price, and the standard deviation of log(price / reference price)
+    over all fitted days, both stores together."""
+    (cents, ref), flat = done.prices("train_dev"), lambda a: a.reshape(-1, LAST_DEV)
+    y = flat(done.files.sales(done.items, done.split["train_dev"], 1, LAST_DEV, "the tests"))
+    suspect = rules.suspect_days(y, flat(cents > 0), rules.mean_listed(y, flat(cents > 0))).reshape(cents.shape)
+    used = rules.chargeable(cents, ref) & ~suspect
     for i, r in enumerate(done.sku_report):
-        off = int(((cents[i] > 0) & (cents[i] != ref[i])).sum())
-        assert 0 <= r["fitted_days_off_reference"] <= off and (r["sd_log_price_ratio"] > 0) == (r["fitted_days_off_reference"] > 0)
+        assert r["fitted_days_off_reference"] == (used[i] & (cents[i] != ref[i])).sum()
+        assert r["sd_log_price_ratio"] == pytest.approx(np.log(cents[i][used[i]] / ref[i][used[i]]).std(), abs=1e-9)
+    assert len({r["sd_log_price_ratio"] for r in done.sku_report}) > 10
     for g in done.result["departments"]:
         for key, x in g["price_variation"].items():
             each = [r[key] for r, dept in zip(done.sku_report, done.dept, strict=True) if dept == g["dept"]]
@@ -808,6 +872,41 @@ def test_holdout_checks_are_reported(done):
     assert len(h["pit_histogram"]) == 10 and sum(h["pit_histogram"]) == pytest.approx(1)
     assert h["pearson_dispersion"] > 0 and set(h["residual_autocorrelation"]) == {"1", "7", "28"}
     assert h["days"] == done.result["candidates"][0]["holdout_days"]
+
+
+@pytest.mark.parametrize("zero_inflated", [False, True])
+def test_holdout_checks_are_those_of_the_predicted_distribution(much_out_of_stock, zero_inflated):
+    """5.3 item 6, written out from a table of P(sales <= v) for every scored day: how often sales lie in the central 50% and
+    80% intervals, the PIT's histogram, the dispersion, and the correlation of the residuals 1, 7 and 28 days apart."""
+    panel, cal = much_out_of_stock
+    s = fit.Sample(panel, cal, "D", model.Spec(zero_inflated, 0, "event_type", 0), 450)
+    f, on = fit.make_fit(s, s.mask(), "a fit"), s.holdout()
+    eta, log_k, logit_pi = fit.predict(s, f)
+    v, e, tables, sales = np.arange(400), np.full(on.shape, np.nan), [], []
+    for j, days in enumerate(map(np.flatnonzero, on)):
+        k, pi, mu = math.exp(log_k[j]), 0.0 if logit_pi is None else 1 / (1 + math.exp(-logit_pi[j])), np.exp(eta[j, days])[:, None]
+        table, y = pi + (1 - pi) * nbinom.cdf(v, k, k / (k + mu)), s.data.y[j, days]
+        p = np.diff(table, prepend=0)
+        mean = p @ v
+        e[j, days] = (y - mean) / np.sqrt(p @ v**2 - mean**2)
+        tables.append(table)
+        sales.append(y)
+    table, y, row = np.concatenate(tables), np.concatenate(sales), np.arange(on.sum())
+    upto = lambda x: np.where(x < 0, 0, table[row, np.maximum(x, 0)])  # P(sales <= x) on each day
+    pit = lambda u: np.clip((u - upto(y - 1)) / (upto(y) - upto(y - 1)), 0, 1).mean()
+    quantile = lambda u: (table >= u).argmax(axis=1)
+    h, _ = fit.holdout_checks([fit.holdout_sums(panel, cal, "D", s.spec, 450)])
+    for name, a, b in (("0.5", 0.25, 0.75), ("0.8", 0.1, 0.9)):
+        assert h["coverage_by_pit"][name] == pytest.approx(pit(b) - pit(a))
+        assert h["coverage_by_interval"][name] == ((quantile(a) <= y) & (y <= quantile(b))).mean()
+        assert h["coverage_by_interval_expected"][name] == pytest.approx((upto(quantile(b)) - upto(quantile(a) - 1)).mean())
+    assert h["pit_histogram"] == pytest.approx([pit((i + 1) / 10) - pit(i / 10) for i in range(10)])
+    assert h["days"] == len(y) and h["mean_pearson_residual"] == pytest.approx(np.nanmean(e)) and h["pearson_dispersion"] == pytest.approx(np.nanmean(e**2))
+    e -= np.nanmean(e, axis=1, keepdims=True)
+    for lag in (1, 7, 28):
+        now, then = e[:, lag:], e[:, :-lag]
+        both = ~np.isnan(now + then)
+        assert h["residual_autocorrelation"][str(lag)] == pytest.approx((now * then)[both].sum() / math.sqrt((now[both]**2).sum() * (then[both]**2).sum()))
 
 
 def test_versions_and_inputs_are_recorded(done):
@@ -825,7 +924,8 @@ def test_time_and_memory_are_recorded(done):
     r = done.result
     assert r["jobs"] == 1 and r["memory_bytes"] == {"main_process": r["memory_bytes"]["main_process"], "largest_worker": 0} and r["memory_bytes"]["main_process"] > 10**7
     assert set(r["seconds"]) == {"reading", "candidates", "refits", "total", "cpu"}
-    assert 0 < sum(r["seconds"][k] for k in ("reading", "candidates", "refits")) <= r["seconds"]["total"] and r["seconds"]["cpu"] > 0
+    parts = [r["seconds"][k] for k in ("reading", "candidates", "refits")]
+    assert min(parts) > 0 and sum(parts) <= r["seconds"]["total"] and r["seconds"]["cpu"] > 0
 
 
 def test_a_run_needs_the_marker_flag(tmp_path, done):

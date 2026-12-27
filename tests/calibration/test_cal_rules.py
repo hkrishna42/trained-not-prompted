@@ -8,9 +8,22 @@ import numpy as np
 import pytest
 from scipy.stats import norm
 
-from analysis.calibration import rules
+from analysis.calibration import fit, m5, model, rules, worldcheck
+from storegym.world import K_MIN
 
 LIMIT = math.log(3) / 3  # protocol 3.5, elasticity
+
+
+def test_the_numbers_that_the_texts_fix():
+    """Each is a rule of env_spec 5, of protocol 3 or 8.2, or of a later ruling, and none may change by accident."""
+    assert (m5.R_REF, m5.WINDOW, m5.N_ITEMS, m5.STRATA) == (26, 180, 50, 5)                        # P08; protocol 3.3, 3.4
+    assert rules.LIMITS == pytest.approx({"elasticity": LIMIT, "level": math.log(2) / 3})          # protocol 3.5
+    assert (rules.TENTHS, rules.ONE_IN, rules.Z95) == ((3, 6), 100, 1.96)                          # P37, P21; protocol 8.2
+    assert (model.WIDE, model.OMEGA_MIN, model.CONVERGED) == (0.01, 0.01, (0.01, 0.001))           # E2
+    assert (fit.MARGIN, fit.MIDDLE, K_MIN, fit.K_MAX) == (0.001, 89, 0.01, 1_000_000)              # 5.3 item 5; E3; 5.1 and event 2929
+    assert (fit.LIFT_CAP, fit.DEEP, fit.DEEP_DAYS) == (8, {"0.50 to 0.70": (50, 70), "below 0.50": (0, 49)}, 28)  # P25; E11
+    assert (fit.WIDE_SE, fit.FEW, worldcheck.CORNER_LIMIT) == (5, 5, 0.1)                          # E2; event 2914; 5.2's check
+    assert (fit.LAGS, fit.INTERVALS) == ((1, 7, 28), {"0.5": (0.25, 0.75), "0.8": (0.1, 0.9)})     # lab-calibration
 
 
 # ---------------------------------------------------------------- 5.3 item 2: suspect runs
@@ -124,6 +137,7 @@ def test_days_off_the_reference_split_into_lasting_changes_and_the_rest():
     assert off([300] * 26 + [330] * 8) == "." * 26 + "o" * 8                        # cut off before it became the reference
     assert off([300] * 26 + [330] * 5 + [280] * 20) == "." * 26 + "o" * 5 + "L" * 11 + "." * 9
     assert off([300] * 26 + [0] * 3 + [300]) == "." * 30                            # weeks without a price are not off it
+    assert off([240] + [300] * 26 + [240]) == ".L" + "." * 25 + "o"                 # the first week says nothing on the last
 
 
 # ---------------------------------------------------------------- P37: classes by rank of a hash

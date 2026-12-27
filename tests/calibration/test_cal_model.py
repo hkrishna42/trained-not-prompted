@@ -275,6 +275,9 @@ def test_an_event_on_no_fitted_day_has_no_effect_and_is_not_a_parameter():
     after = model.fit(data, mask, False)
     assert after.theta[after.at["effects"]][-1] == 0
     assert after.n_parameters == before.n_parameters and before.unused == [] and after.unused == ["event SIM_never"]
+    data.x[0][5, -1] = 1  # one day is enough
+    once = model.fit(data, mask, False)
+    assert once.n_parameters == before.n_parameters + 1 and once.unused == []
 
 
 def test_parameters_are_the_coefficients_estimated():

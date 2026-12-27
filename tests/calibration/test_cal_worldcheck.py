@@ -2,6 +2,7 @@
 file (runkit.world). T2.6 writes the real ones."""
 import json
 import math
+from collections import Counter
 
 import numpy as np
 import pytest
@@ -65,6 +66,24 @@ def test_corners_and_gains_are_counted_by_source(done, checked):
     assert report["too_many_corners"] == (corners["data"] > 0.1 * count["data"])
 
 
+def test_only_more_than_a_tenth_of_corners_is_too_many(done, checked, tmp_path, monkeypatch):
+    """Here the range of every data-sourced SKU ends at its best price, so each is a corner unless that is list. The
+    limit is put at the share of corners that this gives, and then just below it."""
+    data, best = [i for i, x in enumerate(done.skus) if x["source"] == "data"], []
+    for k, w in enumerate(json.loads(json.dumps(checked[1]))):
+        j = worldcheck.static_optimum(worldcheck.load_world(w))[0]
+        for i in data:
+            w["skus"]["price_range"][i] = sorted((int(j[i]), LIST))
+        best += [int(j[i]) for i in data]
+        (tmp_path / f"{k}.json").write_text(json.dumps(w))
+    share = np.mean([j != LIST for j in best])
+    assert share > 0
+    for limit, too_many in ((share, False), (0.99 * share, True)):
+        monkeypatch.setattr(worldcheck, "CORNER_LIMIT", limit)
+        report = worldcheck.check(done.out, [tmp_path])
+        assert report["metrics"]["data_corner_share"] == pytest.approx(share) and report["too_many_corners"] == too_many
+
+
 def test_the_draws_spread_is_set_beside_the_departments_standard_error(done, checked):
     report, worlds, whole = checked
     train, seen = [w for w in worlds if w["family"] == "train"], 0
@@ -112,11 +131,32 @@ def test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read(done,
     all_four = [world(done, store, w) for w in (0, 1) for store in done.split["train_dev"]]
     for k in range(4):
         (tmp_path / str(k)).mkdir()
-    refused(done, tmp_path / "0", all_four[:3], "3 worlds, ")
+    refused(done, tmp_path / "0", all_four[:3], r"3 worlds, \{'train': 2, 'dev': 1\}; the parameter file has \{'train': 2, 'dev': 2\}")
     refused(done, tmp_path / "1", [*all_four[:3], {**all_four[3], "family": "test"}], "seal")
     refused(done, tmp_path / "2", [*all_four[:3], {**all_four[3], "shift": {"factor": "s_D", "value": 0.5}}], "not a nominal train or dev world")
     other = {**all_four[3], "skus": {**all_four[3]["skus"], "elasticity": [2 * b for b in all_four[3]["skus"]["elasticity"]]}}
     refused(done, tmp_path / "3", [*all_four[:3], other], "are not those of the parameter file")
+    windows = done.fitted["windows"]  # one world for every window and store
+    with pytest.raises(ValueError, match=r"the parameter file has \{'train': 4, 'dev': 2\}"):
+        worldcheck.read_worlds([tmp_path / "0"], done.fitted | {"windows": [windows[0], *windows]})
+
+
+def test_wrong_signs_and_worlds_are_counted(done, checked, tmp_path):
+    """On a copy of the fit's files in which one estimate has the wrong sign and there is a second train window."""
+    (tmp_path / "fit" / "blobs").mkdir(parents=True)
+    (tmp_path / "worlds").mkdir()
+    table = json.loads((done.out / "blobs" / "parameters.json").read_text())
+    i = next(i for i, x in enumerate(table["fitted"]["skus"]) if x["beta_tilde"] < 0)
+    table["fitted"]["skus"][i]["beta_tilde"], shelf = 0.3, table["fitted"]["skus"][i]["shelf_class"]
+    table["fitted"]["windows"].insert(0, table["fitted"]["windows"][0])
+    (tmp_path / "fit" / "blobs" / "parameters.json").write_text(json.dumps(table))
+    (tmp_path / "fit" / "result.json").write_text((done.out / "result.json").read_text())
+    for k, w in enumerate(checked[1] + [w for w in checked[1] if w["family"] == "train"]):
+        (tmp_path / "worlds" / f"{k}.json").write_text(json.dumps(w))
+    report = worldcheck.check(tmp_path / "fit", [tmp_path / "worlds"])
+    now, before = report["beta_tilde"], checked[0]["beta_tilde"]
+    assert {c: now[c]["wrong_sign"] - before[c]["wrong_sign"] for c in now} == {c: c == shelf for c in now}
+    assert (report["worlds"]["train"], report["worlds"]["dev"], report["metrics"]["worlds"]) == (4, 2, 6)
 
 
 def test_groups_of_fewer_than_five_skus_give_their_count_only(done, checked, tmp_path):
@@ -125,10 +165,17 @@ def test_groups_of_fewer_than_five_skus_give_their_count_only(done, checked, tmp
     n = sum(x["source"] in ("data", "weak") for x in done.skus)
     for k, w in enumerate(checked[1]):
         (tmp_path / f"{k}.json").write_text(json.dumps(w))
-    report = worldcheck.check(done.out, [tmp_path], few=1000)
+    most = max(x["drawn_skus"] for x in whole["departments"])
+    report, enough, for_one = (worldcheck.check(done.out, [tmp_path], few=few) for few in (1000, n, most))
     assert report["truncated_mass"] == {"n": n} and all(set(x) == {"n"} for x in (report["s"], report["loading"], *report["static_gain_over_list"].values()))
     assert all(set(x) == {"n", "wrong_sign"} for x in report["beta_tilde"].values())
     assert all(x["sd_of_mean_log_r"] is None for x in report["departments"]) and any(x["sd_of_mean_log_r"] for x in whole["departments"])
+    assert enough["truncated_mass"] == whole["truncated_mass"]  # as many as the limit are enough
+    skus = Counter(x["source"] for x in done.skus)
+    few = min(skus.values()) + 1  # the smallest source is one short of it
+    gains = worldcheck.check(done.out, [tmp_path], few=few)["static_gain_over_list"]
+    assert {k: set(x) == {"n"} for k, x in gains.items()} == {k: n < few for k, n in skus.items()} and max(skus.values()) >= few
+    assert for_one["departments"] == [x if x["drawn_skus"] == most else x | {"sd_of_mean_log_r": None} for x in whole["departments"]]
     assert n >= 5 and whole["truncated_mass"] == checked[0]["truncated_mass"] and all("median" in x for x in whole["static_gain_over_list"].values())
 
 

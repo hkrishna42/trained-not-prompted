@@ -582,6 +582,12 @@ def questions(result: dict) -> dict:
 FEW, TOO_FEW = 5, "fewer than five items, so no number of theirs is published (D-0307)"
 
 
+def lifts_above_the_cap(sku_report) -> dict:
+    """E5: by source, the SKUs with fitted days whose fitted lift is above 8, and those days."""
+    days = {source: [x["days_with_a_lift_above_8"] for x in sku_report if x["source"] == source] for source in SOURCES}
+    return {source: {"skus_with_such_days": sum(v > 0 for v in each), "days": sum(each)} for source, each in days.items()}
+
+
 def deep_report(sku_report) -> dict:
     """E11: by range, how many items have enough such days, their median lift and the largest. skus.json has the days, the
     units sold and the units expected of each item."""
@@ -677,7 +683,7 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
                          "price_variation": {"fitted_days_off_reference": summary(p["moved"]), "sd_log_price_ratio": summary(p["sd_log_price_ratio"])}}
                         for k, (d, p) in enumerate(zip(depts, fits["primary"], strict=True))],
         "level_correlation": level_correlation(ours, depts, fits["primary"]), "deep_discounts": deep_report(sku_report),
-        "lift_above_8": {source: {"skus_with_such_days": sum(v > 0 for v in v_), "days": sum(v_)} for source in SOURCES for v_ in [[x["days_with_a_lift_above_8"] for x in sku_report if x["source"] == source]]},
+        "lift_above_8": lifts_above_the_cap(sku_report),
         "perishables_without_a_markdown": without_a_markdown(classes, c.depts, prices), "dispersion_limits": {"train_and_dev": held, "holdout": holdout_floor},
         "jobs": jobs, "seconds": {**seconds, "total": time.perf_counter() - started, "cpu": cpu}, "memory_bytes": memory}
     result["questions_for_hari"] = questions(result)
