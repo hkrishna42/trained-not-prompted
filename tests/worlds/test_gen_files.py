@@ -193,8 +193,11 @@ def copy_of(run, tmp_path, monkeypatch):
 
 
 def test_a_whole_folder_passes_its_check(tiny, tmp_path, monkeypatch):
-    done = K.command("--check", copy_of(tiny, tmp_path, monkeypatch))
-    assert done.status == 0 and not re.findall(r"\d\.\d", done.text), done.text
+    """2.2: names, IDs and hashes. It gives no world to check_world, since T2.12 may run it on the sealed folder."""
+    folder, asked = copy_of(tiny, tmp_path, monkeypatch), []
+    monkeypatch.setattr(storegym.world, "check_world", asked.append, raising=False)
+    done = K.command("--check", folder)
+    assert done.status == 0 and not re.findall(r"\d\.\d", done.text) and not asked, done.text
 
 
 @pytest.mark.parametrize("fault", BROKEN)

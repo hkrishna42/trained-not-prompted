@@ -86,6 +86,19 @@ def test_the_simulator_imports_neither_the_calibration_nor_the_generator():
     assert len(files) > 5 and not {f.name for f in files if imported(f) & {"analysis", "scripts", "experiments", "tests"}}
 
 
+TAKEN = {"shared_columns", "log_ratio", "unit_cost_cents", "LIMITS", "truncated_mass", "read_calendar", "prereg_hash"}  # each puts something into a world or a record
+SHARED = TAKEN | {"hash_order", "split_stores", "shelf_classes", "band_of", "source_of"}
+
+
+def test_the_generator_has_no_second_copy_of_what_the_fit_uses():
+    """2.1: the worlds are built with the very code that T2.4 ran, and rules.LIMITS is the one copy of the draw limits."""
+    text = Path(K.gen().__file__).read_text()
+    nodes = list(ast.walk(ast.parse(text)))
+    defined = {n.name for n in nodes if isinstance(n, ast.FunctionDef)} | set(re.findall(r"^(\w+)\b[^=\n(]*=", text, re.MULTILINE))
+    used = {n.attr for n in nodes if isinstance(n, ast.Attribute)} | {a.name for n in nodes if isinstance(n, ast.ImportFrom) for a in n.names}
+    assert not defined & SHARED and used >= TAKEN, (defined & SHARED, TAKEN - used)
+
+
 @pytest.mark.parametrize("script", ["gen", "drawing"])
 def test_the_source_names_no_raw_data_and_no_real_store(script):
     """D-0151 and V6. The simulated stores' names start with SIM_, so the pattern does not match them."""

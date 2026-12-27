@@ -58,8 +58,8 @@ def test_a_test_stores_numbers_change_no_byte_of_an_open_file(tmp_path, tiny):
     assert not [name for name in ours if files[name] != (tiny.out / name).read_bytes()]
     assert changed_worlds(tiny.index, index) == {e["world_id"] for e in index["worlds"] if e["path"].startswith("sealed/")}
     assert rest_of(index, "test_params", "sealed") == rest_of(tiny.index, "test_params", "sealed")
-    without = lambda line: [word for word in line.split() if len(word.strip('",:')) != 64]
-    assert [without(line) for line in text.replace(str(tmp_path), "").splitlines()] == [without(line) for line in tiny.done.text.replace(str(tiny.folder), "").splitlines()]
+    without_hashes = lambda text, folder: re.sub(r"\b[0-9a-f]{8,64}\b", "", text.replace(str(folder), ""))
+    assert without_hashes(text, tmp_path) == without_hashes(tiny.done.text, tiny.folder)
 
 
 @pytest.mark.parametrize("store, window, moved", [("SIM_C1", 0, "SIM_C1-225"), ("SIM_C1", 1, "SIM_C1-433"), ("SIM_C3", 0, "SIM_C3-641")])
