@@ -1,0 +1,130 @@
+{
+  "file": "T2.4a: the simulated sales sets that test T2.4's fitting code, and the errors within which the fit must recover their true values",
+  "status": "Committed before the first recovery run (D-0301). Every value here is a round number I chose for a grocery store in general. None was read in, or computed from, M5. What the sets share with M5 is the file layout and, where 'source' says so, the counts of T2.1's registered run R-20261224-032557-f56186.",
+  "true_values": "The generator (analysis/calibration/simulate.py) draws the true values from these distributions with the set's seed and writes them to the set's SIMULATED.json. Elasticities, levels and trends are normal; k is lognormal; zero shares are uniform. Weekday effects run Monday to Sunday and sum to zero.",
+  "source": {
+    "days": "R-20261224-032557-f56186: d_1 to d_1941",
+    "calendar_days": "R-20261224-032557-f56186: 1,969 consecutive days from 2011-01-29",
+    "stores, states, items, departments": "R-20261224-032557-f56186: 10 stores, 3 states, 3,049 items, 7 departments; the split of the stores over the states and of the items over the departments is as even as possible, and mine",
+    "price_rows": "R-20261224-032557-f56186: 6,841,121 rows"
+  },
+  "sets": {
+    "small": {
+      "use": "the test suite",
+      "seed": 20261226,
+      "start_date": "2011-01-29", "days": 980, "calendar_days": 1008,
+      "stores": {"CA": 3, "TX": 2},
+      "items": {"FOODS_1": 8, "FOODS_2": 6, "OTHER_1": 1},
+      "late_items": 1, "price_rows": null,
+      "spec": {"zero_inflated": false, "harmonics": 1, "events": "event_type", "leads": 3},
+      "elasticity_mean": {"FOODS_1": -3.0, "FOODS_2": -2.2, "OTHER_1": -2.0}, "elasticity_sd": 0.7,
+      "level_mean": 0.8, "level_item_sd": 0.8, "level_store_sd": 0.3, "trend_sd": 0.08,
+      "log_k_mean": 0.7, "log_k_sd": 0.5, "zero_share": null,
+      "weekday": [-0.15, -0.20, -0.15, -0.05, 0.10, 0.25, 0.20],
+      "weekday_scale": {"FOODS_1": 1.0, "FOODS_2": 0.5, "OTHER_1": 1.0},
+      "snap": {"FOODS_1": 0.10, "FOODS_2": 0.20, "OTHER_1": 0.0},
+      "season": {"FOODS_1": [0.15, -0.05], "FOODS_2": [-0.10, 0.10], "OTHER_1": [0.0, 0.0]},
+      "event_names": 12, "event_types": 4, "event_effect": [0.2, 0.5],
+      "list_price": [1.0, 10.0], "promotion_rate": [0.01, 0.10], "promotion_depth": [0.9, 0.8, 0.7], "promotion_weeks": [1, 2],
+      "stockout_share": 0.3, "stockout_runs": 1, "stockout_length": 2.0
+    },
+    "recovery-nb": {
+      "use": "recovery run 1: negative-binomial sales with no stockout, at T2.4's scale",
+      "seed": 20261227,
+      "start_date": "2011-01-29", "days": 1941, "calendar_days": 1969,
+      "stores": {"CA": 4, "TX": 3, "WI": 3},
+      "items": {"FOODS_1": 20, "FOODS_2": 18, "FOODS_3": 16, "OTHER_1": 2},
+      "late_items": 2, "price_rows": null,
+      "spec": {"zero_inflated": false, "harmonics": 1, "events": "event_type", "leads": 3},
+      "elasticity_mean": {"FOODS_1": -3.0, "FOODS_2": -2.2, "FOODS_3": -4.2, "OTHER_1": -2.0}, "elasticity_sd": 0.7,
+      "level_mean": 0.6, "level_item_sd": 0.8, "level_store_sd": 0.3, "trend_sd": 0.08,
+      "log_k_mean": 0.7, "log_k_sd": 0.5, "zero_share": null,
+      "weekday": [-0.15, -0.20, -0.15, -0.05, 0.10, 0.25, 0.20],
+      "weekday_scale": {"FOODS_1": 1.0, "FOODS_2": 0.5, "FOODS_3": 1.5, "OTHER_1": 1.0},
+      "snap": {"FOODS_1": 0.10, "FOODS_2": 0.20, "FOODS_3": 0.05, "OTHER_1": 0.0},
+      "season": {"FOODS_1": [0.15, -0.05], "FOODS_2": [-0.10, 0.10], "FOODS_3": [0.05, 0.20], "OTHER_1": [0.0, 0.0]},
+      "event_names": 12, "event_types": 4, "event_effect": [0.2, 0.5],
+      "list_price": [1.0, 10.0], "promotion_rate": [0.01, 0.10], "promotion_depth": [0.9, 0.8, 0.7], "promotion_weeks": [1, 2],
+      "stockout_share": 0.0, "stockout_runs": 0, "stockout_length": 0.0
+    },
+    "recovery-zinb": {
+      "use": "recovery run 2: zero-inflated sales with stockouts, at T2.4's scale",
+      "seed": 20261228,
+      "start_date": "2011-01-29", "days": 1941, "calendar_days": 1969,
+      "stores": {"CA": 4, "TX": 3, "WI": 3},
+      "items": {"FOODS_1": 20, "FOODS_2": 18, "FOODS_3": 16, "OTHER_1": 2},
+      "late_items": 2, "price_rows": null,
+      "spec": {"zero_inflated": true, "harmonics": 2, "events": "event_name", "leads": 0},
+      "elasticity_mean": {"FOODS_1": -3.0, "FOODS_2": -2.2, "FOODS_3": -4.2, "OTHER_1": -2.0}, "elasticity_sd": 0.7,
+      "level_mean": 1.0, "level_item_sd": 0.7, "level_store_sd": 0.3, "trend_sd": 0.08,
+      "log_k_mean": 0.7, "log_k_sd": 0.5, "zero_share": [0.15, 0.35],
+      "weekday": [-0.15, -0.20, -0.15, -0.05, 0.10, 0.25, 0.20],
+      "weekday_scale": {"FOODS_1": 1.0, "FOODS_2": 0.5, "FOODS_3": 1.5, "OTHER_1": 1.0},
+      "snap": {"FOODS_1": 0.10, "FOODS_2": 0.20, "FOODS_3": 0.05, "OTHER_1": 0.0},
+      "season": {"FOODS_1": [0.15, -0.05, 0.10, 0.10], "FOODS_2": [-0.10, 0.10, 0.15, 0.0], "FOODS_3": [0.05, 0.20, -0.10, 0.10], "OTHER_1": [0.0, 0.0, 0.0, 0.0]},
+      "event_names": 12, "event_types": 4, "event_effect": [0.3, 0.7],
+      "list_price": [1.0, 10.0], "promotion_rate": [0.01, 0.10], "promotion_depth": [0.9, 0.8, 0.7], "promotion_weeks": [1, 2],
+      "stockout_share": 0.5, "stockout_runs": 2, "stockout_length": 2.0
+    },
+    "full-size": {
+      "use": "the time and memory run at M5's size; never committed, its hashes are in the run's record",
+      "seed": 20261229,
+      "start_date": "2011-01-29", "days": 1941, "calendar_days": 1969,
+      "stores": {"CA": 4, "TX": 3, "WI": 3},
+      "items": {"FOODS_1": 436, "FOODS_2": 436, "FOODS_3": 436, "OTHER_1": 436, "OTHER_2": 435, "OTHER_3": 435, "OTHER_4": 435},
+      "late_items": 0, "price_rows": 6841121,
+      "spec": {"zero_inflated": true, "harmonics": 2, "events": "event_name", "leads": 3},
+      "elasticity_mean": {"FOODS_1": -3.0, "FOODS_2": -2.2, "FOODS_3": -4.2, "OTHER_1": -2.0, "OTHER_2": -2.0, "OTHER_3": -2.0, "OTHER_4": -2.0}, "elasticity_sd": 0.7,
+      "level_mean": 0.6, "level_item_sd": 0.8, "level_store_sd": 0.3, "trend_sd": 0.08,
+      "log_k_mean": 0.7, "log_k_sd": 0.5, "zero_share": [0.05, 0.35],
+      "weekday": [-0.15, -0.20, -0.15, -0.05, 0.10, 0.25, 0.20],
+      "weekday_scale": {"FOODS_1": 1.0, "FOODS_2": 0.5, "FOODS_3": 1.5, "OTHER_1": 1.0, "OTHER_2": 1.0, "OTHER_3": 1.0, "OTHER_4": 1.0},
+      "snap": {"FOODS_1": 0.10, "FOODS_2": 0.20, "FOODS_3": 0.05, "OTHER_1": 0.0, "OTHER_2": 0.0, "OTHER_3": 0.0, "OTHER_4": 0.0},
+      "season": {"FOODS_1": [0.15, -0.05, 0.10, 0.10], "FOODS_2": [-0.10, 0.10, 0.15, 0.0], "FOODS_3": [0.05, 0.20, -0.10, 0.10], "OTHER_1": [0.0, 0.0, 0.0, 0.0], "OTHER_2": [0.0, 0.0, 0.0, 0.0], "OTHER_3": [0.0, 0.0, 0.0, 0.0], "OTHER_4": [0.0, 0.0, 0.0, 0.0]},
+      "event_names": 32, "event_types": 4, "event_effect": [0.2, 0.5],
+      "list_price": [1.0, 10.0], "promotion_rate": [0.01, 0.10], "promotion_depth": [0.9, 0.8, 0.7], "promotion_weeks": [1, 2],
+      "stockout_share": 0.3, "stockout_runs": 2, "stockout_length": 2.0
+    }
+  },
+  "tolerances": {
+    "how_they_were_set": "By arithmetic on the sets' own values before any fit: the standard error the information in the simulated days allows, then room for the sampling error of the check itself. z is (estimate - truth) / its standard error; an interval is the estimate plus or minus 1.96 standard errors. 'keep' is the fit that keeps suspect days, 'primary' the one that drops them. In recovery-nb no stockout was put in, so 'keep' has the right likelihood and its intervals are judged; the primary fit drops genuine runs of zeros there (env_spec 5.3 item 2 says so), so only the size of its errors is judged. In recovery-zinb neither fit is exactly right, so its intervals get more room.",
+    "recovery-nb": {
+      "selected_specification": "the true one",
+      "keep": {
+        "elasticity": {"coverage95_min": 0.86, "rms_z": [0.70, 1.32], "median_abs_log_ratio_max": 0.10},
+        "level": {"coverage95_min": 0.91, "rms_z": [0.85, 1.15], "median_abs_error_max": 0.05},
+        "trend": {"coverage95_min": 0.91, "rms_z": [0.85, 1.15], "median_abs_error_max": 0.03},
+        "log_dispersion": {"coverage95_min": 0.90, "median_abs_error_max": 0.15},
+        "effects": {"coverage95_min": 0.85, "max_abs_z": 4.0, "median_abs_error_max": 0.02}
+      },
+      "primary": {
+        "elasticity": {"median_abs_log_ratio_max": 0.10},
+        "level": {"median_abs_error_max": 0.08},
+        "effects": {"median_abs_error_max": 0.03}
+      },
+      "test_stores": {"level": {"median_abs_error_max": 0.08}},
+      "department_elasticity_max_abs_z": 3.5,
+      "between_item_sd_max_abs_error": 0.35,
+      "source_agreement_min": 0.75,
+      "holdout_coverage": {"0.5": [0.47, 0.53], "0.8": [0.77, 0.83]}
+    },
+    "recovery-zinb": {
+      "selected_specification": "the true one",
+      "primary": {
+        "elasticity": {"coverage95_min": 0.80, "median_abs_log_ratio_max": 0.10},
+        "level": {"coverage95_min": 0.80, "median_abs_error_max": 0.08},
+        "trend": {"coverage95_min": 0.80, "median_abs_error_max": 0.04},
+        "log_dispersion": {"coverage95_min": 0.80, "median_abs_error_max": 0.25},
+        "zero_share": {"median_abs_error_max": 0.06},
+        "effects": {"coverage95_min": 0.80, "median_abs_error_max": 0.05}
+      },
+      "test_stores": {"level": {"median_abs_error_max": 0.10}},
+      "department_elasticity_max_abs_z": 3.5,
+      "between_item_sd_max_abs_error": 0.35,
+      "source_agreement_min": 0.75,
+      "stockout_days_flagged_min": 0.95,
+      "primary_level_error_below_keep_where_stockouts": true,
+      "holdout_coverage": {"0.5": [0.47, 0.53], "0.8": [0.77, 0.83]}
+    }
+  }
+}
