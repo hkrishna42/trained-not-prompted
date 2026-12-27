@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-27T19:54:02Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 45/101 done. Ledger: 2801 events.
+== LAB BRIEF 2026-12-27T20:00:42Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 45/101 done. Ledger: 2806 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -20,6 +20,7 @@ Last handover (2026-12-27T19:52:20Z by lead):
   NEXT: Four agents report next. integrity-auditor a02509a894fe32a39: D-0094's check of the three records, and whether the short hash in Hari's note is enough (the lead gave Hari the short form; D-0094 says full). protocol-author ac8e6a08c2cd4e837: block B1.12; then check the diff against event 2769, merge the documents, send the changed blocks to prof-stats, prof-or and integrity-auditor, asking also whe
   RISKS: The amendment changes frozen documents from now on: it needs Hari's signed approval, a decision per item, a lifted and renewed freeze, and the diff read by the reviewers. T2.4 is listed as ready but waits for T2.4a's frozen code (D-0301). Two tasks change evaluate.py on branches at once, T3.1 and T4
 Reviews not yet passed:
+  task:T1.11 prof-stats: revise (docs/reviews/task-T1.11__prof-stats__r5.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
