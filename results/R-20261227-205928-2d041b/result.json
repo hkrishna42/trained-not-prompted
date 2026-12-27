@@ -1,0 +1,3762 @@
+{
+ "metrics": {
+  "skus": 50,
+  "data_skus": 30,
+  "drawn_skus": 30,
+  "selected_score": -1.834276841978619
+ },
+ "data_origin": "simulated",
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "7daf65152112c34907c0ac9c5d16b9c5edbad63b0b84b2b6a6c83d96317d3ee6",
+  "files": 8,
+  "commit": "1ed4c5d387f76b1e0c1a8731a373eb2762b064e6",
+  "uncommitted_changes": false
+ },
+ "versions": {
+  "python": "3.12.13",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1"
+ },
+ "inputs": {
+  "folder": "/private/tmp/claude-501/s/266707906230/scratchpad/t24a/full-size",
+  "sha256": {
+   "SIMULATED.json": "7de0d44567cd4c43d59e74f22c6315e1cb74a47f3fb05a333a6eb14047e80a12",
+   "calendar.csv": "9b57ff94a8ccfd3a5065f25433ef629836a2c7be1153a5b5d3eabbb7c5a2df8a",
+   "sales_train_evaluation.csv": "e6aee6e6b7615a0471bfd02039609f11806fb7843bd36d7d23db9db2e69cdbdb",
+   "sell_prices.csv": "acb771c1920d34ff64616cf19c153dbbbb02fa8f22aef4cb2b7a541f03b32c8d",
+   "operating_t25.json": "363318d27377fa3e77a7040625887f80531ff7b3035b90d536152ffaab41e917"
+  },
+  "counts": {
+   "series": 30490,
+   "items": 3049,
+   "stores": 10,
+   "days": 1941,
+   "calendar_days": 1969,
+   "price_rows": 6841121
+  },
+  "sales_reads": [
+   {
+    "why": "SKU rule and P22",
+    "stores": [
+     "SIM_CA_1",
+     "SIM_CA_3",
+     "SIM_TX_1",
+     "SIM_TX_2",
+     "SIM_WI_1",
+     "SIM_WI_2"
+    ],
+    "items": 654,
+    "rows": 3924,
+    "first_day": 1,
+    "last_day": 1345
+   },
+   {
+    "why": "chain-wide quantities; train and dev worlds",
+    "stores": [
+     "SIM_CA_1",
+     "SIM_CA_3",
+     "SIM_TX_1",
+     "SIM_TX_2",
+     "SIM_WI_1",
+     "SIM_WI_2"
+    ],
+    "items": 50,
+    "rows": 300,
+    "first_day": 1,
+    "last_day": 1553
+   },
+   {
+    "why": "test and shift worlds",
+    "stores": [
+     "SIM_CA_2",
+     "SIM_TX_3",
+     "SIM_WI_3"
+    ],
+    "items": 50,
+    "rows": 150,
+    "first_day": 1,
+    "last_day": 1941
+   }
+  ],
+  "prices_not_in_whole_cents": 0
+ },
+ "stores": {
+  "test": [
+   "SIM_CA_2",
+   "SIM_TX_3",
+   "SIM_WI_3"
+  ],
+  "reserve": "SIM_CA_4",
+  "train_dev": [
+   "SIM_CA_1",
+   "SIM_CA_3",
+   "SIM_TX_1",
+   "SIM_TX_2",
+   "SIM_WI_1",
+   "SIM_WI_2"
+  ]
+ },
+ "windows": [
+  {
+   "split": "train",
+   "first_day": 266,
+   "last_day": 445,
+   "start_date": "2011-10-21"
+  },
+  {
+   "split": "train",
+   "first_day": 446,
+   "last_day": 625,
+   "start_date": "2012-04-18"
+  },
+  {
+   "split": "train",
+   "first_day": 626,
+   "last_day": 805,
+   "start_date": "2012-10-15"
+  },
+  {
+   "split": "train",
+   "first_day": 806,
+   "last_day": 985,
+   "start_date": "2013-04-13"
+  },
+  {
+   "split": "train",
+   "first_day": 986,
+   "last_day": 1165,
+   "start_date": "2013-10-10"
+  },
+  {
+   "split": "train",
+   "first_day": 1166,
+   "last_day": 1345,
+   "start_date": "2014-04-08"
+  },
+  {
+   "split": "dev",
+   "first_day": 1374,
+   "last_day": 1553,
+   "start_date": "2014-11-02"
+  },
+  {
+   "split": "test",
+   "first_day": 1582,
+   "last_day": 1761,
+   "start_date": "2015-05-29"
+  },
+  {
+   "split": "test",
+   "first_day": 1762,
+   "last_day": 1941,
+   "start_date": "2015-11-25"
+  }
+ ],
+ "items": {
+  "foods": 1308,
+  "listed_throughout": 654,
+  "chosen": 50,
+  "shortfall": 0
+ },
+ "classification_band": {
+  "parameter": "P30",
+  "basis": "G1 default",
+  "decision": "D-0107",
+  "ledger_seq": 569,
+  "perishable": [
+   0.25,
+   0.45
+  ],
+  "non_perishable": [
+   0.15,
+   0.35
+  ]
+ },
+ "criterion": {
+  "rule": "env_spec 5.3 item 5: the highest mean log predictive probability per holdout observation; within 0.001 nats of it the fewest parameters, then the higher score",
+  "decisions": [
+   {
+    "decision": "D-0093",
+    "ledger_seq": 485
+   },
+   {
+    "decision": "D-0099",
+    "ledger_seq": 522
+   },
+   {
+    "decision": "D-0304",
+    "ledger_seq": 2825
+   }
+  ]
+ },
+ "candidates": [
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 0,
+    "events": "event_type",
+    "leads": 0
+   },
+   "score": -1.8671724212187182,
+   "holdout_days": 51810,
+   "parameters": 986,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 3.0239669104223193e-12,
+     "spread_moved": 8.639530503843115e-07,
+     "iterations": 11,
+     "omega": 0.6720327386130449,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.3912881028890051e-11,
+     "spread_moved": 2.0639385643463276e-06,
+     "iterations": 11,
+     "omega": 0.66269410044722,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 1.8044983790115024e-14,
+     "spread_moved": 1.205036301185436e-07,
+     "iterations": 10,
+     "omega": 0.7464136398914973,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 0,
+    "events": "event_type",
+    "leads": 3
+   },
+   "score": -1.8674449920959302,
+   "holdout_days": 51810,
+   "parameters": 998,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 2.8168556735522604e-12,
+     "spread_moved": 8.33932252474853e-07,
+     "iterations": 11,
+     "omega": 0.6698081119444309,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.3006602591567818e-11,
+     "spread_moved": 1.9999199666270482e-06,
+     "iterations": 11,
+     "omega": 0.6639439233879407,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 3.014605966511418e-14,
+     "spread_moved": 1.537984536978931e-07,
+     "iterations": 10,
+     "omega": 0.731795312418841,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 0,
+    "events": "event_name",
+    "leads": 0
+   },
+   "score": -1.864198024710963,
+   "holdout_days": 51810,
+   "parameters": 1070,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 2.5988918685913188e-12,
+     "spread_moved": 8.012673806060037e-07,
+     "iterations": 11,
+     "omega": 0.6607944971349823,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.6113199997702873e-11,
+     "spread_moved": 2.2133028924965353e-06,
+     "iterations": 11,
+     "omega": 0.6560413254523288,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 2.299559771300488e-14,
+     "spread_moved": 1.3528204550155212e-07,
+     "iterations": 10,
+     "omega": 0.7422019636980924,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 0,
+    "events": "event_name",
+    "leads": 3
+   },
+   "score": -1.855919505997822,
+   "holdout_days": 51810,
+   "parameters": 1166,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 1.0384591996829093e-12,
+     "spread_moved": 5.177258572014365e-07,
+     "iterations": 12,
+     "omega": 0.6513720485637001,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.7557857468102765e-11,
+     "spread_moved": 2.3107939940606035e-06,
+     "iterations": 11,
+     "omega": 0.6505808042812349,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 6.1970585792431e-14,
+     "spread_moved": 2.166164235007846e-07,
+     "iterations": 11,
+     "omega": 0.7300699086082375,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 1,
+    "events": "event_type",
+    "leads": 0
+   },
+   "score": -1.866039781240823,
+   "holdout_days": 51810,
+   "parameters": 992,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 2.060965252516652e-12,
+     "spread_moved": 7.196332086109463e-07,
+     "iterations": 11,
+     "omega": 0.6764548551251354,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 9.731029227478864e-12,
+     "spread_moved": 1.742463830193505e-06,
+     "iterations": 11,
+     "omega": 0.6725100396964184,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 1.3298031536003653e-13,
+     "spread_moved": 3.096797902449035e-07,
+     "iterations": 11,
+     "omega": 0.7106636772166881,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 1,
+    "events": "event_type",
+    "leads": 3
+   },
+   "score": -1.8664432830847089,
+   "holdout_days": 51810,
+   "parameters": 1004,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 1.919599803892955e-12,
+     "spread_moved": 6.951619914557939e-07,
+     "iterations": 11,
+     "omega": 0.6753589209615294,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 9.309826505002365e-12,
+     "spread_moved": 1.7068813792351412e-06,
+     "iterations": 11,
+     "omega": 0.673128805349436,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 2.2328442719052947e-13,
+     "spread_moved": 3.955982363694857e-07,
+     "iterations": 11,
+     "omega": 0.6955863350388675,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 1,
+    "events": "event_name",
+    "leads": 0
+   },
+   "score": -1.8629538429939627,
+   "holdout_days": 51810,
+   "parameters": 1076,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 1.985508607890208e-12,
+     "spread_moved": 7.057618867369586e-07,
+     "iterations": 11,
+     "omega": 0.6673419523074517,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.0872965035320982e-11,
+     "spread_moved": 1.8374393744268454e-06,
+     "iterations": 11,
+     "omega": 0.6676609745223779,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 1.53094202557569e-13,
+     "spread_moved": 3.3123333654957844e-07,
+     "iterations": 11,
+     "omega": 0.7097161675423547,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 1,
+    "events": "event_name",
+    "leads": 3
+   },
+   "score": -1.8537727349761135,
+   "holdout_days": 51810,
+   "parameters": 1172,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 1.2070299539961816e-12,
+     "spread_moved": 5.614051402008703e-07,
+     "iterations": 12,
+     "omega": 0.6616708739381331,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 9.964635099860467e-12,
+     "spread_moved": 1.7692022674213637e-06,
+     "iterations": 11,
+     "omega": 0.6678549317802389,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 4.882365561275229e-13,
+     "spread_moved": 5.731161640000956e-07,
+     "iterations": 11,
+     "omega": 0.6950299454560845,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 2,
+    "events": "event_type",
+    "leads": 0
+   },
+   "score": -1.8633077124619386,
+   "holdout_days": 51810,
+   "parameters": 998,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 3.6407454557130025e-10,
+     "spread_moved": 9.77665500946185e-06,
+     "iterations": 10,
+     "omega": 0.7021705939650414,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.218437205933757e-11,
+     "spread_moved": 1.9382161173341853e-06,
+     "iterations": 11,
+     "omega": 0.6628325131651143,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 1.7509918964395796e-13,
+     "spread_moved": 3.5275797543251795e-07,
+     "iterations": 11,
+     "omega": 0.7095413999576708,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 2,
+    "events": "event_type",
+    "leads": 3
+   },
+   "score": -1.8637281935392702,
+   "holdout_days": 51810,
+   "parameters": 1010,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 3.6447452007468826e-10,
+     "spread_moved": 9.791915861146106e-06,
+     "iterations": 10,
+     "omega": 0.7008127020437243,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.177165889589553e-11,
+     "spread_moved": 1.9074568429032402e-06,
+     "iterations": 11,
+     "omega": 0.6632593349983048,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 2.877035847450905e-13,
+     "spread_moved": 4.4604244153849617e-07,
+     "iterations": 11,
+     "omega": 0.6955376009432918,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 2,
+    "events": "event_name",
+    "leads": 0
+   },
+   "score": -1.8603508397701678,
+   "holdout_days": 51810,
+   "parameters": 1082,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 1.8191361846751516e-12,
+     "spread_moved": 6.841956177440195e-07,
+     "iterations": 11,
+     "omega": 0.6864476287472221,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.3099526316282496e-11,
+     "spread_moved": 2.0070680409809267e-06,
+     "iterations": 11,
+     "omega": 0.6583614771946525,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 1.9269717631412737e-13,
+     "spread_moved": 3.692937510448046e-07,
+     "iterations": 11,
+     "omega": 0.7095819796215079,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 2,
+    "events": "event_name",
+    "leads": 3
+   },
+   "score": -1.8510590792720045,
+   "holdout_days": 51810,
+   "parameters": 1178,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 1.3369942650570764e-12,
+     "spread_moved": 5.92641177107334e-07,
+     "iterations": 12,
+     "omega": 0.6677043061785776,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.1461915789776648e-11,
+     "spread_moved": 1.8917440943735978e-06,
+     "iterations": 11,
+     "omega": 0.6579621262723537,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 4.892695226486378e-13,
+     "spread_moved": 5.73872612116185e-07,
+     "iterations": 11,
+     "omega": 0.699930909860329,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 0,
+    "events": "event_type",
+    "leads": 0
+   },
+   "score": -1.8535231687215818,
+   "holdout_days": 51810,
+   "parameters": 1286,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 6.467228458898075e-12,
+     "spread_moved": 1.3072994512244165e-06,
+     "iterations": 19,
+     "omega": 0.6592496073784232,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.6524783163964924e-11,
+     "spread_moved": 2.2962388672908938e-06,
+     "iterations": 19,
+     "omega": 0.654810844766185,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 3.092707085444531e-14,
+     "spread_moved": 1.6127462200547893e-07,
+     "iterations": 16,
+     "omega": 0.7213677869310661,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 0,
+    "events": "event_type",
+    "leads": 3
+   },
+   "score": -1.853866337491081,
+   "holdout_days": 51810,
+   "parameters": 1298,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 7.2528822171644094e-12,
+     "spread_moved": 1.3882509835602023e-06,
+     "iterations": 19,
+     "omega": 0.6552497017956613,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.5107844594194223e-11,
+     "spread_moved": 2.2018680444978184e-06,
+     "iterations": 19,
+     "omega": 0.6566076473469159,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 4.515703485602838e-14,
+     "spread_moved": 1.9303909102569673e-07,
+     "iterations": 16,
+     "omega": 0.7051240873748077,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 0,
+    "events": "event_name",
+    "leads": 0
+   },
+   "score": -1.850106192657647,
+   "holdout_days": 51810,
+   "parameters": 1370,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 4.5288219963948816e-12,
+     "spread_moved": 1.0913599170031044e-06,
+     "iterations": 19,
+     "omega": 0.645806555553968,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.818495776074796e-11,
+     "spread_moved": 2.4063719538825014e-06,
+     "iterations": 19,
+     "omega": 0.6479555486769275,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 3.423209463676195e-14,
+     "spread_moved": 1.6949850327599446e-07,
+     "iterations": 17,
+     "omega": 0.7156018006923144,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 0,
+    "events": "event_name",
+    "leads": 3
+   },
+   "score": -1.8402262970048338,
+   "holdout_days": 51810,
+   "parameters": 1466,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 5.290563866554822e-12,
+     "spread_moved": 1.2109265916460188e-06,
+     "iterations": 21,
+     "omega": 0.6319464251220864,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.6030673974927286e-11,
+     "spread_moved": 2.282171925118621e-06,
+     "iterations": 23,
+     "omega": 0.6456927770198859,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 6.630933374769254e-14,
+     "spread_moved": 2.320191307349735e-07,
+     "iterations": 16,
+     "omega": 0.704083478046713,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 1,
+    "events": "event_type",
+    "leads": 0
+   },
+   "score": -1.8521475625296455,
+   "holdout_days": 51810,
+   "parameters": 1292,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 4.47603571944732e-12,
+     "spread_moved": 1.0895816752863347e-06,
+     "iterations": 20,
+     "omega": 0.6609118920825579,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.1623543313780846e-11,
+     "spread_moved": 1.946207356093538e-06,
+     "iterations": 20,
+     "omega": 0.6642832678179353,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 2.1935129072411522e-13,
+     "spread_moved": 4.058829781081041e-07,
+     "iterations": 17,
+     "omega": 0.6874639924281531,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 1,
+    "events": "event_type",
+    "leads": 3
+   },
+   "score": -1.8526204015320553,
+   "holdout_days": 51810,
+   "parameters": 1304,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 5.537121508298449e-12,
+     "spread_moved": 1.215177973165227e-06,
+     "iterations": 19,
+     "omega": 0.6578021298740467,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.096087749403955e-11,
+     "spread_moved": 1.8934854563932055e-06,
+     "iterations": 19,
+     "omega": 0.6653685738193466,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 3.155675702195263e-13,
+     "spread_moved": 4.818886368619033e-07,
+     "iterations": 16,
+     "omega": 0.6711472137475241,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 1,
+    "events": "event_name",
+    "leads": 0
+   },
+   "score": -1.848615270344212,
+   "holdout_days": 51810,
+   "parameters": 1376,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 3.847904650779901e-12,
+     "spread_moved": 1.0075923142775146e-06,
+     "iterations": 20,
+     "omega": 0.6496333946732872,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.242458552523732e-11,
+     "spread_moved": 2.012351503164283e-06,
+     "iterations": 19,
+     "omega": 0.6586320777975064,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 2.384214303247689e-13,
+     "spread_moved": 4.2270394237063536e-07,
+     "iterations": 16,
+     "omega": 0.6846655365905915,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 1,
+    "events": "event_name",
+    "leads": 3
+   },
+   "score": -1.8374952887679525,
+   "holdout_days": 51810,
+   "parameters": 1472,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 7.590068012234895e-12,
+     "spread_moved": 1.4518348456552171e-06,
+     "iterations": 20,
+     "omega": 0.6381919737913885,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 9.867225362572665e-12,
+     "spread_moved": 1.8190354848964989e-06,
+     "iterations": 35,
+     "omega": 0.6596504932126357,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 6.568331929797747e-13,
+     "spread_moved": 6.820284819027702e-07,
+     "iterations": 16,
+     "omega": 0.6672433332711318,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 2,
+    "events": "event_type",
+    "leads": 0
+   },
+   "score": -1.8490127951297581,
+   "holdout_days": 51810,
+   "parameters": 1298,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 3.838745744289038e-12,
+     "spread_moved": 1.0278571616071255e-06,
+     "iterations": 20,
+     "omega": 0.6859245990036555,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.2048170090432252e-11,
+     "spread_moved": 1.9816708007558807e-06,
+     "iterations": 21,
+     "omega": 0.659106312287654,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 3.472127798845831e-13,
+     "spread_moved": 5.041488306447468e-07,
+     "iterations": 16,
+     "omega": 0.684640788532036,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 2,
+    "events": "event_type",
+    "leads": 3
+   },
+   "score": -1.8495226071689659,
+   "holdout_days": 51810,
+   "parameters": 1310,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 4.836083701467624e-12,
+     "spread_moved": 1.1564903658530712e-06,
+     "iterations": 19,
+     "omega": 0.6823772208703768,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.1568124783279076e-11,
+     "spread_moved": 1.9444003724573208e-06,
+     "iterations": 18,
+     "omega": 0.6598074151054023,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 5.072627796523315e-13,
+     "spread_moved": 6.031063495422705e-07,
+     "iterations": 16,
+     "omega": 0.6695683305321701,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 2,
+    "events": "event_name",
+    "leads": 0
+   },
+   "score": -1.845629491516995,
+   "holdout_days": 51810,
+   "parameters": 1382,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 4.352167335917436e-12,
+     "spread_moved": 1.086506868973016e-06,
+     "iterations": 19,
+     "omega": 0.6691061977595402,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 1.2070434570458649e-11,
+     "spread_moved": 1.98780512587739e-06,
+     "iterations": 24,
+     "omega": 0.6543585070490662,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 3.598928512678767e-13,
+     "spread_moved": 5.133703946302532e-07,
+     "iterations": 16,
+     "omega": 0.6828939415955841,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 2,
+    "events": "event_name",
+    "leads": 3
+   },
+   "score": -1.834276841978619,
+   "holdout_days": 51810,
+   "parameters": 1478,
+   "fits": {
+    "FOODS_1": {
+     "half_decrement": 7.456063155328032e-12,
+     "spread_moved": 1.4462123861147963e-06,
+     "iterations": 24,
+     "omega": 0.64573345522791,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_2": {
+     "half_decrement": 8.318622618922464e-12,
+     "spread_moved": 1.6832009901919534e-06,
+     "iterations": 62,
+     "omega": 0.6568469075920101,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    },
+    "FOODS_3": {
+     "half_decrement": 7.825534690946277e-13,
+     "spread_moved": 7.416530334537329e-07,
+     "iterations": 21,
+     "omega": 0.6711676476828344,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [
+      "reference price"
+     ],
+     "standard_error_above_5": []
+    }
+   }
+  }
+ ],
+ "selected": {
+  "spec": {
+   "zero_inflated": true,
+   "harmonics": 2,
+   "events": "event_name",
+   "leads": 3
+  },
+  "score": -1.834276841978619,
+  "parameters": 1478
+ },
+ "holdout_checks": {
+  "days": 51810,
+  "coverage_by_pit": {
+   "0.5": 0.5002429221276595,
+   "0.8": 0.7999435538780653
+  },
+  "coverage_by_interval": {
+   "0.5": 0.7647751399343756,
+   "0.8": 0.9229492375989191
+  },
+  "coverage_by_interval_expected": {
+   "0.5": 0.7633061677440546,
+   "0.8": 0.9229976051899345
+  },
+  "pit_histogram": [
+   0.10102461872564049,
+   0.1009881677183319,
+   0.10067494735725532,
+   0.10073859626581799,
+   0.09943494791845192,
+   0.09845904982903309,
+   0.10097426956296818,
+   0.10047512322457819,
+   0.09819845200162869,
+   0.09903182739629424
+  ],
+  "pearson_dispersion": 1.0047990652769143,
+  "mean_pearson_residual": -0.004505110066441257,
+  "residual_autocorrelation": {
+   "1": -0.01774768947163054,
+   "7": -0.00620064918215979,
+   "28": -0.010997249136455126
+  }
+ },
+ "fits": {
+  "primary": {
+   "FOODS_1": {
+    "half_decrement": 2.2209526467207463e-10,
+    "spread_moved": 8.361306702153913e-06,
+    "iterations": 20,
+    "omega": 0.6392573918537663,
+    "omega_at_floor": false,
+    "columns_on_no_fitted_day": [
+     "reference price"
+    ],
+    "standard_error_above_5": []
+   },
+   "FOODS_2": {
+    "half_decrement": 2.73138652555669e-12,
+    "spread_moved": 1.0132584072687188e-06,
+    "iterations": 18,
+    "omega": 0.6654331315890596,
+    "omega_at_floor": false,
+    "columns_on_no_fitted_day": [
+     "reference price"
+    ],
+    "standard_error_above_5": []
+   },
+   "FOODS_3": {
+    "half_decrement": 1.5840600443642278e-13,
+    "spread_moved": 3.599117428954352e-07,
+    "iterations": 19,
+    "omega": 0.6671497355193247,
+    "omega_at_floor": false,
+    "columns_on_no_fitted_day": [
+     "reference price"
+    ],
+    "standard_error_above_5": []
+   }
+  },
+  "keeps_suspect_days": {
+   "FOODS_1": {
+    "half_decrement": 2.63818449427846e-10,
+    "spread_moved": 9.037065431466502e-06,
+    "iterations": 19,
+    "omega": 0.6352195100744813,
+    "omega_at_floor": false,
+    "columns_on_no_fitted_day": [
+     "reference price"
+    ],
+    "standard_error_above_5": []
+   },
+   "FOODS_2": {
+    "half_decrement": 4.008594172585992e-12,
+    "spread_moved": 1.2107996131755153e-06,
+    "iterations": 18,
+    "omega": 0.6474861424664229,
+    "omega_at_floor": false,
+    "columns_on_no_fitted_day": [
+     "reference price"
+    ],
+    "standard_error_above_5": []
+   },
+   "FOODS_3": {
+    "half_decrement": 2.4830673872912977e-13,
+    "spread_moved": 4.412413458857856e-07,
+    "iterations": 29,
+    "omega": 0.6327671868686282,
+    "omega_at_floor": false,
+    "columns_on_no_fitted_day": [
+     "reference price"
+    ],
+    "standard_error_above_5": []
+   }
+  },
+  "unpooled": {
+   "FOODS_1": {
+    "half_decrement": 7.6025165405596e-15,
+    "spread_moved": 0.0,
+    "iterations": 17,
+    "omega": null,
+    "omega_at_floor": false,
+    "columns_on_no_fitted_day": [
+     "reference price"
+    ],
+    "standard_error_above_5": []
+   },
+   "FOODS_2": {
+    "half_decrement": 9.843363917510928e-13,
+    "spread_moved": 0.0,
+    "iterations": 13,
+    "omega": null,
+    "omega_at_floor": false,
+    "columns_on_no_fitted_day": [
+     "reference price"
+    ],
+    "standard_error_above_5": []
+   },
+   "FOODS_3": {
+    "half_decrement": 4.3296612453159684e-11,
+    "spread_moved": 0.0,
+    "iterations": 12,
+    "omega": null,
+    "omega_at_floor": false,
+    "columns_on_no_fitted_day": [
+     "reference price"
+    ],
+    "standard_error_above_5": []
+   }
+  }
+ },
+ "days": {
+  "listed": 465900,
+  "suspect": 18923,
+  "outside_span": 0,
+  "fitted": 446977,
+  "suspect_share": 0.040616012019746725,
+  "by_class": {
+   "short": {
+    "listed": 139770,
+    "suspect": 6869,
+    "outside_span": 0,
+    "fitted": 132901,
+    "suspect_share": 0.04914502396794734
+   },
+   "medium": {
+    "listed": 139770,
+    "suspect": 2442,
+    "outside_span": 0,
+    "fitted": 137328,
+    "suspect_share": 0.017471560420691135
+   },
+   "non_perishable": {
+    "listed": 186360,
+    "suspect": 9612,
+    "outside_span": 0,
+    "fitted": 176748,
+    "suspect_share": 0.05157759175788796
+   }
+  },
+  "item_stores_with_no_sale": 0
+ },
+ "source_counts": {
+  "candidates": [
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 9,
+     "weak": 0,
+     "edge_inelastic": 11,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 8,
+     "weak": 0,
+     "edge_inelastic": 12,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 7,
+     "weak": 0,
+     "edge_inelastic": 13,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 6,
+     "weak": 0,
+     "edge_inelastic": 14,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 9,
+     "weak": 0,
+     "edge_inelastic": 11,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 9,
+     "weak": 0,
+     "edge_inelastic": 11,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 8,
+     "weak": 0,
+     "edge_inelastic": 12,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 8,
+     "weak": 0,
+     "edge_inelastic": 12,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 8,
+     "weak": 0,
+     "edge_inelastic": 12,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 8,
+     "weak": 0,
+     "edge_inelastic": 12,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 8,
+     "weak": 0,
+     "edge_inelastic": 12,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 11,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 9,
+     "weak": 0,
+     "edge_inelastic": 11,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 10,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 8,
+     "weak": 0,
+     "edge_inelastic": 12,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 10,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 8,
+     "weak": 0,
+     "edge_inelastic": 12,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 10,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 11,
+     "weak": 0,
+     "edge_inelastic": 9,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 11,
+     "weak": 0,
+     "edge_inelastic": 9,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 11,
+     "weak": 0,
+     "edge_inelastic": 9,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 11,
+     "weak": 0,
+     "edge_inelastic": 9,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 11,
+     "weak": 0,
+     "edge_inelastic": 9,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 11,
+     "weak": 0,
+     "edge_inelastic": 9,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   },
+   {
+    "short": {
+     "data": 11,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 3,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "data": 11,
+     "weak": 0,
+     "edge_inelastic": 9,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   }
+  ],
+  "primary": {
+   "short": {
+    "data": 10,
+    "weak": 0,
+    "edge_inelastic": 3,
+    "edge_elastic": 2,
+    "wrong_sign": 0
+   },
+   "medium": {
+    "data": 10,
+    "weak": 0,
+    "edge_inelastic": 2,
+    "edge_elastic": 3,
+    "wrong_sign": 0
+   },
+   "non_perishable": {
+    "data": 10,
+    "weak": 0,
+    "edge_inelastic": 10,
+    "edge_elastic": 0,
+    "wrong_sign": 0
+   }
+  },
+  "keeps_suspect_days": {
+   "short": {
+    "data": 11,
+    "weak": 0,
+    "edge_inelastic": 2,
+    "edge_elastic": 2,
+    "wrong_sign": 0
+   },
+   "medium": {
+    "data": 10,
+    "weak": 0,
+    "edge_inelastic": 2,
+    "edge_elastic": 3,
+    "wrong_sign": 0
+   },
+   "non_perishable": {
+    "data": 10,
+    "weak": 0,
+    "edge_inelastic": 10,
+    "edge_elastic": 0,
+    "wrong_sign": 0
+   }
+  },
+  "unpooled": {
+   "short": {
+    "data": 10,
+    "weak": 0,
+    "edge_inelastic": 3,
+    "edge_elastic": 2,
+    "wrong_sign": 0
+   },
+   "medium": {
+    "data": 10,
+    "weak": 0,
+    "edge_inelastic": 2,
+    "edge_elastic": 3,
+    "wrong_sign": 0
+   },
+   "non_perishable": {
+    "data": 10,
+    "weak": 0,
+    "edge_inelastic": 10,
+    "edge_elastic": 0,
+    "wrong_sign": 0
+   }
+  }
+ },
+ "not_data_share": {
+  "overall": 0.4,
+  "perishable": 0.33333333333333337,
+  "non_perishable": 0.5
+ },
+ "data_skus": {
+  "count": 30,
+  "rest_on_the_department": 0
+ },
+ "items_with_no_own_estimate": 0,
+ "loadings_floored_at_0": 0,
+ "skus": [
+  {
+   "item": "FOODS_1_229",
+   "dept": "FOODS_1",
+   "shelf_class": "non_perishable",
+   "source": "edge_inelastic",
+   "beta_tilde": -2.8389796342431817,
+   "s": 0.05281141310264884,
+   "s_clustered": 0.05094217649160843,
+   "loading": 0.057125578155021554,
+   "truncated_mass": 4.0857037252287764e-12,
+   "beta_keeps_suspect_days": -2.839979025460899,
+   "beta_own_item": -2.8222004804636365,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.1090572938760002,
+    "down": 0.9016666726974399
+   },
+   "own_weight": 0.9451711610814139,
+   "rests_on": "own",
+   "fitted_days_off_reference": 539,
+   "sd_log_price_ratio": 0.060484346700897036,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_313",
+   "dept": "FOODS_2",
+   "shelf_class": "non_perishable",
+   "source": "edge_inelastic",
+   "beta_tilde": -2.611197302346954,
+   "s": 0.09409759036837843,
+   "s_clustered": 0.0746603186491839,
+   "loading": 0.08489284334082153,
+   "truncated_mass": 9.95246440227537e-05,
+   "beta_keeps_suspect_days": -2.7019109321586603,
+   "beta_own_item": -2.6565751922440617,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.2025343368246284,
+    "down": 0.8315770863063805
+   },
+   "own_weight": 0.8646412495262222,
+   "rests_on": "own",
+   "fitted_days_off_reference": 363,
+   "sd_log_price_ratio": 0.050636025531464575,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_389",
+   "dept": "FOODS_2",
+   "shelf_class": "short",
+   "source": "edge_inelastic",
+   "beta_tilde": -2.2065933640389503,
+   "s": 0.06865912599362199,
+   "s_clustered": 0.06154427439823094,
+   "loading": 0.052571294767341535,
+   "truncated_mass": 9.625528201586468e-08,
+   "beta_keeps_suspect_days": -2.266659566482548,
+   "beta_own_item": -2.2003862617362047,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.1440468980857008,
+    "down": 0.8740900409531024
+   },
+   "own_weight": 0.9483071618903507,
+   "rests_on": "own",
+   "fitted_days_off_reference": 843,
+   "sd_log_price_ratio": 0.06808055752967376,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_241",
+   "dept": "FOODS_2",
+   "shelf_class": "medium",
+   "source": "edge_inelastic",
+   "beta_tilde": -2.1847874584807894,
+   "s": 0.043300398364209895,
+   "s_clustered": 0.04330829736912049,
+   "loading": 0.03277694058650672,
+   "truncated_mass": 2.7365895600576827e-17,
+   "beta_keeps_suspect_days": -2.190948430110187,
+   "beta_own_item": -2.1820538977660533,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.0885742154818028,
+    "down": 0.9186328187622929
+   },
+   "own_weight": 0.9798104562000262,
+   "rests_on": "own",
+   "fitted_days_off_reference": 1238,
+   "sd_log_price_ratio": 0.09066317599478473,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_3_307",
+   "dept": "FOODS_3",
+   "shelf_class": "medium",
+   "source": "edge_elastic",
+   "beta_tilde": -4.809012017157943,
+   "s": 0.026164675555846804,
+   "s_clustered": 0.025572034259668752,
+   "loading": 0.0556141639165823,
+   "truncated_mass": 1.646018178738861e-44,
+   "beta_keeps_suspect_days": -4.812845861088648,
+   "beta_own_item": -4.835714891204962,
+   "beta_department": -4.064210950787659,
+   "envelope": {
+    "up": 1.0526204944814237,
+    "down": 0.8451238916199569
+   },
+   "own_weight": 0.964539041553331,
+   "rests_on": "own",
+   "fitted_days_off_reference": 594,
+   "sd_log_price_ratio": 0.06573600775545081,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_205",
+   "dept": "FOODS_1",
+   "shelf_class": "medium",
+   "source": "data",
+   "beta_tilde": -2.9209467321951057,
+   "s": 0.039251789845370914,
+   "s_clustered": 0.03510760467672217,
+   "loading": 0.04375206809806504,
+   "truncated_mass": 1.062559391019451e-20,
+   "beta_keeps_suspect_days": -2.9608294424237536,
+   "beta_own_item": -2.914120128087799,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.0799702647270157,
+    "down": 0.9259514198317027
+   },
+   "own_weight": 0.967894270316494,
+   "rests_on": "own",
+   "fitted_days_off_reference": 1141,
+   "sd_log_price_ratio": 0.09116622526891191,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_177",
+   "dept": "FOODS_1",
+   "shelf_class": "short",
+   "source": "edge_inelastic",
+   "beta_tilde": -2.182135470773078,
+   "s": 0.05795956699936764,
+   "s_clustered": 0.04823609015221812,
+   "loading": 0.04829140815423789,
+   "truncated_mass": 2.6451045977287573e-10,
+   "beta_keeps_suspect_days": -2.1760520344646825,
+   "beta_own_item": -2.1438748106922,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.4271959617400243,
+    "down": 0.8926142598168249
+   },
+   "own_weight": 0.9609475593024608,
+   "rests_on": "own",
+   "fitted_days_off_reference": 859,
+   "sd_log_price_ratio": 0.06961164321055444,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_281",
+   "dept": "FOODS_1",
+   "shelf_class": "non_perishable",
+   "source": "data",
+   "beta_tilde": -2.901463377893468,
+   "s": 0.07619444988173955,
+   "s_clustered": 0.08390354718956154,
+   "loading": 0.08384564698149603,
+   "truncated_mass": 1.538428650494279e-06,
+   "beta_keeps_suspect_days": -2.91830733990822,
+   "beta_own_item": -2.871287119622168,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.161068987569468,
+    "down": 0.8612752650411902
+   },
+   "own_weight": 0.8812413007188085,
+   "rests_on": "own",
+   "fitted_days_off_reference": 215,
+   "sd_log_price_ratio": 0.0375975974230451,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_3_371",
+   "dept": "FOODS_3",
+   "shelf_class": "short",
+   "source": "data",
+   "beta_tilde": -3.1099450295839386,
+   "s": 0.08547814553047078,
+   "s_clustered": 0.07848634994768333,
+   "loading": 0.11644516342902145,
+   "truncated_mass": 1.8341115104984398e-05,
+   "beta_keeps_suspect_days": -3.375806308114373,
+   "beta_own_item": -2.9297628697452547,
+   "beta_department": -4.064210950787659,
+   "envelope": {
+    "up": 1.3068433403568507,
+    "down": 0.8457451843822201
+   },
+   "own_weight": 0.8433826479505075,
+   "rests_on": "own",
+   "fitted_days_off_reference": 419,
+   "sd_log_price_ratio": 0.054911210355096864,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_395",
+   "dept": "FOODS_2",
+   "shelf_class": "medium",
+   "source": "edge_inelastic",
+   "beta_tilde": -1.6292967209480906,
+   "s": 0.08521350582315612,
+   "s_clustered": 0.08658212986129886,
+   "loading": 0.04832351291035745,
+   "truncated_mass": 1.7274390075616716e-05,
+   "beta_keeps_suspect_days": -1.657188844703118,
+   "beta_own_item": -1.5981274438913078,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.4175971168864077,
+    "down": 0.846183980978718
+   },
+   "own_weight": 0.9565696770481918,
+   "rests_on": "own",
+   "fitted_days_off_reference": 1066,
+   "sd_log_price_ratio": 0.08182135463577257,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_159",
+   "dept": "FOODS_2",
+   "shelf_class": "short",
+   "source": "data",
+   "beta_tilde": -2.5057142977596447,
+   "s": 0.059598164887980254,
+   "s_clustered": 0.06056746204529353,
+   "loading": 0.05193451117953018,
+   "truncated_mass": 8.018889901015342e-10,
+   "beta_keeps_suspect_days": -2.6449996549491575,
+   "beta_own_item": -2.5155221982267655,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.12390856823981,
+    "down": 0.8897520921707474
+   },
+   "own_weight": 0.9497718621539072,
+   "rests_on": "own",
+   "fitted_days_off_reference": 1135,
+   "sd_log_price_ratio": 0.08720221065247184,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_3_081",
+   "dept": "FOODS_3",
+   "shelf_class": "short",
+   "source": "edge_elastic",
+   "beta_tilde": -4.319861307505845,
+   "s": 0.03741613172687169,
+   "s_clustered": 0.0391578330352842,
+   "loading": 0.0715983305206614,
+   "truncated_mass": 1.276191075773639e-22,
+   "beta_keeps_suspect_days": -4.313581468828922,
+   "beta_own_item": -4.334527200356976,
+   "beta_department": -4.064210950787659,
+   "envelope": {
+    "up": 1.076091632236384,
+    "down": 0.9292888914318135
+   },
+   "own_weight": 0.9416045937924213,
+   "rests_on": "own",
+   "fitted_days_off_reference": 628,
+   "sd_log_price_ratio": 0.05667158836763981,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_413",
+   "dept": "FOODS_1",
+   "shelf_class": "short",
+   "source": "data",
+   "beta_tilde": -2.4665230881168996,
+   "s": 0.06188085988434096,
+   "s_clustered": 0.06067219969939355,
+   "loading": 0.05818356398474891,
+   "truncated_mass": 3.2609875550165245e-09,
+   "beta_keeps_suspect_days": -2.573219563591297,
+   "beta_own_item": -2.4268579323021133,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.2626417108605639,
+    "down": 0.8857801601798435
+   },
+   "own_weight": 0.9431855496072941,
+   "rests_on": "own",
+   "fitted_days_off_reference": 957,
+   "sd_log_price_ratio": 0.07674547876884842,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_029",
+   "dept": "FOODS_1",
+   "shelf_class": "non_perishable",
+   "source": "edge_inelastic",
+   "beta_tilde": -2.175083167296427,
+   "s": 0.09789611914598045,
+   "s_clustered": 0.10451632864021235,
+   "loading": 0.08069616091004618,
+   "truncated_mass": 0.00018347799978341955,
+   "beta_keeps_suspect_days": -2.17868581559392,
+   "beta_own_item": -2.0586468666618942,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.4318233797597923,
+    "down": 0.8254088880685744
+   },
+   "own_weight": 0.8897715117018205,
+   "rests_on": "own",
+   "fitted_days_off_reference": 261,
+   "sd_log_price_ratio": 0.045654082597154345,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_3_387",
+   "dept": "FOODS_3",
+   "shelf_class": "short",
+   "source": "data",
+   "beta_tilde": -3.044811116557496,
+   "s": 0.03597979309678841,
+   "s_clustered": 0.03783003158725752,
+   "loading": 0.04865291672369661,
+   "truncated_mass": 2.4849348878138476e-24,
+   "beta_keeps_suspect_days": -3.090751216815989,
+   "beta_own_item": -3.016328603612916,
+   "beta_department": -4.064210950787659,
+   "envelope": {
+    "up": 1.3347990384975705,
+    "down": 0.9319087335475581
+   },
+   "own_weight": 0.9730993880278639,
+   "rests_on": "own",
+   "fitted_days_off_reference": 1127,
+   "sd_log_price_ratio": 0.08561664152926551,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_057",
+   "dept": "FOODS_2",
+   "shelf_class": "medium",
+   "source": "data",
+   "beta_tilde": -2.9117287285897655,
+   "s": 0.06074842992692017,
+   "s_clustered": 0.04990138156523358,
+   "loading": 0.06145056453743813,
+   "truncated_mass": 1.6578886651987546e-09,
+   "beta_keeps_suspect_days": -2.926728630085995,
+   "beta_own_item": -2.9565206122070706,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.1264453004781434,
+    "down": 0.7932354108025507
+   },
+   "own_weight": 0.9296085319019812,
+   "rests_on": "own",
+   "fitted_days_off_reference": 620,
+   "sd_log_price_ratio": 0.060477843645495785,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_311",
+   "dept": "FOODS_1",
+   "shelf_class": "medium",
+   "source": "data",
+   "beta_tilde": -3.864031914421008,
+   "s": 0.025346956701508203,
+   "s_clustered": 0.025618777349748396,
+   "loading": 0.03740843942512845,
+   "truncated_mass": 2.5936539825063266e-47,
+   "beta_keeps_suspect_days": -3.8675626462324506,
+   "beta_own_item": -3.881655078628432,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.0509347803690696,
+    "down": 0.8059806442679601
+   },
+   "own_weight": 0.9765591495176902,
+   "rests_on": "own",
+   "fitted_days_off_reference": 1055,
+   "sd_log_price_ratio": 0.08685616508832698,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_3_163",
+   "dept": "FOODS_3",
+   "shelf_class": "short",
+   "source": "data",
+   "beta_tilde": -3.787293547786453,
+   "s": 0.03134253977351514,
+   "s_clustered": 0.029552697756958676,
+   "loading": 0.052610738073581076,
+   "truncated_mass": 1.540035510076532e-31,
+   "beta_keeps_suspect_days": -3.8108334973004228,
+   "beta_own_item": -3.7777428653802807,
+   "beta_department": -4.064210950787659,
+   "envelope": {
+    "up": 1.0731174912921801,
+    "down": 0.9404174768946669
+   },
+   "own_weight": 0.9684299023699975,
+   "rests_on": "own",
+   "fitted_days_off_reference": 1371,
+   "sd_log_price_ratio": 0.0886494082860144,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_423",
+   "dept": "FOODS_2",
+   "shelf_class": "short",
+   "source": "data",
+   "beta_tilde": -2.7499706846899,
+   "s": 0.03850815240183151,
+   "s_clustered": 0.039083618370842885,
+   "loading": 0.036831880565439894,
+   "truncated_mass": 1.9106433605670773e-21,
+   "beta_keeps_suspect_days": -2.755596825139628,
+   "beta_own_item": -2.7611095413879356,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.0783973229094912,
+    "down": 0.8398948930719029
+   },
+   "own_weight": 0.9747091693773485,
+   "rests_on": "own",
+   "fitted_days_off_reference": 1205,
+   "sd_log_price_ratio": 0.08726900724393616,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_103",
+   "dept": "FOODS_2",
+   "shelf_class": "non_perishable",
+   "source": "data",
+   "beta_tilde": -2.91042965720742,
+   "s": 0.039900633827444416,
+   "s_clustered": 0.037766305080233264,
+   "loading": 0.040437676347058214,
+   "truncated_mass": 4.395729058818222e-20,
+   "beta_keeps_suspect_days": -2.912673443621306,
+   "beta_own_item": -2.928909756004177,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.0813445735454479,
+    "down": 0.7935894717292886
+   },
+   "own_weight": 0.9695943549929057,
+   "rests_on": "own",
+   "fitted_days_off_reference": 861,
+   "sd_log_price_ratio": 0.06963250578673794,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_077",
+   "dept": "FOODS_2",
+   "shelf_class": "non_perishable",
+   "source": "data",
+   "beta_tilde": -3.002917044407009,
+   "s": 0.05038478281575878,
+   "s_clustered": 0.049266591506134605,
+   "loading": 0.05257265031802837,
+   "truncated_mass": 3.6444735834417515e-13,
+   "beta_keeps_suspect_days": -3.1383353508277607,
+   "beta_own_item": -3.0399334012309702,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.1037949250655756,
+    "down": 0.7691475655214408
+   },
+   "own_weight": 0.9484445467046376,
+   "rests_on": "own",
+   "fitted_days_off_reference": 774,
+   "sd_log_price_ratio": 0.07576383870111708,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_3_313",
+   "dept": "FOODS_3",
+   "shelf_class": "non_perishable",
+   "source": "data",
+   "beta_tilde": -4.551003094304241,
+   "s": 0.03445785743728876,
+   "s_clustered": 0.033587628033917266,
+   "loading": 0.06933334042920794,
+   "truncated_mass": 2.2176128070332453e-26,
+   "beta_keeps_suspect_days": -4.754537519685424,
+   "beta_own_item": -4.578168408357777,
+   "beta_department": -4.064210950787659,
+   "envelope": {
+    "up": 1.0698702726152454,
+    "down": 0.8930362969592744
+   },
+   "own_weight": 0.9450140885161338,
+   "rests_on": "own",
+   "fitted_days_off_reference": 844,
+   "sd_log_price_ratio": 0.07795617222944926,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_361",
+   "dept": "FOODS_2",
+   "shelf_class": "medium",
+   "source": "data",
+   "beta_tilde": -2.350852428734323,
+   "s": 0.04907246310269048,
+   "s_clustered": 0.045875246068870015,
+   "loading": 0.04026983002915329,
+   "truncated_mass": 8.48849787391338e-14,
+   "beta_keeps_suspect_days": -2.3623812392966306,
+   "beta_own_item": -2.3519099206223983,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.1009594508514626,
+    "down": 0.908298665519986
+   },
+   "own_weight": 0.9699936783870841,
+   "rests_on": "own",
+   "fitted_days_off_reference": 956,
+   "sd_log_price_ratio": 0.08176295288713692,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_3_355",
+   "dept": "FOODS_3",
+   "shelf_class": "medium",
+   "source": "edge_elastic",
+   "beta_tilde": -4.958358288254678,
+   "s": 0.02180120787586694,
+   "s_clustered": 0.019732451013804324,
+   "loading": 0.0479467690168127,
+   "truncated_mass": 2.5488241056427364e-63,
+   "beta_keeps_suspect_days": -4.970520980030491,
+   "beta_own_item": -4.981923928987235,
+   "beta_department": -4.064210950787659,
+   "envelope": {
+    "up": 1.0436564531447265,
+    "down": 0.819668671466306
+   },
+   "own_weight": 0.973806668421275,
+   "rests_on": "own",
+   "fitted_days_off_reference": 930,
+   "sd_log_price_ratio": 0.0839704802719622,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_215",
+   "dept": "FOODS_1",
+   "shelf_class": "short",
+   "source": "data",
+   "beta_tilde": -3.336350249250415,
+   "s": 0.03878389894326378,
+   "s_clustered": 0.03868834853744147,
+   "loading": 0.04923220660277944,
+   "truncated_mass": 3.651441324791082e-21,
+   "beta_keeps_suspect_days": -3.3540169218473257,
+   "beta_own_item": -3.3452186888762476,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.0789803145289454,
+    "down": 0.9268009680385818
+   },
+   "own_weight": 0.9591266001544266,
+   "rests_on": "own",
+   "fitted_days_off_reference": 886,
+   "sd_log_price_ratio": 0.0753227885235686,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_091",
+   "dept": "FOODS_2",
+   "shelf_class": "non_perishable",
+   "source": "edge_inelastic",
+   "beta_tilde": -1.4459991506788186,
+   "s": 0.12830600150771668,
+   "s_clustered": 0.11729500649863786,
+   "loading": 0.06432287535123964,
+   "truncated_mass": 0.0043152657305005684,
+   "beta_keeps_suspect_days": -1.5316273210153561,
+   "beta_own_item": -1.3732302458474361,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.597294391967117,
+    "down": 0.777649194772182
+   },
+   "own_weight": 0.9225858079762578,
+   "rests_on": "own",
+   "fitted_days_off_reference": 822,
+   "sd_log_price_ratio": 0.0674016022155673,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_319",
+   "dept": "FOODS_1",
+   "shelf_class": "medium",
+   "source": "data",
+   "beta_tilde": -3.428514188102604,
+   "s": 0.02895817543738026,
+   "s_clustered": 0.02718286262179241,
+   "loading": 0.037850611627198445,
+   "truncated_mass": 1.1776842193042971e-36,
+   "beta_keeps_suspect_days": -3.4288454631164305,
+   "beta_own_item": -3.435809077938251,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.0583996719369648,
+    "down": 0.9083628537003452
+   },
+   "own_weight": 0.9759131433268811,
+   "rests_on": "own",
+   "fitted_days_off_reference": 1423,
+   "sd_log_price_ratio": 0.09031643291456924,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_387",
+   "dept": "FOODS_1",
+   "shelf_class": "medium",
+   "source": "data",
+   "beta_tilde": -3.3648098050215376,
+   "s": 0.036989272899207275,
+   "s_clustered": 0.03873148111715619,
+   "loading": 0.04743599496062455,
+   "truncated_mass": 4.151182096518791e-23,
+   "beta_keeps_suspect_days": -3.3659728568110854,
+   "beta_own_item": -3.374096922463179,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.0751917038917007,
+    "down": 0.9255604662139497
+   },
+   "own_weight": 0.9621781494339288,
+   "rests_on": "own",
+   "fitted_days_off_reference": 693,
+   "sd_log_price_ratio": 0.06636804175026995,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_373",
+   "dept": "FOODS_2",
+   "shelf_class": "non_perishable",
+   "source": "edge_inelastic",
+   "beta_tilde": -2.672439064638038,
+   "s": 0.059435878460818437,
+   "s_clustered": 0.049129382010987474,
+   "loading": 0.05511837771478434,
+   "truncated_mass": 7.213621546322651e-10,
+   "beta_keeps_suspect_days": -2.666635944006859,
+   "beta_own_item": -2.693596834576704,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.12355113068219,
+    "down": 0.8642615522016855
+   },
+   "own_weight": 0.9431954997048589,
+   "rests_on": "own",
+   "fitted_days_off_reference": 425,
+   "sd_log_price_ratio": 0.05355217754377563,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_433",
+   "dept": "FOODS_1",
+   "shelf_class": "non_perishable",
+   "source": "edge_inelastic",
+   "beta_tilde": -2.8496972790931117,
+   "s": 0.04209272234794473,
+   "s_clustered": 0.03765214359369427,
+   "loading": 0.04574327322160426,
+   "truncated_mass": 3.3206404995105955e-18,
+   "beta_keeps_suspect_days": -2.842028542474412,
+   "beta_own_item": -2.8396158949340022,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.0928651807002145,
+    "down": 0.9208098395118824
+   },
+   "own_weight": 0.9648641651273516,
+   "rests_on": "own",
+   "fitted_days_off_reference": 744,
+   "sd_log_price_ratio": 0.07470363640457037,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_3_215",
+   "dept": "FOODS_3",
+   "shelf_class": "non_perishable",
+   "source": "data",
+   "beta_tilde": -3.535691386687585,
+   "s": 0.04830775768529309,
+   "s_clustered": 0.04226917649439711,
+   "loading": 0.07551702291067125,
+   "truncated_mass": 3.438338634837211e-14,
+   "beta_keeps_suspect_days": -3.710992702536588,
+   "beta_own_item": -3.4977625291733494,
+   "beta_department": -4.064210950787659,
+   "envelope": {
+    "up": 1.1494812488697488,
+    "down": 0.9096610648462699
+   },
+   "own_weight": 0.9348293533260941,
+   "rests_on": "own",
+   "fitted_days_off_reference": 677,
+   "sd_log_price_ratio": 0.0739817295951527,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_153",
+   "dept": "FOODS_2",
+   "shelf_class": "medium",
+   "source": "data",
+   "beta_tilde": -2.8814366241874203,
+   "s": 0.10241283539846929,
+   "s_clustered": 0.0738041948026401,
+   "loading": 0.10178108467988525,
+   "truncated_mass": 0.0003492070131958808,
+   "beta_keeps_suspect_days": -2.8850551325979623,
+   "beta_own_item": -3.0179096271503676,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.2222936777672866,
+    "down": 0.801574573870711
+   },
+   "own_weight": 0.8053763594275274,
+   "rests_on": "own",
+   "fitted_days_off_reference": 70,
+   "sd_log_price_ratio": 0.02576563955439833,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_3_335",
+   "dept": "FOODS_3",
+   "shelf_class": "short",
+   "source": "edge_elastic",
+   "beta_tilde": -4.295148759775067,
+   "s": 0.033561587091870064,
+   "s_clustered": 0.03189123190827227,
+   "loading": 0.06355352920388903,
+   "truncated_mass": 1.0167176459845838e-27,
+   "beta_keeps_suspect_days": -4.349732235441573,
+   "beta_own_item": -4.305442461840121,
+   "beta_department": -4.064210950787659,
+   "envelope": {
+    "up": 1.067992492159472,
+    "down": 0.9363361702833775
+   },
+   "own_weight": 0.9535017001514497,
+   "rests_on": "own",
+   "fitted_days_off_reference": 661,
+   "sd_log_price_ratio": 0.06495642503988838,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_307",
+   "dept": "FOODS_1",
+   "shelf_class": "medium",
+   "source": "data",
+   "beta_tilde": -3.44165207190021,
+   "s": 0.03313996967773072,
+   "s_clustered": 0.03227248363849225,
+   "loading": 0.04350444590716986,
+   "truncated_mass": 2.1866800136432206e-28,
+   "beta_keeps_suspect_days": -3.4430116176088763,
+   "beta_own_item": -3.451912676768772,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.0671102996220423,
+    "down": 0.9048953429326493
+   },
+   "own_weight": 0.9682265858473299,
+   "rests_on": "own",
+   "fitted_days_off_reference": 734,
+   "sd_log_price_ratio": 0.06320289155762034,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_093",
+   "dept": "FOODS_1",
+   "shelf_class": "non_perishable",
+   "source": "data",
+   "beta_tilde": -3.863020812709382,
+   "s": 0.07933623648251721,
+   "s_clustered": 0.07471401372713159,
+   "loading": 0.11544660559507385,
+   "truncated_mass": 3.914913310783701e-06,
+   "beta_keeps_suspect_days": -3.8963339960209007,
+   "beta_own_item": -4.080951402121012,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.1682407952862568,
+    "down": 0.8061916005243375
+   },
+   "own_weight": 0.7732127640032658,
+   "rests_on": "own",
+   "fitted_days_off_reference": 178,
+   "sd_log_price_ratio": 0.03744746452519054,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_349",
+   "dept": "FOODS_1",
+   "shelf_class": "non_perishable",
+   "source": "data",
+   "beta_tilde": -2.894567066675866,
+   "s": 0.04591002923011147,
+   "s_clustered": 0.03898059354096897,
+   "loading": 0.050697269549739764,
+   "truncated_mass": 1.5046821231865382e-15,
+   "beta_keeps_suspect_days": -2.974577575840306,
+   "beta_own_item": -2.884152981451963,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.094156402079434,
+    "down": 0.9139461215046671
+   },
+   "own_weight": 0.9568964352928216,
+   "rests_on": "own",
+   "fitted_days_off_reference": 1204,
+   "sd_log_price_ratio": 0.08768700181095343,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_231",
+   "dept": "FOODS_2",
+   "shelf_class": "non_perishable",
+   "source": "edge_inelastic",
+   "beta_tilde": -1.629413987330998,
+   "s": 0.10338331820308433,
+   "s_clustered": 0.1012307578707031,
+   "loading": 0.05832077892309764,
+   "truncated_mass": 0.00039680876490025605,
+   "beta_keeps_suspect_days": -1.6522316366121712,
+   "beta_own_item": -1.5826887105653624,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.417495094633248,
+    "down": 0.8165792556989331
+   },
+   "own_weight": 0.9361331812167211,
+   "rests_on": "own",
+   "fitted_days_off_reference": 598,
+   "sd_log_price_ratio": 0.06765974453944658,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_409",
+   "dept": "FOODS_2",
+   "shelf_class": "non_perishable",
+   "source": "data",
+   "beta_tilde": -3.116921869006549,
+   "s": 0.04504853197242593,
+   "s_clustered": 0.04631749818955399,
+   "loading": 0.048886650677064915,
+   "truncated_mass": 4.3248348764852475e-16,
+   "beta_keeps_suspect_days": -3.1236153336456134,
+   "beta_own_item": -3.153964293074854,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.0923104400332966,
+    "down": 0.7410151525243889
+   },
+   "own_weight": 0.9555813748037427,
+   "rests_on": "own",
+   "fitted_days_off_reference": 769,
+   "sd_log_price_ratio": 0.06451017736626381,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_269",
+   "dept": "FOODS_1",
+   "shelf_class": "non_perishable",
+   "source": "edge_inelastic",
+   "beta_tilde": -2.487150309163553,
+   "s": 0.06224281663766152,
+   "s_clustered": 0.06596580395206746,
+   "loading": 0.05887441800028319,
+   "truncated_mass": 4.01739218092197e-09,
+   "beta_keeps_suspect_days": -2.5651575137705858,
+   "beta_own_item": -2.447577706113457,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.252169971546423,
+    "down": 0.8851519793755576
+   },
+   "own_weight": 0.9415582708831138,
+   "rests_on": "own",
+   "fitted_days_off_reference": 906,
+   "sd_log_price_ratio": 0.0801459022861992,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_3_045",
+   "dept": "FOODS_3",
+   "shelf_class": "medium",
+   "source": "data",
+   "beta_tilde": -3.5593383563732757,
+   "s": 0.0373953850585494,
+   "s_clustered": 0.030829405671947828,
+   "loading": 0.059026347494993595,
+   "truncated_mass": 1.2094636194262012e-22,
+   "beta_keeps_suspect_days": -3.6899666070369017,
+   "beta_own_item": -3.5378294670932275,
+   "beta_department": -4.064210950787659,
+   "envelope": {
+    "up": 1.1418445070023673,
+    "down": 0.9293266803109977
+   },
+   "own_weight": 0.9603345705861843,
+   "rests_on": "own",
+   "fitted_days_off_reference": 1238,
+   "sd_log_price_ratio": 0.08507932837904293,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_323",
+   "dept": "FOODS_2",
+   "shelf_class": "short",
+   "source": "data",
+   "beta_tilde": -2.50759635605899,
+   "s": 0.05942703567348358,
+   "s_clustered": 0.061642260637637225,
+   "loading": 0.05171943679458089,
+   "truncated_mass": 7.171968076454159e-10,
+   "beta_keeps_suspect_days": -2.5189647436787364,
+   "beta_own_item": -2.5173941549219423,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.123531657616474,
+    "down": 0.8900505768760077
+   },
+   "own_weight": 0.9499837297032664,
+   "rests_on": "own",
+   "fitted_days_off_reference": 588,
+   "sd_log_price_ratio": 0.06459062006981715,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_3_153",
+   "dept": "FOODS_3",
+   "shelf_class": "medium",
+   "source": "edge_elastic",
+   "beta_tilde": -4.666501134016129,
+   "s": 0.02300207596139564,
+   "s_clustered": 0.025392728945775735,
+   "loading": 0.04759761576385684,
+   "truncated_mass": 4.568567034751843e-57,
+   "beta_keeps_suspect_days": -4.663125225675363,
+   "beta_own_item": -4.681895154269804,
+   "beta_department": -4.064210950787659,
+   "envelope": {
+    "up": 1.0461158020004282,
+    "down": 0.8709332397161295
+   },
+   "own_weight": 0.9741723342729754,
+   "rests_on": "own",
+   "fitted_days_off_reference": 1377,
+   "sd_log_price_ratio": 0.08710505985003222,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_419",
+   "dept": "FOODS_1",
+   "shelf_class": "non_perishable",
+   "source": "data",
+   "beta_tilde": -4.379439621167624,
+   "s": 0.062046949781696455,
+   "s_clustered": 0.06169424488687426,
+   "loading": 0.10255058001829252,
+   "truncated_mass": 3.5901595537368436e-09,
+   "beta_keeps_suspect_days": -4.391690495996392,
+   "beta_own_item": -4.659443086026313,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.1293158665784242,
+    "down": 0.7111263543408952
+   },
+   "own_weight": 0.8212134082165741,
+   "rests_on": "own",
+   "fitted_days_off_reference": 112,
+   "sd_log_price_ratio": 0.03182430002222509,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_381",
+   "dept": "FOODS_2",
+   "shelf_class": "non_perishable",
+   "source": "edge_inelastic",
+   "beta_tilde": -1.7239910312733404,
+   "s": 0.15637380006597615,
+   "s_clustered": 0.15099551509198,
+   "loading": 0.09315841478112344,
+   "truncated_mass": 0.019188388075232307,
+   "beta_keeps_suspect_days": -1.989765047356579,
+   "beta_own_item": -1.6086264794790268,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.3586514788105515,
+    "down": 0.7360239293122197
+   },
+   "own_weight": 0.8372939606294213,
+   "rests_on": "own",
+   "fitted_days_off_reference": 440,
+   "sd_log_price_ratio": 0.0539576536190616,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_075",
+   "dept": "FOODS_2",
+   "shelf_class": "short",
+   "source": "edge_inelastic",
+   "beta_tilde": -1.5048015134493864,
+   "s": 0.09852374765368288,
+   "s_clustered": 0.1046874469817081,
+   "loading": 0.05150385358324446,
+   "truncated_mass": 0.0002016726784920723,
+   "beta_keeps_suspect_days": -1.60621615778312,
+   "beta_own_item": -1.462536330194986,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.5348777320632174,
+    "down": 0.8243941340559378
+   },
+   "own_weight": 0.9504917148426388,
+   "rests_on": "own",
+   "fitted_days_off_reference": 1018,
+   "sd_log_price_ratio": 0.08616900526099067,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_3_137",
+   "dept": "FOODS_3",
+   "shelf_class": "non_perishable",
+   "source": "data",
+   "beta_tilde": -4.151656730985361,
+   "s": 0.03836818383698532,
+   "s_clustered": 0.04322463170887001,
+   "loading": 0.07042269289923309,
+   "truncated_mass": 1.3680130222229377e-21,
+   "beta_keeps_suspect_days": -4.455658387776046,
+   "beta_own_item": -4.155768236565983,
+   "beta_department": -4.064210950787659,
+   "envelope": {
+    "up": 1.0781015177044895,
+    "down": 0.9275564346938455
+   },
+   "own_weight": 0.943274341705907,
+   "rests_on": "own",
+   "fitted_days_off_reference": 1018,
+   "sd_log_price_ratio": 0.08276537843670503,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_097",
+   "dept": "FOODS_1",
+   "shelf_class": "short",
+   "source": "data",
+   "beta_tilde": -3.832379122802845,
+   "s": 0.03345619909526997,
+   "s_clustered": 0.036003605339547794,
+   "loading": 0.048810329200309255,
+   "truncated_mass": 6.961818785825872e-28,
+   "beta_keeps_suspect_days": -3.942177020972605,
+   "beta_own_item": -3.8617225541681783,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.0677719099073435,
+    "down": 0.8126374849832985
+   },
+   "own_weight": 0.9598669010907901,
+   "rests_on": "own",
+   "fitted_days_off_reference": 968,
+   "sd_log_price_ratio": 0.08180577614077712,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_003",
+   "dept": "FOODS_2",
+   "shelf_class": "medium",
+   "source": "data",
+   "beta_tilde": -2.830058257323583,
+   "s": 0.06723086634058648,
+   "s_clustered": 0.05478353234888491,
+   "loading": 0.06594000713409902,
+   "truncated_mass": 5.1236881407526466e-08,
+   "beta_keeps_suspect_days": -2.823210949738993,
+   "beta_own_item": -2.8751795394513757,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 1.1408487444018387,
+    "down": 0.8161267804970159
+   },
+   "own_weight": 0.9185995399477092,
+   "rests_on": "own",
+   "fitted_days_off_reference": 472,
+   "sd_log_price_ratio": 0.05816918643911035,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_1_395",
+   "dept": "FOODS_1",
+   "shelf_class": "short",
+   "source": "data",
+   "beta_tilde": -2.8440118055308394,
+   "s": 0.0633178353372936,
+   "s_clustered": 0.05966469564901475,
+   "loading": 0.06845595500641088,
+   "truncated_mass": 7.312511878428143e-09,
+   "beta_keeps_suspect_days": -3.0800538576434753,
+   "beta_own_item": -2.819832391499927,
+   "beta_department": -3.1143349318570035,
+   "envelope": {
+    "up": 1.1321324262527717,
+    "down": 0.8832888951956664
+   },
+   "own_weight": 0.921018858069712,
+   "rests_on": "own",
+   "fitted_days_off_reference": 1071,
+   "sd_log_price_ratio": 0.08603735261898682,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  },
+  {
+   "item": "FOODS_2_093",
+   "dept": "FOODS_2",
+   "shelf_class": "non_perishable",
+   "source": "edge_inelastic",
+   "beta_tilde": -0.8278084829649105,
+   "s": 0.23710153877677717,
+   "s_clustered": 0.2274049904484623,
+   "loading": 0.0680383794951747,
+   "truncated_mass": 0.12246646555549026,
+   "beta_keeps_suspect_days": -0.8856416663064464,
+   "beta_own_item": -0.6862297269118238,
+   "beta_department": -2.3096863341684912,
+   "envelope": {
+    "up": 2.79012160626336,
+    "down": 0.6283116259010638
+   },
+   "own_weight": 0.9134026631271001,
+   "rests_on": "own",
+   "fitted_days_off_reference": 1129,
+   "sd_log_price_ratio": 0.08016064705622278,
+   "days_set_aside_by_price": 0,
+   "days_with_a_lift_above_8": 0
+  }
+ ],
+ "envelope": {
+  "elasticity": {
+   "drawn_skus": 30,
+   "up": {
+    "median": 1.1023762763017115,
+    "p80": 1.1517895076050264,
+    "max": 1.3347990384975705
+   },
+   "down": {
+    "median": 0.8877639048324478,
+    "p80": 0.8050974969035929,
+    "max": 0.7111263543408952
+   }
+  },
+  "level": {
+   "up": {
+    "median": 1.1342406970533012,
+    "p80": 1.2309414196838249,
+    "max": 2.3523426725532137
+   },
+   "down": {
+    "median": 0.8816470812570458,
+    "p80": 0.8123863443126776,
+    "max": 0.4251081322750516
+   }
+  }
+ },
+ "departments": [
+  {
+   "dept": "FOODS_1",
+   "items": 18,
+   "beta_d": -3.1143349318570035,
+   "s_d": 0.0501189416765586,
+   "omega": 0.6392573918537663,
+   "reference_effect": {
+    "primary": {
+     "rho": 0.0,
+     "se": 10.0,
+     "beta_d": -3.1143349318570035
+    },
+    "keeps_suspect_days": {
+     "rho": 0.0,
+     "se": 10.0,
+     "beta_d": -3.1547651056553967
+    },
+    "unpooled": {
+     "rho": 0.0,
+     "se": 10.0,
+     "beta_d": null
+    }
+   },
+   "m_lo": 70,
+   "m_hi": 100,
+   "allowed_multipliers": [
+    0.7,
+    0.8,
+    0.9,
+    1.0
+   ],
+   "items_at_or_beyond": {
+    "m_lo": 18,
+    "m_hi": 18
+   },
+   "share_off_reference": {
+    "lasting": 0.0,
+    "other": 0.0848179151463118
+   }
+  },
+  {
+   "dept": "FOODS_2",
+   "items": 20,
+   "beta_d": -2.3096863341684912,
+   "s_d": 0.06675274081686429,
+   "omega": 0.6654331315890596,
+   "reference_effect": {
+    "primary": {
+     "rho": 0.0,
+     "se": 10.0,
+     "beta_d": -2.3096863341684912
+    },
+    "keeps_suspect_days": {
+     "rho": 0.0,
+     "se": 10.0,
+     "beta_d": -2.3615243205807808
+    },
+    "unpooled": {
+     "rho": 0.0,
+     "se": 10.0,
+     "beta_d": null
+    }
+   },
+   "m_lo": 70,
+   "m_hi": 100,
+   "allowed_multipliers": [
+    0.7,
+    0.8,
+    0.9,
+    1.0
+   ],
+   "items_at_or_beyond": {
+    "m_lo": 20,
+    "m_hi": 20
+   },
+   "share_off_reference": {
+    "lasting": 0.0,
+    "other": 0.08452457608928955
+   }
+  },
+  {
+   "dept": "FOODS_3",
+   "items": 12,
+   "beta_d": -4.064210950787659,
+   "s_d": 0.04865941855069407,
+   "omega": 0.6671497355193247,
+   "reference_effect": {
+    "primary": {
+     "rho": 0.0,
+     "se": 10.0,
+     "beta_d": -4.064210950787659
+    },
+    "keeps_suspect_days": {
+     "rho": 0.0,
+     "se": 10.0,
+     "beta_d": -4.165139584466511
+    },
+    "unpooled": {
+     "rho": 0.0,
+     "se": 10.0,
+     "beta_d": null
+    }
+   },
+   "m_lo": 70,
+   "m_hi": 100,
+   "allowed_multipliers": [
+    0.7,
+    0.8,
+    0.9,
+    1.0
+   ],
+   "items_at_or_beyond": {
+    "m_lo": 12,
+    "m_hi": 12
+   },
+   "share_off_reference": {
+    "lasting": 0.0,
+    "other": 0.09918974028761537
+   }
+  }
+ ],
+ "level_correlation": {
+  "by_store_and_department": [
+   {
+    "dept": "FOODS_1",
+    "store": "SIM_CA_1",
+    "mean_pairwise": [
+     0.0042424746737789246,
+     0.005502162060155065,
+     0.006389246715757951,
+     0.006140376269289644,
+     0.004973779364585403,
+     0.0037180369412617618,
+     0.0026248743664144965
+    ]
+   },
+   {
+    "dept": "FOODS_1",
+    "store": "SIM_CA_3",
+    "mean_pairwise": [
+     0.004063377311312431,
+     0.005306236502808708,
+     0.006231751214171352,
+     0.006026246064193319,
+     0.004870296328008512,
+     0.0036239492652201054,
+     0.0025504377735845536
+    ]
+   },
+   {
+    "dept": "FOODS_1",
+    "store": "SIM_TX_1",
+    "mean_pairwise": [
+     0.0036258388244303583,
+     0.00470176780105606,
+     0.00549443685559914,
+     0.005323015143660031,
+     0.004334428286907153,
+     0.0032536642096379974,
+     0.0023122898433954693
+    ]
+   },
+   {
+    "dept": "FOODS_1",
+    "store": "SIM_TX_2",
+    "mean_pairwise": [
+     0.004257159793150199,
+     0.005627931196780971,
+     0.006671151099632785,
+     0.006471143623950514,
+     0.005226004051962068,
+     0.003885465227829002,
+     0.0027355378598914793
+    ]
+   },
+   {
+    "dept": "FOODS_1",
+    "store": "SIM_WI_1",
+    "mean_pairwise": [
+     0.0033456659655222735,
+     0.004266574186132813,
+     0.0048778942120253155,
+     0.0046328174059347745,
+     0.0037287573608984852,
+     0.0027802143026137917,
+     0.001960948787674831
+    ]
+   },
+   {
+    "dept": "FOODS_1",
+    "store": "SIM_WI_2",
+    "mean_pairwise": [
+     0.0034710555670963918,
+     0.004503302193549049,
+     0.005238865643857547,
+     0.0050463297153462575,
+     0.00410462893092873,
+     0.003087706981304589,
+     0.0021981921266680192
+    ]
+   },
+   {
+    "dept": "FOODS_2",
+    "store": "SIM_CA_1",
+    "mean_pairwise": [
+     0.00283740888659088,
+     0.0035928357244999895,
+     0.004135831262935381,
+     0.004058934881951633,
+     0.003438015357475409,
+     0.0027016979486057724,
+     0.0020082894875956357
+    ]
+   },
+   {
+    "dept": "FOODS_2",
+    "store": "SIM_CA_3",
+    "mean_pairwise": [
+     0.0033820803792213266,
+     0.004297770668817747,
+     0.004921526973965596,
+     0.0047328017974640705,
+     0.0038969076187387063,
+     0.0029816107438580142,
+     0.002160212569855281
+    ]
+   },
+   {
+    "dept": "FOODS_2",
+    "store": "SIM_TX_1",
+    "mean_pairwise": [
+     0.0031697939138684555,
+     0.0040473733017262845,
+     0.004663051280890656,
+     0.004520922202557362,
+     0.0037535110052587676,
+     0.0028921116130699396,
+     0.002110600014081302
+    ]
+   },
+   {
+    "dept": "FOODS_2",
+    "store": "SIM_TX_2",
+    "mean_pairwise": [
+     0.0028383927650212004,
+     0.0036451920682923434,
+     0.0042791873915971,
+     0.00425797645236013,
+     0.0036064533757477727,
+     0.002811899841244497,
+     0.0020691756912436733
+    ]
+   },
+   {
+    "dept": "FOODS_2",
+    "store": "SIM_WI_1",
+    "mean_pairwise": [
+     0.003217541614846048,
+     0.0041930970513364115,
+     0.004912542680777321,
+     0.004764592078046504,
+     0.0038925332478517904,
+     0.0029387959539823893,
+     0.00210290110329777
+    ]
+   },
+   {
+    "dept": "FOODS_2",
+    "store": "SIM_WI_2",
+    "mean_pairwise": [
+     0.002524276055845959,
+     0.00319462022860579,
+     0.003694298103644029,
+     0.0036451008249917182,
+     0.0030940701111805105,
+     0.0024338456360921174,
+     0.0018133566215142948
+    ]
+   },
+   {
+    "dept": "FOODS_3",
+    "store": "SIM_CA_1",
+    "mean_pairwise": [
+     0.0058615565848448145,
+     0.0076560307905660496,
+     0.008971801428763004,
+     0.008765909348441724,
+     0.007293547843243929,
+     0.0056198051656137175,
+     0.004096901021738693
+    ]
+   },
+   {
+    "dept": "FOODS_3",
+    "store": "SIM_CA_3",
+    "mean_pairwise": [
+     0.004342136332832129,
+     0.0054134725878543155,
+     0.006128666900631936,
+     0.005938345559947,
+     0.0050001067861464585,
+     0.003930647528831042,
+     0.002936157158042589
+    ]
+   },
+   {
+    "dept": "FOODS_3",
+    "store": "SIM_TX_1",
+    "mean_pairwise": [
+     0.004199568261826581,
+     0.005223415001781267,
+     0.005952162555275319,
+     0.005869237208501342,
+     0.005043298407247985,
+     0.004013796062678272,
+     0.0030037569187308932
+    ]
+   },
+   {
+    "dept": "FOODS_3",
+    "store": "SIM_TX_2",
+    "mean_pairwise": [
+     0.005642390944708329,
+     0.007323130561615036,
+     0.008649842044737474,
+     0.008620992338838769,
+     0.007267606567405959,
+     0.005601534358128837,
+     0.004050881026367021
+    ]
+   },
+   {
+    "dept": "FOODS_3",
+    "store": "SIM_WI_1",
+    "mean_pairwise": [
+     0.006043465240285913,
+     0.007852566287726653,
+     0.009243272963974217,
+     0.00918355346207924,
+     0.007768472487542395,
+     0.00604226623787416,
+     0.0044200549340720485
+    ]
+   },
+   {
+    "dept": "FOODS_3",
+    "store": "SIM_WI_2",
+    "mean_pairwise": [
+     0.005460234985460073,
+     0.006900342294581555,
+     0.007905094857831297,
+     0.0077046550065418004,
+     0.006482118525457816,
+     0.005060395409867129,
+     0.0037308207822370158
+    ]
+   }
+  ],
+  "largest": 0.009243272963974217
+ },
+ "deep_discounts": {
+  "0.50 to 0.70": {
+   "items": 50,
+   "median_lift": 2.794214142320029,
+   "largest": {
+    "item": "FOODS_3_355",
+    "lift": 6.145732152725746,
+    "days": 433,
+    "units_expected": 1326.1235272652298
+   }
+  },
+  "below 0.50": {
+   "items": 0,
+   "median_lift": null,
+   "largest": null,
+   "says": "the data hold no comparison"
+  }
+ },
+ "perishables_without_a_markdown": {
+  "skus": 0,
+  "perishable_skus": 30
+ },
+ "dispersion_floor": {
+  "train_and_dev": {
+   "item_stores": 300,
+   "floored": 0
+  },
+  "test": {
+   "item_stores": 150,
+   "floored": 0
+  },
+  "holdout": {
+   "item_stores": 0,
+   "days": 0,
+   "score_at_k_min": null,
+   "score_at_k_hat": null
+  }
+ },
+ "questions_for_hari": {
+  "sources": false,
+  "dispersion": false,
+  "markdowns": false
+ },
+ "jobs": 4,
+ "seconds": {
+  "reading": 3.3855382916517556,
+  "candidates": 22.670797375030816,
+  "refits": 3.9308277503587306,
+  "total": 30.318041083868593,
+  "cpu": 92.61531500000001
+ },
+ "memory_bytes": {
+  "main_process": 451739648,
+  "largest_worker": 558727168
+ }
+}
