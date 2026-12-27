@@ -1,0 +1,24 @@
+{
+ "metrics": {
+  "item_stores": 30490,
+  "days": 1941,
+  "stockouts": 18438
+ },
+ "data_origin": "simulated",
+ "set": "full-size",
+ "seed": 20261229,
+ "folder": "/private/tmp/claude-501/s/266707906230/scratchpad/t24a/full-size",
+ "config_sha256": "d65acd86bd163db9e96ca3a1c35aa22f73a4bd01512836859cc3994b9f653684",
+ "files": {
+  "calendar.csv": "9b57ff94a8ccfd3a5065f25433ef629836a2c7be1153a5b5d3eabbb7c5a2df8a",
+  "sales_train_evaluation.csv": "e6aee6e6b7615a0471bfd02039609f11806fb7843bd36d7d23db9db2e69cdbdb",
+  "sell_prices.csv": "acb771c1920d34ff64616cf19c153dbbbb02fa8f22aef4cb2b7a541f03b32c8d",
+  "SIMULATED.json": "7de0d44567cd4c43d59e74f22c6315e1cb74a47f3fb05a333a6eb14047e80a12"
+ },
+ "bytes": {
+  "SIMULATED.json": 8255526,
+  "calendar.csv": 103629,
+  "sales_train_evaluation.csv": 123069449,
+  "sell_prices.csv": 218928480
+ }
+}
