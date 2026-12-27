@@ -14,6 +14,8 @@ The fit maximises a penalised log-likelihood by Newton's method with exact deriv
 omega is the fixed point of the restricted likelihood under Laplace's approximation: n omega^2 equals the sum of
 squared item effects, each with its variance added. The covariance is the inverse of the penalised information
 at the maximum, omega taken as known. It is what env_spec 5.2 step 1 calls the model's own covariance.
+
+"gap n" is a section of docs/review_responses/T2.4a-gaps.md; its rulings are ledger events 2812 to 2815 (D-0302).
 """
 from __future__ import annotations
 
@@ -32,7 +34,10 @@ LOG_LIFT_CAP = math.log(8)      # P25
 CORNER = 0.02                   # half-width, on the log scale, over which the cap's corner is rounded off (gap 20)
 WIDE = 1 / 10**2                # the precision of the wide prior (gap 12)
 OMEGA_MIN, OMEGA_MAX = 0.01, 10.0
-MAX_ITERATIONS = 500
+MAX_ITERATIONS = 200            # from each starting point
+STARTS = ((0.0, 0.0, 1.0), (-2.0, 0.0, 0.3), (-4.0, 1.0, 3.0), (-1.0, -1.0, 0.1))  # elasticity, ln k, omega
+CONVERGED = (0.01, 0.001)       # text N2: half the squared Newton decrement, in nats; omega's last relative change
+TIGHT = (5e-10, 1e-5)           # the same two where the steps stop, so that no digit we report hangs on the stopping rule
 
 
 @dataclass(frozen=True)
@@ -134,11 +139,14 @@ class Problem:
         self.states = [np.flatnonzero(data.state == s) for s in range(len(data.x))]
         used = sum(np.abs(x).T @ mask[j].any(axis=0) for x, j in zip(data.x, self.states, strict=True)) > 0
         self.n_parameters = (n * (3 + zero_inflated) + int(used.sum()) + self.n_items * (elasticity is None)
-                             + 2 * self.pooled)  # the pooled fit also has the department's mean and spread
+                             + self.pooled)  # coefficients only: the spread omega is none (text 10b)
 
-    def start(self) -> np.ndarray:
+    def start(self, elasticity: float, log_k: float) -> np.ndarray:
         theta, n = np.zeros(self.size), self.mask.sum(axis=1)
         theta[self.at["level"]] = np.log((self.y.sum(axis=1) + 0.5) / (n + 1))
+        theta[self.at["log_k"]] = log_k
+        for name in ("elasticity", "department"):
+            theta[self.at.get(name, [])] = elasticity
         if self.zero_inflated:
             theta[self.at["logit_pi"]] = -2.0
         return theta
@@ -171,16 +179,15 @@ class Problem:
         ll = log_probability(self.y, self.linear(theta)[0], theta[self.at["log_k"]], pi)
         return float(ll[self.mask].sum() - 0.5 * theta @ self.precision(omega) @ theta)
 
-    def derivatives(self, theta, omega: float):
-        """(value, gradient, Hessian, bend) of the penalised log-likelihood. bend is the part of the Hessian's diagonal
-        that comes from the cap's rounded corner; it is a feature of the rounding, not information in the data."""
+    def by_day(self, theta):
+        """(log-likelihood, g, h, slope of the capped price response). g and h hold each item-store day's first and
+        second derivatives in eta (e), ln k (k) and logit pi (z), 0 outside the mask."""
         y, at, mask = self.y, self.at, self.mask
         eta, slope = self.linear(theta)
         k = np.exp(theta[at["log_k"]])[:, None]
         mu = np.exp(eta)
         s, log1 = k + mu, np.log1p(mu / k)
         ll = _by_count(gammaln, k, y) - gammaln(y + 1) - (y + k) * log1 + y * (eta - np.log(k))
-        # First and second derivatives in eta (e) and ln k (k) of one day's log-probability
         d_k = _by_count(psi, k, y) - log1 + (mu - y) / s
         d_kk = _by_count(lambda v: polygamma(1, v), k, y) + mu / (k * s) - (mu - y) / s**2
         g = {"e": k * (y - mu) / s, "k": k * d_k}
@@ -200,10 +207,13 @@ class Problem:
         for terms in (g, h):
             for v in terms:
                 terms[v] = terms[v] * mask
-        return self._assemble(theta, omega, float(ll[mask].sum()), g, h, slope)
+        return float(ll[mask].sum()), g, h, slope
 
-    def _assemble(self, theta, omega, ll, g, h, slope):
-        """Chain rule from (eta, ln k, logit pi) to the parameters."""
+    def derivatives(self, theta, omega: float):
+        """(value, gradient, Hessian, bend) of the penalised log-likelihood, by the chain rule from by_day's terms.
+        bend is the part of the Hessian's diagonal that comes from the cap's rounded corner; it is a feature of the
+        rounding, not information in the data."""
+        ll, g, h, slope = self.by_day(theta)
         d, at, q, bend = self.d, self.at, self.d.q * slope, np.zeros(self.size)
         own = {"e": [(at["level"], 1.0), (at["trend"], d.years)], "k": [(at["log_k"], 1.0)]}
         if self.zero_inflated:
@@ -250,39 +260,55 @@ class Fit:
     n_parameters: int
     n_days: int              # item-store days fitted
     log_likelihood: float
+    half_decrement: float    # these four say how the fit converged (text N2)
+    spread_moved: float
     iterations: int
+    start: int               # which of STARTS it came from
 
     def se(self, name: str) -> np.ndarray:
         return np.sqrt(np.diag(self.cov)[self.at[name]])
 
 
 def fit(data: Department, mask, zero_inflated: bool, pooled: bool = True, elasticity=None) -> Fit:
-    """Raises RuntimeError when Newton's method does not converge: no candidate is dropped quietly (gap 17)."""
+    """Newton's method from the first of STARTS, and from the next while it does not converge (text N2). Raises
+    RuntimeError when none does: the run then stops, and no candidate is dropped (gap 17)."""
     p = Problem(data, mask, zero_inflated, pooled, elasticity)
-    theta, omega, moved = p.start(), 1.0, math.inf if p.pooled else 0.0
-    with np.errstate(over="ignore", invalid="ignore"):  # a step tried too far gives inf or nan and is halved
+    for number in range(len(STARTS)):
+        if f := _newton(p, number):
+            return f
+    raise RuntimeError(f"no convergence from any of {len(STARTS)} starting points, {MAX_ITERATIONS} iterations each")
+
+
+def _newton(p: Problem, number: int) -> Fit | None:
+    elasticity, log_k, omega = STARTS[number]
+    theta, moved, last = p.start(elasticity, log_k), math.inf if p.pooled else 0.0, None
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):  # a step tried too far is halved below
         for iteration in range(MAX_ITERATIONS):
             value, grad, hess, bend = p.derivatives(theta, omega)
+            if not (math.isfinite(value) and np.isfinite(hess).all()):
+                return None
             factor, ridged = _factor(-hess)
             step = cho_solve(factor, grad)
+            half = 0.5 * float(grad @ step)
             if bend.any():  # from here on the factor is the information's, for the covariance and the spread
                 factor, again = _factor(np.diag(bend) - hess)
                 ridged = ridged or again
-            gain = float(grad @ step)
-            if gain < 1e-9 and moved < 1e-5 and not ridged:
-                cov = cho_solve(factor, np.eye(p.size))
-                pi = theta[p.at["logit_pi"]] if zero_inflated else None
-                ll = log_probability(p.y, p.linear(theta)[0], theta[p.at["log_k"]], pi)[mask].sum()
-                return Fit(theta, cov, omega if p.pooled else None, p.at, p.elasticities(theta).copy(), p.n_parameters,
-                           int(mask.sum()), float(ll), iteration)
+            limits = CONVERGED if iteration == MAX_ITERATIONS - 1 else TIGHT
+            if half <= limits[0] and moved <= limits[1] and not ridged:
+                return Fit(theta, cho_solve(factor, np.eye(p.size)), omega if p.pooled else None, p.at, p.elasticities(theta).copy(),
+                           p.n_parameters, int(p.mask.sum()), p.by_day(theta)[0], half, moved, iteration, number)
             size = 1.0
             while not p.value(theta + size * step, omega) >= value - 1e-9 * abs(value) and size > 1e-10:
                 size /= 2
             theta = theta + size * step
-            if p.pooled and gain < 1e-2 and not ridged:
-                new = _spread(p, theta, factor, omega)
+            if p.pooled and half < CONVERGED[0] and not ridged:
+                x, change = math.log(omega), math.log(_spread(p, theta, factor, omega) / omega)
+                # The plain step creeps when the spread is near 0. Two steps give its slope, and so a secant step
+                pull = (x - last[0]) / (last[1] - change) if last and (x - last[0]) * (last[1] - change) > 0 else 1.0
+                last = x, change
+                new = min(max(omega * math.exp(min(max(pull, 1.0), 50.0) * change), OMEGA_MIN), OMEGA_MAX)
                 moved, omega = abs(math.log(new / omega)), new
-    raise RuntimeError(f"no convergence in {MAX_ITERATIONS} iterations (last gain {gain:.3g}, spread moved {moved:.3g})")
+    return None
 
 
 def _factor(a):
@@ -296,7 +322,7 @@ def _factor(a):
 
 
 def _spread(p: Problem, theta, factor, omega: float) -> float:
-    """One step to omega's fixed point: omega^2 = sum(u^2) / (n - sum(var u) / omega^2), u the item effects."""
+    """The plain step to omega's fixed point: omega^2 = sum(u^2) / (n - sum(var u) / omega^2), u the item effects."""
     b, d = p.at["elasticity"], p.at["department"][0]
     pick = np.zeros((p.size, len(b)))
     pick[b, np.arange(len(b))] = 1.0
@@ -311,3 +337,31 @@ def own_weight(f: Fit) -> np.ndarray:
     """lambda_i, the weight of the item's own prices in its estimate: 1 - Var(beta_i | beta_d) / omega^2."""
     b, d = f.at["elasticity"], f.at["department"][0]
     return 1 - (np.diag(f.cov)[b] - f.cov[b, d] ** 2 / f.cov[d, d]) / f.omega**2
+
+
+def level_at(f: Fit, years: float) -> tuple[np.ndarray, np.ndarray]:
+    """The item-stores' log levels `years` after the fit's reference date, and their covariance: a world's level is
+    the one at the middle of its window (gap 4)."""
+    a, b, c = f.at["level"], f.at["trend"], f.cov
+    cross = c[np.ix_(a, b)]
+    return f.theta[a] + years * f.theta[b], c[np.ix_(a, a)] + years * (cross + cross.T) + years**2 * c[np.ix_(b, b)]
+
+
+def clustered(data: Department, mask, f: Fit, week) -> np.ndarray:
+    """The covariance when days of one item and price week depend on each other in any way: H^-1 (J + P) H^-1, with J
+    the sum over (item, week) of the outer product of the days' summed score and P the priors' precision. It is
+    reported beside the model's own and sets nothing (gap 2). `week` gives each day's price week, in order."""
+    p = Problem(data, mask, "logit_pi" in f.at, "department" in f.at, None if "elasticity" in f.at else f.elasticity)
+    _, g, _, slope = p.by_day(f.theta)
+    first = np.unique(week, return_index=True)[1]
+    items = np.eye(p.n_items)[data.item]  # item-stores x items
+    score = np.zeros((p.n_items, len(first), p.size))
+    own = {"level": g["e"], "trend": g["e"] * data.years, "log_k": g["k"], "logit_pi": g.get("z")}
+    for name in own.keys() & f.at.keys():
+        score[data.item, :, f.at[name]] = np.add.reduceat(own[name], first, axis=1)
+    for x, j in zip(data.x, p.states, strict=True):
+        score[:, :, f.at["effects"]] += np.add.reduceat((items[j].T @ g["e"][j])[:, :, None] * x, first, axis=1)
+    if p.given is None:
+        score[np.arange(p.n_items), :, f.at["elasticity"]] = np.add.reduceat(items.T @ (g["e"] * data.q * slope), first, axis=1)
+    score = score.reshape(-1, p.size)
+    return f.cov @ (score.T @ score + p.precision(f.omega or 1.0)) @ f.cov

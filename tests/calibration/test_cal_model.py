@@ -2,6 +2,7 @@
 
 The counts here are drawn by storegym's own inverse CDF. No test compares an estimate with the value that
 generated the counts: that is the recovery run's question, and its tolerances were committed first."""
+import dataclasses
 import datetime as dt
 import math
 
@@ -226,9 +227,78 @@ def test_an_event_on_no_fitted_day_has_no_effect_and_is_not_a_parameter():
     assert after.n_parameters == before.n_parameters
 
 
-def test_parameter_count():
+def test_parameters_are_the_coefficients_estimated():
     """4 items in 3 stores: 12 levels, trends and k (and zero shares); 6 weekday, 2 seasonal, 2 event effects and
-    SNAP; 4 elasticities, their department mean and spread."""
+    SNAP; 4 elasticities and their department's. The between-item spread is no coefficient (prof-stats, text 10b)."""
     data, mask = department(11)
-    assert model.fit(data, mask, False).n_parameters == 36 + 11 + 6
-    assert model.fit(data, mask, True).n_parameters == 48 + 11 + 6
+    assert model.fit(data, mask, False).n_parameters == 36 + 11 + 5
+    assert model.fit(data, mask, True).n_parameters == 48 + 11 + 5
+    assert model.fit(data, mask, False, pooled=False).n_parameters == 36 + 11 + 4
+    assert model.fit(data, mask, False, elasticity=np.full(4, -2.0)).n_parameters == 36 + 11
+
+
+# ---------------------------------------------------------------- when a fit has converged (prof-stats, text N2)
+def test_a_fit_says_how_far_it_converged_and_from_which_start():
+    data, mask = department(3)
+    f = model.fit(data, mask, False)
+    p = model.Problem(data, mask, False)
+    _, grad, hess, _ = p.derivatives(f.theta, f.omega)
+    assert f.half_decrement == pytest.approx(0.5 * grad @ np.linalg.solve(-hess, grad), abs=1e-9)
+    assert f.half_decrement < 0.01 and f.spread_moved <= 0.001 and f.start == 0
+
+
+def test_a_start_that_fails_is_followed_by_another(monkeypatch):
+    data, mask = department(3)
+    good = model.fit(data, mask, False)
+    monkeypatch.setattr(model, "STARTS", ((900.0, 0.0, 1.0), *model.STARTS[1:]))  # exp(900 x) overflows at once
+    f = model.fit(data, mask, False)
+    assert f.start == 1 and f.theta == pytest.approx(good.theta, abs=1e-4)
+
+
+def test_no_convergence_from_any_start_stops_the_run(monkeypatch):
+    data, mask = department(3)
+    monkeypatch.setattr(model, "MAX_ITERATIONS", 2)
+    assert len(model.STARTS) == 4
+    with pytest.raises(RuntimeError, match="4 starting points"):
+        model.fit(data, mask, False)
+
+
+@pytest.mark.parametrize("seed", range(20, 26))
+def test_a_spread_near_its_floor_is_reached_quickly(seed):
+    """Items that share one elasticity: the plain fixed point creeps towards 0 by a constant factor per step."""
+    data, mask = department(seed, n_items=6, beta_sd=0.0)
+    f = model.fit(data, mask, False)
+    assert f.iterations < 60
+    b, d = f.at["elasticity"], f.at["department"]
+    var = np.diag(f.cov)[b] + f.cov[d, d] - 2 * f.cov[b, d]
+    expected = math.sqrt(np.mean((f.theta[b] - f.theta[d]) ** 2 + var))
+    assert f.omega == model.OMEGA_MIN and expected <= f.omega * 1.001 or expected == pytest.approx(f.omega, rel=2e-3)
+
+
+# ---------------------------------------------------------------- what is read off a fit
+def test_the_level_at_a_date_is_that_of_a_fit_with_that_reference_date():
+    """The reference date changes no predicted demand and no draw (prof-stats, text 4a)."""
+    data, mask = department(13)
+    level, cov = model.level_at(model.fit(data, mask, False), 0.3)
+    g = model.fit(dataclasses.replace(data, years=data.years - 0.3), mask, False)
+    at = g.at["level"]
+    assert level == pytest.approx(g.theta[at], abs=1e-3)
+    assert cov == pytest.approx(g.cov[np.ix_(at, at)], rel=1e-2, abs=1e-5)
+
+
+@pytest.mark.parametrize("mode", ["pooled", "own", "given"])
+def test_clustered_covariance_is_the_sandwich_over_item_and_price_week(mode):
+    """H^-1 (J + P) H^-1 (prof-stats, point 2). Each cluster's score is taken here from the gradient of a problem
+    that holds the cluster's days alone, less the prior's part."""
+    data, mask = department(12, n_items=3, n_stores=2, days=84, zero_share=0.2)
+    mask[1, 10:20] = False
+    week, given = np.arange(84) // 7, np.array([-1.0, -2.0, -3.0]) if mode == "given" else None
+    f = model.fit(data, mask, True, pooled=mode == "pooled", elasticity=given)
+    omega, total = f.omega or 1.0, 0
+    for i in range(3):
+        for w in range(12):
+            part = model.Problem(data, mask & (data.item == i)[:, None] & (week == w), True, mode == "pooled", given)
+            score = part.derivatives(f.theta, omega)[1] + part.precision(omega) @ f.theta
+            total = total + np.outer(score, score)
+    prior = model.Problem(data, mask, True, mode == "pooled", given).precision(omega)
+    assert model.clustered(data, mask, f, week) == pytest.approx(f.cov @ (total + prior) @ f.cov, rel=1e-7, abs=1e-12)

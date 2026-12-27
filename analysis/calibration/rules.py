@@ -13,9 +13,10 @@ from scipy.stats import norm, truncnorm
 
 from analysis.calibration.m5 import R_REF, hash_order
 from storegym.params import elasticity_source
+from storegym.world import grid_cents
 
 LIMITS = {"elasticity": math.log(3) / 3, "level": math.log(2) / 3}  # protocol 3.5, the draws' limits on the log scale
-SHARES = (0.3, 0.3)       # P37's defaults: short, medium; the rest is non-perishable
+TENTHS = (3, 6)           # P37's default shares, cumulated: short up to 0.3, medium up to 0.6, the rest non-perishable
 Z95 = 1.96
 
 
@@ -53,10 +54,18 @@ def reference_price(cents):
     return out
 
 
+def chargeable(cents, reference):
+    """Whether a price lies between the lowest and the highest rounded grid price of its reference (section 6), the
+    only prices the simulator can charge. Days at other prices enter no fit and no holdout score (gap 20)."""
+    grid = grid_cents(reference)
+    return (cents > 0) & (cents >= grid[..., 0]) & (cents <= grid[..., -1])
+
+
 # ---------------------------------------------------------------- P37 (gap 3)
 def shelf_classes(items) -> list[str]:
+    """By rank of h(shelf, item_id), with half a place rounded up."""
     ranked = hash_order("shelf", items)
-    a, b = round(SHARES[0] * len(ranked)), round(sum(SHARES) * len(ranked))
+    a, b = ((t * len(ranked) + 5) // 10 for t in TENTHS)
     where = {x: "short" if k < a else "medium" if k < b else "non_perishable" for k, x in enumerate(ranked)}
     return [where[x] for x in items]
 
@@ -114,16 +123,19 @@ def log_ratio_to(other, estimate):
 
 def envelope(s, alternatives) -> dict:
     """In each direction, each SKU's widest of 1.96 s and its distances to the alternatives (one row each, on the
-    log scale), with the median over the SKUs, which is the envelope's end, the 80th percentile and the maximum."""
+    log scale; nan where there is no such estimate), with the median over the SKUs, which is the envelope's end, the
+    80th percentile and the maximum. With no SKU there is no end."""
     out = {}
     for name, sign in (("up", 1), ("down", -1)):
-        each = np.maximum(Z95 * np.asarray(s), np.max(sign * np.asarray(alternatives), axis=0, initial=0.0))
-        out[name] = {"median": _quantile(each, 0.5), "p80": _quantile(each, 0.8), "max": float(each.max()), "each": each.tolist()}
+        each = np.fmax.reduce([Z95 * np.asarray(s), *(sign * np.asarray(alternatives))])
+        out[name] = {"median": _quantile(each, 0.5), "p80": _quantile(each, 0.8), "max": _quantile(each, 1.0), "each": each.tolist()}
     return out
 
 
-def _quantile(x, q: float) -> float:
+def _quantile(x, q: float) -> float | None:
     """NumPy's default quantile, which gives nan rather than infinity between two infinite values."""
+    if not len(x):
+        return None
     x, k = np.sort(x), q * (len(x) - 1)
     a, b = x[math.floor(k)], x[math.ceil(k)]
     return float(a if a == b else a + (b - a) * (k - math.floor(k)))

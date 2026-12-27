@@ -77,6 +77,13 @@ def test_the_window_is_twenty_six_weeks():
     assert reference(p + [300] * 3)[29] == 200  # by then 11 weeks at 100, 12 at 200 and 3 at 300 are behind
 
 
+# ---------------------------------------------------------------- which prices a fit may use (gap 20)
+def test_only_prices_between_the_lowest_and_highest_grid_price_enter_a_fit():
+    """At a list price of 2.99 the grid's ends are 1.495 and 3.588, charged as 1.50 and 3.59."""
+    cents = np.array([[149, 150, 299, 359, 360, 0]])
+    assert rules.chargeable(cents, np.full((1, 6), 299)).tolist() == [[False, True, True, True, False, False]]
+
+
 # ---------------------------------------------------------------- P37: classes by rank of a hash
 def test_fifty_items_split_fifteen_fifteen_twenty_by_hash_rank():
     items = [f"I{i}" for i in range(50)]
@@ -90,6 +97,13 @@ def test_class_does_not_depend_on_the_order_given():
     a = dict(zip(items, rules.shelf_classes(items), strict=True))
     b = dict(zip(items[::-1], rules.shelf_classes(items[::-1]), strict=True))
     assert a == b and sorted(a.values()).count("short") == 4  # 0.3 x 13 = 3.9
+
+
+@pytest.mark.parametrize("n,want", [(50, (15, 15, 20)), (15, (5, 4, 6)), (5, (2, 1, 2)), (1, (0, 1, 0))])
+def test_a_half_place_rounds_up(n, want):
+    """floor(0.3 N + 0.5) short, up to place floor(0.6 N + 0.5) medium (prof-or, event 2812): 4.5 places are 5."""
+    got = rules.shelf_classes([f"I{i}" for i in range(n)])
+    assert tuple(got.count(c) for c in ("short", "medium", "non_perishable")) == want
 
 
 # ---------------------------------------------------------------- 5.2 steps 1 to 3
@@ -159,6 +173,17 @@ def test_envelope_takes_the_widest_of_three_in_each_direction_and_the_median_ove
     assert got["down"]["each"] == pytest.approx([0.3, math.inf, 0.784])
     assert got["up"]["median"] == pytest.approx(0.5) and got["down"]["median"] == pytest.approx(0.784)
     assert got["up"]["p80"] == pytest.approx(np.quantile([0.196, 0.5, 0.784], 0.8)) and got["up"]["max"] == pytest.approx(0.784)
+
+
+def test_an_alternative_that_does_not_exist_is_left_out():
+    """nan marks an item with no own-item estimate, its price never having left the reference (prof-stats, event 2813)."""
+    got = rules.envelope(np.array([0.1, 0.1]), np.array([[np.nan, 0.5], [-0.3, 0.0]]))
+    assert got["up"]["each"] == pytest.approx([0.196, 0.5]) and got["down"]["each"] == pytest.approx([0.3, 0.196])
+
+
+def test_an_envelope_over_nothing_has_no_end():
+    got = rules.envelope(np.array([]), np.empty((2, 0)))
+    assert got["up"] == got["down"] == {"median": None, "p80": None, "max": None, "each": []}
 
 
 def test_ratio_of_a_wrong_signed_alternative_is_infinitely_far_below():
