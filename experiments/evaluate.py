@@ -56,16 +56,17 @@ of any arm that has ended, or whose run ID, kind, declared worlds, campaign, moc
 what it is about to play, and for llm-A, llm-B and llm-C whose configuration's hash is not. So a command that sets
 HARNESS_RUN_ID, _RUN_KIND, _WORLDS, _MOCK or (for those three) _CONFIG to something else ends the run. HARNESS_SEED and
 HARNESS_INPUTS are not compared; the seeds played are --seeds.
-A run without a record plays only as a test: in a folder with no results/ anywhere above it, with worlds undeclared, train
-or dev, and with no live model. A --remote run has no record while it runs, so it is refused. So is a folder inside a
-run's own, whose files the harness would record as that run's.
+A run without a record plays only as a test: in a folder with no results/ anywhere above it, by the path given and by
+where its links lead, with worlds undeclared, train or dev, and with no live model. A --remote run has no record while it
+runs, so it is refused. So is a folder inside a run's own, whose files the harness would record as that run's.
 The episode's process can be started without the runner. When test or shift worlds are declared, it makes the same
 comparison itself, the configuration's hash aside, by HARNESS_RUN_ID.
 Still possible (D-0303 has the whole list, with what would notice each): --episode started by hand on train and dev worlds
 compares nothing with the ledger, and plays them as official if told so, naive's static_profit included; on a test or shift
 world it plays for the run ID, arm and campaign of a live official run that declares it; HARNESS_RUN_DIR can point outside
-results/, where the runner plays as a test; HARNESS_HOME, or git's GIT_DIR, can point ./h to another ledger. The ledger's
-cmd shows it when a command did it; a plain shell leaves no cmd.
+results/, where the runner plays as a test, and a command can copy or link those files into a run's folder; HARNESS_HOME,
+or git's GIT_DIR, can point ./h to another ledger. The ledger's cmd shows it when a command did it; a plain shell leaves
+no cmd.
 An official run of any arm is refused unless storegym is file for file src/storegym, both as the runner imports it and as
 the episode's process does.
 
@@ -449,7 +450,7 @@ def main(argv=None, **double):
     place, results = run_dir.resolve(), (lab / "results").resolve()  # a link counts as the folder it leads to
     own = place.parent == results                                # a run's own folder, not one inside it: what lands
     filed = ledger_record(place.name) if own else {}             # there is what the harness files under that run
-    parts = [part.lower() for part in place.parts]               # lower: on a Mac, RESULTS opens results
+    parts = [part.lower() for part in (*run_dir.parts, *place.parts)]  # the path given too; on a Mac, RESULTS opens results
     test = (not place.is_relative_to(results) and "results" not in parts and not sealed
             and (mock or a.arm not in MODEL_ARMS))               # all that plays without a record
     client, config, faults = None, None, []
