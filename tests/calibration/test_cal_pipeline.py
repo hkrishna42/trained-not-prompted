@@ -253,6 +253,16 @@ def test_each_standard_error_has_a_clustered_one_beside_it_with_the_counts_it_wo
     assert done.result["source_counts"]["primary_clustered"] == want
 
 
+def test_the_clustered_errors_have_a_count_of_their_own_and_an_item_without_an_estimate_is_counted_apart():
+    """Two elasticities of -3, inside the band, are data with a standard error of 0.1 and weak with the clustered 0.6
+    (5.2 step 2). In the unpooled fit the second item has no estimate."""
+    part = lambda **more: [{"items": ["a", "b"], "beta": np.full(2, -3.0), "s": np.full(2, 0.1), **more}]
+    fits = {"primary": part(s_clustered=np.full(2, 0.6)), "keeps_suspect_days": part(), "unpooled": part()}
+    got = fit.fits_sources(["a", "b"], ["short", "short"], [[0.2, 0.45]] * 2, fits, [{"beta_own_item": -3.0}, {"beta_own_item": None}])
+    assert {k: {x: n for x, n in v["short"].items() if n} for k, v in got.items()} == {
+        "primary": {"data": 2}, "keeps_suspect_days": {"data": 2}, "unpooled": {"data": 1, "no_estimate": 1}, "primary_clustered": {"weak": 2}}
+
+
 def made_records(beta, s):
     """The SKU records of made fits: three items of one department, shelf classes and bands as the run has them."""
     items, n = ["a", "b", "c"], len(beta)
@@ -551,18 +561,24 @@ def test_the_level_envelope_can_be_recomputed_from_the_three_fits(done):
         assert done.result["envelope"]["level"][side] == {k: pytest.approx(math.exp(sign * v)) for k, v in want.items()}
 
 
-def test_under_zero_inflation_the_level_envelope_is_that_of_expected_demand():
-    """Zeros of suspect days that a fit keeps go into the zero share and hardly move the level. What the rule asks for is
-    the width of expected demand, (1 - zero share) times the mean, and that one shows them (events 2871 and 2877)."""
+@pytest.fixture(scope="module")
+def much_out_of_stock():
+    """Four items at two stores over 700 days: a mean of 6, a tenth of the days without demand, and stockouts of 25 days."""
     rng = np.random.default_rng(5)
-    y = rng.negative_binomial(4, 0.4, (4, 2, 700)) * (rng.random((4, 2, 700)) >= 0.1)  # mean 6, a tenth of the days without demand
+    y = rng.negative_binomial(4, 0.4, (4, 2, 700)) * (rng.random((4, 2, 700)) >= 0.1)
     for i in range(4):
         for j in range(2):
             for start in range(20 + 13 * (2 * i + j), 675, 120):
-                y[i, j, start:start + 25] = 0                                        # and stockouts of 25 days
+                y[i, j, start:start + 25] = 0
     reference, dates = np.full(y.shape, 500), [dt.date(2012, 1, 1) + dt.timedelta(days=i) for i in range(700)]
     cal = m5.Calendar(dates, [[] for _ in dates], {"CA": np.array([d.day < 9 for d in dates], dtype=int)}, np.arange(700) // 7, [str(w) for w in range(100)])
-    panel = fit.Panel(["a", "b", "c", "d"], ["D"] * 4, ["s", "t"], ["CA", "CA"], y, np.where(rng.random(y.shape) < 0.1, 400, reference), reference)
+    return fit.Panel(["a", "b", "c", "d"], ["D"] * 4, ["s", "t"], ["CA", "CA"], y, np.where(rng.random(y.shape) < 0.1, 400, reference), reference), cal
+
+
+def test_under_zero_inflation_the_level_envelope_is_that_of_expected_demand(much_out_of_stock):
+    """Zeros of suspect days that a fit keeps go into the zero share and hardly move the level. What the rule asks for is
+    the width of expected demand, (1 - zero share) times the mean, and that one shows them (events 2871 and 2877)."""
+    panel, cal = much_out_of_stock
     fits = {kind: [fit.refit(panel, cal, [{"first_day": 500}], model.Spec(True, 0, "event_type", 0), 700, kind, "D")] for kind in KINDS}
 
     def middle(kind):
@@ -576,6 +592,22 @@ def test_under_zero_inflation_the_level_envelope_is_that_of_expected_demand():
     down = np.max([1.96 * se, level + share - level_kept - share_kept, level + share - level_own - share_own], axis=0)
     got = fit.level_envelope(fits, 0)["down"]
     assert got["median"] == pytest.approx(math.exp(-np.median(down))) and got["median"] < 0.87
+
+
+def test_the_mean_correlation_is_that_of_two_items_expected_demand_at_one_store(much_out_of_stock):
+    """E3 with event 2877: over the pairs of items at one store, on day 89 of the window, the zero share included."""
+    panel, cal = much_out_of_stock
+    s = fit.Sample(panel, cal, "D", model.Spec(True, 0, "event_type", 0), 700)
+    f = fit.make_fit(s, s.mask(), "a fit")
+    slope = np.zeros((8, len(f.theta)))
+    for n in range(8):  # item-stores in the order a-s, a-t, b-s, ...
+        slope[n, f.at["level"][n]], slope[n, f.at["trend"][n]] = 1.0, (589 - 350) / 365.25
+        slope[n, f.at["logit_pi"][n]] = -1 / (1 + math.exp(-f.theta[f.at["logit_pi"][n]]))
+    cov = slope @ f.cov @ slope.T
+    pairs = lambda store: [cov[a, b] / math.sqrt(cov[a, a] * cov[b, b]) for a in range(store, 8, 2) for b in range(a + 2, 8, 2)]
+    got = fit.window_levels(s, f, [{"first_day": 500}])[0]
+    assert len(pairs(0)) == 6 and got["mean_pairwise"] == pytest.approx([np.mean(pairs(0)), np.mean(pairs(1))], rel=1e-9)
+    assert abs(got["mean_pairwise"][0] - got["mean_pairwise"][1]) > 1e-6 and got["se"] == pytest.approx(np.sqrt(np.diag(cov)))
 
 
 def test_a_level_is_given_with_the_price_it_holds_at(done):

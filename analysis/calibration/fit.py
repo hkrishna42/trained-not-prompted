@@ -400,6 +400,15 @@ def count_sources(classes, sources) -> dict:
     return out
 
 
+def fits_sources(items, classes, bands, fits, sku_report) -> dict:
+    """The SKUs of each source under every fit to all days, and those that the refit's clustered standard errors would
+    have led to, which set nothing (E2, E11). An item whose price never moves has no unpooled estimate (E4)."""
+    found = {kind: sources(items, fits[kind], bands) for kind in KINDS}
+    found["unpooled"] = [s if x["beta_own_item"] is not None else "no_estimate" for s, x in zip(found["unpooled"], sku_report, strict=True)]
+    found["primary_clustered"] = sources(items, fits["primary"], bands, "s_clustered")
+    return {name: count_sources(classes, s) for name, s in found.items()}
+
+
 def by_dept(depts, parts, key) -> dict:
     return dict(zip(depts, (p[key] for p in parts), strict=True))
 
@@ -596,9 +605,7 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
 
     skus, sku_report, envelope = sku_records(c, fits, classes, bands)
     levels = level_envelope(fits, len(windows) - 1)
-    counts = {kind: count_sources(classes, sources(c.items, fits[kind], bands)) for kind in KINDS}
-    counts["primary_clustered"] = count_sources(classes, sources(c.items, fits["primary"], bands, "s_clustered"))  # E2: it sets nothing
-    counts["unpooled"] = count_sources(classes, [s if x["beta_own_item"] is not None else "no_estimate" for s, x in zip(sources(c.items, fits["unpooled"], bands), sku_report, strict=True)])
+    counts = fits_sources(c.items, classes, bands, fits, sku_report)
     not_data = {name: 1 - sum(counts["primary"][k]["data"] for k in part) / n if (n := sum(classes.count(k) for k in part)) else None for name, part in SHARES.items()}
     listed_only = sum(x != "non_perishable" and prices[d]["price_range"][0] == LIST for x, d in zip(classes, c.depts, strict=True))
     perishable = sum(x != "non_perishable" for x in classes)
