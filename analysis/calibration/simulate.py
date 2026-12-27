@@ -150,7 +150,7 @@ def _sales(s, rng, truth, items, stores, log_base, cents, folder):
             listed, price = cents[j, week] > 0, np.where(cents[j, week] > 0, cents[j, week], regular[j])
             lam = np.exp(log_base[j].astype(float)) * np.minimum((price / regular[j]) ** truth["items"][j // len(stores)]["elasticity"], 8.0)
             y = np.where(listed, quantile(rng.random(days), lam, r["k"], r["zero_share"]), 0).astype(np.int64)
-            if rng.random() < s["stockout_share"]:
+            if rng.random() < s["stockout_share"] and listed.any():  # a series can be listed only after the last sales day
                 mean = (1 - r["zero_share"]) * lam[listed].mean()
                 length = math.ceil(s["stockout_length"] * max(7, math.ceil(math.log(100) / mean)))
                 for _ in range(s["stockout_runs"]):
