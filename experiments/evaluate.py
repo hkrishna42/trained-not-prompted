@@ -50,19 +50,23 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   files only: code built at run time (exec of a string, a module outside experiments/) is beyond it, as
   14.5 says Python cannot be made airtight.
 
-The run's record (D-0281). Before any episode the runner reads what the harness filed the run as (./h run show, by the
-name of the run's folder, which must lie directly in a results/ folder with no other results/ above it). It refuses a run
+The run's record (D-0303). Before any episode the runner reads what the harness filed the run as (./h run show, by the
+name of the run's folder, which must lie directly in the results/ of the lab whose ledger ./h reads). It refuses a run
 of any arm that has ended, or whose run ID, kind, declared worlds, campaign, mock flag or, outside a mock run, arm is not
 what it is about to play, and for llm-A, llm-B and llm-C whose configuration's hash is not. So a command that sets
 HARNESS_RUN_ID, _RUN_KIND, _WORLDS, _MOCK or (for those three) _CONFIG to something else ends the run. HARNESS_SEED and
 HARNESS_INPUTS are not compared; the seeds played are --seeds.
-A run without a record plays only as a test: in a folder with no results/ anywhere above it, with worlds undeclared, train
-or dev, and with no live model. A --remote run has no record while it runs, so it is refused. So is a folder inside a
-run's own, whose files the harness would record as that run's.
+A run without a record plays only as a test: in a folder with no results/ anywhere above it, by the path given and by
+where its links lead, with worlds undeclared, train or dev, and with no live model. A --remote run has no record while it
+runs, so it is refused. So is a folder inside a run's own, whose files the harness would record as that run's.
 The episode's process can be started without the runner. When test or shift worlds are declared, it makes the same
 comparison itself, the configuration's hash aside, by HARNESS_RUN_ID.
-Neither sees that HARNESS_HOME points to another ledger, or HARNESS_RUN_DIR to a folder outside results/. The ledger's cmd
-shows it when a command did it; a plain shell leaves no cmd.
+Still possible (D-0303 and ledger note 2837 have the whole list, with what would notice each): --episode started by hand on
+train and dev worlds compares nothing with the ledger, and plays them as official if told so, naive's static_profit
+included; on a test or shift world it plays for the run ID, arm and campaign of a live official run that declares it;
+HARNESS_RUN_DIR can point outside results/, where the runner plays as a test, and a command can copy or link those files
+into a run's folder; HARNESS_HOME, or git's GIT_DIR, can point ./h to another ledger. The ledger's cmd shows it when a
+command did it; a plain shell leaves no cmd.
 An official run of any arm is refused unless storegym is file for file src/storegym, both as the runner imports it and as
 the episode's process does.
 
@@ -80,6 +84,7 @@ import importlib.util
 import itertools
 import json
 import os
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -309,17 +314,23 @@ def ledger_record(run_id):
     return json.loads(out.stdout) if out.returncode == 0 else {}
 
 
+def lab_root():
+    """The lab whose ledger ./h reads, by the harness's own rule: HARNESS_HOME, else the main checkout, from a git
+    worktree too."""
+    return runpy.run_path(str(ROOT / "tools" / "harness.py"))["ROOT"]
+
+
 def differences(filed, played):
     return [f"the ledger has {k} {filed.get(k)}, not {v}" for k, v in played.items() if filed.get(k) != v]
 
 
-def official_faults(arm, episodes, config, prompt, run_dir):
+def official_faults(arm, episodes, config, prompt, lab):
     """Why this official run of a language-model arm may not start (D-0264, D-0265); empty if it may. config and prompt
     are the paths the runner has just read, so an edit since the harness's own check shows as a changed freeze."""
     own, faults = f"configs/llm/{arm}.json", []
     if episodes != 1:
         faults.append(f"it plays one episode, not {episodes}")
-    if run_dir.resolve().parents[1] != ROOT:
+    if lab != ROOT:
         faults.append(f"it starts from the main checkout, whose files the harness checks, not from {ROOT}")
     if (ROOT / config).resolve() != ROOT / own:
         faults.append(f"its --config is {own}, not {config}")
@@ -426,7 +437,7 @@ def main(argv=None, **double):
               "mock": mock, "ended": None, **({} if mock else {"arm": a.arm})}  # a mock run may carry any label, such as smoke
     sealed = played["worlds"] not in (None, "train", "dev")
     if a.episode:
-        if sealed and (faults := differences(ledger_record(run_id or ""), played)):  # started without the runner (D-0281)
+        if sealed and (faults := differences(ledger_record(run_id or ""), played)):  # started without the runner (D-0303)
             p.error(f"this episode of {a.arm} is refused: " + "; ".join(faults))
         world = json.loads(a.world[0].read_text())
         config = json.loads(sys.stdin.readline()) if a.arm in MODEL_ARMS else None
@@ -435,11 +446,13 @@ def main(argv=None, **double):
         return
     if not os.environ.get("HARNESS_RUN_DIR"):
         sys.exit("HARNESS_RUN_DIR is unset: run under ./h run exec (lab-runs)")
-    run_dir = Path(os.environ["HARNESS_RUN_DIR"])
-    parts = [part.lower() for part in run_dir.resolve().parts]   # lower: on a Mac, RESULTS opens results
-    own = parts.count("results") == 1 and parts[-2] == "results"  # a run's own folder, not one inside it: what lands
-    filed = ledger_record(run_dir.resolve().name) if own else {}  # there is what the harness files under that run
-    test = "results" not in parts and not sealed and (mock or a.arm not in MODEL_ARMS)  # all that plays without a record
+    run_dir, lab = Path(os.environ["HARNESS_RUN_DIR"]), lab_root()
+    place, results = run_dir.resolve(), (lab / "results").resolve()  # a link counts as the folder it leads to
+    own = place.parent == results                                # a run's own folder, not one inside it: what lands
+    filed = ledger_record(place.name) if own else {}             # there is what the harness files under that run
+    parts = [part.lower() for part in (*run_dir.parts, *place.parts)]  # the path given too; on a Mac, RESULTS opens results
+    test = (not place.is_relative_to(results) and "results" not in parts and not sealed
+            and (mock or a.arm not in MODEL_ARMS))               # all that plays without a record
     client, config, faults = None, None, []
     if a.arm in MODEL_ARMS:
         from experiments.llm_client import Client, merge_result
@@ -452,7 +465,7 @@ def main(argv=None, **double):
         config["prompt_text"] = prompt.decode()
         played["config_sha"] = hashlib.sha256(raw).hexdigest()
         if filed.get("kind") == "official":
-            faults = official_faults(a.arm, len(a.world) * len(a.seeds), path, config["prompt"], run_dir)
+            faults = official_faults(a.arm, len(a.world) * len(a.seeds), path, config["prompt"], lab)
     if not test:
         faults = differences(filed, played) + faults
     if faults:
