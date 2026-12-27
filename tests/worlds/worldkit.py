@@ -307,7 +307,7 @@ def set_parameter(t: Tables, parameter: str, **values) -> None:
         row_of(table, parameter).update(copy.deepcopy(values))
 
 
-NAMES = {"params": "parameters.json", "test_params": "test_store_parameters.json", "operating": "operating.json", "calendar": "calendar.csv", "secret": "secret.txt"}
+NAMES = {"params": "parameters.json", "test_params": "test_store_parameters.json", "operating": "operating.json", "calendar": "calendar.csv", "secret": "world-secret.txt"}
 
 
 def sha256(path) -> str:
@@ -348,9 +348,15 @@ def argv(folder, out, *more) -> list[str]:
                              "--out", out, *more)]
 
 
-def command(*args) -> SimpleNamespace:
-    """scripts.worlds.main in this process: its exit status, and all it printed."""
-    main, out = gen().main, io.StringIO()
+def drawing():
+    """The script that draws the secret part of the world key (V18), imported inside each test for the same reason. The
+    words give it no name; this one is the tests' choice."""
+    return importlib.import_module("scripts.draw_secret")
+
+
+def command(*args, main=None) -> SimpleNamespace:
+    """scripts.worlds.main, or another script's, in this process: its exit status, and all it printed."""
+    main, out = main or gen().main, io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
         try:
             status = main([str(a) for a in args])

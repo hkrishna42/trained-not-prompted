@@ -18,7 +18,7 @@ import storegym.world
 def refused(done, out, says: str, tables) -> None:
     assert done.status == 2, done.text
     assert re.search(says, done.text), done.text
-    assert not [n for n in K.fitted_numbers(tables) if n in done.text], done.text
+    assert not [n for n in {tables.secret, *K.fitted_numbers(tables)} if n in done.text], done.text
     assert not out.exists() or not list(out.iterdir())
 
 

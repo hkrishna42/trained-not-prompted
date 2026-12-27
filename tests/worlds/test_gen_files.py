@@ -118,7 +118,7 @@ def test_the_index_shows_no_fitted_value_and_nothing_of_the_run(run):
     text = (run.out / "index.json").read_text() if run.index else ""
     assert set(decimals(run.index)) == {".levels.value", ".levels.x"}
     assert not [n for n in K.fitted_numbers(run.tables) if n in text]
-    assert not [x for x in (str(run.out), str(run.inputs), *(n for n in K.NAMES.values() if n != K.NAMES["secret"]), "HARNESS") if x in text]
+    assert not [x for x in (str(run.out), str(run.inputs), *K.NAMES.values(), "HARNESS") if x in text]
 
 
 # ---------------------------------------------------------------- the two hashes
