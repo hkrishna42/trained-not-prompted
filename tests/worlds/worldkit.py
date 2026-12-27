@@ -73,6 +73,7 @@ class Sku(NamedTuple):
 @dataclass(frozen=True)
 class Shape:
     """One set. What the documents' rules give for it is typed beside it, and the tests hold the generator to that."""
+    name: str
     T: int
     windows: dict       # protocol 3.3 at this T, by hand
     stores: dict        # {store: (state, role)}. The roles are protocol 3.2's, from the order of h(store, id)
@@ -89,7 +90,7 @@ class Shape:
 
 
 FULL = Shape(
-    T=1180,
+    name="full", T=1180,
     windows={"train": [(225, 404), (405, 584)], "dev": [(613, 792)], "test": [(821, 1000), (1001, 1180)]},
     stores={"SIM_A1": ("AA", "test"), "SIM_A2": ("AA", "reserve"), "SIM_A3": ("AA", "train_dev"),
             "SIM_B1": ("BB", "train_dev"), "SIM_B2": ("BB", "test"), "SIM_C1": ("CC", "test")},
@@ -122,7 +123,7 @@ FULL = Shape(
     prices=[299, 210, 455, 130, 689, 230, 189, 349, 799, 515])
 
 TINY = Shape(
-    T=1000,
+    name="tiny", T=1000,
     windows={"train": [(225, 404)], "dev": [(433, 612)], "test": [(641, 820), (821, 1000)]},
     stores={"SIM_C1": ("CC", "train_dev"), "SIM_C2": ("CC", "reserve"), "SIM_C3": ("CC", "test")},
     skus=[Sku("SIM_item_01", "SIM_DEPT_B", "non_perishable", 2, -4.0, 0.30, 0.50, "data", 6.0, 12, 0),
@@ -359,11 +360,12 @@ def command(*args) -> SimpleNamespace:
 
 
 def build(folder, t: Tables):
-    """scripts.worlds.build on these tables, which go through files so that the calendar comes from m5.read_calendar."""
+    """scripts.worlds.build on these tables, which go through files so that the calendar comes from m5.read_calendar. That
+    reader asks whether the events are marked as simulated, which is one matter, and data_origin is another."""
     from analysis.calibration import m5
     folder = write(folder, t)
     read = lambda key: json.loads((folder / NAMES[key]).read_text())
-    calendar = m5.read_calendar(folder / NAMES["calendar"], simulated=t.params["data_origin"] == "simulated")
+    calendar = m5.read_calendar(folder / NAMES["calendar"], simulated=any(row["event_name_1"].startswith(m5.MARK) for row in t.calendar))
     return gen().build(read("params"), read("test_params"), read("operating"), calendar, t.secret)
 
 
