@@ -1,0 +1,19 @@
+hindsight episode done 0 0 t33 330.2
+      324.31 real       282.96 user        48.58 sys
+          6295322624  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            12733760  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               26464  involuntary context switches
+       2553874709836  instructions retired
+       1061212039860  cycles elapsed
+          8429260352  peak memory footprint

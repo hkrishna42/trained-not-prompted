@@ -1,0 +1,21 @@
+   Building trained-not-prompted @ file:///Users/hari/Desktop/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/Desktop/retail-sim
+Uninstalled 1 package in 1ms
+Installed 1 package in 1ms
+{
+ "metrics": {
+  "log_lines": 182,
+  "prompts_equal": 182,
+  "episodes": 1,
+  "episodes_with_days_missing": 0
+ },
+ "runs": {
+  "R-20261225-015449-d1e6f8": {
+   "log_lines": 182,
+   "prompts_equal": 182,
+   "episodes": 1,
+   "episodes_with_days_missing": 0,
+   "first_differences": []
+  }
+ }
+}

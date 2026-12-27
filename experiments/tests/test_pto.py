@@ -2,11 +2,11 @@
 
 The forecast is checked on constructed data whose answer is known in closed form, against scipy's
 likelihood, and on a long simulated history with known parameters. The plan is checked against the
-simulator's own day, the newsvendor quantile, a markdown solved by enumeration, and the exact DP of a
-small perishable. The no-peek test is T2.2's. Tests may read true parameters; the arm may not."""
+simulator's own day, the newsvendor quantile, markdowns solved by enumeration, and the exact DP on
+development cases. How good the plan and the forecast are is experiments/pto_check.py's to say, in
+registered runs. The no-peek test is T2.2's. Tests may read true parameters; the arm may not."""
 import json
 import math
-from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -17,8 +17,9 @@ from scipy.stats import nbinom
 from test_evaluate import call, lines
 from test_no_peek import _same_up_to, future_perturbed
 
-from experiments import refdp, refmodel
+from experiments import pto_check, refmodel
 from experiments.evaluate import load_arm
+from experiments.pto_check import EVENT, SNAP, WEEK, known_world
 from storegym import assign
 
 pto = load_arm("pto")                       # refuses a source that breaks env_spec 14.5's static check
@@ -91,32 +92,6 @@ def test_the_fit_maximises_scipys_penalised_likelihood_with_the_lift_cap():
 
 
 # ------------------------------------------------------------------- recovery from a long history
-WEEK = np.array([-0.25, -0.15, 0.0, 0.0, 0.1, 0.3, 0.2])            # by Python weekday; day 0 is a Friday
-SNAP, EVENT = 0.25, 0.4
-
-
-def known_world(t, sku=None, **kw):
-    """N = 8 SKUs in one department whose log mean is env_spec 5.1's with the coefficients above, true
-    elasticities off the book's by r, and dispersions 1 and 4."""
-    n, w = 8, 28
-    level = np.log(np.array([1.0, 2, 3, 4, 6, 8, 12, 20]))
-    r = np.array([0.75, 1.3] * 4)
-    f = 14
-    snap = (np.arange(-w, t + f) % 30 < 10).astype(int)
-    event = (np.arange(-w, t + f) % 23 == 0).astype(int)
-    day = np.arange(-w, t)
-    lb = level[None, :] + (WEEK[(4 + day) % 7] + SNAP * snap[:-f] + EVENT * event[:-f])[:, None]
-    price = [4.0] * n
-    world = K.make_world(n=n, t=t, w=w, h=w, f=f, d_cap=21, season_k=0, n_dept=1,
-                         calendar={"events": event[w:, None].tolist(), "snap": snap[w:].tolist()},
-                         sku={"dept": [0] * n, "list_price": price, "unit_cost": [2.8] * n,
-                              "elasticity": (-(4 / 1.2) * r).tolist(), "draw_r": r.tolist(),
-                              "case_pack": [1] * n, "lead_time": [1] * n, "shelf_life": [0] * n,
-                              "price_range": [[2, 7]] * n, "log_base": lb.tolist(),
-                              "dispersion": [1.0, 1.0, 4.0, 4.0] * 2, **(sku or {})}, **kw)
-    return world, level, r
-
-
 def long_history(t, seed=0):
     """The arm's forecast after `t` days of random prices and lean random orders in the simulator."""
     world, level, r = known_world(t)
@@ -135,10 +110,12 @@ def long_history(t, seed=0):
     return f, level, r, obs
 
 
-def test_known_parameters_are_recovered_from_a_long_censored_history():
-    """3,000 days, more than a third of them sold out. Stated tolerances: the log mean on every weekday, the
-    elasticities and the SNAP and event effects within 0.15 (relative, for elasticities) and within 4 of their
-    own posterior sds, so the stated uncertainty is honest too; and most of the weight on k within a factor of 2."""
+def test_the_estimator_converges_and_its_errors_match_its_stated_uncertainty_on_3000_days():
+    """One history of 3,000 days, more than a third of them sold out: far more than the 28 to 208 days the arm decides
+    on, so this says nothing of its accuracy in an episode (pto_check's forecast section grades that). Tolerances:
+    the log mean on every weekday, the elasticities and the SNAP and event effects within 0.15 (relative, for
+    elasticities) and within 4 of their own posterior sds, so the stated uncertainty is honest too; and most of the
+    weight on k within a factor of 2."""
     f, level, r, _ = long_history(3000)
     assert f.cens.mean() > 1 / 3
     n, th, cov = 8, f.theta[0], np.linalg.inv(f.precision[0])
@@ -180,16 +157,17 @@ def demand(lams, k, days, m=2000, seed=0):
 
 def one_sku(**kw):
     s = {"price": np.array([4.0]), "today": np.array([0]), "cost": 2.8, "holding": 0.0, "fee": 0.0,
-         "disposal": 0.0, "pack": 1, "cap": 500, "q_max": 64, "L": 1, "S": 0, "horizon": 15, "hold": 1,
+         "disposal": 0.0, "pack": 1, "cap": 500, "q_max": 64, "L": 1, "S": 0, "horizon": 15, "spread": 0, "hold": 1,
          "on_hand": np.zeros(61), "pipeline": np.zeros(12)}
     return pto.Sku(**{**s, **kw})
 
 
+@pytest.mark.parametrize("markdown", [False, True])
 @pytest.mark.parametrize("disposal_rate", [0.0, 0.1])
-def test_the_plans_day_is_the_simulators_day(disposal_rate):
+def test_the_plans_day_is_the_simulators_day(disposal_rate, markdown):
     """One scenario that is the episode's own demand at every price: the plan's simulated profit of a reorder
-    policy on the outdating-adjusted position equals the simulator's profit of the same policy played from the
-    observed ages, SKU by SKU, to the cent. Lead times 1 to 4, shelf lives 0 to 8."""
+    policy on the outdating-adjusted position, with and without the markdown rule, equals the simulator's profit of
+    the same policy played from the observed ages, SKU by SKU, to the cent. Lead times 1 to 4, shelf lives 0 to 8."""
     T = 14
     world = K.make_world(n=6, t=T, w=8, h=8, f=4, disposal_rate=disposal_rate,
                          sku={"price_range": [[0, 7]] * 6})
@@ -211,9 +189,11 @@ def test_the_plans_day_is_the_simulators_day(disposal_rate):
         room = (s.cap - obs["on_hand"][i].sum() - obs["pipeline"][i].sum()) // s.pack
         q0[i] = min(q0[i], room)
         want.append(pto.simulate(s, D[:, i, :, None], level[:, i:i + 1], gap[i:i + 1], base[i:i + 1],
-                                 first[i:i + 1], q0[i:i + 1])[0])
+                                 markdown, first[i:i + 1], q0[i:i + 1])[0])
     lead, pack, S = (obs[key].astype(int) for key in ("lead_time", "case_pack", "shelf_life"))
     mean = D[:, np.arange(6), base]                                 # the one scenario's demand at the base price
+    total, share = D.sum(axis=0), D.sum(axis=2) / D.sum(axis=(0, 2))
+    marked = 0
     for t in range(T):
         ip = obs["on_hand"].sum(axis=1) + obs["pipeline"].sum(axis=1)
         for i in range(6):                                          # less the units due before an order placed today
@@ -223,8 +203,16 @@ def test_the_plans_day_is_the_simulators_day(disposal_rate):
         q = np.where(ip < level[t], np.ceil((level[t] + gap - ip) / pack), 0)
         q = np.minimum(q, (obs["capacity"] - obs["on_hand"].sum(axis=1) - obs["pipeline"].sum(axis=1)) // pack)
         q = np.where(t <= T - 1 - lead, np.clip(q, 0, world["q_max"]), 0) if t else q0
-        obs, *_ = env.step({"price": base if t else first, "order": q.astype(int)})
+        price = base.copy()
+        for i in range(6 if markdown else 0):                       # the highest price that sells each age in time
+            due = [obs["on_hand"][i, S[i] - 1 - n:].sum() for n in range(min(S[i], T - t))]
+            clears = [all(total[i, j] * share[t:t + n + 1, i].sum() >= u - 1e-3 for n, u in enumerate(due))
+                      for j in range(base[i] + 1)]
+            price[i] = max(np.flatnonzero(clears), default=0)
+        marked += (price < base).sum()
+        obs, *_ = env.step({"price": price if t else first, "order": q.astype(int)})
     rec = env.episode_record()
+    assert (marked > 0) == markdown, "the rule must act"
     got = rec["revenue"] - sum(rec[c] for c in ("cogs", "spoilage_cost", "disposal_cost", "holding_cost", "order_cost"))
     assert rec["spoiled"].sum() > 0 and rec["lost"].sum() > 0, "the episode must exercise both"
     assert got.sum(axis=0) == pytest.approx(want, abs=0.01)
@@ -237,8 +225,26 @@ def test_stock_left_at_the_horizon_is_worth_its_cost_unless_it_spoils():
     1.2 - 2 x 2.8. An order wanted on day 3 would land after the horizon and is not placed."""
     level = np.array([[-99.0], [-99.0], [1.0], [50.0]])
     value = pto.simulate(one_sku(S=3, horizon=4), np.ones((6, 1, 1), np.float32), level, np.array([4.0]),
-                         np.array([0]), np.array([0]), np.array([0]))
+                         np.array([0]), False, np.array([0]), np.array([0]))
     assert value[0] == pytest.approx(1.2 - 2 * 2.8, abs=1e-5)
+
+
+def test_the_plans_value_is_the_mean_over_its_horizon_ends():
+    """One path weighted by the share of ends that count each amount gives the mean of the values computed one end at
+    a time, for six policies with fees, holding, disposal and write-offs."""
+    S, L, D = 4, 2, demand([1.5, 1.0], 1.0, 12, m=64)
+    rng = np.random.default_rng(4)
+    level, gap = rng.uniform(1, 8, (12, 6)), rng.uniform(0, 6, 6)
+    args = np.array([0, 1] * 3), False, np.array([1, 0] * 3), np.array([0, 0, 1, 1, 2, 2])
+
+    def value(horizon, spread):
+        s = one_sku(price=np.array([4.0, 4.8]), today=np.arange(2), fee=0.25, holding=0.02, disposal=0.1, pack=3, L=L,
+                    S=S, horizon=horizon, spread=spread, on_hand=np.r_[2.0, 0, 1, 1, np.zeros(57)],
+                    pipeline=np.r_[3.0, np.zeros(11)])
+        return pto.simulate(s, D, level, gap, *args)
+
+    assert value(6, 3) == pytest.approx(np.mean([value(h, 0) for h in (6, 7, 8, 9)], axis=0), abs=1e-3)
+    assert np.ptp([value(h, 0)[0] for h in (6, 7, 8, 9)]) > 0.1, "the ends must differ for this to test it"
 
 
 # --------------------------------------------------------------------------- the plan, known optima
@@ -285,37 +291,250 @@ def test_the_last_day_markdown_is_the_enumerated_optimum():
     assert want[0] >= LIST and want[-1] <= 2, "the case must span the grid"
 
 
-@pytest.mark.parametrize("S,lam,k,cap", [(2, 2.5, 2.0, 16), (3, 2.5, 2.0, 20), (3, 1.0, 1.0, 8)])
-def test_the_rolling_plan_earns_almost_the_exact_optimum_on_a_small_perishable(S, lam, k, cap):
-    """Lead time 1, pack 2, prices 0.6 to 1.2 of list, at the true demand distribution: the plan re-solved every
-    day earns at least 97% of the exact DP's policy (refdp.solve) over days 0 to 39, on 2,000 demand paths. The
-    DP plans to day 80, so that its knowledge of the horizon, which no arm has (D-0046), buys it nothing here.
-    Both are played by the DP's own model of the day (refdp.simulate). The last case is a slow, erratic seller,
-    where a plan that counts stock about to be written off as cover falls below 90%."""
-    mult = np.array([0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2])
-    price, lift, days = 4.0 * mult, np.minimum(mult ** -3.0, 8.0), 40
-    long = refmodel.Sku(T=2 * days, t0=0, prices=price, allowed=tuple(range(1, 8)), hold=False,
-                        saturday=np.zeros(2 * days, bool), prev=LIST, lam=np.full(2 * days, lam), lift=lift, k=k,
-                        pi=0.0, c=2.67, h=0.25 * 2.67 / 365, K=0.25, d=0.0, pi_L=0.0, v_T=1.0, p_ref=4.0, phi=0.0,
-                        pack=2, cap=cap, q_max=64, L=1, S=S, on_hand=(4,) + (0,) * (S - 1), pipeline=())
-    sku, exact = replace(long, T=days), refdp.solve(long)
-    D, seen = demand(lam * lift[1:], k, 2 * S, m=512), {}
+@pytest.mark.parametrize("x,pays_at", [(0.48, [0.7, 0.8]), (0.25, [])])
+def test_a_case_that_only_a_deep_markdown_pays_for_is_ordered(x, pays_at):
+    """prof-or T3.2 r1 B1. A case of 12 that lives 14 days, of which demand at list would take the share x. By
+    enumeration, sold at one price for its whole life it returns more than its cost and the fee only at the prices
+    `pays_at`, none within a grid step of list, the static optimum. An order never meets today's price, so the
+    plan must see the later markdown to buy; where no price pays it must not buy."""
+    pack, life, k, cost, fee, mult = 12, 14, 20.0, 2.6, 0.25, np.arange(5, 13) / 10
+    means = x * pack / life * np.minimum(mult ** (-1 / 0.35), 8.0)
+    sold = nbinom.sf(np.arange(pack)[:, None], life * k, k / (k + means)).sum(axis=0)
+    assert list(mult[4 * mult * sold > cost * pack + fee]) == pays_at
+    s = one_sku(price=4 * mult, today=np.arange(8), cost=cost, fee=fee, holding=0.25 * cost / 365, pack=pack, cap=24,
+                S=life, horizon=1 + life, spread=life // 2)
+    assert int(np.argmax((4 * mult - cost) * means)) == 5, "the static optimum is list"
+    assert pto.plan(s, demand(means, k, 2 * life + life // 2, m=512))[1] == (1 if pays_at else 0)
 
-    def rolling(t, X):
-        for key in {tuple(row) for row in X.tolist()} - set(seen):
-            s = one_sku(price=price[1:], today=np.arange(7), cost=2.67, holding=0.25 * 2.67 / 365, fee=0.25, pack=2,
-                        cap=cap, S=S, horizon=1 + S, on_hand=np.array(key + (0,) * (61 - S), dtype=float))
-            seen[key] = pto.plan(s, D)
-        a = np.array([seen[tuple(row)] for row in X.tolist()])
-        return a[:, 0] + 1, a[:, 1], 0
 
-    def optimal(t, X):
-        a = [exact.act(t, row, (), None) for row in X.tolist()]
-        return np.array([x[0] for x in a]), np.array([x[1] for x in a]), 0
+def test_the_order_search_ends_when_neighbouring_windows_disagree(monkeypatch):
+    """The screening pass sees one window of orders at a time, so two windows can each prefer the other's edge. That hung
+    an episode in development, about one plan in 59,000. Here every odd window likes its top edge and every even one, a
+    little more, its bottom edge: the plan is the better of the two."""
+    seen = []
 
-    u = np.random.default_rng(9).random((2000, days))
-    mine, best = (refdp.simulate(sku, act, u)[0].mean() for act in (rolling, optimal))
-    assert mine > 0.97 * best, mine / best
+    def disagree(s, D, level, gap, base, clear, price, order):
+        seen.append(order)
+        assert len(seen) < 50, "the search does not end"
+        if len(seen) == 1:
+            return int(np.argmin(np.abs(order - 20))), 1.0          # a later-day policy that orders about 20
+        up = len(seen) % 2 == 0
+        return int(np.argmax(order) if up else np.argmin(np.where(order > 0, order, np.inf))), 2.0 if up else 3.0
+    monkeypatch.setattr(pto, "search", disagree)
+    s = one_sku(cost=3.0)
+    _, q = pto.plan(s, demand([10.0], 2.0, 15, m=64))
+    assert len(seen) == 4 and q == seen[2][seen[2] > 0].min()
+
+
+@pytest.mark.parametrize("lead", [1, 2])
+def test_the_yardstick_earns_the_exact_solvers_own_value(lead):
+    """pto_check's exact optimum, played on 2,000 paths, against the value the DP states for it, lead time 2 included."""
+    sku, act, value = pto_check.optimum((2, 2, 1.0, 2, 0.4, lead, 6, True))
+    total, _ = pto_check.refdp.simulate(sku, act, np.random.default_rng(0).random((2000, sku.T)))
+    assert value > 10 and abs(total.mean() - value) < 4 * total.std() / 2000**0.5
+
+
+@pytest.mark.parametrize("name,case", [("d1", pto_check.DEV["d1"]), ("d4", pto_check.DEV["d4"]), ("7", pto_check.CASES[7])])
+def test_told_the_true_demand_the_shipped_arm_stays_near_the_optimum_on_cases_it_was_developed_on(name, case):
+    """A regression check, not evidence of quality: three development cases, steady demand, lead time 1. Case 7 is the
+    erratic one (k 0.5) that D-0278's round was for; D-0275's arm earns 0.74 of the optimum on it
+    (R-20261225-035026-0539cb). The whole arm, PARAMS as shipped, with the truth for a forecast, earns at least 95% of
+    the exact optimum a day over days 20 to 79, on 200 demand paths."""
+    row = pto_check.compare(case, {"pto": pto}, paths=200, nets=4)
+    assert row["arms"]["pto"]["ratio"] > 0.95, (name, row)
+
+
+# ---------------------------------- prof-or's new cases: his rules (ledger events 2385 and 2388), on development cases
+def test_a_case_under_ten_cents_a_day_is_judged_by_its_gap_and_stays_out_of_the_mean():
+    rows = {1: {"optimum": 1.0, "arm": 0.96}, 2: {"optimum": 0.10, "arm": 0.102}, 3: {"optimum": 0.099, "arm": 0.0895},
+            4: {"optimum": 0.05, "arm": 0.0395}, 5: {"optimum": 0.0, "arm": 0.0}}
+    v = pto_check.judge(rows, {"A": (1, 2, 3), "B": (4, 5)})
+    assert v["cases_in_mean"] == 2 and v["mean_ratio"] == pytest.approx((0.96 + 1.02) / 2)
+    assert v["passed_by_ratio"] == [1, 2] and v["passed_by_gap"] == [3, 5]
+    assert v["misses"] == {4: {"gap": pytest.approx(-0.0105)}} and not v["bar_met"]
+    assert v["above_1.01"] == {2: pytest.approx(1.02)}
+    assert v["groups"] == {"A": {"mean_ratio": pytest.approx(0.99), "cases": 2}, "B": {"mean_ratio": None, "cases": 0}}
+    assert v["total_over_total"] == pytest.approx((0.96 + 0.102 + 0.0895 + 0.0395) / 1.249)
+    del rows[4]
+    assert pto_check.judge(rows, {})["bar_met"]
+    rows[1]["arm"] = 0.949                                          # one case under 0.95, though the mean is over 0.97
+    v = pto_check.judge(rows, {})
+    assert v["mean_ratio"] > 0.97 and v["misses"] == {1: {"ratio": 0.949, "gap": pytest.approx(-0.051)}} and not v["bar_met"]
+    rows[1]["arm"] = None                                           # an error inside the arm: a miss, and no mean at all
+    v = pto_check.judge(rows, {"A": (1, 2), "B": (3,)})
+    assert v["misses"] == {1: {"error": True}} and v["mean_ratio"] is None and v["groups"]["A"]["mean_ratio"] is None
+    assert v["total_over_total"] is None and not v["bar_met"]
+    assert v["groups"]["B"] == {"mean_ratio": None, "cases": 0}
+    assert pto_check.judge(rows, {"A": (1,), "B": (2,)})["groups"]["B"]["mean_ratio"] == pytest.approx(1.02)
+
+
+def test_the_result_names_the_cases_that_were_not_solved():
+    rows = {1: {"optimum": 1.0, "arm": 0.98}, 3: {"optimum": 1.0, "arm": 0.97}}
+    assert pto_check.judge(rows, {})["result"] == "met on 2 of 2 cases"
+    assert pto_check.judge(rows, {}, [2, 4])["result"] == "met on 2 of 4 cases; not solved: 2, 4"
+    rows[1]["arm"] = 0.9
+    assert pto_check.judge(rows, {}, [2])["result"] == "not met on 2 of 3 cases; not solved: 2"
+
+
+def test_a_case_too_large_to_solve_loses_a_pack_at_a_time_down_to_two():
+    case, asked = (3, 4, 2.0, 1, 0.35, 1, 20, True), []
+
+    def attempt(c, fits=0):
+        asked.append(c[6])
+        assert c[:6] + c[7:] == case[:6] + case[7:]                 # nothing else changes
+        return {"solved": c[6]} if c[6] <= fits else "out of memory"
+    assert pto_check.fitted(case, attempt) == (None, None, dict.fromkeys((20, 16, 12, 8), "out of memory"))
+    assert asked == [20, 16, 12, 8]
+    now, got, tried = pto_check.fitted(case, lambda c: attempt(c, 12))
+    assert now[6] == 12 and got == {"solved": 12} and list(tried) == [20, 16]
+    assert pto_check.fitted(case, lambda c: attempt(c, 20)) == (case, {"solved": 20}, {})
+
+
+def test_a_solve_over_its_time_is_stopped():
+    assert pto_check.attempt(pto_check.DEV["d10"], np.zeros((1, pto_check.PLAN_TO)), limit=0) == "over 0 minutes"
+
+
+def test_the_new_cases_refuse_any_other_arm_and_any_other_section(tmp_path, monkeypatch):
+    monkeypatch.setenv("HARNESS_RUN_DIR", str(tmp_path))
+    monkeypatch.setattr(pto_check, "FINAL", "0" * 64)
+    monkeypatch.setattr(pto_check, "sec_new", lambda *a: pytest.fail("went on with another arm"))
+    with pytest.raises(SystemExit, match="sha256"):
+        pto_check.main(["--sections", "new"])
+    with pytest.raises(SystemExit):
+        pto_check.main(["--sections", "new", "full"])
+
+
+def test_the_new_section_solves_everything_first_and_outlives_an_error_in_the_arm(monkeypatch):
+    """One development case twice, few paths. The arm that breaks on the first one is a miss there and is still played on
+    the second, where it is the shipped arm. Eight seeds each, 0 to 7."""
+    out, made, shipped = [], [], pto.make
+
+    def make(*args):
+        assert [r["case"] for r in out if "value" in r] == ["one", "two"]                   # both solved before any play
+        made.append(args[-1])
+        if len(made) == 1:
+            raise ValueError("broken")
+        return shipped(*args)
+    monkeypatch.setattr(pto, "make", make)
+    m = pto_check.sec_new(out.append, pto, dict.fromkeys(("one", "two"), pto_check.DEV["d10"]), 0, paths=40)
+    assert m["misses"]["one"] == {"error": True} and m["mean_ratio"] is None and made == [*range(8), *range(8)]
+    assert "ValueError: broken" in next(r["error"] for r in out if r.get("error"))
+    row = out[-1]
+    assert row["case"] == "two" and 0.8 < row["ratio"] < 1.2 and row["arm"]["ever_ordered"] and "neighbours" not in row
+
+
+def test_the_paths_go_to_the_seeds_in_turn_whatever_the_number_of_processes(monkeypatch):
+    """A development case moved off the grid, so that both versions are played; three seeds for time. Two processes give
+    what one gives, and that is what one player of the three seeds gives, path by path. The figures by seed and both
+    errors follow from it."""
+    monkeypatch.setattr(pto_check, "NETS", 3)
+    case, runs = (*pto_check.DEV["d1"][:3], 3, *pto_check.DEV["d1"][4:]), []
+    for processes in (1, 2):
+        out = []
+        pto_check.sec_new(out.append, pto, {"d1 at k 3": case}, 0, paths=12, processes=processes)
+        for row in (out[-1], out[-1]["neighbours"]):
+            assert row.pop("cpu_s") > 0
+        runs.append(out[-1])
+    assert runs[0] == runs[1]
+    u, (sku, act, _) = np.random.default_rng(0).random((12, pto_check.PLAN_TO)), pto_check.optimum(case)
+    best = pto_check.window(sku, act, u)[0]
+    for row, mixed in ((runs[0], False), (runs[0]["neighbours"], True)):
+        got = pto_check.window(sku, pto_check.Player(pto, case, range(3), mixed), u)[0]
+        gaps = [(got - best)[n::3].mean() for n in range(3)]
+        assert row["ratio"] == pytest.approx(got.mean() / best.mean()) and row["gap_by_seed"] == pytest.approx(gaps)
+        assert row["ratio_by_seed"] == pytest.approx([got[n::3].mean() / best[n::3].mean() for n in range(3)])
+        assert row["se_paths"] == pytest.approx((got - best).std(ddof=1) / 12**0.5)
+        assert row["se_seeds"] == pytest.approx(np.std(gaps, ddof=1) / 3**0.5) and row["se_seeds"] > 0
+
+
+def test_what_is_printed_beside_a_profit_is_what_happened():
+    """Orders, write-offs, lost units, price and days below list of a fixed policy, against a day-by-day loop over whole
+    units, oldest sold first, on four paths; lost units and prices over the days with stock. The loop's own profit is the
+    section's."""
+    case = (3, 4, 2.0, 1, 0.35, 2, 12, True)
+    sku, u = pto_check.exact_sku(case), np.random.default_rng(5).random((4, pto_check.PLAN_TO))
+
+    def act(t, X):
+        room = X.sum(axis=1) <= 8
+        return np.where(X[:, 2] > 0, 2, 5), room.astype(int), 0     # 70% of list when something is on its last day
+    paths = pto_check.watched(sku, act, u)
+    want, stocked = np.zeros((4, 3)), []
+    for m in range(4):
+        shelf, coming = [], 0                                       # days left of each unit, oldest first
+        for t in range(80):
+            j, q = (2 if 1 in shelf else 5), int(len(shelf) + coming <= 8)
+            d = nbinom.ppf(u[m, t], 1, 1 / (1 + sku.lam[t] * sku.lift[j]))
+            sold = int(min(d, len(shelf)))
+            left = [x - 1 for x in shelf[sold:]]
+            waste = left.count(0)
+            gain = (sku.prices[j] - sku.c) * sold - sku.c * waste - sku.h * (len(left) - waste) - 0.25 * q
+            if t >= 20:
+                want[m] += [gain / 60, q, waste]
+                stocked += [(d - sold, sku.prices[j], j < 5)] if shelf else []
+            shelf, coming = [x for x in left if x] + [3] * coming, 4 * q
+    np.testing.assert_allclose(paths["profit"], want[:, 0], atol=1e-9)
+    lost, price, below = np.array(stocked, dtype=float).T
+    seen = pto_check.means(paths)
+    assert [seen[k] for k in ("profit", "orders", "units_written_off")] == pytest.approx(want.mean(axis=0).tolist())
+    assert [seen[f"with_stock_{k}"] for k in ("units_lost", "mean_price", "share_below_list")
+            ] == pytest.approx([lost.sum() / 4, price.mean(), below.mean()])
+    assert want[:, 2].sum() > 0 and lost.sum() > 0 and seen["ever_ordered"]
+    assert seen["share_of_days_with_stock"] == pytest.approx(len(price) / 240) and len(price) < 240
+
+
+def draws(k, mixed=False):
+    """(days, scenarios) of the arm's own sampler at list on day 0, one unit a day, told dispersion k."""
+    player = pto_check.Player(pto, (3, 2, 1.0, k, 0.40, 1, 8, False), [0], mixed)
+    f = player.forecast(0)
+    f.record({**player.obs, "day": 0})
+    f.update(player.obs)
+    return f.scenarios(player.obs, 3)(0, np.array([LIST]), 3)[:, 0]
+
+
+@pytest.mark.parametrize("k", [0.3, 1.0])
+def test_told_the_truth_means_the_true_dispersion_even_off_the_arms_grid(k):
+    """0.3 is not on the arm's grid. Its scenarios are then the true distribution's strata all the same, and PARAMS is
+    untouched. 1 is on it."""
+    shipped, M = dict(pto.PARAMS), pto.PARAMS["scenarios"]
+    lam = math.exp(pto.LOG0 + round(-pto.LOG0 / pto.STEP) * pto.STEP)                 # the table's log mean nearest to 0
+    want = nbinom.ppf((np.arange(M) + 0.5) / M, k, k / (k + lam))
+    assert all(np.array_equal(np.sort(day), want) for day in draws(k))
+    assert pto.PARAMS == shipped
+
+
+@pytest.mark.parametrize("name,case", [("d4", pto_check.DEV["d4"]), ("7", pto_check.CASES[7])])
+def test_given_the_true_dispersion_nothing_in_the_arm_reads_its_grid(name, case, monkeypatch):
+    """Two development cases, the second an erratic one planned with later-day markdowns. With a grid that has nothing to
+    do with them, every path's profit is the one the shipped grid gives, which holds both true values: so the plan's
+    reorder levels, its test for the markdown rule and its values know the dispersion from the scenarios alone."""
+    sku, u = pto_check.exact_sku(case), np.random.default_rng(3).random((10, pto_check.TO))
+    shipped = pto_check.window(sku, pto_check.Player(pto, case, [0]), u)[0]
+    monkeypatch.setitem(pto.PARAMS, "k_grid", (7.0,))
+    assert np.array_equal(pto_check.window(sku, pto_check.Player(pto, case, [0]), u)[0], shipped)
+
+
+def test_the_two_neighbours_keep_the_mean_of_one_over_k():
+    grid = pto.PARAMS["k_grid"]
+    w = pto_check.neighbours(3, grid)
+    assert dict(zip(grid, w, strict=True)) == {**dict.fromkeys(grid, 0.0), 2.0: pytest.approx(1 / 3), 4.0: pytest.approx(2 / 3)}
+    for k in (0.12, 0.3, 0.8, 1.5, 60):
+        w = pto_check.neighbours(k, grid)
+        assert w.sum() == pytest.approx(1) and w @ (1 / np.array(grid)) == pytest.approx(1 / k)
+        lo, hi = np.flatnonzero(w)
+        assert hi == lo + 1 and grid[lo] < k < grid[hi]
+    assert pto_check.neighbours(2.0, grid).tolist() == [float(g == 2) for g in grid]
+    with pytest.raises(AssertionError):
+        pto_check.neighbours(0.05, grid)
+
+
+def test_a_scenario_keeps_one_of_the_two_neighbours_throughout():
+    """On the same uniforms, each scenario of the mixture at k = 3 is on all its days the one for k = 2 or the one for
+    k = 4, a third and two thirds of them."""
+    mixed, two, four = draws(3, mixed=True), draws(2), draws(4)
+    is_two, is_four = (mixed == two).all(axis=0), (mixed == four).all(axis=0)
+    assert (is_two | is_four).all() and not np.array_equal(two, four)
+    assert (~is_four).mean() <= 1 / 3 + 0.01 and (~is_two).mean() <= 2 / 3 + 0.01
+    assert not np.array_equal(mixed, draws(3))
 
 
 # --------------------------------------------------------------------------- the whole arm
@@ -359,16 +578,31 @@ def test_the_horizon_and_the_calendar_are_protocol_4_9s(monkeypatch):
 
 
 def test_estimation_error_widens_the_scenarios():
-    """The same forecast with its coefficient draws set to the mode: a SKU's total demand over two weeks varies
-    less, for every SKU, because an error in the level is shared by all days."""
+    """The same forecast on the same morning, so with the same draws, once with its coefficients held at the mode: a
+    SKU's total demand over two weeks varies less, for every SKU, because an error in the level is shared by all days."""
     f, *_, obs = long_history(10)
     days, spread = 14, []
-    for scale in (1.0, 0.0):
-        f.scenarios(obs, days)
-        f.normal = f.normal * scale
+    for scale in (1.0, 1e12):
+        f.precision = {g: p * scale for g, p in f.precision.items()}
         demand_of = f.scenarios(obs, days)
         spread.append([demand_of(i, np.array([LIST]), days)[:, 0].sum(axis=0).var() for i in range(8)])
     assert (np.array(spread[0]) > 1.1 * np.array(spread[1])).all(), spread
+
+
+def test_the_draws_change_by_the_day_and_fill_every_stratum():
+    """prof-or T3.2 r1 m5. The same morning gives the same scenarios twice; the next one gives others. At a known mean
+    each day's M demands are the M mid-stratum quantiles, whatever the day's shift."""
+    f, *_, obs = long_history(10)
+    f.precision, M = {g: p * 1e12 for g, p in f.precision.items()}, pto.PARAMS["scenarios"]
+    f.weights = np.eye(len(pto.PARAMS["k_grid"]))[[3] * 8]
+    first, again = (f.scenarios(obs, 5)(7, np.array([LIST]), 5)[:, 0] for _ in range(2))
+    f.y, f.rows = np.hstack([f.y, f.y[:, -1:]]), np.vstack([f.rows, f.rows[-1:]])
+    other = f.scenarios(obs, 5)(7, np.array([LIST]), 5)[:, 0]
+    assert (first == again).all() and (first != other).any(axis=1).all()
+    assert (np.sort(first) == np.sort(other)).all() and first.shape == (5, M)
+    few = pto.PARAMS["coarse"]                                      # the coarse pass sees a stratified sample too
+    blocks, part = np.sort(first).reshape(5, few, -1), np.sort(first[:, :few])
+    assert M > few and ((blocks[..., 0] <= part) & (part <= blocks[..., -1])).all()
 
 
 def test_an_episode_repeats_exactly():

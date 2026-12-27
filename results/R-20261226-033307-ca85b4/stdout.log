@@ -1,0 +1,2 @@
+switch_ge                    author tests: RED | my fuzz: RED | 42 s | 1 failed, 2 passed, 11 deselected in 28.54s | differ
+index_int8                   author tests: RED | my fuzz: RED | 18 s | 1 failed, 11 deselected in 1.13s | differ

@@ -1294,6 +1294,93 @@
     "integrity-auditor"
    ],
    "gate": "G4"
+  },
+  {
+   "id": "T4.2b",
+   "phase": "4",
+   "title": "The runner refuses a run whose kind, worlds or campaign differ from the ledger, for every arm",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.2a"
+   ],
+   "accept": "(1) For every arm, experiments/evaluate.py refuses before any episode a run whose run ID, kind, mock flag, declared worlds or campaign is not what the ledger recorded for the run whose folder it writes to; one test per value, one of them integrity-auditor's case of T4.2a r3 through the real ./h in a throwaway lab (filed with --worlds dev, HARNESS_WORLDS=test inside the command, a test-family world), and a registered run shows them passing. (2) What a run without a ledger record may do is decided and recorded, so that evaluate.py cannot give a citable result or open the test-world seal that way; tests/runner still passes. (3) The check that the installed storegym equals src/storegym also holds in the process that plays the episode (probe R of test-engineer's T4.2a r2 is a test), and a file left over in the installed copy is tested. (4) Merged before T2.6 writes any test world and before T4.4 freezes evaluate.py.",
+   "review": [
+    "test-engineer",
+    "integrity-auditor"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T4.2c",
+   "phase": "4",
+   "title": "The last small gaps in evaluate.py's run check, before it is frozen",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.2b"
+   ],
+   "accept": "(1) A run's own folder means the results folder of the lab whose ledger is read, not any folder of that name (integrity-auditor, T4.2b r2, first finding), with a test. (2) Tests that turn red on each breakage that survived test-engineer's T4.2b r2: the episode's process no longer compares the arm (X23) or the campaign (X22), it refuses every shift episode (X21), the runner no longer follows links (X18). (3) The list of what is still possible names --episode started by hand on train and dev worlds. (4) A registered run shows the tests passing, and it is merged before T4.4 freezes evaluate.py.",
+   "review": [
+    "test-engineer"
+   ],
+   "gate": "G4"
+  },
+  {
+   "id": "T1.11",
+   "phase": "1",
+   "title": "The first amendment after the G1 signature",
+   "owner": "protocol-author",
+   "deps": [],
+   "accept": "Every item of docs/plans/amendment-1-items.md is drafted as exact replacement text for the protocol or env_spec, or answered with a reason, with the hypotheses it touches and the expected effect on each; the drafts are reviewed by prof-stats, prof-rl and prof-or; nothing enters either document before Hari has signed G1 and approved the items protocol 12 reserves for Hari; after that the merged text equals the reviewed text.",
+   "review": [
+    "prof-stats",
+    "prof-rl",
+    "prof-or"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T3.3b",
+   "phase": "3",
+   "title": "The runner writes the reference arms' figures by SKU to a file of their own",
+   "owner": "baseline-engineer",
+   "deps": [
+    "T3.1",
+    "T1.11"
+   ],
+   "accept": "In every kind of run experiments/evaluate.py writes reference_report and the realised profit by SKU of naive, oracle, oracle-list and hindsight to one file of its own in the run folder, as protocol 5.1 says after the first amendment, and no longer writes reference_report to episodes.jsonl; hindsight_bound stays there. The profits by SKU add up to the episode's profit, by test. No other arm's record changes, shown by a comparison from main. It is merged before T3.3a's first run and before T4.4 freezes evaluate.py.",
+   "review": [
+    "test-engineer",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T3.3c",
+   "phase": "3",
+   "title": "hindsight needs less memory, with exactly the same output",
+   "owner": "baseline-engineer",
+   "deps": [
+    "T3.3"
+   ],
+   "accept": "One hindsight episode peaks at 3 GB of memory footprint or less at d_L 0, +2, +4 and +6 on a full-size world, measured in a registered run, so that four fit side by side on the recorded machine; and every output (bound, dual, incumbent, method, status, prices, orders) is exactly equal to that of the code T3.3 passed, for every SKU at the four levels, by a registered comparison. Or: a report that this cannot be done without changing an output, with the measured peak and time per episode at each level, from which the lead plans the campaign. No route, limit or solver setting of D-0211 changes. It is merged before T3.7's first official run.",
+   "review": [
+    "test-engineer"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T3.3d",
+   "phase": "3",
+   "title": "Three small points left by the oracle's second review",
+   "owner": "baseline-engineer",
+   "deps": [
+    "T3.3"
+   ],
+   "accept": "(1) metrics.full_size.oracle_vs_naive_seeds_0_3 and quality_age_blind_rows in experiments/bounds_check.py count each row under its own kind of plan, age-aware apart from age-blind, with a test that fails on the old code. (2) A registered run values refdp.plan at five times BUDGET for every SKU that plays the restricted DP at d_L +2, +4 and +6, seed 0, and prints its stated value beside the one played, with standard errors; it is reported whatever it shows, informs wording only and does not change the planner (D-0295). (3) A tie in the age-aware family's base index at equal distance from list no longer stops an episode: the rule is settled by a recorded decision before the code, has a test, and is reached only where the code of T3.3 stopped with an assertion, so no finished run changes. All merged before the first official run of oracle or oracle-list.",
+   "review": [
+    "prof-or"
+   ],
+   "gate": "G3"
   }
  ]
 }

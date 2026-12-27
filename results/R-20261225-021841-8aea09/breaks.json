@@ -1,0 +1,910 @@
+{
+ "base": {
+  "exit": 0,
+  "summary": "55 passed in 3.12s",
+  "failed": []
+ },
+ "breaks": [
+  {
+   "name": "\"m_Q\": (0.0, 1.0),   -> \"m_Q\": (1.0, 1.0),  ",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed in 1.52s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_file_holds_attempt_0_as_the_protocol_fixes_it"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "\"D\": (2, 1, 0),   -> \"D\": (2, 1, 1),  ",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed in 1.50s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_file_holds_attempt_0_as_the_protocol_fixes_it"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "LIFT_CAP = 8.0 -> LIFT_CAP = 9.0",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 34 passed in 1.54s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_correction_stops_at_the_lift_cap"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "LOOK = 2.0 -> LOOK = 1.0",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 31 passed in 1.56s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_a_dropped_sku_is_looked_at_again_once_its_history_is_empty"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "LOOK = 2.0 -> LOOK = 4.0",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 32 passed in 1.53s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_there_is_no_second_look_where_twice_the_estimate_would_not_pay"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "if H < MIN_DAYS: -> if H < MIN_DAYS - 1:",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 10 passed in 1.55s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_an_unknown_parameter_and_a_history_under_7_days_are_refused"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "mult ** -b -> mult ** b",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 29 passed in 1.56s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_base_price_is_the_index_at_which_a_case_earns_most"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "n * pdtrc(n, mean) + mean * pdtr(n - 1, mean) -> np.minimum(n, mean)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 27 passed in 1.55s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_expected_sales_of_a_case_by_hand"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "n * pdtrc(n, mean) -> n * pdtrc(n - 1, mean)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 27 passed in 1.53s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_expected_sales_of_a_case_by_hand"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "(rate * obs[\"shelf_life\"])[:, None] * lift(MULT, p / (p - c)) -> (rate * obs[\"shelf_life\"])[:, None]",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 29 passed in 1.55s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_base_price_is_the_index_at_which_a_case_earns_most"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "(rate * obs[\"shelf_life\"])[:, None] -> (rate * 7)[:, None]",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 28 passed in 1.61s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_a_perishable_is_ordered_only_if_a_case_is_expected_to_pay"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "earns = p * MULT * sold -> earns = p * sold",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 12 passed in 1.57s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": " - obs[\"disposal_rate\"][0] * c * (n - sold) -> ",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 28 passed in 1.57s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_a_perishable_is_ordered_only_if_a_case_is_expected_to_pay"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "(n - sold) - obs[\"order_fee\"][0] -> (n - sold)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 28 passed in 1.54s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_a_perishable_is_ordered_only_if_a_case_is_expected_to_pay"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "np.arange(8) >= obs[\"price_range\"][:, :1] -> np.arange(8) > obs[\"price_range\"][:, :1]",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 21 passed in 1.55s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_it_orders_at_s_and_not_above_it"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "np.arange(8) >= obs[\"price_range\"][:, :1] -> np.arange(8) >= 0",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 28 passed in 1.55s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_a_perishable_is_ordered_only_if_a_case_is_expected_to_pay"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "np.arange(8) <= top[:, None] -> np.arange(8) < 8",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 12 passed in 1.52s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "np.arange(8) <= top[:, None] -> np.arange(8) <= 5",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 29 passed in 1.55s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_base_price_is_the_index_at_which_a_case_earns_most"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "base = np.where(life > 0, best, top) -> base = top",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 29 passed in 1.55s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_base_price_is_the_index_at_which_a_case_earns_most"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "base = np.where(life > 0, best, top) -> base = best",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 12 passed in 1.53s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "(life == 0) | (earns > 0) -> (earns > 0)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 12 passed in 1.52s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "stocked & (net <= s) -> (net <= s)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 26 passed in 1.54s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_estimate_is_floored_at_half_a_sale_per_history"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": " | (look & (best_case(LOOK * rate, top, obs)[1] > 0)) -> ",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 31 passed in 1.55s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_a_dropped_sku_is_looked_at_again_once_its_history_is_empty"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "look & (best_case(LOOK * rate, top, obs)[1] > 0) -> look",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 32 passed in 1.54s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_there_is_no_second_look_where_twice_the_estimate_would_not_pay"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "(look | ~in_stock.any(axis=1)) & ~fresh -> ~in_stock.any(axis=1)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 31 passed in 1.54s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_a_dropped_sku_is_looked_at_again_once_its_history_is_empty"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "(look | ~in_stock.any(axis=1)) & ~fresh -> look | ~in_stock.any(axis=1)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 47 passed in 1.70s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_arm_equals_the_plain_version_and_every_branch_is_met[theta0]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "~in_stock.any(axis=1)) & ~fresh -> ~fresh)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 31 passed in 1.55s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_a_dropped_sku_is_looked_at_again_once_its_history_is_empty"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "(theta[\"w\"] or H) -> H",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 41 passed in 1.54s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_window_widens_below_7_in_stock_days_and_never_uses_a_sold_out_day"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "np.arange(H) >= H - -> np.arange(H) > H -",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 12 passed in 1.52s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "days = in_stock & recent -> days = np.broadcast_to(recent, in_stock.shape)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 23 passed in 1.54s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_a_rounding_error_never_adds_a_case"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "keepdims=True) < MIN_DAYS -> keepdims=True) <= MIN_DAYS",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 41 passed in 1.55s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_window_widens_below_7_in_stock_days_and_never_uses_a_sold_out_day"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "fresh, mean = n >= MIN_DAYS -> fresh, mean = n > MIN_DAYS",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 23 passed in 1.52s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_a_rounding_error_never_adds_a_case"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "fresh, mean = n >= MIN_DAYS -> fresh, mean = n >= 1",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 31 passed in 1.53s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_a_dropped_sku_is_looked_at_again_once_its_history_is_empty"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": " / lift(obs[\"price_hist\"], b[:, None]) * days ->  * days",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 33 passed in 1.53s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_sales_on_a_marked_down_day_count_at_their_rate_at_list"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "np.maximum(mean, 1 / (2 * H)) -> mean",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 26 passed in 1.52s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_estimate_is_floored_at_half_a_sale_per_history"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "1 / (2 * H) -> 1 / H",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 26 passed in 1.52s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_estimate_is_floored_at_half_a_sale_per_history"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "1 / (2 * H) -> 1 / 56",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 26 passed in 1.54s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_estimate_is_floored_at_half_a_sale_per_history"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "rate = np.where(fresh, np.maximum(mean, 1 / (2 * H)), rate) -> rate = np.maximum(mean, 1 / (2 * H))",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 31 passed in 1.52s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_a_dropped_sku_is_looked_at_again_once_its_history_is_empty"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "np.maximum(n - 1, 1) -> np.maximum(n, 1)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 12 passed in 1.51s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "spread = np.where(fresh, np.sqrt((off ** 2).sum(axis=1) / np.maximum(n - 1, 1)), spread) -> spread = np.sqrt((off ** 2).sum(axis=1) / np.maximum(n - 1, 1))",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 47 passed in 1.63s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_arm_equals_the_plain_version_and_every_branch_is_met[theta0]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "mean[:, None] * (omega @ on.T)) * days -> mean[:, None]) * days",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 39 passed in 1.53s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_spread_is_taken_around_the_weekday_means"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "(omega @ on.T)) * days -> (omega @ on.T))",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 42 passed in 1.55s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_last_estimate_is_carried_below_7_in_stock_days_in_all_of_H[None]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "up = lift(MULT[base], b) -> up = 1.0",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 35 passed in 1.54s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_estimate_used_for_orders_is_the_one_at_the_base_price"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "spread * up, np.sqrt(mu) -> spread, np.sqrt(mu)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 47 passed in 1.58s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_arm_equals_the_plain_version_and_every_branch_is_met[theta0]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "np.maximum(spread * up, np.sqrt(mu)) -> spread * up",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 12 passed in 1.52s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "(today - H + np.arange(H)) % 7 -> (today - H + 1 + np.arange(H)) % 7",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 36 passed in 1.54s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_weekday_factors_cover_today_and_the_next_L_days"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "out=profile.copy() -> out=np.ones_like(profile)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 37 passed in 1.55s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_a_weekday_factor_keeps_its_last_defined_value"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "(fresh * mean)[:, None] * (days @ on) -> mean[:, None] * (days @ on)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 42 passed in 1.54s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_last_estimate_is_carried_below_7_in_stock_days_in_all_of_H[None]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "fresh[:, None] * (sales @ on) -> sales @ on",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 47 passed in 1.61s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_arm_equals_the_plain_version_and_every_branch_is_met[theta0]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "if theta[\"weekday\"]: -> if True:",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 28 passed in 1.52s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_a_perishable_is_ordered_only_if_a_case_is_expected_to_pay"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "(today + h) % 7 -> (today + 1 + h) % 7",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 36 passed in 1.54s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_weekday_factors_cover_today_and_the_next_L_days"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "h <= L[:, None] -> h < L[:, None]",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 12 passed in 1.50s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "life <= SHORT -> life < SHORT",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 19 passed in 1.51s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_dz_goes_to_its_class_and_the_classes_split_at_7_days"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "np.sqrt(L + 1) -> np.sqrt(L)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 11 passed in 1.50s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_protocol_4_10s_two_worked_reorder_examples"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "s = mu * ahead + z -> s = mu * (L + 1) + z",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 36 passed in 1.54s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_weekday_factors_cover_today_and_the_next_L_days"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "2 * obs[\"order_fee\"] -> obs[\"order_fee\"]",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 11 passed in 1.52s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_protocol_4_10s_two_worked_reorder_examples"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "theta[\"m_Q\"][0] * np.minimum(eoq, mu * life) -> theta[\"m_Q\"][0] * eoq",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 11 passed in 1.51s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_protocol_4_10s_two_worked_reorder_examples"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "theta[\"m_Q\"][0] * np.minimum -> theta[\"m_Q\"][1] * np.minimum",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 18 passed in 1.53s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_attempt_0_gives_a_perishable_no_reorder_gap_and_a_non_perishable_its_eoq"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "theta[\"m_Q\"][1] * eoq -> theta[\"m_Q\"][0] * eoq",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 17 passed in 1.54s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_textbook_eoq"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "mu * (L + life), np.inf -> mu * life, np.inf",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 11 passed in 1.50s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_protocol_4_10s_two_worked_reorder_examples"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "mu * (L + life), np.inf -> mu * (L + life), mu * L",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 11 passed in 1.51s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_protocol_4_10s_two_worked_reorder_examples"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "return s, np.maximum(s, np.minimum(s + q, cap)) -> return s, np.minimum(s + q, cap)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 20 passed in 1.54s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_perishable_cap_never_pushes_S_below_s_and_spares_non_perishables"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "left <= k -> left < k",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 24 passed in 1.52s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_projected_outdating_is_taken_off_the_inventory_position"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "(life[:, None] > 0) & (left <= k) -> left <= k",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 12 passed in 1.51s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "obs[\"on_hand\"].sum(axis=1) + obs[\"pipeline\"].sum(axis=1) -> obs[\"on_hand\"].sum(axis=1)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 21 passed in 1.53s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_it_orders_at_s_and_not_above_it"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "k <= np.minimum(L + 1, life) -> k <= np.minimum(L, life)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 25 passed in 1.53s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_outdating_looks_over_each_skus_own_lead_time_plus_one_day"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "k <= np.minimum(L + 1, life) -> k <= np.minimum(L + 2, life)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 25 passed in 1.58s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_outdating_looks_over_each_skus_own_lead_time_plus_one_day"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "range(1, int(L.max()) + 2) -> range(1, int(L.max()) + 1)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 25 passed in 1.56s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_outdating_looks_over_each_skus_own_lead_time_plus_one_day"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "range(1, int(L.max()) + 2) -> range(1, int(L.max()) + 3)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 0,
+   "summary": "55 passed in 3.26s",
+   "failed": [],
+   "verdict": "survived"
+  },
+  {
+   "name": "net = ip - outdating -> net = ip",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 24 passed in 1.57s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_projected_outdating_is_taken_off_the_inventory_position"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "expiring(k) - mu * k -> expiring(k) - mu",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 24 passed in 1.56s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_projected_outdating_is_taken_off_the_inventory_position"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "np.ceil(np.round((S - net) / obs[\"case_pack\"], 9)) -> np.ceil((S - net) / obs[\"case_pack\"])",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 23 passed in 1.68s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_a_rounding_error_never_adds_a_case"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "(net <= s) & (net < S) -> (net < s) & (net < S)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 21 passed in 1.94s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_it_orders_at_s_and_not_above_it"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "(net <= s) & (net < S) -> (net < S)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 12 passed in 1.53s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "np.minimum(cases, q_max) -> cases",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 22 passed in 1.53s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_order_is_the_fewest_cases_and_at_most_q_max"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "expiring(k) > theta -> expiring(k) >= theta",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 44 passed in 1.57s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_expiry_bands_mark_down_only_above_their_threshold"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "theta[\"m_psi\"] * mu * k -> theta[\"m_psi\"] * mu",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 44 passed in 1.57s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_expiry_bands_mark_down_only_above_their_threshold"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "theta[\"m_psi\"] * mu * k -> mu * k",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 44 passed in 1.58s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_expiry_bands_mark_down_only_above_their_threshold"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "np.minimum(price, base - depth) -> base - depth",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 30 passed in 1.55s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_markdown_bands_step_down_from_the_skus_own_base_price"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "np.minimum(price, base - depth) -> np.minimum(price, top - depth)",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 30 passed in 1.62s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_markdown_bands_step_down_from_the_skus_own_base_price"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "ip > S + m_O * mu -> ip >= S + m_O * mu",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 46 passed in 1.64s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_overstock_trigger_reads_the_whole_inventory_position"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "ip > S + m_O * mu -> net > S + m_O * mu",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 46 passed in 1.60s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_overstock_trigger_reads_the_whole_inventory_position"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "np.minimum(price, base - D_O) -> base - D_O",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 46 passed in 1.61s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_overstock_trigger_reads_the_whole_inventory_position"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "np.clip(price, lo, hi) -> price",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 45 passed in 1.58s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_base_price_and_the_allowed_range"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "LIST + theta[\"b\"] -> LIST",
+   "file": "experiments/arms/heuristic.py",
+   "exit": 1,
+   "summary": "1 failed, 29 passed in 1.58s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_base_price_is_the_index_at_which_a_case_earns_most"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "~out[:-1]]), H -> ~out[1:]]), H",
+   "file": "experiments/evaluate.py",
+   "exit": 1,
+   "summary": "1 failed, 53 passed in 3.17s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_runner_counts_what_the_arm_saw"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "carried = in_stock.sum(axis=2) < 7 -> carried = in_stock.sum(axis=2) <= 7",
+   "file": "experiments/evaluate.py",
+   "exit": 1,
+   "summary": "1 failed, 52 passed in 3.24s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_runner_counts_the_fallbacks_by_hand"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": ".sum(axis=2) < 7) & ~carried -> .sum(axis=2) < 7)",
+   "file": "experiments/evaluate.py",
+   "exit": 1,
+   "summary": "1 failed, 52 passed in 3.22s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_runner_counts_the_fallbacks_by_hand"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "H - (w or H): -> H - (w or H) + 1:",
+   "file": "experiments/evaluate.py",
+   "exit": 1,
+   "summary": "1 failed, 52 passed in 3.16s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_the_runner_counts_the_fallbacks_by_hand"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "if arm == \"heuristic\": -> if arm == \"none\":",
+   "file": "experiments/evaluate.py",
+   "exit": 1,
+   "summary": "1 failed, 54 passed in 3.38s",
+   "failed": [
+    "experiments/tests/test_heuristic.py::test_a_full_size_episode_through_the_runner"
+   ],
+   "verdict": "caught"
+  }
+ ],
+ "survives": {
+  "range(1, int(L.max()) + 2) -> range(1, int(L.max()) + 3)": "the extra pass changes nothing: k <= min(L + 1, SL) is false for every SKU there"
+ }
+}

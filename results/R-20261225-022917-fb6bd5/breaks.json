@@ -1,0 +1,654 @@
+{
+ "base": {
+  "exit": 0,
+  "summary": "41 passed in 20.55s",
+  "failed": []
+ },
+ "breaks": [
+  {
+   "id": "H1",
+   "name": "H1 no hold in substitute",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "3 failed, 37 passed, 1 deselected in 17.35s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_hold_acts_on_the_un_normalised_outputs_before_the_normaliser",
+    "experiments/tests/test_ppo.py::test_a_feature_from_pipeline_and_an_unheld_field_sees_the_unheld_value",
+    "experiments/tests/test_ppo.py::test_the_network_does_not_read_stock_on_order_and_the_decoder_does"
+   ]
+  },
+  {
+   "id": "H2",
+   "name": "H2 decoder reads the held observation (the rule D-0258 replaced)",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 38 passed, 1 deselected in 17.70s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_the_network_does_not_read_stock_on_order_and_the_decoder_does",
+    "experiments/tests/test_ppo.py::test_the_decoder_counts_stock_on_order_at_a_longer_lead_time"
+   ]
+  },
+  {
+   "id": "N1",
+   "name": "N1 training normaliser sees raw, no refusal",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.59s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_training_refuses_a_world_that_moves_a_held_input"
+   ]
+  },
+  {
+   "id": "N2",
+   "name": "N2 evaluation updates a private running normaliser in Policy",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "3 failed, 37 passed, 1 deselected in 13.27s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_no_evaluation_updates_the_normaliser[single]",
+    "experiments/tests/test_ppo.py::test_no_evaluation_updates_the_normaliser[sb3]",
+    "experiments/tests/test_ppo.py::test_the_decoder_change_leaves_every_action_unchanged_while_the_pipeline_is_empty"
+   ]
+  },
+  {
+   "id": "N3",
+   "name": "N3 evaluation updates the checkpoint's normaliser in place",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "4 failed, 36 passed, 1 deselected in 17.33s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_no_evaluation_updates_the_normaliser[single]",
+    "experiments/tests/test_ppo.py::test_no_evaluation_updates_the_normaliser[sb3]",
+    "experiments/tests/test_ppo.py::test_evaluation_does_not_depend_on_episode_order",
+    "experiments/tests/test_ppo.py::test_future_demand_parameters_do_not_reach_the_past"
+   ]
+  },
+  {
+   "id": "F1",
+   "name": "F1 encode runs the feature map on the held observation",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.51s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_a_feature_from_pipeline_and_an_unheld_field_sees_the_unheld_value"
+   ]
+  },
+  {
+   "id": "F2",
+   "name": "F2 features() computes every output from held values",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.16s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_a_feature_from_pipeline_and_an_unheld_field_sees_the_unheld_value"
+   ]
+  },
+  {
+   "id": "F3",
+   "name": "F3 a feature reads pipeline without declaring it",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 38 passed, 1 deselected in 17.41s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_the_network_does_not_read_stock_on_order_and_the_decoder_does",
+    "experiments/tests/test_ppo.py::test_each_features_declared_sources_are_the_fields_it_reads"
+   ]
+  },
+  {
+   "id": "C1",
+   "name": "C1 substitute drops the (x - x_train)/s term",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.13s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_c_run_input_enters_at_its_structural_scale_and_is_never_clipped"
+   ]
+  },
+  {
+   "id": "C2",
+   "name": "C2 encode ignores the structural scales",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 16.90s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_c_run_input_enters_at_its_structural_scale_and_is_never_clipped"
+   ]
+  },
+  {
+   "id": "C3",
+   "name": "C3 C_run input clipped",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.04s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_c_run_input_enters_at_its_structural_scale_and_is_never_clipped"
+   ]
+  },
+  {
+   "id": "C4",
+   "name": "C4 C_run inputs count in the clip fields",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 38 passed, 1 deselected in 17.02s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_c_run_input_enters_at_its_structural_scale_and_is_never_clipped",
+    "experiments/tests/test_ppo.py::test_the_four_counts_on_a_constructed_episode"
+   ]
+  },
+  {
+   "id": "C5",
+   "name": "C5 shelf_life scale 1 instead of 30",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 38 passed, 1 deselected in 17.66s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_structural_scales_follow_protocol_4_3",
+    "experiments/tests/test_ppo.py::test_c_run_input_enters_at_its_structural_scale_and_is_never_clipped"
+   ]
+  },
+  {
+   "id": "K1",
+   "name": "K1 single: every checkpoint gets the final C_run",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.50s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_checkpoint_k_is_the_state_after_update_k[single]"
+   ]
+  },
+  {
+   "id": "K2",
+   "name": "K2 sb3: every checkpoint gets the final C_run",
+   "file": "sb3_ref.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.36s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_checkpoint_k_is_the_state_after_update_k[sb3]"
+   ]
+  },
+  {
+   "id": "K3",
+   "name": "K3 single: every checkpoint gets the final normaliser",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.34s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_checkpoint_k_is_the_state_after_update_k[single]"
+   ]
+  },
+  {
+   "id": "K4",
+   "name": "K4 sb3: checkpoints hold weights from before the update",
+   "file": "sb3_ref.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 38 passed, 1 deselected in 17.42s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_checkpoint_k_is_the_state_after_update_k[sb3]",
+    "experiments/tests/test_ppo.py::test_sb3s_own_training_diagnostics_are_kept"
+   ]
+  },
+  {
+   "id": "K5",
+   "name": "K5 sb3: every checkpoint gets the final normaliser",
+   "file": "sb3_ref.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.32s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_checkpoint_k_is_the_state_after_update_k[sb3]"
+   ]
+  },
+  {
+   "id": "Q1",
+   "name": "Q1 clip count one-sided",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 16.89s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_the_four_counts_on_a_constructed_episode"
+   ]
+  },
+  {
+   "id": "Q2",
+   "name": "Q2 input_days ignores SKU positions",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.53s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_the_four_counts_on_a_constructed_episode"
+   ]
+  },
+  {
+   "id": "Q3",
+   "name": "Q3 held days counted per SKU-day",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.08s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_the_four_counts_on_a_constructed_episode"
+   ]
+  },
+  {
+   "id": "Q4",
+   "name": "Q4 evaluator counts on the held observation",
+   "file": "crosscheck.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "3 failed, 37 passed, 1 deselected in 17.30s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_evaluator_writes_the_four_counts_and_zero_held_days_on_a_nominal_world",
+    "experiments/tests/test_ppo.py::test_the_episode_runner_counts_with_this_file_as_d0240_says[ppo]",
+    "experiments/tests/test_ppo.py::test_the_episode_runner_counts_with_this_file_as_d0240_says[ppo-ref]"
+   ]
+  },
+  {
+   "id": "Q5",
+   "name": "Q5 untrained days counted per SKU-day",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.68s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_the_four_counts_on_a_constructed_episode"
+   ]
+  },
+  {
+   "id": "Q6",
+   "name": "Q6 clip days counted per SKU-day",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.24s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_the_four_counts_on_a_constructed_episode"
+   ]
+  },
+  {
+   "id": "L1",
+   "name": "L1 normalise() does not clip at all",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.21s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_every_normaliser_clips_at_no_more_than_10"
+   ]
+  },
+  {
+   "id": "L2",
+   "name": "L2 clipped() clips at ten times the bound",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.27s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_every_normaliser_clips_at_no_more_than_10"
+   ]
+  },
+  {
+   "id": "L3",
+   "name": "L3 training input unclipped",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.60s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_every_normaliser_clips_at_no_more_than_10"
+   ]
+  },
+  {
+   "id": "L4",
+   "name": "L4 Encoder accepts a clip of 11",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.86s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_every_normaliser_clips_at_no_more_than_10"
+   ]
+  },
+  {
+   "id": "L5",
+   "name": "L5 CLIP = 12 with its guard moved",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "26 failed, 14 passed, 1 deselected in 12.97s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_hold_acts_on_the_un_normalised_outputs_before_the_normaliser",
+    "experiments/tests/test_ppo.py::test_a_feature_from_pipeline_and_an_unheld_field_sees_the_unheld_value",
+    "experiments/tests/test_ppo.py::test_training_refuses_a_world_that_moves_a_held_input",
+    "experiments/tests/test_ppo.py::test_c_run_input_enters_at_its_structural_scale_and_is_never_clipped",
+    "experiments/tests/test_ppo.py::test_the_four_counts_on_a_constructed_episode",
+    "experiments/tests/test_ppo.py::test_every_normaliser_clips_at_no_more_than_10",
+    "experiments/tests/test_ppo.py::test_checkpoint_k_is_the_state_after_update_k[single]",
+    "experiments/tests/test_ppo.py::test_checkpoint_k_is_the_state_after_update_k[sb3]",
+    "experiments/tests/test_ppo.py::test_no_evaluation_updates_the_normaliser[single]",
+    "experiments/tests/test_ppo.py::test_no_evaluation_updates_the_normaliser[sb3]",
+    "experiments/tests/test_ppo.py::test_sb3_weights_give_the_same_actions_and_values_in_our_network",
+    "experiments/tests/test_ppo.py::test_sb3_settings_match_the_single_file_hyperparameters",
+    "experiments/tests/test_ppo.py::test_evaluation_does_not_depend_on_episode_order",
+    "experiments/tests/test_ppo.py::test_evaluator_writes_the_four_counts_and_zero_held_days_on_a_nominal_world",
+    "experiments/tests/test_ppo.py::test_training_is_deterministic_for_a_seed[single]",
+    "experiments/tests/test_ppo.py::test_training_is_deterministic_for_a_seed[sb3]",
+    "experiments/tests/test_ppo.py::test_a_checkpoint_pickles",
+    "experiments/tests/test_ppo.py::test_the_episode_runner_counts_with_this_file_as_d0240_says[ppo]",
+    "experiments/tests/test_ppo.py::test_the_episode_runner_counts_with_this_file_as_d0240_says[ppo-ref]",
+    "experiments/tests/test_ppo.py::test_future_demand_parameters_do_not_reach_the_past",
+    "experiments/tests/test_ppo.py::test_the_decoder_change_leaves_every_action_unchanged_while_the_pipeline_is_empty",
+    "experiments/tests/test_ppo.py::test_the_network_does_not_read_stock_on_order_and_the_decoder_does",
+    "experiments/tests/test_ppo.py::test_the_decoder_counts_stock_on_order_at_a_longer_lead_time",
+    "experiments/tests/test_ppo.py::test_sb3s_own_training_diagnostics_are_kept",
+    "experiments/tests/test_ppo.py::test_the_adapter_routes_rewards_actions_terminals_and_seeds",
+    "experiments/tests/test_ppo.py::test_one_update_equals_sb3s_own_update"
+   ]
+  },
+  {
+   "id": "E1",
+   "name": "E1 the policy samples instead of taking the mode",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "9 failed, 31 passed, 1 deselected in 13.31s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_sb3_weights_give_the_same_actions_and_values_in_our_network",
+    "experiments/tests/test_ppo.py::test_evaluation_does_not_depend_on_episode_order",
+    "experiments/tests/test_ppo.py::test_a_checkpoint_pickles",
+    "experiments/tests/test_ppo.py::test_the_episode_runner_counts_with_this_file_as_d0240_says[ppo]",
+    "experiments/tests/test_ppo.py::test_the_episode_runner_counts_with_this_file_as_d0240_says[ppo-ref]",
+    "experiments/tests/test_ppo.py::test_future_demand_parameters_do_not_reach_the_past",
+    "experiments/tests/test_ppo.py::test_the_decoder_change_leaves_every_action_unchanged_while_the_pipeline_is_empty",
+    "experiments/tests/test_ppo.py::test_the_network_does_not_read_stock_on_order_and_the_decoder_does",
+    "experiments/tests/test_ppo.py::test_the_decoder_counts_stock_on_order_at_a_longer_lead_time"
+   ]
+  },
+  {
+   "id": "A1",
+   "name": "A1 terminal value taken from the next episode's first observation",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.80s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_the_adapter_routes_rewards_actions_terminals_and_seeds"
+   ]
+  },
+  {
+   "id": "A2",
+   "name": "A2 each SKU gets its neighbour's reward",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.05s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_the_adapter_routes_rewards_actions_terminals_and_seeds"
+   ]
+  },
+  {
+   "id": "A3",
+   "name": "A3 holding cost charged to the neighbour, sum unchanged",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 38 passed, 1 deselected in 16.88s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_sku_rewards_are_each_skus_own_terms",
+    "experiments/tests/test_ppo.py::test_the_adapter_routes_rewards_actions_terminals_and_seeds"
+   ]
+  },
+  {
+   "id": "A4",
+   "name": "A4 every SKU gets an equal share of r_t",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 38 passed, 1 deselected in 16.83s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_sku_rewards_are_each_skus_own_terms",
+    "experiments/tests/test_ppo.py::test_the_adapter_routes_rewards_actions_terminals_and_seeds"
+   ]
+  },
+  {
+   "id": "A5",
+   "name": "A5 reward scale dropped",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 16.84s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_the_adapter_routes_rewards_actions_terminals_and_seeds"
+   ]
+  },
+  {
+   "id": "A6",
+   "name": "A6 actions sent to the wrong SKUs",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.02s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_the_adapter_routes_rewards_actions_terminals_and_seeds"
+   ]
+  },
+  {
+   "id": "A7",
+   "name": "A7 training draws evaluation's episode seeds",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "3 failed, 37 passed, 1 deselected in 17.07s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_checkpoint_k_is_the_state_after_update_k[single]",
+    "experiments/tests/test_ppo.py::test_checkpoint_k_is_the_state_after_update_k[sb3]",
+    "experiments/tests/test_ppo.py::test_the_adapter_routes_rewards_actions_terminals_and_seeds"
+   ]
+  },
+  {
+   "id": "P1",
+   "name": "P1 no surrogate clipping",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 16.56s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_one_update_equals_sb3s_own_update"
+   ]
+  },
+  {
+   "id": "P2",
+   "name": "P2 entropy bonus has the wrong sign",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 16.29s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_one_update_equals_sb3s_own_update"
+   ]
+  },
+  {
+   "id": "P3",
+   "name": "P3 gradient norm not clipped",
+   "file": "train.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 15.85s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_one_update_equals_sb3s_own_update"
+   ]
+  },
+  {
+   "id": "P4",
+   "name": "P4 no bootstrap at truncation",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 38 passed, 1 deselected in 16.42s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_value_converges_to_the_known_value_under_truncation",
+    "experiments/tests/test_ppo.py::test_truncated_reward_gets_the_bootstrap"
+   ]
+  },
+  {
+   "id": "P5",
+   "name": "P5 GAE ignores lambda",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "3 failed, 37 passed, 1 deselected in 16.72s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_gae_hand_computed",
+    "experiments/tests/test_ppo.py::test_gae_matches_stable_baselines3",
+    "experiments/tests/test_ppo.py::test_one_update_equals_sb3s_own_update"
+   ]
+  },
+  {
+   "id": "P6",
+   "name": "P6 policy gradient ascends the loss",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 38 passed, 1 deselected in 16.49s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_ppo_learns_the_best_action_of_a_toy_problem",
+    "experiments/tests/test_ppo.py::test_one_update_equals_sb3s_own_update"
+   ]
+  },
+  {
+   "id": "P7",
+   "name": "P7 log-prob ignores the order head",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 38 passed, 1 deselected in 16.25s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_ppo_learns_the_best_action_of_a_toy_problem",
+    "experiments/tests/test_ppo.py::test_one_update_equals_sb3s_own_update"
+   ]
+  },
+  {
+   "id": "P8",
+   "name": "P8 episode starts stored one step late",
+   "file": "train.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.75s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_value_converges_to_the_known_value_under_truncation"
+   ]
+  },
+  {
+   "id": "R1",
+   "name": "R1 naive anchor priced one level below list",
+   "file": "crosscheck.py",
+   "missed_at_review": true,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.19s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_the_naive_anchor_is_the_runners_naive_arm"
+   ]
+  },
+  {
+   "id": "R2",
+   "name": "R2 Welch interval at 80%",
+   "file": "crosscheck.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.07s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_agreement_rule_is_welchs_90_percent_interval_inside_delta"
+   ]
+  },
+  {
+   "id": "R3",
+   "name": "R3 delta 0.10",
+   "file": "crosscheck.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 39 passed, 1 deselected in 17.01s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_agreement_rule_is_welchs_90_percent_interval_inside_delta"
+   ]
+  },
+  {
+   "id": "S1",
+   "name": "S1 no SIGTERM handler",
+   "file": "crosscheck.py",
+   "missed_at_review": false,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 40 deselected in 3.04s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_sigterm_leaves_no_child_writing_to_the_run"
+   ]
+  }
+ ],
+ "survives": {}
+}

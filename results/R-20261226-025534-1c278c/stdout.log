@@ -1,0 +1,27 @@
+0 0 30 8 0 56
+0 1 60 16 0 98
+2 0 110 33 0 167
+2 1 160 52 0 231
+4 0 210 64 0 317
+4 1 260 77 0 403
+6 0 310 85 0 507
+6 1 360 92 0 606
+{"regime": "constrained", "compared": 360, "solved_by_both": 92, "held_solved": 44, "toobig_same_count": 268, "differing": [], "max_cap": 1180, "max_L": 7, "max_S": 21}
+      607.09 real       438.06 user       159.14 sys
+          2469756928  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             8410310  page reclaims
+                  32  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+              235096  involuntary context switches
+       3590716178071  instructions retired
+       1806644305288  cycles elapsed
+          1517558528  peak memory footprint

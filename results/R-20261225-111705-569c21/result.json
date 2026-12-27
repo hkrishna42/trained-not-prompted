@@ -1,0 +1,236 @@
+{
+ "metrics": {
+  "cases": {
+   "before": {
+    "mean_ratio_all": 0.6318220166451933,
+    "min_ratio_all": 0.0,
+    "mean_ratio_optimum_from_0.10": 0.8424293555269244,
+    "mean_ratio_optimum_from_0.10_first_12": 0.9521068540971187,
+    "below_0.95": [
+     7,
+     13,
+     14
+    ],
+    "optimum_below_0.10": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": -0.07028699429223738,
+     "4": -0.024021843607305925,
+     "5": -0.0014583652968035601
+    },
+    "declined": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     13
+    ],
+    "declined_by_optimum": [
+     1,
+     2
+    ]
+   },
+   "D-0275": {
+    "mean_ratio_all": 0.817324736439141,
+    "min_ratio_all": 0.0,
+    "mean_ratio_optimum_from_0.10": 0.9426322575164543,
+    "mean_ratio_optimum_from_0.10_first_12": 0.948603620938304,
+    "below_0.95": [
+     7,
+     13
+    ],
+    "optimum_below_0.10": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": -0.013267039954337902,
+     "4": -0.011699555936073056,
+     "5": -0.0014583652968035601
+    },
+    "declined": [
+     1,
+     2,
+     5
+    ],
+    "declined_by_optimum": [
+     1,
+     2
+    ]
+   },
+   "after": {
+    "mean_ratio_all": 0.8400195091296702,
+    "min_ratio_all": 0.0,
+    "mean_ratio_optimum_from_0.10": 0.9838874622147569,
+    "mean_ratio_optimum_from_0.10_first_12": 0.9874475641023782,
+    "below_0.95": [
+     13
+    ],
+    "optimum_below_0.10": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": -0.010446117579908688,
+     "4": -0.015040848173515973,
+     "5": -0.0014583652968035601
+    },
+    "declined": [
+     1,
+     2,
+     5
+    ],
+    "declined_by_optimum": [
+     1,
+     2
+    ]
+   }
+  }
+ },
+ "arms": {
+  "before": {
+   "revision": "9404a8c",
+   "sha256": "38048eb56ec6c0ebca57859d55bc6d408a57661edab76a8b78fdf6426b45a35b",
+   "PARAMS": {
+    "scenarios": 128,
+    "extra_days": 0,
+    "level_sd": 2.0,
+    "trend_sd": 0.3,
+    "elasticity_sd": 0.2,
+    "weekday_sd": 0.3,
+    "snap_sd": 0.2,
+    "event_sd": 0.3,
+    "season_sd": 0.2,
+    "k_grid": [
+     0.1,
+     0.25,
+     0.5,
+     1.0,
+     2.0,
+     4.0,
+     8.0,
+     20.0,
+     100.0
+    ],
+    "z": [
+     -99.0,
+     -2.0,
+     -1.5,
+     -1.0,
+     -0.5,
+     0.0,
+     0.5,
+     1.0,
+     1.5,
+     2.0,
+     3.0,
+     4.0
+    ],
+    "gap": [
+     0.0,
+     0.5,
+     1.0
+    ],
+    "base": [
+     0,
+     -1,
+     1
+    ],
+    "order_width": 4
+   }
+  },
+  "D-0275": {
+   "revision": "3281094",
+   "sha256": "74bcf66b44d440668a5a3cc714d2eba9eca31f4c4a84594e907112fb870376d8",
+   "PARAMS": {
+    "scenarios": 128,
+    "spread": 0.5,
+    "level_sd": 2.0,
+    "trend_sd": 0.3,
+    "elasticity_sd": 0.2,
+    "weekday_sd": 0.3,
+    "snap_sd": 0.2,
+    "event_sd": 0.3,
+    "season_sd": 0.2,
+    "k_grid": [
+     0.1,
+     0.25,
+     0.5,
+     1.0,
+     2.0,
+     4.0,
+     8.0,
+     20.0,
+     100.0
+    ],
+    "z": [
+     -99.0,
+     -2.0,
+     -1.5,
+     -1.0,
+     -0.5,
+     0.0,
+     0.5,
+     1.0,
+     1.5,
+     2.0,
+     3.0,
+     4.0
+    ],
+    "gap": [
+     0.0,
+     0.5,
+     1.0
+    ],
+    "order_width": 4
+   }
+  },
+  "after": {
+   "revision": null,
+   "sha256": "c124b746acef7d86854b2dc96b41f9ae7ac1561107b9d542794f139934ad4711",
+   "PARAMS": {
+    "scenarios": 1024,
+    "coarse": 128,
+    "finalists": 16,
+    "margin_sd": 1.0,
+    "spread": 0.5,
+    "level_sd": 2.0,
+    "trend_sd": 0.3,
+    "elasticity_sd": 0.2,
+    "weekday_sd": 0.3,
+    "snap_sd": 0.2,
+    "event_sd": 0.3,
+    "season_sd": 0.2,
+    "k_grid": [
+     0.1,
+     0.25,
+     0.5,
+     1.0,
+     2.0,
+     4.0,
+     8.0,
+     20.0,
+     100.0
+    ],
+    "z": [
+     -99.0,
+     -2.0,
+     -1.5,
+     -1.0,
+     -0.5,
+     0.0,
+     0.5,
+     1.0,
+     1.5,
+     2.0,
+     3.0,
+     4.0
+    ],
+    "gap": [
+     0.0,
+     0.5,
+     1.0
+    ],
+    "order_width": 4
+   }
+  }
+ },
+ "note": "development on constructed instances with assumed values, before pto's attempt 0; not a score"
+}

@@ -1,0 +1,27 @@
+{
+ "metrics": {
+  "log_lines": 42,
+  "prompts_equal": 42,
+  "lines_lost": 0,
+  "episodes": 0,
+  "episodes_with_days_missing": 0
+ },
+ "runs": {
+  "R-20261225-015502-826007": {
+   "log_lines": 4,
+   "prompts_equal": 4,
+   "lines_lost": 0,
+   "episodes": 0,
+   "episodes_with_days_missing": 0,
+   "first_differences": []
+  },
+  "R-20261225-015514-8a1ca9": {
+   "log_lines": 38,
+   "prompts_equal": 38,
+   "lines_lost": 0,
+   "episodes": 0,
+   "episodes_with_days_missing": 0,
+   "first_differences": []
+  }
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "base": {
+  "exit": 0,
+  "summary": "45 passed in 21.55s",
+  "failed": []
+ },
+ "breaks": [
+  {
+   "id": "P1",
+   "name": "P1 no surrogate clipping",
+   "file": "train.py",
+   "missed_at_review": "r1",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 18.53s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_an_update_in_minibatches_equals_sb3s_own_update"
+   ]
+  },
+  {
+   "id": "P2",
+   "name": "P2 entropy bonus has the wrong sign",
+   "file": "train.py",
+   "missed_at_review": "r1",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 18.82s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_an_update_in_minibatches_equals_sb3s_own_update"
+   ]
+  },
+  {
+   "id": "P3",
+   "name": "P3 gradient norm not clipped",
+   "file": "train.py",
+   "missed_at_review": "r1",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 17.98s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_an_update_in_minibatches_equals_sb3s_own_update"
+   ]
+  }
+ ],
+ "survives": {}
+}

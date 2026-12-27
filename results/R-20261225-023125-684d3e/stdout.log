@@ -1,0 +1,102 @@
+unchanged copy: 57 passed in 3.65s
+caught | "m_Q": (0.0, 1.0),   -> "m_Q": (1.0, 1.0),   | experiments/tests/test_heuristic.py::test_the_file_holds_attempt_0_as_the_protocol_fixes_it
+caught | "D": (2, 1, 0),   -> "D": (2, 1, 1),   | experiments/tests/test_heuristic.py::test_the_file_holds_attempt_0_as_the_protocol_fixes_it
+caught | LIFT_CAP = 8.0 -> LIFT_CAP = 9.0 | experiments/tests/test_heuristic.py::test_the_correction_stops_at_the_lift_cap
+caught | LOOK = 2.0 -> LOOK = 1.0 | experiments/tests/test_heuristic.py::test_a_dropped_sku_is_looked_at_again_once_its_history_is_empty
+caught | LOOK = 2.0 -> LOOK = 4.0 | experiments/tests/test_heuristic.py::test_there_is_no_second_look_where_twice_the_estimate_would_not_pay
+caught | if H < MIN_DAYS: -> if H < MIN_DAYS - 1: | experiments/tests/test_heuristic.py::test_an_unknown_parameter_and_a_history_under_7_days_are_refused
+caught | mult ** -b -> mult ** b | experiments/tests/test_heuristic.py::test_the_base_price_is_the_index_at_which_a_case_earns_most
+caught | n * pdtrc(n, mean) + mean * pdtr(n - 1, mean) -> np.minimum(n, mean) | experiments/tests/test_heuristic.py::test_expected_sales_of_a_case_by_hand
+caught | n * pdtrc(n, mean) -> n * pdtrc(n - 1, mean) | experiments/tests/test_heuristic.py::test_expected_sales_of_a_case_by_hand
+caught | (rate * obs["shelf_life"])[:, None] * lift(MULT, p / (p - c)) -> (rate * obs["shelf_life"])[:, None] | experiments/tests/test_heuristic.py::test_the_base_price_is_the_index_at_which_a_case_earns_most
+caught | (rate * obs["shelf_life"])[:, None] -> (rate * 7)[:, None] | experiments/tests/test_heuristic.py::test_a_perishable_is_ordered_only_if_a_case_is_expected_to_pay
+caught | earns = p * MULT * sold -> earns = p * sold | experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm
+caught |  - obs["disposal_rate"][0] * c * (n - sold) ->  | experiments/tests/test_heuristic.py::test_a_perishable_is_ordered_only_if_a_case_is_expected_to_pay
+caught | (n - sold) - obs["order_fee"][0] -> (n - sold) | experiments/tests/test_heuristic.py::test_a_perishable_is_ordered_only_if_a_case_is_expected_to_pay
+caught | np.arange(8) >= obs["price_range"][:, :1] -> np.arange(8) > obs["price_range"][:, :1] | experiments/tests/test_heuristic.py::test_it_orders_at_s_and_not_above_it
+caught | np.arange(8) >= obs["price_range"][:, :1] -> np.arange(8) >= 0 | experiments/tests/test_heuristic.py::test_a_perishable_is_ordered_only_if_a_case_is_expected_to_pay
+caught | np.arange(8) <= top[:, None] -> np.arange(8) < 8 | experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm
+caught | np.arange(8) <= top[:, None] -> np.arange(8) <= 5 | experiments/tests/test_heuristic.py::test_the_base_price_is_the_index_at_which_a_case_earns_most
+caught | base = np.where(life > 0, best, top) -> base = top | experiments/tests/test_heuristic.py::test_the_base_price_is_the_index_at_which_a_case_earns_most
+caught | base = np.where(life > 0, best, top) -> base = best | experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm
+caught | (life == 0) | (earns > 0) -> (earns > 0) | experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm
+caught | wanted & (net <= s) -> (net <= s) | experiments/tests/test_heuristic.py::test_the_estimate_is_floored_at_half_a_sale_per_history
+caught |  | (earns > 0) | look ->  | (earns > 0) | experiments/tests/test_heuristic.py::test_a_dropped_sku_is_looked_at_again_once_its_history_is_empty
+caught | look = ~stocked[:, -H:].any(axis=1) & (best_case(LOOK * rate, top, obs)[1] > 0) -> look = ~stocked[:, -H:].any(axis=1) | experiments/tests/test_heuristic.py::test_there_is_no_second_look_where_twice_the_estimate_would_not_pay
+caught | look = ~stocked[:, -H:].any(axis=1) &  -> look =  | experiments/tests/test_heuristic.py::test_a_perishable_is_ordered_only_if_a_case_is_expected_to_pay
+caught | ~stocked[:, -H:].any(axis=1) -> ~stocked[:, -H + 1:].any(axis=1) | experiments/tests/test_heuristic.py::test_a_dropped_sku_is_looked_at_again_once_its_history_is_empty
+caught | (theta["w"] or H) -> H | experiments/tests/test_heuristic.py::test_a_weekday_factor_keeps_its_last_defined_value
+caught | axis=1)[:, ::-1] <= (theta["w"] or H) -> axis=1)[:, ::-1] < (theta["w"] or H) | experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm
+caught | stocked = ~out | (sold > 0) -> stocked = ~out | experiments/tests/test_heuristic.py::test_the_estimate_settles_at_the_likeliest_rate
+caught | stocked = ~out | (sold > 0) -> stocked = np.ones_like(out) | experiments/tests/test_heuristic.py::test_a_dropped_sku_is_looked_at_again_once_its_history_is_empty
+caught | np.concatenate([past, new[:, :, -1:]], axis=2) -> new | experiments/tests/test_heuristic.py::test_a_dropped_sku_is_looked_at_again_once_its_history_is_empty
+caught | np.cumsum(stocked[:, ::-1], axis=1)[:, ::-1] -> np.cumsum(np.ones_like(stocked)[:, ::-1], axis=1)[:, ::-1] | experiments/tests/test_heuristic.py::test_a_dropped_sku_is_looked_at_again_once_its_history_is_empty
+caught | mean * gammainc(sold - 1, mean) -> mean * gammainc(sold, mean) | experiments/tests/test_heuristic.py::test_a_sold_out_day_counts_as_demand_of_at_least_its_sales
+caught | out=sold.copy(), where=tail > 1e-300 -> out=np.zeros_like(sold), where=tail > 1e-300 | experiments/tests/test_heuristic.py::test_a_sold_out_day_counts_as_demand_of_at_least_its_sales
+caught | np.where(out, at_least(np.maximum(sold, 1), expected), sold) -> sold | experiments/tests/test_heuristic.py::test_the_estimate_settles_at_the_likeliest_rate
+caught | @ profile @ on.T) * charged -> @ profile @ on.T) | experiments/tests/test_heuristic.py::test_a_sold_out_marked_down_day_is_read_at_its_own_price
+caught | (obs["category"] @ profile @ on.T) * charged -> charged | experiments/tests/test_heuristic.py::test_the_arm_equals_the_plain_version_and_every_branch_is_met[theta0]
+caught | rate = (sold / charged * days).sum(axis=1) / n -> rate = (sold * days).sum(axis=1) / n | experiments/tests/test_heuristic.py::test_a_sold_out_marked_down_day_is_read_at_its_own_price
+caught | sold) / charged * days -> sold) * days | experiments/tests/test_heuristic.py::test_sales_on_a_marked_down_day_count_at_their_rate_at_list
+caught | np.maximum(mean, 1 / (2 * H)) -> mean | experiments/tests/test_heuristic.py::test_the_estimate_is_floored_at_half_a_sale_per_history
+caught | 1 / (2 * H) -> 1 / H | experiments/tests/test_heuristic.py::test_the_estimate_is_floored_at_half_a_sale_per_history
+caught | 1 / (2 * H) -> 1 / 56 | experiments/tests/test_heuristic.py::test_the_estimate_is_floored_at_half_a_sale_per_history
+caught | np.maximum(n - 1, 1) -> np.maximum(n, 1) | experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm
+caught | mean[:, None] * (omega @ on.T)) * days -> mean[:, None]) * days | experiments/tests/test_heuristic.py::test_the_spread_is_taken_around_the_weekday_means
+caught | (omega @ on.T)) * days -> (omega @ on.T)) | experiments/tests/test_heuristic.py::test_outdating_looks_over_each_skus_own_lead_time_plus_one_day
+caught | up = lift(MULT[base], b) -> up = 1.0 | experiments/tests/test_heuristic.py::test_the_estimate_used_for_orders_is_the_one_at_the_base_price
+caught | spread * up, np.sqrt(mu) -> spread, np.sqrt(mu) | experiments/tests/test_heuristic.py::test_the_arm_equals_the_plain_version_and_every_branch_is_met[theta0]
+caught | np.maximum(spread * up, np.sqrt(mu)) -> spread * up | experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm
+caught | (today + np.arange(-out.shape[1], 0)) % 7 -> (today + 1 + np.arange(-out.shape[1], 0)) % 7 | experiments/tests/test_heuristic.py::test_weekday_factors_cover_today_and_the_next_L_days
+caught | out=profile.copy() -> out=np.ones_like(profile) | experiments/tests/test_heuristic.py::test_a_weekday_factor_keeps_its_last_defined_value
+caught | if theta["weekday"]: -> if True: | experiments/tests/test_heuristic.py::test_outdating_looks_over_each_skus_own_lead_time_plus_one_day
+caught | (today + h) % 7 -> (today + 1 + h) % 7 | experiments/tests/test_heuristic.py::test_weekday_factors_cover_today_and_the_next_L_days
+caught | h <= L[:, None] -> h < L[:, None] | experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm
+caught | life <= SHORT -> life < SHORT | experiments/tests/test_heuristic.py::test_dz_goes_to_its_class_and_the_classes_split_at_7_days
+caught | np.sqrt(L + 1) -> np.sqrt(L) | experiments/tests/test_heuristic.py::test_protocol_4_10s_two_worked_reorder_examples
+caught | s = mu * ahead + z -> s = mu * (L + 1) + z | experiments/tests/test_heuristic.py::test_weekday_factors_cover_today_and_the_next_L_days
+caught | 2 * obs["order_fee"] -> obs["order_fee"] | experiments/tests/test_heuristic.py::test_protocol_4_10s_two_worked_reorder_examples
+caught | theta["m_Q"][0] * np.minimum(eoq, mu * life) -> theta["m_Q"][0] * eoq | experiments/tests/test_heuristic.py::test_protocol_4_10s_two_worked_reorder_examples
+caught | theta["m_Q"][0] * np.minimum -> theta["m_Q"][1] * np.minimum | experiments/tests/test_heuristic.py::test_attempt_0_gives_a_perishable_no_reorder_gap_and_a_non_perishable_its_eoq
+caught | theta["m_Q"][1] * eoq -> theta["m_Q"][0] * eoq | experiments/tests/test_heuristic.py::test_textbook_eoq
+caught | mu * (L + life), np.inf -> mu * life, np.inf | experiments/tests/test_heuristic.py::test_protocol_4_10s_two_worked_reorder_examples
+caught | mu * (L + life), np.inf -> mu * (L + life), mu * L | experiments/tests/test_heuristic.py::test_protocol_4_10s_two_worked_reorder_examples
+caught | return s, np.maximum(s, np.minimum(s + q, cap)) -> return s, np.minimum(s + q, cap) | experiments/tests/test_heuristic.py::test_the_perishable_cap_never_pushes_S_below_s_and_spares_non_perishables
+caught | left <= k -> left < k | experiments/tests/test_heuristic.py::test_projected_outdating_is_taken_off_the_inventory_position
+caught | (life[:, None] > 0) & (left <= k) -> left <= k | experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm
+caught | obs["on_hand"].sum(axis=1) + obs["pipeline"].sum(axis=1) -> obs["on_hand"].sum(axis=1) | experiments/tests/test_heuristic.py::test_it_orders_at_s_and_not_above_it
+caught | k <= np.minimum(L + 1, life) -> k <= np.minimum(L, life) | experiments/tests/test_heuristic.py::test_outdating_looks_over_each_skus_own_lead_time_plus_one_day
+caught | k <= np.minimum(L + 1, life) -> k <= np.minimum(L + 2, life) | experiments/tests/test_heuristic.py::test_outdating_looks_over_each_skus_own_lead_time_plus_one_day
+caught | range(1, int(L.max()) + 2) -> range(1, int(L.max()) + 1) | experiments/tests/test_heuristic.py::test_outdating_looks_over_each_skus_own_lead_time_plus_one_day
+survived | range(1, int(L.max()) + 2) -> range(1, int(L.max()) + 3) |
+caught | net = ip - outdating -> net = ip | experiments/tests/test_heuristic.py::test_projected_outdating_is_taken_off_the_inventory_position
+caught | expiring(k) - mu * k -> expiring(k) - mu | experiments/tests/test_heuristic.py::test_projected_outdating_is_taken_off_the_inventory_position
+caught | np.ceil(np.round((S - net) / obs["case_pack"], 9)) -> np.ceil((S - net) / obs["case_pack"]) | experiments/tests/test_heuristic.py::test_a_rounding_error_never_adds_a_case
+caught | (net <= s) & (net < S) -> (net < s) & (net < S) | experiments/tests/test_heuristic.py::test_it_orders_at_s_and_not_above_it
+caught | (net <= s) & (net < S) -> (net < S) | experiments/tests/test_heuristic.py::test_the_worked_examples_through_the_arm
+caught | np.minimum(cases, q_max) -> cases | experiments/tests/test_heuristic.py::test_the_order_is_the_fewest_cases_and_at_most_q_max
+caught | expiring(k) > theta -> expiring(k) >= theta | experiments/tests/test_heuristic.py::test_expiry_bands_mark_down_only_above_their_threshold
+caught | theta["m_psi"] * mu * k -> theta["m_psi"] * mu | experiments/tests/test_heuristic.py::test_expiry_bands_mark_down_only_above_their_threshold
+caught | theta["m_psi"] * mu * k -> mu * k | experiments/tests/test_heuristic.py::test_expiry_bands_mark_down_only_above_their_threshold
+caught | np.minimum(price, base - depth) -> base - depth | experiments/tests/test_heuristic.py::test_markdown_bands_step_down_from_the_skus_own_base_price
+caught | np.minimum(price, base - depth) -> np.minimum(price, top - depth) | experiments/tests/test_heuristic.py::test_markdown_bands_step_down_from_the_skus_own_base_price
+caught | ip > S + m_O * mu -> ip >= S + m_O * mu | experiments/tests/test_heuristic.py::test_the_overstock_trigger_reads_the_whole_inventory_position
+caught | ip > S + m_O * mu -> net > S + m_O * mu | experiments/tests/test_heuristic.py::test_the_overstock_trigger_reads_the_whole_inventory_position
+caught | np.minimum(price, base - D_O) -> base - D_O | experiments/tests/test_heuristic.py::test_the_overstock_trigger_reads_the_whole_inventory_position
+caught | np.clip(price, lo, hi) -> price | experiments/tests/test_heuristic.py::test_the_base_price_and_the_allowed_range
+caught | LIST + theta["b"] -> LIST | experiments/tests/test_heuristic.py::test_the_base_price_is_the_index_at_which_a_case_earns_most
+caught | ~out[:-1]]), H -> ~out[1:]]), H | experiments/tests/test_heuristic.py::test_the_runner_counts_what_the_arm_saw
+caught | carried = in_stock.sum(axis=2) < 7 -> carried = in_stock.sum(axis=2) <= 7 | experiments/tests/test_heuristic.py::test_the_runner_counts_the_fallbacks_by_hand
+caught | .sum(axis=2) < 7) & ~carried -> .sum(axis=2) < 7) | experiments/tests/test_heuristic.py::test_the_runner_counts_the_fallbacks_by_hand
+caught | H - (w or H): -> H - (w or H) + 1: | experiments/tests/test_heuristic.py::test_the_runner_counts_the_fallbacks_by_hand
+caught | if arm == "heuristic": -> if arm == "none": | experiments/tests/test_heuristic.py::test_a_full_size_episode_through_the_runner
+{
+ "breaks": 91,
+ "caught": 90,
+ "survived": [
+  "range(1, int(L.max()) + 2) -> range(1, int(L.max()) + 3)"
+ ],
+ "survived_unexpected": [],
+ "errors": [],
+ "unchanged_copy": "57 passed in 3.65s"
+}

@@ -1,0 +1,125 @@
+{
+ "metrics": {
+  "new": {
+   "result": "not met on 20 of 20 cases",
+   "bar_met": false,
+   "mean_ratio": 0.9705782367470233,
+   "cases_in_mean": 19,
+   "passed_by_ratio": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    20
+   ],
+   "passed_by_gap": [
+    9
+   ],
+   "misses": {
+    "1": {
+     "ratio": 0.9329194250784804,
+     "gap": -0.07041635958904102
+    },
+    "2": {
+     "ratio": 0.7569493659590376,
+     "gap": -0.06746400342465747
+    },
+    "18": {
+     "ratio": 0.9413045062147366,
+     "gap": -0.047060836757990776
+    }
+   },
+   "above_1.01": {},
+   "groups": {
+    "A erratic perishables": {
+     "mean_ratio": 0.9347429565770732,
+     "cases": 6
+    },
+    "B slow perishables": {
+     "mean_ratio": 0.9911265133505192,
+     "cases": 2
+    },
+    "C fast, short life": {
+     "mean_ratio": 0.9910935957744078,
+     "cases": 3
+    },
+    "D medium life": {
+     "mean_ratio": 0.9885419186364873,
+     "cases": 3
+    },
+    "E non-perishables": {
+     "mean_ratio": 0.9992657302668448,
+     "cases": 2
+    },
+    "F lead times 2 to 4": {
+     "mean_ratio": 0.9709459094211957,
+     "cases": 3
+    }
+   },
+   "total_over_total": 0.9868636935868226
+  }
+ },
+ "arms": {
+  "after": {
+   "revision": null,
+   "sha256": "c124b746acef7d86854b2dc96b41f9ae7ac1561107b9d542794f139934ad4711",
+   "PARAMS": {
+    "scenarios": 1024,
+    "coarse": 128,
+    "finalists": 16,
+    "margin_sd": 1.0,
+    "spread": 0.5,
+    "level_sd": 2.0,
+    "trend_sd": 0.3,
+    "elasticity_sd": 0.2,
+    "weekday_sd": 0.3,
+    "snap_sd": 0.2,
+    "event_sd": 0.3,
+    "season_sd": 0.2,
+    "k_grid": [
+     0.1,
+     0.25,
+     0.5,
+     1.0,
+     2.0,
+     4.0,
+     8.0,
+     20.0,
+     100.0
+    ],
+    "z": [
+     -99.0,
+     -2.0,
+     -1.5,
+     -1.0,
+     -0.5,
+     0.0,
+     0.5,
+     1.0,
+     1.5,
+     2.0,
+     3.0,
+     4.0
+    ],
+    "gap": [
+     0.0,
+     0.5,
+     1.0
+    ],
+    "order_width": 4
+   }
+  }
+ },
+ "note": "development on constructed instances with assumed values, before pto's attempt 0; not a score"
+}

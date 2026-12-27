@@ -1,0 +1,3 @@
+usage: llm_smoke.py [-h] --arm ARM --world WORLD [WORLD ...] --seeds SEEDS
+                    [SEEDS ...] [--campaign CAMPAIGN] [--cap-usd CAP_USD]
+llm_smoke.py: error: this run of llm-A is refused: the ledger has kind smoke, not dev

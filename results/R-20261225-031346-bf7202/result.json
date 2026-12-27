@@ -1,0 +1,138 @@
+{
+ "label": "arithmetic on assumed values: the smoke configuration's rates, lives and cases, one size for every SKU; not a result",
+ "limits": {
+  "share_in_gap": 0.1,
+  "reading": 0.8
+ },
+ "metrics": {
+  "size 0.25": {
+   "short": {
+    "skus": 15,
+    "in_gap": 2,
+    "share": 0.13333333333333333,
+    "median_reading_at_1_a_day_or_more": 0.5427379930877334,
+    "x_in_gap": [
+     0.6411356366625637,
+     0.9090973717809578
+    ],
+    "worst_case_earns": -2.051220246494676,
+    "worst_loss_an_episode": -73.84392887380834
+   },
+   "medium": {
+    "skus": 15,
+    "in_gap": 1,
+    "share": 0.06666666666666667,
+    "median_reading_at_1_a_day_or_more": 0.5397626832870324,
+    "x_in_gap": [
+     0.5646956907859334,
+     0.5646956907859334
+    ],
+    "worst_case_earns": -0.8697251866053328,
+    "worst_loss_an_episode": -7.827526679447996
+   },
+   "revisit_the_count": true
+  },
+  "size 0.5": {
+   "short": {
+    "skus": 15,
+    "in_gap": 1,
+    "share": 0.06666666666666667,
+    "median_reading_at_1_a_day_or_more": 0.7507448146851553,
+    "x_in_gap": [
+     0.6411356366625637,
+     0.6411356366625637
+    ],
+    "worst_case_earns": -1.0105704128845048,
+    "worst_loss_an_episode": -36.38053486384217
+   },
+   "medium": {
+    "skus": 15,
+    "in_gap": 1,
+    "share": 0.06666666666666667,
+    "median_reading_at_1_a_day_or_more": 0.7188108180393431,
+    "x_in_gap": [
+     0.5646956907859334,
+     0.5646956907859334
+    ],
+    "worst_case_earns": -0.47108940477039773,
+    "worst_loss_an_episode": -4.23980464293358
+   },
+   "revisit_the_count": true
+  },
+  "size 1": {
+   "short": {
+    "skus": 15,
+    "in_gap": 1,
+    "share": 0.06666666666666667,
+    "median_reading_at_1_a_day_or_more": 0.8633093032899686,
+    "x_in_gap": [
+     0.6411356366625637,
+     0.6411356366625637
+    ],
+    "worst_case_earns": -0.3115104655665082,
+    "worst_loss_an_episode": -11.214376760394295
+   },
+   "medium": {
+    "skus": 15,
+    "in_gap": 1,
+    "share": 0.06666666666666667,
+    "median_reading_at_1_a_day_or_more": 0.8391711508065864,
+    "x_in_gap": [
+     0.5646956907859334,
+     0.5646956907859334
+    ],
+    "worst_case_earns": -0.24484502429371524,
+    "worst_loss_an_episode": -2.203605218643437
+   },
+   "revisit_the_count": false
+  },
+  "size 2": {
+   "short": {
+    "skus": 15,
+    "in_gap": 0,
+    "share": 0.0,
+    "median_reading_at_1_a_day_or_more": 0.9105219248676918,
+    "x_in_gap": null,
+    "worst_case_earns": null,
+    "worst_loss_an_episode": null
+   },
+   "medium": {
+    "skus": 15,
+    "in_gap": 1,
+    "share": 0.06666666666666667,
+    "median_reading_at_1_a_day_or_more": 0.9162775273420055,
+    "x_in_gap": [
+     0.5646956907859334,
+     0.5646956907859334
+    ],
+    "worst_case_earns": -0.12306590228941516,
+    "worst_loss_an_episode": -1.1075931206047365
+   },
+   "revisit_the_count": false
+  },
+  "size 5": {
+   "short": {
+    "skus": 15,
+    "in_gap": 0,
+    "share": 0.0,
+    "median_reading_at_1_a_day_or_more": 0.9663404748727319,
+    "x_in_gap": null,
+    "worst_case_earns": null,
+    "worst_loss_an_episode": null
+   },
+   "medium": {
+    "skus": 15,
+    "in_gap": 1,
+    "share": 0.06666666666666667,
+    "median_reading_at_1_a_day_or_more": 0.9683478664678086,
+    "x_in_gap": [
+     0.5646956907859334,
+     0.5646956907859334
+    ],
+    "worst_case_earns": -0.04677371444079981,
+    "worst_loss_an_episode": -0.42096342996719827
+   },
+   "revisit_the_count": false
+  }
+ }
+}

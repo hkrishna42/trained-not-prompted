@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/Users/hari/Desktop/retail-sim/.claude/worktrees/agent-a6d9a4c787b7284b6/experiments/tests/dispersion_t31.py", line 20, in <module>
+    from experiments.arms.basestock import LIST
+ModuleNotFoundError: No module named 'experiments'

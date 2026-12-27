@@ -1,0 +1,2 @@
+fields ['J_naive', 'J_naive_last14', 'J_oracle', 'J_oracle_last14', 'above_list_share', 'bound', 'bound_method', 'bound_status', 'd_L', 'incumbent', 'mean_price_multiplier', 'method', 'misses', 'price_changes_per_week', 'se', 'section', 'seed', 'sku', 'value']
+rows 200 unequal bound or incumbent 0

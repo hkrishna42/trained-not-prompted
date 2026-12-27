@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from experiments.bruteforce import TINY, K, expectimax, sku_of
-from experiments.naive_exact import naive_value
+from experiments.naive_exact import naive_paths, naive_value, unique_rows
 
 
 def _mc(world, seeds):
@@ -37,3 +37,25 @@ def test_naive_never_beats_the_list_price_optimum():
     for name in sorted(TINY):
         for seed in (0, 1):
             assert naive_value(sku_of(TINY[name], seed)) <= expectimax(TINY[name], seed, list_only=True) + 1e-9, name
+
+
+@pytest.mark.parametrize("cols,hi", [(1, 5), (3, 4), (8, 30), (12, 200), (5, 2**20)])
+def test_unique_rows_is_numpys_row_unique_exactly(cols, hi):
+    """naive_exact.unique_rows (round 1, for speed) returns np.unique(axis=0)'s rows, order and inverse,
+    so naive_value's sums run in the same order and its value is the same to the last bit."""
+    rng = np.random.default_rng(cols * 1000 + hi)
+    A = rng.integers(0, hi, (4000, cols)).astype(np.int64)
+    A = np.vstack([A, A[rng.integers(0, len(A), 3000)]])           # duplicates
+    want, winv = np.unique(A, axis=0, return_inverse=True)
+    got, ginv = unique_rows(A)
+    assert np.array_equal(got, want) and np.array_equal(ginv, winv.ravel())
+
+
+@pytest.mark.parametrize("name", sorted(TINY))
+def test_naive_on_model_paths_has_naives_exact_value(name):
+    """naive_paths (round 1) plays naive on model-drawn paths, as refdp.simulate plays the oracle; its
+    mean over many paths is naive_value, within sampling error, at every TINY instance (L = 1 and 2,
+    perishable and not, phi > 0, the constrained regime)."""
+    sku = sku_of(TINY[name], 0)
+    v = naive_paths(sku, np.random.default_rng(7).random((4000, sku.T)))
+    assert abs(v.mean() - naive_value(sku)) <= 4 * v.std(ddof=1) / np.sqrt(len(v)) + 1e-9

@@ -1,0 +1,308 @@
+{
+ "base": {
+  "exit": 0,
+  "summary": "45 passed in 21.25s",
+  "failed": []
+ },
+ "breaks": [
+  {
+   "id": "n01",
+   "name": "n01 every episode of every store has one fixed seed",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 42 passed, 1 deselected in 18.05s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_training_is_deterministic_for_a_seed[single]",
+    "experiments/tests/test_ppo.py::test_training_is_deterministic_for_a_seed[sb3]"
+   ]
+  },
+  {
+   "id": "n02",
+   "name": "n02 episode stream ignores the training seed",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 42 passed, 1 deselected in 17.72s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_training_is_deterministic_for_a_seed[single]",
+    "experiments/tests/test_ppo.py::test_training_is_deterministic_for_a_seed[sb3]"
+   ]
+  },
+  {
+   "id": "n03",
+   "name": "n03 initial weights and sampling ignore the training seed",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 17.96s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_training_is_deterministic_for_a_seed[single]"
+   ]
+  },
+  {
+   "id": "n04",
+   "name": "n04 training only ever uses the first world",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 17.66s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_training_visits_every_world_it_is_given"
+   ]
+  },
+  {
+   "id": "n05",
+   "name": "n05 only the first minibatch of each epoch is used",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 14.25s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_an_update_in_minibatches_equals_sb3s_own_update"
+   ]
+  },
+  {
+   "id": "n06",
+   "name": "n06 minibatches never shuffled",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 17.73s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_an_update_in_minibatches_equals_sb3s_own_update"
+   ]
+  },
+  {
+   "id": "n07",
+   "name": "n07 advantages normalised over the rollout, not the minibatch",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 17.88s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_an_update_in_minibatches_equals_sb3s_own_update"
+   ]
+  },
+  {
+   "id": "n08",
+   "name": "n08 rollout-end bootstrap from the previous observation",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 17.77s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_one_rollout_equals_sb3s_own_collect"
+   ]
+  },
+  {
+   "id": "n09",
+   "name": "n09 terminal values added to the wrong SKUs",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 17.37s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_one_rollout_equals_sb3s_own_collect"
+   ]
+  },
+  {
+   "id": "n10",
+   "name": "n10 learn() ignores hp lr and eps",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 18.00s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_sb3_settings_match_the_single_file_hyperparameters"
+   ]
+  },
+  {
+   "id": "n11",
+   "name": "n11 each SKU's row holds its neighbour's stock and sales",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 42 passed, 1 deselected in 18.22s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_each_features_declared_sources_are_the_fields_it_reads",
+    "experiments/tests/test_ppo.py::test_the_policy_is_shared_across_skus_and_reads_each_skus_own_row"
+   ]
+  },
+  {
+   "id": "n12",
+   "name": "n12 a feature leaks the SKU's position",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 42 passed, 1 deselected in 18.04s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_each_features_declared_sources_are_the_fields_it_reads",
+    "experiments/tests/test_ppo.py::test_the_policy_is_shared_across_skus_and_reads_each_skus_own_row"
+   ]
+  },
+  {
+   "id": "n13",
+   "name": "n13 order level rounds down, not up",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 17.66s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_decoded_actions_stay_inside_every_bound"
+   ]
+  },
+  {
+   "id": "n14",
+   "name": "n14 middle order levels are doubled",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 18.75s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_decoded_actions_stay_inside_every_bound"
+   ]
+  },
+  {
+   "id": "n15",
+   "name": "n15 price index shifted by one",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 19.04s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_decoded_actions_stay_inside_every_bound"
+   ]
+  },
+  {
+   "id": "n16",
+   "name": "n16 flatness against all earlier points",
+   "file": "crosscheck.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 17.59s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_agreement_rule_is_welchs_90_percent_interval_inside_delta"
+   ]
+  },
+  {
+   "id": "n17",
+   "name": "n17 checkpoints are the last k rollouts",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 42 passed, 1 deselected in 17.53s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_checkpoint_k_is_the_state_after_update_k[single]",
+    "experiments/tests/test_ppo.py::test_checkpoint_k_is_the_state_after_update_k[sb3]"
+   ]
+  },
+  {
+   "id": "n18",
+   "name": "n18 normaliser epsilon 1.0",
+   "file": "train.py",
+   "missed_at_review": null,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 17.44s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_the_four_counts_on_a_constructed_episode"
+   ]
+  },
+  {
+   "id": "n19",
+   "name": "n19 variance update drops the between-batch term",
+   "file": "train.py",
+   "missed_at_review": null,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 42 passed, 1 deselected in 17.30s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_checkpoint_k_is_the_state_after_update_k[single]",
+    "experiments/tests/test_ppo.py::test_checkpoint_k_is_the_state_after_update_k[sb3]"
+   ]
+  },
+  {
+   "id": "n20",
+   "name": "n20 SB3 glue drops the truncation flag",
+   "file": "sb3_ref.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 17.83s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_one_rollout_equals_sb3s_own_collect"
+   ]
+  },
+  {
+   "id": "n21",
+   "name": "n21 held-input refusal removed",
+   "file": "train.py",
+   "missed_at_review": null,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 17.24s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_training_refuses_a_world_that_moves_a_held_input"
+   ]
+  },
+  {
+   "id": "n22",
+   "name": "n22 x_train is the last value, and C_run tracked per store 0 only",
+   "file": "train.py",
+   "missed_at_review": null,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "4 failed, 40 passed, 1 deselected in 17.83s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_every_normaliser_clips_at_no_more_than_10",
+    "experiments/tests/test_ppo.py::test_checkpoint_k_is_the_state_after_update_k[single]",
+    "experiments/tests/test_ppo.py::test_checkpoint_k_is_the_state_after_update_k[sb3]",
+    "experiments/tests/test_ppo.py::test_evaluation_encodes_an_observation_as_training_did"
+   ]
+  },
+  {
+   "id": "n23",
+   "name": "n23 evaluator drops the last day from the counts",
+   "file": "crosscheck.py",
+   "missed_at_review": null,
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "2 failed, 42 passed, 1 deselected in 18.30s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_the_episode_runner_counts_with_this_file_as_d0240_says[ppo]",
+    "experiments/tests/test_ppo.py::test_the_episode_runner_counts_with_this_file_as_d0240_says[ppo-ref]"
+   ]
+  },
+  {
+   "id": "n24",
+   "name": "n24 policy's checkpoint clip ignored at evaluation in substitute",
+   "file": "train.py",
+   "missed_at_review": "r2",
+   "verdict": "caught",
+   "exit": 1,
+   "summary": "1 failed, 43 passed, 1 deselected in 18.25s",
+   "failed": [
+    "experiments/tests/test_ppo.py::test_evaluation_encodes_an_observation_as_training_did"
+   ]
+  }
+ ],
+ "survives": {}
+}

@@ -17,6 +17,21 @@ COUNTS = ("fallback_days_parse", "fallback_days_refusal", "fallback_days_timeout
           "fallback_sku_fields", "notes_truncations", "order_qmax_setdowns")  # protocol 9.4
 
 
+def parse(reply, obs, action_space):
+    """The wrapper's parse_reply, with notes that a message and a log line can hold: a JSON escape can give half a
+    surrogate pair, which UTF-8 cannot, and it becomes "?"."""
+    action, report = parse_reply(reply, obs, action_space)
+    report["notes"] = report["notes"].encode(errors="replace").decode()
+    return action, report
+
+
+def kept(notes):
+    """The part of a reply's notes that the next message shows: the longest start within the cap (protocol 9.3)."""
+    if count_tokens(notes) <= NOTES_CAP:
+        return notes
+    return notes[:bisect_right(range(len(notes)), NOTES_CAP, key=lambda n: count_tokens(notes[:n])) - 1]
+
+
 def make(observation_space, action_space, seed, *, call, config):
     system = config["prompt_text"] + "\n" + RULES
     notes = ""
@@ -27,9 +42,7 @@ def make(observation_space, action_space, seed, *, call, config):
 
         def read(reply):
             nonlocal action, report
-            action, report = parse_reply(reply, obs, action_space)
-            # a JSON escape can give half a surrogate pair, which no message or log line can hold
-            report["notes"] = report["notes"].encode(errors="replace").decode()
+            action, report = parse(reply, obs, action_space)
             return report
 
         event = call([{"role": "system", "content": system},
@@ -40,10 +53,8 @@ def make(observation_space, action_space, seed, *, call, config):
         # fields, not SKUs: a SKU with neither usable adds 2 (D-0244)
         act.counts["fallback_sku_fields"] += int(report["price_unusable"].sum() + report["order_unusable"].sum())
         act.counts["order_qmax_setdowns"] += int(report["order_set_down"].sum())
-        notes = report["notes"]
-        if count_tokens(notes) > NOTES_CAP:
-            act.counts["notes_truncations"] += 1
-            notes = notes[:bisect_right(range(len(notes)), NOTES_CAP, key=lambda n: count_tokens(notes[:n])) - 1]
+        notes = kept(report["notes"])
+        act.counts["notes_truncations"] += notes != report["notes"]
         return action
 
     act.counts = dict.fromkeys(COUNTS, 0)

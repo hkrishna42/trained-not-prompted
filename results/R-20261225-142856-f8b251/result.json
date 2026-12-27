@@ -1,0 +1,562 @@
+{
+ "metrics": {
+  "budget": 2000000,
+  "tail": 1e-12,
+  "margin": 1e-06,
+  "lead_time": {
+   "d_L_plus_0": {
+    "J_oracle": 81429.12446575343,
+    "expected_profit": 81598.86562574783,
+    "expected_profit_se": 55.78705800487868,
+    "J_naive": 71887.88765068493,
+    "bound": 86107.52307497479,
+    "hindsight_methods": {
+     "dp": 32,
+     "mip": 18,
+     "lp": 0,
+     "trivial": 0
+    },
+    "hindsight_status": {
+     "0": 32,
+     "4": 18
+    },
+    "hindsight_cpu_seconds": 517.185305,
+    "replans": 0,
+    "replan_events": [],
+    "price_clips": 0,
+    "violations": 0,
+    "D": 9541.236815068492,
+    "restricted_skus": 21,
+    "methods": {
+     "age-aware": 2,
+     "age-blind": 7,
+     "exact": 29,
+     "restricted": 12
+    },
+    "mean_price_multiplier": 0.9867999999999999,
+    "mean_price_multiplier_vs_nominal": 1.0,
+    "by_branch": {
+     "age-aware": {
+      "sku_rows": 2,
+      "J_oracle": 5660.215383561645,
+      "J_naive": 5172.088054794521,
+      "bound": 5825.413919737445,
+      "share_of_D": 0.05115975404742322,
+      "share_of_oracle_profit": 0.0695109448946876,
+      "closed_share": 0.7471422072196198,
+      "naive_above_oracle": 1,
+      "mean_price_changes_per_week": 0.0,
+      "mean_above_list_share": 0.0,
+      "mean_price_multiplier": 1.0
+     },
+     "age-blind": {
+      "sku_rows": 7,
+      "J_oracle": 26361.937643835616,
+      "J_naive": 26138.742561643834,
+      "bound": 26938.262647634976,
+      "share_of_D": 0.02339267817347215,
+      "share_of_oracle_profit": 0.3237408951255841,
+      "closed_share": 0.2791613195246911,
+      "naive_above_oracle": 0,
+      "mean_price_changes_per_week": 0.32222222222222224,
+      "mean_above_list_share": 0.026984126984126982,
+      "mean_price_multiplier": 1.003015873015873
+     },
+     "exact": {
+      "sku_rows": 29,
+      "J_oracle": 27882.519993150683,
+      "J_naive": 26927.43879452055,
+      "bound": 29300.765225393465,
+      "share_of_D": 0.10010035566057564,
+      "share_of_oracle_profit": 0.3424145866246813,
+      "closed_share": 0.40242302373839606,
+      "naive_above_oracle": 2,
+      "mean_price_changes_per_week": 0.8394636015325669,
+      "mean_above_list_share": 0.03237547892720306,
+      "mean_price_multiplier": 0.9749042145593874
+     },
+     "restricted": {
+      "sku_rows": 12,
+      "J_oracle": 21524.451445205483,
+      "J_naive": 13649.618239726029,
+      "bound": 24043.081282208903,
+      "share_of_D": 0.8253472121185289,
+      "share_of_oracle_profit": 0.264333573355047,
+      "closed_share": 0.7576717378309213,
+      "naive_above_oracle": 1,
+      "mean_price_changes_per_week": 3.418981481481481,
+      "mean_above_list_share": 0.2782407407407408,
+      "mean_price_multiplier": 1.0038888888888886
+     }
+    },
+    "misses": 0,
+    "bound_minus_incumbent": 429.390342098069,
+    "bound_minus_incumbent_over_D": 0.04500363531695724,
+    "incumbent_missing": 0,
+    "ceiling_level_set_over_D": 0.34169085624515844
+   },
+   "d_L_plus_2": {
+    "J_oracle": 80691.6215410959,
+    "expected_profit": 80484.98856632996,
+    "expected_profit_se": 57.94063220376646,
+    "J_naive": 62088.89847945205,
+    "bound": 86012.21753683286,
+    "hindsight_methods": {
+     "dp": 24,
+     "mip": 26,
+     "lp": 0,
+     "trivial": 0
+    },
+    "hindsight_status": {
+     "0": 24,
+     "4": 26
+    },
+    "hindsight_cpu_seconds": 768.212534,
+    "replans": 0,
+    "replan_events": [],
+    "price_clips": 0,
+    "violations": 0,
+    "D": 18602.723061643846,
+    "restricted_skus": 29,
+    "methods": {
+     "age-aware": 4,
+     "age-blind": 10,
+     "exact": 21,
+     "restricted": 15
+    },
+    "mean_price_multiplier": 0.9888222222222222,
+    "mean_price_multiplier_vs_nominal": 1.002049272620817,
+    "by_branch": {
+     "age-aware": {
+      "sku_rows": 4,
+      "J_oracle": 22615.00831506849,
+      "J_naive": 21074.378089041096,
+      "bound": 23092.102881136376,
+      "share_of_D": 0.08281745747233936,
+      "share_of_oracle_profit": 0.2802646406548016,
+      "closed_share": 0.7635482460556715,
+      "naive_above_oracle": 0,
+      "mean_price_changes_per_week": 0.4472222222222222,
+      "mean_above_list_share": 0.0,
+      "mean_price_multiplier": 0.9902777777777779
+     },
+     "age-blind": {
+      "sku_rows": 10,
+      "J_oracle": 20096.66793150685,
+      "J_naive": 19238.87343150685,
+      "bound": 20990.749973092832,
+      "share_of_D": 0.0461112331327799,
+      "share_of_oracle_profit": 0.24905519987935432,
+      "closed_share": 0.48964323663095277,
+      "naive_above_oracle": 0,
+      "mean_price_changes_per_week": 0.5366666666666666,
+      "mean_above_list_share": 0.045,
+      "mean_price_multiplier": 1.0042222222222221
+     },
+     "exact": {
+      "sku_rows": 21,
+      "J_oracle": 6328.386383561644,
+      "J_naive": 5643.125815068493,
+      "bound": 7520.009533700642,
+      "share_of_D": 0.03683657313084777,
+      "share_of_oracle_profit": 0.07842680891396667,
+      "closed_share": 0.36510549997874187,
+      "naive_above_oracle": 0,
+      "mean_price_changes_per_week": 1.122222222222222,
+      "mean_above_list_share": 0.06878306878306877,
+      "mean_price_multiplier": 0.9673544973544976
+     },
+     "restricted": {
+      "sku_rows": 15,
+      "J_oracle": 31651.558910958905,
+      "J_naive": 16132.52114383562,
+      "bound": 34409.35514890301,
+      "share_of_D": 0.8342347362640328,
+      "share_of_oracle_profit": 0.3922533505518773,
+      "closed_share": 0.8491097398389961,
+      "naive_above_oracle": 1,
+      "mean_price_changes_per_week": 2.5537037037037034,
+      "mean_above_list_share": 0.2814814814814815,
+      "mean_price_multiplier": 1.008222222222222
+     }
+    },
+    "misses": 0,
+    "bound_minus_incumbent": 602.6238929971917,
+    "bound_minus_incumbent_over_D": 0.03239439145550233,
+    "incumbent_missing": 0,
+    "ceiling_level_set_over_D": 0.22195529288458393
+   },
+   "d_L_plus_4": {
+    "J_oracle": 79121.74675342465,
+    "expected_profit": 79186.58368328688,
+    "expected_profit_se": 79.96635586000433,
+    "J_naive": 57314.57440410959,
+    "bound": 85962.66875303995,
+    "hindsight_methods": {
+     "dp": 20,
+     "mip": 30,
+     "lp": 0,
+     "trivial": 0
+    },
+    "hindsight_status": {
+     "0": 20,
+     "4": 30
+    },
+    "hindsight_cpu_seconds": 847.848563,
+    "replans": 0,
+    "replan_events": [],
+    "price_clips": 0,
+    "violations": 0,
+    "D": 21807.172349315064,
+    "restricted_skus": 32,
+    "methods": {
+     "age-aware": 8,
+     "age-blind": 12,
+     "base-stock": 1,
+     "exact": 18,
+     "restricted": 11
+    },
+    "mean_price_multiplier": 0.9886333333333333,
+    "mean_price_multiplier_vs_nominal": 1.001857857046345,
+    "by_branch": {
+     "age-aware": {
+      "sku_rows": 8,
+      "J_oracle": 38417.79557534247,
+      "J_naive": 28542.177438356168,
+      "bound": 41100.665996683034,
+      "share_of_D": 0.45286101190906947,
+      "share_of_oracle_profit": 0.48555292510247333,
+      "closed_share": 0.7863699593402347,
+      "naive_above_oracle": 0,
+      "mean_price_changes_per_week": 0.6319444444444444,
+      "mean_above_list_share": 0.0,
+      "mean_price_multiplier": 0.9855555555555557
+     },
+     "age-blind": {
+      "sku_rows": 12,
+      "J_oracle": 21547.996643835617,
+      "J_naive": 21063.055684931507,
+      "bound": 22714.713446341666,
+      "share_of_D": 0.022237681765253762,
+      "share_of_oracle_profit": 0.2723397489060483,
+      "closed_share": 0.29360862173412666,
+      "naive_above_oracle": 1,
+      "mean_price_changes_per_week": 0.5541666666666666,
+      "mean_above_list_share": 0.05462962962962963,
+      "mean_price_multiplier": 1.0053240740740739
+     },
+     "base-stock": {
+      "sku_rows": 1,
+      "J_oracle": 9112.212267123286,
+      "J_naive": 9062.412047945205,
+      "bound": 9223.786245982947,
+      "share_of_D": 0.0022836623831996123,
+      "share_of_oracle_profit": 0.11516697546529935,
+      "closed_share": 0.30860087785802287,
+      "naive_above_oracle": 0,
+      "mean_price_changes_per_week": 0.0,
+      "mean_above_list_share": 0.0,
+      "mean_price_multiplier": 1.0
+     },
+     "exact": {
+      "sku_rows": 18,
+      "J_oracle": 2738.341417808219,
+      "J_naive": 2168.4107397260273,
+      "bound": 3662.4315528388483,
+      "share_of_D": 0.026135010488881304,
+      "share_of_oracle_profit": 0.03460921339795489,
+      "closed_share": 0.3814743898344563,
+      "naive_above_oracle": 0,
+      "mean_price_changes_per_week": 1.1796296296296296,
+      "mean_above_list_share": 0.0712962962962963,
+      "mean_price_multiplier": 0.9626851851851854
+     },
+     "restricted": {
+      "sku_rows": 11,
+      "J_oracle": 7305.400849315069,
+      "J_naive": -3521.481506849316,
+      "bound": 9261.071511193453,
+      "share_of_D": 0.4964826334535959,
+      "share_of_oracle_profit": 0.09233113712822405,
+      "closed_share": 0.8470046899771958,
+      "naive_above_oracle": 0,
+      "mean_price_changes_per_week": 2.73989898989899,
+      "mean_above_list_share": 0.3858585858585858,
+      "mean_price_multiplier": 1.0140909090909083
+     }
+    },
+    "misses": 0,
+    "bound_minus_incumbent": 628.0035818070396,
+    "bound_minus_incumbent_over_D": 0.02879802900382747,
+    "incumbent_missing": 0,
+    "ceiling_level_set_over_D": 0.2713250379190266
+   },
+   "d_L_plus_6": {
+    "J_oracle": 77880.40524657533,
+    "expected_profit": 78319.3270028803,
+    "expected_profit_se": 82.30689601490033,
+    "J_naive": 56636.93069863014,
+    "bound": 85875.17844738606,
+    "hindsight_methods": {
+     "dp": 15,
+     "mip": 35,
+     "lp": 0,
+     "trivial": 0
+    },
+    "hindsight_status": {
+     "0": 15,
+     "4": 35
+    },
+    "hindsight_cpu_seconds": 847.8998200000001,
+    "replans": 0,
+    "replan_events": [],
+    "price_clips": 0,
+    "violations": 0,
+    "D": 21243.474547945196,
+    "restricted_skus": 38,
+    "methods": {
+     "age-aware": 10,
+     "age-blind": 9,
+     "base-stock": 5,
+     "exact": 12,
+     "restricted": 14
+    },
+    "mean_price_multiplier": 0.9875444444444443,
+    "mean_price_multiplier_vs_nominal": 1.000754402558213,
+    "by_branch": {
+     "age-aware": {
+      "sku_rows": 10,
+      "J_oracle": 39256.31756164384,
+      "J_naive": 28265.178643835618,
+      "bound": 42880.292431353344,
+      "share_of_D": 0.5173889465681287,
+      "share_of_oracle_profit": 0.5040589791149048,
+      "closed_share": 0.7520392299097514,
+      "naive_above_oracle": 0,
+      "mean_price_changes_per_week": 0.6766666666666666,
+      "mean_above_list_share": 0.0,
+      "mean_price_multiplier": 0.9841111111111112
+     },
+     "age-blind": {
+      "sku_rows": 9,
+      "J_oracle": 11475.186506849315,
+      "J_naive": 11197.738746575342,
+      "bound": 12401.698088510397,
+      "share_of_D": 0.013060375770818053,
+      "share_of_oracle_profit": 0.14734369281359022,
+      "closed_share": 0.23044612106921117,
+      "naive_above_oracle": 1,
+      "mean_price_changes_per_week": 0.8728395061728395,
+      "mean_above_list_share": 0.08888888888888888,
+      "mean_price_multiplier": 1.0072222222222218
+     },
+     "base-stock": {
+      "sku_rows": 5,
+      "J_oracle": 21542.697006849314,
+      "J_naive": 21311.266041095892,
+      "bound": 22164.0769714949,
+      "share_of_D": 0.010894214373034696,
+      "share_of_oracle_profit": 0.27661254379254296,
+      "closed_share": 0.27137429587721323,
+      "naive_above_oracle": 0,
+      "mean_price_changes_per_week": 0.0,
+      "mean_above_list_share": 0.0,
+      "mean_price_multiplier": 1.0
+     },
+     "exact": {
+      "sku_rows": 12,
+      "J_oracle": 748.5357054794522,
+      "J_naive": 245.2332534246576,
+      "bound": 1291.5755997934862,
+      "share_of_D": 0.02369209664449534,
+      "share_of_oracle_profit": 0.009611348363038568,
+      "closed_share": 0.4810112615640845,
+      "naive_above_oracle": 0,
+      "mean_price_changes_per_week": 1.6495370370370368,
+      "mean_above_list_share": 0.0898148148148148,
+      "mean_price_multiplier": 0.9448148148148152
+     },
+     "restricted": {
+      "sku_rows": 14,
+      "J_oracle": 4857.668465753425,
+      "J_naive": -4382.485986301369,
+      "bound": 7137.535356233943,
+      "share_of_D": 0.43496436664352345,
+      "share_of_oracle_profit": 0.06237343591592358,
+      "closed_share": 0.8020952546274738,
+      "naive_above_oracle": 0,
+      "mean_price_changes_per_week": 1.9083333333333332,
+      "mean_above_list_share": 0.3186507936507937,
+      "mean_price_multiplier": 1.0095238095238088
+     }
+    },
+    "misses": 0,
+    "bound_minus_incumbent": 576.8499816326384,
+    "bound_minus_incumbent_over_D": 0.02715422000910087,
+    "incumbent_missing": 0,
+    "ceiling_level_set_over_D": 0.35077751945326063
+   },
+   "exact_at_every_level": {
+    "skus": [
+     0,
+     7,
+     9,
+     11,
+     20,
+     22,
+     24,
+     27,
+     37,
+     38,
+     42,
+     48
+    ],
+    "mean_price_multiplier": {
+     "d_L_plus_0": 0.9431018518518525,
+     "d_L_plus_2": 0.9467129629629633,
+     "d_L_plus_4": 0.9461574074074078,
+     "d_L_plus_6": 0.9448148148148152
+    }
+   },
+   "fixed_set": {
+    "skus": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     8,
+     10,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     21,
+     23,
+     25,
+     26,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     39,
+     40,
+     41,
+     43,
+     44,
+     45,
+     46,
+     47,
+     49
+    ],
+    "d_L_plus_0": {
+     "ceiling_over_D": 0.4337534214587454,
+     "by_branch": {
+      "age-aware": {
+       "skus": 2,
+       "ceiling_over_D": 0.017314163706208714
+      },
+      "age-blind": {
+       "skus": 7,
+       "ceiling_over_D": 0.060403594939512376
+      },
+      "exact": {
+       "skus": 17,
+       "ceiling_over_D": 0.092062565213587
+      },
+      "restricted": {
+       "skus": 12,
+       "ceiling_over_D": 0.26397309759943727
+      }
+     }
+    },
+    "d_L_plus_2": {
+     "ceiling_over_D": 0.25683742485645916,
+     "by_branch": {
+      "age-aware": {
+       "skus": 4,
+       "ceiling_over_D": 0.025646490811422486
+      },
+      "age-blind": {
+       "skus": 10,
+       "ceiling_over_D": 0.04806189065026999
+      },
+      "exact": {
+       "skus": 9,
+       "ceiling_over_D": 0.03488213197187512
+      },
+      "restricted": {
+       "skus": 15,
+       "ceiling_over_D": 0.1482469114228916
+      }
+     }
+    },
+    "d_L_plus_4": {
+     "ceiling_over_D": 0.28878841250127624,
+     "by_branch": {
+      "age-aware": {
+       "skus": 8,
+       "ceiling_over_D": 0.12302697380317763
+      },
+      "age-blind": {
+       "skus": 12,
+       "ceiling_over_D": 0.053501517015464545
+      },
+      "base-stock": {
+       "skus": 1,
+       "ceiling_over_D": 0.0051163890976981515
+      },
+      "exact": {
+       "skus": 6,
+       "ceiling_over_D": 0.01746337458224967
+      },
+      "restricted": {
+       "skus": 11,
+       "ceiling_over_D": 0.08968015800268622
+      }
+     }
+    },
+    "d_L_plus_6": {
+     "ceiling_over_D": 0.3507775194532606,
+     "by_branch": {
+      "age-aware": {
+       "skus": 10,
+       "ceiling_over_D": 0.17059237939304248
+      },
+      "age-blind": {
+       "skus": 9,
+       "ceiling_over_D": 0.04361393799164082
+      },
+      "base-stock": {
+       "skus": 5,
+       "ceiling_over_D": 0.029250392314268917
+      },
+      "restricted": {
+       "skus": 14,
+       "ceiling_over_D": 0.10732080975430834
+      }
+     }
+    }
+   }
+  },
+  "lead_time_pass": true,
+  "lead_time_cpu_seconds": 4515.3804390000005,
+  "all_pass": true
+ },
+ "sections": [
+  "lead_time"
+ ],
+ "quick": false,
+ "complete": true,
+ "harness_seed": null
+}
