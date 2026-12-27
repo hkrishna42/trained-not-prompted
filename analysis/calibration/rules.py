@@ -1,7 +1,7 @@
-"""The fixed rules T2.4 applies to numbers it already has: suspect runs (env_spec 5.3 item 2), the regular price
-(P12), shelf-life classes (P37), elasticity sources, costs, loadings and draws (5.2), and the envelope (protocol
-8.2). No rule here reads a file. Where the text leaves something open, docs/review_responses/T2.4a-gaps.md says
-what the code does; "gap n" below is its section n.
+"""The fixed rules T2.4 applies to numbers it already has: suspect runs (env_spec 5.3 item 2), the reference price
+and what a price is relative to it (5.1, 6), shelf-life classes (P37), elasticity sources, costs, loadings and
+draws (5.2), and the envelope (protocol 8.2). No rule here reads a file. Where the frozen text left something
+open, D-0304 settles it: "E n" below is its item n.
 """
 from __future__ import annotations
 
@@ -13,10 +13,11 @@ from scipy.stats import norm, truncnorm
 
 from analysis.calibration.m5 import R_REF, hash_order
 from storegym.params import elasticity_source
-from storegym.world import grid_cents
+from storegym.world import GRID_PCT, LIST
 
 LIMITS = {"elasticity": math.log(3) / 3, "level": math.log(2) / 3}  # protocol 3.5, the draws' limits on the log scale
 TENTHS = (3, 6)           # P37's default shares, cumulated: short up to 0.3, medium up to 0.6, the rest non-perishable
+ONE_IN = 100              # P21's defaults: a bound has at least one day in 100 at or beyond it
 Z95 = 1.96
 
 
@@ -28,7 +29,7 @@ def mean_listed(sales, listed):
 
 def suspect_days(sales, listed, mu_bar):
     """Days in a run of consecutive listed zero-sales days of at least max(7, ceil(ln(100) / mu_bar)) days.
-    Series x days. An unlisted day ends a run, and a series that never sold has no suspect day (gap 11)."""
+    Series x days. An unlisted day ends a run, and a series that never sold has no suspect day (E11)."""
     out = np.zeros(sales.shape, dtype=bool)
     for j, mu in enumerate(mu_bar):
         if mu <= 0:
@@ -40,7 +41,7 @@ def suspect_days(sales, listed, mu_bar):
     return out
 
 
-# ---------------------------------------------------------------- P12 (gap 1)
+# ---------------------------------------------------------------- P12 (E1)
 def reference_price(cents):
     """For each week, the most frequent price of the R_ref weeks before it; among equally frequent prices the
     latest charged. With no earlier price the week's own. 0 means no record. Any shape, weeks last."""
@@ -54,14 +55,44 @@ def reference_price(cents):
     return out
 
 
+def off_reference(cents, reference):
+    """Weeks charged off the reference price, in two parts. Lasting: in a run of weeks at one price that ends because
+    that price has become the reference price. Other: the rest, runs the data cut off included. Weeks last."""
+    off = (cents > 0) & (cents != reference)
+    lasting = np.zeros(off.shape, dtype=bool)
+    for w in range(cents.shape[-1] - 2, -1, -1):
+        same = cents[..., w + 1] == cents[..., w]
+        lasting[..., w] = off[..., w] & same & (~off[..., w + 1] | lasting[..., w + 1])
+    return lasting, off & ~lasting
+
+
+# ---------------------------------------------------------------- relative prices, section 6 (E5, E6)
+def hundredths(cents, reference):
+    """price / reference price in whole hundredths, a half up, in integers; 0 without a price."""
+    return (200 * cents + reference) // (2 * np.maximum(reference, 1)) * (cents > 0)
+
+
 def chargeable(cents, reference):
-    """Whether a price lies between the lowest and the highest rounded grid price of its reference (section 6), the
-    only prices the simulator can charge. Days at other prices enter no fit and no holdout score (gap 20)."""
-    grid = grid_cents(reference)
-    return (cents > 0) & (cents >= grid[..., 0]) & (cents <= grid[..., -1])
+    """Whether a price is 0.50 to 1.20 of its reference price, the span of the simulator's grid. Days at other
+    prices enter no fit and no holdout score."""
+    h = hundredths(cents, reference)
+    return (h >= GRID_PCT[0]) & (h <= GRID_PCT[-1])
 
 
-# ---------------------------------------------------------------- P37 (gap 3)
+def price_bounds(h) -> tuple[int, int]:
+    """P19 and P20 from a department's days: the smallest ratio with at least one day in 100 at or below it, and the
+    largest with at least one in 100 at or above it."""
+    h, k = np.sort(h), -(-len(h) // ONE_IN)
+    return int(h[k - 1]), int(h[-k])
+
+
+def price_range(m_lo: int, m_hi: int) -> tuple[int, int]:
+    """The lowest and highest allowed grid index: the levels inside the bounds, and list always."""
+    allowed = [j for j, m in enumerate(GRID_PCT) if m_lo <= m <= m_hi or j == LIST]
+    return allowed[0], allowed[-1]
+
+
+# ---------------------------------------------------------------- P37 (E9)
 def shelf_classes(items) -> list[str]:
     """By rank of h(shelf, item_id), with half a place rounded up."""
     ranked = hash_order("shelf", items)
@@ -114,7 +145,7 @@ def log_ratio(s, w, z_group, e, limit: float):
     return np.where(s > 0, s * truncnorm.ppf(q, -edge, edge), 0.0)
 
 
-# ---------------------------------------------------------------- protocol 8.2 (gap 6)
+# ---------------------------------------------------------------- protocol 8.2 (E4)
 def log_ratio_to(other, estimate):
     """ln(other / estimate), minus infinity where the other estimate has the other sign or is 0."""
     r = np.asarray(other, dtype=np.float64) / estimate

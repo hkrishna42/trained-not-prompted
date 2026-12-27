@@ -77,11 +77,53 @@ def test_the_window_is_twenty_six_weeks():
     assert reference(p + [300] * 3)[29] == 200  # by then 11 weeks at 100, 12 at 200 and 3 at 300 are behind
 
 
-# ---------------------------------------------------------------- which prices a fit may use (gap 20)
-def test_only_prices_between_the_lowest_and_highest_grid_price_enter_a_fit():
-    """At a list price of 2.99 the grid's ends are 1.495 and 3.588, charged as 1.50 and 3.59."""
-    cents = np.array([[149, 150, 299, 359, 360, 0]])
+# ---------------------------------------------------------------- relative prices in hundredths (E5, E6)
+def test_a_relative_price_is_in_whole_hundredths_a_half_up():
+    """floor((200 p + P) / (2 P)): 2.69 against 2.99 is 0.90, a ten-point markdown (prof-or, event 2812)."""
+    got = rules.hundredths(np.array([269, 299, 1, 201, 199]), np.array([299, 299, 200, 200, 200]))
+    assert got.tolist() == [90, 100, 1, 101, 100]  # 0.8997, 1, 0.005, 1.005 and 0.995: halves go up
+    for p in range(1, 400, 7):
+        assert rules.hundredths(np.array([p]), np.array([199]))[0] == math.floor(Fraction(100 * p, 199) + Fraction(1, 2))
+
+
+def test_only_prices_from_050_to_120_of_the_reference_enter_a_fit():
+    """At 2.99 that is 1.49 to 3.60 (the lead's reading of event 2820, point 2)."""
+    cents = np.array([[148, 149, 299, 360, 361, 0]])
     assert rules.chargeable(cents, np.full((1, 6), 299)).tolist() == [[False, True, True, True, False, False]]
+    assert not rules.chargeable(np.array([0]), np.array([0]))[0]
+
+
+def test_price_bounds_are_charged_ratios_with_one_day_in_a_hundred_beyond():
+    """P19: the smallest value that at least 1% of the days lie at or below; P20 likewise from above (event 2812)."""
+    days = [70] * 9 + [80] * 1 + [100] * 985 + [110] * 5
+    assert rules.price_bounds(np.array(days)) == (80, 100)  # of 1000: 9 at 70 are not enough, 10 at or below 80 are
+    assert rules.price_bounds(np.array(days + [110] * 6)) == (100, 110)  # of 1006: 10 are no longer 1%, 11 at 110 are
+    assert rules.price_bounds(np.array([70] * 1 + [100] * 100)) == (100, 100)            # 1 of 101 is less than 1%
+    assert rules.price_bounds(np.array([70] * 1 + [100] * 99)) == (70, 100)              # 1 of 100 is 1%
+
+
+@pytest.mark.parametrize("bounds,want", [
+    ((90, 100), (4, 5)),    # 0.90 and list
+    ((91, 109), (5, 5)),    # a level just outside is not allowed for being close
+    ((50, 120), (0, 7)), ((33, 140), (0, 7)),
+    ((100, 100), (5, 5)), ((103, 110), (5, 6))])  # list is always allowed (section 6)
+def test_allowed_levels_are_the_grid_inside_the_bounds_and_list(bounds, want):
+    assert rules.price_range(*bounds) == want
+
+
+def off(prices):
+    cents = np.array([prices])
+    lasting, other = rules.off_reference(cents, rules.reference_price(cents))
+    return "".join("L" if a else "o" if b else "." for a, b in zip(lasting[0], other[0], strict=True))
+
+
+def test_days_off_the_reference_split_into_lasting_changes_and_the_rest():
+    """E1: a run of weeks at one price that ends because that price has become the reference price is a lasting change."""
+    assert off([300] * 20 + [240] * 2 + [300] * 5) == "." * 20 + "oo" + "." * 5     # a promotion
+    assert off([300] * 26 + [330] * 20) == "." * 26 + "L" * 13 + "." * 7            # a clean change: 13 weeks
+    assert off([300] * 26 + [330] * 8) == "." * 26 + "o" * 8                        # cut off before it became the reference
+    assert off([300] * 26 + [330] * 5 + [280] * 20) == "." * 26 + "o" * 5 + "L" * 11 + "." * 9
+    assert off([300] * 26 + [0] * 3 + [300]) == "." * 30                            # weeks without a price are not off it
 
 
 # ---------------------------------------------------------------- P37: classes by rank of a hash

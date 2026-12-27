@@ -28,6 +28,7 @@ CAL = {"dates": [dt.date(2011, 1, 29) + dt.timedelta(days=i) for i in range(30)]
        "events": [[] for _ in range(30)], "snap": {"CA": np.array([1] * 10 + [0] * 20), "TX": np.array([0] * 20 + [1] * 10)}}
 CAL["events"][5] = [("SIM_a", "t1"), ("SIM_b", "t1")]
 CAL["events"][7] = [("SIM_c", "t2")]
+CAL["events"][20] = CAL["events"][22] = [("SIM_d", "t3")]
 
 
 def column(spec, state, name):
@@ -35,12 +36,17 @@ def column(spec, state, name):
     return x[:, names.index(name)].tolist()
 
 
-def test_event_columns_cover_the_day_and_its_leads():
+def test_an_event_has_a_column_for_its_day_and_with_leads_one_for_its_run_up():
     on = lambda *days: [float(i in days) for i in range(30)]
-    assert column(Spec(False, 0, "event_name", 0), "CA", "event SIM_a") == on(5)
-    assert column(Spec(False, 0, "event_name", 3), "CA", "event SIM_c") == on(4, 5, 6, 7)
-    assert column(Spec(False, 0, "event_type", 0), "CA", "event t1") == on(5)  # two events of one type count once
-    assert column(Spec(False, 0, "event_type", 3), "CA", "event t1") == on(2, 3, 4, 5)
+    names = lambda spec: [n for n in model.shared_columns(CAL["dates"], CAL["events"], CAL["snap"]["CA"], spec)[0] if " t" in n or "SIM" in n]
+    no_leads, by_type, by_name = Spec(False, 0, "event_type", 0), Spec(False, 0, "event_type", 3), Spec(False, 0, "event_name", 3)
+    assert names(no_leads) == ["event t1", "event t2", "event t3"]
+    assert names(by_type) == ["event t1", "run-up t1", "event t2", "run-up t2", "event t3", "run-up t3"]  # each right after its event
+    assert column(no_leads, "CA", "event t1") == column(by_type, "CA", "event t1") == on(5)  # two events of one type count once
+    assert column(by_type, "CA", "run-up t1") == on(2, 3, 4)
+    assert column(by_name, "CA", "event SIM_c") == on(7) and column(by_name, "CA", "run-up SIM_c") == on(4, 5, 6)
+    # a day can be an event and in the run-up of the next one
+    assert column(by_type, "CA", "event t3") == on(20, 22) and column(by_type, "CA", "run-up t3") == on(17, 18, 19, 20, 21)
 
 
 def test_season_snap_and_weekday_columns():
@@ -71,8 +77,13 @@ def department(seed, n_items=4, n_stores=3, days=260, zero_share=0.0, promo=0.15
     beta = rng.normal(-2.5, beta_sd, n_items)
     eta = (rng.normal(level, 0.5, len(item))[:, None] + 0.1 * years + 0.15 * named[0][1][:, 0]
            + np.minimum(beta[item][:, None] * q, math.log(8)))
+    # every second item-store's reference price changes for good on some day, and its sales with it
+    other = np.random.default_rng([seed, 1])
+    change = np.where(np.arange(len(item)) % 2 == 0, other.choice([-0.2, -0.1, 0.1, 0.2], len(item)), 0.0)
+    r = np.where(np.arange(days) >= other.integers(days // 4, 3 * days // 4, len(item))[:, None], change[:, None], 0.0)
+    eta = eta - 1.5 * r
     y = quantile(rng.random(eta.shape), np.exp(eta), k, zero_share)
-    data = model.Department(y=y, q=q, item=item, state=state, columns=named[0][0], x=[n[1] for n in named], years=years)
+    data = model.Department(y=y, q=q, r=r, item=item, state=state, columns=named[0][0], x=[n[1] for n in named], years=years)
     return data, np.ones(y.shape, dtype=bool)
 
 
@@ -103,47 +114,34 @@ def numeric(f, theta, h=1e-5):
 def test_gradient_and_hessian_match_finite_differences(zero_share, mode):
     data, mask = department(1, n_items=2, n_stores=2, days=40, zero_share=zero_share)
     mask[0, 5:20] = False
-    given = np.array([-2.0, -4.5]) if mode == "given" else None  # -4.5 x ln(0.6) = 2.3: the lift cap of 8 binds
+    given = np.array([-2.0, -4.5]) if mode == "given" else None
     p = model.Problem(data, mask, zero_share > 0, pooled=mode == "pooled", elasticity=given)
     theta = np.random.default_rng(2).normal(0, 0.3, p.size)
     if mode != "given":
         theta[p.at["elasticity"]] = [-2.0, -4.5]
-    value, grad, hess, _ = p.derivatives(theta, omega=0.7)
+    value, grad, hess = p.derivatives(theta, omega=0.7)
     assert value == pytest.approx(p.value(theta, omega=0.7), rel=1e-12)
     assert grad == pytest.approx(numeric(lambda t: p.value(t, omega=0.7), theta), rel=1e-5, abs=1e-5)
     assert hess == pytest.approx(numeric(lambda t: p.derivatives(t, omega=0.7)[1], theta), rel=1e-4, abs=1e-4)
 
 
-def test_lift_cap_is_the_minimum_rounded_off_at_its_corner():
-    x = np.array([-1.0, 0.0, 1.0, 1.9, math.log(8), 2.3, 5.0, 700.0])
-    value, slope = model.log_lift(x)
-    exact = np.minimum(x, math.log(8))
-    assert np.all(value <= exact) and np.max(exact - value) == pytest.approx(model.CORNER * math.log(2))
-    assert np.abs(value - exact)[[0, 1, 2, 3, 5, 6, 7]].max() < 1e-5
-    assert slope[[0, 1, 2, 3]] == pytest.approx(1, abs=1e-3) and slope[4] == 0.5 and slope[[5, 6, 7]] == pytest.approx(0, abs=1e-3)
+def test_the_price_response_has_no_cap_and_the_level_follows_the_reference_price():
+    """D-0304 E5 and E1: ln lambda = level + ... + beta ln(p / p_ref) + rho ln(p_ref / p_ref at the reference date)."""
+    data, mask = department(1, n_items=2, n_stores=2, days=40)
+    p = model.Problem(data, mask, False)
+    theta = np.zeros(p.size)
+    theta[p.at["elasticity"]], theta[p.at["reference"]] = [-2.0, -9.0], -1.5
+    assert p.linear(theta) == pytest.approx(np.array([-2.0, -2.0, -9.0, -9.0])[:, None] * data.q - 1.5 * data.r)
+    assert p.linear(theta).max() > math.log(8) and np.ptp(data.r) > 0
 
 
 # ---------------------------------------------------------------- the fit
-def test_an_estimate_at_the_lift_cap_is_found_and_has_a_finite_standard_error():
-    """Seed 3's second item meets the cap: at omega 0.8 to 0.9 the likelihood with a sharp min() has its maximum
-    exactly on the corner, ln(8) / ln(0.6) = -4.07, and Newton's method stalls there (gap 20)."""
-    data, mask = department(3)
-    f = model.fit(data, mask, False)
-    j = f.at["elasticity"][1]
-    assert abs(f.theta[j] - math.log(8) / math.log(0.6)) < 0.1
-    # the corner's own sharp curvature is not counted as information
-    p = model.Problem(data, mask, False)
-    _, _, hess, bend = p.derivatives(f.theta, f.omega)
-    assert bend[j] < 0
-    assert np.linalg.inv(-(hess - np.diag(bend)))[j, j] == pytest.approx(f.cov[j, j], rel=1e-9)
-
-
 @pytest.mark.parametrize("zero_share", [0.0, 0.3])
 def test_fit_is_a_maximum_no_other_search_improves(zero_share):
     data, mask = department(3, zero_share=zero_share)
     f = model.fit(data, mask, zero_share > 0)
     p = model.Problem(data, mask, zero_share > 0)
-    top, grad, hess, _ = p.derivatives(f.theta, f.omega)
+    top, grad, hess = p.derivatives(f.theta, f.omega)
     assert grad @ np.linalg.solve(-hess, grad) < 1e-8 and np.linalg.eigvalsh(-hess).min() > 0
     for seed in (0, 1):  # another method, from other starting points, at the fitted omega
         start = np.random.default_rng(seed).normal(0, 0.5, p.size)
@@ -162,15 +160,20 @@ def test_days_outside_the_mask_do_not_enter():
     assert np.array_equal(a.theta, b.theta) and np.array_equal(a.cov, b.cov)
 
 
-def test_between_item_spread_is_the_restricted_likelihoods_fixed_point():
-    """At omega's estimate the expected sum of squared item effects, estimate plus variance, is n omega^2."""
-    data, mask = department(5, n_items=8)
-    f = model.fit(data, mask, False)
-    b, d = f.at["elasticity"], f.at["department"]
-    u = f.theta[b] - f.theta[d]
+def right_hand_side(f):
+    """sum over items of (u_i^2 + Var u_i), Var u_i with the uncertainty of the department's elasticity in it."""
+    b, d = f.at["elasticity"], f.at["department"][0]
     var = np.diag(f.cov)[b] + f.cov[d, d] - 2 * f.cov[b, d]
-    assert float(np.sum(u**2 + var)) == pytest.approx(8 * f.omega**2, rel=1e-3)
-    assert 0.05 < f.omega < 5
+    assert np.all(var > np.diag(f.cov)[b] - f.cov[b, d] ** 2 / f.cov[d, d])  # more than with the department's known
+    return float(np.sum((f.theta[b] - f.theta[d]) ** 2 + var))
+
+
+@pytest.mark.parametrize("zero_share", [0.0, 0.3])
+def test_between_item_spread_solves_the_ruled_equation(zero_share):
+    """n omega^2 = sum(u_i^2 + Var u_i), from the fit at that omega (event 2833)."""
+    data, mask = department(5, n_items=8, zero_share=zero_share)
+    f = model.fit(data, mask, zero_share > 0)
+    assert right_hand_side(f) == pytest.approx(8 * f.omega**2, rel=1e-4) and 0.05 < f.omega < 5
 
 
 def test_pooled_loading_has_the_property_the_spec_states():
@@ -188,7 +191,7 @@ def test_pooled_loading_has_the_property_the_spec_states():
 
 def test_an_item_whose_price_never_moves_takes_the_departments_elasticity():
     data, mask = department(7, n_items=5)
-    data.q[data.item == 2] = 0.0
+    data.q[data.item == 2] = data.r[data.item == 2] = 0.0
     f = model.fit(data, mask, False)
     b, d = f.at["elasticity"], f.at["department"][0]
     assert f.theta[b][2] == pytest.approx(f.theta[d], abs=1e-6)
@@ -229,61 +232,62 @@ def test_an_event_on_no_fitted_day_has_no_effect_and_is_not_a_parameter():
 
 def test_parameters_are_the_coefficients_estimated():
     """4 items in 3 stores: 12 levels, trends and k (and zero shares); 6 weekday, 2 seasonal, 2 event effects and
-    SNAP; 4 elasticities and their department's. The between-item spread is no coefficient (prof-stats, text 10b)."""
+    SNAP; the reference-price term; 4 elasticities and their department's. The between-item spread is no
+    coefficient (text 10b), and a term that is 0 on every fitted day is not estimated."""
     data, mask = department(11)
-    assert model.fit(data, mask, False).n_parameters == 36 + 11 + 5
-    assert model.fit(data, mask, True).n_parameters == 48 + 11 + 5
-    assert model.fit(data, mask, False, pooled=False).n_parameters == 36 + 11 + 4
-    assert model.fit(data, mask, False, elasticity=np.full(4, -2.0)).n_parameters == 36 + 11
+    assert model.fit(data, mask, False).n_parameters == 36 + 11 + 1 + 5
+    assert model.fit(data, mask, True).n_parameters == 48 + 11 + 1 + 5
+    assert model.fit(data, mask, False, pooled=False).n_parameters == 36 + 11 + 1 + 4
+    assert model.fit(data, mask, False, elasticity=np.full(4, -2.0)).n_parameters == 36 + 11 + 1
+    data.r[:] = 0
+    f = model.fit(data, mask, False)
+    assert f.n_parameters == 36 + 11 + 5 and f.theta[f.at["reference"]] == 0 and f.se("reference") == pytest.approx(10)
 
 
-# ---------------------------------------------------------------- when a fit has converged (prof-stats, text N2)
-def test_a_fit_says_how_far_it_converged_and_from_which_start():
+# ---------------------------------------------------------------- when a fit has converged (events 2818 and 2826)
+def test_a_fit_says_how_far_it_converged():
     data, mask = department(3)
     f = model.fit(data, mask, False)
-    p = model.Problem(data, mask, False)
-    _, grad, hess, _ = p.derivatives(f.theta, f.omega)
+    _, grad, hess = model.Problem(data, mask, False).derivatives(f.theta, f.omega)
     assert f.half_decrement == pytest.approx(0.5 * grad @ np.linalg.solve(-hess, grad), abs=1e-9)
-    assert f.half_decrement < 0.01 and f.spread_moved <= 0.001 and f.start == 0
+    assert f.half_decrement < 0.01 and f.spread_moved <= 0.001
 
 
-def test_a_start_that_fails_is_followed_by_another(monkeypatch):
-    data, mask = department(3)
-    good = model.fit(data, mask, False)
-    monkeypatch.setattr(model, "STARTS", ((900.0, 0.0, 1.0), *model.STARTS[1:]))  # exp(900 x) overflows at once
-    f = model.fit(data, mask, False)
-    assert f.start == 1 and f.theta == pytest.approx(good.theta, abs=1e-4)
-
-
-def test_no_convergence_from_any_start_stops_the_run(monkeypatch):
+@pytest.mark.parametrize("kind", [{}, {"pooled": False}, {"elasticity": np.full(4, -2.0)}])
+def test_a_fit_that_does_not_converge_stops_the_run_whichever_it_is(monkeypatch, kind):
     data, mask = department(3)
     monkeypatch.setattr(model, "MAX_ITERATIONS", 2)
-    assert len(model.STARTS) == 4
-    with pytest.raises(RuntimeError, match="4 starting points"):
-        model.fit(data, mask, False)
+    with pytest.raises(RuntimeError, match="no convergence"):
+        model.fit(data, mask, False, **kind)
 
 
-@pytest.mark.parametrize("seed", range(20, 26))
-def test_a_spread_near_its_floor_is_reached_quickly(seed):
-    """Items that share one elasticity: the plain fixed point creeps towards 0 by a constant factor per step."""
-    data, mask = department(seed, n_items=6, beta_sd=0.0)
-    f = model.fit(data, mask, False)
-    assert f.iterations < 60
-    b, d = f.at["elasticity"], f.at["department"]
-    var = np.diag(f.cov)[b] + f.cov[d, d] - 2 * f.cov[b, d]
-    expected = math.sqrt(np.mean((f.theta[b] - f.theta[d]) ** 2 + var))
-    assert f.omega == model.OMEGA_MIN and expected <= f.omega * 1.001 or expected == pytest.approx(f.omega, rel=2e-3)
+def test_a_spread_near_its_floor_is_reached_quickly():
+    """Items that share one elasticity: the plain step creeps towards 0 by a constant factor each time. A spread at
+    the floor is there because the equation's solution lies below it."""
+    at_floor = 0
+    for seed in range(20, 32):
+        data, mask = department(seed, n_items=6, beta_sd=0.0)
+        f = model.fit(data, mask, False)
+        assert f.iterations < 60, seed
+        if f.omega == model.OMEGA_MIN:
+            at_floor += 1
+            assert right_hand_side(f) <= 6 * f.omega**2 * (1 + 1e-6)
+        else:
+            assert right_hand_side(f) == pytest.approx(6 * f.omega**2, rel=1e-3)
+    assert 0 < at_floor < 12
 
 
 # ---------------------------------------------------------------- what is read off a fit
-def test_the_level_at_a_date_is_that_of_a_fit_with_that_reference_date():
-    """The reference date changes no predicted demand and no draw (prof-stats, text 4a)."""
+def test_the_level_at_a_date_and_list_price_is_that_of_a_fit_that_refers_to_them():
+    """The reference date changes no predicted demand and no draw (text 4a), its reference price included."""
     data, mask = department(13)
-    level, cov = model.level_at(model.fit(data, mask, False), 0.3)
-    g = model.fit(dataclasses.replace(data, years=data.years - 0.3), mask, False)
+    r = np.linspace(-0.3, 0.3, len(data.item))  # ln(the world's list price / the reference price at the reference date)
+    level, cov = model.level_at(model.fit(data, mask, False), 0.3, r)
+    g = model.fit(dataclasses.replace(data, years=data.years - 0.3, r=data.r - r[:, None]), mask, False)
     at = g.at["level"]
-    assert level == pytest.approx(g.theta[at], abs=1e-3)
-    assert cov == pytest.approx(g.cov[np.ix_(at, at)], rel=1e-2, abs=1e-5)
+    # not to the last digit: the wide prior adds 1/100 to an information of 1 / SE^2, here up to 0.4% of it
+    assert np.all(np.abs(level - g.theta[at]) < 0.02 * g.se("level"))
+    assert np.all(np.abs(cov - g.cov[np.ix_(at, at)]) < 0.01 * np.outer(g.se("level"), g.se("level")))
 
 
 @pytest.mark.parametrize("mode", ["pooled", "own", "given"])
