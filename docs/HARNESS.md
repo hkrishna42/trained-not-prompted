@@ -86,9 +86,9 @@ is a failure.
 
 A run record's `python` field is the interpreter that ran `./h` (`platform.python_version()` inside
 `tools/harness.py`, Python 3.12.13 per Q-017), not the interpreter the command ran. A command may run
-another Python, as `make test-harness` runs the system `python3`, or no Python at all. So every
-registered-run script prints `sys.version` and `sys.executable` at start, and the command's own
-interpreter is read from its `stdout.log` (T0.9, Hari's decision).
+another Python, as `make test-harness` runs the system `python3`, or no Python at all. The record
+keeps the command line (`cmd`), not the command's interpreter: `stdout.log` shows it only when the
+script prints it, most scripts do not, and no check asks for it (T0.9).
 
 ## The protected set
 
