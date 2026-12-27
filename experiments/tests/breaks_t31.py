@@ -1,6 +1,6 @@
-"""Deliberate breaks of experiments/arms/heuristic.py (class H* as D-0268 amends it) and of the runner's fallback
-count, for T3.1. Not a test module: pytest does not collect it. Run from the repository root, one process at a
-time (about five minutes), under ./h run exec:
+"""Deliberate breaks of experiments/arms/heuristic.py (class H* as D-0268 amends it) and of the runner's count of
+unstocked SKU-days (D-0300), for T3.1. Not a test module: pytest does not collect it. Run from the repository root,
+one process at a time (about five minutes), under ./h run exec:
 
     uv run --locked --no-editable python experiments/tests/breaks_t31.py
 
@@ -116,12 +116,17 @@ BREAKS = [
     (ARM, "np.minimum(price, base - D_O)", "base - D_O"),
     (ARM, "np.clip(price, lo, hi)", "price"),
     (ARM, 'LIST + theta["b"]', "LIST"),
-    # the runner's count of the two fallbacks
-    (RUNNER, "~out[:-1]]), H", "~out[1:]]), H"),
-    (RUNNER, "carried = in_stock.sum(axis=2) < 7", "carried = in_stock.sum(axis=2) <= 7"),
-    (RUNNER, ".sum(axis=2) < 7) & ~carried", ".sum(axis=2) < 7)"),
-    (RUNNER, "H - (w or H):", "H - (w or H) + 1:"),
-    (RUNNER, 'if arm == "heuristic":', 'if arm == "none":'),
+    # the runner's count of unstocked SKU-days
+    (RUNNER, "assert T >= true.L.max()", "assert T >= 0"),
+    (RUNNER, "[:, None] < true.L, rec", "[:, None] < true.L - 1, rec"),
+    (RUNNER, "[:, None] < true.L, rec", "[:, None] <= true.L, rec"),
+    (RUNNER, 'rec["on_hand_initial"] + transit + net', 'rec["on_hand_initial"] + net'),
+    (RUNNER, 'rec["order_placed"] * true.pack - rec', 'rec["order_placed"] - rec'),
+    (RUNNER, '- rec["sales"] - rec["spoiled"]', '- rec["sales"]'),
+    (RUNNER, "net.cumsum(axis=0) - net", "net.cumsum(axis=0)"),
+    (RUNNER, '(position == 0) & (rec["order_requested"] == 0)', "position == 0"),
+    (RUNNER, 'rec["order_placed"] * true.pack - rec', 'rec["arrivals"] - rec'),
+    (RUNNER, "int(bare[:, cls == k].sum())", "int(bare.sum())"),
 ]
 SURVIVES = {
     "range(1, int(L.max()) + 2) -> range(1, int(L.max()) + 3)":

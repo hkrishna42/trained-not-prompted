@@ -10,7 +10,7 @@ declaration at import, env_spec 14.7), loads the arm after the static check, the
 gives the arm an arm view (env_spec 14.5), plays the episode and prints the episode's summary. Its working
 directory and TMPDIR are a temporary directory deleted when the episode ends, it gets no HARNESS_RUN_DIR,
 and it writes no bytecode, so nothing passes from one episode to the next. Decisions: D-0164 (design),
-D-0165 (readings of protocol 5.1), D-0240 (this interface, superseding D-0164's arm interface).
+D-0165 and D-0300 (readings of protocol 5.1), D-0240 (this interface, superseding D-0164's arm interface).
 
 The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") with
     make(observation_space, action_space, seed) -> act, and act(obs) -> {"price": int[N], "order": int[N]}.
@@ -156,14 +156,17 @@ def shelf_class(book_shelf_life):
     return np.where(s == 0, "non_perishable", np.where(s <= DEFAULTS["shelf_days"]["short"][1], "short", "medium"))
 
 
-def estimation_fallbacks(rec, w, H, cls):
-    """Protocol 4.10, 5.1: by class, the SKU-days on which H*'s window of w days (None: H) widened to H, and those
-    on which its last estimate was carried, from the sold-out flags (none in the prehistory, env_spec 8)."""
-    out = rec["soldout"]
-    in_stock = np.lib.stride_tricks.sliding_window_view(np.vstack([np.ones((H, out.shape[1]), bool), ~out[:-1]]), H, axis=0)
-    carried = in_stock.sum(axis=2) < 7                           # (T, N): fewer than 7 in the H days before each morning
-    widened = (in_stock[:, :, H - (w or H):].sum(axis=2) < 7) & ~carried
-    return {k: {"widened": int(widened[:, cls == k].sum()), "carried": int(carried[:, cls == k].sum())} for k in CLASSES}
+def unstocked(rec, true):
+    """Protocol 5.1, 13.5 (D-0300): a (T, N) mask of the SKU-days that begin with nothing on hand and nothing on order
+    and on which the arm asks for nothing. The position is the one the arm sees before it orders. From the record it is
+    the opening stock, plus what was then in transit (due on days 0 to L - 1) and every order since, less what was sold
+    and written off."""
+    T = len(rec["sales"])
+    assert T >= true.L.max(), "the record does not show what was due after its last day"
+    transit = np.where(np.arange(T)[:, None] < true.L, rec["arrivals"], 0).sum(axis=0)
+    net = rec["order_placed"] * true.pack - rec["sales"] - rec["spoiled"]
+    position = rec["on_hand_initial"] + transit + net.cumsum(axis=0) - net
+    return (position == 0) & (rec["order_requested"] == 0)
 
 
 def _close(a, b):
@@ -176,12 +179,13 @@ def plain(x):
 
 
 def summarize(rec, world, *, arm, kind, run_id, campaign, counts=None, train_seed=None, report=None,
-              model=None, fallbacks=None):
+              model=None):
     """Protocol 5.1's episode object from env_spec 14.3's record, with its identities asserted, plus the
     two extensions of D-0240. counts and train_seed come from play() for ppo and ppo-ref, report for the
     three reference arms; each is null for every other arm. model is a language-model arm's act.counts."""
     T, N = rec["sales"].shape
-    c = storegym.load_world(world).true.c                        # true unit cost (env_spec 12)
+    true = storegym.load_world(world).true
+    c = true.c                                                   # true unit cost (env_spec 12)
     tot = {k: float(rec[k].sum()) for k in COSTS}
     profit = float(rec["reward"].sum())
     cash = float(rec["cash"][-1] - rec["cash"][0])
@@ -198,6 +202,7 @@ def summarize(rec, world, *, arm, kind, run_id, campaign, counts=None, train_see
         assert report["bound"] >= profit - 1e-8 * max(1.0, abs(profit)), \
             "hindsight played a profit above its own bound (protocol 4.5, 10.6)"
     cls = shelf_class(world["skus"]["shelf_life"])
+    bare = unstocked(rec, true)
     received = rec["on_hand_initial"] + rec["arrivals"].sum(axis=0)
     pi = rec["price_index"]
     changes = (pi != np.vstack([np.full((1, N), LIST), pi[:-1]])).sum(axis=0)
@@ -216,13 +221,13 @@ def summarize(rec, world, *, arm, kind, run_id, campaign, counts=None, train_see
         "received_units": int(received.sum()), "spoiled_units": int(rec["spoiled"].sum()),
         "received_units_by_class": {k: int(received[cls == k].sum()) for k in CLASSES},
         "spoiled_units_by_class": {k: int(rec["spoiled"][:, cls == k].sum()) for k in CLASSES},
+        "unstocked_sku_days_by_class": {k: int(bare[:, cls == k].sum()) for k in CLASSES},
         "price_change_sku_days": int(changes.sum()), "above_list_sku_days": int((pi > LIST).sum()),
         "median_sku_price_changes_per_week": float(np.median(changes / (T / 7))),
         "peak_stock_value": float(stock.max()), "mean_stock_value": float(stock.mean()),
         "price_clips": int(rec["price_clipped"].sum()), "order_clips": int(rec["order_clipped"].sum()),
         "order_clips_by_class": {k: {"clipped": int(rec["order_clipped"][:, cls == k].sum()),
                                      "sku_days": int(T * (cls == k).sum())} for k in CLASSES},
-        "estimation_fallbacks_by_class": fallbacks,              # heuristic only (protocol 5.1)
         **(counts or dict.fromkeys(INPUT_COUNTS)),               # ppo and ppo-ref only (protocol 5.1)
         "order_qmax_setdowns": None,                             # the language-model arms' runner writes it (D-0178)
         **dict.fromkeys(MODEL_COUNTS, 0), "cost_usd": 0.0,       # 0 for an arm that calls no model (D-0165)
@@ -283,8 +288,6 @@ def play(arm, world, seed, *, kind, run_id, campaign, config=None):
     extra = {"report": act.report()} if arm in PRIVILEGED else {}
     if arm in MODEL_ARMS:
         extra["model"] = act.counts
-    if arm == "heuristic":
-        extra["fallbacks"] = estimation_fallbacks(rec, mod.THETA["w"], world["H"], shelf_class(world["skus"]["shelf_life"]))
     if train:
         extra.update(counts=train.input_counts(np.stack(days), act.checkpoint), train_seed=act.train_seed)
     out = {"summary": summarize(rec, world, arm=arm, kind=kind, run_id=run_id, campaign=campaign, **extra)}

@@ -7,6 +7,7 @@ rate give CR = 1/2, so z = 0 exactly, and with m_Q = 0 the arm orders up to S = 
 pack 1 and an empty shelf, the order is then mu times the sum of the weekday factors of today and tomorrow.
 Its price range starts at list, so the case rule cannot move the base price, and a case of 1 pays from mu = 1."""
 import math
+from types import SimpleNamespace
 
 import gymnasium as gym
 import numpy as np
@@ -19,6 +20,8 @@ from test_arms import obs, with_stock
 from test_no_peek import _same_up_to, future_perturbed
 
 import experiments.evaluate as ev
+import storegym
+from storegym import assign
 
 H = ev.load_arm("heuristic")
 ATTEMPT_0 = {"dz": (0.0, 0.0, 0.0), "m_cap": 1.0, "m_Q": (0.0, 1.0), "D": (2, 1, 0), "m_psi": 1.0, "overstock": None,
@@ -553,34 +556,86 @@ def test_future_demand_parameters_do_not_reach_the_past(world, theta, seed, data
         "the perturbation must reach the simulator"
 
 
-def test_the_runner_counts_the_fallbacks_by_hand():
-    """Sold out every day from day 0, H = 28. On morning t the last 14 days hold 14 - t in-stock days, under 7
-    from t = 8; all 28 hold 28 - t, under 7 from t = 22. Over 30 days: widened on 8..21, carried on 22..29."""
-    rec = {"soldout": np.ones((30, 2), dtype=bool)}
-    rec["soldout"][:, 1] = False
-    cls = np.array(["short", "non_perishable"])
-    none = {"widened": 0, "carried": 0}
-    assert ev.estimation_fallbacks(rec, 14, 28, cls) == {"short": {"widened": 14, "carried": 8}, "medium": none,
-                                                         "non_perishable": none}
-    assert ev.estimation_fallbacks(rec, None, 28, cls)["short"] == {"widened": 0, "carried": 8}   # w = H
+def test_the_runner_counts_the_unstocked_sku_days_by_hand():
+    """D-0300. SKU 0 (lead time 2, cases of 2) opens with 1 unit and 2 more due on day 1. It has nothing on days 2, 3
+    and 6, and orders on day 3. SKU 1 (lead time 1, cases of 3) opens with nothing, orders on days 1 and 3, and has
+    nothing again from day 5."""
+    rec = {"on_hand_initial": [1, 0],
+           "arrivals": np.transpose([[0, 2, 0, 0, 0, 2, 0], [0, 0, 6, 0, 3, 0, 0]]),
+           "order_placed": np.transpose([[0, 0, 0, 1, 0, 0, 0], [0, 2, 0, 1, 0, 0, 0]]),
+           "sales": np.transpose([[1, 2, 0, 0, 0, 1, 0], [0, 0, 4, 2, 3, 0, 0]]),
+           "spoiled": np.transpose([[0, 0, 0, 0, 0, 1, 0], [0] * 7])}
+    rec["order_requested"] = rec["order_placed"]
+    got = ev.unstocked(rec, SimpleNamespace(L=np.array([2, 1]), pack=np.array([2, 3])))
+    assert [np.flatnonzero(x).tolist() for x in got.T] == [[2, 6], [0, 5, 6]]
 
 
-def test_the_runner_counts_what_the_arm_saw():
-    """The same counts from the observations the arm acted on, over an episode with many stockouts."""
-    w = K.make_world(n=3, t=60, w=28, h=28, sku={"shelf_life": [0, 3, 10]})
-    env = K.env_for(w)
-    ep = K.rollout(env, lambda o, t: {"price": np.full(3, 5), "order": np.full(3, int(t % 20 == 0))}, 0, 60)
-    seen = np.stack([o["soldout_hist"] == 0 for o in ep.obs[:60]])                 # (T, N, H)
-    carried = seen.sum(2) < 7
-    widened = (seen[:, :, -14:].sum(2) < 7) & ~carried
-    assert carried.any() and widened.any()
-    got = ev.estimation_fallbacks(env.episode_record(), 14, 28, ev.shelf_class([0, 3, 10]))
-    for j, c in enumerate(("non_perishable", "short", "medium")):
-        assert got[c] == {"widened": widened[:, j].sum(), "carried": carried[:, j].sum()}
+def unstocked_as_seen(o, a):
+    """The SKUs with nothing on hand and nothing on order for which the action orders nothing, as the arm sees it."""
+    return (o["on_hand"].sum(axis=1) + o["pipeline"].sum(axis=1) == 0) & (a["order"] == 0)
+
+
+@given(K.worlds(), st.integers(0, 2**31))
+def test_the_runner_counts_what_the_arm_saw(world, seed):
+    """The same SKU-days from the observations, for a policy that seldom orders, over every lead time, life, case and
+    shift. An episode shorter than a lead time is refused: its record does not show all that was in transit."""
+    rng, true = np.random.default_rng(seed), storegym.load_world(world).true
+    ep = K.rollout(K.env_for(world), lambda o, t: {"price": np.full(world["N"], 5), "order": rng.choice([0, 0, 0, 0, 1, 3], world["N"])},
+                   seed, world["T"])
+    if world["T"] < true.L.max():
+        with pytest.raises(AssertionError, match="last day"):
+            ev.unstocked(ep.record, true)
+    else:
+        seen = [unstocked_as_seen(o, a) for o, a in zip(ep.obs[:-1], ep.actions, strict=True)]
+        assert np.array_equal(ev.unstocked(ep.record, true), seen)
+
+
+def hardest_store(n=50, t=180):
+    """SKUs from 0.05 to 15 sales a day. Every margin is the low end of P30's default band, perishables live 3, 7, 8 or
+    21 days (the ends of P35's and P36's defaults), and the first department's demand is very erratic (size 0.25)."""
+    cls = [("short", "medium", "non_perishable")[i % 3] for i in range(n)]
+    life = [{"short": (3, 7), "medium": (8, 21), "non_perishable": (0, 0)}[c][i // 3 % 2] for i, c in enumerate(cls)]
+    mean, g = np.geomspace(0.05, 15, n), np.where(np.array(life) > 0, 0.25, 0.15)
+    return K.make_world(n=n, t=t, w=28, h=28, f=14, sku={
+        "shelf_life": life, "case_pack": assign.case_packs(mean, cls).tolist(), "lead_time": [1] * n, "list_price": [4.0] * n,
+        "unit_cost": np.round(4 * (1 - g), 2).tolist(), "elasticity": (-1 / g).tolist(), "price_range": [[2, 6]] * n,
+        "dispersion": [0.25, 2.0] * (n // 2), "log_base": np.tile(np.log(mean), (28 + t, 1)).tolist()})
+
+
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_each_unstocked_sku_day_is_one_the_case_rule_refused(seed):
+    """Protocol 13.5's clause (amendment item B1.12; D-0300) at attempt 0, where it is most likely to fail: 4.10's
+    lowest critical ratio, 0.4995, at every rate. What the rule said comes from the plain version: no case pays and no
+    second look is due. If this fails, the clause is dropped, not the test."""
+    w = hardest_store()
+    env, plain = K.env_for(w), Plain(ATTEMPT_0)
+    act = beside(plain, H.make(env.observation_space, env.action_space, 0, ATTEMPT_0), K.Q_KIT)
+    bare, refused = [], []
+
+    def policy(o, t):
+        a = act(o, t)
+        bare.append(unstocked_as_seen(o, a))
+        refused.append([plain.sku[i]["refused"] for i in range(50)])
+        return a
+    rec, bare, refused = K.rollout(env, policy, seed, 180).record, np.array(bare), np.array(refused)
+    assert not (bare & ~refused).any()
+    got = ev.summarize(rec, w, arm="heuristic", kind="dev", run_id="R", campaign=None)["unstocked_sku_days_by_class"]
+    cls = ev.shelf_class(w["skus"]["shelf_life"])
+    assert got == {c: bare[:, cls == c].sum() for c in ev.CLASSES}
+    assert got["short"] > 0 and got["medium"] > 0 and got["non_perishable"] == 0
+
+
+def test_the_one_way_a_sku_can_go_without_an_order_although_a_case_pays():
+    """The limit of 13.5's clause (D-0300). At margin 0.25 and a 3-day life z is just under 0. If the whole department
+    sold nothing on the weekdays of today and tomorrow, s = z sd sqrt(2) is under 0 too, and an empty shelf waits.
+    The same sales on other weekdays give 2 days of 10 units."""
+    for none_on, want in (((0, 1), 0), ((3, 4), 20)):
+        sales = np.where(np.isin(np.arange(28) % 7, none_on), 0.0, 10.0)[None, :]
+        o, plain = morning(sales_hist=sales, list_price=[4.0], unit_cost=[3.0], shelf_life=[3]), Plain(ATTEMPT_0)
+        assert plain(o)[1] == arm()(o)["order"].tolist() == [want] and not plain.sku[0]["refused"]
 
 
 def test_a_full_size_episode_through_the_runner():
-    """180 days, 50 SKUs, in the runner's own process: the summary carries the fallback counts by class."""
+    """180 days, 50 SKUs, in the runner's own process."""
     s = ev.play("heuristic", K.official_size_world(), 0, kind="dev", run_id="R", campaign=None)["summary"]
-    assert s["days_run"] == 180 and set(s["estimation_fallbacks_by_class"]) == set(ev.CLASSES)
-    assert all(v["widened"] == 0 <= v["carried"] for v in s["estimation_fallbacks_by_class"].values())
+    assert s["days_run"] == 180 and set(s["unstocked_sku_days_by_class"]) == set(ev.CLASSES)

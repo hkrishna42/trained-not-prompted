@@ -112,6 +112,7 @@ class Plain:
         net = ip - max([0.0] + [expiring(k) - mu * k for k in range(1, min(L + 1, SL) + 1)])
         pays = earns is None or earns > 0
         look = not pays and m["look"] and self.case(o, i, 2 * m["rate"])[1] > 0
+        m["refused"] = not (pays or look)
         cases = 0
         if (pays or look) and net <= s and net < S:
             while net + cases * n < S - 1e-9:
