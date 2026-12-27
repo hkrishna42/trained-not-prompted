@@ -25,7 +25,13 @@ def outside_a_run(monkeypatch):
 @pytest.fixture(scope="session")
 def full(tmp_path_factory):
     import worldkit
-    return worldkit.Run(tmp_path_factory.mktemp("full"), worldkit.FULL)
+    return worldkit.Run(tmp_path_factory.mktemp("full"), worldkit.FULL, kind="smoke")  # so that it leaves a result.json
+
+
+@pytest.fixture(scope="session")
+def tiny_in_a_run(tmp_path_factory):
+    import worldkit
+    return worldkit.Run(tmp_path_factory.mktemp("tiny in a run"), worldkit.TINY, kind="smoke")
 
 
 @pytest.fixture(scope="session")

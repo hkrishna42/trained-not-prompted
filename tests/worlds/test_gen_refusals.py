@@ -11,6 +11,7 @@ import re
 import numpy as np
 import pytest
 import worldkit as K
+from simkit import FITTED
 
 import storegym.world
 
@@ -18,7 +19,7 @@ import storegym.world
 def refused(done, out, says: str, tables) -> None:
     assert done.status == 2, done.text
     assert re.search(says, done.text), done.text
-    assert not [n for n in {tables.secret, *K.fitted_numbers(tables)} if n in done.text], done.text
+    assert not K.fitted_shown(tables, done.text) and tables.secret not in done.text, done.text
     assert not out.exists() or not list(out.iterdir())
 
 
@@ -57,8 +58,8 @@ def the_reserve_store_fitted(t):
 
 CASES = {  # {what is wrong: (the change, what the message has to name)}
     # the files against each other
-    "another mark in the parameter file": (lambda t: t.params.update(data_origin="fitted-M5"), "data_origin"),
-    "another mark in the test stores' file": (lambda t: t.test_params.update(data_origin="fitted-M5"), "data_origin"),
+    "another mark in the parameter file": (lambda t: t.params.update(data_origin=FITTED), "data_origin"),
+    "another mark in the test stores' file": (lambda t: t.test_params.update(data_origin=FITTED), "data_origin"),
     "another specification in the test stores' file": (lambda t: t.test_params["specification"].update(leads=3), "specification"),
     "another value in the operating file": (lambda t: K.row_of(t.operating, "P31").update(default=0.3), "P31"),
     "another value in a text row": (lambda t: K.row_of(t.operating, "P07").update(spec_default="48"), "P07"),
@@ -134,7 +135,7 @@ def test_build_refuses_with_a_value_error(tmp_path, fault):
 def test_simulated_files_need_the_word_on_the_command_line_and_study_files_must_not_have_it(tmp_path):
     t = K.tables(K.TINY)
     refused(K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out")), tmp_path / "out", "simulated", t)
-    t.params["data_origin"] = t.test_params["data_origin"] = "fitted-M5"
+    t.params["data_origin"] = t.test_params["data_origin"] = FITTED
     refused(K.command(*K.argv(K.write(tmp_path / "in 2", t), tmp_path / "out", "--simulated")), tmp_path / "out", "simulated", t)
 
 

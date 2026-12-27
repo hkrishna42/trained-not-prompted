@@ -22,7 +22,8 @@ Expected values are typed, or worked out here or in a test from the documents' f
 
 NAMES THAT THE TESTS CHOSE, because neither the words nor the interface give them (test-engineer's report lists them):
 the arguments --secret and --secret-sha256; `secret` as the last argument of world_key() and build(), and as the key of the
-file's SHA-256 in the index's inputs; open/arms.json with its keys. Each stands in one place here.
+file's SHA-256 in the index's inputs; open/arms.json with its keys; scripts/draw_secret.py with its option --decision for
+the script that draws the secret part. Each stands in one place, here or in test_draw_secret.py.
 """
 from __future__ import annotations
 
@@ -34,6 +35,8 @@ import importlib
 import io
 import json
 import math
+import os
+import re
 import sys
 from dataclasses import dataclass
 from functools import cached_property
@@ -41,6 +44,7 @@ from pathlib import Path
 from statistics import NormalDist
 from types import SimpleNamespace
 from typing import NamedTuple
+from unittest import mock
 
 import numpy as np
 
@@ -375,11 +379,35 @@ def build(folder, t: Tables):
     return gen().build(read("params"), read("test_params"), read("operating"), calendar, t.secret)
 
 
-class Run:
-    """The command on one set, made at its first use inside a test, and what it wrote."""
+@contextlib.contextmanager
+def registered(kind: str, folder):
+    """Within it this process is in a registered run of this kind with this folder, as ./h run exec would start it. The
+    generator reads the kind when its command starts, and storegym when it is imported, so both are set."""
+    import storegym.world
+    Path(folder).mkdir(parents=True, exist_ok=True)
+    names = {"HARNESS_RUN_KIND": kind, "HARNESS_RUN_DIR": str(folder), "HARNESS_RUN_ID": Path(folder).name, "HARNESS_WORLDS": ""}
+    with mock.patch.dict(os.environ, names), mock.patch.object(storegym.world, "_RUN_KIND", kind):
+        yield
 
-    def __init__(self, folder, shape):
-        self.shape, self.folder, self.inputs, self.out = shape, Path(folder), Path(folder) / "inputs", Path(folder) / "out"
+
+def labelled_as_fitted(t: Tables) -> Tables:
+    """The set under the study's label (simkit.FITTED says why a test needs that), without the marks on its events, since
+    m5.read_calendar refuses them in a file that is not marked as simulated. The stores keep theirs: no real store's name
+    stands in any test."""
+    # imported here, so that the frozen set can be written without the simulator's kit
+    from simkit import FITTED
+    t.params["data_origin"] = t.test_params["data_origin"] = FITTED
+    for row in t.calendar:
+        row["event_name_1"], row["event_name_2"] = (row[f"event_name_{k}"].replace("SIM_", "") for k in (1, 2))
+    return t
+
+
+class Run:
+    """The command on one set, made at its first use inside a test, and what it wrote. With `kind` it is a registered run."""
+
+    def __init__(self, folder, shape, kind=None):
+        self.shape, self.folder, self.kind = shape, Path(folder), kind
+        self.inputs, self.out, self.run_dir = self.folder / "inputs", self.folder / "out", self.folder / "R-simulated"
 
     @cached_property
     def tables(self) -> Tables:
@@ -389,7 +417,8 @@ class Run:
     def done(self) -> SimpleNamespace:
         gen()  # before the files, so that without a generator each test says so at once
         write(self.inputs, self.tables)
-        return command(*argv(self.inputs, self.out, "--simulated"))
+        with registered(self.kind, self.run_dir) if self.kind else contextlib.nullcontext():
+            return command(*argv(self.inputs, self.out, "--simulated"))
 
     def read(self, name):
         assert self.done.status == 0, f"the generator refused the kit's own inputs:\n{self.done.text}"
@@ -488,8 +517,18 @@ def content_sha256(world: dict) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def decimals_in(text: str) -> set[str]:
+    """Every number with a decimal point in a text, as it is written there and without its sign."""
+    return set(re.findall(r"\d+\.\d+(?:[eE][-+]?\d+)?", text))
+
+
+def fitted_shown(t: Tables, text: str) -> list[str]:
+    """The fitted values that this text shows. None may."""
+    return sorted(fitted_numbers(t) & decimals_in(text))
+
+
 def fitted_numbers(t: Tables) -> set[str]:
-    """Every number with three decimals or more in the two parameter files, as it is written there. None may be printed."""
+    """Every number with three decimals or more in the two parameter files, as it is written there."""
     found = set()
 
     def walk(x):

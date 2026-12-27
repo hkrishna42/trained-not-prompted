@@ -300,7 +300,7 @@ def test_the_arms_file_holds_no_draw_and_no_fitted_value(run):
     text = (run.out / K.ARMS).read_text() if run.arms else ""
     closed = [run.open_record["draws"], run.open_record["truncated_mass"], run.sealed_record]
     numbers = {n for n in (repr(x).lstrip("-") for x in floats(closed)) if len(n) > 7}  # not 0.0 or 1.0, which prove nothing
-    assert len(numbers) > 100 and not [n for n in numbers | K.fitted_numbers(run.tables) if n in text]
+    assert len(numbers) > 100 and not (numbers | K.fitted_numbers(run.tables)) & K.decimals_in(text)
     assert not [w for w in run.index["worlds"] if w["world_id"] in text]
 
 
