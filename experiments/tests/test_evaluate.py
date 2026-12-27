@@ -28,6 +28,7 @@ def _table(head, nxt, col):
 # Protocol 5.1's table, read from the protocol itself, less the arm names its descriptions mention
 # (protocol 4.1's table); plus the runner's two named extensions (D-0240).
 FIELDS = _table("### 5.1 The episode record", "### 5.2 ", 2) - _table("### 4.1 The arms", "### 4.2 ", 1)
+FIELDS -= {"infrastructure_failure"}  # named in the row on model calls, but a field of result.json, not of an episode (D-0248)
 EXTENSIONS = {"reference_report", "hindsight_bound"}
 NOT_FOR_THESE_ARMS = ("held_input_days", "untrained_input_days", "clip_input_days", "clip_input_days_by_field",
                       "order_qmax_setdowns", "reference_report", "hindsight_bound")

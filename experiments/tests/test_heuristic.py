@@ -590,7 +590,7 @@ def test_the_runner_counts_what_the_arm_saw(world, seed):
         assert np.array_equal(ev.unstocked(ep.record, true), seen)
 
 
-def hardest_store(n=50, t=180):
+def hard_store(n=50, t=180):
     """SKUs from 0.05 to 15 sales a day. Every margin is the low end of P30's default band, perishables live 3, 7, 8 or
     21 days (the ends of P35's and P36's defaults), and the first department's demand is very erratic (size 0.25)."""
     cls = [("short", "medium", "non_perishable")[i % 3] for i in range(n)]
@@ -604,10 +604,11 @@ def hardest_store(n=50, t=180):
 
 @pytest.mark.parametrize("seed", [0, 1, 2])
 def test_each_unstocked_sku_day_is_one_the_case_rule_refused(seed):
-    """Protocol 13.5's clause (amendment item B1.12; D-0300) at attempt 0, where it is most likely to fail: 4.10's
-    lowest critical ratio, 0.4995, at every rate. What the rule said comes from the plain version: no case pays and no
-    second look is due. If this fails, the clause is dropped, not the test."""
-    w = hardest_store()
+    """Protocol 13.5's clause (amendment item B1.12; D-0300) gives the case rule as the usual reason an empty SKU gets no
+    order. On this store it is the only one at attempt 0, with 3-day SKUs just under a critical ratio of 1/2, slow and
+    fast. What the rule said comes from the plain version: no case pays and no second look is due. This guards the code
+    and is no evidence about the pilot, whose exceptions T3.3a counts (ledger event 2769)."""
+    w = hard_store()
     env, plain = K.env_for(w), Plain(ATTEMPT_0)
     act = beside(plain, H.make(env.observation_space, env.action_space, 0, ATTEMPT_0), K.Q_KIT)
     bare, refused = [], []
@@ -626,12 +627,13 @@ def test_each_unstocked_sku_day_is_one_the_case_rule_refused(seed):
 
 
 def test_the_one_way_a_sku_can_go_without_an_order_although_a_case_pays():
-    """The limit of 13.5's clause (D-0300). At margin 0.25 and a 3-day life z is just under 0. If the whole department
-    sold nothing on the weekdays of today and tomorrow, s = z sd sqrt(2) is under 0 too, and an empty shelf waits.
-    The same sales on other weekdays give 2 days of 10 units."""
-    for none_on, want in (((0, 1), 0), ((3, 4), 20)):
-        sales = np.where(np.isin(np.arange(28) % 7, none_on), 0.0, 10.0)[None, :]
-        o, plain = morning(sales_hist=sales, list_price=[4.0], unit_cost=[3.0], shelf_life=[3]), Plain(ATTEMPT_0)
+    """The exception in 13.5's clause (D-0300; ledger event 2769). At margin 0.25 and a 3-day life z is just under 0, and an
+    empty shelf waits when s is 0 or less. That takes a department that sold nothing on the weekdays of today and
+    tomorrow, or almost nothing if the SKU's sd is large: 1 unit there and 1,000 on one other day, but not 1 and 800."""
+    week, day = np.arange(28) % 7, np.eye(28)
+    for sales, want in ((10.0 * (week > 1), 0), (10.0 * ~np.isin(week, (3, 4)), 20),         # 2 days of 10 units
+                        (day[0] + 1000 * day[3], 0), (day[0] + 800 * day[3], 1)):
+        o, plain = morning(sales_hist=sales[None], list_price=[4.0], unit_cost=[3.0], shelf_life=[3]), Plain(ATTEMPT_0)
         assert plain(o)[1] == arm()(o)["order"].tolist() == [want] and not plain.sku[0]["refused"]
 
 
