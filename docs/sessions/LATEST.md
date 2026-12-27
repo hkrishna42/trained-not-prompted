@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-27T20:00:42Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 45/101 done. Ledger: 2806 events.
+== LAB BRIEF 2026-12-27T20:02:50Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 45/102 done. Ledger: 2808 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -15,6 +15,7 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
+  T2.4b protocol-author    The gaps in env_spec 5 that T2.4a found, settled as amendment text before T2.4 reads M5
 Last handover (2026-12-27T19:52:20Z by lead):
   Gate G1 is passed: Hari closed T0.9 (event 2787), signed the note G1 signs commit be73a69 (2790) and passed the gate (2791). T1.9 is done: both documents are frozen at be73a6923e2ac1793901814424e36ef3c0852a8e (freeze protocol v1), and the annotated tag prereg-v1 on that commit is on origin. T1.8 is done. T3.1's branch is at d5ac461: the 5.1 table test leaves out infrastructure_failure, and the author confirmed prof-or's reading of the exception (event 2792). T4.2c is with llm-engineer a2354d7b1c5d16ab6. ./h check 16 PASS.
   NEXT: Four agents report next. integrity-auditor a02509a894fe32a39: D-0094's check of the three records, and whether the short hash in Hari's note is enough (the lead gave Hari the short form; D-0094 says full). protocol-author ac8e6a08c2cd4e837: block B1.12; then check the diff against event 2769, merge the documents, send the changed blocks to prof-stats, prof-or and integrity-auditor, asking also whe

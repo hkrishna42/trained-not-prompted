@@ -1396,6 +1396,22 @@
     "integrity-auditor"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T2.4b",
+   "phase": "2",
+   "title": "The gaps in env_spec 5 that T2.4a found, settled as amendment text before T2.4 reads M5",
+   "owner": "protocol-author",
+   "deps": [
+    "T1.9"
+   ],
+   "accept": "Every point of docs/review_responses/T2.4a-gaps.md, and every point added to it before T2.4a's code is frozen, is settled by exact replacement text for env_spec or the protocol, in the block format of T1.11's draft and checked by the same script, or answered with a reason why no text is needed. prof-stats and prof-or have ruled on the points from the two documents alone, and integrity-auditor has said which points protocol 12 reserves for Hari. Each item gives the reason, the hypotheses it touches with the expected effect, and what was known. The text is written and reviewed before any agent reads an M5 sales or price value. It enters the documents after Hari's approval of the reserved points, and the merged text equals the reviewed text. The code that T2.4a freezes does what the text says.",
+   "review": [
+    "prof-stats",
+    "prof-or",
+    "integrity-auditor"
+   ],
+   "gate": "G2"
   }
  ]
 }
