@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-27T20:02:50Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 45/102 done. Ledger: 2808 events.
+== LAB BRIEF 2026-12-27T20:05:10Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 45/102 done. Ledger: 2810 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -16,10 +16,10 @@ Ready to start (dependencies met):
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
   T2.4b protocol-author    The gaps in env_spec 5 that T2.4a found, settled as amendment text before T2.4 reads M5
-Last handover (2026-12-27T19:52:20Z by lead):
-  Gate G1 is passed: Hari closed T0.9 (event 2787), signed the note G1 signs commit be73a69 (2790) and passed the gate (2791). T1.9 is done: both documents are frozen at be73a6923e2ac1793901814424e36ef3c0852a8e (freeze protocol v1), and the annotated tag prereg-v1 on that commit is on origin. T1.8 is done. T3.1's branch is at d5ac461: the 5.1 table test leaves out infrastructure_failure, and the author confirmed prof-or's reading of the exception (event 2792). T4.2c is with llm-engineer a2354d7b1c5d16ab6. ./h check 16 PASS.
-  NEXT: Four agents report next. integrity-auditor a02509a894fe32a39: D-0094's check of the three records, and whether the short hash in Hari's note is enough (the lead gave Hari the short form; D-0094 says full). protocol-author ac8e6a08c2cd4e837: block B1.12; then check the diff against event 2769, merge the documents, send the changed blocks to prof-stats, prof-or and integrity-auditor, asking also whe
-  RISKS: The amendment changes frozen documents from now on: it needs Hari's signed approval, a decision per item, a lifted and renewed freeze, and the diff read by the reviewers. T2.4 is listed as ready but waits for T2.4a's frozen code (D-0301). Two tasks change evaluate.py on branches at once, T3.1 and T4
+Last handover (2026-12-27T20:05:10Z by lead):
+  T1.11 round 5 (13.5's clause on unstocked items, merged at 4634171): prof-or's pass holds (event 2802), prof-stats asks for a revision of this one point (its r5 report), integrity-auditor's pass on B3 holds with one addition required in B1.9 (event 2805). The lead combined their words (scratchpad rec/t111-r5-text.md); protocol-author ac8e6a08c2cd4e837 is placing them. A wrong statement in the lead's package (plain_hstar.py unchanged since its review) is corrected. T2.4a listed 19 gaps in env_spec 5, first written 19:58:28Z, after gate G1 (event 2806). D-0302 and task T2.4b: they are settled now and signed together with the first amendment. Full rehearsal of main + T3.1's branch d5ac461 + cf5
+  NEXT: Six agents report next. (1) protocol-author: check its diff against rec/t111-r5-text.md, merge the documents, then ask prof-or a4ca9bf51bd5f21a8, prof-stats a39e148606ecf9b1f, integrity-auditor a01ec285624d84e8a and prof-rl adf31797f2f709c43 (B1.9 and B3.5) to confirm by a note at that commit; rehearse once more with t111-amended-3. (2) prof-stats a257ba010d679b9ed and prof-or a14cc7ffd929ea0ed: r
+  RISKS: T2.4 is listed as ready but must not start before T2.4a and T2.4b are done. T1.11-for-hari.md is stale on its line 5, on B1's row and on the cost of B1's extra run until round 5 closes. plain_hstar.py's line refused (0d5d950) has no filed review yet; T3.1's round 3 package must name it.
 Reviews not yet passed:
   task:T1.11 prof-stats: revise (docs/reviews/task-T1.11__prof-stats__r5.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
