@@ -1,7 +1,7 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-26T03:48:42Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+== LAB BRIEF 2026-12-26T03:49:06Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
 Tasks: 41/100 done. Ledger: 2730 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
@@ -21,9 +21,9 @@ Last handover (2026-12-26T03:48:41Z by lead):
   NEXT: Wait for Hari. On T0.9 = b: correct docs/HARNESS.md lines 87 to 91, give Hari the command to re-sign T0.9, then the auditor (a02509a894fe32a39) re-reviews, then G1 round 13 and the message headed Final G1 signatures. On yes to Q-027: plan the move to ~/code now, while no run is active.
   RISKS: Constrained prices and other seeds at full size are measured only in scratch until T3.3a. R-20261226-031953-e97e17 will always show as running. The repository sits on iCloud with duplicate files in .git (Q-027).
 Reviews not yet passed:
-  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   gate:G1 integrity-auditor: revise (docs/reviews/gate-G1__integrity-auditor__r12.md)
+  task:T0.9 integrity-auditor: revise (docs/reviews/task-T0.9__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
