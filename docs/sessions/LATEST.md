@@ -1,7 +1,7 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-27T19:43:06Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
+== LAB BRIEF 2026-12-27T19:43:30Z | session S-0445 | phase 1 (working towards G1: Proposal defence and pre-registration) ==
 Tasks: 42/101 done. Ledger: 2780 events.
 In flight:
   T1.8 [in_progress] lead: Proposal defence: request G1, answer the board, get Hari's signature
