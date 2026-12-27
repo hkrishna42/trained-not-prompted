@@ -556,22 +556,35 @@ def day_counts(items, classes, parts) -> dict:
             "item_stores_with_no_sale": sum(p["no_sale"] for p in parts)}
 
 
+# FEW: with fewer items behind them, a group's quantiles and ends are as good as single items' numbers. The open record then
+# gives its count only (D-0307 with event 2914). skus.json and parameters.json have what is left out.
+FEW, TOO_FEW = 5, "fewer than five items, so no number of theirs is published (D-0307)"
+
+
 def deep_report(sku_report) -> dict:
     """E11: by range, how many items have enough such days, their median lift and the largest. skus.json has the days, the
     units sold and the units expected of each item."""
     out = {}
     for name in DEEP:
         lifts = [x["units"] / x["expected"] for x in (sku["deep_discounts"][name] for sku in sku_report) if x["days"] >= DEEP_DAYS]
-        out[name] = {"items": len(lifts), "median_lift": np.median(lifts), "largest_lift": max(lifts)} if lifts else {
-            "items": 0, "median_lift": None, "largest_lift": None, "says": "the data hold no comparison"}
+        out[name] = {"items": len(lifts), "median_lift": np.median(lifts), "largest_lift": max(lifts)} if len(lifts) >= FEW else {
+            "items": len(lifts), "median_lift": None, "largest_lift": None, "says": TOO_FEW if lifts else "the data hold no comparison"}
     return out
 
 
-def summary(values) -> dict:
-    """A group's distribution for the open record, without its smallest and largest value, which are single items' (D-0307)."""
+def open_envelope(e: dict) -> dict:
+    """The elasticity envelope for the open record."""
+    if e["drawn_skus"] >= FEW or not e["drawn_skus"]:
+        return e
+    none = dict.fromkeys(("median", "p80", "max"))
+    return {**e, "up": none, "down": none, "says": TOO_FEW}
+
+
+def summary(values, items: int | None = None, few: int | None = None) -> dict:
+    """A group's distribution for the open record. `items` is how many items stand behind the values, if not one each."""
     v = np.asarray(values, dtype=float)
-    if not len(v):
-        return {"n": 0}
+    if (len(v) if items is None else items) < (FEW if few is None else few) or not len(v):
+        return {"n": len(v)}
     return {"n": len(v), "mean": v.mean(), **dict(zip(("p10", "p25", "median", "p75", "p90"), np.quantile(v, [0.1, 0.25, 0.5, 0.75, 0.9]), strict=True))}
 
 
@@ -640,7 +653,7 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
         "source_counts": {"candidates": [r["source_counts"] for r in rows], **counts}, "not_data_share": not_data,
         "data_skus": {"count": sum(x["source"] == "data" for x in skus), "rest_on_the_department": sum(x["source"] == "data" and x["rests_on"] == "department" for x in sku_report)},
         "items_with_no_own_estimate": sum(x["beta_own_item"] is None for x in sku_report), "loadings_floored_at_0": sum(p["loadings_floored"] for p in fits["primary"]),
-        "envelope": {"elasticity": envelope, "level": levels},
+        "envelope": {"elasticity": open_envelope(envelope), "level": levels},
         "departments": [{"dept": d, "items": len(p["items"]), "beta_d": p["beta_d"], "s_d": p["s_d"], "omega": p["omega"],
                          "reference_effect": {kind: {"rho": f["estimates"]["reference"][0], "se": f["estimates"]["reference"][1], "beta_d": f.get("beta_d")}
                                               for kind in KINDS for f in [fits[kind][k]]}, **{key: v for key, v in prices[d].items() if key != "price_range"},

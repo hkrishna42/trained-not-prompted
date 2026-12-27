@@ -98,6 +98,21 @@ def test_no_value_of_an_item_and_no_table_by_item_is_in_the_open_record(done):
     assert len(numbers(of_items)) > 1000 and numbers(of_items) & numbers(record) <= beta_d
 
 
+def test_a_group_of_fewer_than_five_items_gives_its_count_and_no_value():
+    """The end of a range is one item's number. It may be published if at least five items stand behind it (event 2914, on
+    D-0307), and a quantile of four values is no better."""
+    assert fit.summary([1.0, 2.0, 3.0, 4.0]) == {"n": 4} and set(fit.summary(range(5))) == {"n", "mean", "p10", "p25", "median", "p75", "p90"}
+    assert fit.summary(np.arange(40.0), items=4) == {"n": 40}  # four items in ten worlds
+    report = lambda n: fit.deep_report([{"deep_discounts": {name: {"days": 28 if k < n else 27, "units": 2.0 + k, "expected": 1.0} for name in fit.DEEP}} for k in range(7)])["below 0.50"]
+    assert report(5) == {"items": 5, "median_lift": 4.0, "largest_lift": 6.0}
+    assert report(4) == {"items": 4, "median_lift": None, "largest_lift": None, "says": fit.TOO_FEW} and "fewer than five" in fit.TOO_FEW
+    ends = {side: {"median": 1.2, "p80": 1.3, "max": 1.4} for side in ("up", "down")}
+    assert fit.open_envelope({"drawn_skus": 5, **ends}) == {"drawn_skus": 5, **ends}
+    none = dict.fromkeys(("median", "p80", "max"))
+    assert fit.open_envelope({"drawn_skus": 4, **ends}) == {"drawn_skus": 4, "up": none, "down": none, "says": fit.TOO_FEW}
+    assert fit.open_envelope({"drawn_skus": 0, "up": none, "down": none, "label": "x"}) == {"drawn_skus": 0, "up": none, "down": none, "label": "x"}
+
+
 def test_no_number_of_a_test_store_is_in_the_open_record(done):
     """V6 of docs/review_responses/T2.6c-words.md: the open record names the test stores and their windows, and says that
     their fit passed. The count of floored dispersions, which triggers nothing, is in their own file (E7)."""
@@ -626,8 +641,8 @@ def test_deep_discounts_are_compared_with_the_cap_in_two_ranges(done):
     assert set(d) == {"0.50 to 0.70", "below 0.50"}
     for name, x in d.items():
         lifts = [r["units"] / r["expected"] for r in (e["deep_discounts"][name] for e in done.sku_report) if r["days"] >= 28]
-        assert x == ({"items": len(lifts), "median_lift": pytest.approx(np.median(lifts)), "largest_lift": pytest.approx(max(lifts))} if lifts
-                     else {"items": 0, "median_lift": None, "largest_lift": None, "says": "the data hold no comparison"})
+        assert x == ({"items": len(lifts), "median_lift": pytest.approx(np.median(lifts)), "largest_lift": pytest.approx(max(lifts))} if len(lifts) >= 5
+                     else {"items": len(lifts), "median_lift": None, "largest_lift": None, "says": fit.TOO_FEW if lifts else "the data hold no comparison"})
     assert d["below 0.50"]["items"] > 0 and 1.0 < d["below 0.50"]["median_lift"] < 2.2
     for x, e in zip(done.skus, done.sku_report, strict=True):
         assert e["days_with_a_lift_above_8"] == 0 or -x["beta_tilde"] > 3  # below that not even 0.50 lifts by 8
