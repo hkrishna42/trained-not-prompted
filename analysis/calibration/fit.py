@@ -5,7 +5,8 @@ The rules are env_spec 5.1 to 5.3 and protocol 3 and 8.2, as D-0304 settles them
 
 The folder is an argument and has no default. The output goes to $HARNESS_RUN_DIR:
 - result.json: everything T2.4 reports, except the test stores' estimates.
-- estimates.json: every estimate with its standard error, for the fits on the train-and-dev stores.
+- estimates.json: every estimate with its standard error, for the fits on the train-and-dev stores, and each fit's
+  levels at the middle of every window.
 - parameters.json: the parameter file. It holds the chain-wide quantities and what train and dev worlds need.
 - test_store_parameters.json: the test stores' own quantities, for test and shift worlds only (protocol 3.5, L2, L3).
 
@@ -160,6 +161,10 @@ class Sample:
         """The days after `last` that are scored. A run that began earlier keeps its length (E11)."""
         return self.listed & ~self.fitting & self.inside & ~rules.suspect_days(self.data.y, self.listed, self.mu_bar)
 
+    def names(self) -> list[tuple[str, str]]:
+        """(item, store) of each item-store, in the arrays' order."""
+        return [(i, t) for i in self.items for t in self.stores]
+
     def by_item(self, a) -> np.ndarray:
         return a.reshape(len(self.items), len(self.stores), -1).sum(axis=(1, 2))
 
@@ -200,12 +205,13 @@ def elasticities(f: model.Fit) -> dict:
 
 
 def estimates(s: Sample, f: model.Fit) -> dict:
-    """Every coefficient as [estimate, standard error], by name."""
+    """Every coefficient as [estimate, standard error], by name. A level is the one on the reference day, at the
+    reference price of that day."""
     pairs = {name: np.column_stack([f.theta[at], f.se(name)]).tolist() for name, at in f.at.items()}
     parts = [n for n in ("level", "trend", "log_k", "logit_pi") if n in pairs]
-    where = [(i, t) for i in s.items for t in s.stores]
     out = {"days": f.n_days, "log_likelihood": f.log_likelihood, "parameters": f.n_parameters, "reference_day": s.mid,
-           "item_stores": [{"item": i, "store": t, **{n: pairs[n][j] for n in parts}} for j, (i, t) in enumerate(where)],
+           "item_stores": [{"item": i, "store": t, "reference_cents": int(s.reference[j, s.mid - 1]), **{n: pairs[n][j] for n in parts}}
+                           for j, (i, t) in enumerate(s.names())],
            "effects": dict(zip(s.data.columns, pairs["effects"], strict=True)), "reference": pairs["reference"][0]}
     if "elasticity" in pairs:
         out["elasticity"] = dict(zip(s.items, pairs["elasticity"], strict=True))
@@ -250,10 +256,11 @@ def refit(panel: Panel, cal: Calendar, windows, spec: model.Spec, last: int, kin
     lift, moved = np.exp(f.elasticity[s.data.item][:, None] * s.data.q), mask & (s.cents != s.reference)
     n = s.by_item(mask)
     spread = np.sqrt(s.by_item(mask * s.data.q**2) / n - (s.by_item(mask * s.data.q) / n) ** 2)
-    e = estimates(s, f)
+    e, levels = estimates(s, f), window_levels(s, f, windows)
+    e["window_levels"] = [{"item": i, "store": t, "levels": [[w["level"][j], w["se"][j]] for w in levels]} for j, (i, t) in enumerate(s.names())]
     columns = s.data.columns
     effects = f.theta[f.at["effects"]]
-    out = {"items": s.items, "estimates": e, "told": told(s, f), "levels": window_levels(s, f, windows),
+    out = {"items": s.items, "estimates": e, "told": told(s, f), "levels": levels,
            "listed": s.by_item(listed), "suspect": s.by_item(s.suspect), "outside_span": s.by_item(listed & ~s.suspect & ~s.inside), "fitted": n,
            "no_sale": int((s.mu_bar == 0).sum()), "moved": s.by_item(moved), "sd_log_price_ratio": np.where(s.by_item(moved) > 0, spread, 0.0),
            "lift_above_cap": s.by_item(mask & (lift > LIFT_CAP)),
@@ -576,7 +583,7 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
         "metrics": {"skus": len(c.items), "data_skus": sum(x["source"] == "data" for x in skus), "drawn_skus": envelope["drawn_skus"], "selected_score": chosen["score"]},
         "data_origin": data_origin,
         "code": code_version(), "versions": {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__},
-        "inputs": {"folder": shown(folder), "sha256": {f.name: _sha256(f) for f in [*sorted(folder.iterdir()), Path(params_path)] if f.is_file()},
+        "inputs": {"folder": shown(folder), "sha256": {f.name: sha256(f) for f in [*sorted(folder.iterdir()), Path(params_path)] if f.is_file()},
                    "sales_reads": files.reads, "prices_not_in_whole_cents": files.not_whole_cents},
         "stores": split, "windows": windows + test_windows, "items": c.counts,
         "classification_band": operating["classification_band"],
@@ -634,7 +641,7 @@ def _plain(x):
     raise TypeError(f"{type(x)} is not JSON")
 
 
-def _sha256(path) -> str:
+def sha256(path) -> str:
     with open(path, "rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
@@ -643,7 +650,7 @@ def code_version() -> dict:
     """The hash that ./h freeze would give this folder, and the commit it was run from."""
     h, files = hashlib.sha256(), sorted(f for f in (ROOT / CODE).rglob("*") if f.is_file() and "__pycache__" not in f.parts)
     for f in files:
-        h.update(f"{f.relative_to(ROOT).as_posix()}\0{_sha256(f)}\n".encode())
+        h.update(f"{f.relative_to(ROOT).as_posix()}\0{sha256(f)}\n".encode())
     git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     return {"path": CODE, "tree": h.hexdigest(), "files": len(files), "commit": git("rev-parse", "HEAD"), "uncommitted_changes": bool(git("status", "--porcelain", "--", CODE))}
 

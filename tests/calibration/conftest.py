@@ -4,5 +4,13 @@ root goes on sys.path because analysis/ runs from it (python -m analysis.calibra
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+
+
+@pytest.fixture(scope="session")
+def done(tmp_path_factory):
+    import runkit
+    return runkit.Done(tmp_path_factory.mktemp("run"))

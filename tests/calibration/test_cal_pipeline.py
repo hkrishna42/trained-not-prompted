@@ -1,7 +1,6 @@
-"""T2.4's run, end to end, on simulated sales: the 'small' set with more items and with what D-0304 asks the fit to
-handle (calkit.CHANGES). Expected values are recomputed here from the simulated files, from the files the run wrote
-and from the rules' words, not taken from the code. Whether the estimates are near the true values is not asked
-here: that is the recovery run's question."""
+"""T2.4's run, end to end, on simulated sales (runkit.Done, the fixture `done`). Expected values are recomputed here
+from the simulated files, from the files the run wrote and from the rules' words, not taken from the code. Whether the
+estimates are near the true values is not asked here: that is the recovery run's question."""
 import ast
 import datetime as dt
 import json
@@ -9,67 +8,21 @@ import math
 import re
 from pathlib import Path
 
-import calkit
 import numpy as np
 import pytest
+from runkit import LAST_DEV, OPERATING, T
 from scipy.stats import nbinom
 
 import storegym
-from analysis.calibration import fit, m5, model, rules, simulate
+from analysis.calibration import fit, m5, model, rules
 from storegym import assign, params
 from storegym.world import SOURCES
 
 ROOT = Path(__file__).resolve().parents[2]
-OPERATING = ROOT / "configs" / "params" / "operating_t25.json"
 CLASSES = ("short", "medium", "non_perishable")
 KINDS = ("primary", "keeps_suspect_days", "unpooled")
-T, FIRST, LAST_TRAIN, LAST_FIT, LAST_DEV = 980, 205, 384, 412, 592  # protocol 3.3 at T = 980, by hand
+FIRST, LAST_TRAIN = 205, 384  # the train window at T = 980 (protocol 3.3), by hand
 GRID = (50, 60, 70, 80, 90, 100, 110, 120)
-
-
-def hide(folder, split):
-    """Put '?' where the run may not look: every day of the reserve store, and every day after the last dev day in
-    the train-and-dev stores. Code that parsed one of them would stop (protocol 3.5, L1, L2, L4)."""
-    path = folder / "sales_train_evaluation.csv"
-    lines = path.read_text().splitlines()
-    for i, line in enumerate(lines[1:], 1):
-        cells = line.split(",")
-        if cells[4] == split["reserve"]:
-            cells[6:] = ["?"] * len(cells[6:])
-        elif cells[4] in split["train_dev"]:
-            cells[6 + LAST_DEV:] = ["?"] * len(cells[6 + LAST_DEV:])
-        lines[i] = ",".join(cells)
-    path.write_text("\n".join(lines) + "\n")
-
-
-class Done:
-    """What the run wrote, and the simulated files as the tests read them on their own."""
-
-    def __init__(self, base):
-        s = {**simulate.load_set("small"), **calkit.CHANGES, "items": {"FOODS_1": 24, "FOODS_2": 22, "OTHER_1": 1}}
-        simulate.generate("small, with changes", s, base / "files")
-        self.folder, self.out = base / "files", base / "out"
-        self.files = m5.Files(self.folder, simulated=True)
-        self.split = m5.split_stores(self.files.states)
-        hide(self.folder, self.split)
-        fit.run(self.folder, OPERATING, self.out, simulated=True, jobs=1)
-        read = lambda name: json.loads((self.out / name).read_text())
-        self.result, self.parameters, self.estimates = read("result.json"), read("parameters.json"), read("estimates.json")
-        self.test_stores, self.fitted = read("test_store_parameters.json"), self.parameters["fitted"]
-        self.skus = self.fitted["skus"]
-        self.items = [x["item"] for x in self.skus]
-        self.dept = np.array([x["dept"] for x in self.skus])
-        self.week = self.files.week_of_day
-
-    def prices(self, stores):
-        """(price, reference price) in cents by item, store and day, on days 1 to T."""
-        cents = self.files.prices(self.items, stores)
-        return tuple(a[:, :, self.week[:T]] for a in (cents, rules.reference_price(cents)))
-
-
-@pytest.fixture(scope="module")
-def done(tmp_path_factory):
-    return Done(tmp_path_factory.mktemp("run"))
 
 
 # ---------------------------------------------------------------- what was read
@@ -468,6 +421,30 @@ def test_envelopes_come_from_the_three_parts_and_the_drawn_skus(done):
     assert done.result["items_with_no_own_estimate"] == int((~moved).sum())
     rest = [w for x, w in zip(done.skus, done.result["skus"], strict=True) if x["source"] == "data" and w["rests_on"] == "department"]
     assert done.result["data_skus"] == {"count": sum(x["source"] == "data" for x in done.skus), "rest_on_the_department": len(rest)}
+
+
+def test_the_level_envelope_can_be_recomputed_from_the_three_fits(done):
+    """E4: each train-and-dev item-store at the middle of the dev window; the levels of the fit that keeps suspect days
+    and of the unpooled fit are the alternatives; the end is the median over the item-stores."""
+    levels = lambda fits: {(x["item"], x["store"]): x["levels"] for e in fits.values() for x in e["window_levels"]}
+    primary, *others = (levels(done.estimates[k]) for k in KINDS)
+    for table, own in ((done.fitted, primary), (done.test_stores, levels(done.test_stores["report"]["estimates"]))):
+        for x in table["item_stores"]:
+            assert own[x["item"], x["store"]] == [[a, b] for a, b in zip(x["level"], x["level_se"], strict=True)]
+    dev = [w["split"] for w in done.fitted["windows"]].index("dev")
+    for side, sign in (("up", 1), ("down", -1)):
+        width = [max(1.96 * v[dev][1], *(sign * (o[k][dev][0] - v[dev][0]) for o in others)) for k, v in primary.items()]
+        want = {"median": np.median(width), "p80": np.quantile(width, 0.8), "max": max(width)}
+        assert done.result["envelope"]["level"][side] == {k: pytest.approx(math.exp(sign * v)) for k, v in want.items()}
+
+
+def test_a_level_is_given_with_the_price_it_holds_at(done):
+    """The level of estimates.json is the one on the fit's reference day at that day's reference price."""
+    for table, stores in ((done.estimates["primary"], "train_dev"), (done.test_stores["report"]["estimates"], "test")):
+        _, ref = done.prices(done.split[stores])
+        for e in table.values():
+            for x in e["item_stores"]:
+                assert x["reference_cents"] == ref[done.items.index(x["item"]), done.split[stores].index(x["store"]), e["reference_day"] - 1]
 
 
 def test_deep_discounts_are_compared_with_the_cap_in_two_ranges(done):
