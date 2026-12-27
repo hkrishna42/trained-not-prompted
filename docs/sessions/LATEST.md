@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-27T20:22:13Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 45/104 done. Ledger: 2835 events.
+== LAB BRIEF 2026-12-27T20:23:36Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 45/104 done. Ledger: 2836 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -18,10 +18,10 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-27T20:11:39Z by lead):
-  T2.4b: both reviewers' rulings on the gaps in env_spec 5 are filed (prof-stats events 2813 and 2815, prof-or 2812 and 2814), with integrity-auditor's list of points reserved for Hari (2809: 4, 6, 7, 8, 14 and the world key of 18). A 20th gap, the lift cap in the fit, was added at 20:08Z (3610ea3). The undisputed rulings went to calibration-analyst. Six points are back with the two reviewers, who now read each other's notes: 1 (term rho), 7 and 19 (how the bounds are read), 10 (an effect of its own for the days before an event), 16, 20 (cap in the fit). Fact for point 10, checked in the code by the lead: the simulator, the observation and pto read events as a plain 0/1 matrix, so lead columns
-  NEXT: When both answers are in: anything still open goes to prof-advisor; then the final rulings go to calibration-analyst ae6598863af53ec3b (code), and to protocol-author ac8e6a08c2cd4e837 (text) as T2.4b's draft docs/review_responses/T2.4b-amendment-draft.md, items E1 to E11, blocks quoted from T1.11's amended pair t111-amended-3 and run through the same script. Planned grouping: E1 reference price; E
-  RISKS: The recovery runs of T2.4a that touch elasticities or levels do not carry over from before these rulings. An effect of its own for the days before an event would favour H2 (the heuristic does not read the event calendar) and must be disclosed if it is taken.
+Last handover (2026-12-27T20:23:35Z by lead):
+  T1.11 round 5 is closed: prof-stats passed (r6), and prof-or, integrity-auditor and prof-rl say that their passes cover the text (events 2822 to 2824). Their four advised wordings are in the draft word for word (0ef2328, merged; quote check 162 of 162, amended pair equal to the author's). T2.4b: prof-stats and prof-or agree on all 20 gaps and on five additions of their own; D-0304 says whose words hold for each, in items E1 to E11, with later changes in events 2826 (convergence covers every fit) and 2833 (omega_d's words, L2 names rho_g and the zero share). integrity-auditor reserves E1 to E8 and E10 for Hari, each for a named point (event 2827). D-0305 opens two early coding tasks: T2.6c, t
+  NEXT: When protocol-author ac8e6a08c2cd4e837 reports T2.4b's draft: run the quote check on the pair in t111-amended-4, compare with t24b-amended-1, check each placed text against the events of D-0304, merge (documents only), complete the package drafted in /private/tmp/claude-501/s/266707906230/scratchpad/rec/T2.4b-package.md, and ask prof-stats a39e148606ecf9b1f, prof-or a4ca9bf51bd5f21a8 and integrity
+  RISKS: The amendment grows: each new gap costs a review. The limit of D-0302 does not move. T2.4a's recovery runs have not been made under the final rulings. E8 (an effect of its own for the days before a holiday) leans towards H2 and is disclosed in the text and on Hari's page.
 Reviews not yet passed:
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
