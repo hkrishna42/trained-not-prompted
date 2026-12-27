@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-27T23:04:05Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 46/110 done. Ledger: 2970 events.
+== LAB BRIEF 2026-12-27T23:07:36Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 46/110 done. Ledger: 2980 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -14,27 +14,24 @@ In flight:
   T2.6d [in_progress] protocol-author: The gaps in the rules for the worlds that T2.6c found, settled as amendment text before T2.4 reads M5
   T3.7c [in_progress] protocol-author: The gaps in the counting rules that T3.7b found, settled as amendment text before any arm has a score
   T2.9a [in_progress] red-team: A first attack on the simulator, on made-up stores, before its rules and code are frozen
+  T2.9b [in_progress] protocol-author: The red team's points on the arm's process, the end of an episode and the shift sentences, as amendment text
 Ready to start (dependencies met):
   T2.4 calibration-analyst Fit and stress the demand model
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-  T2.9b protocol-author    The red team's points on the arm's process, the end of an episode and the shift sentences, as amendment text
   T4.2d llm-engineer       The arm plays in a process of its own
 Last handover (2026-12-27T22:16:22Z by lead):
   (1) T2.4b (how the sales data are read) has passed all three reviewers (events 2894, 2895, 2905, 2906, 2908); fourth version merged at 4e6cd0b, amended pair in scratch t24b-amended-4 with its sha256 values in docs/review_responses/T2.4b-round2.md. It waits for Hari. (2) D-0308 with docs/review_responses/T2.6c-words.md settles the world generator's open points (V1 to V17); its interface is merged at a6c7cc9; its text has a task of its own, T2.6d, as T3.7b's text has T3.7c. (3) D-0307, with notes 2890 and 2914: files that show single items of a store built from M5 stay out of git; the lead's check runs before each commit and each push; Q-039 is with Hari. (4) T4.2c (the last gaps in the runner
   NEXT: 1. T4.2c: when run-operator reports, compare with docs/review_responses/T4.2c-expected.md, complete the package in scratch rec/T4.2c-package.md, request the review from test-engineer a13d0f7bc4e2b9b34, then llm-engineer's task done. 2. T2.6d's text (protocol-author a55441ae9b7417bc9) and T3.7c's (ac8e6a08c2cd4e837) when they arrive: quote check, comparison with the author's pair, word check, merge
   RISKS: The limit for the texts is the end of 28 December UTC (D-0302). T3.7c touches every main claim and is not written yet; if its reviews find much, it goes to Hari separately. No code of T2.4a, T2.6c or T3.7b is on main, and none has been reviewed. A finding of the red team could reopen a rule that a t
 Reviews not yet passed:
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T3.7c integrity-auditor: revise (docs/reviews/task-T3.7c__integrity-auditor__r1.md)
   task:T3.7c prof-or: revise (docs/reviews/task-T3.7c__prof-or__r1.md)
   task:T3.7c prof-stats: revise (docs/reviews/task-T3.7c__prof-stats__r1.md)
   task:T3.7c prof-rl: revise (docs/reviews/task-T3.7c__prof-rl__r1.md)
-  task:T2.6d integrity-auditor: revise (docs/reviews/task-T2.6d__integrity-auditor__r1.md)
-  task:T2.6d prof-stats: revise (docs/reviews/task-T2.6d__prof-stats__r1.md)
-  task:T2.6d prof-rl: revise (docs/reviews/task-T2.6d__prof-rl__r1.md)
-  task:T2.6d prof-or: revise (docs/reviews/task-T2.6d__prof-or__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
