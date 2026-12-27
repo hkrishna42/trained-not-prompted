@@ -165,14 +165,14 @@ def test_tie_rule(scores, parameters, want):
     assert fit.select(rows) is rows[want]
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def one_department():
     """Four items at one store over 500 days; days 401 to 500 are the holdout."""
     rng = np.random.default_rng(0)
     y = rng.poisson(2.0, (4, 1, 500))
-    y[0, 0, 390:420] = 0    # a run that crosses the holdout's first day, day 401
+    y[0, 0, 390:404] = y[3, 0, 396:410] = 0                           # runs across day 401, ten days and four, four and ten
     y[1, 0, 420:450] = 0
-    y[0, 0, [389, 420]] = y[1, 0, [419, 450]] = 3                     # the days beside them have sales
+    y[0, 0, [389, 404]] = y[3, 0, [395, 410]] = y[1, 0, [419, 450]] = 3  # the days beside them have sales
     reference = np.full(y.shape, 500)
     cents = np.where(rng.random(y.shape) < 0.1, 400, reference)
     cents[2, 0, 380:384] = cents[2, 0, 460:464] = 200                 # 0.40 of the reference price, and
@@ -183,12 +183,13 @@ def one_department():
 
 
 def test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count(one_department):
-    """The run keeps the length it had before day 401 (E11), and days outside 0.50 to 1.20 leave the score (E5)."""
+    """A run across day 401 has its whole length in the score, and in the fit only the part before (E11): of the fit's days
+    item a loses ten and item d none. Mean sales are those of the fit's days. Prices outside 0.50 to 1.20 leave both (E5)."""
     panel, cal = one_department
     spec = model.Spec(False, 0, "event_type", 0)
     a = fit.score_candidate(panel, cal, "D", spec, last_fit_day=400)
     counts = np.ones((4, 500), dtype=bool)
-    counts[0, 390:420] = counts[1, 420:450] = counts[2, 460:464] = False
+    counts[0, 390:404] = counts[3, 396:410] = counts[1, 420:450] = counts[2, 460:464] = False
     assert a["days"] == int(counts[:, 400:].sum())
     f, at = a["fit"], slice(400, 500)
     x = model.shared_columns(cal.dates, cal.events, cal.snap["CA"], spec)[1]
@@ -198,7 +199,53 @@ def test_the_score_is_the_mean_log_probability_of_the_holdout_days_that_count(on
     k = np.exp(f.theta[f.at["log_k"]])[:, None]
     logp = nbinom.logpmf(panel.y[:, 0], k, k / (k + np.exp(eta)))[:, at]
     assert a["sum"] == pytest.approx(logp[counts[:, at]].sum(), rel=1e-9)
-    assert f.n_days == 4 * 400 - 10 - 4  # the fit drops the run's ten days before day 401 and the four priced at 0.40
+    assert f.n_days == 4 * 400 - 10 - 4  # item a's ten days, and the four priced at 0.40
+    assert fit.Sample(panel, cal, "D", spec, 400).mu_bar == pytest.approx(panel.y[:, 0, :400].mean(axis=1), rel=1e-12)
+
+
+def test_a_floored_item_store_is_scored_at_the_floor_and_at_its_estimate(one_department):
+    """E7. Six units on each of two days in 400, and no other sale, put k_hat far below 0.01."""
+    panel, cal = one_department
+    panel.y[3], panel.y[3, 0, [140, 280, 420]] = 0, 6
+    spec = model.Spec(False, 0, "event_type", 0)
+    s = fit.Sample(panel, cal, "D", spec, 400)
+    f, on = fit.make_fit(s, s.mask(), "a fit"), s.holdout()[3]
+    mu, k_hat = np.exp(fit.predict(s, f)[0][3]), math.exp(f.theta[f.at["log_k"]][3])
+    at = lambda k: pytest.approx(nbinom.logpmf(panel.y[3, 0][on], k, k / (k + mu[on])).mean(), rel=1e-9)
+    got = fit.holdout_checks([fit.holdout_sums(panel, cal, "D", spec, 400)])[1]
+    assert k_hat < 0.005 and got == {"item_stores": 1, "days": 100, "score_at_k_min": at(0.01), "score_at_k_hat": at(k_hat)}
+
+
+def test_an_item_store_that_never_sells_is_counted_and_has_no_suspect_day(one_department):
+    """E11."""
+    panel, cal = one_department
+    panel.y[3] = 0
+    r = fit.refit(panel, cal, [{"first_day": 300}], model.Spec(False, 0, "event_type", 0), 500, "primary", "D")
+    assert r["suspect"][3] == 0 and fit.day_counts(panel.items, ["short"] * 4, [r])["item_stores_with_no_sale"] == 1
+
+
+def test_a_deep_discount_is_a_day_that_is_not_suspect_in_one_of_two_ranges(one_department):
+    """E11 (P25). 0.70 and 0.50 of the reference price are in the upper range, 0.49 in the lower and 0.71 in neither. Ten
+    days without sales, which may be a stockout, say nothing of a lift."""
+    panel, cal = one_department
+    panel.cents[:] = 500
+    panel.cents[:, 0, 100:130] = np.array([[350], [355], [250], [245]])
+    panel.y[0, 0, 100:110], panel.y[0, 0, [99, 110]] = 0, 3
+    s = fit.Sample(panel, cal, "D", model.Spec(False, 0, "event_type", 0), 500)
+    got = fit.deep_discounts(s, fit.make_fit(s, s.mask(), "a fit"))
+    assert {name: d["days"].tolist() for name, d in got.items()} == {"0.50 to 0.70": [20, 0, 30, 0], "below 0.50": [0, 0, 0, 30]}
+    assert got["0.50 to 0.70"]["units"].tolist() == [panel.y[0, 0, 100:130].sum(), 0, panel.y[2, 0, 100:130].sum(), 0]
+
+
+def test_an_event_after_the_last_day_has_its_run_up_and_a_column_on_no_fitted_day_is_named(one_department):
+    """E8. The event is on day 502, and the fit's last day is day 500."""
+    panel, old = one_department
+    dates = [old.dates[0] + dt.timedelta(days=i) for i in range(510)]
+    events = [[("x", "t")] if i == 501 else [] for i in range(510)]
+    cal = m5.Calendar(dates, events, {"CA": np.array([d.day < 9 for d in dates], dtype=int)}, np.arange(510) // 7, [str(w) for w in range(73)])
+    s = fit.Sample(panel, cal, "D", model.Spec(False, 0, "event_type", 3), 500)
+    assert np.flatnonzero(s.data.x[0][:, s.data.columns.index("run-up t")]).tolist() == [498, 499]
+    assert fit.told(s, fit.make_fit(s, s.mask(), "a fit"))["columns_on_no_fitted_day"] == ["event t", "reference price"]  # no reference price moves here
 
 
 def test_mean_sales_and_suspect_runs_come_before_days_are_set_aside_for_their_price():
@@ -375,11 +422,46 @@ def limits(rows):
     return {"item_stores": len(rows), "floored": sum(x["k_hat"] < 0.01 for x in rows), "capped": sum(x["k_hat"] > 1_000_000 for x in rows)}
 
 
-def test_a_low_dispersion_is_floored_and_only_the_train_and_dev_count_asks_a_question(done):
-    d, n = done.result["dispersion_limits"], 2 * len(done.items)
-    assert d["train_and_dev"] == limits(done.fitted["item_stores"]) and d["train_and_dev"]["item_stores"] == n
+def test_dispersions_at_a_limit_are_counted(done):
+    d = done.result["dispersion_limits"]
+    assert d["train_and_dev"] == limits(done.fitted["item_stores"]) and d["train_and_dev"]["item_stores"] == 2 * len(done.items)
     assert set(d["holdout"]) == {"item_stores", "days", "score_at_k_min", "score_at_k_hat"}
-    assert done.result["questions_for_hari"]["dispersion"] == (d["train_and_dev"]["floored"] > 0.05 * n)
+
+
+def test_what_hari_is_asked_and_from_which_share_on(done):
+    """5.2, E6 and E7. The rule sees the open record and nothing else, so no count of a test store can trigger it (V6)."""
+    record = lambda not_data=0.5, floored=5, listed_only=2: {
+        "not_data_share": {"overall": 0.1, "perishable": not_data, "non_perishable": None}, "perishables_without_a_markdown": {"skus": listed_only, "perishable_skus": 4},
+        "dispersion_limits": {"train_and_dev": {"item_stores": 100, "floored": floored, "capped": 100}}}
+    asked = lambda r: [k for k, v in fit.questions(r).items() if v]
+    assert asked(record()) == [] and asked(record(not_data=0.51)) == ["sources"] and asked(record(floored=6)) == ["dispersion"] and asked(record(listed_only=3)) == ["markdowns"]
+    assert done.result["questions_for_hari"] == fit.questions(done.result)
+
+
+def test_a_perishable_sku_has_no_markdown_if_its_department_allows_no_level_below_list():
+    prices = {"A": {"price_range": [5, 7]}, "B": {"price_range": [4, 5]}}
+    assert fit.without_a_markdown(["short", "medium", "non_perishable", "medium"], ["A", "B", "A", "A"], prices) == {"skus": 2, "perishable_skus": 3}
+
+
+def test_the_test_stores_fit_holds_each_items_elasticity_and_drops_suspect_days(done):
+    """E7. Its log likelihood, written out from the reported estimates and beta_tilde on the days that are to count."""
+    spec, stores, cal = model.Spec(**done.test_stores["specification"]), done.split["test"], done.files.calendar
+    (cents, ref), beta = done.prices("test"), {x["item"]: x["beta_tilde"] for x in done.skus}
+    y = done.files.sales(done.items, stores, 1, T, "the tests")
+    assert not spec.zero_inflated
+    for dept, e in done.test_stores["report"]["estimates"].items():
+        total, days, mid = 0.0, 0, e["reference_day"]
+        for x in e["item_stores"]:
+            i, k = done.items.index(x["item"]), stores.index(x["store"])
+            sales, p, r, listed = y[i, k], cents[i, k], ref[i, k], cents[i, k] > 0
+            on = listed & ~rules.suspect_days(sales[None], listed[None], [sales[listed].mean()])[0]
+            on &= (rules.hundredths(p, r) >= 50) & (rules.hundredths(p, r) <= 120)
+            columns = model.shared_columns(cal.dates, cal.events, cal.snap[done.files.states[x["store"]]], spec)[1][:T][on]
+            q, moved = np.log(p[on] / r[on]), np.log(r[on] / r[mid - 1])
+            eta = x["level"][0] + x["trend"][0] * (np.arange(1, T + 1)[on] - mid) / 365.25 + columns @ [v[0] for v in e["effects"].values()] + e["reference"][0] * moved + beta[x["item"]] * q
+            size = math.exp(x["log_k"][0])
+            total, days = total + nbinom.logpmf(sales[on], size, size / (size + np.exp(eta))).sum(), days + int(on.sum())
+        assert days == e["days"] < int((cents[np.array(done.dept) == dept] > 0).sum()) and total == pytest.approx(e["log_likelihood"], rel=1e-9) and "elasticity" not in e
 
 
 def test_the_dispersion_a_world_gets_is_held_between_the_floor_and_the_ceiling():

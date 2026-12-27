@@ -563,6 +563,19 @@ def day_counts(items, classes, parts) -> dict:
             "item_stores_with_no_sale": sum(p["no_sale"] for p in parts)}
 
 
+def without_a_markdown(classes, depts, prices) -> dict:
+    """E6: the perishable SKUs, and how many of them are in a department that allows no price level below list."""
+    perishable = [d for x, d in zip(classes, depts, strict=True) if x != "non_perishable"]
+    return {"skus": sum(prices[d]["price_range"][0] == LIST for d in perishable), "perishable_skus": len(perishable)}
+
+
+def questions(result: dict) -> dict:
+    """What the lead asks Hari before G2 (5.2, E6, E7). It sees the open record only, which has no count of a test store."""
+    held, listed_only = result["dispersion_limits"]["train_and_dev"], result["perishables_without_a_markdown"]
+    return {"sources": max(v for v in result["not_data_share"].values() if v is not None) > 0.5,
+            "dispersion": held["floored"] > 0.05 * held["item_stores"], "markdowns": listed_only["skus"] > listed_only["perishable_skus"] / 2}
+
+
 # FEW: with fewer items behind them, a group's quantiles and ends are as good as single items' numbers. The open record then
 # gives its count only (D-0307 with event 2914). skus.json and parameters.json have what is left out.
 FEW, TOO_FEW = 5, "fewer than five items, so no number of theirs is published (D-0307)"
@@ -627,8 +640,6 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
     levels = level_envelope(fits, len(windows) - 1)
     counts = fits_sources(c.items, classes, bands, fits, sku_report)
     not_data = {name: 1 - sum(counts["primary"][k]["data"] for k in part) / n if (n := sum(classes.count(k) for k in part)) else None for name, part in SHARES.items()}
-    listed_only = sum(x != "non_perishable" and prices[d]["price_range"][0] == LIST for x, d in zip(classes, c.depts, strict=True))
-    perishable = sum(x != "non_perishable" for x in classes)
     ours_read, theirs_read = ([r for r in files.reads if (r["purpose"] == "test_fit") == test_stores] for test_stores in (False, True))
     fitted = {"specification": asdict(spec), "stores": dict(sorted(files.states.items())), "windows": windows, "skus": skus,
               "departments": [{"dept": d, "beta_d": p["beta_d"], "s_d": p["s_d"], **{k: prices[d][k] for k in ("m_lo", "m_hi", "price_range")}, "effects": p["effects"]}
@@ -666,10 +677,9 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
                         for k, (d, p) in enumerate(zip(depts, fits["primary"], strict=True))],
         "level_correlation": level_correlation(ours, depts, fits["primary"]), "deep_discounts": deep_report(sku_report),
         "lift_above_8": {source: {"skus_with_such_days": sum(v > 0 for v in v_), "days": sum(v_)} for source in SOURCES for v_ in [[x["days_with_a_lift_above_8"] for x in sku_report if x["source"] == source]]},
-        "perishables_without_a_markdown": {"skus": listed_only, "perishable_skus": perishable}, "dispersion_limits": {"train_and_dev": held, "holdout": holdout_floor},
-        "questions_for_hari": {"sources": max(v for v in not_data.values() if v is not None) > 0.5,
-                               "dispersion": held["floored"] > 0.05 * held["item_stores"], "markdowns": listed_only > perishable / 2},
+        "perishables_without_a_markdown": without_a_markdown(classes, c.depts, prices), "dispersion_limits": {"train_and_dev": held, "holdout": holdout_floor},
         "jobs": jobs, "seconds": {**seconds, "total": time.perf_counter() - started, "cpu": cpu}, "memory_bytes": memory}
+    result["questions_for_hari"] = questions(result)
     file = {**operating, "file": "The parameter file T2.4's code wrote: the operating parameters as they were, the DATA rows' sources, and the fitted values (format: analysis/calibration/fit.py)",
             "status": f"written by {CODE}/fit.py; the ledger has its sha256 under the run that wrote it", "data_origin": ORIGIN[simulated], "fitted": fitted,
             "parameters": [_with_source(row, folder) for row in operating["parameters"]]}

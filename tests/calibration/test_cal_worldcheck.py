@@ -24,6 +24,8 @@ def checked(done, tmp_path_factory):
             z = {g: rng.normal() for g in sorted(set(done.dept))}
             r = np.where(drawn, np.exp(rules.log_ratio(s, loading, np.array([z[g] for g in done.dept]), rng.normal(size=len(s)), math.log(3) / 3)), 1.0)
             worlds.append(world(done, store, w, r))
+            ranges = worlds[-1]["skus"]["price_range"]  # every other SKU may not go above list, which then is no corner
+            worlds[-1]["skus"]["price_range"] = [[lo, LIST if i % 2 else hi] for i, (lo, hi) in enumerate(ranges)]
             (folder / f"{store}-{w}.json").write_text(json.dumps(worlds[-1]))
     return worldcheck.check(done.out, [folder]), worlds
 
@@ -103,11 +105,11 @@ def test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read(done,
     all_four = [world(done, store, w) for w in (0, 1) for store in done.split["train_dev"]]
     for k in range(4):
         (tmp_path / str(k)).mkdir()
-    refused(done, tmp_path / "0", all_four[:3], "3 worlds|dev")
+    refused(done, tmp_path / "0", all_four[:3], "3 worlds, ")
     refused(done, tmp_path / "1", [*all_four[:3], {**all_four[3], "family": "test"}], "seal")
-    refused(done, tmp_path / "2", [*all_four[:3], {**all_four[3], "shift": {"factor": "s_b", "value": 2.0}}], "nominal")
+    refused(done, tmp_path / "2", [*all_four[:3], {**all_four[3], "shift": {"factor": "s_D", "value": 0.5}}], "not a nominal train or dev world")
     other = {**all_four[3], "skus": {**all_four[3]["skus"], "elasticity": [2 * b for b in all_four[3]["skus"]["elasticity"]]}}
-    refused(done, tmp_path / "3", [*all_four[:3], other], "parameter file")
+    refused(done, tmp_path / "3", [*all_four[:3], other], "are not those of the parameter file")
 
 
 def test_groups_of_fewer_than_five_skus_give_their_count_only(done, checked, tmp_path):
