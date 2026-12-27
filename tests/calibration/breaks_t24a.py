@@ -44,7 +44,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E1.1", "of tied prices the latest charged", R, MODE, MODE.replace("+", "-"), ["test_a_lasting_change_takes_over_after_thirteen_weeks"]),
     ("E1.1", "26 weeks back", R, "back = cents[..., max(0, w - R_REF):w]", "back = cents[..., max(0, w - R_REF + 1):w]", ["test_the_window_is_twenty_six_weeks"]),
     ("E1.1", "not the day's own week", R, "back = cents[..., max(0, w - R_REF):w]", "back = cents[..., max(0, w - R_REF):w + 1]", ["test_only_earlier_weeks_count_and_a_first_week_is_its_own_reference"]),
-    ("E1.1", "without an earlier price the day's own", R, "np.where(mode > 0, mode, cents[..., w])", "mode", ["test_only_earlier_weeks_count_and_a_first_week_is_its_own_reference"]),
+    ("E1.1", "without an earlier price the day's own", R, "np.where(mode > 0, mode, cents[..., w])", "mode", ["test_weeks_without_a_price_are_skipped"]),
     ("E1.1", "rho in every fit", F, "r=np.log(reference / at_mid),", "r=np.zeros(y.shape),", ["test_what_the_data_say_little_about_is_named"]),
     ("E1.1", "rho's standard error", F, '"se": f["estimates"]["reference"][1]', '"se": 0.0', [REFERENCE]),
     ("E1.1", "beta_d beside rho", F, '"beta_d": f.get("beta_d")}', '"beta_d": None}', [REFERENCE]),
@@ -52,7 +52,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E1.2", "the test stores' fit reads no other store", F, 'panel_of(files, c, split["test"], files.T, "test_fit")', 'panel_of(files, c, split["train_dev"][:1] + split["test"], files.T, "test_fit")', ["test_the_reads_follow_the_leakage_rules"]),
     ("E1.4", "a world's list price is the reference on its first day", F, 'price = s.reference[:, w["first_day"] - 1]', 'price = s.reference[:, w["first_day"] + 41]', ["test_list_prices_are_the_reference_on_each_windows_first_day"]),
 
-    ("E2.1", "the mean is over observations", F, '"score": sum(p["sum"] for p in parts) / days', '"score": sum(p["sum"] / p["days"] for p in parts) / len(parts)', ["test_all_candidates_are_scored_and_the_criterion_picks_the_smallest_near_the_best"]),
+    ("E2.1", "the mean is over observations", F, '"score": sum(p["sum"] for p in parts) / days', '"score": sum(p["sum"] / p["days"] for p in parts) / len(parts)', ["test_a_candidates_score_is_the_mean_over_the_days_of_all_departments"]),
     ("E2.2", "Var(u) holds the uncertainty of beta_d", M, "    pick[d] = -1.0\n", "    pick[d] = 0.0\n", ["test_between_item_spread_solves_the_ruled_equation"]),
     ("E2.2", "omega's search starts at 1", M, "p.start(), 1.0, math.inf", "p.start(), 0.5, math.inf", ["test_the_search_for_the_spread_starts_at_1"]),
     ("E2.2", "omega is at least 0.01", M, OMEGA, "OMEGA_MIN, OMEGA_MAX = 0.05, 1000.0", ["test_a_spread_without_a_solution_above_the_floor_is_the_floor_at_once"]),
@@ -71,6 +71,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E2.2", "a fit that does not converge stops the run", M, "limits = CONVERGED if iteration == MAX_ITERATIONS - 1 else TIGHT", "limits = (np.inf, np.inf) if iteration == MAX_ITERATIONS - 1 else TIGHT", ["test_a_fit_that_does_not_converge_stops_the_run_whichever_it_is"]),
     ("E2.2", "in the unpooled fit each item stands alone", F, 'pooled=kind != "unpooled", elasticity', "pooled=True, elasticity", ["test_what_the_data_say_little_about_is_named"]),
 
+    ("E3.1", "level, trend, k and zero share are one each per item-store", M, "self.n_parameters = n * (3 + zero_inflated)", "self.n_parameters = n * 3 + zero_inflated", ["test_parameters_are_the_coefficients_estimated"]),
     ("E3.2", "weekday effects sum to zero", M, "cols = [(weekday == k).astype(float) - (weekday == 6) for k in range(6)]", "cols = [(weekday == k).astype(float) for k in range(6)]", ["test_season_snap_and_weekday_columns", WORLD_MEAN]),
     ("E3.2", "a year is 365.25 days", M, "/ 365.25\n\n\ndef log_probability", "/ 365.0\n\n\ndef log_probability", [SCORE]),
     ("E3.2", "a fit's reference date is its middle day", F, "days, self.mid = y.shape[1], (last + 1) // 2", "days, self.mid = y.shape[1], last", [SCORE, WORLD_MEAN]),
@@ -79,8 +80,10 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E3.2", "the level's standard error is that of the log of expected demand", M, "-expit(logit_pi)\n    return level", "0.0 * logit_pi\n    return level", ["test_a_zero_inflated_levels_uncertainty_is_that_of_expected_demand"]),
     ("E3.4", "the correlation is a mean over pairs of items", F, CORR, "corr[j::k, j::k].sum() / (n * n)", ["test_the_mean_correlation_is_that_of_two_items_expected_demand_at_one_store"]),
     ("E3.4", "the correlation is by store", F, CORR, CORR.replace("j::k", "0::k"), ["test_the_mean_correlation_is_that_of_two_items_expected_demand_at_one_store"]),
+    ("E3.8", "the truncated masses are those of the drawn SKUs", W, '[x["s"] for x in skus if x["source"] in DRAWN], rules', '[x["s"] for x in skus], rules', ["test_the_fits_side_of_the_report"]),
 
     ("E4.1", "part 1 is 1.96 s", R, "Z95 = 1.96", "Z95 = 1.645", ["test_envelope_takes_the_widest_of_three_in_each_direction_and_the_median_over_skus", ENVELOPES]),
+    ("E4.1", "part 2 is the fit that keeps suspect days", F, "for x in (kept, own, [beta_d[i] for i in c.items])]", "for x in (own, [beta_d[i] for i in c.items])]", [ENVELOPES]),
     ("E4.1", "an alternative counts in the direction in which it lies", R, "sign * np.asarray(alternatives)", "np.abs(np.asarray(alternatives))", ["test_envelope_takes_the_widest_of_three_in_each_direction_and_the_median_over_skus", ENVELOPES]),
     ("E4.1", "a wrong sign is infinitely far down", R, "np.where(np.isnan(r), np.nan, -np.inf)", "np.where(np.isnan(r), np.nan, 0.0)", ["test_ratio_of_a_wrong_signed_alternative_is_infinitely_far_below"]),
     ("E4.1", "no own-item estimate where the price never moved", F, "own = [b if moved else math.nan for b, moved", "own = [b for b, moved", [ENVELOPES]),
@@ -90,11 +93,13 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E4.1", "an item without an own-item estimate is counted apart", F, 's if x["beta_own_item"] is not None else "no_estimate"', "s", ["test_the_clustered_errors_have_a_count_of_their_own_and_an_item_without_an_estimate_is_counted_apart"]),
     ("E4.2", "an estimate rests on its item's prices from a weight of a half", F, '"own" if x["own_weight"] >= 0.5', '"own" if x["own_weight"] >= 0.9', [ENVELOPES]),
     ("E4.2", "the data SKUs that rest on the department", F, 'x["source"] == "data" and x["rests_on"] == "department"', 'x["rests_on"] == "department"', [ENVELOPES]),
+    ("E4.2", "the items without an own-item estimate are counted", F, 'sum(x["beta_own_item"] is None for x in sku_report)', "0", [ENVELOPES]),
     ("E4.2", "the label without a drawn SKU", F, "label = {} if drawn else", "label = {} if True else", ["test_without_a_drawn_sku_the_elasticity_has_no_envelope_and_says_so"]),
     ("E4.3", "a level's three parts read expected demand", F, 'demand = of("primary", "log_expected_demand")\n    return as_factors(rules.envelope(of("primary", "se"), [of(kind, "log_expected_demand") - demand', 'demand = of("primary", "level")\n    return as_factors(rules.envelope(of("primary", "se"), [of(kind, "level") - demand', ["test_under_zero_inflation_the_level_envelope_is_that_of_expected_demand"]),
     ("E4.3", "at the middle of the dev window", F, "levels = level_envelope(fits, len(windows) - 1)", "levels = level_envelope(fits, 0)", ["test_the_level_envelope_can_be_recomputed_from_the_three_fits"]),
     ("E4.7", "the second and the unpooled fit go to the last dev day", F, "got = go(partial(refit, ours, cal, windows, spec, last_dev), [k for k in KINDS", 'got = go(partial(refit, ours, cal, windows, spec, win["last_fit_day"]), [k for k in KINDS', [DAYS]),
     ("E4.7", "the unpooled fit drops suspect days", F, MASK, 'mask = s.mask(keep_suspect=kind in ("keeps_suspect_days", "unpooled"))', [DAYS]),
+    ("E4.7", "the second fit keeps them", F, MASK, "mask = s.mask(keep_suspect=False)", [DAYS]),
 
     ("E5.2", "0.50 to 1.20 of the reference price", R, "return (h >= GRID_PCT[0]) & (h <= GRID_PCT[-1])", "return h > 0", ["test_only_prices_from_050_to_120_of_the_reference_enter_a_fit", DAYS]),
     ("E5.2", "a fit leaves the other days out", F, "return self.listed & self.fitting & self.inside & (keep_suspect | ~self.suspect)", "return self.listed & self.fitting & (keep_suspect | ~self.suspect)", [DAYS, SCORE]),
@@ -110,6 +115,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
 
     ("E6.1", "a ratio is in hundredths, a half up", R, "return (200 * cents + reference) // (2 * np.maximum(reference, 1)) * (cents > 0)", "return (100 * cents) // np.maximum(reference, 1) * (cents > 0)", ["test_a_relative_price_is_in_whole_hundredths_a_half_up"]),
     ("E6.1", "a level at a bound is allowed", R, "if m_lo <= m <= m_hi or j == LIST", "if m_lo < m < m_hi or j == LIST", ["test_allowed_levels_are_the_grid_inside_the_bounds_and_list"]),
+    ("E6.1", "list is always allowed", R, "if m_lo <= m <= m_hi or j == LIST", "if m_lo <= m <= m_hi", ["test_allowed_levels_are_the_grid_inside_the_bounds_and_list"]),
     ("E6.1", "the items at or beyond a bound", F, '"m_lo": ((x > 0) & (x <= lo))', '"m_lo": ((x > 0) & (x < lo))', [TRAIN]),
     ("E6.1", "the share of lasting changes at a level", F, "else (x > 0) & (x <= m)].mean()", "else (x > 0) & (x < m)].mean()", ["test_how_much_of_each_allowed_level_rests_on_lasting_changes"]),
     ("E6.1", "the perishable SKUs without a level below list", F, 'perishable = [d for x, d in zip(classes, depts, strict=True) if x != "non_perishable"]', "perishable = list(depts)", ["test_a_perishable_sku_has_no_markdown_if_its_department_allows_no_level_below_list"]),

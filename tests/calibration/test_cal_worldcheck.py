@@ -15,7 +15,8 @@ LIST = 5
 
 @pytest.fixture(scope="module")
 def checked(done, tmp_path_factory):
-    """(the check's report, the worlds): two train and two dev worlds, with ln r drawn as 5.2 step 4 says."""
+    """(the check's open report, the worlds, the report with small groups too): two train and two dev worlds, with ln r
+    drawn as 5.2 step 4 says."""
     folder, rng, worlds = tmp_path_factory.mktemp("worlds"), np.random.default_rng(1), []
     s, loading = (np.array([x[k] for x in done.skus]) for k in ("s", "loading"))
     drawn = np.array([x["source"] in ("data", "weak") for x in done.skus])
@@ -27,7 +28,7 @@ def checked(done, tmp_path_factory):
             ranges = worlds[-1]["skus"]["price_range"]  # every other SKU may not go above list, which then is no corner
             worlds[-1]["skus"]["price_range"] = [[lo, LIST if i % 2 else hi] for i, (lo, hi) in enumerate(ranges)]
             (folder / f"{store}-{w}.json").write_text(json.dumps(worlds[-1]))
-    return worldcheck.check(done.out, [folder]), worlds
+    return worldcheck.check(done.out, [folder]), worlds, worldcheck.check(done.out, [folder], few=1)
 
 
 @pytest.mark.parametrize("r,best,gain", [(3 ** (-1 / 3), 7, 0.086), (1 / 1.2, 6, 0.019), (1.0, LIST, 0.0), (1.2, LIST, 0.0), (3 ** (1 / 3), 4, 0.102)])
@@ -43,7 +44,7 @@ def test_static_prices_are_those_of_the_specs_table(done, r, best, gain):
 def test_corners_and_gains_are_counted_by_source(done, checked):
     """A corner: the best allowed grid price, with stock not limiting, is the lowest or the highest allowed and is not
     list. Written out here from the profit per day, (p - c) min((p / p_ref)^beta, 8)."""
-    report, worlds = checked
+    report, worlds, whole = checked
     count, corners, gains = {}, {}, {}
     for w in worlds:
         k = w["skus"]
@@ -57,31 +58,37 @@ def test_corners_and_gains_are_counted_by_source(done, checked):
             gains.setdefault(source, []).append(profit[best] / profit[LIST] - 1)
     assert {k: (v["sku_worlds"], v["corners"]) for k, v in report["corners"].items()} == {k: (n, corners[k]) for k, n in count.items()}
     for k, v in gains.items():
-        got, skus = report["static_gain_over_list"][k], sum(x["source"] == k for x in done.skus)
-        assert got == {"n": len(v)} if skus < 5 else (got["median"], got["p90"]) == pytest.approx((np.median(v), np.quantile(v, 0.9)), abs=1e-9)
+        got, small = whole["static_gain_over_list"][k], sum(x["source"] == k for x in done.skus) < 5
+        assert (got["median"], got["p90"]) == pytest.approx((np.median(v), np.quantile(v, 0.9)), abs=1e-9)
+        assert report["static_gain_over_list"][k] == ({"n": len(v)} if small else got)
     assert all(report["corners"][k]["corners"] == 0 for k in ("edge_inelastic", "edge_elastic", "wrong_sign") if k in count)  # by construction
     assert report["too_many_corners"] == (corners["data"] > 0.1 * count["data"])
 
 
 def test_the_draws_spread_is_set_beside_the_departments_standard_error(done, checked):
-    report, worlds = checked
-    train = [w for w in worlds if w["family"] == "train"]
-    for x in report["departments"]:
+    report, worlds, whole = checked
+    train, seen = [w for w in worlds if w["family"] == "train"], 0
+    for x, shown in zip(whole["departments"], report["departments"], strict=True):
         mine = [i for i, g in enumerate(done.dept) if g == x["dept"] and done.skus[i]["source"] in ("data", "weak")]
         assert x["drawn_skus"] == len(mine)
         assert x["s_d"] == next(g["s_d"] for g in done.fitted["departments"] if g["dept"] == x["dept"])
         means = [np.mean([math.log(w["skus"]["draw_r"][i]) for i in mine]) for w in train]
-        assert x["sd_of_mean_log_r"] == (pytest.approx(np.std(means, ddof=1)) if len(mine) >= 5 else None)
+        assert x["sd_of_mean_log_r"] == (pytest.approx(np.std(means, ddof=1)) if mine else None)
+        assert shown == (x if len(mine) >= 5 else {**x, "sd_of_mean_log_r": None})
+        seen += len(mine) > 1
+    assert seen  # with one SKU its spread and that of the mean are the same number
 
 
 def test_the_fits_side_of_the_report(done, checked):
-    report, _ = checked
+    report, _, whole = checked
     assert report["classification_band"] == done.result["classification_band"] and report["classification_band"]["ledger_seq"] > 0
     assert report["criterion"] == done.result["criterion"] and all(d["ledger_seq"] > 0 for d in report["criterion"]["decisions"])
     assert report["selected"] == done.result["selected"] and report["source_counts"] == done.result["source_counts"]
     for name, x in report["beta_tilde"].items():
         values = [k["beta_tilde"] for k in done.skus if k["shelf_class"] == name]
-        assert x["n"] == len(values) and x.get("median") == (pytest.approx(np.median(values)) if len(values) >= 5 else None) and x["wrong_sign"] == sum(v >= 0 for v in values)
+        assert x["n"] == len(values) and x["wrong_sign"] == sum(v >= 0 for v in values)
+        assert not values or whole["beta_tilde"][name]["median"] == pytest.approx(np.median(values))
+        assert x.get("median") == (whole["beta_tilde"][name]["median"] if len(values) >= 5 else None)
     assert report["level_correlation"] == done.result["level_correlation"]  # E3
     assert report["s"]["median"] == pytest.approx(np.median([x["s"] for x in done.skus]))
     assert report["loading"]["p90"] == pytest.approx(np.quantile([x["loading"] for x in done.skus], 0.9)) and report["loadings_floored_at_0"] == done.result["loadings_floored_at_0"]
@@ -114,10 +121,11 @@ def test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read(done,
 
 def test_groups_of_fewer_than_five_skus_give_their_count_only(done, checked, tmp_path):
     """Event 2914, on D-0307. With a limit above the set's number of SKUs every group is too small; with 1 none is."""
+    whole = checked[2]
     n = sum(x["source"] in ("data", "weak") for x in done.skus)
     for k, w in enumerate(checked[1]):
         (tmp_path / f"{k}.json").write_text(json.dumps(w))
-    report, whole = (worldcheck.check(done.out, [tmp_path], few=few) for few in (1000, 1))
+    report = worldcheck.check(done.out, [tmp_path], few=1000)
     assert report["truncated_mass"] == {"n": n} and all(set(x) == {"n"} for x in (report["s"], report["loading"], *report["static_gain_over_list"].values()))
     assert all(set(x) == {"n", "wrong_sign"} for x in report["beta_tilde"].values())
     assert all(x["sd_of_mean_log_r"] is None for x in report["departments"]) and any(x["sd_of_mean_log_r"] for x in whole["departments"])

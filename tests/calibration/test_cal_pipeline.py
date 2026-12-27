@@ -10,6 +10,7 @@ import math
 import re
 from collections import Counter
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -154,6 +155,14 @@ def test_all_candidates_are_scored_and_the_criterion_picks_the_smallest_near_the
     assert done.result["selected"]["spec"] == want["spec"] == done.fitted["specification"] == done.test_stores["specification"]
     for r in rows:
         assert all(c["half_decrement"] < 0.01 and (c["spread_moved"] < 0.001 or c["omega"] == 0.01) for c in r["fits"].values())
+
+
+def test_a_candidates_score_is_the_mean_over_the_days_of_all_departments():
+    """5.3 item 4: each day of an item-store counts once, so a department with more holdout days weighs more."""
+    of = lambda days, total, items: {"days": days, "sum": total, "fit": SimpleNamespace(n_parameters=7), "told": {}, "weak": [], "items": items, "beta": [-2.0], "s": [0.1]}
+    parts = [of(10, -10.0, ["a"]), of(30, -60.0, ["b"])] * 24
+    rows = fit.compare(lambda *_: iter(parts), SimpleNamespace(items=["a", "b"]), None, ["D", "E"], 0, ["short", "short"], [[1.5, 4.0]] * 2)
+    assert len(rows) == 24 and all((r["score"], r["holdout_days"], r["parameters"]) == (-70 / 40, 40, 14) for r in rows)
 
 
 @pytest.mark.parametrize("scores,parameters,want", [
