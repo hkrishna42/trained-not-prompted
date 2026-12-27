@@ -1,11 +1,12 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-27T19:51:00Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 45/101 done. Ledger: 2798 events.
+== LAB BRIEF 2026-12-27T19:52:21Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 45/101 done. Ledger: 2801 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
+  T4.2c [in_progress] llm-engineer: The last small gaps in evaluate.py's run check, before it is frozen
   T1.11 [in_progress] protocol-author: The first amendment after the G1 signature
   T2.4a [in_progress] calibration-analyst: The demand model's fitting code, written and tested on simulated sales only
 Ready to start (dependencies met):
@@ -14,11 +15,10 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-  T4.2c llm-engineer       The last small gaps in evaluate.py's run check, before it is frozen
-Last handover (2026-12-27T19:43:05Z by lead):
-  Hari signed the note on T0.9 (event 2776, word for word as proposed) and closed T0.8 (event 2777). docs/review_packages/G1.md has a last section, Round 13, naming be73a69; both documents are byte-identical to it. T0.9 round 2 and G1 round 13 are requested (events 2778, 2779) and are with integrity-auditor a02509a894fe32a39, in that order and in one sitting; the other four passes of round 11 still count. ./h check 16 PASS. Main is pushed at c721613. Also at work: protocol-author ac8e6a08c2cd4e837 (block B1.12 of the amendment, event 2769), baseline-engineer a6d9a4c787b7284b6 (one test and two docstrings on T3.1's branch), calibration-analyst ae6598863af53ec3b (T2.4a, simulated sales only). No
-  NEXT: When the auditor reports: if T0.9 and G1 both pass, send Hari one message headed Final G1 signatures with three commands, in this order: task done T0.9, the note G1 signs commit be73a69, gate pass G1. If either is revise, tell Hari what was found first. When protocol-author reports: check the draft's diff against event 2769, merge the documents, send the changed blocks to prof-stats and integrity-
-  RISKS: Between the auditor's G1 report and the gate no other event signed by Hari may land; Hari has been told. A gap that T2.4a lists before the signature belongs in the G1 package. Amendment item B1 must not be approved in its old wording. alltests.sh has not been run in its new form.
+Last handover (2026-12-27T19:52:20Z by lead):
+  Gate G1 is passed: Hari closed T0.9 (event 2787), signed the note G1 signs commit be73a69 (2790) and passed the gate (2791). T1.9 is done: both documents are frozen at be73a6923e2ac1793901814424e36ef3c0852a8e (freeze protocol v1), and the annotated tag prereg-v1 on that commit is on origin. T1.8 is done. T3.1's branch is at d5ac461: the 5.1 table test leaves out infrastructure_failure, and the author confirmed prof-or's reading of the exception (event 2792). T4.2c is with llm-engineer a2354d7b1c5d16ab6. ./h check 16 PASS.
+  NEXT: Four agents report next. integrity-auditor a02509a894fe32a39: D-0094's check of the three records, and whether the short hash in Hari's note is enough (the lead gave Hari the short form; D-0094 says full). protocol-author ac8e6a08c2cd4e837: block B1.12; then check the diff against event 2769, merge the documents, send the changed blocks to prof-stats, prof-or and integrity-auditor, asking also whe
+  RISKS: The amendment changes frozen documents from now on: it needs Hari's signed approval, a decision per item, a lifted and renewed freeze, and the diff read by the reviewers. T2.4 is listed as ready but waits for T2.4a's frozen code (D-0301). Two tasks change evaluate.py on branches at once, T3.1 and T4
 Reviews not yet passed:
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
