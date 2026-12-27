@@ -299,7 +299,7 @@ def test_storegym_loads_the_parameter_file(done):
 
 def test_the_files_have_the_documented_form(done):
     """The docstring of fit.py is what T2.6's generator is written against."""
-    assert set(done.test_stores) == {"data_origin", "specification", "windows", "departments", "item_stores", "inputs", "report"}
+    assert set(done.test_stores) == {"data_origin", "parameters_sha256", "specification", "windows", "departments", "item_stores", "inputs", "report"}
     assert set(done.fitted) == {"specification", "stores", "windows", "skus", "departments", "item_stores", "envelope", "inputs", "calendar_sha256"}
     assert done.fitted["windows"] == [{"split": "train", "first_day": 205, "last_day": 384, "start_date": "2011-08-21"},
                                       {"split": "dev", "first_day": 413, "last_day": 592, "start_date": "2012-03-16"}]
@@ -324,6 +324,12 @@ def test_the_files_have_the_documented_form(done):
             assert set(x) == {"item", "store", "state", "trend", "k_hat", "k", "zero_share", "list_price_cents", "level", "level_se"}
             assert len(x["list_price_cents"]) == len(x["level"]) == len(x["level_se"]) == windows and x["state"] == done.files.states[x["store"]]
             assert x["k"] == max(x["k_hat"], 0.01) and (x["zero_share"] > 0) == spec["zero_inflated"] and min(x["level_se"]) > 0
+
+
+def test_the_test_stores_file_names_the_parameter_file_it_belongs_to(done):
+    """The world generator is given the two files by name. If T2.4 ran twice, the test stores' file of one run could be
+    paired with the main file of the other, and nothing else would tell (T2.6c-gaps.md, 2.4)."""
+    assert done.test_stores["parameters_sha256"] == hashlib.sha256((done.out / "blobs" / "parameters.json").read_bytes()).hexdigest()
 
 
 def test_a_low_dispersion_is_floored_and_only_the_train_and_dev_count_asks_a_question(done):
