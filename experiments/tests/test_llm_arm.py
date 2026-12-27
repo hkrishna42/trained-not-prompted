@@ -618,12 +618,12 @@ def test_a_sealed_world_is_played_only_in_a_live_official_run_that_declares_it(l
         (tmp_path / "w.json").write_text(json.dumps(K.make_world(n=3, t=21, family=family, world_id=f"{family}-kit", shift=shift)))
         [e] = jsonl(run("official", family, *play, ok=True) / "episodes.jsonl")
         assert (e["world_family"], e["declared_worlds"], e["days_run"]) == (family, family, 21)
-    log =(run("tune", "dev", "env", *(f"{k}={v}" for k, v in sealed.items()), *play, "--episode", ok=False) / "stdout.log").read_text()
+    log = (run("tune", "dev", "env", *(f"{k}={v}" for k, v in sealed.items()), *play, "--episode", ok=False) / "stdout.log").read_text()
     assert "the ledger has kind tune, not official; the ledger has worlds dev, not test" in log
 
     ended = run("official", "test", "false", ok=False)
     append(lab, "run_start", run_id="R-live", arm="naive", kind="official", mock=False, worlds="test", campaign="c")
-    shell ={k: v for k, v in os.environ.items() if not k.startswith("HARNESS_") or k in ("HARNESS_HOME", "HARNESS_KEY_FILE")} | sealed
+    shell = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_") or k in ("HARNESS_HOME", "HARNESS_KEY_FILE")} | sealed
     for args, env, says in ((["--episode"], {}, "kind None, not official"), (["--episode"], {"HARNESS_WORLDS": "shift"}, "worlds None, not shift"),
                             (["--episode"], {"HARNESS_RUN_ID": ended.name}, "the ledger has ended 20"),
                             (["--episode", "--arm", "heuristic"], {"HARNESS_RUN_ID": "R-live"}, "refused: the ledger has arm naive, not heuristic\n"),
