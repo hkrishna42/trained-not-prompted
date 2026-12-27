@@ -558,6 +558,8 @@ DIFFER = {"kind": ({"filed": {"kind": "tune"}}, "kind tune, not official"),
           "in a results folder that is not the lab's": ({"rd": "elsewhere/results/R-t"}, "run_id None, not R-t"),
           "in the run's folder, by a link from outside": ({"rd": "own", "after": lambda lab: moved(lab.parent / "own", lab / "results/R-t/x")},
                                                           "run_id None, not R-t"),
+          "in the run's folder, itself a link to a place outside": ({"after": lambda lab: moved(lab / "results/R-t", lab.parent / "far")},
+                                                                    "run_id None, not R-t"),
           "arm, where results is a link": ({"filed": {"arm": "basestock"}, "after": lambda lab: moved(lab / "results", lab.parent / "store")},
                                            "arm basestock, not "),
           "in the run's folder, where results is a link": ({"rd": "lab/results/R-t/x", "after": lambda lab: moved(lab / "results", lab.parent / "store")},
@@ -628,6 +630,8 @@ def test_a_sealed_world_is_played_only_in_a_live_official_run_that_declares_it(l
                             (["--episode"], {"HARNESS_RUN_ID": ended.name}, "the ledger has ended 20"),
                             (["--episode", "--arm", "heuristic"], {"HARNESS_RUN_ID": "R-live"}, "refused: the ledger has arm naive, not heuristic\n"),
                             (["--episode", "--campaign", "d"], {"HARNESS_RUN_ID": "R-live"}, "refused: the ledger has campaign c, not d\n"),
+                            (["--episode", "--arm", "heuristic"], {"HARNESS_RUN_ID": "R-live", "HARNESS_MOCK": "1"},  # where no arm is compared
+                             "refused: the ledger has mock False, not True\n"),
                             ([], {"HARNESS_RUN_ID": ended.name, "HARNESS_RUN_DIR": str(ended)}, "the ledger has ended 20")):
         out = subprocess.run([*play, *args], cwd=lab, env=shell | env, capture_output=True, text=True, check=False)
         assert (out.returncode, out.stdout) == (2, "") and says in out.stderr
