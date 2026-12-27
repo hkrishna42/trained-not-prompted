@@ -5,7 +5,6 @@ together. No fitted value is held to its digits here: every comparison is with t
 And what the generator's source may do: imports go one way (2.1), and it opens the files it is given and no other."""
 import ast
 import json
-import math
 import os
 import re
 import shutil
@@ -56,8 +55,8 @@ def test_from_simulated_sales_to_the_check_before_g2(tmp_path):
         assert w["skus"]["elasticity"] == pytest.approx([-x["b_hat"] * r for x, r in zip(table["skus"], w["skus"]["draw_r"], strict=True)], rel=1e-12)
 
     report = worldcheck.check(fitted, [out / "open" / "train", out / "open" / "dev"])
-    assert report["metrics"]["worlds"] == len(ours) and report["data_origin"] == "simulated"
-    assert math.isfinite(report["corners"]["data"]["share"]) if "data" in report["corners"] else True
+    share = report["metrics"]["data_corner_share"]  # None without a `data` SKU
+    assert report["metrics"]["worlds"] == len(ours) and report["data_origin"] == "simulated" and (share is None or 0 <= share <= 1)
 
     # and one of them plays to its last day
     env = storegym.StoreEnv(world=ours[-1])
@@ -101,9 +100,9 @@ def test_the_generator_has_no_second_copy_of_what_the_fit_uses():
 
 @pytest.mark.parametrize("script", ["gen", "drawing"])
 def test_the_source_names_no_raw_data_and_no_real_store(script):
-    """D-0151 and V6. The simulated stores' names start with SIM_, so the pattern does not match them."""
+    """D-0151 and V6: no folder called raw, and no store ID in M5's form (two letters, an underscore and a digit)."""
     text = Path(getattr(K, script)().__file__).read_text()
-    assert "data/raw" not in text and not re.search(r"\b(CA|TX|WI)_\d", text) and '"raw"' not in text
+    assert not re.search(r"[/'\"]raw\b", text) and not re.search(r"(?<![A-Z])[A-Z]{2}_\d", text)
 
 
 AUDIT = """
