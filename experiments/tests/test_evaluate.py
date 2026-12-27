@@ -48,11 +48,14 @@ def episode(w, seed=3):
     return env.episode_record(), ep
 
 
-def test_the_summary_carries_exactly_protocol_5_1s_fields():
-    assert len(FIELDS) > 50 and {"clip_input_days_by_field", "order_qmax_setdowns", "static_profit"} <= FIELDS
-    rec, _ = episode(world())
-    s = ev.summarize(rec, world(), arm="random", kind="dev", run_id="R-x", campaign=None)
-    assert set(s) == FIELDS | EXTENSIONS, (sorted(FIELDS - set(s)), sorted(set(s) - FIELDS - EXTENSIONS))
+def test_the_summary_carries_exactly_protocol_5_1s_fields(tmp_path):
+    """The episode's line as the runner writes it: world_sha256 will come from the world file, which summarize never sees."""
+    assert len(FIELDS) > 50 and {"clip_input_days_by_field", "order_qmax_setdowns", "hindsight_bound"} <= FIELDS
+    s = lines(run(tmp_path, "dev", seeds=(0,), arm="random"))[0]
+    want = FIELDS | EXTENSIONS
+    # Open until T3.3b changes the runner, which empties both sets: 5.1 adds world_sha256 (amendment block W19.2) and moves
+    # static_profit to by_sku.jsonl (D-0308). Every other field must match.
+    assert (want - set(s), set(s) - want) == ({"world_sha256"}, {"static_profit"})
     json.dumps(s, allow_nan=False)  # JSON-native, no NaN
 
 
