@@ -34,7 +34,7 @@ from scipy.special import expit, gammaln, log_expit, polygamma, psi
 from storegym.env import season_of
 
 WIDE = 1 / 10**2                # the precision of the wide prior (E2)
-OMEGA_MIN, OMEGA_MAX = 0.01, 10.0
+OMEGA_MIN, OMEGA_MAX = 0.01, 1000.0  # the floor is a rule (E2); the other is only where the search ends, and no solution
 MAX_ITERATIONS = 200
 CONVERGED = (0.01, 0.001)       # E2: half the squared Newton decrement, in nats; omega's last relative change
 TIGHT = (5e-10, 1e-5)           # the same two where the steps stop, so that no digit we report hangs on the stopping rule
@@ -282,7 +282,7 @@ def fit(data: Department, mask, zero_inflated: bool, pooled: bool = True, elasti
             step = cho_solve(factor, grad)
             half = 0.5 * float(grad @ step)
             limits = CONVERGED if iteration == MAX_ITERATIONS - 1 else TIGHT
-            if half <= limits[0] and moved <= limits[1] and not ridged:
+            if half <= limits[0] and moved <= limits[1] and omega < OMEGA_MAX and not ridged:
                 return Fit(theta, cho_solve(factor, np.eye(p.size)), omega if p.pooled else None, p.at, p.elasticities(theta).copy(),
                            p.n_parameters, p.unused, int(mask.sum()), p.by_day(theta)[0], half, moved, iteration)
             size = 1.0

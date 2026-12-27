@@ -56,7 +56,7 @@ def test_corners_and_gains_are_counted_by_source(done, checked):
     assert {k: (v["sku_worlds"], v["corners"]) for k, v in report["corners"].items()} == {k: (n, corners[k]) for k, n in count.items()}
     for k, v in gains.items():
         assert report["static_gain_over_list"][k]["median"] == pytest.approx(np.median(v), abs=1e-9)
-        assert report["static_gain_over_list"][k]["max"] == pytest.approx(max(v), abs=1e-9)
+        assert report["static_gain_over_list"][k]["p90"] == pytest.approx(np.quantile(v, 0.9), abs=1e-9)
     assert all(report["corners"][k]["corners"] == 0 for k in ("edge_inelastic", "edge_elastic", "wrong_sign") if k in count)  # by construction
     assert report["too_many_corners"] == (corners["data"] > 0.1 * count["data"])
 
@@ -82,9 +82,11 @@ def test_the_fits_side_of_the_report(done, checked):
         assert x["n"] == len(values) and x["median"] == pytest.approx(np.median(values)) and x["wrong_sign"] == sum(v >= 0 for v in values)
     assert report["level_correlation"] == done.result["level_correlation"]  # E3
     assert report["s"]["median"] == pytest.approx(np.median([x["s"] for x in done.skus]))
-    assert report["loading"]["max"] == max(x["loading"] for x in done.skus) and report["loadings_floored_at_0"] == done.result["loadings_floored_at_0"]
+    assert report["loading"]["p90"] == pytest.approx(np.quantile([x["loading"] for x in done.skus], 0.9)) and report["loadings_floored_at_0"] == done.result["loadings_floored_at_0"]
     masses = [m["truncated_mass"] for m, x in zip(done.sku_report, done.skus, strict=True) if x["source"] in ("data", "weak")]
-    assert report["truncated_mass"]["median"] == pytest.approx(np.median(masses)) and report["truncated_mass"]["mean"] == pytest.approx(np.mean(masses))
+    mass = report["truncated_mass"]  # the fixed sentence prints the mean, with the smallest and the largest in brackets (V9 of T2.6c-words.md)
+    assert [mass[k] for k in ("mean", "smallest", "largest")] == pytest.approx([np.mean(masses), min(masses), max(masses)])
+    assert all({"min", "max", "smallest", "largest"}.isdisjoint(x) for x in (report["s"], report["loading"], *report["beta_tilde"].values(), *report["static_gain_over_list"].values()))
     assert report["worlds"]["train"] == report["worlds"]["dev"] == 2 and len(report["worlds"]["sha256"]) == 4
 
 

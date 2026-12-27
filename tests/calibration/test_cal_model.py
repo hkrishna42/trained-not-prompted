@@ -176,6 +176,18 @@ def test_between_item_spread_solves_the_ruled_equation(zero_share):
     assert right_hand_side(f) == pytest.approx(8 * f.omega**2, rel=1e-4) and 0.05 < f.omega < 5
 
 
+def test_a_wide_spread_is_found_and_the_end_of_the_search_is_no_solution(monkeypatch):
+    """The ruled equation has a floor and no ceiling. Price ratios a tenth as large on the log scale make every
+    elasticity, and so the spread, ten times as large. A search that ends at its own upper end has not converged."""
+    data, mask = department(5, n_items=8, beta_sd=2.0)
+    data.q /= 10
+    f = model.fit(data, mask, False)
+    assert right_hand_side(f) == pytest.approx(8 * f.omega**2, rel=1e-4) and f.omega > 12
+    monkeypatch.setattr(model, "OMEGA_MAX", 5.0)
+    with pytest.raises(RuntimeError, match="no convergence"):
+        model.fit(data, mask, False)
+
+
 def test_pooled_loading_has_the_property_the_spec_states():
     """5.2 step 4: under partial pooling the loading is (1 - lambda_i) s_d / s_i, lambda_i the item's own weight."""
     data, mask = department(6, n_items=6)

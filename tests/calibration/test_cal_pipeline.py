@@ -603,7 +603,7 @@ def test_price_variation_is_reported_per_sku(done):
     for g in done.result["departments"]:
         for key, x in g["price_variation"].items():
             each = [r[key] for r, dept in zip(done.sku_report, done.dept, strict=True) if dept == g["dept"]]
-            assert x == {"n": len(each), "mean": pytest.approx(np.mean(each)), **{k: pytest.approx(np.quantile(each, q)) for k, q in (("min", 0), ("q25", 0.25), ("median", 0.5), ("q75", 0.75), ("max", 1))}}
+            assert x == {"n": len(each), "mean": pytest.approx(np.mean(each)), **{k: pytest.approx(np.quantile(each, q)) for k, q in (("p10", 0.1), ("p25", 0.25), ("median", 0.5), ("p75", 0.75), ("p90", 0.9))}}  # no item's own value stands there as the smallest or the largest
         assert set(g["price_variation"]) == {"fitted_days_off_reference", "sd_log_price_ratio"}
 
 

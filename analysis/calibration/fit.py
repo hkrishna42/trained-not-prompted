@@ -56,9 +56,9 @@ A WORLD'S LOG MEAN at its list price, on day t of its window (t = 0 on the first
 
   effects: "weekday": seven values, Monday first; "snap": on SNAP days of the store's state; "season": one [sine,
   cosine] pair per harmonic k, of 2 pi k doy / 365.25; "events": {column name: value} for the event columns of the
-  whole calendar, whatever a window holds. The names, their order and the columns' 0/1 values are
-  model.shared_columns' ("event <name>", and with leads "run-up <name>" for the three days before it). A column on
-  no fitted day has the value 0.
+  whole calendar, whatever a window holds: "event <name>" in ascending order of name, by character code, and with
+  leads each followed by its "run-up <name>" for the three days before it. model.shared_columns gives the columns'
+  0/1 values. A column on no fitted day has the value 0.
 
 "level" already holds the reference-price term of E1 for the world's list price, so nothing is added for it. A
 world's level draw multiplies the mean by a ratio whose log is rules.log_ratio(level_se, 0, ..., LIMITS["level"]), and
@@ -558,10 +558,11 @@ def deep_report(sku_report) -> dict:
 
 
 def summary(values) -> dict:
+    """A group's distribution for the open record, without its smallest and largest value, which are single items' (D-0307)."""
     v = np.asarray(values, dtype=float)
     if not len(v):
         return {"n": 0}
-    return {"n": len(v), "mean": v.mean(), **dict(zip(("min", "q25", "median", "q75", "max"), np.quantile(v, [0, 0.25, 0.5, 0.75, 1]), strict=True))}
+    return {"n": len(v), "mean": v.mean(), **dict(zip(("p10", "p25", "median", "p75", "p90"), np.quantile(v, [0.1, 0.25, 0.5, 0.75, 0.9]), strict=True))}
 
 
 def run(folder, params_path, out, simulated: bool, jobs: int) -> None:

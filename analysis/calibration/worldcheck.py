@@ -76,13 +76,14 @@ def check(fit_folder, paths) -> dict:
         mine = drawn & np.array([x["dept"] == g["dept"] for x in skus])
         departments.append({"dept": g["dept"], "drawn_skus": int(mine.sum()), "s_d": g["s_d"], "sd_of_mean_log_r": log_r[:, mine].mean(axis=1).std(ddof=1) if mine.any() else None})
     data = corners.get("data", {"share": None})["share"]
+    mass = rules.truncated_mass([x["s"] for x in skus if x["source"] in DRAWN], rules.LIMITS["elasticity"])
     return {
         "metrics": {"worlds": len(worlds), "data_corner_share": data},
         "data_origin": table["data_origin"], "code": fit.code_version(), "fit": fit.shown(fit_folder),
         **{k: result[k] for k in ("classification_band", "criterion", "selected", "source_counts", "loadings_floored_at_0", "level_correlation")},
         "beta_tilde": {c: {**summary(v), "wrong_sign": sum(b >= 0 for b in v)} for c in CLASSES for v in [[x["beta_tilde"] for x in skus if x["shelf_class"] == c]]},
         "s": summary([x["s"] for x in skus]), "loading": summary([x["loading"] for x in skus]),
-        "truncated_mass": summary(rules.truncated_mass([x["s"] for x in skus if x["source"] in DRAWN], rules.LIMITS["elasticity"])),
+        "truncated_mass": summary(mass) | ({"smallest": mass.min(), "largest": mass.max()} if drawn.any() else {}),
         "departments": departments, "corners": corners, "too_many_corners": data is not None and data > CORNER_LIMIT,
         "static_gain_over_list": {s: summary(gain[:, source == s].ravel()) for s in corners},
         "worlds": {**{split: sum(w.raw["family"] == split for w in worlds.values()) for split in ("train", "dev")}, "sha256": {fit.shown(f): fit.sha256(f) for f in worlds}}}
