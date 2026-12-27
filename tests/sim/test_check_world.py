@@ -167,18 +167,17 @@ def test_a_refusal_names_the_world_the_field_and_the_rule_and_no_value(name):
     assert re.search(r"(env_spec|section) \d", rule), rule
 
 
-JSON = {"no number": (["skus", "log_base", 0, 0], math.nan, ["skus", "log_base", 9, 2], math.nan), "infinite": (["lambda_max"], math.inf, ["order_fee"], math.inf),
-        "NumPy": (["skus", "dispersion"], np.ones(3), ["skus", "case_pack"], np.ones(3, dtype=int))}
+JSON = {"no number": [(["skus", "log_base", 0, 0], math.nan), (["skus", "log_base", 9, 2], math.nan)], "infinite": [(["lambda_max"], math.inf), (["lambda_max"], -math.inf)],
+        "a NumPy array": [(["skus", "dispersion"], np.full(3, 2.0)), (["skus", "dispersion"], np.full(3, 7.5))], "a NumPy integer": [(["q_max"], np.int64(17)), (["q_max"], np.int64(23))]}
 
 
 @pytest.mark.parametrize("what", JSON)
 def test_a_world_that_json_cannot_hold_is_refused(what):
-    """D-0109. The words ask for the field here too, but the text may name the world as a whole, so only the form is held."""
-    path, value, other, second = JSON[what]
-    for world in (put(BASE, (path, value)), put(BASE, (other, second))):
-        for function in (K.sg().world.check_world, K.sg().load_world):
-            text = refusal(function, world)
-            assert text.startswith(f"world {ID}: ") and not re.search(r"\bnan\b|\binf|array", text, re.IGNORECASE), text
+    """D-0109. The loader makes its copy through JSON, so it meets such a world before check_world does and still gives
+    check_world's error. The text may name the world as a whole in place of the field, so only the form is held."""
+    check, load = K.sg().world.check_world, K.sg().load_world
+    text, = {refusal(function, put(BASE, change)) for function in (check, load) for change in JSON[what]}
+    assert text.startswith(f"world {ID}: ") and re.search(r"D-0109|(env_spec|section) \d", text), text
 
 
 @pytest.mark.parametrize("bad", [GONE, None, 7, ["a"]], ids=["missing", "null", "a number", "a list"])
