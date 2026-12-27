@@ -4,7 +4,8 @@ It runs with T2.4's frozen code once T2.6 has written the worlds (D-0304, E10), 
   uv run --locked --no-editable python -m analysis.calibration.worldcheck <the fit's run folder> <world file or folder>...
 
 The worlds go through storegym's loader, which refuses sealed ones. The check stops unless they are the nominal train
-and dev worlds of the fit's parameter file, one for each train-and-dev store and window. $HARNESS_RUN_DIR/result.json:
+and dev worlds of the fit's parameter file, one for each train-and-dev store and window. $HARNESS_RUN_DIR/result.json,
+where a group of fewer than five SKUs gives its count only (fit.FEW; blobs/result_with_small_groups.json has the rest):
 - from the fit: the classification band and the holdout criterion, each with the decisions that fixed it; the selected
   specification; the quantiles of the signed beta_tilde by shelf-life class, and how many have the wrong sign; the
   source counts under every specification and fit; s, the loadings, how many of them were floored at 0, and the
@@ -59,7 +60,7 @@ def read_worlds(paths, fitted: dict) -> dict[Path, World]:
     return worlds
 
 
-def check(fit_folder, paths) -> dict:
+def check(fit_folder, paths, few: int = fit.FEW) -> dict:
     result, table = (json.loads((Path(fit_folder) / f"{name}.json").read_text()) for name in ("result", "blobs/parameters"))
     fitted = table["fitted"]
     skus, worlds = fitted["skus"], read_worlds(paths, fitted)
@@ -74,18 +75,18 @@ def check(fit_folder, paths) -> dict:
     departments = []
     for g in fitted["departments"]:
         mine = drawn & np.array([x["dept"] == g["dept"] for x in skus])
-        departments.append({"dept": g["dept"], "drawn_skus": int(mine.sum()), "s_d": g["s_d"], "sd_of_mean_log_r": log_r[:, mine].mean(axis=1).std(ddof=1) if mine.any() else None})
+        departments.append({"dept": g["dept"], "drawn_skus": int(mine.sum()), "s_d": g["s_d"], "sd_of_mean_log_r": log_r[:, mine].mean(axis=1).std(ddof=1) if mine.sum() >= few else None})
     data = corners.get("data", {"share": None})["share"]
     mass = rules.truncated_mass([x["s"] for x in skus if x["source"] in DRAWN], rules.LIMITS["elasticity"])
     return {
         "metrics": {"worlds": len(worlds), "data_corner_share": data},
         "data_origin": table["data_origin"], "code": fit.code_version(), "fit": fit.shown(fit_folder),
         **{k: result[k] for k in ("classification_band", "criterion", "selected", "source_counts", "loadings_floored_at_0", "level_correlation")},
-        "beta_tilde": {c: {**summary(v), "wrong_sign": sum(b >= 0 for b in v)} for c in CLASSES for v in [[x["beta_tilde"] for x in skus if x["shelf_class"] == c]]},
-        "s": summary([x["s"] for x in skus]), "loading": summary([x["loading"] for x in skus]),
-        "truncated_mass": summary(mass) | ({"smallest": mass.min(), "largest": mass.max()} if drawn.any() else {}),
+        "beta_tilde": {c: {**summary(v, few=few), "wrong_sign": sum(b >= 0 for b in v)} for c in CLASSES for v in [[x["beta_tilde"] for x in skus if x["shelf_class"] == c]]},
+        "s": summary([x["s"] for x in skus], few=few), "loading": summary([x["loading"] for x in skus], few=few),
+        "truncated_mass": summary(mass, few=few) | ({"smallest": mass.min(), "largest": mass.max()} if len(mass) >= few else {}),
         "departments": departments, "corners": corners, "too_many_corners": data is not None and data > CORNER_LIMIT,
-        "static_gain_over_list": {s: summary(gain[:, source == s].ravel()) for s in corners},
+        "static_gain_over_list": {s: summary(gain[:, source == s].ravel(), (source == s).sum(), few) for s in corners},
         "worlds": {**{split: sum(w.raw["family"] == split for w in worlds.values()) for split in ("train", "dev")}, "sha256": {fit.shown(f): fit.sha256(f) for f in worlds}}}
 
 
@@ -96,7 +97,9 @@ def main(argv) -> None:
     a = p.parse_args(argv)
     if not (out := os.environ.get("HARNESS_RUN_DIR")):
         p.error("HARNESS_RUN_DIR is not set: start this with ./h run exec")
-    Path(out, "result.json").write_text(json.dumps(check(a.fit, a.worlds), indent=1, allow_nan=False, default=fit.plain) + "\n")
+    Path(out, "blobs").mkdir()
+    for name, few in (("result.json", fit.FEW), ("blobs/result_with_small_groups.json", 1)):
+        Path(out, name).write_text(json.dumps(check(a.fit, a.worlds, few), indent=1, allow_nan=False, default=fit.plain) + "\n")
 
 
 if __name__ == "__main__":

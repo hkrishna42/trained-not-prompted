@@ -55,8 +55,8 @@ def test_corners_and_gains_are_counted_by_source(done, checked):
             gains.setdefault(source, []).append(profit[best] / profit[LIST] - 1)
     assert {k: (v["sku_worlds"], v["corners"]) for k, v in report["corners"].items()} == {k: (n, corners[k]) for k, n in count.items()}
     for k, v in gains.items():
-        assert report["static_gain_over_list"][k]["median"] == pytest.approx(np.median(v), abs=1e-9)
-        assert report["static_gain_over_list"][k]["p90"] == pytest.approx(np.quantile(v, 0.9), abs=1e-9)
+        got, skus = report["static_gain_over_list"][k], sum(x["source"] == k for x in done.skus)
+        assert got == {"n": len(v)} if skus < 5 else (got["median"], got["p90"]) == pytest.approx((np.median(v), np.quantile(v, 0.9)), abs=1e-9)
     assert all(report["corners"][k]["corners"] == 0 for k in ("edge_inelastic", "edge_elastic", "wrong_sign") if k in count)  # by construction
     assert report["too_many_corners"] == (corners["data"] > 0.1 * count["data"])
 
@@ -69,7 +69,7 @@ def test_the_draws_spread_is_set_beside_the_departments_standard_error(done, che
         assert x["drawn_skus"] == len(mine)
         assert x["s_d"] == next(g["s_d"] for g in done.fitted["departments"] if g["dept"] == x["dept"])
         means = [np.mean([math.log(w["skus"]["draw_r"][i]) for i in mine]) for w in train]
-        assert x["sd_of_mean_log_r"] == pytest.approx(np.std(means, ddof=1))
+        assert x["sd_of_mean_log_r"] == (pytest.approx(np.std(means, ddof=1)) if len(mine) >= 5 else None)
 
 
 def test_the_fits_side_of_the_report(done, checked):
@@ -79,7 +79,7 @@ def test_the_fits_side_of_the_report(done, checked):
     assert report["selected"] == done.result["selected"] and report["source_counts"] == done.result["source_counts"]
     for name, x in report["beta_tilde"].items():
         values = [k["beta_tilde"] for k in done.skus if k["shelf_class"] == name]
-        assert x["n"] == len(values) and x["median"] == pytest.approx(np.median(values)) and x["wrong_sign"] == sum(v >= 0 for v in values)
+        assert x["n"] == len(values) and x.get("median") == (pytest.approx(np.median(values)) if len(values) >= 5 else None) and x["wrong_sign"] == sum(v >= 0 for v in values)
     assert report["level_correlation"] == done.result["level_correlation"]  # E3
     assert report["s"]["median"] == pytest.approx(np.median([x["s"] for x in done.skus]))
     assert report["loading"]["p90"] == pytest.approx(np.quantile([x["loading"] for x in done.skus], 0.9)) and report["loadings_floored_at_0"] == done.result["loadings_floored_at_0"]
@@ -110,6 +110,18 @@ def test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read(done,
     refused(done, tmp_path / "3", [*all_four[:3], other], "parameter file")
 
 
+def test_groups_of_fewer_than_five_skus_give_their_count_only(done, checked, tmp_path):
+    """Event 2914, on D-0307. With a limit above the set's number of SKUs every group is too small; with 1 none is."""
+    n = sum(x["source"] in ("data", "weak") for x in done.skus)
+    for k, w in enumerate(checked[1]):
+        (tmp_path / f"{k}.json").write_text(json.dumps(w))
+    report, whole = (worldcheck.check(done.out, [tmp_path], few=few) for few in (1000, 1))
+    assert report["truncated_mass"] == {"n": n} and all(set(x) == {"n"} for x in (report["s"], report["loading"], *report["static_gain_over_list"].values()))
+    assert all(set(x) == {"n", "wrong_sign"} for x in report["beta_tilde"].values())
+    assert all(x["sd_of_mean_log_r"] is None for x in report["departments"]) and any(x["sd_of_mean_log_r"] for x in whole["departments"])
+    assert n >= 5 and whole["truncated_mass"] == checked[0]["truncated_mass"] and all("median" in x for x in whole["static_gain_over_list"].values())
+
+
 def test_the_report_holds_no_list_of_estimates(checked):
     """It is committed, and Hari's answer to Q-020 allows no file of fitted parameters: a distribution is given by its
     quantiles."""
@@ -125,5 +137,6 @@ def test_the_program_writes_its_report(done, tmp_path, monkeypatch):
     monkeypatch.setenv("HARNESS_RUN_DIR", str(tmp_path / "run"))
     (tmp_path / "run").mkdir()
     worldcheck.main([str(done.out), *(str(f) for f in sorted(tmp_path.glob("*.json")))])
-    r = json.loads((tmp_path / "run" / "result.json").read_text())
+    r, whole = (json.loads((tmp_path / "run" / name).read_text()) for name in ("result.json", "blobs/result_with_small_groups.json"))
     assert r["metrics"]["data_corner_share"] == r["corners"]["data"]["share"] and r["data_origin"] == "simulated"
+    assert whole["s"] == r["s"] and all("median" in x for x in whole["static_gain_over_list"].values())
