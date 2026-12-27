@@ -1457,6 +1457,40 @@
     "integrity-auditor"
    ],
    "gate": "G3"
+  },
+  {
+   "id": "T2.6d",
+   "phase": "2",
+   "title": "The gaps in the rules for the worlds that T2.6c found, settled as amendment text before T2.4 reads M5",
+   "owner": "protocol-author",
+   "deps": [
+    "T1.9"
+   ],
+   "accept": "Every point of docs/review_responses/T2.6c-gaps.md, and every point the rulings added, is settled by exact replacement text for env_spec or the protocol, in the words D-0308 points to and in the block format of T1.11's draft, checked by the same script, or answered with a reason why no text is needed. integrity-auditor has said which points protocol 12 reserves for Hari. Each item gives the reason, the hypotheses it touches with the expected effect, and what was known. The text is written and reviewed before any agent reads an M5 sales or price value and before any world of the study exists. It enters the documents after Hari's approval of the reserved points, and the merged text equals the reviewed text. The code that T2.6c delivers does what the text says.",
+   "review": [
+    "prof-stats",
+    "prof-or",
+    "prof-rl",
+    "integrity-auditor"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T3.7c",
+   "phase": "3",
+   "title": "The gaps in the counting rules that T3.7b found, settled as amendment text before any arm has a score",
+   "owner": "protocol-author",
+   "deps": [
+    "T1.9"
+   ],
+   "accept": "Every point of docs/review_responses/T3.7b-gaps.md, every point the rulings added (W20 to W24) and the repairs of events 2874 and 2876 are settled by exact replacement text for the protocol or env_spec, in the words D-0306 points to and in the block format of T1.11's draft, checked by the same script, or answered with a reason why no text is needed. integrity-auditor has said which points protocol 12 reserves for Hari. Each item gives the reason, the hypotheses it touches with the expected effect, and what was known. The text is written and reviewed before any arm has a score on a dev, test or shift world of the study. It enters the documents after Hari's approval of the reserved points and before the first official run, and the merged text equals the reviewed text. The code that T3.7b delivers does what the text says.",
+   "review": [
+    "prof-stats",
+    "prof-rl",
+    "prof-or",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
   }
  ]
 }
