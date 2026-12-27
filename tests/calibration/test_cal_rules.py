@@ -134,6 +134,7 @@ def test_days_off_the_reference_split_into_lasting_changes_and_the_rest():
     """E1: a run of weeks at one price that ends because that price has become the reference price is a lasting change."""
     assert off([300] * 20 + [240] * 2 + [300] * 5) == "." * 20 + "oo" + "." * 5     # a promotion
     assert off([300] * 26 + [330] * 20) == "." * 26 + "L" * 13 + "." * 7            # a clean change: 13 weeks
+    assert off([300] * 26 + [330] * 14) == "." * 26 + "L" * 13 + "."                # one week as the reference is enough
     assert off([300] * 26 + [330] * 8) == "." * 26 + "o" * 8                        # cut off before it became the reference
     assert off([300] * 26 + [330] * 5 + [280] * 20) == "." * 26 + "o" * 5 + "L" * 11 + "." * 9
     assert off([300] * 26 + [0] * 3 + [300]) == "." * 30                            # weeks without a price are not off it

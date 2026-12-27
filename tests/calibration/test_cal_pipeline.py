@@ -433,6 +433,9 @@ def test_the_files_have_the_documented_form(done):
         beta_d, se = done.estimates["primary"][g["dept"]]["department"]
         assert g["beta_d"] == beta_d and g["s_d"] == pytest.approx(se / abs(beta_d))
     assert all(set(g) == {"dept", "effects"} for g in done.test_stores["departments"])
+    count = Counter(x["source"] for x in done.skus)
+    score = next(c["score"] for c in done.result["candidates"] if c["spec"] == done.result["selected"]["spec"])
+    assert done.result["metrics"] == {"skus": len(done.skus), "data_skus": count["data"], "drawn_skus": count["data"] + count["weak"], "selected_score": score}
     spec, cal = done.fitted["specification"], done.files.calendar
     columns = model.shared_columns(cal.dates, cal.events, cal.snap["CA"], model.Spec(**spec))[0]
     for g in done.fitted["departments"] + done.test_stores["departments"]:
@@ -793,13 +796,16 @@ def test_the_mean_correlation_is_that_of_two_items_expected_demand_at_one_store(
         assert mean == [None, None] if n == 1 else all(-1 < v < 1 for v in mean)
 
 
-def test_the_clustered_error_is_relative_to_the_estimate_as_the_models_own_is(much_out_of_stock):
+def test_every_standard_error_of_an_elasticity_is_relative_to_the_estimate(much_out_of_stock):
+    """5.2 step 1: s is that of the estimate's log. The clustered one and the unpooled fit's are read against the same bands."""
     panel, cal = much_out_of_stock
     spec = model.Spec(False, 0, "event_type", 0)
     s = fit.Sample(panel, cal, "D", spec, 700)
     f, got = fit.make_fit(s, s.mask(), "a fit"), fit.refit(panel, cal, [{"first_day": 500}], spec, 700, "primary", "D")
     var = np.diag(model.clustered(s.data, s.mask(), f, s.week))[f.at["elasticity"]]
     assert got["s_clustered"] == pytest.approx(np.sqrt(var) / np.abs(f.elasticity)) and got["s"] == pytest.approx(f.se("elasticity") / np.abs(f.elasticity))
+    own = fit.make_fit(s, s.mask(), "a fit", pooled=False)
+    assert fit.refit(panel, cal, [{"first_day": 500}], spec, 700, "unpooled", "D")["s"] == pytest.approx(own.se("elasticity") / np.abs(own.elasticity))
 
 
 @pytest.mark.parametrize("last,mid,at_mid", [(685, 343, 450), (687, 344, 500)])
@@ -838,6 +844,19 @@ def test_deep_discounts_are_compared_with_the_cap_in_two_ranges(done):
     assert d["below 0.50"]["items"] > 0 and 1.0 < d["below 0.50"]["median_lift"] < 2.2
     for x, e in zip(done.skus, done.sku_report, strict=True):
         assert e["days_with_a_lift_above_8"] == 0 or -x["beta_tilde"] > 3  # below that not even 0.50 lifts by 8
+
+
+@pytest.mark.parametrize("zero_inflated", [False, True])
+def test_the_units_expected_of_a_deep_discount_are_the_fits_mean_at_the_reference_price(much_out_of_stock, zero_inflated):
+    """E11, day by day. Under zero inflation the mean is (1 - pi) times the count's."""
+    panel, cal = much_out_of_stock
+    s = fit.Sample(dataclasses.replace(panel, cents=np.where(panel.cents == 400, 300, 500)), cal, "D", model.Spec(zero_inflated, 0, "event_type", 0), 700)
+    f = fit.make_fit(s, s.mask(), "a fit")
+    (eta, _, logit_pi), want = fit.predict(s, f), np.zeros(4)
+    for n in range(8):  # item-stores in the order a-s, a-t, b-s, ...
+        sold = 1 / (1 + math.exp(logit_pi[n])) if zero_inflated else 1
+        want[n // 2] += sum(sold * math.exp(eta[n, day] - f.elasticity[n // 2] * math.log(0.6)) for day in np.flatnonzero((s.cents[n] == 300) & ~s.suspect[n]))
+    assert fit.deep_discounts(s, f)["0.50 to 0.70"]["expected"] == pytest.approx(want)
 
 
 def test_lifts_above_the_cap_are_counted_by_source(done):
@@ -925,7 +944,7 @@ def test_time_and_memory_are_recorded(done):
     assert r["jobs"] == 1 and r["memory_bytes"] == {"main_process": r["memory_bytes"]["main_process"], "largest_worker": 0} and r["memory_bytes"]["main_process"] > 10**7
     assert set(r["seconds"]) == {"reading", "candidates", "refits", "total", "cpu"}
     parts = [r["seconds"][k] for k in ("reading", "candidates", "refits")]
-    assert min(parts) > 0 and sum(parts) <= r["seconds"]["total"] and r["seconds"]["cpu"] > 0
+    assert min(parts) > 0 and sum(parts) <= r["seconds"]["total"] < 3600 and r["seconds"]["cpu"] > 0
 
 
 def test_a_run_needs_the_marker_flag(tmp_path, done):
