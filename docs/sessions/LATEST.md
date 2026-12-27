@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-27T21:50:53Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 45/105 done. Ledger: 2893 events.
+== LAB BRIEF 2026-12-27T22:05:31Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 45/107 done. Ledger: 2908 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -12,6 +12,8 @@ In flight:
   T2.4b [in_progress] protocol-author: The gaps in env_spec 5 that T2.4a found, settled as amendment text before T2.4 reads M5
   T2.6c [in_progress] sim-engineer: The world generator's code, written and tested on a made-up parameter file only
   T3.7b [in_progress] stats-analyst: The confirmatory analysis code, written and tested on constructed inputs before any arm has a score
+  T2.6d [in_progress] protocol-author: The gaps in the rules for the worlds that T2.6c found, settled as amendment text before T2.4 reads M5
+  T3.7c [in_progress] protocol-author: The gaps in the counting rules that T3.7b found, settled as amendment text before any arm has a score
 Ready to start (dependencies met):
   T2.4 calibration-analyst Fit and stress the demand model
   T4.3 llm-engineer       Cost pilot on dev worlds
@@ -23,9 +25,6 @@ Last handover (2026-12-27T20:55:50Z by lead):
   NEXT: 1. T2.4b version 2 from protocol-author ac8e6a08c2cd4e837: quote check on t111-amended-4 against t24b-amended-2, trace of the changed words to events 2846 and 2848, merge (documents only), complete the package in scratch rec/T2.4b-package.md, reviews by prof-stats a39e148606ecf9b1f, prof-or a4ca9bf51bd5f21a8 and integrity-auditor a02509a894fe32a39. 2. T3.7b's text by the same author: the same step
   RISKS: T3.7b's text is the newest and touches every main claim. If its reviews find much, it must not hold up the other two texts.
 Reviews not yet passed:
-  task:T2.4b prof-or: revise (docs/reviews/task-T2.4b__prof-or__r1.md)
-  task:T2.4b prof-stats: revise (docs/reviews/task-T2.4b__prof-stats__r1.md)
-  task:T2.4b integrity-auditor: revise (docs/reviews/task-T2.4b__integrity-auditor__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde

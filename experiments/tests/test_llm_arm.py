@@ -466,8 +466,9 @@ def official(lab, tmp_path, monkeypatch):
     return go
 
 
-def test_an_official_run_plays_its_one_episode_with_the_frozen_files_of_its_label(official):
-    rd = official()
+@pytest.mark.parametrize("after", [lambda lab: None, lambda lab: moved(lab / "results", lab.parent / "store")], ids=["", "results is a link"])
+def test_an_official_run_plays_its_one_episode_with_the_frozen_files_of_its_label(official, after):
+    rd = official(after=after)
     [e] = jsonl(rd / "episodes.jsonl")
     assert (e["arm"], e["days_run"], e["api_calls"]) == ("llm-A", 21, 21) and len(official.double.bodies) == 21
     assert [f.name for f in (rd / "trajectories").iterdir()] == ["small-0__seed0.npz"]
@@ -499,7 +500,8 @@ def test_no_finished_episode_sits_in_an_official_run_that_ends_as_failed(officia
     ({"frozen": ()}, OWN),
     ({"code": ()}, ", ".join(CODE)),
     ({"after": lambda lab: (lab / "prompts/llm.md").write_text("Edited after the freeze.")}, "prompts/llm.md"),
-    ({"rd": "elsewhere/results/R-t"}, "main checkout"),  # as from a git worktree, whose files the harness does not check
+    # the runner of a git worktree, whose files the harness does not check; the ledger and the run's folder are the lab's
+    ({"after": lambda lab: setattr(ev, "ROOT", shutil.copytree(lab, lab.parent / "worktree"))}, "main checkout"),
     ({"config": ELSEWHERE}, OWN),
     ({"frozen": (), "after": lambda lab: h(lab, "freeze", "add", "arm:llm-B", "--actor", "lead", "--paths", OWN, "prompts/llm.md", *CODE)}, OWN),
     ({"filed": {"arm": "llm-B"}}, "arm llm-B, not llm-A"),
@@ -525,6 +527,12 @@ def test_an_official_run_is_refused_before_any_call(official, capfd, case, says)
     assert official.double.bodies == [] and not list(official.rd.iterdir())
 
 
+def moved(path, to):
+    """path moves, and a link to its new place stays behind."""
+    to.parent.mkdir(parents=True, exist_ok=True)
+    path.symlink_to(path.rename(to))
+
+
 DIFFER = {"kind": ({"filed": {"kind": "tune"}}, "kind tune, not official"),
           "worlds": ({"env": {"WORLDS": "test"}}, "worlds dev, not test"),
           "worlds, in a dev run": ({"filed": {"kind": "dev", "worlds": "train"}, "env": {"RUN_KIND": "dev"}}, "worlds train, not dev"),
@@ -545,7 +553,17 @@ DIFFER = {"kind": ({"filed": {"kind": "tune"}}, "kind tune, not official"),
           "in another run's, under this run's id": ({"rd": "lab/results/R-a/R-t"}, "run_id None, not R-t"),
           "in another run's, in a folder called results": ({"rd": "lab/results/R-a/results/R-t"}, "run_id None, not R-t"),
           "in the run's, by the name RESULTS": ({"rd": "lab/RESULTS/R-t/x"}, "run_id None, not R-t"),  # the same folder on macOS
-          "results itself": ({"rd": "lab/results"}, "run_id None, not R-t")}
+          "results itself": ({"rd": "lab/results"}, "run_id None, not R-t"),
+          # T4.2c: the run's own folder is in the results folder of the lab whose ledger is read, wherever links lead
+          "in a results folder that is not the lab's": ({"rd": "elsewhere/results/R-t"}, "run_id None, not R-t"),
+          "in the run's folder, by a link from outside": ({"rd": "own", "after": lambda lab: moved(lab.parent / "own", lab / "RESULTS/R-t/x")},
+                                                          "run_id None, not R-t"),  # only the place it leads to shows the name
+          "in the run's folder, itself a link to a place outside": ({"after": lambda lab: moved(lab / "results/R-t", lab.parent / "far/R-t")},
+                                                                    "run_id None, not R-t"),
+          "arm, where results is a link": ({"filed": {"arm": "basestock"}, "after": lambda lab: moved(lab / "results", lab.parent / "store")},
+                                           "arm basestock, not "),
+          "in the run's folder, by the place results links to": ({"rd": "store/R-t/x", "after": lambda lab: (lab / "results").symlink_to(lab.parent / "store")},
+                                                                 "run_id None, not R-t")}
 
 
 @pytest.mark.parametrize("arm", ["llm-A", "naive"])
@@ -582,8 +600,8 @@ def test_no_command_opens_the_test_seal_for_a_run_filed_otherwise_under_the_real
 
 def test_a_sealed_world_is_played_only_in_a_live_official_run_that_declares_it(lab, tmp_path):
     """test-engineer's probes 5, 6 and 8 on T4.2b r1, with the real ./h: the episode's process started by hand, inside a
-    tuning run or from a plain shell, and the runner in the folder of an official run that has ended."""
-    (tmp_path / "w.json").write_text(json.dumps(K.make_world(n=3, t=21, family="test", world_id="test-kit")))
+    tuning run or from a plain shell, and the runner in the folder of an official run that has ended. A live run's ID opens
+    nothing for another arm or campaign than its own (T4.2b r2)."""
     (lab / "docs/protocol.md").write_text("protocol")
     for args in (["init"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-m", "lab"]):
         subprocess.run(["git", *args], cwd=lab, capture_output=True, check=True)
@@ -598,15 +616,22 @@ def test_a_sealed_world_is_played_only_in_a_live_official_run_that_declares_it(l
                 "--campaign", "c", "--", *cmd, ok=ok).split()[0]
         return lab / "results" / rid
 
-    [e] = jsonl(run("official", "test", *play, ok=True) / "episodes.jsonl")
-    assert (e["world_family"], e["declared_worlds"], e["days_run"]) == ("test", "test", 21)
+    for family, shift in (("shift", {"factor": "s_c", "value": 3 / 7}), ("test", None)):
+        (tmp_path / "w.json").write_text(json.dumps(K.make_world(n=3, t=21, family=family, world_id=f"{family}-kit", shift=shift)))
+        [e] = jsonl(run("official", family, *play, ok=True) / "episodes.jsonl")
+        assert (e["world_family"], e["declared_worlds"], e["days_run"]) == (family, family, 21)
     log = (run("tune", "dev", "env", *(f"{k}={v}" for k, v in sealed.items()), *play, "--episode", ok=False) / "stdout.log").read_text()
     assert "the ledger has kind tune, not official; the ledger has worlds dev, not test" in log
 
     ended = run("official", "test", "false", ok=False)
+    append(lab, "run_start", run_id="R-live", arm="naive", kind="official", mock=False, worlds="test", campaign="c")
     shell = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_") or k in ("HARNESS_HOME", "HARNESS_KEY_FILE")} | sealed
     for args, env, says in ((["--episode"], {}, "kind None, not official"), (["--episode"], {"HARNESS_WORLDS": "shift"}, "worlds None, not shift"),
                             (["--episode"], {"HARNESS_RUN_ID": ended.name}, "the ledger has ended 20"),
+                            (["--episode", "--arm", "heuristic"], {"HARNESS_RUN_ID": "R-live"}, "refused: the ledger has arm naive, not heuristic\n"),
+                            (["--episode", "--campaign", "d"], {"HARNESS_RUN_ID": "R-live"}, "refused: the ledger has campaign c, not d\n"),
+                            (["--episode", "--arm", "heuristic"], {"HARNESS_RUN_ID": "R-live", "HARNESS_MOCK": "1"},  # where no arm is compared
+                             "refused: the ledger has mock False, not True\n"),
                             ([], {"HARNESS_RUN_ID": ended.name, "HARNESS_RUN_DIR": str(ended)}, "the ledger has ended 20")):
         out = subprocess.run([*play, *args], cwd=lab, env=shell | env, capture_output=True, text=True, check=False)
         assert (out.returncode, out.stdout) == (2, "") and says in out.stderr
