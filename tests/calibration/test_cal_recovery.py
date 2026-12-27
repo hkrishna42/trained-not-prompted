@@ -37,6 +37,27 @@ def test_true_effects_are_found_by_column_name():
     assert recovery.Truth(old).effect("F", "run-up x") == 0.4
 
 
+def test_true_effects_of_columns_that_only_a_wrong_specification_has():
+    """A harmonic or a run-up that the true model leaves out has effect 0. An event of the other coding has no true
+    value: its days mix several true effects."""
+    note = copy.deepcopy(NOTE)
+    note["truth"]["effects"]["F"]["season"] = [0.3, -0.25, 0.7, 0.7]  # the generator uses the first 2 K_s of them
+    assert recovery.Truth(note).effect("F", "sin 2") == recovery.Truth(note).effect("F", "cos 2") == 0
+    assert recovery.Truth(note).effect("F", "event other") is None and recovery.Truth(note).effect("F", "run-up other") is None
+    note["set"]["spec"]["leads"] = 0
+    assert recovery.Truth(note).effect("F", "run-up x") == 0 and recovery.Truth(note).effect("F", "event x") == 0.4
+
+
+def test_the_level_in_a_window_is_judged_as_expected_demand():
+    """Level plus ln(1 - zero share): the quantity whose standard error the parameter file gives (event 2877)."""
+    truth = recovery.Truth(NOTE)
+    true = truth.level("a", "s", day=11 + 89, cents=450) + math.log(0.8)
+    e = {"F": {"item_stores": [], "effects": {}, "reference": [0.0, 1.0],
+               "window_levels": [{"item": "a", "store": "s", "level": [9.0], "log_expected_demand": [true + 0.3], "se": [0.1]}]}}
+    got = recovery.of_fit(e, truth, [{"first_day": 11}], {("a", "s"): [450]})["window_level"]
+    assert got["n"] == 1 and got["mean_error"] == pytest.approx(0.3) and got["rms_z"] == pytest.approx(3.0)
+
+
 @pytest.mark.parametrize("name,value,limit,holds", [
     ("coverage95_min", 0.90, 0.90, True), ("coverage95_min", 0.89, 0.90, False),
     ("median_abs_error_max", 0.10, 0.10, True), ("median_abs_error_max", 0.11, 0.10, False),
@@ -51,8 +72,17 @@ def test_a_check_holds_inside_its_limit(name, value, limit, holds):
 
 
 def test_a_limit_on_something_that_was_not_measured_stops_the_run():
-    with pytest.raises(KeyError):
-        recovery.judge({"keep": {"level": {}}}, {"keep": {"level": {"median_abs_error_max": 0.1}}})
+    for values in ({"keep": {"level": {}}}, {"keep": {}}):
+        with pytest.raises(KeyError):
+            recovery.judge(values, {"keep": {"level": {"median_abs_error_max": 0.1}}})
+
+
+def test_under_a_wrong_specification_a_limit_on_something_not_measured_does_not_hold():
+    limits = {"keep": {"run_ups": {"max_abs_z": 4.0, "rms_z": [0.7, 1.2]}, "level": {"median_abs_error_max": 0.1}}}
+    assert recovery.judge({"keep": {"level": {"median_abs_error": 0.05}}}, limits, wrong=True) == [
+        {"check": "keep.run_ups.max_abs_z", "value": None, "limit": 4.0, "holds": False},
+        {"check": "keep.run_ups.rms_z", "value": None, "limit": [0.7, 1.2], "holds": False},
+        {"check": "keep.level.median_abs_error_max", "value": 0.05, "limit": 0.1, "holds": True}]
 
 
 # ---------------------------------------------------------------- on a run's files
@@ -78,6 +108,11 @@ def changed(done, tmp_path, name, change):
     return recovery.errors(done.folder, out)
 
 
+def add_to_windows(e, x):
+    for row in e["window_levels"]:
+        row["log_expected_demand"] = [v + x for v in row["log_expected_demand"]]
+
+
 @pytest.mark.parametrize("kind,name", [("keep", "keeps_suspect_days"), ("primary", "primary")])
 @pytest.mark.parametrize("group", ["elasticity", "level", "window_level", "trend", "log_dispersion", "effects", "reference"])
 def test_each_group_reads_its_own_estimates(done, measured, tmp_path, kind, name, group):
@@ -86,10 +121,11 @@ def test_each_group_reads_its_own_estimates(done, measured, tmp_path, kind, name
         for e in estimates[name].values():
             pairs = {"elasticity": e["elasticity"].values(), "effects": e["effects"].values(), "reference": [e["reference"]],
                      "level": [x["level"] for x in e["item_stores"]], "trend": [x["trend"] for x in e["item_stores"]],
-                     "log_dispersion": [x["log_k"] for x in e["item_stores"]], "window_level": [v for x in e["window_levels"] for v in x["levels"]]}
+                     "log_dispersion": [x["log_k"] for x in e["item_stores"]], "window_level": []}
             for pair in pairs[group]:
                 pair[0] += 0.5
-    after = changed(done, tmp_path, "estimates.json", add)
+            add_to_windows(e, 0.5 * (group == "window_level"))
+    after = changed(done, tmp_path, "blobs/estimates.json", add)
     for k in ("keep", "primary"):
         for g, e in after[k].items():
             moved = k == kind and (g == group or (g == "run_ups" and group == "effects"))
@@ -102,9 +138,8 @@ def test_the_test_stores_are_judged_from_their_own_file(done, measured, tmp_path
             e["reference"][0] += 0.25
             for x in e["item_stores"]:
                 x["level"][0] += 1.0
-            for pair in (v for x in e["window_levels"] for v in x["levels"]):
-                pair[0] += 0.5
-    after = changed(done, tmp_path, "test_store_parameters.json", add)
+            add_to_windows(e, 0.5)
+    after = changed(done, tmp_path, "blobs/test_store_parameters.json", add)
     moved = {g: after["test_stores"][g]["mean_error"] - e["mean_error"] for g, e in measured["test_stores"].items()}
     assert "elasticity" not in moved  # it is given there, not estimated (E7)
     assert moved == {g: pytest.approx({"level": 1.0, "window_level": 0.5, "reference": 0.25}.get(g, 0.0), abs=1e-9) for g in moved}
@@ -115,7 +150,7 @@ def test_departments_sources_and_the_holdout(done, measured, tmp_path):
     def worse(estimates):
         e = next(iter(estimates["keeps_suspect_days"].values()))
         e["department"], e["omega"] = [40.0, 1.0], 9.0
-    after = changed(done, tmp_path, "estimates.json", worse)
+    after = changed(done, tmp_path, "blobs/estimates.json", worse)
     dept = next(iter(done.estimates["primary"]))
     truth = json.loads((done.folder / "SIMULATED.json").read_text())["truth"]
     assert after["department_elasticity_max_abs_z"] == pytest.approx(40.0 - truth["elasticity_mean"][dept])
@@ -128,7 +163,7 @@ def test_the_days_set_aside_are_the_odd_weeks_and_no_others(done, measured, tmp_
     assert measured["days_set_aside_are_the_odd_weeks"] is True
     def one_less(estimates):
         next(iter(estimates["keeps_suspect_days"].values()))["days"] -= 1
-    assert changed(done, tmp_path, "estimates.json", one_less)["days_set_aside_are_the_odd_weeks"] is False
+    assert changed(done, tmp_path, "blobs/estimates.json", one_less)["days_set_aside_are_the_odd_weeks"] is False
 
 
 def test_the_specification_is_named_when_it_is_not_the_true_one(done, measured, tmp_path):
@@ -147,10 +182,10 @@ def git(folder, *args):
 @pytest.fixture
 def ready(done, tmp_path, monkeypatch):
     """The program with a configuration of its own, committed in a repository of its own, and the fit's files at hand.
-    The set is a copy whose note fits the sales file as runkit.hide left it."""
+    The set is a copy whose note fits the files as runkit.hide left them."""
     folder = shutil.copytree(done.folder, tmp_path / "files")
     note = json.loads((folder / "SIMULATED.json").read_text())
-    note["files"]["sales_train_evaluation.csv"] = recovery.fit.sha256(folder / "sales_train_evaluation.csv")
+    note["files"] = {name: recovery.fit.sha256(folder / name) for name in note["files"]}
     (folder / "SIMULATED.json").write_text(json.dumps(note))
     config = tmp_path / "repository" / "sets.json"
     config.parent.mkdir()
@@ -172,7 +207,35 @@ def test_the_record_holds_the_seed_the_true_values_and_every_check(ready):
     assert json.loads((run / "true_values.json").read_text()) == note
     assert r["seed"] == note["set"]["seed"] and r["data_origin"] == "simulated" and r["set"] == note["name"]
     assert [c["holds"] for c in r["checks"]] == [False, True] and r["metrics"] == {"checks": 2, "failed": 1}
-    assert len(r["tolerances_commit"]) == 40 and (run / "fit" / "parameters.json").is_file()
+    assert len(r["tolerances_commit"]) == 40 and (run / "fit" / "blobs" / "parameters.json").is_file()
+
+
+def test_a_wrong_specification_is_a_finding_too(ready, done, monkeypatch):
+    """The fit names its events by the other coding and has no run-ups: those groups cannot be compared, their checks
+    do not hold, and the record is written all the same."""
+    folder, config, run = ready
+    content = json.loads(config.read_text())
+    next(iter(content["tolerances"].values())).update(
+        selected_specification="the true one", keep={"effects": {"max_abs_z": 99}, "run_ups": {"max_abs_z": 99}, "trend": {"max_abs_z": 99}})
+    config.write_text(json.dumps(content))
+    git(config.parent, "commit", "-am", "more limits")
+    def other_coding(folder, params, out, simulated, jobs):
+        shutil.copytree(done.out, out)
+        for name in ("result", "blobs/estimates"):
+            x = json.loads((out / f"{name}.json").read_text())
+            if name == "result":
+                x["selected"]["spec"] = {"zero_inflated": False, "harmonics": 1, "events": "event_name", "leads": 0}
+            else:
+                for e in x["keeps_suspect_days"].values():
+                    e["effects"] = {k.replace("event ", "event other "): v for k, v in e["effects"].items() if not k.startswith("run-up")}
+            (out / f"{name}.json").write_text(json.dumps(x))
+    monkeypatch.setattr(recovery.fit, "run", other_coding)
+    recovery.main([str(folder)])
+    r = json.loads((run / "result.json").read_text())
+    checks = {c["check"]: (c["value"], c["holds"]) for c in r["checks"]}
+    assert checks["selected_specification"] == ("nb K1 event_name E0", False)
+    assert checks["keep.effects.max_abs_z"] == checks["keep.run_ups.max_abs_z"] == (None, False) and checks["keep.trend.max_abs_z"][1]
+    assert r["metrics"] == {"checks": 6, "failed": 4}  # with the level's limit of -1
 
 
 def test_tolerances_that_are_not_committed_are_refused(ready):

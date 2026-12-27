@@ -8,12 +8,16 @@ has uncommitted changes, so no tolerance can be younger than the run. The output
 - result.json: the seed, the errors, and each check with its value, its limit and whether it holds;
 - true_values.json: the set's note, with the seed and every true value;
 - fit/: what fit.py wrote.
-A check that does not hold is a finding, not a fault of the program: the exit status is 0 and result.json says so.
+A check that does not hold is a finding, not a fault of the program: the exit status is 0 and result.json says so. When
+the fit selects another specification than the true one, a limit on something that then has no true value or no
+estimate (an event effect of the other coding, say) does not hold either, and its value is null.
 
 What each error is, beside the notes in the tolerances' file:
 - "keep" is the fit that keeps suspect days, "primary" the one that drops them, "test_stores" the test stores' fit.
-- level is the log level on the fit's reference day at that day's reference price; window_level the one at the middle
-  of each window at the world's list price. zero_share's error is on the scale of a share, log_dispersion's on ln k's.
+- level is the log level on the fit's reference day at that day's reference price. window_level is the log of expected
+  demand at the middle of each window at the world's list price: with zero inflation the level plus ln(1 - zero share),
+  since that is what the parameter file's standard error belongs to.
+- zero_share's error is on the scale of a share, log_dispersion's on ln k's.
 - elasticity also has median_abs_log_ratio, the median of |ln(estimate / truth)|.
 """
 from __future__ import annotations
@@ -50,12 +54,14 @@ class Truth:
         rho = self.values["effects"][sku["dept"]].get("reference", 0.0)
         return x["level"] + x["trend"] * (day - 1) / 365.25 + rho * math.log(cents / sku["list_cents"])
 
-    def effect(self, dept: str, column: str) -> float:
-        e, (kind, _, name) = self.values["effects"][dept], column.partition(" ")
+    def effect(self, dept: str, column: str) -> float | None:
+        """0 for a harmonic or a run-up that the true model leaves out; None for an event of the other coding."""
+        e, spec, (kind, _, name) = self.values["effects"][dept], self.set["spec"], column.partition(" ")
         if kind in ("sin", "cos"):
-            return e["season"][2 * int(name) - 2 + (kind == "cos")]
-        return {"weekday": lambda: e["weekday"][int(name)], "snap": lambda: e["snap"], "event": lambda: e["events"][name],
-                "run-up": lambda: e.get("run_ups", e["events"])[name]}[kind]()
+            return e["season"][2 * int(name) - 2 + (kind == "cos")] if int(name) <= spec["harmonics"] else 0.0
+        if kind == "run-up":
+            return e.get("run_ups", e["events"]).get(name) if spec["leads"] else 0.0
+        return {"weekday": lambda: e["weekday"][int(name)], "snap": lambda: e["snap"], "event": lambda: e["events"].get(name)}[kind]()
 
 
 def compared(estimates, truth) -> dict:
@@ -80,14 +86,15 @@ def of_fit(estimates: dict, truth: Truth, windows, list_cents: dict) -> dict:
                 share, se = expit(x["logit_pi"][0]), x["logit_pi"][1]
                 pairs["zero_share"].append(((share, se * share * (1 - share)), own["zero_share"]))
         for x in e["window_levels"]:
-            for pair, w, cents in zip(x["levels"], windows, list_cents[x["item"], x["store"]], strict=True):
-                pairs["window_level"].append((pair, truth.level(x["item"], x["store"], w["first_day"] + fit.MIDDLE, cents)))
+            share = truth.item_stores[x["item"], x["store"]]["zero_share"]
+            for demand, se, w, cents in zip(x["log_expected_demand"], x["se"], windows, list_cents[x["item"], x["store"]], strict=True):
+                pairs["window_level"].append(((demand, se), truth.level(x["item"], x["store"], w["first_day"] + fit.MIDDLE, cents) + math.log(1 - share)))
         pairs["effects"] += [(pair, truth.effect(dept, c)) for c, pair in e["effects"].items()]
         pairs["run_ups"] += [(pair, truth.effect(dept, c)) for c, pair in e["effects"].items() if c.startswith("run-up ")]
         if "reference" in truth.values["effects"][dept]:
             pairs["reference"].append((e["reference"], truth.values["effects"][dept]["reference"]))
         pairs["elasticity"] += [(pair, truth.items[i]["elasticity"]) for i, pair in e.get("elasticity", {}).items()]
-    out = {g: compared(*zip(*v, strict=True)) for g, v in pairs.items() if v}
+    out = {g: compared(*zip(*v, strict=True)) for g, v in pairs.items() if v and all(true is not None for _, true in v)}
     if pairs["elasticity"]:
         ratio = [rules.log_ratio_to(pair[0], beta) for pair, beta in pairs["elasticity"]]
         out["elasticity"]["median_abs_log_ratio"] = float(np.median(np.abs(ratio)))
@@ -98,7 +105,7 @@ def errors(folder, out) -> dict:
     """Every error of the fit whose files lie in `out`, made on the simulated set in `folder`."""
     read = lambda name: json.loads((Path(out) / f"{name}.json").read_text())
     note = json.loads((Path(folder) / m5.NOTE).read_text())
-    truth, result, estimates, table, tests = Truth(note), read("result"), read("estimates"), read("parameters"), read("test_store_parameters")
+    truth, result, estimates, table, tests = Truth(note), read("result"), *(read(f"blobs/{name}") for name in ("estimates", "parameters", "test_store_parameters"))
     fitted, prices = table["fitted"], lambda t: {(x["item"], x["store"]): x["list_price_cents"] for x in t["item_stores"]}
     e = {name: of_fit(estimates[kind], truth, fitted["windows"], prices(fitted)) for name, kind in FITS.items()}
     e["test_stores"] = of_fit(tests["report"]["estimates"], truth, tests["windows"], prices(tests))
@@ -119,9 +126,10 @@ def of_days(folder, truth: Truth, result: dict, estimates: dict) -> dict:
     items, stores = [i for e in estimates["primary"].values() for i in e["elasticity"]], result["stores"]["train_dev"]
     last, out = m5.windows(files.T)["last_dev_day"], {}
     at = {(i, s): (a, b) for a, i in enumerate(items) for b, s in enumerate(stores)}
-    week = files.week_of_day[:last]
-    cents = files.prices(items, stores)[:, :, :week[-1] + 1]
-    y, listed = files.sales(items, stores, last, "recovery check"), cents[:, :, week] > 0
+    week = files.calendar.week[:last]
+    y, cents = (read(items, stores, 1, last, "recovery check") for read in (files.sales, files.prices))
+    cents = cents[:, :, :week[-1] + 1]
+    listed = cents[:, :, week] > 0
     odd = np.zeros(cents.shape, dtype=bool)
     for x in truth.values.get("odd_weeks", []):
         if (x["item"], x["store"]) in at:
@@ -142,16 +150,20 @@ def of_days(folder, truth: Truth, result: dict, estimates: dict) -> dict:
     return out
 
 
-def judge(values: dict, tolerances: dict, path: str = "") -> list[dict]:
+def judge(values: dict, tolerances: dict, wrong: bool = False, path: str = "") -> list[dict]:
     """Each tolerance against the value it limits: "x_min" and "x_max" limit x from one side, a pair is a range, any
-    other number is an upper limit, and a word or a truth value has to be met."""
+    other number is an upper limit, and a word or a truth value has to be met. A value that is missing stops the run,
+    unless the specification is the wrong one."""
     checks = []
     for name, limit in tolerances.items():
-        value = values[name.removesuffix("_min").removesuffix("_max")]
+        key = name.removesuffix("_min").removesuffix("_max")
+        value = values.get(key) if wrong else values[key]
         if isinstance(limit, dict):
-            checks += judge(value, limit, f"{path}{name}.")
+            checks += judge(value or {}, limit, wrong, f"{path}{name}.")
             continue
-        if isinstance(limit, list):
+        if value is None:
+            holds = False
+        elif isinstance(limit, list):
             holds = limit[0] <= value <= limit[1]
         elif isinstance(limit, (bool, str)):
             holds = value == limit
@@ -186,7 +198,7 @@ def main(argv) -> None:
     out = Path(out)
     fit.run(a.folder, fit.OPERATING, out / "fit", simulated=True, jobs=a.jobs)
     values = errors(a.folder, out / "fit")
-    checks = judge(values, config["tolerances"][name])
+    checks = judge(values, config["tolerances"][name], wrong=values["selected_specification"] != "the true one")
     result = {"metrics": {"checks": len(checks), "failed": sum(not c["holds"] for c in checks)}, "data_origin": "simulated", "set": name, "seed": note["set"]["seed"],
               "tolerances_commit": commit, "code": fit.code_version(), "checks": checks, "errors": values}
     for file, content in (("result", result), ("true_values", note)):

@@ -29,7 +29,7 @@ def changing(tmp_path_factory):
 def test_files_read_as_simulated_and_are_refused_as_m5s(small):
     out, _ = small
     d = m5.Files(out, simulated=True)
-    assert d.T == 980 and len(d.dates) == 1008 and len(d.series) == 15 * 5
+    assert d.T == 980 and len(d.calendar.dates) == 1008 and len(d.series) == 15 * 5
     assert {s[1:3] for s in d.series} == {("FOODS_1", "FOODS"), ("FOODS_2", "FOODS"), ("OTHER_1", "OTHER")}
     with pytest.raises(ValueError, match="simulated"):
         m5.Files(out, simulated=False)
@@ -63,8 +63,8 @@ def test_unlisted_days_have_no_price_and_no_sales(small):
     out, note = small
     d = m5.Files(out, simulated=True)
     items, stores = sorted({s[0] for s in d.series}), sorted(d.states)
-    sales, cents = d.sales(items, stores, d.T, "test"), d.prices(items, stores)
-    listed = cents[:, :, d.week_of_day[:d.T]] > 0
+    sales, cents = (read(items, stores, 1, d.T, "test") for read in (d.sales, d.prices))
+    listed = cents[:, :, d.calendar.week[:d.T]] > 0
     assert sales[~listed].sum() == 0 and 0 < (~listed).sum() < listed.sum()
     first_week = [int(np.flatnonzero(cents[i, 0])[0]) for i in range(len(items))]
     assert sum(w > 11 for w in first_week) == note["set"]["late_items"]  # the others are listed by day 84
@@ -91,7 +91,7 @@ def test_counts_have_the_models_mean_at_the_true_values(which, request):
     out, note = request.getfixturevalue(which)
     d, t = m5.Files(out, simulated=True), note["truth"]
     items, stores = [x["item"] for x in t["items"]], sorted(d.states)
-    sales, cents = d.sales(items, stores, d.T, "test"), d.prices(items, stores)
+    sales, cents = (read(items, stores, 1, d.T, "test") for read in (d.sales, d.prices))
     odd = {(o["item"], o["store"], w) for o in t.get("odd_weeks", []) for w in o["weeks"]}
     leads = note["set"]["spec"]["leads"]
     total = {}
@@ -102,13 +102,13 @@ def test_counts_have_the_models_mean_at_the_true_values(which, request):
         out_days = {q for o in t["stockouts"] if (o["item"], o["store"]) == (r["item"], r["store"])
                     for q in range(o["first_day"], o["first_day"] + o["days"])}
         for day in range(1, d.T + 1):
-            week = d.week_of_day[day - 1]
+            week = d.calendar.week[day - 1]
             price = cents[i, s, week]
             if not price or day in out_days:
                 continue
-            date = d.dates[day - 1]
-            today, soon = {ty for _, ty in d.events[day - 1]}, {ty for q in range(day, day + leads) for _, ty in d.events[q]}
-            snap = d.snap[d.states[r["store"]]][day - 1]
+            date = d.calendar.dates[day - 1]
+            today, soon = {ty for _, ty in d.calendar.events[day - 1]}, {ty for q in range(day, day + leads) for _, ty in d.calendar.events[q]}
+            snap = d.calendar.snap[d.states[r["store"]]][day - 1]
             angle = 2 * np.pi * date.timetuple().tm_yday / 365.25
             log_mean = (r["level"] + r["trend"] * (day - 1) / 365.25 + eff["weekday"][date.weekday()] + eff["snap"] * snap
                         + eff["season"][0] * np.sin(angle) + eff["season"][1] * np.cos(angle) + sum(eff["events"][e] for e in today)
@@ -140,7 +140,7 @@ def test_run_ups_have_a_sign_of_their_own(changing):
 def test_list_prices_change_for_good_and_become_the_reference(changing):
     out, note = changing
     d = m5.Files(out, simulated=True)
-    c = d.prices([x["item"] for x in note["truth"]["items"]], sorted(d.states))
+    c = d.prices([x["item"] for x in note["truth"]["items"]], sorted(d.states), 1, len(d.calendar.dates), "test")
     ref = rules.reference_price(c)
     assert ref[:, 0].tolist() == [reference(x) for x in c[:, 0].tolist()]  # two ways to compute P12
     lasting, other = rules.off_reference(c, ref)
@@ -158,7 +158,7 @@ def test_odd_weeks_lie_outside_the_span_a_fit_may_use(changing):
     out, note = changing
     d = m5.Files(out, simulated=True)
     items, stores = [x["item"] for x in note["truth"]["items"]], sorted(d.states)
-    c = d.prices(items, stores)
+    c = d.prices(items, stores, 1, len(d.calendar.dates), "test")
     outside = (c > 0) & ~rules.chargeable(c, rules.reference_price(c))
     got = {(items[i], stores[s], int(w)) for i, s, w in np.argwhere(outside)}
     assert got == {(o["item"], o["store"], w) for o in note["truth"]["odd_weeks"] for w in o["weeks"]} and len(got) > 20
@@ -170,7 +170,7 @@ def test_price_rows_can_be_set_exactly(tmp_path):
     assert len((tmp_path / "x" / "sell_prices.csv").read_text().splitlines()) == 8001
     d = m5.Files(tmp_path / "x", simulated=True)
     items = sorted({x[0] for x in d.series})
-    whole = (d.prices(items, sorted(d.states)) > 0).all(axis=(1, 2))
+    whole = d.listed(items, sorted(d.states), 1, len(d.calendar.dates), "test").all(axis=(1, 2))
     assert whole.sum() >= 7  # half of the items are listed everywhere from the first week, so the item rule has some to pick
 
 

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import calkit
 import numpy as np
+import pytest
 
 from analysis.calibration import fit, m5, model, rules, simulate
 from storegym import assign, params
@@ -13,21 +14,37 @@ from storegym.world import GRID
 
 OPERATING = Path(__file__).resolve().parents[2] / "configs" / "params" / "operating_t25.json"
 T, LAST_DEV = 980, 592  # protocol 3.3 at T = 980, by hand
+EXTRA = {"purpose": "an extra read", "table": "sales", "items": 1, "rows": 1, "first_day": 2, "last_day": 3}
 
 
-def hide(folder, split):
-    """Put '?' where the run may not look: every day of the reserve store, and every day after the last dev day in
-    the train-and-dev stores. Code that parsed one of them would stop (protocol 3.5, L1, L2, L4)."""
-    path = folder / "sales_train_evaluation.csv"
-    lines = path.read_text().splitlines()
-    for i, line in enumerate(lines[1:], 1):
-        cells = line.split(",")
-        if cells[4] == split["reserve"]:
-            cells[6:] = ["?"] * len(cells[6:])
-        elif cells[4] in split["train_dev"]:
-            cells[6 + LAST_DEV:] = ["?"] * len(cells[6 + LAST_DEV:])
-        lines[i] = ",".join(cells)
-    path.write_text("\n".join(lines) + "\n")
+def hide(folder, split, calendar):
+    """Put '?' where the run may not look: every sales value and price of the reserve store, and in the train-and-dev
+    stores the sales after the last dev day and the prices of the weeks after its week. Code that parsed one of them
+    would stop (protocol 3.5, L1, L2, L4)."""
+    late = set(calendar.weeks[calendar.week[LAST_DEV - 1] + 1:])
+    for name, store_at in (("sales_train_evaluation.csv", 4), ("sell_prices.csv", 0)):
+        lines = (folder / name).read_text().splitlines()
+        for i, line in enumerate(lines[1:], 1):
+            cells = line.split(",")
+            store, sales = cells[store_at], store_at == 4
+            if store == split["reserve"]:
+                first = 6 if sales else 3
+            elif store in split["train_dev"]:
+                first = 6 + LAST_DEV if sales else 3 if cells[2] in late else 4
+            else:
+                continue
+            cells[first:] = ["?"] * len(cells[first:])
+            lines[i] = ",".join(cells)
+        (folder / name).write_text("\n".join(lines) + "\n")
+
+
+def run_fit(folder, out, jobs):
+    """T2.4's program, made to read one thing more than it needs (EXTRA), so that a list of the reads that were made can
+    be told from a list of those that were planned."""
+    choose = fit.choose
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(fit, "choose", lambda files, split, win: (files.sales([files.series[0][0]], split["train_dev"][:1], 2, 3, "an extra read"), choose(files, split, win))[1])
+        fit.run(folder, OPERATING, out, simulated=True, jobs=jobs)
 
 
 class Done:
@@ -39,25 +56,27 @@ class Done:
         self.folder, self.out = base / "files", base / "out"
         self.files = m5.Files(self.folder, simulated=True)
         self.split = m5.split_stores(self.files.states)
-        hide(self.folder, self.split)
-        fit.run(self.folder, OPERATING, self.out, simulated=True, jobs=1)
+        hide(self.folder, self.split, self.files.calendar)
+        run_fit(self.folder, self.out, jobs=1)
         read = lambda name: json.loads((self.out / name).read_text())
-        self.result, self.parameters, self.estimates = read("result.json"), read("parameters.json"), read("estimates.json")
-        self.test_stores, self.fitted = read("test_store_parameters.json"), self.parameters["fitted"]
+        self.result, self.parameters, self.estimates = read("result.json"), read("blobs/parameters.json"), read("blobs/estimates.json")
+        self.test_stores, self.sku_report, self.fitted = read("blobs/test_store_parameters.json"), read("blobs/skus.json"), self.parameters["fitted"]
         self.skus = self.fitted["skus"]
         self.items = [x["item"] for x in self.skus]
         self.dept = np.array([x["dept"] for x in self.skus])
-        self.week = self.files.week_of_day
+        self.week = self.files.calendar.week
 
-    def prices(self, stores):
-        """(price, reference price) in cents by item, store and day, on days 1 to T."""
-        cents = self.files.prices(self.items, stores)
-        return tuple(a[:, :, self.week[:T]] for a in (cents, rules.reference_price(cents)))
+    def prices(self, kind):
+        """(price, reference price) in cents by item, store and day: of the train_dev stores to the last dev day, of
+        the test stores to day T."""
+        last = {"train_dev": LAST_DEV, "test": T}[kind]
+        cents = self.files.prices(self.items, self.split[kind], 1, last, "the tests")
+        return tuple(a[:, :, self.week[:last]] for a in (cents, rules.reference_price(cents)))
 
 
 def world_log_mean(done, table, row, w, days):
     """The docstring's formula: a world's log mean at list price on the given days of the data (counted from 1)."""
-    f, spec = done.files, model.Spec(**table["specification"])
+    f, spec = done.files.calendar, model.Spec(**table["specification"])
     e = next(g["effects"] for g in table["departments"] if g["dept"] == next(x["dept"] for x in done.skus if x["item"] == row["item"]))
     names, x = model.shared_columns(f.dates, f.events, f.snap[row["state"]], spec)
     out = []
@@ -73,7 +92,7 @@ def world_log_mean(done, table, row, w, days):
 def world(done, store, w, r=None):
     """The nominal world of a train-and-dev store and window w, as the docstring of fit.py says to build it. r is the
     draw of each SKU's elasticity ratio (1 without it); levels are at their estimates."""
-    f, table, rows = done.files, done.fitted, params.load(done.out / "parameters.json")
+    f, table, rows = done.files.calendar, done.fitted, params.load(done.out / "blobs" / "parameters.json")
     window, n = table["windows"][w], len(done.items)
     first, r = window["first_day"], np.ones(n) if r is None else np.asarray(r)
     mine = [next(x for x in table["item_stores"] if (x["item"], x["store"]) == (i, store)) for i in done.items]

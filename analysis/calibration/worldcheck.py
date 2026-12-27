@@ -6,8 +6,9 @@ It runs with T2.4's frozen code once T2.6 has written the worlds (D-0304, E10), 
 The worlds go through storegym's loader, which refuses sealed ones. The check stops unless they are the nominal train
 and dev worlds of the fit's parameter file, one for each train-and-dev store and window. $HARNESS_RUN_DIR/result.json:
 - from the fit: the classification band and the holdout criterion, each with the decisions that fixed it; the selected
-  specification; the signed beta_tilde by shelf-life class; the source counts under every specification and fit; s,
-  the loadings, how many of them were floored at 0, and the truncated masses of the SKUs that are drawn;
+  specification; the quantiles of the signed beta_tilde by shelf-life class, and how many have the wrong sign; the
+  source counts under every specification and fit; s, the loadings, how many of them were floored at 0, and the
+  truncated masses of the SKUs that are drawn; and the mean pairwise correlation of the level estimates;
 - from the worlds: by department, the standard deviation over the train worlds of the mean ln r of its drawn SKUs,
   beside s_d; by source, the corners and the static gain over list. A corner is a SKU-world whose best allowed grid
   price, with stock not limiting, is the lowest or the highest allowed and is not list.
@@ -25,19 +26,13 @@ from pathlib import Path
 import numpy as np
 
 from analysis.calibration import fit, rules
+from analysis.calibration.fit import summary
 from storegym.assign import CLASSES
 from storegym.env import static_profit
 from storegym.world import LIST, SOURCES, World, load_world
 
 CORNER_LIMIT = 0.10
 DRAWN = ("data", "weak")
-
-
-def summary(values) -> dict:
-    v = np.asarray(values, dtype=float)
-    if not len(v):
-        return {"n": 0}
-    return {"n": len(v), "mean": v.mean(), **dict(zip(("min", "q25", "median", "q75", "max"), np.quantile(v, [0, 0.25, 0.5, 0.75, 1]), strict=True))}
 
 
 def static_optimum(w: World) -> tuple[np.ndarray, np.ndarray]:
@@ -65,7 +60,7 @@ def read_worlds(paths, fitted: dict) -> dict[Path, World]:
 
 
 def check(fit_folder, paths) -> dict:
-    result, table = (json.loads((Path(fit_folder) / f"{name}.json").read_text()) for name in ("result", "parameters"))
+    result, table = (json.loads((Path(fit_folder) / f"{name}.json").read_text()) for name in ("result", "blobs/parameters"))
     fitted = table["fitted"]
     skus, worlds = fitted["skus"], read_worlds(paths, fitted)
     source, drawn = np.array([x["source"] for x in skus]), np.array([x["source"] in DRAWN for x in skus])
@@ -84,8 +79,8 @@ def check(fit_folder, paths) -> dict:
     return {
         "metrics": {"worlds": len(worlds), "data_corner_share": data},
         "data_origin": table["data_origin"], "code": fit.code_version(), "fit": fit.shown(fit_folder),
-        **{k: result[k] for k in ("classification_band", "criterion", "selected", "source_counts", "loadings_floored_at_0")},
-        "beta_tilde": {c: {"values": sorted(v), "wrong_sign": sum(b >= 0 for b in v)} for c in CLASSES for v in [[x["beta_tilde"] for x in skus if x["shelf_class"] == c]]},
+        **{k: result[k] for k in ("classification_band", "criterion", "selected", "source_counts", "loadings_floored_at_0", "level_correlation")},
+        "beta_tilde": {c: {**summary(v), "wrong_sign": sum(b >= 0 for b in v)} for c in CLASSES for v in [[x["beta_tilde"] for x in skus if x["shelf_class"] == c]]},
         "s": summary([x["s"] for x in skus]), "loading": summary([x["loading"] for x in skus]),
         "truncated_mass": summary(rules.truncated_mass([x["s"] for x in skus if x["source"] in DRAWN], rules.LIMITS["elasticity"])),
         "departments": departments, "corners": corners, "too_many_corners": data is not None and data > CORNER_LIMIT,

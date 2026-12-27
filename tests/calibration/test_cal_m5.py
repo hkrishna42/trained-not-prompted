@@ -94,6 +94,9 @@ SERIES = [("F1", "FOODS_1", "FOODS", "SIM_CA_1", "CA"), ("F1", "FOODS_1", "FOODS
           ("F2", "FOODS_1", "FOODS", "SIM_CA_1", "CA"), ("H1", "OTHER_1", "OTHER", "SIM_CA_1", "CA")]
 
 
+PLAIN = [(i, d, c, s.removeprefix("SIM_"), st) for i, d, c, s, st in SERIES]
+
+
 def folder(tmp_path, **kw):
     sales = {s: [i + 1, i + 2, i + 3, "?"] for i, s in enumerate(SERIES)}
     prices = [("SIM_CA_1", "F1", 1, "2.50"), ("SIM_CA_1", "F1", 0, "2.98"), ("SIM_CA_2", "F1", 0, "3"), ("SIM_CA_1", "F2", 0, "1.005")]
@@ -106,42 +109,103 @@ def test_reader_gives_series_days_and_calendar(tmp_path):
     assert d.T == 4
     assert d.series == SERIES
     assert d.states == {"SIM_CA_1": "CA", "SIM_CA_2": "CA"}
-    assert [x.isoformat() for x in d.dates[:2]] == ["2011-01-29", "2011-01-30"]
-    assert d.week_of_day.tolist() == [0] * 7 + [1] * 7
-    assert d.events[1] == [("SIM_e1", "SIM_t1"), ("SIM_e2", "SIM_t2")]
-    assert d.events[0] == []
-    assert d.snap["CA"][:4].tolist() == [0, 0, 1, 0]
+    c = d.calendar
+    assert [x.isoformat() for x in c.dates[:2]] == ["2011-01-29", "2011-01-30"]
+    assert c.week.tolist() == [0] * 7 + [1] * 7
+    assert c.events[1] == [("SIM_e1", "SIM_t1"), ("SIM_e2", "SIM_t2")]
+    assert c.events[0] == []
+    assert c.snap["CA"][:4].tolist() == [0, 0, 1, 0]
 
 
 def test_calendar_columns_are_found_by_name(tmp_path):
     order = ["d", "snap_TX", "snap_CA", "event_type_1", "event_name_1", "event_type_2", "event_name_2", "wm_yr_wk",
              "weekday", "wday", "month", "year", "date"]
-    a, b = m5.Files(folder(tmp_path / "a"), simulated=True), m5.Files(folder(tmp_path / "b", calendar_order=order), simulated=True)
+    a, b = (m5.Files(folder(tmp_path / x, **kw), simulated=True).calendar for x, kw in (("a", {}), ("b", {"calendar_order": order})))
     assert a.dates == b.dates and a.events == b.events and a.snap["CA"].tolist() == b.snap["CA"].tolist()
 
 
+def test_the_calendar_can_be_read_where_there_is_no_sales_file(tmp_path):
+    """T2.6's generator needs the calendar and may not open the sales file. The marker is checked here too."""
+    whole, plain = folder(tmp_path / "a"), folder(tmp_path / "b", marked=False, sales={s: [1, 2, 3, 4] for s in PLAIN}, events=[(2, "e1", "t1")], prices=[])
+    alone = tmp_path / "alone.csv"
+    alone.write_bytes((whole / "calendar.csv").read_bytes())
+    got, want = m5.read_calendar(alone, simulated=True), m5.Files(whole, simulated=True).calendar
+    assert (got.dates, got.events, got.weeks) == (want.dates, want.events, want.weeks)
+    assert got.week.tolist() == want.week.tolist() and {k: v.tolist() for k, v in got.snap.items()} == {k: v.tolist() for k, v in want.snap.items()}
+    with pytest.raises(ValueError, match="simulated"):
+        m5.read_calendar(alone, simulated=False)
+    assert m5.read_calendar(plain / "calendar.csv", simulated=False).events[1] == [("e1", "t1")]
+    with pytest.raises(ValueError, match="simulated"):
+        m5.read_calendar(plain / "calendar.csv", simulated=True)
+
+
 def test_sales_parse_only_the_rows_and_days_asked_for(tmp_path):
-    """The other rows' values, and every day past the last one asked for, are '?', which no number parser takes."""
-    sales = {SERIES[0]: [5, 0, 7, "?"], SERIES[1]: ["?"] * 4, SERIES[2]: ["?"] * 4, SERIES[3]: ["?"] * 4}
+    """The other rows' values, and every day outside the ones asked for, are '?', which no number parser takes."""
+    sales = {SERIES[0]: ["?", 0, 7, "?"], SERIES[1]: ["?"] * 4, SERIES[2]: ["?"] * 4, SERIES[3]: ["?"] * 4}
     d = m5.Files(folder(tmp_path, sales=sales), simulated=True)
-    got = d.sales(["F1"], ["SIM_CA_1"], last_day=3, why="test")
-    assert got.tolist() == [[[5, 0, 7]]]
-    assert d.reads == [{"why": "test", "stores": ["SIM_CA_1"], "items": 1, "rows": 1, "first_day": 1, "last_day": 3}]
-    with pytest.raises(ValueError):
-        d.sales(["F1"], ["SIM_CA_1", "SIM_CA_2"], last_day=3, why="the '?' row is parsed now")
+    got = d.sales(["F1"], ["SIM_CA_1"], first_day=2, last_day=3, purpose="test")
+    assert got.tolist() == [[[0, 7]]]
+    assert d.reads == [{"purpose": "test", "table": "sales", "stores": ["SIM_CA_1"], "items": 1, "rows": 1, "first_day": 2, "last_day": 3}]
+    for stores, first in ((["SIM_CA_1", "SIM_CA_2"], 2), (["SIM_CA_1"], 1)):
+        with pytest.raises(ValueError):
+            d.sales(["F1"], stores, first_day=first, last_day=3, purpose="a '?' is parsed now")
 
 
-def test_a_missing_series_is_an_error(tmp_path):
-    with pytest.raises(ValueError, match="F2.*SIM_CA_2"):
-        m5.Files(folder(tmp_path), simulated=True).sales(["F2"], ["SIM_CA_2"], last_day=3, why="no such row")
+@pytest.mark.parametrize("item,store,cell", [("F2", "SIM_CA_2", 0), ("F1", "SIM_CA_1", "?"), ("F1", "SIM_CA_1", "3.5"), ("F1", "SIM_CA_1", -4)])
+def test_a_refused_row_of_sales_is_reported_without_its_item_or_a_value(tmp_path, item, store, cell):
+    """The first is a row that is not there. What an error says goes into the run's log, which is public, and a test
+    store's numbers stay closed (V6 of T2.6c-words.md; D-0307): the purpose, the store, the file and the rule."""
+    d = m5.Files(folder(tmp_path, sales={**{s: [1, 2, 3, 4] for s in SERIES}, SERIES[0]: [1, cell, 3, 4]}), simulated=True)
+    with pytest.raises(ValueError) as e:
+        d.sales([item], [store], first_day=1, last_day=3, purpose="test_fit")
+    assert str(e.value) == f"sales_train_evaluation.csv, read for test_fit: an item at store {store} has no complete row of whole sales of 0 or more"
+    assert e.value.__context__ is None or e.value.__suppress_context__  # NumPy's own message would show the cell
+
+
+@pytest.mark.parametrize("cell", ["0.00", "-2.98", "?", "inf", "0.001"])
+def test_a_refused_price_is_reported_without_its_item_or_its_value(tmp_path, cell):
+    d = m5.Files(folder(tmp_path, prices=[("SIM_CA_1", "F1", 0, cell)]), simulated=True)
+    with pytest.raises(ValueError) as e:
+        d.prices(["F1"], ["SIM_CA_1"], first_day=1, last_day=3, purpose="test_fit")
+    assert str(e.value) == "sell_prices.csv, read for test_fit: a sell_price at store SIM_CA_1 is not a number of cents above 0"
 
 
 def test_prices_are_whole_cents_by_week_and_zero_where_unlisted(tmp_path):
     d = m5.Files(folder(tmp_path), simulated=True)
-    got = d.prices(["F1", "F2"], ["SIM_CA_1", "SIM_CA_2"])
+    got = d.prices(["F1", "F2"], ["SIM_CA_1", "SIM_CA_2"], first_day=1, last_day=14, purpose="test")
     assert got[0].tolist() == [[298, 250], [300, 0]]
     assert got[1, 0].tolist() == [100, 0]  # 1.005 is not whole cents; it is rounded and counted
-    assert d.not_whole_cents == 1
+    assert d.reads[0]["not_whole_cents"] == 1
+
+
+PRICES = [("SIM_CA_1", "F1", 0, "2.98"), ("SIM_CA_1", "F1", 1, "?"), ("SIM_CA_2", "F1", 0, "?"), ("SIM_CA_1", "F2", 0, "?")]
+
+
+@pytest.mark.parametrize("first_day,last_day", [(1, 7), (7, 7)])
+def test_prices_parse_only_the_records_asked_for_and_the_read_is_recorded(tmp_path, first_day, last_day):
+    """A week counts if one of its days is asked for. Week 1 begins on day 8."""
+    d = m5.Files(folder(tmp_path, prices=PRICES), simulated=True)
+    assert d.prices(["F1"], ["SIM_CA_1"], first_day=first_day, last_day=last_day, purpose="test").tolist() == [[[298, 0]]]
+    assert d.reads == [{"purpose": "test", "table": "prices", "stores": ["SIM_CA_1"], "items": 1, "rows": 1,
+                        "first_day": first_day, "last_day": last_day, "not_whole_cents": 0}]
+    for items, stores, last in ((["F1"], ["SIM_CA_1"], 8), (["F1"], ["SIM_CA_1", "SIM_CA_2"], 7), (["F1", "F2"], ["SIM_CA_1"], 7)):
+        with pytest.raises(ValueError):
+            d.prices(items, stores, first_day=1, last_day=last, purpose="a '?' is parsed now")
+
+
+def test_whether_an_item_is_listed_is_asked_without_reading_a_price(tmp_path):
+    """The SKU rule covers days after the last dev day (protocol 3.4 item 2). It needs the record, not its price."""
+    d = m5.Files(folder(tmp_path, prices=PRICES), simulated=True)
+    got = d.listed(["F1", "F2"], ["SIM_CA_1", "SIM_CA_2"], first_day=1, last_day=14, purpose="test")
+    assert got.tolist() == [[[True, True], [True, False]], [[True, False], [False, False]]]
+    assert d.reads == [{"purpose": "test", "table": "prices", "stores": ["SIM_CA_1", "SIM_CA_2"], "items": 2, "rows": 4, "first_day": 1, "last_day": 14}]
+
+
+def test_a_store_without_a_record_is_not_in_the_list_of_reads(tmp_path):
+    """The list holds the stores whose rows were converted, not the ones asked for."""
+    d = m5.Files(folder(tmp_path), simulated=True)
+    d.prices(["F2"], ["SIM_CA_1", "SIM_CA_2"], first_day=1, last_day=14, purpose="test")
+    assert d.reads[0]["stores"] == ["SIM_CA_1"]
 
 
 # ---------------------------------------------------------------- the marker
@@ -154,18 +218,18 @@ def test_simulated_files_are_refused_as_m5s(tmp_path):
 def test_each_simulated_file_is_refused_on_its_own(tmp_path, name):
     """One simulated file among unmarked ones is enough: it can never pass inside a folder of real files."""
     marked = folder(tmp_path / "marked")
-    plain = [(i, d, c, s.removeprefix("SIM_"), st) for i, d, c, s, st in SERIES]
-    real = folder(tmp_path / "plain", marked=False, sales={s: [1, 2, 3, 4] for s in plain}, events=[(2, "e1", "t1")],
+    real = folder(tmp_path / "plain", marked=False, sales={s: [1, 2, 3, 4] for s in PLAIN}, events=[(2, "e1", "t1")],
                   prices=[("CA_1", "F1", 0, "2.98")])
-    assert m5.Files(real, simulated=False).prices(["F1"], ["CA_1"]).tolist() == [[[298, 0]]]  # unmarked files are read
+    ask = (["F1"], ["CA_1"], 1, 14, "test")
+    assert m5.Files(real, simulated=False).prices(*ask).tolist() == [[[298, 0]]]  # unmarked files are read
     (real / name).write_bytes((marked / name).read_bytes())
-    with pytest.raises(ValueError, match="simulated"):
-        m5.Files(real, simulated=False).prices(["F1"], ["CA_1"])
+    for method in ("prices", "listed"):
+        with pytest.raises(ValueError, match="simulated"):
+            getattr(m5.Files(real, simulated=False), method)(*ask)
 
 
 def test_unmarked_files_are_refused_as_simulated(tmp_path):
-    plain = [(i, d, c, s.removeprefix("SIM_"), st) for i, d, c, s, st in SERIES]
-    real = folder(tmp_path, marked=False, sales={s: [1, 2, 3, 4] for s in plain}, prices=[("CA_1", "F1", 0, "2.98")])
+    real = folder(tmp_path, marked=False, sales={s: [1, 2, 3, 4] for s in PLAIN}, prices=[("CA_1", "F1", 0, "2.98")])
     with pytest.raises(ValueError, match="simulated"):
         m5.Files(real, simulated=True)
     (real / "SIMULATED.json").write_text(json.dumps({"origin": "simulated"}))  # the note alone is not enough
@@ -174,5 +238,6 @@ def test_unmarked_files_are_refused_as_simulated(tmp_path):
 
 
 def test_folder_is_an_argument_without_a_default():
-    p = inspect.signature(m5.Files.__init__).parameters
-    assert p["folder"].default is inspect.Parameter.empty and p["simulated"].default is inspect.Parameter.empty
+    for f, name in ((m5.Files.__init__, "folder"), (m5.read_calendar, "path")):
+        p = inspect.signature(f).parameters
+        assert p[name].default is inspect.Parameter.empty and p["simulated"].default is inspect.Parameter.empty

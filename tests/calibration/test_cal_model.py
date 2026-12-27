@@ -283,12 +283,35 @@ def test_the_level_at_a_date_and_list_price_is_that_of_a_fit_that_refers_to_them
     """The reference date changes no predicted demand and no draw (text 4a), its reference price included."""
     data, mask = department(13)
     r = np.linspace(-0.3, 0.3, len(data.item))  # ln(the world's list price / the reference price at the reference date)
-    level, cov = model.level_at(model.fit(data, mask, False), 0.3, r)
+    level, demand, cov = model.level_at(model.fit(data, mask, False), 0.3, r)
+    assert np.array_equal(level, demand)  # without zero inflation expected demand is the mean itself
     g = model.fit(dataclasses.replace(data, years=data.years - 0.3, r=data.r - r[:, None]), mask, False)
     at = g.at["level"]
     # not to the last digit: the wide prior adds 1/100 to an information of 1 / SE^2, here up to 0.4% of it
     assert np.all(np.abs(level - g.theta[at]) < 0.02 * g.se("level"))
     assert np.all(np.abs(cov - g.cov[np.ix_(at, at)]) < 0.01 * np.outer(g.se("level"), g.se("level")))
+
+
+def test_a_zero_inflated_levels_uncertainty_is_that_of_expected_demand():
+    """Expected demand is (1 - pi) lambda, so the standard error is that of level + ln(1 - pi) by the delta method
+    (events 2871 and 2877). The derivatives are taken here numerically from that expression, written out."""
+    data, mask = department(13, zero_share=0.3)
+    f, r = model.fit(data, mask, True), np.linspace(-0.3, 0.3, len(data.item))
+    level, demand, cov = model.level_at(f, 0.3, r)
+    alpha = lambda t: t[f.at["level"]] + 0.3 * t[f.at["trend"]] + r * t[f.at["reference"][0]]
+    expected = lambda t: alpha(t) + np.log(1 - 1 / (1 + np.exp(-t[f.at["logit_pi"]])))
+    assert level == pytest.approx(alpha(f.theta)) and demand == pytest.approx(expected(f.theta)) and np.all(demand < level)
+    slope = numeric(expected, f.theta)
+    assert cov == pytest.approx(slope.T @ f.cov @ slope, rel=1e-6, abs=1e-12)
+
+
+def test_the_search_for_the_spread_starts_at_1(monkeypatch):
+    """A fixed start makes the answer the same if the equation has several solutions (event 2877, point 4)."""
+    data, mask, tried = *department(3), []
+    whole = model.Problem.derivatives
+    monkeypatch.setattr(model.Problem, "derivatives", lambda self, theta, omega: (tried.append(omega), whole(self, theta, omega))[1])
+    f = model.fit(data, mask, False)
+    assert tried[0] == 1.0 and tried[-1] == f.omega != 1.0
 
 
 @pytest.mark.parametrize("mode", ["pooled", "own", "given"])

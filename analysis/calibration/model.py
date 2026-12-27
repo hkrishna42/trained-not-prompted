@@ -29,7 +29,7 @@ from itertools import product
 
 import numpy as np
 from scipy.linalg import cho_factor, cho_solve
-from scipy.special import expit, gammaln, polygamma, psi
+from scipy.special import expit, gammaln, log_expit, polygamma, psi
 
 from storegym.env import season_of
 
@@ -327,14 +327,20 @@ def own_weight(f: Fit) -> np.ndarray:
     return 1 - (np.diag(f.cov)[b] - f.cov[b, d] ** 2 / f.cov[d, d]) / f.omega**2
 
 
-def level_at(f: Fit, years: float, r) -> tuple[np.ndarray, np.ndarray]:
+def level_at(f: Fit, years: float, r) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """The item-stores' log levels `years` after the fit's reference date, at list prices whose logs lie r above the
-    reference prices of that date, and their covariance. A world's level is the one at the middle of its window and
-    at its list price (E3)."""
+    reference prices of that date; the logs of expected demand there; and the covariance of the latter. A world's level
+    is the one at the middle of its window and at its list price (E3). Expected demand is (1 - pi) times the mean, so
+    with zero inflation its log is level + ln(1 - pi): a level draw and a demand shift scale expected demand, and the
+    data fix it better than its two parts (events 2871 and 2877). By the delta method, d ln(1 - pi) / d logit pi = -pi."""
     n = np.arange(len(f.at["level"]))
     a = np.zeros((len(n), len(f.theta)))
     a[n, f.at["level"]], a[n, f.at["trend"]], a[n, f.at["reference"][0]] = 1.0, years, r
-    return a @ f.theta, a @ f.cov @ a.T
+    level = demand = a @ f.theta
+    if "logit_pi" in f.at:
+        logit_pi = f.theta[f.at["logit_pi"]]
+        demand, a[n, f.at["logit_pi"]] = level + log_expit(-logit_pi), -expit(logit_pi)
+    return level, demand, a @ f.cov @ a.T
 
 
 def clustered(data: Department, mask, f: Fit, week) -> np.ndarray:

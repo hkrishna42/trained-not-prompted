@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 from runkit import world
 
-from analysis.calibration import rules, worldcheck
+from analysis.calibration import fit, rules, worldcheck
 from storegym.world import GRID
 
 LIST = 5
@@ -78,11 +78,12 @@ def test_the_fits_side_of_the_report(done, checked):
     assert report["criterion"] == done.result["criterion"] and all(d["ledger_seq"] > 0 for d in report["criterion"]["decisions"])
     assert report["selected"] == done.result["selected"] and report["source_counts"] == done.result["source_counts"]
     for name, x in report["beta_tilde"].items():
-        assert x["values"] == sorted(k["beta_tilde"] for k in done.skus if k["shelf_class"] == name)
-        assert x["wrong_sign"] == sum(v >= 0 for v in x["values"])
+        values = [k["beta_tilde"] for k in done.skus if k["shelf_class"] == name]
+        assert x["n"] == len(values) and x["median"] == pytest.approx(np.median(values)) and x["wrong_sign"] == sum(v >= 0 for v in values)
+    assert report["level_correlation"] == done.result["level_correlation"]  # E3
     assert report["s"]["median"] == pytest.approx(np.median([x["s"] for x in done.skus]))
     assert report["loading"]["max"] == max(x["loading"] for x in done.skus) and report["loadings_floored_at_0"] == done.result["loadings_floored_at_0"]
-    masses = [m["truncated_mass"] for m, x in zip(done.result["skus"], done.skus, strict=True) if x["source"] in ("data", "weak")]
+    masses = [m["truncated_mass"] for m, x in zip(done.sku_report, done.skus, strict=True) if x["source"] in ("data", "weak")]
     assert report["truncated_mass"]["median"] == pytest.approx(np.median(masses)) and report["truncated_mass"]["mean"] == pytest.approx(np.mean(masses))
     assert report["worlds"]["train"] == report["worlds"]["dev"] == 2 and len(report["worlds"]["sha256"]) == 4
 
@@ -105,6 +106,14 @@ def test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read(done,
     refused(done, tmp_path / "2", [*all_four[:3], {**all_four[3], "shift": {"factor": "s_b", "value": 2.0}}], "nominal")
     other = {**all_four[3], "skus": {**all_four[3]["skus"], "elasticity": [2 * b for b in all_four[3]["skus"]["elasticity"]]}}
     refused(done, tmp_path / "3", [*all_four[:3], other], "parameter file")
+
+
+def test_the_report_holds_no_list_of_estimates(checked):
+    """It is committed, and Hari's answer to Q-020 allows no file of fitted parameters: a distribution is given by its
+    quantiles."""
+    def lists(x):
+        return [x] * isinstance(x, list) + [y for v in (x.values() if isinstance(x, dict) else x if isinstance(x, list) else ()) for y in lists(v)]
+    assert max(sum(isinstance(v, float) for v in x) for x in lists(json.loads(json.dumps(checked[0], default=fit.plain)))) <= 2
 
 
 def test_the_program_writes_its_report(done, tmp_path, monkeypatch):
