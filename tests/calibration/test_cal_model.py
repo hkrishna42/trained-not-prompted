@@ -9,7 +9,7 @@ import math
 import numpy as np
 import pytest
 from scipy.optimize import minimize
-from scipy.stats import nbinom
+from scipy.stats import nbinom, poisson
 
 from analysis.calibration import model
 from analysis.calibration.model import Spec
@@ -98,6 +98,22 @@ def test_log_probability_is_the_simulators_distribution(pi):
     got = model.log_probability(y[None], np.full((1, 12), math.log(lam)), np.array([math.log(k)]),
                                 np.array([math.log(pi / (1 - pi))]) if pi else None)
     assert np.exp(got[0]) == pytest.approx(step, rel=1e-9)
+
+
+@pytest.mark.parametrize("log_k", [25.0, 34.0, 60.0])
+def test_a_huge_k_gives_poisson_counts_to_the_last_digits(log_k):
+    """Sales that vary no more than Poisson counts send a search to huge k. A difference of two log gamma functions of k
+    is all rounding there: it is off by 4 nats a day at ln k = 34, and the search then follows the noise."""
+    y = np.arange(200)
+    got = model.log_probability(y[None], np.full((1, 200), math.log(50.0)), np.array([log_k]))
+    assert got[0] == pytest.approx(poisson.logpmf(y, 50.0), abs=1e-6)
+    data, mask = department(1, n_items=2, n_stores=2, days=60)
+    p = model.Problem(data, mask, False)
+    theta = p.start()
+    theta[p.at["log_k"]] = log_k
+    _, grad, hess = p.derivatives(theta, omega=0.7)  # nothing but the prior is left in ln k's direction
+    k = p.at["log_k"]
+    assert grad[k] == pytest.approx(-0.01 * log_k, abs=1e-6) and np.diag(hess)[k] == pytest.approx(-0.01, abs=1e-6)
 
 
 def numeric(f, theta, h=1e-5):
@@ -272,6 +288,23 @@ def test_a_fit_that_does_not_converge_stops_the_run_whichever_it_is(monkeypatch,
     monkeypatch.setattr(model, "MAX_ITERATIONS", 2)
     with pytest.raises(RuntimeError, match="no convergence"):
         model.fit(data, mask, False, **kind)
+
+
+@pytest.mark.parametrize("seed", [3, 5])
+def test_sales_that_vary_like_poisson_counts_are_fitted(seed):
+    """Every item-store's k is large here, so the data hardly tell one large value from another."""
+    data, mask = department(seed, n_items=6, n_stores=4, days=400, k=300, level=1.5, zero_share=0.2)
+    f = model.fit(data, mask, True)
+    assert f.iterations < 60 and f.half_decrement < 1e-6 and np.all(f.theta[f.at["log_k"]] > 1.5)
+
+
+@pytest.mark.parametrize("zero_share, seed", [(0.0, 3), (0.2, 0), (0.6, 0)])
+def test_slow_sellers_with_rare_large_days_are_fitted_well_inside_the_limit(zero_share, seed):
+    """Far from the maximum the likelihood curves the wrong way in ln k or logit pi of single item-stores. That may not
+    slow the other parameters, and the spread may not be moved on a fit that has not settled: a run that stops here
+    stops for good (E2)."""
+    data, mask = department(seed, n_items=6, n_stores=4, days=400, k=0.05, level=-1.5, zero_share=zero_share)
+    assert model.fit(data, mask, zero_share > 0).iterations < 60
 
 
 def test_a_spread_near_its_floor_is_reached_quickly():

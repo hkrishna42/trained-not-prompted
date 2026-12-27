@@ -29,7 +29,7 @@ from itertools import product
 
 import numpy as np
 from scipy.linalg import cho_factor, cho_solve
-from scipy.special import expit, gammaln, log_expit, polygamma, psi
+from scipy.special import expit, log_expit
 
 from storegym.env import season_of
 
@@ -38,7 +38,7 @@ OMEGA_MIN, OMEGA_MAX = 0.01, 1000.0  # the floor is a rule (E2); the other is on
 MAX_ITERATIONS = 200
 CONVERGED = (0.01, 0.001)       # E2: half the squared Newton decrement, in nats; omega's last relative change
 TIGHT = (5e-10, 1e-5)           # the same two where the steps stop, so that no digit we report hangs on the stopping rule
-SETTLED = 1e-4                  # half the squared decrement at which omega is moved
+SETTLED = 1e-8                  # half the squared decrement at which omega is moved
 
 
 @dataclass(frozen=True)
@@ -104,18 +104,19 @@ def years_since(dates, reference: dt.date) -> np.ndarray:
 
 def log_probability(y, eta, log_k, logit_pi=None) -> np.ndarray:
     """ln P(y) under 5.1's count family; log_k and logit_pi have one entry per row of y."""
-    k, lk = np.exp(log_k)[:, None], np.asarray(log_k)[:, None]
-    out = gammaln(y + k) - gammaln(k) - gammaln(y + 1) - (y + k) * np.logaddexp(0, eta - lk) + y * (eta - lk)
+    y, k, lk = np.asarray(y).astype(np.int64), np.exp(log_k)[:, None], np.asarray(log_k)[:, None]
+    out = _below(y, lambda j: np.log1p(j / k) - np.log(j + 1)) - (y + k) * np.logaddexp(0, eta - lk) + y * eta
     if logit_pi is None:
         return out
     pi = expit(logit_pi)[:, None]
     return np.where(y == 0, np.log(pi + (1 - pi) * np.exp(out)), np.log1p(-pi) + out)
 
 
-def _by_count(f, k, y):
-    """f(y + k) - f(k) through a table over 0..max(y), since the counts repeat."""
-    table = f(np.arange(y.max() + 1)[None, :] + k)
-    return np.take_along_axis(table - table[:, :1], y, axis=1)
+def _below(y, f) -> np.ndarray:
+    """The sum of f(j) over j = 0..y-1, through a table by row, since the counts repeat. What log gamma and its derivatives
+    would give as f(y + k) - f(k) is written as such a sum, because that difference is all rounding once k is large."""
+    table = np.cumsum(f(np.arange(y.max())), axis=1)
+    return np.take_along_axis(np.pad(table, ((0, 0), (1, 0))), y, axis=1)
 
 
 class Problem:
@@ -186,9 +187,9 @@ class Problem:
         k = np.exp(theta[at["log_k"]])[:, None]
         mu = np.exp(eta)
         s, log1 = k + mu, np.log1p(mu / k)
-        ll = _by_count(gammaln, k, y) - gammaln(y + 1) - (y + k) * log1 + y * (eta - np.log(k))
-        d_k = _by_count(psi, k, y) - log1 + (mu - y) / s
-        d_kk = _by_count(lambda v: polygamma(1, v), k, y) + mu / (k * s) - (mu - y) / s**2
+        ll = log_probability(y, eta, theta[at["log_k"]])
+        d_k = _below(y, lambda j: 1 / (k + j)) - log1 + (mu - y) / s
+        d_kk = mu / (k * s) - (mu - y) / s**2 - _below(y, lambda j: 1 / (k + j) ** 2)
         g = {"e": k * (y - mu) / s, "k": k * d_k}
         h = {"ee": -(y + k) * k * mu / s**2, "ek": k * (y - mu) * mu / s**2, "kk": k**2 * d_kk + k * d_k}
         if self.zero_inflated:
@@ -278,18 +279,18 @@ def fit(data: Department, mask, zero_inflated: bool, pooled: bool = True, elasti
     with np.errstate(over="ignore", invalid="ignore", divide="ignore"):  # a step tried too far gives inf or nan and is halved
         for iteration in range(MAX_ITERATIONS):
             value, grad, hess = p.derivatives(theta, omega)
-            factor, ridged = _factor(-hess)
+            factor, turned = _factor(-hess)
             step = cho_solve(factor, grad)
             half = 0.5 * float(grad @ step)
             limits = CONVERGED if iteration == MAX_ITERATIONS - 1 else TIGHT
-            if half <= limits[0] and moved <= limits[1] and omega < OMEGA_MAX and not ridged:
+            if half <= limits[0] and moved <= limits[1] and omega < OMEGA_MAX and not turned:
                 return Fit(theta, cho_solve(factor, np.eye(p.size)), omega if p.pooled else None, p.at, p.elasticities(theta).copy(),
                            p.n_parameters, p.unused, int(mask.sum()), p.by_day(theta)[0], half, moved, iteration)
             size = 1.0
             while not p.value(theta + size * step, omega) >= value - 1e-9 * abs(value) and size > 1e-10:
                 size /= 2
             theta = theta + size * step
-            if p.pooled and half < SETTLED and not ridged:
+            if p.pooled and half < SETTLED and not turned:
                 x, change = math.log(omega), math.log(_spread(p, theta, factor, omega) / omega)
                 # The plain step creeps when the spread is near 0. Two of them give its slope, and so a secant step
                 pull = (x - last[0]) / (last[1] - change) if last and (x - last[0]) * (last[1] - change) > 0 else 1.0
@@ -300,13 +301,15 @@ def fit(data: Department, mask, zero_inflated: bool, pooled: bool = True, elasti
 
 
 def _factor(a):
-    """Cholesky factor of a, with a growing ridge on its diagonal while a is not positive definite."""
-    ridge = 0.0
-    while True:
-        try:
-            return cho_factor(a + ridge * np.diag(np.abs(np.diag(a)) + 1e-8)), ridge > 0
-        except np.linalg.LinAlgError:
-            ridge = max(10 * ridge, 1e-4)
+    """(Cholesky factor of a, False). Where a is not positive definite, (that of a with its falling directions turned
+    upward, True): a step along it still climbs, and the directions that a does determine keep their full step."""
+    try:
+        return cho_factor(a), False
+    except np.linalg.LinAlgError:
+        scale = np.sqrt(np.abs(np.diag(a)) + 1e-8)
+        w, v = np.linalg.eigh(a / np.outer(scale, scale))
+        half = v * np.sqrt(np.maximum(np.abs(w), 0.01)) * scale[:, None]
+        return cho_factor(half @ half.T), True
 
 
 def _spread(p: Problem, theta, factor, omega: float) -> float:
