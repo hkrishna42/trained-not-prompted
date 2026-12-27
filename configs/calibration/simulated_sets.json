@@ -66,6 +66,28 @@
       "list_price": [1.0, 10.0], "promotion_rate": [0.01, 0.10], "promotion_depth": [0.9, 0.8, 0.7], "promotion_weeks": [1, 2],
       "stockout_share": 0.5, "stockout_runs": 2, "stockout_length": 2.0
     },
+    "recovery-changes": {
+      "use": "recovery run 3, for what D-0304 added: list prices that change for good while the level follows them by department, run-up days with an effect of their own, and weeks priced outside 0.50 to 1.20 of the reference price whose sales do not follow the elasticity. Negative-binomial sales with no stockout, at T2.4's scale",
+      "seed": 20261230,
+      "start_date": "2011-01-29", "days": 1941, "calendar_days": 1969,
+      "stores": {"CA": 4, "TX": 3, "WI": 3},
+      "items": {"FOODS_1": 20, "FOODS_2": 18, "FOODS_3": 16, "OTHER_1": 2},
+      "late_items": 2, "price_rows": null,
+      "spec": {"zero_inflated": false, "harmonics": 1, "events": "event_type", "leads": 3},
+      "elasticity_mean": {"FOODS_1": -3.0, "FOODS_2": -2.2, "FOODS_3": -4.2, "OTHER_1": -2.0}, "elasticity_sd": 0.7,
+      "level_mean": 0.6, "level_item_sd": 0.8, "level_store_sd": 0.3, "trend_sd": 0.08,
+      "log_k_mean": 0.7, "log_k_sd": 0.5, "zero_share": null,
+      "weekday": [-0.15, -0.20, -0.15, -0.05, 0.10, 0.25, 0.20],
+      "weekday_scale": {"FOODS_1": 1.0, "FOODS_2": 0.5, "FOODS_3": 1.5, "OTHER_1": 1.0},
+      "snap": {"FOODS_1": 0.10, "FOODS_2": 0.20, "FOODS_3": 0.05, "OTHER_1": 0.0},
+      "season": {"FOODS_1": [0.15, -0.05], "FOODS_2": [-0.10, 0.10], "FOODS_3": [0.05, 0.20], "OTHER_1": [0.0, 0.0]},
+      "event_names": 12, "event_types": 4, "event_effect": [0.2, 0.5], "run_up_effect": [0.2, 0.5],
+      "list_price": [1.0, 10.0], "promotion_rate": [0.01, 0.10], "promotion_depth": [0.9, 0.8], "promotion_weeks": [1, 2],
+      "list_changes": {"per_item": [1, 3], "steps": [0.9, 1.1], "weeks_apart": 40},
+      "reference_effect": {"FOODS_1": -3.0, "FOODS_2": 0.0, "FOODS_3": -2.0, "OTHER_1": -1.0},
+      "odd_weeks": {"rate": 0.01, "ratios": [0.3, 0.4, 1.4], "lift": 1.5},
+      "stockout_share": 0.0, "stockout_runs": 0, "stockout_length": 0.0
+    },
     "full-size": {
       "use": "the time and memory run at M5's size; never committed, its hashes are in the run's record",
       "seed": 20261229,
@@ -88,11 +110,21 @@
   },
   "tolerances": {
     "how_they_were_set": "By arithmetic on the sets' own values before any fit: the standard error the information in the simulated days allows, then room for the sampling error of the check itself. z is (estimate - truth) / its standard error; an interval is the estimate plus or minus 1.96 standard errors. 'keep' is the fit that keeps suspect days, 'primary' the one that drops them. In recovery-nb no stockout was put in, so 'keep' has the right likelihood and its intervals are judged; the primary fit drops genuine runs of zeros there (env_spec 5.3 item 2 says so), so only the size of its errors is judged. In recovery-zinb neither fit is exactly right, so its intervals get more room.",
+    "since_D-0304": [
+      "Written 2026-12-27, after D-0304 changed the model and before the first recovery run. No tolerance of commit 4952560 is changed. What is new: the entries 'window_level', the block 'recovery-changes', and these notes on what each entry is applied to.",
+      "level is the log level at the fit's reference date, the middle day of the days fitted, as at 4952560. A world's level is now the one at the middle of its window at its list price (E3), a new quantity called window_level. Its standard error is larger, most of all in the windows farthest from the reference date. Its tolerance is three times the median error to be expected if the model is right, rounded up to 0.01, and 0.03 more for a fit that drops genuine runs of zeros or is not exactly right, the room 4952560 left between 'keep' and 'primary' for the level. The expected errors come from the information at the true values, by arithmetic on the prices, the calendar and the true values, with no sale and no fit.",
+      "Run-ups (E8). In recovery-nb the three days before an event have the event's own effect. The fit now gives them an effect of their own, whose true value there is the event's. Run-up columns are judged with the other effects. recovery-zinb has no run-up.",
+      "The reference-price term (E1). In recovery-nb and recovery-zinb no list price changes, so the term is 0 on every day, rho is not estimated and there is nothing to judge. In recovery-changes each department has a true rho: equal to its mean elasticity, 0, and in between. Its largest error may be 3.5 expected standard errors, rounded up to 0.05, and 0.10 more in the fits that drop genuine runs of zeros. The run-up effects there may miss by three times their expected median error, rounded up to 0.01, and 0.01 more in the primary fit, the room 4952560 left for the effects.",
+      "No cap in the fit (E5). In no recovery set does a true lift reach the simulator's cap of 8 on a day that is fitted, so fit and generator have one form there.",
+      "Days outside 0.50 to 1.20 (E5). Only recovery-changes has any. Every one must be set aside and no other day.",
+      "Points that 4952560 left unsaid. A department's elasticity is compared with the set's elasticity_mean and omega with its elasticity_sd, in 'keep' and in 'primary', the worse of the two counting. A source agrees when the rule of env_spec 5.2 gives the true elasticity the same source at the same standard error; the primary fit sets the sources. A stockout day is flagged when it is a suspect day of the fits to the last dev day. holdout_coverage is judged on coverage_by_pit, since an interval between whole numbers holds more than its nominal probability however right the model is."
+    ],
     "recovery-nb": {
       "selected_specification": "the true one",
       "keep": {
         "elasticity": {"coverage95_min": 0.86, "rms_z": [0.70, 1.32], "median_abs_log_ratio_max": 0.10},
         "level": {"coverage95_min": 0.91, "rms_z": [0.85, 1.15], "median_abs_error_max": 0.05},
+        "window_level": {"coverage95_min": 0.91, "rms_z": [0.85, 1.15], "median_abs_error_max": 0.07},
         "trend": {"coverage95_min": 0.91, "rms_z": [0.85, 1.15], "median_abs_error_max": 0.03},
         "log_dispersion": {"coverage95_min": 0.90, "median_abs_error_max": 0.15},
         "effects": {"coverage95_min": 0.85, "max_abs_z": 4.0, "median_abs_error_max": 0.02}
@@ -100,9 +132,10 @@
       "primary": {
         "elasticity": {"median_abs_log_ratio_max": 0.10},
         "level": {"median_abs_error_max": 0.08},
+        "window_level": {"median_abs_error_max": 0.10},
         "effects": {"median_abs_error_max": 0.03}
       },
-      "test_stores": {"level": {"median_abs_error_max": 0.08}},
+      "test_stores": {"level": {"median_abs_error_max": 0.08}, "window_level": {"median_abs_error_max": 0.12}},
       "department_elasticity_max_abs_z": 3.5,
       "between_item_sd_max_abs_error": 0.35,
       "source_agreement_min": 0.75,
@@ -113,17 +146,45 @@
       "primary": {
         "elasticity": {"coverage95_min": 0.80, "median_abs_log_ratio_max": 0.10},
         "level": {"coverage95_min": 0.80, "median_abs_error_max": 0.08},
+        "window_level": {"coverage95_min": 0.80, "median_abs_error_max": 0.11},
         "trend": {"coverage95_min": 0.80, "median_abs_error_max": 0.04},
         "log_dispersion": {"coverage95_min": 0.80, "median_abs_error_max": 0.25},
         "zero_share": {"median_abs_error_max": 0.06},
         "effects": {"coverage95_min": 0.80, "median_abs_error_max": 0.05}
       },
-      "test_stores": {"level": {"median_abs_error_max": 0.10}},
+      "test_stores": {"level": {"median_abs_error_max": 0.10}, "window_level": {"median_abs_error_max": 0.13}},
       "department_elasticity_max_abs_z": 3.5,
       "between_item_sd_max_abs_error": 0.35,
       "source_agreement_min": 0.75,
       "stockout_days_flagged_min": 0.95,
       "primary_level_error_below_keep_where_stockouts": true,
+      "holdout_coverage": {"0.5": [0.47, 0.53], "0.8": [0.77, 0.83]}
+    },
+    "recovery-changes": {
+      "selected_specification": "the true one",
+      "keep": {
+        "elasticity": {"coverage95_min": 0.86, "rms_z": [0.70, 1.32], "median_abs_log_ratio_max": 0.10},
+        "level": {"coverage95_min": 0.91, "rms_z": [0.85, 1.15], "median_abs_error_max": 0.05},
+        "window_level": {"coverage95_min": 0.91, "rms_z": [0.85, 1.15], "median_abs_error_max": 0.07},
+        "trend": {"coverage95_min": 0.91, "rms_z": [0.85, 1.15], "median_abs_error_max": 0.03},
+        "log_dispersion": {"coverage95_min": 0.90, "median_abs_error_max": 0.15},
+        "effects": {"coverage95_min": 0.85, "max_abs_z": 4.0, "median_abs_error_max": 0.02},
+        "run_ups": {"max_abs_z": 4.0, "median_abs_error_max": 0.04},
+        "reference": {"max_abs_z": 3.5, "max_abs_error": 0.30}
+      },
+      "primary": {
+        "elasticity": {"median_abs_log_ratio_max": 0.10},
+        "level": {"median_abs_error_max": 0.08},
+        "window_level": {"median_abs_error_max": 0.10},
+        "effects": {"median_abs_error_max": 0.03},
+        "run_ups": {"median_abs_error_max": 0.05},
+        "reference": {"max_abs_error": 0.40}
+      },
+      "test_stores": {"level": {"median_abs_error_max": 0.08}, "window_level": {"median_abs_error_max": 0.12}, "reference": {"max_abs_error": 0.40}},
+      "department_elasticity_max_abs_z": 3.5,
+      "between_item_sd_max_abs_error": 0.35,
+      "source_agreement_min": 0.75,
+      "days_set_aside_are_the_odd_weeks": true,
       "holdout_coverage": {"0.5": [0.47, 0.53], "0.8": [0.77, 0.83]}
     }
   }
