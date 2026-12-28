@@ -840,10 +840,12 @@ def test_the_dev_pairs_give_the_estimate():
 
 # ------------------------------------------------------------------------------------ the texts are the protocol's
 def test_every_quoted_sentence_is_in_the_protocol():
-    """Each template, cut at its fields, stands in section 8.6 or 13.2. The rulings of D-0306 are not in the document yet."""
+    """Each template, cut at its fields, stands in 7.1, 7.2, 7.6, 8.3, 8.6 or 13.2. The one exception is «not run»: 8.6 has the
+    family-directions that did not run named beside the summary, and gives no words for it. The rulings of D-0306 are not in the
+    document yet."""
     text = " ".join((Path(A.__file__).resolve().parents[1] / "docs" / "RESEARCH_PROTOCOL.md").read_text().replace("`", "").split())
     if "the smallest difference of interest, in either direction" not in text:
         pytest.skip("docs/RESEARCH_PROTOCOL.md does not hold the words of D-0306 yet")
     for name, template in A.WORDS.items():
-        for part in re.split(r"\{\w+\}", template):
+        for part in re.split(r"\{\w+\}", template) if name != "not run" else ():
             assert part.strip(" .;,()") in text, name

@@ -525,6 +525,26 @@ def test_a_block_that_is_not_closed(tmp_path, fault):
     assert check(lab).closed[1] is None
 
 
+def test_a_retry_that_the_budget_prevented_needs_a_decision(tmp_path):
+    """10.12: Hari's note covers what was never played or met the cap. The retry of a failed attempt is left out by a decision alone (10.4)."""
+    def later(lab):
+        llm(lab, fails_in=0, how="outage")
+        run = lab.run("llm-A", W2, (3,), campaign="llm-v1", fails_in=0, how="budget")
+        lab.retry(run, "REPLAY 10.5", cause="budget-stop", answer=lab.ask())
+        lab.run("llm-A", W2, (3,), campaign="llm-v1")
+        lab.decline(3)
+    lab = C.base(tmp_path, swap={LLM: None, ("llm-A", W2, 3): None}, later=later, close=(1,))
+    lab.close(3, f"{ep(0, 'llm-A')}:provider-outage")
+    c = check(lab)
+    assert stops(c) == {4} and cases(c, 4) == {ep(0, "llm-A")}
+    d = lab.decision("The retry is left out: the budget had run out (10.4). No score was on file.")
+    lab.config["decisions"].append({"id": d, "stop": "10.4", "runs": [], "episode": ep(0, "llm-A"),
+                                    "outcome": "the episode is missing", "known": False})
+    lab.close(3, f"{ep(0, 'llm-A')}:provider-outage+{d}")
+    c = check(lab)
+    assert stops(c) == set() and c.closed[3] is None and c.missing == {key(0, "llm-A"): ("provider-outage", d)}
+
+
 def test_an_episode_left_out_by_a_decision_keeps_its_last_cause(tmp_path):
     lab = C.base(tmp_path, close=(1,), swap={LLM: lambda lab: llm(lab, fails_in=0, how="outage")})
     d = lab.decision("The retry is left out (10.4).")
@@ -542,7 +562,6 @@ def test_a_decision_on_another_stop_covers_the_episode(tmp_path):
     run = [e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and e["data"]["arm"] == "heuristic"][1]
     d = lab.decision("The episodes are missing.")
     lab.config["decisions"] += [{"id": d, "stop": 1, "runs": [run], "episode": ep(s), "outcome": "the episode is missing", "known": True} for s in range(3)]
-    lab.config["lists"].pop("2")
     assert 4 not in stops(check(lab)) and {k: v[1] for k, v in check(lab).missing.items()} == {key(s): d for s in range(3)}
 
 
