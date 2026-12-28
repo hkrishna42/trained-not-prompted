@@ -4,11 +4,11 @@
     ./h run exec --kind analysis --inputs R-,R- -- env ... uv run --locked --no-editable python -m experiments.ppo.pilot same
 
 budget   E, "the largest budget for which one training run of PPO's attempt-0 configuration finishes within 8 hours", rounded down to
-         10,000 store-days. Inputs: one or more timed runs of experiments/ppo/run.py from one configuration, which show no score. The
-         seconds of a whole run are the harness's own. What is not training, the curve above all, takes as long at any budget, and the
-         training takes as long as its store-days say. The slowest run decides, and all of them have to have gone on at one moment, as
-         the pilot's trainings will (D-0417). Writes pilot.json too, the configuration of the pilot's trainings: that of the timed runs
-         with E in it and the scores kept. --hours shows the whole chain on constructed stores in minutes
+         10,000 store-days. Inputs: three timed runs of experiments/ppo/run.py from one configuration, with the training seeds 0, 1 and
+         2 (D-0514), which show no score. The seconds of a whole run are the harness's own. What is not training, the curve above all,
+         takes as long at any budget, and the training takes as long as its store-days say. The slowest run decides, and all of them have
+         to have gone on at one moment, as the pilot's trainings will (D-0417). Writes pilot.json too, the configuration of the pilot's
+         trainings: that of the timed runs with E in it and the scores kept. --hours shows the whole chain on constructed stores in minutes
 read     the pilot. Inputs: the run that gave E, the trainings with seeds 0, 1 and 2 from its pilot.json, and the runs of naive and
          oracle on the same pairs. NS at a checkpoint is the mean over the pairs, and at the last one it is the seed's dev score (4.2).
          A curve is flat, rising or falling by Delta_flat at delta / 2. If one of them rises, E is doubled once, without a further
@@ -75,6 +75,8 @@ def largest_budget(store_days, training, whole, hours=HOURS):
 
 
 def budget(runs, index, hours):
+    need(sorted(r.result["train_seed"] for r in runs) == SEEDS,
+         "E needs three timed runs with the training seeds 0, 1 and 2, each once: the slowest decides, and one left out could raise it (D-0514)")
     first = runs[0].result
     for r in runs:
         need(r.result["config"]["timing"] and not (r.folder / "episodes.jsonl").exists(),
@@ -87,7 +89,7 @@ def budget(runs, index, hours):
               for r in runs}
     need(min(by_run.values()) >= STEP, f"no budget fits in {hours} hours: {by_run}")
     return {"metrics": {"E": min(by_run.values()), "hours": hours}, "by_run": by_run, "train_py": first["files"][TRAIN],
-            "curve_episodes": first["metrics"]["curve_episodes"], "side_by_side": first["config"]["side_by_side"],
+            "curve_episodes": first["metrics"]["curve_episodes"], "curve_side_by_side": first["config"]["side_by_side"],
             "seconds": {r.id: {"whole": r.filed["seconds"], **r.result["seconds"]} for r in runs},
             "times": {r.id: {k: r.filed[k] for k in ("started", "ended")} for r in runs},
             "hosts": sorted({r.filed["host"] for r in runs})}
@@ -112,8 +114,9 @@ def curve_records(run):
 
 def scale(versions, naive, oracle):
     """5.4: what NS needs on each pair, (naive's profit, D), and the pairs on which NS is not defined, each with the reason."""
-    anchors = {arm: {(e["world_id"], e["eval_seed"]): e for e in lines(r, "episodes.jsonl")}
-               for arm, r in (("naive", naive), ("oracle", oracle))}
+    rows = {arm: lines(r, "episodes.jsonl") for arm, r in (("naive", naive), ("oracle", oracle))}
+    anchors = {arm: {(e["world_id"], e["eval_seed"]): e for e in x} for arm, x in rows.items()}
+    need(all(len(anchors[arm]) == len(x) for arm, x in rows.items()), "the run of naive or of oracle has two episodes of one pair")
     of, without = {}, []
     for pair, version in sorted(versions.items()):
         there = {arm: x.get(pair) for arm, x in anchors.items()}
@@ -214,7 +217,7 @@ def content(run):
 
 
 def same(runs):
-    need(len(runs) == 2, "two runs are compared")
+    need(len({r.id for r in runs}) == len(runs) == 2, "two different runs are compared")
     a, b = map(content, runs)
     differ = sorted(name for name in a.keys() | b.keys() if a.get(name) != b.get(name))
     return {"metrics": {"same": not differ, "files_compared": len(a.keys() | b.keys()), "files_that_differ": len(differ)}, "differ": differ}
