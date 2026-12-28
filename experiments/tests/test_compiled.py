@@ -1,6 +1,7 @@
 """D-0371 where a shell keeps Python's compiled files in a folder of its own (PYTHONPYCACHEPREFIX). The runner's process and the
 episode's look there and nowhere else; an arm's process is not told of the folder and looks beside the source. So the same planted
 file refuses a run for one process and is nothing to another. tests/runner/test_bytecode.py has whole runs with files beside the sources."""
+import ast
 import importlib.util
 import py_compile
 import shutil
@@ -55,6 +56,16 @@ def test_the_runners_own_files_are_looked_for_in_this_process(tmp_path, monkeypa
     source = planted(tmp_path, name)
     [why] = ev.compiled_faults(arm)
     assert str(source) in why
+
+
+def test_the_runner_imports_no_other_module_of_ours():
+    """compiled_faults() names the runner's files by hand. A new import in one of them needs its place there, and then here. What an
+    arm's process loads for the arm is on its own list."""
+    found = {name for f in ("evaluate.py", "llm_client.py") for n in ast.walk(ast.parse((ROOT / "experiments" / f).read_bytes()))
+             if isinstance(n, ast.Import | ast.ImportFrom)
+             for name in ([a.name for a in n.names] if isinstance(n, ast.Import) else [f"{n.module}.{a.name}" for a in n.names])
+             if (ROOT / name.split(".")[0]).is_dir()}
+    assert found and all(name.startswith("experiments.llm_client.") for name in found), found
 
 
 @pytest.mark.parametrize("kind", ["", "smoke", "dev", "official"])
