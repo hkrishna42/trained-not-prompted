@@ -1912,6 +1912,22 @@
     "test-engineer"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T4.4a",
+   "phase": "4",
+   "title": "The cost rule's second use: before each prompt attempt as a warning, and once more after the last model arm is frozen",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.3b",
+    "T2.9c"
+   ],
+   "accept": "The second use of protocol 9.6's cost rule as a mode of experiments/llm_cost_rule.py, once T2.9c's item on it is signed: with the frozen versions' own mean cost per day (from the guard, or the evaluator if no guard was played, or the practice episodes) and only the language-model work still to do, it gives the step that is reached from the step of T4.3 on, with cuts 1, 3, 6 and 7 alone, never back up; and before each prompt attempt from 1 on, before the guard and before the first practice episode the same sum as a warning, which cuts nothing, says when the step that would be reached changes, and says stop if not even cut 6 fits. It reads call logs and no score. Hand cases first, on constructed costs, one on each limit and one beside it. Conditions and places: prof-rl, event 4419.",
+   "review": [
+    "integrity-auditor",
+    "prof-rl"
+   ],
+   "gate": "G4"
   }
  ]
 }
