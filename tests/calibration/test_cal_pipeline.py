@@ -11,7 +11,8 @@ import re
 import shutil
 import subprocess
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
+from itertools import product
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -112,7 +113,7 @@ def without_quantiles(x):
     be published if at least five stand behind it (event 2914)."""
     if isinstance(x, list):
         return [without_quantiles(v) for v in x]
-    return {k: without_quantiles(v) for k, v in x.items() if k not in ("envelope", "price_variation", "median_lift", "largest_lift")} if isinstance(x, dict) else x
+    return {k: without_quantiles(v) for k, v in x.items() if k not in ("envelope", "by_rests_on", "price_variation", "median_lift", "largest_lift")} if isinstance(x, dict) else x
 
 
 def test_no_value_of_an_item_and_no_table_by_item_is_in_the_open_record(done):
@@ -182,19 +183,49 @@ def test_what_is_left_out_cannot_be_found_by_subtraction():
     """D-0329. A class or a department that is left out could be found from the sum over all of them and the others. So if
     one is too small, a table that adds up gives none. The drawn SKUs are given by source instead of their sum, since a
     fixed sentence of 5.2 needs the number of the `data` SKUs (event 3188). In a list of departments only the numbers of
-    items inside them add up, as those of the drawn SKUs do to the number of all drawn SKUs."""
+    items inside them add up, as those of the drawn SKUs do to the number of all drawn SKUs. A group inside each class, as
+    its `data` SKUs are, adds up as the classes do."""
     says = {"says": fit.TOO_FEW}
     assert "of a group of fewer than five items" in fit.TOO_FEW  # below, a group of seven and a sum of twelve are told it too, so it may not be said of them
-    for by in ("by_class", "by_dept"):
+    for by in ("by_class", "by_dept", "by_rests_on"):
         days = lambda *n: {"listed": 60, by: {c: {"items": k, "listed": 5 * k} for c, k in zip("ABC", n, strict=True)}}  # noqa: B023
         assert fit.published(days(5, 7, 0)) == days(5, 7, 0)
         assert fit.published(days(2, 7, 5)) == {"listed": 60, by: {c: {"items": k, **says} for c, k in zip("ABC", (2, 7, 5), strict=True)}}
     drawn = lambda n, weak: {"items": n + weak, "rest": 4, "by_source": {"data": {"items": n, "rest": 3}, "weak": {"items": weak, "rest": 1}}}
     assert fit.published([drawn(9, 5), drawn(9, 0)]) == [drawn(9, 5), drawn(9, 0)]  # here it is the sum that is left out
     assert fit.published(drawn(9, 3)) == {"items": 12, **says, "by_source": {"data": {"items": 9, "rest": 3}, "weak": {"items": 3, **says}}}
+    # how many rest on their department is the sum again, so the split by it goes with the sum
+    split = {"by_rests_on": {"own": {"items": 7, "up": 1.2}, "department": {"items": 5, "up": 1.4}}}
+    assert fit.published(drawn(7, 5) | split) == drawn(7, 5) | split and fit.published(drawn(9, 3) | split) == fit.published(drawn(9, 3))
+    data = lambda n: {"items": n, "rest": 1}
+    shares = lambda p, n: {"items": 20, "share": 0.4, "data": data(p + n), "by_class": {"P": {"items": 12, "share": 0.3, "data": data(p)}, "N": {"items": 8, "share": 0.5, "data": data(n)}}}
+    assert fit.published([shares(7, 5), shares(7, 0)]) == [shares(7, 5), shares(7, 0)]
+    beside = fit.published(shares(8, 3))
+    assert beside == shares(8, 3) | {"by_class": {"P": {"items": 12, "share": 0.3, "data": {"items": 8, **says}}, "N": {"items": 8, "share": 0.5, "data": {"items": 3, **says}}}}
     dept = lambda n, drawn: {"dept": "D", "items": n, "s_d": 0.1, "drawn": {"items": drawn, "sd": 0.2}}
     assert fit.published([dept(9, 7), dept(6, 5), dept(8, 4)]) == [dept(9, 7), dept(6, 5), dept(8, 4) | {"drawn": {"items": 4, **says}}]
     assert fit.published([dept(9, 7), dept(1, 1), dept(8, 4)]) == [dept(9, 7) | {"drawn": {"sd": 0.2}}, {"dept": "D", "items": 1, **says}, dept(8, 4) | {"drawn": says}]
+
+
+def test_no_count_that_is_left_out_can_be_worked_out_from_the_open_record():
+    """D-0329, for how many SKUs rest on their department: every mix of 0, 3 or 5 SKUs by class and source, each with every
+    number of them that do. Mixes with the same open record are put together, and they must differ in each count that it
+    leaves out. Only if none or all of five `data` SKUs or more do, which is printed, is it said of each class. The yes-or-no
+    answers are not looked at here: at their limit they can tell (docs/review_responses/T2.4a-round1.md, What stays open)."""
+    behind = defaultdict(set)
+    for p, n, weak, other in product((0, 3, 5), repeat=4):
+        for x, y, z in product(range(p + 1), range(n + 1), range(weak + 1)):
+            cells = ((p, x, "short", "data"), (n, y, "non_perishable", "data"), (weak, z, "short", "weak"), (other, 0, "short", "edge_elastic"), (other, 0, "non_perishable", "edge_elastic"))
+            rows = [{"dept": "A", "shelf_class": shelf, "source": source, "rests_on": "department" if k < on else "own"} for size, on, shelf, source in cells for k in range(size)]
+            apart = {"own": {"items": p + n + weak - x - y - z}, "department": {"items": x + y + z}}
+            counts = fit.count_sources([r["shelf_class"] for r in rows], [r["source"] for r in rows])
+            shown = json.dumps(fit.published({"source_counts": counts, "not_data_share": fit.not_data_share(counts, rows),
+                                              **fit.drawn_report(["A"], [{"told": {"items": len(rows), "omega_at_floor": False}}], rows, apart)}))
+            none_or_all = p + n >= 5 and x + y in (0, p + n)
+            for name, on, size in (("a class", x, p), ("the other class", y, n), ("data", x + y, p + n), ("weak", z, weak), ("drawn", x + y + z, p + n + weak)):
+                if 0 < size < 5 and not (none_or_all and "class" in name):
+                    behind[shown, name].add(on)
+    assert len(behind) > 500 and min(map(len, behind.values())) > 1
 
 
 def test_with_fewer_than_five_items_in_all_there_is_no_record(done, tmp_path, monkeypatch):
@@ -446,9 +477,26 @@ def test_source_counts_are_given_under_every_specification_and_fit(done):
     assert c["primary"] == {**want(done.skus), "by_class": by_class}
     n_p, not_data = n["short"] + n["medium"], done.whole["not_data_share"]
     assert (not_data["items"], not_data["share"]) == (len(done.skus), pytest.approx(1 - c["primary"]["data"] / len(done.skus)))
-    assert not_data["by_class"] == {"perishable": {"items": n_p, "share": pytest.approx(1 - (by_class["short"]["data"] + by_class["medium"]["data"]) / n_p)},
-                                    "non_perishable": {"items": n["non_perishable"], "share": pytest.approx(1 - by_class["non_perishable"]["data"] / n["non_perishable"])}}
+    seen = {"perishable": {"items": n_p, "share": pytest.approx(1 - (by_class["short"]["data"] + by_class["medium"]["data"]) / n_p)},
+            "non_perishable": {"items": n["non_perishable"], "share": pytest.approx(1 - by_class["non_perishable"]["data"] / n["non_perishable"])}}
+    assert {c: {k: v for k, v in x.items() if k != "data_skus"} for c, x in not_data["by_class"].items()} == seen
     assert done.result["questions_for_hari"]["sources"] == (max(x["share"] for x in (not_data, *not_data["by_class"].values())) > 0.5)
+
+
+def test_the_fifty_percent_test_is_counted_again_with_the_data_skus_on_their_department_as_not_data(done):
+    """Event 3349, point 4. A SKU that rests on its department and is not `data` counts once. These `data` SKUs are a group of
+    their own, so that a class with fewer than five of them does not tell what single ones do."""
+    row = lambda n, shelf, source, rests_on: [{"shelf_class": shelf, "source": source, "rests_on": rests_on}] * n
+    rows = [*row(3, "short", "data", "own"), *row(2, "short", "data", "department"), *row(1, "short", "weak", "department"), *row(2, "medium", "data", "own"), *row(2, "medium", "edge_elastic", "own"),
+            *row(6, "non_perishable", "data", "own"), *row(1, "non_perishable", "data", "department"), *row(3, "non_perishable", "wrong_sign", "department")]
+    group = lambda n, share, data, on, again: {"items": n, "share": pytest.approx(share), "data_skus": {"items": data, "rest_on_the_department": on, "share_if_these_count_too": pytest.approx(again)}}
+    counts = fit.count_sources([x["shelf_class"] for x in rows], [x["source"] for x in rows])
+    assert fit.not_data_share(counts, rows) == {**group(20, 0.3, 14, 3, 0.45), "by_class": {"perishable": group(10, 0.3, 7, 2, 0.5), "non_perishable": group(10, 0.3, 7, 1, 0.4)}}
+    none = fit.not_data_share(fit.count_sources(["short"], ["weak"]), row(1, "short", "weak", "own"))["by_class"]["non_perishable"]
+    assert none == {"items": 0, "share": None, "data_skus": {"items": 0, "rest_on_the_department": 0, "share_if_these_count_too": None}}
+    mine = [x for x in done.sku_report if x["source"] == "data"]
+    on = sum(x["rests_on"] == "department" for x in mine)
+    assert done.whole["not_data_share"]["data_skus"] == {"items": len(mine), "rest_on_the_department": on, "share_if_these_count_too": pytest.approx(1 - (len(mine) - on) / len(done.skus))}
 
 
 def test_each_standard_error_has_a_clustered_one_beside_it_with_the_counts_it_would_give(done):
@@ -486,7 +534,7 @@ def made_records(beta, s, own_weights=(0.5, 0.5, 0.5)):
 
 def test_without_a_drawn_sku_the_elasticity_has_no_envelope_and_says_so():
     """Protocol 8.2 with N1 of event 2813: an envelope is read over the drawn SKUs."""
-    skus, _, envelope = made_records([-1.0, 0.5, -9.0], [0.1, 0.4, 0.1])
+    skus, _, envelope, _ = made_records([-1.0, 0.5, -9.0], [0.1, 0.4, 0.1])
     assert [x["source"] for x in skus] == ["edge_inelastic", "wrong_sign", "edge_elastic"]
     assert envelope["items"] == 0 and envelope["up"] == envelope["down"] == {"median": None, "p80": None, "max": None}
     assert envelope["label"] == "no statistical calibration envelope: no SKU's elasticity is drawn"
@@ -496,14 +544,15 @@ def test_without_a_drawn_sku_the_elasticity_has_no_envelope_and_says_so():
 def test_each_alternative_estimate_can_be_the_end_of_an_items_envelope():
     """Protocol 8.2, parts 2 and 3. Here the fit that keeps suspect days is a tenth steeper, the item's own estimate a tenth
     flatter and the department's -2, and part 1 is narrow."""
-    _, report, _ = made_records([-3.0, -2.0, -1.9], [0.01] * 3)
+    _, report, _, _ = made_records([-3.0, -2.0, -1.9], [0.01] * 3)
     assert [x["envelope"]["up"] for x in report] == pytest.approx([1.1] * 3)              # the fit that keeps suspect days
     assert [x["envelope"]["down"] for x in report] == pytest.approx([2 / 3, 0.9, 0.9])    # the department's, then the item's own
+    assert [x["envelope_set_by"] for x in report] == [{"up": "suspect days", "down": "pooling"}] * 3
 
 
 def test_an_estimate_next_to_0_can_be_written():
     """The standard error of its log is huge, and e to that power is no number any more."""
-    _, report, _ = made_records([-0.0001, -3.0, -3.0], [9000.0, 0.1, 0.1])
+    _, report, _, _ = made_records([-0.0001, -3.0, -3.0], [9000.0, 0.1, 0.1])
     assert report[0]["envelope"]["up"] > 1e300 and report[0]["envelope"]["down"] == 0
     json.dumps(report, allow_nan=False, default=fit.plain)
 
@@ -661,14 +710,25 @@ def test_the_score_of_the_floored_item_stores_stays_closed_if_few_items_are_behi
 
 def test_what_hari_is_asked_and_from_which_share_on(done):
     """5.2, E6 and E7. The rule sees the record with its small groups and nothing else. No count of a test store is in it, so
-    none can trigger a question (V6)."""
-    record = lambda not_data=0.5, floored=5, listed_only=2, overall=0.1: {
-        "not_data_share": {"items": 9, "share": overall, "by_class": {"perishable": {"items": 9, "share": not_data}, "non_perishable": {"items": 0, "share": None}}},
+    none can trigger a question (V6). And event 3349: the 50% test has another answer, over all or in a class, if the `data`
+    SKUs on their department count as not `data`; or the drawn SKUs show the case that it names. With one to four of them
+    D-0334 asks Hari anyway."""
+    record = lambda not_data=0.5, floored=5, listed_only=2, overall=0.1, again=None, drawn=9, more=False, at_floor=0: {
+        "not_data_share": {"items": 9, "share": overall, "data_skus": {"items": 5, "share_if_these_count_too": (again or (overall, not_data))[0]}, "by_class": {
+            "perishable": {"items": 9, "share": not_data, "data_skus": {"items": 5, "share_if_these_count_too": (again or (overall, not_data))[1]}},
+            "non_perishable": {"items": 0, "share": None, "data_skus": {"items": 0, "share_if_these_count_too": None}}}},
+        "envelope": {"elasticity": {"items": drawn, "more_than_half_rest_on_the_department": more}},
+        "drawn_skus_by_omega": {"by_dept": {"at_its_floor": {"items": 9, "drawn_skus": at_floor}, "elsewhere": {"items": 9, "drawn_skus": 9}}},
         "perishables_without_a_markdown": {"by_dept": {"A": {"items": 9, "perishable_skus": 3, "without_a_markdown": listed_only}, "B": {"items": 9, "perishable_skus": 1, "without_a_markdown": 0}}},
         "dispersion_limits": {"train_and_dev": {"item_stores": 100, "floored": floored, "capped": 100}}}
     asked = lambda r: [k for k, v in fit.questions(r).items() if v]
     assert asked(record()) == [] and asked(record(not_data=0.51)) == asked(record(overall=0.51)) == ["sources"]
     assert asked(record(floored=6)) == ["dispersion"] and asked(record(listed_only=3)) == ["markdowns"]
+    assert asked(record(again=(0.5, 0.5))) == [] and asked(record(again=(0.51, 0.5))) == asked(record(again=(0.5, 0.51))) == ["sources_counted_again"]
+    assert asked(record(not_data=0.51, again=(0.5, 0.6))) == ["sources"]  # the class's answer is yes both times
+    assert asked(record(not_data=0.51, again=(0.51, 0.6))) == ["sources", "sources_counted_again"]  # whatever the first count says
+    assert asked(record(more=True)) == asked(record(at_floor=1)) == asked(record(drawn=1)) == asked(record(drawn=4)) == ["drawn_skus"]
+    assert asked(record(drawn=0)) == asked(record(drawn=5)) == []
     assert done.result["questions_for_hari"] == fit.questions(done.whole)
 
 
@@ -889,7 +949,7 @@ def test_envelopes_come_from_the_three_parts_and_the_drawn_skus(done):
     cents, ref = done.prices("train_dev")
     h = 100 * cents / np.maximum(ref, 1)
     moved = ((cents > 0) & (cents != ref) & (h >= 49.5) & (h < 120.5)).any(axis=(1, 2))
-    ups, downs = [], []
+    ups, downs, parts = [], [], []
     for x, w, has_own in zip(done.skus, done.sku_report, moved, strict=True):
         beta, kept, own = x["beta_tilde"], done.estimates["keeps_suspect_days"], done.estimates["unpooled"]
         assert w["beta_keeps_suspect_days"] == kept[x["dept"]]["elasticity"][x["item"]][0] and (w["beta_own_item"] is not None) == has_own
@@ -899,9 +959,13 @@ def test_envelopes_come_from_the_three_parts_and_the_drawn_skus(done):
         up, down = max(1.96 * x["s"], *logs), max(1.96 * x["s"], *(-v for v in logs))
         assert w["envelope"] == {"up": pytest.approx(math.exp(up)), "down": pytest.approx(math.exp(-down))}
         assert w["rests_on"] in ("own", "department") and (w["rests_on"] == "own") == (w["own_weight"] >= 0.5)
+        widths = lambda sign: {"1.96 s": 1.96 * x["s"], "suspect days": sign * logs[0], "pooling": max(sign * v for v in logs[1:])}  # noqa: B023
+        part = {side: max(widths(sign), key=widths(sign).get) for side, sign in (("up", 1), ("down", -1))}
+        assert w["envelope_set_by"] == part
         if x["source"] in ("data", "weak"):
             ups.append(up)
             downs.append(down)
+            parts.append(part)
     e = done.result["envelope"]
     assert e["elasticity"]["items"] == len(ups) >= 5
     assert e["elasticity"]["up"]["median"] == pytest.approx(math.exp(np.median(ups))) and e["elasticity"]["down"]["median"] == pytest.approx(math.exp(-np.median(downs)))
@@ -911,6 +975,12 @@ def test_envelopes_come_from_the_three_parts_and_the_drawn_skus(done):
     assert done.result["items_with_no_own_estimate"] == int((~moved).sum())
     rest = [w["rests_on"] == "department" for x, w in zip(done.skus, done.sku_report, strict=True) if x["source"] in ("data", "weak")]
     assert (done.whole["drawn_skus"]["items"], done.whole["drawn_skus"]["rest_on_the_department"]) == (len(ups), sum(rest))
+    counted = lambda mine: {side: {p: sum(parts[k][side] == p for k in mine) for p in ("1.96 s", "suspect days", "pooling")} for side in ("up", "down")}
+    assert e["elasticity"]["set_by"] == counted(range(len(ups)))
+    for name, mine in (("own", [k for k, on in enumerate(rest) if not on]), ("department", [k for k, on in enumerate(rest) if on])):
+        got = done.whole["drawn_skus"]["by_rests_on"][name]
+        assert got["items"] == len(mine) == (len(ups) if name == "own" else 0) and got["set_by"] == counted(mine)  # none of the drawn SKUs of this run rests on its department
+        assert (got["up"]["median"], got["down"]["median"]) == ((e["elasticity"]["up"]["median"], e["elasticity"]["down"]["median"]) if mine else (None, None))
     assert done.whole["drawn_skus_by_omega"] == {"by_dept": {"at_its_floor": {"items": 0, "drawn_skus": 0}, "elsewhere": {"items": len(done.skus), "drawn_skus": len(ups)}}}
     assert not any(x["omega_at_floor"] for x in done.result["fits"]["primary"].values())
 
@@ -921,8 +991,8 @@ def test_the_drawn_skus_that_rest_on_their_department_are_counted():
     row = lambda dept, source, rests_on: {"dept": dept, "source": source, "rests_on": rests_on}
     rows = [row("A", "data", "own")] * 3 + [row("A", "data", "department")] * 2 + [row("B", "weak", "department")] * 3 + [row("B", "edge_elastic", "department")] * 2 + [row("C", "data", "own")]
     parts = [{"told": {"items": n, "omega_at_floor": floor}} for n, floor in ((5, False), (5, True), (1, True))]
-    assert fit.drawn_report(["A", "B", "C"], parts, rows) == {
-        "drawn_skus": {"items": 9, "rest_on_the_department": 5, "by_source": {"data": {"items": 6, "rest_on_the_department": 2}, "weak": {"items": 3, "rest_on_the_department": 3}}},
+    assert fit.drawn_report(["A", "B", "C"], parts, rows, "the ends") == {
+        "drawn_skus": {"items": 9, "rest_on_the_department": 5, "by_source": {"data": {"items": 6, "rest_on_the_department": 2}, "weak": {"items": 3, "rest_on_the_department": 3}}, "by_rests_on": "the ends"},
         "drawn_skus_by_omega": {"by_dept": {"at_its_floor": {"items": 5, "drawn_skus": 3}, "elsewhere": {"items": 6, "drawn_skus": 6}}}}
 
 
@@ -932,6 +1002,20 @@ def test_the_envelope_says_if_more_than_half_of_its_skus_rest_on_their_departmen
     than half, and 2 of 2 is."""
     envelope = made_records([-3.0, -3.0, -9.0], [0.1, 0.6, 0.1], own_weights)[2]
     assert envelope["items"] == 2 and envelope["more_than_half_rest_on_the_department"] is more
+
+
+def test_the_envelopes_ends_are_given_apart_for_the_skus_that_rest_on_their_department():
+    """Event 3349, point 5: the ends without those SKUs, for which s is probably too small, and how many widths each part
+    sets. The first SKU rests on its own prices, the second and third on the department; the third's 1.96 s is the widest."""
+    _, report, envelope, split = made_records([-3.0, -2.5, -4.0], [0.01, 0.01, 1.0], [0.5, 0.49, 0.1])
+    ends = lambda up, down: {"up": pytest.approx({"median": math.exp(np.median(up)), "p80": math.exp(np.quantile(up, 0.8)), "max": math.exp(max(up))}),
+                             "down": pytest.approx({"median": math.exp(-np.median(down)), "p80": math.exp(-np.quantile(down, 0.8)), "max": math.exp(-max(down))})}
+    up, down = [math.log(1.1), math.log(1.1), 1.96], [math.log(3 / 2), math.log(2.5 / 2), 1.96]
+    says = lambda s, suspect, pooling: {"1.96 s": s, "suspect days": suspect, "pooling": pooling}
+    assert [x["envelope_set_by"] for x in report] == [{"up": "suspect days", "down": "pooling"}] * 2 + [{"up": "1.96 s", "down": "1.96 s"}]
+    assert split == {"own": {"items": 1, **ends(up[:1], down[:1]), "set_by": {"up": says(0, 1, 0), "down": says(0, 0, 1)}},
+                     "department": {"items": 2, **ends(up[1:], down[1:]), "set_by": {"up": says(1, 1, 0), "down": says(1, 0, 1)}}}
+    assert envelope == {"items": 3, **ends(up, down), "set_by": {"up": says(1, 2, 0), "down": says(1, 0, 2)}, "more_than_half_rest_on_the_department": True}
 
 
 def test_the_level_envelope_can_be_recomputed_from_the_three_fits(done):
@@ -1165,6 +1249,12 @@ def test_versions_and_inputs_are_recorded(done):
     assert r["code"]["rests_on"] == {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in used}
     price_rows = len((done.folder / "sell_prices.csv").read_text().splitlines()) - 1
     assert r["inputs"]["counts"] == {"series": 47 * 5, "items": 47, "stores": 5, "days": T, "calendar_days": 1008, "price_rows": price_rows}
+
+
+def test_the_code_is_hashed_before_it_runs(done):
+    """A file edited while a run goes on must not pass for the one that ran (T2.10a's author). runkit.run_fit says of the
+    code that it was edited once the run has begun to read."""
+    assert done.result["code"]["edited"] is False
 
 
 def test_time_and_memory_are_recorded(done):

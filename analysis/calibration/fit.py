@@ -105,6 +105,7 @@ RESTS_ON = (*(f"src/storegym/{m}.py" for m in ("assign", "env", "params", "world
 OPERATING = ROOT / "configs" / "params" / "operating_t25.json"
 DRAWN = ("data", "weak")  # 5.2 step 4: the sources whose elasticity is drawn in each world
 KINDS = ("primary", "keeps_suspect_days", "unpooled")  # 5.3 items 2 and 3; the first gives the parameter file
+PARTS = ("1.96 s", "suspect days", "pooling", "pooling")  # 8.2's three, by the row of rules.envelope: the third has two alternatives
 MARGIN = 0.001            # 5.3 item 5, nats per observation
 CRITERION = {"rule": "env_spec 5.3 item 5: the highest mean log predictive probability per holdout observation; within 0.001 nats of it the fewest parameters, then the higher score",
              "decisions": [{"decision": "D-0093", "ledger_seq": 485}, {"decision": "D-0099", "ledger_seq": 522}, {"decision": "D-0304", "ledger_seq": 2825}]}
@@ -406,19 +407,24 @@ def count_sources(classes, sources) -> dict:
     return {**count(sources), "by_class": {c: count([s for s, x in zip(sources, classes, strict=True) if x == c]) for c in CLASSES}}
 
 
-def not_data_share(counts: dict) -> dict:
-    """Of 5.2's 50% test: the share of the SKUs whose source is not `data`, over all and by the two classes of that test."""
-    def share(*tables):
-        n = sum(t["items"] for t in tables)
-        return {"items": n, "share": 1 - sum(t["data"] for t in tables) / n if n else None}
+def not_data_share(counts: dict, sku_report) -> dict:
+    """Of 5.2's 50% test: the share of the SKUs whose source is not `data`, over all and by the two classes of that test. And
+    counted again, which sets nothing (event 3349): the share if the `data` SKUs that rest on their department count as not
+    `data` too. That is said of the `data` SKUs, a group of their own: of fewer than five it would tell what single ones do."""
+    of, on_dept = counts["by_class"], Counter(x["shelf_class"] for x in sku_report if x["source"] == "data" and x["rests_on"] == "department")
 
-    of = counts["by_class"]
-    return {**share(counts), "by_class": {"perishable": share(of["short"], of["medium"]), "non_perishable": share(of["non_perishable"])}}
+    def share(*classes):
+        n, data, on = (sum(v) for v in zip(*((of[c]["items"], of[c]["data"], on_dept[c]) for c in classes), strict=True))
+        without = lambda left: 1 - left / n if n else None
+        return {"items": n, "share": without(data), "data_skus": {"items": data, "rest_on_the_department": on, "share_if_these_count_too": without(data - on)}}
+
+    return {**share(*CLASSES), "by_class": {"perishable": share("short", "medium"), "non_perishable": share("non_perishable")}}
 
 
 def fits_sources(items, classes, bands, fits, sku_report) -> dict:
     """The SKUs of each source under every fit to all days, and those that the refit's clustered standard errors would
-    have led to, which set nothing (E2, E11). An item whose price never moves has no unpooled estimate (E4)."""
+    have led to, which set nothing (E2, E11). They take omega as known too, so they do not show an s that is too small for
+    that reason (event 3349). An item whose price never moves has no unpooled estimate (E4)."""
     found = {kind: sources(items, fits[kind], bands) for kind in KINDS}
     found["unpooled"] = [s if x["beta_own_item"] is not None else "no_estimate" for s, x in zip(found["unpooled"], sku_report, strict=True)]
     found["primary_clustered"] = sources(items, fits["primary"], bands, "s_clustered")
@@ -517,8 +523,9 @@ def level_envelope(fits: dict, dev: int) -> dict:
     return as_factors(rules.envelope(of("primary", "se"), [of(kind, "log_expected_demand") - demand for kind in KINDS[1:]]))
 
 
-def sku_records(c: Choice, fits: dict, classes, bands) -> tuple[list[dict], list[dict], dict]:
-    """(the parameter file's SKUs, the report's SKUs, the elasticity envelope)."""
+def sku_records(c: Choice, fits: dict, classes, bands) -> tuple[list[dict], list[dict], dict, dict]:
+    """(the parameter file's SKUs, the report's SKUs, the elasticity envelope over the drawn SKUs, and its ends over those of
+    them that rest on their own prices and over those that rest on their department, for event 3349)."""
     first = {key: joined(c.items, fits["primary"], key) for key in ("beta", "s", "loading", "own_weight", "s_clustered", "outside_span", "lift_above_cap", "moved", "sd_log_price_ratio")}
     beta_d = {i: p["beta_d"] for p in fits["primary"] for i in p["items"]}
     kept, own = joined(c.items, fits["keeps_suspect_days"], "beta"), joined(c.items, fits["unpooled"], "beta")
@@ -536,26 +543,34 @@ def sku_records(c: Choice, fits: dict, classes, bands) -> tuple[list[dict], list
         report.append({**head, "source": skus[-1]["source"], "beta_tilde": x["beta"], "s": x["s"], "s_clustered": x["s_clustered"], "loading": x["loading"],
                        "truncated_mass": mass[k], "beta_keeps_suspect_days": kept[k], "beta_own_item": None if math.isnan(own[k]) else own[k], "beta_department": beta_d[i],
                        "envelope": {"up": factor(width["up"]["each"][k]), "down": factor(-width["down"]["each"][k])},
+                       "envelope_set_by": {side: PARTS[width[side]["set_by"][k]] for side in ("up", "down")},
                        "own_weight": x["own_weight"], "rests_on": "own" if x["own_weight"] >= 0.5 else "department",
                        "fitted_days_off_reference": x["moved"], "sd_log_price_ratio": x["sd_log_price_ratio"],
                        "days_set_aside_by_price": x["outside_span"], "days_with_a_lift_above_8": x["lift_above_cap"], "deep_discounts": deep[i]})
+
+    def ends(chosen):
+        e = rules.envelope(np.array(first["s"])[chosen], [a[chosen] for a in alternatives])
+        return {"items": len(chosen), **as_factors(e), "set_by": {side: dict.fromkeys(PARTS, 0) | Counter(PARTS[row] for row in e[side]["set_by"]) for side in ("up", "down")}}
+
     drawn = [k for k, x in enumerate(skus) if x["source"] in DRAWN]
-    ends = as_factors(rules.envelope(np.array(first["s"])[drawn], [a[drawn] for a in alternatives]))
+    apart = {name: ends([k for k in drawn if report[k]["rests_on"] == name]) for name in ("own", "department")}
     label = {} if drawn else {"label": "no statistical calibration envelope: no SKU's elasticity is drawn"}
-    more = 2 * sum(report[k]["rests_on"] == "department" for k in drawn) > len(drawn)
-    return skus, report, {"items": len(drawn), **ends, "more_than_half_rest_on_the_department": more, **label}
+    more = 2 * apart["department"]["items"] > len(drawn)
+    return skus, report, {**ends(drawn), "more_than_half_rest_on_the_department": more, **label}, apart
 
 
-def drawn_report(depts, parts, sku_report) -> dict:
+def drawn_report(depts, parts, sku_report, ends_apart) -> dict:
     """8.2 with event 3188: how many of the drawn SKUs rest on their department, over all and by source; and how many are in
-    a department with omega at its floor. One of fewer than five items does not say so, and is counted elsewhere."""
+    a department with omega at its floor. One of fewer than five items does not say so, and is counted elsewhere. With
+    them stand the envelope's ends apart by what a SKU rests on (event 3349). Their numbers of SKUs are the first count
+    again, so where `published` leaves that out these go with it."""
     def count(*names):
         mine = [x for x in sku_report if x["source"] in names]
         return {"items": len(mine), "rest_on_the_department": sum(x["rests_on"] == "department" for x in mine)}
 
     floored = {d for d, p in zip(depts, parts, strict=True) if p["told"]["omega_at_floor"] and p["told"]["items"] >= FEW}
     sources = {name: [x["source"] for x in sku_report if (x["dept"] in floored) == at] for name, at in (("at_its_floor", True), ("elsewhere", False))}
-    return {"drawn_skus": {**count(*DRAWN), "by_source": {s: count(s) for s in DRAWN}},
+    return {"drawn_skus": {**count(*DRAWN), "by_source": {s: count(s) for s in DRAWN}, "by_rests_on": ends_apart},
             "drawn_skus_by_omega": {"by_dept": {name: {"items": len(x), "drawn_skus": sum(s in DRAWN for s in x)} for name, x in sources.items()}}}
 
 
@@ -606,9 +621,19 @@ def without_a_markdown(classes, depts, prices) -> dict:
 
 
 def questions(record: dict) -> dict:
-    """What the lead asks Hari before G2 (5.2, E6, E7), small groups counted. The record has no count of a test store."""
+    """What the lead asks Hari before G2, small groups counted. The record has no count of a test store.
+    - sources, dispersion, markdowns: 5.2's 50% test, E7 and E6.
+    - sources_counted_again: the 50% test has another answer, over all or in a class, if the `data` SKUs that rest on their
+      department count as not `data` (event 3349).
+    - drawn_skus: more than half of them rest on their department, or one is in a department with omega at its floor (event
+      3349); or there are one to four (D-0334)."""
     held, markdowns, not_data = record["dispersion_limits"]["train_and_dev"], record["perishables_without_a_markdown"]["by_dept"].values(), record["not_data_share"]
-    return {"sources": max(x["share"] for x in (not_data, *not_data["by_class"].values()) if x["items"]) > 0.5, "dispersion": held["floored"] > 0.05 * held["item_stores"],
+    tables = [x for x in (not_data, *not_data["by_class"].values()) if x["items"]]
+    first, again = [x["share"] > 0.5 for x in tables], [x["data_skus"]["share_if_these_count_too"] > 0.5 for x in tables]
+    drawn, at_floor = record["envelope"]["elasticity"], record["drawn_skus_by_omega"]["by_dept"]["at_its_floor"]["drawn_skus"]
+    return {"sources": any(first), "sources_counted_again": first != again,
+            "drawn_skus": 0 < drawn["items"] < FEW or drawn["more_than_half_rest_on_the_department"] or at_floor > 0,
+            "dispersion": held["floored"] > 0.05 * held["item_stores"],
             "markdowns": sum(x["without_a_markdown"] for x in markdowns) > sum(x["perishable_skus"] for x in markdowns) / 2}
 
 
@@ -620,9 +645,10 @@ TOO_FEW = f"values not shown, so that no value of a group of fewer than five ite
 def published(x):
     """D-0329: what a record, or a part of it, may show in git. A group is a table with a number of "items". One with one to
     four of them keeps its name and that number, and gives no value.
-    Nothing left out may be found by subtraction. The columns of a table "by_class" or "by_dept" add up to totals that are
-    printed, there or elsewhere, so if one of its groups is too small it gives no group's. Beside a table "by_source" it is
-    the sum that is left out, since 5.2's fixed sentence needs the number of the `data` SKUs (event 3188). In a list of
+    Nothing left out may be found by subtraction. The columns of a table "by_class", "by_dept" or "by_rests_on" add up to
+    totals that are printed, there or elsewhere, so if one of its groups is too small it gives no group's; nor, if a group
+    inside one of them is, that of any other. Beside a table "by_source" it is the sum that is left out, with all that would
+    give it, since 5.2's fixed sentence needs the number of the `data` SKUs (event 3188). In a list of
     departments only the numbers of items inside them add up, as those of the drawn SKUs do, so beside a small one the others
     leave these out."""
     small = lambda table: isinstance(table, dict) and table.get("items") in range(1, FEW)
@@ -633,9 +659,14 @@ def published(x):
         return x
     if small(x):
         return {**{k: x[k] for k in ("dept", "items") if k in x}, "says": TOO_FEW}
-    for by in ("by_class", "by_dept"):
-        if any(map(small, x.get(by, {}).values())):
-            x = {**x, by: {name: {"items": v["items"], "says": TOO_FEW} for name, v in x[by].items()}}
+    closed = lambda table: {"items": table["items"], "says": TOO_FEW}
+    for by in ("by_class", "by_dept", "by_rests_on"):
+        groups = x.get(by, {})
+        inside = {k for v in groups.values() for k, w in v.items() if small(w)}
+        if any(map(small, groups.values())):
+            x = {**x, by: {name: closed(v) for name, v in groups.items()}}
+        elif inside:
+            x = {**x, by: {name: {k: closed(w) if k in inside else w for k, w in v.items()} for name, v in groups.items()}}
     if any(map(small, x.get("by_source", {}).values())):
         x = {"items": x["items"], "says": TOO_FEW, "by_source": x["by_source"]}
     return {k: published(v) for k, v in x.items()}
@@ -677,6 +708,7 @@ def summary(values, items: int | None = None) -> dict:
 
 def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
     refuse_stale_files(ORIGIN[simulated])
+    code = code_version()  # not at the end: a file edited while the run goes on is not the one that runs
     started, folder, closed = time.perf_counter(), Path(folder), Path(out) / "blobs"
     closed.mkdir(parents=True, exist_ok=True)
     operating = json.loads(Path(params_path).read_text())
@@ -704,9 +736,9 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
         fits = {kind: [next(got) for _ in depts] for kind in KINDS}
         tests = list(go(partial(refit, theirs, cal, test_windows, spec, files.T, "test stores"), depts, [p["beta"] for p in fits["primary"]]))
         seconds["refits"] = time.perf_counter() - started - sum(seconds.values())
-    memory, cpu = usage(jobs)  # once the workers have ended, and before git is called
+    memory, cpu = usage(jobs)  # once the workers have ended
 
-    skus, sku_report, envelope = sku_records(c, fits, classes, bands)
+    skus, sku_report, envelope, ends_apart = sku_records(c, fits, classes, bands)
     levels = level_envelope(fits, len(windows) - 1)
     counts = fits_sources(c.items, classes, bands, fits, sku_report)
     ours_read, theirs_read = ([r for r in files.reads if (r["purpose"] == "test_fit") == test_stores] for test_stores in (False, True))
@@ -726,7 +758,7 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
     result = {
         "metrics": {"skus": len(c.items), "data_skus": sum(x["source"] == "data" for x in skus), "drawn_skus": envelope["items"], "selected_score": chosen["score"]},
         "data_origin": ORIGIN[simulated],
-        "code": code_version(), "versions": {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__},
+        "code": code, "versions": {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__},
         "inputs": {"folder": shown(folder), "sha256": hashes, "counts": files.counts, "reads": [{k: r[k] for k in ("purpose", "table", "stores", "first_day", "last_day")} for r in files.reads],
                    "prices_not_in_whole_cents": sum(r["not_whole_cents"] for r in ours_read if r["purpose"] == "fit" and r["table"] == "prices")},
         "stores": split, "windows": windows + test_windows, "items": c.counts,
@@ -735,8 +767,8 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
         "selected": {k: chosen[k] for k in ("spec", "score", "parameters")}, "holdout_checks": checks,
         "fits": {kind: by_dept(depts, fits[kind], "told") for kind in KINDS}, "test_stores_fit": "passed",  # or the run had stopped
         "days": day_counts(c.items, classes, fits["primary"]),
-        "source_counts": {"candidates": [r["source_counts"] for r in rows], **counts}, "not_data_share": not_data_share(counts["primary"]),
-        **drawn_report(depts, fits["primary"], sku_report),
+        "source_counts": {"candidates": [r["source_counts"] for r in rows], **counts}, "not_data_share": not_data_share(counts["primary"], sku_report),
+        **drawn_report(depts, fits["primary"], sku_report, ends_apart),
         "items_with_no_own_estimate": sum(x["beta_own_item"] is None for x in sku_report), "loadings_floored_at_0": sum(p["loadings_floored"] for p in fits["primary"]),
         "envelope": {"elasticity": envelope, "level": levels},
         "departments": [{"dept": d, "items": len(p["items"]), "beta_d": p["beta_d"], "s_d": p["s_d"], "omega": p["omega"],
@@ -812,7 +844,8 @@ def code_version() -> dict:
 
 def usage(jobs: int) -> tuple[dict, float]:
     """(the largest resident size of this process and of any one worker that has ended, in bytes; CPU seconds of all).
-    The system counts every program this process ever started. With one job none of them is a worker."""
+    The system counts every program this process ever started. With one job none of them is a worker, and with more the two
+    short calls of git in code_version are among them."""
     unit = 1 if sys.platform == "darwin" else 1024
     main, children = (resource.getrusage(who) for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN))
     seconds = lambda x: x.ru_utime + x.ru_stime

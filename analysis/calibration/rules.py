@@ -155,11 +155,13 @@ def log_ratio_to(other, estimate):
 def envelope(s, alternatives) -> dict:
     """In each direction, each SKU's widest of 1.96 s and its distances to the alternatives (one row each, on the
     log scale; nan where there is no such estimate), with the median over the SKUs, which is the envelope's end, the
-    80th percentile and the maximum. With no SKU there is no end."""
+    80th percentile and the maximum. With no SKU there is no end. "set_by" is the row each width comes from: 0 for 1.96 s,
+    k for the k-th alternative, and the first of equal ones."""
     out = {}
     for name, sign in (("up", 1), ("down", -1)):
-        each = np.fmax.reduce([Z95 * np.asarray(s), *(sign * np.asarray(alternatives))])
-        out[name] = {"median": _quantile(each, 0.5), "p80": _quantile(each, 0.8), "max": _quantile(each, 1.0), "each": each.tolist()}
+        rows = [Z95 * np.asarray(s), *(sign * np.asarray(alternatives))]
+        each = np.fmax.reduce(rows)
+        out[name] = {"median": _quantile(each, 0.5), "p80": _quantile(each, 0.8), "max": _quantile(each, 1.0), "each": each.tolist(), "set_by": np.nanargmax(rows, axis=0).tolist()}
     return out
 
 

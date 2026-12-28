@@ -6,7 +6,7 @@ from collections import Counter
 
 import numpy as np
 import pytest
-from runkit import groups, numbers, world
+from runkit import edited_by, groups, numbers, world
 
 from analysis.calibration import fit, rules, worldcheck
 from storegym.world import GRID
@@ -148,7 +148,7 @@ def test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read(done,
     refused(done, tmp_path / "3", [*all_four[:3], other], "are not those of the parameter file")
     windows = done.fitted["windows"]  # one world for every window and store
     with pytest.raises(ValueError, match=r"the parameter file has \{'train': 4, 'dev': 2\}"):
-        worldcheck.read_worlds([tmp_path / "0"], done.fitted | {"windows": [windows[0], *windows]})
+        worldcheck.read_worlds(sorted((tmp_path / "0").iterdir()), done.fitted | {"windows": [windows[0], *windows]})
 
 
 def test_a_world_given_twice_is_refused(done, tmp_path):
@@ -204,6 +204,22 @@ def test_the_report_holds_no_list_of_estimates(checked):
     def lists(x):
         return [x] * isinstance(x, list) + [y for v in (x.values() if isinstance(x, dict) else x if isinstance(x, list) else ()) for y in lists(v)]
     assert max(sum(isinstance(v, float) for v in x) for x in lists(json.loads(json.dumps(checked[0], default=fit.plain)))) <= 2
+
+
+def test_the_code_is_hashed_before_the_worlds_are_checked(done, checked, tmp_path, monkeypatch):
+    for k, w in enumerate(checked[1]):
+        (tmp_path / f"{k}.json").write_text(json.dumps(w))
+    hashes, read = {fit.shown(f): fit.sha256(f) for f in tmp_path.iterdir()}, worldcheck.read_worlds
+
+    def then_edit(*a):
+        worlds = read(*a)
+        for f in tmp_path.iterdir():
+            f.write_text("another world")
+        return worlds
+    monkeypatch.setattr(worldcheck, "read_worlds", then_edit)
+    edited_by(monkeypatch, worldcheck, "read_worlds")
+    r = worldcheck.check(done.out, [tmp_path])
+    assert r["code"] == "as it ran" and r["worlds"]["sha256"] == hashes  # and so are the worlds
 
 
 def test_the_program_reads_files_as_well_as_folders_and_needs_a_run(done, checked, tmp_path, monkeypatch):
