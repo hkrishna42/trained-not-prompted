@@ -1142,6 +1142,14 @@ def test_other_shelves_are_empty_and_no_price_or_order_changes(lab):
     assert "did not change" in one(o, "shifts", curve="s_b up")["note"]
 
 
+def test_the_same_units_in_another_number_of_orders(lab):
+    """D-0540. The units of a SKU-day and the price are as without a shift; one order of two cases stands for two of one, which the units an order alone show."""
+    o, closed = lab.read("shifts", bitten(lab, days=on_every_level(moves(((2,) * 6, (0,) * 6, (0,) * 6)))))
+    r = one(closed, "shifts", curve="s_b up")
+    assert (r["mean_price"], r["units_per_sku_day"], r["units_per_order"]) == (1, 1, 2)
+    assert not one(o, "shifts", curve="s_b up")["note"]
+
+
 def test_the_range_over_the_worlds(lab):
     """The orders of the first world alone move. And where a ratio is not defined on one of the worlds, there is no range."""
     r = one(lab.read("shifts", bitten(lab, days=on_every_level(moves(LATER), moves())))[0], "shifts", curve="s_b up")
