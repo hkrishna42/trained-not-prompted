@@ -60,10 +60,10 @@ def moves(cases=((1,) * 6, (0,) * 6, (1,) * 6), first_item=3):
     return {"price_index": np.array([[first_item, 5, 5, 5, 5, 5]] * 3), "order_placed": np.array(cases)}
 
 
-def begin(lab, run, kind="analysis"):
+def begin(lab, run, kind="analysis", campaign=None, label="analysis", mode="first", inputs=()):
     """The start of a run of the program itself, as the harness files it before the command begins."""
-    lab.event("run_start", "run-operator", {"run_id": run, "arm": "analysis", "kind": kind, "worlds": None, "campaign": None, "inputs": [], "freezes": {},
-                                            "config_sha": None, "seed": None, "cmd": ["python", "-m", "analysis.pilot"]})
+    lab.event("run_start", "run-operator", {"run_id": run, "arm": label, "kind": kind, "worlds": None, "campaign": campaign, "inputs": [*inputs], "freezes": {},
+                                            "config_sha": None, "seed": None, "cmd": ["python", "-m", "analysis.pilot", mode, "--runs", "results"]})
     return run
 
 
@@ -134,12 +134,13 @@ class Pilot:
     def references(self, *arms, **more):
         return [self.run(arm, **more) for arm in arms or REFERENCES]
 
-    def attempts(self, *which, first=True):
-        """The heuristic's loop: attempt 0 with its decision, then these attempts; None is one that crashed. The runs that ended ok."""
+    def attempts(self, *which, first=True, zero=("dev", None)):
+        """The heuristic's loop: attempt 0 with its decision, then these attempts; None is one that crashed. zero: attempt 0's kind and campaign. The runs that
+        ended ok."""
         if first:
             decision = self.lab.decision(f"Attempt 0 of the heuristic is the file with the sha256 {HASH}.")
             which = (0, *which)
-        runs = [self.run("heuristic", n, kind="tune" if n != 0 else "dev", exit=int(n is None)) for n in which]
+        runs = [self.run("heuristic", n, kind=kind, campaign=campaign, exit=int(n is None)) for n in which for kind, campaign in [zero if n == 0 else ("tune", None)]]
         if first:
             self.config["attempts"] = {"heuristic": {"attempt_0": runs[:1], "decision": decision, "hash": HASH, "stale": {}, "no_attempt": {}}}
         return [run for run, n in zip(runs, which, strict=True) if n is not None]
@@ -181,12 +182,8 @@ def lab(tmp_path, monkeypatch):
 
 @pytest.fixture
 def small_groups(monkeypatch):
-    """The limits of section 4 at sizes that six items can reach."""
-    def set_to(ten, five=None):
-        monkeypatch.setattr(products, "TEN", ten)
-        if five:
-            monkeypatch.setattr(pilot(), "FIVE", five)
-    return set_to
+    """The limit of section 4 at a size that six items can reach."""
+    return lambda ten: monkeypatch.setattr(products, "TEN", ten)
 
 
 def rows(file, table, **where):
@@ -379,7 +376,7 @@ def test_the_pricing_share_is_over_the_pairs_with_a_gap(lab):
 
 
 def test_the_figures_by_class_and_version(lab):
-    """With the limits as they are, only the margin and what is 0 may stand: each class of this store has at most three items."""
+    """With the limit as it is, only the margin may stand: each class of this store has at most three items."""
     o, closed = lab.read("versions", lab.whole(*LOOP))
     got = {(r["figure"], r["arm"], r["group"]): (r["value"], r["value_95"]) for r in rows(closed, "store")}
     first, fifth = "heuristic, attempt 0", "heuristic, attempt 5"
@@ -399,23 +396,19 @@ def test_the_figures_by_class_and_version(lab):
 
     there = {(r["figure"], r["arm"], r["group"]): r.get("value") for r in rows(o, "store")}
     assert there.keys() == got.keys() and there["realised gross margin", first, "whole store"] == "0.350"
-    assert there["clipped at capacity", first, "short"] is None and there["clipped at capacity", first, "medium"] == "0.000"
-    assert there["written off", first, "short"] is None and there["unstocked", first, "short"] is None
+    assert {k for (_, _, k), value in there.items() if value is not None} == {"whole store"}
     assert "ten items" in one(o, "store", figure="unstocked", arm=first, group="short")["note"]
 
 
-def test_a_share_of_days_is_open_from_five_items_on(lab, small_groups):
-    """From the records alone, 4 clipped days in one episode of three days are those of two items at least, and 6 unstocked days too (D-0409)."""
-    inputs = lab.whole(*LOOP)
-    for five, clipped, bare in ((2, "0.069", "0.375"), (3, None, None)):
-        small_groups(3, five)
-        o, _ = lab.read("versions", inputs)
-        r = {figure: one(o, "store", figure=figure, arm="heuristic, attempt 0", group="short") for figure in ("clipped at capacity", "unstocked", "written off")}
-        assert (r["clipped at capacity"].get("value"), r["unstocked"].get("value")) == (clipped, bare) and r["written off"]["value"] == "0.113"
-        assert five == 2 or "one to four items" in r["unstocked"]["note"]
-    small_groups(4, 2)  # the class has three items
-    o, _ = lab.read("versions", inputs)
-    assert "value" not in one(o, "store", figure="clipped at capacity", arm="heuristic, attempt 0", group="short")
+@pytest.mark.parametrize(("ten", "there"), [(4, set()), (3, {"short"}), (2, {"short"}), (1, {*SKU_DAYS})])
+def test_a_class_is_open_from_ten_items_on(lab, small_groups, ten, there):
+    """Short life has three items, medium life two and the rest one. At a limit of 2 medium life is closed with the item that never spoils, which would follow from
+    the others. How few items the days are of does not matter: at u = 5 the clipped day is one item's (event 4150)."""
+    small_groups(ten)
+    o, _ = lab.read("versions", lab.whole(*LOOP))
+    got = {(r["figure"], r["group"]): r.get("value") for r in rows(o, "store", arm="heuristic, attempt 0")}
+    assert {k for (_, k), value in got.items() if value is not None} == there | {"whole store"}
+    assert not there or [got[figure, "short"] for figure in ("clipped at capacity", "unstocked", "written off")] == ["0.069", "0.375", "0.113"]
 
 
 def test_attempt_0_alone(lab):
@@ -465,8 +458,30 @@ def test_the_pilot_ends_with_attempt_5(lab):
 # ------------------------------------------------------------------------------------------------- 3. what is refused
 def test_the_kind_of_run_that_each_program_is(lab):
     inputs = lab.whole()
-    for mode, kind, needed in (("first", "dev", "analysis"), ("versions", "official", "analysis"), ("count", "analysis", "dev"), ("shifts", "dev", "analysis"), ("move", "analysis", "dev")):
-        assert f"kind {needed}" in lab.refused(mode, inputs, f"{mode} is a run of kind {needed}", kind=kind)
+    for mode, kind, needed in (("first", "dev", "analysis"), ("versions", "official", "analysis"), ("count", "analysis", "dev or official"), ("count", "tune", "dev or official"),
+                               ("shifts", "dev", "analysis"), ("move", "official", "dev")):
+        lab.refused(mode, inputs, f"{mode} is a run of kind {needed}, and this is one of kind {kind}", kind=kind)
+
+
+@pytest.mark.parametrize(("own", "theirs", "plays"), [
+    (("dev", None), ("dev", None), True), (("dev", None), ("tune", None), True), (("dev", "try"), ("tune", "try"), True), (("official", "pilot-v1"), ("official", "pilot-v1"), True),
+    (("official", "pilot-v1"), ("tune", None), False), (("official", "pilot-v1"), ("dev", "pilot-v1"), False), (("dev", None), ("official", "pilot-v1"), False),
+    (("dev", "pilot-v1"), ("official", "pilot-v1"), False), (("official", None), ("official", None), False), (("official", "dev-v1"), ("official", "dev-v1"), False),
+    (("dev", "pilot-v1"), ("dev", None), False), (("dev", None), ("dev", "pilot-v1"), False)])
+def test_the_count_and_attempt_0_are_of_one_kind_and_campaign(lab, own, theirs, plays):
+    """Section 7's table. What is let through is stopped by the next rule, before an episode: its process has not the settings that the runner gives an arm."""
+    lab.env.delenv("PYTHONHASHSEED", raising=False)
+    inputs = lab.attempts(zero=theirs)
+    text = lab.refused("count", inputs, "the runner starts an arm" if plays else "campaign", kind=own[0], own=begin(lab.lab, "R-own", *own))
+    assert plays or inputs[0] in text or own[0] == "official" and "pilot-v1" in text
+
+
+def test_the_label_of_the_official_count(lab):
+    """The analysis would read one with the arm's label as that arm in a version that no decision names, and refuse its whole campaign. A dev run is read by nothing."""
+    lab.env.delenv("PYTHONHASHSEED", raising=False)
+    for own, words in (("official", "pilot-v1"), "heuristic.*analysis"), (("dev", None), "the runner starts an arm"):
+        inputs = lab.attempts(zero=own)
+        lab.refused("count", inputs, words, kind=own[0], own=begin(lab.lab, f"R-{own[0]}", *own, label="heuristic"))
 
 
 def tamper(table, **fields):
@@ -637,40 +652,21 @@ def two_episodes():
 
 def test_the_count_by_hand():
     got = pilot().tally(*two_episodes(), np.array(["short", "non_perishable", "short", "short", "medium", "medium"]))
-    assert got == {"short": {"items": 3, "unstocked_sku_days": 9, "unstocked_items": 3, "a_case_expected": 3, "expected_items": 3, "other_items": 3},
-                   "medium": {"items": 2, "unstocked_sku_days": 3, "unstocked_items": 1, "a_case_expected": 0, "expected_items": 0, "other_items": 1}}
+    assert got == {"short": {"items": 3, "unstocked_sku_days": 9, "unstocked_items": 3, "a_case_expected": 3, "expected_items": 3},
+                   "medium": {"items": 2, "unstocked_sku_days": 3, "unstocked_items": 1, "a_case_expected": 0, "expected_items": 0}}
 
 
-@pytest.mark.parametrize(("limits", "short", "medium", "metrics"), [
-    ((10, 5), (None, None), (None, 0), {"medium": 0}), ((3, 3), (9, 3), (None, 0), {"short": 3, "medium": 0}), ((4, 3), (None, None), (None, 0), {"medium": 0}),
-    ((2, 1), (9, 3), (3, 0), {"short": 3, "medium": 0})])
-def test_which_numbers_of_the_count_may_stand(small_groups, limits, short, medium, metrics):
-    """A number of days that is 0 may stand in any class; every number of items may."""
-    small_groups(*limits)
-    page = products.Page(pilot().A.Results(first=True))
-    got = pilot().put_count(page, pilot().tally(*two_episodes(), np.array(["short", "non_perishable", "short", "short", "medium", "medium"])))
-    o, closed = page.res.tables, page.res.closed
-    assert got == metrics
-    for group, want in ("short", short), ("medium", medium):
-        r = one(o, "unstocked", group=group)
-        assert (r.get("unstocked_sku_days"), r.get("a_case_expected")) == want and {"items", "unstocked_items", "expected_items", "other_items"} <= r.keys()
-        assert bool(r["note"]) == (None in want)
-    assert one(closed, "unstocked", group="short")["a_case_expected"] == 3
-
-
-@pytest.mark.parametrize(("five", "expected"), [(2, None), (1, 5)])
-def test_the_days_of_one_item_do_not_follow_by_subtraction(small_groups, five, expected):
-    """9 unstocked SKU-days less the 5 on which a case was expected to pay are those of item 3 alone: at a limit of 2 the 5 are closed. The 9 stand, since
-    `versions` can have the share that they are."""
-    small_groups(3, five)
-    bare, earns = two_episodes()
-    earns[:, :, [0, 2]] = 1.0
-    earns[1, 5, 3] = -1.0
-    page = products.Page(pilot().A.Results(first=True))
-    got = pilot().put_count(page, pilot().tally(bare, earns, np.array(["short", "non_perishable", "short", "short", "medium", "medium"])))
-    r = one(page.res.tables, "unstocked", group="short")
-    assert (r["unstocked_sku_days"], r.get("a_case_expected"), r["expected_items"], r["other_items"]) == (9, expected, 2, 1)
-    assert ("short" in got) == (expected is not None) and ("subtraction" in r["note"]) == (expected is None)
+@pytest.mark.parametrize(("ten", "metrics"), [(10, {}), (3, {"short": 3}), (2, {"short": 3}), (1, {"short": 3, "medium": 0})])
+def test_which_classes_of_the_count_may_stand(small_groups, ten, metrics):
+    """As in `versions`. A class that is held back is not in the metrics, which the harness copies into the public ledger."""
+    small_groups(ten)
+    life, page = np.array(["short", "non_perishable", "short", "short", "medium", "medium"]), products.Page(pilot().A.Results(first=True))
+    assert pilot().put_count(page, pilot().tally(*two_episodes(), life), pilot().by_class(life[None])[1]) == metrics
+    for k, items, *days in ("short", 3, 9, 3, 3, 3), ("medium", 2, 3, 1, 0, 0):
+        r = one(page.res.tables, "unstocked", group=k)
+        names = ("unstocked_sku_days", "unstocked_items", "a_case_expected", "expected_items")
+        assert r["items"] == items and bool(r["note"]) == (k not in metrics) and [r.get(name) for name in names] == (days if k in metrics else [None] * 4)
+    assert one(page.res.closed, "unstocked", group="medium")["unstocked_sku_days"] == 3
 
 
 def test_the_estimate_by_block_by_hand(monkeypatch, small_groups):
@@ -753,23 +749,34 @@ class Again:
         lines[i].update(fields)
         (self.first / name).write_text("".join(json.dumps(x) + "\n" for x in lines))
 
-    def count(self, change="", digest=None, **settings):
-        """Runs the program; change: a line of code before it. settings: what its process has otherwise. (its process, its open file, its closed file)."""
-        lab, self.n = self.lab, self.n + 1
+    def count(self, change="", digest=None, official=False, **settings):
+        """Runs the program; change: a line of code before it. official: this run and attempt 0's are, in pilot-v1. settings: what its process has otherwise.
+        (its process, its open file, its closed file)."""
+        lab, self.n, (kind, campaign) = self.lab, self.n + 1, ("official", "pilot-v1") if official else ("dev", None)
+        for i in range(4) if official else ():
+            self.alter("episodes.jsonl", i, campaign=campaign)
         d = lab.decision(f"Attempt 0 has the sha256 {digest or self.it.digest}.")
-        lab.event("run_start", "run-operator", {"run_id": "R-first", "arm": "heuristic", "kind": "dev", "worlds": "dev", "campaign": None, "inputs": [], "freezes": {},
+        lab.event("run_start", "run-operator", {"run_id": "R-first", "arm": "heuristic", "kind": kind, "worlds": "dev", "campaign": campaign, "inputs": [], "freezes": {},
                                                 "config_sha": None, "seed": None, "cmd": self.it.cmd})
         lab.event("run_end", "run-operator", {"run_id": "R-first", "exit": 0, "seconds": 1.0, "files": {
             f.name: {"sha": R.sha(f), "bytes": f.stat().st_size} for f in self.first.iterdir()}})
-        begin(lab, f"R-again-{self.n}", "dev")
+        begin(lab, f"R-again-{self.n}", kind, campaign, mode="count", inputs=["R-first"])
         lab.save()
         config = self.root / "config.json"
         config.write_text(json.dumps({"stale": {}, "attempts": {"heuristic": {"attempt_0": ["R-first"], "decision": d, "hash": digest or self.it.digest, "stale": {}, "no_attempt": {}}}}))
-        folder, done = played(self.root, f"R-again-{self.n}", "-c", PROGRAM.format(2, change), "count", "--ledger", str(lab.ledger), "--runs", str(lab.runs),
+        folder, done = played(self.root, f"R-again-{self.n}", "-c", PROGRAM.format(2, change), "count", "--ledger", str(lab.ledger), "--runs", str(lab.runs), kind=kind,
                               files={"HARNESS_CONFIG": str(config), "HARNESS_INPUTS": "R-first", "PYTHONHASHSEED": "0", "PYTHONDONTWRITEBYTECODE": "1",
                                      "OMP_NUM_THREADS": "1", "VECLIB_MAXIMUM_THREADS": "1"} | settings)
         files = [json.loads(f.read_text()) if (f := folder / name).is_file() else None for name in ("constructed_result.json", "blobs/constructed_closed.json")]
+        lab.event("run_end", "run-operator", {"run_id": folder.name, "exit": done.returncode, "seconds": 1.0, "files": {}})
         return SimpleNamespace(done=done, folder=folder, open=files[0], closed=files[1])
+
+    def as_the_paper_reads_it(self, got):
+        """What describe.framing takes from an official count, by the function that it asks (section 13)."""
+        run, used = R.started(self.lab.events)[got.folder.name], set()
+        run.result = got.open
+        log = SimpleNamespace(config={"e_c_run": run.id, "stale": {}}, runs={run.id: run})
+        return describe.cases_expected(SimpleNamespace(log=log), {"R-first"}, used), used == {run.id}
 
 
 @pytest.fixture
@@ -805,11 +812,12 @@ def second_count(worlds):
 
 def test_the_count_on_a_simulated_store(simulated, again):
     """The rows are equal, and the numbers are those of a second count."""
-    got = again.count("products.TEN, pilot.FIVE = 1, 1")
+    got = again.count("products.TEN = 1")
     assert got.done.returncode == 0, got.done.stderr
     assert not got.done.stdout and not rows(got.open, "differences")
-    a, b = ([json.loads(x) for x in (folder / "episodes.jsonl").read_text().splitlines()] for folder in (simulated.folder, got.folder))
+    a, b = ([json.loads(x) for x in file.read_text().splitlines()] for file in (simulated.folder / "episodes.jsonl", got.folder / "played_again.jsonl"))
     assert [r | {"run_id": ""} for r in a] == [r | {"run_id": ""} for r in b] and {r["run_id"] for r in b} == {"R-again-1"}
+    assert {f.name for f in got.folder.iterdir()} == {"played_again.jsonl", "constructed_result.json", "blobs"}, "an episodes.jsonl would be a second look (7.1)"
 
     own = second_count(simulated.worlds)
     bare, both = ({k: int(x[:, :, i].sum()) for k, i in (("short", SHORT), ("medium", MEDIUM))} for x in (own["bare"], own["bare"] & own["pays"]))
@@ -823,32 +831,39 @@ def test_the_count_on_a_simulated_store(simulated, again):
     assert {r["ratio"] for r in rows(got.closed, "estimate_by_block", level="days 0 to 29")} == {1.0}
 
 
-def test_a_row_that_differs(again):
-    """No number of the count is given then, in either file, and the open one names the pair and the fields alone."""
-    again.alter("episodes.jsonl", 2, profit_before_tail=1.5, sales_units=7)
-    got = again.count("products.TEN, pilot.FIVE = 1, 1")
+def test_the_official_count(again):
+    """In pilot-v1 on attempt 0's official runs: its rows have their campaign, so they are equal. Its two numbers are what 13.5's sentences take."""
+    got = again.count("products.TEN = 1", official=True)
     assert got.done.returncode == 0, got.done.stderr
+    rows_again = [json.loads(x) for x in (got.folder / "played_again.jsonl").read_text().splitlines()]
+    assert {(r["campaign"], r["run_id"]) for r in rows_again} == {("pilot-v1", "R-again-1")} and not rows(got.open, "differences") and not (got.folder / "episodes.jsonl").exists()
+    assert again.as_the_paper_reads_it(got) == ((got.open["metrics"]["e_c"], {}), True) and got.open["metrics"]["e_c"].keys() == {"short", "medium"}
+
+
+def test_a_row_that_differs(again):
+    """No number of the count is given then, in either file, and the open one names the pair and the fields alone. The paper says how many episodes differ."""
+    again.alter("episodes.jsonl", 2, profit_before_tail=1.5, sales_units=7)
+    got = again.count("products.TEN = 1", official=True)
+    assert got.done.returncode == 0, got.done.stderr
+    assert again.as_the_paper_reads_it(got) == (({}, {"episodes_played_again": 4, "episodes_that_differ": 1, "episodes_with_another_price_or_order": 0}), True)
     assert [(r["pair"], r["fields"], r["sku_days"]) for r in rows(got.open, "differences")] == [("Q2-1/1000", "profit_before_tail, sales_units", 0)]
     assert got.open["metrics"] == {"episodes": 4, "store_days": 240} and not {"unstocked", "estimate_by_block"} & (got.open["tables"].keys() | got.closed.keys())
     assert "1.5" not in json.dumps(got.open["tables"])
 
 
-@pytest.mark.parametrize(("change", "item", "limits"), [
-    ("return [price[0], price[1] + (o['weekday'][3] == 1 and self.past[0][-1][0] == 2), *price[2:]], cases", 1, "products.TEN, pilot.FIVE = 1, 1"),
-    ("return price, [*cases[:4], cases[4] + 1, cases[5]]", 4, "")])
-def test_a_sku_day_on_which_the_two_versions_differ(again, change, item, limits):
-    """The second version is given another price or another order on some SKU-days of one item. The closed file has which they are. The open one has the pairs, and
-    how many such SKU-days there are by section 4's rule alone."""
+@pytest.mark.parametrize(("change", "item"), [
+    ("return [price[0], price[1] + (o['weekday'][3] == 1 and self.past[0][-1][0] == 2), *price[2:]], cases", 1),
+    ("return price, [*cases[:4], cases[4] + 1, cases[5]]", 4)])
+def test_a_sku_day_on_which_the_two_versions_differ(again, change, item):
+    """The second version is given another price or another order on some SKU-days of one item. The closed file has which they are; the open one has the pairs, and
+    how many such SKU-days there are."""
     got = again.count("import numpy\nclass Other(pilot.Plain):\n    def __call__(self, o):\n        price, cases = super().__call__(o)\n"
-                      f"        {change}\npilot.Plain = Other\n{limits}")
+                      f"        {change}\npilot.Plain = Other")
     assert got.done.returncode == 0, got.done.stderr
     table, which = rows(got.open, "differences"), rows(got.closed, "different_sku_days")
     assert len(table) == 4 and all(r["fields"] == "" for r in table) and which and {r["item"] for r in which} == {item}
     assert "e_c" not in got.open["metrics"] and "different_sku_days" not in got.open["tables"]
-    if limits:
-        assert sum(r["sku_days"] for r in table) == len(which) and all(r["sku_days"] > 0 for r in table)
-    else:
-        assert len(which) == 240 and all("sku_days" not in r and "one to four items" in r["note"] for r in table)
+    assert sum(r["sku_days"] for r in table) == len(which) and all((r["items"], r["sku_days"] > 0) == (1, True) for r in table) and (len(which) == 240) == (item == 4)
 
 
 @pytest.mark.parametrize(("alter", "words"), [
@@ -955,12 +970,13 @@ def test_whether_a_shift_moves_the_planner(lab, small_groups):
     still = one(o, "shifts", curve="f_S up")
     assert (still["mean_price"], still["units_per_sku_day"], still["units_per_order"]) == ("1.000", "1.000", "1.000")
     assert one(o, "shifts_kind_changed", curve="f_S up")["sku_pairs"] == 0 and one(closed, "shifts_exact_at_both", curve="f_S up")["sku_pairs"] == 5
-    for table, items in ("shifts_exact_at_both", 2), ("shifts_kind_changed", 3):  # of a group under ten items the number of items stands alone
-        r = one(o, table, curve="d_L up", level=4)
-        assert r["items"] == items and not {"sku_pairs", "mean_price", "units_per_sku_day", "units_per_order"} & r.keys() and r["note"]
+    r = one(o, "shifts_kind_changed", curve="d_L up", level=4)  # the two numbers of SKU-pairs stand whatever they are, and the figures from ten items on (event 4150)
+    assert (r["items"], r["sku_pairs"], r["note"]) == (3, 5, "")
+    r = one(o, "shifts_exact_at_both", curve="d_L up", level=4)
+    assert (r["items"], r["sku_pairs"]) == (2, 3) and not {"mean_price", "units_per_sku_day", "units_per_order"} & r.keys() and "ten items" in r["note"]
     small_groups(2)
-    o, _ = lab.read("shifts", inputs)
-    assert one(o, "shifts_exact_at_both", curve="d_L up", level=4)["units_per_sku_day"] == "1.045" and one(o, "shifts_kind_changed", curve="d_L up", level=4)["sku_pairs"] == 5
+    r = one(lab.read("shifts", inputs)[0], "shifts_exact_at_both", curve="d_L up", level=4)
+    assert (r["mean_price"], r["units_per_sku_day"], r["units_per_order"], r["note"]) == ("1.000", "1.045", "1.045", "")
 
 
 def test_the_exactly_planned_part_does_not_give_the_rest_away(lab, small_groups):

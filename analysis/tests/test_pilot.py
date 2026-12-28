@@ -1,5 +1,6 @@
 """S7's development scores beside the test scores, and what the pilot decides (10.1, 13.5). The answers are in sections 7 and 13 of
 docs/review_responses/T3.7d-expected.md, written before this file and before this part of analysis/describe.py."""
+import re
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -314,6 +315,10 @@ def test_a_file_that_is_not_the_one_in_the_ledger(tmp_path):
         with pytest.raises(R.Refused, match=f"of {campaign}: 1 files differ from their recorded hashes"):
             found(part, own)
         file.write_text(text)
+    file = own.log.runs[own.log.config["e_c_run"]].folder / "result.json"  # of the count
+    file.write_text(file.read_text().replace('"short": 5', '"short": 4'))
+    with pytest.raises(R.Refused, match=f"{file.parent.name} of pilot-v1: 1 files differ from their recorded hashes or are absent: result.json"):
+        found(D.framing, own)
 
 
 # ----------------------------------------------------------------------------------------- 13. what the pilot decides
@@ -336,6 +341,8 @@ WITH = " with expiry-triggered markdowns"
 SHORT = " It left short items unstocked on 10.0% of SKU-days (360 SKU-days). On 5 of these its rule expected a case to pay, and on the others it expected none to."
 MEDIUM = " It left medium items unstocked on 2.0% of SKU-days, items on which its rule expected no case to pay."
 NO_REASON = "No reason is given for this, because the SKU-days on which a case was expected to pay could not be counted."
+DIFFERENT = ("To count the SKU-days on which a case was expected to pay, its 4 episodes were played again beside a second version of its rule: 3 of them did not come out the same, and in 1 "
+             "the two versions asked for another price or order, so no count is reported (10.1).")
 
 
 def texts(f, where="results"):
@@ -444,24 +451,86 @@ def test_what_stands_beside_the_realism_figures(c):
     assert [(r.get("a_case_expected_short", ""), r.get("a_case_expected_medium", "")) for r in got.values()] == [(5, 0), ("", ""), ("", "")]
 
 
+# -- the count behind the reason: section 13 of docs/review_responses/T3.3e-expected.md
+def the_count(c, **metrics):
+    """The run that the configuration names, with these numbers."""
+    run = c.log.runs[c.log.config["e_c_run"]]
+    run.result["metrics"] = run.result["metrics"] | metrics
+    return run
+
+
+WITHOUT_A_REASON = [WROTE_OFF.format(WITH, *["12.0%"] * 3, "short") + INSIDE + " It left short items unstocked on 10.0% of SKU-days.", NO_REASON,
+                    WROTE_OFF.format(WITH, *["3.0%"] * 3, "medium") + BELOW + " It left medium items unstocked on 2.0% of SKU-days.", NO_REASON]
+
+
 def test_the_count_of_unstocked_days_on_which_a_case_should_pay(c):
-    two = runs(c, "pilot-v1", "heuristic", FIRST)[1]
-    two.result["metrics"] = two.result["metrics"] | {"e_c": {"short": 2, "medium": 1}}
+    """Of the run that the configuration names, which is an input of the analysis then."""
+    own = the_count(c, e_c={"short": 7, "medium": 1})
     f = found(D.framing, c)
     assert SHORT.replace("On 5", "On 7") in " ".join(texts(f)) and " On 1 of these its rule expected a case to pay" in texts(f)[-3]
-    del two.result["metrics"]["e_c"]
+    assert own.id in f.used and not own.records
+    for r in runs(c, "pilot-v1", "heuristic", FIRST):  # nothing is read from attempt 0's own runs, where the runner writes no such count
+        r.result["metrics"] = r.result["metrics"] | {"e_c": {"short": 1, "medium": 1}}
+    assert texts(found(D.framing, c)) == texts(f)
+
+
+def test_no_run_of_the_count_is_named(c):
+    own = c.log.config.pop("e_c_run")
     f = found(D.framing, c)
-    assert texts(f)[4:] == [WROTE_OFF.format(WITH, *["12.0%"] * 3, "short") + INSIDE + " It left short items unstocked on 10.0% of SKU-days.", NO_REASON,
-                            WROTE_OFF.format(WITH, *["3.0%"] * 3, "medium") + BELOW + " It left medium items unstocked on 2.0% of SKU-days.", NO_REASON, FIXED, WARNED]
+    assert texts(f)[4:] == [*WITHOUT_A_REASON, FIXED, WARNED] and own not in f.used
     assert of(f, "store_realism")[0]["a_case_expected_short"] == "not reported"
+
+
+def test_a_count_that_found_a_difference(c):
+    """10.1: no number of it is reported, and the difference is. Each of its numbers stands in a table too, so it is a claim (13.2)."""
+    own = the_count(c)
+    del own.result["metrics"]["e_c"]
+    own.result["tables"] = {"differences": [{"pair": pair, "fields": fields, "items": 1, "sku_days": days} for pair, fields, days in (
+        ("a", "profit", 0), ("b", "profit, sales_units", 2), ("c", "sales_units", 0))]}
+    f = found(D.framing, c)
+    assert texts(f)[4:] == [*WITHOUT_A_REASON, DIFFERENT, FIXED, WARNED] and own.id in f.used and not any("played again" in x for x in texts(f, "abstract"))
+    first, *others = of(f, "store_realism")
+    assert (first["a_case_expected_short"], first["episodes_played_again"], first["episodes_that_differ"], first["episodes_with_another_price_or_order"]) == ("not reported", 4, 3, 1)
+    assert not any("episodes_that_differ" in r for r in others) and {"4", "3", "1"} <= {v for k, v in D.claims_of({"store_realism": [first]}).items() if ".episodes_" in k}
+    own.result["tables"]["differences"][0]["fields"] = ""  # an episode in which the two versions alone differ came out the same
+    own.result["tables"]["differences"][0]["sku_days"] = 5
+    assert " 2 of them did not come out the same, and in 2 the two versions " in texts(found(D.framing, c))[-3]
+
+
+OF_PILOT_V1 = "it is no official run of pilot-v1 on development worlds that ended ok and that still counts"
+NOT_THE_COUNT = {  # what the named run is otherwise, and the message
+    "unknown to the ledger": (lambda own, c, d: c.log.config.update(e_c_run="R-none"), OF_PILOT_V1),
+    "of kind tune": (lambda own, c, d: c.log.config.update(e_c_run=c.log.config["attempts"]["heuristic"]["attempt_0"][0]), OF_PILOT_V1),
+    "of another campaign": (lambda own, c, d: own.start.update(campaign="dev-v1"), OF_PILOT_V1),
+    "failed": (lambda own, c, d: setattr(own, "end", own.end | {"exit": 1}), OF_PILOT_V1),
+    "on a test world": (lambda own, c, d: setattr(own, "sealed", True), OF_PILOT_V1),
+    "stale": (lambda own, c, d: c.log.config.update(stale={own.id: d}), OF_PILOT_V1),
+    "another mode": (lambda own, c, d: own.start.update(cmd=["versions" if x == "count" else x for x in own.start["cmd"]]), "analysis.pilot count did not make it"),
+    "the runner's": (lambda own, c, d: own.start.update(cmd=["python", "-m", "experiments.evaluate", "--arm", "heuristic"]), "analysis.pilot count did not make it"),
+    "on one run of two": (lambda own, c, d: own.start.update(inputs=own.start["inputs"][:1]), "it was not made on exactly the runs that hold attempt 0's records there"),
+    "on a run more": (lambda own, c, d: own.start.update(inputs=[*own.start["inputs"], "R-more"]), "it was not made on exactly the runs that hold attempt 0's records there"),
+    "a class held back": (lambda own, c, d: the_count(c, e_c={"short": 5}), "it holds back a class")}
+
+
+@pytest.mark.parametrize("case", NOT_THE_COUNT)
+def test_a_run_that_is_not_the_count(c, made, case):
+    change, words = NOT_THE_COUNT[case]
+    change(the_count(c), c, made.recorded)
+    with pytest.raises(R.Refused, match=re.escape(f"`e_c_run` names {c.log.config['e_c_run']}, and {words}")):
+        found(D.framing, c)
+
+
+def test_a_count_with_the_label_of_an_arm_would_stop_the_whole_campaign(c):
+    """So analysis/pilot.py refuses to make one (section 7 of its page)."""
+    the_count(c).start.update(arm="heuristic", freezes={})
+    with pytest.raises(R.Refused, match="of pilot-v1 played a version of heuristic that D-.* does not name"):
+        found(D.framing, c)
 
 
 @pytest.mark.parametrize("short, medium, refused", [(360, 72, None), (361, 0, "short"), (0, 73, "medium")])
 def test_more_days_on_which_a_case_should_pay_than_unstocked_ones(c, short, medium, refused):
     """prof-stats' fourth minor: "On 361 of these" would be false. Attempt 0 left 360 short and 72 medium SKU-days unstocked."""
-    one, two = runs(c, "pilot-v1", "heuristic", FIRST)
-    for r, e_c in ((one, {"short": short, "medium": medium}), (two, {"short": 0, "medium": 0})):
-        r.result["metrics"] = r.result["metrics"] | {"e_c": e_c}
+    the_count(c, e_c={"short": short, "medium": medium})
     if not refused:
         assert " On 360 of these its rule expected a case to pay" in " ".join(texts(found(D.framing, c)))
         return
