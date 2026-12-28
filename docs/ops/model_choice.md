@@ -1,129 +1,188 @@
 # Which language models? A page for Hari
 
-By llm-engineer, 28 December 2026 (T4.3b). You name the models and their order (protocol 9.1). T4.3 then measures their real cost.
+By llm-engineer, 28 December 2026 (T4.3b), second version, after the integrity-auditor's review. You name the models and their order
+(protocol 9.1). T4.3 then measures their real cost.
 
 **Every cost below is a planning estimate and no result**: today's list prices times assumed token counts, from the mock run
-`R-20261228-154019-55fb38`. No model was called, no key read, nothing paid.
+`R-20261228-161317-26edc5`. No model was called, no key read, nothing paid.
 
-**Who writes this.** The lab's agents run on a Claude model from Anthropic, and one of them wrote this page and the prompt. Please
-read what I say about makers with that in mind.
+**Who writes this.** The lab's agents run on a Claude model from Anthropic, and one of them wrote this page and the prompt.
 
-The next two sections are enough to decide. The rest is what they stand on.
+**What changed.** The first version proposed Kimi K3.1 Pro and GLM-5.4 at a host called Ornn. I had not read Ornn's own terms. They
+forbid publishing outputs without a signed agreement, so that proposal is withdrawn. The first three sections are enough to decide.
 
 ## Proposal
 
-- **Model A: Kimi K3.1 Pro** (Moonshot AI), `moonshotai/kimi-k3.1-pro-20261023`
-- **Model B: GLM-5.4** (Z.ai), `z-ai/glm-5.4-20261202`
-- **No third model.** With 600 USD the cost rule drops it again, unless the models write very little.
+- **Model A: MiniMax M4**, `minimax/minimax-m4-20261203`, at Modal
+- **Model B: GLM-5.4** (Z.ai), `z-ai/glm-5.4-20261202`, at Wafer or Baseten
+- **No third model.** With 600 USD the cost rule drops it again.
 
-**For it.** Each is its maker's flagship today, which is your rule (D-0015). Both have public weights, so others can repeat our runs
-later. 39 and 22 endpoints serve them without keeping prompts. That matters, because H1 counts as not supported if a named model is
-gone before its test runs are done (7.5). Among the flagships with such hosts, Kimi shares first place on the public ranking that
-OpenRouter shows. At 3,000 output tokens a day, 12 test pairs need 425 USD at the cheapest suitable host, so H3 can stay a
-confirmatory test.
+**600 USD carry this pair only if the models think little.** Both always think, and nobody has measured how much they would in our
+store. An answer with full notes takes about 3,000 output tokens a day before any thinking.
+
+| Output tokens a day, both models | GLM-5.4 at Wafer | GLM-5.4 at Baseten |
+|---|---|---|
+| 12 test pairs hold up to | 5,224, so about 2,200 for thinking | 4,496, so about 1,500 |
+| 6 test pairs hold up to (H3 is then only descriptive) | 9,520 | 8,589 |
+| above that | the rule stops and asks you | the same |
+
+**For it.** Each is its maker's flagship today, which is your rule (D-0015). The terms of all three hosts let us record, score and
+publish what the models write, as I read them. Without thinking, 12 pairs need 491 USD at Wafer or 524 at Baseten.
 
 **Against it.**
 
-1. **They are not the strongest models there are.** The ranking gives Kimi 43 points and GLM-5.4 37; the flagships of Google, OpenAI
-   and Anthropic have 55 to 65. If our trained policies win, the paper can say only that they beat these two, and a reviewer will
-   ask about the others.
-2. **The money holds only at a small host.** The 425 USD are at Ornn's prices, and I know Ornn only from OpenRouter's list. At the
-   makers' own prices, which Modal and Baseten also charge, the pair needs 935, and the rule stops. If no small host will do,
-   MiniMax M4 with GLM-5.4 fits at well-known hosts (495).
-3. **Long thinking eats the budget.** Both think at their highest setting unless told otherwise, and GLM-5.4 cannot be told not to
-   think. At 10,000 output tokens a day 12 pairs need 791 USD, and only 6 pairs (583) fit. T4.3 chooses the setting before it
-   measures.
+1. **The money may not reach.** At 10,000 output tokens a day, 12 pairs need 836 USD and 6 pairs 618, and the rule stops. You would
+   then choose between a higher cap, a cheaper model and fewer models.
+2. **M4 hangs on one host.** Only Modal and Fireworks serve it without keeping prompts, and Fireworks' terms have a clause on
+   benchmarking. MiniMax calls M4 open-weight, but I found no weights to download. If Modal drops M4 before its test runs are done,
+   H1 counts as not supported (7.5), and H3, which rests on model A, is lost.
+3. **They are not the strongest models there are.** The public ranking that OpenRouter shows gives M4 43 points and GLM-5.4 37; the
+   flagships of Google, OpenAI and Anthropic have 55 to 65. A reviewer will ask about those.
+
+**Why GLM-5.4 as B, and not Kimi K3.1 Pro?** Kimi has more points (43, like M4), public weights too, and can be told not to think.
+With Kimi at Wafer 12 pairs need 469 USD. But Wafer is the only host with clear terms where that holds: at the next cheapest, Prima
+Labs, 12 pairs hold only up to 2,907 tokens, less than an answer with full notes. Model A already hangs on one host, so I would not
+hang B on one as well. If points matter more to you, write "A: MiniMax M4, B: Kimi K3.1 Pro".
 
 ## What you decide
 
-1. **The names and their order**, in one line: "A: ..., B: ...". The table below has other choices. T4.3 picks the host, and T4.4
-   freezes it (9.1).
-2. **Q-039 (3): may real list prices from the M5 data go to OpenRouter and to that host?** The lead reports your yes in chat, but
-   the record still has the question open. With a no, the stores get scaled prices, and the rest of this page stands.
+1. **The names and their order**, in one line: "A: ..., B: ...". T4.3 picks the host and the thinking setting, and T4.4 freezes them.
+2. **Q-039 (3): may real list prices from the M5 data go to OpenRouter and to these hosts?** The lead reports your yes in chat, but
+   the record still has the question open. By OpenRouter's terms (6.6) you vouch that you hold the rights to what we send. With a no,
+   the stores get scaled prices, and the rest of this page stands.
 3. **Whether hosts may keep prompts to check for abuse.** The proposal needs no yes. Please set the OpenRouter account to "ZDR only"
    (zero data retention) as a second lock, because our request flag alone lets such hosts through.
+4. **Only if you want the cheaper way: may somebody ask Ornn?** It would have to agree in writing. I have written to nobody.
 
-## The money, at 3,000 output tokens a day
+## If tuning makes a model think longer
 
-| Models, A first | Hosts | 600 USD pay for | USD needed for 6 pairs | for 12 pairs | for the full plan | What to know |
-|---|---|---|---|---|---|---|
-| Kimi K3.1 Pro + GLM-5.4 | Ornn, Ornn | 12 pairs (step 3) | 314 | 425 | 1,039 | **the proposal**, at the cheapest suitable host |
-| Kimi K3.1 Pro + GLM-5.4 | Morph, Ornn | 12 pairs (step 5) | 365 | 496 | 1,240 | the proposal with another host for Kimi |
-| Kimi K3.1 Pro + GLM-5.4 | Modal, Baseten | nothing: stop (step 7) | 685 | 935 | 2,436 | the proposal at the makers' own prices |
-| MiniMax M4 + GLM-5.4 | Modal, Baseten | 12 pairs (step 5) | 367 | 495 | 1,175 | fits at well-known hosts. M4 has 43 points, only two hosts, and no public weights that I found |
-| Kimi K3.1 Pro + MiniMax M4 | Ornn, Modal | 12 pairs (step 3) | 291 | 394 | 981 | the two with the most points among those with suitable hosts |
-| Kimi K3.1 Pro + GLM-5.4 + MiniMax M4 | Ornn, Ornn, Modal | 12 pairs (step 4) | 314 | 425 | 1,308 | the third model is dropped; to keep it, 12 pairs need 740 |
-| Kimi K3.1 Pro + Grok 4.7 | Ornn, xAI | 12 pairs (step 5) | 438 | 588 | 1,339 | a better-known maker, 34 points |
-| Kimi K3.1 Pro + Gemini Helium | Ornn, Google | 12 pairs (step 5) | 407 | 548 | 1,266 | 55 points. Not Google's flagship, so your rule needs a new decision; retention as for Carbon |
-| Kimi K3.1 Pro + Gemini 4 Carbon | Ornn, Google | nothing: stop (step 7) | 787 | 1,048 | 2,192 | 55 points, a flagship. Google may keep flagged prompts for up to 90 days |
-| Gemini 4 Carbon + GPT-6.3 Astra | Google, OpenAI | nothing: stop (step 7) | 2,219 | 2,987 | 6,942 | the two strongest flagships that our client can call |
+T4.3 works the cost out once. Prompt tuning may later raise the thinking setting or the output limit (9.5), and then a day costs more
+than T4.3 measured. **So a longer thinking time chosen in tuning can cost test pairs, and at 6 pairs H3 its confirmatory status.**
+prof-rl has proposed a rule for this (event 4419). The lead accepts it, and **you have not signed it yet**; it comes to you with T2.9c's page:
 
-A pair is one test world with one seed. With 6 pairs H3 and H5 become descriptive. "Needed" is the API money that must be unspent,
-with the free tenth of 9.6 in it. A suitable host keeps no prompts, takes our settings, and names the maker's own number format or a
-finer one. For Kimi and GLM-5.4 the cheapest is Ornn.
+- Before each prompt attempt the sum is made again as a warning. You are told if fewer pairs would fit, so before it happens. If not
+  even 6 pairs would fit, nothing more is spent until you decide.
+- After the last model arm is frozen, and before the first official call, the sum is made a second time with each frozen version's own
+  measured cost. It can cut the transfer set, then go to 12 pairs, to 6, or stop. It reads no score.
 
-- **Output is assumed**, because no file of ours has it. At 1,000 tokens a day, an answer without thinking, the proposal's 12 pairs
-  need 321 USD. A policy-as-code iteration is taken as 20,000 tokens in and 5,000 to 20,000 out.
-- **Input is taken as 25,000 tokens a day**: 1,738 for prompt and rules and 19,818 to 21,914 for the day by our own counter
-  (`R-20261225-063859-c15ee8`, `R-20261224-074232-38a62f`), up to 1.09 times as many by Qwen's (`R-20261224-203857-992c56`), and
-  the model's own notes.
-- **Left out:** OpenRouter's fee of 5.5% on credits bought by card, and OpenAI's surcharge of a quarter on cached input, so Astra's
-  row is too low.
+Until it is signed, only the budget stop of 10.5 stands, and that would leave test episodes missing.
+
+## The money, at 3,000 output tokens a day: an answer with full notes and no thinking
+
+| Models, A first | Hosts | 600 USD pay for | USD needed for 6 pairs | for 12 pairs | for the full plan | 12 pairs hold up to, tokens a day | 6 pairs | What to know |
+|---|---|---|---|---|---|---|---|---|
+| MiniMax M4 + GLM-5.4 | Modal, Wafer | 12 pairs (step 5) | 364 | 491 | 1,182 | 5,224 | 9,520 | **the proposal**, at the cheapest suitable host for each |
+| MiniMax M4 + GLM-5.4 | Modal, Baseten | 12 pairs (step 5) | 388 | 524 | 1,242 | 4,496 | 8,589 | the proposal with a better-known host for GLM-5.4 |
+| MiniMax M4 + Kimi K3.1 Pro | Modal, Wafer | 12 pairs (step 3) | 347 | 469 | 1,143 | 4,858 | 7,808 | the two with the most points among flagships with suitable hosts; Kimi fits only at Wafer |
+| Kimi K3.1 Pro + GLM-5.4 | Wafer, Wafer | 12 pairs (step 5) | 423 | 572 | 1,407 | 3,305 | 5,574 | both with public weights; no room for thinking |
+| MiniMax M4 + GLM-5.4 + Kimi K3.1 Pro | Modal, Wafer, Wafer | 12 pairs (step 5) | 364 | 491 | 1,548 | 5,224 | 9,520 | the third model is dropped; to keep it, 12 pairs need 898 |
+| MiniMax M4 + Grok 4.7 | Modal, xAI | 6 pairs (step 6) | 468 | 628 | 1,436 | 2,538 | 5,991 | 34 points; I did not read the terms of xAI |
+| MiniMax M4 + Hy4 | Modal, DeepInfra | 12 pairs (step 3) | 309 | 419 | 1,048 | 7,391 | 12,617 | 32 points, the most room for thinking. I did not check whether Hy4 is Tencent's flagship |
+| MiniMax M4 + Gemini Helium | Modal, Google | 12 pairs (step 5) | 436 | 586 | 1,359 | 3,215 | 6,271 | 55 points. Not Google's flagship, so your rule needs a new decision; flagged prompts may be kept |
+| MiniMax M4 + Gemini 4 Carbon | Modal, Google | nothing: stop (step 7) | 837 | 1,113 | 2,341 | none | 649 | 55 points, a flagship; flagged prompts may be kept |
+| Gemini 4 Carbon + GPT-6.3 Astra | Google, OpenAI | nothing: stop (step 7) | 2,349 | 3,159 | 7,346 | none | none | the two strongest flagships that our client can call |
+| MiniMax M4 + GLM-5.4 | Modal, Ornn | 12 pairs (step 3) | 338 | 457 | 1,118 | 6,086 | 10,660 | the cheaper way, only if Ornn agrees in writing |
+
+A pair is one test world with one seed. "Needed" is the money that must be unspent, with the free tenth of 9.6 and the fee in it. A
+suitable host keeps no prompts, has terms that I could read and that hold nothing against recording or publishing, takes our settings,
+and names the maker's own number format or a finer one (D-0488). MiniMax publishes no format for M4; Modal serves it in 4 bits.
+
+- **The 600 USD contain OpenRouter's fee** of 5.5% on credits bought by card. That leaves about 568 USD of credits, and the rule may plan
+  with 90% of them, about 511. If the fee came on top, M4 with Grok 4.7 would still get 12 pairs, not 6.
+- **Output.** Our files have the answer without notes: 903 tokens by our own counter (`R-20261224-074232-38a62f`), 1,024 by Qwen's
+  (`R-20261224-203857-992c56`). Notes may add 2,000 (9.3). At 5,000 tokens a day 12 pairs of the proposal need 589 USD at Wafer and 626
+  at Baseten.
+- **Input is taken as 25,000 tokens a day**: 1,738 for prompt and rules, 19,818 to 21,914 for the day by our counter
+  (`R-20261225-063859-c15ee8`, `R-20261224-074232-38a62f`), up to 1.09 times as many by Qwen's, and the notes. At the upper end,
+  27,780, 12 pairs need 529 USD at Wafer and hold up to 4,457 output tokens; at Baseten 564 and 3,703.
+- A policy-as-code iteration is taken as 20,000 tokens in and 20,000 out. Astra's row leaves out OpenAI's surcharge on cached input.
+
+## What the hosts' own terms say
+
+We would not sign up at a host, but its terms bind us: OpenRouter's terms (31 August 2026) say that we must keep to them, that we alone
+are responsible for reading them (5.1), and that OpenRouter waives nothing in them (5.8). This is my reading, and I am no lawyer.
+
+| Host, and what I read | May we record, score, publish and release outputs? | Are prompts stored? | Unresolved |
+|---|---|---|---|
+| **Modal**: terms (May 2026), security guide | Nothing against it. Outputs are ours; we must check them before publishing | No, never written to disk. It says that an outside audit confirms this; I did not read the report | M4's licence: I found none |
+| **Baseten**: terms (no date), ZDR policy (9 December 2026) | Nothing against it. Outputs are ours; no competing product | Not by default for this service. Never used for training | nothing that I saw |
+| **Wafer**: terms (28 November 2026), ZDR page | Nothing against it. Outputs are ours; no competing service; the model's licence applies, and GLM-5.4's sets no such limit | Not saved; kept in memory for a time. Request data without content is kept | Its privacy policy did not load for me. Parts of the terms are written for a personal subscription |
+| **Ornn**: terms (April 2026), privacy policy (March 2026) | **Not without a signed agreement.** It counts outputs as its own data: no publishing, no benchmarks, no systematic recording (3, 6) | Its policy says that prompts are collected and kept as long as reasonably necessary (no number). OpenRouter lists it as keeping none | Which text holds for calls through OpenRouter. Only Ornn can say |
+| **Morph** | I could not read its terms: the site asks for a bot check | OpenRouter lists it as keeping none | everything |
+
+Not used, because a clause might touch a paper that compares models: Fireworks, Inference.net, Together and Doubleword (benchmarking),
+Parasail (performance data about its platform). Prima Labs wants to be asked before automated use. **The makers** would not see our
+calls. I found no ban on publishing in their terms. Moonshot trains on what customers send unless they object. MiniMax and Z.ai may use
+it to improve their services, Z.ai for training only where safety needs it.
+
+**Verified ZDR** is OpenRouter's new tier (21 December 2026) for hosts that are audited every quarter or have passed Stripe's security
+review. The announcement names Modal as the first audited host, and Google Vertex, Amazon Bedrock and OpenAI by the other way. The
+public lists do not show the tier, so I cannot say whether Baseten, Wafer or Ornn have it.
 
 ## The models, as read today
 
-| Model and dated ID | USD per million tokens, in / out | Hosts that keep no prompts | `temperature` | Announced retirement | Points |
+| Model and dated ID | USD per million tokens, in / out | Endpoints that keep no prompts | `temperature` | Announced retirement | Points |
 |---|---|---|---|---|---|
-| Kimi K3.1 Pro, `moonshotai/kimi-k3.1-pro-20261023` | 0.66 / 4.01 at Ornn; 2 / 10 at its maker and Modal | Ornn, Morph, Modal, Fireworks, Azure and others: 39 endpoints | yes | none, no rule found | 43 |
-| GLM-5.4, `z-ai/glm-5.4-20261202` | 1 / 3.50 at Ornn; 1.40 / 4.40 at its maker and Baseten | Ornn, Wafer, Baseten, Modal, Amazon and others: 22 endpoints | yes | none, no rule found | 37 |
-| MiniMax M4, `minimax/minimax-m4-20261203` | 0.80 / 3.10 | Modal, Fireworks | yes | none, no rule found | 43 |
-| Grok 4.7, `x-ai/grok-4.7-20260916` | 2 / 6 | xAI, Google, Amazon | yes | none, no rule found | 34 |
+| MiniMax M4, `minimax/minimax-m4-20261203` | 0.80 / 3.10 | 2: Modal, Fireworks | yes | none, no rule found | 43 |
+| GLM-5.4, `z-ai/glm-5.4-20261202` | 1.20 / 4.00 at Wafer; 1.40 / 4.40 at its maker, Baseten and Modal | 22 | yes | none, no rule found | 37 |
+| Kimi K3.1 Pro, `moonshotai/kimi-k3.1-pro-20261023` | 0.54 / 8.10 at Wafer; 2 / 10 at its maker, Baseten and Modal | 39 | yes | none, no rule found | 43 |
+| Grok 4.7, `x-ai/grok-4.7-20260916` | 2 / 6 | 4: xAI, Google, Amazon | yes | none, no rule found | 34 |
 | Gemini 4 Carbon, `google/gemini-4-carbon-20261110` | 4 / 20 | none; flagged prompts up to 90 days | yes | none; at least 45 days' notice | 55 |
 | GPT-6.3 Astra, `openai/gpt-6.3-astra-20261211` | 8 / 40 | none; kept for abuse checks | no | none; at least 6 months' notice | 61 |
 | Claude Opus 5.6, `anthropic/claude-opus-5.6-20261221` | 4 / 20 | none; 30 days, so our client cannot call it | no | not before 21 December 2027 | 65 |
 
-All take `max_tokens` and `reasoning`, and the smallest context (Grok's 500,000) is ample. Claude Fable 5.2, Muse Wonder (Meta) and
-Qwen4 Max (Alibaba) also lack a host that keeps no prompts. Claude Sonnet 5.6 (2 / 10, 59 points) has two, but it is not Anthropic's
-flagship, and a Claude model would play with a prompt that a Claude model wrote. I looked only briefly at DeepSeek V4 Pro, Mistral
-Large 4, Ergo 1.0 (Amazon), Hy4 (Tencent) and Step-5 (StepFun): each has such a host and at most 37 points, DeepSeek none listed.
+**Stronger models that fall out, and by which rule.** Gemini 4 Neon (59 points) falls out like Carbon, because Google may keep flagged
+prompts. Claude Sonnet 5.6 (59), Claude Opus 5.5 (55) and GPT-6.1 Terra (47) do have hosts that keep nothing. They fall out because
+they do not take `temperature` there, which our settings include, and because none is its maker's flagship. If you would play without that
+setting, tell me and I add them. Claude Fable 5.2, Muse Wonder (Meta) and Qwen4 Max (Alibaba) lack a host that keeps no prompts. I
+looked only briefly at Hy4 (Tencent, 32), Step-5 (StepFun, 37), Ergo 1.0 (Amazon, 35), DeepSeek V4 Pro (no points listed) and Mistral
+Large 4 (24).
 
-**Can a name change under us?** OpenRouter documents the dated IDs as permanent, and in an official run our client marks any answer
-from another version or host. Names without a date do move: since 15 December Google's own API answers `gemini-4-argon`, released in
-October, with Carbon.
+**Can a model change under us?** OpenRouter documents that a dated ID never changes its name. It does not promise that a host keeps
+serving the same weights behind it, and our client, which compares the reported model and host, would not notice that.
 
-**How long do hosts keep a version?** Kimi K2.6 (April) still has 9 endpoints that keep no prompts, GLM-5.2 (June) 14, and MiniMax
-M3 (May) 5.
+**How long do hosts keep a version?** Kimi K2.6 (April) still has 9 endpoints that keep no prompts, GLM-5.2 (June) 14, MiniMax M3 (May) 5.
 
 ## What the order decides
 
-H3 rests on model A, which also plays the practice arm and writes the policy-as-code: 9,366 of the 15,486 simulated days at step 3.
-I put the model with more points and more hosts first. The other way round, 12 pairs need 451 USD at Ornn. H1 treats all named models
-alike, since the trained policies must beat each one, and a third model makes H1 harder to show.
+H3 rests on model A, which also plays the practice arm and writes the policy-as-code: 7,740 of the 12,240 simulated days at step 5. I
+put M4 first because it is cheaper and has more points. The other way round, 12 pairs need 540 USD and hold only up to 4,144 tokens,
+but H3 would rest on a model with many hosts and public weights. H1 treats all named models alike: the trained policies must beat each.
 
 ## What is sent, and to whom
 
-To OpenRouter, and through it to one pinned host for each model. Ornn, Morph, Modal and Baseten are listed as US companies. We call no
-service of Moonshot or Z.ai. Each call holds our prompt and rules, the model's own notes, and the store's day: products S01 to S50 with
-a department number and no name, their **real list prices**, the calendar with its events, and simulated costs, stock and 28 days of
-sales. OpenRouter says that it stores no prompts unless we opt in, apart from suspected child-abuse material, and that it sorts a
-small anonymous sample by topic.
+To OpenRouter, and through it to one pinned host for each model; Modal, Baseten and Wafer are listed as US companies. We call no service
+of MiniMax, Z.ai or Moonshot. Each call holds our prompt and rules, the model's own notes, and the store's day: products S01 to S50 with a
+department number and no name, their **real list prices**, the calendar with its events, and simulated costs, stock and 28 days of
+sales. OpenRouter says that it stores no prompts unless we opt in, apart from suspected child-abuse material, and that it sorts a small
+anonymous sample by topic.
 
 ## What I could not find out
 
-- How many tokens these models write in our store, how each maker counts our message, and how long an answer takes. T4.3 measures it.
-- How good and how lasting the small hosts are. I read their prices, number formats and one day of uptime.
+- How many tokens these models write in our store, how much of it is thinking, and how long an answer takes. T4.3 measures it.
+- When, or whether, MiniMax releases M4's weights, and under which licence.
+- How good and how lasting the small hosts are.
 - Whether any host still serves these versions in spring 2027. Acceptance has to come by 1 May (`docs/venue_memo.md`).
-- What the points are worth to us. Artificial Analysis' intelligence index says nothing about running a store, and it puts my own
-  maker first.
+- What the points are worth to us. Artificial Analysis' index says nothing about running a store, and it puts my own maker first.
 
-## Sources, read on 28 December 2026, 15:14 to 15:41 UTC (prices at 15:40)
+## Sources, read on 28 December 2026
 
-- OpenRouter, without a key: `openrouter.ai/api/v1/models` (IDs, points, thinking), `/models/<id>/endpoints` (hosts, prices, settings),
-  `/endpoints/zdr` (retention), `/providers` (countries). Under `openrouter.ai/docs/guides/`: `features/zdr`, `overview/models`,
-  `routing/provider-selection`, `best-practices/prompt-caching`, `privacy/data-collection`; and `openrouter.ai/docs/faq` (the fee).
-- Flagships: `platform.moonshot.ai/docs/models`, `docs.z.ai/guides/llm/glm-5.4`, `platform.minimax.io/docs/guides/models-intro`,
-  `docs.x.ai/docs/models`, `ai.google.dev/gemini-api/docs/models`. Weights: `huggingface.co`, the pages of moonshotai, zai-org and
-  MiniMaxAI.
-- Retirement and retention: `ai.google.dev/gemini-api/docs/deprecations`,
-  `cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions`, `developers.openai.com/api/docs/deprecations`, and under
-  `platform.claude.com/docs/en/`: `about-claude/model-deprecations`, `manage-claude/api-and-data-retention`.
+**Terms, 16:01 to 16:14 UTC.** `openrouter.ai/terms`; `modal.com/legal/terms`, `modal.com/docs/guide/security`;
+`www.baseten.co/terms-and-conditions`, `/zdr-policy`; `www.wafer.ai/terms`, `docs.wafer.ai/serverless/zero-data-retention`;
+`ornn.com/terms-of-use`, `/privacy-policy`; `platform.moonshot.ai/docs/agreement/`; `docs.z.ai/legal-agreement/`;
+`platform.minimax.io/docs/guides/terms-of-service`; for the hosts "not used" the terms that OpenRouter's list links;
+`openrouter.ai/blog/announcements/verified-zdr`.
+
+**Counts, points and prices, 16:04 UTC** (Helium, Carbon and Astra 16:11): OpenRouter's public lists, without a key. Its terms leave me
+unsure whether a copy may stand in a public repository, so the files are kept outside it (D-0491). The prices used are in
+`configs/llm/cost_planning.json`. SHA-256 of `openrouter.ai/api/v1/...`:
+
+- `models`: `d4f2ebfcf2324658468b88ecbe5773168b100762e0489eeca225c502ec3fdb59`
+- `endpoints/zdr`: `dc39cc5bdf3286ecf61fa25e017e930182c217fb9395778244e6c727a2313af4`
+- `providers`: `30751d5c76474b218f2613aa83703575a6b0bfb1b0ba8c211016d54e92183bbc`
+- `models/<id>/endpoints`: M4 `9b648fc8ae72cae1d6d22a878c824e1319cc209415b87247e8e0fc102e28389b`, GLM-5.4 `00b37abaa3a5396cbc729460b87c051912829525b1d2d425bb661247d71ec9f6`,
+  Kimi `994a7c48908ac97bd92ede0e65084e20110effd32b9f08cb7faf138c809dffea`
+
+**The rest, 15:14 to 16:07 UTC.** OpenRouter's guides and its FAQ (the fee); the makers' own model pages (flagships); for M4's weights
+`platform.minimax.io/docs/guides/models-intro` and `huggingface.co/MiniMaxAI`, which has no M4; the pages of Google, OpenAI and
+Anthropic on deprecations and data (retirement, retention).
