@@ -222,7 +222,7 @@ def registered(lab):
     d = lab.decision("The frozen configuration: its normaliser, and each checkpoint's inputs that never varied in training (T3.6).")
     never = {str(k): ["day_of_year", *(["shelf_life"] if k < 102 else [])] for k in C.PPO}
     lab.config |= {"normaliser": {"decision": d, "clip": 10, "epsilon": 1e-08, "scales": {"day_of_year": 366, "shelf_life": 30}}, "c_run": [never, d], "recount": {}}
-    starts = [(e["data"], " ".join(e["data"]["cmd"])) for e in lab.events if e["type"] == "run_start" and e["data"]["arm"] == "ppo"]
+    starts = [(e["data"], " ".join(map(str, e["data"]["cmd"]))) for e in lab.events if e["type"] == "run_start" and e["data"]["arm"] == "ppo"]
     for name, campaign, folder in (("P_test", "tier1-v1", "/test/"), ("S8", "tier1-v1", "/constrained/"), ("S9", "shift-v1", "/variant/"), ("dev-v1", "dev-v1", "/dev/")):
         runs = [d["run_id"] for d, cmd in starts if d["campaign"] == campaign and folder in cmd and not cmd.endswith("--train-seed 0")]
         note = lab.note(f"ppo's input counts on {name}, counted again from the filed trajectories and checkpoints, agree in {', '.join(runs)}.", "integrity-auditor")

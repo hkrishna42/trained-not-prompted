@@ -140,10 +140,11 @@ def test_attempt_0_with_another_file(lab, files):
 
 
 def test_a_hash_that_no_decision_held_before(lab):
+    early = lab.decision("It holds no hash.")
     zero, *_ = loop(lab)
     own = lab.config["attempts"]["heuristic"]
     late = lab.decision(f"Attempt 0 of heuristic is the file with the sha256 {ATTEMPT_0}.")
-    for d in (lab.decision("It holds no hash."), late):
+    for d in (early, late):
         own["decision"] = d
         with pytest.raises(R.Refused, match=f"{d} .*{zero}"):
             attempts(lab)
@@ -193,12 +194,20 @@ def training(lab):
 
 @pytest.mark.parametrize("first, second, again", [
     ({"exit": 1}, {}, False), ({"exit": None}, {}, False), ({}, {}, True), ({}, {"config": "2" * 64}, False), ({}, {"days": 2_000_000}, False), ({}, {"seed": 104}, False),
-    ({}, {"tree": "tree-repaired"}, False), ({}, {"campaign": "train-v2"}, False), ({"days": None}, {"days": None}, True), ({}, {"exit": 1}, False)],
-    ids=["exit 1", "no end", "both completed", "two configurations", "other store-days", "two seeds", "two freezes", "two campaigns", "no store-days", "the second failed"])
+    ({}, {"tree": "tree-repaired"}, False), ({}, {"campaign": "train-v2"}, False), ({"days": None}, {"days": None}, True), ({}, {"exit": 1}, False),
+    ({}, {"arm": "ppo-ref"}, False)],
+    ids=["exit 1", "no end", "both completed", "two configurations", "other store-days", "two seeds", "two freezes", "two campaigns", "no store-days", "the second failed",
+         "two arms"])
 def test_a_second_training_run(lab, first, second, again):
     one, _ = trained(lab, **first), trained(lab, **second)
     status = {0: "ok", 1: "failed", None: "no end"}
     assert training(lab) == [(status[first.get("exit", 0)], ""), (status[second.get("exit", 0)], one if again else "")]
+
+
+def test_two_failed_starts_before_the_one_that_completed(lab):
+    for code in (1, 1, 0):
+        trained(lab, exit=code)
+    assert training(lab) == [("failed", ""), ("failed", ""), ("ok", "")]
 
 
 def test_a_row_of_the_table(lab):
@@ -272,10 +281,10 @@ def test_a_code_that_is_not_on_file(lab):
 
 def test_a_code_that_its_decision_does_not_hold(lab):
     one, two = without_a_freeze(lab, "c" * 40, "d" * 40)
-    named = lab.config["training_runs"]
-    for d in (named[two]["decision"], lab.decision(f"The code of ppo has the hash {'c' * 40}.")):  # another hash, and one that was filed too late
-        named[one] = {"code": "c" * 40, "decision": d}
-        with pytest.raises(R.Refused, match=f"{d} .*{one}"):
+    named, late = lab.config["training_runs"], lab.decision(f"The code of ppo has the hash {'c' * 40}.")
+    for run, d in ((two, named[one]["decision"]), (one, late)):  # an earlier decision that holds another hash, and one that was filed too late
+        lab.config["training_runs"] = named | {run: named[run] | {"decision": d}}
+        with pytest.raises(R.Refused, match=f"{d} .*{run}"):
             training(lab)
 
 

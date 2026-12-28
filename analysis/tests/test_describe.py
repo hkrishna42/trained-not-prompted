@@ -357,6 +357,12 @@ def test_the_secondary_comparisons(campaign):
     assert (counted(res)["0"], counted(res)["0.5"]) == (59, 20)
 
 
+def test_the_count_of_the_intervals_on_section_1s_campaign_alone(tmp_path):
+    _, res = of(whole(tmp_path), blocks=())
+    assert len(rows(res, "second_list")) == 9 and counted(res) == {"0": 26, "0.5": 9, "none": 65 + 260 + 156 + 8 + 13}
+    assert "in each" in rows(res, "intervals", null_value="none")[0]["note"]
+
+
 def test_every_row_with_a_models_score_says_that_the_fallbacks_are_not_counted_again(campaign):
     _, c, res = campaign
     assert {r["not_yet"] for name in ("per_arm", "per_world") for r in rows(res, name) if r["arm"].startswith("llm")} == {NOT_YET}
