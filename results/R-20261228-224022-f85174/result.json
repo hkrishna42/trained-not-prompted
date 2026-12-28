@@ -1,0 +1,201 @@
+{
+ "metrics": {
+  "data_origin": "fitted-M5",
+  "seeds": [
+   1000,
+   1099
+  ],
+  "p07_fires": true,
+  "train": {
+   "base": {
+    "worlds": 36,
+    "seeds": 100,
+    "skus": 50,
+    "bound_skus": 3,
+    "share_bound": null,
+    "value_share_bound": null,
+    "share_above_5pct": false,
+    "value_share_above_5pct": false,
+    "cover_min_days": 6.3,
+    "cover_below_10_days": true,
+    "cover_below_10_days_where_bound": false,
+    "cut_skus": 0,
+    "ratio": {
+     "min": 0.3,
+     "p05": 0.73,
+     "p50": 1.07,
+     "p95": 2.94,
+     "max": 25.55,
+     "seed_sd_median": 0.2
+    }
+   },
+   "s_D.up3": {
+    "worlds": 36,
+    "seeds": 100,
+    "skus": 50,
+    "bound_skus": 13,
+    "share_bound": 0.012722222222222222,
+    "value_share_bound": 0.05894242711972622,
+    "share_above_5pct": false,
+    "value_share_above_5pct": true,
+    "cover_min_days": 6.2,
+    "cover_below_10_days": true,
+    "cover_below_10_days_where_bound": false,
+    "cut_skus": 0,
+    "ratio": {
+     "min": 0.3,
+     "p05": 0.74,
+     "p50": 1.03,
+     "p95": 1.68,
+     "max": 16.73,
+     "seed_sd_median": 0.16
+    }
+   },
+   "d_L.up6": {
+    "worlds": 36,
+    "seeds": 100,
+    "skus": 50,
+    "bound_skus": 3,
+    "share_bound": null,
+    "value_share_bound": null,
+    "share_above_5pct": false,
+    "value_share_above_5pct": false,
+    "cover_min_days": 6.5,
+    "cover_below_10_days": true,
+    "cover_below_10_days_where_bound": false,
+    "cut_skus": 0,
+    "ratio": {
+     "min": 0.31,
+     "p05": 0.8,
+     "p50": 1.27,
+     "p95": 4.54,
+     "max": 41.81,
+     "seed_sd_median": 0.26
+    }
+   }
+  },
+  "dev": {
+   "base": {
+    "worlds": 6,
+    "seeds": 100,
+    "skus": 50,
+    "bound_skus": 0,
+    "share_bound": 0.0,
+    "value_share_bound": 0.0,
+    "share_above_5pct": false,
+    "value_share_above_5pct": false,
+    "cover_min_days": 6.9,
+    "cover_below_10_days": true,
+    "cover_below_10_days_where_bound": false,
+    "cut_skus": 0,
+    "ratio": {
+     "min": 0.33,
+     "p05": 0.74,
+     "p50": 1.09,
+     "p95": 3.28,
+     "max": 17.35,
+     "seed_sd_median": 0.2
+    }
+   },
+   "s_D.up3": {
+    "worlds": 6,
+    "seeds": 100,
+    "skus": 50,
+    "bound_skus": 6,
+    "share_bound": 0.0051,
+    "value_share_bound": 0.041824528706493086,
+    "share_above_5pct": false,
+    "value_share_above_5pct": false,
+    "cover_min_days": 6.9,
+    "cover_below_10_days": true,
+    "cover_below_10_days_where_bound": false,
+    "cut_skus": 0,
+    "ratio": {
+     "min": 0.33,
+     "p05": 0.74,
+     "p50": 1.05,
+     "p95": 1.82,
+     "max": 13.44,
+     "seed_sd_median": 0.17
+    }
+   },
+   "d_L.up6": {
+    "worlds": 6,
+    "seeds": 100,
+    "skus": 50,
+    "bound_skus": 0,
+    "share_bound": 0.0,
+    "value_share_bound": 0.0,
+    "share_above_5pct": false,
+    "value_share_above_5pct": false,
+    "cover_min_days": 7.7,
+    "cover_below_10_days": true,
+    "cover_below_10_days_where_bound": false,
+    "cut_skus": 0,
+    "ratio": {
+     "min": 0.37,
+     "p05": 0.81,
+     "p50": 1.29,
+     "p95": 4.82,
+     "max": 27.97,
+     "seed_sd_median": 0.3
+    }
+   }
+  }
+ },
+ "base_worlds": {
+  "CA_2-1166-1": "9e6aecccf70bc9534038c0857d69b92a5acfccad9d7fd71cd2474526992b3934",
+  "CA_2-266-1": "f06e9f1a0014d4c4aea01e48ca1faa19b31627c6926f548e00f64b9283658bbe",
+  "CA_2-446-1": "e854680c786cc16b2b548a136e127a943cddc2d58bba67b6bbc63d3106e2e555",
+  "CA_2-626-1": "be7d4b446899e78401b509e07728bf71379c40551a8090a391161b928674e5a5",
+  "CA_2-806-1": "35d345c5b7f23329d6037ca624d4001a618e4aacbb396a4c453ed8c0e30f2c8a",
+  "CA_2-986-1": "f2ed6e16ba322f4c5345b2e24524a5c76fbdb55974e10a301641d93a311627f9",
+  "CA_3-1166-1": "3614dbff5967342b4bbecc620bf222e72b240bcbc9fbb85942d95aa1fb61b1df",
+  "CA_3-266-1": "2e81165abe805a71f05751f7f92eeca61acf7d6ad08966d041feb9a06c62b01b",
+  "CA_3-446-1": "7a9a8d0a52604157021ff69dd215fd38c0ef85ef13dc2835a2443f94e6caa41a",
+  "CA_3-626-1": "5b277baced92a16d357a9e5191dee3c1edc69fa0294b58f23b3f9973e7956b26",
+  "CA_3-806-1": "a6035ff873997df6ab5c83a9ba946bee1b87a0c3bb9263b83c8b3887e0c66a48",
+  "CA_3-986-1": "63e4e052a245afd1b79395179542125fa8558e527d805cec7ec6aada6bb5236b",
+  "TX_1-1166-1": "ee317cf72bf2a1dab99eda0a03ae5d5ebec0a8ff7289f8770324fb36ab4405d9",
+  "TX_1-266-1": "b08f64f743dfe21b804e1f4ad74e01fa5edcf09418be38735e7eac7a39ab9c50",
+  "TX_1-446-1": "64031bfc54db942f3701a45e6ed80b94619037bdb9930e44765081921b6d0876",
+  "TX_1-626-1": "ac7d39803a31caf9e24fedd15d2418f892e706c145c1b641c057856d33d5d64b",
+  "TX_1-806-1": "ad3c72eccc9bb16e14b7696951d9d672f2f52432ace674c7b28c21620b835a8c",
+  "TX_1-986-1": "de8e5e35da3fe7f894ca17a4bb21584c1fce2f467c53b19cee3cea82c6fe011b",
+  "TX_3-1166-1": "9b60deeed29d216b0068967dea617c01182af2b4e88eec2d934372806a017b19",
+  "TX_3-266-1": "2c1f5d84cd6631a788cf04eaba2f5f2693512d668b5fac698327c3a598cb02d4",
+  "TX_3-446-1": "be239531b03561b67732164554ac999f94bc75e410e58a8eb2a2a8161b136a0d",
+  "TX_3-626-1": "52a01644503207952798bbcc96dcc485a5d954ef6713a8f36a6b5cb6abe909a1",
+  "TX_3-806-1": "efcdcb373523243a18942d34cb428f3908d77a19f7aa3a80f99b588e68a24025",
+  "TX_3-986-1": "775e00a11f82047349e0fbba7ac3b1a79b0c4b9dd073f03a2798dfb9b262f9dc",
+  "WI_1-1166-1": "47c3990e1945a86a74791edba8aca67ead3553b9558bf94addbf41dea241faf5",
+  "WI_1-266-1": "fc94469b0122c5d33dc8fd407c46e46f12b143acb8a85f1dd5a1c4a58785957e",
+  "WI_1-446-1": "e2f6dfc24f0334ccea904d495c7ee332a47144c7aca52c3bfd761a8066e1cb1d",
+  "WI_1-626-1": "f31be87067cdf07022782809bd75d7fbadc1c14b300a064ee5fb4d8a6879ec72",
+  "WI_1-806-1": "079af6a3e610957d4df5a8e1e105662c3dc9473ce1469302af3f73f8345253ae",
+  "WI_1-986-1": "c258b0a7f668f8ce71175452540a8c59a76e2c3b83f592b1c15578c7c7501a52",
+  "WI_2-1166-1": "67ea3bb848dfb15ab990dd74a908299fd365a2a6ab858bd5fb051cecd54a6476",
+  "WI_2-266-1": "26970ad1fe84109a38a767ddcf82cfcb7edbcab4921fb8ad9ec549d0557bb9dc",
+  "WI_2-446-1": "5584e5d57534e22a475a8c1b1bc4f6076e8275bf741af72bb044f42270e17b65",
+  "WI_2-626-1": "607daa21f88b25daa2cff4c7e64fd5183df3169ee56b33d6472b8b14c6b03539",
+  "WI_2-806-1": "a6cced61c49b1043af1b1a6ca5faa077552afaa227628ab5564cf934c15c3812",
+  "WI_2-986-1": "b25d674f2f2a69bd1998738419d1a52a3b2ccc86614bcd96b83eb2518d3cfccc",
+  "CA_2-1374-1": "4f5eaab46791e9457729714ecd7e745b6fdab4ad75373236736bf920d68a067f",
+  "CA_3-1374-1": "3eee7aa98e9b125ffdb9f5f6c7d4b687414d1acb81c1e6d51dd3fbcc1c3b8086",
+  "TX_1-1374-1": "05c3d629816cd81227f37c105ff225ca66e0a2593918b07c7b72dba15e90d3fe",
+  "TX_3-1374-1": "8326305751efa3633a0175c26a55ff2312b0a673aad17a13e49754fd3745d459",
+  "WI_1-1374-1": "6c37073c54bf275a98e34d9d713a7408b92bd37bd92bd67bd971a11ac686b3b2",
+  "WI_2-1374-1": "9d40c08fcca5bfdea425f4873b6403470a1ff680a5b1b9260eb6a928c2db8a53"
+ },
+ "moves": {
+  "base": null,
+  "s_D.up3": {
+   "factor": "s_D",
+   "value": 1.0
+  },
+  "d_L.up6": {
+   "factor": "d_L",
+   "value": 6
+  }
+ }
+}
