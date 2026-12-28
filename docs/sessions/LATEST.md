@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T11:01:28Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 56/123 done. Ledger: 3923 events.
+== LAB BRIEF 2026-12-28T11:54:56Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 56/128 done. Ledger: 3982 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.10 [in_progress] lead: Harden Hari's signatures (T0.8 review r1 residuals)
@@ -13,6 +13,7 @@ In flight:
   T3.7d [in_progress] stats-analyst: The code for the secondary and descriptive analyses that read whole episodes, before any arm has a score
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
   T2.4c [in_progress] calibration-analyst: The folders analysis and scripts are packages of their own, so nothing of the same name in the environment plays in their place
+  T3.5c [in_progress] rl-engineer: The code of the learning arm's pilot: the arm's file, the training command with its checkpoints and curve, and the budget rule, before any world of the study exists
 Ready to start (dependencies met):
   T2.4 calibration-analyst Fit and stress the demand model
   T4.3 llm-engineer       Cost pilot on dev worlds
@@ -23,6 +24,7 @@ Last handover (2026-12-28T04:06:34Z by lead):
   NEXT: 1. Hari's two signed notes (commands in the lead's closing message and in both pages). Then the merge day: decisions with am_decisions.py and filedec.sh, the group decision, X8 and X9 (texts ready), freeze lift, am_place.py, hashes before and after V18, freeze v2; T3.1 (c065f84) with cf54dfd and its runs, T3.3b with its comparison, then T4.2d, T2.6c, T3.5a. 2. T2.4a: compare run-operator's runs wi
   RISKS: T2.4 may not read a sale before both texts are signed (X9 binds it too), the generator and the fitting code are frozen, the secret part is drawn and T2.10a's definitions are on main. T2.9b's four confirmations are ledger notes of reviewers whose filed verdict is a pass on an earlier version (the aud
 Reviews not yet passed:
+  task:T3.7d prof-stats: revise (docs/reviews/task-T3.7d__prof-stats__r1.md)
   task:T0.10 integrity-auditor: revise (docs/reviews/task-T0.10__integrity-auditor__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde

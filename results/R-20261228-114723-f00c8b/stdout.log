@@ -1,0 +1,69 @@
+simulated sales only; for docs/review_responses/T2.10a-round2.md, question 3
+a3a48e454bf04784d55e54c6994eda96e1ba1524
+affda83a2bfb2cb38509b0af4da220268d75c3cf
+c95325423ef27c5c3e607557e8d64a9c1beffaad
+"""T2.10a, round 2. Scratch, SIMULATED sales only. Two things, on the set that test_nothing_comes_out_by_subtraction attacks.
+1. How many items stand behind each row's recorded numbers by kind of day (blobs/, held to a count by hand in
+   test_the_items_behind_each_row_by_hand), and what the open file withholds there.
+2. The integrity-auditor's own case (event 3808): in volume group 1 only one item, then two, keep their long runs. Which groups then
+   withhold the look over all days, and which numbers that count days in long runs, or the days with them, are in the open rows.
+Run it from the worktree with PYTHONPATH=<worktree>:<worktree>/analysis/tests."""
+import contextlib
+import io
+import json
+from dataclasses import replace
+
+import numpy as np
+import realism_kit as kit
+import test_realism_report as t
+
+from analysis.realism import report
+
+with contextlib.redirect_stdout(io.StringIO()):  # the kit writes a count that nobody made, and its lines name the seeds of the real one
+    out = kit.reported()
+    lines = report.counted(t.count_folder())["lines"]
+opened, closed = (json.loads((out / name).read_text())["rows"] for name in ("result.json", "blobs/exploratory_realism.json"))
+print("simulated sales; 'items' are those of the row")
+for a, b in zip(opened, closed, strict=True):
+    assert (a["comparison"], a["row"]) == (b["comparison"], b["row"]) and "items_behind" not in a
+    print(json.dumps({"comparison": a["comparison"], "row": a["row"], "items": a["held_out"]["items"], "items with": b["items_behind"], "withheld, held-out": a["held_out"].get("withheld", {}), "withheld, in-sample": a["in_sample"].get("withheld", {})}))
+
+print("the auditor's case: so many items of volume group 1 keep their long runs in the window")
+record, _, ours, _, groups, _ = t.sides_of(kit.finished(True))
+in_window = np.s_[:, -t.WINDOW:]
+counting = record.suspect[in_window] & record.listed[in_window] & ours.inside[in_window]
+mine = sorted(set(record.item[groups["zero_days"][t.FIVE[0]]].tolist()), key=lambda i: int(counting[record.item == i].sum()))
+for n in (1, 2, 3):
+    suspect = record.suspect.copy()
+    suspect[np.isin(record.item, mine[:-n]), -t.WINDOW:] = False
+    whole = t.rows_of(replace(record, suspect=suspect), ours, groups, lines)
+    assert next(r for r in whole if (r["comparison"], r["row"]) == ("zero_days", t.FIVE[0]))["items_behind"][report.RUN] == n
+    rows = {(r["comparison"], r["row"]): r["held_out"] for r in report.opened(whole)}
+    print(json.dumps({"items": n, "withheld": {g: rows["zero_days", g].get("withheld", {}) for g in t.FIVE}, "open in the zero-day row": {g: [k for k in ("after_the_rule", "over_all_days", "share_in_long_runs") if k in rows["zero_days", g]] for g in t.FIVE},
+                      "mean units open": {g: [*rows["daily_sales", g]["mean_units_a_day"]["recorded"]] for g in t.FIVE}, "a sentence on long runs": {g: any("percent stand in long runs" in s for s in rows["zero_days", g]["says"]) for g in t.FIVE}}))
+simulated sales; 'items' are those of the row
+{"comparison": "daily_sales", "row": "volume group 1", "items": 10, "items with": {"a day with a sale": 10}, "withheld, held-out": {"the mean units over all days": "fewer than five items have a day in a long run without a sale"}, "withheld, in-sample": {}}
+{"comparison": "daily_sales", "row": "volume group 2", "items": 10, "items with": {"a day with a sale": 10}, "withheld, held-out": {"the mean units over all days": "another group's days in long runs could be worked out with this group's"}, "withheld, in-sample": {}}
+{"comparison": "daily_sales", "row": "volume group 3", "items": 10, "items with": {"a day with a sale": 10}, "withheld, held-out": {}, "withheld, in-sample": {}}
+{"comparison": "daily_sales", "row": "volume group 4", "items": 10, "items with": {"a day with a sale": 10}, "withheld, held-out": {}, "withheld, in-sample": {}}
+{"comparison": "daily_sales", "row": "volume group 5", "items": 10, "items with": {"a day with a sale": 10}, "withheld, held-out": {}, "withheld, in-sample": {}}
+{"comparison": "zero_days", "row": "volume group 1", "items": 10, "items with": {"a zero day outside long runs": 10, "a day with a sale": 10, "a day in a long run without a sale": 3}, "withheld, held-out": {"the look over all days": "fewer than five items have a day in a long run without a sale"}, "withheld, in-sample": {"the look over all days": "fewer than five items have a day in a long run without a sale"}}
+{"comparison": "zero_days", "row": "volume group 2", "items": 10, "items with": {"a zero day outside long runs": 10, "a day with a sale": 10, "a day in a long run without a sale": 5}, "withheld, held-out": {"the look over all days": "another group's days in long runs could be worked out with this group's"}, "withheld, in-sample": {"the look over all days": "another group's days in long runs could be worked out with this group's"}}
+{"comparison": "zero_days", "row": "volume group 3", "items": 10, "items with": {"a zero day outside long runs": 10, "a day with a sale": 10, "a day in a long run without a sale": 8}, "withheld, held-out": {}, "withheld, in-sample": {}}
+{"comparison": "zero_days", "row": "volume group 4", "items": 10, "items with": {"a zero day outside long runs": 10, "a day with a sale": 10, "a day in a long run without a sale": 8}, "withheld, held-out": {}, "withheld, in-sample": {}}
+{"comparison": "zero_days", "row": "volume group 5", "items": 10, "items with": {"a zero day outside long runs": 10, "a day with a sale": 10, "a day in a long run without a sale": 9}, "withheld, held-out": {}, "withheld, in-sample": {}}
+{"comparison": "weekdays", "row": "FOODS_1", "items": 17, "items with": {"a day with a sale on one of the weekdays": 17}, "withheld, held-out": {}, "withheld, in-sample": {}}
+{"comparison": "weekdays", "row": "FOODS_2", "items": 17, "items with": {"a day with a sale on one of the weekdays": 17}, "withheld, held-out": {}, "withheld, in-sample": {}}
+{"comparison": "weekdays", "row": "FOODS_3", "items": 16, "items with": {"a day with a sale on one of the weekdays": 16}, "withheld, held-out": {}, "withheld, in-sample": {}}
+{"comparison": "prices", "row": "drawn from the data", "items": 29, "items with": {}, "withheld, held-out": {}, "withheld, in-sample": {}}
+{"comparison": "prices", "row": "set at the low edge", "items": 14, "items with": {}, "withheld, held-out": {}, "withheld, in-sample": {}}
+{"comparison": "prices", "row": "set at the high edge", "items": 7, "items with": {}, "withheld, held-out": {}, "withheld, in-sample": {}}
+{"comparison": "high_days", "row": "volume group 1", "items": 10, "items with": {"a high day": 10, "a day that is not high": 10}, "withheld, held-out": {}, "withheld, in-sample": {}}
+{"comparison": "high_days", "row": "volume group 2", "items": 10, "items with": {"a high day": 10, "a day that is not high": 10}, "withheld, held-out": {}, "withheld, in-sample": {}}
+{"comparison": "high_days", "row": "volume group 3", "items": 10, "items with": {"a high day": 10, "a day that is not high": 10}, "withheld, held-out": {}, "withheld, in-sample": {}}
+{"comparison": "high_days", "row": "volume group 4", "items": 10, "items with": {"a high day": 10, "a day that is not high": 10}, "withheld, held-out": {}, "withheld, in-sample": {}}
+{"comparison": "high_days", "row": "volume group 5", "items": 10, "items with": {"a high day": 10, "a day that is not high": 10}, "withheld, held-out": {}, "withheld, in-sample": {}}
+the auditor's case: so many items of volume group 1 keep their long runs in the window
+{"items": 1, "withheld": {"volume group 1": {"the look over all days": "fewer than five items have a day in a long run without a sale"}, "volume group 2": {"the look over all days": "another group's days in long runs could be worked out with this group's"}, "volume group 3": {}, "volume group 4": {}, "volume group 5": {}}, "open in the zero-day row": {"volume group 1": ["after_the_rule"], "volume group 2": ["after_the_rule"], "volume group 3": ["after_the_rule", "over_all_days", "share_in_long_runs"], "volume group 4": ["after_the_rule", "over_all_days", "share_in_long_runs"], "volume group 5": ["after_the_rule", "over_all_days", "share_in_long_runs"]}, "mean units open": {"volume group 1": ["after the rule"], "volume group 2": ["after the rule"], "volume group 3": ["over all days", "after the rule"], "volume group 4": ["over all days", "after the rule"], "volume group 5": ["over all days", "after the rule"]}, "a sentence on long runs": {"volume group 1": false, "volume group 2": false, "volume group 3": true, "volume group 4": true, "volume group 5": true}}
+{"items": 2, "withheld": {"volume group 1": {"the look over all days": "fewer than five items have a day in a long run without a sale"}, "volume group 2": {"the look over all days": "another group's days in long runs could be worked out with this group's"}, "volume group 3": {}, "volume group 4": {}, "volume group 5": {}}, "open in the zero-day row": {"volume group 1": ["after_the_rule"], "volume group 2": ["after_the_rule"], "volume group 3": ["after_the_rule", "over_all_days", "share_in_long_runs"], "volume group 4": ["after_the_rule", "over_all_days", "share_in_long_runs"], "volume group 5": ["after_the_rule", "over_all_days", "share_in_long_runs"]}, "mean units open": {"volume group 1": ["after the rule"], "volume group 2": ["after the rule"], "volume group 3": ["over all days", "after the rule"], "volume group 4": ["over all days", "after the rule"], "volume group 5": ["over all days", "after the rule"]}, "a sentence on long runs": {"volume group 1": false, "volume group 2": false, "volume group 3": true, "volume group 4": true, "volume group 5": true}}
+{"items": 3, "withheld": {"volume group 1": {"the look over all days": "fewer than five items have a day in a long run without a sale"}, "volume group 2": {"the look over all days": "another group's days in long runs could be worked out with this group's"}, "volume group 3": {}, "volume group 4": {}, "volume group 5": {}}, "open in the zero-day row": {"volume group 1": ["after_the_rule"], "volume group 2": ["after_the_rule"], "volume group 3": ["after_the_rule", "over_all_days", "share_in_long_runs"], "volume group 4": ["after_the_rule", "over_all_days", "share_in_long_runs"], "volume group 5": ["after_the_rule", "over_all_days", "share_in_long_runs"]}, "mean units open": {"volume group 1": ["after the rule"], "volume group 2": ["after the rule"], "volume group 3": ["over all days", "after the rule"], "volume group 4": ["over all days", "after the rule"], "volume group 5": ["over all days", "after the rule"]}, "a sentence on long runs": {"volume group 1": false, "volume group 2": false, "volume group 3": true, "volume group 4": true, "volume group 5": true}}

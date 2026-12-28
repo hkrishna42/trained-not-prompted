@@ -24,17 +24,22 @@
    | T2.4 | depends on T2.4a, T2.4b, T2.4c, T2.6c, T2.3e and T2.10a too | `docs/ops/merge_day/brief_T2.4.md`, section 1 |
    | T2.6 | depends on T0.10 too: the signed patch seals the test worlds and keeps single-item files out of git | Q-023, Q-035, event 3385 |
    | T2.6b | the acceptance that D-0291 replaced; the full text in force | event 3911 |
-   | T3.3a | depends on T3.5a, T3.3b, T4.2d and T3.5b too | events 3648, 3649, 3853 |
-   | T3.5, T4.3 | depend on T3.5b too | D-0400, event 3883 |
-   | T3.5a | the refusal of stale compiled files; the thread variable | D-0371, D-0377, events 3579, 3648 |
+   | T3.3a | depends on T3.5a, T3.3b, T4.2d, T3.5b and T3.3e too | events 3648, 3649, 3853; T3.3e's reason |
+   | T3.5, T4.3 | depend on T3.5b too; T3.5 also on T3.5c, which has its code | D-0400, event 3883; T3.5c's reason |
+   | T3.6, T4.4 | depend on T3.3e too: the keep rule of protocol 4.2 is one program for every loop | T3.3e's reason |
+   | T2.12, T4.4 | depend on T2.9c too: the text's gaps on tuning attempts are settled before the first official run and before the prompts are tuned | event 3972, T2.9c's reason |
    | T3.5b | the counts that an arm's process hands back; two repaired tests; `llm.mock` in a retry from file; an episode that goes on from its file in more than one further run; a lost file and the days asked anew; an official run of any arm starts from the main checkout; what the reviews of T3.5a and T3.3b left | events 3638, 3647, 3750, 3776, D-0381, D-0389, D-0400, D-0406 |
    | T3.7f | 7.6, H4's condition 1 and 13.4's title under more than one closing note; which failures count; a file that somebody removed; a model that its own errors put behind; a run under a waiver of the harness does not count and is printed with its reason | events 3618, 3750, 3756, D-0381, D-0389, protocol 10.10 |
-   | T4.6 | the fallback days and the ends of the process on file | event 3619, protocol 10.10 |
+   | T4.6 | depends on T4.6a, which has its code; the fallback days and the ends of the process on file | T4.6a's reason; event 3619, protocol 10.10 |
    | T5.6 | the integrity-auditor's recount of the fallback days in `sft-v1`, on file before the run that is cited | event 3705 |
 
 6. **`docs/HARNESS.md`** follows the new commands: `git apply docs/ops/harness_patch/harness_doc.patch` (the lead makes it once the patch is final), then commit.
 7. **What opens:** T3.7f and T3.5b (tests first); T5.2, once `tools/vast.sh` is repaired by the patch (its brief first looks whether the rented machine has `curl`);
    files of small groups in the public repository, after the integrity-auditor's look at the first of them; Q-039 (3), for T4.3.
+   A run can back a design figure (Q-041) only if it started after the signature, in the main checkout's top folder, with committed code, and ended before the first official run on
+   a test, shift or variant world. So H1's detectable difference (protocol 7.8) can be printed only if T4.4's attempts and the analysis of them are over before T3.7 starts; if not, 7.8's
+   way without a number holds. The lead decides on that order before T4.4 begins. T4.4's loop runs in the main checkout, with a commit for each attempt: in a
+   worktree every attempt would be a trial (event 3971).
 8. **The bucket of Q-028,** by run-operator. Until it exists there is one copy of the files that git ignores, on Hari's Mac. So the first official run of an arm that calls a
    model, and the first with files by item, waits until the bucket exists and a copy has been compared by hash.
 9. **T3.12 to T3.15,** the decisions before the four campaigns, name for each arm its freeze or, where it has none yet, the commit of its code.
