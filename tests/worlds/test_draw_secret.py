@@ -80,6 +80,15 @@ def test_while_a_run_holds_a_secret_part_no_second_one_is_drawn(results, holder)
     assert not [i for i in range(53) if K.SECRET[i:i + 12] in done.text], done.text
 
 
+def test_no_run_draws_twice_not_even_for_a_decision(results):
+    """V18: one call and one file for each draw, and the paper prints the hash of each. A second draw in the same run would
+    write over the first."""
+    assert draw().status in (0, None)
+    first = held(results)
+    done = draw("--decision", "D-0308")
+    assert done.status not in (0, None) and held(results) == first, done.text
+
+
 def test_a_new_draw_names_haris_decision(results, monkeypatch):
     """The first one stays where it is: the paper prints both hashes. Whether the decision stands is for the ledger to show;
     the script asks for its ID, and a word that is none does not do."""

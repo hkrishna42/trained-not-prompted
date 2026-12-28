@@ -145,6 +145,18 @@ def test_the_number_of_unique_items_is_protocol_11_2s(run):
     assert set(run.open_record["unique_items"]) == set(ids(run, "open/train", "open/dev"))
 
 
+def test_two_items_that_differ_in_their_list_price_alone_are_unique(tmp_path):
+    """The same two SKUs, one of them a cent dearer. By hand, their unit costs stay equal: 1.30 (1 - 1/2.9) = 0.8517 and
+    1.31 (1 - 0.35) = 0.8515, both 0.85."""
+    t = K.tables(K.FULL)
+    row = next(r for r in t.params["fitted"]["item_stores"] if (r["item"], r["store"]) == ("SIM_item_04", "SIM_A3"))
+    assert row["list_price_cents"][1] == 130
+    row["list_price_cents"][1] = 131
+    built = K.build(tmp_path, t)
+    skus = built.worlds["open/train/SIM_A3-405-1.json"]["skus"]
+    assert [(skus["list_price"][i], skus["unit_cost"][i]) for i in (0, 3)] == [(1.30, 0.85), (1.31, 0.85)] and built.open_record["unique_items"]["SIM_A3-405-1"] == 10
+
+
 # ---------------------------------------------------------------- the fixed inputs (2.6)
 EVERY, STORE, POSITION = "every position", "store", "position"
 SCOPE = {"pipeline": EVERY, "lead_time": EVERY, "order_fee": STORE, "holding_rate": STORE, "disposal_rate": STORE, "pricing_regime": STORE,
@@ -180,6 +192,7 @@ def test_each_fixed_input_names_what_can_move_it(run):
              "pricing_regime": {"constrained"}, "case_pack": {"P42"}, "on_hand": set(longer(run))}
     assert {field: set(x) for field, x in moved_by.items()} == {field: names.get(field, set()) for field in SCOPE}
     assert moved_by["pipeline"] == {f"d_L.up{m}": list(range(m)) for m in range(1, 7)}
+    assert [bool(c) for c in moved_by["case_pack"]["P42"]] == [0 < x.life and x.pack < 12 for x in run.shape.skus]  # 2.6: "for perishables with a pack below 12"
     assert {name: [c or [] for c in by_sku] for name, by_sku in moved_by["on_hand"].items()} == longer(run)  # READING C
 
 
