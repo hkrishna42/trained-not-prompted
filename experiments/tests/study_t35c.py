@@ -7,8 +7,8 @@ Every store is simulated and of family small, and none of its numbers comes from
 5 SKUs over 60 days, on which the oracle is exact, with each SKU's demand moved by a factor of its own. The full ones have the study's
 size, 50 SKUs over 180 days, and the test kit's values. The list of fixed inputs is made by T2.6's own function.
 
-Writes into its run's blobs/, the same bytes every time: the stores, arms.json, and small.json and full.json, which are the
-configurations of timed runs of experiments/ppo/run.py. Its result.json gives the sha256 of each."""
+Writes into its run's blobs/ the stores and arms.json, the same bytes every time, and small.json and full.json, the configurations of
+timed runs of experiments/ppo/run.py, which name the other files by their place in this run. Its result.json gives the sha256 of each."""
 import json
 import os
 import sys

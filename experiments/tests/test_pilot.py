@@ -18,13 +18,13 @@ def lab(tmp_path, monkeypatch):
     """Finished runs in a folder of results, and the ledger's record of each. put() files one, do() is an analysis of some."""
     filed = {}
 
-    def put(name, result, *, code=0, seconds=100.0, seed=None, config="c1", **files):
+    def put(name, result, *, code=0, seconds=100.0, seed=None, config="c1", kept=None, **files):
         folder = tmp_path / name
         folder.mkdir()
         (folder / "result.json").write_text(json.dumps(result))
         for file, rows in files.items():
             (folder / f"{file}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in rows))
-        shas = {f.name: {"sha": ev.sha256(f.read_bytes())} for f in folder.iterdir()}
+        shas = {f.name: {"sha": ev.sha256(f.read_bytes())} for f in folder.iterdir()} | (kept or {})
         filed[name] = {"exit": code, "seconds": seconds, "seed": seed, "config": "pilot.json", "config_sha": config, "host": "kit", "files": shas}
 
     def do(what, *names):
@@ -77,7 +77,7 @@ def anchors(lab, naive=None, oracle=None):
 
 
 def pilot(lab, *curves, naive=None, oracle=None, hours=8.0, **kw):
-    lab("R-E", {"metrics": {"E": E, "hours": hours}, "train_py": "a1", "curve_episodes": 80, "side_by_side": 3})
+    lab("R-E", {"metrics": {"E": E, "hours": hours}, "train_py": "a1"}, kept={"pilot.json": {"sha": "c1"}})
     for seed, curve in enumerate(curves):
         trained(lab, seed, curve, **kw)
     anchors(lab, naive, oracle)
@@ -128,12 +128,11 @@ def test_other_hours_than_eight_are_only_to_show_the_whole_chain_on_constructed_
     ("score", lambda lab: timed(lab, "R-b", config=config(timing=False))),
     ("score", lambda lab: lab("R-b", {"metrics": {"store_days": 40_000, "curve_episodes": 80}, "seconds": {"training": 200.0}, "files": CODE,
                                       "config": config(timing=True)}, seconds=800.0, episodes=[{"profit": 1}])),
-    ("another", lambda lab: timed(lab, "R-b", files=CODE | {"experiments/ppo/train.py": "a2"})),
-    ("another", lambda lab: timed(lab, "R-b", config=config(timing=True, side_by_side=4))),
-    ("another", lambda lab: timed(lab, "R-b", metrics={"store_days": 40_000, "curve_episodes": 20})),
+    ("same files", lambda lab: timed(lab, "R-b", files=CODE | {"experiments/ppo/train.py": "a2"})),
+    ("same files", lambda lab: timed(lab, "R-b", files=CODE | {"pilot.json": "c2"})),
     ("no budget", lambda lab: timed(lab, "R-b", whole=29_000.0)),
     ("did not end", lambda lab: lab("R-b", {}, code=1))],
-    ids=["not_timed", "with_records", "other_code", "other_side_by_side", "a_shorter_curve", "no_time_left", "failed"])
+    ids=["not_timed", "with_records", "other_code", "another_configuration", "no_time_left", "failed"])
 def test_e_is_refused_from_a_run_that_does_not_measure_it(lab, says, build):
     timed(lab, "R-a")
     build(lab)
@@ -193,7 +192,8 @@ def test_the_input_shares_pooled_by_training_seed_and_by_field(lab):
     for seed, (days, clipped) in enumerate(((0, 8), (2, 0), (4, 1))):
         eps = [record(k, p, seed, 0.5) for k in range(1, 21) for p in PAIRS]
         for e in eps[-3:]:                                        # three of the last checkpoint's four episodes
-            fields = {"on_hand/capacity": {"clipped": 10 * clipped, "input_days": 100}, "pipeline": {"clipped": 0, "input_days": 0}}
+            fields = {"on_hand/capacity": {"clipped": 10 * clipped, "input_days": 100 if seed < 2 else 50},  # fewer inputs that varied
+                      "pipeline": {"clipped": 0, "input_days": 0}}
             e |= {"untrained_input_days": days, "clip_input_days": clipped, "clip_input_days_by_field": fields}
         eps[0]["untrained_input_days"] = 10                       # of the first checkpoint: in no share but its own
         trained(lab, seed, None, eps=eps, never=["cal_events[1]", *(["on_hand/capacity[60]"] if seed == 2 else [])])
@@ -201,7 +201,7 @@ def test_the_input_shares_pooled_by_training_seed_and_by_field(lab):
     assert {k: (x["days"], x["untrained"], x["clipped"]) for k, x in res["input_shares"].items()} == {
         "pooled": (120, 18 / 120, 27 / 120), "0": (40, 0, 24 / 40), "1": (40, 6 / 40, 0), "2": (40, 12 / 40, 3 / 40)}
     assert {k: x["clipped_by_field"] for k, x in res["input_shares"].items()} == {
-        "pooled": {"on_hand/capacity": 270 / 1200}, "0": {"on_hand/capacity": 240 / 400}, "1": {"on_hand/capacity": 0}, "2": {"on_hand/capacity": 30 / 400}}
+        "pooled": {"on_hand/capacity": 270 / 1050}, "0": {"on_hand/capacity": 240 / 400}, "1": {"on_hand/capacity": 0}, "2": {"on_hand/capacity": 30 / 250}}
     assert res["never_varied"] == {"in_every_seed": ["cal_events[1]"], "in_some_seeds": ["on_hand/capacity[60]"]}
     assert res["seeds"]["1"]["curve"][0]["untrained"] == 10 / 40 and res["seeds"]["1"]["curve"][1]["untrained"] == 0
     assert (res["seeds"]["2"]["curve"][-1]["clipped"], res["seeds"]["2"]["curve"][-1]["never_varied"]) == (3 / 40, 2)
@@ -219,18 +219,16 @@ def altered(where, value):
 
 
 @pytest.mark.parametrize("says, kw", [
-    ("doubles", {"change": altered(("config", "store_days"), 2 * E)}),
-    ("score", {"change": altered(("config", "timing"), True)}),
+    ("pilot.json of R-E", {"config": "c2", "change": altered(("files",), CODE | {"pilot.json": "c2"})}),
     ("train.py", {"change": altered(("files",), CODE | {"experiments/ppo/train.py": "a2"})}),
-    ("curve", {"change": altered(("config", "side_by_side"), 9)}),
     ("ledger", {"config": "c2"}), ("ledger", {"filed_seed": 5}), ("did not end", {"code": 1}),
     ("holds moved", {"change": lambda result, eps: eps[3].update(held_input_days=1)}),
     ("episodes", {"change": lambda result, eps: eps.pop()}),
     ("episodes", {"change": lambda result, eps: eps.append(eps[0])}),
     ("another file", {"change": lambda result, eps: result["checkpoints"][4].update(sha256="x")}),
     ("one version", {"change": lambda result, eps: eps[0].update(world_sha256="x")})],
-    ids=["trained_at_2E", "timed", "other_train_py", "other_curve", "other_config", "other_seed", "failed", "a_held_input_moved", "an_episode_less",
-         "an_episode_twice", "another_checkpoint", "another_world_file"])
+    ids=["another_configuration_than_e_gave", "other_train_py", "a_configuration_not_on_record", "other_seed", "failed",
+         "a_held_input_moved", "an_episode_less", "an_episode_twice", "another_checkpoint", "another_world_file"])
 def test_runs_that_are_not_4_3s_pilot_are_refused(lab, says, kw):
     pilot(lab, FLAT, FLAT, FLAT, **kw)
     with pytest.raises(SystemExit, match=says):
