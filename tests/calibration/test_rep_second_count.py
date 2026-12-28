@@ -55,12 +55,12 @@ def fit_and_worlds(done, tmp_path):
     return tmp_path / "fit", folder, est
 
 
-def test_the_second_count_on_world_files(done, fit_and_worlds, tmp_path, monkeypatch):
+def test_the_second_count_on_world_files(done, fit_and_worlds, tmp_path, monkeypatch, capsys):
     fitted, folder, est = fit_and_worlds
     (tmp_path / "out").mkdir()
     monkeypatch.setenv("HARNESS_RUN_DIR", str(tmp_path / "out"))
     program.main([str(fitted), str(folder)])
-    report, whole = (json.loads((tmp_path / "out" / name).read_text()) for name in ("result.json", f"blobs/{fit.WHOLE}"))
+    report, whole, shown = (json.loads((tmp_path / "out" / name).read_text()) for name in ("result.json", f"blobs/{fit.WHOLE}", "blobs/second_count.json"))
     size = {}
     for x in (x for d in est["keeps_suspect_days"].values() for x in d["item_stores"]):
         k, pi = np.clip(np.exp(x["log_k"][0]), fit.K_MIN, fit.K_MAX), 1 / (1 + np.exp(-x["logit_pi"][0])) if "logit_pi" in x else 0.0
@@ -74,7 +74,9 @@ def test_the_second_count_on_world_files(done, fit_and_worlds, tmp_path, monkeyp
         shares.append((mine.mean(), value[mine].sum() / value.sum()))
     assert [whole[SECOND][s] for s in SHARES] == pytest.approx(np.mean(shares, axis=0)) and np.std(shares, axis=0).min() > 0 and whole[FIRST] != whole[SECOND]
     assert report["metrics"] == {"worlds": 4} and report["data_origin"] == "simulated" and set(report["worlds"].values()) == {fit.sha256(f) for f in folder.glob("*.json")}
-    assert report["estimates_sha256"] == fit.sha256(fitted / "blobs" / "estimates.json") and "what_it_does_not_show" not in json.dumps(report)
+    assert report["estimates_sha256"] == fit.sha256(fitted / "blobs" / "estimates.json") and "what_it_does_not_show" not in json.dumps(whole)
+    assert report.keys() == {"metrics", "data_origin", "code", "fit", "worlds", "estimates_sha256", "who_may_read_it"} and shown == fit.published(whole)  # no figure, answer or sentence outside blobs/
+    assert capsys.readouterr() == ("", "")
 
 
 def test_the_record_says_who_may_read_it():

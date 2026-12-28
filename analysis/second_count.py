@@ -6,6 +6,8 @@ FOR THE LEAD AND prof-or, AND NOT FOR THE AUTHOR OF pto BEFORE THAT ARM IS FROZE
 
 SKUs, lives, prices and expected demand stay those of the worlds that the arms play. It opens nothing: only D-0287's own count, of the
 worlds as they are, can open D-0278 again. If this count alone is above 5% of SKUs or 2% of value, the record has the sentence that S14 then gets.
+Counts, answers and the sentence are in blobs/ only: second_count.json without its small groups, and the whole record. result.json says
+what was read and who may read the rest.
 """
 from __future__ import annotations
 
@@ -46,7 +48,10 @@ def main(argv) -> None:
     sha256, kept = fit.sha256(file), json.loads(file.read_text())[FITS["suspect days kept"]]
     size = {store: of_fit(kept, [(x["item"], store) for x in fitted["skus"]])[1] for store in {x["store"] for x in fitted["item_stores"]}}
     others = [with_sizes(w, size[parts_of(w.raw["world_id"])[0]]) for w in worlds]
-    fit.write_records(out, {**head, "estimates_sha256": sha256, **twice(worlds, others)})
+    whole = json.loads(json.dumps({**head, "estimates_sha256": sha256, **twice(worlds, others)}, default=fit.plain))
+    fit.write(f"{out}/blobs/{fit.WHOLE}", whole)
+    fit.write(f"{out}/blobs/second_count.json", fit.published(whole))
+    fit.write(f"{out}/result.json", {**head, "estimates_sha256": sha256, "who_may_read_it": WHO})
 
 
 if __name__ == "__main__":
