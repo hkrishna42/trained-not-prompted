@@ -195,14 +195,12 @@ def small(gap, pairs):
 
 
 def small_gaps(c, pairs, used):
-    """5.4: the pairs with a small gap, with every arm's NS. They stay in every analysis."""
+    """5.4: the pairs with a small gap, with every arm's NS. They stay in every analysis. A row for each arm, since a model's waits for its recount (D32)."""
     gap = gaps(c, pairs, used)
-    middle, out = middle_gap(gap, pairs), []
-    for i in np.flatnonzero(small(gap, pairs)):
-        arms = dict.fromkeys(k[0] for k in c.records if k[1:3] == pairs[i])
-        out.append({"pair": "/".join(map(str, pairs[i])), "D": A.num(gap[i], 1), "median_D": A.num(middle[i], 1)} | {
-            arm: A.num(np.nanmean(ns(c, arm, [pairs[i]], used))) for arm in arms if not A.not_available(c, arm)})
-    return out
+    middle = middle_gap(gap, pairs)
+    return [{"pair": "/".join(map(str, pairs[i])), "D": A.num(gap[i], 1), "median_D": A.num(middle[i], 1), "arm": arm,
+             "NS": A.num(np.nanmean(ns(c, arm, [pairs[i]], used))), "not_yet": A.not_yet(c, arm)}
+            for i in np.flatnonzero(small(gap, pairs)) for arm in dict.fromkeys(k[0] for k in c.records if k[1:3] == pairs[i]) if not A.not_available(c, arm)]
 
 
 # ------------------------------------------------------------------------------------------------- 7.3, per arm
@@ -260,13 +258,14 @@ def profile(c, arms, pairs, used):
         drawn, seeds = A.draws(tuple(w for w, _ in some), v.shape[1])
         one, many = over_seeds(v, np.ones((v.shape[1], 1))), np.take_along_axis(over_seeds(v, seeds), drawn, 1)
         below, last = np.searchsorted(np.sort(np.concatenate([one, many], None)), grid - A.TIE), None  # how many values lie below each grid point
+        waits = A.not_yet(c, arm)
         for i, tau in enumerate(grid):
             if i in (0, len(grid) - 1) or below[i] != below[i - 1]:
                 with np.errstate(invalid="ignore"):
                     share, shares = ((x >= tau - A.TIE).sum(1) / (~np.isnan(x)).sum(1) for x in (one, many))
                 row = {"share": A.num(share[0]), "share_95": A.span(interval(shares))}
                 if row != last or i == len(grid) - 1:
-                    out.append({"arm": arm, "tau": f"{tau:.2f}", **row})
+                    out.append({"arm": arm, "tau": f"{tau:.2f}", **row, "not_yet": waits})
                 last = row
     return out
 
@@ -1195,19 +1194,19 @@ def beside_c21(c, f, found, record, never):
             raise R.Refused(f"an input that the design fixes differed from its fixed value in {A.episodes(n)} of ppo on P_test, and the configuration's `held_days` has no "
                             "decision on it (4.3)")
         c.log.decision(named[1])
-        f.say("H2 C2.1", BESIDE_C21["held"].format(share=over_ten("P_test", "held")[0], inputs=A.join(f"`{x}`" for x in named[0])))
+        f.say("H2 C2.1", BESIDE_C21["held"].format(share=over_ten("P_test", "held")[0], inputs=A.join(named[0])))
     if (found["P_test", "untrained"][0] > 0).any():
         all_of = [{*never.get(str(k), [])} for k in R.PPO_SEEDS]
         names = dict.fromkeys(x for k in R.PPO_SEEDS for x in never.get(str(k), []))
         always, some = ([x for x in names if all(x in own for own in all_of) == whole] for whole in (True, False))
-        listed = "; ".join(f"{words}, {A.join(f'`{x}`' for x in of)}" for words, of in (("in every seed", always), ("in some seeds only", some)) if of)
+        listed = "; ".join(f"{words}, {A.join(of)}" for words, of in (("in every seed", always), ("in some seeds only", some)) if of)
         (share, seeds), there = over_ten("P_test", "untrained"), over_ten(dev, "untrained")
         f.say("H2 C2.1", BESIDE_C21["untrained"].format(share=f"{share} ({seeds})", inputs=f"one or more of those that never varied in training: {listed}", dev=", ".join(there)))
     if (found["P_test", "at the clip"][0] > 0).any():
         fields = {k[2]: pooled(*v)[0] for k, v in found.items() if k[:2] == ("P_test", "field")}
         if gone := [f"`{x}`" for x in fields if (dev, "field", x) not in found]:
             raise R.Refused(f"the field {A.join(gone)} of `clip_input_days_by_field` has a count on P_test and none on the development worlds (4.3, 5.1)")
-        listed = "; ".join(f"`{x}` on {percent(s)} of its input-days, {percent(pooled(*found[dev, 'field', x])[0])} on the development worlds" for x, s in fields.items() if s)
+        listed = "; ".join(f"{x} on {percent(s)} of its input-days, {percent(pooled(*found[dev, 'field', x])[0])} on the development worlds" for x, s in fields.items() if s)
         (share, seeds), there = over_ten("P_test", "at the clip"), over_ten(dev, "at the clip")
         f.say("H2 C2.1", BESIDE_C21["at the clip"].format(share=f"{share} ({seeds})", clip=record["clip"], inputs=listed, dev=f"{there[0]} ({there[1]})"))
 

@@ -463,9 +463,9 @@ def test_the_shares(c):
 
 
 UNTRAINED = ("On 5.0% (0.0% to 10.0% over the ten training seeds) of their test observations, an input that never varied in a policy's own training took a new value (one or more "
-             "of those that never varied in training: in every seed, `day_of_year`; in some seeds only, `shelf_life`); the policies' response to it was not trained (on the dev "
+             "of those that never varied in training: in every seed, day_of_year; in some seeds only, shelf_life); the policies' response to it was not trained (on the dev "
              "worlds: 2.5%, 0.0% to 5.0% over the ten training seeds).")
-CLIPPED = ("On 5.0% (5.0% to 5.0% over the ten training seeds) of their test observations, a normalised input sat at the normaliser's clip of 10 (`on_hand` on 1.0% of its "
+CLIPPED = ("On 5.0% (5.0% to 5.0% over the ten training seeds) of their test observations, a normalised input sat at the normaliser's clip of 10 (on_hand on 1.0% of its "
            "input-days, 2.0% on the development worlds); on the dev worlds the share was 10.0% (10.0% to 10.0% over the ten training seeds). This counts clipping that training may "
            "also have seen, and is an upper bound on how often a rarely-varied input was clipped; moves inside the clip are not counted.")
 
@@ -477,15 +477,16 @@ def test_the_sentences_beside_c21(c, made):
         found(D.input_shares, c)
     assert "165" not in str(e.value), "no score"
     c.log.config["held_days"] = [["order_fee"], made.fault]
-    held = "On 0.01% of their test observations, an input that the design fixes differed from its fixed value (`order_fee`); the trained policies did not see the difference."
+    held = "On 0.01% of their test observations, an input that the design fixes differed from its fixed value (order_fee); the trained policies did not see the difference."
     assert texts(found(D.input_shares, c), "H2 C2.1") == [held, UNTRAINED, CLIPPED]
+    assert not any(A.NOT_AS_TYPED.search(x) for x in (held, UNTRAINED, CLIPPED)), "each is a claim"
 
 
 def test_the_small_gaps_under_a_changed_setting(c):
     for world in (f"{W1}.constrained", f"{W1}.P31"):
         c.records["oracle", world, 0, None]["profit"] = 105.0
-    assert [(r["on"], r["pair"], r["D"], r["median_D"], r["ppo"]) for r in of(found(D.regimes, c), "small_gaps")] == [("S8", f"{W1}.constrained/0", "5.0", "80.0", "11.200")]
-    assert [(r["on"], r["pair"], r["D"], r["median_D"], r["ppo"]) for r in of(found(D.costs, c), "small_gaps")] == [("S9 P31", f"{W1}.P31/0", "5.0", "52.5", "6.000")]
+    for part, expected in ((D.regimes, ("S8", f"{W1}.constrained/0", "5.0", "80.0", "11.200")), (D.costs, ("S9 P31", f"{W1}.P31/0", "5.0", "52.5", "6.000"))):
+        assert [(r["on"], r["pair"], r["D"], r["median_D"], r["NS"]) for r in of(found(part, c), "small_gaps") if r["arm"] == "ppo"] == [expected]
     c.records["oracle", f"{W2}.P45", 1, None]["profit"] = 100.0
     assert of(found(D.costs, c), "pairs_without_a_gap") == [{"on": "S9 P45", "pair": f"{W2}.P45/1", "reason": "D is 0 or less"}]
 

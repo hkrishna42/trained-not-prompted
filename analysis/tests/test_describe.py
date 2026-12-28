@@ -560,9 +560,9 @@ def test_the_price_label():
 @pytest.mark.parametrize("gaps, listed", [((100, 100, 100, 9), True), ((100, 100, 100, 10), False), ((100, 100, 100, 0), False), ((100, 100, -5, 7), False)])
 def test_small_gaps(gaps, listed):
     c = light(ARMS | {"oracle": lambda i, k: 100.0 + ([*gaps] + [100] * 4)[i]})
-    found = D.small_gaps(c, PAIRS, set())
-    assert found == ([{"pair": f"{W1}/3", "D": "9.0", "median_D": "100.0", "naive": "0.000", "oracle": "1.000", "hindsight": found[0]["hindsight"], "heuristic": "5.222",
-                       "pto": found[0]["pto"], "ppo": "7.778"}] if listed else [])
+    played = {"naive": "0.000", "oracle": "1.000", "hindsight": "16.667", "heuristic": "5.222", "pto": "4.111", "ppo": "7.778"}
+    assert sorted(D.small_gaps(c, PAIRS, set()), key=lambda r: r["arm"]) == [
+        {"pair": f"{W1}/3", "D": "9.0", "median_D": "100.0", "arm": arm, "NS": x, "not_yet": ""} for arm, x in sorted(played.items()) if listed]
     assert [r["pair"] for r in D.without_a_gap(c, PAIRS, set())] == [f"{W1}/{i}" for i, x in enumerate(gaps) if x <= 0]
     levels = np.array([[*gaps, 100, 100, 100, 100], [100] * 8]).T
     assert D.small(levels, PAIRS).tolist() == [[listed and i == 3, False] for i in range(8)], "each level for itself"
