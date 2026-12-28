@@ -51,9 +51,8 @@ def test_the_summary_carries_exactly_protocol_5_1s_fields(tmp_path):
     """The episode's line as the runner writes it: world_sha256 will come from the world file, which summarize never sees."""
     assert len(FIELDS) > 50 and {"clip_input_days_by_field", "order_qmax_setdowns", "hindsight_bound"} <= FIELDS
     s = lines(run(tmp_path, "dev", seeds=(0,), arm="random"))[0]
-    # Open until T3.3b changes the runner, which empties both sets: 5.1 adds world_sha256 (amendment block W19.2) and moves
-    # static_profit to by_sku.jsonl (D-0308). Every other field must match.
-    assert (FIELDS - set(s), set(s) - FIELDS) == ({"world_sha256"}, {"static_profit"})
+    # Open until T3.3b changes the runner: 5.1 adds world_sha256 (amendment block W19.2). Every other field must match.
+    assert (FIELDS - set(s), set(s) - FIELDS) == ({"world_sha256"}, set())
     json.dumps(s, allow_nan=False)  # JSON-native, no NaN
 
 
@@ -85,7 +84,7 @@ def test_the_summary_aggregates_the_record():
     for key in ("revenue", "cogs", "spoilage_cost", "disposal_cost", "holding_cost", "order_cost",
                 "lost_sales_penalty", "terminal_adjustment", "purchase_cost"):
         assert s[key] == pytest.approx(rec[key].sum()) and s[key] != 0, key  # world() makes every term bite
-    assert s["static_profit"] is None and s["privileged"] is False and s["campaign"] == "c1"
+    assert s["privileged"] is False and s["campaign"] == "c1"
     assert s["eval_seed"] == 3 and s["train_seed"] is None and s["world_family"] == "small"
     assert s["declared_worlds"] == (None if rec["declared_worlds"] == "none" else rec["declared_worlds"])
     assert s["api_calls"] == 0 and s["cost_usd"] == 0.0
@@ -122,16 +121,23 @@ def test_profit_by_sku_is_each_skus_own_profit_at_true_costs():
     want = ((rec["price"] - tr.c) * rec["sales"] - (1 + tr.d) * tr.c * rec["spoiled"] - tr.h * rec["on_hand_end"]
             - tr.K * (rec["order_placed"] > 0) - tr.pi_L * tr.p_ref * rec["lost"]).sum(axis=0)
     want -= (1 - tr.v_T) * tr.c * rec["on_hand_end"][-1]
-    assert ev.by_sku(rec, s)["profit_by_sku"] == pytest.approx(want.tolist())
+    assert ev.by_sku(rec, s, kind="dev")["profit_by_sku"] == pytest.approx(want.tolist())
     assert sum(want) == pytest.approx(s["profit"]) and len({round(v, 6) for v in want}) == 3
 
 
 def test_static_profit_is_written_only_for_naive_official():
+    """D-0103, and D-0308 for its place: a line by SKU has it, the record never."""
     w = world()
     rec, _ = episode(w)
-    for arm, kind in (("naive", "dev"), ("random", "official"), ("basestock", "official")):
-        assert ev.summarize(rec, w, arm=arm, kind=kind, run_id="R", campaign=None)["static_profit"] is None
-    sp = ev.summarize(rec, w, arm="naive", kind="official", run_id="R", campaign=None)["static_profit"]
+
+    def static(arm, kind):
+        s = ev.summarize(rec, w, arm=arm, kind=kind, run_id="R", campaign=None)
+        assert "static_profit" not in s
+        return ev.by_sku(rec, s, kind=kind)["static_profit"]
+
+    for arm, kind in (("naive", "dev"), ("naive", "tune"), ("heuristic", "official"), ("oracle", "official")):
+        assert static(arm, kind) is None
+    sp = static("naive", "official")
     assert len(sp) == 3 and all(len(r) == 8 for r in sp)
     assert [v is None for v in sp[1]] == [not (3 <= j <= 6) for j in range(8)]  # range [3, 6], null outside
 
@@ -298,11 +304,12 @@ def test_these_five_arms_write_a_line_by_sku_for_each_episode(tmp_path, arm, kin
     records, skus = lines(rd), lines(rd, "by_sku.jsonl")
     assert [e["eval_seed"] for e in records] == [1, 0]
     for e, line in zip(records, skus, strict=True):
-        assert set(line) == {*ev.IDENTITY, "profit_by_sku", "reference_report"}
+        assert set(line) == {*ev.IDENTITY, "profit_by_sku", "reference_report", "static_profit"}
         assert {k: line[k] for k in ev.IDENTITY} == {k: e[k] for k in ev.IDENTITY}
         assert len(line["profit_by_sku"]) == 3 and sum(line["profit_by_sku"]) == pytest.approx(e["profit"])
         assert "reference_report" not in e and "profit_by_sku" not in e
         assert (len(line["reference_report"]["skus"]) == 3) if e["privileged"] else line["reference_report"] is None
+        assert (line["static_profit"] is not None) == ((arm, kind) == ("naive", "official"))
 
 
 def test_no_record_is_on_disk_without_its_line_by_sku(tmp_path, monkeypatch):
