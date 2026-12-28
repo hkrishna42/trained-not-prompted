@@ -811,6 +811,14 @@ def test_a_source_with_five_pairs_has_an_interval_without_bounds(shop):
     assert counted["in_the_open_file"] + counted["in_the_closed_file_alone"] == 35 - 3, "an interval without bounds is none (event 4047)"
 
 
+def test_what_counts_as_an_interval():
+    """As a pair of ends and as describe.py's text. One without bounds is none, and neither is an empty field, as in the label of an arm without an episode."""
+    page = P.Page(A.Results())
+    for i, x in enumerate(((0.1, 0.2), "0.1 to 0.2", (None, None), None, "")):
+        page.put("some", {"group": str(i), "share_95": x}, P.OPEN)
+    assert dict(page.intervals) == {("none", True): 2}
+
+
 def test_a_slope_holds_only_if_its_second_intervals_lie_on_that_side_on_both_scales():
     good, bad = (P.Figure(0.02, (0.01, 0.03), {"ppo": own}) for own in ((0.015, (0.005, 0.02)), (0.0, (-0.01, 0.02))))
     says = "it no longer holds once the episodes that the trained policy lost to its own errors are scored at its lowest result"
@@ -2059,8 +2067,11 @@ def test_the_sentence_without_the_class_has_no_more_digits_than_that(shop, monke
     res = added(shop)
     assert row(res.closed["without_class"], comparison="C2.2")["estimate"] == about(0.05004)
     assert "Without them, C2.2's difference is 0.050 (95% interval -0.033 to 0.134) instead of 0.133." in said(res, "S14 C2.2")[0]
+    assert row(res.tables["without_class"], comparison="C2.2")["estimate"] == "0.050" == res.claims["without_class.C2.2.estimate"]
     monkeypatch.setattr(P, "TEN", 2)
-    alone, = said(added(shop), "S14 C2.2")
+    res = added(shop)
+    assert [row(res.tables["without_class"], comparison="C2.2")[k] for k in ("estimate", "note")] == ["0.05004", ""]
+    alone, = said(res, "S14 C2.2")
     assert "C2.2's difference is 0.05004 (95% interval" in alone, "and no word on zero follows, since nothing is cut"
 
 
