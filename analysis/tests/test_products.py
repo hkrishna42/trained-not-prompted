@@ -424,9 +424,10 @@ def test_a_share_of_the_gap_can_give_a_pair_away_too(shop):
     assert held == {(g, f) for g, figures in (("data", both), ("edge", both), ("weak", own)) for f in figures}, "the other two also lost a pair that C2.1 has"
 
 
-def test_level_0s_shares_rest_on_every_pair_with_a_gap_there(shop):
-    """E38. On pair u = 3 the store has no gap at +4 days, 280 - 300 = -20, so the curve loses the pair. The shares at level 0 need level 0 alone."""
-    shop.add["oracle", 3, 2, 2] = -300
+@pytest.mark.parametrize("level", [1, 2])
+def test_level_0s_shares_rest_on_every_pair_with_a_gap_there(shop, level):
+    """E38. On pair u = 3 the store has no gap at +2 or at +4 days, 240 or 280 less 300, so the curve loses the pair. The shares at level 0 need level 0 alone."""
+    shop.add["oracle", 3, 2, level] = -300
     shop.play(study={"d_L": (2, 4)})
     res = added(shop, ("H2", "H4"))
     for figure, shares in ("slope_nominal", (0.666667, 0.166667, 0.166667)), ("slope_own", (0.604839, 0.141129, 0.254032)):
@@ -472,6 +473,20 @@ def test_of_a_ring_of_comparisons_the_last_to_be_opened_is_held_back(order, pair
     assert page.beside("data", [mean_of(*RING[held[0] if held else order[-1]])]) == P.LET_OUT, "each source has its own rows"
 
 
+@pytest.mark.parametrize("lost", [None, 2])
+def test_what_a_row_is_a_sum_of(lost):
+    """weights() on its own, all eight pairs or without pair u = 3. A - B, B - C and C - A add up to nothing, so if the last one alone lost a pair, its value there
+    follows. And a curve's level 0 is the comparison without shift: the outermost level less 4 times the slope is C2.1 on the pairs of the curve."""
+    def rows(a, b, of, levels, without=lost, days=(0, 4)):
+        data = SimpleNamespace(a=a, b=b, x=np.array(days, float), pairs=ALL)
+        worlds = {d: {w: f"{w}.{d}" if d else w for w in (W1, W2)} for d in days}
+        return P.weights(data, worlds, of, [i != without for i in range(8)], levels, [True] * 8)
+    ring = rows("A", "B", "difference", [0], None, (0,)), rows("B", "C", "difference", [0], None, (0,)), rows("C", "A", "difference", [0], days=(0,))
+    curve = rows("ppo", "heuristic", "difference", [0], None, (0,)), rows("ppo", "heuristic", "slope_own", [0, 1]), rows("ppo", "heuristic", "outermost_own", [1])
+    for some in ring, curve:
+        assert not P.one_store_alone([*some[0], *some[1]]) and P.one_store_alone([*some[0], *some[1], *some[2]]) == (lost is not None)
+
+
 def test_the_split_holds_back_the_last_comparison_of_a_ring(shop):
     """The same in a campaign: H1 on two models, H5 on the same two, and sft-small lost its episode of pair u = 3."""
     at = f"{W1}/2/-"
@@ -498,6 +513,11 @@ def test_the_split_holds_back_the_last_comparison_of_a_ring(shop):
     res = added(shop, ("H2", "H1", "H5"))
     assert list(dict.fromkeys(r["comparison"] for r in res.tables["by_source"])) == ["C2.1", "C2.2", "C1 llm-A", "C1 llm-B", "C5.1", "C5.2 llm-A", "C5.2 llm-B"], "the order of 7.5's table"
     assert P.ORDER == "21345", "H3 and the curves have no arm in common, so only the order of the rows would show these two exchanged"
+    c = A.fallback(A.of_closed_blocks(shop.checked(("H2", "H1", "H5"))))
+    again = A.results(c, ("H2", "H1", "H5"))
+    again.studies = dict(reversed(again.studies.items()))
+    P.add(again, c)
+    assert [name[1] for name in dict.fromkeys(r["comparison"] for r in again.tables["by_source"])] == [*"2211555"], "in whatever order confirm.py has them"
     for name, estimate, ends, pairs in (("C1 llm-A", 0.21, (0.166667, 0.253333), 8), ("C1 llm-B", -0.04, (-0.126667, 0.046667), 8), ("C5.2 llm-A", 0.3, (0.3, 0.3), 7),
                                         ("C5.2 llm-B", 0.045714, (0, 0.1), 7)):
         full, shown = (row(x["by_source"], comparison=name, figure="difference", group="weak") for x in (res.closed, res.tables))
@@ -1419,6 +1439,8 @@ def test_without_the_class_the_row_is_held_back_as_a_whole(tmp_path, monkeypatch
     assert f"They were {n} of the 12 product-and-world combinations" in sentence and sentence.endswith(NOT_GIVEN)
     assert "Without them, C2.2's difference is not given here (95% interval not given here) instead of 0.1" in sentence
     assert f"C2.2's difference is {figures[1]:.3f}" in row(res.closed["sentences"], place="S14 C2.2")["text"]
+    monkeypatch.setattr(P, "TEN", 1)
+    assert row(added(shop).tables["without_class"], comparison="C2.2")["estimate"] == f"{figures[1]:.3f}", "with items enough it is open, whatever its pairs are"
 
 
 FOURTEEN = (
@@ -1893,6 +1915,13 @@ def test_under_the_fallback_the_bound_takes_the_oracles_place(shop):
         (LEFT, "C2.1", "difference", 18, 10), (LEFT, "C2.2", "difference", 30, 10), (LEFT, None, "mean_J", 145, None))}, "no NS', so no interquartile mean of it"
     arms = {r["arm"]: (r["mean_J"], r["mean_NS"]) for r in res.closed["rescored_arms"] if (r["score"], r["regime"]) == ("terminal_value 0.5", "free")}
     assert arms["ppo"] == (about(149.5), gone) and arms["oracle"] == arms["oracle-list"] == (gone, gone), "D34: both keep their rows"
+
+
+def test_under_the_fallback_a_curve_has_the_second_list_alone(whole):
+    res = added(whole, ("H2", "H4"), fallback=YES, fallback_words=WORDS)
+    levels = [f"d_L up, level {j}" for j in range(3)]
+    assert [r["share_of_gap"] for r in res.tables["gap_by_kind"] if r["on"] in levels] == [f"not available ({YES})"] * 3 and {r["on"] for r in res.closed["gap_by_item"]} >= {*levels}
+    assert not said(res, "8.4 d_L up"), "it compares kinds of plan"
 
 
 def test_under_the_fallback_no_decision_passes_a_bound(shop):
