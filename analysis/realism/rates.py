@@ -38,8 +38,7 @@ from scipy.stats import binom
 from analysis.calibration import fit, m5, model, recovery, rules, simulate
 from analysis.realism import compare, sides
 
-HERE = Path(__file__).resolve().parent
-CONFIG = HERE / "rates.json"
+CONFIG = sides.HERE / "rates.json"
 KINDS = ("nb", "zinb", "edges")
 TIMES = {"the limit": 1.0, "twice the limit": 2.0}
 VERDICTS = ("unlike", "within the limit", "not settled")
@@ -299,7 +298,8 @@ def main(argv=None) -> None:
     a = p.parse_args(argv)
     if not (out := os.environ.get("HARNESS_RUN_DIR")):
         p.error("HARNESS_RUN_DIR is not set: start this with ./h run exec")
-    out, begin, commit, config = Path(out), time.perf_counter(), recovery.last_commit(CONFIG), json.loads(CONFIG.read_text())
+    out, begin, config, code = Path(out), time.perf_counter(), json.loads(CONFIG.read_text()), sides.code_version()
+    config_file = {"path": CONFIG.name, "commit": recovery.last_commit(CONFIG), "sha256": fit.sha256(CONFIG)}
     if set(config["faults"]) != set(FAULTS):
         sys.exit(f"the faults of {CONFIG.name} are not this program's: {sorted(set(config['faults']) ^ set(FAULTS))}")
     for name in ("OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
@@ -338,8 +338,7 @@ def main(argv=None) -> None:
         **{k: config[k] for k in ("a_mark_fails_on_a_count_less_likely_than", "least_sets")},
         "missed": [x for x in lines if x["mark"] == "missed"], "not_tested": [x for x in lines if x["mark"] == "not tested"], "sets_without_a_fit": failed(sets), "before_the_count": before,
         "seeds": {kind: [seeds[kind], seeds[kind] + n - 1] for kind in KINDS}, "bounds_on_k": sides.bounds_on_k(check=False),
-        "config": {"path": CONFIG.name, "commit": commit, "sha256": fit.sha256(CONFIG)},
-        "code": {"calibration": fit.code_version(), "realism": {f.name: fit.sha256(f) for f in sorted(HERE.glob("*.py"))}},
+        "config": config_file, "code": code,
         "cost": {"workers": a.workers, "seconds": time.perf_counter() - begin, "cpu_seconds": cpu, "peak_bytes": memory,
                  "median_seconds_of_a_set": {kind: {part: float(np.median([x["seconds"] for x in xs if x["kind"] == kind])) for part, xs in (("sizes", first), ("verdicts", sets))} for kind in KINDS}},
         "rates": lines}

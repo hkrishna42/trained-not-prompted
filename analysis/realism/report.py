@@ -1,11 +1,12 @@
 """T2.10's program: on held-out days, where is simulated demand unlike the recorded sales? The definitions are
 docs/review_responses/T2.10a-definitions.md ("1.6" and the like are its sections).
 
-  ./h run exec --actor <you> --arm calibration --kind analysis --task T2.10 --inputs <T2.4's run>,<the count's run>,<the worlds' run> -- \\
+  ./h run exec --actor <you> --arm calibration --kind analysis --task T2.10 --inputs <T2.4's run>,<the count's run> -- \\
       uv run --locked --no-editable --group figures python -m analysis.realism.report \\
           <data folder> <T2.4's run folder> <world set> <the count's run folder> [--simulated]
 
 The count is analysis/realism/rates.py's: how often such verdicts are right, on simulated sales. Its rates stand beside every row.
+The worlds are known by the hashes in their index, so the run that wrote them is no input.
 The program writes to $HARNESS_RUN_DIR. In git until Hari has answered Q-040 (section 5): result.json, claims.json and
 tables/exploratory_*.csv, with the weekday rows by department and how many rows have each verdict. In blobs/, which git ignores:
 - exploratory_realism.json: the opening sentence, and every row of both sides with its sentences and curves; .csv: the same rows
@@ -29,6 +30,7 @@ from analysis.realism import compare, rates, sides
 from analysis.realism.sides import Refused, need
 
 DEFINITIONS = fit.ROOT / "docs" / "review_responses" / "T2.10a-definitions.md"
+LEDGER = fit.ROOT / "harness" / "ledger" / "events.jsonl"
 OPEN = ("weekdays",)  # the comparisons whose rows may stand in git. The others wait for Q-040
 CAPTION = ("Recorded sales and simulated demand at the six train-and-dev stores on the held-out days. (a) Share of selling days with at most x units, by volume group, numbered from the best sellers down. "
            "(b) Share of days without a sale, long runs without one left out. (c) Mean sales of a weekday over the average of the seven, Monday to Sunday. (d) How much sales moved "
@@ -114,8 +116,16 @@ def beside(n: int) -> list[str]:
             "No comparison isolates event days. A fault there can stay unseen, and the simulator then looks more like the data than it is."]
 
 
+def first_fit(run: str) -> tuple[str, str]:
+    """The first run that fitted the recorded sales, and the commit of its code. The one that the report reads may repeat it."""
+    starts = [e["data"] for e in map(json.loads, LEDGER.read_text().split("\n")[:-1]) if e["type"] == "run_start"]
+    fits = [x for x in starts if "analysis.calibration.fit" in x["cmd"] and "--simulated" not in x["cmd"]]
+    need(run in [x["run_id"] for x in fits], f"by the ledger, {run} is no fit of recorded sales")
+    return fits[0]["run_id"], fits[0]["commit"]
+
+
 def fixed_before(commit: str, run: str) -> bool:
-    """Whether the last change of the definitions was in the code that T2.4's run was made from. run: that code's commit."""
+    """Whether the last change of the definitions was in the code that a run was made from. run: that code's commit."""
     code = subprocess.run(["git", "merge-base", "--is-ancestor", commit, run], cwd=fit.ROOT, capture_output=True, check=False).returncode
     need(code in (0, 1), f"{commit} or {run} is not in this repository")
     return code == 0
@@ -123,7 +133,7 @@ def fixed_before(commit: str, run: str) -> bool:
 
 def caption_of(simulated: bool, commit: str, run: str, before: bool) -> str:
     return (f"{CAPTION}Exploratory (protocol 1). {'Simulated sales stand in the place of the recorded ones. ' if simulated else ''}"
-            f"The definitions were {'fixed before' if before else 'last changed after'} T2.4's run {run} ({DEFINITIONS.name}, commit {commit}).")
+            f"The definitions ({DEFINITIONS.name}, commit {commit}) were {'fixed before' if before else 'last changed after'} these sales were first fitted ({run}).")
 
 
 # ---------------------------------------------------------------- 4: how often such verdicts are right
@@ -245,11 +255,12 @@ def claims_of(result: dict) -> dict[str, str]:
 
 # ---------------------------------------------------------------- the run
 def run(folder: Path, fit_folder: Path, worlds: Path, count_folder: Path, out: Path, simulated: bool) -> None:
-    bounds, commit, count = sides.bounds_on_k(), recovery.last_commit(DEFINITIONS), counted(count_folder)
+    code, bounds, commit, count = sides.code_version(), sides.bounds_on_k(), recovery.last_commit(DEFINITIONS), counted(count_folder)
     lines, parameters = count.pop("lines"), fit_folder / "blobs" / "parameters.json"
     theirs, table_of = (json.loads(f.read_text()) for f in (fit_folder / "result.json", parameters))
     need(theirs["data_origin"] == ORIGIN[simulated], f"the fit's data_origin is {theirs['data_origin']}, and --simulated {'is' if simulated else 'is not'} given")
-    before = fixed_before(commit, theirs["code"]["commit"])
+    first_run, made_from = (fit_folder.name, theirs["code"]["commit"]) if simulated else first_fit(fit_folder.name)
+    before = fixed_before(commit, made_from)
     files = m5.Files(folder, simulated)
     names = [m5.CALENDAR, m5.SALES, m5.PRICES] + [m5.NOTE] * simulated
     hashes = {name: fit.sha256(folder / name) for name in names}
@@ -278,8 +289,8 @@ def run(folder: Path, fit_folder: Path, worlds: Path, count_folder: Path, out: P
                     "in_sample_unlike": counts["in_sample"]["unlike"], "in_sample_no_flag": counts["in_sample"][NO_FLAG], "in_sample_no_result": counts["in_sample"][NO_RESULT]},
         "data_origin": theirs["data_origin"],
         "note": "The input was simulated sales, so nothing here is a result about M5." if simulated else "The rows by volume group and by elasticity source are in blobs/ until Hari has answered Q-040.",
-        "definitions": {"path": str(DEFINITIONS.relative_to(fit.ROOT)), "commit": commit, "sha256": fit.sha256(DEFINITIONS), "fixed_before_the_fit": before},
-        "caption": caption_of(simulated, commit, fit_folder.name, before),
+        "definitions": {"path": str(DEFINITIONS.relative_to(fit.ROOT)), "commit": commit, "sha256": fit.sha256(DEFINITIONS), "first_fit": first_run, "fixed_before_the_first_fit": before},
+        "caption": caption_of(simulated, commit, first_run, before),
         "what_the_fit_had_already_shown_on_these_days": {"run": fit_folder.name, "holdout_checks": theirs["holdout_checks"], "item_stores_below_the_floor_on_k": theirs["dispersion_limits"]["holdout"]},
         "beside_the_comparisons": beside(len(rows)), "counted": count,
         "verdicts": counts, **{name: [r for r in rows if r["comparison"] == name] for name in OPEN},
@@ -289,7 +300,7 @@ def run(folder: Path, fit_folder: Path, worlds: Path, count_folder: Path, out: P
         "inputs": {"folder": fit.shown(folder), "sha256": hashes, "fit": fit_folder.name, "count": count_folder.name, "parameters_sha256": fit.sha256(parameters), "worlds_index_sha256": fit.sha256(worlds / "index.json"),
                    "worlds": [w.raw["world_id"] for w in in_worlds]},
         "reads": [{k: r[k] for k in ("purpose", "table", "stores", "first_day", "last_day")} for r in files.reads],
-        "code": {"calibration": fit.code_version(), "realism": {f.name: fit.sha256(f) for f in sorted(Path(__file__).parent.glob("*.py"))}}}
+        "code": code}
 
     closed, tables, n = out / "blobs", out / "tables", len(stores)
     for d in (closed, tables):

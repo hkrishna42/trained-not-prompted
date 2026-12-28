@@ -103,7 +103,7 @@ def test_what_stands_in_git(written, run):
     assert result["verdicts"]["held_out"] == counts and sum(counts.values()) == 21
     assert result["metrics"]["unlike"] == counts["unlike"] and result["metrics"]["comparisons"] == 21 - counts["no result"]
     assert result["data_origin"] == "simulated" and "simulated sales" in result["note"]
-    assert result["definitions"]["commit"] == "c0ffee" and result["definitions"]["fixed_before_the_fit"] and "c0ffee" in result["caption"] and "xploratory" in result["caption"]
+    assert result["definitions"]["commit"] == "c0ffee" and result["definitions"]["fixed_before_the_first_fit"] and "c0ffee" in result["caption"] and "xploratory" in result["caption"]
     assert result["bounds_on_k"] == {"the fitting code": [0.01, 1e6], "storegym": [0.01, 1e6]} and result["cap_on_the_price_lift"] == 8.0
 
 
@@ -204,7 +204,7 @@ def test_what_prices_say():
                                                    "Prices were not set at random, so this is an association that lasted, not an effect of price.")]
     wide = held("not settled", False, **row) | {"estimate": 0.6, "low": -0.1, "high": 1.3}
     assert report.says("prices", wide) == [behind, "On these days, sales do not tell the simulator's price response from none at all."]
-    assert report.says("prices", wide | {"low": 0.1}) == [behind]
+    assert report.says("prices", wide | {"low": 0.1}) == report.says("prices", wide | {"high": 0.9}) == [behind]  # the interval has to hold both
     assert report.says("prices", wide | {"low": None, "high": None}) == [behind, "On these days, sales do not tell the simulator's price response from none at all."]  # no bound at all
 
 
@@ -245,16 +245,33 @@ def test_what_stands_beside_the_comparisons(written):
 
 
 def test_the_caption_says_whether_the_definitions_came_first():
-    """Only what git shows: whether their last change was in the code that T2.4's run was made from."""
+    """Only what git shows: whether their last change was in the code that the first fit was made from."""
     git = lambda *a: subprocess.run(["git", *a], cwd=fit.ROOT, capture_output=True, text=True, check=True).stdout.split()[0]
     head, root = git("rev-parse", "HEAD"), git("rev-list", "--max-parents=0", "HEAD")
     assert report.fixed_before(root, head) and report.fixed_before(head, head) and not report.fixed_before(head, root)
     with pytest.raises(sides.Refused, match="not in this repository"):
         report.fixed_before(head, "0" * 40)
     yes, no = (report.caption_of(False, "c0ffee", "R-1", before) for before in (True, False))
-    assert yes == f"{report.CAPTION}Exploratory (protocol 1). The definitions were fixed before T2.4's run R-1 (T2.10a-definitions.md, commit c0ffee)."
-    assert no == f"{report.CAPTION}Exploratory (protocol 1). The definitions were last changed after T2.4's run R-1 (T2.10a-definitions.md, commit c0ffee)."
+    assert yes == f"{report.CAPTION}Exploratory (protocol 1). The definitions (T2.10a-definitions.md, commit c0ffee) were fixed before these sales were first fitted (R-1)."
+    assert no == f"{report.CAPTION}Exploratory (protocol 1). The definitions (T2.10a-definitions.md, commit c0ffee) were last changed after these sales were first fitted (R-1)."
     assert "Simulated sales stand in the place of the recorded ones." in report.caption_of(True, "c0ffee", "R-1", True)
+
+
+def ledger(monkeypatch, tmp_path, *runs):
+    """A ledger with these runs, (ID, commit, command), among other events, and a last line that is still being written."""
+    events = [{"type": "note", "data": {"text": "python -m analysis.calibration.fit data"}}, *({"type": "run_start", "data": {"run_id": run, "commit": commit, "cmd": cmd.split()}} for run, commit, cmd in runs)]
+    monkeypatch.setattr(report, "LEDGER", tmp_path / "events.jsonl")
+    report.LEDGER.write_text("\n".join(map(json.dumps, events)) + '\n{"type": "run_st')
+
+
+def test_a_repeat_of_the_fit_is_not_the_first_one(tmp_path, monkeypatch):
+    """The study's official fit repeats T2.4's first one, and comes after everything (protocol 7.1). So a caption that asked
+    whether the definitions came before the repeat would always say yes."""
+    ledger(monkeypatch, tmp_path, ("R-1", "a", "python -m analysis.calibration.fit made-up --simulated"), ("R-2", "b", "python -m analysis.calibration.recovery made-up"),
+           ("R-3", "c", "python -m analysis.calibration.fit data --jobs 4"), ("R-4", "d", "python -m analysis.calibration.fit data --jobs 4"))
+    assert report.first_fit("R-4") == report.first_fit("R-3") == ("R-3", "c")
+    with pytest.raises(sides.Refused, match="R-1 is no fit of recorded sales"):
+        report.first_fit("R-1")
 
 
 # ---------------------------------------------------------------- 4: how often the verdicts are right
@@ -377,6 +394,7 @@ def test_simulated_files_are_never_read_as_m5s(run, place, tmp_path, monkeypatch
     out = tmp_path / run.out.name
     shutil.copytree(run.out, out)
     (out / "result.json").write_text(json.dumps(read(out, "result.json") | {"data_origin": "fitted-M5"}))
+    ledger(monkeypatch, tmp_path, (run.out.name, "c", "python -m analysis.calibration.fit data"))
     with pytest.raises(ValueError, match="simulated files, never read as M5"):
         call_report(monkeypatch, tmp_path / "written", [place[0][0], str(out), *place[0][2:4]])
 

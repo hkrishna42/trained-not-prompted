@@ -8,7 +8,7 @@ from datetime import date
 
 import numpy as np
 import pytest
-from realism_kit import made
+from realism_kit import made, write_count
 from scipy.stats import nbinom
 
 from analysis.calibration import fit, m5, rules, simulate
@@ -21,7 +21,7 @@ ONE = {name: {"one": np.arange(60)} for name in compare.COMPARISONS}
 def small(kind, **changes):
     """A set of a kind, cut to 25 items and M5 to 1,040 days, so that a fit takes a second."""
     c = json.loads(json.dumps(CONFIG))
-    c |= {"T": 1040, "sets_of_each_kind": 2, "least_sets": 2}
+    c |= {"T": 1040, "sets_of_each_kind": 2, "least_sets": 2, "first_seed": {k: seed + 100 for k, seed in c["first_development_seed"].items()}}  # no test makes a counted set
     c["sets"]["common"] |= {"days": 652, "calendar_days": 665, "items": {"FOODS_1": 9, "FOODS_2": 8, "FOODS_3": 8}, "promotion_rate": [0.1, 0.2]}
     c["sets"][kind] |= changes
     return c
@@ -188,10 +188,13 @@ def test_a_row_that_no_size_can_move_far_enough_has_none():
 
 
 def test_a_fault_of_the_zero_days_is_sized_by_the_limit_that_the_report_will_use():
-    """2.2's limit comes from the recorded sales, not from what was to be expected of them."""
-    m = rates.make("zinb", 20279302, small("zinb"))
+    """2.2's limit comes from the recorded sales, not from what was to be expected of them. At this level the group's share of
+    zero days sets the limit, and neither its floor nor its cap does."""
+    m = rates.make("nb", 20279009, small("nb", level_mean=1.4))
     row, mine = "volume group 3", rates.groups_of(m, m.sources)["zero_days"]["volume group 3"]
     limit = compare.compare(m.record, m.right, {"zero_days": {row: mine}})[0]["limit"]
+    expected = compare.compare(m.record, m.right, {"zero_days": {row: mine}}, seen=compare.Simulated(m.record, m.data))[0]["limit"]
+    assert 0.01 < limit < 0.05 and abs(limit / expected - 1) > 0.01
     x = rates.sizes(m)["too few zero days"]["the limit"][row]["size"]
     wrong = rates.FAULTS["too few zero days"].put(m.right, np.full((150, 1), x), None)
     truth = compare.compare(m.record, wrong, {"zero_days": {row: mine}}, seen=compare.Simulated(m.record, m.data))[0]
@@ -252,7 +255,9 @@ def test_a_set_without_a_fit_has_no_result_and_is_named():
     sets = verdicts(200, **{"right|fitted|": {"daily_sales|volume group 1": {"unlike": 0}}})
     sets[7] = {"kind": "nb", "seed": 7, "verdicts": {}, "failed": "the fit did not converge"}
     planned = [{"kind": "nb", "simulator": "right", "values": "fitted", "fault": None, "comparison": "daily_sales", "row": "volume group 1"}]
-    assert count(sets, planned)["right", None, "volume group 1"]["sets"] == 199 and rates.failed(sets) == [{"kind": "nb", "seed": 7, "why": "the fit did not converge"}]
+    got = count(sets, [*planned, {**planned[0], "comparison": None, "row": rates.ANY}])
+    assert got["right", None, "volume group 1"]["sets"] == 199 and rates.failed(sets) == [{"kind": "nb", "seed": 7, "why": "the fit did not converge"}]
+    assert got["right", None, rates.ANY]["sets"] == 200  # this mark always counts over every set (event 3156, point 9)
 
 
 def test_the_number_of_marks_is_the_files():
@@ -323,10 +328,10 @@ def test_from_the_config_to_the_marks(program):
     ours = [r for r in result["rates"] if r["simulator"] == "right" and r["values"] == "fitted" and r["comparison"] == "zero_days"]
     assert len(ours) == 5 and all(r["sets"] == 2 == r["unlike"] + r["within the limit"] + r["not settled"] for r in ours)
     sizes = table(out, "sizes")
-    assert {int(r["seed"]) for r in sizes} == {20270001, 20270002} and len(sizes) == 2 * 2 * 25 and all(r["without"] for r in sizes)
+    assert {int(r["seed"]) for r in sizes} == {20279101, 20279102} and len(sizes) == 2 * 2 * 25 and all(r["without"] for r in sizes)
     seen = table(out, "verdicts")
-    assert {int(r["seed"]) for r in seen} == {20270001, 20270002} and len(seen) == 2 * (2 + 7 * 3)
-    assert result["bounds_on_k"].keys() == {"the fitting code", "storegym"} and result["code"]["realism"]["compare.py"] == fit.sha256(rates.HERE / "compare.py")
+    assert {int(r["seed"]) for r in seen} == {20279101, 20279102} and len(seen) == 2 * (2 + 7 * 3)
+    assert result["bounds_on_k"].keys() == {"the fitting code", "storegym"} and result["code"]["realism"]["compare.py"] == fit.sha256(sides.HERE / "compare.py")
     read_back = report.counted(out)  # as T2.10's program reads it
     assert (read_back["run"], read_back["marks"], read_back["missed"], read_back["not_tested"]) == ("out", 70, m["missed"], m["not_tested"]) and read_back["says"]
 
@@ -336,6 +341,22 @@ def test_development_judges_nothing_and_uses_its_own_seeds(program):
     result = json.loads((out / "result.json").read_text())
     assert result["count"] == "development: no mark is judged" and result["metrics"]["sets"] == 1 and "missed" not in result["metrics"]
     assert {r["seed"] for r in table(out, "verdicts")} == {"20279001"} and all(r["mark"] is None for r in result["rates"])
+
+
+def test_the_code_is_hashed_before_it_runs(monkeypatch, tmp_path):
+    """A file edited while a long run goes on must not pass for the one that ran."""
+    code, config = tmp_path / "compare.py", tmp_path / "rates.json"
+    code.write_text("as it ran")
+    config.write_text(rates.CONFIG.read_text())
+    then = fit.sha256(code), fit.sha256(config)
+    monkeypatch.setattr(sides, "HERE", tmp_path)
+    monkeypatch.setattr(rates, "CONFIG", config)
+
+    def edited():
+        for file in (code, config):
+            file.write_text(file.read_text() + " ")
+    result = json.loads((write_count(tmp_path / "count", edited) / "result.json").read_text())
+    assert (result["code"]["realism"], result["config"]["sha256"]) == ({"compare.py": then[0]}, then[1]) and then[0] != fit.sha256(code) and then[1] != fit.sha256(config)
 
 
 def test_the_faults_that_leave_the_price_rows_alone_are_not_fitted_again():

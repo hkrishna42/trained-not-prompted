@@ -234,9 +234,9 @@ def made_up(kind, simulator, fault, comparison, row, n):
     return "within the limit" if n < {("nb", "high_days", "volume group 3", "tail too light"): 12}.get(at, 2) else "not settled"
 
 
-def write_count(out) -> Path:
+def write_count(out, during=lambda: None) -> Path:
     """What analysis/realism/rates.py writes after 3 x 200 sets, with made_up() in the place of its sets and fits. In the slowest
-    group only 28 sets of one kind have a size at which the tail is too light by twice the limit."""
+    group only 28 sets of one kind have a size at which the tail is too light by twice the limit. `during` is called on the way."""
     config = json.loads(rates.CONFIG.read_text())
 
     def first_part(kind, seed, config):
@@ -248,6 +248,7 @@ def write_count(out) -> Path:
         return {"kind": kind, "seed": seed, "rows": rows, "sizes": sizes, "seconds": 0.0}
 
     def second_part(first, config):
+        during()
         kind, n, rows = first["kind"], first["seed"] - config["first_seed"][first["kind"]], first["rows"]
         looks = {("right", "fitted", None): {(c, row): made_up(kind, "right", None, c, row, n) for c, of in rows.items() for row in of}}
         for times, values in (("twice the limit", "fitted"), ("the limit", "true")):

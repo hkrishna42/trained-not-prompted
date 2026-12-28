@@ -137,7 +137,7 @@ def test_every_row_by_the_second_implementation(zero_share, quiet):
     listed, event = np.ones(r.y.shape, bool), np.isin(np.arange(WINDOW), [3, 50, 100])
     listed[2, :100], listed[5, 200:290] = False, False
     r = record(r.y * listed, listed, r.item, event=event)
-    side = replace(side, q=rng.permutation(side.q, axis=0), inside=np.repeat(rng.random((20, 60)) > 0.05, 7, axis=1))
+    side = replace(side, q=rng.permutation(side.q, axis=0), inside=np.repeat(rng.random((20, 60)) > 0.05, 7, axis=1), cap=1.3 if quiet else 8.0)
     draws = compare.Draws(weeks=rng.multinomial(26, [1 / 26] * 26, 40).astype(float), items=lambda n: np.random.default_rng(10).multinomial(n, [1 / n] * n, 40).astype(float))
     mine, whole = np.arange(4, 16), list(range(26))
     rows = compare.compare(r, side, groups(**dict.fromkeys(compare.COMPARISONS, mine)), draws)
@@ -185,7 +185,29 @@ def test_the_margin_is_the_distance_between_two_curves():
     assert compare.resample(np.ones((2, 1)), turned, np.array([[1.0, 0.0]]))[1] == pytest.approx([0.4])  # both largest gaps are 0.2
 
 
+def test_a_resample_that_gives_nothing_is_infinitely_far():
+    """A week without a selling day, drawn again and again, has no share of anything."""
+    share = lambda t: t[..., :1] / t[..., 1:]
+    estimate, far = compare.resample(np.array([[0.0, 0.0], [1.0, 2.0]]), share, np.array([[2.0, 0.0], [0.0, 2.0]]))
+    assert estimate == pytest.approx([0.5]) and far.tolist() == [math.inf, 0.0]
+
+
 # ---------------------------------------------------------------- 1.6: the verdicts
+def test_the_limits_are_the_definitions():
+    """Section 2, and the five items of section 5."""
+    assert (compare.DAILY_LIMIT, compare.WEEKDAY_LIMIT, compare.HIGH, compare.FEW) == (0.05, 0.10, 0.95, 5)
+    assert compare.PRICE_LIMITS == pytest.approx((1 / 3 ** (1 / 3), 3 ** (1 / 3)))
+
+
+def test_which_side_sets_a_limit():
+    """2.2: the recorded share after the rule. 2.5: half of the simulated one (event 3156, point 4)."""
+    r, side = made(seed=22, level=(1.0, 2.0), k=(2.0, 4.0))
+    rows = compare.compare(r, replace(side, pi=np.full((20, 1), 0.3), k=side.k / 4), groups())
+    zero, high = one(rows, "zero_days"), one(rows, "high_days")
+    assert zero["limit"] == pytest.approx(zero["after_the_rule"]["recorded"] / 4) and 0.01 < zero["limit"] < 0.05 < zero["after_the_rule"]["simulated"] / 4
+    assert high["limit"] == pytest.approx(high["simulated"] / 2) and abs(high["simulated"] - high["recorded"]) > 0.01
+
+
 @pytest.mark.parametrize("estimate,margin,verdict,there", [
     (0.08, 0.05, "unlike", True), (0.08, 0.09, "not settled", False), (0.03, 0.01, "within the limit", True), (0.01, 0.02, "within the limit", False),
     (0.04, 0.02, "not settled", True), (-0.08, 0.05, "unlike", True), (-0.03, 0.01, "within the limit", True), (0.0, math.inf, "not settled", False)])
@@ -243,6 +265,7 @@ def test_a_right_simulator_and_five_wrong_ones():
     ours = {name: {"one": np.arange(60)} for name in compare.COMPARISONS}
     found = lambda s: {x["comparison"]: x["verdict"] for x in compare.compare(r, s, ours)}
     assert "unlike" not in found(side).values()
+    assert not one(compare.compare(r, side, ours), "prices")["a_difference_is_there"]  # no difference is a factor of 1
     late = side.log_mean[:, (np.arange(1000) - 1).clip(0)]
     for name, fault in (("daily_sales", replace(side, k=side.k / 12)), ("zero_days", replace(side, pi=np.full((60, 1), 0.15))), ("weekdays", replace(side, log_mean=late)),
                         ("prices", replace(side, b=side.b * 2.1)), ("prices", replace(side, b=side.b / 2.1)), ("high_days", replace(side, k=side.k * 50))):

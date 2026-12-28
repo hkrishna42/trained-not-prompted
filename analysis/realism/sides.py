@@ -21,6 +21,7 @@ import storegym.world
 from analysis.calibration import fit, m5, model, rules
 from analysis.realism import compare
 
+HERE = Path(__file__).resolve().parent
 PURPOSE = "realism report"
 BOUNDS = [0.01, 1_000_000]  # on k, by env_spec 5.1
 SOURCES = {"drawn from the data": ("data", "weak"), "set at the low edge": ("edge_inelastic", "wrong_sign"), "set at the high edge": ("edge_elastic",)}  # 2.4
@@ -40,6 +41,11 @@ def bounds_on_k(check: bool = True) -> dict:
     out = {"the fitting code": [fit.K_MIN, fit.K_MAX], "storegym": [storegym.world.K_MIN, getattr(storegym.world, "K_MAX", None)]}
     need(not check or all(x == BOUNDS for x in out.values()), f"the bounds on k are {out}, and env_spec 5.1 has {BOUNDS}")
     return out
+
+
+def code_version() -> dict:
+    """The code of a run. Both programs ask before they start, so that a file edited meanwhile does not pass for the one that ran."""
+    return {"calibration": fit.code_version(), "realism": {f.name: fit.sha256(f) for f in sorted(HERE.glob("*.py"))}}
 
 
 # ---------------------------------------------------------------- the recorded sales
