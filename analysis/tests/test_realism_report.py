@@ -12,6 +12,7 @@ from dataclasses import replace
 from decimal import Decimal
 from itertools import combinations, pairwise
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -55,6 +56,7 @@ RUNS, ZERO, SALE, HIGH, LOW, EACH = ("a day in a long run without a sale", "a ze
 KINDS = {"daily_sales": (SALE,), "zero_days": (ZERO, SALE, RUNS), "weekdays": (EACH,), "high_days": (HIGH, LOW), "prices": ()}
 NUMBERS, LOOK, MEAN, MEANS = "the numbers of this row", "the look over all days", "the mean units over all days", "the mean units a day"
 ANOTHER = "another group's days in long runs could be worked out with this group's"
+LOST = "the days that fewer than five items lose to their price could be worked out with this group's"
 TOO_FEW = "fewer than five items have {}"
 BY_DESIGN = " In this row the right simulator is off by about a quarter of the limit by design, because it holds the elasticity at the band's edge. So the second is no rate of false claims."
 
@@ -99,8 +101,8 @@ def floats(x) -> list[float]:
 
 
 def joined(held, worlds, lines, fewer=None):
-    """report.joined() for chosen rows. Ten items have a day of each kind behind them, or as many as `fewer` says."""
-    return report.joined(held, worlds, lines, {(x["comparison"], x["row"]): {kind: (fewer or {}).get(kind, 10) for kind in KINDS[x["comparison"]]} for x in held})
+    """report.joined() for chosen rows. Ten items have a day of each kind behind them, or as many as `fewer` says. No item loses a day."""
+    return report.joined(held, worlds, lines, {(x["comparison"], x["row"]): {kind: (fewer or {}).get(kind, 10) for kind in KINDS[x["comparison"]]} for x in held}, 0)
 
 
 # ---------------------------------------------------------------- from files to files
@@ -330,17 +332,29 @@ def test_the_shares_at_an_x_that_is_no_printed_count_stay_closed(lines, at, shar
 def test_which_groups_print_no_look_over_all_days(runs, items, lone, few, further):
     """Expected, 17, the first table. runs: by volume group, the items with a day in a long run. items: where they are not ten. lone:
     the group in which four items have a zero day outside long runs. few, further: withheld for its own number, or for another group's."""
+    looks_withheld(runs, items, lone, 0, dict.fromkeys(few, TOO_FEW.format(RUNS)) | ({further: ANOTHER} if further else {}))
+
+
+@pytest.mark.parametrize("runs, losing, why", [
+    ((5, 5, 5, 5, 5), 0, {}), ((5, 5, 5, 5, 5), 1, {1: LOST}), ((9, 8, 7, 10, 7), 4, {3: LOST}), ((9, 8, 7, 10, 7), 5, {}), ((4, 10, 10, 10, 10), 1, {1: TOO_FEW.format(RUNS), 2: ANOTHER}),
+    ((3, 2, 9, 9, 9), 1, dict.fromkeys((1, 2), TOO_FEW.format(RUNS))), ((0, 0, 0, 0, 0), 1, dict.fromkeys(range(1, 6), TOO_FEW.format(RUNS)))])
+def test_or_none_for_the_days_lost_to_the_price(runs, losing, why):
+    """Expected, 22, the second table. losing: how many items lose days to their price."""
+    looks_withheld(runs, {}, None, losing, why)
+
+
+def looks_withheld(runs, items, lone, losing, why):
+    """why: by volume group, the reason for which its look over all days is withheld."""
     rows, behind = [], {}
     for g, n in enumerate(runs, 1):
         size = items.get(g, 10)
         for name in ("daily_sales", "zero_days"):
             rows.append(full(name, size, verdict="not settled" if size > 4 else None, row=f"volume group {g}", why=None if size > 4 else "fewer than five items"))
             behind[name, f"volume group {g}"] = {ZERO: 4 if g == lone else size, SALE: size, RUNS: n} if name == "zero_days" else {SALE: size}
-    why = {g: TOO_FEW.format(RUNS) for g in few} | ({further: ANOTHER} if further else {})
     want = {(name, f"volume group {g}"): {what: why[g]} if g in why else {} for name, what in (("daily_sales", MEAN), ("zero_days", LOOK)) for g in range(1, 6)}
     if lone:
         want |= {("zero_days", f"volume group {lone}"): {NUMBERS: TOO_FEW.format(ZERO)}, ("daily_sales", f"volume group {lone}"): {MEANS: TOO_FEW.format(ZERO)}}
-    assert report.withheld(rows, behind) == want
+    assert report.withheld(rows, behind, losing) == want
 
 
 LINKED = ("The weeks behind this row hang together: {} from one week to the next{}, where chance alone mostly stays within about 0.4. Its interval is probably too short, and rates counted on independent days do not describe it.")
@@ -451,6 +465,7 @@ def test_the_items_behind_each_row_by_hand(apart, written):
         assert report.items_behind(compare.Pair(record, few), groups) == behind_by_hand(record, few, groups)
     assert [want["zero_days", g] for g in FIVE] == [{ZERO: 10, SALE: 10, RUNS: n} for n in (3, 5, 8, 8, 9)] and [want["weekdays", f"FOODS_{d}"] for d in (1, 2, 3)] == [{EACH: n} for n in (17, 17, 16)]
     assert all(want["high_days", g] == {HIGH: 10, LOW: 10} and want["daily_sales", g] == {SALE: 10} for g in FIVE)
+    assert read(written, CLOSED)["items_that_lose_days_to_their_price"] == 1  # expected, 22
     closed = {(r["comparison"], r["row"]): r for r in read(written, CLOSED)["rows"]}
     for name, what in (("zero_days", LOOK), ("daily_sales", MEAN)):
         assert [closed[name, g]["held_out"]["withheld"] for g in FIVE] == [{what: TOO_FEW.format(RUNS)}, {what: ANOTHER}, {}, {}, {}]
@@ -466,7 +481,7 @@ def test_what_is_open(written):
         assert itemcheck.why(f"results/R-1/{f.relative_to(written)}", f.read_bytes().replace(b"simulated", b"fitted-M5")) == ("a packed file, which cannot be read" if f.suffix == ".pdf" else None)
     text = "\n".join(f.read_text() for f in open_files)
     assert not re.search(r"FOODS_\d_\d{3}", text)
-    for name in ("without_each_week", "printed_at", "margin_by_item", "leaves_out", "items_behind"):
+    for name in ("without_each_week", "printed_at", "margin_by_item", "leaves_out", "items_behind", "items_that_lose_days"):
         assert name in (written / CLOSED).read_text() and name not in text
     result = read(written, "result.json")
     of_t24 = result.pop("what_the_fit_had_already_shown_on_these_days")
@@ -540,7 +555,7 @@ def places(x, at=()) -> list[tuple]:
 
 
 def attacked(rows, record, held, ours, groups, scored) -> list[str]:
-    """Expected, 17. What the open rows give, by the arithmetic that anybody can do who knows how many days count, and with T2.4's open
+    """Expected, 17 and 22. What the open rows give, by the arithmetic that anybody can do who knows how many days count, and with T2.4's open
     number of scored days (`scored`), held against the recorded days one by one. It stops at a number that rests on days of fewer than
     five items. Returned are the volume groups whose days in long runs it could work out."""
     window, by, e = slice(-WINDOW, None), {(r["comparison"], r["row"]): r for r in rows}, 5e-4  # e: half of the last digit of a share
@@ -597,11 +612,15 @@ def attacked(rows, record, held, ours, groups, scored) -> list[str]:
         own = [abs(v) * times for v in floats({k: v for k, v in r["held_out"].items() if k != "says"}) for times in (1, 100)]
         for number in re.findall(r"\d+\.\d+", " ".join(r["held_out"].get("says", []))):  # a sentence has no number that its row does not have
             assert number == "0.4" or any(abs(float(number) - v) <= 0.5 * 10 ** -len(number.split(".")[1]) + 1e-9 for v in own), f"{name}, {row}: {number} stands in a sentence only"
+    if not rest:  # nothing else is missing among the scored days, of all days of the window, but those that an item loses to its price
+        lost = ~np.where(runs, counts, wider)[everyone]
+        days, n = lost.size - scored - told, len(set(record.item[everyone][lost.any(axis=1)].tolist()))
+        assert abs(days - lost.sum()) <= counts.sum() * e and (n >= 5 or n == 0), f"{days:.0f} days lost to the price, from {n} items"
     return open_ones
 
 
 def test_nothing_comes_out_by_subtraction(written, run, apart, lines):
-    """Expected, 10 and 17. An attack with the open files alone, on a set in which one item costs a quarter more for good from the
+    """Expected, 10, 17 and 22. An attack with the open files alone, on a set in which one item costs a quarter more for good from the
     window's second price week on and the best seller sells five times as much. What an open number rests on, and what two of them
     give together, is asked of the recorded days: never of fewer than five items. In that set no share has fewer than ten behind it,
     so the same attack also meets a record in which four items have a high day."""
@@ -642,7 +661,7 @@ def test_nothing_comes_out_by_subtraction(written, run, apart, lines):
         assert not ({int(days.sum()), *(int(days[group == g].sum()) for g in range(1, 6))} - {0}) & numbers
 
     four = with_days(apart, HIGH, 4)
-    assert attacked(report.opened(rows_of(four, ours, groups, lines)), four, held.side, ours, groups, scored_days(four, held)) == FIVE
+    assert attacked(report.opened(rows_of(four, held.side, ours, groups, lines)), four, held.side, ours, groups, scored_days(four, held)) == FIVE[1:]
 
 
 def scored_days(record, held) -> int:
@@ -651,19 +670,54 @@ def scored_days(record, held) -> int:
 
 
 def test_the_items_are_counted_on_the_days_that_both_sides_have(apart, tmp_path, monkeypatch):
-    """1.4. The numbers of this set would not show it, because the item that loses days there keeps some of each kind."""
+    """1.4, and expected, 22. The numbers of this set would not show it: the item that loses days there keeps some of each kind, and one
+    item loses days whichever side is asked."""
     class Asked(Exception):
         pass
 
-    def asked(pair, groups):
-        raise Asked(pair)
+    def asked(*given):
+        raise Asked(*given)
 
     record, held, ours, *_ = apart
-    monkeypatch.setattr(report, "items_behind", asked)
-    with pytest.raises(Asked) as pair:
+    monkeypatch.setattr(report, "items_behind", lambda pair, groups: pair)
+    monkeypatch.setattr(report, "items_that_lose_days", lambda *given: given)
+    monkeypatch.setattr(report, "joined", asked)
+    with pytest.raises(Asked) as given:
         call_report(monkeypatch, tmp_path / "out")
+    *_, pair, (same, theirs, both) = given.value.args
     right, wide = (compare.Pair(record, side).on for side in (ours, held.side))
-    assert np.array_equal(pair.value.args[0].on, right) and (right != wide).any()
+    assert np.array_equal(pair.on, right) and (right != wide).any() and np.array_equal(same.suspect, record.suspect)
+    assert np.array_equal(theirs.inside, held.side.inside) and np.array_equal(both.inside, ours.inside)
+
+
+@pytest.mark.parametrize("listed, theirs, worlds, in_a_run, otherwise", [(False, True, True, 1, 1), (True, False, True, 1, 1), (True, True, False, 1, 0), (True, True, True, 0, 0)])
+def test_which_days_an_item_loses_to_its_price(listed, theirs, worlds, in_a_run, otherwise):
+    """Expected, 22, the first table: two item-stores of one item and one of another, on two days before the window and two in it."""
+    def losing(day, run):
+        at = lambda usual, v: np.array([[v if d == day else usual for d in range(4)]] * 2 + [[usual] * 4])
+        record = SimpleNamespace(week=np.zeros(2, dtype=int), item=np.array([0, 0, 1]), listed=at(True, listed), suspect=at(False, run))
+        return report.items_that_lose_days(record, SimpleNamespace(inside=at(True, theirs)), SimpleNamespace(inside=at(True, theirs and worlds)))
+    assert [losing(day, run) for day in (2, 3) for run in (True, False)] == [in_a_run, otherwise] * 2
+    assert [losing(day, run) for day in (0, 1) for run in (True, False)] == [0] * 4
+
+
+@pytest.mark.parametrize("more", [0, 3, 4])
+def test_the_days_that_fewer_than_five_items_lose_cannot_be_worked_out(run, apart, lines, more):
+    """Expected, 22: every item has a long run, the dearer one loses days to its price, and so do `more` others, each a day without a
+    price. Unless there are five of them, one group withholds its look, and without that the attack finds their days."""
+    _, held, ours, _, groups, _ = apart
+    record = with_days(apart, RUNS, 10)
+    others, listed = [i for i in range(len(run.items)) if run.items[i] != run.dearer][:more], record.listed.copy()
+    listed[[6 * i + 1 for i in others], -1] = False
+    record, enough = replace(record, listed=listed), more == 4
+    assert report.items_that_lose_days(record, held.side, ours) == 1 + more
+    rows, scored = report.opened(rows_of(record, held.side, ours, groups, lines)), scored_days(record, held)
+    assert attacked(rows, record, held.side, ours, groups, scored) == (FIVE if enough else FIVE[1:])
+    assert ["over_all_days" in r["held_out"] for r in rows if r["comparison"] == "zero_days"] == [enough, True, True, True, True]
+    assert (f"The look over all days is withheld, because {LOST}. The verdict rests on both looks all the same." in json.dumps(rows, ensure_ascii=False)) == (not enough)
+    if not enough:
+        with pytest.raises(AssertionError, match=rf"^\d+ days lost to the price, from {1 + more} items"):
+            attacked(report.opened(rows_of(record, held.side, ours, groups, lines, losing=5)), record, held.side, ours, groups, scored)
 
 
 def with_days(apart, kind, n):
@@ -685,13 +739,14 @@ def with_days(apart, kind, n):
     return replace(record, y=y, suspect=suspect)
 
 
-def rows_of(record, ours, groups, lines, behind=None):
+def rows_of(record, held, ours, groups, lines, behind=None, losing=None):
     """The closed rows of this record on the held-out side, which stands for the in-sample one too. 200 resamples are enough for what is
-    asked here, since none of it is an interval. behind: report.items_behind()'s, or what is said instead of it."""
+    asked here, since none of it is an interval. behind, losing: report.items_behind()'s and items_that_lose_days()'s, or what is said
+    instead of them."""
     rng = lambda n: np.random.default_rng(1).multinomial(n, [1 / n] * n, size=200).astype(float)
     groups = {name: of for name, of in groups.items() if name != "prices"}
     found = compare.compare(record, ours, groups, compare.Draws(rng(record.week[-1] + 1), rng))
-    return report.joined(found, found, lines, behind or report.items_behind(compare.Pair(record, ours), groups))
+    return report.joined(found, found, lines, behind or report.items_behind(compare.Pair(record, ours), groups), losing or report.items_that_lose_days(record, held, ours))
 
 
 THIRD = "volume group 3"
@@ -707,12 +762,16 @@ SHORT = {  # expected, 17: what is withheld where four items have such a day. Th
 @pytest.mark.parametrize("n", [5, 4])
 @pytest.mark.parametrize("kind", SHORT)
 def test_a_number_that_rests_on_days_of_four_items_is_withheld(apart, lines, kind, n):
-    """Expected, 17: with five items all numbers stand, with four they do not, and the attack finds none of them either way."""
+    """Expected, 17: with five items the row's numbers stand, with four they do not, and the attack finds none of them either way. One
+    item loses days to its price, so one group withholds a look for that where all five would print both (expected, 22)."""
     _, held, ours, _, groups, _ = apart
     record = with_days(apart, kind, n)
-    whole = rows_of(record, ours, groups, lines)
+    whole = rows_of(record, held.side, ours, groups, lines)
     assert next(r for r in whole if (r["comparison"], r["row"]) == next(iter(SHORT[kind])))["items_behind"][kind] == n
     gone = SHORT[kind] if n == 4 else {}
+    if not any(name == "zero_days" for name, _ in gone):
+        g = THIRD if kind == RUNS else FIVE[0]
+        gone = gone | {("zero_days", g): {LOOK: LOST}, ("daily_sales", g): {MEAN: LOST}}
     assert {(r["comparison"], r["row"]): r["held_out"]["withheld"] for r in whole if r["held_out"]["withheld"]} == gone
     rows, scored = report.opened(whole), scored_days(record, held)
     for r in rows:
@@ -723,10 +782,10 @@ def test_a_number_that_rests_on_days_of_four_items_is_withheld(apart, lines, kin
 
 @pytest.mark.parametrize("kind", SHORT)
 def test_the_attack_finds_what_is_not_withheld(apart, lines, kind):
-    """The same records, opened as if ten items had each kind of day: the attack stops at the four."""
+    """The same records, opened as if ten items had each kind of day and five lost days to their price: the attack stops at the four."""
     _, held, ours, _, groups, _ = apart
     record = with_days(apart, kind, 4)
-    whole = rows_of(record, ours, groups, lines, {(name, row): dict.fromkeys(KINDS[name], 10) for name, of in groups.items() for row in of})
+    whole = rows_of(record, held.side, ours, groups, lines, {(name, row): dict.fromkeys(KINDS[name], 10) for name, of in groups.items() for row in of}, 5)
     with pytest.raises(AssertionError, match=r"(from|:) 4 items"):
         attacked(report.opened(whole), record, held.side, ours, groups, scored_days(record, held))
 
@@ -751,7 +810,7 @@ def test_a_closed_group_of_nine_items_cannot_be_found_from_the_others(apart, lin
     record, held, ours, _, groups, _ = apart
     record = with_days(apart, RUNS, 10)
     nine = {name: {row: mine[6:] if row == FIVE[0] else mine for row, mine in of.items()} for name, of in groups.items()}
-    whole, everyone = rows_of(record, ours, nine, lines), np.concatenate(list(nine["zero_days"].values()))
+    whole, everyone = rows_of(record, held.side, ours, nine, lines), np.concatenate(list(nine["zero_days"].values()))
     scored = int((record.listed & held.side.inside & ~record.suspect)[everyone, -WINDOW:].sum())
     assert {(r["comparison"], r["row"]): r["held_out"]["withheld"] for r in whole if r["held_out"]["withheld"]} == {("zero_days", FIVE[1]): {LOOK: ANOTHER}, ("daily_sales", FIVE[1]): {MEAN: ANOTHER}}
     assert attacked(report.opened(whole), record, held.side, ours, nine, scored) == FIVE[2:]
