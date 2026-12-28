@@ -16,6 +16,7 @@ import theirs
 from hypothesis import given, settings
 
 import storegym
+from experiments import evaluate
 from tests.redteam import attack
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -152,17 +153,15 @@ def test_the_bound_is_held_by_sku():
     assert attack.too_good(np.array([19.1, 10]), top, 10) == [UNLIKELY]
 
 
-def test_the_bound_of_each_sku_is_the_hindsight_arms():
-    from experiments import refmip, refmodel
+def test_the_bound_of_each_sku_is_the_one_in_the_hindsight_arms_record():
+    """Their sum is hindsight_bound, protocol 5.4's J_hindsight, so what is held against 0.95 is NS_h itself."""
     world = made(3)
+    played = evaluate.play("hindsight", world, 4, kind=None, run_id=None, campaign=None)
+    obs, top = attack.bounds(world, 4)
+    assert top.tolist() == [sku["bound"] for sku in played["by_sku"]["reference_report"]["skus"]]
+    assert top.sum() == pytest.approx(played["summary"]["hindsight_bound"], rel=1e-12)
     env = storegym.StoreEnv(world=world)
-    obs, _ = env.reset(seed=4)
-    priv = env.privileged("hindsight")
-    table = refmodel.demand_table(obs, priv)
-    want = [refmip.bound(sku, table[:, i])["bound"] for i, sku in enumerate(refmodel.skus(obs, priv, q_max=world["q_max"]))]
-    got = attack.bounds(world, 4)
-    assert got[1].tolist() == want
-    assert np.array_equal(got[0]["capacity"], obs["capacity"])
+    assert np.array_equal(obs["capacity"], env.reset(seed=4)[0]["capacity"])
 
 
 def test_q_max_by_hand():
