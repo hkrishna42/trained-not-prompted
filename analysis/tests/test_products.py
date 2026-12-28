@@ -39,6 +39,7 @@ NOTHING = "so there is no result to split. The intervals by source are in the ta
 NOT_PUBLIC = "The split by the source of the items' price elasticity is not public, so we make no claim about pricing from this result."
 NO_SEEDS = "the ten values by training seed are held back, because the group has fewer than ten items"  # D-0379
 WOULD_FOLLOW = "the ten values by training seed are held back, because those of a group with fewer than ten items would follow from them"
+WAITS = "days on which a fallback acted: not yet counted again (T4.9)"  # D32
 FEW = "With 4 evaluation seeds per world, the within-world variance is understated by a factor of about 0.75, so this interval is too narrow."
 FEW_DEV = f"{FEW} It also conditions on the 2 development worlds and says nothing about other stores."
 
@@ -355,12 +356,13 @@ def test_small_gaps_on_a_source_are_listed_and_stay(shop):
     shop.add |= {("oracle", 1, 5): -46, ("oracle-list", 1, 5): -46}
     shop.play(pilot=True)
     res = added(shop)
-    for name, pair, ns in (("C2.1", f"{W1}/0", {"ppo": 5.375, "heuristic": 6.25}), ("S11, test pairs", f"{W1}/0", {"oracle": 1, "oracle-list": -0.25}),
-                           ("S11, development worlds", f"{S.D1}/1000", {"oracle": 1, "oracle-list": -0.25})):
+    for name, pair, ns in (("C2.1", f"{W1}/0", {"ppo": 5.375, "heuristic": 6.25}), ("C1 llm-A", f"{W1}/0", {"ppo": 5.375, "llm-A": 2.5}),
+                           ("S11, test pairs", f"{W1}/0", {"oracle": 1, "oracle-list": -0.25}), ("S11, development worlds", f"{S.D1}/1000", {"oracle": 1, "oracle-list": -0.25})):
         small = {(r["group"], r["pair"], r["arm"]): r["NS"] for r in res.closed["small_gaps_by_source"] if r["comparison"] == name}
         assert small == {("edge", pair, arm): about(v) for arm, v in ns.items()}, "and over the store none is small"
     r = row(res.tables["by_source"], comparison="C2.1", figure="difference", group="edge")
     assert (r["small_gaps"], r["pairs"]) == (1, 8) and "small_gaps_by_source" not in res.tables
+    assert {r["arm"] for r in res.closed["small_gaps_by_source"] if r["not_yet"] == WAITS} == {"llm-A"} == {r["arm"] for r in res.closed["small_gaps_by_source"] if r["not_yet"]}
 
 
 def not_distinguished(shop):
@@ -379,12 +381,14 @@ def test_a_comparison_that_was_not_distinguished_has_no_side_to_hold(shop):
 
 
 def test_beside_a_model_the_split_says_what_is_not_counted_again_yet(whole):
-    """E41: the words are confirm.py's (D32)."""
+    """E41: the words are confirm.py's (D32). They stand beside each of a model's own figures and beside the sentence on H1's result too."""
     counted = whole.lab.decision("The fallback days of llm-v1 are taken as they are, and not counted again.")
-    for config, words in ({}, "days on which a fallback acted: not yet counted again (T4.9)"), ({"recount_models": {"llm-v1": counted}}, ""):
+    for config, words in ({}, WAITS), ({"recount_models": {"llm-v1": counted}}, ""):
         res = added(whole, **config)
         rows = [*res.tables["by_source"], *(r for r in res.closed["seed_values"] if r["analysis"] == "S10")]
         assert {(r["comparison"], r["not_yet"]) for r in rows} == {("C2.1", ""), ("C2.2", ""), ("C1 llm-A", words)}
+        assert {(r["arm"], r["not_yet"]) for r in res.closed["arms_by_source"]} == {("ppo", ""), ("heuristic", ""), ("pto", ""), ("llm-A", words)}
+        assert {s["place"]: s["not_yet"] for s in res.sentences if "not_yet" in s} == ({"S10 C1 llm-A": words} if words else {})
         assert ("by_source.C1.llm-A.difference.data.estimate" in res.claims) == (not words) and "by_source.C2.1.difference.data.estimate" in res.claims, "D43"
 
 
@@ -1446,7 +1450,7 @@ def test_every_word_of_mine_is_on_the_page_that_prof_stats_reads():
 def test_the_pages_list_names_places_that_the_code_has():
     """Section 13's column "Where" is what a reviewer goes by."""
     rows = re.findall(r"^\| (E\d+) \| .* \| ((?:`[\w.]+`(?:, )?)+) \| .*$", (ROOT / "docs" / "review_responses" / "T3.7e-expected.md").read_text(), re.MULTILINE)
-    assert [name for name, _ in rows] == [f"E{i}" for i in range(1, 47)]
+    assert [name for name, _ in rows] == [f"E{i}" for i in range(1, 48)]
     for name, where in rows:
         for place in re.findall(r"`([\w.]+)`", where):
             owner, _, member = place.rpartition(".")
@@ -1547,10 +1551,8 @@ def test_one_run_writes_every_file_and_a_copy_for_the_first_closing_note(shop, m
     assert by_episode == {"pilot-v1": ("48", "0"), "dev-v1": ("128", "0")} and by_episode.items() <= by_sku.items()
 
 
-@pytest.mark.filterwarnings("ignore:.*found in sys.modules")
-def test_a_refusal_in_the_copy_for_a_first_closing_note_takes_this_part_alone(shop, monkeypatch, tmp_path):
-    """10.3 asks for the outcomes of the tests under that note. An item of pto was above its bound then, and pto's run was made again (section 12)."""
-    moved = {("pto", 3, 4): 18, ("pto", 3, 1): -18}
+def repaired(shop, monkeypatch, out, moved):
+    """pto was above a bound under block 1's first closing note, and its run was made again. (the decision, the_run()'s, the tables of that note's copy)"""
     shop.add |= moved
     lab = shop.play()
     d = lab.decision("A fault in pto's order rule; its run is stale (10.6).")
@@ -1558,8 +1560,28 @@ def test_a_refusal_in_the_copy_for_a_first_closing_note_takes_this_part_alone(sh
     shop.add |= dict.fromkeys(moved, 0)
     lab.run("pto", W1, freezes={"arm:pto": "tree-pto", "test-worlds": C.TREE, "sim": "tree-new"})
     lab.close(1, after=d)
-    tables, _, closed = the_run(shop, monkeypatch, tmp_path / "out", ("H2", "H1"))
-    copy = {name.removeprefix("first_closing_note_"): rows for name, rows in tables.items() if name.startswith("first_closing_note_")}
+    tables, _, closed = the_run(shop, monkeypatch, out, ("H2", "H1"))
+    return d, tables, closed, {name.removeprefix("first_closing_note_"): rows for name, rows in tables.items() if name.startswith("first_closing_note_")}
+
+
+@pytest.mark.filterwarnings("ignore:.*found in sys.modules")
+def test_an_episode_above_its_bound_that_was_repaired_leaves_this_part_in_the_copy_for_the_first_closing_note(shop, monkeypatch, tmp_path):
+    """T3.7d's D44: there the episode has its decision, and what reads a bound is not available (section 12)."""
+    d, tables, closed, copy = repaired(shop, monkeypatch, tmp_path / "out", {("pto", 3, 4): 182})
+    assert MINE & tables.keys() == MINE & copy.keys() and copy["waits"] == tables["waits"]
+    for found, gone, above, store in (tables, "0.819", "0", "0.152"), (copy, f"not available ({d})", "1", "0.038"):
+        assert row(found["by_source"], comparison="C2.2", figure="difference", group="whole store")["estimate"] == store == row(
+            tables["confirmatory" if found is tables else "first_closing_note"], comparison="C2.2")["difference"]
+        assert row(found["beside_the_pricing_share"], on="test pairs")["oracle_NS_h"] == gone
+        held = row(found["products_held_to_the_bound"], on="the blocks read")
+        assert (held["compared"], held["above"]) == ("136", above)
+    assert [row(x["by_source"], comparison="C2.2", figure="difference", group="edge")["estimate"] for x in (closed, closed["first_closing_note"])] == about(0.08, -0.375)
+
+
+@pytest.mark.filterwarnings("ignore:.*found in sys.modules")
+def test_a_refusal_in_the_copy_for_a_first_closing_note_takes_this_part_alone(shop, monkeypatch, tmp_path):
+    """10.3 asks for the outcomes of the tests under that note. An item of pto was above its bound then, and its episode was not (section 12, E47)."""
+    _, tables, closed, copy = repaired(shop, monkeypatch, tmp_path / "out", {("pto", 3, 4): 18, ("pto", 3, 1): -18})
     assert tables["first_closing_note"] == tables["confirmatory"] and row(tables["confirmatory"], comparison="C2.2")["difference"] == "0.152"
     assert [r for r in copy["waits"] if r not in tables["waits"]] == [
         {"what": "S10 to S14, 5.6's figures and both of 5.4's lists", "why": f"{STOP}pto/{W1}/2/-. A beaten bound is a fault to repair first (D-0345; event 3453, E26)"}]

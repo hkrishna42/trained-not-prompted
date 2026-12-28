@@ -210,19 +210,21 @@ class Page:
         assert key not in self.res.claims, f"two figures give the claim {key}"
         self.res.claims[key] = str(value)
 
-    def say(self, place, text, may, instead=HELD, of="", **fields):
+    def say(self, place, text, may, instead=HELD, of="", not_yet="", **fields):
         """text: a sentence, or a template with these fields, each of which is a claim as the sentence prints it, but for one in words (13.2). of: the arm that a
-        second estimate is about. instead: what stands in its place in the copy for a first closing note, where a small group's figures are closed."""
+        second estimate is about. instead: what stands in its place in the copy for a first closing note, where a small group's figures are closed. not_yet:
+        confirm.not_yet's words, beside a sentence on a model's result (E41)."""
+        beside = {"not_yet": not_yet} if not_yet else {}
         if may == LET_OUT and self.res.first:
-            self.close(place, text.format(**fields))
+            self.close(place, text.format(**fields), **beside)
             text = instead
-        self.res.sentences.append({"place": place, "where": "results", "text": text.format(**fields)})
+        self.res.sentences.append({"place": place, "where": "results", "text": text.format(**fields)} | beside)
         for field, value in fields.items():
             if f"{{{field}}}" in text and re.match(describe.NUMBER, str(value)):
                 self.claim(value, "sentences", place, of, field)
 
-    def close(self, place, text):
-        self.put("sentences", {"place": place, "text": text}, UNSEEN)
+    def close(self, place, text, **beside):
+        self.put("sentences", {"place": place, "text": text} | beside, UNSEEN)
 
     def groups(self, name, items, may):
         """For groups.json (D-0307): how many items stand behind a table's groups, and whether their figures are open."""
@@ -321,11 +323,8 @@ def above_a_bound(c, items):
 
 
 def part(c, items, which):
-    """The checked records for some of the items alone. which: of an episode of by_item(), a mask over its items."""
-    def some(k, r):
-        of, mask = items[k], which(items[k])
-        return r | fields(of, mask) | {"hindsight_bound": None if of["bound"] is None else float(of["bound"][mask].sum())}
-    return replace(c, records={k: some(k, r) for k, r in c.records.items()})
+    """The checked records for some of the items alone. which: of an episode of by_item(), a mask over its items. No figure on some of the items reads a bound."""
+    return replace(c, records={k: r | fields(items[k], which(items[k])) | {"hindsight_bound": np.nan} for k, r in c.records.items()})
 
 
 def same(pairs):
@@ -466,7 +465,7 @@ def left_out(page, name, data, may, how=A.MAIN):
     return count
 
 
-def small_gaps(page, name, data, gap, may):
+def small_gaps(page, c, name, data, gap, may):
     """5.4: the pairs with a small gap that a figure keeps, with each arm's NS there. may, and what it returns: as left_out()."""
     count = {}
     for g, how in may.items():
@@ -476,7 +475,7 @@ def small_gaps(page, name, data, gap, may):
         for i, j in np.argwhere(low):
             for arm, profit in d.profit.items():
                 page.put("small_gaps_by_source", {"comparison": name, "group": g, "pair": "/".join(map(str, d.pairs[i])), "level": int(j), "arm": arm,
-                                                  "NS": float((np.nanmean(profit[i, j]) - d.naive[i, j]) / gap[g][i, j])}, how)
+                                                  "NS": float((np.nanmean(profit[i, j]) - d.naive[i, j]) / gap[g][i, j]), "not_yet": A.not_yet(c, arm)}, how)
     return count
 
 
@@ -487,7 +486,7 @@ def split(page, c, name, x, worlds, parts, sources, judged, may):
     main, rows, let_out = x.data, CURVE if isinstance(x, A.Curve) else (("difference", "difference", "0"),), LET_OUT if LET_OUT in may.values() else OPEN
     data, gap = gathered(c, parts, main.a, main.b, main.pairs, worlds, page.res.used, main.names)
     found, scored = {g: figures(d) for g, d in data.items()}, {g: A.scored(d) for g, d in data.items()}
-    says, by_seed, seeds_open = {}, {}, all_or_none(sources)[0]
+    says, by_seed, seeds_open, not_yet = {}, {}, all_or_none(sources)[0], A.not_yet(c, main.a, main.b)
     for place, of, side, favours, nothing in results_of(x) if judged and x.main.n else ():
         if side:
             held = {g: holds(side, [found[g][f] for f in of], {arm: A.trained(arm, x.name) for arm in favours}) for g in parts}
@@ -495,19 +494,19 @@ def split(page, c, name, x, worlds, parts, sources, judged, may):
             text = split_sentence({g: len(i) for g, i in sources.items()}, held, len(of) > 1)
         else:
             text = nothing.format(nothing=RULED["nothing"])
-        page.say(f"S10 {name}{place}", text, let_out, instead=RULED["not public"])
+        page.say(f"S10 {name}{place}", text, let_out, instead=RULED["not public"], not_yet=not_yet)
     by_pair = {g: OPEN if yes else UNSEEN for g, yes in shown(sources).items() if g in parts}
-    out, low = left_out(page, name, data, by_pair), small_gaps(page, name, data, gap, by_pair)
+    out, low = left_out(page, name, data, by_pair), small_gaps(page, c, name, data, gap, by_pair)
     out[WHOLE], low[WHOLE] = len({r["pair"] for r in A.left_out(main)}), int((describe.small(gap[WHOLE], main.pairs).any(1) & scored[WHOLE].ok).sum())
     for g in parts:
         d, ok = data[g], scored[g].ok
         for arm, profit in d.profit.items() if ok.any() else ():
             mean = np.nanmean(profit[ok], 2)
             page.put("arms_by_source", {"comparison": name, "group": g, "arm": arm, "mean_J": float(mean.mean()),
-                                        "mean_NS": float(((mean - d.naive[ok]) / gap[g][ok]).mean())}, UNSEEN)
+                                        "mean_NS": float(((mean - d.naive[ok]) / gap[g][ok]).mean()), "not_yet": A.not_yet(c, arm)}, UNSEEN)
         if main.a == "ppo" and ok.any():
             by_seed[g] = seeds(x, d)
-            seed_rows(page, {"analysis": "S10", "comparison": name, "not_yet": A.not_yet(c, main.a, main.b)}, g, by_seed[g], OPEN if seeds_open else UNSEEN)
+            seed_rows(page, {"analysis": "S10", "comparison": name, "not_yet": not_yet}, g, by_seed[g], OPEN if seeds_open else UNSEEN)
     for figure, of, value in rows:
         level = [0] if of in ("difference", "slope_nominal", "outermost_nominal") else [-1] if of == "outermost_own" else [*range(len(main.x))]
         own = ((gap[WHOLE][:, :1] if level == [0] else gap[WHOLE]) > 0).all(1)  # E38: level 0's shares need level 0 alone
@@ -516,7 +515,7 @@ def split(page, c, name, x, worlds, parts, sources, judged, may):
             how = OPEN if g == WHOLE or not n else may[g]
             row = {"comparison": name, "figure": figure, "group": g, "items": n, "pairs": 0, "pairs_left_out": 0, "small_gaps": 0, "value_tested": float(value) if value != "0" else 0,
                    "share_of_gap": 0.0, "estimate": None, "interval_95": None, "estimate_own_errors": {}, "interval_95_own_errors": {}, "result": says.get((figure, g), ""),
-                   "seeds_with_its_sign": "", "not_yet": A.not_yet(c, main.a, main.b)}
+                   "seeds_with_its_sign": "", "not_yet": not_yet}
             note = [] if how == OPEN else [f"{MINE['digits']}. {MINE['list'].format(why=RULED['few'] if n < TEN else MINE['follows'])}"]
             if n:
                 f = found[g][of]
@@ -573,7 +572,7 @@ def pricing(page, c, parts, sources, on, pairs):
     rows_open = all_or_none(sources)[0]
     by_pair = {WHOLE: OPEN} | dict.fromkeys(parts, OPEN if rows_open else UNSEEN)  # oracle-list's NS on a pair is that pair's pricing share
     left_out(page, f"S11, {on}", data, by_pair)
-    small_gaps(page, f"S11, {on}", data, gap, by_pair)
+    small_gaps(page, c, f"S11, {on}", data, gap, by_pair)
     for g in (WHOLE, *GROUPS):
         row = {"on": on, "group": g, "items": len(sources[g]) if g != WHOLE else sum(map(len, sources.values()))}
         if row["items"]:
