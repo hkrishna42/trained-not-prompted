@@ -101,9 +101,11 @@ def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm
     """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
     official; null in every other run, so no tuning author sees a true-parameter quantity."""
     eps = _run(tmp_path, arm, kind, [0, 1])
-    assert len(eps) == 2
-    for e in eps:
-        assert "static_profit" in e
+    assert len(eps) == 2 and not any("static_profit" in e for e in eps)
+    file = tmp_path / f"run-{arm}-{kind}-a" / "by_sku.jsonl"  # its place since D-0308; of ARMS only these two write it
+    skus = [json.loads(x) for x in file.read_text().splitlines()] if file.exists() else []
+    assert len(skus) == (2 if arm in ("naive", "heuristic") else 0)
+    for e in skus:
         if arm == "naive" and kind == "official":
             sp = e["static_profit"]
             assert isinstance(sp, list) and len(sp) == 3 and all(len(row) == 8 for row in sp)
