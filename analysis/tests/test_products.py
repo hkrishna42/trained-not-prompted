@@ -15,6 +15,7 @@ import stores as S
 from arms import data, ten
 from campaigns import as_a_run
 from test_bound import WORDS as OF_CONFIRM
+from test_one_run import numbers
 from test_results import runs_of, twice
 
 from analysis import confirm as A
@@ -371,8 +372,10 @@ def test_beside_a_model_the_split_says_what_is_not_counted_again_yet(whole):
     """E41: the words are confirm.py's (D32)."""
     counted = whole.lab.decision("The fallback days of llm-v1 are taken as they are, and not counted again.")
     for config, words in ({}, "days on which a fallback acted: not yet counted again (T4.9)"), ({"recount_models": {"llm-v1": counted}}, ""):
-        rows = added(whole, **config).tables["by_source"]
+        res = added(whole, **config)
+        rows = [*res.tables["by_source"], *(r for r in res.closed["seed_values"] if r["analysis"] == "S10")]
         assert {(r["comparison"], r["not_yet"]) for r in rows} == {("C2.1", ""), ("C2.2", ""), ("C1 llm-A", words)}
+        assert ("by_source.C1.llm-A.difference.data.estimate" in res.claims) == (not words) and "by_source.C2.1.difference.data.estimate" in res.claims, "D43"
 
 
 def test_a_descriptive_family_gets_neither_a_verdict_nor_a_sentence(whole):
@@ -861,6 +864,8 @@ def test_without_the_class_with_an_episode_that_an_arm_lost_to_its_own_error(sho
         {arm: about(second[0])}, {arm: about(*second[1])}, {arm: second[2]}, {arm: about(lowest)}]
     sentences = said(res, "S14 C2.2")
     assert len(sentences) == 2 and sentences[1] == says and "0.2525" not in opens(res)
+    again = {k: v for k, v in of_sentences(res).items() if k.startswith(f"S14.C2.2.{arm}.")}
+    assert again.keys() == {f"S14.C2.2.{arm}.{field}" for field in ("x", "interval")} and all(v in says for v in again.values())
 
 
 FOURTEEN = (
@@ -906,6 +911,7 @@ def test_a_decision_in_the_place_of_the_official_runs(whole):
     there = "the value recorded in docs/reviews/task-T3.2__prof-or__r2.md"
     assert said(res, "S14 C2.2") == [FOURTEEN.format(*[there] * 4)] and said(res, "S14 H4 pto d_L up") == [f"not available ({YES})"]
     assert res.tables["exact_pricing_share"][0]["mean"] == f"not available ({YES})" and said(res, "S11 exact pricing share") == [f"not available ({YES})"]
+    assert not [k for k in of_sentences(res) if "case" in k or k.startswith("S11")], "13.2: no number where a decision stands in the run's place"
 
 
 @pytest.mark.parametrize("key, name", [("pto_cases", "rows.jsonl"), ("exact_pricing_share", "quality.json")])
@@ -1360,10 +1366,36 @@ def test_the_fixed_sentences_filled(found):
     assert said(found, "S13") == [STILL] and row(found.closed["sentences"], place="S13")["text"] == STATIC
 
 
+def of_sentences(res):
+    return {k.removeprefix("sentences."): v for k, v in res.claims.items() if k.startswith("sentences.")}
+
+
+def test_every_figure_of_an_open_sentence_is_a_claim(found):
+    """13.2: a person types no number of a sentence."""
+    at = {"5.4.kinds": {"items": "33.3%", "gap": "30.0%"}, "5.4.items": {"loss": "20.0%", "three": "80.0%"}, "S13": {"items": "4 items"},
+          "S14.C2.2": {"mean": "0.981", "case_1": "0.910", "case_2": "0.890", "case_18": "0.870", "n": "3", "N": "12", "x": "0.069", "interval": "-0.014 to 0.153",
+                       "difference": "0.152"},
+          "S14.H4.pto.d_L.up": {"case_18": "0.870", "case_19": "0.970", "case_20": "0.990"}, "S14.H4.pto.f_S.up": {"n_J": "7", "N": "12", "n": "3"},
+          "S11.exact.pricing.share": {"problems_solved": "4", "problems": "5", "cases_solved": "10", "cases": "15", "mean": "29.5%", "lowest": "15.0%", "highest": "50.0%",
+                                      "planner_mean": "26.0%", "lives": "3 and 7"}}
+    assert of_sentences(found) == {f"{place}.{field}": v for place, fields in at.items() for field, v in fields.items()}
+    assert found.claims["by_source.C2.1.difference.data.seeds_with_its_sign"] == "10 of 10"
+
+
+@pytest.mark.parametrize("ten", [10, 2])
+def test_every_number_of_an_open_sentence_is_a_claim_or_one_of_its_own_words(whole, monkeypatch, ten):
+    monkeypatch.setattr(P, "TEN", ten)
+    res = added(whole, ("H2", "H4"))
+    own, known = ({x for v in of for x in numbers(v)} for of in ([re.sub(r"\{\w+\}", "", t) for t in (*P.SAYS.values(), *P.RULED.values(), *P.MINE.values())], res.claims.values()))
+    mine = [s["text"] for s in res.sentences if s["place"].startswith(("5.", "8.4", "S1"))]
+    assert len(mine) >= 15 and not {x for text in mine for x in numbers(text)} - own - known
+    assert ten == 10 or {k: v for k, v in of_sentences(res).items() if k.startswith("S13")} == {"S13.gain": "0.075", "S13.range": "0.050 to 0.100", "S13.difference": "0.107"}
+
+
 def test_the_sentence_if_the_planner_never_played_the_rule_and_without_markdowns(shop, monkeypatch):
     monkeypatch.setattr(S, "KINDS", {m: ("exact",) * 6 for m in (1, 3)})
     shop.play()
-    assert said(added(shop), "5.4 kinds") == [NEVER]
+    assert said(added(shop), "5.4 kinds") == [NEVER] and "5.4.kinds.items" not in of_sentences(added(shop))
     assert said(added(shop, markdowns=False), "5.4 kinds") == [NEVER.replace(" with expiry-triggered markdowns", "")]
 
 

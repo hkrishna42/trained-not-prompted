@@ -14,6 +14,7 @@ What this code cannot see, and a person checks before a run of it is cited:
   - that a caller of made_of on runs that are not official says so beside the figures.
 """
 import json
+import re
 from collections import Counter
 from copy import copy
 from dataclasses import replace
@@ -198,20 +199,27 @@ class Page:
             return printed(x, MONEY.get(column, 3 if column == "share_of_gap" else digits), rounded if may == LET_OUT else A.num)
         out = {k: show(k, v) for k, v in row.items() if k not in hide}
         tables.setdefault(name, []).append(out | {"note": note})
-        stem = ".".join([name, *(str(v) for k, v in row.items() if k in WHO)])
-        for k, v in row.items():
-            if k not in (*WHO, *hide) and isinstance(v, int | float | tuple | dict):
-                for arm, x in v.items() if isinstance(v, dict) else [(None, v)]:
-                    key = ".".join([stem, k, *([arm] if arm else [])]).replace(" ", ".")
-                    assert key not in self.res.claims, f"two rows give the claim {key}"
-                    self.res.claims[key] = str(show(k, x))
+        who = [str(v) for k, v in row.items() if k in WHO]
+        for k, v in row.items() if not row.get("not_yet") else ():  # T3.7d's D43
+            if k not in (*WHO, *hide) and (isinstance(v, int | float | tuple | dict) or re.fullmatch(r"\d+ of \d+", str(v))):
+                for arm, x in v.items() if isinstance(v, dict) else [("", v)]:
+                    self.claim(show(k, x), name, *who, k, arm)
 
-    def say(self, place, text, may, instead=HELD):
-        """instead: what stands in its place in the copy for a first closing note, where a small group's figures are closed."""
+    def claim(self, value, *names):
+        key = ".".join(filter(None, names)).replace(" ", ".")
+        assert key not in self.res.claims, f"two figures give the claim {key}"
+        self.res.claims[key] = str(value)
+
+    def say(self, place, text, may, instead=HELD, of="", **fields):
+        """text: a sentence, or a template with these fields, each of which is a claim as the sentence prints it, but for one in words (13.2). of: the arm that a
+        second estimate is about. instead: what stands in its place in the copy for a first closing note, where a small group's figures are closed."""
         if may == LET_OUT and self.res.first:
-            self.close(place, text)
+            self.close(place, text.format(**fields))
             text = instead
-        self.res.sentences.append({"place": place, "where": "results", "text": text})
+        self.res.sentences.append({"place": place, "where": "results", "text": text.format(**fields)})
+        for field, value in fields.items():
+            if f"{{{field}}}" in text and re.match(describe.NUMBER, str(value)):
+                self.claim(value, "sentences", place, of, field)
 
     def close(self, place, text):
         self.put("sentences", {"place": place, "text": text}, UNSEEN)
@@ -499,7 +507,7 @@ def split(page, c, name, x, worlds, parts, sources, judged, may):
                                         "mean_NS": float(((mean - d.naive[ok]) / gap[g][ok]).mean())}, UNSEEN)
         if main.a == "ppo" and ok.any():
             by_seed[g] = seeds(x, d)
-            seed_rows(page, {"analysis": "S10", "comparison": name}, g, by_seed[g], OPEN if seeds_open else UNSEEN)
+            seed_rows(page, {"analysis": "S10", "comparison": name, "not_yet": A.not_yet(c, main.a, main.b)}, g, by_seed[g], OPEN if seeds_open else UNSEEN)
     for figure, of, value in rows:
         level = [0] if of in ("difference", "slope_nominal", "outermost_nominal") else [-1] if of == "outermost_own" else [*range(len(main.x))]
         own = ((gap[WHOLE][:, :1] if level == [0] else gap[WHOLE]) > 0).all(1)  # E38: level 0's shares need level 0 alone
@@ -618,13 +626,13 @@ def static_gain(page, c, items, parts, sources, x):
     page.groups("static_gain", {WHOLE: everything, **sources}, lambda g: OPEN if (store_open if g == WHOLE else rows_open) else CLOSED)
     if not (found[WHOLE]["pairs"] and x.main.n):
         return
-    text = SAYS["S13"].format(gain=A.num(found[WHOLE]["mean"]), range=A.span((found[WHOLE]["lowest"], found[WHOLE]["highest"])), difference=A.num(x.main.estimate))
+    fields = {"gain": A.num(found[WHOLE]["mean"]), "range": A.span((found[WHOLE]["lowest"], found[WHOLE]["highest"])), "difference": A.num(x.main.estimate)}
     if store_open:
-        page.say("S13", text, OPEN)
+        page.say("S13", SAYS["S13"], OPEN, **fields)
         page.say("S13", MINE["reader"], OPEN)
     else:
-        page.close("S13", text)
-        page.say("S13", RULED["S13 held back"].format(items="1 item" if drawn == 1 else f"{drawn} items"), OPEN)
+        page.close("S13", SAYS["S13"].format(**fields))
+        page.say("S13", RULED["S13 held back"], OPEN, items="1 item" if drawn == 1 else f"{drawn} items")
 
 
 # ------------------------------------------------------------------------------------------- S12: at other prices
@@ -718,11 +726,11 @@ def without_class(page, c, items, x, twenty):
 
     def show(v):
         return printed(v, 3, A.num if ten else rounded)
-    page.say("S14 C2.2", SAYS["S14"].format(**{f"case_{k}": printed(twenty[k], 3) for k in (1, 2, 18)}, mean=printed(twenty["mean"], 3), n=n, N=of_all, x=show(f.estimate),
-                                            interval=show(f.ends), difference=A.num(x.main.estimate)), OPEN if ten else LET_OUT)
+    page.say("S14 C2.2", SAYS["S14"], OPEN if ten else LET_OUT, **{f"case_{k}": printed(twenty[k], 3) for k in (1, 2, 18)}, mean=printed(twenty["mean"], 3), n=n, N=of_all,
+             x=show(f.estimate), interval=show(f.ends), difference=A.num(x.main.estimate))
     for arm, (estimate, ends) in f.own.items():
-        page.say("S14 C2.2", RULED["S14 own errors"].format(episodes=A.episodes(second[arm][1]), arm=A.trained(arm, x.name), x=show(estimate), interval=show(ends)),
-                 OPEN if ten else LET_OUT)
+        page.say("S14 C2.2", RULED["S14 own errors"], OPEN if ten else LET_OUT, of=arm, episodes=A.episodes(second[arm][1]), arm=A.trained(arm, x.name), x=show(estimate),
+                 interval=show(ends))
     return n, of_all
 
 
@@ -764,10 +772,10 @@ def cases(c, used):
 
 
 def exact_share(c, used):
-    """T3.3's exact pricing share (E30): (the row, its sentence). A problem counts once, with the mean over its solved rows that have a gap."""
+    """T3.3's exact pricing share (E30): (the row, its sentence, the sentence's fields). A problem counts once, with the mean over its solved rows that have a gap."""
     file, named = repeated(c, "exact_pricing_share", "quality.json", used)
     if not file:
-        return {"mean": (gone := f"not available ({named})")}, gone
+        return {"mean": (gone := f"not available ({named})")}, gone, {}
     rows, problems = R.evidence(json.loads(file.read_text()), file, "constructed" in c.log.config), {}
     for r in rows:
         problems.setdefault(r["instance"], []).append(r)
@@ -785,9 +793,9 @@ def exact_share(c, used):
     row |= {"problems_solved": len({r["instance"] for r in solved}), "problems": len(problems), "cases_solved": len(solved), "cases": len(rows),
             "without_a_gap": "; ".join(f"{r['instance']} seed {r['seed']}" for r in solved if r.get("ps_exact") is None)}
     unsolved, played = sorted({r["S"] for r in rows if r not in solved}), {kind_of(r["method_free"]) for r in solved}
-    text = [RULED["exact share"].format(**{k: percent(v) if isinstance(v, float) else v for k, v in row.items()}),
-            *([RULED["unsolved"].format(lives=A.join(map(str, unsolved)))] if unsolved else []), RULED["played"].format(kinds=f"{A.join(k for k in KINDS if k in played)} plans")]
-    return row, " ".join(text)
+    text = " ".join(RULED[x] for x in ("exact share", *(["unsolved"] if unsolved else []), "played"))
+    return row, text, {k: percent(v) if isinstance(v, float) else v for k, v in row.items()} | {
+        "lives": A.join(map(str, unsolved)), "kinds": f"{A.join(k for k in KINDS if k in played)} plans"}
 
 
 def percent(x):
@@ -922,9 +930,10 @@ def what_ns_means(page, made, markdowns):
     """5.4's two sentences, on the test pairs (E23, E24)."""
     aware = (made["kinds"] or {}).get("age-aware")
     if aware:
-        text = SAYS["5.4 kinds" if aware["items"] else "5.4 never"].format(items=percent(aware["share_of_items"]), gap=percent(aware["share_of_gap"]))
-        page.say("5.4 kinds", text if markdowns else text.replace(" with expiry-triggered markdowns", ""), made["may"]["age-aware"])
-    page.say("5.4 items", SAYS["5.4 items"].format(loss=percent(made["parts"]["s_loss"]["share_of_gap"]), three=percent(made["parts"]["s_3"]["share_of_gap"])), LET_OUT)
+        text = SAYS["5.4 kinds" if aware["items"] else "5.4 never"]
+        page.say("5.4 kinds", text if markdowns else text.replace(" with expiry-triggered markdowns", ""), made["may"]["age-aware"], items=percent(aware["share_of_items"]),
+                 gap=percent(aware["share_of_gap"]))
+    page.say("5.4 items", SAYS["5.4 items"], LET_OUT, loss=percent(made["parts"]["s_loss"]["share_of_gap"]), three=percent(made["parts"]["s_3"]["share_of_gap"]))
 
 
 def beside_the_triggers(page, c, items, pairs):
@@ -1029,9 +1038,9 @@ def everything(page, c):
             page.say("5.6", SAYS["5.6"], OPEN)
         if not all_or_none(sources)[0]:
             page.say("S11", RULED["not public"], OPEN)
-    row, text = exact_share(c, used)
+    row, text, fields = exact_share(c, used)
     page.put("exact_pricing_share", row, OPEN)
-    page.say("S11 exact pricing share", text, OPEN)
+    page.say("S11 exact pricing share", text, OPEN, **fields)
     rescoring(page, c, items, {n: res.studies[n] for n in ("C2.1", "C2.2")})
     static_gain(page, c, items, parts, sources, main)
 
@@ -1045,11 +1054,12 @@ def everything(page, c):
             if any(level != by_level[0] for level in by_level):
                 page.say(f"8.4 {key}", SAYS["8.4"], OPEN)
         elif key == "d_L up":
-            page.say(f"S14 H4 {other} {key}", twenty[19] if isinstance(twenty[19], str) else SAYS["S14 lead time"].format(**{f"case_{k}": A.num(twenty[k]) for k in (18, 19, 20)}), OPEN)
+            page.say(f"S14 H4 {other} {key}", twenty[19] if isinstance(twenty[19], str) else SAYS["S14 lead time"], OPEN,
+                     **{f"case_{k}": printed(twenty[k], 3) for k in (18, 19, 20)})
         elif key == "f_S up":
             world = {k[1]: of["world"] for k, of in items.items()}
             level = [int(sum(in_class(world[w], true_life=True).sum() for w in at.values())) for at in worlds.values()]
             for j, count in enumerate(level):
                 page.put("class_by_level", {"curve": key, "level": j, "combinations": count}, OPEN if j in (0, len(level) - 1) else UNSEEN, note=MINE["levels"])
-            page.say(f"S14 H4 {other} {key}", SAYS["S14 shorter"].format(n_J=level[-1], N=of_all, n=n), OPEN)
+            page.say(f"S14 H4 {other} {key}", SAYS["S14 shorter"], OPEN, n_J=level[-1], N=of_all, n=n)
     page.count()
