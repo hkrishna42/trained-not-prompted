@@ -1,6 +1,6 @@
 """From constructed records to results: protocol 5.4, 7.1, 8.4 and 10.3. The answers are in section 7 of
 docs/review_responses/T3.7b-expected.md, its part for D-0308 included, written before analysis/confirm.py existed, and in
-section 9, each written before the code that it tests."""
+sections 9 and 12, each written before the code that it tests."""
 import csv
 import json
 
@@ -16,6 +16,13 @@ S8 = f"{W1}.constrained"
 SENS = {"C2.1": {"mde": 0.0281, "power": 0.9988, "n": 120}, "C2.2": {"mde": 0.0422, "power": 0.8415, "n": 120},
         "llm-A": {"mde": 0.0588, "power": None, "n": 24}}
 UNABLE = "This could not be checked with the interquartile mean: with 8 pairs, that test could not have rejected, whatever the differences were. "
+
+
+@pytest.fixture(autouse=True)
+def the_size_of_the_constructed_design(monkeypatch):
+    """7.1's design has 12 test worlds and 10 seeds. The constructed campaigns have two and four."""
+    monkeypatch.setattr(A, "TEST_WORLDS", 2, raising=False)
+    monkeypatch.setattr(A, "TEST_SEEDS", 4, raising=False)
 
 
 def checked(lab, families):
@@ -44,28 +51,57 @@ def table(out, name):
         return list(csv.DictReader(f))
 
 
-def shifted(factors):
+def shifted(factors, short=()):
     """Block 4 for some shift families: (what puts it on the list, what plays it). factors: {family: its levels}. At the j-th level
-    every arm earns what it earns without shift, and the policies 5 j less."""
+    every arm earns what it earns without shift, and the policies 5 j less. short: (family, j), where no arm has the pair (W2, 0)."""
     name = {(w, f, j): f"{w}.{f}.up{j}" for f, levels in factors.items() for w in C.WORLDS for j in range(1, len(levels) + 1)}
     arms = [*((a, None) for a in ("naive", "oracle", "hindsight", "heuristic", "pto")), *(("ppo", k) for k in C.PPO)]
+    seeds = {x: C.SEEDS[1:] if x == (W2, *short) else C.SEEDS for x in name}
 
     def listed(lab):
         for (w, f, j), world in name.items():
             for arm, k in arms:
-                lab.line(4, arm, world, C.SEEDS, campaign="shift-v1", tseed=k, family="shift", base_world_id=w, shift_family=f,
+                lab.line(4, arm, world, seeds[w, f, j], campaign="shift-v1", tseed=k, family="shift", base_world_id=w, shift_family=f,
                          shift_level=factors[f][j - 1])
         lab.write_list(4)
         lab.cut(*(f"{f} up" for f in factors))
+        d = lab.decision("The levels of each family-direction and the number of shift seeds (8.2, 8.7).")
+        lab.config["counts"] = {"levels": [{f"{f} up": len(levels) for f, levels in factors.items()}, d], "shift_seeds": [len(C.SEEDS), d]}
 
     def play(lab):
-        for (_, _, j), world in name.items():
+        for (w, f, j), world in name.items():
             def lower(records, skus, j=j):
                 for r in records:
                     r["profit"] -= 5.0 * j
             for arm, k in arms:
-                lab.run(arm, world, campaign="shift-v1", declared="shift", family="shift", tseed=k, change=lower if arm == "ppo" else None)
+                lab.run(arm, world, seeds[w, f, j], campaign="shift-v1", declared="shift", family="shift", tseed=k, change=lower if arm == "ppo" else None)
     return listed, play
+
+
+def lacking(*arms):
+    """Section 7's campaign without the pair (W2, 0) on block 1's list for these arms."""
+    def short(arm, w):
+        return C.SEEDS[1:] if w == W2 and arm in arms else C.SEEDS
+
+    def listed(lab):
+        for w in C.WORLDS:
+            for arm in ("naive", "oracle", "hindsight", "heuristic", "pto"):
+                lab.line(1, arm, w, short(arm, w), campaign="tier1-v1")
+            for k in C.PPO:
+                lab.line(1, "ppo", w, short("ppo", w), campaign="tier1-v1", tseed=k)
+        C.lists(lab, arms=(), ppo=())
+    swap = {(arm, W2): lambda lab, arm=arm: lab.run(arm, W2, C.SEEDS[1:]) for arm in arms if arm != "ppo"}
+    return {"listed": listed, "swap": swap | {(k, W2): lambda lab, k=k: lab.run("ppo", W2, C.SEEDS[1:], tseed=k) for k in C.PPO if "ppo" in arms}}
+
+
+def runs_of(lab, arm="heuristic"):
+    return [e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and e["data"]["arm"] == arm]
+
+
+def counted(lab, families):
+    """The report's rows beside the protocol's counts: {(campaign, arm, regime): (listed, records, protocol, whether they differ)}."""
+    c = checked(lab, families)
+    return {(r["campaign"], r["arm"], r["regime"]): (r["listed"], r["records"], r["protocol"], r["differs"]) for r in R.report(c, A.expected(c))["rows"]}
 
 
 def test_the_base_campaign(tmp_path):
@@ -111,6 +147,9 @@ def test_s8s_worlds_are_not_in_p_test(tmp_path):
     res = A.results(c, ("H2",))
     assert [(res.studies[n].main.n, res.studies[n].main.estimate) for n in ("C2.1", "C2.2")] == [(8, pytest.approx(0.235)), (8, pytest.approx(0.335))]
     assert not any(r["run_id"] in res.used for k, r in c.records.items() if k[1] == S8)
+    rows = counted(lab, ("H2",))  # 12.10 (A6): the two pricing regimes are counted apart
+    assert rows["tier1-v1", "heuristic", "free"] == (8, 8, 120, True) and rows["tier1-v1", "heuristic", "constrained"] == (4, 4, 120, True)
+    assert rows["tier1-v1", "ppo", "free"] == (80, 80, 1200, True) and rows["tier1-v1", "ppo", "constrained"] == (40, 40, 1200, True)
 
 
 # --------------------------------------------------------------------------------------------- the normaliser, 5.4 and W4
@@ -170,9 +209,10 @@ def test_no_result_before_every_block_that_it_reads_is_closed(tmp_path):
 
 
 def test_a_model_without_a_single_pair(tmp_path):
-    keys = [(w, s) for w in C.WORLDS for s in C.SEEDS]
-    lab = C.base(tmp_path, swap={("llm-A", *k): None for k in keys}, excused={3: ",".join(f"llm-A/{w}/{s}/-:not-run" for w, s in keys)},
-                 later=lambda lab: lab.decline(3))
+    first, *others = [(w, s) for w in C.WORLDS for s in C.SEEDS]
+    swap = {("llm-A", *k): None for k in others} | {("llm-A", *first): lambda lab: lab.run("llm-A", W1, (0,), campaign="llm-v1", fails_in=0, how="budget")}
+    lab = C.base(tmp_path, swap=swap, later=lambda lab: lab.decline(3),
+                 excused={3: ",".join([f"llm-A/{W1}/0/-:budget-stop", *(f"llm-A/{w}/{s}/-:not-run" for w, s in others)])})
     res = results(lab)
     assert res.studies["C1 llm-A"].main.n == 0
     assert res.studies["C1 llm-A"].reruns == {}, "10.12: with nothing measured there is nothing to fill in"
@@ -210,9 +250,10 @@ def test_the_inputs_are_checked_and_a_constructed_result_is_marked(tmp_path):
     lab = C.base(tmp_path / "lab")
     c = checked(lab, ("H2",))
     res = A.results(c, ("H2",))
-    with pytest.raises(R.Refused, match="7.8's record for C2.1"):
-        A.write(res, c, sorted(res.used), tmp_path / "bare", constructed=True)
-    assert not (tmp_path / "bare").exists()
+    A.write(res, c, sorted(res.used), tmp_path / "bare", constructed=True)
+    row = table(tmp_path / "bare", "confirmatory")[1]  # 12.10 (A9): no run holds 7.8's figures, so the decision that records them is named
+    figures = ("detectable", "detectable_pairs", "equivalence_power", "detectable_recorded_in")
+    assert [row[x] for x in figures] == ["", "", "", lab.config["sensitivity"]["H2"]]
     res = A.results(c, ("H2",), SENS)
     with pytest.raises(R.Refused, match="not an input"):
         A.write(res, c, sorted(res.used)[1:], tmp_path, constructed=True)
@@ -230,6 +271,176 @@ def test_the_inputs_are_checked_and_a_constructed_result_is_marked(tmp_path):
     seeds = [r for r in table(out, "training_seeds") if r["comparison"] == "C2.1"]
     assert [(r["what"], r["100"], r["109"], r["above_zero"]) for r in seeds] == [("T_k", "0.190", "0.280", "10"), ("IQM of NS", "0.655", "0.745", "")]
     assert not any("score" in r["why"] for r in R.other_runs(c, res.used, res.used))
+
+
+# ---------------------------------------------------------------- where the code did less than the text (12.10): the results
+def test_the_rows_beside_the_protocols_counts(tmp_path):
+    """A7."""
+    lab = C.base(tmp_path / "base")
+    rows = counted(lab, ("H1",))
+    assert rows["llm-v1", "llm-A", "free"] == (8, 8, 8, False) and rows["tier1-v1", "heuristic", "free"] == (8, 8, 120, True)
+    lab.config["counts"] = {"levels": [{"s_D up": 3}, "D-0099"], "shift_seeds": [10, "D-0099"]}
+    with pytest.raises(R.Refused, match="D-0099"):
+        counted(lab, ("H1",))
+    listed, play = shifted({"s_D": [1.0]})
+    lab = C.base(tmp_path / "shift", listed=lambda lab: (C.lists(lab), listed(lab)), later=play, close=(1, 4))
+    lab.config["counts"]["levels"][0]["s_b down"] = 3  # cut (10.9), so its levels are not counted
+    assert counted(lab, ("H4",))["shift-v1", "heuristic", "free"] == (8, 8, 1 * 12 * 4 + 240, True)
+    del lab.config["counts"]
+    rows = counted(lab, ("H4",))
+    assert rows["shift-v1", "heuristic", "free"] == (8, 8, None, None) and rows["tier1-v1", "heuristic", "free"] == (8, 8, 120, True)
+
+
+@pytest.mark.parametrize("family", ["H2", "H1"])
+def test_what_7_8_has_no_figures_and_no_decision_for_is_refused_before_any_result(tmp_path, family):
+    """A9: later the refusal would tell the outcome."""
+    lab = C.base(tmp_path)
+    lab.config["sensitivity"][family] = "D-0099"
+    with pytest.raises(R.Refused, match="D-0099"):
+        results(lab, (family,))
+    del lab.config["sensitivity"][family]
+    with pytest.raises(R.Refused, match=f"7.8's figures for {family}"):
+        results(lab, (family,))
+
+
+def lost_to_its_own_errors(arm, world):
+    """The arm's four episodes there fail one after the other, each by an error of its own program (REPLAY 9.4)."""
+    def play(lab):
+        for at, s in enumerate(C.SEEDS):
+            run, episode = lab.run(arm, world, C.SEEDS[at:], fails_in=0, how="crash"), f"{world}/{s}/-"
+            if C.SEEDS[at + 1:]:
+                lab.retry(run, "REPLAY 9.4", f"all-but:{episode}", "programming-error", broke=episode)
+    return play
+
+
+NO_PLANNER = "the planner has no pair left, because its episodes were lost to a programming error (13.2 has no sentence for this)"
+OPENING = "Under equal, logged tuning budgets, "
+
+
+@pytest.mark.parametrize("heuristic, estimate, words, said", [
+    (None, 0.235, "", None),
+    ([215 - i for i in range(8)], -0.415, "the tuned heuristic is ahead; ",
+     f"{OPENING}the tuned heuristic closed more of {A.GAP} than these trained policies, {A.STORE} (0.415, 97.5% interval 0.390 to 0.440)."),
+    ([179, 162, 177, 164, 176, 163, 178, 161], 0.0, "the tuned heuristic is not distinguished; ",
+     f"{OPENING}these trained policies were not distinguished from the tuned heuristic, {A.STORE} (0.000, 97.5% interval -0.080 to 0.080).")])
+def test_a_comparison_of_h2_without_a_pair_left(tmp_path, heuristic, estimate, words, said):
+    """A10: the verdict gives the reasons, and the other comparison has its whole result."""
+    lab = C.base(tmp_path / "lab", profit=lambda arm, i, k=0: float(heuristic[i]) if heuristic and arm == "heuristic" else C.profit(arm, i, k),
+                 swap={("pto", w): lost_to_its_own_errors("pto", w) for w in C.WORLDS},
+                 excused={1: ",".join(f"pto/{w}/{s}/-:programming-error" for w in C.WORLDS for s in C.SEEDS)})
+    c = checked(lab, ("H2", "H1"))
+    res = A.results(c, ("H2", "H1"), SENS)
+    assert res.verdicts["H2"] == f"not supported: {words}{NO_PLANNER}" and res.title == {"tuning": False, "prompting": False}
+    assert res.studies["C2.1"].main.estimate == pytest.approx(estimate, abs=1e-12) and res.studies["C2.2"].main.n == 0
+    A.write(res, c, sorted(res.used), tmp_path, constructed=True)
+    rows = {r["comparison"]: r for r in table(tmp_path, "confirmatory")}
+    assert rows["C2.1"]["pairs"] == "8" and [rows["C2.2"][x] for x in ("pairs", "result", "mark")] == ["0", "no result", "no pair left"]
+    in_results, in_abstract = ([x["text"] for x in res.sentences if x["place"] == "H2" and x["where"] == where] for where in ("results", "abstract"))
+    if said is None:
+        assert in_abstract == [] and in_results == [UNABLE + "Its estimate was 0.235 against the tuned heuristic."]
+    else:
+        assert in_results[0] == in_abstract[0] == said
+    sensitivity = [x for x in in_results if "could not establish" in x]
+    assert len(sensitivity) == (estimate == 0) and all(x in in_abstract for x in sensitivity)
+
+
+def test_h2_without_a_pair_in_either_comparison(tmp_path):
+    lab = C.base(tmp_path, profit=lambda arm, i, k=0: 100.0 if arm == "oracle" else C.profit(arm, i, k))
+    res = results(lab, ("H2",))
+    why = "has no pair left, because the reference gap was not above zero on its pairs"
+    assert res.verdicts["H2"] == f"not supported: the tuned heuristic {why}; the planner {why} (13.2 has no sentence for this)" and res.sentences == []
+
+
+# -------------------------------------------------------------------------------- the planned pairs (12.10, reading 1)
+def test_the_number_of_planned_pairs_is_the_designs(tmp_path, monkeypatch):
+    base = C.base(tmp_path / "base")
+    with monkeypatch.context() as m:
+        m.setattr(A, "TEST_WORLDS", 12, raising=False)
+        m.setattr(A, "TEST_SEEDS", 10, raising=False)
+        with pytest.raises(R.Refused, match="C2.1 has 8 planned pairs on its list, and the design has 120"):
+            results(base, ("H2",))
+    anchors, judged = ("naive", "oracle", "hindsight"), ("heuristic", "pto", "ppo")
+    with pytest.raises(R.Refused, match="C2.1 has 7 planned pairs on its list, and the design has 8"):
+        results(C.base(tmp_path / "no arm", **lacking(*anchors, *judged)), ("H2",))
+    with pytest.raises(R.Refused, match="stop 12"):
+        results(C.base(tmp_path / "the anchors alone", **lacking(*judged)), ("H2",))
+    s = results(C.base(tmp_path / "all but one arm", **lacking("heuristic")), ("H2",)).studies["C2.1"]
+    assert (len(s.data.pairs), s.main.n) == (8, 7) and s.left_out == [{"pair": (W2, 0), "level": 0, "reason": "no episode of heuristic"}]
+    for p_llm, words in ((7, "C1 llm-A has 8 planned pairs on its list, and the design has 7"), (None, "p_llm")):
+        base.config["p_llm"] = p_llm
+        with pytest.raises(R.Refused, match=words):
+            results(base, ("H1",))
+
+
+def test_the_levels_of_a_curve_and_their_pairs_are_the_designs(tmp_path):
+    listed, play = shifted({"s_D": [1.0, 3.0]}, short=("s_D", 2))
+    lab = C.base(tmp_path / "short", listed=lambda lab: (C.lists(lab), listed(lab)), later=play, close=(1, 4))
+    with pytest.raises(R.Refused, match="s_D up at level 2 has 7 planned pairs on its list, and the design has 8"):
+        results(lab, ("H4",))
+    listed, play = shifted({"s_D": [1.0]})
+    lab = C.base(tmp_path / "levels", listed=lambda lab: (C.lists(lab), listed(lab)), later=play, close=(1, 4))
+    lab.config["counts"]["levels"][0]["s_D up"] = 2
+    with pytest.raises(R.Refused, match="s_D up has 1 levels on its list, and the design has 2"):
+        results(lab, ("H4",))
+    del lab.config["counts"]
+    with pytest.raises(R.Refused, match="counts"):
+        results(lab, ("H4",))
+
+
+# --------------------------------------------------------------- the outcomes under the first closing note (12.10, reading 5)
+def under_the_first_note(lab, out, families=("H2", "H1")):
+    """(the table of the result, the table beside it, the runs that it names), or None for a table that is not there."""
+    c = checked(lab, families)
+    res = A.results(c, families, SENS)
+    A.write(res, c, sorted(res.used), out, constructed=True)
+    return [table(out, name) if (out / "tables" / f"constructed_{name}.csv").exists() else None
+            for name in ("confirmatory", "first_closing_note", "first_closing_note_runs")]
+
+
+def test_the_outcomes_under_the_first_closing_note_stand_beside_the_result(tmp_path):
+    assert under_the_first_note(C.base(tmp_path / "one"), tmp_path / "1")[1:] == [None, None], "one closing note, so nothing stands beside"
+
+    lost = f"llm-A/{W1}/0/-"
+    lab = C.base(tmp_path / "cause", close=(1,), swap={("llm-A", W1, 0): lambda lab: lab.run("llm-A", W1, (0,), campaign="llm-v1", fails_in=0)})
+    d = lab.decision("The retry is left out (10.4).")
+    lab.config["decisions"].append({"id": d, "stop": "10.4", "runs": [], "episode": lost, "outcome": "the episode is missing", "known": False})
+    lab.close(3, f"{lost}:programming-error+{d}")
+    lab.close(3, f"{lost}:machine-lost+{d}", after=lab.decision("The cause in the first note was wrong. No score of the block had been read."))
+    now, then, _ = ({r["comparison"]: r for r in rows or ()} for rows in under_the_first_note(lab, tmp_path / "2"))
+    assert now["C1 llm-A"]["p_behind_own_errors"] == "" and then["C1 llm-A"]["p_behind_own_errors"] == "llm-A: 1.00000"
+    assert now["C1 llm-A"]["pairs"] == then["C1 llm-A"]["pairs"] == "7"
+
+    def richer(records, skus):
+        for r in records:
+            r["profit"] += 10
+    lab = C.base(tmp_path / "stale")
+    old = runs_of(lab)
+    d = lab.decision("A fault in the simulator; both runs of the heuristic are stale (10.6).")
+    lab.config["stale"] = dict.fromkeys(old, d)
+    for w in C.WORLDS:
+        lab.run("heuristic", w, change=richer, freezes={"arm:heuristic": "tree-heuristic", "test-worlds": C.TREE, "sim": "tree-new"})
+    lab.close(1, after=d)
+    now, then, runs = under_the_first_note(lab, tmp_path / "3")
+    assert [r["difference"] for rows in (now, then) for r in rows if r["comparison"] == "C2.1"] == ["0.135", "0.235"]
+    assert {(r["run_id"], r["now"]) for r in runs} == {(name, f"stale by {d}") for name in old}
+
+
+def test_a_first_closing_note_under_which_nothing_was_computed(tmp_path):
+    lab = C.base(tmp_path / "wrong", excused={1: f"heuristic/{W1}/0/-:machine-lost"})
+    lab.close(1, after=lab.decision("The first note excused an episode that has its record."))
+    row, = under_the_first_note(lab, tmp_path / "1")[1]
+    assert row["comparison"] == "none" and "block 1 is not closed" in row["result"]
+
+    def second_look(lab):
+        for _ in range(2):
+            lab.run("llm-A", W1, (0,), campaign="llm-v1")
+    lab = C.base(tmp_path / "stop", swap={("llm-A", W1, 0): second_look})
+    d = lab.decision("The second look is not used.")
+    lab.config["decisions"].append({"id": d, "stop": 1, "runs": [runs_of(lab, "llm-A")[1]], "episode": f"llm-A/{W1}/0/-", "outcome": "the record is not used",
+                                    "known": False})
+    lab.close(3, after=d)
+    row, = under_the_first_note(lab, tmp_path / "2")[1]
+    assert row["comparison"] == "none" and "stop 1" in row["result"]
 
 
 # -------------------------------------------------------------------------------------------------- curves from records
@@ -320,6 +531,7 @@ def test_all_five_families(tmp_path):
     lab.config["models"] |= {arm: {"name": arm, "date": "2027-02-01", "config": C.CONFIG_SHA, "prompt": C.PROMPT_SHA}
                              for arm in ("llm-A-practice", "sft-small", "sft-base")}
     families = ("H5", "H4", "H1", "H3", "H2")
+    formula = [("0.05", "0.049"), ("0.10", "0.099"), ("0.15", "0.148"), ("0.20", "0.198"), ("0.30", "0.297")]
     c = checked(lab, families)
     res = A.results(c, families, SENS)
     assert c.open == [] and list(res.verdicts) == ["H2", "H1", "H3", "H4", "H5"]
@@ -364,6 +576,8 @@ def test_all_five_families(tmp_path):
     A.write(alone, c, sorted(alone.used), tmp_path / "h4", constructed=True)
     rows = table(tmp_path / "h4", "confirmatory")
     assert [(r["family"], r["comparison"]) for r in rows] == [("H4", "verdict"), ("H4", "C2.1"), ("H4", "C2.2")], "condition 1 is shown"
+    assert [(r["sigma_d"], r["detectable_difference"]) for r in table(tmp_path / "all", "detectable_h1")] == formula  # 12.10 (A9)
+    assert not (tmp_path / "h4" / "tables" / "constructed_detectable_h1.csv").exists()
 
     for name, value, family, words in (("h3", ["C3.2"], "H3", "on the lists of blocks 2 and 3 .*: missing C3.1 "),
                                        ("h3", ["C3.1", "C3.2", "C3.3"], "H3", "on the lists of blocks 2 and 3 .*: not there, or named twice, C3.3 "),
@@ -385,8 +599,11 @@ def test_the_program_in_its_three_modes(tmp_path, monkeypatch):
                     for r in records:
                         extra = 20.0 * ((5 * w + r["eval_seed"]) % 2)
                         r["profit"] = {"naive": 0.0, "oracle": 100.0, "ppo": 50.0 + extra}.get(arm, 50.0)
-                lab.run(arm, f"D{w}", tuple(range(1000, 1005)), campaign="dev-v1", declared="dev", family="dev", kind="dev", tseed=k, change=change)
-        lab.config["sensitivity_runs"] = [run("sensitivity", [e["data"]["run_id"] for e in lab.events if e["type"] == "run_start"], "--families", "H2")]
+                for kind in ("official", "dev") if (w, arm) == (0, "heuristic") else ("official",):
+                    made[w, arm, k, kind] = lab.run(arm, f"D{w}", tuple(range(1000, 1005)), campaign="dev-v1", declared="dev", family="dev", kind=kind,
+                                                    tseed=k, change=change, path=f"worlds/open/dev/D{w}.json")["run_id"]
+        made["official"] = [name for (*_, kind), name in made.items() if kind == "official"]
+        lab.config["sensitivity_runs"] = [run("sensitivity", made["official"], "--families", "H2")]
 
     def run(mode, inputs, *more):
         """One run of kind analysis, as the harness starts and files it."""
@@ -404,7 +621,7 @@ def test_the_program_in_its_three_modes(tmp_path, monkeypatch):
             f.relative_to(out).as_posix(): {"sha": R.sha(f), "bytes": f.stat().st_size} for f in out.rglob("*") if f.is_file()}})
         return name
 
-    kit = []
+    kit, made = [], {}
     lab = C.base(tmp_path, before=lambda lab: (kit.append(lab), dev(lab)))
     name = lab.config["sensitivity_runs"][0]
     found = json.loads((lab.runs / name / "constructed_sensitivity.json").read_text())
@@ -424,3 +641,10 @@ def test_the_program_in_its_three_modes(tmp_path, monkeypatch):
     row = next(r for r in table(out, "confirmatory") if r["comparison"] == "C2.1")
     assert (row["difference"], row["interval"], row["detectable"], row["equivalence_power"]) == ("0.235", "0.210 to 0.260", "0.029", "0.998")
     assert json.loads((out / "constructed_result.json").read_text())["inputs"] == sorted([*used, name])
+
+    # 12.10 (A9): a record that rests on a run that is not official gives no figure (7.1, 13.2)
+    not_official, official = made[0, "heuristic", None, "dev"], made[0, "heuristic", None, "official"]
+    mixed = run("sensitivity", [not_official, *(x for x in made["official"] if x != official)], "--families", "H2")
+    lab.config["sensitivity_runs"] = [mixed]
+    with pytest.raises(R.Refused, match=f"{mixed}.*{not_official}"):
+        run("tests", [*used, mixed], "--families", "H2")

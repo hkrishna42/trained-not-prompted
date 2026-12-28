@@ -1,6 +1,7 @@
-"""Protocol 7.1's checks on constructed runs. Every expected answer is a row of section 7, 8 or 10.8 of
+"""Protocol 7.1's checks on constructed runs. Every expected answer is a row of section 7, 8, 10.8 or 12.10 of
 docs/review_responses/T3.7b-expected.md, written before the code that it tests."""
 import json
+import shutil
 import subprocess
 import sys
 
@@ -36,8 +37,19 @@ def llm(lab, **kw):
     return lab.run("llm-A", W1, (0,), campaign="llm-v1", **kw)
 
 
+def met_the_cap(lab):
+    """The last episode of block 3 met the cap and was played again."""
+    run = lab.run("llm-A", W2, (3,), campaign="llm-v1", fails_in=0, how="budget")
+    lab.retry(run, "REPLAY 10.5", cause="budget-stop", answer=lab.ask())
+    lab.run("llm-A", W2, (3,), campaign="llm-v1")
+
+
+def runs_of(lab, arm="heuristic"):
+    return [e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and e["data"]["arm"] == arm]
+
+
 def tries(checked, key):
-    return len(checked.attempts[key])
+    return len(checked.attempts.get(key, ()))
 
 
 def key(s, arm="heuristic", w=W1, k=None):
@@ -288,9 +300,7 @@ def test_after_a_budget_stop_hari_has_to_decline(tmp_path, cause, fault):
         if cause == "budget-stop":
             llm(lab, fails_in=0, how="budget")
         else:  # another episode of the block met the cap and was played again, and this one was never started
-            run = lab.run("llm-A", W2, (3,), campaign="llm-v1", fails_in=0, how="budget")
-            lab.retry(run, "REPLAY 10.5", cause="budget-stop", answer=lab.ask())
-            lab.run("llm-A", W2, (3,), campaign="llm-v1")
+            met_the_cap(lab)
         if fault not in ("nobody", "early", "late"):
             lab.decline(3, **more)
     lab = C.base(tmp_path, swap={LLM: None} | ({("llm-A", W2, 3): None} if cause == "not-run" else {}), later=later, close=(1,))
@@ -332,9 +342,10 @@ def test_commands_and_files_that_are_not_the_recorded_ones(tmp_path):
 
 
 def test_an_official_run_that_sets_a_harness_variable(tmp_path):
-    cmd = ["env", "HARNESS_SEED=1", *C.Lab.command("heuristic", ["configs/dev/S3-100-1.json"], C.SEEDS, "other")]
-    lab = C.base(tmp_path, later=lambda lab: lab.run("heuristic", "S3-100-1", campaign="other", declared="dev", family="dev", cmd=cmd))
-    assert stops(check(lab)) == {9}
+    """On a test or shift world alone: 7.1's stops do not apply to the other official runs (X8)."""
+    cmd = ["env", "HARNESS_SEED=1", *C.Lab.command("heuristic", [C.path_of(W1)], C.SEEDS, "tier1-v1")]
+    c = check(C.base(tmp_path, swap={FIRST: lambda lab: lab.run("heuristic", cmd=cmd)}))
+    assert stops(c) == {9} and any("HARNESS_" in s["what"] for s in c.open)
 
 
 def test_the_arms_freeze(tmp_path):
@@ -346,11 +357,15 @@ def test_the_arms_freeze(tmp_path):
 
 
 def test_an_attempt_at_an_episode_of_a_closed_block(tmp_path):
-    lab = C.base(tmp_path / "a", swap={("llm-A", W1, 1): None}, excused={3: f"{ep(1, 'llm-A')}:not-run"}, later=lambda lab: lab.decline(3))
+    lab = C.base(tmp_path / "a", swap={("llm-A", W1, 1): None, ("llm-A", W2, 3): None}, excused={3: f"{ep(1, 'llm-A')}:not-run"},
+                 later=lambda lab: (met_the_cap(lab), lab.decline(3)))
     assert stops(check(lab)) == set() and check(lab).closed[3] is None
     lab.run("llm-A", W1, (1,), campaign="llm-v1")
     c = check(lab)
     assert stops(c) == {11} and cases(c, 11) == {ep(1, "llm-A")}
+
+
+REPAIRED = {"arm:heuristic": "tree-heuristic", "test-worlds": C.TREE, "sim": "tree-new"}  # 10.6: a new freeze of the simulator
 
 
 def test_a_rerun_after_a_simulator_bug(tmp_path):
@@ -360,7 +375,7 @@ def test_a_rerun_after_a_simulator_bug(tmp_path):
     lab.run("heuristic")
     c = check(lab)
     assert stops(c) == set() and c.closed[1] and c.records[key(0)]["run_id"] != old and [r.id for r in c.stale] == [old]
-    lab.close(1)
+    lab.close(1, after=lab.config["stale"][old])
     assert check(lab).closed[1] is None
     lab.config["stale"]["R-20270301-000000-ffffff"] = lab.config["stale"][old]
     with pytest.raises(R.Refused, match="R-20270301-000000-ffffff"):
@@ -368,7 +383,7 @@ def test_a_rerun_after_a_simulator_bug(tmp_path):
 
     lab = C.base(tmp_path / "b", close=(3,))
     old = next(e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and e["data"]["arm"] == "heuristic")
-    lab.run("heuristic")
+    lab.run("heuristic", freezes=REPAIRED)
     lab.config["stale"][old] = lab.decision("The same, but filed after the new run.")
     lab.close(1)
     assert 1 in stops(check(lab)), "a decision that came later does not count the attempts afresh"
@@ -527,7 +542,7 @@ def test_a_block_that_is_not_closed(tmp_path, fault):
         lab.close(1, {"excuse": "none", "other": f"{ep(1)}:other", "cause": f"{ep(1)}:machine-lost"}.get(fault, right),
                   actor="lead" if fault == "agent" else "integrity-auditor", listed="0" * 64 if fault == "hash" else None)
         assert check(lab).closed[1]
-    lab.close(1, right)
+    lab.close(1, right, after=None if fault == "none" else lab.decision("What the first closing note had wrong. No score had been read."))
     assert check(lab).closed[1] is None
 
 
@@ -535,9 +550,7 @@ def test_a_retry_that_the_budget_prevented_needs_a_decision(tmp_path):
     """10.12: Hari's note covers what was never played or met the cap. The retry of a failed attempt is left out by a decision alone (10.4)."""
     def later(lab):
         llm(lab, fails_in=0, how="outage")
-        run = lab.run("llm-A", W2, (3,), campaign="llm-v1", fails_in=0, how="budget")
-        lab.retry(run, "REPLAY 10.5", cause="budget-stop", answer=lab.ask())
-        lab.run("llm-A", W2, (3,), campaign="llm-v1")
+        met_the_cap(lab)
         lab.decline(3)
     lab = C.base(tmp_path, swap={LLM: None, ("llm-A", W2, 3): None}, later=later, close=(1,))
     lab.close(3, f"{ep(0, 'llm-A')}:provider-outage")
@@ -546,7 +559,7 @@ def test_a_retry_that_the_budget_prevented_needs_a_decision(tmp_path):
     d = lab.decision("The retry is left out: the budget had run out (10.4). No score was on file.")
     lab.config["decisions"].append({"id": d, "stop": "10.4", "runs": [], "episode": ep(0, "llm-A"),
                                     "outcome": "the episode is missing", "known": False})
-    lab.close(3, f"{ep(0, 'llm-A')}:provider-outage+{d}")
+    lab.close(3, f"{ep(0, 'llm-A')}:provider-outage+{d}", after=d)
     c = check(lab)
     assert stops(c) == set() and c.closed[3] is None and c.missing == {key(0, "llm-A"): ("provider-outage", d)}
 
@@ -821,11 +834,216 @@ def test_one_world_id_with_two_regimes_is_refused(tmp_path, where):
 
 
 def test_the_counts_that_the_protocol_expects():
-    n = R.expected_counts(levels=30, shift_seeds=10, p_llm=24)
-    assert n["tier1-v1", "naive"] == n["tier1-v1", "pac-A"] == 240 and n["tier1-v1", "oracle-list"] == 120
-    assert n["tier1-v1", "ppo"] == 2400 and n["llm-v1", "llm-A"] == 24 and n["shift-v1", "llm-A"] == 24
-    assert n["shift-v1", "heuristic"] == 30 * 12 * 10 + 4 * 12 * 5 == 3840 and n["shift-v1", "ppo"] == 38400
-    assert n["shift-v1", "ppo-ref"] == 9 * 12 * 10 * 3
+    """12.10 (A6, A7): by pricing regime, and the levels by family-direction."""
+    levels = {"s_b down": 3, "s_b up": 3, "s_D down": 3, "s_D up": 3, "d_L up": 6, "f_S down": 3, "f_S up": 3, "s_c down": 3, "s_c up": 3}
+    n = R.expected_counts(levels, 10, 24)
+    for arm, each in (("naive", 120), ("heuristic", 120), ("pac-A", 120), ("ppo", 1200)):
+        assert n["tier1-v1", arm, "free"] == n["tier1-v1", arm, "constrained"] == each
+    assert n["tier1-v1", "oracle-list", "free"] == 120 and ("tier1-v1", "oracle-list", "constrained") not in n
+    assert n["llm-v1", "llm-A", "free"] == n["shift-v1", "llm-A", "free"] == 24
+    assert n["shift-v1", "heuristic", "free"] == 30 * 12 * 10 + 4 * 12 * 5 == 3840 and n["shift-v1", "ppo", "free"] == 38400
+    assert n["shift-v1", "ppo-ref", "free"] == 9 * 12 * 10 * 3 == 3240
+    cut = R.expected_counts({x: j for x, j in levels.items() if x != "s_b down"}, 10, 24)
+    assert (cut["shift-v1", "heuristic", "free"], cut["shift-v1", "ppo-ref", "free"]) == (3480, 2880)
+    assert {campaign for campaign, _, _ in R.expected_counts()} == {"tier1-v1"}, "without the two decisions only 7.1's own counts are known"
+
+
+# ------------------------------------------------------------------------ where the code did less than the text (12.10)
+@pytest.mark.parametrize("left_out", [False, True])
+@pytest.mark.parametrize("declined", [False, True])
+def test_a_failed_episode_whose_retry_met_the_cap_needs_hari_and_the_decision(tmp_path, declined, left_out):
+    """A4: 10.3 asks for Hari's note after a budget stop, and 10.5 for 10.4's decision where the episode had already failed once."""
+    def play(lab):
+        lab.retry(llm(lab, fails_in=0, how="outage"), cause="provider-outage")
+        llm(lab, fails_in=0, how="budget")
+        if declined:
+            lab.decline(3)
+    lab, d = C.base(tmp_path, swap={LLM: play}, close=(1,)), None
+    if left_out:
+        d = lab.decision("The retry is left out (10.4).")
+        lab.config["decisions"].append({"id": d, "stop": "10.4", "runs": [], "episode": ep(0, "llm-A"), "outcome": "the episode is missing", "known": False})
+    lab.close(3, f"{ep(0, 'llm-A')}:budget-stop{f'+{d}' if d else ''}")
+    c = check(lab)
+    if declined and left_out:
+        assert stops(c) == set() and c.closed[3] is None and c.missing == {key(0, "llm-A"): ("budget-stop", d)}
+    else:
+        assert stops(c) == {4} and cases(c, 4) == {ep(0, "llm-A")}
+
+
+@pytest.mark.parametrize("again, expected", [(False, {4, 9}), (True, {1, 4, 9})])
+def test_a_run_that_ended_ok_and_whose_folder_is_missing(tmp_path, again, expected):
+    """A5: it counts as an attempt at every episode in its command (7.1), so a second run without a note is not the first."""
+    def play(lab):
+        shutil.rmtree(lab.runs / lab.run("heuristic")["run_id"])
+        if again:
+            lab.run("heuristic")
+    c = check(C.base(tmp_path, swap={FIRST: play}))
+    assert [tries(c, key(s)) for s in range(4)] == [1 + again] * 4 and not any(key(s) in c.records for s in range(4))
+    assert stops(c) == expected and cases(c, 1) == ({ep(s) for s in range(4)} if again else set())
+
+
+def test_what_playing_says_is_a_cross_check(tmp_path):
+    """A8: result.json names the episode that the run was playing. A difference is listed and stops nothing."""
+    def lost(says):
+        def play(lab):
+            lab.retry(llm(lab, fails_in=0, how="outage", says=says), cause="provider-outage")
+            llm(lab)
+        return play
+    file = C.path_of(W1)
+    for name, play, expected in (
+            ("same", lost(None), []), ("other", lost(lambda answer: answer["playing"].update(seed=3)), [(f"{file}/3", f"{file}/0")]),
+            ("ok", lambda lab: llm(lab, says=lambda answer: answer.update(playing={"world": file, "seed": 0})), [(f"{file}/0", None)]),
+            ("without", lambda lab: llm(lab, says=lambda answer: answer.pop("playing")), [])):
+        c = check(C.base(tmp_path / name, swap={LLM: play}))
+        assert stops(c) == set(), name
+        assert [(x["playing"], x["first_without_a_record"]) for x in R.report(c)["playing_differs"]] == expected, name
+
+
+def test_attempts_are_counted_afresh_by_arm(tmp_path):
+    """A11, for an arm whose runs are all stale."""
+    every = {ep(s, w=w) for w in C.WORLDS for s in C.SEEDS}
+    lab = C.base(tmp_path / "after")
+    old = runs_of(lab)
+    d = lab.decision("A fault in the simulator; both runs are stale (10.6).")
+    lab.config["stale"] = dict.fromkeys(old, d)
+    for w in C.WORLDS:
+        lab.run("heuristic", w, freezes=REPAIRED)
+    lab.close(1, after=d)
+    c = check(lab)
+    assert stops(c) == set() and c.closed[1] is None and {R.show(k) for k, r in c.records.items() if k[0] == "heuristic" and r["run_id"] not in old} == every
+
+    lab = C.base(tmp_path / "before", close=(3,))
+    old = runs_of(lab)
+    lab.run("heuristic", freezes=REPAIRED)
+    d = lab.decision("The same, filed after the first new run.")
+    lab.config["stale"] = dict.fromkeys(old, d)
+    lab.run("heuristic", W2, freezes=REPAIRED)
+    lab.close(1)
+    assert cases(check(lab), 1) == every, "one new run came before the decision, so nothing of this arm is counted afresh"
+
+
+def test_an_old_run_is_named_as_stale_or_as_standing(tmp_path):
+    """A11: F lost an episode, G played F's episodes again, both in the old simulator, and only G is called stale."""
+    lab = C.base(tmp_path / "unnamed", swap={FIRST: again(2)})
+    f, g, _ = runs_of(lab)
+    d = lab.decision("The second run is stale (10.6). Nothing is said of the first.")
+    lab.config["stale"] = {g: d}
+    with pytest.raises(R.Refused, match=f"{f}.*{d}"):
+        check(lab)
+    for cited in (False, True):
+        lab = C.base(tmp_path / f"standing, {cited}", swap={FIRST: again(2, note=False)}, close=(3,))
+        f, g, _ = runs_of(lab)
+        d = lab.decision("The second run is stale (10.6), and the first stands.")
+        lab.config |= {"stale": {g: d}, "standing": {f: d}}
+        if cited:
+            lab.retry({"run_id": f, "arm": "heuristic"})
+        lab.run("heuristic", freezes=REPAIRED)
+        lab.close(1)
+        c = check(lab)
+        assert tries(c, key(0)) == 2 and stops(c) == (set() if cited else {1, 4}) and cases(c, 1) == (set() if cited else {ep(0), ep(1), ep(2)})
+    unknown = "R-20270301-000000-ffffff"
+    for stale, standing, named in (({f: d}, {f: d}, f), ({}, {unknown: d}, unknown), ({unknown: d}, {}, unknown), ({}, {f: "D-0099"}, "D-0099"),
+                                   ({f: "D-0099"}, {}, "D-0099")):
+        lab.config |= {"stale": stale, "standing": standing}
+        with pytest.raises(R.Refused, match=named):
+            check(lab)
+
+
+# ------------------------------------------------------------------------------------------ readings that are now the text
+def test_an_attempt_that_stop_1_refuses_is_not_one_of_the_two_failures(tmp_path):
+    """Reading 2."""
+    lab = C.base(tmp_path, swap={LLM: lambda lab: [llm(lab, fails_in=0, how="outage") for _ in range(2)]})
+    assert stops(check(lab)) == {1, 4}
+    d = lab.decision("What becomes of the second attempt.")
+    for outcome, expected in (("the record is not used", {4}), ("the episode is missing", set())):
+        lab.config["decisions"] = [{"id": d, "stop": 1, "runs": [runs_of(lab, "llm-A")[1]], "episode": ep(0, "llm-A"), "outcome": outcome, "known": False}]
+        assert stops(check(lab)) == expected
+
+
+def test_a_pair_on_the_list_for_no_training_seed_at_all(tmp_path):
+    """Reading 3: stop 12 asks about every pair of the list, whichever arm plays it."""
+    def without(lab):
+        for w in C.WORLDS:
+            for k in C.PPO:
+                lab.line(1, "ppo", w, C.SEEDS[1:] if w == W2 else C.SEEDS, campaign="tier1-v1", tseed=k)
+        C.lists(lab, ppo=())
+    c = check(C.base(tmp_path, listed=without, swap={(k, W2): lambda lab, k=k: lab.run("ppo", W2, C.SEEDS[1:], tseed=k) for k in C.PPO}))
+    assert stops(c) == {12} and cases(c, 12) == {f"ppo/{W2}/0/-"}
+
+
+def test_broke_is_an_episode_at_which_the_cited_run_failed(tmp_path):
+    """Reading 4: the run failed in episode 1, and the note says 0, which it had finished."""
+    def play(lab):
+        lab.retry(lab.run("heuristic", fails_in=1, how="crash"), "REPLAY 9.4", f"all-but:{W1}/0/-", "programming-error", broke=f"{W1}/0/-")
+        lab.run("heuristic", seeds=(1, 2, 3))
+    c = check(C.base(tmp_path, swap={FIRST: play}))
+    assert cases(c, 1) == {ep(1)}
+
+
+@pytest.mark.parametrize("fault", [None, "without", "unknown", "later"])
+def test_a_later_closing_note_names_the_decision_that_it_follows(tmp_path, fault):
+    """Reading 5: `| after=D-nnnn`, filed before that note."""
+    lab = C.base(tmp_path)
+    assert check(lab).closed == {1: None, 3: None}
+    after = {"without": None, "unknown": "D-0099", "later": f"D-{sum(e['type'] == 'decision' for e in lab.events) + 1:04d}"}.get(fault, "")
+    lab.close(1, after=lab.decision("The first note's words are corrected.") if fault is None else after)
+    if fault == "later":
+        assert lab.decision("Filed after the note that names it.") == after
+    c = check(lab)
+    assert bool(c.closed[1]) == bool(fault) and c.closed[3] is None and stops(c) == set()
+
+
+def test_an_episode_that_was_never_played_needs_a_run_that_the_guard_stopped(tmp_path):
+    """Reading 6: Hari's note excuses it only after a budget stop, or where the runner's record shows that the guard refused a start."""
+    never = ",".join(f"{ep(s, 'pto', w)}:not-run" for w in C.WORLDS for s in C.SEEDS)
+    c = check(C.base(tmp_path / "a", swap={("pto", w): None for w in C.WORLDS}, later=lambda lab: lab.decline(1), excused={1: never}))
+    assert stops(c) == {4} and len(cases(c, 4)) == 8
+    keys = [(w, s) for w in C.WORLDS for s in C.SEEDS]
+    causes = ",".join(f"{ep(s, 'llm-A', w)}:{'not-run' if i else 'budget-stop'}" for i, (w, s) in enumerate(keys))
+    c = check(C.base(tmp_path / "b", swap={("llm-A", *k): None for k in keys} | {LLM: lambda lab: llm(lab, fails_in=0, how="budget")},
+                     later=lambda lab: lab.decline(3), excused={3: causes}))
+    assert stops(c) == set() and c.closed[3] is None and len(c.missing) == 8
+
+
+# -------------------------------------------------------------------- official runs outside the test and shift worlds (X8)
+DEV = {"campaign": "dev-v1", "declared": "dev", "family": "dev", "path": "worlds/open/dev/S3-100-1.json"}
+
+
+def not_inputs(checked):
+    used = {r["run_id"] for r in checked.records.values()}
+    return [r["why"] for r in R.other_runs(checked, used, used) if r["campaign"] == "dev-v1"]
+
+
+def test_an_official_run_on_a_dev_world_belongs_to_no_block(tmp_path):
+    """Neither 7.1's key nor its stops apply to it. A second look is reported and never used."""
+    def twice(lab):
+        lab.run("heuristic", "S3-100-1", freezes={}, **DEV)
+        cmd = ["env", "HARNESS_SEED=1", *C.Lab.command("heuristic", [DEV["path"]], C.SEEDS, "dev-v1")]
+        lab.run("heuristic", "S3-100-1", freezes={}, cmd=cmd, **DEV)
+    c = check(C.base(tmp_path / "twice", later=twice))
+    assert stops(c) == set() and {s["stop"] for s in c.listed} == {4} and c.extra == [] and c.closed == {1: None, 3: None}
+    first, second = not_inputs(c)
+    assert "belongs to no block" in first and "second look" not in first and "HARNESS_" not in first
+    assert "belongs to no block" in second and "a second look at 4 of its episodes" in second and "HARNESS_" in second
+
+    c = check(C.base(tmp_path / "two versions", later=lambda lab: [lab.run("heuristic", "S3-100-1", freezes={"arm:heuristic": tree}, **DEV)
+                                                                   for tree in ("tree-heuristic", "tree-repaired")]))
+    assert stops(c) == set() and len(not_inputs(c)) == 2 and not any("second look" in why for why in not_inputs(c))
+    c = check(C.base(tmp_path / "sealed", later=lambda lab: lab.run("heuristic", "S3-100-1", **DEV | {"family": "test"})))
+    assert stops(c) == {9, "family"}, "declared dev, and what it loaded is a test world"
+
+
+def test_the_runs_that_7_8s_records_are_made_from(tmp_path):
+    """A9: official, tuning or dev runs that ended ok, and no second look among the official ones."""
+    lab = C.Lab(tmp_path)
+    official, tune, dev, second = (lab.run("heuristic", "S3-100-1", kind=kind, **DEV)["run_id"] for kind in ("official", "tune", "dev", "official"))
+    lost = lab.run("heuristic", "S3-100-1", fails_in=2, **DEV)["run_id"]
+    lab.save()
+    for run in (official, tune, dev):
+        assert [r["eval_seed"] for r in R.dev_records(lab.ledger, lab.runs, [run], constructed=True)] == [0, 1, 2, 3]
+    for run, why in ((second, "second look"), (lost, "ended ok")):
+        with pytest.raises(R.Refused, match=f"{run}.*{why}"):
+            R.dev_records(lab.ledger, lab.runs, [run], constructed=True)
 
 
 # ------------------------------------------------------------------------------------ constructed files are no evidence
