@@ -215,6 +215,10 @@ class Lab:
         form = " | ".join([kind, *(f"{k}={v}" for k, v in parts.items())])
         return self.event("note", actor, text=f"{form}\nIn words: the run broke off, and files=lost was looked at.", task="T3.5b")
 
+    def asks_hari(self):
+        """The question whose answer a REPLAY 10.5 note names, Q-001 (10.5)."""
+        self.event("question", "lead", id="Q-001", text="May the cap be raised?", blocking="T3.5b")
+
     def hashes(self, n, *names):
         """What a note's `files` says of these files of run n: by default of its episodes.jsonl and of seed 0's days "where it has them" (10.4)."""
         names = names or [str(f.relative_to(self.folder(n))) for f in (self.folder(n) / "episodes.jsonl", self.days_file(n)) if f.exists()]

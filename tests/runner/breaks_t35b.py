@@ -11,7 +11,8 @@ whose name holds one of them. Two at a time. Writes result.json into $HARNESS_RU
 BREAKS are for tests that were green before T3.5b's code existed. TO_COME are for that code: what it then does wrong and which tests
 must say so. Its author writes the replacements into docs/review_responses/T3.5b-breaks.md, each under its break's name, and there too the
 new text of any break of BREAKS that the code moves; test-engineer puts them here. A break that still has None waits, and the program ends
-with 1 as long as one waits or survives."""
+with 1 as long as one waits or survives. The replacements for what the builder decided himself (D-0459 to D-0461) and for event 4248 are
+test-engineer's own."""
 import json
 import os
 import shutil
@@ -89,10 +90,13 @@ BREAKS = [
 ]
 RETRY = [f"{DAYS}a_retry_plays_the_days_on_file_and_then_the_arms_answers[{ends}]" for ends in ("the arm's process", "the whole group", "the whole group, closed by hand")]
 THIRD, REFUSED, NOTE = (f"{DAYS}{x}" for x in ("a_third_run_plays_from_the_right_file", "a_file_that_is_not_what_the_first_attempt_left_is_refused",
-                                               "a_note_that_does_not_count_brings_nothing_from_file"))
+                                               "a_broken_episode_is_not_played_again_without_a_note_that_counts"))
+NO_NOTE, LATE = f"{DAYS}a_run_that_takes_up_no_broken_episode_needs_no_note", f"{DAYS}a_note_filed_after_the_run_began_does_not_count"
+SEALED = f"{DAYS}on_test_worlds_the_runs_of_every_campaign_are_earlier_attempts"
 ASIDE, NEW = f"{DAYS}the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day", f"{CALLS}the_calls_are_new_from_the_day_that_10_4_names"
 SEED = f"{DAYS}a_note_serves_the_training_seed_that_it_names_and_no_other"
 MISMATCH = f"{CALLS}after_a_served_model_mismatch_the_calls_are_new_from_its_day"
+BUDGET = [f"{CALLS}an_episode_that_a_budget_stop_broke_off_keeps_its_days[{who}]" for who in ("Hari", "the lead, on an event that Hari signed")]
 GONE, HALF = f"{CALLS}an_episode_whose_answers_are_gone_is_not_asked_anew", "a call that ended between its two tries, after a transport fallback"
 WHOLE = [f"{CALLS}an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[{x}]" for x in (
     "the first replay", "ended before it had copied the log", "ended after it had copied the log")]
@@ -150,7 +154,7 @@ TO_COME = [
     ("a note counts whatever episodes it plays", None, [f"{NOTE}[for_other_episodes]"]),
     ("a note serves every later run", None, [f"{NOTE}[that_served_a_run_before]"]),
     ("a note counts whichever earlier run it cites", None, [f"{NOTE}[on_a_run_before_the_last]"]),
-    ("a note counts whether the cited run failed or ended ok", None, [f"{NOTE}[on_a_run_that_ended_ok]"]),
+    ("a note counts whether the cited run failed or ended ok", None, [f"{NO_NOTE}[before_a_run_that_ended_ok]"]),
     ("a cited run whose end has no exit code is taken for one that has not failed", None, RETRY[2:]),
     ("a note counts though the cited run ended after it", None, [f"{NOTE}[filed_before_that_run_had_ended]"]),
     ("a note counts whatever training seed it is about", None, [SEED]),
@@ -161,8 +165,40 @@ TO_COME = [
     ("a training run counts as an attempt at the pairs of its curve", None, [f"{DAYS}only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"]),
     ("a dev run counts as an attempt", None, [f"{DAYS}only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"]),
     ("all lines of a note are read and not the first alone", None, [*RETRY, f"{THIRD}[its_folder_is_gone]"]),
-    ("a note counts that was filed after the run began", None, [f"{DAYS}a_note_filed_after_the_run_began_brings_nothing_from_file"]),
+    ("a note counts that was filed after the run began", None, [LATE]),
     ("--anew is taken and changes nothing", None, [f"{DAYS}with_the_argument_of_10_8_nothing_comes_from_file"]),
+    # ---- what stops a run before it plays (D-0459 to D-0461, event 4248), and what does not
+    ("a line of the ledger that cannot be read is passed over", [(RUNNER, ('        if lost := [e["_corrupt"] for e in events if "_corrupt" in e]:\n'
+      '            raise Refused(f"line {lost[0]} of the ledger cannot be read, so it does not say what was played before")\n'),
+      '        events = [e for e in events if "_corrupt" not in e]\n')], [f"{DAYS}a_line_of_the_ledger_that_cannot_be_read_stops_the_run"]),
+    ("a broken episode is played from day 0 if no note counts", [(RUNNER, "        if broken and not self.note:  ", "        if broken and False:  ")], [
+        LATE, SEALED, *(f"{NOTE}[{x}]" for x in ("that_nobody_filed", "of_somebody_else", "for_another_arm", "for_other_episodes",
+        "that_served_a_run_before", "that_a_run_still_under_way_uses", "on_a_run_before_the_last", "filed_before_that_run_had_ended",
+        "on_a_second_failure_without_a_decision", "whose_decision_was_filed_after_it", "whose_question_somebody_else_answered",
+        "whose_question_hari_answered_after_it", "that_says_that_a_finished_episode_broke", "that_plays_what_a_programming_error_broke"))]),
+    ("a run that is still under way is no attempt", [(RUNNER, 'return run.ended is None or "episodes.jsonl" in run.files', 'return "episodes.jsonl" in run.files')],
+     [f"{NOTE}[that_a_run_still_under_way_uses]"]),
+    ("a run after one that ended ok is refused too", [(RUNNER, "(r := self.latest(e)) and r.exit != 0), None)", "(r := self.latest(e))), None)")],
+     [f"{NO_NOTE}[before_a_run_that_ended_ok]"]),
+    ("outside the test worlds too the runs of every campaign count", [(RUNNER, 'return d.get("campaign"), (d.get("freezes")', 'return (d.get("freezes")')],
+     [f"{NO_NOTE}[in_another_campaign]"]),
+    ("outside the test worlds the runs of every version of the arm count", [(RUNNER, 'return d.get("campaign"), (d.get("freezes") or {}).get(f"arm:{a.arm}") or d.get("config_sha")',
+      'return d.get("campaign")')], [f"{NO_NOTE}[by_another_version]"]),
+    ("on the test worlds only the runs of the same campaign count", [(RUNNER, '(sealed or work(r.start) == work(start["data"]))', 'work(r.start) == work(start["data"])')], [SEALED]),
+    ("a second failure needs no decision", [(RUNNER, 'if n.kind == "RETRY 10.4" and not n.field and any(', "if False and any(")],
+     [f"{NOTE}[on_a_second_failure_without_a_decision]"]),
+    ("a budget stop counts as a failure under 10.4", [(RUNNER, 'replays = [m.failed for m in self.notes if m.kind != "RETRY 10.4"]', "replays = []")],
+     [f"{THIRD}[the_first_was_a_budget_stop]"]),
+    ("a decision or an answer may come after the note", [(RUNNER, 'if e["seq"] < n.seq and e["data"].get("id") == n.names}', 'if e["data"].get("id") == n.names}')],
+     [f"{NOTE}[whose_decision_was_filed_after_it]", f"{NOTE}[whose_question_hari_answered_after_it]"]),
+    ("anybody may answer Hari's question", [(RUNNER, ' and (told["answer"]["actor"] == "hari" or "signed" in told["answer"]["data"])', "")],
+     [f"{NOTE}[whose_question_somebody_else_answered]"]),
+    ("an answer that the lead files on Hari's signed event is not his", [(RUNNER, ' or "signed" in told["answer"]["data"]', "")],
+     [f"{CALLS}an_episode_that_a_budget_stop_broke_off_keeps_its_days[the lead, on an event that Hari signed]"]),
+    ("a note may say of any episode that a programming error broke it", [(RUNNER, "n.names in n.but and n.names in self.failed_at(run)", "n.names in n.but")],
+     [f"{NOTE}[that_says_that_a_finished_episode_broke]"]),
+    ("what a programming error broke may be played again", [(RUNNER, "n.names in n.but and n.names in self.failed_at(run)", "n.names in self.failed_at(run)")],
+     [f"{NOTE}[that_plays_what_a_programming_error_broke]"]),
     # ---- a run that is set aside
     ("the episodes of a run that is set aside are played anew", None, [
         *(f"{ASIDE}[{x}]" for x in ("a trajectory", "one episode's answers", "one answer changed")), *WHOLE]),
@@ -175,7 +211,7 @@ TO_COME = [
     ("the last day on file is asked anew, though it has a reply", None, [f"{NEW}[a reply]", f"{NEW}[a second try that brought a reply]"]),
     ("they are new from the first day that is not on file, after transport fallbacks too", None, [
         f"{NEW}[a transport fallback]", f"{NEW}[a second try that timed out]", f"{NEW}[{HALF}]", f"{NEW}[the outage]",
-        f"{CALLS}an_episode_that_a_budget_stop_broke_off_keeps_its_days", f"{CALLS}a_run_lost_after_its_record_asks_only_its_last_fallbacks_anew"]),
+        *BUDGET, f"{CALLS}a_run_lost_after_its_record_asks_only_its_last_fallbacks_anew"]),
     ("they are new from the first transport fallback of the episode", None, [f"{NEW}[{x}]" for x in (
         "a reply after a transport fallback", "a refusal", "a reply that is prose", "a timeout after a transport fallback", HALF, "the outage")]),
     ("a call that has not ended hides the transport fallback before it", None, [f"{NEW}[{HALF}]"]),
@@ -186,7 +222,7 @@ TO_COME = [
     ("the reply of another model stands", None, [f"{MISMATCH}[on day 2]", f"{MISMATCH}[on day 0]"]),
     ("the transport fallback before a mismatch is asked anew", None, [f"{MISMATCH}[on day 2]"]),
     ("whether it was a mismatch is read from the note that serves the run", None, [f"{CALLS}a_mismatch_is_one_of_the_run_whose_log_is_played"]),
-    ("the first run's budget stop stops the second run", None, [f"{CALLS}an_episode_that_a_budget_stop_broke_off_keeps_its_days"]),
+    ("the first run's budget stop stops the second run", None, BUDGET),
     ("transport fallbacks from file do not count towards the outage", None, [f"{CALLS}transport_fallbacks_from_file_count_towards_the_outage"]),
     ("the prompt is not compared with the logged one", None, [f"{CALLS}the_runner_stops_at_a_prompt_that_is_not_the_logged_one"]),
     ("otherwise is a number for an arm that calls a model", None, [f"{NEW}[a reply]"]),

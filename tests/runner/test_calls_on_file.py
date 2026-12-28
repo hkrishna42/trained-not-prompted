@@ -196,14 +196,16 @@ def test_a_mismatch_is_one_of_the_run_whose_log_is_played(lab):
     assert run.result["calls_from_file"] == 1
 
 
-def test_an_episode_that_a_budget_stop_broke_off_keeps_its_days(lab):
+@pytest.mark.parametrize("filed_by, more", [("hari", {}), ("lead", {"signed": 1})], ids=["Hari", "the lead, on an event that Hari signed"])
+def test_an_episode_that_a_budget_stop_broke_off_keeps_its_days(lab, filed_by, more):
     """10.5: "one that was broken off keeps the days that were played (10.4)", and 10.4: "a budget stop included", the calls are new from the
     first of the last transport fallbacks. The first run's cap ends on day 2, after a reply and a fallback. The stop is the first run's:
-    the second one has a cap of its own and is not stopped."""
+    the second one has a cap of its own and is not stopped. Hari answers the question himself, or as T0.10's harness has it: the lead
+    files the answer with the number of the event that Hari signed, which that harness checks."""
     first = lab.plays(1, "of", cap="0.8")
     assert first.result["llm"]["budget_stop"] and len(first.calls) == 4, first.said
-    lab.event("question", "lead", id="Q-001", text="May the cap be raised?", blocking="T3.5b")
-    lab.event("answer", "hari", id="Q-001", text="Yes, to 1000.")
+    lab.asks_hari()
+    lab.event("answer", filed_by, id="Q-001", text="Yes, to 1000.", **more)
     lab.note(1, "REPLAY 10.5", arm="llm-A", cause="budget-stop", answer="Q-001")
     run = lab.plays(2)
     assert run.exit == 0, run.said

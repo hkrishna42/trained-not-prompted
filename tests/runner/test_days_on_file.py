@@ -1,6 +1,6 @@
 """The days that were played stand (T3.5b; protocol 10.4, 10.5, 10.8, 9.4 and 7.1 as the supplement to T2.9b leaves them), for the
-arms that call no model. test_calls_on_file.py has those that do. Written before the code: on the runner of 9520776 every test here
-is red, but for the last, which shows that dev and smoke runs stay as they are.
+arms that call no model. test_calls_on_file.py has those that do. Written before the code, apart from point 8 below: on the runner of
+9520776 every test here is red, but for the last, which shows that dev and smoke runs stay as they are.
 
 THE INTERFACE (D-0412). The text leaves these open, and a test needs one answer to each. No more is fixed than the tests ask. The words
 marked (a), (b) and (c) are the lead's rulings on what D-0412 left open (event 4216). Their reasons stand in
@@ -25,7 +25,8 @@ docs/review_responses/T3.5b-tests.md, which also says which test holds which poi
    names the run that is set aside within its first 400 characters, which are what the ledger keeps. A further run finds it
    through the run that its note cites. The runner does not ask whether the decision was reviewed and approved (event 4216).
 4. An earlier run is stale if C4 of ./h check has it so: a freeze that its arm uses has another tree now. Today's C4 counts every
-   freeze that the run recorded; T0.10's patch leaves out those of other arms and the freezes analysis, realism and fit.
+   freeze that the run recorded; T0.10's patch leaves out those of other arms and the freezes analysis, realism and fit. The builder
+   took the patch's form (D-0460), and the tests hold what both have.
 5. --anew: nothing comes from file, and no note serves the run (10.8).
 6. result.json of every official run has `note_seq`, the sequence number of the note that serves it, or null, and `from_file`, a list
    with one object for each episode that has days from file: world_id, eval_seed, first_attempt (the ID of the run whose file was
@@ -35,6 +36,12 @@ docs/review_responses/T3.5b-tests.md, which also says which test holds which poi
    episode record, which 10.4 and 10.8 compare field by field.
 7. The runner refuses a file by ending with another exit status than 0 before it starts an arm's process. Its message names the file,
    and it leaves no episodes.jsonl, so that the refused run is no attempt (7.1).
+8. The builder's decisions, which the text allows, with tests that came after his code. The runner refuses a run in the same way if the
+   latest earlier attempt at one of its episodes did not end ok, or has no end on record, and no note that counts serves the run
+   (D-0459). Its message has the ID of that earlier run. An earlier attempt that ended ok refuses nothing. On declared test and shift
+   worlds the runs of every campaign are earlier attempts, elsewhere those of the same campaign and version of the arm: the tree of
+   its freeze or, if a run records none, the hash of its configuration (D-0460). And if the harness cannot read a line of the
+   ledger, no official run that asks it for earlier runs plays; the message has "line <n>" (event 4248).
 
 Policy-as-code's part, its fallback days and the ends of its process, is T4.6's. Its tests belong beside these, in a file of their
 own on the same Lab: the note and the file of the days have the same form there, with a line for each fallback day."""
@@ -63,6 +70,11 @@ def of_seed(run, seed=0):
     """What result.json says of this seed's days from file: the run they are from and their number, or None."""
     got = [(x["first_attempt"], x["days"]) for x in run.result["from_file"] if (x["world_id"], x["eval_seed"]) == ("dev-on-file", seed)]
     return got[0] if got else None
+
+
+def refused(run, word):
+    """Whether the runner refused this run, as point 7 has it, with this word in its message."""
+    return run.exit and run.started == 0 and run.episodes is None and word in run.said
 
 
 # ------------------------------------------------------------------ the file
@@ -236,10 +248,19 @@ def cut_in_the_middle(lab):
     lab.second_note(2)
 
 
+def the_first_was_a_budget_stop(lab):
+    lab.earlier(1, "111")
+    lab.asks_hari()
+    lab.event("answer", "hari", id="Q-001", text="Yes.")
+    lab.note(1, "REPLAY 10.5", cause="budget-stop", answer="Q-001")
+    lab.earlier(2, "11122")
+    lab.note(2)
+
+
 #                                 the orders from file, and the run whose file they are from
 FROM = {five_of_two_runs: ("11122", 2), ended_before_it_had_a_file: ("111", 1), whose_sha256_is_in_the_first_note: ("111", 1),
         neither_has_a_file: ("", None), the_one_before_is_stale: ("", None), its_folder_is_gone: ("111", 1), no_file_is_left: ("", None),
-        lost_from_day_4: ("1112", 2), cut_in_the_middle: ("1112", 2)}
+        lost_from_day_4: ("1112", 2), cut_in_the_middle: ("1112", 2), the_first_was_a_budget_stop: ("11122", 2)}
 
 
 @pytest.mark.parametrize("before", FROM, ids=lambda x: x.__name__)
@@ -249,7 +270,8 @@ def test_a_third_run_plays_from_the_right_file(lab, before):
     "If the file is lost, the latest run before it, not stale, that still has one takes its place, … if none has, the retry is played
     from day 0." Where the harness recorded no end of a run, the file's sha256 is in "the note that cites the file's run", which need not be
     the note that serves the new one. A file can count as lost from some day on (7.1: `files=lost:<day>,…`; the later of two notes
-    counts). And a line cut off in the middle is no answer (event 3619)."""
+    counts). A line cut off in the middle is no answer (event 3619). And a budget stop is 10.5's, so the failure after it is the episode's
+    first "under 10.4", and its note names no decision (7.1)."""
     before(lab)
     orders, first = FROM[before]
     run = lab.run(3, "3" * T)
@@ -380,11 +402,14 @@ def test_a_file_that_is_not_what_the_first_attempt_left_is_refused(lab, before):
     episodes.jsonl, so it "played nothing and is no attempt" (7.1)."""
     before(lab)
     run = lab.run(2, "2" * T)
-    assert run.exit and run.started == 0 and run.episodes is None
-    assert lab.days_file(1).name in run.said
+    assert refused(run, lab.days_file(1).name), run.said
 
 
 # ------------------------------------------------------------------ which note counts
+def that_nobody_filed(lab):
+    pass
+
+
 def of_somebody_else(lab):
     lab.note(1, actor="lead")
 
@@ -402,15 +427,14 @@ def that_served_a_run_before(lab):
     lab.earlier(2, "11122")
 
 
+def that_a_run_still_under_way_uses(lab):
+    lab.note(1)
+    lab.earlier(2, "11122", code=None)
+
+
 def on_a_run_before_the_last(lab):
     that_served_a_run_before(lab)
     lab.second_note(1)
-
-
-def on_a_run_that_ended_ok(lab):
-    lab.note(1)
-    lab.earlier(2, "1" * T, finished=(0,), code=0)
-    lab.note(2)
 
 
 def filed_before_that_run_had_ended(lab):
@@ -420,17 +444,108 @@ def filed_before_that_run_had_ended(lab):
     lab.ends(2, 1)
 
 
-@pytest.mark.parametrize("before", [of_somebody_else, for_another_arm, for_other_episodes, that_served_a_run_before, on_a_run_before_the_last,
-                                    on_a_run_that_ended_ok, filed_before_that_run_had_ended], ids=lambda x: x.__name__)
-def test_a_note_that_does_not_count_brings_nothing_from_file(lab, before):
-    """7.1: "A note counts only if all of these hold. A run whose note does not count has no note": it was filed by run-operator; "The harness
-    records the cited run as failed, with its end before the note"; and the cited run "is the latest earlier run of that arm, not stale,
-    that holds the episode in its command". It names the arm and exactly the run's episodes, and "One note serves one run", the first
-    later one. The runner may refuse such a run or play it from day 0 (7.1's stop 1 finds it), but it plays nothing from file."""
+def on_a_second_failure_without_a_decision(lab):
+    that_served_a_run_before(lab)
+    lab.note(2)
+
+
+def whose_decision_was_filed_after_it(lab):
+    that_served_a_run_before(lab)
+    lab.note(2, decision="D-0001")
+    assert lab.decides("The machine was lost, for the second time.") == "D-0001"
+
+
+def whose_question_somebody_else_answered(lab):
+    lab.asks_hari()
+    lab.event("answer", "lead", id="Q-001", text="Yes.")
+    lab.note(1, "REPLAY 10.5", cause="budget-stop", answer="Q-001")
+
+
+def whose_question_hari_answered_after_it(lab):
+    lab.asks_hari()
+    lab.note(1, "REPLAY 10.5", cause="budget-stop", answer="Q-001")
+    lab.event("answer", "hari", id="Q-001", text="Yes.")
+
+
+def that_says_that_a_finished_episode_broke(lab):
+    lab.earlier(2, "11122", seeds=(7, 0), finished=(7,))
+    lab.note(2, "REPLAY 9.4", plays="all-but:dev-on-file/7/-", cause="programming-error", shown="exit:1", broke="dev-on-file/7/-")
+
+
+def that_plays_what_a_programming_error_broke(lab):
+    lab.note(1, "REPLAY 9.4", cause="programming-error", shown="exit:1", broke="dev-on-file/0/-")
+
+
+@pytest.mark.parametrize("before", [
+    that_nobody_filed, of_somebody_else, for_another_arm, for_other_episodes, that_served_a_run_before, that_a_run_still_under_way_uses,
+    on_a_run_before_the_last, filed_before_that_run_had_ended, on_a_second_failure_without_a_decision, whose_decision_was_filed_after_it,
+    whose_question_somebody_else_answered, whose_question_hari_answered_after_it, that_says_that_a_finished_episode_broke,
+    that_plays_what_a_programming_error_broke], ids=lambda x: x.__name__)
+def test_a_broken_episode_is_not_played_again_without_a_note_that_counts(lab, before):
+    """7.1: "Every attempt after the first needs a ledger note made before it started", and "An attempt without its note is never used, even
+    where no earlier attempt completed". So the runner refuses it and names the run that wants a note (D-0459). "A note counts only if
+    all of these hold": it was filed by run-operator; "The harness records the cited run as failed, with its end before the note"; and
+    the cited run "is the latest earlier run of that arm, not stale, that holds the episode in its command". It names the arm and exactly
+    the run's episodes, and "One note serves one run", the first later one. "RETRY 10.4 adds `decision=D-<number>` if the failure that it
+    cites is an episode's second"; "The question that `answer` names has Hari's answer before the note is filed, the decision that
+    `decision` names … is in the ledger before the note, and the episode that `broke` names is one at which the cited run failed".
+    REPLAY 9.4 is for a run that failed "in another of its episodes": what broke by a programming error is not played again (10.4)."""
     lab.earlier(1, "11111")
     before(lab)
     run = lab.run(3, "3" * T)
-    assert run.exit and run.started == 0 or (lab.orders(3), run.result["note_seq"], run.result["from_file"]) == ("3" * T, None, [])
+    assert refused(run, rid(2 if lab.folder(2).exists() else 1)), run.said
+
+
+def in_another_campaign(lab):
+    lab.earlier(1, "11111", campaign="pilot-v1")
+    return {}
+
+
+def by_another_version(lab):
+    lab.earlier(1, "11111", freezes={}, config_sha="0" * 64)
+    return {"freezes": {}}
+
+
+def before_a_run_that_ended_ok(lab):
+    lab.earlier(1, "11111")
+    lab.note(1)
+    lab.earlier(2, "1" * T, finished=(0,), code=0)
+    lab.note(2)
+    return {}
+
+
+@pytest.mark.parametrize("broken", [in_another_campaign, by_another_version, before_a_run_that_ended_ok], ids=lambda x: x.__name__)
+def test_a_run_that_takes_up_no_broken_episode_needs_no_note(lab, broken):
+    """7.1, off the test and shift worlds: "each of its campaigns holds one completed episode for each arm, version (by its hash) and pair".
+    So an episode that broke off in another campaign, or was played by another version of the arm, is another episode (D-0460). Nor is a
+    run refused after one that ended ok: whether its episode may be played again is asked by 7.1's stop 1 (D-0459), and a note counts
+    only if "The harness records the cited run as failed". Each plays from day 0, and nothing of an earlier run comes from file."""
+    run = lab.run(3, "3" * T, **broken(lab))
+    assert run.exit == 0, run.said
+    assert (lab.orders(3), run.result["note_seq"], run.result["from_file"]) == ("3" * T, None, [])
+
+
+def test_on_test_worlds_the_runs_of_every_campaign_are_earlier_attempts(lab):
+    """7.1: "For each key the analysis reads every official run in the ledger, ended or not, in any campaign." Both runs declare test worlds
+    here, but the world is the constructed one of family dev. If the runner did not refuse the second run, the seal would when the
+    episode starts (env_spec 14.7), with no word of the first one."""
+    lab.earlier(1, "11111", worlds="test", campaign="shift-v1")
+    run = lab.run(2, "2" * T, worlds="test", env={"HARNESS_WORLDS": "test"})
+    assert refused(run, rid(1)), run.said
+
+
+def test_a_line_of_the_ledger_that_cannot_be_read_stops_the_run(lab):
+    """The lead's condition (event 4248): the runner "reads the ledger once, in its own process, and stops if a line of it cannot be read".
+    The line here is the start of the run that broke off. A runner that passed it over would take the episode for a new one and draw days
+    anew that somebody may have seen."""
+    lab.earlier(1, "11111")
+    file = lab.harness.LEDGER
+    text = file.read_text().splitlines(keepends=True)
+    [n] = [i for i, line in enumerate(text) if '"run_start"' in line]
+    text[n] = text[n][:-20] + "\n"
+    file.write_text("".join(text))
+    run = lab.run(2, "2" * T)
+    assert refused(run, f"line {n + 1}"), run.said
 
 
 # 7.1: "The uniqueness key … For each (arm, world, eval seed, training seed, …) there is exactly one completed official episode." So days that
@@ -488,12 +603,12 @@ def test_only_an_official_run_of_the_same_episode_takes_the_place_of_one_without
     assert of_seed(run) == (rid(1), 5)
 
 
-def test_a_note_filed_after_the_run_began_brings_nothing_from_file(lab):
+def test_a_note_filed_after_the_run_began_does_not_count(lab):
     """9.4: "a RETRY 10.4 note (7.1), filed before the run began"; 7.1: "Before means a lower sequence number in the ledger than the new
-    run's start." """
+    run's start." So the run has no note and is refused (D-0459)."""
     lab.earlier(1, "11111")
     run = lab.run(2, "2" * T, after_start=lambda: lab.note(1))
-    assert run.exit and run.started == 0 or (lab.orders(2), run.result["note_seq"], run.result["from_file"]) == ("2" * T, None, [])
+    assert refused(run, rid(1)), run.said
 
 
 def test_with_the_argument_of_10_8_nothing_comes_from_file(lab):
