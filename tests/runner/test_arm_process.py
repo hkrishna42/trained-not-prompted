@@ -1020,7 +1020,7 @@ def test_the_arms_process_starts_with_the_arguments_and_variables_written_here_a
     system = subprocess.run([sys.executable, "-c", "import json, os; print(json.dumps(dict(os.environ)))"], env={}, capture_output=True,
                             text=True, check=True).stdout
     for _, process, *_ in episodes:
-        assert process["arguments"] == [sys.executable, "-P", "-m", "experiments.evaluate", "--arm-process", arm]
+        assert process["arguments"] == [os.path.normpath(sys.executable), "-P", "-m", "experiments.evaluate", "--arm-process", arm]
         folder = process["environment"].get("TMPDIR", "none")
         assert process["environment"] == json.loads(system) | {
             "PYTHONPATH": f"{tree}{os.pathsep}{tree / 'src'}", "PYTHONHASHSEED": "0", "PYTHONDONTWRITEBYTECODE": "1", "OMP_NUM_THREADS": "1",
