@@ -837,7 +837,7 @@ def test_a_reference_arm_that_changes_the_store_or_its_record_is_found_out(tree,
     test's first run. That one also shows that they get the seed of 14.5's rule and fixed string hashing, "the same for every
     arm", and leave no bytecode for the next episode to load."""
     reference(tree, arm)
-    honest, at = played(tree, arm, WORLD, tag="honest", PYTHONHASHSEED="7", PYTHONDONTWRITEBYTECODE="")  # empty is as good as unset
+    honest, at = played(tree, arm, WORLD, tag="honest", PYTHONHASHSEED="7", PYTHONDONTWRITEBYTECODE="", PYTHONPYCACHEPREFIX="")  # empty is as good as unset
     [sku] = lines(at / "by_sku.jsonl")
     assert honest[0]["privileged"] and sku["reference_report"] == {"bound": 1e9, "seed": rule(1000, 0), "random hashing": 0}
     assert not (tree / "experiments/arms/__pycache__").exists()
