@@ -875,7 +875,7 @@ ARMS_NOT_PUBLIC = ("Each arm's NS on the items of each elasticity source under t
 
 
 def test_each_arm_by_source_under_both_regimes(shop, monkeypatch):
-    """D-0419 (5), for E46. The two means are the same figure here, and the pairs of a world are alike for every arm but ppo."""
+    """D-0419 (5), for E46. The mean and the interquartile mean are the same figure here, and the pairs of a world are alike for every arm but ppo."""
     shop.play(s8=True)
     res = added(shop, ("H2",), both=True)
     rows = {(r["arm"], r["group"]): r for r in res.closed["regimes_by_source"]}
@@ -883,7 +883,10 @@ def test_each_arm_by_source_under_both_regimes(shop, monkeypatch):
     for (arm, g), r in rows.items():
         for regime, value in zip(("constrained", "free"), REGIMES[arm][SOURCES.index(g)], strict=True):
             assert [r[f"{regime}_{k}"] for k in ("pairs", "mean", "iqm")] == [8, about(value), about(value)], (arm, g, regime)
-            assert (r[f"{regime}_mean_95"] == about(value, value)) == (arm != "ppo" or g != "data") and r[f"{regime}_iqm_95"][0] <= value + 1e-6
+            if (arm, g) != ("ppo", "data"):  # section 3: `ppo`'s eight differ by 0.02 each, and a resample draws four in each world
+                assert r[f"{regime}_mean_95"] == about(value - 0.015 * (arm == "ppo"), value + 0.015 * (arm == "ppo"))
+            low, high = r[f"{regime}_iqm_95"]
+            assert low <= value + 1e-6 and value - 1e-6 <= high
         assert r["warning"] == FEW
     for regime, first, last in ("constrained", 0.453333, 0.513333), ("free", 0.493333, 0.553333):
         seeds = row(res.closed["seed_values"], analysis="S8", regime=regime, arm="ppo", group="data", figure="mean_NS")
