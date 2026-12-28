@@ -60,6 +60,7 @@ RESTS_ON = {  # 5: the kinds of day that a row's own recorded numbers count. com
     "daily_sales": (SALE,), "zero_days": (LONE, SALE), "weekdays": ("a day with a sale on one of the weekdays",), "high_days": ("a high day", "a day that is not high"), "prices": ()}
 NUMBERS, LOOK, MEAN, MEANS = "the numbers of this row", "the look over all days", "the mean units over all days", "the mean units a day"  # 5: what can be withheld
 ANOTHER = "another group's days in long runs could be worked out with this group's"
+LOST = "the days that fewer than five items lose to their price could be worked out with this group's"
 ORIGIN = {True: "simulated", False: "fitted-M5"}  # T2.4's data_origin, by --simulated
 EDGES = ("set at the low edge", "set at the high edge")  # 1.6: rows of 2.4 in which the right simulator is off by design
 COUNTED = {  # the count's rates: of which simulator, with which values, what is counted, and which end of their range speaks against the test
@@ -453,9 +454,17 @@ def items_behind(pair: compare.Pair, groups: dict) -> dict[tuple[str, str], dict
     return out
 
 
-def withheld(rows, behind) -> dict[tuple[str, str], dict[str, str]]:
+def items_that_lose_days(record: compare.Record, theirs: compare.Side, ours: compare.Side) -> int:
+    """How many items lose a day of the window to its price (5): neither does T2.4 score it nor does it count here, in a long run.
+    theirs, ours: the held-out side with T2.4's days, and with those that both sides have (1.4)."""
+    scored, counts = (record.listed & side.inside for side in (theirs, ours))
+    kept = (scored & ~record.suspect | counts)[:, -len(record.week):]
+    return len(set(record.item[~kept.all(axis=1)].tolist()))
+
+
+def withheld(rows, behind, losing: int) -> dict[tuple[str, str], dict[str, str]]:
     """{(comparison, row): {what the open files withhold of it: why}} (5). rows: compare.py's, of the held-out side. behind:
-    items_behind()'s. A closed row and one without a result have nothing left to withhold."""
+    items_behind()'s. losing: items_that_lose_days()'s. A closed row and one without a result have nothing left to withhold."""
     too_few = "fewer than five items have {}".format
     rows = {(r["comparison"], r["row"]): r for r in rows}
     out, is_open = {at: {} for at in rows}, [at for at, r in rows.items() if r["verdict"] is not None and not why_closed(at[0], r)]
@@ -464,12 +473,14 @@ def withheld(rows, behind) -> dict[tuple[str, str], dict[str, str]]:
             out[at] = {NUMBERS: too_few(few[0])}
         elif at[0] == "zero_days" and behind[at][RUN] < compare.FEW:
             out[at] = {LOOK: too_few(RUN)}
-    # T2.4's open number of scored days gives the days in long runs of all groups together, and those that print both looks give
-    # their own. What is left belongs to the others, so these need ten items between them, five of them with such a day
+    # What T2.4's open number of scored days lacks of the whole window are days in long runs and days that an item loses to its price.
+    # The groups that print both looks give their own long runs. What is left belongs to the others, so these need ten items between
+    # them, five of them with such a day. If there are no others it is the lost days alone, which need five items too, or none
     both = [at for at in is_open if at[0] == "zero_days" and not out[at]]
     others = [at for at in rows if at[0] == "zero_days" and at not in both]
-    if both and others and (sum(rows[at]["items"] for at in others) < TEN or sum(behind[at][RUN] for at in others) < compare.FEW):
-        out[min(both, key=lambda at: behind[at][RUN])] = {LOOK: ANOTHER}
+    few = sum(rows[at]["items"] for at in others) < TEN or sum(behind[at][RUN] for at in others) < compare.FEW
+    if both and (few if others else 0 < losing < compare.FEW):
+        out[min(both, key=lambda at: behind[at][RUN])] = {LOOK: ANOTHER if others else LOST}
     for at in is_open:  # a group's mean units tell with its curve what 2.2 withholds
         if at[0] == "daily_sales" and not out[at]:
             out[at] = {{NUMBERS: MEANS, LOOK: MEAN}[what]: why for what, why in out.get(("zero_days", at[1]), {}).items()}
@@ -483,11 +494,11 @@ def open_link(x: dict) -> float | None:
     return (x["after_the_rule"] if LOOK in x["withheld"] else x)["link_between_weeks"]
 
 
-def joined(held, worlds, lines, behind) -> list[dict]:
+def joined(held, worlds, lines, behind, losing: int) -> list[dict]:
     """One row for each comparison, whole: the held-out side with its sentences and how often such a verdict was right, and the
     in-sample side, which can be called unlike the data and nothing else (1.2); how many items stand behind it by kind of day, and
-    what the open files withhold for that. behind: items_behind()'s."""
-    gone = withheld(held, behind)
+    what the open files withhold for that. behind, losing: items_behind()'s and items_that_lose_days()'s."""
+    gone = withheld(held, behind, losing)
     out, theirs = [], ("a_difference_is_there", "shown_by", "farthest", "farthest_at", "link_between_weeks", "without_each_week")  # the held-out side's alone
     for a, b in zip(held, worlds, strict=True):
         name, row, a, b = a["comparison"], a["row"], *({k: v for k, v in shown(x).items() if k not in ("comparison", "row")} for x in (a, b))
@@ -663,7 +674,8 @@ def run(folder: Path, fit_folder: Path, worlds: Path, count_folder: Path, out: P
     lost = all_days & ~ours.inside[:, window]
     losers = sorted({items[i] for i in record.item[lost.any(axis=1)]})
 
-    whole = joined(found, in_sample, lines, items_behind(compare.Pair(record, ours), by_selection))
+    losing = items_that_lose_days(record, held.side, ours)
+    whole = joined(found, in_sample, lines, items_behind(compare.Pair(record, ours), by_selection), losing)
     rows, opens_with = opened(whole), opening(whole, days_left_out(len(losers), float(lost.sum() / all_days.sum()), found, wider))
     counts = {side: {v: Counter(r[side]["verdict"] or NO_RESULT for r in whole)[v] for v in verdicts} for side, verdicts in VERDICTS.items()}
     closed_of = {side: [r[side]["verdict"] for r in whole if why_closed(r["comparison"], r[side])] for side in VERDICTS}
@@ -692,7 +704,7 @@ def run(folder: Path, fit_folder: Path, worlds: Path, count_folder: Path, out: P
         d.mkdir(parents=True, exist_ok=True)
     write = lambda path, x: path.write_text(json.dumps(x, indent=1, allow_nan=False) + "\n")
     write(closed / "exploratory_realism.json", {"data_origin": theirs["data_origin"], "caption": result["caption"], "opens_with": opens_with, "rows": whole,
-                                                "held_out_with_the_days_that_1_4_leaves_out": shown(wider), "days_that_1_4_leaves_out": {"items": losers, "days": int(lost.sum())}})
+                                                "held_out_with_the_days_that_1_4_leaves_out": shown(wider), "days_that_1_4_leaves_out": {"items": losers, "days": int(lost.sum())}, "items_that_lose_days_to_their_price": losing})
     write(closed / "items.json", {"items": [{**x, "volume_group": g, "source_in_the_worlds": s["source"]} for x, g, s in zip(held.items, volume, skus, strict=True)],
                                   "item_stores": [{"item": i, "store": s, "k_hat": float(held.k_hat[a * n + b])} for a, i in enumerate(items) for b, s in enumerate(stores)]})
     table(tables / "exploratory_realism.csv", rows, count_folder.name)

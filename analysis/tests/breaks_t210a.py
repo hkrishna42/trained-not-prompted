@@ -41,6 +41,10 @@ NO_MEANS = "test_daily_sales_without_mean_units"
 BEHIND = "test_the_items_behind_each_row_by_hand"
 FOUR = "test_a_number_that_rests_on_days_of_four_items_is_withheld"
 NINE = "test_a_closed_group_of_nine_items_cannot_be_found_from_the_others"
+NO_OTHERS = "test_or_none_for_the_days_lost_to_the_price"
+WHICH = "test_which_days_an_item_loses_to_its_price"
+LOSE = "test_the_days_that_fewer_than_five_items_lose_cannot_be_worked_out"
+BOTH = "test_the_items_are_counted_on_the_days_that_both_sides_have"
 KIT = "test_the_kit_leaves_nothing_in_the_folder_of_the_run_that_it_is_in"
 
 BREAKS = [  # (section, point, file, old, new, tests that must turn red)
@@ -198,16 +202,28 @@ BREAKS = [  # (section, point, file, old, new, tests that must turn red)
     ("5", "few items that lose days have no number", P, "if items >= TEN else", "if items else", ["test_what_the_days_left_out_do", APART]),
     ("5", "the look over all days rests on the long runs of five items", P, 'elif at[0] == "zero_days" and behind[at][RUN] < compare.FEW:', 'elif at[0] == "zero_days" and behind[at][RUN] < 3:', [APART, GROUPS, FOUR]),
     ("5", "a share rests on the days of five items", P, "if behind[at][kind] < compare.FEW]:", "if behind[at][kind] < 4]:", [APART, FOUR, ALONE]),
-    ("5", "one more group goes where the first could be worked out", P, "    if both and others and (", "    if False and (", [APART, GROUPS, NINE]),
+    ("5", "one more group goes where the first could be worked out", P, "(few if others else ", "(False if others else ", [APART, GROUPS, NINE]),
     ("5", "it is the one with the fewest such items", P, "min(both, key=lambda at: behind[at][RUN])", "max(both, key=lambda at: behind[at][RUN])", [APART, GROUPS]),
     ("5", "closed groups are among those that print none", P, 'others = [at for at in rows if', 'others = [at for at in is_open if', [GROUPS, NINE]),
     ("5", "these have ten items between them", P, 'sum(rows[at]["items"] for at in others) < TEN or ', "", [GROUPS, NINE]),
-    ("5", "and five with a day in a long run", P, " or sum(behind[at][RUN] for at in others) < compare.FEW)", ")", [APART, GROUPS, FOUR]),
+    ("5", "and five with a day in a long run", P, " or sum(behind[at][RUN] for at in others) < compare.FEW", "", [APART, GROUPS, FOUR]),
+    ("5", "without such others the days lost to the price are those of five items", P, "0 < losing < compare.FEW", "False", [NO_OTHERS, LOSE, FOUR, APART]),
+    ("5", "or nobody's", P, "0 < losing < compare.FEW", "losing < compare.FEW", [NO_OTHERS]),
+    ("5", "five are enough", P, "0 < losing < compare.FEW", "0 < losing <= compare.FEW", [NO_OTHERS, LOSE]),
+    ("5", "and the reason says so", P, "ANOTHER if others else LOST", "ANOTHER", [NO_OTHERS, LOSE, FOUR]),
+    ("5", "a day that T2.4 scores is not lost", P, "(scored & ~record.suspect | counts)", "counts", [WHICH]),
+    ("5", "nor a day in a long run that counts here", P, "(scored & ~record.suspect | counts)", "(scored & ~record.suspect)", [WHICH, LOSE, BEHIND]),
+    ("5", "in a long run that does not it is", P, "(scored & ~record.suspect | counts)", "scored", [WHICH]),
+    ("5", "the days before the window are nobody's loss", P, " | counts)[:, -len(record.week):]", " | counts)", [WHICH]),
+    ("5", "items lose days, not item-stores", P, "len(set(record.item[~kept.all(axis=1)].tolist()))", "int((~kept.all(axis=1)).sum())", [WHICH, BEHIND]),
+    ("5", "T2.4's own days are asked too", P, "items_that_lose_days(record, held.side, ours)", "items_that_lose_days(record, ours, ours)", [BOTH]),
+    ("5", "and their number decides", P, "by_selection), losing)", "by_selection), 0)", [BOTH]),
+    ("5", "the closed file has it", P, ', "items_that_lose_days_to_their_price": losing', "", [BEHIND, "test_what_is_open"]),
     ("5", "the mean units go with the look or the zero days", P, 'if at[0] == "daily_sales" and not out[at]:', "if False:", [APART, GROUPS, NO_MEANS, FOUR]),
     ("5", "both means with the zero days", P, "{NUMBERS: MEANS, LOOK: MEAN}", "{NUMBERS: MEAN, LOOK: MEAN}", [GROUPS, NO_MEANS, FOUR]),
     ("5", "the reason names the first kind of day", P, "too_few(few[0])", "too_few(few[-1])", [ALONE]),
     ("5", "a kind of day is counted among the days that count", P, "(days[mine] & pair.on[mine])", "days[mine]", [BEHIND]),
-    ("5", "those of both sides", P, "items_behind(compare.Pair(record, ours), by_selection)", "items_behind(compare.Pair(record, held.side), by_selection)", ["test_the_items_are_counted_on_the_days_that_both_sides_have"]),
+    ("5", "those of both sides", P, "items_behind(compare.Pair(record, ours), by_selection)", "items_behind(compare.Pair(record, held.side), by_selection)", [BOTH]),
     ("5", "a zero day in a long run is another kind", P, "[zero & ~runs, ~zero]", "[zero, ~zero]", [BEHIND, FOUR]),
     ("5", "and no day that is not high", P, "[high, ~high & ~runs]", "[high, ~high]", [BEHIND, FOUR]),
     ("5", "the weekday that fewest items sold on", P, "n = [min(have(mine, d)", "n = [max(have(mine, d)", [BEHIND, FOUR]),
