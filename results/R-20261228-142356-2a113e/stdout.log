@@ -1,0 +1,24 @@
+   Building trained-not-prompted @ file:///Users/hari/code/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/code/retail-sim
+Uninstalled 1 package in 4ms
+Installed 1 package in 7ms
+the lowest NS over the pairs that are defined at every level: 9 cases differ
+the lowest NS over all levels: 116 cases differ
+the lowest NS left at 0: 489 cases differ
+world anchors over all pairs of the world: 303 cases differ
+both arms' own errors filled in at once: 129 cases differ
+no condition for own errors in the reruns: 399 cases differ
+every lost episode taken for an own error: 361 cases differ
+a slope that was taken back comes back: 10 cases differ
+a slope favours one arm only: 132 cases differ
+a yes by filling in tried for the wrong arm: 18 cases differ
+a slope by filling in tried for one arm only: 5 cases differ
+practical equivalence by filling in stands in the abstract: 7 cases differ
+a rerun that could not have rejected is named: 72 cases differ
+the nominal scale divided the wrong way: 172 cases differ
+a slope without its intercept: 174 cases differ
+ties broken strictly: 686 cases differ
+/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/tmpvral_3hy/faulty.py:254: RuntimeWarning: Mean of empty slice
+  return settled(np.nanmean(d, 0) if stat == "mean" else trim_mean(d, 0.25), np.nanmean(np.abs(d), 0))
+a gap of 0 or less kept beyond the first level: 56 cases differ
+a lost slope barred whichever arm lost episodes: 7 cases differ

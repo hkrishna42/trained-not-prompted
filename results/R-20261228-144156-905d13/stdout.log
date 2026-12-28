@@ -1,0 +1,22 @@
+tree under test: git archive of 280e39bab01266ef6bbf8f2f1dbd0b939c4a2cd1; main is at b2a7899de4fa80c7889af0200d28a1fc0d703a43; code and tests that differ between the two: 0
+before: b54a01e56b8b59e3b1ac6a09929ebbf447524980fc5024cf90159a27ddceddb2 protocol, 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811 env_spec
+tool: 0b11db12fd5aa6308805dfce7d5ee5d7b5e55216a7b15e9e46b55adca38dc9d0 docs/ops/merge_day/am_apply.py
+case 1 | 47 blocks, each old text found once | protocol e6ca7f68dd9e5e2904a66e1e6edd5294493f764b921eb672887200f8729d5c08 | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811
+case 2 | 42 blocks, each old text found once | protocol ebedd7152c4f43773f74377609130e4d059761a632933f083229022a02ec362c | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811
+case 3 | 20 blocks, each old text found once | protocol dcf9b0bd3434dc063bea77457e6f2ff46ec16bd2e478e8ff2f889c8437b29423 | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811
+case 4 | 15 blocks, each old text found once | protocol 5cc30ed3f771d360d1fef7bd168b0fbb60f05abc87f474ba5b34fb244c7a4906 | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811
+case 5 | 32 blocks, each old text found once | protocol d3fef4e4ca8b9fc040858deb310467f36ee27c16bebaaf8cb571ed1169b6b186 | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811
+case 6 | 32 blocks, each old text found once | protocol 6770ebb752c15837793fb65f7c974800e54e9a4354175b27152f0ed2a87b7a0d | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811
+case 7 | 37 blocks, each old text found once | protocol 013066ce84e5a737cadc05fd78585b8c6b6cbb0101f312fffe9cfeabe84145a6 | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811
+v1.10.0 | b54a01e56b8b59e3b1ac6a09929ebbf447524980fc5024cf90159a27ddceddb2 | exit 0 | passed 10 of 10 | 10 passed in 99.49s (0:01:39)
+case-1 | e6ca7f68dd9e5e2904a66e1e6edd5294493f764b921eb672887200f8729d5c08 | exit 0 | passed 10 of 10 | 10 passed in 108.40s (0:01:48)
+case-2 | ebedd7152c4f43773f74377609130e4d059761a632933f083229022a02ec362c | exit 0 | passed 10 of 10 | 10 passed in 102.28s (0:01:42)
+case-3 | dcf9b0bd3434dc063bea77457e6f2ff46ec16bd2e478e8ff2f889c8437b29423 | exit 0 | passed 10 of 10 | 10 passed in 104.37s (0:01:44)
+case-4 | 5cc30ed3f771d360d1fef7bd168b0fbb60f05abc87f474ba5b34fb244c7a4906 | exit 0 | passed 10 of 10 | 10 passed in 104.47s (0:01:44)
+case-5 | d3fef4e4ca8b9fc040858deb310467f36ee27c16bebaaf8cb571ed1169b6b186 | exit 0 | passed 10 of 10 | 10 passed in 105.13s (0:01:45)
+case-6 | 6770ebb752c15837793fb65f7c974800e54e9a4354175b27152f0ed2a87b7a0d | exit 0 | passed 10 of 10 | 10 passed in 81.33s (0:01:21)
+case-7 | 013066ce84e5a737cadc05fd78585b8c6b6cbb0101f312fffe9cfeabe84145a6 | exit 0 | passed 10 of 10 | 10 passed in 92.42s (0:01:32)
+control-both-emptied | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | exit 4 | passed 0 of 10 | 2 errors in 4.39s
+ERROR experiments/tests/test_evaluate.py - ValueError: substring not found
+ERROR experiments/tests/test_by_sku_values.py - ValueError: substring not found
+all as expected: yes

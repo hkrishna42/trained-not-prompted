@@ -1,0 +1,49 @@
+{
+ "metrics": {
+  "runs_read": 10
+ },
+ "data_origin": "simulated",
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "e34f6164fee4523e5ab3db45a8ef9c9c29642f728b39403330080cae62a267f5",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+   "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+   "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "51a6dde8bc6ee1abef921a28dce9320b0c5258af",
+  "uncommitted_changes": false,
+  "generator": "415798e17c7753d063e876b400ba115a96379c3df6fc20ac594b21a12202e190"
+ },
+ "inputs": {
+  "R-20261228-140235-9368af": "e8025e9056b6e4bd554814f8dd05e20deb1a81b96b617b03e18039f225ec9b21",
+  "R-20261228-150732-f7caed": "52b60363a3c30b69043691131016bc18c50eb29e554c64e8a23c732d17b71f16",
+  "R-20261228-140452-ad391f": "462194465d857c6a1d332552bb525fedcc57a5218d2171c7b6faf9399d23a84d",
+  "R-20261228-140420-8ab72a": "2940c2867b360a0005e0b1cd4178fc218b3c4c4de241374b1cf22d30db5cdfd0",
+  "R-20261228-122536-557ff5": "9e96e7a370dc889176f12a98fb2c0cddc2e2850ef32275fa583755425d6675eb",
+  "R-20261228-121930-0868f9": "8c920d4d556df17c40a797dfd4c3961841625b378b211643f08294165e079711",
+  "R-20261228-122040-1b68bc": "dd090bb0eb7968604b18bdc26d9f59421f4994e9e6452b458960952a778ca5aa",
+  "R-20261228-122224-b03d12": "f9f9cf39bfa0aeb2dff65cc9c5a3bf57f98ee68cc59fdd2b45a9c7f644e81e2e",
+  "R-20261228-122345-c76fe4": "4464b4af6546afe91686468f7bcf1ec5741bdb97d8c9d39e3d2d25bba9a202d2",
+  "R-20261228-140040-d9913d": "79cc5bc03c052e871760b4e6fea27b608c17c091dec8576e2c5d23b7b635df61"
+ },
+ "decision": null,
+ "with_the_check_on_the_worlds": true,
+ "signs": {
+  "level_correlation": false,
+  "largest_lift": false
+ },
+ "questions_for_hari": {
+  "sources": false,
+  "sources_counted_again": false,
+  "drawn_skus": false,
+  "dispersion": false,
+  "markdowns": false
+ },
+ "closed_places": 5,
+ "report_sha256": "06fdde9cd77d2def47864af883c6c8e6c8634c67b15412e9e7d5584513153825"
+}

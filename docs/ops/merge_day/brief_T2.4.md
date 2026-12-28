@@ -103,6 +103,11 @@ and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after
 - The number of drawn SKUs (D-0334), and how large the fitted dispersions, `s_i` and loadings are, because D-0270 and D-0273 rest on assumed ones. No
   open record gives the size of the dispersions, only how many item-stores lie at the floor and at the ceiling: a small script in a registered run
   reads the closed parameter file and prints pooled figures of groups with five items or more (event 4104, D-0329).
+- **Slow sellers (D-0445, its text holds; readings in event 4203).** On simulated sets with known sizes the fit gave slow sellers dispersion sizes that
+  are too large. The report gives the sizes of both fits side by side, the trigger of point 3 with its shares, and the sentence of point 6 beside every
+  use of the sizes. If the trigger fires, calibration-analyst tells the lead at once; it does not say which fit is right. The second count of D-0287's
+  class goes to the lead and prof-or only. **Before the report goes to prof-stats** (point 8): the table of section 5 of T2.4-expected.md with
+  standard errors and stockouts for each set, and a simulated set with sizes of 0.2 to 0.6, both from runs on main.
 - **Two signs that a ruling of D-0304 was wrong; only this fit can show them** (its last section, with event 2849; event 4122). First, a mean pairwise correlation of
   the level estimates above 0.1 in some store and department (E3; `level_correlation`, `largest`). Second, a largest observed lift near 8 at 0.50 to 0.70 of the
   reference price (E5; `deep_discounts`, `largest_lift`). The report gives both figures beside their limits, whatever they are. If a sign is there, calibration-analyst
