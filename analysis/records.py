@@ -190,6 +190,7 @@ class Log:
     listed: dict                   # key: (block, place of its line, world file)
     lines: dict                    # block: the lines of its list as it stands
     sealed: tuple                  # the paths frozen as test-worlds
+    first: bool = False            # it is the ledger as it stood at a first closing note (10.3)
     last = property(lambda s: (s.events[-1]["seq"], s.events[-1]["hash"]))
 
     def of(self, kind, actor=None):
@@ -438,6 +439,28 @@ def closing_notes(log, blocks):
     return out
 
 
+def recount(log, what, entry, after, groups):
+    """D-0345, point 3: whether a second count of what an arm's process had counted about itself is on file. entry: the number of the integrity-auditor's
+    note, or a decision. after: the event that it has to follow, and what that is. groups: the note has to name a run of each. An entry that does not hold is
+    refused, but for the state under a first closing note, for which it was not written."""
+    seq, words = after
+    if isinstance(entry, str):
+        event, left = log.decision(entry), []
+    elif event := next((e for e in log.of("note", "integrity-auditor") if e["seq"] == entry), None):
+        left = [g for g in groups if g and not any(run in event["data"]["text"] for run in g)]
+    if event is None:
+        bad = "is no note of the integrity-auditor"
+    elif event["seq"] < seq:
+        bad = f"is older than {words}"
+    elif left:
+        bad = f"does not name {min(left[0])}" + (f" or another of its {len(left[0])} runs" if len(left[0]) > 1 else "")
+    else:
+        return True
+    if log.first:
+        return False
+    raise Refused(f"the recount of {what}: {entry} {bad} (D-0345, point 3)")
+
+
 def at_first_closing(log, blocks):
     """10.3: the ledger as it stood at the first closing note of each of these blocks that has more than one, or None if none has. For such a
     block its later runs, notes and decisions are left out. A list that was extended since is not put back: the note's hash is then not the
@@ -457,7 +480,7 @@ def at_first_closing(log, blocks):
     runs = {name: replace(r, note=None, stale=None if r.stale and late(log.decision(r.stale), r.home) else r.stale)
             for name, r in log.runs.items() if r.home not in first or not r.follows(first[r.home])}
     told = [d for d in log.config["decisions"] if not late(log.decision(d["id"]), log.listed.get(parse_episode(d["episode"]), (None,))[0])]
-    return replace(log, events=[e for e in log.events if e["type"] != "note" or not late(e, of(e))], runs=runs, config=log.config | {"decisions": told})
+    return replace(log, events=[e for e in log.events if e["type"] != "note" or not late(e, of(e))], runs=runs, config=log.config | {"decisions": told}, first=True)
 
 
 # ----------------------------------------------------------------------------------------------- 7.1's checks
@@ -840,14 +863,18 @@ def out_of_order(log, live):
 
 
 # ------------------------------------------------------------------------------------------- what is reported
+def version(start):
+    """An arm's version in a run: the tree of its freeze or, if the run records none, the configuration's hash (7.1). start: its entry in the ledger."""
+    return start["freezes"].get(f"arm:{start['arm']}") or start["config_sha"]
+
+
 def second_looks(runs):
     """7.1: outside the test and shift worlds a campaign holds one completed episode for each arm, version and pair. {run: how many of its
     episodes an earlier run had completed}. runs: (its entry in the ledger, the places of its finished records), in the order of their
-    starts, of those that ended ok. An arm's version is the tree of its freeze or, if the run records none, the configuration's hash."""
+    starts, of those that ended ok."""
     first, again = {}, Counter()
     for start, places in runs:
-        version = start["freezes"].get(f"arm:{start['arm']}") or start["config_sha"]
-        again[start["run_id"]] = sum(first.setdefault((start["campaign"], start["arm"], version, p), start["run_id"]) != start["run_id"] for p in places)
+        again[start["run_id"]] = sum(first.setdefault((start["campaign"], start["arm"], version(start), p), start["run_id"]) != start["run_id"] for p in places)
     return again
 
 

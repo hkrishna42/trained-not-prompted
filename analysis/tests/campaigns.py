@@ -90,6 +90,18 @@ def tier2():
     return part(lines, play=play, blocks=(2,))
 
 
+def small_models():
+    """Block 6: sft-small and sft-base on all eight pairs."""
+    arms = ("sft-small", "sft-base")
+
+    def lines(lab):
+        for arm in arms:
+            for w, s in PAIRS:
+                lab.line(6, arm, w, (s,), campaign="sft-v1", cap=5.0)
+            lab.config["models"][arm] = lab.config["models"]["llm-A"] | {"name": arm}
+    return part(lines, after=lambda lab: lab.write_list(6), play=lambda lab: [lab.run(arm, w, (s,), campaign="sft-v1") for arm in arms for w, s in PAIRS], blocks=(6,))
+
+
 def oracle_list(profit=180.0):
     def lines(lab):
         for w in C.WORLDS:
@@ -121,8 +133,10 @@ def s8(more=None, pac=True, skip=()):
 
 
 def s9(param="P31", value=0.4, seeds=(0, 1), held=180, **profits):
-    """Section 9: one cost at the top of its range, on two of the four seeds."""
+    """Section 9: one cost at the top of its range, on two of the four seeds. Every arm plays as it does without it, and the cost explains the change in the
+    policies' profit."""
     at = {"naive": 100.0, "oracle": 200.0, "hindsight": 240.0, "heuristic": 150.0, "pto": 140.0, "ppo": 130.0, "pac-A": 110.0} | profits
+    cost = {"P31": "holding_cost", "P32": "order_cost", "P45": "disposal_cost"}.get(param)
     runs = [(w, arm, k, own) for w in C.WORLDS for arm, k in [*ARMS, ("pac-A", None)] for own in ([(s,) for s in seeds] if arm == "pac-A" else [seeds])]
 
     def lines(lab):
@@ -132,7 +146,9 @@ def s9(param="P31", value=0.4, seeds=(0, 1), held=180, **profits):
     def play(lab):
         for w, arm, k, own in runs:
             inputs = {"held_input_days": held, "untrained_input_days": 0, "clip_input_days": 0, "clip_input_days_by_field": FIELDS} if arm == "ppo" else {}
-            lab.run(arm, f"{w}.{param}", own, campaign="shift-v1", declared="shift", family="variant", tseed=k, change=put(profit=at[arm], **inputs))
+            inputs |= {cost: lambda i, k: C.profit("ppo", i, k - 100) - at["ppo"]} if arm == "ppo" and cost else {}
+            lab.run(arm, f"{w}.{param}", own, campaign="shift-v1", declared="shift", family="variant", tseed=k, change=put(profit=at[arm], **inputs),
+                    days=lambda r: C.trajectory(C.profit(r["arm"], C.place(r["base_world_id"], r["eval_seed"]), (r["train_seed"] or 100) - 100)))
     return part(lines, play=play, blocks=(4,))
 
 
@@ -176,13 +192,14 @@ def dev(anchors=True, final=C.PPO, tuning=True, **more):
 
 BY_CLASS = {"sku_days": 9000, "revenue": 1000.0, "cogs": 700.0, "spoilage_cost": 23.0, "received_units_by_class": {"short": 100, "medium": 100, "non_perishable": 800},
             "spoiled_units_by_class": {"short": 12, "medium": 3, "non_perishable": 0},
-            "unstocked_sku_days_by_class": {"short": 90, "medium": 18, "non_perishable": 0}}
+            "unstocked_sku_days_by_class": {"short": 90, "medium": 18, "non_perishable": 0},
+            "order_clips_by_class": {name: {"clipped": 0, "sku_days": n} for name, n in (("short", 900), ("medium", 900), ("non_perishable", 7200))}}
 E_C = {"short": 5, "medium": 0}
 
 
 def pilot(kept=(192.0, 194.0, 188.0, 186.0), list_price=190.0, first=None, e_c=E_C, versions=True, **more):
     """Section 13: naive, oracle, hindsight and oracle-list, and heuristic in two versions, attempt 0 and the one kept after attempt 5. first: what
-    changes in attempt 0's fields. The kit's classes stand in SKU-days: 900 short and 900 medium of 9000. more: {arm: a further change}."""
+    changes in attempt 0's fields. more: {arm: a further change}."""
     def counted(answer):
         if e_c is not None:  # the count of one run on one world; the other world has none
             answer["metrics"]["e_c"] = dict(e_c) if not lab_runs else dict.fromkeys(e_c, 0)
@@ -201,11 +218,15 @@ def pilot(kept=(192.0, 194.0, 188.0, 186.0), list_price=190.0, first=None, e_c=E
 
 
 def registered(lab):
-    """What T3.6 and the integrity-auditor put on file for the input counts (sections 19 and 20). Filed after the closing notes."""
+    """What T3.6 and the integrity-auditor put on file for the input counts (sections 19 and 20). A recount counts if it was filed after the closing notes."""
     d = lab.decision("The frozen configuration: its normaliser, and each checkpoint's inputs that never varied in training (T3.6).")
     never = {str(k): ["day_of_year", *(["shelf_life"] if k < 102 else [])] for k in C.PPO}
-    lab.config |= {"normaliser": {"decision": d, "clip": 10, "epsilon": 1e-08, "scales": {"day_of_year": 366, "shelf_life": 30}}, "c_run": [never, d],
-                   "recount": lab.note("The recount of ppo's input counts agrees with every record.", "integrity-auditor")["seq"]}
+    lab.config |= {"normaliser": {"decision": d, "clip": 10, "epsilon": 1e-08, "scales": {"day_of_year": 366, "shelf_life": 30}}, "c_run": [never, d], "recount": {}}
+    starts = [(e["data"], " ".join(e["data"]["cmd"])) for e in lab.events if e["type"] == "run_start" and e["data"]["arm"] == "ppo"]
+    for name, campaign, folder in (("P_test", "tier1-v1", "/test/"), ("S8", "tier1-v1", "/constrained/"), ("S9", "shift-v1", "/variant/"), ("dev-v1", "dev-v1", "/dev/")):
+        runs = [d["run_id"] for d, cmd in starts if d["campaign"] == campaign and folder in cmd and not cmd.endswith("--train-seed 0")]
+        note = lab.note(f"ppo's input counts on {name}, counted again from the filed trajectories and checkpoints, agree in {', '.join(runs)}.", "integrity-auditor")
+        lab.config["recount"][name] = note["seq"]
     return lab
 
 

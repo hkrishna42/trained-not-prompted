@@ -50,6 +50,12 @@ def path_of(world, family="test"):
     return f"{SEALED}/{'constrained' if world.endswith('.constrained') else family}/{world}.json"
 
 
+def trajectory(value):
+    """The trajectory of an episode unless a test gives another one: the nine arrays of 5.1, three days by two SKUs. The profit stands in `sales`."""
+    return {name: np.full((3, 2), value if name == "sales" else 5) for name in (
+        "action_price", "action_order", "price_index", "price", "order_placed", "sales", "lost", "spoiled", "on_hand_end")}
+
+
 def bytes_of(world):
     """The sha256 of a world's file. There is no file: the kit writes what the runner would take from it (5.1)."""
     return sha(f"constructed {world}".encode())
@@ -189,8 +195,7 @@ class Lab:
                 if arm in BY_SKU:
                     (d / "by_sku.jsonl").write_text("".join(json.dumps(r) + "\n" for r in skus))
             for r in records if written else []:
-                np.savez_compressed(d / "trajectories" / f"{world}__seed{r['eval_seed']}.npz",
-                                    **(days(r) if days else {"price_index": np.full((3, 2), 5), "sales": np.full((3, 2), r["profit"])}))
+                np.savez_compressed(d / "trajectories" / f"{world}__seed{r['eval_seed']}.npz", **(days(r) if days else trajectory(r["profit"])))
             answer = {"constructed": True, "metrics": {"episodes": len(records)}} if fails_in is None else {"constructed": True}
             if model:
                 answer |= {"llm_config": {}, "prompt_file_sha256": PROMPT_SHA, "llm": {"mock": not live, "budget_stop": how == "budget"},

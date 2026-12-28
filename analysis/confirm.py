@@ -1530,11 +1530,21 @@ def not_available(c, arm):
     return no_bound(c) if arm == "hindsight" else ""
 
 
+RECOUNTS = {"llm-v1": ("llm-", "T4.9"), "sft-v1": ("sft-", "the recount of sft-v1")}  # event 3644: T4.9 reads API logs, and the sft- arms call no API
+
+
 def not_yet(c, *arms):
-    """What a row with a model's score says until its fallback days are counted again (D32), or "". The configuration's `recount_models` has that count."""
-    if not any(R.calls_model(arm) for arm in arms) or c.log.config.get("recount_models"):
-        return ""
-    return "days on which a fallback acted: not yet counted again (T4.9)"
+    """What a row with a model's score says until the fallback days of its campaign are counted again (D32), or "". The configuration's `recount_models` has
+    that count for each campaign, and one that does not hold is refused."""
+    waits = []
+    for campaign, (start, words) in RECOUNTS.items():
+        if not any(arm.startswith(start) for arm in arms):
+            continue
+        entry, b = c.log.config.get("recount_models", {}).get(campaign), R.block(campaign, start)
+        if not entry or not R.recount(c.log, campaign, entry, (R.closing_notes(c.log, (b,))[b][-1].event["seq"], "the closing note of its block"), [
+                {r["run_id"] for k, r in c.records.items() if k[0] == arm and c.log.listed[k][0] == b} for arm in sorted({x["arm"] for x in c.log.lines[b]})]):
+            waits.append(words)
+    return f"days on which a fallback acted: not yet counted again ({join(waits)})" if waits else ""
 
 
 def reworded(what, config):

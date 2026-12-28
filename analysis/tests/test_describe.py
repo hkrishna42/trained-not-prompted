@@ -18,6 +18,7 @@ from campaigns import (
     put,
     rows,
     said,
+    small_models,
     tier2,
     whole,
 )
@@ -26,6 +27,7 @@ from test_results import the_size_of_the_constructed_design  # noqa: F401
 
 from analysis import confirm as A
 from analysis import describe as D
+from analysis import records as R
 
 ARMS = {"heuristic": lambda i, k: 150.0 - i, "pto": lambda i, k: 140.0 - i, "ppo": lambda i, k: 65.5 + k}
 ALL = ("naive", "oracle", "hindsight", *ARMS)
@@ -298,6 +300,9 @@ def test_what_a_row_says_of_its_intervals():
     own = D.second_list("C1 llm-A", data([0.1] * 8, np.zeros(8), b="llm-A"), own=True)
     assert own["says"] == "the 95% interval excludes zero (the interval of this comparison's own test, and none of the N secondary intervals)" and own["in_N"] == 2
     assert D.second_list("S1", data([NAN] * 3, np.zeros(3)))["says"] == "no pair left"
+    four = D.second_list("S1", data([0.1, 0.2, 0.3, 0.4], np.zeros(4)))
+    assert four["says"] == "too few pairs for a 95% interval" and four["difference_95"] == "no bound to no bound", "event 3644"
+    assert all(float(four[f"{name}_95"].split(" to ")[0]) > 0 for name in ("difference_of_iqms", "iqm_of_differences")), "a bootstrap on four pairs can exclude zero"
 
 
 # ------------------------------------------------------------------------------------------------- 5. S1, S2 and S3
@@ -360,14 +365,59 @@ def test_every_row_with_a_models_score_says_that_the_fallbacks_are_not_counted_a
     assert confirmatory == {"verdict": "", "C2.1": "", "C2.2": "", "C1 llm-A": NOT_YET}
 
 
+def runs_of(lab, seq):
+    return next(e for e in lab.events if e["seq"] == seq)["data"]["text"]
+
+
+def test_the_recount_of_each_campaign_with_models(tmp_path):
+    """Section 20 and event 3644: T4.9 reads API logs, so the sft- arms wait for a recount of their own."""
+    def named(lab, arms, actor="integrity-auditor"):
+        runs = {e["data"]["arm"]: e["data"]["run_id"] for e in lab.events if e["type"] == "run_start"}
+        return lab.note(f"Fallback days counted again: {', '.join(runs[a] for a in arms)}.", actor)["seq"]
+    models, small, early = ("llm-A", "llm-A-practice"), ("sft-small", "sft-base"), []
+    lab = whole(tmp_path, tier2(), small_models(), later=lambda lab: early.append(named(lab, models)))
+    right, one, another, own = named(lab, models), named(lab, models[:1]), named(lab, models, "run-operator"), named(lab, small)
+    of_sft = NOT_YET.replace("T4.9", "the recount of sft-v1")
+    c, res = of(lab, ("H2", "H1", "H5"), (2,))
+    assert {r["comparison"]: r.get("not_yet", "") for r in A.tables_of(res, c)["confirmatory"] if r["comparison"] != "verdict"} == {
+        "C2.1": "", "C2.2": "", "C1 llm-A": NOT_YET, "C5.1": of_sft, "C5.2 llm-A": NOT_YET.replace("T4.9", "T4.9 and the recount of sft-v1")}
+    assert {r["arm"]: r["not_yet"] for r in rows(res, "per_arm", on="P_LLM") if r["not_yet"]} == dict.fromkeys(models, NOT_YET) | dict.fromkeys(small, of_sft)
+    assert {r["arm"]: r["mark"] for r in rows(res, "metrics", metric="notes cut short")} == {
+        a: f"not yet counted again ({'T4.9' if a in models else 'the recount of sft-v1'})" for a in (*models, *small)}
+
+    def told(**entries):
+        now = replace(c, log=replace(c.log, config=c.log.config | {"recount_models": {k.replace("_", "-"): v for k, v in entries.items()}}))
+        return now, [A.not_yet(now, *arms) for arms in (("llm-A",), ("ppo", "sft-base"), ("sft-small", "llm-A"), ("ppo", "pto"))]
+    now, words = told(llm_v1=right)
+    assert words == ["", of_sft, of_sft, ""]
+    assert next(r["mean"] for r in D.metrics(now, ("llm-A",), PAIRS, set()) if r["metric"] == "notes cut short") == "0.000"
+    assert told(llm_v1=right, sft_v1=own)[1] == [""] * 4
+    for entry, why in ((early[0], "is older than the closing note of its block"), (one, "does not name"), (another, "is no note of the integrity-auditor")):
+        with pytest.raises(R.Refused, match=f"recount of llm-v1: {entry} {why}"):
+            told(llm_v1=entry)
+        then = replace(c, log=replace(c.log, first=True, config=c.log.config | {"recount_models": {"llm-v1": entry}}))
+        assert A.not_yet(then, "llm-A") == NOT_YET, "section 16"
+    alone = replace(now, records={k: r for k, r in now.records.items() if k[0] != "llm-A-practice"})
+    alone.log.config["recount_models"] = {"llm-v1": one}
+    assert A.not_yet(alone, "llm-A") == "", "an arm without an episode has no run to name"
+    elsewhere = replace(alone, log=replace(alone.log, listed=alone.log.listed | {k: (5, 0, "") for k, r in now.records.items() if k[0] == "llm-A" and r["run_id"] in runs_of(lab, one)}))
+    with pytest.raises(R.Refused, match="does not name"):
+        A.not_yet(elsewhere, "llm-A")
+    lab.close(3)
+    log = checked(lab, ("H2", "H1"), (2,)).log
+    assert not log.first and R.at_first_closing(log, (1, 2, 3)).first
+
+
 def test_the_tables_on_both_sets_of_pairs(campaign):
     """D37: the tables on P_LLM have every arm, on the same pairs."""
     _, _, res = campaign
     tier1, models = ["naive", "heuristic", "pto", "ppo", "pac-A", "oracle", "hindsight"], ["llm-A", "llm-A-practice"]
-    for name in ("per_arm", "metrics", "price_labels", "profile"):
+    for name in ("per_arm", "metrics", "price_labels", "profile", "per_world"):
         found = {where: list(dict.fromkeys(r["arm"] for r in rows(res, name, on=where))) for where in ("P_test", "P_LLM")}
         assert found == {"P_test": tier1, "P_LLM": tier1 + models}, name
-    assert {where: {r["arm"] for r in rows(res, "per_world", on=where)} for where in ("P_test", "P_LLM")} == {"P_test": set(tier1), "P_LLM": set(models)}
+        assert {(r["on"], r["of_pairs"], r["which"]) for r in rows(res, name)} == {("P_test", 8, ""), ("P_LLM", 8, "on the pairs that the model arms played")}
+    first = {(r["on"], r["arm"]): r["iqm"] for r in rows(res, "per_world", level="world", name=W1)}
+    assert (first["P_test", "heuristic"], first["P_LLM", "heuristic"], first["P_LLM", "llm-A"]) == ("0.485", "0.485", "0.185")
     captions = said(res, where="caption")
     assert any("at each grid point" in x and "not for the whole curve" in x for x in captions) and any("no other store" in x for x in captions)
 
@@ -394,7 +444,7 @@ def test_rows_that_a_decision_takes_away(tmp_path, what, arm):
         assert r["says"] == f"not available ({d})" and not {"difference", "pairs", "difference_of_iqms"} & r.keys()
     assert (counted(res)["0"], counted(res)["0.5"]) == (53, 18)
     row = next(r for r in rows(res, "per_arm", on="P_test") if r["arm"] == arm)
-    assert row == {"on": "P_test", "arm": arm, "mark": f"not available ({d})"}
+    assert row == {"on": "P_test", "of_pairs": 8, "which": "", "arm": arm, "mark": f"not available ({d})"}
     others = {r["mean_NS_h"] for r in rows(res, "per_arm") if r["arm"] != arm}
     assert (others == {f"not available ({d})"}) == (what == "above_bound")
     if what == "fallback":
