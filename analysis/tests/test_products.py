@@ -2405,22 +2405,43 @@ def test_a_refusal_in_the_copy_for_a_first_closing_note_takes_this_part_alone(sh
 
 @pytest.mark.filterwarnings("ignore:.*found in sys.modules")
 def test_the_second_run_that_the_condition_on_e47_needs(shop, monkeypatch, tmp_path):
-    """prof-stats' condition (event 4047): the case above again, with nothing but `above_bound` changed in the configuration. This part is then in the copy, and
-    everything else is as it was."""
-    d, before, closed, _ = repaired(shop, monkeypatch, tmp_path / "one", {("pto", 3, 4): 18, ("pto", 3, 1): -18})
-    shop.lab.config["above_bound"] = {f"pto/{W1}/2/-": d}
+    """prof-stats' condition (event 4047): the case above again, and nothing changed in the configuration but one name under the key that the copy alone reads. No
+    file of the run says anything else outside the copy, and this part is in the copy."""
+    def outside(run):
+        """{each file: its text}, without the copy, which has tables of its own and one key in the file of the groups and in the closed one."""
+        files = {f.relative_to(run).as_posix(): f.read_text() for f in run.rglob("*") if f.is_file() and "first_closing_note" not in f.name}
+        for name in "constructed_groups.json", "blobs/constructed_closed.json":
+            files[name] = {k: v for k, v in json.loads(files[name]).items() if k != "first_closing_note"}
+        return files
+    d, before, closed, waits = repaired(shop, monkeypatch, tmp_path / "one", {("pto", 3, 4): 18, ("pto", 3, 1): -18})
+    shop.lab.config["above_bound_first_note"] = {f"pto/{W1}/2/-": d}
     after, _, closed_after = the_run(shop, monkeypatch, tmp_path / "two", ("H2", "H1"))
-    for name in "sentences", "claims":
-        one, two = (json.loads((tmp_path / run / f"constructed_{name}.json").read_text()) for run in ("one", "two"))
-        assert one == two and one, name
-    assert {name: rows for name, rows in after.items() if name in before} == before | {"first_closing_note_waits": before["waits"]}, "the row of what waits is gone"
+    one, two = (outside(tmp_path / run) for run in ("one", "two"))
+    assert one.keys() == two.keys() >= {"constructed_claims.json", "constructed_sentences.json", "constructed_result.json", "tables/constructed_reruns.csv"}
+    assert [name for name in one if one[name] != two[name]] == []
+
+    head, *rest = after["first_closing_note"]
+    assert head["result"] == f"Before the repair under {d}: one episode was above the hindsight bound on an item alone (pto/{W1}/2/-)." and rest == before["first_closing_note"]
     assert {f"first_closing_note_{name}" for name in MINE & before.keys()} <= after.keys() - before.keys()
-    copy = closed_after.pop("first_closing_note")
-    assert closed_after == closed
+    assert after["first_closing_note_waits"] == before["waits"] != waits["waits"], "the row of what waits is gone"
+    assert row(after["first_closing_note_reruns"], comparison="C2.2", how="NS_h")["mark"] == f"not available ({d})"
     for g, now, then in ("whole store", 0.151875, 0.151875), ("data", 0.256667, 0.279167), ("edge", 0.08, 0.035):
-        assert [row(x["by_source"], comparison="C2.2", figure="difference", group=g)["estimate"] for x in (closed, copy)] == about(now, then), g
+        assert [row(x["by_source"], comparison="C2.2", figure="difference", group=g)["estimate"] for x in (closed, closed_after["first_closing_note"])] == about(now, then), g
     small = [r for r in after["first_closing_note_by_source"] if r["group"] != "whole store"]
     assert small and all(r["note"] == TOO_FEW and not r["estimate"] for r in small), "else the two runs would give a small group's value on the repaired episode"
+
+
+@pytest.mark.filterwarnings("ignore:.*found in sys.modules")
+def test_that_second_run_stops_where_another_item_has_no_name(shop, monkeypatch, tmp_path):
+    """Two episodes had an item above its bound at the first closing note, and one is named: this part cannot be in the copy, and the run stops and says why."""
+    d, _, _, copy = repaired(shop, monkeypatch, tmp_path / "one", {("pto", u, k): more for u in (3, 4) for k, more in ((4, 18), (1, -18))})
+    assert any(f"2 episodes are above the hindsight bound of their pairs: pto/{W1}/2/-, pto/{W1}/3/-. " in r["why"] for r in copy["waits"])
+    shop.lab.config["above_bound_first_note"] = {f"pto/{W1}/2/-": d}
+    with pytest.raises(R.Refused) as stop:
+        the_run(shop, monkeypatch, tmp_path / "two", ("H2", "H1"))
+    assert str(stop.value).startswith(f"`above_bound_first_note` names pto/{W1}/2/-, and it is for episodes that were above their bound on an item alone at a first closing note")
+    assert str(stop.value).endswith(f". For that note: {STOP}pto/{W1}/3/-. A beaten bound is a fault to repair first (D-0345; event 3453, E26)")
+    assert not (tmp_path / "two" / "tables").exists(), "nothing is written"
 
 
 @pytest.mark.filterwarnings("ignore:.*found in sys.modules")
