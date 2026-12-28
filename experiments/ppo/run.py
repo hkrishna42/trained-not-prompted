@@ -14,8 +14,9 @@ The training seed is the run's --seed. All else is in the run's --config, with p
   timing        true for a run that E is worked out from. 4.3 takes E "from measured throughput only", so such a run plays the whole
                 curve and neither writes nor prints what an episode gave
 
-experiments/ppo/train.py is attempt 0 and stays as it is: the training episodes are written down by wrapping its views (event 2229).
-Every episode of the curve is played by the runner, from the file of its checkpoint (D-0345).
+experiments/ppo/train.py is attempt 0 and stays as it is. The training episodes are written down by wrapping its views (event 2229), and
+each checkpoint when the training reaches it by wrapping its checkpoint(), so that a run which the machine ends leaves those that it
+reached (7.1). Every episode of the curve is played by the runner, from the file of its checkpoint (D-0345).
 
 The run does not start if Python would play other code than the sources hold, if the installed storegym is not src/storegym, if the
 loader refuses a world, or if the list differs from what the network holds. It stops before the curve if a train world was never
@@ -123,17 +124,25 @@ def main():
     start, episodes = time.monotonic(), []
     views = [Logged(storegym.ArmView(storegym.StoreEnv(world=worlds[0]), train=True), slot, episodes) for slot in range(P.HP["n_stores"])]
     rollouts = config["store_days"] // (P.HP["n_stores"] * P.HP["n_steps"])
-    cks = P.train(views, worlds, P.FIXED_G1, seed, rollouts, hp=P.HP,
-                  on_update=lambda k, stats: add(run_dir / "diagnostics.jsonl", {"rollout": k, **stats}))
-    folder, checkpoints = run_dir / "blobs" / "checkpoints", []
+    folder, checkpoints, take = run_dir / "blobs" / "checkpoints", [], P.checkpoint
     folder.mkdir(parents=True)
-    for k, ck in enumerate(cks, 1):
-        file, buffer = folder / f"{k:02d}.pt", io.BytesIO()
+
+    def keep(*args):
+        """In the place of P.checkpoint: train() itself hands them over at its end alone."""
+        ck, k, buffer = take(*args), len(checkpoints) + 1, io.BytesIO()
+        file = folder / f"{k:02d}.pt"
         torch.save(ck, buffer)                                   # not to the file itself, whose name torch would write into it
         file.write_bytes(buffer.getvalue())
         checkpoints.append({"checkpoint": k, "file": str(file.relative_to(run_dir)), "sha256": ev.sha256(buffer.getvalue()),
                             "rollout": ck["rollout"], "store_days": ck["store_days"],
                             "never_varied": [x for x, still in zip(inputs(ck["names"]), ck["c_run"], strict=True) if still]})
+        return ck
+    P.checkpoint = keep
+    try:
+        P.train(views, worlds, P.FIXED_G1, seed, rollouts, hp=P.HP,
+                on_update=lambda k, stats: add(run_dir / "diagnostics.jsonl", {"rollout": k, **stats}))
+    finally:
+        P.checkpoint = take
     trained = time.monotonic()
     (run_dir / "blobs" / "training_episodes.jsonl").write_text("".join(json.dumps(e) + "\n" for e in episodes))
     of = {w: [e["store_days"] for e in episodes if e["world_id"] == w] for w in ids}

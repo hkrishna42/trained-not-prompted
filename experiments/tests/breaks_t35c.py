@@ -55,6 +55,9 @@ BREAKS = [  # file, old text, new text, test file, the names of the tests that s
     # the checkpoints and the curve (D-0345)
     (RUN, "        file.write_bytes(buffer.getvalue())\n", "        torch.save(ck, file)\n", TR, "twenty_checkpoints"),
     (RUN, 'ck["c_run"], strict=True) if still]', 'ck["c_run"], strict=True) if not still]', TR, "twenty_checkpoints"),
+    (RUN, "        file.write_bytes(buffer.getvalue())\n",
+     "        late = globals().setdefault('late', [])\n        late.append((file, buffer.getvalue()))\n        [f.write_bytes(b) for f, b in late if k == 20]\n",
+     TR, "ends_in_its_training"),
     (RUN, "checkpoint=raw[k])", "checkpoint=raw[-1])", TR, "every_point"),
     (RUN, "product(range(len(raw)), ", "product(range(len(raw))[::-1], ", TR, "stand_by_checkpoint"),
     (RUN, 'config["curve_worlds"], config["curve_seeds"]))', 'config["curve_worlds"][:1], config["curve_seeds"]))', TR, "stand_by_checkpoint"),
