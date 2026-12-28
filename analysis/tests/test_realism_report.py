@@ -937,6 +937,7 @@ def test_what_stands_beside_the_comparisons(written):
     comparison isolates, and what the worlds' first days do (1.4); and what was changed for us (1.6)."""
     result, theirs = read(written, "result.json"), read(finished(True).out, "result.json")
     assert result["what_the_fit_had_already_shown_on_these_days"] == {"run": FIT_RUN, "holdout_checks": theirs["holdout_checks"], "item_stores_below_the_floor_on_k": theirs["dispersion_limits"]["holdout"]}
+    assert not set(theirs["dispersion_limits"]["holdout"]) - {"items", "item_stores", "score_at_k_min", "score_at_k_hat", "says"}  # expected, 20: no number of days (D-0409)
     assert result["opens_with"][-1] == SAME_COUNTS == read(written, CLOSED)["opens_with"][-1]
     assert result["beside_the_comparisons"] == [
         SAME_COUNTS,
