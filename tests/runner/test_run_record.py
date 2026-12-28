@@ -34,8 +34,6 @@ def in_other_letters(root):
     return root.parent / "STORE/R-t"
 
 
-@pytest.mark.xfail(strict=True, raises=pytest.fail.Exception,
-                   reason="T4.2c review, minor 2: the next change to experiments/evaluate.py is to refuse these; then this mark goes")
 @pytest.mark.parametrize("second_name", [lambda root: root / "re\u017fults/R-t", by_number, in_other_letters],
                          ids=["results with a long s", "by its number", "the folder results links to, in other letters"])
 def test_a_folder_inside_a_runs_own_is_refused_by_a_second_name_that_is_no_link(official, lab, capfd, second_name):  # noqa: F811

@@ -359,17 +359,21 @@ def test_the_budget_stop_ends_the_run_and_finished_episodes_stand(play):
     assert res["playing"]["seed"] == 1 and "infrastructure_failure" not in res
 
 
-def test_an_error_in_the_episodes_process_shows_its_own_traceback(play):
+def test_an_arms_own_error_is_in_its_log_and_the_run_says_where(play):
+    """What an arm prints, its traceback too, can show single items of a store built from M5. So it stays out of the run's
+    output, which git keeps (D-0307)."""
     with pytest.raises(RuntimeError, match="ended early") as e:
         play([], config={"event_names": ["only one name"]})
-    assert "D-0143" in "".join(e.value.__notes__) and not jsonl(play.rd / "episodes.jsonl")
+    said, log = "".join(e.value.__notes__), (play.rd / "blobs" / "arm.log").read_text()
+    assert "D-0143" in log and "D-0143" not in said and "blobs/arm.log" in said and not jsonl(play.rd / "episodes.jsonl")
 
 
 @pytest.mark.parametrize("kw, error", [({"cap": None}, "cap-usd"), ({"arm": "llm-A-practice"}, "not built")])
 def test_a_run_without_a_cap_or_of_an_arm_not_built_yet_is_refused_before_any_call(play, capfd, kw, error):
-    with pytest.raises((SystemExit, FileNotFoundError)) as e:
+    with pytest.raises((SystemExit, RuntimeError)) as e:
         play([], **kw)
-    assert error in str(e.value) + capfd.readouterr().err and not (play.rd / "llm_calls.jsonl").exists()
+    said = "".join(getattr(e.value, "__notes__", [])) + capfd.readouterr().err
+    assert error in said and not (play.rd / "llm_calls.jsonl").exists()
 
 
 def test_a_world_with_real_events_is_refused_without_the_event_names(play):
@@ -609,8 +613,13 @@ def test_a_sealed_world_is_played_only_in_a_live_official_run_that_declares_it(l
     for name, path in (("protocol", "docs/protocol.md"), ("sim", "src"), ("test-worlds", "docs/protocol.md"), ("arm:naive", "experiments/arms/naive.py")):
         h(lab, "freeze", "add", name, "--actor", "lead", "--paths", path)
     append(lab, "gate_pass", id="G2")
-    play = [sys.executable, "-m", "experiments.evaluate", "--arm", "naive", "--world", str(tmp_path / "w.json"), "--seeds", "0", "--campaign", "c"]
+    play = ["--arm", "naive", "--world", str(tmp_path / "w.json"), "--seeds", "0", "--campaign", "c"]
+    runner, by_hand = [sys.executable, "-m", "experiments.evaluate"], ["sh", "-c", 'echo "$1" | "$2" -m experiments.evaluate --episode', "sh"]
     sealed = {"HARNESS_RUN_KIND": "official", "HARNESS_WORLDS": "test"}
+
+    def episode(*args):
+        """The episode's process started without the runner: it reads what it plays (T4.2d)."""
+        return [*by_hand, json.dumps({"argv": [*play, *args]}), sys.executable]
 
     def run(kind, worlds, *cmd, ok):
         rid = h(lab, "run", "exec", "--actor", "run-operator", "--arm", "naive", "--kind", kind, "--worlds", worlds, "--config", OWN,
@@ -619,22 +628,22 @@ def test_a_sealed_world_is_played_only_in_a_live_official_run_that_declares_it(l
 
     for family, shift in (("shift", {"factor": "s_c", "value": 3 / 7}), ("test", None)):
         (tmp_path / "w.json").write_text(json.dumps(K.make_world(n=3, t=21, family=family, world_id=f"{family}-kit", shift=shift)))
-        [e] = jsonl(run("official", family, *play, ok=True) / "episodes.jsonl")
+        [e] = jsonl(run("official", family, *runner, *play, ok=True) / "episodes.jsonl")
         assert (e["world_family"], e["declared_worlds"], e["days_run"]) == (family, family, 21)
-    log = (run("tune", "dev", "env", *(f"{k}={v}" for k, v in sealed.items()), *play, "--episode", ok=False) / "stdout.log").read_text()
+    log = (run("tune", "dev", "env", *(f"{k}={v}" for k, v in sealed.items()), *episode(), ok=False) / "stdout.log").read_text()
     assert "the ledger has kind tune, not official; the ledger has worlds dev, not test" in log
 
     ended = run("official", "test", "false", ok=False)
     append(lab, "run_start", run_id="R-live", arm="naive", kind="official", mock=False, worlds="test", campaign="c")
     shell = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_") or k in ("HARNESS_HOME", "HARNESS_KEY_FILE")} | sealed
-    for args, env, says in ((["--episode"], {}, "kind None, not official"), (["--episode"], {"HARNESS_WORLDS": "shift"}, "worlds None, not shift"),
-                            (["--episode"], {"HARNESS_RUN_ID": ended.name}, "the ledger has ended 20"),
-                            (["--episode", "--arm", "heuristic"], {"HARNESS_RUN_ID": "R-live"}, "refused: the ledger has arm naive, not heuristic\n"),
-                            (["--episode", "--campaign", "d"], {"HARNESS_RUN_ID": "R-live"}, "refused: the ledger has campaign c, not d\n"),
-                            (["--episode", "--arm", "heuristic"], {"HARNESS_RUN_ID": "R-live", "HARNESS_MOCK": "1"},  # where no arm is compared
-                             "refused: the ledger has mock False, not True\n"),
-                            ([], {"HARNESS_RUN_ID": ended.name, "HARNESS_RUN_DIR": str(ended)}, "the ledger has ended 20")):
-        out = subprocess.run([*play, *args], cwd=lab, env=shell | env, capture_output=True, text=True, check=False)
+    for cmd, env, says in ((episode(), {}, "kind None, not official"), (episode(), {"HARNESS_WORLDS": "shift"}, "worlds None, not shift"),
+                           (episode(), {"HARNESS_RUN_ID": ended.name}, "the ledger has ended 20"),
+                           (episode("--arm", "heuristic"), {"HARNESS_RUN_ID": "R-live"}, "refused: the ledger has arm naive, not heuristic\n"),
+                           (episode("--campaign", "d"), {"HARNESS_RUN_ID": "R-live"}, "refused: the ledger has campaign c, not d\n"),
+                           (episode("--arm", "heuristic"), {"HARNESS_RUN_ID": "R-live", "HARNESS_MOCK": "1"},  # where no arm is compared
+                            "refused: the ledger has mock False, not True\n"),
+                           ([*runner, *play], {"HARNESS_RUN_ID": ended.name, "HARNESS_RUN_DIR": str(ended)}, "the ledger has ended 20")):
+        out = subprocess.run(cmd, cwd=lab, env=shell | env, capture_output=True, text=True, check=False)
         assert (out.returncode, out.stdout) == (2, "") and says in out.stderr
     assert [f.name for f in ended.iterdir()] == ["stdout.log"]
 
