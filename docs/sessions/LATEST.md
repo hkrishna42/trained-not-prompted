@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T03:58:30Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 46/111 done. Ledger: 3286 events.
+== LAB BRIEF 2026-12-28T04:06:36Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 46/111 done. Ledger: 3308 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -22,17 +22,18 @@ Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-Last handover (2026-12-27T23:41:52Z by lead):
-  (1) ALL FOUR amendment texts have passed every reviewer and stand on main at 6018030204e41222850e602466619db53bd88bad: T1.11 (A to D), T2.4b (E), T2.6d (V; fifth version, event 3013), T3.7c (W; third version, events 3006, 3007, 3008, 3014, 3016). The integrity-auditor rebuilt both documents from prereg-v1 with the four drafts and got the lead's values: protocol 5fd9ab90b0ea941f3c61eb4072183abb44d4e667963820f9e6d18e69407e8e84, env_spec 7e4a8c2e8572f3faa38758e5979a9238bf77b92e51bddd4bfff0b457d1ad8902 (event 3018). The page for Hari is docs/review_responses/T1.11-for-hari.md, with the auditor's three corrections. (2) T3.7c's round 2: three passes, prof-stats asked for two repairs in W9.1; the p
-  NEXT: 1. Hari's signed note on the four texts at 6018030204e41222850e602466619db53bd88bad, with yes or no on W23, the full hash of the G1 commit and the line for Q-031. 2. After it: the merge as listed in the four drafts under 'The merge' and in the lead's notes (decisions with am_decisions.py, T2.4a-gaps.md on main, T3.1's branch d5ac461 and cf54dfd, freeze lift, am_place.py, hashes before and after V1
-  RISKS: The limit for the texts is the end of 28 December UTC (D-0302). If Hari refuses an item, parts of others go with it; each draft lists which. T2.9b's text (X4, and the end value if the gate fires) needs one more short signature later. No code of T2.4a, T2.6c, T3.7b or T4.2d is on main or reviewed. T3
+Last handover (2026-12-28T04:06:34Z by lead):
+  (1) T2.9b's text (X1 to X9) is complete: sixth version, on main and public at 1920f860bf6223ddd69ebf8650c2b692ba2a0a7a, confirmed by integrity-auditor (3256), prof-rl (3255), prof-stats (3258) and prof-or (3259). With all five texts the documents are protocol 7414136281b5130cecdd85b55f3b125cbb19c948cf521f1c945298dcca5db3ab and env_spec 3af091e1554f728a4ad41756a8198f5918c93fe4500479d84e032a60d822b73e. The page for Hari is docs/review_responses/T2.9b-for-hari.md. Its points for the owners of later tasks are filed (3262 to 3275, 3277 to 3279). (2) Both signatures are open: the four texts at 6018030204e41222850e602466619db53bd88bad and this one. (3) The item check (D-0307) covers groups of one t
+  NEXT: 1. Hari's two signed notes (commands in the lead's closing message and in both pages). Then the merge day: decisions with am_decisions.py and filedec.sh, the group decision, X8 and X9 (texts ready), freeze lift, am_place.py, hashes before and after V18, freeze v2; T3.1 (c065f84) with cf54dfd and its runs, T3.3b with its comparison, then T4.2d, T2.6c, T3.5a. 2. T2.4a: compare run-operator's runs wi
+  RISKS: T2.4 may not read a sale before both texts are signed (X9 binds it too), the generator and the fitting code are frozen, the secret part is drawn and T2.10a's definitions are on main. T2.9b's four confirmations are ledger notes of reviewers whose filed verdict is a pass on an earlier version (the aud
 Reviews not yet passed:
   task:T2.4a prof-stats: revise (docs/reviews/task-T2.4a__prof-stats__r1.md)
   task:T2.4a integrity-auditor: revise (docs/reviews/task-T2.4a__integrity-auditor__r1.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  task:T3.7b prof-stats: revise (docs/reviews/task-T3.7b__prof-stats__r1.md)
   task:T2.6c prof-stats: revise (docs/reviews/task-T2.6c__prof-stats__r1.md)
   task:T2.6c integrity-auditor: revise (docs/reviews/task-T2.6c__integrity-auditor__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T4.2d prof-rl: revise (docs/reviews/task-T4.2d__prof-rl__r1.md)
+  task:T3.7b prof-stats: revise (docs/reviews/task-T3.7b__prof-stats__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
