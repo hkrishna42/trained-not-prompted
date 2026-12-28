@@ -65,6 +65,13 @@ def test_the_total_at_every_step(n):
     assert p["limit_usd"] == D(540)
 
 
+def test_the_money_that_must_be_unspent_for_each_step_is_the_hand_cases_limit_amount():
+    """What Hari needs when he weighs a higher cap (step 7): section 2's column "Unspent at which the total is the limit"."""
+    needed = R.project(D(600), [A, B, C])["unspent_needed_usd"]
+    assert needed == [D(x) for x in ("2751.10", "1887.10", "1880.90", "1319.30", "1196.90", "970.10", "710.90")]
+    assert [R.project(x, [A, B, C])["step"] for x in needed] == list(range(7))
+
+
 @pytest.mark.parametrize("n, unspent, step", [
     (3, "2751.10", 0), (3, "2751.09", 1), (3, "1887.10", 1), (3, "1887.09", 2), (3, "1880.90", 2), (3, "1880.89", 3),
     (3, "1319.30", 3), (3, "1319.29", 4), (3, "1196.90", 4), (3, "1196.89", 5), (3, "970.10", 5), (3, "970.09", 6),
@@ -144,6 +151,12 @@ def test_a_planning_estimate_is_priced_by_the_clients_own_table_cost_and_reserve
     lines = [json.loads(x) for x in (run.dir / "llm_calls.jsonl").read_text().splitlines()]
     assert {(x["mock"], x["cost_source"], x["event"]) for x in lines} == {(True, "table", "ok")}
     assert {x["served_model"] for x in lines} == {x["model"] for x in lines} == {"planning/m/a", "planning/m/b"}  # no line names a model as served
+
+
+def test_the_printed_money_is_rounded_up_so_that_it_is_never_too_little(run, capsys):
+    run(MEASURED)
+    row = next(x for x in capsys.readouterr().out.splitlines() if x.startswith("| measured | m/a + m/b + m/c | 3,"))
+    assert row == "| measured | m/a + m/b + m/c | 3, P_LLM at 12 pairs | 711 | 1,320 | 2,752 | 6, 6, 6 |"  # of 710.90, 1,319.30 and 2,751.10
 
 
 def test_a_dearer_reasoning_price_and_a_price_per_request_are_the_clients_to_apply(run):

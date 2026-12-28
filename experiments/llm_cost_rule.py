@@ -15,9 +15,11 @@ INPUT.json, before it (a planning estimate; needs --mock): "prices" (OpenRouter'
     "tokens": {"<case>": {"day": [input, output], "iteration": [input, output]}}, "prompt_bytes": ..., "max_tokens": ...
   The logged client prices these tokens itself, through its test double, so there is no second price formula here.
 
-Writes result.json (metrics: the step reached for each case and choice) and prints the same as a table.
+Writes result.json (metrics: the step reached for each case and choice) and prints two tables: the totals of all steps beside
+the limit, and the money that must be unspent for 6 pairs, 12 pairs and the full plan, rounded up to whole dollars.
 """
 import json
+import math
 import os
 import sys
 from decimal import Decimal
@@ -74,6 +76,7 @@ def project(unspent, models):
     step = next((s for s, total in enumerate(totals) if total <= limit), 7)  # 9.6: cut only what exceeds the limit
     kept = min(step, 6)
     return {"limit_usd": limit, "step": step, "cut": CUTS[step], "total_usd": totals[kept], "totals_usd": totals,
+            "unspent_needed_usd": [total / Decimal("0.9") for total in totals],
             "outages_in_the_free_tenth": [int((unspent - limit) // (OUTAGE_TRIES * m["usd_reserve"])) for m in models],
             "parts": parts(models, kept)}
 
@@ -123,11 +126,13 @@ def main():
                  metrics={f"{p['case']}: {' + '.join(p['choice'])}": p["step"] for p in out})
     if planning:
         print("Planning estimate from stated token counts at list prices. No model was called; this is no result.\n")
-    print("| Case | Models, A first | " + " | ".join(f"step {s}" for s in range(7)) + " | Limit | Step reached | Outages in the tenth |")
-    print("|---" * 12 + "|")
+    print("| Case | Models, A first | " + " | ".join(f"step {s}" for s in range(7)) + " | Limit |\n" + "|---" * 10 + "|")
     for p in out:
-        print(f"| {p['case']} | {' + '.join(p['choice'])} | " + " | ".join(f"{t:,.0f}" for t in p["totals_usd"])
-              + f" | {p['limit_usd']:,.0f} | {p['step']}, {p['cut']} | {', '.join(map(str, p['outages_in_the_free_tenth']))} |")
+        print(f"| {p['case']} | {' + '.join(p['choice'])} | " + " | ".join(f"{t:,.2f}" for t in (*p["totals_usd"], p["limit_usd"])) + " |")
+    print("\n| Case | Models, A first | Step reached | Needed for 6 pairs | for 12 pairs | for the full plan | Outages in the tenth |\n" + "|---" * 7 + "|")
+    for p in out:
+        needed = " | ".join(f"{math.ceil(p['unspent_needed_usd'][s]):,}" for s in (6, 3, 0))
+        print(f"| {p['case']} | {' + '.join(p['choice'])} | {p['step']}, {p['cut']} | {needed} | {', '.join(map(str, p['outages_in_the_free_tenth']))} |")
 
 
 if __name__ == "__main__":
