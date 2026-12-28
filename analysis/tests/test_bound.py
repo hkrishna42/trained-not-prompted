@@ -120,7 +120,7 @@ FAULTS = {  # what is wrong: (the words of confirm.py, what replaces them)
     "a name covers every episode": ("over = sorted(found - named.keys())", "over = sorted(() if named else found)"),
     "the fallback passes like the rest": ('named = {} if c.log.config.get("fallback") else c.log.config.get("above_bound", {})',
                                           'named = c.log.config.get("above_bound", {})'),
-    "a name that covers nothing is accepted": ('idle = sorted(c.log.config.get("above_bound", {}).keys() - res.above)', "idle = []")}
+    "a name that covers nothing is accepted": ('idle = sorted(config.get("above_bound", {}).keys() - res.above)', "idle = []")}
 
 
 def cases(A, lab, d, root):
@@ -129,14 +129,14 @@ def cases(A, lab, d, root):
     configs = ({}, {"above_bound": {EPISODE: d}}, {"above_bound": {other: d}}, {"above_bound": {EPISODE: d}, "fallback": d, "fallback_words": WORDS},
                {"above_bound": {EPISODE: d, other: d}})
     found = [answer(A, lab, root / str(i), **config) for i, config in enumerate(configs)]
-    return [x if isinstance(x, str) else (x["reruns"]["C2.1", "NS_h"]["mark"], x["reruns"]["C2.1", "NS_h"]["difference"]) for x in found]
+    return [x if isinstance(x, str) else [x["reruns"].get(("C2.1", "NS_h"), {}).get(what) for what in ("mark", "difference")] for x in found]
 
 
 def test_each_planted_fault_makes_an_answer_wrong(tmp_path):
     lab = with_one_above(tmp_path / "lab")
     d, source = lab.decision("The episode above the bound was examined."), Path(A.__file__).read_text()
     right = cases(A, lab, d, tmp_path / "right")
-    assert [isinstance(x, str) for x in right] == [True, False, True, True, True] and right[1] == (f"not available ({d})", "")
+    assert [isinstance(x, str) for x in right] == [True, False, True, True, True] and right[1] == [f"not available ({d})", ""]
     for i, (name, (old, new)) in enumerate(FAULTS.items()):
         assert source.count(old) == 1, name
         file = tmp_path / f"faulty{i}.py"
@@ -222,6 +222,10 @@ def test_7_8s_record_divides_by_the_bound():
     assert found["sigma"] == pytest.approx(0.1017095 / 2, abs=1e-7) and found["dev_pairs"] == 30
     with pytest.raises(R.Refused, match="no record of oracle"):
         A.sensitivity_records(rows, ("H2",), {})
+    rows[2]["profit"] = 201.0
+    with pytest.raises(R.Refused, match="one episode is above the hindsight bound of its pair: heuristic/D0/1000/-") as e:
+        A.sensitivity_records(rows, ("H2",), {"fallback": "D-0001"})
+    assert "201" not in str(e.value)
 
 
 def test_the_fallback_changes_no_record_that_it_was_given(tmp_path):
