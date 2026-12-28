@@ -138,6 +138,18 @@ def test_anchors_of_another_version(c, arm, tree):
         found(D.dev_table, c)
 
 
+def test_a_reference_arm_that_was_frozen_after_another_ones_pilot_runs(c):
+    one = runs(c, "pilot-v1", "naive")[0]
+    one.start["freezes"] = {"arm:naive": "tree-naive"}
+    assert scores(found(D.dev_table, c))["heuristic", "the final dev score"]["dev_mean"] == "0.530"
+    one.start["freezes"] = {"arm:naive": "tree-naive-2"}
+    with pytest.raises(R.Refused, match="two versions of naive"):
+        found(D.dev_table, c)
+    runs(c, "pilot-v1", "naive")[1].start["freezes"] = {"arm:naive": "tree-naive-2"}
+    with pytest.raises(R.Refused, match="arm:naive"):
+        found(D.dev_table, c)
+
+
 def test_no_anchors_at_all(c):
     without(c, *runs(c, "pilot-v1", "naive"))
     with pytest.raises(R.Refused, match="naive has no official episode on the development pairs"):
@@ -435,6 +447,7 @@ def test_the_pilots_sentences_come_first_in_the_abstract(c):
     D.add(res, c)
     assert said(res, where="abstract") == [HEADROOM, PRICING.format(" with markdowns"), *before] and before
     assert said(res, "pilot") == texts(found(D.framing, c)) and res.tables["pilot"] and res.tables["dev_and_test"]
+    assert said(res, "table pilot", where="caption") == ["The pilot of section 10.1, on development worlds. No claim rests on it."]
 
 
 def test_the_pilots_sentences_under_the_fallbacks_words(c, made):
