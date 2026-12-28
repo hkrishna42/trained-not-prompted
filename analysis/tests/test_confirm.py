@@ -1,45 +1,17 @@
-"""Protocol 7.2 to 7.8, 8.4 to 8.6, 13.2 and 13.4 on constructed inputs. Every expected answer is in sections 1 to 6 of
-docs/review_responses/T3.7b-expected.md, written before analysis/confirm.py existed."""
+"""Protocol 7.2 to 7.8, 8.4 to 8.6, 13.2 and 13.4 on constructed inputs. Every expected answer is in sections 1 to 6, 9 and 10 of
+docs/review_responses/T3.7b-expected.md, written before the code that it tests."""
 import re
 from pathlib import Path
 
 import numpy as np
 import pytest
+from arms import NAN, cents, data, simple
 from hypothesis import given
 from hypothesis import strategies as st
 
 from analysis import confirm as A
 
 DELTA = 0.05
-NAN = np.nan
-
-
-def cents(*v):
-    return [x / 100 for x in v]
-
-
-def data(policy, other, *, a="ppo", b="heuristic", bound=1.5, lost=(), crashed=(), x=(0.0,), gap=None, naive=None, names=None):
-    """Two arms on constructed pairs of two worlds, with NS as given: naive earns 0 and oracle 1, so NS is the profit.
-    policy and other are (pairs), (pairs, seeds) or (pairs, levels, seeds); lost and crashed are places in them."""
-    ns = {a: np.array(policy, float), b: np.array(other, float)}
-    ns = {k: v[:, None, None] if v.ndim == 1 else v[:, None, :] if v.ndim == 2 else v for k, v in ns.items()}
-    n, levels = ns[a].shape[:2]
-    own = {k: np.zeros(v.shape, bool) for k, v in ns.items()}
-    for arm, place in (*((k, p) for k, p in lost), *((k, p) for k, p in crashed)):
-        ns[arm][place] = NAN
-    for arm, place in crashed:
-        own[arm][place] = True
-    gap = np.ones((n, levels)) if gap is None else np.array(gap, float)
-    low = np.zeros((n, levels)) if naive is None else np.array(naive, float)
-    half = (n + 1) // 2
-    pairs = [(f"W{1 + i // half}", i % half) for i in range(n)]
-    return A.Data(a, b, pairs, {k: low[..., None] + v * gap[..., None] for k, v in ns.items()}, own, low, low + gap,
-                  low + bound * gap, np.array(x, float), names or {})
-
-
-def simple(d, **kw):
-    """The other arm at 0, so the differences are d themselves."""
-    return data(d, np.zeros(len(d)), **kw)
 
 
 # --------------------------------------------------------------------------------------------- 1. the sign-flip test
@@ -158,7 +130,7 @@ UNABLE = ("This could not be checked with {}: with {} pairs, that test could not
 
 
 def h2(heuristic, pto, **kw):
-    return A.h2_sentences(A.compare(simple(heuristic, **kw), 0.0125), A.compare(simple(pto, b="pto"), 0.0125), SENS)
+    return A.h2_sentences(A.compare(simple(heuristic), 0.0125), A.compare(simple(pto, b="pto"), 0.0125), SENS, **kw)
 
 
 def test_h2_holds():
@@ -170,13 +142,20 @@ def test_h2_holds():
                  UNABLE.format("the interquartile mean", 8) + "s were 0.235 against the tuned heuristic and 0.335 against the planner."]
 
 
+def test_h2_without_a_markdown():
+    """13.5: no perishable SKU has a price below list."""
+    s = h2(AHEAD, AHEAD, markdowns=False)[0]
+    assert " than both a tuned base-stock heuristic and a stochastic predict-then-optimise planner, on held-out" in s
+
+
 def test_h2_when_a_classical_arm_is_ahead():
     head = "Under equal, logged tuning budgets, the tuned heuristic closed more of " + GAP + " than these trained policies"
     s = h2(BEHIND, AHEAD)[0]
     assert s.startswith(head) and "(0.235, 97.5% interval 0.210 to 0.260), while these policies closed more of the gap than the planner (0.235" in s
     s = h2(BEHIND, UNCLEAR)[0]
     assert s.startswith(head) and ") and these policies were not distinguished from the planner (0.000, 97.5% interval -0." in s
-    assert not any("could not establish" in x for x in h2(BEHIND, UNCLEAR)), "W10 (i): what the design could detect is in the table"
+    assert any("Against the planner, the design could not establish" in x for x in h2(BEHIND, UNCLEAR))
+    assert not any("could not establish" in x for x in h2(BEHIND, UNCLEAR, abstract=True)), "13.2: there it is printed in the results"
     assert any("With 5 pairs left, this test could not have rejected" in x for x in h2(BEHIND, cents(1, -2, 3, -4, 5)))
     s = h2(BEHIND, cents(*range(-37, -29)))[0]
     assert "the tuned planner and the tuned heuristic closed more of" in s and s.index("0.335") < s.index("0.235")
@@ -189,7 +168,7 @@ def test_h2_not_distinguished():
     assert s[0].startswith("Under equal, logged tuning budgets, these trained policies were not distinguished from the tuned heuristic, on held-out")
     assert ") and were ahead of the planner (0.235, 97.5% interval 0.210 to 0.260)." in s[0]
     assert s[1] == ("Against the tuned heuristic, the design could not establish whether the difference lies within 0.05; it could detect "
-                    "differences of about 0.028 with 120 pairs, and its equivalence test at 0.05 had power of about 0.999.")
+                    "differences of about 0.028 with 120 pairs, of which 8 were left, and its equivalence test at 0.05 had power of about 0.999.")
     s = h2(UNCLEAR, UNCLEAR)
     assert "not distinguished from either tuned classical arm, on" in s[0] and s[0].count("97.5% interval") == 2
     assert [x.split(",")[0] for x in s[1:]] == ["Against the tuned heuristic", "Against the planner"], "no yes, so nothing to check"
@@ -213,11 +192,11 @@ def test_too_few_pairs_left():
 MODELS = {"llm-A": {"name": "model-a", "date": "2027-02-01"}, "llm-B": {"name": "model-b", "date": "2027-02-02"}}
 
 
-def h1(a, b, n=24, named=True, why=()):
+def h1(a, b, n=24, named=True, why=(), abstract=False):
     names = {m: x["name"] for m, x in MODELS.items()}
     study = {m: A.compare(simple(d, b=m, names=names), 0.025) if d is not None else None for m, d in (("llm-A", a), ("llm-B", b))}
     return A.h1_sentences(study, MODELS, {"llm-A": {"mde": 0.0588, "n": n}, "llm-B": {"mde": 0.0832, "n": n}},
-                          {"llm-A": why, "llm-B": why}, gap_named=named)
+                          {"llm-A": why, "llm-B": why}, named, abstract)
 
 
 def test_h1():
@@ -229,12 +208,40 @@ def test_h1():
     assert s[1].startswith("model-a (2027-02-01) closed more of the gap")
     s = h1(UNCLEAR, AHEAD)
     assert s == [("Against model-a, the difference was not distinguished; the design could detect differences of about 0.059 with 24 "
-                 "pairs (7.8).")], "a model that the policies lead is not mentioned"
-    assert h1(cents(-1, 2, 3, 4, 5, 6), AHEAD, n=6)[0].endswith(
-        "with six pairs, the test could establish a lead only if all six differences went the same way (7.8).")
+                 "pairs, of which 8 were left (7.8).")], "a model that the policies lead is not mentioned"
     s = h1([0.0] * 8, None, why=("the budget ran out",))
     assert s[0] == "Against model-a, the difference was not distinguished." and "established to be smaller than 0.05" in s[1]
     assert s[-1] == "There is no result against model-b, because the budget ran out."
+
+
+@pytest.mark.parametrize("d, planned, ending", [
+    (cents(1, -2, 3, -4, 5), 24, "with 5 pairs left, this test could not have rejected, whatever the differences were."),
+    ([0.5], 24, "with one pair left, this test could not have rejected, whatever the differences were."),
+    (cents(-1, 2, 3, 4, 5, 6), 6, "with six pairs, the test could establish a lead only if all six differences went the same way (7.8)."),
+    (cents(-1, 2, 3, 4, 5, 6), 24, "with six pairs, the test could establish a lead only if all six differences went the same way (7.8)."),
+    (cents(*[20, -20] * 12), 24, "the design could detect differences of about 0.059 with 24 pairs (7.8)."),
+    (cents(*[20, -20] * 10), 24, "the design could detect differences of about 0.059 with 24 pairs, of which 20 were left (7.8).")])
+def test_how_the_sentence_on_a_model_that_is_not_distinguished_ends(d, planned, ending):
+    """13.2's ordered list, (b) to (d); (a) is in test_h1 and below."""
+    assert h1(d, AHEAD, n=planned)[0] == "Against model-a, the difference was not distinguished; " + ending
+
+
+def test_practical_equivalence_lost_to_an_arms_own_errors_ends_that_sentence_too():
+    ns = np.full((8, 10), 0.5)
+    ns[7] = [-0.6] + [5.6 / 9] * 9
+    names = {"llm-A": "model-a"}
+    s = A.compare(data(ns, [0.5] * 8, b="llm-A", names=names, crashed=[("ppo", (i, 0, 9)) for i in range(3)]), 0.025)
+    assert s.main.above.fails == ("ppo",) and s.main.lead == "neither"
+    said = A.h1_sentences({"llm-A": s}, MODELS, {}, {}, gap_named=True)
+    assert said[0] == "Against model-a, the difference was not distinguished." and said[1] == s.equivalence()[0]
+    assert "smaller than 0.05. This was no longer established once the 3 episodes that the trained policy lost" in said[1]
+
+
+def test_a_model_that_the_policies_lead_has_its_sentences_in_the_results_alone():
+    """12 pairs of one size: that rerun gives another result, and 13.2 has no sentence on a model that the policies lead."""
+    flag = "This depends on the summary statistic: with the interquartile mean, the result is these policies not distinguished from model-b."
+    assert flag in h1(UNCLEAR, [0.1] * 12) and flag not in h1(UNCLEAR, [0.1] * 12, abstract=True)
+    assert flag in h1(AHEAD, [0.1] * 12, abstract=True)
 
 
 @pytest.mark.parametrize("lacks, expected", [
@@ -277,14 +284,14 @@ def own_error(low, crashed=True):
 
 
 def changed(study):
-    return {how.name for how, _ in study.changes()}
+    return {c.how.name for c in study.changes}
 
 
 def test_ppo_loses_one_seed_on_one_pair_and_stays_ahead():
     s = own_error(0.60)
-    assert (s.main.up.p, s.main.up.own, s.main.lead) == (2 / 256, 2 / 256, "ahead")
+    assert (s.main.up.p, s.main.up.own, s.main.lead) == (2 / 256, {"ppo": 2 / 256}, "ahead")
     assert A.span(s.main.ends) == "0.019 to 0.200" and A.span(s.main.own_ends["ppo"]) == "0.012 to 0.200"
-    assert s.withdrawn() == [] and changed(s) == {"zero", "ten"}
+    assert s.taken_back() == [] and changed(s) == {"zero", "ten"}
     assert (s.reruns["iqm"].up.p, s.reruns["zero"].up.p, s.reruns["ten"].up.p) == (4 / 256, 4 / 256, 2 / 128)
     assert s.flags() == [("This depends on how missing episodes are scored and the pairs with all ten seeds: with missing episodes "
                          "scored 0 and only those pairs, the result is these policies not distinguished from the tuned heuristic.")]
@@ -293,27 +300,27 @@ def test_ppo_loses_one_seed_on_one_pair_and_stays_ahead():
 
 def test_the_same_and_the_claim_falls():
     s = own_error(0.10)
-    assert (s.main.up.p, s.main.up.own, s.main.lead) == (2 / 256, 4 / 256, "neither") and s.flags() == s.unchecked() == []
+    assert (s.main.up.p, s.main.up.own, s.main.lead) == (2 / 256, {"ppo": 4 / 256}, "neither") and s.flags() == s.unchecked() == []
     assert A.span(s.main.own_ends["ppo"]) == "-0.010 to 0.200"
-    assert s.withdrawn() == [("On the episodes it completed, the test favoured the trained policy. It no longer did once the one "
-                             "episode that the trained policy lost to its own errors was scored at its lowest result, so we do not "
-                             "make the claim.")]
+    assert s.taken_back() == [("On the episodes it completed, the test favoured the trained policy. It no longer did once the one "
+                              "episode that the trained policy lost to its own errors was scored at its lowest result (0.103, 97.5% interval "
+                              "-0.010 to 0.200), so we do not make the claim.")]
 
 
 def test_an_episode_lost_for_another_cause_is_only_flagged():
     for low, names, x in ((0.60, {"zero", "ten"}, 0.126), (0.10, {"zero", "ten", "lowest"}, 0.114)):
         s = own_error(low, crashed=False)
-        assert s.main.lead == "ahead" and s.main.up.own is None and s.withdrawn() == [] and changed(s) == names
+        assert s.main.lead == "ahead" and s.main.up.own == {} and s.taken_back() == [] and changed(s) == names
         assert A.could_not_check(s.unchecked()) == [UNABLE.format("the interquartile mean", 8) + f" was {x}."]
 
 
 def test_only_the_favoured_arms_own_errors_are_scored():
     s = A.compare(data(np.full((8, 10), 0.4), [0.5] * 8, crashed=[("ppo", (3, 0, 9))]), 0.0125)
-    assert s.main.lead == "behind" and s.main.down.own is None and s.withdrawn() == []
+    assert s.main.lead == "behind" and s.main.down.own == {} and s.taken_back() == []
     other = np.full(9, 0.5)
     other[8] = 0.2
     s = A.compare(data(np.append(np.full(8, 0.4), 0.1), other, crashed=[("heuristic", (0, 0, 0))]), 0.0125)
-    assert s.main.n == 8 and s.main.down.own is not None
+    assert s.main.n == 8 and s.main.down.own.keys() == {"heuristic"}
 
 
 def test_equivalence_is_under_the_same_condition():
@@ -321,13 +328,14 @@ def test_equivalence_is_under_the_same_condition():
     ns[7] = [-0.6] + [5.6 / 9] * 9
     s = A.compare(data(ns, [0.5] * 8, crashed=[("ppo", (3, 0, 9))]), 0.0125)
     m = s.main
-    assert (m.below.p, m.above.p, m.above.own, m.below.own) == (1 / 256, 1 / 256, 9 / 256, None)
-    assert m.lead == "neither" and not m.equivalent and changed(s) == {"NS_h", "zero", "ten"}
-    assert s.withdrawn() == [("On the episodes completed, the difference from the tuned heuristic was smaller than 0.05. This was no "
-                             "longer established once the one episode that the trained policy lost to its own errors was scored at "
-                             "the lowest result, so we do not claim it.")]
+    assert (m.below.p, m.above.p, m.above.own, m.below.own) == (1 / 256, 1 / 256, {"ppo": 9 / 256}, {})
+    assert m.lead == "neither" and not m.equivalent and changed(s) == {"NS_h"} and s.taken_back() == []
+    assert s.reruns["NS_h"].above.own == {"ppo": 2 / 256} and s.reruns["zero"].above.own == s.reruns["ten"].above.own == {"ppo": 9 / 256}
+    assert s.equivalence() == [("On the episodes completed, the difference from the tuned heuristic was smaller than 0.05. This was no "
+                               "longer established once the one episode that the trained policy lost to its own errors was scored at "
+                               "the lowest result, so we do not claim it.")]
     said = A.h2_sentences(s, A.compare(simple(AHEAD, b="pto"), 0.0125), SENS)
-    assert said[1] == s.withdrawn()[0] and not any("could not establish" in x for x in said)
+    assert said[1] == s.equivalence()[0] and not any("could not establish" in x for x in said)
 
 
 def test_a_lead_that_turns_round_is_withdrawn_and_flagged():
@@ -335,12 +343,12 @@ def test_a_lead_that_turns_round_is_withdrawn_and_flagged():
     ns[0] = [-5.0] + [(5.1 + 5) / 9] * 9
     s = A.compare(data(ns, [0.5] * 16, crashed=[("ppo", np.s_[8:, 0, :])]), 0.0125)
     m = s.main
-    assert (m.n, m.up.p, m.up.own, m.lead) == (8, 1 / 256, 65281 / 65536, "neither")
-    assert "the 80 episodes that the trained policy lost to its own errors were scored" in s.withdrawn()[0]
-    assert {how.name: o.lead for how, o in s.changes()} == {"zero": "behind", "lowest": "behind", "ten": "ahead"}
-    assert s.flags() == [("This depends on how missing episodes are scored and the pairs with all ten seeds: with missing episodes "
-                         "scored 0 and missing episodes scored at the arm's lowest result, the result is the tuned heuristic ahead of "
-                         "these policies; with only those pairs, the result is these policies ahead of the tuned heuristic.")]
+    assert (m.n, m.up.p, m.up.own, m.lead) == (8, 1 / 256, {"ppo": 65281 / 65536}, "neither")
+    assert "the 80 episodes that the trained policy lost to its own errors were scored" in s.taken_back()[0]
+    assert {h: s.reruns[h].lead for h in ("zero", "lowest", "ten")} == {"zero": "behind", "lowest": "behind", "ten": "neither"}
+    said = ("This depends on how missing episodes are scored: with missing episodes scored 0 and missing episodes scored at the arm's lowest "
+            "result, the result is the tuned heuristic ahead of these policies.")
+    assert (s.flags(), s.flags(abstract=True)) == ([said + " Episodes filled in: 80 (programming-error 80)."], [said])
 
 
 # ------------------------------------------------------------------------------------------------------------- 5. H4
@@ -434,7 +442,7 @@ def test_the_size_of_the_nominal_advantage_has_to_hold_for_both_estimates():
     ns = np.full((8, 10), 0.555)
     ns[7] = [0.105] + [(5.55 - 0.105) / 9] * 9
     nominal = A.compare(data(ns, [0.5] * 8, crashed=[("ppo", (3, 0, 9))]), 0.0125)
-    assert nominal.main.lead == "ahead" and nominal.main.up.own == 1 / 256
+    assert nominal.main.lead == "ahead" and nominal.main.up.own == {"ppo": 1 / 256}
     assert nominal.main.size == (pytest.approx(0.055), pytest.approx(0.049375))
     c = curve(4, nominal)
     assert not c.main.supported and c.sentences()[0] == (
@@ -467,15 +475,16 @@ def test_the_pair_rule():
 def test_the_heuristic_loses_its_episode_at_the_outermost_level():
     c = curve(4, crashed=[("heuristic", (0, 3, 0))])
     assert c.main.n == 11 and c.main.falls[0].p == 1 / 2048 and c.main.supported
-    assert {t.own for t in (*c.main.falls, *c.main.under)} == {1 / 4096}
+    assert [t.own for t in (*c.main.falls, *c.main.under)] == [{"heuristic": 1 / 4096}] * 4
     d = curve_data(*CURVES[4], crashed=[("heuristic", (0, 3, 0))])
     for arm in ("ppo", "heuristic"):
         d.profit[arm][5, 3] -= 2 * d.oracle[5, 3]
     c = A.curve(d, NOMINAL, "s_D", "up")
-    assert {t.p for t in (*c.main.falls, *c.main.under)} == {1 / 2048} and {t.own for t in (*c.main.falls, *c.main.under)} == {2049 / 4096}
+    assert {t.p for t in (*c.main.falls, *c.main.under)} == {1 / 2048}
+    assert [t.own for t in (*c.main.falls, *c.main.under)] == [{"heuristic": 2049 / 4096}] * 4
     assert c.main.changes == ("none", "none") and not c.main.supported
     assert any("the test favoured the tuned heuristic. It no longer did once the one episode that the tuned heuristic lost to its own "
-               "errors was scored at its lowest result" in s for s in c.sentences())
+               "errors was scored at its lowest result (0." in s for s in c.sentences())
 
 
 @pytest.mark.parametrize("points, ahead, last, category, crossings", [
@@ -491,28 +500,46 @@ def test_the_categories(points, ahead, last, category, crossings):
 
 
 HEUR, POL = "At the outermost level the tuned heuristic was established ahead.", "At the outermost level the trained policy was established ahead."
+NOT_POL = ("At the outermost level the trained policy was not established ahead, so that its advantage remained there is an estimate and not an "
+           "established result.")
+NOT_HEUR = "At the outermost level the tuned heuristic was not established ahead."
 BOTH = ("The decline, and the advantage at the outermost level falling below 0.05, were both established, against each level's own "
         "reference gap and against the gap without shift.")
+ON_THIS_CURVE = ("On this curve's pairs the decline, and an advantage below 0.05 at the outermost level, were both established, against each level's "
+                 "own reference gap and against the gap without shift.")
 
 
 BOOT = {"lo": 1.5, "hi": None, "beyond": 0.034}
 
 
-def category_sentences(points, ahead, last, supported=False):
+def category_sentences(points, ahead, last, supported=False, **kw):
     return A.category_sentences(points, np.arange(3.0), "d_L", "up", ahead, last, supported, c21="0.100, 97.5% interval 0.050 to 0.150",
-                                boot=BOOT)
+                                boot=BOOT, **kw)
+
+
+def test_a_crossing_without_an_interval_says_so():
+    def last_words(points, x, ahead, last):
+        return A.category_sentences(points, np.log(x), "s_b", "up", ahead, last, False, c21="x")[0].split("above that of the")[-1]
+    assert last_words((-0.02, 0.04, 0.10), [1, 2**1.5, 4], False, "above").endswith(
+        "it moved ahead from an estimated s_b = 1.414 (a point estimate, given without an interval), and was established ahead at the outermost level.")
+    assert "; point estimates, given without intervals). We report the curve and give no single break-even." in last_words(
+        (0.10, -0.02, 0.03), [1, 2, 4], True, "above")
 
 
 def test_the_sentence_for_the_outermost_level():
     for points, ahead, last, said in [
-            ((0.10, 0.04, -0.02), True, "below", HEUR), ((0.10, 0.04, 0.02), True, "above", POL), ((0.10, 0.04, 0.02), True, None, None),
-            ((-0.02, 0.04, 0.10), False, "above", None), ((0.02, 0.04, 0.03), False, None, None),
+            ((0.10, 0.04, -0.02), True, "below", HEUR), ((0.10, 0.04, -0.02), True, None, NOT_HEUR), ((0.10, 0.04, 0.02), True, "above", POL),
+            ((0.10, 0.04, 0.02), True, None, NOT_POL), ((-0.02, 0.04, 0.10), False, "above", None), ((0.02, 0.04, 0.03), False, None, None),
             ((0.02, -0.01, -0.02), False, "below", HEUR), ((0.10, -0.02, 0.03), True, "above", POL),
             ((-0.01, 0.04, 0.03), True, None, None), ((0, 0.04, 0.03), True, "above", POL)]:
         s = category_sentences(points, ahead, last)
-        assert (HEUR in s, POL in s) == (said == HEUR, said == POL), points
+        assert [x for x in s if x.startswith("At the outermost level")] == ([said] if said else []), points
+        assert not any(x.startswith("At the outermost level") for x in category_sentences(points, ahead, last, outermost=False))
     for points in ((0.10, -0.02, 0.03), (-0.01, 0.04, 0.03)):
-        assert BOTH in category_sentences(points, True, None, supported=True)
+        s = category_sentences(points, True, None, supported=True)
+        assert ON_THIS_CURVE in s and BOTH not in s
+    s = category_sentences((0.10, 0.04, 0.02), True, None, supported=True)
+    assert len(s) == 2 and s[1] == NOT_POL, "N has the words on H4b in its own sentence"
     assert category_sentences((0.10, 0.04, -0.02), True, "below", supported=True) == [
         ("Under the lead time moved up, the trained policy's advantage over the tuned heuristic reached zero at an estimated d_L = +1.667 "
         "days (95% interval d_L = +1.500 days to beyond the range; in 3.4% of bootstrap resamples it did not reach zero within the "
@@ -535,13 +562,17 @@ def test_the_summary():
     assert first.startswith("Of the 2 family-directions that ran, of nine planned, the advantage was established to decline in 1 and to "
                             "rise in 0 (H4a). In 0 one scale alone established a change, and in 0 the two established opposite "
                             "changes. H4b was supported for 1. By category, 0 showed a break-even within the range, 1 none within the "
-                            "range, 0 an advantage established at the outermost level but not without shift, 0 no advantage at zero "
-                            "shift and 0 a non-monotone curve, and 1 had no pair left and so no result.")
+                            "range, 0 an advantage established at the outermost level but not without shift, 0 no advantage established without "
+                            "shift or at the outermost level and 0 a non-monotone curve, and 1 had no pair left and so no result.")
     assert second.startswith("Leaving out the lead time moved up, whose change may partly be built into the design (section 4.3), the "
                              "advantage was established to decline in 1 and to rise in 0 of 1,") and "no pair left" not in second
-    assert "no advantage at zero shift on the curve's own pairs" not in first
+    assert "on the curve's own pairs" not in first
+    short = A.summary(c, held=["d_L up"], abstract=True)
+    assert len(short) == 2 and all(s.endswith("H4b was supported for 1.") for s in short) and short[0] == first[:len(short[0])]
+    ran = A.summary(c, held=[], cut={"d_L down": "D-0007", "s_c up": "D-0008"})
+    assert ran[-1] == "Not run, of the nine planned: the lead time moved down (D-0007), books that misstate the unit cost moved up (D-0008)."
     minus = [A.curve(curve_data([-0.1, 0.4, 0.4, 0.4], [1] * 4), NOMINAL, "s_D", "up")]
-    assert minus[0].main.category == "Z" and "1 no advantage at zero shift on the curve's own pairs" in A.summary(minus, held=[])[0]
+    assert minus[0].main.category == "Z" and "1 an estimated advantage at or below zero without shift on the curve's own pairs" in A.summary(minus, held=[])[0]
 
 
 def test_against_the_planner():
@@ -560,6 +591,12 @@ def test_against_the_planner():
     assert "was not found above the planner at the 99.4% level" in s[0]
     s = A.category_sentences((0.10, 0.04, -0.02), np.arange(3.0), "d_L", "up", True, "below", False, c21="x", other="pto", boot=BOOT)
     assert "Secondary analysis: At the outermost level the planner was found above the trained policy at the 99.4% level." in s
+    s = A.category_sentences((0.10, 0.04, -0.02), np.arange(3.0), "d_L", "up", True, None, False, c21="x", other="pto", boot=BOOT)
+    assert s[1] == "Secondary analysis: At the outermost level the planner was not found above the trained policy at the 99.4% level."
+    s = A.category_sentences((0.10, 0.04, 0.02), np.arange(3.0), "d_L", "up", True, None, False, c21="x", other="pto")
+    assert s[1] == ("Secondary analysis: At the outermost level the trained policy was not found above the planner at the 99.4% level, so that its "
+                    "advantage remained there is an estimate and not a result found at the 99.4% level.")
+    assert c.sentences(abstract=True) == A.summary([c], held=[], abstract=True) == []
 
 
 @pytest.mark.parametrize("family, up, down", [("s_b", 2, 0.5), ("s_D", 1, -0.5), ("f_S", 2, 0.5), ("s_c", 1, -0.5)])
@@ -761,7 +798,7 @@ def test_what_follows_a_result_without_a_sentence_in_13_2():
     assert A.standing([lost]) == "not supported: sft-base is not distinguished"
     assert A.after(lost) == ["With 6 pairs left, this test could not have rejected, whatever the differences were.",
                              ("This depends on how missing episodes are scored: with missing episodes scored at the arm's lowest result, the "
-                              "result is sft-small ahead of sft-base.")]
+                              "result is sft-small ahead of sft-base. Episodes filled in: 1 (machine-lost 1).")]
     assert (lost.reruns["lowest"].up.p, lost.reruns["zero"].up.p) == (1 / 128, 2 / 128)
     six = A.compare(simple(cents(20, 21, 22, 23, 24, 25), a="sft-small", b="sft-base"), 0.0125)
     assert A.standing([six]) == "descriptive: with 6 pairs planned, its tests could not reject (section 1)"

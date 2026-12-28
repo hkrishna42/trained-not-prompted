@@ -101,6 +101,12 @@ class Lab:
                                         "task": None, "needs_hari": True, "irreversible": False, "supersedes": None})
         return f"D-{n:04d}"
 
+    def cut(self, *ran):
+        """10.9: one decision for all family-directions that did not run."""
+        d = self.decision("The other family-directions are cut (10.9).")
+        planned = [f"{f} {way}" for f in ("s_b", "s_D", "d_L", "f_S", "s_c") for way in ("down", "up") if (f, way) != ("d_L", "down")]
+        self.config["cut"] = {x: d for x in planned if x not in ran}
+
     def note(self, text, actor="run-operator"):
         return self.event("note", actor, {"text": text, "task": "T3.7"})
 

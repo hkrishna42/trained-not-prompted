@@ -35,8 +35,8 @@ def twice(arm, at, tseed=None):
     return play
 
 
-def texts(res):
-    return [s["text"] for s in res.sentences]
+def texts(res, where="results"):
+    return [s["text"] for s in res.sentences if s["where"] == where]
 
 
 def table(out, name):
@@ -56,6 +56,7 @@ def shifted(factors):
                 lab.line(4, arm, world, C.SEEDS, campaign="shift-v1", tseed=k, family="shift", base_world_id=w, shift_family=f,
                          shift_level=factors[f][j - 1])
         lab.write_list(4)
+        lab.cut(*(f"{f} up" for f in factors))
 
     def play(lab):
         for (_, _, j), world in name.items():
@@ -81,6 +82,7 @@ def test_the_base_campaign(tmp_path):
     assert first.startswith("Under equal, logged tuning budgets, these trained policies closed more of the gap")
     assert unable == UNABLE + "Its estimates were 0.235 against the tuned heuristic and 0.335 against the planner."
     assert second == "These policies also closed more of the gap than each prompted language model tested (model-a-1, 2027-02-01)."
+    assert texts(res, "abstract") == texts(res), "nothing here is for one place only"
     official = {e["data"]["run_id"] for e in lab.events if e["type"] == "run_start"}
     assert res.used == official, "every run of the base campaign gives a record that enters a result"
 
@@ -149,7 +151,8 @@ def test_an_own_error_is_read_from_the_closing_note(tmp_path):
         lab.run("ppo", seeds=(0, 1, 2), tseed=109)
     lab = C.base(tmp_path, swap={(109, W1): play}, excused={1: f"ppo/{W1}/3/109:programming-error"})
     s = results(lab, ("H2",)).studies["C2.1"]
-    assert s.main.lead == "ahead" and s.main.up.own == 1 / 256 and s.main.up.lost == 1 and s.main.down.own is None
+    assert (s.main.lead, s.main.up.own, s.main.up.lost, s.main.down.own) == ("ahead", {"ppo": 1 / 256}, {"ppo": 1}, {})
+    assert s.data.cause["ppo"][3, 0].tolist() == [""] * 9 + ["programming-error"]
 
 
 # ------------------------------------------------------------------------------------- when a result is computed, 10.3
@@ -213,6 +216,25 @@ def test_a_curve_is_read_from_shift_v1_with_level_0_from_tier1_v1(tmp_path):
     assert "With 8 pairs left, this test could not have rejected, whatever the differences were." in " ".join(c.sentences())
     assert set(res.curves) == {"heuristic", "pto"} and set(res.curves["pto"]) == {"s_D up"}
     assert len({r["run_id"] for k, r in checked(lab, ("H4",)).records.items() if "s_D" in k[1]} & res.used) == 90
+    places = {where: {x["place"] for x in res.sentences if x["where"] == where} for where in ("results", "abstract")}
+    assert places["results"] - places["abstract"] == {"H4 pto s_D up", "H4 pto summary"}, "S4 never stands in the abstract"
+    cut = lab.config["cut"]
+    last = [x["text"] for x in res.sentences if x["place"] == "H4 heuristic summary"]
+    assert len(last) == 4 and last[1] == last[3] and last[1].startswith(f"Not run, of the nine planned: elasticity moved down ({cut['s_b down']}), ")
+
+
+def test_every_family_direction_ran_or_is_named_with_the_decision_that_cut_it(tmp_path):
+    listed, play = shifted({"s_D": [1.0]})
+    lab = C.base(tmp_path, listed=lambda lab: (C.lists(lab), listed(lab)), later=play, close=(1, 4))
+    assert results(lab, ("H4",)).verdicts["H4"].endswith("of the 1 family-directions that ran")
+    whole = dict(lab.config["cut"])
+    for cut in ({k: v for k, v in whole.items() if k != "s_b up"}, whole | {"s_D up": whole["s_b up"]}, {}):
+        lab.config["cut"] = cut
+        with pytest.raises(R.Refused, match="each of the nine"):
+            results(lab, ("H4",))
+    lab.config["cut"] = whole | {"s_b up": "D-0099"}
+    with pytest.raises(R.Refused, match="D-0099"):
+        results(lab, ("H4",))
 
 
 # ------------------------------------------------------------------------------------------------- 7.8, from dev records
@@ -280,13 +302,15 @@ def test_all_five_families(tmp_path):
     assert res.verdicts["H3"].startswith("not supported: model-a-1 is ahead") and res.verdicts["H5"] == "supported"
     assert res.verdicts["H4"] == "supported for 0 of the 2 family-directions that ran"
     said = {x["place"]: x["text"] for x in res.sentences if x["place"][:2] in ("H3", "H5")}
+    assert not any(x["place"][:2] in ("H3", "H5") for x in res.sentences if x["where"] == "abstract")
     assert said == {place: "This could not be checked with the interquartile mean: with 8 pairs, that test could not have rejected, whatever "
                            f"the differences were. Its estimate was {x}." for place, x in
                     (("H3 C3.1", "0.100"), ("H3 C3.2", "0.100"), ("H5 C5.1", "0.565"), ("H5 C5.2 llm-A", "0.400"))}
 
     A.write(res, c, sorted(res.used), tmp_path / "all", constructed=True)
     with_all = json.loads((tmp_path / "all" / "constructed_result.json").read_text())
-    assert with_all["planned"] == A.planned(1, 2, True) and with_all["metrics"]["comparisons_with_a_test"] == 2 + 1 + 2 + 2 + 2 * 2
+    assert with_all["planned"] == A.planned(1, 2, True)
+    assert with_all["metrics"] == {"comparisons_with_a_test": 2 + 1 + 2 + 2 + 2 * 2, "tests_made": 7 * 4 + 2 * 8}
     lab.config["h3_descriptive"] = True
     fewer = A.results(checked(lab, families), families, SENS)
     assert fewer.verdicts["H3"] == "descriptive (10.9)" and not any(x["place"].startswith("H3") for x in fewer.sentences)
