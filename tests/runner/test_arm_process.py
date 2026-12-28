@@ -494,10 +494,10 @@ DOUBLE = ("import sys\nfrom experiments import evaluate\nfrom experiments.llm_sm
           "evaluate.main(sys.argv[1:], send=Double(PLAN), sleep=lambda s: None)\n")
 
 
-def model_run(tree, *worlds, plan="[]", **kw):
+def model_run(tree, *worlds, plan="[]", arm="llm-A", **kw):
     config = json.loads((ROOT / "configs/llm/scripted.json").read_text()) | {"event_names": ["Event one", "Event two"]}
     (tree.parent / "llm.json").write_text(json.dumps(config))
-    out, episodes, rd = run(tree, "llm-A", *worlds, how=("-c", DOUBLE.replace("PLAN", plan)), extra=("--cap-usd", "1000"),
+    out, episodes, rd = run(tree, arm, *worlds, how=("-c", DOUBLE.replace("PLAN", plan)), extra=("--cap-usd", "1000"),
                             HARNESS_MOCK="1", HARNESS_CONFIG=str(tree.parent / "llm.json"), **kw)
     log = rd / "llm_calls.jsonl"
     return out, episodes, rd, lines(log) if log.exists() else []
