@@ -37,14 +37,14 @@ kit.BREAKS = [  # old text, new text, test file, the names of the tests that sho
     # the runs of the lab
     ("if not test and (gone :=", "if False and (gone :=", TS, "checkpoint_is_missing"),
     ('if filed.get("kind") == "official" and (faults :=', "if False and (faults :=", TS, "freeze_holds"),
-    ("    if lab != ROOT:\n        return [", "    if False:\n        return [", TS, "freeze_holds and worktree"),
+    ('    if filed.get("kind") == "official" and lab != ROOT:', "    if False:", TS, "freeze_holds and worktree"),
     (LISTED, 'name == f"arm:{arm}"', TS, "freeze_holds and replaced"),
     (LISTED, 'state == "intact"', TS, "freeze_holds and another_arm"),
     ("            if not any(f.is_relative_to(x) for x in frozen)]", "            if not frozen]", TS, "freeze_holds and code_alone"),
     ("any(f.is_relative_to(x) for x in frozen)", "any(f.parent.is_relative_to(x.parent) for x in frozen)", TS, "freeze_holds and another_seed"),
     ("any(f.is_relative_to(x) for x in frozen)", "f in frozen", TS, "plays_the_frozen"),
     # the checkpoints of a training run
-    ("d = one(given=given, checkpoint=checkpoint and base64.b64encode(checkpoint).decode())", "d = one(given=given)", TS, "training_run"),
+    ("d = one(given=given, checkpoint=checkpoint and base64.b64encode(checkpoint).decode(), ", "d = one(given=given, ", TS, "training_run"),
     # what Python plays is what the sources hold: an arm's, and the runner's own, each where the process that loads them looks
     (f"or other_code(files, {PLACE}))", "or [])", TB, "other_code and own and not date"),
     (PLACE, "sys.pycache_prefix", TB, "other_code and such"),
@@ -57,8 +57,8 @@ kit.BREAKS = [  # old text, new text, test file, the names of the tests that sho
     ("*other_code(own, sys.pycache_prefix), ", "*other_code(own), ", TC, "runners_own_files_are"),
     ("    if other := compiled_faults(a.arm): ", '    if os.environ.get("HARNESS_RUN_KIND") == "official" and (other := compiled_faults(a.arm)): ',
      TC, "any_kind"),
-    ('.get_code("x") != x.source_to_code(f.read_bytes(), str(f))]', '.get_code("x").co_code != x.source_to_code(f.read_bytes(), str(f)).co_code]',
-     TC, "looks_for_it"),
+    ('if not same_code((x := SourceFileLoader("x", str(f))).get_code("x"), x.source_to_code(f.read_bytes(), str(f)))]',
+     'if (x := SourceFileLoader("x", str(f))).get_code("x").co_code != x.source_to_code(f.read_bytes(), str(f)).co_code]', TC, "looks_for_it"),
     ("    sys.pycache_prefix, sys.dont_write_bytecode = prefix, True ", "    sys.pycache_prefix = prefix ", TB, "leaves_none and nothing"),
     ("        sys.pycache_prefix, sys.dont_write_bytecode = mine\n", "        pass\n", TC, "looks_for_it"),
     ("    if sys.flags.optimize:\n", "    if False:\n", TB, "asserts"),
