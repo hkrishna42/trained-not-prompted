@@ -365,6 +365,10 @@ def test_every_row_with_a_models_score_says_that_the_fallbacks_are_not_counted_a
     assert confirmatory == {"verdict": "", "C2.1": "", "C2.2": "", "C1 llm-A": NOT_YET}
 
 
+def runs_of(lab, seq):
+    return next(e for e in lab.events if e["seq"] == seq)["data"]["text"]
+
+
 def test_the_recount_of_each_campaign_with_models(tmp_path):
     """Section 20 and event 3644: T4.9 reads API logs, so the sft- arms wait for a recount of their own."""
     def named(lab, arms, actor="integrity-auditor"):
@@ -393,6 +397,12 @@ def test_the_recount_of_each_campaign_with_models(tmp_path):
             told(llm_v1=entry)
         then = replace(c, log=replace(c.log, first=True, config=c.log.config | {"recount_models": {"llm-v1": entry}}))
         assert A.not_yet(then, "llm-A") == NOT_YET, "section 16"
+    alone = replace(now, records={k: r for k, r in now.records.items() if k[0] != "llm-A-practice"})
+    alone.log.config["recount_models"] = {"llm-v1": one}
+    assert A.not_yet(alone, "llm-A") == "", "an arm without an episode has no run to name"
+    elsewhere = replace(alone, log=replace(alone.log, listed=alone.log.listed | {k: (5, 0, "") for k, r in now.records.items() if k[0] == "llm-A" and r["run_id"] in runs_of(lab, one)}))
+    with pytest.raises(R.Refused, match="does not name"):
+        A.not_yet(elsewhere, "llm-A")
     lab.close(3)
     log = checked(lab, ("H2", "H1"), (2,)).log
     assert not log.first and R.at_first_closing(log, (1, 2, 3)).first

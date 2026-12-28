@@ -224,10 +224,16 @@ def refused(f, variant=P31):
 @pytest.mark.parametrize("name, change, words", [
     (FIRST, at(("order_placed", 1, 0)), f"1 of 40 episodes of ppo compared did not play as without the change. {NO_FIGURE}"),
     (FIRST, lambda days: days.pop("spoiled"), f"1 of 40 episodes of ppo compared has a trajectory file that lacks an array. {NO_FIGURE}"),
+    (FIRST.replace(".P31", ""), lambda days: days.pop("spoiled"), f"1 of 40 episodes of ppo compared has a trajectory file that lacks an array. {NO_FIGURE}"),
     (f"naive/{W1}.P31/0/-", at(("sales", 2, 1)), f"1 of 4 episodes of naive compared did not play as without the change. {NOT_THE_POLICIES}")])
 def test_one_episode_that_plays_otherwise(c, monkeypatch, name, change, words):
+    if ".P31" not in name:  # the file without the change is that of the other two costs too
+        c.log.lines[4] = [x for x in c.log.lines[4] if not any(e["variant"] and e["variant"]["param"] in ("P32", "P45") for e in x["episodes"])]
     changed(monkeypatch, (name, change))
     f = found(D.costs, c)
+    if ".P31" not in name:
+        assert waits(f) == {f"S9, {P31}": words}
+        return
     assert refused(f) == words
     assert next(r["differ"] for r in of(f, "play", variant=P31, arm=name.split("/")[0])) == 1
     assert "For the trained policies, those three variants" in texts(f, "S9")[0] and not any("cannot be said" in x for x in texts(f, "S9"))
@@ -460,6 +466,35 @@ def test_the_sentences_beside_c21(c, made):
     assert texts(found(D.input_shares, c), "H2 C2.1") == [held, UNTRAINED, CLIPPED]
 
 
+def test_the_small_gaps_under_a_changed_setting(c):
+    for world in (f"{W1}.constrained", f"{W1}.P31"):
+        c.records["oracle", world, 0, None]["profit"] = 105.0
+    assert [(r["on"], r["pair"], r["D"], r["median_D"], r["ppo"]) for r in of(found(D.regimes, c), "small_gaps")] == [("S8", f"{W1}.constrained/0", "5.0", "80.0", "11.200")]
+    assert [(r["on"], r["pair"], r["D"], r["median_D"], r["ppo"]) for r in of(found(D.costs, c), "small_gaps")] == [("S9 P31", f"{W1}.P31/0", "5.0", "52.5", "6.000")]
+    c.records["oracle", f"{W2}.P45", 1, None]["profit"] = 100.0
+    assert of(found(D.costs, c), "pairs_without_a_gap") == [{"on": "S9 P45", "pair": f"{W2}.P45/1", "reason": "D is 0 or less"}]
+
+
+def test_what_the_configuration_may_not_say(c, made, monkeypatch):
+    with monkeypatch.context() as patch:
+        patch.setattr(A, "TEST_SEEDS", 10)
+        with pytest.raises(R.Refused, match="S8 has 8 planned pairs"):
+            found(D.regimes, c)
+    c.log.config["held_fault"] = {"S8": {"decision": made.fault, "cause": "the runner", "episodes": []}}
+    assert texts(found(D.regimes, c), "S8") == [OF_S8, MEASURES_S8], "nothing is wrong, and it names nothing"
+    c.log.config["held_fault"] = {"P47": {"decision": made.fault, "cause": "the runner", "episodes": []}}
+    res = A.results(c, ("H2",))
+    with pytest.raises(R.Refused, match="P47"):
+        D.add(res, c)
+
+
+def test_an_episode_without_a_count(c):
+    c.records["ppo", W1, 0, 100]["clip_input_days"] = None
+    with pytest.raises(R.Refused, match="an episode of ppo on P_test has no clip_input_days"):
+        found(D.input_shares, c)
+    assert D.pooled(np.array([[1.0, 2.0], [np.nan, 4.0]]), np.array([[10.0, 40.0], [np.nan, 10.0]]))[0] == 7 / 60, "a share of sums, not a mean of shares"
+
+
 def test_the_shares_of_a_check_that_fails_stay(c):
     c.records["ppo", f"{W1}.constrained", 2, 103]["held_input_days"] = 179
     c.records["ppo", f"{W1}.P31", 0, 100]["held_input_days"] = 0
@@ -580,8 +615,15 @@ def test_a_recount_that_does_not_hold(c, made, part):
         assert of(found(call, c), "input_shares", on="development worlds")
         early = max(c.log.runs[name].end_seq for name in runs) - 1
         c.log = replace(c.log, events=[*c.log.events, notes[right] | {"seq": early}])
-    by_another = notes[right] | {"seq": 10**6, "actor": "run-operator"}
-    c.log = replace(c.log, events=[*c.log.events, by_another])
+    last = R.closing_notes(c.log, (4,))[4][-1].event["seq"]
+    by_another, between = notes[right] | {"seq": 10**6, "actor": "run-operator"}, notes[right] | {"seq": last - 0.5}
+    c.log = replace(c.log, events=[*c.log.events, by_another, between])
+    c.log.config["recount"][part] = last - 0.5
+    if part == "S9":  # block 4 closed last
+        with pytest.raises(R.Refused, match="is older than the closing note of its block"):
+            found(call, c)
+    else:
+        assert found(call, c).tables.keys() - {"waits"}
     for entry, words in ((early, "is older than"), (10**6, "no note of the integrity-auditor"), (10**6 + 1, "no note of the integrity-auditor")):
         c.log.config["recount"][part] = entry
         with pytest.raises(R.Refused, match=f"recount of {part}: {entry} .*{words}"):
