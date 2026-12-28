@@ -8,7 +8,7 @@ holds, line by line. The acceptance is the task's own (`./h task show T2.4`). Wh
 
 | Condition | Shown by |
 |---|---|
-| both texts approved and in force | Hari's two events; freeze `protocol` version 2; `./h freeze verify` |
+| both texts approved and in force | Hari's two events; freeze `protocol` version 2, or 3 once the supplement is in force; `./h freeze verify` |
 | the margin band is on record | D-0107, D-0158 |
 | the search for the retailer's own gross profit rate is closed | D-0122, D-0123 |
 | the secret part of the world key is drawn, **after the freeze of the next row**, its SHA-256 stands in a decision, and the ledger with it is pushed (D-0309, event 2949; order: integrity-auditor, event 3568) | the decision; `git ls-remote` |
@@ -18,15 +18,31 @@ holds, line by line. The acceptance is the task's own (`./h task show T2.4`). Wh
 | the raw files are the registered ones | `./h data verify` |
 | nothing that git hides plays in place of our code | the integrity-auditor's look at the checkout and at the run's environment, with the three commands of D-0395 as event 3831 gives them, in a ledger note; made again after the run |
 
+### The draw of the secret part
+
+run-operator makes it once, from the top folder of the main checkout, after the freeze and before T2.4's run. It is never tried first: the trial
+would be the draw. `E0` is a new folder, filled and looked at as `E` in section 2:
+
+```
+./h run exec --actor run-operator --arm world-secret --kind dev --task T2.6 -- \
+    env -u UV_WORKING_DIR -u UV_PROJECT PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= UV_PROJECT_ENVIRONMENT=E0 UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 \
+    uv run --locked --no-editable python -m scripts.draw_secret
+```
+
+This takes the place of the command in event 3576 and of the one in the script's own head, which are older than D-0407 and lack the three
+variables or two of them (test-engineer's review of T2.4c, finding 1). `-u UV_WORKING_DIR -u UV_PROJECT` is D-0414's: with one of them set in
+the shell uv would play another folder's code. Nobody opens `world-secret.txt` or prints it; the run's log and record have
+its SHA-256 only.
+
 ## 2. The run
 
 run-operator makes it from main, with the command that calibration-analyst gives it. `E` is a new folder. Right before the first run it is filled from
 uv.lock (`env UV_PROJECT_ENVIRONMENT=E UV_NO_EDITABLE=1 uv sync --locked --no-editable`), and then the auditor makes its look at it, the two `.pth` files
-included (D-0407):
+included (D-0407, D-0414):
 
 ```
 ./h run exec --actor run-operator --arm calibration --kind dev --config configs/params/operating_t25.json --task T2.4 -- \
-    env PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= UV_PROJECT_ENVIRONMENT=E UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 \
+    env -u UV_WORKING_DIR -u UV_PROJECT PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= UV_PROJECT_ENVIRONMENT=E UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 \
     uv run --locked --no-editable \
     python -m analysis.calibration.fit data/raw/m5
 ```
@@ -41,9 +57,11 @@ and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after
 ## 3. Who may open what
 
 - `result.json` and `stdout.log` hold pooled figures only. The lead runs the item check before they are committed.
-- Before `result.json` goes into git, calibration-analyst, the lead and the integrity-auditor look in the closed record at how many items stand
-  behind `holdout_checks.days`, the candidates' `holdout_days` and `share_off_reference` of each department. If it is one to four for one of them,
-  the file stays out of git until the lead and the auditor have ruled (D-0409, event 3917).
+- Before `result.json` goes into git, calibration-analyst, the lead and the integrity-auditor look at two of its numbers.
+  `days.items_with_an_unscored_holdout_day` says how many items stand behind `holdout_checks.days` and the candidates' `holdout_days`;
+  `inputs.prices_not_in_whole_cents` counts price records that could all be one item's. If the first is one to four, or the second is not 0, the file
+  stays out of git until the lead and the auditor have ruled (D-0409, D-0411, event 3917). `share_off_reference` closes by itself since D-0411.
+  The realism report (T2.10) copies the number of scored days, so if the first is one to four its open files wait for the same ruling (event 4082).
 - `blobs/` stays out of git and lies directly in the run's folder (event 3019). calibration-analyst may read `parameters.json`, `estimates.json`,
   `weak_estimates.json`, `skus.json` and `result_with_small_groups.json` to find a fault. No value of a single item goes into a page, a note, a
   message or a commit, and none of a group with fewer than five items (D-0307, D-0329).
@@ -66,8 +84,22 @@ and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after
   without a break stands beside it. The operating values were written under env_spec 1.3.1 and protocol v1.5.8, and the fit is made under the
   amended texts; no value of the 48 rows changed.
 - If the open record leaves out a number that env_spec asks for, because one to four items stand behind it (the suspect share by class, the
-  lasting share at a level), the report says so and why, and T7.1's deviations table gets a row (D-0409).
-- The number of drawn SKUs (D-0334), and how large the fitted dispersions, `s_i` and loadings are, because D-0270 and D-0273 rest on assumed ones.
+  lasting share at a level, the corners by source, the distribution of the static gain over list), the report says so and why, and T7.1's deviations
+  table gets a row (D-0409). If the corners of the `data` SKUs are closed, the report still gives the answer of the 10% test and the number of SKUs
+  with a corner (prof-stats, event 4093).
+- `price_variation` leaves out the items whose price never moved on a fitted day, so with every such figure stands "of the items whose price moved on a
+  fitted day, <n> of <items in the department>"; where <n> is left out for a small department, `items_with_no_own_estimate` over all items stands
+  instead. A share printed as 0.0 beside five or more items means less than 0.0005 and not none. In `days` and `share_off_reference` none is `items` 0. In
+  `lasting_share_at_level` and `corners`, `items` counts every item there, and none is `by_kind.lasting.items` or `by_kind.corner.items` 0 (prof-stats,
+  event 4093; calibration-analyst, event 4104).
+- **What T2.4's own run cannot give:** corners, static gain, truncated masses and the sizes of `s_i` and of the loadings stand in worldcheck's record
+  only, which needs T2.6's worlds. The report gets them then, before G2 (env_spec 5.2; event 4104).
+- The truncated masses only as env_spec 5.2 prints them, in per cent and rounded: with all their digits the smallest and the largest give the `s_i` of
+  two SKUs (integrity-auditor, event 4091). worldcheck's record gives them as fractions of 1 with all digits, `scripts/worlds.py` in per cent, so a
+  script converts and rounds them (event 4104).
+- The number of drawn SKUs (D-0334), and how large the fitted dispersions, `s_i` and loadings are, because D-0270 and D-0273 rest on assumed ones. No
+  open record gives the size of the dispersions, only how many item-stores lie at the floor and at the ceiling: a small script in a registered run
+  reads the closed parameter file and prints pooled figures of groups with five items or more (event 4104, D-0329).
 - Suspect departments: if a department is small, whether two open records together tell one item's label (integrity-auditor, second review).
 
 ## 5. What goes to Hari as a question before G2
