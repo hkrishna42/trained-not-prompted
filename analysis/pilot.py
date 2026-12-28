@@ -39,7 +39,12 @@ SAYS = {
     "best": "the best of up to six versions on the pairs it was chosen on (10.1)",
     "ceiling": "it includes the value of perfect information, so it is no estimate of what the planner falls short by (10.1)",
     "crashes": "three attempts in a row crashed for the same reason, by what their files show; a person reads whether it was one error (4.2)",
-    "still": "did not change the oracle's behaviour on dev worlds"}  # 8.9
+    "three": "three attempts in a row crashed, and their files show it differently; a person reads the messages, since one cause can show in two ways (4.2)",
+    "audit": "4.2 asks for an audit of {}, and the loop waits until it has closed",
+    "unsigned": "no attempt is judged while a pair of the evaluator has a D of 0 or less, until U1 of T2.9c is in force (event 4184)",
+    "blocks": "a ratio to a noisy first block can read above 1 without any drift, and most for slow items",  # P7
+    "still": "did not change the oracle's behaviour on dev worlds",  # 8.9
+    "empty": "the mean price moved only through the SKU-days that open with nothing on hand, on which a price has no effect (8.6)"}
 
 
 # --------------------------------------------------------------------------------------------------- the inputs
@@ -120,12 +125,20 @@ def gathered(log, names, constructed, shifted=False):
     return c, items, rows
 
 
+def by_the_rule(function, *args, **more):
+    """A call of analysis/keep.py, whose refusals are ValueErrors."""
+    try:
+        return function(*args, **more)
+    except ValueError as e:
+        raise R.Refused(e) from None
+
+
 def on_the_pairs(rows):
     """The evaluator's pairs (10.1), and each name's records in their order: exactly these, each once."""
     worlds = sorted({r["world_id"] for own in rows.values() for r in own})
     as_many_worlds(len(worlds), "the inputs have")
     pairs = [(w, s) for w in worlds for s in range(SEED, SEED + describe.DEV_SEEDS)]
-    return pairs, {name: keep.placed(name, own, pairs) for name, own in rows.items()}
+    return pairs, {name: by_the_rule(keep.placed, name, own, pairs) for name, own in rows.items()}
 
 
 def with_the_references(page, f, log, names, constructed):
@@ -215,29 +228,35 @@ def versions(page, f, log, constructed):
     tried = the_loop(log)
     names = named(log, (*REFERENCES, "oracle-list"), {name: runs for name, runs in tried.items() if name == ATTEMPT_0 or runs[0].ok})
     c, items, pairs, rows = with_the_references(page, f, log, names, constructed)
-    kept, crashes = None, []
+    as_one_run = {name: [r | {"run_id": runs[0].id} for r in rows[name]] for name, runs in tried.items() if name in rows}  # attempt 0 may have several runs
+    kept, crashes, waits = None, [], []
     for name, runs in tried.items():
-        row = {"on": DEV, "arm": name, "run": ", ".join(run.id for run in runs)}
+        row, unsigned = {"on": DEV, "arm": name, "run": ", ".join(run.id for run in runs)}, False
         if name in rows:
-            v = keep.judge(rows[name], rows.get(kept), **{arm: rows[arm] for arm in REFERENCES}, pairs=pairs, c=keep.PAIRED)
-            kept = name if v["kept"] else kept
+            v = by_the_rule(keep.judge, as_one_run[name], as_one_run.get(kept), **{arm: rows[arm] for arm in REFERENCES}, pairs=pairs, c=keep.PAIRED)
+            unsigned = bool(kept and v["undefined"])  # P16. This line and SAYS["unsigned"] go when U1 of T2.9c is in force (event 4184)
             crashes.append(None)
-            row |= {"ended": "scored", "m": v["m"], "c": v["c"], "mean_e": v["mean_e"], "kept": "yes" if v["kept"] else "no", "refused_by": ", ".join(v["refused_by"]),
+            row |= {"ended": "scored", "pairs": len(pairs) - len(v["undefined"]), "m": v["m"], "c": v["c"], "mean_e": v["mean_e"],
+                    "kept": "not judged" if unsigned else "yes" if v["kept"] else "no", "refused_by": "" if unsigned else ", ".join(v["refused_by"]),
                     "audit": ", ".join(v["stops"])}
+            kept = name if row["kept"] == "yes" else kept
+            waits += [SAYS["audit"].format(name)] if v["stops"] else []
         else:
             crashes.append(R.shows(on_file(runs[0], log.folder)))  # P5. A cause in result.json is one of an arm that calls a model
-            row |= {"ended": crashes[-1], **dict.fromkeys(("m", "c", "mean_e", "kept", "refused_by", "audit"), "")}
-        page.put("attempts", row, OPEN, digits=6)
+            row |= {"ended": crashes[-1], **dict.fromkeys(("pairs", "m", "c", "mean_e", "kept", "refused_by", "audit"), "")}
+        page.put("attempts", row, OPEN, digits=6, hide=("m", "c", "mean_e") if unsigned else (), note=SAYS["unsigned"] if unsigned else "")
+        waits += [SAYS["unsigned"]] if unsigned else []
+    if len(crashes) >= 3 and None not in crashes[-3:]:
+        waits.append(SAYS["crashes" if keep.crashed_out(crashes) else "three"])
     n = len(tried) - 1
-    page.put("loop", {"on": DEV, "attempts": n, "left_of_30": describe.BUDGET[HEURISTIC] - n, "kept_version": kept,
-                      "stop": SAYS["crashes"] if keep.crashed_out(crashes) else ""}, OPEN)
+    page.put("loop", {"on": DEV, "attempts": n, "left_of_30": describe.BUDGET[HEURISTIC] - n, "kept_version": kept, "stop": "; ".join(dict.fromkeys(waits))}, OPEN)
 
     played = [name for name in tried if name in rows]
     f.put("scores", [r | {"note": SAYS["best"] if r["arm"] == kept else ""} for r in describe.per_arm(c, (*REFERENCES, "oracle-list", *played), pairs, f.used, dev=True)], on=DEV)
     describe.both_lists_of_gaps(c, pairs, f, DEV)
     some, warned = describe.with_a_gap(c, pairs, f.used), describe.warning(pairs, True)
     s = describe.summary(describe.pricing_share(c, some, f.used), some)
-    page.put("pricing_share", {"on": DEV, **{k: s[k] for k in ("mean", "mean_95", "iqm", "iqm_95", "pairs")}, "warning": warned}, OPEN)
+    page.put("pricing_share", {"on": DEV, **{k: s[k] for k in ("mean", "mean_95", "iqm", "iqm_95", "pairs")}, "warning": warned}, OPEN, null="0")  # section 14
     products.lists(page, c, items, DEV, pairs, len(pairs))
     products.beside_the_triggers(page, c, items | {(HEURISTIC, *k[1:]): of for k, of in items.items() if k[0] == kept}, pairs)
 
@@ -301,8 +320,8 @@ def put_count(page, tallied, may):
 
 
 def put_estimates(page, estimates, sold, classes, pairs):
-    """4.10's estimate by 30-day block over that of the first block: the mean over the slow perishables' SKU-episodes of each one's ratio (P7, P8). estimates: of each
-    pair, days by items. sold: of each pair, the items' mean daily sales before it."""
+    """4.10's estimate by 30-day block over that of the first block, for the slow perishables: the mean over the SKU-episodes of each one's ratio, and the ratio of the
+    mean estimates (P7, P8). estimates: of each pair, days by items. sold: of each pair, the items' mean daily sales before it."""
     classes = np.broadcast_to(classes, np.shape(sold))
     slow = (np.array(sold) < 1) & np.isin(classes, describe.PERISHABLE)
     blocks = np.array([[e[at:at + BLOCK].mean(0) for at in range(0, len(e), BLOCK)] for e in estimates])
@@ -313,9 +332,10 @@ def put_estimates(page, estimates, sold, classes, pairs):
     may["short and medium"] = not slow.any() or len(behind(slow)) >= products.TEN
     for k, at in groups.items():
         for j in range(blocks.shape[1]):
-            value, ends = describe.ratio(np.where(at, over_first[:, j], 0).sum(1), at.sum(1), pairs)
-            page.put("estimate_by_block", {"on": DEV, "group": k, "level": f"days {j * BLOCK} to {min((j + 1) * BLOCK, days) - 1}", "items": len(behind(at)), "ratio": value,
-                                           "ratio_95": ends, "warning": describe.warning(pairs, True)}, OPEN if may[k] else CLOSED)
+            row = {"on": DEV, "group": k, "level": f"days {j * BLOCK} to {min((j + 1) * BLOCK, days) - 1}", "items": len(behind(at))}
+            for name, top, under in ("ratio", over_first[:, j], np.ones(at.shape)), ("ratio_of_means", blocks[:, j], blocks[:, 0]):
+                row[name], row[f"{name}_95"] = describe.ratio(*(np.where(at, x, 0).sum(1) for x in (top, under)), pairs)
+            page.put("estimate_by_block", row | {"warning": describe.warning(pairs, True)}, OPEN if may[k] else CLOSED, note=SAYS["blocks"])
 
 
 def like_attempt_0(log):
@@ -399,13 +419,17 @@ def move(f, index):
     return {}, files
 
 
-MEANS = ("mean_price", "units_per_sku_day", "units_per_order")
+STOCK = ("sales", "spoiled", "on_hand_end")  # all 0 on a SKU-day that opens with nothing on hand (8.6)
+MEANS = ("mean_price", "units_per_sku_day", "units_per_order", "mean_price_with_stock")  # the first three are 8.9's
 
 
 def behaviour(played, masks):
-    """The planner's mean price over list and its two mean order quantities (P10), in units a SKU-day and units an order, over the SKUs on each world's mask."""
-    price, units = (np.concatenate([x[k][:, m] for x, m in zip(played, masks, strict=True)], axis=None) for k in ("price", "units"))
-    return np.array([price.mean(), units.mean(), units.sum() / max((units > 0).sum(), 1)]) if price.size else np.full(3, np.nan)
+    """What the planner did over the SKUs on each world's mask: its mean price over list, its two mean order quantities (P10), in units a SKU-day and units an order,
+    its mean price on the SKU-days that open with stock, and the share of SKU-days that open without (8.6; P13)."""
+    price, units, there = (np.concatenate([x[k][:, m] for x, m in zip(played, masks, strict=True)], axis=None) for k in ("price", "units", "there"))
+    if not price.size:
+        return np.full(5, np.nan)
+    return np.array([price.mean(), units.mean(), units.sum() / max((units > 0).sum(), 1), price[there].mean() if there.any() else np.nan, 1 - there.mean()])
 
 
 def shifts(page, f, log, constructed):
@@ -423,9 +447,10 @@ def shifts(page, f, log, constructed):
         if base in there:
             raise R.Refused(f"{what}: another run has {'that world' if at else 'this episode'} too")
         days, of = R.trajectory(log.runs[r["run_id"]], key), items[key]
-        if not {"price_index", "order_placed"} <= days.keys():
+        if not {"price_index", "order_placed", *STOCK} <= days.keys():
             raise R.Refused(f"{what} has no recorded days, which the runner keeps in official runs alone (5.1)")
         there[base] = {"price": np.array(storegym.world.GRID)[days["price_index"]], "units": days["order_placed"] * np.array(of["world"]["skus"]["case_pack"]),
+                       "there": sum(days[k] for k in STOCK) > 0,
                        "kind": np.array([products.kind_of(plan) for plan in products.plans_of("oracle", {key[1:3]: of["line"]})[0]])}
         read.add(r["run_id"])
     if odd := sorted(log.runs.keys() - read):
@@ -445,23 +470,27 @@ def shifts(page, f, log, constructed):
             raise R.Refused(f"no input is an episode {name} on {gone[0]} with the seed {SEED}")
 
     old, every = [plain[w] for w in worlds], np.ones((len(worlds), len(plain[worlds[0]]["kind"])), bool)
-    kinds = np.array([x["kind"] for x in old])
+    kinds, thin = np.array([x["kind"] for x in old]), f"one evaluation seed for each of {len(worlds)} development worlds, and no interval (8.9)"
     for curve, x in ((curve, x) for curve, levels in curves.items() for x in levels):
         new, where = [played[curve, x][w] for w in worlds], {"curve": curve, "level": x}
         now = np.array([of["kind"] for of in new])
 
         def over_nominal(masks, some=slice(None), new=new):
-            """The three figures over their own without a shift; None where there are none."""
+            """The figures over their own without a shift, and the two shares; None where there are none."""
+            now, before = (behaviour(x[some], masks[some]) for x in (new, old))
             with np.errstate(invalid="ignore", divide="ignore"):
-                ratios = behaviour(new[some], masks[some]) / behaviour(old[some], masks[some])
-            return dict(zip(MEANS, (float(v) if np.isfinite(v) else None for v in ratios), strict=True))
-        whole, by_world = over_nominal(every), [over_nominal(every, slice(i, i + 1))["mean_price"] for i in range(len(worlds))]
-        still = all(v is not None and abs(v - 1) <= A.TIE for v in whole.values())  # P11
-        page.put("shifts", where | whole | {"mean_price_range": (min(by_world), max(by_world)), "mean_price_by_world": by_world}, OPEN, hide=("mean_price_by_world",),
-                 note=SAYS["still"] if still else "")
+                of = dict(zip(MEANS, now[:-1] / before[:-1], strict=True)) | {"share_without_stock_nominal": before[-1], "share_without_stock": now[-1]}
+            return {k: float(v) if np.isfinite(v) else None for k, v in of.items()}
+        whole, worldly = over_nominal(every), [over_nominal(every, slice(i, i + 1)) for i in range(len(worlds))]
+        by_world = {k: [own[k] for own in worldly] for k in MEANS}
+        same = {k: whole[k] is not None and abs(whole[k] - 1) <= A.TIE for k in MEANS}
+        note = "still" if all(same[k] for k in MEANS[:3]) else "empty" if same["mean_price_with_stock"] and not same["mean_price"] else None  # P11, P13
+        page.put("shifts", where | whole | {f"{k}_range": None if None in own else (min(own), max(own)) for k, own in by_world.items()} | {"warning": thin} | {
+            f"{k}_by_world": own for k, own in by_world.items()}, OPEN, hide=[f"{k}_by_world" for k in MEANS], note=SAYS[note] if note else "")
         exact, changed = (kinds == "exact") & (now == "exact"), kinds != now  # P3
         why = "" if group(exact) == OPEN else products.MINE["held back"]  # the two numbers of SKU-pairs stand (D-0442)
-        page.put("shifts_exact_at_both", where | {"items": len(behind(exact)), "sku_pairs": int(exact.sum())} | over_nominal(exact), OPEN, hide=MEANS if why else (), note=why)
+        figures = over_nominal(exact)
+        page.put("shifts_exact_at_both", where | {"items": len(behind(exact)), "sku_pairs": int(exact.sum())} | figures | {"warning": thin}, OPEN, hide=figures if why else (), note=why)
         page.put("shifts_kind_changed", where | {"items": len(behind(changed)), "sku_pairs": int(changed.sum())}, OPEN)
 
 

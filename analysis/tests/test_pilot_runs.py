@@ -357,7 +357,9 @@ def test_the_verdict_on_each_attempt(lab):
 def test_no_verdict_while_a_pair_has_no_gap(lab):
     """Until U1 is in force (event 4184): what the verdict rests on is in the closed file alone, and attempt 0 stays the version kept. Attempt 5 would be kept."""
     lab.add = {("oracle", None, 2, 5): -250}
-    o, closed = lab.read("versions", lab.whole(1, 5))
+    inputs = lab.whole()
+    assert not one(lab.read("versions", inputs)[0], "loop")["stop"], "attempt 0 needs no threshold"
+    o, closed = lab.read("versions", inputs + lab.attempts(1, 5, first=False))
     first, *later = rows(o, "attempts")
     assert (first["pairs"], first["kept"], first["note"]) == (7, "yes", "") and len(later) == 2
     for r in later:
@@ -365,8 +367,7 @@ def test_no_verdict_while_a_pair_has_no_gap(lab):
     r = one(closed, "attempts", arm="heuristic, attempt 1")
     assert (r["m"], r["c"], r["mean_e"]) == (near("1/28"), pytest.approx(0.010101525, abs=1e-9), near("1/28"))
     r = one(o, "loop")
-    assert r["kept_version"] == "heuristic, attempt 0" and "no attempt is judged" in r["stop"]
-    assert not one(lab.read("versions", lab.whole())[0], "loop")["stop"], "attempt 0 needs no threshold"
+    assert r["kept_version"] == "heuristic, attempt 0" and r["stop"].count("no attempt is judged") == 1
 
 
 def test_attempt_0_in_several_runs(lab):
@@ -951,6 +952,7 @@ def test_the_count_on_a_simulated_store(simulated, again):
     assert second == {k: ((~np.isnan(ratios[:, i])).any(0).sum(), pytest.approx(np.nanmean(ratios[:, i])), pytest.approx(end[:, i].sum() / start[:, i].sum()))
                       for k, i in (("short", SHORT), ("medium", MEDIUM), ("short and medium", SHORT + MEDIUM))}
     assert {(r["ratio"], r["ratio_of_means"]) for r in rows(got.closed, "estimate_by_block", level="days 0 to 29")} == {(1.0, 1.0)}
+    assert all(of_ratios > of_means for _, of_ratios, of_means in second.values()) and second["medium"][1] > 1 > second["medium"][2]  # P7, on the runner's own files
 
 
 def test_the_official_count(again):
@@ -1057,6 +1059,7 @@ def test_a_set_of_worlds_that_is_not_the_index(lab):
 # ------------------------------------------------------------------------------------------------- 9. whether a shift moves the planner
 LEVELS = [("s_b", 1 / 3), ("s_b", 3.0), ("s_D", -0.5), ("s_D", 1.0), ("d_L", 4), ("d_L", 6), ("f_S", 0.5), ("f_S", 2.0), ("s_c", -0.3), ("s_c", 3 / 7)]
 LATER = ((2, 2, 2, 2, 1, 2), (0, 1, 0, 0, 0, 0), (1,) * 6)
+EMPTY = {S.D1: ((2, 0), (1, 4), (1, 0), (2, 4)), S.D2: ((2, 0), (1, 4), (2, 3))}  # at lead time +4: (day, item)
 
 
 def bitten(lab, levels=LEVELS, nominal=None, leave_out=(), **more):
@@ -1069,7 +1072,7 @@ def bitten(lab, levels=LEVELS, nominal=None, leave_out=(), **more):
                 continue
             name = f"{w}.{f}.{x:.3f}"
             lab.file(name, first, base_world_id=w, shift={"factor": f, "value": x})
-            days = moves(LATER, 4 if w == S.D1 else 3) if late else moves()
+            days = moves(LATER, 4 if w == S.D1 else 3, EMPTY[w]) if late else moves()
             runs.append(lab.run("oracle", kind="official", campaign="pilot-v1", on=(name,), **{
                 "seeds": (1000,), "days": {name: days}, "plans": S.LATE if late else None, **more}))
     return runs
@@ -1142,8 +1145,11 @@ def test_the_range_over_the_worlds(lab):
 
 
 def test_a_ratio_that_is_not_defined_on_one_world(lab):
-    r = one(lab.read("shifts", bitten(lab, nominal={"days": {S.D1: moves(((0,) * 6,) * 3), S.D2: moves()}}))[0], "shifts", curve="s_b up")
-    assert r["units_per_sku_day"] == "2.000" and (r["units_per_sku_day_range"], r["units_per_order_range"]) == ("", "") and r["mean_price_range"] == "1.000 to 1.000"
+    """Without a shift the first world has no order and nothing on hand."""
+    nothing = moves(((0,) * 6,) * 3, empty=[*np.ndindex(3, 6)])
+    r = one(lab.read("shifts", bitten(lab, nominal={"days": {S.D1: nothing, S.D2: moves()}}))[0], "shifts", curve="s_b up")
+    assert (r["units_per_sku_day"], r["mean_price_with_stock"], r["mean_price_range"]) == ("2.000", "1.000", "1.000 to 1.000")
+    assert {r[f"{k}_range"] for k in ("units_per_sku_day", "units_per_order", "mean_price_with_stock")} == {""}
 
 
 def test_the_exactly_planned_part_does_not_give_the_rest_away(lab, small_groups):
@@ -1275,3 +1281,6 @@ def test_the_shifted_worlds_and_the_bite_check_on_simulated_stores(tmp_path):
         exact = one(closed, "shifts_exact_at_both", curve=r["curve"], level=r["level"])
         assert exact["sku_pairs"] == sum(a == b == "exact" for name in there for a, b in zip(plans[name], plans[name.split(".")[0]], strict=True))
     assert table[0]["mean_price"] > 1.05  # demand that moves less with the price makes the planner dearer
+    late = table[1]  # at +4: fewer SKU-days open empty than without a shift, and a part of the mean price's move is theirs (P13)
+    assert late["level"] == 4 and 0 < late["share_without_stock"] < 0.05 < late["share_without_stock_nominal"] < 0.1
+    assert 1.005 < late["mean_price_with_stock"] < late["mean_price"] < 1.03
