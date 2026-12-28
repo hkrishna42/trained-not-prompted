@@ -1,0 +1,47 @@
+<!-- task:T3.5b | reviewer: integrity-auditor | verdict: revise | 2026-12-28T23:20:56Z | S-0445 -->
+## Evidence checked
+- The acceptance (`./h task show T3.5b`), the package, `T3.5b-expected.md`, section 4 of `T3.5b-tests.md`, D-0412 and D-0459 to D-0464, protocol 7.1 (its rules on attempts, notes and stops), 10.4 and 10.5 as they stand on main.
+- Code read: `experiments/evaluate.py` in full, the diff of `experiments/llm_client.py` and `experiments/ppo/run.py` over merge 0d83ea54, `experiments/tests/official_ppo_t35b.py`, `tests/runner/labkit.py`, the parts of the harness that end, close and check a run, and `read_runs()` and `files_differ()` in `analysis/records.py`.
+- Identity: HEAD (c83277a6) has the four blob IDs of section 3 of the expected page. `git diff --stat 0d83ea54 HEAD` over src, experiments, configs, tests/runner and tools is empty.
+- All 12 runs of the package's table with `./h run show` and the end of each log: exit 0, dirty false, not mock, commits as the table says, counts as the table says (334, 396, 279, 381 passed; 126 of 126; 17 runs, 33 episodes, 0 differences; same 10; 67 of 67; 38 of 38; 35 of 35; 20 of 20 with 4 of 4). The 20 checkpoint hashes on record of R-20261228-231114-beab57 equal those of R-20261228-171750-ac5d7c.
+- `./h check` (not `--deep`): PASS on C0 to C16, 4928 events, chain intact.
+- Throwaway lab: our ledger has no run start with campaign `throwaway`, no event with the kit's run IDs, no official run at all, and no freeze of the kit. The throwaway run R-20261228-230543-f5a170, named in the log of R-20261228-230540-734908, occurs 0 times in our ledger. That log shows the ledger written was the one in the temporary folder.
+- Own probes: 17 cases on the kit of tests/runner, in a scratch copy of HEAD without any ledger (`integrity-auditor-T3.5b/repo/tests/runner/test_audit.py` and `test_audit2.py` in the session's scratchpad), run with the Python of `run-env-t35b-main`. They print what the runner did and assert nothing. In test_audit.py the cases p3 model, p5 and p7 had a second end on record or an end where none was meant; q3, q5 and q7 in test_audit2.py repeat them properly, and only those are used below. Three cases of the existing retry test passed beside them.
+
+What the probes showed:
+
+| Case | What the runner did |
+|---|---|
+| control: a broken attempt, no note | refused, names the run |
+| files of the days of two seeds swapped, end on record / no end and hashes in the note | refused, both |
+| q1: llm-A, run 1 ended with its call log on record and no episodes.jsonl, no note; end filed by the harness's own `end_of_run()`, exit 1 and exit None | played, 30 new calls, note_seq null, from_file empty. The ledger says of run 1: api_calls 6, logged_calls 5. `run_faults()` and `file_faults()` say nothing about it |
+| p1: the same for an arm that calls no model, 5 days on record | played from day 0, note_seq null, from_file empty |
+| q5: llm-A, no end on record, call log gone, the note gives only episodes.jsonl and result.json | played, 30 new calls. result.json of run 1 says api_calls 6. The runner says nothing |
+| q3: llm-A with `--anew` after a broken attempt, no note | played, 30 new calls, result.json as that of a first attempt |
+| q7: llm-A, note says files=lost, the log is whole and has the ledger's hash | played, 30 new calls. result.json does not say that days were on file |
+| p2: a file changed, then a second end on record | plays the changed file. C4 reports the two ends |
+| p8: dev world played first under another file name | second run not refused |
+| p9: a finished llm-A episode again, no note | played, as D-0459 says |
+
+Two of my commands were refused by the guard: one held a delete of the ledger folder inside my own copy, the other was an inline script that named the results folder. I dropped the delete, which was not needed, and read with jq and `./h run show`. Nothing was changed.
+
+## Findings
+- [blocking] An official episode can be played again with no note, and nothing in the lab shows it. `Past.attempt()` calls an ended run no attempt if its recorded files lack `episodes.jsonl`, even when the same record holds its call log or its file of the days (q1, p1). For a model, five answered days are then drawn anew, and the result reads as a first attempt. C4 is silent, since 6 calls against 5 lines is allowed in a failed run. By reading, `read_runs()` in `analysis/records.py` gives such a run no attempt either, so stop 1 does not fire. The code follows a sentence of 7.1 ("a run that ended without an episodes.jsonl played nothing"), but that sentence is untrue of such a run, and 10.4 says that the days that were played stand and that a model's episode with a removed file is not played again. The runner opens `episodes.jsonl` before it writes any day or call, so a recorded call log or file of the days without it always means that a file went missing before the end was recorded. It takes a deletion while the run is open or, possibly, a crash followed by `./h run close`: `episodes.jsonl` is never fsynced and the days are. I did not try a crash. What would resolve it: the runner does not play on in silence after such a run, for a model and for other arms, with a test that fails without the condition and a planted fault; and a record of what the analysis (T3.7f) and the sentence in 7.1 are to do about such a run.
+- [major] A missing call log goes unnoticed if the note does not mention it (q5). 10.4 wants the note to give the hash or to say that the file is lost, and wants the calls held against `api_calls`. The runner has the run's `result.json` within reach, which says 6 calls, and says nothing. `files_differ()` compares only names that the note gives, so by reading it would not show this either. Today only my own check of the note stands there. Answer in writing whether the runner refuses this, or where it is caught.
+- [major] `--anew` switches off every check of earlier attempts for every arm, and `result.json` does not say that it was used (q3). 10.8 leaves the model arms out of its reruns, so for them the argument has no use and only opens a second draw. The trace is the ledger's command alone; stops 1 and 9 would catch it on sealed worlds. Answer why a model arm may take it, and why the result is silent.
+- [minor] `files=lost` is taken although the file is there with the ledger's hash (q7). There are honest cases (section 8 of the expected page), and 10.4 has me check each such note. But neither the log nor the result says how many days were on file and left unused. One printed line would make that check easier.
+- [minor] With two ends on record the runner plays by the second one's hashes (p2), while C4 says that such a run backs nothing. `./h run close` and `./h run import` refuse to make a second end, so this needs a race.
+- [minor] `recorded()` names an earlier run's world by its file name when this run does not play the same path (p8). On sealed worlds stop 9 holds the path. On dev worlds nothing does.
+- [minor] The runner does not compare a finished episode's file of the days with its trajectory, so a file edited while its run was open is recorded as edited. For a finished episode the analysis could compare the two.
+- On the fsync question (known weakness 4): I ask for the stricter flush if its cost is as stated, about 5 ms a day by the author's hand trial. It removes a cause of `files=lost`, each of which costs a search of the session logs. Not a condition.
+- On the throwaway lab (known weakness 8): I found no way from either program to our ledger or key. The program strips every HARNESS_ and GIT_ variable from the child, sets only `HARNESS_KEY_FILE`, stops if that file exists, if `HARNESS_HOME` is set or if the ledger is not the throwaway one, and runs from inside the temporary folder. The kit sets `HARNESS_HOME` to its own tree and asserts where its ledger lies. Its stand-in for Hari's answer replaces the two key functions in its own copy of the module only.
+- The package does not hint at a verdict. It names D-0459 to D-0461 as tested after the code, which the commit order bears out.
+
+## Questions
+1. Which behaviour is chosen for an ended run with a call log or a file of the days on record and no `episodes.jsonl`, and which test fails without it?
+2. Will T3.7f list such a run as an attempt or as a case to look at, and who proposes the change of 7.1's sentence, if one is needed?
+3. For q5: does the runner hold `api_calls` of the cited run against the log, or is that left to my check of the note alone? If the latter, where is it written that no retry of a model starts before that check is filed?
+4. Why is `--anew` accepted for llm-A, llm-B and llm-C, and will the result name it?
+
+## Verdict
+revise. Most of what I attacked holds: changed and swapped files are refused, a broken attempt without a note is refused, the entries on the first attempt can be followed to the ledger and the note, the twelve runs are what the package says, and the throwaway lab left no trace in ours. But the question of this seat is whether an official episode can be played again without a trace, and in one case the answer is yes: the ledger holds the calls of the first attempt, and the runner, C4 and the counting code all pass over it. That has to be closed before T4.4 freezes this file. I would pass once the blocking finding is mended with its test and planted fault, the affected runs of the package are made again from main, and the two major findings are answered.
