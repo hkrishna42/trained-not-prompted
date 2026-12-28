@@ -194,8 +194,8 @@ evaluate.episode(sys.argv[2], Path(sys.argv[4]), 0, None, Path(os.environ["HARNE
 
 
 def test_an_episode_that_is_played_without_main_is_refused_too(tree):
-    """A training run plays each of its checkpoints through episode() and never comes to main() (evaluate.py, "The arm interface"), whose
-    check is then not made in its own process. D-0377 has it made "again in each episode's"."""
+    """A training run plays its own checkpoints with episode() (D-0342) and never comes to main(), whose check is then not made in its own
+    process. D-0377 has it made "again in each episode's"."""
     source = tree.parent / "installed/storegym/access.py"
     lay(source, source.read_text() + "\nPLANTED = True\n", False)
     out, _, _ = play(tree, "dev", how=("-c", CALLED))
@@ -203,8 +203,9 @@ def test_an_episode_that_is_played_without_main_is_refused_too(tree):
 
 
 def test_a_reference_arms_run_stands_on_a_planted_file_that_no_process_of_it_plays(tree):
-    """evaluate.py, on D-0371: "A compiled file that Python would not take refuses nothing." A reference arm plays beside the simulator, with
-    the installed storegym, so nothing takes the file beside the one in src."""
+    """Event 3579 has a run refused for "Only code that Python would really play", and D-0377 looks where the process that loads a file looks,
+    because the other way "refuses a run for a file that no process plays". A reference arm plays beside the simulator, with the installed
+    storegym, so nothing takes the file beside the one in src."""
     source, note = tree / "src/storegym/access.py", tree.parent / "played"
     lay(source, source.read_text() + f"\nopen({str(note)!r}, 'w').close()\n", False)
     out, episodes, _ = play(tree, "official", "oracle")

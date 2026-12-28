@@ -9,8 +9,9 @@ break is caught when every test it names passes on the unchanged copy and fails 
 whose name holds one of them. Two at a time. Writes result.json into $HARNESS_RUN_DIR.
 
 BREAKS are for tests that were green before T3.5b's code existed. TO_COME are for that code: what it then does wrong and which tests
-must say so. Its author puts the replacements in the place of None and changes neither the names nor the lists of tests; a break
-that still has None waits, and the program ends with 1 as long as one waits or survives."""
+must say so. Its author puts the replacements in the place of None, gives a text of BREAKS anew if the code moves it, and changes
+neither the names nor the lists of tests; a break that still has None waits, and the program ends with 1 as long as one waits or
+survives."""
 import json
 import os
 import shutil
@@ -51,6 +52,9 @@ BREAKS = [
      [f"{REPORTS}an_arm_that_5_1_does_not_name_writes_no_line_by_sku[{arm}]" for arm in ("ppo", "ppo-ref")]),
     ("llm-B and llm-C write lines by SKU too", [(RUNNER, "    if arm in BY_SKU:\n", '    if arm in (*BY_SKU, "llm-B", "llm-C"):\n')],
      [f"{REPORTS}an_arm_that_5_1_does_not_name_writes_no_line_by_sku[{arm}]" for arm in ("llm-B", "llm-C")]),
+    # ---- the counts of a trained arm (events 3638 and 3647)
+    ("a trained arm's counts may lack a name", [(RUNNER, "assert set(counts) == set(INPUT_COUNTS),", "assert set(counts) <= set(INPUT_COUNTS),")],
+     [f"{OUR_OWN_COUNTS}[ppo-a name missing]"]),
     # ---- the checkpoints (T3.5a's review: Y1 and Y2; event 3773)
     ("only the first world's checkpoint has to be there", [(RUNNER, "for f in files.values() if not f.is_file()]", "for f in [*files.values()][:1] if not f.is_file()]")],
      [f"{CHECKPOINTS}a_run_on_two_levels_is_refused_if_only_the_first_ones_checkpoint[is there]"]),
@@ -87,6 +91,7 @@ RETRY = [f"{DAYS}a_retry_plays_the_days_on_file_and_then_the_arms_answers[{ends}
 THIRD, REFUSED, NOTE = (f"{DAYS}{x}" for x in ("a_third_run_plays_from_the_right_file", "a_file_that_is_not_what_the_first_attempt_left_is_refused",
                                                "a_note_that_does_not_count_brings_nothing_from_file"))
 ASIDE, NEW = f"{DAYS}the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day", f"{CALLS}the_calls_are_new_from_the_day_that_10_4_names"
+GONE, HALF = f"{CALLS}an_episode_whose_answers_are_gone_is_not_asked_anew", "a call that ended between its two tries, after a transport fallback"
 WHOLE = [f"{CALLS}an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[{x}]" for x in (
     "the first replay", "ended before it had copied the log", "ended after it had copied the log")]
 # what T3.5b's code then does wrong, its replacements (None until the code exists), [the tests that must turn red]
@@ -108,6 +113,7 @@ TO_COME = [
      f"{DAYS}the_days_of_an_episode_stand_when_a_further_run_breaks_off_in_an_earlier_one", f"{DAYS}a_further_run_of_an_episode_that_is_set_aside_does_the_same"]),
     ("the first run that has a file is taken and not the latest", None, [f"{THIRD}[five_of_two_runs]"]),
     ("a stale run's file is played", None, [f"{THIRD}[the_one_before_is_stale]"]),
+    ("a file's sha256 is looked for in the note that serves the run alone", None, [f"{THIRD}[whose_sha256_is_in_the_first_note]"]),
     ("a run stops if no run before it has a file", None, [f"{THIRD}[neither_has_a_file]"]),
     ("a file that the note calls lost stops the run", None, [f"{THIRD}[its_folder_is_gone]", f"{THIRD}[no_file_is_left]"]),
     ("the day in files=lost:<day> is not read", None, [f"{THIRD}[lost_from_day_4]", f"{CALLS}a_log_counts_as_lost_from_the_day_that_the_note_gives"]),
@@ -128,19 +134,23 @@ TO_COME = [
     ("a note counts that was filed after the run began", None, [f"{DAYS}a_note_filed_after_the_run_began_brings_nothing_from_file"]),
     ("--anew is taken and changes nothing", None, [f"{DAYS}with_the_argument_of_10_8_nothing_comes_from_file"]),
     # ---- a run that is set aside
-    ("the episodes of a run that is set aside are played anew", None, [f"{ASIDE}[a trajectory]", f"{ASIDE}[one episode's answers]", *WHOLE]),
+    ("the episodes of a run that is set aside are played anew", None, [
+        *(f"{ASIDE}[{x}]" for x in ("a trajectory", "one episode's answers", "one answer changed")), *WHOLE]),
+    ("a changed file stops the run that plays an episode again", None, [f"{ASIDE}[one answer changed]"]),
+    ("a changed file of a run that is set aside is played", None, [f"{ASIDE}[one answer changed]", f"{GONE}[changed]"]),
     ("an episode is played from file though its record is gone", None, [f"{ASIDE}[the records]"]),
     ("only the run that the decision started plays the episode to its last day", None, [f"{DAYS}a_further_run_of_an_episode_that_is_set_aside_does_the_same", *WHOLE[1:]]),
-    ("a model is asked anew for an episode whose answers are gone", None, [f"{CALLS}an_episode_whose_answers_are_gone_is_not_asked_anew"]),
+    ("a model is asked anew for an episode whose answers are gone", None, [f"{GONE}[gone]", f"{GONE}[changed]"]),
     # ---- from which day on a model's calls are new
     ("the last day on file is asked anew, though it has a reply", None, [f"{NEW}[a reply]", f"{NEW}[a second try that brought a reply]"]),
     ("they are new from the first day that is not on file, after transport fallbacks too", None, [
-        f"{NEW}[a transport fallback]", f"{NEW}[a second try that timed out]", f"{NEW}[the outage]",
+        f"{NEW}[a transport fallback]", f"{NEW}[a second try that timed out]", f"{NEW}[{HALF}]", f"{NEW}[the outage]",
         f"{CALLS}an_episode_that_a_budget_stop_broke_off_keeps_its_days", f"{CALLS}a_run_lost_after_its_record_asks_only_its_last_fallbacks_anew"]),
     ("they are new from the first transport fallback of the episode", None, [f"{NEW}[{x}]" for x in (
-        "a reply after a transport fallback", "a refusal", "a reply that is prose", "a timeout after a transport fallback", "the outage")]),
+        "a reply after a transport fallback", "a refusal", "a reply that is prose", "a timeout after a transport fallback", HALF, "the outage")]),
+    ("a call that has not ended hides the transport fallback before it", None, [f"{NEW}[{HALF}]"]),
     ("a timeout is taken for a transport fallback", None, [f"{NEW}[a timeout]", f"{NEW}[a timeout after a transport fallback]"]),
-    ("a second try that timed out is taken for a timeout", None, [f"{NEW}[a second try that timed out]", f"{NEW}[the outage]"]),
+    ("a second try that timed out is taken for a timeout", None, [f"{NEW}[a second try that timed out]", f"{NEW}[{HALF}]", f"{NEW}[the outage]"]),
     ("a call is on file when its first try has ended", None, [f"{NEW}[a call that ended between its two tries]"]),
     ("the reply of another model stands", None, [f"{CALLS}after_a_served_model_mismatch_the_calls_are_new_from_its_day"]),
     ("the transport fallback before a mismatch is asked anew", None, [f"{CALLS}after_a_served_model_mismatch_the_calls_are_new_from_its_day"]),
@@ -157,6 +167,8 @@ TO_COME = [
     ("a set of counts may lack a name", None, [f"{OUR_OWN_COUNTS}[llm-A-a name missing]"]),
     ("a count may be below zero", None, [f"{OUR_OWN_COUNTS}[{x}]" for x in ("ppo-one below zero", "ppo-one below zero by field", "llm-A-one below zero")]),
     ("a shortened argument is taken", None, [f"{CHECKPOINTS}a_shortened_argument_is_refused"]),
+    ("only an arm that calls a model or was trained has to start from the main checkout", None,
+     [f"{CHECKPOINTS}an_official_run_of_any_arm_starts_from_the_main_checkout"]),
     ("the instructions are not compared as they are stored", None, [f"{IN_ONE_THING}[an instruction as Python stores it]"]),
     ("the stack size is not compared", None, [f"{IN_ONE_THING}[another stack size]"]),
     ("the kinds of the names are not compared", None, [f"{IN_ONE_THING}[a plain name for a cell]"]),

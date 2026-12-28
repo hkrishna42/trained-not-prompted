@@ -149,6 +149,13 @@ def ended_before_it_had_a_file(lab):
     lab.second_note(2)
 
 
+def whose_sha256_is_in_the_first_note(lab):
+    lab.earlier(1, "111", code=None)
+    lab.note(1, files=lab.hashes(1))
+    lab.earlier(2)
+    lab.second_note(2)
+
+
 def neither_has_a_file(lab):
     lab.earlier(1)
     lab.note(1)
@@ -187,8 +194,9 @@ def cut_in_the_middle(lab):
 
 
 #                                 the orders from file, and the run whose file they are from
-FROM = {five_of_two_runs: ("11122", 2), ended_before_it_had_a_file: ("111", 1), neither_has_a_file: ("", None), the_one_before_is_stale: ("", None),
-        its_folder_is_gone: ("111", 1), no_file_is_left: ("", None), lost_from_day_4: ("1112", 2), cut_in_the_middle: ("1112", 2)}
+FROM = {five_of_two_runs: ("11122", 2), ended_before_it_had_a_file: ("111", 1), whose_sha256_is_in_the_first_note: ("111", 1),
+        neither_has_a_file: ("", None), the_one_before_is_stale: ("", None), its_folder_is_gone: ("111", 1), no_file_is_left: ("", None),
+        lost_from_day_4: ("1112", 2), cut_in_the_middle: ("1112", 2)}
 
 
 @pytest.mark.parametrize("before", FROM, ids=lambda x: x.__name__)
@@ -196,8 +204,9 @@ def test_a_third_run_plays_from_the_right_file(lab, before):
     """10.4, on a run after two failures: its note cites the second. "If that run's files show that it ended before it had such a file for
     the episode, the latest run before it, not stale, that has one takes its place; if none has, the episode is played from day 0".
     "If the file is lost, the latest run before it, not stale, that still has one takes its place, … if none has, the retry is played
-    from day 0." A file can count as lost from some day on (7.1: `files=lost:<day>,…`; the later of two notes counts). And a line cut off
-    in the middle is no answer (event 3619)."""
+    from day 0." Where the harness recorded no end of a run, the file's sha256 is in "the note that cites the file's run", which need not be
+    the note that serves the new one. A file can count as lost from some day on (7.1: `files=lost:<day>,…`; the later of two notes
+    counts). And a line cut off in the middle is no answer (event 3619)."""
     before(lab)
     orders, first = FROM[before]
     run = lab.run(3, "3" * T)
@@ -259,9 +268,11 @@ def test_a_reference_arm_is_retried_from_day_0(lab, arm):
 
 
 # ------------------------------------------------------------------ which file may be played
-def changed(lab):
-    file = lab.days_file(1)
-    file.write_text(file.read_text().replace("[1, 1]", "[7, 7]", 1))
+def changed(lab, seed=0):
+    file = lab.days_file(1, seed)
+    text = file.read_text()
+    assert "[1, 1]" in text
+    file.write_text(text.replace("[1, 1]", "[7, 7]", 1))
 
 
 def changed_after_the_harness_recorded_it(lab):
@@ -363,26 +374,30 @@ def ended_ok(tmp_path_factory):
     return run
 
 
-def set_aside(lab, ended_ok, *gone):
-    """The run in this lab, with these files of it gone, and the decision that sets it aside; its ID."""
+def set_aside(lab, ended_ok, gone=None):
+    """The run in this lab, with this file of it gone, or else with one answer of seed 7's changed, and the decision that sets it aside; its
+    ID. Its files of the days played are written here, so that these tests are about the replay and not about who wrote the files."""
     files = {f.relative_to(ended_ok.folder): f.read_bytes() for f in ended_ok.folder.rglob("*") if f.is_file()}
+    files |= {lab.days_file(1, seed).relative_to(lab.folder(1)): day_lines("1" * T).encode() for seed in (0, 7)}
     lab.starts(1, "planned", lab.argv("planned", (0, 7)))
     for name, data in files.items():
         (lab.folder(1) / name).parent.mkdir(exist_ok=True)
         (lab.folder(1) / name).write_bytes(data)
     lab.ends(1, 0)
-    for name in gone:
-        (lab.folder(1) / name).unlink()
+    if gone:
+        (lab.folder(1) / gone).unlink()
+    else:
+        changed(lab, 7)
     return lab.sets_aside(1)
 
 
-@pytest.mark.parametrize("gone, orders", [(["trajectories/dev-on-file__seed0.npz"], "11"), (["blobs/dev-on-file__seed7.jsonl"], "12"),
-                                          (["episodes.jsonl"], "22")], ids=["a trajectory", "one episode's answers", "the records"])
+@pytest.mark.parametrize("gone, orders", [("trajectories/dev-on-file__seed0.npz", "11"), ("blobs/dev-on-file__seed7.jsonl", "12"), (None, "12"),
+                                          ("episodes.jsonl", "22")], ids=["a trajectory", "one episode's answers", "one answer changed", "the records"])
 def test_the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day(lab, ended_ok, gone, orders):
     """10.4: "An episode whose record and answers lie in files that still have their hash is played from file, as in a retry but to its last
-    day … Any other episode is played anew if the arm's answers repeat." The new record of one from file agrees with the old one in every
-    field but `run_id`."""
-    decision = set_aside(lab, ended_ok, *gone)
+    day … Any other episode is played anew if the arm's answers repeat." So a file that somebody changed, which stops a retry, stops nothing
+    here. The new record of one from file agrees with the old one in every field but `run_id`."""
+    decision = set_aside(lab, ended_ok, gone)
     run = lab.run(2, "2" * T, "2" * T, seeds=(0, 7), decision=decision)
     assert run.exit == 0, run.said
     assert [lab.orders(2, seed) for seed in (0, 7)] == [x * T for x in orders]

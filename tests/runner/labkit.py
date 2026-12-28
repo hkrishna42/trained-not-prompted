@@ -224,7 +224,7 @@ class Lab:
 
     def sets_aside(self, n):
         """The decision of 10.4 that sets run n aside; its ID."""
-        return self.decides(f"{rid(n)} is set aside (protocol 10.4): a file of it is gone, and its episodes are played again.")
+        return self.decides(f"{rid(n)} is set aside (protocol 10.4): a file of it is gone or changed, and its episodes are played again.")
 
     def second_note(self, failed, **said):
         """A note on an episode's second failure, whose cause a decision gives first (10.4; 7.1: `decision`)."""
@@ -241,10 +241,11 @@ class Lab:
             return [[x[k] for x in said if k in x] for k in ("opened", "synced")]
         return what
 
-    def run(self, n, *plans, arm="planned", seeds=(0,), extra=(), how=("-m", "experiments.evaluate"), after_start=lambda: None, env=(), **other):
+    def run(self, n, *plans, arm="planned", seeds=(0,), extra=(), how=("-m", "experiments.evaluate"), after_start=lambda: None, env=(), where=None, **other):
         """Run n as ./h run exec makes an official one, with a line of the arm's plan for each episode: how it ended, what it said, its
         folder, its records (None without an episodes.jsonl), its result.json, the arm processes it started and the mornings they
-        heard. Its end is filed too, unless the arm ended the whole group: the harness itself would not outlive that."""
+        heard. where is another checkout to start it from. Its end is filed too, unless the arm ended the whole group: the harness itself
+        would not outlive that."""
         argv = self.argv(arm, seeds, *extra)
         self.starts(n, arm, argv, **other)
         after_start()
@@ -252,7 +253,7 @@ class Lab:
         (self.notes / "heard").unlink(missing_ok=True)
         rd, before = self.folder(n), processes(self.tree)
         given = ENV | self.env | {"HARNESS_RUN_KIND": "official", "HARNESS_WORLDS": "dev", "HARNESS_RUN_DIR": str(rd), "HARNESS_RUN_ID": rid(n)} | dict(env)
-        with open(rd / "stdout.log", "w") as log, subprocess.Popen([sys.executable, *how, *argv], cwd=self.tree, env=given, stdin=subprocess.DEVNULL,
+        with open(rd / "stdout.log", "w") as log, subprocess.Popen([sys.executable, *how, *argv], cwd=where or self.tree, env=given, stdin=subprocess.DEVNULL,
                                                                    stdout=log, stderr=subprocess.STDOUT, start_new_session=True) as p:
             try:
                 p.wait(timeout=300)

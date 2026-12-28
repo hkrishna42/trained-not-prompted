@@ -110,6 +110,7 @@ CUTS = {"a reply": (1, 1, 1),
         "a reply that is prose": (9, 7, 9),
         "a timeout after a transport fallback": (12, 9, 12),
         "a second try that timed out": (14, 9, 12),
+        "a call that ended between its two tries, after a transport fallback": (15, 9, 12),
         "the outage": (16, 9, 12)}
 
 
@@ -332,10 +333,14 @@ def test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without
     assert (run.result["llm"]["mock"], run.result["api_calls"], run.result["calls_from_file"], run.result["cost_usd"]) == (False, 32, 32, 0)
 
 
-def test_an_episode_whose_answers_are_gone_is_not_asked_anew(lab, whole):
+@pytest.mark.parametrize("what", ["gone", "changed"])
+def test_an_episode_whose_answers_are_gone_is_not_asked_anew(lab, whole, what):
     """10.4, on a run that is set aside: an episode whose answers do not lie in a file with its hash is played anew only "if the arm's answers
-    repeat. Otherwise it is missing". A model's do not, so the runner refuses to play it."""
-    again(lab, whole, gone=[LOG])
+    repeat. Otherwise it is missing". A model's do not, so the runner refuses to play it, from that file or anew."""
+    again(lab, whole, gone=[LOG] if what == "gone" else [])
+    if what == "changed":
+        with open(lab.folder(1) / LOG, "a") as f:
+            f.write("\n")
     run = lab.plays(2, decision=lab.sets_aside(1))
     assert run.exit and run.started == 0 and run.episodes is None and run.asked == []
     assert LOG in run.said

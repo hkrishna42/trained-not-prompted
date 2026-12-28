@@ -1,0 +1,112 @@
+T3.5b, for llm-engineer: changes to experiments/tests/, which test-engineer may not write. Apply with
+    git apply docs/review_packages/T3.5b-experiments-tests.patch
+What each is for:
+- test_evaluate.py: the arm's process is asked for its pid, and is gone when the block is left (event 3638); the arm's seed and the sha256
+  come from a calculation of their own and not from the runner (events 3638, 3647); every set of counts has all four names but for its
+  fault, and two sets are new, a name missing and a number below zero (events 3640, 3647). These two are red until T3.5b's code exists.
+- test_llm_arm.py: the throwaway lab gets our .gitignore, so its two tests pass where Python may write compiled files (event 3692).
+- cost_t35a.py: the registered cost run fails if the check of compiled files takes more than a twentieth of an episode's CPU time
+  (event 3751; D-0400, point 5). The bound stands here and not in a test, because CPU time on a busy Mac would make a test fail by chance.
+Tried in throwaway copies of the checkout, with no run ID: on the runner of 9520776 only the two new sets are red; with the rule on counts
+repaired none is; and each of these breaks turns its own tests red: the process not ended, another seed, another hash, counts of any kind
+of number.
+
+diff --git a/experiments/tests/cost_t35a.py b/experiments/tests/cost_t35a.py
+index 73643af..a4b687b 100644
+--- a/experiments/tests/cost_t35a.py
++++ b/experiments/tests/cost_t35a.py
+@@ -11,7 +11,8 @@ such start. Both must give the same profit and the same four counts, or the scri
+ 
+ check_cpu_s is what the check of compiled files takes of an episode through the runner (D-0377): the runner's own files once, and the arm's
+ two three times: before the arm starts, in its own process and after the episode. It is timed where no compiled file lies, so that each
+-source is compiled twice, which is the dearest case."""
++source is compiled twice, which is the dearest case. The script fails if the check takes more than a twentieth of the episode's CPU time
++(D-0400, point 5; event 3751)."""
+ import json
+ import os
+ import resource
+@@ -74,7 +75,7 @@ def main():
+                     "curve_episodes": CURVE, "curve_runner_cpu_h": CURVE * mean["runner_cpu_s"] / 3600, "curve_more_cpu_h": CURVE * more / 3600},
+         "rows": rows, "checkpoint_bytes": len(raw), "load_average": load, "cpus": os.cpu_count(), "torch": torch.__version__,
+         "note": "a simulated store and a policy that has learned nothing; for planning only, never for the paper"}, indent=1) + "\n")
+-    sys.exit(not all(r["same"] for r in rows))
++    sys.exit(not all(r["same"] for r in rows) or check > mean["runner_cpu_s"] / 20)
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/experiments/tests/test_evaluate.py b/experiments/tests/test_evaluate.py
+index 0c69f55..3e2770c 100644
+--- a/experiments/tests/test_evaluate.py
++++ b/experiments/tests/test_evaluate.py
+@@ -34,6 +34,7 @@ FIELDS -= {"infrastructure_failure"}  # named in the row on model calls, but a f
+ NOT_FOR_THESE_ARMS = ("held_input_days", "untrained_input_days", "clip_input_days", "clip_input_days_by_field",
+                       "order_qmax_setdowns", "hindsight_bound")
+ CLASSES = ("short", "medium", "non_perishable")
++ARM_SEED = 0xAC79DE943E6B94F6  # env_spec 14.5: the first 16 hexadecimal digits of sha256("prereg-v1|arm|1000|0"), for world()'s key 1000 and seed 0
+ 
+ 
+ def world(sku=None, **kw):
+@@ -196,7 +197,7 @@ def test_a_trained_arms_counts_come_from_its_input_counts_on_every_days_raw_inpu
+     w = world()
+     d = ev.play(arm, w, 0, kind="dev", run_id="R", campaign=None, train_seed=104)
+     s = d["summary"]
+-    assert d["process"]["files"] == {name: ev.sha256(text.encode()) for name, text in files.items()}
++    assert d["process"]["files"] == {name: hashlib.sha256(text.encode()).hexdigest() for name, text in files.items()}
+     [(days, ck)] = [json.loads(x) for x in (tmp_path / "calls").read_text().splitlines()]
+     ep = K.rollout(K.env_for(w), lambda o, t: {"price": np.full(3, 5), "order": np.ones(3, dtype=np.int64)}, 0, 21)
+     assert np.shape(days) == (21, 3, 2) and ck == {"names": "the frozen checkpoint"}
+@@ -227,7 +228,7 @@ def test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value(tmp_p
+     d = ev.play(arm, world(), 0, kind="dev", run_id="R", campaign=None)
+     s = d["summary"]
+     assert s["privileged"] is True and "reference_report" not in s
+-    assert d["by_sku"]["reference_report"] == {"bound": 1e9, "seed": ev.arm_seed(world(), 0), "methods": {"dp": 3}, "skus": [{"value": 1.5}] * 3}
++    assert d["by_sku"]["reference_report"] == {"bound": 1e9, "seed": ARM_SEED, "methods": {"dp": 3}, "skus": [{"value": 1.5}] * 3}
+     assert s["hindsight_bound"] == (1e9 if arm == "hindsight" else None)
+     json.dumps(d, allow_nan=False)
+ 
+@@ -472,16 +473,26 @@ def test_what_an_arm_printed_before_a_signal_ended_it_is_in_its_log(tmp_path, mo
+ 
+ 
+ def test_an_arms_process_does_not_outlive_a_failure_of_the_runner():
+-    start = time.monotonic()
+-    with pytest.raises(KeyError), ev.child("the arm's process", [sys.executable, "-c", "import time; time.sleep(30)"]):
++    """The process says who it is and then sleeps, whatever becomes of its input."""
++    said, start = "import json, os, time; print(json.dumps({'pid': os.getpid()}), flush=True); time.sleep(30)", time.monotonic()
++    with pytest.raises(KeyError), ev.child("the arm's process", [sys.executable, "-c", said]) as ask:
++        pid = ask({})["pid"]
+         raise KeyError
+-    assert time.monotonic() - start < 20                         # leaving the block waits for the process
++    with pytest.raises(ProcessLookupError):                      # it is gone when the block is left (event 3638)
++        os.kill(pid, 0)
++    assert time.monotonic() - start < 20                         # and did not end by itself
+ 
+ 
+-@pytest.mark.parametrize("counts", ['{"profit": 10**6}', '{"held_input_days": 0.5}', '{"held_input_days": True}',
+-                                    '{"clip_input_days_by_field": {"on_hand": "9"}}'])
++ALL_FOUR = {"held_input_days": 0, "untrained_input_days": 0, "clip_input_days": 0, "clip_input_days_by_field": {"on_hand": {"clipped": 0, "input_days": 9}}}
++
++
++@pytest.mark.parametrize("counts", [ALL_FOUR | {"profit": 10**6}, ALL_FOUR | {"held_input_days": 0.5}, ALL_FOUR | {"held_input_days": True},
++                                    ALL_FOUR | {"held_input_days": -1}, ALL_FOUR | {"clip_input_days_by_field": {"on_hand": "9"}},
++                                    {k: v for k, v in ALL_FOUR.items() if k != "held_input_days"}],
++                         ids=["another name", "one half", "a truth value", "below zero", "a text", "a name missing"])
+ def test_counts_that_are_not_whole_numbers_under_5_1s_names_fail_the_run(tmp_path, monkeypatch, counts):
+-    """The counts are the arm's process's own word (D-0332), so nothing else may come in with them."""
++    """The counts are the arm's process's own word (D-0332), so nothing else may come in with them. Each set has all four names but for the
++    fault, or summarize() would refuse it anyway (events 3640 and 3647)."""
+     plant(monkeypatch, tmp_path / "tree", {"experiments/arms/ppo.py": FAKE_PPO, "experiments/ppo/train.py":
+           f"import numpy as np\ndef features(obs):\n    return obs['on_hand']\ndef input_counts(days, checkpoint):\n    return {counts}\n"})
+     with pytest.raises(RuntimeError, match="gives counts that protocol 5.1 does not have"):
+diff --git a/experiments/tests/test_llm_arm.py b/experiments/tests/test_llm_arm.py
+index d04d7f0..17dd121 100644
+--- a/experiments/tests/test_llm_arm.py
++++ b/experiments/tests/test_llm_arm.py
+@@ -423,7 +423,7 @@ def lab(tmp_path, monkeypatch):
+         shutil.copytree(ev.ROOT / d, lab / d, ignore=shutil.ignore_patterns("ledger", "state.json", "status.html", ".*", "__pycache__"))
+     for d in ("harness/ledger", "configs/llm", "docs"):
+         (lab / d).mkdir(parents=True)
+-    for f in ("h", "prompts/llm.md", "configs/llm/scripted.json", "experiments/arms/naive.py", *CODE):
++    for f in ("h", ".gitignore", "prompts/llm.md", "configs/llm/scripted.json", "experiments/arms/naive.py", *CODE):  # .gitignore: event 3692
+         (lab / f).parent.mkdir(parents=True, exist_ok=True)
+         shutil.copy(ev.ROOT / f, lab / f)
+     for f in (OWN, "configs/llm/llm-B.json"):
