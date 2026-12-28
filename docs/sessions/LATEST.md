@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T21:18:24Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 65/138 done. Ledger: 4804 events.
+== LAB BRIEF 2026-12-28T21:20:06Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 65/138 done. Ledger: 4806 events.
 In flight:
   T2.4 [in_progress] calibration-analyst: Fit and stress the demand model
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -18,13 +18,13 @@ Ready to start (dependencies met):
   T3.7f stats-analyst      The counting code follows the supplement of T2.9b: an own error stays the cause, and a later closing note cannot turn a no into a yes
   T2.7c sim-engineer       The end-of-episode summary tells its counts in bands, so that no model learns an episode's length from it
   T4.4a llm-engineer       The cost rule's second use: before each prompt attempt as a warning, and once more after the last model arm is frozen
-Last handover (2026-12-28T21:02:33Z by lead):
-  Hari signed T2.9c (event 4767): sixteen points, Q-043 (a), models A MiniMax M4 and B GLM-5.4, their late naming (D-0522). Both reviewers passed the signed version (4770, 4771), the page is placed and frozen: protocol v1.11.0, env_spec 1.8.0, freeze protocol v4 (4773, 4774); T2.9c is closed (4776). T3.5b, the runner, is merged as 0d83ea54 after 334 + 1056 tests passed on a copy under the signed harness. T4.2e is new: the rule on a reply under another model's name, which T3.5b does not have; T4.3 waits for it (D-0523). Pushed up to 0d83ea54.
-  NEXT: (1) llm-engineer (agent ad2bc7c2b536a387c) files a note under T3.5b: NOTHING TO CHANGE or CHANGE FIRST. If nothing, tell run-operator (agent a0b672f3eeff40f52) to make part D of docs/ops/merge_day/next_runs.md after its parts A.1, B and C. (2) Start one calibration-analyst in a worktree of its own with the brief scratchpad/rec/brief-t24-v5.md: the report program follows the new sentence of env_spe
-  RISKS: Never git add -A: three run folders stay out for good, and A.1's folder until the auditor has read it. Two modified pages of T2.4 stay uncommitted until they are rewritten. protocol-author closed T2.9c counting the deviations lines on the page as the acceptance's line; T7.1a still owes them in docs/
+Last handover (2026-12-28T21:20:04Z by lead):
+  The report program of T2.4 has its fifth version, with env_spec 1.8.0's second sentence: 4b50581e059fb10f906a9393238ca5f2d86d2b5a on branch worktree-agent-a11820b3acddd2b56, not merged. The lead read the program's whole change; gitleaks and the trip words are clean; all of tests/calibration runs on the scratch copy mg-6 (4699d7e6). The counts need not be made again. Runs from main with exit 0: R-20261228-210137-6df9ae (A.1, the counts, not committed, nobody has read it), R-20261228-210138-aa1a45 (349 passed), R-20261228-210429-a0bc08 (1553 passed), R-20261228-210431-3db5b3 (218 passed), R-20261228-211338-f5c735 and R-20261228-211348-32fa26 (T3.5c's budgets); the last five are committed in 8c
+  NEXT: (1) Read scratchpad/mg-6-cal.log: if all of tests/calibration passed, merge 4b50581e with --no-ff between two of run-operator's runs, compare with mg-6, ./h check, push; then run-operator makes A.2 of docs/ops/merge_day/next_runs.md with R-20261228-210137-6df9ae as RUN-1; then the integrity-auditor reads both records before they are committed; then the lead rewrites docs/calibration_report.md and 
+  RISKS: Never git add -A: three run folders stay out for good, and R-20261228-210137-6df9ae until the auditor has read it. The packages of T3.3e and T3.7e say that the lead has compared keep.py with protocol 4.2 of v1.11.0 by reading only. No more than two agents at once until 2 January 2027.
 Reviews not yet passed:
-  task:T3.5c test-engineer: revise (docs/reviews/task-T3.5c__test-engineer__r1.md)
   task:T2.4 prof-stats: revise (docs/reviews/task-T2.4__prof-stats__r1.md)
+  task:T3.5c test-engineer: revise (docs/reviews/task-T3.5c__test-engineer__r1.md)
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
   task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r1.md)
