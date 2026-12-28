@@ -407,7 +407,7 @@ POINTS = {
     3: "the reserve store is in no world and in no read",
     4: "every world's list prices, dispersions, zero shares and demand levels are its store's and window's in the file of its role; that file's reads fit, P22, P19_P20 and "
        "test_fit keep to its stores and to their days, and there is no other read",
-    5: "the read sku_rule names no store and no day whose sales it may not see",
+    5: "the read sku_rule keeps to its stores and to their days, and none of its sales is a test store's",
     6: "every draw, read back from the elasticities and demand levels that the worlds play with, lies strictly inside its limit, and draw_r is that of the elasticity"}
 
 
