@@ -691,9 +691,9 @@ def the_estimates():
     def episode(u):
         levels = np.array([[0.5, 7.0, 0.8, 0.9, 0.2, 5.0], [0.4, 7.0, 0.9, 0.1, 0.18 if u == 1 else 0.1, 5.0]])
         return np.concatenate([levels[0] + swing[:, None], levels[1] + swing[:, None]]) * (2 if u == 2 else 1)
-    slow = np.array([True, True, True, False, True, False])  # item 3 sold exactly 1 a day; item 1 never spoils
+    sold = np.array([14, 11.2, 27, 28, 5.6, 140]) / 28  # a day: item 2 is one unit below the limit of 1, and item 3 is on it; item 1 never spoils
     page = products.Page(pilot().A.Results(first=True))
-    pilot().put_estimates(page, [episode(u) for u in range(1, 9)], [slow] * 8, np.array(["short", "non_perishable", "short", "short", "medium", "medium"]),
+    pilot().put_estimates(page, [episode(u) for u in range(1, 9)], [sold] * 8, np.array(["short", "non_perishable", "short", "short", "medium", "medium"]),
                           [(w, s) for w in WORLDS for s in SEEDS])
     return page.res.tables["estimate_by_block"]
 
@@ -714,7 +714,7 @@ def test_which_groups_of_the_estimate_may_stand(small_groups, ten, there):
 
 def test_no_perishable_sells_less_than_one_a_day():
     page = products.Page(pilot().A.Results(first=True))
-    pilot().put_estimates(page, [np.ones((60, 2))] * 8, [np.zeros(2, bool)] * 8, np.array(["short", "medium"]), [(w, s) for w in WORLDS for s in SEEDS])
+    pilot().put_estimates(page, [np.ones((60, 2))] * 8, [np.ones(2)] * 8, np.array(["short", "medium"]), [(w, s) for w in WORLDS for s in SEEDS])
     assert {r["items"] for r in page.res.tables["estimate_by_block"]} == {0} and not any(r.get("ratio") for r in page.res.tables["estimate_by_block"])
 
 

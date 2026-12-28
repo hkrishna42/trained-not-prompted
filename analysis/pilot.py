@@ -265,21 +265,21 @@ def versions(page, f, log, constructed):
 def again(mod, world, seed):
     """One episode of the heuristic as evaluate.play() has it, but in this process, since its estimate can be read nowhere else. The plain second version plays
     beside it. {rec: the episode's record; differ, earns, rate: days by SKUs, where the two do not ask for the same, what one case earns at that morning's estimate
-    and the arm's estimate of daily sales at list price; slow: which items sold less than one a day over the history that the first morning shows (P9)}."""
+    and the arm's estimate of daily sales at list price; sold: each item's mean daily sales over the history that the first morning shows (P9)}."""
     env = storegym.StoreEnv(world=world)
     view = storegym.ArmView(env)
     act, second, q_max = mod.make(view.observation_space, view.action_space, evaluate.arm_seed(world, seed)), Plain(mod.THETA), int(view.action_space["order"].nvec[0]) - 1
-    estimate, out, slow, over = act.__closure__[act.__code__.co_freevars.index("rate")], defaultdict(list), None, False
+    estimate, out, over = act.__closure__[act.__code__.co_freevars.index("rate")], defaultdict(list), False
     obs, _ = view.reset(seed=seed)
+    sold = np.array(obs["sales_hist"], dtype=np.float64).mean(1)
     while not over:
         o = {k: np.array(v, dtype=np.float64) for k, v in obs.items()}  # as the arm's own process reads it
         a, (price, cases) = act(o), second(o)
-        slow = o["sales_hist"].mean(1) < 1 if slow is None else slow
         out["differ"].append((np.array(price) != a["price"]) | (np.minimum(cases, q_max) != a["order"]))
         out["earns"].append([second.case(o, i, second.sku[i]["rate"])[1] for i in range(len(price))])  # None, so NaN, for one that never spoils
         out["rate"].append(estimate.cell_contents.copy())
         obs, _, _, over, _ = view.step(a)
-    return {"rec": env.episode_record(), "slow": slow} | {k: np.array(v, bool if k == "differ" else float) for k, v in out.items()}
+    return {"rec": env.episode_record(), "sold": sold} | {k: np.array(v, bool if k == "differ" else float) for k, v in out.items()}
 
 
 def tally(bare, earns, classes):
@@ -300,11 +300,11 @@ def put_count(page, tallied, may):
     return {k: x["a_case_expected"] for k, x in tallied.items() if may[k] == OPEN}
 
 
-def put_estimates(page, estimates, slow, classes, pairs):
+def put_estimates(page, estimates, sold, classes, pairs):
     """4.10's estimate by 30-day block over that of the first block: the mean over the slow perishables' SKU-episodes of each one's ratio (P7, P8). estimates: of each
-    pair, days by items. slow: of each pair, which items sold less than one a day."""
-    classes = np.broadcast_to(classes, np.shape(slow))
-    slow = np.array(slow) & np.isin(classes, describe.PERISHABLE)
+    pair, days by items. sold: of each pair, the items' mean daily sales before it."""
+    classes = np.broadcast_to(classes, np.shape(sold))
+    slow = (np.array(sold) < 1) & np.isin(classes, describe.PERISHABLE)
     blocks = np.array([[e[at:at + BLOCK].mean(0) for at in range(0, len(e), BLOCK)] for e in estimates])
     over_first, days = blocks / blocks[:, :1], len(estimates[0])
     groups = {k: slow & (classes == k) for k in describe.PERISHABLE}
@@ -365,7 +365,7 @@ def count(page, f, log, constructed):
     if same:
         lives = np.array([evaluate.shelf_class(items[ATTEMPT_0, *p, None]["world"]["skus"]["shelf_life"]) for p in pairs])
         metrics["e_c"] = put_count(page, tally(*(np.array([x[k] for x in found]) for k in ("bare", "earns")), lives), by_class(lives)[1])
-        put_estimates(page, [x["rate"] for x in found], [x["slow"] for x in found], lives, pairs)
+        put_estimates(page, [x["rate"] for x in found], [x["sold"] for x in found], lives, pairs)
     return {"metrics": metrics}, {"played_again.jsonl": "".join(json.dumps(r, allow_nan=False) + "\n" for r in own)}
 
 
