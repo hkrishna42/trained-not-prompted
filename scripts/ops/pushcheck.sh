@@ -3,7 +3,7 @@
 # not a citation key (generic-api-key rule on a value shaped like name2026word) or the SHA256 fingerprint
 # of the committed public key in harness/hari.pub (public by construction), so `&& git push` stops.
 # First D-0307's check (itemcheck.py): files that show single items of a store built from M5 never go out.
-# docs/ops/looked_at_runs.txt names the runs on made-up stores whose logs may go; run IDs given as arguments add to it.
+# docs/ops/looked_at_runs.txt names the runs on simulated stores whose logs may go; run IDs given as arguments add to it.
 set -u
 python3 -I "$(dirname "$0")/itemcheck.py" "$@" || exit 1
 rep="$(mktemp -d)/gitleaks.json"
