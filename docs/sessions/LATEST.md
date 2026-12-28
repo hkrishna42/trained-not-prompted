@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T21:46:47Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 67/139 done. Ledger: 4846 events.
+== LAB BRIEF 2026-12-28T22:14:08Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 67/139 done. Ledger: 4867 events.
 In flight:
   T2.6 [in_progress] sim-engineer: Define train, dev, test and shift worlds
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,14 +17,14 @@ Ready to start (dependencies met):
   T2.7c sim-engineer       The end-of-episode summary tells its counts in bands, so that no model learns an episode's length from it
   T4.4a llm-engineer       The cost rule's second use: before each prompt attempt as a warning, and once more after the last model arm is frozen
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
-Last handover (2026-12-28T21:46:45Z by lead):
-  T2.6 is started (event 4841). sim-engineer held its acceptance and its row in protocol 10.10 against what will show each thing (event 4843) and found two gaps, closed by D-0529: prof-rl is added as reviewer of the list of fixed inputs, and test-engineer writes tests/worlds/test_study_index.py, which reads the study's own worlds/index.json and is red until the index is committed. No world is written yet. Run 1a of part D, R-20261228-212233-2de633, is still going, no failure in its log so far. The rest stands as in the handover before this one.
-  NEXT: (1) When run-operator (agent a0b672f3eeff40f52) reports scratchpad/run-env-t26 filled, the integrity-auditor (agent a039c05dd106696e1) gets scratchpad/rec/brief-audit-t26.md, part 1. After its YES the lead files the note with the conditions line by line and sends the go for the one command of docs/ops/merge_day/brief_T2.6.md, section 2. Nothing is committed on main from the filling until that run 
-  RISKS: Nobody opens or hashes blobs/world-secret.txt or anything under worlds/sealed. Never a second writing without a decision. Never git add -A. A line in .gitignore for the three run folders that stay out is Hari's to add and goes into the next batch, with Q-044.
+Last handover (2026-12-28T22:12:15Z by lead):
+  T2.6: the study's worlds are written, once, by R-20261228-220945-e7697a (exit 0, 20 s, from c0f18dae): 474 worlds, 30 shift levels, index sha256 e76640b25db67e04bc67e263ae4a884870b09d495b1f854c82ac7aceb58e0e66, all read back and accepted, the generator's six-point split test holds. The numbers are those that the lead wrote down before the run (event 4852, after the auditor's yes in event 4851). Frozen at once as open-worlds and test-worlds (events 4859, 4860). D-0530 records 8.2's extension: lead time +5 and +6, nothing else. The independent test on the index is at 3f69fb6ca6f2c49134f871f4d07b9e0758a4a85d, read by the lead, not merged; it has not run on the real index yet. Runs 1b, 1c and 1d
+  NEXT: (1) The integrity-auditor (agent a039c05dd106696e1) reports on parts 2 and 3 and on the repeat's environment scratchpad/run-env-t26-repeat. (2) After a YES for the repeat, tell test-engineer (agent acb53b89dd82aa10d) to make step 2; expected is exit 0. (3) After a YES for the open files: item check, then commit worlds/index.json, worlds/.gitignore, the run's folder and the records by name; if a fi
+  RISKS: Nothing of the writing is in git yet, and this handover is committed only after the repeat has ended, so that HEAD stays what the auditor saw. result.json holds the smallest and the largest truncated mass, each one SKU's figure; no decision names that exception to D-0307. Nobody opens worlds/sealed 
 Reviews not yet passed:
-  task:T3.5c test-engineer: revise (docs/reviews/task-T3.5c__test-engineer__r1.md)
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
+  task:T3.5c test-engineer: revise (docs/reviews/task-T3.5c__test-engineer__r1.md)
   task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r2.md)
   task:T3.3e prof-or: revise (docs/reviews/task-T3.3e__prof-or__r1.md)
 Waiting on Hari:

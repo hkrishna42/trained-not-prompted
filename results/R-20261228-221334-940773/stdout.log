@@ -1,0 +1,8 @@
+open/train: 36 worlds
+open/dev: 6 worlds
+sealed/test: 12 worlds
+sealed/constrained: 12 worlds
+sealed/shift: 360 worlds
+sealed/variant: 48 worlds
+474 worlds written, read back and checked; data_origin fitted-M5; index.json e76640b25db67e04bc67e263ae4a884870b09d495b1f854c82ac7aceb58e0e66
+0 of 478 files differ from DIR's
