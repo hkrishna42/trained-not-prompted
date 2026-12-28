@@ -195,12 +195,16 @@ def small(gap, pairs):
 
 
 def small_gaps(c, pairs, used):
-    """5.4: the pairs with a small gap, with every arm's NS. They stay in every analysis. A row for each arm, since a model's waits for its recount (D32)."""
-    gap = gaps(c, pairs, used)
+    """5.4: the pairs with a small gap, with every arm's NS. They stay in every analysis. A row for each arm, since a model's waits for its recount (D32)
+    and one that is not available says so (D34)."""
+    gap, out = gaps(c, pairs, used), []
     middle = middle_gap(gap, pairs)
-    return [{"pair": "/".join(map(str, pairs[i])), "D": A.num(gap[i], 1), "median_D": A.num(middle[i], 1), "arm": arm,
-             "NS": A.num(np.nanmean(ns(c, arm, [pairs[i]], used))), "not_yet": A.not_yet(c, arm)}
-            for i in np.flatnonzero(small(gap, pairs)) for arm in dict.fromkeys(k[0] for k in c.records if k[1:3] == pairs[i]) if not A.not_available(c, arm)]
+    for i in np.flatnonzero(small(gap, pairs)):
+        for arm in dict.fromkeys(k[0] for k in c.records if k[1:3] == pairs[i]):
+            gone = A.not_available(c, arm)
+            out.append({"pair": "/".join(map(str, pairs[i])), "D": A.num(gap[i], 1), "median_D": A.num(middle[i], 1), "arm": arm, **(
+                {"mark": gone} if gone else {"NS": A.num(np.nanmean(ns(c, arm, [pairs[i]], used))), "not_yet": A.not_yet(c, arm)})})
+    return out
 
 
 # ------------------------------------------------------------------------------------------------- 7.3, per arm
