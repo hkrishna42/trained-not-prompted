@@ -1,0 +1,24 @@
+{
+ "metrics": {
+  "item_stores": 560,
+  "days": 1941,
+  "stockouts": 0
+ },
+ "data_origin": "simulated",
+ "set": "recovery-nb",
+ "seed": 20261227,
+ "folder": "data/simulated/t24a/recovery-nb",
+ "config_sha256": "d65acd86bd163db9e96ca3a1c35aa22f73a4bd01512836859cc3994b9f653684",
+ "files": {
+  "calendar.csv": "fce1134af75e6da625a4a428481b592d1266ac104d93f912b335e8b5cd8d09e0",
+  "sales_train_evaluation.csv": "fdc9f2df715e28550ddfbf24bf2f4627c0a10cb6253698742767c62ce511c962",
+  "sell_prices.csv": "e67c992d9ec0f75ee1420ca6cc7867f3b61101a813fd10ae609685a16edbb402",
+  "SIMULATED.json": "da78f27db72e3a43be5b8f7ab557295b3f5432efe44db749b7331af7f2fe382a"
+ },
+ "bytes": {
+  "SIMULATED.json": 112250,
+  "calendar.csv": 101469,
+  "sales_train_evaluation.csv": 2301249,
+  "sell_prices.csv": 4920997
+ }
+}
