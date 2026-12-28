@@ -1,5 +1,5 @@
-"""Protocol 7.1's checks on constructed runs. Every expected answer is a row of section 7 or 8 of
-docs/review_responses/T3.7b-expected.md, written before analysis/records.py existed."""
+"""Protocol 7.1's checks on constructed runs. Every expected answer is a row of section 7, 8 or 10.8 of
+docs/review_responses/T3.7b-expected.md, written before the code that it tests."""
 import json
 import subprocess
 import sys
@@ -54,7 +54,7 @@ def test_the_base_campaign_has_no_stop_and_no_missing_or_extra_record(tmp_path):
 
 def test_the_kit_writes_the_runners_fields():
     """The constructed record has exactly the fields that experiments/evaluate.py writes, so the tests read its format.
-    static_profit is the one exception until T3.3b moves it to by_sku.jsonl (D-0308, V17)."""
+    The exceptions until T3.3b: it moves static_profit to by_sku.jsonl (D-0308, V17) and adds world_sha256 (event 3015)."""
     import simkit as K
 
     import experiments.evaluate as ev
@@ -64,7 +64,7 @@ def test_the_kit_writes_the_runners_fields():
     real = ev.summarize(env.episode_record(), w, arm="random", kind="dev", run_id="R-x", campaign=None)
     lab = C.Lab.__new__(C.Lab)
     lab.moved, lab.profit = {W1: dict(C.PLAIN)}, C.profit
-    assert set(lab.record("naive", W1, 0, None, "R-x", "c", "test", "test")) - {"constructed"} == set(real) - {"static_profit"}
+    assert set(lab.record("naive", W1, 0, None, "R-x", "c", "test", "test")) - {"constructed", "world_sha256"} == set(real) - {"static_profit", "world_sha256"}
 
 
 # ------------------------------------------------------------------------- arms that may play several episodes in a run
@@ -260,13 +260,42 @@ def test_an_episode_that_no_run_played(tmp_path):
     swap = {("llm-A", W1, 1): None}
     c = check(C.base(tmp_path / "a", swap=swap))
     assert stops(c) == {4} and cases(c, 4) == {ep(1, "llm-A")}
-    lab = C.base(tmp_path / "b", swap=swap, close=(1,))
-    d = lab.decision("The model was withdrawn before this episode was played.")
-    lab.config["decisions"].append({"id": d, "stop": 4, "runs": [], "episode": ep(1, "llm-A"), "outcome": "the episode is missing",
-                                    "known": False, "reason": "it was no longer served"})
-    lab.close(3, f"{ep(1, 'llm-A')}:other+{d}")
+    for stop in (4, "10.4"):
+        lab = C.base(tmp_path / str(stop), swap=swap, close=(1,))
+        d = lab.decision("The model was withdrawn before this episode was played.")
+        lab.config["decisions"].append({"id": d, "stop": stop, "runs": [], "episode": ep(1, "llm-A"), "outcome": "the episode is missing",
+                                        "known": False, "reason": "it was no longer served"})
+        lab.close(3, f"{ep(1, 'llm-A')}:other+{d}")
+        c = check(lab)
+        assert stops(c) == {4} and cases(c, 4) == {ep(1, "llm-A")}, "F2: no decision covers an episode without an attempt"
+
+
+@pytest.mark.parametrize("cause", ["not-run", "budget-stop"])
+@pytest.mark.parametrize("fault", [None, "nobody", "lead", "unsigned", "block", "early", "late"])
+def test_after_a_budget_stop_hari_has_to_decline(tmp_path, cause, fault):
+    """10.3: an episode is excused once Hari has declined, in a signed note that names the block, to raise the cap."""
+    more = {"lead": {"actor": "lead"}, "unsigned": {"signer": None}, "block": {"text": "The cap is not raised for block 13."}}.get(fault, {})
+
+    def later(lab):
+        if fault == "early":
+            lab.decline(3)
+        if cause == "budget-stop":
+            llm(lab, fails_in=0, how="budget")
+        else:  # another episode of the block met the cap and was played again, and this one was never started
+            run = lab.run("llm-A", W2, (3,), campaign="llm-v1", fails_in=0, how="budget")
+            lab.retry(run, "REPLAY 10.5", cause="budget-stop", answer=lab.ask())
+            lab.run("llm-A", W2, (3,), campaign="llm-v1")
+        if fault not in ("nobody", "early", "late"):
+            lab.decline(3, **more)
+    lab = C.base(tmp_path, swap={LLM: None} | ({("llm-A", W2, 3): None} if cause == "not-run" else {}), later=later, close=(1,))
+    lab.close(3, f"{ep(0, 'llm-A')}:{cause}")
+    if fault == "late":
+        lab.decline(3)
     c = check(lab)
-    assert stops(c) == set() and c.missing == {key(1, "llm-A"): ("other", d)} and c.closed[3] is None
+    if fault:
+        assert stops(c) == {4} and cases(c, 4) == {ep(0, "llm-A")}
+    else:
+        assert stops(c) == set() and c.missing == {key(0, "llm-A"): (cause, None)} and c.closed[3] is None
 
 
 # ------------------------------------------------------------------------------------------ what a run's record must say
@@ -311,7 +340,7 @@ def test_the_arms_freeze(tmp_path):
 
 
 def test_an_attempt_at_an_episode_of_a_closed_block(tmp_path):
-    lab = C.base(tmp_path / "a", swap={("llm-A", W1, 1): None}, excused={3: f"{ep(1, 'llm-A')}:not-run"})
+    lab = C.base(tmp_path / "a", swap={("llm-A", W1, 1): None}, excused={3: f"{ep(1, 'llm-A')}:not-run"}, later=lambda lab: lab.decline(3))
     assert stops(check(lab)) == set() and check(lab).closed[3] is None
     lab.run("llm-A", W1, (1,), campaign="llm-v1")
     c = check(lab)
@@ -344,7 +373,55 @@ def test_the_ten_training_seeds(tmp_path):
     c = check(C.base(tmp_path / "a", swap=nine, listed=lambda lab: C.lists(lab, ppo=C.PPO[:9])))
     assert stops(c) == {12}
     c = check(C.base(tmp_path / "b", swap=nine))
-    assert stops(c) == {4, 12} and len(cases(c, 4)) == 8
+    assert stops(c) == {4, 12} and len(cases(c, 4)) == 8 and cases(c, 12) == {"ppo/-/0/109"}
+
+
+def test_the_training_seeds_are_checked_for_each_pair_and_only_where_ppo_is_read(tmp_path):
+    """Stop 12 as 7.1 has it now (F1), with prof-rl's question: blocks 3 or 6 alone hold no episode of ppo."""
+    whole = C.base(tmp_path / "whole", close=(1, 3))
+    for blocks in ((1,), (3,), (6,), (1, 3)):
+        c = check(whole, blocks)
+        assert stops(c) == set() and 12 not in {s["stop"] for s in c.listed}
+    lab = C.base(tmp_path / "gone", swap={(105, W1): None, (105, W2): None})
+    for blocks in ((3,), (6,)):
+        c = check(lab, blocks)
+        assert stops(c) == set() and 12 not in {s["stop"] for s in c.listed}
+    c = check(lab, (1,))
+    assert stops(c) == {4, 12} and len(cases(c, 4)) == 8 and cases(c, 12) == {"ppo/-/0/105"}
+
+    def one_short(lab):
+        for w in C.WORLDS:
+            for k in C.PPO:
+                lab.line(1, "ppo", w, C.SEEDS[1:] if (w, k) == (W2, 107) else C.SEEDS, campaign="tier1-v1", tseed=k)
+        C.lists(lab, ppo=())
+    c = check(C.base(tmp_path / "pair", listed=one_short, swap={(107, W2): lambda lab: lab.run("ppo", W2, C.SEEDS[1:], tseed=107)}))
+    assert stops(c) == {12} and cases(c, 12) == {f"ppo/{W2}/0/-"}
+
+
+def test_a_training_seed_with_episodes_on_other_worlds_only(tmp_path):
+    """In block 1 only P_test counts, and in block 4 only the shift levels."""
+    s8, s9, shifted = f"{W1}.constrained", f"{W1}.p_7", f"{W1}.s_D.up1"
+    kinds = {s8: {"base_world_id": W1, "pricing_regime": "constrained"}, s9: {"base_world_id": W1, "variant": "p=7"},
+             shifted: {"base_world_id": W1, "shift_family": "s_D", "shift_level": 1.0}}
+
+    def listed(lab):
+        for k in C.PPO:
+            lab.line(1, "ppo", s8, C.SEEDS, campaign="tier1-v1", tseed=k, **kinds[s8])
+            for w, family in ((s9, "variant"), (shifted, "shift")):
+                lab.line(4, "ppo", w, C.SEEDS, campaign="shift-v1", tseed=k, family=family, **kinds[w])
+        C.lists(lab)
+        lab.write_list(4)
+
+    def later(lab):
+        for k in C.PPO:
+            lab.run("ppo", s8, tseed=k)
+            for w, family in ((s9, "variant"), (shifted, "shift")):
+                if (w, k) != (shifted, 105):
+                    lab.run("ppo", w, campaign="shift-v1", declared="shift", family=family, tseed=k)
+    lab = C.base(tmp_path, listed=listed, later=later, swap={(105, W1): None, (105, W2): None}, close=(1, 4))
+    for blocks, n in (((1,), 8), ((4,), 4)):
+        c = check(lab, blocks)
+        assert stops(c) == {4, 12} and cases(c, 12) == {"ppo/-/0/105"} and len(cases(c, 4)) == n
 
 
 def test_a_run_that_started_before_its_list_was_on_record(tmp_path):
@@ -380,18 +457,38 @@ def test_hindsight_at_its_solvers_time_limit(tmp_path, sku, expected):
     assert bool(c.time_limit) == (sku == 0)
 
 
-@pytest.mark.parametrize("late", [False, True])
-def test_an_imported_run_starts_at_the_time_in_its_run_id(tmp_path, late):
+@pytest.mark.parametrize("order, expected", [("note run import", set()), ("run note import", {1, 4}), ("run import note", {1, 4})])
+def test_an_imported_run_is_later_than_a_note_on_both_clocks(tmp_path, order, expected):
+    """7.1: the note's number is lower than the import's, and the time in the run ID is later than the note's."""
+    made = {}
+
     def play(lab):
-        lost = lab.run("heuristic", fails_in=1)
-        if not late:
-            lab.retry(lost)
+        made["lost"] = lab.run("heuristic", fails_in=1)
+        steps = {"note": lambda: made.update(note=lab.retry(made["lost"])), "run": lambda: made.update(away=lab.run("heuristic", imported=True)),
+                 "import": lambda: lab.file_import(made["away"])}
+        for step in order.split():
+            steps[step]()
+    lab = C.base(tmp_path, swap={FIRST: play})
+    c = check(lab)
+    assert stops(c) == expected
+    if not expected:
+        filed = next(e for e in lab.events if e["type"] == "run_start" and e["data"]["run_id"] == made["away"]["run_id"])
+        row, = R.report(c)["notes"]
+        assert (row["counts_for"], row["note"], row["import"]) == (made["away"]["run_id"], made["note"]["seq"], filed["seq"])
+        assert row["note_time"] == made["note"]["ts"] < row["run_id_time"] < filed["ts"]
+
+
+def test_a_clock_that_runs_ahead_does_not_make_an_imported_run_later(tmp_path):
+    """Imported before the note was filed, with a later time in its run ID: only one of the two holds."""
+    def play(lab):
+        lost, now = lab.run("heuristic", fails_in=1), lab.now
+        lab.now += C.dt.timedelta(hours=5)
         away = lab.run("heuristic", imported=True)
-        if late:
-            lab.retry(lost)
+        lab.now = now
         lab.file_import(away)
+        lab.retry(lost)
     c = check(C.base(tmp_path, swap={FIRST: play}))
-    assert stops(c) == ({1, 4} if late else set())
+    assert stops(c) == {1, 4} and [n.serves for n in c.notes] == [None]
 
 
 def test_a_remote_run_that_left_no_manifest(tmp_path):
@@ -431,11 +528,22 @@ def test_a_block_that_is_not_closed(tmp_path, fault):
 def test_an_episode_left_out_by_a_decision_keeps_its_last_cause(tmp_path):
     lab = C.base(tmp_path, close=(1,), swap={LLM: lambda lab: llm(lab, fails_in=0, how="outage")})
     d = lab.decision("The retry is left out (10.4).")
-    lab.config["decisions"].append({"id": d, "stop": 4, "runs": [], "episode": ep(0, "llm-A"),
+    lab.config["decisions"].append({"id": d, "stop": "10.4", "runs": [], "episode": ep(0, "llm-A"),
                                     "outcome": "the episode is missing", "known": False})
     lab.close(3, f"{ep(0, 'llm-A')}:provider-outage+{d}")
     c = check(lab)
     assert stops(c) == set() and c.closed[3] is None and c.missing == {key(0, "llm-A"): ("provider-outage", d)}
+    lab.config["decisions"][0]["stop"] = 4
+    assert stops(check(lab)) == {4}, "a decision on stop 4 itself resolves nothing"
+
+
+def test_a_decision_on_another_stop_covers_the_episode(tmp_path):
+    lab = C.base(tmp_path, close=(1,), swap={FIRST: again(2, note=False)})
+    run = [e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and e["data"]["arm"] == "heuristic"][1]
+    d = lab.decision("The episodes are missing.")
+    lab.config["decisions"] += [{"id": d, "stop": 1, "runs": [run], "episode": ep(s), "outcome": "the episode is missing", "known": True} for s in range(3)]
+    lab.config["lists"].pop("2")
+    assert 4 not in stops(check(lab)) and {k: v[1] for k, v in check(lab).missing.items()} == {key(s): d for s in range(3)}
 
 
 def test_a_line_of_a_list_never_changes(tmp_path):
@@ -469,19 +577,177 @@ def test_the_ledger_is_read_up_to_the_analysis_runs_own_start(tmp_path):
 
 
 # ------------------------------------------------------------------------------------- the declared family, and decisions
-def test_a_family_that_was_not_declared(tmp_path):
-    def play(lab):
-        lab.run("heuristic", declared="dev")
-    c = check(C.base(tmp_path / "a", swap={FIRST: play}))
-    assert stops(c) == set() and len(c.deviations) == 1 and key(0) in c.records
+def undeclared(root, *, early=False, actor="integrity-auditor", names=True, **kw):
+    """The heuristic's first run declares dev and loads a test world. The auditor's report on it is on file. early: it ran before G2."""
+    made = {}
 
-    def early(lab):
+    def play(lab):
+        made["run"] = lab.run("heuristic", declared="dev", **kw)["run_id"]
+
+    def listed(lab):
         C.lists(lab)
-        lab.run("heuristic", declared="dev")
-    assert stops(check(C.base(tmp_path / "b", listed=early, swap={FIRST: None}))) == {"family"}
-    lab = C.base(tmp_path / "c", swap={FIRST: play})
-    next(e for e in lab.events if e["type"] == "freeze")["data"]["paths"] = ["configs/elsewhere"]
-    assert stops(check(lab)) == {"family"}
+        if early:
+            play(lab)
+    lab = C.base(root, swap={FIRST: None if early else play}, listed=listed)
+    lab.config["family_reports"][made["run"]] = lab.note(f"How the loader let {made['run'] if names else 'the run'} through. Constructed.", actor)["seq"]
+    return lab, made["run"]
+
+
+def test_a_family_that_was_not_declared(tmp_path):
+    """W19: the run counts if all four conditions hold, and is a stop otherwise."""
+    lab, run = undeclared(tmp_path / "a")
+    c = check(lab)
+    assert stops(c) == set() and [d["run"] for d in c.deviations] == [run] and c.records[key(0)]["run_id"] == run
+    for config in ({"family_reports": {}}, {"test_worlds": {}}, {"test_worlds": C.FROZEN | {C.path_of("S3-100-1"): C.bytes_of("S3-100-1")}}):
+        kept = {k: lab.config[k] for k in config}
+        lab.config |= config
+        assert stops(check(lab)) == {"family"}, config
+        lab.config |= kept
+    assert stops(check(lab)) == set()
+
+    def elsewhere(records, skus):
+        records[1]["world_sha256"] = C.bytes_of("S3-100-1")
+    for name, kw in {"early": {"early": True}, "agent": {"actor": "lead"}, "unnamed": {"names": False}, "tree": {"freezes": {
+            "arm:heuristic": "tree-heuristic", "test-worlds": "tree-other"}}, "bytes": {"seeds": (0, 1, 2, 3), "change": elsewhere}}.items():
+        if name == "bytes":
+            with pytest.raises(R.Refused, match="world_sha256"):
+                check(undeclared(tmp_path / name, **kw)[0])
+        else:
+            c = check(undeclared(tmp_path / name, **kw)[0])
+            assert stops(c) == {"family"} and c.deviations == [], name
+
+
+def test_a_world_file_that_is_not_frozen(tmp_path):
+    """The path is that of a frozen file, and the bytes are not."""
+    def other(records, skus):
+        for r in records:
+            r["world_sha256"] = "f" * 64
+    lab, _ = undeclared(tmp_path, change=other)
+    for e in lab.events:
+        f = lab.runs / e["data"].get("run_id", "-") / "episodes.jsonl"
+        if e["type"] == "run_end" and f.is_file() and C.bytes_of(W1) in f.read_text():
+            f.write_text(f.read_text().replace(C.bytes_of(W1), "f" * 64))
+            e["data"]["files"]["episodes.jsonl"]["sha"] = C.sha(f.read_bytes())
+    c = check(lab)
+    assert stops(c) == {"family"} and "is not under the freeze" in c.open[0]["what"]
+
+
+def test_the_auditors_report_comes_before_any_comparison_that_reads_the_run(tmp_path):
+    lab, run = undeclared(tmp_path)
+    report = lab.events.pop()
+    assert report["seq"] == lab.config["family_reports"][run]
+    begun = {"run_id": "R-20270302-000000-aaaaaa", "arm": "analysis", "kind": "analysis", "inputs": [run], "worlds": None, "campaign": None, "freezes": {}}
+    for mode, expected in (("checks", set()), ("tests", {"family"})):
+        kept = list(lab.events)
+        lab.event("run_start", "stats-analyst", begun | {"cmd": ["python", "-m", "analysis.confirm", mode]})
+        lab.config["family_reports"][run] = lab.note(report["data"]["text"], "integrity-auditor")["seq"]
+        assert stops(check(lab)) == expected
+        lab.events = kept
+
+
+def test_a_record_that_does_not_say_which_file_it_played(tmp_path):
+    def bare(records, skus):
+        del records[2]["world_sha256"]
+    c = check(C.base(tmp_path / "a", swap={FIRST: lambda lab: lab.run("heuristic", change=bare)}))
+    assert stops(c) == {"family"} and "world_sha256" in c.open[0]["what"]
+
+    def other(records, skus):
+        records[2]["world_sha256"] = "f" * 64
+    with pytest.raises(R.Refused, match="two values of world_sha256"):
+        check(C.base(tmp_path / "b", swap={FIRST: lambda lab: lab.run("heuristic", change=other)}))
+    lab = C.base(tmp_path / "c", swap={FIRST: lambda lab: lab.run("heuristic", change=other)}, close=(3,))
+    old = next(e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and e["data"]["arm"] == "heuristic")
+    lab.config["stale"][old] = lab.decision("The run is stale (10.6).")
+    lab.run("heuristic")
+    lab.close(1)
+    assert stops(check(lab)) == set(), "a stale run may have played another file"
+
+
+def test_the_tree_of_the_frozen_files_is_the_harnesss(tmp_path, monkeypatch):
+    from tools import harness as H
+    monkeypatch.setattr(H, "ROOT", tmp_path)
+    for name in ("w/a-b/x.json", "w/a/x.json", "w/a.json", "w/B.json", "w/a/é.json"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(name)
+    files = {f.relative_to(tmp_path).as_posix(): R.sha(f) for f in (tmp_path / "w").rglob("*") if f.is_file()}
+    assert R.tree_of(files) == H.tree_hash(["w"])[0] and R.tree_of(C.FROZEN) == C.TREE
+
+
+# ------------------------------------------------------------------------- T4.3's decision before the lists of tier1-v1 (F15)
+def order_of(lab, *steps, release=False):
+    """Block 1's and block 2's lists, T4.3's decision and a run of the heuristic, in this order."""
+    if release:
+        lab.config["release"] = lab.decision("tier1-v1 is released before T4.3's decision (10.1).")
+    C.lists(lab, write=False)
+    for step in steps:
+        if step == "cost":
+            lab.config["cost_decision"] = lab.decision("The models and the comparisons that stay (T4.3).")
+        elif step == "run":
+            lab.run("heuristic")
+        else:
+            lab.write_list(int(step))
+    lab.write_list(3)
+
+
+@pytest.mark.parametrize("release, steps, expected", [
+    (False, "cost 1 2 run", set()), (False, "1 cost 2 run", None), (False, "1 2 cost run", None), (False, "cost 1 run 2", {9}),
+    (True, "1 cost 2 run", set()), (True, "1 run cost 2", set()), (True, "1 2 cost run", None), (True, "1 run", set()), (False, "1 run", None)])
+def test_t43s_decision_comes_before_the_lists(tmp_path, release, steps, expected):
+    lab = C.base(tmp_path, listed=lambda lab: order_of(lab, *steps.split(), release=release), swap={FIRST: None})
+    if expected is None:
+        with pytest.raises(R.Refused, match="T4.3"):
+            check(lab)
+    else:
+        assert stops(check(lab)) == expected
+
+
+# ------------------------------------------------------------------------------------------ the planned order of starts (W22)
+def started(lab, order, away=()):
+    """The eight lines of llm-A in this order of starts, numbered from 1 as on the list."""
+    every = [(w, s) for w in C.WORLDS for s in C.SEEDS]
+    for n in order:
+        w, s = every[n - 1]
+        run = lab.run("llm-A", w, (s,), campaign="llm-v1", imported=n in away)
+        if n in away:
+            lab.file_import(run)
+
+
+@pytest.mark.parametrize("order, late", [
+    ((1, 2, 3, 4, 5, 6, 7, 8), {}), ((1, 3, 2, 4, 5, 6, 7, 8), {3: 2}), ((2, 3, 4, 5, 6, 7, 8), dict.fromkeys(range(2, 9), 1)),
+    ((8, 1, 2, 3, 4, 5, 6, 7), {8: 1})])
+def test_first_attempts_that_started_out_of_order(tmp_path, order, late):
+    swap = {("llm-A", w, s): None for w in C.WORLDS for s in C.SEEDS}
+    c = check(C.base(tmp_path, swap=swap, later=lambda lab: started(lab, order)))
+    names = [f"llm-A.{w}.{s}.None" for w in C.WORLDS for s in C.SEEDS]
+    assert {x["line"]: x["before"] for x in c.out_of_order} == {names[i - 1]: names[j - 1] for i, j in late.items()}
+    assert stops(c) == ({4} if 1 not in order else set()), "they stop nothing"
+
+
+def test_a_retry_is_no_first_attempt_and_an_imported_run_starts_at_the_time_in_its_id(tmp_path):
+    def retried(lab):
+        run = llm(lab, fails_in=0, how="outage")
+        started(lab, range(2, 9))
+        lab.retry(run, cause="provider-outage")
+        llm(lab)
+    swap = {("llm-A", w, s): None for w in C.WORLDS for s in C.SEEDS}
+    c = check(C.base(tmp_path / "a", swap=swap, later=retried))
+    assert stops(c) == set() and c.out_of_order == []
+    c = check(C.base(tmp_path / "b", swap=swap, later=lambda lab: started(lab, (1, 3, 2, 4, 5, 6, 7, 8), away=(3,))))
+    row, = c.out_of_order
+    assert row["imported"] and row["started"] == R.in_id(row["run"]) and row["line"] == f"llm-A.{W1}.2.None"
+
+
+def test_the_training_runs_that_were_started(tmp_path):
+    """W21: each final seed of ppo, ppo-ref at each of its levels, and sft-small."""
+    lab = C.base(tmp_path)
+    for arm, seed, more in (("ppo", 100, ""), ("ppo", 100, ""), ("ppo", 101, ""), ("ppo", 7, ""), ("ppo-ref", 200, "s_D=1.0"), ("ppo-ref", 200, "s_D=0.5"),
+                            ("sft-small", 0, "")):
+        lab.event("run_start", "rl-engineer", {"run_id": f"R-train-{len(lab.events)}", "arm": arm, "kind": "train", "seed": seed, "inputs": [],
+                                               "cmd": ["python", "-m", "experiments.train", *more.split()]})
+    rows = R.report(check(lab))["training_runs_started"]
+    assert [(r["seed"], r["n"]) for r in rows if r["arm"] == "ppo"] == [(100, 2), (101, 1), *((k, 0) for k in range(102, 110))]
+    assert [(r["seed"], r["n"], r["cmd"].split()[-1]) for r in rows if r["arm"] == "ppo-ref"] == [(200, 1, "s_D=0.5"), (200, 1, "s_D=1.0")]
+    assert [(r["seed"], r["n"]) for r in rows if r["arm"] == "sft-small"] == [(0, 1)] and len(rows) == 13
 
 
 def test_a_decision_cannot_allow_what_7_1_forbids(tmp_path):

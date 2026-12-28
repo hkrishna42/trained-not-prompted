@@ -50,6 +50,15 @@ def path_of(world, family="test"):
     return f"{SEALED}/{'constrained' if world.endswith('.constrained') else family}/{world}.json"
 
 
+def bytes_of(world):
+    """The sha256 of a world's file. There is no file: the kit writes what the runner would take from it (5.1)."""
+    return sha(f"constructed {world}".encode())
+
+
+FROZEN = {path_of(w): bytes_of(w) for w in WORLDS}  # the files under the test-worlds freeze, and the tree that the harness gives them
+TREE = sha("".join(f"{path}\0{digest}\n" for path, digest in sorted(FROZEN.items())).encode())
+
+
 class Lab:
     """One constructed laboratory: events in order, one minute apart, and the folders of its runs."""
 
@@ -60,7 +69,8 @@ class Lab:
         self.config = {"constructed": True, "lists": {}, "decisions": [], "stale": {}, "lost_remote": [],
                        "models": {"llm-A": {"name": "model-a-1", "date": "2027-02-01", "config": CONFIG_SHA,
                                             "prompt": PROMPT_SHA}},
-                       "h1": ["llm-A"], "h3": [], "h3_descriptive": False, "held": ["d_L up"]}
+                       "h1": ["llm-A"], "h3": [], "h3_descriptive": False, "held": ["d_L up"], "test_worlds": dict(FROZEN),
+                       "declined": {}, "family_reports": {}}
         self.runs.mkdir(parents=True)
 
     def event(self, kind, actor, data):
@@ -107,8 +117,13 @@ class Lab:
         planned = [f"{f} {way}" for f in ("s_b", "s_D", "d_L", "f_S", "s_c") for way in ("down", "up") if (f, way) != ("d_L", "down")]
         self.config["cut"] = {x: d for x in planned if x not in ran}
 
-    def note(self, text, actor="run-operator"):
-        return self.event("note", actor, {"text": text, "task": "T3.7"})
+    def note(self, text, actor="run-operator", **more):
+        return self.event("note", actor, {"text": text, "task": "T3.7", **more})
+
+    def decline(self, block, actor="hari", **more):
+        """10.3: Hari does not raise the cap, in a signed note that names the block."""
+        text = more.pop("text", f"The cap is not raised for block {block}.")
+        self.config["declined"][str(block)] = self.note(text, actor, **{"signer": "constructed", **more})["seq"]
 
     def retry(self, run, kind="RETRY 10.4", plays="all", cause="machine-lost", files="ledger", actor="run-operator", arm=None,
               **more):
@@ -133,6 +148,7 @@ class Lab:
         value = self.profit(arm, place(self.moved[world]["base_world_id"] or world, seed), k)
         return {"arm": arm, "run_id": run_id, "campaign": campaign, "world_id": world, "declared_worlds": declared,
                 "world_family": family, "eval_seed": seed, "train_seed": tseed, "privileged": arm in ("oracle", "hindsight"),
+                "world_sha256": bytes_of(world),
                 "days_run": 180, "profit": value, "revenue": value, **dict.fromkeys(COUNTS, 0), **dict.fromkeys(NULLS),
                 **self.moved[world], "constructed": True,
                 **({"hindsight_bound": value + 10} if arm == "hindsight" else {})}
@@ -150,7 +166,7 @@ class Lab:
                  "campaign": campaign, "config": f"configs/{arm}.json", "config_sha": config_sha or CONFIG_SHA, "commit": "0" * 40,
                  "dirty": False, "cmd": cmd or self.command(arm, [path or path_of(world, family)], seeds, campaign, tseed, cap),
                  "inputs": [], "mock": False, "freezes": freezes if freezes is not None else {f"arm:{arm}": f"tree-{arm}",
-                 "test-worlds": "tree-worlds"}, "decision": None, "host": "constructed", "python": "3.12.13", "remote": imported}
+                 "test-worlds": TREE}, "decision": None, "host": "constructed", "python": "3.12.13", "remote": imported}
         if not imported:
             self.event("run_start", "run-operator", start)
         played = seeds if fails_in is None else seeds[:fails_in]
@@ -199,7 +215,7 @@ class Lab:
         return self.config
 
 
-def lists(lab, arms=("naive", "oracle", "hindsight", "heuristic", "pto"), ppo=PPO):
+def lists(lab, arms=("naive", "oracle", "hindsight", "heuristic", "pto"), ppo=PPO, write=True):
     """Block 1 (one run for each world, and training seed), block 2 (pac-A, never played here) and block 3 (one episode each)."""
     for w in WORLDS:
         for arm in arms:
@@ -209,8 +225,10 @@ def lists(lab, arms=("naive", "oracle", "hindsight", "heuristic", "pto"), ppo=PP
         for s in SEEDS:
             lab.line(2, "pac-A", w, (s,), campaign="tier1-v1")
             lab.line(3, "llm-A", w, (s,), campaign="llm-v1", cap=5.0)
-    for block in (1, 2, 3):
-        lab.write_list(block)
+    if write:
+        lab.config["cost_decision"] = lab.decision("The models and the comparisons that stay (T4.3).")
+        for block in (1, 2, 3):
+            lab.write_list(block)
 
 
 def base(root, *, swap=None, later=None, excused=None, close=(1, 3), profit=profit, before=None, listed=lists):
@@ -225,7 +243,7 @@ def base(root, *, swap=None, later=None, excused=None, close=(1, 3), profit=prof
         before(lab)
     listed(lab)
     lab.event("gate_pass", "lead", {"id": "G2"})
-    lab.event("freeze", "lead", {"name": "test-worlds", "paths": [SEALED], "tree": "tree-worlds", "files": 2, "version": 1})
+    lab.event("freeze", "lead", {"name": "test-worlds", "paths": [SEALED], "tree": TREE, "files": len(FROZEN), "version": 1})
     for w in WORLDS:
         for arm in ("naive", "oracle", "hindsight", "heuristic", "pto"):
             play((arm, w), lambda arm=arm, w=w: lab.run(arm, w))

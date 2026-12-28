@@ -171,7 +171,8 @@ def test_no_result_before_every_block_that_it_reads_is_closed(tmp_path):
 
 def test_a_model_without_a_single_pair(tmp_path):
     keys = [(w, s) for w in C.WORLDS for s in C.SEEDS]
-    lab = C.base(tmp_path, swap={("llm-A", *k): None for k in keys}, excused={3: ",".join(f"llm-A/{w}/{s}/-:not-run" for w, s in keys)})
+    lab = C.base(tmp_path, swap={("llm-A", *k): None for k in keys}, excused={3: ",".join(f"llm-A/{w}/{s}/-:not-run" for w, s in keys)},
+                 later=lambda lab: lab.decline(3))
     res = results(lab)
     assert res.studies["C1 llm-A"].main.n == 0
     assert texts(res)[-1] == "There is no result against model-a-1, because the budget ran out."

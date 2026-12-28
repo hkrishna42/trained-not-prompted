@@ -18,11 +18,19 @@ The configuration is one JSON object:
   models         {arm that calls a model: {name, date, config, prompt}}, the last two the frozen sha256
   h1, h3, held   the models of H1, the comparisons of H3 (as "C3.1"), the family-directions of 4.3's held set ("d_L up")
   h3_descriptive true if 10.9 has made H3 descriptive
-  decisions      on stops: [{id, stop, runs, episode, outcome (one of the three below), known (was a score known?), reason?}]
+  decisions      [{id, stop, runs, episode, outcome (one of the three below), known (was a score known?), reason?}]. stop is the
+                 number of one of 7.1's stops, "family", or "10.4" for a retry that is left out. One on stop 4 resolves nothing:
+                 what covers a missing episode is in 7.1's own list
   stale          {run: the decision of 10.6}
   lost_remote    [{run_id, arm, campaign, worlds, cmd, decision}], remote runs that left no manifest
-  and for analysis/confirm.py: sensitivity_runs (the runs that hold 7.8's records), p_llm (the pairs of P_LLM), and
-  counts {levels, shift_seeds, p_llm}, if the report is to compare the rows with the protocol's
+  cost_decision  T4.3's decision, which stands before the lists of tier1-v1; null only while `release` is given
+  release        the decision by which Hari released tier1-v1 before T4.3's, if he did (10.1)
+  declined       {block: the number of Hari's signed note that he does not raise the cap (10.3)}
+  family_reports {run that loaded worlds it did not declare: the number of the integrity-auditor's note on it (7.1)}
+  test_worlds    {path: sha256} of every file under the test-worlds freeze, needed for such a run only
+  and for analysis/confirm.py: sensitivity_runs (the runs that hold 7.8's records), p_llm (the pairs of P_LLM), cut
+  ({family-direction that did not run: the decision}), markdowns (false if no perishable SKU has a price below list, 13.5),
+  and counts {levels, shift_seeds, p_llm}, if the report is to compare the rows with the protocol's
 """
 import datetime as dt
 import hashlib
@@ -45,7 +53,7 @@ NOTES = {"RETRY 10.4": ("machine-lost", "out-of-memory", "disk", "provider-outag
 CAUSES = {c for causes in NOTES.values() for c in causes} | {"not-run", "other"}  # of a closing note (W6)
 COUNTS, UNUSED, MISSING = "the record counts", "the record is not used", "the episode is missing"  # W3, C3
 IDENTITY = ("arm", "campaign", "world_id", "declared_worlds", "world_family", "base_world_id", "shift_family", "shift_level",
-            "variant", "eval_seed", "train_seed", "privileged", "pricing_regime", "days_run")
+            "variant", "eval_seed", "train_seed", "world_sha256", "privileged", "pricing_regime", "days_run")
 
 
 class Refused(Exception):
@@ -153,8 +161,9 @@ class Run:
     budget_stop = property(lambda s: bool(((s.result or {}).get("llm") or {}).get("budget_stop")))
 
     def follows(self, event):
-        """Whether the run started after a ledger event. An imported run is filed later than it was played."""
-        return event["ts"] < self.began if self.imported else event["seq"] < self.seq
+        """Whether the run started after a ledger event. One that was made elsewhere has to pass on both clocks: the time in its run
+        ID is later than the event's, and it was imported after the event was filed (7.1). A lost one has no import."""
+        return (bool(self.lost) or event["seq"] < self.seq) and (not self.imported or event["ts"] < self.began)
 
     def ended_before(self, event):
         if not self.imported:
@@ -183,6 +192,12 @@ class Log:
         if not found:
             raise Refused(f"the configuration names {name}, which is not a decision in the ledger")
         return found[0]
+
+    @property
+    def release(self):
+        """The decision by which Hari released tier1-v1 before T4.3's decision, or None (7.1, 10.1)."""
+        cost, release = (self.config.get(x) and self.decision(self.config[x]) for x in ("cost_decision", "release"))
+        return release if release and (not cost or release["seq"] < cost["seq"]) else None
 
 
 def load(ledger, runs, config, until=None, constructed=False):
@@ -228,6 +243,10 @@ def read_lists(log, constructed):
             log.hashes[b], log.lines[b], earlier = digest, rows, rows
         for i, x in enumerate(earlier):
             log.listed |= {(x["arm"], e["world_id"], e["eval_seed"], e["train_seed"]): (b, i, e["world_file"]) for e in x["episodes"]}
+    cost = log.config.get("cost_decision") and log.decision(log.config["cost_decision"])
+    for b in sorted({1, 2} & log.versions.keys()):  # F15
+        if not (cost and cost["seq"] < log.versions[b][0][0]["seq"] or b == 1 and log.release):
+            raise Refused(f"the list of block {b} is on record without T4.3's decision before it (7.1)")
 
 
 def read_runs(log, folder, constructed):
@@ -288,6 +307,10 @@ def one_identity(log):
         what = [e[k] for k in ("base_world_id", "pricing_regime", "variant", "shift_family", "shift_level")]
         if seen.setdefault(e["world_id"], what) != what:
             raise Refused(f"the world ID {e['world_id']} comes with two regimes, variants, shifts or base worlds: {seen[e['world_id']]}, {what}")
+    files = {}
+    for r in [r for run in log.runs.values() if not run.stale for r in run.records.values() if r.get("world_sha256")]:
+        if files.setdefault(r["world_id"], r["world_sha256"]) != r["world_sha256"]:
+            raise Refused(f"the world ID {r['world_id']} comes with two values of world_sha256 in runs that are not stale")
 
 
 # ------------------------------------------------------------------------------------------------------ notes
@@ -429,7 +452,7 @@ def check(log, blocks):
     for k, (b, _, _) in log.listed.items():
         if not counting.get(k):
             without_record(k, b, tries.get(k, []), closings[b], on_run, log, stop, found, c, b in blocks)
-    seeds_of_ppo(log, counting, stop)
+    seeds_of_ppo(log, blocks, counting, stop)
     apply(found, log, counting)
 
     for case in found:
@@ -478,7 +501,6 @@ def of_key(k, tried, log, closings, stop, c):
 
 def of_runs(live, log, counting, on_run, stop, found, c):
     """Stops 5, 6, 7, 9 and 10, and the declared family (W19), for each run."""
-    gate = [e for e in log.of("gate_pass") if e["data"]["id"] == "G2"]
     used = [t["run"] for t in counting.values() if t]
     trees = {}
     for run in used:
@@ -510,15 +532,40 @@ def of_runs(live, log, counting, on_run, stop, found, c):
             if tree is None or tree != trees.get(run.arm, tree):
                 fault(10, f"it records no freeze arm:{run.arm}" if tree is None else f"arm:{run.arm} is not the tree of the arm's other runs")
         declared = run.start["worlds"]
-        if not families <= LOADS.get(declared, OPEN):
+        if not all(r.get("world_sha256") for r in records):
+            fault("family", "a record without world_sha256, so the file that it played cannot be told")
+        elif not families <= LOADS.get(declared, OPEN):
             what = f"declared {declared}, loaded {', '.join(sorted(families))}"
-            paths = [p for e in log.of("freeze") if e["data"]["name"] == "test-worlds"
-                     and e["data"]["tree"] == run.start["freezes"].get("test-worlds") for p in e["data"]["paths"]]
-            right = all(any(Path(w).is_relative_to(p) for p in paths) for w, _ in run.episodes)
-            if right and any(run.follows(e) for e in gate) and not any(run.id in x["runs"] for x in found):
-                c.deviations.append({"run": run.id, "what": what, "episodes": [show(k) for k in run.records]})
+            if any(run.id in x["runs"] for x in found):
+                fault("family", f"{what}, and another stop applies to it")
+            elif why := does_not_count(run, records, log):
+                fault("family", f"{what}, and {why}")
             else:
-                fault("family", what)
+                c.deviations.append({"run": run.id, "what": what, "episodes": [show(k) for k in run.records]})
+
+
+def tree_of(files):
+    """The tree hash that the harness's freeze has for these files, {path: sha256}. It sorts them as paths, part by part."""
+    return hashlib.sha256("".join(f"{f.as_posix()}\0{files[f.as_posix()]}\n" for f in sorted(map(Path, files))).encode()).hexdigest()
+
+
+def does_not_count(run, records, log):
+    """W19: why the episodes of a run that loaded worlds it did not declare do not count, or None. That no other stop applies to it
+    is the caller's part. What the auditor's report says is for a reader: here it is only known to be on file and to name the run."""
+    frozen = log.config.get("test_worlds") or {}
+    if not any(run.follows(e) for e in log.of("gate_pass") if e["data"]["id"] == "G2"):
+        return "G2 had not passed before it started"
+    if tree_of(frozen) != run.start["freezes"].get("test-worlds"):
+        return "the configuration's test_worlds are not the files of the test-worlds freeze that it records"
+    if not {r["world_sha256"] for r in records} <= set(frozen.values()):
+        return "a world file that it played is not under the freeze"
+    report = [e for e in log.of("note", "integrity-auditor") if e["seq"] == log.config.get("family_reports", {}).get(run.id) and run.id in e["data"]["text"]]
+    if not report:
+        return "no report of the integrity-auditor on it is on file"
+    if any(e["data"]["kind"] == "analysis" and run.id in e["data"]["inputs"] and "checks" not in e["data"]["cmd"] and e["seq"] < report[0]["seq"]
+           for e in log.of("run_start")):
+        return "a comparison read it before the integrity-auditor's report was filed"
+    return None
 
 
 def off_list(run, log, notes):
@@ -526,7 +573,8 @@ def off_list(run, log, notes):
     b = block(run.campaign, run.arm)
     if b is None:
         return "its campaign has no list"
-    if not all(any(run.follows(e) for e, _ in log.versions.get(x, [])) for x in ((1, 2) if b in (1, 2) else (b,))):
+    both = b in (1, 2) and not (log.release and run.follows(log.release))  # tier1-v1 has two files, and waits for both (7.1, F15)
+    if not all(any(run.follows(e) for e, _ in log.versions.get(x, [])) for x in ((1, 2) if both else (b,))):
         return "it started before its campaign's list was on record"
     line = [keys for e, keys in log.versions[b] if run.follows(e)][-1].get(run.keys[0] if run.keys else None)
     if line is None:
@@ -616,8 +664,18 @@ def near(x, y):
     return "near" if numbers and abs(x - y) <= 1e-9 * max(abs(x), abs(y)) else "far"
 
 
+def declined(log, b, closing):
+    """10.3: whether Hari declined to raise the cap, in a signed note that names the block, after its last budget stop and before the
+    block's closing note."""
+    n = next((e for e in log.of("note", "hari") if e["seq"] == log.config.get("declined", {}).get(str(b))), None)
+    return bool(n and n["data"].get("signer") and re.search(rf"\bblock {b}\b", n["data"]["text"]) and n["seq"] < closing["seq"]
+                and all(r.ended_before(n) if r.end else not r.follows(n) for r in log.runs.values() if r.budget_stop and block(r.campaign, r.arm) == b))
+
+
 def without_record(k, b, tried, closings, on_run, log, stop, found, c, read):
-    """Stop 4, and why a missing episode is missing."""
+    """Stop 4, and why a missing episode is missing. Two failures cover it, or one programming error, a budget stop after which Hari
+    declined to raise the cap, a decision to leave out the retry of a failed attempt (10.4), or a decision that another stop's
+    episode is missing. No decision covers an episode that was never tried (F2)."""
     last = tried[-1]["run"] if tried else None
     note = next((n for n in on_run[last.id]), None) if last else None
     known = "not-run" if not last else "budget-stop" if last.budget_stop and k not in last.records else note and (
@@ -625,25 +683,33 @@ def without_record(k, b, tried, closings, on_run, log, stop, found, c, read):
     said = closings[-1].said.get(k, (None, None)) if closings else (None, None)
     failed = [t for t in tried if t["record"] is None and not t["run"].budget_stop and not t["refused"]]
     broke = any(n.broke == k for t in tried for n in on_run[t["run"].id]) or said[0] == "programming-error" and bool(failed)
-    not_played = said[0] == "not-run" and not tried or said[0] == "budget-stop" and known == "budget-stop"
+    not_played = said[0] == known and known in ("not-run", "budget-stop") and declined(log, b, closings[-1].event)
     ruled = [x["decision"] for x in found if x["episodes"] == [show(k)] and x["decision"] and x["outcome"] == MISSING]
+    ruled += [d["id"] for d in log.config["decisions"] if d["stop"] == "10.4" and d["episode"] == show(k) and failed]
     if not (len(failed) >= 2 or broke or not_played or ruled):
         stop(4, k, "it has no completed record that counts", [t["run"] for t in tried], b)
-        ruled = [d["id"] for d in log.config["decisions"] if d["stop"] == 4 and d["episode"] == show(k) and d["outcome"] == MISSING]
     if read:
         c.missing[k] = (said[0] or known or None, ruled[0] if ruled else None)
-        if known and said[0] and said[0] != known and not (known == "not-run" and said[0] == "other") or said[0] == "not-run" and tried:
+        if known and said[0] and said[0] != known or said[0] == "not-run" and tried:
             c.closed[b] = f"the closing note gives {show(k)} the cause {said[0]}, and the runs show {known or 'an attempt'}"
 
 
-def seeds_of_ppo(log, counting, stop):
-    """Stop 12 (W21): exactly the ten training seeds on the list, each with a completed episode."""
-    for b in (1, 4):
-        listed = {k[3] for k, (home, _, _) in log.listed.items() if home == b and k[0] == "ppo"}
-        if b in log.lines and listed != set(PPO_SEEDS):
-            stop(12, ("ppo", "-", 0, None), f"block {b}'s list has the training seeds {sorted(listed)} for ppo", home=b)
-        for seed in sorted(listed & set(PPO_SEEDS)):
-            if not any(t and k[0] == "ppo" and k[3] == seed and log.listed.get(k, (0,))[0] == b for k, t in counting.items()):
+def seeds_of_ppo(log, blocks, counting, stop):
+    """Stop 12, for a block that is read and whose list holds ppo: exactly the ten training seeds on the list for each pair, and each seed
+    with a completed episode that counts. Block 1 is asked on P_test alone, and block 4 on the shift levels."""
+    for b in blocks:
+        told = [(x["arm"], e) for x in log.lines.get(b, []) for e in x["episodes"]]
+        if not any(arm == "ppo" for arm, _ in told):
+            continue
+        listed = defaultdict(set)
+        for arm, e in told:
+            if e["shift_family"] is not None if b == 4 else e["base_world_id"] is None:
+                listed[e["world_id"], e["eval_seed"]] |= {e["train_seed"]} if arm == "ppo" else set()
+        for pair, seeds in listed.items():
+            if seeds != set(PPO_SEEDS):
+                stop(12, ("ppo", *pair, None), f"block {b}'s list has the training seeds {sorted(seeds)} for ppo on this pair", home=b)
+        for seed in PPO_SEEDS:
+            if not any(counting.get(("ppo", *pair, seed)) for pair in listed):
                 stop(12, ("ppo", "-", 0, seed), f"training seed {seed} has no completed episode in block {b}", home=b)
 
 
@@ -653,10 +719,10 @@ def apply(found, log, counting):
         log.decision(d["id"])
         if d["outcome"] not in (COUNTS, UNUSED, MISSING) or not isinstance(d.get("known"), bool):
             raise Refused(f"{d['id']} needs one of 7.1's three outcomes, and whether a score was known")
-        if d["outcome"] == COUNTS and d["stop"] in (1, 4):
+        if d["outcome"] == COUNTS and d["stop"] in (1, 4) or d["outcome"] != MISSING and d["stop"] == "10.4":
             raise Refused(f"{d['id']} lets a record count that 7.1 forbids: {d['episode']}")
         for x in found:
-            if x["stop"] != d["stop"] or x["episodes"] != [d["episode"]] or d["runs"] and not set(d["runs"]) & set(x["runs"]) or x["decision"]:
+            if d["stop"] in (4, "10.4") or x["stop"] != d["stop"] or x["episodes"] != [d["episode"]] or d["runs"] and not set(d["runs"]) & set(x["runs"]) or x["decision"]:
                 continue
             x["decision"], x["outcome"] = d["id"], d["outcome"]
             for k, t in counting.items():
@@ -684,20 +750,21 @@ def why_open(b, closings, c, log):
 
 
 def out_of_order(log, live):
-    """W22: runs of arms that call a model that started before the run of an earlier line of their list. Listed, no stop."""
-    late = []
+    """10.4: the first attempts of arms that call a model that started while an earlier line of their list had not been started. The
+    order of the list's lines is the planned one. They stop nothing."""
+    out = []
     for b, rows in log.lines.items():
-        first = {}
-        for run in live:
+        first, begun = {}, set()
+        for run in live:  # in the order of their starts
             for k in run.tried:
                 if calls_model(k[0]) and log.listed.get(k, (0,))[0] == b:
                     first.setdefault(log.listed[k][1], run)
-        latest = max((r.order for r in first.values()), default=None)
-        for i in sorted(first, reverse=True):
-            if first[i].order > latest:
-                late.append({"block": b, "line": rows[i]["label"], "run": first[i].id})
-            latest = min(latest, first[i].order)
-    return late
+        for i, run in first.items():
+            before = next((x["label"] for j, x in enumerate(rows[:i]) if calls_model(x["arm"]) and j not in begun), None)
+            begun.add(i)
+            if before:
+                out.append({"block": b, "line": rows[i]["label"], "before": before, "run": run.id, "started": run.began, "imported": run.imported})
+    return out
 
 
 # ------------------------------------------------------------------------------------------- what is reported
@@ -738,21 +805,26 @@ def report(c, counts=None):
                "causes": sorted({n.cause for n in c.notes if n.failed == t["run"].id})}
               for k, tried in c.attempts.items() for t in tried if t["record"] is None]
     starts = log.of("run_start")
+    trained = Counter((e["data"]["arm"], e["data"].get("seed"), " ".join(e["data"]["cmd"])) for e in starts
+                      if e["data"]["arm"] in ("ppo", "ppo-ref", "sft-small") and "experiments.evaluate" not in e["data"]["cmd"])
+    begun = [{"arm": "ppo", "seed": s, "n": sum(n for (arm, seed, _), n in trained.items() if arm == "ppo" and str(seed) == str(s))} for s in PPO_SEEDS]
+    begun += [{"arm": arm, "seed": seed, "n": n, "cmd": cmd} for (arm, seed, cmd), n in sorted(trained.items(), key=str) if arm != "ppo"]
     return {
         "last_event": log.last, "stops": c.open, "resolved": c.resolved, "listed": c.listed,
         "closed": {b: why or "closed" for b, why in c.closed.items()},
         "missing": [{"episode": show(k), "cause": cause, "decision": d} for k, (cause, d) in c.missing.items()],
         "extra": c.extra, "attempts_that_did_not_finish": failed,
-        "notes": [{"note": n.event["seq"], "kind": n.kind, "cites": n.failed, "cause": n.cause, "shown": n.shown,
+        "notes": [{"note": n.event["seq"], "note_time": n.event["ts"], "kind": n.kind, "cites": n.failed, "cause": n.cause, "shown": n.shown,
                    "exit": (log.runs[n.failed].end or {}).get("exit"),
                    "infrastructure_failure": ((log.runs[n.failed].result or {}).get("infrastructure_failure") or {}).get("cause"),
-                   "counts_for": n.serves, "why_not": n.why_not} for n in c.notes],
+                   "counts_for": n.serves, "why_not": n.why_not,
+                   **({"import": log.runs[n.serves].seq, "run_id_time": log.runs[n.serves].began} if n.serves and log.runs[n.serves].imported else {})}
+                  for n in c.notes],
         "declared_family_deviations": c.deviations, "hindsight_time_limit": c.time_limit, "started_out_of_order": c.out_of_order,
         "stale": [{"run": r.id, "arm": r.arm, "decision": r.stale} for r in c.stale],
         "rows": [{"campaign": a, "arm": b, "listed": n, "records": have[a, b], "protocol": (counts or {}).get((a, b))}
                  for (a, b), n in sorted(listed.items())],
-        "ppo_training_runs_started": {s: sum(e["data"]["arm"] == "ppo" and str(e["data"].get("seed")) == str(s)
-                                             and "experiments.evaluate" not in e["data"]["cmd"] for e in starts) for s in PPO_SEEDS},
+        "training_runs_started": begun,
         "analysis_runs_that_read_official_records": sum(e["data"]["kind"] == "analysis" and any(i in log.runs for i in e["data"]["inputs"])
                                                         for e in starts)}
 
