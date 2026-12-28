@@ -19,6 +19,9 @@ _spec.loader.exec_module(itemcheck)
 
 CHECK, PUSH = [sys.executable, "-I", OPS / "itemcheck.py"], ["bash", OPS / "pushcheck.sh"]
 VALUES = '{"data_origin": "fitted-M5", "list_price": [1]}'
+# a group as worldcheck.py writes it, and one of fewer than five items (D-0329)
+POOLED = {"items": 80, "mean": -1.6, "p10": -2.4, "p25": -2.0, "median": -1.5, "p75": -1.1, "p90": -0.8, "wrong_sign": 2}
+TOO_FEW = {"items": 4, "says": "fewer than five items: what is known of them is in blobs/result_with_small_groups.json only (D-0329)"}
 LOG = "results/R-1/stdout.log"  # names an item: passes only if R-1 has been looked at
 
 
@@ -58,6 +61,11 @@ def repo(tmp_path, monkeypatch):
 def run(capsys, *args):
     code = itemcheck.main(list(args))
     return code, capsys.readouterr().out
+
+
+def record(entry):
+    """A file as T2.4's programs write it."""
+    return json.dumps({"data_origin": "fitted-M5", **entry}, indent=1).encode()
 
 
 def exit_code(program, *args):
@@ -183,31 +191,51 @@ def test_a_file_that_only_a_merge_commit_adds_is_found(repo, capsys):
 
 @pytest.mark.parametrize("path", [
     "results/R-1/blobs/skus.json", "results/R-1/fit/parameters.json", "results/R-1/test_store_parameters.json",  # T2.4's
-    "configs/worlds/open/train/w.json", "configs/worlds/sealed/shift/w.json", "configs/worlds/open/record.json", "configs/worlds/sealed/record.json",
+    *(f"{top}/{name}.json" for top in ("worlds", "configs/worlds") for name in ("open/train/w", "sealed/test/w", "open/record", "sealed/record")),  # D-0333
     "results/R-1/trajectories/w.json", "results/R-1/llm_calls.jsonl", "results/R-1/by_sku.jsonl",
     "results/R-1/blobs/plot.py"])  # the folder counts, not the type
 def test_the_kinds_that_d0307_names_are_stopped_unread(path):
     assert itemcheck.why(path, b"")
 
 
+def test_the_index_of_the_worlds_passes():
+    """D-0333: the .gitignore of worlds/ lets only itself and index.json through. The index has the mark, hashes and no value."""
+    assert itemcheck.why("worlds/index.json", b'{"data_origin": "fitted-M5", "worlds": [{"world_id": "SIM_A1-1582-1", "sha256": "0"}]}') is None
+    assert itemcheck.why("worlds/.gitignore", b"*\n!/.gitignore\n!/index.json\n") is None
+    assert itemcheck.why("tests/worlds/worldkit.py", b"") is None  # another folder of that name
+
+
 @pytest.mark.parametrize("name", ["list_price", "list_price_cents", "log_base", "profit_by_sku", "static_profit",
                                   "beta_tilde", "b_hat", "draw_r", "mu_bar", "unit_cost"])
 def test_a_marked_value_is_stopped_by_its_name(name):
-    for value in (1.5, [1.5]):
-        assert itemcheck.why("docs/x.json", json.dumps({"data_origin": "fitted-M5", name: value}).encode()), value
+    for value in (3, 1.5, [1.5], {"0": 1.5, "1": 1.7}):  # 3: a price in cents is a whole number, as a count is
+        assert itemcheck.why("docs/x.json", record({name: value})), value
+        assert itemcheck.why("docs/x.json", record({name: value})[:-1]), value  # a run that dies leaves half a file
 
 
-@pytest.mark.parametrize("entry", [{"dispersion_limits": {"holdout": {"item_stores": 3, "floored": 0}}}, {"beta_tilde": {"short": {"items": 80, "median": -1.5}}}],
-                         ids=["fit.py", "worldcheck.py"])
+@pytest.mark.parametrize("entry", [
+    {"dispersion_limits": {"holdout": {"item_stores": 3, "floored": 0}}},
+    {"beta_tilde": {"short": TOO_FEW, "medium": POOLED}}], ids=["fit.py", "worldcheck.py"])
 def test_the_open_records_of_the_fit_pass(entry):
     """D-0307 lets in numbers pooled over a department or more, and D-0314 commits these two files of T2.4. Each has a name of
-    the list as a key: fit.py counts item-stores under it, and worldcheck.py gives quantiles by shelf-life class."""
-    assert itemcheck.why("results/R-1/result.json", json.dumps({"data_origin": "fitted-M5", **entry}, indent=1).encode()) is None
+    the list as a key: fit.py counts item-stores under it, and worldcheck.py gives quantiles by shelf-life class. A class of
+    fewer than five items stands there with its number of items and no value (D-0329)."""
+    assert itemcheck.why("results/R-1/result.json", record(entry)) is None
+
+
+@pytest.mark.parametrize("entry", [
+    {"beta_tilde": {"short": POOLED, "medium": {**POOLED, "items": 4}}},
+    {"beta_tilde": {"short": POOLED, "0": 1.5}},
+    {"beta_tilde": {"short": {**POOLED, "values": [1.5, 1.7]}}},
+    {"beta_tilde": {"0": {"value": 1.5}, "1": {"value": 1.7}}},
+    {"item_stores": [{"item": 0, "k": 1.5}]}], ids=["fewer than five", "an item beside a group", "a list in a group", "no count", "item-stores"])
+def test_what_lets_pooled_numbers_in_keeps_single_items_out(entry):
+    assert itemcheck.why("results/R-1/result.json", record(entry))
 
 
 @pytest.mark.parametrize("item", ["FOODS_3_090", "HOBBIES_1_001", "HOUSEHOLD_2_516", "FOODS_3_090_CA_3_evaluation"])  # the last: M5's own id of a row
 def test_an_m5_item_is_stopped_by_its_name(item):
-    for path in (LOG, "data/derived/t.csv", "configs/a.json"):
+    for path in (LOG, "data/derived/t.csv", "configs/a.json", "worlds/index.json"):
         assert itemcheck.why(path, f"level {item} 1.5".encode()), path
 
 
@@ -227,7 +255,7 @@ def test_code_is_not_read(path):
 
 @pytest.mark.parametrize("suffix", [".npz", ".npy", ".parquet", ".pkl", ".gz", ".zip", ".pdf"])
 def test_a_file_that_cannot_be_read_is_stopped_by_its_type(suffix):
-    for top in ("results/R-1/", "data/", "configs/"):
+    for top in ("results/R-1/", "data/", "configs/", "worlds/"):
         assert itemcheck.why(f"{top}f{suffix}", b"\x00"), top
     assert itemcheck.why("results/R-1/f" + suffix.upper(), b"\x00")
     assert itemcheck.why("results/R-1/f" + suffix, b"\x00", ["R-1"]) is None
