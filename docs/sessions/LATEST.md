@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T23:47:15Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 68/139 done. Ledger: 4950 events.
+== LAB BRIEF 2026-12-28T23:49:50Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 68/139 done. Ledger: 4951 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
