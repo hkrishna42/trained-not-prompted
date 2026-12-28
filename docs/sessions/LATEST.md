@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T23:46:41Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 68/139 done. Ledger: 4948 events.
+== LAB BRIEF 2026-12-28T23:47:15Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 68/139 done. Ledger: 4950 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
@@ -21,15 +21,15 @@ Ready to start (dependencies met):
   T2.7c sim-engineer       The end-of-episode summary tells its counts in bands, so that no model learns an episode's length from it
   T4.4a llm-engineer       The cost rule's second use: before each prompt attempt as a warning, and once more after the last model arm is frozen
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
-Last handover (2026-12-28T23:33:23Z by lead):
-  T3.5b's part D is complete from main (twelve runs, all as expected; T3.5c's run 4 gave the same 20 checkpoints). Both reviews of T3.5b are filed: integrity-auditor revise (4929, corrected in 4930) and prof-rl revise (4934). Each found ways in which a model could be asked again for days with a reply on file. The lead checked Past.attempt() against the first finding by reading, and settled all points in D-0539; T3.7f's acceptance follows it. T3.3e's round 2 (21dfe356) is merged as e20408e7: on a joined copy 1553 and 215 tests passed, the tree on main equals that copy, freezes intact. Its one run from main R-20261228-232619-005133 shows 349 passed as expected. Round 3 of its review is requested
-  NEXT: (1) test-engineer (agent a2c0419526f83581e, sonnet, own worktree) writes part 1 of the brief rec/brief-t35b-r2.md in the scratchpad: read its branch, then start a fresh llm-engineer with part 2 in a new worktree with that branch merged. Then merge, the affected runs from main by run-operator, a section Round 2 on top of docs/review_packages/T3.5b.md, and both reviewers again (prof-rl ad36846d5a9fb
-  RISKS: D-0538 waits for Hari and holds only if no arm has played a world of the study before the approval: no T2.8 and no pilot run until then, and none that a choice rests on goes through the runner before T3.5b has passed. Protocol 7.1's sentence on a run without an episodes.jsonl is untrue of one case; 
+Last handover (2026-12-28T23:47:12Z by lead):
+  T3.3e: both reviewers pass round 3 (prof-or r2, prof-stats r3). D-0540: T6.4 prints all five figures of behaviour(); a test on the batch and a row in the page are merged as 1ad7ca25 (no program changed; the author showed that the test fails with the planted change). D-0541: the task closes although its last two corrections were shown from main only after the study's worlds were written; the lead went through every run since the writing, and none lets an arm play a world of the study. One more run of its two test files from main is under way. T3.5c: both reviewers pass round 2 (4944, 4946); it stays open until its runs 1, 2 and 4 are made again after T3.5b's last change; prof-rl's advice on 4
+  NEXT: (1) When run-operator (a250b2c990fa84423) reports the run of tests/test_keep.py and analysis/tests/test_pilot_runs.py: look, commit it by name, put its ID and D-0541 into rec/t33e-evidence.txt in the scratchpad, and let stats-analyst (a002848f828b69979) close T3.3e with it. (2) When test-engineer (a2c0419526f83581e) reports part 1 of rec/brief-t35b-r2.md: read its branch, start a fresh llm-enginee
+  RISKS: D-0538 waits for Hari: no T2.8 and no pilot run on the study's worlds until then, and none before T3.5b has passed its review. No commit title or note names a verdict before every reviewer of the round has filed (a slip of the lead with T3.3e is on record). Still open for later: T3.5c's added case f
 Reviews not yet passed:
-  task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
-  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
   task:T3.5b integrity-auditor: revise (docs/reviews/task-T3.5b__integrity-auditor__r1.md)
   task:T3.5b prof-rl: revise (docs/reviews/task-T3.5b__prof-rl__r1.md)
+  task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
+  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-044 D-0497's last clause: by event 4820, point 5, something about one unnamed item can be worked out from the public record of the fit (R-20261228-151524-51529e). I
 Budget: api $0/$600, gpu $0/$150
