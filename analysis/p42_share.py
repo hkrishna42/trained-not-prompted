@@ -6,7 +6,8 @@
 It reads the closed blobs/parameters.json and no other file of the run, before T2.6 writes the first world (protocol 3.5). Case
 packs and shelf lives are storegym.assign's, as in scripts/worlds.py. Above 20% in the nominal cell, P42's perishable value is
 revisited by decision; the other cells and reports change nothing. docs/review_responses/T2.5a-expected.md has an input worked by
-hand, and the readings of D-0453. fit.published closes small groups.
+hand, and the readings of D-0453. fit.published closes small groups. Covers and ratios are printed no more finely than the comparison
+with the sources needs (D-0490); the 20% rule reads exact numbers.
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ from storegym import assign
 from storegym.params import assign_params
 
 LIMIT = 0.2
+COVERS = (*range(1, 11), 15, 20, 25, 30, 40, 60, 100)  # days; the last also stands for all that is longer (D-0490)
 SOURCES = {  # as read for T2.5 (ledger events 565 and 566; D-0114, D-0115)
     "vandonselaar2007ordering": {
         "what": "dry grocery, Table 3; a week has six sales days", "case_pack": {"median": 12, "mean": 11.86, "sd": 6.06},
@@ -33,6 +35,10 @@ SOURCES = {  # as read for T2.5 (ledger events 565 and 566; D-0114, D-0115)
         "medians": {"convenience": {"case_pack": 4, "shelf_life": 14, "sales_a_day": 0.71}, "fresh meat": {"case_pack": 4, "shelf_life": 9, "sales_a_day": 1.04},
                     "fruit and vegetables": {"case_pack": 6, "shelf_life": 7, "sales_a_day": 2.18}, "all fresh": {"case_pack": 4, "shelf_life": 8, "sales_a_day": 1.07}},
         "top_half_to_bottom_half": {"case_pack": 1.47, "shelf_life": 0.60}}}
+
+
+def nearest(cover) -> int:
+    return min(COVERS, key=lambda days: abs(days - cover))
 
 
 def quartiles(values) -> dict:
@@ -55,8 +61,9 @@ def check(table: dict) -> dict:
         "perishable_skus": len(by_rate), "limit": LIMIT, "P42_is_revisited": bool(fails[nominal] / len(by_rate) > LIMIT),
         "cells": [{"shelf_life_by": by, "smallest_perishable_case": least, "nominal": (by, least) == nominal, "cannot_be_stocked_at_a_profit_at_list": n, "share": n / len(by_rate)}
                   for (by, least), n in fails.items()],
-        "by_class": {c: {"items": int(mine.sum()), "case_pack": quartiles(pack[mine]), "days_of_cover": quartiles(pack[mine] / mu[mine])} for c in assign.CLASSES for mine in [shelf == c]},
-        "top_half_to_bottom_half": {"items": half, "case_pack": ratio(pack), "shelf_life": ratio(lives["sales rate"])},
+        "by_class": {c: {"items": int(mine.sum()), "case_pack": quartiles(pack[mine]),
+                         "days_of_cover": {k: v if k == "items" else nearest(v) for k, v in quartiles(pack[mine] / mu[mine]).items()}} for c in assign.CLASSES for mine in [shelf == c]},
+        "top_half_to_bottom_half": {"items": half, "case_pack": round(ratio(pack), 2), "shelf_life": round(ratio(lives["sales rate"]), 2)},
         "skus_by_class_and_volume_group": {c: {str(g): groups[c, g] for g in range(1, 6)} for c in assign.CLASSES}}
 
 
