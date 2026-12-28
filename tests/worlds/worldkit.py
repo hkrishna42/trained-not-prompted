@@ -24,6 +24,11 @@ NAMES THAT THE TESTS CHOSE, because neither the words nor the interface give the
 the arguments --secret and --secret-sha256; `secret` as the last argument of world_key() and build(), and as the key of the
 file's SHA-256 in the index's inputs; open/arms.json with its keys; scripts/draw_secret.py with its option --decision for
 the script that draws the secret part. Each stands in one place, here or in test_draw_secret.py.
+
+TWO OF THE GENERATOR'S OWN NAMES that the tests replace, though no interface gives them: uncommitted(), which either script
+asks for the uncommitted files, so that a test need not run from a clean tree; and base_worlds(params, test_params, calendar,
+roles, secret), which makes the train, dev and test worlds, because only there can a fault be put into a world that the split
+test then has to find.
 """
 from __future__ import annotations
 
@@ -37,6 +42,8 @@ import json
 import math
 import os
 import re
+import shutil
+import subprocess
 import sys
 from dataclasses import dataclass
 from functools import cached_property
@@ -385,15 +392,43 @@ def build(folder, t: Tables):
     return gen().build(read("params"), read("test_params"), read("operating"), calendar, t.secret)
 
 
+def run_variables(kind: str, folder, **other) -> dict[str, str]:
+    """What ./h run exec sets for a run of this kind with this folder (tools/harness.py, c_run). `other` gives one of them
+    another value, RUN_ID="..." for HARNESS_RUN_ID, and None leaves it out."""
+    names = {"RUN_ID": Path(folder).name, "RUN_DIR": str(folder), "RUN_KIND": kind, "WORLDS": "", "SEED": "", "CONFIG": "", "MOCK": "0", "INPUTS": "", **other}
+    return {f"HARNESS_{name}": value for name, value in names.items() if value is not None}
+
+
 @contextlib.contextmanager
-def registered(kind: str, folder):
+def registered(kind: str, folder, **other):
     """Within it this process is in a registered run of this kind with this folder, as ./h run exec would start it. The
     generator reads the kind when its command starts, and storegym when it is imported, so both are set."""
     import storegym.world
     Path(folder).mkdir(parents=True, exist_ok=True)
-    names = {"HARNESS_RUN_KIND": kind, "HARNESS_RUN_DIR": str(folder), "HARNESS_RUN_ID": Path(folder).name, "HARNESS_WORLDS": ""}
-    with mock.patch.dict(os.environ, names), mock.patch.object(storegym.world, "_RUN_KIND", kind):
+    with mock.patch.dict(os.environ, run_variables(kind, folder, **other)), mock.patch.object(storegym.world, "_RUN_KIND", kind):
         yield
+
+
+def environment(*path, **more) -> dict[str, str]:
+    """The variables of a real process that a test starts: this one's without git's, the harness's and Python's search path,
+    which is `path`, then nobody's settings for git, and `more`."""
+    mine = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "HARNESS_", "PYTHONPATH"))}
+    return {**mine, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": os.pathsep.join(map(str, path)), **more}
+
+
+def repository(folder) -> Path:
+    """A git repository of its own with a copy of the code that the two scripts rest on, and two files beside it. All of it is
+    committed."""
+    folder = Path(folder)
+    for part in ("src/storegym", "analysis/calibration", "scripts", "configs/params"):
+        shutil.copytree(ROOT / part, folder / part, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy(ROOT / "uv.lock", folder / "uv.lock")
+    for place in ("docs/a.md", "tests/a.py"):
+        (folder / place).parent.mkdir()
+        (folder / place).write_text("beside the code\n")
+    for args in (["init", "-q"], ["add", "-A"], ["-c", "user.name=nobody", "-c", "user.email=nobody", "commit", "-qm", "all"]):
+        subprocess.run(["git", *args], cwd=folder, env=environment(), check=True)
+    return folder
 
 
 def labelled_as_fitted(t: Tables) -> Tables:

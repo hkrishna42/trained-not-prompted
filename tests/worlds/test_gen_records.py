@@ -160,7 +160,7 @@ def test_two_items_that_differ_in_their_list_price_alone_are_unique(tmp_path):
 # ---------------------------------------------------------------- the fixed inputs (2.6)
 EVERY, STORE, POSITION = "every position", "store", "position"
 SCOPE = {"pipeline": EVERY, "lead_time": EVERY, "order_fee": STORE, "holding_rate": STORE, "disposal_rate": STORE, "pricing_regime": STORE,
-         **dict.fromkeys(("case_pack", "shelf_life", "category", "price_range", "on_hand", "spoiled_hist"), POSITION)}
+         **dict.fromkeys(("case_pack", "shelf_life", "category", "price_range", "price_hist", "on_hand", "spoiled_hist"), POSITION)}
 G1 = {"pipeline": 0.0, "lead_time": 1.0, "order_fee": 0.25, "holding_rate": 0.25, "disposal_rate": 0.0, "pricing_regime": 0.0}
 
 
@@ -170,6 +170,11 @@ def entries(run) -> dict:
     return {e["field"]: e for e in listed}
 
 
+def at_list(run) -> list[bool]:
+    """The SKUs whose department may charge the list price alone. env_spec 6 clips every price to it, and the prehistory has it."""
+    return [run.shape.departments[x.dept][4] == [5, 5] for x in run.shape.skus]
+
+
 def longer(run) -> dict:
     """{level that lengthens shelf lives: the columns of on_hand from the book life to the true life less 1, by SKU}."""
     return {name: [list(range(book, true)) for book, true in zip(x["book"], x["true"], strict=True)] for name, x in run.open_record["shelf_life"].items() if name.startswith("f_S.down")}
@@ -177,29 +182,32 @@ def longer(run) -> dict:
 
 def test_the_fixed_inputs_are_those_of_env_specs_rules(run):
     e = entries(run)
+    prices = e.setdefault("price_hist", {"scope": POSITION, "columns": [[]] * len(at_list(run)), "value": [None] * len(at_list(run))})  # wanted only where it names a SKU
     assert {field: x["scope"] for field, x in e.items()} == SCOPE
     assert {field: x["value"] for field, x in e.items() if x["scope"] != POSITION} == G1 and e["pipeline"]["columns"] == list(range(12))
     skus = run.shape.skus
     assert (e["case_pack"]["value"], e["shelf_life"]["value"]) == ([x.pack for x in skus], [x.life for x in skus])
     assert e["price_range"]["value"] == [run.shape.departments[x.dept][4] for x in skus]
     assert [c or [] for c in e["on_hand"]["columns"]] == [list(range(x.life, 61)) if x.life else [] for x in skus]  # READING C
+    assert [c or [] for c in prices["columns"]] == [list(range(28)) if x else [] for x in at_list(run)] and prices["value"] == [1.0 if x else None for x in at_list(run)]
 
 
 def test_each_fixed_input_names_what_can_move_it(run):
+    """Nothing moves price_hist where the list price is the only level: not the constrained regime, and no variant."""
     e = entries(run)
     moved_by = {field: x["moved_by"] or {} for field, x in e.items()}
     names = {"pipeline": {x["name"] for x in run.index["levels"] if x["factor"] == "d_L"}, "order_fee": {"P32"}, "holding_rate": {"P31"}, "disposal_rate": {"P45"},
              "pricing_regime": {"constrained"}, "case_pack": {"P42"}, "on_hand": set(longer(run))}
-    assert {field: set(x) for field, x in moved_by.items()} == {field: names.get(field, set()) for field in SCOPE}
+    assert {field: set(x) for field, x in moved_by.items()} == {field: names.get(field, set()) for field in e}
     assert moved_by["pipeline"] == {f"d_L.up{m}": list(range(m)) for m in range(1, 7)}
     assert [bool(c) for c in moved_by["case_pack"]["P42"]] == [0 < x.life and x.pack < 12 for x in run.shape.skus]  # 2.6: "for perishables with a pack below 12"
     assert {name: [c or [] for c in by_sku] for name, by_sku in moved_by["on_hand"].items()} == longer(run)  # READING C
 
 
-def episode(world, days: int):
+def episode(world, days: int, seed: int = 3):
     """The observations of an episode under random prices and orders, day 0 first."""
-    env, rng, n = storegym.StoreEnv(world=world), np.random.default_rng(5), world["N"]
-    yield env.reset(seed=3)[0]
+    env, rng, n = storegym.StoreEnv(world=world), np.random.default_rng(seed + 2), world["N"]
+    yield env.reset(seed=seed)[0]
     for _ in range(days):
         yield env.step({"price": rng.integers(0, 8, n), "order": rng.integers(0, 4, n)})[0]
 
@@ -215,7 +223,44 @@ def test_in_simulated_episodes_every_fixed_input_holds(run):
             assert o["case_pack"].tolist() == e["case_pack"]["value"] and o["shelf_life"].tolist() == e["shelf_life"]["value"] and o["price_range"].tolist() == e["price_range"]["value"]
             for i, columns in enumerate(e["on_hand"]["columns"]):
                 assert not o["on_hand"][i, columns or []].any() and (at[i].life or not o["spoiled_hist"][i].any())
+                assert "price_hist" not in e or (o["price_hist"][i, e["price_hist"]["columns"][i] or []] == e["price_hist"]["value"][i]).all()
     assert shown == 61 * len(run.pairs("open/train", "open/dev"))
+
+
+def named(run, observation) -> dict:
+    """{field: which of its numbers the two lists of the open record name}, a mask of the observation's shape."""
+    masks = {field: np.zeros(x.shape, dtype=bool) for field, x in observation.items()}
+    for e in run.open_record["fixed_inputs"]:
+        mask = masks[e["field"]]
+        for i in range(len(mask)):
+            columns = e["columns"][i] if e["scope"] == POSITION else e["columns"]
+            if mask.ndim == 1:
+                mask[i] = bool(columns)
+            else:
+                mask[i, columns or []] = True
+    for e in run.open_record["constant_in_files"]:
+        masks[e["field"]][:, e["columns"]] = True
+    return masks
+
+
+def test_every_input_that_never_moves_is_named_and_no_other(run):
+    """Protocol 10.10, row T2.6: "the list of observation inputs (env_spec 10, by field, SKU position and bin) that env_spec's
+    rules fix at one value ... for every action sequence" (prof-stats r1, major). The other test sees whether what is listed
+    holds; this one sees what is left out.
+
+    Each open world is played whole, with random prices and orders, as it is and with e^-4 of its demand. The rules fix an
+    input whatever the fitted numbers are, and only slow sales let stock grow as old as every bin of on_hand. The number of
+    rounds is twice what was needed: after one round no further input moved, up to twelve rounds."""
+    low = high = None
+    for _, w in run.pairs("open/train", "open/dev"):
+        for seed, less in ((1, 0), (1, 4), (2, 0), (2, 4)):
+            world = {**w, "skus": {**w["skus"], "log_base": (np.array(w["skus"]["log_base"]) - less).tolist()}}
+            for o in episode(world, w["T"], seed):
+                low = {k: np.minimum(low[k], x) for k, x in o.items()} if low else o
+                high = {k: np.maximum(high[k], x) for k, x in o.items()} if high else o
+    still, listed = {k: low[k] == high[k] for k in low}, named(run, low)
+    assert {k: np.argwhere(still[k] & ~listed[k]).tolist() for k in still if (still[k] & ~listed[k]).any()} == {}, "never moved, and in neither list"
+    assert {k: np.argwhere(listed[k] & ~still[k]).tolist() for k in still if (listed[k] & ~still[k]).any()} == {}, "listed, and moved"
 
 
 def test_under_a_shift_the_named_columns_move_and_no_other(run):
