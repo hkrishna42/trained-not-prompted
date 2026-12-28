@@ -45,6 +45,7 @@ import csv
 import json
 import math
 import os
+import re
 import sys
 from collections import Counter
 from dataclasses import dataclass, field, replace
@@ -1865,6 +1866,15 @@ def repaired_since(c, then):
     return {x: stale[run] for x, both in runs.items() for run in both if run in stale}
 
 
+def before_the_repair(repaired):
+    """What stands at the head of that copy, once for each decision, or a reader sees other figures and not why (event 3798). It gives no profit."""
+    out = []
+    for d in sorted({*repaired.values()}):
+        over = sorted(x for x, by in repaired.items() if by == d)
+        out.append(f"Before the repair under {d}: {episodes(len(over))} {'was' if len(over) == 1 else 'were'} above the hindsight bound ({', '.join(over)}).")
+    return out
+
+
 def under_first_note(c, res, more=()):
     """10.3: what the same run would have found at the first closing note of each block that has more than one, with the records checked as they stood
     then. None if no block that it reads has; in words if nothing was computed then."""
@@ -1912,14 +1922,16 @@ def tables_of(res, c):
         records_not_used=[r | waits(r["episode"]) for r in unused_records(fallback(of_closed_blocks(c)))], **res.tables)
 
 
+NOT_AS_TYPED = re.compile(r"""[#$&^~\\{}`<>|"]|[^ -~]""")  # the harness escapes % and _ alone; TeX reads the others as commands, or prints another sign or none
+
+
 def sentence_claims(said):
-    """13.2: the fields of a sentence are filled from claims, so each sentence is one as a whole (D45). The key: its place, where it stands and its number there."""
-    out, n = {}, Counter()
+    """13.2: the fields of a sentence are filled from claims, so each sentence is one as a whole (D45). The key: its place, where it stands, its number there
+    and how many stand there, so that one left out shows (event 3798)."""
+    places = {}
     for x in said:
-        stem = f"sentences.{x['place'].replace(' ', '.')}.{x['where']}"
-        n[stem] += 1
-        out[f"{stem}.{n[stem]}"] = x["text"]
-    return out
+        places.setdefault(f"sentences.{x['place'].replace(' ', '.')}.{x['where']}", []).append(x["text"])
+    return {f"{stem}.{i}.of.{len(texts)}": text for stem, texts in places.items() for i, text in enumerate(texts, 1)}
 
 
 def write(res, c, inputs, out, constructed=False, more=()):
@@ -1962,6 +1974,7 @@ def write(res, c, inputs, out, constructed=False, more=()):
     tables = tables_of(res, c)
     if at_the_time:  # D27: every table of the run, not the confirmatory ones alone
         tables |= {"first_closing_note" if name == "confirmatory" else f"first_closing_note_{name}": rows for name, rows in tables_of(then, at_the_time).items()}
+        tables["first_closing_note"][:0] = [{"family": ", ".join(res.verdicts), "comparison": "", "result": x} for x in before_the_repair(repaired_since(c, at_the_time))]
         tables["first_closing_note_runs"] = [{"run_id": r["run_id"], "arm": r["arm"], "now": r["why"]} for r in others if r["run_id"] in then.used - res.used]
     elif before:
         tables["first_closing_note"] = [{"family": ", ".join(res.verdicts), "comparison": "none", "result": before}]
@@ -1979,6 +1992,9 @@ def write(res, c, inputs, out, constructed=False, more=()):
         files |= {name: now | ({"first_closing_note": early} if early else {})} if now or early else {}
 
     tables, files, out = reworded(tables, config), reworded(files, config), Path(out)
+    for x in files["sentences"]:  # a family that waits is held to it too: no word of the configuration is changed after its outcome was read
+        if x["place"].split()[0] in res.verdicts and (odd := NOT_AS_TYPED.search(x["text"])):
+            raise R.Refused(f"a sentence under {x['place']} ({x['where']}) holds {odd[0]!r}, which TeX would not print as it stands, so it cannot be a claim (13.2, event 3798)")
     (out / "tables").mkdir(parents=True, exist_ok=True)
     for name, rows in tables.items():
         if rows:
