@@ -533,6 +533,8 @@ def test_a_missing_reference_episode_takes_its_pair_out_of_one_figure(shop, arm,
     assert beside["pairs_with_the_bound"] == with_bound
     assert beside["oracle_NS_h"] == about((4 * 200 / 260 + 4 * 400 / 460) / 8 if with_bound == 8 else (3 * 200 / 260 + 4 * 400 / 460) / 7)
     assert res.tables["products_held_to_the_bound"][0]["without_a_bound"] == (0 if with_bound == 8 else 5 + 10 + 1)
+    assert res.tables["pairs_left_out_by_source"] == [{"comparison": f"{'S11' if arm == 'oracle-list' else 'NS_h of oracle'}, test pairs", "group": "whole store",
+                                                       "pair": f"{W1}/1", "level": 0, "reason": f"no episode of {arm}", "note": ""}]
 
 
 def test_the_resamples_draw_from_every_pair_with_a_gap(shop):
@@ -619,8 +621,14 @@ def the_list(lab, name):
     lab.config["lists"]["1"] = lab.config["lists"]["1"][-1:]
 
 
+def left_out_of_regimes(res):
+    return [(r["score"], r["regime"], r["pair"], r["reason"]) for r in res.tables.get("rescored_pairs_left_out", []) if "regime" in r]
+
+
 def test_the_constrained_regime_is_re_scored_in_rows_of_its_own(shop):
-    """E15. By hand: the heuristic earns 130 and loses 18 units, `naive` 30 and 24, `oracle` 230 and 6, so NS' is (112 - 6) / (224 - 6)."""
+    """E15. By hand: the heuristic earns 130 and loses 18 units, `naive` 30 and 24, `oracle` 230 and 6, so NS' is (112 - 6) / (224 - 6). On pair u = 2 `oracle`
+    has 420 units more in stock at the end, so its re-scored gap at v_T = 0.5 is 206 - 210 there, and 5.4 has the pair listed for each regime."""
+    shop.units["oracle", 2] = (0, 420)
     s8 = {"base_world_id": W1, "pricing_regime": "constrained"}
 
     def listed(lab):
@@ -633,6 +641,17 @@ def test_the_constrained_regime_is_re_scored_in_rows_of_its_own(shop):
     rows = {r["arm"]: (r["mean_J"], r["mean_NS"], r["episodes"]) for r in res.closed["rescored_arms"] if (r["score"], r["regime"]) == ("lost_sale_penalty 0.5", "constrained")}
     assert rows == {"naive": (about(6), about(0), 4), "oracle": (about(224), about(1), 4), "heuristic": (about(112), about(106 / 218), 4)}
     assert row(res.closed["rescored_arms"], score="lost_sale_penalty 0.5", regime="free", arm="heuristic")["episodes"] == 8
+    assert left_out_of_regimes(res) == [(LEFT, "free", f"{W1}/1", "D is 0 or less"), (LEFT, "constrained", f"{W1}.constrained/1", "D is 0 or less")]
+    assert {(r["regime"], r["episodes"], r["pairs"]) for r in res.closed["rescored_arms"] if r["score"] == LEFT and r["arm"] != "hindsight"} == {
+        ("free", 8, 7), ("free", 80, 7), ("constrained", 4, 3)}
+
+
+def test_a_pair_that_one_arm_alone_lacks_is_listed_with_the_arms_name(shop):
+    shop.play(**broken("pto"))
+    res = added(shop)
+    assert left_out_of_regimes(res) == [(score, "free", f"{W1}/3", "no episode of pto") for score in (LOST, LEFT)]
+    assert {r["arm"]: r["pairs"] for r in res.closed["rescored_arms"] if r["score"] == LEFT and r["arm"] != "hindsight"} == {
+        arm: 7 if arm == "pto" else 8 for arm in ("naive", "oracle", "oracle-list", "heuristic", "pto", "ppo")}
 
 
 def broken(arm, tseed=None):
@@ -680,7 +699,7 @@ def test_a_pair_whose_re_scored_gap_is_zero_or_less_is_listed_and_left_out(shop,
     res = added(shop)
     assert row(res.closed["rescored"], score="terminal_value 0.5", comparison="C2.1")["pairs"] == pairs
     assert row(res.closed["rescored"], score="lost_sale_penalty 0.5", comparison="C2.1")["pairs"] == 8
-    assert [(r["score"], r["pair"], r["reason"]) for r in res.tables.get("rescored_pairs_left_out", []) if r["comparison"] == "C2.1"] == (
+    assert [(r["score"], r["pair"], r["reason"]) for r in res.tables.get("rescored_pairs_left_out", []) if r.get("comparison") == "C2.1"] == (
         [] if pairs == 8 else [("terminal_value 0.5", f"{W1}/1", "D is 0 or less")])
 
 
