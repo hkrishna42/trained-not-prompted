@@ -1,13 +1,12 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T09:09:20Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 53/122 done. Ledger: 3776 events.
+== LAB BRIEF 2026-12-28T09:30:44Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 54/122 done. Ledger: 3815 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.10 [in_progress] lead: Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e [in_progress] sim-engineer: storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-  T3.3b [in_progress] baseline-engineer: The runner writes the reference arms' figures by SKU to a file of their own
   T2.4a [in_progress] calibration-analyst: The demand model's fitting code, written and tested on simulated sales only
   T2.4b [in_progress] protocol-author: The gaps in env_spec 5 that T2.4a found, settled as amendment text before T2.4 reads M5
   T3.5a [in_progress] rl-engineer: The runner names ppo's training seed in its command, and checks it against the checkpoint
@@ -26,10 +25,10 @@ Last handover (2026-12-28T04:06:34Z by lead):
   RISKS: T2.4 may not read a sale before both texts are signed (X9 binds it too), the generator and the fitting code are frozen, the secret part is drawn and T2.10a's definitions are on main. T2.9b's four confirmations are ledger notes of reviewers whose filed verdict is a pass on an earlier version (the aud
 Reviews not yet passed:
   task:T3.5a integrity-auditor: revise (docs/reviews/task-T3.5a__integrity-auditor__r1.md)
-  task:T0.10 integrity-auditor: revise (docs/reviews/task-T0.10__integrity-auditor__r1.md)
+  task:T3.5a test-engineer: revise (docs/reviews/task-T3.5a__test-engineer__r1.md)
   task:T2.9b prof-rl: revise (docs/reviews/task-T2.9b__prof-rl__r6.md)
   task:T2.9b prof-stats: revise (docs/reviews/task-T2.9b__prof-stats__r6.md)
-  task:T2.10a prof-stats: revise (docs/reviews/task-T2.10a__prof-stats__r1.md)
+  task:T0.10 integrity-auditor: revise (docs/reviews/task-T0.10__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
