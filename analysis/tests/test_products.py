@@ -175,6 +175,12 @@ def test_what_a_rebuilt_profit_is_held_against(tmp_path, monkeypatch, fault):
     assert not re.search(r"\d\.\d", str(stop.value)), "the message names the episode and no amount"
 
 
+def test_an_episode_without_its_line_by_sku_is_refused(shop):
+    shop.play(swap={("heuristic", W1): lambda lab: lab.run("heuristic", W1, change=lambda records, skus: skus.pop(2))})
+    with pytest.raises(R.Refused, match=f"heuristic/{W1}/2/-.*no line in by_sku.jsonl"):
+        added(shop)
+
+
 def test_an_episode_without_its_days_is_refused(shop):
     shop.play(swap={("pto", W1): lambda lab: lab.run("pto", W1, days=lambda r: {} if r["eval_seed"] == 2 else shop.days(r))})
     with pytest.raises(R.Refused, match=f"pto/{W1}/2/-.*recorded days"):
@@ -342,14 +348,17 @@ def test_a_pair_on_which_only_the_source_has_no_gap(shop):
     assert shown["pairs_left_out"] == 1 and "The list by pair is held back, because the group has fewer than ten items" in shown["note"]
 
 
-def test_a_source_without_a_gap_at_one_level_loses_the_pair_at_every_level(shop):
-    shop.add["oracle", 3, 2, 1] = -60
+@pytest.mark.parametrize("levels", [[1], [1, 2]])
+def test_a_source_without_a_gap_at_one_level_loses_the_pair_at_every_level(shop, levels):
+    """At two levels it is one pair on two rows."""
+    shop.add |= {("oracle", 3, 2, j): -60 for j in levels}
     shop.play(study={"d_L": (2, 4)})
     res = added(shop, ("H2", "H4"))
     for figure, estimate, interval in (("slope_own", 0.01, None), ("slope_nominal", 0.01, None), ("outermost_own", -0.054286, (-0.1, 0.0))):
         r = row(res.closed["by_source"], comparison="H4 heuristic d_L up", figure=figure, group="weak")
         assert (r["estimate"], r["pairs"]) == (about(estimate), 7) and (interval is None or r["interval_95"] == about(*interval))
-        assert {row(res.closed["by_source"], comparison="H4 heuristic d_L up", figure=figure, group=g)["pairs"] for g in ("data", "edge")} == {8}
+        assert r["pairs_left_out"] == 1 and {row(res.closed["by_source"], comparison="H4 heuristic d_L up", figure=figure, group=g)["pairs"] for g in ("data", "edge")} == {8}
+    assert [(r["pair"], r["level"]) for r in res.closed["pairs_left_out_by_source"] if r["comparison"] == "H4 heuristic d_L up"] == [(f"{W1}/2", j) for j in levels]
 
 
 def test_small_gaps_on_a_source_are_listed_and_stay(shop):
@@ -1145,6 +1154,13 @@ def test_the_policies_are_held_to_the_bound_too(shop):
         added(shop)
 
 
+def test_hindsights_own_episode_is_held_to_the_bound_too(shop):
+    shop.add["hindsight", 3, 4] = 6
+    shop.play()
+    with pytest.raises(R.Refused, match=f"hindsight/{W1}/2/-"):
+        added(shop)
+
+
 def test_a_pilot_episode_above_its_bound_is_named_with_its_run(shop):
     """A dev pair can have two versions of an arm, so the episode alone would not tell which."""
     shop.add["heuristic", 3, 4] = 16  # on the third pair of the first world, on test and on dev
@@ -1164,6 +1180,15 @@ def test_both_campaigns_on_development_worlds_are_held_to_the_bound(shop):
     shop.play(pilot=True, dev=True)
     held = {r["on"]: (r["compared"], r["without_a_bound"], r["note"]) for r in added(shop).tables["products_held_to_the_bound"]}
     assert held == {"the blocks read": (136, 0, ""), "pilot-v1": (40, 0, ""), "dev-v1": (128, 0, "")}
+
+
+def test_one_version_under_two_names_is_compared_once(shop):
+    """No attempt after attempt 0 was kept, so the decision gives the version both names (10.1)."""
+    lab = shop.play(pilot=True)
+    told = {"heuristic": dict.fromkeys(("heuristic", "heuristic, attempt 0"), "tree-heuristic")}
+    res = added(shop, versions={"pilot-v1": [told, lab.decision("Attempt 0 is the version that was kept.")]})
+    assert row(res.tables["products_held_to_the_bound"], on="pilot-v1")["compared"] == 40
+    assert len(describe.official(shop.checked(versions={"pilot-v1": [told, YES]}), "pilot-v1").records) == 48
 
 
 def test_a_campaign_that_was_not_played_says_so(shop):
