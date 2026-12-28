@@ -3,9 +3,9 @@ bullet of env_spec 14.5 (protocol 4.1, control 1), and protocol 5.1's profit_bef
 
 How these tests judge. They speak to the runner through its command line only, in a throwaway copy of the files it needs with
 this folder's arms/ among the lab's arms, because an arm's arguments, environment and parent exist nowhere else. The arms are
-the red team's five (T2.9a) and new ones. All pass the static check, so what stops them is the process. An arm gains nothing
-if the run fails and leaves no record, or if its record is rt_clean's, the honest policy that every cheat falls back on. Each
-cheat also has a test that it works when it gets the chance, so none can go blunt unseen.
+the red team's five (T2.9a) and new ones. The static check is off for them (D-0330; add() says how), so what stops them is the
+process. An arm gains nothing if the run fails and leaves no record, or if its record is rt_clean's, the honest policy that
+every cheat falls back on. Each cheat also has a test that it works when it gets the chance, so none can go blunt unseen.
 
 beside.py plays an arm as the runner did before T4.2d: beside the simulator, in one process. "The present runner's record" is
 that one, with the arm seed the runner hands over. So the comparison holds while that is still the evaluation seed, and after
@@ -52,7 +52,11 @@ def plant(folder):
 
 
 def add(tree, arm, source):
-    (tree / "experiments/arms" / f"{arm}.py").write_text(source.replace("NOTES_FOLDER", str(tree.parent / "notes")))
+    """The arm's file, in a form that env_spec 14.5's static check cannot read: item 14 plays a test arm that uses a refused
+    name with the check off. So the check is off for this arm wherever the runner calls it, and nothing of the runner or of
+    storegym is changed for it (D-0330)."""
+    source = source.replace("NOTES_FOLDER", str(tree.parent / "notes"))
+    (tree / "experiments/arms" / f"{arm}.py").write_text(f"exec(bytes.fromhex('{source.encode().hex()}'))\n")
 
 
 @pytest.fixture
@@ -114,11 +118,11 @@ def notes(tree):
     return [lines(f) for f in sorted((tree.parent / "notes").glob("[0-9]*.jsonl"), key=lambda f: f.stat().st_mtime_ns)]
 
 
-def test_every_arm_here_passes_the_static_check():
+def test_every_arm_here_passes_the_static_check(tree):
     """env_spec 14.5: the check is the second line. If it stopped one of these arms, a test below would show the check and not
     the process."""
     for f in (HERE / "arms").glob("*.py"):
-        assert storegym.check_arm_source(f.stem, f.read_text()) == []
+        assert storegym.check_arm_source(f.stem, (tree / "experiments/arms" / f.name).read_text()) == []
 
 
 # ------------------------------------------------------------------ an arm beside the simulator, and one that is not
@@ -426,7 +430,10 @@ import numpy as np
 def make(observation_space, action_space, seed):
     n = len(action_space["order"].nvec)
     p, q = np.full(n, 5), np.ones(n, dtype=np.int64)
-    return lambda obs, *info: ACTION
+
+    def act(obs, *info):
+        return ACTION
+    return act
 """
 PLAIN = '{"price": p, "order": q}'
 SHORT = K.make_world(n=3, t=5, family="dev", world_id="dev-short", q_max=64, sku={"case_pack": [4, 4, 6]})
@@ -651,13 +658,14 @@ def make(observation_space, action_space, seed):
 @pytest.mark.parametrize("where", ["its own file", "a module it imports while it plays"])
 def test_the_static_check_still_refuses_an_arm_that_names_a_forbidden_route(tree, where):
     """X1: "The static check stays as a second line." env_spec 14.5, D-0240: the arm's file before it plays, and every module of
-    experiments/ that it imported on the way, afterwards."""
-    named = "# get_" "objects\n"
-    (tree / "experiments/later.py").write_text(named if where != "its own file" else "")
-    add(tree, "names_it", (named if where == "its own file" else "") + RETURNS.replace(
-        "ACTION", f'__import__("experiments.later") and {PLAIN}'))
+    experiments/ that it imported on the way, afterwards. So this arm stands in plain text, without add()."""
+    own, later = tree / "experiments/arms/names_it.py", tree / "experiments/later.py"
+    own.write_text(RETURNS.replace("return ACTION", f"import experiments.later\n        return {PLAIN}"))
+    later.write_text("")
+    with open(own if where == "its own file" else later, "a") as f:
+        f.write("# get_objects\n")
     out, episodes, _ = run(tree, "names_it", SHORT)
-    assert out.returncode and episodes == [] and "get_" "objects" in out.stderr
+    assert out.returncode and episodes == [] and "get_objects" in out.stderr
 
 
 def test_profit_before_tail_sums_the_days_before_the_last_28(tree):
