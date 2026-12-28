@@ -112,6 +112,7 @@ MINE = {
     "waits": "waits until every arm that somebody tunes is frozen (10.1); the count is in blobs/closed.json",
     "levels": "only the numbers without shift and at the outermost level are open; the others are in blobs/closed.json",
     "no pilot": "no official run of campaign pilot-v1",
+    "not closed": "block {block} is not closed, so no profit of it was read (10.3)",
     "at a level": "the pairs left out are those of this curve against the heuristic, in the table pairs_left_out",
     "no gap here": "D over these items is 0 or less",
     "no bound": "not reported: hindsight is not a bound for a score that it did not optimise (7.5)",
@@ -948,16 +949,19 @@ def add(res, c):
     """What this module puts into the result of the run that makes the confirmatory tests: tables, claims, sentences, the closed file and the numbers of items.
     It reads c and res alone and keeps nothing, since confirm.py calls it a second time for the state at a first closing note (10.3). Without C2.1 among the
     comparisons it gives S10 and the stop at a SKU's bound alone."""
+    # shortcut: confirm.held_to_the_bound has this rule in its first line. T3.7d gives that line a name and confirm.main hands over closed blocks alone; then this goes
+    shut = [b for b, why in c.closed.items() if why]
+    c = replace(c, records={k: r for k, r in c.records.items() if c.log.listed[c.log.runs[r["run_id"]].arm, *k[1:]][0] not in shut})
     c, page, used = A.fallback(c), Page(res), res.used
     items = by_item(c, used)
     like = next(k[1] for k in items), next(iter(items.values()))["world"]["skus"]["source"]
     dev = pilot(c)
     of_dev = by_item(dev, used, like)
     over = set()
-    for on, x, of in (("the blocks read", c, items), (DEV, dev, of_dev)):
+    for on, x, of, unread in (("the blocks read", c, items, shut), (DEV, dev, of_dev, ())):
         found, row = above_a_bound(x, of)
         over |= found
-        page.put("products_held_to_the_bound", {"on": on} | row, OPEN)
+        page.put("products_held_to_the_bound", {"on": on} | row, OPEN, note="; ".join(MINE["not closed"].format(block=b) for b in unread))
     A.hold_to_bound(res, c, over)
 
     masks = {g: np.array([SOURCE[s] == g for s in like[1]]) for g in GROUPS}
