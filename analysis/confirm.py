@@ -2122,7 +2122,7 @@ def sensitivity_records(rows, families, config):
 
 if __name__ == "__main__":
     # confirm is the module that the others import, and not this copy of it
-    from analysis import confirm, describe, products
+    from analysis import confirm, describe, products  # noqa: PLW0406
     try:
         confirm.main(more=(describe.add, products.add))  # in this order: S10's split of S8 reads describe.py's table
     except R.Refused as e:
