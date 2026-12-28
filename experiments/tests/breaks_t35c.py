@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ARM, RUN, PILOT, CROSS = (f"experiments/{f}.py" for f in ("arms/ppo", "ppo/run", "ppo/pilot", "ppo/crosscheck"))
-TR, TP = "experiments/tests/test_ppo_run.py", "experiments/tests/test_pilot.py"
+TR, TP = "experiments/tests/test_ppo_run.py", "experiments/tests/test_ppo_pilot.py"
 BREAKS = [  # file, old text, new text, test file, the names of the tests that should notice
     # the arm plays the file that it is handed, with 5.1's counts
     (ARM, "policy = Policy(checkpoint)", 'policy = Policy({**checkpoint, "net": {k: 0 * v for k, v in checkpoint["net"].items()}})', TR, "plays_the_checkpoint"),
