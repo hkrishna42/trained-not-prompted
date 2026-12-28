@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T20:32:49Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 62/137 done. Ledger: 4713 events.
+== LAB BRIEF 2026-12-28T20:37:25Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 62/137 done. Ledger: 4718 events.
 In flight:
   T2.4 [in_progress] calibration-analyst: Fit and stress the demand model
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -12,20 +12,22 @@ In flight:
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
   T3.5c [in_progress] rl-engineer: The code of the learning arm's pilot: the arm's file, the training command with its checkpoints and curve, and the budget rule, before any world of the study exists
   T3.3e [in_progress] stats-analyst: The programs of the first pilot: the keep rule, the report on its first runs, the count of cases that were expected to pay, and the check that the shifts bite
+Runs without an end for more than a day (if nothing of one runs any more: ./h run close <ID> --actor <who> --reason ...):
+  R-20261226-031953-e97e17 smoke t3.3c-review-scratch, started 2026-12-26T03:19:53Z
 Ready to start (dependencies met):
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T3.3a baseline-engineer  Phase 2 pilot: how much room the store leaves
-Last handover (2026-12-28T20:32:46Z by lead):
-  Hari asked at about 20:20 UTC to commit everything and changes the model of this session to Fable. Done: a plain git reset took the two private run folders out of the index; all records are committed (93e6ff63); four finished pieces are merged (T2.4 e18d46f1, T3.7e 827b6daf, T3.3e 045c5143, T3.5c 61676891) and main's code equals the scratch copy on which 1,054 and 628 tests passed; with T3.5b's final branch joined on top (copy mg-4) 1,056, 334 and 1,553 tests passed, two of the 334 only after the lead's own script had been corrected (it set PYTHONPATH; use rec/parttests2.sh for tests/runner). T2.9c's page is on main by the route of event 4692 (f88107f8713d8b2c67241d0a906363c1c569f14b, files 
-  NEXT: (1) run-operator a9233f7f8cf72bb29: docs/ops/merge_day/next_runs.md, A, B, C. (2) After A: the auditor a9098d118f88633be reads both records before their first commit, then the two T2.4 pages are rewritten, the review is requested again and prof-stats ac460ee06afa4d368 returns. (3) After B: fill @MAIN, @RUN33, @RUNALL in docs/ops/merge_day/pkg_round2_t33e.md and pkg_round2_t37e.md, put them on top 
+Last handover (2026-12-28T20:37:23Z by lead):
+  T2.9d's time run ended with exit 0 and is committed. main is pushed at 802d710b06d964e2909050f506332f1eb395f325 and again with this commit. Nothing else changed since the last handover.
+  NEXT: As in the handover before this one, whose point (5) is done: T2.9d is final at 033200323809d02d1ad6b5381e5dd5fe89808b30 and gets a scratch merge with all tests, then the merge. No agent is running. Hari decides on the model of this session; the weekly limit for all models stood at 88 per cent at 20:33 UTC and resets on 2 January 2027 at 08:00 UTC, so agents are started one at a time and only for w
   RISKS: Never git add -A here: three untracked run folders must stay out of git for good. Never push --all, --mirror or --tags: 1f0f2df8 and the branch of abac7734da7f554e8 stay private. The agents named above live in this session only; in a new session fresh agents take the packages. Scratch copies and bri
 Reviews not yet passed:
-  task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
-  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
   task:T2.4 prof-stats: revise (docs/reviews/task-T2.4__prof-stats__r1.md)
   task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r1.md)
   task:T3.3e prof-or: revise (docs/reviews/task-T3.3e__prof-or__r1.md)
+  task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
+  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
   task:T3.5c test-engineer: revise (docs/reviews/task-T3.5c__test-engineer__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde

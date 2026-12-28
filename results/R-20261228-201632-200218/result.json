@@ -1,0 +1,46 @@
+{
+ "metrics": {
+  "cpu_hours_in_all": 7.950120100338336,
+  "probe_clock_hours_at_this_load": 0.5661157096057043
+ },
+ "cpu_hours": {
+  "D: an oracle episode for each of the probe's pairs": 3.678129,
+  "the probe": 0.5447290305555555,
+  "the bounds of 30 dev pairs": 3.496854008333333,
+  "the other attacks' episodes on 30 dev pairs": 0.2304080614494471
+ },
+ "a_new_interpreter_cpu_s": 1.6631530000000794,
+ "measured": {
+  "oracle": {
+   "clock_s": 220.98768962500617,
+   "own_cpu_s": 220.68774,
+   "episodes": 0,
+   "episodes_cpu_s": 0
+  },
+  "attack": {
+   "clock_s": 480.16653062496334,
+   "own_cpu_s": 419.622481,
+   "episodes": 844,
+   "episodes_cpu_s": 68.073887
+  },
+  "probe": {
+   "clock_s": 407.60331091610715,
+   "own_cpu_s": 1.896930999999995,
+   "episodes": 3234,
+   "episodes_cpu_s": 390.307971
+  }
+ },
+ "search_policies_tried_on_all_pairs": 252,
+ "load": {
+  "start": [
+   4.212890625,
+   5.32080078125,
+   6.490234375
+  ],
+  "end": [
+   3.81982421875,
+   3.5625,
+   4.3125
+  ]
+ }
+}
