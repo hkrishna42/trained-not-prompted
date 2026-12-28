@@ -15,8 +15,8 @@ D-0165 and D-0300 (readings of protocol 5.1), D-0240 (this interface, supersedin
 The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") with
     make(observation_space, action_space, seed) -> act, and act(obs) -> {"price": int[N], "order": int[N]}.
 - oracle, oracle-list and hindsight get a fourth argument, `privileged`, a handle on the simulator's channel
-  of the kind env_spec 14.5 gives them, and their act carries act.report() -> dict, kept in the summary as
-  `reference_report`; hindsight's report()["bound"] is the value protocol 4.5 reports, `hindsight_bound`
+  of the kind env_spec 14.5 gives them, and their act carries act.report() -> dict, kept in by_sku.jsonl as
+  `reference_report`; hindsight's report()["bound"] is the value protocol 4.5 reports, the record's `hindsight_bound`
   (D-0200). No other arm gets the handle.
 - ppo and ppo-ref: act carries act.checkpoint, the evaluated checkpoint as experiments/ppo/train.py builds
   it, and act.train_seed. The runner computes train.features(obs) on each of the T observations the arm
@@ -66,8 +66,12 @@ shows it when a command did it; a plain shell leaves no cmd.
 An official run of any arm is refused unless storegym is file for file src/storegym, both as the runner imports it and as
 the episode's process does.
 
-Writes, each episode before the next starts (its trajectory, then its line in episodes.jsonl, flushed):
+Writes, each episode before the next starts (its trajectory, then its line in by_sku.jsonl, then its line in
+episodes.jsonl, flushed):
   $HARNESS_RUN_DIR/episodes.jsonl  one object per episode with protocol 5.1's fields, in run order
+  $HARNESS_RUN_DIR/by_sku.jsonl    runs of naive, heuristic and the three reference arms only, of any kind: one object
+                                   per episode with 5.1's figures by SKU. It holds true-parameter quantities, so on
+                                   dev worlds protocol 10.1 says who may not open it
   $HARNESS_RUN_DIR/trajectories/   official runs only: <world_id>__seed<s>.npz, never overwritten
   $HARNESS_RUN_DIR/result.json     at the end only, so a run that failed part-way has none; counts only,
                                    never a score (protocol 4.2). For a language-model arm the client keeps
@@ -94,6 +98,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ARMS_DIR = ROOT / "experiments" / "arms"
 CHECKED = ROOT / "experiments"  # the static check reads every module under here that an arm loads (D-0240)
 PRIVILEGED = {"oracle": "model", "oracle-list": "model", "hindsight": "hindsight"}  # env_spec 14.4, 14.5
+BY_SKU = ("naive", "heuristic", *PRIVILEGED)  # protocol 5.1 (D-0289, D-0291): the arms whose runs write by_sku.jsonl
 TRAINED = ("ppo", "ppo-ref")  # protocol 4.3, 5.1: the arms whose network inputs the runner counts
 MODEL_ARMS = ("llm-A", "llm-B", "llm-C")  # protocol 4.1's prompted arms, one module: experiments/arms/llm.py
 MODEL_CODE = ("experiments/arms/llm.py", "experiments/evaluate.py", "experiments/llm_client.py", "src/storegym/text.py")
@@ -103,6 +108,8 @@ LIST = 5  # grid index of list price (env_spec 6)
 COSTS = ("revenue", "cogs", "spoilage_cost", "disposal_cost", "holding_cost", "order_cost",
          "lost_sales_penalty", "terminal_adjustment", "purchase_cost")
 CLASSES = ("short", "medium", "non_perishable")
+IDENTITY = ("arm", "run_id", "campaign", "world_id", "declared_worlds", "world_family", "base_world_id", "shift_family",
+            "shift_level", "variant", "eval_seed", "train_seed", "privileged")  # protocol 5.1's first row
 TRAJECTORY = ("price_index", "price", "order_placed", "sales", "lost", "spoiled", "on_hand_end")
 MODEL_COUNTS = ("fallback_days_parse", "fallback_days_refusal", "fallback_days_timeout", "fallback_days_transport",
                 "fallback_days_exception", "fallback_sku_fields", "notes_truncations", "api_calls", "input_tokens",
@@ -180,9 +187,9 @@ def plain(x):
 
 def summarize(rec, world, *, arm, kind, run_id, campaign, counts=None, train_seed=None, report=None,
               model=None):
-    """Protocol 5.1's episode object from env_spec 14.3's record, with its identities asserted, plus the
-    two extensions of D-0240. counts and train_seed come from play() for ppo and ppo-ref, report for the
-    three reference arms; each is null for every other arm. model is a language-model arm's act.counts."""
+    """Protocol 5.1's episode object from env_spec 14.3's record, with its identities asserted. counts and
+    train_seed come from play() for ppo and ppo-ref, report for the three reference arms; each is null for
+    every other arm. model is a language-model arm's act.counts."""
     T, N = rec["sales"].shape
     true = storegym.load_world(world).true
     c = true.c                                                   # true unit cost (env_spec 12)
@@ -233,12 +240,21 @@ def summarize(rec, world, *, arm, kind, run_id, campaign, counts=None, train_see
         **dict.fromkeys(MODEL_COUNTS, 0), "cost_usd": 0.0,       # 0 for an arm that calls no model (D-0165)
         **(model or {}),
         "static_profit": None,
-        "reference_report": plain(report),                       # D-0200, D-0240
         "hindsight_bound": float(report["bound"]) if arm == "hindsight" else None,
     }
     if arm == "naive" and kind == "official":                    # D-0103, protocol 5.1
         out["static_profit"] = [[None if np.isnan(v) else float(v) for v in row] for row in rec["static_profit"]]
     return out
+
+
+def by_sku(rec, summary, *, report=None):
+    """The episode's line of by_sku.jsonl (protocol 5.1): the identity fields of its record and its figures by SKU, in the
+    world's order of SKUs. report is a reference arm's, null for naive and heuristic."""
+    of = {k: rec[k].sum(axis=0) for k in COSTS}
+    profit = (of["revenue"] - of["cogs"] - of["spoilage_cost"] - of["disposal_cost"] - of["holding_cost"]
+              - of["order_cost"] - of["lost_sales_penalty"] - of["terminal_adjustment"])
+    assert _close(float(profit.sum()), summary["profit"]), "the profits by SKU do not add up to the episode's (protocol 5.1)"
+    return {**{k: summary[k] for k in IDENTITY}, "profit_by_sku": profit.tolist(), "reference_report": plain(report)}
 
 
 def model_call(world_id, seed, T):
@@ -291,6 +307,8 @@ def play(arm, world, seed, *, kind, run_id, campaign, config=None):
     if train:
         extra.update(counts=train.input_counts(np.stack(days), act.checkpoint), train_seed=act.train_seed)
     out = {"summary": summarize(rec, world, arm=arm, kind=kind, run_id=run_id, campaign=campaign, **extra)}
+    if arm in BY_SKU:
+        out["by_sku"] = by_sku(rec, out["summary"], report=extra.get("report"))
     if kind == "official":                                       # protocol 5.1's trajectory, per SKU-day
         out["trajectory"] = {"action_price": [np.asarray(a["price"]).tolist() for a in actions],
                              "action_order": [np.asarray(a["order"]).tolist() for a in actions],
@@ -478,6 +496,9 @@ def main(argv=None, **double):
                 if kind == "official":                           # "xb": two episodes never share a file
                     with open(traj / f"{e['world_id']}__seed{e['eval_seed']}.npz", "xb") as f:
                         np.savez_compressed(f, **{k: np.asarray(v) for k, v in d["trajectory"].items()})
+                if "by_sku" in d:                                # first, so a run that dies leaves no record without it
+                    with open(run_dir / "by_sku.jsonl", "a") as f:
+                        f.write(json.dumps(d["by_sku"], allow_nan=False) + "\n")
                 out.write(json.dumps(e, allow_nan=False) + "\n")
                 out.flush()
                 eps.append(e)
