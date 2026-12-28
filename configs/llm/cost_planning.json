@@ -2,32 +2,68 @@
  "unspent_usd": 600,
  "choices": [
   [
+   "moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4",
+   "z-ai/glm-5.4-20261202 @ ornn/fp8"
+  ],
+  [
+   "moonshotai/kimi-k3.1-pro-20261023 @ morph/fp8",
+   "z-ai/glm-5.4-20261202 @ ornn/fp8"
+  ],
+  [
+   "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4",
+   "z-ai/glm-5.4-20261202 @ baseten/fp8"
+  ],
+  [
+   "z-ai/glm-5.4-20261202 @ ornn/fp8",
+   "moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4"
+  ],
+  [
+   "z-ai/glm-5.4-20261202 @ baseten/fp8",
+   "moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4"
+  ],
+  [
+   "z-ai/glm-5.4-20261202 @ baseten/fp8",
+   "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4"
+  ],
+  [
+   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "z-ai/glm-5.4-20261202 @ ornn/fp8"
+  ],
+  [
    "minimax/minimax-m4-20261203 @ modal/nvfp4",
    "z-ai/glm-5.4-20261202 @ baseten/fp8"
   ],
   [
-   "z-ai/glm-5.4-20261202 @ baseten/fp8",
+   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4"
+  ],
+  [
+   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4"
+  ],
+  [
+   "moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4",
    "minimax/minimax-m4-20261203 @ modal/nvfp4"
   ],
   [
-   "minimax/minimax-m4-20261203 @ modal/nvfp4",
-   "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4"
+   "moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4",
+   "z-ai/glm-5.4-20261202 @ ornn/fp8",
+   "minimax/minimax-m4-20261203 @ modal/nvfp4"
   ],
   [
-   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4",
    "x-ai/grok-4.7-20260916 @ xai/zdr"
   ],
   [
-   "minimax/minimax-m4-20261203 @ modal/nvfp4",
-   "z-ai/glm-5.4-20261202 @ baseten/fp8",
-   "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4"
-  ],
-  [
-   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4",
    "google/gemini-helium-20261218 @ google-vertex/global"
   ],
   [
-   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4",
+   "google/gemini-4-carbon-20261110 @ google-vertex/global"
+  ],
+  [
+   "z-ai/glm-5.4-20261202 @ baseten/fp8",
    "google/gemini-4-carbon-20261110 @ google-vertex/global"
   ],
   [
@@ -36,21 +72,33 @@
   ]
  ],
  "prices": {
-  "minimax/minimax-m4-20261203 @ modal/nvfp4": {
-   "prompt": "0.0000008",
-   "completion": "0.0000031"
+  "z-ai/glm-5.4-20261202 @ baseten/fp8": {
+   "prompt": "0.0000014",
+   "completion": "0.0000044"
+  },
+  "z-ai/glm-5.4-20261202 @ ornn/fp8": {
+   "prompt": "0.000001",
+   "completion": "0.0000035"
   },
   "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4": {
    "prompt": "0.000002",
    "completion": "0.00001"
   },
+  "moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4": {
+   "prompt": "0.00000066",
+   "completion": "0.00000401"
+  },
+  "moonshotai/kimi-k3.1-pro-20261023 @ morph/fp8": {
+   "prompt": "0.000000846",
+   "completion": "0.000005157"
+  },
+  "minimax/minimax-m4-20261203 @ modal/nvfp4": {
+   "prompt": "0.0000008",
+   "completion": "0.0000031"
+  },
   "x-ai/grok-4.7-20260916 @ xai/zdr": {
    "prompt": "0.000002",
    "completion": "0.000006"
-  },
-  "z-ai/glm-5.4-20261202 @ baseten/fp8": {
-   "prompt": "0.0000014",
-   "completion": "0.0000044"
   },
   "google/gemini-helium-20261218 @ google-vertex/global": {
    "prompt": "0.0000015",
