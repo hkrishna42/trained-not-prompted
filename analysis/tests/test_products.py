@@ -931,10 +931,10 @@ def test_with_a_source_of_too_few_items_no_arms_ns_by_regime_is_open(tmp_path, m
     assert {r["group"] for r in res.closed["seed_values"] if r["analysis"] == "S8"} == {*SOURCES} and not any(r["analysis"] == "S8" for r in res.tables["seed_values"])
 
 
-@pytest.mark.parametrize("less, constrained, on_data", [(60, (8, 8, 7), 0.266667), (250, (7, 7, 7), 0.247619)], ids=["on the edge items", "over the store"])
+@pytest.mark.parametrize("less, constrained, on_data", [(60, (8, 8, 7), 0.266667), (200, (7, 7, 7), 0.247619)], ids=["on the edge items", "over the store"])
 def test_each_arm_by_regime_rests_on_the_pairs_with_a_gap_in_that_regime(shop, less, constrained, on_data):
-    """On pair u = 1 `oracle` earns so much less on SKU 5 under the constrained regime that the edge items, or the store, have no gap there; under the free one
-    they keep theirs."""
+    """On pair u = 1 `oracle` earns so much less on SKU 5 under the constrained regime that the edge items, or the store, have no gap there, the store's
+    being exactly 0; under the free one they keep theirs."""
     shop.add["oracle", 1, 5, "constrained"] = -less
     shop.play(s8=True)
     rows = {(r["arm"], r["group"]): r for r in added(shop, ("H2",), both=True).closed["regimes_by_source"]}
@@ -1166,6 +1166,12 @@ def test_a_pair_that_one_arm_alone_lacks_is_listed_with_the_arms_name(shop):
     for score, mean, ends in ((LOST, 0.3133, (0.266143, 0.328037)), (LEFT, 0.338327, (0.285308, 0.354895))):
         r = row(res.closed["rescored_arms"], score=score, regime="free", arm="pto")
         assert (r["mean_NS"], r["mean_NS_95"]) == (about(mean), about(*ends)), "the resamples draw the lost pair too"
+
+
+def test_under_the_fallback_only_a_pair_without_an_episode_is_listed(shop):
+    """There is no NS' to leave a pair out of."""
+    shop.play(**broken("pto"))
+    assert left_out_of_regimes(added(shop, fallback=YES, fallback_words=WORDS)) == [(score, "free", f"{W1}/3", "no episode of pto") for score in (LOST, LEFT)]
 
 
 OF_SEVEN = {(LOST, "C2.1"): (0.130781, (0.080275, 0.175837), (0.071101, 0.190191)), (LOST, "C2.2"): (0.170777, (0.135321, 0.204545), (0.126147, 0.2189)),
@@ -1673,7 +1679,7 @@ def test_beside_the_pilots_two_triggers_the_items_on_which_naive_lost_nothing(fo
 
 
 @pytest.mark.parametrize("less", [200, 140])
-def test_the_pairs_left_out_beside_the_triggers_have_their_reasons(shop, less):
+def test_the_pairs_left_out_beside_the_triggers_have_their_reasons(shop, monkeypatch, less):
     """On pair u = 2 the store has no gap: D is 0. On u = 4 only the items without a loss of naive have none: D is 140 - 200 = -60 there, or 140 - 140 = 0."""
     shop.add |= {("oracle", 2, 5): -200, ("oracle", 4, 0): 200, ("bound", 4, 0): 200, ("oracle", 4, 5): -less}
     shop.play(pilot=True)
@@ -1683,6 +1689,9 @@ def test_the_pairs_left_out_beside_the_triggers_have_their_reasons(shop, less):
     assert listed == {"NS_dev(heuristic)": both, "PS_dev": both}
     assert {r["figure"]: (r["mean"], r["mean_95"], r["pairs"], r["pairs_left_out"]) for r in res.closed["without_naives_losses"]} == {
         "NS_dev(heuristic)": (about(0.303922), about(0.303922, 0.303922), 6, 2), "PS_dev": (about(0.134454), about(0.086835, 0.182073), 6, 2)}
+    monkeypatch.setattr(P, "TEN", 1)  # as open as the two figures
+    assert [{k: v for k, v in r.items() if k != "note"} for r in added(shop).tables["without_naives_losses_left_out"]] == res.closed["without_naives_losses_left_out"]
+    assert "without_naives_losses_left_out" not in res.tables
 
 
 def test_beside_the_trigger_stands_the_version_of_the_heuristic_that_was_kept(shop):
