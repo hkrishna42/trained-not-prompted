@@ -1,17 +1,17 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T13:40:20Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 59/129 done. Ledger: 4136 events.
+== LAB BRIEF 2026-12-28T15:10:45Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 61/132 done. Ledger: 4280 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.10 [in_progress] lead: Harden Hari's signatures (T0.8 review r1 residuals)
   T2.9a [in_progress] red-team: A first attack on the simulator, on made-up stores, before its rules and code are frozen
   T2.9b [in_progress] protocol-author: The red team's points on the arm's process, the end of an episode and the shift sentences, as amendment text
-  T2.10a [in_progress] stats-analyst: The realism report's definitions and code, on simulated sales only
-  T3.7d [in_progress] stats-analyst: The code for the secondary and descriptive analyses that read whole episodes, before any arm has a score
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
   T3.5c [in_progress] rl-engineer: The code of the learning arm's pilot: the arm's file, the training command with its checkpoints and curve, and the budget rule, before any world of the study exists
+  T3.3e [in_progress] stats-analyst: The programs of the first pilot: the keep rule, the report on its first runs, the count of cases that were expected to pay, and the check that the shifts bite
+  T4.3b [in_progress] llm-engineer: The cost rule for the language-model arms as code, and a page from which Hari can name the models
 Ready to start (dependencies met):
   T2.4 calibration-analyst Fit and stress the demand model
   T4.3 llm-engineer       Cost pilot on dev worlds
@@ -24,7 +24,6 @@ Last handover (2026-12-28T12:47:11Z by lead):
 Reviews not yet passed:
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
-  task:T3.7d prof-stats: revise (docs/reviews/task-T3.7d__prof-stats__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2

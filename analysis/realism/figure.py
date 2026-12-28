@@ -36,8 +36,10 @@ SOURCES = {"drawn from the data": "drawn", "set at the low edge": "low", "set at
 
 
 def missing(x: dict) -> str | None:
-    """What stands in the place of one side of a row that has no numbers in the open file."""
-    return "not printed" if "not_printed" in x else None if x["verdict"] else "no result"
+    """What stands in the place of one held-out side of a row that has no numbers in the open file."""
+    if "not_printed" in x or x["verdict"] and "limit" not in x:  # closed, or open with its verdict alone
+        return "not printed"
+    return None if x["verdict"] else "no result"
 
 
 def margin(x: dict) -> float:
