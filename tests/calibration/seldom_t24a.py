@@ -13,6 +13,11 @@ one for each department, so this looks at many. Not a test module: pytest does n
 Both tell every number twice, with omega estimated and with omega held at the set's true value. $HARNESS_RUN_DIR/result.json
 gives the errors of ln|beta_i| in s_i ("log") and of beta_i in its own standard error ("plain"), apart for the items whose
 own prices have at least half the weight in their estimate ("own") and for those that rest on their department.
+
+"drawn_skus", for prof-stats' second opinion (event 3349, "where I differ", c): in the repeat, the errors of ln|beta_i| in s_i
+of the SKUs labelled `data` or `weak` alone, which are those whose s_i reaches a world, by label and by omega at its floor or
+above it. This was written before its first run. IT SETS NOTHING: it has no limit and no criterion, and whatever it shows, the
+fit, s_i and the labels stay as they are. The criterion of 87% and 1.7 is another one, on "department", and is judged as before.
 """
 import argparse
 import json
@@ -29,6 +34,7 @@ import numpy as np
 from analysis.calibration import fit, m5, model, recovery, rules, simulate
 
 SET, DRAWN_SETS, FITTED_SETS = "recovery-seldom", 2000, 200
+AT_FLOOR = 1.001 * model.OMEGA_MIN
 GROUPS, KINDS = ("own", "department"), ("estimated", "held")
 
 
@@ -40,12 +46,20 @@ def truth_of(folder) -> recovery.Truth:
 def table(rows) -> dict:
     """The rows' errors pooled. A row is one department: its omega, and by group the pairs that recovery.compared takes."""
     omega = np.array([r["omega"] for r in rows])
-    out = {"departments": len(rows), "omega_at_its_floor": float((omega < 1.001 * model.OMEGA_MIN).mean()), "omega_quantiles": np.quantile(omega, [0.05, 0.25, 0.5, 0.75, 0.95]).tolist()}
+    out = {"departments": len(rows), "omega_at_its_floor": float((omega < AT_FLOOR).mean()), "omega_quantiles": np.quantile(omega, [0.05, 0.25, 0.5, 0.75, 0.95]).tolist()}
     for g in GROUPS:
         pairs = [x for r in rows for x in r[g]]
         plain = [((-math.exp(b), s * math.exp(b)), -math.exp(true)) for (b, s), true in pairs]
         out[g] = {name: recovery.compared(*zip(*x, strict=True)) for name, x in (("log", pairs), ("plain", plain)) if x}
     return out
+
+
+def of_drawn_skus(rows) -> dict:
+    """The errors of ln|beta| in s for the SKUs that a world draws, pooled over the rows of `fitted`."""
+    where = {"any omega": rows, "omega at its floor": [r for r in rows if r["estimated"]["omega"] < AT_FLOOR], "omega above its floor": [r for r in rows if r["estimated"]["omega"] >= AT_FLOOR]}
+    pairs = lambda sources, on: [x for r in on for source in sources for x in r["drawn"][source]]
+    return {name: {k: recovery.compared(*zip(*mine, strict=True)) if (mine := pairs(sources, on)) else {"n": 0} for k, on in where.items()}
+            for name, sources in (("data", ["data"]), ("weak", ["weak"]), ("data and weak", fit.DRAWN))}
 
 
 def of_one_set(sets) -> dict:
@@ -124,6 +138,9 @@ def fitted(folder, spec: model.Spec) -> list[dict]:
             sources[kind] = [rules.source_of(b, x, bands[i])["source"] for i, b, x in zip(s.items, e["beta"], e["s"], strict=True)]
             if kind == "estimated":
                 rests = ["own" if x >= 0.5 else "department" for x in e["own_weight"]]
+                # log_elasticities gives each group's pairs in the items' order, without an estimate of the wrong sign
+                of = [(x, pair) for g in GROUPS for x, pair in zip([x for x, r, b in zip(sources[kind], rests, e["beta"], strict=True) if r == g and b < 0], row[kind][g], strict=True)]
+                row["drawn"] = {source: [pair for x, pair in of if x == source] for source in fit.DRAWN}
         row["labels"] = {g: Counter(f"{a}, with omega held {b}" for a, b, x in zip(sources["estimated"], sources["held"], rests, strict=True) if x == g) for g in GROUPS}
         out.append(row)
     return out
@@ -142,7 +159,8 @@ def repeated(jobs: int) -> dict:
         sets = list(pool.map(one, seeds))
     rows = [r for x in sets for r in x]
     return {"seeds": [seeds[0], seeds[-1]], "fitted_sets": len(sets), **{kind: table([r[kind] for r in rows]) for kind in KINDS},
-            "estimated_where_omega_is_above_its_floor": table([r["estimated"] for r in rows if r["estimated"]["omega"] > 1.001 * model.OMEGA_MIN]),
+            "estimated_where_omega_is_above_its_floor": table([r["estimated"] for r in rows if r["estimated"]["omega"] >= AT_FLOOR]),
+            "drawn_skus": of_drawn_skus(rows),
             "labels": {g: dict(sum((r["labels"][g] for r in rows), Counter()).most_common()) for g in GROUPS}, "one_set": {kind: of_one_set([[r[kind] for r in x] for x in sets]) for kind in KINDS}}
 
 
@@ -153,10 +171,11 @@ def main() -> None:
     a = p.parse_args()
     if not (out := os.environ.get("HARNESS_RUN_DIR")):
         p.error("HARNESS_RUN_DIR is not set: start this with ./h run exec")
+    code, spec = fit.code_version(), simulate.load_set(SET)  # first, since either may be edited meanwhile
     got = expected() if a.what == "expected" else repeated(a.jobs)
     e = got["estimated"]
     result = {"metrics": {"departments": e["departments"], "omega_at_its_floor": e["omega_at_its_floor"], "coverage95_department": e["department"]["log"]["coverage95"], "rms_z_department": e["department"]["log"]["rms_z"]},
-              "data_origin": "simulated", "set": simulate.load_set(SET), "code": fit.code_version(), "what": a.what, **got}
+              "data_origin": "simulated", "set": spec, "code": code, "what": a.what, **got}
     Path(out, "result.json").write_text(json.dumps(result, indent=1, allow_nan=False) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k not in ("set", "code")}, indent=1))
 

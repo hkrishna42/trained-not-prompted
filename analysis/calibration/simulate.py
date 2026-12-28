@@ -216,9 +216,9 @@ def main(argv) -> None:
     if len(argv) != 2:
         sys.exit("usage: python -m analysis.calibration.simulate <set> <folder>")
     name, folder = argv
-    note = generate(name, load_set(name), folder)
+    config, note = sha256(CONFIG), generate(name, load_set(name), folder)
     out = {"metrics": {"item_stores": len(note["truth"]["item_stores"]), "days": note["set"]["days"], "stockouts": len(note["truth"]["stockouts"])},
-           "data_origin": "simulated", "set": name, "seed": note["set"]["seed"], "folder": str(folder), "config_sha256": sha256(CONFIG),
+           "data_origin": "simulated", "set": name, "seed": note["set"]["seed"], "folder": str(folder), "config_sha256": config,
            "files": {**note["files"], NOTE: sha256(Path(folder) / NOTE)}, "bytes": {f.name: f.stat().st_size for f in sorted(Path(folder).iterdir())}}
     print(json.dumps(out, indent=1))
     if run_dir := os.environ.get("HARNESS_RUN_DIR"):

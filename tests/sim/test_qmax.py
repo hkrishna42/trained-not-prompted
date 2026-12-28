@@ -155,7 +155,7 @@ print(json.dumps(out))
 
 def _sealed(family):
     w = K.with_shift(FAST, "s_D", 1.0) if family == "shift" else json.loads(json.dumps(FAST))
-    w.update(family=family, world_id=f"qmax-{family}", base_world_id="qmax-test" if family in ("shift", "variant") else None)
+    w.update(family=family, data_origin=K.FITTED, world_id=f"qmax-{family}", base_world_id="qmax-test" if family in ("shift", "variant") else None)
     if family == "variant":
         w["variants"] = [{"param": "P31", "value": 0.40}]
     return w
