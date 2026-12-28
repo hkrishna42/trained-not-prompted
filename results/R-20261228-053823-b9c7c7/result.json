@@ -1,0 +1,329 @@
+{
+ "metrics": {
+  "departments": 6000,
+  "omega_at_its_floor": 0.0255,
+  "coverage95_department": 0.8109425785482124,
+  "rms_z_department": 2.6708718050328395
+ },
+ "data_origin": "simulated",
+ "set": {
+  "use": "recovery run 4, for what the other three leave out (prof-stats' first review of T2.4a): prices that move so seldom that for many items the department says more about the elasticity than the item's own prices. Items differ more in their elasticities, and the departments' means lie inside the margin band, so that some SKUs should be 'weak'. A hard case on purpose and no guess at M5. All else as in recovery-nb",
+  "seed": 20261231,
+  "start_date": "2011-01-29",
+  "days": 1941,
+  "calendar_days": 1969,
+  "stores": {
+   "CA": 4,
+   "TX": 3,
+   "WI": 3
+  },
+  "items": {
+   "FOODS_1": 20,
+   "FOODS_2": 18,
+   "FOODS_3": 16,
+   "OTHER_1": 2
+  },
+  "late_items": 2,
+  "price_rows": null,
+  "spec": {
+   "zero_inflated": false,
+   "harmonics": 1,
+   "events": "event_type",
+   "leads": 3
+  },
+  "elasticity_mean": {
+   "FOODS_1": -3.0,
+   "FOODS_2": -2.5,
+   "FOODS_3": -3.5,
+   "OTHER_1": -2.0
+  },
+  "elasticity_sd": 1.5,
+  "level_mean": 0.6,
+  "level_item_sd": 0.8,
+  "level_store_sd": 0.3,
+  "trend_sd": 0.08,
+  "log_k_mean": 0.7,
+  "log_k_sd": 0.5,
+  "zero_share": null,
+  "weekday": [
+   -0.15,
+   -0.2,
+   -0.15,
+   -0.05,
+   0.1,
+   0.25,
+   0.2
+  ],
+  "weekday_scale": {
+   "FOODS_1": 1.0,
+   "FOODS_2": 0.5,
+   "FOODS_3": 1.5,
+   "OTHER_1": 1.0
+  },
+  "snap": {
+   "FOODS_1": 0.1,
+   "FOODS_2": 0.2,
+   "FOODS_3": 0.05,
+   "OTHER_1": 0.0
+  },
+  "season": {
+   "FOODS_1": [
+    0.15,
+    -0.05
+   ],
+   "FOODS_2": [
+    -0.1,
+    0.1
+   ],
+   "FOODS_3": [
+    0.05,
+    0.2
+   ],
+   "OTHER_1": [
+    0.0,
+    0.0
+   ]
+  },
+  "event_names": 12,
+  "event_types": 4,
+  "event_effect": [
+   0.2,
+   0.5
+  ],
+  "list_price": [
+   1.0,
+   10.0
+  ],
+  "promotion_rate": [
+   0.0,
+   0.003
+  ],
+  "promotion_depth": [
+   0.9,
+   0.8
+  ],
+  "promotion_weeks": [
+   1,
+   2
+  ],
+  "stockout_share": 0.0,
+  "stockout_runs": 0,
+  "stockout_length": 0.0
+ },
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "b0d7b9c57ecf17aeac9b40ed7ac39731bf4a39f7814b9321849d4637b059e7c0",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "bb93fff055c2a28c380ab4d47874a22974d5c6a892561f6680a66572071a657f",
+   "src/storegym/params.py": "35b487cf689d4d183f5d5c1d88784c15e5c066633a3cbd27abd1ac7bcf4568e0",
+   "src/storegym/world.py": "e4023456fd71af25c7605893587c94398025ba2739e6ad18ee7bfa50ebe4f15d",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "e19fe297b3d030e8e78b6da9274f9a8c08550348",
+  "uncommitted_changes": false
+ },
+ "what": "expected",
+ "items": 50,
+ "items_whose_price_never_moves": 12,
+ "items_that_rest_on_their_department_at_the_true_omega": 21,
+ "drawn_sets": 2000,
+ "estimated": {
+  "departments": 6000,
+  "omega_at_its_floor": 0.0255,
+  "omega_quantiles": [
+   0.4532074440054395,
+   1.0512433970765405,
+   1.3840606947419198,
+   1.706261116513441,
+   2.1797287166132997
+  ],
+  "own": {
+   "log": {
+    "n": 45651,
+    "mean_error": 0.06228505479354107,
+    "median_abs_error": 0.18922204093042994,
+    "max_abs_error": 7.901121111472062,
+    "coverage95": 0.9163435631201945,
+    "rms_z": 1.2668279060909977,
+    "max_abs_z": 14.808184837538752
+   },
+   "plain": {
+    "n": 45651,
+    "mean_error": -0.011173318556183087,
+    "median_abs_error": 0.5508675754729313,
+    "max_abs_error": 4.807669690978424,
+    "coverage95": 0.9468357757770914,
+    "rms_z": 1.0127735876831523,
+    "max_abs_z": 4.200518699528754
+   }
+  },
+  "department": {
+   "log": {
+    "n": 53534,
+    "mean_error": 0.16197099621669125,
+    "median_abs_error": 0.3075738678293673,
+    "max_abs_error": 5.050195404277355,
+    "coverage95": 0.8109425785482124,
+    "rms_z": 2.6708718050328395,
+    "max_abs_z": 56.449304165683806
+   },
+   "plain": {
+    "n": 53534,
+    "mean_error": 0.014931963449754034,
+    "median_abs_error": 0.8855657459003577,
+    "max_abs_error": 6.287617383558998,
+    "coverage95": 0.8460604475660328,
+    "rms_z": 1.6993665492101693,
+    "max_abs_z": 19.555169253266296
+   }
+  }
+ },
+ "held": {
+  "departments": 6000,
+  "omega_at_its_floor": 0.0,
+  "omega_quantiles": [
+   1.5,
+   1.5,
+   1.5,
+   1.5,
+   1.5
+  ],
+  "own": {
+   "log": {
+    "n": 57574,
+    "mean_error": 0.07297905732811756,
+    "median_abs_error": 0.18997930895151982,
+    "max_abs_error": 6.933924379175884,
+    "coverage95": 0.9200507173376872,
+    "rms_z": 1.2619890116528,
+    "max_abs_z": 14.749265952639595
+   },
+   "plain": {
+    "n": 57574,
+    "mean_error": 0.0033307823978844476,
+    "median_abs_error": 0.5504763075296353,
+    "max_abs_error": 3.7334202982091274,
+    "coverage95": 0.95107166429291,
+    "rms_z": 0.9972153235721791,
+    "max_abs_z": 4.035399720358363
+   }
+  },
+  "department": {
+   "log": {
+    "n": 41940,
+    "mean_error": 0.17501598924811404,
+    "median_abs_error": 0.334734400877642,
+    "max_abs_error": 4.671798664573394,
+    "coverage95": 0.8944682880305198,
+    "rms_z": 1.5631004214908604,
+    "max_abs_z": 12.51921245350653
+   },
+   "plain": {
+    "n": 41940,
+    "mean_error": 0.009433914998245443,
+    "median_abs_error": 0.9529675565759057,
+    "max_abs_error": 6.301076091488777,
+    "coverage95": 0.9575822603719599,
+    "rms_z": 0.9754232715540834,
+    "max_abs_z": 3.919157084622967
+   }
+  }
+ },
+ "one_set": {
+  "estimated": {
+   "own": {
+    "n": [
+     9.0,
+     23.0,
+     33.0
+    ],
+    "coverage95": [
+     0.7776881720430108,
+     0.9230769230769231,
+     1.0
+    ],
+    "rms_z": [
+     0.7193303989937117,
+     1.1308285880407671,
+     2.1928413725780995
+    ],
+    "median_abs_error": [
+     0.10384668623473176,
+     0.188536050790238,
+     0.32036345969240765
+    ]
+   },
+   "department": {
+    "n": [
+     16.0,
+     26.0,
+     41.0
+    ],
+    "coverage95": [
+     0.5554824561403509,
+     0.8461538461538461,
+     1.0
+    ],
+    "rms_z": [
+     0.7598807142817025,
+     1.7732405263510593,
+     5.7199448280153655
+    ],
+    "median_abs_error": [
+     0.17905922204948932,
+     0.3113292848269983,
+     0.5228901061340329
+    ]
+   }
+  },
+  "held": {
+   "own": {
+    "n": [
+     28.0,
+     29.0,
+     29.0
+    ],
+    "coverage95": [
+     0.8214285714285714,
+     0.9310344827586207,
+     1.0
+    ],
+    "rms_z": [
+     0.7611807829750539,
+     1.151038961354227,
+     2.037222541128849
+    ],
+    "median_abs_error": [
+     0.11536460206986354,
+     0.18968577891579858,
+     0.29981403422840747
+    ]
+   },
+   "department": {
+    "n": [
+     20.0,
+     21.0,
+     21.0
+    ],
+    "coverage95": [
+     0.7491071428571429,
+     0.9047619047619048,
+     1.0
+    ],
+    "rms_z": [
+     0.7002047161414549,
+     1.3834817661801502,
+     2.664096260422953
+    ],
+    "median_abs_error": [
+     0.18160561684357351,
+     0.3344861497738061,
+     0.5627105647349828
+    ]
+   }
+  }
+ }
+}

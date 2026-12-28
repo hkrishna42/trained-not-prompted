@@ -1,0 +1,32 @@
+{
+ "metrics": {
+  "modules_imported": {
+   "stdlib": 678,
+   "numpy": 184,
+   "scipy": 623,
+   "torch": 2331,
+   "gymnasium": 72,
+   "stable_baselines3": 63
+  },
+  "modules_that_would_not_import": {
+   "stdlib": 18,
+   "numpy": 2,
+   "scipy": 1,
+   "torch": 119,
+   "gymnasium": 15,
+   "stable_baselines3": 1
+  },
+  "names_a_listed_module_has_elsewhere_by_reading": 13,
+  "names_a_listed_module_or_function_has_elsewhere_by_importing": 16,
+  "routes_tried": 65,
+  "routes_that_work": 63,
+  "of_those_passed_by_the_old_check": 63,
+  "of_those_refused_by_the_new_list": 59,
+  "branches_read": 5,
+  "branches_with_a_refused_arm_file": 0,
+  "arms_in_the_runner_that_pass_the_old_check": 2,
+  "of_those_refused_with_the_new_list": 2
+ },
+ "python": "3.12.13",
+ "note": "scratch: the search behind the names of env_spec 14.5's static check (D-0345, point 1). No result."
+}
