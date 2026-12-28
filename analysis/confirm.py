@@ -959,7 +959,7 @@ class Curve:
             first, *more = category_sentences(m.level, m.x, self.family, self.direction, m.nominal.lead == "ahead", m.last, m.supported, boot=boot,
                                               voice=None, c21=self.nominal.figures() if self.nominal.main.n else "no pair left", outermost=not abstract)
             another = [] if abstract or m.category0 == m.category else [WORDS["other category"].format(name=f"{m.category0} ({CATEGORIES[m.category0]})")]
-            out += [first, *another, *more]
+            out += [first, *filter(None, [boot and warning(self.data.pairs)]), *another, *more]
         out.append(self.change_sentence())
         if not m.able:
             out.append(WORDS["too few"].format(pairs=n_pairs(m.n)))
@@ -1034,6 +1034,19 @@ def bootstrap(data):
     where = np.array([first_zero(points, data.x) for points in settled(mean(d), mean([np.abs(x) for x in d]))])
     lo, hi = quantiles(where)
     return {"lo": lo, "hi": hi, "beyond": float(np.isinf(where).mean())}
+
+
+def warning(pairs, dev=False, many=False):
+    """7.3's warning for a bootstrap interval on few seeds per world, by the seeds planned (T3.7d, D11), and what it leaves open on development worlds. many:
+    the words for several intervals."""
+    per_world = Counter(w for w, _ in pairs)
+    n = min(per_world.values())
+    words = {1: "With one seed per world these intervals carry no evaluation-seed variance.",
+             2: "With two seeds per world these intervals are too narrow (roughly 83% coverage, an analytic approximation)."}.get(n, "" if n > 5 else (
+                 f"With {n} evaluation seeds per world, the within-world variance is understated by a factor of about {1 - 1 / n:.2f}, "
+                 f"so {'these intervals are' if many else 'this interval is'} too narrow."))
+    on_dev = "They also condition on the {} development worlds and say" if many else "It also conditions on the {} development worlds and says"
+    return " ".join(filter(None, (words, dev and f"{on_dev.format(len(per_world))} nothing about other stores.")))
 
 
 def first_zero(points, x):
@@ -1564,20 +1577,26 @@ def not_yet(c, *arms):
     return f"days on which a fallback acted: not yet counted again ({join(waits)})" if waits else ""
 
 
-def reworded(what, config):
+def without_its_number(key):
+    """A claim's key as a refusal names it: how many sentences stand in a place can tell an outcome (T3.7d, D53)."""
+    return re.sub(r"\.\d+\.of\.\d+$", "", key)
+
+
+def reworded(what, config, at=()):
     """4.5: under the fallback, every text with the words that its decision fixes, `fallback_words` {phrase: phrase}. The share rerun's own name comes
-    first (D18). A text that still names the reference planner or its gap is refused."""
+    first (D18). A text that still names the reference planner or its gap is refused, with its place and not the text, which can hold an outcome (T3.7d, D53)."""
     if not config.get("fallback"):
         return what
     if isinstance(what, dict):
-        return {k: reworded(v, config) for k, v in what.items()}
+        return {k: reworded(v, config, (*at, without_its_number(str(k)))) for k, v in what.items()}
     if isinstance(what, list):
-        return [reworded(v, config) for v in what]
+        places = [f"{v['place']} ({v['where']})" if isinstance(v, dict) and {"place", "where"} <= v.keys() else str(i) for i, v in enumerate(what, 1)]
+        return [reworded(v, config, (*at, place)) for v, place in zip(what, places, strict=True)]
     if isinstance(what, str):
         for old, new in {"share of the reference planner's": "share of the hindsight bound's", **config.get("fallback_words", {})}.items():
             what = what.replace(old, new)
         if left := [x for x in ("reference planner", "reference gap", "naive-to-oracle") if x in what]:
-            raise R.Refused(f"under the fallback a text still says {left[0]!r}, and `fallback_words` has nothing for it (4.5): {what}")
+            raise R.Refused(f"under the fallback a text still says {left[0]!r}, and `fallback_words` has nothing for it (4.5). It stands in {', '.join(at)}")
     return what
 
 
@@ -1993,7 +2012,7 @@ def write(res, c, inputs, out, constructed=False, more=()):
         files |= {name: now | ({"first_closing_note": early} if early else {})} if now or early else {}
 
     tables, files, out = reworded(tables, config), reworded(files, config), Path(out)
-    printed = [(f"the claim {key}", text) for key, text in files["claims"].items()]  # a sentence that waits too, so that no word is changed after its outcome was read
+    printed = [(f"the claim {without_its_number(key)}", text) for key, text in files["claims"].items()]  # a sentence that waits too: no word changes once it was read
     for what, text in printed + [(f"a sentence under {x['place']} ({x['where']})", x["text"]) for x in files["sentences"] if x.get("not_yet")]:
         if odd := NOT_AS_TYPED.search(text):
             raise R.Refused(f"{what} holds {odd[0]!r}, which TeX would not print as it stands (13.2, event 3798)")

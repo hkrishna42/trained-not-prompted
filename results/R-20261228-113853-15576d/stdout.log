@@ -1,0 +1,103 @@
+== scripts.worlds
+usage: python -m scripts.worlds [-h] [--params FILE] [--test-params FILE]
+                                [--operating FILE] [--calendar FILE]
+                                [--secret FILE] [--secret-sha256 HASH]
+                                [--simulated]
+                                (--out DIR | --against DIR | --check DIR)
+
+Write the study's worlds, compare a second set with them, or check their
+folder.
+
+options:
+  -h, --help            show this help message and exit
+  --params FILE
+  --test-params FILE
+  --operating FILE
+  --calendar FILE
+  --secret FILE
+  --secret-sha256 HASH  the hash of the --secret file, from the decision that
+                        records its draw
+  --simulated           the inputs are simulated, which is refused without
+                        this flag
+  --out DIR             write the set into this folder, new or empty
+  --against DIR         make the set once more in a temporary folder and
+                        compare it with this one
+  --check DIR           check the names, IDs and hashes of this folder, and
+                        nothing else
+exit 0
+== analysis.calibration.fit
+usage: python -m analysis.calibration.fit [-h] [--simulated] [--params PARAMS]
+                                          [--jobs {1,2,3,4}]
+                                          folder
+
+Fit the demand model to the sales files of one folder.
+
+positional arguments:
+  folder            the folder that holds the calendar, sales and price files;
+                    there is no default
+
+options:
+  -h, --help        show this help message and exit
+  --simulated       the folder holds simulated sales, which are refused
+                    without this flag
+  --params PARAMS   the operating parameters' file
+  --jobs {1,2,3,4}  processes
+exit 0
+== analysis.calibration.recovery
+usage: python -m analysis.calibration.recovery [-h] [--jobs {1,2,3,4}] folder
+
+Fit a simulated set and judge the estimates against its true values.
+
+positional arguments:
+  folder            the folder that holds the simulated set
+
+options:
+  -h, --help        show this help message and exit
+  --jobs {1,2,3,4}  processes
+exit 0
+== analysis.calibration.worldcheck
+usage: python -m analysis.calibration.worldcheck [-h] fit worlds [worlds ...]
+
+env_spec 5.2's check before G2.
+
+positional arguments:
+  fit         the run folder of fit.py
+  worlds      the nominal train and dev worlds, as files or as folders of
+              files
+
+options:
+  -h, --help  show this help message and exit
+exit 0
+== analysis.realism.rates
+usage: python -m analysis.realism.rates [-h]
+                                        [--workers {1,2,3,4,5,6,7,8,9,10}]
+                                        [--development SETS]
+
+How often is a right simulator called unlike the data, and a wrong one found?
+
+options:
+  -h, --help            show this help message and exit
+  --workers {1,2,3,4,5,6,7,8,9,10}
+                        processes
+  --development SETS    this many sets of each kind, with the development
+                        seeds; no mark is judged
+exit 0
+== analysis.confirm
+usage: confirm.py [-h] --ledger LEDGER --runs RUNS [--families FAMILIES]
+                  [--blocks BLOCKS]
+                  {checks,tests,sensitivity}
+
+The confirmatory analysis: protocol 7.2 to 7.8 and 8.4 to 8.6, and the
+sentences of 13.2 and 13.4 that they decide.
+
+positional arguments:
+  {checks,tests,sensitivity}
+
+options:
+  -h, --help            show this help message and exit
+  --ledger LEDGER
+  --runs RUNS
+  --families FAMILIES   for tests and sensitivity, such as H2,H1
+  --blocks BLOCKS       such as 1,3: what checks reads, or what tests reads
+                        beside the blocks of its families
+exit 0

@@ -1,0 +1,547 @@
+{
+ "metrics": {
+  "store_days": 49152,
+  "train_episodes": 280,
+  "train_worlds": 3,
+  "curve_episodes": 20
+ },
+ "arm": "ppo",
+ "train_seed": 0,
+ "config": {
+  "arm": "ppo",
+  "store_days": 49152,
+  "train_worlds": [
+   "../../../results/R-20261228-120921-1bfea9/blobs/full-0.json",
+   "../../../results/R-20261228-120921-1bfea9/blobs/full-1.json",
+   "../../../results/R-20261228-120921-1bfea9/blobs/full-2.json"
+  ],
+  "curve_worlds": [
+   "../../../results/R-20261228-120921-1bfea9/blobs/full-8.json"
+  ],
+  "curve_seeds": [
+   1000
+  ],
+  "side_by_side": 3,
+  "arms_file": "../../../results/R-20261228-120921-1bfea9/blobs/arms.json",
+  "timing": true
+ },
+ "files": {
+  "/Users/hari/code/retail-sim/results/R-20261228-120921-1bfea9/blobs/full.json": "8c71975fb9b12fca56b078facaeaa0cee29045b5d68fbcad2379a8878eb7c3e2",
+  "../../../results/R-20261228-120921-1bfea9/blobs/arms.json": "acd9c213f629bbdbc59b6ca0d957133f77ac6d554ddfea0d4909390da0de9a57",
+  "../../../results/R-20261228-120921-1bfea9/blobs/full-0.json": "50b60ba23fcd2d3171b2bb4171a60908fc47800ee0c407914f9103a8961ac778",
+  "../../../results/R-20261228-120921-1bfea9/blobs/full-1.json": "5ecadb8826cc521f027af58fcfcdef9bffe5ce01afd2f1b75fa843cda1c7cdb6",
+  "../../../results/R-20261228-120921-1bfea9/blobs/full-2.json": "8ef1a73d44da0c60449316e392bb3da976c5c39a74891332e2808e2b4185858e",
+  "../../../results/R-20261228-120921-1bfea9/blobs/full-8.json": "22105fd407950ade08aa0b17eeabdaa2281a16ff042a93a52f81ed65ff427126",
+  "experiments/ppo/run.py": "34cbbb98f890616ab3c896b326ef2a693289435d34d83ef2be8eefb28c6f84e8",
+  "experiments/ppo/train.py": "68e7eb687d65f75d12f4af18af201048242ff5fe855f479e3821ae7e02a65518",
+  "experiments/evaluate.py": "4e5be568a8f5050698cea93118659ad52d0959ae776e2ac02ca268d82c29d6f8",
+  "experiments/arms/ppo.py": "72e181287fd8be9d0b7eb0b3aa2dd53644d80c2f76091b01c55707e08191e5d2",
+  "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+  "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+  "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+  "src/storegym/access.py": "bb3978e22404161530990e8c2da404248114c05b6df6a8f690102f87c07af899",
+  "src/storegym/__init__.py": "03a22f24b20bd82c75e32c9d3307dcbaed826a252ce438e9eb7f887498271d8a",
+  "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+  "src/storegym/text.py": "a14f8736ee279818e61599c1c9d28511030f804398b42d0f51f22fc7cdead72d"
+ },
+ "checkpoints": [
+  {
+   "checkpoint": 1,
+   "file": "blobs/checkpoints/01.pt",
+   "sha256": "2c713d532bea67bdb078c952ff3103c3a9b176d37e83be7c052910bad391d09c",
+   "rollout": 2,
+   "store_days": 4096,
+   "never_varied": [
+    "on_hand/capacity[39]",
+    "on_hand/capacity[40]",
+    "on_hand/capacity[41]",
+    "on_hand/capacity[42]",
+    "on_hand/capacity[43]",
+    "on_hand/capacity[44]",
+    "on_hand/capacity[45]",
+    "on_hand/capacity[46]",
+    "on_hand/capacity[47]",
+    "on_hand/capacity[48]",
+    "on_hand/capacity[49]",
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 2,
+   "file": "blobs/checkpoints/02.pt",
+   "sha256": "4a510b131f2427e774f947a542f3703154deb856a8c333ab7aa7402cc5464fdd",
+   "rollout": 3,
+   "store_days": 6144,
+   "never_varied": [
+    "on_hand/capacity[39]",
+    "on_hand/capacity[40]",
+    "on_hand/capacity[41]",
+    "on_hand/capacity[42]",
+    "on_hand/capacity[43]",
+    "on_hand/capacity[44]",
+    "on_hand/capacity[45]",
+    "on_hand/capacity[46]",
+    "on_hand/capacity[47]",
+    "on_hand/capacity[48]",
+    "on_hand/capacity[49]",
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 3,
+   "file": "blobs/checkpoints/03.pt",
+   "sha256": "0e7583b60128f50789558d74c61b0f3c590d792eab51b5ff1b39f91e1da18d04",
+   "rollout": 4,
+   "store_days": 8192,
+   "never_varied": [
+    "on_hand/capacity[41]",
+    "on_hand/capacity[42]",
+    "on_hand/capacity[43]",
+    "on_hand/capacity[44]",
+    "on_hand/capacity[45]",
+    "on_hand/capacity[46]",
+    "on_hand/capacity[47]",
+    "on_hand/capacity[48]",
+    "on_hand/capacity[49]",
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 4,
+   "file": "blobs/checkpoints/04.pt",
+   "sha256": "4888cfd8aaee67596c217d8ac45bdc0b868047a1ac6ce44be3eeb57c17df9648",
+   "rollout": 5,
+   "store_days": 10240,
+   "never_varied": [
+    "on_hand/capacity[42]",
+    "on_hand/capacity[43]",
+    "on_hand/capacity[44]",
+    "on_hand/capacity[45]",
+    "on_hand/capacity[46]",
+    "on_hand/capacity[47]",
+    "on_hand/capacity[48]",
+    "on_hand/capacity[49]",
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 5,
+   "file": "blobs/checkpoints/05.pt",
+   "sha256": "d0c0979dce179e37edc27fa886806c5cf4911bbcbce0dfb3eeb492309bdfa94a",
+   "rollout": 6,
+   "store_days": 12288,
+   "never_varied": [
+    "on_hand/capacity[42]",
+    "on_hand/capacity[43]",
+    "on_hand/capacity[44]",
+    "on_hand/capacity[45]",
+    "on_hand/capacity[46]",
+    "on_hand/capacity[47]",
+    "on_hand/capacity[48]",
+    "on_hand/capacity[49]",
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 6,
+   "file": "blobs/checkpoints/06.pt",
+   "sha256": "1bcc837862240b247cbe015859f78f605bfa0894571018d96826b2c6adfe5619",
+   "rollout": 8,
+   "store_days": 16384,
+   "never_varied": [
+    "on_hand/capacity[42]",
+    "on_hand/capacity[43]",
+    "on_hand/capacity[44]",
+    "on_hand/capacity[45]",
+    "on_hand/capacity[46]",
+    "on_hand/capacity[47]",
+    "on_hand/capacity[48]",
+    "on_hand/capacity[49]",
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 7,
+   "file": "blobs/checkpoints/07.pt",
+   "sha256": "fb2245b67505dbc169c0c457dd456a9e3a0f24a1e703a74dde33e52f2ceca1ef",
+   "rollout": 9,
+   "store_days": 18432,
+   "never_varied": [
+    "on_hand/capacity[45]",
+    "on_hand/capacity[46]",
+    "on_hand/capacity[47]",
+    "on_hand/capacity[48]",
+    "on_hand/capacity[49]",
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 8,
+   "file": "blobs/checkpoints/08.pt",
+   "sha256": "ef1d0dfb737b23ed2f302298720628de6d8f4df2c40a72409251e9b4d3ea5e6e",
+   "rollout": 10,
+   "store_days": 20480,
+   "never_varied": [
+    "on_hand/capacity[45]",
+    "on_hand/capacity[46]",
+    "on_hand/capacity[47]",
+    "on_hand/capacity[48]",
+    "on_hand/capacity[49]",
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 9,
+   "file": "blobs/checkpoints/09.pt",
+   "sha256": "5a47ea53120ed49360d042c976fefc0c7d1993bdae93ddb619d0aa8ea1ad1952",
+   "rollout": 11,
+   "store_days": 22528,
+   "never_varied": [
+    "on_hand/capacity[45]",
+    "on_hand/capacity[46]",
+    "on_hand/capacity[47]",
+    "on_hand/capacity[48]",
+    "on_hand/capacity[49]",
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 10,
+   "file": "blobs/checkpoints/10.pt",
+   "sha256": "7cd272a269074419df9cb7d242552f1c59c6bc55801eb9ae3cf24e71fbab42af",
+   "rollout": 12,
+   "store_days": 24576,
+   "never_varied": [
+    "on_hand/capacity[45]",
+    "on_hand/capacity[46]",
+    "on_hand/capacity[47]",
+    "on_hand/capacity[48]",
+    "on_hand/capacity[49]",
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 11,
+   "file": "blobs/checkpoints/11.pt",
+   "sha256": "ba0205c3804118ae3fe249e6b29ec61453a40f73c051a9145d2520d71802daed",
+   "rollout": 14,
+   "store_days": 28672,
+   "never_varied": [
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 12,
+   "file": "blobs/checkpoints/12.pt",
+   "sha256": "5cd79c4b2106650047b8d4d46553cd6f670e63798be67aa79a0cd85c1b941c88",
+   "rollout": 15,
+   "store_days": 30720,
+   "never_varied": [
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 13,
+   "file": "blobs/checkpoints/13.pt",
+   "sha256": "0fa9a28cd8b3b43e0b6066e96383f014e659f4fde1c4360d0b5f6ad618289357",
+   "rollout": 16,
+   "store_days": 32768,
+   "never_varied": [
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 14,
+   "file": "blobs/checkpoints/14.pt",
+   "sha256": "72832a5667e02350bce25e5b8eec17c857bbdf39bf94b06ef0783d5923faa35d",
+   "rollout": 17,
+   "store_days": 34816,
+   "never_varied": [
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 15,
+   "file": "blobs/checkpoints/15.pt",
+   "sha256": "7f1a26b5c1aaf5ce2f23baa34d41a0999584a1491c6a594c7fabb7dfa0900938",
+   "rollout": 18,
+   "store_days": 36864,
+   "never_varied": [
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 16,
+   "file": "blobs/checkpoints/16.pt",
+   "sha256": "0ac974758fb385b451f55a2384dd761627db5866cc94408ba2d40af786cc6479",
+   "rollout": 20,
+   "store_days": 40960,
+   "never_varied": [
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 17,
+   "file": "blobs/checkpoints/17.pt",
+   "sha256": "213ddc8be4ab7676d01c69d7c7aa207e985a89139f7e9f62d3097bf7f5c0e414",
+   "rollout": 21,
+   "store_days": 43008,
+   "never_varied": [
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 18,
+   "file": "blobs/checkpoints/18.pt",
+   "sha256": "1a1f0e0ab637497bfe03ae0524a71af9ca01408d6f0c78b76a4447e9f6d6fcb5",
+   "rollout": 22,
+   "store_days": 45056,
+   "never_varied": [
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 19,
+   "file": "blobs/checkpoints/19.pt",
+   "sha256": "a3564494207265bba67c850220069cb78b9b181a0bc6533af8580b40fe8dad2f",
+   "rollout": 23,
+   "store_days": 47104,
+   "never_varied": [
+    "on_hand/capacity[50]",
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  },
+  {
+   "checkpoint": 20,
+   "file": "blobs/checkpoints/20.pt",
+   "sha256": "b62f5612a693122c79197ec839bcdee4eff6d87a3c535bb3cd47f0768841f167",
+   "rollout": 24,
+   "store_days": 49152,
+   "never_varied": [
+    "on_hand/capacity[51]",
+    "on_hand/capacity[52]",
+    "on_hand/capacity[53]",
+    "on_hand/capacity[54]",
+    "on_hand/capacity[55]",
+    "on_hand/capacity[56]",
+    "on_hand/capacity[57]",
+    "on_hand/capacity[58]",
+    "on_hand/capacity[59]",
+    "on_hand/capacity[60]"
+   ]
+  }
+ ],
+ "train_worlds": {
+  "full-0": {
+   "episodes": 82,
+   "store_days": 14448
+  },
+  "full-1": {
+   "episodes": 103,
+   "store_days": 17916
+  },
+  "full-2": {
+   "episodes": 95,
+   "store_days": 16788
+  }
+ },
+ "seconds": {
+  "training": 233.56198987504467,
+  "curve": 118.23800141690299
+ },
+ "versions": {
+  "python": "3.12.13",
+  "torch": "2.16.0",
+  "numpy": "2.5.5"
+ },
+ "note": "counts only; any score is computed from episodes.jsonl by analysis code (protocol 4.2)"
+}

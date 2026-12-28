@@ -9,9 +9,13 @@ The folder is an argument and has no default. The output goes to $HARNESS_RUN_DI
   Hari's answer to Q-020), nor any number of a test store: only the test stores' names and windows, and that their fit
   passed (V6 of docs/review_responses/T2.6c-words.md). A table with a number of "items" is about that many chosen items.
   With fewer than five it gives their number and no value, and the tables beside it nothing from which that value would
-  follow (D-0329; `published`).
+  follow (D-0329; `published`). Days of one kind are a table about the items that have such a day, with their share to
+  three decimals and never their number (D-0409). "by_kind" says how many items stand behind a share, and how many behind
+  its rest. The one number of days is that of the scored holdout; "items_with_an_unscored_holdout_day" is how many items
+  lack some of it.
 - blobs/, which git ignores and the harness hashes:
-  - result_with_small_groups.json: the same record with every group's values, and without the time and memory used.
+  - result_with_small_groups.json: the same record with every group's values and all numbers of days, and without the
+    time and memory used.
   - skus.json: the report by SKU, in position order.
   - estimates.json: every estimate as [value, standard error], for the fits on the train-and-dev stores; and at the
     middle of every window each item-store's level, its log of expected demand and the standard error of the latter.
@@ -295,7 +299,7 @@ def refit(panel: Panel, cal: m5.Calendar, windows, spec: model.Spec, last: int, 
     columns = s.data.columns
     effects = f.theta[f.at["effects"]]
     out = {"items": s.items, "estimates": e, "told": told(s, f), "weak": weak(s, f), "levels": levels,
-           "listed": s.by_item(listed), "suspect": s.by_item(s.suspect), "outside_span": s.by_item(listed & ~s.suspect & ~s.inside), "fitted": n,
+           "listed": s.by_item(listed), "suspect": s.by_item(s.suspect), "outside_span": s.by_item(listed & ~s.suspect & ~s.inside),
            "no_sale": int((s.mu_bar == 0).sum()), "moved": s.by_item(moved), "sd_log_price_ratio": np.where(s.by_item(moved) > 0, spread, 0.0),
            "lift_above_cap": s.by_item(mask & (lift > LIFT_CAP)),
            "trend": f.theta[f.at["trend"]], "k_hat": np.exp(f.theta[f.at["log_k"]]),
@@ -347,7 +351,7 @@ def holdout_sums(panel: Panel, cal: m5.Calendar, dept: str, spec: model.Spec, la
         out["lags"][lag] = np.array([now @ then, now @ now, then @ then])
     low = np.exp(log_k) < K_MIN
     score = lambda lk: model.log_probability(s.data.y, eta, lk, logit_pi)[low][on[low]].sum()
-    return out | {"floored": low.sum(), "floored_items": len(set(s.data.item[low])), "floored_days": on[low].sum(), "at_k_hat": score(log_k), "at_k_min": score(np.full(len(log_k), math.log(K_MIN)))}
+    return out | {"items_with_an_unscored_day": (s.by_item(~s.fitting & ~on) > 0).sum(), "floored": low.sum(), "floored_items": len(set(s.data.item[low])), "floored_days": on[low].sum(), "at_k_hat": score(log_k), "at_k_min": score(np.full(len(log_k), math.log(K_MIN)))}
 
 
 def holdout_checks(parts: list[dict]) -> tuple[dict, dict]:
@@ -367,7 +371,7 @@ def holdout_checks(parts: list[dict]) -> tuple[dict, dict]:
               "pearson_dispersion": total("squares") / n, "mean_pearson_residual": total("residuals") / n,
               "residual_autocorrelation": {str(lag): a / math.sqrt(b * c) for lag, (a, b, c) in lags.items()}}
     days = total("floored_days")
-    return checks, {"items": total("floored_items"), "item_stores": total("floored"), "days": days, "score_at_k_min": total("at_k_min") / days if days else None,
+    return checks, {"items": total("floored_items"), "item_stores": total("floored"), "score_at_k_min": total("at_k_min") / days if days else None,
                     "score_at_k_hat": total("at_k_hat") / days if days else None}
 
 
@@ -431,6 +435,13 @@ def fits_sources(items, classes, bands, fits, sku_report) -> dict:
     return {name: count_sources(classes, s) for name, s in found.items()}
 
 
+def some_days(by_item, of) -> dict:
+    """One kind of days, from how many each item has, and their share of `of` days. Its "items" are those that have such a day
+    (D-0409)."""
+    n = int(np.sum(by_item))
+    return {"items": int(np.count_nonzero(by_item)), "days": n, "share": n / of if of else 0.0}
+
+
 def by_dept(depts, parts, key) -> dict:
     return dict(zip(depts, (p[key] for p in parts), strict=True))
 
@@ -492,17 +503,18 @@ def price_reports(files: m5.Files, panel: Panel, win: dict) -> dict:
     cents = files.prices(panel.items, panel.stores, first - 7 * m5.R_REF, last, "P19_P20")
     h = rules.hundredths(cents, rules.reference_price(cents))[:, :, files.calendar.week[first - 1:last]]
     lasting, other = rules.off_reference(panel.cents, panel.reference)
-    out = {}
+    out, share, having = {}, lambda on, of: some_days(on.sum(axis=(1, 2)), of.sum()), lambda on: {"items": on.any(axis=(1, 2)).sum()}
     for dept in sorted(set(panel.depts)):
         mine = np.array(panel.depts) == dept
-        x, changed, listed = h[mine], lasting[mine], (panel.cents[mine] > 0).sum()
+        x, changed, listed = h[mine], lasting[mine], panel.cents[mine] > 0
         lo, hi = rules.price_bounds(x[x > 0])
         a, b = rules.price_range(lo, hi)
-        train, levels = changed[:, :, first - 1:last], [int(m) for m in GRID_PCT[a:b + 1] if m != GRID_PCT[LIST]]
+        train = changed[:, :, first - 1:last]
+        beyond = {int(m): x >= m if m > GRID_PCT[LIST] else (x > 0) & (x <= m) for m in GRID_PCT[a:b + 1] if m != GRID_PCT[LIST]}
         out[dept] = {"m_lo": lo, "m_hi": hi, "price_range": [a, b], "allowed_multipliers": (GRID_PCT[a:b + 1] / 100).tolist(),
                      "items_at_or_beyond": {"m_lo": ((x > 0) & (x <= lo)).any(axis=(1, 2)).sum(), "m_hi": (x >= hi).any(axis=(1, 2)).sum()},
-                     "share_off_reference": {"lasting": changed.sum() / listed, "other": other[mine].sum() / listed},
-                     "lasting_share_at_level": {str(m / 100): train[x >= m if m > GRID_PCT[LIST] else (x > 0) & (x <= m)].mean() for m in levels}}
+                     "share_off_reference": {"lasting": share(changed, listed), "other": share(other[mine], listed)},
+                     "lasting_share_at_level": {str(m / 100): {**share(on & train, on), **having(on), "by_kind": {"lasting": having(on & train), "other": having(on & ~train)}} for m, on in beyond.items()}}
     return out
 
 
@@ -602,12 +614,11 @@ def level_correlation(panel: Panel, depts, parts) -> dict:
 
 
 def day_counts(items, classes, parts) -> dict:
-    """How the listed days divide: suspect, then set aside for their price, then fitted (5.3 item 6; E5)."""
-    keys = ("listed", "suspect", "outside_span", "fitted")
-    value = {k: joined(items, parts, k) for k in keys}
-    out = {k: sum(value[k]) for k in keys}
-    by_class = {c: {"items": classes.count(c), **{k: sum(v for v, x in zip(value[k], classes, strict=True) if x == c) for k in keys}} for c in CLASSES}
-    return {**out, "suspect_share": out["suspect"] / out["listed"], "by_class": {c: {**v, "suspect_share": v["suspect"] / v["listed"] if v["listed"] else None} for c, v in by_class.items()},
+    """The listed days that the fit leaves out, over all items and by shelf-life class: suspect, or else set aside for their
+    price (5.3 items 1, 2 and 6; E5)."""
+    listed, *kinds = (np.array(joined(items, parts, k)) for k in ("listed", "suspect", "outside_span"))
+    shares = lambda mine: {k: some_days(v[mine], listed[mine].sum()) for k, v in zip(("suspect", "outside_span"), kinds, strict=True)}
+    return {**shares(slice(None)), "by_class": {c: {"items": classes.count(c), **shares(np.array(classes) == c)} for c in CLASSES},
             "item_stores_with_no_sale": sum(p["no_sale"] for p in parts)}
 
 
@@ -649,17 +660,24 @@ def published(x):
     totals that are printed, there or elsewhere, so if one of its groups is too small it gives no group's; nor, if a group
     inside one of them is, that of any other. Beside a table "by_source" it is the sum that is left out, with all that would
     give it, since 5.2's fixed sentence needs the number of the `data` SKUs (event 3188). In a list of
-    departments only the numbers of items inside them add up, as those of the drawn SKUs do, so beside a small one the others
-    leave these out."""
+    departments only the numbers of items inside them add up, as those of the drawn SKUs do and of the SKUs whose price
+    moved, so beside a small one the others leave these out.
+    D-0409: a table of days (some_days) keeps its share, without the number of days and without the digits that would give it
+    and what it is a share of. From two such numbers others follow, such as the days before a few items were first listed.
+    A share tells of its rest too. So a table with a "by_kind" gives nothing if the items of one kind are too few."""
     small = lambda table: isinstance(table, dict) and table.get("items") in range(1, FEW)
     if isinstance(x, list):
-        unnumbered = lambda v: {k: w for k, w in v.items() if k != "items"} if isinstance(v, dict) else v
+        unnumbered = lambda v: {k: unnumbered(w) for k, w in v.items() if k != "items"} if isinstance(v, dict) else v
         return [{k: unnumbered(v) for k, v in published(group).items()} for group in x] if any(map(small, x)) else [published(v) for v in x]
     if not isinstance(x, dict):
         return x
     if small(x):
         return {**{k: x[k] for k in ("dept", "items") if k in x}, "says": TOO_FEW}
     closed = lambda table: {"items": table["items"], "says": TOO_FEW}
+    if any(map(small, x.get("by_kind", {}).values())):
+        return {"items": x["items"], "by_kind": {name: closed(v) for name, v in x["by_kind"].items()}}
+    if x.keys() >= {"days", "share"}:
+        return {**{k: v for k, v in x.items() if k != "days"}, "share": round(x["share"], 3)}
     for by in ("by_class", "by_dept", "by_rests_on"):
         groups = x.get(by, {})
         inside = {k for v in groups.values() for k, w in v.items() if small(w)}
@@ -683,9 +701,9 @@ def write_records(out, record: dict, **beside) -> None:
 
 
 def lifts_above_the_cap(sku_report) -> dict:
-    """E5: by source, the SKUs, those with fitted days whose fitted lift is above 8, and those days."""
+    """E5: by source, the SKUs, and those with fitted days whose fitted lift is above 8. The days are in skus.json (D-0409)."""
     days = {source: [x["days_with_a_lift_above_8"] for x in sku_report if x["source"] == source] for source in SOURCES}
-    return {source: {"items": len(each), "skus_with_such_days": sum(v > 0 for v in each), "days": sum(each)} for source, each in days.items()}
+    return {source: {"items": len(each), "skus_with_such_days": sum(v > 0 for v in each)} for source, each in days.items()}
 
 
 def deep_report(sku_report) -> dict:
@@ -700,10 +718,12 @@ def deep_report(sku_report) -> dict:
 
 
 def summary(values, items: int | None = None) -> dict:
-    """A group's distribution. `items` is how many items stand behind the values, if not one each."""
+    """A group's distribution. `items` is how many items stand behind the values, if not one each. Of five values it gives the
+    median only: five quantiles would give them all (event 3917). A mean would give the sum, a few items' own if the others
+    have nothing to add."""
     v = np.asarray(values, dtype=float)
-    quantiles = dict(zip(("p10", "p25", "median", "p75", "p90"), np.quantile(v, [0.1, 0.25, 0.5, 0.75, 0.9]), strict=True)) if len(v) else {}
-    return {"items": len(v) if items is None else items, **({"mean": v.mean()} if len(v) else {}), **quantiles}
+    q = {"p10": 0.1, "p25": 0.25, "median": 0.5, "p75": 0.75, "p90": 0.9} if len(v) > FEW else {"median": 0.5}
+    return {"items": len(v) if items is None else items, **(dict(zip(q, np.quantile(v, [*q.values()]), strict=True)) if len(v) else {})}
 
 
 def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
@@ -730,7 +750,8 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
         rows = compare(go, ours, cal, depts, win["last_fit_day"], classes, bands)
         chosen = select(rows)
         spec = model.Spec(**chosen["spec"])
-        checks, holdout_floor = holdout_checks(list(go(partial(holdout_sums, ours, cal, spec=spec, last_fit_day=win["last_fit_day"]), depts)))
+        sums = list(go(partial(holdout_sums, ours, cal, spec=spec, last_fit_day=win["last_fit_day"]), depts))
+        checks, holdout_floor = holdout_checks(sums)
         seconds["candidates"] = time.perf_counter() - started - seconds["reading"]
         got = go(partial(refit, ours, cal, windows, spec, last_dev), [k for k in KINDS for _ in depts], depts * len(KINDS))
         fits = {kind: [next(got) for _ in depts] for kind in KINDS}
@@ -766,7 +787,7 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
         "candidates": [{k: v for k, v in r.items() if k not in ("source_counts", "weak")} for r in rows],
         "selected": {k: chosen[k] for k in ("spec", "score", "parameters")}, "holdout_checks": checks,
         "fits": {kind: by_dept(depts, fits[kind], "told") for kind in KINDS}, "test_stores_fit": "passed",  # or the run had stopped
-        "days": day_counts(c.items, classes, fits["primary"]),
+        "days": {**day_counts(c.items, classes, fits["primary"]), "items_with_an_unscored_holdout_day": sum(p["items_with_an_unscored_day"] for p in sums)},
         "source_counts": {"candidates": [r["source_counts"] for r in rows], **counts}, "not_data_share": not_data_share(counts["primary"], sku_report),
         **drawn_report(depts, fits["primary"], sku_report, ends_apart),
         "items_with_no_own_estimate": sum(x["beta_own_item"] is None for x in sku_report), "loadings_floored_at_0": sum(p["loadings_floored"] for p in fits["primary"]),
@@ -774,7 +795,8 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
         "departments": [{"dept": d, "items": len(p["items"]), "beta_d": p["beta_d"], "s_d": p["s_d"], "omega": p["omega"],
                          "reference_effect": {kind: {"rho": f["estimates"]["reference"][0], "se": f["estimates"]["reference"][1], "beta_d": f.get("beta_d")}
                                               for kind in KINDS for f in [fits[kind][k]]}, **{key: v for key, v in prices[d].items() if key != "price_range"},
-                         "price_variation": {"fitted_days_off_reference": summary(p["moved"]), "sd_log_price_ratio": summary(p["sd_log_price_ratio"])}}
+                         # of the items whose price left its reference: beside the others' zeros the quantiles would give a few items' own
+                         "price_variation": {name: summary(p[key][p["moved"] > 0]) for name, key in (("fitted_days_off_reference", "moved"), ("sd_log_price_ratio", "sd_log_price_ratio"))}}
                         for k, (d, p) in enumerate(zip(depts, fits["primary"], strict=True))],
         "level_correlation": level_correlation(ours, depts, fits["primary"]), "deep_discounts": deep_report(sku_report),
         "lift_above_8": lifts_above_the_cap(sku_report),
