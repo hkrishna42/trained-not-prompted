@@ -1,0 +1,10 @@
+........................................................................ [ 86%]
+...........                                                              [100%]
+============================= slowest 6 durations ==============================
+331.13s setup    experiments/tests/test_ppo_run.py::test_two_runs_with_one_seed_write_the_same_files
+223.74s setup    experiments/tests/test_ppo_run.py::test_every_point_of_the_curve_is_played_by_the_runner_from_the_file_of_its_checkpoint
+24.71s call     experiments/tests/test_ppo_run.py::test_the_arms_file_plays_the_checkpoint_that_it_is_given
+10.33s call     experiments/tests/test_ppo_run.py::test_the_arms_file_holds_no_weights_of_its_own
+7.92s call     experiments/tests/test_ppo_run.py::test_a_run_without_asserts_does_not_start
+2.51s call     experiments/tests/test_ppo_run.py::test_an_official_run_keeps_the_trajectory_of_every_episode
+83 passed in 624.76s (0:10:24)

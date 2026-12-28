@@ -1,0 +1,179 @@
+{
+ "metrics": {
+  "perishable_skus": 30
+ },
+ "data_origin": "simulated",
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "e34f6164fee4523e5ab3db45a8ef9c9c29642f728b39403330080cae62a267f5",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+   "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+   "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "1dbc477d6d93be908a19e14f13d23450c8f719a5",
+  "uncommitted_changes": false,
+  "p42_share": "93e03cb7072811a20ba8586444251d793dd31feafd302914d2d51dc6bbff1e36"
+ },
+ "fit": "/Users/hari/code/retail-sim/results/R-20261228-140235-9368af",
+ "parameters_sha256": "c0755c4d4388cf4bc22ba417d9b4817d70e5fc3ba7bf202ebb47df2d6786693f",
+ "perishable_skus": 30,
+ "limit": 0.2,
+ "P42_is_revisited": false,
+ "cells": [
+  {
+   "shelf_life_by": "sales rate",
+   "smallest_perishable_case": 4,
+   "nominal": true,
+   "cannot_be_stocked_at_a_profit_at_list": 0,
+   "share": 0.0
+  },
+  {
+   "shelf_life_by": "sales rate",
+   "smallest_perishable_case": 1,
+   "nominal": false,
+   "cannot_be_stocked_at_a_profit_at_list": 0,
+   "share": 0.0
+  },
+  {
+   "shelf_life_by": "SKU position",
+   "smallest_perishable_case": 4,
+   "nominal": false,
+   "cannot_be_stocked_at_a_profit_at_list": 0,
+   "share": 0.0
+  },
+  {
+   "shelf_life_by": "SKU position",
+   "smallest_perishable_case": 1,
+   "nominal": false,
+   "cannot_be_stocked_at_a_profit_at_list": 0,
+   "share": 0.0
+  }
+ ],
+ "by_class": {
+  "short": {
+   "items": 15,
+   "case_pack": {
+    "items": 15,
+    "p25": 4.0,
+    "median": 4.0,
+    "p75": 6.0
+   },
+   "days_of_cover": {
+    "items": 15,
+    "p25": 1.5574562989595941,
+    "median": 1.7242354193344531,
+    "p75": 1.9090909090909092
+   }
+  },
+  "medium": {
+   "items": 15,
+   "case_pack": {
+    "items": 15,
+    "p25": 4.0,
+    "median": 4.0,
+    "p75": 7.0
+   },
+   "days_of_cover": {
+    "items": 15,
+    "p25": 1.6062600873651622,
+    "median": 2.1437432801257135,
+    "p75": 2.5224082301812776
+   }
+  },
+  "non_perishable": {
+   "items": 20,
+   "case_pack": {
+    "items": 20,
+    "p25": 12.0,
+    "median": 12.0,
+    "p75": 12.0
+   },
+   "days_of_cover": {
+    "items": 20,
+    "p25": 3.885820132419484,
+    "median": 6.048413428794403,
+    "p75": 7.582108094015591
+   }
+  }
+ },
+ "top_half_to_bottom_half": {
+  "items": 15,
+  "case_pack": 1.7333333333333334,
+  "shelf_life": 0.4444444444444445
+ },
+ "skus_by_class_and_volume_group": {
+  "short": {
+   "1": 2,
+   "2": 6,
+   "3": 5,
+   "4": 1,
+   "5": 1
+  },
+  "medium": {
+   "1": 5,
+   "3": 2,
+   "4": 4,
+   "5": 4
+  },
+  "non_perishable": {
+   "1": 3,
+   "2": 4,
+   "3": 3,
+   "4": 5,
+   "5": 5
+  }
+ },
+ "sources": {
+  "vandonselaar2007ordering": {
+   "what": "dry grocery, Table 3; a week has six sales days",
+   "case_pack": {
+    "median": 12,
+    "mean": 11.86,
+    "sd": 6.06
+   },
+   "weeks_of_cover": {
+    "median": 1.28,
+    "mean": 1.99,
+    "sd": 2.17,
+    "largest": 23
+   },
+   "days_of_cover_at_six_sales_days_a_week": {
+    "median": 7.68
+   }
+  },
+  "broekmeulen2019quantifying": {
+   "what": "fresh items, medians of Table 1; Table 2's ratios are normalised, and what is on file does not say how",
+   "medians": {
+    "convenience": {
+     "case_pack": 4,
+     "shelf_life": 14,
+     "sales_a_day": 0.71
+    },
+    "fresh meat": {
+     "case_pack": 4,
+     "shelf_life": 9,
+     "sales_a_day": 1.04
+    },
+    "fruit and vegetables": {
+     "case_pack": 6,
+     "shelf_life": 7,
+     "sales_a_day": 2.18
+    },
+    "all fresh": {
+     "case_pack": 4,
+     "shelf_life": 8,
+     "sales_a_day": 1.07
+    }
+   },
+   "top_half_to_bottom_half": {
+    "case_pack": 1.47,
+    "shelf_life": 0.6
+   }
+  }
+ }
+}

@@ -1821,6 +1821,50 @@
     "prof-stats"
    ],
    "gate": "G7"
+  },
+  {
+   "id": "T3.14a",
+   "phase": "3",
+   "title": "The code that reads the ten final learning curves: rising, flat, falling, and when the paper may say converged",
+   "owner": "stats-analyst",
+   "deps": [
+    "T3.5c"
+   ],
+   "accept": "Protocol 4.3 lets the paper call PPO \"converged\" only if all ten final seeds are flat; otherwise it says how many were rising, flat and falling. No program and no task had this before. All of it is written on constructed runs, expected values by hand first, then tests, then code, before the first run of train-v1. (1) A program under analysis/ reads the ten official training runs of train-v1 and gives for each of the seeds 100 to 109 the drift of its curve and whether it is rising, flat or falling at delta/2, with a hand case on each limit and one beside it, and the count of the three. (2) Its sentence is one of two, fixed before any curve exists: \"converged\" if all ten are flat, else the three numbers. It carries the label \"on development worlds\" (7.1) and, where 5.4's fallback is in force, the words that the text asks for beside \"converged\". It goes out as a claim with its run, like the sentences of 13.2. (3) It stops and names the reason unless there is exactly one completed official run for each of the ten seeds, all from one set of files and from one configuration but for the seed, and all twenty points of every curve were played on one version of each dev world, scored against the one run each of naive and oracle that the campaign's decision names. A run that did not end ok gives no curve, no checkpoint and no score; it only counts as a start. (4) It prints the number of starts of each seed (7.1). (5) It compares the last checkpoint of each seed, pair by pair, with that seed's episodes in dev-v1 and stops if a profit differs (event 3225, point b). (6) It calls finished(), curve_records(), scale() and shares() of experiments/ppo/pilot.py and flatness() of experiments/ppo/crosscheck.py, or shows on T3.5c's constructed runs that its own give the same. (7) Each rule has a planted fault that a named test notices. No train, dev, test or shift world and no M5 value.",
+   "review": [
+    "prof-rl",
+    "prof-stats"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T2.9d",
+   "phase": "2",
+   "title": "The simulator attack's programs: the end-game probe with its controls, the extreme policies and the search, on constructed stores",
+   "owner": "test-engineer",
+   "deps": [
+    "T2.9a"
+   ],
+   "accept": "Everything that T2.9 runs exists as code in tests/redteam/ and is shown on constructed stores before a train or dev world is written. It runs under ./h run exec, takes the world files and seeds on the command line, and holds no store of its own but in its tests. (1) THE END-GAME PROBE of protocol 4.7: every scripted end-game that 4.7 names (the red team's first set, N1 to N5, the milder stock-up at the shares 0.3 to 1.0), each on every probe policy of the first set, at the true end and at the pretended ends T-112, T-84 and T-56. Each version with an end day plays at the true end exactly as the red team's own, action by action, on the red team's own stores; an edit that has no version of the red team's has a hand case instead. After a pretended end the policy goes on as it is without the edit. (2) WHAT IT REPORTS: d_e, c_e, both upper ends, u, the gain at each end, the number of pairs left after those with D at or below 0, the verdict of the gate as signed at G1, and the largest u with 4.7's three sizes. It prints gains and no profit, no D and no level of a score. The gain before the tail is held to 4.7's two rules. (3) The 30 train pairs for `heuristic` are named by a rule that the page fixes, and the program stops if `heuristic` is asked to play a dev world with an end-game. (4) THE OTHER ATTACKS: the extreme policies and the random search of the first round on the given worlds, with the books counted again from units and every profit held against T3.3's hindsight bound; unbounded or implausible profit, free stock, negative stock and price exploits each have a planted fault in a copy of the simulator that the program finds. (5) The Q_max check of P07 on the given worlds. (6) A page with the expected values by hand, u on a case at each limit and one beside it included, stands before the code; each rule has a planted fault that a named test notices. (7) How long the whole of T2.9 takes on 30 dev pairs, measured on constructed stores of the study's size. No train, dev, test or shift world, no M5 value, no change of src/storegym.",
+   "review": [
+    "red-team",
+    "prof-stats"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T4.3b",
+   "phase": "4",
+   "title": "The cost rule for the language-model arms as code, and a page from which Hari can name the models",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.2d"
+   ],
+   "accept": "Two things that T4.3 and Hari need before the first paid call. (1) THE COST RULE of protocol 9.6 as a program with tests written first. From each model's cost per simulated day and per policy-as-code iteration, and from the API money still unspent, it gives the projected cost of every part of 9.6's list (prompt attempts 0 to 8 and the guard of 9.5, practice and reflection of 9.7, the iterations of 9.8, the test episodes, the transfer set), the total beside 90 percent of what is unspent, and the step of the seven cuts that is reached. Each part counts its episodes, days and calls as 9.5 to 9.8 and section 7 have them, in a table with the place of each number in the text. Hand cases: no cut, each of the seven, the limit itself and one cent beside it. The program reads costs only and no score. It says how many outages of a provider the free tenth can carry (docs/review_responses/T2.9c-supplement.md, U5). (2) A PAGE FOR HARI, docs/ops/model_choice.md: which current flagship models of at least four makers can be had through OpenRouter, with exact ID, whether that ID can change under us, serving providers, price, context, the parameters that our client sends and the model accepts, data retention, and announced retirement; each fact with its source and the day it was read. Beside it the projected cost of each choice from the program, with token counts that our own files already have, marked as a planning estimate and no result. What the order of the models decides (model A is the one of H1 and H3). A proposal of two or three with its reasons, and what speaks against it; it says that the lab's own agents run on a Claude model. No key, no paid call, no sign-in, no M5 price, nothing personal in any request. Hari names the models; T4.3 measures.",
+   "review": [
+    "integrity-auditor"
+   ],
+   "gate": "G4"
   }
  ]
 }

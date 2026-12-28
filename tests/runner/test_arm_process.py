@@ -480,13 +480,32 @@ def as_before(tree, arm, world, seed, handed, episodes, rd, **job):
         assert {k: f[k].tolist() for k in f.files} == before["trajectory"]
 
 
+def learnt(tree, arm):
+    """A checkpoint of training seed 104 for this trained arm, after a moment of training on a small store of WORLD's shapes whose lead times
+    are all 1, as 4.3's fixed inputs want: where the runner finds it (D-0342), and in the tree's root, where the arm of beside.py does."""
+    import torch
+
+    from experiments.ppo import train
+    world = K.make_world(n=4, t=35, family="small", sku={"lead_time": [1] * 4})
+    hp = train.HP | {"n_stores": 2, "n_steps": 10, "n_minibatches": 2, "n_epochs": 2}
+    views = [storegym.ArmView(storegym.StoreEnv(world=world), train=True) for _ in range(2)]
+    [checkpoint] = train.train(views, [world], train.FIXED_G1, 104, rollouts=1, hp=hp, checkpoints=1)
+    file = tree / "checkpoints" / arm / "104.pt"
+    file.parent.mkdir(parents=True)
+    torch.save(checkpoint, file)
+    shutil.copy(file, tree / "checkpoint.pt")
+
+
 @pytest.mark.parametrize("arm", ARMS)
 def test_every_arm_plays_as_it_did_beside_the_simulator(tree, handed, arm):
     """T4.2d (4): with the same arm seed, every field of the record, of the line in by_sku.jsonl and of the trajectory is equal, not
-    nearly equal. Every arm file of the lab is played, so a new one is as soon as it lands."""
-    world = TINY if arm in ("oracle", "oracle-list", "hindsight") else WORLD
-    episodes, rd = played(tree, arm, world, seeds=(3,), kind="official")
-    as_before(tree, arm, world, 3, handed, episodes, rd)
+    nearly equal. Every arm file of the lab is played, so a new one is as soon as it lands. This test first started every arm alike. A
+    trained arm plays only with its training seed and a checkpoint that stores it (D-0267, D-0342), so it gets both (event 3776, m7)."""
+    world, of_104 = TINY if arm in ("oracle", "oracle-list", "hindsight") else WORLD, arm in ("ppo", "ppo-ref")
+    if of_104:
+        learnt(tree, arm)
+    episodes, rd = played(tree, arm, world, seeds=(3,), kind="official", **(OF_104 if of_104 else {}))
+    as_before(tree, arm, world, 3, handed, episodes, rd, **({"train_seed": 104} if of_104 else {}))
 
 
 # ------------------------------------------------------------------ the language-model arms
