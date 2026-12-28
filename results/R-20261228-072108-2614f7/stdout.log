@@ -1,0 +1,39 @@
+the unchanged copy passes all 29 selections
+caught | if (a.arm in TRAINED) != (a.train_seed is not None): -> if a.arm not in TRAINED and a.train_seed is not | test_a_trained_arm_does_not_play_without_its_training_seed[ppo]
+caught | if (a.arm in TRAINED) != (a.train_seed is not None): -> if a.arm in TRAINED and a.train_seed is None: | test_no_other_arm_takes_a_training_seed[basestock]
+caught | if (a.arm in TRAINED) != (a.train_seed is not None): -> if (a.arm in TRAINED) != bool(a.train_seed): | test_no_other_arm_takes_a_training_seed[basestock]
+caught | if checkpoint: Path(tmp, CHECKPOINT).write_bytes(checkpoint) -> | test_the_arm_plays_the_checkpoint_of_the_seed_that_the_run_names
+caught | CHECKPOINT = "checkpoint.pt" -> CHECKPOINT = "7.pt" | test_the_arm_plays_the_checkpoint_of_the_seed_that_the_run_names
+caught | if checkpoint: Path(tmp, CHECKPOINT).write_bytes(checkpoint) own, (cmd, env) = arm_path(arm), -> own, (cmd, env) = arm_path(arm), arm_start(arm, tmp) files = | test_the_arm_plays_the_checkpoint_of_the_seed_that_the_run_names
+caught | return folder / f"{train_seed}.pt" -> return max(folder.glob("*.pt")) | test_the_arm_plays_the_checkpoint_of_the_seed_that_the_run_names
+caught | folder /= f"{shift['factor']}={shift['value']:g}" -> pass | test_ppo_ref_plays_the_checkpoint_of_the_worlds_shift_level
+caught | ={shift['value']:g} -> | test_ppo_ref_plays_the_checkpoint_of_the_worlds_shift_level
+caught | if stored != train_seed: -> if False: | test_a_checkpoint_that_stores_another_seed_stops_the_run_before_its_first_episode[its_only_checkpoint]
+caught | for w, f in files.items() if f.is_file()} -> for w, f in [*files.items()][:1] if f.is_file()} | test_a_checkpoint_that_stores_another_seed_stops_the_run_before_its_first_episode[that_of_the_second_world]
+caught | weights_only=True -> weights_only=False | test_the_seed_is_read_without_running_code_from_the_file
+caught | if not test and (gone := -> if False and (gone := | test_a_filed_run_is_refused_where_the_checkpoint_is_missing[ppo-w0-ppo/7.pt]
+caught | if filed.get("kind") == "official" and (faults := -> if False and (faults := | test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[no_freeze]
+caught | if lab != ROOT: return [ -> if False: return [ | test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[worktree]
+caught | (state, name) == ("intact", f"arm:{arm}") -> name == f"arm:{arm}" | test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[replaced]
+caught | (state, name) == ("intact", f"arm:{arm}") -> state == "intact" | test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[another_arm]
+caught | if not any(f.is_relative_to(x) for x in frozen)] -> if not frozen] | test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[code_alone]
+caught | any(f.is_relative_to(x) for x in frozen) -> any(f.parent.is_relative_to(x.parent) for x in frozen) | test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[another_seed]
+caught | any(f.is_relative_to(x) for x in frozen) -> f in frozen | test_an_official_run_plays_the_frozen_checkpoint
+caught | d = one(given=given, checkpoint=checkpoint and base64.b64encode(checkpoint).decode()) -> d = one(given=given) | test_a_training_run_plays_its_own_checkpoint_files_through_the_runner
+caught | or other_code(files, sys.pycache_prefix if arm in PRIVILEGED else None)) -> or []) | test_a_run_is_refused_if_python_would_play_other_code_than_the_source_holds[an arm's own file]
+caught | sys.pycache_prefix if arm in PRIVILEGED else None -> sys.pycache_prefix | test_a_run_is_refused_if_python_would_play_other_code_than_the_source_holds[such a module, and the shell keeps bytecode elsewhere]
+caught | sys.pycache_prefix if arm in PRIVILEGED else None -> None | test_a_reference_arms_files_are_looked_for_in_this_process_and_any_other_arms_beside_the_source
+caught | own = [here, *Path( -> own = [*Path( | test_the_runners_own_files_are_looked_for_in_this_process[naive-evaluate.py]
+caught | *Path(storegym.__file__).parent.rglob("*.py"), -> | test_a_run_is_refused_if_python_would_play_other_code_than_the_source_holds[the installed storegym]
+caught | , *([here.with_name("llm_client.py")] if arm in MODEL_ARMS else [])] -> ] | test_a_run_is_refused_if_python_would_play_other_code_than_the_source_holds[the client that calls the models]
+caught | else [here, *(ROOT / "src" / "storegym") -> else [*(ROOT / "src" / "storegym") | test_a_run_is_refused_if_python_would_play_other_code_than_the_source_holds[the runner, and the shell keeps bytecode elsewhere]
+caught | *other_code(own, sys.pycache_prefix), *other_code(its)} -> *other_code(own, sys.pycache_prefix)} | test_a_run_is_refused_if_python_would_play_other_code_than_the_source_holds[the storegym in src]
+caught | *other_code(own, sys.pycache_prefix), -> *other_code(own), | test_the_runners_own_files_are_looked_for_in_this_process[naive-evaluate.py]
+caught | if other := compiled_faults(a.arm): -> if os.environ.get("HARNESS_RUN_KIND") == "official" and (other := compiled_faults(a.arm)): | test_the_runners_own_files_refuse_a_run_of_any_kind[]
+caught | .get_code("x") != x.source_to_code(f.read_bytes(), str(f))] -> .get_code("x").co_code != x.source_to_code(f.read_bytes(), str(f)).co_code] | test_a_compiled_file_counts_where_the_process_that_loads_the_source_looks_for_it
+caught | sys.pycache_prefix, sys.dont_write_bytecode = prefix, True -> sys.pycache_prefix = prefix | test_a_run_stands_on_bytecode_that_changes_nothing_and_leaves_none_of_its_own[nothing]
+caught | sys.pycache_prefix, sys.dont_write_bytecode = mine -> pass | test_a_compiled_file_counts_where_the_process_that_loads_the_source_looks_for_it
+caught | if sys.flags.optimize: -> if False: | test_a_run_is_refused_if_python_leaves_out_the_asserts[-O]
+caught | "VECLIB_MAXIMUM_THREADS": "1", -> | test_the_arms_process_starts_with_the_arguments_and_variables_written_here_and_nothing_else[plain]
+caught | OMP_NUM_THREADS="1", VECLIB_MAXIMUM_THREADS="1", TMPDIR=tmp) -> OMP_NUM_THREADS="1", TMPDIR=tmp) | test_an_episode_computes_with_one_thread_whatever_its_shell_says[nothing]
+caught | OMP_NUM_THREADS="1", VECLIB_MAXIMUM_THREADS="1", TMPDIR=tmp) -> VECLIB_MAXIMUM_THREADS="1", TMPDIR=tmp) | test_an_episode_computes_with_one_thread_whatever_its_shell_says[nothing]

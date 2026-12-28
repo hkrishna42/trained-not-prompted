@@ -4,7 +4,7 @@
     uv run --locked --no-editable python tests/calibration/breaks_t24a.py [--jobs N]
 
 Each break takes one ruled point out of analysis/calibration, or D-0145's out of scripts/check_param_file.py, or a point of
-the second review out of the study beside this file or out of this file: one exact text replacement in a clone of the last
+the later reviews out of the study beside this file or out of this file: one exact text replacement in a clone of the last
 commit.
 It names the tests that must turn red. A break is caught when all of them pass on the unchanged clone and fail on the
 break. docs/review_responses/T2.4a-trace.md goes from each gap to its points, and names them as they are named here:
@@ -282,8 +282,13 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("round 2", "a simulated set names its settings as they were read", G, '"config_sha256": config,', '"config_sha256": sha256(CONFIG),', ["test_the_sets_file_is_hashed_before_the_set_is_written"]),
     ("round 2", "these breaks name the commit that was cloned", B, '"commit": ' + "commit,", '"commit": ' + 'git("rev-parse", "HEAD"),', ["test_the_breaks_name_the_commit_that_the_clones_were_made_of"]),
     ("round 2", "an estimate of the wrong sign has no s_i and stays out of its errors", V, WRONG_SIGN, WRONG_SIGN.replace("beta < 0", "beta").replace("-beta", "abs(beta)"), ["test_an_estimate_of_the_wrong_sign_has_no_log_and_is_in_no_group"]),
-    ("event 3349, c", "the study tells the SKUs that a world draws apart by label", S, "for x, pair in of if x == source]", "for x, pair in of]", ["test_the_study_measures_what_a_recovery_run_does"]),
+    ("event 3349, c", "the study tells the SKUs that a world draws apart by label", S, "if label[i] == source]", "]", ["test_the_study_measures_what_a_recovery_run_does"]),
     ("event 3349, c", "and by omega at its floor", S, '[r for r in rows if r["estimated"]["omega"] < AT_FLOOR]', '[r for r in rows if r["estimated"]["omega"] < 1]', ["test_the_study_tells_the_drawn_skus_apart_by_source_and_by_omega_at_its_floor"]),
+    ("event 3587", "the standard error of a coverage has the department as its unit", S, "[pairs for pairs in departments if pairs]", "[[x] for pairs in departments for x in pairs]", ["test_a_coverage_has_a_standard_error_with_the_department_as_the_unit"]),
+    ("event 3587", "and allows for the few of them", S, "R / (R - 1) * ", "", ["test_a_coverage_has_a_standard_error_with_the_department_as_the_unit"]),
+    ("event 3587", "with omega held the study counts the same SKUs", S, "if label[i] == source]", "if sources[kind][s.items.index(i)] == source]", ["test_the_study_measures_what_a_recovery_run_does"]),
+    ("event 3587", "and takes the estimates of that fit", S, "in pairs[kind].items()", 'in pairs["estimated"].items()', ["test_the_study_measures_what_a_recovery_run_does"]),
+    ("event 3587", "and leaves them where the fit had omega", S, '[r for r in rows if r["estimated"]["omega"] >= AT_FLOOR]', '[r for r in rows if kind == "held" or r["estimated"]["omega"] >= AT_FLOOR]', ["test_the_study_tells_the_drawn_skus_apart_by_source_and_by_omega_at_its_floor"]),
     ("protocol 3.4", "one unit makes a day with sales", F, "(y > 0).mean(axis=(1, 2))", "(y > 1).mean(axis=(1, 2))", ["test_one_unit_on_a_tenth_of_the_item_store_days_is_enough_and_less_is_not"]),
 ]
 

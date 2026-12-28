@@ -1,0 +1,359 @@
+{
+ "metrics": {
+  "breaks": 38,
+  "caught": 38,
+  "survived": 0,
+  "error": 0,
+  "selections_passed_unchanged": 29
+ },
+ "sha256": {
+  "experiments/evaluate.py": "4e5be568a8f5050698cea93118659ad52d0959ae776e2ac02ca268d82c29d6f8",
+  "experiments/tests/test_train_seed.py": "2138aa9f77f924aaa0e112be41161e0524614281f6231341406848c0d28721ba",
+  "experiments/tests/test_compiled.py": "eebe686e173bbdb42357e0b44ea12ae2501d0e07fe85e172c46ee8a4178bfbd7",
+  "tests/runner/test_bytecode.py": "1f4850eda63be3f39f12433c2f95b4eba6bc1a0992808553eca29be0abcb2bd7"
+ },
+ "breaks": [
+  {
+   "old": "if (a.arm in TRAINED) != (a.train_seed is not None):",
+   "new": "if a.arm not in TRAINED and a.train_seed is not None:",
+   "exit": 1,
+   "failed": [
+    "test_a_trained_arm_does_not_play_without_its_training_seed[ppo]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if (a.arm in TRAINED) != (a.train_seed is not None):",
+   "new": "if a.arm in TRAINED and a.train_seed is None:",
+   "exit": 1,
+   "failed": [
+    "test_no_other_arm_takes_a_training_seed[basestock]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if (a.arm in TRAINED) != (a.train_seed is not None):",
+   "new": "if (a.arm in TRAINED) != bool(a.train_seed):",
+   "exit": 1,
+   "failed": [
+    "test_no_other_arm_takes_a_training_seed[basestock]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "        if checkpoint:\n            Path(tmp, CHECKPOINT).write_bytes(checkpoint)\n",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_the_arm_plays_the_checkpoint_of_the_seed_that_the_run_names"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "CHECKPOINT = \"checkpoint.pt\"",
+   "new": "CHECKPOINT = \"7.pt\"",
+   "exit": 1,
+   "failed": [
+    "test_the_arm_plays_the_checkpoint_of_the_seed_that_the_run_names"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "        if checkpoint:\n            Path(tmp, CHECKPOINT).write_bytes(checkpoint)\n        own, (cmd, env) = arm_path(arm), arm_start(arm, tmp)\n        files = {str(own.relative_to(ROOT)): own, **{f.name: f for f in Path(tmp).iterdir()}}\n        files = {name: sha256(f.read_bytes()) for name, f in files.items()}\n",
+   "new": "        own, (cmd, env) = arm_path(arm), arm_start(arm, tmp)\n        files = {str(own.relative_to(ROOT)): own, **{f.name: f for f in Path(tmp).iterdir()}}\n        files = {name: sha256(f.read_bytes()) for name, f in files.items()}\n        if checkpoint:\n            Path(tmp, CHECKPOINT).write_bytes(checkpoint)\n",
+   "exit": 1,
+   "failed": [
+    "test_the_arm_plays_the_checkpoint_of_the_seed_that_the_run_names"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "return folder / f\"{train_seed}.pt\"",
+   "new": "return max(folder.glob(\"*.pt\"))",
+   "exit": 1,
+   "failed": [
+    "test_the_arm_plays_the_checkpoint_of_the_seed_that_the_run_names"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "folder /= f\"{shift['factor']}={shift['value']:g}\"",
+   "new": "pass",
+   "exit": 1,
+   "failed": [
+    "test_ppo_ref_plays_the_checkpoint_of_the_worlds_shift_level"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "={shift['value']:g}",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_ppo_ref_plays_the_checkpoint_of_the_worlds_shift_level"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "    if stored != train_seed:\n",
+   "new": "    if False:\n",
+   "exit": 1,
+   "failed": [
+    "test_a_checkpoint_that_stores_another_seed_stops_the_run_before_its_first_episode[its_only_checkpoint]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "for w, f in files.items() if f.is_file()}",
+   "new": "for w, f in [*files.items()][:1] if f.is_file()}",
+   "exit": 1,
+   "failed": [
+    "test_a_checkpoint_that_stores_another_seed_stops_the_run_before_its_first_episode[that_of_the_second_world]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "weights_only=True",
+   "new": "weights_only=False",
+   "exit": 1,
+   "failed": [
+    "test_the_seed_is_read_without_running_code_from_the_file"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if not test and (gone :=",
+   "new": "if False and (gone :=",
+   "exit": 1,
+   "failed": [
+    "test_a_filed_run_is_refused_where_the_checkpoint_is_missing[ppo-w0-ppo/7.pt]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if filed.get(\"kind\") == \"official\" and (faults :=",
+   "new": "if False and (faults :=",
+   "exit": 1,
+   "failed": [
+    "test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[no_freeze]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "    if lab != ROOT:\n        return [",
+   "new": "    if False:\n        return [",
+   "exit": 1,
+   "failed": [
+    "test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[worktree]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "(state, name) == (\"intact\", f\"arm:{arm}\")",
+   "new": "name == f\"arm:{arm}\"",
+   "exit": 1,
+   "failed": [
+    "test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[replaced]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "(state, name) == (\"intact\", f\"arm:{arm}\")",
+   "new": "state == \"intact\"",
+   "exit": 1,
+   "failed": [
+    "test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[another_arm]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "            if not any(f.is_relative_to(x) for x in frozen)]",
+   "new": "            if not frozen]",
+   "exit": 1,
+   "failed": [
+    "test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[code_alone]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "any(f.is_relative_to(x) for x in frozen)",
+   "new": "any(f.parent.is_relative_to(x.parent) for x in frozen)",
+   "exit": 1,
+   "failed": [
+    "test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[another_seed]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "any(f.is_relative_to(x) for x in frozen)",
+   "new": "f in frozen",
+   "exit": 1,
+   "failed": [
+    "test_an_official_run_plays_the_frozen_checkpoint"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "d = one(given=given, checkpoint=checkpoint and base64.b64encode(checkpoint).decode())",
+   "new": "d = one(given=given)",
+   "exit": 1,
+   "failed": [
+    "test_a_training_run_plays_its_own_checkpoint_files_through_the_runner"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "or other_code(files, sys.pycache_prefix if arm in PRIVILEGED else None))",
+   "new": "or [])",
+   "exit": 1,
+   "failed": [
+    "test_a_run_is_refused_if_python_would_play_other_code_than_the_source_holds[an arm's own file]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "sys.pycache_prefix if arm in PRIVILEGED else None",
+   "new": "sys.pycache_prefix",
+   "exit": 1,
+   "failed": [
+    "test_a_run_is_refused_if_python_would_play_other_code_than_the_source_holds[such a module, and the shell keeps bytecode elsewhere]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "sys.pycache_prefix if arm in PRIVILEGED else None",
+   "new": "None",
+   "exit": 1,
+   "failed": [
+    "test_a_reference_arms_files_are_looked_for_in_this_process_and_any_other_arms_beside_the_source"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "own = [here, *Path(",
+   "new": "own = [*Path(",
+   "exit": 1,
+   "failed": [
+    "test_the_runners_own_files_are_looked_for_in_this_process[naive-evaluate.py]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "*Path(storegym.__file__).parent.rglob(\"*.py\"), ",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_a_run_is_refused_if_python_would_play_other_code_than_the_source_holds[the installed storegym]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": ", *([here.with_name(\"llm_client.py\")] if arm in MODEL_ARMS else [])]",
+   "new": "]",
+   "exit": 1,
+   "failed": [
+    "test_a_run_is_refused_if_python_would_play_other_code_than_the_source_holds[the client that calls the models]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "else [here, *(ROOT / \"src\" / \"storegym\")",
+   "new": "else [*(ROOT / \"src\" / \"storegym\")",
+   "exit": 1,
+   "failed": [
+    "test_a_run_is_refused_if_python_would_play_other_code_than_the_source_holds[the runner, and the shell keeps bytecode elsewhere]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "*other_code(own, sys.pycache_prefix), *other_code(its)}",
+   "new": "*other_code(own, sys.pycache_prefix)}",
+   "exit": 1,
+   "failed": [
+    "test_a_run_is_refused_if_python_would_play_other_code_than_the_source_holds[the storegym in src]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "*other_code(own, sys.pycache_prefix), ",
+   "new": "*other_code(own), ",
+   "exit": 1,
+   "failed": [
+    "test_the_runners_own_files_are_looked_for_in_this_process[naive-evaluate.py]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "    if other := compiled_faults(a.arm): ",
+   "new": "    if os.environ.get(\"HARNESS_RUN_KIND\") == \"official\" and (other := compiled_faults(a.arm)): ",
+   "exit": 1,
+   "failed": [
+    "test_the_runners_own_files_refuse_a_run_of_any_kind[]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": ".get_code(\"x\") != x.source_to_code(f.read_bytes(), str(f))]",
+   "new": ".get_code(\"x\").co_code != x.source_to_code(f.read_bytes(), str(f)).co_code]",
+   "exit": 1,
+   "failed": [
+    "test_a_compiled_file_counts_where_the_process_that_loads_the_source_looks_for_it"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "    sys.pycache_prefix, sys.dont_write_bytecode = prefix, True ",
+   "new": "    sys.pycache_prefix = prefix ",
+   "exit": 1,
+   "failed": [
+    "test_a_run_stands_on_bytecode_that_changes_nothing_and_leaves_none_of_its_own[nothing]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "        sys.pycache_prefix, sys.dont_write_bytecode = mine\n",
+   "new": "        pass\n",
+   "exit": 1,
+   "failed": [
+    "test_a_compiled_file_counts_where_the_process_that_loads_the_source_looks_for_it"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "    if sys.flags.optimize:\n",
+   "new": "    if False:\n",
+   "exit": 1,
+   "failed": [
+    "test_a_run_is_refused_if_python_leaves_out_the_asserts[-O]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "\"VECLIB_MAXIMUM_THREADS\": \"1\", ",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_the_arms_process_starts_with_the_arguments_and_variables_written_here_and_nothing_else[plain]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "OMP_NUM_THREADS=\"1\", VECLIB_MAXIMUM_THREADS=\"1\", TMPDIR=tmp)",
+   "new": "OMP_NUM_THREADS=\"1\", TMPDIR=tmp)",
+   "exit": 1,
+   "failed": [
+    "test_an_episode_computes_with_one_thread_whatever_its_shell_says[nothing]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "OMP_NUM_THREADS=\"1\", VECLIB_MAXIMUM_THREADS=\"1\", TMPDIR=tmp)",
+   "new": "VECLIB_MAXIMUM_THREADS=\"1\", TMPDIR=tmp)",
+   "exit": 1,
+   "failed": [
+    "test_an_episode_computes_with_one_thread_whatever_its_shell_says[nothing]"
+   ],
+   "verdict": "caught"
+  }
+ ]
+}

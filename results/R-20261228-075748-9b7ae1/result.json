@@ -1,0 +1,179 @@
+{
+ "label": "arithmetic on assumed values: the smoke configuration's rates, lives and cases, one size for every SKU; not a result",
+ "limits": {
+  "share_in_gap": 0.1,
+  "reading": 0.8,
+  "item_stores": 20
+ },
+ "metrics": {
+  "size 0.25": {
+   "short": {
+    "sku_worlds": 15,
+    "item_stores": 15,
+    "in_gap": 2,
+    "item_stores_in_gap": 2,
+    "share": 0.13333333333333333,
+    "item_stores_at_1_a_day_or_more": 7,
+    "median_reading_at_1_a_day_or_more": 0.5427379930877237,
+    "share_of_those_reading_below_the_limit": 1.0,
+    "x_in_gap": [
+     0.6411356366625637,
+     0.9090973717809578
+    ],
+    "worst_case_earns": -2.051220246494676,
+    "worst_loss_an_episode": -73.84392887380834
+   },
+   "medium": {
+    "sku_worlds": 15,
+    "item_stores": 15,
+    "in_gap": 1,
+    "item_stores_in_gap": 1,
+    "share": 0.06666666666666667,
+    "item_stores_at_1_a_day_or_more": 7,
+    "median_reading_at_1_a_day_or_more": 0.539762683287023,
+    "share_of_those_reading_below_the_limit": 1.0,
+    "x_in_gap": [
+     0.5646956907859334,
+     0.5646956907859334
+    ],
+    "worst_case_earns": -0.8697251866053328,
+    "worst_loss_an_episode": -7.827526679447996
+   },
+   "revisit_the_count": "prof-or rules"
+  },
+  "size 0.5": {
+   "short": {
+    "sku_worlds": 15,
+    "item_stores": 15,
+    "in_gap": 1,
+    "item_stores_in_gap": 1,
+    "share": 0.06666666666666667,
+    "item_stores_at_1_a_day_or_more": 7,
+    "median_reading_at_1_a_day_or_more": 0.7507448146851463,
+    "share_of_those_reading_below_the_limit": 0.8571428571428571,
+    "x_in_gap": [
+     0.6411356366625637,
+     0.6411356366625637
+    ],
+    "worst_case_earns": -1.0105704128845048,
+    "worst_loss_an_episode": -36.38053486384217
+   },
+   "medium": {
+    "sku_worlds": 15,
+    "item_stores": 15,
+    "in_gap": 1,
+    "item_stores_in_gap": 1,
+    "share": 0.06666666666666667,
+    "item_stores_at_1_a_day_or_more": 7,
+    "median_reading_at_1_a_day_or_more": 0.718810818039306,
+    "share_of_those_reading_below_the_limit": 1.0,
+    "x_in_gap": [
+     0.5646956907859334,
+     0.5646956907859334
+    ],
+    "worst_case_earns": -0.47108940477039773,
+    "worst_loss_an_episode": -4.23980464293358
+   },
+   "revisit_the_count": "prof-or rules"
+  },
+  "size 1": {
+   "short": {
+    "sku_worlds": 15,
+    "item_stores": 15,
+    "in_gap": 1,
+    "item_stores_in_gap": 1,
+    "share": 0.06666666666666667,
+    "item_stores_at_1_a_day_or_more": 7,
+    "median_reading_at_1_a_day_or_more": 0.8633093032899554,
+    "share_of_those_reading_below_the_limit": 0.0,
+    "x_in_gap": [
+     0.6411356366625637,
+     0.6411356366625637
+    ],
+    "worst_case_earns": -0.3115104655665082,
+    "worst_loss_an_episode": -11.214376760394295
+   },
+   "medium": {
+    "sku_worlds": 15,
+    "item_stores": 15,
+    "in_gap": 1,
+    "item_stores_in_gap": 1,
+    "share": 0.06666666666666667,
+    "item_stores_at_1_a_day_or_more": 7,
+    "median_reading_at_1_a_day_or_more": 0.8391711508065025,
+    "share_of_those_reading_below_the_limit": 0.0,
+    "x_in_gap": [
+     0.5646956907859334,
+     0.5646956907859334
+    ],
+    "worst_case_earns": -0.24484502429371524,
+    "worst_loss_an_episode": -2.203605218643437
+   },
+   "revisit_the_count": "prof-or rules"
+  },
+  "size 2": {
+   "short": {
+    "sku_worlds": 15,
+    "item_stores": 15,
+    "in_gap": 0,
+    "item_stores_in_gap": 0,
+    "share": 0.0,
+    "item_stores_at_1_a_day_or_more": 7,
+    "median_reading_at_1_a_day_or_more": 0.9105219248674646,
+    "share_of_those_reading_below_the_limit": 0.0,
+    "x_in_gap": null,
+    "worst_case_earns": null,
+    "worst_loss_an_episode": null
+   },
+   "medium": {
+    "sku_worlds": 15,
+    "item_stores": 15,
+    "in_gap": 1,
+    "item_stores_in_gap": 1,
+    "share": 0.06666666666666667,
+    "item_stores_at_1_a_day_or_more": 7,
+    "median_reading_at_1_a_day_or_more": 0.9162775273418929,
+    "share_of_those_reading_below_the_limit": 0.0,
+    "x_in_gap": [
+     0.5646956907859334,
+     0.5646956907859334
+    ],
+    "worst_case_earns": -0.12306590228941516,
+    "worst_loss_an_episode": -1.1075931206047365
+   },
+   "revisit_the_count": "prof-or rules"
+  },
+  "size 5": {
+   "short": {
+    "sku_worlds": 15,
+    "item_stores": 15,
+    "in_gap": 0,
+    "item_stores_in_gap": 0,
+    "share": 0.0,
+    "item_stores_at_1_a_day_or_more": 7,
+    "median_reading_at_1_a_day_or_more": 0.9663404748726414,
+    "share_of_those_reading_below_the_limit": 0.0,
+    "x_in_gap": null,
+    "worst_case_earns": null,
+    "worst_loss_an_episode": null
+   },
+   "medium": {
+    "sku_worlds": 15,
+    "item_stores": 15,
+    "in_gap": 1,
+    "item_stores_in_gap": 1,
+    "share": 0.06666666666666667,
+    "item_stores_at_1_a_day_or_more": 7,
+    "median_reading_at_1_a_day_or_more": 0.96834786646776,
+    "share_of_those_reading_below_the_limit": 0.0,
+    "x_in_gap": [
+     0.5646956907859334,
+     0.5646956907859334
+    ],
+    "worst_case_earns": -0.04677371444079981,
+    "worst_loss_an_episode": -0.42096342996719827
+   },
+   "revisit_the_count": "prof-or rules"
+  }
+ }
+}
