@@ -1,0 +1,236 @@
+"""An arm above the hindsight bound (D-0345; event 3453, E26), and the bound in the place of the reference planner (5.4's fallback). The answers are in
+sections 14 and 11 of docs/review_responses/T3.7d-expected.md, written before the code."""
+import csv
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import constructed as C
+import numpy as np
+import pytest
+from campaigns import PAIRS, W1, W2, checked, put, said, tier2, whole
+from test_results import the_size_of_the_constructed_design, twice  # noqa: F401
+
+from analysis import confirm as A
+from analysis import records as R
+
+EPISODE = f"ppo/{W1}/2/103"
+MADE = ("NS_h", "raw", "share", "iqm", "world")  # the reruns that a campaign without a missing episode has
+
+
+def with_one_above(root, profit=250.1, bound=250.0):
+    """Section 1's campaign, and the policy of training seed 103 earns `profit` on pair 2."""
+    def play(lab):
+        lab.run("ppo", W1, tseed=103, change=put(profit=lambda i, k: profit if i == 2 else 168.5))
+    return whole(root, swap={(103, W1): play, ("hindsight", W1): lambda lab: lab.run("hindsight", W1, change=put(hindsight_bound=bound))})
+
+
+def table(out, name):
+    with open(out / "tables" / f"constructed_{name}.csv", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def answer(A, lab, out, **config):
+    """What a run of this copy of confirm.py gives, or the words with which it refuses. After a refusal nothing is on disk."""
+    kept, lab.config = lab.config, lab.config | config
+    try:
+        c = checked(lab)
+        res = A.results(c, ("H2",))
+        A.write(res, c, sorted(res.used), out, constructed=True)
+    except R.Refused as e:
+        assert not out.exists()
+        return str(e)
+    finally:
+        lab.config = kept
+    return {"res": res, "reruns": {(r["comparison"], r["how"]): r for r in table(out, "reruns")}, "checks": json.loads((out / "constructed_checks.json").read_text())}
+
+
+# --------------------------------------------------------------------------------------------- 14: the five cases
+def test_an_episode_above_the_bound_stops_the_run(tmp_path):
+    lab = with_one_above(tmp_path / "lab")
+    d, other = lab.decision("The episode above the bound was examined."), f"ppo/{W1}/3/103"
+    fallback = {"fallback": d, "fallback_words": WORDS}
+    for i, config in enumerate(({}, {"above_bound": {other: d}}, fallback, {"above_bound": {EPISODE: d}} | fallback)):
+        said = answer(A, lab, tmp_path / str(i), **config)
+        assert isinstance(said, str) and EPISODE in said and "250" not in said, "it names the episode and gives no profit"
+        assert said.startswith("one episode is above the hindsight bound of its pair") and ("4.5" in said) == ("fallback" in config)
+    said = answer(A, lab, tmp_path / "idle", above_bound={EPISODE: d, other: d})
+    assert other in said and EPISODE not in said and "no episode there is above the bound" in said
+    assert "D-0999" in answer(A, lab, tmp_path / "unknown", above_bound={EPISODE: "D-0999"})
+
+
+def test_with_a_decision_no_episode_leaves_and_no_figure_reads_the_bound(tmp_path):
+    lab = with_one_above(tmp_path / "lab")
+    d = lab.decision("The episode above the bound was examined.")
+    found, gone = answer(A, lab, tmp_path / "out", above_bound={EPISODE: d}), f"not available ({d})"
+    res = found["res"]
+    for name, estimate in (("C2.1", 0.2452), ("C2.2", 0.3452)):
+        s = res.studies[name]
+        assert (s.main.n, s.main.lead, s.main.estimate) == (8, "ahead", pytest.approx(estimate))
+        assert set(s.reruns) == set(MADE) and s.reruns["NS_h"].n == 0
+        row = found["reruns"][name, "NS_h"]
+        assert (row["pairs"], row["mark"], row["difference"], row["interval"]) == ("0", gone, "", "")
+    assert res.verdicts["H2"] == "supported" and res.above == {EPISODE}
+    words = f"This could not be checked with the hindsight bound in the normaliser, which is not available ({d})."
+    assert [said(res, "H2", where).count(words) for where in ("results", "abstract")] == [1, 1], "D9: where the yes stands, in the abstract too"
+    assert not (tmp_path / "out" / "tables" / "constructed_pairs_left_out.csv").exists(), "this rerun leaves no pair out, since it is not made"
+
+    whole_bound = answer(A, with_one_above(tmp_path / "higher", bound=260.0), tmp_path / "as before")  # the same profits, and nothing is above
+    for key, row in whole_bound["reruns"].items():
+        assert key[1] == "NS_h" or row == found["reruns"][key], "the other reruns stay as they are"
+    assert whole_bound["reruns"]["C2.1", "NS_h"]["difference"] != ""
+
+
+def test_what_is_compared_with_the_bound(tmp_path):
+    assert not A.above(250 + 1e-9, 250.0) and A.above(250.1, 250.0) and A.above(250 + 1e-5, 250.0) and not A.above(249.0, 250.0)
+    assert not A.above(0.0, 0.0) and A.above(-1.0, -1.1)
+    lost = whole(tmp_path / "lost", swap={("hindsight", W1): twice("hindsight", 2)}, excused={1: f"hindsight/{W1}/2/-:machine-lost"})
+    checks = answer(A, lost, tmp_path / "1")["checks"]
+    assert checks["held_to_the_bound"] == {"compared": 7 * 15, "without_a_bound": 14, "above": []}, "five arms and ten seeds on a pair"
+
+    def second_block(lab):
+        for w, s in PAIRS:
+            lab.run("pac-A", w, (s,), change=put(profit=999.0))
+    lab = whole(tmp_path / "open", later=second_block)
+    res = A.results(checked(lab, blocks=(2,)), ("H2",))
+    assert res.above == set(), "10.3: a block that is not closed has no profit read"
+    lab.close(2)
+    with pytest.raises(R.Refused, match="8 episodes are above the hindsight bound"):
+        A.results(checked(lab, blocks=(2,)), ("H2",))
+
+
+def test_the_mode_checks_compares_nothing(tmp_path, monkeypatch):
+    lab = with_one_above(tmp_path / "lab")
+    name, out = "R-20270401-080000-abcdef", tmp_path / "out"
+    lab.event("run_start", "stats-analyst", {"run_id": name, "arm": "analysis", "kind": "analysis", "inputs": ["R-x"], "cmd": [], "worlds": None,
+                                             "campaign": None, "freezes": {}})
+    (tmp_path / "config.json").write_text(json.dumps(lab.save()))
+    out.mkdir()
+    for k, v in {"RUN_KIND": "analysis", "RUN_DIR": out, "RUN_ID": name, "CONFIG": tmp_path / "config.json", "INPUTS": "R-x"}.items():
+        monkeypatch.setenv(f"HARNESS_{k}", str(v))
+    A.main(["checks", "--ledger", str(lab.ledger), "--runs", str(lab.runs), "--blocks", "1"], constructed=True)
+    assert "held_to_the_bound" not in json.loads((out / "constructed_checks.json").read_text())
+
+
+# ------------------------------------------------------------------------------------------ 14: the planted faults
+FAULTS = {  # what is wrong: (the words of confirm.py, what replaces them)
+    "no comparison": ("return profit > bound + 1e-8 * max(1.0, abs(profit))", "return False"),
+    "the rerun is made although the bound is not available": ("np.full_like(bound, np.nan) if gone else bound", "bound"),
+    "a name covers every episode": ("over = sorted(found - named.keys())", "over = sorted(() if named else found)"),
+    "the fallback passes like the rest": ('named = {} if c.log.config.get("fallback") else c.log.config.get("above_bound", {})',
+                                          'named = c.log.config.get("above_bound", {})'),
+    "a name that covers nothing is accepted": ('idle = sorted(c.log.config.get("above_bound", {}).keys() - res.above)', "idle = []")}
+
+
+def cases(A, lab, d, root):
+    """Section 14's five answers in short, as this copy of confirm.py gives them."""
+    other = f"ppo/{W1}/3/103"
+    configs = ({}, {"above_bound": {EPISODE: d}}, {"above_bound": {other: d}}, {"above_bound": {EPISODE: d}, "fallback": d, "fallback_words": WORDS},
+               {"above_bound": {EPISODE: d, other: d}})
+    found = [answer(A, lab, root / str(i), **config) for i, config in enumerate(configs)]
+    return [x if isinstance(x, str) else (x["reruns"]["C2.1", "NS_h"]["mark"], x["reruns"]["C2.1", "NS_h"]["difference"]) for x in found]
+
+
+def test_each_planted_fault_makes_an_answer_wrong(tmp_path):
+    lab = with_one_above(tmp_path / "lab")
+    d, source = lab.decision("The episode above the bound was examined."), Path(A.__file__).read_text()
+    right = cases(A, lab, d, tmp_path / "right")
+    assert [isinstance(x, str) for x in right] == [True, False, True, True, True] and right[1] == (f"not available ({d})", "")
+    for i, (name, (old, new)) in enumerate(FAULTS.items()):
+        assert source.count(old) == 1, name
+        file = tmp_path / f"faulty{i}.py"
+        file.write_text(source.replace(old, new))
+        spec = importlib.util.spec_from_file_location(file.stem, file)
+        faulty = sys.modules[file.stem] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(faulty)
+        faulty.TEST_WORLDS, faulty.TEST_SEEDS = 2, 4
+        assert cases(faulty, lab, d, tmp_path / file.stem) != right, name
+
+
+# ----------------------------------------------------------------------------------------- 11: the fallback of 5.4
+WORDS = {"a reference planner that knows the true demand and cost parameters": "an upper bound that knows each day's demand in advance",  # constructed
+         "the reference gap": "the gap to that bound", "reference arms": "arms that set the scale"}
+
+
+def under_the_fallback(root, *parts, words=WORDS, **kw):
+    lab = whole(root, *parts, **kw)
+    lab.config |= {"fallback": lab.decision("The reference planner failed its validity check; the bound takes its place (4.5, 5.4)."), "fallback_words": words}
+    return lab
+
+
+def without_the_planner(lab):
+    C.lists(lab, arms=("naive", "hindsight", "heuristic", "pto"))
+
+
+def test_the_bound_takes_the_planners_place(tmp_path):
+    played = under_the_fallback(tmp_path / "played")
+    never = C.base(tmp_path / "never", listed=without_the_planner, swap={("oracle", w): None for w in C.WORLDS})
+    never.config |= {"fallback": never.decision("The planner is not played (4.5)."), "fallback_words": WORDS}
+    for lab in (played, never):
+        c = checked(lab)
+        res = A.results(c, ("H2",))
+        s, runs = res.studies["C2.1"], {r["run_id"]: r["arm"] for r in (e["data"] for e in lab.events if e["type"] == "run_start")}
+        assert (s.main.n, s.main.estimate, s.main.ends) == (8, pytest.approx(23.5 / 150), pytest.approx((0.14, 0.52 / 3)))
+        assert "NS_h" not in s.reruns and s.reruns["share"].estimate == pytest.approx(0.094) and s.left_out == []
+        assert {runs[r] for r in res.used} == {"naive", "hindsight", "heuristic", "pto", "ppo"}, "the planner's episodes are read by nothing"
+        out = tmp_path / f"out {lab.root.name}"
+        A.write(res, c, sorted(res.used), out, constructed=True)
+        assert "a reference planner" not in (out / "constructed_sentences.json").read_text()
+        first = json.loads((out / "constructed_sentences.json").read_text())[0]["text"]
+        assert " closed more of the gap between a naive rule and an upper bound that knows each day's demand in advance than both " in first
+        assert {r["how"] for r in table(out, "reruns")} == {"raw", "share", "iqm", "world"}
+
+
+def test_a_missing_bound_leaves_the_gap_unknown_and_has_its_own_reason(tmp_path):
+    lab = under_the_fallback(tmp_path, swap={("hindsight", W1): twice("hindsight", 3)}, excused={1: f"hindsight/{W1}/3/-:machine-lost"})
+    s = A.results(checked(lab), ("H2",)).studies["C2.1"]
+    assert s.main.n == 7 and s.left_out == [{"pair": (W1, 3), "level": 0, "reason": "no episode of hindsight"}]
+
+
+def test_the_share_is_named_after_the_bound(tmp_path):
+    """D18. On pair 3 naive loses 2000 and the heuristic earns 240. The policies lead by NS, where that pair weighs 1/2250 and two sign vectors of 256
+    reach the mean. By the share it weighs 1/250, and they do not lead. So the sentence names that rerun."""
+    odd = {("naive", 3): -2000.0, ("heuristic", 3): 240.0}
+    lab = under_the_fallback(tmp_path / "lab", profit=lambda arm, i, k=0: odd.get((arm, i), C.profit(arm, i, k)))
+    c = checked(lab)
+    res = A.results(c, ("H2",))
+    A.write(res, c, sorted(res.used), tmp_path / "out", constructed=True)
+    text = (tmp_path / "out" / "constructed_sentences.json").read_text()
+    assert "profit as a share of the hindsight bound's without shift" in text and "reference planner" not in text
+
+
+def test_a_sentence_without_the_decisions_words_is_refused(tmp_path):
+    lab = under_the_fallback(tmp_path / "lab", words={"the reference gap": "the gap to that bound"})
+    c = checked(lab)
+    res = A.results(c, ("H2",))
+    with pytest.raises(R.Refused, match="reference planner.*fallback_words"):
+        A.write(res, c, sorted(res.used), tmp_path / "out", constructed=True)
+    assert not (tmp_path / "out").exists()
+    lab.config["fallback"] = "D-0999"
+    with pytest.raises(R.Refused, match="D-0999"):
+        A.results(checked(lab), ("H2",))
+
+
+def test_7_8s_record_divides_by_the_bound():
+    """Section 6 of T3.7b's page: differences of 0 and 0.2 in turn. A bound at twice the planner's gap halves them, and with them sigma."""
+    def row(arm, i, profit, k=None):
+        return {"arm": arm, "world_id": f"D{i // 5}", "eval_seed": 1000 + i % 5, "train_seed": k, "profit": profit, "hindsight_bound": 200.0, "world_family": "dev"}
+    rows = [r for i in range(30) for r in (row("naive", i, 0.0), row("hindsight", i, 190.0), row("heuristic", i, 50.0), row("pto", i, 50.0),
+                                           *(row("ppo", i, 50.0 + 20 * (i % 2), k) for k in C.PPO))]
+    found = A.sensitivity_records(rows, ("H2",), {"fallback": "D-0001"})["C2.1"]
+    assert found["sigma"] == pytest.approx(0.1017095 / 2, abs=1e-7) and found["dev_pairs"] == 30
+    with pytest.raises(R.Refused, match="no record of oracle"):
+        A.sensitivity_records(rows, ("H2",), {})
+
+
+def test_the_fallback_changes_no_record_that_it_was_given(tmp_path):
+    lab = under_the_fallback(tmp_path, tier2())
+    c = checked(lab, ("H2", "H1"), (2,))
+    before = {k: dict(r) for k, r in c.records.items()}
+    one = A.fallback(c)
+    two = A.fallback(one)
+    assert c.records == before and one.records == two.records and one.log is c.log
+    assert {one.records["oracle", *pair, None]["profit"] for pair in PAIRS} == {250.0} and one.records["oracle", W2, 1, None]["run_id"] == c.records["hindsight", W2, 1, None]["run_id"]
+    del lab.config["fallback"]
+    assert A.fallback(c) is c and np.isclose(c.records["oracle", W1, 0, None]["profit"], 200.0)
