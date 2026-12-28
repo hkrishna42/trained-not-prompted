@@ -31,6 +31,8 @@ from analysis import records as R
 
 LOOPS = {"heuristic": 2, "pto": 3, "ppo": 4, "llm-A": 1}  # their attempts after attempt 0
 ON_DEV = "It also conditions on the 2 development worlds and says nothing about other stores."
+TWO_SEEDS = "With two seeds per world these intervals are too narrow (roughly 83% coverage, an analytic approximation)."
+WARNED = f"{TWO_SEEDS} They also condition on the 2 development worlds and say nothing about other stores."
 KEPT, FIRST = "tree-heuristic-5", "tree-heuristic-0"
 FIXED = "Each sentence of this paragraph was chosen by a point estimate and not by its interval, by a rule that was fixed before any result (13.5)."
 PRACTICE = ("none: its prompt was chosen in llm-A's loop, and its playbook was written over six practice episodes on development worlds, whose profit it was shown, with no rule "
@@ -83,7 +85,7 @@ def test_the_development_scores_beside_the_test_scores(c):
         ("ppo", "the mean of the ten final seeds"): "new training seeds; the configuration was chosen on these pairs with the tuning seed, in 4 selections",
         ("ppo", "the tuning seed"): "carries the winner's curse of 4 selections"}, "event 3706"
     assert {(r["dev_pairs"], r["test_on"], r["test_pairs"], r["test_warning"]) for r in got.values()} == {(4, "P_test", 8, D.warning(PAIRS))}
-    assert {r["dev_warning"] for r in got.values()} == {f"With two seeds per world these intervals are too narrow (roughly 83% coverage, an analytic approximation). {ON_DEV}"}
+    assert {r["dev_warning"] for r in got.values()} == {f"{TWO_SEEDS} {ON_DEV}"}
     assert [got["ppo", x]["dev_episodes"] for x in ("the mean of the ten final seeds", "the tuning seed")] == [40, 4]
     assert all(r["test_iqm_95"] and r["test_mean_95"] for r in got.values())
 
@@ -347,8 +349,8 @@ def rules(f):
 def test_everything_that_the_pilot_says(c):
     f = found(D.framing, c)
     assert texts(f) == [HEADROOM, PRICING.format(" with markdowns"), MARGIN.format(WITH, *["0.277"] * 3, "within"), RATE,
-                        WROTE_OFF.format(WITH, *["12.0%"] * 3, "short") + INSIDE + SHORT, WROTE_OFF.format(WITH, *["3.0%"] * 3, "medium") + BELOW + MEDIUM, FIXED]
-    assert texts(f, "abstract") == [HEADROOM, PRICING.format(" with markdowns")]
+                        WROTE_OFF.format(WITH, *["12.0%"] * 3, "short") + INSIDE + SHORT, WROTE_OFF.format(WITH, *["3.0%"] * 3, "medium") + BELOW + MEDIUM, FIXED, WARNED]
+    assert texts(f, "abstract") == [HEADROOM, f"{TWO_SEEDS} {ON_DEV}", PRICING.format(" with markdowns")], "7.3's warning stands beside the interval"
     assert {name: (r["value"], r["value_95"], r["limits"], r["outcome"]) for name, r in rules(f).items()} == {
         "little headroom": ("0.900", "0.890 to 0.910", "0.9 or more", "met"), "little pricing value": ("10.0%", "10.0% to 10.0%", "0.1 or less", "met"),
         "margin": ("0.277", "0.277 to 0.277", "0.214 to 0.277", "within"), "spoilage, short life": ("12.0%", "12.0% to 12.0%", "0.04 to 0.12", "within"),
@@ -369,6 +371,7 @@ def test_the_limit_of_the_headroom_rule(c):
     play(c, "pilot-v1", "heuristic", KEPT, profit=lambda i, _: (191.0, 194.0, 188.0, 186.0)[i])
     f = found(D.framing, c)
     assert HEADROOM[:40] not in " ".join(texts(f) + texts(f, "abstract")) and rules(f)["little headroom"]["outcome"] == "not met"
+    assert texts(f)[-1] == WARNED and texts(f, "abstract") == [PRICING.format(" with markdowns")], "no interval in the abstract, so no warning either"
     play(c, "pilot-v1", "heuristic", KEPT, profit=lambda i, _: (180.0, 183.0, 198.0, 199.0)[i])
     f = found(D.framing, c)
     assert D.summary([0.80, 0.83, 0.98, 0.99], DEV_PAIRS)["mean"] < 0.9, "rounding leaves it below"
@@ -384,7 +387,7 @@ def test_the_mean_decides_and_not_the_interquartile_mean(c):
     kept = next(r for r in of(f, "pilot") if r["arm"] == "heuristic")
     assert (kept["mean"], kept["iqm"], rules(f)["little headroom"]["outcome"]) == ("0.900", "0.890", "met")
     share = rules(f)["little pricing value"]
-    assert (share["value"][:3], share["iqm"], share["outcome"]) == ("11.", "7.5%", "not met") and len(texts(f, "abstract")) == 1
+    assert (share["value"][:3], share["iqm"], share["outcome"]) == ("11.", "7.5%", "not met") and texts(f, "abstract")[1:] == [f"{TWO_SEEDS} {ON_DEV}"]
 
 
 @pytest.mark.parametrize("list_price, markdowns, says, itself, value", [
@@ -395,7 +398,7 @@ def test_the_rule_on_the_pricing_share(c, list_price, markdowns, says, itself, v
     c.log.config["markdowns"] = markdowns
     f = found(D.framing, c)
     r = rules(f)["little pricing value"]
-    assert texts(f, "abstract")[1:] == says and (r["value"], r["the_paper_calls_itself"]) == (value, itself) and r["outcome"] == ("met" if says else "not met")
+    assert texts(f, "abstract")[2:] == says and (r["value"], r["the_paper_calls_itself"]) == (value, itself) and r["outcome"] == ("met" if says else "not met")
     assert [x for x in texts(f) if x.startswith("In this store")] == says
 
 
@@ -445,12 +448,26 @@ def test_the_count_of_unstocked_days_on_which_a_case_should_pay(c):
     two = runs(c, "pilot-v1", "heuristic", FIRST)[1]
     two.result["metrics"] = two.result["metrics"] | {"e_c": {"short": 2, "medium": 1}}
     f = found(D.framing, c)
-    assert SHORT.replace("On 5", "On 7") in " ".join(texts(f)) and " On 1 of these its rule expected a case to pay" in texts(f)[-2]
+    assert SHORT.replace("On 5", "On 7") in " ".join(texts(f)) and " On 1 of these its rule expected a case to pay" in texts(f)[-3]
     del two.result["metrics"]["e_c"]
     f = found(D.framing, c)
     assert texts(f)[4:] == [WROTE_OFF.format(WITH, *["12.0%"] * 3, "short") + INSIDE + " It left short items unstocked on 10.0% of SKU-days.", NO_REASON,
-                            WROTE_OFF.format(WITH, *["3.0%"] * 3, "medium") + BELOW + " It left medium items unstocked on 2.0% of SKU-days.", NO_REASON, FIXED]
+                            WROTE_OFF.format(WITH, *["3.0%"] * 3, "medium") + BELOW + " It left medium items unstocked on 2.0% of SKU-days.", NO_REASON, FIXED, WARNED]
     assert of(f, "store_realism")[0]["a_case_expected_short"] == "not reported"
+
+
+@pytest.mark.parametrize("short, medium, refused", [(360, 72, None), (361, 0, "short"), (0, 73, "medium")])
+def test_more_days_on_which_a_case_should_pay_than_unstocked_ones(c, short, medium, refused):
+    """prof-stats' fourth minor: "On 361 of these" would be false. Attempt 0 left 360 short and 72 medium SKU-days unstocked."""
+    one, two = runs(c, "pilot-v1", "heuristic", FIRST)
+    for r, e_c in ((one, {"short": short, "medium": medium}), (two, {"short": 0, "medium": 0})):
+        r.result["metrics"] = r.result["metrics"] | {"e_c": e_c}
+    if not refused:
+        assert " On 360 of these its rule expected a case to pay" in " ".join(texts(found(D.framing, c)))
+        return
+    with pytest.raises(R.Refused) as e:
+        found(D.framing, c)
+    assert str(e.value) == (f"`e_c` of pilot-v1 counts more {refused}-life SKU-days on which a case was expected to pay than attempt 0 left unstocked (10.1, 13.5)"), "no number"
 
 
 def test_no_price_below_list_for_any_perishable(c):
@@ -547,7 +564,7 @@ def test_the_pilots_sentences_come_first_in_the_abstract(c):
     res = A.results(c, ("H2",))
     before = said(res, where="abstract")
     D.add(res, c)
-    assert said(res, where="abstract") == [HEADROOM, PRICING.format(" with markdowns"), *before] and before
+    assert said(res, where="abstract") == [HEADROOM, f"{TWO_SEEDS} {ON_DEV}", PRICING.format(" with markdowns"), *before] and before
     assert said(res, "pilot") == texts(found(D.framing, c)) and res.tables["pilot"] and res.tables["dev_and_test"]
     assert said(res, "table pilot", where="caption") == ["The pilot of section 10.1, on development worlds. No claim rests on it."]
     assert said(res, "table dev_and_test", where="caption") == [  # event 3706
