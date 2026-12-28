@@ -11,11 +11,15 @@ from campaigns import (
     PAIRS,
     checked,
     dev,
+    loops,
     on_dev,
+    part,
     pilot,
     put,
     said,
+    small_models,
     tier2,
+    tuned,
     whole,
 )
 from test_inputs import TEXT, found, of, the_size_of_the_other_designs, waits  # noqa: F401
@@ -25,6 +29,7 @@ from analysis import confirm as A
 from analysis import describe as D
 from analysis import records as R
 
+LOOPS = {"heuristic": 2, "pto": 3, "ppo": 4, "llm-A": 1}  # their attempts after attempt 0
 ON_DEV = "It also conditions on the 2 development worlds and says nothing about other stores."
 KEPT, FIRST = "tree-heuristic-5", "tree-heuristic-0"
 FIXED = "Each sentence of this paragraph was chosen by a point estimate and not by its interval, by a rule that was fixed before any result (13.5)."
@@ -33,7 +38,7 @@ FIXED = "Each sentence of this paragraph was chosen by a point estimate and not 
 @pytest.fixture(scope="module")
 def made(tmp_path_factory):
     """Section 1's campaign with blocks 2 and 3, S7's runs without the reference arms, and the pilot's."""
-    lab = whole(tmp_path_factory.mktemp("lab"), tier2(), dev(anchors=False), pilot())
+    lab = whole(tmp_path_factory.mktemp("lab"), tier2(), loops(LOOPS), dev(anchors=False), pilot())
     recorded = lab.decision("The development scores of the prompted models (T4.4).")
     return SimpleNamespace(lab=lab, c=checked(lab, ("H2",), (2, 3)), recorded=recorded)
 
@@ -71,8 +76,10 @@ def test_the_development_scores_beside_the_test_scores(c):
     assert {k: (r["dev_mean"], r["dev_mean_95"], r["test_iqm"], r["test_mean"]) for k, r in got.items()} == {
         ("heuristic", "the final dev score"): ("0.530", "0.520 to 0.540", "0.465", "0.465"), ("pto", "the final dev score"): ("0.400", "0.400 to 0.400", "0.365", "0.365"),
         ("ppo", "the mean of the ten final seeds"): ("0.700", "0.700 to 0.700", "0.700", "0.700"), ("ppo", "the tuning seed"): ("0.800", "0.800 to 0.800", "0.700", "0.700")}
-    assert {r["note"] for (arm, _), r in got.items() if arm != "ppo"} == {"chosen on these pairs among its tuning attempts"}, "D40"
-    assert [r["note"] for (arm, _), r in got.items() if arm == "ppo"] == ["", "carries the winner's curse of 30 selections"]
+    assert {k: r["note"] for k, r in got.items()} == {
+        ("heuristic", "the final dev score"): "carries the winner's curse of 2 selections", ("pto", "the final dev score"): "carries the winner's curse of 3 selections",
+        ("ppo", "the mean of the ten final seeds"): "new training seeds; the configuration was chosen on these pairs with the tuning seed, in 4 selections",
+        ("ppo", "the tuning seed"): "carries the winner's curse of 4 selections"}, "event 3706"
     assert {(r["dev_pairs"], r["test_on"], r["test_pairs"], r["test_warning"]) for r in got.values()} == {(4, "P_test", 8, D.warning(PAIRS))}
     assert {r["dev_warning"] for r in got.values()} == {f"With two seeds per world these intervals are too narrow (roughly 83% coverage, an analytic approximation). {ON_DEV}"}
     assert [got["ppo", x]["dev_episodes"] for x in ("the mean of the ten final seeds", "the tuning seed")] == [40, 4]
@@ -94,11 +101,31 @@ def test_the_prompted_models_stand_with_the_decision_that_records_them(c, made):
     f = found(D.dev_table, c)
     got = {score: r for (arm, score), r in scores(f).items() if arm == "llm-A"}
     assert {x: (r["dev_mean"], r["note"], r["test_on"], r["test_iqm"], r["test_mean"], r["test_pairs"]) for x, r in got.items()} == {
-        x: (f"recorded in {made.recorded}", note, "P_LLM", "0.165", "0.165", 8) for x, note in zip(names, ("carries the winner's curse of 8 selections", "", ""), strict=True)}
+        x: (f"recorded in {made.recorded}", note, "P_LLM", "0.165", "0.165", 8) for x, note in zip(names, ("carries the winner's curse of 1 selection", "", ""), strict=True)}
     assert all(r["not_yet"] for r in got.values()) and not any("llm-A:" in what for what in waits(f)) and any("llm-A-practice:" in what for what in waits(f))
     c.log.config["recorded"]["llm-A"][names[1]] = "D-9999"
     with pytest.raises(R.Refused, match="D-9999"):
         found(D.dev_table, c)
+
+
+def test_no_figure_without_its_label(c, made):
+    """The number of selections is not known where the configuration names no attempt 0. The guard's pairs carry no such label."""
+    c.log.config["attempts"] = {"heuristic": c.log.config["attempts"]["heuristic"]}
+    c.log.config["recorded"] = {"llm-A": dict.fromkeys(D.MODEL_SCORES, made.recorded)}
+    f = found(D.dev_table, c)
+    unnamed = "the configuration names no run as its attempt 0 (4.2)"
+    assert {what for what, why in waits(f).items() if why == unnamed} == {
+        "S7, pto: the final dev score", "S7, ppo: the mean of the ten final seeds", "S7, ppo: the tuning seed", "S7, llm-A: the kept prompt's evaluator score"}
+    assert {k for k in scores(f)} == {("heuristic", "the final dev score"), *(("llm-A", f"{x} score on the guard's fresh pairs") for x in ("the kept prompt's", "attempt 0's"))}
+
+
+def test_the_arms_of_the_fine_tuning_tier(tmp_path):
+    lab = whole(tmp_path, small_models(), loops(LOOPS), part(before=lambda lab: [tuned(lab, "sft-small") for _ in range(3)]), dev(), pilot())
+    d = lab.decision("The dev scores of sft-small and sft-base (T5.3).")
+    lab.config["recorded"] = {arm: {"the final dev score": d} for arm in ("sft-small", "sft-base")}
+    got = scores(found(D.dev_table, checked(lab, ("H2",), (3, 6))))
+    assert {arm: (r["dev_mean"], r["note"], r["test_on"]) for (arm, _), r in got.items() if arm.startswith("sft-")} == {
+        "sft-small": (f"recorded in {d}", "chosen by dev score among 3 configurations", "P_LLM"), "sft-base": (f"recorded in {d}", "", "P_LLM")}
 
 
 def test_an_arm_that_was_not_played_there(c):
@@ -123,7 +150,7 @@ def test_s7_waits_for_its_blocks(c):
 def test_whose_episodes_are_the_anchors(c, tmp_path):
     used = found(D.dev_table, c).used
     assert {r.id for r in runs(c, "pilot-v1", "naive") + runs(c, "pilot-v1", "oracle")} <= used, "dev-v1 has none of its own"
-    lab = whole(tmp_path, dev(), pilot(oracle={"profit": 999.0, "hindsight_bound": None}))
+    lab = whole(tmp_path, loops(LOOPS), dev(), pilot(oracle={"profit": 999.0, "hindsight_bound": None}))
     own = checked(lab, ("H2",))
     f = found(D.dev_table, own)
     assert scores(f)["heuristic", "the final dev score"]["dev_mean"] == "0.530" and not f.used & {r.id for r in runs(own, "pilot-v1", "oracle")}
@@ -147,6 +174,14 @@ def test_a_reference_arm_that_was_frozen_after_another_ones_pilot_runs(c):
         found(D.dev_table, c)
     runs(c, "pilot-v1", "naive")[1].start["freezes"] = {"arm:naive": "tree-naive-2"}
     with pytest.raises(R.Refused, match="arm:naive"):
+        found(D.dev_table, c)
+
+
+def test_anchors_whose_version_nobody_recorded(c):
+    """Every run says the same of it, that is nothing."""
+    for r in (r for r in c.log.runs.values() if r.campaign in ("dev-v1", "pilot-v1")):
+        r.start["freezes"] = {k: v for k, v in r.start["freezes"].items() if k != "arm:hindsight"}
+    with pytest.raises(R.Refused, match="do not all record the tree of arm:hindsight"):
         found(D.dev_table, c)
 
 
@@ -192,7 +227,7 @@ def test_what_is_not_read_on_development_worlds(tmp_path):
         lab.moved[world] = C.PLAIN | {"base_world_id": DEV[0], "shift_family": "s_D", "shift_level": {"param": "s_D", "value": 3.0}}
         lab.run("oracle", world, (1000,), campaign="pilot-v1", declared="dev", family="dev", path=f"worlds/open/dev/{world}.json", change=put(profit=999.0))
     first = dev(anchors=False)
-    lab = whole(tmp_path, SimpleNamespace(**{**vars(first), "before": lambda lab: (first.before(lab), more(lab))}), pilot())
+    lab = whole(tmp_path, loops(LOOPS), SimpleNamespace(**{**vars(first), "before": lambda lab: (first.before(lab), more(lab))}), pilot())
     own = checked(lab, ("H2",))
     f = found(D.dev_table, own)
     assert scores(f)["heuristic", "the final dev score"]["dev_mean"] == "0.530"
@@ -310,6 +345,16 @@ def test_the_limit_of_the_headroom_rule(c):
     assert rules(found(D.framing, c))["little headroom"]["value"] == "0.8996", "0.900 would hide on which side of the limit it lies"
 
 
+def test_the_mean_decides_and_not_the_interquartile_mean(c):
+    play(c, "pilot-v1", "heuristic", KEPT, profit=lambda i, _: (180.0, 189.0, 189.0, 202.0)[i])
+    play(c, "pilot-v1", "oracle-list", profit=lambda i, _: (170.0, 190.0, 200.0, 195.0)[i])
+    f = found(D.framing, c)
+    kept = next(r for r in of(f, "pilot") if r["arm"] == "heuristic")
+    assert (kept["mean"], kept["iqm"], rules(f)["little headroom"]["outcome"]) == ("0.900", "0.890", "met")
+    share = rules(f)["little pricing value"]
+    assert (share["value"][:3], share["iqm"], share["outcome"]) == ("11.", "7.5%", "not met") and len(texts(f, "abstract")) == 1
+
+
 @pytest.mark.parametrize("list_price, markdowns, says, itself, value", [
     (189.0, True, [], "", "11.0%"), (200.0, True, [NO_PRICING.format("0.0%")], "an ordering study", "0.0%"), (205.0, True, [NO_PRICING.format("-5.0%")], "an ordering study", "-5.0%"),
     (190.0, False, [PRICING.format("")], "an ordering study", "10.0%"), (189.96, True, [], "", "10.04%")])
@@ -401,6 +446,14 @@ def test_the_pilot_under_the_fallback(c, made):
     assert scores(found(D.dev_table, A.fallback(c)))["heuristic", "the final dev score"]["dev_mean"] == "0.353"
 
 
+def test_no_pricing_share_under_the_fallback(c, made):
+    """oracle-list's episodes are on file. The planner that a share needs beside them is not available."""
+    c.log.config |= {"fallback": made.recorded, "fallback_words": {}}
+    own = D.pilot(c)
+    assert ("oracle-list", *DEV_PAIRS[0], None) in own.records
+    assert D.pricing_share(own, DEV_PAIRS, set()) == pytest.approx([float("nan")] * 4, nan_ok=True)
+
+
 def test_the_table_per_arm_of_the_pilot(c):
     got = {r["arm"]: (r["mean"], r["mean_NS_h"], r["note"]) for r in of(found(D.framing, c), "pilot")}
     assert got == {"naive": ("0.000", "0.000", ""), "oracle": ("1.000", "0.667", ""), "hindsight": ("1.500", "1.000", ""), "oracle-list": ("0.900", "0.600", ""),
@@ -418,13 +471,13 @@ def test_versions_that_the_decision_does_not_tell_apart(c, made):
     named = c.log.config.pop("versions")
     with pytest.raises(R.Refused, match="pilot-v1 has two versions of heuristic"):
         found(D.framing, c)
+    c.log.config["versions"] = {"pilot-v1": [named["pilot-v1"][0], "D-9999"]}
+    with pytest.raises(R.Refused, match="names D-9999, which is not a decision in the ledger"):
+        found(D.framing, c)
     c.log.config["versions"] = named
     third = runs(c, "pilot-v1", "heuristic", KEPT)[1]
     third.start["freezes"] = third.start["freezes"] | {"arm:heuristic": "tree-heuristic-3"}
     with pytest.raises(R.Refused, match=f"{third.id} of pilot-v1 played a version of heuristic that {named['pilot-v1'][1]} does not name"):
-        found(D.framing, c)
-    c.log.config["versions"] = {"pilot-v1": [named["pilot-v1"][0], "D-9999"]}
-    with pytest.raises(R.Refused, match="D-9999"):
         found(D.framing, c)
 
 
@@ -465,6 +518,9 @@ def test_the_pilots_sentences_come_first_in_the_abstract(c):
     assert said(res, where="abstract") == [HEADROOM, PRICING.format(" with markdowns"), *before] and before
     assert said(res, "pilot") == texts(found(D.framing, c)) and res.tables["pilot"] and res.tables["dev_and_test"]
     assert said(res, "table pilot", where="caption") == ["The pilot of section 10.1, on development worlds. No claim rests on it."]
+    assert said(res, "table dev_and_test", where="caption") == [  # event 3706
+        "The dev worlds also differ from the test worlds in store and window. So a fall from dev to test is not read as a weakness of an arm, and the falls are not compared "
+        "between arms."]
 
 
 def test_the_pilots_sentences_under_the_fallbacks_words(c, made):

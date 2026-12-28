@@ -96,3 +96,26 @@ def test_the_program_calls_the_modules_that_it_is_given(tmp_path, monkeypatch):
     inputs, out = sorted({*A.results(checked(lab, ("H2",)), ("H2",)).used, s8}), tmp_path / "out"
     A.main(["tests", *as_a_run(lab, monkeypatch, out, inputs), "--families", "H2"], constructed=True, more=(add,))
     assert table(out, "extra") == [{"episodes": "4", "notes": "1"}] and read(out, "result")["inputs"] == inputs
+
+
+@pytest.mark.parametrize("fallback", [False, True])
+def test_the_modules_get_the_records_of_closed_blocks_alone(tmp_path, monkeypatch, fallback):
+    """10.3: block 3 is asked for and has no closing note. Its episodes are held to nothing, so no module can read them."""
+    lab = C.base(tmp_path, close=(1,))
+    if fallback:
+        lab.config |= {"fallback": lab.decision("The reference planner is not available (4.5)."), "fallback_words": {}}
+    c, given = checked(lab, ("H2",)), []
+    A.main(["tests", *as_a_run(lab, monkeypatch, tmp_path / "out", sorted(A.results(c, ("H2",)).used)), "--families", "H2", "--blocks", "3"], constructed=True,
+           more=(lambda res, c: given.append(c),))
+    seen, = given
+    assert {k[0] for k in seen.records} == {"naive", "oracle", "hindsight", "heuristic", "pto", "ppo"} and seen.closed.keys() == {1, 3} and seen.closed[3]
+    assert not any(k[0] == "llm-A" for k in seen.missing) and (seen.records["oracle", W1, 0, None]["profit"] == 250.0) == fallback
+
+
+def test_the_copy_under_the_first_closing_note_goes_the_same_way(tmp_path):
+    lab = C.base(tmp_path, close=(1,))
+    lab.close(1, after=lab.decision("The first note was filed under the wrong task. No score of the block had been read."))
+    c, given = R.check(R.load(lab.ledger, lab.runs, lab.save(), constructed=True), (1, 3)), []
+    res = A.results(c, ("H2",))
+    A.write(res, c, sorted(res.used), tmp_path / "out", constructed=True, more=(lambda then, c: given.append((then.first, {k[0] for k in c.records})),))
+    assert given == [(True, {"naive", "oracle", "hindsight", "heuristic", "pto", "ppo"})]
