@@ -44,8 +44,12 @@ def bounds_on_k(check: bool = True) -> dict:
 
 
 def code_version() -> dict:
-    """The code of a run. Both programs ask before they start, so that a file edited meanwhile does not pass for the one that ran."""
-    return {"calibration": fit.code_version(), "realism": {f.name: fit.sha256(f) for f in sorted(HERE.glob("*.py"))}}
+    """The code of a run. Both programs ask before they start, so that a file edited meanwhile does not pass for the one that ran.
+    What runs of storegym is the installed copy, so they stop if that is not the one whose hashes stand here."""
+    out = {"calibration": fit.code_version(), "realism": {f.name: fit.sha256(f) for f in sorted(HERE.glob("*.py"))}}
+    stale = out["calibration"]["stale_files"]
+    need(not stale, f"the installed storegym is not the one in src/storegym. They differ in {', '.join(stale)}. Start the command with uv run --locked --no-editable")
+    return out
 
 
 # ---------------------------------------------------------------- the recorded sales

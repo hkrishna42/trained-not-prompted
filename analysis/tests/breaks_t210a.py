@@ -95,6 +95,7 @@ BREAKS = [  # (section, point, file, old, new, tests that must turn red)
     ("5", "no volume group in git", P, 'OPEN = ("weekdays",)', 'OPEN = ("weekdays", "zero_days")', ["test_what_stands_in_git"]),
     ("5", "the caption asks git", P, "return code == 0", "return True", ["test_the_caption_says_whether_the_definitions_came_first"]),
     ("5", "a repeat of the fit is not the first one", P, 'fits[0]["run_id"], fits[0]["commit"]', 'fits[-1]["run_id"], fits[-1]["commit"]', ["test_a_repeat_of_the_fit_is_not_the_first_one"]),
+    ("5", "both programs stop at an old simulator", S, "need(not stale,", "need(True,", ["test_an_old_simulator_in_the_environment_stops_both_programs"]),
     ("5", "the paper's own report is an official run", P, 'in ("analysis", "official")', '== "analysis"', ["test_a_run_of_another_kind_or_without_its_inputs"]),
     ("5", "the runs stand among the inputs", P, 'need(Path(folder).name in os.environ.get("HARNESS_INPUTS", "").split(",")', "need(True", ["test_a_run_of_another_kind_or_without_its_inputs"]),
     ("5", "the reads are the ones that were asked for", S, "need(made == want", "need(True", ["test_a_read_that_was_not_asked_for_stops_the_program"]),

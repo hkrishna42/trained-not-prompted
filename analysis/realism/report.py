@@ -6,6 +6,7 @@ docs/review_responses/T2.10a-definitions.md ("1.6" and the like are its sections
           <data folder> <T2.4's run folder> <world set> <the count's run folder> [--simulated]
 
 The count is analysis/realism/rates.py's: how often such verdicts are right, on simulated sales. Its rates stand beside every row.
+The paper's own report is an official run (protocol 7.1). The harness then asks for a --config too: name the count's, rates.json.
 The worlds are known by the hashes in their index, so the run that wrote them is no input.
 The program writes to $HARNESS_RUN_DIR. In git until Hari has answered Q-040 (section 5): result.json, claims.json and
 tables/exploratory_*.csv, with the weekday rows by department and how many rows have each verdict. In blobs/, which git ignores:

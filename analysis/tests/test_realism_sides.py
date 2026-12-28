@@ -74,7 +74,7 @@ def test_the_fields_that_it_relies_on(run, sales):
     e, files = fit.elasticities(f), m5.Files(run.folder, simulated=True)
     files.sales(run.items[:1], run.stores[:1], 1, 2, "a test")
     truth = recovery.Truth(run.note)
-    for thing, fields in (("recovery.Truth", lambda x: attrgetter(x)(truth)), ("fit.Sample", lambda x: attrgetter(x)(s)), ("fit.make_fit", lambda x: attrgetter(x)(f)), ("fit.elasticities", lambda x: e[x]),
+    for thing, fields in (("fit.code_version", lambda x: fit.code_version()[x]), ("recovery.Truth", lambda x: attrgetter(x)(truth)), ("fit.Sample", lambda x: attrgetter(x)(s)), ("fit.make_fit", lambda x: attrgetter(x)(f)), ("fit.elasticities", lambda x: e[x]),
                           ("m5.Files", lambda x: attrgetter(x)(files)), ("m5.read", lambda x: files.reads[0][x])):
         for x in realism.RELIES_ON["held by"][thing].split():
             fields(x)
@@ -83,6 +83,15 @@ def test_the_fields_that_it_relies_on(run, sales):
             at = file
             for key in path.split("."):
                 at = at[int(key) if isinstance(at, list) else key]
+
+
+def test_an_old_simulator_in_the_environment_stops_both_programs(monkeypatch):
+    """The record has the hashes of src/storegym, and what runs is the installed copy. Both programs ask for the code's version
+    before they start (test_the_code_is_hashed_before_it_runs), so a count of an hour does not end with verdicts of another simulator."""
+    assert sides.code_version()["calibration"]["stale_files"] == []
+    monkeypatch.setattr(fit, "stale_files", lambda: ["env.py", "world.py"])
+    with pytest.raises(sides.Refused, match=r"src/storegym.*env\.py, world\.py"):
+        sides.code_version()
 
 
 def test_the_bounds_on_k(monkeypatch):

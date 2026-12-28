@@ -53,6 +53,7 @@ RELIES_ON = {
     },
     # what an object holds, or an entry has
     "held by": {
+        "fit.code_version": "tree rests_on stale_files",
         "fit.Sample": "items data.y data.q data.item inside",
         "fit.make_fit": "elasticity",
         "fit.elasticities": "beta s",
