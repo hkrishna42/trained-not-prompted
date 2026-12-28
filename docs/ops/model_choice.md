@@ -171,6 +171,7 @@ anonymous sample by topic.
 
 ## What I could not find out
 
+- How good and how lasting the small hosts are. Nobody has tested their answers.
 - Whether any host still serves these versions in spring 2027. Acceptance has to come by 1 May (`docs/venue_memo.md`).
 - What the points are worth to us. Artificial Analysis' index says nothing about running a store, and it puts my own maker first.
 

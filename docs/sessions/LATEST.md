@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T16:33:33Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 61/136 done. Ledger: 4481 events.
+== LAB BRIEF 2026-12-28T16:41:07Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 62/136 done. Ledger: 4494 events.
 In flight:
   T2.4 [in_progress] calibration-analyst: Fit and stress the demand model
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -12,18 +12,18 @@ In flight:
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
   T3.5c [in_progress] rl-engineer: The code of the learning arm's pilot: the arm's file, the training command with its checkpoints and curve, and the budget rule, before any world of the study exists
   T3.3e [in_progress] stats-analyst: The programs of the first pilot: the keep rule, the report on its first runs, the count of cases that were expected to pay, and the check that the shifts bite
-  T4.3b [review] llm-engineer: The cost rule for the language-model arms as code, and a page from which Hari can name the models
 Ready to start (dependencies met):
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T3.3a baseline-engineer  Phase 2 pilot: how much room the store leaves
-Last handover (2026-12-28T16:33:17Z by llm-engineer):
-  T4.3b passed round 2 (event 4473). The corrections asked for before Hari gets the page are on branch worktree-agent-a70bb5484bedcf0db, one docs-only commit on top of main 95bc1597: the page cites R-20261228-162153-245951, the room for thinking at 27,780 input tokens stands in the first table, Pearl Research, Relace and Sail Research are under Not used, and docs/review_responses/T4.3b-round2.md answers the findings and three questions. A script checked every amount on the page against that run. No new run, no program change, nothing paid.
-  NEXT: 1. The lead merges the commit. 2. llm-engineer closes T4.3b with evidence. 3. Hari reads docs/ops/model_choice.md and names the models and their order.
-  RISKS: Wafer's privacy policy could not be read; if that stays so at T4.4, GLM-5.4 goes to Baseten, where 12 pairs hold only up to 4,496 output tokens a day. The saved price lists behind the page's hashes are only in the session's scratch folder.
+Last handover (2026-12-28T16:37:44Z by llm-engineer):
+  T4.3b is closed. The cost rule of protocol 9.6 (experiments/llm_cost_rule.py, 111 tests, R-20261228-162143-4ca807) and the page docs/ops/model_choice.md (costs from the mock run R-20261228-162153-245951) are on main at 1c6d02c9. The integrity-auditor passed it (event 4473) and confirmed the pass for the page as it stands (event 4485).
+  NEXT: Hari reads docs/ops/model_choice.md and names the models and their order. T4.3 then waits for T2.6 and T3.5b, and holds the conditions of event 4475.
+  RISKS: The proposed pair fits 600 USD for 12 pairs only up to 5,224 output tokens a day (Wafer) or 4,496 (Baseten), and nobody has measured how much these models think. MiniMax M4 has one suitable host. Wafer's privacy policy could not be read.
 Reviews not yet passed:
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
+  task:T2.4 prof-stats: revise (docs/reviews/task-T2.4__prof-stats__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2

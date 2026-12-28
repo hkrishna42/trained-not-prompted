@@ -1,0 +1,9 @@
+Using CPython 3.12.13
+Creating virtual environment at: /private/tmp/claude-501/s/266707906230/scratchpad/run-env-t35c
+   Building trained-not-prompted @ file:///Users/hari/code/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/code/retail-sim
+Installed 25 packages in 695ms
+........................................................................ [ 36%]
+........................................................................ [ 72%]
+......................................................                   [100%]
+198 passed in 859.05s (0:14:19)
