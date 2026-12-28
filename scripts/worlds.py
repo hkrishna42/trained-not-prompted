@@ -370,34 +370,81 @@ def base_worlds(params: dict, test_params: dict, calendar: m5.Calendar, roles: d
 
 
 # ---------------------------------------------------------------- protocol 3.5: the split test
-def split_test(worlds: dict, reads: list[dict], roles: dict, win: dict, bases: list[Base]) -> dict:
-    """Its six points, asked of the worlds as they were made and of the reads as m5.py recorded them, never of a plan."""
-    ours, theirs = set(roles["train_dev"]), set(roles["test"])
-    train_end, dev_end, last_day = win["train"][-1][1], win["dev"][1], win["test"][-1][1]
-    allowed = {("params", "sku_rule", "prices"): (ours | theirs, last_day), ("params", "sku_rule", "sales"): (ours, train_end),
-               ("params", "P22", "sales"): (ours, train_end), ("params", "P19_P20", "prices"): (ours, train_end),
-               ("params", "fit", "sales"): (ours, dev_end), ("params", "fit", "prices"): (ours, dev_end),
-               ("test_params", "test_fit", "sales"): (theirs, last_day), ("test_params", "test_fit", "prices"): (theirs, last_day)}
-    made = {(r["file"], r["purpose"], r["table"]) for r in reads}
-    wrong = made ^ allowed.keys()  # a read for another purpose stops the run, and so does a missing one
-    wrong |= {k for r in reads if (k := (r["file"], r["purpose"], r["table"])) in allowed and (not set(r["stores"]) <= allowed[k][0] or r["last_day"] > allowed[k][1])}
+def as_fitted(table: dict, params: dict, calendar: m5.Calendar, store: str) -> dict[int, tuple[list, np.ndarray]]:
+    """{first day: (list prices, log mean by day and SKU)} of a store's windows in one fit's file. It is worked out apart from
+    base_worlds, whose worlds the split test holds against it: a mix-up of the two fits or of two windows shows here."""
+    fitted, at = params["fitted"], constants(params)
+    skus, rows = fitted["skus"], {r["item"]: r for r in table["item_stores"] if r["store"] == store}
+    days, effects = np.arange(-int(at["P03"]), int(at["P02"])), calendar_effects(table["departments"], calendar, fitted["stores"][store], model.Spec(**fitted["specification"]))
+    of_dept, out = {d["dept"]: effects[:, n] for n, d in enumerate(table["departments"])}, {}
+    for k, window in enumerate(table["windows"]):
+        here = [(x["dept"], rows[x["item"]]) for x in skus]
+        log_mean = [r["level"][k] + r["trend"] * (days - fit.MIDDLE) / 365.25 + of_dept[dept][window["first_day"] - 1 + days] for dept, r in here]
+        out[window["first_day"]] = [r["list_price_cents"][k] / 100 for _, r in here], np.column_stack(log_mean)
+    return out
 
-    where = {path: parts_of(w["world_id"])[:2] for path, w in worlds.items()}  # the store and the first day
-    opened, sealed = ({place for path, place in where.items() if path.startswith(top)} for top in ("open/", "sealed/"))
-    keys = {b.world["world_id"]: b.world["world_key"] for b in bases}
-    spans = [*win["train"], win["dev"], *win["test"]]
-    draws = [(limit, x) for b in bases for name, limit in (("log_r", "elasticity"), ("log_level_ratio", "level")) for x in b.draws[name]]
-    points = (
-        ("no store and window of a sealed world is an open world's; the base worlds' keys all differ, and a moved world has its base's",
-         not opened & sealed and len(set(keys.values())) == len(keys) and all(w["world_key"] == keys[w["base_world_id"] or w["world_id"]] for w in worlds.values())),
-        ("the windows keep protocol 3.3's gaps", [b[0] - a[1] - 1 for a, b in pairwise(spans)] == [0] * (len(win["train"]) - 1) + [28, 28, 0]),
-        ("the reserve store is in no world and in no read", roles["reserve"] not in {store for store, _ in where.values()}.union(*(r["stores"] for r in reads))),
-        ("the reads fit, P22, P19_P20 and test_fit name their own stores only and end in time, and there is no other read", all(k[1] == "sku_rule" for k in wrong)),
-        ("the read sku_rule names no store whose sales it may not see", all(k[1] != "sku_rule" for k in wrong)),
-        ("every draw lies strictly inside its limit", all(abs(x) < rules.LIMITS[limit] for limit, x in draws)))
-    failed = [f"point {n} ({what})" for n, (what, holds) in enumerate(points, 1) if not holds]
-    need(not failed, "; ".join([f"split test (protocol 3.5): {' and '.join(failed)} does not hold", *(f"inputs: {' '.join(k)}" for k in sorted(wrong))]))
-    return {str(n): {"compared": what, "holds": True} for n, (what, _) in enumerate(points, 1)}
+
+POINTS = {
+    1: "no store-window is both an open and a sealed world's: the open ones, of the families train and dev, are at train-and-dev stores, and the sealed ones, of the other "
+       "families, at test stores; the base worlds' keys all differ, and a moved world has its base's",
+    2: "by the worlds' own dates, train and dev days are disjoint and every window keeps protocol 3.3's gaps",
+    3: "the reserve store is in no world and in no read",
+    4: "every world's list prices and demand levels are its store's and window's in the file of its role; that file's reads fit, P22, P19_P20 and test_fit keep to its stores "
+       "and to their days, and there is no other read",
+    5: "the read sku_rule names no store and no day whose sales it may not see",
+    6: "every draw, read back from the elasticities and demand levels that the worlds play with, lies strictly inside its limit, and draw_r is that of the elasticity"}
+
+
+def split_test(worlds: dict, bases: list[Base], reads: list[dict], params: dict, test_params: dict, calendar: m5.Calendar, roles: dict, win: dict) -> dict:
+    """Its six points, asked of the worlds as they were made and of the reads as m5.py recorded them, never of a plan. A world's
+    store and window are those of its ID, its days those of start_date and T, and its draws those in elasticity and log_base."""
+    ours, theirs, wrong = set(roles["train_dev"]), set(roles["test"]), {n: set() for n in POINTS}  # wrong: the worlds and reads that a point fails for
+    b_hat = np.array([x["b_hat"] for x in params["fitted"]["skus"]])
+
+    # the worlds
+    role = {"open": (params["fitted"], ours), "sealed": (test_params, theirs)}
+    given = {(top, store): as_fitted(table, params, calendar, store) for top, (table, stores) in role.items() for store in stores}
+    day, level_draw = {str(d): n for n, d in enumerate(calendar.dates, 1)}, {b.world["world_id"]: b.draws["log_level_ratio"] for b in bases}
+    keys, windows = {w["world_id"]: w["world_key"] for w in worlds.values() if w["base_world_id"] is None}, {"train": set(), "dev": set(), "test": set()}
+    for path, w in worlds.items():
+        top, name, base, skus = path.partition("/")[0], w["world_id"], w["base_world_id"] or w["world_id"], w["skus"]
+        store, first, _, _ = parts_of(name)
+        split, begins = w["family"] if w["family"] in ("train", "dev") else "test", day.get(w["start_date"], 0)
+        windows[split].add((begins, begins + w["T"] - 1))
+        prices, log_mean = given.get((top, store), {}).get(first, (None, math.nan))
+        level = np.array(skus["log_base"]) - log_mean  # by day and SKU, and not a number where that file has no such store-window
+        r = np.array(skus["elasticity"]) / -b_hat
+        holds = {
+            1: store in role[top][1] and (split == "test") == (top == "sealed") and w["world_key"] == keys.get(base),
+            2: begins == first,
+            3: store != roles["reserve"],
+            4: skus["list_price"] == prices and np.abs(level - level_draw.get(base, math.nan)).max() <= TIE,
+            6: np.abs(np.log(r)).max() < rules.LIMITS["elasticity"] - TIE and np.abs(r - skus["draw_r"]).max() <= TIE and np.abs(level).max() < rules.LIMITS["level"] - TIE}
+        for n, yes in holds.items():
+            if not yes:
+                wrong[n].add(name)
+    shared, spans, n_train = Counter(keys.values()), [span for found in windows.values() for span in sorted(found)], len(win["train"])
+    wrong[1] |= {name for name, key in keys.items() if shared[key] > 1}
+    if [len(found) for found in windows.values()] != [n_train, 1, 2] or [b[0] - a[1] - 1 for a, b in pairwise(spans)] != [0] * (n_train - 1) + [28, 28, 0]:
+        wrong[2].add("the days between the windows")
+
+    # the reads
+    first, train_end, dev_end, last_day = win["train"][0][0], win["train"][-1][1], win["dev"][1], win["test"][-1][1]
+    weeks_before = first - 7 * m5.R_REF  # what the first train day's reference price looks back on
+    allowed = {("params", "sku_rule", "prices"): (ours | theirs, weeks_before, last_day), ("params", "sku_rule", "sales"): (ours, first, train_end),
+               ("params", "P22", "sales"): (ours, first, train_end), ("params", "P19_P20", "prices"): (ours, weeks_before, train_end),
+               ("params", "fit", "sales"): (ours, 1, dev_end), ("params", "fit", "prices"): (ours, 1, dev_end),
+               ("test_params", "test_fit", "sales"): (theirs, 1, last_day), ("test_params", "test_fit", "prices"): (theirs, 1, last_day)}
+    made = [((r["file"], r["purpose"], r["table"]), r) for r in reads]
+    refused = {k for k, _ in made} ^ allowed.keys()  # a read for another purpose, and one that is missing
+    refused |= {k for k, r in made if k in allowed and not (set(r["stores"]) <= allowed[k][0] and allowed[k][1] <= r["first_day"] and r["last_day"] <= allowed[k][2])}
+    for k in refused:
+        wrong[5 if k[1] == "sku_rule" else 4].add(" ".join(k))
+    wrong[3] |= {" ".join(k) for k, r in made if roles["reserve"] in r["stores"]}
+
+    named = lambda names: ", ".join(sorted(n for n in names if n.partition(".")[0] not in names - {n}))  # a base world stands for those moved from it
+    need(not any(wrong.values()), "; ".join(f"split test (protocol 3.5): point {n} ({POINTS[n]}) does not hold: {named(names)}" for n, names in wrong.items() if names))
+    return {str(n): {"compared": what, "holds": True} for n, what in POINTS.items()}
 
 
 # ---------------------------------------------------------------- protocol 4.3 and 10.10: the inputs that never move
@@ -496,7 +543,7 @@ def build(params: dict, test_params: dict, operating: dict, calendar: m5.Calenda
         "fixed_inputs": fixed, "held": {e["field"]: e["value"] for e in fixed if e["scope"] != POSITION}, "constant_in_files": entries(constant), "fixed_inputs_hold_in_test_worlds": True,
         "truncated_mass": {"elasticity": {"by_sku": by_sku, **three(drawn)}, "level": {"by_window": masses, **three([*chain(*masses.values())])}},
         "draws": {b.world["world_id"]: b.draws for b in opened}, "unique_items": {b.world["world_id"]: unique_items(b.world) for b in opened},
-        "split_test": split_test(worlds, reads, roles, win, bases)}
+        "split_test": split_test(worlds, bases, reads, params, test_params, calendar, roles, win)}
     sealed_record = {
         **origin, "draws": {b.world["world_id"]: b.draws for b in base["test"]}, "unique_items": {w["world_id"]: unique_items(w) for w in tests},
         "truncated_mass": {"level": {"by_window": theirs, **three([*chain(*masses.values(), *theirs.values())])}},
