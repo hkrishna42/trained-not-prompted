@@ -447,7 +447,7 @@ def test_static_check_rejects_every_internal_for_every_arm(name):
                     f"from {name} import x\n", imports.get(name, "")):
             if src:
                 assert K.sg().check_arm_source(arm, src) != [], (arm, src)
-        for src in (f"my{name}x = 1\n", f"{name}_helper = 2\n"):
+        for src in (f"my{name}x = 1\n", f"{name}_helper = 2\n", f"my_{name} = 3\n"):
             assert K.sg().check_arm_source(arm, src) == [], (arm, src)
 
 
