@@ -90,12 +90,20 @@ Task T1.6. Author: sim-engineer. Reviewer: prof-or.
   probably too small, and 5.2 has a fourth fixed sentence for it. No rule of the simulator changes.
   No M5 sales or price value was read for it (D-0151). The edits are in
   `docs/review_responses/T2.9b-amendment-draft.md`.
-- The fourth amendment (T2.9b; D-0376): **version 1.7.0**, this version. The arm's process gets one
+- The fourth amendment (T2.9b; D-0376): **version 1.7.0**. The arm's process gets one
   thread for its numerical libraries (14.5), and L25 says which way too small a standard error
   leans. No rule of the simulator changes. No M5 sales or price value was read for it (D-0151). The
   edits are in `docs/review_responses/T2.9b-supplement.md`.
+- The fifth amendment (T2.9c; D-0465, D-0479, D-0492): **version 1.8.0**, this version. The
+  end-of-episode summary gives its five counts as bands and no longer as numbers, so that none of them
+  tells how long the episode was (14.2). Where most elasticities are assumed, the paper says why, which
+  way that leans and how the counts depend on the suspect days (5.2, 17). For this 5.2's second
+  sentence, fixed before the sales were read, is replaced. All these words were written after T2.4's
+  first fit had given the counts (D-0469), and before any arm had a score. No rule of the simulator
+  changes. No M5 sales or price value was read for either (D-0151). The edits are in
+  `docs/review_responses/T2.9c-supplement.md`, items U15 and U22.
 
-**Status: frozen at G1, with four amendments.** Version 1.3.6 was frozen with the protocol version
+**Status: frozen at G1, with five amendments.** Version 1.3.6 was frozen with the protocol version
 at the commit Hari signed at G1 (D-0094; protocol section 2).
 
 - **What freezes when (D-0036).** G1 freezes the structure, the order of events, the observation,
@@ -177,8 +185,11 @@ None is a result.
 | D-0328 | The static check also refuses the modules and names through which an arm could start or read another process (section 14.5) |
 | D-0367 | What the paper says of elasticities that rest on their department, and what it leaves out under D-0329 (sections 5.2 and 5.3) |
 | D-0376 | One thread for the numerical libraries of the arm's process (section 14.5), and which way too small a standard error leans (L25) |
+| D-0465 | The five counts of the end-of-episode summary as bands (section 14.2; protocol 9.8) |
+| D-0479 | What the paper says when most elasticities are assumed (sections 5.2 and 17; protocol 13.5 and 8.6) |
+| D-0492, D-0510 | The second of the paper's fixed sentences on elasticities is replaced after the read, because its reason did not hold for all SKUs that are not `data` (sections 5.2 and 17; protocol 13.1 and 13.5) |
 
-**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 to 1.7.0 change
+**Changelog.** Version 1.0 is the G1 round-4 text (commit 4ffc462). Versions 1.1 to 1.8.0 change
 these sections and nothing else:
 
 | Version | Section | Change | Finding (prof-or T2.5 r1) | Decision |
@@ -281,6 +292,10 @@ these sections and nothing else:
 | 1.7.0 | header, decision table, this changelog | the lines and rows of T2.9b's supplement | | |
 | 1.7.0 | 14.5 | one thread for the numerical libraries of the arm's process | event 3570 | D-0376 |
 | 1.7.0 | 17 (L25) | which way too small a standard error leans, for each arm and for the shift levels, reasoned and not measured | or (event 3675), after events 3349 and 3361 | D-0376 |
+| 1.8.0 | header, decision table, this changelog | the lines and rows of T2.9c's page | | |
+| 1.8.0 | 14.2 | the five counts of the end-of-episode summary are given as bands and no longer as numbers | rl (events 4232, 4280) | D-0465 |
+| 1.8.0 | 5.2, 17 (L4, L26) | **the second fixed sentence, fixed before the sales were read, is replaced after it:** it blamed the precision of the data for all SKUs that are not `data`, and most of them have a precise estimate that our band overrides. It now gives both reasons with their numbers, what the precision goes by and what it does not show. The same reason is corrected in the paragraph on r = 1, L4 and L26. Written after the count of precise estimates and before any arm had a score | stats, lead (events 4433, 4488, 4494; T2.9c r1) | D-0492, D-0510 |
+| 1.8.0 | 5.2, 17 (L4 and the phrase on the data) | under that sentence: which way the assumption leans, and the counts under both treatments of suspect days. Written after the first fit's counts were known (D-0469) and before any arm had a score | advisor, stats (events 4334, 4335, 4339) | D-0479 |
 
 ## 0. How to read the labels
 
@@ -760,9 +775,72 @@ becomes list, which is also naive's price.
     elasticity is an assumption. <n_edge> estimates fell outside
     the band or had the wrong sign, and are set at its edge. <n_weak> lay inside it but were less
     precise, and are set at the estimate."
-  - Above it: "For <n_rest> of the 50 SKUs the data did not identify the own-price elasticity to the
-    stated precision. For them, elasticity is an assumption, at the edge of an assumed margin band or
-    at an imprecise estimate, and the paper's pricing findings rest on that assumption."
+  - Above it: "For <n_rest> of the 50 SKUs, elasticity is an assumption, and the paper's pricing findings
+    rest on that assumption. We take an elasticity from the data only if its estimate lies inside our
+    assumed margin band and is precise, that is, at least about twice its standard error. <n_edge>
+    estimates fell outside the band or had the wrong sign, and are set at its edge. <n_over> of these
+    were precise all the same. There the sales gave an answer, and we replace it by the edge of our
+    assumed band. <n_weak> estimates lay inside the band but were not precise, and are set at the
+    estimate. For <n_vague> of the <n_rest> altogether the standard error is more than half the size of
+    the estimate. That limit is relative: an estimate near zero can miss it although its whole interval
+    lies outside our band. The precision goes by the standard error that the fit states. That one treats
+    days as independent, and the residuals of this fit are not, so it is probably too small, also for the
+    <n_data> SKUs whose elasticity comes from the data. On simulated sales with few price changes it was
+    too small as well, a little for estimates that rest on the SKU's own prices and clearly for those that
+    rest on its department; <n_dep> of the <n_data> and <n_dep_over> of the <n_over_low> precise ones at
+    the inelastic edge do (<where>). A small standard error also does not make an estimate right: prices
+    were not set by an experiment, and the estimates depend on how suspected stockout days are treated."
+    - A sentence whose number is 0 is left out. If <n_over> is 0, "There the sales gave an answer, and we
+      replace it by the edge of our assumed band" goes with it, and if <n_vague> is 0, the sentence on the
+      relative limit. <n_dep> and <n_dep_over> are given when they are 0 too, as "none".
+    - <n_edge> counts the `edge_inelastic`, `edge_elastic` and `wrong_sign` SKUs, <n_over> those of them
+      with s_i of 0.5 or less, <n_over_low> those of them that are `edge_inelastic`, <n_weak> the `weak`
+      SKUs, and <n_vague> all SKUs with s_i above 0.5, so <n_over> and <n_vague> make <n_rest>. <n_dep> and
+      <n_dep_over> count the SKUs that rest on their department (protocol 8.2) among the `data` SKUs and
+      among the <n_over_low>. <where> is the place that gives the figures of T2.4a's study of s_i, as
+      simulated, with those on the SKUs that a world draws beside them (D-0493, D-0497).
+    - **This sentence replaces one that was fixed before the sales were read** (D-0492, D-0510; prof-stats,
+      event 4488 and T2.9c r1). Up to version 1.7.0 it said that for all <n_rest> "the data did not
+      identify the own-price elasticity to the stated precision". At most that is true of the <n_vague>,
+      and for some of these the sales may have spoken against our band all the same. The new sentence was
+      written after T2.4's first fit and the count of precise estimates, and before any arm had a score.
+      The paper's deviations table gives the old words and the new ones.
+  - Directly under the second, in the body and not in an appendix, two more texts (D-0479). They too were
+    written after T2.4's first fit had given the counts (D-0469), and before any arm had a score:
+    - **Which way it leans:** "For <n_low> of these SKUs the estimate was less price-sensitive than the
+      assumed margin band allows, and for <n_wrong> it had the wrong sign. The simulator sets them all
+      at the least price-sensitive edge of the band, so they respond to price more strongly than their
+      estimates say. This raises the value of active pricing, and can favour the arms that price most."
+      If <n_high> is not 0, it goes on: "For <n_high> SKUs the estimate was more price-sensitive than the
+      band allows. They are set at its most price-sensitive edge, so they respond less strongly than
+      their estimates say." <n_low>, <n_high> and <n_wrong> count the `edge_inelastic`, `edge_elastic`
+      and `wrong_sign` SKUs.
+    - **Both treatments of suspect days** (5.3, item 2). A table gives, for the fit that drops them and
+      for the fit that keeps them, the number of SKUs from each source and the pooled price response
+      of each department whose values may be printed (D-0329). For the first fit it also gives how many
+      SKUs have s_i of 0.5 or less, for all SKUs outside the band or with the wrong sign together and for
+      each such source of five SKUs or more, and says whether more than half of the `data` SKUs are `data`
+      in both. Under it:
+      "The counts depend on how suspected stockout days are treated, which we fixed before we saw the
+      sales. With them dropped, <n_data> SKUs count as `data`, <n_low> lie at the inelastic edge,
+      <n_high> at the elastic edge and <n_wrong> have the wrong sign. With them kept it is <m_data>,
+      <m_low>, <m_high> and <m_wrong>. The number of `data` SKUs hardly moves, but that is no sign of
+      stability: the number with the wrong sign goes from <n_wrong> to <m_wrong>, and the price response
+      of the two larger departments goes from clearly negative to weak or none. We cannot say which
+      treatment is right. Under both, most SKUs respond to price more strongly in the simulator than the
+      sales say, and by more if the suspected days were true days without demand."
+    - **No count inside a small group** (D-0329, D-0497, D-0499). For a group of one to four SKUs only its
+      name and its size are printed, and not how many of them have a property, also where that would
+      follow by subtraction. If the sources outside the band with one to four SKUs have fewer than five
+      between them, or if none or all of theirs are precise, <n_over> is "at least" the sum over the other
+      such sources, and the two sentences on <n_vague> are left out. If <n_edge> is one to four, "Some of
+      these may be precise all the same, and we would then replace an answer of the sales by the edge of
+      our assumed band" stands in place of the two sentences on <n_over>, and those on <n_vague> are left
+      out. If <n_data> is one to four, nothing is said on `data` in both and <n_dep> is left out. If the
+      `edge_inelastic` SKUs are one to four, or <n_over_low> is less than five, <n_dep_over> is left out.
+    - The numbers come from the open records on the fit named in D-0469, and these words were written
+      for it, those on its residuals included. If another fit takes its place, they are held against the
+      new record, by a decision, before any arm plays its worlds.
   - With either: "For the <n_edge> SKUs set at a band edge, the nominal worlds carry no uncertainty
     in elasticity at all. For the others, they leave out <truncated mass> of the stated uncertainty."
     This goes beside the truncated-mass figure (prof-or M-E1 i). <truncated mass> is the mean over the
@@ -841,8 +919,8 @@ not from the band. The margin band is not changed for this reason.
 since a draw below the inelastic edge would bring them back. It has three consequences, stated here
 and in L26.
 
-- **(i) Uncertainty is inverted.** The SKUs whose elasticity the data failed to identify carry no
-  world-to-world uncertainty, while the identified ones are drawn. The truncated mass covers drawn
+- **(i) Uncertainty is inverted.** The SKUs whose estimate the band replaces carry no world-to-world
+  uncertainty, while those that keep their estimate are drawn. The truncated mass covers drawn
   SKUs only. For edge SKUs the nominal worlds leave out all of the uncertainty, and the third fixed
   sentence above says so beside the truncated-mass figure.
 - **(ii) The source can be read off, in effect.**
@@ -1653,7 +1731,7 @@ The wrapper renders the observation as text and parses replies into actions.
     | per SKU: `soldout_share` | `soldout_hist` = 1 | whole per cent |
     | per SKU: `price_multiplier` | the charged multiplier | two decimals |
     | per SKU: `profit` | that SKU's terms of the store's `profit` | to the cent |
-    | `fallback_days`, `fallback_sku_fields`, `price_clips`, `order_clips`, `notes_truncations` | not a mean: the episode's counts of protocol 9.4, with its four whole-day fallback counts summed as `fallback_days` | integers |
+    | `fallback_days`, `fallback_sku_fields`, `price_clips`, `order_clips`, `notes_truncations` | not a mean: the episode's counts of protocol 9.4, with its four whole-day fallback counts summed as `fallback_days`, each as a share: `fallback_days` and `notes_truncations` of the episode's days, `price_clips` and `order_clips` of its SKU-days, `fallback_sku_fields` of its price and order fields, two for each SKU-day (D-0465) | the band of protocol 9.8, in its words |
 
   - **How it relates to the reward.** `profit` times the number of days equals J = sum_t r_t
     (section 7) when the world's true values equal its book values (no unit-cost shift, section 12),
@@ -2294,7 +2372,7 @@ The paper's limitations section repeats this list.
 | L1 | SKUs are independent: no substitution or cross-price effects, no shared shelf, truck or budget, no fee per delivery (D-0035) | Policies whose real advantage would come from coordinating SKUs; markdowns that cannibalise neighbours; stockouts that send customers to a substitute |
 | L2 | Lost sales carry no goodwill penalty by default (P44 = 0) and lose no future customers | Favours lean stock |
 | L3 | Demand has no memory: no reference-price effects, no stockpiling, no post-promotion dip, no dip after an event, no menu cost. Under the free regime, price changes are free and daily | Frequent price changes are not punished. The constrained regime (P47) and the protocol's price-change metric address it, if the protocol runs them |
-| L4 | Elasticity is fitted from observational, seven-day-averaged weekly prices, and is not causal. Where the estimate falls outside the band or has the wrong sign, the band edge replaces it, by assumption (P27, section 5.2) | Price response rests on a weakly identified parameter. At the inelastic edge it is stronger than the data say (M-L1 i), which inflates the value of active pricing and favours the arms that price most, in the direction of H1 and H2 if those are the learned policies. The elasticity-down shift levels show the other side |
+| L4 | Elasticity is fitted from observational, seven-day-averaged weekly prices, and is not causal. Where the estimate falls outside the band or has the wrong sign, the band edge replaces it, by assumption, even where the estimate is precise (P27, section 5.2) | Price response rests on a weakly identified parameter. At the inelastic edge it is stronger than the data say (M-L1 i), which inflates the value of active pricing and favours the arms that price most, in the direction of H1 and H2 if those are the learned policies. The elasticity-down shift levels show a response weaker than the simulated one, but not each SKU at its own estimate (protocol 8.6) |
 | L5 | Calibrated from sales, not demand; M5 has no stock levels. Suspect stockout runs are flagged by a fixed Poisson run-length rule (section 5.3) | Levels and dispersion may be biased low where unflagged stockouts hid demand; the rule may flag genuine zero-demand runs of overdispersed slow sellers. The fits with and without suspect days carry both into protocol 8.2's envelope |
 | L6 | Demand shocks are independent across SKUs and days given the parameters (no common store-day shock), unless T2.4 adds one | Understates the correlation of stockouts across SKUs and the variance of store profit |
 | L7 | FIFO picking by default (phi = 0) and one price per SKU per day: a markdown discounts fresh units too, and no near-dated unit can be stickered | Both understate spoilage and the value of markdowns, so both bias against price-and-order policies relative to order-only ones (prof-or M3). phi > 0 is available as a robustness option (P43), which no registered run varies (protocol 13.1). Cohort pricing is not modelled. FIFO is also the picking rule under which H*'s projected outdating (protocol 4.10) is exact; newest-first picking would leave that formula misspecified, while an arm trained in the store learns whatever picking it has. So FIFO probably favours H* over the trained policy, against H2 (an argument, not a finding; D-0118) |
@@ -2316,12 +2394,15 @@ The paper's limitations section repeats this list.
 | L23 | Non-perishables have a critical ratio near 1 at the assumed costs (section 7.1) | The inventory side of the ranking rests on perishables, slow movers and capacity. With 1-day lead times it rests little on planning a pipeline, so a base-stock rule probably loses less there (L20) |
 | L24 | The calendar date, and so the year, is observable (D-0053). On train worlds it reveals the window's day index and days remaining | A learner could key an end-game to train-window end dates, which would fire mid-episode on test windows. It comes from L12's gaps and is audited (section 16, item 21) |
 | L25 | World draws summarise T2.4's uncertainty as a normal on log scale, truncated once per SKU at the protocol's spread limit. Dependence within a department comes from a shared normal score (a Gaussian copula, D-0093), for elasticity only; levels are drawn independently (section 5.2, step 5). Elasticity is chain-wide, so stores do not differ in price response except through the draws. Censoring bias is not drawn; it is in protocol 8.2's envelope. Only elasticities and demand levels are drawn. Trends, the reference-price term, calendar effects, dispersion and zero shares stay in every world at the estimates of the fit it comes from: the train-and-dev stores' fit or the test stores' fit (section 5.3, item 1). The uncertainty of the trend, of the reference-price term and, under the zero-inflated form, of the zero share enters only through the level's standard error at the middle of the window (section 5.1) | Understates how far real stores' price response differs. The truncated mass records how much stated uncertainty the nominal worlds leave out. **The department shift is compressed only by each SKU's truncation**, never reversed: at large s_i the truncated marginal is close to uniform on the limit, and a department's mean ln r then moves less than s_d alone would suggest. T2.4 reports its realised spread over the train worlds next to s_d. **If the fit gives no department correlation** (w = 0), the draws are independent and cancel across 50 SKUs (prof-or M-E3). Then (a) the nominal worlds carry almost none of the department-level uncertainty that moves store profit, and (b) protocol 3.5's spread label has a very narrow train range, so nearly every elasticity level would be labelled "outside". T2.4 reports which case holds. Worlds differ less than the calibration's full uncertainty would make them. The train and dev worlds share one set of weekday, event, SNAP and seasonal effects. The test and shift worlds share another, fitted on the test stores. So a policy that learned calendar effects in training meets different ones in the test, but only one other set. Each set is pooled over its stores, so differences between single stores are left out. Training on one set also gives a policy no practice with effects that vary. Which way this moves the comparison between arms is not known. Section 5.3, item 7, says that s_i is more likely too small than too large. Which way that leans is reasoned and not measured. The true elasticities of the drawn SKUs then lie closer to the books in every nominal world. `heuristic` gains from that, because it uses the book elasticity by formula and never corrects it. `pto` gains less, because it only starts from the book value and corrects it from sales. `ppo` sees list price and unit cost, from which the book elasticity follows, but trains on less variety; the test worlds vary less by the same rule. For H2 we therefore expect a lean against `ppo`, if any, and a larger one in the comparison with `heuristic` (C2.1) than in the one with `pto` (C2.2). Protocol 8.2's envelope for elasticity comes out too narrow. A level can then be labelled beyond it too early. A level that should have been added is missing only where a correct envelope would pass the outermost level, a factor of 3. The range is then too short, which makes H4b harder to support in the elasticity directions and "no break-even within the range" (protocol 8.5) easier to find there. Less variety in training may work the other way in these directions, because `ppo` may lose more when elasticities move. Too many SKUs count as `data`, so it happens less often that more than 50% of them are not `data` (section 5.2). The sentence that elasticities are calibrated is then printed more easily, and the question to Hari is filed less often. The demand levels' standard errors leave out the dependence between days too, so the levels probably vary too little between worlds as well, and their envelope is probably too narrow |
-| L26 | Edge and wrong-sign SKUs are not drawn (r = 1), and their band-edge b_hat can be read off the book cost (D-0093; prof-or M-E1) | The SKUs the data identified least carry no world-to-world uncertainty, and an arm whose designer knows the band can pick them out and know their nominal elasticity exactly. The nominal worlds therefore test no elasticity learning on them, and only the elasticity shift family meets them with a misspecified elasticity. Results by source are required (section 5.2) |
+| L26 | Edge and wrong-sign SKUs are not drawn (r = 1), and their band-edge b_hat can be read off the book cost (D-0093; prof-or M-E1) | The SKUs whose estimate the band replaces carry no world-to-world uncertainty, and an arm whose designer knows the band can pick them out and know their nominal elasticity exactly. The nominal worlds therefore test no elasticity learning on them, and only the elasticity shift family meets them with a misspecified elasticity. Results by source are required (section 5.2) |
 | L27 | The dispersion k_i of a SKU's demand is never below k_min = 0.01, a value chosen so that a draw finishes, before any fit (section 5.1, D-0157, D-0163) | Where the fitted value is lower, the store's demand is less erratic than the data say. That makes the store slightly easier for every arm and lowers the value of safety stock. T2.4 reports how many item-stores the floor sets (protocol 13.1), and above 5% of the train-and-dev item-stores Hari decides before G2 |
 | L28 | Capacity comes from each episode's own prehistory (section 8, step 6), so two seeds of one world are stores with different shelves (prof-or T2.3a r1) | A real store sets shelf space from expected demand. The rule is kept because a capacity from true expected demand would show every arm that demand (section 11, item 3). The capacity is the same for every arm on a pair, but not its effect: the trained arm's order is a share of capacity, while the heuristic and `pto` meet it only as a limit. T2.6b reports the spread over seeds of `cap_i / (D_cap x true mean demand at list)` (D-0361) |
 
 What the paper may say about the data: "demand calibrated to public daily sales data from a large
-retailer" (lab-calibration). Not "a simulator of Walmart", and not "validated against real store
+retailer" (lab-calibration). If more than half of the 50 SKUs are not `data` (5.2), that says too much,
+because the answer to price is part of demand. The words are then: "with demand levels and calendar
+patterns fitted to public daily sales data from a large retailer, and a price response that is mostly
+assumed" (D-0479). Not "a simulator of Walmart", and not "validated against real store
 operations". All results are simulated and are called that.
 
 ## 18. Cross-references
