@@ -124,6 +124,13 @@ MINE = {
     "S14 own errors": "With the {episodes} that {arm} lost to its own errors scored at its lowest result, that interval {where}.",
     "waits": "waits until every arm that somebody tunes is frozen (10.1); the count is in blobs/closed.json",
     "levels": "only the numbers without shift and at the outermost level are open; the others are in blobs/closed.json",
+    # the integrity-auditor's (event 4569), where S14's class has one to four items at the outermost level; the last is mine again
+    "S14 few": "Shorter lives can bring more products into the class on which pto missed its standard. Without shift it has {n} of the {N} product-and-world "
+               "combinations. How many it has at the outermost level is not given, because the class then has fewer than five products. For them pto's curve may "
+               "lie too low, which leans towards the trained policy.",
+    "few there": "held back: at this level the class has fewer than five products, and the number without shift would be a count inside it; the number is in "
+                 "blobs/closed.json",
+    "level 0": "only the number without shift is open; the others are in blobs/closed.json",
     "no run": "no official run of campaign {campaign}",
     "not closed": "block {block} is not closed, so no profit of it was read (10.3)",
     "at a level": "the pairs left out are those of this curve against the heuristic, in the table pairs_left_out",
@@ -148,10 +155,11 @@ IN_A_SENTENCE = {"above zero": "lies above zero", "below zero": "lies below zero
 #     openness() for the groups of a list, Page.beside() for the rows of S10. In words alone: a second estimate with an arm's own errors, an interval on six
 #     pairs, and the mean of the pairs' own shares beside a share;
 #   - everything else of such a group, one arm's score on a source, values by pair, world or store of a source, how many plans have no markdown and which items a
-#     figure rests on: in the closed file alone.
+#     figure rests on: in the closed file alone. So is S14's number at the outermost level of the shelf-life curve where the class has one to four items there.
 # What is held back leaves its counts in the open file: its items, its pairs where one store is the reason, the pairs left out and those with a small gap
 # (D-0372, D-0380), and on how many training seeds a difference has the sign of its mean (D-0379).
 TEN = 10
+TO_COUNT = 5  # items that a group made by a label of the fit needs for an open count inside it: D-0497, D-0498, and D-0501 for S14's number under shorter lives
 STATES = OPEN, LET_OUT, ALONE, CLOSED, UNSEEN = "open", "let out by Q-042", "held back for its pairs", "held back", "no row in the open file"
 WHO = ("on", "analysis", "score", "regime", "comparison", "curve", "level", "figure", "kind", "part", "group", "arm", "pair", "null_value")  # what names a row
 FIGURE = f"{describe.NUMBER}(?: (?:to|of) {describe.NUMBER})?"  # one that is printed: a number, an interval or "n of m"
@@ -1217,8 +1225,10 @@ def everything(page, c):
                      **{f"case_{k}": printed(twenty[k], 3) for k in (18, 19, 20)})
         elif key == "f_S up":
             world = {k[1]: of["world"] for k, of in items.items()}
-            level = [int(sum(in_class(world[w], true_life=True).sum() for w in at.values())) for at in worlds.values()]
-            for j, count in enumerate(level):
-                page.put("class_by_level", {"curve": key, "level": j, "combinations": count}, OPEN if j in (0, len(level) - 1) else UNSEEN, note=MINE["levels"])
-            page.say(f"S14 H4 {other} {key}", SAYS["S14 shorter"], OPEN, n_J=level[-1], N=of_all, n=n)
+            level = [np.array([in_class(world[w], true_life=True) for w in at.values()]) for at in worlds.values()]
+            may = CLOSED if 0 < len(items_of(level[-1])) < TO_COUNT else OPEN  # whether the number rose decides nothing, or the closing would tell it
+            for j, there in enumerate(level):
+                page.put("class_by_level", {"curve": key, "level": j, "combinations": int(there.sum())}, OPEN if j == 0 else may if j == len(level) - 1 else UNSEEN,
+                         note=MINE["levels" if may == OPEN else "level 0"], held=MINE["few there"])
+            page.say(f"S14 H4 {other} {key}", SAYS["S14 shorter"], may, MINE["S14 few"].format(n=n, N=of_all), n_J=int(level[-1].sum()), N=of_all, n=n)
     page.finish()

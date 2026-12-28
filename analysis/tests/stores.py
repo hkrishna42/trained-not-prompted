@@ -90,7 +90,8 @@ class Shop:
     world's ID): the names of its six plans}, in the place of section 1's."""
 
     def __init__(self, root, monkeypatch, worlds=None):
-        """worlds: {a test world's ID: the fields that its file has otherwise}."""
+        """worlds: {a test world's ID: the fields that its file has otherwise, and with it the files of its twin and of its shifts}."""
+        self.fields = worlds or {}
         self.root, self.add, self.units, self.prices, self.plans, self.sha, self.first, self.lab, self.version = root, {}, {}, {}, {}, {}, {}, None, ""
         shop = self
 
@@ -106,7 +107,7 @@ class Shop:
                 return super().run(arm, name, seeds, change=fill, days=days or shop.days, **more)
 
         for w, first in ((W1, 1), (W2, 5)):
-            self.file(w, "test", first, **(worlds or {}).get(w, {}))
+            self.file(w, "test", first)
         frozen = {C.path_of(w): self.sha[w] for w in C.WORLDS}
         for name, value in {"Lab": Lab, "bytes_of": self.sha.__getitem__, "FROZEN": frozen,
                             "TREE": C.sha("".join(f"{path}\0{digest}\n" for path, digest in sorted(frozen.items())).encode())}.items():
@@ -122,6 +123,7 @@ class Shop:
         """Writes a world file. first: its seed 0 is pair u = first. j: its level of the lead time."""
         file = self.root / (path or C.path_of(name, family))
         file.parent.mkdir(parents=True, exist_ok=True)
+        moved = self.fields.get(moved.get("base_world_id", name), {}) | moved
         file.write_text(json.dumps(world(name, family, size(first), **moved)))
         self.sha[name], self.first[name] = R.sha(file), (first, j)
         return file
