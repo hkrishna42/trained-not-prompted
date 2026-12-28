@@ -1550,6 +1550,35 @@
     "prof-stats"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T3.7d",
+   "phase": "3",
+   "title": "The code for the secondary and descriptive analyses that read whole episodes, before any arm has a score",
+   "owner": "stats-analyst",
+   "deps": [
+    "T3.7b"
+   ],
+   "accept": "Code under analysis/ makes the first half of what T3.8's registered run owes beside the confirmatory tests: protocol 7.3's descriptive summaries with their warnings, 7.4's second list for every comparison, 7.5's S1, S2 without the shift curves, S3, S6 (5.5's metrics), S7, S8 and S9, 5.4's fallback and its small gaps, 8.6's sentence on held inputs beside S8 and S9, and 13.5's sentences that the pilot decides. Before any code is written, the expected answers on constructed inputs are written down, and each statistic has a case worked by hand or a second implementation. Every point that the text leaves open goes on the list of docs/review_responses/T3.7b-expected.md with its place in the code. The code takes its episodes through analysis/records.py, so the same stops hold, and it holds no second copy of a rule that confirm.py has. The documents are read as the five amendment texts will leave them, and neither is edited. No score of any arm is read, on dev worlds or elsewhere. The cited test run is made from main after the merge. The code is frozen with T3.7a's, before T3.7. Not here: S4, 8.8 and 8.10 (T6.3), S15 (T3.7a), and what reads single products (T3.7e).",
+   "review": [
+    "prof-stats"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T3.7e",
+   "phase": "3",
+   "title": "The code for the secondary analyses that read single products, before any arm has a score",
+   "owner": "stats-analyst",
+   "deps": [
+    "T3.7b"
+   ],
+   "accept": "Code under analysis/ makes the second half of what T3.8's registered run owes beside the confirmatory tests, the part that reads single products (by_sku.jsonl, the recorded days or the worlds' true parameters): 7.5's S10 with its split beside every claim about pricing, S11 with 5.6's figures, S12, S13 and S14 with their fixed sentences, and both of 5.4's lists of what D is made of, with their sentences, on the test pairs, on the pilot's pairs and at every shift level. The rules of T3.7d's acceptance hold here too: expected answers before the code, a case worked by hand or a second implementation for each statistic, open points on the list of docs/review_responses/T3.7b-expected.md, episodes through analysis/records.py, no second copy of a rule, constructed inputs only, neither document edited, the cited test run from main after the merge, and the freeze with T3.7a's code. Every figure that it writes to an open file is one that D-0307, D-0329 and Hari's answer to Q-040 let out; a figure that they keep in is written to a closed file and named in the report.",
+   "review": [
+    "prof-stats",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
   }
  ]
 }

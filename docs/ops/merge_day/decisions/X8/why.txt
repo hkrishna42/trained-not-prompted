@@ -1,0 +1,1 @@
+The harness allows such runs already, and its check stays as strict as it is. (b) would weaken the rule for every figure, so it is asked only for what cannot be repeated (Q-041). Under (d) a figure could be left out after it was seen (integrity-auditor, report r5 on T2.9b, B5). No test on test or shift worlds changes.

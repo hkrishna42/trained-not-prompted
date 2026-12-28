@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/266707906230/scratchpad/t210a/spike/full_size.py", line 17, in <module>
+    import realism_kit as kit
+  File "/Users/hari/code/retail-sim/.claude/worktrees/agent-ae860d0fde2cfe555/analysis/tests/realism_kit.py", line 20, in <module>
+    from analysis import realism
+ModuleNotFoundError: No module named 'analysis'
