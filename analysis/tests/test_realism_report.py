@@ -26,6 +26,12 @@ FIVE = [f"volume group {g}" for g in range(1, 6)]
 SOURCES = ["drawn from the data", "set at the low edge", "set at the high edge"]
 COUNT = "R-20261228-000000-c0047e"
 SLOWEST = "In the slowest group no test shows that a tail too light by twice the limit would be found, because no value of k makes it that light."
+DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+FARTHEST = "The farthest that any difference reaches with its own margin: {}. That decides whether the row is within the limit."
+SAME_COUNTS = ("Daily sales, zero days and high days are read from the same counts of the same items, and one fault, such as a wrong k, can show in all three. "
+               "Several rows that are unlike may therefore be one fault, and several that are within the limit are not separate confirmations.")
+CONFIRMED = ("In tests on simulated sales, a right simulator was called within the limit in 177 to 196 of 200 sets in these rows, and otherwise not settled, or unlike (4 to 23). "
+             "Not settled is therefore no sign of a fault here. A fault of twice the limit was called unlike in 200 of 200.")
 
 
 @pytest.fixture(scope="module")
@@ -78,10 +84,29 @@ def test_the_numbers_are_those_of_the_comparisons(written, run):
     for mine, theirs in zip(rows, compare.compare(sides.record(sales), held.side, groups), strict=True):
         a, b = mine["held_out"], theirs
         assert (a["verdict"], a["items"]) == (b["verdict"], b["items"])
-        for key in ("estimate", "margin", "limit", "recorded", "simulated"):
+        for key in ("estimate", "margin", "farthest", "farthest_at", "limit", "recorded", "simulated"):
             assert a.get(key) == b.get(key) or b[key] == math.inf and a[key] is None
+        assert ("farthest" in a) == (mine["comparison"] in ("daily_sales", "weekdays"))
     items = read(written, "blobs/items.json")
     assert [x["item"] for x in items["items"]] == run.items and items["items"][0]["b_hat"] == held.items[0]["b_hat"]
+
+
+def test_the_farthest_reach_stands_beside_the_interval(written):
+    """1.6 (event 3366): in every row of 2.1 and 2.3, with its count or weekday. Not on the in-sample side, which is never called
+    within the limit."""
+    assert report.COLUMNS[report.COLUMNS.index("low"):][:5] == ("low", "high", "farthest", "farthest_at", "limit") and not [c for c in report.COLUMNS if c.startswith("in_sample_farthest")]
+    with open(written / "blobs" / "exploratory_realism.csv") as f:
+        table = {(x["comparison"], x["row"]): x for x in csv.DictReader(f)}
+    for r in read(written, "blobs/exploratory_realism.json")["rows"]:
+        x, line = r["held_out"], table[report.TITLES[r["comparison"]], r["row"]]
+        assert not {"farthest", "farthest_at"} & r["in_sample"].keys()
+        if r["comparison"] not in ("daily_sales", "weekdays"):
+            assert (line["farthest"], line["farthest_at"]) == ("", "") and "farthest" not in line["says"]
+            continue
+        where = DAYS[x["farthest_at"]] if r["comparison"] == "weekdays" else f"at most {x['farthest_at']} unit{'s' * (x['farthest_at'] != 1)}"
+        assert float(line["farthest"]) == pytest.approx(x["farthest"], abs=5e-4) and line["farthest_at"] == where
+        assert FARTHEST.format(f"{line['farthest']} ({where})") in line["says"]
+        assert abs(x["farthest"]) <= max(-x["low"], x["high"]) and (x["verdict"] == "within the limit") == (abs(x["farthest"]) < x["limit"])
 
 
 def test_what_stands_in_git(written, run):
@@ -132,6 +157,7 @@ def test_the_figure_is_drawn_from_the_closed_file(written):
     assert (written / "blobs" / "exploratory_realism.pdf").read_text() == f"drawn from {source.name}, {source.stat().st_size} bytes"
     caption = read(written, "result.json")["caption"]
     assert [f"({x})" for x in "abcde"] == re.findall(r"\([a-e]\)", caption) and caption == read(written, "blobs/exploratory_realism.json")["caption"]
+    assert "Monday to Sunday. The intervals cover all seven at once. Whether a department is within the limit is judged with a margin for each weekday, which is never wider. (d)" in caption
 
 
 def test_the_claims_are_formatted_here(written):
@@ -141,11 +167,15 @@ def test_the_claims_are_formatted_here(written):
     row = result["weekdays"][0]["held_out"]
     assert float(claims["weekdays_FOODS_1_difference"]) == pytest.approx(row["estimate"], abs=5e-4)
     assert claims["weekdays_FOODS_1_interval"] == f"{report.num(row['low'], (0.0,))} to {report.num(row['high'], (0.1,))}"
+    assert claims["weekdays_FOODS_1_farthest"] == report.num(row["farthest"], (0.0, 0.1, -0.1)) and claims["weekdays_FOODS_1_farthest_weekday"] == DAYS[row["farthest_at"]]
     assert {k: v for k, v in claims.items() if k.startswith("count_")} == {  # what the paper may say of how often such verdicts are right
         "count_sets_of_each_kind": "200", "count_marks": "220", "count_missed": "2", "count_not_tested": "6",
         "count_right_called_unlike_from": "4 of 200", "count_right_called_unlike_to": "23 of 200", "count_right_called_within_from": "177 of 200", "count_right_called_within_to": "196 of 200",
         "count_twice_the_limit_called_unlike_from": "141 of 200", "count_twice_the_limit_called_unlike_to": "200 of 200",
         "count_the_limit_called_within_from": "2 of 200", "count_the_limit_called_within_to": "12 of 200",
+        "count_weekdays_right_called_within_from": "177 of 200", "count_weekdays_right_called_within_to": "196 of 200",
+        "count_weekdays_right_called_unlike_from": "4 of 200", "count_weekdays_right_called_unlike_to": "23 of 200",
+        "count_weekdays_twice_the_limit_called_unlike_from": "200 of 200", "count_weekdays_twice_the_limit_called_unlike_to": "200 of 200",
         "count_any_row_at_all_nb": "4 of 200", "count_any_row_at_all_zinb": "23 of 200", "count_any_row_at_all_edges": "4 of 200"}
 
 
@@ -171,19 +201,30 @@ def test_the_opening_sentence():
         "In 1 the difference is within a limit set beforehand, and in 1 that is not settled. "
         "The same days also chose the model, the comparison with the worlds is in-sample, and no test store was compared."),
         ("Of the 6 comparisons set beforehand, 2 have no result: price response, set at the high edge (fewer than five items); price response, drawn from the data (the fit has no finite answer). "
-        "That says nothing for or against the simulator.")]
+        "That says nothing for or against the simulator."), SAME_COUNTS]
     assert report.opening(made[2:4]) == [
         ("On held-out days the simulated demand is unlike the recorded sales in 0 of 2 comparisons. In 1 the difference is within a limit set beforehand, and in 1 that is not settled. "
-        "The same days also chose the model, the comparison with the worlds is in-sample, and no test store was compared.")]
+        "The same days also chose the model, the comparison with the worlds is in-sample, and no test store was compared."), SAME_COUNTS]  # event 3366, point 2
 
 
 def test_what_a_verdict_adds():
     """1.6 (event 3132, point 6)."""
-    row = {"at": 3, "recorded": 1.1, "simulated": 1.12}
-    assert report.says("weekdays", held("unlike", True, **row)) == [] and report.says("weekdays", held("not settled", **row)) == []
-    assert report.says("weekdays", held("within the limit", True, **row)) == ["A difference is there, and it is smaller than the limit."]
-    assert report.says("weekdays", held("not settled", True, **row)) == ["A difference is there; whether it passes the limit is not settled."]
+    row, reach = {"at": 3, "recorded": 1.1, "simulated": 1.12, "farthest": 0.0312, "farthest_at": 4}, FARTHEST.format("0.031 (Friday)")
+    assert report.says("weekdays", held("unlike", True, **row)) == [reach] and report.says("weekdays", held("not settled", **row)) == [reach]
+    assert report.says("weekdays", held("within the limit", True, **row)) == ["A difference is there, and it is smaller than the limit.", reach]
+    assert report.says("weekdays", held("not settled", True, **row)) == ["A difference is there; whether it passes the limit is not settled.", reach]
     assert report.says("weekdays", {"verdict": None, "why_none": "fewer than five items", "items": 3}) == []
+
+
+@pytest.mark.parametrize("comparison, farthest, at, words", [
+    ("weekdays", -0.0934, 3, "-0.093 (Thursday)"), ("weekdays", None, 3, "no bound (Thursday)"), ("weekdays", -0.0998, 0, "-0.0998 (Monday)"),  # not -0.100, the limit
+    ("daily_sales", 0.0312, 2, "0.031 (at most 2 units)"), ("daily_sales", -0.0499, 1, "-0.0499 (at most 1 unit)")])
+def test_the_farthest_reach_in_words(comparison, farthest, at, words):
+    """1.6 (event 3366), without a bound too, and never rounded to the limit."""
+    units = {side: {"over all days": 1.0, "after the rule": 1.0} for side in ("recorded", "simulated")}
+    row = held("not settled", farthest=farthest, farthest_at=at, mean_units_a_day=units) | {"limit": 0.10 if comparison == "weekdays" else 0.05}
+    assert report.says(comparison, row)[0] == FARTHEST.format(words)
+    assert " ".join(report.cells(comparison, row)[k] for k in ("farthest", "farthest_at")) == words.replace("(", "").replace(")", "")
 
 
 def zero_days(verdict, shown_by, over_all):
@@ -225,8 +266,8 @@ def test_what_high_days_say():
 def test_mean_units_are_printed_beside_daily_sales():
     """2.1 (event 3132, point 7)."""
     units = {"recorded": {"over all days": 1.234, "after the rule": 1.301}, "simulated": {"over all days": 1.198, "after the rule": 1.25}}
-    assert report.says("daily_sales", held("not settled", mean_units_a_day=units)) == [
-        "Mean units a day: 1.23 recorded and 1.20 simulated over all days, 1.30 and 1.25 after the rule. No limit was set for the level."]
+    assert report.says("daily_sales", held("not settled", mean_units_a_day=units, farthest=0.031, farthest_at=2)) == [
+        FARTHEST.format("0.031 (at most 2 units)"), "Mean units a day: 1.23 recorded and 1.20 simulated over all days, 1.30 and 1.25 after the rule. No limit was set for the level."]
 
 
 def test_the_sentence_on_the_interval(written):
@@ -238,12 +279,15 @@ def test_the_sentence_on_the_interval(written):
 
 
 def test_what_stands_beside_the_comparisons(written):
-    """Whatever they find: T2.4's own checks on these days, cited by run, and that this is no further evidence (3); the number of
-    comparisons and that the limits are judgements (1.6); and what no comparison isolates (1.4)."""
+    """Whatever they find: that one fault can show in several rows (event 3366, point 2), as in the closed file right after the
+    sentences that count rows; T2.4's own checks on these days, cited by run, and that this is no further evidence (3); the number
+    of comparisons and that the limits are judgements (1.6); and what no comparison isolates (1.4)."""
     result, theirs = read(written, "result.json"), read(finished().out, "result.json")
     assert result["what_the_fit_had_already_shown_on_these_days"] == {
         "run": finished().out.name, "holdout_checks": theirs["holdout_checks"], "item_stores_below_the_floor_on_k": theirs["dispersion_limits"]["holdout"]}
+    assert read(written, "blobs/exploratory_realism.json")["opens_with"][-1] == SAME_COUNTS
     assert result["beside_the_comparisons"] == [
+        SAME_COUNTS,
         "The comparisons below use the same days and the same fit. They look at the same evidence from another side and are not further evidence. The in-sample side is a third look at these days.",
         "21 comparisons were set beforehand on the held-out days, and the same 21 in-sample. No verdict is adjusted for their number.",
         "The limits are judgements that were made before any data were seen.",
@@ -305,7 +349,7 @@ def test_what_the_count_says(written):
 
 
 def test_what_the_count_says_when_nothing_is_missed(place):
-    """And if the slowest group is judged in one kind of set, its sentence is not true and is not printed."""
+    """And if the slowest group is judged in one kind of set, the sentence that no test shows it is not true and is not printed."""
     x = read(Path(place[0][3]), "result.json")
     for line in x["rates"]:
         if line["mark"]:
@@ -318,6 +362,52 @@ def test_what_the_count_says_when_nothing_is_missed(place):
     x["sets_without_a_fit"] = [{"kind": "nb", "seed": 20270004, "why": "no"}, {"kind": "edges", "seed": 20272009, "why": "no"}]
     says = report.told(x, COUNT)
     assert SLOWEST not in says and says[5].startswith("5 of them were not tested") and says[0].endswith("In 2 of them the fit did not converge, so they have no result in any row.")
+
+
+@pytest.mark.parametrize("tested, words", [
+    ({}, SLOWEST),
+    ({"nb": (160, 163)}, ("In the slowest group a tail too light by twice the limit could be tested only in the simulated sets of the kind nb, where it was found in 160 of 163. "
+                          "In the kinds zinb and edges too few sets can have such a tail, whatever the value of k, so it was not tested there.")),
+    ({"zinb": (150, 160), "edges": (101, 104)}, ("In the slowest group a tail too light by twice the limit could be tested only in the simulated sets of the kinds zinb and edges, where it was found in 150 of 160 and 101 of 104. "
+                                                 "In the kind nb too few sets can have such a tail, whatever the value of k, so it was not tested there.")),
+    ({"nb": (150, 200), "zinb": (150, 160), "edges": (101, 104)}, None)])
+def test_what_the_count_says_of_the_slowest_groups_tail(place, tmp_path, tested, words):
+    """Event 3156, point 6, and event 3366, point 3."""
+    out = tmp_path / COUNT
+    shutil.copytree(place[0][3], out)
+    x = read(out, "result.json")
+    for r in x["rates"]:
+        if (r["row"], r["fault"], r["simulator"]) == ("volume group 5", "tail too light", "twice the limit") and r["comparison"] == "high_days" and r["kind"] in tested:
+            r |= {"count": tested[r["kind"]][0], "sets": tested[r["kind"]][1], "mark": "holds"}
+    (out / "result.json").write_text(json.dumps(x))
+    counted = report.counted(out)
+    assert [s for s in counted["says"] if "slowest group" in s] == ([words] if words else [])
+    claims = report.claims_of({"metrics": {}, "counted": counted, "weekdays": []})
+    assert {k: v for k, v in claims.items() if "slowest" in k} == {f"count_slowest_tail_found_{kind}": f"{a} of {b}" for kind, (a, b) in tested.items()}
+
+
+def test_the_weekday_rows_say_how_often_a_right_simulator_was_confirmed(written):
+    """2.3 (event 3366, point 1): with these rows and no others, in the closed file and in git."""
+    for r in read(written, "blobs/exploratory_realism.json")["rows"] + read(written, "result.json")["weekdays"]:
+        assert (r["held_out"]["says"][-1:] == [CONFIRMED]) == (r["comparison"] == "weekdays") and "says" not in r["in_sample"]
+    for name in ("blobs/exploratory_realism.csv", "tables/exploratory_weekdays.csv"):
+        with open(written / name) as f:
+            assert sorted(x["row"] for x in csv.DictReader(f) if x["says"].endswith(CONFIRMED)) == ["FOODS_1", "FOODS_2", "FOODS_3"]
+
+
+@pytest.mark.parametrize("within, unlike, sets, twice, words", [
+    ((61, 88, 140), (0, 0, 0), (200, 200, 200), (196, 200, 199), "in 61 to 140 of 200 sets in these rows, and not settled in nearly all others. | in 196 to 200 of 200."),
+    ((61, 88, 140), (0, 1, 0), (200, 200, 200), (200, 200, 200), "in 61 to 140 of 200 sets in these rows, and otherwise not settled, or unlike (0 to 1). | in 200 of 200."),
+    ((61, 88, 140), (2, 2, 2), (198, 200, 200), (190, 200, 200), "in 61 of 198 to 140 of 200 sets in these rows, and otherwise not settled, or unlike (2). | in 190 of 198 to 200 of 200.")])
+def test_the_sentence_with_the_weekday_rows(within, unlike, sets, twice, words):
+    """T2.10a-expected.md, section 5. A row that was not tested and the rows of other comparisons stay out."""
+    line = lambda simulator, count, inside, n, **more: {"kind": "nb", "comparison": "weekdays", "row": "FOODS_1", "simulator": simulator, "fault": None, "count": count, "within the limit": inside, "sets": n, "mark": "holds", **more}
+    lines = [line("right", u, w, n) for w, u, n in zip(within, unlike, sets, strict=True)] + [line("twice the limit", c, 0, n) for c, n in zip(twice, sets, strict=True)]
+    lines += [line("right", 9, 3, 90, mark="not tested"), line("right", 30, 2, 200, comparison="zero_days"), line("twice the limit", 5, 0, 200, comparison="zero_days"),
+              line("the limit", 1, 1, 200), line("the limit", 2, 2, 200), line("right", 50, None, 200, comparison=None)]
+    first, last = words.split(" | ")
+    assert report.confirmed(lines) == (f"In tests on simulated sales, a right simulator was called within the limit {first} Not settled is therefore no sign of a fault here. "
+                                       f"A fault of twice the limit was called unlike {last}")
 
 
 def test_each_row_says_how_often_its_verdict_was_right(written, place):

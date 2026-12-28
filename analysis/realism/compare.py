@@ -1,5 +1,5 @@
 """The five comparisons of the realism report (T2.10): where simulated demand is unlike the recorded sales. "1.4" and the like
-are sections of docs/review_responses/T2.10a-definitions.md, on which prof-stats ruled (events 3132 and 3156).
+are sections of docs/review_responses/T2.10a-definitions.md, on which prof-stats ruled (events 3132, 3156 and 3366).
 
 Both sides come down to sums over days, by price week: observed on the recorded side, expected on the simulated one, from
 the simulator's own distribution (1.1). A difference is a function of such sums, so a resample of the price weeks is a matrix
@@ -169,23 +169,36 @@ def draws(weeks: int) -> Draws:
 
 
 def resample(sums, difference, weeks) -> tuple[np.ndarray, np.ndarray]:
-    """(the difference between the sides, how far each resample's is from it). sums: price weeks x quantities. `difference`
-    takes them added up over the weeks and may give a curve; a distance is then the largest one between the two curves.
-    A resample in which it cannot be worked out is infinitely far."""
+    """(the differences between the sides, how far each resample's are from them: resamples x differences). sums: price weeks
+    x quantities. `difference` takes them added up over the weeks. Where a resample gives nothing it is infinitely far."""
     estimate = difference(sums.sum(axis=0))
     with np.errstate(divide="ignore", invalid="ignore"):
-        far = np.concatenate([np.abs(difference(w @ sums) - estimate).max(axis=-1) for w in np.array_split(weeks, -(-len(weeks) // CHUNK))])
+        far = np.concatenate([np.abs(difference(w @ sums) - estimate) for w in np.array_split(weeks, -(-len(weeks) // CHUNK))])
     return estimate, np.where(np.isnan(far), math.inf, far)
 
 
-def scaled(point: float, n: int) -> float:
+def scaled(point, n: int):
     """The margin, from what 95% of the distances stay within: times the factor for n units."""
-    return float(point * math.sqrt(n / (n - 1)) * student.ppf(0.975, n - 1) / norm.ppf(0.975))
+    return point * math.sqrt(n / (n - 1)) * student.ppf(0.975, n - 1) / norm.ppf(0.975)
 
 
-def margin(distances, n: int) -> float:
+def margin(distances, n: int):
+    """From one distance for each resample, or from a column of them for each of several differences."""
     at = -(-19 * len(distances) // 20) - 1
-    return scaled(np.partition(distances, at)[at], n)
+    return scaled(np.partition(distances, at, axis=0)[at], n)
+
+
+def margins(blocks, difference, weeks) -> tuple[np.ndarray, float, np.ndarray]:
+    """(the differences between the sides; the margin that covers all of them at once, from the largest distance in each
+    resample; the margin of each one alone, 1.6). blocks: the sums behind some of the differences at a time, because the
+    distances of all of them may not fit into memory."""
+    n, gaps, own, largest_distance = weeks.shape[1], [], [], 0.0
+    for sums in blocks:
+        gap, far = resample(sums, difference, weeks)
+        gaps.append(gap)
+        own.append(margin(far, n))
+        largest_distance = np.maximum(largest_distance, far.max(axis=1))
+    return np.concatenate(gaps), margin(largest_distance, n), np.concatenate(own)
 
 
 # ---------------------------------------------------------------- 1.6: the verdicts
@@ -196,6 +209,18 @@ def judge(estimate: float, wide: float, limits, none: float = 0.0) -> tuple[str,
     if there and not limits[0] <= estimate <= limits[1]:
         return "unlike", there
     return "within the limit" if limits[0] < low and high < limits[1] else "not settled", there
+
+
+def largest(gaps, wide: float, own, limit: float) -> dict:
+    """A row of several differences (2.1, 2.3): the largest one, with the interval that covers all of them at once, and the
+    farthest that any of them reaches with its own margin. The interval decides "unlike" and whether a difference is there, the
+    farthest reach whether all of them lie inside the limit (1.6)."""
+    at, far = int(np.abs(gaps).argmax()), int((np.abs(gaps) + own).argmax())
+    reach = float(gaps[far] + np.copysign(own[far], gaps[far]))
+    verdict, there = judge(gaps[at], wide, (-limit, limit))
+    if verdict != "unlike":
+        verdict = "within the limit" if abs(reach) < limit else "not settled"
+    return {**interval(gaps[at], wide), "farthest": reach, "limit": limit, "verdict": verdict, "a_difference_is_there": there, "at": at, "farthest_at": far}
 
 
 def zero_limit(recorded_share: float) -> float:
@@ -216,7 +241,7 @@ def judge_zero_days(after, over_all, limit: float) -> tuple[str, list[str]]:
 
 
 def interval(estimate: float, wide: float) -> dict:
-    return {"estimate": float(estimate), "margin": wide, "low": float(estimate - wide), "high": float(estimate + wide)}
+    return {"estimate": float(estimate), "margin": float(wide), "low": float(estimate - wide), "high": float(estimate + wide)}
 
 
 # ---------------------------------------------------------------- 2: the comparisons
@@ -250,29 +275,30 @@ class Pair:
         """Price weeks x quantities, added up over the scored days of these item-stores."""
         return np.stack([np.add.reduceat((a[mine] * self.on[mine]).sum(axis=0), self.starts) for a in quantities], axis=1)
 
-    def resample(self, sums, difference) -> tuple[np.ndarray, float]:
-        estimate, far = resample(sums, difference, self.drawn.weeks)
-        return estimate, margin(far, len(self.starts))
-
     def daily_sales(self, mine) -> dict:
-        a, b = (side.upto(mine, self.on[mine], self.starts) for side in (self.seen, self.sim))
-        top = max(a.shape[1], b.shape[1])
-        a, b = (np.pad(x, ((0, 0), (0, top - x.shape[1])), mode="edge") for x in (a, b))
-        sums = np.hstack([a, b, self.by_week(mine, 1 - self.seen.zero, 1 - self.sim.zero)])
-        gap, wide = self.resample(sums, lambda t: t[..., top:2 * top] / t[..., -1:] - t[..., :top] / t[..., -2:-1])
-        x, t = int(np.abs(gap).argmax()), sums.sum(axis=0)
-        recorded, simulated = t[:top] / t[-2], t[top:2 * top] / t[-1]
-        verdict, there = judge(gap[x], wide, (-DAILY_LIMIT, DAILY_LIMIT))
+        recorded, simulated = (side.upto(mine, self.on[mine], self.starts) for side in (self.seen, self.sim))
+        top = recorded.shape[1]  # 2.1: x up to the largest recorded count. Beyond it the gap can only shrink
+        simulated = np.pad(simulated[:, :top], ((0, 0), (0, max(0, top - simulated.shape[1]))), mode="edge")
+        whole = self.by_week(mine, 1 - self.seen.zero, 1 - self.sim.zero)
+
+        def gap(t):
+            """t: the recorded parts, as many simulated ones, the recorded whole, the simulated whole."""
+            n = t.shape[-1] // 2 - 1
+            return t[..., n:2 * n] / t[..., -1:] - t[..., :n] / t[..., -2:-1]
+        some = np.array_split(np.arange(top), -(-top // BLOCK))
+        row = largest(*margins([np.hstack([recorded[:, x], simulated[:, x], whole]) for x in some], gap, self.drawn.weeks), DAILY_LIMIT)
+        recorded, simulated = (part.sum(axis=0) / days for part, days in zip((recorded, simulated), whole.sum(axis=0), strict=True))
         units = {name: self.by_week(mine, side.units, np.ones(side.units.shape), 1 - side.suspect).sum(axis=0) for name, side in (("recorded", self.seen), ("simulated", self.sim))}
-        return {**interval(gap[x], wide), "limit": DAILY_LIMIT, "verdict": verdict, "a_difference_is_there": there, "at": x + 1,
-                "recorded": float(recorded[x]), "simulated": float(simulated[x]),
+        x = row["at"]
+        return {**row, "at": x + 1, "farthest_at": row["farthest_at"] + 1, "recorded": float(recorded[x]), "simulated": float(simulated[x]),
                 "mean_units_a_day": {name: {OVER_ALL: float(u / n), AFTER: float(u / kept)} for name, (u, n, kept) in units.items()},
                 "curve": {"recorded": recorded.tolist(), "simulated": simulated.tolist()}}
 
     def zero_days(self, mine) -> dict:
         after, over_all = (self.by_week(mine, *(q for side in (self.seen, self.sim) for q in part(side))) for part in
                            (lambda side: (side.zero - side.suspect, 1 - side.suspect), lambda side: (side.zero, np.ones(side.zero.shape))))
-        (a, wide), (b, wide_all), t, u = self.resample(after, share_gap), self.resample(over_all, share_gap), after.sum(axis=0), over_all.sum(axis=0)
+        (a, wide, _), (b, wide_all, _) = (margins([sums], share_gap, self.drawn.weeks) for sums in (after, over_all))
+        t, u = after.sum(axis=0), over_all.sum(axis=0)
         limit = zero_limit(t[0] / t[1])
         verdict, shown_by = judge_zero_days((a[0], wide), (b[0], wide_all), limit)
         return {"after_the_rule": {**interval(a[0], wide), "recorded": float(t[0] / t[1]), "simulated": float(t[2] / t[3])},
@@ -285,16 +311,14 @@ class Pair:
         for n, a in enumerate((self.seen.units, 1 - self.seen.suspect, self.sim.units, 1 - self.sim.suspect)):
             np.add.at(sums[n], (self.r.week, self.r.weekday), (a[mine] * self.on[mine]).sum(axis=0) * ~self.r.event)
         sums = np.hstack(sums)
-        gap, wide = self.resample(sums, lambda t: weekday_index(t[..., 14:]) - weekday_index(t[..., :14]))
-        d, t = int(np.abs(gap).argmax()), sums.sum(axis=0)
+        row = largest(*margins([sums], lambda t: weekday_index(t[..., 14:]) - weekday_index(t[..., :14]), self.drawn.weeks), WEEKDAY_LIMIT)
+        d, t = row["at"], sums.sum(axis=0)
         recorded, simulated = weekday_index(t[:14]), weekday_index(t[14:])
-        verdict, there = judge(gap[d], wide, (-WEEKDAY_LIMIT, WEEKDAY_LIMIT))
-        return {**interval(gap[d], wide), "limit": WEEKDAY_LIMIT, "verdict": verdict, "a_difference_is_there": there, "at": d,
-                "recorded": float(recorded[d]), "simulated": float(simulated[d]), "curve": {"recorded": recorded.tolist(), "simulated": simulated.tolist()}}
+        return {**row, "recorded": float(recorded[d]), "simulated": float(simulated[d]), "curve": {"recorded": recorded.tolist(), "simulated": simulated.tolist()}}
 
     def high_days(self, mine) -> dict:
         sums = self.by_week(mine, *(q for side in (self.seen, self.sim) for q in (side.above(self.high), 1 - side.suspect)))
-        gap, wide = self.resample(sums, share_gap)
+        gap, wide, _ = margins([sums], share_gap, self.drawn.weeks)
         t = sums.sum(axis=0)
         limit = float(t[2] / t[3] / 2)
         verdict, there = judge(gap[0], wide, (-limit, limit))

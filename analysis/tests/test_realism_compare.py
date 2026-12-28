@@ -6,7 +6,16 @@ from itertools import product
 
 import numpy as np
 import pytest
-from realism_kit import WINDOW, Slow, factor_of, in_long_runs, made, point_95, record
+from realism_kit import (
+    WINDOW,
+    Slow,
+    factor_of,
+    in_long_runs,
+    made,
+    point_95,
+    record,
+    verdict_of,
+)
 from scipy.optimize import brentq
 from scipy.stats import nbinom
 
@@ -141,14 +150,22 @@ def test_every_row_by_the_second_implementation(zero_share, quiet):
     draws = compare.Draws(weeks=rng.multinomial(26, [1 / 26] * 26, 40).astype(float), items=lambda n: np.random.default_rng(10).multinomial(n, [1 / n] * n, 40).astype(float))
     mine, whole = np.arange(4, 16), list(range(26))
     rows = compare.compare(r, side, groups(**dict.fromkeys(compare.COMPARISONS, mine)), draws)
-    slow = Slow(r, side, top=60)
+    slow = Slow(r, side, top=int((r.y * side.inside)[mine, -WINDOW:].max()))  # 2.1: x up to the largest recorded count
     listing = [[w for w in whole for _ in range(int(times[w]))] for times in draws.weeks]
     for name, field in (("daily_sales", ""), ("zero_after_the_rule", "after_the_rule"), ("zero_over_all_days", "over_all_days"), ("weekdays", ""), ("high_days", "")):
         d = getattr(slow, name)(mine, whole)
-        margin = factor_of(26) * point_95([np.abs(getattr(slow, name)(mine, weeks) - d).max() for weeks in listing])
+        distances = np.array([np.abs(getattr(slow, name)(mine, weeks) - d) for weeks in listing])
+        margin = factor_of(26) * point_95(distances.max(axis=1))
         row = one(rows, "zero_days")[field] if field else one(rows, name)
         assert row["estimate"] == pytest.approx(d[np.abs(d).argmax()], abs=1e-4 if name == "daily_sales" else 1e-9)  # with its sign
         assert row["margin"] == pytest.approx(margin, abs=2e-4 if name == "daily_sales" else 1e-9)
+        if name in ("daily_sales", "weekdays"):  # 1.6: a margin for each difference
+            own = factor_of(26) * np.array([point_95(x) for x in distances.T])
+            at = np.argmax(np.abs(d) + own)
+            assert row["farthest"] == pytest.approx(d[at] + math.copysign(own[at], d[at]), abs=3e-4 if name == "daily_sales" else 1e-9)
+            assert row["farthest_at"] == at + (name == "daily_sales") and row["verdict"] == verdict_of(d, margin, own, row["limit"])
+        else:
+            assert "farthest" not in row  # one difference has one margin
     row, f = one(rows, "prices"), slow.price_factor(mine, whole)
     by_week = factor_of(26) * point_95([abs(slow.price_factor(mine, weeks) - f) for weeks in listing])
     items = np.unique(r.item[mine])
@@ -159,6 +176,22 @@ def test_every_row_by_the_second_implementation(zero_share, quiet):
     assert row["margin"] == max(row["margin_by_week"], row["margin_by_item"])
 
 
+def test_a_right_simulator_whose_interval_passes_the_limit_by_the_second_implementation():
+    """2.3 in the case that event 3366 is about: the margin that covers all seven weekdays passes the limit, and no weekday does so
+    with its own. T2.10a-expected.md, section 3. The seed is the first from 100 on that gives such a case."""
+    r, side = made(seed=125, items=8, stores=6)
+    draws = compare.Draws(weeks=np.random.default_rng(24).multinomial(26, [1 / 26] * 26, 40).astype(float), items=None)
+    mine, slow = np.arange(48), Slow(r, side, top=1)
+    row = one(compare.compare(r, side, {"weekdays": {"one": mine}}, draws), "weekdays")
+    d = slow.weekdays(mine, range(26))
+    distances = np.array([np.abs(slow.weekdays(mine, [w for w in range(26) for _ in range(int(times[w]))]) - d) for times in draws.weeks])
+    margin, own = factor_of(26) * point_95(distances.max(axis=1)), factor_of(26) * np.array([point_95(x) for x in distances.T])
+    assert np.abs(d).max() + margin > 0.10 > (np.abs(d) + own).max() and np.abs(d).max() + own[np.abs(d).argmax()] < (np.abs(d) + own).max()
+    assert row["verdict"] == verdict_of(d, margin, own, 0.10) == "within the limit"
+    assert max(-row["low"], row["high"]) == pytest.approx(np.abs(d).max() + margin) and abs(row["farthest"]) == pytest.approx((np.abs(d) + own).max())
+    assert row["farthest_at"] == (np.abs(d) + own).argmax() != row["at"] == np.abs(d).argmax()  # and it is not the largest one that reaches farthest
+
+
 # ---------------------------------------------------------------- 1.5: the interval
 def test_the_margin():
     """95% of the distances, 1.07 for 26 weeks; beyond every limit if more than 5% of the resamples are infinitely far."""
@@ -166,6 +199,37 @@ def test_the_margin():
     assert round(factor_of(26), 2) == 1.07
     assert compare.margin(np.array([1.0] * 95 + [math.inf] * 5), 26) == pytest.approx(factor_of(26))
     assert compare.margin(np.array([1.0] * 94 + [math.inf] * 6), 26) == math.inf
+
+
+def test_each_difference_has_the_margin_of_its_own_distances():
+    """T2.10a-expected.md, section 2: in resample i of 20 the first difference is i away and the second 21 - i. All but two weeks
+    hold nothing."""
+    i, sums, weeks = np.arange(1, 21), np.zeros((26, 2)), np.zeros((20, 26))
+    sums[0, 0] = sums[1, 1] = 1
+    weeks[:, 0], weeks[:, 1] = 1 + i, 22 - i
+    for blocks in ([sums], [sums[:, :1], sums[:, 1:]], [sums[:, 1:], sums[:, :1]]):  # together, and one difference at a time
+        gap, wide, own = compare.margins(blocks, lambda t: t, weeks)
+        assert gap.tolist() == [1, 1] and own == pytest.approx([19 * factor_of(26)] * 2) and wide == pytest.approx(20 * factor_of(26))
+
+
+def test_daily_sales_do_not_depend_on_how_many_counts_are_worked_out_at_a_time(monkeypatch):
+    """Nor do they go beyond the largest recorded count (2.1). The simulated curve itself is always made in the same steps here."""
+    r, side = made(seed=25, level=(0.5, 1.5))
+    curve = compare.Simulated.upto
+
+    def upto(self, *a):
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(compare, "BLOCK", 32)
+            return curve(self, *a)
+    monkeypatch.setattr(compare.Simulated, "upto", upto)
+    rows = []
+    for counts in (32, 7, 1):
+        monkeypatch.setattr(compare, "BLOCK", counts)
+        rows.append(one(compare.compare(r, replace(side, k=side.k / 3), {"daily_sales": {"one": np.arange(20)}}), "daily_sales"))
+    assert len(rows[0]["curve"]["recorded"]) == len(rows[0]["curve"]["simulated"]) == r.y[:, -WINDOW:].max() > 32
+    for row in rows[1:]:
+        assert (row["verdict"], row["at"], row["farthest_at"], row["curve"]) == tuple(rows[0][k] for k in ("verdict", "at", "farthest_at", "curve"))
+        assert [row[k] for k in ("estimate", "margin", "farthest")] == pytest.approx([rows[0][k] for k in ("estimate", "margin", "farthest")], rel=1e-12)
 
 
 def test_the_resamples_are_protocol_7_3s():
@@ -180,16 +244,17 @@ def test_the_margin_is_the_distance_between_two_curves():
     sums = np.eye(4)
     difference = lambda t: t / t.sum(-1, keepdims=True)
     estimate, distances = compare.resample(sums, difference, np.array([[4.0, 0, 0, 0], [0, 4.0, 0, 0]]))
-    assert estimate == pytest.approx([0.25] * 4) and distances == pytest.approx([0.75, 0.75])
+    assert estimate == pytest.approx([0.25] * 4) and distances == pytest.approx(np.array([[0.75, 0.25, 0.25, 0.25], [0.25, 0.75, 0.25, 0.25]]))
+    assert compare.margins([sums], difference, np.array([[4.0, 0, 0, 0], [0, 4.0, 0, 0]]))[1] == pytest.approx(0.75 * factor_of(4))
     turned = lambda t: np.where(np.arange(2) == (t[..., :1] > 1), 0.2, -0.2)
-    assert compare.resample(np.ones((2, 1)), turned, np.array([[1.0, 0.0]]))[1] == pytest.approx([0.4])  # both largest gaps are 0.2
+    assert compare.margins([np.ones((2, 1))], turned, np.array([[1.0, 0.0]]))[1] == pytest.approx(0.4 * factor_of(2))  # both largest gaps are 0.2
 
 
 def test_a_resample_that_gives_nothing_is_infinitely_far():
     """A week without a selling day, drawn again and again, has no share of anything."""
     share = lambda t: t[..., :1] / t[..., 1:]
     estimate, far = compare.resample(np.array([[0.0, 0.0], [1.0, 2.0]]), share, np.array([[2.0, 0.0], [0.0, 2.0]]))
-    assert estimate == pytest.approx([0.5]) and far.tolist() == [math.inf, 0.0]
+    assert estimate == pytest.approx([0.5]) and far.tolist() == [[math.inf], [0.0]]
 
 
 # ---------------------------------------------------------------- 1.6: the verdicts
@@ -213,6 +278,37 @@ def test_which_side_sets_a_limit():
     (0.04, 0.02, "not settled", True), (-0.08, 0.05, "unlike", True), (-0.03, 0.01, "within the limit", True), (0.0, math.inf, "not settled", False)])
 def test_the_three_verdicts(estimate, margin, verdict, there):
     assert compare.judge(estimate, margin, (-0.05, 0.05)) == (verdict, there)
+
+
+@pytest.mark.parametrize("gap,own,wide,limit,ends,reach,whose,verdict,there", [  # T2.10a-expected.md, section 1
+    ((0.03, -0.02, 0.01), (0.05, 0.04, 0.05), 0.08, 0.10, (-0.05, 0.11), 0.08, 0, "within the limit", False),    # a: the interval passes the limit
+    ((0.05, -0.02, 0.0), (0.03, 0.09, 0.02), 0.09, 0.10, (-0.04, 0.14), -0.11, 1, "not settled", False),         # b: a smaller difference decides
+    ((0.05, -0.02, 0.0), (0.02, 0.06, 0.02), 0.06, 0.10, (-0.01, 0.11), -0.08, 1, "within the limit", False),    # c
+    ((0.07, 0.01), (0.02, 0.02), 0.05, 0.10, (0.02, 0.12), 0.09, 0, "within the limit", True),                   # d
+    ((0.05, 0.02, 0.0), (0.01, 0.02, 0.01), 0.03, 0.10, (0.02, 0.08), 0.06, 0, "within the limit", True),        # e
+    ((0.12, 0.01), (0.03, 0.03), 0.05, 0.10, (0.07, 0.17), 0.15, 0, "unlike", True),                             # f
+    ((-0.12, 0.01), (0.03, 0.03), 0.13, 0.10, (-0.25, 0.01), -0.15, 0, "not settled", False),                    # g
+    ((0.02, 0.01), (0.03, math.inf), math.inf, 0.10, (-math.inf, math.inf), math.inf, 1, "not settled", False),  # h
+    ((0.0625, 0.0), (0.0625, 0.03125), 0.0625, 0.125, (0.0, 0.125), 0.125, 0, "not settled", False)])            # i: exactly at the limit
+def test_the_largest_of_several_differences_and_the_one_that_reaches_farthest(gap, own, wide, limit, ends, reach, whose, verdict, there):
+    row = compare.largest(np.array(gap), wide, np.array(own), limit)
+    assert (row["verdict"], row["a_difference_is_there"], row["farthest_at"], row["at"]) == (verdict, there, whose, 0)
+    assert row["farthest"] == pytest.approx(reach) and (row["low"], row["high"]) == pytest.approx(ends)
+    assert (row["estimate"], row["margin"], row["limit"]) == (gap[0], wide, limit)
+
+
+def test_a_margin_for_each_moves_a_row_in_one_direction_only():
+    """Event 3366: unlike and "a difference is there" are the interval's alone, and nothing leaves "within the limit"."""
+    rng, moved, counts = np.random.default_rng(23), 0, {}
+    for _ in range(10_000):
+        gap, own = rng.normal(0, rng.choice([0.02, 0.06]), n := rng.integers(1, 8)), rng.uniform(0, 0.08, n)
+        wide = own.max() * (1 if n == 1 else rng.uniform(1, 1.6))
+        row, (before, there) = compare.largest(gap, wide, own, 0.1), compare.judge(gap[np.abs(gap).argmax()], wide, (-0.1, 0.1))
+        assert row["a_difference_is_there"] == there and (row["verdict"] == "unlike") == (before == "unlike")
+        assert (row["verdict"] == "within the limit") == bool((gap - own > -0.1).all() and (gap + own < 0.1).all())
+        assert row["verdict"] == before or (n > 1 and (before, row["verdict"]) == ("not settled", "within the limit"))
+        moved, counts[before] = moved + (row["verdict"] != before), counts.get(before, 0) + 1
+    assert moved > 500 and min(counts.values()) > 500 and len(counts) == 3  # the cases reach every verdict
 
 
 def test_the_verdict_on_a_price_factor():

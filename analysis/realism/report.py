@@ -34,7 +34,8 @@ DEFINITIONS = fit.ROOT / "docs" / "review_responses" / "T2.10a-definitions.md"
 LEDGER = fit.ROOT / "harness" / "ledger" / "events.jsonl"
 OPEN = ("weekdays",)  # the comparisons whose rows may stand in git. The others wait for Q-040
 CAPTION = ("Recorded sales and simulated demand at the six train-and-dev stores on the held-out days. (a) Share of selling days with at most x units, by volume group, numbered from the best sellers down. "
-           "(b) Share of days without a sale, long runs without one left out. (c) Mean sales of a weekday over the average of the seven, Monday to Sunday. (d) How much sales moved "
+           "(b) Share of days without a sale, long runs without one left out. (c) Mean sales of a weekday over the average of the seven, Monday to Sunday. The intervals cover all seven at once. "
+           "Whether a department is within the limit is judged with a margin for each weekday, which is never wider. (d) How much sales moved "
            "with the price, as a factor of what the simulator says, for items whose elasticity the data gave (drawn) and for those placed at an edge of their band (low, high). "
            "(e) Share of days above the count that simulated demand does not exceed with probability 0.95. ")
 TITLES = dict(zip(compare.COMPARISONS, ("daily sales", "zero days", "weekday pattern", "price response", "high days"), strict=True))
@@ -47,6 +48,8 @@ ORIGIN = {True: "simulated", False: "fitted-M5"}  # T2.4's data_origin, by --sim
 COUNTED = {  # the count's rates: of which simulator, which of its numbers, and which end of their range speaks against the test
     "right_called_unlike": ("right", "count", "most"), "right_called_within": ("right", "within the limit", "fewest"),
     "twice_the_limit_called_unlike": ("twice the limit", "count", "fewest"), "the_limit_called_within": ("the limit", "count", "most")}
+SAME_COUNTS = ("Daily sales, zero days and high days are read from the same counts of the same items, and one fault, such as a wrong k, can show in all three. "
+               "Several rows that are unlike may therefore be one fault, and several that are within the limit are not separate confirmations.")
 
 
 # ---------------------------------------------------------------- numbers as they are printed
@@ -65,6 +68,11 @@ def marks_of(row) -> tuple:
     return (0.0, 1.0, *limit) if isinstance(limit, list) else (0.0, limit, -limit)
 
 
+def where(name: str, at: int) -> str:
+    """Which of its differences a row of 2.1 or 2.3 names."""
+    return WEEKDAYS[at] if name == "weekdays" else f"at most {at} unit{'' if at == 1 else 's'}"
+
+
 # ---------------------------------------------------------------- the sentences
 def says(name: str, x: dict) -> list[str]:
     """What the report says of one held-out row, beside its verdict and numbers."""
@@ -72,6 +80,8 @@ def says(name: str, x: dict) -> list[str]:
         return []
     added = {"within the limit": "A difference is there, and it is smaller than the limit.", "not settled": "A difference is there; whether it passes the limit is not settled."}
     out = [added[x["verdict"]]] if x["a_difference_is_there"] and x["verdict"] in added else []
+    if "farthest" in x:
+        out.append(f"The farthest that any difference reaches with its own margin: {num(x['farthest'], marks_of(x))} ({where(name, x['farthest_at'])}). That decides whether the row is within the limit.")
     if name == "daily_sales":
         r, s = (x["mean_units_a_day"][side] for side in ("recorded", "simulated"))
         two = lambda y: num(y, digits=2)
@@ -100,7 +110,7 @@ def says(name: str, x: dict) -> list[str]:
 
 
 def opening(rows) -> list[str]:
-    """1.6: the sentence that the report opens with, and one more if some rows have no result."""
+    """1.6: the sentence that the report opens with, one more if some rows have no result, and what the rows have in common."""
     of = lambda verdict: [f"{TITLES[r['comparison']]}, {r['row']}" for r in rows if r["held_out"]["verdict"] == verdict]
     unlike, within, unsettled = of("unlike"), of("within the limit"), of("not settled")
     out = [(f"On held-out days the simulated demand is unlike the recorded sales in {len(unlike)} of {len(unlike) + len(within) + len(unsettled)} comparisons{': ' if unlike else ''}{'; '.join(unlike)}. "
@@ -108,12 +118,13 @@ def opening(rows) -> list[str]:
            "The same days also chose the model, the comparison with the worlds is in-sample, and no test store was compared.")]
     if none := [f"{TITLES[r['comparison']]}, {r['row']} ({r['held_out']['why_none']})" for r in rows if r["held_out"]["verdict"] is None]:
         out.append(f"Of the {len(rows)} comparisons set beforehand, {len(none)} {'has' if len(none) == 1 else 'have'} no result: {'; '.join(none)}. That says nothing for or against the simulator.")
-    return out
+    return [*out, SAME_COUNTS]
 
 
 def beside(n: int) -> list[str]:
-    """What the report says whatever its comparisons find (3, 1.6 and 1.4)."""
-    return ["The comparisons below use the same days and the same fit. They look at the same evidence from another side and are not further evidence. The in-sample side is a third look at these days.",
+    """What the report says whatever its comparisons find (1.6, 3, 1.6 again and 1.4)."""
+    return [SAME_COUNTS,
+            "The comparisons below use the same days and the same fit. They look at the same evidence from another side and are not further evidence. The in-sample side is a third look at these days.",
             f"{n} comparisons were set beforehand on the held-out days, and the same {n} in-sample. No verdict is adjusted for their number.",
             "The limits are judgements that were made before any data were seen.",
             "No comparison isolates event days. A fault there can stay unseen, and the simulator then looks more like the data than it is."]
@@ -149,35 +160,65 @@ def counted(folder: Path) -> dict:
         need(x["code"]["realism"][name] == fit.sha256(Path(__file__).parent / name), f"{folder.name} was made with another {name}")
     then = x["code"]["calibration"]["rests_on"]
     return {"run": folder.name, **{k: x["metrics"][k] for k in ("marks", "hold", "missed", "not_tested")}, **{k: x[k] for k in ("kinds", "sets_of_each_kind", "sets_without_a_fit", "config")},
-            "changed_since": [name for name, sha in now["rests_on"].items() if then.get(name) != sha], **ends(x), "says": told(x, folder.name), "lines": [r for r in x["rates"] if r["mark"]]}
+            "changed_since": [name for name, sha in now["rests_on"].items() if then.get(name) != sha], "ends": ends(x["rates"]), "weekdays": ends(weekday_rows(x["rates"])),
+            "any_row_at_all": any_row(x["rates"]), "slowest_tail_found": {r["kind"]: f"{r['count']} of {r['sets']}" for r in slowest_tail(x["rates"]) if r["mark"] != "not tested"},
+            "says": told(x, folder.name), "lines": [r for r in x["rates"] if r["mark"]]}
 
 
 def named(r: dict) -> str:
     return (f"{TITLES[r['comparison']]}, {r['row']}" if r["comparison"] else r["row"]) + (f", {r['fault']}" if r["fault"] else "") + f" ({r['kind']})"
 
 
-def ends(x: dict) -> dict:
-    """The lowest and the highest of the count's rates over the rows that were tested, and in how many sets a right simulator was
-    called unlike in any row at all."""
-    judged, out = [r for r in x["rates"] if r["mark"] in ("holds", "missed")], {}
+def ends(lines) -> dict:
+    """The lowest and the highest of the count's rates over those of these rows that were tested."""
+    out = {}
     for column, (simulator, key, worst) in COUNTED.items():
-        low, *_, high = sorted((r for r in judged if r["simulator"] == simulator and r["comparison"]), key=lambda r: r[key] / r["sets"])
+        low, *_, high = sorted((r for r in lines if r["mark"] in ("holds", "missed") and r["simulator"] == simulator and r["comparison"]), key=lambda r: r[key] / r["sets"])
         out[column] = {"from": f"{low[key]} of {low['sets']}", "to": f"{high[key]} of {high['sets']}", "worst": worst, "in": named(high if worst == "most" else low)}
-    return {"ends": out, "any_row_at_all": {r["kind"]: f"{r['count']} of {r['sets']}" for r in judged if r["row"] == rates.ANY}}
+    return out
+
+
+def any_row(lines) -> dict[str, str]:
+    """By kind of set, in how many a right simulator was called unlike in any row at all."""
+    return {r["kind"]: f"{r['count']} of {r['sets']}" for r in lines if r["mark"] and r["row"] == rates.ANY}
+
+
+def weekday_rows(lines) -> list[dict]:
+    return [r for r in lines if r["comparison"] == "weekdays"]
+
+
+def slowest_tail(lines) -> list[dict]:
+    """For each kind of set, the mark for a tail too light by twice the limit in the slowest group (4)."""
+    return [r for r in lines if r["mark"] and (r["comparison"], r["row"], r["fault"], r["simulator"]) == ("high_days", f"volume group {m5.STRATA}", "tail too light", "twice the limit")]
+
+
+def between(e: dict) -> str:
+    """Both ends in a sentence: 3 to 40 of 200, 61 of 198 to 140 of 200, or 200 of 200 where they are the same."""
+    low, high = (e[end].split(" of ") for end in ("from", "to"))
+    return e["to"] if low == high else f"{low[0] if low[1] == high[1] else e['from']} to {e['to']}"
+
+
+def confirmed(lines) -> str:
+    """What stands with the weekday rows (2.3): how often the count confirmed a right simulator there, and found a wrong one."""
+    e = ends(weekday_rows(lines))
+    unlike = list(dict.fromkeys(e["right_called_unlike"][end].split(" of ")[0] for end in ("from", "to")))
+    others = "not settled in nearly all others" if unlike == ["0"] else f"otherwise not settled, or unlike ({' to '.join(unlike)})"
+    return (f"In tests on simulated sales, a right simulator was called within the limit in {between(e['right_called_within'])} sets in these rows, and {others}. "
+            f"Not settled is therefore no sign of a fault here. A fault of twice the limit was called unlike in {between(e['twice_the_limit_called_unlike'])}.")
 
 
 def told(x: dict, run: str) -> list[str]:
     """What the count says, in its own numbers: a pass allows more than the target, so no sentence claims the target."""
-    marks, found = [r for r in x["rates"] if r["mark"]], ends(x)
+    marks, found = [r for r in x["rates"] if r["mark"]], ends(x["rates"])
     many = lambda r: f"{r['count']} of {r['sets']}"
     which = lambda r: f"{named(r)}, {'a right simulator' if r['simulator'] == 'right' else 'wrong by ' + r['simulator']}"
-    span = lambda column: "in {from} to {to} sets, the {worst} in {in}.".format(**found["ends"][column])
+    span = lambda column: "in {from} to {to} sets, the {worst} in {in}.".format(**found[column])
     missed, untested = ([r for r in marks if r["mark"] == mark] for mark in ("missed", "not tested"))
     unfitted, verb = len(x["sets_without_a_fit"]), lambda n: "was" if n == 1 else "were"
     out = [f"How often such verdicts are right was counted on simulated sales whose truth is known, {x['sets_of_each_kind']} sets of each of {len(x['kinds'])} kinds ({run})."
            + (f" In {unfitted} of them the fit did not converge, so they have no result in any row." if unfitted else ""),
            f"Row by row, a right simulator was called unlike the data {span('right_called_unlike')} In any row at all that happened in "
-           + ", ".join(f"{n} ({kind})" for kind, n in found["any_row_at_all"].items())
+           + ", ".join(f"{n} ({kind})" for kind, n in any_row(marks).items())
            + f". It was called within the limit {span('right_called_within')} Where that is rare, a right simulator is mostly called not settled.",
            f"One that is wrong by twice the limit was called unlike {span('twice_the_limit_called_unlike')}",
            f"One that is wrong by exactly the limit was called within the limit {span('the_limit_called_within')}",
@@ -186,8 +227,13 @@ def told(x: dict, run: str) -> list[str]:
            + f". A mark is missed only at a count that a rate exactly at its target would give with a probability below {x['a_mark_fails_on_a_count_less_likely_than']}, so one that holds does not show that the rate is at its target."]
     if untested:
         out.append(f"{len(untested)} of them {verb(len(untested))} not tested, because fewer than {x['least_sets']} sets have a result there: " + "; ".join(f"{which(r)}: {r['sets']} sets" for r in untested) + ".")
-    slowest = [r["mark"] for r in marks if (r["comparison"], r["row"], r["fault"], r["simulator"]) == ("high_days", f"volume group {m5.STRATA}", "tail too light", "twice the limit")]
-    if set(slowest) == {"not tested"}:
+    slowest = slowest_tail(marks)
+    tested, none = ([r for r in slowest if (r["mark"] == "not tested") == no] for no in (False, True))
+    kinds = lambda rows: f"kind{'s' * (len(rows) > 1)} {' and '.join(r['kind'] for r in rows)}"
+    if none and tested:
+        out.append(f"In the slowest group a tail too light by twice the limit could be tested only in the simulated sets of the {kinds(tested)}, where it was found in {' and '.join(map(many, tested))}. "
+                   f"In the {kinds(none)} too few sets can have such a tail, whatever the value of k, so it was not tested there.")
+    elif none:
         out.append("In the slowest group no test shows that a tail too light by twice the limit would be found, because no value of k makes it that light.")
     return out
 
@@ -222,13 +268,14 @@ def joined(held, worlds, lines) -> list[dict]:
     for a, b in zip(held, worlds, strict=True):
         name, a, b = a["comparison"], *({k: v for k, v in shown(x).items() if k not in ("comparison", "row")} for x in (a, b))
         if b["verdict"] is not None:
-            b = {k: v for k, v in b.items() if k not in ("a_difference_is_there", "shown_by")} | {"verdict": "unlike" if b["verdict"] == "unlike" else NO_FLAG}
+            b = {k: v for k, v in b.items() if k not in ("a_difference_is_there", "shown_by", "farthest", "farthest_at")} | {"verdict": "unlike" if b["verdict"] == "unlike" else NO_FLAG}
         row = held[len(out)]["row"]
-        out.append({"comparison": name, "row": row, "held_out": {**a, "says": says(name, a)}, "counted": rates_of(lines, name, row) if a["verdict"] else {}, "in_sample": b})
+        with_the_count = [confirmed(lines)] if name == "weekdays" and a["verdict"] else []
+        out.append({"comparison": name, "row": row, "held_out": {**a, "says": says(name, a) + with_the_count}, "counted": rates_of(lines, name, row) if a["verdict"] else {}, "in_sample": b})
     return out
 
 
-def cells(x: dict) -> dict:
+def cells(name: str, x: dict) -> dict:
     """One side of a row as text."""
     out = {"verdict": x["verdict"] or NO_RESULT, "items": str(x["items"])}
     if x["verdict"] is None:
@@ -236,13 +283,15 @@ def cells(x: dict) -> dict:
     marks, main = marks_of(x), x.get("after_the_rule", x)
     out |= {k: num(main[k], marks) for k in ("recorded", "simulated", "low", "high") if k in main} | {"difference_or_factor": num(main["estimate"], marks)}
     out["limit"] = " to ".join(num(v) for v in x["limit"]) if isinstance(x["limit"], list) else num(x["limit"])
+    if "farthest" in x:
+        out |= {"farthest": num(x["farthest"], marks), "farthest_at": where(name, x["farthest_at"])}
     if "over_all_days" in x:
         out |= {f"{k}_over_all_days": num(x["over_all_days"][key], marks) for k, key in (("difference", "estimate"), ("low", "low"), ("high", "high"))}
     return out
 
 
-SIDE = ("verdict", "items", "recorded", "simulated", "difference_or_factor", "low", "high", "limit", "difference_over_all_days", "low_over_all_days", "high_over_all_days")
-COLUMNS = ("comparison", "row", *SIDE, *COUNTED, *(f"in_sample_{k}" for k in SIDE), "says")
+SIDE = ("verdict", "items", "recorded", "simulated", "difference_or_factor", "low", "high", "farthest", "farthest_at", "limit", "difference_over_all_days", "low_over_all_days", "high_over_all_days")
+COLUMNS = ("comparison", "row", *SIDE, *COUNTED, *(f"in_sample_{k}" for k in SIDE if not k.startswith("farthest")), "says")
 
 
 def table(path: Path, rows) -> None:
@@ -253,7 +302,8 @@ def table(path: Path, rows) -> None:
         for r in sorted(rows, key=lambda r: r["held_out"]["verdict"] != "unlike"):
             x = r["held_out"]
             text = " ".join(x["says"]) if x["verdict"] else f"No result: {x['why_none']}."
-            w.writerow({"comparison": TITLES[r["comparison"]], "row": r["row"], **cells(x), **r["counted"], **{f"in_sample_{k}": v for k, v in cells(r["in_sample"]).items()}, "says": text})
+            w.writerow({"comparison": TITLES[r["comparison"]], "row": r["row"], **cells(r["comparison"], x), **r["counted"],
+                        **{f"in_sample_{k}": v for k, v in cells(r["comparison"], r["in_sample"]).items()}, "says": text})
 
 
 def claims_of(result: dict) -> dict[str, str]:
@@ -261,10 +311,13 @@ def claims_of(result: dict) -> dict[str, str]:
     out, c = {k: str(v) for k, v in result["metrics"].items()}, result["counted"]
     out |= {f"count_{k}": str(c[k]) for k in ("sets_of_each_kind", "marks", "missed", "not_tested")} | {f"count_any_row_at_all_{kind}": n for kind, n in c["any_row_at_all"].items()}
     out |= {f"count_{column}_{end}": e[end] for column, e in c["ends"].items() for end in ("from", "to")}
+    out |= {f"count_weekdays_{column}_{end}": c["weekdays"][column][end] for column in ("right_called_within", "right_called_unlike", "twice_the_limit_called_unlike") for end in ("from", "to")}
+    out |= {f"count_slowest_tail_found_{kind}": n for kind, n in c["slowest_tail_found"].items()}
     for r in result["weekdays"]:
         if r["held_out"]["verdict"]:
-            x, name = cells(r["held_out"]), f"weekdays_{r['row']}"
+            x, name = cells("weekdays", r["held_out"]), f"weekdays_{r['row']}"
             out |= {f"{name}_difference": x["difference_or_factor"], f"{name}_interval": f"{x['low']} to {x['high']}", f"{name}_weekday": WEEKDAYS[r["held_out"]["at"]],
+                    f"{name}_farthest": x["farthest"], f"{name}_farthest_weekday": x["farthest_at"],
                     f"{name}_recorded": x["recorded"], f"{name}_simulated": x["simulated"], f"{name}_verdict": x["verdict"]}
     return out
 

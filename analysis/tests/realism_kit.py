@@ -157,6 +157,14 @@ def point_95(distances):
     return next(x for x in sorted(distances) if sum(d <= x for d in distances) >= 0.95 * len(distances))
 
 
+def verdict_of(differences, margin, own, limit):
+    """Section 1.6 for several differences, by its words. margin: the one that covers all of them; own: one for each."""
+    largest = max(differences, key=abs)
+    if abs(largest) > limit and not largest - margin <= 0 <= largest + margin:
+        return "unlike"
+    return "within the limit" if all(-limit < d - m and d + m < limit for d, m in zip(differences, own, strict=True)) else "not settled"
+
+
 # ---------------------------------------------------------------- a finished run of T2.4, and worlds
 LAST_FIT, LAST_DEV = 472, 652  # protocol 3.3 at T = 1,040, by hand
 
