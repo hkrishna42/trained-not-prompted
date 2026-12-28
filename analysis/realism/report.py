@@ -27,10 +27,10 @@ from analysis.realism.sides import Refused, need
 
 DEFINITIONS = fit.ROOT / "docs" / "review_responses" / "T2.10a-definitions.md"
 OPEN = ("weekdays",)  # the comparisons whose rows may stand in git. The others wait for Q-040
-CAPTION = ("Recorded sales and simulated demand at the six train-and-dev stores on the held-out days. (a) Share of selling days with at most x units; volume group 1 sells most. "
+CAPTION = ("Recorded sales and simulated demand at the six train-and-dev stores on the held-out days. (a) Share of selling days with at most x units, by volume group, numbered from the best sellers down. "
            "(b) Share of days without a sale, long runs without one left out. (c) Mean sales of a weekday over the average of the seven, Monday to Sunday. (d) How much sales moved "
-           "with the price, as a factor of what the simulator says, for elasticities drawn from the data or set at the low or the high edge of their band. (e) Share of days above "
-           "the count that simulated demand does not exceed with probability 0.95. ")
+           "with the price, as a factor of what the simulator says, for items whose elasticity the data gave (drawn) and for those placed at an edge of their band (low, high). "
+           "(e) Share of days above the count that simulated demand does not exceed with probability 0.95. ")
 TITLES = dict(zip(compare.COMPARISONS, ("daily sales", "zero days", "weekday pattern", "price response", "high days"), strict=True))
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 NO_FLAG, NO_RESULT = "no flag (in-sample)", "no result"
@@ -231,7 +231,7 @@ def main(argv=None) -> None:
     )
     p = argparse.ArgumentParser(prog="python -m analysis.realism.report", description="Where is simulated demand unlike the recorded sales?")
     p.add_argument("folder", help="the folder that holds the calendar, sales and price files; there is no default")
-    p.add_argument("fit", help="the run folder of analysis/calibration/fit.py")
+    p.add_argument("fit", help="the run folder of T2.4's fit")
     p.add_argument("worlds", help="the folder of the set that scripts/worlds.py wrote from that run")
     p.add_argument("--simulated", action="store_true", help="the folder holds simulated sales, which are refused without this flag")
     a = p.parse_args(argv)
