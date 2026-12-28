@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T02:39:07Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 46/111 done. Ledger: 3183 events.
+== LAB BRIEF 2026-12-28T03:24:17Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 46/111 done. Ledger: 3236 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -27,10 +27,11 @@ Last handover (2026-12-27T23:41:52Z by lead):
   NEXT: 1. Hari's signed note on the four texts at 6018030204e41222850e602466619db53bd88bad, with yes or no on W23, the full hash of the G1 commit and the line for Q-031. 2. After it: the merge as listed in the four drafts under 'The merge' and in the lead's notes (decisions with am_decisions.py, T2.4a-gaps.md on main, T3.1's branch d5ac461 and cf54dfd, freeze lift, am_place.py, hashes before and after V1
   RISKS: The limit for the texts is the end of 28 December UTC (D-0302). If Hari refuses an item, parts of others go with it; each draft lists which. T2.9b's text (X4, and the end value if the gate fires) needs one more short signature later. No code of T2.4a, T2.6c, T3.7b or T4.2d is on main or reviewed. T3
 Reviews not yet passed:
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T3.7b prof-stats: revise (docs/reviews/task-T3.7b__prof-stats__r1.md)
+  task:T2.9b integrity-auditor: revise (docs/reviews/task-T2.9b__integrity-auditor__r5.md)
   task:T2.6c prof-stats: revise (docs/reviews/task-T2.6c__prof-stats__r1.md)
   task:T2.6c integrity-auditor: revise (docs/reviews/task-T2.6c__integrity-auditor__r1.md)
-  task:T3.7b prof-stats: revise (docs/reviews/task-T3.7b__prof-stats__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T2.4a prof-stats: revise (docs/reviews/task-T2.4a__prof-stats__r1.md)
   task:T2.4a integrity-auditor: revise (docs/reviews/task-T2.4a__integrity-auditor__r1.md)
 Waiting on Hari:
