@@ -3,15 +3,19 @@ docs/review_responses/T2.4-expected.md, sections 3 and 5 to 12. The records are 
 frozen code's functions, so that a record hangs together and closes its small groups as a real one does."""
 import copy
 import hashlib
+import itertools
 import json
 import math
+import re
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import pytest
 from test_rep_dispersions import constructed, input_d, one_fit
+from test_rep_source_counts import small_group
 
 from analysis import calibration_report as program
-from analysis import fitted_dispersions
+from analysis import fitted_dispersions, source_counts
 from analysis.calibration import fit
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -91,10 +95,11 @@ def priced(k, rho):
             "suspect days dropped": fit_of(k + 0.1, 0), "suspect days kept": fit_of(k + 0.2, k)}
 
 
-def counted(precise=(20, 1, 3), both=6, data=11, on_dept=(13, 5)):
-    """What analysis/source_counts.py writes."""
+def counted(precise=(20, 1, 3), both=6, on_dept=0, sizes=(33, 2, 4), data=11):
+    """What analysis/source_counts.py writes. precise, sizes: at the inelastic edge, at the elastic edge, and with the wrong sign."""
+    by_source = lambda x: Counter(dict(zip(program.EDGE, x, strict=True)))
     return {"metrics": {"skus": 50}, "data_origin": "simulated", "code": CODE, "fit": f"results/{MAIN}", "parameters_sha256": PARAMETERS, "estimates_sha256": ESTIMATES, "skus_sha256": SKUS,
-            "edge_inelastic_resting_on_the_department": dict(zip(("items", "with_s_of_0.5_or_less"), on_dept, strict=True)), "s_of_0.5_or_less": {"items": 50, "data": data, "weak": 0, **dict(zip(("edge_inelastic", "edge_elastic", "wrong_sign"), precise, strict=True))}, "data_in_both_fits": both}
+            **source_counts.shown(by_source(sizes) + Counter(data=data), by_source(precise), on_dept, both)}
 
 
 def trust(slow=0.2):
@@ -648,11 +653,11 @@ def test_what_is_added_after_the_read(home):
     assert f"Added after the read: these figures are for the {h['days']:,} of the {300 * (dev['last_day'] - dev['first_day'] + 1):,} days of these item-stores that the rules for suspected stockouts and for prices leave in." in four
     assert "Added after the read: this fit flags 21.7% of the listed days as suspected stockouts. The seven simulated sets without many gaps had 1.0% to 13.0%. The errors measured on them may be too small for this fit." in five and PARTS in five
     fixed, after = sources.split("the paper's pricing findings rest on that assumption.")
-    assert "Added after the read: the count depends on how suspected stockout days are treated" in after and "Added" not in fixed
+    assert "Added after the read: the count depends on how suspected stockout days are treated" in after and "Added" not in fixed.split("\n> ")[1] and fixed.count("Added") == fixed.count("Added after the review: protocol 13.1 asks") == 1
     for row in ("| dropped (the fit that counts) | 11 | 0 | 33 | 2 | 4 | -1.50 | -1.50 | -1.50 |", "| kept | 8 | 0 | 19 | 2 | 21 | 0.00 | -0.30 | -0.20 |"):
         assert row in after, row
-    for sentence in (MOVES, "We cannot say which treatment is right.", "6 of the 11 `data` SKUs are `data` in both fits.", SPOKE,
-                     "Of the SKUs whose estimate lies outside the band or has the wrong sign, these have a standard error of the log of 0.5 or less, which is the limit for `data`: 20 of the 33 at the inelastic edge, 1 of the 2 at the elastic edge and 3 of the 4 with the wrong sign.",
+    for sentence in (MOVES, "We cannot say which treatment is right.", "Most of the 11 `data` SKUs are `data` in both fits.", SPOKE,
+                     "Of the SKUs whose estimate lies outside the band or has the wrong sign, these have a standard error of the log of 0.5 or less, which is the limit for `data`: 24 of the 39, among them 20 of the 33 at the inelastic edge. For a source of one to four SKUs the number is not given (D-0329).",
                      "37 of the 50 estimates lie on the inelastic side of the band or have the wrong sign with the suspect days dropped, and 40 with them kept.", "So the simulated price response is stronger than the data say in both fits, and more so if the suspected days are genuine.",
                      "towards H1 and H2 if those are the trained policies", "with the days kept the departments in the table lie beyond its outermost level, a third of the edge value"):
         assert sentence in after, sentence
@@ -834,25 +839,132 @@ def test_the_fixed_sentence_is_corrected_right_under_it(home, weak):
 
 
 def test_nothing_is_corrected_where_the_fixed_sentence_is_true(home):
-    text = home.write(fit=reviewed(), counts=counted((0, 0, 0), on_dept=(13, 0)))[0]
+    text = home.write(fit=reviewed(), counts=counted((0, 0, 0)))[0]
     assert "that sentence does not hold" not in text and "which overrides it" not in text and FIXED in text
-    text = home.write(fit=fitted(of(30, 4, 9, 5, 2)), counts=counted((5, 4, 1), on_dept=(3, 2)))[0]  # the first fixed sentence, which blames nothing on the data
+    text = home.write(fit=fitted(of(30, 4, 9, 5, 2)), counts=counted((5, 4, 1), on_dept=2, sizes=(9, 5, 2), data=30))[0]  # the first fixed sentence, which blames nothing on the data
     assert "that sentence does not hold" not in text and "which overrides it" not in text
 
 
-def test_the_caveat_on_the_precise_estimates_can_be_applied(home):
-    text = home.write(fit=reviewed())[0]
-    own = home.records["study"]["estimated"]["own"]["log"]
-    assert ("Added after the review: 13 of the 33 at the inelastic edge rest on their department (6.2), and 5 of the 20 precise ones. So the two figures just given bear on 5 of these 20. The other 15 rest on their own prices, and for such items the same study gives "
-            f"{100 * own['coverage95']:.1f}% and {own['rms_z']:.2f}.") in part(text, "### 6.1", "### 6.2")
+def test_where_the_number_over_all_is_closed(home):
+    """6 with the wrong sign and 2 at the elastic edge: the sum would give the 2."""
+    f = reviewed()
+    f["source_counts"]["primary"] |= {"edge_inelastic": 31, "wrong_sign": 6}
+    text = home.write(fit=f, counts=counted((20, 1, 3), sizes=(31, 2, 6)))[0]
+    assert "which is the limit for `data`: 20 of the 31 at the inelastic edge and 3 of the 6 with the wrong sign. For a source of one to four SKUs the number is not given (D-0329)." in text
+    assert "that sentence does not hold for at least 23 of the 39. By their" in text and "and the simulator sets them to its edge. None is at an imprecise estimate" in text
+    assert "Added after the review: at least 23 of these have an estimate that is precise enough" in text
+
+
+def test_where_no_number_may_stand(home):
+    f = reviewed()
+    f["source_counts"]["primary"] |= {"weak": 35, "edge_inelastic": 0, "edge_elastic": 0}
+    text = home.write(fit=f, counts=counted((0, 0, 2), sizes=(0, 0, 4)))[0]
+    assert "which is the limit for `data`: no number that may be given. For a source of one to four SKUs" in text and "that sentence does not hold" not in text and "which overrides it" not in text
+
+
+@pytest.mark.parametrize("both,data,says", [(6, 11, "Most of the 11 `data` SKUs are"), (5, 11, "At most half of the 11 `data` SKUs are"), (3, 4, None), (0, 0, None)])
+def test_how_many_are_data_in_both_fits_is_said_in_words(home, both, data, says):
+    f = of_both_fits()
+    f["source_counts"]["primary"]["data"] = data
+    text = home.write(fit=f, counts=counted(both=both, data=data))[0]
+    assert says + " `data` in both fits." in text if says else "in both fits." not in part(text, "cannot say which treatment is right.", "\n")
+
+
+OWN, DEPT = "those for items that rest on their own prices", "the two figures just given"
+
+
+@pytest.mark.parametrize("counts,says", [
+    ({}, "none of the 20 precise ones at the inelastic edge rests on its department (6.2). So {dept} do not apply to them, but {own} do. The same study gives {x} for these."),
+    ({"on_dept": 5}, "5 of the 20 precise ones at the inelastic edge rest on their department (6.2), and {dept} apply to these. To the other 15 apply {own}. The same study gives {x} for these."),
+    ({"on_dept": 20}, "all 20 precise ones at the inelastic edge rest on their department (6.2), so {dept} apply to them."),
+    ({"precise": (3, 1, 3), "on_dept": 1}, "how many of the precise ones at the inelastic edge rest on their department (6.2) is not given, because that group or its source has one to four SKUs (D-0329)."),
+    ({"precise": (0, 1, 3)}, None)], ids=["none", "some", "all", "closed", "none precise"])
+def test_the_caveat_on_the_precise_estimates_can_be_applied(home, counts, says):
+    text = home.write(fit=reviewed(), counts=counted(**counts))[0]
+    own, six = home.records["study"]["estimated"]["own"]["log"], part(text, "### 6.1", "### 6.2")
     assert (own["coverage95"], own["rms_z"]) == pytest.approx((0.922, 1.24), abs=0.005)
+    if says:
+        assert "Added after the review: " + says.format(own=OWN, dept=DEPT, x=f"{100 * own['coverage95']:.1f}% and {own['rms_z']:.2f}") + "\n" in six
+    else:
+        assert "precise ones at the inelastic edge" not in six
     assert ("Added after the review: for the items whose estimate rests on their own prices it was 92.2% (standard error 0.4 points, 549 departments) and 1.24. The 92.2% of point 4 is another quantity. "
             "Of the 11 SKUs that a world draws in this fit 11 rest on their own prices (6.2).") in part(text, "### 6.3", "### 6.4")
 
 
+def beside_a_small_group(text):
+    """What the page gives beside a number of SKUs or items of one to four, in a sentence or in a row of a table."""
+    found, heads = re.findall(r"[^.|]*\b(?:\d+|[Nn]one|[Aa]ll|[Mm]ost|half) of (?:the |these |them |their )?[1-4]\b(?![\d.,%]).*", text), None
+    for line in text.splitlines():
+        cells = [x.strip() for x in line.strip("|").split("|")]
+        if not line.startswith("|"):
+            heads = None
+        elif heads is None:
+            heads, sized = cells, [k for k, x in enumerate(cells) if x in ("SKUs", "Items", "Number")]
+        elif any(cells[k] in ("1", "2", "3", "4") for k in sized) and any(re.fullmatch(r"[-+]?\d[\d.,]*%?", x) for k, x in enumerate(cells) if k not in sized):
+            found.append(line)
+    return found
+
+
+@pytest.mark.parametrize("change", [{}, {"counts": {"on_dept": 5}}, {"counts": {"precise": (3, 1, 3), "on_dept": 1}}, {"sources": (11, 0, 31, 2, 6)}, {"sources": (4, 0, 40, 2, 4)}, {"sources": (46, 0, 2, 1, 1)}, {"sources": (30, 13, 3, 2, 2)}, {"sources": (2, 1, 40, 3, 4)}],
+                         ids=["as it is", "some rest on their department", "few precise ones", "one small source", "few data SKUs", "few others", "few at the inelastic edge", "few of all but one"])
+def test_no_group_of_one_to_four_skus_has_a_count_beside_its_size(home, change):
+    sources = change.get("sources", (11, 0, 33, 2, 4))
+    counts = counted(**({"sizes": sources[2:], "data": sources[0], "precise": tuple(x - x // 2 for x in sources[2:]), "both": sources[0] // 2 + 1} | change.get("counts", {})))
+    f = fitted(of(*sources))
+    text, record = home.write(fit=f, counts=counts, **checked(f))
+    assert beside_a_small_group(text) == [] and not small_group(counts) and not small_group(record)
+
+
+@pytest.mark.parametrize("line", ["and 1 of the 2 at the elastic edge.", "None of the 3 rests on it.", "| Source | SKUs | Precise |\n|---|---|---|\n| `edge_elastic` | 2 | 1 |"])
+def test_that_look_finds_what_it_looks_for(line):
+    assert beside_a_small_group(line)
+
+
+LEFT_OUT = ("Added after the review: protocol 13.1 asks for the SKUs of every source by shelf-life class. That split is left out, because a source of one to four SKUs may give its number of SKUs only and the other rows would tell the rest (D-0500). "
+            "It gets a row in the deviations table (T7.1a). The two rows that env_spec 5.2 asks for")
+
+
+def test_the_sources_are_not_split_by_class(home):
+    six = part(home.write(fit=reviewed())[0], "### 6.1", "### 6.2")
+    assert "| Source | What it means | SKUs |\n" in six and "the same in every world | 33 |\n" in six and LEFT_OUT + " stand by class, `data` (P11) and all other SKUs together (P27):\n" in six
+    assert "| SKUs | Number | Short life | Medium life | Not perishable |\n|---|---|---|---|---|\n| `data` | 11 | 5 | 2 | 4 |\n| all others | 39 | 10 | 13 | 16 |\n" in six
+    assert "| perishable | 30 | 76.7% |" in six and "| not perishable | 20 | 80.0% |" in six
+
+
+@pytest.mark.parametrize("sources,given", [(of(4, 0, 40, 2, 4), False), (of(46, 0, 0, 0, 4), False), (["data"] * 13 + ["edge_elastic"] * 2 + ["edge_inelastic"] * 35, True), (["data"] * 14 + ["edge_elastic"] * 2 + ["edge_inelastic"] * 34, False)],
+                         ids=["few data SKUs", "few others", "as many others as the small source has", "fewer"])
+def test_when_the_two_rows_by_class_stand(home, sources, given):
+    six = part(home.write(fit=fitted(sources))[0], "### 6.1", "### 6.2")
+    assert ("| all others |" in six) == ("| perishable | 30 |" in six) == (LEFT_OUT + " stand by class" in six) == given and "| all | 50 |" in six
+    assert (LEFT_OUT + ", `data` (P11) and all other SKUs together (P27), are not given by class either, and nor are the rows by class of the test below. One of the two has fewer than five SKUs, or they would tell something of the classes of a source of one to four." in six) != given
+
+
+def test_no_class_of_a_small_source_can_be_worked_out():
+    """Three classes of five SKUs and four sources, in every way. Whoever reads the sizes of the sources and the two rows by class, or that these
+    are not given, can rule out no number of SKUs of a source of one to four in any class."""
+    names = ("data", "edge_inelastic", "edge_elastic", "wrong_sign")
+    one_class = [{**dict(zip(names, x, strict=True)), "weak": 0, "items": 5} for x in itertools.product(range(6), repeat=4) if sum(x) == 5]
+    left, given = defaultdict(set), 0
+    for classes in itertools.product(one_class, repeat=3):
+        sizes = {s: sum(x[s] for x in classes) for s in names}
+        rows = program.split_by_class({**sizes, "weak": 0, "by_class": dict(zip(program.CLASSES, classes, strict=True))})
+        given += rows is not None
+        for s in names:
+            if sizes[s] in range(1, 5):
+                for k, x in enumerate(classes):
+                    left[sizes[s], s, k, *sizes.values(), rows and tuple(rows)].add(x[s])
+    assert given and all(found == set(range(key[0] + 1)) for key, found in left.items())
+
+
+def test_the_number_above_zero_is_given_over_all_classes(home):
+    f = fitted(of(30, 4, 9, 5, 2))
+    nine = part(home.write(fit=f, **checked(f))[0], "## 9.", "## 10.")
+    assert "| Shelf life | SKUs | p10 | p25 | median | p75 | p90 |\n" in nine and "Over all classes 2 of the 50 lie above zero (6.1)." in nine and "Above zero" not in nine
+
+
 DEPENDENT = ("In this fit they are not. The residuals of held-out days have correlations of +0.120, +0.070 and +0.040 at 1, 7 and 28 days (section 4). So `s_i` is probably too small for this reason too, by how much was not measured. "
              "The study above cannot show it, because its simulated sets draw every day by itself. So does the set full-size, where the same check gives -0.018, -0.006 and -0.011. The standard errors clustered by item and price week (6.1) can show only the part within a week.")
-TOUCHES = "The dependence touches the 11 SKUs that a world draws, since 1.96 `s_i` sets 11 of their 11 upper widths (6.4), and the count of the 24 precise estimates in 6.1."
+TOUCHES = "The dependence touches the 11 SKUs that a world draws, since 1.96 `s_i` sets 11 of their 11 upper widths (6.4), and the numbers of precise estimates in 6.1."
 LIMITS = ("Limits of the point: 7 and 28 days are whole weeks, so part of it may be weekday patterns of single items, which the model has by department only. The correlations are of days after those of the fit, so part may be drift that a forecast misses. "
           "And no label of a drawn SKU hangs on it. Their largest upper end is 1.25, so none has an `s_i` above about 0.11, and it could more than double before a `data` SKU became `weak`.")
 SPREAD = "Added after the review: the residuals of days that lie 1, 7 and 28 days apart go together. The simulator draws each day by itself (env_spec 17, L6), so sales over several days should vary more in the recorded store than in the simulated one."
