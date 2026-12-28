@@ -1,0 +1,6 @@
+== main_child: exit 1, episodes 0
+PermissionError: looks: names 'import __main__' (env_spec 14.5) in looks.py
+   files in the record: None
+== tools_harness: exit 1, episodes 0
+PermissionError: looks: names 'import tools' (env_spec 14.5) in looks.py
+   files in the record: None

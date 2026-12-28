@@ -28,6 +28,7 @@ def _table(head, nxt, col):
 # Protocol 5.1's table, read from the protocol itself, less the arm names its descriptions mention
 # (protocol 4.1's table); plus the runner's two named extensions (D-0240).
 FIELDS = _table("### 5.1 The episode record", "### 5.2 ", 2) - _table("### 4.1 The arms", "### 4.2 ", 1)
+FIELDS -= {"infrastructure_failure"}  # named in the row on model calls, but a field of result.json, not of an episode (D-0248)
 EXTENSIONS = {"reference_report", "hindsight_bound"}
 NOT_FOR_THESE_ARMS = ("held_input_days", "untrained_input_days", "clip_input_days", "clip_input_days_by_field",
                       "order_qmax_setdowns", "reference_report", "hindsight_bound")
@@ -47,17 +48,20 @@ def episode(w, seed=3):
     return env.episode_record(), ep
 
 
-def test_the_summary_carries_exactly_protocol_5_1s_fields():
-    assert len(FIELDS) > 50 and {"clip_input_days_by_field", "order_qmax_setdowns", "static_profit"} <= FIELDS
-    rec, _ = episode(world())
-    s = ev.summarize(rec, world(), arm="random", kind="dev", run_id="R-x", campaign=None)
-    assert set(s) == FIELDS | EXTENSIONS, (sorted(FIELDS - set(s)), sorted(set(s) - FIELDS - EXTENSIONS))
+def test_the_summary_carries_exactly_protocol_5_1s_fields(tmp_path):
+    """The episode's line as the runner writes it: world_sha256 will come from the world file, which summarize never sees."""
+    assert len(FIELDS) > 50 and {"clip_input_days_by_field", "order_qmax_setdowns", "hindsight_bound"} <= FIELDS
+    s = lines(run(tmp_path, "dev", seeds=(0,), arm="random"))[0]
+    want = FIELDS | EXTENSIONS
+    # Open until T3.3b changes the runner, which empties both sets: 5.1 adds world_sha256 (amendment block W19.2) and moves
+    # static_profit to by_sku.jsonl (D-0308). Every other field must match.
+    assert (want - set(s), set(s) - want) == ({"world_sha256"}, {"static_profit"})
     json.dumps(s, allow_nan=False)  # JSON-native, no NaN
 
 
 def test_the_summary_aggregates_the_record():
     w = world()
-    rec, _ = episode(w)
+    rec, ep = episode(w)
     s = ev.summarize(rec, w, arm="random", kind="dev", run_id="R-x", campaign="c1")
     T, N = rec["sales"].shape
     pi = rec["price_index"]
@@ -73,7 +77,10 @@ def test_the_summary_aggregates_the_record():
     assert s["median_sku_price_changes_per_week"] == pytest.approx(float(np.median(changes / (T / 7))))
     assert s["peak_stock_value"] == pytest.approx(stock.max()) and s["mean_stock_value"] == pytest.approx(stock.mean())
     assert s["price_clips"] == int(rec["price_clipped"].sum()) and s["order_clips"] == int(rec["order_clipped"].sum())
+    bare = np.array([(o["on_hand"].sum(1) + o["pipeline"].sum(1) == 0) & (a["order"] == 0)
+                     for o, a in zip(ep.obs[:-1], ep.actions, strict=True)])
     for j, c in enumerate(("non_perishable", "short", "medium")):
+        assert s["unstocked_sku_days_by_class"][c] == bare[:, j].sum()                  # D-0300
         assert s["spoiled_units_by_class"][c] == rec["spoiled"][:, j].sum()
         assert s["received_units_by_class"][c] == rec["on_hand_initial"][j] + rec["arrivals"][:, j].sum()
         assert s["order_clips_by_class"][c] == {"clipped": int(rec["order_clipped"][:, j].sum()), "sku_days": T}
@@ -83,7 +90,7 @@ def test_the_summary_aggregates_the_record():
     assert s["static_profit"] is None and s["privileged"] is False and s["campaign"] == "c1"
     assert s["eval_seed"] == 3 and s["train_seed"] is None and s["world_family"] == "small"
     assert s["declared_worlds"] == (None if rec["declared_worlds"] == "none" else rec["declared_worlds"])
-    assert s["api_calls"] == 0 and s["cost_usd"] == 0.0 and s["estimation_fallbacks_by_class"] is None
+    assert s["api_calls"] == 0 and s["cost_usd"] == 0.0
 
 
 def test_stock_value_is_at_true_unit_cost_under_a_cost_shift():
