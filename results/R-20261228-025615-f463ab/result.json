@@ -1,0 +1,78 @@
+{
+ "metrics": {
+  "arms": 9,
+  "episodes": 17,
+  "differences_of_step1": 0,
+  "arms_changed_by_the_seed_rule": 2
+ },
+ "changed_by_the_seed_rule": [
+  "pto",
+  "random"
+ ],
+ "commits": {
+  "before": "3d37249db0d6a3993ecc579888bd0140361cde4e",
+  "step1": "1b5d4d02f266455cc3eb1fb47b74fb201f401ff8"
+ },
+ "runner_sha256": {
+  "before": "7526f94f8a0839bf425e1ce90eb541f5bd4b56314f7062a39189894efeea997a",
+  "step1": "b2f960b96169cb1bd2b03a07b20520f8a98a6d02f8503bc6363ea7d8965ade0b",
+  "now": "22e4250e41b2d5db5de981f11fb4683d2047baf2396e84fe97fc74c5e63ef6f0"
+ },
+ "arms": {
+  "naive": {
+   "episodes": 2,
+   "step1": [],
+   "seed_rule": []
+  },
+  "random": {
+   "episodes": 2,
+   "step1": [],
+   "seed_rule": [
+    "episodes.jsonl 0: profit, profit_before_tail, revenue, cogs, spoilage_cost, disposal_cost, holding_cost, lost_sales_penalty, terminal_adjustment, purchase_cost, demand_units, sales_units, lost_units, stockout_sku_days, received_units, spoiled_units, received_units_by_class, spoiled_units_by_class, price_change_sku_days, above_list_sku_days, median_sku_price_changes_per_week, peak_stock_value, mean_stock_value, price_clips",
+    "episodes.jsonl 1: profit, profit_before_tail, revenue, cogs, spoilage_cost, disposal_cost, holding_cost, order_cost, lost_sales_penalty, terminal_adjustment, purchase_cost, demand_units, sales_units, lost_units, stockout_sku_days, received_units, spoiled_units, received_units_by_class, spoiled_units_by_class, price_change_sku_days, above_list_sku_days, median_sku_price_changes_per_week, peak_stock_value, mean_stock_value, price_clips",
+    "trajectories/dev-t42d-0__seed0.npz",
+    "trajectories/dev-t42d-1__seed0.npz"
+   ]
+  },
+  "basestock": {
+   "episodes": 2,
+   "step1": [],
+   "seed_rule": []
+  },
+  "heuristic": {
+   "episodes": 2,
+   "step1": [],
+   "seed_rule": []
+  },
+  "pto": {
+   "episodes": 2,
+   "step1": [],
+   "seed_rule": [
+    "episodes.jsonl 0: profit, profit_before_tail, revenue, cogs, spoilage_cost, disposal_cost, holding_cost, order_cost, lost_sales_penalty, terminal_adjustment, purchase_cost, demand_units, sales_units, lost_units, received_units, spoiled_units, received_units_by_class, spoiled_units_by_class, price_change_sku_days, above_list_sku_days, median_sku_price_changes_per_week, peak_stock_value, mean_stock_value",
+    "episodes.jsonl 1: profit, profit_before_tail, revenue, cogs, spoilage_cost, disposal_cost, holding_cost, lost_sales_penalty, terminal_adjustment, purchase_cost, demand_units, sales_units, lost_units, received_units, spoiled_units, received_units_by_class, spoiled_units_by_class, price_change_sku_days, above_list_sku_days, median_sku_price_changes_per_week, peak_stock_value, mean_stock_value",
+    "trajectories/dev-t42d-0__seed0.npz",
+    "trajectories/dev-t42d-1__seed0.npz"
+   ]
+  },
+  "oracle": {
+   "episodes": 2,
+   "step1": [],
+   "seed_rule": []
+  },
+  "oracle-list": {
+   "episodes": 2,
+   "step1": [],
+   "seed_rule": []
+  },
+  "hindsight": {
+   "episodes": 2,
+   "step1": [],
+   "seed_rule": []
+  },
+  "llm-A": {
+   "episodes": 1,
+   "step1": [],
+   "seed_rule": []
+  }
+ }
+}

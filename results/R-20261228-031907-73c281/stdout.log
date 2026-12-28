@@ -1,0 +1,185 @@
+{
+ "metrics": {
+  "groups_of_one_to_four_items": 153,
+  "of_those_with_a_value": 0
+ },
+ "data_origin": "simulated",
+ "items_by_department": {
+  "FOODS_1": 5,
+  "FOODS_2": 4,
+  "FOODS_3": 1
+ }
+}
+{
+ "departments": [
+  {
+   "dept": "FOODS_1",
+   "items": 5,
+   "beta_d": -3.488461170040567,
+   "s_d": 0.08188407403181779,
+   "omega": 0.5466389428010728,
+   "reference_effect": {
+    "primary": {
+     "rho": -3.099721377022621,
+     "se": 0.3613496398375901,
+     "beta_d": -3.488461170040567
+    },
+    "keeps_suspect_days": {
+     "rho": -3.0297733030762077,
+     "se": 0.36224123986173923,
+     "beta_d": -3.457808976840452
+    },
+    "unpooled": {
+     "rho": -3.031840022355501,
+     "se": 0.3733408585674622,
+     "beta_d": null
+    }
+   },
+   "m_lo": 30,
+   "m_hi": 120,
+   "allowed_multipliers": [
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0,
+    1.1,
+    1.2
+   ],
+   "items_at_or_beyond": {
+    "m_lo": 2,
+    "m_hi": 4
+   },
+   "share_off_reference": {
+    "lasting": 0.04359861591695502,
+    "other": 0.1903114186851211
+   },
+   "lasting_share_at_level": {
+    "0.5": 0.0,
+    "0.6": 0.0,
+    "0.7": 0.0,
+    "0.8": 0.03125,
+    "0.9": 0.02643171806167401,
+    "1.1": 0.09090909090909091,
+    "1.2": 0.09090909090909091
+   },
+   "price_variation": {
+    "fitted_days_off_reference": {
+     "items": 5,
+     "mean": 225.8,
+     "p10": 163.0,
+     "p25": 196.0,
+     "median": 217.0,
+     "p75": 260.0,
+     "p90": 293.0
+    },
+    "sd_log_price_ratio": {
+     "items": 5,
+     "mean": 0.09670229242481006,
+     "p10": 0.08390616139664396,
+     "p25": 0.08695355488994083,
+     "median": 0.09211130897408135,
+     "p75": 0.1063764404369893,
+     "p90": 0.11226793142795136
+    }
+   }
+  },
+  {
+   "dept": "FOODS_2",
+   "items": 4,
+   "says": "fewer than five items: what is known of them is in blobs/result_with_small_groups.json only (D-0329)"
+  },
+  {
+   "dept": "FOODS_3",
+   "items": 1,
+   "says": "fewer than five items: what is known of them is in blobs/result_with_small_groups.json only (D-0329)"
+  }
+ ],
+ "drawn_skus": {
+  "items": 5,
+  "rest_on_the_department": 1,
+  "by_source": {
+   "data": {
+    "items": 5,
+    "rest_on_the_department": 1
+   },
+   "weak": {
+    "items": 0,
+    "rest_on_the_department": 0
+   }
+  }
+ },
+ "drawn_skus_by_omega": {
+  "by_dept": {
+   "at_its_floor": {
+    "items": 0,
+    "drawn_skus": 0
+   },
+   "elsewhere": {
+    "items": 10,
+    "drawn_skus": 5
+   }
+  }
+ },
+ "not_data_share": {
+  "items": 10,
+  "share": 0.5,
+  "by_class": {
+   "perishable": {
+    "items": 6,
+    "says": "fewer than five items: what is known of them is in blobs/result_with_small_groups.json only (D-0329)"
+   },
+   "non_perishable": {
+    "items": 4,
+    "says": "fewer than five items: what is known of them is in blobs/result_with_small_groups.json only (D-0329)"
+   }
+  }
+ },
+ "fits": {
+  "FOODS_1": {
+   "items": 5,
+   "half_decrement": 4.2215331675037595e-14,
+   "spread_moved": 2.2134515716397643e-07,
+   "spread_gap": 6.34896004488081e-08,
+   "iterations": 14,
+   "omega": 0.5466389428010728,
+   "omega_at_floor": false,
+   "columns_on_no_fitted_day": [],
+   "standard_error_above_5": {
+    "of_the_department": [],
+    "of_items": {}
+   }
+  },
+  "FOODS_2": {
+   "items": 4,
+   "says": "fewer than five items: what is known of them is in blobs/result_with_small_groups.json only (D-0329)"
+  },
+  "FOODS_3": {
+   "items": 1,
+   "says": "fewer than five items: what is known of them is in blobs/result_with_small_groups.json only (D-0329)"
+  }
+ },
+ "source_counts": {
+  "items": 10,
+  "data": 5,
+  "weak": 0,
+  "edge_inelastic": 4,
+  "edge_elastic": 1,
+  "wrong_sign": 0,
+  "by_class": {
+   "short": {
+    "items": 3,
+    "says": "fewer than five items: what is known of them is in blobs/result_with_small_groups.json only (D-0329)"
+   },
+   "medium": {
+    "items": 3,
+    "says": "fewer than five items: what is known of them is in blobs/result_with_small_groups.json only (D-0329)"
+   },
+   "non_perishable": {
+    "items": 4,
+    "says": "fewer than five items: what is known of them is in blobs/result_with_small_groups.json only (D-0329)"
+   }
+  }
+ }
+}
