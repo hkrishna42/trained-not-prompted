@@ -1,0 +1,516 @@
+{
+ "metrics": {
+  "breaks": 56,
+  "caught": 56,
+  "survived": 0,
+  "error": 0,
+  "selections_passed_unchanged": 16,
+  "selections": 16
+ },
+ "breaks": [
+  {
+   "old": "(hours * 3600 - (whole - training))",
+   "new": "(hours * 3600)",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_e_is_the_largest_multiple_of_10000_whose_whole_run_ends_within_eight_hours[200.0-800.0-5640000]"
+   ]
+  },
+  {
+   "old": "store_days / training // STEP * STEP)",
+   "new": "store_days / training)",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_e_is_the_largest_multiple_of_10000_whose_whole_run_ends_within_eight_hours[200.0-800.1-5630000]"
+   ]
+  },
+  {
+   "old": "store_days / training // STEP * STEP)",
+   "new": "store_days / training / STEP + 0.5) * STEP",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_e_is_the_largest_multiple_of_10000_whose_whole_run_ends_within_eight_hours[200.0-800.1-5630000]"
+   ]
+  },
+  {
+   "old": "\"metrics\": {\"E\": min(by_run.values())",
+   "new": "\"metrics\": {\"E\": max(by_run.values())",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_the_slowest_of_the_timed_runs_gives_e_and_the_time_of_its_curve_counts"
+   ]
+  },
+  {
+   "old": "need(r.result[\"config\"][\"timing\"] and not",
+   "new": "need(not",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_e_is_refused_from_a_run_that_does_not_measure_it[not_timed]"
+   ]
+  },
+  {
+   "old": " and not (r.folder / \"episodes.jsonl\").exists()",
+   "new": "",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_e_is_refused_from_a_run_that_does_not_measure_it[with_records]"
+   ]
+  },
+  {
+   "old": "need(r.result[\"files\"] == first[\"files\"],",
+   "new": "need(True,",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_e_is_refused_from_a_run_that_does_not_measure_it[other_code]"
+   ]
+  },
+  {
+   "old": "need(min(by_run.values()) >= STEP,",
+   "new": "need(True,",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_e_is_refused_from_a_run_that_does_not_measure_it[no_time_left]"
+   ]
+  },
+  {
+   "old": "need(filed.get(\"exit\") == 0,",
+   "new": "need(True,",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_e_is_refused_from_a_run_that_does_not_measure_it[failed]"
+   ]
+  },
+  {
+   "old": "\"store_days\": result[\"metrics\"][\"E\"], ",
+   "new": "",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_the_slowest_of_the_timed_runs_gives_e_and_the_time_of_its_curve_counts"
+   ]
+  },
+  {
+   "old": "need(first[\"metrics\"][\"hours\"] == HOURS or families == [\"small\"],",
+   "new": "need(True,",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_other_hours_than_eight_are_only_to_show_the_whole_chain_on_constructed_stores"
+   ]
+  },
+  {
+   "old": "    on_the_studys_worlds(runs[0], index)\n",
+   "new": "",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_only_the_worlds_of_the_index_and_the_dev_evaluators_seeds_are_the_studys[a_train_world_less-budget]"
+   ]
+  },
+  {
+   "old": "        on_the_studys_worlds(r, index)\n",
+   "new": "",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_only_the_worlds_of_the_index_and_the_dev_evaluators_seeds_are_the_studys[a_train_world_less-read]"
+   ]
+  },
+  {
+   "old": "((\"train_worlds\", \"train\"), (\"curve_worlds\", \"dev\")):",
+   "new": "((\"curve_worlds\", \"dev\"),):",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_only_the_worlds_of_the_index_and_the_dev_evaluators_seeds_are_the_studys[a_train_world_less-budget]"
+   ]
+  },
+  {
+   "old": "((\"train_worlds\", \"train\"), (\"curve_worlds\", \"dev\")):",
+   "new": "((\"train_worlds\", \"train\"),):",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_only_the_worlds_of_the_index_and_the_dev_evaluators_seeds_are_the_studys[a_dev_world_less-budget]"
+   ]
+  },
+  {
+   "old": "need(sorted(files[w] for w in config[key]) == sorted(w[\"sha256\"] for",
+   "new": "need(len(config[key]) == sum(1 for",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_only_the_worlds_of_the_index_and_the_dev_evaluators_seeds_are_the_studys[another_file_of_a_train_world-budget]"
+   ]
+  },
+  {
+   "old": "need(sorted(files[w] for w in config[key]) == sorted(",
+   "new": "need(set(files[w] for w in config[key]) == set(",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_only_the_worlds_of_the_index_and_the_dev_evaluators_seeds_are_the_studys[a_dev_world_twice-budget]"
+   ]
+  },
+  {
+   "old": "need(config[\"curve_seeds\"] == DEV_SEEDS,",
+   "new": "need(True,",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_only_the_worlds_of_the_index_and_the_dev_evaluators_seeds_are_the_studys[other_seeds-budget]"
+   ]
+  },
+  {
+   "old": "(a.index or sys.exit(\"--index: budget and read need the index of the set of worlds\"))",
+   "new": "a.index",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_the_index_has_to_be_given_and_its_hash_is_on_record[budget]"
+   ]
+  },
+  {
+   "old": "need(max(r.filed[\"started\"] for r in runs) < min(r.filed[\"ended\"] for r in runs),",
+   "new": "need(True,",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_e_comes_only_from_timed_runs_that_all_went_on_at_one_moment[10:30:00-False]"
+   ]
+  },
+  {
+   "old": "r.filed[\"started\"] for r in runs) < min(",
+   "new": "r.filed[\"started\"] for r in runs) <= min(",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_e_comes_only_from_timed_runs_that_all_went_on_at_one_moment[10:30:00-False]"
+   ]
+  },
+  {
+   "old": "if abs(d) < DELTA / 2 else",
+   "new": "if abs(d) <= DELTA / 2 else",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_a_curve_is_flat_below_half_delta_and_rises_or_falls_from_there_on[0.0-0.025-rising]"
+   ]
+  },
+  {
+   "old": "if abs(d) < DELTA / 2 else",
+   "new": "if d < DELTA / 2 else",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_a_curve_is_flat_below_half_delta_and_rises_or_falls_from_there_on[0.025-0.0-falling]"
+   ]
+  },
+  {
+   "old": "if abs(d) < DELTA / 2 else",
+   "new": "if abs(d) < DELTA else",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_a_curve_is_flat_below_half_delta_and_rises_or_falls_from_there_on[0.0-0.025-rising]"
+   ]
+  },
+  {
+   "old": "any(s[\"reading\"] == \"rising\"",
+   "new": "all(s[\"reading\"] == \"rising\"",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves1-readings1-True]"
+   ]
+  },
+  {
+   "old": "any(s[\"reading\"] == \"rising\"",
+   "new": "any(s[\"reading\"] != \"flat\"",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves3-readings3-False]"
+   ]
+  },
+  {
+   "old": "2 * E if doubled else E",
+   "new": "E",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves1-readings1-True]"
+   ]
+  },
+  {
+   "old": "\"attempt_0\": None if doubled else {",
+   "new": "\"attempt_0\": {",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves1-readings1-True]"
+   ]
+  },
+  {
+   "old": "if s[\"reading\"] == \"falling\"]",
+   "new": "if False]",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves2-readings2-True]"
+   ]
+  },
+  {
+   "old": "ddof=1",
+   "new": "ddof=0",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_the_noise_term_is_twice_the_sample_variance_of_the_three_dev_scores"
+   ]
+  },
+  {
+   "old": "\"training_noise_term\": 2 * variance",
+   "new": "\"training_noise_term\": variance",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_the_noise_term_is_twice_the_sample_variance_of_the_three_dev_scores"
+   ]
+  },
+  {
+   "old": "[\"profit\"] - low) / d for",
+   "new": "[\"profit\"]) / d for",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves0-readings0-False]"
+   ]
+  },
+  {
+   "old": ") <= 0:\n            without.append([*pair, \"D <= 0\"])",
+   "new": ") < 0:\n            without.append([*pair, \"D <= 0\"])",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_a_pair_without_a_score_is_left_out_listed_and_counted"
+   ]
+  },
+  {
+   "old": "    need(of, \"NS is defined on no pair\")\n",
+   "new": "",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_the_pilot_is_read_whole_or_not_at_all[no_pair_with_a_score]"
+   ]
+  },
+  {
+   "old": "pooled = shares([e for x in last.values() for e in x])",
+   "new": "pooled = shares(everything)",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_the_input_shares_pooled_by_training_seed_and_by_field"
+   ]
+  },
+  {
+   "old": "sum(e[\"days_run\"] for e in records), {f:",
+   "new": "len(records), {f:",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_the_input_shares_pooled_by_training_seed_and_by_field"
+   ]
+  },
+  {
+   "old": "n[\"clipped\"] / n[\"input_days\"]",
+   "new": "n[\"clipped\"] / days",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_the_input_shares_pooled_by_training_seed_and_by_field"
+   ]
+  },
+  {
+   "old": "sorted(set.union(*never) - set.intersection(*never))",
+   "new": "sorted(set.union(*never))",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_the_input_shares_pooled_by_training_seed_and_by_field"
+   ]
+  },
+  {
+   "old": "need(run.filed[\"config_sha\"] == given.filed[\"files\"][\"pilot.json\"][\"sha\"],",
+   "new": "need(True,",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[another_configuration_than_e_gave]"
+   ]
+  },
+  {
+   "old": "need(run.filed[\"seed\"] == seed and ",
+   "new": "need(",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[other_seed]"
+   ]
+  },
+  {
+   "old": " and files.get(run.filed[\"config\"]) == run.filed[\"config_sha\"],",
+   "new": ",",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[a_configuration_not_on_record]"
+   ]
+  },
+  {
+   "old": "need(files[TRAIN] == given.result[\"train_py\"],",
+   "new": "need(True,",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[other_train_py]"
+   ]
+  },
+  {
+   "old": " and len(records) == len(played)\n",
+   "new": "\n",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[an_episode_twice]"
+   ]
+  },
+  {
+   "old": "\n         and played.keys() == {(k, *p) for k in CHECKPOINTS for p in pairs}",
+   "new": "",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[an_episode_less]"
+   ]
+  },
+  {
+   "old": "[(*k, sha[k[0]]) for k in played]",
+   "new": "[(*k, p[\"files\"][\"checkpoint.pt\"]) for k, p in zip(played, lines(run, \"arm_process.jsonl\"), strict=True)]",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[another_checkpoint]"
+   ]
+  },
+  {
+   "old": "need(not any(e[\"held_input_days\"] for e in records),",
+   "new": "need(True,",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[a_held_input_moved]"
+   ]
+  },
+  {
+   "old": "e[\"world_sha256\"]) == e[\"world_sha256\"],",
+   "new": "e[\"world_sha256\"]),",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[another_world_file]"
+   ]
+  },
+  {
+   "old": "need(all(e[\"world_sha256\"] == version for e in there.values() if e),",
+   "new": "need(True,",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_the_pilot_is_read_whole_or_not_at_all[an_oracle_of_other_worlds]"
+   ]
+  },
+  {
+   "old": "need(r.result[\"files\"] == trained[0].result[\"files\"],",
+   "new": "need(True,",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_the_pilot_is_read_whole_or_not_at_all[a_seed_of_other_files]"
+   ]
+  },
+  {
+   "old": "for r in trained] == SEEDS,",
+   "new": "for r in trained] >= [0],",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_the_pilot_is_read_whole_or_not_at_all[two_seeds]"
+   ]
+  },
+  {
+   "old": " and len(runs) == 6, \"beside",
+   "new": ", \"beside",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_the_pilot_is_read_whole_or_not_at_all[two_oracles]"
+   ]
+  },
+  {
+   "old": "trained = sorted((r for r in runs if \"train_seed\" in r.result), key=",
+   "new": "trained = (lambda x, key: list(x))((r for r in runs if \"train_seed\" in r.result), key=",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_the_noise_term_is_twice_the_sample_variance_of_the_three_dev_scores"
+   ]
+  },
+  {
+   "old": "for name in a.keys() | b.keys() if a.get(name)",
+   "new": "for name in a.keys() & b.keys() if a.get(name)",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_a_training_that_gives_other_files_shows[no_records]"
+   ]
+  },
+  {
+   "old": "run.result.items() if k != \"seconds\"}",
+   "new": "run.result.items()}",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_two_runs_of_one_seed_are_the_same_but_for_times_paths_and_ids[with_records]"
+   ]
+  },
+  {
+   "old": "if k not in (\"run_id\", \"campaign\")}",
+   "new": "}",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_two_runs_of_one_seed_are_the_same_but_for_times_paths_and_ids[with_records]"
+   ]
+  },
+  {
+   "old": "if a.what == \"same\" and result[\"differ\"]:",
+   "new": "if False:",
+   "verdict": "caught",
+   "exit": 1,
+   "failed": [
+    "test_a_training_that_gives_other_files_shows[weights]"
+   ]
+  }
+ ]
+}

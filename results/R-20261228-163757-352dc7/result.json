@@ -1,0 +1,85 @@
+{
+ "metrics": {
+  "episodes": 10,
+  "same": 10,
+  "runner_cpu_s": 6.436474200000001,
+  "runner_wall_s": 8.684736133506522,
+  "evaluate_cpu_s": 0.21649810000000028,
+  "more_cpu_s": 6.219976100000001,
+  "check_cpu_s": 0.1101718,
+  "curve_episodes": 600,
+  "curve_runner_cpu_h": 1.0727457000000002,
+  "curve_more_cpu_h": 1.0366626833333334
+ },
+ "rows": [
+  {
+   "runner_cpu_s": 6.560684,
+   "runner_wall_s": 12.314301167149097,
+   "evaluate_cpu_s": 0.18629999999999924,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 6.718366,
+   "runner_wall_s": 10.154874000232667,
+   "evaluate_cpu_s": 0.22741199999999928,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 6.572656,
+   "runner_wall_s": 10.038429250009358,
+   "evaluate_cpu_s": 0.2264520000000001,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 6.543922000000002,
+   "runner_wall_s": 9.533704083878547,
+   "evaluate_cpu_s": 0.22309399999999968,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 6.294778999999998,
+   "runner_wall_s": 8.24291874980554,
+   "evaluate_cpu_s": 0.23943300000000178,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 6.440973,
+   "runner_wall_s": 8.66492958413437,
+   "evaluate_cpu_s": 0.1790660000000006,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 6.508736999999996,
+   "runner_wall_s": 7.767187332734466,
+   "evaluate_cpu_s": 0.21037100000000208,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 6.132987000000007,
+   "runner_wall_s": 6.757119917310774,
+   "evaluate_cpu_s": 0.2235359999999993,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 6.248515999999995,
+   "runner_wall_s": 6.5258017079904675,
+   "evaluate_cpu_s": 0.22287300000000165,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 6.343122000000008,
+   "runner_wall_s": 6.84809554181993,
+   "evaluate_cpu_s": 0.22644399999999898,
+   "same": true
+  }
+ ],
+ "checkpoint_bytes": 206035,
+ "load_average": [
+  29.59912109375,
+  36.927734375,
+  40.814453125
+ ],
+ "cpus": 10,
+ "torch": "2.16.0",
+ "note": "a simulated store and a policy that has learned nothing; for planning only, never for the paper"
+}

@@ -384,7 +384,7 @@ def test_every_part_has_its_table(every_part):
     first, _ = every_part
     gone = "no episode of it is on block {}'s list".format
     assert sorted((r["what"], r["why"]) for r in table(first.out, "waits")) == sorted([
-        ("S7, pac-A: the final dev score", "it has no official run in dev-v1"), ("S1: pac-B", gone(2)), ("S8: pac-B", gone(2)),
+        ("S7, pac-A: the final dev score", "it has no official run in dev-v1"), ("S1, S3: pac-B", gone(2)), ("S8: pac-B", gone(2)),
         *((f"S9, {label}: pac-B", gone(4)) for label in D.LABELS.values())])
     alone = {"confirmatory", "detectable_h1", "reruns", "curves", "curve_points", "curve_counts", "pairs_left_out", "pairs_with_fewer_seeds", "training_seeds", "records_not_used",
              "other_official_runs"}

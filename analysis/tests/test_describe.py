@@ -557,17 +557,17 @@ def test_a_part_of_a_block_that_was_not_read_waits(campaign):
 
 
 def test_an_arm_of_s1_or_s2_that_no_list_has(campaign, tmp_path):
-    """D47. In section 1's campaign alone pac-A is on block 2's list, so it waits under the names of its comparisons."""
+    """D47: S3 loses the same arm (event 4219). In section 1's campaign alone pac-A is on block 2's list, so it waits under the names of its comparisons."""
     def missing(c):
         f = D.Found(set())
         D.seconds(A.results(c, ("H2", "H1")), c, f)
         return {r["what"]: r["why"] for r in f.tables.get("waits", []) if "against" not in r["what"]}
     _, c, _ = campaign
-    assert missing(c) == {"S1: pac-B": "no episode of it is on block 2's list"}
+    assert missing(c) == {"S1, S3: pac-B": "no episode of it is on block 2's list"}
     without = replace(c, log=replace(c.log, lines={b: x for b, x in c.log.lines.items() if b != 2}))
-    assert missing(without) == dict.fromkeys(("S1, S2: pac-A", "S1: pac-B"), "block 2 has no list yet")
+    assert missing(without) == dict.fromkeys(("S1, S2, S3: pac-A", "S1, S3: pac-B"), "block 2 has no list yet")
     alone = checked(whole(tmp_path), ("H2", "H1"), ())
-    assert missing(alone) == {"S1: pac-B": "no episode of it is on block 2's list", "S2: llm-A-practice": "no episode of it is on block 3's list"}
+    assert missing(alone) == {"S1, S3: pac-B": "no episode of it is on block 2's list", "S2, S3: llm-A-practice": "no episode of it is on block 3's list"}
 
 
 def test_a_comparison_of_the_confirmatory_list_never_stands_under_s3(tmp_path):

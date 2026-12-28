@@ -1,0 +1,175 @@
+{
+ "unspent_usd": 600,
+ "fee": 0.055,
+ "choices": [
+  [
+   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "z-ai/glm-5.4-20261202 @ wafer/fp8"
+  ],
+  [
+   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "z-ai/glm-5.4-20261202 @ baseten/fp8"
+  ],
+  [
+   "z-ai/glm-5.4-20261202 @ wafer/fp8",
+   "minimax/minimax-m4-20261203 @ modal/nvfp4"
+  ],
+  [
+   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "moonshotai/kimi-k3.1-pro-20261023 @ wafer/us"
+  ],
+  [
+   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "moonshotai/kimi-k3.1-pro-20261023 @ primalabs/mxfp4"
+  ],
+  [
+   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4"
+  ],
+  [
+   "moonshotai/kimi-k3.1-pro-20261023 @ wafer/us",
+   "z-ai/glm-5.4-20261202 @ wafer/fp8"
+  ],
+  [
+   "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4",
+   "z-ai/glm-5.4-20261202 @ baseten/fp8"
+  ],
+  [
+   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "z-ai/glm-5.4-20261202 @ wafer/fp8",
+   "moonshotai/kimi-k3.1-pro-20261023 @ wafer/us"
+  ],
+  [
+   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "x-ai/grok-4.7-20260916 @ xai/zdr"
+  ],
+  [
+   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "tencent/hy4-20261104 @ deepinfra/fp8"
+  ],
+  [
+   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "google/gemini-helium-20261218 @ google-vertex/global"
+  ],
+  [
+   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "google/gemini-4-carbon-20261110 @ google-vertex/global"
+  ],
+  [
+   "google/gemini-4-carbon-20261110 @ google-vertex/global",
+   "openai/gpt-6.3-astra-20261211 @ openai"
+  ],
+  [
+   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "z-ai/glm-5.4-20261202 @ ornn/fp8"
+  ],
+  [
+   "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4"
+  ],
+  [
+   "moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4",
+   "z-ai/glm-5.4-20261202 @ ornn/fp8"
+  ]
+ ],
+ "prices": {
+  "minimax/minimax-m4-20261203 @ modal/nvfp4": {
+   "prompt": "0.0000008",
+   "completion": "0.0000031"
+  },
+  "z-ai/glm-5.4-20261202 @ wafer/fp8": {
+   "prompt": "0.0000012",
+   "completion": "0.000004"
+  },
+  "z-ai/glm-5.4-20261202 @ baseten/fp8": {
+   "prompt": "0.0000014",
+   "completion": "0.0000044"
+  },
+  "moonshotai/kimi-k3.1-pro-20261023 @ wafer/us": {
+   "prompt": "0.00000054",
+   "completion": "0.0000081"
+  },
+  "moonshotai/kimi-k3.1-pro-20261023 @ primalabs/mxfp4": {
+   "prompt": "0.0000016",
+   "completion": "0.000008"
+  },
+  "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4": {
+   "prompt": "0.000002",
+   "completion": "0.00001"
+  },
+  "x-ai/grok-4.7-20260916 @ xai/zdr": {
+   "prompt": "0.000002",
+   "completion": "0.000006"
+  },
+  "tencent/hy4-20261104 @ deepinfra/fp8": {
+   "prompt": "0.000000834",
+   "completion": "0.000002501"
+  },
+  "google/gemini-helium-20261218 @ google-vertex/global": {
+   "prompt": "0.0000015",
+   "completion": "0.0000075",
+   "internal_reasoning": "0.0000075"
+  },
+  "google/gemini-4-carbon-20261110 @ google-vertex/global": {
+   "prompt": "0.000004",
+   "completion": "0.00002",
+   "internal_reasoning": "0.00002"
+  },
+  "openai/gpt-6.3-astra-20261211 @ openai": {
+   "prompt": "0.000008",
+   "completion": "0.00004"
+  },
+  "z-ai/glm-5.4-20261202 @ ornn/fp8": {
+   "prompt": "0.000001",
+   "completion": "0.0000035"
+  },
+  "moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4": {
+   "prompt": "0.00000066",
+   "completion": "0.00000401"
+  }
+ },
+ "tokens": {
+  "3,000 out": {
+   "day": [
+    25000,
+    3000
+   ],
+   "iteration": [
+    20000,
+    20000
+   ]
+  },
+  "3,000 out, long input": {
+   "day": [
+    27780,
+    3000
+   ],
+   "iteration": [
+    20000,
+    20000
+   ]
+  },
+  "5,000 out": {
+   "day": [
+    25000,
+    5000
+   ],
+   "iteration": [
+    20000,
+    20000
+   ]
+  },
+  "10,000 out": {
+   "day": [
+    25000,
+    10000
+   ],
+   "iteration": [
+    20000,
+    20000
+   ]
+  }
+ },
+ "prompt_bytes": 50000,
+ "max_tokens": 32000
+}

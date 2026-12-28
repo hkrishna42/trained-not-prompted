@@ -1,0 +1,1585 @@
+{
+ "metrics": {
+  "sets": 7
+ },
+ "data_origin": "simulated",
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "e34f6164fee4523e5ab3db45a8ef9c9c29642f728b39403330080cae62a267f5",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+   "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+   "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "4b3c7f32c43370ff3d3019fe058df51bd7cc300a",
+  "uncommitted_changes": false
+ },
+ "sets": {
+  "recovery-nb": {
+   "run": "R-20261228-121930-0868f9",
+   "parameters_sha256": "a28e68f2204694858f05a060ccf3c6bf8223f843354fa226442f99bde8827a01",
+   "family": "negative binomial",
+   "stockouts": 0,
+   "item_stores": 300,
+   "plain_size_of_0.5_or_less": {
+    "true": 0,
+    "suspect days dropped": 0,
+    "suspect days kept": 0
+   },
+   "k": {
+    "true": {
+     "items": 300,
+     "p10": 1.1173831119497715,
+     "p25": 1.4307622254896755,
+     "median": 2.041954460024338,
+     "p75": 2.7466619750639123,
+     "p90": 3.5691369013354577
+    },
+    "fitted": {
+     "items": 300,
+     "p10": 1.130208276178389,
+     "p25": 1.4853293724743313,
+     "median": 2.0504761730077905,
+     "p75": 2.7897895853721777,
+     "p90": 3.5993659485926104
+    }
+   },
+   "plain": {
+    "true": {
+     "items": 300,
+     "p10": 1.1173831119497715,
+     "p25": 1.4307622254896755,
+     "median": 2.041954460024338,
+     "p75": 2.7466619750639123,
+     "p90": 3.569136901335458
+    },
+    "fitted": {
+     "items": 300,
+     "p10": 1.130208276178389,
+     "p25": 1.4853293724743313,
+     "median": 2.0504761730077905,
+     "p75": 2.7897895853721777,
+     "p90": 3.599365948592611
+    }
+   },
+   "by_units_a_day": {
+    "suspect days dropped": {
+     "0 to 0.5": {
+      "item_stores": 18,
+      "k": {
+       "mean_error": 0.13698535869562403,
+       "standard_error": 0.04653106668342686,
+       "rms_error": 0.23829068383849206
+      },
+      "plain": {
+       "mean_error": 0.136985358695624,
+       "standard_error": 0.04653106668342686,
+       "rms_error": 0.23829068383849203
+      }
+     },
+     "0.5 to 1": {
+      "item_stores": 41,
+      "k": {
+       "mean_error": 0.08384953986267946,
+       "standard_error": 0.026202011664130085,
+       "rms_error": 0.1635030617185302
+      },
+      "plain": {
+       "mean_error": 0.08384953986267946,
+       "standard_error": 0.026202011664130085,
+       "rms_error": 0.1635030617185302
+      }
+     },
+     "1 to 2": {
+      "item_stores": 84,
+      "k": {
+       "mean_error": 0.004984034605221691,
+       "standard_error": 0.010855575215879409,
+       "rms_error": 0.10032397723160834
+      },
+      "plain": {
+       "mean_error": 0.004984034605221674,
+       "standard_error": 0.010855575215879407,
+       "rms_error": 0.10032397723160834
+      }
+     },
+     "2 to 4": {
+      "item_stores": 102,
+      "k": {
+       "mean_error": 0.007114564476752698,
+       "standard_error": 0.009020368156377287,
+       "rms_error": 0.08341769588462306
+      },
+      "plain": {
+       "mean_error": 0.00711456447675271,
+       "standard_error": 0.009020368156377289,
+       "rms_error": 0.08341769588462306
+      }
+     },
+     "4 or more": {
+      "item_stores": 55,
+      "k": {
+       "mean_error": 0.015457802847710617,
+       "standard_error": 0.0075303118064121944,
+       "rms_error": 0.05459096018522389
+      },
+      "plain": {
+       "mean_error": 0.015457802847710606,
+       "standard_error": 0.007530311806412198,
+       "rms_error": 0.05459096018522389
+      }
+     }
+    },
+    "suspect days kept": {
+     "0 to 0.5": {
+      "item_stores": 18,
+      "k": {
+       "mean_error": -0.09124256982768028,
+       "standard_error": 0.048666687286347,
+       "rms_error": 0.21654700654578307
+      },
+      "plain": {
+       "mean_error": -0.0912425698276803,
+       "standard_error": 0.04866668728634699,
+       "rms_error": 0.21654700654578307
+      }
+     },
+     "0.5 to 1": {
+      "item_stores": 41,
+      "k": {
+       "mean_error": -0.04094446915228474,
+       "standard_error": 0.014015040752288108,
+       "rms_error": 0.11357150793768528
+      },
+      "plain": {
+       "mean_error": -0.04094446915228474,
+       "standard_error": 0.014015040752288108,
+       "rms_error": 0.11357150793768526
+      }
+     },
+     "1 to 2": {
+      "item_stores": 84,
+      "k": {
+       "mean_error": -0.004247377262420117,
+       "standard_error": 0.010755437872612215,
+       "rms_error": 0.09801264882429064
+      },
+      "plain": {
+       "mean_error": -0.004247377262420115,
+       "standard_error": 0.010755437872612216,
+       "rms_error": 0.09801264882429067
+      }
+     },
+     "2 to 4": {
+      "item_stores": 102,
+      "k": {
+       "mean_error": 0.006303992612194072,
+       "standard_error": 0.0090428224208644,
+       "rms_error": 0.08364864368595128
+      },
+      "plain": {
+       "mean_error": 0.006303992612194075,
+       "standard_error": 0.009042822420864401,
+       "rms_error": 0.08364864368595128
+      }
+     },
+     "4 or more": {
+      "item_stores": 55,
+      "k": {
+       "mean_error": 0.015458682912462026,
+       "standard_error": 0.007519105258236453,
+       "rms_error": 0.05455812554923868
+      },
+      "plain": {
+       "mean_error": 0.015458682912462048,
+       "standard_error": 0.007519105258236451,
+       "rms_error": 0.05455812554923869
+      }
+     }
+    }
+   }
+  },
+  "recovery-zinb": {
+   "run": "R-20261228-122040-1b68bc",
+   "parameters_sha256": "c0755c4d4388cf4bc22ba417d9b4817d70e5fc3ba7bf202ebb47df2d6786693f",
+   "family": "zero-inflated",
+   "stockouts": 586,
+   "item_stores": 300,
+   "plain_size_of_0.5_or_less": {
+    "true": 13,
+    "suspect days dropped": 8,
+    "suspect days kept": 12
+   },
+   "k": {
+    "true": {
+     "items": 300,
+     "p10": 1.095528662334561,
+     "p25": 1.493508269509475,
+     "median": 2.046702728704779,
+     "p75": 2.914359565588998,
+     "p90": 3.7331854043149333
+    },
+    "fitted": {
+     "items": 300,
+     "p10": 1.0981517118928197,
+     "p25": 1.5021106202839847,
+     "median": 2.0887158615263246,
+     "p75": 3.0301003053552504,
+     "p90": 4.097904252949305
+    }
+   },
+   "plain": {
+    "true": {
+     "items": 300,
+     "p10": 0.6138536862496742,
+     "p25": 0.7675705637442298,
+     "median": 1.0124027034448349,
+     "p75": 1.2462886610788513,
+     "p90": 1.5779087489655783
+    },
+    "fitted": {
+     "items": 300,
+     "p10": 0.6429010888315153,
+     "p25": 0.8124888628723224,
+     "median": 1.068121263727631,
+     "p75": 1.3173550154663969,
+     "p90": 1.6516504694982677
+    }
+   },
+   "by_units_a_day": {
+    "suspect days dropped": {
+     "0 to 0.5": {
+      "item_stores": 8,
+      "k": {
+       "mean_error": 0.059950011167995754,
+       "standard_error": 0.10734841224437347,
+       "rms_error": 0.6335308434367287
+      },
+      "plain": {
+       "mean_error": 0.23013795207963095,
+       "standard_error": 0.06244742434853889,
+       "rms_error": 0.35497575683570004
+      }
+     },
+     "0.5 to 1": {
+      "item_stores": 41,
+      "k": {
+       "mean_error": 0.10963404694853517,
+       "standard_error": 0.04983528133605975,
+       "rms_error": 0.284957189563219
+      },
+      "plain": {
+       "mean_error": 0.17514245566631004,
+       "standard_error": 0.026746270798459728,
+       "rms_error": 0.21925885521263325
+      }
+     },
+     "1 to 2": {
+      "item_stores": 112,
+      "k": {
+       "mean_error": 0.0015841759850773482,
+       "standard_error": 0.016013006498126002,
+       "rms_error": 0.15172801239976544
+      },
+      "plain": {
+       "mean_error": 0.03643254344407824,
+       "standard_error": 0.005669847518773967,
+       "rms_error": 0.07913901103342089
+      }
+     },
+     "2 to 4": {
+      "item_stores": 93,
+      "k": {
+       "mean_error": 0.008162053579231722,
+       "standard_error": 0.012446019850327934,
+       "rms_error": 0.10332204119186687
+      },
+      "plain": {
+       "mean_error": 0.011560716170736667,
+       "standard_error": 0.006819016679288633,
+       "rms_error": 0.06143710923781112
+      }
+     },
+     "4 or more": {
+      "item_stores": 46,
+      "k": {
+       "mean_error": 0.018657723765958388,
+       "standard_error": 0.012153013261258337,
+       "rms_error": 0.08231091678895291
+      },
+      "plain": {
+       "mean_error": 0.026994440681804763,
+       "standard_error": 0.007174858971152804,
+       "rms_error": 0.054047881955182384
+      }
+     }
+    },
+    "suspect days kept": {
+     "0 to 0.5": {
+      "item_stores": 8,
+      "k": {
+       "mean_error": -0.0349925426811421,
+       "standard_error": 0.10428766036129875,
+       "rms_error": 0.6488862029913516
+      },
+      "plain": {
+       "mean_error": 0.05242034510766815,
+       "standard_error": 0.03477006621721026,
+       "rms_error": 0.20909116080127743
+      }
+     },
+     "0.5 to 1": {
+      "item_stores": 41,
+      "k": {
+       "mean_error": 0.06138306535959001,
+       "standard_error": 0.04906955092321842,
+       "rms_error": 0.27801624820147214
+      },
+      "plain": {
+       "mean_error": 0.01919970724021007,
+       "standard_error": 0.010352165129288689,
+       "rms_error": 0.08050096588276678
+      }
+     },
+     "1 to 2": {
+      "item_stores": 112,
+      "k": {
+       "mean_error": -0.008844996453099326,
+       "standard_error": 0.016832939125941686,
+       "rms_error": 0.15552242182704676
+      },
+      "plain": {
+       "mean_error": -0.018535020944921737,
+       "standard_error": 0.005969949511974249,
+       "rms_error": 0.0695558942894618
+      }
+     },
+     "2 to 4": {
+      "item_stores": 93,
+      "k": {
+       "mean_error": 0.006429260603781643,
+       "standard_error": 0.01236960290210021,
+       "rms_error": 0.1033625018527551
+      },
+      "plain": {
+       "mean_error": -0.018621974928060458,
+       "standard_error": 0.006888778837007648,
+       "rms_error": 0.06509247400847097
+      }
+     },
+     "4 or more": {
+      "item_stores": 46,
+      "k": {
+       "mean_error": 0.018754245273275124,
+       "standard_error": 0.012065944958025454,
+       "rms_error": 0.08237827867835394
+      },
+      "plain": {
+       "mean_error": 0.0019456578659484127,
+       "standard_error": 0.008298290297958593,
+       "rms_error": 0.0517762859524879
+      }
+     }
+    }
+   }
+  },
+  "recovery-changes": {
+   "run": "R-20261228-122224-b03d12",
+   "parameters_sha256": "8f894c028d02fadb078108bcb9af41dcd514b56b9acb7d48d334c384352bb283",
+   "family": "negative binomial",
+   "stockouts": 0,
+   "item_stores": 300,
+   "plain_size_of_0.5_or_less": {
+    "true": 1,
+    "suspect days dropped": 1,
+    "suspect days kept": 1
+   },
+   "k": {
+    "true": {
+     "items": 300,
+     "p10": 1.1196457685403174,
+     "p25": 1.4306941012645567,
+     "median": 1.93708419321363,
+     "p75": 2.6406504812184304,
+     "p90": 3.6997961628816083
+    },
+    "fitted": {
+     "items": 300,
+     "p10": 1.1515071664200567,
+     "p25": 1.457300066738838,
+     "median": 2.0204252282431003,
+     "p75": 2.8423884055838453,
+     "p90": 3.9857279886075148
+    }
+   },
+   "plain": {
+    "true": {
+     "items": 300,
+     "p10": 1.1196457685403174,
+     "p25": 1.4306941012645567,
+     "median": 1.93708419321363,
+     "p75": 2.6406504812184304,
+     "p90": 3.6997961628816083
+    },
+    "fitted": {
+     "items": 300,
+     "p10": 1.1515071664200567,
+     "p25": 1.457300066738838,
+     "median": 2.0204252282431003,
+     "p75": 2.8423884055838453,
+     "p90": 3.985727988607515
+    }
+   },
+   "by_units_a_day": {
+    "suspect days dropped": {
+     "0 to 0.5": {
+      "item_stores": 11,
+      "k": {
+       "mean_error": 0.39941279556651366,
+       "standard_error": 0.10475781821029359,
+       "rms_error": 0.6053230660115053
+      },
+      "plain": {
+       "mean_error": 0.39941279556651366,
+       "standard_error": 0.10475781821029359,
+       "rms_error": 0.6053230660115053
+      }
+     },
+     "0.5 to 1": {
+      "item_stores": 46,
+      "k": {
+       "mean_error": 0.13375326770824825,
+       "standard_error": 0.022496001080973226,
+       "rms_error": 0.20888563240402042
+      },
+      "plain": {
+       "mean_error": 0.1337532677082483,
+       "standard_error": 0.02249600108097322,
+       "rms_error": 0.20888563240402042
+      }
+     },
+     "1 to 2": {
+      "item_stores": 90,
+      "k": {
+       "mean_error": 0.022044262966119187,
+       "standard_error": 0.008508325935042044,
+       "rms_error": 0.09454932059136381
+      },
+      "plain": {
+       "mean_error": 0.022044262966119194,
+       "standard_error": 0.008508325935042044,
+       "rms_error": 0.0945493205913638
+      }
+     },
+     "2 to 4": {
+      "item_stores": 80,
+      "k": {
+       "mean_error": 0.008523357281636026,
+       "standard_error": 0.008410422907899083,
+       "rms_error": 0.07399421337040533
+      },
+      "plain": {
+       "mean_error": 0.008523357281636019,
+       "standard_error": 0.008410422907899087,
+       "rms_error": 0.07399421337040535
+      }
+     },
+     "4 or more": {
+      "item_stores": 73,
+      "k": {
+       "mean_error": -0.003977201253867709,
+       "standard_error": 0.007210707037386142,
+       "rms_error": 0.058655890536510116
+      },
+      "plain": {
+       "mean_error": -0.003977201253867719,
+       "standard_error": 0.007210707037386142,
+       "rms_error": 0.058655890536510116
+      }
+     }
+    },
+    "suspect days kept": {
+     "0 to 0.5": {
+      "item_stores": 11,
+      "k": {
+       "mean_error": 0.13674157950269056,
+       "standard_error": 0.05943599769844503,
+       "rms_error": 0.3688440427858208
+      },
+      "plain": {
+       "mean_error": 0.13674157950269047,
+       "standard_error": 0.05943599769844503,
+       "rms_error": 0.3688440427858208
+      }
+     },
+     "0.5 to 1": {
+      "item_stores": 46,
+      "k": {
+       "mean_error": 0.027218509126682406,
+       "standard_error": 0.01732169524094308,
+       "rms_error": 0.13873657100425707
+      },
+      "plain": {
+       "mean_error": 0.0272185091266824,
+       "standard_error": 0.01732169524094308,
+       "rms_error": 0.13873657100425707
+      }
+     },
+     "1 to 2": {
+      "item_stores": 90,
+      "k": {
+       "mean_error": 0.011257854302981953,
+       "standard_error": 0.008834713704242754,
+       "rms_error": 0.09134607951612624
+      },
+      "plain": {
+       "mean_error": 0.011257854302981955,
+       "standard_error": 0.008834713704242752,
+       "rms_error": 0.09134607951612624
+      }
+     },
+     "2 to 4": {
+      "item_stores": 80,
+      "k": {
+       "mean_error": 0.006490409137344578,
+       "standard_error": 0.008378030512697813,
+       "rms_error": 0.07381508789515004
+      },
+      "plain": {
+       "mean_error": 0.0064904091373445775,
+       "standard_error": 0.008378030512697811,
+       "rms_error": 0.07381508789515002
+      }
+     },
+     "4 or more": {
+      "item_stores": 73,
+      "k": {
+       "mean_error": -0.00393434743675596,
+       "standard_error": 0.007202370831507608,
+       "rms_error": 0.05864982331525651
+      },
+      "plain": {
+       "mean_error": -0.003934347436755961,
+       "standard_error": 0.007202370831507607,
+       "rms_error": 0.05864982331525652
+      }
+     }
+    }
+   }
+  },
+  "recovery-seldom": {
+   "run": "R-20261228-122345-c76fe4",
+   "parameters_sha256": "af3de3052f783f1d88dfe69bf4ced28863887635776f5d382f46574ab8c52534",
+   "family": "negative binomial",
+   "stockouts": 0,
+   "item_stores": 300,
+   "plain_size_of_0.5_or_less": {
+    "true": 1,
+    "suspect days dropped": 1,
+    "suspect days kept": 1
+   },
+   "k": {
+    "true": {
+     "items": 300,
+     "p10": 1.0989758419925582,
+     "p25": 1.3604204717103565,
+     "median": 1.9604896587785456,
+     "p75": 2.867054780504974,
+     "p90": 3.6389170239216853
+    },
+    "fitted": {
+     "items": 300,
+     "p10": 1.1254892095825852,
+     "p25": 1.439884695336275,
+     "median": 2.02080497672061,
+     "p75": 3.0087722799013106,
+     "p90": 4.177995016774887
+    }
+   },
+   "plain": {
+    "true": {
+     "items": 300,
+     "p10": 1.0989758419925582,
+     "p25": 1.3604204717103565,
+     "median": 1.9604896587785454,
+     "p75": 2.867054780504974,
+     "p90": 3.6389170239216853
+    },
+    "fitted": {
+     "items": 300,
+     "p10": 1.1254892095825852,
+     "p25": 1.439884695336275,
+     "median": 2.02080497672061,
+     "p75": 3.0087722799013106,
+     "p90": 4.177995016774887
+    }
+   },
+   "by_units_a_day": {
+    "suspect days dropped": {
+     "0 to 0.5": {
+      "item_stores": 15,
+      "k": {
+       "mean_error": 0.60348027767901,
+       "standard_error": 0.33891944504754784,
+       "rms_error": 1.0333980024328084
+      },
+      "plain": {
+       "mean_error": 0.60348027767901,
+       "standard_error": 0.33891944504754784,
+       "rms_error": 1.0333980024328084
+      }
+     },
+     "0.5 to 1": {
+      "item_stores": 78,
+      "k": {
+       "mean_error": 0.15171448013836816,
+       "standard_error": 0.021214468329664525,
+       "rms_error": 0.2516362300820504
+      },
+      "plain": {
+       "mean_error": 0.15171448013836816,
+       "standard_error": 0.02121446832966452,
+       "rms_error": 0.2516362300820504
+      }
+     },
+     "1 to 2": {
+      "item_stores": 71,
+      "k": {
+       "mean_error": 0.0254969505198406,
+       "standard_error": 0.01205413291706755,
+       "rms_error": 0.0993044454948374
+      },
+      "plain": {
+       "mean_error": 0.025496950519840605,
+       "standard_error": 0.01205413291706755,
+       "rms_error": 0.09930444549483738
+      }
+     },
+     "2 to 4": {
+      "item_stores": 79,
+      "k": {
+       "mean_error": -0.002071061522267228,
+       "standard_error": 0.008800979119306438,
+       "rms_error": 0.07546230671725385
+      },
+      "plain": {
+       "mean_error": -0.0020710615222672363,
+       "standard_error": 0.008800979119306438,
+       "rms_error": 0.07546230671725385
+      }
+     },
+     "4 or more": {
+      "item_stores": 57,
+      "k": {
+       "mean_error": 0.006230568856699738,
+       "standard_error": 0.005890475576098182,
+       "rms_error": 0.051066737631994756
+      },
+      "plain": {
+       "mean_error": 0.006230568856699758,
+       "standard_error": 0.005890475576098181,
+       "rms_error": 0.051066737631994756
+      }
+     }
+    },
+    "suspect days kept": {
+     "0 to 0.5": {
+      "item_stores": 15,
+      "k": {
+       "mean_error": 0.3223999649121322,
+       "standard_error": 0.276877988881924,
+       "rms_error": 0.7359109910768308
+      },
+      "plain": {
+       "mean_error": 0.3223999649121322,
+       "standard_error": 0.276877988881924,
+       "rms_error": 0.7359109910768308
+      }
+     },
+     "0.5 to 1": {
+      "item_stores": 78,
+      "k": {
+       "mean_error": 0.009474287295480263,
+       "standard_error": 0.01808504631337529,
+       "rms_error": 0.16708786738924816
+      },
+      "plain": {
+       "mean_error": 0.009474287295480263,
+       "standard_error": 0.01808504631337529,
+       "rms_error": 0.16708786738924816
+      }
+     },
+     "1 to 2": {
+      "item_stores": 71,
+      "k": {
+       "mean_error": 0.010057459180099013,
+       "standard_error": 0.011332438902821398,
+       "rms_error": 0.09747573561658592
+      },
+      "plain": {
+       "mean_error": 0.010057459180099005,
+       "standard_error": 0.011332438902821396,
+       "rms_error": 0.09747573561658592
+      }
+     },
+     "2 to 4": {
+      "item_stores": 79,
+      "k": {
+       "mean_error": -0.0034734244906581844,
+       "standard_error": 0.00848326480544534,
+       "rms_error": 0.07330527729310816
+      },
+      "plain": {
+       "mean_error": -0.0034734244906581883,
+       "standard_error": 0.00848326480544534,
+       "rms_error": 0.07330527729310816
+      }
+     },
+     "4 or more": {
+      "item_stores": 57,
+      "k": {
+       "mean_error": 0.006243134028988535,
+       "standard_error": 0.005891220916959258,
+       "rms_error": 0.05109869275150918
+      },
+      "plain": {
+       "mean_error": 0.006243134028988536,
+       "standard_error": 0.005891220916959252,
+       "rms_error": 0.05109869275150916
+      }
+     }
+    }
+   }
+  },
+  "full-size": {
+   "run": "R-20261228-124619-500c8e",
+   "parameters_sha256": "c2946a99516fccc2c57fd37f43936488cff76e4de03b5a4346db994cba9b6e70",
+   "family": "zero-inflated",
+   "stockouts": 18438,
+   "item_stores": 300,
+   "plain_size_of_0.5_or_less": {
+    "true": 7,
+    "suspect days dropped": 4,
+    "suspect days kept": 8
+   },
+   "k": {
+    "true": {
+     "items": 300,
+     "p10": 1.089529998078999,
+     "p25": 1.4757508635329677,
+     "median": 2.054949790714824,
+     "p75": 2.859418610879624,
+     "p90": 3.9268865169023472
+    },
+    "fitted": {
+     "items": 300,
+     "p10": 1.0972518399706712,
+     "p25": 1.4587852647444024,
+     "median": 2.21174851223308,
+     "p75": 3.4664971718592854,
+     "p90": 5.082597694560446
+    }
+   },
+   "plain": {
+    "true": {
+     "items": 300,
+     "p10": 0.6677984102603839,
+     "p25": 0.845677905463855,
+     "median": 1.1310727862062775,
+     "p75": 1.617069039118477,
+     "p90": 2.0694165102931223
+    },
+    "fitted": {
+     "items": 300,
+     "p10": 0.7114897865926053,
+     "p25": 0.9005434945950161,
+     "median": 1.2325138900898764,
+     "p75": 1.711819611619919,
+     "p90": 2.316211979471719
+    }
+   },
+   "by_units_a_day": {
+    "suspect days dropped": {
+     "0 to 0.5": {
+      "item_stores": 30,
+      "k": {
+       "mean_error": 0.7422925314339742,
+       "standard_error": 0.20008327693478697,
+       "rms_error": 1.3980463177943216
+      },
+      "plain": {
+       "mean_error": 0.22831960345471705,
+       "standard_error": 0.03435008026203747,
+       "rms_error": 0.3269188468545141
+      }
+     },
+     "0.5 to 1": {
+      "item_stores": 72,
+      "k": {
+       "mean_error": 0.13538988613639744,
+       "standard_error": 0.05613217854751629,
+       "rms_error": 0.47321892271923205
+      },
+      "plain": {
+       "mean_error": 0.17595610856021246,
+       "standard_error": 0.018470142530214242,
+       "rms_error": 0.23305696680279467
+      }
+     },
+     "1 to 2": {
+      "item_stores": 83,
+      "k": {
+       "mean_error": 0.049609010292466844,
+       "standard_error": 0.021771170394191543,
+       "rms_error": 0.19248475644739835
+      },
+      "plain": {
+       "mean_error": 0.04679032472153784,
+       "standard_error": 0.008675383712863643,
+       "rms_error": 0.10279163758840013
+      }
+     },
+     "2 to 4": {
+      "item_stores": 77,
+      "k": {
+       "mean_error": -0.00023949788390179857,
+       "standard_error": 0.012346904386343933,
+       "rms_error": 0.11284186705964522
+      },
+      "plain": {
+       "mean_error": 0.002712524335800896,
+       "standard_error": 0.006417823171491851,
+       "rms_error": 0.058194202114285214
+      }
+     },
+     "4 or more": {
+      "item_stores": 38,
+      "k": {
+       "mean_error": -0.0017020816304752144,
+       "standard_error": 0.014058418184589173,
+       "rms_error": 0.07171773665891656
+      },
+      "plain": {
+       "mean_error": -0.003230837870239208,
+       "standard_error": 0.009170822623287184,
+       "rms_error": 0.04869327856982855
+      }
+     }
+    },
+    "suspect days kept": {
+     "0 to 0.5": {
+      "item_stores": 30,
+      "k": {
+       "mean_error": 0.5688240131731571,
+       "standard_error": 0.19179965433920762,
+       "rms_error": 1.2844915680896574
+      },
+      "plain": {
+       "mean_error": -0.006356378383921056,
+       "standard_error": 0.03441324404170471,
+       "rms_error": 0.1700337960681805
+      }
+     },
+     "0.5 to 1": {
+      "item_stores": 72,
+      "k": {
+       "mean_error": 0.06636444295704907,
+       "standard_error": 0.050652459137579486,
+       "rms_error": 0.4280895326077769
+      },
+      "plain": {
+       "mean_error": 0.007906081557411827,
+       "standard_error": 0.015347380672491355,
+       "rms_error": 0.12433606306355317
+      }
+     },
+     "1 to 2": {
+      "item_stores": 83,
+      "k": {
+       "mean_error": 0.04320084635388987,
+       "standard_error": 0.02248377786551391,
+       "rms_error": 0.19296425459702293
+      },
+      "plain": {
+       "mean_error": 0.002684827139271912,
+       "standard_error": 0.00867017101486416,
+       "rms_error": 0.0847288665836666
+      }
+     },
+     "2 to 4": {
+      "item_stores": 77,
+      "k": {
+       "mean_error": -0.0011829523554717802,
+       "standard_error": 0.012446280750170595,
+       "rms_error": 0.11210333032359358
+      },
+      "plain": {
+       "mean_error": -0.0169075099777875,
+       "standard_error": 0.006354840973306876,
+       "rms_error": 0.05980486823417117
+      }
+     },
+     "4 or more": {
+      "item_stores": 38,
+      "k": {
+       "mean_error": -0.0023852280921592152,
+       "standard_error": 0.01411001371008987,
+       "rms_error": 0.07167340549991146
+      },
+      "plain": {
+       "mean_error": -0.015952594811074333,
+       "standard_error": 0.009714350701121944,
+       "rms_error": 0.054199451420475296
+      }
+     }
+    }
+   }
+  },
+  "erratic": {
+   "run": "R-20261228-151707-087ea0",
+   "parameters_sha256": "a3caa02771343cd1f3e4f51a4c8b19f96849c83777fe08e8e16f4933aabfbd2f",
+   "family": "negative binomial",
+   "stockouts": 0,
+   "item_stores": 300,
+   "plain_size_of_0.5_or_less": {
+    "true": 275,
+    "suspect days dropped": 229,
+    "suspect days kept": 267
+   },
+   "k": {
+    "true": {
+     "items": 300,
+     "p10": 0.23029821716570348,
+     "p25": 0.276833644824798,
+     "median": 0.3360935806365325,
+     "p75": 0.4178929116037754,
+     "p90": 0.4890249820710523
+    },
+    "fitted": {
+     "items": 300,
+     "p10": 0.2906305357849303,
+     "p25": 0.33884439704059893,
+     "median": 0.41570218947066373,
+     "p75": 0.49403373942189666,
+     "p90": 0.5742459666620656
+    }
+   },
+   "plain": {
+    "true": {
+     "items": 300,
+     "p10": 0.2302982171657035,
+     "p25": 0.276833644824798,
+     "median": 0.3360935806365325,
+     "p75": 0.4178929116037754,
+     "p90": 0.48902498207105227
+    },
+    "fitted": {
+     "items": 300,
+     "p10": 0.2906305357849303,
+     "p25": 0.33884439704059893,
+     "median": 0.41570218947066373,
+     "p75": 0.49403373942189666,
+     "p90": 0.5742459666620656
+    }
+   },
+   "by_units_a_day": {
+    "suspect days dropped": {
+     "0 to 0.5": {
+      "item_stores": 29,
+      "k": {
+       "mean_error": 0.2610393371373453,
+       "standard_error": 0.018902151685894226,
+       "rms_error": 0.3021720167352033
+      },
+      "plain": {
+       "mean_error": 0.26103933713734534,
+       "standard_error": 0.018902151685894226,
+       "rms_error": 0.3021720167352033
+      }
+     },
+     "0.5 to 1": {
+      "item_stores": 87,
+      "k": {
+       "mean_error": 0.3327362969008598,
+       "standard_error": 0.0160590736203191,
+       "rms_error": 0.3599107206932681
+      },
+      "plain": {
+       "mean_error": 0.3327362969008599,
+       "standard_error": 0.0160590736203191,
+       "rms_error": 0.3599107206932681
+      }
+     },
+     "1 to 2": {
+      "item_stores": 109,
+      "k": {
+       "mean_error": 0.17898771764673907,
+       "standard_error": 0.012632353585873793,
+       "rms_error": 0.22024743388056012
+      },
+      "plain": {
+       "mean_error": 0.17898771764673907,
+       "standard_error": 0.012632353585873793,
+       "rms_error": 0.22024743388056012
+      }
+     },
+     "2 to 4": {
+      "item_stores": 51,
+      "k": {
+       "mean_error": 0.05416009201346346,
+       "standard_error": 0.008135117075513818,
+       "rms_error": 0.08833017350701122
+      },
+      "plain": {
+       "mean_error": 0.054160092013463466,
+       "standard_error": 0.008135117075513822,
+       "rms_error": 0.08833017350701125
+      }
+     },
+     "4 or more": {
+      "item_stores": 24,
+      "k": {
+       "mean_error": 0.04485945572747153,
+       "standard_error": 0.006596843013406891,
+       "rms_error": 0.05524270230985452
+      },
+      "plain": {
+       "mean_error": 0.04485945572747152,
+       "standard_error": 0.006596843013406891,
+       "rms_error": 0.0552427023098545
+      }
+     }
+    },
+    "suspect days kept": {
+     "0 to 0.5": {
+      "item_stores": 29,
+      "k": {
+       "mean_error": 0.01996089897884405,
+       "standard_error": 0.015768195782736315,
+       "rms_error": 0.13653259149578692
+      },
+      "plain": {
+       "mean_error": 0.019960898978844056,
+       "standard_error": 0.015768195782736312,
+       "rms_error": 0.13653259149578692
+      }
+     },
+     "0.5 to 1": {
+      "item_stores": 87,
+      "k": {
+       "mean_error": 0.01161835457042054,
+       "standard_error": 0.008955698807526136,
+       "rms_error": 0.0993702121266764
+      },
+      "plain": {
+       "mean_error": 0.01161835457042054,
+       "standard_error": 0.008955698807526134,
+       "rms_error": 0.09937021212667643
+      }
+     },
+     "1 to 2": {
+      "item_stores": 109,
+      "k": {
+       "mean_error": 0.00039600649910778057,
+       "standard_error": 0.005962745701351823,
+       "rms_error": 0.06427350476618492
+      },
+      "plain": {
+       "mean_error": 0.00039600649910777596,
+       "standard_error": 0.0059627457013518214,
+       "rms_error": 0.0642735047661849
+      }
+     },
+     "2 to 4": {
+      "item_stores": 51,
+      "k": {
+       "mean_error": -0.005072713232994219,
+       "standard_error": 0.005636450229354304,
+       "rms_error": 0.04682002816698969
+      },
+      "plain": {
+       "mean_error": -0.005072713232994225,
+       "standard_error": 0.005636450229354303,
+       "rms_error": 0.04682002816698969
+      }
+     },
+     "4 or more": {
+      "item_stores": 24,
+      "k": {
+       "mean_error": 0.030493835433685067,
+       "standard_error": 0.009138416811854762,
+       "rms_error": 0.054897078649513126
+      },
+      "plain": {
+       "mean_error": 0.030493835433685057,
+       "standard_error": 0.009138416811854766,
+       "rms_error": 0.05489707864951314
+      }
+     }
+    }
+   }
+  },
+  "erratic-stockouts": {
+   "run": "R-20261228-151843-07b830",
+   "parameters_sha256": "6138995dcb67c1203416d4812f6558cf15fff4d73031d9e6c216b69711f15f9f",
+   "family": "negative binomial",
+   "stockouts": 532,
+   "item_stores": 300,
+   "plain_size_of_0.5_or_less": {
+    "true": 275,
+    "suspect days dropped": 233,
+    "suspect days kept": 273
+   },
+   "k": {
+    "true": {
+     "items": 300,
+     "p10": 0.23029821716570348,
+     "p25": 0.276833644824798,
+     "median": 0.3360935806365325,
+     "p75": 0.4178929116037754,
+     "p90": 0.4890249820710523
+    },
+    "fitted": {
+     "items": 300,
+     "p10": 0.28672395139585305,
+     "p25": 0.33540794104763194,
+     "median": 0.410257556344636,
+     "p75": 0.4838815721741926,
+     "p90": 0.5743915461877305
+    }
+   },
+   "plain": {
+    "true": {
+     "items": 300,
+     "p10": 0.2302982171657035,
+     "p25": 0.276833644824798,
+     "median": 0.3360935806365325,
+     "p75": 0.4178929116037754,
+     "p90": 0.48902498207105227
+    },
+    "fitted": {
+     "items": 300,
+     "p10": 0.28672395139585305,
+     "p25": 0.33540794104763194,
+     "median": 0.410257556344636,
+     "p75": 0.4838815721741927,
+     "p90": 0.5743915461877305
+    }
+   },
+   "by_units_a_day": {
+    "suspect days dropped": {
+     "0 to 0.5": {
+      "item_stores": 32,
+      "k": {
+       "mean_error": 0.2589871899743309,
+       "standard_error": 0.021590070627142313,
+       "rms_error": 0.2931295715587075
+      },
+      "plain": {
+       "mean_error": 0.2589871899743309,
+       "standard_error": 0.02159007062714232,
+       "rms_error": 0.2931295715587075
+      }
+     },
+     "0.5 to 1": {
+      "item_stores": 82,
+      "k": {
+       "mean_error": 0.335746112233975,
+       "standard_error": 0.013259833924960017,
+       "rms_error": 0.35975619719001534
+      },
+      "plain": {
+       "mean_error": 0.335746112233975,
+       "standard_error": 0.013259833924960017,
+       "rms_error": 0.35975619719001534
+      }
+     },
+     "1 to 2": {
+      "item_stores": 111,
+      "k": {
+       "mean_error": 0.1706261705105976,
+       "standard_error": 0.013827529533963314,
+       "rms_error": 0.21478771287199075
+      },
+      "plain": {
+       "mean_error": 0.17062617051059759,
+       "standard_error": 0.013827529533963314,
+       "rms_error": 0.21478771287199075
+      }
+     },
+     "2 to 4": {
+      "item_stores": 50,
+      "k": {
+       "mean_error": 0.04980220492570519,
+       "standard_error": 0.007258656290356175,
+       "rms_error": 0.07872503395186206
+      },
+      "plain": {
+       "mean_error": 0.0498022049257052,
+       "standard_error": 0.007258656290356178,
+       "rms_error": 0.07872503395186208
+      }
+     },
+     "4 or more": {
+      "item_stores": 25,
+      "k": {
+       "mean_error": 0.03989984059614684,
+       "standard_error": 0.008203594149365508,
+       "rms_error": 0.0553626946565106
+      },
+      "plain": {
+       "mean_error": 0.039899840596146825,
+       "standard_error": 0.008203594149365515,
+       "rms_error": 0.0553626946565106
+      }
+     }
+    },
+    "suspect days kept": {
+     "0 to 0.5": {
+      "item_stores": 32,
+      "k": {
+       "mean_error": -0.00348030192602231,
+       "standard_error": 0.018946704441687858,
+       "rms_error": 0.12397836790820603
+      },
+      "plain": {
+       "mean_error": -0.0034803019260223195,
+       "standard_error": 0.018946704441687858,
+       "rms_error": 0.12397836790820603
+      }
+     },
+     "0.5 to 1": {
+      "item_stores": 82,
+      "k": {
+       "mean_error": 0.00012019219684040474,
+       "standard_error": 0.010443895898112673,
+       "rms_error": 0.09964876793828789
+      },
+      "plain": {
+       "mean_error": 0.00012019219684040508,
+       "standard_error": 0.010443895898112673,
+       "rms_error": 0.0996487679382879
+      }
+     },
+     "1 to 2": {
+      "item_stores": 111,
+      "k": {
+       "mean_error": -0.015266416944639384,
+       "standard_error": 0.005933676485382042,
+       "rms_error": 0.06813005076931836
+      },
+      "plain": {
+       "mean_error": -0.015266416944639384,
+       "standard_error": 0.005933676485382044,
+       "rms_error": 0.06813005076931836
+      }
+     },
+     "2 to 4": {
+      "item_stores": 50,
+      "k": {
+       "mean_error": -0.022193598027362888,
+       "standard_error": 0.005407880304873186,
+       "rms_error": 0.05085651686345851
+      },
+      "plain": {
+       "mean_error": -0.022193598027362888,
+       "standard_error": 0.005407880304873187,
+       "rms_error": 0.050856516863458524
+      }
+     },
+     "4 or more": {
+      "item_stores": 25,
+      "k": {
+       "mean_error": 0.00594495189390275,
+       "standard_error": 0.008294993799466022,
+       "rms_error": 0.04649609580027716
+      },
+      "plain": {
+       "mean_error": 0.005944951893902765,
+       "standard_error": 0.008294993799466015,
+       "rms_error": 0.04649609580027713
+      }
+     }
+    }
+   }
+  }
+ },
+ "by_units_a_day": {
+  "negative binomial": {
+   "suspect days dropped": {
+    "0 to 0.5": {
+     "item_stores": 44,
+     "k": {
+      "mean_error": 0.36162457665768255,
+      "standard_error": 0.1244758688788601,
+      "rms_error": 0.6920216058151477
+     },
+     "plain": {
+      "mean_error": 0.36162457665768255,
+      "standard_error": 0.1244758688788601,
+      "rms_error": 0.6920216058151477
+     }
+    },
+    "0.5 to 1": {
+     "item_stores": 165,
+     "k": {
+      "mean_error": 0.12984370242267876,
+      "standard_error": 0.013641726922643902,
+      "rms_error": 0.22077292103109647
+     },
+     "plain": {
+      "mean_error": 0.12984370242267876,
+      "standard_error": 0.013641726922643902,
+      "rms_error": 0.22077292103109647
+     }
+    },
+    "1 to 2": {
+     "item_stores": 245,
+     "k": {
+      "mean_error": 0.01719561657427768,
+      "standard_error": 0.006089339077624901,
+      "rms_error": 0.09794148131991952
+     },
+     "plain": {
+      "mean_error": 0.017195616574277678,
+      "standard_error": 0.0060893390776249005,
+      "rms_error": 0.0979414813199195
+     }
+    },
+    "2 to 4": {
+     "item_stores": 261,
+     "k": {
+      "mean_error": 0.004766054785059566,
+      "standard_error": 0.005102132226425741,
+      "rms_error": 0.07823850779697925
+     },
+     "plain": {
+      "mean_error": 0.004766054785059564,
+      "standard_error": 0.0051021322264257415,
+      "rms_error": 0.07823850779697925
+     }
+    },
+    "4 or more": {
+     "item_stores": 185,
+     "k": {
+      "mean_error": 0.004945869675262844,
+      "standard_error": 0.004153043424460752,
+      "rms_error": 0.05520048290722964
+     },
+     "plain": {
+      "mean_error": 0.004945869675262843,
+      "standard_error": 0.004153043424460752,
+      "rms_error": 0.05520048290722964
+     }
+    }
+   },
+   "suspect days kept": {
+    "0 to 0.5": {
+     "item_stores": 44,
+     "k": {
+      "mean_error": 0.10676796798439397,
+      "standard_error": 0.10253141490814993,
+      "rms_error": 0.48766714890874807
+     },
+     "plain": {
+      "mean_error": 0.10676796798439393,
+      "standard_error": 0.10253141490814993,
+      "rms_error": 0.48766714890874807
+     }
+    },
+    "0.5 to 1": {
+     "item_stores": 165,
+     "k": {
+      "mean_error": 0.0018928642038253116,
+      "standard_error": 0.010923797928008634,
+      "rms_error": 0.147542909416052
+     },
+     "plain": {
+      "mean_error": 0.0018928642038253123,
+      "standard_error": 0.010923797928008634,
+      "rms_error": 0.147542909416052
+     }
+    },
+    "1 to 2": {
+     "item_stores": 245,
+     "k": {
+      "mean_error": 0.005593905302090269,
+      "standard_error": 0.005955116636571473,
+      "rms_error": 0.09545854270498594
+     },
+     "plain": {
+      "mean_error": 0.005593905302090268,
+      "standard_error": 0.005955116636571473,
+      "rms_error": 0.09545854270498594
+     }
+    },
+    "2 to 4": {
+     "item_stores": 261,
+     "k": {
+      "mean_error": 0.0034016836883883706,
+      "standard_error": 0.005049131727046877,
+      "rms_error": 0.07766014369901934
+     },
+     "plain": {
+      "mean_error": 0.00340168368838837,
+      "standard_error": 0.005049131727046877,
+      "rms_error": 0.07766014369901934
+     }
+    },
+    "4 or more": {
+     "item_stores": 185,
+     "k": {
+      "mean_error": 0.0049669126321868805,
+      "standard_error": 0.004148089939820438,
+      "rms_error": 0.05519739921948412
+     },
+     "plain": {
+      "mean_error": 0.0049669126321868875,
+      "standard_error": 0.004148089939820438,
+      "rms_error": 0.055197399219484126
+     }
+    }
+   }
+  },
+  "zero-inflated": {
+   "suspect days dropped": {
+    "0 to 0.5": {
+     "item_stores": 38,
+     "k": {
+      "mean_error": 0.5986414745358735,
+      "standard_error": 0.19541268617527147,
+      "rms_error": 1.275754635681967
+     },
+     "plain": {
+      "mean_error": 0.22870241369154104,
+      "standard_error": 0.02908037395134762,
+      "rms_error": 0.33302205855457356
+     }
+    },
+    "0.5 to 1": {
+     "item_stores": 113,
+     "k": {
+      "mean_error": 0.12604484713903147,
+      "standard_error": 0.03970700973147668,
+      "rms_error": 0.41490618739472424
+     },
+     "plain": {
+      "mean_error": 0.17566088936861957,
+      "standard_error": 0.015088537623938855,
+      "rms_error": 0.228147054210526
+     }
+    },
+    "1 to 2": {
+     "item_stores": 195,
+     "k": {
+      "mean_error": 0.022025515715914924,
+      "standard_error": 0.013598566018358302,
+      "rms_error": 0.17027244101812353
+     },
+     "plain": {
+      "mean_error": 0.04084124009038155,
+      "standard_error": 0.0049672950977051366,
+      "rms_error": 0.08996985610478829
+     }
+    },
+    "2 to 4": {
+     "item_stores": 170,
+     "k": {
+      "mean_error": 0.004356644975341835,
+      "standard_error": 0.008731128454994314,
+      "rms_error": 0.10773822868058262
+     },
+     "plain": {
+      "mean_error": 0.007553005751383408,
+      "standard_error": 0.004706185807385038,
+      "rms_error": 0.059989985816638836
+     }
+    },
+    "4 or more": {
+     "item_stores": 84,
+     "k": {
+      "mean_error": 0.0094473356104289,
+      "standard_error": 0.009630417987918815,
+      "rms_error": 0.07769786459018659
+     },
+     "plain": {
+      "mean_error": 0.013321100384451537,
+      "standard_error": 0.006861034713454929,
+      "rms_error": 0.0516943083557769
+     }
+    }
+   },
+   "suspect days kept": {
+    "0 to 0.5": {
+     "item_stores": 38,
+     "k": {
+      "mean_error": 0.4417047382564624,
+      "standard_error": 0.18381668808744359,
+      "rms_error": 1.1794957005595663
+     },
+     "plain": {
+      "mean_error": 0.006017668666939829,
+      "standard_error": 0.029101650948955022,
+      "rms_error": 0.1789661583977374
+     }
+    },
+    "0.5 to 1": {
+     "item_stores": 113,
+     "k": {
+      "mean_error": 0.0645570404659356,
+      "standard_error": 0.03649072492287018,
+      "rms_error": 0.3805420104686936
+     },
+     "plain": {
+      "mean_error": 0.012003768752055435,
+      "standard_error": 0.01041573687170732,
+      "rms_error": 0.1104607205827152
+     }
+    },
+    "1 to 2": {
+     "item_stores": 195,
+     "k": {
+      "mean_error": 0.013307849459619155,
+      "standard_error": 0.014169652593087037,
+      "rms_error": 0.17245573119391916
+     },
+     "plain": {
+      "mean_error": -0.009502983042418797,
+      "standard_error": 0.00524244975267561,
+      "rms_error": 0.07638344300749463
+     }
+    },
+    "2 to 4": {
+     "item_stores": 170,
+     "k": {
+      "mean_error": 0.002981375910472739,
+      "standard_error": 0.008730203481190477,
+      "rms_error": 0.10740974583242356
+     },
+     "plain": {
+      "mean_error": -0.01784542315646624,
+      "standard_error": 0.004710943174426666,
+      "rms_error": 0.0627527229506956
+     }
+    },
+    "4 or more": {
+     "item_stores": 84,
+     "k": {
+      "mean_error": 0.009191150179388163,
+      "standard_error": 0.009637736420214668,
+      "rms_error": 0.07771845132658814
+     },
+     "plain": {
+      "mean_error": -0.006151170726038065,
+      "standard_error": 0.006807648178659582,
+      "rms_error": 0.05288623397559683
+     }
+    }
+   }
+  }
+ }
+}
