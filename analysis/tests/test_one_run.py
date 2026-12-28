@@ -30,6 +30,7 @@ from test_results import checked, table, the_size_of_the_constructed_design  # n
 
 from analysis import confirm as A
 from analysis import describe as D
+from analysis import products as P
 from analysis import records as R
 
 W1, _ = C.WORLDS
@@ -215,7 +216,7 @@ def test_the_program_gives_this_tasks_module_to_the_run(monkeypatch):
     given = []
     monkeypatch.setattr(A, "main", lambda *, more: given.append(more))
     runpy.run_module("analysis.confirm", run_name="__main__")
-    assert given == [(D.add,)]
+    assert given == [(D.add, P.add)]
 
 
 def test_a_refusal_ends_the_program():
