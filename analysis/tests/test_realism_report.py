@@ -394,6 +394,31 @@ def test_a_row_without_the_look_over_all_days(written, lines, tmp_path, after, o
     assert "withheld" not in claims.values() and not [k for k in claims if k.startswith("zero_days") and "over_all_days" in k]
 
 
+DECIDES, IN_SAMPLE = "The withheld look decides this verdict.", "In-sample the withheld look decides the verdict."
+
+
+@pytest.mark.parametrize("after, over, verdict, ours, theirs", [
+    ((0.01, 0.02), (0.08, 0.03), "unlike", True, True), ((0.01, 0.05), (0.08, 0.03), "unlike", True, True), ((0.01, 0.02), (0.04, 0.02), "not settled", True, False),
+    ((0.08, 0.03), (0.08, 0.03), "unlike", False, False), ((0.01, 0.05), (0.04, 0.02), "not settled", False, False), ((0.01, 0.02), (-0.08, 0.03), "within the limit", False, False)])
+def test_a_row_says_where_the_look_that_it_withholds_decides(lines, tmp_path, after, over, verdict, ours, theirs):
+    """Expected, 24 (prof-stats, event 4113): on each side for itself, in the closed file, the open one and the table. Never where both
+    looks are printed, or none."""
+    assert compare.judge_zero_days(after, over, 0.05)[0] == verdict
+    after, over = (look(0.1) | {"estimate": d, "margin": m, "low": d - m, "high": d + m} for d, m in (after, over))
+    x = full("zero_days", 10, verdict=verdict, after_the_rule=after, over_all_days=over)
+    whole = joined([x], [x], lines, {RUNS: 4})
+    rows = report.opened(whole)
+    for r in (*whole, *rows):
+        says = r["held_out"]["says"]
+        assert says[says.index(f"The look over all days is withheld, because {TOO_FEW.format(RUNS)}. The verdict rests on both looks all the same.") + 1:] == [DECIDES] * ours
+        assert r["in_sample"].get("says", []) == [IN_SAMPLE] * theirs
+    assert rows[0]["in_sample"].keys() - {"says"} == {"items", "verdict", "limit", "after_the_rule", "withheld"}
+    assert in_table(tmp_path, rows)["zero days", "volume group 3"]["says"] == " ".join([*rows[0]["held_out"]["says"], *[IN_SAMPLE] * theirs])
+    for fewer in ({RUNS: 5}, {ZERO: 4}):
+        said = json.dumps(joined([x], [x], lines, fewer))
+        assert DECIDES not in said and IN_SAMPLE not in said
+
+
 @pytest.mark.parametrize("comparison, fewer, kind", [("zero_days", {ZERO: 4}, ZERO), ("zero_days", {SALE: 4}, SALE), ("zero_days", {ZERO: 4, SALE: 4, RUNS: 4}, ZERO), ("daily_sales", {SALE: 0}, SALE), ("weekdays", {EACH: 4}, EACH),
                                                      ("high_days", {HIGH: 4}, HIGH), ("high_days", {LOW: 4}, LOW)])
 def test_a_row_of_which_the_verdict_alone_is_open(written, lines, tmp_path, comparison, fewer, kind):
@@ -1261,7 +1286,8 @@ def at(events, run, kind):
     (COUNT_RUN, lambda e, run: e.remove(next(x for x in e if x["type"] == "run_end" and x["data"]["run_id"] == run)), "the ledger has no run {} that ended without an error"),
     (COUNT_RUN, lambda e, run: at(e, run, "run_end").update(exit=1), "the ledger has no run {} that ended without an error"),
     (FIT_RUN, lambda e, run: at(e, run, "run_start").update(cmd=["python", "-m", "analysis.calibration.recovery", "data"]), "by the ledger, {} is no run of analysis.calibration.fit"),
-    (COUNT_RUN, lambda e, run: at(e, run, "run_start").update(cmd=["pytest", "analysis/tests/test_realism_rates.py"]), "by the ledger, {} is no run of analysis.realism.rates")])
+    (COUNT_RUN, lambda e, run: at(e, run, "run_start").update(cmd=["pytest", "analysis/tests/test_realism_rates.py"]), "by the ledger, {} is no run of analysis.realism.rates"),
+    (COUNT_RUN, lambda e, run: at(e, run, "run_start").update(cmd=["python", "-m", "analysis.realism.rates", "--help"]), "by the ledger, {} is no run of analysis.realism.rates")])  # expected, 23
 def test_a_folder_that_is_not_the_ledgers_run_is_refused(place, tmp_path, monkeypatch, run_id, change, words):
     """The auditor's third finding (event 3514): a folder's name is no proof of what is in it. Expected, 11."""
     events = events_of(place[1], place[3])
@@ -1287,13 +1313,30 @@ def test_a_repeat_of_the_fit_is_not_the_first_one(tmp_path, monkeypatch):
         report.first_fit("R-1")
 
 
+# The command of R-20261228-113853-15576d (event 3956), word for word. It printed the options of six programs and read no sale
+SIX_ASKED_FOR_HELP = [
+    "env", "PYTHONDONTWRITEBYTECODE=1", "PYTHONPYCACHEPREFIX=/var/empty", "PYTHONPATH=", "PYTHONSAFEPATH=", "UV_PROJECT_ENVIRONMENT=/private/tmp/claude-501/s/266707906230/scratchpad/run-env-t23e-3", "UV_NO_EDITABLE=1", "OMP_NUM_THREADS=1",
+    "uv", "run", "--locked", "--no-editable", "bash", "-c",
+    'for m in scripts.worlds analysis.calibration.fit analysis.calibration.recovery analysis.calibration.worldcheck analysis.realism.rates analysis.confirm; do echo "== $m"; python -m $m --help; echo "exit $?"; done']
+
+
 @pytest.mark.parametrize("command, a_fit", [
     (["uv", "run", "python", "-m", "analysis.calibration.fit", "data"], True), (["bash", "-c", "nice python -m analysis.calibration.fit data"], True), (["python", "analysis/calibration/fit.py", "data"], True),
-    (["bash", "-c", "python -m analysis.calibration.fit data --simulated"], False), (["python", "-m", "analysis.calibration.recovery", "data"], False), (["pytest", "tests/calibration/test_cal_fit.py"], False)])
+    (["bash", "-c", "python -m analysis.calibration.fit data --simulated"], False), (["python", "-m", "analysis.calibration.recovery", "data"], False), (["pytest", "tests/calibration/test_cal_fit.py"], False),
+    (SIX_ASKED_FOR_HELP, False), (["uv", "run", "python", "-m", "analysis.calibration.fit", "--help"], False)])
 def test_a_fit_is_found_however_it_was_started(tmp_path, monkeypatch, command, a_fit):
-    """The auditor's fifth finding (event 3514): through a shell or by the file's path too. Expected, 11."""
+    """The auditor's fifth finding (event 3514): through a shell or by the file's path too. Expected, 11. And a run that asked for help
+    is none (expected, 23)."""
     ledger(monkeypatch, tmp_path, ("R-1", "a", command), ("R-2", "b", ["python", "-m", "analysis.calibration.fit", "data"]))
     assert report.first_fit("R-2") == (("R-1", "a") if a_fit else ("R-2", "b"))
+
+
+@pytest.mark.parametrize("ended", [[{"type": "run_end", "data": {"run_id": "R-1", "exit": 1, "files": {}}}], []])
+def test_a_fit_that_failed_is_still_the_first_one(tmp_path, monkeypatch, ended):
+    """Expected, 23: it may have read the sales. So may one whose end the ledger does not have."""
+    first, second = ({"type": "run_start", "data": {"run_id": run, "commit": commit, "cmd": ["python", "-m", "analysis.calibration.fit", "data"]}} for run, commit in (("R-1", "a"), ("R-2", "b")))
+    write_ledger(monkeypatch, tmp_path / "events.jsonl", [first, *ended, second, {"type": "run_end", "data": {"run_id": "R-2", "exit": 0, "files": {}}}])
+    assert report.first_fit("R-2") == ("R-1", "a")
 
 
 # ---------------------------------------------------------------- what it refuses
