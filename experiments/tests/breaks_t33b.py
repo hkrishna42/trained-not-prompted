@@ -34,10 +34,10 @@ RECORD = '''                out.write(json.dumps(e, allow_nan=False) + "\\n")
 '''
 COST = ' - of["terminal_adjustment"]'
 ADDS = '''    assert _close(float(profit.sum()), summary["profit"]), "the profits by SKU do not add up to the episode's (protocol 5.1)"\n'''
-REPORT = '"reference_report": plain(report),\n'
+REPORT = '"reference_report": plain(report)'
 BOUND = '        "hindsight_bound": float(report["bound"])'
 NAIVE = 'summary["arm"] == "naive" and kind == "official":'
-SHARED = "    out = {**{k: summary[k] for k in IDENTITY}, "
+SHARED = "summary[k] for k in IDENTITY}"
 HASH = "world_sha256=hashlib.sha256(raw)"
 if HASH not in CODE["experiments/evaluate.py"]:
     HASH = "json.loads(raw), sha256(raw)"  # after T4.2d
@@ -68,20 +68,19 @@ BREAKS = [  # what is broken, old text, new text, test file, the names of the te
     ("the line is not flushed", LINE, UNFLUSHED, E, "no_record_is_on_disk"),
     # the identity fields
     ("the line lacks run_id", 'IDENTITY = ("arm", "run_id", ', 'IDENTITY = ("arm", ', N, "5_1s_identity_row"),
-    ("a changed world's line names no change", SHARED, SHARED.replace(
-        "summary[k]", 'None if k in ("shift_family", "shift_level", "variant", "base_world_id") else summary[k]'),
-     N, "the_shift_or_the_variant"),
+    ("a changed world's line names no change", SHARED,
+     'None if k in ("shift_family", "shift_level", "variant", "base_world_id") else ' + SHARED, N, "the_shift_or_the_variant"),
     # the profits
     ("a cost is left out", COST, "", E, "five_arms and naive"),
     ("a cost is left out, and the sum is not checked", COST + ")\n" + ADDS, ")\n", E, "each_skus_own_profit"),
     ("the sum is not checked", ADDS, "", N, "do_not_add_up"),
     ("the profits' SKUs in reverse order", "profit.tolist()", "profit[::-1].tolist()", E, "each_skus_own_profit"),
     # the reference planners' reports
-    ("the report stays in the record too", BOUND, "        " + REPORT + BOUND, E, "reference_arms_report"),
-    ("the report is lost", REPORT, '"reference_report": None,\n', E, "reference_arms_report"),
+    ("the report stays in the record too", BOUND, "        " + REPORT + ",\n" + BOUND, E, "reference_arms_report"),
+    ("the report is lost", REPORT, '"reference_report": None', E, "reference_arms_report"),
     ("hindsight's bound leaves the record", BOUND + ' if arm == "hindsight" else None,\n', "", E, "reference_arms_report"),
     ("the report's SKUs in reverse order", REPORT,
-     '"reference_report": plain(report and {**report, "skus": report["skus"][::-1]}),\n', N, "bound_for_it or oracles_report"),
+     '"reference_report": plain(report and {**report, "skus": report["skus"][::-1]})', N, "bound_for_it or oracles_report"),
     ("the oracles' values without their error", '"value": c.value, "se": c.se,', '"value": c.value,', N, "oracles_report"),
     ("hindsight's SKUs without the solver's status", '"incumbent", "method", "status")', '"incumbent", "method")', N, "solvers_status"),
     # static_profit
