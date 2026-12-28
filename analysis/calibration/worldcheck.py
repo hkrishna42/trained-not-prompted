@@ -5,15 +5,17 @@ It runs with T2.4's frozen code once T2.6 has written the worlds (D-0304, E10), 
 
 The worlds go through storegym's loader, which refuses sealed ones. The check stops unless they are the nominal train
 and dev worlds of the fit's parameter file, one for each train-and-dev store and window, with none given twice.
-$HARNESS_RUN_DIR/result.json, where a group of fewer than five SKUs gives their number only (D-0329; fit.published), and
-blobs/result_with_small_groups.json, which has every group's values:
+$HARNESS_RUN_DIR/result.json, where a group of fewer than five SKUs gives their number only (D-0329; fit.published), as the
+corners and the gains do that fewer than five SKUs have (D-0409), and blobs/result_with_small_groups.json, which has every
+group's values:
 - from the fit: the classification band and the holdout criterion, each with the decisions that fixed it; the selected
   specification; the quantiles of the signed beta_tilde by shelf-life class, and how many have the wrong sign; the
-  source counts under every specification and fit; s, the loadings, how many of them were floored at 0, and the
+  source counts under every specification and fit; s, the loadings above 0 and how many were floored there, and the
   truncated masses of the SKUs that are drawn; and the mean pairwise correlation of the level estimates;
 - from the worlds: by department, the standard deviation over the train worlds of the mean ln r of its drawn SKUs,
-  beside s_d; by source, the corners and the static gain over list. A corner is a SKU-world whose best allowed grid
-  price, with stock not limiting, is the lowest or the highest allowed and is not list.
+  beside s_d; by source, the corners, with how many SKUs have one and how many a SKU-world that is none, and the static
+  gain over list, with how many SKUs have one. A corner is a SKU-world whose best allowed grid price, with stock not
+  limiting, is the lowest or the highest allowed and is not list.
 "too_many_corners" says whether more than a tenth of the `data` SKU-worlds are corners. The lever is then the draw
 limit of protocol 3.5, by decision before G2.
 """
@@ -74,7 +76,9 @@ def check(fit_folder, paths) -> dict:
     best, gain = (np.array(v) for v in zip(*map(static_optimum, worlds.values()), strict=True))  # worlds x SKUs
     lo, hi = (np.array([getattr(w.book, end) for w in worlds.values()]) for end in ("lo", "hi"))
     corner = (best != LIST) & ((best == lo) | (best == hi))
-    corners = {s: {"items": int(of.sum()), "sku_worlds": int(corner[:, of].size), "corners": int(corner[:, of].sum()), "share": corner[:, of].mean()} for s in SOURCES for of in [source == s] if of.any()}
+    having = lambda on: {"items": int(on.any(axis=0).sum())}
+    corners = {s: {"items": int(of.sum()), "sku_worlds": int(corner[:, of].size), "corners": int(corner[:, of].sum()), "share": corner[:, of].mean(), "by_kind": {"corner": having(corner[:, of]), "other": having(~corner[:, of])}}
+               for s in SOURCES for of in [source == s] if of.any()}
     departments = []
     for g in fitted["departments"]:
         ours = np.array([x["dept"] == g["dept"] for x in skus])
@@ -87,10 +91,11 @@ def check(fit_folder, paths) -> dict:
         "data_origin": table["data_origin"], "code": code, "fit": fit.shown(fit_folder),
         **{k: result[k] for k in ("classification_band", "criterion", "selected", "source_counts", "loadings_floored_at_0", "level_correlation")},
         "beta_tilde": {"by_class": {c: {**summary(v), "wrong_sign": sum(b >= 0 for b in v)} for c in CLASSES for v in [[x["beta_tilde"] for x in skus if x["shelf_class"] == c]]}},
-        "s": summary([x["s"] for x in skus]), "loading": summary([x["loading"] for x in skus]),
-        "truncated_mass": summary(mass) | ({"smallest": mass.min(), "largest": mass.max()} if len(mass) else {}),
+        "s": summary([x["s"] for x in skus]), "loading": summary([x["loading"] for x in skus if x["loading"] > 0]),
+        # what 5.2's fixed sentence prints; with the quantiles too, up to seven SKUs' masses could be worked out one by one
+        "truncated_mass": {"items": len(mass), **({"mean": mass.mean(), "smallest": mass.min(), "largest": mass.max()} if len(mass) else {})},
         "departments": departments, "corners": corners, "too_many_corners": "data" in corners and corners["data"]["share"] > CORNER_LIMIT,
-        "static_gain_over_list": {s: summary(gain[:, source == s].ravel(), corners[s]["items"]) for s in corners},
+        "static_gain_over_list": {s: {**summary(g.ravel(), corners[s]["items"]), "by_kind": {"gain": having(g > 0)}} for s in corners for g in [gain[:, source == s]]},
         "worlds": {**{split: sum(w.raw["family"] == split for w in worlds.values()) for split in ("train", "dev")}, "sha256": hashes}}
 
 

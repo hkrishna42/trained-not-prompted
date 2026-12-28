@@ -1,0 +1,776 @@
+{
+ "metrics": {
+  "breaks": 56,
+  "caught": 56,
+  "red_without_a_break": 0
+ },
+ "commit": "63f49b89b459d1f211cf8609272e50ebcc841df6",
+ "not_caught": [],
+ "red_without_a_break": [],
+ "breaks": [
+  {
+   "item": "E6.1",
+   "point": "a ratio is in hundredths, a half up",
+   "file": "rules.py",
+   "tests": [
+    "test_a_relative_price_is_in_whole_hundredths_a_half_up"
+   ],
+   "red": [
+    "test_a_relative_price_is_in_whole_hundredths_a_half_up"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E6.1",
+   "point": "a level at a bound is allowed",
+   "file": "rules.py",
+   "tests": [
+    "test_allowed_levels_are_the_grid_inside_the_bounds_and_list"
+   ],
+   "red": [
+    "test_allowed_levels_are_the_grid_inside_the_bounds_and_list"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E6.1",
+   "point": "list is always allowed",
+   "file": "rules.py",
+   "tests": [
+    "test_allowed_levels_are_the_grid_inside_the_bounds_and_list"
+   ],
+   "red": [
+    "test_allowed_levels_are_the_grid_inside_the_bounds_and_list"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E6.1",
+   "point": "the items at or beyond a bound",
+   "file": "fit.py",
+   "tests": [
+    "test_mean_sales_and_price_bounds_use_the_train_windows_only"
+   ],
+   "red": [
+    "test_mean_sales_and_price_bounds_use_the_train_windows_only"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E6.1",
+   "point": "the share of lasting changes at a level",
+   "file": "fit.py",
+   "tests": [
+    "test_how_much_of_each_allowed_level_rests_on_lasting_changes"
+   ],
+   "red": [
+    "test_how_much_of_each_allowed_level_rests_on_lasting_changes"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E6.1",
+   "point": "the perishable SKUs without a level below list",
+   "file": "fit.py",
+   "tests": [
+    "test_a_perishable_sku_has_no_markdown_if_its_department_allows_no_level_below_list"
+   ],
+   "red": [
+    "test_a_perishable_sku_has_no_markdown_if_its_department_allows_no_level_below_list"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E10.1",
+   "point": "list is no corner",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_corners_and_gains_are_counted_by_source"
+   ],
+   "red": [
+    "test_corners_and_gains_are_counted_by_source"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E10.1",
+   "point": "the spread of a world's mean draw",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_the_draws_spread_is_set_beside_the_departments_standard_error"
+   ],
+   "red": [
+    "test_the_draws_spread_is_set_beside_the_departments_standard_error"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E10.1",
+   "point": "that spread is over the train worlds",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_the_draws_spread_is_set_beside_the_departments_standard_error"
+   ],
+   "red": [
+    "test_the_draws_spread_is_set_beside_the_departments_standard_error"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E10.1",
+   "point": "nominal train and dev worlds only",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read"
+   ],
+   "red": [
+    "test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E10.1",
+   "point": "no world is given twice",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_a_world_given_twice_is_refused"
+   ],
+   "red": [
+    "test_a_world_given_twice_is_refused"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E10.1",
+   "point": "more than a tenth of corners is too many",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_only_more_than_a_tenth_of_corners_is_too_many"
+   ],
+   "red": [
+    "test_only_more_than_a_tenth_of_corners_is_too_many"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E10.1",
+   "point": "a department's standard error is relative to beta_d",
+   "file": "fit.py",
+   "tests": [
+    "test_the_files_have_the_documented_form"
+   ],
+   "red": [
+    "test_the_files_have_the_documented_form"
+   ],
+   "caught": true
+  },
+  {
+   "item": "E10.1",
+   "point": "estimates with the wrong sign are counted",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_wrong_signs_floored_loadings_and_worlds_are_counted"
+   ],
+   "red": [
+    "test_wrong_signs_floored_loadings_and_worlds_are_counted"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "four items are too few",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record",
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_what_is_published_of_a_group",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only",
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record",
+    "test_what_is_published_of_a_group"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "five items are enough",
+   "file": "fit.py",
+   "tests": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_what_is_published_of_a_group"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_what_is_published_of_a_group"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "one item is too few",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record",
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_what_is_published_of_a_group",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only",
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record",
+    "test_what_is_published_of_a_group"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "a table that adds up to a printed total shows no group beside a small one",
+   "file": "fit.py",
+   "tests": [
+    "test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one",
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "red": [
+    "test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one",
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "a table by department adds up as one by class does",
+   "file": "fit.py",
+   "tests": [
+    "test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one",
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "red": [
+    "test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one",
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "and so does one by what the SKUs rest on",
+   "file": "fit.py",
+   "tests": [
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "red": [
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "a small group inside a class closes the same group inside the others",
+   "file": "fit.py",
+   "tests": [
+    "test_what_is_left_out_cannot_be_found_by_subtraction",
+    "test_no_count_that_is_left_out_can_be_worked_out_from_the_open_record",
+    "test_if_one_class_has_too_few_items_with_such_days_no_class_gives_its_share",
+    "test_the_open_record_says_that_such_a_number_is_missing_and_why"
+   ],
+   "red": [
+    "test_if_one_class_has_too_few_items_with_such_days_no_class_gives_its_share",
+    "test_no_count_that_is_left_out_can_be_worked_out_from_the_open_record",
+    "test_the_open_record_says_that_such_a_number_is_missing_and_why",
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "with too few SKUs of one drawn source the number over both is left out",
+   "file": "fit.py",
+   "tests": [
+    "test_what_is_left_out_cannot_be_found_by_subtraction",
+    "test_no_count_that_is_left_out_can_be_worked_out_from_the_open_record"
+   ],
+   "red": [
+    "test_no_count_that_is_left_out_can_be_worked_out_from_the_open_record",
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "and with it the ends apart, whose numbers of SKUs would give it",
+   "file": "fit.py",
+   "tests": [
+    "test_what_is_left_out_cannot_be_found_by_subtraction",
+    "test_no_count_that_is_left_out_can_be_worked_out_from_the_open_record"
+   ],
+   "red": [
+    "test_no_count_that_is_left_out_can_be_worked_out_from_the_open_record",
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "beside a small department the others do not say how many of their SKUs are drawn",
+   "file": "fit.py",
+   "tests": [
+    "test_what_is_left_out_cannot_be_found_by_subtraction",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "red": [
+    "test_groups_of_fewer_than_five_skus_give_their_count_only",
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "the sources are counted by groups of a class",
+   "file": "fit.py",
+   "tests": [
+    "test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one"
+   ],
+   "red": [
+    "test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "only the open part of a record goes to result.json",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record",
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only",
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "the whole record is under blobs/",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record",
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only",
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "no record at all of fewer than five items",
+   "file": "fit.py",
+   "tests": [
+    "test_with_fewer_than_five_items_in_all_there_is_no_record"
+   ],
+   "red": [
+    "test_with_fewer_than_five_items_in_all_there_is_no_record"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "what is said of a department's fit is a group's",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record",
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "so is its line of estimates",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record",
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "and its correlation of levels",
+   "file": "fit.py",
+   "tests": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "the lifts above 8 are counted by groups of a source",
+   "file": "fit.py",
+   "tests": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "a score of floored item-stores is a group's",
+   "file": "fit.py",
+   "tests": [
+    "test_the_score_of_the_floored_item_stores_stays_closed_if_few_items_are_behind_it"
+   ],
+   "red": [
+    "test_the_score_of_the_floored_item_stores_stays_closed_if_few_items_are_behind_it"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "corners are counted by groups of a source",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "red": [
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0329",
+   "point": "a department's drawn SKUs are a group of their own",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "red": [
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "place 1: a lift above 8 comes without its days",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_days_of_one_to_four_items_can_be_worked_out",
+    "test_the_closed_record_says_how_many_items_have_such_days",
+    "test_lifts_above_the_cap_are_counted_by_source"
+   ],
+   "red": [
+    "test_lifts_above_the_cap_are_counted_by_source",
+    "test_no_number_of_days_of_one_to_four_items_can_be_worked_out",
+    "test_the_closed_record_says_how_many_items_have_such_days"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "place 2: a kind of days is about the items that have such a day",
+   "file": "fit.py",
+   "tests": [
+    "test_the_closed_record_says_how_many_items_have_such_days",
+    "test_the_open_record_says_that_such_a_number_is_missing_and_why",
+    "test_days_listed_suspect_and_set_aside_add_up"
+   ],
+   "red": [
+    "test_days_listed_suspect_and_set_aside_add_up",
+    "test_the_closed_record_says_how_many_items_have_such_days",
+    "test_the_open_record_says_that_such_a_number_is_missing_and_why"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "place 2: it gives no number of days",
+   "file": "fit.py",
+   "tests": [
+    "test_a_share_of_days_loses_its_digits_and_its_number_of_days",
+    "test_the_lasting_share_at_a_level_is_closed_if_few_items_have_the_others",
+    "test_if_one_class_has_too_few_items_with_such_days_no_class_gives_its_share",
+    "test_the_open_record_says_that_such_a_number_is_missing_and_why"
+   ],
+   "red": [
+    "test_a_share_of_days_loses_its_digits_and_its_number_of_days",
+    "test_if_one_class_has_too_few_items_with_such_days_no_class_gives_its_share",
+    "test_the_lasting_share_at_a_level_is_closed_if_few_items_have_the_others",
+    "test_the_open_record_says_that_such_a_number_is_missing_and_why"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "place 2: nor the digits that would give it",
+   "file": "fit.py",
+   "tests": [
+    "test_a_share_of_days_loses_its_digits_and_its_number_of_days",
+    "test_if_one_class_has_too_few_items_with_such_days_no_class_gives_its_share",
+    "test_the_open_record_says_that_such_a_number_is_missing_and_why"
+   ],
+   "red": [
+    "test_a_share_of_days_loses_its_digits_and_its_number_of_days",
+    "test_if_one_class_has_too_few_items_with_such_days_no_class_gives_its_share",
+    "test_the_open_record_says_that_such_a_number_is_missing_and_why"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "place 2: nor do the listed days stand there, from which others follow",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_days_of_one_to_four_items_can_be_worked_out",
+    "test_days_listed_suspect_and_set_aside_add_up"
+   ],
+   "red": [
+    "test_days_listed_suspect_and_set_aside_add_up",
+    "test_no_number_of_days_of_one_to_four_items_can_be_worked_out"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "place 2: a department's price variation has no mean",
+   "file": "fit.py",
+   "tests": [
+    "test_a_groups_numbers_do_not_give_every_one_of_its_values",
+    "test_the_price_variation_is_that_of_the_items_whose_price_moved",
+    "test_price_variation_is_reported_per_sku"
+   ],
+   "red": [
+    "test_a_groups_numbers_do_not_give_every_one_of_its_values",
+    "test_price_variation_is_reported_per_sku",
+    "test_the_price_variation_is_that_of_the_items_whose_price_moved"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "place 2: and is that of the items whose price moved",
+   "file": "fit.py",
+   "tests": [
+    "test_the_closed_record_says_how_many_items_have_such_days",
+    "test_the_open_record_says_that_such_a_number_is_missing_and_why",
+    "test_the_price_variation_is_that_of_the_items_whose_price_moved",
+    "test_price_variation_is_reported_per_sku"
+   ],
+   "red": [
+    "test_price_variation_is_reported_per_sku",
+    "test_the_closed_record_says_how_many_items_have_such_days",
+    "test_the_open_record_says_that_such_a_number_is_missing_and_why",
+    "test_the_price_variation_is_that_of_the_items_whose_price_moved"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "place 3: the floor's score comes without its days",
+   "file": "fit.py",
+   "tests": [
+    "test_no_number_of_days_of_one_to_four_items_can_be_worked_out",
+    "test_the_floors_score_comes_without_its_days"
+   ],
+   "red": [
+    "test_no_number_of_days_of_one_to_four_items_can_be_worked_out",
+    "test_the_floors_score_comes_without_its_days"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "place 4: a level is about the items that have a day there",
+   "file": "fit.py",
+   "tests": [
+    "test_the_closed_record_says_how_many_items_have_such_days",
+    "test_the_open_record_says_that_such_a_number_is_missing_and_why",
+    "test_how_much_of_each_allowed_level_rests_on_lasting_changes"
+   ],
+   "red": [
+    "test_how_much_of_each_allowed_level_rests_on_lasting_changes",
+    "test_the_closed_record_says_how_many_items_have_such_days",
+    "test_the_open_record_says_that_such_a_number_is_missing_and_why"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "place 4: its lasting share is closed if few items have the other days",
+   "file": "fit.py",
+   "tests": [
+    "test_the_lasting_share_at_a_level_is_closed_if_few_items_have_the_others"
+   ],
+   "red": [
+    "test_the_lasting_share_at_a_level_is_closed_if_few_items_have_the_others"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "place 4: and those are not lasting",
+   "file": "fit.py",
+   "tests": [
+    "test_a_level_says_how_many_items_have_a_lasting_day_there_and_how_many_another"
+   ],
+   "red": [
+    "test_a_level_says_how_many_items_have_a_lasting_day_there_and_how_many_another"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "place 5: of five values the median only",
+   "file": "fit.py",
+   "tests": [
+    "test_a_groups_numbers_do_not_give_every_one_of_its_values",
+    "test_the_price_variation_is_that_of_the_items_whose_price_moved",
+    "test_price_variation_is_reported_per_sku"
+   ],
+   "red": [
+    "test_a_groups_numbers_do_not_give_every_one_of_its_values",
+    "test_price_variation_is_reported_per_sku",
+    "test_the_price_variation_is_that_of_the_items_whose_price_moved"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "for the look: how many items lack a scored holdout day",
+   "file": "fit.py",
+   "tests": [
+    "test_the_closed_record_says_how_many_items_have_such_days"
+   ],
+   "red": [
+    "test_the_closed_record_says_how_many_items_have_such_days"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "beside a small department the others do not say how many of their items moved",
+   "file": "fit.py",
+   "tests": [
+    "test_what_is_left_out_cannot_be_found_by_subtraction",
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number"
+   ],
+   "red": [
+    "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number",
+    "test_what_is_left_out_cannot_be_found_by_subtraction"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "the test stores' file has the test stores' days",
+   "file": "fit.py",
+   "tests": [
+    "test_the_test_stores_file_says_of_its_days_how_many_items_have_them"
+   ],
+   "red": [
+    "test_the_test_stores_file_says_of_its_days_how_many_items_have_them"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "with the corners stands how many SKUs have one",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_corners_and_gains_are_counted_by_source",
+    "test_corners_and_gains_of_a_few_skus_stay_closed"
+   ],
+   "red": [
+    "test_corners_and_gains_are_counted_by_source",
+    "test_corners_and_gains_of_a_few_skus_stay_closed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "and how many a SKU-world that is none",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_corners_and_gains_are_counted_by_source",
+    "test_corners_and_gains_of_a_few_skus_stay_closed"
+   ],
+   "red": [
+    "test_corners_and_gains_are_counted_by_source",
+    "test_corners_and_gains_of_a_few_skus_stay_closed"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "with the gains over list stands how many SKUs gain",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_corners_and_gains_are_counted_by_source",
+    "test_corners_and_gains_of_a_few_skus_stay_closed",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "red": [
+    "test_corners_and_gains_are_counted_by_source",
+    "test_corners_and_gains_of_a_few_skus_stay_closed",
+    "test_groups_of_fewer_than_five_skus_give_their_count_only"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "the loadings are those above 0",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_wrong_signs_floored_loadings_and_worlds_are_counted"
+   ],
+   "red": [
+    "test_wrong_signs_floored_loadings_and_worlds_are_counted"
+   ],
+   "caught": true
+  },
+  {
+   "item": "D-0409",
+   "point": "the truncated masses come without quantiles",
+   "file": "worldcheck.py",
+   "tests": [
+    "test_the_fits_side_of_the_report"
+   ],
+   "red": [
+    "test_the_fits_side_of_the_report"
+   ],
+   "caught": true
+  },
+  {
+   "item": "round 4",
+   "point": "a break is caught only if its tests were green before",
+   "file": "../../tests/calibration/breaks_t24a.py",
+   "tests": [
+    "test_a_break_is_caught_only_if_its_tests_were_green_before"
+   ],
+   "red": [
+    "test_a_break_is_caught_only_if_its_tests_were_green_before"
+   ],
+   "caught": true
+  }
+ ]
+}

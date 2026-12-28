@@ -116,6 +116,9 @@ def without_quantiles(x):
     return {k: without_quantiles(v) for k, v in x.items() if k not in ("envelope", "by_rests_on", "price_variation", "median_lift", "largest_lift")} if isinstance(x, dict) else x
 
 
+OF_DAYS = ("share_off_reference", "lasting_share_at_level", "price_variation")  # of a department (D-0409; test_cal_days.py)
+
+
 def test_no_value_of_an_item_and_no_table_by_item_is_in_the_open_record(done):
     """The repository is public. Hari's answer to Q-020 (event 701) allows no file of fitted parameters, and D-0307 keeps
     every table or count by item out of git. They lie under the run's blobs folder, which git ignores."""
@@ -142,7 +145,9 @@ def test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record(few
 def test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number(few):
     whole, record, says = few.whole, few.result, {"says": fit.TOO_FEW}
     assert [x["items"] for x in whole["departments"]] == [5, 4, 1] and all("beta_d" in x for x in whole["departments"])
-    assert record["departments"] == [whole["departments"][0], {"dept": "FOODS_2", "items": 4, **says}, {"dept": "FOODS_3", "items": 1, **says}]
+    unnumbered = lambda v: {k: unnumbered(w) for k, w in v.items() if k != "items"} if isinstance(v, dict) else v
+    first = {k: unnumbered(fit.published(v)) if k in OF_DAYS else v for k, v in whole["departments"][0].items()}
+    assert record["departments"] == [first, {"dept": "FOODS_2", "items": 4, **says}, {"dept": "FOODS_3", "items": 1, **says}]
     tables = lambda r: [*r["fits"].values(), *(c["fits"] for c in r["candidates"]), r["level_correlation"]]
     for a, b in zip(tables(whole), tables(record), strict=True):
         assert set(a["FOODS_1"]) > {"items"} and b == {"FOODS_1": a["FOODS_1"], "FOODS_2": {"items": 4, **says}, "FOODS_3": {"items": 1, **says}}
@@ -163,7 +168,8 @@ def test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one(
     parts = {"perishable": of_class["short"] + of_class["medium"], "non_perishable": of_class["non_perishable"]}
     assert max(of_class.values()) < 5 <= parts["perishable"] and 0 < parts["non_perishable"] < 5
     counts = lambda r: [*r["source_counts"]["candidates"], *(r["source_counts"][k] for k in (*KINDS, "primary_clustered"))]
-    pairs = [(whole["days"], record["days"], of_class), (whole["not_data_share"], record["not_data_share"], parts), *((a, b, of_class) for a, b in zip(counts(whole), counts(record), strict=True))]
+    days = {k: fit.published(v) if k != "by_class" else v for k, v in whole["days"].items()}  # D-0409's form, and nothing else is another
+    pairs = [(days, record["days"], of_class), (whole["not_data_share"], record["not_data_share"], parts), *((a, b, of_class) for a, b in zip(counts(whole), counts(record), strict=True))]
     assert len(pairs) == 2 + 24 + 4
     for a, b, sizes in pairs:
         assert b == {**a, "by_class": closed(sizes)} and {k: v["items"] for k, v in a["by_class"].items()} == sizes and all(len(v) > 1 for v in a["by_class"].values())
@@ -183,8 +189,9 @@ def test_what_is_left_out_cannot_be_found_by_subtraction():
     """D-0329. A class or a department that is left out could be found from the sum over all of them and the others. So if
     one is too small, a table that adds up gives none. The drawn SKUs are given by source instead of their sum, since a
     fixed sentence of 5.2 needs the number of the `data` SKUs (event 3188). In a list of departments only the numbers of
-    items inside them add up, as those of the drawn SKUs do to the number of all drawn SKUs. A group inside each class, as
-    its `data` SKUs are, adds up as the classes do."""
+    items inside them add up, as those of the drawn SKUs do to the number of all drawn SKUs, and those of the SKUs whose
+    price moved to all SKUs but the ones with no estimate of their own. A group inside each class, as its `data` SKUs are,
+    adds up as the classes do."""
     says = {"says": fit.TOO_FEW}
     assert "of a group of fewer than five items" in fit.TOO_FEW  # below, a group of seven and a sum of twelve are told it too, so it may not be said of them
     for by in ("by_class", "by_dept", "by_rests_on"):
@@ -202,9 +209,10 @@ def test_what_is_left_out_cannot_be_found_by_subtraction():
     assert fit.published([shares(7, 5), shares(7, 0)]) == [shares(7, 5), shares(7, 0)]
     beside = fit.published(shares(8, 3))
     assert beside == shares(8, 3) | {"by_class": {"P": {"items": 12, "share": 0.3, "data": {"items": 8, **says}}, "N": {"items": 8, "share": 0.5, "data": {"items": 3, **says}}}}
-    dept = lambda n, drawn: {"dept": "D", "items": n, "s_d": 0.1, "drawn": {"items": drawn, "sd": 0.2}}
-    assert fit.published([dept(9, 7), dept(6, 5), dept(8, 4)]) == [dept(9, 7), dept(6, 5), dept(8, 4) | {"drawn": {"items": 4, **says}}]
-    assert fit.published([dept(9, 7), dept(1, 1), dept(8, 4)]) == [dept(9, 7) | {"drawn": {"sd": 0.2}}, {"dept": "D", "items": 1, **says}, dept(8, 4) | {"drawn": says}]
+    dept = lambda n, drawn: {"dept": "D", "items": n, "s_d": 0.1, "drawn": {"items": drawn, "sd": 0.2}, "price_variation": {"sd": {"items": drawn, "median": 0.3}}}
+    assert fit.published([dept(9, 7), dept(6, 5), dept(8, 4)]) == [dept(9, 7), dept(6, 5), dept(8, 4) | {"drawn": {"items": 4, **says}, "price_variation": {"sd": {"items": 4, **says}}}]
+    assert fit.published([dept(9, 7), dept(1, 1), dept(8, 4)]) == [
+        dept(9, 7) | {"drawn": {"sd": 0.2}, "price_variation": {"sd": {"median": 0.3}}}, {"dept": "D", "items": 1, **says}, dept(8, 4) | {"drawn": says, "price_variation": {"sd": says}}]
 
 
 def test_no_count_that_is_left_out_can_be_worked_out_from_the_open_record():
@@ -352,7 +360,7 @@ def test_a_floored_item_store_is_scored_at_the_floor_and_at_its_estimate(one_dep
     mu, k_hat = np.exp(fit.predict(s, f)[0][3]), math.exp(f.theta[f.at["log_k"]][3])
     at = lambda k: pytest.approx(nbinom.logpmf(panel.y[3, 0][on], k, k / (k + mu[on])).mean(), rel=1e-9)
     got = fit.holdout_checks([fit.holdout_sums(panel, cal, "D", spec, 400)])[1]
-    assert k_hat < 0.005 and got == {"items": 1, "item_stores": 1, "days": 100, "score_at_k_min": at(0.01), "score_at_k_hat": at(k_hat)}
+    assert k_hat < 0.005 and got == {"items": 1, "item_stores": 1, "score_at_k_min": at(0.01), "score_at_k_hat": at(k_hat)}
 
 
 def test_an_item_store_that_never_sells_is_counted_and_has_no_suspect_day(one_department):
@@ -689,7 +697,7 @@ def limits(rows, floor=0.01):
 def test_dispersions_at_a_limit_are_counted(done):
     d = done.result["dispersion_limits"]
     assert d["train_and_dev"] == limits(done.fitted["item_stores"]) and d["train_and_dev"]["item_stores"] == 2 * len(done.items)
-    assert set(d["holdout"]) == {"items", "item_stores", "days", "score_at_k_min", "score_at_k_hat"}
+    assert set(d["holdout"]) == {"items", "item_stores", "score_at_k_min", "score_at_k_hat"}
 
 
 def test_only_the_train_and_dev_stores_count_can_ask_the_dispersion_question(few):
@@ -702,9 +710,9 @@ def test_only_the_train_and_dev_stores_count_can_ask_the_dispersion_question(few
 
 
 def test_the_score_of_the_floored_item_stores_stays_closed_if_few_items_are_behind_it(few):
-    """They are a group too: with one of them the score and its days are that item-store's own."""
+    """They are a group too: with one of them the score is that item-store's own."""
     whole = few.whole["dispersion_limits"]["holdout"]
-    assert 0 < whole["items"] <= whole["item_stores"] < 5 and whole["days"] > 0 and whole["score_at_k_hat"] != whole["score_at_k_min"]
+    assert 0 < whole["items"] <= whole["item_stores"] < 5 and whole["score_at_k_hat"] != whole["score_at_k_min"]
     assert few.result["dispersion_limits"]["holdout"] == {"items": whole["items"], "says": fit.TOO_FEW}
 
 
@@ -850,23 +858,42 @@ def test_the_file_holds_what_a_world_needs(done):
 
 
 # ---------------------------------------------------------------- the other records of 5.3 item 6, 8.2, 10.10 and D-0304
+def kinds_of_days(done, stores, last):
+    """Written out from the files, for the stores of one kind and the days to `last`: which are listed; which are suspect, or
+    else set aside for their price (E5); and which are priced outside 0.50 to 1.20."""
+    (cents, ref), y = done.prices(stores), done.files.sales(done.items, done.split[stores], 1, last, "the tests")
+    listed, h, flat = cents > 0, 100 * cents / np.maximum(ref, 1), lambda a: a.reshape(-1, last)
+    outside = listed & ((h < 49.5) | (h >= 120.5))
+    suspect = rules.suspect_days(flat(y), flat(listed), rules.mean_listed(flat(y), flat(listed))).reshape(y.shape)
+    return {"listed": listed, "suspect": suspect, "outside_span": outside & ~suspect}, outside
+
+
+def tables_of_days(done, days):
+    """What a closed file says of them (D-0409): over all items and by class, how many items have such days, the days, and
+    their share of the listed ones."""
+    by_item, shelf = {k: a.sum(axis=(1, 2)) for k, a in days.items()}, np.array([x["shelf_class"] for x in done.skus])
+    of = lambda mine: {k: {"items": np.count_nonzero(v[mine]), "days": v[mine].sum(), "share": pytest.approx(v[mine].sum() / by_item["listed"][mine].sum())} for k, v in by_item.items() if k != "listed"}
+    return of(slice(None)) | {"by_class": {c: {"items": (shelf == c).sum(), **of(shelf == c)} for c in CLASSES}, "item_stores_with_no_sale": 0}
+
+
 def test_days_listed_suspect_and_set_aside_add_up(done):
-    """E5: suspect runs are found first; then the days priced outside 0.50 to 1.20 are set aside."""
-    r = done.whole["days"]
-    assert {k: v["items"] for k, v in r["by_class"].items()} == Counter(x["shelf_class"] for x in done.skus)
-    assert set(r["by_class"]) == set(CLASSES) and 0 < r["suspect_share"] < 0.5 and r["suspect_share"] == pytest.approx(r["suspect"] / r["listed"])
-    for key in ("listed", "suspect", "outside_span", "fitted"):
-        assert sum(v[key] for v in r["by_class"].values()) == r[key]
-    assert all(v["suspect_share"] == pytest.approx(v["suspect"] / v["listed"]) for v in r["by_class"].values()) and len({v["suspect_share"] for v in r["by_class"].values()}) == 3
-    assert r["fitted"] == r["listed"] - r["suspect"] - r["outside_span"] == sum(e["days"] for e in done.estimates["primary"].values())
-    cents, ref = done.prices("train_dev")
-    h = 100 * cents / np.maximum(ref, 1)
-    outside = (cents > 0) & ((h < 49.5) | (h >= 120.5))
-    assert sum(e["days"] for e in done.estimates["keeps_suspect_days"].values()) == int(((cents > 0) & ~outside).sum())
-    assert {g: e["days"] for g, e in done.estimates["unpooled"].items()} == {g: e["days"] for g, e in done.estimates["primary"].items()}  # E4: the days of the refit
-    removed = [x["days_set_aside_by_price"] for x in done.sku_report]
-    assert 0 < sum(removed) == r["outside_span"] and all(a <= b for a, b in zip(removed, outside.sum(axis=(1, 2)).tolist(), strict=True))
-    assert r["item_stores_with_no_sale"] == 0
+    """E5: suspect runs are found first; then the days priced outside 0.50 to 1.20 are set aside, and the fit keeps the rest."""
+    days, outside = kinds_of_days(done, "train_dev", LAST_DEV)
+    listed, suspect, aside = days.values()
+    fitted = listed & ~suspect & ~aside
+    assert [x["days_set_aside_by_price"] for x in done.sku_report] == aside.sum(axis=(1, 2)).tolist()
+    for kind, on in (("primary", fitted), ("unpooled", fitted), ("keeps_suspect_days", listed & ~outside)):  # E4: the unpooled fit has the refit's days
+        assert {g: e["days"] for g, e in done.estimates[kind].items()} == {g: on[done.dept == g].sum() for g in set(done.dept)}
+    r, shown = done.whole["days"], done.result["days"]
+    assert r == tables_of_days(done, days) | {"items_with_an_unscored_holdout_day": r["items_with_an_unscored_holdout_day"]}  # asked in test_cal_days.py
+    assert len({x["suspect"]["share"] for x in r["by_class"].values()}) == 3 and all(5 <= r[k]["items"] and 0 < r[k]["share"] < 0.5 for k in ("suspect", "outside_span"))
+    assert all(shown[k] == {"items": r[k]["items"], "share": round(r[k]["share"], 3)} for k in ("suspect", "outside_span"))
+
+
+def test_the_test_stores_file_says_of_its_days_how_many_items_have_them(done):
+    """D-0409, for whoever may open it one day (protocol 3.5, L3)."""
+    days = done.test_stores["report"]["days"]
+    assert days == tables_of_days(done, kinds_of_days(done, "test", T)[0]) and all(days[k]["days"] > days[k]["items"] > 0 for k in ("suspect", "outside_span"))
 
 
 def lasting_weeks(cents, ref):
@@ -886,27 +913,29 @@ def test_the_share_of_days_off_the_reference_price_is_split_in_two(done):
     cents = done.files.prices(done.items, done.split["train_dev"], 1, LAST_DEV, "test")[:, :, :done.week[LAST_DEV - 1] + 1]
     ref = rules.reference_price(cents)
     off, lasting, days = (cents > 0) & (cents != ref), lasting_weeks(cents, ref), np.bincount(done.week[:LAST_DEV])
-    for r in done.result["departments"]:
+    for r in done.whole["departments"]:
         mine = done.dept == r["dept"]
-        listed, a, b = (int((x[mine] * days).sum()) for x in (cents > 0, lasting, off & ~lasting))
-        assert r["share_off_reference"] == pytest.approx({"lasting": a / listed, "other": b / listed}) and a and b
+        listed, *kinds = ((x[mine] * days).sum(axis=(1, 2)) for x in (cents > 0, lasting, off & ~lasting))
+        assert r["share_off_reference"] == {name: {"items": (a > 0).sum(), "days": a.sum(), "share": pytest.approx(a.sum() / listed.sum())} for name, a in zip(("lasting", "other"), kinds, strict=True)}
+        assert all(a.any() for a in kinds)
 
 
 def test_how_much_of_each_allowed_level_rests_on_lasting_changes(done):
     """prof-or on E6: a level can pass the 1% rule through lasting changes alone. The share is that of the train windows'
-    days at or beyond the level."""
+    days at or beyond the level. With it stand the items that have such a day, a lasting one and another one (D-0409)."""
     cents, ref = done.prices("train_dev")
     weekly = done.files.prices(done.items, done.split["train_dev"], 1, LAST_DEV, "test")[:, :, :done.week[LAST_DEV - 1] + 1]
     lasting, train = lasting_weeks(weekly, rules.reference_price(weekly))[:, :, done.week[:LAST_DEV]], slice(FIRST - 1, LAST_TRAIN)
     h, seen = np.floor(100 * cents / np.maximum(ref, 1) + 0.5 + 1e-9), []
-    for r in done.result["departments"]:
+    items = lambda a: int(a.any(axis=(1, 2)).sum())
+    for r in done.whole["departments"]:
         mine = done.dept == r["dept"]
         x, own, got = h[mine][:, :, train], lasting[mine][:, :, train], r["lasting_share_at_level"]
         assert [float(m) for m in got] == [m for m in r["allowed_multipliers"] if m != 1]
-        for m, share in got.items():
+        for m, table in got.items():
             beyond = (x > 0) & (x <= 100 * float(m) + 1e-9) if float(m) < 1 else x >= 100 * float(m) - 1e-9
-            assert share == pytest.approx(own[beyond].mean())
-            seen.append(share)
+            assert table == {"items": items(beyond), "days": (own & beyond).sum(), "share": pytest.approx(own[beyond].mean()), "by_kind": {"lasting": {"items": items(own & beyond)}, "other": {"items": items(~own & beyond)}}}
+            seen.append(table["share"])
     assert any(0 < v < 1 for v in seen)
 
 
@@ -1174,14 +1203,15 @@ def test_the_units_expected_of_a_deep_discount_are_the_fits_mean_at_the_referenc
 
 def test_lifts_above_the_cap_are_counted_by_source(done):
     rows = [{"source": source, "days_with_a_lift_above_8": n} for source, n in (("data", 0), ("data", 1), ("data", 4), ("weak", 5), ("edge_elastic", 0))]
-    want = {"data": (3, 2, 5), "weak": (1, 1, 5), "edge_elastic": (1, 0, 0)}
-    assert fit.lifts_above_the_cap(rows) == {k: dict(zip(("items", "skus_with_such_days", "days"), want.get(k, (0, 0, 0)), strict=True)) for k in SOURCES}
+    want = {"data": (3, 2), "weak": (1, 1), "edge_elastic": (1, 0)}
+    assert fit.lifts_above_the_cap(rows) == {k: dict(zip(("items", "skus_with_such_days"), want.get(k, (0, 0)), strict=True)) for k in SOURCES}
     assert done.whole["lift_above_8"] == fit.lifts_above_the_cap(done.sku_report)
 
 
 def test_price_variation_is_reported_per_sku(done):
     """Protocol 8.2: the fitted days off the reference price, and the standard deviation of log(price / reference price)
-    over all fitted days, both stores together."""
+    over all fitted days, both stores together. The open record has their distribution over a department's items that have
+    such days (D-0409), and of five such items the median only (event 3917)."""
     (cents, ref), flat = done.prices("train_dev"), lambda a: a.reshape(-1, LAST_DEV)
     y = flat(done.files.sales(done.items, done.split["train_dev"], 1, LAST_DEV, "the tests"))
     suspect = rules.suspect_days(y, flat(cents > 0), rules.mean_listed(y, flat(cents > 0))).reshape(cents.shape)
@@ -1190,11 +1220,14 @@ def test_price_variation_is_reported_per_sku(done):
         assert r["fitted_days_off_reference"] == (used[i] & (cents[i] != ref[i])).sum()
         assert r["sd_log_price_ratio"] == pytest.approx(np.log(cents[i][used[i]] / ref[i][used[i]]).std(), abs=1e-9)
     assert len({r["sd_log_price_ratio"] for r in done.sku_report}) > 10
+    moved, quantiles = Counter(), {"p10": 0.1, "p25": 0.25, "median": 0.5, "p75": 0.75, "p90": 0.9}
     for g in done.result["departments"]:
         for key, x in g["price_variation"].items():
-            each = [r[key] for r, dept in zip(done.sku_report, done.dept, strict=True) if dept == g["dept"]]
-            assert x == {"items": len(each), "mean": pytest.approx(np.mean(each)), **{k: pytest.approx(np.quantile(each, q)) for k, q in (("p10", 0.1), ("p25", 0.25), ("median", 0.5), ("p75", 0.75), ("p90", 0.9))}}  # no item's own value stands there as the smallest or the largest
+            each = [r[key] for r, dept in zip(done.sku_report, done.dept, strict=True) if dept == g["dept"] and r["fitted_days_off_reference"]]
+            moved[len(each)] += 1
+            assert x == {"items": len(each), **{k: pytest.approx(np.quantile(each, q)) for k, q in quantiles.items() if len(each) > 5 or k == "median"}}  # no smallest and no largest
         assert set(g["price_variation"]) == {"fitted_days_off_reference", "sd_log_price_ratio"}
+    assert min(moved) == 5 < max(moved) and sum(moved.values()) == 2 * len(done.result["departments"]) and not all(r["fitted_days_off_reference"] for r in done.sku_report)
 
 
 def test_holdout_checks_are_reported(done):
