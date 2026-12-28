@@ -1,0 +1,49 @@
+{
+ "metrics": {
+  "seconds": 10.036254208069295,
+  "cpu_seconds": 9.757062000000001,
+  "peak_bytes": 583516160,
+  "claims": 223,
+  "open_rows": 20,
+  "rows": 21
+ },
+ "data_origin": "simulated",
+ "note": "A trial for time, memory and form. The count behind it was chosen by the tests' kit.",
+ "commit": "c2df1c82f00e53dc36a2927e56157fa41da7ed3d",
+ "uncommitted": "",
+ "code": {
+  "calibration": {
+   "path": "analysis/calibration",
+   "tree": "b0d7b9c57ecf17aeac9b40ed7ac39731bf4a39f7814b9321849d4637b059e7c0",
+   "files": 8,
+   "rests_on": {
+    "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+    "src/storegym/env.py": "bb93fff055c2a28c380ab4d47874a22974d5c6a892561f6680a66572071a657f",
+    "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+    "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+    "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+   },
+   "stale_files": [],
+   "commit": "c2df1c82f00e53dc36a2927e56157fa41da7ed3d",
+   "uncommitted_changes": false
+  },
+  "realism": {
+   "__init__.py": "952c667b1cd083c449411cdc75e6079b25710ea6cc820cd671114e3482350ac5",
+   "compare.py": "cdf3dbc8c6b297c79f7356ad19fc888f29cdd475cbb5525d49d895f8ce213781",
+   "figstyle.py": "5b47f2f15808afbbc1bef8b98ce9a6d44545de44b12e86d6ae5dda2355017215",
+   "figure.py": "b16393e2ce796f0e517843301a888de3232f06f14a8790b023d0d436f9926629",
+   "rates.py": "042da7152ccaf1960f2a1155317a76f4ff0989be6f8561be9e74dfe349895303",
+   "report.py": "7622578d344cfde5ee00081bfdc1230deb0c620b6871e65d4609c40e45b6cb67",
+   "sides.py": "a42f1b40a325ee547efe35c68d95d9039aca44e4fdfee1535a575d860081a2c2"
+  }
+ },
+ "bytes": {
+  "blobs/exploratory_realism.json": 200582,
+  "blobs/items.json": 38783,
+  "claims.json": 12034,
+  "figures/exploratory_realism.pdf": 56522,
+  "result.json": 78561,
+  "tables/exploratory_realism.csv": 34297,
+  "tables/exploratory_verdicts.csv": 309
+ }
+}

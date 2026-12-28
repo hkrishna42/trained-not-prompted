@@ -1,0 +1,745 @@
+kind,simulator,values,fault,comparison,row,sets,unlike,within the limit,not settled,a difference is there,weeks hang together,no result,right_fitted_is_off_by,counted,count,fails_at,mark,target
+nb,right,fitted,,daily_sales,volume group 1,10,0,10,0,1,0,0,,unlike,0,,,0.05
+nb,right,fitted,,daily_sales,volume group 2,10,0,10,0,1,0,0,,unlike,0,,,0.05
+nb,right,fitted,,daily_sales,volume group 3,10,0,10,0,2,0,0,,unlike,0,,,0.05
+nb,right,fitted,,daily_sales,volume group 4,10,0,10,0,1,0,0,,unlike,0,,,0.05
+nb,right,fitted,,daily_sales,volume group 5,10,0,10,0,2,0,0,,unlike,0,,,0.05
+nb,right,fitted,,zero_days,volume group 1,10,0,10,0,1,0,0,,unlike,0,,,0.05
+nb,right,fitted,,zero_days,volume group 2,10,0,10,0,0,0,0,,unlike,0,,,0.05
+nb,right,fitted,,zero_days,volume group 3,10,0,10,0,0,0,0,,unlike,0,,,0.05
+nb,right,fitted,,zero_days,volume group 4,10,0,10,0,3,0,0,,unlike,0,,,0.05
+nb,right,fitted,,zero_days,volume group 5,10,0,10,0,6,0,0,,unlike,0,,,0.05
+nb,right,fitted,,weekdays,FOODS_1,10,0,7,3,1,1,0,,unlike,0,,,0.05
+nb,right,fitted,,weekdays,FOODS_2,10,0,8,2,0,0,0,,unlike,0,,,0.05
+nb,right,fitted,,weekdays,FOODS_3,10,0,7,3,0,0,0,,unlike,0,,,0.05
+nb,right,fitted,,prices,drawn from the data,10,0,10,0,0,,0,,unlike,0,,,0.05
+nb,right,fitted,,high_days,volume group 1,10,0,10,0,3,0,0,,unlike,0,,,0.05
+nb,right,fitted,,high_days,volume group 2,10,0,10,0,2,0,0,,unlike,0,,,0.05
+nb,right,fitted,,high_days,volume group 3,10,0,10,0,0,0,0,,unlike,0,,,0.05
+nb,right,fitted,,high_days,volume group 4,10,0,10,0,0,0,0,,unlike,0,,,0.05
+nb,right,fitted,,high_days,volume group 5,10,0,10,0,1,0,0,,unlike,0,,,0.05
+nb,right,fitted,,,any row at all,10,0,,,,,,,unlike,0,,,0.2
+nb,twice the limit,fitted,k too small,daily_sales,volume group 1,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,k too small,daily_sales,volume group 2,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,k too small,daily_sales,volume group 3,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,k too small,daily_sales,volume group 4,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,k too small,daily_sales,volume group 5,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,too many zero days,zero_days,volume group 1,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,too many zero days,zero_days,volume group 2,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,too many zero days,zero_days,volume group 3,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,too many zero days,zero_days,volume group 4,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,too many zero days,zero_days,volume group 5,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,too few zero days,zero_days,volume group 1,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,too few zero days,zero_days,volume group 2,10,10,0,0,10,1,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,too few zero days,zero_days,volume group 3,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,too few zero days,zero_days,volume group 4,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,too few zero days,zero_days,volume group 5,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,weekdays late,weekdays,FOODS_1,10,10,0,0,10,1,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,weekdays late,weekdays,FOODS_2,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,weekdays late,weekdays,FOODS_3,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,response too strong,prices,drawn from the data,10,10,0,0,10,,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,response too weak,prices,drawn from the data,10,10,0,0,10,,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,tail too light,high_days,volume group 1,10,10,0,0,10,2,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,tail too light,high_days,volume group 2,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,tail too light,high_days,volume group 3,10,10,0,0,10,1,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,tail too light,high_days,volume group 4,10,10,0,0,10,0,0,,unlike,10,,,0.8
+nb,twice the limit,fitted,tail too light,high_days,volume group 5,2,2,0,0,2,0,8,,unlike,2,,,0.8
+nb,the limit,true,k too small,daily_sales,volume group 1,10,7,1,2,10,0,0,,within the limit,1,,,0.05
+nb,the limit,true,k too small,daily_sales,volume group 2,10,9,0,1,10,0,0,,within the limit,0,,,0.05
+nb,the limit,true,k too small,daily_sales,volume group 3,10,6,0,4,10,1,0,,within the limit,0,,,0.05
+nb,the limit,true,k too small,daily_sales,volume group 4,10,5,0,5,10,0,0,,within the limit,0,,,0.05
+nb,the limit,true,k too small,daily_sales,volume group 5,10,6,0,4,10,0,0,,within the limit,0,,,0.05
+nb,the limit,true,too many zero days,zero_days,volume group 1,10,6,0,4,10,0,0,,within the limit,0,,,0.05
+nb,the limit,true,too many zero days,zero_days,volume group 2,10,7,0,3,10,0,0,,within the limit,0,,,0.05
+nb,the limit,true,too many zero days,zero_days,volume group 3,10,5,0,5,10,0,0,,within the limit,0,,,0.05
+nb,the limit,true,too many zero days,zero_days,volume group 4,10,3,0,7,10,0,0,,within the limit,0,,,0.05
+nb,the limit,true,too many zero days,zero_days,volume group 5,10,3,0,7,10,0,0,,within the limit,0,,,0.05
+nb,the limit,true,too few zero days,zero_days,volume group 1,10,4,0,6,10,0,0,,within the limit,0,,,0.05
+nb,the limit,true,too few zero days,zero_days,volume group 2,10,3,1,6,10,1,0,,within the limit,1,,,0.05
+nb,the limit,true,too few zero days,zero_days,volume group 3,10,6,0,4,10,0,0,,within the limit,0,,,0.05
+nb,the limit,true,too few zero days,zero_days,volume group 4,10,7,0,3,10,0,0,,within the limit,0,,,0.05
+nb,the limit,true,too few zero days,zero_days,volume group 5,10,4,0,6,10,0,0,,within the limit,0,,,0.05
+nb,the limit,true,weekdays late,weekdays,FOODS_1,10,4,0,6,9,1,0,,within the limit,0,,,0.05
+nb,the limit,true,weekdays late,weekdays,FOODS_2,10,7,0,3,10,0,0,,within the limit,0,,,0.05
+nb,the limit,true,weekdays late,weekdays,FOODS_3,10,5,0,5,9,0,0,,within the limit,0,,,0.05
+nb,the limit,true,response too strong,prices,drawn from the data,10,4,0,6,10,,0,,within the limit,0,,,0.05
+nb,the limit,true,response too weak,prices,drawn from the data,10,6,0,4,10,,0,,within the limit,0,,,0.05
+nb,the limit,true,tail too light,high_days,volume group 1,10,5,0,5,10,1,0,,within the limit,0,,,0.05
+nb,the limit,true,tail too light,high_days,volume group 2,10,4,2,4,10,0,0,,within the limit,2,,,0.05
+nb,the limit,true,tail too light,high_days,volume group 3,10,5,0,5,10,1,0,,within the limit,0,,,0.05
+nb,the limit,true,tail too light,high_days,volume group 4,10,7,0,3,10,0,0,,within the limit,0,,,0.05
+nb,the limit,true,tail too light,high_days,volume group 5,10,5,0,5,10,0,0,,within the limit,0,,,0.05
+zinb,right,fitted,,daily_sales,volume group 1,10,0,10,0,1,0,0,,unlike,0,,,0.05
+zinb,right,fitted,,daily_sales,volume group 2,10,0,10,0,1,0,0,,unlike,0,,,0.05
+zinb,right,fitted,,daily_sales,volume group 3,10,0,10,0,0,0,0,,unlike,0,,,0.05
+zinb,right,fitted,,daily_sales,volume group 4,10,0,10,0,0,0,0,,unlike,0,,,0.05
+zinb,right,fitted,,daily_sales,volume group 5,10,0,10,0,1,0,0,,unlike,0,,,0.05
+zinb,right,fitted,,zero_days,volume group 1,10,0,10,0,0,0,0,,unlike,0,,,0.05
+zinb,right,fitted,,zero_days,volume group 2,10,0,10,0,0,1,0,,unlike,0,,,0.05
+zinb,right,fitted,,zero_days,volume group 3,10,0,10,0,1,0,0,,unlike,0,,,0.05
+zinb,right,fitted,,zero_days,volume group 4,10,0,10,0,4,0,0,,unlike,0,,,0.05
+zinb,right,fitted,,zero_days,volume group 5,10,0,10,0,10,0,0,,unlike,0,,,0.05
+zinb,right,fitted,,weekdays,FOODS_1,10,0,3,7,0,0,0,,unlike,0,,,0.05
+zinb,right,fitted,,weekdays,FOODS_2,10,0,4,6,0,0,0,,unlike,0,,,0.05
+zinb,right,fitted,,weekdays,FOODS_3,10,0,2,8,0,0,0,,unlike,0,,,0.05
+zinb,right,fitted,,prices,drawn from the data,10,0,10,0,0,,0,,unlike,0,,,0.05
+zinb,right,fitted,,high_days,volume group 1,10,0,10,0,1,1,0,,unlike,0,,,0.05
+zinb,right,fitted,,high_days,volume group 2,10,0,10,0,2,0,0,,unlike,0,,,0.05
+zinb,right,fitted,,high_days,volume group 3,10,0,10,0,1,0,0,,unlike,0,,,0.05
+zinb,right,fitted,,high_days,volume group 4,10,0,10,0,1,1,0,,unlike,0,,,0.05
+zinb,right,fitted,,high_days,volume group 5,10,0,10,0,1,0,0,,unlike,0,,,0.05
+zinb,right,fitted,,,any row at all,10,0,,,,,,,unlike,0,,,0.2
+zinb,twice the limit,fitted,k too small,daily_sales,volume group 1,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,k too small,daily_sales,volume group 2,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,k too small,daily_sales,volume group 3,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,k too small,daily_sales,volume group 4,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,k too small,daily_sales,volume group 5,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,too many zero days,zero_days,volume group 1,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,too many zero days,zero_days,volume group 2,10,10,0,0,10,1,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,too many zero days,zero_days,volume group 3,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,too many zero days,zero_days,volume group 4,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,too many zero days,zero_days,volume group 5,10,10,0,0,10,1,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,too few zero days,zero_days,volume group 1,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,too few zero days,zero_days,volume group 2,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,too few zero days,zero_days,volume group 3,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,too few zero days,zero_days,volume group 4,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,too few zero days,zero_days,volume group 5,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,weekdays late,weekdays,FOODS_1,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,weekdays late,weekdays,FOODS_2,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,weekdays late,weekdays,FOODS_3,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,response too strong,prices,drawn from the data,10,10,0,0,10,,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,response too weak,prices,drawn from the data,10,10,0,0,10,,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,tail too light,high_days,volume group 1,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,tail too light,high_days,volume group 2,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,tail too light,high_days,volume group 3,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,tail too light,high_days,volume group 4,10,10,0,0,10,0,0,,unlike,10,,,0.8
+zinb,twice the limit,fitted,tail too light,high_days,volume group 5,8,8,0,0,8,0,2,,unlike,8,,,0.8
+zinb,the limit,true,k too small,daily_sales,volume group 1,10,5,0,5,10,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,k too small,daily_sales,volume group 2,10,4,0,6,10,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,k too small,daily_sales,volume group 3,10,8,0,2,10,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,k too small,daily_sales,volume group 4,10,8,0,2,10,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,k too small,daily_sales,volume group 5,10,9,0,1,10,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,too many zero days,zero_days,volume group 1,10,7,0,3,10,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,too many zero days,zero_days,volume group 2,10,9,0,1,10,1,0,,within the limit,0,,,0.05
+zinb,the limit,true,too many zero days,zero_days,volume group 3,10,7,0,3,10,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,too many zero days,zero_days,volume group 4,10,7,0,3,10,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,too many zero days,zero_days,volume group 5,10,5,1,4,10,0,0,,within the limit,1,,,0.05
+zinb,the limit,true,too few zero days,zero_days,volume group 1,10,5,0,5,10,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,too few zero days,zero_days,volume group 2,10,4,1,5,10,1,0,,within the limit,1,,,0.05
+zinb,the limit,true,too few zero days,zero_days,volume group 3,10,7,0,3,10,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,too few zero days,zero_days,volume group 4,10,5,0,5,10,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,too few zero days,zero_days,volume group 5,10,6,0,4,10,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,weekdays late,weekdays,FOODS_1,10,5,0,5,7,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,weekdays late,weekdays,FOODS_2,10,7,0,3,9,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,weekdays late,weekdays,FOODS_3,10,6,0,4,7,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,response too strong,prices,drawn from the data,10,8,0,2,10,,0,,within the limit,0,,,0.05
+zinb,the limit,true,response too weak,prices,drawn from the data,10,2,0,8,10,,0,,within the limit,0,,,0.05
+zinb,the limit,true,tail too light,high_days,volume group 1,10,2,0,8,10,1,0,,within the limit,0,,,0.05
+zinb,the limit,true,tail too light,high_days,volume group 2,10,5,0,5,10,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,tail too light,high_days,volume group 3,10,5,0,5,10,0,0,,within the limit,0,,,0.05
+zinb,the limit,true,tail too light,high_days,volume group 4,10,4,0,6,10,1,0,,within the limit,0,,,0.05
+zinb,the limit,true,tail too light,high_days,volume group 5,10,3,0,7,10,1,0,,within the limit,0,,,0.05
+edges,right,fitted,,daily_sales,volume group 1,10,0,10,0,2,0,0,,unlike,0,,,0.05
+edges,right,fitted,,daily_sales,volume group 2,10,0,10,0,0,0,0,,unlike,0,,,0.05
+edges,right,fitted,,daily_sales,volume group 3,10,0,10,0,0,0,0,,unlike,0,,,0.05
+edges,right,fitted,,daily_sales,volume group 4,10,0,10,0,1,1,0,,unlike,0,,,0.05
+edges,right,fitted,,daily_sales,volume group 5,10,0,10,0,0,0,0,,unlike,0,,,0.05
+edges,right,fitted,,zero_days,volume group 1,10,0,10,0,1,0,0,,unlike,0,,,0.05
+edges,right,fitted,,zero_days,volume group 2,10,0,10,0,3,0,0,,unlike,0,,,0.05
+edges,right,fitted,,zero_days,volume group 3,10,0,10,0,1,0,0,,unlike,0,,,0.05
+edges,right,fitted,,zero_days,volume group 4,10,0,10,0,3,0,0,,unlike,0,,,0.05
+edges,right,fitted,,zero_days,volume group 5,10,0,10,0,10,0,0,,unlike,0,,,0.05
+edges,right,fitted,,weekdays,FOODS_1,10,0,8,2,0,0,0,,unlike,0,,,0.05
+edges,right,fitted,,weekdays,FOODS_2,10,0,8,2,1,0,0,,unlike,0,,,0.05
+edges,right,fitted,,weekdays,FOODS_3,10,0,6,4,0,0,0,,unlike,0,,,0.05
+edges,right,fitted,,prices,drawn from the data,10,0,10,0,1,,0,,unlike,0,,,0.05
+edges,right,fitted,,prices,set at the low edge,10,0,7,3,1,,0,,unlike,0,,,0.05
+edges,right,fitted,,prices,set at the high edge,10,0,10,0,3,,0,,unlike,0,,,0.05
+edges,right,fitted,,high_days,volume group 1,10,0,10,0,2,0,0,,unlike,0,,,0.05
+edges,right,fitted,,high_days,volume group 2,10,0,10,0,1,0,0,,unlike,0,,,0.05
+edges,right,fitted,,high_days,volume group 3,10,0,10,0,0,0,0,,unlike,0,,,0.05
+edges,right,fitted,,high_days,volume group 4,10,0,10,0,0,0,0,,unlike,0,,,0.05
+edges,right,fitted,,high_days,volume group 5,10,0,10,0,2,0,0,,unlike,0,,,0.05
+edges,right,fitted,,,any row at all,10,0,,,,,,,unlike,0,,,0.2
+edges,twice the limit,fitted,k too small,daily_sales,volume group 1,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,k too small,daily_sales,volume group 2,10,10,0,0,10,1,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,k too small,daily_sales,volume group 3,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,k too small,daily_sales,volume group 4,10,10,0,0,10,1,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,k too small,daily_sales,volume group 5,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,too many zero days,zero_days,volume group 1,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,too many zero days,zero_days,volume group 2,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,too many zero days,zero_days,volume group 3,10,10,0,0,10,1,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,too many zero days,zero_days,volume group 4,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,too many zero days,zero_days,volume group 5,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,too few zero days,zero_days,volume group 1,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,too few zero days,zero_days,volume group 2,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,too few zero days,zero_days,volume group 3,10,10,0,0,10,1,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,too few zero days,zero_days,volume group 4,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,too few zero days,zero_days,volume group 5,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,weekdays late,weekdays,FOODS_1,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,weekdays late,weekdays,FOODS_2,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,weekdays late,weekdays,FOODS_3,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,response too strong,prices,drawn from the data,10,10,0,0,10,,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,response too strong,prices,set at the low edge,10,10,0,0,10,,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,response too strong,prices,set at the high edge,10,10,0,0,10,,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,response too weak,prices,drawn from the data,10,10,0,0,10,,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,response too weak,prices,set at the low edge,10,10,0,0,10,,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,response too weak,prices,set at the high edge,10,10,0,0,10,,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,tail too light,high_days,volume group 1,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,tail too light,high_days,volume group 2,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,tail too light,high_days,volume group 3,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,tail too light,high_days,volume group 4,10,10,0,0,10,0,0,,unlike,10,,,0.8
+edges,twice the limit,fitted,tail too light,high_days,volume group 5,3,3,0,0,3,0,7,,unlike,3,,,0.8
+edges,the limit,true,k too small,daily_sales,volume group 1,10,5,0,5,10,0,0,,within the limit,0,,,0.05
+edges,the limit,true,k too small,daily_sales,volume group 2,10,6,0,4,10,1,0,,within the limit,0,,,0.05
+edges,the limit,true,k too small,daily_sales,volume group 3,10,5,0,5,10,0,0,,within the limit,0,,,0.05
+edges,the limit,true,k too small,daily_sales,volume group 4,10,7,0,3,10,1,0,,within the limit,0,,,0.05
+edges,the limit,true,k too small,daily_sales,volume group 5,10,4,0,6,10,0,0,,within the limit,0,,,0.05
+edges,the limit,true,too many zero days,zero_days,volume group 1,10,7,0,3,10,0,0,,within the limit,0,,,0.05
+edges,the limit,true,too many zero days,zero_days,volume group 2,10,7,0,3,10,0,0,,within the limit,0,,,0.05
+edges,the limit,true,too many zero days,zero_days,volume group 3,10,4,0,6,10,0,0,,within the limit,0,,,0.05
+edges,the limit,true,too many zero days,zero_days,volume group 4,10,5,0,5,10,0,0,,within the limit,0,,,0.05
+edges,the limit,true,too many zero days,zero_days,volume group 5,10,4,0,6,10,0,0,,within the limit,0,,,0.05
+edges,the limit,true,too few zero days,zero_days,volume group 1,10,3,0,7,10,0,0,,within the limit,0,,,0.05
+edges,the limit,true,too few zero days,zero_days,volume group 2,10,4,1,5,10,0,0,,within the limit,1,,,0.05
+edges,the limit,true,too few zero days,zero_days,volume group 3,10,6,1,3,10,1,0,,within the limit,1,,,0.05
+edges,the limit,true,too few zero days,zero_days,volume group 4,10,5,0,5,10,0,0,,within the limit,0,,,0.05
+edges,the limit,true,too few zero days,zero_days,volume group 5,10,9,0,1,10,0,0,,within the limit,0,,,0.05
+edges,the limit,true,weekdays late,weekdays,FOODS_1,10,6,0,4,9,0,0,,within the limit,0,,,0.05
+edges,the limit,true,weekdays late,weekdays,FOODS_2,10,6,0,4,10,0,0,,within the limit,0,,,0.05
+edges,the limit,true,weekdays late,weekdays,FOODS_3,10,5,0,5,10,0,0,,within the limit,0,,,0.05
+edges,the limit,true,response too strong,prices,drawn from the data,10,2,1,7,10,,0,,within the limit,1,,,0.05
+edges,the limit,true,response too strong,prices,set at the low edge,10,4,0,6,10,,0,,within the limit,0,,,0.05
+edges,the limit,true,response too strong,prices,set at the high edge,10,6,1,3,10,,0,,within the limit,1,,,0.05
+edges,the limit,true,response too weak,prices,drawn from the data,10,8,0,2,10,,0,,within the limit,0,,,0.05
+edges,the limit,true,response too weak,prices,set at the low edge,10,5,0,5,9,,0,,within the limit,0,,,0.05
+edges,the limit,true,response too weak,prices,set at the high edge,10,4,0,6,10,,0,,within the limit,0,,,0.05
+edges,the limit,true,tail too light,high_days,volume group 1,10,5,0,5,10,0,0,,within the limit,0,,,0.05
+edges,the limit,true,tail too light,high_days,volume group 2,10,6,1,3,10,0,0,,within the limit,1,,,0.05
+edges,the limit,true,tail too light,high_days,volume group 3,10,3,0,7,10,0,0,,within the limit,0,,,0.05
+edges,the limit,true,tail too light,high_days,volume group 4,10,5,0,5,10,0,0,,within the limit,0,,,0.05
+edges,the limit,true,tail too light,high_days,volume group 5,10,6,0,4,10,0,0,,within the limit,0,,,0.05
+nb,right,fitted,,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+nb,right,fitted,,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+nb,the limit,fitted,k too small,daily_sales,volume group 1,10,6,1,3,10,0,0,0.04226989724163466,,,,,
+nb,the limit,fitted,k too small,daily_sales,volume group 2,10,8,0,2,10,0,0,0.05912524590415025,,,,,
+nb,the limit,fitted,k too small,daily_sales,volume group 3,10,4,0,6,10,0,0,0.05609899519798289,,,,,
+nb,the limit,fitted,k too small,daily_sales,volume group 4,10,2,1,7,10,0,0,0.04589801211460909,,,,,
+nb,the limit,fitted,k too small,daily_sales,volume group 5,10,3,0,7,10,0,0,0.06414652595824077,,,,,
+nb,twice the limit,fitted,k too small,zero_days,volume group 1,10,10,0,0,10,0,0,,,,,,
+nb,twice the limit,fitted,k too small,zero_days,volume group 2,10,10,0,0,10,1,0,,,,,,
+nb,twice the limit,fitted,k too small,zero_days,volume group 3,10,10,0,0,10,0,0,,,,,,
+nb,twice the limit,fitted,k too small,zero_days,volume group 4,10,10,0,0,10,0,0,,,,,,
+nb,twice the limit,fitted,k too small,zero_days,volume group 5,10,10,0,0,10,0,0,,,,,,
+nb,twice the limit,fitted,k too small,weekdays,FOODS_1,10,0,7,3,1,1,0,,,,,,
+nb,twice the limit,fitted,k too small,weekdays,FOODS_2,10,0,8,2,0,0,0,,,,,,
+nb,twice the limit,fitted,k too small,weekdays,FOODS_3,10,0,7,3,0,0,0,,,,,,
+nb,twice the limit,fitted,k too small,high_days,volume group 1,10,10,0,0,10,0,0,,,,,,
+nb,twice the limit,fitted,k too small,high_days,volume group 2,10,10,0,0,10,0,0,,,,,,
+nb,twice the limit,fitted,k too small,high_days,volume group 3,10,10,0,0,10,0,0,,,,,,
+nb,twice the limit,fitted,k too small,high_days,volume group 4,10,10,0,0,10,0,0,,,,,,
+nb,twice the limit,fitted,k too small,high_days,volume group 5,10,10,0,0,10,0,0,,,,,,
+nb,twice the limit,fitted,k too small,prices,drawn from the data,10,0,10,0,0,,0,,,,,,
+nb,twice the limit,fitted,k too small,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+nb,twice the limit,fitted,k too small,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+nb,the limit,fitted,too many zero days,zero_days,volume group 1,10,6,0,4,10,0,0,0.030047251674827954,,,,,
+nb,the limit,fitted,too many zero days,zero_days,volume group 2,10,6,0,4,10,0,0,0.01591729789170416,,,,,
+nb,the limit,fitted,too many zero days,zero_days,volume group 3,10,3,0,7,10,0,0,-0.05503495770579819,,,,,
+nb,the limit,fitted,too many zero days,zero_days,volume group 4,10,0,4,6,10,0,0,-0.14533797198536813,,,,,
+nb,the limit,fitted,too many zero days,zero_days,volume group 5,10,0,10,0,10,0,0,-0.3996051862507721,,,,,
+nb,twice the limit,fitted,too many zero days,daily_sales,volume group 1,10,0,10,0,1,0,0,,,,,,
+nb,twice the limit,fitted,too many zero days,daily_sales,volume group 2,10,0,10,0,1,0,0,,,,,,
+nb,twice the limit,fitted,too many zero days,daily_sales,volume group 3,10,0,10,0,2,0,0,,,,,,
+nb,twice the limit,fitted,too many zero days,daily_sales,volume group 4,10,0,10,0,1,0,0,,,,,,
+nb,twice the limit,fitted,too many zero days,daily_sales,volume group 5,10,0,10,0,2,0,0,,,,,,
+nb,twice the limit,fitted,too many zero days,weekdays,FOODS_1,10,0,7,3,1,1,0,,,,,,
+nb,twice the limit,fitted,too many zero days,weekdays,FOODS_2,10,0,8,2,0,0,0,,,,,,
+nb,twice the limit,fitted,too many zero days,weekdays,FOODS_3,10,0,7,3,0,0,0,,,,,,
+nb,twice the limit,fitted,too many zero days,prices,drawn from the data,10,0,10,0,0,,0,,,,,,
+nb,twice the limit,fitted,too many zero days,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+nb,twice the limit,fitted,too many zero days,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+nb,twice the limit,fitted,too many zero days,high_days,volume group 1,10,0,10,0,6,1,0,,,,,,
+nb,twice the limit,fitted,too many zero days,high_days,volume group 2,10,0,10,0,5,0,0,,,,,,
+nb,twice the limit,fitted,too many zero days,high_days,volume group 3,10,0,10,0,8,0,0,,,,,,
+nb,twice the limit,fitted,too many zero days,high_days,volume group 4,10,0,10,0,9,0,0,,,,,,
+nb,twice the limit,fitted,too many zero days,high_days,volume group 5,10,0,10,0,7,0,0,,,,,,
+nb,the limit,fitted,too few zero days,zero_days,volume group 1,10,4,1,5,10,0,0,-0.02985324867527164,,,,,
+nb,the limit,fitted,too few zero days,zero_days,volume group 2,10,3,0,7,10,1,0,-0.014887758471199351,,,,,
+nb,the limit,fitted,too few zero days,zero_days,volume group 3,10,7,0,3,10,0,0,0.04846157054034517,,,,,
+nb,the limit,fitted,too few zero days,zero_days,volume group 4,10,10,0,0,10,0,0,0.10102032824441276,,,,,
+nb,the limit,fitted,too few zero days,zero_days,volume group 5,10,10,0,0,10,0,0,0.2930703185821393,,,,,
+nb,twice the limit,fitted,too few zero days,daily_sales,volume group 1,10,0,10,0,5,0,0,,,,,,
+nb,twice the limit,fitted,too few zero days,daily_sales,volume group 2,10,0,10,0,5,0,0,,,,,,
+nb,twice the limit,fitted,too few zero days,daily_sales,volume group 3,10,0,10,0,7,0,0,,,,,,
+nb,twice the limit,fitted,too few zero days,daily_sales,volume group 4,10,0,10,0,8,0,0,,,,,,
+nb,twice the limit,fitted,too few zero days,daily_sales,volume group 5,10,0,10,0,4,0,0,,,,,,
+nb,twice the limit,fitted,too few zero days,weekdays,FOODS_1,10,0,6,4,2,1,0,,,,,,
+nb,twice the limit,fitted,too few zero days,weekdays,FOODS_2,10,0,5,5,0,0,0,,,,,,
+nb,twice the limit,fitted,too few zero days,weekdays,FOODS_3,10,0,3,7,2,0,0,,,,,,
+nb,twice the limit,fitted,too few zero days,prices,drawn from the data,10,0,10,0,5,,0,,,,,,
+nb,twice the limit,fitted,too few zero days,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+nb,twice the limit,fitted,too few zero days,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+nb,twice the limit,fitted,too few zero days,high_days,volume group 1,10,0,10,0,1,0,0,,,,,,
+nb,twice the limit,fitted,too few zero days,high_days,volume group 2,10,0,10,0,5,1,0,,,,,,
+nb,twice the limit,fitted,too few zero days,high_days,volume group 3,10,0,10,0,7,0,0,,,,,,
+nb,twice the limit,fitted,too few zero days,high_days,volume group 4,10,0,10,0,5,0,0,,,,,,
+nb,twice the limit,fitted,too few zero days,high_days,volume group 5,10,0,10,0,9,0,0,,,,,,
+nb,the limit,fitted,weekdays late,weekdays,FOODS_1,10,4,0,6,9,1,0,0.11088055568770683,,,,,
+nb,the limit,fitted,weekdays late,weekdays,FOODS_2,10,7,0,3,10,0,0,0.12385807392304882,,,,,
+nb,the limit,fitted,weekdays late,weekdays,FOODS_3,10,6,0,4,9,0,0,0.09414014388727299,,,,,
+nb,twice the limit,fitted,weekdays late,daily_sales,volume group 1,10,0,10,0,2,0,0,,,,,,
+nb,twice the limit,fitted,weekdays late,daily_sales,volume group 2,10,0,10,0,1,0,0,,,,,,
+nb,twice the limit,fitted,weekdays late,daily_sales,volume group 3,10,0,10,0,2,0,0,,,,,,
+nb,twice the limit,fitted,weekdays late,daily_sales,volume group 4,10,0,10,0,1,0,0,,,,,,
+nb,twice the limit,fitted,weekdays late,daily_sales,volume group 5,10,0,10,0,2,0,0,,,,,,
+nb,twice the limit,fitted,weekdays late,zero_days,volume group 1,10,0,10,0,0,0,0,,,,,,
+nb,twice the limit,fitted,weekdays late,zero_days,volume group 2,10,0,10,0,0,0,0,,,,,,
+nb,twice the limit,fitted,weekdays late,zero_days,volume group 3,10,0,10,0,0,0,0,,,,,,
+nb,twice the limit,fitted,weekdays late,zero_days,volume group 4,10,0,10,0,3,0,0,,,,,,
+nb,twice the limit,fitted,weekdays late,zero_days,volume group 5,10,0,10,0,8,0,0,,,,,,
+nb,twice the limit,fitted,weekdays late,prices,drawn from the data,10,0,10,0,0,,0,,,,,,
+nb,twice the limit,fitted,weekdays late,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+nb,twice the limit,fitted,weekdays late,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+nb,twice the limit,fitted,weekdays late,high_days,volume group 1,10,0,10,0,5,1,0,,,,,,
+nb,twice the limit,fitted,weekdays late,high_days,volume group 2,10,0,10,0,2,0,0,,,,,,
+nb,twice the limit,fitted,weekdays late,high_days,volume group 3,10,0,10,0,1,0,0,,,,,,
+nb,twice the limit,fitted,weekdays late,high_days,volume group 4,10,0,10,0,1,0,0,,,,,,
+nb,twice the limit,fitted,weekdays late,high_days,volume group 5,10,0,10,0,1,0,0,,,,,,
+nb,the limit,fitted,response too strong,prices,drawn from the data,10,3,0,7,10,,0,-0.034091764311654796,,,,,
+nb,the limit,fitted,response too strong,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+nb,the limit,fitted,response too strong,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+nb,twice the limit,fitted,response too strong,daily_sales,volume group 1,10,0,10,0,10,1,0,,,,,,
+nb,twice the limit,fitted,response too strong,daily_sales,volume group 2,10,0,10,0,10,2,0,,,,,,
+nb,twice the limit,fitted,response too strong,daily_sales,volume group 3,10,0,10,0,9,0,0,,,,,,
+nb,twice the limit,fitted,response too strong,daily_sales,volume group 4,10,0,10,0,10,0,0,,,,,,
+nb,twice the limit,fitted,response too strong,daily_sales,volume group 5,10,0,8,2,10,0,0,,,,,,
+nb,twice the limit,fitted,response too strong,zero_days,volume group 1,10,0,10,0,0,0,0,,,,,,
+nb,twice the limit,fitted,response too strong,zero_days,volume group 2,10,0,10,0,0,0,0,,,,,,
+nb,twice the limit,fitted,response too strong,zero_days,volume group 3,10,0,10,0,6,0,0,,,,,,
+nb,twice the limit,fitted,response too strong,zero_days,volume group 4,10,0,10,0,8,0,0,,,,,,
+nb,twice the limit,fitted,response too strong,zero_days,volume group 5,10,0,10,0,10,0,0,,,,,,
+nb,twice the limit,fitted,response too strong,weekdays,FOODS_1,10,0,8,2,1,0,0,,,,,,
+nb,twice the limit,fitted,response too strong,weekdays,FOODS_2,10,0,8,2,0,0,0,,,,,,
+nb,twice the limit,fitted,response too strong,weekdays,FOODS_3,10,1,5,4,1,0,0,,,,,,
+nb,twice the limit,fitted,response too strong,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+nb,twice the limit,fitted,response too strong,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+nb,twice the limit,fitted,response too strong,high_days,volume group 1,10,0,10,0,1,0,0,,,,,,
+nb,twice the limit,fitted,response too strong,high_days,volume group 2,10,0,10,0,5,0,0,,,,,,
+nb,twice the limit,fitted,response too strong,high_days,volume group 3,10,0,10,0,5,0,0,,,,,,
+nb,twice the limit,fitted,response too strong,high_days,volume group 4,10,0,10,0,4,0,0,,,,,,
+nb,twice the limit,fitted,response too strong,high_days,volume group 5,10,0,10,0,4,0,0,,,,,,
+nb,the limit,fitted,response too weak,prices,drawn from the data,10,7,0,3,10,,0,0.034091764311654796,,,,,
+nb,the limit,fitted,response too weak,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+nb,the limit,fitted,response too weak,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+nb,twice the limit,fitted,response too weak,daily_sales,volume group 1,10,0,10,0,5,1,0,,,,,,
+nb,twice the limit,fitted,response too weak,daily_sales,volume group 2,10,0,10,0,4,0,0,,,,,,
+nb,twice the limit,fitted,response too weak,daily_sales,volume group 3,10,0,10,0,7,0,0,,,,,,
+nb,twice the limit,fitted,response too weak,daily_sales,volume group 4,10,0,10,0,5,0,0,,,,,,
+nb,twice the limit,fitted,response too weak,daily_sales,volume group 5,10,0,10,0,1,0,0,,,,,,
+nb,twice the limit,fitted,response too weak,zero_days,volume group 1,10,0,10,0,1,0,0,,,,,,
+nb,twice the limit,fitted,response too weak,zero_days,volume group 2,10,0,10,0,4,0,0,,,,,,
+nb,twice the limit,fitted,response too weak,zero_days,volume group 3,10,0,10,0,2,0,0,,,,,,
+nb,twice the limit,fitted,response too weak,zero_days,volume group 4,10,0,10,0,0,0,0,,,,,,
+nb,twice the limit,fitted,response too weak,zero_days,volume group 5,10,0,10,0,5,0,0,,,,,,
+nb,twice the limit,fitted,response too weak,weekdays,FOODS_1,10,0,7,3,1,1,0,,,,,,
+nb,twice the limit,fitted,response too weak,weekdays,FOODS_2,10,0,7,3,0,0,0,,,,,,
+nb,twice the limit,fitted,response too weak,weekdays,FOODS_3,10,0,7,3,0,0,0,,,,,,
+nb,twice the limit,fitted,response too weak,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+nb,twice the limit,fitted,response too weak,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+nb,twice the limit,fitted,response too weak,high_days,volume group 1,10,0,10,0,8,0,0,,,,,,
+nb,twice the limit,fitted,response too weak,high_days,volume group 2,10,0,10,0,4,0,0,,,,,,
+nb,twice the limit,fitted,response too weak,high_days,volume group 3,10,0,10,0,7,0,0,,,,,,
+nb,twice the limit,fitted,response too weak,high_days,volume group 4,10,0,10,0,7,0,0,,,,,,
+nb,twice the limit,fitted,response too weak,high_days,volume group 5,10,0,10,0,3,0,0,,,,,,
+nb,the limit,fitted,tail too light,high_days,volume group 1,10,8,0,2,10,2,0,0.07942149716881658,,,,,
+nb,the limit,fitted,tail too light,high_days,volume group 2,10,5,1,4,10,0,0,0.037783067318404154,,,,,
+nb,the limit,fitted,tail too light,high_days,volume group 3,10,6,0,4,10,0,0,0.024554863198714,,,,,
+nb,the limit,fitted,tail too light,high_days,volume group 4,10,6,0,4,10,0,0,0.013660189410547113,,,,,
+nb,the limit,fitted,tail too light,high_days,volume group 5,10,1,2,7,10,0,0,-0.06340330800607827,,,,,
+nb,twice the limit,fitted,tail too light,daily_sales,volume group 1,10,1,3,6,10,0,0,,,,,,
+nb,twice the limit,fitted,tail too light,daily_sales,volume group 2,10,0,9,1,10,0,0,,,,,,
+nb,twice the limit,fitted,tail too light,daily_sales,volume group 3,10,0,9,1,10,0,0,,,,,,
+nb,twice the limit,fitted,tail too light,daily_sales,volume group 4,10,2,2,6,10,0,0,,,,,,
+nb,twice the limit,fitted,tail too light,daily_sales,volume group 5,10,0,8,2,3,0,0,,,,,,
+nb,twice the limit,fitted,tail too light,zero_days,volume group 1,10,10,0,0,10,0,0,,,,,,
+nb,twice the limit,fitted,tail too light,zero_days,volume group 2,10,10,0,0,10,0,0,,,,,,
+nb,twice the limit,fitted,tail too light,zero_days,volume group 3,10,10,0,0,10,0,0,,,,,,
+nb,twice the limit,fitted,tail too light,zero_days,volume group 4,10,10,0,0,10,0,0,,,,,,
+nb,twice the limit,fitted,tail too light,zero_days,volume group 5,10,2,8,0,8,0,0,,,,,,
+nb,twice the limit,fitted,tail too light,weekdays,FOODS_1,10,0,7,3,1,1,0,,,,,,
+nb,twice the limit,fitted,tail too light,weekdays,FOODS_2,10,0,8,2,0,0,0,,,,,,
+nb,twice the limit,fitted,tail too light,weekdays,FOODS_3,10,0,7,3,0,0,0,,,,,,
+nb,twice the limit,fitted,tail too light,prices,drawn from the data,10,0,10,0,0,,0,,,,,,
+nb,twice the limit,fitted,tail too light,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+nb,twice the limit,fitted,tail too light,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+nb,right,true,,daily_sales,volume group 1,10,0,10,0,0,0,0,,,,,,
+nb,right,true,,daily_sales,volume group 2,10,0,10,0,1,0,0,,,,,,
+nb,right,true,,daily_sales,volume group 3,10,0,10,0,1,0,0,,,,,,
+nb,right,true,,daily_sales,volume group 4,10,0,10,0,0,0,0,,,,,,
+nb,right,true,,daily_sales,volume group 5,10,0,10,0,1,0,0,,,,,,
+nb,right,true,,zero_days,volume group 1,10,0,10,0,0,0,0,,,,,,
+nb,right,true,,zero_days,volume group 2,10,0,10,0,1,0,0,,,,,,
+nb,right,true,,zero_days,volume group 3,10,0,10,0,0,0,0,,,,,,
+nb,right,true,,zero_days,volume group 4,10,0,10,0,0,0,0,,,,,,
+nb,right,true,,zero_days,volume group 5,10,0,10,0,0,0,0,,,,,,
+nb,right,true,,weekdays,FOODS_1,10,0,7,3,0,0,0,,,,,,
+nb,right,true,,weekdays,FOODS_2,10,0,9,1,0,0,0,,,,,,
+nb,right,true,,weekdays,FOODS_3,10,0,6,4,0,0,0,,,,,,
+nb,right,true,,prices,drawn from the data,10,0,10,0,0,,0,,,,,,
+nb,right,true,,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+nb,right,true,,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+nb,right,true,,high_days,volume group 1,10,0,10,0,0,0,0,,,,,,
+nb,right,true,,high_days,volume group 2,10,0,10,0,1,0,0,,,,,,
+nb,right,true,,high_days,volume group 3,10,0,10,0,0,0,0,,,,,,
+nb,right,true,,high_days,volume group 4,10,0,10,0,1,0,0,,,,,,
+nb,right,true,,high_days,volume group 5,10,0,10,0,0,0,0,,,,,,
+nb,the limit,true,response too strong,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+nb,the limit,true,response too strong,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+nb,the limit,true,response too weak,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+nb,the limit,true,response too weak,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+zinb,right,fitted,,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+zinb,right,fitted,,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+zinb,the limit,fitted,k too small,daily_sales,volume group 1,10,6,0,4,10,0,0,0.04829836925358766,,,,,
+zinb,the limit,fitted,k too small,daily_sales,volume group 2,10,5,0,5,10,0,0,0.03424721080108273,,,,,
+zinb,the limit,fitted,k too small,daily_sales,volume group 3,10,5,0,5,10,0,0,0.05848954687163954,,,,,
+zinb,the limit,fitted,k too small,daily_sales,volume group 4,10,6,0,4,10,0,0,0.04334386474553753,,,,,
+zinb,the limit,fitted,k too small,daily_sales,volume group 5,10,3,0,7,10,0,0,0.10378668828280646,,,,,
+zinb,twice the limit,fitted,k too small,zero_days,volume group 1,10,10,0,0,10,0,0,,,,,,
+zinb,twice the limit,fitted,k too small,zero_days,volume group 2,10,10,0,0,10,1,0,,,,,,
+zinb,twice the limit,fitted,k too small,zero_days,volume group 3,10,10,0,0,10,0,0,,,,,,
+zinb,twice the limit,fitted,k too small,zero_days,volume group 4,10,10,0,0,10,0,0,,,,,,
+zinb,twice the limit,fitted,k too small,zero_days,volume group 5,10,10,0,0,10,1,0,,,,,,
+zinb,twice the limit,fitted,k too small,weekdays,FOODS_1,10,0,3,7,0,1,0,,,,,,
+zinb,twice the limit,fitted,k too small,weekdays,FOODS_2,10,0,4,6,0,0,0,,,,,,
+zinb,twice the limit,fitted,k too small,weekdays,FOODS_3,10,0,3,7,0,0,0,,,,,,
+zinb,twice the limit,fitted,k too small,high_days,volume group 1,10,10,0,0,10,0,0,,,,,,
+zinb,twice the limit,fitted,k too small,high_days,volume group 2,10,10,0,0,10,0,0,,,,,,
+zinb,twice the limit,fitted,k too small,high_days,volume group 3,10,10,0,0,10,0,0,,,,,,
+zinb,twice the limit,fitted,k too small,high_days,volume group 4,10,10,0,0,10,0,0,,,,,,
+zinb,twice the limit,fitted,k too small,high_days,volume group 5,10,10,0,0,10,1,0,,,,,,
+zinb,twice the limit,fitted,k too small,prices,drawn from the data,10,0,10,0,0,,0,,,,,,
+zinb,twice the limit,fitted,k too small,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+zinb,twice the limit,fitted,k too small,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+zinb,the limit,fitted,too many zero days,zero_days,volume group 1,10,6,0,4,10,0,0,-0.15509100167746592,,,,,
+zinb,the limit,fitted,too many zero days,zero_days,volume group 2,10,6,0,4,10,1,0,-0.18700982162589308,,,,,
+zinb,the limit,fitted,too many zero days,zero_days,volume group 3,10,3,0,7,10,0,0,-0.21798721132081533,,,,,
+zinb,the limit,fitted,too many zero days,zero_days,volume group 4,10,0,4,6,10,0,0,-0.37037825216633014,,,,,
+zinb,the limit,fitted,too many zero days,zero_days,volume group 5,10,0,10,0,10,0,0,-0.6509711202162205,,,,,
+zinb,twice the limit,fitted,too many zero days,daily_sales,volume group 1,10,0,10,0,1,0,0,,,,,,
+zinb,twice the limit,fitted,too many zero days,daily_sales,volume group 2,10,0,10,0,1,0,0,,,,,,
+zinb,twice the limit,fitted,too many zero days,daily_sales,volume group 3,10,0,10,0,0,0,0,,,,,,
+zinb,twice the limit,fitted,too many zero days,daily_sales,volume group 4,10,0,10,0,0,0,0,,,,,,
+zinb,twice the limit,fitted,too many zero days,daily_sales,volume group 5,10,0,10,0,1,0,0,,,,,,
+zinb,twice the limit,fitted,too many zero days,weekdays,FOODS_1,10,0,3,7,0,1,0,,,,,,
+zinb,twice the limit,fitted,too many zero days,weekdays,FOODS_2,10,0,4,6,0,0,0,,,,,,
+zinb,twice the limit,fitted,too many zero days,weekdays,FOODS_3,10,0,2,8,0,0,0,,,,,,
+zinb,twice the limit,fitted,too many zero days,prices,drawn from the data,10,0,10,0,0,,0,,,,,,
+zinb,twice the limit,fitted,too many zero days,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+zinb,twice the limit,fitted,too many zero days,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+zinb,twice the limit,fitted,too many zero days,high_days,volume group 1,10,0,10,0,10,1,0,,,,,,
+zinb,twice the limit,fitted,too many zero days,high_days,volume group 2,10,0,10,0,10,0,0,,,,,,
+zinb,twice the limit,fitted,too many zero days,high_days,volume group 3,10,0,10,0,10,0,0,,,,,,
+zinb,twice the limit,fitted,too many zero days,high_days,volume group 4,10,0,10,0,9,1,0,,,,,,
+zinb,twice the limit,fitted,too many zero days,high_days,volume group 5,10,0,10,0,7,0,0,,,,,,
+zinb,the limit,fitted,too few zero days,zero_days,volume group 1,10,7,0,3,10,0,0,0.03384784610962421,,,,,
+zinb,the limit,fitted,too few zero days,zero_days,volume group 2,10,7,0,3,10,1,0,0.03249402179354155,,,,,
+zinb,the limit,fitted,too few zero days,zero_days,volume group 3,10,8,0,2,10,0,0,0.09016453488773168,,,,,
+zinb,the limit,fitted,too few zero days,zero_days,volume group 4,10,10,0,0,10,0,0,0.18061108576762963,,,,,
+zinb,the limit,fitted,too few zero days,zero_days,volume group 5,10,10,0,0,10,0,0,0.35573132883346736,,,,,
+zinb,twice the limit,fitted,too few zero days,daily_sales,volume group 1,10,0,10,0,2,0,0,,,,,,
+zinb,twice the limit,fitted,too few zero days,daily_sales,volume group 2,10,0,10,0,2,0,0,,,,,,
+zinb,twice the limit,fitted,too few zero days,daily_sales,volume group 3,10,0,10,0,1,0,0,,,,,,
+zinb,twice the limit,fitted,too few zero days,daily_sales,volume group 4,10,0,10,0,3,0,0,,,,,,
+zinb,twice the limit,fitted,too few zero days,daily_sales,volume group 5,10,0,9,1,9,0,0,,,,,,
+zinb,twice the limit,fitted,too few zero days,weekdays,FOODS_1,10,0,2,8,2,1,0,,,,,,
+zinb,twice the limit,fitted,too few zero days,weekdays,FOODS_2,10,0,3,7,0,0,0,,,,,,
+zinb,twice the limit,fitted,too few zero days,weekdays,FOODS_3,10,0,0,10,1,0,0,,,,,,
+zinb,twice the limit,fitted,too few zero days,prices,drawn from the data,10,0,10,0,0,,0,,,,,,
+zinb,twice the limit,fitted,too few zero days,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+zinb,twice the limit,fitted,too few zero days,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+zinb,twice the limit,fitted,too few zero days,high_days,volume group 1,10,0,10,0,7,1,0,,,,,,
+zinb,twice the limit,fitted,too few zero days,high_days,volume group 2,10,0,10,0,8,0,0,,,,,,
+zinb,twice the limit,fitted,too few zero days,high_days,volume group 3,10,0,10,0,8,0,0,,,,,,
+zinb,twice the limit,fitted,too few zero days,high_days,volume group 4,10,0,10,0,9,1,0,,,,,,
+zinb,twice the limit,fitted,too few zero days,high_days,volume group 5,10,0,10,0,10,0,0,,,,,,
+zinb,the limit,fitted,weekdays late,weekdays,FOODS_1,10,3,0,7,7,0,0,0.1018442447845691,,,,,
+zinb,the limit,fitted,weekdays late,weekdays,FOODS_2,10,6,0,4,8,0,0,0.120393294738661,,,,,
+zinb,the limit,fitted,weekdays late,weekdays,FOODS_3,10,6,0,4,7,0,0,0.12883911277358717,,,,,
+zinb,twice the limit,fitted,weekdays late,daily_sales,volume group 1,10,0,10,0,0,0,0,,,,,,
+zinb,twice the limit,fitted,weekdays late,daily_sales,volume group 2,10,0,10,0,1,0,0,,,,,,
+zinb,twice the limit,fitted,weekdays late,daily_sales,volume group 3,10,0,10,0,0,0,0,,,,,,
+zinb,twice the limit,fitted,weekdays late,daily_sales,volume group 4,10,0,10,0,0,0,0,,,,,,
+zinb,twice the limit,fitted,weekdays late,daily_sales,volume group 5,10,0,10,0,1,0,0,,,,,,
+zinb,twice the limit,fitted,weekdays late,zero_days,volume group 1,10,0,10,0,0,0,0,,,,,,
+zinb,twice the limit,fitted,weekdays late,zero_days,volume group 2,10,0,10,0,0,1,0,,,,,,
+zinb,twice the limit,fitted,weekdays late,zero_days,volume group 3,10,0,10,0,2,0,0,,,,,,
+zinb,twice the limit,fitted,weekdays late,zero_days,volume group 4,10,0,10,0,4,0,0,,,,,,
+zinb,twice the limit,fitted,weekdays late,zero_days,volume group 5,10,0,10,0,10,0,0,,,,,,
+zinb,twice the limit,fitted,weekdays late,prices,drawn from the data,10,0,10,0,0,,0,,,,,,
+zinb,twice the limit,fitted,weekdays late,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+zinb,twice the limit,fitted,weekdays late,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+zinb,twice the limit,fitted,weekdays late,high_days,volume group 1,10,0,10,0,3,1,0,,,,,,
+zinb,twice the limit,fitted,weekdays late,high_days,volume group 2,10,0,10,0,3,0,0,,,,,,
+zinb,twice the limit,fitted,weekdays late,high_days,volume group 3,10,0,10,0,1,0,0,,,,,,
+zinb,twice the limit,fitted,weekdays late,high_days,volume group 4,10,0,10,0,0,1,0,,,,,,
+zinb,twice the limit,fitted,weekdays late,high_days,volume group 5,10,0,10,0,1,0,0,,,,,,
+zinb,the limit,fitted,response too strong,prices,drawn from the data,10,6,0,4,10,,0,0.007475771938897034,,,,,
+zinb,the limit,fitted,response too strong,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+zinb,the limit,fitted,response too strong,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+zinb,twice the limit,fitted,response too strong,daily_sales,volume group 1,10,0,10,0,10,0,0,,,,,,
+zinb,twice the limit,fitted,response too strong,daily_sales,volume group 2,10,0,10,0,10,1,0,,,,,,
+zinb,twice the limit,fitted,response too strong,daily_sales,volume group 3,10,0,10,0,9,0,0,,,,,,
+zinb,twice the limit,fitted,response too strong,daily_sales,volume group 4,10,0,10,0,8,0,0,,,,,,
+zinb,twice the limit,fitted,response too strong,daily_sales,volume group 5,10,0,10,0,7,1,0,,,,,,
+zinb,twice the limit,fitted,response too strong,zero_days,volume group 1,10,0,10,0,0,0,0,,,,,,
+zinb,twice the limit,fitted,response too strong,zero_days,volume group 2,10,0,10,0,1,1,0,,,,,,
+zinb,twice the limit,fitted,response too strong,zero_days,volume group 3,10,0,10,0,3,0,0,,,,,,
+zinb,twice the limit,fitted,response too strong,zero_days,volume group 4,10,0,10,0,9,0,0,,,,,,
+zinb,twice the limit,fitted,response too strong,zero_days,volume group 5,10,0,10,0,10,0,0,,,,,,
+zinb,twice the limit,fitted,response too strong,weekdays,FOODS_1,10,0,2,8,1,0,0,,,,,,
+zinb,twice the limit,fitted,response too strong,weekdays,FOODS_2,10,0,3,7,0,0,0,,,,,,
+zinb,twice the limit,fitted,response too strong,weekdays,FOODS_3,10,0,1,9,1,0,0,,,,,,
+zinb,twice the limit,fitted,response too strong,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+zinb,twice the limit,fitted,response too strong,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+zinb,twice the limit,fitted,response too strong,high_days,volume group 1,10,0,10,0,2,1,0,,,,,,
+zinb,twice the limit,fitted,response too strong,high_days,volume group 2,10,0,10,0,2,0,0,,,,,,
+zinb,twice the limit,fitted,response too strong,high_days,volume group 3,10,0,10,0,2,0,0,,,,,,
+zinb,twice the limit,fitted,response too strong,high_days,volume group 4,10,0,10,0,4,1,0,,,,,,
+zinb,twice the limit,fitted,response too strong,high_days,volume group 5,10,0,10,0,4,0,0,,,,,,
+zinb,the limit,fitted,response too weak,prices,drawn from the data,10,4,0,6,10,,0,-0.007475771938897034,,,,,
+zinb,the limit,fitted,response too weak,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+zinb,the limit,fitted,response too weak,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+zinb,twice the limit,fitted,response too weak,daily_sales,volume group 1,10,0,10,0,5,0,0,,,,,,
+zinb,twice the limit,fitted,response too weak,daily_sales,volume group 2,10,0,10,0,4,0,0,,,,,,
+zinb,twice the limit,fitted,response too weak,daily_sales,volume group 3,10,0,10,0,2,0,0,,,,,,
+zinb,twice the limit,fitted,response too weak,daily_sales,volume group 4,10,0,10,0,3,0,0,,,,,,
+zinb,twice the limit,fitted,response too weak,daily_sales,volume group 5,10,0,10,0,3,0,0,,,,,,
+zinb,twice the limit,fitted,response too weak,zero_days,volume group 1,10,0,10,0,0,0,0,,,,,,
+zinb,twice the limit,fitted,response too weak,zero_days,volume group 2,10,0,10,0,0,1,0,,,,,,
+zinb,twice the limit,fitted,response too weak,zero_days,volume group 3,10,0,10,0,0,0,0,,,,,,
+zinb,twice the limit,fitted,response too weak,zero_days,volume group 4,10,0,10,0,2,0,0,,,,,,
+zinb,twice the limit,fitted,response too weak,zero_days,volume group 5,10,0,10,0,7,0,0,,,,,,
+zinb,twice the limit,fitted,response too weak,weekdays,FOODS_1,10,0,3,7,0,1,0,,,,,,
+zinb,twice the limit,fitted,response too weak,weekdays,FOODS_2,10,0,4,6,0,0,0,,,,,,
+zinb,twice the limit,fitted,response too weak,weekdays,FOODS_3,10,0,2,8,0,0,0,,,,,,
+zinb,twice the limit,fitted,response too weak,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+zinb,twice the limit,fitted,response too weak,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+zinb,twice the limit,fitted,response too weak,high_days,volume group 1,10,0,10,0,7,1,0,,,,,,
+zinb,twice the limit,fitted,response too weak,high_days,volume group 2,10,0,10,0,7,0,0,,,,,,
+zinb,twice the limit,fitted,response too weak,high_days,volume group 3,10,0,10,0,5,0,0,,,,,,
+zinb,twice the limit,fitted,response too weak,high_days,volume group 4,10,0,10,0,4,0,0,,,,,,
+zinb,twice the limit,fitted,response too weak,high_days,volume group 5,10,0,10,0,2,0,0,,,,,,
+zinb,the limit,fitted,tail too light,high_days,volume group 1,10,5,0,5,10,1,0,0.04682265175120437,,,,,
+zinb,the limit,fitted,tail too light,high_days,volume group 2,10,5,0,5,10,0,0,0.04901279704188971,,,,,
+zinb,the limit,fitted,tail too light,high_days,volume group 3,10,3,0,7,10,0,0,0.003882362348676788,,,,,
+zinb,the limit,fitted,tail too light,high_days,volume group 4,10,5,0,5,10,1,0,0.0006467091767980301,,,,,
+zinb,the limit,fitted,tail too light,high_days,volume group 5,10,2,1,7,10,0,0,-0.04208148401235578,,,,,
+zinb,twice the limit,fitted,tail too light,daily_sales,volume group 1,10,9,0,1,10,0,0,,,,,,
+zinb,twice the limit,fitted,tail too light,daily_sales,volume group 2,10,5,2,3,10,0,0,,,,,,
+zinb,twice the limit,fitted,tail too light,daily_sales,volume group 3,10,1,5,4,10,0,0,,,,,,
+zinb,twice the limit,fitted,tail too light,daily_sales,volume group 4,10,1,3,6,10,1,0,,,,,,
+zinb,twice the limit,fitted,tail too light,daily_sales,volume group 5,10,4,2,4,9,0,0,,,,,,
+zinb,twice the limit,fitted,tail too light,zero_days,volume group 1,10,0,10,0,10,0,0,,,,,,
+zinb,twice the limit,fitted,tail too light,zero_days,volume group 2,10,4,3,3,10,1,0,,,,,,
+zinb,twice the limit,fitted,tail too light,zero_days,volume group 3,10,10,0,0,10,0,0,,,,,,
+zinb,twice the limit,fitted,tail too light,zero_days,volume group 4,10,10,0,0,10,0,0,,,,,,
+zinb,twice the limit,fitted,tail too light,zero_days,volume group 5,10,8,2,0,10,0,0,,,,,,
+zinb,twice the limit,fitted,tail too light,weekdays,FOODS_1,10,0,3,7,0,0,0,,,,,,
+zinb,twice the limit,fitted,tail too light,weekdays,FOODS_2,10,0,4,6,0,0,0,,,,,,
+zinb,twice the limit,fitted,tail too light,weekdays,FOODS_3,10,0,2,8,0,0,0,,,,,,
+zinb,twice the limit,fitted,tail too light,prices,drawn from the data,10,0,10,0,0,,0,,,,,,
+zinb,twice the limit,fitted,tail too light,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+zinb,twice the limit,fitted,tail too light,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+zinb,right,true,,daily_sales,volume group 1,10,0,10,0,0,0,0,,,,,,
+zinb,right,true,,daily_sales,volume group 2,10,0,10,0,0,0,0,,,,,,
+zinb,right,true,,daily_sales,volume group 3,10,0,10,0,0,0,0,,,,,,
+zinb,right,true,,daily_sales,volume group 4,10,0,10,0,1,0,0,,,,,,
+zinb,right,true,,daily_sales,volume group 5,10,0,10,0,1,0,0,,,,,,
+zinb,right,true,,zero_days,volume group 1,10,0,10,0,0,0,0,,,,,,
+zinb,right,true,,zero_days,volume group 2,10,0,10,0,1,1,0,,,,,,
+zinb,right,true,,zero_days,volume group 3,10,0,10,0,0,0,0,,,,,,
+zinb,right,true,,zero_days,volume group 4,10,0,10,0,0,0,0,,,,,,
+zinb,right,true,,zero_days,volume group 5,10,0,10,0,0,0,0,,,,,,
+zinb,right,true,,weekdays,FOODS_1,10,0,3,7,0,0,0,,,,,,
+zinb,right,true,,weekdays,FOODS_2,10,0,5,5,0,0,0,,,,,,
+zinb,right,true,,weekdays,FOODS_3,10,0,3,7,0,0,0,,,,,,
+zinb,right,true,,prices,drawn from the data,10,0,10,0,0,,0,,,,,,
+zinb,right,true,,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+zinb,right,true,,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+zinb,right,true,,high_days,volume group 1,10,0,10,0,0,1,0,,,,,,
+zinb,right,true,,high_days,volume group 2,10,0,10,0,0,0,0,,,,,,
+zinb,right,true,,high_days,volume group 3,10,0,10,0,0,0,0,,,,,,
+zinb,right,true,,high_days,volume group 4,10,0,10,0,1,0,0,,,,,,
+zinb,right,true,,high_days,volume group 5,10,0,10,0,1,0,0,,,,,,
+zinb,the limit,true,response too strong,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+zinb,the limit,true,response too strong,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+zinb,the limit,true,response too weak,prices,set at the low edge,0,0,0,0,0,,10,,,,,,
+zinb,the limit,true,response too weak,prices,set at the high edge,0,0,0,0,0,,10,,,,,,
+edges,the limit,fitted,k too small,daily_sales,volume group 1,10,4,0,6,10,0,0,0.045791585450108974,,,,,
+edges,the limit,fitted,k too small,daily_sales,volume group 2,10,4,0,6,10,1,0,0.051527635705057584,,,,,
+edges,the limit,fitted,k too small,daily_sales,volume group 3,10,3,0,7,10,0,0,0.02441240069789241,,,,,
+edges,the limit,fitted,k too small,daily_sales,volume group 4,10,2,0,8,10,1,0,0.0760663324596278,,,,,
+edges,the limit,fitted,k too small,daily_sales,volume group 5,10,1,2,7,10,0,0,0.07165807149932313,,,,,
+edges,twice the limit,fitted,k too small,zero_days,volume group 1,10,10,0,0,10,0,0,,,,,,
+edges,twice the limit,fitted,k too small,zero_days,volume group 2,10,10,0,0,10,0,0,,,,,,
+edges,twice the limit,fitted,k too small,zero_days,volume group 3,10,10,0,0,10,1,0,,,,,,
+edges,twice the limit,fitted,k too small,zero_days,volume group 4,10,10,0,0,10,0,0,,,,,,
+edges,twice the limit,fitted,k too small,zero_days,volume group 5,10,10,0,0,10,0,0,,,,,,
+edges,twice the limit,fitted,k too small,weekdays,FOODS_1,10,0,8,2,0,0,0,,,,,,
+edges,twice the limit,fitted,k too small,weekdays,FOODS_2,10,0,8,2,1,0,0,,,,,,
+edges,twice the limit,fitted,k too small,weekdays,FOODS_3,10,0,6,4,0,0,0,,,,,,
+edges,twice the limit,fitted,k too small,high_days,volume group 1,10,10,0,0,10,0,0,,,,,,
+edges,twice the limit,fitted,k too small,high_days,volume group 2,10,10,0,0,10,0,0,,,,,,
+edges,twice the limit,fitted,k too small,high_days,volume group 3,10,10,0,0,10,0,0,,,,,,
+edges,twice the limit,fitted,k too small,high_days,volume group 4,10,10,0,0,10,0,0,,,,,,
+edges,twice the limit,fitted,k too small,high_days,volume group 5,10,10,0,0,10,1,0,,,,,,
+edges,twice the limit,fitted,k too small,prices,drawn from the data,10,0,10,0,1,,0,,,,,,
+edges,twice the limit,fitted,k too small,prices,set at the low edge,10,0,7,3,1,,0,,,,,,
+edges,twice the limit,fitted,k too small,prices,set at the high edge,10,0,10,0,3,,0,,,,,,
+edges,the limit,fitted,too many zero days,zero_days,volume group 1,10,7,0,3,10,0,0,0.004931108498267523,,,,,
+edges,the limit,fitted,too many zero days,zero_days,volume group 2,10,4,0,6,10,0,0,-0.018808125196819667,,,,,
+edges,the limit,fitted,too many zero days,zero_days,volume group 3,10,4,1,5,10,0,0,-0.0186357010111457,,,,,
+edges,the limit,fitted,too many zero days,zero_days,volume group 4,10,2,4,4,10,0,0,-0.13193041468226752,,,,,
+edges,the limit,fitted,too many zero days,zero_days,volume group 5,10,0,10,0,10,0,0,-0.36684476255036236,,,,,
+edges,twice the limit,fitted,too many zero days,daily_sales,volume group 1,10,0,10,0,2,0,0,,,,,,
+edges,twice the limit,fitted,too many zero days,daily_sales,volume group 2,10,0,10,0,0,0,0,,,,,,
+edges,twice the limit,fitted,too many zero days,daily_sales,volume group 3,10,0,10,0,0,0,0,,,,,,
+edges,twice the limit,fitted,too many zero days,daily_sales,volume group 4,10,0,10,0,1,1,0,,,,,,
+edges,twice the limit,fitted,too many zero days,daily_sales,volume group 5,10,0,10,0,0,0,0,,,,,,
+edges,twice the limit,fitted,too many zero days,weekdays,FOODS_1,10,0,8,2,0,0,0,,,,,,
+edges,twice the limit,fitted,too many zero days,weekdays,FOODS_2,10,0,8,2,1,0,0,,,,,,
+edges,twice the limit,fitted,too many zero days,weekdays,FOODS_3,10,0,6,4,0,0,0,,,,,,
+edges,twice the limit,fitted,too many zero days,prices,drawn from the data,10,0,10,0,1,,0,,,,,,
+edges,twice the limit,fitted,too many zero days,prices,set at the low edge,10,0,7,3,1,,0,,,,,,
+edges,twice the limit,fitted,too many zero days,prices,set at the high edge,10,0,10,0,3,,0,,,,,,
+edges,twice the limit,fitted,too many zero days,high_days,volume group 1,10,0,10,0,4,0,0,,,,,,
+edges,twice the limit,fitted,too many zero days,high_days,volume group 2,10,0,10,0,8,0,0,,,,,,
+edges,twice the limit,fitted,too many zero days,high_days,volume group 3,10,0,10,0,10,0,0,,,,,,
+edges,twice the limit,fitted,too many zero days,high_days,volume group 4,10,0,10,0,8,0,0,,,,,,
+edges,twice the limit,fitted,too many zero days,high_days,volume group 5,10,0,10,0,8,0,0,,,,,,
+edges,the limit,fitted,too few zero days,zero_days,volume group 1,10,3,1,6,10,0,0,-0.005230090354331593,,,,,
+edges,the limit,fitted,too few zero days,zero_days,volume group 2,10,4,0,6,10,0,0,0.018243469489889072,,,,,
+edges,the limit,fitted,too few zero days,zero_days,volume group 3,10,6,1,3,10,0,0,0.012865586680421981,,,,,
+edges,the limit,fitted,too few zero days,zero_days,volume group 4,10,7,0,3,10,0,0,0.10644957033510705,,,,,
+edges,the limit,fitted,too few zero days,zero_days,volume group 5,10,10,0,0,10,0,0,0.26313776005075673,,,,,
+edges,twice the limit,fitted,too few zero days,daily_sales,volume group 1,10,0,10,0,5,0,0,,,,,,
+edges,twice the limit,fitted,too few zero days,daily_sales,volume group 2,10,0,10,0,7,0,0,,,,,,
+edges,twice the limit,fitted,too few zero days,daily_sales,volume group 3,10,0,10,0,7,0,0,,,,,,
+edges,twice the limit,fitted,too few zero days,daily_sales,volume group 4,10,0,10,0,6,1,0,,,,,,
+edges,twice the limit,fitted,too few zero days,daily_sales,volume group 5,10,0,10,0,6,0,0,,,,,,
+edges,twice the limit,fitted,too few zero days,weekdays,FOODS_1,10,0,4,6,1,0,0,,,,,,
+edges,twice the limit,fitted,too few zero days,weekdays,FOODS_2,10,0,7,3,1,0,0,,,,,,
+edges,twice the limit,fitted,too few zero days,weekdays,FOODS_3,10,0,0,10,1,0,0,,,,,,
+edges,twice the limit,fitted,too few zero days,prices,drawn from the data,10,0,10,0,3,,0,,,,,,
+edges,twice the limit,fitted,too few zero days,prices,set at the low edge,10,0,9,1,0,,0,,,,,,
+edges,twice the limit,fitted,too few zero days,prices,set at the high edge,10,0,10,0,6,,0,,,,,,
+edges,twice the limit,fitted,too few zero days,high_days,volume group 1,10,0,10,0,2,0,0,,,,,,
+edges,twice the limit,fitted,too few zero days,high_days,volume group 2,10,0,10,0,4,0,0,,,,,,
+edges,twice the limit,fitted,too few zero days,high_days,volume group 3,10,0,10,0,7,1,0,,,,,,
+edges,twice the limit,fitted,too few zero days,high_days,volume group 4,10,0,10,0,8,0,0,,,,,,
+edges,twice the limit,fitted,too few zero days,high_days,volume group 5,10,0,10,0,9,0,0,,,,,,
+edges,the limit,fitted,weekdays late,weekdays,FOODS_1,10,4,0,6,9,0,0,0.11273046016239241,,,,,
+edges,the limit,fitted,weekdays late,weekdays,FOODS_2,10,9,0,1,10,0,0,0.10535841133414436,,,,,
+edges,the limit,fitted,weekdays late,weekdays,FOODS_3,10,5,0,5,10,0,0,0.10093082736481462,,,,,
+edges,twice the limit,fitted,weekdays late,daily_sales,volume group 1,10,0,10,0,1,0,0,,,,,,
+edges,twice the limit,fitted,weekdays late,daily_sales,volume group 2,10,0,10,0,1,0,0,,,,,,
+edges,twice the limit,fitted,weekdays late,daily_sales,volume group 3,10,0,10,0,0,0,0,,,,,,
+edges,twice the limit,fitted,weekdays late,daily_sales,volume group 4,10,0,10,0,1,1,0,,,,,,
+edges,twice the limit,fitted,weekdays late,daily_sales,volume group 5,10,0,10,0,0,0,0,,,,,,
+edges,twice the limit,fitted,weekdays late,zero_days,volume group 1,10,0,10,0,1,0,0,,,,,,
+edges,twice the limit,fitted,weekdays late,zero_days,volume group 2,10,0,10,0,1,0,0,,,,,,
+edges,twice the limit,fitted,weekdays late,zero_days,volume group 3,10,0,10,0,1,0,0,,,,,,
+edges,twice the limit,fitted,weekdays late,zero_days,volume group 4,10,0,10,0,3,0,0,,,,,,
+edges,twice the limit,fitted,weekdays late,zero_days,volume group 5,10,0,10,0,10,0,0,,,,,,
+edges,twice the limit,fitted,weekdays late,prices,drawn from the data,10,0,10,0,1,,0,,,,,,
+edges,twice the limit,fitted,weekdays late,prices,set at the low edge,10,0,7,3,1,,0,,,,,,
+edges,twice the limit,fitted,weekdays late,prices,set at the high edge,10,0,10,0,3,,0,,,,,,
+edges,twice the limit,fitted,weekdays late,high_days,volume group 1,10,0,10,0,2,0,0,,,,,,
+edges,twice the limit,fitted,weekdays late,high_days,volume group 2,10,0,10,0,1,0,0,,,,,,
+edges,twice the limit,fitted,weekdays late,high_days,volume group 3,10,0,10,0,1,1,0,,,,,,
+edges,twice the limit,fitted,weekdays late,high_days,volume group 4,10,0,10,0,0,0,0,,,,,,
+edges,twice the limit,fitted,weekdays late,high_days,volume group 5,10,0,10,0,1,0,0,,,,,,
+edges,the limit,fitted,response too strong,prices,drawn from the data,10,1,1,8,10,,0,-0.012301338434511637,,,,,
+edges,the limit,fitted,response too strong,prices,set at the low edge,10,4,0,6,9,,0,0.2734400129026956,,,,,
+edges,the limit,fitted,response too strong,prices,set at the high edge,10,6,1,3,10,,0,-0.25211483636660104,,,,,
+edges,twice the limit,fitted,response too strong,daily_sales,volume group 1,10,0,10,0,9,0,0,,,,,,
+edges,twice the limit,fitted,response too strong,daily_sales,volume group 2,10,0,10,0,10,0,0,,,,,,
+edges,twice the limit,fitted,response too strong,daily_sales,volume group 3,10,0,10,0,9,0,0,,,,,,
+edges,twice the limit,fitted,response too strong,daily_sales,volume group 4,10,0,10,0,10,1,0,,,,,,
+edges,twice the limit,fitted,response too strong,daily_sales,volume group 5,10,0,10,0,9,0,0,,,,,,
+edges,twice the limit,fitted,response too strong,zero_days,volume group 1,10,0,10,0,1,0,0,,,,,,
+edges,twice the limit,fitted,response too strong,zero_days,volume group 2,10,0,10,0,2,0,0,,,,,,
+edges,twice the limit,fitted,response too strong,zero_days,volume group 3,10,0,10,0,2,0,0,,,,,,
+edges,twice the limit,fitted,response too strong,zero_days,volume group 4,10,0,10,0,7,0,0,,,,,,
+edges,twice the limit,fitted,response too strong,zero_days,volume group 5,10,0,10,0,10,0,0,,,,,,
+edges,twice the limit,fitted,response too strong,weekdays,FOODS_1,10,0,7,3,0,0,0,,,,,,
+edges,twice the limit,fitted,response too strong,weekdays,FOODS_2,10,0,8,2,0,0,0,,,,,,
+edges,twice the limit,fitted,response too strong,weekdays,FOODS_3,10,0,6,4,0,0,0,,,,,,
+edges,twice the limit,fitted,response too strong,high_days,volume group 1,10,0,10,0,5,0,0,,,,,,
+edges,twice the limit,fitted,response too strong,high_days,volume group 2,10,0,10,0,4,0,0,,,,,,
+edges,twice the limit,fitted,response too strong,high_days,volume group 3,10,0,10,0,2,0,0,,,,,,
+edges,twice the limit,fitted,response too strong,high_days,volume group 4,10,0,10,0,3,0,0,,,,,,
+edges,twice the limit,fitted,response too strong,high_days,volume group 5,10,0,10,0,6,0,0,,,,,,
+edges,the limit,fitted,response too weak,prices,drawn from the data,10,9,0,1,10,,0,0.012301338434511637,,,,,
+edges,the limit,fitted,response too weak,prices,set at the low edge,10,5,0,5,9,,0,-0.2734400129026956,,,,,
+edges,the limit,fitted,response too weak,prices,set at the high edge,10,4,0,6,10,,0,0.25211483636660104,,,,,
+edges,twice the limit,fitted,response too weak,daily_sales,volume group 1,10,0,10,0,4,0,0,,,,,,
+edges,twice the limit,fitted,response too weak,daily_sales,volume group 2,10,0,10,0,6,0,0,,,,,,
+edges,twice the limit,fitted,response too weak,daily_sales,volume group 3,10,0,10,0,6,0,0,,,,,,
+edges,twice the limit,fitted,response too weak,daily_sales,volume group 4,10,0,10,0,4,1,0,,,,,,
+edges,twice the limit,fitted,response too weak,daily_sales,volume group 5,10,0,10,0,2,0,0,,,,,,
+edges,twice the limit,fitted,response too weak,zero_days,volume group 1,10,0,10,0,2,0,0,,,,,,
+edges,twice the limit,fitted,response too weak,zero_days,volume group 2,10,0,10,0,3,0,0,,,,,,
+edges,twice the limit,fitted,response too weak,zero_days,volume group 3,10,0,10,0,3,0,0,,,,,,
+edges,twice the limit,fitted,response too weak,zero_days,volume group 4,10,0,10,0,1,0,0,,,,,,
+edges,twice the limit,fitted,response too weak,zero_days,volume group 5,10,0,10,0,7,0,0,,,,,,
+edges,twice the limit,fitted,response too weak,weekdays,FOODS_1,10,0,8,2,0,0,0,,,,,,
+edges,twice the limit,fitted,response too weak,weekdays,FOODS_2,10,0,7,3,1,0,0,,,,,,
+edges,twice the limit,fitted,response too weak,weekdays,FOODS_3,10,0,6,4,0,0,0,,,,,,
+edges,twice the limit,fitted,response too weak,high_days,volume group 1,10,0,10,0,8,0,0,,,,,,
+edges,twice the limit,fitted,response too weak,high_days,volume group 2,10,0,10,0,7,0,0,,,,,,
+edges,twice the limit,fitted,response too weak,high_days,volume group 3,10,0,10,0,8,0,0,,,,,,
+edges,twice the limit,fitted,response too weak,high_days,volume group 4,10,0,10,0,5,0,0,,,,,,
+edges,twice the limit,fitted,response too weak,high_days,volume group 5,10,0,10,0,0,0,0,,,,,,
+edges,the limit,fitted,tail too light,high_days,volume group 1,10,5,0,5,10,0,0,0.045911199411103956,,,,,
+edges,the limit,fitted,tail too light,high_days,volume group 2,10,7,1,2,10,0,0,0.04243054166912469,,,,,
+edges,the limit,fitted,tail too light,high_days,volume group 3,10,8,0,2,10,0,0,0.03557665779032734,,,,,
+edges,the limit,fitted,tail too light,high_days,volume group 4,10,4,0,6,10,0,0,0.03534683607980982,,,,,
+edges,the limit,fitted,tail too light,high_days,volume group 5,10,0,2,8,10,0,0,-0.034285743297348376,,,,,
+edges,twice the limit,fitted,tail too light,daily_sales,volume group 1,10,3,4,3,10,0,0,,,,,,
+edges,twice the limit,fitted,tail too light,daily_sales,volume group 2,10,0,8,2,10,0,0,,,,,,
+edges,twice the limit,fitted,tail too light,daily_sales,volume group 3,10,0,7,3,10,0,0,,,,,,
+edges,twice the limit,fitted,tail too light,daily_sales,volume group 4,10,2,3,5,10,0,0,,,,,,
+edges,twice the limit,fitted,tail too light,daily_sales,volume group 5,10,0,7,3,3,0,0,,,,,,
+edges,twice the limit,fitted,tail too light,zero_days,volume group 1,10,10,0,0,10,0,0,,,,,,
+edges,twice the limit,fitted,tail too light,zero_days,volume group 2,10,10,0,0,10,0,0,,,,,,
+edges,twice the limit,fitted,tail too light,zero_days,volume group 3,10,10,0,0,10,0,0,,,,,,
+edges,twice the limit,fitted,tail too light,zero_days,volume group 4,10,10,0,0,10,0,0,,,,,,
+edges,twice the limit,fitted,tail too light,zero_days,volume group 5,10,3,7,0,10,0,0,,,,,,
+edges,twice the limit,fitted,tail too light,weekdays,FOODS_1,10,0,8,2,0,0,0,,,,,,
+edges,twice the limit,fitted,tail too light,weekdays,FOODS_2,10,0,8,2,1,0,0,,,,,,
+edges,twice the limit,fitted,tail too light,weekdays,FOODS_3,10,0,6,4,0,0,0,,,,,,
+edges,twice the limit,fitted,tail too light,prices,drawn from the data,10,0,10,0,1,,0,,,,,,
+edges,twice the limit,fitted,tail too light,prices,set at the low edge,10,0,7,3,1,,0,,,,,,
+edges,twice the limit,fitted,tail too light,prices,set at the high edge,10,0,10,0,3,,0,,,,,,
+edges,right,true,,daily_sales,volume group 1,10,0,10,0,0,0,0,,,,,,
+edges,right,true,,daily_sales,volume group 2,10,0,10,0,1,0,0,,,,,,
+edges,right,true,,daily_sales,volume group 3,10,0,10,0,0,0,0,,,,,,
+edges,right,true,,daily_sales,volume group 4,10,0,10,0,0,1,0,,,,,,
+edges,right,true,,daily_sales,volume group 5,10,0,10,0,0,0,0,,,,,,
+edges,right,true,,zero_days,volume group 1,10,0,10,0,0,0,0,,,,,,
+edges,right,true,,zero_days,volume group 2,10,0,10,0,1,0,0,,,,,,
+edges,right,true,,zero_days,volume group 3,10,0,10,0,1,0,0,,,,,,
+edges,right,true,,zero_days,volume group 4,10,0,10,0,0,0,0,,,,,,
+edges,right,true,,zero_days,volume group 5,10,0,10,0,0,0,0,,,,,,
+edges,right,true,,weekdays,FOODS_1,10,0,8,2,0,0,0,,,,,,
+edges,right,true,,weekdays,FOODS_2,10,0,8,2,0,0,0,,,,,,
+edges,right,true,,weekdays,FOODS_3,10,0,7,3,1,0,0,,,,,,
+edges,right,true,,prices,drawn from the data,10,0,10,0,1,,0,,,,,,
+edges,right,true,,prices,set at the low edge,10,0,7,3,1,,0,,,,,,
+edges,right,true,,prices,set at the high edge,10,0,10,0,3,,0,,,,,,
+edges,right,true,,high_days,volume group 1,10,0,10,0,0,0,0,,,,,,
+edges,right,true,,high_days,volume group 2,10,0,10,0,1,0,0,,,,,,
+edges,right,true,,high_days,volume group 3,10,0,10,0,0,1,0,,,,,,
+edges,right,true,,high_days,volume group 4,10,0,10,0,0,0,0,,,,,,
+edges,right,true,,high_days,volume group 5,10,0,10,0,0,0,0,,,,,,
