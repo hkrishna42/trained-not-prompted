@@ -2060,7 +2060,8 @@ def test_the_sentence_without_the_class_has_no_more_digits_than_that(shop, monke
     assert row(res.closed["without_class"], comparison="C2.2")["estimate"] == about(0.05004)
     assert "Without them, C2.2's difference is 0.050 (95% interval -0.033 to 0.134) instead of 0.133." in said(res, "S14 C2.2")[0]
     monkeypatch.setattr(P, "TEN", 2)
-    assert "C2.2's difference is 0.05004 (95% interval" in said(added(shop), "S14 C2.2")[0]
+    alone, = said(added(shop), "S14 C2.2")
+    assert "C2.2's difference is 0.05004 (95% interval" in alone, "and no word on zero follows, since nothing is cut"
 
 
 def test_no_two_open_figures_of_a_small_group_differ_by_a_pair(shop):
