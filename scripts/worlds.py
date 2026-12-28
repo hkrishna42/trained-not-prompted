@@ -46,6 +46,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
+import scipy
 
 import storegym.params
 import storegym.world
@@ -261,9 +262,13 @@ def check_inputs(params: dict, test_params: dict, operating: dict, calendar: m5.
     need(not differ, f"operating: {', '.join(differ)}: label, default and range must be those of params")
     need(operating["classification_band"] == band, "operating: classification_band must be that of params")
 
+    at, shares = constants(params), [(b - a) / 10 for a, b in pairwise((0, *rules.TENTHS, 10))]
+    typed = {"P01": str(m5.N_ITEMS), "P02": str(m5.WINDOW), "P08": str(m5.R_REF), "P21": f"{1 / rules.ONE_IN}, {1 - 1 / rules.ONE_IN}", "P37": dict(zip(assign.CLASSES, shares, strict=True))}
+    differ = [p for p, value in typed.items() if at[p] != value]
+    need(not differ, f"operating: {', '.join(differ)}: must be the value that the code behind the fit has typed in, since no other would be followed")
+
     # the days
-    at, last_day = constants(params), max((w["last_day"] for w in test_params["windows"]), default=0)
-    need(int(at["P02"]) == m5.WINDOW, "operating: P02 must be the length of protocol 3.3's windows")
+    last_day = max((w["last_day"] for w in test_params["windows"]), default=0)
     win, ahead = passed_on("test_params: windows", m5.windows, last_day), int(at["P05"]) + 3
     need(len(calendar.dates) >= last_day + ahead, f"calendar: must reach {ahead} days past the last test day, F and a run-up's three (env_spec 10)")
     for name, table, splits in (("params", fitted, {"train": win["train"], "dev": [win["dev"]]}), ("test_params", test_params, {"test": win["test"]})):
@@ -281,6 +286,9 @@ def check_inputs(params: dict, test_params: dict, operating: dict, calendar: m5.
     for x in skus:
         for key, value in rules.source_of(x["beta_tilde"], x["s"], rules.band_of(x["shelf_class"], band)).items():
             need(x[key] == value, f"params: skus: {key} must be what env_spec 5.2, step 2, gives for beta_tilde and s")
+    drawn, ends_of = sum(x["source"] not in EDGE for x in skus), fitted["envelope"]
+    need(ends_of["elasticity"]["drawn_skus"] == drawn and [ends_of[f][way] is None for f in ("elasticity", "level") for way in ("up", "down")] == [not drawn] * 2 + [False] * 2,
+         "params: envelope: must count the SKUs whose elasticity is drawn and have both its ends, or neither for elasticities if none is drawn (protocol 8.2)")
     for name, table, _ in both:
         need([d["dept"] for d in table["departments"]] == depts, f"{name}: departments: must be the SKUs', in ascending dept_id")
     for d in fitted["departments"]:
@@ -374,9 +382,10 @@ def base_worlds(params: dict, test_params: dict, calendar: m5.Calendar, roles: d
 
 
 # ---------------------------------------------------------------- protocol 3.5: the split test
-def as_fitted(table: dict, params: dict, calendar: m5.Calendar, store: str) -> dict[int, tuple[list, np.ndarray]]:
-    """{first day: (list prices, log mean by day and SKU)} of a store's windows in one fit's file. It is worked out apart from
-    base_worlds, whose worlds the split test holds against it: a mix-up of the two fits or of two windows shows here."""
+def as_fitted(table: dict, params: dict, calendar: m5.Calendar, store: str) -> dict[int, tuple[dict, np.ndarray]]:
+    """{first day: (what a world copies, env_spec 5.1's log mean by day and SKU)} for a store's windows in one fit's file. It is
+    worked out apart from base_worlds, whose worlds the split test holds against it: a mix-up of the two fits or of two windows
+    shows here."""
     fitted, at = params["fitted"], constants(params)
     skus, rows = fitted["skus"], {r["item"]: r for r in table["item_stores"] if r["store"] == store}
     days, effects = np.arange(-int(at["P03"]), int(at["P02"])), calendar_effects(table["departments"], calendar, fitted["stores"][store], model.Spec(**fitted["specification"]))
@@ -384,17 +393,18 @@ def as_fitted(table: dict, params: dict, calendar: m5.Calendar, store: str) -> d
     for k, window in enumerate(table["windows"]):
         here = [(x["dept"], rows[x["item"]]) for x in skus]
         log_mean = [r["level"][k] + r["trend"] * (days - fit.MIDDLE) / 365.25 + of_dept[dept][window["first_day"] - 1 + days] for dept, r in here]
-        out[window["first_day"]] = [r["list_price_cents"][k] / 100 for _, r in here], np.column_stack(log_mean)
+        copied = {"list_price": [r["list_price_cents"][k] / 100 for _, r in here], "dispersion": [r["k"] for _, r in here], "zero_share": [r["zero_share"] for _, r in here]}
+        out[window["first_day"]] = copied, np.column_stack(log_mean)
     return out
 
 
 POINTS = {
     1: "no store-window is both an open and a sealed world's: the open ones, of the families train and dev, are at train-and-dev stores, and the sealed ones, of the other "
-       "families, at test stores; the base worlds' keys all differ, and a moved world has its base's",
+       "families, at test stores, and at no store do they share a day; the base worlds' keys all differ, and a moved world has its base's",
     2: "by the worlds' own dates, train and dev days are disjoint and every window keeps protocol 3.3's gaps",
     3: "the reserve store is in no world and in no read",
-    4: "every world's list prices and demand levels are its store's and window's in the file of its role; that file's reads fit, P22, P19_P20 and test_fit keep to its stores "
-       "and to their days, and there is no other read",
+    4: "every world's list prices, dispersions, zero shares and demand levels are its store's and window's in the file of its role; that file's reads fit, P22, P19_P20 and "
+       "test_fit keep to its stores and to their days, and there is no other read",
     5: "the read sku_rule names no store and no day whose sales it may not see",
     6: "every draw, read back from the elasticities and demand levels that the worlds play with, lies strictly inside its limit, and draw_r is that of the elasticity"}
 
@@ -410,25 +420,27 @@ def split_test(worlds: dict, bases: list[Base], reads: list[dict], params: dict,
     given = {(top, store): as_fitted(table, params, calendar, store) for top, (table, stores) in role.items() for store in stores}
     day, level_draw = {str(d): n for n, d in enumerate(calendar.dates, 1)}, {b.world["world_id"]: b.draws["log_level_ratio"] for b in bases}
     keys, windows = {w["world_id"]: w["world_key"] for w in worlds.values() if w["base_world_id"] is None}, {"train": set(), "dev": set(), "test": set()}
+    played = {"open": set(), "sealed": set()}  # each day of each store
     for path, w in worlds.items():
         top, name, base, skus = path.partition("/")[0], w["world_id"], w["base_world_id"] or w["world_id"], w["skus"]
         store, first, _, _ = parts_of(name)
         split, begins = w["family"] if w["family"] in ("train", "dev") else "test", day.get(w["start_date"], 0)
         windows[split].add((begins, begins + w["T"] - 1))
-        prices, log_mean = given.get((top, store), {}).get(first, (None, math.nan))
+        played[top] |= {(store, d) for d in range(begins, begins + w["T"])}
+        copied, log_mean = given.get((top, store), {}).get(first, ({"list_price": None}, math.nan))
         level = np.array(skus["log_base"]) - log_mean  # by day and SKU, and not a number where that file has no such store-window
         r = np.array(skus["elasticity"]) / -b_hat
         holds = {
             1: store in role[top][1] and (split == "test") == (top == "sealed") and w["world_key"] == keys.get(base),
             2: begins == first,
             3: store != roles["reserve"],
-            4: skus["list_price"] == prices and np.abs(level - level_draw.get(base, math.nan)).max() <= TIE,
+            4: all(skus[key] == x for key, x in copied.items()) and np.abs(level - level_draw.get(base, math.nan)).max() <= TIE,
             6: np.abs(np.log(r)).max() < rules.LIMITS["elasticity"] - TIE and np.abs(r - skus["draw_r"]).max() <= TIE and np.abs(level).max() < rules.LIMITS["level"] - TIE}
         for n, yes in holds.items():
             if not yes:
                 wrong[n].add(name)
     shared, spans, n_train = Counter(keys.values()), [span for found in windows.values() for span in sorted(found)], len(win["train"])
-    wrong[1] |= {name for name, key in keys.items() if shared[key] > 1}
+    wrong[1] |= {name for name, key in keys.items() if shared[key] > 1} | {store for store, _ in played["open"] & played["sealed"]}
     if [len(found) for found in windows.values()] != [n_train, 1, 2] or [b[0] - a[1] - 1 for a, b in pairwise(spans)] != [0] * (n_train - 1) + [28, 28, 0]:
         wrong[2].add("the days between the windows")
 
@@ -467,6 +479,8 @@ def fixed_inputs(world: dict, moved_by: dict) -> list[dict]:
         ("shelf_life", [[0]] * N, POSITION, lives, "P35 to P37 on chain-wide sales (env_spec 15.3), and a shift leaves the book value (12)"),
         ("category", [list(range(D))] * N, POSITION, [[int(d == k) for k in range(D)] for d in skus["dept"]], "a position is the same item in every world (env_spec 10)"),
         ("price_range", [[0, 1]] * N, POSITION, skus["price_range"], "P19 and P20 are chain-wide (env_spec 6)"),
+        ("price_hist", [list(range(world["H"])) if a == b else [] for a, b in skus["price_range"]], POSITION, [GRID[a] if a == b else None for a, b in skus["price_range"]],
+         "with list price as the only allowed level every price is clipped to it, and the prehistory had it too (env_spec 6 and 8)"),
         ("on_hand", [list(range(x, world["age_bins"])) if x else [] for x in lives], POSITION, [0 if x else None for x in lives],
          "a perishable unit is written off on the last day of its shelf life (env_spec 3, step 8)"),
         ("spoiled_hist", [[] if x else list(range(world["H"])) for x in lives], POSITION, [None if x else 0 for x in lives], "a non-perishable never spoils (env_spec 3, step 8)"))
@@ -530,7 +544,8 @@ def build(params: dict, test_params: dict, operating: dict, calendar: m5.Calenda
         "on_hand": {v["name"]: [list(range(*x)) for x in zip(lives, shelf_life[v["name"]]["true"], strict=True)] for v in grid if v["factor"] == "f_S" and v["direction"] == "down"}}
     fixed = fixed_inputs(tests[0], moved_by)
     for b in bases:
-        need(fixed_inputs(b.world, moved_by) == fixed, f"world {b.world['world_id']}: an input that env_spec's rules fix takes another value (protocol 10.10)")
+        differ = [e["field"] for e, x in zip(fixed, fixed_inputs(b.world, moved_by), strict=True) if e != x]
+        need(not differ, f"world {b.world['world_id']}: {', '.join(differ)}: env_spec's rules fix this input at one value for every base world, and here it has another (protocol 10.10)")
     constant, here = constant_events([b.world for b in opened]), constant_events(tests)
     entries = lambda found: [{"field": "cal_events", "columns": list(found), "value": list(found.values())}] if found else []
 
@@ -555,7 +570,7 @@ def build(params: dict, test_params: dict, operating: dict, calendar: m5.Calenda
         "not_constant_here": entries({c: v for c, v in constant.items() if here.get(c) != v})}
     role = {**dict.fromkeys(roles["train_dev"], "train_dev"), **dict.fromkeys(roles["test"], "test"), roles["reserve"]: "reserve"}
     index = {
-        **origin, "numpy": np.__version__, "inputs": {}, "records": {},
+        **origin, "numpy": np.__version__, "scipy": scipy.__version__, "inputs": {}, "records": {},
         "stores": {store: {"state": fitted["stores"][store], "role": role[store], "hash": m5.prereg_hash("store", store)} for store in sorted(role)},
         "stores_per_state": dict(sorted(Counter(fitted["stores"].values()).items())), "windows": fitted["windows"] + test_params["windows"], "levels": grid, "reads": reads}
     arms = {**origin, "levels": grid, **{k: open_record[k] for k in ("fixed_inputs", "held", "constant_in_files", "event_names")}}
@@ -631,6 +646,14 @@ def uncommitted() -> list[str]:
     return [line[3:] for line in done.stdout.splitlines()]
 
 
+def unregistered(*kinds: str) -> list[str]:
+    """The HARNESS_ variables by which this process is in no registered run of one of these kinds. ./h run exec sets them all,
+    and HARNESS_MOCK to 0 in a run that counts."""
+    kind, run_id, run_dir, trial = (os.environ.get(f"HARNESS_{name}") or None for name in ("RUN_KIND", "RUN_ID", "RUN_DIR", "MOCK"))
+    found = {"RUN_KIND": kind in kinds, "RUN_ID": run_id, "RUN_DIR": run_dir and Path(run_dir).is_dir(), "MOCK": trial in (None, "0")}
+    return [f"HARNESS_{name}" for name, right in found.items() if not right]
+
+
 def may_write(origin, simulated: bool) -> None:
     """2.2's table: V11 for the study's worlds, V16 for simulated ones."""
     kind = os.environ.get("HARNESS_RUN_KIND") or None
@@ -638,7 +661,8 @@ def may_write(origin, simulated: bool) -> None:
     if simulated:
         need(kind in (None, "smoke"), f"simulated worlds are written outside of a registered run or in a smoke run, and this is a {kind} run (env_spec 14.7)")
         return
-    need(kind not in (None, "smoke"), "the study's worlds are written in a registered run only, and not in a smoke run (protocol 3.5)")
+    bad = unregistered("dev", "tune", "official", "analysis")
+    need(not bad, f"{', '.join(bad)}: the study's worlds are written in a registered run only, with its ID and its folder, and not in one for smoke or trial (protocol 3.5)")
     changed = uncommitted()
     need(not changed, f"the study's worlds come from committed code only (protocol 3.5), and git shows a change in {', '.join(changed)}")
 
