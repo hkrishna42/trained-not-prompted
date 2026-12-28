@@ -1,7 +1,7 @@
 # Brief for T2.6: the worlds of the study
 
-Written by the lead on 28 December 2026 (UTC), before the generator is on main. sim-engineer owns the task, run-operator makes the runs, and a second
-agent who tunes no arm repeats the writing. The acceptance is the task's own. Where it says less than the amended plan, the plan governs (D-0081):
+Written by the lead on 28 December 2026 (UTC), before the generator was on main, and brought up to date after the first fit on the recorded sales.
+sim-engineer owns the task, run-operator makes the runs, and a second agent who tunes no arm repeats the writing. The acceptance is the task's own. Where it says less than the amended plan, the plan governs (D-0081):
 protocol 3.5, 8.1, 8.2 and the rows T2.6 and T2.12 of 10.10, env_spec 13 and 14.7. How the program is used stands in Part 2 of
 `docs/review_responses/T2.6c-gaps.md`, above all 2.2, 2.13 and 2.14.
 
@@ -9,8 +9,9 @@ protocol 3.5, 8.1, 8.2 and the rows T2.6 and T2.12 of 10.10, env_spec 13 and 14.
 
 | Condition | Shown by |
 |---|---|
-| T2.4 is closed, and Hari has answered what it put to them. With one to four drawn SKUs nothing is written before that answer (D-0334, event 3244) | T2.4's report; Hari's event |
-| T2.5a's share check is closed, and so is every decision that follows from it (protocol 10.1) | its review |
+| T2.4 is closed. The fit draws 11 SKUs, so D-0334's case of one to four does not arise | T2.4's review; `drawn_skus` in R-20261228-151524-51529e |
+| Q-043, how the paper speaks about prices, does NOT hold up the writing: its recommended answer changes no world. But no policy, reference arms included, plays a world before it is answered, so T2.8, T2.9 and T3.3a wait for it (prof-advisor, event 4334). If Hari chose to change the rule, the band or the data, all worlds would be written again and the paper would print both writings (protocol 3.5) | Q-043 |
+| T2.5a's share check is closed, and so is every decision that follows from it (protocol 10.1). The first run says 0 of 30 in the nominal cell, so nothing follows | its review |
 | four lines stand in the top-level `.gitignore`: `results/**/blobs/`, `results/**/trajectories/`, `results/**/llm_calls.jsonl`, `results/**/by_sku.jsonl` (Q-039, event 3385) | Hari's commit |
 | Q-035 is settled, with `GIT_DIR` and `GIT_COMMON_DIR` in it. Without it no test world is written, and the generator writes all families in one run (events 2365, 2909) | Hari's answer and the harness change |
 | Q-039, point 3: whether list prices may go to a provider. Answer (c) needs a fifth input here, with its words, tests and a review first | Hari's answer |
@@ -20,20 +21,21 @@ protocol 3.5, 8.1, 8.2 and the rows T2.6 and T2.12 of 10.10, env_spec 13 and 14.
 
 ## 2. The writing, by run-operator from main
 
-`P` is `blobs/` in T2.4's run, `S` is `blobs/world-secret.txt` in the run that drew it. That is R-20261228-132404-852c52, and `HASH` stands in D-0431, unless a later
-decision records a second draw.
+`P` is `blobs/` in T2.4's run R-20261228-151524-51529e, `S` is `blobs/world-secret.txt` in the run that drew it. That is R-20261228-132404-852c52, and `HASH` stands in D-0431,
+unless a later decision records a second draw. `E` is a new folder that uv fills from `uv.lock` right before the run; nothing else ever starts in it. The run reads a file of
+`data/raw/m5`, so the integrity-auditor looks at the checkout and at `E` before it and after it, as for T2.4 (events 4285 and 4296).
 
 ```
-./h run exec --actor run-operator --arm worldgen --kind analysis --inputs <T2.4's run> --task T2.6 -- \
-    env -u UV_WORKING_DIR -u UV_PROJECT PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 uv run --locked --no-editable python -m scripts.worlds \
+./h run exec --actor run-operator --arm worldgen --kind analysis --inputs R-20261228-151524-51529e --task T2.6 -- \
+    env -u UV_WORKING_DIR -u UV_PROJECT PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= UV_PROJECT_ENVIRONMENT=E UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 uv run --locked --no-editable python -m scripts.worlds \
     --params P/parameters.json --test-params P/test_store_parameters.json --operating configs/params/operating_t25.json \
     --calendar data/raw/m5/calendar.csv --secret S --secret-sha256 HASH --out worlds
 ```
 
 - `worlds/` is new or empty (D-0333). A run that stops or is refused leaves its files. run-operator deletes the folder unopened, and a decision names the run
   before the next try. A refused world is never dropped or repaired by hand: the rule or the code is repaired by a decision, and all are written again.
-- At once after it the lead commits `worlds/index.json` and `worlds/.gitignore`, after the item check, and freezes: `worlds/open` as `open-worlds`,
-  `worlds/sealed` and the test stores' parameter file as `test-worlds`.
+- At once after it the lead freezes `worlds/open` as `open-worlds`, `worlds/sealed` and the test stores' parameter file as `test-worlds`, and commits `worlds/index.json` and
+  `worlds/.gitignore`, after the item check and the integrity-auditor's word that no value of a single item can be worked out from the index with all its digits (event 4337).
 - The lead records the extension decision of 8.2 from the index's `levels`.
 
 ## 3. The repeat, by the second agent
