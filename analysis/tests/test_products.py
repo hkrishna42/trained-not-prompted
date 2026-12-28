@@ -665,6 +665,14 @@ def test_the_pricing_share(found, on):
     assert said(found, "5.6") == [P.SAYS["5.6"]]
 
 
+def test_a_pair_on_which_the_planner_loses_money_has_no_share_of_its_profit(shop):
+    shop.add |= {("oracle", 1, 1): -240, ("naive", 1, 1): -300}
+    shop.play()
+    res = added(shop)
+    assert [r["D_over_J_oracle"] for r in res.closed["gap_over_profit"]] == [None, *[about(0.869565)] * 3, *[about(0.930233)] * 4]
+    assert row(res.tables["gap_over_profit"], pair=f"{W1}/0")["D_over_J_oracle"] == "" and row(res.closed["pricing_share"], group="whole store")["pairs"] == 8
+
+
 @pytest.mark.parametrize("arm, pairs, with_bound", [("oracle-list", 7, 8), ("hindsight", 8, 7)])
 def test_a_missing_reference_episode_takes_its_pair_out_of_one_figure(shop, arm, pairs, with_bound):
     shop.play(swap={(arm, W1): twice(arm, 1)}, excused={1: f"{arm}/{W1}/1/-:machine-lost"})
@@ -857,7 +865,7 @@ def static(change):
 
 
 @pytest.mark.parametrize("change, says", [
-    (lambda skus: skus[2].update(static_profit=None), f"naive/{W1}/2/-.*static_profit"),
+    (lambda skus: skus[2].update(static_profit=None), f"naive/{W1}/2/-.*has no static_profit"),
     (lambda skus: skus[2]["static_profit"].__setitem__(0, [None, None, 98.0, 99.0, 104.5, 100.0, 99.0, None]), f"naive/{W1}/2/-.*differs.*seed"),
     (lambda skus: [line["static_profit"].__setitem__(0, [None, None, 98.0, 99.0, 104.0, None, 99.0, None]) for line in skus], f"naive/{W1}/0/-.*list price")])
 def test_a_static_profit_that_is_refused(shop, change, says):
