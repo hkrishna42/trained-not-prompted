@@ -70,6 +70,8 @@ and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after
 - Nobody works out a world key, a hash or a draw for a real store.
 - If 21 items or fewer are chosen (50 are expected; fewer is a deviation), calibration-analyst looks before the commit whether
   `sources_counted_again` tells what a group of one to four items does (event 3606).
+- If fewer than 33 are chosen, a shelf-life class has fewer than ten items. Then no `episodes.jsonl` of a drawn world goes into git until D-0442,
+  point (4), is met. The lead reads the number in the open record before any arm plays a drawn world.
 
 ## 4. What the report says (`docs/calibration_report.md`, every figure from a run)
 

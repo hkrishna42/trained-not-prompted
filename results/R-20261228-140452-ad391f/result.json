@@ -1,0 +1,1418 @@
+{
+ "metrics": {
+  "worlds": 42
+ },
+ "data_origin": "simulated",
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "e34f6164fee4523e5ab3db45a8ef9c9c29642f728b39403330080cae62a267f5",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+   "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+   "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "981bdf049e02104ef863df0a22c4ba359d70a1ff",
+  "uncommitted_changes": false
+ },
+ "fit": "/Users/hari/code/retail-sim/results/R-20261228-140235-9368af",
+ "classification_band": {
+  "parameter": "P30",
+  "basis": "G1 default",
+  "decision": "D-0107",
+  "ledger_seq": 569,
+  "perishable": [
+   0.25,
+   0.45
+  ],
+  "non_perishable": [
+   0.15,
+   0.35
+  ]
+ },
+ "criterion": {
+  "rule": "env_spec 5.3 item 5: the highest mean log predictive probability per holdout observation; within 0.001 nats of it the fewest parameters, then the higher score",
+  "decisions": [
+   {
+    "decision": "D-0093",
+    "ledger_seq": 485
+   },
+   {
+    "decision": "D-0099",
+    "ledger_seq": 522
+   },
+   {
+    "decision": "D-0304",
+    "ledger_seq": 2825
+   }
+  ]
+ },
+ "selected": {
+  "spec": {
+   "zero_inflated": true,
+   "harmonics": 2,
+   "events": "event_name",
+   "leads": 0
+  },
+  "score": -2.00952678183953,
+  "parameters": 1322
+ },
+ "source_counts": {
+  "candidates": [
+   {
+    "items": 50,
+    "data": 33,
+    "weak": 0,
+    "edge_inelastic": 12,
+    "edge_elastic": 5,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 11,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 1,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 13,
+      "weak": 0,
+      "edge_inelastic": 7,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 33,
+    "weak": 0,
+    "edge_inelastic": 12,
+    "edge_elastic": 5,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 11,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 1,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 13,
+      "weak": 0,
+      "edge_inelastic": 7,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 33,
+    "weak": 0,
+    "edge_inelastic": 12,
+    "edge_elastic": 5,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 11,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 1,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 13,
+      "weak": 0,
+      "edge_inelastic": 7,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 33,
+    "weak": 0,
+    "edge_inelastic": 12,
+    "edge_elastic": 5,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 11,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 1,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 13,
+      "weak": 0,
+      "edge_inelastic": 7,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 33,
+    "weak": 0,
+    "edge_inelastic": 13,
+    "edge_elastic": 4,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 12,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 12,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 33,
+    "weak": 0,
+    "edge_inelastic": 13,
+    "edge_elastic": 4,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 12,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 12,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 34,
+    "weak": 0,
+    "edge_inelastic": 12,
+    "edge_elastic": 4,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 12,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 13,
+      "weak": 0,
+      "edge_inelastic": 7,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 33,
+    "weak": 0,
+    "edge_inelastic": 12,
+    "edge_elastic": 5,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 11,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 1,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 13,
+      "weak": 0,
+      "edge_inelastic": 7,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 34,
+    "weak": 0,
+    "edge_inelastic": 11,
+    "edge_elastic": 5,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 11,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 1,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 14,
+      "weak": 0,
+      "edge_inelastic": 6,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 34,
+    "weak": 0,
+    "edge_inelastic": 11,
+    "edge_elastic": 5,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 11,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 1,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 14,
+      "weak": 0,
+      "edge_inelastic": 6,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 34,
+    "weak": 0,
+    "edge_inelastic": 11,
+    "edge_elastic": 5,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 11,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 1,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 14,
+      "weak": 0,
+      "edge_inelastic": 6,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 33,
+    "weak": 0,
+    "edge_inelastic": 11,
+    "edge_elastic": 6,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 10,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 2,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 14,
+      "weak": 0,
+      "edge_inelastic": 6,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 32,
+    "weak": 0,
+    "edge_inelastic": 12,
+    "edge_elastic": 6,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 10,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 2,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 13,
+      "weak": 0,
+      "edge_inelastic": 7,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 32,
+    "weak": 0,
+    "edge_inelastic": 12,
+    "edge_elastic": 6,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 10,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 2,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 13,
+      "weak": 0,
+      "edge_inelastic": 7,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 32,
+    "weak": 0,
+    "edge_inelastic": 12,
+    "edge_elastic": 6,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 10,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 2,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 13,
+      "weak": 0,
+      "edge_inelastic": 7,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 32,
+    "weak": 0,
+    "edge_inelastic": 12,
+    "edge_elastic": 6,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 10,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 2,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 13,
+      "weak": 0,
+      "edge_inelastic": 7,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 32,
+    "weak": 0,
+    "edge_inelastic": 12,
+    "edge_elastic": 6,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 10,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 2,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 13,
+      "weak": 0,
+      "edge_inelastic": 7,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 32,
+    "weak": 0,
+    "edge_inelastic": 12,
+    "edge_elastic": 6,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 10,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 2,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 13,
+      "weak": 0,
+      "edge_inelastic": 7,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 32,
+    "weak": 0,
+    "edge_inelastic": 12,
+    "edge_elastic": 6,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 10,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 2,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 13,
+      "weak": 0,
+      "edge_inelastic": 7,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 32,
+    "weak": 0,
+    "edge_inelastic": 12,
+    "edge_elastic": 6,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 10,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 2,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 13,
+      "weak": 0,
+      "edge_inelastic": 7,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 33,
+    "weak": 0,
+    "edge_inelastic": 11,
+    "edge_elastic": 6,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 10,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 2,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 14,
+      "weak": 0,
+      "edge_inelastic": 6,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 33,
+    "weak": 0,
+    "edge_inelastic": 11,
+    "edge_elastic": 6,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 10,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 2,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 14,
+      "weak": 0,
+      "edge_inelastic": 6,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 33,
+    "weak": 0,
+    "edge_inelastic": 11,
+    "edge_elastic": 6,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 10,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 2,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 14,
+      "weak": 0,
+      "edge_inelastic": 6,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 33,
+    "weak": 0,
+    "edge_inelastic": 11,
+    "edge_elastic": 6,
+    "wrong_sign": 0,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 10,
+      "weak": 0,
+      "edge_inelastic": 3,
+      "edge_elastic": 2,
+      "wrong_sign": 0
+     },
+     "medium": {
+      "items": 15,
+      "data": 9,
+      "weak": 0,
+      "edge_inelastic": 2,
+      "edge_elastic": 4,
+      "wrong_sign": 0
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 14,
+      "weak": 0,
+      "edge_inelastic": 6,
+      "edge_elastic": 0,
+      "wrong_sign": 0
+     }
+    }
+   }
+  ],
+  "primary": {
+   "items": 50,
+   "data": 33,
+   "weak": 0,
+   "edge_inelastic": 11,
+   "edge_elastic": 6,
+   "wrong_sign": 0,
+   "by_class": {
+    "short": {
+     "items": 15,
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "items": 15,
+     "data": 9,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 4,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "items": 20,
+     "data": 14,
+     "weak": 0,
+     "edge_inelastic": 6,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   }
+  },
+  "keeps_suspect_days": {
+   "items": 50,
+   "data": 33,
+   "weak": 0,
+   "edge_inelastic": 11,
+   "edge_elastic": 6,
+   "wrong_sign": 0,
+   "by_class": {
+    "short": {
+     "items": 15,
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "items": 15,
+     "data": 9,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 4,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "items": 20,
+     "data": 14,
+     "weak": 0,
+     "edge_inelastic": 6,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   }
+  },
+  "unpooled": {
+   "items": 50,
+   "data": 33,
+   "weak": 0,
+   "edge_inelastic": 11,
+   "edge_elastic": 6,
+   "wrong_sign": 0,
+   "by_class": {
+    "short": {
+     "items": 15,
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "items": 15,
+     "data": 9,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 4,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "items": 20,
+     "data": 14,
+     "weak": 0,
+     "edge_inelastic": 6,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   }
+  },
+  "primary_clustered": {
+   "items": 50,
+   "data": 33,
+   "weak": 0,
+   "edge_inelastic": 11,
+   "edge_elastic": 6,
+   "wrong_sign": 0,
+   "by_class": {
+    "short": {
+     "items": 15,
+     "data": 10,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 2,
+     "wrong_sign": 0
+    },
+    "medium": {
+     "items": 15,
+     "data": 9,
+     "weak": 0,
+     "edge_inelastic": 2,
+     "edge_elastic": 4,
+     "wrong_sign": 0
+    },
+    "non_perishable": {
+     "items": 20,
+     "data": 14,
+     "weak": 0,
+     "edge_inelastic": 6,
+     "edge_elastic": 0,
+     "wrong_sign": 0
+    }
+   }
+  }
+ },
+ "loadings_floored_at_0": 0,
+ "level_correlation": {
+  "FOODS_1": {
+   "items": 18,
+   "mean_pairwise": {
+    "SIM_CA_1": [
+     0.0025012853189456687,
+     0.0033982365833273996,
+     0.004145486403163745,
+     0.004024589912161171,
+     0.0031474713173364624,
+     0.0022543075463156473,
+     0.001550743418310602
+    ],
+    "SIM_CA_3": [
+     0.0024884105875629925,
+     0.003441746750080027,
+     0.004272814133051667,
+     0.004218534852853824,
+     0.0033519652367588327,
+     0.0024307219351951447,
+     0.0016853274153576137
+    ],
+    "SIM_TX_1": [
+     0.0020993128650672556,
+     0.002896037583154363,
+     0.003604346732696161,
+     0.0035708995623596742,
+     0.002834509948164802,
+     0.0020498792997357095,
+     0.001420620433618564
+    ],
+    "SIM_TX_2": [
+     0.002652392591693361,
+     0.003610303805763428,
+     0.004439692738139268,
+     0.004414979840094138,
+     0.0035651229665689763,
+     0.0026208500512449277,
+     0.0018361592159148526
+    ],
+    "SIM_WI_1": [
+     0.0027001387295094723,
+     0.003710925032755959,
+     0.004608233085796624,
+     0.004573338196721754,
+     0.0036329583989738426,
+     0.0026143137830909515,
+     0.0017908538682252096
+    ],
+    "SIM_WI_2": [
+     0.0022482714348879317,
+     0.003077156133079036,
+     0.0037681262916666345,
+     0.0036405092274619864,
+     0.002815580854375039,
+     0.001993368955060151,
+     0.0013546061908828574
+    ]
+   },
+   "largest": 0.004608233085796624
+  },
+  "FOODS_2": {
+   "items": 16,
+   "mean_pairwise": {
+    "SIM_CA_1": [
+     0.002545734685685493,
+     0.0035943999763769757,
+     0.004576566273246711,
+     0.00461216080786618,
+     0.003705765583818543,
+     0.0027081665191306986,
+     0.0018955182285923596
+    ],
+    "SIM_CA_3": [
+     0.002837505651565486,
+     0.003966547955868076,
+     0.004964946041224335,
+     0.004881909720220948,
+     0.003831260685141095,
+     0.002751896342336731,
+     0.0019021617997465453
+    ],
+    "SIM_TX_1": [
+     0.00269188860822549,
+     0.003768100597898923,
+     0.004755078246972226,
+     0.004757626072316615,
+     0.0037995431686428677,
+     0.0027587846278993872,
+     0.0019167220663159827
+    ],
+    "SIM_TX_2": [
+     0.0029092932793786702,
+     0.0040666832406108504,
+     0.005113504402898735,
+     0.0050796967199082076,
+     0.004013856119769832,
+     0.0028810088724138703,
+     0.0019765337717015125
+    ],
+    "SIM_WI_1": [
+     0.0028401498957537187,
+     0.003924090856380739,
+     0.004874863494178132,
+     0.004815872501101796,
+     0.00382396614355424,
+     0.0027716588307311165,
+     0.0019227399458255098
+    ],
+    "SIM_WI_2": [
+     0.0024339602669408342,
+     0.0034113236293898137,
+     0.004308506936557718,
+     0.004294369317601247,
+     0.0033910865308496812,
+     0.0024283378516705887,
+     0.001663995652816149
+    ]
+   },
+   "largest": 0.005113504402898735
+  },
+  "FOODS_3": {
+   "items": 16,
+   "mean_pairwise": {
+    "SIM_CA_1": [
+     0.0026461291795640976,
+     0.0037319965192318615,
+     0.00476487682020581,
+     0.004822609595892787,
+     0.003871738861953696,
+     0.0028142097924240606,
+     0.001956270220633094
+    ],
+    "SIM_CA_3": [
+     0.002806193279020386,
+     0.0038458391643299747,
+     0.004742434726470757,
+     0.004630566376412304,
+     0.0036139350345354426,
+     0.0025755434008027044,
+     0.0017638259182900444
+    ],
+    "SIM_TX_1": [
+     0.0024475858394098714,
+     0.0034295322638000355,
+     0.004317378760481194,
+     0.004291298333949338,
+     0.003396929504233611,
+     0.0024466370978314168,
+     0.0016872380259820594
+    ],
+    "SIM_TX_2": [
+     0.002494165317315241,
+     0.003542874026787842,
+     0.004513619972127269,
+     0.004515741698115446,
+     0.0036031049763423973,
+     0.0026307175940957733,
+     0.0018504186155934596
+    ],
+    "SIM_WI_1": [
+     0.003166964546231702,
+     0.004451871473547679,
+     0.0056585409737304046,
+     0.005752639182055856,
+     0.0046961482435945,
+     0.0034785242164882065,
+     0.002456228347956498
+    ],
+    "SIM_WI_2": [
+     0.0026370890797214664,
+     0.0037419726292475365,
+     0.004808180471023456,
+     0.004885572299740381,
+     0.00392611832212264,
+     0.0028536749556081985,
+     0.0019840176034476927
+    ]
+   },
+   "largest": 0.005752639182055856
+  }
+ },
+ "beta_tilde": {
+  "by_class": {
+   "short": {
+    "items": 15,
+    "p10": -4.009863562266616,
+    "p25": -3.6187737404558926,
+    "median": -3.1448735179955603,
+    "p75": -2.326421220758197,
+    "p90": -1.901504683539583,
+    "wrong_sign": 0
+   },
+   "medium": {
+    "items": 15,
+    "p10": -4.400688751497405,
+    "p25": -4.025177826750326,
+    "median": -3.629965774998753,
+    "p75": -2.9337907868567794,
+    "p90": -2.14342831163793,
+    "wrong_sign": 0
+   },
+   "non_perishable": {
+    "items": 20,
+    "p10": -3.9992224399270215,
+    "p25": -3.90143195393231,
+    "median": -3.3973023516416534,
+    "p75": -2.7105774159568323,
+    "p90": -1.4454484552856086,
+    "wrong_sign": 0
+   }
+  }
+ },
+ "s": {
+  "items": 50,
+  "p10": 0.03082437187503095,
+  "p25": 0.0334903765328982,
+  "median": 0.04673508237011416,
+  "p75": 0.08252147864241728,
+  "p90": 0.11473084523024528
+ },
+ "loading": {
+  "items": 50,
+  "p10": 0.04047878594679866,
+  "p25": 0.04694357680415054,
+  "median": 0.06528658108595346,
+  "p75": 0.09337625994556217,
+  "p90": 0.12079790531201055
+ },
+ "truncated_mass": {
+  "items": 33,
+  "mean": 2.275349655069508e-05,
+  "smallest": 1.6673413112061822e-47,
+  "largest": 0.0004120680103699911
+ },
+ "departments": [
+  {
+   "dept": "FOODS_1",
+   "items": 18,
+   "s_d": 0.05595737548700752,
+   "drawn": {
+    "items": 14,
+    "sd_of_mean_log_r": 0.017645990854278794
+   }
+  },
+  {
+   "dept": "FOODS_2",
+   "items": 16,
+   "s_d": 0.09579566055520795,
+   "drawn": {
+    "items": 7,
+    "sd_of_mean_log_r": 0.02435061867347817
+   }
+  },
+  {
+   "dept": "FOODS_3",
+   "items": 16,
+   "s_d": 0.025679900233349224,
+   "drawn": {
+    "items": 12,
+    "sd_of_mean_log_r": 0.01197810548752003
+   }
+  }
+ ],
+ "corners": {
+  "data": {
+   "items": 33,
+   "sku_worlds": 1386,
+   "corners": 0,
+   "share": 0.0,
+   "by_kind": {
+    "corner": {
+     "items": 0
+    },
+    "other": {
+     "items": 33
+    }
+   }
+  },
+  "edge_inelastic": {
+   "items": 11,
+   "sku_worlds": 462,
+   "corners": 0,
+   "share": 0.0,
+   "by_kind": {
+    "corner": {
+     "items": 0
+    },
+    "other": {
+     "items": 11
+    }
+   }
+  },
+  "edge_elastic": {
+   "items": 6,
+   "sku_worlds": 252,
+   "corners": 0,
+   "share": 0.0,
+   "by_kind": {
+    "corner": {
+     "items": 0
+    },
+    "other": {
+     "items": 6
+    }
+   }
+  }
+ },
+ "too_many_corners": false,
+ "static_gain_over_list": {
+  "data": {
+   "items": 33,
+   "p10": 0.0,
+   "p25": 0.0,
+   "median": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "by_kind": {
+    "gain": {
+     "items": 10
+    }
+   }
+  },
+  "edge_inelastic": {
+   "items": 11,
+   "p10": 0.0,
+   "p25": 0.0,
+   "median": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "by_kind": {
+    "gain": {
+     "items": 0
+    }
+   }
+  },
+  "edge_elastic": {
+   "items": 6,
+   "p10": 0.0,
+   "p25": 0.0,
+   "median": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "by_kind": {
+    "gain": {
+     "items": 0
+    }
+   }
+  }
+ },
+ "worlds": {
+  "train": 36,
+  "dev": 6,
+  "sha256": {
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/dev/SIM_CA_1-1374-1.json": "6ac5e70cd96a841473cb9a7bb39c8f50488d1e05ed527dad2b633cacd873d61d",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/dev/SIM_CA_3-1374-1.json": "aef006e032cd3cb7d4ae7c0c6001524f464c936b1059270a9dc9b8c8968700f3",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/dev/SIM_TX_1-1374-1.json": "2c6d827f7c1ab5359538a9377c40b51c817cd359a52e7d44e41c037e1d294f33",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/dev/SIM_TX_2-1374-1.json": "8f098794095db32b51401458b2f1a7e48b56bfe9d4e6dbf9372676ab20c61e6e",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/dev/SIM_WI_1-1374-1.json": "bf90dea7baee69eabc6fae6c539a144d3ee18d9d89a90bdf1ecbb5fd32387aa2",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/dev/SIM_WI_2-1374-1.json": "4b14f39af2f372547c1fd9301c687a15e5038f1309519e6e018ee1d599c73d16",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_1-1166-1.json": "85114fac7b08f67326c6b9191032b06b1a754e6f412774164ede08566ce5bdd9",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_1-266-1.json": "6e46a97befd36dc1782ffa4bfacd782b0a78f2cdab8c7630ce2d40100cff1f25",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_1-446-1.json": "8466f5bb0694f1d41c67e674343c8f8755dc2cb34ae20d64c1fb828a6901b38b",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_1-626-1.json": "9fa996e9508498b2b6116e125469bb8da3d0150b9eb9e84a5fa8ec41fee22a8e",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_1-806-1.json": "6c25b7698bf0d67fa5513e95b269f883bdb26055b4122123ab32ead09d6ea3a7",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_1-986-1.json": "3b66dd4d59947704371ad57cb20c11cd694313b43741579fbafdfd3ccbbe39a1",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_3-1166-1.json": "89c524d7f5b360719a369b4734b48d5024492a043b477e0ed6336bcc1b9e2754",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_3-266-1.json": "9d5dcb99dbd9036d54a90e1b0e94b74d3ac9255aeaf1d0c9b8257cab1b1858f4",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_3-446-1.json": "11a62008df972bb43ba82b6d409d4dfa04be15a1e2f5a7804abc9196ae948dd3",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_3-626-1.json": "01b842be5cded8996b11f11c443549b5eaaa97f903dee5900f74430ac1f540fd",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_3-806-1.json": "13f8601a7e2be9cfdb4ee408c0873b1c2ac817c98e62ccdcf80407f41b3762c5",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_3-986-1.json": "13d68f1e92e2062cb2ab3e1a6e6f06bce1e8ee22c98b59333feb1511901287e9",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_1-1166-1.json": "46cc1b87b7e04e9d7ad4a86a70e172ba4d66f46e9d8f60f145babd64b33d5066",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_1-266-1.json": "09dcb016c27c32618d26942f5942e705f79012ca71882242fdaf6014d85fa434",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_1-446-1.json": "d5e4e61883a79fb10336aad2fafce5ae3625cae3b1db6a9ee3bff5420c73eb80",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_1-626-1.json": "59a211f9ffad24aecc6ef031d00df3097623aa3cd5de9691b002b54bd2765d96",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_1-806-1.json": "642f9d4216d52468ad8456cc79beceb53370485e7dcd930027dc8deaa6fea83d",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_1-986-1.json": "782ba12103bd6ccc7da6d0b874ae9a410e95d2f83653f3863e90e54214d222c9",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_2-1166-1.json": "a99bfef744117488364a0b12a4c8ce6d0aad31c21a68e2da02592d853056fe22",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_2-266-1.json": "0ed53f24b3553737efdfb36a458e58f9b3c9e3d97ecaf5803357ec1aa807dd49",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_2-446-1.json": "05170d35cd74222afc6817fde4a838ef09162d2efb624853e61a8709f7d90fba",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_2-626-1.json": "5fb0f33855fb736472f4356238cfc446d059776bfc6d631d3bffbf8ae9692ace",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_2-806-1.json": "fdf30bac8a955ae4b416d0002bc13cc04343481b1f85dab37d8712eb85bc2f42",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_2-986-1.json": "14d4a6a829975a438af6765d2f328cce7d7fa666361f58b25150ac6d46389b39",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_1-1166-1.json": "41439a03ad97bdc534b13d7ad1392963bb76546af4fa2e910efd30af3b30033c",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_1-266-1.json": "f55e038ed7869bc574c0d0e7b08edb104a5a412baf54fa5ac23005bd6023d157",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_1-446-1.json": "00c45cacca893b10fa3b26bc418136769008ce5ae1310992b7a32378a1d01af8",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_1-626-1.json": "fad17a6161d3a8b99cdc0d580eb5baf0608e9bcbcfebb38d5bf634c99b4d98c7",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_1-806-1.json": "f6a4541108aa13869cf8782331c094601742fa27c1dfe08c6f4e923b67a87615",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_1-986-1.json": "ff2d60e6fca2c34d4e43f0ddd674e2ef307ff82f16b374ab3dd675d2496d0c0c",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_2-1166-1.json": "ab779d418797b4fa17a194870c71ff0f3d55ee80740d88f311f12df259157850",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_2-266-1.json": "eca1848c4aafeb78abab9cea82b43abc7f5741d467ff5a6f1d3ae52ee4db3f91",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_2-446-1.json": "c12f85c84655abdb9cc07cbfaba003b1e008839643b7ee0d2a5cd5cda959094d",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_2-626-1.json": "9f156950f4444da5c3ccfc7adf53ed83ab619ccf996d10ddf5d350c37dc8b457",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_2-806-1.json": "4f866b573f5fd56655e85ee5ac7961a217c85109fc4179c14dbb8f9995076c2d",
+   "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_2-986-1.json": "6ac63463def8759a0baefae7f6ac17a7b7511e3801ca892afb4b3174d08ca56e"
+  }
+ }
+}
