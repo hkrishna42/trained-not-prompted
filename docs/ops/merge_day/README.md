@@ -63,39 +63,27 @@ order. Each line is what came out on 28 December from the drafts on main:
 
 ## 4. The code, one branch at a time
 
-A rehearsal on 28 December merged all of them in this order without a conflict, the amended texts first, and T2.10a's branch after them. All 3,221 tests ran on the
-result: 3,209 passed, 12 are expected failures (T2.3e's), none failed, none skipped. Before each merge: all tests on a scratch copy of the merged tree. `--no-ff`,
+State on 28 December, 07:25 UTC. Sections 1 to 3 are done (events 3465, 3466 and 3509). Before each merge: all tests on a scratch copy of the merged tree. `--no-ff`,
 never squashed. Take each commit from the worktree when the day comes, since some still move.
 
-1. T3.7b: in since 56b94f6.
-2. T3.1 at `c065f84` with test-engineer's `cf54dfd`, in one push with the text (B1).
-3. T3.3b (`t3.3b-by-sku`; `dd24c54` in the rehearsal, more tests follow from its first review), then its comparison, run 2 of `T3.3b-expected.md`, **before** T4.2d (event 3210).
-4. T4.2d (`t42d`; `3666716` in the rehearsal, repairs follow from its first review), only if T2.9b's text is in.
-5. T2.6c: sim-engineer's `81ac710cb48be6e0e52dee7dd2018a87e643cd66` (`worktree-agent-a5346290afb018d94`). It holds `9907dbb` and `4180741`, which both reviewers read,
-   test-engineer's three tests of `f652c24` and the repairs that `T2.6c-round2.md` lists. Both reviewers get that diff with the run from main (event 3404).
-6. T3.5a (`t35a`; `f7104b3` in the rehearsal), after it has taken over T4.2d's last commit.
-7. T2.10a, if it is not in yet. It needs no signature, but its report reads `storegym.world.K_MAX`, which comes with T2.6c. It has to be in before T2.4 reads a sale.
-
-**One test is red from the text's commit until T4.2d is in:** `test_the_summary_carries_exactly_protocol_5_1s_fields` (event 3451). The fifth text lists
-`profit_before_tail`, which only T4.2d's runner writes. Before that merge the scratch copies show this one failure and no other.
-
-The test kit in `analysis/tests` takes one commit with each of three merges, from stats-analyst's branch `t3.7b-kit-merge-day` and in its order: `7617371` with T3.1,
-`5ddca3b` with T3.3b, `cefb9c6` with T4.2d. No test fails without them. They end what the format test lets pass until then, and `T4.2d-expected.md` (section 2, point 6)
-counts on the last one. After T3.1's merge the push check stops
-seven `llm_calls.jsonl` files of 25 December: look at them, then add their run IDs to `docs/ops/looked_at_runs.txt`.
+| | Branch | State |
+|---|---|---|
+| 1 | T3.7b, T3.1, T3.3b, T2.6c, T4.2d and the analysis tests' kits | on main |
+| 2 | T3.5a (`t35a`, with test-engineer's `cddae0cf6face7893cea0e7fbbcdd1445b4ebcde`) | last test runs; nobody starts a run with `--train-seed` before it is on main |
+| 3 | T2.4a's answers to the last notes, `570ad019236d7f8039494ab0d55c3dede5867bed`: tests and pages only | ready |
+| 4 | T2.3e (test-engineer's `c1c5f61b6048dabe4588d58fdd6239a7ae09db1d`, then sim-engineer's lines in env.py) | the rule is being written. It lands before the generator is frozen |
+| 5 | T2.10a, after its second round. It has to be in before T2.4 reads a sale | tests and code |
+| 6 | T3.7d and T3.7e, then T3.7f; T3.5b after T3.5a. None of them holds up T2.4 | in work |
 
 ## 5. The runs, by run-operator from main
 
-- T3.1: `T3.1-round3-expected.md`, sections 2 and 5, before T2.3e. Before them baseline-engineer files the decision on attempt 0's new hash
-  (`--supersedes D-0254`). Its run 1, the tests, waits for T4.2d's merge because of the red test above; the others are made right after T3.1's own merge. Then round 3 with prof-or.
-- T3.3b: `T3.3b-expected.md`. Run 2 right after its merge, the others after T4.2d's. T4.2d: the four of `T4.2d-expected.md`. T2.6c: the command of event 3383, 868 tests expected
-  (event 3446). T3.5a: its own page.
+- T3.1 and T3.3b: run 1 of each, the tests; all others are in. Then round 3 with prof-or, and round 2 with test-engineer and the integrity-auditor.
+- T3.5a and T2.3e: their own pages, after their merges.
+- T2.4a's ten commands and the generator's test run: once, at the hashes that get frozen, so after T2.3e. Every command gets a new, empty `PYTHONPYCACHEPREFIX` (event 3606).
 
 ## 6. What opens then
 
-- run-operator draws the secret part of the world key once `scripts/draw_secret.py` is on main and reviewed (V18, D-0309), and its hash is pushed. Nobody opens the file.
-- T2.3e and T2.6b, with D3's texts (D-0291). T2.3e lands before the generator is frozen.
-- New tasks: `bash docs/ops/merge_day/addtasks.sh V W` adds T4.7a and T6.1a (C5, D-0293), T2.6e, env_spec 5.2's check before G2 (E10), and T3.12 to T3.15, one for
-  each of X8's four campaigns. It stops unless both notes are Hari's and name the approved commits. Tried in a throwaway clone.
-- The freeze of the fitting code and the generator before T2.4 (event 2888, point 7), after their runs are made once more at the frozen hashes. Then T2.4.
+- The freeze of the fitting code, the generator and the realism report (events 2888, 3533 and 3576), then the secret part of the world key: run-operator draws it with
+  `scripts/draw_secret.py`, its hash is pushed, and nobody opens the file (V18, D-0309). Then T2.4.
 - `brief_T2.4.md` and `brief_T2.6.md` hold the briefs of the next two large tasks, each with what the lead has to show before it starts.
+- After Hari has signed the harness patch and the supplement: `docs/ops/harness_patch/after_the_signature.md`.
