@@ -922,6 +922,21 @@ def test_attempts_are_counted_afresh_by_arm(tmp_path):
     assert cases(check(lab), 1) == every, "one new run came before the decision, so nothing of this arm is counted afresh"
 
 
+def test_a_lost_run_is_an_old_one(tmp_path):
+    """12.12: it records no freezes, and the configuration has to name it all the same."""
+    def remote(lab):
+        away = lab.run("heuristic", imported=True, folder=False)
+        d = lab.decision("The remote machine was lost with the run's folder.")
+        lab.config["lost_remote"].append({k: away[k] for k in ("run_id", "arm", "campaign", "worlds", "cmd")} | {"decision": d})
+        lab.retry(away, files="lost")
+        lab.config["stale"] = {lab.run("heuristic")["run_id"]: lab.decision("The second run is stale (10.6). Nothing is said of the lost one.")}
+        lab.config["named"] = away["run_id"]
+    lab = C.base(tmp_path, swap={FIRST: remote})
+    lost, d = lab.config.pop("named"), next(iter(lab.config["stale"].values()))
+    with pytest.raises(R.Refused, match=f"{lost}.*{d}"):
+        check(lab)
+
+
 def test_an_old_run_is_named_as_stale_or_as_standing(tmp_path):
     """A11: F lost an episode, G played F's episodes again, both in the old simulator, and only G is called stale."""
     lab = C.base(tmp_path / "unnamed", swap={FIRST: again(2)})
@@ -1011,7 +1026,7 @@ DEV = {"campaign": "dev-v1", "declared": "dev", "family": "dev", "path": "worlds
 
 def not_inputs(checked):
     used = {r["run_id"] for r in checked.records.values()}
-    return [r["why"] for r in R.other_runs(checked, used, used) if r["campaign"] == "dev-v1"]
+    return [r["why"] for r in R.other_runs(checked, used, used) if r["campaign"] in ("dev-v1", "pilot-v1")]
 
 
 def test_an_official_run_on_a_dev_world_belongs_to_no_block(tmp_path):
@@ -1033,15 +1048,32 @@ def test_an_official_run_on_a_dev_world_belongs_to_no_block(tmp_path):
     assert stops(c) == {9, "family"}, "declared dev, and what it loaded is a test world"
 
 
+@pytest.mark.parametrize("change, expected", [
+    ({"declared": "test"}, {9}), ({"path": C.path_of("S3-100-1")}, {9}), ({"world": W1, "path": "worlds/open/dev/S1-100-1.json"}, {1, 9}), ({}, set())],
+    ids=["its entry in the ledger", "its command", "the list", "nothing"])
+def test_on_which_worlds_a_run_without_a_record_is(tmp_path, change, expected):
+    """12.12: each of the three ways alone puts an official run that left no record under the stops."""
+    c = check(C.base(tmp_path, later=lambda lab: lab.run("heuristic", fails_in=0, **{"world": "S3-100-1"} | DEV | change)))
+    assert stops(c) == expected and cases(c, 1) == ({ep(0)} if 1 in expected else set())
+    assert len(not_inputs(c)) == 1 and ("belongs to no block" in not_inputs(c)[0]) == (not expected)
+
+
+def test_the_same_episodes_in_two_campaigns_are_no_second_look(tmp_path):
+    """12.12: X8 counts by campaign."""
+    c = check(C.base(tmp_path, later=lambda lab: [lab.run("heuristic", "S3-100-1", **DEV | {"campaign": x}) for x in ("dev-v1", "pilot-v1")]))
+    assert stops(c) == set() and len(not_inputs(c)) == 2 and not any("second look" in why for why in not_inputs(c))
+
+
 def test_the_runs_that_7_8s_records_are_made_from(tmp_path):
     """A9: official, tuning or dev runs that ended ok, and no second look among the official ones."""
     lab = C.Lab(tmp_path)
     official, tune, dev, second = (lab.run("heuristic", "S3-100-1", kind=kind, **DEV)["run_id"] for kind in ("official", "tune", "dev", "official"))
     lost = lab.run("heuristic", "S3-100-1", fails_in=2, **DEV)["run_id"]
+    smoke = lab.run("heuristic", "S3-100-1", kind="smoke", **DEV)["run_id"]  # 12.12
     lab.save()
     for run in (official, tune, dev):
         assert [r["eval_seed"] for r in R.dev_records(lab.ledger, lab.runs, [run], constructed=True)] == [0, 1, 2, 3]
-    for run, why in ((second, "second look"), (lost, "ended ok")):
+    for run, why in ((second, "second look"), (lost, "ended ok"), (smoke, "no official, tuning or dev run")):
         with pytest.raises(R.Refused, match=f"{run}.*{why}"):
             R.dev_records(lab.ledger, lab.runs, [run], constructed=True)
 
