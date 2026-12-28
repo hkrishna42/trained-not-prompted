@@ -2,7 +2,7 @@
 arms that call no model. test_calls_on_file.py has those that do. Written before the code: on the runner of 9520776 every test here
 is red, but for the last, which shows that dev and smoke runs stay as they are.
 
-THE INTERFACE. The text leaves these open, and a test needs one answer to each. No more is fixed than the tests ask.
+THE INTERFACE (D-0412). The text leaves these open, and a test needs one answer to each. No more is fixed than the tests ask.
 1. The file of the days played is blobs/<world_id>__seed<eval_seed>.jsonl in the run's folder, named as the episode's trajectory is,
    in official runs only. It has one line of JSON for each day, in order from day 0, {"day": 0, "action": {"price": [...],
    "order": [...]}}, with the action as the trajectory keeps it and nothing else. For an arm that calls a model the file is its

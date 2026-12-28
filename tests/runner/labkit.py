@@ -1,5 +1,5 @@
-"""A throwaway lab for the tests of T3.5b (test_days_on_file.py and test_calls_on_file.py): the runner's files, the harness with a
-ledger of its own, and "official" runs that no other ledger knows. The arms are stand-ins, a double answers in the live sender's
+"""A throwaway lab for the tests of T3.5b (test_days_on_file.py, test_calls_on_file.py and test_checkpoints.py): the runner's files, the
+harness with a ledger of its own, and "official" runs that no other ledger knows. The arms are stand-ins, a double answers in the live sender's
 place, and the worlds are small constructed ones of family dev: no test world, no model, no network. The interface that these
 tests ask for stands at the top of test_days_on_file.py; what of it is written here is what an earlier run left behind."""
 import contextlib

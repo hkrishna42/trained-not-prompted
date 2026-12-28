@@ -91,6 +91,7 @@ RETRY = [f"{DAYS}a_retry_plays_the_days_on_file_and_then_the_arms_answers[{ends}
 THIRD, REFUSED, NOTE = (f"{DAYS}{x}" for x in ("a_third_run_plays_from_the_right_file", "a_file_that_is_not_what_the_first_attempt_left_is_refused",
                                                "a_note_that_does_not_count_brings_nothing_from_file"))
 ASIDE, NEW = f"{DAYS}the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day", f"{CALLS}the_calls_are_new_from_the_day_that_10_4_names"
+MISMATCH = f"{CALLS}after_a_served_model_mismatch_the_calls_are_new_from_its_day"
 GONE, HALF = f"{CALLS}an_episode_whose_answers_are_gone_is_not_asked_anew", "a call that ended between its two tries, after a transport fallback"
 WHOLE = [f"{CALLS}an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[{x}]" for x in (
     "the first replay", "ended before it had copied the log", "ended after it had copied the log")]
@@ -152,8 +153,9 @@ TO_COME = [
     ("a timeout is taken for a transport fallback", None, [f"{NEW}[a timeout]", f"{NEW}[a timeout after a transport fallback]"]),
     ("a second try that timed out is taken for a timeout", None, [f"{NEW}[a second try that timed out]", f"{NEW}[{HALF}]", f"{NEW}[the outage]"]),
     ("a call is on file when its first try has ended", None, [f"{NEW}[a call that ended between its two tries]"]),
-    ("the reply of another model stands", None, [f"{CALLS}after_a_served_model_mismatch_the_calls_are_new_from_its_day"]),
-    ("the transport fallback before a mismatch is asked anew", None, [f"{CALLS}after_a_served_model_mismatch_the_calls_are_new_from_its_day"]),
+    ("day 0 is taken for no day at all", None, [f"{CALLS}transport_fallbacks_from_the_first_day_on_are_all_asked_anew", f"{MISMATCH}[on day 0]"]),
+    ("the reply of another model stands", None, [f"{MISMATCH}[on day 2]", f"{MISMATCH}[on day 0]"]),
+    ("the transport fallback before a mismatch is asked anew", None, [f"{MISMATCH}[on day 2]"]),
     ("the first run's budget stop stops the second run", None, [f"{CALLS}an_episode_that_a_budget_stop_broke_off_keeps_its_days"]),
     ("transport fallbacks from file do not count towards the outage", None, [f"{CALLS}transport_fallbacks_from_file_count_towards_the_outage"]),
     ("the prompt is not compared with the logged one", None, [f"{CALLS}the_runner_stops_at_a_prompt_that_is_not_the_logged_one"]),

@@ -158,16 +158,28 @@ def test_a_log_counts_as_lost_from_the_day_that_the_note_gives(lab, outage):
     assert run.result["calls_from_file"] == 7
 
 
-def test_after_a_served_model_mismatch_the_calls_are_new_from_its_day(lab):
+def test_transport_fallbacks_from_the_first_day_on_are_all_asked_anew(lab):
+    """10.4: the calls "are new from the first of the last transport fallbacks", and here that is day 0. So no day is from file."""
+    first = lab.plays(1, "ffk")
+    assert [c["counted_as"] for c in first.calls] == [None, "transport"] * 2, first.said
+    note = lab.note(1, arm="llm-A", shown="exit:-9")
+    run = lab.plays(2)
+    assert run.exit == 0, run.said
+    assert (lab.orders(2), len(run.asked)) == ("2" * T, T)
+    assert (run.result["note_seq"], run.result["from_file"], run.result["calls_from_file"]) == (note, [], 0)
+
+
+@pytest.mark.parametrize("plan, orders, carried", [("ofm", "10", 3), ("m", "", 0)], ids=["on day 2", "on day 0"])
+def test_after_a_served_model_mismatch_the_calls_are_new_from_its_day(lab, plan, orders, carried):
     """10.4: "After a served-model mismatch the calls are new from the day of the mismatch on." The transport fallback on the day before
     it stands, though no reply and no timeout followed it."""
-    first = lab.plays(1, "ofm")
-    assert first.result["infrastructure_failure"]["day"] == 2, first.said
+    first = lab.plays(1, plan)
+    assert first.result["infrastructure_failure"]["day"] == len(orders), first.said
     lab.note(1, arm="llm-A", cause="served-mismatch", shown="infrastructure_failure")
     run = lab.plays(2)
     assert run.exit == 0, run.said
-    assert (lab.orders(2), len(run.asked)) == ("10" + "2" * 28, 28)
-    assert run.result["calls_from_file"] == 3
+    assert (lab.orders(2), len(run.asked)) == (orders + "2" * (T - len(orders)), T - len(orders))
+    assert run.result["calls_from_file"] == carried
 
 
 def test_an_episode_that_a_budget_stop_broke_off_keeps_its_days(lab):
