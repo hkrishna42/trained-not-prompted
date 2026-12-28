@@ -2,16 +2,19 @@
 simulated sales whose truth is known (section 4 of docs/review_responses/T2.10a-definitions.md; "2.4" and the like are its sections).
 
   ./h run exec --actor <you> --arm calibration --kind dev --config analysis/realism/rates.json --task T2.10a -- \\
-      uv run --locked --no-editable python -m analysis.realism.rates [--workers N] [--development SETS]
+      env PYTHONPYCACHEPREFIX=/var/empty uv run --locked --no-editable python -m analysis.realism.rates [--workers N] [--development SETS]
 
+With that folder, which stays empty, no compiled file of older code can be in force (D-0382).
 rates.json holds the sets, seeds, faults, targets and marks, and the program refuses to start while it has uncommitted changes.
 Without --development this is the count: every set of every kind. With it, a few sets with other seeds, and no mark is judged.
 1. Every set is made, and before any fit each fault gets a size for each row of its own comparison: the one at which the true
    difference is the limit, or twice the limit. marks_before_the_count.json then says how many marks there are.
 2. Every set is fitted as the report does it, and the verdict of every row is taken for the right simulator and for each fault.
+   Without a mark it is also counted how often the row shows a difference, and how often its weeks hang together (1.5).
 3. result.json has the counts and marks. A missed mark is a finding and not an error: the exit status is 0.
 tables/: rates.csv, a line for each simulator and row; sizes.csv and verdicts.csv, every set and seed. In sizes.csv `difference`
-is the true one with the fault, and `without` the one that the right simulator has by itself, in units of the limit.
+is the true one with the fault, `without` the one that the right simulator has by itself, and `right_fitted` the one that it has
+once it is fitted, in units of the limit and in the direction of the fault. rates.csv has the last one's median.
 
 What each simulator is built on: "fitted", the selection fit to the set's sales, as in the report; "true", the set's true values.
 What a fault of twice the limit does to the rows of other comparisons is counted too, without a mark.
@@ -42,6 +45,7 @@ CONFIG = sides.HERE / "rates.json"
 KINDS = ("nb", "zinb", "edges")
 TIMES = {"the limit": 1.0, "twice the limit": 2.0}
 VERDICTS = ("unlike", "within the limit", "not settled")
+THERE, LINKED = "a difference is there", "weeks hang together"
 ANY = "any row at all"
 WHOLE = "the count"  # what result.json calls a run over every set
 CLOSE = 1e-4  # a size is found when the true difference is this near its target, in units of the limit
@@ -118,7 +122,8 @@ def make(kind: str, seed: int, config: dict) -> Made:
     empty = np.zeros(log_mean.shape, dtype=bool)
     for x in truth.values["stockouts"]:
         empty[pairs.index((x["item"], x["store"])), x["first_day"] - 1:x["first_day"] - 1 + x["days"]] = True
-    side = lambda b, pi: compare.Side(log_mean, q, column([b[i] for i, _ in pairs]), cap, k, pi, np.ones(q.shape, dtype=bool))
+    inside = rules.chargeable(sides.flat(p.cents), regular)  # by the set's list price, as the worlds go by theirs (1.4)
+    side = lambda b, pi: compare.Side(log_mean, q, column([b[i] for i, _ in pairs]), cap, k, pi, inside)
     weekday, effects = np.array([d.weekday() for d in cal.dates[:days]]), {d: np.array(truth.values["effects"][d]["weekday"]) for d in set(depts)}
     return Made(sales, sides.record(sales), spec, bands, list(volume.values()), depts, [own[i]["source"] for i in items],
                 data=side({i: -beta[i] for i in items}, np.where(empty, 1.0, share) if empty.any() else share), right=side({i: own[i]["b_hat"] for i in items}, share),
@@ -147,6 +152,18 @@ def true_rows(m: Made, side: compare.Side, groups: dict, expected: compare.Simul
     """The comparisons of a simulator with what was to be expected of the sales. There is no noise in it, so no resample."""
     weeks = int(m.record.week[-1]) + 1
     return compare.compare(m.record, side, groups, compare.Draws(np.ones((1, weeks)), lambda n: np.ones((1, n))), expected or compare.Simulated(m.record, m.data))
+
+
+def own_differences(m: Made, side: compare.Side, groups: dict) -> dict:
+    """{fault: {row: what this simulator is off by without a planted fault}}, as `without` below: a true difference, in units of the
+    limit and in the direction of the fault. None where it has no result."""
+    found, limit = {(r["comparison"], r["row"]): r for r in true_rows(m, side, groups)}, limits(m)
+    out, rows = {}, planned(groups_of(m, m.sources), m.record)
+    for name, fault in FAULTS.items():
+        own = {row: found[fault.comparison, row] for row in rows[fault.comparison]}
+        own = {row: fault.worth(r, limit.get(row)) if r["verdict"] else math.nan for row, r in own.items()}
+        out[name] = {row: float(x) if math.isfinite(x) else None for row, x in own.items()}
+    return out
 
 
 def limits(m: Made) -> dict[str, float]:
@@ -187,12 +204,28 @@ def same_prices(a: compare.Side, b: compare.Side) -> bool:
     return a.cap == b.cap and all(np.array_equal(getattr(a, x), getattr(b, x)) for x in ("log_mean", "q", "b", "pi", "inside"))
 
 
+def one_set_of_days(m: Made, fitted: sides.HeldOut) -> tuple[sides.HeldOut, Made, int]:
+    """Both simulators on the days that count in the report (1.4), with the set's list price as the worlds', and how many of the
+    fitted one's days that takes away."""
+    days = len(m.record.week)
+    ours, right = sides.same_days(fitted.side, m.right, days)
+    lost = m.record.listed[:, -days:] & fitted.side.inside[:, -days:] & ~ours.inside[:, -days:]
+    return replace(fitted, side=ours), replace(m, right=right), int(lost.sum())
+
+
+def kept(row: dict) -> tuple | None:
+    """What is counted of a row: its verdict, whether a difference is there, and whether its weeks hang together, on which the
+    price response has no number (1.5). None without a result."""
+    return row["verdict"] and (row["verdict"], row["a_difference_is_there"], None if row["comparison"] == "prices" else compare.linked(row))
+
+
 def verdicts(m: Made, fitted: sides.HeldOut, found: dict) -> dict:
-    """{(simulator, values, fault): {(comparison, row): verdict}}. None: no result, or no size for the row."""
+    """{(simulator, values, fault): {(comparison, row): kept()'s}}. None: no result, or no size for the row. Each simulator is held
+    against its own threshold and limit (2.5), a wrong one too."""
     seen, out = compare.Recorded(m.record), {}
     simulators = {"fitted": (fitted.side, groups_of(m, [x["source"] for x in fitted.items])), "true": (m.right, groups_of(m, m.sources))}
     for values, (right, groups) in simulators.items():
-        look = lambda side, groups: {(r["comparison"], r["row"]): r["verdict"] for r in compare.compare(m.record, side, groups, seen=seen)}
+        look = lambda side, groups: {(r["comparison"], r["row"]): kept(r) for r in compare.compare(m.record, side, groups, seen=seen)}
         base = out["right", values, None] = look(right, groups)
         for name, fault in FAULTS.items():
             for times, by_row in found[name].items():
@@ -234,21 +267,26 @@ def marks_of(kind: str, rows: dict[str, list[str]], config: dict) -> list[dict]:
 
 
 def judged(sets: list[dict], marks: list[dict], config: dict, judge: bool = True) -> list[dict]:
-    """One line for each simulator and row: in how many sets it has a result, how many times it has each verdict and, for a
-    mark, whether it holds. Lines without a mark are printed beside the others."""
+    """One line for each simulator and row: in how many sets it has a result, how many times it has each verdict, a difference and
+    weeks that hang together, and for a mark, whether it holds. Lines without a mark are printed beside the others."""
     has_mark = {tuple(m.values()) for m in marks}
     lines = dict.fromkeys(tuple(m.values()) for m in marks)
     lines |= dict.fromkeys((s["kind"], *look, *at) for s in sets for look, rows in s["verdicts"].items() for at in rows)
     out = []
     for line in lines:
         kind, simulator, values, fault, comparison, row = line
-        mine = [s["verdicts"].get((simulator, values, fault), {}) for s in sets if s["kind"] == kind]
+        of_kind = [s for s in sets if s["kind"] == kind]
+        mine = [s["verdicts"].get((simulator, values, fault), {}) for s in of_kind]
         x = {"kind": kind, "simulator": simulator, "values": values, "fault": fault, "comparison": comparison, "row": row}
         if row == ANY:
-            x |= {"sets": len(mine), "unlike": sum("unlike" in rows.values() for rows in mine)}
+            x |= {"sets": len(mine), "unlike": sum(any(v and v[0] == "unlike" for v in rows.values()) for rows in mine)}
         else:
-            counts = Counter(rows.get((comparison, row)) for rows in mine)
-            x |= {"sets": sum(counts[v] for v in VERDICTS), **{v: counts[v] for v in VERDICTS}, "no result": counts[None]}
+            has = [v for rows in mine if (v := rows.get((comparison, row)))]
+            counts = Counter(verdict for verdict, *_ in has)
+            x |= {"sets": len(has), **{v: counts[v] for v in VERDICTS}, THERE: sum(there for _, there, _ in has),
+                  LINKED: None if comparison == "prices" else sum(linked for *_, linked in has), "no result": len(mine) - len(has)}
+            own = [v for s in of_kind if (v := s.get("own", {}).get(fault, {}).get(row)) is not None]
+            x["right_fitted_is_off_by"] = float(np.median(own)) if own and (simulator, values) == ("the limit", "fitted") else None
         x |= {"counted": None, "count": None, "fails_at": None, "mark": None}
         if line in has_mark:
             t = next(t for t in config["targets"] if (t["simulator"], t["values"], t["rows"]) == (simulator, values, "any" if row == ANY else "each"))
@@ -260,6 +298,11 @@ def judged(sets: list[dict], marks: list[dict], config: dict, judge: bool = True
                 x["mark"] = "not tested"
         out.append(x)
     return out
+
+
+def in_words(v: tuple | None) -> str:
+    """kept()'s, for the table of every set."""
+    return "; ".join([v[0], *[word for word, yes in ((THERE, v[1]), (LINKED, v[2])) if yes]]) if v else "no result"
 
 
 def failed(sets: list[dict]) -> list[dict]:
@@ -280,7 +323,9 @@ def second_part(first: dict, config: dict) -> dict:
         fitted = sides.held_out(m.sales, m.spec, m.bands, config["cap_on_the_price_lift"])
     except RuntimeError as e:  # a fit that does not converge would stop the report too. The set has no result in any row, and is named
         return out | {"failed": str(e), "seconds": time.perf_counter() - begin}
-    return out | {"verdicts": verdicts(m, fitted, first["sizes"]), "seconds": time.perf_counter() - begin}
+    fitted, m, lost = one_set_of_days(m, fitted)
+    own = own_differences(m, fitted.side, groups_of(m, [x["source"] for x in fitted.items]))
+    return out | {"verdicts": verdicts(m, fitted, first["sizes"]), "own": own, "days_lost": lost, "seconds": time.perf_counter() - begin}
 
 
 def write_csv(path: Path, columns, rows) -> None:
@@ -331,7 +376,7 @@ def main(argv=None) -> None:
     of = Counter(x["mark"] for x in lines)
     memory, cpu = fit.usage(a.workers)
     result = {
-        "metrics": {"sets": len(sets), "sets_without_a_fit": len(failed(sets)), "marks": len(marks)} | ({"hold": of["holds"], "missed": of["missed"], "not_tested": of["not tested"]} if a.development is None else {}),
+        "metrics": {"sets": len(sets), "sets_without_a_fit": len(failed(sets)), "marks": len(marks), "days_that_the_list_price_takes_away": sum(s.get("days_lost", 0) for s in sets)} | ({"hold": of["holds"], "missed": of["missed"], "not_tested": of["not tested"]} if a.development is None else {}),
         "count": WHOLE if a.development is None else "development: no mark is judged", "data_origin": "simulated",
         "note": "Simulated sales against simulators made from them. Nothing here is a result about M5.",
         "kinds": {kind: config["sets"][kind]["use"] for kind in KINDS}, "sets_of_each_kind": n,
@@ -343,11 +388,12 @@ def main(argv=None) -> None:
                  "median_seconds_of_a_set": {kind: {part: float(np.median([x["seconds"] for x in xs if x["kind"] == kind])) for part, xs in (("sizes", first), ("verdicts", sets))} for kind in KINDS}},
         "rates": lines}
     write_csv(out / "tables" / "rates.csv", list(dict.fromkeys(k for x in lines for k in x)), lines)
-    write_csv(out / "tables" / "sizes.csv", ("kind", "seed", "fault", "times", "row", "size", "difference", "without"),
-              [{"kind": x["kind"], "seed": x["seed"], "fault": f, "times": t, "row": row, **y} for x in first for f, by in x["sizes"].items() for t, of in by.items() for row, y in of.items()])
+    write_csv(out / "tables" / "sizes.csv", ("kind", "seed", "fault", "times", "row", "size", "difference", "without", "right_fitted"),
+              [{"kind": x["kind"], "seed": x["seed"], "fault": f, "times": t, "row": row, **y, "right_fitted": s.get("own", {}).get(f, {}).get(row)}
+               for x, s in zip(first, sets, strict=True) for f, by in x["sizes"].items() for t, of in by.items() for row, y in of.items()])
     every = list(dict.fromkeys(f"{at[0]}, {at[1]}" for s in sets for rows in s["verdicts"].values() for at in rows))
     write_csv(out / "tables" / "verdicts.csv", ("kind", "seed", "simulator", "values", "fault", *every),
-              [{"kind": s["kind"], "seed": s["seed"], "simulator": look[0], "values": look[1], "fault": look[2], **{f"{at[0]}, {at[1]}": v or "no result" for at, v in rows.items()}}
+              [{"kind": s["kind"], "seed": s["seed"], "simulator": look[0], "values": look[1], "fault": look[2], **{f"{at[0]}, {at[1]}": in_words(v) for at, v in rows.items()}}
                for s in sets for look, rows in s["verdicts"].items()])
     write("result.json", result)
     print(json.dumps(result["metrics"]), flush=True)

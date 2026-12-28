@@ -2,7 +2,7 @@
 docs/review_responses/T2.10a-definitions.md."""
 import math
 from dataclasses import replace
-from itertools import product
+from itertools import pairwise, product
 
 import numpy as np
 import pytest
@@ -11,8 +11,10 @@ from realism_kit import (
     Slow,
     factor_of,
     in_long_runs,
+    link_of,
     made,
     point_95,
+    printed_of,
     record,
     verdict_of,
 )
@@ -166,6 +168,13 @@ def test_every_row_by_the_second_implementation(zero_share, quiet):
             assert row["farthest_at"] == at + (name == "daily_sales") and row["verdict"] == verdict_of(d, margin, own, row["limit"])
         else:
             assert "farthest" not in row  # one difference has one margin
+        at = np.abs(d).argmax()
+        without = [getattr(slow, name)(mine, [w for w in whole if w != gone])[at] for gone in whole]
+        assert row["without_each_week"] == pytest.approx(without, abs=1e-9) and row["link_between_weeks"] == pytest.approx(link_of(without), abs=1e-6)
+    y, units = r.y[:, -WINDOW:] * slow.on, {}
+    for j in mine:
+        units.setdefault(r.item[j], []).extend(y[j][y[j] > 0])
+    assert one(rows, "daily_sales")["curve"]["printed_at"] == printed_of(units) and len(printed_of(units)) >= 3
     row, f = one(rows, "prices"), slow.price_factor(mine, whole)
     by_week = factor_of(26) * point_95([abs(slow.price_factor(mine, weeks) - f) for weeks in listing])
     items = np.unique(r.item[mine])
@@ -190,6 +199,68 @@ def test_a_right_simulator_whose_interval_passes_the_limit_by_the_second_impleme
     assert row["verdict"] == verdict_of(d, margin, own, 0.10) == "within the limit"
     assert max(-row["low"], row["high"]) == pytest.approx(np.abs(d).max() + margin) and abs(row["farthest"]) == pytest.approx((np.abs(d) + own).max())
     assert row["farthest_at"] == (np.abs(d) + own).argmax() != row["at"] == np.abs(d).argmax()  # and it is not the largest one that reaches farthest
+
+
+def test_high_days_of_a_world_by_the_second_implementation():
+    """2.5: against the held-out side's threshold and limit. The recorded share is then one number on both sides, and too heavy a
+    tail gets no wider limit for being heavy. T2.10a-expected.md, section 8."""
+    r, held = made(seed=31, items=8, stores=6, level=(0.5, 1.5), k=(1.0, 3.0))
+    world, mine, whole = replace(held, k=held.k / 2), np.arange(48), range(26)
+    draws = compare.Draws(weeks=np.random.default_rng(32).multinomial(26, [1 / 26] * 26, 40).astype(float), items=None)
+    a, b = (one(compare.compare(r, side, {"high_days": {"one": mine}}, draws, standard=standard), "high_days") for side, standard in ((held, None), (world, held)))
+    slow_held = Slow(r, held, top=1)
+    slow = Slow(r, world, top=1, held=slow_held)
+    d = slow.high_days(mine, whole)[0]
+    margin = factor_of(26) * point_95([abs(slow.high_days(mine, [w for w in whole for _ in range(int(times[w]))])[0] - d) for times in draws.weeks])
+    assert (b["estimate"], b["margin"], b["limit"]) == pytest.approx((d, margin, slow.high_limit(mine, whole)), abs=1e-9)
+    assert b["recorded"] == a["recorded"] and b["limit"] == a["limit"] == pytest.approx(a["simulated"] / 2)
+    own = b["simulated"] / 2
+    assert b["verdict"] == "unlike" and compare.judge(b["estimate"], b["margin"], (-own, own))[0] == "within the limit"
+
+
+@pytest.mark.parametrize("difference,by_the_held_out_sides,by_its_own", [(0.04, "unlike", "within the limit"), (-0.02, "within the limit", "unlike"), (0.0, "within the limit", "within the limit")])
+def test_what_it_changes_whose_limit_counts(difference, by_the_held_out_sides, by_its_own):
+    """T2.10a-expected.md, section 8, by hand: recorded and held-out side 5 percent, margins of 0.4 points. That the code takes the
+    held-out side's is the test above."""
+    for limit, verdict in ((0.05 / 2, by_the_held_out_sides), ((0.05 + difference) / 2, by_its_own)):
+        assert compare.judge(difference, 0.004, (-limit, limit))[0] == verdict
+
+
+# ---------------------------------------------------------------- 1.5: the link between weeks
+@pytest.mark.parametrize("weeks,link", [([1, 2, 3, 4], 0.25), ([1, -1, 1, -1], -0.75), ([5, 4, 3, 2, 1], 0.4), ([1] * 13 + [-1] * 13, 23 / 26), ([2, 2, 2, 2], None)])
+def test_the_link_between_weeks_by_hand(weeks, link):
+    """T2.10a-expected.md, section 9. Exactly 0.4 is not above it."""
+    row = compare.link(np.array(weeks, dtype=float)[:, None], lambda t: t)
+    assert row["link_between_weeks"] == (None if link is None else pytest.approx(link)) and row["without_each_week"] == pytest.approx([sum(weeks) - w for w in weeks])
+    assert compare.linked({"link_between_weeks": row["link_between_weeks"]}) == (weeks[-1] == -1 and len(weeks) == 26)
+
+
+def test_the_link_of_a_share():
+    """The differences are the row's own: with 1, 2, 3 and 4 of 10 days a week it is as with the days themselves. Where one week
+    holds all the days there is nothing without it, and no link."""
+    share = lambda t: t[..., :1] / t[..., 1:]
+    assert compare.link(np.array([[1.0, 10], [2, 10], [3, 10], [4, 10]]), share)["link_between_weeks"] == pytest.approx(0.25)
+    alone = compare.link(np.array([[1.0, 10], [0, 0], [0, 0]]), share)
+    assert alone["link_between_weeks"] is None and alone["without_each_week"] == [None, pytest.approx(0.1), pytest.approx(0.1)]
+    assert compare.link(np.array([[1.0, 1, 5], [2, 0, 5], [3, 1, 5], [4, 0, 5]]), lambda t: t[..., :2] / t[..., 2:], at=1)["link_between_weeks"] == pytest.approx(-0.75)
+
+
+def test_zero_days_go_by_the_larger_link(monkeypatch):
+    """2.2 has two looks. If one has no link, the other counts."""
+    r, side = made(seed=33)
+    for after, over_all, expected in ((0.1, 0.5, 0.5), (0.45, -0.2, 0.45), (None, 0.3, 0.3), (0.2, None, 0.2), (None, None, None)):
+        found = iter([after, over_all])
+        monkeypatch.setattr(compare, "link", lambda *a, found=found: {"link_between_weeks": next(found), "without_each_week": []})
+        row = one(compare.compare(r, side, {"zero_days": {"one": np.arange(20)}}), "zero_days")
+        assert (row["after_the_rule"]["link_between_weeks"], row["over_all_days"]["link_between_weeks"], row["link_between_weeks"]) == (after, over_all, expected)
+        assert compare.linked(row) == (expected is not None and expected > 0.4)
+
+
+def test_the_price_response_has_no_link():
+    """Its margin over items carries what one item's weeks have in common (1.5)."""
+    r, side = made(seed=34)
+    row = one(compare.compare(r, side, groups()), "prices")
+    assert not {"link_between_weeks", "without_each_week"} & row.keys() and compare.linked(row) is False
 
 
 # ---------------------------------------------------------------- 1.5: the interval
@@ -257,10 +328,61 @@ def test_a_resample_that_gives_nothing_is_infinitely_far():
     assert estimate == pytest.approx([0.5]) and far.tolist() == [[math.inf], [0.0]]
 
 
+def test_which_way_links_between_weeks_move_each_rate():
+    """T2.10a-expected.md, section 15: the first column of the leans (definitions 4), with the code's own margins and verdicts. 1,000
+    rows of 26 weeks each, without a link and with one, at the same spread of a single week. The limit is three standard errors."""
+    rng, rows, limit = np.random.default_rng(37), 1_000, 3 / math.sqrt(26)
+    alone = rng.standard_normal((26, rows))
+    linked = [alone[0]]
+    for new in alone[1:]:
+        linked.append(0.6 * linked[-1] + 0.8 * new)
+    weeks, whole = compare.draws(26).weeks[:4_000], np.ones((26, rows))
+
+    def rates_at(noise, off):
+        """How often a simulator that is off by this much is unlike, within the limit, and shows a difference."""
+        d, _, own = compare.margins([np.hstack([noise + off, whole])], lambda t: t[..., :rows] / t[..., rows:], weeks)
+        found = [compare.judge(x, m, (-limit, limit)) for x, m in zip(d, own, strict=True)]
+        return [sum(v == word for v, _ in found) / rows for word in ("unlike", "within the limit")] + [sum(there for _, there in found) / rows]
+    without, those_with = ({off: rates_at(np.array(noise), off * limit) for off in (0, 1, 2)} for noise in (alone, linked))
+    clear = 0.03
+    assert those_with[0][0] > without[0][0] + clear and those_with[0][2] > without[0][2] + clear  # a right one: unlike, and a difference, more often
+    assert those_with[0][1] < without[0][1] - clear                                               # and within the limit less often
+    assert those_with[2][0] < without[2][0] - clear and those_with[1][1] > without[1][1] + clear    # a fault is found less often, and passes more often
+    assert 0.03 < without[0][2] < 0.07
+
+
+# ---------------------------------------------------------------- 5: the counts at which a curve is printed
+def test_the_printed_counts_by_hand():
+    """T2.10a-expected.md, section 10: ten items at one store each, on six days."""
+    y = np.zeros((10, 6), int)
+    y[:, 0], y[[0, 1, 2, 3], 1], y[[0, 1, 2, 4], 2], y[[0, 1, 2, 3, 4], 3], y[[0, 1], 4], y[0, 5] = 1, 2, 3, 4, 5, 6
+    assert compare.counts_to_print(y, np.arange(10)) == [1, 3] == printed_of({n: row[row > 0] for n, row in enumerate(y)})
+    assert compare.counts_to_print(np.minimum(y, 1), np.arange(10)) == []  # nobody lies beyond 1
+    assert compare.counts_to_print(np.zeros((10, 6), int), np.arange(10)) == []
+    assert compare.counts_to_print(np.vstack([y, y]), np.tile(np.arange(10), 2)) == [1, 3]  # an item counts once, at however many stores
+
+
+def test_at_least_five_items_stand_between_printed_counts():
+    """For any sales: between two neighbours, up to the first and beyond the last; and no count is left out that could be
+    printed from the lowest up."""
+    rng, seen = np.random.default_rng(35), 0
+    for _ in range(300):
+        n = rng.integers(4, 14)
+        item = np.repeat(np.arange(n), 2)
+        y = rng.poisson(np.repeat(rng.lognormal(0.3, 1.2, n), 2)[:, None], (2 * n, 20))
+        printed = compare.counts_to_print(y, item)
+        between = lambda a, b, y=y, item=item: len(set(item[((a < y) & (y <= b)).any(axis=1)]))
+        ends = [0, *printed, y.max()]
+        assert not printed or min(between(a, b) for a, b in pairwise(ends)) >= 5
+        assert printed == printed_of({i: y[item == i][y[item == i] > 0] for i in range(n)})
+        seen += len(printed) > 2
+    assert seen > 50
+
+
 # ---------------------------------------------------------------- 1.6: the verdicts
 def test_the_limits_are_the_definitions():
     """Section 2, and the five items of section 5."""
-    assert (compare.DAILY_LIMIT, compare.WEEKDAY_LIMIT, compare.HIGH, compare.FEW) == (0.05, 0.10, 0.95, 5)
+    assert (compare.DAILY_LIMIT, compare.WEEKDAY_LIMIT, compare.HIGH, compare.FEW, compare.LINKED) == (0.05, 0.10, 0.95, 5, 0.4)
     assert compare.PRICE_LIMITS == pytest.approx((1 / 3 ** (1 / 3), 3 ** (1 / 3)))
 
 
@@ -477,6 +599,19 @@ def test_a_row_needs_five_items_and_for_prices_five_with_a_move():
     q[8:] = math.log(0.9)  # off the reference price, but it never moves
     row = one(compare.compare(r, replace(side, q=q), groups()), "prices")
     assert (row["items"], row["items_with_a_move"], row["verdict"], row["why_none"]) == (10, 4, None, "fewer than five items with a price move")
+
+
+def test_an_item_without_a_day_that_counts_stands_behind_no_row():
+    """1.4 and 5: five items at two stores. One of them has no price that the simulator can charge, at either store; another has
+    none at one of its stores, and still counts."""
+    r, side = made(seed=36, items=5)
+    inside = np.ones(side.inside.shape, bool)
+    inside[6] = False
+    rows = compare.compare(r, replace(side, inside=inside), {name: {"one": np.arange(10)} for name in compare.COMPARISONS[:3]})
+    assert [x["items"] for x in rows] == [5, 5, 5] and all(x["verdict"] for x in rows)
+    inside[2:4, -WINDOW:] = False
+    rows = compare.compare(r, replace(side, inside=inside), {name: {"one": np.arange(10)} for name in compare.COMPARISONS})
+    assert [(x["items"], x["verdict"], x["why_none"]) for x in rows] == [(4, None, "fewer than five items")] * 5
 
 
 def test_a_price_factor_without_a_finite_answer_has_no_result(monkeypatch):

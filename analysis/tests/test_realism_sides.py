@@ -96,16 +96,12 @@ def test_an_old_simulator_in_the_environment_stops_both_programs(monkeypatch):
 
 def test_the_bounds_on_k(monkeypatch):
     """The report prints both pairs and stops if they are not env_spec 5.1's (event 3156, point 1)."""
-    monkeypatch.setattr(storegym_world, "K_MAX", 1_000_000, raising=False)  # storegym has it once T2.6c's branch is merged
     assert sides.bounds_on_k() == {"the fitting code": [0.01, 1_000_000], "storegym": [0.01, 1_000_000]}
     for module, name, value in ((storegym_world, "K_MAX", 100_000), (storegym_world, "K_MIN", 0.02), (fit, "K_MAX", 100_000.0)):
         with monkeypatch.context() as patch:
             patch.setattr(module, name, value)
             with pytest.raises(sides.Refused, match="bounds on k"):
                 sides.bounds_on_k()
-    monkeypatch.delattr(storegym_world, "K_MAX")
-    with pytest.raises(sides.Refused, match="bounds on k"):
-        sides.bounds_on_k()
 
 
 # ---------------------------------------------------------------- reading, and what may be read
@@ -164,6 +160,54 @@ def test_the_scored_days_are_those_of_t24s_holdout(run, sales):
     busy = sales.panel.y.copy()
     busy[:, :, LAST_FIT:] += 5
     assert np.array_equal(sides.record(replace(sales, panel=replace(sales.panel, y=busy))).run, r.run) and (r.run > 7).any()
+
+
+# ---------------------------------------------------------------- 1.4: one set of days for both sides
+def side_of(inside):
+    """A side of which only its days matter."""
+    a = np.array(inside, dtype=bool)
+    return compare.Side(log_mean=np.zeros(a.shape), q=np.zeros(a.shape), b=np.ones((len(a), 1)), cap=8.0, k=np.ones((len(a), 1)), pi=np.zeros((len(a), 1)), inside=a)
+
+
+def test_a_day_counts_on_both_sides_or_on_neither():
+    """T2.10a-expected.md, section 7, by hand. The held-out side has two days more, before the worlds' first, and they stay as they
+    are: 1.4 looks for long runs in all the days that a side has."""
+    held, worlds = side_of([[1, 1, 1, 1, 0, 1, 1], [0, 1, 1, 1, 1, 1, 1]]), side_of([[1, 1, 0, 0, 0], [1, 1, 1, 1, 0]])
+    a, b = sides.same_days(held, worlds, 5)
+    assert a.inside[:, -5:].astype(int).tolist() == b.inside.astype(int).tolist() == [[1, 1, 0, 0, 0], [1, 1, 1, 1, 0]]
+    assert a.inside[:, :2].astype(int).tolist() == [[1, 1], [0, 1]] and held.inside.sum() == 12  # the wider side is left as it was
+    assert a.log_mean is held.log_mean and b.log_mean is worlds.log_mean
+    longer = side_of([[1, 0, 1, 1, 0, 0, 0], [0, 1, 1, 1, 1, 1, 0]])  # a world begins 28 days before the window
+    a, b = sides.same_days(held, longer, 5)
+    assert a.inside.astype(int).tolist() == [[1, 1, 1, 1, 0, 0, 0], [0, 1, 1, 1, 1, 1, 0]] and b.inside.astype(int).tolist() == [[1, 0, 1, 1, 0, 0, 0], [0, 1, 1, 1, 1, 1, 0]]
+
+
+def test_both_sides_have_the_same_recorded_figures(run, sales, held, tmp_path):
+    """The auditor's first finding (event 3514): two sets of days gave one item's sales by subtraction. An item whose list price in
+    the worlds is 1.7 times the data's loses most of its days, on both sides; and what was sold on a day that only one side
+    would have counted moves nothing."""
+    values = world_values(run, sales)
+    for w in values.values():
+        w["skus"]["list_price"][4] = round(1.7 * w["skus"]["list_price"][4], 2)
+    worlds = sides.in_sample(sales, worlds_of(run, write_worlds(tmp_path / "set", values, run.out / "blobs" / "parameters.json")), 8.0)
+    ours, theirs = sides.same_days(held.side, worlds, WINDOW)
+    one_side_only = held.side.inside[:, -WINDOW:] ^ worlds.inside[:, -WINDOW:]
+    assert set(np.flatnonzero(one_side_only.any(axis=1)) // 6) == {4} and np.array_equal(ours.inside[:, -WINDOW:], theirs.inside[:, -WINDOW:])
+    r, groups = sides.record(sales), sides.groups([x["volume_group"] for x in run.skus], sales.panel.depts, [x["source"] for x in held.items], 6)
+    draws = compare.draws(len(np.unique(r.week)))
+    few = draws._replace(weeks=draws.weeks[:100], items=lambda n: draws.items(n)[:100])
+
+    def table(record):
+        return compare.compare(record, ours, groups, few), compare.compare(record, theirs, groups, few, standard=ours)
+    recorded = lambda x: [x["items"], x["verdict"] is None, x.get("limit"), x.get("curve", x).get("recorded"), x.get("curve", {}).get("printed_at"), x.get("mean_units_a_day", {}).get("recorded"),
+                          *(x.get(k, {}).get("recorded") for k in ("after_the_rule", "over_all_days", "share_in_long_runs"))]
+    a, b = table(r)
+    for x, y in zip(a, b, strict=True):
+        assert x["comparison"] == "prices" or recorded(x) == recorded(y), x["row"]
+    assert any(x["verdict"] is not None and x["simulated"] != y["simulated"] for x, y in zip(a, b, strict=True) if x["comparison"] == "daily_sales")
+    more = r.y.copy()
+    more[:, -WINDOW:] += 3 * (one_side_only & (more[:, -WINDOW:] > 0))
+    assert (more != r.y).any() and table(replace(r, y=more)) == (a, b)
 
 
 # ---------------------------------------------------------------- 1.2: the held-out side
@@ -246,7 +290,8 @@ def test_a_world_without_draws_from_the_same_fit_gives_the_held_out_table(run, s
             assert look.get("estimate") == pytest.approx(b.get("estimate"), abs=1e-8) and look.get("margin") == pytest.approx(b.get("margin"), abs=1e-8)
         if a["comparison"] == "zero_days":
             for look in ("after_the_rule", "over_all_days"):
-                assert a[look] == pytest.approx(b[look], abs=1e-8)
+                for name in a[look]:  # its links between weeks too, and the values behind them
+                    assert a[look][name] == pytest.approx(b[look][name], abs=1e-6)
     assert sum(x["verdict"] is not None for x in ours) >= 19
 
 

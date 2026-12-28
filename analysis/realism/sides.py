@@ -11,7 +11,7 @@ Only this module takes numbers from T2.4's code; analysis/realism/__init__.py li
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -38,7 +38,7 @@ def need(ok, what: str) -> None:
 
 def bounds_on_k(check: bool = True) -> dict:
     """What the fitting code and the simulator hold k between. The report stops unless both are env_spec's (1.2)."""
-    out = {"the fitting code": [fit.K_MIN, fit.K_MAX], "storegym": [storegym.world.K_MIN, getattr(storegym.world, "K_MAX", None)]}
+    out = {"the fitting code": [fit.K_MIN, fit.K_MAX], "storegym": [storegym.world.K_MIN, storegym.world.K_MAX]}
     need(not check or all(x == BOUNDS for x in out.values()), f"the bounds on k are {out}, and env_spec 5.1 has {BOUNDS}")
     return out
 
@@ -154,6 +154,15 @@ def in_sample(sales: Sales, worlds, cap: float) -> compare.Side:
     cents = flat(sales.panel.cents)[:, -log_mean.shape[1]:]
     b, k, pi = (by_store([getattr(w.true, name) for w in worlds]) for name in ("beta", "k", "pi"))
     return compare.Side(log_mean, np.log(np.where(cents > 0, cents, list_cents) / list_cents), -b, cap, k, pi, rules.chargeable(cents, list_cents))
+
+
+# ---------------------------------------------------------------- 1.4: one set of days for both sides
+def same_days(held: compare.Side, worlds: compare.Side, days: int) -> tuple[compare.Side, compare.Side]:
+    """Both sides, with a day of the window (the last `days`) only where each of them can charge its price. What was recorded is
+    then one number on both, and no open file gives an item's sales as the difference between two (section 5)."""
+    both = held.inside[:, -days:] & worlds.inside[:, -days:]
+    held, worlds = (replace(s, inside=np.hstack([s.inside[:, :-days], both])) for s in (held, worlds))
+    return held, worlds
 
 
 # ---------------------------------------------------------------- 2: the groups

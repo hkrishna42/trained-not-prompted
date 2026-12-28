@@ -1,14 +1,18 @@
 """For the tests of analysis/realism: simulated records and sides, and a slow second implementation of the comparisons, written
 from docs/review_responses/T2.10a-definitions.md. It works every item-store day out by itself, with scipy's negative binomial,
-adds the days of a list of price weeks one by one, and shares no code with analysis/realism/compare.py. Then a finished run of
-T2.4's program on simulated sales, a folder of worlds made from it, and a count of section 4 with verdicts that a test
-chooses. Every value here is simulated or chosen; nothing is data.
+adds the days of a list of price weeks one by one, and shares no code with analysis/realism/compare.py. Then two finished runs
+of T2.4's program on simulated sales, worlds made from them, a count of section 4 with verdicts that a test chooses, and a ledger
+that has these runs. Every value here is simulated or chosen; nothing is data.
 """
+import csv
 import json
 import math
+import shutil
 import sys
 import tempfile
+from collections import Counter
 from functools import cache
+from itertools import pairwise
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -20,11 +24,11 @@ from scipy.stats import nbinom, norm, t
 from analysis import realism
 from analysis.calibration import fit, m5, model, rules, simulate
 from analysis.realism import compare, rates, report, sides
-from storegym import world as storegym_world
 
-sys.path += [str(Path(__file__).resolve().parents[2] / folder) for folder in ("tests/calibration", "scripts/ops")]
+sys.path += [str(Path(__file__).resolve().parents[2] / folder) for folder in ("tests/calibration", "tests/worlds", "scripts/ops")]
 import itemcheck  # D-0307's check before a push  # noqa: F401
 import runkit  # T2.4a's own kit, which writes a world as fit.py's docstring says
+import worldkit  # the kit of the world generator's tests, which starts scripts/worlds.py
 
 WINDOW = 180
 
@@ -71,9 +75,10 @@ def in_long_runs(zero, run):
 
 
 class Slow:
-    """The differences over a list of price weeks, in which a week counts as often as it stands there."""
+    """The differences over a list of price weeks, in which a week counts as often as it stands there. `held` is the held-out
+    side's, against whose threshold and limit the high days of a world are held (2.5)."""
 
-    def __init__(self, r, s, top):
+    def __init__(self, r, s, top, held=None):
         self.r, days = r, s.log_mean.shape[1]
         lift = np.minimum(math.log(s.cap), -s.b * s.q)
         lam = np.exp(s.log_mean + lift)
@@ -87,9 +92,11 @@ class Slow:
         k, p, pi = map(cut, (k, p, pi))
         self.up = np.stack([(1 - pi) * (nbinom.cdf(x, k, p) - nbinom.cdf(0, k, p)) for x in range(1, top + 1)], axis=2)
         self.c, self.above = np.zeros(p.shape), np.zeros(p.shape)
+        self.held = held or self
         for at in np.ndindex(p.shape):
-            while pi[at] + (1 - pi[at]) * nbinom.cdf(self.c[at], k[at], p[at]) < 0.95:
+            while held is None and pi[at] + (1 - pi[at]) * nbinom.cdf(self.c[at], k[at], p[at]) < 0.95:
                 self.c[at] += 1
+            self.c[at] = self.held.c[at]
             self.above[at] = (1 - pi[at]) * nbinom.sf(self.c[at], k[at], p[at])
 
     def cells(self, mine, weeks, without_events=False):
@@ -129,6 +136,9 @@ class Slow:
         simulated, recorded = self.high_shares(mine, weeks)
         return np.array([simulated - recorded])
 
+    def high_limit(self, mine, weeks):
+        return self.held.high_shares(mine, weeks)[0] / 2
+
     def price_factor(self, mine, weeks, times=None):
         """f of the Poisson fit with a free level for each item-store. `times` is how often each item-store counts."""
         rows = []
@@ -157,6 +167,24 @@ def point_95(distances):
     return next(x for x in sorted(distances) if sum(d <= x for d in distances) >= 0.95 * len(distances))
 
 
+def link_of(values):
+    """Section 1.5: how far these values, one for each week that is left out, go together from one to the next."""
+    middle = sum(values) / len(values)
+    return sum((a - middle) * (b - middle) for a, b in pairwise(values)) / sum((v - middle) ** 2 for v in values)
+
+
+def printed_of(sold: dict) -> list:
+    """Section 5: the counts at which a curve is printed. sold: {item: the units of each of its selling days that count}."""
+    between = lambda a, b: sum(any(a < y <= b for y in days) for days in sold.values())
+    out, last = [], 0
+    for x in range(1, 1 + max((y for days in sold.values() for y in days), default=0)):
+        if between(last, x) >= 5:
+            out, last = [*out, x], x
+    while out and between(out[-1], math.inf) < 5:
+        out = out[:-1]
+    return out
+
+
 def verdict_of(differences, margin, own, limit):
     """Section 1.6 for several differences, by its words. margin: the one that covers all of them; own: one for each."""
     largest = max(differences, key=abs)
@@ -169,27 +197,64 @@ def verdict_of(differences, margin, own, limit):
 LAST_FIT, LAST_DEV = 472, 652  # protocol 3.3 at T = 1,040, by hand
 
 
+FIT_RUN, COUNT_RUN = "R-20261228-000000-00f17e", "R-20261228-000000-c0047e"
+
+
+def dearer_and_sold_more(folder) -> tuple[str, str]:
+    """The auditor's two changes to a set, and whom they meet: from a week into the window on, one item of FOODS_2 costs a quarter
+    more for good (event 3514); and the best seller sells five times as much (event 3592, point 7)."""
+    table = lambda name: list(csv.reader((folder / name).read_text().splitlines()))
+    write = lambda name, rows: (folder / name).write_text("\n".join(map(",".join, rows)) + "\n")
+    sales, prices, units = table(m5.SALES), table(m5.PRICES), Counter()
+    for r in sales[1:]:
+        units[r[1]] += sum(map(int, r[6:])) * r[2].startswith("FOODS")
+    best = max(units, key=units.get)
+    dearer = sorted((i for i in units if i.startswith("FOODS_2") and i != best), key=units.get)[8]
+    late = {f"{10001 + w}" for w in range((LAST_FIT + 7) // 7, 200)}
+    write(m5.SALES, [sales[0], *(r[:6] + [str(5 * int(y)) for y in r[6:]] if r[1] == best else r for r in sales[1:])])
+    write(m5.PRICES, [prices[0], *(r[:3] + [f"{round(1.25 * float(r[3]), 2):.2f}"] if r[1] == dearer and r[2] in late else r for r in prices[1:])])
+    return dearer, best
+
+
 class Finished:
     """What T2.4's program left behind on a simulated set, with the names that runkit.world asks for. Five items in each volume
-    group and at least eight in each department, at six train-and-dev stores. Two specifications stand for the 24, since
-    nothing here asks how one is chosen. "?" stands in the files wherever the report may not look: code that converts one
-    fails. The file of the test stores is gone, so opening it fails too."""
+    group and at least eight in each department, at six train-and-dev stores; or twice as many, with the auditor's two changes
+    and with worlds from the generator itself. Two specifications stand for the 24, since nothing here asks how one is chosen.
+    "?" stands in the files wherever the report may not look: code that converts one fails. The file of the test stores and the
+    sealed worlds are gone, so opening one fails too."""
 
-    def __init__(self, base):
+    def __init__(self, base, fifty=False):
         s = {**simulate.load_set("recovery-nb"), "seed": 20279901, "days": 1040, "calendar_days": 1068, "late_items": 0, "promotion_rate": [0.1, 0.2],
-             "items": {"FOODS_1": 9, "FOODS_2": 8, "FOODS_3": 8, "OTHER_1": 1}, "stockout_share": 0.3, "stockout_runs": 1, "stockout_length": 2.0}
-        self.folder, self.out = base / "files", base / "R-20261228-000000-00f17e"
+             "items": dict(zip(("FOODS_1", "FOODS_2", "FOODS_3", "OTHER_1"), (17, 17, 16, 1) if fifty else (9, 8, 8, 1), strict=True)), "stockout_share": 0.3, "stockout_runs": 1, "stockout_length": 2.0}
+        self.folder, self.out = base / "files", base / FIT_RUN
         self.note = simulate.generate("for the realism report's tests", s, self.folder)
+        if fifty:
+            self.dearer, self.best = dearer_and_sold_more(self.folder)
         self.files = m5.Files(self.folder, simulated=True)
         self.split, self.stores = m5.split_stores(self.files.states), m5.split_stores(self.files.states)["train_dev"]
         with pytest.MonkeyPatch.context() as patch:
             patch.setattr(model, "candidates", lambda: [model.Spec(True, 0, "event_name", 0), model.Spec(**s["spec"])])
             fit.run(self.folder, runkit.OPERATING, self.out, simulated=True, jobs=1)
+        if fifty:
+            self.worlds = self.generated(base)
         (self.out / "blobs" / "test_store_parameters.json").unlink()
         self.blank()
         self.result, self.parameters = (json.loads((self.out / name).read_text()) for name in ("result.json", "blobs/parameters.json"))
         self.fitted, self.week = self.parameters["fitted"], self.files.calendar.week
         self.skus, self.items = self.fitted["skus"], [x["item"] for x in self.fitted["skus"]]
+
+    def generated(self, base) -> Path:
+        """scripts/worlds.py's own set of worlds from this run's two files, without its sealed part."""
+        inputs, out = base / "inputs", base / "worlds"
+        inputs.mkdir()
+        for name, source in (("params", self.out / "blobs" / "parameters.json"), ("test_params", self.out / "blobs" / "test_store_parameters.json"), ("operating", runkit.OPERATING), ("calendar", self.folder / m5.CALENDAR)):
+            shutil.copy(source, inputs / worldkit.NAMES[name])
+        (inputs / worldkit.NAMES["secret"]).write_text(worldkit.SECRET)
+        done = worldkit.command(*worldkit.argv(inputs, out, "--simulated"))
+        assert done.status == 0, done.text
+        shutil.rmtree(inputs)
+        shutil.rmtree(out / "sealed")
+        return out
 
     def blank(self):
         weeks = self.files.calendar.weeks[:self.files.calendar.week[LAST_DEV - 1] + 1]
@@ -204,10 +269,10 @@ class Finished:
 
 
 @cache
-def finished():
+def finished(fifty=False):
     """Made once for all tests, which leave it as it is."""
     folder = tempfile.TemporaryDirectory()
-    made = Finished(Path(folder.name))
+    made = Finished(Path(folder.name), fifty)
     made.kept = folder  # deleted with the object, when Python ends
     return made
 
@@ -229,22 +294,28 @@ def write_worlds(folder, worlds: dict, parameters) -> Path:
 
 
 # ---------------------------------------------------------------- a finished count
-def made_up(kind, simulator, fault, comparison, row, n):
-    """The verdict of set n of a kind in a count that nobody made. In general a right simulator is called unlike in 4 sets, a
-    fault of twice the limit is found in all 200, and one of the limit is called within it in 2."""
-    at = (kind, comparison, row, fault)
-    if kind == "edges" and row == "set at the low edge" and simulator != "the limit" and n >= 90:
-        return None  # too few items in the group
-    if simulator == "right":
-        return "unlike" if n < {("zinb", "weekdays", "FOODS_2", None): 23}.get(at, 4) else "within the limit"
-    if simulator == "twice the limit":
-        return "unlike" if n < {("edges", "daily_sales", "volume group 4", "k too small"): 141}.get(at, 200) else "not settled"
-    return "within the limit" if n < {("nb", "high_days", "volume group 3", "tail too light"): 12}.get(at, 2) else "not settled"
+CHOSEN = {  # T2.10a-expected.md, section 12. By simulator, values and what narrows it: in how many of 200 sets a row is unlike and within the limit, has a difference, and has weeks that hang together
+    ("right", "fitted"): (4, 196, 9, 3), ("right", "fitted", "weekdays"): (4, 146, 9, 3), ("right", "fitted", "zinb", "weekdays", "FOODS_2", None): (23, 100, 40, 3),
+    ("right", "true"): (3, 197, 6, 2), ("right", "true", "set at the low edge"): (3, 197, 60, 2), ("right", "true", "set at the high edge"): (3, 197, 60, 2),
+    ("twice the limit", "fitted"): (200, 0, 200, 0), ("twice the limit", "fitted", "edges", "daily_sales", "volume group 4", "k too small"): (141, 0, 141, 0),
+    ("the limit", "true"): (0, 2, 0, 0), ("the limit", "true", "nb", "high_days", "volume group 3", "tail too light"): (0, 12, 0, 0),
+    ("the limit", "fitted"): (45, 5, 45, 0), ("the limit", "fitted", "nb", "zero_days", "volume group 5", "too many zero days"): (0, 190, 0, 0),
+    ("the limit", "fitted", "zinb", "daily_sales", "volume group 3", "k too small"): (28, 22, 28, 0)}
+
+
+def made_up(kind, simulator, values, fault, comparison, row, n):
+    """What set n of a kind says of a row in a count that nobody made: (the verdict, whether a difference is there, whether the weeks
+    hang together), or None where the fit left too few items in the group."""
+    if (kind, row, values) == ("edges", "set at the low edge", "fitted") and n >= 90:
+        return None
+    of = lambda *narrower: CHOSEN.get((simulator, values, *narrower))
+    unlike, within, there, link = of(kind, comparison, row, fault) or of(comparison) or of(row) or of()
+    return "unlike" if n < unlike else "within the limit" if n < unlike + within else "not settled", n < there, None if comparison == "prices" else n < link
 
 
 def write_count(out, during=lambda: None) -> Path:
-    """What analysis/realism/rates.py writes after 3 x 200 sets, with made_up() in the place of its sets and fits. In the slowest
-    group only 28 sets of one kind have a size at which the tail is too light by twice the limit. `during` is called on the way."""
+    """What analysis/realism/rates.py writes after 3 x 200 sets, with made_up() in the place of its sets and fits. The right
+    simulator is itself off by a tenth of the limit, but for one row. In the slowest group only 28 sets of one kind have a size at which the tail is too light by twice the limit. `during` is called on the way."""
     config = json.loads(rates.CONFIG.read_text())
 
     def first_part(kind, seed, config):
@@ -258,12 +329,15 @@ def write_count(out, during=lambda: None) -> Path:
     def second_part(first, config):
         during()
         kind, n, rows = first["kind"], first["seed"] - config["first_seed"][first["kind"]], first["rows"]
-        looks = {("right", "fitted", None): {(c, row): made_up(kind, "right", None, c, row, n) for c, of in rows.items() for row in of}}
-        for times, values in (("twice the limit", "fitted"), ("the limit", "true")):
+        looks = {("right", values, None): {(c, row): made_up(kind, "right", values, None, c, row, n) for c, of in rows.items() for row in of} for values in ("fitted", "true")}
+        for times, values in (("twice the limit", "fitted"), ("the limit", "fitted"), ("the limit", "true")):
             for fault, f in rates.FAULTS.items():
                 size = first["sizes"][fault][times]
-                looks[times, values, fault] = {(f.comparison, row): made_up(kind, times, fault, f.comparison, row, n) if size[row]["size"] else None for row in rows[f.comparison]}
-        return {"kind": kind, "seed": first["seed"], "verdicts": looks, "seconds": 0.0}
+                looks[times, values, fault] = {(f.comparison, row): made_up(kind, times, values, fault, f.comparison, row, n) if size[row]["size"] else None for row in rows[f.comparison]}
+                if times == "twice the limit":  # what it does to the other rows is counted too: here unlike in 77 sets
+                    looks[times, values, fault] |= {(c, row): ("unlike" if n < 77 else "not settled", n < 77, False) for c, of in rows.items() for row in of if c != f.comparison}
+        own = {fault: {row: -0.97 if (kind, fault, row) == ("nb", "too many zero days", "volume group 5") else 0.1 for row in rows[f.comparison]} for fault, f in rates.FAULTS.items()}
+        return {"kind": kind, "seed": first["seed"], "verdicts": looks, "own": own, "days_lost": 0, "seconds": 0.0}
 
     out.mkdir(parents=True)
     with pytest.MonkeyPatch.context() as patch:
@@ -276,34 +350,65 @@ def write_count(out, during=lambda: None) -> Path:
     return out
 
 
-# ---------------------------------------------------------------- a finished report
+# ---------------------------------------------------------------- the ledger, and a finished report
 @cache
-def report_inputs():
-    """(the arguments, the environment, the folder that is deleted at the end) of a call of the report's program."""
-    run, folder = finished(), tempfile.TemporaryDirectory()
-    w = next(k for k, x in enumerate(run.fitted["windows"]) if x["split"] == "dev")
-    worlds = write_worlds(Path(folder.name) / "worlds", {store: runkit.world(run, store, w) for store in run.stores}, run.out / "blobs" / "parameters.json")
-    count = write_count(Path(folder.name) / "R-20261228-000000-c0047e")
-    return [str(run.folder), str(run.out), str(worlds), str(count), "--simulated"], {"HARNESS_RUN_KIND": "analysis", "HARNESS_INPUTS": f"R-1,{run.out.name},{count.name}"}, folder
+def count_folder() -> Path:
+    """The folder of the count that nobody made. It is deleted when Python ends."""
+    folder = tempfile.TemporaryDirectory()
+    out = write_count(Path(folder.name) / COUNT_RUN)
+    KEPT.append(folder)
+    return out
 
 
-def call_report(patch, out, argv=None, env=None):
-    """The program from its command line on, but for the figure, which has tests of its own."""
-    patch.setattr(storegym_world, "K_MAX", 1_000_000, raising=False)  # storegym has it once T2.6c's branch is merged
+KEPT = []
+
+
+@cache
+def report_inputs(fifty=True) -> list[str]:
+    """The arguments of a call of the report's program."""
+    run = finished(fifty)
+    if fifty:
+        worlds = run.worlds
+    else:
+        w = next(k for k, x in enumerate(run.fitted["windows"]) if x["split"] == "dev")
+        worlds = write_worlds(run.folder.parent / "worlds", {store: runkit.world(run, store, w) for store in run.stores}, run.out / "blobs" / "parameters.json")
+    return [str(run.folder), str(run.out), str(worlds), str(count_folder()), "--simulated"]
+
+
+def events_of(fit_folder, count_folder, simulated=True) -> list[dict]:
+    """What the ledger has of the two runs that the report reads, with the hashes of their present files."""
+    out = [{"type": "note", "data": {"text": "python -m analysis.calibration.fit data"}}]
+    for folder, command in ((Path(fit_folder), f"uv run --locked --no-editable python -m analysis.calibration.fit data{' --simulated' if simulated else ''}"), (Path(count_folder), "uv run --locked --no-editable python -m analysis.realism.rates --workers 4")):
+        files = {str(f.relative_to(folder)): {"bytes": f.stat().st_size, "sha": fit.sha256(f)} for f in sorted(folder.rglob("*")) if f.is_file()}
+        out += [{"type": "run_start", "data": {"run_id": folder.name, "commit": "c0ffee", "cmd": command.split()}}, {"type": "run_end", "data": {"run_id": folder.name, "exit": 0, "files": files}}]
+    return out
+
+
+def write_ledger(patch, path, events) -> None:
+    """The ledger with these events, and a last line that is still being written."""
+    path.write_text("\n".join(map(json.dumps, events)) + '\n{"type": "run_st')
+    patch.setattr(report, "LEDGER", path)
+
+
+def call_report(patch, out, argv=None, env=None, events=None):
+    """The program from its command line on, but for the figure, which has tests of its own. events: the ledger's, if not those of
+    the two runs as they are."""
+    argv = argv or report_inputs()
+    out.mkdir(exist_ok=True)
+    write_ledger(patch, out.parent / f"{out.name}.jsonl", events or events_of(argv[1], argv[3], "--simulated" in argv))
     patch.setattr(report.recovery, "last_commit", lambda path: "c0ffee")  # the definitions may be open in an editor
     patch.setattr(report, "fixed_before", lambda commit, run: True)  # and that commit is not a real one
     patch.setattr(realism, "figure", SimpleNamespace(draw=lambda source, target: target.write_text(f"drawn from {source.name}, {source.stat().st_size} bytes")), raising=False)
-    out.mkdir(exist_ok=True)
-    usual, usual_env, _ = report_inputs()
-    for k, v in {**usual_env, "HARNESS_RUN_DIR": str(out), **(env or {})}.items():
+    for k, v in {"HARNESS_RUN_KIND": "analysis", "HARNESS_INPUTS": f"R-1,{FIT_RUN},{COUNT_RUN}", "HARNESS_RUN_DIR": str(out), **(env or {})}.items():
         patch.setenv(k, v)
-    report.main(argv or usual)
+    report.main(argv)
 
 
 @cache
-def reported() -> Path:
+def reported(fifty=True) -> Path:
     """What the report's program wrote, made once for all tests."""
-    out = Path(report_inputs()[2].name) / "out"
+    folder = tempfile.TemporaryDirectory()
+    KEPT.append(folder)
     with pytest.MonkeyPatch.context() as patch:
-        call_report(patch, out)
-    return out
+        call_report(patch, Path(folder.name) / "out", report_inputs(fifty))
+    return Path(folder.name) / "out"

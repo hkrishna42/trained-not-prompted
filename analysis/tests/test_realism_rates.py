@@ -201,9 +201,74 @@ def test_a_fault_of_the_zero_days_is_sized_by_the_limit_that_the_report_will_use
     assert truth["after_the_rule"]["estimate"] == pytest.approx(-limit, rel=2e-3)
 
 
+def test_a_simulators_own_difference():
+    """In units of the limit and in the direction of the fault: the right one's is what the sizes call `without`, and one that is made
+    wrong by the limit's size is off by the limit there. The opposite fault sees it the other way, and less of it the slower the
+    group sells, because its zero days then stand in long runs, which the rule leaves out (2.2)."""
+    m = rates.make("nb", 20279010, small("nb"))
+    groups, found = rates.groups_of(m, m.sources), rates.sizes(m)
+    right = rates.own_differences(m, m.right, groups)
+    assert set(right) == set(rates.FAULTS)
+    for name, by_row in right.items():
+        assert by_row == pytest.approx({row: x["without"] for row, x in found[name]["the limit"].items()}, abs=1e-9)
+    size = rates.at_each(m, rates.FAULTS["too many zero days"], {row: x["size"] for row, x in found["too many zero days"]["the limit"].items()})
+    wrong = rates.own_differences(m, rates.FAULTS["too many zero days"].put(m.right, size, None), groups)
+    few = list(wrong["too few zero days"].values())
+    assert list(wrong["too many zero days"].values()) == pytest.approx([1.0] * 5, abs=2e-3) and few[0] == pytest.approx(-1, abs=0.01) and few == sorted(few) and few[-1] < -0.5
+    two_items = {**groups, "prices": {row: mine[:12] for row, mine in groups["prices"].items()}}
+    assert rates.own_differences(m, m.right, two_items)["response too weak"] == {"drawn from the data": None}
+
+
+# ---------------------------------------------------------------- 1.4, in the count too
+def test_the_sets_own_list_price_takes_no_day_away():
+    """The count goes through the report's code, with the set's list price as the worlds' (event 3591, A2), and its rows are what they
+    were. With a list price that is far too high for one item, days go, on both sides, and are counted. A set's record has the fitted
+    simulator's own difference, not the true one's."""
+    m, c = rates.make("nb", 20279011, small("nb")), small("nb")
+    window, listed = slice(-180, None), m.record.listed[:, -180:]
+    fitted = sides.held_out(m.sales, m.spec, m.bands, 8.0)
+    ours, true, lost = rates.one_set_of_days(m, fitted)
+    assert lost == 0 and np.array_equal(ours.side.inside[:, window] & listed, fitted.side.inside[:, window] & listed) and np.array_equal(true.right.inside[:, window], ours.side.inside[:, window])
+    groups = rates.groups_of(m, [x["source"] for x in fitted.items])
+    draws = compare.draws(int(m.record.week[-1]) + 1)
+    few = compare.Draws(draws.weeks[:50], lambda n: draws.items(n)[:50])
+    assert compare.compare(m.record, ours.side, groups, few) == compare.compare(m.record, fitted.side, groups, few)
+    cents = sides.flat(m.sales.panel.cents)
+    moved = replace(m, right=replace(m.right, inside=rules.chargeable(cents, np.where(np.arange(150)[:, None] < 6, np.rint(cents.max(axis=1, keepdims=True) * 1.9), cents.max(axis=1, keepdims=True)).astype(np.int64))))
+    ours, true, lost = rates.one_set_of_days(moved, fitted)
+    both = moved.right.inside[:, window] & fitted.side.inside[:, window]
+    assert lost == (listed & fitted.side.inside[:, window] & ~both).sum() > 0 and np.array_equal(ours.side.inside[:, window], both) and np.array_equal(true.right.inside[:, window], both)
+    second = rates.second_part(rates.first_part("nb", 20279011, c), c)
+    assert second["days_lost"] == 0
+    assert second["own"] == rates.own_differences(m, fitted.side, groups) != rates.own_differences(m, m.right, rates.groups_of(m, m.sources))
+
+
+def test_the_days_of_a_set_are_asked_around_its_list_price():
+    """As the worlds' are (1.4). In these sets no promotion is deeper than 0.8 and no price lies above the list price, so all are in."""
+    m = rates.make("edges", 20279605, small("edges"))
+    cents, listed = sides.flat(m.sales.panel.cents), m.record.listed
+    regular = cents.max(axis=1, keepdims=True)
+    assert np.array_equal(m.right.inside, rules.chargeable(cents, np.broadcast_to(regular, cents.shape))) and m.right.inside[listed].all()
+
+
+def test_every_simulator_in_the_count_has_its_own_threshold_and_limit(monkeypatch):
+    """2.5 in the count (event 3591, A1): a wrong simulator is never held against the right one's."""
+    m, held_against, real = rates.make("nb", 20279012, small("nb")), [], compare.compare
+    fitted = sides.held_out(m.sales, m.spec, m.bands, 8.0)
+    monkeypatch.setattr(compare, "RESAMPLES", 50)
+    compare.draws.cache_clear()
+    monkeypatch.setattr(compare, "compare", lambda *a, **k: held_against.append(k.get("standard")) or real(*a, **k))
+    got = rates.verdicts(m, fitted, rates.sizes(m))
+    compare.draws.cache_clear()
+    assert len(held_against) > 20 and set(held_against) == {None}
+    assert all(x is None or len(x) == 3 and x[1] >= (x[0] == "unlike") for rows in got.values() for x in rows.values())
+    assert {x[2] is None for at, x in got["right", "fitted", None].items() if x and at[0] == "prices"} == {True}
+
+
 # ---------------------------------------------------------------- the count
 def verdicts(n, **cells):
-    """n sets of kind nb. cells: {look: {row: how many sets say so, by verdict}}, the rest "not settled"."""
+    """n sets of kind nb. cells: {look: {row: how many sets say so, by verdict}}, the rest "not settled". Only "unlike" has a
+    difference, and no weeks hang together."""
     out = []
     for k in range(n):
         looks = {}
@@ -215,7 +280,7 @@ def verdicts(n, **cells):
                     if at <= k < at + c:
                         verdict = None if v == "none" else v
                     at += c
-                looks.setdefault((simulator, values, fault or None), {})[tuple(row.split("|"))] = verdict
+                looks.setdefault((simulator, values, fault or None), {})[tuple(row.split("|"))] = verdict and (verdict, verdict == "unlike", False)
         out.append({"kind": "nb", "seed": k, "verdicts": looks})
     return out
 
@@ -241,6 +306,26 @@ def test_a_row_is_judged_over_the_sets_that_have_a_result_if_they_are_enough():
     for none, unlike, expected, fails in ((100, 13, "holds", 14), (100, 14, "missed", 14), (101, 0, "not tested", None)):
         got = count(verdicts(200, **{"right|fitted|": {row: {"none": none, "unlike": unlike}}}), planned)["right", None, "volume group 1"]
         assert (got["sets"], got["count"], got["mark"], got["fails_at"]) == (200 - none, unlike, expected, fails)
+
+
+def test_a_difference_and_linked_weeks_are_counted_beside_the_verdicts():
+    """The rate behind "a difference is there" (prof-stats r1) and how often chance passes 0.4 (definitions 4): over the sets with a
+    result, and without a mark. 2.4 has no link between weeks, so it has no count of them."""
+    said = [("within the limit", True, False)] * 5 + [("not settled", True, True)] * 3 + [("unlike", True, False)] * 2 + [("not settled", False, True)] * 4 + [None] * 6
+    sets = [{"kind": "nb", "seed": n, "verdicts": {("right", "fitted", None): {("daily_sales", "volume group 1"): x, ("prices", "drawn from the data"): x and (*x[:2], None)}}} for n, x in enumerate(said)]
+    got = count(sets, [])
+    a, b = got["right", None, "volume group 1"], got["right", None, "drawn from the data"]
+    assert [a[x] for x in ("sets", "unlike", "within the limit", "not settled", "a difference is there", "weeks hang together", "no result")] == [14, 2, 5, 7, 10, 7, 6]
+    assert (b["a difference is there"], b["weeks hang together"], a["mark"], b["mark"]) == (10, None, None, None)
+
+
+def test_what_the_right_simulator_is_itself_off_by():
+    """The median of the sets, with the lines of the fault that it is measured against (prof-stats' first question)."""
+    sets = verdicts(3, **{"the limit|fitted|k too small": {"daily_sales|volume group 1": {"unlike": 1}}, "the limit|true|k too small": {"daily_sales|volume group 1": {"unlike": 1}}})
+    for s, x in zip(sets, (0.5, 0.1, None), strict=True):
+        s["own"] = {"k too small": {"volume group 1": x}}
+    lines = {x["values"]: x for x in rates.judged(sets, [], CONFIG)}
+    assert lines["fitted"]["right_fitted_is_off_by"] == pytest.approx(0.3) and lines["true"]["right_fitted_is_off_by"] is None
 
 
 def test_any_row_at_all_is_counted_over_every_set():
@@ -327,10 +412,21 @@ def test_from_the_config_to_the_marks(program):
     assert len(rows) == len(result["rates"]) and {r["mark"] for r in rows} <= {"holds", "missed", "not tested", ""}
     ours = [r for r in result["rates"] if r["simulator"] == "right" and r["values"] == "fitted" and r["comparison"] == "zero_days"]
     assert len(ours) == 5 and all(r["sets"] == 2 == r["unlike"] + r["within the limit"] + r["not settled"] for r in ours)
+    assert m["days_that_the_list_price_takes_away"] == 0
     sizes = table(out, "sizes")
-    assert {int(r["seed"]) for r in sizes} == {20279101, 20279102} and len(sizes) == 2 * 2 * 25 and all(r["without"] for r in sizes)
+    assert {int(r["seed"]) for r in sizes} == {20279101, 20279102} and len(sizes) == 2 * 2 * 25 and all(r["without"] and r["right_fitted"] for r in sizes)
     seen = table(out, "verdicts")
     assert {int(r["seed"]) for r in seen} == {20279101, 20279102} and len(seen) == 2 * (2 + 7 * 3)
+    for r in result["rates"]:  # every number of a line is there to be counted again
+        if r["row"] == rates.ANY:
+            continue
+        said = [x[f"{r['comparison']}, {r['row']}"].split("; ") for x in seen if (x["simulator"], x["values"], x["fault"]) == (r["simulator"], r["values"], r["fault"] or "")]
+        said = [x for x in said if x not in (["no result"], [""])]
+        assert [len(said), *(sum(word in x for x in said) for word in (*rates.VERDICTS, "a difference is there"))] == [r[k] for k in ("sets", *rates.VERDICTS, "a difference is there")]
+        assert r["weeks hang together"] == (None if r["comparison"] == "prices" else sum("weeks hang together" in x for x in said))
+    own = [float(x["right_fitted"]) for x in sizes if (x["fault"], x["times"], x["row"]) == ("too many zero days", "the limit", "volume group 5")]
+    line = next(r for r in result["rates"] if (r["simulator"], r["values"], r["fault"], r["row"]) == ("the limit", "fitted", "too many zero days", "volume group 5"))
+    assert line["right_fitted_is_off_by"] == pytest.approx(sum(own) / 2) and len(own) == 2
     assert result["bounds_on_k"].keys() == {"the fitting code", "storegym"} and result["code"]["realism"]["compare.py"] == fit.sha256(sides.HERE / "compare.py")
     read_back = report.counted(out)  # as T2.10's program reads it
     assert (read_back["run"], read_back["marks"], read_back["missed"], read_back["not_tested"]) == ("out", 70, m["missed"], m["not_tested"]) and read_back["says"]

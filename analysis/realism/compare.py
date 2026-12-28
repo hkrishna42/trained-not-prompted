@@ -1,5 +1,5 @@
 """The five comparisons of the realism report (T2.10): where simulated demand is unlike the recorded sales. "1.4" and the like
-are sections of docs/review_responses/T2.10a-definitions.md, on which prof-stats ruled (events 3132, 3156 and 3366).
+are sections of docs/review_responses/T2.10a-definitions.md, on which prof-stats ruled (events 3132, 3156, 3366 and 3591).
 
 Both sides come down to sums over days, by price week: observed on the recorded side, expected on the simulated one, from
 the simulator's own distribution (1.1). A difference is a function of such sums, so a resample of the price weeks is a matrix
@@ -24,6 +24,7 @@ from storegym.env import quantile
 COMPARISONS = ("daily_sales", "zero_days", "weekdays", "prices", "high_days")  # 2.1 to 2.5
 RESAMPLES, SEED = 20_000, 20261223                     # 1.5: protocol 7.3's
 FEW = 5                                                # the items that a result needs behind it (section 5)
+LINKED = 0.4                                           # 1.5: above this link between its weeks, a row's interval is probably too short
 DAILY_LIMIT, WEEKDAY_LIMIT = 0.05, 0.10                # 2.1, 2.3
 PRICE_LIMITS = (3 ** (-1 / 3), 3 ** (1 / 3))           # 2.4
 HIGH = 0.95                                            # 2.5: a day is high above the count that has this probability
@@ -201,6 +202,21 @@ def margins(blocks, difference, weeks) -> tuple[np.ndarray, float, np.ndarray]:
     return np.concatenate(gaps), margin(largest_distance, n), np.concatenate(own)
 
 
+def link(sums, difference, at: int = 0) -> dict:
+    """1.5: one of the row's differences without each price week in turn, and its link between weeks, which is the
+    autocorrelation of these values from one week to the next. None where there is no such number."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        without = difference(sums.sum(axis=0) - sums)[:, at]
+        gap = without - without.mean()
+        spread, together = float(gap @ gap), float(gap[1:] @ gap[:-1])
+    return {"link_between_weeks": together / spread if spread > 1e-20 else None, "without_each_week": [float(x) if math.isfinite(x) else None for x in without]}
+
+
+def linked(row: dict) -> bool:
+    """Whether the weeks behind a row hang together so strongly that its interval is probably too short (1.5)."""
+    return (row.get("link_between_weeks") or 0.0) > LINKED
+
+
 # ---------------------------------------------------------------- 1.6: the verdicts
 def judge(estimate: float, wide: float, limits, none: float = 0.0) -> tuple[str, bool]:
     """(the verdict, whether the interval leaves out `none`, which is no difference)."""
@@ -256,12 +272,29 @@ def weekday_index(t) -> np.ndarray:
     return mean / mean.mean(axis=-1, keepdims=True)
 
 
-class Pair:
-    """The recorded and the simulated side, ready to be compared for any group of item-stores (`mine`)."""
+def counts_to_print(y, item) -> list[int]:
+    """The counts at which a curve of 2.1 may be printed (section 5): from the lowest up, each as soon as FEW items have a selling
+    day between it and the one before, and FEW beyond the last. y: units on the days that count, item-stores x days."""
+    items, at = np.unique(item, return_inverse=True)
+    sold = np.zeros((len(items), int(y.max(initial=0)) + 1), dtype=bool)
+    sold[at[:, None], y] = True
+    enough = lambda a, b=None: sold[:, a:b].any(axis=1).sum() >= FEW
+    out, last = [], 0
+    for x in range(1, sold.shape[1]):
+        if enough(last + 1, x + 1):
+            out.append(last := x)
+    while out and not enough(out[-1] + 1):
+        out.pop()
+    return out
 
-    def __init__(self, r: Record, s: Side, drawn: Draws | None = None, seen=None):
+
+class Pair:
+    """The recorded and the simulated side, ready to be compared for any group of item-stores (`mine`). `standard`: the pair whose
+    threshold and limit the high days are held against, if not this one (2.5)."""
+
+    def __init__(self, r: Record, s: Side, drawn: Draws | None = None, seen=None, standard: Pair | None = None):
         window = slice(-len(r.week), None)
-        self.r, self.seen, self.sim = r, seen or Recorded(r), Simulated(r, s)
+        self.r, self.seen, self.sim, self.standard = r, seen or Recorded(r), Simulated(r, s), standard
         self.on = r.listed[:, window] & s.inside[:, window]  # the scored days: 1.4
         self.starts = np.flatnonzero(np.diff(r.week, prepend=-1))
         self.drawn = drawn or draws(len(self.starts))
@@ -269,7 +302,11 @@ class Pair:
 
     @cached_property
     def high(self) -> np.ndarray:
-        return self.sim.high()
+        return self.standard.high if self.standard else self.sim.high()
+
+    def above(self, side, mine) -> np.ndarray:
+        """2.5's two sums of one side by price week: the days above c, and the days after the rule."""
+        return self.by_week(mine, side.above(self.high), 1 - side.suspect)
 
     def by_week(self, mine, *quantities) -> np.ndarray:
         """Price weeks x quantities, added up over the scored days of these item-stores."""
@@ -285,14 +322,15 @@ class Pair:
             """t: the recorded parts, as many simulated ones, the recorded whole, the simulated whole."""
             n = t.shape[-1] // 2 - 1
             return t[..., n:2 * n] / t[..., -1:] - t[..., :n] / t[..., -2:-1]
-        some = np.array_split(np.arange(top), -(-top // BLOCK))
-        row = largest(*margins([np.hstack([recorded[:, x], simulated[:, x], whole]) for x in some], gap, self.drawn.weeks), DAILY_LIMIT)
+        at = lambda x: np.hstack([recorded[:, x], simulated[:, x], whole])
+        row = largest(*margins([at(x) for x in np.array_split(np.arange(top), -(-top // BLOCK))], gap, self.drawn.weeks), DAILY_LIMIT)
+        row |= link(at([row["at"]]), gap)
         recorded, simulated = (part.sum(axis=0) / days for part, days in zip((recorded, simulated), whole.sum(axis=0), strict=True))
         units = {name: self.by_week(mine, side.units, np.ones(side.units.shape), 1 - side.suspect).sum(axis=0) for name, side in (("recorded", self.seen), ("simulated", self.sim))}
         x = row["at"]
         return {**row, "at": x + 1, "farthest_at": row["farthest_at"] + 1, "recorded": float(recorded[x]), "simulated": float(simulated[x]),
                 "mean_units_a_day": {name: {OVER_ALL: float(u / n), AFTER: float(u / kept)} for name, (u, n, kept) in units.items()},
-                "curve": {"recorded": recorded.tolist(), "simulated": simulated.tolist()}}
+                "curve": {"recorded": recorded.tolist(), "simulated": simulated.tolist(), "printed_at": counts_to_print(self.r.y[mine, -len(self.r.week):] * self.on[mine], self.r.item[mine])}}
 
     def zero_days(self, mine) -> dict:
         after, over_all = (self.by_week(mine, *(q for side in (self.seen, self.sim) for q in part(side))) for part in
@@ -301,8 +339,10 @@ class Pair:
         t, u = after.sum(axis=0), over_all.sum(axis=0)
         limit = zero_limit(t[0] / t[1])
         verdict, shown_by = judge_zero_days((a[0], wide), (b[0], wide_all), limit)
-        return {"after_the_rule": {**interval(a[0], wide), "recorded": float(t[0] / t[1]), "simulated": float(t[2] / t[3])},
-                "over_all_days": {**interval(b[0], wide_all), "recorded": float(u[0] / u[1]), "simulated": float(u[2] / u[3])},
+        links = [link(sums, share_gap) for sums in (after, over_all)]
+        return {"after_the_rule": {**interval(a[0], wide), "recorded": float(t[0] / t[1]), "simulated": float(t[2] / t[3]), **links[0]},
+                "over_all_days": {**interval(b[0], wide_all), "recorded": float(u[0] / u[1]), "simulated": float(u[2] / u[3]), **links[1]},
+                "link_between_weeks": max((x["link_between_weeks"] for x in links if x["link_between_weeks"] is not None), default=None),
                 "share_in_long_runs": {"recorded": float(1 - t[1] / u[1]), "simulated": float(1 - t[3] / u[3])},
                 "limit": limit, "verdict": verdict, "a_difference_is_there": bool(shown_by), "shown_by": shown_by}
 
@@ -310,19 +350,21 @@ class Pair:
         sums = np.zeros((4, len(self.starts), 7))
         for n, a in enumerate((self.seen.units, 1 - self.seen.suspect, self.sim.units, 1 - self.sim.suspect)):
             np.add.at(sums[n], (self.r.week, self.r.weekday), (a[mine] * self.on[mine]).sum(axis=0) * ~self.r.event)
-        sums = np.hstack(sums)
-        row = largest(*margins([sums], lambda t: weekday_index(t[..., 14:]) - weekday_index(t[..., :14]), self.drawn.weeks), WEEKDAY_LIMIT)
+        sums, gap = np.hstack(sums), lambda t: weekday_index(t[..., 14:]) - weekday_index(t[..., :14])
+        row = largest(*margins([sums], gap, self.drawn.weeks), WEEKDAY_LIMIT)
+        row |= link(sums, gap, row["at"])
         d, t = row["at"], sums.sum(axis=0)
         recorded, simulated = weekday_index(t[:14]), weekday_index(t[14:])
         return {**row, "recorded": float(recorded[d]), "simulated": float(simulated[d]), "curve": {"recorded": recorded.tolist(), "simulated": simulated.tolist()}}
 
     def high_days(self, mine) -> dict:
-        sums = self.by_week(mine, *(q for side in (self.seen, self.sim) for q in (side.above(self.high), 1 - side.suspect)))
+        simulated = self.above(self.sim, mine)
+        sums = np.hstack([self.above(self.seen, mine), simulated])
         gap, wide, _ = margins([sums], share_gap, self.drawn.weeks)
-        t = sums.sum(axis=0)
-        limit = float(t[2] / t[3] / 2)
+        t, limits = sums.sum(axis=0), (self.standard.above(self.standard.sim, mine) if self.standard else simulated).sum(axis=0)
+        limit = float(limits[0] / limits[1] / 2)
         verdict, there = judge(gap[0], wide, (-limit, limit))
-        return {**interval(gap[0], wide), "limit": limit, "verdict": verdict, "a_difference_is_there": there, "recorded": float(t[0] / t[1]), "simulated": float(t[2] / t[3])}
+        return {**interval(gap[0], wide), "limit": limit, "verdict": verdict, "a_difference_is_there": there, "recorded": float(t[0] / t[1]), "simulated": float(t[2] / t[3]), **link(sums, share_gap)}
 
     def prices(self, mine) -> dict:
         y, m, v = self.price_weeks(mine)
@@ -354,13 +396,13 @@ class Pair:
         return y, m, np.where(m > 0, high, 0.0)
 
 
-def compare(r: Record, s: Side, groups: dict, drawn: Draws | None = None, seen=None) -> list[dict]:
+def compare(r: Record, s: Side, groups: dict, drawn: Draws | None = None, seen=None, standard: Side | None = None) -> list[dict]:
     """One row for each group of each comparison. groups: {comparison: {row: its item-stores}}. `seen` stands in for the
-    recorded sales where a true difference is worked out."""
-    pair, out = Pair(r, s, drawn, seen), []
+    recorded sales where a true difference is worked out. `standard` is the held-out side where `s` is the worlds' (2.5)."""
+    pair, out = Pair(r, s, drawn, seen, standard and Pair(r, standard, drawn, seen)), []
     for name in COMPARISONS:
         for row, mine in groups.get(name, {}).items():
-            n = len(np.unique(r.item[mine]))
+            n = len(np.unique(r.item[mine][pair.on[mine].any(axis=1)]))  # an item without a day that counts stands behind nothing (1.4)
             result = getattr(pair, name)(mine) if n >= FEW else {"verdict": None, "why_none": "fewer than five items"}
             out.append({"comparison": name, "row": row, "items": n, **result})
     return out
