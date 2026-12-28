@@ -1,0 +1,1714 @@
+{
+ "note": "Simulated sales. A check of the code against docs/review_responses/T2.10a-expected.md, section 6; no rate here is a result.",
+ "runs": {
+  "old": "R-20261228-033129-792f2f",
+  "new": "R-20261228-051336-26800c"
+ },
+ "before_sha256": "ca6e92965a238ff225fd9cbf35c6134333e2095e562e2b98f2af0d09ada56dac",
+ "now_sha256": "785e7b9be49837f577f4b0ece8af75e622d3541a28657446e6b26fde06828175",
+ "tables": {
+  "sizes": {
+   "rows": 1580,
+   "different": 0
+  },
+  "verdicts": {
+   "cells": 7410,
+   "changes": {
+    "weekdays: not settled -> within the limit": 254,
+    "daily_sales: not settled -> within the limit": 35
+   },
+   "unlike_in_both": 2031,
+   "unlike_in_one_only": 0,
+   "left_within_the_limit": 0
+  },
+  "within_the_limit": {
+   "daily_sales, right, fitted": {
+    "old": {
+     "of": [
+      150,
+      150
+     ],
+     "by_row": {
+      "nb, volume group 1": [
+       10,
+       10
+      ],
+      "nb, volume group 2": [
+       10,
+       10
+      ],
+      "nb, volume group 3": [
+       10,
+       10
+      ],
+      "nb, volume group 4": [
+       10,
+       10
+      ],
+      "nb, volume group 5": [
+       10,
+       10
+      ],
+      "zinb, volume group 1": [
+       10,
+       10
+      ],
+      "zinb, volume group 2": [
+       10,
+       10
+      ],
+      "zinb, volume group 3": [
+       10,
+       10
+      ],
+      "zinb, volume group 4": [
+       10,
+       10
+      ],
+      "zinb, volume group 5": [
+       10,
+       10
+      ],
+      "edges, volume group 1": [
+       10,
+       10
+      ],
+      "edges, volume group 2": [
+       10,
+       10
+      ],
+      "edges, volume group 3": [
+       10,
+       10
+      ],
+      "edges, volume group 4": [
+       10,
+       10
+      ],
+      "edges, volume group 5": [
+       10,
+       10
+      ]
+     }
+    },
+    "new": {
+     "of": [
+      150,
+      150
+     ],
+     "by_row": {
+      "nb, volume group 1": [
+       10,
+       10
+      ],
+      "nb, volume group 2": [
+       10,
+       10
+      ],
+      "nb, volume group 3": [
+       10,
+       10
+      ],
+      "nb, volume group 4": [
+       10,
+       10
+      ],
+      "nb, volume group 5": [
+       10,
+       10
+      ],
+      "zinb, volume group 1": [
+       10,
+       10
+      ],
+      "zinb, volume group 2": [
+       10,
+       10
+      ],
+      "zinb, volume group 3": [
+       10,
+       10
+      ],
+      "zinb, volume group 4": [
+       10,
+       10
+      ],
+      "zinb, volume group 5": [
+       10,
+       10
+      ],
+      "edges, volume group 1": [
+       10,
+       10
+      ],
+      "edges, volume group 2": [
+       10,
+       10
+      ],
+      "edges, volume group 3": [
+       10,
+       10
+      ],
+      "edges, volume group 4": [
+       10,
+       10
+      ],
+      "edges, volume group 5": [
+       10,
+       10
+      ]
+     }
+    }
+   },
+   "daily_sales, right, true": {
+    "old": {
+     "of": [
+      150,
+      150
+     ],
+     "by_row": {
+      "nb, volume group 1": [
+       10,
+       10
+      ],
+      "nb, volume group 2": [
+       10,
+       10
+      ],
+      "nb, volume group 3": [
+       10,
+       10
+      ],
+      "nb, volume group 4": [
+       10,
+       10
+      ],
+      "nb, volume group 5": [
+       10,
+       10
+      ],
+      "zinb, volume group 1": [
+       10,
+       10
+      ],
+      "zinb, volume group 2": [
+       10,
+       10
+      ],
+      "zinb, volume group 3": [
+       10,
+       10
+      ],
+      "zinb, volume group 4": [
+       10,
+       10
+      ],
+      "zinb, volume group 5": [
+       10,
+       10
+      ],
+      "edges, volume group 1": [
+       10,
+       10
+      ],
+      "edges, volume group 2": [
+       10,
+       10
+      ],
+      "edges, volume group 3": [
+       10,
+       10
+      ],
+      "edges, volume group 4": [
+       10,
+       10
+      ],
+      "edges, volume group 5": [
+       10,
+       10
+      ]
+     }
+    },
+    "new": {
+     "of": [
+      150,
+      150
+     ],
+     "by_row": {
+      "nb, volume group 1": [
+       10,
+       10
+      ],
+      "nb, volume group 2": [
+       10,
+       10
+      ],
+      "nb, volume group 3": [
+       10,
+       10
+      ],
+      "nb, volume group 4": [
+       10,
+       10
+      ],
+      "nb, volume group 5": [
+       10,
+       10
+      ],
+      "zinb, volume group 1": [
+       10,
+       10
+      ],
+      "zinb, volume group 2": [
+       10,
+       10
+      ],
+      "zinb, volume group 3": [
+       10,
+       10
+      ],
+      "zinb, volume group 4": [
+       10,
+       10
+      ],
+      "zinb, volume group 5": [
+       10,
+       10
+      ],
+      "edges, volume group 1": [
+       10,
+       10
+      ],
+      "edges, volume group 2": [
+       10,
+       10
+      ],
+      "edges, volume group 3": [
+       10,
+       10
+      ],
+      "edges, volume group 4": [
+       10,
+       10
+      ],
+      "edges, volume group 5": [
+       10,
+       10
+      ]
+     }
+    }
+   },
+   "daily_sales, the limit, true": {
+    "old": {
+     "of": [
+      0,
+      150
+     ],
+     "by_row": {
+      "nb, volume group 1": [
+       0,
+       10
+      ],
+      "nb, volume group 2": [
+       0,
+       10
+      ],
+      "nb, volume group 3": [
+       0,
+       10
+      ],
+      "nb, volume group 4": [
+       0,
+       10
+      ],
+      "nb, volume group 5": [
+       0,
+       10
+      ],
+      "zinb, volume group 1": [
+       0,
+       10
+      ],
+      "zinb, volume group 2": [
+       0,
+       10
+      ],
+      "zinb, volume group 3": [
+       0,
+       10
+      ],
+      "zinb, volume group 4": [
+       0,
+       10
+      ],
+      "zinb, volume group 5": [
+       0,
+       10
+      ],
+      "edges, volume group 1": [
+       0,
+       10
+      ],
+      "edges, volume group 2": [
+       0,
+       10
+      ],
+      "edges, volume group 3": [
+       0,
+       10
+      ],
+      "edges, volume group 4": [
+       0,
+       10
+      ],
+      "edges, volume group 5": [
+       0,
+       10
+      ]
+     }
+    },
+    "new": {
+     "of": [
+      1,
+      150
+     ],
+     "by_row": {
+      "nb, volume group 1": [
+       1,
+       10
+      ],
+      "nb, volume group 2": [
+       0,
+       10
+      ],
+      "nb, volume group 3": [
+       0,
+       10
+      ],
+      "nb, volume group 4": [
+       0,
+       10
+      ],
+      "nb, volume group 5": [
+       0,
+       10
+      ],
+      "zinb, volume group 1": [
+       0,
+       10
+      ],
+      "zinb, volume group 2": [
+       0,
+       10
+      ],
+      "zinb, volume group 3": [
+       0,
+       10
+      ],
+      "zinb, volume group 4": [
+       0,
+       10
+      ],
+      "zinb, volume group 5": [
+       0,
+       10
+      ],
+      "edges, volume group 1": [
+       0,
+       10
+      ],
+      "edges, volume group 2": [
+       0,
+       10
+      ],
+      "edges, volume group 3": [
+       0,
+       10
+      ],
+      "edges, volume group 4": [
+       0,
+       10
+      ],
+      "edges, volume group 5": [
+       0,
+       10
+      ]
+     }
+    }
+   },
+   "daily_sales, the limit, fitted": {
+    "old": {
+     "of": [
+      1,
+      150
+     ],
+     "by_row": {
+      "nb, volume group 1": [
+       0,
+       10
+      ],
+      "nb, volume group 2": [
+       0,
+       10
+      ],
+      "nb, volume group 3": [
+       0,
+       10
+      ],
+      "nb, volume group 4": [
+       0,
+       10
+      ],
+      "nb, volume group 5": [
+       0,
+       10
+      ],
+      "zinb, volume group 1": [
+       0,
+       10
+      ],
+      "zinb, volume group 2": [
+       0,
+       10
+      ],
+      "zinb, volume group 3": [
+       0,
+       10
+      ],
+      "zinb, volume group 4": [
+       0,
+       10
+      ],
+      "zinb, volume group 5": [
+       0,
+       10
+      ],
+      "edges, volume group 1": [
+       0,
+       10
+      ],
+      "edges, volume group 2": [
+       0,
+       10
+      ],
+      "edges, volume group 3": [
+       0,
+       10
+      ],
+      "edges, volume group 4": [
+       0,
+       10
+      ],
+      "edges, volume group 5": [
+       1,
+       10
+      ]
+     }
+    },
+    "new": {
+     "of": [
+      4,
+      150
+     ],
+     "by_row": {
+      "nb, volume group 1": [
+       1,
+       10
+      ],
+      "nb, volume group 2": [
+       0,
+       10
+      ],
+      "nb, volume group 3": [
+       0,
+       10
+      ],
+      "nb, volume group 4": [
+       1,
+       10
+      ],
+      "nb, volume group 5": [
+       0,
+       10
+      ],
+      "zinb, volume group 1": [
+       0,
+       10
+      ],
+      "zinb, volume group 2": [
+       0,
+       10
+      ],
+      "zinb, volume group 3": [
+       0,
+       10
+      ],
+      "zinb, volume group 4": [
+       0,
+       10
+      ],
+      "zinb, volume group 5": [
+       0,
+       10
+      ],
+      "edges, volume group 1": [
+       0,
+       10
+      ],
+      "edges, volume group 2": [
+       0,
+       10
+      ],
+      "edges, volume group 3": [
+       0,
+       10
+      ],
+      "edges, volume group 4": [
+       0,
+       10
+      ],
+      "edges, volume group 5": [
+       2,
+       10
+      ]
+     }
+    }
+   },
+   "daily_sales, twice the limit, fitted": {
+    "old": {
+     "of": [
+      0,
+      150
+     ],
+     "by_row": {
+      "nb, volume group 1": [
+       0,
+       10
+      ],
+      "nb, volume group 2": [
+       0,
+       10
+      ],
+      "nb, volume group 3": [
+       0,
+       10
+      ],
+      "nb, volume group 4": [
+       0,
+       10
+      ],
+      "nb, volume group 5": [
+       0,
+       10
+      ],
+      "zinb, volume group 1": [
+       0,
+       10
+      ],
+      "zinb, volume group 2": [
+       0,
+       10
+      ],
+      "zinb, volume group 3": [
+       0,
+       10
+      ],
+      "zinb, volume group 4": [
+       0,
+       10
+      ],
+      "zinb, volume group 5": [
+       0,
+       10
+      ],
+      "edges, volume group 1": [
+       0,
+       10
+      ],
+      "edges, volume group 2": [
+       0,
+       10
+      ],
+      "edges, volume group 3": [
+       0,
+       10
+      ],
+      "edges, volume group 4": [
+       0,
+       10
+      ],
+      "edges, volume group 5": [
+       0,
+       10
+      ]
+     }
+    },
+    "new": {
+     "of": [
+      0,
+      150
+     ],
+     "by_row": {
+      "nb, volume group 1": [
+       0,
+       10
+      ],
+      "nb, volume group 2": [
+       0,
+       10
+      ],
+      "nb, volume group 3": [
+       0,
+       10
+      ],
+      "nb, volume group 4": [
+       0,
+       10
+      ],
+      "nb, volume group 5": [
+       0,
+       10
+      ],
+      "zinb, volume group 1": [
+       0,
+       10
+      ],
+      "zinb, volume group 2": [
+       0,
+       10
+      ],
+      "zinb, volume group 3": [
+       0,
+       10
+      ],
+      "zinb, volume group 4": [
+       0,
+       10
+      ],
+      "zinb, volume group 5": [
+       0,
+       10
+      ],
+      "edges, volume group 1": [
+       0,
+       10
+      ],
+      "edges, volume group 2": [
+       0,
+       10
+      ],
+      "edges, volume group 3": [
+       0,
+       10
+      ],
+      "edges, volume group 4": [
+       0,
+       10
+      ],
+      "edges, volume group 5": [
+       0,
+       10
+      ]
+     }
+    }
+   },
+   "weekdays, right, fitted": {
+    "old": {
+     "of": [
+      19,
+      90
+     ],
+     "by_row": {
+      "nb, FOODS_1": [
+       3,
+       10
+      ],
+      "nb, FOODS_2": [
+       2,
+       10
+      ],
+      "nb, FOODS_3": [
+       1,
+       10
+      ],
+      "zinb, FOODS_1": [
+       0,
+       10
+      ],
+      "zinb, FOODS_2": [
+       2,
+       10
+      ],
+      "zinb, FOODS_3": [
+       0,
+       10
+      ],
+      "edges, FOODS_1": [
+       4,
+       10
+      ],
+      "edges, FOODS_2": [
+       4,
+       10
+      ],
+      "edges, FOODS_3": [
+       3,
+       10
+      ]
+     }
+    },
+    "new": {
+     "of": [
+      53,
+      90
+     ],
+     "by_row": {
+      "nb, FOODS_1": [
+       7,
+       10
+      ],
+      "nb, FOODS_2": [
+       8,
+       10
+      ],
+      "nb, FOODS_3": [
+       7,
+       10
+      ],
+      "zinb, FOODS_1": [
+       3,
+       10
+      ],
+      "zinb, FOODS_2": [
+       4,
+       10
+      ],
+      "zinb, FOODS_3": [
+       2,
+       10
+      ],
+      "edges, FOODS_1": [
+       8,
+       10
+      ],
+      "edges, FOODS_2": [
+       8,
+       10
+      ],
+      "edges, FOODS_3": [
+       6,
+       10
+      ]
+     }
+    }
+   },
+   "weekdays, right, true": {
+    "old": {
+     "of": [
+      21,
+      90
+     ],
+     "by_row": {
+      "nb, FOODS_1": [
+       3,
+       10
+      ],
+      "nb, FOODS_2": [
+       2,
+       10
+      ],
+      "nb, FOODS_3": [
+       1,
+       10
+      ],
+      "zinb, FOODS_1": [
+       0,
+       10
+      ],
+      "zinb, FOODS_2": [
+       2,
+       10
+      ],
+      "zinb, FOODS_3": [
+       0,
+       10
+      ],
+      "edges, FOODS_1": [
+       7,
+       10
+      ],
+      "edges, FOODS_2": [
+       3,
+       10
+      ],
+      "edges, FOODS_3": [
+       3,
+       10
+      ]
+     }
+    },
+    "new": {
+     "of": [
+      56,
+      90
+     ],
+     "by_row": {
+      "nb, FOODS_1": [
+       7,
+       10
+      ],
+      "nb, FOODS_2": [
+       9,
+       10
+      ],
+      "nb, FOODS_3": [
+       6,
+       10
+      ],
+      "zinb, FOODS_1": [
+       3,
+       10
+      ],
+      "zinb, FOODS_2": [
+       5,
+       10
+      ],
+      "zinb, FOODS_3": [
+       3,
+       10
+      ],
+      "edges, FOODS_1": [
+       8,
+       10
+      ],
+      "edges, FOODS_2": [
+       8,
+       10
+      ],
+      "edges, FOODS_3": [
+       7,
+       10
+      ]
+     }
+    }
+   },
+   "weekdays, the limit, true": {
+    "old": {
+     "of": [
+      0,
+      90
+     ],
+     "by_row": {
+      "nb, FOODS_1": [
+       0,
+       10
+      ],
+      "nb, FOODS_2": [
+       0,
+       10
+      ],
+      "nb, FOODS_3": [
+       0,
+       10
+      ],
+      "zinb, FOODS_1": [
+       0,
+       10
+      ],
+      "zinb, FOODS_2": [
+       0,
+       10
+      ],
+      "zinb, FOODS_3": [
+       0,
+       10
+      ],
+      "edges, FOODS_1": [
+       0,
+       10
+      ],
+      "edges, FOODS_2": [
+       0,
+       10
+      ],
+      "edges, FOODS_3": [
+       0,
+       10
+      ]
+     }
+    },
+    "new": {
+     "of": [
+      0,
+      90
+     ],
+     "by_row": {
+      "nb, FOODS_1": [
+       0,
+       10
+      ],
+      "nb, FOODS_2": [
+       0,
+       10
+      ],
+      "nb, FOODS_3": [
+       0,
+       10
+      ],
+      "zinb, FOODS_1": [
+       0,
+       10
+      ],
+      "zinb, FOODS_2": [
+       0,
+       10
+      ],
+      "zinb, FOODS_3": [
+       0,
+       10
+      ],
+      "edges, FOODS_1": [
+       0,
+       10
+      ],
+      "edges, FOODS_2": [
+       0,
+       10
+      ],
+      "edges, FOODS_3": [
+       0,
+       10
+      ]
+     }
+    }
+   },
+   "weekdays, the limit, fitted": {
+    "old": {
+     "of": [
+      0,
+      90
+     ],
+     "by_row": {
+      "nb, FOODS_1": [
+       0,
+       10
+      ],
+      "nb, FOODS_2": [
+       0,
+       10
+      ],
+      "nb, FOODS_3": [
+       0,
+       10
+      ],
+      "zinb, FOODS_1": [
+       0,
+       10
+      ],
+      "zinb, FOODS_2": [
+       0,
+       10
+      ],
+      "zinb, FOODS_3": [
+       0,
+       10
+      ],
+      "edges, FOODS_1": [
+       0,
+       10
+      ],
+      "edges, FOODS_2": [
+       0,
+       10
+      ],
+      "edges, FOODS_3": [
+       0,
+       10
+      ]
+     }
+    },
+    "new": {
+     "of": [
+      0,
+      90
+     ],
+     "by_row": {
+      "nb, FOODS_1": [
+       0,
+       10
+      ],
+      "nb, FOODS_2": [
+       0,
+       10
+      ],
+      "nb, FOODS_3": [
+       0,
+       10
+      ],
+      "zinb, FOODS_1": [
+       0,
+       10
+      ],
+      "zinb, FOODS_2": [
+       0,
+       10
+      ],
+      "zinb, FOODS_3": [
+       0,
+       10
+      ],
+      "edges, FOODS_1": [
+       0,
+       10
+      ],
+      "edges, FOODS_2": [
+       0,
+       10
+      ],
+      "edges, FOODS_3": [
+       0,
+       10
+      ]
+     }
+    }
+   },
+   "weekdays, twice the limit, fitted": {
+    "old": {
+     "of": [
+      0,
+      90
+     ],
+     "by_row": {
+      "nb, FOODS_1": [
+       0,
+       10
+      ],
+      "nb, FOODS_2": [
+       0,
+       10
+      ],
+      "nb, FOODS_3": [
+       0,
+       10
+      ],
+      "zinb, FOODS_1": [
+       0,
+       10
+      ],
+      "zinb, FOODS_2": [
+       0,
+       10
+      ],
+      "zinb, FOODS_3": [
+       0,
+       10
+      ],
+      "edges, FOODS_1": [
+       0,
+       10
+      ],
+      "edges, FOODS_2": [
+       0,
+       10
+      ],
+      "edges, FOODS_3": [
+       0,
+       10
+      ]
+     }
+    },
+    "new": {
+     "of": [
+      0,
+      90
+     ],
+     "by_row": {
+      "nb, FOODS_1": [
+       0,
+       10
+      ],
+      "nb, FOODS_2": [
+       0,
+       10
+      ],
+      "nb, FOODS_3": [
+       0,
+       10
+      ],
+      "zinb, FOODS_1": [
+       0,
+       10
+      ],
+      "zinb, FOODS_2": [
+       0,
+       10
+      ],
+      "zinb, FOODS_3": [
+       0,
+       10
+      ],
+      "edges, FOODS_1": [
+       0,
+       10
+      ],
+      "edges, FOODS_2": [
+       0,
+       10
+      ],
+      "edges, FOODS_3": [
+       0,
+       10
+      ]
+     }
+    }
+   }
+  }
+ },
+ "side_by_side": {
+  "rows": 7230,
+  "without_a_result": 440,
+  "there": 3890,
+  "there_differs": 0,
+  "farthest_beyond_the_interval": 0,
+  "largest_change_of_a_number": 0.0,
+  "changes": {
+   "weekdays: not settled -> within the limit": 254,
+   "daily_sales: not settled -> within the limit": 35
+  },
+  "cpu_seconds": {
+   "old": 264.2963069999997,
+   "new": 299.9827159999995
+  },
+  "sets": [
+   {
+    "kind": "nb",
+    "seed": 20279001,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 15,
+     "daily_sales: not settled -> within the limit": 1
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 136,
+    "cpu_seconds": {
+     "new": 11.663568000000016,
+     "old": 9.424542999999986
+    }
+   },
+   {
+    "kind": "nb",
+    "seed": 20279002,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 11,
+     "daily_sales: not settled -> within the limit": 3
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 122,
+    "cpu_seconds": {
+     "new": 10.412820000000014,
+     "old": 9.411501000000001
+    }
+   },
+   {
+    "kind": "nb",
+    "seed": 20279003,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 14
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 123,
+    "cpu_seconds": {
+     "new": 9.685611999999995,
+     "old": 8.583679
+    }
+   },
+   {
+    "kind": "nb",
+    "seed": 20279004,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "daily_sales: not settled -> within the limit": 2,
+     "weekdays: not settled -> within the limit": 1
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 129,
+    "cpu_seconds": {
+     "new": 10.624092999999966,
+     "old": 9.53512900000004
+    }
+   },
+   {
+    "kind": "nb",
+    "seed": 20279005,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 16,
+     "daily_sales: not settled -> within the limit": 1
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 127,
+    "cpu_seconds": {
+     "new": 10.337303000000006,
+     "old": 9.06421700000002
+    }
+   },
+   {
+    "kind": "nb",
+    "seed": 20279006,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 8,
+     "daily_sales: not settled -> within the limit": 2
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 126,
+    "cpu_seconds": {
+     "new": 10.052538999999989,
+     "old": 8.677990000000044
+    }
+   },
+   {
+    "kind": "nb",
+    "seed": 20279007,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 18,
+     "daily_sales: not settled -> within the limit": 1
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 127,
+    "cpu_seconds": {
+     "new": 9.937971000000005,
+     "old": 9.032134000000028
+    }
+   },
+   {
+    "kind": "nb",
+    "seed": 20279008,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 10,
+     "daily_sales: not settled -> within the limit": 1
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 128,
+    "cpu_seconds": {
+     "new": 8.65107200000007,
+     "old": 7.980074999999971
+    }
+   },
+   {
+    "kind": "nb",
+    "seed": 20279009,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 15,
+     "daily_sales: not settled -> within the limit": 2
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 121,
+    "cpu_seconds": {
+     "new": 9.669623000000016,
+     "old": 8.992700999999983
+    }
+   },
+   {
+    "kind": "nb",
+    "seed": 20279010,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 14,
+     "daily_sales: not settled -> within the limit": 1
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 118,
+    "cpu_seconds": {
+     "new": 10.059136999999993,
+     "old": 8.688755999999984
+    }
+   },
+   {
+    "kind": "zinb",
+    "seed": 20279301,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 13
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 114,
+    "cpu_seconds": {
+     "new": 10.310936000000027,
+     "old": 9.031304000000006
+    }
+   },
+   {
+    "kind": "zinb",
+    "seed": 20279302,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 8
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 124,
+    "cpu_seconds": {
+     "new": 9.618608000000052,
+     "old": 8.944045999999958
+    }
+   },
+   {
+    "kind": "zinb",
+    "seed": 20279303,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 13
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 123,
+    "cpu_seconds": {
+     "new": 10.72895299999999,
+     "old": 9.378051000000028
+    }
+   },
+   {
+    "kind": "zinb",
+    "seed": 20279304,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {},
+    "farthest_beyond_the_interval": 0,
+    "there": 128,
+    "cpu_seconds": {
+     "new": 10.359785000000016,
+     "old": 9.471982999999994
+    }
+   },
+   {
+    "kind": "zinb",
+    "seed": 20279305,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 1
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 130,
+    "cpu_seconds": {
+     "new": 10.240826000000055,
+     "old": 9.192465999999996
+    }
+   },
+   {
+    "kind": "zinb",
+    "seed": 20279306,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 2,
+     "daily_sales: not settled -> within the limit": 3
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 123,
+    "cpu_seconds": {
+     "new": 10.371309000000082,
+     "old": 9.51349599999989
+    }
+   },
+   {
+    "kind": "zinb",
+    "seed": 20279307,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 7
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 126,
+    "cpu_seconds": {
+     "new": 10.64420399999986,
+     "old": 9.487517000000082
+    }
+   },
+   {
+    "kind": "zinb",
+    "seed": 20279308,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 7,
+     "daily_sales: not settled -> within the limit": 1
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 122,
+    "cpu_seconds": {
+     "new": 11.680372000000034,
+     "old": 10.287379000000016
+    }
+   },
+   {
+    "kind": "zinb",
+    "seed": 20279309,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "daily_sales: not settled -> within the limit": 1
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 125,
+    "cpu_seconds": {
+     "new": 10.450919999999883,
+     "old": 9.045172000000036
+    }
+   },
+   {
+    "kind": "zinb",
+    "seed": 20279310,
+    "rows": 241,
+    "without_a_result": 22,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {},
+    "farthest_beyond_the_interval": 0,
+    "there": 117,
+    "cpu_seconds": {
+     "new": 11.216966999999926,
+     "old": 9.433339000000103
+    }
+   },
+   {
+    "kind": "edges",
+    "seed": 20279601,
+    "rows": 241,
+    "without_a_result": 0,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 10
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 141,
+    "cpu_seconds": {
+     "new": 8.733269999999948,
+     "old": 8.08135800000008
+    }
+   },
+   {
+    "kind": "edges",
+    "seed": 20279602,
+    "rows": 241,
+    "without_a_result": 0,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 13,
+     "daily_sales: not settled -> within the limit": 1
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 148,
+    "cpu_seconds": {
+     "new": 9.721649999999954,
+     "old": 8.016306999999927
+    }
+   },
+   {
+    "kind": "edges",
+    "seed": 20279603,
+    "rows": 241,
+    "without_a_result": 0,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 7,
+     "daily_sales: not settled -> within the limit": 2
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 143,
+    "cpu_seconds": {
+     "new": 9.258815000000027,
+     "old": 8.530616999999836
+    }
+   },
+   {
+    "kind": "edges",
+    "seed": 20279604,
+    "rows": 241,
+    "without_a_result": 0,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 15,
+     "daily_sales: not settled -> within the limit": 3
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 136,
+    "cpu_seconds": {
+     "new": 9.670815000000005,
+     "old": 8.394015999999965
+    }
+   },
+   {
+    "kind": "edges",
+    "seed": 20279605,
+    "rows": 241,
+    "without_a_result": 0,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 8,
+     "daily_sales: not settled -> within the limit": 1
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 134,
+    "cpu_seconds": {
+     "new": 8.945272999999986,
+     "old": 8.013809999999864
+    }
+   },
+   {
+    "kind": "edges",
+    "seed": 20279606,
+    "rows": 241,
+    "without_a_result": 0,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 2,
+     "daily_sales: not settled -> within the limit": 2
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 149,
+    "cpu_seconds": {
+     "new": 9.736401999999828,
+     "old": 8.339156000000003
+    }
+   },
+   {
+    "kind": "edges",
+    "seed": 20279607,
+    "rows": 241,
+    "without_a_result": 0,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 9,
+     "daily_sales: not settled -> within the limit": 3
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 136,
+    "cpu_seconds": {
+     "new": 8.645559999999875,
+     "old": 7.834715999999787
+    }
+   },
+   {
+    "kind": "edges",
+    "seed": 20279608,
+    "rows": 241,
+    "without_a_result": 0,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 7,
+     "daily_sales: not settled -> within the limit": 1
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 138,
+    "cpu_seconds": {
+     "new": 8.951951999999892,
+     "old": 7.903931000000114
+    }
+   },
+   {
+    "kind": "edges",
+    "seed": 20279609,
+    "rows": 241,
+    "without_a_result": 0,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "daily_sales: not settled -> within the limit": 3
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 138,
+    "cpu_seconds": {
+     "new": 10.822661000000153,
+     "old": 8.436209999999846
+    }
+   },
+   {
+    "kind": "edges",
+    "seed": 20279610,
+    "rows": 241,
+    "without_a_result": 0,
+    "largest_change_of_a_number": 0.0,
+    "there_differs": 0,
+    "changes": {
+     "weekdays: not settled -> within the limit": 10
+    },
+    "farthest_beyond_the_interval": 0,
+    "there": 138,
+    "cpu_seconds": {
+     "new": 8.779699999999877,
+     "old": 7.5707080000000815
+    }
+   }
+  ]
+ },
+ "metrics": {
+  "rows_side_by_side": 7230,
+  "there_differs": 0,
+  "verdict_cells": 7410
+ }
+}

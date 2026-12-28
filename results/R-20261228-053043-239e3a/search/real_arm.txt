@@ -1,0 +1,6 @@
+== main_child: exit 0, episodes 1
+LOOK {'HIT': 1}
+   files in the record: ['experiments/arms/looks.py']
+== tools_harness: exit 0, episodes 1
+LOOK HIT tools.harness ['LEDGER', '_git', 'c_run', 'hash_run_dir', 'run_checks', 'run_is_citable']
+   files in the record: ['experiments/arms/looks.py']

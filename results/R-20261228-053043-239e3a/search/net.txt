@@ -1,0 +1,6 @@
+import socket or ssl themselves: ['email.utils', 'ftplib', 'http.client', 'http.server', 'imaplib', 'logging.handlers', 'mailbox', 'nntplib', 'platform', 'poplib', 'smtplib', 'socket', 'socketserver', 'ssl', 'telnetlib', 'urllib.request', 'uuid']
+import one of those: ['email._header_value_parser', 'email._policybase', 'email.generator', 'email.headerregistry', 'email.message', 'email.policy', 'http.cookiejar', 'logging.config', 'pydoc', 'urllib.robotparser', 'wave', 'wsgiref.simple_server', 'xml.dom.xmlbuilder', 'xml.sax.saxutils', 'xmlrpc.client', 'xmlrpc.server']
+urllib.request   HIT b'1 2\n'
+http.client      HIT b'1 2\n'
+numpy.loadtxt    HIT [1. 2.]
+numpy.testing.extbuild: True | in __all__: False | rundocs in __all__: True | run_subprocess: False

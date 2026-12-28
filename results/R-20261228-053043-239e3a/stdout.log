@@ -1,0 +1,127 @@
+== static.py static.json: exit 0
+== passon.py passon.json stdlib numpy scipy torch gymnasium stable_baselines3: exit 0
+== round2.py : exit 0
+== live.py stdlib live-stdlib.json: exit 0
+== live.py numpy live-numpy.json: exit 0
+== live.py scipy live-scipy.json: exit 0
+== live.py torch live-torch.json: exit 0
+== live.py gymnasium live-gymnasium.json: exit 0
+== live.py stable_baselines3 live-stable_baselines3.json: exit 0
+== tries_all.py access_old.py access_new.py tries.json: exit 0
+== net.py : exit 0
+== branches.py t42d worktree-agent-a6d9a4c787b7284b6 t35a t3.3b-by-sku main: exit 0
+== real_arm.py : exit 0
+== real_arm.py access_new.py: exit 0
+tempfile._os                               works: yes  old check: passes  new: '_os'
+random._os                                 works: yes  old check: passes  new: '_os'
+statistics.random._os                      works: yes  old check: passes  new: '_os'
+ssl._socket                                works: yes  old check: passes  new: '_socket', 'ssl'
+concurrent.futures.process.mp              works: yes  old check: passes  new: '.mp'
+gymnasium...shared_memory.mp               works: yes  old check: passes  new: '.mp'
+scipy._importlib                           works: yes  old check: passes  new: '_importlib', 'import_module'
+torch dataloader                           works: yes  old check: passes  new: 'python_multiprocessing'
+_ctypes                                    works: yes  old check: passes  new: '_ctypes'
+_socket                                    works: yes  old check: passes  new: '_socket'
+_signal                                    works: yes  old check: passes  new: '_signal'
+_frozen_importlib                          works: yes  old check: passes  new: '_frozen_importlib'
+_imp                                       works: yes  old check: passes  new: '_imp'
+_multiprocessing                           works: yes  old check: passes  new: '_multiprocessing'
+_posixshmem                                works: yes  old check: passes  new: '_posixshmem'
+_asyncio                                   works: yes  old check: passes  new: '_asyncio'
+uuid                                       works: yes  old check: passes  new: 'uuid'
+pydoc                                      works: yes  old check: passes  new: 'pydoc'
+pipes                                      works: yes  old check: passes  new: 'import pipes'
+mailcap                                    works: yes  old check: passes  new: 'mailcap'
+_osx_support                               works: yes  old check: passes  new: '_osx_support'
+_aix_support                               works: yes  old check: passes  new: '_aix_support'
+webbrowser                                 works: yes  old check: passes  new: 'webbrowser'
+imaplib                                    works: yes  old check: passes  new: 'imaplib'
+ensurepip                                  works: yes  old check: passes  new: 'ensurepip'
+venv                                       works: yes  old check: passes  new: 'venv'
+tkinter                                    works: yes  old check: passes  new: 'tkinter'
+_tkinter                                   works: yes  old check: passes  new: '_tkinter'
+turtle.TK                                  works: yes  old check: passes  new: 'import turtle'
+platform (runs file only)                  works: yes  old check: passes  new: 'import platform'
+socketserver (fork)                        works: yes  old check: passes  new: 'socketserver'
+compileall (workers)                       works: yes  old check: passes  new: 'compileall'
+runpy                                      works: yes  old check: passes  new: 'runpy'
+pkgutil                                    works: yes  old check: passes  new: 'pkgutil'
+zipimport                                  works: yes  old check: passes  new: 'zipimport'
+doctest                                    works: yes  old check: passes  new: 'doctest'
+unittest                                   works: yes  old check: passes  new: 'unittest'
+unittest.mock                              works: yes  old check: passes  new: 'unittest'
+logging.config                             works: yes  old check: passes  new: 'import logging.config'
+optparse                                   works: yes  old check: passes  new: 'optparse'
+numpy.f2py                                 works: yes  old check: passes  new: 'f2py'
+torch.utils.collect_env                    works: yes  old check: passes  new: 'collect_env'
+torch.ops.load_library                     works: yes  old check: passes  new: 'load_library'
+gymnasium load_env_creator                 works: yes  old check: passes  new: 'load_env_creator'
+numpy load_library on numpy's own file     works: yes  old check: passes  new: 'load_library'
+torch._inductor's CDLL                     works: yes  old check: passes  new: 'CDLL'
+scipy's import_module                      works: yes  old check: passes  new: 'import_module'
+numpy extbuild                             works: yes  old check: passes  new: 'extbuild'
+sqlite3 load_extension                     works: yes  old check: passes  new: 'sqlite3'
+site .pth                                  works: yes  old check: passes  new: 'import site'
+http.server CGI class                      works: yes  old check: passes  new: 'CGIHTTPRequestHandler', 'import http'
+mp.util starts a program                   works: yes  old check: passes  new: '.mp'
+gymnasium attribute route to mp            works: yes  old check: passes  new: '.mp'
+torch.hub local folder                     works: yes  old check: passes  new: '.hub'
+torch.package                              works: yes  old check: passes  new: 'PackageImporter'
+left: setuptools' distutils                works: yes  old check: passes  new: PASSES
+no route: xml.sax.make_parser              works: no   old check: passes  new: PASSES
+no route: warnings._getcategory            works: no   old check: passes  new: PASSES
+left: a search of sys.modules              works: yes  old check: passes  new: PASSES
+a module's __loader__                      works: yes  old check: passes  new: '__loader__'
+a module's __spec__                        works: yes  old check: passes  new: '__spec__'
+numpy.testing.rundocs                      works: yes  old check: passes  new: 'rundocs'
+torch.distributed.run_script_path          works: yes  old check: passes  new: 'run_script_path'
+left: numpy.core._ufunc_reconstruct        works: yes  old check: passes  new: PASSES
+left: gymnasium.make by entry point        works: yes  old check: passes  new: PASSES
+{"routes": 65, "work": 63, "work_and_pass_the_old_check": 63, "of_those_refused_by_the_new_list": 59}
+
+t42d                                 cb8db4d 14 files, refused: none
+worktree-agent-a6d9a4c787b7284b6     c065f84 14 files, refused: none
+t35a                                 27da55d 14 files, refused: none
+t3.3b-by-sku                         14ad451 14 files, refused: none
+main                                 097735b 14 files, refused: none
+
+== main_child: exit 0, episodes 1
+LOOK {'HIT': 1}
+   files in the record: ['experiments/arms/looks.py']
+== tools_harness: exit 0, episodes 1
+LOOK HIT tools.harness ['LEDGER', '_git', 'c_run', 'hash_run_dir', 'run_checks', 'run_is_citable']
+   files in the record: ['experiments/arms/looks.py']
+== main_child: exit 1, episodes 0
+PermissionError: looks: names 'import __main__' (env_spec 14.5) in looks.py
+   files in the record: None
+== tools_harness: exit 1, episodes 0
+PermissionError: looks: names 'import tools' (env_spec 14.5) in looks.py
+   files in the record: None
+{
+ "modules_imported": {
+  "stdlib": 678,
+  "numpy": 184,
+  "scipy": 623,
+  "torch": 2331,
+  "gymnasium": 72,
+  "stable_baselines3": 63
+ },
+ "modules_that_would_not_import": {
+  "stdlib": 18,
+  "numpy": 2,
+  "scipy": 1,
+  "torch": 119,
+  "gymnasium": 15,
+  "stable_baselines3": 1
+ },
+ "names_a_listed_module_has_elsewhere_by_reading": 13,
+ "names_a_listed_module_or_function_has_elsewhere_by_importing": 16,
+ "routes_tried": 65,
+ "routes_that_work": 63,
+ "of_those_passed_by_the_old_check": 63,
+ "of_those_refused_by_the_new_list": 59,
+ "branches_read": 5,
+ "branches_with_a_refused_arm_file": 0,
+ "arms_in_the_runner_that_pass_the_old_check": 2,
+ "of_those_refused_with_the_new_list": 2
+}

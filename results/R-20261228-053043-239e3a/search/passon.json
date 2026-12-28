@@ -1,0 +1,920 @@
+{
+ "stdlib": {
+  "program": {
+   "_aix_support": [
+    "_read_cmd_output:23"
+   ],
+   "_osx_support": [
+    "_read_output:74",
+    "_remove_unsupported_archs:292"
+   ],
+   "asyncio.unix_events": [
+    "_start:820"
+   ],
+   "asyncio.windows_events": [
+    "_start:878"
+   ],
+   "ctypes._aix": [
+    "get_ld_headers:108"
+   ],
+   "ctypes.util": [
+    "_findLib_gcc:127",
+    "_get_soname:162",
+    "_get_soname:184"
+   ],
+   "ensurepip": [
+    "_run_pip:101"
+   ],
+   "mailcap": [
+    "findmatch:189"
+   ],
+   "multiprocessing.context": [
+    "_Popen:282",
+    "_Popen:289",
+    "_Popen:301",
+    "_Popen:337"
+   ],
+   "multiprocessing.util": [
+    "spawnv_passfds:456"
+   ],
+   "os": [
+    "execl:577",
+    "execle:585",
+    "execlp:592",
+    "execlpe:601",
+    "spawnl:965",
+    "spawnle:976",
+    "spawnlp:993",
+    "popen:1022",
+    "popen:1028"
+   ],
+   "pipes": [
+    "open_r:163",
+    "open_w:171",
+    "copy:174"
+   ],
+   "platform": [
+    "_syscmd_file:671"
+   ],
+   "pydoc": [
+    "pipepager:1695",
+    "tempfilepager:1726"
+   ],
+   "subprocess": [
+    "call:389",
+    "run:548",
+    "getstatusoutput:671",
+    "getoutput:691",
+    "_posix_spawn:1784"
+   ],
+   "uuid": [
+    "_get_command_stdout:379"
+   ],
+   "venv": [
+    "_call_new_python:383"
+   ],
+   "webbrowser": [
+    "open:182",
+    "open:184",
+    "open:200",
+    "open:202",
+    "_invoke:241",
+    "open:362",
+    "open:374",
+    "open:387",
+    "open:558"
+   ]
+  },
+  "worker": {
+   "asyncio.subprocess": [
+    "create_subprocess_shell:215",
+    "create_subprocess_exec:229"
+   ],
+   "compileall": [
+    "compile_dir:107"
+   ],
+   "concurrent.futures.process": [
+    "_spawn_process:792"
+   ],
+   "http.server": [
+    "run_cgi:1176"
+   ],
+   "lib2to3.refactor": [
+    "refactor:700"
+   ],
+   "multiprocessing.context": [
+    "Pool:119"
+   ],
+   "multiprocessing.forkserver": [
+    "main:267"
+   ],
+   "multiprocessing.managers": [
+    "start:555"
+   ],
+   "multiprocessing.pool": [
+    "Process:181",
+    "_repopulate_pool_static:322",
+    "Process:927"
+   ],
+   "multiprocessing.popen_fork": [
+    "_launch:66"
+   ],
+   "os": [
+    "_spawnvef:888"
+   ],
+   "pty": [
+    "fork:108",
+    "fork:95",
+    "spawn:193"
+   ],
+   "socketserver": [
+    "process_request:617"
+   ]
+  },
+  "text": {
+   "bdb": [
+    "effective:872",
+    "run:627",
+    "runeval:647"
+   ],
+   "cProfile": [
+    "runctx:102"
+   ],
+   "code": [
+    "runcode:90"
+   ],
+   "collections": [
+    "namedtuple:441"
+   ],
+   "dataclasses": [
+    "_create_fn:473"
+   ],
+   "doctest": [
+    "debug_script:2681",
+    "__run:1368"
+   ],
+   "gettext": [
+    "c2py:212"
+   ],
+   "importlib._bootstrap": [
+    "exec_module:1176"
+   ],
+   "inspect": [
+    "_signature_fromstr:2279",
+    "_signature_fromstr:2282",
+    "wrap_value:2279",
+    "wrap_value:2282"
+   ],
+   "lib2to3.pgen2.conv": [
+    "parse_graminit_c:187",
+    "parse_graminit_c:213"
+   ],
+   "lib2to3.pgen2.pgen": [
+    "make_label:88"
+   ],
+   "logging.config": [
+    "_create_formatters:135",
+    "_install_handlers:161",
+    "_install_handlers:163",
+    "_install_handlers:157"
+   ],
+   "multiprocessing.managers": [
+    "MakeProxyType:971"
+   ],
+   "multiprocessing.sharedctypes": [
+    "make_property:153"
+   ],
+   "optparse": [
+    "read_file:879"
+   ],
+   "pdb": [
+    "default:455",
+    "do_break:790",
+    "_getval:1327",
+    "_getval_except:1335",
+    "_getval_except:1337"
+   ],
+   "profile": [
+    "runctx:424"
+   ],
+   "pydoc": [
+    "help:2160"
+   ],
+   "rlcompleter": [
+    "attr_matches:155"
+   ],
+   "runpy": [
+    "_run_code:88"
+   ],
+   "timeit": [
+    "__init__:136"
+   ],
+   "tkinter": [
+    "readprofile:2412",
+    "readprofile:2416"
+   ],
+   "trace": [
+    "runctx:450"
+   ],
+   "turtle": [
+    "__forwardmethods:321",
+    "read_docstrings:3930",
+    "_make_global_funcs:4035"
+   ],
+   "typing": [
+    "_evaluate:947"
+   ],
+   "unittest.mock": [
+    "_set_signature:202"
+   ],
+   "zipimport": [
+    "load_module:243"
+   ]
+  },
+  "import": {
+   "dbm": [
+    "open:68"
+   ],
+   "doctest": [
+    "_normalize_module:208"
+   ],
+   "encodings": [
+    "search_function:99"
+   ],
+   "importlib._bootstrap": [
+    "spec_from_loader:675",
+    "spec_from_loader:673",
+    "_exec:864",
+    "_exec:866",
+    "_load_backward_compatible:879",
+    "_load_unlocked:935",
+    "_find_spec:1262",
+    "_builtin_from_name:1492"
+   ],
+   "importlib._bootstrap_external": [
+    "_fix_up_module:1715",
+    "_fix_up_module:1713",
+    "load_module:1180",
+    "_get_spec:1506",
+    "_get_spec:1594"
+   ],
+   "importlib.resources._common": [
+    "_:82"
+   ],
+   "importlib.util": [
+    "find_spec:87",
+    "find_spec:91"
+   ],
+   "lib2to3.refactor": [
+    "get_all_fix_names:33"
+   ],
+   "logging.config": [
+    "_resolve:101",
+    "_resolve:107"
+   ],
+   "modulefinder": [
+    "_find_module:54",
+    "load_file:160",
+    "find_head_package:221",
+    "find_head_package:228",
+    "load_tail:243",
+    "ensure_fromlist:260",
+    "import_module:315",
+    "load_package:460"
+   ],
+   "multiprocessing.forkserver": [
+    "main:180"
+   ],
+   "multiprocessing.spawn": [
+    "_fixup_main_from_name:268",
+    "_fixup_main_from_path:297"
+   ],
+   "optparse": [
+    "read_module:873"
+   ],
+   "pickle": [
+    "save_global:1083",
+    "find_class:1622"
+   ],
+   "pkgutil": [
+    "walk_packages:78",
+    "iter_importers:255",
+    "find_loader:309",
+    "extend_path:380",
+    "get_data:435",
+    "resolve_name:505",
+    "resolve_name:513",
+    "resolve_name:518"
+   ],
+   "pydoc": [
+    "importfile:444",
+    "importfile:442",
+    "safeimport:475",
+    "run:2349",
+    "run:2335"
+   ],
+   "runpy": [
+    "_get_module_details:131",
+    "_get_module_details:112"
+   ],
+   "traceback": [
+    "_compute_suggestion_error:1078"
+   ],
+   "turtle": [
+    "read_docstrings:3925"
+   ],
+   "unittest.loader": [
+    "loadTestsFromName:137",
+    "discover:284",
+    "_get_module_from_name:339"
+   ],
+   "unittest.main": [
+    "__init__:73"
+   ],
+   "warnings": [
+    "_getcategory:263"
+   ],
+   "xml.dom.domreg": [
+    "getDOMImplementation:56"
+   ],
+   "xml.sax": [
+    "_create_parser:93"
+   ]
+  }
+ },
+ "numpy": {
+  "import": {
+   "numpy._core.function_base": [
+    "add_newdoc:537"
+   ],
+   "numpy.core": [
+    "_ufunc_reconstruct:19"
+   ],
+   "numpy.lib._utils_impl": [
+    "_makenamedict:172"
+   ],
+   "numpy.testing._private.extbuild": [
+    "build_and_import_extension:77",
+    "build_and_import_extension:79"
+   ],
+   "numpy.testing._private.utils": [
+    "rundocs:1454",
+    "rundocs:1456"
+   ]
+  },
+  "program": {
+   "numpy.f2py._backends._meson": [
+    "_run_subprocess_command:185"
+   ],
+   "numpy.testing._private.utils": [
+    "run_subprocess:2889"
+   ]
+  },
+  "text": {
+   "numpy.f2py.auxfuncs": [
+    "l_and:632",
+    "l_or:640"
+   ],
+   "numpy.f2py.capi_maps": [
+    "getarrdims:299",
+    "getinit:447"
+   ],
+   "numpy.f2py.crackfortran": [
+    "analyzeline:1325",
+    "myeval:2274",
+    "_eval_scalar:2562",
+    "analyzevars:2639",
+    "analyzevars:2648",
+    "analyzevars:2916",
+    "param_eval:2987",
+    "param_eval:3018",
+    "vars2fortran:3470"
+   ],
+   "numpy.testing._private.utils": [
+    "runstring:1352",
+    "measure:1640"
+   ]
+  }
+ },
+ "scipy": {
+  "import": {
+   "scipy": [
+    "__getattr__:137"
+   ],
+   "scipy._external.array_api_compat._internal": [
+    "clone_module:60"
+   ],
+   "scipy._lib._array_api_docs_tables": [
+    "make_flat_capabilities_table:232"
+   ],
+   "scipy._lib._testutils": [
+    "_test_cython_extension:330",
+    "load:328",
+    "load:330"
+   ],
+   "scipy._lib._uarray._backend": [
+    "unpickle_function:53"
+   ],
+   "scipy._lib.deprecation": [
+    "_sub_module_deprecation:51",
+    "_sub_module_deprecation:72"
+   ],
+   "scipy.ndimage._support_alternative_backends": [
+    "delegate_xp:47"
+   ],
+   "scipy.optimize._optimize": [
+    "show_options:4155"
+   ],
+   "scipy.signal._support_alternative_backends": [
+    "delegate_xp:53"
+   ],
+   "scipy.sparse": [
+    "__getattr__:285"
+   ]
+  },
+  "text": {
+   "scipy._external.array_api_compat._internal": [
+    "clone_module:64"
+   ],
+   "scipy._lib._bunch": [
+    "_make_tuple_bunch:160"
+   ],
+   "scipy.optimize._nonlin": [
+    "_nonlin_wrapper:1642"
+   ],
+   "scipy.special._ufunc_tools": [
+    "_with_cache_optimization:159"
+   ]
+  },
+  "program": {
+   "scipy._lib._testutils": [
+    "_test_cython_extension:310",
+    "_test_cython_extension:317"
+   ]
+  },
+  "worker": {
+   "scipy._lib._util": [
+    "__init__:599",
+    "__init__:606"
+   ],
+   "scipy.special._precompute.hyp2f1_data": [
+    "get_results:180"
+   ]
+  }
+ },
+ "torch": {
+  "library": {
+   "torch": [
+    "_preload_cuda_lib:390"
+   ],
+   "torch._inductor.codecache": [
+    "_load_library_inner:4076"
+   ],
+   "torch._inductor.cpp_builder": [
+    "perload_clang_libomp_win:1613",
+    "perload_icx_libomp_win:1629",
+    "_load_icx_built_in_lib_by_name:1629"
+   ],
+   "torch._ops": [
+    "load_library:1733"
+   ],
+   "torch.cuda.memory": [
+    "__init__:1652"
+   ],
+   "torch.xpu.memory": [
+    "__init__:516"
+   ]
+  },
+  "import": {
+   "torch": [
+    "__getattr__:3483"
+   ],
+   "torch._dynamo.aot_compile_types": [
+    "_deserialize_triton_kernel:38"
+   ],
+   "torch._dynamo.guards": [
+    "get_guard_manager_from_source:2088"
+   ],
+   "torch._dynamo.package": [
+    "_unpickle_python_module:165",
+    "_unpickle_fn_from_module:240",
+    "_install_import_sources:1583"
+   ],
+   "torch._dynamo.polyfills": [
+    "import_fresh_module:702"
+   ],
+   "torch._dynamo.precompile_package": [
+    "_located:720"
+   ],
+   "torch._dynamo.symbolic_convert": [
+    "_import_module:301",
+    "IMPORT_NAME:2815",
+    "IMPORT_NAME:2842"
+   ],
+   "torch._dynamo.test_case": [
+    "run_tests:105"
+   ],
+   "torch._dynamo.trace_rules": [
+    "_load_obj_from_str:3131",
+    "add:3847"
+   ],
+   "torch._dynamo.utils": [
+    "import_submodule:4796",
+    "_torch_numpy_callable_cache_key_by_id:5134"
+   ],
+   "torch._functorch._aot_autograd.source_emit": [
+    "_emit_importable:75"
+   ],
+   "torch._higher_order_ops.triton_kernel_wrap": [
+    "get_importable_tma_descriptor_path:152",
+    "triton_kernel_wrapper_mutation_dense:1735"
+   ],
+   "torch._inductor.autoheuristic.learned_heuristic_controller": [
+    "find_and_instantiate_subclasses:20",
+    "find_and_instantiate_subclasses:29"
+   ],
+   "torch._inductor.codecache": [
+    "build_code_hash:1046",
+    "custom_op_wrapper:3910",
+    "_load_library_inner:4523",
+    "_load_library_inner:4533"
+   ],
+   "torch._inductor.compile_fx_ext": [
+    "_run_in_child:582"
+   ],
+   "torch._inductor.compile_worker.__main__": [
+    "_lookup_and_create_type:44"
+   ],
+   "torch._inductor.kernel.vendored_templates.flydsl.kernels": [
+    "__getattr__:35"
+   ],
+   "torch._inductor.pattern_matcher": [
+    "gen_register_replacement:2420"
+   ],
+   "torch._inductor.runtime.cutedsl_cache": [
+    "disk_cache_get:114"
+   ],
+   "torch._logging._internal": [
+    "_is_valid_module:881",
+    "_get_module_and_submodules:898",
+    "_get_module_and_submodules:905"
+   ],
+   "torch._native.common_utils": [
+    "_unavailable_reason:30"
+   ],
+   "torch._ops": [
+    "import_module:1707"
+   ],
+   "torch._precompile_driver": [
+    "_import_custom_op_modules:137",
+    "_import_custom_op_modules:113",
+    "found:113",
+    "_import:614",
+    "_import_served:945"
+   ],
+   "torch._prims.context": [
+    "__torch_function__:158"
+   ],
+   "torch._utils": [
+    "_import_dotted_name:606",
+    "render_call:751",
+    "try_import:1119"
+   ],
+   "torch._vendor.quack.cache.async_compile": [
+    "_pool_worker:284",
+    "_pool_worker:280"
+   ],
+   "torch._vendor.quack.cache.jit": [
+    "jit_cache:189",
+    "wrapper:189"
+   ],
+   "torch._vendor.quack.gemm_runtime.identity": [
+    "resolve_gemm_class:480",
+    "resolve_gemm_class:485"
+   ],
+   "torch._vendor.quack.gemm_runtime.torch_op": [
+    "_resolve:69"
+   ],
+   "torch.ao": [
+    "__getattr__:30"
+   ],
+   "torch.ao.nn": [
+    "__getattr__:34"
+   ],
+   "torch.ao.nn.intrinsic": [
+    "__getattr__:40"
+   ],
+   "torch.distributed._token_switch": [
+    "_find_pkg_dir:27"
+   ],
+   "torch.distributed.nn.jit.instantiator": [
+    "_do_instantiate_remote_module_template:113"
+   ],
+   "torch.distributed.run": [
+    "run_script_path:1093"
+   ],
+   "torch.export.custom_ops": [
+    "_call_custom_autograd_function_in_pre_dispatch:50"
+   ],
+   "torch.fx.graph_module": [
+    "reduce_package_graph_module:205"
+   ],
+   "torch.hub": [
+    "_import_module:112",
+    "_import_module:118",
+    "_check_module_exists:397"
+   ],
+   "torch.nn.attention._cudnn": [
+    "is_available:49",
+    "_check_frontend_version:63",
+    "enable:87"
+   ],
+   "torch.nn.attention._fa3": [
+    "_fa3_import_module:72"
+   ],
+   "torch.nn.attention._fa4": [
+    "_fa4_import_module:65"
+   ],
+   "torch.nn.utils._deprecation_utils": [
+    "lazy_deprecated_import:49"
+   ],
+   "torch.onnx._internal.fx._pass": [
+    "from_python_class:39"
+   ],
+   "torch.package._package_pickler": [
+    "save_global:65"
+   ],
+   "torch.package._package_unpickler": [
+    "find_class:26"
+   ],
+   "torch.package.importer": [
+    "get_name:102",
+    "import_module:179",
+    "import_module:244"
+   ],
+   "torch.package.package_exporter": [
+    "_import_module:422"
+   ],
+   "torch.package.package_importer": [
+    "_load_module:430",
+    "_load_module:421",
+    "get_source:453",
+    "_get_package:636"
+   ],
+   "torch.utils._config_module": [
+    "_get_alias_module_and_name:631",
+    "importable_ref:1006"
+   ],
+   "torch.utils._import_utils": [
+    "_check_module_exists:14"
+   ],
+   "torch.utils._pytree": [
+    "_defaultdict_deserialize:1033",
+    "enum_object_hook:2086"
+   ],
+   "torch.utils.cpp_extension": [
+    "_import_module_from_library:3238",
+    "_import_module_from_library:3244"
+   ]
+  },
+  "text": {
+   "torch._dynamo.bytecode_debugger": [
+    "_interactive_prompt:684",
+    "_interactive_prompt:709",
+    "_interactive_prompt:717"
+   ],
+   "torch._dynamo.functional_export": [
+    "dynamo_graph_capture_for_export:882"
+   ],
+   "torch._dynamo.guards": [
+    "get_guard_fail_reason_helper:7210",
+    "guard_error_hook:7379",
+    "add_python_lambda_leaf_guard_to_root:2512"
+   ],
+   "torch._dynamo.repro.after_aot": [
+    "_build_symbolic_wrapper:1215"
+   ],
+   "torch._dynamo.test_minifier_common": [
+    "_maybe_subprocess_run:172"
+   ],
+   "torch._dynamo.variables.builtin": [
+    "_constant_eval_result:1747"
+   ],
+   "torch._functorch._aot_autograd.codegen": [
+    "_compile_and_exec_source:249"
+   ],
+   "torch._guards": [
+    "get_value:1496",
+    "get_value:1570"
+   ],
+   "torch._higher_order_ops.invoke_leaf_function": [
+    "_resolve_mutated_flat_indices:154"
+   ],
+   "torch._higher_order_ops.triton_kernel_wrap": [
+    "triton_kernel_wrapper_mutation_dense:1698"
+   ],
+   "torch._inductor.codecache": [
+    "exec_from_cache_file:5145"
+   ],
+   "torch._inductor.comm_analysis": [
+    "estimate_nccl_collective_runtime_nccl_estimator:504"
+   ],
+   "torch._inductor.kernel.gemm_epilogue_codegen": [
+    "materialize_epilogue_function:102"
+   ],
+   "torch._inductor.runtime.compile_tasks": [
+    "_reload_python_module:37"
+   ],
+   "torch._inductor.runtime.triton_heuristics": [
+    "_gen_launcher_code:3243"
+   ],
+   "torch._inductor.runtime.triton_lazy_compile": [
+    "start_kernel_compile:133"
+   ],
+   "torch._inductor.select_algorithm": [
+    "get_choice_info:6266"
+   ],
+   "torch._inductor.utils": [
+    "cache_on_self:1308",
+    "cache_on_self_and_args:1353",
+    "wrapper:1353"
+   ],
+   "torch._library.infer_schema": [
+    "infer_schema:94",
+    "convert_type_string:94"
+   ],
+   "torch._vendor.quack.epilogue.library": [
+    "_gen_epi_fn:510"
+   ],
+   "torch.distributed.nn.jit.instantiator": [
+    "exec_module:94"
+   ],
+   "torch.fx.experimental.proxy_tensor": [
+    "fake_signature:181"
+   ],
+   "torch.fx.experimental.rewriter": [
+    "rewrite:47"
+   ],
+   "torch.fx.experimental.symbolic_shapes": [
+    "deserialize_symexpr:7186",
+    "evaluate_guards_expression:7194"
+   ],
+   "torch.fx.graph_module": [
+    "_exec_with_source:145"
+   ],
+   "torch.fx.operator_schemas": [
+    "_torchscript_type_to_python_type:95"
+   ],
+   "torch.jit.annotations": [
+    "_eval_no_call:210"
+   ],
+   "torch.jit.frontend": [
+    "build_ignore_context_manager:595"
+   ],
+   "torch.jit.unsupported_tensor_ops": [
+    "execWrapper:9"
+   ],
+   "torch.package.package_importer": [
+    "_make_module:412"
+   ]
+  },
+  "program": {
+   "torch._dynamo.convert_frame": [
+    "cprofile_wrapper:567",
+    "cprofile_wrapper:579"
+   ],
+   "torch._dynamo.dynamo_profiler": [
+    "generate_svg:359",
+    "generate_svg:372"
+   ],
+   "torch._dynamo.test_minifier_common": [
+    "_maybe_subprocess_run:199"
+   ],
+   "torch._inductor.codecache": [
+    "compile:5612",
+    "compile:5879",
+    "_get_file_checksum:3987",
+    "_compile_fatbin:3628"
+   ],
+   "torch._inductor.cpp_builder": [
+    "_compiler_version_string:103",
+    "cpp_compiler_search:141",
+    "check_compiler_exist_windows:185",
+    "check_mingw_win32_flavor:390",
+    "convert_cubin_to_obj:515",
+    "convert_cubin_to_obj:518",
+    "convert_cubin_to_obj:529",
+    "batch_convert_cubins_to_obj:574",
+    "_is_gcc_version_less_than:635",
+    "_is_msvc_cl:658",
+    "get_compiler_version_info:743",
+    "get_compiler_version_info:750",
+    "_run_compile_cmd:803",
+    "perload_clang_libomp_win:1607",
+    "perload_icx_libomp_win:1622",
+    "_gen_mingw_import_lib:2063",
+    "_gen_mingw_import_lib:2056",
+    "_create_msvc_gs_stubs_lib:2123",
+    "_create_msvc_gs_stubs_lib:2129",
+    "_load_icx_built_in_lib_by_name:1622"
+   ],
+   "torch._inductor.cpu_vec_isa": [
+    "_probe_load:160"
+   ],
+   "torch._inductor.rocm_multiarch_utils": [
+    "compile_llvm_ir_to_code_object:182"
+   ],
+   "torch._native.cutedsl.user_kernel": [
+    "launch_cutedsl_kernel:104"
+   ],
+   "torch._strobelight.compile_time_profiler": [
+    "get_fburl:32"
+   ],
+   "torch.cuda._memory_viz": [
+    "format_flamegraph:121"
+   ],
+   "torch.distributed._symmetric_memory._rocshmem_flydsl": [
+    "_wrapper_bc:177"
+   ],
+   "torch.distributed.elastic.multiprocessing.subprocess_handler.subprocess_handler": [
+    "_popen:68"
+   ],
+   "torch.distributed.elastic.rendezvous.etcd_server": [
+    "_start:221"
+   ],
+   "torch.utils._get_clean_triton": [
+    "process_file:110"
+   ],
+   "torch.utils.benchmark.utils.valgrind_wrapper.timer_interface": [
+    "run:611"
+   ],
+   "torch.utils.collect_env": [
+    "run:133"
+   ],
+   "torch.utils.cpp_extension": [
+    "check_compiler_ok_for_platform:618",
+    "check_compiler_ok_for_platform:621",
+    "get_compiler_abi_compatibility_and_version:669",
+    "get_compiler_abi_compatibility_and_version:672",
+    "check_compiler_is_gcc:2129",
+    "check_compiler_is_gcc:2132",
+    "_check_and_build_extension_h_precompiler_headers:2225",
+    "build_precompile_header:2225"
+   ]
+  },
+  "worker": {
+   "torch._inductor.autotune_process": [
+    "_init_pool:1773"
+   ],
+   "torch._vendor.quack.cache.async_compile": [
+    "_make_executor:317"
+   ],
+   "torch.distributed.checkpoint._async_process_executor": [
+    "__init__:118"
+   ],
+   "torch.distributed.debug": [
+    "start_debug_server:121",
+    "start_debug_server:125"
+   ],
+   "torch.jit._async": [
+    "fork:109"
+   ],
+   "torch.multiprocessing.spawn": [
+    "start_processes:278",
+    "start_process:278"
+   ],
+   "torch.onnx._internal.exporter._isolated": [
+    "safe_call:55"
+   ]
+  }
+ },
+ "gymnasium": {
+  "import": {
+   "gymnasium.envs.registration": [
+    "_find_spec:496",
+    "load_env_creator:543"
+   ],
+   "gymnasium.wrappers": [
+    "__getattr__:184"
+   ],
+   "gymnasium.wrappers.array_conversion": [
+    "module_name_to_namespace:69"
+   ],
+   "gymnasium.wrappers.vector": [
+    "__getattr__:112"
+   ]
+  },
+  "worker": {
+   "gymnasium.vector.async_vector_env": [
+    "__init__:291"
+   ]
+  }
+ },
+ "stable_baselines3": {
+  "worker": {
+   "stable_baselines3.common.vec_env.subproc_vec_env": [
+    "__init__:121"
+   ]
+  }
+ }
+}
