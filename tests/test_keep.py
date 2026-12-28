@@ -32,9 +32,10 @@ judge(attempt, kept, *, naive, oracle, hindsight, pairs, c) -> dict
   It raises ValueError where it would have to guess, and the message says what is wrong by its pair (the world_id), arm, run, field or
   argument: rows of any of the five that are not on exactly the evaluator's pairs, each once; an attempt or a kept version with rows of two
   runs, training seeds or arms, or the two of different arms or training seeds, or of ppo with another seed than 0 (4.3); rows of another arm
-  than naive, oracle or hindsight names; a pair whose world file was not the same for all; a profit_before_tail or a hindsight_bound that is
-  null; a bound below naive's profit, by the same rule as above; an arm without a row in 4.2's table, or a c in another form than its row
-  has; no pair with D above 0, or a single one with "paired" or the scores.
+  than naive, oracle or hindsight names; a pair whose world file was not the same for all; a value it reads that is null, NaN or infinite:
+  profit of all but hindsight, profit_before_tail of the attempt and the kept version only, and hindsight_bound; a bound below naive's
+  profit, by the same rule as above; an arm without a row in 4.2's table, or a c in another form than its row has, three scores of which
+  one is not finite among them; no pair with D above 0, or a single one with "paired" or the scores.
 
 crashed_out(reasons) -> bool
   reasons         one entry for each attempt so far, in order: None if it was scored, else why it crashed. What makes two reasons the
@@ -289,6 +290,14 @@ def test_an_oracle_above_the_bound_is_refused(over, refused):
         assert judge(**x)["stops"] == []
 
 
+def test_naive_alone_above_the_bound_is_refused():
+    """4.5: "an arm beats the hindsight bound on a pair", and "a bound below naive is refused with the pair named" (event 3972, A), whatever oracle earned.
+    In the test on naive above, oracle earned the same and is refused too. Here it is below the bound, so D is below 0, and a pair that is only left out
+    would hide the failure."""
+    with pytest.raises(ValueError, match="(?=.*naive)(?=.*dev-1)"):
+        judge(**third(naive=MILLION + 0.02, oracle=MILLION - 8, kept=9e5, attempt=8e5, bound=MILLION))
+
+
 def test_what_is_above_the_bound_is_said_by_the_one_rule_there_is(monkeypatch):
     """D-0345, point 4, has it in analysis/confirm.py, and keep.py has no second copy: with another rule in its place, judge() answers by that."""
     from analysis import confirm, keep
@@ -369,6 +378,28 @@ def test_what_would_have_to_be_guessed_is_refused(change, said):
         judge(**x)
 
 
+@pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf], ids=str)
+@pytest.mark.parametrize("name, field", [*((x, "profit") for x in LISTS[:4]), *((x, "profit_before_tail") for x in LISTS[:2]), ("hindsight", "hindsight_bound")])
+def test_a_value_that_is_not_finite_is_refused(name, field, value):
+    """A reading: no sentence has the word. In 5.1 each value is an aggregate over the episode, and in 4.5 the bound is a "proven bound", so neither can be NaN
+    or infinite. Python's json reads both all the same. Taken as they are, a NaN of naive or oracle would drop the pair as if D were 0 or less, an infinite
+    bound would silence the stop on NS_h, and an attempt would be refused, or a prompt kept, for a number that nobody earned."""
+    x = case([0.125] * 30, 0.125)
+    changes(name, field, value, 7)(x)
+    with pytest.raises(ValueError, match=rf"\b{field}\b"):
+        judge(**x)
+
+
+@pytest.mark.parametrize("name", LISTS[2:])
+def test_what_a_reference_arm_earned_before_the_tail_is_not_asked_for(name):
+    """4.2: the `e_e` are the paired difference of the two versions "in profit summed over the days before the tail (`profit_before_tail`, 5.1), divided by the
+    same pair's `D`", and section 0 makes D of `profit`. So a null there, which 5.1 allows, leaves nothing to guess and changes nothing."""
+    x = case([0.125] * 30, 0.125)
+    want = judge(**x)
+    changes(name, "profit_before_tail", None)(x)
+    assert judge(**x) == want
+
+
 ROWS = {"heuristic": ["paired", SCORES], "pto": ["paired", SCORES], "pac-A": ["paired"], "pac-B": ["paired"], "ppo": [SCORES],
         "llm-A": [0], "llm-B": [0], "llm-C": [0]}
 
@@ -405,6 +436,24 @@ def test_only_the_three_forms_of_the_threshold_are_taken(c):
     """4.2's table has three. A threshold that somebody typed is not one of them."""
     with pytest.raises(ValueError, match=r"\bc\b"):
         judge(**case([0.125] * 30) | {"c": c})
+
+
+@pytest.mark.parametrize("c", [0.02, -0.02])
+def test_a_prompt_has_no_other_number_than_0(c):
+    """4.2: "`llm-*` prompts | 0"; "the prompts only with 0" (event 3972, B). The test above has an arm that may not have 0 either, so it does not show that a
+    typed number is told from 0. As the threshold, one above 0 would refuse gains that 9.5 keeps, and one below 0 would keep losses."""
+    with pytest.raises(ValueError, match=r"\bc\b"):
+        judge(**case([0.125] * 2, 0.125, arm="llm-A") | {"c": c})
+
+
+@pytest.mark.parametrize("c", [(math.nan, 0.42, 0.47), (0.40, math.inf, 0.47), (0.40, 0.42, -math.inf)], ids=str)
+def test_three_scores_are_three_finite_numbers(c):
+    """4.2: "the sample variance of the three pilot seeds' dev scores". These have none: the threshold would be NaN, no gain is above that, and every attempt
+    of ppo would be refused as if by noise. Attempt 0 has no threshold yet, but the loop learns it there."""
+    x = case([0.125] * 30, 0.125, arm="ppo") | {"c": c}
+    for kept in (x["kept"], None):
+        with pytest.raises(ValueError, match=r"\bc\b"):
+            judge(**x | {"kept": kept})
 
 
 def test_the_threshold_has_no_default():
