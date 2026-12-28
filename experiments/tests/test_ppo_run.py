@@ -11,6 +11,8 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from threading import Barrier
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -253,7 +255,37 @@ def test_a_run_that_is_timed_plays_the_whole_curve_and_shows_no_score(tmp_path, 
     assert not (rd / "episodes.jsonl").exists() and not (rd / "blobs/trajectories").exists()
     for text in (said.out, said.err, *(f.read_bytes().decode(errors="replace") for f in rd.rglob("*") if f.is_file())):
         assert "profit" not in text and "123456" not in text
-    assert all(x > 0 for x in result(rd)["seconds"].values()) and torch.get_num_threads() == 1
+    assert torch.get_num_threads() == 1
+
+
+def test_the_training_and_the_curve_are_timed_apart(tmp_path, monkeypatch, quick):
+    """E is worked out from the seconds of the training (4.3). By a clock that only these three move, by hand: the training takes 700 s, and
+    each of the 40 episodes 2 s, one at a time. The looks at the installed storegym, 5 s each before and after, are in neither."""
+    clock = [0.0]
+
+    def takes(seconds, does):
+        def it(*args, **kw):
+            clock[0] += seconds
+            return does(*args, **kw)
+        return it
+    monkeypatch.setattr(R, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+    for module, name, seconds in ((P, "train", 700), (ev, "episode", 2), (ev, "stale_files", 5)):
+        monkeypatch.setattr(module, name, takes(seconds, getattr(module, name)))
+    rd = start(monkeypatch, tmp_path / "run", lay(tmp_path / "files", side_by_side=1, timing=True))
+    assert result(rd)["seconds"] == {"training": 700, "curve": 80}
+
+
+def test_as_many_episodes_play_at_a_time_as_the_configuration_says(tmp_path, monkeypatch, quick):
+    """The time of the curve, and so E, hangs on it. The first three wait for each other here, which they can only side by side."""
+    calm, started, together = ev.episode, itertools.count(), Barrier(3)
+
+    def episode(*args, **kw):
+        if next(started) < 3:
+            together.wait(timeout=30)
+        return calm(*args, **kw)
+    monkeypatch.setattr(ev, "episode", episode)
+    start(monkeypatch, tmp_path / "run", lay(tmp_path / "files", side_by_side=3))
+    assert len(quick) == 40
 
 
 # ------------------------------------------------------------------ what stops a run
@@ -327,10 +359,11 @@ def test_a_run_that_is_not_set_up_as_it_should_be_does_not_start(tmp_path, monke
     assert not list((tmp_path / "run").iterdir())
 
 
-def test_a_curve_world_that_the_loader_refuses_stops_the_run_before_it_trains(tmp_path, monkeypatch, untrained):
-    """Otherwise it would show only after the hours of training."""
+@pytest.mark.parametrize("which, worlds", [("train", TRAIN), ("curve", CURVE)], ids=["a_train_world", "a_curve_world"])
+def test_a_world_that_the_loader_refuses_stops_the_run_before_it_trains(tmp_path, monkeypatch, untrained, which, worlds):
+    """Otherwise it would show only after hours of training."""
     with pytest.raises(ValueError, match="holding_rate"):
-        start(monkeypatch, tmp_path / "run", lay(tmp_path / "files", curve=[CURVE[0], CURVE[1] | {"holding_rate": -1}]))
+        start(monkeypatch, tmp_path / "run", lay(tmp_path / "files", **{which: [worlds[0], worlds[1] | {"holding_rate": -1}]}))
 
 
 def test_a_dev_world_among_the_train_worlds_stops_the_training(tmp_path, monkeypatch, quick):
@@ -351,16 +384,21 @@ def test_a_run_without_asserts_does_not_start(tmp_path):
     assert out.returncode == 1 and "PYTHONOPTIMIZE" in out.stderr and not list((tmp_path / "run").iterdir())
 
 
-def test_a_file_that_changes_while_the_run_goes_on_leaves_it_without_a_result(tmp_path, monkeypatch, quick, capfd):
-    """Event 3225 (a): the hashes at the end are compared with those at the start."""
-    config, calm = lay(tmp_path / "files"), ev.episode
+@pytest.mark.parametrize("which", ["arms.json", "experiments/ppo/run.py"], ids=["a_file_of_the_configuration", "a_source"])
+def test_a_file_that_changes_while_the_run_goes_on_leaves_it_without_a_result(tmp_path, monkeypatch, quick, capfd, which):
+    """Event 3225 (a): the hashes at the end are compared with those at the start. The lab's own source is not written to: from the first
+    episode on its bytes give another hash."""
+    config, calm, sha256, source = lay(tmp_path / "files"), ev.episode, ev.sha256, Path(R.__file__).read_bytes()
 
     def episode(*args, **kw):
-        (tmp_path / "files/arms.json").write_text("{}")
+        if which == "arms.json":
+            (tmp_path / "files/arms.json").write_text("{}")
+        else:
+            monkeypatch.setattr(ev, "sha256", lambda x: "another" if x == source else sha256(x))
         return calm(*args, **kw)
     monkeypatch.setattr(ev, "episode", episode)
     said = stopped(monkeypatch, capfd, tmp_path / "run", config)
-    assert "arms.json" in said and "t0.json" not in said
+    assert said.count(".json") + said.count(".py") == 1 and which in said
 
 
 def test_a_storegym_that_is_installed_anew_while_the_run_goes_on_leaves_it_without_a_result(tmp_path, monkeypatch, quick, capfd):

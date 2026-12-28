@@ -36,6 +36,7 @@ BREAKS = [  # file, old text, new text, test file, the names of the tests that s
     (RUN, 'if os.environ.get("VECLIB_MAXIMUM_THREADS") != "1":', "if False:", TR, "not_set_up"),
     (RUN, "    if timing and official:\n", "    if False:\n", TR, "not_set_up"),
     (RUN, "        storegym.load_world(w)\n", "        pass\n", TR, "loader_refuses"),
+    (RUN, 'for w in (*worlds, *map(load, config["curve_worlds"])):', 'for w in map(load, config["curve_worlds"]):', TR, "loader_refuses"),
     # the list of what the network holds (D-0269)
     (RUN, '*held_faults(load(config["arms_file"])["fixed_inputs"], storegym.StoreEnv(world=worlds[0]).reset(seed=0)[0])]', "]", TR, "differs_from_what"),
     (RUN, " or ours[x] != theirs[x]]", "]", TR, "differs_from_what"),
@@ -67,7 +68,13 @@ BREAKS = [  # file, old text, new text, test file, the names of the tests that s
     (RUN, "trajectories / f\"{k + 1:02d}__", "trajectories / f\"{k:02d}__", TR, "keeps_the_trajectory"),
     (RUN, "            if not timing:\n", "            if True:\n", TR, "timed_plays"),
     (RUN, "[name for name in names if after[name] != before[name]]", "[]", TR, "changes_while"),
+    (RUN, "for name in names if after[name] != before[name]]", 'for name in names if after[name] != before[name] and not name.endswith(".py")]', TR, "changes_while"),
     (RUN, "before[name]] + ev.stale_files():", "before[name]]:", TR, "installed_anew"),
+    # the seconds that E is worked out from, and how many episodes play at a time (test-engineer, event 4629)
+    (RUN, '"training": trained - start,', '"training": (trained - start) / 2,', TR, "timed_apart"),
+    (RUN, '"training": trained - start,', '"training": played - start,', TR, "timed_apart"),
+    (RUN, '{"training": trained - start, "curve": played - trained}', '{"curve": trained - start, "training": played - trained}', TR, "timed_apart"),
+    (RUN, 'ThreadPoolExecutor(config["side_by_side"])', "ThreadPoolExecutor(1)", TR, "at_a_time"),
     # E
     (PILOT, "(hours * 3600 - (whole - training))", "(hours * 3600)", TP, "largest_multiple"),
     (PILOT, "store_days / training // STEP * STEP)", "store_days / training)", TP, "largest_multiple"),
@@ -78,8 +85,12 @@ BREAKS = [  # file, old text, new text, test file, the names of the tests that s
     (PILOT, 'need(r.result["files"] == first["files"],', "need(True,", TP, "refused_from"),
     (PILOT, "need(min(by_run.values()) >= STEP,", "need(True,", TP, "refused_from"),
     (PILOT, 'need(filed.get("exit") == 0,', "need(True,", TP, "refused_from"),
+    (PILOT, 'need(filed.get("exit") == 0,', 'need(not filed.get("exit"),', TP, "refused_from"),
+    (PILOT, 'need(sorted(r.result["train_seed"] for r in runs) == SEEDS,', "need(True,", TP, "a_measurement_is"),
+    (PILOT, 'need(sorted(r.result["train_seed"] for r in runs) == SEEDS,', 'need(sorted({r.result["train_seed"] for r in runs}) == SEEDS,', TP, "a_measurement_is"),
     (PILOT, '"store_days": result["metrics"]["E"], ', "", TP, "slowest"),
     (PILOT, 'need(first["metrics"]["hours"] == HOURS or families == ["small"],', "need(True,", TP, "other_hours"),
+    (PILOT, 'or families == ["small"],', 'or "small" in families,', TP, "other_hours"),
     # the worlds and seeds of the study (section 6), and timed runs beside each other (D-0417): prof-rl's M3 and M1, event 4297
     (PILOT, "    on_the_studys_worlds(runs[0], index)\n", "", TP, "only_the_worlds"),
     (PILOT, "        on_the_studys_worlds(r, index)\n", "", TP, "only_the_worlds"),
@@ -95,6 +106,9 @@ BREAKS = [  # file, old text, new text, test file, the names of the tests that s
     (CROSS, "if abs(d) < DELTA / 2 else", "if abs(d) <= DELTA / 2 else", TP, "flat_below"),
     (CROSS, "if abs(d) < DELTA / 2 else", "if d < DELTA / 2 else", TP, "flat_below"),
     (CROSS, "if abs(d) < DELTA / 2 else", "if abs(d) < DELTA else", TP, "flat_below"),
+    (CROSS, "np.mean(curve[-5:])", "np.mean(curve[-4:])", TP, "last_five"),
+    (CROSS, "np.mean(curve[-5:])", "np.median(curve[-5:])", TP, "last_five"),
+    (CROSS, "np.mean(curve[-10:-5])", "np.mean(curve[-9:-5])", TP, "last_five"),
     (PILOT, 'any(s["reading"] == "rising"', 'all(s["reading"] == "rising"', TP, "one_rising"),
     (PILOT, 'any(s["reading"] == "rising"', 'any(s["reading"] != "flat"', TP, "one_rising"),
     (PILOT, "2 * E if doubled else E", "E", TP, "one_rising"),
@@ -106,16 +120,19 @@ BREAKS = [  # file, old text, new text, test file, the names of the tests that s
     (PILOT, '["profit"] - low) / d for', '["profit"]) / d for', TP, "one_rising"),
     (PILOT, ') <= 0:\n            without.append([*pair, "D <= 0"])', ') < 0:\n            without.append([*pair, "D <= 0"])', TP, "without_a_score"),
     (PILOT, '    need(of, "NS is defined on no pair")\n', "", TP, "whole_or_not"),
+    (PILOT, "need(all(len(anchors[arm]) == len(x) for arm, x in rows.items()),", "need(True,", TP, "whole_or_not"),
     # the input shares (event 3542)
     (PILOT, "pooled = shares([e for x in last.values() for e in x])", "pooled = shares(everything)", TP, "input_shares"),
     (PILOT, 'sum(e["days_run"] for e in records), {f:', "len(records), {f:", TP, "input_shares"),
     (PILOT, 'n["clipped"] / n["input_days"]', 'n["clipped"] / days', TP, "input_shares"),
     (PILOT, "sorted(set.union(*never) - set.intersection(*never))", "sorted(set.union(*never))", TP, "input_shares"),
+    (PILOT, 'set(r.result["checkpoints"][-1]["never_varied"])', 'set(r.result["checkpoints"][0]["never_varied"])', TP, "input_shares"),
     # what is not the pilot
     (PILOT, 'need(run.filed["config_sha"] == given.filed["files"]["pilot.json"]["sha"],', "need(True,", TP, "not_4_3s"),
     (PILOT, 'need(run.filed["seed"] == seed and ', "need(", TP, "not_4_3s"),
     (PILOT, ' and files.get(run.filed["config"]) == run.filed["config_sha"],', ",", TP, "not_4_3s"),
     (PILOT, 'need(files[TRAIN] == given.result["train_py"],', "need(True,", TP, "not_4_3s"),
+    (PILOT, 'len(pairs) == len(config["curve_worlds"]) * len(config["curve_seeds"]) and ', "", TP, "not_4_3s"),
     (PILOT, ' and len(records) == len(played)\n', "\n", TP, "not_4_3s"),
     (PILOT, "\n         and played.keys() == {(k, *p) for k in CHECKPOINTS for p in pairs}", "", TP, "not_4_3s"),
     (PILOT, "[(*k, sha[k[0]]) for k in played]", '[(*k, p["files"]["checkpoint.pt"]) for k, p in zip(played, lines(run, "arm_process.jsonl"), strict=True)]',
@@ -133,6 +150,9 @@ BREAKS = [  # file, old text, new text, test file, the names of the tests that s
     (PILOT, 'run.result.items() if k != "seconds"}', "run.result.items()}", TP, "two_runs_of_one_seed"),
     (PILOT, 'if k not in ("run_id", "campaign")}', "}", TP, "two_runs_of_one_seed"),
     (PILOT, 'if a.what == "same" and result["differ"]:', "if False:", TP, "other_files"),
+    (PILOT, 'if name not in ("arm_process.jsonl", "stdout.log")}', 'if name not in ("arm_process.jsonl", "stdout.log") and not name.startswith("blobs/")}', TP, "other_files"),
+    (PILOT, 'if name not in ("arm_process.jsonl", "stdout.log")}', 'if name != "arm_process.jsonl"}', TP, "two_runs_of_one_seed"),
+    (PILOT, "need(len({r.id for r in runs}) == len(runs) == 2,", "need(len(runs) == 2,", TP, "named_twice"),
 ]
 
 
