@@ -7,7 +7,11 @@ repository root, under ./h run exec:
 The store is simulated and of full size, 50 SKUs and 180 days. The policy has attempt 0's network after a moment of training, so it has
 learned nothing, but it costs what any checkpoint of that size costs. Its file lies in a temporary folder (D-0205). An episode
 through the runner is charged with the two processes that it starts, their imports too. evaluate() plays on in this process, so it has no
-such start. Both must give the same profit and the same four counts, or the script fails. It writes no profit."""
+such start. Both must give the same profit and the same four counts, or the script fails. It writes no profit.
+
+check_cpu_s is what the check of compiled files takes of an episode through the runner (D-0377): the runner's own files once, and the arm's
+two three times: before the arm starts, in its own process and after the episode. It is timed where no compiled file lies, so that each
+source is compiled twice, which is the dearest case."""
 import json
 import os
 import resource
@@ -58,10 +62,15 @@ def main():
             [o] = X.evaluate(ck, w, [s])
             rows.append({"runner_cpu_s": b - a, "runner_wall_s": wall, "evaluate_cpu_s": cpu(resource.RUSAGE_SELF) - c,
                          "same": {k: e[k] for k in PLAYED} == {k: o[k] for k in PLAYED}})
+        patch.setattr(sys, "pycache_prefix", str(tmp / "none"))
+        its, a = [ev.ARMS_DIR / "ppo.py", ROOT / "experiments/ppo/train.py"], cpu(resource.RUSAGE_SELF)
+        for _ in rows:
+            assert not ev.compiled_faults("ppo") + ev.other_code(3 * its, sys.pycache_prefix)
+        check = (cpu(resource.RUSAGE_SELF) - a) / len(rows)
     mean = {k: sum(r[k] for r in rows) / len(rows) for k in ("runner_cpu_s", "runner_wall_s", "evaluate_cpu_s")}
     more = mean["runner_cpu_s"] - mean["evaluate_cpu_s"]
     Path(os.environ["HARNESS_RUN_DIR"], "result.json").write_text(json.dumps({
-        "metrics": {"episodes": len(rows), "same": sum(r["same"] for r in rows), **mean, "more_cpu_s": more,
+        "metrics": {"episodes": len(rows), "same": sum(r["same"] for r in rows), **mean, "more_cpu_s": more, "check_cpu_s": check,
                     "curve_episodes": CURVE, "curve_runner_cpu_h": CURVE * mean["runner_cpu_s"] / 3600, "curve_more_cpu_h": CURVE * more / 3600},
         "rows": rows, "checkpoint_bytes": len(raw), "load_average": load, "cpus": os.cpu_count(), "torch": torch.__version__,
         "note": "a simulated store and a policy that has learned nothing; for planning only, never for the paper"}, indent=1) + "\n")
