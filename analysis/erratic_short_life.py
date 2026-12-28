@@ -25,7 +25,7 @@ from analysis.fitted_dispersions import plain_size
 
 ERRATIC, SHORT = 0.5, 5
 MORE_THAN = {"share_of_skus": 0.05, "share_of_expected_sales_value_at_list": 0.02}
-# D-0444, in every record whatever the count is. The errors it speaks of are those of tests/calibration/sizes_t24.py
+# D-0445, point 7: in every record whatever the count is. The errors it speaks of are those of tests/calibration/sizes_t24.py
 NOT_SHOWN_BY_IT = ("These are the worlds' sizes, the ones that the arms play against. On simulated sales the fit behind them made the sizes of slow sellers too large, mostly through the "
                    "dropped suspect days, so the recorded store can have more of these SKUs than the worlds, and a trigger that does not fire does not show that it has few.")
 
@@ -48,8 +48,9 @@ def count(worlds) -> dict:
             "trigger_fires": any(shares[name] > limit for name, limit in MORE_THAN.items()), "what_it_does_not_show": NOT_SHOWN_BY_IT}
 
 
-def main(argv) -> None:
-    p = argparse.ArgumentParser(prog="python -m analysis.erratic_short_life", description="D-0287's count on the nominal train and dev worlds.")
+def begin(argv, module: str, what: str) -> tuple:
+    """The run's folder, the fit's, the head of the record, what was fitted, and the fit's nominal train and dev worlds, all of them."""
+    p = argparse.ArgumentParser(prog=f"python -m analysis.{module}", description=what)
     p.add_argument("fit", type=Path, help="the run folder of fit.py")
     p.add_argument("worlds", nargs="+", type=Path, help="the nominal train and dev worlds, as files or as folders of files")
     a = p.parse_args(argv)
@@ -60,8 +61,13 @@ def main(argv) -> None:
     fit.refuse_stale_files(table["data_origin"])
     worlds = worldcheck.read_worlds(files, table["fitted"])
     Path(out, "blobs").mkdir()
-    fit.write_records(out, {"metrics": {"worlds": len(worlds)}, "data_origin": table["data_origin"], "code": code, "fit": fit.shown(a.fit),
-                            "worlds": {fit.shown(f): fit.sha256(f) for f in worlds}, **count(worlds.values())})
+    head = {"metrics": {"worlds": len(worlds)}, "data_origin": table["data_origin"], "code": code, "fit": fit.shown(a.fit), "worlds": {fit.shown(f): fit.sha256(f) for f in worlds}}
+    return out, a.fit, head, table["fitted"], [*worlds.values()]
+
+
+def main(argv) -> None:
+    out, _, head, _, worlds = begin(argv, "erratic_short_life", "D-0287's count on the nominal train and dev worlds.")
+    fit.write_records(out, {**head, **count(worlds)})
 
 
 if __name__ == "__main__":

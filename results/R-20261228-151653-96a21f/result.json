@@ -1,0 +1,51 @@
+{
+ "metrics": {
+  "parameters": 48,
+  "DATA": 14,
+  "CITED": 1,
+  "ASSUMPTION": 33,
+  "data_rows_pending_registered_file": 0,
+  "operating_rows_with_verified_evidence": 9,
+  "operating_rows_with_evidence_bearing_on_value": 4,
+  "operating_rows_range_not_run": 7,
+  "problems": 0
+ },
+ "file": "results/R-20261228-151524-51529e/blobs/parameters.json",
+ "file_sha256": "53c7e7ca38f8d2111e09959989611708ad98e22a5ffdfa1ff6c7ae991024bc07",
+ "spec_sha256": "74ce1aa617645c5282cd1695373411473a086f91d3a7fdcad45379bbcc7cc358",
+ "protocol_sha256": "35874cd9e013626a971e59f20d8e1f8892cd2121bf3ce38d423af086405f1e65",
+ "working_copy_differs_from_declared": {
+  "spec": true,
+  "protocol": true
+ },
+ "cited": {
+  "P38": [
+   "broekmeulen2019quantifying",
+   "vandonselaar2007ordering"
+  ]
+ },
+ "evidence_bearing_on_value": [
+  "P33",
+  "P35",
+  "P36",
+  "P38"
+ ],
+ "refs_named": [
+  "agmrc2024margins",
+  "broekmeulen2010instore",
+  "broekmeulen2019quantifying",
+  "buzby2014eib121",
+  "census2026artsgmper",
+  "southeastresearch2018autaugaville",
+  "vandonselaar2007ordering",
+  "walmart2016ars",
+  "walmart2017ars"
+ ],
+ "pending_data_rows": [],
+ "data_files": {
+  "data/raw/m5/sales_train_evaluation.csv": "4b4a47c44c38380d2a9168216fea8c9ff2f31b1ddb772f8a0995952a038b8aa0",
+  "data/raw/m5/sell_prices.csv": "9da3ad1f8b8ccacdbdc70612191dd375ec24a4ac6625c24b75b3bc60b0bed2ef",
+  "data/raw/m5/calendar.csv": "d12b5914ef03e66649adf5dd9e996e6602251c22b7a6af8f1f7e3aa12f8860f5"
+ },
+ "problem_list": []
+}

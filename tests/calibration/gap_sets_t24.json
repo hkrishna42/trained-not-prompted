@@ -1,0 +1,16 @@
+{
+  "what": "Two simulated sets with many gaps (T2.4; D-0477 and event 4376). Both are the set of configs/calibration/simulated_sets.json that 'like' names, with 'changes', and both have the same gaps in number and length. tests/calibration/gaps_t24.py reads them. They set nothing.",
+  "like": "recovery-changes",
+  "changes": {
+    "seed": 20270102,
+    "spec": {"zero_inflated": true, "harmonics": 1, "events": "event_type", "leads": 3},
+    "zero_share": [0.15, 0.35],
+    "stockout_length": 2.0
+  },
+  "share_of_listed_days_flagged": 0.217,
+  "where_that_share_is_from": "days.suspect.share of R-20261228-151524-51529e, the only number taken from the recorded sales",
+  "sets": {
+    "gaps-random": {"use": "each gap begins on a day drawn among all that have room for it", "at_low_prices": false},
+    "gaps-low-price": {"use": "each gap begins on a day with a price below the reference price, as long as one has room for it", "at_low_prices": true}
+  }
+}

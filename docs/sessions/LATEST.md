@@ -1,9 +1,10 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T15:10:45Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 61/132 done. Ledger: 4280 events.
+== LAB BRIEF 2026-12-28T16:11:23Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 61/136 done. Ledger: 4438 events.
 In flight:
+  T2.4 [in_progress] calibration-analyst: Fit and stress the demand model
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.10 [in_progress] lead: Harden Hari's signatures (T0.8 review r1 residuals)
   T2.9a [in_progress] red-team: A first attack on the simulator, on made-up stores, before its rules and code are frozen
@@ -11,19 +12,19 @@ In flight:
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
   T3.5c [in_progress] rl-engineer: The code of the learning arm's pilot: the arm's file, the training command with its checkpoints and curve, and the budget rule, before any world of the study exists
   T3.3e [in_progress] stats-analyst: The programs of the first pilot: the keep rule, the report on its first runs, the count of cases that were expected to pay, and the check that the shifts bite
-  T4.3b [in_progress] llm-engineer: The cost rule for the language-model arms as code, and a page from which Hari can name the models
+  T4.3b [review] llm-engineer: The cost rule for the language-model arms as code, and a page from which Hari can name the models
 Ready to start (dependencies met):
-  T2.4 calibration-analyst Fit and stress the demand model
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T3.3a baseline-engineer  Phase 2 pilot: how much room the store leaves
-Last handover (2026-12-28T12:47:11Z by lead):
-  (1) Nothing new is signed. Hari's one command (closing message of 12:31 UTC; its text stands in event 4004, finding 1) is still open; the outputs that reached the chat since then are this morning's approvals (3465, 3466). (2) T3.7e's first review: prof-stats (4047) and the integrity-auditor (4054) both say revise. S12 can take pairs that 5.4 leaves out; a small group's value on one pair can be worked out from open figures; the count of plans without a markdown is open for one item. D-0419 rules on small groups, and the author has my rulings on every finding and works on round 2. Conditions for T3.8 (4056) and T3.7a (4057) are on file. (3) T2.4a's runs from main at the new tree: the tests, fo
-  NEXT: 1. When Hari has typed the command: docs/ops/harness_patch/after_the_signature.md, steps 1 to 9. 2. When T2.4a's chain has ended: compare the full size, fill round 4 of docs/review_packages/T2.4a.md (template in the session's scratch folder, rec/t24a-part4.md), request the review, ask both reviewers for their short confirmation, then close T2.4a and T2.4b. Merge the push check's branch. 3. T3.7d's
-  RISKS: A run from main that starts between Hari's command and the lead's commit counts as changed code and has to be repeated. Until the supplement is in force and T3.5b is on main, no run that a freeze, a choice or a claim rests on goes through the runner. No file with a figure of a small group goes into 
+Last handover (2026-12-28T15:44:44Z by llm-engineer):
+  T4.3b is built and waits for the integrity-auditor's review. Branch worktree-agent-a70bb5484bedcf0db, commit bdf5699f6ce26981b38c7070434fc23aa0386fdf, not merged. New: experiments/llm_cost_rule.py (protocol 9.6's projection and its seven cuts) with 88 tests, configs/llm/cost_planning.json, docs/review_responses/T4.3b-expected.md, and docs/ops/model_choice.md, the page from which Hari names the language models. Verified: 88 tests pass (R-20261228-153614-b7d18d); the page's costs come from R-20261228-154019-55fb38, a mock run and a planning estimate; ./h check has no FAIL; API budget 0 USD spent. The proposal on the page is A Kimi K3.1 Pro, B GLM-5.4, no third model. Hari has not seen it yet.
+  NEXT: 1. Integrity-auditor reviews T4.3b, starting with sections 6 and 8 of the expected page. 2. The lead merges the branch and shows Hari docs/ops/model_choice.md; he answers with the names and their order, on Q-039 (3), and on the ZDR-only setting of the OpenRouter account. 3. T4.3 then tries the host first, fixes the thinking setting, measures a day and one policy-as-code iteration of 1 to 30, and h
+  RISKS: The proposal fits 600 USD only at a small host (Ornn: 425 USD for 12 pairs at 3,000 output tokens a day; at the makers' own prices 935, and the rule stops). Output tokens are assumed, not measured. Q-039 (3) is open in the record; the brief says that Hari approved it in chat. Host prices were read a
 Reviews not yet passed:
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
+  task:T4.3b integrity-auditor: revise (docs/reviews/task-T4.3b__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
@@ -47,6 +48,7 @@ Waiting on Hari:
   Q-040 A fourth point beside Q-039 (D-0307; from T2.10a's definitions, prof-stats event 3132; not urgent: wanted before the realism report, T2.10, is written). May res
   Q-041 Q-041 May the paper print how small a difference our design could have found? (integrity-auditor, event 3172; not urgent: wanted before the first official run, 
   Q-042 Q-042 May three kinds of result be published whatever the number of items behind them? (From T3.7e's expected answers, section 14, with the integrity-auditor's 
+  Q-043 How may the paper speak about prices? (env_spec 5.2's threshold, D-0036, D-0074. Wanted before any method plays a store made from the recorded sales, so before 
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
