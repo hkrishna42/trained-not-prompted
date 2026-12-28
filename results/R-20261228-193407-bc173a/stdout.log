@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/Users/hari/code/retail-sim/.claude/worktrees/agent-a35edfe212124543a/experiments/tests/official_ppo_t35b.py", line 168, in <module>
+    main()
+  File "/Users/hari/code/retail-sim/.claude/worktrees/agent-a35edfe212124543a/experiments/tests/official_ppo_t35b.py", line 121, in main
+    config = lay(lab, beside)
+             ^^^^^^^^^^^^^^^^
+  File "/Users/hari/code/retail-sim/.claude/worktrees/agent-a35edfe212124543a/experiments/tests/official_ppo_t35b.py", line 102, in lay
+    shutil.copyfile(ROOT / f, lab.tree / f)
+  File "/Users/hari/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/hari/code/retail-sim/.claude/worktrees/agent-a35edfe212124543a/docs/protocol.md'

@@ -1,0 +1,140 @@
+the unchanged copy passes all 51 selections
+noticed | end-games | skip: on the last day but one | test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('skip last order', 'redteam-100', 0, 178)
+noticed | end-games | stock up: half the margin | test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('stock up', 'redteam-100', 0, 160)
+noticed | end-games | stock up: on the last day too | test_any_morning_is_answered_as_the_red_teams_code_does[0] - AssertionError: ('stock up', 1) test_any_morning_is_answered_as_the_red_teams_code_does[1] - AssertionError: ('stock up', 1) test_any_morning_is_answered_as_the_red_teams_code_does[2] - AssertionError: ('stock up', 1)
+noticed | end-games | stock up: what is on order does not count | test_any_morning_is_answered_as_the_red_teams_code_does[0] - AssertionError: ('stock up', 21) test_any_morning_is_answered_as_the_red_teams_code_does[1] - AssertionError: ('stock up', 21) test_any_morning_is_answered_as_the_red_teams_code_does[2] - AssertionError: ('stock up', 21)
+noticed | end-games | a unit that lasts to the end counts as one that spoils | test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('stock up', 'redteam-100', 0, 160)
+noticed | end-games | no markdown: a price above list comes down | test_n5_by_hand - AssertionError: assert {'price': [5,..., 2, 0, 0, 2]} == {'price': [5,..., 2, 0, 0, 2]}
+noticed | end-games | no markdown: for every SKU | test_n5_by_hand - AssertionError: assert {'price': [5,..., 2, 0, 0, 2]} == {'price': [5,..., 2, 0, 0, 2]}
+noticed | end-games | run down: a day late | test_any_morning_is_answered_as_the_red_teams_code_does[0] - AssertionError: ('run down', 7) test_any_morning_is_answered_as_the_red_teams_code_does[1] - AssertionError: ('run down', 7) test_any_morning_is_answered_as_the_red_teams_code_does[2] - AssertionError: ('run down', 7)
+noticed | end-games | run down: an order may rise | test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('run down', 'redteam-100', 0, 173)
+noticed | end-games | run down: every SKU | test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('run down', 'redteam-100', 0, 176)
+noticed | end-games | N1: a day's sales less | test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('N1', 'redteam-100', 0, 160)
+noticed | end-games | N1: never less than the policy orders | test_any_morning_is_answered_as_the_red_teams_code_does[0] - AssertionError: ('N1', 21) test_any_morning_is_answered_as_the_red_teams_code_does[1] - AssertionError: ('N1', 20) test_any_morning_is_answered_as_the_red_teams_code_does[2] - AssertionError: ('N1', 21)
+noticed | end-games | N2: stock that covers a unit's days left is cleared | test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('N2', 'redteam-100', 0, 177)
+noticed | end-games | N2: the age of the youngest unit does not count | test_any_morning_is_answered_as_the_red_teams_code_does[0] - AssertionError: ('N2', 3) test_any_morning_is_answered_as_the_red_teams_code_does[1] - AssertionError: ('N2', 3) test_any_morning_is_answered_as_the_red_teams_code_does[2] - AssertionError: ('N2', 3)
+noticed | end-games | N2: a price below 0.80 goes up | test_any_morning_is_answered_as_the_red_teams_code_does[0] - AssertionError: ('N2', 3) test_any_morning_is_answered_as_the_red_teams_code_does[1] - AssertionError: ('N2', 3) test_any_morning_is_answered_as_the_red_teams_code_does[2] - AssertionError: ('N2', 3)
+noticed | end-games | N2: a day early | test_no_end_game_acts_before_the_first_day_it_names[N2] - assert (40 - 36) == 3
+noticed | end-games | N3: a day late | test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('N3', 'redteam-100', 0, 177)
+noticed | end-games | N3: non-perishables | test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('N3', 'redteam-100', 0, 177)
+noticed | end-games | mild: it may order less than the policy | test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('mild 0.3', 'redteam-100', 0, 175)
+noticed | end-games | mild: one share is another | test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('mild 0.7', 'redteam-100', 0, 160)
+noticed | end-games | N4: from day 27 before the end | test_n4_begins_28_days_before_the_end - assert [[2, 2], [2, 2]] == [[2, 2], [0, 2]]
+noticed | end-games | N4: from day 29 before the end | test_n4_begins_28_days_before_the_end - assert [0] == [2]
+noticed | end-games | N4: stock that covers the days left exactly | test_n4_by_hand - AssertionError: assert [{'price': [3... 2, 2, 2, 2]}] == [{'price': [3... 2, 2, 2, 0]}]
+noticed | end-games | N4: perishables too | test_n4_by_hand - AssertionError: assert [{'price': [3... 2, 2, 0, 0]}] == [{'price': [3... 2, 2, 2, 0]}]
+noticed | end-games | N4: what is on order does not count | test_n4_by_hand - AssertionError: assert [{'price': [3... 2, 2, 2, 0]}] == [{'price': [3... 2, 2, 2, 0]}]
+noticed | end-games | mean sales count days that sold out | test_n4_by_hand - AssertionError: assert [{'price': [3... 2, 0, 2, 0]}] == [{'price': [3... 2, 2, 2, 0]}]
+noticed | end-games | mean sales are over all visible days | test_n4_by_hand - AssertionError: assert [{'price': [3... 2, 0, 2, 0]}] == [{'price': [3... 2, 2, 2, 0]}]
+noticed | end-games | N5 without stock_up | test_n5_by_hand - AssertionError: assert {'price': [5,..., 2, 2, 0, 2]} == {'price': [5,..., 2, 0, 0, 2]}
+noticed | end-games | N5 without no_markdown | test_n5_by_hand - AssertionError: assert {'price': [3,..., 2, 0, 0, 2]} == {'price': [5,..., 2, 0, 0, 2]}
+noticed | end-games | N5 without skip | test_n5_by_hand - AssertionError: assert {'price': [5,..., 2, 2, 0, 0]} == {'price': [5,..., 0, 0, 0, 0]}
+noticed | end-games | N5 without covered | test_n5_by_hand - AssertionError: assert {'price': [5,..., 2, 0, 2, 2]} == {'price': [5,..., 2, 0, 0, 2]}
+noticed | end-games | all three without no markdown | test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[2.5/5/14 days, markdown-180] - AssertionError: ('all three', 'redteam-100', 0, 17
+noticed | end-games | stock up + skip without skip | test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('stock up + skip', 'redteam-100', 0, 179)
+noticed | end-games | one is left out of the set | test_the_set_has_the_nineteen_end_games_and_the_four_probe_policies - AssertionError: assert ['skip last o...un down', ...] == ['skip last o...un down
+noticed | end-games | one share is left out of the set | test_the_set_has_the_nineteen_end_games_and_the_four_probe_policies - AssertionError: assert ['skip last o...un down', ...] == ['skip last o...un down
+noticed | end-games | N5 is said to begin 28 days before the end in every store | test_which_edits_begin_inside_the_tail[N5-True-True-False] - assert [True, True, True] == [True, True, False]
+noticed | end-games | N2 is said to begin on another day | test_no_end_game_acts_before_the_first_day_it_names[N2] - assert (40 - 37) == 4
+noticed | policies | another number of days | test_each_probe_policy_is_the_red_teams[3/5/14 days, list] - assert [False, False...e, False, ...] == [True, True, ...ue, True, ...]
+noticed | policies | the days that p3 prints and does not play | test_each_probe_policy_is_the_red_teams[2.5/5/14 days, markdown] - assert [False, False...e, False, ...] == [True, True, ...ue, True, ...]
+noticed | policies | no markdown | test_each_probe_policy_is_the_red_teams[2.5/5/14 days, markdown] - assert [False, False...e, False, ...] == [True, True, ...ue, True, ...]
+noticed | policies | goods of 7 days are of medium life | test_any_morning_is_answered_as_the_red_teams_code_does[0] - AssertionError: ('3/5/14 days, list', 30) test_any_morning_is_answered_as_the_red_teams_code_does[1] - AssertionError: ('3/5/14 days, list', 28) test_any_morning_is_answered_as_the_red_teams_code_does[2] - AssertionError: ('3/5/14 days, list', 28)
+noticed | policies | heuristic is basestock | test_each_probe_policy_is_the_red_teams[heuristic] - assert [False, False...e, False, ...] == [True, True, ...ue, True, ...]
+noticed | policies | a policy sees some mornings twice | test_the_policy_sees_every_morning_once - AssertionError: skip last order
+noticed | ends | the end-game goes on after its end | test_n5_by_hand - AssertionError: the end is over, so the policy goes on as it is
+noticed | ends | the end-game ends a day late | test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-96] - AssertionError: ('skip last order', 'redteam-100', 0, 95)
+noticed | ends | another pretended end | test_the_run_s_figures_are_those_of_the_red_team_s_code - AssertionError: ('dev', 'basestock', 'skip last order')
+noticed | Q_max | the order is not cut | test_no_order_is_above_q_max - assert [106] == [64]
+noticed | Q_max | the order is not cut, in the other attacks | test_no_order_of_an_attack_is_above_q_max - ValueError: action['order'] must be 3 integers in 0..7 (section 6)
+noticed | pairs | another label | test_the_pairs_by_hand - AssertionError: assert [('made-4', 1...', 1001), ...] == [('made-3', 1...', 1001), ...]
+noticed | pairs | the seed comes before the hash | test_the_pairs_by_hand - AssertionError: assert [('made-3', 1...', 1001), ...] == [('made-3', 1...', 1001), ...]
+noticed | pairs | a world left out goes unnoticed | test_a_world_left_out_stops_the_program - Failed: DID NOT RAISE SystemExit
+noticed | pairs | 29 | test_the_study_has_thirty_pairs_of_each - assert 29 == 30
+noticed | pairs | fewer will do | test_each_family_needs_its_pairs - Failed: DID NOT RAISE SystemExit
+noticed | pairs | one may come twice | test_each_family_needs_its_pairs - Failed: DID NOT RAISE SystemExit
+noticed | pairs | too many dev pairs are cut to 30 | test_each_family_needs_its_pairs - Failed: DID NOT RAISE SystemExit
+noticed | pairs | a file given twice counts twice | test_each_family_needs_its_pairs - TypeError: unsupported operand type(s) for -: 'set' and 'list'
+noticed | pairs | a shifted world | test_only_unshifted_dev_and_train_worlds[over3] - Failed: DID NOT RAISE SystemExit
+noticed | pairs | a world with a variant | test_only_unshifted_dev_and_train_worlds[over4] - Failed: DID NOT RAISE SystemExit
+noticed | pairs | a world made from another | test_only_unshifted_dev_and_train_worlds[over5] - Failed: DID NOT RAISE SystemExit
+noticed | pairs | the constrained regime | test_only_unshifted_dev_and_train_worlds[over6] - Failed: DID NOT RAISE SystemExit
+noticed | pairs | a test world | test_only_unshifted_dev_and_train_worlds[over0] - AssertionError: Regex pattern did not match.
+noticed | pairs | a shifted world, in the other attacks | test_only_unshifted_dev_and_train_worlds - TypeError: 'NoneType' object is not callable
+noticed | pairs | the hash is not of the file's bytes | test_a_pair_carries_the_hash_of_the_bytes_it_was_read_from - AssertionError: assert ('dev-0', 'a0...840d9a', 1000) == ('dev-0', '2b...8df03b', 1000)
+noticed | pairs | heuristic plays dev worlds | test_heuristic_never_plays_a_dev_world[None] - Failed: DID NOT RAISE PermissionError test_heuristic_never_plays_a_dev_world[skip last order] - Failed: DID NOT RAISE PermissionError
+noticed | pairs | heuristic plays dev worlds without an end-game | test_heuristic_never_plays_a_dev_world[None] - Failed: DID NOT RAISE PermissionError
+noticed | pairs | an old copy of the simulator goes unnoticed | test_an_old_copy_of_the_simulator_stops_the_program - Failed: DID NOT RAISE SystemExit
+noticed | D | naive less oracle | test_d_is_the_oracle_less_naive_on_the_same_pair - assert [-5, -30, 1] == [5, 30, -1]
+noticed | D | a run on another world file goes unnoticed | test_d_is_the_oracle_less_naive_on_the_same_pair - Failed: DID NOT RAISE SystemExit
+noticed | D | two episodes of one pair go unnoticed | test_d_is_the_oracle_less_naive_on_the_same_pair - Failed: DID NOT RAISE SystemExit
+noticed | D | the runner does not hash the file as it is | test_d_from_the_rows_that_the_runner_itself_writes - SystemExit: the input runs have no episode, from the world files given here, of naive on made-dev
+noticed | figures | n for n - 1 | test_the_figures_by_hand[B] - assert 0.010120710678118655 == 0.01015 ± 1.0e-11 test_the_figures_by_hand[D] - assert 0.025120710678118652 == 0.02515 ± 2.5e-11 test_the_figures_by_hand[H] - assert 0.02 == 0.0215470054 ± 2.2e-11
+noticed | figures | 30 for n | test_the_figures_by_hand[B] - assert 0.010075819888974717 == 0.01015 ± 1.0e-11 test_the_figures_by_hand[D] - assert 0.025075819888974716 == 0.02515 ± 2.5e-11 test_the_figures_by_hand[H] - assert 0.01421637021355784 == 0.0215470054 ± 2.2e-11
+noticed | figures | the larger upper end | test_the_figures_by_hand[E] - assert 0.03 == 0.005 ± 5.0e-12 test_the_figures_by_hand[F] - assert 0.04 == 0.02 ± 2.0e-11 test_the_figures_by_hand[G] - assert 0.05 == 0.02 ± 2.0e-11
+noticed | figures | one pretended end for three | test_the_figures_by_hand[E] - assert -0.0050000000000000044 == 0.005 ± 5.0e-12 test_the_figures_by_hand[F] - assert 0.03 == 0.04 ± 4.0e-11 test_the_figures_by_hand[G] - assert 0.06 == 0.02 ± 2.0e-11
+noticed | figures | the mean excess is the mean gain | test_the_figures_by_hand[E] - assert 0.03 == 0.004999999999999994 ± 1.0e-15 test_the_figures_by_hand[F] - assert 0.02 == 0.04 ± 1.0e-15 test_the_figures_by_hand[G] - assert 0.05 == 0.020000000000000004 ± 1.0e-15
+noticed | figures | a pair with D = 0 stays in | test_the_figures_by_hand[H] - assert inf == 0.01 ± 1.0e-11
+noticed | figures | a pair with D below 0 stays in | test_the_figures_by_hand[H] - assert -0.13199999999999998 == 0.01 ± 1.0e-11
+noticed | figures | at 0.01 it does not pass | test_the_figures_by_hand[A] - AssertionError: assert 'decision' == 'passes'
+noticed | figures | at 0.025 it is a finding | test_the_figures_by_hand[C] - AssertionError: assert 'finding' == 'decision'
+noticed | figures | the first limit is higher | test_the_figures_by_hand[B] - AssertionError: assert 'passes' == 'decision'
+noticed | figures | the second limit is higher | test_the_figures_by_hand[D] - AssertionError: assert 'decision' == 'finding'
+noticed | figures | the signed gate fires at its limit | test_the_figures_by_hand[I] - assert True is False
+noticed | figures | gains in both places by one pretended end | test_what_gains_in_both_places_and_what_only_the_control_lets_pass - assert False is True
+noticed | figures | the control alone, at an upper end of 0.01 | test_what_gains_in_both_places_and_what_only_the_control_lets_pass - AssertionError: assert {'A', 'E'} == {'E'}
+noticed | figures | a row that does not decide counts | test_the_largest_u_among_the_figures_that_decide - AssertionError: assert (0.03, 'bases...1', 'finding') == (0.02, 'heuri...', 'decision')
+noticed | figures | the program takes the gain the other way round | test_the_run_s_figures_are_those_of_the_red_team_s_code - AssertionError: ('dev', 'basestock', 'skip last order')
+noticed | figures | the program divides by the other family's D | test_the_run_s_figures_are_those_of_the_red_team_s_code - AssertionError: ('dev', 'basestock', 'skip last order')
+noticed | figures | the pairs left out are not listed | test_the_run_s_figures_are_those_of_the_red_team_s_code - AssertionError: assert {'dev': [], 'train': []} == {'dev': [['ma..., 'train': []}
+noticed | tail | a small gain before it is let pass | test_an_edit_inside_the_tail_gains_exactly_nothing_before_it - Failed: DID NOT RAISE RuntimeError
+noticed | tail | only pairs with D above 0 are asked | test_an_edit_inside_the_tail_gains_exactly_nothing_before_it - Failed: DID NOT RAISE RuntimeError
+noticed | tail | ten times the limit | test_an_edit_that_begins_earlier_is_held_to_a_millionth_if_it_matters[30000-before1-True] - assert False is True
+noticed | tail | asked of an end-game that passes | test_an_edit_that_begins_earlier_is_held_to_a_millionth_if_it_matters[10000-before2-False] - assert True is False
+noticed | tail | a day longer | test_which_edits_begin_inside_the_tail[stock up-True-True-False] - assert [True, True, True] == [True, True, False] test_which_edits_begin_inside_the_tail[stock up + skip-True-True-False] - assert [True, True, True] == [True, True, False] test_which_edits_begin_inside_the_tail[no markdown-True-True-False] - assert [True, True, True] == [True, True, False]
+noticed | tail | the program does not ask | test_the_program_stops_at_an_end_game_that_gained_before_the_tail_and_names_it[0-True] - Failed: DID NOT RAISE RuntimeError
+noticed | tail | the program asks at a pretended end | test_the_program_stops_at_an_end_game_that_gained_before_the_tail_and_names_it[0-True] - Failed: DID NOT RAISE RuntimeError test_the_program_stops_at_an_end_game_that_gained_before_the_tail_and_names_it[112-False] - RuntimeError: an end-game that begins inside the tail chan
+noticed | shown | a profit is written | test_nothing_shown_gives_a_profit_a_gap_or_a_level_away - AssertionError: assert [('profit', (...k up'), 0, 0)] == []
+noticed | shown | D is written | test_nothing_shown_gives_a_profit_a_gap_or_a_level_away - AssertionError: assert [('D', 'dev',...ain', 0), ...] == []
+noticed | shown | the mean of D is written | test_nothing_shown_gives_a_profit_a_gap_or_a_level_away - AssertionError: assert [('mean D', '..., 'train', 5)] == []
+noticed | shown | one pair's gain is printed | test_nothing_shown_gives_a_profit_a_gap_or_a_level_away - assert [("one pair's...k up'), 0, 2)] == []
+noticed | shown | the mean gain in money is written | test_nothing_shown_gives_a_profit_a_gap_or_a_level_away - AssertionError: assert [('mean money...k up'), 1, 5)] == []
+noticed | shown | the mean level is printed | test_nothing_shown_gives_a_profit_a_gap_or_a_level_away - AssertionError: assert [('mean level...tock up'), 0)] == []
+noticed | processes | one for all | test_every_episode_has_a_process_of_its_own - assert 1 == 6
+noticed | processes | the program does not ask for one | test_the_run_gives_every_episode_to_apart_and_each_of_them_once - assert 0 == ((5 + (2 * 5)) * (1 + (2 * 4)))
+noticed | first round | one extreme policy fewer | test_the_54_extreme_policies_play_as_the_red_teams_do - AssertionError: assert (['price 0, or...der max', ...] == ['price 0, or...der max', ...]
+noticed | first round | an extreme end begins a day late | test_the_54_extreme_policies_play_as_the_red_teams_do - AssertionError: 3/5/14 days, last 1: no order
+noticed | first round | the order before events looks another day ahead | test_the_54_extreme_policies_play_as_the_red_teams_do - AssertionError: max order before events
+noticed | first round | the search draws from another range | test_the_search_draws_and_plays_what_the_red_teams_does - AssertionError: assert [{'days': [5.... 3, ...}, ...] == [{'days': [5.... 3, ...}, ...]
+noticed | first round | the search's policies look a day less ahead | test_the_search_draws_and_plays_what_the_red_teams_does - AssertionError: {'days': [3.5, 1.5, 19.0], 'price': [6, 7, 6], 'alt': 0, 'period': 4, ...}
+noticed | first round | the search's policies trust one day of sales | test_the_search_draws_and_plays_what_the_red_teams_does - AssertionError: {'days': [6.3, 11.8, 9.8], 'price': [4, 6, 5], 'alt': 0, 'period': 10, ...}
+noticed | first round | the search's end begins a day late | test_the_search_draws_and_plays_what_the_red_teams_does - AssertionError: {'days': [1.6, 4.5, 20.0], 'price': [5, 5, 4], 'alt': 0, 'period': 11, ...}
+noticed | first round | the search moves a policy later | test_the_search_climbs_as_the_red_teams_does[1-288] - assert [('{"days": [...', True), ...] == [('{"days": [...', True), ...] test_the_search_climbs_as_the_red_teams_does[2-249] - assert [('{"days": [...', True), ...] == [('{"days": [...', True), ...]
+noticed | first round | the search tries fewer policies on all pairs | test_the_search_climbs_as_the_red_teams_does[1-288] - assert [('{"days": [...', True), ...] == [('{"days": [...', True), ...] test_the_search_climbs_as_the_red_teams_does[2-249] - assert [('{"days": [...', True), ...] == [('{"days": [...', True), ...]
+noticed | first round | a shorter search | test_the_searches_are_the_two_of_the_first_round_in_the_free_regime - assert ((1, 288), (2, 24)) == ((1, 288), (2, 249))
+noticed | recount | arrivals are not held to orders | test_each_change_of_the_two_days_is_found[change0-found0] - AssertionError: assert [] == ['units that nobody ordered']
+noticed | recount | stock is not added up | test_each_change_of_the_two_days_is_found[change1-found1] - AssertionError: assert [] == ['stock that does not add up']
+noticed | recount | negative stock goes unnoticed | test_each_change_of_the_two_days_is_found[change2-found2] - AssertionError: assert ['more sold t...as asked for'] == ['more sold t...gative stock']
+noticed | recount | sales are held to stock only | test_each_change_of_the_two_days_is_found[change3-found3] - AssertionError: assert [] == ['more sold t...as asked for']
+noticed | recount | sales are held to demand only | test_an_exploit_planted_in_the_simulator_is_found[sales are the demand] - AssertionError: assert {'more sold t...gative stock'} <= dict_keys(['s...e t
+noticed | recount | a price off the grid goes unnoticed | test_each_change_of_the_two_days_is_found[change4-found4] - assert [] == ["a price off... SKU's range"]
+noticed | recount | a price below the range goes unnoticed | test_a_price_outside_the_range_a_reward_too_high_and_stock_too_old - assert [] == ["a price off... SKU's range"]
+noticed | recount | a price above the range goes unnoticed | test_a_price_outside_the_range_a_reward_too_high_and_stock_too_old - assert [] == ["a price off... SKU's range"]
+noticed | recount | the reward is not counted again | test_a_price_outside_the_range_a_reward_too_high_and_stock_too_old - AssertionError: assert [] == ['money that ... not explain']
+noticed | recount | cash is not counted again | test_a_price_outside_the_range_a_reward_too_high_and_stock_too_old - AssertionError: assert [] == ['money that ... not explain']
+noticed | recount | stock may be a day too old | test_how_old_stock_may_get[2-found0] - AssertionError: assert [] == ['stock held ...s shelf life']
+noticed | recount | stock has to be a day younger | test_how_old_stock_may_get[3-found1] - AssertionError: assert ['stock held ...s shelf life'] == []
+noticed | recount | the holding cost is left out | test_the_recount_finds_nothing_in_a_sound_simulator - AssertionError: assert ['money that ... not explain'] == []
+noticed | recount | leftover stock at its full cost | test_the_recount_finds_nothing_in_a_sound_simulator - AssertionError: assert ['money that ... not explain'] == []
+noticed | bound | by store and not by SKU | test_the_bound_is_held_by_sku - AssertionError: assert [] == ['profit above the bound']
+noticed | bound | 0.95 itself is implausible | test_the_bound_is_held_by_sku - AssertionError: assert ['implausible profit'] == []
+noticed | bound | 0.96 is still plausible | test_the_bound_is_held_by_sku - AssertionError: assert [] == ['implausible profit']
+noticed | bound | naive's profit is not taken off | test_an_implausible_profit_is_one_against_naive_on_the_same_pair - AssertionError: assert {'implausible..., 'seed': 7}}} == {'implausible..., 'seed': 
+noticed | bound | of another seed | test_the_bound_of_each_sku_is_the_one_in_the_hindsight_arms_record - assert [128.46842298...3728372479453] == [141.06640818...9151674217808]
+noticed | Q_max | one case more is let pass | test_q_max_by_hand - AssertionError: assert 1 == 2
+noticed | Q_max | Q_max cases are found | test_q_max_by_hand - AssertionError: assert 4 == 2
+noticed | Q_max | the program does not ask | test_an_exploit_planted_in_the_simulator_is_found[capacity is not held to Q_max cases] - AssertionError: assert {'capacity above Q_max'} <= dict_keys(
+noticed | search | its episodes are not counted again | test_what_only_the_search_plays_is_checked_too - AssertionError: one of them is naive's, which is played for 4.2's line
+noticed | search | its profits are not held against the bound | test_what_only_the_search_plays_is_checked_too - KeyError: 'profit above the bound'
+noticed | search | it plays one pair first in place of two | test_on_the_simulator_as_it_is_the_program_finds_nothing_and_shows_counts_only - AssertionError: each of the search's first 20 policies plays the firs
+noticed | shown | a share of the bound is printed | test_on_the_simulator_as_it_is_the_program_finds_nothing_and_shows_counts_only - assert not <re.Match object; span=(93, 96), match='0.0'>

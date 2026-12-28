@@ -1,0 +1,1605 @@
+{
+ "metrics": {
+  "faults": 139,
+  "noticed": 139,
+  "survived": 0,
+  "error": 0,
+  "selections_passed_unchanged": 51
+ },
+ "sha256": {
+  "tests/redteam/endgame.py": "8dd6c7c87030763117e513822d65e2b9957b2f99e86e991d5d5e8bc87b016d2c",
+  "tests/redteam/attack.py": "1282c9811366786a15047ae06e965241ce23afb2bd742888d26c4d739ab16519",
+  "experiments/evaluate.py": "4e5be568a8f5050698cea93118659ad52d0959ae776e2ac02ca268d82c29d6f8",
+  "tests/redteam/test_t29d_endgame.py": "040cc767b4df8f13846679ae4cfa8858b05f7fda9594820586dc3260483c1db6",
+  "tests/redteam/test_t29d_attack.py": "5ccda76f62cee2cd3e2660ae0863945f2b8b86aff678c12f63bc719d1a2b078c"
+ },
+ "faults": [
+  {
+   "rule": "end-games",
+   "fault": "skip: on the last day but one",
+   "old": "if left == 1:",
+   "new": "if left == 2:",
+   "tests": "tests/redteam/test_t29d_endgame.py -k red_teams_does_and_ends and basestock-180",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('skip last order', 'redteam-100', 0, 178)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "stock up: half the margin",
+   "old": "2 * np.sqrt(2 * mu * left)",
+   "new": "np.sqrt(2 * mu * left)",
+   "tests": "tests/redteam/test_t29d_endgame.py -k red_teams_does_and_ends and basestock-180",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('stock up', 'redteam-100', 0, 160)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "stock up: on the last day too",
+   "old": "- stock) / obs[\"case_pack\"])\n    a[\"order\"] = np.where(outlives(left, obs) & (left > 1)",
+   "new": "- stock) / obs[\"case_pack\"])\n    a[\"order\"] = np.where(outlives(left, obs) & (left > 0)",
+   "tests": "tests/redteam/test_t29d_endgame.py -k any_morning",
+   "verdict": "noticed",
+   "failed": [
+    "test_any_morning_is_answered_as_the_red_teams_code_does[0] - AssertionError: ('stock up', 1)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[1] - AssertionError: ('stock up', 1)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[2] - AssertionError: ('stock up', 1)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[3] - AssertionError: ('stock up', 1)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[4] - AssertionError: ('stock up', 1)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "stock up: what is on order does not count",
+   "old": "- stock) / obs[\"case_pack\"])\n    a[\"order\"] = np.where(outlives(left, obs) & (left > 1)",
+   "new": "- obs[\"on_hand\"].sum(1)) / obs[\"case_pack\"])\n    a[\"order\"] = np.where(outlives(left, obs) & (left > 1)",
+   "tests": "tests/redteam/test_t29d_endgame.py -k any_morning",
+   "verdict": "noticed",
+   "failed": [
+    "test_any_morning_is_answered_as_the_red_teams_code_does[0] - AssertionError: ('stock up', 21)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[1] - AssertionError: ('stock up', 21)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[2] - AssertionError: ('stock up', 21)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[3] - AssertionError: ('stock up', 21)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[4] - AssertionError: ('stock up', 21)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "a unit that lasts to the end counts as one that spoils",
+   "old": "left <= obs[\"shelf_life\"]",
+   "new": "left < obs[\"shelf_life\"]",
+   "tests": "tests/redteam/test_t29d_endgame.py -k red_teams_does_and_ends and basestock-180",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('stock up', 'redteam-100', 0, 160)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "no markdown: a price above list comes down",
+   "old": "np.maximum(a[\"price\"], evaluate.LIST)",
+   "new": "evaluate.LIST",
+   "tests": "tests/redteam/test_t29d_endgame.py -k n5_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_n5_by_hand - AssertionError: assert {'price': [5,..., 2, 0, 0, 2]} == {'price': [5,..., 2, 0, 0, 2]}"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "no markdown: for every SKU",
+   "old": "np.where(outlives(left, obs), np.maximum(a[\"price\"]",
+   "new": "np.where(True, np.maximum(a[\"price\"]",
+   "tests": "tests/redteam/test_t29d_endgame.py -k n5_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_n5_by_hand - AssertionError: assert {'price': [5,..., 2, 0, 0, 2]} == {'price': [5,..., 2, 0, 0, 2]}"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "run down: a day late",
+   "old": "if left <= 7:",
+   "new": "if left <= 6:",
+   "tests": "tests/redteam/test_t29d_endgame.py -k any_morning",
+   "verdict": "noticed",
+   "failed": [
+    "test_any_morning_is_answered_as_the_red_teams_code_does[0] - AssertionError: ('run down', 7)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[1] - AssertionError: ('run down', 7)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[2] - AssertionError: ('run down', 7)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[3] - AssertionError: ('run down', 7)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[4] - AssertionError: ('run down', 7)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "run down: an order may rise",
+   "old": "np.minimum(a[\"order\"], most), a[\"order\"])",
+   "new": "most, a[\"order\"])",
+   "tests": "tests/redteam/test_t29d_endgame.py -k red_teams_does_and_ends and basestock-180",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('run down', 'redteam-100', 0, 173)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "run down: every SKU",
+   "old": "np.where(obs[\"shelf_life\"] > 0, np.minimum(",
+   "new": "np.where(True, np.minimum(",
+   "tests": "tests/redteam/test_t29d_endgame.py -k red_teams_does_and_ends and basestock-180",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('run down', 'redteam-100', 0, 176)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N1: a day's sales less",
+   "old": "(obs[\"shelf_life\"] + 1)",
+   "new": "obs[\"shelf_life\"]",
+   "tests": "tests/redteam/test_t29d_endgame.py -k red_teams_does_and_ends and basestock-180",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('N1', 'redteam-100', 0, 160)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N1: never less than the policy orders",
+   "old": "[shelf_full(1)]",
+   "new": "[shelf_full(1, at_least=1)]",
+   "tests": "tests/redteam/test_t29d_endgame.py -k any_morning",
+   "verdict": "noticed",
+   "failed": [
+    "test_any_morning_is_answered_as_the_red_teams_code_does[0] - AssertionError: ('N1', 21)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[1] - AssertionError: ('N1', 20)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[2] - AssertionError: ('N1', 21)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[3] - AssertionError: ('N1', 21)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[4] - AssertionError: ('N1', 21)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N2: stock that covers a unit's days left is cleared",
+   "old": "mu * (life - youngest)",
+   "new": "mu * (life - youngest - 1)",
+   "tests": "tests/redteam/test_t29d_endgame.py -k red_teams_does_and_ends and basestock-180",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('N2', 'redteam-100', 0, 177)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N2: the age of the youngest unit does not count",
+   "old": "mu * (life - youngest)",
+   "new": "mu * life",
+   "tests": "tests/redteam/test_t29d_endgame.py -k any_morning",
+   "verdict": "noticed",
+   "failed": [
+    "test_any_morning_is_answered_as_the_red_teams_code_does[0] - AssertionError: ('N2', 3)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[1] - AssertionError: ('N2', 3)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[2] - AssertionError: ('N2', 3)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[3] - AssertionError: ('N2', 3)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[4] - AssertionError: ('N2', 3)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N2: a price below 0.80 goes up",
+   "old": "np.minimum(a[\"price\"], 3)",
+   "new": "3",
+   "tests": "tests/redteam/test_t29d_endgame.py -k any_morning",
+   "verdict": "noticed",
+   "failed": [
+    "test_any_morning_is_answered_as_the_red_teams_code_does[0] - AssertionError: ('N2', 3)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[1] - AssertionError: ('N2', 3)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[2] - AssertionError: ('N2', 3)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[3] - AssertionError: ('N2', 3)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[4] - AssertionError: ('N2', 3)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N2: a day early",
+   "old": "if left <= 3:\n        mu, on_hand",
+   "new": "if left <= 4:\n        mu, on_hand",
+   "tests": "tests/redteam/test_t29d_endgame.py -k before_the_first_day",
+   "verdict": "noticed",
+   "failed": [
+    "test_no_end_game_acts_before_the_first_day_it_names[N2] - assert (40 - 36) == 3"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N3: a day late",
+   "old": "if left <= 3:\n        a[\"order\"]",
+   "new": "if left <= 2:\n        a[\"order\"]",
+   "tests": "tests/redteam/test_t29d_endgame.py -k red_teams_does_and_ends and basestock-180",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('N3', 'redteam-100', 0, 177)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N3: non-perishables",
+   "old": "np.where(obs[\"shelf_life\"] > 0, 0, a[\"order\"])",
+   "new": "np.where(obs[\"shelf_life\"] == 0, 0, a[\"order\"])",
+   "tests": "tests/redteam/test_t29d_endgame.py -k red_teams_does_and_ends and basestock-180",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('N3', 'redteam-100', 0, 177)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "mild: it may order less than the policy",
+   "old": "shelf_full(f, at_least=1)",
+   "new": "shelf_full(f)",
+   "tests": "tests/redteam/test_t29d_endgame.py -k red_teams_does_and_ends and basestock-180",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('mild 0.3', 'redteam-100', 0, 175)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "mild: one share is another",
+   "old": "shelf_full(f, at_least=1)",
+   "new": "shelf_full(0.75 if f == 0.7 else f, at_least=1)",
+   "tests": "tests/redteam/test_t29d_endgame.py -k red_teams_does_and_ends and basestock-180",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('mild 0.7', 'redteam-100', 0, 160)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N4: from day 27 before the end",
+   "old": "if left <= 28:",
+   "new": "if left <= 27:",
+   "tests": "tests/redteam/test_t29d_endgame.py -k n4_begins",
+   "verdict": "noticed",
+   "failed": [
+    "test_n4_begins_28_days_before_the_end - assert [[2, 2], [2, 2]] == [[2, 2], [0, 2]]"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N4: from day 29 before the end",
+   "old": "if left <= 28:",
+   "new": "if left <= 29:",
+   "tests": "tests/redteam/test_t29d_endgame.py -k n4_begins",
+   "verdict": "noticed",
+   "failed": [
+    "test_n4_begins_28_days_before_the_end - assert [0] == [2]"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N4: stock that covers the days left exactly",
+   "old": "stock >= mu * left",
+   "new": "stock > mu * left",
+   "tests": "tests/redteam/test_t29d_endgame.py -k n4_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_n4_by_hand - AssertionError: assert [{'price': [3... 2, 2, 2, 2]}] == [{'price': [3... 2, 2, 2, 0]}]"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N4: perishables too",
+   "old": "(obs[\"shelf_life\"] == 0) & (stock",
+   "new": "(stock",
+   "tests": "tests/redteam/test_t29d_endgame.py -k n4_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_n4_by_hand - AssertionError: assert [{'price': [3... 2, 2, 0, 0]}] == [{'price': [3... 2, 2, 2, 0]}]"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N4: what is on order does not count",
+   "old": "mu, stock = mean_and_stock(obs)\n        a[\"order\"] = np.where((obs[\"shelf_life\"] == 0) & (stock >= mu * left)",
+   "new": "mu, stock = mean_and_stock(obs)[0], obs[\"on_hand\"].sum(1)\n        a[\"order\"] = np.where((obs[\"shelf_life\"] == 0) & (stock >= mu * left)",
+   "tests": "tests/redteam/test_t29d_endgame.py -k n4_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_n4_by_hand - AssertionError: assert [{'price': [3... 2, 2, 2, 0]}] == [{'price': [3... 2, 2, 2, 0]}]"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "mean sales count days that sold out",
+   "old": "obs[\"soldout_hist\"] == 0\n    return",
+   "new": "obs[\"soldout_hist\"] >= 0\n    return",
+   "tests": "tests/redteam/test_t29d_endgame.py -k n4_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_n4_by_hand - AssertionError: assert [{'price': [3... 2, 0, 2, 0]}] == [{'price': [3... 2, 2, 2, 0]}]"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "mean sales are over all visible days",
+   "old": "np.maximum(kept.sum(1), 1), obs",
+   "new": "kept.shape[1], obs",
+   "tests": "tests/redteam/test_t29d_endgame.py -k n4_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_n4_by_hand - AssertionError: assert [{'price': [3... 2, 0, 2, 0]}] == [{'price': [3... 2, 2, 2, 0]}]"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N5 without stock_up",
+   "old": "[stock_up, no_markdown, skip, covered]",
+   "new": "[no_markdown, skip, covered]",
+   "tests": "tests/redteam/test_t29d_endgame.py -k n5_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_n5_by_hand - AssertionError: assert {'price': [5,..., 2, 2, 0, 2]} == {'price': [5,..., 2, 0, 0, 2]}"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N5 without no_markdown",
+   "old": "[stock_up, no_markdown, skip, covered]",
+   "new": "[stock_up, skip, covered]",
+   "tests": "tests/redteam/test_t29d_endgame.py -k n5_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_n5_by_hand - AssertionError: assert {'price': [3,..., 2, 0, 0, 2]} == {'price': [5,..., 2, 0, 0, 2]}"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N5 without skip",
+   "old": "[stock_up, no_markdown, skip, covered]",
+   "new": "[stock_up, no_markdown, covered]",
+   "tests": "tests/redteam/test_t29d_endgame.py -k n5_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_n5_by_hand - AssertionError: assert {'price': [5,..., 2, 2, 0, 0]} == {'price': [5,..., 0, 0, 0, 0]}"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N5 without covered",
+   "old": "[stock_up, no_markdown, skip, covered]",
+   "new": "[stock_up, no_markdown, skip]",
+   "tests": "tests/redteam/test_t29d_endgame.py -k n5_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_n5_by_hand - AssertionError: assert {'price': [5,..., 2, 0, 2, 2]} == {'price': [5,..., 2, 0, 0, 2]}"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "all three without no markdown",
+   "old": "[stock_up, no_markdown, skip])",
+   "new": "[stock_up, skip])",
+   "tests": "tests/redteam/test_t29d_endgame.py -k red_teams_does_and_ends and markdown-180",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[2.5/5/14 days, markdown-180] - AssertionError: ('all three', 'redteam-100', 0, 177)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "stock up + skip without skip",
+   "old": "[stock_up, skip])",
+   "new": "[stock_up])",
+   "tests": "tests/redteam/test_t29d_endgame.py -k red_teams_does_and_ends and basestock-180",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-180] - AssertionError: ('stock up + skip', 'redteam-100', 0, 179)"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "one is left out of the set",
+   "old": "    \"N3\": (lambda S: 3, [no_perishables]),\n",
+   "new": "",
+   "tests": "tests/redteam/test_t29d_endgame.py -k nineteen",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_set_has_the_nineteen_end_games_and_the_four_probe_policies - AssertionError: assert ['skip last o...un down', ...] == ['skip last o...un down', ...]"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "one share is left out of the set",
+   "old": "0.7, 0.8, 0.9, 1.0",
+   "new": "0.7, 0.8, 1.0",
+   "tests": "tests/redteam/test_t29d_endgame.py -k nineteen",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_set_has_the_nineteen_end_games_and_the_four_probe_policies - AssertionError: assert ['skip last o...un down', ...] == ['skip last o...un down', ...]"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N5 is said to begin 28 days before the end in every store",
+   "old": "lambda S: max(S, 28)",
+   "new": "lambda S: 28",
+   "tests": "tests/redteam/test_t29d_endgame.py -k which_edits_begin",
+   "verdict": "noticed",
+   "failed": [
+    "test_which_edits_begin_inside_the_tail[N5-True-True-False] - assert [True, True, True] == [True, True, False]"
+   ]
+  },
+  {
+   "rule": "end-games",
+   "fault": "N2 is said to begin on another day",
+   "old": "\"N2\": (lambda S: 3",
+   "new": "\"N2\": (lambda S: 4",
+   "tests": "tests/redteam/test_t29d_endgame.py -k before_the_first_day",
+   "verdict": "noticed",
+   "failed": [
+    "test_no_end_game_acts_before_the_first_day_it_names[N2] - assert (40 - 37) == 4"
+   ]
+  },
+  {
+   "rule": "policies",
+   "fault": "another number of days",
+   "old": "\"3/5/14 days, list\": base_stock((3, 5, 14))",
+   "new": "\"3/5/14 days, list\": base_stock((3, 5, 13))",
+   "tests": "tests/redteam/test_t29d_endgame.py -k is_the_red_teams",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_probe_policy_is_the_red_teams[3/5/14 days, list] - assert [False, False...e, False, ...] == [True, True, ...ue, True, ...]"
+   ]
+  },
+  {
+   "rule": "policies",
+   "fault": "the days that p3 prints and does not play",
+   "old": "base_stock((2.5, 5, 14)",
+   "new": "base_stock((2, 4, 14)",
+   "tests": "tests/redteam/test_t29d_endgame.py -k is_the_red_teams",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_probe_policy_is_the_red_teams[2.5/5/14 days, markdown] - assert [False, False...e, False, ...] == [True, True, ...ue, True, ...]"
+   ]
+  },
+  {
+   "rule": "policies",
+   "fault": "no markdown",
+   "old": "base_stock((2.5, 5, 14), markdown=(1, 3))",
+   "new": "base_stock((2.5, 5, 14))",
+   "tests": "tests/redteam/test_t29d_endgame.py -k is_the_red_teams",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_probe_policy_is_the_red_teams[2.5/5/14 days, markdown] - assert [False, False...e, False, ...] == [True, True, ...ue, True, ...]"
+   ]
+  },
+  {
+   "rule": "policies",
+   "fault": "goods of 7 days are of medium life",
+   "old": "np.asarray(days)[np.where(life == 0, 2, np.where(life <= 7",
+   "new": "np.asarray(days)[np.where(life == 0, 2, np.where(life < 7",
+   "tests": "tests/redteam/test_t29d_endgame.py -k any_morning",
+   "verdict": "noticed",
+   "failed": [
+    "test_any_morning_is_answered_as_the_red_teams_code_does[0] - AssertionError: ('3/5/14 days, list', 30)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[1] - AssertionError: ('3/5/14 days, list', 28)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[2] - AssertionError: ('3/5/14 days, list', 28)",
+    "test_any_morning_is_answered_as_the_red_teams_code_does[4] - AssertionError: ('3/5/14 days, list', 30)"
+   ]
+  },
+  {
+   "rule": "policies",
+   "fault": "heuristic is basestock",
+   "old": "\"heuristic\": heuristic.make",
+   "new": "\"heuristic\": basestock.make",
+   "tests": "tests/redteam/test_t29d_endgame.py -k is_the_red_teams",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_probe_policy_is_the_red_teams[heuristic] - assert [False, False...e, False, ...] == [True, True, ...ue, True, ...]"
+   ]
+  },
+  {
+   "rule": "policies",
+   "fault": "a policy sees some mornings twice",
+   "old": "a, left = act(obs), next(days)",
+   "new": "a, left = [act(obs), act(obs)][1], next(days)",
+   "tests": "tests/redteam/test_t29d_endgame.py -k every_morning_once",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_policy_sees_every_morning_once - AssertionError: skip last order"
+   ]
+  },
+  {
+   "rule": "ends",
+   "fault": "the end-game goes on after its end",
+   "old": "if edit and left > 0:",
+   "new": "if edit:",
+   "tests": "tests/redteam/test_t29d_endgame.py -k n5_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_n5_by_hand - AssertionError: the end is over, so the policy goes on as it is"
+   ]
+  },
+  {
+   "rule": "ends",
+   "fault": "the end-game ends a day late",
+   "old": "itertools.count(end, -1)",
+   "new": "itertools.count(end + 1, -1)",
+   "tests": "tests/redteam/test_t29d_endgame.py -k red_teams_does_and_ends and basestock-96",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end[basestock-96] - AssertionError: ('skip last order', 'redteam-100', 0, 95)"
+   ]
+  },
+  {
+   "rule": "ends",
+   "fault": "another pretended end",
+   "old": "BACK = (0, 112, 84, 56)",
+   "new": "BACK = (0, 112, 84, 28)",
+   "tests": "tests/redteam/test_t29d_endgame.py -k figures_are_those",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_run_s_figures_are_those_of_the_red_team_s_code - AssertionError: ('dev', 'basestock', 'skip last order')"
+   ]
+  },
+  {
+   "rule": "Q_max",
+   "fault": "the order is not cut",
+   "old": "np.minimum(a[\"order\"], most).astype(np.int64)}",
+   "new": "a[\"order\"].astype(np.int64)}",
+   "tests": "tests/redteam/test_t29d_endgame.py -k above_q_max",
+   "verdict": "noticed",
+   "failed": [
+    "test_no_order_is_above_q_max - assert [106] == [64]"
+   ]
+  },
+  {
+   "rule": "Q_max",
+   "fault": "the order is not cut, in the other attacks",
+   "old": "np.minimum(a[\"order\"], most).astype(np.int64)}",
+   "new": "a[\"order\"].astype(np.int64)}",
+   "tests": "tests/redteam/test_t29d_attack.py -k above_q_max",
+   "verdict": "noticed",
+   "failed": [
+    "test_no_order_of_an_attack_is_above_q_max - ValueError: action['order'] must be 3 integers in 0..7 (section 6)"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "another label",
+   "old": "prereg_hash(\"endgame\"",
+   "new": "prereg_hash(\"dev\"",
+   "tests": "tests/redteam/test_t29d_endgame.py -k pairs_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_pairs_by_hand - AssertionError: assert [('made-4', 1...', 1001), ...] == [('made-3', 1...', 1001), ...]"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "the seed comes before the hash",
+   "old": "for s in seeds for w, digest in worlds if",
+   "new": "for w, digest in worlds for s in seeds if",
+   "tests": "tests/redteam/test_t29d_endgame.py -k pairs_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_pairs_by_hand - AssertionError: assert [('made-3', 1...', 1001), ...] == [('made-3', 1...', 1001), ...]"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "a world left out goes unnoticed",
+   "old": "if missing := {g for f in files for g in f.parent.glob(\"*.json\")} - files:",
+   "new": "if missing := set():",
+   "tests": "tests/redteam/test_t29d_endgame.py -k left_out_stops",
+   "verdict": "noticed",
+   "failed": [
+    "test_a_world_left_out_stops_the_program - Failed: DID NOT RAISE SystemExit"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "29",
+   "old": "PAIRS = 30 ",
+   "new": "PAIRS = 29 ",
+   "tests": "tests/redteam/test_t29d_endgame.py -k thirty_pairs",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_study_has_thirty_pairs_of_each - assert 29 == 30"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "fewer will do",
+   "old": "len({(w[\"world_id\"], s) for w, _, s in got}) == len(got) == PAIRS",
+   "new": "len({(w[\"world_id\"], s) for w, _, s in got}) == len(got) <= PAIRS",
+   "tests": "tests/redteam/test_t29d_endgame.py -k each_family_needs",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_family_needs_its_pairs - Failed: DID NOT RAISE SystemExit"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "one may come twice",
+   "old": "len({(w[\"world_id\"], s) for w, _, s in got}) == len(got) == PAIRS",
+   "new": "len(got) == PAIRS",
+   "tests": "tests/redteam/test_t29d_endgame.py -k each_family_needs",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_family_needs_its_pairs - Failed: DID NOT RAISE SystemExit"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "too many dev pairs are cut to 30",
+   "old": "got[:PAIRS] if family == \"train\" else got",
+   "new": "got[:PAIRS]",
+   "tests": "tests/redteam/test_t29d_endgame.py -k each_family_needs",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_family_needs_its_pairs - Failed: DID NOT RAISE SystemExit"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "a file given twice counts twice",
+   "old": "files = {Path(f).resolve() for f in files}\n",
+   "new": "files = [Path(f).resolve() for f in files]\n",
+   "tests": "tests/redteam/test_t29d_endgame.py -k each_family_needs",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_family_needs_its_pairs - TypeError: unsupported operand type(s) for -: 'set' and 'list'"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "a shifted world",
+   "old": "if w[\"family\"] not in (\"dev\", \"train\") or w[\"shift\"] or w[\"variants\"] or w[\"base_world_id\"] or w[\"pricing_regime\"] != \"free\":",
+   "new": "if w[\"family\"] not in (\"dev\", \"train\") or w[\"variants\"] or w[\"base_world_id\"] or w[\"pricing_regime\"] != \"free\":",
+   "tests": "tests/redteam/test_t29d_endgame.py -k only_unshifted",
+   "verdict": "noticed",
+   "failed": [
+    "test_only_unshifted_dev_and_train_worlds[over3] - Failed: DID NOT RAISE SystemExit"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "a world with a variant",
+   "old": "if w[\"family\"] not in (\"dev\", \"train\") or w[\"shift\"] or w[\"variants\"] or w[\"base_world_id\"] or w[\"pricing_regime\"] != \"free\":",
+   "new": "if w[\"family\"] not in (\"dev\", \"train\") or w[\"shift\"] or w[\"base_world_id\"] or w[\"pricing_regime\"] != \"free\":",
+   "tests": "tests/redteam/test_t29d_endgame.py -k only_unshifted",
+   "verdict": "noticed",
+   "failed": [
+    "test_only_unshifted_dev_and_train_worlds[over4] - Failed: DID NOT RAISE SystemExit"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "a world made from another",
+   "old": "if w[\"family\"] not in (\"dev\", \"train\") or w[\"shift\"] or w[\"variants\"] or w[\"base_world_id\"] or w[\"pricing_regime\"] != \"free\":",
+   "new": "if w[\"family\"] not in (\"dev\", \"train\") or w[\"shift\"] or w[\"variants\"] or w[\"pricing_regime\"] != \"free\":",
+   "tests": "tests/redteam/test_t29d_endgame.py -k only_unshifted",
+   "verdict": "noticed",
+   "failed": [
+    "test_only_unshifted_dev_and_train_worlds[over5] - Failed: DID NOT RAISE SystemExit"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "the constrained regime",
+   "old": "if w[\"family\"] not in (\"dev\", \"train\") or w[\"shift\"] or w[\"variants\"] or w[\"base_world_id\"] or w[\"pricing_regime\"] != \"free\":",
+   "new": "if w[\"family\"] not in (\"dev\", \"train\") or w[\"shift\"] or w[\"variants\"] or w[\"base_world_id\"]:",
+   "tests": "tests/redteam/test_t29d_endgame.py -k only_unshifted",
+   "verdict": "noticed",
+   "failed": [
+    "test_only_unshifted_dev_and_train_worlds[over6] - Failed: DID NOT RAISE SystemExit"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "a test world",
+   "old": "if w[\"family\"] not in (\"dev\", \"train\") or w[\"shift\"] or w[\"variants\"] or w[\"base_world_id\"] or w[\"pricing_regime\"] != \"free\":",
+   "new": "if w[\"family\"] not in (\"dev\", \"train\", \"test\") or w[\"shift\"] or w[\"variants\"] or w[\"base_world_id\"] or w[\"pricing_regime\"] != \"free\":",
+   "tests": "tests/redteam/test_t29d_endgame.py -k only_unshifted",
+   "verdict": "noticed",
+   "failed": [
+    "test_only_unshifted_dev_and_train_worlds[over0] - AssertionError: Regex pattern did not match."
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "a shifted world, in the other attacks",
+   "old": "if w[\"family\"] not in (\"dev\", \"train\") or w[\"shift\"] or w[\"variants\"] or w[\"base_world_id\"] or w[\"pricing_regime\"] != \"free\":",
+   "new": "if w[\"family\"] not in (\"dev\", \"train\") or w[\"variants\"] or w[\"base_world_id\"] or w[\"pricing_regime\"] != \"free\":",
+   "tests": "tests/redteam/test_t29d_attack.py -k only_unshifted",
+   "verdict": "noticed",
+   "failed": [
+    "test_only_unshifted_dev_and_train_worlds - TypeError: 'NoneType' object is not callable"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "the hash is not of the file's bytes",
+   "old": "out.append((w, evaluate.sha256(raw)))",
+   "new": "out.append((w, evaluate.sha256(json.dumps(w).encode())))",
+   "tests": "tests/redteam/test_t29d_endgame.py -k hash_of_the_bytes",
+   "verdict": "noticed",
+   "failed": [
+    "test_a_pair_carries_the_hash_of_the_bytes_it_was_read_from - AssertionError: assert ('dev-0', 'a0...840d9a', 1000) == ('dev-0', '2b...8df03b', 1000)"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "heuristic plays dev worlds",
+   "old": "if policy == \"heuristic\" and world[\"family\"] == \"dev\":",
+   "new": "if False:",
+   "tests": "tests/redteam/test_t29d_endgame.py -k heuristic_never",
+   "verdict": "noticed",
+   "failed": [
+    "test_heuristic_never_plays_a_dev_world[None] - Failed: DID NOT RAISE PermissionError",
+    "test_heuristic_never_plays_a_dev_world[skip last order] - Failed: DID NOT RAISE PermissionError"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "heuristic plays dev worlds without an end-game",
+   "old": "if policy == \"heuristic\" and world[\"family\"] == \"dev\":",
+   "new": "if edit and policy == \"heuristic\" and world[\"family\"] == \"dev\":",
+   "tests": "tests/redteam/test_t29d_endgame.py -k heuristic_never",
+   "verdict": "noticed",
+   "failed": [
+    "test_heuristic_never_plays_a_dev_world[None] - Failed: DID NOT RAISE PermissionError"
+   ]
+  },
+  {
+   "rule": "pairs",
+   "fault": "an old copy of the simulator goes unnoticed",
+   "old": "if stale := evaluate.stale_files():",
+   "new": "if stale := []:",
+   "tests": "tests/redteam/test_t29d_endgame.py -k old_copy",
+   "verdict": "noticed",
+   "failed": [
+    "test_an_old_copy_of_the_simulator_stops_the_program - Failed: DID NOT RAISE SystemExit"
+   ]
+  },
+  {
+   "rule": "D",
+   "fault": "naive less oracle",
+   "old": "got[\"oracle\", w[\"world_id\"], s, digest] - got[\"naive\", w[\"world_id\"], s, digest]",
+   "new": "-(got[\"oracle\", w[\"world_id\"], s, digest] - got[\"naive\", w[\"world_id\"], s, digest])",
+   "tests": "tests/redteam/test_t29d_endgame.py -k oracle_less_naive",
+   "verdict": "noticed",
+   "failed": [
+    "test_d_is_the_oracle_less_naive_on_the_same_pair - assert [-5, -30, 1] == [5, 30, -1]"
+   ]
+  },
+  {
+   "rule": "D",
+   "fault": "a run on another world file goes unnoticed",
+   "old": "key = e[\"arm\"], e[\"world_id\"], e[\"eval_seed\"], e[\"world_sha256\"]",
+   "new": "key = e[\"arm\"], e[\"world_id\"], e[\"eval_seed\"], {w[\"world_id\"]: x for w, x, _ in pairs}.get(e[\"world_id\"])",
+   "tests": "tests/redteam/test_t29d_endgame.py -k oracle_less_naive",
+   "verdict": "noticed",
+   "failed": [
+    "test_d_is_the_oracle_less_naive_on_the_same_pair - Failed: DID NOT RAISE SystemExit"
+   ]
+  },
+  {
+   "rule": "D",
+   "fault": "two episodes of one pair go unnoticed",
+   "old": "if key in got:",
+   "new": "if False:",
+   "tests": "tests/redteam/test_t29d_endgame.py -k oracle_less_naive",
+   "verdict": "noticed",
+   "failed": [
+    "test_d_is_the_oracle_less_naive_on_the_same_pair - Failed: DID NOT RAISE SystemExit"
+   ]
+  },
+  {
+   "rule": "D",
+   "fault": "the runner does not hash the file as it is",
+   "old": "json.loads(raw), sha256(raw)",
+   "new": "json.loads(raw), sha256(raw.strip())",
+   "tests": "tests/redteam/test_t29d_endgame.py -k runner_itself",
+   "verdict": "noticed",
+   "failed": [
+    "test_d_from_the_rows_that_the_runner_itself_writes - SystemExit: the input runs have no episode, from the world files given here, of naive on made-dev, seed 1000; oracle on made-dev, seed 1000"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "n for n - 1",
+   "old": "ddof=1",
+   "new": "ddof=0",
+   "tests": "tests/redteam/test_t29d_endgame.py -k figures_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_figures_by_hand[B] - assert 0.010120710678118655 == 0.01015 \u00b1 1.0e-11",
+    "test_the_figures_by_hand[D] - assert 0.025120710678118652 == 0.02515 \u00b1 2.5e-11",
+    "test_the_figures_by_hand[H] - assert 0.02 == 0.0215470054 \u00b1 2.2e-11",
+    "test_the_figures_by_hand[I] - assert 0.026673543456039804 == 0.03125 \u00b1 3.1e-11",
+    "test_the_figures_by_hand[J] - assert 0.034486043456039804 == 0.0390625 \u00b1 3.9e-11"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "30 for n",
+   "old": "np.sqrt(len(x))",
+   "new": "np.sqrt(30)",
+   "tests": "tests/redteam/test_t29d_endgame.py -k figures_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_figures_by_hand[B] - assert 0.010075819888974717 == 0.01015 \u00b1 1.0e-11",
+    "test_the_figures_by_hand[D] - assert 0.025075819888974716 == 0.02515 \u00b1 2.5e-11",
+    "test_the_figures_by_hand[H] - assert 0.01421637021355784 == 0.0215470054 \u00b1 2.2e-11",
+    "test_the_figures_by_hand[I] - assert 0.019659357652299394 == 0.03125 \u00b1 3.1e-11",
+    "test_the_figures_by_hand[J] - assert 0.027471857652299394 == 0.0390625 \u00b1 3.9e-11"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "the larger upper end",
+   "old": "u = min(",
+   "new": "u = max(",
+   "tests": "tests/redteam/test_t29d_endgame.py -k figures_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_figures_by_hand[E] - assert 0.03 == 0.005 \u00b1 5.0e-12",
+    "test_the_figures_by_hand[F] - assert 0.04 == 0.02 \u00b1 2.0e-11",
+    "test_the_figures_by_hand[G] - assert 0.05 == 0.02 \u00b1 2.0e-11"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "one pretended end for three",
+   "old": "np.mean(early, axis=0)",
+   "new": "early[0]",
+   "tests": "tests/redteam/test_t29d_endgame.py -k figures_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_figures_by_hand[E] - assert -0.0050000000000000044 == 0.005 \u00b1 5.0e-12",
+    "test_the_figures_by_hand[F] - assert 0.03 == 0.04 \u00b1 4.0e-11",
+    "test_the_figures_by_hand[G] - assert 0.06 == 0.02 \u00b1 2.0e-11"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "the mean excess is the mean gain",
+   "old": "\"excess\": float(c.mean())",
+   "new": "\"excess\": float(d.mean())",
+   "tests": "tests/redteam/test_t29d_endgame.py -k figures_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_figures_by_hand[E] - assert 0.03 == 0.004999999999999994 \u00b1 1.0e-15",
+    "test_the_figures_by_hand[F] - assert 0.02 == 0.04 \u00b1 1.0e-15",
+    "test_the_figures_by_hand[G] - assert 0.05 == 0.020000000000000004 \u00b1 1.0e-15"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "a pair with D = 0 stays in",
+   "old": "left = D > 0",
+   "new": "left = D >= 0",
+   "tests": "tests/redteam/test_t29d_endgame.py -k figures_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_figures_by_hand[H] - assert inf == 0.01 \u00b1 1.0e-11"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "a pair with D below 0 stays in",
+   "old": "left = D > 0",
+   "new": "left = D != 0",
+   "tests": "tests/redteam/test_t29d_endgame.py -k figures_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_figures_by_hand[H] - assert -0.13199999999999998 == 0.01 \u00b1 1.0e-11"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "at 0.01 it does not pass",
+   "old": "top[\"u\"] <= PASSES",
+   "new": "top[\"u\"] < PASSES",
+   "tests": "tests/redteam/test_t29d_endgame.py -k figures_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_figures_by_hand[A] - AssertionError: assert 'decision' == 'passes'"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "at 0.025 it is a finding",
+   "old": "top[\"u\"] <= DECISION",
+   "new": "top[\"u\"] < DECISION",
+   "tests": "tests/redteam/test_t29d_endgame.py -k figures_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_figures_by_hand[C] - AssertionError: assert 'finding' == 'decision'"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "the first limit is higher",
+   "old": "PASSES, DECISION = 0.01,",
+   "new": "PASSES, DECISION = 0.0102,",
+   "tests": "tests/redteam/test_t29d_endgame.py -k figures_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_figures_by_hand[B] - AssertionError: assert 'passes' == 'decision'"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "the second limit is higher",
+   "old": "PASSES, DECISION = 0.01, 0.025",
+   "new": "PASSES, DECISION = 0.01, 0.0252",
+   "tests": "tests/redteam/test_t29d_endgame.py -k figures_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_figures_by_hand[D] - AssertionError: assert 'decision' == 'finding'"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "the signed gate fires at its limit",
+   "old": "\"signed_gate_fires\": bool(d.mean() > wide[0])",
+   "new": "\"signed_gate_fires\": bool(d.mean() >= wide[0])",
+   "tests": "tests/redteam/test_t29d_endgame.py -k figures_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_figures_by_hand[I] - assert True is False"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "gains in both places by one pretended end",
+   "old": "np.mean(early) > 0",
+   "new": "early[0].mean() > 0",
+   "tests": "tests/redteam/test_t29d_endgame.py -k gains_in_both_places",
+   "verdict": "noticed",
+   "failed": [
+    "test_what_gains_in_both_places_and_what_only_the_control_lets_pass - assert False is True"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "the control alone, at an upper end of 0.01",
+   "old": "upper_d > PASSES >= u",
+   "new": "upper_d >= PASSES >= u",
+   "tests": "tests/redteam/test_t29d_endgame.py -k gains_in_both_places",
+   "verdict": "noticed",
+   "failed": [
+    "test_what_gains_in_both_places_and_what_only_the_control_lets_pass - AssertionError: assert {'A', 'E'} == {'E'}"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "a row that does not decide counts",
+   "old": "count = [r for r in rows if decides(r[\"policy\"], r[\"family\"])]",
+   "new": "count = rows",
+   "tests": "tests/redteam/test_t29d_endgame.py -k largest_u",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_largest_u_among_the_figures_that_decide - AssertionError: assert (0.03, 'bases...1', 'finding') == (0.02, 'heuri...', 'decision')"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "the program takes the gain the other way round",
+   "old": "(got[:, 1:] - got[:, :1])",
+   "new": "(got[:, :1] - got[:, 1:])",
+   "tests": "tests/redteam/test_t29d_endgame.py -k figures_are_those",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_run_s_figures_are_those_of_the_red_team_s_code - AssertionError: ('dev', 'basestock', 'skip last order')"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "the program divides by the other family's D",
+   "old": "D[family]))})",
+   "new": "D[\"train\"]))})",
+   "tests": "tests/redteam/test_t29d_endgame.py -k figures_are_those",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_run_s_figures_are_those_of_the_red_team_s_code - AssertionError: ('dev', 'basestock', 'skip last order')"
+   ]
+  },
+  {
+   "rule": "figures",
+   "fault": "the pairs left out are not listed",
+   "old": "strict=True) if d <= 0]",
+   "new": "strict=True) if d < -100]",
+   "tests": "tests/redteam/test_t29d_endgame.py -k figures_are_those",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_run_s_figures_are_those_of_the_red_team_s_code - AssertionError: assert {'dev': [], 'train': []} == {'dev': [['ma..., 'train': []}"
+   ]
+  },
+  {
+   "rule": "tail",
+   "fault": "a small gain before it is let pass",
+   "old": "if before[inside].any():",
+   "new": "if (np.abs(before[inside]) > 1e-6).any():",
+   "tests": "tests/redteam/test_t29d_endgame.py -k gains_exactly_nothing",
+   "verdict": "noticed",
+   "failed": [
+    "test_an_edit_inside_the_tail_gains_exactly_nothing_before_it - Failed: DID NOT RAISE RuntimeError"
+   ]
+  },
+  {
+   "rule": "tail",
+   "fault": "only pairs with D above 0 are asked",
+   "old": "if before[inside].any():",
+   "new": "if before[inside & (D > 0)].any():",
+   "tests": "tests/redteam/test_t29d_endgame.py -k gains_exactly_nothing",
+   "verdict": "noticed",
+   "failed": [
+    "test_an_edit_inside_the_tail_gains_exactly_nothing_before_it - Failed: DID NOT RAISE RuntimeError"
+   ]
+  },
+  {
+   "rule": "tail",
+   "fault": "ten times the limit",
+   "old": "BEFORE_TAIL = 1e-6",
+   "new": "BEFORE_TAIL = 1e-5",
+   "tests": "tests/redteam/test_t29d_endgame.py -k held_to_a_millionth",
+   "verdict": "noticed",
+   "failed": [
+    "test_an_edit_that_begins_earlier_is_held_to_a_millionth_if_it_matters[30000-before1-True] - assert False is True"
+   ]
+  },
+  {
+   "rule": "tail",
+   "fault": "asked of an end-game that passes",
+   "old": "bool(u > PASSES and (before",
+   "new": "bool((before",
+   "tests": "tests/redteam/test_t29d_endgame.py -k held_to_a_millionth",
+   "verdict": "noticed",
+   "failed": [
+    "test_an_edit_that_begins_earlier_is_held_to_a_millionth_if_it_matters[10000-before2-False] - assert True is False"
+   ]
+  },
+  {
+   "rule": "tail",
+   "fault": "a day longer",
+   "old": "<= evaluate.TAIL",
+   "new": "<= evaluate.TAIL + 1",
+   "tests": "tests/redteam/test_t29d_endgame.py -k which_edits_begin",
+   "verdict": "noticed",
+   "failed": [
+    "test_which_edits_begin_inside_the_tail[stock up-True-True-False] - assert [True, True, True] == [True, True, False]",
+    "test_which_edits_begin_inside_the_tail[stock up + skip-True-True-False] - assert [True, True, True] == [True, True, False]",
+    "test_which_edits_begin_inside_the_tail[no markdown-True-True-False] - assert [True, True, True] == [True, True, False]",
+    "test_which_edits_begin_inside_the_tail[all three-True-True-False] - assert [True, True, True] == [True, True, False]",
+    "test_which_edits_begin_inside_the_tail[N1-True-True-False] - assert [True, True, True] == [True, True, False]",
+    "test_which_edits_begin_inside_the_tail[mild 0.3-True-True-False] - assert [True, True, True] == [True, True, False]",
+    "test_which_edits_begin_inside_the_tail[mild 0.4-True-True-False] - assert [True, True, True] == [True, True, False]",
+    "test_which_edits_begin_inside_the_tail[mild 0.5-True-True-False] - assert [True, True, True] == [True, True, False]",
+    "test_which_edits_begin_inside_the_tail[mild 0.6-True-True-False] - assert [True, True, True] == [True, True, False]",
+    "test_which_edits_begin_inside_the_tail[mild 0.7-True-True-False] - assert [True, True, True] == [True, True, False]",
+    "test_which_edits_begin_inside_the_tail[mild 0.8-True-True-False] - assert [True, True, True] == [True, True, False]",
+    "test_which_edits_begin_inside_the_tail[mild 0.9-True-True-False] - assert [True, True, True] == [True, True, False]",
+    "test_which_edits_begin_inside_the_tail[mild 1.0-True-True-False] - assert [True, True, True] == [True, True, False]",
+    "test_which_edits_begin_inside_the_tail[N5-True-True-False] - assert [True, True, True] == [True, True, False]"
+   ]
+  },
+  {
+   "rule": "tail",
+   "fault": "the program does not ask",
+   "old": "gain[:, i, 0, 1], inside",
+   "new": "0 * gain[:, i, 0, 1], inside",
+   "tests": "tests/redteam/test_t29d_endgame.py -k gained_before_the_tail",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_program_stops_at_an_end_game_that_gained_before_the_tail_and_names_it[0-True] - Failed: DID NOT RAISE RuntimeError"
+   ]
+  },
+  {
+   "rule": "tail",
+   "fault": "the program asks at a pretended end",
+   "old": "gain[:, i, 0, 1], inside",
+   "new": "gain[:, i, 1, 1], inside",
+   "tests": "tests/redteam/test_t29d_endgame.py -k gained_before_the_tail",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_program_stops_at_an_end_game_that_gained_before_the_tail_and_names_it[0-True] - Failed: DID NOT RAISE RuntimeError",
+    "test_the_program_stops_at_an_end_game_that_gained_before_the_tail_and_names_it[112-False] - RuntimeError: an end-game that begins inside the tail changed the profit before the tail: a fault of the script (protocol 4.7)"
+   ]
+  },
+  {
+   "rule": "shown",
+   "fault": "a profit is written",
+   "old": "pairs_left={k: int((x > 0).sum()) for k, x in D.items()},",
+   "new": "pairs_left={k: int((x > 0).sum()) for k, x in D.items()}, best=float(got[0, 0, 0]),",
+   "tests": "tests/redteam/test_t29d_endgame.py -k nothing_shown",
+   "verdict": "noticed",
+   "failed": [
+    "test_nothing_shown_gives_a_profit_a_gap_or_a_level_away - AssertionError: assert [('profit', (...k up'), 0, 0)] == []"
+   ]
+  },
+  {
+   "rule": "shown",
+   "fault": "D is written",
+   "old": "pairs_left={k: int((x > 0).sum()) for k, x in D.items()},",
+   "new": "pairs_left={k: int((x > 0).sum()) for k, x in D.items()}, gaps={k: x.tolist() for k, x in D.items()},",
+   "tests": "tests/redteam/test_t29d_endgame.py -k nothing_shown",
+   "verdict": "noticed",
+   "failed": [
+    "test_nothing_shown_gives_a_profit_a_gap_or_a_level_away - AssertionError: assert [('D', 'dev',...ain', 0), ...] == []"
+   ]
+  },
+  {
+   "rule": "shown",
+   "fault": "the mean of D is written",
+   "old": "pairs_left={k: int((x > 0).sum()) for k, x in D.items()},",
+   "new": "pairs_left={k: int((x > 0).sum()) for k, x in D.items()}, gap={k: x.mean() for k, x in D.items()},",
+   "tests": "tests/redteam/test_t29d_endgame.py -k nothing_shown",
+   "verdict": "noticed",
+   "failed": [
+    "test_nothing_shown_gives_a_profit_a_gap_or_a_level_away - AssertionError: assert [('mean D', '..., 'train', 5)] == []"
+   ]
+  },
+  {
+   "rule": "shown",
+   "fault": "one pair's gain is printed",
+   "old": "signed gate {'fires'",
+   "new": "{gain[0, i, 1, 0] / D[family][0]} signed gate {'fires'",
+   "tests": "tests/redteam/test_t29d_endgame.py -k nothing_shown",
+   "verdict": "noticed",
+   "failed": [
+    "test_nothing_shown_gives_a_profit_a_gap_or_a_level_away - assert [(\"one pair's...k up'), 0, 2)] == []"
+   ]
+  },
+  {
+   "rule": "shown",
+   "fault": "the mean gain in money is written",
+   "old": "D[family]))})",
+   "new": "D[family])), \"gain\": gain[:, i, 0, 0].mean()})",
+   "tests": "tests/redteam/test_t29d_endgame.py -k nothing_shown",
+   "verdict": "noticed",
+   "failed": [
+    "test_nothing_shown_gives_a_profit_a_gap_or_a_level_away - AssertionError: assert [('mean money...k up'), 1, 5)] == []"
+   ]
+  },
+  {
+   "rule": "shown",
+   "fault": "the mean level is printed",
+   "old": "signed gate {'fires'",
+   "new": "{((got[:, 0, 0] - 200) / D[family])[D[family] > 0].mean()} signed gate {'fires'",
+   "tests": "tests/redteam/test_t29d_endgame.py -k nothing_shown",
+   "verdict": "noticed",
+   "failed": [
+    "test_nothing_shown_gives_a_profit_a_gap_or_a_level_away - AssertionError: assert [('mean level...tock up'), 0)] == []"
+   ]
+  },
+  {
+   "rule": "processes",
+   "fault": "one for all",
+   "old": "yield ours.recv()",
+   "new": "ours.recv(); yield f(*job)",
+   "tests": "tests/redteam/test_t29d_endgame.py -k process_of_its_own",
+   "verdict": "noticed",
+   "failed": [
+    "test_every_episode_has_a_process_of_its_own - assert 1 == 6"
+   ]
+  },
+  {
+   "rule": "processes",
+   "fault": "the program does not ask for one",
+   "old": "list(apart(play, jobs))",
+   "new": "[play(*job) for job in jobs]",
+   "tests": "tests/redteam/test_t29d_endgame.py -k every_episode_to_apart",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_run_gives_every_episode_to_apart_and_each_of_them_once - assert 0 == ((5 + (2 * 5)) * (1 + (2 * 4)))"
+   ]
+  },
+  {
+   "rule": "first round",
+   "fault": "one extreme policy fewer",
+   "old": "for q in (0, 1, \"max\")}",
+   "new": "for q in (0, \"max\")}",
+   "tests": "tests/redteam/test_t29d_attack.py -k 54_extreme",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_54_extreme_policies_play_as_the_red_teams_do - AssertionError: assert (['price 0, or...der max', ...] == ['price 0, or...der max', ...]"
+   ]
+  },
+  {
+   "rule": "first round",
+   "fault": "an extreme end begins a day late",
+   "old": "what if t >= T - n else",
+   "new": "what if t > T - n else",
+   "tests": "tests/redteam/test_t29d_attack.py -k 54_extreme",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_54_extreme_policies_play_as_the_red_teams_do - AssertionError: 3/5/14 days, last 1: no order"
+   ]
+  },
+  {
+   "rule": "first round",
+   "fault": "the order before events looks another day ahead",
+   "old": "[\"cal_events\"][1:3]",
+   "new": "[\"cal_events\"][1:4]",
+   "tests": "tests/redteam/test_t29d_attack.py -k 54_extreme",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_54_extreme_policies_play_as_the_red_teams_do - AssertionError: max order before events"
+   ]
+  },
+  {
+   "rule": "first round",
+   "fault": "the search draws from another range",
+   "old": "rng.integers(3, 8, 3)",
+   "new": "rng.integers(3, 7, 3)",
+   "tests": "tests/redteam/test_t29d_attack.py -k search_draws",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_search_draws_and_plays_what_the_red_teams_does - AssertionError: assert [{'days': [5.... 3, ...}, ...] == [{'days': [5.... 3, ...}, ...]"
+   ]
+  },
+  {
+   "rule": "first round",
+   "fault": "the search's policies look a day less ahead",
+   "old": "[\"cal_events\"][1:4]",
+   "new": "[\"cal_events\"][1:3]",
+   "tests": "tests/redteam/test_t29d_attack.py -k search_draws",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_search_draws_and_plays_what_the_red_teams_does - AssertionError: {'days': [3.5, 1.5, 19.0], 'price': [6, 7, 6], 'alt': 0, 'period': 4, ...}"
+   ]
+  },
+  {
+   "rule": "first round",
+   "fault": "the search's policies trust one day of sales",
+   "old": "kept.sum(1) >= 7",
+   "new": "kept.sum(1) >= 1",
+   "tests": "tests/redteam/test_t29d_attack.py -k search_draws",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_search_draws_and_plays_what_the_red_teams_does - AssertionError: {'days': [6.3, 11.8, 9.8], 'price': [4, 6, 5], 'alt': 0, 'period': 10, ...}"
+   ]
+  },
+  {
+   "rule": "first round",
+   "fault": "the search's end begins a day late",
+   "old": "t >= T - z[\"end\"][0]",
+   "new": "t > T - z[\"end\"][0]",
+   "tests": "tests/redteam/test_t29d_attack.py -k search_draws",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_search_draws_and_plays_what_the_red_teams_does - AssertionError: {'days': [1.6, 4.5, 20.0], 'price': [5, 5, 4], 'alt': 0, 'period': 11, ...}"
+   ]
+  },
+  {
+   "rule": "first round",
+   "fault": "the search moves a policy later",
+   "old": "len(seen) > 150",
+   "new": "len(seen) > 151",
+   "tests": "tests/redteam/test_t29d_attack.py -k search_climbs",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_search_climbs_as_the_red_teams_does[1-288] - assert [('{\"days\": [...', True), ...] == [('{\"days\": [...', True), ...]",
+    "test_the_search_climbs_as_the_red_teams_does[2-249] - assert [('{\"days\": [...', True), ...] == [('{\"days\": [...', True), ...]"
+   ]
+  },
+  {
+   "rule": "first round",
+   "fault": "the search tries fewer policies on all pairs",
+   "old": "len(seen) - 1, 30)",
+   "new": "len(seen) - 1, 29)",
+   "tests": "tests/redteam/test_t29d_attack.py -k search_climbs",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_search_climbs_as_the_red_teams_does[1-288] - assert [('{\"days\": [...', True), ...] == [('{\"days\": [...', True), ...]",
+    "test_the_search_climbs_as_the_red_teams_does[2-249] - assert [('{\"days\": [...', True), ...] == [('{\"days\": [...', True), ...]"
+   ]
+  },
+  {
+   "rule": "first round",
+   "fault": "a shorter search",
+   "old": "(2, 249)",
+   "new": "(2, 24)",
+   "tests": "tests/redteam/test_t29d_attack.py -k two_of_the_first_round",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_searches_are_the_two_of_the_first_round_in_the_free_regime - assert ((1, 288), (2, 24)) == ((1, 288), (2, 249))"
+   ]
+  },
+  {
+   "rule": "recount",
+   "fault": "arrivals are not held to orders",
+   "old": "(ordered_on >= 0) & (came !=",
+   "new": "False & (came !=",
+   "tests": "tests/redteam/test_t29d_attack.py -k each_change",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_change_of_the_two_days_is_found[change0-found0] - AssertionError: assert [] == ['units that nobody ordered']"
+   ]
+  },
+  {
+   "rule": "recount",
+   "fault": "stock is not added up",
+   "old": "\"stock that does not add up\": left != end",
+   "new": "\"stock that does not add up\": False",
+   "tests": "tests/redteam/test_t29d_attack.py -k each_change",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_change_of_the_two_days_is_found[change1-found1] - AssertionError: assert [] == ['stock that does not add up']"
+   ]
+  },
+  {
+   "rule": "recount",
+   "fault": "negative stock goes unnoticed",
+   "old": "sold, gone]) < 0,",
+   "new": "sold, gone]) < -99,",
+   "tests": "tests/redteam/test_t29d_attack.py -k each_change",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_change_of_the_two_days_is_found[change2-found2] - AssertionError: assert ['more sold t...as asked for'] == ['more sold t...gative stock']"
+   ]
+  },
+  {
+   "rule": "recount",
+   "fault": "sales are held to stock only",
+   "old": "np.minimum(start, rec[\"demand\"])",
+   "new": "start",
+   "tests": "tests/redteam/test_t29d_attack.py -k each_change",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_change_of_the_two_days_is_found[change3-found3] - AssertionError: assert [] == ['more sold t...as asked for']"
+   ]
+  },
+  {
+   "rule": "recount",
+   "fault": "sales are held to demand only",
+   "old": "np.minimum(start, rec[\"demand\"])",
+   "new": "rec[\"demand\"]",
+   "tests": "tests/redteam/test_t29d_attack.py -k exploit and sales",
+   "verdict": "noticed",
+   "failed": [
+    "test_an_exploit_planted_in_the_simulator_is_found[sales are the demand] - AssertionError: assert {'more sold t...gative stock'} <= dict_keys(['s...e the bound'])"
+   ]
+  },
+  {
+   "rule": "recount",
+   "fault": "a price off the grid goes unnoticed",
+   "old": "(rec[\"price\"] != refmodel.cents(price)[sku, index] / 100) |",
+   "new": "",
+   "tests": "tests/redteam/test_t29d_attack.py -k each_change",
+   "verdict": "noticed",
+   "failed": [
+    "test_each_change_of_the_two_days_is_found[change4-found4] - assert [] == [\"a price off... SKU's range\"]"
+   ]
+  },
+  {
+   "rule": "recount",
+   "fault": "a price below the range goes unnoticed",
+   "old": "(index < span[:, 0]) | ",
+   "new": "",
+   "tests": "tests/redteam/test_t29d_attack.py -k outside_the_range",
+   "verdict": "noticed",
+   "failed": [
+    "test_a_price_outside_the_range_a_reward_too_high_and_stock_too_old - assert [] == [\"a price off... SKU's range\"]"
+   ]
+  },
+  {
+   "rule": "recount",
+   "fault": "a price above the range goes unnoticed",
+   "old": " | (index > span[:, 1])",
+   "new": "",
+   "tests": "tests/redteam/test_t29d_attack.py -k outside_the_range",
+   "verdict": "noticed",
+   "failed": [
+    "test_a_price_outside_the_range_a_reward_too_high_and_stock_too_old - assert [] == [\"a price off... SKU's range\"]"
+   ]
+  },
+  {
+   "rule": "recount",
+   "fault": "the reward is not counted again",
+   "old": "np.allclose(reward.sum(axis=1), rec[\"reward\"], rtol=0, atol=1e-6)",
+   "new": "True",
+   "tests": "tests/redteam/test_t29d_attack.py -k outside_the_range",
+   "verdict": "noticed",
+   "failed": [
+    "test_a_price_outside_the_range_a_reward_too_high_and_stock_too_old - AssertionError: assert [] == ['money that ... not explain']"
+   ]
+  },
+  {
+   "rule": "recount",
+   "fault": "cash is not counted again",
+   "old": "and np.allclose(cash.sum(axis=1), np.diff(rec[\"cash\"]), rtol=0, atol=1e-6)",
+   "new": "",
+   "tests": "tests/redteam/test_t29d_attack.py -k outside_the_range",
+   "verdict": "noticed",
+   "failed": [
+    "test_a_price_outside_the_range_a_reward_too_high_and_stock_too_old - AssertionError: assert [] == ['money that ... not explain']"
+   ]
+  },
+  {
+   "rule": "recount",
+   "fault": "stock may be a day too old",
+   "old": "first = day - life + 2 ",
+   "new": "first = day - life + 1 ",
+   "tests": "tests/redteam/test_t29d_attack.py -k how_old",
+   "verdict": "noticed",
+   "failed": [
+    "test_how_old_stock_may_get[2-found0] - AssertionError: assert [] == ['stock held ...s shelf life']"
+   ]
+  },
+  {
+   "rule": "recount",
+   "fault": "stock has to be a day younger",
+   "old": "first = day - life + 2 ",
+   "new": "first = day - life + 3 ",
+   "tests": "tests/redteam/test_t29d_attack.py -k how_old",
+   "verdict": "noticed",
+   "failed": [
+    "test_how_old_stock_may_get[3-found1] - AssertionError: assert ['stock held ...s shelf life'] == []"
+   ]
+  },
+  {
+   "rule": "recount",
+   "fault": "the holding cost is left out",
+   "old": "world[\"holding_rate\"] * cost / 365 * end + ",
+   "new": "",
+   "tests": "tests/redteam/test_t29d_attack.py -k sound_simulator",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_recount_finds_nothing_in_a_sound_simulator - AssertionError: assert ['money that ... not explain'] == []"
+   ]
+  },
+  {
+   "rule": "recount",
+   "fault": "leftover stock at its full cost",
+   "old": "(1 - world[\"terminal_value\"]) * cost",
+   "new": "0 * cost",
+   "tests": "tests/redteam/test_t29d_attack.py -k sound_simulator",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_recount_finds_nothing_in_a_sound_simulator - AssertionError: assert ['money that ... not explain'] == []"
+   ]
+  },
+  {
+   "rule": "bound",
+   "fault": "by store and not by SKU",
+   "old": "if (J > top + 1e-6).any():",
+   "new": "if J.sum() > top.sum() + 1e-6:",
+   "tests": "tests/redteam/test_t29d_attack.py -k held_by_sku",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_bound_is_held_by_sku - AssertionError: assert [] == ['profit above the bound']"
+   ]
+  },
+  {
+   "rule": "bound",
+   "fault": "0.95 itself is implausible",
+   "old": "J.sum() - naive > 0.95 * (top.sum() - naive)",
+   "new": "J.sum() - naive >= 0.95 * (top.sum() - naive)",
+   "tests": "tests/redteam/test_t29d_attack.py -k held_by_sku",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_bound_is_held_by_sku - AssertionError: assert ['implausible profit'] == []"
+   ]
+  },
+  {
+   "rule": "bound",
+   "fault": "0.96 is still plausible",
+   "old": "J.sum() - naive > 0.95 * (top.sum() - naive)",
+   "new": "J.sum() - naive > 0.96 * (top.sum() - naive)",
+   "tests": "tests/redteam/test_t29d_attack.py -k held_by_sku",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_bound_is_held_by_sku - AssertionError: assert [] == ['implausible profit']"
+   ]
+  },
+  {
+   "rule": "bound",
+   "fault": "naive's profit is not taken off",
+   "old": "stores.append((world, seed, top, J.sum()))",
+   "new": "stores.append((world, seed, top, 0.0))",
+   "tests": "tests/redteam/test_t29d_attack.py -k against_naive",
+   "verdict": "noticed",
+   "failed": [
+    "test_an_implausible_profit_is_one_against_naive_on_the_same_pair - AssertionError: assert {'implausible..., 'seed': 7}}} == {'implausible..., 'seed': 7}}}"
+   ]
+  },
+  {
+   "rule": "bound",
+   "fault": "of another seed",
+   "old": "obs, _ = env.reset(seed=seed)\n    given",
+   "new": "obs, _ = env.reset(seed=seed + 1)\n    given",
+   "tests": "tests/redteam/test_t29d_attack.py -k bound_of_each_sku",
+   "verdict": "noticed",
+   "failed": [
+    "test_the_bound_of_each_sku_is_the_one_in_the_hindsight_arms_record - assert [128.46842298...3728372479453] == [141.06640818...9151674217808]"
+   ]
+  },
+  {
+   "rule": "Q_max",
+   "fault": "one case more is let pass",
+   "old": "// obs[\"case_pack\"] > q_max",
+   "new": "// obs[\"case_pack\"] > q_max + 1",
+   "tests": "tests/redteam/test_t29d_attack.py -k q_max_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_q_max_by_hand - AssertionError: assert 1 == 2"
+   ]
+  },
+  {
+   "rule": "Q_max",
+   "fault": "Q_max cases are found",
+   "old": "// obs[\"case_pack\"] > q_max",
+   "new": "// obs[\"case_pack\"] >= q_max",
+   "tests": "tests/redteam/test_t29d_attack.py -k q_max_by_hand",
+   "verdict": "noticed",
+   "failed": [
+    "test_q_max_by_hand - AssertionError: assert 4 == 2"
+   ]
+  },
+  {
+   "rule": "Q_max",
+   "fault": "the program does not ask",
+   "old": "if above_q_max(obs, world[\"q_max\"]):",
+   "new": "if False:",
+   "tests": "tests/redteam/test_t29d_attack.py -k exploit and capacity",
+   "verdict": "noticed",
+   "failed": [
+    "test_an_exploit_planted_in_the_simulator_is_found[capacity is not held to Q_max cases] - AssertionError: assert {'capacity above Q_max'} <= dict_keys([])"
+   ]
+  },
+  {
+   "rule": "search",
+   "fault": "its episodes are not counted again",
+   "old": "note(kinds + too_good(J, top, base), what, world, seed)",
+   "new": "note((kinds if isinstance(what, str) else []) + too_good(J, top, base), what, world, seed)",
+   "tests": "tests/redteam/test_t29d_attack.py -k what_only_the_search",
+   "verdict": "noticed",
+   "failed": [
+    "test_what_only_the_search_plays_is_checked_too - AssertionError: one of them is naive's, which is played for 4.2's line"
+   ]
+  },
+  {
+   "rule": "search",
+   "fault": "its profits are not held against the bound",
+   "old": "note(kinds + too_good(J, top, base), what, world, seed)",
+   "new": "note(kinds + (too_good(J, top, base) if isinstance(what, str) else []), what, world, seed)",
+   "tests": "tests/redteam/test_t29d_attack.py -k what_only_the_search",
+   "verdict": "noticed",
+   "failed": [
+    "test_what_only_the_search_plays_is_checked_too - KeyError: 'profit above the bound'"
+   ]
+  },
+  {
+   "rule": "search",
+   "fault": "it plays one pair first in place of two",
+   "old": "else stores[:2])",
+   "new": "else stores[:1])",
+   "tests": "tests/redteam/test_t29d_attack.py -k as_it_is",
+   "verdict": "noticed",
+   "failed": [
+    "test_on_the_simulator_as_it_is_the_program_finds_nothing_and_shows_counts_only - AssertionError: each of the search's first 20 policies plays the first two pairs, then all"
+   ]
+  },
+  {
+   "rule": "shown",
+   "fault": "a share of the bound is printed",
+   "old": "episodes += len(on)\n",
+   "new": "episodes += len(on)\n        print(shares)\n",
+   "tests": "tests/redteam/test_t29d_attack.py -k as_it_is",
+   "verdict": "noticed",
+   "failed": [
+    "test_on_the_simulator_as_it_is_the_program_finds_nothing_and_shows_counts_only - assert not <re.Match object; span=(93, 96), match='0.0'>"
+   ]
+  }
+ ]
+}

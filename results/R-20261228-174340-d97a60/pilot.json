@@ -1,0 +1,23 @@
+{
+ "arm": "ppo",
+ "store_days": 38860000,
+ "train_worlds": [
+  "results/R-20261228-164111-a84b14/blobs/small-0.json",
+  "results/R-20261228-164111-a84b14/blobs/small-1.json",
+  "results/R-20261228-164111-a84b14/blobs/small-2.json",
+  "results/R-20261228-164111-a84b14/blobs/small-3.json"
+ ],
+ "curve_worlds": [
+  "results/R-20261228-164111-a84b14/blobs/small-8.json"
+ ],
+ "curve_seeds": [
+  1000,
+  1001,
+  1002,
+  1003,
+  1004
+ ],
+ "side_by_side": 3,
+ "arms_file": "results/R-20261228-164111-a84b14/blobs/arms.json",
+ "timing": false
+}

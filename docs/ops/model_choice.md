@@ -48,7 +48,8 @@ to you, write "A: MiniMax M4, B: Kimi K3.1 Pro".
 
 ## What you decide
 
-1. **The names and their order**, in one line: "A: ..., B: ...". T4.3 picks the host and the thinking setting, and T4.4 freezes them.
+1. **The names and their order**, in one line: "A: ..., B: ...". T4.3 picks the host, and its decision fixes the model's exact name and the
+   host for the whole study. It also picks the thinking setting to start with, which tuning may change until T4.4 freezes it.
 2. **Q-039 (3): may real list prices from the M5 data go to OpenRouter and to these hosts?** The record still has the question open. By
    OpenRouter's terms (6.6) you vouch that you hold the rights to what we send. With a no, the stores get scaled prices, and the rest
    of this page stands.
@@ -62,9 +63,11 @@ T4.3 works the cost out once. Prompt tuning may later raise the thinking setting
 than T4.3 measured. **So a longer thinking time chosen in tuning can cost test pairs, and at 6 pairs H3 its confirmatory status.**
 prof-rl has proposed a rule for this (event 4419). **Both points of it wait for your signature, the same one as the rest of T2.9c's page:**
 
-- Before each prompt attempt the sum is made again as a warning. You are told if fewer pairs would fit, so before it happens. If not
-  even 6 pairs would fit, nothing more is spent until you decide.
-- After the last model arm is frozen, and before the first official call, the sum is made a second time with each frozen version's own
+- The models are tuned in rounds: one attempt for each, then the next. Before each round the sum is made again as a warning. You are
+  told if fewer pairs would fit, so before it happens. If not even 6 pairs would fit, nothing more is spent until you decide. If you do
+  not raise the cap, every model gets the same smaller number of attempts.
+- After the last model arm is frozen, and before the first official run of any arm on the test stores (`tier1-v1`), the sum is made a
+  second time with each frozen version's own
   measured cost. It can cut the transfer set, then go to 12 pairs, to 6, or stop. It reads no score.
 
 Until it is signed, only the budget stop of 10.5 stands, and that would leave test episodes missing.
@@ -107,7 +110,7 @@ are responsible for reading them (5.1), and that OpenRouter waives nothing in th
 |---|---|---|---|
 | **Modal**: terms (May 2026), security guide | Nothing against it. Outputs are ours; we must check them before publishing | No, never written to disk. It says that an outside audit confirms this; I did not read the report | M4's licence and its weights: I found neither |
 | **Baseten**: terms (no date), ZDR policy (9 December 2026) | Nothing against it. Outputs are ours; no competing product | Not by default for this service. Never used for training | nothing that I saw |
-| **Wafer**: terms (28 November 2026), ZDR page | Nothing against it. Outputs are ours; no competing service; the model's licence applies, and GLM-5.4's sets no such limit | Not saved; kept in memory for a time. Request data without content is kept | It may end an account with or without cause and notice (4). Its privacy policy did not load for me; if nobody can read it when T4.4 freezes the hosts, GLM-5.4 goes to Baseten. Parts of the terms are written for a personal subscription |
+| **Wafer**: terms (28 November 2026), ZDR page | Nothing against it. Outputs are ours; no competing service; the model's licence applies, and GLM-5.4's sets no such limit | Not saved; kept in memory for a time. Request data without content is kept | It may end an account with or without cause and notice (4). Its privacy policy did not load for me; if nobody can read it when T4.3 fixes the hosts, GLM-5.4 goes to Baseten. Parts of the terms are written for a personal subscription |
 | **Ornn**: terms (April 2026), privacy policy (March 2026) | **Not without a signed agreement.** It counts outputs as its own data: no publishing, no benchmarks, no systematic recording (3, 6) | Its policy says that prompts are collected and kept as long as reasonably necessary (no number). OpenRouter lists it as keeping none | Which text holds for calls through OpenRouter. Only Ornn can say |
 | **Morph**, **KT** | I could not read their terms: a bot check at Morph, an error page at KT | OpenRouter lists both as keeping none | everything |
 

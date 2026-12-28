@@ -1,0 +1,2716 @@
+{
+ "metrics": {
+  "breaks": 126,
+  "caught": 126,
+  "survived": 0,
+  "error": 0,
+  "waiting": 0
+ },
+ "waiting": [],
+ "sha256": {
+  "experiments/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "experiments/evaluate.py": "232fb8c89db73070d1ab2506ecaaf160e73bea3d9dac6fc77795cd532f87a096",
+  "experiments/llm_client.py": "8a577b00db55701df1ac27cfa92e8791264777f07cbbf51ab92b317269529e0a",
+  "experiments/refdp.py": "87e3bd4d30586c7c68dde6cc0dffe3e82d792286aac7bb6d900e9ff7ebfe571f",
+  "experiments/refmip.py": "bcaa42f585b498d45c440aeee2cbb3d52d7c344acf5751d1edb25c9a3abd4d65",
+  "tests/runner/test_arm_process.py": "d1cff320ccf28fee9e0e25cc000e80ba2473b5df89df2586d30dd56e54c5d7d3",
+  "tests/runner/test_bytecode.py": "5c0d9930c6325175ca25644068425831061f832689b035a80e13ade969b401f3",
+  "tests/runner/test_calls_on_file.py": "3fc52b373028da2e63747141a1e9a5b5136ed2cb3390eab0b5d097b644457a5a",
+  "tests/runner/test_checkpoints.py": "83d27500ebc081cdfbb1c65939fd5c0dcbde8433a7f298c189821fe4a7082955",
+  "tests/runner/test_days_on_file.py": "b9542c10582bdf215c670264f73a04c012a63a8706f2f728e8266461edff4fdd",
+  "tests/runner/test_reference_reports.py": "4c60229f6e3b4c50506e9476ce46fe5516cbc96071db934318d6df1b5018af0d"
+ },
+ "breaks": [
+  {
+   "name": "the count of re-plans stays 0",
+   "edits": [
+    [
+     "experiments/refdp.py",
+     "                self.replans += 1\n",
+     ""
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_reference_reports.py::test_each_re_plan_is_counted_and_listed_with_its_sku_and_day[three days forgotten-oracle]",
+    "tests/runner/test_reference_reports.py::test_each_re_plan_is_counted_and_listed_with_its_sku_and_day[three days forgotten-oracle-list]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_reference_reports.py::test_each_re_plan_is_counted_and_listed_with_its_sku_and_day[three days forgotten-oracle]",
+    "tests/runner/test_reference_reports.py::test_each_re_plan_is_counted_and_listed_with_its_sku_and_day[three days forgotten-oracle-list]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the count of re-plans starts at 1",
+   "edits": [
+    [
+     "experiments/refdp.py",
+     "self.replan_log = None, None, 0, 0, []",
+     "self.replan_log = None, None, 0, 1, []"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_reference_reports.py::test_each_re_plan_is_counted_and_listed_with_its_sku_and_day[no plan forgets-oracle]",
+    "tests/runner/test_reference_reports.py::test_each_re_plan_is_counted_and_listed_with_its_sku_and_day[no plan forgets-oracle-list]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_reference_reports.py::test_each_re_plan_is_counted_and_listed_with_its_sku_and_day[no plan forgets-oracle]",
+    "tests/runner/test_reference_reports.py::test_each_re_plan_is_counted_and_listed_with_its_sku_and_day[no plan forgets-oracle-list]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a re-plan's day is always 0",
+   "edits": [
+    [
+     "experiments/refdp.py",
+     "{\"sku\": i, \"day\": self.t, \"method\"",
+     "{\"sku\": i, \"day\": 0, \"method\""
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_reference_reports.py::test_each_re_plan_is_counted_and_listed_with_its_sku_and_day[three days forgotten-oracle]",
+    "tests/runner/test_reference_reports.py::test_each_re_plan_is_counted_and_listed_with_its_sku_and_day[three days forgotten-oracle-list]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_reference_reports.py::test_each_re_plan_is_counted_and_listed_with_its_sku_and_day[three days forgotten-oracle]",
+    "tests/runner/test_reference_reports.py::test_each_re_plan_is_counted_and_listed_with_its_sku_and_day[three days forgotten-oracle-list]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "hindsight's status is always 0",
+   "edits": [
+    [
+     "experiments/refmip.py",
+     "(\"bound\", \"dual\", \"incumbent\", \"method\", \"status\")} for r",
+     "(\"bound\", \"dual\", \"incumbent\", \"method\", \"status\")} | {\"status\": 0} for r"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_reference_reports.py::test_hindsights_status_is_the_solvers"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_reference_reports.py::test_hindsights_status_is_the_solvers"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "hindsight's plan value is its bound",
+   "edits": [
+    [
+     "experiments/refmip.py",
+     "(\"bound\", \"dual\", \"incumbent\", \"method\", \"status\")} for r",
+     "(\"bound\", \"dual\", \"incumbent\", \"method\", \"status\")} | {\"incumbent\": r[\"bound\"]} for r"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_reference_reports.py::test_hindsights_plan_value_is_what_its_plan_earns"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_reference_reports.py::test_hindsights_plan_value_is_what_its_plan_earns"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "main() writes no line by SKU",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "if \"by_sku\" in d:",
+     "if \"by_sku\" in d and kind is None:"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_reference_reports.py::test_a_reference_arms_run_of_every_kind_writes_its_line_by_sku[smoke]",
+    "tests/runner/test_reference_reports.py::test_a_reference_arms_run_of_every_kind_writes_its_line_by_sku[dev]",
+    "tests/runner/test_reference_reports.py::test_a_reference_arms_run_of_every_kind_writes_its_line_by_sku[tune]",
+    "tests/runner/test_reference_reports.py::test_a_reference_arms_run_of_every_kind_writes_its_line_by_sku[analysis]",
+    "tests/runner/test_reference_reports.py::test_a_reference_arms_run_of_every_kind_writes_its_line_by_sku[official]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_reference_reports.py::test_a_reference_arms_run_of_every_kind_writes_its_line_by_sku[smoke]",
+    "tests/runner/test_reference_reports.py::test_a_reference_arms_run_of_every_kind_writes_its_line_by_sku[dev]",
+    "tests/runner/test_reference_reports.py::test_a_reference_arms_run_of_every_kind_writes_its_line_by_sku[tune]",
+    "tests/runner/test_reference_reports.py::test_a_reference_arms_run_of_every_kind_writes_its_line_by_sku[analysis]",
+    "tests/runner/test_reference_reports.py::test_a_reference_arms_run_of_every_kind_writes_its_line_by_sku[official]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "main() drops the line by SKU in tune and analysis runs",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "if \"by_sku\" in d:",
+     "if \"by_sku\" in d and kind not in (\"tune\", \"analysis\"):"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_reference_reports.py::test_a_reference_arms_run_of_every_kind_writes_its_line_by_sku[tune]",
+    "tests/runner/test_reference_reports.py::test_a_reference_arms_run_of_every_kind_writes_its_line_by_sku[analysis]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_reference_reports.py::test_a_reference_arms_run_of_every_kind_writes_its_line_by_sku[tune]",
+    "tests/runner/test_reference_reports.py::test_a_reference_arms_run_of_every_kind_writes_its_line_by_sku[analysis]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "ppo and ppo-ref write lines by SKU too",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "    if arm in BY_SKU:\n",
+     "    if arm in (*BY_SKU, *TRAINED):\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_reference_reports.py::test_an_arm_that_5_1_does_not_name_writes_no_line_by_sku[ppo]",
+    "tests/runner/test_reference_reports.py::test_an_arm_that_5_1_does_not_name_writes_no_line_by_sku[ppo-ref]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_reference_reports.py::test_an_arm_that_5_1_does_not_name_writes_no_line_by_sku[ppo]",
+    "tests/runner/test_reference_reports.py::test_an_arm_that_5_1_does_not_name_writes_no_line_by_sku[ppo-ref]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "llm-B and llm-C write lines by SKU too",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "    if arm in BY_SKU:\n",
+     "    if arm in (*BY_SKU, \"llm-B\", \"llm-C\"):\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_reference_reports.py::test_an_arm_that_5_1_does_not_name_writes_no_line_by_sku[llm-B]",
+    "tests/runner/test_reference_reports.py::test_an_arm_that_5_1_does_not_name_writes_no_line_by_sku[llm-C]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_reference_reports.py::test_an_arm_that_5_1_does_not_name_writes_no_line_by_sku[llm-B]",
+    "tests/runner/test_reference_reports.py::test_an_arm_that_5_1_does_not_name_writes_no_line_by_sku[llm-C]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a trained arm's counts may lack a name",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "assert set(counts) == set(INPUT_COUNTS),",
+     "assert set(counts) <= set(INPUT_COUNTS),"
+    ],
+    [
+     "experiments/evaluate.py",
+     "if not (whole(counts) and set(counts) == set(names)):",
+     "if not (whole(counts) and set(counts) <= set(names)):"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[ppo-a name missing]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[ppo-a name missing]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "only the first world's checkpoint has to be there",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "for f in files.values() if not f.is_file()]",
+     "for f in [*files.values()][:1] if not f.is_file()]"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_checkpoints.py::test_a_run_on_two_levels_is_refused_if_only_the_first_ones_checkpoint[is there]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_checkpoints.py::test_a_run_on_two_levels_is_refused_if_only_the_first_ones_checkpoint[is there]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "only the first world's checkpoint has to be frozen",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "checkpoint_faults(a.arm, files.values())",
+     "checkpoint_faults(a.arm, [*files.values()][:1])"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_checkpoints.py::test_a_run_on_two_levels_is_refused_if_only_the_first_ones_checkpoint[is frozen]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_checkpoints.py::test_a_run_on_two_levels_is_refused_if_only_the_first_ones_checkpoint[is frozen]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "ppo too plays the file of a shift level's folder",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "if arm == \"ppo-ref\" and (shift := ",
+     "if (shift := "
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_checkpoints.py::test_ppo_plays_its_one_checkpoint_on_a_shifted_world_too"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_checkpoints.py::test_ppo_plays_its_one_checkpoint_on_a_shifted_world_too"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "of several files of an arm only the first is compared",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "or other_code(files, sys",
+     "or other_code(files[:1], sys"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_bytecode.py::test_a_run_is_refused_if_python_would_play_other_code_than_the_source_holds[the second module that it imports]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_bytecode.py::test_a_run_is_refused_if_python_would_play_other_code_than_the_source_holds[the second module that it imports]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the episode's process does not compare its own files",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "    if other := compiled_faults(a.arm): ",
+     "    if not job and (other := compiled_faults(a.arm)): "
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_bytecode.py::test_an_episode_that_is_played_without_main_is_refused_too"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_bytecode.py::test_an_episode_that_is_played_without_main_is_refused_too"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "of the installed storegym only access.py is compared",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "*Path(storegym.__file__).parent.rglob(\"*.py\")",
+     "*Path(storegym.__file__).parent.rglob(\"access.py\")"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_bytecode.py::test_the_refusal_names_every_file_of_the_runner_and_of_both_storegyms"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_bytecode.py::test_the_refusal_names_every_file_of_the_runner_and_of_both_storegyms"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "of src/storegym only access.py is compared",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "*(ROOT / \"src\" / \"storegym\").rglob(\"*.py\"), *package]",
+     "*(ROOT / \"src\" / \"storegym\").rglob(\"access.py\"), *package]"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_bytecode.py::test_the_refusal_names_every_file_of_the_runner_and_of_both_storegyms"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_bytecode.py::test_the_refusal_names_every_file_of_the_runner_and_of_both_storegyms"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "names and constants are compared, but no instruction",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "if not same_code((x := SourceFileLoader(\"x\", str(f))).get_code(\"x\"), x.source_to_code(f.read_bytes(), str(f)))]",
+     "if (x := SourceFileLoader(\"x\", str(f))) and (flat := lambda c: (c.co_names, [flat(k) if hasattr(k, \"co_code\") else k for k in c.co_consts]))(x.get_code(\"x\")) != flat(x.source_to_code(f.read_bytes(), str(f)))]"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_bytecode.py::test_a_run_is_refused_for_a_planted_file_that_differs_in_one_thing_alone[another operator]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_bytecode.py::test_a_run_is_refused_for_a_planted_file_that_differs_in_one_thing_alone[another operator]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a reference arm's run is refused for a file that no process of it plays",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "its = [] if arm in PRIVILEGED else [here",
+     "its = [here"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_bytecode.py::test_a_reference_arms_run_stands_on_a_planted_file_that_no_process_of_it_plays"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_bytecode.py::test_a_reference_arms_run_stands_on_a_planted_file_that_no_process_of_it_plays"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the bytes of the compiled file are compared, with the path where it was made and whether Python would take it or not",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "if not same_code((x := SourceFileLoader(\"x\", str(f))).get_code(\"x\"), x.source_to_code(f.read_bytes(), str(f)))]",
+     "if (c := Path(importlib.util.cache_from_source(f))).is_file() and c.read_bytes()[16:] != __import__(\"marshal\").dumps(SourceFileLoader(\"x\", str(f)).source_to_code(f.read_bytes(), str(f)))]"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_bytecode.py::test_a_run_stands_on_bytecode_that_changes_nothing_and_leaves_none_of_its_own[their own]",
+    "tests/runner/test_bytecode.py::test_a_run_stands_on_bytecode_that_changes_nothing_and_leaves_none_of_its_own[an older version's]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_bytecode.py::test_a_run_stands_on_bytecode_that_changes_nothing_and_leaves_none_of_its_own[their own]",
+    "tests/runner/test_bytecode.py::test_a_run_stands_on_bytecode_that_changes_nothing_and_leaves_none_of_its_own[an older version's]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a count may be a number of any kind",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "return type(x) is int and x >= 0 or ",
+     "return isinstance(x, int | float) and x >= 0 or "
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[ppo-one half]",
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[ppo-a truth value]",
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[llm-A-one half]",
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[llm-A-a truth value]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[ppo-one half]",
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[ppo-a truth value]",
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[llm-A-one half]",
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[llm-A-a truth value]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "result.json has an entry on the note in every run",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "\"harness_seed\": os.environ.get(\"HARNESS_SEED\") or None,",
+     "\"harness_seed\": os.environ.get(\"HARNESS_SEED\") or None, \"note_seq\": None,"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_dev_run_and_a_smoke_run_leave_what_they_left_before[naive-dev]",
+    "tests/runner/test_days_on_file.py::test_a_dev_run_and_a_smoke_run_leave_what_they_left_before[llm-A-smoke]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_dev_run_and_a_smoke_run_leave_what_they_left_before[naive-dev]",
+    "tests/runner/test_days_on_file.py::test_a_dev_run_and_a_smoke_run_leave_what_they_left_before[llm-A-smoke]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "every run keeps a file in blobs/",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "                e = d[\"summary\"]\n",
+     "                e = d[\"summary\"]\n                (run_dir / \"blobs\").mkdir(exist_ok=True)\n                (run_dir / \"blobs\" / f\"{w.stem}__seed{s}.jsonl\").write_text(\"{}\")\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_dev_run_and_a_smoke_run_leave_what_they_left_before[naive-dev]",
+    "tests/runner/test_days_on_file.py::test_a_dev_run_and_a_smoke_run_leave_what_they_left_before[llm-A-smoke]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_dev_run_and_a_smoke_run_leave_what_they_left_before[naive-dev]",
+    "tests/runner/test_days_on_file.py::test_a_dev_run_and_a_smoke_run_leave_what_they_left_before[llm-A-smoke]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the answers are written when the episode is over",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "                while \"day\" in msg:                              # an answer; the episode goes on once it is on the disk\n                    print(encode(msg), file=days, flush=True)\n                    os.fsync(days.fileno())\n                    msg = ask({})\n                return msg\n",
+     "                later = []\n                while \"day\" in msg:\n                    later.append(encode(msg))\n                    msg = ask({})\n                if later:\n                    print(*later, sep=\"\\n\", file=days, flush=True)\n                return msg\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_each_answer_is_on_disk_before_the_arm_hears_the_next_morning"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_each_answer_is_on_disk_before_the_arm_hears_the_next_morning"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a line of the file has the day's profit too",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "keep({\"day\": day, \"action\": a})",
+     "keep({\"day\": day, \"action\": a, \"profit\": env._reward[:day].sum()})"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_each_answer_is_on_disk_before_the_arm_hears_the_next_morning"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_each_answer_is_on_disk_before_the_arm_hears_the_next_morning"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the run has one file for all its episodes",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "run_dir / days_name(ids[w], s) if ids and not client else None",
+     "run_dir / \"blobs\" / \"days.jsonl\" if ids and not client else None"
+    ],
+    [
+     "experiments/evaluate.py",
+     "open(days_file, \"a\" if kept else \"x\")",
+     "open(days_file, \"a\")"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_there_is_one_file_for_each_episode_and_it_stays_with_the_run"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_there_is_one_file_for_each_episode_and_it_stays_with_the_run"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the days are not flushed to the disk",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "                    os.fsync(days.fileno())\n",
+     ""
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_each_day_is_flushed_to_the_disk"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_each_day_is_flushed_to_the_disk"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "episode() names the file itself, by the world and the seed",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "    if days_file:\n        days_file.parent.mkdir(exist_ok=True)\n",
+     "    days_file = days_file and run_dir / days_name(json.loads(world_path.read_bytes())[\"world_id\"], seed)\n    if days_file:\n        days_file.parent.mkdir(exist_ok=True)\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_the_caller_of_episode_says_where_the_file_goes"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_the_caller_of_episode_says_where_the_file_goes"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "episode() writes a file though its caller gives no path",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "    if days_file:\n        days_file.parent.mkdir(exist_ok=True)\n",
+     "    days_file = days_file or run_dir / days_name(json.loads(world_path.read_bytes())[\"world_id\"], seed)\n    if days_file:\n        days_file.parent.mkdir(exist_ok=True)\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_the_caller_of_episode_says_where_the_file_goes"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_the_caller_of_episode_says_where_the_file_goes"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "on the days from file the arm's own answers are played",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "                a = kept[day]\n",
+     ""
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the arm's process]",
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the whole group]",
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the whole group, closed by hand]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the arm's process]",
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the whole group]",
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the whole group, closed by hand]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the arm does not hear the mornings of the days from file",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "            a = act(obs, info)\n",
+     "            a = kept[len(actions)] if len(actions) < len(kept) else act(obs, info)\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the arm's process]",
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the whole group]",
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the whole group, closed by hand]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the arm's process]",
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the whole group]",
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the whole group, closed by hand]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a day counts as answered otherwise only if the orders differ",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "otherwise += {k: np.asarray(v).tolist() for k, v in a.items()} != kept[day]",
+     "otherwise += np.asarray(a[\"order\"]).tolist() != kept[day][\"order\"]"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_the_result_counts_the_days_on_which_the_arm_now_answers_otherwise"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_the_result_counts_the_days_on_which_the_arm_now_answers_otherwise"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a day from file is copied when it is played, not before the first day",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        if kept:\n            put(days_file, [encode({\"day\": day, \"action\": a}) for day, a in enumerate(kept)])\n",
+     ""
+    ],
+    [
+     "experiments/evaluate.py",
+     "open(days_file, \"a\" if kept else \"x\")",
+     "open(days_file, \"x\")"
+    ],
+    [
+     "experiments/evaluate.py",
+     "                a = kept[day]\n",
+     "                a = kept[day]\n                keep({\"day\": day, \"action\": a})\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_the_copy_is_whole_before_the_first_day"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_the_copy_is_whole_before_the_first_day"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the copy is written line by line under its own name",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + \".\", suffix=\".tmp\")\n    with os.fdopen(fd, \"w\") as f:\n        f.writelines(line + \"\\n\" for line in lines)\n        f.flush()\n        os.fsync(fd)\n    os.replace(tmp, path)\n",
+     "    for line in lines:\n        with open(path, \"a\") as f:\n            f.write(line + \"\\n\")\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_the_copy_is_made_in_one_step",
+    "tests/runner/test_calls_on_file.py::test_the_copy_of_the_log_is_made_in_one_step_before_the_first_day"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_the_copy_is_made_in_one_step",
+    "tests/runner/test_calls_on_file.py::test_the_copy_of_the_log_is_made_in_one_step_before_the_first_day"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "only the run that the note cites is looked at",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        for run in reversed(self.runs if self.note else []):\n",
+     "        for run in [r for r in self.runs if self.note and r.id == self.note.failed]:\n"
+    ],
+    [
+     "experiments/evaluate.py",
+     "                for old in reversed(self.runs):\n",
+     "                for old in [r for r in self.runs if not self.note or r.id == self.note.failed]:\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[ended_before_it_had_a_file]",
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[its_folder_is_gone]",
+    "tests/runner/test_days_on_file.py::test_the_days_of_an_episode_stand_when_a_further_run_breaks_off_in_an_earlier_one",
+    "tests/runner/test_days_on_file.py::test_a_further_run_of_an_episode_that_is_set_aside_does_the_same"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[ended_before_it_had_a_file]",
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[its_folder_is_gone]",
+    "tests/runner/test_days_on_file.py::test_the_days_of_an_episode_stand_when_a_further_run_breaks_off_in_an_earlier_one",
+    "tests/runner/test_days_on_file.py::test_a_further_run_of_an_episode_that_is_set_aside_does_the_same"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the first run that has a file is taken and not the latest",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        for run in reversed(self.runs if self.note else []):\n",
+     "        for run in (self.runs if self.note else []):\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[five_of_two_runs]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[five_of_two_runs]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a stale run's file is played",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        self.notes = [n for e",
+     "        self.all = [r for r in runs.values() if r.episodes and attempt(r)]\n        self.notes = [n for e"
+    ],
+    [
+     "experiments/evaluate.py",
+     "        for run in reversed(self.runs if self.note else []):\n",
+     "        for run in reversed(self.all if self.note else []):\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[the_one_before_is_stale]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[the_one_before_is_stale]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a file's sha256 is looked for in the note that serves the run alone",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "file, n = self.results / run.id / name, self.told(run)",
+     "file, n = self.results / run.id / name, getattr(self, \"note\", None)"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[whose_sha256_is_in_the_first_note]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[whose_sha256_is_in_the_first_note]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a run stops if no run before it has a file",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "                return (run.id, what) if what else None\n        return None\n",
+     "                return (run.id, what) if what else None\n        if self.note:\n            raise Refused(f\"no run before this one has {name}\")\n        return None\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[neither_has_a_file]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[neither_has_a_file]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a file that the note calls lost stops the run",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "            if episode not in run.episodes or n and n.lost == 0:\n                continue\n",
+     "            if episode not in run.episodes:\n                continue\n"
+    ],
+    [
+     "experiments/evaluate.py",
+     "if data is None and self.note.lost != 0 and (on_record",
+     "if data is None and (on_record"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[its_folder_is_gone]",
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[no_file_is_left]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[its_folder_is_gone]",
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[no_file_is_left]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the day in files=lost:<day> is not read",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "n.lost = 0 if n.files == \"lost\" else n.day and int(n.day)",
+     "n.lost = 0 if n.files == \"lost\" else None"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[lost_from_day_4]",
+    "tests/runner/test_calls_on_file.py::test_a_log_counts_as_lost_from_the_day_that_the_note_gives"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[lost_from_day_4]",
+    "tests/runner/test_calls_on_file.py::test_a_log_counts_as_lost_from_the_day_that_the_note_gives"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the days are read behind the day from which the file counts as lost too",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "return days_on_file(itertools.islice(lines, lost))",
+     "return days_on_file(lines)[:lost]"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[lost_from_day_4_with_later_days_on_file]",
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[lost_from_day_4_with_zeros_from_there_on]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[lost_from_day_4_with_later_days_on_file]",
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[lost_from_day_4_with_zeros_from_there_on]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the log is read behind the day from which it counts as lost too",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "while len(calls) != lost and (c := next(lines, None)) is not None:",
+     "while (c := next(lines, None)) is not None:"
+    ],
+    [
+     "experiments/llm_client.py",
+     "calls = calls[:min([*mismatch, len(calls)])]",
+     "calls = calls[:min([*mismatch, len(calls) if lost is None else lost])]"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_what_stands_behind_the_day_from_which_a_log_is_lost_does_not_matter[day 5 is gone]",
+    "tests/runner/test_calls_on_file.py::test_what_stands_behind_the_day_from_which_a_log_is_lost_does_not_matter[zeros for days 5 and 6]",
+    "tests/runner/test_calls_on_file.py::test_what_stands_behind_the_day_from_which_a_log_is_lost_does_not_matter[day 4 is gone, after a transport fallback]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_what_stands_behind_the_day_from_which_a_log_is_lost_does_not_matter[day 5 is gone]",
+    "tests/runner/test_calls_on_file.py::test_what_stands_behind_the_day_from_which_a_log_is_lost_does_not_matter[zeros for days 5 and 6]",
+    "tests/runner/test_calls_on_file.py::test_what_stands_behind_the_day_from_which_a_log_is_lost_does_not_matter[day 4 is gone, after a transport fallback]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a transport fallback stands if the day after it is lost",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "while calls and not (whole or mismatch) and",
+     "while calls and not (whole or mismatch or lost) and"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_what_stands_behind_the_day_from_which_a_log_is_lost_does_not_matter[day 4 is gone, after a transport fallback]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_what_stands_behind_the_day_from_which_a_log_is_lost_does_not_matter[day 4 is gone, after a transport fallback]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a gap is passed over if the file counts as lost from a later day on",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "return days_on_file(itertools.islice(lines, lost))",
+     "return [d[\"action\"] for d in itertools.islice(lines, lost)] if lost else days_on_file(lines)"
+    ],
+    [
+     "experiments/llm_client.py",
+     "    if [c[-1][\"context\"][\"day\"] for c in calls]",
+     "    if lost is None and [c[-1][\"context\"][\"day\"] for c in calls]"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_file_that_is_not_what_the_first_attempt_left_is_refused[without_the_line_of_day_2_and_lost_from_day_4]",
+    "tests/runner/test_calls_on_file.py::test_a_log_that_is_not_what_the_first_attempt_left_is_refused[a day missing before the one from which it is lost]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_file_that_is_not_what_the_first_attempt_left_is_refused[without_the_line_of_day_2_and_lost_from_day_4]",
+    "tests/runner/test_calls_on_file.py::test_a_log_that_is_not_what_the_first_attempt_left_is_refused[a day missing before the one from which it is lost]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a file that counts as lost from some day on is played whatever its sha256",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "data is not None and sha256(data) == sha else None",
+     "data is not None and (sha256(data) == sha or n and n.lost) else None"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_file_that_is_not_what_the_first_attempt_left_is_refused[changed_after_a_note_that_calls_it_lost_from_day_4]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_file_that_is_not_what_the_first_attempt_left_is_refused[changed_after_a_note_that_calls_it_lost_from_day_4]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a record that cannot be read ends the run with no word on whose it is",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "raise Refused(f\"line {i} of {name} of {run.id} cannot be read\") from None",
+     "raise"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_record_that_cannot_be_read_stops_the_run"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_record_that_cannot_be_read_stops_the_run"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a line that was cut off in the middle stops the run",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "enumerate(data.split(b\"\\n\")[:-1], 1)",
+     "enumerate(data.splitlines(), 1)"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[cut_in_the_middle]",
+    "tests/runner/test_calls_on_file.py::test_a_line_cut_off_in_the_middle_is_no_answer"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[cut_in_the_middle]",
+    "tests/runner/test_calls_on_file.py::test_a_line_cut_off_in_the_middle_is_no_answer"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a finished episode comes from file too",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "            if run.exit == 0 or not model and episode in finished(run, self.read(run, \"episodes.jsonl\") or b\"\"):\n                return None                                      # finished there, so played anew\n",
+     "            if run.exit == 0:\n                return None\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_finished_episode_is_played_anew_and_the_one_that_broke_off_is_not",
+    "tests/runner/test_days_on_file.py::test_after_a_programming_error_the_other_episodes_are_played_anew"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_finished_episode_is_played_anew_and_the_one_that_broke_off_is_not",
+    "tests/runner/test_days_on_file.py::test_after_a_programming_error_the_other_episodes_are_played_anew"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "an episode that an earlier run finished is played anew, though the latest run broke it off",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        for run in reversed(self.runs if self.note else []):\n",
+     "        if not model and any(episode in finished(r, self.intact(r, \"episodes.jsonl\") or b\"\") for r in self.runs):\n            return None\n        for run in reversed(self.runs if self.note else []):\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_the_days_of_an_episode_stand_when_a_further_run_breaks_off_in_an_earlier_one"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_the_days_of_an_episode_stand_when_a_further_run_breaks_off_in_an_earlier_one"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "an episode that the latest run finished is played from the file of an earlier run that broke it off",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "            if run.exit == 0 or not model and episode in finished(run, self.read(run, \"episodes.jsonl\") or b\"\"):\n                return None                                      # finished there, so played anew\n",
+     "            if run.exit == 0 or not model and episode in finished(run, self.read(run, \"episodes.jsonl\") or b\"\"):\n                continue\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_an_episode_that_the_latest_run_finished_is_played_anew"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_an_episode_that_the_latest_run_finished_is_played_anew"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "oracle, oracle-list and hindsight play from file too",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        if self.arm in PRIVILEGED:                               # their planners know the parameters, and 10.8 checks that they repeat\n            return None\n",
+     ""
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-kept]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-list-kept]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[hindsight-kept]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-kept]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-list-kept]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[hindsight-kept]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the runs of oracle, oracle-list and hindsight leave no file of the days",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "run_dir / days_name(ids[w], s) if ids and not client else None",
+     "run_dir / days_name(ids[w], s) if ids and not client and a.arm not in PRIVILEGED else None"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-kept]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-list-kept]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[hindsight-kept]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-kept]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-list-kept]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[hindsight-kept]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the clean process that plays a reference arm's actions again writes its days once more",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "one(again=d.pop(\"again\"))",
+     "one(again=d.pop(\"again\"), keep=bool(days_file))"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-kept]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-list-kept]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[hindsight-kept]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-kept]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-list-kept]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[hindsight-kept]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a reference arm's earlier file stops its retry if it is absent or changed",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        if self.arm in PRIVILEGED:                               # their planners know the parameters, and 10.8 checks that they repeat\n            return None\n",
+     "        if self.arm in PRIVILEGED:\n            for run in self.runs if self.note else []:\n                self.read(run, name)\n            return None\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-absent]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-list-absent]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[hindsight-absent]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-changed]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-list-changed]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[hindsight-changed]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-absent]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-list-absent]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[hindsight-absent]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-changed]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[oracle-list-changed]",
+    "tests/runner/test_days_on_file.py::test_a_reference_arm_is_retried_from_day_0[hindsight-changed]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "no sha256 is compared",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "return data if data is not None and sha256(data) == sha else None",
+     "return data"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_file_that_is_not_what_the_first_attempt_left_is_refused[changed_after_the_harness_recorded_it]",
+    "tests/runner/test_days_on_file.py::test_a_file_that_is_not_what_the_first_attempt_left_is_refused[changed_after_the_note]",
+    "tests/runner/test_calls_on_file.py::test_a_log_that_is_not_what_the_first_attempt_left_is_refused[changed]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_file_that_is_not_what_the_first_attempt_left_is_refused[changed_after_the_harness_recorded_it]",
+    "tests/runner/test_days_on_file.py::test_a_file_that_is_not_what_the_first_attempt_left_is_refused[changed_after_the_note]",
+    "tests/runner/test_calls_on_file.py::test_a_log_that_is_not_what_the_first_attempt_left_is_refused[changed]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a file whose sha256 stands nowhere is played",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "return data if data is not None and sha256(data) == sha else None",
+     "return data if data is not None and sha in (None, sha256(data)) else None"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_file_that_is_not_what_the_first_attempt_left_is_refused[recorded_nowhere]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_file_that_is_not_what_the_first_attempt_left_is_refused[recorded_nowhere]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a file that is gone counts as lost though the note does not say so",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "if data is None and self.note.lost != 0 and (on_record or n and name in n.hashes):",
+     "if False:"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_file_that_is_not_what_the_first_attempt_left_is_refused[gone_and_not_noted_as_lost]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_file_that_is_not_what_the_first_attempt_left_is_refused[gone_and_not_noted_as_lost]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a gap in the days is passed over",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "if [d[\"day\"] for d in days] != list(range(len(days))):",
+     "if False:"
+    ],
+    [
+     "experiments/llm_client.py",
+     "if [c[-1][\"context\"][\"day\"] for c in calls] != list(range(len(calls))):",
+     "if False:"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_file_that_is_not_what_the_first_attempt_left_is_refused[without_the_line_of_day_2]",
+    "tests/runner/test_calls_on_file.py::test_a_log_that_is_not_what_the_first_attempt_left_is_refused[a day missing]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_file_that_is_not_what_the_first_attempt_left_is_refused[without_the_line_of_day_2]",
+    "tests/runner/test_calls_on_file.py::test_a_log_that_is_not_what_the_first_attempt_left_is_refused[a day missing]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a note of anybody counts",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "event[\"type\"] == \"note\" and event[\"actor\"] == \"run-operator\" and",
+     "event[\"type\"] == \"note\" and"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[of_somebody_else]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[of_somebody_else]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a note on any arm counts",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        if n.arm != self.arm:\n",
+     "        if False:\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[for_another_arm]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[for_another_arm]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a note counts whatever episodes it plays",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        if sorted([*mine, *n.but]) != sorted(run.episodes):\n",
+     "        if False:\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[for_other_episodes]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[for_other_episodes]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a note serves every later run",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        if any(self.latest(e) is not run for e in mine):\n",
+     "        if any(next((r for r in reversed(self.runs) if e in r.episodes and r.seq < n.seq), None) is not run for e in mine):\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_served_a_run_before]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_served_a_run_before]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a note counts whichever earlier run it cites",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        if any(self.latest(e) is not run for e in mine):\n",
+     "        if any(r.seq > n.seq and {*r.episodes} & {*mine} for r in self.runs):\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[on_a_run_before_the_last]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[on_a_run_before_the_last]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a note counts whether the cited run failed or ended ok",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        if run.exit == 0:\n            return f\"cites {run.id}, which ended ok\"\n",
+     ""
+    ],
+    [
+     "experiments/evaluate.py",
+     "if n.kind == \"RETRY 10.4\" and not n.field and any(",
+     "if n.kind == \"RETRY 10.4\" and not n.field and run.exit != 0 and any("
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_run_that_takes_up_no_broken_episode_needs_no_note[before_a_run_that_ended_ok]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_run_that_takes_up_no_broken_episode_needs_no_note[before_a_run_that_ended_ok]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a cited run whose end has no exit code is taken for one that has not failed",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        if run.exit == 0:\n            return f\"cites",
+     "        if run.ended and not run.exit:\n            return f\"cites"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the whole group, closed by hand]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the whole group, closed by hand]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a note counts though the cited run ended after it",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        if run.ended and run.ended > n.seq:\n",
+     "        if False:\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[filed_before_that_run_had_ended]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[filed_before_that_run_had_ended]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a note counts whatever training seed it is about",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        if sorted([*mine, *n.but]) != sorted(run.episodes):\n",
+     "        if sorted(e.rsplit(\"/\", 1)[0] for e in [*mine, *n.but]) != sorted(e.rsplit(\"/\", 1)[0] for e in run.episodes):\n"
+    ],
+    [
+     "experiments/evaluate.py",
+     "        if any(self.latest(e) is not run for e in mine):\n",
+     "        if any(r.seq > run.seq and {*r.episodes} & {*run.episodes} for r in self.runs):\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_note_serves_the_training_seed_that_it_names_and_no_other"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_note_serves_the_training_seed_that_it_names_and_no_other"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a note serves the arm's next run, whatever its training seed",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        if any(self.latest(e) is not run for e in mine):\n",
+     "        if any(r.seq > run.seq for r in self.runs):\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_note_serves_the_training_seed_that_it_names_and_no_other"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_note_serves_the_training_seed_that_it_names_and_no_other"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a run that was refused uses up the note",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "attempt(r) and not stale(r.start) and",
+     "not stale(r.start) and"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_run_that_was_refused_does_not_use_up_the_note"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_run_that_was_refused_does_not_use_up_the_note"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "an earlier file counts whatever training seed it is of",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "            if episode not in run.episodes or n",
+     "            if episode.rsplit(\"/\", 1)[0] not in [e.rsplit(\"/\", 1)[0] for e in run.episodes] or n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "an earlier file counts whatever arm it is of",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "and d[\"kind\"] == \"official\" and d[\"arm\"] == a.arm:",
+     "and d[\"kind\"] == \"official\":"
+    ],
+    [
+     "experiments/evaluate.py",
+     "            if episode not in run.episodes or n",
+     "            if not {episode, episode.rsplit(\"/\", 1)[0] + \"/-\"} & {*run.episodes} or n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a training run counts as an attempt at the pairs of its curve",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "episodes=recorded(d.get(\"cmd\") or [], paths),",
+     "episodes=recorded(d.get(\"cmd\") or [], paths) or sorted(finished(None, f.read_bytes() if (f := self.results / d[\"run_id\"] / \"episodes.jsonl\").exists() else b\"\")),"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a dev run counts as an attempt",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "and d[\"kind\"] == \"official\" and d[\"arm\"] == a.arm:",
+     "and d[\"arm\"] == a.arm:"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "all lines of a note are read and not the first alone",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "NOTE.fullmatch(event[\"data\"][\"text\"].split(\"\\n\")[0])",
+     "NOTE.fullmatch(event[\"data\"][\"text\"])"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the arm's process]",
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the whole group]",
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the whole group, closed by hand]",
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[its_folder_is_gone]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the arm's process]",
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the whole group]",
+    "tests/runner/test_days_on_file.py::test_a_retry_plays_the_days_on_file_and_then_the_arms_answers[the whole group, closed by hand]",
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[its_folder_is_gone]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a note counts that was filed after the run began",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "self.notes = [n for e in self.before if",
+     "self.notes = [n for e in events if"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_note_filed_after_the_run_began_does_not_count"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_note_filed_after_the_run_began_does_not_count"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "--anew is taken and changes nothing",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        if filed and not a.anew:",
+     "        if filed:"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_with_the_argument_of_10_8_nothing_comes_from_file"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_with_the_argument_of_10_8_nothing_comes_from_file"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a line of the ledger that cannot be read is passed over",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        if lost := [e[\"_corrupt\"] for e in events if \"_corrupt\" in e]:\n            raise Refused(f\"line {lost[0]} of the ledger cannot be read, so it does not say what was played before\")\n",
+     "        events = [e for e in events if \"_corrupt\" not in e]\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_line_of_the_ledger_that_cannot_be_read_stops_the_run"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_line_of_the_ledger_that_cannot_be_read_stops_the_run"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a broken episode is played from day 0 if no note counts",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        if broken and not self.note:  ",
+     "        if broken and False:  "
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_note_filed_after_the_run_began_does_not_count",
+    "tests/runner/test_days_on_file.py::test_on_test_worlds_the_runs_of_every_campaign_are_earlier_attempts",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_nobody_filed]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[of_somebody_else]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[for_another_arm]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[for_other_episodes]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_served_a_run_before]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_a_run_still_under_way_uses]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[on_a_run_before_the_last]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[filed_before_that_run_had_ended]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[on_a_second_failure_without_a_decision]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[whose_decision_was_filed_after_it]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[whose_question_somebody_else_answered]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[whose_question_hari_answered_after_it]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_says_that_a_finished_episode_broke]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_plays_what_a_programming_error_broke]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_note_filed_after_the_run_began_does_not_count",
+    "tests/runner/test_days_on_file.py::test_on_test_worlds_the_runs_of_every_campaign_are_earlier_attempts",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_nobody_filed]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[of_somebody_else]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[for_another_arm]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[for_other_episodes]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_served_a_run_before]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_a_run_still_under_way_uses]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[on_a_run_before_the_last]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[filed_before_that_run_had_ended]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[on_a_second_failure_without_a_decision]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[whose_decision_was_filed_after_it]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[whose_question_somebody_else_answered]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[whose_question_hari_answered_after_it]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_says_that_a_finished_episode_broke]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_plays_what_a_programming_error_broke]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a run that is still under way is no attempt",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "return run.ended is None or \"episodes.jsonl\" in run.files",
+     "return \"episodes.jsonl\" in run.files"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_a_run_still_under_way_uses]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_a_run_still_under_way_uses]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a run after one that ended ok is refused too",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "(r := self.latest(e)) and r.exit != 0), None)",
+     "(r := self.latest(e))), None)"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_run_that_takes_up_no_broken_episode_needs_no_note[before_a_run_that_ended_ok]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_run_that_takes_up_no_broken_episode_needs_no_note[before_a_run_that_ended_ok]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "outside the test worlds too the runs of every campaign count",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "return d.get(\"campaign\"), (d.get(\"freezes\")",
+     "return (d.get(\"freezes\")"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_run_that_takes_up_no_broken_episode_needs_no_note[in_another_campaign]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_run_that_takes_up_no_broken_episode_needs_no_note[in_another_campaign]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "outside the test worlds the runs of every version of the arm count",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "return d.get(\"campaign\"), (d.get(\"freezes\") or {}).get(f\"arm:{a.arm}\") or d.get(\"config_sha\")",
+     "return d.get(\"campaign\")"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_run_that_takes_up_no_broken_episode_needs_no_note[by_another_version]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_run_that_takes_up_no_broken_episode_needs_no_note[by_another_version]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "on the test worlds only the runs of the same campaign count",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "(sealed or work(r.start) == work(start[\"data\"]))",
+     "work(r.start) == work(start[\"data\"])"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_on_test_worlds_the_runs_of_every_campaign_are_earlier_attempts"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_on_test_worlds_the_runs_of_every_campaign_are_earlier_attempts"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a second failure needs no decision",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "if n.kind == \"RETRY 10.4\" and not n.field and any(",
+     "if False and any("
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[on_a_second_failure_without_a_decision]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[on_a_second_failure_without_a_decision]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a budget stop counts as a failure under 10.4",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "replays = [m.failed for m in self.notes if m.kind != \"RETRY 10.4\"]",
+     "replays = []"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[the_first_was_a_budget_stop]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_third_run_plays_from_the_right_file[the_first_was_a_budget_stop]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a decision or an answer may come after the note",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "if e[\"seq\"] < n.seq and e[\"data\"].get(\"id\") == n.names}",
+     "if e[\"data\"].get(\"id\") == n.names}"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[whose_decision_was_filed_after_it]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[whose_question_hari_answered_after_it]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[whose_decision_was_filed_after_it]",
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[whose_question_hari_answered_after_it]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "anybody may answer Hari's question",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     " and (told[\"answer\"][\"actor\"] == \"hari\" or \"signed\" in told[\"answer\"][\"data\"])",
+     ""
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[whose_question_somebody_else_answered]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[whose_question_somebody_else_answered]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "an answer that the lead files on Hari's signed event is not his",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     " or \"signed\" in told[\"answer\"][\"data\"]",
+     ""
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_an_episode_that_a_budget_stop_broke_off_keeps_its_days[the lead, on an event that Hari signed]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_an_episode_that_a_budget_stop_broke_off_keeps_its_days[the lead, on an event that Hari signed]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a note may say of any episode that a programming error broke it",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "n.names in n.but and n.names in self.failed_at(run)",
+     "n.names in n.but"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_says_that_a_finished_episode_broke]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_says_that_a_finished_episode_broke]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "what a programming error broke may be played again",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "n.names in n.but and n.names in self.failed_at(run)",
+     "n.names in self.failed_at(run)"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_plays_what_a_programming_error_broke]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_broken_episode_is_not_played_again_without_a_note_that_counts[that_plays_what_a_programming_error_broke]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the episodes of a run that is set aside are played anew",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        if old := self.aside(episode):\n",
+     "        if old := None:\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day[a trajectory]",
+    "tests/runner/test_days_on_file.py::test_the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day[one episode's answers]",
+    "tests/runner/test_days_on_file.py::test_the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day[one answer changed]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[the first replay]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[ended before it had copied the log]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[ended after it had copied the log]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day[a trajectory]",
+    "tests/runner/test_days_on_file.py::test_the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day[one episode's answers]",
+    "tests/runner/test_days_on_file.py::test_the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day[one answer changed]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[the first replay]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[ended before it had copied the log]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[ended after it had copied the log]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a changed file stops the run that plays an episode again",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "            if model:                                            # its answers do not repeat, so the episode is missing\n",
+     "            if True:\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day[one answer changed]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day[one answer changed]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a changed file of a run that is set aside is played",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "record, data = self.intact(old, \"episodes.jsonl\"), self.intact(old, name)",
+     "record, data = self.intact(old, \"episodes.jsonl\"), (f := self.results / old.id / name).is_file() and f.read_bytes() or None"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day[one answer changed]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_whose_answers_are_gone_is_not_asked_anew[changed]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day[one answer changed]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_whose_answers_are_gone_is_not_asked_anew[changed]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "an episode is played from file though its record is gone",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "if record is not None and data is not None and episode in finished(old, record):",
+     "if data is not None:"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day[the records]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day[the records]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "only the run that the decision started plays the episode to its last day",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "        for run in (self.this, *reversed(self.runs)):\n",
+     "        for run in (self.this,):\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_days_on_file.py::test_a_further_run_of_an_episode_that_is_set_aside_does_the_same",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[ended before it had copied the log]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[ended after it had copied the log]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_days_on_file.py::test_a_further_run_of_an_episode_that_is_set_aside_does_the_same",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[ended before it had copied the log]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[ended after it had copied the log]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a model is asked anew for an episode whose answers are gone",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "            if model:                                            # its answers do not repeat, so the episode is missing\n",
+     "            if False:\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_an_episode_whose_answers_are_gone_is_not_asked_anew[gone]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_whose_answers_are_gone_is_not_asked_anew[changed]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_an_episode_whose_answers_are_gone_is_not_asked_anew[gone]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_whose_answers_are_gone_is_not_asked_anew[changed]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the last day on file is asked anew, though it has a reply",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "    return [[c | {\"cost_usd\": 0.0, \"charged_usd\": 0.0, \"run_charged_usd\": 0.0} for c in call] for call in calls]\n",
+     "    return [[c | {\"cost_usd\": 0.0, \"charged_usd\": 0.0, \"run_charged_usd\": 0.0} for c in call] for call in calls[:-1]]\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a reply]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a second try that brought a reply]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a reply]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a second try that brought a reply]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "they are new from the first day that is not on file, after transport fallbacks too",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "    while calls and not (whole or mismatch) and calls[-1][-1][\"counted_as\"] == \"transport\":\n        calls.pop()\n",
+     ""
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a transport fallback]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a second try that timed out]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a call that ended between its two tries, after a transport fallback]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[the outage]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_that_a_budget_stop_broke_off_keeps_its_days[Hari]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_that_a_budget_stop_broke_off_keeps_its_days[the lead, on an event that Hari signed]",
+    "tests/runner/test_calls_on_file.py::test_a_run_lost_after_its_record_asks_only_its_last_fallbacks_anew"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a transport fallback]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a second try that timed out]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a call that ended between its two tries, after a transport fallback]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[the outage]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_that_a_budget_stop_broke_off_keeps_its_days[Hari]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_that_a_budget_stop_broke_off_keeps_its_days[the lead, on an event that Hari signed]",
+    "tests/runner/test_calls_on_file.py::test_a_run_lost_after_its_record_asks_only_its_last_fallbacks_anew"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "they are new from the first transport fallback of the episode",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "    while calls and not (whole or mismatch) and calls[-1][-1][\"counted_as\"] == \"transport\":\n        calls.pop()\n",
+     "    while calls and not (whole or mismatch) and any(c[-1][\"counted_as\"] == \"transport\" for c in calls):\n        calls.pop()\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a reply after a transport fallback]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a refusal]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a reply that is prose]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a timeout after a transport fallback]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a call that ended between its two tries, after a transport fallback]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[the outage]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a reply after a transport fallback]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a refusal]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a reply that is prose]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a timeout after a transport fallback]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a call that ended between its two tries, after a transport fallback]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[the outage]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a call that has not ended hides the transport fallback before it",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "    if [c[-1][\"context\"][\"day\"] for c in calls] != list(range(len(calls))):\n",
+     "    calls += [tries] if tries else []\n    if [c[-1][\"context\"][\"day\"] for c in calls] != list(range(len(calls))):\n"
+    ],
+    [
+     "experiments/llm_client.py",
+     "    return [[c | {\"cost_usd\": 0.0, \"charged_usd\": 0.0, \"run_charged_usd\": 0.0} for c in call] for call in calls]\n",
+     "    return [[c | {\"cost_usd\": 0.0, \"charged_usd\": 0.0, \"run_charged_usd\": 0.0} for c in call] for call in calls if call[-1][\"counted_as\"]]\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a call that ended between its two tries, after a transport fallback]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a call that ended between its two tries, after a transport fallback]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a timeout is taken for a transport fallback",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "    while calls and not (whole or mismatch) and calls[-1][-1][\"counted_as\"] == \"transport\":\n        calls.pop()\n",
+     "    while calls and not (whole or mismatch) and calls[-1][-1][\"counted_as\"] in (\"transport\", \"timeout\"):\n        calls.pop()\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a timeout]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a timeout after a transport fallback]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a timeout]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a timeout after a transport fallback]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a second try that timed out is taken for a timeout",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "    while calls and not (whole or mismatch) and calls[-1][-1][\"counted_as\"] == \"transport\":\n        calls.pop()\n",
+     "    while calls and not (whole or mismatch) and calls[-1][-1][\"event\"] == \"transport\":\n        calls.pop()\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a second try that timed out]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a call that ended between its two tries, after a transport fallback]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[the outage]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a second try that timed out]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a call that ended between its two tries, after a transport fallback]",
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[the outage]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a call is on file when its first try has ended",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "    if [c[-1][\"context\"][\"day\"] for c in calls] != list(range(len(calls))):\n",
+     "    calls += [tries] if tries else []\n    if [c[-1][\"context\"][\"day\"] for c in calls] != list(range(len(calls))):\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a call that ended between its two tries]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a call that ended between its two tries]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "day 0 is taken for no day at all",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "calls = calls[:min([*mismatch, len(calls)])]",
+     "calls = calls[:min([*mismatch, len(calls)]) or None]"
+    ],
+    [
+     "experiments/llm_client.py",
+     "    while calls and not (whole or mismatch) and calls[-1][-1][\"counted_as\"] == \"transport\":\n        calls.pop()\n",
+     "    while calls[1:] and not (whole or mismatch) and calls[-1][-1][\"counted_as\"] == \"transport\":\n        calls.pop()\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_transport_fallbacks_from_the_first_day_on_are_all_asked_anew",
+    "tests/runner/test_calls_on_file.py::test_after_a_served_model_mismatch_the_calls_are_new_from_its_day[on day 0]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_transport_fallbacks_from_the_first_day_on_are_all_asked_anew",
+    "tests/runner/test_calls_on_file.py::test_after_a_served_model_mismatch_the_calls_are_new_from_its_day[on day 0]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the reply of another model stands",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "calls = calls[:min([*mismatch, ",
+     "calls = calls[:min([*(day + 1 for day in mismatch), "
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_after_a_served_model_mismatch_the_calls_are_new_from_its_day[on day 2]",
+    "tests/runner/test_calls_on_file.py::test_after_a_served_model_mismatch_the_calls_are_new_from_its_day[on day 0]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_after_a_served_model_mismatch_the_calls_are_new_from_its_day[on day 2]",
+    "tests/runner/test_calls_on_file.py::test_after_a_served_model_mismatch_the_calls_are_new_from_its_day[on day 0]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the transport fallback before a mismatch is asked anew",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "    while calls and not (whole or mismatch) and calls[-1][-1][\"counted_as\"] == \"transport\":\n        calls.pop()\n",
+     "    while calls and not whole and calls[-1][-1][\"counted_as\"] == \"transport\":\n        calls.pop()\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_after_a_served_model_mismatch_the_calls_are_new_from_its_day[on day 2]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_after_a_served_model_mismatch_the_calls_are_new_from_its_day[on day 2]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "whether it was a mismatch is read from the note that serves the run",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "def on_file(lines, lost=None, whole=False):",
+     "def on_file(lines, lost=None, whole=False, cause=\"served-mismatch\"):"
+    ],
+    [
+     "experiments/llm_client.py",
+     "if c[-1][\"served_mismatch\"]]",
+     "if c[-1][\"served_mismatch\"] and cause == \"served-mismatch\"]"
+    ],
+    [
+     "experiments/evaluate.py",
+     "return on_file(lines, lost, whole)",
+     "return on_file(lines, lost, whole, self.note.cause)"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_a_mismatch_is_one_of_the_run_whose_log_is_played"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_a_mismatch_is_one_of_the_run_whose_log_is_played"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the first run's budget stop stops the second run",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "    calls, tries = [], []\n",
+     "    calls, tries, stop = [], [], []\n"
+    ],
+    [
+     "experiments/llm_client.py",
+     "        if c[\"event\"] != \"budget_stop\":\n            tries.append(c)\n",
+     "        (stop if c[\"event\"] == \"budget_stop\" else tries).append(c)\n"
+    ],
+    [
+     "experiments/llm_client.py",
+     "    return [[c | {\"cost_usd\": 0.0, \"charged_usd\": 0.0, \"run_charged_usd\": 0.0} for c in call] for call in calls]\n",
+     "    return [[c | {\"cost_usd\": 0.0, \"charged_usd\": 0.0, \"run_charged_usd\": 0.0} for c in [*stop, *call]] for call in calls]\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_an_episode_that_a_budget_stop_broke_off_keeps_its_days[Hari]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_that_a_budget_stop_broke_off_keeps_its_days[the lead, on an event that Hari signed]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_an_episode_that_a_budget_stop_broke_off_keeps_its_days[Hari]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_that_a_budget_stop_broke_off_keeps_its_days[the lead, on an event that Hari signed]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "transport fallbacks from file do not count towards the outage",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "outages += rec[\"counted_as\"] == \"transport\"",
+     "outages += rec[\"counted_as\"] == \"transport\" and rec[\"run_id\"] == os.environ[\"HARNESS_RUN_ID\"]"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_transport_fallbacks_from_file_count_towards_the_outage"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_transport_fallbacks_from_file_count_towards_the_outage"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the prompt is not compared with the logged one",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "if prompt_sha256(messages) != rec[\"prompt_sha256\"]:",
+     "if False:"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_the_runner_stops_at_a_prompt_that_is_not_the_logged_one"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_the_runner_stops_at_a_prompt_that_is_not_the_logged_one"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "otherwise is a number for an arm that calls a model",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "\"days\": len(found[1]), \"otherwise\": None}",
+     "\"days\": len(found[1]), \"otherwise\": 0}"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a reply]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_the_calls_are_new_from_the_day_that_10_4_names[a reply]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the lines from file get the retry's ID",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "    return [[c | {\"cost_usd\": 0.0, \"charged_usd\": 0.0, \"run_charged_usd\": 0.0} for c in call] for call in calls]\n",
+     "    return [[c | {\"run_id\": os.environ.get(\"HARNESS_RUN_ID\"), \"cost_usd\": 0.0, \"charged_usd\": 0.0, \"run_charged_usd\": 0.0} for c in call] for call in calls]\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_a_retrys_log_has_the_lines_from_file_with_the_run_that_made_each_call"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_a_retrys_log_has_the_lines_from_file_with_the_run_that_made_each_call"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the lines from file keep their charge",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "    return [[c | {\"cost_usd\": 0.0, \"charged_usd\": 0.0, \"run_charged_usd\": 0.0} for c in call] for call in calls]\n",
+     "    return [[c | {\"cost_usd\": 0.0, \"run_charged_usd\": 0.0} for c in call] for call in calls]\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_a_retrys_log_has_the_lines_from_file_with_the_run_that_made_each_call"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_a_retrys_log_has_the_lines_from_file_with_the_run_that_made_each_call"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "api_calls has the new calls only",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "            self.attempts += 1\n",
+     "            self.attempts += rec[\"run_id\"] == os.environ.get(\"HARNESS_RUN_ID\")\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_calls_and_tokens_count_the_lines_from_file_and_the_cost_does_not",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[the first replay]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[ended before it had copied the log]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[ended after it had copied the log]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_calls_and_tokens_count_the_lines_from_file_and_the_cost_does_not",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[the first replay]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[ended before it had copied the log]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[ended after it had copied the log]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "cost_usd has what the first run booked too",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "        self.kept = list(calls)\n        self._sync()\n",
+     "        self.kept = list(calls)\n        self._sync()\n        self.charged += sum(_usd(_get(c[\"response\"], \"usage\", \"cost\")) or 0 for call in calls for c in call)\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_calls_and_tokens_count_the_lines_from_file_and_the_cost_does_not"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_calls_and_tokens_count_the_lines_from_file_and_the_cost_does_not"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a run that asks nothing does not say that its model was a live one",
+   "edits": [
+    [
+     "experiments/llm_client.py",
+     "        self._book()                                             # a run that asks nothing new says too that its model is a live one\n",
+     ""
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[the first replay]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[ended before it had copied the log]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[ended after it had copied the log]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[the first replay]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[ended before it had copied the log]",
+    "tests/runner/test_calls_on_file.py::test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[ended after it had copied the log]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a set of counts may lack a name",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "if not (whole(counts) and set(counts) == set(names)):",
+     "if not (whole(counts) and set(counts) <= set(names)):"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[llm-A-a name missing]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[llm-A-a name missing]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a count may be below zero",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "return type(x) is int and x >= 0 or ",
+     "return type(x) is int or "
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[ppo-one below zero]",
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[ppo-one below zero by field]",
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[llm-A-one below zero]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[ppo-one below zero]",
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[ppo-one below zero by field]",
+    "tests/runner/test_arm_process.py::test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run[llm-A-one below zero]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "a shortened argument is taken",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "allow_abbrev=False",
+     "allow_abbrev=True"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_checkpoints.py::test_a_shortened_argument_is_refused"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_checkpoints.py::test_a_shortened_argument_is_refused"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "only an arm that calls a model or was trained has to start from the main checkout",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "if filed.get(\"kind\") == \"official\" and lab != ROOT:",
+     "if filed.get(\"kind\") == \"official\" and lab != ROOT and a.arm in (*MODEL_ARMS, *TRAINED):"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_checkpoints.py::test_an_official_run_of_any_arm_starts_from_the_main_checkout"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_checkpoints.py::test_an_official_run_of_any_arm_starts_from_the_main_checkout"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the instructions are not compared as they are stored",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "(\"_co_code_adaptive\", \"co_stacksize\", \"co_varnames\", \"co_cellvars\", \"co_freevars\")",
+     "(\"co_stacksize\", \"co_varnames\", \"co_cellvars\", \"co_freevars\")"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_bytecode.py::test_a_run_is_refused_for_a_planted_file_that_differs_in_one_thing_alone[an instruction as Python stores it]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_bytecode.py::test_a_run_is_refused_for_a_planted_file_that_differs_in_one_thing_alone[an instruction as Python stores it]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the stack size is not compared",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "(\"_co_code_adaptive\", \"co_stacksize\", \"co_varnames\", \"co_cellvars\", \"co_freevars\")",
+     "(\"_co_code_adaptive\", \"co_varnames\", \"co_cellvars\", \"co_freevars\")"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_bytecode.py::test_a_run_is_refused_for_a_planted_file_that_differs_in_one_thing_alone[another stack size]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_bytecode.py::test_a_run_is_refused_for_a_planted_file_that_differs_in_one_thing_alone[another stack size]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "the kinds of the names are not compared",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "(\"_co_code_adaptive\", \"co_stacksize\", \"co_varnames\", \"co_cellvars\", \"co_freevars\")",
+     "(\"_co_code_adaptive\", \"co_stacksize\")"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_bytecode.py::test_a_run_is_refused_for_a_planted_file_that_differs_in_one_thing_alone[a plain name for a cell]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_bytecode.py::test_a_run_is_refused_for_a_planted_file_that_differs_in_one_thing_alone[a plain name for a cell]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "only the outermost code object is compared in this way",
+   "edits": [
+    [
+     "experiments/evaluate.py",
+     "\n            and all(same_code(x, y) for x, y in zip(a.co_consts, b.co_consts, strict=True) if hasattr(x, \"co_code\")))\n",
+     ")\n"
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_bytecode.py::test_a_run_is_refused_for_a_planted_file_that_differs_in_one_thing_alone[an instruction as Python stores it]",
+    "tests/runner/test_bytecode.py::test_a_run_is_refused_for_a_planted_file_that_differs_in_one_thing_alone[another stack size]",
+    "tests/runner/test_bytecode.py::test_a_run_is_refused_for_a_planted_file_that_differs_in_one_thing_alone[a plain name for a cell]"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_bytecode.py::test_a_run_is_refused_for_a_planted_file_that_differs_in_one_thing_alone[an instruction as Python stores it]",
+    "tests/runner/test_bytecode.py::test_a_run_is_refused_for_a_planted_file_that_differs_in_one_thing_alone[another stack size]",
+    "tests/runner/test_bytecode.py::test_a_run_is_refused_for_a_planted_file_that_differs_in_one_thing_alone[a plain name for a cell]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "name": "experiments/ is no package of its own",
+   "edits": [
+    [
+     "experiments/__init__.py",
+     null,
+     null
+    ]
+   ],
+   "must_turn_red": [
+    "tests/runner/test_bytecode.py::test_a_package_of_our_name_in_the_environment_does_not_play_in_place_of_ours"
+   ],
+   "stayed_green": [],
+   "exit": 1,
+   "failed": [
+    "tests/runner/test_bytecode.py::test_a_package_of_our_name_in_the_environment_does_not_play_in_place_of_ours"
+   ],
+   "verdict": "caught"
+  }
+ ]
+}

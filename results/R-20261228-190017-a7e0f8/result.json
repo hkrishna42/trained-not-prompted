@@ -1,0 +1,618 @@
+{
+ "metrics": {
+  "breaks": 67,
+  "caught": 66,
+  "survived": 1,
+  "error": 0,
+  "selections_passed_unchanged": 38
+ },
+ "sha256": {
+  "experiments/evaluate.py": "232fb8c89db73070d1ab2506ecaaf160e73bea3d9dac6fc77795cd532f87a096",
+  "tests/runner/test_arm_process.py": "d1cff320ccf28fee9e0e25cc000e80ba2473b5df89df2586d30dd56e54c5d7d3",
+  "experiments/tests/test_evaluate.py": "21944fde4ebecaa1369f256d7df18095874ad65017930347652bee824a5c94a7",
+  "tests/runner/test_run_record.py": "3927000e5b189c818aabd1631206229225149d05757d7e9bf1522199bd255bcb"
+ },
+ "breaks": [
+  {
+   "old": "            p.kill()\n            raise\n",
+   "new": "            raise\n",
+   "exit": 1,
+   "failed": [
+    "test_an_arms_process_does_not_outlive_a_failure_of_the_runner"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if status < 0 else",
+   "new": "if False else",
+   "exit": 1,
+   "failed": [
+    "test_an_arms_process_that_ends_or_answers_otherwise_fails_the_run_and_only_a_signal_is_10_4s[import os; os.kill(os.getpid(), 9)-InfrastructureFailure-by signal 9, which the runner did not send]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "            with contextlib.suppress(BrokenPipeError):           # it has ended",
+   "new": "            if True:  # it has ended",
+   "exit": 1,
+   "failed": [
+    "test_an_arm_that_the_system_ends_is_an_infrastructure_failure[between two mornings]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "    if p.returncode:\n        raise ended(p.returncode)\n",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_an_arms_process_that_ends_or_answers_otherwise_fails_the_run_and_only_a_signal_is_10_4s[print('{}'); raise SystemExit(3)-RuntimeError-with exit status 3]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "            if not isinstance(back, dict):\n",
+   "new": "            if False:\n",
+   "exit": 1,
+   "failed": [
+    "test_an_arms_process_that_ends_or_answers_otherwise_fails_the_run_and_only_a_signal_is_10_4s[print('[1]')-TypeError-a list, not a JSON object]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "    os.dup2(2, 1)\n",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_what_an_arm_prints_is_kept_as_a_log_that_git_does_not_hold[stdout-plays on]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "reconfigure(line_buffering=True)",
+   "new": "reconfigure(line_buffering=False)",
+   "exit": 1,
+   "failed": [
+    "test_what_an_arm_printed_before_a_signal_ended_it_is_in_its_log"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "        if train:\n            days.append(np.asarray(train.features(obs)))         # the raw inputs, before the arm acts on them\n        say({\"action\": act(obs)})\n",
+   "new": "        say({\"action\": act(obs)})\n        if train:\n            days.append(np.asarray(train.features(obs)))         # the raw inputs, before the arm acts on them\n",
+   "exit": 1,
+   "failed": [
+    "test_a_trained_arms_counts_come_from_its_input_counts_on_every_days_raw_inputs[ppo]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "loaded_files(set(sys.modules) - before)]",
+   "new": "loaded_files(())]",
+   "exit": 1,
+   "failed": [
+    "test_the_static_check_still_refuses_an_arm_that_names_a_forbidden_route[a module it imports while it plays]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "{world['world_key']}|{seed}",
+   "new": "{world['world_id']}|{seed}",
+   "exit": 1,
+   "failed": [
+    "test_the_arms_seed_is_the_hash_of_the_world_key_and_the_evaluation_seed"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "\"seed\": arm_seed(world, seed)})",
+   "new": "\"seed\": seed})",
+   "exit": 1,
+   "failed": [
+    "test_an_arm_cannot_tell_a_test_seed_from_a_dev_seed"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "arm_seed(world, seed), privileged=",
+   "new": "seed, privileged=",
+   "exit": 1,
+   "failed": [
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "\"PYTHONHASHSEED\": \"0\"",
+   "new": "\"PYTHONHASHSEED\": \"1\"",
+   "exit": 1,
+   "failed": [
+    "test_string_hashing_is_fixed_in_the_arms_process"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "\"OMP_NUM_THREADS\": \"1\"",
+   "new": "\"OMP_NUM_THREADS\": \"2\"",
+   "exit": 1,
+   "failed": [
+    "test_an_arms_process_may_start_only_as_the_list_has_it_and_with_nothing_that_names_the_episode"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "{\"PYTHONPATH\": f\"{ROOT}{os.pathsep}",
+   "new": "{k: v for k, v in os.environ.items() if k[:8] != \"HARNESS_\"} | {\"PYTHONPATH\": f\"{ROOT}{os.pathsep}",
+   "exit": 1,
+   "failed": [
+    "test_the_arms_process_gets_no_variable_of_the_shell_that_the_run_was_started_in"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "faults = [] if (cmd, env) == arm_start(arm, tmp) else",
+   "new": "faults = [] if True else",
+   "exit": 1,
+   "failed": [
+    "test_an_arms_process_may_start_only_as_the_list_has_it_and_with_nothing_that_names_the_episode"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "for x in (*cmd, *env.values(), *sys.orig_argv)",
+   "new": "for x in (*env.values(), *sys.orig_argv)",
+   "exit": 1,
+   "failed": [
+    "test_an_arms_process_may_start_only_as_the_list_has_it_and_with_nothing_that_names_the_episode"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "for x in (*cmd, *env.values(), *sys.orig_argv)",
+   "new": "for x in (*cmd, *sys.orig_argv)",
+   "exit": 1,
+   "failed": [
+    "test_an_arms_process_may_start_only_as_the_list_has_it_and_with_nothing_that_names_the_episode"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "for x in (*cmd, *env.values(), *sys.orig_argv)",
+   "new": "for x in (*cmd, *env.values())",
+   "exit": 1,
+   "failed": [
+    "test_an_arms_process_may_start_only_as_the_list_has_it_and_with_nothing_that_names_the_episode"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "in secrets.items() if secret\n",
+   "new": "in secrets.items() if True\n",
+   "exit": 1,
+   "failed": [
+    "test_an_arms_process_may_start_only_as_the_list_has_it_and_with_nothing_that_names_the_episode"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if faults := start_faults(cmd, env, arm, tmp, secrets):",
+   "new": "if faults := []:",
+   "exit": 1,
+   "failed": [
+    "test_no_arm_is_started_if_its_command_or_environment_names_the_episode[the world file's path]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "\"the world file's path\": str(a.world[0]), ",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_no_arm_is_started_if_its_command_or_environment_names_the_episode[the world file's path]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "\"the world file's sha256\": digest, ",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_no_arm_is_started_if_its_command_or_environment_names_the_episode[the world file's hash]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "\"the world ID\": world[\"world_id\"],",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_no_arm_is_started_if_its_command_or_environment_names_the_episode[the world ID]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "\"the run ID\": run_id}",
+   "new": "}",
+   "exit": 1,
+   "failed": [
+    "test_no_arm_is_started_if_its_command_or_environment_names_the_episode[the run ID]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "write_bytes(text.encode())",
+   "new": "write_text(text + \"\\n\")",
+   "exit": 1,
+   "failed": [
+    "test_a_language_model_arms_prompt_and_configuration_lie_in_its_folder_under_fixed_names"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "cmd, cwd=tmp, env=env, stderr=log)",
+   "new": "cmd, env=env, stderr=log)",
+   "exit": 1,
+   "failed": [
+    "test_a_language_model_arms_prompt_and_configuration_lie_in_its_folder_under_fixed_names"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "cmd, cwd=tmp, env=env, stderr=log)",
+   "new": "cmd, cwd=tmp, env=env)",
+   "exit": 1,
+   "failed": [
+    "test_what_an_arm_prints_is_kept_as_a_log_that_git_does_not_hold[stdout-plays on]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "a = act(obs, info)",
+   "new": "a = act(obs, {**info, \"unit_cost\": storegym.load_world(world).true.c})",
+   "exit": 1,
+   "failed": [
+    "test_each_morning_the_arm_hears_the_observation_and_the_two_clip_flags_and_nothing_else[plain]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "morning = {\"obs\": obs, \"info\": info}",
+   "new": "morning = {\"obs\": obs, \"info\": info, \"day\": context[\"day\"]}",
+   "exit": 1,
+   "failed": [
+    "test_each_morning_the_arm_hears_the_observation_and_the_two_clip_flags_and_nothing_else[plain]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "\"seed\": arm_seed(world, seed)})",
+   "new": "\"seed\": arm_seed(world, seed), \"unit_cost\": world[\"skus\"][\"unit_cost\"]})",
+   "exit": 1,
+   "failed": [
+    "test_the_first_message_is_the_shapes_of_the_two_spaces_and_the_arms_seed_and_nothing_else[plain]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "\"-P\", \"-m\", \"experiments.evaluate\", \"--arm-process\"",
+   "new": "\"-m\", \"experiments.evaluate\", \"--arm-process\"",
+   "exit": 1,
+   "failed": [
+    "test_the_arms_process_starts_with_the_arguments_and_variables_written_here_and_nothing_else[plain]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "\"PYTHONDONTWRITEBYTECODE\": \"1\",",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_the_arms_process_starts_with_the_arguments_and_variables_written_here_and_nothing_else[plain]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "{os.pathsep}{ROOT / 'src'}",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_the_arms_process_starts_with_the_arguments_and_variables_written_here_and_nothing_else[plain]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "cmd, cwd=tmp, env=env, stderr=log)",
+   "new": "cmd, cwd=tmp, env=env, stderr=log, close_fds=False)",
+   "exit": 1,
+   "failed": [
+    "test_the_arms_process_starts_with_the_arguments_and_variables_written_here_and_nothing_else[plain]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "            Path(tmp, name).write_bytes(text.encode())\n",
+   "new": "            Path(tmp, name).write_bytes(text.encode())\n        Path(tmp, \"more\").touch()\n",
+   "exit": 1,
+   "failed": [
+    "test_the_arms_folder_holds_its_own_files_and_nothing_else[plain]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "    check_files(arm, [path])\n",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_an_arm_that_imports_the_runner_or_the_harness_is_refused_before_its_process_starts[__main__]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "PYTHONDONTWRITEBYTECODE=\"1\", PYTHONHASHSEED=\"0\"",
+   "new": "PYTHONDONTWRITEBYTECODE=\"1\"",
+   "exit": 1,
+   "failed": [
+    "test_a_reference_arm_that_changes_the_store_or_its_record_is_found_out[oracle-list-the coming shocks]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "PYTHONDONTWRITEBYTECODE=\"1\", PYTHONHASHSEED=\"0\"",
+   "new": "PYTHONHASHSEED=\"0\"",
+   "exit": 0,
+   "failed": [],
+   "verdict": "survived"
+  },
+  {
+   "old": "\"parent_command\": sys.orig_argv",
+   "new": "\"parent_command\": sys.argv",
+   "exit": 1,
+   "failed": [
+    "test_the_runners_record_of_the_arms_process_is_true_and_names_nothing_forbidden"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if context[\"day\"] == 0:",
+   "new": "if True:",
+   "exit": 1,
+   "failed": [
+    "test_the_runners_record_of_the_arms_process_is_true_and_names_nothing_forbidden"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "\"day\": -1, \"days\"",
+   "new": "\"day\": 0, \"days\"",
+   "exit": 1,
+   "failed": [
+    "test_a_calls_world_seed_day_and_length_are_added_beside_the_simulator_and_not_known_to_the_arm"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "files[name] = sha256(code[name].read_bytes())",
+   "new": "pass",
+   "exit": 1,
+   "failed": [
+    "test_a_trained_arms_counts_come_from_its_input_counts_on_every_days_raw_inputs[ppo]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "                if \"process\" in d:                               # these two first, so a run that dies leaves no record without them\n                    with open(run_dir / \"arm_process.jsonl\", \"a\") as f:\n                        f.write(json.dumps({\"world_id\": e[\"world_id\"], \"eval_seed\": e[\"eval_seed\"], **d[\"process\"]}) + \"\\n\")\n                if \"by_sku\" in d:\n                    with open(run_dir / \"by_sku.jsonl\", \"a\") as f:\n                        f.write(json.dumps(d[\"by_sku\"], allow_nan=False) + \"\\n\")\n                out.write(json.dumps(e, allow_nan=False) + \"\\n\")\n                out.flush()\n",
+   "new": "                if \"by_sku\" in d:\n                    with open(run_dir / \"by_sku.jsonl\", \"a\") as f:\n                        f.write(json.dumps(d[\"by_sku\"], allow_nan=False) + \"\\n\")\n                out.write(json.dumps(e, allow_nan=False) + \"\\n\")\n                out.flush()\n                if \"process\" in d:                               # these two first, so a run that dies leaves no record without them\n                    with open(run_dir / \"arm_process.jsonl\", \"a\") as f:\n                        f.write(json.dumps({\"world_id\": e[\"world_id\"], \"eval_seed\": e[\"eval_seed\"], **d[\"process\"]}) + \"\\n\")\n",
+   "exit": 1,
+   "failed": [
+    "test_no_record_is_on_disk_without_its_line_by_sku"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "                    check_files(arm, [code[name]])\n",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_the_static_check_still_refuses_an_arm_that_names_a_forbidden_route[a module it imports while it plays]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if not set(last[\"code\"]) <= code.keys():",
+   "new": "if False:",
+   "exit": 1,
+   "failed": [
+    "test_an_answer_that_was_not_asked_for_fails_the_run_and_is_not_repeated_there[__main__.loaded_files = lambda names: [__main__.ROOT / 'said by the arm']-says it loaded a file that is not under]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if back.keys() != keys:",
+   "new": "if False:",
+   "exit": 1,
+   "failed": [
+    "test_an_answer_that_was_not_asked_for_fails_the_run_and_is_not_repeated_there[__main__.encode = lambda msg: '{\"said by the arm\": 1}'-gives another answer than]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "gives another answer than {sorted(keys)}",
+   "new": "gives another answer than {sorted(keys)}: {sorted(back)}",
+   "exit": 1,
+   "failed": [
+    "test_an_answer_that_was_not_asked_for_fails_the_run_and_is_not_repeated_there[__main__.encode = lambda msg: '{\"said by the arm\": 1}'-gives another answer than]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if not (whole(counts) and set(counts) == set(names)):",
+   "new": "if False:",
+   "exit": 1,
+   "failed": [
+    "test_counts_that_are_not_whole_numbers_under_5_1s_names_fail_the_run[another name]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "return type(x) is int and x >= 0 or",
+   "new": "return isinstance(x, (int, float)) and x >= 0 or",
+   "exit": 1,
+   "failed": [
+    "test_counts_that_are_not_whole_numbers_under_5_1s_names_fail_the_run[one half]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "return type(x) is int and x >= 0 or",
+   "new": "return isinstance(x, int) and x >= 0 or",
+   "exit": 1,
+   "failed": [
+    "test_counts_that_are_not_whole_numbers_under_5_1s_names_fail_the_run[a truth value]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if said := log.read():",
+   "new": "if (said := log.read()) is not None:",
+   "exit": 1,
+   "failed": [
+    "test_a_run_writes_episodes_and_a_result_without_a_score"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "\"arm.log\", \"ab\")",
+   "new": "\"arm.log\", \"wb\")",
+   "exit": 1,
+   "failed": [
+    "test_what_an_arm_prints_is_kept_as_a_log_that_git_does_not_hold[stdout-plays on]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "stderr=log if arm in PRIVILEGED else err)",
+   "new": "stderr=err)",
+   "exit": 1,
+   "failed": [
+    "test_what_a_reference_arm_says_is_in_the_log_too_and_in_no_error[plays on]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "        finally:\n            log.seek(0)\n",
+   "new": "        else:\n            log.seek(0)\n",
+   "exit": 1,
+   "failed": [
+    "test_what_an_arm_prints_is_kept_as_a_log_that_git_does_not_hold[stdout-fails]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "train_seed=a.train_seed, secrets=",
+   "new": "train_seed=None, secrets=",
+   "exit": 1,
+   "failed": [
+    "test_a_trained_arms_input_counts_are_what_they_were_beside_the_simulator[ppo]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if arm in PRIVILEGED and not again else None",
+   "new": "if arm in PRIVILEGED else None",
+   "exit": 1,
+   "failed": [
+    "test_a_reference_arm_that_changes_the_store_or_its_record_is_found_out[oracle-the demand function]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "        rec[\"privileged\"] = again[\"privileged\"]",
+   "new": "        pass",
+   "exit": 1,
+   "failed": [
+    "test_every_arm_plays_as_it_did_beside_the_simulator[oracle]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "            check_modules(arm, set(sys.modules) - loaded)",
+   "new": "            pass",
+   "exit": 1,
+   "failed": [
+    "test_a_module_imported_later_inside_act_is_checked_after_the_episode"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "one(again=d.pop(\"again\")) != d:",
+   "new": "not one(again=d.pop(\"again\")):",
+   "exit": 1,
+   "failed": [
+    "test_a_reference_arm_that_changes_the_store_or_its_record_is_found_out[oracle-list-the coming shocks]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "one(again=d.pop(\"again\")) != d:",
+   "new": "one(again=d.pop(\"again\"))[\"record_sha256\"] != d[\"record_sha256\"]:",
+   "exit": 1,
+   "failed": [
+    "test_a_reference_arm_that_changes_the_store_or_its_record_is_found_out[oracle-the summary]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "one(again=d.pop(\"again\")) != d:",
+   "new": "one(again=d.pop(\"again\"))[\"summary\"] != d[\"summary\"]:",
+   "exit": 1,
+   "failed": [
+    "test_a_reference_arm_that_changes_the_store_or_its_record_is_found_out[oracle-the figures by SKU]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "TAIL = 28 ",
+   "new": "TAIL = 27 ",
+   "exit": 1,
+   "failed": [
+    "test_profit_before_tail_sums_the_days_before_the_last_28"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "rec[\"reward\"][:-TAIL].sum()",
+   "new": "rec[\"reward\"][:TAIL].sum()",
+   "exit": 1,
+   "failed": [
+    "test_profit_before_tail_sums_the_days_before_the_last_28"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "if T > TAIL else None",
+   "new": "if T >= TAIL else None",
+   "exit": 1,
+   "failed": [
+    "test_profit_before_tail_sums_the_days_before_the_last_28"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "true_path(run_dir), true_path(lab / \"results\")",
+   "new": "run_dir.resolve(), (lab / \"results\").resolve()",
+   "exit": 1,
+   "failed": [
+    "test_a_folder_inside_a_runs_own_is_refused_by_a_second_name_that_is_no_link[results with a long s]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "old": "    if not folder.exists(): ",
+   "new": "    if False: ",
+   "exit": 1,
+   "failed": [
+    "test_an_honest_run_is_not_refused"
+   ],
+   "verdict": "caught"
+  }
+ ]
+}

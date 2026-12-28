@@ -1,0 +1,127 @@
+the unchanged copy passes
+caught | the count of re-plans stays 0 | 
+caught | the count of re-plans starts at 1 | 
+caught | a re-plan's day is always 0 | 
+caught | hindsight's status is always 0 | 
+caught | hindsight's plan value is its bound | 
+caught | main() writes no line by SKU | 
+caught | main() drops the line by SKU in tune and analysis runs | 
+caught | ppo and ppo-ref write lines by SKU too | 
+caught | llm-B and llm-C write lines by SKU too | 
+caught | a trained arm's counts may lack a name | 
+caught | only the first world's checkpoint has to be there | 
+caught | only the first world's checkpoint has to be frozen | 
+caught | ppo too plays the file of a shift level's folder | 
+caught | of several files of an arm only the first is compared | 
+caught | the episode's process does not compare its own files | 
+caught | of the installed storegym only access.py is compared | 
+caught | of src/storegym only access.py is compared | 
+caught | names and constants are compared, but no instruction | 
+caught | a reference arm's run is refused for a file that no process of it plays | 
+caught | the bytes of the compiled file are compared, with the path where it was made and whether Python would take it or not | 
+caught | a count may be a number of any kind | 
+caught | result.json has an entry on the note in every run | 
+caught | every run keeps a file in blobs/ | 
+caught | the answers are written when the episode is over | 
+caught | a line of the file has the day's profit too | 
+caught | the run has one file for all its episodes | 
+caught | the days are not flushed to the disk | 
+caught | episode() names the file itself, by the world and the seed | 
+caught | episode() writes a file though its caller gives no path | 
+caught | on the days from file the arm's own answers are played | 
+caught | the arm does not hear the mornings of the days from file | 
+caught | a day counts as answered otherwise only if the orders differ | 
+caught | a day from file is copied when it is played, not before the first day | 
+caught | the copy is written line by line under its own name | 
+caught | only the run that the note cites is looked at | 
+caught | the first run that has a file is taken and not the latest | 
+caught | a stale run's file is played | 
+caught | a file's sha256 is looked for in the note that serves the run alone | 
+caught | a run stops if no run before it has a file | 
+caught | a file that the note calls lost stops the run | 
+caught | the day in files=lost:<day> is not read | 
+caught | the days are read behind the day from which the file counts as lost too | 
+caught | the log is read behind the day from which it counts as lost too | 
+caught | a transport fallback stands if the day after it is lost | 
+caught | a gap is passed over if the file counts as lost from a later day on | 
+caught | a file that counts as lost from some day on is played whatever its sha256 | 
+caught | a record that cannot be read ends the run with no word on whose it is | 
+caught | a line that was cut off in the middle stops the run | 
+caught | a finished episode comes from file too | 
+caught | an episode that an earlier run finished is played anew, though the latest run broke it off | 
+caught | an episode that the latest run finished is played from the file of an earlier run that broke it off | 
+caught | oracle, oracle-list and hindsight play from file too | 
+caught | the runs of oracle, oracle-list and hindsight leave no file of the days | 
+caught | the clean process that plays a reference arm's actions again writes its days once more | 
+caught | a reference arm's earlier file stops its retry if it is absent or changed | 
+caught | no sha256 is compared | 
+caught | a file whose sha256 stands nowhere is played | 
+caught | a file that is gone counts as lost though the note does not say so | 
+caught | a gap in the days is passed over | 
+caught | a note of anybody counts | 
+caught | a note on any arm counts | 
+caught | a note counts whatever episodes it plays | 
+caught | a note serves every later run | 
+caught | a note counts whichever earlier run it cites | 
+caught | a note counts whether the cited run failed or ended ok | 
+caught | a cited run whose end has no exit code is taken for one that has not failed | 
+caught | a note counts though the cited run ended after it | 
+caught | a note counts whatever training seed it is about | 
+caught | a note serves the arm's next run, whatever its training seed | 
+caught | a run that was refused uses up the note | 
+caught | an earlier file counts whatever training seed it is of | 
+caught | an earlier file counts whatever arm it is of | 
+caught | a training run counts as an attempt at the pairs of its curve | 
+caught | a dev run counts as an attempt | 
+caught | all lines of a note are read and not the first alone | 
+caught | a note counts that was filed after the run began | 
+caught | --anew is taken and changes nothing | 
+caught | a line of the ledger that cannot be read is passed over | 
+caught | a broken episode is played from day 0 if no note counts | 
+caught | a run that is still under way is no attempt | 
+caught | a run after one that ended ok is refused too | 
+caught | outside the test worlds too the runs of every campaign count | 
+caught | outside the test worlds the runs of every version of the arm count | 
+caught | on the test worlds only the runs of the same campaign count | 
+caught | a second failure needs no decision | 
+caught | a budget stop counts as a failure under 10.4 | 
+caught | a decision or an answer may come after the note | 
+caught | anybody may answer Hari's question | 
+caught | an answer that the lead files on Hari's signed event is not his | 
+caught | a note may say of any episode that a programming error broke it | 
+caught | what a programming error broke may be played again | 
+caught | the episodes of a run that is set aside are played anew | 
+caught | a changed file stops the run that plays an episode again | 
+caught | a changed file of a run that is set aside is played | 
+caught | an episode is played from file though its record is gone | 
+caught | only the run that the decision started plays the episode to its last day | 
+caught | a model is asked anew for an episode whose answers are gone | 
+caught | the last day on file is asked anew, though it has a reply | 
+caught | they are new from the first day that is not on file, after transport fallbacks too | 
+caught | they are new from the first transport fallback of the episode | 
+caught | a call that has not ended hides the transport fallback before it | 
+caught | a timeout is taken for a transport fallback | 
+caught | a second try that timed out is taken for a timeout | 
+caught | a call is on file when its first try has ended | 
+caught | day 0 is taken for no day at all | 
+caught | the reply of another model stands | 
+caught | the transport fallback before a mismatch is asked anew | 
+caught | whether it was a mismatch is read from the note that serves the run | 
+caught | the first run's budget stop stops the second run | 
+caught | transport fallbacks from file do not count towards the outage | 
+caught | the prompt is not compared with the logged one | 
+caught | otherwise is a number for an arm that calls a model | 
+caught | the lines from file get the retry's ID | 
+caught | the lines from file keep their charge | 
+caught | api_calls has the new calls only | 
+caught | cost_usd has what the first run booked too | 
+caught | a run that asks nothing does not say that its model was a live one | 
+caught | a set of counts may lack a name | 
+caught | a count may be below zero | 
+caught | a shortened argument is taken | 
+caught | only an arm that calls a model or was trained has to start from the main checkout | 
+caught | the instructions are not compared as they are stored | 
+caught | the stack size is not compared | 
+caught | the kinds of the names are not compared | 
+caught | only the outermost code object is compared in this way | 
+caught | experiments/ is no package of its own | 

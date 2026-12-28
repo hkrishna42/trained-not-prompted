@@ -1,0 +1,243 @@
+{
+ "metrics": {
+  "store_days": 61440,
+  "train_episodes": 1032,
+  "train_worlds": 4,
+  "curve_episodes": 100
+ },
+ "arm": "ppo",
+ "train_seed": 1,
+ "config": {
+  "arm": "ppo",
+  "store_days": 61440,
+  "train_worlds": [
+   "results/R-20261228-164111-a84b14/blobs/small-0.json",
+   "results/R-20261228-164111-a84b14/blobs/small-1.json",
+   "results/R-20261228-164111-a84b14/blobs/small-2.json",
+   "results/R-20261228-164111-a84b14/blobs/small-3.json"
+  ],
+  "curve_worlds": [
+   "results/R-20261228-164111-a84b14/blobs/small-8.json"
+  ],
+  "curve_seeds": [
+   1000,
+   1001,
+   1002,
+   1003,
+   1004
+  ],
+  "side_by_side": 3,
+  "arms_file": "results/R-20261228-164111-a84b14/blobs/arms.json",
+  "timing": true
+ },
+ "files": {
+  "results/R-20261228-164111-a84b14/blobs/small.json": "93e898067730ad0e1ccee74c693cff3fa54c13cc0f99dfe9d2aaf39a78336059",
+  "results/R-20261228-164111-a84b14/blobs/arms.json": "acd9c213f629bbdbc59b6ca0d957133f77ac6d554ddfea0d4909390da0de9a57",
+  "results/R-20261228-164111-a84b14/blobs/small-0.json": "519fe3b5f70242e00d1f7d800993a36bfb5f60f64ecf132c59d08fe5721c9e16",
+  "results/R-20261228-164111-a84b14/blobs/small-1.json": "edc5128847f193847fa1b5560c1f6ea62abf05001036e19d4be5df7ab1a473d0",
+  "results/R-20261228-164111-a84b14/blobs/small-2.json": "3ed1383b45d7ce9660a181e77b4e26779d0bd62863dbeecc33d1e2e3cfb23bce",
+  "results/R-20261228-164111-a84b14/blobs/small-3.json": "33d5dcaccd3bbf15924338e0c2211a2ebb398d4c48e5ba33bc0d7cd6adfc0ec1",
+  "results/R-20261228-164111-a84b14/blobs/small-8.json": "d2f045c3f2e4942ac39d704e990ba76650b219887102af4a61423be38f538c84",
+  "experiments/ppo/run.py": "7677523f03e52ccb7c269a81121e5ec7cae2ac4d11d20dd198af01d686583842",
+  "experiments/ppo/train.py": "68e7eb687d65f75d12f4af18af201048242ff5fe855f479e3821ae7e02a65518",
+  "experiments/evaluate.py": "4e5be568a8f5050698cea93118659ad52d0959ae776e2ac02ca268d82c29d6f8",
+  "experiments/arms/ppo.py": "72e181287fd8be9d0b7eb0b3aa2dd53644d80c2f76091b01c55707e08191e5d2",
+  "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+  "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+  "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+  "src/storegym/access.py": "bb3978e22404161530990e8c2da404248114c05b6df6a8f690102f87c07af899",
+  "src/storegym/__init__.py": "03a22f24b20bd82c75e32c9d3307dcbaed826a252ce438e9eb7f887498271d8a",
+  "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+  "src/storegym/text.py": "a14f8736ee279818e61599c1c9d28511030f804398b42d0f51f22fc7cdead72d"
+ },
+ "checkpoints": [
+  {
+   "checkpoint": 1,
+   "file": "blobs/checkpoints/01.pt",
+   "sha256": "72291b0875f27cf6e6ece9c9320ca848b3b398c5e8104fd64827cb1975667a74",
+   "rollout": 2,
+   "store_days": 4096,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 2,
+   "file": "blobs/checkpoints/02.pt",
+   "sha256": "e8b4db3a82fd5ee926139cd7b84edce0911e3942c1d759568293cb6d5dc85d9f",
+   "rollout": 3,
+   "store_days": 6144,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 3,
+   "file": "blobs/checkpoints/03.pt",
+   "sha256": "4501e281e613a015892336c2dbda7412b0d891262eec4f53e95ac7896882d7ce",
+   "rollout": 5,
+   "store_days": 10240,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 4,
+   "file": "blobs/checkpoints/04.pt",
+   "sha256": "11dd092702712de82a66a8718d4c5c8d82ca88a46ec28272f69ffdbcc455fd35",
+   "rollout": 6,
+   "store_days": 12288,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 5,
+   "file": "blobs/checkpoints/05.pt",
+   "sha256": "f71548c1d12ed37251f497e3404037b679931b9f369cdf9e9b64e682f8478d25",
+   "rollout": 8,
+   "store_days": 16384,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 6,
+   "file": "blobs/checkpoints/06.pt",
+   "sha256": "ca5abdea4fcde7ddbadbf0a0b684f87c760dd14d7429045449116e8ca6b0cbad",
+   "rollout": 9,
+   "store_days": 18432,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 7,
+   "file": "blobs/checkpoints/07.pt",
+   "sha256": "3671c638c51fe3a006d4ac8f24733fe955070c203371482329acacd2eb0c0588",
+   "rollout": 11,
+   "store_days": 22528,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 8,
+   "file": "blobs/checkpoints/08.pt",
+   "sha256": "aaa270f9d76cc502475a21ebb3116a1641e20047e2ef70c5d7b635b8cae7dac6",
+   "rollout": 12,
+   "store_days": 24576,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 9,
+   "file": "blobs/checkpoints/09.pt",
+   "sha256": "c6985016a34635742300fdda4fbe35f187289bcab7b1ca5a741ee12a465fb182",
+   "rollout": 14,
+   "store_days": 28672,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 10,
+   "file": "blobs/checkpoints/10.pt",
+   "sha256": "acf20fa3f9b1b7fb896fcb5470def83a02fb3385affda552c49fbd2d507ff95b",
+   "rollout": 15,
+   "store_days": 30720,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 11,
+   "file": "blobs/checkpoints/11.pt",
+   "sha256": "40c43b13724f808ce9ee34a1ac7243a2d8eb11826a2492cc1b99f4602f8a2f21",
+   "rollout": 17,
+   "store_days": 34816,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 12,
+   "file": "blobs/checkpoints/12.pt",
+   "sha256": "d7bb7c969bfa2daf6e547c5101d5874dd97d5c1ff3d2d5bc3a887dc763acab31",
+   "rollout": 18,
+   "store_days": 36864,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 13,
+   "file": "blobs/checkpoints/13.pt",
+   "sha256": "64c921529a8e0044cca7bbc89d62ad3588d078a1f7c5f4a5f390431c7814adb3",
+   "rollout": 20,
+   "store_days": 40960,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 14,
+   "file": "blobs/checkpoints/14.pt",
+   "sha256": "6f460cf4481f3c5ccf5795f8374ee9129e6cf7cd268f36f43536f2a1e8e8a84e",
+   "rollout": 21,
+   "store_days": 43008,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 15,
+   "file": "blobs/checkpoints/15.pt",
+   "sha256": "5a1a4bf360b80219821a335b524f086aec35382035a627a891365c62fa9d3d68",
+   "rollout": 23,
+   "store_days": 47104,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 16,
+   "file": "blobs/checkpoints/16.pt",
+   "sha256": "38a16a8ef35cc9ecc967a8d35390019a74ee3fe47595973175759633b817d9de",
+   "rollout": 24,
+   "store_days": 49152,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 17,
+   "file": "blobs/checkpoints/17.pt",
+   "sha256": "fcef74728fb224f9169cd38691e6f11dea1703da78f52cba6356c923377dcf69",
+   "rollout": 26,
+   "store_days": 53248,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 18,
+   "file": "blobs/checkpoints/18.pt",
+   "sha256": "bb72d4adb35fd4d902f86d5cfca391f4e5580faedb9e646f0e187a3d3942561b",
+   "rollout": 27,
+   "store_days": 55296,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 19,
+   "file": "blobs/checkpoints/19.pt",
+   "sha256": "b49f9000f5f7cf3d21092da2796a63fbe84082b8880356665daa726817043475",
+   "rollout": 29,
+   "store_days": 59392,
+   "never_varied": []
+  },
+  {
+   "checkpoint": 20,
+   "file": "blobs/checkpoints/20.pt",
+   "sha256": "a25ef02cc1255ea99ee4da88960b50b3c0b89edd074431e47cab389f4d95255a",
+   "rollout": 30,
+   "store_days": 61440,
+   "never_varied": []
+  }
+ ],
+ "train_worlds": {
+  "small-0": {
+   "episodes": 251,
+   "store_days": 15000
+  },
+  "small-1": {
+   "episodes": 250,
+   "store_days": 14820
+  },
+  "small-2": {
+   "episodes": 232,
+   "store_days": 13740
+  },
+  "small-3": {
+   "episodes": 299,
+   "store_days": 17880
+  }
+ },
+ "seconds": {
+  "training": 44.86839429102838,
+  "curve": 216.0942365420051
+ },
+ "versions": {
+  "python": "3.12.13",
+  "torch": "2.16.0",
+  "numpy": "2.5.5"
+ },
+ "note": "counts only; any score is computed from episodes.jsonl by analysis code (protocol 4.2)"
+}

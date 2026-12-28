@@ -1,0 +1,42 @@
+tree under test: git archive of 51169ca2b64eb08283d709f4e95e5c4985cecb25; main is at 51169ca2b64eb08283d709f4e95e5c4985cecb25; code and tests that differ between the two: 0
+files of the tree that differ from the commit (docs aside): 0
+page: 5bee8cc2397bd06792af867a4b2f9fd82304cee2ead811c6c78796ff52ef0c8d
+before: b54a01e56b8b59e3b1ac6a09929ebbf447524980fc5024cf90159a27ddceddb2 protocol, 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811 env_spec
+tool: 0b11db12fd5aa6308805dfce7d5ee5d7b5e55216a7b15e9e46b55adca38dc9d0 docs/ops/merge_day/am_apply.py
+case 1 | 110 blocks, each old text found once | items U1 U2 U3 U4 U5 U6 U7 U8 U9 U10 U11 U13 U15 U16 U17 U18 U19 U20 U22 U23 U24 U25 U12 | protocol ead0eca48eda34d60e0cad0dae47fdaaaa12f814ff37729d33192b761952acc8 | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182
+case 2 | 105 blocks, each old text found once | items U1 U2 U3 U4 U5 U7 U8 U9 U10 U11 U13 U15 U16 U17 U18 U19 U20 U22 U23 U24 U25 U12 | protocol 96b3da2c95e68de470bf88861e08e21c53c39c6f0809522089b602bca385c989 | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182
+case 3 | 21 blocks, each old text found once | items U2 U3 U6 U7 U8 U9 U11 U12 | protocol 04b0ce71350e245383eea2897ca452345885624d10788db638c254d085092e09 | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811
+case 4 | 16 blocks, each old text found once | items U2 U3 U7 U8 U9 U11 U12 | protocol 7ba35ab32e563cacbc62f8f57271b4415e17edb3084f7f28765108d7e30603c0 | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811
+case 5 | 94 blocks, each old text found once | items U1 U4 U5 U8 U9 U10 U13 U15 U16 U17 U18 U19 U20 U22 U23 U24 U25 U14 | protocol 7d1de966cb5cdf3857eeefe21b8e27e559d2acae20de3844f61929c75329431f | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182
+case 6 | 94 blocks, each old text found once | items U1 U4 U5 U8 U9 U10 U13 U15 U16 U17 U18 U19 U20 U22 U23 U24 U25 U14 | protocol 47c60d779de7649d1685abd9d595118559aa2d1df2d1c188eb02fd4b583ab2a5 | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182
+case 7 | 99 blocks, each old text found once | items U1 U4 U5 U6 U8 U9 U10 U13 U15 U16 U17 U18 U19 U20 U22 U23 U24 U25 U14 | protocol ad9a5742a2f4cbdf918cbdc237a808b8fba28b7ca0124f3f53ef3ba7bce25b6b | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182
+case 1b | 110 blocks, each old text found once | items U1 U2 U3 U4 U5 U6 U7 U8 U9 U10 U11 U13 U15 U16 U17 U18 U19 U21 U22 U23 U24 U25 U12 | protocol c83384dde813a8f73e79a572cf681f67dde24f3294e0d8bc412c26e4ea2c393b | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182
+case 2b | 105 blocks, each old text found once | items U1 U2 U3 U4 U5 U7 U8 U9 U10 U11 U13 U15 U16 U17 U18 U19 U21 U22 U23 U24 U25 U12 | protocol b9a22956b2ea426df731938c267c6c3705e7e99e2932b20b43089ef955143162 | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182
+case 5b | 94 blocks, each old text found once | items U1 U4 U5 U8 U9 U10 U13 U15 U16 U17 U18 U19 U21 U22 U23 U24 U25 U14 | protocol a9a4e7c84953af5d0649c148d7b6b820902f3ec360a0a868c1b6ebc0e326c36a | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182
+case 6b | 94 blocks, each old text found once | items U1 U4 U5 U8 U9 U10 U13 U15 U16 U17 U18 U19 U21 U22 U23 U24 U25 U14 | protocol d628d8f38f37911ff24bb2859794bdb26db1164fe04c9b3745dc331f0156005d | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182
+case 7b | 99 blocks, each old text found once | items U1 U4 U5 U6 U8 U9 U10 U13 U15 U16 U17 U18 U19 U21 U22 U23 U24 U25 U14 | protocol d46439d66707fa67dfad33ada71c4669c3af74820bc40836bcb09b0e02e70ab4 | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182
+v1.10.0 | protocol b54a01e56b8b59e3b1ac6a09929ebbf447524980fc5024cf90159a27ddceddb2 | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811 | exit 0 | passed 10 of 10 | 10 passed in 76.38s (0:01:16)
+case-1 | protocol ead0eca48eda34d60e0cad0dae47fdaaaa12f814ff37729d33192b761952acc8 | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182 | exit 0 | passed 10 of 10 | 10 passed in 83.14s (0:01:23)
+case-2 | protocol 96b3da2c95e68de470bf88861e08e21c53c39c6f0809522089b602bca385c989 | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182 | exit 0 | passed 10 of 10 | 10 passed in 80.40s (0:01:20)
+case-3 | protocol 04b0ce71350e245383eea2897ca452345885624d10788db638c254d085092e09 | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811 | exit 0 | passed 10 of 10 | 10 passed in 70.32s (0:01:10)
+case-4 | protocol 7ba35ab32e563cacbc62f8f57271b4415e17edb3084f7f28765108d7e30603c0 | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811 | exit 0 | passed 10 of 10 | 10 passed in 60.60s (0:01:00)
+case-5 | protocol 7d1de966cb5cdf3857eeefe21b8e27e559d2acae20de3844f61929c75329431f | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182 | exit 0 | passed 10 of 10 | 10 passed in 61.56s (0:01:01)
+case-6 | protocol 47c60d779de7649d1685abd9d595118559aa2d1df2d1c188eb02fd4b583ab2a5 | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182 | exit 0 | passed 10 of 10 | 10 passed in 61.45s (0:01:01)
+case-7 | protocol ad9a5742a2f4cbdf918cbdc237a808b8fba28b7ca0124f3f53ef3ba7bce25b6b | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182 | exit 0 | passed 10 of 10 | 10 passed in 58.54s
+case-1b | protocol c83384dde813a8f73e79a572cf681f67dde24f3294e0d8bc412c26e4ea2c393b | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182 | exit 0 | passed 10 of 10 | 10 passed in 54.96s
+case-2b | protocol b9a22956b2ea426df731938c267c6c3705e7e99e2932b20b43089ef955143162 | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182 | exit 0 | passed 10 of 10 | 10 passed in 54.80s
+case-5b | protocol a9a4e7c84953af5d0649c148d7b6b820902f3ec360a0a868c1b6ebc0e326c36a | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182 | exit 0 | passed 10 of 10 | 10 passed in 58.45s
+case-6b | protocol d628d8f38f37911ff24bb2859794bdb26db1164fe04c9b3745dc331f0156005d | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182 | exit 0 | passed 10 of 10 | 10 passed in 59.77s
+case-7b | protocol d46439d66707fa67dfad33ada71c4669c3af74820bc40836bcb09b0e02e70ab4 | env_spec 96101f8a89855e733f10d661880a4dbadbdb21d31c1fcfa5ee29ead1a73af182 | exit 0 | passed 10 of 10 | 10 passed in 75.04s (0:01:15)
+control-both-emptied-analysis | protocol e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | env_spec e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | exit 1 | passed 0 of 7 | 6 failed, 1 skipped in 2.80s
+control-both-emptied-experiments | protocol e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | env_spec e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | exit 4 | passed 0 of 3 | 2 errors in 1.66s
+SKIPPED [1] analysis/tests/test_confirm.py:1032: docs/RESEARCH_PROTOCOL.md does not hold the words of D-0306 yet
+FAILED analysis/tests/test_describe.py::test_the_short_phrases_are_the_texts
+FAILED analysis/tests/test_inputs.py::test_the_arms_of_s8_and_s9_are_the_texts
+FAILED analysis/tests/test_inputs.py::test_the_fixed_sentences_are_the_texts
+FAILED analysis/tests/test_inputs.py::test_the_labels_have_the_values_of_env_spec
+FAILED analysis/tests/test_pilot.py::test_the_fixed_words_are_the_protocols
+FAILED analysis/tests/test_products.py::test_every_fixed_sentence_is_in_the_protocol
+ERROR experiments/tests/test_evaluate.py - ValueError: substring not found
+ERROR experiments/tests/test_by_sku_values.py - ValueError: substring not found
+all as expected: yes

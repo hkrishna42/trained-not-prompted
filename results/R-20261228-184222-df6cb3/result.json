@@ -1,0 +1,654 @@
+{
+ "metrics": {
+  "E": 430000,
+  "doubled": true,
+  "E_from_now_on": 860000,
+  "sigma2_train": 1.3842174472145587e-05,
+  "training_noise_term": 2.7684348944291174e-05,
+  "pairs": 5,
+  "pairs_without_ns": 0,
+  "untrained_share": 0.0,
+  "clipped_share": 0.5577777777777778,
+  "dev_score_seed_0": 0.82828508066523,
+  "delta_flat_seed_0": 0.04549926089523548,
+  "reading_seed_0": "rising",
+  "dev_score_seed_1": 0.8219337752276591,
+  "delta_flat_seed_1": 0.017947186697844564,
+  "reading_seed_1": "flat",
+  "dev_score_seed_2": 0.8217520163176077,
+  "delta_flat_seed_2": 0.04394955981732385,
+  "reading_seed_2": "rising"
+ },
+ "attempt_0": null,
+ "unstable_seeds": [],
+ "seeds": {
+  "0": {
+   "run_id": "R-20261228-175058-5490e0",
+   "host": "MacBookPro",
+   "seconds": 518.2,
+   "dev_score": 0.82828508066523,
+   "delta_flat": 0.04549926089523548,
+   "reading": "rising",
+   "curve": [
+    {
+     "checkpoint": 1,
+     "store_days": 22528,
+     "ns": 0.182657567162901,
+     "untrained": 0.0,
+     "clipped": 0.7,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 2,
+     "store_days": 43008,
+     "ns": 0.4696489850438512,
+     "untrained": 0.0,
+     "clipped": 0.6933333333333334,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 3,
+     "store_days": 65536,
+     "ns": 0.49861236974401546,
+     "untrained": 0.0,
+     "clipped": 0.65,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 4,
+     "store_days": 86016,
+     "ns": 0.48872776158845294,
+     "untrained": 0.0,
+     "clipped": 0.5266666666666666,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 5,
+     "store_days": 108544,
+     "ns": 0.6012449125964491,
+     "untrained": 0.0,
+     "clipped": 0.5433333333333333,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 6,
+     "store_days": 129024,
+     "ns": 0.5782439413585458,
+     "untrained": 0.0,
+     "clipped": 0.4666666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 7,
+     "store_days": 151552,
+     "ns": 0.738046263448026,
+     "untrained": 0.0,
+     "clipped": 0.5366666666666666,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 8,
+     "store_days": 172032,
+     "ns": 0.7279964911493483,
+     "untrained": 0.0,
+     "clipped": 0.52,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 9,
+     "store_days": 194560,
+     "ns": 0.7492275863756352,
+     "untrained": 0.0,
+     "clipped": 0.5433333333333333,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 10,
+     "store_days": 215040,
+     "ns": 0.7375394074111603,
+     "untrained": 0.0,
+     "clipped": 0.5733333333333334,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 11,
+     "store_days": 235520,
+     "ns": 0.7347262077244193,
+     "untrained": 0.0,
+     "clipped": 0.5066666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 12,
+     "store_days": 258048,
+     "ns": 0.7514876093960117,
+     "untrained": 0.0,
+     "clipped": 0.53,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 13,
+     "store_days": 278528,
+     "ns": 0.7673886712400619,
+     "untrained": 0.0,
+     "clipped": 0.5533333333333333,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 14,
+     "store_days": 301056,
+     "ns": 0.8013755273518489,
+     "untrained": 0.0,
+     "clipped": 0.54,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 15,
+     "store_days": 321536,
+     "ns": 0.7783836425620976,
+     "untrained": 0.0,
+     "clipped": 0.49,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 16,
+     "store_days": 344064,
+     "ns": 0.7768825771836229,
+     "untrained": 0.0,
+     "clipped": 0.5966666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 17,
+     "store_days": 364544,
+     "ns": 0.8172091560291733,
+     "untrained": 0.0,
+     "clipped": 0.5266666666666666,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 18,
+     "store_days": 387072,
+     "ns": 0.7917644854761381,
+     "untrained": 0.0,
+     "clipped": 0.5566666666666666,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 19,
+     "store_days": 407552,
+     "ns": 0.8467166633964534,
+     "untrained": 0.0,
+     "clipped": 0.5766666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 20,
+     "store_days": 428032,
+     "ns": 0.82828508066523,
+     "untrained": 0.0,
+     "clipped": 0.5266666666666666,
+     "never_varied": 0
+    }
+   ]
+  },
+  "1": {
+   "run_id": "R-20261228-175100-0869bc",
+   "host": "MacBookPro",
+   "seconds": 517.8,
+   "dev_score": 0.8219337752276591,
+   "delta_flat": 0.017947186697844564,
+   "reading": "flat",
+   "curve": [
+    {
+     "checkpoint": 1,
+     "store_days": 22528,
+     "ns": 0.26700043977770593,
+     "untrained": 0.0,
+     "clipped": 0.64,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 2,
+     "store_days": 43008,
+     "ns": 0.5122006350789664,
+     "untrained": 0.0,
+     "clipped": 0.6833333333333333,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 3,
+     "store_days": 65536,
+     "ns": 0.6015199367805483,
+     "untrained": 0.0,
+     "clipped": 0.6566666666666666,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 4,
+     "store_days": 86016,
+     "ns": 0.6449188720700072,
+     "untrained": 0.0,
+     "clipped": 0.6266666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 5,
+     "store_days": 108544,
+     "ns": 0.6937831655435396,
+     "untrained": 0.0,
+     "clipped": 0.5566666666666666,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 6,
+     "store_days": 129024,
+     "ns": 0.7351598514171713,
+     "untrained": 0.0,
+     "clipped": 0.6166666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 7,
+     "store_days": 151552,
+     "ns": 0.7183197382296692,
+     "untrained": 0.0,
+     "clipped": 0.53,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 8,
+     "store_days": 172032,
+     "ns": 0.7641635048250792,
+     "untrained": 0.0,
+     "clipped": 0.5133333333333333,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 9,
+     "store_days": 194560,
+     "ns": 0.7247167180041206,
+     "untrained": 0.0,
+     "clipped": 0.49333333333333335,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 10,
+     "store_days": 215040,
+     "ns": 0.7606372343443351,
+     "untrained": 0.0,
+     "clipped": 0.45,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 11,
+     "store_days": 235520,
+     "ns": 0.7861199269448575,
+     "untrained": 0.0,
+     "clipped": 0.49333333333333335,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 12,
+     "store_days": 258048,
+     "ns": 0.8112574347189521,
+     "untrained": 0.0,
+     "clipped": 0.45666666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 13,
+     "store_days": 278528,
+     "ns": 0.7575355365963707,
+     "untrained": 0.0,
+     "clipped": 0.5033333333333333,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 14,
+     "store_days": 301056,
+     "ns": 0.7884846218911623,
+     "untrained": 0.0,
+     "clipped": 0.5133333333333333,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 15,
+     "store_days": 321536,
+     "ns": 0.795849820356769,
+     "untrained": 0.0,
+     "clipped": 0.4866666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 16,
+     "store_days": 344064,
+     "ns": 0.8173218335167274,
+     "untrained": 0.0,
+     "clipped": 0.4266666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 17,
+     "store_days": 364544,
+     "ns": 0.8003700648103049,
+     "untrained": 0.0,
+     "clipped": 0.4033333333333333,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 18,
+     "store_days": 387072,
+     "ns": 0.7727216829238436,
+     "untrained": 0.0,
+     "clipped": 0.3466666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 19,
+     "store_days": 407552,
+     "ns": 0.816635917518799,
+     "untrained": 0.0,
+     "clipped": 0.5133333333333333,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 20,
+     "store_days": 428032,
+     "ns": 0.8219337752276591,
+     "untrained": 0.0,
+     "clipped": 0.45666666666666667,
+     "never_varied": 0
+    }
+   ]
+  },
+  "2": {
+   "run_id": "R-20261228-175102-dc5872",
+   "host": "MacBookPro",
+   "seconds": 518.8,
+   "dev_score": 0.8217520163176077,
+   "delta_flat": 0.04394955981732385,
+   "reading": "rising",
+   "curve": [
+    {
+     "checkpoint": 1,
+     "store_days": 22528,
+     "ns": 0.45209451898304265,
+     "untrained": 0.0,
+     "clipped": 0.74,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 2,
+     "store_days": 43008,
+     "ns": 0.6591880863563351,
+     "untrained": 0.0,
+     "clipped": 0.6966666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 3,
+     "store_days": 65536,
+     "ns": 0.7128038506761489,
+     "untrained": 0.0,
+     "clipped": 0.71,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 4,
+     "store_days": 86016,
+     "ns": 0.6714795907735895,
+     "untrained": 0.0,
+     "clipped": 0.65,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 5,
+     "store_days": 108544,
+     "ns": 0.6562089660618083,
+     "untrained": 0.0,
+     "clipped": 0.42,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 6,
+     "store_days": 129024,
+     "ns": 0.6665777399917888,
+     "untrained": 0.0,
+     "clipped": 0.43,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 7,
+     "store_days": 151552,
+     "ns": 0.676441868826243,
+     "untrained": 0.0,
+     "clipped": 0.36666666666666664,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 8,
+     "store_days": 172032,
+     "ns": 0.722472404002042,
+     "untrained": 0.0,
+     "clipped": 0.52,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 9,
+     "store_days": 194560,
+     "ns": 0.7433049475311874,
+     "untrained": 0.0,
+     "clipped": 0.48333333333333334,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 10,
+     "store_days": 215040,
+     "ns": 0.7599429511998251,
+     "untrained": 0.0,
+     "clipped": 0.5033333333333333,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 11,
+     "store_days": 235520,
+     "ns": 0.8003402971411507,
+     "untrained": 0.0,
+     "clipped": 0.5866666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 12,
+     "store_days": 258048,
+     "ns": 0.742752483961431,
+     "untrained": 0.0,
+     "clipped": 0.5166666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 13,
+     "store_days": 278528,
+     "ns": 0.7618909051269711,
+     "untrained": 0.0,
+     "clipped": 0.5766666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 14,
+     "store_days": 301056,
+     "ns": 0.7697735763203545,
+     "untrained": 0.0,
+     "clipped": 0.6366666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 15,
+     "store_days": 321536,
+     "ns": 0.75319950610681,
+     "untrained": 0.0,
+     "clipped": 0.5533333333333333,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 16,
+     "store_days": 344064,
+     "ns": 0.7952813648414286,
+     "untrained": 0.0,
+     "clipped": 0.5166666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 17,
+     "store_days": 364544,
+     "ns": 0.8005640918908202,
+     "untrained": 0.0,
+     "clipped": 0.5866666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 18,
+     "store_days": 387072,
+     "ns": 0.811876483323986,
+     "untrained": 0.0,
+     "clipped": 0.5833333333333334,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 19,
+     "store_days": 407552,
+     "ns": 0.818230611369494,
+     "untrained": 0.0,
+     "clipped": 0.5966666666666667,
+     "never_varied": 0
+    },
+    {
+     "checkpoint": 20,
+     "store_days": 428032,
+     "ns": 0.8217520163176077,
+     "untrained": 0.0,
+     "clipped": 0.69,
+     "never_varied": 0
+    }
+   ]
+  }
+ },
+ "pairs_without_ns": [],
+ "world_families": [
+  "small"
+ ],
+ "input_shares": {
+  "pooled": {
+   "days": 900,
+   "untrained": 0.0,
+   "clipped": 0.5577777777777778,
+   "clipped_by_field": {
+    "weekday": 0.0,
+    "day_of_year": 0.0,
+    "season": 0.0,
+    "cal_events": 0.0,
+    "cal_snap": 0.0,
+    "category": 0.0,
+    "list_price": 0.0,
+    "unit_cost/list_price": 0.0,
+    "case_pack/capacity": 0.0,
+    "shelf_life": 0.0,
+    "price_range": 0.0,
+    "capacity": 0.0,
+    "on_hand/capacity": 0.0019380692167577413,
+    "sales_hist/capacity": 0.0,
+    "price_hist": 0.0,
+    "soldout_hist": 0.0,
+    "spoiled_hist/capacity": 0.0001349206349206349
+   }
+  },
+  "0": {
+   "days": 300,
+   "untrained": 0.0,
+   "clipped": 0.5266666666666666,
+   "clipped_by_field": {
+    "weekday": 0.0,
+    "day_of_year": 0.0,
+    "season": 0.0,
+    "cal_events": 0.0,
+    "cal_snap": 0.0,
+    "category": 0.0,
+    "list_price": 0.0,
+    "unit_cost/list_price": 0.0,
+    "case_pack/capacity": 0.0,
+    "shelf_life": 0.0,
+    "price_range": 0.0,
+    "capacity": 0.0,
+    "on_hand/capacity": 0.0017704918032786885,
+    "sales_hist/capacity": 0.0,
+    "price_hist": 0.0,
+    "soldout_hist": 0.0,
+    "spoiled_hist/capacity": 0.00011904761904761905
+   }
+  },
+  "1": {
+   "days": 300,
+   "untrained": 0.0,
+   "clipped": 0.45666666666666667,
+   "clipped_by_field": {
+    "weekday": 0.0,
+    "day_of_year": 0.0,
+    "season": 0.0,
+    "cal_events": 0.0,
+    "cal_snap": 0.0,
+    "category": 0.0,
+    "list_price": 0.0,
+    "unit_cost/list_price": 0.0,
+    "case_pack/capacity": 0.0,
+    "shelf_life": 0.0,
+    "price_range": 0.0,
+    "capacity": 0.0,
+    "on_hand/capacity": 0.0015737704918032786,
+    "sales_hist/capacity": 0.0,
+    "price_hist": 0.0,
+    "soldout_hist": 0.0,
+    "spoiled_hist/capacity": 9.523809523809524e-05
+   }
+  },
+  "2": {
+   "days": 300,
+   "untrained": 0.0,
+   "clipped": 0.69,
+   "clipped_by_field": {
+    "weekday": 0.0,
+    "day_of_year": 0.0,
+    "season": 0.0,
+    "cal_events": 0.0,
+    "cal_snap": 0.0,
+    "category": 0.0,
+    "list_price": 0.0,
+    "unit_cost/list_price": 0.0,
+    "case_pack/capacity": 0.0,
+    "shelf_life": 0.0,
+    "price_range": 0.0,
+    "capacity": 0.0,
+    "on_hand/capacity": 0.002469945355191257,
+    "sales_hist/capacity": 0.0,
+    "price_hist": 0.0,
+    "soldout_hist": 0.0,
+    "spoiled_hist/capacity": 0.00019047619047619048
+   }
+  }
+ },
+ "never_varied": {
+  "in_every_seed": [],
+  "in_some_seeds": []
+ },
+ "index": {
+  "file": "/Users/hari/code/retail-sim/results/R-20261228-164111-a84b14/blobs/small-index.json",
+  "sha256": "911b1a2e849499fd1e13096dad869ed1bfe94eb088a3ef692558634216c84c61"
+ },
+ "inputs": [
+  "R-20261228-174348-af6ded",
+  "R-20261228-175058-5490e0",
+  "R-20261228-175100-0869bc",
+  "R-20261228-175102-dc5872",
+  "R-20261228-180040-e10bba",
+  "R-20261228-180041-e59eb3"
+ ]
+}

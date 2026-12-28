@@ -1,0 +1,6 @@
+{
+ "store_days": 428032,
+ "train_episodes": 7136,
+ "train_worlds": 4,
+ "curve_episodes": 100
+}

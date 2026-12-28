@@ -1,0 +1,20 @@
+{
+ "E": 430000,
+ "doubled": true,
+ "E_from_now_on": 860000,
+ "sigma2_train": 1.3842174472145587e-05,
+ "training_noise_term": 2.7684348944291174e-05,
+ "pairs": 5,
+ "pairs_without_ns": 0,
+ "untrained_share": 0.0,
+ "clipped_share": 0.5577777777777778,
+ "dev_score_seed_0": 0.82828508066523,
+ "delta_flat_seed_0": 0.04549926089523548,
+ "reading_seed_0": "rising",
+ "dev_score_seed_1": 0.8219337752276591,
+ "delta_flat_seed_1": 0.017947186697844564,
+ "reading_seed_1": "flat",
+ "dev_score_seed_2": 0.8217520163176077,
+ "delta_flat_seed_2": 0.04394955981732385,
+ "reading_seed_2": "rising"
+}
