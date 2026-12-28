@@ -21,7 +21,8 @@ CHECK, PUSH = [sys.executable, "-I", OPS / "itemcheck.py"], ["bash", OPS / "push
 VALUES = '{"data_origin": "fitted-M5", "list_price": [1]}'
 # a group as worldcheck.py writes it, and one that gives its number of items only (D-0329)
 POOLED = {"items": 80, "mean": -1.6, "p10": -2.4, "p25": -2.0, "median": -1.5, "p75": -1.1, "p90": -0.8, "wrong_sign": 2}
-CLOSED = {"items": 4, "says": "fewer than five items: what is known of them is in blobs/result_with_small_groups.json only (D-0329)"}
+CLOSED = {"items": 4, "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"}
+DEPARTMENT = {"items": 5, "omega": 0.5, "iterations": 14, "omega_at_floor": False}  # as fit.py writes one
 LOG = "results/R-1/stdout.log"  # names an item: passes only if R-1 has been looked at
 
 
@@ -216,11 +217,16 @@ def test_a_marked_value_is_stopped_by_its_name(name):
 @pytest.mark.parametrize("entry", [
     {"dispersion_limits": {"holdout": {"item_stores": 3, "floored": 0}}},
     {"beta_tilde": {"by_class": {"short": POOLED, "medium": POOLED}}},
-    {"beta_tilde": {"by_class": {"short": CLOSED, "medium": {**CLOSED, "items": 80}}}}], ids=["fit.py", "worldcheck.py", "worldcheck.py, small class"])
+    {"beta_tilde": {"by_class": {"short": CLOSED, "medium": {**CLOSED, "items": 80}}}},
+    {"loading": {**POOLED, "items": 5}},
+    {"fits": {"primary": {"FOODS_1": DEPARTMENT, "FOODS_3": {**CLOSED, "items": 1}}}, "departments": [{"dept": "FOODS_3", **CLOSED}]},
+    {"lift_above_8": {"weak": {"items": 0, "skus_with_such_days": 0, "days": 0}}}],
+    ids=["fit.py", "worldcheck.py", "worldcheck.py, small class", "worldcheck.py, five items", "fit.py, small department", "fit.py, no item"])
 def test_the_open_records_of_the_fit_pass(entry):
     """D-0307 lets in numbers pooled over a department or more, and D-0314 commits these two files of T2.4. Each has a name of
     the list as a key: fit.py counts item-stores under it, and worldcheck.py gives quantiles by shelf-life class. As soon as
-    one class has fewer than five items, each stands there with its number of items and no value (D-0329, D-0335)."""
+    one class has fewer than five items, each stands there with its number of items and no value (D-0329, D-0335). Under any
+    other name a group of five passes with its numbers, a smaller one with its number of items, and one of no item with zeros."""
     assert itemcheck.why("results/R-1/result.json", record(entry)) is None
 
 
@@ -232,6 +238,28 @@ def test_the_open_records_of_the_fit_pass(entry):
     {"item_stores": [{"item": 0, "k": 1.5}]}], ids=["fewer than five", "an item beside a group", "a list in a group", "no count", "item-stores"])
 def test_what_lets_pooled_numbers_in_keeps_single_items_out(entry):
     assert itemcheck.why("results/R-1/result.json", record(entry))
+
+
+@pytest.mark.parametrize("entry", [
+    {"fits": {"primary": {"FOODS_1": DEPARTMENT, "FOODS_3": {**DEPARTMENT, "items": 1}}}},
+    {"candidates": [{"items": 47, "by_class": {"short": {"items": 4, "weak": 0}}}]},
+    {"dispersion_limits": {"holdout": {"items": 3, "item_stores": 9}}},
+    {"departments": [{"dept": "FOODS_3", **CLOSED, "price_variation": {"sd": [0.1]}}]},
+    {"level_correlation": {**CLOSED, "by_source": {"data": {"items": 3}}}},
+    {"loading": {**POOLED, "items": 4}},
+    {"items": 2, "omega": 0.5}],
+    ids=["fit.py", "inside a larger group", "item-stores", "further down", "a count further down", "quantiles", "the whole file"])
+def test_a_small_group_gives_its_number_of_items_only(entry):
+    """D-0329: a group of one to four items gives no number but that one, under any name and at any depth. So a copy of the
+    fit's whole record outside blobs/ is stopped, in a run that has been looked at too: that list is for simulated stores."""
+    path, blob = "results/R-1/result_with_small_groups.json", record(entry)
+    assert itemcheck.why(path, blob, ["R-1"])
+    assert itemcheck.why(path, blob.replace(b"fitted-M5", b"simulated")) is None
+
+
+def test_a_small_group_in_a_line_of_its_own_counts():
+    assert itemcheck.why("results/R-1/metrics.jsonl", b'{"data_origin": "fitted-M5"}\n{"items": 2, "omega": 0.5}\n')
+    assert itemcheck.why("results/R-1/metrics.jsonl", f'{{"data_origin": "fitted-M5"}}\n{json.dumps(CLOSED)}\n'.encode()) is None
 
 
 @pytest.mark.parametrize("item", ["FOODS_3_090", "HOBBIES_1_001", "HOUSEHOLD_2_516", "FOODS_3_090_CA_3_evaluation"])  # the last: M5's own id of a row
@@ -266,6 +294,15 @@ def test_a_file_that_cannot_be_read_is_stopped_by_its_type(suffix):
 def test_escaped_keys_count():
     assert itemcheck.why("docs/x.json", rb'{"reply": "{\"data_origin\": \"fitted-M5\", \"b_hat\": 1}"}')
     assert itemcheck.why("docs/x.json", rb'"public-real {\\\"unit_cost\\\": 1}"')
+
+
+@pytest.mark.parametrize("path", [LOG, "docs/x.md"])
+def test_a_printed_dict_counts(path):
+    """Python prints a dict's names in single quotes, and D-0307 names log lines and documents."""
+    text = str({"data_origin": "fitted-M5", "b_hat": [1.5]})
+    assert itemcheck.why(path, text.encode())
+    assert itemcheck.why(path, text.replace("fitted-M5", "simulated").encode()) is None
+    assert itemcheck.why(path, text.replace("b_hat", "median_b_hat").encode()) is None
 
 
 @pytest.mark.parametrize("path, text", [

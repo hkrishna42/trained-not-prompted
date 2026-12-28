@@ -4,7 +4,7 @@ Reads every path that each commit between origin/main and main adds or changes, 
 found too. Writes nothing.
 `--staged` as the first argument looks at the staged files instead: run it before each commit, since no commit can be undone here.
 docs/ops/looked_at_runs.txt lists the run IDs (and run folder names) that the lead has looked at and that played
-made-up stores only; their logs may go out. Arguments add to the list. A missing list excuses nothing.
+simulated stores only; their logs may go out. Arguments add to the list. A missing list excuses nothing.
 `--test` runs the self-check.
 It is a net with holes, not a proof: it does not judge prose (beyond the rules below), commit messages, harness/, code and its
 configuration, other branches, values without a real-data mark that name no item, or packed files outside results/, data/, configs/, worlds/.
@@ -18,7 +18,7 @@ from pathlib import Path
 
 PATH = re.compile(r"(^|/)(trajectories|blobs)/|/(by_sku|llm_calls)\.jsonl$|(^|/)(test_store_)?parameters\.json$|^(configs/)?worlds/[^/]+/")  # D-0333; configs/ in case one lands there
 NAMES = rb"(list_price|list_price_cents|log_base|item_stores|profit_by_sku|static_profit|beta_tilde|b_hat|draw_r|mu_bar|unit_cost)"
-KEYS = re.compile(rb'"' + NAMES + rb'\\*"')  # also \"b_hat\" inside a string
+KEYS = re.compile(rb"""["']""" + NAMES + rb"""\\*["']""")  # either quote (a printed dict), also \"b_hat\" inside a string
 WORD = re.compile(rb"\b" + NAMES + rb"\b")  # a .csv, header or rows
 BARE = re.compile(rb"\b" + NAMES + rb"'?\s*:")  # a .yaml key, which needs no quotes
 REAL = re.compile(rb"public-real|fitted-M5")  # the harness's mark for raw files, and fit.py's for what is made from them
@@ -61,6 +61,34 @@ def keys_in(path, blob):
     return KEYS.search(blob)
 
 
+def documents(blob):
+    """The JSON in a file: the whole of it, or else each line that is an object (.jsonl, a log)."""
+    try:
+        yield json.loads(blob)
+    except ValueError:
+        for line in blob.splitlines():
+            if line.startswith(b"{"):
+                try:
+                    yield json.loads(line)
+                except ValueError:
+                    pass
+
+
+def has_number(x):
+    if isinstance(x, (dict, list)):
+        return any(map(has_number, x.values() if isinstance(x, dict) else x))
+    return type(x) in (int, float)
+
+
+def small_group(x):
+    """D-0329: an object whose "items" is 1 to 4 holds no other number, whatever the names, at any depth."""
+    if isinstance(x, dict):
+        if x.get("items") in range(1, 5) and has_number([v for k, v in x.items() if k != "items"]):
+            return True
+        x = list(x.values())
+    return isinstance(x, list) and any(map(small_group, x))
+
+
 def why(path, blob, allowed=()):
     seen = any(f"/{r}/" in path for r in allowed)
     if PATH.search(path) and not seen:
@@ -72,9 +100,12 @@ def why(path, blob, allowed=()):
     values = (keys_in(path, blob) or path.endswith(".csv") and WORD.search(blob)
               or path.endswith((".yaml", ".yml")) and BARE.search(blob))
     # the ledger's notes name these fields in prose. shortcut: a number typed into a note is not seen here
-    if not path.startswith("harness/") and REAL.search(blob) and values:
-        return "values by item, marked as real data"
-    # the made-up sets count their items in M5's style (simulate.py), so a run the lead has looked at may hold such names
+    if not path.startswith("harness/") and REAL.search(blob):
+        if values:
+            return "values by item, marked as real data"
+        if any(map(small_group, documents(blob))):
+            return "numbers of a group of fewer than five items, marked as real data"
+    # the simulated sets count their items in M5's style (simulate.py), so a run the lead has looked at may hold such names
     if path.startswith(STORES) and ITEM.search(blob) and not seen:
         return "names an M5 item"
     return None
@@ -112,8 +143,10 @@ def test():
                (r + "parameters.json", b""), (r + "test_store_parameters.json", b""), ("configs/worlds/open/train/w.json", b""),
                (r + "world.json", b'{"data_origin": "public-real", "log_base": [[1]]}'), (r + "w.json", b'{"data_origin": "fitted-M5", "list_price": [1]}'), ("docs/x.md", b'public-real: "b_hat" by item'),
                (r + "stdout.log", b"fitted FOODS_3_090"), ("worlds/open/train/w.json", b""), ("worlds/sealed/w.json", b""),
-               ("configs/x.yaml", b"data_origin: fitted-M5\nb_hat: 1\n"), ("docs/x.yml", b"{o: public-real, 'unit_cost' : 2}")]
-    passed = [("worlds/index.json", b'{"data_origin": "fitted-M5", "sha256": "x"}'), ("worlds/.gitignore", b"*"),
+               ("configs/x.yaml", b"data_origin: fitted-M5\nb_hat: 1\n"), ("docs/x.yml", b"{o: public-real, 'unit_cost' : 2}"),
+               (r + "s.json", b'{"data_origin": "fitted-M5", "a": {"items": 4, "by": [{"x": 1.5}]}}'), ("docs/x.log", b"fitted-M5 {'b_hat': 1.5}")]
+    passed = [(r + "s.json", b'{"data_origin": "fitted-M5", "a": {"items": 4, "says": "few"}, "b": {"items": 5, "x": 1.5}}'),
+              ("worlds/index.json", b'{"data_origin": "fitted-M5", "sha256": "x"}'), ("worlds/.gitignore", b"*"),
               ("docs/x.yaml", b"b_hat: 1"), ("docs/y.yaml", b"data_origin: fitted-M5\nmean_unit_cost: 1\n"),
 (r + "result.json", b'{"data_origin": "public-real", "median_s": 1}'), (r + "world.json", b'{"log_base": [[1]]}'),
               ("configs/worlds/index.json", b'{"data_origin": "public-real", "sha256": "x"}'), ("configs/worlds/.gitignore", b"*"),
