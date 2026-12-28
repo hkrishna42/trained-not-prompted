@@ -42,7 +42,7 @@ def light(arms, pairs=PAIRS, **config):
                     missing[arm, *pair, k] = (fields.get("cause", "machine-lost"), None)
                 else:
                     records[arm, *pair, k] = {"arm": arm, "world_id": pair[0], "eval_seed": pair[1], "train_seed": k, "days_run": 180, "profit": 100.0,
-                                              "run_id": f"R-{arm}-{k}", **fields}
+                                              "run_id": f"R-{arm}-{k}", **dict.fromkeys(C.COUNTS, 0), **fields}
     return R.Checked(records=records, missing=missing, log=SimpleNamespace(config=config, decision=lambda name: {"seq": 1}))
 
 

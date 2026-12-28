@@ -996,16 +996,21 @@ def quantiles(values):
     return tuple(out)
 
 
+@lru_cache(maxsize=4)
+def draws(worlds, k):
+    """7.3's resamples, the same for every arm: the places of the pairs that each one drew, seeds within each world, and how often it drew each of the k
+    training seeds (training seeds by resamples). worlds: the world of each pair, a tuple."""
+    rng, at = np.random.default_rng(SEED), np.array(worlds)
+    drawn = [np.flatnonzero(at == w)[rng.integers(0, (at == w).sum(), size=(B, (at == w).sum()))] for w in sorted(set(worlds))]
+    picks = rng.integers(0, k, size=(B, k)) if k > 1 else np.zeros((B, 1), int)
+    return np.concatenate(drawn, 1), np.stack([(picks == i).sum(1) for i in range(k)]).astype(float)
+
+
 def bootstrap(data):
     """7.3's and 8.5's bootstrap of the break-even: seeds within each world, then the training seeds, the same at every level."""
-    s, rng = scored(data), np.random.default_rng(SEED)
-    worlds = np.array([w for w, _ in data.pairs])[s.ok]
-    drawn = [np.flatnonzero(worlds == w)[rng.integers(0, (worlds == w).sum(), size=(B, (worlds == w).sum()))] for w in sorted(set(worlds))]
-    counts = np.stack([(np.concatenate(drawn, 1) == i).sum(1) for i in range(len(worlds))], 1).astype(float)
     ns, other, _ = per_seed(data)
-    k = ns.shape[2]
-    picks = rng.integers(0, k, size=(B, k)) if k > 1 else np.zeros((B, 1), int)
-    seeds, there = np.stack([(picks == i).sum(1) for i in range(k)]).astype(float), ~np.isnan(ns)
+    drawn, seeds = draws(tuple(w for (w, _), used in zip(data.pairs, scored(data).ok, strict=True) if used), ns.shape[2])
+    counts, there = np.stack([(drawn == i).sum(1) for i in range(drawn.shape[1])], 1).astype(float), ~np.isnan(ns)
 
     def over_seeds(v):  # over the training seeds drawn, pairs by resamples; NaN where none of them has an episode
         return [(np.where(there[:, j], v[:, j], 0) @ seeds) / (there[:, j] @ seeds) for j in range(len(data.x))]
@@ -1525,6 +1530,13 @@ def not_available(c, arm):
     return no_bound(c) if arm == "hindsight" else ""
 
 
+def not_yet(c, *arms):
+    """What a row with a model's score says until its fallback days are counted again (D32), or "". The configuration's `recount_models` has that count."""
+    if not any(R.calls_model(arm) for arm in arms) or c.log.config.get("recount_models"):
+        return ""
+    return "days on which a fallback acted: not yet counted again (T4.9)"
+
+
 def reworded(what, config):
     """4.5: under the fallback, every text with the words that its decision fixes, `fallback_words` {phrase: phrase}. The share rerun's own name comes
     first (D18). A text that still names the reference planner or its gap is refused."""
@@ -1840,13 +1852,16 @@ def tables_of(res, c):
     """A run's tables, {name: rows}."""
     def hows(x):
         return [(h, o) for h, o in ((How("second seed"), x.second), *((h, x.reruns.get(h.name)) for h in RERUNS)) if o]
+
+    def noted(rows):
+        return [r | ({"not_yet": words} if (words := not_yet(c, r.get("first", ""), r.get("second", ""))) else {}) for r in rows]
     curves = [x for found in res.curves.values() for x in found.values()]
     both = [(n, s) for n, s in res.studies.items()] + [(f"H4 {x.data.b} {x.key}", x) for x in curves]
     return dict(
-        confirmatory=outcome_rows(res),
+        confirmatory=noted(outcome_rows(res)),
         detectable_h1=h1_table(c.log.config["p_llm"]) if "H1" in res.verdicts else [],
-        reruns=[study_row(family, name, s, o, how, judged=is_judged(words)) for family, words in res.verdicts.items() for name, s in res.studies.items()
-                if home(res, name) == family for how, o in hows(s)] + [curve_row(x, o, how) for x in curves for how, o in hows(x)],
+        reruns=noted(study_row(family, name, s, o, how, judged=is_judged(words)) for family, words in res.verdicts.items() for name, s in res.studies.items()
+                     if home(res, name) == family for how, o in hows(s)) + [curve_row(x, o, how) for x in curves for how, o in hows(x)],
         curves=[curve_row(x, x.main) for x in curves],
         curve_points=[r for x in curves for r in point_rows(x)],
         curve_counts=[r for other, found in res.curves.items() for r in count_rows(other, found, c.log.config["held"])],

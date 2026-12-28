@@ -1,0 +1,481 @@
+"""7.3's summaries, 7.4's second list with S1 to S3, S6 and 5.4's small gaps. The answers are in sections 2 to 6 and 12 of
+docs/review_responses/T3.7d-expected.md, written before this file and before analysis/describe.py."""
+from dataclasses import replace
+
+import constructed as C
+import numpy as np
+import pytest
+from arms import NAN, cents, data
+from campaigns import (
+    OPERATIONS,
+    PAIRS,
+    W1,
+    W2,
+    checked,
+    light,
+    oracle_list,
+    part,
+    put,
+    rows,
+    said,
+    tier2,
+    whole,
+)
+from scipy.stats import trim_mean
+from test_results import the_size_of_the_constructed_design  # noqa: F401
+
+from analysis import confirm as A
+from analysis import describe as D
+
+ARMS = {"heuristic": lambda i, k: 150.0 - i, "pto": lambda i, k: 140.0 - i, "ppo": lambda i, k: 65.5 + k}
+ALL = ("naive", "oracle", "hindsight", *ARMS)
+SECONDARY = "(secondary, unadjusted, one of N secondary intervals)"
+NOT_YET = "days on which a fallback acted: not yet counted again (T4.9)"
+
+
+def about(*x):
+    return pytest.approx(x[0] if len(x) == 1 else x, abs=1e-9)
+
+
+def worlds_of(*sizes):
+    """The pairs of worlds with so many seeds each."""
+    return [(f"W{i}", s) for i, n in enumerate(sizes) for s in range(n)]
+
+
+# ------------------------------------------------------------------------------------------------ 2. the bootstrap
+@pytest.mark.parametrize("values, sizes, n, estimate, ends", [
+    ([0.2, 0.6], (2,), 2, 0.4, (0.2, 0.6)), ([0, 0.4, 0.2, 0.2], (2, 2), 4, 0.2, (0.1, 0.3)), ([[0.1, 0.5]], (1,), 1, 0.3, (0.1, 0.5)),
+    ([0.2, NAN], (2,), 1, 0.2, (0.2, 0.2)), ([[0.1, NAN], [0.3, 0.5]], (1, 1), 2, 0.25, (0.2, 0.5))])
+def test_the_bootstrap_by_hand(values, sizes, n, estimate, ends):
+    s = D.summary(values, worlds_of(*sizes))
+    assert (s["pairs"], s["mean"], s["iqm"]) == (n, about(estimate), about(estimate))
+    assert s["mean_95"] == about(*ends) and s["iqm_95"] == about(*ends)
+
+
+def test_the_worlds_are_kept_apart():
+    assert D.summary([0, 0.4, 0.2, 0.2], worlds_of(4))["mean_95"] == about(0.05, 0.35)
+
+
+def test_the_heuristics_figures():
+    s = D.summary([0.50 - 0.01 * i for i in range(8)], PAIRS)
+    assert (s["pairs"], s["mean"], s["iqm"], s["median"]) == (8, *[about(0.465)] * 3)
+    assert s["mean_95"] == about(0.4575, 0.4725) and s["median_95"] == about(0.455, 0.475)
+
+
+def test_no_value_at_all():
+    assert D.summary([NAN, NAN], worlds_of(2)) == {"pairs": 0, **dict.fromkeys(("mean", "mean_95", "iqm", "iqm_95", "median", "median_95"))}
+
+
+def test_the_same_pairs_are_drawn_with_one_and_with_ten_training_seeds():
+    worlds = tuple(w for w, _ in PAIRS)
+    (one, _), (ten, picks) = A.draws(worlds, 1), A.draws(worlds, 10)
+    assert one.shape == (20_000, 8) and (one == ten).all() and picks.shape == (10, 20_000) and (picks.sum(0) == 10).all()
+    assert (one[:, :4] < 4).all() and (one[:, 4:] > 3).all(), "each world keeps its number of pairs"
+
+
+def drawn_in_full(pairs, *seeds):
+    """20,000 resamples written out: the places of the pairs in each, and for each number of training seeds the places of those, in the order in
+    which 7.3's generator gives them."""
+    worlds = [w for w, _ in pairs]
+    places = [[i for i, x in enumerate(worlds) if x == w] for w in sorted(set(worlds))]
+    out = []
+    for k in seeds:
+        rng = np.random.default_rng(20261223)
+        at = [rng.integers(0, len(p), size=(20_000, len(p))) for p in places]
+        chosen = [[p[j] for p, x in zip(places, at, strict=True) for j in x[r]] for r in range(20_000)]
+        out.append((chosen, rng.integers(0, k, size=(20_000, k)) if k > 1 else np.zeros((20_000, 1), int)))
+    return out
+
+
+def mean_of(values):
+    left = [x for x in values if not np.isnan(x)]
+    return sum(left) / len(left) if left else NAN
+
+
+def constructed_values(seed, n, k):
+    """Values on a coarse grid, so that ties are common, a fifth of them missing."""
+    rng = np.random.default_rng(seed)
+    v = rng.integers(-3, 8, size=(n, k)) / 10
+    v[rng.random(v.shape) < 0.2] = NAN
+    return v
+
+
+@pytest.mark.parametrize("seed, sizes, k", [(1, (4, 5, 3), 1), (2, (2, 1, 4), 3), (3, (1, 1, 2), 3)])
+def test_every_resample_written_out(seed, sizes, k):
+    pairs = worlds_of(*sizes)
+    v = constructed_values(seed, len(pairs), k)
+    found, [(chosen, picks)], statistics = D.summary(v, pairs), drawn_in_full(pairs, k), {
+        "mean": np.mean, "iqm": lambda x: trim_mean(x, 0.25), "median": np.median}
+    values = [x for x in map(mean_of, v) if not np.isnan(x)]
+    resamples = [[x for i in places if not np.isnan(x := mean_of(v[i, own]))] for places, own in zip(chosen, picks, strict=True)]
+    assert found["pairs"] == len(values)
+    for name, statistic in statistics.items():
+        assert found[name] == pytest.approx(statistic(values), abs=1e-12)
+        ends = np.quantile([statistic(x) for x in resamples if x], (0.025, 0.975))
+        assert found[f"{name}_95"] == pytest.approx(tuple(ends), abs=1e-12)
+
+
+def test_every_resample_of_the_second_list_written_out():
+    pairs = worlds_of(4, 5, 3)
+    a, b = constructed_values(4, 12, 3), constructed_values(5, 12, 1)
+    found = D.paired(a, b, pairs)
+    (chosen, picks), (same, _) = drawn_in_full(pairs, 3, 1)
+    assert chosen == same
+
+    def figures(two):
+        """two: the pairs' values of both arms."""
+        two = [(x, y) for x, y in two if not np.isnan(x) and not np.isnan(y)]
+        d = [round(x - y, 12) for x, y in two]
+        return (trim_mean([x for x, _ in two], 0.25) - trim_mean([y for _, y in two], 0.25), trim_mean(d, 0.25),
+                np.mean([1.0 if x > 0 else 0.5 if x == 0 else 0.0 for x in d])) if two else None
+    of_all = figures([(mean_of(x), y[0]) for x, y in zip(a, b, strict=True)])
+    resamples = [x for places, own in zip(chosen, picks, strict=True) if (x := figures([(mean_of(a[i, own]), b[i, 0]) for i in places]))]
+    for j, name in enumerate(("difference_of_iqms", "iqm_of_differences", "p_first_above")):
+        assert found[name] == pytest.approx(of_all[j], abs=1e-12)
+        assert found[f"{name}_95"] == pytest.approx(tuple(np.quantile([x[j] for x in resamples], (0.025, 0.975))), abs=1e-12)
+
+
+def test_the_worked_case_of_t37e():
+    """One pair differs from the others of its world, so the ends follow from how often it is drawn (section 4 of T3.7e-expected.md)."""
+    s = D.summary([0.4, 0.2, 0.2, 0.2, 0.1, 0.1, 0.1, 0.1], worlds_of(4, 4))
+    assert (s["mean"], s["mean_95"], s["iqm"], s["iqm_95"]) == (about(0.175), about(0.15, 0.225), about(0.15), about(0.15, 0.2))
+
+
+def test_a_ratio_of_sums():
+    value, ends = D.ratio([10, 90], [100, 300], worlds_of(2))
+    assert (value, ends) == (about(0.25), about(0.1, 0.3))
+
+
+# --------------------------------------------------------------------------------------------------- 3. per arm
+def arm_rows(c, arms=ALL, pairs=PAIRS):
+    return {r["arm"]: r for r in D.per_arm(c, arms, pairs, set())}
+
+
+def test_the_table_per_arm():
+    used = set()
+    found = {r["arm"]: r for r in D.per_arm(light(ARMS), ALL, PAIRS, used)}
+    for arm, (episodes, ns, ns_h, profit) in {"naive": (8, "0.000", "0.000", "100.0"), "oracle": (8, "1.000", "0.667", "200.0"),
+                                              "hindsight": (8, "1.500", "1.000", "250.0"), "heuristic": (8, "0.465", "0.310", "146.5"),
+                                              "pto": (8, "0.365", "0.243", "136.5"), "ppo": (80, "0.700", "0.467", "170.0")}.items():
+        r = found[arm]
+        assert (r["pairs"], r["episodes"], r["iqm"], r["mean"], r["median"], r["mean_NS_h"], r["mean_profit"], r["own_errors"]) == (
+            8, episodes, ns, ns, ns, ns_h, profit, ""), arm
+        assert r["warning"] == D.warning(PAIRS) and all(r[f"{what}_95"] for what in ("iqm", "mean", "median", "mean_NS_h", "mean_profit"))
+    assert found["naive"]["iqm_95"] == "0.000 to 0.000" and found["heuristic"]["median_95"] == "0.455 to 0.475"
+    assert [found["ppo"][str(k)] for k in C.PPO] == [f"0.{655 + 10 * k}" for k in range(10)] and not any(k in found["heuristic"] for k in map(str, C.PPO))
+    assert used == {f"R-{arm}-None" for arm in ALL if arm != "ppo"} | {f"R-ppo-{k}" for k in C.PPO}
+
+
+@pytest.mark.parametrize("cause, words", [("machine-lost", ""), (A.OWN, "1 episode lost to its own errors")])
+def test_a_missing_episode_shortens_the_arms_own_row_alone(cause, words):
+    lost = {"profit": lambda i, k: None if i == 0 else 150.0 - i, "cause": cause}
+    found = arm_rows(light(ARMS | {"heuristic": lost}))
+    r = found.pop("heuristic")
+    assert (r["pairs"], r["episodes"], r["iqm"], r["mean"], r["own_errors"]) == (7, 7, "0.460", "0.460", words)
+    assert {(x["pairs"], x["own_errors"]) for x in found.values()} == {(8, "")}
+
+
+def test_a_gap_of_zero_leaves_the_pair_out_of_ns_and_not_of_the_profit():
+    c = light(ARMS | {"oracle": lambda i, k: 200.0 if i else 100.0})
+    found = arm_rows(c)
+    assert {r["pairs"] for r in found.values()} == {7} and (found["heuristic"]["mean"], found["heuristic"]["mean_profit"]) == ("0.460", "146.5")
+    assert found["heuristic"]["episodes"] == 8 and D.without_a_gap(c, PAIRS, set()) == [{"pair": f"{W1}/0", "reason": "D is 0 or less"}]
+    assert {r["pairs"] for r in D.metrics(c, ("heuristic",), PAIRS, set()) if "pairs" in r and r["metric"] in ("profit", "NS_h", "price clips")} == {8}, "D20"
+    assert found["heuristic"]["mean_NS_h"] == "0.310", "its own gap is above zero there (D20)"
+
+
+def test_a_world_without_any_gap_keeps_its_row():
+    c = light(ARMS | {"oracle": lambda i, k: 200.0 if i > 3 else 100.0})
+    r = next(r for r in D.per_world(c, ALL, PAIRS, set()) if (r["name"], r["arm"]) == (W1, "heuristic"))
+    assert (r["pairs"], r["episodes"], r["iqm"], r["iqm_95"], r["mean"], r["mean_profit"]) == (0, 4, "", "", "", "148.5") and arm_rows(c)["heuristic"]["iqm"] == "0.445"
+    assert next(r for r in D.profile(c, ALL, PAIRS, set()) if r["arm"] == "heuristic" and r["tau"] == "0.44")["share"] == "0.750"
+    nowhere = light(ARMS | {"oracle": 100.0})
+    assert D.profile(nowhere, ALL, PAIRS, set()) == [] and {r["pairs"] for r in arm_rows(nowhere).values()} == {0}
+
+
+def test_a_pair_without_an_anchor_is_listed_with_its_own_reason():
+    c = light(ARMS | {"oracle": lambda i, k: 200.0 if i != 5 else None, "naive": lambda i, k: 100.0 if i else None})
+    assert D.without_a_gap(c, PAIRS, set()) == [{"pair": f"{W1}/0", "reason": "no episode of naive"}, {"pair": f"{W2}/1", "reason": "no episode of oracle"}]
+    assert {r["pairs"] for r in arm_rows(c).values()} == {6}
+
+
+def test_the_profile():
+    found = D.profile(light(ARMS), ALL, PAIRS, set())
+
+    def at(arm, tau, found=found):
+        """The row of a grid point or, where it has none, of the last one before it."""
+        return [r for r in found if r["arm"] == arm and float(r["tau"]) < tau + 1e-9][-1]
+    assert [at("heuristic", tau)["share"] for tau in (0.43, 0.47, 0.50, 0.51)] == ["1.000", "0.500", "0.125", "0.000"]
+    assert at("heuristic", 0.47)["share_95"] == "0.500 to 0.500" and at("heuristic", 0.50)["share_95"] == "0.000 to 0.375"
+    for arm in ALL:
+        own = [r["tau"] for r in found if r["arm"] == arm]
+        assert (own[0], own[-1]) == ("0.00", "1.50"), "one grid for all arms (D15)"
+    odd = D.profile(light({"naive": 0.0, "oracle": 1.0, "pac-A": lambda i, k: 0.1 + 0.7 if i < 4 else 0.795}), ("naive", "oracle", "pac-A"), PAIRS, set())
+    assert 0.1 + 0.7 < 0.8 and [at("pac-A", tau, odd)["share"] for tau in (0.79, 0.80, 0.81)] == ["1.000", "0.500", "0.000"], "at the grid point but for rounding"
+
+
+def test_the_rows_per_world_and_per_store():
+    found = {(r["level"], r["name"], r["arm"]): r for r in D.per_world(light(ARMS), ALL, PAIRS, set())}
+    for name, arm, *expected in ((W1, "heuristic", "0.485", "0.485", "148.5", 4), (W1, "ppo", "0.700", "0.700", "170.0", 40),
+                                 (W2, "heuristic", "0.445", "0.445", "144.5", 4), (W2, "ppo", "0.700", "0.700", "170.0", 40)):
+        r = found["world", name, arm]
+        assert [r["iqm"], r["mean"], r["mean_profit"], r["episodes"]] == expected and r["iqm_95"] and r["mean_95"] and r["mean_profit_95"]
+        assert "a factor of about 0.75" in r["warning"]
+    assert len(found) == 2 * 2 * len(ALL) and D.store("CA_3-1234-2") == "CA_3" and D.store(W1) == "S1"
+    pairs = [(w, s) for w in ("S1-100-1", "S1-100-2") for s in C.SEEDS]
+    stores = [r for r in D.per_world(light(ARMS, pairs), ("heuristic",), pairs, set()) if r["level"] == "store"]
+    assert [(r["name"], r["iqm"], r["episodes"]) for r in stores] == [("S1", "0.465", 8)]
+
+
+@pytest.mark.parametrize("seeds, words", [
+    (1, "With one seed per world these intervals carry no evaluation-seed variance."),
+    (2, "With two seeds per world these intervals are too narrow (roughly 83% coverage, an analytic approximation)."),
+    *((n, f"With {n} evaluation seeds per world, the within-world variance is understated by a factor of about {x}, so this interval is too narrow.")
+      for n, x in ((3, "0.67"), (4, "0.75"), (5, "0.80"))), (6, ""), (10, "")])
+def test_the_warning_for_few_seeds(seeds, words):
+    pairs = [(f"W{i}", s) for i in range(6) for s in range(seeds)]
+    assert D.warning(pairs) == words
+    assert D.warning(pairs, dev=True) == f"{words} It also conditions on the 6 development worlds and says nothing about other stores.".strip()
+
+
+# ------------------------------------------------------------------------------------------------ 4. the second list
+def in_one_world(d):
+    return replace(d, pairs=[("W1", i) for i in range(len(d.pairs))])
+
+
+def figures(r):
+    return [r[x] for x in ("difference", "difference_of_iqms", "iqm_of_differences", "p_first_above")]
+
+
+def test_the_second_list_of_four_pairs():
+    r = D.second_list("S1", data(cents(10, 20, 30, 90), cents(50, 0, 30, 10)))
+    assert (r["list"], r["first"], r["second"], r["pairs"], figures(r)) == ("S1", "ppo", "heuristic", 4, ["0.150", "0.050", "0.100", "0.625"])
+    assert r["difference_95"] == "no bound to no bound" and r["says"] == "too few pairs for a 95% interval" and r["in_N"] == 2
+
+
+def test_the_second_list_of_c21():
+    r = D.second_list("C2.1", A.gather(light(ARMS), "ppo", "heuristic", PAIRS, {0.0: {w: w for w in C.WORLDS}}, set(), {}))
+    assert figures(r) == ["0.235", "0.235", "0.235", "1.000"] and (r["difference_95"], r["p_first_above_95"]) == ("0.213 to 0.257", "1.000 to 1.000")
+    assert (r["says"], r["in_N"]) == (f"the 95% interval excludes zero {SECONDARY}", 3)
+    assert [r[str(k)] for k in C.PPO] == [f"0.{190 + 10 * k}" for k in range(10)], "0.655 less 0.465, and so on"
+
+
+@pytest.mark.parametrize("a, b, estimates, ends, p, p_ends", [
+    (cents(20, 60), cents(0, 0), 0.4, (0.2, 0.6), 1, (1, 1)), (cents(30, 10), cents(10, 30), 0, (-0.2, 0.2), 0.5, (0, 1)),
+    ([cents(10, 50)], [0.2], 0.1, (-0.1, 0.3), 1, (0, 1)), ([[0.1] * 10], [0.1], 0, (0, 0), 0.5, (0.5, 0.5))])
+def test_the_intervals_of_the_second_list(a, b, estimates, ends, p, p_ends):
+    r = D.second_list("S1", in_one_world(data(a, b)))
+    assert figures(r)[1:] == [A.num(estimates), A.num(estimates), A.num(p)]
+    assert [r[x] for x in ("difference_of_iqms_95", "iqm_of_differences_95", "p_first_above_95")] == [A.span(ends), A.span(ends), A.span(p_ends)]
+
+
+def test_the_own_errors_of_the_arm_in_front():
+    a, none = [0.3] * 6 + [-0.2, 0.3], np.zeros(8)
+    lost = D.second_list("S1", data(a, none, a="pac-A", crashed=[("pac-A", (7, 0, 0))]))
+    assert (lost["pairs"], lost["difference"], lost["difference_own_errors"]) == (7, "0.229", "pac-A: 0.175")
+    assert lost["says"] == ("the 95% interval excludes zero on the episodes completed, and no longer does once the one episode that pac-A lost to its own errors is "
+                            f"scored at its lowest result {SECONDARY}")
+    assert lost["difference_95_own_errors"].startswith("pac-A: ") and lost["in_N"] == 4, "both intervals count"
+    other = D.second_list("S1", data(a, none, a="pac-A", crashed=[("heuristic", (7, 0, 0))]))
+    assert (other["pairs"], other["difference"], other["difference_own_errors"], other["says"]) == (
+        7, "0.229", "heuristic: 0.237", f"the 95% interval excludes zero {SECONDARY}")
+
+
+def test_own_errors_that_put_the_other_arm_in_front():
+    r = D.second_list("S1", data([0.3] * 7 + [-0.05] + [0.0] * 100, np.zeros(108), a="pac-A", crashed=[("pac-A", (slice(8, None), 0, 0))]))
+    assert (r["pairs"], r["difference"], r["difference_own_errors"]) == (8, "0.256", "pac-A: -0.027")
+    assert r["says"] == ("the 95% interval excludes zero on the episodes completed, and excludes it on the other side once the 100 episodes that pac-A lost to its own "
+                         f"errors are scored at its lowest result {SECONDARY}")
+
+
+def test_what_a_row_says_of_its_intervals():
+    level = D.second_list("S1", data([0.1, -0.1] * 4, np.zeros(8)))
+    assert level["says"] == f"the 95% interval includes zero {SECONDARY}"
+    outlier = D.second_list("S1", data([0.1] * 11 + [-1.0], np.zeros(12)))
+    assert (outlier["difference"], outlier["difference_95"], outlier["iqm_of_differences_95"]) == ("0.008", "-0.175 to 0.100", "0.100 to 0.100")
+    assert outlier["says"] == (f"the 95% interval includes zero {SECONDARY}; the interval of the difference of IQMs excludes zero; "
+                               "the interval of the IQM of the paired differences excludes zero")
+    own = D.second_list("C1 llm-A", data([0.1] * 8, np.zeros(8), b="llm-A"), own=True)
+    assert own["says"] == "the 95% interval excludes zero (the interval of this comparison's own test, and none of the N secondary intervals)" and own["in_N"] == 2
+    assert D.second_list("S1", data([NAN] * 3, np.zeros(3)))["says"] == "no pair left"
+
+
+# ------------------------------------------------------------------------------------------------- 5. S1, S2 and S3
+def of(lab, families=("H2", "H1"), blocks=(2,)):
+    c = checked(lab, families, blocks)
+    res = A.results(c, families)
+    D.add(res, A.fallback(c))
+    return c, res
+
+
+@pytest.fixture(scope="module")
+def campaign(tmp_path_factory):
+    """Section 1's campaign with blocks 2 and 3."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(A, "TEST_WORLDS", 2)
+        patch.setattr(A, "TEST_SEEDS", 4)
+        lab = whole(tmp_path_factory.mktemp("lab"), tier2())
+        return lab, *of(lab)
+
+
+SECOND = {("pac-A", "ppo"): ("S1, S2", "-0.635", "-0.657 to -0.613"), ("pac-A", "heuristic"): ("S1, S2", "-0.400", "-0.400 to -0.400"),
+          ("heuristic", "pto"): ("S1", "0.100", "0.100 to 0.100"), ("pto", "pac-A"): ("S1", "0.300", "0.300 to 0.300"),
+          ("llm-A-practice", "ppo"): ("S2, S3", "-0.435", "-0.457 to -0.413"), ("llm-A-practice", "heuristic"): ("S2, S3", "-0.200", "-0.200 to -0.200"),
+          ("llm-A", "naive"): ("S3", "0.165", "0.143 to 0.187"), ("llm-A", "heuristic"): ("S3", "-0.300", "-0.300 to -0.300"),
+          ("llm-A", "pto"): ("S3", "-0.200", "-0.200 to -0.200"), ("llm-A", "pac-A"): ("S3", "0.100", "0.100 to 0.100"),
+          ("llm-A-practice", "naive"): ("S3", "0.265", "0.243 to 0.287"), ("llm-A-practice", "pto"): ("S3", "-0.100", "-0.100 to -0.100"),
+          ("llm-A-practice", "pac-A"): ("S3", "0.200", "0.200 to 0.200"), ("llm-A", "oracle"): ("S3", "-0.835", "-0.857 to -0.813"),
+          ("llm-A", "hindsight"): ("S3", "-1.335", "-1.357 to -1.313"), ("llm-A-practice", "oracle"): ("S3", "-0.735", "-0.757 to -0.713"),
+          ("llm-A-practice", "hindsight"): ("S3", "-1.235", "-1.257 to -1.213")}
+LISTED = {("ppo", "heuristic"): ("C2.1", "0.235", "0.213 to 0.257"), ("ppo", "pto"): ("C2.2", "0.335", "0.313 to 0.357"),
+          ("ppo", "llm-A"): ("C1 llm-A", "0.535", "0.513 to 0.557")}
+
+
+def second(res):
+    return {(r["first"], r["second"]): r for r in rows(res, "second_list")}
+
+
+def counted(res):
+    return {r["null_value"]: r["intervals"] for r in rows(res, "intervals")}
+
+
+def test_the_secondary_comparisons(campaign):
+    _, _, res = campaign
+    found = second(res)
+    assert len(rows(res, "second_list")) == len(found) and {k: (r["list"], r["difference"], r["difference_95"]) for k, r in found.items()} == SECOND | LISTED
+    for (first, other), r in found.items():
+        own = "(the interval of this comparison's own test, and none of the N secondary intervals)"
+        assert r["says"] == f"the 95% interval excludes zero {own if r['list'].startswith('C1') else SECONDARY}"
+        assert r["not_yet"] == (NOT_YET if first.startswith("llm") or other.startswith("llm") else "")
+        assert r["second_is"] == {"oracle": "a reference policy that knows the true parameters", "hindsight": "a bound and no policy"}.get(other, "")
+    assert [found["pac-A", "ppo"][str(k)] for k in (100, 109)] == ["-0.590", "-0.680"]
+    assert (counted(res)["0"], counted(res)["0.5"]) == (59, 20)
+
+
+def test_every_row_with_a_models_score_says_that_the_fallbacks_are_not_counted_again(campaign):
+    _, c, res = campaign
+    assert {r["not_yet"] for name in ("per_arm", "per_world") for r in rows(res, name) if r["arm"].startswith("llm")} == {NOT_YET}
+    assert {r["not_yet"] for name in ("per_arm", "per_world") for r in rows(res, name) if not r["arm"].startswith("llm")} == {""}
+    confirmatory = {r["comparison"]: r.get("not_yet", "") for r in A.tables_of(res, c)["confirmatory"]}
+    assert confirmatory == {"verdict": "", "C2.1": "", "C2.2": "", "C1 llm-A": NOT_YET}
+
+
+def test_the_tables_on_both_sets_of_pairs(campaign):
+    """D37: the tables on P_LLM have every arm, on the same pairs."""
+    _, _, res = campaign
+    tier1, models = ["naive", "heuristic", "pto", "ppo", "pac-A", "oracle", "hindsight"], ["llm-A", "llm-A-practice"]
+    for name in ("per_arm", "metrics", "price_labels", "profile"):
+        found = {where: list(dict.fromkeys(r["arm"] for r in rows(res, name, on=where))) for where in ("P_test", "P_LLM")}
+        assert found == {"P_test": tier1, "P_LLM": tier1 + models}, name
+    assert {where: {r["arm"] for r in rows(res, "per_world", on=where)} for where in ("P_test", "P_LLM")} == {"P_test": set(tier1), "P_LLM": set(models)}
+    captions = said(res, where="caption")
+    assert any("at each grid point" in x and "not for the whole curve" in x for x in captions) and any("no other store" in x for x in captions)
+
+
+def test_the_planner_that_is_kept_to_list_prices(tmp_path):
+    _, res = of(whole(tmp_path, tier2(), oracle_list()))
+    found = second(res)
+    assert [(found[m, "oracle-list"]["difference"], found[m, "oracle-list"]["difference_95"]) for m in ("llm-A", "llm-A-practice")] == [
+        ("-0.635", "-0.657 to -0.613"), ("-0.535", "-0.557 to -0.513")]
+    assert len(found) == 22 and (counted(res)["0"], counted(res)["0.5"]) == (65, 22)
+    assert found["llm-A", "oracle-list"]["second_is"] == "a reference policy that knows the true parameters"
+
+
+@pytest.mark.parametrize("what, arm", [("above_bound", "hindsight"), ("fallback", "oracle")])
+def test_rows_that_a_decision_takes_away(tmp_path, what, arm):
+    """Section 14 (E26) and section 11 (D34)."""
+    beaten = {(103, W1): lambda lab: lab.run("ppo", W1, tseed=103, change=put(profit=lambda i, k: 250.1 if i == 2 else 168.5))}
+    lab = whole(tmp_path, tier2(), swap=beaten if what == "above_bound" else {})
+    d = lab.decision("Constructed.")
+    lab.config |= {"above_bound": {f"ppo/{W1}/2/103": d}} if what == "above_bound" else {"fallback": d}
+    _, res = of(lab)
+    for m in ("llm-A", "llm-A-practice"):
+        r = second(res)[m, arm]
+        assert r["says"] == f"not available ({d})" and not {"difference", "pairs", "difference_of_iqms"} & r.keys()
+    assert (counted(res)["0"], counted(res)["0.5"]) == (53, 18)
+    row = next(r for r in rows(res, "per_arm", on="P_test") if r["arm"] == arm)
+    assert row == {"on": "P_test", "arm": arm, "mark": f"not available ({d})"}
+    others = {r["mean_NS_h"] for r in rows(res, "per_arm") if r["arm"] != arm}
+    assert (others == {f"not available ({d})"}) == (what == "above_bound")
+    if what == "fallback":
+        assert next(r for r in rows(res, "per_arm", on="P_test") if r["arm"] == "hindsight")["iqm"] == "1.000"
+
+
+def test_a_part_of_a_block_that_was_not_read_waits(campaign):
+    lab, _, _ = campaign
+    _, res = of(lab, blocks=())
+    pac = {k for k in SECOND if "pac-A" in k}
+    assert len(pac) == 5 and second(res).keys() == (SECOND | LISTED).keys() - pac
+    assert {r["arm"] for name in ("per_arm", "metrics", "per_world") for r in rows(res, name)} == {"naive", "heuristic", "pto", "ppo", "oracle", "hindsight", "llm-A", "llm-A-practice"}
+    waits = {r["what"]: r["why"] for r in rows(res, "waits")}
+    assert {f"{SECOND[k][0]}: {k[0]} against {k[1]}" for k in pac} <= waits.keys()
+    assert {waits[f"{SECOND[k][0]}: {k[0]} against {k[1]}"] for k in pac} == {"block 2 was not read"}
+
+
+def test_a_comparison_of_the_confirmatory_list_never_stands_under_s3(tmp_path):
+    """D14: also where this run does not compute H3. With pac-B, S1 has eight comparisons."""
+    def second_kind(lab):
+        for w, s in PAIRS:
+            lab.line(2, "pac-B", w, (s,), campaign="tier1-v1")
+    lab = whole(tmp_path, tier2(), part(second_kind))
+    lab.config["h3"] = ["C3.1", "C3.2"]
+    found = [(x.lists, x.first, x.second) for x in D.comparisons(checked(lab, ("H2", "H1"), (2,)))]
+    assert [x[1:] for x in found if x[0].startswith("S1")] == [("pac-A", "ppo"), ("pac-A", "heuristic"), ("heuristic", "pto"), ("pto", "pac-A"), ("pac-B", "ppo"),
+                                                               ("pac-B", "heuristic"), ("pto", "pac-B"), ("pac-A", "pac-B")]
+    assert ("S3", "llm-A", "pac-A") not in found and ("S3", "llm-A", "pac-B") in found and ("S3", "llm-A-practice", "pac-A") in found
+    assert not any({"ppo", "llm-A"} == {*x[1:]} or {"llm-A", "llm-A-practice"} == {*x[1:]} for x in found)
+
+
+# ------------------------------------------------------------------------------------------------------- 6. S6
+def metric(name, arm="heuristic", profit=150.0, **fields):
+    return next(r for r in D.metrics(light({arm: {"profit": profit} | OPERATIONS | fields}), (arm,), PAIRS, set()) if r["metric"] == name)
+
+
+def test_the_metrics():
+    for name, value in (("fill rate", "0.900"), ("stockout share", "0.050"), ("spoilage share", "0.050"), ("price changes per SKU-week", "0.700"), ("profit", "150.0"),
+                        ("NS_h", "0.333")):
+        r = metric(name)
+        assert (r["pairs"], r["undefined"], r["iqm"], r["mean"]) == (8, "", value, value), name
+        assert r["iqm_95"] == r["mean_95"] == f"{value} to {value}" and r["warning"] == D.warning(PAIRS)
+    odd = metric("fill rate", sales_units=lambda i, k: 900 if i else 500)
+    assert (odd["mean"], odd["iqm"]) == ("0.850", "0.900")
+    nothing = metric("spoilage share", received_units=lambda i, k: 1000 if i else 0, spoiled_units=lambda i, k: 50 if i else 0)
+    assert (nothing["pairs"], nothing["undefined"], nothing["mean"]) == (7, "1 episode undefined", "0.050"), "D20"
+
+
+def test_a_metric_of_the_policies_is_averaged_over_the_training_seeds_first():
+    r = metric("spoilage share", "ppo", received_units=1, spoiled_units=lambda i, k: k - 100)
+    assert (r["mean"], r["iqm"], [r[str(k)] for k in C.PPO]) == ("4.500", "4.500", [f"{k}.000" for k in range(10)])
+    r = metric("spoilage share", "ppo", received_units=lambda i, k: 0 if (i, k) == (0, 100) else 1, spoiled_units=lambda i, k: k - 100)
+    assert (r["mean"], r["iqm"], r["pairs"], r["undefined"]) == (A.num(4.5625), "4.500", 8, "1 episode undefined"), "D2"
+
+
+def test_a_models_counts_wait_for_the_second_count():
+    c = light({"llm-A": {"profit": 120.0, "fallback_days_parse": 3, "api_calls": 180, "order_qmax_setdowns": 2, "notes_truncations": 1} | OPERATIONS})
+    found = {r["metric"]: r for r in D.metrics(c, ("llm-A",), PAIRS, set())}
+    for name in ("fallback days, unreadable answer", "notes cut short", "orders set down to Q_max"):
+        assert found[name] == {"arm": "llm-A", "metric": name, "mark": "not yet counted again (T4.9)"}
+    assert found["API calls"]["mean"] == "180.0" and found["fill rate"]["not_yet"] == NOT_YET
+    assert "API calls" not in {r["metric"] for r in D.metrics(light(ARMS), ("pto",), PAIRS, set())}
+
+
+def test_the_price_label():
+    changes, above = {0: 2.1, 2: 2.0}, {1: 2251, 2: 2250}
+    plain = {"profit": 150.0, "sku_days": 9000}
+    c = light({"heuristic": plain | {"median_sku_price_changes_per_week": lambda i, k: changes.get(i, 0.0), "above_list_sku_days": lambda i, k: above.get(i, 0)},
+               "ppo": plain | {"median_sku_price_changes_per_week": lambda i, k: 3.0 if k < 105 else 0.0, "above_list_sku_days": 0}})
+    found = {r["arm"]: r for r in D.price_labels(c, ("heuristic", "ppo"), PAIRS, set())}
+    assert [found["heuristic"][x] for x in ("episodes", "labelled", "share", "by_price_changes", "by_share_above_list")] == [8, 2, "0.250", 1, 1]
+    assert [found["ppo"][x] for x in ("episodes", "labelled", "share", "share_95")] == [80, 40, "0.500", found["ppo"]["share_95"]] and found["ppo"]["share_95"]
+
+
+# ------------------------------------------------------------------------------------------------- 12. small gaps
+@pytest.mark.parametrize("gaps, listed", [((100, 100, 100, 9), True), ((100, 100, 100, 10), False), ((100, 100, 100, 0), False), ((100, 100, -5, 7), False)])
+def test_small_gaps(gaps, listed):
+    c = light(ARMS | {"oracle": lambda i, k: 100.0 + ([*gaps] + [100] * 4)[i]})
+    found = D.small_gaps(c, PAIRS, set())
+    assert found == ([{"pair": f"{W1}/3", "D": "9.0", "median_D": "100.0", "naive": "0.000", "oracle": "1.000", "hindsight": found[0]["hindsight"], "heuristic": "5.222",
+                       "pto": found[0]["pto"], "ppo": "7.778"}] if listed else [])
+    assert [r["pair"] for r in D.without_a_gap(c, PAIRS, set())] == [f"{W1}/{i}" for i, x in enumerate(gaps) if x <= 0]
+    levels = np.array([[*gaps, 100, 100, 100, 100], [100] * 8]).T
+    assert D.small(levels, PAIRS).tolist() == [[listed and i == 3, False] for i in range(8)], "each level for itself"
