@@ -802,6 +802,9 @@ def test_a_pair_that_one_arm_alone_lacks_is_listed_with_the_arms_name(shop):
     assert left_out_of_regimes(res) == [(score, "free", f"{W1}/3", "no episode of pto") for score in (LOST, LEFT)]
     assert {r["arm"]: r["pairs"] for r in res.closed["rescored_arms"] if r["score"] == LEFT and r["arm"] != "hindsight"} == {
         arm: 7 if arm == "pto" else 8 for arm in ("naive", "oracle", "oracle-list", "heuristic", "pto", "ppo")}
+    for score, mean, ends in ((LOST, 0.3133, (0.266143, 0.328037)), (LEFT, 0.338327, (0.285308, 0.354895))):
+        r = row(res.closed["rescored_arms"], score=score, regime="free", arm="pto")
+        assert (r["mean_NS"], r["mean_NS_95"]) == (about(mean), about(*ends)), "the resamples draw the lost pair too"
 
 
 def broken(arm, tseed=None):
