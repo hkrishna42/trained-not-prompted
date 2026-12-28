@@ -342,6 +342,11 @@ def pairs_of(c, of, which):
     return dict(sorted(found.items(), key=lambda x: x[1]))
 
 
+def no_episode(c, b):
+    """Why something that 7.5 names is not in this run although nobody held it back: block b's list does not have it (D47)."""
+    return f"no episode of it is on block {b}'s list" if b in c.log.lines else f"block {b} has no list yet"
+
+
 def shut(c, *of):
     """Why a part that reads these blocks is not computed (10.3), or ""."""
     for b in of:
@@ -391,6 +396,9 @@ def seconds(res, c, f):
             A.as_designed(f"{x.lists}, {x.first} against {x.second},", x.pairs, A.TEST_WORLDS * A.TEST_SEEDS if x.lists.startswith("S1") else c.log.config.get("p_llm"))
             out.append(two_arms(c, x, f.used))
     f.put("second_list", [r | {"second_is": REFERENCES.get(r["second"], ""), "not_yet": A.not_yet(c, r["first"], r["second"])} for r in out])
+    for lists, arm, b in (("S1, S2", "pac-A", 2), ("S1", "pac-B", 2), ("S2", "llm-A-practice", 3)):  # D47; the others are H2's, whose verdict says it
+        if arm not in on_list(c, b):
+            f.wait(f"{lists}: {arm}", no_episode(c, b))
 
 
 def count(tables):
@@ -564,6 +572,7 @@ def from_ledger(c, f):
 
 # --------------------------------------------------------------------------------- S8 and S9: one setting changed
 S8 = (("ppo", "heuristic"), ("ppo", "pto"), *S1)  # D1
+EVERY_ARM = (*ARMS, "oracle", "hindsight")  # 7.5: the arms of S8, which S9 plays too; oracle-list plays in neither
 LABELS = {"P31": "holding rate 0.40 a year (0.25 without the change)", "P32": "order fee 1.00 USD for each order line (0.25 without the change)",
           "P42": "smallest perishable case 12 units (4 without the change)", "P45": "disposal rate 0.10 of the unit cost (0.00 without the change)"}  # event 3547
 TOPS = {"P31": 0.40, "P32": 1.00, "P42": 12, "P45": 0.10}  # 7.5
@@ -597,7 +606,12 @@ BESIDE_HELD = {  # D8: prof-or's and prof-stats' sentences around 8.6's (events 
     "count": "In {n} of the {of} episodes the count of days on which {the} held input differed from its fixed value was not the expected one, through a fault in {cause} "
              "({decision}).",
     "alike": "The trained policies still priced and ordered exactly as they do without this change.",
-    "not said": "This cannot be said of the {variant} variant ({decision})."}
+    "in part": "This was checked on {compared} of their {episodes} episodes with the change; for the rest there was no episode without it to compare with.",  # D48
+    "unchecked": "None of the trained policies' episodes with the change could be compared with one without it, so this run did not check that they price and order alike.",
+    "not said": "This cannot be said of the {variant} variant ({why})."}
+NOT_SAID = {  # D46: why, if it is no decision
+    "waits": "the check of its episodes did not pass, and no figure of it is printed", "not listed": "no episode of it is on the campaign's list",
+    "unchecked": "none of its episodes could be compared with one without the change"}
 MEASURES = {  # 7.5
     "S8": "For the trained policies, S8 therefore measures how their scores hold up when the simulator clips the prices of a policy that cannot see the regime, not how they "
           "adapt to it.",
@@ -610,12 +624,17 @@ WAITING = {
     "world": "The world or the simulator is at fault, so no decision releases a figure, and new runs give them (10.6)."}
 
 
-def on_held_inputs(name):
-    """Section 10's paragraph on S8 or on a variant of S9."""
+def on_held_inputs(name, last):
+    """Section 10's paragraph on S8 or on a variant of S9. last: the words after 8.6's."""
     inputs, reason = INPUTS[name]
-    parts = [BESIDE_HELD["front"], HELD["first"].format(inputs=inputs, reason=reason), *([] if name == "S8" else [HELD["formula"]]), HELD["last"],
-             BESIDE_HELD["S8" if name == "S8" else "S9"]]
-    return " ".join(parts)
+    return " ".join([BESIDE_HELD["front"], HELD["first"].format(inputs=inputs, reason=reason), *([] if name == "S8" else [HELD["formula"]]), HELD["last"], last])
+
+
+def as_checked(words, row):
+    """D48: words that say that the trained policies played as without the change, as far as the check of the play saw it. row: ppo's in its table."""
+    if not row["compared"]:
+        return BESIDE_HELD["unchecked"]
+    return words if row["compared"] == row["episodes"] else f"{words} {BESIDE_HELD['in part'].format(**row)}"
 
 
 def constrained(e):
@@ -627,10 +646,21 @@ def twins(c):
     return pairs_of(c, (1, 2), constrained)
 
 
+def with_param(param):
+    """Which episodes of block 4 have this cost changed."""
+    return lambda e: (e["variant"] or {}).get("param") == param
+
+
 def varied(c):
     """S9's pairs, {parameter: {pair: the same pair without the change}}, in the order of 7.5."""
-    found = {param: pairs_of(c, (4,), lambda e, param=param: (e["variant"] or {}).get("param") == param) for param in ("P31", "P32", "P42", "P45")}
-    return {param: pairs for param, pairs in found.items() if pairs}
+    return {param: pairs for param in LABELS if (pairs := pairs_of(c, (4,), with_param(param)))}
+
+
+def name_the_absent(c, f, part, there, campaign):
+    """D47: a row in the table of what waits for each arm that 7.5 lists for S8 and S9 and that the lists do not have in this part."""
+    for arm in EVERY_ARM:
+        if arm not in there:
+            f.wait(f"{part}: {arm}", no_episode(c, R.block(campaign, arm)))
 
 
 def of_ppo(c, pairs):
@@ -668,8 +698,9 @@ def regimes(c, f):
     """S8: each arm under the constrained regime, beside the same pairs in the free one, and every comparison among the five arms there."""
     pairs = twins(c)
     if not pairs:
-        return
+        return f.wait("S8", f"{A.join([no_episode(c, b) for b in (1, 2)])}. {WAITING['S8']}")
     arms, there = on_list(c, 1, 2, which=constrained), of_ppo(c, pairs)
+    name_the_absent(c, f, "S8", arms, "tier1-v1")
     if why := shut(c, *(b for b in (1, 2) if any(constrained(e) for x in c.log.lines.get(b, []) for e in x["episodes"]))):
         return f.wait("S8", f"{why}. {WAITING['S8']}")
     if why := recounted(c, "S8"):
@@ -684,7 +715,8 @@ def regimes(c, f):
                       for r in beside(c, per_arm(c, arms, [*pairs], f.used), [*pairs.values()], f.used, "free")])
     f.put("second_list", [two_arms(c, Comparison("S8", *x, [*pairs], ()), f.used) for x in S8 if {*x} <= {*arms}])
     both_lists_of_gaps(c, [*pairs], f, "S8")
-    f.say("S8", on_held_inputs("S8"), MEASURES["S8"], *([CHECK_OF_S8.format(n=len(low), cause=entry["cause"], decision=entry["decision"])] if entry else []))
+    f.say("S8", on_held_inputs("S8", BESIDE_HELD["S8"]), MEASURES["S8"],
+          *([CHECK_OF_S8.format(n=len(low), cause=entry["cause"], decision=entry["decision"])] if entry else []))
 
 
 def compared(one, other):
@@ -708,13 +740,14 @@ def unmoved(c, param, pairs, f):
     how many they are."""
     faulty, words = {}, []
     for arm in ("ppo", "naive"):
-        row = {"variant": LABELS[param], "arm": arm, "compared": 0, "differ": 0, "sku_days_that_differ": 0, "of_sku_days": 0, "money_checked": 0}
+        row = {"variant": LABELS[param], "arm": arm, "episodes": 0, "compared": 0, "differ": 0, "sku_days_that_differ": 0, "of_sku_days": 0, "money_checked": 0}
         states = Counter()
         for pair, base in pairs.items():
             for k in training_seeds(arm):
                 key, without = (arm, *pair, k), (arm, *base, k)
                 if key not in c.records:
                     continue
+                row["episodes"] += 1
                 if without not in c.records:
                     f.put("play_without_a_counterpart", [{"variant": LABELS[param], "episode": R.show(key)}])
                     continue
@@ -758,14 +791,19 @@ def ranked(c, arms, pairs, used):
 
 def costs(c, f):
     """S9: the ranking with one cost at the top of its range, beside the one on the same pairs without the change."""
-    changes, arms = varied(c), on_list(c, 4, which=lambda e: e["variant"] is not None)
+    changes, on = varied(c), {param: on_list(c, 4, which=with_param(param)) for param in LABELS}
     if not changes:
-        return
-    if why := shut(c, 1, *([2] if any(a.startswith("pac-") for a in arms) else []), 4):
+        return f.wait("S9", no_episode(c, 4))
+    for param, what in LABELS.items():
+        if param in changes:
+            name_the_absent(c, f, f"S9, {what}", on[param], "shift-v1")
+        else:
+            f.wait(f"S9, {what}", no_episode(c, 4))
+    if why := shut(c, 1, *([2] if any(a.startswith("pac-") for arms in on.values() for a in arms) else []), 4):
         return f.wait("S9", why)
-    counts, plain, under = recounted(c, "S9"), [], {}
+    counts, cannot = recounted(c, "S9"), {param: NOT_SAID["not listed"] for param in COST if param not in changes}  # why 7.5's statement is not made of it
     for param, pairs in changes.items():
-        what, there = LABELS[param], of_ppo(c, pairs)
+        what, arms, there = LABELS[param], on[param], of_ppo(c, pairs)
         values = {e["variant"]["value"] for x in c.log.lines[4] for e in x["episodes"] if (e["variant"] or {}).get("param") == param}
         if values != {TOPS[param]}:
             raise R.Refused(f"block 4's list has {param} at {A.join(map(str, sorted(values)))}, and S9 has it at {TOPS[param]} (7.5)")
@@ -778,20 +816,22 @@ def costs(c, f):
         if (faulty or alone) and not entry:
             told = f"{len(odd)} of ppo's {len(there)} episodes there {'has' if len(odd) == 1 else 'have'} another number of held-input days than the design gives (4.3)."
             f.wait(f"S9, {what}", " ".join(filter(None, (words, told if alone else "", why, "" if WAITING["world"] in words else WAITING["cause"]))))
+            cannot[param] = NOT_SAID["waits"]
             continue
         marks, instead = [], []
+        row = next((r for r in f.tables.get("play", []) if (r["variant"], r["arm"]) == (what, "ppo")), None)
         if faulty:
-            row, under[param] = next(r for r in f.tables["play"] if (r["variant"], r["arm"]) == (what, "ppo")), entry["decision"]
+            cannot[param] = entry["decision"]
             marks.append(f"{row['differ']} of {row['compared']} episodes differ ({entry['decision']})")
             instead.append(BESIDE_HELD["fault"].format(
                 n=row["differ"], of=row["compared"], k=row["sku_days_that_differ"], K=row["of_sku_days"], those="that episode" if row["differ"] == 1 else "those episodes",
                 cause=entry["cause"], decision=entry["decision"]))
-        elif param in COST:
-            plain.append(param)
+        elif row and not row["compared"]:
+            cannot[param] = NOT_SAID["unchecked"]
         if alone:
             marks.append(f"the count of held-input days is not the expected one in {len(odd)} of {len(there)} episodes ({entry['decision']})")
             instead.append(BESIDE_HELD["count"].format(n=len(odd), of=len(there), the="the" if param in COST else "a", cause=entry["cause"], decision=entry["decision"]))
-            instead += [BESIDE_HELD["alike"]] if param in COST and not faulty else []  # D39
+            instead += [as_checked(BESIDE_HELD["alike"], row)] if param in COST and not faulty else []  # D39
         now, before = ranked(c, arms, [*pairs], f.used), ranked(c, arms, [*pairs.values()], f.used)
         counted = " of ".join(str(sum(x)) for x in zip(*held.values(), strict=True))
         rows = beside(c, per_arm(c, arms, [*pairs], f.used), [*pairs.values()], f.used, "without")
@@ -802,9 +842,9 @@ def costs(c, f):
         if instead:
             f.say(f"S9 {param}", " ".join([BESIDE_HELD["under a decision"], *instead]))
         elif param in COST:
-            f.say(f"S9 {param}", on_held_inputs(param))
-    if plain:
-        f.say("S9", " ".join([MEASURES["S9"], *(BESIDE_HELD["not said"].format(variant=VARIANT[p], decision=d) for p, d in under.items())]))
+            f.say(f"S9 {param}", on_held_inputs(param, as_checked(BESIDE_HELD["S9"], row)))
+    if len(cannot) < len(COST):
+        f.say("S9", " ".join([MEASURES["S9"], *(BESIDE_HELD["not said"].format(variant=VARIANT[p], why=cannot[p]) for p in COST if p in cannot)]))
 
 
 # ------------------------------------------------------- 10.1: the official runs on development worlds, for S7 and 13.5
