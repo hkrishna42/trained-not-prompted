@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T12:45:01Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 57/128 done. Ledger: 4058 events.
+== LAB BRIEF 2026-12-28T12:47:39Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 57/128 done. Ledger: 4063 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.10 [in_progress] lead: Harden Hari's signatures (T0.8 review r1 residuals)
@@ -18,10 +18,10 @@ Ready to start (dependencies met):
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T3.3a baseline-engineer  Phase 2 pilot: how much room the store leaves
-Last handover (2026-12-28T12:28:23Z by lead):
-  (1) Hari approved all 22 open questions in chat (event 3506) and asked for one signature. The harness patch in its third version (docs/ops/harness_patch/harness.patch, sha256 d839b00c343379d3a17a174ce75a0f4b838728dba579b59fa448d8e2a48f57e1), the words that Hari signs (signed_words.txt beside it) and the page of the 22 are ready. The integrity-auditor passes patch and words (4001); red-team passes them on condition that Hari's line pins four files and not two (4004), and that line is the one to give (note 4033, its time corrected in 4035). Nothing of it is in force yet. (2) The approved text is in force: protocol v1.9.0 and env_spec 1.6.0, freeze protocol v2 (3509, 3510). The small supplement
-  NEXT: 1. Hari types the one command. Then docs/ops/harness_patch/after_the_signature.md, steps 1 to 9, beginning with the comparison of the approval (tree 2689fd627abc, 254 files) and the commit of the sixteen files at once. 2. run-operator's chains: T3.7e's test run, then its package (template in the session's scratch folder, rec/T3.7e.tmpl.md), a fresh prof-stats and an integrity-auditor; T2.4a's runs
-  RISKS: A run from main that starts between Hari's command and the lead's commit counts as changed code and has to be repeated; runs that are going are not harmed (read from the code, not tried). Until the supplement is in force and T3.5b is on main, no run that a freeze, a choice or a claim rests on goes t
+Last handover (2026-12-28T12:47:11Z by lead):
+  (1) Nothing new is signed. Hari's one command (closing message of 12:31 UTC; its text stands in event 4004, finding 1) is still open; the outputs that reached the chat since then are this morning's approvals (3465, 3466). (2) T3.7e's first review: prof-stats (4047) and the integrity-auditor (4054) both say revise. S12 can take pairs that 5.4 leaves out; a small group's value on one pair can be worked out from open figures; the count of plans without a markdown is open for one item. D-0419 rules on small groups, and the author has my rulings on every finding and works on round 2. Conditions for T3.8 (4056) and T3.7a (4057) are on file. (3) T2.4a's runs from main at the new tree: the tests, fo
+  NEXT: 1. When Hari has typed the command: docs/ops/harness_patch/after_the_signature.md, steps 1 to 9. 2. When T2.4a's chain has ended: compare the full size, fill round 4 of docs/review_packages/T2.4a.md (template in the session's scratch folder, rec/t24a-part4.md), request the review, ask both reviewers for their short confirmation, then close T2.4a and T2.4b. Merge the push check's branch. 3. T3.7d's
+  RISKS: A run from main that starts between Hari's command and the lead's commit counts as changed code and has to be repeated. Until the supplement is in force and T3.5b is on main, no run that a freeze, a choice or a claim rests on goes through the runner. No file with a figure of a small group goes into 
 Reviews not yet passed:
   task:T3.7d prof-stats: revise (docs/reviews/task-T3.7d__prof-stats__r1.md)
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
