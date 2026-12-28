@@ -441,13 +441,14 @@ def behind_by_hand(record, side, groups) -> dict:
 
 def test_the_items_behind_each_row_by_hand(apart, written):
     """Expected, 17: how many items have a day of each kind that a row's recorded numbers count. The closed file has them, the open
-    ones have none. Then the same with one day in a hundred, because with all days nearly every item has a day of every kind."""
+    ones have none. Then the same with a few days in a thousand, because with all days nearly every item has a day of every kind. In
+    these two samples each wrong way of counting that the breaks try gives another number."""
     record, _, ours, _, groups, _ = apart
     want = behind_by_hand(record, ours, groups)
     assert report.items_behind(compare.Pair(record, ours), groups) == want == {(r["comparison"], r["row"]): r["items_behind"] for r in read(written, CLOSED)["rows"]}
-    thin = replace(ours, inside=ours.inside & (np.random.default_rng(1).random(ours.inside.shape) < 0.01))
-    few = behind_by_hand(record, thin, groups)
-    assert report.items_behind(compare.Pair(record, thin), groups) == few and len({n for kinds in few.values() for n in kinds.values()}) > 6
+    for share in (0.007, 0.003):
+        few = replace(ours, inside=ours.inside & (np.random.default_rng(3).random(ours.inside.shape) < share))
+        assert report.items_behind(compare.Pair(record, few), groups) == behind_by_hand(record, few, groups)
     assert [want["zero_days", g] for g in FIVE] == [{ZERO: 10, SALE: 10, RUNS: n} for n in (3, 5, 8, 8, 9)] and [want["weekdays", f"FOODS_{d}"] for d in (1, 2, 3)] == [{EACH: n} for n in (17, 17, 16)]
     assert all(want["high_days", g] == {HIGH: 10, LOW: 10} and want["daily_sales", g] == {SALE: 10} for g in FIVE)
     closed = {(r["comparison"], r["row"]): r for r in read(written, CLOSED)["rows"]}
@@ -647,6 +648,22 @@ def test_nothing_comes_out_by_subtraction(written, run, apart, lines):
 def scored_days(record, held) -> int:
     """T2.4's open number, for this record."""
     return int((record.listed & held.side.inside & ~record.suspect)[:, -WINDOW:].sum())
+
+
+def test_the_items_are_counted_on_the_days_that_both_sides_have(apart, tmp_path, monkeypatch):
+    """1.4. The numbers of this set would not show it, because the item that loses days there keeps some of each kind."""
+    class Asked(Exception):
+        pass
+
+    def asked(pair, groups):
+        raise Asked(pair)
+
+    record, held, ours, *_ = apart
+    monkeypatch.setattr(report, "items_behind", asked)
+    with pytest.raises(Asked) as pair:
+        call_report(monkeypatch, tmp_path / "out")
+    right, wide = (compare.Pair(record, side).on for side in (ours, held.side))
+    assert np.array_equal(pair.value.args[0].on, right) and (right != wide).any()
 
 
 def with_days(apart, kind, n):

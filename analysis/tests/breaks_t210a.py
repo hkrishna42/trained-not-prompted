@@ -206,7 +206,7 @@ BREAKS = [  # (section, point, file, old, new, tests that must turn red)
     ("5", "both means with the zero days", P, "{NUMBERS: MEANS, LOOK: MEAN}", "{NUMBERS: MEAN, LOOK: MEAN}", [GROUPS, NO_MEANS, FOUR]),
     ("5", "the reason names the first kind of day", P, "too_few(few[0])", "too_few(few[-1])", [ALONE]),
     ("5", "a kind of day is counted among the days that count", P, "(days[mine] & pair.on[mine])", "days[mine]", [BEHIND]),
-    ("5", "those of both sides", P, "items_behind(compare.Pair(record, ours), by_selection)", "items_behind(compare.Pair(record, held.side), by_selection)", [BEHIND]),
+    ("5", "those of both sides", P, "items_behind(compare.Pair(record, ours), by_selection)", "items_behind(compare.Pair(record, held.side), by_selection)", ["test_the_items_are_counted_on_the_days_that_both_sides_have"]),
     ("5", "a zero day in a long run is another kind", P, "[zero & ~runs, ~zero]", "[zero, ~zero]", [BEHIND, FOUR]),
     ("5", "and no day that is not high", P, "[high, ~high & ~runs]", "[high, ~high]", [BEHIND, FOUR]),
     ("5", "the weekday that fewest items sold on", P, "n = [min(have(mine, d)", "n = [max(have(mine, d)", [BEHIND, FOUR]),
