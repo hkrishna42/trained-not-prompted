@@ -24,6 +24,7 @@ MODELS = (3, 6)  # 10.3: the blocks of the arms that call a model on P_LLM
 S9_SEEDS, DEV_WORLDS, DEV_SEEDS = 5, 6, 5  # 7.5; 10.1, the evaluator's 30 pairs
 CAPTIONS = {
     "costs": "The rank is among the arms that know no true parameter. It supports no claim.",
+    "pilot": "The pilot of section 10.1, on development worlds. No claim rests on it.",
     "profile": "The bands are 95% bootstrap intervals at each grid point of 0.01, and not for the whole curve. A grid point without a row has the share and the band of "
                "the one before it.",
     "per_world": "A store's interval covers its seeds and worlds here, and no other store."}
@@ -35,6 +36,7 @@ class Found:
     used: set                                       # the runs that it read
     tables: dict = field(default_factory=dict)
     sentences: list = field(default_factory=list)
+    above: set = field(default_factory=set)         # its episodes on development worlds that lie above their bound
 
     def put(self, name, rows, **where):
         if rows := [where | r for r in rows]:
@@ -85,10 +87,30 @@ def summary(values, pairs):
 
 
 def ratio(top, under, pairs):
-    """A ratio of sums over the pairs, and its bootstrap interval (13.5)."""
+    """A ratio of sums over the pairs, and its bootstrap interval (13.5); None for both where the sum below is 0."""
     top, under = np.asarray(top, float), np.asarray(under, float)
+    if not under.sum():
+        return None, None
     drawn, _ = A.draws(tuple(w for w, _ in pairs), 1)
-    return float(top.sum() / under.sum()), interval(top[drawn].sum(1) / under[drawn].sum(1))
+    above, below = top[drawn].sum(1), under[drawn].sum(1)
+    return float(top.sum() / under.sum()), interval(np.divide(above, below, out=np.full(len(above), np.nan), where=below > 0))
+
+
+def clear_of(x, limits, digits=3):
+    """A figure with as many digits as show that it is not one of these limits, where it is not (D12)."""
+    while any(abs(x - at) > A.TIE and float(A.num(x, digits)) == at for at in limits):
+        digits += 1
+    return A.num(x, digits)
+
+
+def percent(x, *limits):
+    """A share in percent. It reads 0.0%, 100.0% or one of these limits only where it is that."""
+    return f"{clear_of(100 * x, [100 * at for at in (1, *limits)], 1)}%"
+
+
+def against(x, limits):
+    """Where a figure lies between two limits. Both are inside, and so is what only rounding keeps off them (13.5, D12)."""
+    return "below" if x < limits[0] - A.TIE else "above" if x > limits[1] + A.TIE else "within"
 
 
 def warning(pairs, dev=False):
@@ -702,23 +724,251 @@ def costs(c, f):
         f.say("S9", " ".join([MEASURES["S9"], *(BESIDE_HELD["not said"].format(variant=VARIANT[p], decision=d) for p, d in under.items())]))
 
 
-# -------------------------------------------------------------------- 4.3: the inputs that training never varied
+# ------------------------------------------------------- 10.1: the official runs on development worlds, for S7 and 13.5
+KEPT, ATTEMPT_0 = "heuristic", "heuristic, attempt 0"  # the names that the decision on pilot-v1 gives the heuristic's two versions
+TUNING_SEED = "ppo, training seed 0"  # 4.3; official() names it so
+CHOSEN_ON = "chosen on these pairs among its tuning attempts"  # D40
+MODEL_SCORES = {"the kept prompt's evaluator score": "carries the winner's curse of 8 selections", "the kept prompt's score on the guard's fresh pairs": "",
+                "attempt 0's score on the guard's fresh pairs": ""}  # 7.5, S7
+PERISHABLE = ("short", "medium")
+HEADROOM, NO_PRICING_VALUE, GROSS_MARGIN, WRITTEN_OFF = 0.9, 0.1, (0.214, 0.277), (0.04, 0.12)  # 13.5's limits
+STORES = "range of store-wide gross margins reported for US grocery stores and supercenters, and for the M5 retailer as a whole, in 2011 to 2016."
+TIED = (f"{STORES} In this simulator each SKU's margin and its book price response are tied (its book elasticity is the inverse of its margin), so the store's book "
+        "price responses also differ from those the tie would give at a US grocer's margins. In which direction that moves the pricing results is not known.")
+FRAMING = {  # 13.5
+    "headroom": "On development worlds, a lightly tuned heuristic already closed most of the gap between the naive rule and the reference planner ({NS_dev}, interval {lo} "
+                "to {hi}, the best of six versions on the pairs it was chosen on), so little headroom was left for learning relative to that planner.",
+    "pricing": "In this store, pricing accounted for {PS_dev} of the gap between the naive rule and the reference planner on development worlds, so the study is in effect "
+               "one of ordering{markdowns}.",
+    "no pricing": "In this store, the reference planner gained nothing from setting prices, markdowns included, on development worlds (pricing share {PS_dev}), so the study "
+                  "is in effect one of ordering.",
+    "margin": "Under an untuned base-stock rule{expiry}, the simulated store's realised gross margin on development worlds, which the assumed margin band largely sets, was "
+              "{RGM} (interval {RGM_lo} to {RGM_hi}), ",
+    "margin within": f"within the {{lo}} to {{hi}} {STORES}", "margin above": f"above the {{lo}} to {{hi}} {TIED}", "margin below": f"below the {{lo}} to {{hi}} {TIED}",
+    "spoilage": "Under an untuned base-stock rule{expiry}, the simulated store wrote off {WR_c} (interval {WR_lo} to {WR_hi}) of the units it received in the {c} shelf-life "
+                "class on development worlds, ",
+    "spoilage within": "within the 4 to 12 percent all-cause retail loss of US fresh food groups in 2010.",
+    "spoilage above": "above the all-cause retail loss of every US fresh food group in 2010 (4 to 12 percent), so the simulated store's {c} items spoil more than US retail "
+                      "data suggest.",
+    "spoilage below": "below the all-cause retail loss of every US fresh food group in 2010 (4 to 12 percent). Expiry is only part of that loss, but the simulator's picking "
+                      "rule, oldest first, and its single daily price both understate spoilage (env_spec L7), so spoilage, and with it the value of markdowns, may be "
+                      "understated here.",
+    "unstocked": "It left {c} items unstocked on {U_c} of SKU-days, items on which its rule expected no case to pay.",
+    "unstocked in part": "It left {c} items unstocked on {U_c} of SKU-days ({u_c} SKU-days). On {e_c} of these its rule expected a case to pay, and on the others it expected "
+                         "none to.",
+    "unstocked, no reason": "It left {c} items unstocked on {U_c} of SKU-days"}
+BESIDE_FRAMING = {  # what 13.5 has the paper say beside them, in words of ours
+    "rate": "The M5 retailer's rate is consolidated and store-wide, and the scope of its cost of sales was not read (D-0123).",
+    "no reason": "No reason is given for this, because the SKU-days on which a case was expected to pay could not be counted.",
+    "chosen": "Each sentence of this paragraph was chosen by a point estimate and not by its interval, by a rule that was fixed before any result (13.5)."}
+
+
 def official(c, campaign):
-    """The official episodes of a campaign on the development pairs (10.1), in the place of the checked records. A second look is never read (7.1). An arm in
-    two versions is refused."""
-    first, versions = {}, {}
+    """The official episodes of a campaign on the evaluator's development pairs (10.1), in the place of the checked records. A second look is never read (7.1).
+    Two versions of an arm have the names that the campaign's decision gives them, and a training seed outside the final ten has one of its own."""
+    versions, by = c.log.config.get("versions", {}).get(campaign, ({}, None))
+    if by:
+        c.log.decision(by)
+    first, trees, on = {}, {}, {}
     for run in c.log.runs.values():  # in the order of their starts
         if run.campaign != campaign or not run.ok or run.sealed or run.id in c.log.config["stale"]:
             continue
         if what := R.files_differ(run, []):
             raise R.Refused(f"{run.id} of {campaign}: {what}")
-        if versions.setdefault(run.arm, R.version(run.start)) != R.version(run.start):
+        tree = R.version(run.start)
+        names = [name for name, x in versions.get(run.arm, {run.arm: tree}).items() if x == tree]
+        if not names:
+            raise R.Refused(f"{run.id} of {campaign} played a version of {run.arm} that {by} does not name (7.1)")
+        if run.arm not in versions and trees.setdefault(run.arm, tree) != tree:
             raise R.Refused(f"{campaign} has two versions of {run.arm}, and the configuration does not tell them apart (7.1)")
-        for k, r in run.records.items():
-            first.setdefault(k, r)
+        for (_, world, seed, k), r in run.records.items():
+            for name in names if as_drawn(r) else ():
+                name, own = (name, k) if k is None or k in R.PPO_SEEDS else (f"{name}, training seed {k}", None)
+                first.setdefault((name, world, seed, own), r)
+                on.setdefault((name, own), set()).add((world, seed))
+    every, n = set().union(*on.values()), DEV_WORLDS * DEV_SEEDS
+    for (name, k), there in on.items():
+        if there != every or len(every) != n:
+            raise R.Refused(f"{campaign} has {len(there)} development pairs of {name}{'' if k is None else f' with training seed {k}'} and {len(every)} of all arms together, "
+                            f"and the evaluator has {n} (10.1)")
     return replace(c, records=first, missing={})
 
 
+def on_development_worlds(c):
+    """S7's episodes, those of dev-v1. For a reference arm that was not played there again pilot-v1's stand in, if every run of dev-v1 records the freeze under
+    which they were played (D22)."""
+    dev = official(c, "dev-v1")
+    lacking = [arm for arm in ("naive", "hindsight", *(() if A.not_available(c, "oracle") else ("oracle",))) if not any(k[0] == arm for k in dev.records)]
+    if not dev.records or not lacking:
+        return dev
+    pairs, starts = {k[1:3] for k in dev.records}, [c.log.runs[name].start for name in {r["run_id"] for r in dev.records.values()}]
+    pilots = official(c, "pilot-v1").records
+    for arm in lacking:
+        own = {k: r for k, r in pilots.items() if k[0] == arm}
+        if {k[1:3] for k in own} != pairs:
+            raise R.Refused(f"{arm} has no official episode on the development pairs of dev-v1, there or in pilot-v1 (D22)")
+        trees = {start["freezes"].get(f"arm:{arm}") for start in (*starts, *(c.log.runs[r["run_id"]].start for r in own.values()))}
+        if len(trees) != 1 or None in trees:
+            raise R.Refused(f"the runs of dev-v1 do not all record the tree of arm:{arm} that pilot-v1 played, so its episodes cannot stand in for it (D22)")
+        dev.records |= own
+    return dev
+
+
+def pilot(c):
+    """The pilot's episodes (10.1) in the place of the checked records, each arm in one version: of the heuristic the one kept after attempt 5."""
+    found = official(c, "pilot-v1")
+    return A.fallback(replace(found, records={k: r for k, r in found.records.items() if k[0] == r["arm"]}))
+
+
+def hold(c, campaign, f):
+    """D-0345's stop on development worlds: the episodes above the bound of their pair, for the one function that decides on them."""
+    bounds = {k[1:3]: r["hindsight_bound"] for k, r in c.records.items() if k[0] == "hindsight"}
+    played = {(r["run_id"], (r["arm"], *R.place(r))): r["profit"] for r in c.records.values()}  # one version can stand under two names
+    over = {f"{R.show(k)} of {run}" for (run, k), profit in played.items() if k[1:3] in bounds and A.above(profit, bounds[k[1:3]])}
+    f.above |= over
+    n = sum(k[1:3] in bounds for _, k in played)
+    f.put("dev_held_to_the_bound", [{"on": campaign, "compared": n, "without_a_bound": len(played) - n, "above": len(over)}])
+
+
+def dev_table(c, f):
+    """S7: the development score of every arm that a loop tuned, next to its test IQM and mean (D22, D40)."""
+    if why := shut(c, 1):
+        f.wait("S7", why)
+        return
+    raw = on_development_worlds(c)
+    if not raw.records:
+        f.wait("S7", "no official run of campaign dev-v1")
+        return
+    dev, pairs = A.fallback(raw), sorted({k[1:3] for k in raw.records})
+    hold(dev, "dev-v1", f)
+
+    def put(arm, score, note, own, where, planned):
+        test = per_arm(c, (arm,), planned, f.used)[0]
+        f.put("dev_and_test", [{"arm": arm, "dev_score": score, "note": note, **own, "test_on": where, **{
+            f"test_{x}": test[x] for x in ("iqm", "iqm_95", "mean", "mean_95", "pairs", "episodes", "own_errors", "warning")}, "not_yet": test["not_yet"]}])
+    for arm in on_list(c, 1, 2):
+        if arm == "naive" or arm in REFERENCES:
+            continue
+        b = 2 if arm.startswith("pac-") else 1
+        for name, score, note in ((arm, "the mean of the ten final seeds", ""), (TUNING_SEED, "the tuning seed", "carries the winner's curse of 30 selections")
+                                  ) if arm == "ppo" else ((arm, "the final dev score", CHOSEN_ON),):
+            if why := shut(c, b) or ("" if any(k[0] == name for k in dev.records) else "it has no official run in dev-v1"):
+                f.wait(f"S7, {arm}: {score}", why)
+                continue
+            there, on_test = ({R.version(c.log.runs[r["run_id"]].start) for r in x.records.values() if r["arm"] == arm} for x in (raw, c))
+            if on_test and there != on_test:
+                raise R.Refused(f"the runs of {arm} in dev-v1 record another version than its runs on the test worlds, and S7 sets the two side by side (7.5)")
+            r = per_arm(dev, (name,), pairs, f.used, dev=True)[0]
+            put(arm, score, note, {f"dev_{x}": r[x] for x in ("mean", "mean_95", "pairs", "episodes", "warning")} | {k: v for k, v in r.items() if k.isdigit()},
+                "P_test", A.base_pairs(c, b, (arm,)))
+    for b in (b for b in MODELS if b in c.log.lines):
+        for arm in on_list(c, b):
+            if why := shut(c, b):
+                f.wait(f"S7, {arm}", why)
+                continue
+            for score, note in (MODEL_SCORES if arm.startswith("llm-") else {"the final dev score": ""}).items():
+                if not (d := c.log.config.get("recorded", {}).get(arm, {}).get(score)):
+                    f.wait(f"S7, {arm}: {score}", "the configuration's `recorded` names no decision for it")
+                    continue
+                c.log.decision(d)
+                put(arm, score, note, {"dev_mean": f"recorded in {d}"}, "P_LLM", A.base_pairs(c, b, (arm,)))
+
+
+def pricing_share(c, pairs, used):
+    """5.6: each pair's pricing share, NaN where it is not defined, and everywhere under the fallback."""
+    if A.not_available(c, "oracle-list"):
+        return np.full(len(pairs), np.nan)
+    return 1 - ns(c, "oracle-list", pairs, used)[:, 0]
+
+
+def realism(c, arm, pairs, used):
+    """13.5's figures of one arm on the pilot's pairs, each a ratio of sums: {name: (the ratio, its interval, the sum above, the sum below)}. RGM is the realised
+    gross margin. For each perishable class, written off is a share of the units received, and unstocked one of the class's SKU-days."""
+    parts = {"RGM": (lambda r: r["revenue"] - r["cogs"] - r["spoilage_cost"], "revenue")}
+    for x in PERISHABLE:
+        parts |= {f"written_off_{x}": (lambda r, x=x: r["spoiled_units_by_class"][x], lambda r, x=x: r["received_units_by_class"][x]),
+                  f"unstocked_{x}": (lambda r, x=x: r["unstocked_sku_days_by_class"][x], lambda r, x=x: r["order_clips_by_class"][x]["sku_days"])}
+    sums = {name: [read(c, arm, pairs, used, what)[:, 0] for what in both] for name, both in parts.items()}
+    return {name: (*ratio(top, under, pairs), int(top.sum()), int(under.sum())) for name, (top, under) in sums.items()}
+
+
+def framing(c, f):
+    """13.5: the sentences that the pilot decides, each chosen by a point estimate against its fixed limits, and the figures beside them (10.1)."""
+    raw = official(c, "pilot-v1")
+    if not raw.records:
+        f.wait("what the pilot decides (13.5)", "no official run of campaign pilot-v1")
+        return
+    dev, pairs, gone = A.fallback(raw), sorted({k[1:3] for k in raw.records}), A.not_available(c, "oracle")
+    for arm in ("naive", *(("hindsight",) if gone else ("oracle", "oracle-list")), KEPT, ATTEMPT_0):
+        if not any(k[0] == arm for k in raw.records):
+            raise R.Refused(f"pilot-v1 has no episode of {arm}")
+    hold(dev, "pilot-v1", f)
+    f.put("pilot", [r | {"note": "the best of up to six versions on the pairs it was chosen on (10.1)" if r["arm"] == KEPT else ""}
+                    for r in per_arm(dev, ("naive", "oracle", "hindsight", "oracle-list", KEPT, ATTEMPT_0), pairs, f.used, dev=True)])
+    some, warned, below_list = with_a_gap(dev, pairs, f.used), warning(pairs, dev=True), c.log.config.get("markdowns", True)
+    if not some:
+        raise R.Refused("no development pair of pilot-v1 has D above 0, so 13.5's rules have nothing to read (5.4)")
+    words = {"markdowns": " with markdowns" if below_list else "", "expiry": " with expiry-triggered markdowns" if below_list else ""}
+
+    def rule(name, reads, limits, outcome, value="", ends=(), **more):
+        f.put("framing", [{"rule": name, "reads": reads, "value": value, "value_95": " to ".join(ends), "limits": limits, "outcome": outcome, **more, "warning": warned}])
+
+    def in_the_abstract_too(text):
+        f.say("pilot", text)
+        f.say("pilot", text, where="abstract")
+
+    s = summary(ns(dev, KEPT, some, f.used), some)
+    met, value, ends = s["mean"] >= HEADROOM - A.TIE, clear_of(s["mean"], (HEADROOM,)), [A.num(x) for x in s["mean_95"]]
+    rule("little headroom", f"the mean NS of {KEPT}, the version kept after attempt 5", f"{HEADROOM} or more", "met" if met else "not met", value, ends)
+    if met:
+        in_the_abstract_too(FRAMING["headroom"].format(NS_dev=value, lo=ends[0], hi=ends[1]))
+
+    reads, limits = "the mean pricing share, 1 less the NS of oracle-list", f"{NO_PRICING_VALUE} or less"
+    if gone:
+        rule("little pricing value", reads, limits, gone, the_paper_calls_itself="")
+    else:
+        s = summary(pricing_share(dev, some, f.used), some)
+        met, worth, value = s["mean"] <= NO_PRICING_VALUE + A.TIE, s["mean"] > A.TIE, percent(s["mean"], NO_PRICING_VALUE)
+        rule("little pricing value", reads, limits, "met" if met else "not met", value, map(percent, s["mean_95"]), iqm=percent(s["iqm"]),
+             iqm_95=" to ".join(map(percent, s["iqm_95"])), the_paper_calls_itself=f"an ordering study{words['markdowns'] if worth else ''}" if met else "")
+        if met:
+            in_the_abstract_too(FRAMING["pricing" if worth else "no pricing"].format(PS_dev=value, **words))
+
+    counts = [((c.log.runs[name].result or {}).get("metrics") or {}).get("e_c") or {} for name in {r["run_id"] for k, r in raw.records.items() if k[0] == ATTEMPT_0}]
+    e_c = {x: sum(n[x] for n in counts) for x in PERISHABLE if all(x in n for n in counts)}
+    chosen, *_ = found = [None if A.not_available(c, arm) else realism(dev, arm, pairs, f.used) for arm in (ATTEMPT_0, "naive", "oracle")]
+    for arm, got in zip((ATTEMPT_0, "naive", "oracle"), found, strict=True):
+        if not got:
+            f.put("store_realism", [{"arm": arm, "mark": gone}])
+            continue
+        row = {"arm": arm}
+        for name, (x, ends, _, _) in got.items():
+            show = (lambda v: clear_of(v, GROSS_MARGIN)) if name == "RGM" else lambda v: percent(v, *WRITTEN_OFF)
+            row |= {name: "" if x is None else show(x), f"{name}_95": "" if x is None else " to ".join(map(show, ends))}
+        for x in PERISHABLE:
+            row |= {f"unstocked_sku_days_{x}": got[f"unstocked_{x}"][2], f"sku_days_{x}": got[f"unstocked_{x}"][3]}
+            row |= {f"a_case_expected_{x}": e_c.get(x, "not reported")} if arm == ATTEMPT_0 else {}
+        f.put("store_realism", [row | {"warning": warned}])
+
+    x, ends, _, _ = chosen["RGM"]
+    value, ends, which, (lo, hi) = clear_of(x, GROSS_MARGIN), [A.num(v) for v in ends], against(x, GROSS_MARGIN), map(str, GROSS_MARGIN)
+    rule("margin", f"the realised gross margin of {ATTEMPT_0}", f"{lo} to {hi}", which, value, ends)
+    f.say("pilot", FRAMING["margin"].format(RGM=value, RGM_lo=ends[0], RGM_hi=ends[1], **words) + FRAMING[f"margin {which}"].format(lo=lo, hi=hi), BESIDE_FRAMING["rate"])
+    for own in PERISHABLE:
+        x, ends, _, _ = chosen[f"written_off_{own}"]
+        name, reads, limits = f"spoilage, {own} life", f"the share of the units received that {ATTEMPT_0} wrote off", " to ".join(map(str, WRITTEN_OFF))
+        if x is None:
+            rule(name, reads, limits, "no unit received")
+            continue
+        value, ends, which, (share, _, days, _) = percent(x, *WRITTEN_OFF), [*map(percent, ends)], against(x, WRITTEN_OFF), chosen[f"unstocked_{own}"]
+        rule(name, reads, limits, which, value, ends)
+        left = FRAMING["unstocked, no reason" if own not in e_c else "unstocked in part" if e_c[own] else "unstocked"].format(c=own, U_c=percent(share), u_c=days, e_c=e_c.get(own))
+        f.say("pilot", FRAMING["spoilage"].format(WR_c=value, WR_lo=ends[0], WR_hi=ends[1], c=own, **words) + FRAMING[f"spoilage {which}"].format(c=own)
+              + f" {left.removesuffix('.')}.", *([] if own in e_c else [BESIDE_FRAMING["no reason"]]))
+    f.say("pilot", BESIDE_FRAMING["chosen"])
+
+
+# -------------------------------------------------------------------- 4.3: the inputs that training never varied
 PLACES = {"P_test": "the input counts on P_test, and 4.3's sentences beside C2.1", "dev-v1": "the input counts on the development worlds", "S8": "the input counts in S8",
           "S9": "the input counts in S9"}
 INPUT_DAYS = {"held": "held_input_days", "untrained": "untrained_input_days", "at the clip": "clip_input_days"}
@@ -758,14 +1008,6 @@ def recounted(c, part):
     if not (runs := {of.records[k]["run_id"] for pairs in sets.values() for k in of_ppo(of, pairs)}):
         raise R.Refused(f"the recount of {part}: ppo's final seeds have no episode there, and no share stands without them (4.3)")
     return "" if R.recount(c.log, part, entry, after, [{r} for r in sorted(runs)] if part == "S8" else [runs]) else WAITING["counts"]
-
-
-def percent(x):
-    """A share in percent, with more digits where it would else be printed as 0.0% or as 100.0% although it is not."""
-    y, digits = 100 * x, 1
-    while y < 100 and float(A.num(y, digits)) == 100:
-        digits += 1
-    return f"{A.num(y, digits)}%"
 
 
 def pooled(top, under):
@@ -866,10 +1108,12 @@ def add(res, c):
     f = Found(res.used)
     if odd := c.log.config.get("held_fault", {}).keys() - {"S8", *LABELS}:
         raise R.Refused(f"`held_fault` names {A.join(sorted(odd))}, and it can have S8 and the parameters of S9 (D36)")
-    for what, part in (("the second list", lambda c, own: seconds(res, c, own)), ("7.3 and S6", per_set), ("S8", regimes), ("S9", costs), ("the input counts", input_shares)):
+    for what, part in (("the second list", lambda c, own: seconds(res, c, own)), ("7.3 and S6", per_set), ("S7", dev_table), ("S8", regimes), ("S9", costs),
+                       ("the input counts", input_shares), ("what the pilot decides (13.5)", framing)):
         own = Found(res.used)
         try:
             part(c, own)
+            A.hold_to_bound(res, c, own.above)
         except R.Refused as e:
             if not res.first:  # section 16: the configuration was written for the later state
                 raise
@@ -888,4 +1132,5 @@ def add(res, c):
     last = max((i for i, x in enumerate(res.sentences) if (x["place"], x["where"]) == ("H2", "results")), default=None)
     if last is not None:  # D28: beside C2.1, directly after H2's sentences
         res.sentences[last + 1:last + 1] = [x for x in f.sentences if x["place"] == "H2 C2.1"]
-    res.sentences += [x for x in f.sentences if x["place"] != "H2 C2.1"]
+    res.sentences[:0] = [x for x in f.sentences if x["where"] == "abstract"]  # 13.5: before the abstract's first sentence
+    res.sentences += [x for x in f.sentences if x["place"] != "H2 C2.1" and x["where"] != "abstract"]

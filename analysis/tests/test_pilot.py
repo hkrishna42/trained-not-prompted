@@ -208,7 +208,7 @@ def test_an_episode_above_its_bound_on_a_development_world(c, made):
     own = runs(c, "dev-v1", "ppo", seed=103)[0]
     own.records["ppo", DEV[0], 1000, 103]["profit"] = 250.1
     res = A.results(c, ("H2",))
-    with pytest.raises(R.Refused, match=f"1 episode is above the hindsight bound of its pair: ppo/{DEV[0]}/1000/103 of {own.id}") as e:
+    with pytest.raises(R.Refused, match=f"one episode is above the hindsight bound of its pair: ppo/{DEV[0]}/1000/103 of {own.id}") as e:
         D.add(res, c)
     assert "250.1" not in str(e.value)
     c.log.config["above_bound"] = {f"ppo/{DEV[0]}/1000/103 of {own.id}": made.recorded}
@@ -216,6 +216,23 @@ def test_an_episode_above_its_bound_on_a_development_world(c, made):
     D.add(res, c)
     assert scores(res)["ppo", "the mean of the ten final seeds"]["dev_mean"] == "0.720" and res.above == {f"ppo/{DEV[0]}/1000/103 of {own.id}"}
     assert res.tables["dev_held_to_the_bound"] == [{"on": "dev-v1", "compared": 64, "without_a_bound": 0, "above": 1}, {"on": "pilot-v1", "compared": 24, "without_a_bound": 0, "above": 0}]
+
+
+@pytest.mark.parametrize("tree", [KEPT, FIRST])
+def test_each_version_of_the_pilots_heuristic_is_held_to_its_bound(c, made, tree):
+    own = runs(c, "pilot-v1", "heuristic", tree)[1]
+    own.records["heuristic", DEV[1], 1000, None]["profit"] = 251.0
+    assert found(D.framing, c).above == {f"heuristic/{DEV[1]}/1000/- of {own.id}"}
+    without(c, *runs(c, "pilot-v1", "heuristic", FIRST if tree == KEPT else KEPT))
+    c.log.config["versions"] = {"pilot-v1": [{"heuristic": {"heuristic": tree, "heuristic, attempt 0": tree}}, made.recorded]}
+    assert of(found(D.framing, c), "dev_held_to_the_bound") == [{"on": "pilot-v1", "compared": 20, "without_a_bound": 0, "above": 1}], "one version under two names is counted once"
+
+
+def test_an_episode_without_a_bound(c):
+    for r in runs(c, "pilot-v1", "hindsight"):
+        r.start["freezes"] = {}
+    without(c, *runs(c, "pilot-v1", "hindsight"))
+    assert of(found(D.framing, c), "dev_held_to_the_bound") == [{"on": "pilot-v1", "compared": 0, "without_a_bound": 20, "above": 0}]
 
 
 def test_a_file_that_is_not_the_one_in_the_ledger(tmp_path):

@@ -335,6 +335,7 @@ def test_two_episodes_and_all_three_variants_under_a_decision(c, made, monkeypat
     ([(FIRST, ORDER)], [], "the feature map", FIRST),
     ([(FIRST, ORDER)], [FIRST], "the simulator", "the simulator"),
     ([(FIRST, ORDER), (f"naive/{W2}.P31/0/-", ORDER)], [FIRST], "the feature map", "naive"),
+    ([(FIRST, ORDER), (f"naive/{W2}.P31/0/-", ORDER)], [FIRST, f"naive/{W2}.P31/0/-"], "the feature map", "naive reads no cost"),
     ([(FIRST, at(("sales", 0, 0), ("lost", 0, 0)))], [FIRST], "the feature map", "10.6"),
     ([(FIRST, at(("sales", 0, 0), ("action_order", 1, 0), ("order_placed", 1, 0)))], [FIRST], "the feature map", "10.6"),
     ([(FIRST, at(("action_order", 0, 0), ("sales", 1, 0), ("on_hand_end", 0, 1)))], [FIRST], "the feature map", "10.6"),
@@ -659,9 +660,10 @@ def test_a_decision_in_the_place_of_a_note(c, made):
 def test_these_parts_in_the_one_result(made):
     res = A.results(made.c, ("H2",))
     before = [x["text"] for x in res.sentences if (x["place"], x["where"]) == ("H2", "results")]
+    res.sentences.append({"place": "H1", "where": "results", "text": "a sentence of another family"})
     D.add(res, A.fallback(made.c))
     body = [x for x in res.sentences if x["where"] == "results"]
-    assert [x["text"] for x in body[:len(before) + 2]] == [*before, UNTRAINED, CLIPPED] and {x["place"] for x in body[len(before):][:2]} == {"H2 C2.1"}
+    assert [x["text"] for x in body[:len(before) + 2]] == [*before, UNTRAINED, CLIPPED] and [x["place"] for x in body[len(before):][:3]] == ["H2 C2.1", "H2 C2.1", "H1"]
     assert not any(x["place"].startswith(("S8", "S9", "H2 C2.1")) for x in res.sentences if x["where"] == "abstract")
     assert {*res.tables} >= {"regimes", "costs", "play", "input_shares", "clip_by_field"} and len(rows(res, "second_list", list="S8")) == 6
     used = {r["run_id"] for k, r in made.c.records.items() if k[1].endswith((".constrained", ".P31"))}
