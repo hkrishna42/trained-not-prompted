@@ -136,7 +136,7 @@ FRONT = ("This check changes one setting of the test worlds and shows it in the 
          "trained policies' score less the tuned heuristic's is lower than without the change. In this family the shift first shows in {what}, which the design fixes in every "
          "world the trained policies were trained and tuned on: {why}. The trained policies hold those inputs at their fixed values (section 4.3), so they meet the shift only "
          "through its effect on the inputs they read. {formula}Part of any decline here is therefore built into the design. ")
-OF_S8 = (FRONT.format(what="the pricing regime (`pricing_regime`)", why="every world in training has the free pricing regime", formula="") +
+OF_S8 = (FRONT.format(what="the pricing regime (pricing_regime)", why="every world in training has the free pricing regime", formula="") +
          "The tuned heuristic does not read the pricing regime either. The simulator clips its prices by the same rule, and it was not retuned.")
 MEASURES_S8 = ("For the trained policies, S8 therefore measures how their scores hold up when the simulator clips the prices of a policy that cannot see the regime, not how they "
                "adapt to it.")
@@ -399,9 +399,9 @@ def test_a_variant_that_is_not_the_designs(c, monkeypatch, field, value, words):
 def test_the_sentences_of_s9(c):
     f, after = found(D.costs, c), ("This change reaches none of the inputs they read. On each pair the trained policies therefore price and order exactly as they do without it, and "
                                    "only their costs are counted again.")
-    for param, what, why in (("P31", "the holding rate (`holding_rate`)", "every world in training has the same holding rate"),
-                             ("P32", "the order fee (`order_fee`)", "every world in training has the same order fee"),
-                             ("P45", "the disposal rate (`disposal_rate`)", "disposal costs nothing in any world in training")):
+    for param, what, why in (("P31", "the holding rate (holding_rate)", "every world in training has the same holding rate"),
+                             ("P32", "the order fee (order_fee)", "every world in training has the same order fee"),
+                             ("P45", "the disposal rate (disposal_rate)", "disposal costs nothing in any world in training")):
         assert texts(f, f"S9 {param}") == [FRONT.format(what=what, why=why, formula="The tuned heuristic reads them by formula. ") + after]
     assert texts(f, "S9 P42") == [] and texts(f, "S9") == [MEASURE]
 
