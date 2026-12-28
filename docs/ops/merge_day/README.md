@@ -74,7 +74,9 @@ never squashed. Take each commit from the worktree when the day comes, since som
 6. T3.5a (`t35a`; `f7104b3` in the rehearsal), after it has taken over T4.2d's last commit.
 7. T2.10a, if it is not in yet. It needs no signature, but its report reads `storegym.world.K_MAX`, which comes with T2.6c. It has to be in before T2.4 reads a sale.
 
-The test kit in `analysis/tests` needs no change (event 3147 is settled by bb20ac2). After T3.1's merge the push check stops
+The test kit in `analysis/tests` takes one commit with each of three merges, from stats-analyst's branch `t3.7b-kit-merge-day` and in its order: `7617371` with T3.1,
+`5ddca3b` with T3.3b, `cefb9c6` with T4.2d. No test fails without them. They end what the format test lets pass until then, and `T4.2d-expected.md` (section 2, point 6)
+counts on the last one. After T3.1's merge the push check stops
 seven `llm_calls.jsonl` files of 25 December: look at them, then add their run IDs to `docs/ops/looked_at_runs.txt`.
 
 ## 5. The runs, by run-operator from main
