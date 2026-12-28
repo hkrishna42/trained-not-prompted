@@ -65,6 +65,12 @@ def test_a_run_of_the_loop_that_is_no_attempt(lab):
         attempts(lab)
 
 
+def test_a_dev_run_that_nothing_names_is_no_attempt(lab):
+    loop(lab)
+    tuned(lab, kind="dev", cost=0.5)
+    assert attempts(lab) == ROW
+
+
 def test_an_entry_without_attempt_0(lab):
     loop(lab)
     lab.config["attempts"]["heuristic"]["attempt_0"] = []
