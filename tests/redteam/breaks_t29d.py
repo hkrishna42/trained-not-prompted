@@ -3,9 +3,10 @@ test module: pytest does not collect it. Run from the repository root, under ./h
 
     uv run --locked --no-editable python tests/redteam/breaks_t29d.py
 
-Each fault is an exact text replacement in a copy of the checkout; its text must occur exactly once in the two programs. The tests named
-beside it run on that copy, and first on an unchanged copy, which must pass. A fault is noticed when a test fails; an error in a fixture
-or an import does not count. Two are tried at a time. Writes result.json into $HARNESS_RUN_DIR."""
+Each fault is an exact text replacement in a copy of the checkout; its text must occur exactly once in the two programs and the runner,
+whose rows one of them reads. The tests named beside it run on that copy, and first on an unchanged copy, which must pass. A fault is
+noticed when a test fails; an error in a fixture or an import does not count. Two are tried at a time. Writes result.json into
+$HARNESS_RUN_DIR."""
 import json
 import os
 import shutil
@@ -17,7 +18,7 @@ from multiprocessing.pool import ThreadPool
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CODE = {f: (ROOT / f).read_text() for f in ("tests/redteam/endgame.py", "tests/redteam/attack.py")}
+CODE = {f: (ROOT / f).read_text() for f in ("tests/redteam/endgame.py", "tests/redteam/attack.py", "experiments/evaluate.py")}
 P, A = "tests/redteam/test_t29d_endgame.py", "tests/redteam/test_t29d_attack.py"
 RED, MARKS = (f"red_teams_does_and_ends and {x}-180" for x in ("basestock", "markdown"))  # beside the red team's own, on their first pair
 ANY = "any_morning"                                                                          # and on mornings drawn at random
@@ -121,6 +122,7 @@ BREAKS = [  # the rule, the fault, old text, new text, test file, the names of t
     ("D", "a run on another world file goes unnoticed", KEY,
      KEY.replace('e["world_sha256"]', '{w["world_id"]: x for w, x, _ in pairs}.get(e["world_id"])'), P, "oracle_less_naive"),
     ("D", "two episodes of one pair go unnoticed", "if key in got:", "if False:", P, "oracle_less_naive"),
+    ("D", "the runner does not hash the file as it is", "json.loads(raw), sha256(raw)", "json.loads(raw), sha256(raw.strip())", P, "runner_itself"),
     # section 4: the figures
     ("figures", "n for n - 1", "ddof=1", "ddof=0", P, "figures_by_hand"),
     ("figures", "30 for n", "np.sqrt(len(x))", "np.sqrt(30)", P, "figures_by_hand"),
@@ -204,7 +206,7 @@ BREAKS = [  # the rule, the fault, old text, new text, test file, the names of t
 def judge(old, new, file, names):
     """pytest's verdict, and what failed, in a copy of the checkout in which new stands for old."""
     with tempfile.TemporaryDirectory(prefix="breaks_t29d_") as copy:
-        for f in ("experiments", "src", "tests", "configs", "analysis", "prompts"):
+        for f in ("experiments", "src", "tests", "configs", "analysis", "prompts", "tools"):
             shutil.copytree(ROOT / f, Path(copy, f), ignore=shutil.ignore_patterns("__pycache__", "out"))
         shutil.copy(ROOT / "pyproject.toml", copy)
         [(f, text)] = [(f, text) for f, text in CODE.items() if old in text]

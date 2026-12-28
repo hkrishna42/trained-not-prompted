@@ -15,6 +15,8 @@ import numpy as np
 import pytest
 import theirs
 
+from experiments import evaluate
+from experiments.arms import naive
 from tests.redteam import endgame
 
 ROOT, T = Path(__file__).resolve().parents[2], 180
@@ -380,14 +382,31 @@ def ran(arm, world_id, seed, profit, digest="aa"):
 
 def test_d_is_the_oracle_less_naive_on_the_same_pair(tmp_path):
     pairs = [(bare("made-x"), "aa", 1), (bare("made-x"), "aa", 2), (bare("made-y"), "bb", 1)]
-    naive = episodes(tmp_path / "a", [ran("naive", "made-x", 1, 10), ran("naive", "made-x", 2, 20), ran("naive", "made-z", 5, 0)])
+    first = episodes(tmp_path / "a", [ran("naive", "made-x", 1, 10), ran("naive", "made-x", 2, 20), ran("naive", "made-z", 5, 0)])
     rest = [ran("naive", "made-y", 1, 30, "bb"), ran("oracle", "made-y", 1, 29, "bb"), ran("oracle", "made-x", 2, 50),
             ran("oracle", "made-x", 1, 15)]
-    assert endgame.gaps(pairs, [naive, episodes(tmp_path / "b", rest)]).tolist() == [5, 30, -1]
+    assert endgame.gaps(pairs, [first, episodes(tmp_path / "b", rest)]).tolist() == [5, 30, -1]
     for i, bad in enumerate((rest[:3], [*rest[:3], ran("oracle", "made-x", 1, 15, "ab")], [*rest, rest[3]],
                              [*rest, ran("naive", "made-x", 1, 10)])):
         with pytest.raises(SystemExit, match="made-x"):
-            endgame.gaps(pairs, [naive, episodes(tmp_path / f"c{i}", bad)])
+            endgame.gaps(pairs, [first, episodes(tmp_path / f"c{i}", bad)])
+
+
+def test_d_from_the_rows_that_the_runner_itself_writes(tmp_path, monkeypatch):
+    """The rows above are written by hand. A field that experiments/evaluate.py renames, or another hash of the world file, would stop the
+    probe on the day it is wanted."""
+    monkeypatch.setattr(endgame, "PAIRS", 1)
+    files = [written(tmp_path / f, [theirs.store(1, n=2, t=40, family=f, world_id=f"made-{f}")])[0] for f in ("dev", "train")]
+    files[0].write_text(files[0].read_text() + "\n")             # as scripts/worlds.py ends a file
+    env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
+    for arm in ("naive", "oracle"):
+        (tmp_path / arm).mkdir()
+        subprocess.run([sys.executable, "-m", "experiments.evaluate", "--arm", arm, "--world", files[0], "--seeds", "1000"], cwd=ROOT,
+                       env=env | {"HARNESS_RUN_DIR": str(tmp_path / arm)}, capture_output=True, check=True)
+    [(world, *_)] = pairs = endgame.pairs_of(files, [1000])["dev"]
+    best = evaluate.play("oracle", world, 1000, kind=None, run_id=None, campaign=None)["summary"]["profit"]
+    [D] = endgame.gaps(pairs, [tmp_path / "naive", tmp_path / "oracle"])
+    assert D == pytest.approx(best - theirs.play(world, 1000, naive.make)["reward"].sum(), rel=1e-12)
 
 
 # ---------------------------------------------------------------- the program
