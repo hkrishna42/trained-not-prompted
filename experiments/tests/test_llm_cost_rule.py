@@ -86,6 +86,24 @@ def test_the_step_reached_at_the_limit_itself_and_one_cent_beside_it(n, unspent,
     assert (p["total_usd"] <= p["limit_usd"]) == (step < 7)
 
 
+# ------------------------------------------------------------------ the fee on credits (section 9)
+@pytest.mark.parametrize("unspent, fee, step, limit", [("633.00", "0.055", 7, "540"), ("1212.625", "0.25", 5, "873.09"), ("1212.624", "0.25", 6, None)])
+def test_the_fee_on_buying_credits_comes_out_of_the_unspent_money(unspent, fee, step, limit):
+    p = R.project(D(unspent), [A, B, C], D(fee))
+    assert p["step"] == step and (limit is None or p["limit_usd"] == D(limit))
+
+
+def test_the_money_needed_and_the_free_tenth_count_the_fee():
+    p = R.project(D(1250), [costs("0.09", "0.45"), B, C], D("0.25"))  # 1,000.00 of credits: section 3's first hand case
+    assert p["unspent_needed_usd"][5] == D("1212.625") and p["outages_in_the_free_tenth"][0] == 5
+
+
+@pytest.mark.parametrize("bad", [D("-0.01"), D(1), D("5.5"), D("NaN"), 0.055, True, None, "0.055"])
+def test_a_fee_that_is_no_share_of_at_least_0_and_below_1_is_refused(bad):
+    with pytest.raises(ValueError, match="fee"):
+        R.project(D(600), [A, B], bad)
+
+
 # ------------------------------------------------------------------ outages (section 3)
 @pytest.mark.parametrize("unspent, reserve, outages", [("1000.00", "0.40", 5), ("999.99", "0.40", 4), ("1000.00", "0.41", 4),
                                                        ("1000.00", "2.01", 0)])
@@ -109,9 +127,9 @@ def test_nothing_to_spend_a_reserve_of_0_and_no_or_more_than_three_models_are_re
 
 
 # ------------------------------------------------------------------ the run
-MEASURED = {"unspent_usd": 1319.3, "choices": [["m/a", "m/b", "m/c"], ["m/a", "m/b"]],
+MEASURED = {"unspent_usd": 1319.3, "fee": 0, "choices": [["m/a", "m/b", "m/c"], ["m/a", "m/b"]],
             "models": {f"m/{k}": {x: float(v) for x, v in m.items()} for k, m in zip("abc", (A, B, C), strict=True)}}
-PLANNED = {"unspent_usd": 600, "choices": [["m/a", "m/b"]], "prompt_bytes": 40000, "max_tokens": 16000,
+PLANNED = {"unspent_usd": 600, "fee": 0, "choices": [["m/a", "m/b"]], "prompt_bytes": 40000, "max_tokens": 16000,
            "prices": {"m/a": {"prompt": "0.000002", "completion": "0.00001"}, "m/b": {"prompt": "0.000001", "completion": "0.000005"}},
            "tokens": {"answer and notes": {"day": [25000, 3000], "iteration": [10000, 5000]}}}
 
@@ -159,6 +177,35 @@ def test_the_printed_money_is_rounded_up_so_that_it_is_never_too_little(run, cap
     assert row == "| measured | m/a + m/b + m/c | 3, P_LLM at 12 pairs | 711 | 971 | 1,320 | 2,752 | 6, 6, 6 |"  # 710.90, 970.10, 1,319.30, 2,751.10
 
 
+def day_out(tokens, **more):
+    return PLANNED | {"tokens": {"x": {"day": [25000, tokens], "iteration": [10000, 5000]}}} | more
+
+
+@pytest.mark.parametrize("tokens, step", [(380, 5), (381, 6), (2371, 6), (2372, 7)])
+def test_a_planning_estimate_gives_the_output_a_day_up_to_which_12_and_6_pairs_hold(run, capsys, tokens, step):
+    [p] = run(day_out(tokens), mock=True)["projections"]
+    assert p["output_tokens_a_day_up_to"] == {"12 pairs": 380, "6 pairs": 2371} and p["step"] == step
+    assert capsys.readouterr().out.splitlines()[-1].endswith(" | 380 | 2,371 |")
+
+
+def test_where_no_output_fits_the_program_says_none(run, capsys):
+    [p] = run(day_out(3000, unspent_usd=500), mock=True)["projections"]
+    assert p["output_tokens_a_day_up_to"] == {"12 pairs": None, "6 pairs": 1138}
+    assert capsys.readouterr().out.splitlines()[-1].endswith(" | none | 1,138 |")
+
+
+def test_the_fee_reaches_the_projection_and_the_output_limits(run):
+    [p] = run(day_out(380, unspent_usd=633, fee=0.055), mock=True)["projections"]
+    assert D(p["limit_usd"]) == 540 and p["output_tokens_a_day_up_to"] == {"12 pairs": 380, "6 pairs": 2371}
+
+
+@pytest.mark.parametrize("twice", [["m/a", "m/a"], ["m/a @ host/one", "m/a @ host/two"], ["m/a @ host/one", "m/b", "m/a"]])
+def test_the_same_model_twice_in_one_choice_is_refused(run, twice):
+    models = dict.fromkeys(twice, MEASURED["models"]["m/a"])
+    with pytest.raises(ValueError, match="twice"):
+        run(MEASURED | {"choices": [["m/b", "m/c"], twice], "models": MEASURED["models"] | models})
+
+
 def test_a_dearer_reasoning_price_and_a_price_per_request_are_the_clients_to_apply(run):
     out = run(PLANNED | {"prices": {"m/a": {"prompt": "0.000002", "completion": "0.00001", "request": "0.01", "internal_reasoning": "0.00002"}},
                          "choices": [["m/a"]]}, mock=True)
@@ -168,7 +215,7 @@ def test_a_dearer_reasoning_price_and_a_price_per_request_are_the_clients_to_app
 
 @pytest.mark.parametrize("config, mock", [
     (MEASURED | {"mean_ns": 0.4}, False), (MEASURED | {"models": MEASURED["models"] | {"m/a": MEASURED["models"]["m/a"] | {"score": 0.4}}}, False),
-    ({k: v for k, v in MEASURED.items() if k != "unspent_usd"}, False), (PLANNED | {"score": 1}, True), (PLANNED | {"choices": [["m/x"]]}, True),
+    ({k: v for k, v in MEASURED.items() if k != "unspent_usd"}, False), ({k: v for k, v in PLANNED.items() if k != "fee"}, True), (PLANNED | {"score": 1}, True), (PLANNED | {"choices": [["m/x"]]}, True),
     (PLANNED | {"tokens": {"x": PLANNED["tokens"]["answer and notes"] | {"score": 1}}}, True),
     (MEASURED | {"choices": []}, False)])
 def test_the_rule_reads_costs_only_and_refuses_what_it_does_not_know(run, config, mock):
