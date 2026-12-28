@@ -18,6 +18,13 @@ own prices have at least half the weight in their estimate ("own") and for those
 of the SKUs labelled `data` or `weak` alone, which are those whose s_i reaches a world, by label and by omega at its floor or
 above it. This was written before its first run. IT SETS NOTHING: it has no limit and no criterion, and whatever it shows, the
 fit, s_i and the labels stay as they are. The criterion of 87% and 1.7 is another one, on "department", and is judged as before.
+
+ADDED AFTER THE FIGURES WERE KNOWN (event 3587), and again nothing is set by it. No limit goes with either, and the criterion is
+judged on the coverage and the root mean square z themselves, as before:
+- beside each coverage of a pooled group, the number of departments with at least one of its SKUs ("in_departments") and the
+  coverage's standard error with the department as the unit ("coverage95_se");
+- "drawn_skus_with_omega_held": the same SKUs as in "drawn_skus", at the same places in the table, with the estimates that the
+  same sets give when omega is held at its true value. What is left of the shortfall there is not omega's uncertainty.
 """
 import argparse
 import json
@@ -43,22 +50,35 @@ def truth_of(folder) -> recovery.Truth:
 
 
 # ---------------------------------------------------------------- the errors
+def pooled(departments) -> dict:
+    """recovery.compared over all pairs, given as one list for each department. The department is the unit of the coverage's
+    standard error, since each is fitted alone and its SKUs share beta_d and omega: with h hits among the n SKUs of a department,
+    p the coverage and R departments that have any, sqrt(R / (R - 1) sum (h - p n)^2) / sum n (event 3587); None if R is 1."""
+    departments = [pairs for pairs in departments if pairs]
+    if not departments:
+        return {"n": 0}
+    out, R = recovery.compared(*zip(*(x for pairs in departments for x in pairs), strict=True)), len(departments)
+    n = np.array([len(pairs) for pairs in departments])
+    hits = n * [recovery.compared(*zip(*pairs, strict=True))["coverage95"] for pairs in departments]
+    return {**out, "in_departments": R, "coverage95_se": math.sqrt(R / (R - 1) * ((hits - out["coverage95"] * n) ** 2).sum()) / out["n"] if R > 1 else None}
+
+
 def table(rows) -> dict:
     """The rows' errors pooled. A row is one department: its omega, and by group the pairs that recovery.compared takes."""
     omega = np.array([r["omega"] for r in rows])
     out = {"departments": len(rows), "omega_at_its_floor": float((omega < AT_FLOOR).mean()), "omega_quantiles": np.quantile(omega, [0.05, 0.25, 0.5, 0.75, 0.95]).tolist()}
     for g in GROUPS:
-        pairs = [x for r in rows for x in r[g]]
-        plain = [((-math.exp(b), s * math.exp(b)), -math.exp(true)) for (b, s), true in pairs]
-        out[g] = {name: recovery.compared(*zip(*x, strict=True)) for name, x in (("log", pairs), ("plain", plain)) if x}
+        log = [r[g] for r in rows]
+        plain = [[((-math.exp(b), s * math.exp(b)), -math.exp(true)) for (b, s), true in pairs] for pairs in log]
+        out[g] = {name: x for name, by in (("log", log), ("plain", plain)) if (x := pooled(by))["n"]}
     return out
 
 
-def of_drawn_skus(rows) -> dict:
-    """The errors of ln|beta| in s for the SKUs that a world draws, pooled over the rows of `fitted`."""
+def of_drawn_skus(rows, kind: str = "estimated") -> dict:
+    """The errors of ln|beta| in s for the SKUs that a world draws, pooled over the rows of `fitted`. The labels and the place of
+    omega are those of the fit in both kinds, so that the same SKUs are compared."""
     where = {"any omega": rows, "omega at its floor": [r for r in rows if r["estimated"]["omega"] < AT_FLOOR], "omega above its floor": [r for r in rows if r["estimated"]["omega"] >= AT_FLOOR]}
-    pairs = lambda sources, on: [x for r in on for source in sources for x in r["drawn"][source]]
-    return {name: {k: recovery.compared(*zip(*mine, strict=True)) if (mine := pairs(sources, on)) else {"n": 0} for k, on in where.items()}
+    return {name: {k: pooled([[x for source in sources for x in r["drawn"][kind][source]] for r in on]) for k, on in where.items()}
             for name, sources in (("data", ["data"]), ("weak", ["weak"]), ("data and weak", fit.DRAWN))}
 
 
@@ -129,19 +149,19 @@ def fitted(folder, spec: model.Spec) -> list[dict]:
     band = json.loads(fit.OPERATING.read_text())["classification_band"]
     bands, sd, out = {i: rules.band_of(c, band) for i, c in zip(items, rules.shelf_classes(items), strict=True)}, truth.values["elasticity_sd"], []
     for s in samples:
-        row, sources = {}, {}
+        row, sources, rests, pairs = {}, {}, {}, {}
         for kind in KINDS:
             with patch.object(model, "_spread", model._spread if kind == "estimated" else lambda *_: sd):
                 f = model.fit(s.data, s.mask(keep_suspect=False), spec.zero_inflated)
             e = fit.elasticities(f)
             row[kind] = {"omega": f.omega, **recovery.log_elasticities(s, f, truth)}
             sources[kind] = [rules.source_of(b, x, bands[i])["source"] for i, b, x in zip(s.items, e["beta"], e["s"], strict=True)]
-            if kind == "estimated":
-                rests = ["own" if x >= 0.5 else "department" for x in e["own_weight"]]
-                # log_elasticities gives each group's pairs in the items' order, without an estimate of the wrong sign
-                of = [(x, pair) for g in GROUPS for x, pair in zip([x for x, r, b in zip(sources[kind], rests, e["beta"], strict=True) if r == g and b < 0], row[kind][g], strict=True)]
-                row["drawn"] = {source: [pair for x, pair in of if x == source] for source in fit.DRAWN}
-        row["labels"] = {g: Counter(f"{a}, with omega held {b}" for a, b, x in zip(sources["estimated"], sources["held"], rests, strict=True) if x == g) for g in GROUPS}
+            rests[kind] = ["own" if x >= 0.5 else "department" for x in e["own_weight"]]
+            # log_elasticities gives each group's pairs in the items' order, without an estimate of the wrong sign
+            pairs[kind] = {i: pair for g in GROUPS for i, pair in zip([i for i, r, b in zip(s.items, rests[kind], e["beta"], strict=True) if r == g and b < 0], row[kind][g], strict=True)}
+        label = dict(zip(s.items, sources["estimated"], strict=True))
+        row["drawn"] = {kind: {source: [pair for i, pair in pairs[kind].items() if label[i] == source] for source in fit.DRAWN} for kind in KINDS}
+        row["labels"] = {g: Counter(f"{a}, with omega held {b}" for a, b, x in zip(sources["estimated"], sources["held"], rests["estimated"], strict=True) if x == g) for g in GROUPS}
         out.append(row)
     return out
 
@@ -160,7 +180,7 @@ def repeated(jobs: int) -> dict:
     rows = [r for x in sets for r in x]
     return {"seeds": [seeds[0], seeds[-1]], "fitted_sets": len(sets), **{kind: table([r[kind] for r in rows]) for kind in KINDS},
             "estimated_where_omega_is_above_its_floor": table([r["estimated"] for r in rows if r["estimated"]["omega"] >= AT_FLOOR]),
-            "drawn_skus": of_drawn_skus(rows),
+            "drawn_skus": of_drawn_skus(rows), "drawn_skus_with_omega_held": of_drawn_skus(rows, "held"),
             "labels": {g: dict(sum((r["labels"][g] for r in rows), Counter()).most_common()) for g in GROUPS}, "one_set": {kind: of_one_set([[r[kind] for r in x] for x in sets]) for kind in KINDS}}
 
 
