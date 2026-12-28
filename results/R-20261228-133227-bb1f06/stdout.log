@@ -1,0 +1,41 @@
+3a5d9d6d7547f5c19a870c64d17f306084cd2552
+9a592c904a4757434d37e96537a33101c78c2e08
+3e314da51db3cfc8e95a5bdbcd2901908da48232
+6061e2ed2471a557a65afaf1754232aae9684660
+FFF...........F......FF..                                                [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert [] == ['The withhel...his verdict.']
+      
+      Right contains one more item: 'The withheld look decides this verdict.'
+      Use -v to get more diff
+/Users/hari/code/retail-sim/.claude/worktrees/agent-ae860d0fde2cfe555/analysis/tests/test_realism_report.py:413: AssertionError: assert [] == ['The withhel...his verdict.']
+E   AssertionError: assert [] == ['The withhel...his verdict.']
+      
+      Right contains one more item: 'The withheld look decides this verdict.'
+      Use -v to get more diff
+/Users/hari/code/retail-sim/.claude/worktrees/agent-ae860d0fde2cfe555/analysis/tests/test_realism_report.py:413: AssertionError: assert [] == ['The withhel...his verdict.']
+E   AssertionError: assert [] == ['The withhel...his verdict.']
+      
+      Right contains one more item: 'The withheld look decides this verdict.'
+      Use -v to get more diff
+/Users/hari/code/retail-sim/.claude/worktrees/agent-ae860d0fde2cfe555/analysis/tests/test_realism_report.py:413: AssertionError: assert [] == ['The withhel...his verdict.']
+E   Failed: DID NOT RAISE SystemExit
+/Users/hari/code/retail-sim/.claude/worktrees/agent-ae860d0fde2cfe555/analysis/tests/test_realism_report.py:1295: Failed: DID NOT RAISE SystemExit
+E   AssertionError: assert ('R-1', 'a') == ('R-2', 'b')
+      
+      At index 0 diff: 'R-1' != 'R-2'
+      Use -v to get more diff
+/Users/hari/code/retail-sim/.claude/worktrees/agent-ae860d0fde2cfe555/analysis/tests/test_realism_report.py:1331: AssertionError: assert ('R-1', 'a') == ('R-2', 'b')
+E   AssertionError: assert ('R-1', 'a') == ('R-2', 'b')
+      
+      At index 0 diff: 'R-1' != 'R-2'
+      Use -v to get more diff
+/Users/hari/code/retail-sim/.claude/worktrees/agent-ae860d0fde2cfe555/analysis/tests/test_realism_report.py:1331: AssertionError: assert ('R-1', 'a') == ('R-2', 'b')
+=========================== short test summary info ============================
+FAILED analysis/tests/test_realism_report.py::test_a_row_says_where_the_look_that_it_withholds_decides[after0-over0-unlike-True-True]
+FAILED analysis/tests/test_realism_report.py::test_a_row_says_where_the_look_that_it_withholds_decides[after1-over1-unlike-True-True]
+FAILED analysis/tests/test_realism_report.py::test_a_row_says_where_the_look_that_it_withholds_decides[after2-over2-not settled-True-False]
+FAILED analysis/tests/test_realism_report.py::test_a_folder_that_is_not_the_ledgers_run_is_refused[R-20261228-000000-c0047e-<lambda>-by the ledger, {} is no run of analysis.realism.rates1]
+FAILED analysis/tests/test_realism_report.py::test_a_fit_is_found_however_it_was_started[command6-False]
+FAILED analysis/tests/test_realism_report.py::test_a_fit_is_found_however_it_was_started[command7-False]
+6 failed, 19 passed, 181 deselected in 51.01s

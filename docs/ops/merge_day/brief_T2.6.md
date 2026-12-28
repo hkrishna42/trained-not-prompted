@@ -20,7 +20,8 @@ protocol 3.5, 8.1, 8.2 and the rows T2.6 and T2.12 of 10.10, env_spec 13 and 14.
 
 ## 2. The writing, by run-operator from main
 
-`P` is `blobs/` in T2.4's run, `S` is `blobs/world-secret.txt` in the run that drew it.
+`P` is `blobs/` in T2.4's run, `S` is `blobs/world-secret.txt` in the run that drew it. That is R-20261228-132404-852c52, and `HASH` stands in D-0431, unless a later
+decision records a second draw.
 
 ```
 ./h run exec --actor run-operator --arm worldgen --kind analysis --inputs <T2.4's run> --task T2.6 -- \
@@ -58,6 +59,7 @@ it is there, and say so in the ledger. It is made once now and once more right b
   all worlds would then be written a second time: a decision, Hari's approval, the same secret part, and the number of writings in the paper (protocol 3.5). This
   is said in advance, so that a second writing is not taken for a repair after the fact (prof-stats, event 3561).
 - T2.6a breaks the generator's draw for an edge SKU. T2.6e makes the check of env_spec 5.2 before G2.
-- D-0287's two figures and D-0273's check of the Poisson count, by calibration-analyst or run-operator, before attempt 0 plays a dev world.
+- D-0287's two figures and D-0273's check of the Poisson count, by calibration-analyst or run-operator, before attempt 0 plays a dev world (protocol 4.10). D-0273's program is
+  `experiments/tests/dispersion_t31.py`, with the world files as its arguments. D-0287's is written with T2.4, before a fitted value is seen.
 - T2.12 runs `python -m scripts.worlds --check worlds`.
 - After G2 there is no further writing, except under protocol 10.6.
