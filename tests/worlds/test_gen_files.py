@@ -17,6 +17,7 @@ COUNTS = {"full": dict(zip(K.FOLDERS, (4, 2, 12, 12, 34 * 12, 4 * 12), strict=Tr
 BESIDE = {".gitignore", "index.json", "open/record.json", "sealed/record.json", K.ARMS}  # what is no world
 INDEX = {"data_origin", "numpy", "scipy", "inputs", "records", "stores", "stores_per_state", "windows", "levels", "reads", "worlds"}
 ENTRY = {"path", "world_id", "family", "store", "first_day", "draw", "base_world_id", "level", "sha256", "content_sha256"}
+LEVEL = {"name", "factor", "direction", "level", "value", "x", "added", "label", "beyond", "grid_label"}
 
 
 @pytest.fixture(params=["full", "tiny"])
@@ -63,8 +64,9 @@ def test_git_takes_the_index_and_no_world(tiny, tmp_path):
 # ---------------------------------------------------------------- the index
 def test_the_index_has_exactly_the_interfaces_keys(run):
     """Of the two libraries that the draws go through, both versions (V3 asks for NumPy's; prof-stats r1, minor, for SciPy's,
-    whose truncated normal the draws use)."""
-    assert set(run.index) == INDEX and all(set(e) == ENTRY for e in run.index["worlds"])
+    whose truncated normal the draws use). A level has 8.2's label and no other: the spread label (protocol 3.5) comes from
+    the test stores, and the arms' file has the same list of levels."""
+    assert set(run.index) == INDEX and all(set(e) == ENTRY for e in run.index["worlds"]) and all(set(x) == LEVEL for x in run.index["levels"])
     assert run.index["data_origin"] == "simulated" and (run.index["numpy"], run.index["scipy"]) == (np.__version__, scipy.__version__)
 
 

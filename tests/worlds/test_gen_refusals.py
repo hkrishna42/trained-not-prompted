@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 import worldkit as K
 from simkit import FITTED
+from test_gen_sealed import fit_moved
 
 import storegym.world
 from analysis.calibration import m5
@@ -23,6 +24,19 @@ def refused(done, out, says, tables) -> None:
     assert all(re.search(one, done.text) for one in ([says] if isinstance(says, str) else says)), done.text
     assert not K.fitted_shown(tables, done.text) and tables.secret not in done.text, done.text
     assert not out.exists() or not list(out.iterdir())
+
+
+def refused_without_a_number(folder, says, t) -> None:
+    """The command is refused, and in the same words once every key, every draw and every number of the test stores' file is
+    another one. So the message gives none of them. Nobody may see them, and a run's log goes into git (V5 and V6)."""
+    said = []
+    for change in (lambda: None, lambda: fit_moved(t.test_params, "zero_share")):  # which is 0 without zero inflation
+        change()
+        done = K.command(*K.argv(K.write(folder / "in", t), folder / "out", "--simulated"))
+        refused(done, folder / "out", says, t)
+        said.append(done.text)
+        t.secret = t.secret[::-1]
+    assert said[0] == said[1]
 
 
 def fitted(t):
@@ -169,6 +183,22 @@ def test_build_refuses_with_a_value_error(tmp_path, fault):
         K.build(tmp_path, t)
 
 
+@pytest.mark.parametrize("change", [lambda row: row.update(k=0.0099), lambda row: row.update(state="BB"), lambda row: row["level"].pop(), lambda row: row["list_price_cents"].pop()],
+                         ids=["k", "state", "level", "list_price_cents"])
+def test_a_fault_in_the_test_stores_fit_is_told_without_its_item(tmp_path, change):
+    """V6: the message says "which world or fit, which field and which rule". So it is the same one for the first item-store,
+    for the last and for all of them, and tells neither whose the fault is nor how many have it."""
+    said = set()
+    for rows in (slice(0, 1), slice(-1, None), slice(None)):
+        t = K.tables(K.TINY)
+        for row in t.test_params["item_stores"][rows]:
+            change(row)
+        done = K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated"))
+        refused(done, tmp_path / "out", "test_params", t)
+        said.add(done.text)
+    assert len(said) == 1, said
+
+
 # ---------------------------------------------------------------- the command's own checks
 def test_simulated_files_need_the_word_on_the_command_line_and_study_files_must_not_have_it(tmp_path):
     t = K.tables(K.TINY)
@@ -237,8 +267,7 @@ def test_an_input_that_is_no_json_is_refused_by_its_name(tmp_path, name, change)
 def test_two_base_worlds_with_one_key_or_one_id_are_refused(tmp_path, monkeypatch, function, other, says):
     """env_spec 13. A clash cannot be made from outside, so the generator's own function is replaced."""
     monkeypatch.setattr(K.gen(), function, other)
-    t = K.tables(K.TINY)
-    refused(K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated")), tmp_path / "out", says, t)
+    refused_without_a_number(tmp_path, says, K.tables(K.TINY))
 
 
 @pytest.mark.parametrize("which", ["elasticity", "level"])
@@ -253,8 +282,7 @@ def test_a_draw_on_its_limit_is_refused(tmp_path, monkeypatch, which):
             x.flat[0] = limit
         return x
     replace(monkeypatch, rules, "log_ratio", on_the_limit)
-    t = K.tables(K.TINY)
-    refused(K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated")), tmp_path / "out", "limit|spread|split", t)
+    refused_without_a_number(tmp_path, "limit|spread|split", K.tables(K.TINY))
 
 
 # ---------------------------------------------------------------- faults of the generator itself (3.5's split test, 2.6, V1)
@@ -350,8 +378,7 @@ def test_the_split_test_sees_what_stands_in_the_worlds(tmp_path, monkeypatch, fa
         replace(monkeypatch, m5, "split_stores", a_store_in_two_roles)
         fitted(t)["item_stores"] += [{**copy.deepcopy(r), "store": "SIM_C3"} for r in fitted(t)["item_stores"]]
     base_worlds_with(monkeypatch, before, after)
-    done = K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated"))
-    refused(done, tmp_path / "out", rf"split test.*point {point}\b", t)
+    refused_without_a_number(tmp_path, rf"split test.*point {point}\b", t)
 
 
 NUMBERS = ("list_price_cents", "level", "level_se", "trend", "k", "zero_share")  # an item-store's own (protocol 3.5, L2)
@@ -379,17 +406,14 @@ def test_a_world_with_the_other_fits_numbers_is_refused(tmp_path, monkeypatch, s
         main, theirs = given["params"]["fitted"], given["test_params"]
         mix_up(*((main, theirs) if side == "open" else (theirs, main)))
     base_worlds_with(monkeypatch, swapped)
-    t = K.tables(K.TINY)
-    done = K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated"))
-    refused(done, tmp_path / "out", ({"open": r"SIM_C1-(225|433)-1\b", "sealed": r"SIM_C3-(641|821)-[12]\b"}[side], r"\bfit\b|params|\bL[12]\b"), t)
+    refused_without_a_number(tmp_path, ({"open": r"SIM_C1-(225|433)-1\b", "sealed": r"SIM_C3-(641|821)-[12]\b"}[side], r"\bfit\b|params|\bL[12]\b"), K.tables(K.TINY))
 
 
 def test_a_moved_world_with_a_key_of_its_own_is_refused(tmp_path, monkeypatch):
     """Point 1 on the draws, with V4: a sealed world keeps its test world's key."""
     real = storegym.world.moved
     replace(monkeypatch, storegym.world, "moved", lambda world, name, **change: {**real(world, name, **change), "world_key": world["world_key"] + (name == "s_b.up1")})
-    t = K.tables(K.TINY)
-    refused(K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated")), tmp_path / "out", "key", t)
+    refused_without_a_number(tmp_path, "key", K.tables(K.TINY))
 
 
 def test_a_sealed_world_of_an_open_store_and_window_is_refused(tmp_path, monkeypatch, tiny):
@@ -410,7 +434,7 @@ def test_windows_without_protocol_3_3s_gaps_are_refused(tmp_path, monkeypatch):
     replace(monkeypatch, m5, "windows", a_day_late)
     t = K.tables(K.TINY)
     fitted(t)["windows"][1].update(first_day=434, last_day=613, start_date=K.date_of(434).isoformat())
-    refused(K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated")), tmp_path / "out", "gap", t)
+    refused_without_a_number(tmp_path, "gap", t)
 
 
 def test_a_world_of_the_reserve_store_is_refused(tmp_path, monkeypatch):
@@ -423,7 +447,7 @@ def test_a_world_of_the_reserve_store_is_refused(tmp_path, monkeypatch):
     replace(monkeypatch, m5, "split_stores", among_the_others)
     t = K.tables(K.TINY)
     the_reserve_store_fitted(t)
-    refused(K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated")), tmp_path / "out", "SIM_C2|reserve", t)
+    refused_without_a_number(tmp_path, "SIM_C2|reserve", t)
 
 
 @pytest.mark.parametrize("split, world_id", [("dev", "SIM_C1-433-1"), ("test", "SIM_C3-821-2")])
@@ -431,8 +455,7 @@ def test_a_fixed_input_that_moves_in_one_base_world_stops_the_run(tmp_path, monk
     """2.6 and protocol 10.10: the list is compared with every base world, a sealed one too. Nobody may open that one to look
     for the fault, so the message names the field beside the world, as V5 asks (integrity-auditor r1, minor)."""
     base_worlds_with(monkeypatch, after=lambda made: next(b.world for b in made[split] if b.world["world_id"] == world_id).update(order_fee=0.5))
-    t = K.tables(K.TINY)
-    refused(K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated")), tmp_path / "out", (world_id, "order_fee"), t)
+    refused_without_a_number(tmp_path, (world_id, "order_fee"), K.tables(K.TINY))
 
 
 # ---------------------------------------------------------------- after the writing (V5)

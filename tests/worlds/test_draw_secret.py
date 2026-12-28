@@ -45,6 +45,10 @@ def draw(*args):
     return K.command(*args, main=K.drawing().main)
 
 
+def recorded(results, run) -> dict:
+    return json.loads((results / run / "result.json").read_text())
+
+
 def held(folder) -> dict:
     """{the run: its secret part}"""
     return {p.parents[1].name: p.read_bytes() for p in folder.glob(f"*/blobs/{NAME}")}
@@ -55,7 +59,9 @@ def test_it_writes_the_digits_alone_and_prints_only_their_hash(results):
     assert done.status in (0, None), done.text
     (run, content), = held(results).items()
     assert run == "R-20260102-000000-bbbbbb" and re.fullmatch(rb"[0-9a-f]{64}", content)  # no line break after them
-    assert re.findall(r"[0-9a-fA-F]{12,}", done.text) == [hashlib.sha256(content).hexdigest()]
+    assert done.text.split() == [hashlib.sha256(content).hexdigest()]  # and no word beside it (V18)
+    said = recorded(results, run)  # D-0324: the same hash, the count 1, and the decision behind a new draw, which this is not
+    assert done.text.strip() in said.values() and list(said["metrics"].values()) == [1] and not [x for x in said.values() if re.fullmatch(r"D-\d+", str(x))]
     others = [p for p in results.rglob("*") if p.is_file() and p.name != NAME]
     assert not [p for p in others if content[:12] in p.read_bytes()]
 
@@ -153,7 +159,7 @@ def test_a_new_draw_names_haris_decision(results, monkeypatch):
     for args in ((), ("--decision",), ("--decision", ""), ("--decision", "yes")):
         assert draw(*args).status not in (0, None) and held(results) == first, args
     done = draw("--decision", "D-0308")
-    assert done.status in (0, None), done.text
+    assert done.status in (0, None) and "D-0308" in recorded(results, "R-20260103-000000-cccccc").values(), done.text
     both = held(results)
     assert len(both) == 2 and first.items() <= both.items() and len(set(both.values())) == 2
 

@@ -43,21 +43,23 @@ PRINTED, RESULT = "what the command printed", "result.json"
 
 
 def fit_moved(table, *kept):
-    """Every number that a fit gives to a department or an item-store is another one. The steps are large, so that rounding
-    hides none, and one k comes to lie on its floor and one on its ceiling, so that no count of them stays either."""
+    """Every number that a fit gives to a department or an item-store is another one, but for `kept`. The steps are large, so
+    that rounding hides none, and one k comes to lie on its floor and one on its ceiling, so that no count of them stays
+    either. The prices take steps of their own, so that two SKUs which shared one no longer do."""
     for n, row in enumerate(table["item_stores"]):
-        k_hat = {0: 0.004, 1: 2e6}.get(n, row["k_hat"] * 1.25)
-        row.update(trend=row["trend"] + 0.375, k_hat=k_hat, k=min(max(k_hat, 0.01), 1e6), level=[x + 1.3125 for x in row["level"]], zero_share=row["zero_share"] + 0.125,
-                   list_price_cents=[x + 110 for x in row["list_price_cents"]], **({} if "level_se" in kept else {"level_se": [x * 1.5 for x in row["level_se"]]}))
+        k_hat = {0: 0.004, 1: 2e6}.get(n, row["k_hat"] * 4)
+        others = {"trend": row["trend"] + 0.375, "k_hat": k_hat, "k": min(max(k_hat, 0.01), 1e6), "level": [x + 1.3125 for x in row["level"]], "zero_share": row["zero_share"] + 0.125,
+                  "list_price_cents": [x + 110 + 10 * (n % 7) for x in row["list_price_cents"]], "level_se": [x * 1.5 for x in row["level_se"]]}
+        row.update({key: x for key, x in others.items() if key not in kept})
     for d in table["departments"]:
         effects = d["effects"]
         effects.update(weekday=[x * 1.5 for x in effects["weekday"]], snap=effects["snap"] + 0.375, season=[[a + 0.125, b - 0.125] for a, b in effects["season"]],
                        events={k: x + 0.375 for k, x in effects["events"].items()})
 
 
-def in_a_run(folder, t) -> K.Run:
+def in_a_run(folder, t, shape=ZERO_INFLATED) -> K.Run:
     """These tables' set, written in a smoke run, so that there is a result.json."""
-    run = K.Run(folder, ZERO_INFLATED, kind="smoke")
+    run = K.Run(folder, shape, kind="smoke")
     run.tables = t
     assert run.index
     return run
@@ -75,19 +77,27 @@ def differ(one: dict, two: dict) -> list[str]:
     return sorted(name for name in one.keys() | two.keys() if one.get(name) != two.get(name))
 
 
+def counts(run) -> list:
+    """What the sealed record counts: in the spread of the train worlds (protocol 3.5), and as items of one kind (11.2)."""
+    spread = run.sealed_record["spread"]
+    return [run.sealed_record["unique_items"], spread["s_b"]["unshifted"], spread["s_D"]["unshifted"], spread["s_D"]["levels"]]
+
+
 def test_nothing_of_a_test_store_or_of_a_test_worlds_draw_shows_in_the_open(tmp_path, monkeypatch):
     """L2, L3 and V18. Every number of the test stores' file changes here, and so do the keys of the test worlds and with them
-    their draws, as under another secret part. Of the index only the hashes of the sealed files and of their source change."""
-    before = in_a_run(tmp_path / "before", K.tables(ZERO_INFLATED))
-    gen, t = K.gen(), K.tables(ZERO_INFLATED)
+    their draws, as under another secret part. Of the index only the hashes of the sealed files and of their source change.
+    It takes FULL, whose train worlds have a spread, so that the counts of 3.5's labels change as well."""
+    before = in_a_run(tmp_path / "before", K.tables(K.FULL), K.FULL)
+    gen, t = K.gen(), K.tables(K.FULL)
     key = gen.world_key
-    monkeypatch.setattr(gen, "world_key", lambda store, first_day, draw, secret: key(store, first_day, draw, secret[::-1] if store in K.TINY.of_role("test") else secret))
+    monkeypatch.setattr(gen, "world_key", lambda store, first_day, draw, secret: key(store, first_day, draw, secret[::-1] if store in K.FULL.of_role("test") else secret))
     fit_moved(t.test_params)
     t.test_params["report"] = {"note": "another report of that fit"}
     for read in t.test_params["inputs"]:  # V6 closes these counts too
         read.update({k: read[k] + 7 for k in ("items", "rows", "not_whole_cents") if k in read})
-    after = in_a_run(tmp_path / "after", t)
-    assert {"open/record.json", K.ARMS, "open/train/SIM_C1-225-1.json", "open/dev/SIM_C1-433-1.json", "index.json", PRINTED, RESULT} <= shown_by(before).keys()
+    after = in_a_run(tmp_path / "after", t, K.FULL)
+    assert all(a != b for a, b in zip(counts(before), counts(after), strict=True))  # or a count that shows would go unseen below
+    assert {"open/record.json", K.ARMS, "open/train/SIM_A3-225-1.json", "open/dev/SIM_B1-613-1.json", "index.json", PRINTED, RESULT} <= shown_by(before).keys()
     assert differ(shown_by(before), shown_by(after)) == []
     sealed = {path for path in before.worlds if path.startswith("sealed/")}
     assert {path for path, w in before.worlds.items() if w["world_key"] != after.worlds[path]["world_key"]} == sealed
