@@ -408,6 +408,20 @@ def test_a_source_without_a_gap_at_one_level_loses_the_pair_at_every_level(shop,
     assert said(res, "S10 H4 heuristic d_L up outermost level") == [NOT_PUBLIC] != said(res, "S10 H4 heuristic d_L up slope")
 
 
+def test_a_share_of_the_gap_can_give_a_pair_away_too(shop):
+    """D-0437: a curve with one shift level. On pair u = 3 `weak` has no gap without shift, and the store none at +4 days. So C2.1 and the curve have the same seven
+    pairs on `weak`, and only the shares tell: 700 - 350 - 340 is less its gap on that pair."""
+    shop.add |= {("oracle", 3, 2, 0): -60, ("oracle", 3, 2, 1): -300}
+    shop.play(study={"d_L": (4,)})
+    res = added(shop, ("H2", "H4"))
+    for name, figure, share in ("H4 heuristic d_L up", "slope_own", 700 / 4680), ("H4 heuristic d_L up", "outermost_own", 350 / 2480), ("C2.1", "difference", 340 / 2340):
+        r = row(res.closed["by_source"], comparison=name, figure=figure, group="weak")
+        assert (r["share_of_gap"], r["pairs"]) == (about(share), 7)
+    held = {(r["group"], r["figure"]) for r in res.tables["by_source"] if r["note"] == ONE_STORE}
+    own, both = ("outermost_own", "H4b outermost_own"), ("outermost_own", "H4b outermost_own", "H4b outermost_nominal")
+    assert held == {(g, f) for g, figures in (("data", both), ("edge", both), ("weak", own)) for f in figures}, "the other two also lost a pair that C2.1 has"
+
+
 def test_level_0s_shares_rest_on_every_pair_with_a_gap_there(shop):
     """E38. On pair u = 3 the store has no gap at +4 days, 280 - 300 = -20, so the curve loses the pair. The shares at level 0 need level 0 alone."""
     shop.add["oracle", 3, 2, 2] = -300
@@ -913,15 +927,19 @@ def test_with_a_source_of_too_few_items_no_arms_ns_by_regime_is_open(tmp_path, m
     shop.play(s8=True)
     res = added(shop, ("H2",), both=True)
     assert {(r["group"], r["note"]) for r in res.tables["regimes_by_source"]} == {(g, TOO_FEW) for g in SOURCES} and said(res, "S10 S8 arms") == [ARMS_NOT_PUBLIC]
+    assert {r["group"] for r in res.closed["seed_values"] if r["analysis"] == "S8"} == {*SOURCES} and not any(r["analysis"] == "S8" for r in res.tables["seed_values"])
 
 
-def test_each_arm_by_regime_rests_on_the_pairs_with_a_gap_in_that_regime(shop):
-    """On pair u = 1 `oracle` earns 60 less on SKU 5 under the constrained regime, so the edge items have no gap there; under the free one they keep theirs."""
-    shop.add["oracle", 1, 5, "constrained"] = -60
+@pytest.mark.parametrize("less, constrained, on_data", [(60, (8, 8, 7), 0.266667), (250, (7, 7, 7), 0.247619)], ids=["on the edge items", "over the store"])
+def test_each_arm_by_regime_rests_on_the_pairs_with_a_gap_in_that_regime(shop, less, constrained, on_data):
+    """On pair u = 1 `oracle` earns so much less on SKU 5 under the constrained regime that the edge items, or the store, have no gap there; under the free one
+    they keep theirs."""
+    shop.add["oracle", 1, 5, "constrained"] = -less
     shop.play(s8=True)
     rows = {(r["arm"], r["group"]): r for r in added(shop, ("H2",), both=True).closed["regimes_by_source"]}
-    assert {g: (rows["pto", g]["constrained_pairs"], rows["pto", g]["free_pairs"]) for g in SOURCES} == {"data": (8, 8), "weak": (8, 8), "edge": (7, 8)}
+    assert [rows["pto", g]["constrained_pairs"] for g in SOURCES] == list(constrained) and {rows["pto", g]["free_pairs"] for g in SOURCES} == {8}
     assert (rows["pto", "edge"]["constrained_mean"], rows["pto", "edge"]["free_mean"]) == (about(0.42), about(0.42))
+    assert (rows["pto", "data"]["constrained_mean"], rows["pto", "data"]["free_mean"]) == (about(on_data), about(0.266667))
 
 
 def test_the_planners_rows_by_regime_under_the_fallback(shop):
@@ -1355,7 +1373,9 @@ def test_two_intervals_that_print_alike_say_on_which_side_of_zero_they_lie(shop,
 
 @pytest.mark.parametrize("worlds, less, n, figures", [
     ({W2: {"shelf_life": [6, 0, 5, 6, 14, 9], "zero_share": [0.0] * 6}}, {}, 1, (8, 0.089375, (-0.014167, 0.19375))),
-    ({}, {("oracle", 1, 5): -250, ("oracle", 5, 5): -450}, 3, (6, 0.075625, (-0.0175, 0.17625)))], ids=["the class in one store", "six pairs"])
+    pytest.param({W2: {"shelf_life": [3, 5, 5, 5, 4, 2], "dispersion": [0.5, 0.4, 0.3, 0.3, 0.2, 0.2], "zero_share": [0.0] * 6}}, {}, 7, (8, -0.00625, (-0.015, 0.000833)),
+                 marks=[pytest.mark.filterwarnings(f"ignore:{x}") for x in ("Mean of empty slice", "invalid value")]),  # an episode's price changes on no item, which S14 does not read
+    ({}, {("oracle", 1, 5): -250, ("oracle", 5, 5): -450}, 3, (6, 0.075625, (-0.0175, 0.17625)))], ids=["the class in one store", "the rest in one store", "six pairs"])
 def test_without_the_class_the_row_is_held_back_as_a_whole(tmp_path, monkeypatch, worlds, less, n, figures):
     """D-0419 (2) and D-0437. What the class adds follows from C2.2 and this row, and there it would be a figure on one store's pairs. On six pairs both ends are one
     pair's value. The fixed sentence stands but for its two figures, and no word on zero follows it."""
@@ -1511,14 +1531,17 @@ def test_oracle_lists_plans_are_given_where_it_plays(found):
     assert {r["on"] for r in found.closed["plans_of_oracle_list"]} == {*LISTS}
 
 
-@pytest.mark.parametrize("second, says", [(S.AWARE.format(0), "held back under this name: these are the SKU-pairs that were planned as exact, whose share stands in the table by kind of plan"),
-                                          ("restricted", TOO_FEW)])
-def test_a_class_with_the_items_of_one_kind_of_plan(shop, monkeypatch, second, says):
-    """D-0419 (6). `exact` on SKU 1 alone, the one that does not spoil. If the age-aware plan on SKU 0 is played in W1 alone, `exact` is held back with it."""
-    monkeypatch.setattr(S, "KINDS", {1: (S.AWARE.format(0), "exact", *["restricted"] * 4), 3: (second, "exact", *["restricted"] * 4)})
+AS_A_KIND = "held back under this name: these are the SKU-pairs that were planned as {}, whose share stands in the table by kind of plan"
+
+
+@pytest.mark.parametrize("plan, second, says", [("exact", S.AWARE.format(0), AS_A_KIND.format("exact")), ("age-blind-3", S.AWARE.format(0), AS_A_KIND.format("age-blind")),
+                                                ("exact", "restricted", TOO_FEW)])
+def test_a_class_with_the_items_of_one_kind_of_plan(shop, monkeypatch, plan, second, says):
+    """D-0419 (6), E59. One kind on SKU 1 alone, the one that does not spoil. If the age-aware plan on SKU 0 is played in W1 alone, that kind is held back with it."""
+    monkeypatch.setattr(S, "KINDS", {1: (S.AWARE.format(0), plan, *["restricted"] * 4), 3: (second, plan, *["restricted"] * 4)})
     shop.play()
     now, copy = added(shop), added(shop, first=True)
-    assert (row(now.tables["gap_by_kind"], kind="exact")["note"] == ONE_STORE) == (says == TOO_FEW)
+    assert (row(now.tables["gap_by_kind"], kind=plan.removesuffix("-3"))["note"] == ONE_STORE) == (says == TOO_FEW)
     assert {p: row(now.tables["gap_by_item"], part=p) for p in ("short", "medium", "non_perishable")} == {
         p: {"on": "test pairs", "part": p, "items": n, "note": note} for p, n, note in (("short", 3, TOO_FEW), ("medium", 2, TOO_FEW), ("non_perishable", 1, says))}
     assert row(copy.tables["gap_by_item"], part="non_perishable")["note"] == TOO_FEW

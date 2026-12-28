@@ -169,11 +169,11 @@ class Shop:
         return rid
 
     def play(self, *, study=None, pilot=False, versions=False, dev=False, s8=False, later=None, close=(1, 3), listed=None, **more):
-        """Section 1's campaign: blocks 1 and 3 with oracle-list on both worlds; `study` {family: its two levels}, block 4; `pilot`, with two `versions` of the
+        """Section 1's campaign: blocks 1 and 3 with oracle-list on both worlds; `study` {family: its levels}, block 4; `pilot`, with two `versions` of the
         heuristic; `dev`, S7's runs of dev-v1 without a reference arm; `s8`, with the integrity-auditor's second count of its held-input days."""
         arms = [*((a, None) for a in FIVE), *(("ppo", k) for k in C.PPO)]
         self.add |= {("heuristic, attempt 0", u, 1): -10 for u in range(1, 9)} | {("ppo", u, 0, "constrained"): -6 for u in range(1, 9)}
-        shifted = [(w, f, i, f"{w}.{f}.up{i}") for f in study or {} for i in (1, 2) for w in C.WORLDS]
+        shifted = [(w, f, i, f"{w}.{f}.up{i}") for f, levels in (study or {}).items() for i, _ in enumerate(levels, 1) for w in C.WORLDS]
 
         def on_the_list(lab):
             for w in C.WORLDS if s8 else ():
@@ -191,7 +191,7 @@ class Shop:
                 lab.write_list(4)
                 lab.cut(*(f"{f} up" for f in study))
                 d = lab.decision("The levels of each family-direction and the number of shift seeds (8.2, 8.7).")
-                lab.config["counts"] = {"levels": [{f"{f} up": 2 for f in study}, d], "shift_seeds": [4, d]}
+                lab.config["counts"] = {"levels": [{f"{f} up": len(levels) for f, levels in study.items()}, d], "shift_seeds": [4, d]}
             if listed:
                 listed(lab)
 
