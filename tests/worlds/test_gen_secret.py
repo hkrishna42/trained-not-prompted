@@ -64,14 +64,15 @@ def test_the_search_finds_a_key_that_is_made_of_public_values():
 
 
 def test_with_the_generators_rule_and_public_values_the_search_finds_no_key(tiny):
-    """What can stand in the secret part's place: nothing, and every hash that an open file or the output shows, the hash of
-    the secret part's own file among them."""
-    stand_ins = {"", *re.findall(r"[0-9a-f]{64}", public_text(tiny))}
+    """What can stand in the secret part's place: every hash that an open file or the output shows, the hash of the secret
+    part's own file among them, and nothing at all. Each goes through the generator's rule and through the documents' own,
+    but the empty one through the second alone, since world_key may well refuse it."""
+    stand_ins = set(re.findall(r"[0-9a-f]{64}", public_text(tiny)))
     own_hash = K.sha256(tiny.inputs / K.NAMES["secret"])
-    assert own_hash in stand_ins and len(stand_ins) > 2 * 146
+    assert {own_hash, *(e[k] for e in tiny.index["worlds"] for k in ("sha256", "content_sha256"))} <= stand_ins
     places = [(e["store"], e["first_day"], e["draw"]) for e, _ in tiny.base]
-    keys = {K.generated_key(*place, r) for place in places for r in stand_ins}
-    keys |= {rule(*place) for place in anywhere(K.TINY) for rule in (public_key, lambda *p: K.generated_key(*p, ""), lambda *p: K.generated_key(*p, own_hash))}
+    keys = {rule(*place, r) for place in places for r in stand_ins for rule in (K.generated_key, K.world_key)}
+    keys |= {rule(*place) for place in anywhere(K.TINY) for rule in (public_key, lambda *p: K.world_key(*p, ""), lambda *p: K.generated_key(*p, own_hash))}
     true = {w["world_key"] for _, w in tiny.base}
     assert len(true) == 6 and not true & keys
     world = tiny.pairs("sealed/test")[0][1]

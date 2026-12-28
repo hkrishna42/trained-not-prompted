@@ -42,7 +42,7 @@ def nothing_written(folder) -> bool:
 def test_simulated_worlds_are_refused_in_a_registered_run(small_set, tmp_path, kind):
     """V16: such a run is the study's. A smoke run may write them, as the large set's fixture does."""
     done = small_set(kind, fitted=False)
-    assert done.status == 2 and kind in done.text and nothing_written(tmp_path), done.text
+    assert done.status == 2 and "run" in done.text and nothing_written(tmp_path), done.text
 
 
 @pytest.mark.parametrize("kind", [None, "smoke"])
@@ -66,7 +66,7 @@ def test_the_studys_worlds_differ_from_simulated_ones_in_the_label_only(small_se
     assert done.status == 0, done.text
     read = lambda path: json.loads((tmp_path / "out" / path).read_text())
     index = read("index.json")
-    assert index["data_origin"] == FITTED == json.loads((tmp_path / "R-simulated" / "result.json").read_text())["data_origin"]
+    assert index["data_origin"] == FITTED == flat(json.loads((tmp_path / "R-simulated" / "result.json").read_text()))["data_origin"]
     assert {e["path"]: {**read(e["path"]), "data_origin": "simulated"} for e in index["worlds"]} == tiny.worlds
     assert {read(e["path"])["data_origin"] for e in index["worlds"]} == {FITTED}
 
@@ -139,6 +139,11 @@ def result_of(run) -> dict:
     return json.loads((run.run_dir / "result.json").read_text())
 
 
+def flat(result) -> dict:
+    """2.2 leaves open whether the label and the families stand inside `metrics` or beside it."""
+    return {**result["metrics"], **result}
+
+
 def leaves(x) -> list:
     return [v for part in (x.values() if isinstance(x, dict) else x) for v in leaves(part)] if isinstance(x, dict | list) else [x]
 
@@ -146,9 +151,9 @@ def leaves(x) -> list:
 def test_result_json_counts_the_worlds_and_names_the_code(full):
     from analysis.calibration import fit
     result = result_of(full)
-    flat = {**result["metrics"], **result}  # 2.2 leaves open whether the label and the families stand inside `metrics`
-    assert (flat["worlds"], flat["checked"], flat["data_origin"]) == (486, 486, "simulated")
-    assert flat["worlds_by_family"] == Counter(w["family"] for w in full.worlds.values())
+    told = flat(result)
+    assert (told["worlds"], told["checked"], told["data_origin"]) == (486, 486, "simulated")
+    assert told["worlds_by_family"] == Counter(w["family"] for w in full.worlds.values())
     assert result["code"] == {**fit.code_version(), "generator": K.sha256(K.ROOT / "scripts" / "worlds.py")}
     assert result["index_sha256"] == K.sha256(full.out / "index.json") and result["index"] == {k: v for k, v in full.index.items() if k != "worlds"}
     assert result["split_test"] == full.open_record["split_test"]

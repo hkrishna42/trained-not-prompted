@@ -131,7 +131,7 @@ TINY = Shape(
     windows={"train": [(225, 404)], "dev": [(433, 612)], "test": [(641, 820), (821, 1000)]},
     stores={"SIM_C1": ("CC", "train_dev"), "SIM_C2": ("CC", "reserve"), "SIM_C3": ("CC", "test")},
     skus=[Sku("SIM_item_01", "SIM_DEPT_B", "non_perishable", 2, -4.0, 0.30, 0.50, "data", 6.0, 12, 0),
-          Sku("SIM_item_05", "SIM_DEPT_A", "short", 3, -3.0, 0.70, 0.40, "weak", 3.0, 6, 5),
+          Sku("SIM_item_05", "SIM_DEPT_A", "short", 3, -3.1, 0.70, 0.40, "weak", 3.0, 6, 5),
           Sku("SIM_item_04", "SIM_DEPT_A", "non_perishable", 1, -8.0, 0.20, 0.30, "edge_elastic", 12.0, 24, 0),
           Sku("SIM_item_02", "SIM_DEPT_B", "medium", 5, -1.1, 0.50, 0.20, "edge_inelastic", 1.0, 4, 21),
           Sku("SIM_item_03", "SIM_DEPT_A", "short", 4, 0.3, 0.90, 0.10, "wrong_sign", 2.0, 4, 7)],

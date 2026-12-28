@@ -1,6 +1,7 @@
 """The kit itself: its frozen files, and that the tables typed in it are what the documents' rules give. These tests need no
 generator, so they pass before it exists. Without them a refusal of the kit's inputs could be the kit's own fault."""
 import json
+import math
 import re
 
 import pytest
@@ -48,6 +49,15 @@ def test_the_typed_tables_are_what_the_shared_rules_give(shape, tmp_path):
 def test_the_parameter_file_loads(shape, tmp_path):
     folder = K.write(tmp_path, K.tables(shape))
     assert len(params.load(folder / K.NAMES["params"])) == 48
+
+
+@SHAPES
+def test_no_fitted_number_is_also_a_shift_levels(shape):
+    """The index shows protocol 8.1's values and their logs. A test that looks there for fitted values would take one of
+    them for a fitted one, as it did when TINY had an elasticity of -3.0 and so a margin of 1/3, which is s_b's lowest level."""
+    steps = [n / 3 for n in range(-6, 7)]
+    shown = {repr(abs(float(x))) for n in steps for x in (3**n, 2**n, 2**n - 1, (10 / 7) ** n - 1, n * math.log(3), n * math.log(2), n * math.log(10 / 7))}
+    assert not shown & K.fitted_numbers(K.tables(shape))
 
 
 def test_the_operating_file_has_the_form_of_the_studys():

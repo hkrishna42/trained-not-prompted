@@ -119,7 +119,8 @@ def test_the_truncated_masses_are_in_per_cent_and_count_each_item_store_and_wind
     by_sku = [mass(x.s, K.LIMIT["elasticity"]) if x.source in ("data", "weak") else None for x in run.shape.skus]
     got, ours, theirs = run.open_record["truncated_mass"], by_window(run, "train", "dev"), by_window(run, "test")
     assert set(got) == {"elasticity", "level"} and set(got["elasticity"]) == {"by_sku", *NUMBERS} and set(got["level"]) == {"by_window", *NUMBERS}
-    assert got["elasticity"]["by_sku"] == close(by_sku) and {k: got["elasticity"][k] for k in NUMBERS} == close(summary([x for x in by_sku if x is not None]))
+    assert got["elasticity"]["by_sku"] == [x if x is None else close(x) for x in by_sku]  # pytest.approx takes no None
+    assert {k: got["elasticity"][k] for k in NUMBERS} == close(summary([x for x in by_sku if x is not None]))
     flat = lambda table: [x for row in table.values() for x in row]
     for level, table, all_of in ((got["level"], ours, flat(ours)), (run.sealed_record["truncated_mass"]["level"], theirs, flat(ours) + flat(theirs))):
         assert set(level["by_window"]) == set(table) and all(level["by_window"][k] == close(row) for k, row in table.items())
