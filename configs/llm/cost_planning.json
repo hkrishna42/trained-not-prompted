@@ -3,24 +3,24 @@
  "choices": [
   [
    "minimax/minimax-m4-20261203 @ modal/nvfp4",
-   "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4"
+   "z-ai/glm-5.4-20261202 @ baseten/fp8"
   ],
   [
-   "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4",
+   "z-ai/glm-5.4-20261202 @ baseten/fp8",
    "minimax/minimax-m4-20261203 @ modal/nvfp4"
   ],
   [
    "minimax/minimax-m4-20261203 @ modal/nvfp4",
+   "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4"
+  ],
+  [
+   "minimax/minimax-m4-20261203 @ modal/nvfp4",
    "x-ai/grok-4.7-20260916 @ xai/zdr"
   ],
   [
    "minimax/minimax-m4-20261203 @ modal/nvfp4",
-   "z-ai/glm-5.4-20261202 @ baseten/fp8"
-  ],
-  [
-   "minimax/minimax-m4-20261203 @ modal/nvfp4",
-   "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4",
-   "x-ai/grok-4.7-20260916 @ xai/zdr"
+   "z-ai/glm-5.4-20261202 @ baseten/fp8",
+   "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4"
   ],
   [
    "minimax/minimax-m4-20261203 @ modal/nvfp4",
