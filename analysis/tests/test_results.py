@@ -175,6 +175,7 @@ def test_a_model_without_a_single_pair(tmp_path):
                  later=lambda lab: lab.decline(3))
     res = results(lab)
     assert res.studies["C1 llm-A"].main.n == 0
+    assert res.studies["C1 llm-A"].reruns == {}, "10.12: with nothing measured there is nothing to fill in"
     assert texts(res)[-1] == "There is no result against model-a-1, because the budget ran out."
     assert res.verdicts["H1"].startswith("not supported")
 
