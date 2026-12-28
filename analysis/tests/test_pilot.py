@@ -3,6 +3,7 @@ docs/review_responses/T3.7d-expected.md, written before this file and before thi
 from dataclasses import replace
 from types import SimpleNamespace
 
+import campaigns
 import constructed as C
 import pytest
 from campaigns import (
@@ -13,7 +14,6 @@ from campaigns import (
     dev,
     loops,
     on_dev,
-    part,
     pilot,
     put,
     said,
@@ -102,7 +102,9 @@ def test_the_prompted_models_stand_with_the_decision_that_records_them(c, made):
     got = {score: r for (arm, score), r in scores(f).items() if arm == "llm-A"}
     assert {x: (r["dev_mean"], r["note"], r["test_on"], r["test_iqm"], r["test_mean"], r["test_pairs"]) for x, r in got.items()} == {
         x: (f"recorded in {made.recorded}", note, "P_LLM", "0.165", "0.165", 8) for x, note in zip(names, ("carries the winner's curse of 1 selection", "", ""), strict=True)}
-    assert all(r["not_yet"] for r in got.values()) and not any("llm-A:" in what for what in waits(f)) and any("llm-A-practice:" in what for what in waits(f))
+    assert all(r["not_yet"] for r in got.values()) and not any("llm-A" in what for what in waits(f))
+    practice = scores(f)["llm-A-practice", "none: its prompt was chosen in llm-A's loop, and nothing scored its playbook on development worlds (9.7)"]
+    assert (practice.get("dev_mean", ""), practice["note"], practice["test_on"], practice["test_iqm"], practice["test_mean"]) == ("", "", "P_LLM", "0.265", "0.265")
     c.log.config["recorded"]["llm-A"][names[1]] = "D-9999"
     with pytest.raises(R.Refused, match="D-9999"):
         found(D.dev_table, c)
@@ -116,11 +118,12 @@ def test_no_figure_without_its_label(c, made):
     unnamed = "the configuration names no run as its attempt 0 (4.2)"
     assert {what for what, why in waits(f).items() if why == unnamed} == {
         "S7, pto: the final dev score", "S7, ppo: the mean of the ten final seeds", "S7, ppo: the tuning seed", "S7, llm-A: the kept prompt's evaluator score"}
-    assert {k for k in scores(f)} == {("heuristic", "the final dev score"), *(("llm-A", f"{x} score on the guard's fresh pairs") for x in ("the kept prompt's", "attempt 0's"))}
+    assert {k for k in scores(f) if k[0] != "llm-A-practice"} == {
+        ("heuristic", "the final dev score"), *(("llm-A", f"{x} score on the guard's fresh pairs") for x in ("the kept prompt's", "attempt 0's"))}
 
 
 def test_the_arms_of_the_fine_tuning_tier(tmp_path):
-    lab = whole(tmp_path, small_models(), loops(LOOPS), part(before=lambda lab: [tuned(lab, "sft-small") for _ in range(3)]), dev(), pilot())
+    lab = whole(tmp_path, small_models(), loops(LOOPS), campaigns.part(before=lambda lab: [tuned(lab, "sft-small") for _ in range(3)]), dev(), pilot())
     d = lab.decision("The dev scores of sft-small and sft-base (T5.3).")
     lab.config["recorded"] = {arm: {"the final dev score": d} for arm in ("sft-small", "sft-base")}
     got = scores(found(D.dev_table, checked(lab, ("H2",), (3, 6))))
@@ -236,7 +239,10 @@ def test_what_is_not_read_on_development_worlds(tmp_path):
     others = {r["run_id"]: r["why"] for r in R.other_runs(own, f.used, f.used)}
     assert all("a second look at 2 of its episodes" in others[r.id] for r in again)
     own.log.config["stale"] = {r.id: "D-0001" for r in runs(own, "dev-v1", "heuristic")[:2]}
-    assert scores(found(D.dev_table, own))["heuristic", "the final dev score"]["dev_mean"] == "0.990", "a stale run is no look at all"
+    f = found(D.dev_table, own)
+    assert scores(f)["heuristic", "the final dev score"]["dev_mean"] == "0.990", "a stale run is no look at all"
+    others = {r["run_id"]: r["why"] for r in R.other_runs(own, f.used, f.used)}
+    assert not any("a second look" in words for words in others.values()) and not {r.id for r in again} & others.keys()
 
 
 def test_an_episode_above_its_bound_on_a_development_world(c, made):
@@ -519,8 +525,8 @@ def test_the_pilots_sentences_come_first_in_the_abstract(c):
     assert said(res, "pilot") == texts(found(D.framing, c)) and res.tables["pilot"] and res.tables["dev_and_test"]
     assert said(res, "table pilot", where="caption") == ["The pilot of section 10.1, on development worlds. No claim rests on it."]
     assert said(res, "table dev_and_test", where="caption") == [  # event 3706
-        "The dev worlds also differ from the test worlds in store and window. So a fall from dev to test is not read as a weakness of an arm, and the falls are not compared "
-        "between arms."]
+        ("The dev worlds also differ from the test worlds in store and window. So a fall from dev to test is not read as a weakness of an arm, and the falls are not compared "
+         "between arms.")]
 
 
 def test_the_pilots_sentences_under_the_fallbacks_words(c, made):

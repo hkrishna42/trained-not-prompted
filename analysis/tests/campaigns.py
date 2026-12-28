@@ -259,14 +259,14 @@ def loops(attempts):
     return part(before=play)
 
 
-def trained(lab, seed=103, *, arm="ppo", campaign="train-v1", tree="tree-ppo", config="1" * 64, exit=0, days=1_000_000):
+def trained(lab, seed=103, *, arm="ppo", campaign="train-v1", tree="tree-ppo", config="1" * 64, exit=0, days=1_000_000, began=None):
     """Section 15: a training run as the harness records it. tree: its freeze, or None. exit: None if no end is on record yet. days: the store-days in its
-    metrics."""
+    metrics. began: when it began on another machine, if it is imported now."""
     lab.made += 1
-    name = f"R-{lab.now:%Y%m%d-%H%M%S}-{lab.made:06x}"
+    name = f"R-{began or lab.now:%Y%m%d-%H%M%S}-{lab.made:06x}"
     lab.event("run_start", "run-operator", {
         "run_id": name, "arm": arm, "kind": "official", "worlds": "train", "seed": seed, "campaign": campaign, "config_sha": config, "inputs": [],
-        "cmd": ["uv", "run", "--locked", "python", "-m", "experiments.ppo.train"], "freezes": {f"arm:{arm}": tree} if tree else {}})
+        "cmd": ["uv", "run", "--locked", "python", "-m", "experiments.ppo.train"], "freezes": {f"arm:{arm}": tree} if tree else {}, **({"imported": True} if began else {})})
     if exit is not None:
         ended(lab, name, exit, days)
     return name

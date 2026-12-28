@@ -32,5 +32,5 @@ def test_the_program_ends_with_that_exit(delta, code):
     """The whole program, once as it is and once against a confirm.py with another smallest difference of interest."""
     words = ("import runpy, sys; from analysis import confirm; confirm.DELTA = float(sys.argv.pop(1)); "
              "runpy.run_module('analysis.tests.second_implementation', run_name='__main__')")
-    ended = subprocess.run([sys.executable, "-c", words, delta, "40", "4"], capture_output=True, text=True, cwd=A.R.ROOT)
+    ended = subprocess.run([sys.executable, "-c", words, delta, "40", "4"], check=False, capture_output=True, text=True, cwd=A.R.ROOT)
     assert ended.returncode == code and "tests compared" in ended.stdout, ended.stderr[-500:]

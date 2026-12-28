@@ -1,5 +1,6 @@
 """What comes from the ledger and not from an episode: the attempts of an arm's tuning loop, the training runs and the retries. The answers are in sections 6
 and 15 of docs/review_responses/T3.7d-expected.md, written before this file and before the code."""
+import datetime as dt
 from types import SimpleNamespace
 
 import constructed as C
@@ -197,7 +198,7 @@ def test_a_second_training_run(lab, first, second, again):
 def test_a_row_of_the_table(lab):
     one, two = trained(lab), trained(lab, days=None)
     row = {"run_id": one, "arm": "ppo", "campaign": "train-v1", "training_seed": 103, "status": "ok", "code": "tree-ppo", "config": "1" * 64, "store_days": 1_000_000,
-           "second_look_at": "", "decision": ""}
+           "second_look_at": "", "decision": "", "stale": ""}
     assert R.training_runs(loaded(lab).log) == [row, row | {"run_id": two, "store_days": "not on file"}]
     failed = trained(lab, exit=1)
     assert R.training_runs(loaded(lab).log)[-1] == row | {"run_id": failed, "status": "failed", "store_days": ""}
@@ -208,6 +209,24 @@ def test_the_one_that_completed_first(lab):
     two = trained(lab)
     ended(lab, one)
     assert training(lab) == [("ok", two), ("ok", "")]
+
+
+@pytest.mark.parametrize("minutes, first", [(0, "the other machine"), (90, "this one")])
+def test_a_run_that_was_made_elsewhere(lab, minutes, first):
+    """It is imported after the end of the one that ran here, whichever of the two ended first."""
+    began = lab.now + dt.timedelta(minutes=minutes)
+    here = trained(lab)
+    away = trained(lab, began=began)
+    looks = {r["run_id"]: r["second_look_at"] for r in R.training_runs(loaded(lab).log)}
+    assert looks == ({here: away, away: ""} if first == "the other machine" else {here: "", away: here})
+
+
+def test_a_stale_run_is_no_look(lab):
+    one = trained(lab)
+    lab.config["stale"] = {one: lab.decision("The simulator had a fault (10.6).")}
+    two, three = trained(lab), trained(lab)
+    assert [(r["run_id"], r["second_look_at"], r["stale"]) for r in R.training_runs(loaded(lab).log)] == [
+        (one, "", lab.config["stale"][one]), (two, "", ""), (three, two, "")]
 
 
 def test_only_training_campaigns_have_training_runs(lab):
