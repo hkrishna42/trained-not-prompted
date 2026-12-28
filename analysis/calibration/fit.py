@@ -103,6 +103,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CODE = "analysis/calibration"
 RESTS_ON = (*(f"src/storegym/{m}.py" for m in ("assign", "env", "params", "world")), "uv.lock")  # what CODE imports
 OPERATING = ROOT / "configs" / "params" / "operating_t25.json"
+DRAWN = ("data", "weak")  # 5.2 step 4: the sources whose elasticity is drawn in each world
 KINDS = ("primary", "keeps_suspect_days", "unpooled")  # 5.3 items 2 and 3; the first gives the parameter file
 MARGIN = 0.001            # 5.3 item 5, nats per observation
 CRITERION = {"rule": "env_spec 5.3 item 5: the highest mean log predictive probability per holdout observation; within 0.001 nats of it the fewest parameters, then the higher score",
@@ -538,10 +539,24 @@ def sku_records(c: Choice, fits: dict, classes, bands) -> tuple[list[dict], list
                        "own_weight": x["own_weight"], "rests_on": "own" if x["own_weight"] >= 0.5 else "department",
                        "fitted_days_off_reference": x["moved"], "sd_log_price_ratio": x["sd_log_price_ratio"],
                        "days_set_aside_by_price": x["outside_span"], "days_with_a_lift_above_8": x["lift_above_cap"], "deep_discounts": deep[i]})
-    drawn = [k for k, x in enumerate(skus) if x["source"] in ("data", "weak")]
+    drawn = [k for k, x in enumerate(skus) if x["source"] in DRAWN]
     ends = as_factors(rules.envelope(np.array(first["s"])[drawn], [a[drawn] for a in alternatives]))
     label = {} if drawn else {"label": "no statistical calibration envelope: no SKU's elasticity is drawn"}
-    return skus, report, {"items": len(drawn), **ends, **label}
+    more = 2 * sum(report[k]["rests_on"] == "department" for k in drawn) > len(drawn)
+    return skus, report, {"items": len(drawn), **ends, "more_than_half_rest_on_the_department": more, **label}
+
+
+def drawn_report(depts, parts, sku_report) -> dict:
+    """8.2 with event 3188: how many of the drawn SKUs rest on their department, over all and by source; and how many are in
+    a department with omega at its floor. One of fewer than five items does not say so, and is counted elsewhere."""
+    def count(*names):
+        mine = [x for x in sku_report if x["source"] in names]
+        return {"items": len(mine), "rest_on_the_department": sum(x["rests_on"] == "department" for x in mine)}
+
+    floored = {d for d, p in zip(depts, parts, strict=True) if p["told"]["omega_at_floor"] and p["told"]["items"] >= FEW}
+    sources = {name: [x["source"] for x in sku_report if (x["dept"] in floored) == at] for name, at in (("at_its_floor", True), ("elsewhere", False))}
+    return {"drawn_skus": {**count(*DRAWN), "by_source": {s: count(s) for s in DRAWN}},
+            "drawn_skus_by_omega": {"by_dept": {name: {"items": len(x), "drawn_skus": sum(s in DRAWN for s in x)} for name, x in sources.items()}}}
 
 
 def item_stores(panel: Panel, parts) -> list[dict]:
@@ -605,8 +620,10 @@ def published(x):
     """D-0329: what a record, or a part of it, may show in git. A group is a table with a number of "items". One with one to
     four of them keeps its name and that number, and gives no value.
     Nothing left out may be found by subtraction. The columns of a table "by_class" or "by_dept" add up to totals that are
-    printed, there or elsewhere, so if one of its groups is too small it gives no group's. In a list of departments only the
-    numbers of items inside them add up, as those of the drawn SKUs do, so beside a small one the others leave these out."""
+    printed, there or elsewhere, so if one of its groups is too small it gives no group's. Beside a table "by_source" it is
+    the sum that is left out, since 5.2's fixed sentence needs the number of the `data` SKUs (event 3188). In a list of
+    departments only the numbers of items inside them add up, as those of the drawn SKUs do, so beside a small one the others
+    leave these out."""
     small = lambda table: isinstance(table, dict) and table.get("items") in range(1, FEW)
     if isinstance(x, list):
         unnumbered = lambda v: {k: w for k, w in v.items() if k != "items"} if isinstance(v, dict) else v
@@ -618,6 +635,8 @@ def published(x):
     for by in ("by_class", "by_dept"):
         if any(map(small, x.get(by, {}).values())):
             x = {**x, by: {name: {"items": v["items"], "says": TOO_FEW} for name, v in x[by].items()}}
+    if any(map(small, x.get("by_source", {}).values())):
+        x = {"items": x["items"], "says": TOO_FEW, "by_source": x["by_source"]}
     return {k: published(v) for k, v in x.items()}
 
 
@@ -716,7 +735,7 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
         "fits": {kind: by_dept(depts, fits[kind], "told") for kind in KINDS}, "test_stores_fit": "passed",  # or the run had stopped
         "days": day_counts(c.items, classes, fits["primary"]),
         "source_counts": {"candidates": [r["source_counts"] for r in rows], **counts}, "not_data_share": not_data_share(counts["primary"]),
-        "data_skus": {"items": sum(x["source"] == "data" for x in skus), "rest_on_the_department": sum(x["source"] == "data" and x["rests_on"] == "department" for x in sku_report)},
+        **drawn_report(depts, fits["primary"], sku_report),
         "items_with_no_own_estimate": sum(x["beta_own_item"] is None for x in sku_report), "loadings_floored_at_0": sum(p["loadings_floored"] for p in fits["primary"]),
         "envelope": {"elasticity": envelope, "level": levels},
         "departments": [{"dept": d, "items": len(p["items"]), "beta_d": p["beta_d"], "s_d": p["s_d"], "omega": p["omega"],

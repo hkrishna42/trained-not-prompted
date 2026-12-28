@@ -180,13 +180,17 @@ def test_what_is_published_of_a_group():
 
 def test_what_is_left_out_cannot_be_found_by_subtraction():
     """D-0329. A class or a department that is left out could be found from the sum over all of them and the others. So if
-    one is too small, a table that adds up gives none. In a list of departments only the numbers of items inside them add
-    up, as those of the drawn SKUs do to the number of all drawn SKUs."""
+    one is too small, a table that adds up gives none. The drawn SKUs are given by source instead of their sum, since a
+    fixed sentence of 5.2 needs the number of the `data` SKUs (event 3188). In a list of departments only the numbers of
+    items inside them add up, as those of the drawn SKUs do to the number of all drawn SKUs."""
     says = {"says": fit.TOO_FEW}
     for by in ("by_class", "by_dept"):
         days = lambda *n: {"listed": 60, by: {c: {"items": k, "listed": 5 * k} for c, k in zip("ABC", n, strict=True)}}  # noqa: B023
         assert fit.published(days(5, 7, 0)) == days(5, 7, 0)
         assert fit.published(days(2, 7, 5)) == {"listed": 60, by: {c: {"items": k, **says} for c, k in zip("ABC", (2, 7, 5), strict=True)}}
+    drawn = lambda n, weak: {"items": n + weak, "rest": 4, "by_source": {"data": {"items": n, "rest": 3}, "weak": {"items": weak, "rest": 1}}}
+    assert fit.published([drawn(9, 5), drawn(9, 0)]) == [drawn(9, 5), drawn(9, 0)]  # here it is the sum that is left out
+    assert fit.published(drawn(9, 3)) == {"items": 12, **says, "by_source": {"data": {"items": 9, "rest": 3}, "weak": {"items": 3, **says}}}
     dept = lambda n, drawn: {"dept": "D", "items": n, "s_d": 0.1, "drawn": {"items": drawn, "sd": 0.2}}
     assert fit.published([dept(9, 7), dept(6, 5), dept(8, 4)]) == [dept(9, 7), dept(6, 5), dept(8, 4) | {"drawn": {"items": 4, **says}}]
     assert fit.published([dept(9, 7), dept(1, 1), dept(8, 4)]) == [dept(9, 7) | {"drawn": {"sd": 0.2}}, {"dept": "D", "items": 1, **says}, dept(8, 4) | {"drawn": says}]
@@ -468,10 +472,10 @@ def test_the_clustered_errors_have_a_count_of_their_own_and_an_item_without_an_e
         "primary": {"items": 2, "data": 2}, "keeps_suspect_days": {"items": 2, "data": 2}, "unpooled": {"items": 2, "data": 1, "no_estimate": 1}, "primary_clustered": {"items": 2, "weak": 2}}
 
 
-def made_records(beta, s):
+def made_records(beta, s, own_weights=(0.5, 0.5, 0.5)):
     """The SKU records of made fits: three items of one department, shelf classes and bands as the run has them."""
     items, n = ["a", "b", "c"], len(beta)
-    each = {"loading": np.full(n, 0.5), "own_weight": np.full(n, 0.5), "s_clustered": np.array(s), "outside_span": np.zeros(n, int), "lift_above_cap": np.zeros(n, int),
+    each = {"loading": np.full(n, 0.5), "own_weight": np.array(own_weights), "s_clustered": np.array(s), "outside_span": np.zeros(n, int), "lift_above_cap": np.zeros(n, int),
             "moved": np.full(n, 9), "sd_log_price_ratio": np.full(n, 0.1), "deep": {name: {k: np.ones(n) for k in ("days", "units", "expected")} for name in fit.DEEP}}
     fits = {k: [{"items": items, "beta": np.array(beta) * f}] for k, f in (("primary", 1.0), ("keeps_suspect_days", 1.1), ("unpooled", 0.9))}
     fits["primary"][0] |= {"s": np.array(s), "beta_d": -2.0, **each}
@@ -904,8 +908,29 @@ def test_envelopes_come_from_the_three_parts_and_the_drawn_skus(done):
     assert done.fitted["envelope"] == {"elasticity": {"drawn_skus": len(ups), "up": e["elasticity"]["up"]["median"], "down": e["elasticity"]["down"]["median"]},
                                        "level": {"up": e["level"]["up"]["median"], "down": e["level"]["down"]["median"]}}
     assert done.result["items_with_no_own_estimate"] == int((~moved).sum())
-    rest = [w for x, w in zip(done.skus, done.sku_report, strict=True) if x["source"] == "data" and w["rests_on"] == "department"]
-    assert done.result["data_skus"] == {"items": sum(x["source"] == "data" for x in done.skus), "rest_on_the_department": len(rest)}
+    rest = [w["rests_on"] == "department" for x, w in zip(done.skus, done.sku_report, strict=True) if x["source"] in ("data", "weak")]
+    assert (done.whole["drawn_skus"]["items"], done.whole["drawn_skus"]["rest_on_the_department"]) == (len(ups), sum(rest))
+    assert done.whole["drawn_skus_by_omega"] == {"by_dept": {"at_its_floor": {"items": 0, "drawn_skus": 0}, "elsewhere": {"items": len(done.skus), "drawn_skus": len(ups)}}}
+    assert not any(x["omega_at_floor"] for x in done.result["fits"]["primary"].values())
+
+
+def test_the_drawn_skus_that_rest_on_their_department_are_counted():
+    """Protocol 8.2 with event 3188: over both drawn sources and for each. Beside them those whose department has omega at
+    its floor, if it has five items or more: C here does not say that its one item is at the floor."""
+    row = lambda dept, source, rests_on: {"dept": dept, "source": source, "rests_on": rests_on}
+    rows = [row("A", "data", "own")] * 3 + [row("A", "data", "department")] * 2 + [row("B", "weak", "department")] * 3 + [row("B", "edge_elastic", "department")] * 2 + [row("C", "data", "own")]
+    parts = [{"told": {"items": n, "omega_at_floor": floor}} for n, floor in ((5, False), (5, True), (1, True))]
+    assert fit.drawn_report(["A", "B", "C"], parts, rows) == {
+        "drawn_skus": {"items": 9, "rest_on_the_department": 5, "by_source": {"data": {"items": 6, "rest_on_the_department": 2}, "weak": {"items": 3, "rest_on_the_department": 3}}},
+        "drawn_skus_by_omega": {"by_dept": {"at_its_floor": {"items": 5, "drawn_skus": 3}, "elsewhere": {"items": 6, "drawn_skus": 6}}}}
+
+
+@pytest.mark.parametrize("own_weights,more", [([0.5, 0.49, 0.1], False), ([0.49, 0.49, 0.5], True)])
+def test_the_envelope_says_if_more_than_half_of_its_skus_rest_on_their_department(own_weights, more):
+    """8.2's sentence beside the envelope (event 3188). The third item is at an edge, so it is not drawn: 1 of 2 is no more
+    than half, and 2 of 2 is."""
+    envelope = made_records([-3.0, -3.0, -9.0], [0.1, 0.6, 0.1], own_weights)[2]
+    assert envelope["items"] == 2 and envelope["more_than_half_rest_on_the_department"] is more
 
 
 def test_the_level_envelope_can_be_recomputed_from_the_three_fits(done):

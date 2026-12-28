@@ -28,13 +28,12 @@ from pathlib import Path
 import numpy as np
 
 from analysis.calibration import fit, rules
-from analysis.calibration.fit import summary
+from analysis.calibration.fit import DRAWN, summary
 from storegym.assign import CLASSES
 from storegym.env import static_profit
 from storegym.world import LIST, SOURCES, World, load_world
 
 CORNER_LIMIT = 0.10
-DRAWN = ("data", "weak")
 
 
 def static_optimum(w: World) -> tuple[np.ndarray, np.ndarray]:

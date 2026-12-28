@@ -48,6 +48,8 @@ RULE = "test_what_is_published_of_a_group"
 WORLDS = "test_groups_of_fewer_than_five_skus_give_their_count_only"
 SUMS = "test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one"
 SUBTRACTION = "test_what_is_left_out_cannot_be_found_by_subtraction"
+COUNTED = "test_the_drawn_skus_that_rest_on_their_department_are_counted"
+HALF = "test_the_envelope_says_if_more_than_half_of_its_skus_rest_on_their_department"
 STALE = "test_nothing_runs_on_real_data_if_the_installed_simulator_is_not_the_one_in_src"
 UNREGISTERED = "test_a_data_row_whose_file_is_not_registered_or_has_changed_does_not_pass"
 
@@ -110,7 +112,11 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E4.1", "an item without an own-item estimate is counted apart", F, 's if x["beta_own_item"] is not None else "no_estimate"', "s", ["test_the_clustered_errors_have_a_count_of_their_own_and_an_item_without_an_estimate_is_counted_apart"]),
     ("E4.1", "the unpooled fit's standard error is relative to its estimate", F, '"s": np.sqrt(var) / np.abs(beta)}', '"s": np.sqrt(var)}', ["test_every_standard_error_of_an_elasticity_is_relative_to_the_estimate"]),
     ("E4.2", "an estimate rests on its item's prices from a weight of a half", F, '"own" if x["own_weight"] >= 0.5', '"own" if x["own_weight"] >= 0.9', [ENVELOPES]),
-    ("E4.2", "the data SKUs that rest on the department", F, 'x["source"] == "data" and x["rests_on"] == "department"', 'x["rests_on"] == "department"', [ENVELOPES]),
+    ("E4.2, event 3188", "the drawn SKUs that rest on the department, by source and in all", F, 'sum(x["rests_on"] == "department" for x in mine)', "len(mine)", [COUNTED, ENVELOPES]),
+    ("event 3188", "both drawn sources are counted", F, "{**count(*DRAWN), ", '{**count("data"), ', [COUNTED]),
+    ("event 3188", "the drawn SKUs in a department with omega at its floor", F, 'if p["told"]["omega_at_floor"] and ', "if ", [COUNTED, ENVELOPES]),
+    ("event 3188", "a department of fewer than five items does not say that it is at the floor", F, ' and p["told"]["items"] >= FEW}', "}", [COUNTED]),
+    ("event 3188", "the envelope says if more than half of its SKUs rest on their department", F, "more = 2 * sum(", "more = sum(", [HALF]),
     ("E4.2, E4.6", "the items without an own-item estimate are counted", F, 'sum(x["beta_own_item"] is None for x in sku_report)', "0", [ENVELOPES]),
     ("E4.2", "the label without a drawn SKU", F, "label = {} if drawn else", "label = {} if True else", ["test_without_a_drawn_sku_the_elasticity_has_no_envelope_and_says_so"]),
     ("E4.3", "a level's three parts read expected demand", F, 'demand = of("primary", "log_expected_demand")\n    return as_factors(rules.envelope(of("primary", "se"), [of(kind, "log_expected_demand") - demand', 'demand = of("primary", "level")\n    return as_factors(rules.envelope(of("primary", "se"), [of(kind, "level") - demand', ["test_under_zero_inflation_the_level_envelope_is_that_of_expected_demand"]),
@@ -206,6 +212,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("D-0329", "one item is too few", F, "in range(1, FEW)", "in range(2, FEW)", [NO_NUMBER, FORM, RULE, WORLDS]),
     ("D-0329", "a table that adds up to a printed total shows no group beside a small one", F, "if any(map(small, x.get(by, {}).values())):", "if False:", [SUMS, SUBTRACTION]),
     ("D-0329", "a table by department adds up as one by class does", F, 'for by in ("by_class", "by_dept"):', 'for by in ("by_class",):', [SUMS, SUBTRACTION]),
+    ("D-0329", "with too few SKUs of one drawn source the number over both is left out", F, 'if any(map(small, x.get("by_source", {}).values())):', "if False:", [SUBTRACTION]),
     ("D-0329", "beside a small department the others do not say how many of their SKUs are drawn", F, "for group in x] if any(map(small, x)) else [", "for group in x] if False else [", [SUBTRACTION, WORLDS]),
     ("D-0329", "the sources are counted by groups of a class", F, 'count = lambda found: {"items": len(found), ', "count = lambda found: {", [SUMS]),
     ("D-0329", "only the open part of a record goes to result.json", F, "published(json.loads(json.dumps(record, default=plain))) | beside", "json.loads(json.dumps(record, default=plain)) | beside", [NO_NUMBER, FORM, WORLDS]),
