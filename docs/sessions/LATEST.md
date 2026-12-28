@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T12:47:39Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 57/128 done. Ledger: 4063 events.
+== LAB BRIEF 2026-12-28T12:56:47Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 57/128 done. Ledger: 4088 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.10 [in_progress] lead: Harden Hari's signatures (T0.8 review r1 residuals)
@@ -23,9 +23,9 @@ Last handover (2026-12-28T12:47:11Z by lead):
   NEXT: 1. When Hari has typed the command: docs/ops/harness_patch/after_the_signature.md, steps 1 to 9. 2. When T2.4a's chain has ended: compare the full size, fill round 4 of docs/review_packages/T2.4a.md (template in the session's scratch folder, rec/t24a-part4.md), request the review, ask both reviewers for their short confirmation, then close T2.4a and T2.4b. Merge the push check's branch. 3. T3.7d's
   RISKS: A run from main that starts between Hari's command and the lead's commit counts as changed code and has to be repeated. Until the supplement is in force and T3.5b is on main, no run that a freeze, a choice or a claim rests on goes through the runner. No file with a figure of a small group goes into 
 Reviews not yet passed:
-  task:T3.7d prof-stats: revise (docs/reviews/task-T3.7d__prof-stats__r1.md)
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
+  task:T3.7d prof-stats: revise (docs/reviews/task-T3.7d__prof-stats__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2

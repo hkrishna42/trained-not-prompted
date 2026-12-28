@@ -1,0 +1,12 @@
+{
+ "metrics": {
+  "same": true,
+  "files_compared": 23,
+  "files_that_differ": 0
+ },
+ "differ": [],
+ "inputs": [
+  "R-20261228-123421-b7f974",
+  "R-20261228-124028-949861"
+ ]
+}
