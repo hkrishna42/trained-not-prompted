@@ -651,9 +651,10 @@ def uncommitted() -> list[str]:
 def unregistered(*kinds: str) -> list[str]:
     """The HARNESS_ variables by which this process is in no registered run of one of these kinds. ./h run exec sets them all,
     and HARNESS_MOCK to 0 in a run that counts."""
-    kind, run_id, run_dir, trial = (os.environ.get(f"HARNESS_{name}") or None for name in ("RUN_KIND", "RUN_ID", "RUN_DIR", "MOCK"))
-    found = {"RUN_KIND": kind in kinds, "RUN_ID": run_id, "RUN_DIR": run_dir and Path(run_dir).is_dir(), "MOCK": trial in (None, "0")}
-    return [f"HARNESS_{name}" for name, right in found.items() if not right]
+    names = ("HARNESS_RUN_KIND", "HARNESS_RUN_ID", "HARNESS_RUN_DIR", "HARNESS_MOCK")
+    kind, run_id, run_dir, trial = (os.environ.get(name) or None for name in names)
+    right = (kind in kinds, run_id, run_dir and Path(run_dir).is_dir(), trial in (None, "0"))
+    return [name for name, yes in zip(names, right, strict=True) if not yes]
 
 
 def may_write(origin, simulated: bool) -> None:
