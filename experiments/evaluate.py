@@ -400,8 +400,8 @@ def arm_seed(world, seed):
 
 
 def arm_start(arm, tmp):
-    """The arguments and the whole environment of an arm's process: the same in every episode but for tmp, its temporary
-    directory. It takes storegym from src, which the harness checks."""
+    """The arguments and the whole environment of an arm's process: the same in every episode of an arm but for tmp, its temporary
+    directory. It takes storegym from src, which the harness checks, and with -P imports nothing from its own directory."""
     return ([sys.executable, "-P", "-m", "experiments.evaluate", "--arm-process", arm],
             {"PYTHONPATH": f"{ROOT}{os.pathsep}{ROOT / 'src'}", "PYTHONHASHSEED": "0", "PYTHONDONTWRITEBYTECODE": "1",
              "OMP_NUM_THREADS": "1", "TMPDIR": tmp})

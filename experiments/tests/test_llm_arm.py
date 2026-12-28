@@ -365,7 +365,8 @@ def test_an_arms_own_error_is_in_its_log_and_the_run_says_where(play):
     with pytest.raises(RuntimeError, match="ended early") as e:
         play([], config={"event_names": ["only one name"]})
     said, log = "".join(e.value.__notes__), (play.rd / "blobs" / "arm.log").read_text()
-    assert "D-0143" in log and "D-0143" not in said and "blobs/arm.log" in said and not jsonl(play.rd / "episodes.jsonl")
+    assert log.startswith("== w.json, seed 0\n") and "D-0143" in log and "D-0143" not in said and "blobs/arm.log" in said
+    assert not jsonl(play.rd / "episodes.jsonl")
 
 
 @pytest.mark.parametrize("kw, error", [({"cap": None}, "cap-usd"), ({"arm": "llm-A-practice"}, "not built")])

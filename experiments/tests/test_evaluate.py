@@ -165,7 +165,9 @@ FAKE_PPO = """
 import numpy as np
 def make(observation_space, action_space, seed):
     n = len(action_space["order"].nvec)
-    act = lambda obs: {"price": np.full(n, 5), "order": np.ones(n, dtype=np.int64)}
+    def act(obs):
+        obs["capacity"].fill(0)                                  # an arm may write into what it is given
+        return {"price": np.full(n, 5), "order": np.ones(n, dtype=np.int64)}
     act.checkpoint = {"names": "the frozen checkpoint"}
     return act
 """
@@ -188,11 +190,13 @@ def test_a_trained_arms_counts_come_from_its_input_counts_on_every_days_raw_inpu
     experiments.ppo.train.features(obs) on each of the T observations the arm acts on, stacks them as
     (T, N, d) and passes them with the arm's act.checkpoint to train.input_counts, T3.4's tested
     function; the runner writes the four counts and its own train_seed (T4.2d). A stand-in for train.py pins the runner's half."""
-    plant(monkeypatch, tmp_path / "tree", {
-        f"experiments/arms/{arm.replace('-', '_')}.py": FAKE_PPO,
-        "experiments/ppo/train.py": FAKE_TRAIN.replace("CALLS", repr(str(tmp_path / "calls")))})
+    files = {f"experiments/arms/{arm.replace('-', '_')}.py": FAKE_PPO,
+             "experiments/ppo/train.py": FAKE_TRAIN.replace("CALLS", repr(str(tmp_path / "calls")))}
+    plant(monkeypatch, tmp_path / "tree", files)
     w = world()
-    s = ev.play(arm, w, 0, kind="dev", run_id="R", campaign=None, train_seed=104)["summary"]
+    d = ev.play(arm, w, 0, kind="dev", run_id="R", campaign=None, train_seed=104)
+    s = d["summary"]
+    assert d["process"]["files"] == {name: ev.sha256(text.encode()) for name, text in files.items()}
     [(days, ck)] = [json.loads(x) for x in (tmp_path / "calls").read_text().splitlines()]
     ep = K.rollout(K.env_for(w), lambda o, t: {"price": np.full(3, 5), "order": np.ones(3, dtype=np.int64)}, 0, 21)
     assert np.shape(days) == (21, 3, 2) and ck == {"names": "the frozen checkpoint"}
@@ -209,7 +213,7 @@ def make(observation_space, action_space, seed, privileged):
         if not seen:
             seen.append(privileged()["T"])
         return {"price": np.full(n, 5), "order": np.zeros(n, dtype=np.int64)}
-    act.report = lambda: {"bound": BOUND, "methods": {"dp": np.int64(n)}, "skus": [{"value": np.float64(1.5)}] * n}
+    act.report = lambda: {"bound": BOUND, "seed": seed, "methods": {"dp": np.int64(n)}, "skus": [{"value": np.float64(1.5)}] * n}
     return act
 """
 
@@ -217,12 +221,13 @@ def make(observation_space, action_space, seed, privileged):
 @pytest.mark.parametrize("arm", ["oracle", "oracle-list", "hindsight"])
 def test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value(tmp_path, monkeypatch, arm):
     """D-0200, protocol 4.5: hindsight's reported value is act.report()["bound"], not the profit it
-    plays, and it stays in the record. The three arms' act.report() goes to by_sku.jsonl (5.1), numpy made plain."""
+    plays, and it stays in the record. The three arms' act.report() goes to by_sku.jsonl (5.1), numpy made plain. They get
+    the same seed as every other arm (env_spec 14.5)."""
     arm_file(tmp_path, monkeypatch, arm, FAKE_REFERENCE.replace("BOUND", "1e9"))
     d = ev.play(arm, world(), 0, kind="dev", run_id="R", campaign=None)
     s = d["summary"]
     assert s["privileged"] is True and "reference_report" not in s
-    assert d["by_sku"]["reference_report"] == {"bound": 1e9, "methods": {"dp": 3}, "skus": [{"value": 1.5}] * 3}
+    assert d["by_sku"]["reference_report"] == {"bound": 1e9, "seed": ev.arm_seed(world(), 0), "methods": {"dp": 3}, "skus": [{"value": 1.5}] * 3}
     assert s["hindsight_bound"] == (1e9 if arm == "hindsight" else None)
     json.dumps(d, allow_nan=False)
 
@@ -324,7 +329,7 @@ def test_these_five_arms_write_a_line_by_sku_for_each_episode(tmp_path, arm, kin
 
 def test_no_record_is_on_disk_without_its_line_by_sku(tmp_path, monkeypatch):
     """The line by SKU is written first, so a run that dies anywhere leaves no record without one: both files are read from
-    disk before each line that main() runs."""
+    disk before each line that main() runs. The same holds for the line on the arm's process (T4.2d)."""
     rd, file = tmp_path / "run", tmp_path / "w.json"
     rd.mkdir()
     file.write_text(json.dumps(world()))
@@ -335,7 +340,7 @@ def test_no_record_is_on_disk_without_its_line_by_sku(tmp_path, monkeypatch):
 
     def trace(frame, event, arg):
         if frame.f_code is ev.main.__code__:
-            seen.append([len(lines(rd, f)) if (rd / f).exists() else 0 for f in ("by_sku.jsonl", "episodes.jsonl")])
+            seen.append([len(lines(rd, f)) if (rd / f).exists() else 0 for f in ("arm_process.jsonl", "by_sku.jsonl", "episodes.jsonl")])
             return trace
 
     sys.settrace(trace)
@@ -343,7 +348,7 @@ def test_no_record_is_on_disk_without_its_line_by_sku(tmp_path, monkeypatch):
         ev.main(["--arm", "naive", "--world", str(file), "--seeds", "0", "1"])
     finally:
         sys.settrace(None)
-    assert seen[-1] == [2, 2] and [1, 1] in seen and all(skus >= records for skus, records in seen)
+    assert seen[-1] == [2, 2, 2] and [1, 1, 1] in seen and all(min(others) >= records for *others, records in seen)
 
 
 # Python imports sitecustomize as it starts, so this notes every opening of a world file by the runner and by each episode's
@@ -434,7 +439,7 @@ def test_an_arms_process_may_start_only_as_the_list_has_it_and_with_nothing_that
     hash, the world ID or the run ID. The parent's command line is searched too, since an arm can read it."""
     tmp, names = str(tmp_path / "arm-x"), {"the world ID": "dev-kit", "the run ID": None}  # a test's run has no ID
     cmd, env = ev.arm_start("naive", tmp)
-    assert ev.start_faults(cmd, env, "naive", tmp, names) == []
+    assert ev.start_faults(cmd, env, "naive", tmp, names) == [] and env["OMP_NUM_THREADS"] == "1"
     for other in (([*cmd, "--seeds"], env), (cmd, env | {"HOME": "/"}), (cmd, env | {"PYTHONHASHSEED": "1"}),
                   (cmd, {k: v for k, v in env.items() if k != "OMP_NUM_THREADS"})):
         assert ev.start_faults(*other, "naive", tmp, names) == ["it would get other arguments or variables than the runner's list has"]
@@ -456,6 +461,16 @@ def test_an_arms_process_that_ends_or_answers_otherwise_fails_the_run_and_only_a
     assert isinstance(e.value, ev.InfrastructureFailure) == (error is ev.InfrastructureFailure)
 
 
+def test_what_an_arm_printed_before_a_signal_ended_it_is_in_its_log(tmp_path, monkeypatch):
+    """The last words of an arm that the system ends, for want of memory for instance, are what shows why."""
+    hidden = b"import os; os.kill(os.getpid(), 9)".hex()         # the static check refuses the word os (D-0330)
+    plant(monkeypatch, tmp_path / "tree", {"experiments/arms/ends.py":
+          f"def make(*given):\n    print('said by the arm')\n    exec(bytes.fromhex('{hidden}'))\n"})
+    with open(tmp_path / "log", "w") as log, pytest.raises(ev.InfrastructureFailure, match="by signal 9"):
+        ev.play("ends", world(), 0, kind="dev", run_id="R", campaign=None, log=log.fileno())
+    assert (tmp_path / "log").read_text() == "said by the arm\n"
+
+
 def test_an_arms_process_does_not_outlive_a_failure_of_the_runner():
     start = time.monotonic()
     with pytest.raises(KeyError), ev.child("the arm's process", [sys.executable, "-c", "import time; time.sleep(30)"]):
@@ -463,7 +478,8 @@ def test_an_arms_process_does_not_outlive_a_failure_of_the_runner():
     assert time.monotonic() - start < 20                         # leaving the block waits for the process
 
 
-@pytest.mark.parametrize("counts", ['{"profit": 10**6}', '{"held_input_days": 0.5}', '{"clip_input_days_by_field": {"on_hand": "9"}}'])
+@pytest.mark.parametrize("counts", ['{"profit": 10**6}', '{"held_input_days": 0.5}', '{"held_input_days": True}',
+                                    '{"clip_input_days_by_field": {"on_hand": "9"}}'])
 def test_counts_that_are_not_whole_numbers_under_5_1s_names_fail_the_run(tmp_path, monkeypatch, counts):
     """The counts are the arm's process's own word (D-0332), so nothing else may come in with them."""
     plant(monkeypatch, tmp_path / "tree", {"experiments/arms/ppo.py": FAKE_PPO, "experiments/ppo/train.py":
