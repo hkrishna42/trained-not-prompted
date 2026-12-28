@@ -528,6 +528,8 @@ def test_the_metrics():
     assert (odd["mean"], odd["iqm"]) == ("0.850", "0.900")
     nothing = metric("spoilage share", received_units=lambda i, k: 1000 if i else 0, spoiled_units=lambda i, k: 50 if i else 0)
     assert (nothing["pairs"], nothing["undefined"], nothing["mean"]) == (7, "1 episode undefined", "0.050"), "D20"
+    c = light({"heuristic": {"profit": 100.0} | OPERATIONS, "hindsight": {"hindsight_bound": lambda i, k: 250.0 if i else 100.0}})
+    assert {r["metric"]: r["pairs"] for r in D.metrics(c, ("heuristic",), PAIRS, set()) if r["metric"] in ("NS_h", "fill rate")} == {"NS_h": 7, "fill rate": 8}, "D20"
 
 
 def test_a_metric_of_the_policies_is_averaged_over_the_training_seeds_first():
@@ -566,3 +568,22 @@ def test_small_gaps(gaps, listed):
     assert [r["pair"] for r in D.without_a_gap(c, PAIRS, set())] == [f"{W1}/{i}" for i, x in enumerate(gaps) if x <= 0]
     levels = np.array([[*gaps, 100, 100, 100, 100], [100] * 8]).T
     assert D.small(levels, PAIRS).tolist() == [[listed and i == 3, False] for i in range(8)], "each level for itself"
+
+
+@pytest.mark.parametrize("config, gone, middle, score", [({"above_bound": {f"ppo/{W1}/2/103": "D-0901"}}, "hindsight", "100.0", "1.000"),
+                                                         ({"fallback": "D-0901"}, "oracle", "150.0", "1.000")], ids=["above the bound", "the fallback"])
+def test_the_small_gaps_of_an_arm_that_is_not_available(config, gone, middle, score):
+    """D34 and E26: it keeps its row, which says so and gives no claim."""
+    c = A.fallback(light(ARMS | {"oracle": lambda i, k: 109.0 if i == 3 else 200.0, "hindsight": {"hindsight_bound": lambda i, k: 109.0 if i == 3 else 250.0}}, **config))
+    rows = D.small_gaps(c, PAIRS, set())
+    found, pair = {r["arm"]: r for r in rows}, {"pair": f"{W1}/3", "D": "9.0", "median_D": middle}
+    assert found.keys() == {*ARMS, "naive", "oracle", "hindsight"} and len(rows) == 6
+    assert found.pop(gone) == pair | {"arm": gone, "mark": "not available (D-0901)"}
+    assert found["naive"] == pair | {"arm": "naive", "NS": "0.000", "not_yet": ""} and found[{"hindsight": "oracle", "oracle": "hindsight"}[gone]]["NS"] == score
+    claims = D.claims_of({"small_gaps": rows})
+    assert not any(gone in key for key in claims) and all(f"small_gaps.{arm}.{W1}/3.NS" in claims for arm in found)
+
+
+def test_an_arm_that_lost_the_episode_has_no_small_gap():
+    c = light(ARMS | {"oracle": lambda i, k: 109.0 if i == 3 else 200.0, "pto": lambda i, k: None if i == 3 else 140.0 - i})
+    assert {r["arm"] for r in D.small_gaps(c, PAIRS, set())} == {*ARMS, "naive", "oracle", "hindsight"} - {"pto"}
