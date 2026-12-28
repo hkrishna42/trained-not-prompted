@@ -41,6 +41,7 @@ def test_a_run_is_suspect_from_seven_days_when_sales_are_brisk():
 def test_a_slow_seller_needs_a_longer_run():
     # ln(100) / 0.3 = 15.35, so 16 days
     assert flagged("1" + "0" * 15 + "1" + "0" * 16, 0.3) == "." * 17 + "x" * 16
+    assert flagged("1" + "0" * 16, 0.288) == "." + "x" * 16  # ln(100) / 0.288 = 15.99
 
 
 def test_an_unlisted_day_ends_a_run():
@@ -156,9 +157,10 @@ def test_class_does_not_depend_on_the_order_given():
     assert a == b and sorted(a.values()).count("short") == 4  # 0.3 x 13 = 3.9
 
 
-@pytest.mark.parametrize("n,want", [(50, (15, 15, 20)), (15, (5, 4, 6)), (5, (2, 1, 2)), (1, (0, 1, 0))])
+@pytest.mark.parametrize("n,want", [(50, (15, 15, 20)), (15, (5, 4, 6)), (5, (2, 1, 2)), (1, (0, 1, 0)), (8, (2, 3, 3))])
 def test_a_half_place_rounds_up(n, want):
-    """floor(0.3 N + 0.5) short, up to place floor(0.6 N + 0.5) medium (prof-or, event 2812): 4.5 places are 5."""
+    """floor(0.3 N + 0.5) short, up to place floor(0.6 N + 0.5) medium (prof-or, event 2812): 4.5 places are 5,
+    and 2.4 are 2."""
     got = rules.shelf_classes([f"I{i}" for i in range(n)])
     assert tuple(got.count(c) for c in ("short", "medium", "non_perishable")) == want
 

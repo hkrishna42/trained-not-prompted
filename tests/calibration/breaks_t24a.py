@@ -78,6 +78,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E3.2", "weekday effects sum to zero", M, "cols = [(weekday == k).astype(float) - (weekday == 6) for k in range(6)]", "cols = [(weekday == k).astype(float) for k in range(6)]", ["test_season_snap_and_weekday_columns", WORLD_MEAN]),
     ("E3.2", "a year is 365.25 days", M, "/ 365.25\n\n\ndef log_probability", "/ 365.0\n\n\ndef log_probability", [SCORE]),
     ("E3.2", "a fit's reference date is its middle day", F, "days, self.mid = y.shape[1], (last + 1) // 2", "days, self.mid = y.shape[1], last", [SCORE, WORLD_MEAN]),
+    ("E3.2", "a fit's level is the one at that date's reference price", F, "self.reference[:, [self.mid - 1]]", "self.reference[:, [self.mid - 2]]", ["test_a_day_that_begins_or_ends_a_week_has_that_weeks_reference_price"]),
     ("E3.2, E3.3", "a world's level is that of day 89", F, "MIDDLE = 89 ", "MIDDLE = 0 ", [WORLD_MEAN]),
     ("E3.2", "a world's level holds its list price", F, "np.log(price / s.reference[:, s.mid - 1])", "np.zeros(len(price))", [WORLD_MEAN]),
     ("E3.2, E3.3, E3.5", "the level's standard error is that of the log of expected demand", M, "-expit(logit_pi)\n    return level", "0.0 * logit_pi\n    return level", ["test_a_zero_inflated_levels_uncertainty_is_that_of_expected_demand"]),

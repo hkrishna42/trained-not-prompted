@@ -817,6 +817,7 @@ def test_a_day_that_begins_or_ends_a_week_has_that_weeks_reference_price(much_ou
     s = fit.Sample(dataclasses.replace(panel, reference=reference), cal, "D", model.Spec(False, 0, "event_type", 0), last)
     f = fit.make_fit(s, s.mask(), "a fit")
     assert s.mid == mid and {x["reference_cents"] for x in fit.estimates(s, f)["item_stores"]} == {at_mid}
+    assert (s.data.r[:, mid - 1] == 0).all() and s.data.years[mid - 1] == 0  # what the fit takes the level to be
     level, trend, (rho,) = (f.theta[f.at[name]] for name in ("level", "trend", "reference"))
     for day, price in ((497, 500), (498, 600)):
         w = fit.window_levels(s, f, [{"first_day": day}])[0]
@@ -860,8 +861,8 @@ def test_the_units_expected_of_a_deep_discount_are_the_fits_mean_at_the_referenc
 
 
 def test_lifts_above_the_cap_are_counted_by_source(done):
-    rows = [{"source": source, "days_with_a_lift_above_8": n} for source, n in (("data", 0), ("data", 3), ("data", 4), ("weak", 5), ("edge_elastic", 0))]
-    want = {"data": (2, 7), "weak": (1, 5)}
+    rows = [{"source": source, "days_with_a_lift_above_8": n} for source, n in (("data", 0), ("data", 1), ("data", 4), ("weak", 5), ("edge_elastic", 0))]
+    want = {"data": (2, 5), "weak": (1, 5)}
     assert fit.lifts_above_the_cap(rows) == {k: dict(zip(("skus_with_such_days", "days"), want.get(k, (0, 0)), strict=True)) for k in SOURCES}
     assert done.result["lift_above_8"] == fit.lifts_above_the_cap(done.sku_report)
 
