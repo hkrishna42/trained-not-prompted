@@ -258,7 +258,9 @@ def test_the_claims_of_the_run(every_part):
     assert {k: first.get(k) for k in expected} == expected
     assert not [k for k in first if k.partition(".")[0] in OWN and "llm-" in k and k.partition(".")[0] != "attempts"], "D43"
     of_models = {"per_arm.P_LLM.llm-A.iqm": "0.165", "second_list.S3.llm-A.naive.difference": "0.165"}
-    assert {k: second.get(k) for k in of_models} == of_models and {k: second[k] for k in first} == first
+    of_one, before = "intervals.none.intervals", dict(first)
+    assert int(second[of_one]) - int(before.pop(of_one)) == 7 * 2 * 2, "the fallback counts are printed now: seven with a value in the kit's records, for two arms"
+    assert {k: second.get(k) for k in of_models} == of_models and {k: second[k] for k in before} == before
     assert not [k for k in second if "rank" in k or k.startswith(("profile", "waits")) or k.endswith("in_N")] and all(isinstance(v, str) for v in second.values())
 
 
