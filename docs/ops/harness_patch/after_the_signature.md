@@ -10,7 +10,8 @@
    `git -C <worktree> hash-object tools/harness.py` differs from main's in any worktree that is still in use.
 2. **The supplement** (`docs/review_responses/T2.9b-supplement.md`, at the commit that the signature names; `git diff --quiet <commit> HEAD -- <page>` must hold):
    - `./h freeze lift protocol --actor lead --decision D-0389` (the reasons stand in D-0376, D-0381, D-0387 and D-0389, with events 3750 and 3756)
-   - `am_apply.py` and `am_place.py` (docs/ops/merge_day) on the two texts; both sha256 must be those of the page
+   - `am_apply.py` and `am_place.py` (docs/ops/merge_day) on the two texts; both sha256 must be those of the page: protocol v1.10.0
+     b54a01e56b8b59e3b1ac6a09929ebbf447524980fc5024cf90159a27ddceddb2, env_spec 1.7.0 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811
    - commit, `./h freeze add protocol --actor lead --paths docs/RESEARCH_PROTOCOL.md docs/env_spec.md` (version 3), `./h freeze verify`, a ledger note with the hashes
    - protocol-author closes T2.9b, after a look at every clause of its acceptance. T7.1 owes the lines of the deviations table: D-0372, D-0376, D-0379,
      D-0380, D-0381, D-0387, D-0389.
@@ -20,9 +21,13 @@
 
    | Task | What its acceptance or its dependencies lack | Source |
    |---|---|---|
-   | T3.3a | depends on T3.5a, T3.3b and T4.2d too | events 3648, 3649 |
+   | T2.4 | depends on T2.4a, T2.4b, T2.4c, T2.6c, T2.3e and T2.10a too | `docs/ops/merge_day/brief_T2.4.md`, section 1 |
+   | T2.6 | depends on T0.10 too: the signed patch seals the test worlds and keeps single-item files out of git | Q-023, Q-035, event 3385 |
+   | T2.6b | the acceptance that D-0291 replaced; the full text in force | event 3911 |
+   | T3.3a | depends on T3.5a, T3.3b, T4.2d and T3.5b too | events 3648, 3649, 3853 |
+   | T3.5, T4.3 | depend on T3.5b too | D-0400, event 3883 |
    | T3.5a | the refusal of stale compiled files; the thread variable | D-0371, D-0377, events 3579, 3648 |
-   | T3.5b | the counts that an arm's process hands back; two repaired tests; `llm.mock` in a retry from file; an episode that goes on from its file in more than one further run; a lost file and the days asked anew; an official run of any arm starts from the main checkout | events 3638, 3647, 3750, D-0381, D-0389 |
+   | T3.5b | the counts that an arm's process hands back; two repaired tests; `llm.mock` in a retry from file; an episode that goes on from its file in more than one further run; a lost file and the days asked anew; an official run of any arm starts from the main checkout; what the reviews of T3.5a and T3.3b left | events 3638, 3647, 3750, 3776, D-0381, D-0389, D-0400, D-0406 |
    | T3.7f | 7.6, H4's condition 1 and 13.4's title under more than one closing note; which failures count; a file that somebody removed; a model that its own errors put behind; a run under a waiver of the harness does not count and is printed with its reason | events 3618, 3750, 3756, D-0381, D-0389, protocol 10.10 |
    | T4.6 | the fallback days and the ends of the process on file | event 3619, protocol 10.10 |
    | T5.6 | the integrity-auditor's recount of the fallback days in `sft-v1`, on file before the run that is cited | event 3705 |
