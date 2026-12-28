@@ -8,7 +8,7 @@ holds, line by line. The acceptance is the task's own (`./h task show T2.4`). Wh
 
 | Condition | Shown by |
 |---|---|
-| both texts approved and in force | Hari's two events; freeze `protocol` version 2; `./h freeze verify` |
+| both texts approved and in force | Hari's two events; freeze `protocol` version 2, or 3 once the supplement is in force; `./h freeze verify` |
 | the margin band is on record | D-0107, D-0158 |
 | the search for the retailer's own gross profit rate is closed | D-0122, D-0123 |
 | the secret part of the world key is drawn, **after the freeze of the next row**, its SHA-256 stands in a decision, and the ledger with it is pushed (D-0309, event 2949; order: integrity-auditor, event 3568) | the decision; `git ls-remote` |

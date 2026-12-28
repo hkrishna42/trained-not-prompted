@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T12:28:27Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 57/128 done. Ledger: 4038 events.
+== LAB BRIEF 2026-12-28T12:33:54Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 57/128 done. Ledger: 4045 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.10 [in_progress] lead: Harden Hari's signatures (T0.8 review r1 residuals)

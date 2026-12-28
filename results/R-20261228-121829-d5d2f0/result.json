@@ -1,0 +1,1283 @@
+{
+ "metrics": {
+  "worlds": 444,
+  "checked": 444,
+  "data_origin": "simulated",
+  "worlds_by_family": {
+   "train": 6,
+   "dev": 6,
+   "test": 24,
+   "shift": 360,
+   "variant": 48
+  }
+ },
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "e34f6164fee4523e5ab3db45a8ef9c9c29642f728b39403330080cae62a267f5",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+   "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+   "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "35b515b0ab538fbfd25c4236d32b289ceeb0f658",
+  "uncommitted_changes": false,
+  "generator": "ff9abcc6a7bd9c37d96d050c02e2b3f043bb96edf30426c057d8114d098905f6"
+ },
+ "index_sha256": "cb32a35e4ee9b1b2b705c09510c552d0e3fa9387c61ec20ca53dacd59a77e8b4",
+ "index": {
+  "data_origin": "simulated",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "inputs": {
+   "params": "ce20145f6358d2a6cee59ed9f3c503fa458c91d759fde651b3380a16a0f6dcea",
+   "test_params": "6e590e1ccb4e84ee57069d92bedb59a62e351f186d27fadd4d7ee26d4e094ff4",
+   "operating": "363318d27377fa3e77a7040625887f80531ff7b3035b90d536152ffaab41e917",
+   "calendar": "3f10d794330b40a3f01dee9901df6ee7726f142b7db760449b38f39dc7075ffc",
+   "secret": "e4f9336a9ceed97ce5f96525d39db29a6a1d774345ced8af14521d4c3facf513"
+  },
+  "records": {
+   "open": "6c27fcef1f4530ed582d25e4b7fcd7374aff42b59033932f4aa6b1711126d074",
+   "sealed": "87d102a4c666f2f95c5218a2850e1e26f96327322cd769e8377631f98d97c340",
+   "arms": "c2c08d21355a43ccc2b4fea41d018d7aac08291a04c2fdb95e731db3791683a9"
+  },
+  "stores": {
+   "SIM_CA_1": {
+    "state": "CA",
+    "role": "train_dev",
+    "hash": "f4654add785c6d507a228f797b4a6f8781bf2b2af902b253708664a7bbea071b"
+   },
+   "SIM_CA_2": {
+    "state": "CA",
+    "role": "test",
+    "hash": "046e6a5b35151c4149385ac0d06529c5e3e351462ff51aa112863f3115963f66"
+   },
+   "SIM_CA_3": {
+    "state": "CA",
+    "role": "train_dev",
+    "hash": "b2b8a5f0defaecef869c96b64e370ffd492293318ab4e34edc8143ecd0431e89"
+   },
+   "SIM_CA_4": {
+    "state": "CA",
+    "role": "reserve",
+    "hash": "12e7c02390adc306df6d3b63c06a3b78f99d664e07fc7335a4285388dc66a30d"
+   },
+   "SIM_TX_1": {
+    "state": "TX",
+    "role": "train_dev",
+    "hash": "643b69e1c4115248702c3ec35f24f3d9e0cb4fb55b4149933a919ae8fcebafe1"
+   },
+   "SIM_TX_2": {
+    "state": "TX",
+    "role": "train_dev",
+    "hash": "d1eacfebe3b0275fb718d733816f982be2b65641af183bcccaf22164777b0ac8"
+   },
+   "SIM_TX_3": {
+    "state": "TX",
+    "role": "test",
+    "hash": "13df94de0f6a6864d21428735d2cacac44a66db7f4d223298e00ec35386a844c"
+   },
+   "SIM_WI_1": {
+    "state": "WI",
+    "role": "train_dev",
+    "hash": "6cbddedb799c8fbf9ff326ddf4c9c051da286629e8efefd2be541c9932447941"
+   },
+   "SIM_WI_2": {
+    "state": "WI",
+    "role": "train_dev",
+    "hash": "cd1ed63b22b1026500edc2d10817870ae34caeec5a1339bc5d53cec9a4786a6f"
+   },
+   "SIM_WI_3": {
+    "state": "WI",
+    "role": "test",
+    "hash": "4bf147a97030dc73334e321ace5d4cb7a8192e8a5a6625af596b1150a940d63e"
+   }
+  },
+  "stores_per_state": {
+   "CA": 4,
+   "TX": 3,
+   "WI": 3
+  },
+  "windows": [
+   {
+    "split": "train",
+    "first_day": 265,
+    "last_day": 444,
+    "start_date": "2011-10-20"
+   },
+   {
+    "split": "dev",
+    "first_day": 473,
+    "last_day": 652,
+    "start_date": "2012-05-15"
+   },
+   {
+    "split": "test",
+    "first_day": 681,
+    "last_day": 860,
+    "start_date": "2012-12-09"
+   },
+   {
+    "split": "test",
+    "first_day": 861,
+    "last_day": 1040,
+    "start_date": "2013-06-07"
+   }
+  ],
+  "levels": [
+   {
+    "name": "s_b.down1",
+    "factor": "s_b",
+    "direction": "down",
+    "level": 1,
+    "value": 0.6933612743506348,
+    "x": 0.3662040962227031,
+    "added": false,
+    "label": "beyond the statistical calibration envelope",
+    "beyond": [],
+    "grid_label": null
+   },
+   {
+    "name": "s_b.down2",
+    "factor": "s_b",
+    "direction": "down",
+    "level": 2,
+    "value": 0.4807498567691362,
+    "x": 0.7324081924454063,
+    "added": false,
+    "label": "beyond the statistical calibration envelope",
+    "beyond": [],
+    "grid_label": null
+   },
+   {
+    "name": "s_b.down3",
+    "factor": "s_b",
+    "direction": "down",
+    "level": 3,
+    "value": 0.3333333333333333,
+    "x": 1.0986122886681098,
+    "added": false,
+    "label": "beyond the statistical calibration envelope",
+    "beyond": [],
+    "grid_label": null
+   },
+   {
+    "name": "s_b.up1",
+    "factor": "s_b",
+    "direction": "up",
+    "level": 1,
+    "value": 1.4422495703074083,
+    "x": 0.36620409622270317,
+    "added": false,
+    "label": "beyond the statistical calibration envelope",
+    "beyond": [],
+    "grid_label": null
+   },
+   {
+    "name": "s_b.up2",
+    "factor": "s_b",
+    "direction": "up",
+    "level": 2,
+    "value": 2.080083823051904,
+    "x": 0.7324081924454064,
+    "added": false,
+    "label": "beyond the statistical calibration envelope",
+    "beyond": [],
+    "grid_label": null
+   },
+   {
+    "name": "s_b.up3",
+    "factor": "s_b",
+    "direction": "up",
+    "level": 3,
+    "value": 3.0,
+    "x": 1.0986122886681098,
+    "added": false,
+    "label": "beyond the statistical calibration envelope",
+    "beyond": [],
+    "grid_label": null
+   },
+   {
+    "name": "s_D.down1",
+    "factor": "s_D",
+    "direction": "down",
+    "level": 1,
+    "value": -0.2062994740159002,
+    "x": 0.23104906018664836,
+    "added": false,
+    "label": "beyond the statistical calibration envelope",
+    "beyond": [],
+    "grid_label": null
+   },
+   {
+    "name": "s_D.down2",
+    "factor": "s_D",
+    "direction": "down",
+    "level": 2,
+    "value": -0.3700394750525634,
+    "x": 0.46209812037329684,
+    "added": false,
+    "label": "beyond the statistical calibration envelope",
+    "beyond": [],
+    "grid_label": null
+   },
+   {
+    "name": "s_D.down3",
+    "factor": "s_D",
+    "direction": "down",
+    "level": 3,
+    "value": -0.5,
+    "x": 0.6931471805599453,
+    "added": false,
+    "label": "beyond the statistical calibration envelope",
+    "beyond": [],
+    "grid_label": null
+   },
+   {
+    "name": "s_D.up1",
+    "factor": "s_D",
+    "direction": "up",
+    "level": 1,
+    "value": 0.2599210498948732,
+    "x": 0.23104906018664845,
+    "added": false,
+    "label": "beyond the statistical calibration envelope",
+    "beyond": [],
+    "grid_label": null
+   },
+   {
+    "name": "s_D.up2",
+    "factor": "s_D",
+    "direction": "up",
+    "level": 2,
+    "value": 0.5874010519681994,
+    "x": 0.4620981203732968,
+    "added": false,
+    "label": "beyond the statistical calibration envelope",
+    "beyond": [],
+    "grid_label": null
+   },
+   {
+    "name": "s_D.up3",
+    "factor": "s_D",
+    "direction": "up",
+    "level": 3,
+    "value": 1.0,
+    "x": 0.6931471805599453,
+    "added": false,
+    "label": "beyond the statistical calibration envelope",
+    "beyond": [],
+    "grid_label": null
+   },
+   {
+    "name": "d_L.up1",
+    "factor": "d_L",
+    "direction": "up",
+    "level": 1,
+    "value": 1,
+    "x": 1,
+    "added": false,
+    "label": "inside the assumed range",
+    "beyond": [],
+    "grid_label": null
+   },
+   {
+    "name": "d_L.up2",
+    "factor": "d_L",
+    "direction": "up",
+    "level": 2,
+    "value": 2,
+    "x": 2,
+    "added": false,
+    "label": "beyond the assumed range for short SKUs",
+    "beyond": [
+     "short"
+    ],
+    "grid_label": null
+   },
+   {
+    "name": "d_L.up3",
+    "factor": "d_L",
+    "direction": "up",
+    "level": 3,
+    "value": 3,
+    "x": 3,
+    "added": false,
+    "label": "beyond the assumed range for short SKUs",
+    "beyond": [
+     "short"
+    ],
+    "grid_label": null
+   },
+   {
+    "name": "d_L.up4",
+    "factor": "d_L",
+    "direction": "up",
+    "level": 4,
+    "value": 4,
+    "x": 4,
+    "added": false,
+    "label": "beyond the assumed range for short and medium SKUs",
+    "beyond": [
+     "short",
+     "medium"
+    ],
+    "grid_label": null
+   },
+   {
+    "name": "d_L.up5",
+    "factor": "d_L",
+    "direction": "up",
+    "level": 5,
+    "value": 5,
+    "x": 5,
+    "added": true,
+    "label": "beyond the assumed range for short and medium SKUs",
+    "beyond": [
+     "short",
+     "medium"
+    ],
+    "grid_label": null
+   },
+   {
+    "name": "d_L.up6",
+    "factor": "d_L",
+    "direction": "up",
+    "level": 6,
+    "value": 6,
+    "x": 6,
+    "added": true,
+    "label": "beyond the assumed range for short and medium SKUs",
+    "beyond": [
+     "short",
+     "medium"
+    ],
+    "grid_label": null
+   },
+   {
+    "name": "f_S.down1",
+    "factor": "f_S",
+    "direction": "down",
+    "level": 1,
+    "value": 0.7937005259840998,
+    "x": 0.23104906018664836,
+    "added": false,
+    "label": "inside the assumed range",
+    "beyond": [],
+    "grid_label": null
+   },
+   {
+    "name": "f_S.down2",
+    "factor": "f_S",
+    "direction": "down",
+    "level": 2,
+    "value": 0.6299605249474366,
+    "x": 0.46209812037329684,
+    "added": false,
+    "label": "beyond the assumed range",
+    "beyond": [
+     "short",
+     "medium"
+    ],
+    "grid_label": null
+   },
+   {
+    "name": "f_S.down3",
+    "factor": "f_S",
+    "direction": "down",
+    "level": 3,
+    "value": 0.5,
+    "x": 0.6931471805599453,
+    "added": false,
+    "label": "beyond the assumed range",
+    "beyond": [
+     "short",
+     "medium"
+    ],
+    "grid_label": null
+   },
+   {
+    "name": "f_S.up1",
+    "factor": "f_S",
+    "direction": "up",
+    "level": 1,
+    "value": 1.2599210498948732,
+    "x": 0.23104906018664845,
+    "added": false,
+    "label": "inside the assumed range",
+    "beyond": [],
+    "grid_label": null
+   },
+   {
+    "name": "f_S.up2",
+    "factor": "f_S",
+    "direction": "up",
+    "level": 2,
+    "value": 1.5874010519681994,
+    "x": 0.4620981203732968,
+    "added": false,
+    "label": "beyond the assumed range",
+    "beyond": [
+     "short",
+     "medium"
+    ],
+    "grid_label": null
+   },
+   {
+    "name": "f_S.up3",
+    "factor": "f_S",
+    "direction": "up",
+    "level": 3,
+    "value": 2.0,
+    "x": 0.6931471805599453,
+    "added": false,
+    "label": "beyond the assumed range",
+    "beyond": [
+     "short",
+     "medium"
+    ],
+    "grid_label": null
+   },
+   {
+    "name": "s_c.down1",
+    "factor": "s_c",
+    "direction": "down",
+    "level": 1,
+    "value": -0.11209599825739924,
+    "x": 0.11889164797957741,
+    "added": false,
+    "label": "beyond the assumed range",
+    "beyond": [
+     "perishable",
+     "non_perishable"
+    ],
+    "grid_label": null
+   },
+   {
+    "name": "s_c.down2",
+    "factor": "s_c",
+    "direction": "down",
+    "level": 2,
+    "value": -0.21162648368947568,
+    "x": 0.23778329595915487,
+    "added": false,
+    "label": "beyond the assumed range",
+    "beyond": [
+     "perishable",
+     "non_perishable"
+    ],
+    "grid_label": null
+   },
+   {
+    "name": "s_c.down3",
+    "factor": "s_c",
+    "direction": "down",
+    "level": 3,
+    "value": -0.30000000000000004,
+    "x": 0.35667494393873245,
+    "added": false,
+    "label": "beyond the assumed range",
+    "beyond": [
+     "perishable",
+     "non_perishable"
+    ],
+    "grid_label": null
+   },
+   {
+    "name": "s_c.up1",
+    "factor": "s_c",
+    "direction": "up",
+    "level": 1,
+    "value": 0.12624788044360602,
+    "x": 0.11889164797957737,
+    "added": false,
+    "label": "beyond the assumed range",
+    "beyond": [
+     "perishable",
+     "non_perishable"
+    ],
+    "grid_label": null
+   },
+   {
+    "name": "s_c.up2",
+    "factor": "s_c",
+    "direction": "up",
+    "level": 2,
+    "value": 0.2684342882037154,
+    "x": 0.237783295959155,
+    "added": false,
+    "label": "beyond the assumed range",
+    "beyond": [
+     "perishable",
+     "non_perishable"
+    ],
+    "grid_label": null
+   },
+   {
+    "name": "s_c.up3",
+    "factor": "s_c",
+    "direction": "up",
+    "level": 3,
+    "value": 0.4285714285714286,
+    "x": 0.3566749439387324,
+    "added": false,
+    "label": "beyond the assumed range",
+    "beyond": [
+     "perishable",
+     "non_perishable"
+    ],
+    "grid_label": null
+   }
+  ],
+  "reads": [
+   {
+    "file": "params",
+    "purpose": "sku_rule",
+    "table": "prices",
+    "stores": [
+     "SIM_CA_1",
+     "SIM_CA_2",
+     "SIM_CA_3",
+     "SIM_TX_1",
+     "SIM_TX_2",
+     "SIM_TX_3",
+     "SIM_WI_1",
+     "SIM_WI_2",
+     "SIM_WI_3"
+    ],
+    "first_day": 83,
+    "last_day": 1040
+   },
+   {
+    "file": "params",
+    "purpose": "sku_rule",
+    "table": "sales",
+    "stores": [
+     "SIM_CA_1",
+     "SIM_CA_3",
+     "SIM_TX_1",
+     "SIM_TX_2",
+     "SIM_WI_1",
+     "SIM_WI_2"
+    ],
+    "first_day": 265,
+    "last_day": 444
+   },
+   {
+    "file": "params",
+    "purpose": "P22",
+    "table": "sales",
+    "stores": [
+     "SIM_CA_1",
+     "SIM_CA_3",
+     "SIM_TX_1",
+     "SIM_TX_2",
+     "SIM_WI_1",
+     "SIM_WI_2"
+    ],
+    "first_day": 265,
+    "last_day": 444
+   },
+   {
+    "file": "params",
+    "purpose": "fit",
+    "table": "sales",
+    "stores": [
+     "SIM_CA_1",
+     "SIM_CA_3",
+     "SIM_TX_1",
+     "SIM_TX_2",
+     "SIM_WI_1",
+     "SIM_WI_2"
+    ],
+    "first_day": 1,
+    "last_day": 652
+   },
+   {
+    "file": "params",
+    "purpose": "fit",
+    "table": "prices",
+    "stores": [
+     "SIM_CA_1",
+     "SIM_CA_3",
+     "SIM_TX_1",
+     "SIM_TX_2",
+     "SIM_WI_1",
+     "SIM_WI_2"
+    ],
+    "first_day": 1,
+    "last_day": 652
+   },
+   {
+    "file": "params",
+    "purpose": "P19_P20",
+    "table": "prices",
+    "stores": [
+     "SIM_CA_1",
+     "SIM_CA_3",
+     "SIM_TX_1",
+     "SIM_TX_2",
+     "SIM_WI_1",
+     "SIM_WI_2"
+    ],
+    "first_day": 83,
+    "last_day": 444
+   },
+   {
+    "file": "test_params",
+    "purpose": "test_fit",
+    "table": "sales",
+    "stores": [
+     "SIM_CA_2",
+     "SIM_TX_3",
+     "SIM_WI_3"
+    ],
+    "first_day": 1,
+    "last_day": 1040
+   },
+   {
+    "file": "test_params",
+    "purpose": "test_fit",
+    "table": "prices",
+    "stores": [
+     "SIM_CA_2",
+     "SIM_TX_3",
+     "SIM_WI_3"
+    ],
+    "first_day": 1,
+    "last_day": 1040
+   }
+  ]
+ },
+ "truncated_mass": {
+  "elasticity": {
+   "skus": 30,
+   "mean": 1.8834843166660822e-07,
+   "smallest": 3.630261230113119e-38,
+   "largest": 5.058504998647553e-06
+  },
+  "level": {
+   "skus": 50,
+   "mean": 0.18309658620877453,
+   "smallest": 3.4717326270261066e-23,
+   "largest": 4.116395562937317
+  }
+ },
+ "shelf_life_pairs": {
+  "f_S.down1": [
+   {
+    "book": 3,
+    "true": 4,
+    "skus": 3
+   },
+   {
+    "book": 4,
+    "true": 5,
+    "skus": 3
+   },
+   {
+    "book": 5,
+    "true": 6,
+    "skus": 3
+   },
+   {
+    "book": 6,
+    "true": 8,
+    "skus": 3
+   },
+   {
+    "book": 7,
+    "true": 9,
+    "skus": 3
+   },
+   {
+    "book": 8,
+    "true": 10,
+    "skus": 1
+   },
+   {
+    "book": 9,
+    "true": 11,
+    "skus": 1
+   },
+   {
+    "book": 10,
+    "true": 13,
+    "skus": 1
+   },
+   {
+    "book": 11,
+    "true": 14,
+    "skus": 1
+   },
+   {
+    "book": 12,
+    "true": 15,
+    "skus": 1
+   },
+   {
+    "book": 13,
+    "true": 16,
+    "skus": 1
+   },
+   {
+    "book": 14,
+    "true": 18,
+    "skus": 1
+   },
+   {
+    "book": 15,
+    "true": 19,
+    "skus": 1
+   },
+   {
+    "book": 16,
+    "true": 20,
+    "skus": 1
+   },
+   {
+    "book": 17,
+    "true": 21,
+    "skus": 1
+   },
+   {
+    "book": 18,
+    "true": 23,
+    "skus": 1
+   },
+   {
+    "book": 19,
+    "true": 24,
+    "skus": 1
+   },
+   {
+    "book": 20,
+    "true": 25,
+    "skus": 1
+   },
+   {
+    "book": 21,
+    "true": 26,
+    "skus": 2
+   }
+  ],
+  "f_S.down2": [
+   {
+    "book": 3,
+    "true": 5,
+    "skus": 3
+   },
+   {
+    "book": 4,
+    "true": 6,
+    "skus": 3
+   },
+   {
+    "book": 5,
+    "true": 8,
+    "skus": 3
+   },
+   {
+    "book": 6,
+    "true": 10,
+    "skus": 3
+   },
+   {
+    "book": 7,
+    "true": 11,
+    "skus": 3
+   },
+   {
+    "book": 8,
+    "true": 13,
+    "skus": 1
+   },
+   {
+    "book": 9,
+    "true": 14,
+    "skus": 1
+   },
+   {
+    "book": 10,
+    "true": 16,
+    "skus": 1
+   },
+   {
+    "book": 11,
+    "true": 17,
+    "skus": 1
+   },
+   {
+    "book": 12,
+    "true": 19,
+    "skus": 1
+   },
+   {
+    "book": 13,
+    "true": 21,
+    "skus": 1
+   },
+   {
+    "book": 14,
+    "true": 22,
+    "skus": 1
+   },
+   {
+    "book": 15,
+    "true": 24,
+    "skus": 1
+   },
+   {
+    "book": 16,
+    "true": 25,
+    "skus": 1
+   },
+   {
+    "book": 17,
+    "true": 27,
+    "skus": 1
+   },
+   {
+    "book": 18,
+    "true": 29,
+    "skus": 1
+   },
+   {
+    "book": 19,
+    "true": 30,
+    "skus": 1
+   },
+   {
+    "book": 20,
+    "true": 32,
+    "skus": 1
+   },
+   {
+    "book": 21,
+    "true": 33,
+    "skus": 2
+   }
+  ],
+  "f_S.down3": [
+   {
+    "book": 3,
+    "true": 6,
+    "skus": 3
+   },
+   {
+    "book": 4,
+    "true": 8,
+    "skus": 3
+   },
+   {
+    "book": 5,
+    "true": 10,
+    "skus": 3
+   },
+   {
+    "book": 6,
+    "true": 12,
+    "skus": 3
+   },
+   {
+    "book": 7,
+    "true": 14,
+    "skus": 3
+   },
+   {
+    "book": 8,
+    "true": 16,
+    "skus": 1
+   },
+   {
+    "book": 9,
+    "true": 18,
+    "skus": 1
+   },
+   {
+    "book": 10,
+    "true": 20,
+    "skus": 1
+   },
+   {
+    "book": 11,
+    "true": 22,
+    "skus": 1
+   },
+   {
+    "book": 12,
+    "true": 24,
+    "skus": 1
+   },
+   {
+    "book": 13,
+    "true": 26,
+    "skus": 1
+   },
+   {
+    "book": 14,
+    "true": 28,
+    "skus": 1
+   },
+   {
+    "book": 15,
+    "true": 30,
+    "skus": 1
+   },
+   {
+    "book": 16,
+    "true": 32,
+    "skus": 1
+   },
+   {
+    "book": 17,
+    "true": 34,
+    "skus": 1
+   },
+   {
+    "book": 18,
+    "true": 36,
+    "skus": 1
+   },
+   {
+    "book": 19,
+    "true": 38,
+    "skus": 1
+   },
+   {
+    "book": 20,
+    "true": 40,
+    "skus": 1
+   },
+   {
+    "book": 21,
+    "true": 42,
+    "skus": 2
+   }
+  ],
+  "f_S.up1": [
+   {
+    "book": 3,
+    "true": 2,
+    "skus": 3
+   },
+   {
+    "book": 4,
+    "true": 3,
+    "skus": 3
+   },
+   {
+    "book": 5,
+    "true": 4,
+    "skus": 3
+   },
+   {
+    "book": 6,
+    "true": 5,
+    "skus": 3
+   },
+   {
+    "book": 7,
+    "true": 6,
+    "skus": 3
+   },
+   {
+    "book": 8,
+    "true": 6,
+    "skus": 1
+   },
+   {
+    "book": 9,
+    "true": 7,
+    "skus": 1
+   },
+   {
+    "book": 10,
+    "true": 8,
+    "skus": 1
+   },
+   {
+    "book": 11,
+    "true": 9,
+    "skus": 1
+   },
+   {
+    "book": 12,
+    "true": 10,
+    "skus": 1
+   },
+   {
+    "book": 13,
+    "true": 10,
+    "skus": 1
+   },
+   {
+    "book": 14,
+    "true": 11,
+    "skus": 1
+   },
+   {
+    "book": 15,
+    "true": 12,
+    "skus": 1
+   },
+   {
+    "book": 16,
+    "true": 13,
+    "skus": 1
+   },
+   {
+    "book": 17,
+    "true": 13,
+    "skus": 1
+   },
+   {
+    "book": 18,
+    "true": 14,
+    "skus": 1
+   },
+   {
+    "book": 19,
+    "true": 15,
+    "skus": 1
+   },
+   {
+    "book": 20,
+    "true": 16,
+    "skus": 1
+   },
+   {
+    "book": 21,
+    "true": 17,
+    "skus": 2
+   }
+  ],
+  "f_S.up2": [
+   {
+    "book": 3,
+    "true": 2,
+    "skus": 3
+   },
+   {
+    "book": 4,
+    "true": 3,
+    "skus": 3
+   },
+   {
+    "book": 5,
+    "true": 3,
+    "skus": 3
+   },
+   {
+    "book": 6,
+    "true": 4,
+    "skus": 3
+   },
+   {
+    "book": 7,
+    "true": 4,
+    "skus": 3
+   },
+   {
+    "book": 8,
+    "true": 5,
+    "skus": 1
+   },
+   {
+    "book": 9,
+    "true": 6,
+    "skus": 1
+   },
+   {
+    "book": 10,
+    "true": 6,
+    "skus": 1
+   },
+   {
+    "book": 11,
+    "true": 7,
+    "skus": 1
+   },
+   {
+    "book": 12,
+    "true": 8,
+    "skus": 1
+   },
+   {
+    "book": 13,
+    "true": 8,
+    "skus": 1
+   },
+   {
+    "book": 14,
+    "true": 9,
+    "skus": 1
+   },
+   {
+    "book": 15,
+    "true": 9,
+    "skus": 1
+   },
+   {
+    "book": 16,
+    "true": 10,
+    "skus": 1
+   },
+   {
+    "book": 17,
+    "true": 11,
+    "skus": 1
+   },
+   {
+    "book": 18,
+    "true": 11,
+    "skus": 1
+   },
+   {
+    "book": 19,
+    "true": 12,
+    "skus": 1
+   },
+   {
+    "book": 20,
+    "true": 13,
+    "skus": 1
+   },
+   {
+    "book": 21,
+    "true": 13,
+    "skus": 2
+   }
+  ],
+  "f_S.up3": [
+   {
+    "book": 3,
+    "true": 2,
+    "skus": 3
+   },
+   {
+    "book": 4,
+    "true": 2,
+    "skus": 3
+   },
+   {
+    "book": 5,
+    "true": 3,
+    "skus": 3
+   },
+   {
+    "book": 6,
+    "true": 3,
+    "skus": 3
+   },
+   {
+    "book": 7,
+    "true": 4,
+    "skus": 3
+   },
+   {
+    "book": 8,
+    "true": 4,
+    "skus": 1
+   },
+   {
+    "book": 9,
+    "true": 5,
+    "skus": 1
+   },
+   {
+    "book": 10,
+    "true": 5,
+    "skus": 1
+   },
+   {
+    "book": 11,
+    "true": 6,
+    "skus": 1
+   },
+   {
+    "book": 12,
+    "true": 6,
+    "skus": 1
+   },
+   {
+    "book": 13,
+    "true": 7,
+    "skus": 1
+   },
+   {
+    "book": 14,
+    "true": 7,
+    "skus": 1
+   },
+   {
+    "book": 15,
+    "true": 8,
+    "skus": 1
+   },
+   {
+    "book": 16,
+    "true": 8,
+    "skus": 1
+   },
+   {
+    "book": 17,
+    "true": 9,
+    "skus": 1
+   },
+   {
+    "book": 18,
+    "true": 9,
+    "skus": 1
+   },
+   {
+    "book": 19,
+    "true": 10,
+    "skus": 1
+   },
+   {
+    "book": 20,
+    "true": 10,
+    "skus": 1
+   },
+   {
+    "book": 21,
+    "true": 11,
+    "skus": 2
+   }
+  ]
+ },
+ "fewest_unique_items": {
+  "train": 50,
+  "dev": 50
+ },
+ "split_test": {
+  "1": {
+   "compared": "no store-window is both an open and a sealed world's: the open ones, of the families train and dev, are at train-and-dev stores, and the sealed ones, of the other families, at test stores, and at no store do they share a day; the base worlds' keys all differ, and a moved world has its base's",
+   "holds": true
+  },
+  "2": {
+   "compared": "by the worlds' own dates, train and dev days are disjoint and every window keeps protocol 3.3's gaps",
+   "holds": true
+  },
+  "3": {
+   "compared": "the reserve store is in no world and in no read",
+   "holds": true
+  },
+  "4": {
+   "compared": "every world's list prices, the unit costs that follow from them, dispersions, zero shares and demand levels are its store's and window's in the file of its role; that file's reads fit, P22, P19_P20 and test_fit keep to its stores and to their days, and there is no other read",
+   "holds": true
+  },
+  "5": {
+   "compared": "the read sku_rule keeps to its stores and to their days, and none of its sales is a test store's",
+   "holds": true
+  },
+  "6": {
+   "compared": "every draw, read back from the elasticities and demand levels that the worlds play with, lies strictly inside its limit, and draw_r is that of the elasticity",
+   "holds": true
+  }
+ }
+}

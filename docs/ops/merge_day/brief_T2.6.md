@@ -47,6 +47,8 @@ it is there, and say so in the ledger. It is made once now and once more right b
 - `worlds/sealed/`, the sealed record and the test stores' file are for programs only, until protocol 3.5 (L3) opens them. No person or agent opens them, prints a
   number from them, or works out a test world's draw.
 - `worlds/open/arms.json` is the one file that an arm's author reads (protocol 4.8). The other open files hold true parameters, and authors keep out of them.
+  Its list `fixed_inputs` keeps the form that `scripts/worlds.py` writes today (`field`, `columns`, `scope`, `value`): `experiments/ppo/run.py` compares every
+  training run's held inputs with it (D-0269, D-0416) and refuses to train if they differ.
 - `worlds/index.json` is for everybody. Once the worlds exist nobody runs `grep -r` over the whole repository; `git grep` and `rg` skip what git ignores.
 
 ## 5. What follows
