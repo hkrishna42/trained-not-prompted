@@ -19,9 +19,9 @@ _spec.loader.exec_module(itemcheck)
 
 CHECK, PUSH = [sys.executable, "-I", OPS / "itemcheck.py"], ["bash", OPS / "pushcheck.sh"]
 VALUES = '{"data_origin": "fitted-M5", "list_price": [1]}'
-# a group as worldcheck.py writes it, and one of fewer than five items (D-0329)
+# a group as worldcheck.py writes it, and one that gives its number of items only (D-0329)
 POOLED = {"items": 80, "mean": -1.6, "p10": -2.4, "p25": -2.0, "median": -1.5, "p75": -1.1, "p90": -0.8, "wrong_sign": 2}
-TOO_FEW = {"items": 4, "says": "fewer than five items: what is known of them is in blobs/result_with_small_groups.json only (D-0329)"}
+CLOSED = {"items": 4, "says": "fewer than five items: what is known of them is in blobs/result_with_small_groups.json only (D-0329)"}
 LOG = "results/R-1/stdout.log"  # names an item: passes only if R-1 has been looked at
 
 
@@ -215,18 +215,19 @@ def test_a_marked_value_is_stopped_by_its_name(name):
 
 @pytest.mark.parametrize("entry", [
     {"dispersion_limits": {"holdout": {"item_stores": 3, "floored": 0}}},
-    {"beta_tilde": {"short": TOO_FEW, "medium": POOLED}}], ids=["fit.py", "worldcheck.py"])
+    {"beta_tilde": {"by_class": {"short": POOLED, "medium": POOLED}}},
+    {"beta_tilde": {"by_class": {"short": CLOSED, "medium": {**CLOSED, "items": 80}}}}], ids=["fit.py", "worldcheck.py", "worldcheck.py, small class"])
 def test_the_open_records_of_the_fit_pass(entry):
     """D-0307 lets in numbers pooled over a department or more, and D-0314 commits these two files of T2.4. Each has a name of
-    the list as a key: fit.py counts item-stores under it, and worldcheck.py gives quantiles by shelf-life class. A class of
-    fewer than five items stands there with its number of items and no value (D-0329)."""
+    the list as a key: fit.py counts item-stores under it, and worldcheck.py gives quantiles by shelf-life class. As soon as
+    one class has fewer than five items, each stands there with its number of items and no value (D-0329, D-0335)."""
     assert itemcheck.why("results/R-1/result.json", record(entry)) is None
 
 
 @pytest.mark.parametrize("entry", [
-    {"beta_tilde": {"short": POOLED, "medium": {**POOLED, "items": 4}}},
-    {"beta_tilde": {"short": POOLED, "0": 1.5}},
-    {"beta_tilde": {"short": {**POOLED, "values": [1.5, 1.7]}}},
+    {"beta_tilde": {"by_class": {"short": POOLED, "medium": {**POOLED, "items": 4}}}},
+    {"beta_tilde": {"by_class": {"short": POOLED}, "0": 1.5}},
+    {"beta_tilde": {"by_class": {"short": {**POOLED, "values": [1.5, 1.7]}}}},
     {"beta_tilde": {"0": {"value": 1.5}, "1": {"value": 1.7}}},
     {"item_stores": [{"item": 0, "k": 1.5}]}], ids=["fewer than five", "an item beside a group", "a list in a group", "no count", "item-stores"])
 def test_what_lets_pooled_numbers_in_keeps_single_items_out(entry):
