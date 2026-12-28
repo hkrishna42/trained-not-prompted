@@ -583,10 +583,10 @@ HELD = {  # 8.6
     "formula": "The tuned heuristic reads them by formula.",
     "last": "Part of any decline here is therefore built into the design."}
 INPUTS = {  # D8: <inputs> and <reason>
-    "S8": ("the pricing regime (`pricing_regime`)", "every world in training has the free pricing regime"),
-    "P31": ("the holding rate (`holding_rate`)", "every world in training has the same holding rate"),
-    "P32": ("the order fee (`order_fee`)", "every world in training has the same order fee"),
-    "P45": ("the disposal rate (`disposal_rate`)", "disposal costs nothing in any world in training")}
+    "S8": ("the pricing regime (pricing_regime)", "every world in training has the free pricing regime"),
+    "P31": ("the holding rate (holding_rate)", "every world in training has the same holding rate"),
+    "P32": ("the order fee (order_fee)", "every world in training has the same order fee"),
+    "P45": ("the disposal rate (disposal_rate)", "disposal costs nothing in any world in training")}
 BESIDE_HELD = {  # D8: prof-or's and prof-stats' sentences around 8.6's (events 3547, 3556, 3588 and 3644)
     "front": "This check changes one setting of the test worlds and shows it in the observation; the next sentences call that a family and a shift. A decline means that the "
              "trained policies' score less the tuned heuristic's is lower than without the change.",
@@ -1264,7 +1264,7 @@ def add(res, c):
     if both := f.tables.keys() & res.tables.keys():
         raise R.Refused(f"two modules make a table {min(both)}")
     res.tables |= f.tables
-    res.claims |= claims_of(f.tables)
+    res.claims |= claims_of(f.tables) | A.sentence_claims(x for x in f.sentences if x["where"] != "caption" and x["place"] != "H2 C2.1")  # write() has H2's
     last = max((i for i, x in enumerate(res.sentences) if (x["place"], x["where"]) == ("H2", "results")), default=None)
     if last is not None:  # D28: beside C2.1, directly after H2's sentences
         res.sentences[last + 1:last + 1] = [x for x in f.sentences if x["place"] == "H2 C2.1"]

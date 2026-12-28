@@ -291,19 +291,20 @@ def test_the_claims_of_h1_h3_and_h5_wait_for_the_recounts(tmp_path):
 ODD = '#$&^~\\{}`<>|"\u2212\u03b4\u2019\n'  # what TeX would not print as it stands: event 3798's nine, and what section 16 adds
 
 
-def test_a_sentence_that_tex_would_not_print_is_no_claim(tmp_path):
-    """Event 3798. The run stops before its first file, whether the family waits or not, and shows no outcome."""
+def test_a_claim_that_tex_would_not_print_is_refused(tmp_path):
+    """Event 3798. The run stops before its first file, whether the sentence waits or not, and shows no outcome."""
     lab, out = whole(tmp_path), tmp_path / "out"
     runs = [e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and e["data"]["campaign"] == "llm-v1"]
     note = lab.note(f"Fallback days counted again: {', '.join(runs)}.", "integrity-auditor")["seq"]
 
-    def written(name, *more, **config):
+    def written(name, *more, claims=(), **config):
         lab.config["models"]["llm-A"]["name"] = name
         kept, lab.config = lab.config, lab.config | config
         try:
             c = checked(lab, ("H2", "H1"))
             res = A.results(c, ("H2", "H1"))
             res.sentences += [{"place": place, "where": "results", "text": "an input `held` at its value"} for place in more]
+            res.claims |= dict(claims)
             A.write(res, c, sorted(res.used), out, constructed=True)
         finally:
             lab.config = kept
@@ -311,21 +312,24 @@ def test_a_sentence_that_tex_would_not_print_is_no_claim(tmp_path):
         for x in ODD if entries else "#`":
             with pytest.raises(R.Refused) as e:
                 written(f"model {x} one", recount_models=entries)
-            assert "under H1" in str(e.value) and f"holds {x!r}" in str(e.value) and "0." not in str(e.value) and "model" not in str(e.value) and not out.exists()
+            assert str(e.value).startswith("the claim sentences.H1." if entries else "a sentence under H1 (") and f" holds {x!r}, " in str(e.value)
+            assert "0." not in str(e.value) and "model" not in str(e.value) and not out.exists()
     fallback = {"fallback": lab.decision("The reference planner failed its validity check (4.5, 5.4).")}
-    with pytest.raises(R.Refused, match="under H2.*holds '~'"):
+    with pytest.raises(R.Refused, match="the claim sentences.H2.*holds '~'"):
         written("a model", **fallback, fallback_words={k: f"{v}~" for k, v in WORDS.items()})
-    with pytest.raises(R.Refused, match="under H2 C2.1.*holds '`'"):
+    with pytest.raises(R.Refused, match="the claim sentences.H2.C2.1.*holds '`'"):
         written("a model", "S8", "H2 C2.1")
+    with pytest.raises(R.Refused, match="the claim sentences.S14.*holds '~'"):  # its text has no such sign before the fallback's words come in
+        written("a model", claims={"sentences.S14.results.1.of.2": "a unit of this gap"}, **fallback, fallback_words=WORDS | {"unit of this": "unit~of that"})
     assert not out.exists()
     written("model_1 at 50%", "S8", recount_models={"llm-v1": note})
     assert "(model_1 at 50%, " in read(out, "claims")["sentences.H1.results.1.of.1"], "the harness escapes these two"
 
 
-def test_no_fixed_sentence_of_h1_to_h5_has_such_a_character():
-    """So the run that counts is not stopped by a sentence of the protocol. In S4 one stands for a word while the others are replaced."""
-    fixed = [s for name in dir(A) if name.isupper() and name != "S4" for s in strings(getattr(A, name))] + strings(D.BESIDE_C21)
-    assert len(fixed) > 100 and [s for s in fixed if A.NOT_AS_TYPED.search(re.sub(r"\{\w*\}", "", s))] == []
+def test_no_fixed_sentence_has_such_a_character():
+    """So the run that counts is not stopped by a sentence of the protocol. In S4 one stands for a word while the others are replaced, and NUMBER is a pattern."""
+    fixed = [s for m in (A, D) for name in dir(m) if name.isupper() and name not in ("S4", "NUMBER") for s in strings(getattr(m, name))]
+    assert len(fixed) > 200 and [s for s in fixed if A.NOT_AS_TYPED.search(re.sub(r"\{\w*\}", "", s))] == []
 
 
 # ------------------------------------------------------------------------------------------------------- every part in one campaign
@@ -398,10 +402,26 @@ def test_the_claims_of_the_run(every_part):
     assert not [k for k in second if "rank" in k or k.startswith(("profile", "waits")) or k.endswith("in_N")] and all(isinstance(v, str) for v in second.values())
 
 
+def test_each_sentence_of_this_module_is_a_claim_as_a_whole(every_part):
+    """Section 16. H2's own and H1's are confirm.py's, and a caption is none."""
+    first, _ = every_part
+    claims, said = read(first.out, "claims"), read(first.out, "sentences")
+    n = {"H2.C2.1.results": 2, "S8.results": 2, "S9.P31.results": 1, "S9.P32.results": 1, "S9.P45.results": 1, "S9.results": 1, "pilot.abstract": 2, "pilot.results": 7}
+    own = {k: v for k, v in claims.items() if k.startswith("sentences.") and not re.match(r"sentences\.H\d\.(results|abstract)", k)}
+    assert own.keys() == {f"sentences.{place}.{i}.of.{of}" for place, of in n.items() for i in range(1, of + 1)}
+    assert own["sentences.pilot.abstract.1.of.2"].startswith("On development worlds, a lightly tuned heuristic already closed most of the gap ")
+    assert own["sentences.pilot.abstract.2.of.2"].startswith("In this store, pricing accounted for 10.0% ")
+    assert own["sentences.pilot.results.7.of.7"].startswith("Each sentence of this paragraph was chosen by a point estimate ")
+    captions = {x["text"] for x in said if x["where"] == "caption"}
+    assert captions and not captions & {*claims.values()} and Counter(own.values()) == Counter(
+        x["text"] for x in said if x["where"] != "caption" and x["place"] not in ("H2", "H1"))
+
+
 def test_every_number_in_a_sentence_is_a_claim(every_part):
+    """Beside the sentence itself."""
     first, _ = every_part
     fixed = {x for name in dir(D) if name.isupper() for text in strings(getattr(D, name)) for x in numbers(re.sub(r"\{\w*\}", "", text))}
-    known = {x for v in read(first.out, "claims").values() for x in numbers(v)}
+    known = {x for k, v in read(first.out, "claims").items() if not k.startswith("sentences.") for x in numbers(v)}
     said = [x for x in read(first.out, "sentences") if x["place"] in ("S8", "S9", "pilot", "H2 C2.1") or x["place"].startswith(("S9 ", "table "))]
     assert len(said) == first.added and {x["place"] for x in said} >= {"S8", "S9", "S9 P31", "S9 P32", "S9 P45", "pilot", "H2 C2.1", "table input_shares", "table costs"}
     assert {x["text"]: numbers(x["text"]) - fixed - known for x in said if numbers(x["text"]) - fixed - known} == {}
