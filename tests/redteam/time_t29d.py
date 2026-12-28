@@ -4,7 +4,8 @@
 
 The stores are the red team's made-up ones at the study's size: 50 SKUs, 180 days and Q_max 64. It plays the whole program of the probe on
 6 dev and 6 train pairs of the study's 30 and 30, with a made-up D; the other attacks on one dev pair; and one oracle episode, since D needs
-one for each pair. The rest is multiplication. It writes times and counts only. What the programs say of such stores means nothing and is
+one for each pair. The rest is multiplication. It also starts one new interpreter that loads the programs, which is what each episode would
+cost more if "loaded afresh" (4.7) meant that. It writes times and counts only. What the programs say of such stores means nothing and is
 thrown away.
 """
 import contextlib
@@ -12,6 +13,7 @@ import io
 import json
 import os
 import resource
+import subprocess
 import sys
 import tempfile
 import time
@@ -35,15 +37,17 @@ def clocked_apart(f, jobs):
         yield got
 
 
+def now():
+    """The clock, and the CPU time of this process and of those that it has waited for."""
+    children = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return time.perf_counter(), time.process_time() + children.ru_utime + children.ru_stime
+
+
 def timed(program, run_dir, files, *more):
     """A program's time in seconds: by the clock, and of the CPU, that of its episodes apart."""
     run_dir.mkdir()
     os.environ["HARNESS_RUN_DIR"] = str(run_dir)
     spent.clear()
-
-    def now():
-        children = resource.getrusage(resource.RUSAGE_CHILDREN)
-        return time.perf_counter(), time.process_time() + children.ru_utime + children.ru_stime
     before = now()
     with contextlib.redirect_stdout(io.StringIO()):
         program.main([*more, "--world", *map(str, files), "--seeds", str(SEED)])
@@ -72,6 +76,9 @@ def main():
         got["attack"] = timed(attack, tmp / "R-attack", files[:1])
         print(got, flush=True)
         got["probe"] = timed(endgame, tmp / "R-probe", files)
+    before = now()
+    subprocess.run([sys.executable, "-c", "import tests.redteam.attack"], check=True)
+    fresh = now()[1] - before[1]
     one, probe, extreme, searched = got["attack"], got["probe"], len(attack.extremes(180)), sum(n for _, n in attack.SEARCHES)
     on_all = one["episodes"] - 1 - extreme - searched            # policies of the search that were tried on all pairs: here there is one
     cpu_h = {"D: an oracle episode for each of the probe's pairs": 2 * pairs * got["oracle"]["own_cpu_s"] / 3600,
@@ -80,7 +87,7 @@ def main():
              "the other attacks' episodes on 30 dev pairs":
                  (pairs * (1 + extreme + on_all) + 2 * searched) * one["episodes_cpu_s"] / one["episodes"] / 3600}
     result = {"metrics": {"cpu_hours_in_all": sum(cpu_h.values()), "probe_clock_hours_at_this_load": pairs / SOME * probe["clock_s"] / 3600},
-              "cpu_hours": cpu_h, "measured": got, "search_policies_tried_on_all_pairs": on_all, "load": {"start": load, "end": os.getloadavg()}}
+              "cpu_hours": cpu_h, "a_new_interpreter_cpu_s": fresh, "measured": got, "search_policies_tried_on_all_pairs": on_all, "load": {"start": load, "end": os.getloadavg()}}
     print(json.dumps(result, indent=1))
     out.write_text(json.dumps(result, indent=1) + "\n")
 
