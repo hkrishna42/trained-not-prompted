@@ -152,6 +152,7 @@ def test_result_json_counts_the_worlds_and_names_the_code(full):
     from analysis.calibration import fit
     result = result_of(full)
     told = flat(result)
+    assert set(told) == {"metrics", "worlds", "checked", "data_origin", "worlds_by_family", "code", "index_sha256", "index", "truncated_mass", "shelf_life_pairs", "fewest_unique_items", "split_test"}
     assert (told["worlds"], told["checked"], told["data_origin"]) == (486, 486, "simulated")
     assert told["worlds_by_family"] == Counter(w["family"] for w in full.worlds.values())
     assert result["code"] == {**fit.code_version(), "generator": K.sha256(K.ROOT / "scripts" / "worlds.py")}

@@ -1,6 +1,7 @@
 """The secret part of the world key: env_spec 13 with V18 (D-0309). Which file the generator takes, that it shows neither the
 secret part nor a test world's key, and that the red team's search (event 2922, finding 1) no longer finds one. The formula
 itself is tested in test_gen_keys.py, and the script that draws the secret part in test_draw_secret.py."""
+import json
 import re
 
 import numpy as np
@@ -85,6 +86,17 @@ def test_no_open_file_and_no_line_of_the_output_has_a_test_worlds_key(run):
     """V6 with V18: they name a test store by its ID, its windows and its files' hashes only."""
     text, keys = public_text(run), {w["world_key"] for _, w in run.pairs(*SEALED)}
     assert len(keys) == len(run.pairs("sealed/test")) and not [k for k in keys if str(k) in text or f"{k:x}" in text]
+
+
+def test_every_hash_that_is_shown_is_one_that_the_interface_names(full):
+    """A key has 48 bits, so whoever sees a hash of it can try them all. Each hash that is open is that of a file, of a world's
+    contents (2.5), of a store's place (protocol 3.2) or of the code (2.2)."""
+    result = (full.run_dir / "result.json").read_text() if full.index else ""
+    named = {K.sha256(p) for folder in (full.out, full.inputs) for p in folder.rglob("*") if p.is_file()}
+    named |= {K.content_sha256(w) for w in full.worlds.values()} | {K.h("store", s) for s in full.shape.stores}
+    hashes = lambda text: set(re.findall(r"\b(?=\d*[a-f])[0-9a-f]{12,}\b(?!-)", text))  # shortened ones too, but no decimal such as 1.2345678901234e-05
+    named |= hashes(json.dumps(json.loads(result)["code"]))
+    assert {e["sha256"] for e in full.index["worlds"]} <= hashes(public_text(full) + result) <= named
 
 
 def test_the_secret_part_stands_in_no_file_and_in_no_line_of_the_output(run):
