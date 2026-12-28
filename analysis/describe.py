@@ -8,6 +8,7 @@ Every test and interval of 7.2, and the resamples of 7.3, are analysis/confirm.p
 A function that reads records takes `c`, the checked records, and `used`, the set into which it puts the runs that it read."""
 import json
 import math
+import re
 from collections import Counter
 from dataclasses import dataclass, field, replace
 from typing import NamedTuple
@@ -403,7 +404,8 @@ def count(tables):
     of_one = sum(bool(v) for r in rows if "in_N" not in r for k, v in r.items() if k.endswith("_95"))
     return [{"null_value": "0", "intervals": sum(r.get("in_N", 0) for r in rows), "note": "N of 7.5"},
             {"null_value": "0.5", "intervals": sum(bool(r.get("p_first_above_95")) for r in rows), "note": "of P(first > second); not in N (D5)"},
-            {"null_value": "none", "intervals": of_one, "note": "they describe one arm; not in N. The bands of the profile are not counted"}]
+            {"null_value": "none", "intervals": of_one, "note": "they describe one arm; not in N. One that stands in two tables is counted in each. The bands of the profile "
+             "are not counted"}]
 
 
 # --------------------------------------------------------------------------------------------- S6: 5.5's metrics
@@ -681,7 +683,8 @@ def regimes(c, f):
     if low and not entry:
         what = "has held-input days below its days" if len(low) == 1 else "have held-input days below their days"
         return f.wait("S8", " ".join(filter(None, (f"{len(low)} of ppo's {len(there)} episodes there {what}.", why, WAITING["cause"], WAITING["S8"]))))
-    f.put("regimes", beside(c, per_arm(c, arms, [*pairs], f.used), [*pairs.values()], f.used, "free"))
+    f.put("regimes", [r | ({"episodes_with_another_count": len(low)} if r["arm"] == "ppo" else {})
+                      for r in beside(c, per_arm(c, arms, [*pairs], f.used), [*pairs.values()], f.used, "free")])
     f.put("second_list", [two_arms(c, Comparison("S8", *x, [*pairs], ()), f.used) for x in S8 if {*x} <= {*arms}])
     both_lists_of_gaps(c, [*pairs], f, "S8")
     f.say("S8", on_held_inputs("S8"), MEASURES["S8"], *([CHECK_OF_S8.format(n=len(low), cause=entry["cause"], decision=entry["decision"])] if entry else []))
@@ -796,7 +799,8 @@ def costs(c, f):
         counted = " of ".join(str(sum(x)) for x in zip(*held.values(), strict=True))
         rows = beside(c, per_arm(c, arms, [*pairs], f.used), [*pairs.values()], f.used, "without")
         f.put("costs", [r | now[r["arm"]] | {f"without_{k}": v for k, v in before[r["arm"]].items()} | ({} if "pairs" not in r else {
-            "mark": "; ".join(marks), "input_counts": counts and f"held-input days: {counts}", "held_input_days": counted if r["arm"] == "ppo" else ""}) for r in rows], variant=what)
+            "mark": "; ".join(marks), "input_counts": counts and f"held-input days: {counts}",
+            "held_input_days": counted if r["arm"] == "ppo" else "", "episodes_with_another_count": len(odd) if r["arm"] == "ppo" and not counts else ""}) for r in rows], variant=what)
         both_lists_of_gaps(c, [*pairs], f, f"S9 {param}")
         if instead:
             f.say(f"S9 {param}", " ".join([BESIDE_HELD["under a decision"], *instead]))
@@ -1114,7 +1118,7 @@ def pooled(top, under):
 
 def share_row(top, under):
     whole, seeds = pooled(top, under)
-    return {"share": percent(whole)} | {str(k): percent(v) for k, v in zip(R.PPO_SEEDS, seeds, strict=True)}
+    return {"share": percent(whole), "range": f"{percent(min(seeds))} to {percent(max(seeds))}"} | {str(k): percent(v) for k, v in zip(R.PPO_SEEDS, seeds, strict=True)}
 
 
 def missing(c, pairs):
@@ -1163,6 +1167,8 @@ def input_shares(c, f):
                 top, under = (read(of, "ppo", pairs, f.used, lambda r, name=name, x=x: r["clip_input_days_by_field"].get(name, {}).get(x)) for x in ("clipped", "input_days"))
                 found[where, "field", name] = top, under
                 f.put("clip_by_field", [{"on": where, "field": name} | share_row(top, under) | {"clipped": int(np.nansum(top)), "input_days": int(np.nansum(under))}])
+    f.put("normaliser", [{"input": "every input", "clip": record["clip"], "epsilon": record["epsilon"]}, *({"input": x, "scale": s} for x, s in record["scales"].items())],
+          decision=record["decision"])
     scales = A.join(f"{s} for `{x}`" for x, s in record["scales"].items())
     f.say("table input_shares", f"{WHAT_A_SHARE_SAYS} {RECORD_OF_T36.format(clip=record['clip'], epsilon=record['epsilon'], scales=scales, decision=record['decision'])}", where="caption")
     if not why["P_test"]:
@@ -1174,8 +1180,8 @@ def beside_c21(c, f, found, record, never):
     dev = "development worlds"
 
     def over_ten(where, name):
-        whole, seeds = pooled(*found[where, name])
-        return percent(whole), f"{percent(min(seeds))} to {percent(max(seeds))} over the ten training seeds"
+        row = share_row(*found[where, name])
+        return row["share"], f"{row['range']} over the ten training seeds"
     held = found["P_test", "held"][0]
     if n := int((held > 0).sum()):
         if not (named := c.log.config.get("held_days")):
@@ -1200,6 +1206,27 @@ def beside_c21(c, f, found, record, never):
 
 
 # -------------------------------------------------------------------------------------------------- the one result
+NAMES_OF_A_ROW = ("on", "list", "first", "second", "level", "name", "variant", "arm", "metric", "pair", "input", "field", "dev_score", "rule", "null_value", "counted")
+NUMBER = r"(?:-?\d+(?:\.\d+)?(?:e-\d+)?%?|no bound)"
+
+
+def claims_of(tables):
+    """{key: value} of every figure in these tables, as it is printed there (13.2). Not the profile, which is a curve, nor a rank, which supports no claim (D7),
+    nor a row that has no figure of its own or waits for the recount of the fallback days (D43)."""
+    out = {}
+    for name, rows in tables.items():
+        for r in (r for r in rows if name != "profile" and not r.get("not_yet") and ("mark" not in r or "pairs" in r)):
+            for column, cell in r.items():
+                for part in str(cell).split("; ") if column not in (*NAMES_OF_A_ROW, "in_N") and "rank" not in column else ():
+                    arm, _, figure = part.rpartition(": ")  # one for each arm whose own errors are scored (7.1), or the cell itself
+                    if re.fullmatch(f"{NUMBER}(?: (?:to|of) {NUMBER})?", figure):
+                        key = re.sub(r"[ ,().]+", ".", ".".join(filter(None, (name, *(str(r[k]) for k in NAMES_OF_A_ROW if k in r), column, arm))))
+                        if key in out:
+                            raise R.Refused(f"two figures of this run have the key {key}")
+                        out[key] = figure
+    return out
+
+
 def add(res, c):
     """What this module puts into the result of confirm.py's run (section 16 of its page): tables, claims and sentences."""
     f = Found(res.used)
@@ -1226,6 +1253,7 @@ def add(res, c):
     if both := f.tables.keys() & res.tables.keys():
         raise R.Refused(f"two modules make a table {min(both)}")
     res.tables |= f.tables
+    res.claims |= claims_of(f.tables)
     last = max((i for i, x in enumerate(res.sentences) if (x["place"], x["where"]) == ("H2", "results")), default=None)
     if last is not None:  # D28: beside C2.1, directly after H2's sentences
         res.sentences[last + 1:last + 1] = [x for x in f.sentences if x["place"] == "H2 C2.1"]

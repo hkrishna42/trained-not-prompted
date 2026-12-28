@@ -2,13 +2,27 @@
 answers are in section 16 of docs/review_responses/T3.7d-expected.md, written before the code."""
 import json
 import os
+import re
 import runpy
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import constructed as C
 import pytest
-from campaigns import as_a_run
+from campaigns import (
+    as_a_run,
+    dev,
+    inputs,
+    loops,
+    one_shift_level,
+    pilot,
+    registered,
+    s8,
+    s9,
+    tier2,
+    whole,
+)
 from test_bound import WORDS
 from test_results import checked, table, the_size_of_the_constructed_design  # noqa: F401
 
@@ -154,3 +168,117 @@ def test_a_refusal_ends_the_program():
     ended = subprocess.run([sys.executable, "-m", "analysis.confirm", "checks", "--ledger", "none", "--runs", "none"], check=False, capture_output=True, text=True,
                            cwd=R.ROOT, env={k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")})
     assert (ended.returncode, ended.stderr.strip()) == (1, "refused: official records are read only by a run of kind analysis (10.3)")
+
+
+# ------------------------------------------------------------------------------------------------------------- the claims
+def test_the_key_of_a_figure():
+    rows = {"second_list": [{"list": "S1, S2", "first": "pac-A", "second": "ppo", "pairs": 8, "difference": "-0.635", "difference_95": "no bound to no bound",
+                             "difference_own_errors": "pac-A: 0.175; ppo: -0.027", "says": "too few pairs for a 95% interval", "in_N": 2, "warning": "", "100": "-0.590"}],
+            "costs": [{"variant": "order fee 1.00 USD (0.25)", "arm": "ppo", "iqm": "0.300", "rank_by_iqm": 3, "without_rank_by_iqm": 1, "held_input_days": "7199 of 7200"}],
+            "attempts": [{"arm": "llm-A", "attempts": 0, "unused": "1 over the budget", "store-days": "recorded in D-0901", "counted": "from the ledger"}],
+            "normaliser": [{"input": "every input", "epsilon": 1e-08}], "pilot": [{"arm": "oracle", "mark": "not available (D-0901)"}],
+            "profile": [{"on": "P_test", "arm": "ppo", "tau": "0.43", "share": "1.000"}]}
+    assert D.claims_of(rows) == {
+        "second_list.S1.S2.pac-A.ppo.pairs": "8", "second_list.S1.S2.pac-A.ppo.difference": "-0.635", "second_list.S1.S2.pac-A.ppo.difference_95": "no bound to no bound",
+        "second_list.S1.S2.pac-A.ppo.difference_own_errors.pac-A": "0.175", "second_list.S1.S2.pac-A.ppo.difference_own_errors.ppo": "-0.027",
+        "second_list.S1.S2.pac-A.ppo.100": "-0.590", "costs.order.fee.1.00.USD.0.25.ppo.iqm": "0.300", "costs.order.fee.1.00.USD.0.25.ppo.held_input_days": "7199 of 7200",
+        "attempts.llm-A.from.the.ledger.attempts": "0", "normaliser.every.input.epsilon": "1e-08"}
+
+
+def test_a_row_that_waits_for_a_recount_gives_no_claim():
+    row = {"arm": "llm-A", "iqm": "0.165"}
+    assert D.claims_of({"per_arm": [row | {"not_yet": "days on which a fallback acted: not yet counted again (T4.9)"}]}) == {}
+    assert D.claims_of({"per_arm": [row | {"not_yet": ""}]}) == {"per_arm.llm-A.iqm": "0.165"}
+
+
+def test_two_figures_with_one_key():
+    with pytest.raises(R.Refused, match="per_arm.ppo.iqm"):
+        D.claims_of({"per_arm": [{"arm": "ppo", "iqm": "0.700"}, {"arm": "ppo", "iqm": "0.701"}]})
+
+
+# ------------------------------------------------------------------------------------------------------- every part in one campaign
+def numbers(text):
+    """The numbers in a text, without those that belong to a name such as D-0123, S8 or T3.6."""
+    return set(re.findall(r"(?<![\w.-])-?\d+(?:\.\d+)?(?:e-\d+)?%?(?![\w-])", text))
+
+
+def strings(x):
+    return [x] if isinstance(x, str) else [s for v in (x.values() if isinstance(x, dict) else x if isinstance(x, tuple) else ()) for s in strings(v)]
+
+
+@pytest.fixture(scope="module")
+def every_part(tmp_path_factory):
+    """The program on one campaign with every part, before T4.9's recount, and again after it and a second closing note of block 1."""
+    root = tmp_path_factory.mktemp("lab")
+    with pytest.MonkeyPatch.context() as patch:
+        for module, name, n in ((A, "TEST_WORLDS", 2), (A, "TEST_SEEDS", 4), (D, "S9_SEEDS", 2), (D, "DEV_WORLDS", 2), (D, "DEV_SEEDS", 2)):
+            patch.setattr(module, name, n)
+        lab = whole(root, tier2(), loops({"heuristic": 2, "pto": 3, "ppo": 4, "pac-A": 1, "llm-A": 1}), s8(), one_shift_level(), s9(), s9("P32", 1.0),
+                    s9("P42", 12, held=0), s9("P45", 0.1), inputs(), dev(), pilot())
+        lab.config["recorded"] = {"llm-A": dict.fromkeys(D.MODEL_SCORES, lab.decision("The development scores of llm-A (T4.4)."))}
+
+        def made(name):
+            c = R.check(R.load(lab.ledger, lab.runs, registered(lab).save(), constructed=True), (1, 2, 3, 4))
+            res = A.results(c, ("H2", "H1"))
+            before = len(res.sentences)
+            D.add(res, A.fallback(A.of_closed_blocks(c)))
+            own = SimpleNamespace(out=root / name, runs=res.used, added=len(res.sentences) - before)
+            at, log = as_a_run(lab, patch, own.out, sorted(res.used)), len(lab.events)
+            A.main(["tests", *at, "--families", "H2,H1", "--blocks", "2,4"], constructed=True, more=(D.add,))
+            del lab.events[log - 1:]  # the analysis run itself
+            return own
+        first = made("first")
+        lab.close(1, after=lab.decision("The first note was filed under the wrong task. No score of the block had been read."))
+        models = [e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and e["data"]["campaign"] == "llm-v1"]
+        lab.config["recount_models"] = {"llm-v1": lab.note(f"Fallback days counted again: {', '.join(models)}.", "integrity-auditor")["seq"]}
+        return first, made("second")
+
+
+OWN = ("second_list", "per_arm", "per_world", "profile", "metrics", "price_labels", "attempts", "dev_held_to_the_bound", "dev_and_test", "waits", "regimes", "play", "costs",
+       "normaliser", "input_shares", "clip_by_field", "pilot", "framing", "store_realism", "intervals")
+
+
+def test_every_part_has_its_table(every_part):
+    first, _ = every_part
+    assert table(first.out, "waits") == [{"what": "S7, pac-A: the final dev score", "why": "it has no official run in dev-v1"}]
+    alone = {"confirmatory", "detectable_h1", "reruns", "curves", "curve_points", "curve_counts", "pairs_left_out", "pairs_with_fewer_seeds", "training_seeds", "records_not_used",
+             "other_official_runs"}
+    assert {f.stem.removeprefix("constructed_") for f in (first.out / "tables").iterdir()} - alone == {*OWN}
+    assert [(r["null_value"], r["intervals"]) for r in table(first.out, "intervals")][:2] == [("0", "77"), ("0.5", "26")], "59 and 3 x 6; 20 and 6"
+
+
+def test_the_claims_of_the_run(every_part):
+    first, second = (read(x.out, "claims") for x in every_part)
+    expected = {
+        "per_arm.P_test.heuristic.iqm": "0.465", "per_arm.P_test.ppo.103": "0.685", "second_list.C2.1.ppo.heuristic.difference_95": "0.213 to 0.257",
+        "second_list.S1.S2.pac-A.ppo.difference": "-0.635", "second_list.S8.ppo.heuristic.difference": "0.200", "intervals.0.intervals": "77",
+        "costs.holding.rate.0.40.a.year.0.25.without.the.change.ppo.iqm": "0.300", "dev_and_test.ppo.the.tuning.seed.dev_mean": "0.800",
+        "framing.little.headroom.value_95": "0.890 to 0.910", "framing.margin.limits": "0.214 to 0.277", "attempts.heuristic.from.the.ledger.attempts": "2",
+        "input_shares.P_test.untrained.range": "0.0% to 10.0%", "regimes.ppo.episodes_with_another_count": "0", "normaliser.every.input.clip": "10",
+        "normaliser.every.input.epsilon": "1e-08", "normaliser.day_of_year.scale": "366", "normaliser.shelf_life.scale": "30"}
+    assert {k: first.get(k) for k in expected} == expected
+    assert not [k for k in first if k.partition(".")[0] in OWN and "llm-" in k and k.partition(".")[0] != "attempts"], "D43"
+    of_models = {"per_arm.P_LLM.llm-A.iqm": "0.165", "second_list.S3.llm-A.naive.difference": "0.165"}
+    of_one, before = "intervals.none.intervals", dict(first)
+    assert int(second[of_one]) - int(before.pop(of_one)) == 7 * 2 * 2, "the fallback counts are printed now: seven with a value in the kit's records, for two arms"
+    assert {k: second.get(k) for k in of_models} == of_models and {k: second[k] for k in before} == before
+    assert not [k for k in second if "rank" in k or k.startswith(("profile", "waits")) or k.endswith("in_N")] and all(isinstance(v, str) for v in second.values())
+
+
+def test_every_number_in_a_sentence_is_a_claim(every_part):
+    first, _ = every_part
+    fixed = {x for name in dir(D) if name.isupper() for text in strings(getattr(D, name)) for x in numbers(re.sub(r"\{\w*\}", "", text))}
+    known = {x for v in read(first.out, "claims").values() for x in numbers(v)}
+    said = [x for x in read(first.out, "sentences") if x["place"] in ("S8", "S9", "pilot", "H2 C2.1") or x["place"].startswith(("S9 ", "table "))]
+    assert len(said) == first.added and {x["place"] for x in said} >= {"S8", "S9", "S9 P31", "S9 P32", "S9 P45", "pilot", "H2 C2.1", "table input_shares", "table costs"}
+    assert {x["text"]: numbers(x["text"]) - fixed - known for x in said if numbers(x["text"]) - fixed - known} == {}
+    printed = {x for text in said for x in numbers(text["text"])} - fixed
+    assert printed >= {"5.0%", "2.5%", "0.900", "0.890", "0.910", "0.214", "0.277", "366", "30", "1e-08"}, "the test sees the figures of these sentences"
+
+
+def test_every_table_a_second_time_as_under_the_first_closing_note(every_part):
+    """Nothing was played between the two notes."""
+    _, second = every_part
+    for name in OWN:
+        assert table(second.out, f"first_closing_note_{name}") == table(second.out, name), name
+    assert not [k for k in read(second.out, "claims") if "first_closing" in k]

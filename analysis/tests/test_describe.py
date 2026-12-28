@@ -305,6 +305,15 @@ def test_what_a_row_says_of_its_intervals():
     assert all(float(four[f"{name}_95"].split(" to ")[0]) > 0 for name in ("difference_of_iqms", "iqm_of_differences")), "a bootstrap on four pairs can exclude zero"
 
 
+def test_the_short_phrases_are_the_texts():
+    """7.6's wording of a secondary result, 7.3's warnings and S7's label. The whole sentences are held in test_inputs.py and test_pilot.py."""
+    text = " ".join((R.ROOT / "docs" / "RESEARCH_PROTOCOL.md").read_text().replace("**", "").replace("`", "").split())
+    warnings = [D.warning([("W1", s) for s in range(n)]) for n in (1, 2, 5)]
+    phrases = ("no evaluation-seed variance", "these intervals are too narrow (roughly 83% coverage, an analytic approximation)", "the within-world variance is understated by a factor of about 0.8")
+    assert all(phrase in warning and phrase in text for phrase, warning in zip(phrases, warnings, strict=True))
+    assert D.second_list("S1", data([0.1] * 8, np.zeros(8)))["says"] in text and D.CURSE.partition(" {")[0] in text
+
+
 # ------------------------------------------------------------------------------------------------- 5. S1, S2 and S3
 def of(lab, families=("H2", "H1"), blocks=(2,)):
     c = checked(lab, families, blocks)
@@ -355,6 +364,12 @@ def test_the_secondary_comparisons(campaign):
         assert r["second_is"] == {"oracle": "a reference policy that knows the true parameters", "hindsight": "a bound and no policy"}.get(other, "")
     assert [found["pac-A", "ppo"][str(k)] for k in (100, 109)] == ["-0.590", "-0.680"]
     assert (counted(res)["0"], counted(res)["0.5"]) == (59, 20)
+
+
+def test_the_count_of_the_intervals_on_section_1s_campaign_alone(tmp_path):
+    _, res = of(whole(tmp_path), blocks=())
+    assert len(rows(res, "second_list")) == 9 and counted(res) == {"0": 26, "0.5": 9, "none": 65 + 260 + 156 + 8 + 13}
+    assert "in each" in rows(res, "intervals", null_value="none")[0]["note"]
 
 
 def test_every_row_with_a_models_score_says_that_the_fallbacks_are_not_counted_again(campaign):
