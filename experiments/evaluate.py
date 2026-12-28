@@ -21,7 +21,7 @@ Nothing it gets names the world, its file, its key, the evaluation seed, the len
 family. start_faults() refuses the start if an argument or a variable is not that of the list, or if one contains the
 world file's path or sha256, the world ID or the run ID. The command line of its parent is searched too, because an arm
 can read it. So the episode's process is started with --episode alone and gets what it plays on its input.
-- What the arm prints is a log, blobs/arm.log, and is never read as a result.
+- What the arm prints is a log, blobs/arm.log, and is never read as a result. That goes for the reference arms too.
 - If the process ends by itself, or answers with anything but the one JSON object asked for, that is a programming error
   and the run fails. If a signal ends it that the runner did not send, that is protocol 10.4's failure. Nothing is played
   again, and nothing limits the time an arm takes: protocol 9.4's rules for model-written code come with T4.6.
@@ -99,9 +99,9 @@ line in episodes.jsonl, flushed):
   $HARNESS_RUN_DIR/by_sku.jsonl    runs of naive, heuristic and the three reference arms only, of any kind: one object
                                    per episode with 5.1's figures by SKU. It holds true-parameter quantities, so on
                                    dev worlds protocol 10.1 says who may not open it
-  $HARNESS_RUN_DIR/blobs/arm.log   what the arms' processes printed, their errors too, also of an episode that failed; no
-                                   file if they printed nothing. It can show single items of a store built from M5, so
-                                   nothing of it goes into the run's own output, which git keeps (D-0307)
+  $HARNESS_RUN_DIR/blobs/arm.log   what the arms printed, their errors too, also in an episode that failed; no file if they
+                                   printed nothing. It can show single items of a store built from M5, so nothing of it
+                                   goes into the run's own output, which git keeps (D-0307)
   $HARNESS_RUN_DIR/trajectories/   official runs only: <world_id>__seed<s>.npz, never overwritten
   $HARNESS_RUN_DIR/result.json     at the end only, so a run that failed part-way has none; counts only,
                                    never a score (protocol 4.2). For a language-model arm the client keeps
@@ -616,7 +616,8 @@ def episode(arm, world_path, seed, campaign, run_dir, client=None, given=None, t
                    PYTHONDONTWRITEBYTECODE="1", PYTHONHASHSEED="0", TMPDIR=tmp)
 
         def one(**job):
-            with child("the episode's process", cmd, cwd=tmp, env=env, stderr=err, pass_fds=[log.fileno()]) as ask:
+            with child("the episode's process", cmd, cwd=tmp, env=env, pass_fds=[log.fileno()],
+                       stderr=log if arm in PRIVILEGED else err) as ask:  # a reference arm prints there
                 msg = ask({"argv": argv, "log": log.fileno(), **job})
                 return converse(ask, msg, client) if client else msg
 

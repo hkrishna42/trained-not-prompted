@@ -79,6 +79,7 @@ BREAKS = [  # old text, new text, test file, the names of the tests that should 
     ("return type(x) is int or", "return isinstance(x, int) or", EV, "5_1s_names"),
     ("if said := log.read():", "if (said := log.read()) is not None:", EV, "without_a_score"),
     ('"arm.log", "ab")', '"arm.log", "wb")', AP, "kept_as_a_log"),
+    ("stderr=log if arm in PRIVILEGED else err)", "stderr=err)", EV, "in_no_error"),
     ("        finally:\n            log.seek(0)\n", "        else:\n            log.seek(0)\n", AP, "kept_as_a_log"),
     ("train_seed=a.train_seed, secrets=", "train_seed=None, secrets=", AP, "input_counts_are_what"),
     # the three reference arms and the clean process

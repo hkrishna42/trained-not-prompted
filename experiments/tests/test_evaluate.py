@@ -498,3 +498,20 @@ def test_an_answer_that_was_not_asked_for_fails_the_run_and_is_not_repeated_ther
     with pytest.raises(RuntimeError, match=says) as e:
         ev.play("odd", world(), 0, kind="dev", run_id="R", campaign=None)
     assert "said by the arm" not in str(e.value)
+
+
+@pytest.mark.parametrize("then", ["plays on", "fails"])
+def test_what_a_reference_arm_says_is_in_the_log_too_and_in_no_error(tmp_path, monkeypatch, then):
+    """It plays in the episode's process. That one's errors stand in the run's own output, which git keeps, and what an arm says
+    can show single items of a store built from M5 (D-0307)."""
+    does = "print('said by the arm')" if then == "plays on" else "raise ValueError('said by the arm')"
+    plant(monkeypatch, tmp_path / "tree", {"experiments/arms/oracle.py": f"{FAKE_REFERENCE.replace('BOUND', '1e9')}\n{does}\n"})
+    (tmp_path / "w.json").write_text(json.dumps(world()))
+    monkeypatch.setattr(os, "environ", {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")})
+    if then == "plays on":
+        assert ev.episode("oracle", tmp_path / "w.json", 0, None, tmp_path)["summary"]["days_run"] == 21
+    else:
+        with pytest.raises(RuntimeError, match="ended early") as e:
+            ev.episode("oracle", tmp_path / "w.json", 0, None, tmp_path)
+        assert "said by the arm" not in "".join(e.value.__notes__) and "blobs/arm.log" in "".join(e.value.__notes__)
+    assert (tmp_path / "blobs" / "arm.log").read_text().count("said by the arm") == (1 if then == "plays on" else 2)  # with the line
