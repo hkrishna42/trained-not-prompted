@@ -86,9 +86,9 @@ def test_a_stale_attempt(lab):
 def test_what_the_harness_booked_later_for_a_run(lab):
     """A spend entry names the run, whoever filed it, and one that names none is of no arm."""
     zero, *_ = loop(lab)
-    for run, usd in ((zero, 0.25), (None, 7.0), ("R-unknown", 9.0)):
+    for run, usd in ((zero, 0.25), (zero, 0.5), (None, 7.0), ("R-unknown", 9.0)):
         lab.event("spend", "lead", {"kind": "gpu", "usd": usd, "note": "", "run": run})
-    assert attempts(lab)["cost_usd"] == "1.50"
+    assert attempts(lab)["cost_usd"] == "2.00"
 
 
 def test_more_attempts_than_the_budget_has(lab, monkeypatch):
@@ -176,6 +176,15 @@ def test_what_shows_the_hash_where_no_process_wrote_it_down(lab, arm, more):
             attempts(lab, arm)
 
 
+def test_an_empty_file_of_attempt_0_shows_no_hash(lab):
+    zero, *_ = loop(lab)
+    file = lab.runs / zero / "arm_process.jsonl"
+    file.write_text("")
+    next(e["data"] for e in lab.events if e["type"] == "run_end" and e["data"]["run_id"] == zero)["files"][file.name] = {"sha": R.sha(file), "bytes": 0}
+    with pytest.raises(R.Refused, match=f"{zero} .*does not show the hash"):
+        attempts(lab)
+
+
 def test_a_file_of_attempt_0_that_is_not_the_one_in_the_ledger(lab):
     zero, *_ = loop(lab)
     (lab.runs / zero / "arm_process.jsonl").write_text(f'{{"constructed": true, "files": {{"x": "{ATTEMPT_0}"}}}}\n')
@@ -193,9 +202,17 @@ def test_a_run_that_the_configuration_names_wrongly(lab):
 
 
 # --------------------------------------------------------------------------------------------------- 15. the training runs
+FAULT = "The simulator had a fault (10.6)."
+
+
+def first_was(run, stale=None):
+    """What a second look says of the run that completed first (event 3760)."""
+    return f"{run} completed first" + (f" and was made stale only afterwards ({stale})" if stale else "")
+
+
 def training(lab):
-    """[(status, the run of its version and training seed that completed first)], in the order of the starts."""
-    return [(r["status"], r["second_look_at"]) for r in R.training_runs(loaded(lab).log)]
+    """[(status, the mark of a second look)], in the order of the starts."""
+    return [(r["status"], r["second_look"]) for r in R.training_runs(loaded(lab).log)]
 
 
 @pytest.mark.parametrize("first, second, again", [
@@ -207,7 +224,7 @@ def training(lab):
 def test_a_second_training_run(lab, first, second, again):
     one, _ = trained(lab, **first), trained(lab, **second)
     status = {0: "ok", 1: "failed", None: "no end"}
-    assert training(lab) == [(status[first.get("exit", 0)], ""), (status[second.get("exit", 0)], one if again else "")]
+    assert training(lab) == [(status[first.get("exit", 0)], ""), (status[second.get("exit", 0)], first_was(one) if again else "")]
 
 
 def test_two_failed_starts_before_the_one_that_completed(lab):
@@ -219,7 +236,7 @@ def test_two_failed_starts_before_the_one_that_completed(lab):
 def test_a_row_of_the_table(lab):
     one, two = trained(lab), trained(lab, days=None)
     row = {"run_id": one, "arm": "ppo", "campaign": "train-v1", "training_seed": 103, "status": "ok", "code": "tree-ppo", "config": "1" * 64, "store_days": 1_000_000,
-           "second_look_at": "", "decision": "", "stale": ""}
+           "second_look": "", "decision": "", "stale": ""}
     assert R.training_runs(loaded(lab).log) == [row, row | {"run_id": two, "store_days": "not on file"}]
     failed = trained(lab, exit=1)
     assert R.training_runs(loaded(lab).log)[-1] == row | {"run_id": failed, "status": "failed", "store_days": ""}
@@ -229,7 +246,7 @@ def test_the_one_that_completed_first(lab):
     one = trained(lab, exit=None)
     two = trained(lab)
     ended(lab, one)
-    assert training(lab) == [("ok", two), ("ok", "")]
+    assert training(lab) == [("ok", first_was(two)), ("ok", "")]
 
 
 @pytest.mark.parametrize("minutes, first", [(0, "the other machine"), (90, "this one")])
@@ -238,16 +255,41 @@ def test_a_run_that_was_made_elsewhere(lab, minutes, first):
     began = lab.now + dt.timedelta(minutes=minutes)
     here = trained(lab)
     away = trained(lab, began=began)
-    looks = {r["run_id"]: r["second_look_at"] for r in R.training_runs(loaded(lab).log)}
-    assert looks == ({here: away, away: ""} if first == "the other machine" else {here: "", away: here})
+    looks = {r["run_id"]: r["second_look"] for r in R.training_runs(loaded(lab).log)}
+    assert looks == ({here: first_was(away), away: ""} if first == "the other machine" else {here: "", away: first_was(here)})
 
 
-def test_a_stale_run_is_no_look(lab):
+def test_a_stale_run_is_no_look_for_one_that_started_after_that_decision(lab):
     one = trained(lab)
-    lab.config["stale"] = {one: lab.decision("The simulator had a fault (10.6).")}
+    lab.config["stale"] = {one: lab.decision(FAULT)}
     two, three = trained(lab), trained(lab)
-    assert [(r["run_id"], r["second_look_at"], r["stale"]) for r in R.training_runs(loaded(lab).log)] == [
-        (one, "", lab.config["stale"][one]), (two, "", ""), (three, two, "")]
+    assert [(r["run_id"], r["second_look"], r["stale"]) for r in R.training_runs(loaded(lab).log)] == [
+        (one, "", lab.config["stale"][one]), (two, "", ""), (three, first_was(two), "")]
+
+
+def test_a_stale_run_is_still_a_look_for_one_that_had_started_before(lab):
+    """Event 3760: nobody can train twice, see both and then take the mark away."""
+    one, two = trained(lab), trained(lab)
+    d = lab.decision(FAULT)
+    lab.config["stale"] = {one: d}
+    assert training(lab) == [("ok", ""), ("ok", first_was(one, d))]
+    trained(lab)
+    assert training(lab) == [("ok", ""), ("ok", first_was(one, d)), ("ok", first_was(two))]
+
+
+def test_a_run_made_elsewhere_follows_that_decision_only_on_both_clocks(lab):
+    one, began = trained(lab), lab.now + dt.timedelta(minutes=1)
+    lab.now += dt.timedelta(hours=1)
+    d = lab.decision(FAULT)
+    trained(lab, began=began)
+    lab.config["stale"] = {one: d}
+    assert training(lab) == [("ok", ""), ("ok", first_was(one, d))]
+
+
+def test_a_second_look_that_is_stale_itself(lab):
+    one, two = trained(lab), trained(lab)
+    lab.config["stale"] = {two: lab.decision(FAULT)}
+    assert [(r["second_look"], r["stale"]) for r in R.training_runs(loaded(lab).log)] == [("", ""), (first_was(one), lab.config["stale"][two])]
 
 
 @pytest.mark.parametrize("hours, stops", [(0, set()), (5, {1, 4})], ids=["imported after the note", "by its clock it ended after the note"])
@@ -269,16 +311,39 @@ def test_a_note_that_cites_a_failed_run_from_another_machine(tmp_path, hours, st
     assert not stops or note.why_not == "the run it cites had not failed when it was filed"
 
 
-def test_a_stale_run_on_a_development_world_is_no_look(tmp_path):
+@pytest.mark.parametrize("decided", ["never", "between the two", "after both"])
+def test_a_second_look_on_a_development_world(tmp_path, decided):
+    """D42: the same rule and the same mark as for a training run."""
     made = []
-    lab = C.base(tmp_path, later=lambda lab: made.extend(on_dev(lab, "pto", "dev-v1", worlds=DEV[:1])[0]["run_id"] for _ in range(2)))
 
-    def why():
-        found = {r["run_id"]: r["why"] for r in R.other_runs(R.check(loaded(lab).log, (1, 3)), set(), [])}
-        return ["a second look at 2 of its episodes" in found[x] for x in made]
-    assert why() == [False, True]
-    lab.config["stale"] = {made[0]: lab.decision("The simulator had a fault (10.6).")}
-    assert why() == [False, False]
+    def play(lab):
+        for step in ("the first", "between the two", "the second", "after both"):
+            if step.startswith("the "):
+                made.extend(r["run_id"] for r in on_dev(lab, "pto", "dev-v1", worlds=DEV[:1]))
+            elif step == decided:
+                lab.config["stale"] = {made[0]: lab.decision(FAULT)}
+    lab = C.base(tmp_path, later=play)
+    found = {r["run_id"]: r["why"] for r in R.other_runs(R.check(loaded(lab).log, (1, 3)), set(), [])}
+    one, two = (found[x].partition("; ")[2] for x in made)
+    looked = f"a second look at 2 of its episodes: {first_was(made[0], lab.config['stale'].get(made[0]))}"
+    assert (one, two) == ("", "" if decided == "between the two" else looked)
+
+
+def test_what_7_8s_run_may_read(tmp_path):
+    """The same rule for an input of mode `sensitivity`, whose configuration names the stale runs too."""
+    lab = C.Lab(tmp_path)
+
+    def read(run, stale):
+        lab.save()
+        return len(R.dev_records(lab.ledger, lab.runs, [run], constructed=True, stale=stale))
+    one, two = (on_dev(lab, "pto", "dev-v1", worlds=DEV[:1])[0]["run_id"] for _ in range(2))
+    d = lab.decision(FAULT)
+    three = on_dev(lab, "pto", "dev-v1", worlds=DEV[:1])[0]["run_id"]
+    assert read(one, {}) == 2 and read(three, {one: d, two: d}) == 2, "played anew after the decision"
+    for run, stale, why in ((two, {}, "is a second look at 2 episodes"), (two, {one: d}, "is a second look at 2 episodes"), (three, {one: d}, "is a second look at 2 episodes"),
+                            (one, {one: d}, f"is an input, and is stale by {d}")):
+        with pytest.raises(R.Refused, match=f"{run} {why}"):
+            read(run, stale)
 
 
 def test_only_training_campaigns_have_training_runs(lab):
@@ -306,14 +371,14 @@ def test_the_code_of_a_run_without_a_freeze(lab):
 
 def test_one_code_twice(lab):
     one, _ = without_a_freeze(lab, "c" * 40, "c" * 40)
-    assert training(lab) == [("ok", ""), ("ok", one)]
+    assert training(lab) == [("ok", ""), ("ok", first_was(one))]
 
 
 def test_a_code_that_is_not_on_file(lab):
     one, two = without_a_freeze(lab, None, None)
     d = lab.config["training_runs"][two] = {"code": None, "decision": lab.decision("The fault in the code, and its commit (4.3).")}
     rows = R.training_runs(loaded(lab).log)
-    assert [(r["code"], r["second_look_at"], r["decision"]) for r in rows] == [("code hash not on file", "", ""), ("code hash not on file", one, d["decision"])]
+    assert [(r["code"], r["second_look"], r["decision"]) for r in rows] == [("code hash not on file", "", ""), ("code hash not on file", first_was(one), d["decision"])]
 
 
 def test_a_code_that_its_decision_does_not_hold(lab):
@@ -341,7 +406,7 @@ def test_the_tables_that_show_it(tmp_path):
     outside = "it is on no test or shift world, so it belongs to no block (7.1)"
     decided = lab.config["training_runs"][made[3]]["decision"]
     assert [why[x] for x in made] == [outside] * 3 + [
-        f"{outside}; a second look at training seed 103, which {made[2]} completed first with the same version (code hash not on file; {decided})"]
+        f"{outside}; a second look at training seed 103: {made[2]} completed first (code hash not on file; {decided})"]
     said = R.report(c)
     assert said["training_runs"] == R.training_runs(c.log) and next(r["n"] for r in said["training_runs_started"] if r["seed"] == 103) == 4
 
@@ -363,7 +428,8 @@ def lost(lab, arm, world, seeds, *, exit=1, log="", cause=None, **more):
 
 CASES = [  # how the run failed, the note's cause, and what the table calls it
     ({"cause": "provider outage (protocol 10.4)"}, "provider-outage", "an outage"), ({"cause": "served-model mismatch (protocol 9.4, 10.4)"}, "served-mismatch", "a served-model mismatch"),
-    ({"exit": 137}, "out-of-memory", "a signal"), ({"exit": 139}, "machine-lost", "a signal"), ({"exit": -9}, "machine-lost", "a signal"), ({"log": SIGNAL}, "machine-lost", "a signal"),
+    ({"exit": 137}, "out-of-memory", "a signal (9)"), ({"exit": 139}, "machine-lost", "a signal (11)"), ({"exit": -9}, "machine-lost", "a signal (9)"),
+    ({"log": SIGNAL}, "machine-lost", "a signal (11)"),
     ({"log": f"{SIGNAL}\nOSError: no space left on the device"}, "disk", "other"), ({"ended": False, "folder": False}, "machine-lost", "no end on record")]
 
 
@@ -383,14 +449,15 @@ def test_the_retries_by_what_the_failed_run_shows(tmp_path):
     swap = {("llm-A", w, s): again("llm-A", w, (s,), how, cause) for (w, s), (how, cause, _) in zip(PAIRS, CASES, strict=True)}
     swap |= {("heuristic", W2): again("heuristic", W2, C.SEEDS, {"exit": 137}, "machine-lost"), ("pto", W1): stopped}
     c = R.check(loaded(C.base(tmp_path, swap=swap)).log, (1, 3))
-    expected = [("heuristic", "a signal", 1, {"machine-lost": 1}), ("llm-A", "a served-model mismatch", 1, {"served-mismatch": 1}),
-                ("llm-A", "a signal", 4, {"machine-lost": 3, "out-of-memory": 1}), ("llm-A", "an outage", 1, {"provider-outage": 1}),
-                ("llm-A", "no end on record", 1, {"machine-lost": 1}), ("llm-A", "other", 1, {"disk": 1})]
+    expected = [("heuristic", "a signal (9)", 1, {"machine-lost": 1}), ("llm-A", "a served-model mismatch", 1, {"served-mismatch": 1}),
+                ("llm-A", "a signal (11)", 2, {"machine-lost": 2}), ("llm-A", "a signal (9)", 2, {"machine-lost": 1, "out-of-memory": 1}),
+                ("llm-A", "an outage", 1, {"provider-outage": 1}), ("llm-A", "no end on record", 1, {"machine-lost": 1}), ("llm-A", "other", 1, {"disk": 1})]
     assert [(r["arm"], r["after"], r["retries"], r["causes"]) for r in R.retries(c)] == expected and R.report(c)["retries"] == R.retries(c)
     assert len(c.notes) == 10, "with pto's replay"
 
 
-@pytest.mark.parametrize("code, after", [(-9, "a signal"), (1, "other"), (2, "other"), (128, "other"), (129, "a signal"), (192, "a signal"), (193, "other"), (255, "other")])
+@pytest.mark.parametrize("code, after", [(-9, "a signal (9)"), (1, "other"), (2, "other"), (128, "other"), (129, "a signal (1)"), (143, "a signal (15)"), (192, "a signal (64)"),
+                                         (193, "other"), (255, "other")])
 def test_which_exit_codes_are_signals(tmp_path, code, after):
     assert R.shows(SimpleNamespace(result=None, end={"exit": code}, folder=tmp_path)) == after
 

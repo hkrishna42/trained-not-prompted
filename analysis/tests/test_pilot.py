@@ -33,6 +33,8 @@ LOOPS = {"heuristic": 2, "pto": 3, "ppo": 4, "llm-A": 1}  # their attempts after
 ON_DEV = "It also conditions on the 2 development worlds and says nothing about other stores."
 KEPT, FIRST = "tree-heuristic-5", "tree-heuristic-0"
 FIXED = "Each sentence of this paragraph was chosen by a point estimate and not by its interval, by a rule that was fixed before any result (13.5)."
+PRACTICE = ("none: its prompt was chosen in llm-A's loop, and its playbook was written over six practice episodes on development worlds, whose profit it was shown, with no rule "
+            "that kept or dropped a playbook (9.7)")  # event 3760
 
 
 @pytest.fixture(scope="module")
@@ -103,7 +105,7 @@ def test_the_prompted_models_stand_with_the_decision_that_records_them(c, made):
     assert {x: (r["dev_mean"], r["note"], r["test_on"], r["test_iqm"], r["test_mean"], r["test_pairs"]) for x, r in got.items()} == {
         x: (f"recorded in {made.recorded}", note, "P_LLM", "0.165", "0.165", 8) for x, note in zip(names, ("carries the winner's curse of 1 selection", "", ""), strict=True)}
     assert all(r["not_yet"] for r in got.values()) and not any("llm-A" in what for what in waits(f))
-    practice = scores(f)["llm-A-practice", "none: its prompt was chosen in llm-A's loop, and nothing scored its playbook on development worlds (9.7)"]
+    practice = scores(f)["llm-A-practice", PRACTICE]
     assert (practice.get("dev_mean", ""), practice["note"], practice["test_on"], practice["test_iqm"], practice["test_mean"]) == ("", "", "P_LLM", "0.265", "0.265")
     c.log.config["recorded"]["llm-A"][names[1]] = "D-9999"
     with pytest.raises(R.Refused, match="D-9999"):
@@ -122,13 +124,32 @@ def test_no_figure_without_its_label(c, made):
         ("heuristic", "the final dev score"), *(("llm-A", f"{x} score on the guard's fresh pairs") for x in ("the kept prompt's", "attempt 0's"))}
 
 
-def test_the_arms_of_the_fine_tuning_tier(tmp_path):
-    lab = whole(tmp_path, small_models(), loops(LOOPS), campaigns.part(before=lambda lab: [tuned(lab, "sft-small") for _ in range(3)]), dev(), pilot())
+NO_ATTEMPT = "no run of kind tune on record that counts as an attempt"
+
+
+def test_an_arm_without_an_attempt_in_the_ledger(c, made):
+    """Event 3760: "0 selections" would say that nothing was chosen. The guard's pairs carry no label, so their rows stand."""
+    c.log.config["recorded"] = {"llm-A": dict.fromkeys(D.MODEL_SCORES, made.recorded)}
+    zero = {run for own in c.log.config["attempts"].values() for run in own["attempt_0"]}
+    c.log.events = [e for e in c.log.events if not (e["type"] == "run_start" and e["data"]["kind"] == "tune" and e["data"]["arm"] in ("pto", "llm-A")
+                                                    and e["data"]["run_id"] not in zero)]
+    f = found(D.dev_table, c)
+    assert {what for what, why in waits(f).items() if why == NO_ATTEMPT} == {"S7, pto: the final dev score", "S7, llm-A: the kept prompt's evaluator score"}
+    assert {k for k in scores(f) if k[0] in ("pto", "llm-A")} == {("llm-A", f"{x} score on the guard's fresh pairs") for x in ("the kept prompt's", "attempt 0's")}
+    row, = of(found(D.from_ledger, c), "attempts", arm="pto")
+    assert (row["attempt_0"], row["attempts"]) == (1, 0)
+
+
+@pytest.mark.parametrize("n", [3, 0])
+def test_the_arms_of_the_fine_tuning_tier(tmp_path, n):
+    lab = whole(tmp_path, small_models(), loops(LOOPS), campaigns.part(before=lambda lab: [tuned(lab, "sft-small") for _ in range(n)]), dev(), pilot())
     d = lab.decision("The dev scores of sft-small and sft-base (T5.3).")
     lab.config["recorded"] = {arm: {"the final dev score": d} for arm in ("sft-small", "sft-base")}
-    got = scores(found(D.dev_table, checked(lab, ("H2",), (3, 6))))
-    assert {arm: (r["dev_mean"], r["note"], r["test_on"]) for (arm, _), r in got.items() if arm.startswith("sft-")} == {
-        "sft-small": (f"recorded in {d}", "chosen by dev score among 3 configurations", "P_LLM"), "sft-base": (f"recorded in {d}", "", "P_LLM")}
+    f = found(D.dev_table, checked(lab, ("H2",), (3, 6)))
+    small = {"sft-small": (f"recorded in {d}", "chosen by dev score among 3 configurations", "P_LLM")} if n else {}
+    assert {arm: (r["dev_mean"], r["note"], r["test_on"]) for (arm, _), r in scores(f).items() if arm.startswith("sft-")} == small | {
+        "sft-base": (f"recorded in {d}", "", "P_LLM")}
+    assert waits(f).get("S7, sft-small: the final dev score") == (None if n else NO_ATTEMPT)
 
 
 def test_an_arm_that_was_not_played_there(c):
@@ -231,6 +252,7 @@ def test_what_is_not_read_on_development_worlds(tmp_path):
         lab.run("oracle", world, (1000,), campaign="pilot-v1", declared="dev", family="dev", path=f"worlds/open/dev/{world}.json", change=put(profit=999.0))
     first = dev(anchors=False)
     lab = whole(tmp_path, loops(LOOPS), SimpleNamespace(**{**vars(first), "before": lambda lab: (first.before(lab), more(lab))}), pilot())
+    late = lab.decision("The simulator had a fault (10.6).")
     own = checked(lab, ("H2",))
     f = found(D.dev_table, own)
     assert scores(f)["heuristic", "the final dev score"]["dev_mean"] == "0.530"
@@ -238,11 +260,15 @@ def test_what_is_not_read_on_development_worlds(tmp_path):
     assert len(again) == 2 and not f.used & {r.id for r in again}
     others = {r["run_id"]: r["why"] for r in R.other_runs(own, f.used, f.used)}
     assert all("a second look at 2 of its episodes" in others[r.id] for r in again)
-    own.log.config["stale"] = {r.id: "D-0001" for r in runs(own, "dev-v1", "heuristic")[:2]}
+    earlier = runs(own, "dev-v1", "heuristic")[:2]
+    own.log.config["stale"] = {r.id: "D-0001" for r in earlier}
     f = found(D.dev_table, own)
-    assert scores(f)["heuristic", "the final dev score"]["dev_mean"] == "0.990", "a stale run is no look at all"
+    assert scores(f)["heuristic", "the final dev score"]["dev_mean"] == "0.990", "a stale run is no look for one that started after that decision"
     others = {r["run_id"]: r["why"] for r in R.other_runs(own, f.used, f.used)}
     assert not any("a second look" in words for words in others.values()) and not {r.id for r in again} & others.keys()
+    own.log.config["stale"] = {r.id: late for r in earlier}  # filed when both had been played (event 3760)
+    with pytest.raises(R.Refused, match=r"dev-v1 has 0 development pairs of heuristic and 4 of all arms together, and the evaluator has 4 \(10.1\), and a second look is not read \(7.1\)"):
+        found(D.dev_table, own)
 
 
 def test_an_episode_above_its_bound_on_a_development_world(c, made):

@@ -20,6 +20,7 @@ from campaigns import (
     registered,
     s8,
     s9,
+    small_models,
     tier2,
     whole,
 )
@@ -193,6 +194,31 @@ def test_a_row_that_waits_for_a_recount_gives_no_claim():
 def test_two_figures_with_one_key():
     with pytest.raises(R.Refused, match="per_arm.ppo.iqm"):
         D.claims_of({"per_arm": [{"arm": "ppo", "iqm": "0.700"}, {"arm": "ppo", "iqm": "0.701"}]})
+
+
+FIGURES = ("pairs", "difference", "interval", "level", "p_ahead", "p_behind")
+
+
+def test_the_claims_of_h1_h3_and_h5_wait_for_the_recounts(tmp_path):
+    """Event 3760, D43, on each side of both recounts. H2 and H4 are not touched, and what the run shows stays."""
+    lab, families = whole(tmp_path, tier2(), small_models(), one_shift_level()), ("H2", "H1", "H3", "H4", "H5")
+    lab.config["h3"] = ["C3.1", "C3.2"]
+    played = {x: [e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and e["data"]["campaign"] == x] for x in ("llm-v1", "sft-v1")}
+    notes = {x: lab.note(f"Fallback days counted again: {', '.join(runs)}.", "integrity-auditor")["seq"] for x, runs in played.items()}
+    prompted, tuned, shown, values = {"C1 llm-A", "C3.1", "C3.2"}, {"C5.1"}, [], {}
+    for counted, judged, compared in (((), "H2 H4", set()), (("llm-v1",), "H2 H1 H3 H4", prompted), (("sft-v1",), "H2 H4", tuned),
+                                      (("llm-v1", "sft-v1"), "H2 H1 H3 H4 H5", prompted | tuned | {"C5.2 llm-A"})):
+        lab.config["recount_models"], out = {x: notes[x] for x in counted}, tmp_path / f"out {len(shown)}"
+        c = checked(lab, families)
+        res = A.results(c, families)
+        A.write(res, c, sorted(res.used), out, constructed=True)
+        claims = read(out, "claims")
+        assert {k for k in claims if k.endswith(".verdict")} == {f"{family}.verdict" for family in judged.split()}
+        assert {k for k in claims if k.startswith("C")} == {f"{x}.{what}" for x in {"C2.1", "C2.2"} | compared for what in FIGURES}
+        assert any(k.startswith("H4.heuristic.") for k in claims) and all(values.setdefault(k, v) == v for k, v in claims.items())
+        rows = [{k: v for k, v in r.items() if k != "not_yet"} for r in table(out, "confirmatory")]
+        shown.append((rows, read(out, "sentences"), read(out, "result")["verdicts"]))
+    assert all(x == shown[0] for x in shown) and [*shown[0][2]] == [*families]
 
 
 # ------------------------------------------------------------------------------------------------------- every part in one campaign

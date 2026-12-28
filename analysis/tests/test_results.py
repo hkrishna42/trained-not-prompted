@@ -570,7 +570,7 @@ def test_all_five_families(tmp_path):
     with_all = json.loads((tmp_path / "all" / "constructed_result.json").read_text())
     assert with_all["planned"] == A.planned(1, 2, True) and with_all["verdicts"] == judged
     claims = json.loads((tmp_path / "all" / "constructed_claims.json").read_text())
-    assert {k: v for k, v in claims.items() if k.endswith(".verdict")} == {f"{family}.verdict": v for family, v in judged.items()}
+    assert {k: v for k, v in claims.items() if k.endswith(".verdict")} == {f"{family}.verdict": judged[family] for family in ("H2", "H4")}, "12.9, row 67"
     assert with_all["metrics"] == {"comparisons_with_a_test": 2 + 1 + 2 + 2 + 2 * 2, "tests_made": 7 * 4 + 2 * 8}
     for value in (True, "D-0099"):  # 12.5 (N2)
         lab.config["h3_descriptive"] = value
