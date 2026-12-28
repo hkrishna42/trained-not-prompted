@@ -1,6 +1,8 @@
 """What an arm may touch (env_spec 14.5): the arm view and the static check of arm code."""
 import ast
+import codecs
 import re
+import tokenize
 import unicodedata
 
 from storegym.world import load_world
@@ -65,6 +67,16 @@ class ArmView:
         self.observation_space, self.action_space = env.observation_space, env.action_space
 
 
+def _utf8(source: str) -> bool:
+    """Whether Python reads the source as UTF-8, as this check does. A comment on its first or second line can name another encoding,
+    and in some of those a file shows none of the names that it uses."""
+    try:
+        name = tokenize.detect_encoding(iter(source.encode().splitlines(True)).__next__)[0]  # of bytes: a line ends where Python ends it
+    except SyntaxError:                                          # an encoding that Python does not know
+        return False
+    return codecs.lookup(name).name in ("utf-8", "utf-8-sig")    # by codec, since utf8 is one of its names; -sig: a byte-order mark
+
+
 def _taken(source: str) -> str:
     """The source's imports, each as "import a.b.", and each .name that it takes from anything as ".name.", on lines of their own.
     Relative imports are left out: they reach only a file beside their own, which the check reads itself. A source that does not
@@ -83,10 +95,12 @@ def check_arm_source(arm: str, source: str) -> list[str]:
     process, with no exception, and may name privileged only for oracle, oracle-list and hindsight. A name matches as a
     whole word anywhere, strings and comments included, so getattr(env, "privileged") is caught; a longer
     identifier that contains it is not. The source is NFKC-normalised first, as Python normalises
-    identifiers, so a look-alike spelling of a name is the name. The words in IMPORTS and PARTS may stand; what they import may not."""
+    identifiers, so a look-alike spelling of a name is the name. The words in IMPORTS and PARTS may stand; what they import may not.
+    A source that declares another encoding than UTF-8 is refused for that alone."""
     text = unicodedata.normalize("NFKC", source)
     banned = ("episode_record", *INTERNALS, *PROCESSES, *ROUTES, *(() if arm in PRIVILEGED_ARMS else ("privileged",)))
     found = [name for name in banned if re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text)]
     taken = _taken(source)
     found += [f"import {name}" for name in IMPORTS if f"import {name}." in taken] + [f".{name}" for name in PARTS if f".{name}." in taken]
-    return [f"{arm}: names {name!r} (env_spec 14.5)" for name in found]
+    encoding = [] if _utf8(source) else [f"{arm}: declares another encoding than UTF-8 (env_spec 14.5)"]
+    return encoding + [f"{arm}: names {name!r} (env_spec 14.5)" for name in found]
