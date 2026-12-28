@@ -113,6 +113,18 @@ def test_an_episode_above_its_bound_under_the_first_closing_note(tmp_path, arm, 
     assert row["comparison"] == "none" and "above the hindsight bound" in row["result"] and "4.5" in row["result"], "case 8"
 
 
+def test_an_episode_that_a_decision_lets_through_in_both_states(tmp_path):
+    """Case 2, and block 1 is closed twice with nothing played between."""
+    lab = with_one_above(tmp_path / "lab")
+    d = lab.decision("The bound's fault cannot be repaired.")
+    lab.close(1, after=lab.decision("The first note was filed under the wrong task. No score of the block had been read."))
+    out = tmp_path / "out"
+    assert answer(A, lab, out, above_bound={EPISODE: d})["reruns"]["C2.1", "NS_h"]["mark"] == f"not available ({d})"
+    for name in ("reruns", "training_seeds"):
+        assert table(out, f"first_closing_note_{name}") == table(out, name)
+    assert table(out, "first_closing_note") == table(out, "confirmatory")
+
+
 def test_an_episode_above_its_bound_that_something_else_took_away(tmp_path):
     """Its run is not stale: a decision left it out. The row names it, as before."""
     lab = with_one_above(tmp_path / "lab")
