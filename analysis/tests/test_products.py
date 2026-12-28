@@ -531,6 +531,10 @@ def test_the_ten_values_by_source_are_open_for_all_or_for_none(tmp_path, monkeyp
     assert (values["100"], values["109"]) == (about(0.109524), about(0.152381))
     assert {r["analysis"] for r in res.tables["seed_values"]} == {"S12", "S14"}, "the class has two items, and the rest five"
     assert (row(res.tables["without_class"], comparison="C2.2")["seeds_with_its_sign"], row(res.tables["without_class"], comparison="C2.2")["note"]) == ("", "")
+    monkeypatch.setattr(P, "TEN", 4)  # the group has just as many as the rule asks for, and the other two have two between them
+    assert row(added(shop).tables["by_source"], comparison="C2.1", figure="difference", group="data")["note"] == (
+        "rounded as the paper prints it; the full figures are in blobs/closed.json. The list by pair is held back, because the one of a group with fewer than ten items would "
+        f"follow from it; {WOULD_FOLLOW}")
 
 
 def test_a_comparison_without_the_trained_policies_has_no_seed_values(whole):
@@ -546,6 +550,37 @@ def test_a_comparison_without_the_trained_policies_has_no_seed_values(whole):
 
 def flat(x):
     return [v for y in (x.values() if isinstance(x, dict) else x) for v in flat(y)] if isinstance(x, dict | tuple) else [x]
+
+
+def test_a_source_without_a_gap_on_any_pair_has_no_figure(shop):
+    """oracle earns on SKUs 4 and 5 what naive does, and 50 more on SKU 1, so the store's gap stays."""
+    for u in range(1, 9):
+        shop.add |= {("oracle", u, 4): -10, ("oracle", u, 5): -40, ("oracle", u, 1): 50, ("bound", u, 1): 50}
+    shop.play()
+    res = added(shop)
+    rows = {g: row(res.closed["by_source"], comparison="C2.1", figure="difference", group=g) for g in SOURCES}
+    assert [rows["edge"][k] for k in ("pairs", "pairs_left_out", "small_gaps", "share_of_gap", "estimate", "interval_95", "result")] == [
+        0, 8, 0, 0, None, None, "does not hold: no pair was left"] and rows["data"]["estimate"] == about(0.148571)
+    assert said(res, "S10 C2.1") == [f"{OPENING}{DATA} only, and not for {WEAK} and {EDGE}. For {WEAK} the interval lies on the other side of zero. For {EDGE} no pair was left.{LAST}"]
+    assert [row(res.closed[table], group="edge")["pairs"] for table in ("pricing_share", "static_gain")] == [0, 0]
+    assert not [r for table in ("arms_by_source", "seed_values") for r in res.closed[table] if r.get("group") == "edge"]
+
+
+def test_a_result_against_us_and_an_error_of_the_arm_that_it_favours(shop):
+    """ppo earns 0.2 of the gap less than the heuristic on each pair, and the heuristic lost its episode of pair u = 4 to a programming error."""
+    for u in range(1, 9):
+        m = S.size(u)
+        shop.add |= {("ppo", u, 1): -(20 + 2 * u) * m, ("ppo", u, 4): -25.5 if m == 1 else -45.5}
+    shop.play(**broken("heuristic"))
+    res = added(shop)
+    rows = {g: row(res.closed["by_source"], comparison="C2.1", figure="difference", group=g) for g in ("whole store", *SOURCES)}
+    assert res.studies["C2.1"].main.lead == "behind" and (rows["whole store"]["estimate"], rows["whole store"]["pairs"]) == (about(-0.2), 7)
+    assert (rows["data"]["estimate"], rows["data"]["estimate_own_errors"]) == (about(-0.1), {"heuristic": about(-0.058333)})
+    assert (rows["data"]["interval_95"], rows["data"]["interval_95_own_errors"]) == (about(-0.1, -0.1), {"heuristic": about(-0.1, 0.066667)})
+    assert rows["weak"]["estimate"] == about(-0.091429) and [rows[g]["result"] for g in SOURCES] == [
+        "does not hold: it no longer holds once the episodes that the tuned heuristic lost to its own errors are scored at its lowest result", "holds", "holds"]
+    assert said(res, "S10 C2.1")[0] == (f"{OPENING}{WEAK} and {EDGE}, and not for {DATA}. For {DATA} it no longer holds once the episodes that the tuned heuristic lost to its own "
+                                        f"errors are scored at its lowest result.{LAST}")
 
 
 def test_with_every_item_from_one_source_its_rows_are_the_stores(tmp_path, monkeypatch):
@@ -675,8 +710,9 @@ def test_the_pricing_share(found, on):
     assert said(found, "5.6") == [P.SAYS["5.6"]]
 
 
-def test_a_pair_on_which_the_planner_loses_money_has_no_share_of_its_profit(shop):
-    shop.add |= {("oracle", 1, 1): -240, ("naive", 1, 1): -300}
+@pytest.mark.parametrize("oracle, naive", [(240, 300), (230, 290)])
+def test_a_pair_on_which_the_planner_earns_nothing_or_less_has_no_share_of_its_profit(shop, oracle, naive):
+    shop.add |= {("oracle", 1, 1): -oracle, ("naive", 1, 1): -naive}
     shop.play()
     res = added(shop)
     assert [r["D_over_J_oracle"] for r in res.closed["gap_over_profit"]] == [None, *[about(0.869565)] * 3, *[about(0.930233)] * 4]
@@ -919,6 +955,7 @@ def test_without_the_class_with_an_episode_that_an_arm_lost_to_its_own_error(sho
         {arm: about(second[0])}, {arm: about(*second[1])}, {arm: second[2]}, {arm: about(lowest)}]
     sentences = said(res, "S14 C2.2")
     assert len(sentences) == 2 and sentences[1] == says and "0.2525" not in opens(res)
+    assert said(added(shop, first=True), "S14 C2.2") == [P.HELD] * 2, "the copy for a first closing note"
     assert {k: v for k, v in of_sentences(res).items() if k.startswith("S14.C2.2.")} == {f"S14.C2.2.results.{i}.of.2": x for i, x in enumerate(sentences, 1)}
 
 
@@ -992,6 +1029,13 @@ def test_the_gap_by_kind_of_plan_and_by_item(found, on):
     whole = row(found.tables["gap"], on=on)
     assert (whole["sum_of_D"], whole["pairs"], whole["pairs_left_out"], whole["planned_again"]) == ("2400.0", 8, 0, 4)
     assert (found.closed["gap_by_kind"][0]["items"], row(found.closed["markdown_zero"], on=on)["plans"], row(found.closed["markdown_zero"], on=on)["of"]) == (3, 8, 16)
+
+
+def test_the_two_order_up_to_kinds_together_where_every_lead_time_is_above_one_day(tmp_path, monkeypatch):
+    shop = S.Shop(tmp_path, monkeypatch, {w: {"lead_time": [2] * 6} for w in (W1, W2)})
+    shop.play()
+    r = row(added(shop).closed["gap_by_kind"], on="test pairs", kind="age-aware and base-stock")
+    assert [r[k] for k in ("share_of_items", "share_of_gap", "mean_of_pairs")] == about(*KINDS["age-aware"]) and r["share_of_items_oracle_list"] == 0
 
 
 def test_the_three_items_are_the_same_on_every_pair():
@@ -1103,8 +1147,8 @@ def test_beside_the_pilots_two_triggers_the_items_on_which_naive_lost_nothing(fo
 
 
 def test_the_pairs_left_out_beside_the_triggers_have_their_reasons(shop):
-    """On pair u = 2 the store has no gap. On u = 4 only the items without a loss of naive have none: D is 140 - 200 = -60 there and 200 over the store."""
-    shop.add |= {("oracle", 2, 5): -250, ("oracle", 4, 0): 200, ("bound", 4, 0): 200, ("oracle", 4, 5): -200}
+    """On pair u = 2 the store has no gap: D is 0. On u = 4 only the items without a loss of naive have none: D is 140 - 200 = -60 there and 200 over the store."""
+    shop.add |= {("oracle", 2, 5): -200, ("oracle", 4, 0): 200, ("bound", 4, 0): 200, ("oracle", 4, 5): -200}
     shop.play(pilot=True)
     res = added(shop)
     listed = {f: [(r["pair"], r["reason"]) for r in res.closed["without_naives_losses_left_out"] if r["figure"] == f] for f in ("NS_dev(heuristic)", "PS_dev")}
@@ -1361,6 +1405,8 @@ def test_a_group_with_enough_items_is_open(whole, monkeypatch):
     assert {name for name, _ in closed_rows(res.tables)} == {"gap_by_item", "without_naives_losses"}
     assert {r["part"] for name, r in closed_rows(res.tables) if name == "gap_by_item"} == {"naive's losses alone", "medium", "non_perishable"}
     assert [row(res.tables["static_gain"], group=g)["mean"] for g in ("whole store", *SOURCES)] == ["0.075", "0.067", "0.040", "0.160"]
+    for table in "static_gain", "pricing_share":
+        assert {(r["group"], r["note"]) for r in res.tables[table]} == {("whole store", ""), *((g, "each over its own gap, so the three do not add up to the store's") for g in SOURCES)}
     assert row(res.tables["seed_values"], analysis="S10", comparison="C2.1", figure="difference", group="weak")["100"] == "-0.090"
     assert row(res.tables["seed_values"], analysis="S14", figure="difference")["109"] == "0.086" and not said(res, "S11")
     assert {r["seeds_with_its_sign"] for r in res.tables["by_source"]} == {""} and not any("training seed" in r["note"] for r in res.tables["by_source"])
