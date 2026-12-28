@@ -189,7 +189,8 @@ def summarize(rec, world, *, arm, kind, run_id, campaign, counts=None, train_see
               model=None):
     """Protocol 5.1's episode object from env_spec 14.3's record, with its identities asserted. counts and
     train_seed come from play() for ppo and ppo-ref, report for the three reference arms; each is null for
-    every other arm. model is a language-model arm's act.counts."""
+    every other arm. model is a language-model arm's act.counts. No field depends on kind since static_profit
+    moved to by_sku.jsonl (D-0308); callers outside this file still pass it."""
     T, N = rec["sales"].shape
     true = storegym.load_world(world).true
     c = true.c                                                   # true unit cost (env_spec 12)
@@ -215,7 +216,7 @@ def summarize(rec, world, *, arm, kind, run_id, campaign, counts=None, train_see
     changes = (pi != np.vstack([np.full((1, N), LIST), pi[:-1]])).sum(axis=0)
     stock = (rec["on_hand_end"] * c).sum(axis=1)
     shift, variants = rec["shift"], rec["variants"]
-    out = {
+    return {
         "arm": arm, "run_id": run_id, "campaign": campaign, "world_id": rec["world_id"],
         "declared_worlds": None if rec["declared_worlds"] == "none" else rec["declared_worlds"],
         "world_family": rec["world_family"], "base_world_id": rec["base_world_id"],
@@ -239,22 +240,22 @@ def summarize(rec, world, *, arm, kind, run_id, campaign, counts=None, train_see
         "order_qmax_setdowns": None,                             # the language-model arms' runner writes it (D-0178)
         **dict.fromkeys(MODEL_COUNTS, 0), "cost_usd": 0.0,       # 0 for an arm that calls no model (D-0165)
         **(model or {}),
-        "static_profit": None,
         "hindsight_bound": float(report["bound"]) if arm == "hindsight" else None,
     }
-    if arm == "naive" and kind == "official":                    # D-0103, protocol 5.1
-        out["static_profit"] = [[None if np.isnan(v) else float(v) for v in row] for row in rec["static_profit"]]
-    return out
 
 
-def by_sku(rec, summary, *, report=None):
+def by_sku(rec, summary, *, kind, report=None):
     """The episode's line of by_sku.jsonl (protocol 5.1): the identity fields of its record and its figures by SKU, in the
     world's order of SKUs. report is a reference arm's, null for naive and heuristic."""
     of = {k: rec[k].sum(axis=0) for k in COSTS}
     profit = (of["revenue"] - of["cogs"] - of["spoilage_cost"] - of["disposal_cost"] - of["holding_cost"]
               - of["order_cost"] - of["lost_sales_penalty"] - of["terminal_adjustment"])
     assert _close(float(profit.sum()), summary["profit"]), "the profits by SKU do not add up to the episode's (protocol 5.1)"
-    return {**{k: summary[k] for k in IDENTITY}, "profit_by_sku": profit.tolist(), "reference_report": plain(report)}
+    out = {**{k: summary[k] for k in IDENTITY}, "profit_by_sku": profit.tolist(), "reference_report": plain(report),
+           "static_profit": None}
+    if summary["arm"] == "naive" and kind == "official":         # D-0103, D-0308: no tuning author sees a static optimum
+        out["static_profit"] = [[None if np.isnan(v) else float(v) for v in row] for row in rec["static_profit"]]
+    return out
 
 
 def model_call(world_id, seed, T):
@@ -308,7 +309,7 @@ def play(arm, world, seed, *, kind, run_id, campaign, config=None):
         extra.update(counts=train.input_counts(np.stack(days), act.checkpoint), train_seed=act.train_seed)
     out = {"summary": summarize(rec, world, arm=arm, kind=kind, run_id=run_id, campaign=campaign, **extra)}
     if arm in BY_SKU:
-        out["by_sku"] = by_sku(rec, out["summary"], report=extra.get("report"))
+        out["by_sku"] = by_sku(rec, out["summary"], kind=kind, report=extra.get("report"))
     if kind == "official":                                       # protocol 5.1's trajectory, per SKU-day
         out["trajectory"] = {"action_price": [np.asarray(a["price"]).tolist() for a in actions],
                              "action_order": [np.asarray(a["order"]).tolist() for a in actions],
