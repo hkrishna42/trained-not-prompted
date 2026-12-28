@@ -39,8 +39,9 @@ FIRST, SECOND = f"ppo/{W1}.P31/0/100", f"ppo/{W2}.P31/1/104"
 GONE = "no episode of it is on block {}'s list"
 PAC_B = {"S8: pac-B": GONE.format(2)}  # the campaign of this file has none (sections 8 and 9)
 PAC_B_IN_S9 = {f"S9, {label}: pac-B": GONE.format(4) for label in D.LABELS.values()}
-NOT_PASSED, NOT_LISTED, NONE_COMPARED = ("the check of its episodes did not pass, and no figure of it is printed", "no episode of it is on the campaign's list",
-                                         "none of its episodes could be compared with one without the change")
+NOT_PASSED, NOT_LISTED, NONE_COMPARED, NOT_PLAYED = (
+    "the check of its episodes did not pass, and no figure of it is printed", "no episode of it is on the campaign's list",
+    "none of the trained policies' episodes there could be compared with one without the change", "the trained policies have no episode of it on the campaign's list")
 
 
 @pytest.fixture(autouse=True)
@@ -351,6 +352,7 @@ def test_no_episode_has_a_counterpart(c, made):
         del c.records[k]
     f = found(D.costs, c)
     assert {r["variant"]: (r["episodes"], r["compared"]) for r in of(f, "play", arm="ppo")} == {P31: (10, 0), D.LABELS["P32"]: (40, 30), D.LABELS["P45"]: (40, 30)}
+    assert of(f, "play", variant=P31, arm="naive")[0]["compared"] == 4, "so the reason speaks of the policies' episodes and not of the variant's (event 4219)"
     assert texts(f, "S9 P31") == [paragraph("P31", UNCHECKED)] and texts(f, "S9 P32") == [paragraph("P32", f"{AS_WITHOUT} {IN_PART.format(n=30, of=40)}")]
     assert texts(f, "S9") == statement(P31=NONE_COMPARED) and len(of(f, "costs", variant=P31)) == 7
     c.records["ppo", f"{W1}.P31", 0, 100]["held_input_days"] = 179
@@ -360,13 +362,20 @@ def test_no_episode_has_a_counterpart(c, made):
     assert texts(f, "S9") == statement(P31=NONE_COMPARED)
 
 
-def test_a_variant_that_the_policies_did_not_play(c):
-    off_the_lists(c, lambda arm, e: (arm, param_of(e)) == ("ppo", "P31"))
+@pytest.mark.parametrize("listed", [False, True])
+def test_a_variant_that_the_policies_did_not_play(c, listed):
+    """Event 4219: the list decides on the words. If it has the 40 episodes, the policies lost each to their own errors."""
     for k in [k for k in c.records if k[0] == "ppo" and k[1].endswith(".P31")]:
         del c.records[k]
+        if listed:
+            c.missing[k] = (A.OWN, None)
+    if not listed:
+        off_the_lists(c, lambda arm, e: (arm, param_of(e)) == ("ppo", "P31"))
     f = found(D.costs, c)
-    assert waits(f) == PAC_B_IN_S9 | {f"S9, {P31}: ppo": GONE.format(4)}
-    assert texts(f, "S9 P31") == [paragraph("P31", UNCHECKED)] and texts(f, "S9") == statement(P31=NONE_COMPARED)
+    assert [(r["arm"], r["episodes"], r["compared"]) for r in of(f, "play", variant=P31)] == [("ppo", 0, 0), ("naive", 4, 4)]
+    assert waits(f) == PAC_B_IN_S9 | ({} if listed else {f"S9, {P31}: ppo": GONE.format(4)})
+    assert len(of(f, "costs", variant=P31, arm="ppo")) == listed and texts(f, "S9 P31") == [paragraph("P31", UNCHECKED if listed else UNPLAYED)]
+    assert texts(f, "S9") == statement(P31=NONE_COMPARED if listed else NOT_PLAYED)
 
 
 INSTEAD = ("This check changes one setting of the test worlds and shows it in the observation. In {n} of the 40 episodes compared, a trained policy did not price and order "
@@ -378,6 +387,7 @@ AS_WITHOUT = ("This change reaches none of the inputs they read. On each pair th
 ALIKE = "The trained policies still priced and ordered exactly as they do without this change."
 IN_PART = "This was checked on {n} of their {of} episodes with the change; for the rest there was no episode without it to compare with."
 UNCHECKED = "None of the trained policies' episodes with the change could be compared with one without it, so this run did not check that they price and order alike."
+UNPLAYED = "The trained policies have no episode with the change on the campaign's list, so this run did not check that they price and order as they do without it."
 S9_INPUTS = {"P31": ("the holding rate (holding_rate)", "every world in training has the same holding rate"),
              "P32": ("the order fee (order_fee)", "every world in training has the same order fee"),
              "P45": ("the disposal rate (disposal_rate)", "disposal costs nothing in any world in training")}
