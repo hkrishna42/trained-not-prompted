@@ -17,7 +17,7 @@ import experiments.evaluate as ev
 from experiments.ppo import crosscheck as X
 from experiments.ppo import train as P
 
-TRAIN = ev.ROOT / "experiments/ppo/train.py"
+TRAIN, PPO = ev.ROOT / "experiments/ppo/train.py", ev.ARMS_DIR / "ppo.py"
 OTHERS = [*(f.stem.replace("_", "-") for f in sorted(ev.ARMS_DIR.glob("*.py")) if f.stem not in ("llm", "ppo", "ppo_ref")), *ev.MODEL_ARMS]
 CODE = ("experiments/arms/ppo.py", "experiments/ppo/train.py", "experiments/evaluate.py")
 PLAYED = ("profit", *ev.INPUT_COUNTS)
@@ -48,12 +48,12 @@ def sha(file):
 
 @pytest.fixture
 def ppo(lab, tmp_path, monkeypatch):  # noqa: F811
-    """The throwaway lab of the official runs' tests, with both trained arms in it. put() lays a checkpoint at a place there. run() is
-    a run of an arm: filed says as which kind the ledger has it, and None is a run without a record, which plays as a test."""
+    """The throwaway lab of the official runs' tests, with ppo's own file and a stand-in for ppo-ref's in it. put() lays a checkpoint
+    at a place there. run() is a run of an arm: filed says as which kind the ledger has it, and None is a run without a record, which plays as a test."""
     (lab / "experiments/ppo").mkdir()
     shutil.copy(TRAIN, lab / "experiments/ppo")
-    for name in ("ppo", "ppo_ref"):
-        (lab / f"experiments/arms/{name}.py").write_text(ARM.replace("CKPT", "'checkpoint.pt'"))
+    shutil.copy(PPO, lab / "experiments/arms")
+    (lab / "experiments/arms/ppo_ref.py").write_text(ARM.replace("CKPT", "'checkpoint.pt'"))
     monkeypatch.setattr(ev, "ROOT", lab)
     kit = SimpleNamespace(lab=lab)
 

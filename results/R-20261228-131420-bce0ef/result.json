@@ -1,0 +1,879 @@
+{
+ "metrics": {
+  "breaks": 86,
+  "caught": 86,
+  "survived": 0,
+  "error": 0,
+  "selections_passed_unchanged": 32
+ },
+ "sha256": {
+  "experiments/arms/ppo.py": "72e181287fd8be9d0b7eb0b3aa2dd53644d80c2f76091b01c55707e08191e5d2",
+  "experiments/ppo/run.py": "7677523f03e52ccb7c269a81121e5ec7cae2ac4d11d20dd198af01d686583842",
+  "experiments/ppo/pilot.py": "4bef65547b85a9aa83d7f1ef62c84b64ab8e2b1d2e4148be6f5976d3fef1cb78",
+  "experiments/ppo/crosscheck.py": "6216b6039f72d1be3992c98ad47e19104117d5505124c8668c2d807a5490e7ef",
+  "experiments/tests/test_ppo_run.py": "959f9a940593435b44306b144b0571a1eb5f2f6118f5a981a789c09a193ee687",
+  "experiments/tests/test_pilot.py": "b4856eb8e66e7d6708bc4ec314beb673de7da6c5234ce3cd26f8e5715926039b"
+ },
+ "breaks": [
+  {
+   "file": "experiments/arms/ppo.py",
+   "old": "policy = Policy(checkpoint)",
+   "new": "policy = Policy({**checkpoint, \"net\": {k: 0 * v for k, v in checkpoint[\"net\"].items()}})",
+   "exit": 1,
+   "failed": [
+    "test_the_arms_file_plays_the_checkpoint_that_it_is_given"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/arms/ppo.py",
+   "old": "    act.checkpoint = checkpoint\n",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_the_arms_file_plays_the_checkpoint_that_it_is_given"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "if config.keys() != KEYS:",
+   "new": "if not config.keys() <= KEYS:",
+   "exit": 1,
+   "failed": [
+    "test_a_run_that_is_not_set_up_as_it_should_be_does_not_start[a_key_less]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "    torch.set_num_threads(1)\n",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_a_run_that_is_timed_plays_the_whole_curve_and_shows_no_score"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "    if sys.flags.optimize:\n",
+   "new": "    if False:\n",
+   "exit": 1,
+   "failed": [
+    "test_a_run_without_asserts_does_not_start"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "[*ev.compiled_faults(arm), ",
+   "new": "[",
+   "exit": 1,
+   "failed": [
+    "test_other_compiled_code_for_its_own_files_stops_the_run_before_it_trains[evaluate.py]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "ev.other_code(code[:2], ",
+   "new": "ev.other_code(code[:1], ",
+   "exit": 1,
+   "failed": [
+    "test_other_compiled_code_for_its_own_files_stops_the_run_before_it_trains[train.py]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "ev.other_code(code[:2], ",
+   "new": "ev.other_code(code[1:2], ",
+   "exit": 1,
+   "failed": [
+    "test_other_compiled_code_for_its_own_files_stops_the_run_before_it_trains[run.py]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "for f in ev.stale_files()),",
+   "new": "for f in ()),",
+   "exit": 1,
+   "failed": [
+    "test_a_storegym_that_is_not_the_sources_stops_the_run"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "if ids.count(w) > 1)",
+   "new": "if False)",
+   "exit": 1,
+   "failed": [
+    "test_a_run_that_is_not_set_up_as_it_should_be_does_not_start[one_world_twice]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "if os.environ.get(\"VECLIB_MAXIMUM_THREADS\") != \"1\":",
+   "new": "if False:",
+   "exit": 1,
+   "failed": [
+    "test_a_run_that_is_not_set_up_as_it_should_be_does_not_start[threads]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "    if timing and official:\n",
+   "new": "    if False:\n",
+   "exit": 1,
+   "failed": [
+    "test_a_run_that_is_not_set_up_as_it_should_be_does_not_start[timed_and_official]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "        storegym.load_world(w)\n",
+   "new": "        pass\n",
+   "exit": 1,
+   "failed": [
+    "test_a_curve_world_that_the_loader_refuses_stops_the_run_before_it_trains"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "*held_faults(load(config[\"arms_file\"])[\"fixed_inputs\"], storegym.StoreEnv(world=worlds[0]).reset(seed=0)[0])]",
+   "new": "]",
+   "exit": 1,
+   "failed": [
+    "test_a_list_that_differs_from_what_the_network_holds_stops_the_run[another_value]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": " or ours[x] != theirs[x]]",
+   "new": "]",
+   "exit": 1,
+   "failed": [
+    "test_a_list_that_differs_from_what_the_network_holds_stops_the_run[another_value]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "sorted(ours.keys() | theirs.keys())",
+   "new": "sorted(ours)",
+   "exit": 1,
+   "failed": [
+    "test_a_list_that_differs_from_what_the_network_holds_stops_the_run[a_field_more]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "sorted(ours.keys() | theirs.keys())",
+   "new": "sorted(theirs)",
+   "exit": 1,
+   "failed": [
+    "test_a_list_that_differs_from_what_the_network_holds_stops_the_run[one_bin_less]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "for c in e[\"columns\"]}",
+   "new": "for c in [0]}",
+   "exit": 1,
+   "failed": [
+    "test_the_list_that_t26_writes_is_the_networks_own"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "if e[\"scope\"] != \"position\"",
+   "new": "if True",
+   "exit": 1,
+   "failed": [
+    "test_the_list_that_t26_writes_is_the_networks_own"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "    rollouts = config[\"store_days\"] // (",
+   "new": "    rollouts = 1 + config[\"store_days\"] // (",
+   "exit": 1,
+   "failed": [
+    "test_the_run_trains_what_attempt_0s_train_gives_and_counts_the_store_days_that_it_used"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "\"store_days\": sum(map(sum, of.values()))",
+   "new": "\"store_days\": config[\"store_days\"]",
+   "exit": 1,
+   "failed": [
+    "test_the_run_trains_what_attempt_0s_train_gives_and_counts_the_store_days_that_it_used"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "return self.view.reset(seed=seed, options=options)",
+   "new": "return self.view.reset(seed=seed + 1, options=options)",
+   "exit": 1,
+   "failed": [
+    "test_the_run_trains_what_attempt_0s_train_gives_and_counts_the_store_days_that_it_used"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "self.now = {\"slot\": self.slot, ",
+   "new": "self.now = {\"slot\": 0, ",
+   "exit": 1,
+   "failed": [
+    "test_every_training_episode_is_on_file_with_its_slot_its_seed_and_its_world"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "        self.now[\"store_days\"] += 1\n",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_a_run_that_is_timed_plays_the_whole_curve_and_shows_no_score"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "{\"episodes\": len(days), ",
+   "new": "{\"episodes\": sum(map(bool, days)), ",
+   "exit": 1,
+   "failed": [
+    "test_every_training_episode_is_on_file_with_its_slot_its_seed_and_its_world"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "if not sum(days)]:",
+   "new": "if not days]:",
+   "exit": 1,
+   "failed": [
+    "test_a_train_world_that_was_never_visited_stops_the_run_before_its_curve"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "if not sum(days)]:",
+   "new": "if False]:",
+   "exit": 1,
+   "failed": [
+    "test_a_train_world_that_was_never_visited_stops_the_run_before_its_curve"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "        file.write_bytes(buffer.getvalue())\n",
+   "new": "        torch.save(ck, file)\n",
+   "exit": 1,
+   "failed": [
+    "test_a_run_writes_its_twenty_checkpoints_and_their_sha256_under_blobs"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "ck[\"c_run\"], strict=True) if still]",
+   "new": "ck[\"c_run\"], strict=True) if not still]",
+   "exit": 1,
+   "failed": [
+    "test_a_run_writes_its_twenty_checkpoints_and_their_sha256_under_blobs"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "        file.write_bytes(buffer.getvalue())\n",
+   "new": "        late = globals().setdefault('late', [])\n        late.append((file, buffer.getvalue()))\n        [f.write_bytes(b) for f, b in late if k == 20]\n",
+   "exit": 1,
+   "failed": [
+    "test_a_run_that_ends_in_its_training_leaves_the_checkpoints_that_it_reached"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "checkpoint=raw[k])",
+   "new": "checkpoint=raw[-1])",
+   "exit": 1,
+   "failed": [
+    "test_every_point_of_the_curve_is_played_by_the_runner_from_the_file_of_its_checkpoint"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "product(range(len(raw)), ",
+   "new": "product(range(len(raw))[::-1], ",
+   "exit": 1,
+   "failed": [
+    "test_the_records_of_the_curve_stand_by_checkpoint_world_and_seed"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "config[\"curve_worlds\"], config[\"curve_seeds\"]))",
+   "new": "config[\"curve_worlds\"][:1], config[\"curve_seeds\"]))",
+   "exit": 1,
+   "failed": [
+    "test_the_records_of_the_curve_stand_by_checkpoint_world_and_seed"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "train_seed=seed, checkpoint=",
+   "new": "train_seed=None, checkpoint=",
+   "exit": 1,
+   "failed": [
+    "test_a_run_that_is_timed_plays_the_whole_curve_and_shows_no_score"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "campaign = ev.ledger_record(run_dir.name).get(\"campaign\")",
+   "new": "campaign = None",
+   "exit": 1,
+   "failed": [
+    "test_a_run_that_is_timed_plays_the_whole_curve_and_shows_no_score"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "            if official:\n",
+   "new": "            if False:\n",
+   "exit": 1,
+   "failed": [
+    "test_an_official_run_keeps_the_trajectory_of_every_episode"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "trajectories / f\"{k + 1:02d}__",
+   "new": "trajectories / f\"{k:02d}__",
+   "exit": 1,
+   "failed": [
+    "test_an_official_run_keeps_the_trajectory_of_every_episode"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "            if not timing:\n",
+   "new": "            if True:\n",
+   "exit": 1,
+   "failed": [
+    "test_a_run_that_is_timed_plays_the_whole_curve_and_shows_no_score"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "[name for name in names if after[name] != before[name]]",
+   "new": "[]",
+   "exit": 1,
+   "failed": [
+    "test_a_file_that_changes_while_the_run_goes_on_leaves_it_without_a_result"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/run.py",
+   "old": "before[name]] + ev.stale_files():",
+   "new": "before[name]]:",
+   "exit": 1,
+   "failed": [
+    "test_a_storegym_that_is_installed_anew_while_the_run_goes_on_leaves_it_without_a_result"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "(hours * 3600 - (whole - training))",
+   "new": "(hours * 3600)",
+   "exit": 1,
+   "failed": [
+    "test_e_is_the_largest_multiple_of_10000_whose_whole_run_ends_within_eight_hours[200.0-800.0-5640000]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "store_days / training // STEP * STEP)",
+   "new": "store_days / training)",
+   "exit": 1,
+   "failed": [
+    "test_e_is_the_largest_multiple_of_10000_whose_whole_run_ends_within_eight_hours[200.0-800.1-5630000]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "store_days / training // STEP * STEP)",
+   "new": "store_days / training / STEP + 0.5) * STEP",
+   "exit": 1,
+   "failed": [
+    "test_e_is_the_largest_multiple_of_10000_whose_whole_run_ends_within_eight_hours[200.0-800.1-5630000]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "\"metrics\": {\"E\": min(by_run.values())",
+   "new": "\"metrics\": {\"E\": max(by_run.values())",
+   "exit": 1,
+   "failed": [
+    "test_the_slowest_of_the_timed_runs_gives_e_and_the_time_of_its_curve_counts"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "need(r.result[\"config\"][\"timing\"] and not",
+   "new": "need(not",
+   "exit": 1,
+   "failed": [
+    "test_e_is_refused_from_a_run_that_does_not_measure_it[not_timed]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": " and not (r.folder / \"episodes.jsonl\").exists()",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_e_is_refused_from_a_run_that_does_not_measure_it[with_records]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "need(r.result[\"files\"] == first[\"files\"],",
+   "new": "need(True,",
+   "exit": 1,
+   "failed": [
+    "test_e_is_refused_from_a_run_that_does_not_measure_it[other_code]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "need(min(by_run.values()) >= STEP,",
+   "new": "need(True,",
+   "exit": 1,
+   "failed": [
+    "test_e_is_refused_from_a_run_that_does_not_measure_it[no_time_left]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "need(filed.get(\"exit\") == 0,",
+   "new": "need(True,",
+   "exit": 1,
+   "failed": [
+    "test_e_is_refused_from_a_run_that_does_not_measure_it[failed]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "\"store_days\": result[\"metrics\"][\"E\"], ",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_the_slowest_of_the_timed_runs_gives_e_and_the_time_of_its_curve_counts"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "need(first[\"metrics\"][\"hours\"] == HOURS or families == [\"small\"],",
+   "new": "need(True,",
+   "exit": 1,
+   "failed": [
+    "test_other_hours_than_eight_are_only_to_show_the_whole_chain_on_constructed_stores"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/crosscheck.py",
+   "old": "if abs(d) < DELTA / 2 else",
+   "new": "if abs(d) <= DELTA / 2 else",
+   "exit": 1,
+   "failed": [
+    "test_a_curve_is_flat_below_half_delta_and_rises_or_falls_from_there_on[0.0-0.025-rising]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/crosscheck.py",
+   "old": "if abs(d) < DELTA / 2 else",
+   "new": "if d < DELTA / 2 else",
+   "exit": 1,
+   "failed": [
+    "test_a_curve_is_flat_below_half_delta_and_rises_or_falls_from_there_on[0.025-0.0-falling]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/crosscheck.py",
+   "old": "if abs(d) < DELTA / 2 else",
+   "new": "if abs(d) < DELTA else",
+   "exit": 1,
+   "failed": [
+    "test_a_curve_is_flat_below_half_delta_and_rises_or_falls_from_there_on[0.0-0.025-rising]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "any(s[\"reading\"] == \"rising\"",
+   "new": "all(s[\"reading\"] == \"rising\"",
+   "exit": 1,
+   "failed": [
+    "test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves1-readings1-True]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "any(s[\"reading\"] == \"rising\"",
+   "new": "any(s[\"reading\"] != \"flat\"",
+   "exit": 1,
+   "failed": [
+    "test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves3-readings3-False]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "2 * E if doubled else E",
+   "new": "E",
+   "exit": 1,
+   "failed": [
+    "test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves1-readings1-True]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "\"attempt_0\": None if doubled else {",
+   "new": "\"attempt_0\": {",
+   "exit": 1,
+   "failed": [
+    "test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves1-readings1-True]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "if s[\"reading\"] == \"falling\"]",
+   "new": "if False]",
+   "exit": 1,
+   "failed": [
+    "test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves2-readings2-True]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "ddof=1",
+   "new": "ddof=0",
+   "exit": 1,
+   "failed": [
+    "test_the_noise_term_is_twice_the_sample_variance_of_the_three_dev_scores"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "\"training_noise_term\": 2 * variance",
+   "new": "\"training_noise_term\": variance",
+   "exit": 1,
+   "failed": [
+    "test_the_noise_term_is_twice_the_sample_variance_of_the_three_dev_scores"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "[\"profit\"] - low) / d for",
+   "new": "[\"profit\"]) / d for",
+   "exit": 1,
+   "failed": [
+    "test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves0-readings0-False]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": ") <= 0:\n            without.append([*pair, \"D <= 0\"])",
+   "new": ") < 0:\n            without.append([*pair, \"D <= 0\"])",
+   "exit": 1,
+   "failed": [
+    "test_a_pair_without_a_score_is_left_out_listed_and_counted"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "    need(of, \"NS is defined on no pair\")\n",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_the_pilot_is_read_whole_or_not_at_all[no_pair_with_a_score]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "pooled = shares([e for x in last.values() for e in x])",
+   "new": "pooled = shares(everything)",
+   "exit": 1,
+   "failed": [
+    "test_the_input_shares_pooled_by_training_seed_and_by_field"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "sum(e[\"days_run\"] for e in records), {f:",
+   "new": "len(records), {f:",
+   "exit": 1,
+   "failed": [
+    "test_the_input_shares_pooled_by_training_seed_and_by_field"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "n[\"clipped\"] / n[\"input_days\"]",
+   "new": "n[\"clipped\"] / days",
+   "exit": 1,
+   "failed": [
+    "test_the_input_shares_pooled_by_training_seed_and_by_field"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "sorted(set.union(*never) - set.intersection(*never))",
+   "new": "sorted(set.union(*never))",
+   "exit": 1,
+   "failed": [
+    "test_the_input_shares_pooled_by_training_seed_and_by_field"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "need(run.filed[\"config_sha\"] == given.filed[\"files\"][\"pilot.json\"][\"sha\"],",
+   "new": "need(True,",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[another_configuration_than_e_gave]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "need(run.filed[\"seed\"] == seed and ",
+   "new": "need(",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[other_seed]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": " and files.get(run.filed[\"config\"]) == run.filed[\"config_sha\"],",
+   "new": ",",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[a_configuration_not_on_record]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "need(files[TRAIN] == given.result[\"train_py\"],",
+   "new": "need(True,",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[other_train_py]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": " and len(records) == len(played)\n",
+   "new": "\n",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[an_episode_twice]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "\n         and played.keys() == {(k, *p) for k in CHECKPOINTS for p in pairs}",
+   "new": "",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[an_episode_less]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "[(*k, sha[k[0]]) for k in played]",
+   "new": "[(*k, p[\"files\"][\"checkpoint.pt\"]) for k, p in zip(played, lines(run, \"arm_process.jsonl\"), strict=True)]",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[another_checkpoint]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "need(not any(e[\"held_input_days\"] for e in records),",
+   "new": "need(True,",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[a_held_input_moved]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "e[\"world_sha256\"]) == e[\"world_sha256\"],",
+   "new": "e[\"world_sha256\"]),",
+   "exit": 1,
+   "failed": [
+    "test_runs_that_are_not_4_3s_pilot_are_refused[another_world_file]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "need(all(e[\"world_sha256\"] == version for e in there.values() if e),",
+   "new": "need(True,",
+   "exit": 1,
+   "failed": [
+    "test_the_pilot_is_read_whole_or_not_at_all[an_oracle_of_other_worlds]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "need(r.result[\"files\"] == trained[0].result[\"files\"],",
+   "new": "need(True,",
+   "exit": 1,
+   "failed": [
+    "test_the_pilot_is_read_whole_or_not_at_all[a_seed_of_other_files]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "for r in trained] == SEEDS,",
+   "new": "for r in trained] >= [0],",
+   "exit": 1,
+   "failed": [
+    "test_the_pilot_is_read_whole_or_not_at_all[two_seeds]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": " and len(runs) == 6, \"beside",
+   "new": ", \"beside",
+   "exit": 1,
+   "failed": [
+    "test_the_pilot_is_read_whole_or_not_at_all[two_oracles]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "trained = sorted((r for r in runs if \"train_seed\" in r.result), key=",
+   "new": "trained = (lambda x, key: list(x))((r for r in runs if \"train_seed\" in r.result), key=",
+   "exit": 1,
+   "failed": [
+    "test_the_noise_term_is_twice_the_sample_variance_of_the_three_dev_scores"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "for name in a.keys() | b.keys() if a.get(name)",
+   "new": "for name in a.keys() & b.keys() if a.get(name)",
+   "exit": 1,
+   "failed": [
+    "test_a_training_that_gives_other_files_shows[no_records]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "run.result.items() if k != \"seconds\"}",
+   "new": "run.result.items()}",
+   "exit": 1,
+   "failed": [
+    "test_two_runs_of_one_seed_are_the_same_but_for_times_paths_and_ids[with_records]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "if k not in (\"run_id\", \"campaign\")}",
+   "new": "}",
+   "exit": 1,
+   "failed": [
+    "test_two_runs_of_one_seed_are_the_same_but_for_times_paths_and_ids[with_records]"
+   ],
+   "verdict": "caught"
+  },
+  {
+   "file": "experiments/ppo/pilot.py",
+   "old": "if a.what == \"same\" and result[\"differ\"]:",
+   "new": "if False:",
+   "exit": 1,
+   "failed": [
+    "test_a_training_that_gives_other_files_shows[weights]"
+   ],
+   "verdict": "caught"
+  }
+ ]
+}

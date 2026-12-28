@@ -70,6 +70,8 @@ and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after
 - Nobody works out a world key, a hash or a draw for a real store.
 - If 21 items or fewer are chosen (50 are expected; fewer is a deviation), calibration-analyst looks before the commit whether
   `sources_counted_again` tells what a group of one to four items does (event 3606).
+- If fewer than 33 are chosen, a shelf-life class has fewer than ten items. Then no `episodes.jsonl` of a drawn world goes into git until D-0442,
+  point (4), is met. The lead reads the number in the open record before any arm plays a drawn world.
 
 ## 4. What the report says (`docs/calibration_report.md`, every figure from a run)
 
@@ -83,10 +85,11 @@ and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after
   departments, and the criterion that it fails comes first. Wherever the list of deliberate breaks is cited, the number of tests that were red
   without a break stands beside it. The operating values were written under env_spec 1.3.1 and protocol v1.5.8, and the fit is made under the
   amended texts; no value of the 48 rows changed.
-- If the open record leaves out a number that env_spec asks for, because one to four items stand behind it (the suspect share by class, the
-  lasting share at a level, the corners by source, the distribution of the static gain over list), the report says so and why, and T7.1's deviations
-  table gets a row (D-0409). If the corners of the `data` SKUs are closed, the report still gives the answer of the 10% test and the number of SKUs
-  with a corner (prof-stats, event 4093).
+- If the open record leaves out a number that env_spec asks for, because one to four items stand behind it (the suspect share by class, the lasting share at a level,
+  the corners by source, the distribution of the static gain over list), the report says so and why, and the deviations table (T7.1a) gets a row (D-0409). The days and
+  the expected units of the largest lift at deep discounts (5.3, item 6) are left out in every case, because they are one item's (D-0329), so that row is needed
+  anyway (event 4122). If the corners of the `data` SKUs are closed, the report still gives the answer of the 10% test and the number of SKUs with a corner
+  (prof-stats, event 4093).
 - `price_variation` leaves out the items whose price never moved on a fitted day, so with every such figure stands "of the items whose price moved on a
   fitted day, <n> of <items in the department>"; where <n> is left out for a small department, `items_with_no_own_estimate` over all items stands
   instead. A share printed as 0.0 beside five or more items means less than 0.0005 and not none. In `days` and `share_off_reference` none is `items` 0. In
@@ -100,6 +103,16 @@ and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after
 - The number of drawn SKUs (D-0334), and how large the fitted dispersions, `s_i` and loadings are, because D-0270 and D-0273 rest on assumed ones. No
   open record gives the size of the dispersions, only how many item-stores lie at the floor and at the ceiling: a small script in a registered run
   reads the closed parameter file and prints pooled figures of groups with five items or more (event 4104, D-0329).
+- **Slow sellers (D-0445, its text holds; readings in event 4203).** On simulated sets with known sizes the fit gave slow sellers dispersion sizes that
+  are too large. The report gives the sizes of both fits side by side, the trigger of point 3 with its shares, and the sentence of point 6 beside every
+  use of the sizes. If the trigger fires, calibration-analyst tells the lead at once; it does not say which fit is right. The second count of D-0287's
+  class goes to the lead and prof-or only. **Before the report goes to prof-stats** (point 8): the table of section 5 of T2.4-expected.md with
+  standard errors and stockouts for each set, and a simulated set with sizes of 0.2 to 0.6, both from runs on main.
+- **Two signs that a ruling of D-0304 was wrong; only this fit can show them** (its last section, with event 2849; event 4122). First, a mean pairwise correlation of
+  the level estimates above 0.1 in some store and department (E3; `level_correlation`, `largest`). Second, a largest observed lift near 8 at 0.50 to 0.70 of the
+  reference price (E5; `deep_discounts`, `largest_lift`). The report gives both figures beside their limits, whatever they are. If a sign is there, calibration-analyst
+  tells the lead at once, and prof-stats and prof-or see it before T2.6 writes a world. For a department that the open record closes, calibration-analyst looks in the
+  closed file, and the answer goes to the lead and the integrity-auditor and into no open file. Nothing in the fit changes for this without a decision and a deviation.
 - Suspect departments: if a department is small, whether two open records together tell one item's label (integrity-auditor, second review).
 
 ## 5. What goes to Hari as a question before G2
