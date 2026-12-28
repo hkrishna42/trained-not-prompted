@@ -3,10 +3,11 @@ docs/review_responses/T2.4-expected.md, sections 3 and 5 to 12. The records are 
 frozen code's functions, so that a record hangs together and closes its small groups as a real one does."""
 import copy
 import hashlib
+import itertools
 import json
 import math
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import pytest
@@ -652,7 +653,7 @@ def test_what_is_added_after_the_read(home):
     assert f"Added after the read: these figures are for the {h['days']:,} of the {300 * (dev['last_day'] - dev['first_day'] + 1):,} days of these item-stores that the rules for suspected stockouts and for prices leave in." in four
     assert "Added after the read: this fit flags 21.7% of the listed days as suspected stockouts. The seven simulated sets without many gaps had 1.0% to 13.0%. The errors measured on them may be too small for this fit." in five and PARTS in five
     fixed, after = sources.split("the paper's pricing findings rest on that assumption.")
-    assert "Added after the read: the count depends on how suspected stockout days are treated" in after and "Added" not in fixed
+    assert "Added after the read: the count depends on how suspected stockout days are treated" in after and "Added" not in fixed.split("\n> ")[1] and fixed.count("Added") == fixed.count("Added after the review: protocol 13.1 asks") == 1
     for row in ("| dropped (the fit that counts) | 11 | 0 | 33 | 2 | 4 | -1.50 | -1.50 | -1.50 |", "| kept | 8 | 0 | 19 | 2 | 21 | 0.00 | -0.30 | -0.20 |"):
         assert row in after, row
     for sentence in (MOVES, "We cannot say which treatment is right.", "Most of the 11 `data` SKUs are `data` in both fits.", SPOKE,
@@ -890,9 +891,6 @@ def test_the_caveat_on_the_precise_estimates_can_be_applied(home, counts, says):
             "Of the 11 SKUs that a world draws in this fit 11 rest on their own prices (6.2).") in part(text, "### 6.3", "### 6.4")
 
 
-BY_CLASS = "| Source | What it means | SKUs |"  # its other columns are numbers of SKUs in a shelf-life class of five or more (D-0409)
-
-
 def beside_a_small_group(text):
     """What the page gives beside a number of SKUs or items of one to four, in a sentence or in a row of a table."""
     found, heads = re.findall(r"[^.|]*\b(?:\d+|[Nn]one|[Aa]ll|[Mm]ost|half) of (?:the |these |them |their )?[1-4]\b(?![\d.,%]).*", text), None
@@ -901,16 +899,14 @@ def beside_a_small_group(text):
         if not line.startswith("|"):
             heads = None
         elif heads is None:
-            heads = None if line.startswith(BY_CLASS) else cells
-            sized = [k for k, x in enumerate(cells) if x in ("SKUs", "Items", "Number")] if heads else []
-            heads = heads or []
+            heads, sized = cells, [k for k, x in enumerate(cells) if x in ("SKUs", "Items", "Number")]
         elif any(cells[k] in ("1", "2", "3", "4") for k in sized) and any(re.fullmatch(r"[-+]?\d[\d.,]*%?", x) for k, x in enumerate(cells) if k not in sized):
             found.append(line)
     return found
 
 
-@pytest.mark.parametrize("change", [{}, {"counts": {"on_dept": 5}}, {"counts": {"precise": (3, 1, 3), "on_dept": 1}}, {"sources": (11, 0, 31, 2, 6)}, {"sources": (4, 0, 40, 2, 4)}, {"sources": (30, 13, 3, 2, 2)}, {"sources": (2, 1, 40, 3, 4)}],
-                         ids=["as it is", "some rest on their department", "few precise ones", "one small source", "few data SKUs", "few at the inelastic edge", "few of all but one"])
+@pytest.mark.parametrize("change", [{}, {"counts": {"on_dept": 5}}, {"counts": {"precise": (3, 1, 3), "on_dept": 1}}, {"sources": (11, 0, 31, 2, 6)}, {"sources": (4, 0, 40, 2, 4)}, {"sources": (46, 0, 2, 1, 1)}, {"sources": (30, 13, 3, 2, 2)}, {"sources": (2, 1, 40, 3, 4)}],
+                         ids=["as it is", "some rest on their department", "few precise ones", "one small source", "few data SKUs", "few others", "few at the inelastic edge", "few of all but one"])
 def test_no_group_of_one_to_four_skus_has_a_count_beside_its_size(home, change):
     sources = change.get("sources", (11, 0, 33, 2, 4))
     counts = counted(**({"sizes": sources[2:], "data": sources[0], "precise": tuple(x - x // 2 for x in sources[2:]), "both": sources[0] // 2 + 1} | change.get("counts", {})))
@@ -922,6 +918,48 @@ def test_no_group_of_one_to_four_skus_has_a_count_beside_its_size(home, change):
 @pytest.mark.parametrize("line", ["and 1 of the 2 at the elastic edge.", "None of the 3 rests on it.", "| Source | SKUs | Precise |\n|---|---|---|\n| `edge_elastic` | 2 | 1 |"])
 def test_that_look_finds_what_it_looks_for(line):
     assert beside_a_small_group(line)
+
+
+LEFT_OUT = ("Added after the review: protocol 13.1 asks for the SKUs of every source by shelf-life class. That split is left out, because a source of one to four SKUs may give its number of SKUs only and the other rows would tell the rest (D-0500). "
+            "It gets a row in the deviations table (T7.1a). The two rows that env_spec 5.2 asks for")
+
+
+def test_the_sources_are_not_split_by_class(home):
+    six = part(home.write(fit=reviewed())[0], "### 6.1", "### 6.2")
+    assert "| Source | What it means | SKUs |\n" in six and "the same in every world | 33 |\n" in six and LEFT_OUT + " stand by class, `data` (P11) and all other SKUs together (P27):\n" in six
+    assert "| SKUs | Number | Short life | Medium life | Not perishable |\n|---|---|---|---|---|\n| `data` | 11 | 5 | 2 | 4 |\n| all others | 39 | 10 | 13 | 16 |\n" in six
+    assert "| perishable | 30 | 76.7% |" in six and "| not perishable | 20 | 80.0% |" in six
+
+
+@pytest.mark.parametrize("sources,given", [(of(4, 0, 40, 2, 4), False), (of(46, 0, 0, 0, 4), False), (["data"] * 13 + ["edge_elastic"] * 2 + ["edge_inelastic"] * 35, True), (["data"] * 14 + ["edge_elastic"] * 2 + ["edge_inelastic"] * 34, False)],
+                         ids=["few data SKUs", "few others", "as many others as the small source has", "fewer"])
+def test_when_the_two_rows_by_class_stand(home, sources, given):
+    six = part(home.write(fit=fitted(sources))[0], "### 6.1", "### 6.2")
+    assert ("| all others |" in six) == ("| perishable | 30 |" in six) == (LEFT_OUT + " stand by class" in six) == given and "| all | 50 |" in six
+    assert (LEFT_OUT + ", `data` (P11) and all other SKUs together (P27), are not given by class either, and nor are the rows by class of the test below. One of the two has fewer than five SKUs, or they would tell something of the classes of a source of one to four." in six) != given
+
+
+def test_no_class_of_a_small_source_can_be_worked_out():
+    """Three classes of five SKUs and four sources, in every way. Whoever reads the sizes of the sources and the two rows by class, or that these
+    are not given, can rule out no number of SKUs of a source of one to four in any class."""
+    names = ("data", "edge_inelastic", "edge_elastic", "wrong_sign")
+    one_class = [{**dict(zip(names, x, strict=True)), "weak": 0, "items": 5} for x in itertools.product(range(6), repeat=4) if sum(x) == 5]
+    left, given = defaultdict(set), 0
+    for classes in itertools.product(one_class, repeat=3):
+        sizes = {s: sum(x[s] for x in classes) for s in names}
+        rows = program.split_by_class({**sizes, "weak": 0, "by_class": dict(zip(program.CLASSES, classes, strict=True))})
+        given += rows is not None
+        for s in names:
+            if sizes[s] in range(1, 5):
+                for k, x in enumerate(classes):
+                    left[sizes[s], s, k, *sizes.values(), rows and tuple(rows)].add(x[s])
+    assert given and all(found == set(range(key[0] + 1)) for key, found in left.items())
+
+
+def test_the_number_above_zero_is_given_over_all_classes(home):
+    f = fitted(of(30, 4, 9, 5, 2))
+    nine = part(home.write(fit=f, **checked(f))[0], "## 9.", "## 10.")
+    assert "| Shelf life | SKUs | p10 | p25 | median | p75 | p90 |\n" in nine and "Over all classes 2 of the 50 lie above zero (6.1)." in nine and "Above zero" not in nine
 
 
 DEPENDENT = ("In this fit they are not. The residuals of held-out days have correlations of +0.120, +0.070 and +0.040 at 1, 7 and 28 days (section 4). So `s_i` is probably too small for this reason too, by how much was not measured. "

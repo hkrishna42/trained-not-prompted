@@ -484,16 +484,31 @@ def beside_the_count(r: dict) -> list[str]:
                + (", but with the days kept the departments in the table lie beyond its outermost level, a third of the edge value" if b.beta and all(x[1] > outermost for x in b.beta.values()) else "") + "."] if b.inelastic else [])]
 
 
+def split_by_class(counts: dict) -> list[tuple] | None:
+    """env_spec 5.2's rows for P11 and P27: the `data` SKUs and all others, by shelf-life class. None if one of the two has fewer than five SKUs,
+    or if a class has fewer others than a source of one to four has SKUs, since that would tell where these are not (D-0500, D-0502)."""
+    classes, small = [counts["by_class"][c] for c in CLASSES], [counts[s] for s in SOURCES if s != "data" and counts[s] in range(1, fit.FEW)]
+    if any(map(closed, classes)):
+        return None
+    data, others = [x["data"] for x in classes], [x["items"] - x["data"] for x in classes]
+    return [("`data`", sum(data), *data), ("all others", sum(others), *others)] if min(sum(data), sum(others)) >= fit.FEW and min(others) >= max(small, default=0) else None
+
+
 def sources(r: dict) -> list[str]:
     f = r["fit"]
     counts, test = f["source_counts"], f["not_data_share"]
+    split = split_by_class(counts["primary"])
     row = lambda name, t: (name, cell(t, "items"), cell(t, "share", pct), "not shown" if closed(t) else "**yes**" if t["share"] > 0.5 else "no", cell(inside(t, "data_skus"), "share_if_these_count_too", pct))
     others = (("the fit that counts", "primary"), ("with suspect days kept", "keeps_suspect_days"), ("each item on its own", "unpooled"), ("standard errors clustered by item and price week", "primary_clustered"))
     return ["### 6.1 Where each elasticity comes from",
             "A margin at the static best price implies an elasticity, so the assumed margin band allows a band of elasticities. An estimate counts as `data` only inside it.",
-            table(("Source", "What it means", "SKUs", *CLASS.values()), [(f"`{s}`", SOURCE[s], counts["primary"][s], *(cell(counts["primary"]["by_class"][c], s) for c in CLASSES)) for s in SOURCES]),
+            table(("Source", "What it means", "SKUs"), [(f"`{s}`", SOURCE[s], counts["primary"][s]) for s in SOURCES]),
+            f"{REVIEWED}protocol 13.1 asks for the SKUs of every source by shelf-life class. That split is left out, because a source of one to four SKUs may give its number of SKUs only and the other rows would tell the rest (D-0500). It gets a row in the deviations table (T7.1a). "
+            + ("The two rows that env_spec 5.2 asks for stand by class, `data` (P11) and all other SKUs together (P27):" if split else
+               "The two rows that env_spec 5.2 asks for, `data` (P11) and all other SKUs together (P27), are not given by class either, and nor are the rows by class of the test below. One of the two has fewer than five SKUs, or they would tell something of the classes of a source of one to four."),
+            *([table(("SKUs", "Number", *CLASS.values()), split)] if split else []),
             "Hari is asked if more than half are not `data`. The last column counts the `data` SKUs that rest on their department (6.2) as not `data` too. It sets nothing.",
-            table(("SKUs", "Number", "Not `data`", "More than half", "Not `data`, counted again"), [row("all", test), row("perishable", test["by_class"]["perishable"]), row("not perishable", test["by_class"]["non_perishable"])]),
+            table(("SKUs", "Number", "Not `data`", "More than half", "Not `data`, counted again"), [row("all", test), *([row("perishable", test["by_class"]["perishable"]), row("not perishable", test["by_class"]["non_perishable"])] if split else [])]),
             "The paper says, in the words that env_spec 5.2 fixed:", f"> {paper_says(f)}", *beside_the_count(r),
             f"The third fixed sentence, on what the worlds leave out, {'stands in section 9 beside its figures' if 'check' in r else 'needs the worlds (section 9)'}.",
             "The sources that other fits of the same specification would have given:",
@@ -733,7 +748,8 @@ def on_the_worlds(r: dict) -> list[str]:
             "**Static gain over list** of the best allowed price, with stock not limiting:",
             table(("Source", "SKUs", "With a gain in some world", *QUANTILES), [(f"`{s}`", t["items"], having(t, "gain"), *(quantiles(t if "median" in t else {"says": fit.TOO_FEW}, lambda x: pct(x, 2)))) for s, t in gains.items()]),
             "**The estimates before they were sorted,** with their sign:",
-            table(("Shelf life", "SKUs", *QUANTILES, "Above zero"), [(CLASS[k], t["items"], *quantiles(t, dec(2)), cell(t, "wrong_sign")) for k, t in c["beta_tilde"]["by_class"].items()]),
+            table(("Shelf life", "SKUs", *QUANTILES), [(CLASS[k], t["items"], *quantiles(t, dec(2))) for k, t in c["beta_tilde"]["by_class"].items()]),
+            f"Over all classes {r['fit']['source_counts']['primary']['wrong_sign']} of the {r['fit']['source_counts']['primary']['items']} lie above zero (6.1).",
             f"**Beside what D-0270 assumed,** `s_i` = 0.5 and loadings of 0. A loading is what an item's draw shares with its department. One that comes out below 0 is set to 0, as {c['loadings_floored_at_0']} were:",
             table(("Of the SKUs", "SKUs", *QUANTILES), [("`s_i`", c["s"]["items"], *quantiles(c["s"], dec(3))), ("loadings above 0", c["loading"]["items"], *quantiles(c["loading"], dec(3)))]),
             f"**The draws themselves.** The standard deviation, over the {w['train']} train worlds, of the mean log ratio of a department's drawn SKUs:",
