@@ -1,0 +1,8 @@
+commit 9b570d1c6332c353e5140454d5daf58f27b55d0d, branch t31-item-stores
+c7cc6ff665b1a31ee24e8e64d3a997d2f0801083d7784b12ea0039d4cb9eee06  experiments/tests/dispersion_t31.py
+997661c05b98d3c8e5c2722aedef5820bb26de890ed7d514b51c980a6b4250ab  experiments/tests/test_dispersion_t31.py
+53b56218697719ce9df558a08c36fa0360813f714c4114558c60a3719482fb12  experiments/arms/heuristic.py
+2e6a908102b033418a8099ae776e9dbf86cf02a797858ec774f1fc003db49b1c  experiments/arms/basestock.py
+5976a88038b966b6c53c36c70feca9732e583fe8af905b95421993965f064036  experiments/tests/plain_hstar.py
+..........                                                               [100%]
+10 passed in 5.63s
