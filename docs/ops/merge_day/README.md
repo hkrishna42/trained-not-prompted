@@ -1,8 +1,8 @@
 # The day Hari signs the changes to the plan: what the lead does, in order
 
 Written by the lead on 28 December 2026 (UTC). **Nothing below is done before Hari's signed notes stand in the ledger.** The scripts in this
-folder only read and write files that they are given, but for `filedec.sh`, which files decisions. They were in the lead's temporary folder before,
-which a restart can empty.
+folder only read and write files that they are given, but for `filedec.sh`, which files decisions, and `addtasks.sh`, which adds tasks. They were in the lead's
+temporary folder before, which a restart can empty.
 
 `OUT` is an empty folder outside the repository. `V` and `W` are the event numbers of Hari's two notes.
 
@@ -89,5 +89,6 @@ seven `llm_calls.jsonl` files of 25 December: look at them, then add their run I
 
 - run-operator draws the secret part of the world key once `scripts/draw_secret.py` is on main and reviewed (V18, D-0309), and its hash is pushed. Nobody opens the file.
 - T2.3e and T2.6b, with D3's texts (D-0291). T2.3e lands before the generator is frozen.
-- New tasks: T4.7a and T6.1a (C5, D-0293); one for env_spec 5.2's check before G2 (E10); one for each of X8's four campaigns.
+- New tasks: `bash docs/ops/merge_day/addtasks.sh V W` adds T4.7a and T6.1a (C5, D-0293), T2.6e, env_spec 5.2's check before G2 (E10), and T3.12 to T3.15, one for
+  each of X8's four campaigns. It stops unless both notes are Hari's and name the approved commits. Tried in a throwaway clone.
 - The freeze of the fitting code and the generator before T2.4 (event 2888, point 7), after their runs are made once more at the frozen hashes. Then T2.4.
