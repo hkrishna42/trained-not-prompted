@@ -1,0 +1,23 @@
+   Building trained-not-prompted @ file:///Users/hari/code/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/code/retail-sim
+Uninstalled 1 package in 1ms
+Installed 1 package in 2ms
+{
+ "metrics": {
+  "breaks": 214,
+  "caught": 214,
+  "red_without_a_break": 9
+ },
+ "not_caught": [],
+ "red_without_a_break": [
+  "test_a_world_given_twice_is_refused",
+  "test_corners_and_gains_are_counted_by_source",
+  "test_groups_of_fewer_than_five_skus_give_their_count_only",
+  "test_only_more_than_a_tenth_of_corners_is_too_many",
+  "test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read",
+  "test_the_code_is_hashed_before_the_worlds_are_checked",
+  "test_the_draws_spread_is_set_beside_the_departments_standard_error",
+  "test_the_fits_side_of_the_report",
+  "test_wrong_signs_and_worlds_are_counted"
+ ]
+}

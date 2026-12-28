@@ -36,14 +36,13 @@ which D-0148 (2) records that storegym draws its shocks; each of its tests check
 Their readings are D-0169. env_spec 1.3.5 (commit 7d5ac99, sha256 7293afbc) changes none of the rules they
 test: its 5.1 addition says which k each report uses (D-0163).
 
-T2.3a (env_spec 1.3.6) adds test_qmax.py: no episode starts where ceil(cap_i / pack_i) exceeds Q_max
-(P07). The kit's worlds had Q_max = 64 with packs of 1 for SKUs selling 8 a day, so their day-0 capacity
-was up to 168 cases, which P07 forbids. make_world's default Q_max is now Q_KIT, far above any kit
-world's capacity in cases, so the existing tests keep their worlds and pass once storegym refuses
-P07's violations. Q_max does not enter the dynamics: it sizes the action space only (section 6), and the
-kit's policies keep their own order sizes. So no kit world makes Q_max bind: test_bounds.py's "at most Q_max"
-now holds by the space alone, and only test_qmax.py and test_text_reply.py's Q_max = 12 world exercise a
-binding Q_max (prof-or T2.3a r1 minor).
+T2.3e (env_spec 1.4.0, D-0361): Q_max also bounds the opening position and the capacity (section 8, steps
+5 and 6), and opening() and expected_capacity() below follow it. make_world's default Q_max has been Q_KIT
+since T2.3a, out of the kit's worlds' reach (at Q_max = 64 some had 168 cases of capacity), so the tests keep
+their worlds. The kit's policies keep their own order sizes. So no kit world makes Q_max bind:
+test_bounds.py's "at most Q_max" holds by the space alone, and only test_qmax.py, test_stock.py's
+test_initial_state and test_text_reply.py's Q_max = 12 world exercise a binding Q_max (prof-or T2.3a r1
+minor).
 
 THE WORLD DICT (a resolved world; small configurations of 14.6 use it with family "small")
 -------------------------------------------------------------------------------------------
@@ -83,8 +82,8 @@ import numpy as np
 
 GRID = [0.50, 0.60, 0.70, 0.80, 0.90, 1.00, 1.10, 1.20]  # P06
 LIST = 5  # grid index of list price (section 6)
-# Q_max of the kit's worlds (T2.3a): above ceil(cap_i / pack_i) for every kit world and seed, the top shock
-# cell's prehistory in test_shock_tail.py included (about 1.5e8 cases at k_min and lambda 1e4)
+# Q_max of the kit's worlds (T2.3a): above the capacity in cases that section 8's other terms give any kit world and seed,
+# the top shock cell's prehistory in test_shock_tail.py included (about 1.5e8 cases at k_min and lambda 1e4)
 Q_KIT = 10**9
 # The label of a world whose parameters were fitted on M5's public data (V16, D-0308; env_spec 14.7). Without it the loader
 # takes a train, dev, test, shift or variant world only outside a registered run and in a smoke run. The tests of the seal,
@@ -309,13 +308,13 @@ def ceil_cases(units, pack):
 
 # ----------------------------------------------------------------------------------- policies
 def random_policy(seed, q_max=64):
-    """Uniform price index over the whole space (so clipping is exercised); orders mostly small."""
+    """Uniform price index over the whole space (so clipping is exercised); orders mostly small, never above q_max."""
     rng = np.random.default_rng(seed)
 
     def act(obs, t):
         n = obs["list_price"].shape[0]
         u = rng.random(n)
-        order = np.where(u < 0.4, 0, np.where(u < 0.8, rng.integers(1, 4, n), rng.integers(0, q_max + 1, n)))
+        order = np.where(u < 0.4, 0, np.where(u < 0.8, rng.integers(1, min(q_max, 3) + 1, n), rng.integers(0, q_max + 1, n)))
         return {"price": rng.integers(0, 8, n).astype(np.int64), "order": order.astype(np.int64)}
     return act
 
@@ -406,24 +405,35 @@ def prehistory_demand(obs0, tr: Truth, day: int) -> np.ndarray:
     return np.asarray(obs0["sales_hist"], dtype=float)[:, tr.H + day]
 
 
+def opening(obs0, tr: Truth, i: int) -> tuple[dict, dict]:
+    """SKU i's opening position, section 8 steps 4-5: ({age: units received}, {day: units ordered}). Each holds the
+    whole cases of its prehistory day's demand, as far as Q_max cases in all still leave room in the order in which
+    they reach the shelf: from age J down to 1, then from day -L_i to -1 (D-0361)."""
+    j_init, left = tr.extra["j_init"], float(tr.q_max * tr.pack[i])
+    J = min(j_init, tr.S[i] - 1) if tr.perishable[i] else j_init
+    received, ordered = {}, {}
+    for into, key, day in [(received, j, -j) for j in range(J, 0, -1)] + [(ordered, d, d) for d in range(-tr.L[i], 0)]:
+        into[key] = min(float(ceil_cases(prehistory_demand(obs0, tr, day)[i], tr.pack[i])), left)
+        left -= into[key]
+    return received, ordered
+
+
 def expected_initial_on_hand(obs0, tr: Truth) -> tuple[np.ndarray, np.ndarray]:
     """(on_hand after day-0 arrivals, I_0 before them), section 8 steps 4-5."""
     oh = np.zeros((tr.N, tr.A))
     i0 = np.zeros(tr.N)
-    j_init = tr.extra["j_init"]
     for i in range(tr.N):
-        J = min(j_init, tr.S[i] - 1) if tr.perishable[i] else j_init
-        for j in range(1, J + 1):
-            u = ceil_cases(prehistory_demand(obs0, tr, -j)[i], tr.pack[i])
+        received, ordered = opening(obs0, tr, i)
+        for j, u in received.items():
             oh[i, min(j, tr.A - 1)] += u
             i0[i] += u
-        oh[i, 0] += ceil_cases(prehistory_demand(obs0, tr, -tr.L[i])[i], tr.pack[i])
+        oh[i, 0] += ordered[-tr.L[i]]
     return oh, i0
 
 
 def initial_order_units(obs0, tr: Truth, i: int, day: int) -> float:
     """Units of the prehistory order placed on `day` (one of -1..-L_i), section 8 step 5."""
-    return float(ceil_cases(prehistory_demand(obs0, tr, day)[i], tr.pack[i]))
+    return opening(obs0, tr, i)[1][day]
 
 
 def expected_pipeline(ep: Episode, tr: Truth, t: int) -> np.ndarray:
@@ -500,11 +510,11 @@ def ceil_close(x: Fraction) -> set[int]:
 
 
 def expected_capacity(obs0, tr: Truth, ip0: np.ndarray) -> list[set[int]]:
-    """Section 8 step 6: max(n_min * pack, ceil(D_cap * mean prehistory demand), initial IP)."""
+    """Section 8 step 6: max(n_min * pack, ceil(D_cap * mean prehistory demand), initial IP), and at most Q_max * pack."""
     out = []
     for i in range(tr.N):
         mean = Fraction(int(sum(prehistory_demand(obs0, tr, d)[i] for d in range(-tr.W, 0))), tr.W)
-        out.append({max(tr.extra["n_min"] * int(tr.pack[i]), c, int(ip0[i]))
+        out.append({min(tr.q_max * int(tr.pack[i]), max(tr.extra["n_min"] * int(tr.pack[i]), c, int(ip0[i])))
                     for c in ceil_close(Fraction(tr.extra["d_cap"]).limit_denominator() * mean)})
     return out
 

@@ -171,7 +171,7 @@ def test_the_study_measures_what_a_recovery_run_does(done, measured):
     """The same errors of ln|beta| in s, by the weight of the item's own prices; and once more with omega held."""
     rows = seldom_t24a.fitted(done.folder, model.Spec(**done.result["selected"]["spec"]))
     got = seldom_t24a.table([r["estimated"] for r in rows])
-    assert got["departments"] == len(done.estimates["primary"]) and {g: got[g]["log"] for g in seldom_t24a.GROUPS} == measured["log_elasticity"]["primary"]
+    assert got["departments"] == len(done.estimates["primary"]) and all(got[g]["log"].items() > measured["log_elasticity"]["primary"][g].items() for g in seldom_t24a.GROUPS)
     truth = json.loads((done.folder / "SIMULATED.json").read_text())["truth"]
     assert [r["estimated"]["omega"] for r in rows] == [e["omega"] for e in done.estimates["primary"].values()] and {r["held"]["omega"] for r in rows} == {truth["elasticity_sd"]}
     assert sum(sum(c.values()) for r in rows for c in r["labels"].values()) == len(done.skus)
@@ -180,17 +180,35 @@ def test_the_study_measures_what_a_recovery_run_does(done, measured):
     assert 0 < len(z) == drawn["data"]["any omega"]["n"] < len(done.skus) and drawn["data"]["any omega"]["rms_z"] == pytest.approx(math.sqrt((z**2).mean()))
     assert drawn["data and weak"] == drawn["data"] and drawn["weak"]["any omega"] == {"n": 0}  # this run has no `weak` SKU, and no department with omega at its floor
     assert drawn["data"]["omega at its floor"] == {"n": 0} and drawn["data"]["omega above its floor"] == drawn["data"]["any omega"]
+    # with omega held it is the same SKUs, found here by their true elasticity, though one more of this set would be `data` then
+    again = {of: (value - of) / s for r in rows for g in seldom_t24a.GROUPS for (value, s), of in r["held"][g]}
+    z = np.array([again[math.log(-true[x["item"]])] for x in done.sku_report if x["source"] == "data"])
+    held = seldom_t24a.of_drawn_skus(rows, "held")["data"]["any omega"]
+    assert held["n"] == len(z) and held["rms_z"] == pytest.approx(math.sqrt((z**2).mean())) != pytest.approx(drawn["data"]["any omega"]["rms_z"])
 
 
 def test_the_study_tells_the_drawn_skus_apart_by_source_and_by_omega_at_its_floor():
     """Event 3349: the SKUs at an edge of the band, whose s reaches no world, are in the study's groups and not here."""
     pair = lambda z: ((z, 1.0), 0.0)
-    rows = [{"estimated": {"omega": omega}, "drawn": {"data": [pair(z) for z in data], "weak": [pair(z) for z in weak]}}
+    rows = [{"estimated": {"omega": omega}, "drawn": {"estimated": {"data": [pair(z) for z in data], "weak": [pair(z) for z in weak]}, "held": {"data": [pair(0.0) for _ in data], "weak": [pair(9.0) for _ in weak]}}}
             for omega, data, weak in ((model.OMEGA_MIN, [3.0, 1.0], []), (0.5, [1.0, 1.5], [2.5]), (0.02, [], [0.0]))]
-    got = {source: {where: (x["n"], x.get("coverage95")) for where, x in by.items()} for source, by in seldom_t24a.of_drawn_skus(rows).items()}
+    got, held = ({source: {where: (x["n"], x.get("coverage95")) for where, x in by.items()} for source, by in seldom_t24a.of_drawn_skus(rows, kind).items()} for kind in seldom_t24a.KINDS)
+    assert held["data"] == {"any omega": (4, 1.0), "omega at its floor": (2, 1.0), "omega above its floor": (2, 1.0)} and held["weak"]["any omega"] == (2, 0.0)  # the floor is still that of the fit
     assert got == {"data": {"any omega": (4, 0.75), "omega at its floor": (2, 0.5), "omega above its floor": (2, 1.0)},
                    "weak": {"any omega": (2, 0.5), "omega at its floor": (0, None), "omega above its floor": (2, 0.5)},
                    "data and weak": {"any omega": (6, pytest.approx(4 / 6)), "omega at its floor": (2, 0.5), "omega above its floor": (4, 0.75)}}
+
+
+def test_a_coverage_has_a_standard_error_with_the_department_as_the_unit():
+    """Event 3587, by hand. One department has three SKUs and holds all three, one has a single SKU and misses it, and one has
+    none: p = 3/4 over R = 2, h - p n is 3/4 and -3/4, and the error is sqrt(2/1 (9/16 + 9/16)) / 4 = 3/8."""
+    pair = lambda z: ((z, 1.0), 0.0)
+    of = [[pair(0.0), pair(1.0), pair(-1.0)], [pair(3.0)], []]
+    table = lambda of: seldom_t24a.table([{"omega": 1.0, "own": [], "department": x} for x in of])["department"]["log"]
+    drawn = lambda of: seldom_t24a.of_drawn_skus([{"estimated": {"omega": 1.0}, "drawn": {"estimated": {"data": x, "weak": []}}} for x in of])["data"]["any omega"]
+    for cell in (table, drawn):
+        assert [cell(of)[k] for k in ("n", "coverage95", "in_departments", "coverage95_se")] == [4, 0.75, 2, pytest.approx(3 / 8)]
+        assert [cell(of[:1])[k] for k in ("n", "coverage95", "in_departments", "coverage95_se")] == [3, 1.0, 1, None]  # one department has no spread between departments
 
 
 @pytest.mark.parametrize("what", ["expected", "repeated"])

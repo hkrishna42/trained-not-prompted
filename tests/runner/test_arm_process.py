@@ -178,8 +178,9 @@ NEEDLES = (rf"world-heron0|{sha(json.dumps(SECRET))}|kestrel|R-heron|run-heron|n
            rf"(?<!\d)(?<!\d\.)(?:{KEY}|{SEED}|{DAYS})(?!\d|\.\d)")  # a number, also in a file's name, but no part of a longer one
 NOT_NAMED = r"HARNESS_|(?<![\w/.-])(?:dev|official)(?![\w/.-])"  # the family and the kind, which HARNESS_ variables give
 # What else the shell of the run says: a key that the arm is not to have, and other values than the runner's for what it sets itself.
+THREADS = ("OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")
 SHELL = {"OPENROUTER_API_KEY": "nobodys-key", "PYTHONHASHSEED": "7", "PYTHONDONTWRITEBYTECODE": "yes",
-         **dict.fromkeys(["OMP_NUM_THREADS", *(k for k in ENV if k.endswith("_THREADS"))], "3")}
+         **dict.fromkeys([*THREADS, *(k for k in ENV if k.endswith("_THREADS"))], "3")}
 
 
 @pytest.fixture(scope="module")
@@ -1014,8 +1015,9 @@ def test_the_arms_process_starts_with_the_arguments_and_variables_written_here_a
     """14.5: "The process gets only the arguments and environment variables of a fixed list in the runner's code." This is that list
     once more, so that a change of the runner's shows. With -P nothing is imported from the arm's own folder. PYTHONPATH leads to
     the lab's code, and to storegym in src, which the harness checks, before an installed one. No bytecode is left beside the lab's
-    code. What else is in the environment, a process that was given none has too. Only its input, its output and its log are
-    open: another way in is one that the tap does not hear."""
+    code. The arm computes with one thread: T3.5a gave the list its sixth name for that (see the next test). What else is in the
+    environment, a process that was given none has too. Only its input, its output and its log are open: another way in is one
+    that the tap does not hear."""
     tree, arm, episodes = reached
     system = subprocess.run([sys.executable, "-c", "import json, os; print(json.dumps(dict(os.environ)))"], env={}, capture_output=True,
                             text=True, check=True).stdout
@@ -1024,8 +1026,35 @@ def test_the_arms_process_starts_with_the_arguments_and_variables_written_here_a
         folder = process["environment"].get("TMPDIR", "none")
         assert process["environment"] == json.loads(system) | {
             "PYTHONPATH": f"{tree}{os.pathsep}{tree / 'src'}", "PYTHONHASHSEED": "0", "PYTHONDONTWRITEBYTECODE": "1", "OMP_NUM_THREADS": "1",
-            "TMPDIR": folder}
+            "VECLIB_MAXIMUM_THREADS": "1", "TMPDIR": folder}
         assert os.path.realpath(folder) == os.path.realpath(process["folder"]) and process["open"] == [0, 1, 2]
+
+
+@pytest.mark.parametrize("says", [{}, dict.fromkeys(THREADS, "3")], ids=["nothing", "three"])
+def test_an_episode_computes_with_one_thread_whatever_its_shell_says(tree, monkeypatch, says):
+    """T3.5a. The simulator and the three reference arms compute in the episode's process, and once more in the one that plays their
+    actions again. On the lab's Mac numpy takes its matrix routines from Apple's Accelerate, which heeds VECLIB_MAXIMUM_THREADS and
+    not OMP_NUM_THREADS. A tap in both processes notes what the two say when numpy is loaded."""
+    note = tree.parent / "notes/threads"
+    (tree / "sitecustomize.py").write_text(f"""
+import os
+import sys
+
+
+class Tap:
+    def find_spec(name, *_):
+        if name == "numpy" and "--episode" in sys.orig_argv:
+            with open({str(note)!r}, "a") as f:
+                print(*map(os.environ.get, {THREADS}), file=f)
+
+
+sys.meta_path.insert(0, Tap)
+""")
+    for k in THREADS:
+        monkeypatch.delitem(ENV, k, raising=False)
+    reference(tree, "oracle")
+    played(tree, "oracle", SHORT, **says)
+    assert note.read_text().splitlines() == ["1 1", "1 1"]
 
 
 def test_the_arms_folder_holds_its_own_files_and_nothing_else(reached):

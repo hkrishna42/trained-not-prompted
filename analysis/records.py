@@ -923,7 +923,6 @@ def second_looks(log, runs=None):
     return again
 
 
-
 def on_record(log, name, digest, run):
     """4.2 and 7.1: a run's file has the hash that a decision held, in its title or its choice, before the run started. Refused if that is not so."""
     d = log.decision(name)

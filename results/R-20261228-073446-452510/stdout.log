@@ -1,0 +1,132 @@
+........................................................................ [ 10%]
+........................................................................ [ 21%]
+........................................................................ [ 32%]
+.....................................................F...F.............. [ 43%]
+........................................................................ [ 54%]
+........................................................................ [ 64%]
+........................................................................ [ 75%]
+........................................................................ [ 86%]
+........................................................................ [ 97%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+__ test_a_sealed_world_is_played_only_in_a_live_official_run_that_declares_it __
+
+lab = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-11156/test_a_sealed_world_is_played_0/lab')
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-11156/test_a_sealed_world_is_played_0')
+
+    def test_a_sealed_world_is_played_only_in_a_live_official_run_that_declares_it(lab, tmp_path):
+        """test-engineer's probes 5, 6 and 8 on T4.2b r1, with the real ./h: the episode's process started by hand, inside a
+        tuning run or from a plain shell, and the runner in the folder of an official run that has ended. A live run's ID opens
+        nothing for another arm or campaign than its own (T4.2b r2)."""
+        (lab / "docs/protocol.md").write_text("protocol")
+        for args in (["init"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-m", "lab"]):
+            subprocess.run(["git", *args], cwd=lab, capture_output=True, check=True)
+        for name, path in (("protocol", "docs/protocol.md"), ("sim", "src"), ("test-worlds", "docs/protocol.md"), ("arm:naive", "experiments/arms/naive.py")):
+            h(lab, "freeze", "add", name, "--actor", "lead", "--paths", path)
+        append(lab, "gate_pass", id="G2")
+        play = ["--arm", "naive", "--world", str(tmp_path / "w.json"), "--seeds", "0", "--campaign", "c"]
+        runner, by_hand = [sys.executable, "-m", "experiments.evaluate"], ["sh", "-c", 'echo "$1" | "$2" -m experiments.evaluate --episode', "sh"]
+        sealed = {"HARNESS_RUN_KIND": "official", "HARNESS_WORLDS": "test"}
+    
+        def episode(*args):
+            """The episode's process started without the runner: it reads what it plays (T4.2d)."""
+            return [*by_hand, json.dumps({"argv": [*play, *args]}), sys.executable]
+    
+        def run(kind, worlds, *cmd, ok):
+            rid = h(lab, "run", "exec", "--actor", "run-operator", "--arm", "naive", "--kind", kind, "--worlds", worlds, "--config", OWN,
+                    "--campaign", "c", "--", *cmd, ok=ok).split()[0]
+            return lab / "results" / rid
+    
+        for family, shift in (("shift", {"factor": "s_c", "value": 3 / 7}), ("test", None)):
+            (tmp_path / "w.json").write_text(json.dumps(K.make_world(n=3, t=21, family=family, world_id=f"{family}-kit", shift=shift)))
+>           [e] = jsonl(run("official", family, *runner, *play, ok=True) / "episodes.jsonl")
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_llm_arm.py:632: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/tests/test_llm_arm.py:626: in run
+    rid = h(lab, "run", "exec", "--actor", "run-operator", "--arm", "naive", "--kind", kind, "--worlds", worlds, "--config", OWN,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lab = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-11156/test_a_sealed_world_is_played_0/lab')
+ok = True
+args = ('run', 'exec', '--actor', 'run-operator', '--arm', 'naive', ...)
+
+    def h(lab, *args, ok=True):
+        out = subprocess.run([lab / "h", *map(str, args)], cwd=lab, capture_output=True, text=True, check=False)
+>       assert (out.returncode == 0) is ok, out.stdout + out.stderr
+E       AssertionError: REFUSED: official run refused:
+E           - uncommitted code changes: ?? experiments/__pycache__/
+E         
+E       assert (1 == 0) is True
+E        +  where 1 = CompletedProcess(args=[PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-11156...ode=1, stdout='', stderr='REFUSED: official run refused:\n  - uncommitted code changes: ?? experiments/__pycache__/\n').returncode
+
+experiments/tests/test_llm_arm.py:407: AssertionError
+_ test_under_the_real_harness_a_finished_official_episode_backs_a_claim_and_a_swap_is_refused _
+
+lab = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-11156/test_under_the_real_harness_a_0/lab')
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-11156/test_under_the_real_harness_a_0')
+
+    def test_under_the_real_harness_a_finished_official_episode_backs_a_claim_and_a_swap_is_refused(lab, tmp_path):
+        """integrity-auditor's questions 1 and 2, with ./h itself: the episode's run and an analysis of it carry a claim. These
+        end before any call: a committed configuration naming another model; two episodes; llm-B played in a run filed as
+        llm-A; HARNESS_ variables set inside the command, with the double, or with a test world (T4.2a r3); an older
+        storegym on the path, first for both processes, then only for the episode's, which runs in a folder of its own."""
+        world, sealed = tmp_path / "w.json", tmp_path / "sealed.json"
+        world.write_text(json.dumps(K.make_world(n=3, t=21)))
+        sealed.write_text(json.dumps(K.make_world(n=3, t=21, family="test", world_id="test-kit")))
+        (lab / "docs/protocol.md").write_text("protocol")
+        for args in (["init"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-m", "lab"]):
+            subprocess.run(["git", *args], cwd=lab, capture_output=True, check=True)
+        for name, *paths in (("protocol", "docs/protocol.md"), ("sim", "src"), ("test-worlds", "docs/protocol.md"), ("arm:llm-A", OWN, "prompts/llm.md", *CODE),
+                             ("arm:llm-B", "configs/llm/llm-B.json", "prompts/llm.md", *CODE)):
+            h(lab, "freeze", "add", name, "--actor", "lead", "--paths", *paths)
+        play = """if True:
+            import os, sys
+            from experiments import evaluate, llm_client
+            from experiments.llm_smoke import Double
+            if os.environ["HARNESS_MOCK"] == "1":
+                evaluate.main(sys.argv[1:], send=Double([]))
+            else:
+                llm_client.openrouter = Double([])
+                evaluate.main(sys.argv[1:])"""
+    
+        def run(config, *seeds, ok, arm="llm-A", env=(), world=world):
+            rid = h(lab, "run", "exec", "--actor", "run-operator", "--arm", "llm-A", "--kind", "official", "--worlds", "dev", "--config", config,
+                    "--", "env", *env, sys.executable, "-c", play, "--arm", arm, "--world", world, "--seeds", *seeds, "--cap-usd", "50", ok=ok).split()[0]
+            return rid, (lab / "results" / rid / "stdout.log").read_text()
+    
+        rid, _ = run(OWN, 0, ok=True)
+        claims = "import json, os; json.dump({'days': '21'}, open(os.environ['HARNESS_RUN_DIR'] + '/claims.json', 'w'))"
+        analysis = h(lab, "run", "exec", "--actor", "stats-analyst", "--arm", "analysis", "--kind", "analysis", "--inputs", rid,
+                     "--", sys.executable, "-c", claims).split()[0]
+        h(lab, "claim", "add", "--actor", "stats-analyst", "--id", "C-days", "--run", analysis, "--key", "days", "--text", "days played")
+        shutil.copytree(lab / "src/storegym", tmp_path / "old/storegym")
+        (tmp_path / "old/storegym/text.py").write_text((lab / "src/storegym/text.py").read_text() + "# older\n")
+        for config, seeds, kw, says in (
+                (OTHER, (0,), {}, "its --config is " + OWN), (OWN, (0, 1), {}, "one episode, not 2"),
+                ("configs/llm/llm-B.json", (0,), {"arm": "llm-B"}, "arm llm-A, not llm-B"),
+                (OWN, (0,), {"env": ["HARNESS_MOCK=1"]}, "mock False, not True"),
+                (OWN, (0,), {"env": ["HARNESS_RUN_KIND=dev", f"HARNESS_CONFIG={OTHER}"]}, "kind official, not dev"),
+                (OWN, (0,), {"env": ["HARNESS_WORLDS=test"], "world": sealed}, "worlds dev, not test"),
+                (OWN, (0,), {"env": [f"PYTHONPATH={tmp_path / 'old'}:{CODE_ROOT}"]}, "differs from src/storegym in text.py")):
+>           rid, log = run(config, *seeds, ok=False, **kw)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+experiments/tests/test_llm_arm.py:710: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = 'configs/llm/other.json', ok = False, arm = 'llm-A', env = ()
+world = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-11156/test_under_the_real_harness_a_0/w.json')
+seeds = (0,)
+
+    def run(config, *seeds, ok, arm="llm-A", env=(), world=world):
+>       rid = h(lab, "run", "exec", "--actor", "run-operator", "--arm", "llm-A", "--kind", "official", "--worlds", "dev", "--config", config,
+                "--", "env", *env, sys.executable, "-c", play, "--arm", arm, "--world", world, "--seeds", *seeds, "--cap-usd", "50", ok=ok).split()[0]
+E       IndexError: list index out of range
+
+experiments/tests/test_llm_arm.py:692: IndexError
+=========================== short test summary info ============================
+FAILED experiments/tests/test_llm_arm.py::test_a_sealed_world_is_played_only_in_a_live_official_run_that_declares_it
+FAILED experiments/tests/test_llm_arm.py::test_under_the_real_harness_a_finished_official_episode_backs_a_claim_and_a_swap_is_refused
+2 failed, 664 passed in 1718.33s (0:28:38)

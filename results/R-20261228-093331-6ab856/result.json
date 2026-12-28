@@ -1,0 +1,113 @@
+{
+ "metrics": {
+  "commit": "2ca03a0c5335db1f64560ab0b1c4cce3eb348f73",
+  "src_tree": "b0ea4a74bf33f9c3d03041d0f3d6277080db4235",
+  "tests_sim_tree": "38c5aae779d2114eec4aea64343b54c416720887",
+  "code_status": [],
+  "base_failed": [],
+  "base_summary": "29 passed in 15.46s",
+  "breaks": 13,
+  "caught": 13,
+  "named_not_red": {},
+  "test_qmax_cases_red_on_no_break": [],
+  "red_by_break": {
+   "capacity-not-bounded": [
+    "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[0]",
+    "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[1]",
+    "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[2]",
+    "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[3]",
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[dev-dev-dev]",
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[shift-official-shift]",
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[test-official-test]",
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[train-dev-dev]",
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[variant-official-shift]",
+    "tests/sim/test_qmax.py::test_from_an_empty_position_the_capacity_and_not_q_max_ends_the_order",
+    "tests/sim/test_stock.py::test_initial_state[2]",
+    "tests/sim/test_stock.py::test_initial_state[8]"
+   ],
+   "n_min-above-the-bound": [
+    "tests/sim/test_stock.py::test_initial_state[2]"
+   ],
+   "opening-not-cut": [
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[dev-dev-dev]",
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[shift-official-shift]",
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[test-official-test]",
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[train-dev-dev]",
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[variant-official-shift]",
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]",
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]",
+    "tests/sim/test_stock.py::test_initial_state[2]",
+    "tests/sim/test_stock.py::test_initial_state[8]"
+   ],
+   "orders-before-receipts": [
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]",
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]",
+    "tests/sim/test_stock.py::test_initial_state[2]",
+    "tests/sim/test_stock.py::test_initial_state[8]"
+   ],
+   "youngest-receipt-first": [
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]",
+    "tests/sim/test_stock.py::test_initial_state[2]",
+    "tests/sim/test_stock.py::test_initial_state[8]"
+   ],
+   "newest-order-first": [
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+    "tests/sim/test_stock.py::test_initial_state[2]",
+    "tests/sim/test_stock.py::test_initial_state[8]"
+   ],
+   "order-over-the-bound-dropped-whole": [
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]",
+    "tests/sim/test_stock.py::test_initial_state[2]",
+    "tests/sim/test_stock.py::test_initial_state[8]"
+   ],
+   "one-case-short": [
+    "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[0]",
+    "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[1]",
+    "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[2]",
+    "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[3]",
+    "tests/sim/test_qmax.py::test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound",
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[dev-dev-dev]",
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[shift-official-shift]",
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[test-official-test]",
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[train-dev-dev]",
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[variant-official-shift]",
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]",
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[exactly Q_max cases, so unchanged]",
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]",
+    "tests/sim/test_stock.py::test_initial_state[2]",
+    "tests/sim/test_stock.py::test_initial_state[8]"
+   ],
+   "one-pack-for-all-skus": [
+    "tests/sim/test_qmax.py::test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound",
+    "tests/sim/test_stock.py::test_initial_state[2]",
+    "tests/sim/test_stock.py::test_initial_state[8]"
+   ],
+   "history-cut-too": [
+    "tests/sim/test_qmax.py::test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound",
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]",
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+    "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]",
+    "tests/sim/test_stock.py::test_initial_state[2]",
+    "tests/sim/test_stock.py::test_initial_state[8]"
+   ],
+   "later-draws-of-a-cut-sku-moved": [
+    "tests/sim/test_qmax.py::test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound"
+   ],
+   "sealed-worlds-not-bounded": [
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[shift-official-shift]",
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[test-official-test]",
+    "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[variant-official-shift]"
+   ],
+   "world-switch-not-bounded": [
+    "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[0]",
+    "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[1]",
+    "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[2]",
+    "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[3]"
+   ]
+  }
+ }
+}

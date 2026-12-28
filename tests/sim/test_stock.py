@@ -2,6 +2,7 @@
 on stock and capacity (item 5), the initial state (section 8). Every check re-derives the quantity from
 the observation and the spec, so a simulator that is self-consistent but wrong still fails."""
 import numpy as np
+import pytest
 import simkit as K
 from hypothesis import example, given
 from hypothesis import strategies as st
@@ -135,15 +136,20 @@ def test_arrivals_follow_the_true_lead_time(world, pol, seed):
         assert np.array_equal(got, K.expected_pipeline(ep, tr, t)), (t, got)
 
 
+@pytest.mark.parametrize("q_max", [K.Q_KIT, 8, 2])  # out of every world's reach, and two that cut most of them; 2 is also below some n_min
 @given(K.worlds(), SEEDS)
-def test_initial_state(world, seed):
+@example(OFFICIAL, 5)
+def test_initial_state(q_max, world, seed):
     """Section 8: J days of cohorts and L_true pipeline orders, each pack * ceil(D / pack) of a
-    prehistory day's demand; histories at list price with no sold-out days or write-offs; capacity
-    max(n_min pack, ceil(D_cap mean D), IP_0); cash 0."""
-    ep, tr = _play(world, ("const", K.LIST), seed)
+    prehistory day's demand, but at most Q_max cases in all, where the last to reach the shelf are cut
+    first (D-0361); histories at list price with no sold-out days or write-offs; capacity
+    max(n_min pack, ceil(D_cap mean D), IP_0), but at most Q_max pack, and never below IP_0; cash 0."""
+    ep, tr = _play({**world, "q_max": q_max}, ("const", K.LIST), seed)
     o0 = ep.obs[0]
     oh, i0 = K.expected_initial_on_hand(o0, tr)
     assert np.array_equal(np.asarray(o0["on_hand"], dtype=float), oh)
+    assert np.array_equal(np.asarray(o0["pipeline"], dtype=float), K.expected_pipeline(ep, tr, 0))
+    assert np.array_equal(ep.record["arrivals"], [K.expected_arrivals(ep, tr, t) for t in range(tr.T)])
     assert np.array_equal(ep.record["on_hand_initial"], i0)
     assert np.allclose(np.asarray(o0["price_hist"]), 1.0)
     assert not np.asarray(o0["soldout_hist"]).any() and not np.asarray(o0["spoiled_hist"]).any()
@@ -153,6 +159,7 @@ def test_initial_state(world, seed):
     cap = np.asarray(o0["capacity"])
     for i, allowed in enumerate(K.expected_capacity(o0, tr, ip0)):
         assert int(cap[i]) in allowed, (i, cap[i], allowed)
+    assert np.all(ip0 <= cap)
     assert ep.record["cash"][0] == 0
 
 
