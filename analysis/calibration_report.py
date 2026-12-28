@@ -1,6 +1,6 @@
 """The text of docs/calibration_report.md, with every figure taken by this program from a run's result.json (T2.4's acceptance: generated
 figures only). What has to stand in it in each case is docs/review_responses/T2.4-expected.md, section 3. Both were written before any
-recorded sale or price was read, but for what the report marks as "Added after the read" or "Added after the review" (sections 9 and 12).
+recorded sale or price was read, but for what the report marks as "Added after the read" or "Added after the review" (sections 9, 12 and 13).
 
   ./h run exec --actor <you> --arm calibration --kind dev --task T2.4 --inputs <runs> -- \\
       uv run --locked --no-editable python -m analysis.calibration_report [--decision D-xxxx]
@@ -55,7 +55,6 @@ NOT_SHOWN = "not shown"
 SOURCE = {"data": "inside the band, and the log has a standard error of at most 0.5: as fitted, and drawn in each world", "weak": "inside the band, but less precise: as fitted, and drawn",
           "edge_inelastic": "weaker than the band allows: set at its inelastic edge, the same in every world", "edge_elastic": "stronger than the band allows: set at its elastic edge, the same in every world",
           "wrong_sign": "above zero: set at the inelastic edge, the same in every world"}
-WHERE = {"edge_inelastic": "at the inelastic edge", "edge_elastic": "at the elastic edge", "wrong_sign": "with the wrong sign"}
 QUESTIONS = {  # fit.questions, in words: a name, and when it is asked
     "sources": ("SKUs without an elasticity from the data", "More than half of the SKUs are not `data`, over all, among the perishable or among the non-perishable ones (env_spec 5.2)."),
     "sources_counted_again": ("the same, counted again", "That test has another answer if the `data` SKUs that rest on their department count as not `data` (event 3349)."),
@@ -124,8 +123,9 @@ def agree(runs: dict, tree: str) -> None:
     need(r["fit"]["inputs"]["sha256"][fit.OPERATING.name] == fit.sha256(fit.OPERATING), f"{fit.OPERATING.name} is not the file that the fit read")
     for name in (*RECOVERIES, "full-size"):
         need(r["trust"]["sets"][name]["run"] == runs[name].run, f"the study of the fitted sizes used another run of {name}")
-    study, drawn = r["study"]["estimated"]["department"]["log"], r["study"]["drawn_skus"]
+    study, own, drawn = *(r["study"]["estimated"][x]["log"] for x in ("department", "own")), r["study"]["drawn_skus"]
     need(study["coverage95"] < COVERAGE or study["rms_z"] > RMS_Z, "the study of s_i meets its criterion, so the fixed sentences on its failure do not hold")
+    need(study["coverage95"] < own["coverage95"] < 0.95, "the study's intervals for items that rest on their own prices are not a little too narrow, as the fixed sentence says")
     need(round(drawn["data and weak"]["any omega"]["mean_error"], 1) == 0.1, "the drawn SKUs of the study are not too steep by about a tenth, as the fixed sentence says")
     need(r["study"]["drawn_skus_with_omega_held"]["weak"]["any omega"]["coverage95"] <= drawn["weak"]["any omega"]["coverage95"], "the coverage of the study's weak SKUs rises with omega held, against the fixed sentence")
     for family in r["trust"]["by_units_a_day"].values():
@@ -268,8 +268,8 @@ def mostly_lasting(f: dict) -> bool:
 
 
 def overridden(r: dict) -> tuple[int, str]:
-    """How many SKUs have a precise estimate that the band overrides, where the second fixed sentence says that the data did not identify
-    them, and the words for it: at least those of the open sources, if the number over all is closed."""
+    """How many SKUs have a precise estimate that the band overrides, if env_spec 5.2's second fixed sentence applies, and the words for it:
+    at least those of the open sources, if the number over all is closed."""
     whole, among = r["counts"]["outside_the_band"], sum(x.get(PRECISE, 0) for x in r["counts"]["by_source"].values())
     n = whole.get(PRECISE, among) if r["fit"]["questions_for_hari"]["sources"] else 0
     return n, str(n) if PRECISE in whole else f"at least {n}"
@@ -421,19 +421,48 @@ def with_many_gaps(trust: dict) -> list[str]:
                table(("Simulated set", "Suspect days", *heads), [(name, how, *elasticity(x[key])) for name, x in both["elasticity_over_these"].items() for how, key in HOW.items()])])]
 
 
-def paper_says(f: dict) -> str:
-    """env_spec 5.2's first or second fixed sentence, and the fourth if it applies."""
+def second_sentence(r: dict) -> str:
+    """env_spec 5.2's words above its threshold, with the conditions that stand under them (section 13 of the page)."""
+    f, counts, (over, so_many) = r["fit"], r["counts"], overridden(r)
+    c, dependent, there = f["source_counts"]["primary"], go_together(f), counts["precise_at_the_inelastic_edge"]
+    n, data, edge = c["items"], c["data"], sum(c[s] for s in EDGE)
+    vague = n - data - over if PRECISE in counts["outside_the_band"] else 0  # closed: at least so many are precise, and no number may stand for the others
+    none = lambda x: x or "none"
+    rest = [*([f"{none(f['not_data_share']['data_skus']['rest_on_the_department'])} of the {data}"] if data >= fit.FEW else []),
+            *([f"{none(there['rest_on_the_department'])} of the {there['items']} precise ones at the inelastic edge"] if "says" not in there and there["items"] else [])]
+    return (f"For {n - data} of the {n} SKUs, elasticity is an assumption, and the paper's pricing findings rest on that assumption. We take an elasticity from the data only if its estimate lies inside our assumed margin band and is precise, that is, at least about twice its standard error."
+            + (f" {edge} estimates fell outside the band or had the wrong sign, and are set at its edge." if edge else "")
+            + (" Some of these may be precise all the same, and we would then replace an answer of the sales by the edge of our assumed band." if edge in range(1, fit.FEW) else
+               f" {so_many[0].upper()}{so_many[1:]} of these were precise all the same. There the sales gave an answer, and we replace it by the edge of our assumed band." if over else "")
+            + (f" {c['weak']} estimates lay inside the band but were not precise, and are set at the estimate." if c["weak"] else "")
+            + (f" For {vague} of the {n - data} altogether the standard error is more than half the size of the estimate. That limit is relative: an estimate near zero can miss it although its whole interval lies outside our band." if vague else "")
+            + " The precision goes by the standard error that the fit states."
+            + (f" That one treats days as independent, and the residuals of this fit are not, so it is probably too small{f', also for the {data} SKUs whose elasticity comes from the data' if data else ''}." if dependent else "")
+            + f" On simulated sales with few price changes it was too small{' as well' if dependent else ''}, a little for estimates that rest on the SKU's own prices and clearly for those that rest on its department{f'; {listed(rest)} do' if rest else ''} (6.3). "
+            "A small standard error also does not make an estimate right: prices were not set by an experiment, and the estimates depend on how suspected stockout days are treated.")
+
+
+def the_lean(c: dict) -> str:
+    """Which way the assumption leans, in env_spec 5.2's words."""
+    low, high, wrong = (c[s] for s in EDGE)
+    return " ".join([*([(f"For {low} of these SKUs the estimate was less price-sensitive than the assumed margin band allows, and for {wrong} it had the wrong sign. The simulator sets them all at the least price-sensitive edge of the band, so they respond to price more strongly than their estimates say. "
+                        "This raises the value of active pricing, and can favour the arms that price most.")] if low + wrong else []),
+                     *([f"For {high} SKUs the estimate was more price-sensitive than the band allows. They are set at its most price-sensitive edge, so they respond less strongly than their estimates say."] if high else [])])
+
+
+def paper_says(r: dict) -> list[str]:
+    """The paper's paragraphs: env_spec 5.2's first or second fixed sentence, with the fourth if it applies, and under the second which way it leans."""
+    f, second = r["fit"], r["fit"]["questions_for_hari"]["sources"]
     c, on_dept = f["source_counts"]["primary"], f["not_data_share"]["data_skus"]
     n, data, edge = c["items"], c["data"], sum(c[s] for s in EDGE)
-    text = (f"For {n - data} of the {n} SKUs the data did not identify the own-price elasticity to the stated precision. For them, elasticity is an assumption, at the edge of an assumed margin band or at an imprecise estimate, and the paper's pricing findings rest on that assumption."
-            if f["questions_for_hari"]["sources"] else
+    text = (second_sentence(r) if second else
             f"Own-price elasticities are calibrated to the data, pooled within department where the calibration pools, for {data} of the {n} SKUs: their estimates lie inside the assumed margin band and are at least about twice their standard error. "
             f"For the other {n - data}, the elasticity is an assumption. {edge} estimates fell outside the band or had the wrong sign, and are set at its edge. {c['weak']} lay inside it but were less precise, and are set at the estimate.")
     few = data in range(1, fit.FEW)
     if few or on_dept["rest_on_the_department"]:
         text += (f" Of the {data} SKUs whose elasticity counts as calibrated, {'some may' if few else on_dept['rest_on_the_department']} take it mainly from the other items of their department. Their standard errors treat the spread between items as known and are probably too small, "
                  "so for them an estimate of twice its standard error is weaker evidence than it looks.")
-    return text
+    return [text, *filter(None, [the_lean(c) if second else ""])]
 
 
 def third_sentence(r: dict) -> str:
@@ -442,45 +471,28 @@ def third_sentence(r: dict) -> str:
     return f"For the {sum(c[s] for s in EDGE)} SKUs set at a band edge, the nominal worlds carry no uncertainty in elasticity at all.{others} For demand levels, the nominal worlds leave out {mass(level, 1)} of the stated uncertainty."
 
 
-def which_figures_apply(r: dict) -> str | None:
-    """To which of the precise SKUs at the inelastic edge the study's figures for items that rest on their department apply (prof-stats' seventh finding)."""
-    there, own = r["counts"]["precise_at_the_inelastic_edge"], r["study"]["estimated"]["own"]["log"]
-    if "says" in there:
-        return "how many of the precise ones at the inelastic edge rest on their department (6.2) is not given, because that group or its source has one to four SKUs (D-0329)."
-    p, n, those = there["items"], there["rest_on_the_department"], "those for items that rest on their own prices"
-    if not p:
-        return None
-    if n == p:
-        return f"all {p} precise ones at the inelastic edge rest on their department (6.2), so the two figures just given apply to them."
-    return ((f"{n} of the {p} precise ones at the inelastic edge rest on their department (6.2), and the two figures just given apply to these. To the other {p - n} apply {those}." if n else
-             f"none of the {p} precise ones at the inelastic edge rests on its department (6.2). So the two figures just given do not apply to them, but {those} do.")
-            + f" The same study gives {pct(own['coverage95'])} and {own['rms_z']:.2f} for these.")
-
-
-def beside_the_count(r: dict) -> list[str]:
-    """Section 9 of the page: what stands right under the fixed sentence of 6.1."""
-    b, study, (against, so_many) = two_treatments(r["fit"]), r["study"]["estimated"]["department"]["log"], overridden(r)
-    whole, by_source, both = (r["counts"][x] for x in ("outside_the_band", "by_source", "data_in_both_fits"))
-    precise = [f"{x[PRECISE]} of the {x['items']} {WHERE[s]}" for s, x in by_source.items() if PRECISE in x and x["items"]]
-    spoke = 2 * by_source["edge_inelastic"].get(PRECISE, 0) > by_source["edge_inelastic"]["items"]
-    (c, other), n = b.counts, b.counts[0]["items"]
-    row = lambda name, k: (name, *(b.counts[k][s] for s in SOURCES), *(dec(2)(x[k]) for x in b.beta.values()))
-    outermost = -(1 / max(r["fit"]["classification_band"][x][1] for x in ("perishable", "non_perishable"))) / 3  # protocol 8.1: s_b = 1/3, at the smaller inelastic edge
-    return [*([f"{REVIEWED}that sentence does not hold for {so_many} of the {n - c['data']}. By their stated standard error these reach the stated precision, an `s_i` of 0.5 or less. They are assumptions all the same, because their estimates lie outside the margin band that we assumed, "
-               "and the simulator sets them to its edge." + (f" For the other {n - c['data'] - against} it holds." if PRECISE in whole else "") + ("" if c["weak"] else " None is at an imprecise estimate, since no SKU is `weak`.")
-               + f" It stands here as env_spec 5.2 has it. A sentence that is true of all {n - c['data']} waits for Hari's signature (D-0492)."] if against else []),
-            f"{AFTER}the count depends on how suspected stockout days are treated, which was fixed before the sales were seen. The SKUs of each source and the departments' elasticities `beta_d` with these days dropped and kept{', without a department of one to four items' if b.small else ''}:",
-            table(("Suspect days", *(f"`{s}`" for s in SOURCES), *b.beta), [row("dropped (the fit that counts)", 0), row("kept", 1)]),
-            AFTER + (f"the number of `data` SKUs hardly moves, but that is no sign of stability: the number with the wrong sign goes from {c['wrong_sign']} to {other['wrong_sign']}, and the price response of the departments in the table goes from clearly negative to weak or none. " if b.part else "")
-            + f"{'We' if b.part else 'we'} cannot say which treatment is right." + (f" {'Most' if both['more_than_half'] else 'At most half'} of the {both['items']} `data` SKUs are `data` in both fits." if both["items"] and "says" not in both else ""),
-            f"{AFTER}an estimate outside the band can be precise all the same. Of the SKUs whose estimate lies outside the band or has the wrong sign, these have a standard error of the log of 0.5 or less, which is the limit for `data`: "
-            + (", among them ".join(x for x in (f"{whole[PRECISE]} of the {whole['items']}" if PRECISE in whole else "", listed(precise)) if x) or "no number that may be given") + "."
-            + (" For a source of one to four SKUs the number is not given (D-0329)." if any("says" in x for x in by_source.values()) else "")
-            + (" So for most of the SKUs at the inelastic edge the data did speak, and the assumed margin band overrides them." if spoke else "")
-            + f" That is by the stated standard error. On simulated sales whose prices seldom change it was too small for the items whose estimate rests on their department: {pct(study['coverage95'])} of their 95% intervals held the true value, and the root mean square z was {study['rms_z']:.2f} (6.3).",
-            *([REVIEWED + x] if (x := which_figures_apply(r)) else []),
-            *([f"{AFTER}{b.low[0]} of the {n} estimates lie on the inelastic side of the band or have the wrong sign with the suspect days dropped, and {b.low[1]} with them kept. The simulator sets such an estimate to the inelastic edge. So the simulated price response is stronger than the data say in both fits"
-               + (", and more so if the suspected days are genuine" if b.low[1] > b.low[0] else "") + ". That favours the arms that use price, towards H1 and H2 if those are the trained policies. The elasticity-down levels of the transfer study are the check on it"
+def under_the_sentence(r: dict) -> list[str]:
+    """What stands under the fixed sentence of 6.1: env_spec 5.2's table and words on both treatments of the suspect days, and what they do not say (sections 9 and 13 of the page)."""
+    f, b, second = r["fit"], two_treatments(r["fit"]), r["fit"]["questions_for_hari"]["sources"]
+    whole, by_source, there, both = (r["counts"][x] for x in ("outside_the_band", "by_source", "precise_at_the_inelastic_edge", "data_in_both_fits"))
+    (c, other), more = b.counts, b.low[1] > b.low[0]
+    row = lambda name, k: (name, *(b.counts[k][s] for s in SOURCES), sum(b.counts[k][s] for s in EDGE), *(dec(2)(x[k]) for x in b.beta.values()))
+    precise = ["-" if s not in EDGE else by_source[s].get(PRECISE, NOT_SHOWN) for s in SOURCES] + [whole.get(PRECISE, NOT_SHOWN)]
+    outermost = -(1 / max(f["classification_band"][x][1] for x in ("perishable", "non_perishable"))) / 3  # protocol 8.1: s_b = 1/3, at the smaller inelastic edge
+    gone = [what for what, holds in (("that the residuals are not independent", go_together(f)), ("that the number of `data` SKUs hardly moves while the wrong signs and the price response do", b.part),
+                                     ("that most SKUs respond more strongly in the simulator under both treatments", b.inelastic), ("that more SKUs do so with the days kept", more or not b.inelastic)) if not holds]
+    return [f"{AFTER}both treatments of suspected stockout days, by the SKUs of each source and the departments' elasticities `beta_d`{', without a department of one to four items' if b.small else ''}:",
+            table(("Suspect days", *(f"`{s}`" for s in SOURCES), "The last three together", *b.beta), [row("dropped (the fit that counts)", 0), ("of these, with an `s_i` of 0.5 or less", *precise, *("-" for _ in b.beta)), row("kept", 1)]),
+            *(["A number that is not shown belongs to one to four SKUs, or would tell something of them (D-0329)."] if NOT_SHOWN in precise else []),
+            f"{'> ' if second else AFTER}The counts depend on how suspected stockout days are treated, which we fixed before we saw the sales. With them dropped, {c['data']} SKUs count as `data`, {c['edge_inelastic']} lie at the inelastic edge, {c['edge_elastic']} at the elastic edge and {c['wrong_sign']} have the wrong sign. "
+            f"With them kept it is {other['data']}, {other['edge_inelastic']}, {other['edge_elastic']} and {other['wrong_sign']}."
+            + (f" The number of `data` SKUs hardly moves, but that is no sign of stability: the number with the wrong sign goes from {c['wrong_sign']} to {other['wrong_sign']}, and the price response of the {'two larger departments' if b.small and len(b.beta) == 2 else 'departments in the table'} goes from clearly negative to weak or none." if b.part else "")
+            + " We cannot say which treatment is right."
+            + (f" Under both, most SKUs respond to price more strongly in the simulator than the sales say{', and by more if the suspected days were true days without demand' if more else ''}." if b.inelastic else ""),
+            *([f"{AFTER}{'Most' if both['more_than_half'] else 'At most half'} of the {both['items']} `data` SKUs are `data` in both fits."] if both["items"] and "says" not in both else []),
+            *([f"{REVIEWED}env_spec 5.2 wrote these words for the first fit, and asks for a decision if another fit takes its place. Left out here, because it does not hold: {listed(gone)}."] if second and gone else []),
+            *([f"{REVIEWED}how many of the precise ones at the inelastic edge rest on their department (6.2) is not given, because that group or its source has one to four SKUs (D-0329)."] if "says" in there else []),
+            *([f"{AFTER}if the arms that price most are the trained policies, the lean is towards H1 and H2. The elasticity-down levels of the transfer study are the check on it"
                + (", but with the days kept the departments in the table lie beyond its outermost level, a third of the edge value" if b.beta and all(x[1] > outermost for x in b.beta.values()) else "") + "."] if b.inelastic else [])]
 
 
@@ -509,7 +521,10 @@ def sources(r: dict) -> list[str]:
             *([table(("SKUs", "Number", *CLASS.values()), split)] if split else []),
             "Hari is asked if more than half are not `data`. The last column counts the `data` SKUs that rest on their department (6.2) as not `data` too. It sets nothing.",
             table(("SKUs", "Number", "Not `data`", "More than half", "Not `data`, counted again"), [row("all", test), *([row("perishable", test["by_class"]["perishable"]), row("not perishable", test["by_class"]["non_perishable"])] if split else [])]),
-            "The paper says, in the words that env_spec 5.2 fixed:", f"> {paper_says(f)}", *beside_the_count(r),
+            f"{REVIEWED}env_spec 5.2 has other words for this case since its version 1.8.0 (D-0479, D-0492, D-0510). They were fixed after the read, with the counts of the first fit known, and before any arm had a score. "
+            "The first of them replace a sentence that was fixed before the read, which blamed the precision of the data for every SKU that is not `data`, also where the assumed band overrides a precise estimate. The paper says, here and under the table:"
+            if f["questions_for_hari"]["sources"] else "The paper says, in the words that env_spec 5.2 fixed:",
+            *(f"> {x}" for x in paper_says(r)), *under_the_sentence(r),
             f"The third fixed sentence, on what the worlds leave out, {'stands in section 9 beside its figures' if 'check' in r else 'needs the worlds (section 9)'}.",
             "The sources that other fits of the same specification would have given:",
             table(("Fit", *(f"`{s}`" for s in SOURCES), "No estimate"), [(name, *(counts[key][s] for s in SOURCES), counts[key].get("no_estimate", 0)) for name, key in others]),
