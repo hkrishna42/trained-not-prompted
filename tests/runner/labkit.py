@@ -53,6 +53,52 @@ def make(observation_space, action_space, seed):
 """
 
 
+# Python imports sitecustomize when it starts. This one lies in the tree, on the path of the runner and of the episode's process. It notes
+# how many lines a file of run 2 holds each time that it is opened for writing under its own name, and each time it is flushed to the disk.
+WATCH = """
+import fcntl
+import json
+import os
+import sys
+from pathlib import Path
+
+busy = False
+
+
+def note(path, **what):
+    with open("NOTES_FOLDER/watched", "a") as f:
+        f.write(json.dumps(what) + "\\n")
+
+
+def ours(path):
+    return path.endswith("/WATCHED") and "/RUN/" in path
+
+
+def hook(event, args):
+    global busy
+    if event == "open" and not busy and isinstance(args[0], (str, os.PathLike)) and args[2] & (os.O_WRONLY | os.O_RDWR):
+        path = os.path.abspath(args[0])
+        if ours(path):
+            busy = True
+            note(path, opened=0 if args[2] & os.O_TRUNC or not os.path.exists(path) else Path(path).read_text().count("\\n"))
+            busy = False
+
+
+def synced(fd, fsync=os.fsync):
+    global busy
+    fsync(fd)
+    path = fcntl.fcntl(fd, fcntl.F_GETPATH, bytes(1024)).rstrip(b"\\0").decode() if sys.platform == "darwin" else os.readlink(f"/proc/self/fd/{fd}")
+    if ours(path):
+        busy = True
+        note(path, synced=Path(path).read_text().count("\\n"))
+        busy = False
+
+
+sys.addaudithook(hook)
+os.fsync = synced
+"""
+
+
 def rid(n):
     return f"R-20270101-00000{n}-00000{n}"  # the form of ./h run exec
 
@@ -147,16 +193,34 @@ class Lab:
         names = names or ("episodes.jsonl", str(self.days_file(n).relative_to(self.folder(n))))
         return ",".join(f"sha256:{name}:{sha((self.folder(n) / name).read_bytes())}" for name in names)
 
-    def sets_aside(self, n):
-        """A decision that sets run n aside (protocol 10.4), as ./h decision add files one; its ID."""
+    def decides(self, choice):
+        """A decision, as ./h decision add files one; its ID."""
         name = f"D-{sum(e['type'] == 'decision' for e in self.harness.read_events()) + 1:04d}"
-        choice = f"{rid(n)} is set aside (protocol 10.4): a file of it is gone, and its episodes are played again."
-        text = self.harness.DOCS / "decisions" / f"{name}-set-aside.md"
+        text = self.harness.DOCS / "decisions" / f"{name}-a-run.md"
         text.parent.mkdir(parents=True, exist_ok=True)
-        text.write_text(f"# {name}: A run is set aside\n\n## Decision\n\n{choice}\n")
-        self.event("decision", "lead", id=name, title="A run is set aside", file=self.harness.rel(text), sha=sha(text.read_bytes()), task="T3.5b",
+        text.write_text(f"# {name}: A run\n\n## Decision\n\n{choice}\n")
+        self.event("decision", "lead", id=name, title="A run", file=self.harness.rel(text), sha=sha(text.read_bytes()), task="T3.5b",
                    needs_hari=True, irreversible=False, supersedes=None, choice=choice)
         return name
+
+    def sets_aside(self, n):
+        """The decision of 10.4 that sets run n aside; its ID."""
+        return self.decides(f"{rid(n)} is set aside (protocol 10.4): a file of it is gone, and its episodes are played again.")
+
+    def second_note(self, failed, **said):
+        """A note on an episode's second failure, whose cause a decision gives first (10.4; 7.1: `decision`)."""
+        return self.note(failed, **said, decision=self.decides(f"{rid(failed)}: the machine was lost, for the second time."))
+
+    def watches(self, file):
+        """From now on, what() tells how many lines this file of run 2 held each time that it was opened for writing under its own name, and
+        each time that it was flushed to the disk."""
+        code = WATCH.replace("NOTES_FOLDER", str(self.notes)).replace("WATCHED", file).replace("RUN", rid(2))
+        (self.tree / "sitecustomize.py").write_text(code)
+
+        def what():
+            said = lines(self.notes / "watched")
+            return [[x[k] for x in said if k in x] for k in ("opened", "synced")]
+        return what
 
     def run(self, n, *plans, arm="planned", seeds=(0,), extra=(), how=("-m", "experiments.evaluate"), after_start=lambda: None, env=(), **other):
         """Run n as ./h run exec makes an official one, with a line of the arm's plan for each episode: how it ended, what it said, its

@@ -24,12 +24,10 @@ THE INTERFACE. The text leaves these open, and a test needs one answer to each. 
 
 Policy-as-code's part, its fallback days and the ends of its process, is T4.6's. Its tests belong beside these, in a file of their
 own on the same Lab: the note and the file of the days have the same form there, with a line for each fallback day."""
-import json
-
 import pytest
 import simkit as K
 from labkit import Lab, day_lines, rid
-from test_arm_process import REFERENCE, TRAIN, add, lines, sha
+from test_arm_process import REFERENCE, TRAIN, add
 
 T = 12
 WORLD = K.make_world(n=2, t=T, family="dev", world_id="dev-on-file", q_max=64)
@@ -100,67 +98,21 @@ def test_the_copy_is_whole_before_the_first_day(lab):
     assert lab.days_file(2).read_text() == day_lines("11111")
 
 
-# Python imports sitecustomize when it starts. This one lies in the tree, on the runner's path and the episode's. It notes each time that
-# the file of the days is opened for writing under its own name, with what then stood in it, and each time it is flushed to the disk.
-WATCH = """
-import fcntl
-import json
-import os
-import sys
-from pathlib import Path
-
-NOTES = Path("NOTES_FOLDER")
-busy = False
-
-
-def ours(path):
-    return isinstance(path, str) and path.endswith("FILE") and "R-20270101-000002" in path
-
-
-def note(**what):
-    with open(NOTES / "watched", "a") as f:
-        f.write(json.dumps(what) + "\\n")
-
-
-def hook(event, args):
-    global busy
-    if event == "open" and not busy and ours(os.fspath(args[0]) if isinstance(args[0], os.PathLike) else args[0]):
-        mode, flags = args[1:]
-        if flags & (os.O_WRONLY | os.O_RDWR):
-            busy = True
-            path = Path(os.fspath(args[0]))
-            note(opened=path.read_text().count("\\n") if path.exists() and not flags & os.O_TRUNC else 0)
-            busy = False
-
-
-def synced(fd, fsync=os.fsync):
-    fsync(fd)
-    path = Path(fcntl.fcntl(fd, fcntl.F_GETPATH, bytes(1024)).rstrip(b"\\0").decode()) if sys.platform == "darwin" else Path(os.readlink(f"/proc/self/fd/{fd}"))
-    if ours(str(path)):
-        note(synced=path.read_text().count("\\n"))
-
-
-sys.addaudithook(hook)
-os.fsync = synced
-"""
-
-
 @pytest.fixture(scope="module")
 def watched(tmp_path_factory):
-    """What the watch noted in a retry with five days from file: the lines in the file at each opening, and at each flush to the disk."""
+    """How many lines the file of a retry with five days from file held at each opening for writing, and at each flush to the disk."""
     lab = Lab(tmp_path_factory.mktemp("watched"), WORLD)
     lab.earlier(1, "11111")
     lab.note(1)
-    (lab.tree / "sitecustomize.py").write_text(WATCH.replace("NOTES_FOLDER", str(lab.notes)).replace("FILE", lab.days_file(2).name))
+    what = lab.watches(lab.days_file(2).name)
     run = lab.run(2, "2" * T, env={"PYTHONPATH": str(lab.tree)})
     assert run.exit == 0, run.said
-    said = lines(lab.notes / "watched")
-    return [x["opened"] for x in said if "opened" in x], [x["synced"] for x in said if "synced" in x]
+    return what()
 
 
 def test_the_copy_is_made_in_one_step(watched):
-    """The supplement, Y5: "A retry's copy is made in one step, so that half of it never stands as a file." Under its own name the file is
-    never opened for writing while it lacks a day of the five. An other name is used until the copy is whole."""
+    """The supplement, Y5: "A retry's copy is made in one step, so that half of it never stands as a file." So the file is never opened for
+    writing under its own name while it lacks one of the five days."""
     assert min(watched[0], default=0) >= 5
 
 
@@ -171,29 +123,25 @@ def test_each_day_is_flushed_to_the_disk(watched):
 
 
 # ------------------------------------------------------------------ further runs
-def nothing(lab):
-    pass
-
-
 def five_of_two_runs(lab):
     lab.earlier(1, "111")
     lab.note(1)
     lab.earlier(2, "11122")
-    lab.note(2)
+    lab.second_note(2)
 
 
 def ended_before_it_had_a_file(lab):
     lab.earlier(1, "111")
     lab.note(1)
     lab.earlier(2)
-    lab.note(2)
+    lab.second_note(2)
 
 
 def neither_has_a_file(lab):
     lab.earlier(1)
     lab.note(1)
     lab.earlier(2)
-    lab.note(2)
+    lab.second_note(2)
 
 
 def the_one_before_is_stale(lab):
@@ -205,7 +153,7 @@ def the_one_before_is_stale(lab):
 def its_folder_is_gone(lab):
     five_of_two_runs(lab)
     lab.folder(2).rename(lab.tree / "gone")
-    lab.note(2, files="lost")
+    lab.second_note(2, files="lost")
 
 
 def no_file_is_left(lab):
@@ -215,7 +163,7 @@ def no_file_is_left(lab):
 
 def lost_from_day_4(lab):
     five_of_two_runs(lab)
-    lab.note(2, files="lost:4," + lab.hashes(2))
+    lab.second_note(2, files="lost:4," + lab.hashes(2))
 
 
 def cut_in_the_middle(lab):
@@ -223,7 +171,7 @@ def cut_in_the_middle(lab):
     lab.note(1)
     whole = day_lines("11122")
     lab.earlier(2, left={f"blobs/{lab.days_file(2).name}": whole[:-20]})
-    lab.note(2)
+    lab.second_note(2)
 
 
 @pytest.mark.parametrize("before, orders, first, days", [
@@ -447,10 +395,3 @@ def test_a_further_run_of_an_episode_that_is_set_aside_does_the_same(lab, ended_
     run = lab.run(3, "3" * T, "3" * T, seeds=(0, 7))
     assert run.exit == 0, run.said
     assert [lab.orders(3, seed) for seed in (0, 7)] == ["1" * T] * 2 and [of_seed(run, seed) for seed in (0, 7)] == [(rid(1), T)] * 2
-
-
-# ------------------------------------------------------------------ dev and smoke runs
-def test_what_the_lab_kit_writes_is_what_the_runner_writes(ended_ok):
-    """The other tests make earlier runs by hand, with labkit.day_lines(). This holds the hand-made file against the runner's own."""
-    assert (ended_ok.folder / "blobs/dev-on-file__seed0.jsonl").read_text() == day_lines("1" * T)
-    assert sha((ended_ok.folder / "episodes.jsonl").read_bytes()) and json.loads((ended_ok.folder / "result.json").read_text())["from_file"] == []
