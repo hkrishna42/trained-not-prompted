@@ -126,6 +126,7 @@ BREAKS = [  # the rule, the fault, old text, new text, test file, the names of t
     ("figures", "30 for n", "np.sqrt(len(x))", "np.sqrt(30)", P, "figures_by_hand"),
     ("figures", "the larger upper end", "u = min(", "u = max(", P, "figures_by_hand"),
     ("figures", "one pretended end for three", "np.mean(early, axis=0)", "early[0]", P, "figures_by_hand"),
+    ("figures", "the mean excess is the mean gain", '"excess": float(c.mean())', '"excess": float(d.mean())', P, "figures_by_hand"),
     ("figures", "a pair with D = 0 stays in", "left = D > 0", "left = D >= 0", P, "figures_by_hand"),
     ("figures", "a pair with D below 0 stays in", "left = D > 0", "left = D != 0", P, "figures_by_hand"),
     ("figures", "at 0.01 it does not pass", 'top["u"] <= PASSES', 'top["u"] < PASSES', P, "figures_by_hand"),
@@ -149,6 +150,7 @@ BREAKS = [  # the rule, the fault, old text, new text, test file, the names of t
     ("tail", "the program does not ask", "gain[:, i, 0, 1], inside", "0 * gain[:, i, 0, 1], inside", P, "gained_before_the_tail"),
     ("tail", "the program asks at a pretended end", "gain[:, i, 0, 1], inside", "gain[:, i, 1, 1], inside", P, "gained_before_the_tail"),
     # section 7: what is never shown
+    ("shown", "a profit is written", SHOWN, SHOWN + " best=float(got[0, 0, 0]),", P, "nothing_shown"),
     ("shown", "D is written", SHOWN, SHOWN + " gaps={k: x.tolist() for k, x in D.items()},", P, "nothing_shown"),
     ("shown", "the mean of D is written", SHOWN, SHOWN + " gap={k: x.mean() for k, x in D.items()},", P, "nothing_shown"),
     ("shown", "one pair's gain is printed", "signed gate {'fires'", "{gain[0, i, 1, 0] / D[family][0]} signed gate {'fires'", P, "nothing_shown"),
