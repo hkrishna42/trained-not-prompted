@@ -90,8 +90,8 @@ def test_from_simulated_sales_to_the_check_before_g2(fitted_sales, tmp_path):
         assert w["skus"]["elasticity"] == pytest.approx([-x["b_hat"] * r for x, r in zip(table["skus"], w["skus"]["draw_r"], strict=True)], rel=1e-12)
 
     report = worldcheck.check(fitted, [out / "open" / "train", out / "open" / "dev"])
-    share = report["metrics"]["data_corner_share"]  # None without a `data` SKU
-    assert report["metrics"]["worlds"] == len(ours) and report["data_origin"] == "simulated" and (share is None or 0 <= share <= 1)
+    assert report["metrics"]["worlds"] == len(ours) and report["data_origin"] == "simulated"
+    assert report["corners"].keys() == {x["source"] for x in table["skus"]} and all(0 <= x["share"] <= 1 for x in report["corners"].values())
 
     # and one of them plays to its last day
     env = storegym.StoreEnv(world=ours[-1])
@@ -142,25 +142,32 @@ def test_the_source_names_no_raw_data_and_no_real_store(script):
 
 AUDIT = """
 import json, os, sys
-opened = []
-sys.addaudithook(lambda event, args: opened.append(args[0]) if event == "open" and isinstance(args[0], (str, bytes, os.PathLike)) else None)
+opened, written = [], []
+def hear(event, args):
+    if event == "open" and isinstance(args[0], (str, bytes, os.PathLike)):
+        (written if args[2] & (os.O_WRONLY | os.O_RDWR) else opened).append(os.path.realpath(os.fsdecode(args[0])))
+sys.addaudithook(hear)
 from scripts.worlds import main
 status = main(sys.argv[2:])
+found = [status, sorted(set(opened)), sorted(set(written))]
 with open(sys.argv[1], "w") as f:
-    json.dump([status, sorted({os.path.realpath(os.fsdecode(p)) for p in opened})], f)
+    json.dump(found, f)
 """
 
 
 def test_it_opens_the_files_it_is_given_and_no_other_data(tmp_path):
-    """2.2: no input has a default. In a smoke run it also reads its own code, for the hashes in result.json."""
+    """2.2: no input has a default. In a smoke run it also reads its own code, for the hashes in result.json. And what it
+    writes stays in DIR and the run's folder alone, so no copy of a sealed world lies anywhere else."""
     K.gen()
     inputs = K.write(tmp_path / "in", K.tables(K.TINY))
     (tmp_path / "R-simulated").mkdir()
-    env = {**os.environ, "HARNESS_RUN_KIND": "smoke", "HARNESS_RUN_DIR": str(tmp_path / "R-simulated")}
+    env = {**os.environ, **K.run_variables("smoke", tmp_path / "R-simulated"), "PYTHONDONTWRITEBYTECODE": "1"}
     done = subprocess.run([sys.executable, "-c", AUDIT, str(tmp_path / "opened.json"), *K.argv(inputs, tmp_path / "out", "--simulated")], cwd=K.ROOT, env=env, capture_output=True, text=True, check=False)
     assert done.returncode == 0, done.stderr
-    status, opened = json.loads((tmp_path / "opened.json").read_text())
+    status, opened, wrote = json.loads((tmp_path / "opened.json").read_text())
     assert status == 0 and {os.path.realpath(inputs / name) for name in K.NAMES.values()} <= set(opened)
     root = os.path.realpath(K.ROOT)
     inside = {os.path.relpath(p, root) for p in opened if p.startswith(root + os.sep)}
     assert inside and not [p for p in inside if p != "uv.lock" and p.split(os.sep)[0] not in ("src", "analysis", "scripts", ".git", ".venv")], inside
+    places = [os.path.realpath(tmp_path / name) + os.sep for name in ("out", "R-simulated")]
+    assert wrote and not [p for p in wrote if not p.startswith(tuple(places)) and os.path.exists(p)]

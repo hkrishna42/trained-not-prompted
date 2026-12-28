@@ -33,7 +33,8 @@ def put(world, *changes):
     return w
 
 
-BASE = K.make_world(n=3, t=4, w=6, h=6, world_id=ID)  # lead times 1, 2, 3; shelf lives 3, 0, 5; J_init 3; two departments
+FORM = {"n": 3, "t": 4, "w": 6, "h": 6, "world_id": ID}  # lead times 1, 2, 3; shelf lives 3, 0, 5; J_init 3; two departments
+BASE = K.make_world(**FORM)
 CASES = {}
 
 
@@ -210,8 +211,9 @@ def test_the_rules_are_the_same_for_every_family(family):
 
 
 def test_it_leaves_the_world_as_it_is():
-    """T2.6 compares each world with the file it wrote. An adjusted copy would hide a difference."""
-    w = put(BASE, (["N"], 3.0), (["skus", "case_pack", 0], 4.0), (["shift"], {"factor": "d_L", "value": 1.0}))
+    """T2.6 compares each world with the file it wrote. An adjusted copy would hide a difference. The world is a new one: BASE
+    went through the check in the tests above, so what it changes there would stand in both texts here."""
+    w = put(K.make_world(**FORM), (["N"], 3.0), (["skus", "case_pack", 0], 4.0), (["shift"], {"factor": "d_L", "value": 1.0}))
     before = json.dumps(w)
     assert K.sg().world.check_world(w) is None and json.dumps(w) == before
 
@@ -279,6 +281,13 @@ def test_both_ends_of_the_dispersions_range_load_and_play(k):
     assert K.sg().world.check_world(w) is None
     demand = K.rollout(K.env_for(w), K.random_policy(1), 0, w["T"]).record["demand"]
     assert np.isfinite(demand).all() and demand.min() >= 0 and demand.sum() > 0
+
+
+@pytest.mark.parametrize("life, f_S, true", [(3, 2.0, 2), (5, 2.0, 3), (3, 8.0, 1), (7, 0.5, 14)])
+def test_a_true_shelf_life_counts_a_half_day_up_and_is_at_least_one_day(life, f_S, true):
+    """env_spec 12, P53's row, by hand: max(1, floor(S / f_S + 0.5)). The loader and the generator take it from one function."""
+    w = put(K.make_world(n=1, t=4, w=6, h=6, age_bins=16, sku={"shelf_life": [life]}, world_id=ID), *_shift(("f_S", f_S)))
+    assert K.sg().world.load_world(w).true.S.tolist() == [true]
 
 
 def test_a_book_cost_at_list_loads_and_so_does_a_true_cost_above_it():
