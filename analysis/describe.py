@@ -398,7 +398,7 @@ def seconds(res, c, f):
             A.as_designed(f"{x.lists}, {x.first} against {x.second},", x.pairs, A.TEST_WORLDS * A.TEST_SEEDS if x.lists.startswith("S1") else c.log.config.get("p_llm"))
             out.append(two_arms(c, x, f.used))
     f.put("second_list", [r | {"second_is": REFERENCES.get(r["second"], ""), "not_yet": A.not_yet(c, r["first"], r["second"])} for r in out])
-    for lists, arm, b in (("S1, S2", "pac-A", 2), ("S1", "pac-B", 2), ("S2", "llm-A-practice", 3)):  # D47; the others are H2's, whose verdict says it
+    for lists, arm, b in (("S1, S2, S3", "pac-A", 2), ("S1, S3", "pac-B", 2), ("S2, S3", "llm-A-practice", 3)):  # D47; the others are H2's, whose verdict says it
         if arm not in on_list(c, b):
             f.wait(f"{lists}: {arm}", no_episode(c, b))
 
@@ -611,10 +611,12 @@ BESIDE_HELD = {  # D8: prof-or's and prof-stats' sentences around 8.6's (events 
     "alike": "The trained policies still priced and ordered exactly as they do without this change.",
     "in part": "This was checked on {compared} of their {episodes} episodes with the change; for the rest there was no episode without it to compare with.",  # D48
     "unchecked": "None of the trained policies' episodes with the change could be compared with one without it, so this run did not check that they price and order alike.",
+    "not played": "The trained policies have no episode with the change on the campaign's list, so this run did not check that they price and order as they do without it.",
     "not said": "This cannot be said of the {variant} variant ({why})."}
 NOT_SAID = {  # D46: why, if it is no decision
     "waits": "the check of its episodes did not pass, and no figure of it is printed", "not listed": "no episode of it is on the campaign's list",
-    "unchecked": "none of its episodes could be compared with one without the change"}
+    "unchecked": "none of the trained policies' episodes there could be compared with one without the change",
+    "not played": "the trained policies have no episode of it on the campaign's list"}
 MEASURES = {  # 7.5
     "S8": "For the trained policies, S8 therefore measures how their scores hold up when the simulator clips the prices of a policy that cannot see the regime, not how they "
           "adapt to it.",
@@ -830,7 +832,7 @@ def costs(c, f):
                 n=row["differ"], of=row["compared"], k=row["sku_days_that_differ"], K=row["of_sku_days"], those="that episode" if row["differ"] == 1 else "those episodes",
                 cause=entry["cause"], decision=entry["decision"]))
         elif row and not row["compared"]:
-            cannot[param] = NOT_SAID["unchecked"]
+            cannot[param] = NOT_SAID["unchecked" if "ppo" in arms else "not played"]  # the list decides, since each episode on it can be lost
         if alone:
             marks.append(f"the count of held-input days is not the expected one in {len(odd)} of {len(there)} episodes ({entry['decision']})")
             instead.append(BESIDE_HELD["count"].format(n=len(odd), of=len(there), the="the" if param in COST else "a", cause=entry["cause"], decision=entry["decision"]))
@@ -845,7 +847,7 @@ def costs(c, f):
         if instead:
             f.say(f"S9 {param}", " ".join([BESIDE_HELD["under a decision"], *instead]))
         elif param in COST:
-            f.say(f"S9 {param}", on_held_inputs(param, as_checked(BESIDE_HELD["S9"], row)))
+            f.say(f"S9 {param}", on_held_inputs(param, as_checked(BESIDE_HELD["S9"], row) if "ppo" in arms else BESIDE_HELD["not played"]))
     if COST.keys() - cannot.keys():  # P42 can wait too, and 7.5 speaks of the other three
         f.say("S9", " ".join([MEASURES["S9"], *(BESIDE_HELD["not said"].format(variant=VARIANT[p], why=cannot[p]) for p in COST if p in cannot)]))
 

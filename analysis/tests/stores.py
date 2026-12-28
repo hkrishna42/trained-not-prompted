@@ -16,7 +16,7 @@ D1, D2 = "D1-1", "D2-1"
 DEV_SEEDS = (1000, 1001, 1002, 1003)
 FIVE = ("naive", "oracle", "hindsight", "heuristic", "pto")
 SOURCES = ("data", "data", "weak", "weak", "edge_inelastic", "wrong_sign")
-NAIVE, HEURISTIC = np.array([-10.0, 20, 0, 10, 5, 5]), np.array([20.0, 40, 10, 25, 10, 25])
+NAIVE, HEURISTIC, MODEL = np.array([-10.0, 20, 0, 10, 5, 5]), np.array([20.0, 40, 10, 25, 10, 25]), np.array([10.0, 30, 5, 15, 8, 12])
 LOST = {"naive": 4, "oracle": 1, "oracle-list": 1, "ppo": 2, "heuristic": 3, "pto": 3}  # units for each SKU
 LEFT = {"naive": 4, "oracle": 2, "oracle-list": 2, "ppo": 6, "heuristic": 1, "pto": 1}
 GAIN = (4, 6, 0, 2, 8, 0)
@@ -37,7 +37,7 @@ def values(arm, u, k=0, j=0):
     return {"naive": NAIVE, "oracle": oracle, "bound": oracle + 10, "hindsight": oracle + 5, "heuristic": HEURISTIC,
             "oracle-list": oracle - [20, 10, 5, 40 if u == 1 else 0, -5, 10],
             "ppo": HEURISTIC + [15, (10 + 2 * u) * m - 15 + k - 4.5 - 6 * j * m, j - u, 0, u - 4.5, 0],
-            "pto": HEURISTIC + [-10, 0, 2, 0, 0, -4], "llm-A": np.array([10.0, 30, 5, 15, 8, 12])}[arm] + 0.0
+            "pto": HEURISTIC + [-10, 0, 2, 0, 0, -4], "llm-A": MODEL, "llm-B": MODEL + [0, 0, 3, 5 + u, 0, 0], "sft-small": HEURISTIC, "sft-base": MODEL}[arm] + 0.0
 
 
 def days(profit, lost, left):
@@ -86,11 +86,12 @@ class Shop:
     """The laboratory with its world files. A test changes `add` before it plays:
     {(arm, or "bound", pair u, SKU) or (..., level of the lead time) or (..., pricing regime): what the item earns more}; `units`: {(arm, u): (units more lost,
     units more left at the end)}, all on SKU 0; and `prices`: {(arm, training seed, u, SKU): the price indices of its three days}, with the price itself at list
-    all the same, so that no profit moves. A second version of an arm is named by what stands after the arm: "heuristic, attempt 0"."""
+    all the same, so that no profit moves. A second version of an arm is named by what stands after the arm: "heuristic, attempt 0". `plans`: {(arm, pair u or a
+    world's ID): the names of its six plans}, in the place of section 1's."""
 
     def __init__(self, root, monkeypatch, worlds=None):
         """worlds: {a test world's ID: the fields that its file has otherwise}."""
-        self.root, self.add, self.units, self.prices, self.sha, self.first, self.lab, self.version = root, {}, {}, {}, {}, {}, None, ""
+        self.root, self.add, self.units, self.prices, self.plans, self.sha, self.first, self.lab, self.version = root, {}, {}, {}, {}, {}, {}, None, ""
         shop = self
 
         class Lab(LAB):
@@ -139,7 +140,7 @@ class Shop:
         u, j, v = own
         bound = self.by_sku("bound", r)[2]
         r |= {"profit": float(v.sum()), "days_run": 3, "sku_days": 18, "hindsight_bound": float(bound.sum()) if arm == "hindsight" else None}
-        plans = ["exact"] * 6 if arm == "oracle-list" else LATE if j else KINDS[size(u)]
+        plans = self.plans.get((arm, r["world_id"])) or self.plans.get((arm, u)) or (["exact"] * 6 if arm == "oracle-list" else LATE if j else KINDS[size(u)])
         line |= {"profit_by_sku": v.tolist(), "reference_report":
                  {"bound": float(bound.sum()), "skus": [{"bound": float(b), "status": 0, "method": "dp"} for b in bound]} if arm == "hindsight" else
                  {"replans": int(arm == "oracle" and u <= 4), "skus": [{"method": m} for m in plans]} if arm in ("oracle", "oracle-list") else None,
@@ -168,11 +169,11 @@ class Shop:
         return rid
 
     def play(self, *, study=None, pilot=False, versions=False, dev=False, s8=False, later=None, close=(1, 3), listed=None, **more):
-        """Section 1's campaign: blocks 1 and 3 with oracle-list on both worlds; `study` {family: its two levels}, block 4; `pilot`, with two `versions` of the
+        """Section 1's campaign: blocks 1 and 3 with oracle-list on both worlds; `study` {family: its levels}, block 4; `pilot`, with two `versions` of the
         heuristic; `dev`, S7's runs of dev-v1 without a reference arm; `s8`, with the integrity-auditor's second count of its held-input days."""
         arms = [*((a, None) for a in FIVE), *(("ppo", k) for k in C.PPO)]
         self.add |= {("heuristic, attempt 0", u, 1): -10 for u in range(1, 9)} | {("ppo", u, 0, "constrained"): -6 for u in range(1, 9)}
-        shifted = [(w, f, i, f"{w}.{f}.up{i}") for f in study or {} for i in (1, 2) for w in C.WORLDS]
+        shifted = [(w, f, i, f"{w}.{f}.up{i}") for f, levels in (study or {}).items() for i, _ in enumerate(levels, 1) for w in C.WORLDS]
 
         def on_the_list(lab):
             for w in C.WORLDS if s8 else ():
@@ -190,7 +191,7 @@ class Shop:
                 lab.write_list(4)
                 lab.cut(*(f"{f} up" for f in study))
                 d = lab.decision("The levels of each family-direction and the number of shift seeds (8.2, 8.7).")
-                lab.config["counts"] = {"levels": [{f"{f} up": 2 for f in study}, d], "shift_seeds": [4, d]}
+                lab.config["counts"] = {"levels": [{f"{f} up": len(levels) for f, levels in study.items()}, d], "shift_seeds": [4, d]}
             if listed:
                 listed(lab)
 

@@ -32,13 +32,15 @@ def table(out, name):
         return list(csv.DictReader(f))
 
 
-def answer(A, lab, out, **config):
+def answer(A, lab, out, more=(), **config):
     """What a run of this copy of confirm.py gives, or the words with which it refuses. After a refusal nothing is on disk."""
     kept, lab.config = lab.config, lab.config | config
     try:
         c = checked(lab)
         res = A.results(c, ("H2",))
-        A.write(res, c, sorted(res.used), out, constructed=True)
+        for add in more:
+            add(res, c)
+        A.write(res, c, sorted(res.used), out, constructed=True, more=more)
     except R.Refused as e:
         assert not out.exists()
         return str(e)
@@ -119,6 +121,67 @@ def test_an_episode_above_its_bound_under_the_first_closing_note(tmp_path, arm, 
     assert row["comparison"] == "none" and "above the hindsight bound" in row["result"] and "4.5" in row["result"], "case 8"
 
 
+ITEM, OTHER, KEY = f"ppo/{W1}/1/103", f"ppo/{W1}/3/103", "above_bound_first_note"
+STOP = "one episode is above the hindsight bound of its pair: {}. A beaten bound is a fault to repair first (D-0345; event 3453, E26)"
+USE = ("`above_bound_first_note` names {}, and it is for episodes that were above their bound on an item alone at a first closing note and that `above_bound` does not name "
+       "(T3.7e, E47)")
+
+
+def an_item_too(root):
+    """T3.7e's E47: the run of training seed 103 was stale and was played again. Under the first closing note EPISODE was above its bound, and ITEM was on one of
+    its items alone. (the laboratory, the decision)"""
+    lab = with_one_above(root)
+    d = lab.decision("A fault that a profit above its bound showed; the run is stale (10.6).")
+    played_again(lab, "ppo", d, tseed=103, change=put(profit=168.5))
+    lab.close(1, after=d)
+    return lab, d
+
+
+def named(A, lab, d, root):
+    """What a run gives with these names in its configuration: the words with which it refuses, or (the mark of its own rerun with NS_h, whether that rerun has a
+    figure, what stands at the head of the copy)."""
+    def found(i, names, still=False, both=False, aside=False):
+        def add(res, c):  # as products.add holds each item against its own bound. still: ITEM is above it now as well. aside: a refusal takes this part alone
+            try:
+                A.hold_to_bound(res, c, {ITEM} if still or c.records["ppo", W1, 2, 103]["profit"] > 250 else set())
+            except R.Refused as e:
+                if not (aside and res.first):
+                    raise
+                res.tables["waits"] = [{"what": "this part", "why": str(e)}]
+        ran = answer(A, lab, root / str(i), (add,), **({KEY: names} | ({"above_bound": names} if both else {})))
+        if isinstance(ran, str):
+            return ran
+        rerun = ran["reruns"]["C2.1", "NS_h"]
+        return rerun["mark"], bool(rerun["difference"]), [r["result"] for r in table(root / str(i), "first_closing_note") if not r["comparison"]]
+    return {"the item": found(0, {ITEM: d}), "and two more": found(1, dict.fromkeys((ITEM, EPISODE, OTHER), d)), "another": found(2, {OTHER: d}),
+            "with no such decision": found(3, {ITEM: "D-0999"}), "above it now too": found(4, {ITEM: d}, still=True),
+            "so under both keys": found(5, {ITEM: d}, still=True, both=True), "another, and that part steps aside": found(6, {OTHER: d}, aside=True)}
+
+
+def test_a_name_that_the_copy_for_the_first_closing_note_alone_reads(tmp_path):
+    """Section 12 of T3.7e's page. The run itself is what it is without that key, and a name there that covers nothing is refused."""
+    lab, d = an_item_too(tmp_path / "lab")
+    before, why = f"Before the repair under {d}: one episode was above the hindsight bound", ". For that note: "
+    assert named(A, lab, d, tmp_path) == {
+        "the item": ("", True, [f"{before} ({EPISODE}).", f"{before} on an item alone ({ITEM})."]),
+        "and two more": USE.format(f"{EPISODE}, {OTHER}"),
+        "another": USE.format(OTHER) + why + STOP.format(ITEM),
+        "with no such decision": USE.format(ITEM) + why + "the configuration names D-0999, which is not a decision in the ledger",
+        "above it now too": STOP.format(ITEM),
+        "so under both keys": USE.format(ITEM),
+        "another, and that part steps aside": USE.format(OTHER) + why + STOP.format(ITEM)}
+    reads = {(r["comparison"], r["how"]): r["mark"] for r in table(tmp_path / "0", "first_closing_note_reruns")}
+    assert reads["C2.1", "NS_h"] == f"not available ({d})" and not reads["C2.1", "raw"], "in the copy the bound is not available"
+
+
+def test_that_key_lets_no_episode_through_and_is_for_nothing_where_there_is_no_copy(tmp_path):
+    lab = with_one_above(tmp_path / "lab")
+    d = lab.decision("The episode above the bound was examined.")
+    assert answer(A, lab, tmp_path / "new key", **{KEY: {EPISODE: d}}) == answer(A, lab, tmp_path / "no key") == STOP.format(EPISODE)
+    assert answer(A, lab, tmp_path / "one note", **{KEY: {ITEM: d}}, above_bound={EPISODE: d}) == (
+        USE.format(ITEM) + ". For that note: no block that is read has a second closing note")
+
+
 def test_the_head_of_the_copy_has_a_line_for_each_decision():
     assert A.before_the_repair({"b": "D-0903", "c": "D-0902", "a": "D-0903"}) == [
         "Before the repair under D-0902: one episode was above the hindsight bound (c).", "Before the repair under D-0903: 2 episodes were above the hindsight bound (a, b)."]
@@ -178,7 +241,20 @@ FAULTS = {  # what is wrong: (the words of confirm.py, what replaces them)
     "a name covers every episode": ("over = sorted(found - named.keys())", "over = sorted(() if named else found)"),
     "the fallback passes like the rest": ('named = {} if c.log.config.get("fallback") else c.log.config.get("above_bound", {})',
                                           'named = c.log.config.get("above_bound", {})'),
-    "a name that covers nothing is accepted": ('idle = sorted(config.get("above_bound", {}).keys() - res.above)', "idle = []")}
+    "a name that covers nothing is accepted": ('idle = sorted(config.get("above_bound", {}).keys() - res.above)', "idle = []"),
+    # the key that the copy alone reads
+    "that key lets through what is above its bound now": ('else c.log.config.get("above_bound", {})\n',
+                                                          'else c.log.config.get("above_bound", {}) | c.log.config.get("above_bound_first_note", {})\n'),
+    "that key takes the bound from the run itself": ('named = set(c.log.config.get("above_bound", {}).values())',
+                                                     'named = {*c.log.config.get("above_bound", {}).values(), *c.log.config.get("above_bound_first_note", {}).values()}'),
+    "the copy does not read that key": (' | log.config.get("above_bound_first_note", {})', ""),
+    "a name there that covers nothing is accepted": ("if idle := sorted(names.keys() - then.above.difference(", "if idle := sorted(set() - then.above.difference("),
+    "a name there for a whole episode is accepted": (".difference(whole, ", ".difference("),
+    "a name under both keys is accepted": ('.difference(whole, c.log.config.get("above_bound", {}))', ".difference(whole)"),
+    "the refusal does not say why there is no such copy": ('before or "no block that is read has a second closing note"', '""'),
+    "nor why a part of it is missing": ('x["why"] for x in then.tables.get("waits", []) if x not in res.tables.get("waits", [])', "()"),
+    "nor that there is no second note": ('before or "no block that is read has a second closing note"', "before"),
+    "the head of the copy does not name the item's repair": (', *before_the_repair(on_an_item, " on an item alone")', "")}
 
 
 def cases(A, lab, d, root):
@@ -191,10 +267,14 @@ def cases(A, lab, d, root):
 
 
 def test_each_planted_fault_makes_an_answer_wrong(tmp_path):
-    lab = with_one_above(tmp_path / "lab")
+    lab, (repaired, by) = with_one_above(tmp_path / "lab"), an_item_too(tmp_path / "repaired")
     d, source = lab.decision("The episode above the bound was examined."), Path(A.__file__).read_text()
-    right = cases(A, lab, d, tmp_path / "right")
-    assert [isinstance(x, str) for x in right] == [True, False, True, True, True] and right[1] == [f"not available ({d})", ""]
+
+    def found(A, root):
+        return cases(A, lab, d, root), named(A, repaired, by, root / "named"), answer(A, lab, root / "one note", **{KEY: {ITEM: d}}, above_bound={EPISODE: d})
+    right = found(A, tmp_path / "right")
+    assert [isinstance(x, str) for x in right[0]] == [True, False, True, True, True] and right[0][1] == [f"not available ({d})", ""]
+    assert [isinstance(x, str) for x in right[1].values()] == [False] + 6 * [True] and isinstance(right[2], str)
     for i, (name, (old, new)) in enumerate(FAULTS.items()):
         assert source.count(old) == 1, name
         file = tmp_path / f"faulty{i}.py"
@@ -203,7 +283,7 @@ def test_each_planted_fault_makes_an_answer_wrong(tmp_path):
         faulty = sys.modules[file.stem] = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(faulty)
         faulty.TEST_WORLDS, faulty.TEST_SEEDS = 2, 4
-        assert cases(faulty, lab, d, tmp_path / file.stem) != right, name
+        assert found(faulty, tmp_path / file.stem) != right, name
 
 
 # ----------------------------------------------------------------------------------------- 11: the fallback of 5.4

@@ -20,7 +20,8 @@ What this code cannot see, and a person checks before a run of it is cited:
   - that the decision in a later closing note's `after=` says what it corrects and whether a score had been read, with Hari's approval if so;
   - that a run in the mode checks came before the first run in the mode tests;
   - that each second count behind `recount` and `recount_models` agrees with the first (D-0345, point 3);
-  - that the decision behind an episode in `above_bound` names the cause and says what becomes of the bound (E26 in event 3453);
+  - that the decision behind an episode in `above_bound` names the cause and says what becomes of the bound (E26 in event 3453), and that the one behind an episode
+    in `above_bound_first_note` is the decision of its repair (T3.7e, E47);
   - that the decision behind `held_fault` says how far the fault reaches and, for P42 and for a count of held-input days that alone is wrong, that the
     recorded observations of the named episodes were looked at and were right (events 3588 and 3706);
   - that the decisions behind `versions`, `attempts`, `training_runs`, `recorded`, `normaliser`, `c_run` and `held_days` hold what the configuration takes
@@ -1886,13 +1887,30 @@ def repaired_since(c, then):
     return {x: stale[run] for x, both in runs.items() for run in both if run in stale}
 
 
-def before_the_repair(repaired):
-    """What stands at the head of that copy, once for each decision, or a reader sees other figures and not why (event 3798). It gives no profit."""
+def before_the_repair(repaired, on=""):
+    """What stands at the head of that copy, once for each decision, or a reader sees other figures and not why (event 3798). It gives no profit. on: where these
+    episodes were above it, if not as a whole."""
     out = []
     for d in sorted({*repaired.values()}):
         over = sorted(x for x, by in repaired.items() if by == d)
-        out.append(f"Before the repair under {d}: {episodes(len(over))} {'was' if len(over) == 1 else 'were'} above the hindsight bound ({', '.join(over)}).")
+        out.append(f"Before the repair under {d}: {episodes(len(over))} {'was' if len(over) == 1 else 'were'} above the hindsight bound{on} ({', '.join(over)}).")
     return out
+
+
+def then_on_an_item(res, c, before):
+    """The names of `above_bound_first_note` {episode: the decision on it}, which the copy alone reads (T3.7e, E47). Each has to have been above its bound there
+    on an item alone: one above it as a whole needs no name (repaired_since), and `above_bound` covers both states. before: what under_first_note gave."""
+    names = c.log.config.get("above_bound_first_note", {})
+    then, at_the_time = before if isinstance(before, tuple) else (Results(), None)
+    whole = held_to_the_bound(at_the_time)["above"] if at_the_time else ()
+    if idle := sorted(names.keys() - then.above.difference(whole, c.log.config.get("above_bound", {}))):
+        if at_the_time:  # a part of the copy that was refused is not in it, and left a row that the run itself does not have
+            why = "; ".join(x["why"] for x in then.tables.get("waits", []) if x not in res.tables.get("waits", []))
+        else:
+            why = before or "no block that is read has a second closing note"
+        raise R.Refused(f"`above_bound_first_note` names {', '.join(idle)}, and it is for episodes that were above their bound on an item alone at a first closing note and that "
+                        f"`above_bound` does not name (T3.7e, E47)" + (f". For that note: {why}" if why else ""))
+    return names
 
 
 def under_first_note(c, res, more=()):
@@ -1902,7 +1920,7 @@ def under_first_note(c, res, more=()):
         if not (log := R.at_first_closing(c.log, tuple(c.closed))):
             return None
         then = R.check(log, tuple(c.closed))
-        log.config["above_bound"] = repaired_since(c, then) | log.config.get("above_bound", {})
+        log.config["above_bound"] = repaired_since(c, then) | log.config.get("above_bound", {}) | log.config.get("above_bound_first_note", {})
         found = results(then, tuple(res.verdicts), res.sens)
         found.first = True
         for add in more:
@@ -1967,6 +1985,7 @@ def write(res, c, inputs, out, constructed=False, more=()):
         raise R.Refused(f"`above_bound` names {', '.join(idle)}, and no episode there is above the bound (E26)")
     before = under_first_note(c, res, more)
     then, at_the_time = before if isinstance(before, tuple) else (Results(), None)
+    on_an_item = then_on_an_item(res, c, before)
     confirmatory = {f for f, v in res.verdicts.items() if is_judged(v)}
 
     claims, late, sentences = {}, {}, res.sentences
@@ -1994,7 +2013,8 @@ def write(res, c, inputs, out, constructed=False, more=()):
     tables = tables_of(res, c)
     if at_the_time:  # D27: every table of the run, not the confirmatory ones alone
         tables |= {"first_closing_note" if name == "confirmatory" else f"first_closing_note_{name}": rows for name, rows in tables_of(then, at_the_time).items()}
-        tables["first_closing_note"][:0] = [{"family": ", ".join(res.verdicts), "comparison": "", "result": x} for x in before_the_repair(repaired_since(c, at_the_time))]
+        repairs = [*before_the_repair(repaired_since(c, at_the_time)), *before_the_repair(on_an_item, " on an item alone")]
+        tables["first_closing_note"][:0] = [{"family": ", ".join(res.verdicts), "comparison": "", "result": x} for x in repairs]
         tables["first_closing_note_runs"] = [{"run_id": r["run_id"], "arm": r["arm"], "now": r["why"]} for r in others if r["run_id"] in then.used - res.used]
     elif before:
         tables["first_closing_note"] = [{"family": ", ".join(res.verdicts), "comparison": "none", "result": before}]
