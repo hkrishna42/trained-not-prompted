@@ -641,7 +641,7 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
         fits = {kind: [next(got) for _ in depts] for kind in KINDS}
         tests = list(go(partial(refit, theirs, cal, test_windows, spec, files.T, "test stores"), depts, [p["beta"] for p in fits["primary"]]))
         seconds["refits"] = time.perf_counter() - started - sum(seconds.values())
-    memory, cpu = usage()  # once the workers have ended, and before git is called
+    memory, cpu = usage(jobs)  # once the workers have ended, and before git is called
 
     skus, sku_report, envelope = sku_records(c, fits, classes, bands)
     levels = level_envelope(fits, len(windows) - 1)
@@ -734,11 +734,13 @@ def code_version() -> dict:
             "commit": git("rev-parse", "HEAD"), "uncommitted_changes": bool(git("status", "--porcelain", "--", CODE, *RESTS_ON))}
 
 
-def usage() -> tuple[dict, float]:
-    """(the largest resident size of this process and of any one worker that has ended, in bytes; CPU seconds of all)."""
+def usage(jobs: int) -> tuple[dict, float]:
+    """(the largest resident size of this process and of any one worker that has ended, in bytes; CPU seconds of all).
+    The system counts every program this process ever started. With one job none of them is a worker."""
     unit = 1 if sys.platform == "darwin" else 1024
-    main, workers = (resource.getrusage(who) for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN))
-    return {"main_process": main.ru_maxrss * unit, "largest_worker": workers.ru_maxrss * unit}, sum(x.ru_utime + x.ru_stime for x in (main, workers))
+    main, children = (resource.getrusage(who) for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN))
+    seconds = lambda x: x.ru_utime + x.ru_stime
+    return {"main_process": main.ru_maxrss * unit, "largest_worker": children.ru_maxrss * unit if jobs > 1 else 0}, seconds(main) + (seconds(children) if jobs > 1 else 0)
 
 
 def main(argv) -> None:

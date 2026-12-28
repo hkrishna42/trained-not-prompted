@@ -8,6 +8,8 @@ import hashlib
 import json
 import math
 import re
+import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
@@ -946,6 +948,14 @@ def test_time_and_memory_are_recorded(done):
     assert set(r["seconds"]) == {"reading", "candidates", "refits", "total", "cpu"}
     parts = [r["seconds"][k] for k in ("reading", "candidates", "refits")]
     assert min(parts) > 0 and sum(parts) <= r["seconds"]["total"] < 3600 and r["seconds"]["cpu"] > 0
+
+
+def test_a_program_that_ran_before_is_no_worker():
+    """The system counts every program that a process ever started. With one process there is no worker, whatever ran before."""
+    subprocess.run([sys.executable, "-c", "b'x' * 60_000_000"], check=True)
+    (with_workers, both), (alone, cpu) = fit.usage(2), fit.usage(1)
+    assert alone["largest_worker"] == 0 and with_workers["largest_worker"] > 60_000_000
+    assert 0 < cpu < both  # though measured later
 
 
 def test_a_run_needs_the_marker_flag(tmp_path, done):
