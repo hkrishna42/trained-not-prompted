@@ -87,10 +87,12 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
 The days on file (protocol 10.4, 10.5, 9.4 and 7.1). In an official run each answer of an arm is on the disk before it is played: a
 line {"day": 0, "action": {"price": [...], "order": [...]}} in blobs/<world_id>__seed<s>.jsonl, for the reference arms too. This
 process writes it and the episode's waits, so nothing is added once the run has ended. For llm-A, llm-B and llm-C the client's
-call log is that file. An official run that plays an episode again whose last attempt failed, or has no end on record, is refused
-unless a note of run-operator's in the form of 7.1 serves it: an attempt without its note is never used. The runner finds both in
-the harness's ledger, which it reads once, up to the run's own start and before it starts any process for an episode. Nothing of
-it goes to those processes.
+call log is that file. "On the disk" means that os.fsync has returned: a Mac that crashes or loses its power can still lose the
+last lines, as its manual of fsync says.
+An official run that plays an episode again whose last attempt failed, or has no end on record, is refused unless a note of
+run-operator's in the form of 7.1 serves it: an attempt without its note is never used. The runner finds both in the harness's
+ledger, which it reads once, up to the run's own start and before it starts any process for an episode. Nothing of it goes to
+those processes.
 - The arm hears the same mornings from day 0. Up to the last day on file what is on file is played, whatever the arm answers now, and
   the days on which it answers otherwise are counted. After that the arm's answers are played. The run's own file has the days from
   file before the first morning, all in one step.
