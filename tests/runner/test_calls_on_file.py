@@ -259,6 +259,14 @@ def test_the_runner_stops_at_a_prompt_that_is_not_the_logged_one(lab, outage):
     assert run.exit and (run.episodes, run.asked) == ([], [])
 
 
+def changes_day_0(lab):
+    """The first reply in run 1's log gets another order. Every line can still be read, so only the sha256 tells."""
+    file, one, nine = lab.folder(1) / LOG, '\\"order\\": 1', '\\"order\\": 9'
+    text = file.read_text()
+    assert one in text.split("\n")[0]
+    file.write_text(text.replace(one, nine, 1))
+
+
 @pytest.mark.parametrize("what", ["changed", "a day missing", "a day missing before the one from which it is lost"])
 def test_a_log_that_is_not_what_the_first_attempt_left_is_refused(lab, outage, what):
     """10.4: the runner "stops" if the sha256 is not the one in the ledger, and "a day that is missing before one that is on file, is not
@@ -266,9 +274,7 @@ def test_a_log_that_is_not_what_the_first_attempt_left_is_refused(lab, outage, w
     log, result = outage
     lab.broke(1, "".join(log if what == "changed" else [*log[:3], *log[4:]]), result)
     if what == "changed":
-        one, nine = '\\"order\\": 1', '\\"order\\": 9'
-        assert one in log[0]
-        (lab.folder(1) / LOG).write_text("".join(log).replace(one, nine, 1))
+        changes_day_0(lab)
     lab.notes_the_end_of(1, result, files="lost:5," + lab.hashes(1, LOG) if what.endswith("lost") else "ledger")
     run = lab.plays(2)
     assert run.exit and run.started == 0 and run.episodes is None and run.asked == []
@@ -386,11 +392,11 @@ def test_an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without
 @pytest.mark.parametrize("what", ["gone", "changed"])
 def test_an_episode_whose_answers_are_gone_is_not_asked_anew(lab, whole, what):
     """10.4, on a run that is set aside: an episode whose answers do not lie in a file with its hash is played anew only "if the arm's answers
-    repeat. Otherwise it is missing". A model's do not, so the runner refuses to play it, from that file or anew."""
+    repeat. Otherwise it is missing". A model's do not, so the runner refuses to play it, from that file or anew. (Corrected on 28 December:
+    "changed" was an empty line at the end of the log, which the runner refuses whatever the sha256.)"""
     again(lab, whole, gone=[LOG] if what == "gone" else [])
     if what == "changed":
-        with open(lab.folder(1) / LOG, "a") as f:
-            f.write("\n")
+        changes_day_0(lab)
     run = lab.plays(2, decision=lab.sets_aside(1))
     assert run.exit and run.started == 0 and run.episodes is None and run.asked == []
     assert LOG in run.said
