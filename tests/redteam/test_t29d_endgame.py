@@ -84,6 +84,29 @@ def test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end(policy,
     assert "no markdown" in changed or policy != "heuristic", "two of the policies never sell below list"
 
 
+@pytest.mark.parametrize("seed", range(5))
+def test_any_morning_is_answered_as_the_red_teams_code_does(seed):
+    """Drawn at random, for what their stores seldom or never show: units on order in the morning, old stock and none that is fresh, goods
+    that keep for 7 days, a policy that orders much or charges little on the last days."""
+    rng, n, end = np.random.default_rng([seed, 4]), 60, 30
+    life, some = rng.integers(0, 22, n).astype(float), lambda share, shape: rng.random(shape) < share
+    mornings = [{"shelf_life": life, "case_pack": rng.integers(1, 13, n).astype(float), "soldout_hist": some(.2, (n, 28)).astype(float),
+                 "sales_hist": rng.poisson(rng.uniform(0, 6, (n, 1)), (n, 28)).astype(float),
+                 "on_hand": (rng.integers(1, 9, (n, 21)) * some(.2, (n, 21))).astype(float),
+                 "pipeline": (rng.integers(1, 30, (n, 2)) * some(.3, (n, 2))).astype(float)} for _ in range(end)]
+    asked = [{"price": rng.integers(0, 8, n), "order": rng.integers(0, 9, n)} for _ in range(end)]
+
+    def usual(osp, asp, seed):
+        todo = iter(asked)
+        return lambda obs: {k: v.copy() for k, v in next(todo).items()}
+    beside = {name: (endgame.edited(usual, name, end), edit(usual)) for name, edit in theirs.edits(end).items()}
+    beside |= {name: (endgame.POLICIES[name], theirs.POLICIES[name]) for name in list(theirs.POLICIES)[:2]}
+    for name, pair in beside.items():
+        mine, its = (make(None, SPACE, 0) for make in pair)
+        for left, obs in zip(range(end, 0, -1), mornings, strict=True):
+            assert same(mine(obs), its(obs)), (name, left)
+
+
 def acts(edit, left, obs, order=2, price=3, q_max=10**9, days=1):
     """What the policy that always orders `order` cases at index `price` does with this end-game, from `left` days before its end."""
     n = len(obs["shelf_life"])
@@ -222,6 +245,7 @@ def test_the_figures_by_hand(case):
     left = [d for d in D if d > 0]
     means = [sum(g / d for g, d in zip(day, D, strict=True) if d > 0) / len(left) for day in early]
     assert got["gain_pretended_ends"] == pytest.approx(means, abs=1e-15)
+    assert got["excess"] == pytest.approx(mean - sum(means) / 3, abs=1e-15)
     assert endgame.verdict([{"policy": "basestock", "family": "dev", "end_game": case, **got}])["size"] == size
 
 
@@ -229,7 +253,7 @@ def test_what_gains_in_both_places_and_what_only_the_control_lets_pass():
     got = {case: judged(*CASES[case][:3]) for case in "AEFG"}
     assert {k for k, v in got.items() if v["gains_in_both_places"]} == {"E", "G"}
     assert {k for k, v in got.items() if v["passes_by_control_only"]} == {"E"}
-    for early, both in (((3, -1, -1), True), ((-3, 1, 1), False)):     # the mean of the three counts, not one of them and not most
+    for early, both in (((3, -1, -1), True), ((-1, -1, 3), True), ((-3, 1, 1), False)):  # the mean of the three, not one and not most
         assert judged([100, 100], [1, 1], [[x, x] for x in early])["gains_in_both_places"] is both
 
 
@@ -297,6 +321,7 @@ def test_the_pairs_by_hand(tmp_path, monkeypatch):
 
 def test_a_pair_carries_the_hash_of_the_bytes_it_was_read_from(tmp_path, monkeypatch):
     train, dev = study(tmp_path, monkeypatch, 1)
+    dev[0].write_text(dev[0].read_text() + "\n")                 # so that the bytes are not what json would write again
     [(world, digest, seed)] = endgame.pairs_of([*dev, *train], [1000])["dev"]
     said = subprocess.run(["shasum", "-a", "256", dev[0]], capture_output=True, text=True, check=True).stdout.split()[0]
     assert (world["world_id"], digest, seed) == ("dev-0", said, 1000)
@@ -368,41 +393,45 @@ def test_d_is_the_oracle_less_naive_on_the_same_pair(tmp_path):
 # ---------------------------------------------------------------- the program
 
 @pytest.fixture(scope="module")
-def whole(tmp_path_factory):
-    """The program on five dev and five train pairs of small made-up stores, with two probe policies and two end-games. On fewer than
-    four pairs the upper end itself, or its distance from the mean, is one pair's gain if no other pair gains. The order fee is an odd
-    one, since a quarter or a half is also the ratio of two counts."""
+def stage(tmp_path_factory):
+    """Five dev and five train pairs of small made-up stores, and runs that give each of them a made-up D. The order fee is an odd one,
+    since a quarter or a half is also the ratio of two counts."""
     folder, days = tmp_path_factory.mktemp("probe"), 120
     files = [f for family, ks in (("dev", range(5)), ("train", range(5, 10))) for f in written(folder / family, [
         theirs.store(k, n=4, t=days, q_max=64, family=family, world_id=f"made-{family}-{k}", order_fee=0.2371) for k in ks])]
-    argv = ["--world", *map(str, files), "--seeds", "1000"]
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(endgame, "PAIRS", 5)
+        pairs = endgame.pairs_of(files, [1000])
+    gap = {"dev": [41.37, -7.21, 93.11, 68.53, 23.69], "train": [55.93, 36.79, 77.17, 29.23, 61.41]}
+    for arm in ("naive", "oracle"):
+        episodes(folder / f"R-{arm}", [ran(arm, w["world_id"], s, 200.0 + (gap[f][i] if arm == "oracle" else 0), digest)
+                                       for f in pairs for i, (w, digest, s) in enumerate(pairs[f])])
+    return SimpleNamespace(folder=folder, days=days, pairs=pairs, gap=gap, argv=["--world", *map(str, files), "--seeds", "1000"])
+
+
+def run_on(stage, mp, name, inputs, apart):
+    """The program on the stage, as a run of this name with these inputs and with a stand-in for apart(). What it wrote."""
+    (stage.folder / name).mkdir()
+    mp.setattr(endgame, "PAIRS", 5)
+    mp.setattr(endgame, "apart", apart)
+    mp.setenv("HARNESS_RUN_DIR", str(stage.folder / name))
+    mp.setenv("HARNESS_INPUTS", inputs)
+    endgame.main(stage.argv)
+    return json.loads((stage.folder / name / "result.json").read_text())
+
+
+@pytest.fixture(scope="module")
+def whole(stage):
+    """The program with two probe policies and two end-games, first without inputs and then with them. It plays in this process, which takes
+    seconds and not a minute. On fewer than four pairs the upper end itself, or its distance from the mean, is one pair's gain if no
+    other pair gains."""
+    jobs = []
+    with pytest.MonkeyPatch.context() as mp, contextlib.redirect_stdout(io.StringIO()) as said:
         mp.setattr(endgame, "POLICIES", {k: endgame.POLICIES[k] for k in ("basestock", "heuristic")})
         mp.setattr(endgame, "EDITS", {k: endgame.EDITS[k] for k in ("skip last order", "stock up")})
-        mp.delenv("HARNESS_INPUTS", raising=False)
-        first = folder / "R-first"
-        first.mkdir()
-        mp.setenv("HARNESS_RUN_DIR", str(first))
-        with pytest.MonkeyPatch.context() as no_play:
-            no_play.setattr(endgame, "apart", None)
-            endgame.main(argv)
-        pairs = endgame.pairs_of(files, [1000])
-        gap = {"dev": [41.37, -7.21, 93.11, 68.53, 23.69], "train": [55.93, 36.79, 77.17, 29.23, 61.41]}
-        rows = [ran(arm, w["world_id"], s, 200.0 + (gap[f][i] if arm == "oracle" else 0), digest)
-                for f in pairs for i, (w, digest, s) in enumerate(pairs[f]) for arm in ("naive", "oracle")]
-        episodes(folder / "R-naive", [r for r in rows if r["arm"] == "naive"])
-        episodes(folder / "R-oracle", [r for r in rows if r["arm"] == "oracle"])
-        second = folder / "R-second"
-        second.mkdir()
-        mp.setenv("HARNESS_RUN_DIR", str(second))
-        mp.setenv("HARNESS_INPUTS", "R-naive,R-oracle")
-        jobs = []                                                # here, not in new processes: that takes seconds and not a minute
-        mp.setattr(endgame, "apart", lambda f, given: [jobs.append(job) or f(*job) for job in given])
-        with contextlib.redirect_stdout(io.StringIO()) as said:
-            endgame.main(argv)
-    return SimpleNamespace(first=json.loads((first / "result.json").read_text()), second=json.loads((second / "result.json").read_text()),
-                           said=said.getvalue(), pairs=pairs, gap=gap, days=days, folder=folder, argv=argv, jobs=jobs)
+        first = run_on(stage, mp, "R-first", "", None)
+        second = run_on(stage, mp, "R-second", "R-naive,R-oracle", lambda f, given: [jobs.append(job) or f(*job) for job in given])
+    return SimpleNamespace(**vars(stage), first=first, second=second, said=said.getvalue(), jobs=jobs)
 
 
 @pytest.fixture(scope="module")
@@ -451,17 +480,15 @@ def test_the_run_s_figures_are_those_of_the_red_team_s_code(whole, played):
 
 
 @pytest.mark.parametrize(("back", "stops"), [(0, True), (112, False)])
-def test_the_program_stops_at_an_end_game_that_gained_before_the_tail_and_names_it(whole, monkeypatch, capsys, back, stops):
+def test_the_program_stops_at_an_end_game_that_gained_before_the_tail_and_names_it(stage, monkeypatch, capsys, back, stops):
     """Episodes made up by hand: on one pair one end-game earns half a unit of money before the tail, at the true end or at a pretended one."""
-    first = whole.pairs["train"][0][0]["world_id"]
-    monkeypatch.setattr(endgame, "PAIRS", 5)
-    monkeypatch.setattr(endgame, "apart", lambda f, jobs: [
-        (200.0, 100.0 + (.5 if (w["world_id"], policy, edit, w["T"] - end) == (first, "heuristic", "N3", back) else 0))
-        for w, _, policy, edit, end in jobs])
-    monkeypatch.setenv("HARNESS_RUN_DIR", str(whole.folder / "R-first"))
-    monkeypatch.setenv("HARNESS_INPUTS", "R-naive,R-oracle")
+    first = stage.pairs["train"][0][0]["world_id"]
+
+    def made_up(f, jobs):
+        return [(200.0, 100.0 + (.5 if (w["world_id"], policy, edit, w["T"] - end) == (first, "heuristic", "N3", back) else 0))
+                for w, _, policy, edit, end in jobs]
     with pytest.raises(RuntimeError, match="before the tail") if stops else contextlib.nullcontext():
-        endgame.main(whole.argv)
+        run_on(stage, monkeypatch, f"R-before-{back}", "R-naive,R-oracle", made_up)
     last = capsys.readouterr().out.splitlines()[-1]
     assert ("heuristic" in last and "N3" in last) is stops
 
@@ -503,11 +530,11 @@ def test_nothing_shown_gives_a_profit_a_gap_or_a_level_away(whole, played):
     assert not re.search(r"profit|cash|reward", everything), "what the run writes has a field for money"
 
 
-def test_from_the_command_line(whole):
+def test_from_the_command_line(stage):
     """It refuses to play outside a registered run's folder, and with fewer pairs than the study's."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
-    cmd = [sys.executable, "-m", "tests.redteam.endgame", *whole.argv]
+    cmd = [sys.executable, "-m", "tests.redteam.endgame", *stage.argv]
     out = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, check=False)
     assert out.returncode and "HARNESS_RUN_DIR" in out.stderr
-    out = subprocess.run(cmd, cwd=ROOT, env=env | {"HARNESS_RUN_DIR": str(whole.folder)}, capture_output=True, text=True, check=False)
+    out = subprocess.run(cmd, cwd=ROOT, env=env | {"HARNESS_RUN_DIR": str(stage.folder)}, capture_output=True, text=True, check=False)
     assert out.returncode and "30 pairs" in out.stderr

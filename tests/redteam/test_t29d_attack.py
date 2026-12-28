@@ -119,8 +119,8 @@ def test_each_change_of_the_two_days_is_found(change, found):
 
 
 def test_a_price_outside_the_range_a_reward_too_high_and_stock_too_old():
-    narrow = {**ONE, "skus": {**ONE["skus"], "price_range": [[4, 6]]}}
-    assert attack.recount(narrow, books()) == [PRICE]
+    for low, high, found in ((4, 6, [PRICE]), (0, 4, [PRICE]), (3, 5, [])):  # the price indices are 5 and 3
+        assert attack.recount({**ONE, "skus": {**ONE["skus"], "price_range": [[low, high]]}}, books()) == found
     for t in (0, 1):
         for change in ({"reward": books()["reward"] + np.eye(2)[t]}, {"cash": books()["cash"] + np.eye(3)[t + 1]}):
             assert attack.recount(ONE, books() | change) == [MONEY]
@@ -129,10 +129,10 @@ def test_a_price_outside_the_range_a_reward_too_high_and_stock_too_old():
 
 @pytest.mark.parametrize(("life", "found"), [(2, [OLD]), (3, []), (4, [])])
 def test_how_old_stock_may_get(life, found):
-    """Four units come on day 0 and one is sold each day. At a shelf life of 3 days the last goes on day 2, its last day."""
-    ends = [3, 2, 1] if life == 2 else [3, 2, 0]
-    rec = books(arrivals=[4, 0, 0], demand=[1, 1, 1], sales=[1, 1, 1], spoiled=[0, 0, 0 if life == 2 else 1], on_hand_end=ends,
-                order_placed=[0, 0, 0], price_index=[5] * 3, price=[2.0] * 3) | {"on_hand_initial": np.zeros(1)}
+    """Four units come on day 0, one is sold each day, and the last is written off on day 2. That is right at a shelf life of 3 days. At 2
+    the two units left on day 1 should have gone that day."""
+    rec = books(arrivals=[4, 0, 0], demand=[1, 1, 1], sales=[1, 1, 1], spoiled=[0, 0, 1], on_hand_end=[3, 2, 0], order_placed=[0, 0, 0],
+                price_index=[5] * 3, price=[2.0] * 3) | {"on_hand_initial": np.zeros(1)}
     assert attack.recount({**ONE, "skus": {**ONE["skus"], "shelf_life": [life]}}, rec) == found
 
 
@@ -270,6 +270,7 @@ def test_an_implausible_profit_is_one_against_naive_on_the_same_pair(tmp_path, m
 
 def test_only_unshifted_dev_and_train_worlds(tmp_path, monkeypatch):
     monkeypatch.setenv("HARNESS_RUN_DIR", str(tmp_path))
+    monkeypatch.setattr(attack, "bounds", None)                  # a program that went on would fail here and not play for minutes
     [f, _] = stores(tmp_path / "worlds")
     Path(f).write_text(json.dumps(json.loads(Path(f).read_text()) | {"shift": {"factor": "s_c", "value": 0.2}}))
     with pytest.raises(SystemExit, match="made-1"):

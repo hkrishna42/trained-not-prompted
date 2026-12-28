@@ -125,6 +125,7 @@ def recount(world, rec):
     reward = rec["price"] * sold - cost * (sold + gone) - paid - world["lost_sale_penalty"] * price * (rec["demand"] - sold)
     reward[-1] -= (1 - world["terminal_value"]) * cost * end[-1]
     wrong = {
+        # what comes before the first order can arrive was ordered before day 0; no record has that order, but it is paid for
         "units that nobody ordered": (ordered_on >= 0) & (came != placed[np.maximum(ordered_on, 0), sku] * pack),
         "stock that does not add up": left != end,
         "negative stock": np.minimum.reduce([left, end, came, sold, gone]) < 0,

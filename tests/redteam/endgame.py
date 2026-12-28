@@ -256,7 +256,7 @@ def judge(gain, before, inside, D):
     upper_d, upper_c = d.mean() + wide[0], c.mean() + wide[1]
     u = min(upper_d, upper_c)
     return {"gain_true_end": float(d.mean()), "gain_pretended_ends": [float(x.mean()) for x in early],
-            "upper_true_end": float(upper_d), "upper_excess": float(upper_c), "u": float(u),
+            "excess": float(c.mean()), "upper_true_end": float(upper_d), "upper_excess": float(upper_c), "u": float(u),
             "signed_gate_fires": bool(d.mean() > wide[0]),
             "gains_in_both_places": bool(d.mean() > 0 and np.mean(early) > 0),
             "passes_by_control_only": bool(upper_d > PASSES >= u),

@@ -7,6 +7,8 @@ kept so that T2.9 can run them again on T2.6's stores.
   their own. No value comes from M5 and no store is one of the study's.
 - **No figure from these scripts may reach the paper.** What they print is scratch. Send it to `out/`, which git ignores.
 - **They are no tests.** pytest does not collect them, and `make test` does not run them.
+- **T2.9 has programs of its own** (T2.9d): `endgame.py` and `attack.py` in this folder, not in `scripts/`. They take the study's
+  stores and run under `./h run exec`. `docs/review_responses/T2.9d-expected.md` says what they do and how T2.9 runs them.
 
 ## What each script tries
 
