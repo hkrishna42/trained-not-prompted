@@ -40,6 +40,8 @@ from labkit import Lab
 import experiments.evaluate as ev
 from scripts import worlds as W
 
+PROTOCOL = "docs/RESEARCH_PROTOCOL.md", "docs/env_spec.md"      # what the freeze of that name holds in this lab too
+
 
 def rows(file):
     return [json.loads(line) for line in file.read_text().splitlines()]
@@ -98,7 +100,7 @@ def lay(lab, beside):
         return f"stores/{name}"
     (lab.tree / "stores").mkdir()
     (lab.tree / "docs").mkdir(exist_ok=True)
-    for f in ("pyproject.toml", "uv.lock", ".gitignore", "docs/protocol.md"):
+    for f in ("pyproject.toml", "uv.lock", ".gitignore", *PROTOCOL):
         shutil.copyfile(ROOT / f, lab.tree / f)
     places = {k: [put(Path(w).name, S.small(int(Path(w).stem.removeprefix("small-")))) for w in beside["config"][k]] for k in ("train_worlds", "curve_worlds")}
     return put("config.json", beside["config"] | places | {
@@ -119,7 +121,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="throwaway-lab-") as tmp:
         lab = Lab(Path(tmp).resolve(), S.small(8))
         config = lay(lab, beside)
-        lab.freeze("protocol", "docs/protocol.md")
+        lab.freeze("protocol", *PROTOCOL)
         env = {k: v for k, v in os.environ.items() if not k.startswith(("HARNESS_", "GIT_"))} | {"HARNESS_KEY_FILE": lab.env["HARNESS_KEY_FILE"]}
         for command in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "a throwaway lab with simulated stores"]):
             subprocess.run(["git", "-c", "user.name=throwaway lab", "-c", "user.email=throwaway@invalid", "-c", "commit.gpgsign=false", *command],
