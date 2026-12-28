@@ -402,9 +402,11 @@ REPOSITORY = os.environ.get("LAB_REPOSITORY", ROOT)  # breaks_t35b.py runs this 
 
 
 def left_by(run, tree):
-    """Every file of a run, by its name, without what no two runs share: clock times, and the paths of the tree and of the arm's folder."""
+    """Every file and folder of a run, by its name, without what no two runs share: clock times, and the paths of the tree and of the
+    arm's folder."""
     out = {}
     for f in run.rglob("*"):
+        out[str(f.relative_to(run))] = "a folder"
         if f.is_file():
             text = f.read_text().replace(str(tree), "TREE")
             if f.name == "llm_calls.jsonl":
@@ -419,7 +421,8 @@ def left_by(run, tree):
 @pytest.mark.parametrize("arm, kind", [("naive", "dev"), ("llm-A", "smoke")])
 def test_a_dev_run_and_a_smoke_run_leave_what_they_left_before(tmp_path, arm, kind):
     """T3.5b (6): "In dev and smoke runs nothing changes". The runner of the commit before plays the same episode from its own files. This test
-    is green from the start."""
+    is green from the start; breaks_t35b.py has what turns it red. A later task that changes a dev or a smoke run on purpose moves
+    BEFORE to its own last commit and says so here."""
     left = []
     for when in ("before", "now"):
         (tmp_path / when).mkdir()
