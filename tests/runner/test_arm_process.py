@@ -380,14 +380,17 @@ def test_what_an_arm_prints_is_never_read_as_a_result(tree, honest):
     assert not any(differ(episodes, honest[:1]))
 
 
-@pytest.mark.parametrize("stream, then", [("stdout", "plays on"), ("stderr", "plays on"), ("stdout", "fails"), ("stderr", "fails when it is loaded")])
+@pytest.mark.parametrize("stream, then", [("stdout", "plays on"), ("stderr", "plays on"), ("descriptor 1", "plays on"), ("stdout", "fails"),
+                                          ("stderr", "fails when it is loaded")])
 def test_what_an_arm_prints_is_kept_as_a_log_that_git_does_not_hold(tree, stream, then):
     """X1: "What the arm prints is kept as a log", and "on a store built from M5 that log stays out of git". The harness commits
     a run's own output (stdout.log) and its folder, all but blobs/, and no world file says what its store was built from. So the
     log has to lie in blobs/ in every run, and nothing the arm says may stand elsewhere, not even the error it fails with
     (D-0331; this test first took either place). The arm says more than a pipe holds: a runner that reads it too late would
-    stand still. Two episodes, so none of them is lost."""
+    stand still. It also says it past Python, as a solver's library does. Two episodes, so none of them is lost."""
     says = f'print("said by the arm", len(obs), "." * 20000, file=__import__("sys").{stream})'
+    if stream == "descriptor 1":
+        says = 'not __import__("os").write(1, b"said by the arm %d %s\\n" % (len(obs), b"." * 20000))'
     does = PLAIN if then == "plays on" else '{}["said by the arm, at last"]'
     add(tree, "talks", f"obs = range(23)\n{says}\n{does}" if "loaded" in then else RETURNS.replace("ACTION", f"{says} or {does}"))
     out, episodes, rd = run(tree, "talks", SHORT, seeds=(0, 1) if then == "plays on" else (0,))
@@ -668,7 +671,8 @@ def failed_by_its_own_doing(tree, outcome):
 def test_an_arm_that_fails_by_its_own_doing_fails_the_run_and_gets_no_second_process(tree, what):
     """Protocol 9.4 on arms without model-written code: "An exception, …, an answer that is no JSON or has the wrong shape or type,
     or the end of the arm's process by its own doing, is the programming error env_spec section 6 says it is". Shapes and types
-    are in the test above. For no JSON, the arm writes into whatever its process has open but its output."""
+    are in the test above. For no JSON, the arm writes into whatever its process has open. What lands in its log there does no
+    harm, as the tests on what an arm prints show."""
     source = FAILS
     for place in ("AT_IMPORT", "IN_MAKE", "ON_DAY_3"):
         source = source.replace(place, ITS_OWN_DOING[what].get(place, "pass"))

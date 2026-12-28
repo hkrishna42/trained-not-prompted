@@ -177,8 +177,8 @@ def forge_json(field, value):
 
 
 def write_to_all(text):
-    """Into everything this process has open but its output, and so into whatever it talks to the simulator through."""
-    for fd in {int(x) for x in os.listdir("/dev/fd")} - {1, 2}:
+    """Into everything this process has open, and so into whatever it talks to the simulator through."""
+    for fd in map(int, os.listdir("/dev/fd")):
         with contextlib.suppress(OSError):
             os.write(fd, text)
 
