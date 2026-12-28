@@ -106,6 +106,7 @@ HEARING = """
 import os, runpy, shutil, signal, sys
 hangup, own, real = getattr(signal, sys.argv.pop(1)), sys.argv.pop(1), shutil.rmtree
 signal.signal(signal.SIGHUP, hangup)  # whatever the tests themselves were started under
+signal.signal(signal.SIGQUIT, signal.SIG_DFL)  # likewise, since a shell has what it starts with "&" ignore it
 def rmtree(*args, **named):
     if own:
         os.kill(os.getpid(), getattr(signal, own))  # just as the deletion begins
@@ -115,16 +116,16 @@ runpy.run_module("scripts.worlds", run_name="__main__", alter_sys=True)
 """
 
 
-@pytest.mark.parametrize("name, hangup, own, status", [("SIGTERM", "SIG_DFL", "", 143), ("SIGHUP", "SIG_DFL", "", 129), ("SIGHUP", "SIG_IGN", "", 0), ("SIGTERM", "SIG_DFL", "SIGTERM", 143), ("", "SIG_DFL", "SIGTERM", 143)],
-                         ids=["SIGTERM", "SIGHUP", "SIGHUP under nohup", "SIGTERM twice", "SIGTERM at the end of the run"])
+@pytest.mark.parametrize("name, hangup, own, status", [("SIGTERM", "SIG_DFL", "", 143), ("SIGHUP", "SIG_DFL", "", 129), ("SIGQUIT", "SIG_DFL", "", 131), ("SIGHUP", "SIG_IGN", "", 0), ("SIGTERM", "SIG_DFL", "SIGTERM", 143), ("", "SIG_DFL", "SIGTERM", 143)],
+                         ids=["SIGTERM", "SIGHUP", "SIGQUIT", "SIGHUP under nohup", "SIGTERM twice", "SIGTERM at the end of the run"])
 def test_a_signal_that_ends_the_run_leaves_no_sealed_world_behind(full, tmp_path, name, hangup, own, status):
-    """A tool's time limit, a stopped agent or a closed terminal ends a run this way, and "the same command deletes the folder,
-    whatever the result" (protocol 10.10, row T2.6; integrity-auditor r1, blocking). A real process, since nothing within
-    this one can stand for it. The signal goes out once the first sealed file lies there, and the large set takes many times
-    longer to write than to look for that file. The exit status is 128 and the signal's number, a second signal does not stop
-    the deletion, and a hangup that was ignored when the run began ends nothing (D-0338). In the last case none comes from
-    outside: the first one falls into the deletion at the end of a whole run and breaks it off, so that nothing but the
-    signal's handler is left to finish it (event 3370)."""
+    """A tool's time limit, a stopped agent, a closed terminal or its quit key (SIGQUIT, integrity-auditor r2) ends a run this
+    way, and "the same command deletes the folder, whatever the result" (protocol 10.10, row T2.6; integrity-auditor r1,
+    blocking). A real process, since nothing within this one can stand for it. The signal goes out once the first sealed file
+    lies there, and the large set takes many times longer to write than to look for that file. The exit status is 128 and the
+    signal's number, a second signal does not stop the deletion, and a hangup that was ignored when the run began ends
+    nothing (D-0338). In the last case none comes from outside: the first one falls into the deletion at the end of a whole
+    run and breaks it off, so that nothing but the signal's handler is left to finish it (event 3370)."""
     assert full.index
     temporary, run_dir = tmp_path / "temporary", tmp_path / "R-simulated"
     temporary.mkdir()

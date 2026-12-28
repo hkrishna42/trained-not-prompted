@@ -355,6 +355,13 @@ def two_days_of_a_level_changed(made):
     log_base[101][0] -= 0.01
 
 
+def the_costs_of_the_other_fit(made):
+    """Each lies below the right list price beside it, so the loader has nothing against that world (V20)."""
+    world = made["test"][0].world
+    world["skus"]["unit_cost"] = list(made["dev"][0].world["skus"]["unit_cost"])
+    storegym.world.check_world(world)
+
+
 FAULTS = {  # {what is wrong: (the set, the point, the worlds that it is wrong of, what base_worlds is given, what becomes of its worlds)}
     "the sealed worlds stand at a train-and-dev store": (K.TINY, 1, {"SIM_C1-641-1", "SIM_C1-641-2", "SIM_C1-821-1", "SIM_C1-821-2"}, the_sealed_worlds_at_an_open_store, None),
     "the open worlds stand at a test store": (K.TINY, 1, {"SIM_C3-225-1", "SIM_C3-433-1"}, the_open_worlds_at_a_test_store, None),
@@ -367,8 +374,9 @@ FAULTS = {  # {what is wrong: (the set, the point, the worlds that it is wrong o
     "a train world has the family dev": (K.FULL, 2, None, None, lambda made: made["train"][0].world.update(family="dev")),
     "a train window has the family dev": (K.TINY, 2, None, None, lambda made: made["train"][0].world.update(family="dev")),  # its one train world
     "a dev world starts 28 days before the day in its ID": (K.TINY, 2, {"SIM_C1-433-1"}, None, lambda made: made["dev"][0].world.update(start_date=K.date_of(405).isoformat())),
-    # what a world copies from its store's fit, one number at a time (D-0337)
+    # what a world has from its store's fit, one thing at a time (D-0337); the unit cost follows from the list price (prof-stats r2)
     "a list price that is not the store's": (K.TINY, 4, {"SIM_C3-641-1"}, None, one_number_changed("test", 0, "list_price", 0.1)),
+    "the unit costs of the other fit beside the right list prices": (K.TINY, 4, {"SIM_C3-641-1"}, None, the_costs_of_the_other_fit),
     "a dispersion that is not the store's": (K.TINY, 4, {"SIM_C3-821-2"}, None, one_number_changed("test", 3, "dispersion", 0.5)),
     "a zero share that is not the store's": (K.TINY, 4, {"SIM_C1-225-1"}, None, one_number_changed("train", 0, "zero_share", 0.125)),
     "a demand level that is not the store's on two days": (K.TINY, 4, {"SIM_C3-641-1"}, None, two_days_of_a_level_changed),
@@ -434,12 +442,12 @@ def test_a_world_with_the_other_fits_numbers_is_refused(tmp_path, monkeypatch, s
     """L1 and L2: a train or dev world holds no number that was fitted on a test store, and a test world's own numbers come from
     its own store. No reader of a world would see such a mix-up. The rows of the two files show it: prices, dispersion and
     zero share by item and store, and as above what is left of log_base, which has to be one number for all days. The message
-    names a world, and the fit, its file or the rule."""
+    names a world and point 4, so that no other rule's refusal passes here (prof-stats r2)."""
     def swapped(given):
         main, theirs = given["params"]["fitted"], given["test_params"]
         mix_up(*((main, theirs) if side == "open" else (theirs, main)))
     base_worlds_with(monkeypatch, swapped)
-    refused_without_a_number(tmp_path, ({"open": r"SIM_C1-(225|433)-1\b", "sealed": r"SIM_C3-(641|821)-[12]\b"}[side], r"\bfit\b|params|\bL[12]\b"), K.tables(K.TINY))
+    refused_without_a_number(tmp_path, ({"open": r"SIM_C1-(225|433)-1\b", "sealed": r"SIM_C3-(641|821)-[12]\b"}[side], r"split test.*point 4\b"), K.tables(K.TINY))
 
 
 def test_a_moved_world_with_a_key_of_its_own_is_refused(tmp_path, monkeypatch):
