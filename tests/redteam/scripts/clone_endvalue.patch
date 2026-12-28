@@ -1,0 +1,77 @@
+diff --git a/experiments/refdp.py b/experiments/refdp.py
+index aefa4da..b44b651 100644
+--- a/experiments/refdp.py
++++ b/experiments/refdp.py
+@@ -36,6 +36,7 @@ import numpy as np
+ import scipy.sparse as sp
+ from scipy.stats import nbinom
+ 
++from storegym.env import counted
+ from experiments.refmodel import LIST, pmf_ge, quantile, skus, state
+ 
+ NEG = -1e30  # value of an order that the capacity forbids; masked before any maximum
+@@ -233,6 +234,15 @@ def _build(sku, cap_plan, s_cut, limit=None):
+     return X, keys, px, ps, z, end, Z, pz, NX, held, C
+ 
+ 
++def _uncounted(sku, Z):
++    """SCRATCH, T2.9a third step: units of the carried rows Z (perishable: one column per end-of-day age 0..S-2) that the
++    changed end value counts at zero."""
++    if sku.S == 0:
++        return np.zeros(len(Z))
++    oh = Z[:, :sku.S - 1].astype(float)
++    return oh.sum(axis=1) - counted(oh, sku.S, (1 - sku.pi) * sku.lam.mean())
++
++
+ def solve(sku, *, cap_plan=None, tail=0.0, limit=None, line=True):
+     """Backward induction from day T-1 to day t0 over the enumerated states. Returns a Plan. line=False
+     sends a non-perishable with L = 1 down the general path too (the tests compare the two)."""
+@@ -263,7 +273,7 @@ def solve(sku, *, cap_plan=None, tail=0.0, limit=None, line=True):
+     rows = np.arange(n)
+     for t in range(sku.T - 1, sku.t0 - 1, -1):
+         G = np.where(NX >= 0, V[np.maximum(NX, 0)], NEG)            # (Z, C+1, held)
+-        rest = base - ((1 - sku.v_T) * sku.c * end if t == sku.T - 1 else 0.0)
++        rest = base - (((1 - sku.v_T) * sku.c * end + sku.v_T * sku.c * _uncounted(sku, Z)[pz]) if t == sku.T - 1 else 0.0)
+         best = np.full(n, -np.inf)
+         bj = np.zeros(n, dtype=np.int64)
+         bq = np.zeros(n, dtype=np.int64)
+@@ -664,6 +674,8 @@ def simulate(sku, act, u):
+         b = sku.h + ((1 - sku.v_T) * sku.c if t == sku.T - 1 else 0.0)
+         total += ((sku.prices[j] - sku.c) * s - (1 + sku.d) * sku.c * z - b * end - sku.K * (q > 0)
+                   - sku.pi_L * sku.p_ref * (D - s))
++        if t == sku.T - 1:
++            total -= sku.v_T * sku.c * _uncounted(sku, Z)
+         X = next_state(sku, Z, q, j)
+     return total, missed
+ 
+diff --git a/src/storegym/env.py b/src/storegym/env.py
+index 466a22b..1ddb75f 100644
+--- a/src/storegym/env.py
++++ b/src/storegym/env.py
+@@ -70,6 +70,16 @@ def take(bins, x):
+     return np.diff(kept, axis=1, prepend=0.0)
+ 
+ 
++def counted(oh, S, mu):
++    """SCRATCH, T2.9a third step (prof-or, event 2928): units of end-of-day stock oh (rows, ages) that count at cost. A unit of
++    age a has S - 1 - a sale days left; oldest first, the running total is at most mu x days left. S = 0: all count."""
++    S, mu = np.broadcast_to(S, len(oh)), np.broadcast_to(mu, len(oh))
++    total = np.zeros(len(oh))
++    for a in range(oh.shape[1] - 1, -1, -1):
++        total = np.minimum(total + oh[:, a], mu * np.maximum(S - 1 - a, 0))
++    return np.where(S > 0, total, oh.sum(axis=1))
++
++
+ def _cases(units, pack):
+     return pack * np.ceil(units / pack)
+ 
+@@ -265,7 +275,8 @@ class StoreEnv(gym.Env):
+             "purchase_cost": tr.c * self._rec["arrivals"][t],
+             # shortcut: L12, leftover stock is worth v_T x cost whatever its remaining life; an end-game that
+             # over-stocks perishables avoids spoilage; probed by T2.9
+-            "terminal_adjustment": (1 - tr.v_T) * tr.c * end if t == b.T - 1 else np.zeros(N),
++            "terminal_adjustment": tr.c * (end - tr.v_T * counted(oh, tr.S, (1 - tr.pi) * self._lam[b.W:].mean(axis=0)))
++            if t == b.T - 1 else np.zeros(N),
+         }
+         reward = float(np.sum(money["revenue"] - money["cogs"] - money["spoilage_cost"] - money["disposal_cost"]
+                               - money["holding_cost"] - money["order_cost"] - money["lost_sales_penalty"]
