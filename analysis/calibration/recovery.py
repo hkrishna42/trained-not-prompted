@@ -241,7 +241,7 @@ def main(argv) -> None:
     a = p.parse_args(argv)
     if not (out := os.environ.get("HARNESS_RUN_DIR")):
         p.error("HARNESS_RUN_DIR is not set: start this with ./h run exec")
-    commit, config = last_commit(CONFIG), json.loads(CONFIG.read_text())
+    commit, code, config = last_commit(CONFIG), fit.code_version(), json.loads(CONFIG.read_text())  # as they are before the run
     note = json.loads((a.folder / m5.NOTE).read_text())
     name = note["name"]
     if config["sets"].get(name) != note["set"] or name not in config["tolerances"]:
@@ -253,7 +253,7 @@ def main(argv) -> None:
     values = errors(a.folder, out / "blobs" / "fit") | made_again(a.folder, out / "blobs" / "fit")
     checks = judge(values, config["tolerances"][name], wrong=values["selected_specification"] != "the true one")
     result = {"metrics": {"checks": len(checks), "failed": sum(not c["holds"] for c in checks)}, "data_origin": "simulated", "set": name, "seed": note["set"]["seed"],
-              "tolerances_commit": commit, "code": fit.code_version(), "checks": checks, "errors": values}
+              "tolerances_commit": commit, "code": code, "checks": checks, "errors": values}
     for file, content in (("result", result), ("true_values", note)):
         (out / f"{file}.json").write_text(json.dumps(content, indent=1, allow_nan=False) + "\n")
 

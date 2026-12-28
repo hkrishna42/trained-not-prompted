@@ -33,7 +33,7 @@ LIST="A decision filed before the campaign's first run lists what it plays, trai
 SAME="Where a run repeats an earlier dev run, every file is compared with the earlier one, apart from what 7.1 lets differ. A difference stops every figure of both runs until a reviewed decision names its cause."
 WHY="Hari approved X8 (event $W): a figure from practice worlds or from the calibration reaches the paper only from an official run of one of four campaigns. Protocol 10.10 gives them to the lead, and no task had them."
 add T3.12 3 G3 lead T2.12 prof-stats,integrity-auditor "Campaign calibration-v1: the calibration and the solver checks as official runs" \
-"$LIST It holds T2.4's fit and the parts of T3.3's checks that the paper quotes, then the count of analysis/realism/rates.py, then the realism report (events 3250 and 3273). $SAME" "$WHY"
+"$LIST It holds T2.4's fit; the checks on constructed cases whose figures the protocol prints (T3.3's gap and exact pricing share, pto's 20 cases of S14, T3.4's comparison with the library, the variants of class H*); the count of analysis/realism/rates.py; and then the realism report (events 3250 and 3273). $SAME" "$WHY"
 add T3.13 3 G3 lead T2.12 prof-stats,integrity-auditor "Campaign pilot-v1: the pilot as official runs" \
 "$LIST It holds naive, oracle, oracle-list, hindsight and heuristic, the last at attempt 0 and at the version kept after attempt 5, on the 30 dev pairs, for the figures of 5.4 and 13.5, and T3.5's three trainings at attempt 0's hash. Its decision comes before the first run of T3.3a and of T3.5 if those runs are to be the official ones (events 3272 and 3274). $SAME" "$WHY"
 add T3.14 3 G3 lead T3.5 prof-stats,integrity-auditor "Campaign train-v1: the ten final trainings of ppo as official runs" \

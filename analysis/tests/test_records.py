@@ -70,9 +70,7 @@ def test_the_kit_writes_the_runners_fields():
     import simkit as K
 
     import experiments.evaluate as ev
-    moves = {"T3.1": ({"estimation_fallbacks_by_class"}, {"unstocked_sku_days_by_class"}),  # B1
-             "T3.3b": ({"static_profit", "reference_report"}, {"world_sha256"}),  # D-0322; the first two go to by_sku.jsonl
-             "T4.2d": (set(), {"profit_before_tail"})}  # X3.8 of T2.9b, not in force: the kit writes it when this line goes
+    moves = {"T4.2d": (set(), {"profit_before_tail"})}  # X3.8 of T2.9b, not in force: the kit writes it when this line goes
     w = K.make_world(n=2, t=5)
     env = K.env_for(w)
     K.rollout(env, K.random_policy(0), 0, 5)

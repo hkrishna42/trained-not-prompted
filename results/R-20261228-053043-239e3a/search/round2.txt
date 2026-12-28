@@ -1,0 +1,77 @@
+modules under another name:
+  TK                     is tkinter          in 1: turtle
+  _bootstrap             is _frozen_importlib in 2: importlib, zipimport
+  _bootstrap_external    is _frozen_importlib_external in 2: importlib, zipimport
+functions of them bound elsewhere, at the top of a module:
+  *                            _signal.*                                    signal
+  *                            _socket.*                                    socket
+  *                            _sqlite3.*                                   sqlite3.dbapi2
+  ArgumentError                _ctypes.ArgumentError                        ctypes
+  Array                        _ctypes.Array                                ctypes
+  BaseHTTPRequestHandler       http.server.BaseHTTPRequestHandler           torch.distributed.debug._frontend, wsgiref.simple_server, xmlrpc.server
+  FormatError                  _ctypes.FormatError                          ctypes
+  HTTPServer                   http.server.HTTPServer                       wsgiref.simple_server
+  POINTER                      _ctypes.POINTER                              ctypes
+  RTLD_GLOBAL                  _ctypes.RTLD_GLOBAL                          ctypes
+  RTLD_LOCAL                   _ctypes.RTLD_LOCAL                           ctypes
+  SIZEOF_TIME_T                _ctypes.SIZEOF_TIME_T                        ctypes
+  SemLock                      _multiprocessing.SemLock                     multiprocessing.synchronize
+  StreamRequestHandler         socketserver.StreamRequestHandler            logging.config
+  Structure                    _ctypes.Structure                            ctypes
+  TestCase                     unittest.TestCase                            numpy.ma.testutils, numpy.testing
+  ThreadingHTTPServer          http.server.ThreadingHTTPServer              torch.distributed.debug._frontend
+  ThreadingTCPServer           socketserver.ThreadingTCPServer              logging.config
+  Union                        _ctypes.Union                                ctypes
+  _CFuncPtr                    _ctypes.CFuncPtr                             ctypes
+  _FUNCFLAG_CDECL              _ctypes.FUNCFLAG_CDECL                       ctypes
+  _FUNCFLAG_PYTHONAPI          _ctypes.FUNCFLAG_PYTHONAPI                   ctypes
+  _FUNCFLAG_STDCALL            _ctypes.FUNCFLAG_STDCALL                     ctypes
+  _FUNCFLAG_USE_ERRNO          _ctypes.FUNCFLAG_USE_ERRNO                   ctypes
+  _FUNCFLAG_USE_LASTERROR      _ctypes.FUNCFLAG_USE_LASTERROR               ctypes
+  _Pointer                     _ctypes._Pointer                             ctypes
+  _SimpleCData                 _ctypes._SimpleCData                         ctypes
+  _cast_addr                   _ctypes._cast_addr                           ctypes
+  _check_HRESULT               _ctypes._check_HRESULT                       ctypes
+  _ctypes_version              _ctypes.__version__                          ctypes
+  _current_tasks               _asyncio._current_tasks                      asyncio.tasks
+  _deprecated_version          _sqlite3._deprecated_version                 sqlite3.dbapi2
+  _dlopen                      _ctypes.LoadLibrary                          ctypes
+  _dlopen                      _ctypes.dlopen                               ctypes
+  _dyld_shared_cache_contains_path _ctypes._dyld_shared_cache_contains_path     ctypes.macholib.dyld
+  _eager_tasks                 _asyncio._eager_tasks                        asyncio.tasks
+  _enter_task                  _asyncio._enter_task                         asyncio.tasks
+  _get_running_loop            _asyncio._get_running_loop                   asyncio.events
+  _leave_task                  _asyncio._leave_task                         asyncio.tasks
+  _memmove_addr                _ctypes._memmove_addr                        ctypes
+  _memset_addr                 _ctypes._memset_addr                         ctypes
+  _pointer_type_cache          _ctypes._pointer_type_cache                  ctypes
+  _register_eager_task         _asyncio._register_eager_task                asyncio.tasks
+  _register_task               _asyncio._register_task                      asyncio.tasks
+  _scheduled_tasks             _asyncio._scheduled_tasks                    asyncio.tasks
+  _set_running_loop            _asyncio._set_running_loop                   asyncio.events
+  _string_at_addr              _ctypes._string_at_addr                      ctypes
+  _swap_current_task           _asyncio._swap_current_task                  asyncio.tasks
+  _unpack_uint16               _frozen_importlib_external._unpack_uint16    zipimport
+  _unpack_uint32               _frozen_importlib_external._unpack_uint32    zipimport
+  _unregister_eager_task       _asyncio._unregister_eager_task              asyncio.tasks
+  _unregister_task             _asyncio._unregister_task                    asyncio.tasks
+  _wstring_at_addr             _ctypes._wstring_at_addr                     ctypes
+  addressof                    _ctypes.addressof                            ctypes
+  alignment                    _ctypes.alignment                            ctypes
+  byref                        _ctypes.byref                                ctypes
+  current_task                 _asyncio.current_task                        asyncio.tasks
+  get_errno                    _ctypes.get_errno                            ctypes
+  get_event_loop               _asyncio.get_event_loop                      asyncio.events
+  get_last_error               _ctypes.get_last_error                       ctypes
+  get_running_loop             _asyncio.get_running_loop                    asyncio.events
+  mock                         unittest.mock                                torch._inductor.aoti_eager, torch._inductor.utils, torch.distributed.pipelining._schedule_visualizer, torch.te
+  pointer                      _ctypes.pointer                              ctypes
+  python_implementation        platform.python_implementation               wsgiref.simple_server
+  resize                       _ctypes.resize                               ctypes
+  sem_unlink                   _multiprocessing.sem_unlink                  multiprocessing.synchronize
+  set_errno                    _ctypes.set_errno                            ctypes
+  set_last_error               _ctypes.set_last_error                       ctypes
+  simpledialog                 tkinter.simpledialog                         turtle
+  sizeof                       _ctypes.sizeof                               ctypes
+  uuid4                        uuid.uuid4                                   torch.distributed.checkpoint._async_process_executor, torch.distributed.checkpoint.logger
+  zipimporter                  zipimport.zipimporter                        pkgutil

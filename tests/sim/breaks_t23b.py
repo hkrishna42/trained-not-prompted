@@ -6,7 +6,9 @@ collect it. Run from the repository root, under ./h run exec:
 One base, `today`: a copy of the checkout's src/storegym, unchanged. Until T2.3c a second base, `fixed`,
 added D-0157's two rules to it, to carry the item-25 breaks. T2.3c (merged at 3d2c44f) put them in
 storegym (K_MIN = 0.01 in world.py, the clip at 1 - 2**-53 in env.py), so T2.3a retargeted the item-25
-breaks to that text and dropped `fixed`: every break now applies to `today`.
+breaks to that text and dropped `fixed`: every break now applies to `today`. T2.6c moved the loader's rules
+into check_world (422be1c), so nine texts of world.py were replaced here by the ones that now do the same;
+what each break takes away, and which tests must see it, did not change.
 Each break is one or more exact text replacements in a copy of the base. FILES run against the copy
 (PYTHONPATH puts it first; the checkout's tests and venv are used, and every run checks that storegym
 imports from the copy). A break is caught when every test it names passes on its base and fails on
@@ -35,20 +37,20 @@ FILES = ["tests/sim/test_loader.py", "tests/sim/test_interface.py", "tests/sim/t
 E, WD, AC = "env.py", "world.py", "access.py"
 L, I, S = "tests/sim/test_loader.py::", "tests/sim/test_interface.py::", "tests/sim/test_shock_tail.py::"
 REFUSES = L + "test_loader_refuses"
-W_CHECK = "_need(W >= max(int(L.max()), int(J.max())),"
-SHIFT_RULE = ('and shift["factor"] in SHIFT_OK\n              and _is_num(shift["value"]) and SHIFT_OK[shift["factor"]](shift["value"])')
+W_CHECK = "need(W >= max(L.max(), J.max()),"
+SHIFT_RULE = ('and shift["factor"] in list(SHIFT_OK)\n         and _is_num(shift["value"]) and SHIFT_OK[shift["factor"]](shift["value"])')
 DRAW = "nbinom.ppf(q, k, k / (k + lam))"
 
 BREAKS = [  # (name, base, [(file, old, new)], tests that must turn red, pytest selection or None for FILES)
     # D-0148 (4): the loader's refusals
-    ("H-above-W-accepted", "today", [(WD, '_need(H <= W, "H must', '_need(True, "H must')], [REFUSES + "[H above W]"], None),
-    ("W-ignores-lead-time", "today", [(WD, W_CHECK, "_need(W >= int(J.max()),")],
+    ("H-above-W-accepted", "today", [(WD, 'need(H <= W, "H",', 'need(True, "H",')], [REFUSES + "[H above W]"], None),
+    ("W-ignores-lead-time", "today", [(WD, W_CHECK, "need(W >= J.max(),")],
      [REFUSES + "[W below the true lead time]", REFUSES + "[W below the true lead time under d_L]"], None),
-    ("W-checks-book-lead-time", "today", [(WD, W_CHECK, "_need(W >= max(int(L_book.max()), int(J.max())),")],
+    ("W-checks-book-lead-time", "today", [(WD, W_CHECK, 'need(W >= max(max(w["skus"]["lead_time"]), J.max()),')],
      [REFUSES + "[W below the true lead time under d_L]"], None),
-    ("W-ignores-J-init", "today", [(WD, W_CHECK, "_need(W >= int(L.max()),")],
+    ("W-ignores-J-init", "today", [(WD, W_CHECK, "need(W >= L.max(),")],
      [REFUSES + "[W below J_init]", REFUSES + "[W below J_init of a non-perishable]"], None),
-    ("cents-unchecked", "today", [(WD, "np.all(np.abs(a * 100 - cents) < 1e-6)", "True")],
+    ("cents-unchecked", "today", [(WD, "np.all(np.abs(a - cents[name]) < 1e-6)", "True")],
      [REFUSES + "[list price not whole cents]", REFUSES + "[unit cost not whole cents]"], None),
     ("range-without-list-accepted", "today", [(WD, "np.all((pr[:, 0] <= LIST) & (LIST <= pr[:, 1]))", "True")],
      [REFUSES + "[price range below list]", REFUSES + "[price range above list]"], None),
@@ -67,20 +69,22 @@ BREAKS = [  # (name, base, [(file, old, new)], tests that must turn red, pytest 
     ("unknown-factor-accepted", "today",
      [(WD, SHIFT_RULE, 'and _is_num(shift["value"]) and SHIFT_OK.get(shift["factor"], lambda v: True)(shift["value"])')],
      [REFUSES + "[an unknown shift factor]"], None),
-    ("not-JSON-native", "today", [(WD, "w = json.loads(json.dumps(world, allow_nan=False))", 'w = __import__("copy").deepcopy(world)')],
+    ("not-JSON-native", "today",  # load_world and check_world each ask for JSON (D-0326)
+     [(WD, "w = json.loads(_as_json(world))", 'w = __import__("copy").deepcopy(world)'),
+      (WD, "    _as_json(world)\n    need(isinstance(world, dict)", "    need(isinstance(world, dict)")],
      [REFUSES + "[a NumPy array]", REFUSES + "[a NumPy integer]"], None),
     ("NaN-slips-through", "today",  # NaN allowed through JSON, and past the range test (NaN compares False)
      [(WD, "json.dumps(world, allow_nan=False)", "json.dumps(world)"),
-      (WD, "a.shape == shape and np.all(np.isfinite(a)) and np.all((a >= lo) & (a <= hi))",
-       "a.shape == shape and np.all(np.isnan(a) | ((a >= lo) & (a <= hi)))")],
+      (WD, "a.shape == shapes[size] and np.all(np.isfinite(a)) and np.all((a >= lo) & (a <= hi))",
+       "a.shape == shapes[size] and np.all(np.isnan(a) | ((a >= lo) & (a <= hi)))")],
      [REFUSES + "[a NaN]"], None),
-    ("test-world-with-shift-accepted", "today", [(WD, '_need(family != "test" or not (shift or variants),', "_need(True,")],
+    ("test-world-with-shift-accepted", "today", [(WD, 'need(family != "test" or not (shift or variants),', "need(True,")],
      [L + "test_loader_refuses_a_family_that_contradicts_the_world[test]"], None),
     ("test-world-with-variant-accepted", "today", [(WD, 'family != "test" or not (shift or variants)', 'family != "test" or not shift')],
      [L + "test_loader_refuses_a_family_that_contradicts_the_world[test]"], None),
-    ("shift-world-without-shift-accepted", "today", [(WD, '_need(family != "shift" or shift,', "_need(True,")],
+    ("shift-world-without-shift-accepted", "today", [(WD, 'need(family != "shift" or shift,', "need(True,")],
      [L + "test_loader_refuses_a_family_that_contradicts_the_world[shift]"], None),
-    ("variant-world-without-variant-accepted", "today", [(WD, '_need(family != "variant" or variants,', "_need(True,")],
+    ("variant-world-without-variant-accepted", "today", [(WD, 'need(family != "variant" or variants,', "need(True,")],
      [L + "test_loader_refuses_a_family_that_contradicts_the_world[shift]"], None),
     # D-0148 (5): the action and the episode's bounds
     ("float-action-accepted", "today", [(E, " or not np.issubdtype(a.dtype, np.integer)", "")],

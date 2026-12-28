@@ -59,6 +59,22 @@ def test_a_set_committed_before_d0304_still_gives_the_same_files(small):
         "calendar.csv": "fcd29b039958a48c", "sales_train_evaluation.csv": "e79b7a3e846e3645", "sell_prices.csv": "3591e6067c86fc83"}
 
 
+def test_the_sets_file_is_hashed_before_the_set_is_written(tmp_path, monkeypatch):
+    """The record of a set names the file as it was when the set was read from it."""
+    config = tmp_path / "sets.json"
+    config.write_text(simulate.CONFIG.read_text())
+    then, generate = simulate.sha256(config), simulate.generate
+
+    def edit(*a):
+        config.write_text(config.read_text() + " ")
+        return generate(*a)
+    monkeypatch.setattr(simulate, "CONFIG", config)
+    monkeypatch.setattr(simulate, "generate", edit)
+    monkeypatch.setenv("HARNESS_RUN_DIR", str(tmp_path))
+    simulate.main(["small", str(tmp_path / "small")])
+    assert json.loads((tmp_path / "result.json").read_text())["config_sha256"] == then != simulate.sha256(config)
+
+
 def test_unlisted_days_have_no_price_and_no_sales(small):
     out, note = small
     d = m5.Files(out, simulated=True)

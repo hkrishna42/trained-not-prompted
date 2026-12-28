@@ -232,17 +232,25 @@ def test_envelope_takes_the_widest_of_three_in_each_direction_and_the_median_ove
     assert got["down"]["each"] == pytest.approx([0.3, math.inf, 0.784])
     assert got["up"]["median"] == pytest.approx(0.5) and got["down"]["median"] == pytest.approx(0.784)
     assert got["up"]["p80"] == pytest.approx(np.quantile([0.196, 0.5, 0.784], 0.8)) and got["up"]["max"] == pytest.approx(0.784)
+    assert (got["up"]["set_by"], got["down"]["set_by"]) == ([0, 1, 0], [2, 3, 0])  # the row that is widest, 1.96 s being row 0
+
+
+def test_of_equal_widths_the_first_part_is_named():
+    """Two alternatives of the wrong sign both lie infinitely far below."""
+    got = rules.envelope(np.array([0.1]), np.array([[-np.inf], [np.nan], [-np.inf]]))
+    assert got["down"]["each"] == [math.inf] and (got["up"]["set_by"], got["down"]["set_by"]) == ([0], [1])
 
 
 def test_an_alternative_that_does_not_exist_is_left_out():
     """nan marks an item with no own-item estimate, its price never having left the reference (prof-stats, event 2813)."""
     got = rules.envelope(np.array([0.1, 0.1]), np.array([[np.nan, 0.5], [-0.3, 0.0]]))
     assert got["up"]["each"] == pytest.approx([0.196, 0.5]) and got["down"]["each"] == pytest.approx([0.3, 0.196])
+    assert (got["up"]["set_by"], got["down"]["set_by"]) == ([0, 1], [2, 0])
 
 
 def test_an_envelope_over_nothing_has_no_end():
     got = rules.envelope(np.array([]), np.empty((2, 0)))
-    assert got["up"] == got["down"] == {"median": None, "p80": None, "max": None, "each": []}
+    assert got["up"] == got["down"] == {"median": None, "p80": None, "max": None, "each": [], "set_by": []}
 
 
 def test_ratio_of_a_wrong_signed_alternative_is_infinitely_far_below():

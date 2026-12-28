@@ -47,7 +47,7 @@ binding Q_max (prof-or T2.3a r1 minor).
 
 THE WORLD DICT (a resolved world; small configurations of 14.6 use it with family "small")
 -------------------------------------------------------------------------------------------
-JSON-native. Store level: family, world_id, base_world_id, world_key, N, T, W, H, F, age_bins (A),
+JSON-native. Store level: family, data_origin (V16; none in family small), world_id, base_world_id, world_key, N, T, W, H, F, age_bins (A),
 pipeline_bins (P), start_date (ISO date of day 0), season_k (K_s), n_dept, price_grid (P06), q_max (P07),
 lambda_max (P25), holding_rate (P31), order_fee (P32), lost_sale_penalty (P44), disposal_rate (P45),
 terminal_value (P46), picking_share (P43), pricing_regime ("free"|"constrained", P47), d_cap (P39),
@@ -86,6 +86,13 @@ LIST = 5  # grid index of list price (section 6)
 # Q_max of the kit's worlds (T2.3a): above ceil(cap_i / pack_i) for every kit world and seed, the top shock
 # cell's prehistory in test_shock_tail.py included (about 1.5e8 cases at k_min and lambda 1e4)
 Q_KIT = 10**9
+# The label of a world whose parameters were fitted on M5's public data (V16, D-0308; env_spec 14.7). Without it the loader
+# takes a train, dev, test, shift or variant world only outside a registered run and in a smoke run. The tests of the seal,
+# the loader, Q_max, the runner and the evaluator act as registered runs of the other kinds, so make_world puts the label on
+# every world of those families, although the kit's worlds are simulated throughout and nothing in them was fitted
+# (T2.6c-gaps.md, 2.10 and 2.12 point 6). Every test that needs the label takes it from here. What the loader does with
+# worlds that are marked as simulated, or not marked at all, is tested in test_data_origin.py.
+FITTED = "fitted-M5"
 
 OBS_FIELDS = {  # section 10
     "weekday", "day_of_year", "season", "cal_events", "cal_snap", "order_fee", "holding_rate", "disposal_rate",
@@ -163,6 +170,8 @@ def make_world(n=3, t=10, w=8, h=8, f=4, *, sku=None, params_seed=0, **store):
         "skus": skus,
     }
     world.update(store)
+    if world["family"] != "small":
+        world.setdefault("data_origin", FITTED)
     return world
 
 
