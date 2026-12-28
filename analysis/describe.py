@@ -92,12 +92,13 @@ def summary(values, pairs):
 
 
 def ratio(top, under, pairs):
-    """A ratio of sums over the pairs, and its bootstrap interval (13.5); None for both where the sum below is 0."""
-    top, under = np.asarray(top, float), np.asarray(under, float)
+    """A ratio of sums, and its bootstrap interval (13.5; 5.5's label, D50); None for both where the sum below is 0. top and under: pairs, or pairs by training
+    seeds, 0 in both where there is no episode."""
+    top, under = (np.asarray(x, float).reshape(len(pairs), -1) for x in (top, under))
     if not under.sum():
         return None, None
-    drawn, _ = A.draws(tuple(w for w, _ in pairs), 1)
-    above, below = top[drawn].sum(1), under[drawn].sum(1)
+    drawn, seeds = A.draws(tuple(w for w, _ in pairs), top.shape[1])
+    above, below = (np.take_along_axis((x @ seeds).T, drawn, 1).sum(1) for x in (top, under))
     return float(top.sum() / under.sum()), interval(np.divide(above, below, out=np.full(len(above), np.nan), where=below > 0))
 
 
@@ -156,12 +157,12 @@ def with_a_gap(c, pairs, used, top="oracle"):
 
 
 def without_a_gap(c, pairs, used):
-    """5.4: the pairs that are in no NS, each reason in 7.1's words."""
-    top = "hindsight" if c.log.config.get("fallback") else "oracle"
-    out = []
-    for p, gap in zip(pairs, gaps(c, pairs, used), strict=True):
-        why = [f"no episode of {arm}" for arm in ("naive", top) if (arm, *p, None) not in c.records] or (["D is 0 or less"] if gap <= 0 else [])
-        out += [{"pair": f"{p[0]}/{p[1]}", "reason": x} for x in why]
+    """5.4: the pairs that are in no NS and those that are in no NS_h, each reason in 7.1's words. Under the fallback the two are one (D51)."""
+    fallback, out = c.log.config.get("fallback"), []
+    for score, gap, top in [("NS", "D", "hindsight" if fallback else "oracle"), *([] if fallback or A.no_bound(c) else [("NS_h", "D_h", "hindsight")])]:
+        for p, size in zip(pairs, gaps(c, pairs, used, top), strict=True):
+            why = [f"no episode of {arm}" for arm in ("naive", top) if (arm, *p, None) not in c.records] or ([f"{gap} is 0 or less"] if size <= 0 else [])
+            out += [{"score": score, "pair": f"{p[0]}/{p[1]}", "reason": x} for x in why]
     return out
 
 
@@ -224,10 +225,11 @@ def per_arm(c, arms, pairs, used, dev=False):
         some, wide = with_a_gap(c, pairs, used), with_a_gap(c, pairs, used, "hindsight")
         values, no_bound = ns(c, arm, some, used), A.no_bound(c)
         score, profit = summary(values, some), summary(read(c, arm, pairs, used), pairs)
+        by_bound = {} if no_bound else summary(ns(c, arm, wide, used, "hindsight"), wide)
         out.append({"arm": arm, "pairs": score["pairs"], "episodes": completed(c, arm, pairs), **figures(score, "iqm", "mean", "median"),
-                    **({"mean_NS_h": no_bound} if no_bound else figures(summary(ns(c, arm, wide, used, "hindsight"), wide), "mean", end="_NS_h")),
-                    **figures(profit, "mean", digits=1, end="_profit"), "own_errors": own_errors(c, arm, pairs), "not_yet": A.not_yet(c, arm),
-                    "warning": warning(pairs, dev), **by_training_seed(values)})
+                    "pairs_NS_h": by_bound.get("pairs", ""), **(figures(by_bound, "mean", end="_NS_h") if by_bound else {"mean_NS_h": no_bound}),
+                    "pairs_profit": profit["pairs"], **figures(profit, "mean", digits=1, end="_profit"), "own_errors": own_errors(c, arm, pairs),
+                    "not_yet": A.not_yet(c, arm), "warning": warning(pairs, dev), **by_training_seed(values)})
     return out
 
 
@@ -402,11 +404,12 @@ def seconds(res, c, f):
 
 
 def count(tables):
-    """7.5's count of the intervals that these tables print. N is the number of those whose null value is zero. A run that reads the same blocks again prints the
-    same rows, and T7.2 counts each once."""
+    """This module's part of 7.5's count of the intervals: those that these tables print. N is the number of those of the whole paper whose null value is zero, and
+    section 5 of the page lists what T7.2 adds (D49). A run that reads the same blocks again prints the same rows, and T7.2 counts each once."""
     rows = [r for name, found in tables.items() if name != "profile" for r in found]
     of_one = sum(bool(v) for r in rows if "in_N" not in r for k, v in r.items() if k.endswith("_95"))
-    return [{"null_value": "0", "intervals": sum(r.get("in_N", 0) for r in rows), "note": "N of 7.5"},
+    return [{"null_value": "0", "intervals": sum(r.get("in_N", 0) for r in rows),
+             "note": "the part of 7.5's N that analysis/describe.py prints, and not N; T7.2 adds the others"},
             {"null_value": "0.5", "intervals": sum(bool(r.get("p_first_above_95")) for r in rows), "note": "of P(first > second); not in N (D5)"},
             {"null_value": "none", "intervals": of_one, "note": "they describe one arm; not in N. One that stands in two tables is counted in each. The bands of the profile "
              "are not counted"}]
@@ -461,9 +464,9 @@ def price_labels(c, arms, pairs, used):
         moves = read(c, arm, pairs, used, lambda r: r["median_sku_price_changes_per_week"] > 2)
         above = read(c, arm, pairs, used, lambda r: r["above_list_sku_days"] > 0.25 * r["sku_days"])
         either = np.where(np.isnan(moves), np.nan, (moves > 0) | (above > 0))
-        s = summary(either, pairs)
+        share, ends = ratio(np.nan_to_num(either), ~np.isnan(either), pairs)  # of its episodes, and no mean over the pairs (D50)
         out.append({"arm": arm, "episodes": completed(c, arm, pairs), "labelled": int(np.nansum(either)), "by_price_changes": int(np.nansum(moves)),
-                    "by_share_above_list": int(np.nansum(above)), **{k.replace("mean", "share"): v for k, v in figures(s, "mean").items()},
+                    "by_share_above_list": int(np.nansum(above)), **figures({"share": share, "share_95": ends}, "share"),
                     "not_yet": A.not_yet(c, arm), "warning": warning(pairs), **by_training_seed(either)})
     return out
 
@@ -1082,6 +1085,9 @@ def framing(c, f):
     counts = [((c.log.runs[name].result or {}).get("metrics") or {}).get("e_c") or {} for name in {r["run_id"] for k, r in raw.records.items() if k[0] == ATTEMPT_0}]
     e_c = {x: sum(n[x] for n in counts) for x in PERISHABLE if all(x in n for n in counts)}
     chosen, *_ = found = [None if A.not_available(c, arm) else realism(dev, arm, pairs, f.used) for arm in (ATTEMPT_0, "naive", "oracle")]
+    for x, days in e_c.items():
+        if days > chosen[f"unstocked_{x}"][2]:
+            raise R.Refused(f"`e_c` of pilot-v1 counts more {x}-life SKU-days on which a case was expected to pay than attempt 0 left unstocked (10.1, 13.5)")
     for arm, got in zip((ATTEMPT_0, "naive", "oracle"), found, strict=True):
         if not got:
             f.put("store_realism", [{"arm": arm, "mark": gone}])
@@ -1295,7 +1301,7 @@ def add(res, c):
         for name, rows in own.tables.items():
             f.put(name, rows)
         f.sentences += own.sentences
-    f.tables["intervals"] = count(f.tables)
+    f.tables["intervals_of_describe"] = count(f.tables)
     for name, text in CAPTIONS.items():
         if name in f.tables:
             f.say(f"table {name}", text, where="caption")

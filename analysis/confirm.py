@@ -1577,20 +1577,26 @@ def not_yet(c, *arms):
     return f"days on which a fallback acted: not yet counted again ({join(waits)})" if waits else ""
 
 
-def reworded(what, config):
+def without_its_number(key):
+    """A claim's key as a refusal names it: how many sentences stand in a place can tell an outcome (T3.7d, D53)."""
+    return re.sub(r"\.\d+\.of\.\d+$", "", key)
+
+
+def reworded(what, config, at=()):
     """4.5: under the fallback, every text with the words that its decision fixes, `fallback_words` {phrase: phrase}. The share rerun's own name comes
-    first (D18). A text that still names the reference planner or its gap is refused."""
+    first (D18). A text that still names the reference planner or its gap is refused, with its place and not the text, which can hold an outcome (T3.7d, D53)."""
     if not config.get("fallback"):
         return what
     if isinstance(what, dict):
-        return {k: reworded(v, config) for k, v in what.items()}
+        return {k: reworded(v, config, (*at, without_its_number(str(k)))) for k, v in what.items()}
     if isinstance(what, list):
-        return [reworded(v, config) for v in what]
+        places = [f"{v['place']} ({v['where']})" if isinstance(v, dict) and {"place", "where"} <= v.keys() else str(i) for i, v in enumerate(what, 1)]
+        return [reworded(v, config, (*at, place)) for v, place in zip(what, places, strict=True)]
     if isinstance(what, str):
         for old, new in {"share of the reference planner's": "share of the hindsight bound's", **config.get("fallback_words", {})}.items():
             what = what.replace(old, new)
         if left := [x for x in ("reference planner", "reference gap", "naive-to-oracle") if x in what]:
-            raise R.Refused(f"under the fallback a text still says {left[0]!r}, and `fallback_words` has nothing for it (4.5): {what}")
+            raise R.Refused(f"under the fallback a text still says {left[0]!r}, and `fallback_words` has nothing for it (4.5). It stands in {', '.join(at)}")
     return what
 
 
@@ -2006,7 +2012,7 @@ def write(res, c, inputs, out, constructed=False, more=()):
         files |= {name: now | ({"first_closing_note": early} if early else {})} if now or early else {}
 
     tables, files, out = reworded(tables, config), reworded(files, config), Path(out)
-    printed = [(f"the claim {key}", text) for key, text in files["claims"].items()]  # a sentence that waits too, so that no word is changed after its outcome was read
+    printed = [(f"the claim {without_its_number(key)}", text) for key, text in files["claims"].items()]  # a sentence that waits too: no word changes once it was read
     for what, text in printed + [(f"a sentence under {x['place']} ({x['where']})", x["text"]) for x in files["sentences"] if x.get("not_yet")]:
         if odd := NOT_AS_TYPED.search(text):
             raise R.Refused(f"{what} holds {odd[0]!r}, which TeX would not print as it stands (13.2, event 3798)")
