@@ -18,6 +18,10 @@ dev = [
     "pytest==9.2.0",
     "ruff==0.17.8",
 ]
+# Drawing figures from registered runs (D-0319). Not installed by default: `uv run --group figures`.
+figures = [
+    "matplotlib==3.11.2",
+]
 
 [build-system]
 requires = ["uv_build==0.11.12"]
