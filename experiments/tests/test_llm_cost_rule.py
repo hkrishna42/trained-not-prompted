@@ -1,6 +1,6 @@
 """T4.3b, the cost rule of protocol 9.6 (experiments/llm_cost_rule.py). The counts and the hand cases are those of
-docs/review_responses/T4.3b-expected.md, written before the code. Every cost here is made up. No test calls a model,
-reaches the network or reads a key."""
+docs/review_responses/T4.3b-expected.md, written before the code. Every cost here is constructed, for sums that can be
+checked by hand. No test calls a model, reaches the network or reads a key."""
 import json
 from decimal import Decimal as D
 
