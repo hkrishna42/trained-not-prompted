@@ -1016,16 +1016,17 @@ def test_the_kinds_against_another_authors_code(seed):
     assert P.markdown_zero(plans[kept]) == (theirs["age-aware with markdown step 0"]["skus"], int(np.char.startswith(plans[kept], "age-aware").sum()))
 
 
-@pytest.mark.parametrize("arm", ["oracle", "oracle-list"])
-def test_a_kind_of_plan_that_4_5_does_not_have_is_refused(shop, arm):
-    shop.play(swap=changed(arm, lambda r, line: line["reference_report"]["skus"][1].update(method="age-old-3")))
-    with pytest.raises(R.Refused, match=f"{arm}/{W1}/2/-.*age-old-3"):
+@pytest.mark.parametrize("arm, name", [("oracle", "age-old-3"), ("oracle-list", "age-old-3"), ("oracle", "exactly")])
+def test_a_kind_of_plan_that_4_5_does_not_have_is_refused(shop, arm, name):
+    shop.play(swap=changed(arm, lambda r, line: line["reference_report"]["skus"][1].update(method=name)))
+    with pytest.raises(R.Refused, match=f"{arm}/{W1}/2/-.*{name}"):
         added(shop)
 
 
-def test_the_pairs_left_out_of_both_lists_are_listed(shop):
-    """5.4: each with its reason, on the test pairs and on the pilot's."""
-    shop.add["oracle", 2, 5] = -250
+@pytest.mark.parametrize("less", [250, 200])
+def test_the_pairs_left_out_of_both_lists_are_listed(shop, less):
+    """5.4: each with its reason, on the test pairs and on the pilot's. D is -50 or exactly 0."""
+    shop.add["oracle", 2, 5] = -less
     shop.play(pilot=True)
     res = added(shop)
     assert [(r["on"], r["pair"], r["reason"]) for r in res.tables["gap_pairs_left_out"]] == [
@@ -1039,6 +1040,14 @@ def test_a_pair_that_an_anchor_lost_is_listed_with_the_anchors_name(shop, arm, c
     res = added(shop, **config, **({"fallback_words": WORDS} if config else {}))
     assert [(r["on"], r["pair"], r["reason"]) for r in res.tables["gap_pairs_left_out"]] == [("test pairs", f"{W1}/3", f"no episode of {arm}")]
     assert row(res.tables["gap"], on="test pairs")["sum_of_D"] == total and row(res.tables["gap"], on="test pairs")["pairs"] == 7
+
+
+def test_a_pair_that_both_anchors_lost_is_listed_once_for_each(shop):
+    lost = [broken(arm) for arm in ("naive", "oracle")]
+    shop.play(swap=lost[0]["swap"] | lost[1]["swap"], excused={1: ",".join(x["excused"][1] for x in lost)})
+    res = added(shop)
+    assert [(r["pair"], r["reason"]) for r in res.tables["gap_pairs_left_out"]] == [(f"{W1}/3", "no episode of naive"), (f"{W1}/3", "no episode of oracle")]
+    assert [row(res.tables["gap"], on="test pairs")[k] for k in ("sum_of_D", "pairs", "pairs_left_out")] == ["2200.0", 7, 1]
 
 
 def test_the_row_of_a_level_says_where_its_left_out_pairs_are(found):
@@ -1101,6 +1110,8 @@ def test_the_pairs_left_out_beside_the_triggers_have_their_reasons(shop):
     listed = {f: [(r["pair"], r["reason"]) for r in res.closed["without_naives_losses_left_out"] if r["figure"] == f] for f in ("NS_dev(heuristic)", "PS_dev")}
     both = [(f"{S.D1}/1001", "D is 0 or less"), (f"{S.D1}/1003", "D over these items is 0 or less")]
     assert listed == {"NS_dev(heuristic)": both, "PS_dev": both}
+    assert {r["figure"]: (r["mean"], r["mean_95"], r["pairs"], r["pairs_left_out"]) for r in res.closed["without_naives_losses"]} == {
+        "NS_dev(heuristic)": (about(0.303922), about(0.303922, 0.303922), 6, 2), "PS_dev": (about(0.134454), about(0.086835, 0.182073), 6, 2)}
 
 
 def test_beside_the_trigger_stands_the_version_of_the_heuristic_that_was_kept(shop):
@@ -1140,6 +1151,9 @@ def test_both_lists_from_runs_that_are_not_official():
     made = P.made_of(lines["naive"], lines["oracle"], {S.D1: S.world(S.D1, "dev", 1), S.D2: S.world(S.D2, "dev", 3)})
     assert {k: (v["share_of_items"], v["share_of_gap"], v["mean_of_pairs"]) for k, v in made["kinds"].items()} == {k: about(*v) for k, v in KINDS.items()}
     assert {k: (v["share_of_gap"], v["mean_of_pairs"]) for k, v in made["parts"].items()} == {k: about(*v) for k, v in PARTS.items()}
+    for second, together in ([2] * 6, True), ([1, 2, 2, 2, 2, 2], False):
+        slow = {S.D1: S.world(S.D1, "dev", 1, lead_time=[2] * 6), S.D2: S.world(S.D2, "dev", 3, lead_time=second)}
+        assert ("age-aware and base-stock" in P.made_of(lines["naive"], lines["oracle"], slow)["kinds"]) == together, "E21"
     assert (made["sum_of_D"], made["planned_again"], made["markdown_zero"], len(made["pairs"]), made["left_out"]) == (2400, 8, (8, 16), 8, [])
 
 
@@ -1290,6 +1304,20 @@ def of(*sizes):
     ({"losses": {0}, "the rest": set(range(1, 50))}, [])])
 def test_which_groups_ten_items_open(groups, want):
     assert [g for g, yes in P.shown(groups).items() if yes] == want
+
+
+def test_an_item_that_lost_on_one_pair_and_not_on_another_is_behind_both_sums():
+    assert P.losing(np.array([[-1, 1, -1], [1, 1, -1]])) == {"losses": {0, 2}, "the rest": {0, 1}}
+
+
+def test_the_two_order_up_to_kinds_together_are_as_open_as_the_smaller_of_them(shop, monkeypatch):
+    """With two in the place of ten: age-aware plans on four items, base-stock on one and exact on one."""
+    monkeypatch.setattr(P, "TEN", 2)
+    monkeypatch.setattr(S, "LATE", (S.AWARE.format(1), "base-stock-7", "exact", *[S.AWARE.format(0)] * 3))
+    shop.play(study={"d_L": (2, 4)})
+    rows = {r["kind"]: r for r in added(shop, ("H2", "H4")).tables["gap_by_kind"] if r["on"] == "d_L up, level 1"}
+    assert {k: r["items"] for k, r in rows.items()} == {"exact": 1, "restricted": 0, "age-blind": 0, "base-stock": 1, "age-aware": 4, "age-aware and base-stock": 5}
+    assert {k for k, r in rows.items() if "closed.json" in r["note"]} == {"exact", "base-stock", "age-aware and base-stock"}
 
 
 @pytest.mark.parametrize("sizes, rows, store", [((30, 12, 8), False, True), ((5, 0, 45), False, False), ((25, 13, 12), True, True), ((40, 10, 0), True, True), ((5, 45, 0), False, True)])
