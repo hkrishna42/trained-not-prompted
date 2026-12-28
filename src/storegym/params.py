@@ -3,13 +3,15 @@ D-0140, D-0145). The world generator (T2.6) calls load() before it builds anythi
 forbids never produces a world. The loader checks format only: whether a DATA row's file is registered
 with the harness is scripts/check_param_file.py's check (D-0145).
 
-Not yet enforced, waiting for T2.4's per-SKU format and its tests: a SKU without an elasticity source,
-and a source that disagrees with section 5.2's rule (elasticity_source below is that rule).
+T2.4 adds "fitted" to the 48 rows: what it fitted per SKU and per item-store. Section 0's rule on a book cost
+above list is check_world's, since this file holds no cost: the generator works it out for each world (5.2 step 3).
 """
 from __future__ import annotations
 
 import json
 from pathlib import Path
+
+from storegym.world import K_MAX, K_MIN
 
 LABELS = ("DATA", "CITED", "ASSUMPTION")
 # Section 15's 48 IDs: P01-P08, P10-P22, P25-P28, P30-P47, P50-P54 (P09, P23, P24, P29 do not exist).
@@ -44,9 +46,22 @@ def _row_errors(r: dict) -> list[str]:
     return errors
 
 
+def _fitted_errors(fitted: dict, band: dict) -> list[str]:
+    """Section 0 on T2.4's values. Counts only: a refusal is printed, and the store's items stay out of git (D-0307)."""
+    skus = fitted["skus"]
+    none = [x for x in skus if not _given(x.get("source"))]
+    wrong = [x for x in skus if _given(x.get("source")) and x["source"] != elasticity_source(
+        x["beta_tilde"], x["s"], band["non_perishable" if x["shelf_class"] == "non_perishable" else "perishable"])]
+    out = [x for x in fitted["item_stores"] if not K_MIN <= x["k"] <= K_MAX]
+    return [f"fitted: {len(rows)} {what}" for rows, what in (
+        (none, "SKUs have no elasticity source (section 0)"),
+        (wrong, "SKUs have another source than the one that section 5.2's rule gives them"),
+        (out, f"item-stores have a k outside {K_MIN} to {K_MAX:,} (section 5.1)")) if rows]
+
+
 def load(path) -> dict:
     """Read a parameter file and return its rows keyed by parameter ID. Raises ValueError naming every
-    parameter that breaks a rule of section 0 or 5.2 step 0."""
+    parameter that breaks a rule of section 0 or 5.2 step 0, and what is wrong with the fitted values, if it has any."""
     d = json.loads(Path(path).read_text())
     rows = d.get("parameters") if isinstance(d, dict) else None
     if not isinstance(rows, list) or not all(isinstance(r, dict) and isinstance(r.get("id"), str) for r in rows):
@@ -72,6 +87,8 @@ def load(path) -> dict:
         if any(default.get(c) != band.get(c) for c in ("perishable", "non_perishable")):
             errors.append("P30: its default differs from the recorded classification band, and the file cites no "
                           "deviation_decision (5.2 step 0)")
+    if "fitted" in d and isinstance(band, dict):
+        errors += _fitted_errors(d["fitted"], band)
     if errors:
         raise ValueError("parameter file refused:\n  " + "\n  ".join(errors))
     return by_id
