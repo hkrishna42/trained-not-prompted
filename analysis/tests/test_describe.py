@@ -529,7 +529,8 @@ def test_the_metrics():
     nothing = metric("spoilage share", received_units=lambda i, k: 1000 if i else 0, spoiled_units=lambda i, k: 50 if i else 0)
     assert (nothing["pairs"], nothing["undefined"], nothing["mean"]) == (7, "1 episode undefined", "0.050"), "D20"
     c = light({"heuristic": {"profit": 100.0} | OPERATIONS, "hindsight": {"hindsight_bound": lambda i, k: 250.0 if i else 100.0}})
-    assert {r["metric"]: r["pairs"] for r in D.metrics(c, ("heuristic",), PAIRS, set()) if r["metric"] in ("NS_h", "fill rate")} == {"NS_h": 7, "fill rate": 8}, "D20"
+    found = {r["metric"]: (r["pairs"], r["undefined"]) for r in D.metrics(c, ("heuristic",), PAIRS, set())}
+    assert (found["NS_h"], found["fill rate"]) == ((7, ""), (8, "")), "D6 and D20"
 
 
 def test_a_metric_of_the_policies_is_averaged_over_the_training_seeds_first():
