@@ -23,8 +23,7 @@ COUNTS = ("demand_units", "sales_units", "lost_units", "sku_days", "stockout_sku
           "cogs", "spoilage_cost", "disposal_cost", "holding_cost", "order_cost", "lost_sales_penalty",
           "terminal_adjustment", "purchase_cost")
 NULLS = ("held_input_days", "untrained_input_days", "clip_input_days", "clip_input_days_by_field", "order_qmax_setdowns",
-         "estimation_fallbacks_by_class", "reference_report", "hindsight_bound", "received_units_by_class",
-         "spoiled_units_by_class", "order_clips_by_class")
+         "unstocked_sku_days_by_class", "hindsight_bound", "received_units_by_class", "spoiled_units_by_class", "order_clips_by_class")
 
 
 PLAIN = {"base_world_id": None, "pricing_regime": "free", "variant": None, "shift_family": None, "shift_level": None}
@@ -172,7 +171,7 @@ class Lab:
         played = seeds if fails_in is None else seeds[:fails_in]
         records = [self.record(arm, world, s, tseed, rid, campaign, declared, family) for s in played]
         skus = [{k: r[k] for k in ("arm", "run_id", "campaign", "world_id", "declared_worlds", "world_family", "base_world_id",
-                                   "shift_family", "shift_level", "variant", "eval_seed", "train_seed", "privileged")}
+                                   "shift_family", "shift_level", "variant", "eval_seed", "train_seed", "world_sha256", "privileged")}
                 | {"profit_by_sku": [r["profit"] / 2] * 2, "constructed": True,
                    "static_profit": [[None, None, *range(9)]] * 2 if arm == "naive" else None, "reference_report": {
                     "bound": r["profit"] + 10, "skus": [{"bound": r["profit"] / 2 + 5, "status": 0} for _ in range(2)]}
