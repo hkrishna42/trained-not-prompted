@@ -1,0 +1,120 @@
+{
+ "metrics": {
+  "breaks": 9,
+  "caught": 9,
+  "red_without_a_break": 0
+ },
+ "commit": "ac90de78fd9a2e5c82ad8ebcb9567ca4dd6955a0",
+ "not_caught": [],
+ "red_without_a_break": [],
+ "breaks": [
+  {
+   "item": "round 2",
+   "point": "the study does",
+   "file": "../../tests/calibration/seldom_t24a.py",
+   "tests": [
+    "test_the_study_hashes_the_code_before_it_runs"
+   ],
+   "red": [
+    "test_the_study_hashes_the_code_before_it_runs"
+   ],
+   "caught": true
+  },
+  {
+   "item": "round 2",
+   "point": "and gives its set as it was before",
+   "file": "../../tests/calibration/seldom_t24a.py",
+   "tests": [
+    "test_the_study_hashes_the_code_before_it_runs"
+   ],
+   "red": [
+    "test_the_study_hashes_the_code_before_it_runs"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 3349, c",
+   "point": "the study tells the SKUs that a world draws apart by label",
+   "file": "../../tests/calibration/seldom_t24a.py",
+   "tests": [
+    "test_the_study_measures_what_a_recovery_run_does"
+   ],
+   "red": [
+    "test_the_study_measures_what_a_recovery_run_does"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 3349, c",
+   "point": "and by omega at its floor",
+   "file": "../../tests/calibration/seldom_t24a.py",
+   "tests": [
+    "test_the_study_tells_the_drawn_skus_apart_by_source_and_by_omega_at_its_floor"
+   ],
+   "red": [
+    "test_the_study_tells_the_drawn_skus_apart_by_source_and_by_omega_at_its_floor"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 3587",
+   "point": "the standard error of a coverage has the department as its unit",
+   "file": "../../tests/calibration/seldom_t24a.py",
+   "tests": [
+    "test_a_coverage_has_a_standard_error_with_the_department_as_the_unit"
+   ],
+   "red": [
+    "test_a_coverage_has_a_standard_error_with_the_department_as_the_unit"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 3587",
+   "point": "and allows for the few of them",
+   "file": "../../tests/calibration/seldom_t24a.py",
+   "tests": [
+    "test_a_coverage_has_a_standard_error_with_the_department_as_the_unit"
+   ],
+   "red": [
+    "test_a_coverage_has_a_standard_error_with_the_department_as_the_unit"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 3587",
+   "point": "with omega held the study counts the same SKUs",
+   "file": "../../tests/calibration/seldom_t24a.py",
+   "tests": [
+    "test_the_study_measures_what_a_recovery_run_does"
+   ],
+   "red": [
+    "test_the_study_measures_what_a_recovery_run_does"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 3587",
+   "point": "and takes the estimates of that fit",
+   "file": "../../tests/calibration/seldom_t24a.py",
+   "tests": [
+    "test_the_study_measures_what_a_recovery_run_does"
+   ],
+   "red": [
+    "test_the_study_measures_what_a_recovery_run_does"
+   ],
+   "caught": true
+  },
+  {
+   "item": "event 3587",
+   "point": "and leaves them where the fit had omega",
+   "file": "../../tests/calibration/seldom_t24a.py",
+   "tests": [
+    "test_the_study_tells_the_drawn_skus_apart_by_source_and_by_omega_at_its_floor"
+   ],
+   "red": [
+    "test_the_study_tells_the_drawn_skus_apart_by_source_and_by_omega_at_its_floor"
+   ],
+   "caught": true
+  }
+ ]
+}

@@ -1,6 +1,8 @@
 """Interfaces: Gymnasium API (14.1), field set (10, item 11), validity (6), small configurations (14.6,
 item 17), record and privileged access (14.3 to 14.5, item 14). Spec items are env_spec section 16."""
+import re
 import warnings
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -409,6 +411,19 @@ def test_train_view_refuses_a_reset_into_a_dev_world(home):
 INTERNALS = ["StoreEnv", "load_world", "unwrapped", "__closure__", "cell_contents", "__globals__", "__self__",
              "f_locals", "f_globals", "f_back", "_getframe", "currentframe", "get_referrers", "get_objects",
              "getclosurevars", "ctypes"]  # 14.5 in env_spec 1.3.2 (D-0141)
+OTHER_PROCESSES = ["os", "posix", "nt", "pty", "pwd", "subprocess", "_posixsubprocess", "multiprocessing", "ProcessPoolExecutor",
+                   "socket", "asyncio", "psutil", "importlib", "__import__"]  # 14.5 as T2.9b words it (X1.13)
+# D-0348's whole words, written out here so that a name that goes missing from the check is seen.
+ROUTES = ["_os", "_socket", "_importlib", "python_multiprocessing", "__loader__", "__spec__", "Popen", "CDLL", "cdll",
+          "import_module", "_ctypes", "_imp", "_frozen_importlib", "_frozen_importlib_external", "_multiprocessing",
+          "_posixshmem", "_asyncio", "uuid", "pydoc", "mailcap", "webbrowser", "antigravity", "imaplib", "_osx_support",
+          "_aix_support", "ensurepip", "venv", "compileall", "socketserver", "CGIHTTPRequestHandler", "tkinter", "_tkinter",
+          "idlelib", "turtledemo", "lib2to3", "sqlite3", "_sqlite3", "runpy", "pkgutil", "zipimport", "doctest", "unittest",
+          "optparse", "ssl", "_ssl", "urllib", "ftplib", "nntplib", "poplib", "smtplib", "telnetlib", "xmlrpc", "wsgiref", "f2py",
+          "load_library", "extbuild", "rundocs", "collect_env", "cpp_extension", "PackageImporter", "run_script_path",
+          "load_env_creator"]
+IMPORT_ONLY = ["signal", "_signal", "platform", "pipes", "site", "turtle", "http", "logging.config", "logging.handlers", "__main__",
+               "analysis", "docs", "scripts", "tests", "tools"]  # X1.13's signal, then D-0348's with the note that moves _signal
 ARMS = ["naive", "heuristic", "pto", "ppo", "pac-A", "llm-A", "oracle", "oracle-list", "hindsight"]
 
 
@@ -432,24 +447,105 @@ def test_static_check_of_arm_code(arm, src, ok):
     assert (found == []) is ok, found
 
 
-@pytest.mark.parametrize("name", INTERNALS)
+@pytest.mark.parametrize("name", INTERNALS + OTHER_PROCESSES + ROUTES)
 def test_static_check_rejects_every_internal_for_every_arm(name):
-    """14.5 in env_spec 1.3.2 (D-0141): each listed name is rejected for every arm, the three
-    reference arms included, as a whole word anywhere (getattr(x, "name") too); a longer identifier
-    that contains it is not."""
+    """14.5 in env_spec 1.3.2 (D-0141), item 24, and X1.13's and D-0348's names, through which an arm could start or read another
+    process, import by name or open a connection: each listed name is rejected for every arm, the three reference arms included,
+    as a whole word anywhere (getattr(x, "name") too); a longer identifier that contains it is not. The last of the longer ones
+    shows that a word is not matched by its end. It was my_{name} until D-0345: tempfile and others hold os as _os, so what an
+    underscore before a name means is for the list to say, and not for this test."""
     imports = {"StoreEnv": "from storegym import StoreEnv\n", "load_world": "from storegym import load_world\n",
                "ctypes": "import ctypes\n"}
     for arm in ARMS:
-        for src in (f"y = x.{name}\n", f'y = getattr(x, "{name}")\n', f"# {name}\n", imports.get(name, "")):
+        for src in (f"y = x.{name}\n", f'y = getattr(x, "{name}")\n', f"# {name}\n", f"import json, {name} as x\n",
+                    f"from {name} import x\n", imports.get(name, "")):
             if src:
                 assert K.sg().check_arm_source(arm, src) != [], (arm, src)
-        for src in (f"my{name}x = 1\n", f"{name}_helper = 2\n"):
+        for src in (f"my{name}x = 1\n", f"{name}_helper = 2\n", f"my{name} = 3\n"):
             assert K.sg().check_arm_source(arm, src) == [], (arm, src)
 
 
+@pytest.mark.parametrize("src,ok", [
+    ("import signal\n", False), ("import math, signal as s\n", False), ("import signal, math\n", False),
+    ("from signal import alarm\n", False), ("def act(obs):\n    from signal import (\n        alarm)\n", False),
+    ("# demand signal\n", True), ('"""The signal is weak."""\n', True), ("signal = obs['sales_hist']\n", True),
+    ("y = x.signal\n", True), ("import signals\nfrom signal_tools import z\n", True),
+    # a continued line, a look-alike spelling, and a byte-order mark, with which Python imports a file as well
+    ("import math, \\\n    signal\n", False), ("from \\\n    signal import alarm\n", False), ("import \uff53\uff49gnal\n", False),
+    ("\ufeffimport signal\n", False), ("from scipy import signal\nimport scipy.signal\n", True)])  # scipy's is another module
+def test_static_check_refuses_signal_as_a_module_only(src, ok):
+    """X1.13: "`signal` is refused as a module only: `import signal` and `from signal import`, in any form; the word itself,
+    as a name or in text, is not refused." A demand signal is ordinary language."""
+    for arm in ARMS:
+        found = K.sg().check_arm_source(arm, src)
+        assert (found == []) is ok, (arm, found)
+
+
+@pytest.mark.parametrize("name", IMPORT_ONLY)
+def test_static_check_refuses_these_as_an_import_only(name):
+    """D-0348: words of ordinary language, the runner itself (__main__) and the lab's folders that no arm loads from. What is
+    refused is the import, in any form; the word as a name, as an attribute or in text is not, and neither is another module
+    whose name holds it. A relative import reaches only files beside the one that writes it, which the check reads as well."""
+    parent, _, word = name.rpartition(".")
+    refused = [f"import {name}\n", f"import {name} as p\n", f"import math, {name} as p, json\n", f"import {name}.part\n",
+               f"from {name} import part\n", f"from {name} import part as p\n", f"def act(obs):\n    import {name}\n    return obs\n"]
+    passes = [f"{word} = 3\n", f"# {word}\n", f'"""The {word}."""\n', f"y = x.{word}\n", f'if __name__ == "{word}":\n    pass\n',
+              f"import my{word}, {word}_like\nfrom {word}s import part\n", f"from scipy import {word}\n",
+              f"from . import {word}\n", f"from .{word} import part\n"]
+    if parent:
+        refused += [f"from {parent} import {word}\n", f"from {parent} import {word} as c\n", f"from {parent} import other, {word}\n"]
+        passes += [f"import {parent}\nfrom {parent} import other\n"]
+    for arm in ARMS:
+        assert [src for src in refused if K.sg().check_arm_source(arm, src) == []] == [], arm
+        assert [src for src in passes if K.sg().check_arm_source(arm, src) != []] == [], arm
+
+
+@pytest.mark.parametrize("name", ["mp", "hub"])
+def test_static_check_refuses_these_only_where_they_are_taken_from_something(name):
+    """D-0348: concurrent.futures.process and gymnasium hold multiprocessing as mp, and torch.hub runs code from a folder or from
+    the net. A variable of that name, the word in text and a module of its own are ordinary."""
+    refused = [f"y = x.{name}\n", f"y = torch.{name}.load(1)\n", f"import torch.{name}\n", f"import math, torch.{name} as p\n",
+               f"from torch.{name} import load\n", f"from concurrent.futures.process import {name}\n",
+               f"from torch import nn, {name} as p\n", f"def act(obs):\n    from torch import {name}\n    return obs\n"]
+    passes = [f"{name} = 3\n", f"def act(obs, {name}=3):\n    return obs[{name}]\n", f"# {name}\n", f'"""The {name}."""\n',
+              f"import {name}\n", f"import math, {name} as p\n", f"y = x.my{name} + x.{name}_like\n", f"from torch import my{name}\n"]
+    for arm in ARMS:
+        assert [src for src in refused if K.sg().check_arm_source(arm, src) == []] == [], arm
+        assert [src for src in passes if K.sg().check_arm_source(arm, src) != []] == [], arm
+
+
+HIDDEN_O = {"unicode_escape": r"\x6f", "raw_unicode_escape": r"\u006f", "utf-7": "+AG8-", "hz": "o~\n"}  # an o, to that codec only
+
+
+@pytest.mark.parametrize("above", ["", "# a policy\n", "\r"])
+@pytest.mark.parametrize("codec", HIDDEN_O)
+def test_static_check_refuses_every_declared_encoding_but_utf_8(codec, above):
+    """14.5: a name is refused "anywhere in the arm's source", so the check has to read what Python runs. A comment on the first or
+    the second line can declare another encoding (PEP 263), and then the text of the file is not the program: here Python imports os
+    and the text does not name it. What is refused is any encoding but UTF-8 and not a list of them: hz hides a name as well as the
+    three that were found first. A lone carriage return ends a line too. UTF-8 may be declared in any spelling, or by a mark."""
+    src = f"{above}# coding: {codec}\nimport {HIDDEN_O[codec]}s\n"
+    assert compile(src.encode(), "arm.py", "exec").co_names == ("os",) and not re.search(r"\bos\b", src)
+    for arm in ARMS:
+        assert K.sg().check_arm_source(arm, src) != [], arm
+        for fine in (f"{above}# -*- coding: utf-8 -*-\nimport numpy as np\n", f"{above}# coding: utf8\nimport numpy as np\n",
+                     f"{above}import numpy as np\n", f"\ufeff{above}import numpy as np\n"):
+            assert K.sg().check_arm_source(arm, fine) == [], (arm, fine)
+
+
+def test_static_check_passes_every_arm_of_the_lab():
+    """14.5: the list refuses nothing that an arm of ours does. The files of all arms, the reference arms' three modules and
+    PPO's, which the runner checks too."""
+    lab = Path(__file__).resolve().parents[2] / "experiments"
+    arm_of = {f: f.stem.replace("_", "-") for f in (lab / "arms").glob("*.py")} | {lab / "ppo/train.py": "ppo"}
+    arm_of |= {lab / f"{module}.py": "oracle" for module in ("refdp", "refmip", "refmodel")}
+    assert len(arm_of) >= 13 and lab / "arms/llm.py" in arm_of
+    assert {f.name: found for f, arm in arm_of.items() if (found := K.sg().check_arm_source(arm, f.read_text()))} == {}
+
+
 @pytest.mark.parametrize("src", ["my_unwrapped_value = 1\n", "load_world_count = 2\n", "f_locals_copy = 3\n",
-                                 "def act(obs):\n    return obs\n"])
+                                 "my_os = uuid4_like(supervenv)\n", "def act(obs):\n    return obs\n"])
 def test_static_check_passes_longer_identifiers(src):
-    """D-0141's negatives: a longer identifier that contains a listed name is not a match."""
+    """D-0141's and D-0348's negatives: a longer identifier that contains a listed name is not a match."""
     for arm in ("naive", "oracle"):
         assert K.sg().check_arm_source(arm, src) == [], (arm, src)
