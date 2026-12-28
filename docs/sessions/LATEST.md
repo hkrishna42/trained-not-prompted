@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T21:20:06Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 65/138 done. Ledger: 4806 events.
+== LAB BRIEF 2026-12-28T21:22:07Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 65/138 done. Ledger: 4809 events.
 In flight:
   T2.4 [in_progress] calibration-analyst: Fit and stress the demand model
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -24,11 +24,11 @@ Last handover (2026-12-28T21:20:04Z by lead):
   RISKS: Never git add -A: three run folders stay out for good, and R-20261228-210137-6df9ae until the auditor has read it. The packages of T3.3e and T3.7e say that the lead has compared keep.py with protocol 4.2 of v1.11.0 by reading only. No more than two agents at once until 2 January 2027.
 Reviews not yet passed:
   task:T2.4 prof-stats: revise (docs/reviews/task-T2.4__prof-stats__r1.md)
+  task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r2.md)
+  task:T3.3e prof-or: revise (docs/reviews/task-T3.3e__prof-or__r1.md)
   task:T3.5c test-engineer: revise (docs/reviews/task-T3.5c__test-engineer__r1.md)
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
-  task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r1.md)
-  task:T3.3e prof-or: revise (docs/reviews/task-T3.3e__prof-or__r1.md)
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
