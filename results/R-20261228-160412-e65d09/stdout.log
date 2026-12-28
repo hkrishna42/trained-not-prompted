@@ -1,0 +1,9 @@
+........................................................................ [ 50%]
+......................................................................   [100%]
+============================= slowest 5 durations ==============================
+57.65s call     tests/redteam/test_t29d_attack.py::test_on_the_simulator_as_it_is_the_program_finds_nothing_and_shows_counts_only
+31.75s call     tests/redteam/test_t29d_attack.py::test_an_exploit_planted_in_the_simulator_is_found[one unit too many comes in each day]
+29.73s call     tests/redteam/test_t29d_attack.py::test_an_exploit_planted_in_the_simulator_is_found[leftover stock is worth three times its cost]
+27.97s call     tests/redteam/test_t29d_attack.py::test_an_exploit_planted_in_the_simulator_is_found[sales are the demand]
+26.19s call     tests/redteam/test_t29d_attack.py::test_an_exploit_planted_in_the_simulator_is_found[the price range is not applied]
+142 passed in 344.12s (0:05:44)
