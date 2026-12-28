@@ -1,0 +1,567 @@
+"""The days that were played stand (T3.5b; protocol 10.4, 10.5, 10.8, 9.4 and 7.1 as the supplement to T2.9b leaves them), for the
+arms that call no model. test_calls_on_file.py has those that do. Written before the code: on the runner of 9520776 every test here
+is red, but for the last, which shows that dev and smoke runs stay as they are.
+
+THE INTERFACE (D-0412). The text leaves these open, and a test needs one answer to each. No more is fixed than the tests ask.
+1. The file of the days played is blobs/<world_id>__seed<eval_seed>.jsonl in the run's folder, named as the episode's trajectory is,
+   in official runs only. It has one line of JSON for each day, in order from day 0, {"day": 0, "action": {"price": [...],
+   "order": [...]}}, with the action as the trajectory keeps it and nothing else. For an arm that calls a model the file is its
+   call log, llm_calls.jsonl. Whether oracle, oracle-list and hindsight leave one is open: they never play from it.
+   episode() takes the path of the file from its caller as days_file, as it takes run_dir, and writes none if it is given none. main()
+   gives the name above. An official training run plays a pair once for each of its checkpoints, so experiments/ppo/run.py puts the
+   checkpoint's number in front: blobs/<KK>__<world_id>__seed<eval_seed>.jsonl (event 4036). That call changes with T3.5b's code.
+2. The runner learns from the ledger what a run plays from file, as 9.4 says for policy-as-code: from run-operator's note in 7.1's
+   form that serves the run. There is no argument for it, because 7.1's stop 9 lets a command differ from its line in the episodes
+   and the cap alone. In the note's `files` a file has its path in the run's folder as its name.
+3. A run that takes the place of one that is set aside is started with ./h run exec --decision D-<n>, and that decision's choice
+   names the run that is set aside within its first 400 characters, which are what the ledger keeps. A further run finds it
+   through the run that its note cites.
+4. An earlier run is stale if C4 of ./h check has it so: a freeze that its arm uses has another tree now. Today's C4 counts every
+   freeze that the run recorded; T0.10's patch leaves out those of other arms and the freezes analysis, realism and fit.
+5. --anew: nothing comes from file, and no note serves the run (10.8).
+6. result.json of every official run has `note_seq`, the sequence number of the note that serves it, or null, and `from_file`, a list
+   with one object for each episode that has days from file: world_id, eval_seed, first_attempt (the ID of the run whose file was
+   played), days (their number) and otherwise (on how many of them the arm now answered otherwise). For an arm that calls a model
+   result.json also has calls_from_file, the number of lines in its own call log that are from file. None of this goes into the
+   episode record, which 10.4 and 10.8 compare field by field.
+7. The runner refuses a file by ending with another exit status than 0 before it starts an arm's process. Its message names the file,
+   and it leaves no episodes.jsonl, so that the refused run is no attempt (7.1).
+
+Policy-as-code's part, its fallback days and the ends of its process, is T4.6's. Its tests belong beside these, in a file of their
+own on the same Lab: the note and the file of the days have the same form there, with a line for each fallback day."""
+import json
+import os
+import shutil
+import subprocess
+
+import pytest
+import simkit as K
+from labkit import Lab, day_lines, days, rid
+from test_arm_process import REFERENCE, ROOT, add, lines, model_run, plant
+from test_arm_process import WORLD as MONTH
+from test_arm_process import run as plain_run
+
+T = 12
+WORLD = K.make_world(n=2, t=T, family="dev", world_id="dev-on-file", q_max=64)
+
+
+@pytest.fixture
+def lab(tmp_path):
+    return Lab(tmp_path, WORLD)
+
+
+def of_seed(run, seed=0):
+    """What result.json says of this seed's days from file: the run they are from and their number, or None."""
+    got = [(x["first_attempt"], x["days"]) for x in run.result["from_file"] if (x["world_id"], x["eval_seed"]) == ("dev-on-file", seed)]
+    return got[0] if got else None
+
+
+# ------------------------------------------------------------------ the file
+def test_each_answer_is_on_disk_before_the_arm_hears_the_next_morning(lab):
+    """10.4: "In an official run the runner keeps, on disk and day by day, every answer it has received in the episode that is being
+    played, … and no profit." On the sixth morning the arm ends the runner, the episode's process and itself at once."""
+    run = lab.run(1, "31415K")
+    assert run.exit == -9 and lab.played(1) == days("31415")
+
+
+def test_there_is_one_file_for_each_episode_and_it_stays_with_the_run(lab):
+    """10.4: "There is one file for each episode, and it stays with the run." The harness has recorded both when the run ends. Nothing was
+    played before, so result.json names no note and no days from file."""
+    run = lab.run(1, "314159265358", "271828182845", seeds=(0, 7))
+    assert run.exit == 0, run.said
+    assert [lab.played(1, seed) for seed in (0, 7)] == [days("314159265358"), days("271828182845")]
+    recorded = lab.harness.build_state()["runs"][rid(1)]["files"]
+    assert {str(lab.days_file(1, seed).relative_to(run.folder)) for seed in (0, 7)} <= recorded.keys()
+    assert (run.result["note_seq"], run.result["from_file"]) == (None, [])
+
+
+# The curve of a training run in little: one pair again and again into one folder, twice with a path from the caller and once without.
+CURVE = """
+import os
+import sys
+from pathlib import Path
+
+from experiments import evaluate
+
+run_dir = Path(os.environ["HARNESS_RUN_DIR"])
+(run_dir / "blobs").mkdir()
+for name in ("01__dev-on-file__seed0.jsonl", "02__dev-on-file__seed0.jsonl", None):
+    given = {"days_file": run_dir / "blobs" / name} if name else {}
+    evaluate.episode("planned", Path(sys.argv[4]).resolve(), 0, None, run_dir, **given)
+"""
+
+
+def test_the_caller_of_episode_says_where_the_file_goes(lab):
+    """10.4: "There is one file for each episode". An official training run plays one pair once for each checkpoint, through episode(), so a
+    name made of the world and the seed would bring its episodes together in one file. Two of them leave two whole files here, and a
+    third, for which the caller gives no path, leaves none (event 4036)."""
+    run = lab.run(1, "1" * T, "2" * T, "3" * T, how=("-c", CURVE))
+    assert run.exit == 0, run.said
+    assert {f.name: lines(f) for f in run.folder.rglob("*.jsonl")} == {
+        "01__dev-on-file__seed0.jsonl": days("1" * T), "02__dev-on-file__seed0.jsonl": days("2" * T)}
+
+
+# ------------------------------------------------------------------ the retry
+@pytest.mark.parametrize("ends", ["the arm's process", "the whole group", "the whole group, closed by hand"])
+def test_a_retry_plays_the_days_on_file_and_then_the_arms_answers(lab, ends):
+    """10.4: "A retry of such an episode gives the arm the same mornings from day 0, so that its state is rebuilt, but up to the last
+    day with an answer … on file it plays what is on file, whatever the arm answers now. From the next day on it plays the arm's
+    answers." The first attempt is the runner's own. If the arm's process alone was ended, the harness has recorded the end and the
+    ledger holds the file's sha256. If the whole group was, the note gives it. Or the run-operator has closed the run (T0.10): then the
+    ledger holds it, with an end that has no exit code."""
+    lab.run(1, "11111" + ("k" if ends == "the arm's process" else "K"))
+    if ends == "the whole group, closed by hand":
+        lab.ends(1, None)
+    note = lab.note(1, files=lab.hashes(1) if ends == "the whole group" else "ledger")
+    run = lab.run(2, "2" * T)
+    assert run.exit == 0, run.said
+    assert lab.orders(2) == "11111" + "2" * 7
+    assert run.heard == lab.mornings(2)
+    assert run.result["note_seq"] == note
+    assert run.result["from_file"] == [{"world_id": "dev-on-file", "eval_seed": 0, "first_attempt": rid(1), "days": 5, "otherwise": 5}]
+    assert lab.played(2) == days("11111" + "2" * 7), "the retry's own file has the days from file too"
+
+
+def test_the_result_counts_the_days_on_which_the_arm_now_answers_otherwise(lab):
+    """10.4: "The result gives … the number of those on which the arm now answered otherwise." On day 1 the arm orders 3 and not 1, and
+    on day 3 it orders the same at another price. After the days on file nothing is compared."""
+    lab.earlier(1, "111111")
+    lab.note(1)
+    run = lab.run(2, "131$11" + "2" * 6)
+    assert run.exit == 0, run.said
+    assert lab.orders(2) == "111111222222"
+    assert [x["otherwise"] for x in run.result["from_file"]] == [2]
+
+
+def test_the_copy_is_whole_before_the_first_day(lab):
+    """10.4: "Before its first day it copies what it will play from file into its own file, so that a further run finds all of it, however
+    early this one ends." This one ends on its first morning."""
+    lab.earlier(1, "11111")
+    lab.note(1)
+    lab.run(2, "K")
+    assert lab.played(2) == days("11111")
+
+
+@pytest.fixture(scope="module")
+def watched(tmp_path_factory):
+    """A retry with five days from file: its own file when it has ended, and how many lines that file held each time that it was opened for
+    writing under its own name, and each time that os.fsync flushed it to the disk."""
+    lab = Lab(tmp_path_factory.mktemp("watched"), WORLD)
+    lab.earlier(1, "11111")
+    lab.note(1)
+    what = lab.watches(lab.days_file(2).name)
+    run = lab.run(2, "2" * T, env={"PYTHONPATH": str(lab.tree)})
+    assert run.exit == 0, run.said
+    return lab.played(2), *what()
+
+
+def test_the_copy_is_made_in_one_step(watched):
+    """The supplement, Y5: "A retry's copy is made in one step, so that half of it never stands as a file." So the file is never opened for
+    writing under its own name while it lacks one of the five days."""
+    held, opened, _ = watched
+    assert held == days("11111" + "2" * 7) and min(opened, default=5) >= 5
+
+
+def test_each_day_is_flushed_to_the_disk(watched):
+    """10.4 keeps the days "on disk", and what it speaks of first is "loss of the machine", which takes with it what is only in the
+    machine's memory. So os.fsync follows each new day, as it follows each line of the client's log."""
+    assert set(range(6, T + 1)) <= set(watched[2])
+
+
+# ------------------------------------------------------------------ further runs
+def five_of_two_runs(lab):
+    lab.earlier(1, "111")
+    lab.note(1)
+    lab.earlier(2, "11122")
+    lab.second_note(2)
+
+
+def ended_before_it_had_a_file(lab):
+    lab.earlier(1, "111")
+    lab.note(1)
+    lab.earlier(2)
+    lab.second_note(2)
+
+
+def whose_sha256_is_in_the_first_note(lab):
+    lab.earlier(1, "111", code=None)
+    lab.note(1, files=lab.hashes(1))
+    lab.earlier(2)
+    lab.second_note(2)
+
+
+def neither_has_a_file(lab):
+    lab.earlier(1)
+    lab.note(1)
+    lab.earlier(2)
+    lab.second_note(2)
+
+
+def the_one_before_is_stale(lab):
+    lab.earlier(1, "111", freezes={"sim": "another", "test-worlds": "another", "arm:planned": "another"})
+    lab.earlier(2)
+    lab.note(2)
+
+
+def its_folder_is_gone(lab):
+    five_of_two_runs(lab)
+    lab.folder(2).rename(lab.tree / "gone")
+    lab.second_note(2, files="lost")
+
+
+def no_file_is_left(lab):
+    its_folder_is_gone(lab)
+    lab.days_file(1).unlink()
+
+
+def lost_from_day_4(lab):
+    five_of_two_runs(lab)
+    lab.second_note(2, files="lost:4," + lab.hashes(2))
+
+
+def cut_in_the_middle(lab):
+    lab.earlier(1, "111")
+    lab.note(1)
+    whole = day_lines("11122")
+    lab.earlier(2, left={f"blobs/{lab.days_file(2).name}": whole[:-20]})
+    lab.second_note(2)
+
+
+#                                 the orders from file, and the run whose file they are from
+FROM = {five_of_two_runs: ("11122", 2), ended_before_it_had_a_file: ("111", 1), whose_sha256_is_in_the_first_note: ("111", 1),
+        neither_has_a_file: ("", None), the_one_before_is_stale: ("", None), its_folder_is_gone: ("111", 1), no_file_is_left: ("", None),
+        lost_from_day_4: ("1112", 2), cut_in_the_middle: ("1112", 2)}
+
+
+@pytest.mark.parametrize("before", FROM, ids=lambda x: x.__name__)
+def test_a_third_run_plays_from_the_right_file(lab, before):
+    """10.4, on a run after two failures: its note cites the second. "If that run's files show that it ended before it had such a file for
+    the episode, the latest run before it, not stale, that has one takes its place; if none has, the episode is played from day 0".
+    "If the file is lost, the latest run before it, not stale, that still has one takes its place, … if none has, the retry is played
+    from day 0." Where the harness recorded no end of a run, the file's sha256 is in "the note that cites the file's run", which need not be
+    the note that serves the new one. A file can count as lost from some day on (7.1: `files=lost:<day>,…`; the later of two notes
+    counts). And a line cut off in the middle is no answer (event 3619)."""
+    before(lab)
+    orders, first = FROM[before]
+    run = lab.run(3, "3" * T)
+    assert run.exit == 0, run.said
+    assert lab.orders(3) == orders + "3" * (T - len(orders))
+    assert of_seed(run) == (first and (rid(first), len(orders)))
+
+
+# ------------------------------------------------------------------ an arm that plays several episodes in a run
+def test_a_finished_episode_is_played_anew_and_the_one_that_broke_off_is_not(lab):
+    """10.4: "Finished episodes of an arm that plays several in a run are not played from file when the run is played again after a failure;
+    they are played anew". Of ppo's three episodes the first was finished, the second broke off after five days and the third had not
+    begun. With 10.4's test for the trained arm of event 3619: "a finished ppo episode is played anew"."""
+    lab.trains("ppo", "ppo")
+    lab.freeze("arm:ppo", "experiments/arms/ppo.py", "checkpoints/ppo")
+    of_104 = {"arm": "ppo", "seeds": (0, 1, 2), "extra": ("--train-seed", "104")}
+    lab.earlier(1, {0: "1" * T, 1: "11111"}, finished=(0,), **of_104)
+    lab.note(1, arm="ppo")
+    run = lab.run(2, *["2" * T] * 3, **of_104)
+    assert run.exit == 0, run.said
+    assert [lab.orders(2, seed) for seed in (0, 1, 2)] == ["2" * T, "11111" + "2" * 7, "2" * T]
+    assert [of_seed(run, seed) for seed in (0, 1, 2)] == [None, (rid(1), 5), None]
+
+
+def test_the_days_of_an_episode_stand_when_a_further_run_breaks_off_in_an_earlier_one(lab):
+    """10.4: the episode in which a run broke off keeps its days "however early" a further run ends. The first run finished seed 0 and
+    broke off in seed 1 after five days. The second broke off in seed 0, before it came to seed 1. Its note cites the second, whose
+    files show no file for seed 1, so "the latest run before it … that has one takes its place". What the third run plays of seed 0
+    is left open: the text can be read in two ways."""
+    lab.earlier(1, {0: "1" * T, 1: "11111"}, finished=(0,), seeds=(0, 1))
+    lab.note(1)
+    lab.earlier(2, {0: "22"}, seeds=(0, 1))
+    lab.note(2)
+    run = lab.run(3, "3" * T, "3" * T, seeds=(0, 1))
+    assert run.exit == 0, run.said
+    assert lab.orders(3, 1) == "11111" + "3" * 7
+
+
+def test_after_a_programming_error_the_other_episodes_are_played_anew(lab):
+    """10.4: after a programming error "a new run plays all its episodes but the one that failed, with its ledger note first. This is not
+    a retry of the failed episode." So nothing of it comes from file."""
+    lab.earlier(1, {0: "1" * T, 1: "11111"}, finished=(0,), seeds=(0, 1, 2))
+    note = lab.note(1, "REPLAY 9.4", plays="all-but:dev-on-file/1/-", cause="programming-error", shown="exit:1", broke="dev-on-file/1/-")
+    run = lab.run(2, "2" * T, "2" * T, seeds=(0, 2))
+    assert run.exit == 0, run.said
+    assert [lab.orders(2, seed) for seed in (0, 2)] == ["2" * T] * 2
+    assert (run.result["note_seq"], run.result["from_file"]) == (note, [])
+
+
+@pytest.mark.parametrize("arm", ["oracle", "oracle-list", "hindsight"])
+def test_a_reference_arm_is_retried_from_day_0(lab, arm):
+    """10.4: "`oracle`, `oracle-list` and `hindsight` are retried from day 0"."""
+    add(lab.tree, arm.replace("-", "_"), REFERENCE.replace("AT_IMPORT", "").replace("ON_DAY_3", "pass"))
+    lab.earlier(1, "99999", arm=arm)
+    note = lab.note(1, arm=arm)
+    run = lab.run(2, arm=arm)
+    assert run.exit == 0, run.said
+    assert lab.orders(2) == "1" * T and (run.result["note_seq"], run.result["from_file"]) == (note, [])
+
+
+# ------------------------------------------------------------------ which file may be played
+def changed(lab, seed=0):
+    file = lab.days_file(1, seed)
+    text = file.read_text()
+    assert "[1, 1]" in text
+    file.write_text(text.replace("[1, 1]", "[7, 7]", 1))
+
+
+def changed_after_the_harness_recorded_it(lab):
+    lab.earlier(1, "11111")
+    changed(lab)
+    lab.note(1)
+
+
+def changed_after_the_note(lab):
+    lab.earlier(1, "11111", code=None)
+    lab.note(1, files=lab.hashes(1))
+    changed(lab)
+
+
+def recorded_nowhere(lab):
+    lab.earlier(1, "11111", code=None)
+    lab.note(1, files=lab.hashes(1, "episodes.jsonl"))
+
+
+def gone_and_not_noted_as_lost(lab):
+    lab.earlier(1, "11111")
+    lab.days_file(1).unlink()
+    lab.note(1)
+
+
+def without_the_line_of_day_2(lab):
+    first, second, _, *rest = day_lines("11111").splitlines(keepends=True)
+    lab.earlier(1, left={f"blobs/{lab.days_file(1).name}": "".join([first, second, *rest])})
+    lab.note(1)
+
+
+@pytest.mark.parametrize("before", [changed_after_the_harness_recorded_it, changed_after_the_note, recorded_nowhere, gone_and_not_noted_as_lost,
+                                    without_the_line_of_day_2], ids=lambda x: x.__name__)
+def test_a_file_that_is_not_what_the_first_attempt_left_is_refused(lab, before):
+    """10.4: "The runner plays from a file only if its sha256 is the one in the ledger or in the note that cites the file's run, and stops
+    if it is not." 7.1 counts "a file that is absent … as different". And "a day that is missing before one that is on file, is not what
+    a failure of the machine leaves behind": the runner refuses such a file too (event 3773). A run that is refused left no
+    episodes.jsonl, so it "played nothing and is no attempt" (7.1)."""
+    before(lab)
+    run = lab.run(2, "2" * T)
+    assert run.exit and run.started == 0 and run.episodes is None
+    assert lab.days_file(1).name in run.said
+
+
+# ------------------------------------------------------------------ which note counts
+def of_somebody_else(lab):
+    lab.note(1, actor="lead")
+
+
+def for_another_arm(lab):
+    lab.note(1, arm="naive")
+
+
+def for_other_episodes(lab):
+    lab.note(1, plays="all-but:dev-on-file/0/-")
+
+
+def that_served_a_run_before(lab):
+    lab.note(1)
+    lab.earlier(2, "11122")
+
+
+def on_a_run_before_the_last(lab):
+    that_served_a_run_before(lab)
+    lab.second_note(1)
+
+
+def on_a_run_that_ended_ok(lab):
+    lab.note(1)
+    lab.earlier(2, "1" * T, finished=(0,), code=0)
+    lab.note(2)
+
+
+def filed_before_that_run_had_ended(lab):
+    lab.note(1)
+    lab.earlier(2, "11122", code=None)
+    lab.second_note(2, files=lab.hashes(2))
+    lab.ends(2, 1)
+
+
+@pytest.mark.parametrize("before", [of_somebody_else, for_another_arm, for_other_episodes, that_served_a_run_before, on_a_run_before_the_last,
+                                    on_a_run_that_ended_ok, filed_before_that_run_had_ended], ids=lambda x: x.__name__)
+def test_a_note_that_does_not_count_brings_nothing_from_file(lab, before):
+    """7.1: "A note counts only if all of these hold. A run whose note does not count has no note": it was filed by run-operator; "The harness
+    records the cited run as failed, with its end before the note"; and the cited run "is the latest earlier run of that arm, not stale,
+    that holds the episode in its command". It names the arm and exactly the run's episodes, and "One note serves one run", the first
+    later one. The runner may refuse such a run or play it from day 0 (7.1's stop 1 finds it), but it plays nothing from file."""
+    lab.earlier(1, "11111")
+    before(lab)
+    run = lab.run(3, "3" * T)
+    assert run.exit and run.started == 0 or (lab.orders(3), run.result["note_seq"], run.result["from_file"]) == ("3" * T, None, [])
+
+
+# 7.1: "The uniqueness key … For each (arm, world, eval seed, training seed, …) there is exactly one completed official episode." So days that
+# another arm, or ppo with another training seed, played on the same world and evaluation seed are days of another episode.
+@pytest.fixture
+def ppo(lab):
+    """The lab with ppo's checkpoints of two training seeds; ppo(104) is what its runs of that seed are started with."""
+    lab.trains("ppo", "ppo", seeds=(104, 105))
+    lab.freeze("arm:ppo", "experiments/arms/ppo.py", "checkpoints/ppo")
+    return lambda seed: {"arm": "ppo", "extra": ("--train-seed", str(seed))}
+
+
+def test_a_note_serves_the_training_seed_that_it_names_and_no_other(lab, ppo):
+    """7.1: a note serves the first later run that "holds exactly those episodes", and an episode is written "<world ID>/<evaluation
+    seed>/<training seed, or ->". Here a run of 105 comes between the run of 104 that broke off and its retry. It plays nothing from
+    file, and the note then still serves the retry."""
+    lab.earlier(1, "11111", **ppo(104))
+    note = lab.note(1, arm="ppo")
+    other, retry = lab.run(2, "2" * T, **ppo(105)), lab.run(3, "3" * T, **ppo(104))
+    assert (other.exit, retry.exit) == (0, 0), other.said + retry.said
+    assert (lab.orders(2), lab.orders(3)) == ("2" * T, "11111" + "3" * 7)
+    assert (other.result["note_seq"], other.result["from_file"], retry.result["note_seq"]) == (None, [], note)
+
+
+def test_a_run_that_was_refused_does_not_use_up_the_note(lab):
+    """7.1: "A run that ended without an `episodes.jsonl` played nothing and is no attempt", and a note "serves the first later run of that arm
+    that is an attempt". If the refused run counted, the next one would play from day 0 what somebody may have seen."""
+    lab.earlier(1, "11111")
+    note = lab.note(1)
+    lab.starts(2, "planned", lab.argv("planned", (0,)))
+    lab.ends(2, 2)
+    run = lab.run(3, "3" * T)
+    assert run.exit == 0, run.said
+    assert lab.orders(3) == "11111" + "3" * 7
+    assert (run.result["note_seq"], of_seed(run)) == (note, (rid(1), 5))
+
+
+def test_only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file(lab, ppo):
+    """10.4: "the latest run before it, not stale, that has one takes its place", which means a file for the episode. The later files here are of
+    another training seed and of another arm. 7.1 "reads every official run", so the dev run after the note neither uses it up nor
+    counts as the latest. Nor does the official training run after it, though it played the same pair with a checkpoint: a run's episodes
+    "are read from its recorded command", which here has none, and "All that a run plays, its dev checkpoints included, belongs to it"."""
+    lab.earlier(1, "11111", **ppo(104))
+    lab.note(1, arm="ppo")
+    lab.earlier(2, "222222", **ppo(105))
+    lab.earlier(3, "333333", arm="naive")
+    lab.earlier(4, **ppo(104))
+    lab.second_note(4, arm="ppo")
+    lab.earlier(5, finished=(0,), code=0, kind="dev", **ppo(104))
+    lab.earlier(6, finished=(0,), code=0, left={"blobs/01__dev-on-file__seed0.jsonl": day_lines("666666")}, seed=104,
+                cmd=["uv", "run", "--locked", "--no-editable", "python", "-m", "experiments.ppo.run"], **ppo(104))
+    run = lab.run(7, "7" * T, **ppo(104))
+    assert run.exit == 0, run.said
+    assert lab.orders(7) == "11111" + "7" * 7
+    assert of_seed(run) == (rid(1), 5)
+
+
+def test_a_note_filed_after_the_run_began_brings_nothing_from_file(lab):
+    """9.4: "a RETRY 10.4 note (7.1), filed before the run began"; 7.1: "Before means a lower sequence number in the ledger than the new
+    run's start." """
+    lab.earlier(1, "11111")
+    run = lab.run(2, "2" * T, after_start=lambda: lab.note(1))
+    assert run.exit and run.started == 0 or (lab.orders(2), run.result["note_seq"], run.result["from_file"]) == ("2" * T, None, [])
+
+
+def test_with_the_argument_of_10_8_nothing_comes_from_file(lab):
+    """10.8: "A rerun plays every day anew, from day 0, and nothing from file (10.4), also where the run that it repeats was a retry or a
+    replay." The clone's ledger has the note, and here even one that would serve the rerun."""
+    lab.earlier(1, "11111")
+    lab.note(1)
+    run = lab.run(2, "2" * T, extra=("--anew",))
+    assert run.exit == 0, run.said
+    assert (lab.orders(2), run.result["note_seq"], run.result["from_file"]) == ("2" * T, None, [])
+
+
+# ------------------------------------------------------------------ a run that is set aside
+@pytest.fixture(scope="module")
+def ended_ok(tmp_path_factory):
+    """A run of two episodes that ended ok, which the tests below copy."""
+    lab = Lab(tmp_path_factory.mktemp("ended-ok"), WORLD)
+    run = lab.run(1, "1" * T, "1" * T, seeds=(0, 7))
+    assert run.exit == 0, run.said
+    return run
+
+
+def set_aside(lab, ended_ok, gone=None):
+    """The run in this lab, with this file of it gone, or else with one answer of seed 7's changed, and the decision that sets it aside; its
+    ID. Its files of the days played are written here, so that these tests are about the replay and not about who wrote the files."""
+    files = {f.relative_to(ended_ok.folder): f.read_bytes() for f in ended_ok.folder.rglob("*") if f.is_file()}
+    files |= {lab.days_file(1, seed).relative_to(lab.folder(1)): day_lines("1" * T).encode() for seed in (0, 7)}
+    lab.starts(1, "planned", lab.argv("planned", (0, 7)))
+    for name, data in files.items():
+        (lab.folder(1) / name).parent.mkdir(exist_ok=True)
+        (lab.folder(1) / name).write_bytes(data)
+    lab.ends(1, 0)
+    if gone:
+        (lab.folder(1) / gone).unlink()
+    else:
+        changed(lab, 7)
+    return lab.sets_aside(1)
+
+
+@pytest.mark.parametrize("gone, orders", [("trajectories/dev-on-file__seed0.npz", "11"), ("blobs/dev-on-file__seed7.jsonl", "12"), (None, "12"),
+                                          ("episodes.jsonl", "22")], ids=["a trajectory", "one episode's answers", "one answer changed", "the records"])
+def test_the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day(lab, ended_ok, gone, orders):
+    """10.4: "An episode whose record and answers lie in files that still have their hash is played from file, as in a retry but to its last
+    day … Any other episode is played anew if the arm's answers repeat." So a file that somebody changed, which stops a retry, stops nothing
+    here. The new record of one from file agrees with the old one in every field but `run_id`."""
+    decision = set_aside(lab, ended_ok, gone)
+    run = lab.run(2, "2" * T, "2" * T, seeds=(0, 7), decision=decision)
+    assert run.exit == 0, run.said
+    assert [lab.orders(2, seed) for seed in (0, 7)] == [x * T for x in orders]
+    assert [of_seed(run, seed) for seed in (0, 7)] == [(rid(1), T) if x == "1" else None for x in orders]
+    for old, new, x in zip(ended_ok.episodes, run.episodes, orders, strict=True):
+        assert x == "2" or old | {"run_id": rid(2)} == new
+
+
+def test_a_further_run_of_an_episode_that_is_set_aside_does_the_same(lab, ended_ok):
+    """10.4: "A further run of such an episode does the same, however the one before it ended." The first replay ended before it had a file,
+    so the note of the second finds the days in the run that is set aside."""
+    lab.earlier(2, seeds=(0, 7), decision=set_aside(lab, ended_ok, "trajectories/dev-on-file__seed0.npz"))
+    lab.note(2)
+    run = lab.run(3, "3" * T, "3" * T, seeds=(0, 7))
+    assert run.exit == 0, run.said
+    assert [lab.orders(3, seed) for seed in (0, 7)] == ["1" * T] * 2 and [of_seed(run, seed) for seed in (0, 7)] == [(rid(1), T)] * 2
+
+
+# ------------------------------------------------------------------ dev and smoke runs
+BEFORE = "9520776fd4bc596f62ebaf8fa2405971e8f80424"  # a commit whose runner keeps no days
+REPOSITORY = os.environ.get("LAB_REPOSITORY", ROOT)  # breaks_t35b.py runs this test in a copy without git
+
+
+def left_by(run, tree):
+    """Every file and folder of a run, by its name, without what no two runs share: clock times, and the paths of the tree and of the
+    arm's folder."""
+    out = {}
+    for f in run.rglob("*"):
+        out[str(f.relative_to(run))] = "a folder"
+        if f.is_file():
+            text = f.read_text().replace(str(tree), "TREE")
+            if f.name == "llm_calls.jsonl":
+                text = [{k: v for k, v in json.loads(x).items() if k not in ("ts", "latency_s")} for x in text.splitlines()]
+            elif f.name == "arm_process.jsonl":
+                [folder] = {json.loads(x)["environment"]["TMPDIR"] for x in text.splitlines()}
+                text = text.replace(folder, "ITS FOLDER")
+            out[str(f.relative_to(run))] = text
+    return out
+
+
+@pytest.mark.parametrize("arm, kind", [("naive", "dev"), ("llm-A", "smoke")])
+def test_a_dev_run_and_a_smoke_run_leave_what_they_left_before(tmp_path, arm, kind):
+    """T3.5b (6): "In dev and smoke runs nothing changes". The runner of the commit before plays the same episode from its own files. This test
+    is green from the start; breaks_t35b.py has what turns it red. A later task that changes a dev or a smoke run on purpose moves
+    BEFORE to its own last commit and says so here."""
+    left = []
+    for when in ("before", "now"):
+        (tmp_path / when).mkdir()
+        tree = plant(tmp_path / when)
+        if when == "before":
+            shutil.rmtree(tree / "experiments")
+            files = subprocess.run(["git", "archive", BEFORE, "experiments", "src", "tools", "configs", "prompts", "h"], cwd=REPOSITORY, capture_output=True, check=True)
+            subprocess.run(["tar", "-x", "-C", str(tree)], input=files.stdout, check=True)
+        out, _, rd, *_ = model_run(tree, MONTH, plan="EVERY_EVENT", kind=kind) if arm == "llm-A" else plain_run(tree, arm, MONTH, kind=kind)
+        assert out.returncode == 0, out.stderr
+        left.append(left_by(rd, tree))
+    assert left[0].keys() == left[1].keys() and left[0]["episodes.jsonl"].count("\n") == 1
+    assert [name for name in left[0] if left[0][name] != left[1][name]] == []
