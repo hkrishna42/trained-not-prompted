@@ -3,6 +3,7 @@ docs/review_responses/T3.7b-expected.md, its part for D-0308 included, written b
 sections 9 and 12, each written before the code that it tests."""
 import csv
 import json
+from types import SimpleNamespace
 
 import constructed as C
 import numpy as np
@@ -21,8 +22,8 @@ UNABLE = "This could not be checked with the interquartile mean: with 8 pairs, t
 @pytest.fixture(autouse=True)
 def the_size_of_the_constructed_design(monkeypatch):
     """7.1's design has 12 test worlds and 10 seeds. The constructed campaigns have two and four."""
-    monkeypatch.setattr(A, "TEST_WORLDS", 2, raising=False)
-    monkeypatch.setattr(A, "TEST_SEEDS", 4, raising=False)
+    monkeypatch.setattr(A, "TEST_WORLDS", 2)
+    monkeypatch.setattr(A, "TEST_SEEDS", 4)
 
 
 def checked(lab, families):
@@ -351,12 +352,19 @@ def test_h2_without_a_pair_in_either_comparison(tmp_path):
     assert res.verdicts["H2"] == f"not supported: the tuned heuristic {why}; the planner {why} (13.2 has no sentence for this)" and res.sentences == []
 
 
+def test_an_arm_of_h2_that_is_on_no_line_of_the_list(tmp_path):
+    lab = C.base(tmp_path, listed=lambda lab: C.lists(lab, arms=("naive", "oracle", "hindsight", "heuristic")), swap={("pto", w): None for w in C.WORLDS})
+    res = results(lab, ("H2",))
+    assert res.verdicts["H2"] == "not supported: the planner has no pair left, because it is not on the list (13.2 has no sentence for this)"
+    assert res.studies["C2.2"].left_out == [{"pair": (w, s), "level": 0, "reason": "no episode of pto"} for w in C.WORLDS for s in C.SEEDS]
+
+
 # -------------------------------------------------------------------------------- the planned pairs (12.10, reading 1)
 def test_the_number_of_planned_pairs_is_the_designs(tmp_path, monkeypatch):
     base = C.base(tmp_path / "base")
     with monkeypatch.context() as m:
-        m.setattr(A, "TEST_WORLDS", 12, raising=False)
-        m.setattr(A, "TEST_SEEDS", 10, raising=False)
+        m.setattr(A, "TEST_WORLDS", 12)
+        m.setattr(A, "TEST_SEEDS", 10)
         with pytest.raises(R.Refused, match="C2.1 has 8 planned pairs on its list, and the design has 120"):
             results(base, ("H2",))
     anchors, judged = ("naive", "oracle", "hindsight"), ("heuristic", "pto", "ppo")
@@ -385,6 +393,16 @@ def test_the_levels_of_a_curve_and_their_pairs_are_the_designs(tmp_path):
     del lab.config["counts"]
     with pytest.raises(R.Refused, match="counts"):
         results(lab, ("H4",))
+
+
+def test_the_levels_of_a_curve_have_the_same_pairs():
+    """12.10, reading 1: each level has as many as the design, and the levels together have more."""
+    episodes = [{"shift_family": "s_D", "variant": None, "shift_level": level, "base_world_id": w, "world_id": f"{w}/{level}", "eval_seed": s}
+                for level, seeds in ((1.0, (0, 1, 2, 3)), (3.0, (1, 2, 3, 4))) for w in C.WORLDS for s in seeds]
+    log = SimpleNamespace(lines={4: [{"arm": "ppo", "episodes": episodes}]}, decision=lambda name: None,
+                          config={"counts": {"levels": [{"s_D up": 2}, "D-0001"], "shift_seeds": [4, "D-0001"]}})
+    with pytest.raises(R.Refused, match="s_D up has 10 planned pairs on its list, and the design has 8"):
+        A.shift_worlds(SimpleNamespace(log=log), "s_D", "up")
 
 
 # --------------------------------------------------------------- the outcomes under the first closing note (12.10, reading 5)

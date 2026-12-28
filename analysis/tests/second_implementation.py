@@ -7,8 +7,9 @@ through both and compares every estimate, p-value and classification. From the r
     UV_NO_EDITABLE=1 uv run --locked python -m analysis.tests.second_implementation 3000 800 coarse   ties and flat curves are common
     UV_NO_EDITABLE=1 uv run --locked python -m analysis.tests.second_implementation planted           does it notice a fault in confirm.py?
 
-What it does not cover: drawn sign vectors (its cases have 3 to 8 pairs), intervals, 8.5's categories, the bootstrap, and the words of the
-sentences. It has the same author as confirm.py, so a misreading of the protocol that is in both does not show."""
+What it does not cover: drawn sign vectors (its cases have 3 to 8 pairs), intervals, 8.5's categories, the bootstrap, the words of the
+sentences, and H4b's condition 1 near delta: that an estimate within 1e-12 of it counts as delta rests on worked cases alone (D1 of 12.6 in
+docs/review_responses/T3.7b-expected.md). It has the same author as confirm.py, so a misreading of the protocol that is in both does not show."""
 import importlib.util
 import sys
 import tempfile
@@ -395,6 +396,7 @@ FAULTS = {  # what is wrong: (the words of confirm.py, what replaces them)
     "a slope without its intercept": ("w = x - x.mean()", "w = x + 0.0"),
     "ties broken strictly": ("for x in (excess >= -tie, excess <= tie)", "for x in (excess > tie, excess < -tie)"),
     "a gap of 0 or less kept beyond the first level": ("return ok.all(1)", "return ok[:, 0]"),
+    "a lost slope barred whichever arm lost episodes": ("barred=gone if fills_both(data, h) else ()", "barred=gone if h.fill else ()"),
 }
 
 
