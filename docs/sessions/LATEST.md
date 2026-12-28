@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T03:55:42Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 46/111 done. Ledger: 3283 events.
+== LAB BRIEF 2026-12-28T03:58:30Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 46/111 done. Ledger: 3286 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -29,8 +29,8 @@ Last handover (2026-12-27T23:41:52Z by lead):
 Reviews not yet passed:
   task:T2.4a prof-stats: revise (docs/reviews/task-T2.4a__prof-stats__r1.md)
   task:T2.4a integrity-auditor: revise (docs/reviews/task-T2.4a__integrity-auditor__r1.md)
-  task:T3.7b prof-stats: revise (docs/reviews/task-T3.7b__prof-stats__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T3.7b prof-stats: revise (docs/reviews/task-T3.7b__prof-stats__r1.md)
   task:T2.6c prof-stats: revise (docs/reviews/task-T2.6c__prof-stats__r1.md)
   task:T2.6c integrity-auditor: revise (docs/reviews/task-T2.6c__integrity-auditor__r1.md)
 Waiting on Hari:
@@ -57,7 +57,6 @@ Waiting on Hari:
   Q-040 A fourth point beside Q-039 (D-0307; from T2.10a's definitions, prof-stats event 3132; not urgent: wanted before the realism report, T2.10, is written). May res
   Q-041 Q-041 May the paper print how small a difference our design could have found? (integrity-auditor, event 3172; not urgent: wanted before the first official run, 
 Budget: api $0/$600, gpu $0/$150
-INTEGRITY FAILURES (fix before anything else):
-  C13-tripwires: 3 to triage (./h scan), first: scripts/ops/itemcheck.py:7
+Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
 ```
