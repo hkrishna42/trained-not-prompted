@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T16:25:43Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 61/136 done. Ledger: 4465 events.
+== LAB BRIEF 2026-12-28T16:33:33Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 61/136 done. Ledger: 4481 events.
 In flight:
   T2.4 [in_progress] calibration-analyst: Fit and stress the demand model
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,14 +17,13 @@ Ready to start (dependencies met):
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T3.3a baseline-engineer  Phase 2 pilot: how much room the store leaves
-Last handover (2026-12-28T16:18:09Z by llm-engineer):
-  T4.3b round 1 is answered on branch worktree-agent-a70bb5484bedcf0db, commit 0712adac1bb08c4edf8057506fd54401ba8b1e0c, not merged. The page docs/ops/model_choice.md no longer rests on Ornn, whose own terms restrict publishing outputs. It proposes A MiniMax M4 at Modal and B GLM-5.4 at Wafer or Baseten, with the hosts' terms, the fee inside the 600 USD, prof-rl's proposed rule for longer thinking (event 4419, unsigned) and the output tokens a day up to which 12 and 6 pairs hold. The program takes the fee as an input, gives those limits and refuses the same model twice. Verified: 111 tests pass (R-20261228-161308-0d7247); the page's costs come from R-20261228-161317-26edc5, a mock run and a pl
-  NEXT: 1. The lead merges the branch, makes the two runs again from main and asks the integrity-auditor for round 2, starting with docs/review_responses/T4.3b-round1.md. 2. After a pass, Hari reads docs/ops/model_choice.md and names the models and their order.
-  RISKS: The pair fits 600 USD only up to about 5,200 output tokens a day (Wafer) or 4,500 (Baseten), of which about 3,000 are the answer and full notes; both models always think, and nobody has measured how much. M4 has one suitable host, Modal. The harness books call costs without OpenRouter's fee, so call
+Last handover (2026-12-28T16:33:17Z by llm-engineer):
+  T4.3b passed round 2 (event 4473). The corrections asked for before Hari gets the page are on branch worktree-agent-a70bb5484bedcf0db, one docs-only commit on top of main 95bc1597: the page cites R-20261228-162153-245951, the room for thinking at 27,780 input tokens stands in the first table, Pearl Research, Relace and Sail Research are under Not used, and docs/review_responses/T4.3b-round2.md answers the findings and three questions. A script checked every amount on the page against that run. No new run, no program change, nothing paid.
+  NEXT: 1. The lead merges the commit. 2. llm-engineer closes T4.3b with evidence. 3. Hari reads docs/ops/model_choice.md and names the models and their order.
+  RISKS: Wafer's privacy policy could not be read; if that stays so at T4.4, GLM-5.4 goes to Baseten, where 12 pairs hold only up to 4,496 output tokens a day. The saved price lists behind the page's hashes are only in the session's scratch folder.
 Reviews not yet passed:
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
-  task:T4.3b integrity-auditor: revise (docs/reviews/task-T4.3b__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
