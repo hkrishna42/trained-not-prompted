@@ -106,11 +106,22 @@ def test_an_episode_above_its_bound_under_the_first_closing_note(tmp_path, arm, 
         row = next(r for r in table(out, "first_closing_note") if r["comparison"] == name)
         assert (row["pairs"], float(row["difference"])) == ("8", pytest.approx(before, abs=5e-4))
         assert (then[name, "NS_h"]["mark"], then[name, "NS_h"]["difference"]) == (gone, "") and then[name, "raw"]["difference"] != ""
+    over = [EPISODE] if arm == "ppo" else [f"{a}/{W1}/{i}/{k}" for a, k in (("hindsight", "-"), ("oracle", "-"), ("ppo", 109)) for i in range(4)]
+    head, *rest = table(out, "first_closing_note")
+    many = "one episode was" if arm == "ppo" else "12 episodes were"
+    assert (head["family"], head["comparison"], head["result"]) == ("H2", "", f"Before the repair under {d}: {many} above the hindsight bound ({', '.join(over)}).")
+    assert [r["comparison"] for r in rest] == [r["comparison"] for r in table(out, "confirmatory")]
     assert [(r["run_id"], r["now"]) for r in table(out, "first_closing_note_runs")] == [(old, f"stale by {d}")]
     assert "no episode there is above the bound" in answer(A, lab, tmp_path / "named", above_bound={EPISODE: d}), "case 5: the result has none"
 
     row, = answer(A, lab, tmp_path / "fallback", fallback=d, fallback_words=WORDS) and table(tmp_path / "fallback", "first_closing_note")
     assert row["comparison"] == "none" and "above the hindsight bound" in row["result"] and "4.5" in row["result"], "case 8"
+
+
+def test_the_head_of_the_copy_has_a_line_for_each_decision():
+    assert A.before_the_repair({"b": "D-0903", "c": "D-0902", "a": "D-0903"}) == [
+        "Before the repair under D-0902: one episode was above the hindsight bound (c).", "Before the repair under D-0903: 2 episodes were above the hindsight bound (a, b)."]
+    assert A.before_the_repair({}) == []
 
 
 def test_an_episode_that_a_decision_lets_through_in_both_states(tmp_path):

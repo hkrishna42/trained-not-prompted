@@ -6,6 +6,7 @@ import re
 import runpy
 import subprocess
 import sys
+from collections import Counter
 from types import SimpleNamespace
 
 import constructed as C
@@ -180,6 +181,34 @@ def test_every_row_with_a_models_score_says_that_the_fallback_days_wait(tmp_path
     assert not [r for rows in A.tables_of(A.results(c, ("H2", "H1")), c).values() for r in rows if "not_yet" in r]
 
 
+def without_the_words(tables):
+    """The rows with a figure of a model arm's play that do not say that its fallback days wait. The tuning attempts are counted from the ledger."""
+    plain = [(name, {k: v for k, v in r.items() if v != "" and k != "not_yet"}, r.get("not_yet")) for name, rows in tables.items() if name != "attempts" for r in rows]
+    return [(name, r) for name, r, words in plain if not words and re.search(r"\b(llm|sft)-", " ".join(map(str, (*r, *r.values())))) and D.claims_of({"x": [r]})]
+
+
+def test_no_table_has_a_models_figure_without_the_words(tmp_path):
+    """Section 12: the reference gap is small on a pair that the models played too. Until T4.9 their rows wait, and the other arms' do not."""
+    lab = whole(tmp_path, tier2(), profit=lambda arm, i, k=0: 105.0 if (arm, i) == ("oracle", 0) else C.profit(arm, i, k))
+    played = {"naive": "0.000", "oracle": "1.000", "hindsight": "30.000", "heuristic": "10.000", "pto": "8.000", "ppo": "14.000", "pac-A": "2.000"}
+    models, runs = {"llm-A": "4.000", "llm-A-practice": "6.000"}, [e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and e["data"]["campaign"] == "llm-v1"]
+    note = lab.note(f"Fallback days counted again: {', '.join(runs)}.", "integrity-auditor")["seq"]
+    for entries, wait in (({}, True), ({"llm-v1": note}, False)):
+        lab.config["recount_models"] = entries
+        c = R.check(R.load(lab.ledger, lab.runs, lab.save(), constructed=True), (1, 2, 3))
+        res = A.results(c, ("H2", "H1"))
+        D.add(res, c)
+        tables = A.tables_of(res, c)
+        for where in ("P_test", "P_LLM"):
+            small = [r for r in tables["small_gaps"] if r["on"] == where]
+            assert {r["arm"]: (r["pair"], r["D"], r["median_D"], r["NS"]) for r in small} == {arm: (f"{W1}/0", "5.0", "100.0", x) for arm, x in (played | models).items()}
+            assert {r["arm"]: r["not_yet"] for r in small if r["not_yet"]} == (dict.fromkeys(models, WAITS.format("T4.9")) if wait else {}) and len(small) == 9
+            assert {k: v for k, v in res.claims.items() if k.startswith(f"small_gaps.{where}.") and k.endswith(".NS")} == {
+                f"small_gaps.{where}.{arm}.{W1}/0.NS": x for arm, x in (played if wait else played | models).items()}
+        assert {r["arm"] for r in tables["profile"] if r["not_yet"]} == ({*models} if wait else set())
+        assert without_the_words(tables) == [] if wait else {name for name, _ in without_the_words(tables)} >= {"confirmatory", "profile", "small_gaps", "second_list"}
+
+
 @pytest.mark.filterwarnings("ignore:.*found in sys.modules")
 def test_the_program_gives_this_tasks_module_to_the_run(monkeypatch):
     """The module that runs is the one that the others import, so a refusal of theirs is one of its own."""
@@ -249,9 +278,50 @@ def test_the_claims_of_h1_h3_and_h5_wait_for_the_recounts(tmp_path):
         plain = [[{k: v for k, v in r.items() if k != "not_yet"} for r in rows] for rows in (table(out, "confirmatory"), said)]
         shown.append((*plain, result["verdicts"]))
     assert all(x == shown[0] for x in shown) and [*shown[0][2]] == [*families]
-    assert values["sentences.H2.results.1"].startswith("Under equal, logged tuning budgets, ") and "0.235, 97.5% interval " in values["sentences.H2.results.1"]
-    assert "s_D = 0.000 to s_D = 1.000" in values["sentences.H4.heuristic.s_D.up.abstract.1"] and "0.565" in values["sentences.H5.C5.1.results.1"]
-    assert {k.split(".")[-1] for k in values if k.startswith("sentences.H2.results.")} == {"1", "2"}, "the second is what the interquartile mean could not check"
+    first, second = (values[f"sentences.H2.results.{i}.of.2"] for i in (1, 2))
+    assert first.startswith("Under equal, logged tuning budgets, ") and "0.235, 97.5% interval " in first
+    assert second.startswith("This could not be checked with the interquartile mean: "), "the paper cannot leave it out unseen"
+    assert "s_D = 0.000 to s_D = 1.000" in values["sentences.H4.heuristic.s_D.up.abstract.1.of.3"] and "0.565" in values["sentences.H5.C5.1.results.1.of.1"]
+    places = Counter((x["place"], x["where"]) for x in said)
+    assert {k for k in values if k.startswith("sentences.")} == {
+        f"sentences.{place.replace(' ', '.')}.{where}.{i}.of.{n}" for (place, where), n in places.items() for i in range(1, n + 1)}
+
+
+ODD = '#$&^~\\{}`<>|"\u2212\u03b4\u2019\n'  # what TeX would not print as it stands: event 3798's nine, and what section 16 adds
+
+
+def test_a_sentence_that_tex_would_not_print_is_no_claim(tmp_path):
+    """Event 3798. The run stops before its first file, whether the family waits or not, and shows no outcome."""
+    lab, out = whole(tmp_path), tmp_path / "out"
+    runs = [e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and e["data"]["campaign"] == "llm-v1"]
+    note = lab.note(f"Fallback days counted again: {', '.join(runs)}.", "integrity-auditor")["seq"]
+
+    def written(name, **config):
+        lab.config["models"]["llm-A"]["name"] = name
+        kept, lab.config = lab.config, lab.config | config
+        try:
+            c = checked(lab, ("H2", "H1"))
+            res = A.results(c, ("H2", "H1"))
+            A.write(res, c, sorted(res.used), out, constructed=True)
+        finally:
+            lab.config = kept
+    for entries in ({}, {"llm-v1": note}):
+        for x in ODD if entries else "#`":
+            with pytest.raises(R.Refused) as e:
+                written(f"model {x} one", recount_models=entries)
+            assert "under H1" in str(e.value) and f"holds {x!r}" in str(e.value) and "0." not in str(e.value) and "model" not in str(e.value) and not out.exists()
+    fallback = {"fallback": lab.decision("The reference planner failed its validity check (4.5, 5.4).")}
+    with pytest.raises(R.Refused, match="under H2.*holds '~'"):
+        written("a model", **fallback, fallback_words={k: f"{v}~" for k, v in WORDS.items()})
+    assert not out.exists()
+    written("model_1 at 50%", recount_models={"llm-v1": note})
+    assert "(model_1 at 50%, " in read(out, "claims")["sentences.H1.results.1.of.1"], "the harness escapes these two"
+
+
+def test_no_fixed_sentence_of_h1_to_h5_has_such_a_character():
+    """So the run that counts is not stopped by a sentence of the protocol. In S4 one stands for a word while the others are replaced."""
+    fixed = [s for name in dir(A) if name.isupper() and name != "S4" for s in strings(getattr(A, name))] + strings(D.BESIDE_C21)
+    assert len(fixed) > 100 and [s for s in fixed if A.NOT_AS_TYPED.search(re.sub(r"\{\w*\}", "", s))] == []
 
 
 # ------------------------------------------------------------------------------------------------------- every part in one campaign
@@ -303,6 +373,7 @@ def test_every_part_has_its_table(every_part):
              "other_official_runs"}
     assert {f.stem.removeprefix("constructed_") for f in (first.out / "tables").iterdir()} - alone == {*OWN}
     assert [(r["null_value"], r["intervals"]) for r in table(first.out, "intervals")][:2] == [("0", "77"), ("0.5", "26")], "59 and 3 x 6; 20 and 6"
+    assert without_the_words({name: table(first.out, name) for name in (*OWN, *alone) if (first.out / "tables" / f"constructed_{name}.csv").exists()}) == []
 
 
 def test_the_claims_of_the_run(every_part):
