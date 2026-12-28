@@ -20,9 +20,10 @@ every file and key ("2.5" below is its section 2.5).
   index.json   IDs, levels and hashes and no fitted value: the one file for git (D-0307), which .gitignore sees to
 
 Exit status: 0; 1 if a written world is refused, a folder fails its check or two sets differ; 2 if the command or its inputs are
-refused, and then nothing was written; 3 for an error that nobody foresaw; 128 and its number for a signal. What is printed is public, and so is
-$HARNESS_RUN_DIR/result.json. Both give counts, names and hashes. A refusal names the file or the world, the field and the rule,
-and never a value; an unforeseen error shows its type and its place in the code, since its text could quote one.
+refused, and then nothing was written; 3 for an error that nobody foresaw; 128 and its number for a signal. What is printed is
+public, and so is $HARNESS_RUN_DIR/result.json. Both give counts, names and hashes. A refusal names the file or the world, the
+field and the rule, and never a value; an unforeseen error shows its type and its place in the code, since its text could quote
+one.
 """
 from __future__ import annotations
 
@@ -262,6 +263,7 @@ def check_inputs(params: dict, test_params: dict, operating: dict, calendar: m5.
     need(not differ, f"operating: {', '.join(differ)}: label, default and range must be those of params")
     need(operating["classification_band"] == band, "operating: classification_band must be that of params")
 
+    # The shared code has constants for these five rows. P06 and P27 say in words what GRID and rules.source_of are, and P50 to P54 that there is no shift.
     at, shares = constants(params), [(b - a) / 10 for a, b in pairwise((0, *rules.TENTHS, 10))]
     typed = {"P01": str(m5.N_ITEMS), "P02": str(m5.WINDOW), "P08": str(m5.R_REF), "P21": f"{1 / rules.ONE_IN}, {1 - 1 / rules.ONE_IN}", "P37": dict(zip(assign.CLASSES, shares, strict=True))}
     differ = [p for p, value in typed.items() if at[p] != value]
