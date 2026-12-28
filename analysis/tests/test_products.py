@@ -352,8 +352,9 @@ def test_a_record_of_a_group_has_no_bound_but_hindsights_own(whole):
     assert (records["hindsight", W1, 0, None]["hindsight_bound"], c.records["hindsight", W1, 0, None]["hindsight_bound"]) == (230, 290)
 
 
-def test_a_pair_that_the_main_comparison_does_not_have_is_in_no_split(shop):
-    shop.add["oracle", 2, 5] = -250
+@pytest.mark.parametrize("less", [250, 200])
+def test_a_pair_that_the_main_comparison_does_not_have_is_in_no_split(shop, less):
+    shop.add["oracle", 2, 5] = -less  # D is -50 or exactly 0 there
     shop.play()
     res = added(shop)
     assert res.tables["pairs_left_out_by_source"] == [
@@ -362,7 +363,7 @@ def test_a_pair_that_the_main_comparison_does_not_have_is_in_no_split(shop):
     for group, (estimate, interval) in split(res, "C2.1").items():
         assert (estimate, interval) == (about(want[group][0]), about(*want[group][1]))
         r = row(res.closed["by_source"], comparison="C2.1", figure="difference", group=group)
-        assert (r["pairs"], r["pairs_left_out"]) == (7, 1 if group == "whole store" else 0)
+        assert (r["pairs"], r["pairs_left_out"], r["share_of_gap"]) == (7, 1 if group == "whole store" else 0, about({"whole store": 1, "data": 1500 / 2200}.get(group, 350 / 2200)))
     assert {r["group"] for r in res.closed["pairs_left_out_by_source"]} == {"whole store"}, "a source's own list has the pairs that the store has and the source has not"
     for table, by in (("pricing_share", (0.171429, 0.185714, 0.214286, 0.1)), ("static_gain", (0.071429, 0.061905, 0.04, 0.16))):
         for group, mean in zip(("whole store", *SOURCES), by, strict=True):
@@ -943,6 +944,15 @@ def test_each_arm_by_regime_rests_on_the_pairs_with_a_gap_in_that_regime(shop, l
     assert (rows["pto", "data"]["constrained_mean"], rows["pto", "data"]["free_mean"]) == (about(on_data), about(0.266667))
 
 
+def test_a_source_without_a_gap_on_any_pair_of_a_regime_has_no_ns_there(shop):
+    shop.add |= {("oracle", u, 5, "constrained"): -60 for u in range(1, 9)}
+    shop.play(s8=True)
+    res = added(shop, ("H2",), both=True)
+    rows = [r for r in res.closed["regimes_by_source"] if r["group"] == "edge"]
+    assert {(r["constrained_pairs"], r["constrained_mean"], r["constrained_iqm_95"], r["free_pairs"]) for r in rows} == {(0, None, None, 8)}
+    assert {r["regime"] for r in res.closed["seed_values"] if r["analysis"] == "S8" and r["group"] == "edge"} == {"free"}
+
+
 def test_the_planners_rows_by_regime_under_the_fallback(shop):
     """T3.7d's words in the place of figures that do not exist say nothing of a source, so these rows are open."""
     shop.play(s8=True)
@@ -1243,8 +1253,8 @@ def second_estimates(res, *want):
 
 
 def test_an_own_error_is_re_scored_over_the_same_pairs(shop):
-    """Both of the cases above in one: ppo's lowest NS' is over the seven pairs. On pair u = 1 it would be far from it, since D' is 13 and 1 there."""
-    shop.add["oracle", 1, 1] = -205
+    """Both of the cases above in one: ppo's lowest NS' is over the seven pairs. On pair u = 1 it would be far from it, since D is exactly 0 there and D' 18 and 6."""
+    shop.add["oracle", 1, 1] = -200
     shop.play(**broken("ppo", 109))
     second_estimates(added(shop), *(
         (LOST, "C2.1", (0.130453, (0.079128, 0.175837), (0.071101, 0.190191)), (0.127833, (0.071101, 0.175837), (0.068812, 0.190191)), 0.389952),
@@ -2075,9 +2085,10 @@ def test_in_that_copy_a_source_with_enough_items_stays_open(whole, monkeypatch):
 
 
 def test_the_row_without_the_class_gives_the_reason_of_a_larger_group(whole, monkeypatch):
-    """With three in the place of ten: the class is on two items, and five have a pair outside it."""
-    monkeypatch.setattr(P, "TEN", 3)
-    assert row(added(whole).tables["without_class"], comparison="C2.2")["note"].endswith(f"; {WOULD_FOLLOW}")
+    """With three in the place of ten: the class is on two items, and five have a pair outside it. Five are enough for five too."""
+    for enough in 3, 5:
+        monkeypatch.setattr(P, "TEN", enough)
+        assert row(added(whole).tables["without_class"], comparison="C2.2")["note"].endswith(f"; {WOULD_FOLLOW}")
 
 
 def test_a_sentence_is_as_open_as_the_row_that_has_its_figures(shop, monkeypatch):
