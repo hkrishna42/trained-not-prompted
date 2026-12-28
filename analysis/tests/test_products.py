@@ -15,7 +15,7 @@ import stores as S
 from arms import data, ten
 from campaigns import as_a_run
 from test_bound import WORDS as OF_CONFIRM
-from test_results import twice
+from test_results import runs_of, twice
 
 from analysis import confirm as A
 from analysis import describe
@@ -1086,6 +1086,7 @@ def test_both_lists_from_runs_that_are_not_official():
 
 # ------------------------------------------------------------------------------------------------ 9. a SKU above its bound
 ABOVE, SECOND = f"heuristic/{W1}/2/-", f"pto/{W2}/1/-"
+STOP = "on at least one item, held against that item's own bound in hindsight's report, one episode is above the hindsight bound of its pair: "
 
 
 def test_an_item_above_its_bound_stops_the_run_and_a_decision_passes_it(shop):
@@ -1093,7 +1094,7 @@ def test_an_item_above_its_bound_stops_the_run_and_a_decision_passes_it(shop):
     shop.play()
     with pytest.raises(R.Refused, match=ABOVE) as stop:
         added(shop)
-    assert not re.search(r"\b(26|25|146|290)\b", str(stop.value))
+    assert str(stop.value).startswith(STOP + ABOVE) and not re.search(r"\b(26|25|146|290)\b", str(stop.value))
     res = added(shop, above_bound={ABOVE: YES})
     assert res.studies["C2.1"].main.n == 8
     beside = row(res.tables["beside_the_pricing_share"], on="test pairs")
@@ -1501,6 +1502,25 @@ def test_one_run_writes_every_file_and_a_copy_for_the_first_closing_note(shop, m
     assert len(store) == 6 and store.items() <= theirs.items(), "C2.1, C2.2, C1 and S8's three, as T3.7d's part has them"
     by_sku, by_episode = ({r["on"]: (r["compared"], r["without_a_bound"]) for r in tables[name]} for name in ("products_held_to_the_bound", "dev_held_to_the_bound"))
     assert by_episode == {"pilot-v1": ("48", "0"), "dev-v1": ("128", "0")} and by_episode.items() <= by_sku.items()
+
+
+@pytest.mark.filterwarnings("ignore:.*found in sys.modules")
+def test_a_refusal_in_the_copy_for_a_first_closing_note_takes_this_part_alone(shop, monkeypatch, tmp_path):
+    """10.3 asks for the outcomes of the tests under that note. An item of pto was above its bound then, and pto's run was made again (section 12)."""
+    moved = {("pto", 3, 4): 18, ("pto", 3, 1): -18}
+    shop.add |= moved
+    lab = shop.play()
+    d = lab.decision("A fault in pto's order rule; its run is stale (10.6).")
+    lab.config["stale"] = {runs_of(lab, "pto")[0]: d}
+    shop.add |= dict.fromkeys(moved, 0)
+    lab.run("pto", W1, freezes={"arm:pto": "tree-pto", "test-worlds": C.TREE, "sim": "tree-new"})
+    lab.close(1, after=d)
+    tables, _, closed = the_run(shop, monkeypatch, tmp_path / "out", ("H2", "H1"))
+    copy = {name.removeprefix("first_closing_note_"): rows for name, rows in tables.items() if name.startswith("first_closing_note_")}
+    assert tables["first_closing_note"] == tables["confirmatory"] and row(tables["confirmatory"], comparison="C2.2")["difference"] == "0.152"
+    assert [r for r in copy["waits"] if r not in tables["waits"]] == [
+        {"what": "S10 to S14, 5.6's figures and both of 5.4's lists", "why": f"{STOP}pto/{W1}/2/-. A beaten bound is a fault to repair first (D-0345; event 3453, E26)"}]
+    assert "per_arm" in copy and not MINE & copy.keys() and "first_closing_note" not in closed
 
 
 @pytest.mark.filterwarnings("ignore:.*found in sys.modules")

@@ -15,6 +15,7 @@ What this code cannot see, and a person checks before a run of it is cited:
 """
 import json
 from collections import Counter
+from copy import copy
 from dataclasses import replace
 from typing import NamedTuple
 
@@ -116,6 +117,8 @@ MINE = {
     "at a level": "the pairs left out are those of this curve against the heuristic, in the table pairs_left_out",
     "no gap here": "D over these items is 0 or less",
     "no bound": "not reported: hindsight is not a bound for a score that it did not optimise (7.5)",
+    "by item": "on at least one item, held against that item's own bound in hindsight's report, ",
+    "this part": "S10 to S14, 5.6's figures and both of 5.4's lists",
     "own gap": "each over its own gap, so the three do not add up to the store's",
     "reader": "A reader cannot recompute this gain from the public files (D-0307)."}
 HELD = MINE["sentence"]
@@ -951,10 +954,22 @@ def beside_the_triggers(page, c, items, pairs):
 # ---------------------------------------------------------------------------------------------------- all of it
 def add(res, c):
     """What this module puts into the result of the run that makes the confirmatory tests: tables, claims, sentences, the closed file and the numbers of items.
-    It reads c and res alone and keeps nothing, since confirm.py calls it a second time for the state at a first closing note (10.3). c: the checked records of
-    closed blocks alone, under 5.4's fallback if there is one, as confirm.main hands them over. Without C2.1 among the comparisons it gives S10 and the stop at a
-    SKU's bound alone. describe.add comes first, since S8's comparisons are read from its table."""
-    page, used = Page(res), res.used
+    It reads c and res alone and keeps nothing, since confirm.py calls it a second time for the state at a first closing note (10.3). There a refusal takes this
+    part away and no outcome of a test. c: the checked records of closed blocks alone, under 5.4's fallback if there is one, as confirm.main hands them over.
+    describe.add comes first, since S8's comparisons are read from its table."""
+    before = {name: copy(value) for name, value in vars(res).items()}
+    try:
+        everything(Page(res), c)
+    except R.Refused as e:
+        if not res.first:
+            raise
+        vars(res).update(before)
+        res.tables["waits"] = [*res.tables.get("waits", []), {"what": MINE["this part"], "why": str(e)}]
+
+
+def everything(page, c):
+    """Without C2.1 among the comparisons: S10 and the stop at a SKU's bound alone."""
+    res, used = page.res, page.res.used
     items = by_item(c, used)
     like = next(k[1] for k in items), next(iter(items.values()))["world"]["skus"]["source"]
     held = {"the blocks read": (c, items, "; ".join(MINE["not closed"].format(block=b) for b, why in c.closed.items() if why))}
@@ -966,7 +981,10 @@ def add(res, c):
         found, row = above_a_bound(x, of)
         over |= found
         page.put("products_held_to_the_bound", {"on": on} | row, OPEN, note=note)
-    A.hold_to_bound(res, c, over)
+    try:
+        A.hold_to_bound(res, c, over)
+    except R.Refused as e:
+        raise R.Refused(MINE["by item"] + str(e)) from None
     dev = describe.pilot(c)
     of_dev = {k: held["pilot-v1"][1][k] for k in dev.records}
 
