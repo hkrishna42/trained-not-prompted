@@ -3,9 +3,9 @@
 `python -m analysis.pilot <mode>`, in a registered run of a kind that KINDS has for the mode. The commands stand in section 10 of
 docs/review_responses/T3.3e-expected.md, with the expected answers before it; "P n" is a row of its section 11.
 
-A run writes two files. result.json is open. blobs/closed.json, which git leaves out, has these tables in full, and what 10.1 keeps from the authors who tune: the
-figures by SKU and the number of plans without a markdown. No figure is a claim (7.1, 13.2). Nothing is printed, and no message names an item or an amount,
-because a run's output is committed.
+A run writes result.json, which is open, and blobs/closed.json, which git leaves out. That one has these tables in full, and what 10.1 keeps from the authors who
+tune: the figures by SKU and the number of plans without a markdown. `count` also writes its rows, and `move` its worlds. No figure is a claim (7.1, 13.2). Nothing
+is printed, and no message names an item or an amount, because a run's output is committed.
 
 The keep rule is analysis/keep.py's. Scores, shares, intervals and which run is which attempt are analysis/describe.py's. 5.4's lists, the bound of one SKU and the
 rule for groups of items are analysis/products.py's. An episode is played by experiments/evaluate.py's own functions."""
