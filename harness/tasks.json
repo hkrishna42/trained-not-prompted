@@ -823,7 +823,7 @@
    "deps": [
     "T6.1"
    ],
-   "accept": "Evidence that shifted worlds change what the best policy does, and a ledger search showing no tuning or dev run touched them. Also (protocol 8.9, event 4512): the same two order quantities as on dev worlds, by behaviour() of analysis/pilot.py and no second definition.",
+   "accept": "Evidence that shifted worlds change what the best policy does, and a ledger search showing no tuning or dev run touched them. Also (protocol 8.9, event 4512): the same two order quantities as on dev worlds, by behaviour() of analysis/pilot.py and no second definition. Also (D-0540): all five figures that behaviour() returns are printed, the mean price over days with stock and the shares of days without among them.",
    "review": [
     "prof-or"
    ],

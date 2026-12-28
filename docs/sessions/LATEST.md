@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T23:36:10Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 68/139 done. Ledger: 4938 events.
+== LAB BRIEF 2026-12-28T23:38:01Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 68/139 done. Ledger: 4943 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
@@ -29,7 +29,6 @@ Reviews not yet passed:
   task:T3.5b integrity-auditor: revise (docs/reviews/task-T3.5b__integrity-auditor__r1.md)
   task:T3.5b prof-rl: revise (docs/reviews/task-T3.5b__prof-rl__r1.md)
   task:T3.5c test-engineer: revise (docs/reviews/task-T3.5c__test-engineer__r1.md)
-  task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r2.md)
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
 Waiting on Hari:
