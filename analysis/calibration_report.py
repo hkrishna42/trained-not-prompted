@@ -1,13 +1,13 @@
 """The text of docs/calibration_report.md, with every figure taken by this program from a run's result.json (T2.4's acceptance: generated
 figures only). What has to stand in it in each case is docs/review_responses/T2.4-expected.md, section 3. Both were written before any
-recorded sale or price was read, but for what the report marks as "Added after the read" (section 9 of that page).
+recorded sale or price was read, but for what the report marks as "Added after the read" or "Added after the review" (sections 9 and 12).
 
   ./h run exec --actor <you> --arm calibration --kind dev --task T2.4 --inputs <runs> -- \\
       uv run --locked --no-editable python -m analysis.calibration_report [--decision D-xxxx]
 
 <runs>, each known by the program that the ledger gives for it (D-0443):
 - fit.py; analysis/fitted_dispersions.py and analysis/source_counts.py on that fit; and, once the worlds exist, scripts/worlds.py and worldcheck.py, both or neither;
-- on simulated sales: seldom_t24a repeated, the four recoveries and tests/calibration/sizes_t24.py.
+- on simulated sales: seldom_t24a repeated, the four recoveries, tests/calibration/sizes_t24.py, and after the first fit that of the set full-size.
 --decision names the one that records the selected specification, which a fit of recorded sales needs.
 
 It writes calibration_report.md and result.json into its run's folder, or nothing. The report on recorded sales is copied to docs/, and
@@ -27,6 +27,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from analysis.calibration import fit
+from analysis.calibration.m5 import R_REF
 from storegym.assign import CLASSES
 from storegym.world import EDGE, SOURCES
 
@@ -37,13 +38,14 @@ PROGRAMS = {"analysis.calibration.fit": "fit", "analysis.fitted_dispersions": "s
             "scripts.worlds": "worlds", "analysis.calibration.worldcheck": "check"}
 WHAT = {"fit": "the fit", "sizes": "how large the fitted dispersions are", "worlds": "the writing of the worlds", "check": "the check on the train and dev worlds",
         "study": "how far the standard errors can be trusted, on 200 simulated sets", "trust": "how far a fitted size and a price response can be trusted, on nine simulated sets",
-        "counts": "two counts of SKUs by the source of their elasticity",
+        "counts": "counts of SKUs by the source of their elasticity", "full-size": "the fit of the simulated set full-size, for its residuals",
         **{name: f"the fit against known values, on the simulated set {name}" for name in RECOVERIES}}
 WORLDS = {"worlds", "check"}
 VERY_ERRATIC = ("erratic", "erratic-stockouts")  # tests/calibration/erratic_sets_t24.json (D-0445, point 8)
 WITH_GAPS = ("gaps-random", "gaps-low-price")  # tests/calibration/gap_sets_t24.json (D-0477)
 HOW = {"dropped": "suspect days dropped", "kept": "suspect days kept"}
 AFTER, NEEDED = "Added after the read: ", "Added after the read, but needed whatever the figures are: "
+REVIEWED = "Added after the review: "  # section 12 of the page (D-0494)
 COVERAGE, RMS_Z = 0.87, 1.7  # the study's criterion (da8bb41, before its first run)
 CORRELATION, NEAR_THE_CAP = 0.1, 6.0  # the two signs' limits (D-0304, E3; D-0440)
 QUANTILES = {"p10": 10, "p25": 25, "median": 50, "p75": 75, "p90": 90}
@@ -97,6 +99,7 @@ def read(names: list[str], results: Path, events: list[dict]) -> dict[str, Simpl
         need(hashlib.sha256(blob).hexdigest() == files.get("result.json"), f"{run}: its result.json is not the file that the ledger has")
         record, program = json.loads(blob), cmd[cmd.index("-m") + 1] if "-m" in cmd else " ".join(cmd)
         name = record.get("set") if program == "analysis.calibration.recovery" else PROGRAMS.get(program)
+        name = "full-size" if name == "fit" and "fit" in runs else name
         need(name in WHAT and (name != "study" or record["what"] == "repeated"), f"{run}: the report uses no such run of {program} ({record.get('set') or record.get('what')})")
         need(name not in runs, f"{run}: {name} is there twice")
         runs[name] = SimpleNamespace(run=run, program=program, record=record, files=files, ended=told["run_end"]["ts"])
@@ -107,17 +110,17 @@ def agree(runs: dict, tree: str) -> None:
     """3.1's reasons to stop: a run that is missing, or that belongs to another fit or to other fitting code; and a fixed sentence whose
     figures have changed. tree: this checkout's fitting code."""
     missing = sorted(WHAT.keys() - WORLDS - runs.keys())
-    need(not missing, f"no run among the inputs for: {', '.join(missing)}")
+    need(not missing, f"no run among the inputs for: {'; '.join(f'{name} ({WHAT[name]})' for name in missing)}")
     need(len(WORLDS & runs.keys()) != 1, "the writing of the worlds and the check on them go together: give both runs or neither")
     r, fitted = {name: x.record for name, x in runs.items()}, runs["fit"]
     for x in runs.values():
         need(x.record["code"]["tree"] == tree, f"{x.run}: made with other fitting code than this checkout's")
     table = fitted.files["blobs/parameters.json"]
-    for what in ("sizes", "counts"):
-        need(all(r[what][f"{name}_sha256"] == fitted.files[f"blobs/{name}.json"] for name in ("parameters", "estimates")), f"{WHAT[what]}: read from the files of another fit")
+    for what, files in (("sizes", ("parameters", "estimates")), ("counts", ("parameters", "estimates", "skus"))):
+        need(all(r[what][f"{name}_sha256"] == fitted.files[f"blobs/{name}.json"] for name in files), f"{WHAT[what]}: read from the files of another fit")
     need("check" not in r or Path(r["check"]["fit"]).name == fitted.run and r["worlds"]["index"]["inputs"]["params"] == table, "the worlds, or the check on them, belong to another fit")
     need(r["fit"]["inputs"]["sha256"][fit.OPERATING.name] == fit.sha256(fit.OPERATING), f"{fit.OPERATING.name} is not the file that the fit read")
-    for name in RECOVERIES:
+    for name in (*RECOVERIES, "full-size"):
         need(r["trust"]["sets"][name]["run"] == runs[name].run, f"the study of the fitted sizes used another run of {name}")
     study, drawn = r["study"]["estimated"]["department"]["log"], r["study"]["drawn_skus"]
     need(study["coverage95"] < COVERAGE or study["rms_z"] > RMS_Z, "the study of s_i meets its criterion, so the fixed sentences on its failure do not hold")
@@ -238,14 +241,42 @@ def two_treatments(f: dict) -> SimpleNamespace:
     return SimpleNamespace(counts=counts, beta=beta, small=len(beta) < len(f["departments"]), low=low, part=part, inelastic=all(2 * x > counts[0]["items"] for x in low))
 
 
+def scored(f: dict) -> SimpleNamespace:
+    """How many of the held-out days were scored, and at least how many of the others, in per cent, are suspected stockouts. The record does
+    not divide them, but has the share of all the fit's days that were set aside for their price, to three decimals."""
+    dev, n, away = next(w for w in f["windows"] if w["split"] == "dev"), f["dispersion_limits"]["train_and_dev"]["item_stores"], f["days"]["outside_span"].get("share")
+    whole, days = n * (dev["last_day"] - dev["first_day"] + 1), f["holdout_checks"]["days"]  # the items are listed throughout (protocol 3.4)
+    price = None if away is None else (away + 0.0005) * n * dev["last_day"]
+    return SimpleNamespace(days=days, whole=whole, rest=whole - days, price=price, suspect=None if price is None or price >= whole - days else math.floor(100 * (1 - price / (whole - days))))
+
+
+def go_together(f: dict) -> bool:
+    """Whether the residuals of days that lie apart are correlated, at every distance that was looked at."""
+    return all(x > 0 for x in f["holdout_checks"]["residual_autocorrelation"].values())
+
+
+def mostly_lasting(f: dict) -> bool:
+    """Whether most days off the reference price come from lasting changes, in each open department."""
+    off = [d["share_off_reference"] for d in f["departments"] if not closed(d)]
+    return bool(off) and all("share" in x[kind] for x in off for kind in ("lasting", "other")) and all(x["lasting"]["share"] > x["other"]["share"] for x in off)
+
+
+def overridden(r: dict) -> int:
+    """The SKUs with a precise estimate that the band overrides, where the second fixed sentence says that the data did not identify them."""
+    return sum(r["counts"]["s_of_0.5_or_less"][s] for s in EDGE) if r["fit"]["questions_for_hari"]["sources"] else 0
+
+
 def in_short(r: dict) -> list[str]:
     f, study = r["fit"], r["study"]["estimated"]["department"]["log"]
     (c, other), cover, asked = two_treatments(f).counts, f["holdout_checks"]["coverage_by_pit"], [QUESTIONS[q][0] for q, yes in f["questions_for_hari"].items() if yes]
+    held, against = scored(f), overridden(r)
     there = [{True: "is there", False: "is not there", None: "cannot be told from the open record"}[x] for x in signs(f).values()]
     return [bullets(
         f"**One check failed, and nothing was changed for it.** Where prices seldom move, the standard errors of the price response are too small. On simulated sales made hard on purpose, their 95% intervals held the true value for {pct(study['coverage95'])} of the items whose estimate rests on their department. At least {COVERAGE:.0%} had been asked. That is no lower bound (6.3).",
-        f"**The model** is {words(f['selected']['spec'])}. A rule fixed beforehand chose it among 24 (section 3). Its 50% and 80% intervals held {pct(cover['0.5'])} and {pct(cover['0.8'])} of the held-out days (section 4).",
+        f"**The model** is {words(f['selected']['spec'])}. A rule fixed beforehand chose it among 24 (section 3). {REVIEWED}its 50% and 80% intervals held {pct(cover['0.5'])} and {pct(cover['0.8'])} of the scored days, which are {pct(held.days / held.whole)} of the held-out days. "
+        + ("The others were left out as suspected stockouts, that is, because nothing was sold on them for many days in a row, or because of their price (section 4)." if held.suspect is None else f"The others were left out, at least about {held.suspect}% of them as suspected stockouts, that is, because nothing was sold on them for many days in a row (section 4)."),
         f"**Price response.** For {c['data']} of the {c['items']} SKUs the elasticity comes from the data. For the other {c['items'] - c['data']} it is an assumption (6.1). "
+        + (f"{REVIEWED}{against} of these have an estimate that is precise enough, but it lies outside the assumed margin band, which overrides it (6.1). " if against else "")
         + f"{AFTER}with the suspect days kept, {other['data']} SKUs instead of {c['data']} would be `data`, and {other['wrong_sign']} estimates instead of {c['wrong_sign']} would lie above zero (6.1).",
         f"**Two signs that a ruling made before the fit was wrong.** The first {there[0]}, and the second {there[1]} (section 8).",
         f"**Suspected stockout days and how erratic demand is.** The trigger of D-0445 {'fires' if r['sizes']['trigger']['fires'] else 'does not fire'} (section 7). {AFTER}{share(f['days']['suspect'])} of the listed days are flagged (section 5).",
@@ -263,39 +294,52 @@ def data_and_rules(r: dict, operating: dict) -> list[str]:
         f"**Stores.** The model was fitted on {', '.join(stores['train_dev'])}. The test stores {', '.join(stores['test'])} have a fit of their own demand levels, and every number of it stays closed until protocol 3.5 (L3) opens it. {stores['reserve']} is in reserve.",
         "**Windows.** " + "; ".join(f"{w['split']}: days {w['first_day']} to {w['last_day']}, from {w['start_date']}" for w in f["windows"]) + ".",
         f"**Items.** Of {items['foods']:,} Foods items, {items['listed_throughout']:,} are listed throughout. Protocol 3.4 takes {items['chosen']} of them, and they are the simulator's SKUs."
-        + (f" That is {items['shortfall']} fewer than planned, which is a deviation (protocol 12)." if items["shortfall"] else ""),
+        + (f" That is {items['shortfall']} fewer than planned, which is a deviation (protocol 12)." if items["shortfall"] else "")
+        + f" {REVIEWED}these are items with a price record in every week of days {f['windows'][0]['first_day'] - 7 * R_REF} to {n['days']:,} at every store but the one in reserve, and with a sale on at least 10% of the train windows' days at the stores of the fit. "
+        f"They are ranked by sales and split into five groups of equal size, and a hash takes ten of each. Only {items['listed_throughout']:,} of the {items['foods']:,} pass the first condition, so the {items['chosen']} are long-lived products. "
+        "That condition reads the price records of the test windows, but no sale in them.",
         "**Fixed before any recorded sale was read:**",
         bullets(f"The margin band that sorts the elasticities ({band['parameter']}): {span(band['perishable'])} of the list price for perishables and {span(band['non_perishable'])} for the others ({band['decision']}, event {band['ledger_seq']}). It is an assumption.",
                 f"The rule that chooses the model. {f['criterion']['rule']} ({', '.join(f'''{d['decision']}, event {d['ledger_seq']}''' for d in f['criterion']['decisions'])}).",
                 f"The operating values, `{fit.OPERATING.relative_to(fit.ROOT)}`, written under env_spec {operating['spec']['version']} and protocol {operating['protocol']['version']}. The fit was made under the amended texts. No value of the {len(operating['parameters'])} rows changed.",
-                f"Of these {len(operating['parameters'])} parameters {labels['DATA']} are fitted here, {labels['CITED']} is cited from the literature, and {labels['ASSUMPTION']} are assumptions with a range. Section 13 lists them.")]
+                f"Of these {len(operating['parameters'])} parameters {labels['DATA']} are fitted here, {labels['CITED']} is cited from the literature, and {labels['ASSUMPTION']} are assumptions with a range. Section 13 lists them. "
+                f"{REVIEWED}one of the {labels['DATA']} is the elasticity (P11), and it is fitted for {f['source_counts']['primary']['data']} of the {f['source_counts']['primary']['items']} SKUs only. The other {f['source_counts']['primary']['items'] - f['source_counts']['primary']['data']} take an assumption (6.1).")]
 
 
 def candidates(r: dict, decision: str | None) -> list[str]:
     f = r["fit"]
     rows, chosen, best = f["candidates"], f["selected"], max(c["score"] for c in f["candidates"])
-    near, order = sum(c["score"] >= best - fit.MARGIN for c in rows), sorted(range(len(rows)), key=lambda i: -rows[i]["score"])
+    leading = [c["score"] for c in rows if c["score"] >= best - fit.MARGIN]
+    near, order = len(leading), sorted(range(len(rows)), key=lambda i: -rows[i]["score"])
     spec = lambda s: ("zero-inflated" if s["zero_inflated"] else "negative binomial", s["harmonics"], s["events"].removeprefix("event_"), s["leads"])
     return [f"**Selected: {words(chosen['spec'])}.** " + (f"No other specification lies within {fit.MARGIN} nats of its score, the highest." if near == 1 else
-                f"{near} specifications lie within {fit.MARGIN} nats of the highest score, {best:.5f}, and the rule takes the one of them with the fewest parameters.") + (f" {decision} records the choice." if decision else ""),
+                f"{near} specifications lie within {fit.MARGIN} nats of the highest score, {best:.5f}, and the rule takes the one of them with the fewest parameters.") + (f" {decision} records the choice." if decision else "")
+            + (f" {REVIEWED}the scores of these {near} differ by at most {best - min(leading):.5f}, so they say little about which of them is right." if near > 1 else ""),
             table(("Count family", "Harmonics", "Events by", "Days before an event", "Score", "Parameters", *(f"`{s}`" for s in SOURCES)),
                   [(*(("**selected:** " + spec(rows[i]["spec"])[0], *spec(rows[i]["spec"])[1:]) if rows[i]["spec"] == chosen["spec"] else spec(rows[i]["spec"])), dec(5)(rows[i]["score"]), rows[i]["parameters"],
                     *(f["source_counts"]["candidates"][i][s] for s in SOURCES)) for i in order]),
-            "The score is the mean log predictive probability of one held-out day of an item-store, in nats. The last five columns are the SKUs of each source (6.1) that this specification's fit to the days before the held-out window would give. Only the selected one's later fit to all days sets the sources.",
+            ("The score is the mean log predictive probability of one held-out day of an item-store, in nats. The last five columns are the SKUs of each source (6.1) that this specification's fit to the days before the held-out window would give. Only the selected one's later fit to all days sets the sources. "
+            f"{REVIEWED}only the scored days of section 4 count in it, so long runs without a sale had no say in the choice."),
             "Every fit converged. One that does not would have stopped the run (env_spec 5.3, item 7)."]
 
 
 def held_out(r: dict) -> list[str]:
     h, dev = r["fit"]["holdout_checks"], next(w for w in r["fit"]["windows"] if w["split"] == "dev")
-    lags, whole = h["residual_autocorrelation"], r["fit"]["dispersion_limits"]["train_and_dev"]["item_stores"] * (dev["last_day"] - dev["first_day"] + 1)  # the items are listed throughout (protocol 3.4)
+    lags, held, n, apart = h["residual_autocorrelation"], scored(r["fit"]), r["fit"]["items"]["chosen"], [*h["residual_autocorrelation"]]
     return [f"The selected specification was fitted to the days before the dev window and scored on days {dev['first_day']} to {dev['last_day']}: {h['days']:,} days of item-stores. No limit was set beforehand, so none of these figures is called passed or failed.",
-            f"{AFTER}these figures are for the {h['days']:,} of the {whole:,} days of these item-stores that the rules for suspected stockouts and for prices leave in.",
+            f"{AFTER}these figures are for the {h['days']:,} of the {held.whole:,} days of these item-stores that the rules for suspected stockouts and for prices leave in.",
+            f"{REVIEWED}the other {held.rest:,} were left out as suspected stockouts, which the rule picks by their own zero sales (section 5), or because of their price. The open record does not say how many by which. "
+            + ("" if held.suspect is None else f"Over all days of the fit prices set aside at most about {round(held.price, -2):,.0f}, so at least about {held.suspect}% of the {held.rest:,} are suspected stockouts. ")
+            + "So these figures say nothing about how well the model predicts long runs without a sale. And if such runs were genuine, even a right model would not give the last column on the days that remain.",
             table(("Check", "Found", "If the model were right"), [
                 *((f"Coverage of the central {float(p):.0%} interval, a count's jump at an end shared out", pct(h["coverage_by_pit"][p]), f"{float(p):.0%}") for p in ("0.5", "0.8")),
                 *((f"Days inside the whole-number {float(p):.0%} interval", pct(h["coverage_by_interval"][p]), pct(h["coverage_by_interval_expected"][p])) for p in ("0.5", "0.8")),
                 ("Mean squared Pearson residual", dec(3)(h["pearson_dispersion"]), "1"), ("Mean Pearson residual", dec(3, "+")(h["mean_pearson_residual"]), "0"),
                 *((f"Correlation of residuals {lag} day{'s' * (lag != '1')} apart", dec(3, "+")(v), "0") for lag, v in lags.items()),
-                ("Probability integral transform, share of days in each tenth", ", ".join(map(pct, h["pit_histogram"])), "10% each")])]
+                ("Probability integral transform, share of days in each tenth", ", ".join(map(pct, h["pit_histogram"])), "10% each")]),
+            (f"{REVIEWED}these figures have no standard error. One clustered by item needs sums by item, which the fit did not keep. They rest on {n} items at {len(r['fit']['stores']['train_dev'])} stores in one window of {dev['last_day'] - dev['first_day'] + 1} days, "
+            f"{'and the residuals of its days are correlated, ' if go_together(r['fit']) else ''}so the number of days overstates how much was seen. The same window chose this specification among the {len(r['fit']['candidates'])} (section 3), so it is no independent test of it."),
+            *([f"{REVIEWED}the residuals of days that lie {', '.join(apart[:-1])} and {apart[-1]} days apart go together. The simulator draws each day by itself (env_spec 17, L6), so sales over several days should vary more in the recorded store than in the simulated one."] if go_together(r["fit"]) else [])]
 
 
 SUSPECT = ("The fit leaves out runs of days without a sale that are too long to be chance, as suspected stockouts. Some of them are genuine. On simulated sales without stockouts this moved the fitted elasticities towards zero and raised expected demand. "
@@ -309,13 +353,26 @@ BOTH_FITS = ("Runs of days without a sale that are too long to be chance for a P
 
 def suspect_days(r: dict) -> list[str]:
     d, others, both, parts = r["fit"]["days"], [x["share_of_listed_days_flagged"] for name, x in r["trust"]["sets"].items() if name not in WITH_GAPS], two_treatments(r["fit"]), (("elasticity", "elasticity"), ("window_level", "log of expected demand"), ("zero_share", "zero share"), ("log_dispersion", "log of `k`"))
+    sets, genuine = r["trust"]["sets"], [x["share_of_listed_days_flagged"] for name, x in r["trust"]["sets"].items() if name in RECOVERIES and not x["stockouts"]]
+    wild = sets[VERY_ERRATIC[0]]
+    worst = [wild["price"][HOW[how]]["elasticity"]["fitted_minus_true"]["mean_error"] for how in HOW]
     return [table(("Share of the listed days", "All SKUs", *CLASS.values()),
                   [(name, share(d[key]), *(share(inside(d["by_class"][c], key)) for c in CLASSES)) for key, name in (("suspect", "left out as a suspected stockout"), ("outside_span", "set aside because of the price"))]),
             f"A price outside 0.50 to 1.20 of the reference price sets a day aside. Item-stores with no sale at all in these days: {d['item_stores_with_no_sale']}. How many of the suspect runs are genuine cannot be told from sales.",
-            f"> {SUSPECT}", *([f"{AFTER}in this fit it is the other way round. With these days dropped the fitted price response is much stronger than with them kept (6.1)."] if both.part else []), "The size of these errors, as the mean of fitted minus true. The worlds take the fit that drops suspect days:",
+            f"> {SUSPECT}", *([f"{AFTER}in this fit it is the other way round. With these days dropped the fitted price response is much stronger than with them kept (6.1)." + (f" {REVIEWED}that is said of the departments shown there." if both.small else "")] if both.part else []),
+            (f"{REVIEWED}the rule behind these words. A run of listed days without a sale is left out if it is at least max(7, ceil(ln(100) / m)) days long, where m is the item-store's mean daily sales (env_spec 5.3, item 2). "
+            "A Poisson seller with that mean on every day would begin so long a run on a given day with a probability of at most 1%. So \"too long to be chance\", here and in section 7, says too much. The rule flags too many runs, for two reasons that env_spec names. "
+            "Demand more erratic than Poisson has longer runs. And the 1% holds for each starting day, so over the hundreds of days of a series the chance of at least one such run is much higher. "
+            f"On simulated sets without a stockout every flagged day is genuine: {pct(min(genuine))} to {pct(max(genuine))} of the listed days in {('none', 'one', 'two', 'three', 'four')[len(genuine)]} of them, and {pct(wild['share_of_listed_days_flagged'])} in the one with very erratic demand."),
+            f"{REVIEWED}how many of these runs the fitted model itself would make by chance has not been looked at. Such a description was agreed (event 4339, point 3) and is postponed (event 4494). It would set nothing.",
+            "The size of these errors, as the mean of fitted minus true. The worlds take the fit that drops suspect days:",
             table(("Simulated set", "Of", "Suspect days dropped", "Kept"), [(name, what, *(dec(3, "+")(r[name]["errors"][how][key]["mean_error"]) for how in ("primary", "keep")))
-                  for name in RECOVERIES for key, what in parts if key in r[name]["errors"]["primary"]]),
+                  for name in RECOVERIES for key, what in parts if key in r[name]["errors"]["primary"]]
+                  + [(name, what, *(dec(3, "+")(x["mean_error"]) for how in HOW.values() for x in [get(sets[name]["price"][how])])) for name in VERY_ERRATIC for what, get in
+                     (("elasticity", lambda t: t["elasticity"]["fitted_minus_true"]), ("log of expected demand", lambda t: t["expected_demand"]))]),
             "The simulated sets: " + "; ".join(f"{name}: {what}" for name, what in RECOVERIES.items()) + ". An elasticity's error above zero is one towards zero. In recovery-seldom most of it comes from the seldom price changes, since it is there with the days kept too.",
+            (f"{REVIEWED}the two sets of very erratic sellers (section 7) stand here and in the tables below. The first two versions of this report left them out, though the figures were on file. "
+            f"In the set {VERY_ERRATIC[0]} every flagged run is genuine, and the mean error of the elasticity is {dec(3, '+')(worst[0])} in the fit that the worlds take and {dec(3, '+')(worst[1])} in the other."),
             f"{AFTER}this fit flags {share(d['suspect'])} of the listed days as suspected stockouts. The seven simulated sets without many gaps had {pct(min(others))} to {pct(max(others))}."
             + (" The errors measured on them may be too small for this fit." if d["suspect"]["share"] > max(others) else ""),
             *with_many_gaps(r["trust"])]
@@ -327,8 +384,8 @@ def an_error(t: dict) -> tuple[str, str]:
 
 
 def with_many_gaps(trust: dict) -> list[str]:
-    """D-0477 and event 4376: the two sets beside the four recoveries. No reading of the figures."""
-    sets, both = {name: trust["sets"][name] for name in (*WITH_GAPS, *RECOVERIES)}, trust["skus_in_both_sets_with_gaps"]
+    """D-0477 and event 4376: the two sets beside the four recoveries and the two sets of very erratic sellers. No reading of the figures."""
+    sets, both = {name: trust["sets"][name] for name in (*WITH_GAPS, *RECOVERIES, *VERY_ERRATIC)}, trust["skus_in_both_sets_with_gaps"]
     low, price, shares = sets[WITH_GAPS[1]]["gaps"], {name: x["price"] for name, x in sets.items()}, [sets[name]["share_of_listed_days_flagged"] for name in WITH_GAPS]
     elasticity = lambda t: (*an_error(t["fitted_minus_true"]), *an_error(t["log_of_fitted_over_true"]))
     heads = ("Fitted minus true elasticity, all SKUs", "Root mean square", "Log of fitted over true", "Root mean square")
@@ -378,17 +435,23 @@ def third_sentence(r: dict) -> str:
 
 def beside_the_count(r: dict) -> list[str]:
     """Section 9 of the page: what stands right under the fixed sentence of 6.1."""
-    b, precise, study = two_treatments(r["fit"]), r["counts"]["s_of_0.5_or_less"], r["study"]["estimated"]["department"]["log"]
+    b, precise, study, own = two_treatments(r["fit"]), r["counts"]["s_of_0.5_or_less"], r["study"]["estimated"]["department"]["log"], r["study"]["estimated"]["own"]["log"]
+    against, on_dept = overridden(r), r["counts"]["edge_inelastic_resting_on_the_department"]
     (c, other), n = b.counts, b.counts[0]["items"]
     row = lambda name, k: (name, *(b.counts[k][s] for s in SOURCES), *(dec(2)(x[k]) for x in b.beta.values()))
     outermost = -(1 / max(r["fit"]["classification_band"][x][1] for x in ("perishable", "non_perishable"))) / 3  # protocol 8.1: s_b = 1/3, at the smaller inelastic edge
-    return [f"{AFTER}the count depends on how suspected stockout days are treated, which was fixed before the sales were seen. The SKUs of each source and the departments' elasticities `beta_d` with these days dropped and kept{', without a department of one to four items' if b.small else ''}:",
+    return [*([f"{REVIEWED}that sentence does not hold for {against} of the {n - c['data']}. By their stated standard error these reach the stated precision, an `s_i` of 0.5 or less. They are assumptions all the same, because their estimates lie outside the margin band that we assumed, "
+               f"and the simulator sets them to its edge. For the other {n - c['data'] - against} it holds." + ("" if c["weak"] else " None is at an imprecise estimate, since no SKU is `weak`.")
+               + f" It stands here as env_spec 5.2 has it. A sentence that is true of all {n - c['data']} waits for Hari's signature (D-0492)."] if against else []),
+            f"{AFTER}the count depends on how suspected stockout days are treated, which was fixed before the sales were seen. The SKUs of each source and the departments' elasticities `beta_d` with these days dropped and kept{', without a department of one to four items' if b.small else ''}:",
             table(("Suspect days", *(f"`{s}`" for s in SOURCES), *b.beta), [row("dropped (the fit that counts)", 0), row("kept", 1)]),
             AFTER + (f"the number of `data` SKUs hardly moves, but that is no sign of stability: the number with the wrong sign goes from {c['wrong_sign']} to {other['wrong_sign']}, and the price response of the departments in the table goes from clearly negative to weak or none. " if b.part else "")
             + f"{'We' if b.part else 'we'} cannot say which treatment is right. {r['counts']['data_in_both_fits']} of the {c['data']} `data` SKUs are `data` in both fits.",
             f"{AFTER}an estimate outside the band can be precise all the same. Of the SKUs whose estimate lies outside the band or has the wrong sign, these have a standard error of the log of 0.5 or less, which is the limit for `data`: {precise['edge_inelastic']} of the {c['edge_inelastic']} at the inelastic edge, "
             f"{precise['edge_elastic']} of the {c['edge_elastic']} at the elastic edge and {precise['wrong_sign']} of the {c['wrong_sign']} with the wrong sign." + (" So for most of the SKUs at the inelastic edge the data did speak, and the assumed margin band overrides them." if 2 * precise["edge_inelastic"] > c["edge_inelastic"] else "")
             + f" That is by the stated standard error. On simulated sales whose prices seldom change it was too small for the items whose estimate rests on their department: {pct(study['coverage95'])} of their 95% intervals held the true value, and the root mean square z was {study['rms_z']:.2f} (6.3).",
+            *([(f"{REVIEWED}{on_dept['items']} of the {c['edge_inelastic']} at the inelastic edge rest on their department (6.2), and {on_dept['with_s_of_0.5_or_less']} of the {p} precise ones. So the two figures just given bear on {on_dept['with_s_of_0.5_or_less']} of these {p}. "
+               f"The other {p - on_dept['with_s_of_0.5_or_less']} rest on their own prices, and for such items the same study gives {pct(own['coverage95'])} and {own['rms_z']:.2f}.")] if (p := precise["edge_inelastic"]) else []),
             *([f"{AFTER}{b.low[0]} of the {n} estimates lie on the inelastic side of the band or have the wrong sign with the suspect days dropped, and {b.low[1]} with them kept. The simulator sets such an estimate to the inelastic edge. So the simulated price response is stronger than the data say in both fits"
                + (", and more so if the suspected days are genuine" if b.low[1] > b.low[0] else "") + ". That favours the arms that use price, towards H1 and H2 if those are the trained policies. The elasticity-down levels of the transfer study are the check on it"
                + (", but with the days kept the departments in the table lie beyond its outermost level, a third of the edge value" if b.beta and all(x[1] > outermost for x in b.beta.values()) else "") + "."] if b.inelastic else [])]
@@ -425,11 +488,13 @@ def rests_on(r: dict) -> list[str]:
             "How much prices moved. The quantiles are over items:",
             table(("Department", "Behind the figures", "What", *QUANTILES), [(*moved(d, t), name, *quantiles(t, how)) for d in f["departments"] for key, name, how in
                   (("fitted_days_off_reference", "fitted days off the reference price", dec(0)), ("sd_log_price_ratio", "standard deviation of the log price ratio", dec(3))) for t in [inside(d, "price_variation", key)]]),
-            f"Items over all departments whose price never left its reference on a fitted day, so that they have no estimate of their own: {f['items_with_no_own_estimate']}."]
+            f"Items over all departments whose price never left its reference on a fitted day, so that they have no estimate of their own: {f['items_with_no_own_estimate']}.",
+            f"{REVIEWED}{f['loadings_floored_at_0']} of the {counts['items']} loadings came out below 0 and were set to 0. A loading is the correlation of an item's estimate with its department's (env_spec 5.2)."]
 
 
 def standard_errors(r: dict) -> list[str]:
     study = r["study"]
+    own, mine = study["estimated"]["own"]["log"], r["fit"]["drawn_skus"]
     first, drawn, held = study["estimated"]["department"]["log"], study["drawn_skus"]["data and weak"], study["drawn_skus_with_omega_held"]["data and weak"]
     everyone, floor = "any omega", "omega at its floor"
     se = lambda x: f"{100 * x['coverage95_se']:.1f} points"
@@ -442,11 +507,34 @@ def standard_errors(r: dict) -> list[str]:
                 f"**The spread at its floor.** Where the spread between the items of a department was estimated at its floor, it was {pct(drawn[floor]['coverage95'])} ({behind(drawn[floor])}).",
                 f"**A cause.** With the spread held at its true value it was {pct(held[everyone]['coverage95'])} (standard error {se(held[everyone])}) for the items that a world draws, and {pct(held[floor]['coverage95'])} ({se(held[floor])}) where the spread had been at its floor. For the items labelled `weak` it did not rise.",
                 "**The direction.** In these simulated sets the elasticities of the items that a world draws were too steep on average, by about a tenth on the log scale, and the draws of the worlds do not mend that. It is one hard simulated case and says nothing about M5."), 1)),
+            f"{REVIEWED}for the items whose estimate rests on their own prices it was {pct(own['coverage95'])} ({behind(own)}) and {own['rms_z']:.2f}."
+            + (f" The {pct(own['coverage95'])} of point 4 is another quantity." if pct(own["coverage95"]) == pct(held[everyone]["coverage95"]) else "")
+            + (f" Of the {mine['items']} SKUs that a world draws in this fit {mine['items'] - mine['rest_on_the_department']} rest on their own prices (6.2)." if mine.get("rest_on_the_department") is not None else ""),
+            f"{REVIEWED}the standard errors take the days as independent (env_spec 5.3, item 7)." + (between_days(r) if go_together(r["fit"]) else ""),
             "Which way an `s_i` that is too small leans. This is reasoning and was not measured (event 3361):",
             bullets("**Draws.** The true elasticities lie closer to the books in every nominal world. That helps the arms that use the book elasticity by formula (heuristic, pto) and gives ppo less variety to train on. So for H2 it leans against ppo if it leans at all, and the net sign is not known.",
                     "**Envelope.** It comes out too narrow. H4b is then harder to support, and \"no break-even within the range\" is easier to find.",
                     "**Labels.** Too many SKUs count as `data`, so the 50% threshold is easier to pass."),
             "`s_i` is not changed after the read without a deviation."]
+
+
+def between_days(r: dict) -> str:
+    """What the correlation of the residuals means for the standard errors, and its limits (prof-stats' third finding)."""
+    f, e, precise = r["fit"], r["fit"]["envelope"]["elasticity"], overridden(r)
+    lags, simulated = (x["holdout_checks"]["residual_autocorrelation"] for x in (f, r["full-size"]))
+    listed = lambda xs: f"{', '.join(xs[:-1])} and {xs[-1]}"
+    text = (f" In this fit they are not. The residuals of held-out days have correlations of {listed([*map(dec(3, '+'), lags.values())])} at {listed([*lags])} days (section 4). So `s_i` is probably too small for this reason too, by how much was not measured. "
+            f"The study above cannot show it, because its simulated sets draw every day by itself. So does the set full-size, where the same check gives {listed([dec(3, '+')(simulated[k]) for k in lags])}. "
+            "The standard errors clustered by item and price week (6.1) can show only the part within a week."
+            + (" Where a price stays for weeks this costs most, and most days off the reference price come from lasting changes (6.5)." if mostly_lasting(f) else ""))
+    widest = e["up"].get("max") if e["items"] >= fit.FEW else None
+    if widest:
+        text += f" The dependence touches the {e['items']} SKUs that a world draws, since 1.96 `s_i` sets {e['set_by']['up']['1.96 s']} of their {e['items']} upper widths (6.4)" + (f", and the count of the {precise} precise estimates in 6.1" if precise else "") + "."
+    text += (" Limits of the point: 7 and 28 days are whole weeks, so part of it may be weekday patterns of single items, which the model has by department only. "
+             "The correlations are of days after those of the fit, so part may be drift that a forecast misses.")
+    if widest and (s := math.log(widest) / 1.96) < 0.25:
+        text += f" And no label of a drawn SKU hangs on it. Their largest upper end is {end(widest)}, so none has an `s_i` above about {s:.2f}, and it could more than double before a `data` SKU became `weak`."
+    return text
 
 
 def envelope(r: dict) -> list[str]:
@@ -480,15 +568,14 @@ def allowed_prices(r: dict) -> list[str]:
     rows, small, markdowns = f["departments"], sum(map(closed, f["departments"])), f["perishables_without_a_markdown"]["by_dept"].values()
     known = not any(map(closed, markdowns))
     total = lambda key: sum(x[key] for x in markdowns)
-    off = [d["share_off_reference"] for d in rows if not closed(d)]
     return ["### 6.5 The prices that the simulator allows",
             "A price level is allowed if the department charged it, or went beyond it, on at least 1% of its days (env_spec 6). Prices are shares of the reference price. A lasting change is one that became the reference price.",
             table(("Department", "Items", "Lowest", "Highest", "Allowed levels", "Items at or beyond the lowest", "Items at or beyond the highest", "Days off the reference: lasting changes", "Days off the reference: all others"),
                   [(d["dept"], d["items"], *(cell(d, m, lambda x: f"{x / 100:.2f}") for m in ("m_lo", "m_hi")), cell(d, "allowed_multipliers", lambda x: ", ".join(f"{m:.2f}" for m in x)),
                     *(cell(inside(d, "items_at_or_beyond"), m) for m in ("m_lo", "m_hi")), *(share(inside(d, "share_off_reference", kind)) for kind in ("lasting", "other"))) for d in rows]),
             *([f"{small} department{'s' * (small > 1)} with one to four items {'are' if small > 1 else 'is'} left out."] if small else []),
-            *([f"{AFTER}most days off the reference price come from lasting changes. So the price response is read mainly from these and not from promotions."]
-              if off and all("share" in x[kind] for x in off for kind in ("lasting", "other")) and all(x["lasting"]["share"] > x["other"]["share"] for x in off) else []),
+            *([(f"{AFTER}most days off the reference price come from lasting changes. So the price response is read mainly from these and not from promotions. "
+               f"{REVIEWED}that counts days. How much each kind of change weighs in the fit hangs on how far the prices moved too, which is not given by kind.")] if mostly_lasting(f) else []),
             "How much of each allowed level rests on lasting changes, as a share of the days at or beyond it:",
             table(("Department", "Level", "Lasting changes"), [(d["dept"], f"{float(m):.2f}", share_of_kind(t, "lasting")) for d in rows if not closed(d) for m, t in d["lasting_share_at_level"].items()]),
             (f"{total('without_a_markdown')} of the {total('perishable_skus')} perishable SKUs have no allowed price below list." if known else "How many perishable SKUs have no allowed price below list is not shown.") + " Hari is asked if they are more than half (section 11)."]
@@ -506,7 +593,8 @@ def more_on_prices(r: dict) -> list[str]:
             table(("Department", *(f"{name}: `rho`" for name in names.values()), *(f"{name}: `beta_d`" for name in [*names.values()][:2])),
                   [(d["dept"], *(NOT_SHOWN if closed(t) else f"{dec(2)(t['rho'])} ({dec(2)(t['se'])})" for t in by_fit), *(cell(t, "beta_d", dec(2)) for t in by_fit[:2]))
                    for d in f["departments"] for by_fit in [[inside(d, "reference_effect", kind) for kind in names]]]),
-            "**Deep discounts,** beside the simulator's cap of 8 on the lift. A lift is the units sold divided by the units expected at the reference price, over an item's days in the range. Items with fewer than 28 such days are left out.",
+            ("**Deep discounts,** beside the simulator's cap of 8 on the lift. A lift is the units sold divided by the units expected at the reference price, over an item's days in the range. Items with fewer than 28 such days are left out. "
+            f"{REVIEWED}days left out as suspected stockouts do not count in a lift. If they were genuine, the lifts would be lower."),
             table(("Share of the reference price", "Items", "Median lift", "Largest lift"), [(name, *((t["items"], cell(t, "median_lift", dec(2)), cell(t, "largest_lift", dec(2))) if t["items"] else ("none: the data hold no comparison", "none", "none"))) for name, t in f["deep_discounts"].items()]),
             *([f"{AFTER}at 0.50 to 0.70 of the reference price {lift['items']} items had 28 such days or more, and their median lift was {dec(2)(lift['median_lift'])}, which is almost none. So few items at such prices are no proof."] if lift.get("median_lift", 9) < 1.25 else []),
             "**Fitted lifts above 8** on a day of the fit. The simulator would cap them:",
@@ -532,7 +620,8 @@ def two_fits(sizes: dict) -> list[str]:
              if answer["fires"] else "**It does not fire.**") + f" The ratio of c has a median of {median(c)} over all item-stores and of {median(c['by_group'][slow])} over the perishable ones that sell less than 2 units a day. "
             + ("The two shares of those with a ratio of 1.10 or more are not shown, because one to four items are in them or outside them." if NOT_SHOWN in mine else "None of the perishable item-stores that sell less than 2 units a day has a ratio of 1.10 or more." if mine[0] == "none" else
                f"Those of them that have a ratio of 1.10 or more are {mine[0]} of the perishable item-stores and hold {mine[1]} of their expected sales value at list."),
-            *(["The faster perishables pass at least one of the two limits by themselves. For them real stockouts are the likelier reason."
+            *(["The faster perishables pass at least one of the two limits by themselves. For them real stockouts are the likelier reason. "
+               f"{REVIEWED}that is an argument from chance, for days that are independent, made before the read. It is no measurement."
                + (f" {AFTER}their sizes and levels are not swapped, so that comparison leaves out most of the money for which the two fits differ." if answer["fires"] and leaves_out else "")] if answer["the_faster_perishables_pass_a_limit_by_themselves"] else []),
             *(["Of the perishable item-stores with such a ratio, more sell 2 units a day or more than less. So the rule looks away from where the two fits differ, which D-0445 names as a sign against it."] if answer["more_of_them_sell_2_units_a_day_or_more_than_less"] else [])]
 
@@ -554,17 +643,21 @@ def dispersions(r: dict) -> list[str]:
             f"> {BOTH_FITS}", ("With extra zeros demand is more erratic than `k` alone says. The plain size is that of the negative binomial with the same mean and variance. " if zero else "")
             + "The worlds carry the sizes of the fit that drops suspect days. In both fits the rows by units a day are those of that fit, at list price in the middle of the dev window:",
             table((size.capitalize(), "Suspect days", "Items", *QUANTILES), both),
-            f"**Beside the sizes that decisions assume.** {about(pooled, 2).capitalize()} of the item-stores have a {size} of 2 or less, the size that the runs before the fit assumed for every product (D-0273), and {about(pooled, 0.5)} one of 0.5 or less, where D-0287 begins to call demand very erratic. D-0273's check and D-0287's count read the worlds themselves.",
-            *two_fits(sizes), *on_known_sizes(r["trust"], zero, size)]
+            (f"**Beside the sizes that decisions assume.** {about(pooled, 2).capitalize()} of the item-stores have a {size} of 2 or less, the size that the runs before the fit assumed for every product (D-0273), and {about(pooled, 0.5)} one of 0.5 or less, where D-0287 begins to call demand very erratic. "
+            f"D-0273's check and D-0287's count read the worlds themselves. {REVIEWED}these two shares are of the fit that drops suspect days, which the worlds take. With the days kept they are {about(plain['suspect days kept'], 2)} and {about(plain['suspect days kept'], 0.5)}."),
+            *two_fits(sizes), *on_known_sizes(r["trust"], zero, size, f["days"]["suspect"])]
 
 
-def on_known_sizes(trust: dict, zero: bool, size: str) -> list[str]:
+def on_known_sizes(trust: dict, zero: bool, size: str, suspect: dict) -> list[str]:
     """What the simulated sets show, whose true sizes are known (T2.4-expected.md, sections 5 and 8). Nothing in them is closed."""
     pooled, parts, sets = trust["by_units_a_day"]["zero-inflated" if zero else "negative binomial"], ("k", "plain") if zero else ("k",), trust["sets"]
     mean = lambda t, key: "none" if key not in t else dec(3, "+")(t[key]["mean_error"]) + (" (one item)" if t[key]["standard_error"] is None else f" ± {dec(3)(t[key]['standard_error'])}")
     both = lambda t, key: (mean(t, key), dec(2)(t[key]["rms_error"]) if key in t else "none")
     heads = lambda name: (f"{name}: mean ± standard error", f"{name}: root mean square")
     erratic, few = [sets[name]["by_units_a_day"] for name in VERY_ERRATIC], lambda x: x["plain_size_of_0.5_or_less"]
+    flagged = [x["share_of_listed_days_flagged"] for name, x in sets.items() if name not in WITH_GAPS]
+    in_gaps = {how: [sets[name]["price"][HOW[how]]["plain_size"]["mean_error"] for name in WITH_GAPS] for how in HOW}
+    small = min(t[parts[-1]]["mean_error"] for t in (*pooled["suspect days kept"].values(), *(x for s in erratic for x in s["suspect days kept"].values())) if parts[-1] in t)
     found = lambda x: f"{few(x)['true']} of the {x['item_stores']} item-stores have a true {size} of 0.5 or less. The fit that drops suspect days finds {few(x)['suspect days dropped']}, the one that keeps them {few(x)['suspect days kept']}."
     return ["**How far a size can be trusted.** On five simulated sets with known sizes, the log of fitted over true, by what an item-store sells:",
             table(("Units a day", "Item-stores", *(h for p in parts for h in heads("`k`" if p == "k" else "Plain size")), *heads(f"{size.capitalize()} with suspect days kept")),
@@ -578,6 +671,8 @@ def on_known_sizes(trust: dict, zero: bool, size: str) -> list[str]:
             table(("Units a day", *(f"{name}: {what}" for name in ("No stockout", "With stockouts") for what in ("item-stores", "suspect days dropped", "suspect days kept"))),
                   [(band, *(x for t in erratic for x in (t["suspect days dropped"][band]["item_stores"], mean(t["suspect days dropped"][band], "plain"), mean(t["suspect days kept"][band], "plain")))) for band in erratic[0]["suspect days dropped"]]),
             bullets("Without a stockout, " + found(sets["erratic"]), f"With {sets['erratic-stockouts']['stockouts']} stockouts, " + found(sets["erratic-stockouts"])),
+            *([(f"{REVIEWED}in these seven sets the rule flags {pct(min(flagged))} to {pct(max(flagged))} of the listed days, and in this fit {share(suspect)}. In the two sets with many gaps (section 5) the mean error of the log of the plain size is {' and '.join(map(dec(3, '+'), in_gaps['kept']))} "
+               f"with the suspect days kept, and {' and '.join(map(dec(3, '+'), in_gaps['dropped']))} with them dropped. So the small errors with the days kept, in the tables above, do not carry over to a store where many of the runs are gaps.")] if max(in_gaps["kept"]) < small else []),
             "No parameter is set by any of these simulated sets."]
 
 
@@ -655,7 +750,7 @@ def questions(r: dict) -> list[str]:
 def the_runs(runs: dict) -> list[str]:
     return [f"All were made with the same fitting code, `{runs['fit'].record['code']['path']}`, whose hash is `{runs['fit'].record['code']['tree']}`. The ledger has the hash of each result.json, and this program compared it.",
             table(("What", "Run", "Program", "Commit"), [(WHAT[name], x.run, f"`{x.program}`", x.record["code"]["commit"]) for name, x in runs.items()]),
-            "Five more fits of simulated sales stand behind the trust in the sizes and the price response: " + ", ".join(f"{runs['trust'].record['sets'][name]['run']} on {name}" for name in ("full-size", *VERY_ERRATIC, *WITH_GAPS)) + "."]
+            "Four more fits of simulated sales stand behind the trust in the sizes and the price response: " + ", ".join(f"{runs['trust'].record['sets'][name]['run']} on {name}" for name in (*VERY_ERRATIC, *WITH_GAPS)) + "."]
 
 
 def parameters(operating: dict) -> list[str]:
@@ -674,7 +769,8 @@ def write_up(runs: dict, operating: dict, decision: str | None, me: str) -> str:
     sections = [("In short", in_short(r)), ("Data, items and rules", data_and_rules(r, operating)), ("The 24 specifications", candidates(r, decision)), ("The held-out days", held_out(r)),
                 ("Days left out as suspected stockouts", suspect_days(r)), ("How demand responds to price", prices), ("How erratic demand is", dispersions(r)), ("Two signs that a ruling was wrong", two_signs(r)),
                 ("The check on the worlds", on_the_worlds(r)), ("Figures left out", figures_left_out(r)), ("Questions for Hari before G2", questions(r)), ("The runs", the_runs(runs)), ("The 48 parameters", parameters(operating))]
-    head = [f"# {title}", f"Written by `analysis/calibration_report.py` in run {me}. Every figure is taken by program from the runs of section 12. What stands here in each case was fixed before any recorded sale was read (`docs/review_responses/T2.4-expected.md`), except what is marked \"Added after the read\". That mark holds for the paragraph or the sentences that it opens. \"Not shown\" means that one to four items stand behind a figure (section 10)."]
+    head = [f"# {title}", (f"Written by `analysis/calibration_report.py` in run {me}. Every figure is taken by program from the runs of section 12. What stands here in each case was fixed before any recorded sale was read (`docs/review_responses/T2.4-expected.md`), except what is marked \"Added after the read\" or \"Added after the review\". Such a mark holds for the paragraph or the sentences that it opens. "
+            "\"Added after the review\" marks what came after prof-stats had reviewed the second version (event 4488), and was written with every figure known. \"Not shown\" means that one to four items stand behind a figure (section 10).")]
     return "\n\n".join([*head, *(block for i, (name, blocks) in enumerate(sections, 1) for block in (f"## {i}. {name}", *blocks))]) + "\n"
 
 
