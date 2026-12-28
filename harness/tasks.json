@@ -1684,6 +1684,38 @@
     "integrity-auditor"
    ],
    "gate": "G3"
+  },
+  {
+   "id": "T3.7f",
+   "phase": "3",
+   "title": "The counting code follows the supplement of T2.9b: an own error stays the cause, and a later closing note cannot turn a no into a yes",
+   "owner": "stats-analyst",
+   "deps": [
+    "T2.9b",
+    "T3.7b"
+   ],
+   "accept": "The counting code of T3.7b (analysis/confirm.py, analysis/records.py and what they use) does what the supplement of T2.9b says (docs/review_responses/T2.9b-supplement.md, items on 10.3 and 7.1), once those words are in force: an episode that any attempt ended by the arm's own programming error keeps that cause, whatever came after it, attempts in runs made stale by 10.6 aside; once a score of the block had been read, a test of 7.5 or 8.5 rejects only if it rejects under every closing note, and the outcomes under each are printed side by side; the number of pairs that each T_k rests on, and the number of pairs on which a seed of ppo is missing for a reason other than its own errors, stand beside the figures; what 10.3 now says of a new run that started before the decision and its review. Each rule has a test on constructed inputs, written before the code with its answer worked out by hand, that fails on the code of today and on a deliberate break of the rule: the two cases of event 3566 (with 3567) are among them. Nothing else that T3.7b prints changes: a comparison on its constructed campaigns shows it. The test run of analysis/tests is made from main after the merge. It closes before T3.7a runs the code on dev output and freezes it, and before the first official run.",
+   "review": [
+    "prof-stats",
+    "test-engineer"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T3.5b",
+   "phase": "3",
+   "title": "The days that were played stand: the runner keeps them, and a retry plays them from file",
+   "owner": "llm-engineer",
+   "deps": [
+    "T2.9b",
+    "T3.5a"
+   ],
+   "accept": "Protocol 10.4, 10.5, 9.4 and 4.7 as the supplement to T2.9b leaves them, built in experiments/evaluate.py and experiments/llm_client.py. (1) In an official run the runner keeps on disk, day by day, every answer that it received in the episode being played, one file for each episode, under blobs/, and the file stays with the run. (2) A retry, or an episode that a budget stop broke off, names the first attempt and plays from its file up to the last day with an answer; from the next day on it plays the arm's own answers. The runner plays from a file only if its sha256 is the one in the ledger or in the note, and stops if it is not. Finished episodes of an arm that plays several in a run are played anew and compared, as 10.4 says. (3) For an arm that calls a model the file is the call log: a reply is handed down without a call if the prompt has the logged hash, and new calls start where 10.4 says. Lines from file carry a charge of 0 and the first attempt's ID, api_calls counts them, and calls_from_file says how many they are. (4) The result gives the first attempt's ID, the number of days played from file, and the number of those on which the arm now answered otherwise. (5) Tests by test-engineer come first, each failing without its condition: the list of ledger event 3619. (6) In dev and smoke runs nothing changes, shown by a comparison from main. The fallback days and the new start of policy-as-code are T4.6's part, and no official run of that arm is made before it. Merged after T3.5a, before the first official run that plays an episode, and before T4.4 freezes evaluate.py. A registered run from main shows the tests passing.",
+   "review": [
+    "prof-rl",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
   }
  ]
 }

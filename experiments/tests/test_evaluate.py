@@ -8,11 +8,12 @@ import os
 import re
 import subprocess
 import sys
-import types
+import time
 
 import numpy as np
 import pytest
 import simkit as K
+from plant import plant
 
 import experiments.evaluate as ev
 
@@ -164,32 +165,42 @@ FAKE_PPO = """
 import numpy as np
 def make(observation_space, action_space, seed):
     n = len(action_space["order"].nvec)
-    act = lambda obs: {"price": np.full(n, 5), "order": np.ones(n, dtype=np.int64)}
-    act.checkpoint, act.train_seed = {"names": "the frozen checkpoint"}, 104
+    def act(obs):
+        obs["capacity"].fill(0)                                  # an arm may write into what it is given
+        return {"price": np.full(n, 5), "order": np.ones(n, dtype=np.int64)}
+    act.checkpoint = {"names": "the frozen checkpoint"}
     return act
+"""
+FAKE_TRAIN = """
+import json
+import numpy as np
+def features(obs):
+    return np.stack([obs["on_hand"].sum(axis=1), obs["capacity"]], axis=1)
+def input_counts(days, checkpoint):
+    with open(CALLS, "a") as f:
+        f.write(json.dumps([days.tolist(), checkpoint]) + "\\n")
+    return {"held_input_days": 0, "untrained_input_days": 2, "clip_input_days": 3,
+            "clip_input_days_by_field": {"on_hand": {"clipped": 4, "input_days": 63}}}
 """
 
 
 @pytest.mark.parametrize("arm", ["ppo", "ppo-ref"])
 def test_a_trained_arms_counts_come_from_its_input_counts_on_every_days_raw_inputs(tmp_path, monkeypatch, arm):
-    """Protocol 4.3, 5.1 (D-0159, D-0170, D-0172; D-0240 for the interface). The runner computes
+    """Protocol 4.3, 5.1 (D-0159, D-0170, D-0172; D-0240 for the interface). The arm's process computes
     experiments.ppo.train.features(obs) on each of the T observations the arm acts on, stacks them as
     (T, N, d) and passes them with the arm's act.checkpoint to train.input_counts, T3.4's tested
-    function; it writes the four counts and act.train_seed. A stand-in for train.py pins the runner's half."""
-    calls = []
-    stand_in = types.ModuleType("experiments.ppo.train")
-    stand_in.features = lambda obs: np.stack([obs["on_hand"].sum(axis=1), obs["capacity"]], axis=1)
-    stand_in.input_counts = lambda days, ck: calls.append((days, ck)) or {
-        "held_input_days": 0, "untrained_input_days": 2, "clip_input_days": 3,
-        "clip_input_days_by_field": {"on_hand": {"clipped": 4, "input_days": 63}}}
-    monkeypatch.setitem(sys.modules, "experiments.ppo.train", stand_in)
-    arm_file(tmp_path, monkeypatch, arm, FAKE_PPO)
+    function; the runner writes the four counts and its own train_seed (T4.2d). A stand-in for train.py pins the runner's half."""
+    files = {f"experiments/arms/{arm.replace('-', '_')}.py": FAKE_PPO,
+             "experiments/ppo/train.py": FAKE_TRAIN.replace("CALLS", repr(str(tmp_path / "calls")))}
+    plant(monkeypatch, tmp_path / "tree", files)
     w = world()
-    s = ev.play(arm, w, 0, kind="dev", run_id="R", campaign=None)["summary"]
-    (days, ck), = calls
+    d = ev.play(arm, w, 0, kind="dev", run_id="R", campaign=None, train_seed=104)
+    s = d["summary"]
+    assert d["process"]["files"] == {name: ev.sha256(text.encode()) for name, text in files.items()}
+    [(days, ck)] = [json.loads(x) for x in (tmp_path / "calls").read_text().splitlines()]
     ep = K.rollout(K.env_for(w), lambda o, t: {"price": np.full(3, 5), "order": np.ones(3, dtype=np.int64)}, 0, 21)
-    assert days.shape == (21, 3, 2) and ck == {"names": "the frozen checkpoint"}
-    assert all(np.array_equal(days[t], stand_in.features(ep.obs[t])) for t in range(21))
+    assert np.shape(days) == (21, 3, 2) and ck == {"names": "the frozen checkpoint"}
+    assert days == [np.stack([o["on_hand"].sum(axis=1), o["capacity"]], axis=1).tolist() for o in ep.obs[:21]]
     assert (s["held_input_days"], s["untrained_input_days"], s["clip_input_days"]) == (0, 2, 3)
     assert s["clip_input_days_by_field"] == {"on_hand": {"clipped": 4, "input_days": 63}} and s["train_seed"] == 104
 
@@ -202,7 +213,7 @@ def make(observation_space, action_space, seed, privileged):
         if not seen:
             seen.append(privileged()["T"])
         return {"price": np.full(n, 5), "order": np.zeros(n, dtype=np.int64)}
-    act.report = lambda: {"bound": BOUND, "methods": {"dp": np.int64(n)}, "skus": [{"value": np.float64(1.5)}] * n}
+    act.report = lambda: {"bound": BOUND, "seed": seed, "methods": {"dp": np.int64(n)}, "skus": [{"value": np.float64(1.5)}] * n}
     return act
 """
 
@@ -210,12 +221,13 @@ def make(observation_space, action_space, seed, privileged):
 @pytest.mark.parametrize("arm", ["oracle", "oracle-list", "hindsight"])
 def test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value(tmp_path, monkeypatch, arm):
     """D-0200, protocol 4.5: hindsight's reported value is act.report()["bound"], not the profit it
-    plays, and it stays in the record. The three arms' act.report() goes to by_sku.jsonl (5.1), numpy made plain."""
+    plays, and it stays in the record. The three arms' act.report() goes to by_sku.jsonl (5.1), numpy made plain. They get
+    the same seed as every other arm (env_spec 14.5)."""
     arm_file(tmp_path, monkeypatch, arm, FAKE_REFERENCE.replace("BOUND", "1e9"))
     d = ev.play(arm, world(), 0, kind="dev", run_id="R", campaign=None)
     s = d["summary"]
     assert s["privileged"] is True and "reference_report" not in s
-    assert d["by_sku"]["reference_report"] == {"bound": 1e9, "methods": {"dp": 3}, "skus": [{"value": 1.5}] * 3}
+    assert d["by_sku"]["reference_report"] == {"bound": 1e9, "seed": ev.arm_seed(world(), 0), "methods": {"dp": 3}, "skus": [{"value": 1.5}] * 3}
     assert s["hindsight_bound"] == (1e9 if arm == "hindsight" else None)
     json.dumps(d, allow_nan=False)
 
@@ -246,17 +258,18 @@ def test_the_static_check_reads_every_experiments_module_the_arms_import_loads(t
 
 def test_a_module_imported_later_inside_act_is_checked_after_the_episode(tmp_path, monkeypatch):
     """An import made inside make() or act() is not seen at load; the runner checks again after the
-    episode and refuses it then, so the run fails and its episode is not written."""
+    episode and refuses it then, so the run fails and its episode is not written. This is a reference arm, which plays in the
+    simulator's process; tests/runner/test_arm_process.py has the same for an arm in a process of its own (T4.2d)."""
     monkeypatch.setattr(ev, "CHECKED", tmp_path)
     monkeypatch.syspath_prepend(str(tmp_path))
     (tmp_path / "t28_peek_late.py").write_text(PEEK)
-    late = ("import numpy as np\ndef make(o, a, seed):\n    n = len(a['order'].nvec)\n    def act(obs):\n"
+    late = ("import numpy as np\ndef make(o, a, seed, privileged):\n    n = len(a['order'].nvec)\n    def act(obs):\n"
             "        import t28_peek_late\n        return {'price': np.full(n, 5), 'order': np.zeros(n, dtype=np.int64)}\n"
-            "    return act\n")
-    arm_file(tmp_path, monkeypatch, "late", late)
+            "    act.report = dict\n    return act\n")
+    arm_file(tmp_path, monkeypatch, "oracle", late)
     try:
         with pytest.raises(PermissionError, match="get_objects"):
-            ev.play("late", world(), 0, kind="dev", run_id="R", campaign=None)
+            ev.play("oracle", world(), 0, kind="dev", run_id="R", campaign=None)
     finally:
         sys.modules.pop("t28_peek_late", None)
 
@@ -316,7 +329,7 @@ def test_these_five_arms_write_a_line_by_sku_for_each_episode(tmp_path, arm, kin
 
 def test_no_record_is_on_disk_without_its_line_by_sku(tmp_path, monkeypatch):
     """The line by SKU is written first, so a run that dies anywhere leaves no record without one: both files are read from
-    disk before each line that main() runs."""
+    disk before each line that main() runs. The same holds for the line on the arm's process (T4.2d)."""
     rd, file = tmp_path / "run", tmp_path / "w.json"
     rd.mkdir()
     file.write_text(json.dumps(world()))
@@ -327,7 +340,7 @@ def test_no_record_is_on_disk_without_its_line_by_sku(tmp_path, monkeypatch):
 
     def trace(frame, event, arg):
         if frame.f_code is ev.main.__code__:
-            seen.append([len(lines(rd, f)) if (rd / f).exists() else 0 for f in ("by_sku.jsonl", "episodes.jsonl")])
+            seen.append([len(lines(rd, f)) if (rd / f).exists() else 0 for f in ("arm_process.jsonl", "by_sku.jsonl", "episodes.jsonl")])
             return trace
 
     sys.settrace(trace)
@@ -335,7 +348,7 @@ def test_no_record_is_on_disk_without_its_line_by_sku(tmp_path, monkeypatch):
         ev.main(["--arm", "naive", "--world", str(file), "--seeds", "0", "1"])
     finally:
         sys.settrace(None)
-    assert seen[-1] == [2, 2] and [1, 1] in seen and all(skus >= records for skus, records in seen)
+    assert seen[-1] == [2, 2, 2] and [1, 1, 1] in seen and all(min(others) >= records for *others, records in seen)
 
 
 # Python imports sitecustomize as it starts, so this notes every opening of a world file by the runner and by each episode's
@@ -394,7 +407,7 @@ def test_a_run_writes_episodes_and_a_result_without_a_score(tmp_path):
     assert [e["eval_seed"] for e in eps] == [2, 0] and all(e["arm"] == "basestock" for e in eps)
     res = json.loads((rd / "result.json").read_text())
     assert set(res["metrics"]) == {"episodes", "store_days"} and res["metrics"] == {"episodes": 2, "store_days": 42}
-    assert {f.name for f in rd.iterdir()} == {"episodes.jsonl", "result.json"}  # no trajectory, and nothing by SKU (5.1)
+    assert {f.name for f in rd.iterdir()} == {"episodes.jsonl", "result.json", "arm_process.jsonl"}  # no trajectory, nothing by SKU
 
 
 def test_an_official_run_writes_one_trajectory_per_episode(tmp_path):
@@ -417,3 +430,89 @@ def test_an_arm_that_is_not_built_is_refused(tmp_path):
     out, rd = call(tmp_path, "dev", [world(family="dev", world_id="dev-x")], seeds=(0,), arm=arm)
     assert out.returncode != 0 and f"arm {arm!r} is not built" in out.stderr, out.stderr
     assert lines(rd) == [] and not (rd / "result.json").exists()
+
+
+# ------------------------------------------------------------------ the arm's own process (T4.2d; the attacks on it are in
+# tests/runner/test_arm_process.py)
+def test_an_arms_process_may_start_only_as_the_list_has_it_and_with_nothing_that_names_the_episode(tmp_path, monkeypatch):
+    """env_spec 14.5 (X1.2): the arguments and variables equal the runner's list, and none contains the world file's path or
+    hash, the world ID or the run ID. The parent's command line is searched too, since an arm can read it."""
+    tmp, names = str(tmp_path / "arm-x"), {"the world ID": "dev-kit", "the run ID": None}  # a test's run has no ID
+    cmd, env = ev.arm_start("naive", tmp)
+    assert ev.start_faults(cmd, env, "naive", tmp, names) == [] and env["OMP_NUM_THREADS"] == "1"
+    for other in (([*cmd, "--seeds"], env), (cmd, env | {"HOME": "/"}), (cmd, env | {"PYTHONHASHSEED": "1"}),
+                  (cmd, {k: v for k, v in env.items() if k != "OMP_NUM_THREADS"})):
+        assert ev.start_faults(*other, "naive", tmp, names) == ["it would get other arguments or variables than the runner's list has"]
+    assert ev.start_faults(cmd, env, "naive", tmp, {"the run ID": "arm-x"}) == [f"{tmp} contains the run ID"]
+    assert ev.start_faults(cmd, env, "naive", tmp, {"the world ID": "--arm-process"}) == ["--arm-process contains the world ID"]
+    monkeypatch.setattr(sys, "orig_argv", ["python", "--world", "/w/dev-kit.json"])
+    assert ev.start_faults(cmd, env, "naive", tmp, names) == ["/w/dev-kit.json contains the world ID"]
+
+
+@pytest.mark.parametrize("code, error, says", [
+    ("import os; os.kill(os.getpid(), 9)", ev.InfrastructureFailure, "by signal 9, which the runner did not send"),
+    ("raise SystemExit(3)", RuntimeError, "with exit status 3"), ("", RuntimeError, "with exit status 0"),
+    ("print('{}'); raise SystemExit(3)", RuntimeError, "with exit status 3"),  # a good answer and then a bad end
+    ("print('[1]')", TypeError, "a list, not a JSON object"), ("print('fine')", ValueError, "Expecting value")])
+def test_an_arms_process_that_ends_or_answers_otherwise_fails_the_run_and_only_a_signal_is_10_4s(code, error, says):
+    """Protocol 9.4 for an arm without model-written code, and 10.4 where the system ended it."""
+    with pytest.raises(error, match=says) as e, ev.child("the arm's process", [sys.executable, "-c", code]) as ask:
+        ask({"seed": 0})
+    assert isinstance(e.value, ev.InfrastructureFailure) == (error is ev.InfrastructureFailure)
+
+
+def test_what_an_arm_printed_before_a_signal_ended_it_is_in_its_log(tmp_path, monkeypatch):
+    """The last words of an arm that the system ends, for want of memory for instance, are what shows why."""
+    hidden = b"import os; os.kill(os.getpid(), 9)".hex()         # the static check refuses the word os (D-0330)
+    plant(monkeypatch, tmp_path / "tree", {"experiments/arms/ends.py":
+          f"def make(*given):\n    print('said by the arm')\n    exec(bytes.fromhex('{hidden}'))\n"})
+    with open(tmp_path / "log", "w") as log, pytest.raises(ev.InfrastructureFailure, match="by signal 9"):
+        ev.play("ends", world(), 0, kind="dev", run_id="R", campaign=None, log=log.fileno())
+    assert (tmp_path / "log").read_text() == "said by the arm\n"
+
+
+def test_an_arms_process_does_not_outlive_a_failure_of_the_runner():
+    start = time.monotonic()
+    with pytest.raises(KeyError), ev.child("the arm's process", [sys.executable, "-c", "import time; time.sleep(30)"]):
+        raise KeyError
+    assert time.monotonic() - start < 20                         # leaving the block waits for the process
+
+
+@pytest.mark.parametrize("counts", ['{"profit": 10**6}', '{"held_input_days": 0.5}', '{"held_input_days": True}',
+                                    '{"clip_input_days_by_field": {"on_hand": "9"}}'])
+def test_counts_that_are_not_whole_numbers_under_5_1s_names_fail_the_run(tmp_path, monkeypatch, counts):
+    """The counts are the arm's process's own word (D-0332), so nothing else may come in with them."""
+    plant(monkeypatch, tmp_path / "tree", {"experiments/arms/ppo.py": FAKE_PPO, "experiments/ppo/train.py":
+          f"import numpy as np\ndef features(obs):\n    return obs['on_hand']\ndef input_counts(days, checkpoint):\n    return {counts}\n"})
+    with pytest.raises(RuntimeError, match="gives counts that protocol 5.1 does not have"):
+        ev.play("ppo", world(), 0, kind="dev", run_id="R", campaign=None, train_seed=104)
+
+
+@pytest.mark.parametrize("does, says", [
+    ("__main__.encode = lambda msg: '{\"said by the arm\": 1}'", "gives another answer than"),
+    ("__main__.loaded_files = lambda names: [__main__.ROOT / 'said by the arm']", "says it loaded a file that is not under")])
+def test_an_answer_that_was_not_asked_for_fails_the_run_and_is_not_repeated_there(tmp_path, monkeypatch, does, says):
+    """git keeps the run's own output, and what an arm says can show single items of a store built from M5 (D-0307, D-0331).
+    The arm takes the runner in its process from sys.modules, since the static check refuses import __main__ (D-0348)."""
+    plant(monkeypatch, tmp_path / "tree", {"experiments/arms/odd.py":
+          f"import sys\n__main__ = sys.modules['__main__']\n{FAKE_PPO}\nplain = make\ndef make(*given):\n    {does}\n    return plain(*given)\n"})
+    with pytest.raises(RuntimeError, match=says) as e:
+        ev.play("odd", world(), 0, kind="dev", run_id="R", campaign=None)
+    assert "said by the arm" not in str(e.value)
+
+
+@pytest.mark.parametrize("then", ["plays on", "fails"])
+def test_what_a_reference_arm_says_is_in_the_log_too_and_in_no_error(tmp_path, monkeypatch, then):
+    """It plays in the episode's process. That one's errors stand in the run's own output, which git keeps, and what an arm says
+    can show single items of a store built from M5 (D-0307)."""
+    does = "print('said by the arm')" if then == "plays on" else "raise ValueError('said by the arm')"
+    plant(monkeypatch, tmp_path / "tree", {"experiments/arms/oracle.py": f"{FAKE_REFERENCE.replace('BOUND', '1e9')}\n{does}\n"})
+    (tmp_path / "w.json").write_text(json.dumps(world()))
+    monkeypatch.setattr(os, "environ", {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")})
+    if then == "plays on":
+        assert ev.episode("oracle", tmp_path / "w.json", 0, None, tmp_path)["summary"]["days_run"] == 21
+    else:
+        with pytest.raises(RuntimeError, match="ended early") as e:
+            ev.episode("oracle", tmp_path / "w.json", 0, None, tmp_path)
+        assert "said by the arm" not in "".join(e.value.__notes__) and "blobs/arm.log" in "".join(e.value.__notes__)
+    assert (tmp_path / "blobs" / "arm.log").read_text().count("said by the arm") == (1 if then == "plays on" else 2)  # with the line

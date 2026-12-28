@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests" / "sim"))
 import simkit as K
 from hypothesis import given
 from hypothesis import strategies as st
+from plant import plant
 from test_no_peek import _same_up_to, future_perturbed
 
 import storegym
@@ -626,7 +627,7 @@ def make(observation_space, action_space, seed):
     def act(obs):
         return pol.act(obs)
 
-    act.checkpoint, act.train_seed = ck, ck["train_seed"]
+    act.checkpoint = ck
     return act
 """
 
@@ -634,8 +635,8 @@ def make(observation_space, action_space, seed):
 @pytest.mark.parametrize("arm", ["ppo", "ppo-ref"])
 def test_the_episode_runner_counts_with_this_file_as_d0240_says(tmp_path, monkeypatch, arm):
     """D-0240: experiments/evaluate.py checks train.py with env_spec 14.5's static check, calls
-    train.features(obs) on each day's observation before the arm acts, and writes
-    train.input_counts(days, act.checkpoint) and act.train_seed. Through the real runner, a checkpoint saved
+    train.features(obs) on each day's observation before the arm acts, in the arm's own process, and writes
+    train.input_counts(days, act.checkpoint) and its own train_seed (T4.2d). Through the real runner, a checkpoint saved
     and loaded as a frozen arm would be gives the same profit and the same four counts as the checkpoint
     evaluator, on a nominal and on a lead-time-shifted world. The checkpoint file lives in pytest's
     temporary folder and is deleted with it (D-0205)."""
@@ -645,13 +646,11 @@ def test_the_episode_runner_counts_with_this_file_as_d0240_says(tmp_path, monkey
     ev.check_modules(arm, {"experiments.ppo.train"})
     ck = trained_checkpoint()[-1]
     torch.save(ck, tmp_path / "ck.pt")
-    (tmp_path / "arms").mkdir()
-    (tmp_path / "arms" / f"{arm.replace('-', '_')}.py").write_text(ARM.replace("CKPT", repr(str(tmp_path / "ck.pt"))))
-    monkeypatch.setattr(ev, "ARMS_DIR", tmp_path / "arms")
+    plant(monkeypatch, tmp_path / "tree", {f"experiments/arms/{arm.replace('-', '_')}.py": ARM.replace("CKPT", repr(str(tmp_path / "ck.pt")))})
     for w in (world(), shifted_world()):
-        s = ev.play(arm, w, 0, kind="dev", run_id="R", campaign=None)["summary"]
+        s = ev.play(arm, w, 0, kind="dev", run_id="R", campaign=None, train_seed=104)["summary"]
         mine = X.evaluate(ck, w, seeds=[0])[0]
-        assert s["profit"] == mine["profit"] and s["train_seed"] == 0      # trained_checkpoint's seed
+        assert s["profit"] == mine["profit"] and s["train_seed"] == 104
         assert {k: s[k] for k in ev.INPUT_COUNTS} == {k: mine[k] for k in ev.INPUT_COUNTS}
     assert s["held_input_days"] > 0          # the shifted world moved the held pipeline
 

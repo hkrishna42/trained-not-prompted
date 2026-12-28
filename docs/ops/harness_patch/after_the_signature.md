@@ -1,0 +1,25 @@
+# After Hari has signed the patch and the supplement: what the lead does, in order
+
+`S` is the event number of Hari's signed `kit approve`. Nothing below is done before it stands in the ledger with a valid signature.
+
+1. **The patch.** Hari's own command has applied it. The lead commits the changed harness files by name, then runs `make test-harness-pinned`, `./h check` and
+   `./h freeze verify`. If one of them fails, stop and tell Hari; nothing else on this page goes on.
+2. **The supplement** (`docs/review_responses/T2.9b-supplement.md`, at the commit that the signature names; `git diff --quiet <commit> HEAD -- <page>` must hold):
+   - `./h freeze lift protocol --actor lead --decision D-0376`
+   - `am_apply.py` and `am_place.py` (docs/ops/merge_day) on the two texts; both sha256 must be those of the page
+   - commit, `./h freeze add protocol --actor lead --paths docs/RESEARCH_PROTOCOL.md docs/env_spec.md` (version 3), `./h freeze verify`, a ledger note with the hashes
+   - protocol-author closes T2.9b, after a look at every clause of its acceptance. T7.1 owes the lines of the deviations table: D-0376, D-0372, D-0379, D-0380.
+3. **The 22 questions:** `./h question answer <ID> "..." --actor lead --signed S`, each with the row of `docs/review_responses/hari-22-2026-12-28.md`.
+4. **T0.10:** its review by the integrity-auditor, then `./h task start` and `./h task done` by the lead, with event S as evidence.
+5. **`./h task amend`,** each with a decision. Until then the ledger notes hold.
+
+   | Task | What its acceptance or its dependencies lack | Source |
+   |---|---|---|
+   | T3.3a | depends on T3.5a, T3.3b and T4.2d too | events 3648, 3649 |
+   | T3.5a | the refusal of stale compiled files; the thread variable | D-0371, D-0377, events 3579, 3648 |
+   | T3.5b | the counts that an arm's process hands back; two repaired tests; `llm.mock` in a retry from file | events 3638, 3647 |
+   | T3.7f | 7.6, H4's condition 1 and 13.4's title under more than one closing note | event 3618, protocol 10.10 |
+   | T4.6 | the fallback days and the ends of the process on file | event 3619, protocol 10.10 |
+
+6. **What opens:** T3.7f and T3.5b (tests first); T5.2, once `tools/vast.sh` is repaired by the patch; the bucket of Q-028, by run-operator; files of small
+   groups in the public repository, after the integrity-auditor's look at the first of them; Q-039 (3), for T4.3.
