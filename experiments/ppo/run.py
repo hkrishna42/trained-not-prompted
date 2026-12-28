@@ -1,8 +1,8 @@
 """One training run of a trained arm, with its checkpoints and its learning curve (T3.5c; protocol 4.2, 4.3, 5.1 and 7.1).
 
-    ./h run exec --arm ppo --kind KIND --seed N --config FILE.json [--worlds dev] [--campaign NAME] ... -- \\
-        env PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= VECLIB_MAXIMUM_THREADS=1 \\
-        uv run --locked --no-editable python -m experiments.ppo.run
+    ./h run exec --arm ppo --kind KIND --seed N --config FILE.json [--worlds train] [--campaign NAME] ... -- \\
+        env -u UV_WORKING_DIR -u UV_PROJECT PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= \\
+        VECLIB_MAXIMUM_THREADS=1 uv run --locked --no-editable python -m experiments.ppo.run
 
 The training seed is the run's --seed. All else is in the run's --config, with paths from the root of the lab:
   arm           the arm that plays the curve

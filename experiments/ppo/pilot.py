@@ -3,16 +3,17 @@
     ./h run exec --kind analysis --inputs R-,... -- env ... uv run --locked --no-editable python -m experiments.ppo.pilot budget|read|same
 
 budget   E, "the largest budget for which one training run of PPO's attempt-0 configuration finishes within 8 hours", rounded down to
-         10,000 store-days. Inputs: one or more timed runs of experiments/ppo/run.py, which show no score. The seconds of a whole run
-         are the harness's own. What is not training, the curve above all, takes as long at any budget, and the training takes as long
-         as its store-days say. The slowest run decides. Writes pilot.json too, the configuration of the pilot's trainings: the first
-         run's with E in it and the scores kept. --hours shows the whole chain on constructed stores in minutes
-read     the pilot. Inputs: the run that gave E, the trainings with seeds 0, 1 and 2 at E, and the runs of naive and oracle on the same
-         pairs. NS at a checkpoint is the mean over the pairs, and at the last one it is the seed's dev score (4.2). A curve is flat,
-         rising or falling by Delta_flat at delta / 2. If one of them rises, E is doubled once, without a further check. 4.2's term for
-         the training noise is 2 s^2, with s^2 the variance (n - 1) of the three dev scores. The input shares are those of the last
-         checkpoints' episodes, pooled, by training seed and by field; those of every checkpoint stand beside its score. No profit and
-         no score of a single pair is given
+         10,000 store-days. Inputs: one or more timed runs of experiments/ppo/run.py from one configuration, which show no score. The
+         seconds of a whole run are the harness's own. What is not training, the curve above all, takes as long at any budget, and the
+         training takes as long as its store-days say. The slowest run decides. Writes pilot.json too, the configuration of the
+         pilot's trainings: that of the timed runs with E in it and the scores kept. --hours shows the whole chain on constructed
+         stores in minutes
+read     the pilot. Inputs: the run that gave E, the trainings with seeds 0, 1 and 2 from its pilot.json, and the runs of naive and
+         oracle on the same pairs. NS at a checkpoint is the mean over the pairs, and at the last one it is the seed's dev score (4.2).
+         A curve is flat, rising or falling by Delta_flat at delta / 2. If one of them rises, E is doubled once, without a further
+         check. 4.2's term for the training noise is 2 s^2, with s^2 the variance (n - 1) of the three dev scores. The input shares are
+         those of the last checkpoints' episodes, pooled, by training seed and by field; those of every checkpoint stand beside its
+         score. No profit and no score of a single pair is given
 same     whether two runs with one training seed wrote the same files, but for times, paths and the runs' own IDs (7.1). The exit status
          is 1 if they did not
 
@@ -58,17 +59,16 @@ def largest_budget(store_days, training, whole, hours=HOURS):
 
 
 def budget(runs, hours):
-    kind = lambda r: (r.result["files"][TRAIN], r.result["metrics"]["curve_episodes"], r.result["config"]["side_by_side"])
+    first = runs[0].result
     for r in runs:
         need(r.result["config"]["timing"] and not (r.folder / "episodes.jsonl").exists(),
              f"{r.id} shows a score, and E comes from measured time only (4.3)")
-        need(kind(r) == kind(runs[0]), f"{r.id} is of another train.py or another curve than {runs[0].id}")
+        need(r.result["files"] == first["files"], f"{r.id} and {runs[0].id} did not use the same files")
     by_run = {r.id: largest_budget(r.result["metrics"]["store_days"], r.result["seconds"]["training"], r.filed["seconds"], hours)
               for r in runs}
     need(min(by_run.values()) >= STEP, f"no budget fits in {hours} hours: {by_run}")
-    train_py, episodes, side_by_side = kind(runs[0])
-    return {"metrics": {"E": min(by_run.values()), "hours": hours}, "by_run": by_run,
-            "train_py": train_py, "curve_episodes": episodes, "side_by_side": side_by_side,
+    return {"metrics": {"E": min(by_run.values()), "hours": hours}, "by_run": by_run, "train_py": first["files"][TRAIN],
+            "curve_episodes": first["metrics"]["curve_episodes"], "side_by_side": first["config"]["side_by_side"],
             "seconds": {r.id: {"whole": r.filed["seconds"], **r.result["seconds"]} for r in runs},
             "hosts": sorted({r.filed["host"] for r in runs})}
 
@@ -120,17 +120,15 @@ def shares(records):
             "clipped_by_field": {f: n["clipped"] / n["input_days"] for f, n in by_field.items() if n["input_days"]}}
 
 
-def is_the_pilot(run, seed, first, E):
-    """Stops unless this is the training with this seed at the budget, of the code and with the curve that E was worked out for."""
-    config, files = run.result["config"], run.result["files"]
-    need(not config["timing"], f"{run.id} is a timed run and has no score")
-    need(config["store_days"] == E, f"{run.id} trained {config['store_days']} store-days, not E = {E}. The rule reads the curves at E and "
-                                    "doubles it once, without a further check (4.3)")
+def is_the_pilot(run, seed, given):
+    """Stops unless this is the training with this seed from the pilot.json of the run that gave E, by the train.py that was timed."""
+    files = run.result["files"]
     need(run.filed["seed"] == seed and files.get(run.filed["config"]) == run.filed["config_sha"],
          f"{run.id}: the ledger has another training seed or configuration than the run used")
-    need(files[TRAIN] == first["train_py"], f"{run.id} trained another train.py than the one that was timed for E")
-    curve = len(config["curve_worlds"]) * len(config["curve_seeds"]) * len(CHECKPOINTS), config["side_by_side"]
-    need(curve == (first["curve_episodes"], first["side_by_side"]), f"{run.id} plays another curve than the one that was timed for E")
+    need(run.filed["config_sha"] == given.filed["files"]["pilot.json"]["sha"],
+         f"{run.id} did not train from the pilot.json of {given.id}, but at another budget, on other worlds or with another curve. The rule "
+         "reads the curves at E and doubles it once, without a further check (4.3)")
+    need(files[TRAIN] == given.result["train_py"], f"{run.id} trained another train.py than the one that was timed for E")
 
 
 def read(runs):
@@ -143,7 +141,7 @@ def read(runs):
     first, played = given[0].result, {}
     E = first["metrics"]["E"]
     for seed, r in enumerate(trained):
-        is_the_pilot(r, seed, first, E)
+        is_the_pilot(r, seed, given[0])
         need(r.result["files"] == trained[0].result["files"], f"{r.id} and {trained[0].id} did not use the same files")
         played[seed] = curve_records(r)
     everything = [e for x in played.values() for e in x.values()]
