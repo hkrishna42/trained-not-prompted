@@ -455,7 +455,10 @@ def test_static_check_rejects_every_internal_for_every_arm(name):
     ("import signal\n", False), ("import math, signal as s\n", False), ("import signal, math\n", False),
     ("from signal import alarm\n", False), ("def act(obs):\n    from signal import (\n        alarm)\n", False),
     ("# demand signal\n", True), ('"""The signal is weak."""\n', True), ("signal = obs['sales_hist']\n", True),
-    ("y = x.signal\n", True), ("import signals\nfrom signal_tools import z\n", True)])
+    ("y = x.signal\n", True), ("import signals\nfrom signal_tools import z\n", True),
+    # a continued line, a look-alike spelling, and a byte-order mark, with which Python imports a file as well
+    ("import math, \\\n    signal\n", False), ("from \\\n    signal import alarm\n", False), ("import \uff53\uff49gnal\n", False),
+    ("\ufeffimport signal\n", False), ("from scipy import signal\nimport scipy.signal\n", True)])  # scipy's is another module
 def test_static_check_refuses_signal_as_a_module_only(src, ok):
     """X1.13: "`signal` is refused as a module only: `import signal` and `from signal import`, in any form; the word itself,
     as a name or in text, is not refused." A demand signal is ordinary language."""
