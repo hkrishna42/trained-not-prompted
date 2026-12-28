@@ -7,17 +7,20 @@ protocol 3.5, 8.1, 8.2 and the rows T2.6 and T2.12 of 10.10, env_spec 13 and 14.
 
 ## 1. What the lead shows in a ledger note before the first file is written
 
-| Condition | Shown by |
-|---|---|
-| T2.4 is closed. The fit draws 11 SKUs, so D-0334's case of one to four does not arise | T2.4's review; `drawn_skus` in R-20261228-151524-51529e |
-| Q-043, how the paper speaks about prices, does NOT hold up the writing: its recommended answer changes no world. But no policy, reference arms included, plays a world before it is answered, so T2.8, T2.9 and T3.3a wait for it (prof-advisor, event 4334). If Hari chose to change the rule, the band or the data, all worlds would be written again and the paper would print both writings (protocol 3.5) | Q-043 |
-| T2.5a's share check is closed, and so is every decision that follows from it (protocol 10.1). The first run says 0 of 30 in the nominal cell, so nothing follows | its review |
-| four lines stand in the top-level `.gitignore`: `results/**/blobs/`, `results/**/trajectories/`, `results/**/llm_calls.jsonl`, `results/**/by_sku.jsonl` (Q-039, event 3385) | Hari's commit |
-| Q-035 is settled, with `GIT_DIR` and `GIT_COMMON_DIR` in it. Without it no test world is written, and the generator writes all families in one run (events 2365, 2909) | Hari's answer and the harness change |
-| Q-039, point 3: whether list prices may go to a provider. Answer (c) needs a fifth input here, with its words, tests and a review first | Hari's answer |
-| every run that still shows as running is accounted for (event 2372) | the lead's list |
-| fitting code and generator are the frozen ones | `./h freeze verify`; `git diff` against the decision's commit |
-| `--secret-sha256` is the hash in the latest decision on a draw. A second draw rests on a decision of Hari's own (event 3176) | the lead compares both |
+State of 28 December 2026, 21:45 UTC. The lead holds each row once more against the ledger in the note.
+
+| Condition | Shown by | State |
+|---|---|---|
+| T2.4 is closed. The fit draws 11 SKUs, so D-0334's case of one to four does not arise | events 4824 and 4829; `drawn_skus` in R-20261228-151524-51529e | met |
+| Q-043, how the paper speaks about prices, is answered before any policy plays a world (event 4334) | Hari chose (a), events 4767 and 4768; it changes no world | met |
+| T2.5a's share check is closed, and so is every decision that follows from it (protocol 10.1). The run says 0 of 30 in the nominal cell | prof-or's review and the task's end | **open** |
+| four lines stand in the top-level `.gitignore`: `results/**/blobs/`, `results/**/trajectories/`, `results/**/llm_calls.jsonl`, `results/**/by_sku.jsonl` | the file; Q-039 (1), event 4741 | met |
+| Q-035: a registered run refuses a command that sets a HARNESS_ variable, and the harness drops GIT_ variables | patch B12, event 4737; `tools/harness.py` | met |
+| Q-039, point 3: real list prices may go to a provider (a), so the generator needs no fifth input. Nothing is sent before T4.3 | event 4741 | met |
+| every run that still shows as running is accounted for (event 2372) | `./h run list`; R-20261226-031953-e97e17 closed by the lead | look again |
+| fitting code and generator are the frozen ones | `./h freeze verify`; `git diff 3fcb5a32 HEAD -- scripts/worlds.py src/storegym analysis/calibration configs/params configs/calibration uv.lock` prints nothing | look again |
+| no amendment since the fit changed a rule of the worlds | env_spec 1.8.0 says itself that no rule of the simulator changes; v1.11.0 of the protocol has no change in 3.5, 8.1 and 8.2 and none in the rows T2.6 and T2.12 of 10.10 (`git diff a27e5867~1 a27e5867`) | met |
+| `--secret-sha256` is the hash in the latest decision on a draw. A second draw rests on a decision of Hari's own (event 3176) | D-0431; the lead compares both | look again |
 
 ## 2. The writing, by run-operator from main
 

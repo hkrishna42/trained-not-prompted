@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T21:40:29Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 66/139 done. Ledger: 4831 events.
+== LAB BRIEF 2026-12-28T21:41:29Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 66/139 done. Ledger: 4833 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T2.5a [in_progress] calibration-analyst: P42 share check: perishable SKUs unprofitable at list
@@ -11,8 +11,6 @@ In flight:
   T3.5b [in_progress] llm-engineer: The days that were played stand: the runner keeps them, and a retry plays them from file
   T3.5c [in_progress] rl-engineer: The code of the learning arm's pilot: the arm's file, the training command with its checkpoints and curve, and the budget rule, before any world of the study exists
   T3.3e [in_progress] stats-analyst: The programs of the first pilot: the keep rule, the report on its first runs, the count of cases that were expected to pay, and the check that the shifts bite
-Runs without an end for more than a day (if nothing of one runs any more: ./h run close <ID> --actor <who> --reason ...):
-  R-20261226-031953-e97e17 smoke t3.3c-review-scratch, started 2026-12-26T03:19:53Z
 Ready to start (dependencies met):
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T3.7f stats-analyst      The counting code follows the supplement of T2.9b: an own error stays the cause, and a later closing note cannot turn a no into a yes
@@ -24,11 +22,11 @@ Last handover (2026-12-28T21:33:20Z by lead):
   NEXT: (1) Auditor (agent a039c05dd106696e1): if both records may be committed, commit them with the two pages (in the package replace @AUDIT by the note's event number and words), push, ./h review request for T2.4, send prof-stats (a context other than the rulings', ac460ee06afa4d368 did round 1). (2) Read scratchpad/mg-7-ana.log and the output of the test of tests/test_keep.py; when run-operator (agent
   RISKS: Never git add -A. The lead's sentence in T3.3e's package that keep.py already followed v1.11.0 was wrong; it is corrected with round 3. No code is merged while run-operator's part D runs. No more than two agents at once until 2 January 2027.
 Reviews not yet passed:
+  task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
+  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
   task:T3.5c test-engineer: revise (docs/reviews/task-T3.5c__test-engineer__r1.md)
   task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r2.md)
   task:T3.3e prof-or: revise (docs/reviews/task-T3.3e__prof-or__r1.md)
-  task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
-  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-044 D-0497's last clause: by event 4820, point 5, something about one unnamed item can be worked out from the public record of the fit (R-20261228-151524-51529e). I
 Budget: api $0/$600, gpu $0/$150
