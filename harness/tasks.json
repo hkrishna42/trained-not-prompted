@@ -439,7 +439,7 @@
     "T3.5b",
     "T3.5c"
    ],
-   "accept": "Three seeds on dev worlds give learning curves and a variance estimate; the protocol's seed rule is applied and recorded as a decision before any test run.",
+   "accept": "Three seeds on dev worlds give learning curves and a variance estimate; the protocol's seed rule is applied and recorded as a decision before any test run. Also (T2.6's review by prof-rl): the report names every member of C_run (protocol 4.3) of the pilot trainings and says why it is there; the two price_range inputs are expected in it, and no member of the held set may be.",
    "review": [
     "prof-stats"
    ],
@@ -849,7 +849,7 @@
    "deps": [
     "T3.8"
    ],
-   "accept": "docs/paper/claims_map.md links every claim the paper will make to a registered claim, a generated figure or a verified citation, and lists what the paper does not claim. Also (T2.5a's review, a, b and d): wherever the paper cites T2.5a's share check it says that the check was made at the calibrated margins, at the chain's mean sales rate and with steady demand, and points to the write-off rate and the unstocked share of protocol 13.5; neither ratio of the check is quoted as agreement with its source.",
+   "accept": "docs/paper/claims_map.md links every claim the paper will make to a registered claim, a generated figure or a verified citation, and lists what the paper does not claim. Also (T2.5a's review, a, b and d): wherever the paper cites T2.5a's share check it says that the check was made at the calibrated margins, at the chain's mean sales rate and with steady demand, and points to the write-off rate and the unstocked share of protocol 13.5; neither ratio of the check is quoted as agreement with its source. Also (T2.6's review by prof-stats): (1) that test and training worlds share no parameter draw is said to be checked by the generator when it wrote the worlds and by a separate test on store, window and draw number; (2) the truncated mass of the demand levels is given for item-store-windows of train and dev worlds, not for SKUs; (3) beside the elasticity spread label stands that it says little, because few SKUs are drawn; (4) the sentence that calls the test worlds disjoint says that a new parameter draw is not a new price response, with the number of SKUs whose elasticity is the same in every world; (5) that nobody opened the sealed worlds is said as far as the record and the search of the session logs carry it.",
    "review": [
     "prof-advisor"
    ],
@@ -1232,7 +1232,7 @@
    "deps": [
     "T2.6"
    ],
-   "accept": "A deliberate break in T2.6's world generator, which draws r for an edge SKU outside its allowed range or with the wrong sign, is caught by a named test in a registered run from main. The expected outcome is written before the run, and no test is weakened.",
+   "accept": "A deliberate break in T2.6's world generator, which draws r for an edge SKU outside its allowed range or with the wrong sign, is caught by a named test in a registered run from main. The expected outcome is written before the run, and no test is weakened. Also (T2.6's review): tests/worlds/test_study_index.py asserts that no content_sha256 is shared between open and sealed worlds.",
    "review": [
     "prof-or"
    ],
