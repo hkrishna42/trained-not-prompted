@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T21:02:36Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 65/138 done. Ledger: 4785 events.
+== LAB BRIEF 2026-12-28T21:05:47Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 65/138 done. Ledger: 4796 events.
 In flight:
   T2.4 [in_progress] calibration-analyst: Fit and stress the demand model
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -23,10 +23,10 @@ Last handover (2026-12-28T21:02:33Z by lead):
   NEXT: (1) llm-engineer (agent ad2bc7c2b536a387c) files a note under T3.5b: NOTHING TO CHANGE or CHANGE FIRST. If nothing, tell run-operator (agent a0b672f3eeff40f52) to make part D of docs/ops/merge_day/next_runs.md after its parts A.1, B and C. (2) Start one calibration-analyst in a worktree of its own with the brief scratchpad/rec/brief-t24-v5.md: the report program follows the new sentence of env_spe
   RISKS: Never git add -A: three run folders stay out for good, and A.1's folder until the auditor has read it. Two modified pages of T2.4 stay uncommitted until they are rewritten. protocol-author closed T2.9c counting the deviations lines on the page as the acceptance's line; T7.1a still owes them in docs/
 Reviews not yet passed:
-  task:T2.4 prof-stats: revise (docs/reviews/task-T2.4__prof-stats__r1.md)
-  task:T3.5c test-engineer: revise (docs/reviews/task-T3.5c__test-engineer__r1.md)
   task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r1.md)
   task:T3.3e prof-or: revise (docs/reviews/task-T3.3e__prof-or__r1.md)
+  task:T3.5c test-engineer: revise (docs/reviews/task-T3.5c__test-engineer__r1.md)
+  task:T2.4 prof-stats: revise (docs/reviews/task-T2.4__prof-stats__r1.md)
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
 Budget: api $0/$600, gpu $0/$150

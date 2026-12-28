@@ -590,7 +590,7 @@
     "T4.4a",
     "T4.4b"
    ],
-   "accept": "Prompts are tuned on dev worlds only within the declared number of attempts; prompts and exact model IDs are frozen as arm:llm-<name>.",
+   "accept": "Prompts are tuned on dev worlds only within the declared number of attempts; prompts and exact model IDs are frozen as arm:llm-<name>. Also (events 4789, protocol 10.4 and 10.10): the test of whether a request is itself the cause of a failure exists and is used before a failure is put down to the provider; evaluate.py is not frozen before it is settled how the runner names a checkpoint of ppo-ref on an unshifted world (T6.2).",
    "review": [
     "prof-rl"
    ],
@@ -604,7 +604,7 @@
    "deps": [
     "T4.4"
    ],
-   "accept": "One model gets the pre-registered number of dev episodes with reflection notes carried forward; the notes file is frozen before testing.",
+   "accept": "One model gets the pre-registered number of dev episodes with reflection notes carried forward; the notes file is frozen before testing. Also (event 4789, protocol 9.7 and 10.10): the reflection call's time limit, limit on output and reasoning setting are fixed and recorded beside the hash of the reflection prompt before the first practice episode; a reflection whose provider fails waits as 9.7 says; a test shows that a reply under another model's name reaches no playbook.",
    "review": [
     "prof-rl"
    ],
@@ -793,7 +793,7 @@
    "deps": [
     "T3.6"
    ],
-   "accept": "PPO retrained in each shifted family gives the score adaptation would have reached, so the transfer gap can be measured.",
+   "accept": "PPO retrained in each shifted family gives the score adaptation would have reached, so the transfer gap can be measured. Also (event 4789, protocol 10.4 and 10.10): each checkpoint of ppo-ref plays an unshifted dev world twice through the runner, and the command names the shift level whose checkpoint plays.",
    "review": [
     "prof-rl"
    ],
@@ -1764,9 +1764,10 @@
    "deps": [
     "T4.1",
     "T4.2d",
-    "T3.5b"
+    "T3.5b",
+    "T4.2e"
    ],
-   "accept": "Everything that protocol 9.8, 9.4 and 4.2 ask of the policy-as-code arm exists as code and is shown by tests, with scripted replies in place of a model and on simulated worlds. (1) The check of a file on its syntax tree against 9.8's list: it names the first clause that a file breaks, and each clause has a file that breaks it alone and one that just keeps it. (2) The process in which the file plays is refused every import beyond the standard library and numpy, every file but its own and those of the Python installation, every connection and every other process, while it loads and while it plays; a file tries each of them, and the routes of ledger events 3390 and 3613 too. (3) In the runner: 9.4's clock, its one new start, the whole-day fallbacks with their cause, fallbacks.jsonl, the reading of a RETRY 10.4 note, and the fallback days and ends of the process that a retry plays from file. For every other arm nothing changes, shown by a comparison from main. (4) The loop: iteration 0 and iterations 1 to 30 through the logged client, each with the inputs that 9.8 names and no others, 4.2's keep rule with both its conditions, crashed attempts with their reasons and the stop after three, and every file kept with its sha256, the verdict and the clause. (5) prompts/pac.md gives the model all that 9.8 asks for, and its lists come from the code. (6) The recount of a model arm's fallbacks, truncated notes and set-downs from the call log, in experiments/llm_replay.py (D-0345, point 3). Tests by test-engineer for (1) to (4) come first. A registered mock run plays a whole loop whose replies are kept, dropped, refused and crashed, and is compared with a page written before it. No live model call, no score of a model and no M5 value. The iterations with a model, the no-peek test of the final file and the freeze stay in T4.6. Merged before T4.4 freezes evaluate.py.",
+   "accept": "Everything that protocol 9.8, 9.4 and 4.2 ask of the policy-as-code arm exists as code and is shown by tests, with scripted replies in place of a model and on simulated worlds. (1) The check of a file on its syntax tree against 9.8's list: it names the first clause that a file breaks, and each clause has a file that breaks it alone and one that just keeps it. (2) The process in which the file plays is refused every import beyond the standard library and numpy, every file but its own and those of the Python installation, every connection and every other process, while it loads and while it plays; a file tries each of them, and the routes of ledger events 3390 and 3613 too. (3) In the runner: 9.4's clock, its one new start, the whole-day fallbacks with their cause, fallbacks.jsonl, the reading of a RETRY 10.4 note, and the fallback days and ends of the process that a retry plays from file. For every other arm nothing changes, shown by a comparison from main. (4) The loop: iteration 0 and iterations 1 to 30 through the logged client, each with the inputs that 9.8 names and no others, 4.2's keep rule with both its conditions, crashed attempts with their reasons and the stop after three, and every file kept with its sha256, the verdict and the clause. (5) prompts/pac.md gives the model all that 9.8 asks for, and its lists come from the code. (6) The recount of a model arm's fallbacks, truncated notes and set-downs from the call log, in experiments/llm_replay.py (D-0345, point 3). Tests by test-engineer for (1) to (4) come first. A registered mock run plays a whole loop whose replies are kept, dropped, refused and crashed, and is compared with a page written before it. No live model call, no score of a model and no M5 value. The iterations with a model, the no-peek test of the final file and the freeze stay in T4.6. Merged before T4.4 freezes evaluate.py. Also (event 4789, protocol 10.10): a test shows that a reply under another model's name reaches neither a file nor a prompt.",
    "review": [
     "prof-rl",
     "integrity-auditor"
@@ -1965,7 +1966,8 @@
     "T2.9c",
     "T3.5b",
     "T3.3e",
-    "T4.4a"
+    "T4.4a",
+    "T4.2e"
    ],
    "accept": "The code of T4.4's prompt loop, once T2.9c's page is signed, and before a prompt is tuned. It plays what protocol 9.5 and 9.6 say and writes no prompt itself: (1) the evaluator's worlds and the guard's in h(llm-dev, world_id) order, a world without a gap or with a small one passed over, the evaluator's places filled first, seeds 1000 and 1030; (2) each attempt judged by analysis/keep.py with c = 0, and the record of 9.5 for each: the prompt and configuration by hash, its runs, m_i, the mean of e_e, and what refused it; (3) the guard against attempt 0; (4) rounds over all prompted models in sorted order, one number of attempts for all, an attempt that waits holding up the others, a loop that has ended passed over; (5) no round, guard or practice before the calculation of T4.4a has said go on, and nothing of that calculation's result in what the prompts' author reads; (6) an attempt that broke off goes on from file. It calls no model without 9.1's four names. Tests first, from test-engineer, on a scripted model and constructed stores, with a hand case for every rule and planted faults. T4.4 does not start before this task is closed.",
    "review": [
@@ -1983,7 +1985,7 @@
     "T3.5b",
     "T2.9c"
    ],
-   "accept": "Protocol 9.1, 9.4 and 10.4 as T2.9c's item U5 leaves them (docs/review_responses/T2.9c-supplement.md, in force since event 4773), built in experiments/llm_client.py and experiments/evaluate.py at the five places that section 8 of docs/review_responses/T3.5b-expected.md names. A run after T4.3's pilot that is no mock run is refused without the served names, and something tells the client that a run is the pilot; a reply under another name is not parsed, checked, scored or handed to the arm, on a day and in a reflection or an iteration; the failure's record holds for a call without a day; the log reads a call without a day; the cause can stand in a note, and the days on file are used, in tuning, guard and practice runs too. One word for the cause, served-mismatch, wherever it is written (event 4711). Events 4706 and 4711 are followed. Tests by test-engineer come first, each failing without its rule. Dev and smoke runs of arms that call no model do not change, shown by a comparison. A registered run from main shows the tests passing. No live call is made. It closes before T4.3's first paid call.",
+   "accept": "Protocol 9.1, 9.4 and 10.4 as T2.9c's item U5 leaves them (docs/review_responses/T2.9c-supplement.md, in force since event 4773), built in experiments/llm_client.py and experiments/evaluate.py at the five places that section 8 of docs/review_responses/T3.5b-expected.md names. A run after T4.3's pilot that is no mock run is refused without the served names, and something tells the client that a run is the pilot; a reply under another name is not parsed, checked, scored or handed to the arm, on a day and in a reflection or an iteration; the failure's record holds for a call without a day; the log reads a call without a day; the cause can stand in a note, and the days on file are used, in tuning, guard and practice runs too. One word for the cause, served-mismatch, wherever it is written (event 4711). Events 4706 and 4711 are followed. Tests by test-engineer come first, each failing without its rule. Dev and smoke runs of arms that call no model do not change, shown by a comparison. A registered run from main shows the tests passing. No live call is made. It closes before T4.3's first paid call. Also (event 4789): it builds all that the runner and the client need for days on file in tuning, guard and practice runs, and T4.4b and T4.6a only use it. (a) A second served name can be taken up by decision (9.1, D-0504, D-0513) without making the runs before it another version or stale, so that an episode which a mismatch broke off goes on from its file. (b) One call log can hold several episodes. (c) A finished episode of a broken-off tuning run is played from file to its last day (10.4), and nothing at its end is asked anew. (d) After a repair of a fault of the lab's own the replies are played from file up to the first day whose prompt the repair changes, and the calls are new from there (4.2, D-0452); in an official run such a prompt still stops the run.",
    "review": [
     "prof-rl",
     "integrity-auditor"
