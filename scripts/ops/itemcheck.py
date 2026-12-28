@@ -5,6 +5,7 @@ found too. Writes nothing.
 `--staged` as the first argument looks at the staged files instead: run it before each commit, since no commit can be undone here.
 docs/ops/looked_at_runs.txt lists the run IDs (and run folder names) that the lead has looked at and that played
 simulated stores only; their logs may go out. Arguments add to the list. A missing list excuses nothing.
+docs/ops/kept_out_runs.txt lists the run IDs whose folder never goes out, looked at or not (event 4470). If it is missing or empty, the check stops.
 `--test` runs the self-check.
 It is a net with holes, not a proof: it does not judge prose (beyond the rules below), commit messages, harness/, code and its
 configuration, other branches, values without a real-data mark that name no item, or packed files outside results/, data/, configs/, worlds/.
@@ -25,6 +26,7 @@ REAL = re.compile(rb"public-real|fitted-M5")  # the harness's mark for raw files
 ITEM = re.compile(rb"\b(FOODS|HOBBIES|HOUSEHOLD)_\d_\d{3}(?![A-Za-z0-9])")  # "_" may follow: FOODS_3_090_CA_3_evaluation
 SUMMARY = {"items", "says", "mean", "p10", "p25", "median", "p75", "p90", "wrong_sign"}  # worldcheck.summary, and fit.published
 LOOKED = Path(__file__).resolve().parents[2] / "docs/ops/looked_at_runs.txt"
+KEPT_OUT = LOOKED.with_name("kept_out_runs.txt")
 CODE = (".py", ".sh", ".toml", ".lock", ".mk")  # code and its configuration: not read
 PACKED = (".npz", ".npy", ".parquet", ".pkl", ".gz", ".zip", ".pdf")  # cannot be read as text: stopped by type
 STORES = ("results/", "data/", "configs/", "worlds/")
@@ -89,7 +91,9 @@ def small_group(x):
     return isinstance(x, list) and any(map(small_group, x))
 
 
-def why(path, blob, allowed=()):
+def why(path, blob, allowed=(), kept_out=()):
+    if not set(kept_out).isdisjoint(path.split("/")):
+        return "in the folder of a run that is kept out"
     seen = any(f"/{r}/" in path for r in allowed)
     if PATH.search(path) and not seen:
         return "a file of a kind that shows single items"
@@ -118,6 +122,7 @@ def git(*a, stdin=None):
 def main(args):
     staged = args[:1] == ["--staged"]
     allowed = args[staged:] + (LOOKED.read_text().split() if LOOKED.exists() else [])
+    kept_out = KEPT_OUT.read_text().split() or sys.exit(f"{KEPT_OUT} is empty")  # a missing list stops loudly here too
     bad, n = [], 0
     # per commit, not rev-list --objects, which names each content once; a merge is compared with every parent
     source = ["diff", "--cached"] if staged else ["log", "--diff-merges=separate", "--format=", "origin/main..main"]
@@ -129,7 +134,7 @@ def main(args):
         blob = out.read(int(size) + 1)[:-1]
         if kind == b"blob":
             n += 1
-            reason = why(path, blob, allowed)
+            reason = why(path, blob, allowed, kept_out)
             if reason:
                 bad.append(f"  BLOCK {path}: {reason}")
     print(f"items (D-0307): {n} {'staged' if staged else 'outgoing'} files, {len(bad)} that show single items")
@@ -159,6 +164,7 @@ def test():
     assert why(r + "llm_calls.jsonl", b"", ["R-1"]) is None and why(r + "llm_calls.jsonl", b"", ["R-2"])
     assert why(r + "stdout.log", b"FOODS_3_090", ["R-1"]) is None and why(r + "stdout.log", b"FOODS_3_090", ["R-2"])
     assert why(r + "parameters.json", b'{"data_origin": "public-real", "b_hat": 1}', ["R-1"]), "real values pass in a named run"
+    assert why(r + "result.json", b"{}", ["R-1"], ["R-1"]) and why(r + "result.json", b"{}", [], ["R-10"]) is None
     print(f"self-check: {len(stopped)} stopped, {len(passed)} let through, as expected")
 
 

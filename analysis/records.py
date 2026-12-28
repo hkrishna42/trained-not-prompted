@@ -36,6 +36,7 @@ The configuration is one JSON object:
   the decision}), markdowns (false if no perishable SKU has a price below list, 13.5), and counts {levels: [{family-direction: how
   many}, the decision of 8.2], shift_seeds: [how many, the decision of 8.7]}
   above_bound    {episode whose profit is above the hindsight bound of its pair: the decision on it} (D-0345). One on a development world is "<episode> of <run>"
+  above_bound_first_note  {episode that was above its bound on an item alone at a first closing note, and is not now: the decision on it}, for that note's copy (T3.7e, E47)
   fallback       the decision by which that bound takes the reference planner's place (4.5, 5.4), with fallback_words {words of a fixed sentence: what
                  the paper says instead}
   recount_models {"llm-v1" or "sft-v1": the number of the integrity-auditor's note on the days on which a fallback acted, counted again, or a decision}
@@ -48,6 +49,7 @@ The configuration is one JSON object:
                  decision], both T3.6's record
   versions       {campaign: [{arm: {name: the tree or configuration of that version}}, the decision]}, for an arm with two versions on development worlds
   attempts       {arm: {decision, hash (of attempt 0's file), attempt_0: its runs, stale: {run: decision}, no_attempt: {run: decision}}} (4.2)
+  e_c_run        the official run of pilot-v1 in which analysis/pilot.py counted e_c on attempt 0's episodes there (10.1). Without it 13.5 gives no reason (T3.3e)
   recorded       {arm: {what: the decision that records it}}, for what 13.2 keeps out of the paper: S7's scores of a model arm, "store-days", "tokens" and
                  "attempts that only the second keep condition refused"
 """

@@ -1,0 +1,381 @@
+{
+ "metrics": {
+  "item_stores": 300
+ },
+ "data_origin": "fitted-M5",
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "e34f6164fee4523e5ab3db45a8ef9c9c29642f728b39403330080cae62a267f5",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+   "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+   "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "f5b00f8a4502e8c65fe404e5522405afeb5c87c8",
+  "uncommitted_changes": false
+ },
+ "fit": "results/R-20261228-151524-51529e",
+ "parameters_sha256": "53c7e7ca38f8d2111e09959989611708ad98e22a5ffdfa1ff6c7ae991024bc07",
+ "estimates_sha256": "5a4d064b90d73a7364702bcfe400891dc7a5c6073d7c1ccc66cebd3cdaf21456",
+ "specification": {
+  "zero_inflated": true,
+  "harmonics": 1,
+  "events": "event_name",
+  "leads": 0
+ },
+ "k": {
+  "items": 50,
+  "p10": 1.21712736897696,
+  "p25": 1.7139558295229522,
+  "median": 2.8845926335174212,
+  "p75": 4.596499761996781,
+  "p90": 8.155618692249368,
+  "by_dept": {
+   "FOODS_1": {
+    "items": 16,
+    "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+   },
+   "FOODS_2": {
+    "items": 4,
+    "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+   },
+   "FOODS_3": {
+    "items": 30,
+    "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+   }
+  },
+  "by_class": {
+   "short": {
+    "items": 15,
+    "p10": 1.0828725146103029,
+    "p25": 1.7976356270326739,
+    "median": 3.0495273861231773,
+    "p75": 4.290861907521956,
+    "p90": 7.6604400003030255
+   },
+   "medium": {
+    "items": 15,
+    "p10": 1.2148770945983354,
+    "p25": 1.6438107623339917,
+    "median": 2.902061464706869,
+    "p75": 4.978806851482759,
+    "p90": 8.560046722644438
+   },
+   "non_perishable": {
+    "items": 20,
+    "p10": 1.2965096943038354,
+    "p25": 1.7715639241318202,
+    "median": 2.7159524129371917,
+    "p75": 4.565632087450357,
+    "p90": 8.121678062155866
+   }
+  }
+ },
+ "plain_size": {
+  "suspect days dropped": {
+   "items": 50,
+   "p10": 1.1026201732267051,
+   "p25": 1.473653707851387,
+   "median": 2.356166615146277,
+   "p75": 3.7903524754067703,
+   "p90": 5.524310321640523,
+   "by_dept": {
+    "FOODS_1": {
+     "items": 16,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    }
+   },
+   "by_class": {
+    "short": {
+     "items": 15,
+     "p10": 1.0359378193918067,
+     "p25": 1.4669984440520003,
+     "median": 2.691643735259856,
+     "p75": 3.5147840719115986,
+     "p90": 4.633701583541813
+    },
+    "medium": {
+     "items": 15,
+     "p10": 1.1501074679126797,
+     "p25": 1.4902978810741399,
+     "median": 2.613363042499274,
+     "p75": 4.137407808367378,
+     "p90": 6.486798486311093
+    },
+    "non_perishable": {
+     "items": 20,
+     "p10": 1.1722792437451117,
+     "p25": 1.5012198748698211,
+     "median": 2.1718222898611543,
+     "p75": 3.5232429421020894,
+     "p90": 4.9493730397525875
+    }
+   },
+   "by_units_a_day": {
+    "below 0.5": {
+     "items": 18,
+     "p10": 0.7025915969431668,
+     "p25": 1.1938344125747737,
+     "median": 1.6822592408763548,
+     "p75": 2.5173451597581025,
+     "p90": 4.066849501446659
+    },
+    "0.5 to 1": {
+     "items": 27,
+     "p10": 1.0021979341342364,
+     "p25": 1.2842516953894962,
+     "median": 2.2421716695694753,
+     "p75": 3.777975342682314,
+     "p90": 4.894915270148847
+    },
+    "1 to 2": {
+     "items": 32,
+     "p10": 1.1095588841286608,
+     "p25": 1.66906569417095,
+     "median": 2.7682692304008225,
+     "p75": 3.6422969935554317,
+     "p90": 4.834974939377505
+    },
+    "2 to 4": {
+     "items": 29,
+     "p10": 1.390943587704845,
+     "p25": 1.8021981670980816,
+     "median": 2.946243923587284,
+     "p75": 4.330388852446411,
+     "p90": 6.743001243623906
+    },
+    "4 or more": {
+     "items": 20,
+     "p10": 1.2654647767250926,
+     "p25": 1.6937378739649287,
+     "median": 2.4711606816631777,
+     "p75": 3.961914316184307,
+     "p90": 5.743783465915383
+    }
+   }
+  },
+  "suspect days kept": {
+   "items": 50,
+   "p10": 0.4754197952695132,
+   "p25": 0.7660226626113377,
+   "median": 1.2645088729874,
+   "p75": 2.268916385052446,
+   "p90": 3.719239908482514,
+   "by_dept": {
+    "FOODS_1": {
+     "items": 16,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    }
+   },
+   "by_class": {
+    "short": {
+     "items": 15,
+     "p10": 0.4918637361028867,
+     "p25": 0.6846742996071684,
+     "median": 1.3926401880005295,
+     "p75": 2.0642769106382253,
+     "p90": 4.0348254295485795
+    },
+    "medium": {
+     "items": 15,
+     "p10": 0.2943253575413882,
+     "p25": 0.6003841769902911,
+     "median": 1.3353535163440047,
+     "p75": 2.8113125909721663,
+     "p90": 4.107880157163613
+    },
+    "non_perishable": {
+     "items": 20,
+     "p10": 0.6201617656180181,
+     "p25": 0.8190455705174818,
+     "median": 1.1865596787730843,
+     "p75": 1.762160445783201,
+     "p90": 2.716878396260743
+    }
+   },
+   "by_units_a_day": {
+    "below 0.5": {
+     "items": 18,
+     "p10": 0.308491393798707,
+     "p25": 0.5029182178087602,
+     "median": 0.9512250591536571,
+     "p75": 1.559479272743351,
+     "p90": 2.463909484988476
+    },
+    "0.5 to 1": {
+     "items": 27,
+     "p10": 0.2791065862387284,
+     "p25": 0.5353448126217792,
+     "median": 1.1647174137115777,
+     "p75": 2.327085180815144,
+     "p90": 3.2356060973937426
+    },
+    "1 to 2": {
+     "items": 32,
+     "p10": 0.4849577688707415,
+     "p25": 0.6370157959921834,
+     "median": 1.1868317299413416,
+     "p75": 1.7278541463015915,
+     "p90": 2.8384870701937746
+    },
+    "2 to 4": {
+     "items": 29,
+     "p10": 0.6783125069557178,
+     "p25": 0.936526631369208,
+     "median": 1.3121326341007946,
+     "p75": 2.8611932177394492,
+     "p90": 4.131900536776778
+    },
+    "4 or more": {
+     "items": 20,
+     "p10": 0.7850123146127453,
+     "p25": 1.0004887780576757,
+     "median": 1.3870050349528735,
+     "p75": 2.707482567756492,
+     "p90": 4.370321505465778
+    }
+   }
+  }
+ },
+ "ratio_of_c": {
+  "items": 50,
+  "p10": 1.0358118571805721,
+  "p25": 1.1013223674499435,
+  "median": 1.2205237682765224,
+  "p75": 1.4643233703199345,
+  "p90": 1.6723542497210027,
+  "by_group": {
+   "perishable, under 2 units a day": {
+    "items": 23,
+    "p10": 1.0493792705189393,
+    "p25": 1.1172932657941175,
+    "median": 1.2381669156541109,
+    "p75": 1.532575921708718,
+    "p90": 1.7905742232702107
+   },
+   "perishable, 2 units a day or more": {
+    "items": 20,
+    "p10": 1.0220399760067158,
+    "p25": 1.0639733830138791,
+    "median": 1.1534954545662173,
+    "p75": 1.2331313842228988,
+    "p90": 1.4814735661066751
+   },
+   "not perishable": {
+    "items": 20,
+    "p10": 1.0363555283803996,
+    "p25": 1.1303922587482351,
+    "median": 1.2710651069023802,
+    "p75": 1.4737533861627976,
+    "p90": 1.6921392122018735
+   }
+  }
+ },
+ "ratio_of_the_means": {
+  "items": 50,
+  "p10": 0.4102698888250699,
+  "p25": 0.6076429947185299,
+  "median": 0.7559085917451555,
+  "p75": 0.9076478657229423,
+  "p90": 0.9933350859715687,
+  "by_group": {
+   "perishable, under 2 units a day": {
+    "items": 23,
+    "p10": 0.38113527102516626,
+    "p25": 0.5211050775918242,
+    "median": 0.6986306572048726,
+    "p75": 0.8727329791853286,
+    "p90": 0.9733112534529326
+   },
+   "perishable, 2 units a day or more": {
+    "items": 20,
+    "p10": 0.6947060042820485,
+    "p25": 0.779325460791732,
+    "median": 0.888567208999885,
+    "p75": 0.9779687417717609,
+    "p90": 1.0019048684588836
+   },
+   "not perishable": {
+    "items": 20,
+    "p10": 0.383355258869448,
+    "p25": 0.5833666901539207,
+    "median": 0.6940952060488904,
+    "p75": 0.8617254991776251,
+    "p90": 0.9815008668236684
+   }
+  }
+ },
+ "ratio_of_c_1.10_or_more": {
+  "perishable, under 2 units a day": {
+   "items": 30,
+   "share_of_item_stores": 0.4777777777777778,
+   "share_of_expected_sales_value_at_list": 0.17007481942076758,
+   "by_kind": {
+    "in_it": {
+     "items": 19
+    },
+    "outside_it": {
+     "items": 24
+    }
+   }
+  },
+  "perishable, 2 units a day or more": {
+   "items": 30,
+   "share_of_item_stores": 0.25555555555555554,
+   "share_of_expected_sales_value_at_list": 0.4546918234588333,
+   "by_kind": {
+    "in_it": {
+     "items": 14
+    },
+    "outside_it": {
+     "items": 28
+    },
+    "perishable_with_a_smaller_ratio": {
+     "items": 18
+    }
+   }
+  },
+  "not perishable": {
+   "items": 20,
+   "share_of_item_stores": 0.7833333333333333,
+   "share_of_expected_sales_value_at_list": 0.7350922607456488,
+   "by_kind": {
+    "in_it": {
+     "items": 19
+    },
+    "outside_it": {
+     "items": 9
+    }
+   }
+  }
+ },
+ "more_than": {
+  "share_of_item_stores": 0.25,
+  "share_of_expected_sales_value_at_list": 0.1
+ },
+ "trigger": {
+  "fires": true,
+  "the_faster_perishables_pass_a_limit_by_themselves": true,
+  "more_of_them_sell_2_units_a_day_or_more_than_less": false
+ }
+}

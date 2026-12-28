@@ -55,3 +55,4 @@
 - A run's record names or refuses variables that begin with `UV_` or `PYTHON` (D-0414 (c); red-team, event 4004, finding 2). Until then the commands clear the two that matter themselves.
 - A waiver is refused if the one who waives has filed the decision that names the run, and the README's sentence at N1 says what the code does (the same report, finding 3).
 - B12's sign of a test lab does not follow `TMPDIR` (the same report, finding 6).
+- The skill lab-autoresearch says "Fix a typo and rerun if it is trivial", which contradicts protocol 4.2: such a rerun is an attempt (T2.9c's author, the lead's note of 28 December). Until then the briefs of T3.6 and T4.4 say that the protocol governs.

@@ -1,0 +1,123 @@
+{
+ "metrics": {
+  "gaps": 11158,
+  "gaps_per_series": 20
+ },
+ "data_origin": "simulated",
+ "set": "gaps-low-price",
+ "seed": 20270102,
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "e34f6164fee4523e5ab3db45a8ef9c9c29642f728b39403330080cae62a267f5",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+   "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+   "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "d2eda2d940ecd0a96f5851eec9976c87a2a26382",
+  "uncommitted_changes": false
+ },
+ "sets_sha256": "fbc05e4e0ace4ac80513fb31febea4e4dee418a384fb349cfed84f721af864d2",
+ "selected_specification": {
+  "zero_inflated": true,
+  "harmonics": 1,
+  "events": "event_type",
+  "leads": 3
+ },
+ "gaps_per_series": 20,
+ "placed": {
+  "gaps": 11158,
+  "share_that_begin_at_a_low_price": 0.819232837426062,
+  "share_of_gap_days_with_a_low_price": 0.3843493750497572,
+  "share_of_low_price_days_in_a_gap": 0.5717024142575899,
+  "share_of_series_with_more_than_half_of_the_days_in_gaps": 0.025
+ },
+ "share_of_listed_days_flagged": 0.225676715702443,
+ "share_of_these_in_a_gap": 0.80065477292436,
+ "share_of_listed_days_flagged_by_gaps_per_series": [
+  {
+   "gaps-random": 0.057062191649392434,
+   "gaps-low-price": 0.05584141434131539
+  },
+  {
+   "gaps-random": 0.06450513446357499,
+   "gaps-low-price": 0.06513182487851002
+  },
+  {
+   "gaps-random": 0.07344371880291137,
+   "gaps-low-price": 0.07388789937770741
+  },
+  {
+   "gaps-random": 0.08211183675264419,
+   "gaps-low-price": 0.08241968467577017
+  },
+  {
+   "gaps-random": 0.09061943399960419,
+   "gaps-low-price": 0.09153638102777228
+  },
+  {
+   "gaps-random": 0.09943707808342679,
+   "gaps-low-price": 0.09989225322690591
+  },
+  {
+   "gaps-random": 0.10817556127273127,
+   "gaps-low-price": 0.10822393737493678
+  },
+  {
+   "gaps-random": 0.11692943685819206,
+   "gaps-low-price": 0.11730105327967984
+  },
+  {
+   "gaps-random": 0.12583943531895245,
+   "gaps-low-price": 0.12616487455197134
+  },
+  {
+   "gaps-random": 0.1341689205532467,
+   "gaps-low-price": 0.13516942630340611
+  },
+  {
+   "gaps-random": 0.14271829716120238,
+   "gaps-low-price": 0.14430811179277436
+  },
+  {
+   "gaps-random": 0.15148536622908285,
+   "gaps-low-price": 0.1532576907007938
+  },
+  {
+   "gaps-random": 0.16052290168656683,
+   "gaps-low-price": 0.16230622072696088
+  },
+  {
+   "gaps-random": 0.17025089605734767,
+   "gaps-low-price": 0.1726389163753106
+  },
+  {
+   "gaps-random": 0.17954790333575213,
+   "gaps-low-price": 0.18174681707236626
+  },
+  {
+   "gaps-random": 0.18848208984761528,
+   "gaps-low-price": 0.1907293796864349
+  },
+  {
+   "gaps-random": 0.1968687468390615,
+   "gaps-low-price": 0.19897750511247445
+  },
+  {
+   "gaps-random": 0.2058403148844471,
+   "gaps-low-price": 0.2078061437649801
+  },
+  {
+   "gaps-random": 0.21480748510235945,
+   "gaps-low-price": 0.21730325219341645
+  },
+  {
+   "gaps-random": 0.22415946522417926,
+   "gaps-low-price": 0.225676715702443
+  }
+ ]
+}

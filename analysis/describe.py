@@ -398,7 +398,7 @@ def seconds(res, c, f):
             A.as_designed(f"{x.lists}, {x.first} against {x.second},", x.pairs, A.TEST_WORLDS * A.TEST_SEEDS if x.lists.startswith("S1") else c.log.config.get("p_llm"))
             out.append(two_arms(c, x, f.used))
     f.put("second_list", [r | {"second_is": REFERENCES.get(r["second"], ""), "not_yet": A.not_yet(c, r["first"], r["second"])} for r in out])
-    for lists, arm, b in (("S1, S2", "pac-A", 2), ("S1", "pac-B", 2), ("S2", "llm-A-practice", 3)):  # D47; the others are H2's, whose verdict says it
+    for lists, arm, b in (("S1, S2, S3", "pac-A", 2), ("S1, S3", "pac-B", 2), ("S2, S3", "llm-A-practice", 3)):  # D47; the others are H2's, whose verdict says it
         if arm not in on_list(c, b):
             f.wait(f"{lists}: {arm}", no_episode(c, b))
 
@@ -611,10 +611,12 @@ BESIDE_HELD = {  # D8: prof-or's and prof-stats' sentences around 8.6's (events 
     "alike": "The trained policies still priced and ordered exactly as they do without this change.",
     "in part": "This was checked on {compared} of their {episodes} episodes with the change; for the rest there was no episode without it to compare with.",  # D48
     "unchecked": "None of the trained policies' episodes with the change could be compared with one without it, so this run did not check that they price and order alike.",
+    "not played": "The trained policies have no episode with the change on the campaign's list, so this run did not check that they price and order as they do without it.",
     "not said": "This cannot be said of the {variant} variant ({why})."}
 NOT_SAID = {  # D46: why, if it is no decision
     "waits": "the check of its episodes did not pass, and no figure of it is printed", "not listed": "no episode of it is on the campaign's list",
-    "unchecked": "none of its episodes could be compared with one without the change"}
+    "unchecked": "none of the trained policies' episodes there could be compared with one without the change",
+    "not played": "the trained policies have no episode of it on the campaign's list"}
 MEASURES = {  # 7.5
     "S8": "For the trained policies, S8 therefore measures how their scores hold up when the simulator clips the prices of a policy that cannot see the regime, not how they "
           "adapt to it.",
@@ -830,7 +832,7 @@ def costs(c, f):
                 n=row["differ"], of=row["compared"], k=row["sku_days_that_differ"], K=row["of_sku_days"], those="that episode" if row["differ"] == 1 else "those episodes",
                 cause=entry["cause"], decision=entry["decision"]))
         elif row and not row["compared"]:
-            cannot[param] = NOT_SAID["unchecked"]
+            cannot[param] = NOT_SAID["unchecked" if "ppo" in arms else "not played"]  # the list decides, since each episode on it can be lost
         if alone:
             marks.append(f"the count of held-input days is not the expected one in {len(odd)} of {len(there)} episodes ({entry['decision']})")
             instead.append(BESIDE_HELD["count"].format(n=len(odd), of=len(there), the="the" if param in COST else "a", cause=entry["cause"], decision=entry["decision"]))
@@ -845,7 +847,7 @@ def costs(c, f):
         if instead:
             f.say(f"S9 {param}", " ".join([BESIDE_HELD["under a decision"], *instead]))
         elif param in COST:
-            f.say(f"S9 {param}", on_held_inputs(param, as_checked(BESIDE_HELD["S9"], row)))
+            f.say(f"S9 {param}", on_held_inputs(param, as_checked(BESIDE_HELD["S9"], row) if "ppo" in arms else BESIDE_HELD["not played"]))
     if COST.keys() - cannot.keys():  # P42 can wait too, and 7.5 speaks of the other three
         f.say("S9", " ".join([MEASURES["S9"], *(BESIDE_HELD["not said"].format(variant=VARIANT[p], why=cannot[p]) for p in COST if p in cannot)]))
 
@@ -889,6 +891,9 @@ FRAMING = {  # 13.5
 BESIDE_FRAMING = {  # what 13.5 has the paper say beside them, in words of ours
     "rate": "The M5 retailer's rate is consolidated and store-wide, and the scope of its cost of sales was not read (D-0123).",
     "no reason": "No reason is given for this, because the SKU-days on which a case was expected to pay could not be counted.",
+    "a difference": "To count the SKU-days on which a case was expected to pay, its {episodes_played_again} episodes were played again beside a second version of its rule: "
+                    "{episodes_that_differ} of them did not come out the same, and in {episodes_with_another_price_or_order} the two versions asked for another price or order, so "
+                    "no count is reported (10.1).",
     "chosen": "Each sentence of this paragraph was chosen by a point estimate and not by its interval, by a rule that was fixed before any result (13.5)."}
 
 
@@ -1039,6 +1044,32 @@ def realism(c, arm, pairs, used):
     return {name: (*ratio(top, under, pairs), int(top.sum()), int(under.sum())) for name, (top, under) in sums.items()}
 
 
+def cases_expected(c, played, used):
+    """10.1's count of the unstocked SKU-days on which a case was expected to pay, from the run that the configuration's `e_c_run` names: ({class: e_c}, {what differed when
+    the episodes were played again: in how many}). Both are empty if it names none. played: the runs that hold attempt 0's records. official() has held the files."""
+    name = c.log.config.get("e_c_run")
+    if not name:
+        return {}, {}
+    run = c.log.runs.get(name)
+    if run is None or run.campaign != "pilot-v1" or run.sealed or not run.ok or name in c.log.config["stale"]:
+        why = "it is no official run of pilot-v1 on development worlds that ended ok and that still counts"
+    elif "-m analysis.pilot count" not in " ".join(run.start["cmd"]):
+        why = "analysis.pilot count did not make it"
+    elif {*run.start["inputs"]} != played:
+        why = "it was not made on exactly the runs that hold attempt 0's records there"
+    elif run.result["metrics"].get("e_c", dict.fromkeys(PERISHABLE)).keys() != {*PERISHABLE}:
+        why = "it holds back a class, which could be counted (D-0442)"
+    else:
+        why = ""
+    if why:
+        raise R.Refused(f"`e_c_run` names {name}, and {why} (7.1, 10.1)")
+    used.add(name)
+    metrics, differ = run.result["metrics"], run.result["tables"].get("differences", [])
+    return (metrics["e_c"], {}) if "e_c" in metrics else ({}, {
+        "episodes_played_again": metrics["episodes"], "episodes_that_differ": sum(bool(r["fields"]) for r in differ),
+        "episodes_with_another_price_or_order": sum(r["sku_days"] > 0 for r in differ)})
+
+
 def framing(c, f):
     """13.5: the sentences that the pilot decides, each chosen by a point estimate against its fixed limits, and the figures beside them (10.1)."""
     raw = official(c, "pilot-v1")
@@ -1082,8 +1113,7 @@ def framing(c, f):
         if met:
             in_the_abstract_too(FRAMING["pricing" if worth else "no pricing"].format(PS_dev=value, **words))
 
-    counts = [((c.log.runs[name].result or {}).get("metrics") or {}).get("e_c") or {} for name in {r["run_id"] for k, r in raw.records.items() if k[0] == ATTEMPT_0}]
-    e_c = {x: sum(n[x] for n in counts) for x in PERISHABLE if all(x in n for n in counts)}
+    e_c, differ = cases_expected(c, {r["run_id"] for k, r in raw.records.items() if k[0] == ATTEMPT_0}, f.used)
     chosen, *_ = found = [None if A.not_available(c, arm) else realism(dev, arm, pairs, f.used) for arm in (ATTEMPT_0, "naive", "oracle")]
     for x, days in e_c.items():
         if days > chosen[f"unstocked_{x}"][2]:
@@ -1099,7 +1129,7 @@ def framing(c, f):
         for x in PERISHABLE:
             row |= {f"unstocked_sku_days_{x}": got[f"unstocked_{x}"][2], f"sku_days_{x}": got[f"unstocked_{x}"][3]}
             row |= {f"a_case_expected_{x}": e_c.get(x, "not reported")} if arm == ATTEMPT_0 else {}
-        f.put("store_realism", [row | {"warning": warned}])
+        f.put("store_realism", [row | (differ if arm == ATTEMPT_0 else {}) | {"warning": warned}])
 
     x, ends, _, _ = chosen["RGM"]
     value, ends, which, (lo, hi) = clear_of(x, GROSS_MARGIN), [A.num(v) for v in ends], against(x, GROSS_MARGIN), map(str, GROSS_MARGIN)
@@ -1116,7 +1146,7 @@ def framing(c, f):
         left = FRAMING["unstocked, no reason" if own not in e_c else "unstocked in part" if e_c[own] else "unstocked"].format(c=own, U_c=percent(share), u_c=days, e_c=e_c.get(own))
         f.say("pilot", FRAMING["spoilage"].format(WR_c=value, WR_lo=ends[0], WR_hi=ends[1], c=own, **words) + FRAMING[f"spoilage {which}"].format(c=own)
               + f" {left.removesuffix('.')}.", *([] if own in e_c else [BESIDE_FRAMING["no reason"]]))
-    f.say("pilot", BESIDE_FRAMING["chosen"], warning(pairs, dev=True, many=True))
+    f.say("pilot", *([BESIDE_FRAMING["a difference"].format(**differ)] if differ else []), BESIDE_FRAMING["chosen"], warning(pairs, dev=True, many=True))
 
 
 # -------------------------------------------------------------------- 4.3: the inputs that training never varied

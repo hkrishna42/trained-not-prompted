@@ -1,0 +1,2787 @@
+{
+ "api_calls": 48,
+ "cost_usd": 0,
+ "cost_kind": "api",
+ "llm": {
+  "mock": true,
+  "calls": 48,
+  "charged_usd": 7.99084,
+  "reported_usd": 7.99084,
+  "reserved_usd": 0.0,
+  "budget_stop": false
+ },
+ "planning_estimate": true,
+ "projections": [
+  {
+   "case": "1,000 out",
+   "choice": [
+    "z-ai/glm-5.4-20261202 @ baseten/fp8",
+    "x-ai/grok-4.7-20260916 @ xai/zdr"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.0394",
+     "usd_per_iteration": "0.05",
+     "usd_reserve": "0.2108"
+    },
+    {
+     "usd_per_day": "0.055999999999999994",
+     "usd_per_iteration": "0.07",
+     "usd_reserve": "0.292"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 6,
+   "cut": "P_LLM at 6 pairs",
+   "total_usd": "413.158399999999979480",
+   "totals_usd": [
+    "1347.044399999999950320",
+    "1006.628399999999950320",
+    "1004.458399999999950320",
+    "713.290399999999963280",
+    "713.290399999999963280",
+    "558.742399999999973000",
+    "413.158399999999979480"
+   ],
+   "unspent_needed_usd": [
+    "1496.71599999999994480",
+    "1118.47599999999994480",
+    "1116.064888888888833688888889",
+    "792.5448888888888480888888889",
+    "792.5448888888888480888888889",
+    "620.8248888888888588888888889",
+    "459.0648888888888660888888889"
+   ],
+   "outages_in_the_free_tenth": [
+    5,
+    4
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "63.8280"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "28.3680"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "42.5520"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "42.5520"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.2364"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "42.5520"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "1.55"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "90.719999999999990280"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "40.319999999999995680"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "60.479999999999993520"
+    }
+   ]
+  },
+  {
+   "case": "1,000 out",
+   "choice": [
+    "x-ai/grok-4.7-20260916 @ xai/zdr",
+    "z-ai/glm-5.4-20261202 @ baseten/fp8"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.055999999999999994",
+     "usd_per_iteration": "0.07",
+     "usd_reserve": "0.292"
+    },
+    {
+     "usd_per_day": "0.0394",
+     "usd_per_iteration": "0.05",
+     "usd_reserve": "0.2108"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 6,
+   "cut": "P_LLM at 6 pairs",
+   "total_usd": "449.733999999999966484",
+   "totals_usd": [
+    "1580.207999999999866044",
+    "1096.367999999999917884",
+    "1094.817999999999917884",
+    "767.793999999999943804",
+    "767.793999999999943804",
+    "613.245999999999953524",
+    "449.733999999999966484"
+   ],
+   "unspent_needed_usd": [
+    "1755.786666666666517826666667",
+    "1218.186666666666575426666667",
+    "1216.464444444444353204444444",
+    "853.1044444444443820044444444",
+    "853.1044444444443820044444444",
+    "681.3844444444443928044444444",
+    "499.7044444444444072044444444"
+   ],
+   "outages_in_the_free_tenth": [
+    4,
+    5
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "90.719999999999990280"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "40.319999999999995680"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "60.479999999999993520"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "60.479999999999993520"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.335999999999999964"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "60.479999999999993520"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "2.17"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "63.8280"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "28.3680"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "42.5520"
+    }
+   ]
+  },
+  {
+   "case": "1,000 out",
+   "choice": [
+    "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4",
+    "x-ai/grok-4.7-20260916 @ xai/zdr"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.06",
+     "usd_per_iteration": "0.09",
+     "usd_reserve": "0.42"
+    },
+    {
+     "usd_per_day": "0.055999999999999994",
+     "usd_per_iteration": "0.07",
+     "usd_reserve": "0.292"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 6,
+   "cut": "P_LLM at 6 pairs",
+   "total_usd": "529.469999999999979480",
+   "totals_usd": [
+    "1808.199999999999950320",
+    "1289.799999999999950320",
+    "1287.629999999999950320",
+    "907.469999999999963280",
+    "907.469999999999963280",
+    "719.549999999999973000",
+    "529.469999999999979480"
+   ],
+   "unspent_needed_usd": [
+    "2009.111111111111055911111111",
+    "1433.111111111111055911111111",
+    "1430.69999999999994480",
+    "1008.29999999999995920",
+    "1008.29999999999995920",
+    "799.49999999999997000",
+    "588.29999999999997720"
+   ],
+   "outages_in_the_free_tenth": [
+    2,
+    4
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "97.20"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "43.20"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "64.80"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "64.80"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.36"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "64.80"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "2.79"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "90.719999999999990280"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "40.319999999999995680"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "60.479999999999993520"
+    }
+   ]
+  },
+  {
+   "case": "1,000 out",
+   "choice": [
+    "deepseek/deepseek-v4-pro-20260813 @ parasail/fp8",
+    "x-ai/grok-4.7-20260916 @ xai/zdr"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.03696",
+     "usd_per_iteration": "0.046200000000000005",
+     "usd_reserve": "0.19272"
+    },
+    {
+     "usd_per_day": "0.055999999999999994",
+     "usd_per_iteration": "0.07",
+     "usd_reserve": "0.292"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 5,
+   "cut": "1 dev episode per prompt attempt",
+   "total_usd": "539.724359999999973155",
+   "totals_usd": [
+    "1292.451159999999950475",
+    "973.116759999999950475",
+    "970.946759999999950475",
+    "690.319559999999963435",
+    "690.319559999999963435",
+    "539.724359999999973155",
+    "399.410759999999979635"
+   ],
+   "unspent_needed_usd": [
+    "1436.056844444444389416666667",
+    "1081.240844444444389416666667",
+    "1078.829733333333278305555556",
+    "767.0217333333332927055555556",
+    "767.0217333333332927055555556",
+    "599.6937333333333035055555556",
+    "443.7897333333333107055555556"
+   ],
+   "outages_in_the_free_tenth": [
+    6,
+    4
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "59.87520"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "26.61120"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 12,
+     "calls": 2160,
+     "usd": "79.83360"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "39.91680"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.22176"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 12,
+     "calls": 2160,
+     "usd": "79.83360"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "1.432200000000000155"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "90.719999999999990280"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "40.319999999999995680"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 12,
+     "calls": 2160,
+     "usd": "120.959999999999987040"
+    }
+   ]
+  },
+  {
+   "case": "1,000 out",
+   "choice": [
+    "z-ai/glm-5.4-20261202 @ baseten/fp8",
+    "x-ai/grok-4.7-20260916 @ xai/zdr",
+    "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.0394",
+     "usd_per_iteration": "0.05",
+     "usd_reserve": "0.2108"
+    },
+    {
+     "usd_per_day": "0.055999999999999994",
+     "usd_per_iteration": "0.07",
+     "usd_reserve": "0.292"
+    },
+    {
+     "usd_per_day": "0.06",
+     "usd_per_iteration": "0.09",
+     "usd_reserve": "0.42"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 6,
+   "cut": "P_LLM at 6 pairs",
+   "total_usd": "413.158399999999979480",
+   "totals_usd": [
+    "1843.844399999999950320",
+    "1503.428399999999950320",
+    "1501.258399999999950320",
+    "1080.490399999999963280",
+    "713.290399999999963280",
+    "558.742399999999973000",
+    "413.158399999999979480"
+   ],
+   "unspent_needed_usd": [
+    "2048.71599999999994480",
+    "1670.47599999999994480",
+    "1668.064888888888833688888889",
+    "1200.544888888888848088888889",
+    "792.5448888888888480888888889",
+    "620.8248888888888588888888889",
+    "459.0648888888888660888888889"
+   ],
+   "outages_in_the_free_tenth": [
+    5,
+    4,
+    2
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "63.8280"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "28.3680"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "42.5520"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "42.5520"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.2364"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "42.5520"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "1.55"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "90.719999999999990280"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "40.319999999999995680"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "60.479999999999993520"
+    }
+   ]
+  },
+  {
+   "case": "1,000 out",
+   "choice": [
+    "google/gemini-helium-20261218 @ google-vertex/global",
+    "openai/gpt-6.2-sol-20261117 @ openai"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.045",
+     "usd_per_iteration": "0.0675",
+     "usd_reserve": "0.315"
+    },
+    {
+     "usd_per_day": "0.06",
+     "usd_per_iteration": "0.09",
+     "usd_reserve": "0.42"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 6,
+   "cut": "P_LLM at 6 pairs",
+   "total_usd": "458.6625",
+   "totals_usd": [
+    "1506.3525",
+    "1117.5525",
+    "1114.7625",
+    "790.7625",
+    "790.7625",
+    "620.6625",
+    "458.6625"
+   ],
+   "unspent_needed_usd": [
+    "1673.725",
+    "1241.725",
+    "1238.625",
+    "878.625",
+    "878.625",
+    "689.625",
+    "509.625"
+   ],
+   "outages_in_the_free_tenth": [
+    3,
+    2
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "72.900"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "32.400"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "48.600"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "48.600"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.270"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "48.600"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "2.0925"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "97.20"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "43.20"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "64.80"
+    }
+   ]
+  },
+  {
+   "case": "1,000 out",
+   "choice": [
+    "google/gemini-4-carbon-20261110 @ google-vertex/global"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.12",
+     "usd_per_iteration": "0.18",
+     "usd_reserve": "0.84"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 7,
+   "cut": "stop: Hari decides",
+   "total_usd": "675.90",
+   "totals_usd": [
+    "2684.70",
+    "1647.90",
+    "1647.90",
+    "1129.50",
+    "1129.50",
+    "935.10",
+    "675.90"
+   ],
+   "unspent_needed_usd": [
+    "2983.0",
+    "1831.0",
+    "1831.0",
+    "1255.0",
+    "1255.0",
+    "1039.0",
+    "751.0"
+   ],
+   "outages_in_the_free_tenth": [
+    1
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "194.40"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "86.40"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "129.60"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "129.60"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.72"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "129.60"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "5.58"
+    }
+   ]
+  },
+  {
+   "case": "1,000 out",
+   "choice": [
+    "google/gemini-4-carbon-20261110 @ google-vertex/global",
+    "openai/gpt-6.3-astra-20261211 @ openai"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.12",
+     "usd_per_iteration": "0.18",
+     "usd_reserve": "0.84"
+    },
+    {
+     "usd_per_day": "0.24",
+     "usd_per_iteration": "0.36",
+     "usd_reserve": "1.68"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 7,
+   "cut": "stop: Hari decides",
+   "total_usd": "1496.70",
+   "totals_usd": [
+    "4683.06",
+    "3646.26",
+    "3635.10",
+    "2598.30",
+    "2598.30",
+    "2015.10",
+    "1496.70"
+   ],
+   "unspent_needed_usd": [
+    "5203.4",
+    "4051.4",
+    "4039.0",
+    "2887.0",
+    "2887.0",
+    "2239.0",
+    "1663.0"
+   ],
+   "outages_in_the_free_tenth": [
+    1,
+    0
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "194.40"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "86.40"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "129.60"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "129.60"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.72"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "129.60"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "5.58"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "388.80"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "172.80"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "259.20"
+    }
+   ]
+  },
+  {
+   "case": "3,000 out",
+   "choice": [
+    "z-ai/glm-5.4-20261202 @ baseten/fp8",
+    "x-ai/grok-4.7-20260916 @ xai/zdr"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.04819999999999999",
+     "usd_per_iteration": "0.07200000000000001",
+     "usd_reserve": "0.2108"
+    },
+    {
+     "usd_per_day": "0.068",
+     "usd_per_iteration": "0.1",
+     "usd_reserve": "0.292"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 6,
+   "cut": "P_LLM at 6 pairs",
+   "total_usd": "504.03719999999994445",
+   "totals_usd": [
+    "1644.48519999999977705",
+    "1228.03719999999986345",
+    "1224.93719999999986345",
+    "869.83319999999990665",
+    "869.83319999999990665",
+    "681.58919999999992285",
+    "504.03719999999994445"
+   ],
+   "unspent_needed_usd": [
+    "1827.205777777777530055555556",
+    "1364.485777777777626055555556",
+    "1361.041333333333181611111111",
+    "966.4813333333332296111111111",
+    "966.4813333333332296111111111",
+    "757.3213333333332476111111111",
+    "560.0413333333332716111111111"
+   ],
+   "outages_in_the_free_tenth": [
+    5,
+    4
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "78.08399999999998380"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "34.70399999999999280"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "52.05599999999998920"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "52.05599999999998920"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.28919999999999994"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "52.05599999999998920"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "2.23200000000000031"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "110.160"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "48.960"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "73.440"
+    }
+   ]
+  },
+  {
+   "case": "3,000 out",
+   "choice": [
+    "x-ai/grok-4.7-20260916 @ xai/zdr",
+    "z-ai/glm-5.4-20261202 @ baseten/fp8"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.068",
+     "usd_per_iteration": "0.1",
+     "usd_reserve": "0.292"
+    },
+    {
+     "usd_per_day": "0.04819999999999999",
+     "usd_per_iteration": "0.07200000000000001",
+     "usd_reserve": "0.2108"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 7,
+   "cut": "stop: Hari decides",
+   "total_usd": "547.79199999999996580",
+   "totals_usd": [
+    "1922.59599999999991751",
+    "1335.07599999999991751",
+    "1332.84399999999991720",
+    "934.97199999999993880",
+    "934.97199999999993880",
+    "746.72799999999995500",
+    "547.79199999999996580"
+   ],
+   "unspent_needed_usd": [
+    "2136.217777777777686122222222",
+    "1483.417777777777686122222222",
+    "1480.937777777777685777777778",
+    "1038.857777777777709777777778",
+    "1038.857777777777709777777778",
+    "829.6977777777777277777777778",
+    "608.6577777777777397777777778"
+   ],
+   "outages_in_the_free_tenth": [
+    4,
+    5
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "110.160"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "48.960"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "73.440"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "73.440"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.408"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "73.440"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "3.1"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "78.08399999999998380"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "34.70399999999999280"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "52.05599999999998920"
+    }
+   ]
+  },
+  {
+   "case": "3,000 out",
+   "choice": [
+    "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4",
+    "x-ai/grok-4.7-20260916 @ xai/zdr"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.08",
+     "usd_per_iteration": "0.14",
+     "usd_reserve": "0.42"
+    },
+    {
+     "usd_per_day": "0.068",
+     "usd_per_iteration": "0.1",
+     "usd_reserve": "0.292"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 7,
+   "cut": "stop: Hari decides",
+   "total_usd": "683.780",
+   "totals_usd": [
+    "2356.560",
+    "1665.360",
+    "1662.260",
+    "1169.780",
+    "1169.780",
+    "930.020",
+    "683.780"
+   ],
+   "unspent_needed_usd": [
+    "2618.40",
+    "1850.40",
+    "1846.955555555555555555555556",
+    "1299.755555555555555555555556",
+    "1299.755555555555555555555556",
+    "1033.355555555555555555555556",
+    "759.7555555555555555555555556"
+   ],
+   "outages_in_the_free_tenth": [
+    2,
+    4
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "129.60"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "57.60"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "86.40"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "86.40"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.48"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "86.40"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "4.34"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "110.160"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "48.960"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "73.440"
+    }
+   ]
+  },
+  {
+   "case": "3,000 out",
+   "choice": [
+    "deepseek/deepseek-v4-pro-20260813 @ parasail/fp8",
+    "x-ai/grok-4.7-20260916 @ xai/zdr"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.04488",
+     "usd_per_iteration": "0.066",
+     "usd_reserve": "0.19272"
+    },
+    {
+     "usd_per_day": "0.068",
+     "usd_per_iteration": "0.1",
+     "usd_reserve": "0.292"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 6,
+   "cut": "P_LLM at 6 pairs",
+   "total_usd": "485.30568",
+   "totals_usd": [
+    "1570.17688",
+    "1182.41368",
+    "1179.31368",
+    "838.55208",
+    "838.55208",
+    "655.68648",
+    "485.30568"
+   ],
+   "unspent_needed_usd": [
+    "1744.640977777777777777777778",
+    "1313.792977777777777777777778",
+    "1310.348533333333333333333333",
+    "931.7245333333333333333333333",
+    "931.7245333333333333333333333",
+    "728.5405333333333333333333333",
+    "539.2285333333333333333333333"
+   ],
+   "outages_in_the_free_tenth": [
+    6,
+    4
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "72.70560"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "32.31360"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "48.47040"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "48.47040"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.26928"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "48.47040"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "2.046"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "110.160"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "48.960"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "73.440"
+    }
+   ]
+  },
+  {
+   "case": "3,000 out",
+   "choice": [
+    "z-ai/glm-5.4-20261202 @ baseten/fp8",
+    "x-ai/grok-4.7-20260916 @ xai/zdr",
+    "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.04819999999999999",
+     "usd_per_iteration": "0.07200000000000001",
+     "usd_reserve": "0.2108"
+    },
+    {
+     "usd_per_day": "0.068",
+     "usd_per_iteration": "0.1",
+     "usd_reserve": "0.292"
+    },
+    {
+     "usd_per_day": "0.08",
+     "usd_per_iteration": "0.14",
+     "usd_reserve": "0.42"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 6,
+   "cut": "P_LLM at 6 pairs",
+   "total_usd": "504.03719999999994445",
+   "totals_usd": [
+    "2306.88519999999977705",
+    "1890.43719999999986345",
+    "1887.33719999999986345",
+    "1359.43319999999990665",
+    "869.83319999999990665",
+    "681.58919999999992285",
+    "504.03719999999994445"
+   ],
+   "unspent_needed_usd": [
+    "2563.205777777777530055555556",
+    "2100.485777777777626055555556",
+    "2097.041333333333181611111111",
+    "1510.481333333333229611111111",
+    "966.4813333333332296111111111",
+    "757.3213333333332476111111111",
+    "560.0413333333332716111111111"
+   ],
+   "outages_in_the_free_tenth": [
+    5,
+    4,
+    2
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "78.08399999999998380"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "34.70399999999999280"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "52.05599999999998920"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "52.05599999999998920"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.28919999999999994"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "52.05599999999998920"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "2.23200000000000031"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "110.160"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "48.960"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "73.440"
+    }
+   ]
+  },
+  {
+   "case": "3,000 out",
+   "choice": [
+    "google/gemini-helium-20261218 @ google-vertex/global",
+    "openai/gpt-6.2-sol-20261117 @ openai"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.06",
+     "usd_per_iteration": "0.105",
+     "usd_reserve": "0.315"
+    },
+    {
+     "usd_per_day": "0.08",
+     "usd_per_iteration": "0.14",
+     "usd_reserve": "0.42"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 7,
+   "cut": "stop: Hari decides",
+   "total_usd": "612.015",
+   "totals_usd": [
+    "2009.555",
+    "1491.155",
+    "1486.815",
+    "1054.815",
+    "1054.815",
+    "828.015",
+    "612.015"
+   ],
+   "unspent_needed_usd": [
+    "2232.838888888888888888888889",
+    "1656.838888888888888888888889",
+    "1652.016666666666666666666667",
+    "1172.016666666666666666666667",
+    "1172.016666666666666666666667",
+    "920.0166666666666666666666667",
+    "680.0166666666666666666666667"
+   ],
+   "outages_in_the_free_tenth": [
+    3,
+    2
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "97.20"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "43.20"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "64.80"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "64.80"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.36"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "64.80"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "3.255"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "129.60"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "57.60"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "86.40"
+    }
+   ]
+  },
+  {
+   "case": "3,000 out",
+   "choice": [
+    "google/gemini-4-carbon-20261110 @ google-vertex/global"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.16",
+     "usd_per_iteration": "0.28",
+     "usd_reserve": "0.84"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 7,
+   "cut": "stop: Hari decides",
+   "total_usd": "902.44",
+   "totals_usd": [
+    "3580.84",
+    "2198.44",
+    "2198.44",
+    "1507.24",
+    "1507.24",
+    "1248.04",
+    "902.44"
+   ],
+   "unspent_needed_usd": [
+    "3978.711111111111111111111111",
+    "2442.711111111111111111111111",
+    "2442.711111111111111111111111",
+    "1674.711111111111111111111111",
+    "1674.711111111111111111111111",
+    "1386.711111111111111111111111",
+    "1002.711111111111111111111111"
+   ],
+   "outages_in_the_free_tenth": [
+    1
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "259.20"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "115.20"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "172.80"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "172.80"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.96"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "172.80"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "8.68"
+    }
+   ]
+  },
+  {
+   "case": "3,000 out",
+   "choice": [
+    "google/gemini-4-carbon-20261110 @ google-vertex/global",
+    "openai/gpt-6.3-astra-20261211 @ openai"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.16",
+     "usd_per_iteration": "0.28",
+     "usd_reserve": "0.84"
+    },
+    {
+     "usd_per_day": "0.32",
+     "usd_per_iteration": "0.56",
+     "usd_reserve": "1.68"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 7,
+   "cut": "stop: Hari decides",
+   "total_usd": "1996.84",
+   "totals_usd": [
+    "6247.80",
+    "4865.40",
+    "4848.04",
+    "3465.64",
+    "3465.64",
+    "2688.04",
+    "1996.84"
+   ],
+   "unspent_needed_usd": [
+    "6942.0",
+    "5406.0",
+    "5386.711111111111111111111111",
+    "3850.711111111111111111111111",
+    "3850.711111111111111111111111",
+    "2986.711111111111111111111111",
+    "2218.711111111111111111111111"
+   ],
+   "outages_in_the_free_tenth": [
+    1,
+    0
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "259.20"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "115.20"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "172.80"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "172.80"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.96"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "172.80"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "8.68"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "518.40"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "230.40"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "345.60"
+    }
+   ]
+  },
+  {
+   "case": "10,000 out",
+   "choice": [
+    "z-ai/glm-5.4-20261202 @ baseten/fp8",
+    "x-ai/grok-4.7-20260916 @ xai/zdr"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.079",
+     "usd_per_iteration": "0.116",
+     "usd_reserve": "0.2108"
+    },
+    {
+     "usd_per_day": "0.11",
+     "usd_per_iteration": "0.16",
+     "usd_reserve": "0.292"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 7,
+   "cut": "stop: Hari decides",
+   "total_usd": "821.090",
+   "totals_usd": [
+    "2683.110",
+    "2000.550",
+    "1995.590",
+    "1416.710",
+    "1416.710",
+    "1110.530",
+    "821.090"
+   ],
+   "unspent_needed_usd": [
+    "2981.233333333333333333333333",
+    "2222.833333333333333333333333",
+    "2217.322222222222222222222222",
+    "1574.122222222222222222222222",
+    "1574.122222222222222222222222",
+    "1233.922222222222222222222222",
+    "912.3222222222222222222222222"
+   ],
+   "outages_in_the_free_tenth": [
+    5,
+    4
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "127.980"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "56.880"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "85.320"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "85.320"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.474"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "85.320"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "3.596"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "178.20"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "79.20"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "118.80"
+    }
+   ]
+  },
+  {
+   "case": "10,000 out",
+   "choice": [
+    "x-ai/grok-4.7-20260916 @ xai/zdr",
+    "z-ai/glm-5.4-20261202 @ baseten/fp8"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.11",
+     "usd_per_iteration": "0.16",
+     "usd_reserve": "0.292"
+    },
+    {
+     "usd_per_day": "0.079",
+     "usd_per_iteration": "0.116",
+     "usd_reserve": "0.2108"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 7,
+   "cut": "stop: Hari decides",
+   "total_usd": "889.600",
+   "totals_usd": [
+    "3118.536",
+    "2168.136",
+    "2164.540",
+    "1518.700",
+    "1518.700",
+    "1212.520",
+    "889.600"
+   ],
+   "unspent_needed_usd": [
+    "3465.04",
+    "2409.04",
+    "2405.044444444444444444444444",
+    "1687.444444444444444444444444",
+    "1687.444444444444444444444444",
+    "1347.244444444444444444444444",
+    "988.4444444444444444444444444"
+   ],
+   "outages_in_the_free_tenth": [
+    4,
+    5
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "178.20"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "79.20"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "118.80"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "118.80"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.66"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "118.80"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "4.96"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "127.980"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "56.880"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "85.320"
+    }
+   ]
+  },
+  {
+   "case": "10,000 out",
+   "choice": [
+    "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4",
+    "x-ai/grok-4.7-20260916 @ xai/zdr"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.15",
+     "usd_per_iteration": "0.24000000000000002",
+     "usd_reserve": "0.42"
+    },
+    {
+     "usd_per_day": "0.11",
+     "usd_per_iteration": "0.16",
+     "usd_reserve": "0.292"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 7,
+   "cut": "stop: Hari decides",
+   "total_usd": "1221.54000000000000062",
+   "totals_usd": [
+    "4272.10000000000000062",
+    "2976.10000000000000062",
+    "2971.14000000000000062",
+    "2085.54000000000000062",
+    "2085.54000000000000062",
+    "1664.34000000000000062",
+    "1221.54000000000000062"
+   ],
+   "unspent_needed_usd": [
+    "4746.777777777777778466666667",
+    "3306.777777777777778466666667",
+    "3301.266666666666667355555556",
+    "2317.266666666666667355555556",
+    "2317.266666666666667355555556",
+    "1849.266666666666667355555556",
+    "1357.266666666666667355555556"
+   ],
+   "outages_in_the_free_tenth": [
+    2,
+    4
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "243.00"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "108.00"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "162.00"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "162.00"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.90"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "162.00"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "7.44000000000000062"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "178.20"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "79.20"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "118.80"
+    }
+   ]
+  },
+  {
+   "case": "10,000 out",
+   "choice": [
+    "deepseek/deepseek-v4-pro-20260813 @ parasail/fp8",
+    "x-ai/grok-4.7-20260916 @ xai/zdr"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.0726",
+     "usd_per_iteration": "0.1056",
+     "usd_reserve": "0.19272"
+    },
+    {
+     "usd_per_day": "0.11",
+     "usd_per_iteration": "0.16",
+     "usd_reserve": "0.292"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 7,
+   "cut": "stop: Hari decides",
+   "total_usd": "785.0172",
+   "totals_usd": [
+    "2539.9012",
+    "1912.6372",
+    "1907.6772",
+    "1356.4452",
+    "1356.4452",
+    "1060.6332",
+    "785.0172"
+   ],
+   "unspent_needed_usd": [
+    "2822.112444444444444444444444",
+    "2125.152444444444444444444444",
+    "2119.641333333333333333333333",
+    "1507.161333333333333333333333",
+    "1507.161333333333333333333333",
+    "1178.481333333333333333333333",
+    "872.2413333333333333333333333"
+   ],
+   "outages_in_the_free_tenth": [
+    6,
+    4
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "117.6120"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "52.2720"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "78.4080"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "78.4080"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.4356"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "78.4080"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "3.2736"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "178.20"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "79.20"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "118.80"
+    }
+   ]
+  },
+  {
+   "case": "10,000 out",
+   "choice": [
+    "z-ai/glm-5.4-20261202 @ baseten/fp8",
+    "x-ai/grok-4.7-20260916 @ xai/zdr",
+    "moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.079",
+     "usd_per_iteration": "0.116",
+     "usd_reserve": "0.2108"
+    },
+    {
+     "usd_per_day": "0.11",
+     "usd_per_iteration": "0.16",
+     "usd_reserve": "0.292"
+    },
+    {
+     "usd_per_day": "0.15",
+     "usd_per_iteration": "0.24000000000000002",
+     "usd_reserve": "0.42"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 7,
+   "cut": "stop: Hari decides",
+   "total_usd": "821.090",
+   "totals_usd": [
+    "3925.110",
+    "3242.550",
+    "3237.590",
+    "2334.710",
+    "1416.710",
+    "1110.530",
+    "821.090"
+   ],
+   "unspent_needed_usd": [
+    "4361.233333333333333333333333",
+    "3602.833333333333333333333333",
+    "3597.322222222222222222222222",
+    "2594.122222222222222222222222",
+    "1574.122222222222222222222222",
+    "1233.922222222222222222222222",
+    "912.3222222222222222222222222"
+   ],
+   "outages_in_the_free_tenth": [
+    5,
+    4,
+    2
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "127.980"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "56.880"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "85.320"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "85.320"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.474"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "85.320"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "3.596"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "178.20"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "79.20"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "118.80"
+    }
+   ]
+  },
+  {
+   "case": "10,000 out",
+   "choice": [
+    "google/gemini-helium-20261218 @ google-vertex/global",
+    "openai/gpt-6.2-sol-20261117 @ openai"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.11249999999999999",
+     "usd_per_iteration": "0.18",
+     "usd_reserve": "0.315"
+    },
+    {
+     "usd_per_day": "0.15",
+     "usd_per_iteration": "0.24000000000000002",
+     "usd_reserve": "0.42"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 7,
+   "cut": "stop: Hari decides",
+   "total_usd": "1147.00499999999994414",
+   "totals_usd": [
+    "3766.69499999999977736",
+    "2794.69499999999986376",
+    "2787.25499999999986314",
+    "1977.25499999999990634",
+    "1977.25499999999990634",
+    "1552.00499999999992254",
+    "1147.00499999999994414"
+   ],
+   "unspent_needed_usd": [
+    "4185.216666666666419288888889",
+    "3105.216666666666515288888889",
+    "3096.949999999999847933333333",
+    "2196.949999999999895933333333",
+    "2196.949999999999895933333333",
+    "1724.449999999999913933333333",
+    "1274.449999999999937933333333"
+   ],
+   "outages_in_the_free_tenth": [
+    3,
+    2
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "182.24999999999998380"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "80.99999999999999280"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "121.49999999999998920"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "121.49999999999998920"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "0.67499999999999994"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "121.49999999999998920"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "5.58"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "243.00"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "108.00"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "162.00"
+    }
+   ]
+  },
+  {
+   "case": "10,000 out",
+   "choice": [
+    "google/gemini-4-carbon-20261110 @ google-vertex/global"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.3",
+     "usd_per_iteration": "0.48000000000000004",
+     "usd_reserve": "0.84"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 7,
+   "cut": "stop: Hari decides",
+   "total_usd": "1690.68000000000000124",
+   "totals_usd": [
+    "6712.68000000000000124",
+    "4120.68000000000000124",
+    "4120.68000000000000124",
+    "2824.68000000000000124",
+    "2824.68000000000000124",
+    "2338.68000000000000124",
+    "1690.68000000000000124"
+   ],
+   "unspent_needed_usd": [
+    "7458.533333333333334711111111",
+    "4578.533333333333334711111111",
+    "4578.533333333333334711111111",
+    "3138.533333333333334711111111",
+    "3138.533333333333334711111111",
+    "2598.533333333333334711111111",
+    "1878.533333333333334711111111"
+   ],
+   "outages_in_the_free_tenth": [
+    1
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "486.0"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "216.0"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "324.0"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "324.0"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "1.8"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "324.0"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "14.88000000000000124"
+    }
+   ]
+  },
+  {
+   "case": "10,000 out",
+   "choice": [
+    "google/gemini-4-carbon-20261110 @ google-vertex/global",
+    "openai/gpt-6.3-astra-20261211 @ openai"
+   ],
+   "models": [
+    {
+     "usd_per_day": "0.3",
+     "usd_per_iteration": "0.48000000000000004",
+     "usd_reserve": "0.84"
+    },
+    {
+     "usd_per_day": "0.6",
+     "usd_per_iteration": "0.9600000000000001",
+     "usd_reserve": "1.68"
+    }
+   ],
+   "limit_usd": "540.0",
+   "step": 7,
+   "cut": "stop: Hari decides",
+   "total_usd": "3742.68000000000000124",
+   "totals_usd": [
+    "11710.44000000000000434",
+    "9118.44000000000000434",
+    "9088.68000000000000124",
+    "6496.68000000000000124",
+    "6496.68000000000000124",
+    "5038.68000000000000124",
+    "3742.68000000000000124"
+   ],
+   "unspent_needed_usd": [
+    "13011.60000000000000482222222",
+    "10131.60000000000000482222222",
+    "10098.53333333333333471111111",
+    "7218.533333333333334711111111",
+    "7218.533333333333334711111111",
+    "5598.533333333333334711111111",
+    "4158.533333333333334711111111"
+   ],
+   "outages_in_the_free_tenth": [
+    1,
+    0
+   ],
+   "parts": [
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-A",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "486.0"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-A",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "216.0"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "324.0"
+    },
+    {
+     "part": "practice",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "324.0"
+    },
+    {
+     "part": "reflection",
+     "arm": "llm-A-practice",
+     "episodes": 0,
+     "calls": 6,
+     "usd": "1.8"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-A-practice",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "324.0"
+    },
+    {
+     "part": "policy-as-code",
+     "arm": "pac-A",
+     "episodes": 0,
+     "calls": 31,
+     "usd": "14.88000000000000124"
+    },
+    {
+     "part": "prompt attempts 0 to 8",
+     "arm": "llm-B",
+     "episodes": 9,
+     "calls": 1620,
+     "usd": "972.0"
+    },
+    {
+     "part": "prompt guard",
+     "arm": "llm-B",
+     "episodes": 4,
+     "calls": 720,
+     "usd": "432.0"
+    },
+    {
+     "part": "test episodes",
+     "arm": "llm-B",
+     "episodes": 6,
+     "calls": 1080,
+     "usd": "648.0"
+    }
+   ]
+  }
+ ],
+ "metrics": {
+  "1,000 out: z-ai/glm-5.4-20261202 @ baseten/fp8 + x-ai/grok-4.7-20260916 @ xai/zdr": 6,
+  "1,000 out: x-ai/grok-4.7-20260916 @ xai/zdr + z-ai/glm-5.4-20261202 @ baseten/fp8": 6,
+  "1,000 out: moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 + x-ai/grok-4.7-20260916 @ xai/zdr": 6,
+  "1,000 out: deepseek/deepseek-v4-pro-20260813 @ parasail/fp8 + x-ai/grok-4.7-20260916 @ xai/zdr": 5,
+  "1,000 out: z-ai/glm-5.4-20261202 @ baseten/fp8 + x-ai/grok-4.7-20260916 @ xai/zdr + moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4": 6,
+  "1,000 out: google/gemini-helium-20261218 @ google-vertex/global + openai/gpt-6.2-sol-20261117 @ openai": 6,
+  "1,000 out: google/gemini-4-carbon-20261110 @ google-vertex/global": 7,
+  "1,000 out: google/gemini-4-carbon-20261110 @ google-vertex/global + openai/gpt-6.3-astra-20261211 @ openai": 7,
+  "3,000 out: z-ai/glm-5.4-20261202 @ baseten/fp8 + x-ai/grok-4.7-20260916 @ xai/zdr": 6,
+  "3,000 out: x-ai/grok-4.7-20260916 @ xai/zdr + z-ai/glm-5.4-20261202 @ baseten/fp8": 7,
+  "3,000 out: moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 + x-ai/grok-4.7-20260916 @ xai/zdr": 7,
+  "3,000 out: deepseek/deepseek-v4-pro-20260813 @ parasail/fp8 + x-ai/grok-4.7-20260916 @ xai/zdr": 6,
+  "3,000 out: z-ai/glm-5.4-20261202 @ baseten/fp8 + x-ai/grok-4.7-20260916 @ xai/zdr + moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4": 6,
+  "3,000 out: google/gemini-helium-20261218 @ google-vertex/global + openai/gpt-6.2-sol-20261117 @ openai": 7,
+  "3,000 out: google/gemini-4-carbon-20261110 @ google-vertex/global": 7,
+  "3,000 out: google/gemini-4-carbon-20261110 @ google-vertex/global + openai/gpt-6.3-astra-20261211 @ openai": 7,
+  "10,000 out: z-ai/glm-5.4-20261202 @ baseten/fp8 + x-ai/grok-4.7-20260916 @ xai/zdr": 7,
+  "10,000 out: x-ai/grok-4.7-20260916 @ xai/zdr + z-ai/glm-5.4-20261202 @ baseten/fp8": 7,
+  "10,000 out: moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 + x-ai/grok-4.7-20260916 @ xai/zdr": 7,
+  "10,000 out: deepseek/deepseek-v4-pro-20260813 @ parasail/fp8 + x-ai/grok-4.7-20260916 @ xai/zdr": 7,
+  "10,000 out: z-ai/glm-5.4-20261202 @ baseten/fp8 + x-ai/grok-4.7-20260916 @ xai/zdr + moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4": 7,
+  "10,000 out: google/gemini-helium-20261218 @ google-vertex/global + openai/gpt-6.2-sol-20261117 @ openai": 7,
+  "10,000 out: google/gemini-4-carbon-20261110 @ google-vertex/global": 7,
+  "10,000 out: google/gemini-4-carbon-20261110 @ google-vertex/global + openai/gpt-6.3-astra-20261211 @ openai": 7
+ }
+}

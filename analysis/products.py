@@ -37,7 +37,8 @@ KINDS = ("exact", "restricted", "age-blind", "base-stock", "age-aware")  # 4.5's
 BOTH = "age-aware and base-stock"  # the two order-up-to kinds together
 SCORES = {"lost_sale_penalty 0.5": {"pi_L": 0.5}, "terminal_value 0.5": {"v_T": 0.5}}  # S12: P44's range end and P46's lower end
 TEST, DEV = "test pairs", "development worlds"
-NS_H, RAW = A.How("NS_h", scale="NS_h"), A.How("raw", scale="raw", beside=True)
+NS_H, RAW = A.How("NS_h", scale="NS_h"), A.How("raw", scale="raw")
+ORDER = "21345"  # 7.5's table: H2, H1, H3, H4 and H5 (D-0437)
 
 # The protocol's own sentences, 5.4, 5.6, 7.5 and 8.4. A test holds each against the text's file.
 SAYS = {
@@ -71,7 +72,7 @@ SAYS = {
     "S14 shorter": "Shorter lives bring more products into the class on which pto missed its standard: {n_J} of the {N} product-and-world combinations at the "
                    "outermost level by their true life, against {n} without shift. For them pto's curve may lie too low, which leans towards the trained policy."}
 
-# prof-stats' words where the text has none (events 3453, 3534 and 3644, the last as D-0379 has them now).
+# prof-stats' words where the text has none (events 3453, 3534, 3644 and 4047, the third as D-0379 has them now).
 RULED = {
     "opening": "Split by where the items' price elasticity comes from, this result holds for ",
     "data": "items whose price elasticity counts as calibrated",
@@ -92,7 +93,7 @@ RULED = {
                    "solved {problems_solved} of {problems} problems ({cases_solved} of {cases} cases, each problem run with three seeds). On these, setting prices gave "
                    "{mean} of the gap between the naive rule and the optimum on average ({lowest} to {highest} by problem), and {planner_mean} by our planner's own plans.",
     "unsolved": "The unsolved cases have shelf lives of {lives} days, and nothing is known about them from this.",
-    "played": "On the solved ones the planner played {kinds}; the share says nothing about the other kinds of plan, about products that do not spoil or about "
+    "played": "On the solved ones our planner played {kinds}; the share says nothing about the other kinds of plan, about products that do not spoil or about "
               "longer lead times.",
     "S13 held back": "Class H* cannot learn the gain of setting each SKU at its best static grid price, by construction (4.10). How large that gain is on these test "
                      "pairs is not public, because it rests on {items} with a drawn price elasticity; so we cannot say here how it compares with C2.1's difference.",
@@ -109,49 +110,100 @@ MINE = {
     "last": "A result holds for a group if both of the group's 95% intervals, one on each scale, lie on the same side of zero (secondary, unadjusted). Where they do not, "
             "{small}",
     "held back": "held back: the group has fewer than ten items, or the figure of such a group would follow from it; the figures are in blobs/closed.json",
+    "one store": "held back: a figure on the pairs of one store alone is in it or would follow from it; the figures are in blobs/closed.json",
+    "class": "held back under this name: these are the SKU-pairs that were planned as {kind}, whose share stands in the table by kind of plan",
     "digits": "rounded as the paper prints it; the full figures are in blobs/closed.json",
+    "errors": "with the episodes that an arm lost to its own errors at its lowest result, the interval is given in words alone",
+    "six": "the interval is given in words alone, because on six pairs its ends are two pairs' own values",
+    "mean": "the mean of the pairs' own shares is given in words alone, because a value on the pairs of one store could follow from it and the share",
     "list": "The list by pair is held back, because {why}", "follows": "the one of a group with fewer than ten items would follow from it",
-    "sentence": "This sentence is held back, because a group behind it has fewer than ten items. It is in blobs/closed.json.",
+    "not given": "What is not given here is held back, because a group behind it has fewer than ten items. The full sentence is in blobs/closed.json.",
+    "missing": "The sentence that belongs here ({sentence}) is missing, because no pair was left in {comparison}.",
+    "arms": "Each arm's NS on the items of each elasticity source under the two regimes is not public, so we make no claim about pricing from how far an arm's NS falls.",
+    "S14": "Without these products, C2.2's 95% interval {where}.",
+    "S14 own errors": "With the {episodes} that {arm} lost to its own errors scored at its lowest result, that interval {where}.",
     "waits": "waits until every arm that somebody tunes is frozen (10.1); the count is in blobs/closed.json",
     "levels": "only the numbers without shift and at the outermost level are open; the others are in blobs/closed.json",
     "no run": "no official run of campaign {campaign}",
     "not closed": "block {block} is not closed, so no profit of it was read (10.3)",
     "at a level": "the pairs left out are those of this curve against the heuristic, in the table pairs_left_out",
-    "no gap here": "D over these items is 0 or less",
+    "no gap here": "D over these items is 0 or less", "recorded gap": "D as recorded is 0 or less", "re-scored gap": "D as re-scored is 0 or less",
+    "kind": "a plan of its report is none of the planner's kinds of plan (4.5)",
     "no bound": "not reported: hindsight is not a bound for a score that it did not optimise (7.5)",
     "by item": "on at least one item, held against that item's own bound in hindsight's report, ",
     "this part": "S10 to S14, 5.6's figures and both of 5.4's lists",
     "own gap": "each over its own gap, so the three do not add up to the store's",
     "reader": "A reader cannot recompute this gain from the public files (D-0307)."}
-HELD = MINE["sentence"]
+IN_ITS_PLACE = {"x": "not given here", "interval": "not given here", "items": "some", "gap": "a part", "loss": "a part", "three": "a part"}  # a field that is held back
+IN_A_SENTENCE = {"above zero": "lies above zero", "below zero": "lies below zero", "zero lies inside": "holds zero"}  # where() there
 
 
 # ------------------------------------------------------------------------------------------- what may be public
-# Hari's answers to Q-040 and Q-042 (event 3506; the questions are 3458 as 3503 completes it, and Q-040), with event 3501's rules:
+# Hari's answers to Q-040 and Q-042 (event 3506; the questions are 3458 as 3503 completes it, and Q-040), with event 3501's rules, D-0419 and D-0437:
 #   - over the whole store, by pair too: open, but for S13, which needs ten items with a drawn elasticity;
-#   - a group of ten items or more: open by shown(); S11, S13 and S10's ten values by training seed by all_or_none();
+#   - a group of ten items or more: open by shown(); S11, S13, S10's ten values by training seed and each arm's NS under S8's regimes by all_or_none();
 #   - fewer than ten, let out by Q-042: S10's split of the main comparisons and of the curves against the heuristic, with each source's share of the gap (A);
 #     the shares by kind of plan, s_loss and s_3 (B); S14's figure without its class (C). Not in the copy for a first closing note, whose difference from the
-#     other copy belongs to the episodes between the two notes (event 3514);
-#   - everything else of such a group, one arm's score on a source, values by pair of a source and which items a figure rests on: in the closed file alone.
-# What is held back leaves its counts in the open file: the pairs left out and those with a small gap (D-0372, D-0380), and on how many training seeds a
-# difference has the sign of its mean (D-0379).
+#     other copy belongs to the episodes between the two notes (event 3514), and not where a figure on the pairs of one store is among them or would follow:
+#     openness() for the groups of a list, Page.beside() for the rows of S10. In words alone: a second estimate with an arm's own errors, an interval on six
+#     pairs, and the mean of the pairs' own shares beside a share;
+#   - everything else of such a group, one arm's score on a source, values by pair, world or store of a source, how many plans have no markdown and which items a
+#     figure rests on: in the closed file alone.
+# What is held back leaves its counts in the open file: its items, its pairs where one store is the reason, the pairs left out and those with a small gap
+# (D-0372, D-0380), and on how many training seeds a difference has the sign of its mean (D-0379).
 TEN = 10
-OPEN, LET_OUT, CLOSED, UNSEEN = "open", "let out by Q-042", "held back", "no row in the open file"
+STATES = OPEN, LET_OUT, ALONE, CLOSED, UNSEEN = "open", "let out by Q-042", "held back for its pairs", "held back", "no row in the open file"
 WHO = ("on", "analysis", "score", "regime", "comparison", "curve", "level", "figure", "kind", "part", "group", "arm", "pair", "null_value")  # what names a row
 FIGURE = f"{describe.NUMBER}(?: (?:to|of) {describe.NUMBER})?"  # one that is printed: a number, an interval or "n of m"
-MONEY = {"mean_J": 1, "mean_J_95": 1, "sum_of_D": 1}  # digits after the point
+DIGITS = {"mean_J": 1, "mean_J_95": 1, "sum_of_D": 1, "share_of_gap": 3, "lowest_NS": 3}  # after the point, whatever the row's other figures have
+IN_WORDS = "estimate_own_errors", "interval_95_own_errors"  # of a small group (D-0419 (1))
 
 
-def shown(groups):
+def worst(*may):
+    return max(may, key=STATES.index)
+
+
+def shown(groups, stores=None):
     """Which of these groups of items, {name: set}, may have an open figure in one table: an empty one, and one of ten items or more. Those that stay
-    closed have to have ten different items between them, else the smallest open one is closed too: their sum follows from the others and the total."""
-    may = {g: not items or len(items) >= TEN for g, items in groups.items()}
+    closed have to have ten different items between them, else the smallest open one is closed too: their sum follows from the others and the total.
+    stores: {name: the stores that its pairs are from}, for what Q-042 lets out. There two stores do in the place of ten items (D-0419 (2))."""
+    def enough(names):
+        items = set().union(*(groups[g] for g in names))
+        return not items or len(items) >= TEN or bool(stores) and len(set().union(*(stores[g] for g in names))) > 1
+    may = {g: enough([g]) for g in groups}
     while True:
-        closed, left = set().union(*(groups[g] for g in groups if not may[g])), [g for g in groups if may[g] and groups[g]]
-        if not closed or len(closed) >= TEN or not left:
+        closed, left = [g for g in groups if not may[g]], [g for g in groups if may[g] and groups[g]]
+        if enough(closed) or not left:
             return may
         may[min(left, key=lambda g: len(groups[g]))] = False
+
+
+def openness(at, pairs):
+    """How open each group's row is in a list that Q-042 lets out. at: {group: which SKU-pairs are its own, pairs by items}; together they are all of them."""
+    items = {g: items_of(mask) for g, mask in at.items()}
+    ten, two = shown(items), shown(items, {g: stores_of(pairs, mask.any(1)) for g, mask in at.items()})
+    return {g: OPEN if ten[g] else LET_OUT if two[g] else ALONE for g in at}
+
+
+def items_of(mask):
+    return set(np.flatnonzero(mask.any(0)).tolist())
+
+
+def stores_of(pairs, there):
+    return {describe.store(world) for (world, _), yes in zip(pairs, there, strict=True) if yes}
+
+
+def one_store_alone(rows):
+    """D-0419 (2), D-0437: whether some combination of these rows is a figure on the pairs of one store alone. rows: [{(what, (world ID, evaluation seed)): its
+    weight in the row}]. It is so if and only if the rows lose rank without that store's columns."""
+    at = {cell: i for i, cell in enumerate(dict.fromkeys(cell for row in rows for cell in row))}
+    weight, stores = np.zeros((len(rows), len(at))), np.array([describe.store(world) for _, (world, _) in at])
+    for own, row in zip(weight, rows, strict=True):
+        own[[at[cell] for cell in row]] = [*row.values()]
+
+    def rank(of):
+        return np.linalg.matrix_rank(of) if of.size else 0
+    return any(rank(weight[:, stores != store]) < rank(weight) for store in {*stores.tolist()})
 
 
 def all_or_none(sources):
@@ -177,53 +229,75 @@ class Page:
     """The open and the closed files of one result. Every row goes in full into the closed one."""
 
     def __init__(self, res):
-        self.res, self.mine, self.said, self.intervals = res, set(), [], Counter()
+        self.res, self.mine, self.said, self.intervals, self.weights = res, set(), [], Counter(), {}
 
-    def put(self, name, row, may, *, null="none", counted=True, digits=3, hide=(), note=""):
-        """may: OPEN, LET_OUT, CLOSED (the row's name and its number of items stay) or UNSEEN; it has no default, so that no row is open by oversight. null: the
-        value that the row's intervals are held against, for 7.5's count. hide: columns for the closed file alone. note: what the open row says beside its figures."""
+    def now(self, may):
+        """In the copy for a first closing note nothing of a small group is open (event 3514)."""
+        return CLOSED if self.res.first and may in (LET_OUT, ALONE) else may
+
+    def stands(self, may):
+        return self.now(may) in (OPEN, LET_OUT)
+
+    def beside(self, group, rows):
+        """How open a row of a small source is beside those of that source that were opened before it, with rows as one_store_alone() has them. The order in which
+        the rows come is the page's, and no figure decides it (D-0437)."""
+        there = self.weights.setdefault(group, [])
+        if one_store_alone([*there, *rows]):
+            return ALONE
+        there += rows
+        return LET_OUT
+
+    def put(self, name, row, may, *, null="none", elsewhere=(), digits=3, hide=(), note="", held=""):
+        """may: OPEN, LET_OUT, ALONE (the row's name and its numbers of items and pairs stay), CLOSED (the same without the pairs) or UNSEEN; it has no default, so
+        that no row is open by oversight. null: the value that the row's intervals are held against, for 7.5's count. elsewhere: those that another table's count
+        has (E52). hide: columns for the closed file alone. note: what the open row says beside its figures. held: what a closed one says, if not the usual."""
         tables, closed = self.res.tables, self.res.closed
         if name not in self.mine and name in {*tables, *closed}:
             raise R.Refused(f"two modules of analysis/ write a table {name}")
         self.mine.add(name)
         closed.setdefault(name, []).append(row)
-        may = CLOSED if may == LET_OUT and self.res.first else may
-        self.intervals[null, may in (OPEN, LET_OUT)] += counted * sum(  # describe.py's own rows have an interval as text
-            isinstance(v, tuple) or bool(v) and isinstance(v, str) and k.endswith("_95")
-            for k, x in row.items() if k not in WHO for v in (x.values() if isinstance(x, dict) else [x]))
+        may = self.now(may)
+        for k, x in row.items():
+            if k not in (*WHO, *elsewhere):  # without bounds it is no interval, and describe.py's own rows have one as text
+                self.intervals[null, self.stands(may) and k not in hide] += sum(
+                    isinstance(v, tuple) and v != (None, None) or bool(v) and isinstance(v, str) and k.endswith("_95") for v in (x.values() if isinstance(x, dict) else [x]))
         if may == UNSEEN:
             return
-        if may == CLOSED:
-            tables.setdefault(name, []).append({k: v for k, v in row.items() if k in WHO or k == "items"} | {"note": MINE["held back"]})
+        if not self.stands(may):
+            keep = (*WHO, "items", *(["pairs"] if may == ALONE else []))
+            tables.setdefault(name, []).append({k: v for k, v in row.items() if k in keep} | {"note": held or MINE["one store" if may == ALONE else "held back"]})
             return
 
         def show(column, x):
-            return printed(x, MONEY.get(column, 3 if column == "share_of_gap" else digits), rounded if may == LET_OUT else A.num)
+            return printed(x, DIGITS.get(column, digits), rounded if may == LET_OUT else A.num)
         out = {k: show(k, v) for k, v in row.items() if k not in hide}
         tables.setdefault(name, []).append(out | {"note": note})
         who = [str(row[k]) for k in WHO if k in row]
         for k, v in row.items() if not row.get("not_yet") else ():  # T3.7d's D43
             for arm, x in () if k in (*WHO, *hide) else v.items() if isinstance(v, dict) else [("", v)]:
-                if re.fullmatch(FIGURE, text := str(show(k, x))):
+                text = str(show(k, x))
+                if text and "_lies" in k or re.fullmatch(FIGURE, text):
                     key = re.sub(r"[ ,().]+", ".", ".".join(filter(None, (name, *who, k, arm))))
                     assert key not in self.res.claims, f"two figures give the claim {key}"
                     self.res.claims[key] = text
 
-    def say(self, place, text, may, instead=HELD, not_yet="", **fields):
-        """text: a sentence, or a template with these fields. instead: what stands in its place in the copy for a first closing note, where a small group's
-        figures are closed. not_yet: confirm.not_yet's words, beside a sentence on a model's result (E41)."""
-        text, beside = text.format(**fields), {"not_yet": not_yet} if not_yet else {}
-        if may == LET_OUT and self.res.first:
-            self.close(place, text, **beside)
-            text = instead
-        self.said.append({"place": place, "where": "results", "text": text} | beside)
+    def say(self, place, text, may, instead="", not_yet="", **fields):
+        """text: a sentence, or a template with these fields. may: how open it is, and where it is not, `instead` stands in its place; or for a template {field: how
+        open the row is that has it}, and what is held back leaves its words there (E57). The full sentence is then in the closed file. not_yet: confirm.not_yet's
+        words, beside a sentence on a model's result (E41)."""
+        full, beside, of = text.format(**fields), {"not_yet": not_yet} if not_yet else {}, may if isinstance(may, dict) else {}
+        held = {k: IN_ITS_PLACE[k] for k, how in of.items() if not self.stands(how)}
+        open_ = f"{text.format(**fields | held)} {MINE['not given']}" if held else full if of or self.stands(may) else instead
+        if open_ != full:
+            self.close(place, full, **beside)
+        self.said.append({"place": place, "where": "results", "text": open_} | beside)
 
     def close(self, place, text, **beside):
         self.put("sentences", {"place": place, "text": text} | beside, UNSEEN)
 
     def groups(self, name, items, may):
         """For groups.json (D-0307): how many items stand behind a table's groups, and whether their figures are open."""
-        self.res.groups[name] = {g: {"items": len(x), "open": may(g) in (OPEN, LET_OUT) and not (may(g) == LET_OUT and self.res.first)} for g, x in items.items()}
+        self.res.groups[name] = {g: {"items": len(x), "open": self.stands(may(g))} for g, x in items.items()}
 
     def finish(self):
         """The sentences, each a claim as a whole (E48) unless it waits. S12's is none: it has no figure of the run, and Greek letters, which TeX would not print.
@@ -321,8 +395,11 @@ def above_a_bound(c, items):
 
 
 def part(c, items, which):
-    """The checked records for some of the items alone. which: of an episode of by_item(), a mask over its items. No figure on some of the items reads a bound."""
-    return replace(c, records={k: r | fields(items[k], which(items[k])) | {"hindsight_bound": np.nan} for k, r in c.records.items()})
+    """The checked records for some of the items alone. which: of an episode of by_item(), a mask over its items. `hindsight` has these items' own bounds (E58)
+    and no other record has one, so that no figure of a group reads the store's."""
+    def bound(k):
+        return float(items[k]["bound"][which(items[k])].sum()) if k[0] == "hindsight" else np.nan
+    return replace(c, records={k: r | fields(items[k], which(items[k])) | {"hindsight_bound": bound(k)} for k, r in c.records.items()})
 
 
 def same(pairs):
@@ -393,15 +470,23 @@ def over_scored(data, pairs, how=A.MAIN):
     return over(values, A.defined(data, how), pairs)
 
 
-def lies(ends, side):
-    return ends[0] is not None and (ends[0] > 0 if side > 0 else ends[1] < 0)
-
-
-def against_delta(ends):
-    """Where an interval of H4b lies (event 3644). An end within 7.2's 1e-12 of delta is at delta."""
-    if not ends or ends[0] is None:
+def where(ends, value=0):
+    """Where an interval lies against the value tested, in words (events 3644 and 4047). An end within 7.2's 1e-12 of the value is at it, so the value is inside
+    then, as it is in an interval without bounds."""
+    if not ends:
         return ""
-    return f"below {A.DELTA}" if ends[1] < A.DELTA - A.TIE else f"above {A.DELTA}" if ends[0] > A.DELTA + A.TIE else f"{A.DELTA} lies inside"
+    low, high = ends
+    side = "above" if low is not None and low > value + A.TIE else "below" if high is not None and high < value - A.TIE else ""
+    return f"{side} {value or 'zero'}" if side else f"{value or 'zero'} lies inside"
+
+
+def lies(ends, side):
+    return where(ends) == ("above zero" if side > 0 else "below zero")
+
+
+def beside_the_share(mean, share):
+    """On which side of a group's share of the summed gap the mean of the pairs' own shares lies (D-0437)."""
+    return "at the share" if abs(mean - share) <= A.TIE else f"{'above' if mean > share else 'below'} the share"
 
 
 def holds(side, found, favours):
@@ -436,6 +521,7 @@ def split_sentence(sizes, held, slope=False):
 # -------------------------------------------------------------------------------------- S10: comparisons by source
 CURVE = (("slope_own", "slope_own", "0"), ("slope_nominal", "slope_nominal", "0"), ("outermost_own", "outermost_own", "0"),  # a row, its figure, the value tested
          ("H4b outermost_own", "outermost_own", "0.05"), ("H4b outermost_nominal", "outermost_nominal", "0.05"))
+COUNTED = {"difference": ("interval_95", "interval_95_own_errors"), "outermost_own": ("interval_95",)}  # of the whole store's rows, by confirm.py or describe.py (E52)
 
 
 def results_of(x):
@@ -477,14 +563,29 @@ def small_gaps(page, c, name, data, gap, may):
     return count
 
 
+def weights(data, worlds, of, ok, levels, whole):
+    """What the figure `of` of one source's row, and its share of the gap, are sums of, for one_store_alone(). ok: the figure's pairs. levels, whole: the levels and
+    the pairs that the share is taken over. An arm's score is one cell at each level on its own scale, and another on the nominal one."""
+    (what, _, scale), at = of.partition("_"), [*worlds.values()]
+    by_level = A.slopes(np.eye(len(at)), data.x) if what == "slope" else np.eye(len(at))[-1]
+    return [{((arm, scale if j else "", at[j][w]), (w, s)): sign * by_level[j] for arm, sign in ((data.a, 1), (data.b, -1)) for j in np.flatnonzero(by_level)
+             for (w, s), yes in zip(data.pairs, ok, strict=True) if yes},
+            {(("gap", at[j][w]), (w, s)): 1 for j in levels for (w, s), yes in zip(data.pairs, whole, strict=True) if yes}]
+
+
 def split(page, c, name, x, worlds, parts, sources, judged, may):
     """S10 for one comparison: every figure worked out again on each source's items, on the pairs of the main comparison less those without a gap on the
-    source (E4). judged: whether its results are confirmatory. may: {source: how open its figures are}. The lists by pair are open by the rule on subtraction
-    (E36), the ten seed values for every source or for none (E42)."""
-    main, rows, let_out = x.data, CURVE if isinstance(x, A.Curve) else (("difference", "difference", "0"),), LET_OUT if LET_OUT in may.values() else OPEN
+    source (E4). judged: whether its results are confirmatory. may: {source: how open its figures are}; a row that Q-042 lets out is asked for by itself. The
+    lists by pair are open by the rule on subtraction (E36), the ten seed values for every source or for none (E42)."""
+    main, rows = x.data, CURVE if isinstance(x, A.Curve) else (("difference", "difference", "0"),)
     data, gap = gathered(c, parts, main.a, main.b, main.pairs, worlds, page.res.used, main.names)
     found, scored = {g: figures(d) for g, d in data.items()}, {g: A.scored(d) for g, d in data.items()}
     says, by_seed, seeds_open, not_yet = {}, {}, all_or_none(sources)[0], A.not_yet(c, main.a, main.b)
+    share, how = {}, {}
+    for of in dict.fromkeys(of for _, of, _ in rows):
+        level = [0] if of in ("difference", "slope_nominal", "outermost_nominal") else [len(main.x) - 1] if of == "outermost_own" else [*range(len(main.x))]
+        share[of] = level, ((gap[WHOLE][:, :1] if level == [0] else gap[WHOLE]) > 0).all(1)  # E38: level 0's shares need level 0 alone
+        how |= {(of, WHOLE): OPEN} | {(of, g): page.beside(g, weights(data[g], worlds, of, scored[g].ok, *share[of])) if may[g] == LET_OUT else may[g] for g in parts}
     for place, of, side, favours, nothing in results_of(x) if judged and x.main.n else ():
         if side:
             held = {g: holds(side, [found[g][f] for f in of], {arm: A.trained(arm, x.name) for arm in favours}) for g in parts}
@@ -492,7 +593,7 @@ def split(page, c, name, x, worlds, parts, sources, judged, may):
             text = split_sentence({g: len(i) for g, i in sources.items()}, held, len(of) > 1)
         else:
             text = nothing.format(nothing=RULED["nothing"])
-        page.say(f"S10 {name}{place}", text, let_out, instead=RULED["not public"], not_yet=not_yet)
+        page.say(f"S10 {name}{place}", text, worst(*(how[f, g] for f in of for g in parts)), instead=RULED["not public"], not_yet=not_yet)
     by_pair = {g: OPEN if yes else UNSEEN for g, yes in shown(sources).items() if g in parts}
     out, low = left_out(page, name, data, by_pair), small_gaps(page, c, name, data, gap, by_pair)
     out[WHOLE], low[WHOLE] = len({r["pair"] for r in A.left_out(main)}), int((describe.small(gap[WHOLE], main.pairs).any(1) & scored[WHOLE].ok).sum())
@@ -506,27 +607,32 @@ def split(page, c, name, x, worlds, parts, sources, judged, may):
             by_seed[g] = seeds(x, d)
             seed_rows(page, {"analysis": "S10", "comparison": name, "not_yet": not_yet}, g, by_seed[g], OPEN if seeds_open else UNSEEN)
     for figure, of, value in rows:
-        level = [0] if of in ("difference", "slope_nominal", "outermost_nominal") else [-1] if of == "outermost_own" else [*range(len(main.x))]
-        own = ((gap[WHOLE][:, :1] if level == [0] else gap[WHOLE]) > 0).all(1)  # E38: level 0's shares need level 0 alone
+        level, own = share[of]
         for g in (WHOLE, *GROUPS):
-            n = len(sources[g]) if g != WHOLE else sum(map(len, sources.values()))
-            how = OPEN if g == WHOLE or not n else may[g]
-            row = {"comparison": name, "figure": figure, "group": g, "items": n, "pairs": 0, "pairs_left_out": 0, "small_gaps": 0, "value_tested": float(value) if value != "0" else 0,
-                   "share_of_gap": 0.0, "estimate": None, "interval_95": None, "estimate_own_errors": {}, "interval_95_own_errors": {}, "result": says.get((figure, g), ""),
+            n, may_be = len(sources[g]) if g != WHOLE else sum(map(len, sources.values())), how.get((of, g), OPEN)
+            row = {"comparison": name, "figure": figure, "group": g, "items": n, "pairs": 0, "pairs_left_out": 0, "small_gaps": 0,
+                   "value_tested": float(value) if value != "0" else 0, "share_of_gap": 0.0, "estimate": None, "interval_95": None, "interval_lies": "",
+                   "estimate_own_errors": {}, "interval_95_own_errors": {}, "interval_lies_own_errors": {}, "result": says.get((figure, g), ""),
                    "seeds_with_its_sign": "", "not_yet": not_yet}
-            note = [] if how == OPEN else [f"{MINE['digits']}. {MINE['list'].format(why=RULED['few'] if n < TEN else MINE['follows'])}"]
+            note, hide = [], ()
             if n:
                 f = found[g][of]
                 row |= {"pairs": int(scored[g].ok.sum()), "small_gaps": low[g], "pairs_left_out": out[g],
                         "share_of_gap": float(gap[g][own][:, level].sum() / gap[WHOLE][own][:, level].sum()) if own.any() else None, "estimate": f.estimate,
-                        "interval_95": f.ends, "estimate_own_errors": {arm: v[0] for arm, v in f.own.items()}, "interval_95_own_errors": {arm: v[1] for arm, v in f.own.items()}}
-                if value != "0":
-                    row["result"] = against_delta(f.ends)
+                        "interval_95": f.ends, "interval_lies": where(f.ends, float(value)), "estimate_own_errors": {arm: v[0] for arm, v in f.own.items()},
+                        "interval_95_own_errors": {arm: v[1] for arm, v in f.own.items()},
+                        "interval_lies_own_errors": {arm: where(v[1], float(value)) for arm, v in f.own.items()}}
+                if may_be == LET_OUT:
+                    note, hide = [f"{MINE['digits']}. {MINE['list'].format(why=RULED['few'] if n < TEN else MINE['follows'])}"], IN_WORDS
+                    note += [MINE["errors"]] if f.own else []
+                    if row["pairs"] == 6:  # 7.2's 95% interval ends there at the smallest and at the largest pair's own value (D-0437)
+                        note, hide = [*note, MINE["six"]], (*hide, "interval_95")
                 if g in by_seed and not seeds_open:
                     row["seeds_with_its_sign"] = same_sign(by_seed[g][of], f.estimate)
                     note.append(RULED["seeds"].format(why=RULED["few" if n < TEN else "theirs"]))
-            fourth = figure.startswith("slope") and (how == OPEN or x.family == "d_L")  # E44
-            page.put("by_source", row, how, null=value, counted=g != WHOLE, digits=4 if fourth else 3, note="; ".join(note))
+            fourth = figure.startswith("slope") and (may_be == OPEN or x.family == "d_L")  # E44
+            page.put("by_source", row, may_be, null=value, elsewhere=COUNTED.get(figure, ()) if g == WHOLE else (), digits=4 if fourth else 3, hide=hide,
+                     note="; ".join(note))
 
 
 def seed_rows(page, who, group, values, may, digits=3):
@@ -534,13 +640,12 @@ def seed_rows(page, who, group, values, may, digits=3):
     for figure, v in values.items():
         page.put("seed_values", {**who, "figure": figure, "group": group, **{str(k): None if np.isnan(x) else float(x) for k, x in zip(R.PPO_SEEDS, v, strict=True)},
                                  "above_zero": int((v > 0).sum()) if "comparison" in who and "IQM" not in figure else None},
-                 may, digits=4 if figure.startswith("slope") else MONEY.get(figure, digits))
+                 may, digits=4 if figure.startswith("slope") else DIGITS.get(figure, digits))
 
 
 def beside_pricing_claims(page, c, parts, sources, may):
     """The two other things that 7.5 counts as claims about pricing, worked out again on each source's items (E10): S8's comparisons, those that stand in
-    describe.py's second list, and 5.5's price label. may: the rule for ten items, since Q-042 names neither (E34). An arm's NS under the two regimes is one
-    arm's score on a source, so it has no split (E46)."""
+    describe.py's second list, and 5.5's price label. may: the rule for ten items, since Q-042 names neither (E34)."""
     tables, used, pairs = page.res.tables, page.res.used, [*describe.twins(c)]
     there = [(r["first"], r["second"]) for r in tables.get("second_list", []) if r["list"] == "S8"]
     if pairs and not there and not any(r["what"] == "S8" for r in tables.get("waits", [])):
@@ -555,6 +660,31 @@ def beside_pricing_claims(page, c, parts, sources, may):
             page.groups(table, sources, may.get)
             if CLOSED in may.values():
                 page.say(place, RULED["not public"], OPEN)
+
+
+def regimes_by_source(page, c, parts, sources):
+    """What S8 reports first, each arm's NS under the constrained regime and on the same pairs in the free one, on each source's items (D-0419 (5), E46, E58): the
+    arms of describe.py's table, and open for every source or for none, as S11 and S13."""
+    twins, used, may = describe.twins(c), page.res.used, OPEN if all_or_none(sources)[0] else CLOSED
+    arms = [(r["arm"], r.get("mark")) for r in page.res.tables.get("regimes", [])]
+    for (arm, gone), g in ((of, g) for of in arms for g in parts):
+        row = {"arm": arm, "group": g, "items": len(sources[g])}
+        if gone:
+            page.put("regimes_by_source", row | {"mark": gone}, OPEN)
+            continue
+        for regime, pairs in ("constrained", [*twins]), ("free", [*twins.values()]):
+            there = (describe.gaps(c, pairs, used) > 0) & (describe.gaps(parts[g], pairs, used) > 0)
+            ns = describe.ns(parts[g], arm, pairs, used)
+            row |= {f"{regime}_{k}": v for k, v in over(ns, there, pairs).items()}
+            scores = ns[there & ~np.isnan(ns).all(1)]
+            if arm == "ppo" and len(scores):
+                seed_rows(page, {"analysis": "S8", "regime": regime, "arm": arm}, g, {"mean_NS": A.over_pairs(scores), "iqm_NS": A.seeds_iqm(scores)},
+                          OPEN if may == OPEN else UNSEEN)
+        page.put("regimes_by_source", row | {"warning": describe.warning([*twins]), "not_yet": A.not_yet(c, arm)}, may)
+    if arms:
+        page.groups("regimes_by_source", sources, lambda g: may)
+        if may == CLOSED:
+            page.say("S10 S8 arms", MINE["arms"], OPEN)
 
 
 # ------------------------------------------------------------------------------ S11 and S13: the pricing share, the static gain
@@ -622,6 +752,7 @@ def static_gain(page, c, items, parts, sources, x):
         found[g] = row
     page.groups("static_gain", {WHOLE: everything, **sources}, lambda g: OPEN if (store_open if g == WHOLE else rows_open) else CLOSED)
     if not (found[WHOLE]["pairs"] and x.main.n):
+        page.say("S13", MINE["missing"], OPEN, sentence="S13", comparison="C2.1")
         return
     fields = {"gain": A.num(found[WHOLE]["mean"]), "range": A.span((found[WHOLE]["lowest"], found[WHOLE]["highest"])), "difference": A.num(x.main.estimate)}
     if store_open:
@@ -635,21 +766,28 @@ def static_gain(page, c, items, parts, sources, x):
 # ------------------------------------------------------------------------------------------- S12: at other prices
 def rescoring(page, c, items, studies):
     """S12 (E14 to E16, E43): H2's comparisons, and each arm of tier1-v1, with a lost sale or the end stock at another price. The anchors are re-scored too, and
-    nothing here reads the hindsight bound. Under 5.4's fallback no gap is left to divide by, so everything is in currency (E31)."""
+    nothing here reads the hindsight bound. A pair without a D above 0 as recorded is out of every NS' too (E49). Under 5.4's fallback no re-scored gap is left to
+    divide by, so everything is in currency (E31)."""
     used, gone = page.res.used, A.not_available(c, "oracle")
     how, unit, digits = (RAW, "currency", 1) if gone else (A.MAIN, "NS", 3)
     first = {k: r for k, r in c.records.items() if r["campaign"] == "tier1-v1"}
 
-    def list_left_out(who, read):
-        """5.4: the pairs that figures leave out, each reason once: without a re-scored gap or, in currency, without an episode of an arm."""
-        found = dict.fromkeys((r["pair"], r["reason"]) for data in read for r in A.left_out(data)) if not gone else dict.fromkeys(
-            (p, f"no episode of {arm}") for data in read for arm, v in data.profit.items() for p, own in zip(data.pairs, v, strict=True) if np.isnan(own).all())
-        for pair, reason in found:
+    def gathered_again(view, a, b, pairs, names):
+        """The two arms with the re-scored anchors, and why A.left_out leaves a pair out. In currency the gap stays the recorded one: by it S15's way puts in an
+        episode that an arm lost to its own errors, `naive`'s J' plus r times D (E50)."""
+        data, gap = A.gather(view, a, b, pairs, same(pairs), used, names), describe.gaps(c, pairs, used)[:, None]
+        data = replace(data, oracle=np.where(gap <= 0, data.naive, data.naive + gap if gone else data.oracle))
+        why = {p: MINE["recorded gap" if d <= 0 else "re-scored gap"] for p, d in zip(pairs, gap[:, 0], strict=True)}
+        return data, [(r["pair"], why[r["pair"]] if r["reason"] == "D is 0 or less" else r["reason"]) for r in A.left_out(data)]
+
+    def list_left_out(who, found):
+        """5.4: the pairs that figures leave out, each reason once."""
+        for pair, reason in dict.fromkeys(found):
             page.put("rescored_pairs_left_out", who | {"pair": "/".join(map(str, pair)), "reason": reason}, OPEN)
     for score, at in SCORES.items():
         view = replace(c, records={k: r | {"profit": float(rescore(items[k], **at).sum()), "hindsight_bound": np.nan} for k, r in c.records.items()})
         for name, x in studies.items():
-            data = A.gather(view, x.data.a, x.data.b, x.data.pairs, same(x.data.pairs), used, x.data.names)
+            data, out = gathered_again(view, x.data.a, x.data.b, x.data.pairs, x.data.names)
             wide, narrow = (figures(data, alpha, how)["difference"] for alpha in (A.POINTS, A.ALPHA["H2"]))
             lost, s = {arm: n for arm, (_, n) in A.again(data, how).items()}, A.scored(data, how)
             page.put("rescored", {
@@ -657,19 +795,19 @@ def rescoring(page, c, items, studies):
                 "estimate_own_errors": {arm: v[0] for arm, v in wide.own.items()}, "interval_95_own_errors": {arm: v[1] for arm, v in wide.own.items()},
                 "interval_97.5_own_errors": {arm: v[1] for arm, v in narrow.own.items()}, "lowest_NS": {arm: float(A.lowest(data)[arm][0]) for arm in lost},
                 "episodes_lost_to_own_errors": lost}, OPEN, null="0", digits=digits)
-            list_left_out({"score": score, "comparison": name}, [data])
+            list_left_out({"score": score, "comparison": name}, out)
             if len(s.own):
                 seed_rows(page, {"analysis": "S12", "score": score, "comparison": name}, WHOLE, seeds(x, data, how), OPEN, digits)
         for regime in dict.fromkeys(r["pricing_regime"] for r in first.values()):
             keys = [k for k, r in first.items() if r["pricing_regime"] == regime]
-            pairs, read = sorted({k[1:3] for k in keys}), []
+            pairs, out = sorted({k[1:3] for k in keys}), []
             for arm in dict.fromkeys(k[0] for k in keys):
                 row = {"score": score, "regime": regime, "arm": arm}
                 if words := MINE["no bound"] if arm == "hindsight" else A.not_available(c, arm):
                     page.put("rescored_arms", row | dict.fromkeys(("mean_J", "mean_NS", "iqm_NS"), words), OPEN)
                     continue
-                data = A.gather(view, arm, "naive", pairs, same(pairs), used, {})
-                read.append(data)
+                data, lacks = gathered_again(view, arm, "naive", pairs, {})
+                out += lacks if not gone else [(p, f"no episode of {name}") for name, v in data.profit.items() for p, own in zip(pairs, v, strict=True) if np.isnan(own).all()]
                 profit, gap = data.profit[arm][:, 0], data.oracle - data.naive
                 with np.errstate(invalid="ignore"):
                     ns = np.where(gap > 0, (profit - data.naive) / np.where(gap > 0, gap, 1), np.nan)
@@ -682,7 +820,7 @@ def rescoring(page, c, items, studies):
                     if len(scores) and not gone:
                         by_seed |= {"mean_NS": A.over_pairs(scores), "iqm_NS": A.seeds_iqm(scores)}
                     seed_rows(page, {"analysis": "S12"} | row, WHOLE, by_seed, OPEN)
-            list_left_out({"score": score, "regime": regime}, read)
+            list_left_out({"score": score, "regime": regime}, out)
     if not gone:
         page.say("S12", SAYS["S12"], OPEN)
 
@@ -699,35 +837,42 @@ def in_class(world, true_life=False):
 
 def without_class(page, c, items, x, twenty):
     """S14's figure: C2.2 on the profit outside the class, over the pair's whole gap, also with the episodes that an arm lost to its own errors at its lowest
-    result there (E18, E39). x: C2.2's Study. twenty: what cases() read. Returns (n, N)."""
+    result there (E18, E39). What the class adds follows from it and C2.2, so it is as open as the class and the rest, and on six pairs it is held back, since
+    its interval would give two pairs' own values (D-0437). x: C2.2's Study. twenty: what cases() read. Returns (n, N)."""
     worlds, main = {k[1]: of["world"] for k, of in items.items()}, x.data
     classes = {w: in_class(worlds[w]) for w, _ in main.pairs}
     n, of_all = int(sum(v.sum() for v in classes.values())), sum(map(len, classes.values()))
     if not x.main.n:
+        page.say("S14 C2.2", MINE["missing"], OPEN, sentence="S14", comparison="C2.2")
         return n, of_all
     outside = part(c, items, lambda of: ~in_class(of["world"]))
     data = A.gather(outside, main.a, main.b, main.pairs, same(main.pairs), page.res.used, main.names)
     data = replace(data, oracle=data.naive + (main.oracle - main.naive))
     f, s, second = figures(data)["difference"], A.scored(data), A.again(data, A.MAIN)
-    both = {"the class": set(np.flatnonzero(np.any([*classes.values()], 0)).tolist()), "the rest": set(np.flatnonzero(~np.all([*classes.values()], 0)).tolist())}
-    ten, by_seed = all(shown(both).values()), seeds(x, data)
+    pairs = [p for p, ok in zip(main.pairs, s.ok, strict=True) if ok]
+    at = np.array([classes[w] for w, _ in pairs])
+    may, by_seed = worst(*openness({"the class": at, "the rest": ~at}, pairs).values()), seeds(x, data)
+    may = ALONE if may == LET_OUT and len(pairs) == 6 else may
+    why = [MINE["digits"], *([MINE["errors"]] if f.own else []), RULED["seeds"].format(why=RULED["few" if len(items_of(~at)) < TEN else "theirs"])]
     page.put("without_class", {
-        "comparison": "C2.2", "combinations": n, "of": of_all, "pairs": len(s.own), "all_products": x.main.estimate, "estimate": f.estimate,
-        "interval_95": f.ends, "estimate_own_errors": {arm: v[0] for arm, v in f.own.items()}, "interval_95_own_errors": {arm: v[1] for arm, v in f.own.items()},
+        "comparison": "C2.2", "combinations": n, "of": of_all, "pairs": len(pairs), "all_products": x.main.estimate, "estimate": f.estimate,
+        "interval_95": f.ends, "interval_lies": where(f.ends), "estimate_own_errors": {arm: v[0] for arm, v in f.own.items()},
+        "interval_95_own_errors": {arm: v[1] for arm, v in f.own.items()}, "interval_lies_own_errors": {arm: where(v[1]) for arm, v in f.own.items()},
         "pairs_own_errors": {arm: len(own.own) for arm, (own, _) in second.items()}, "lowest_NS": {arm: float(A.lowest(data)[arm][0]) for arm in second},
-        "seeds_with_its_sign": "" if ten else same_sign(by_seed["difference"], f.estimate)},
-        OPEN if ten else LET_OUT, null="0", hide=("lowest_NS",),
-        note="" if ten else f"{MINE['digits']}; {RULED['seeds'].format(why=RULED['few' if len(both['the rest']) < TEN else 'theirs'])}")
+        "seeds_with_its_sign": "" if may == OPEN else same_sign(by_seed["difference"], f.estimate)},
+        may, null="0", hide=("lowest_NS", *(IN_WORDS if may == LET_OUT else ())), note="" if may == OPEN else "; ".join(why))
     page.put("without_class_by_pair", {"comparison": "C2.2", "by_pair": s.own[:, 0].tolist()}, UNSEEN)
-    seed_rows(page, {"analysis": "S14", "comparison": "C2.2"}, "without the class", by_seed, OPEN if ten else UNSEEN)
+    seed_rows(page, {"analysis": "S14", "comparison": "C2.2"}, "without the class", by_seed, OPEN if may == OPEN else UNSEEN)
 
     def show(v):
-        return printed(v, 3, A.num if ten else rounded)
-    page.say("S14 C2.2", SAYS["S14"], OPEN if ten else LET_OUT, **{f"case_{k}": printed(twenty[k], 3) for k in (1, 2, 18)}, mean=printed(twenty["mean"], 3), n=n, N=of_all,
+        return printed(v, 3, A.num if may == OPEN else rounded)
+    page.say("S14 C2.2", SAYS["S14"], {"x": may, "interval": may}, **{f"case_{k}": printed(twenty[k], 3) for k in (1, 2, 18)}, mean=printed(twenty["mean"], 3), n=n, N=of_all,
              x=show(f.estimate), interval=show(f.ends), difference=A.num(x.main.estimate))
-    for arm, (estimate, ends) in f.own.items():
-        page.say("S14 C2.2", RULED["S14 own errors"], OPEN if ten else LET_OUT, episodes=A.episodes(second[arm][1]), arm=A.trained(arm, x.name), x=show(estimate),
-                 interval=show(ends))
+    if may == LET_OUT and page.stands(may):  # its interval is cut to three digits, and the second one stands in words alone
+        page.say("S14 C2.2", MINE["S14"], may, where=IN_A_SENTENCE[where(f.ends)])
+    for arm, (estimate, ends) in f.own.items() if page.stands(may) else ():
+        page.say("S14 C2.2", (RULED if may == OPEN else MINE)["S14 own errors"], may, episodes=A.episodes(second[arm][1]), arm=A.trained(arm, x.name), x=show(estimate),
+                 interval=show(ends), where=IN_A_SENTENCE[where(ends)])
     return n, of_all
 
 
@@ -795,7 +940,9 @@ def exact_share(c, used):
 
 
 def percent(x):
-    return f"{rounded(100 * x, 1)}%"
+    """A share in a sentence. One that is not nothing, or not all, never reads as if it were (event 4047)."""
+    text = rounded(100 * x, 1)
+    return "less than 0.1%" if text == "0.0" and abs(x) > A.TIE else "more than 99.9%" if text == "100.0" and x < 1 - A.TIE else f"{text}%"
 
 
 # ------------------------------------------------------------------------------------------- 5.4: what the gap D is made of
@@ -806,10 +953,11 @@ def kind_of(plan):
 
 def plans_of(arm, lines):
     """The planner's own names for its plans at the start of these episodes of one arm, pairs by items. lines: {(world ID, evaluation seed): the episode's
-    line of by_sku.jsonl}. It refuses a name that 4.5 does not have, whose share would else be missing without a word."""
+    line of by_sku.jsonl}. It refuses a name that 4.5 does not have, whose share would else be missing without a word, and does not say the name, which is a part
+    of the planner's solution for one item (event 4054)."""
     plans = [[x["method"] for x in line["reference_report"]["skus"]] for line in lines.values()]
-    if bad := [(p, name) for p, row in zip(lines, plans, strict=True) for name in row if kind_of(name) is None]:
-        raise R.Refused(f"{R.show((arm, *bad[0][0], None))}: {bad[0][1]} is none of the planner's kinds of plan")
+    if bad := [p for p, row in zip(lines, plans, strict=True) if any(kind_of(name) is None for name in row)]:
+        raise R.Refused(f"{R.show((arm, *bad[0], None))}: {MINE['kind']}")
     return np.array(plans)
 
 
@@ -817,7 +965,7 @@ def shares(at, gap, money=None):
     """Of some SKU-pairs, a mask of pairs by items: the items on it, its share of the SKU-pairs and of the summed gap, and the mean over the pairs of the
     pair's own share. money: what is divided by the gap in the place of the gap itself."""
     own = np.where(at, gap if money is None else money, 0).sum(1)
-    return {"items": set(np.flatnonzero(at.any(0)).tolist()), "share_of_items": float(at.mean()), "share_of_gap": float(own.sum() / gap.sum()),
+    return {"at": at, "items": items_of(at), "share_of_items": float(at.mean()), "share_of_gap": float(own.sum() / gap.sum()),
             "mean_of_pairs": float((own / gap.sum(1)).mean())}
 
 
@@ -859,7 +1007,7 @@ def made_of(naive, oracle, worlds):
     if not kept:
         return out
     gap, of = (best - own)[kept], [worlds[w] for w, _ in out["pairs"]]
-    out |= {"parts": second_list(gap, own[kept], np.array([shelf_class(w["skus"]["shelf_life"]) for w in of])), "sum_of_D": float(gap.sum()), "losses": losing(own[kept])}
+    out |= {"parts": second_list(gap, own[kept], np.array([shelf_class(w["skus"]["shelf_life"]) for w in of])), "sum_of_D": float(gap.sum())}
     reports = [oracle[p]["reference_report"] for p in out["pairs"]]
     if all(reports):
         plans = plans_of("oracle", {p: oracle[p] for p in out["pairs"]})
@@ -882,7 +1030,7 @@ def every_arm_is_frozen(log):
 
 def lists(page, c, items, on, pairs, planned, closed=False):
     """5.4's lists on one set of pairs, [(world ID, evaluation seed)], of which `planned` were planned (E19, E23). closed: for the closed file alone, but for the
-    sum of D. Returns what made_of() found, with how open each kind's row is as `may`."""
+    sum of D. Returns what made_of() found, with how open the row of each kind and of each part is as `may`."""
     def lines(arm, plans=False):
         found = {p: items[arm, *p, None] for p in pairs if (arm, *p, None) in items}
         return {p: {"profit_by_sku": of["profit"], "reference_report": of["line"]["reference_report"] if plans else None} for p, of in found.items()}
@@ -896,40 +1044,54 @@ def lists(page, c, items, on, pairs, planned, closed=False):
         page.put("gap_pairs_left_out", {"on": on, "pair": "/".join(map(str, p)), "reason": reason.replace("oracle", "hindsight") if gone else reason}, OPEN)
     if not made["pairs"]:
         return made
+
+    def write(name, column, of, may, figures, held=None):
+        """A row for each group. Where Q-042 lets it out, the mean of the pairs' own shares is in words alone (D-0437). held: {group: what its closed row says}."""
+        means = "mean_of_pairs" in figures
+        for k, v in of.items():
+            row = {"on": on, column: k, "items": len(v["items"]), "pairs": int(v["at"].any(1).sum())} | {f: v[f] for f in figures}
+            row |= {"mean_of_pairs_lies": beside_the_share(v["mean_of_pairs"], v["share_of_gap"])} if means else {}
+            small = may[k] == LET_OUT
+            page.put(name, row, may[k], hide=("mean_of_pairs",) if small else (), note="; ".join([MINE["digits"], *([MINE["mean"]] if means else [])]) if small else "",
+                     held=(held or {}).get(k, ""))
+        page.groups(f"{name}, {on}", {k: v["items"] for k, v in of.items()}, may.get)
+
+    def by_kind(of, there):
+        may = openness({k: of[k]["at"] for k in KINDS}, there)
+        return {k: UNSEEN if closed else worst(may["age-aware"], may["base-stock"]) if k == BOTH else may[k] for k in of}
     if gone:
         page.put("gap_by_kind", {"on": on, "share_of_gap": gone}, OPEN)
     else:
-        listed = plans_of("oracle-list", {p: line for p, line in lines("oracle-list", plans=True).items() if p in made["pairs"]})
-        beside = kinds(np.ones(listed.shape), listed, BOTH in made["kinds"]) if len(listed) else {}
-        few = shown({k: v["items"] for k, v in made["kinds"].items() if k in KINDS})
-        few[BOTH] = few["age-aware"] and few["base-stock"]
-        may = made["may"] = {k: UNSEEN if closed else OPEN if few[k] else LET_OUT for k in made["kinds"]}
-        for k, v in made["kinds"].items():
-            page.put("gap_by_kind", {"on": on, "kind": k} | v | {"items": len(v["items"]), "share_of_items_oracle_list": beside[k]["share_of_items"] if beside else None}, may[k],
-                     note=MINE["digits"] if may[k] == LET_OUT else "")
-        waits = on == DEV and not every_arm_is_frozen(c.log)
-        page.put("markdown_zero", {"on": on, "plans": made["markdown_zero"][0], "of": made["markdown_zero"][1]}, may["age-aware"], hide=("plans",) if waits else (),
-                 note=MINE["waits"] if waits else "")
-        page.groups(f"gap_by_kind, {on}", {k: v["items"] for k, v in made["kinds"].items()}, may.get)
+        may = made["may"] = by_kind(made["kinds"], made["pairs"])
+        write("gap_by_kind", "kind", made["kinds"], may, ("share_of_items", "share_of_gap", "mean_of_pairs"))
+        listed = {p: line for p, line in lines("oracle-list", plans=True).items() if p in made["pairs"]}
+        if on in (TEST, DEV) and listed:  # not beside a curve, whose level 0 has nearly the same pairs (event 3514)
+            plans = plans_of("oracle-list", listed)
+            own = kinds(np.ones(plans.shape), plans, BOTH in made["kinds"])
+            write("plans_of_oracle_list", "kind", own, by_kind(own, [*listed]), ("share_of_items",))  # as open as its own items are (D-0419 (4))
+        waits, aware = on == DEV and not every_arm_is_frozen(c.log), may["age-aware"]
+        page.put("markdown_zero", {"on": on, "items": len(made["kinds"]["age-aware"]["items"]), "plans": made["markdown_zero"][0], "of": made["markdown_zero"][1]},
+                 CLOSED if aware in (LET_OUT, ALONE) else aware, hide=("plans",) if waits else (), note=MINE["waits"] if waits else "")
     parts, few = made["parts"], shown({k: made["parts"][k]["items"] for k in CLASSES})
-    lost = shown(made["losses"])["losses"]
-    may = {"s_loss": OPEN if lost else LET_OUT, "naive's losses alone": OPEN if lost else CLOSED, "s_3": LET_OUT, **{k: OPEN if yes else CLOSED for k, yes in few.items()}}
+    loss, three = (openness({"it": parts[k]["at"], "the rest": ~parts[k]["at"]}, made["pairs"])["it"] for k in ("s_loss", "s_3"))
+    may = {"s_loss": loss, "naive's losses alone": OPEN if loss == OPEN else CLOSED, "s_3": worst(LET_OUT, three), **{k: OPEN if yes else CLOSED for k, yes in few.items()}}
     may = dict.fromkeys(may, UNSEEN) if closed else may
-    for k, v in parts.items():
-        page.put("gap_by_item", {"on": on, "part": k, "items": len(v["items"]), "share_of_gap": v["share_of_gap"], "mean_of_pairs": v["mean_of_pairs"]}, may[k],
-                 note=MINE["digits"] if may[k] == LET_OUT else "")
-    page.groups(f"gap_by_item, {on}", {k: v["items"] for k, v in parts.items()}, may.get)
+    held = {k: MINE["class"].format(kind=kind) for k in CLASSES for kind, v in (made["kinds"] or {}).items()  # D-0419 (6)
+            if v["items"] and page.stands(made["may"][kind]) and np.array_equal(v["at"], parts[k]["at"])}
+    write("gap_by_item", "part", parts, may, ("share_of_gap", "mean_of_pairs"), held)
+    made["may"] |= may
     return made
 
 
 def what_ns_means(page, made, markdowns):
-    """5.4's two sentences, on the test pairs (E23, E24)."""
-    aware = (made["kinds"] or {}).get("age-aware")
+    """5.4's two sentences, on the test pairs (E23, E24), each figure as open as its row (E57)."""
+    aware, may = (made["kinds"] or {}).get("age-aware"), made["may"]
     if aware:
         text = SAYS["5.4 kinds" if aware["items"] else "5.4 never"]
-        page.say("5.4 kinds", text if markdowns else text.replace(" with expiry-triggered markdowns", ""), made["may"]["age-aware"], items=percent(aware["share_of_items"]),
-                 gap=percent(aware["share_of_gap"]))
-    page.say("5.4 items", SAYS["5.4 items"], LET_OUT, loss=percent(made["parts"]["s_loss"]["share_of_gap"]), three=percent(made["parts"]["s_3"]["share_of_gap"]))
+        page.say("5.4 kinds", text if markdowns else text.replace(" with expiry-triggered markdowns", ""), dict.fromkeys(("items", "gap"), may["age-aware"]),
+                 items=percent(aware["share_of_items"]), gap=percent(aware["share_of_gap"]))
+    page.say("5.4 items", SAYS["5.4 items"], {"loss": may["s_loss"], "three": may["s_3"]}, loss=percent(made["parts"]["s_loss"]["share_of_gap"]),
+             three=percent(made["parts"]["s_3"]["share_of_gap"]))
 
 
 def beside_the_triggers(page, c, items, pairs):
@@ -997,19 +1159,20 @@ def everything(page, c):
     sources = {g: set(np.flatnonzero(m).tolist()) for g, m in masks.items()}
     parts, parts_dev = ({g: part(x, of, lambda _, m=m: m) for g, m in masks.items() if m.any()} for x, of in ((c, items), (dev, of_dev)))
     let_out, ten = ({g: OPEN if yes else other for g, yes in shown(sources).items()} for other in (LET_OUT, CLOSED))
-    for name, x in res.studies.items():
-        split(page, c, name, x, same(x.data.pairs), parts, sources, A.is_judged(res.verdicts[A.home(res, name)]), let_out)
     curves = {(other, key): (x, A.shift_worlds(c, x.family, x.direction)[1]) for other, found in res.curves.items() for key, x in found.items()}
+    of_table = [(name, x, same(x.data.pairs), A.home(res, name)) for name, x in res.studies.items()]
+    of_table += [(f"H4 {other} {key}", x, worlds, "H4") for (other, key), (x, worlds) in curves.items() if other == "heuristic"]
+    for name, x, worlds, family in sorted(of_table, key=lambda of: ORDER.index(of[0][1])):  # the order in which a small source's rows are opened (D-0437)
+        split(page, c, name, x, worlds, parts, sources, A.is_judged(res.verdicts[family]), let_out)
     for (other, key), (x, worlds) in curves.items():
-        if other == "heuristic":
-            split(page, c, f"H4 {other} {key}", x, worlds, parts, sources, A.is_judged(res.verdicts["H4"]), let_out)
-        elif x.family == "s_b":  # E10: the elasticity family's other curves are results about pricing too, and Q-042 does not name them (E34)
+        if other != "heuristic" and x.family == "s_b":  # E10: the elasticity family's other curves are results about pricing too, and Q-042 does not name them (E34)
             split(page, c, f"H4 {other} {key}", x, worlds, parts, sources, False, ten)
             if CLOSED in ten.values():
                 page.say(f"S10 H4 {other} {key}", RULED["not public"], OPEN)
             page.groups(f"by_source, H4 {other} {key}", sources, ten.get)
-    page.groups("by_source", sources, let_out.get)
+    page.groups("by_source", sources, lambda g: ALONE if let_out[g] == LET_OUT and not page.weights.get(g) else let_out[g])
     beside_pricing_claims(page, c, parts, sources, ten)
+    regimes_by_source(page, c, parts, sources)
     if "C2.1" not in res.studies:
         page.finish()
         return
@@ -1046,8 +1209,8 @@ def everything(page, c):
         if other == "heuristic":
             pairs = [p for p, ok in zip(x.data.pairs, A.scored(x.data).ok, strict=True) if ok]
             found = [lists(page, c, items, f"{key}, level {j}", [(at[w], s) for w, s in pairs], len(x.data.pairs), closed=j == 0) for j, at in enumerate(worlds.values())]
-            by_level = [{k: m["kinds"][k]["share_of_items"] for k in KINDS} for m in found if m["kinds"]]
-            if any(level != by_level[0] for level in by_level):
+            by_level = [[m["kinds"][k]["at"] for k in KINDS] for m in found if m["kinds"]]  # SKU-pair by SKU-pair: a shifted world's ID only adds to the end of its base's
+            if any(not np.array_equal(level, by_level[0]) for level in by_level):
                 page.say(f"8.4 {key}", SAYS["8.4"], OPEN)
         elif key == "d_L up":
             page.say(f"S14 H4 {other} {key}", twenty[19] if isinstance(twenty[19], str) else SAYS["S14 lead time"], OPEN,

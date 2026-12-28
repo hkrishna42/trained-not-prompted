@@ -5,6 +5,8 @@ a single item of a store built from M5. Code, hashes and numbers pooled over a d
 import importlib.util
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -24,6 +26,7 @@ POOLED = {"items": 80, "mean": -1.6, "p10": -2.4, "p25": -2.0, "median": -1.5, "
 CLOSED = {"items": 4, "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"}
 DEPARTMENT = {"items": 5, "omega": 0.5, "iterations": 14, "omega_at_floor": False}  # as fit.py writes one
 LOG = "results/R-1/stdout.log"  # names an item: passes only if R-1 has been looked at
+KEPT = "R-20261228-151901-1a9cca"  # stays out of git by event 4337
 
 
 def git(*a):
@@ -114,6 +117,49 @@ def test_a_commit_and_a_push_stop(repo, tmp_path, monkeypatch):
     assert (exit_code(CHECK, "--staged"), exit_code(CHECK, "--staged", "R-1")) == (1, 0)
     commit()
     assert (exit_code(PUSH), exit_code(PUSH, "R-1")) == (1, 0)
+    put(f"results/{KEPT}/result.json", "{}")  # with the lab's own list, and no argument lets it go
+    assert (exit_code(CHECK, "--staged"), exit_code(CHECK, "--staged", KEPT)) == (1, 1)
+    commit()
+    assert (exit_code(PUSH, "R-1"), exit_code(PUSH, "R-1", KEPT)) == (1, 1)
+
+
+def test_a_kept_out_run_never_goes(repo, tmp_path, monkeypatch, capsys):
+    """Event 4470: every path in the folder of a run on docs/ops/kept_out_runs.txt is refused, of a type that is not read or
+    is excused elsewhere too, though the run was looked at. Another run and a page that names it go."""
+    monkeypatch.setattr(itemcheck, "KEPT_OUT", tmp_path.parent / f"{tmp_path.name}.kept")
+    itemcheck.KEPT_OUT.write_text("R-7\nR-1\n")
+    itemcheck.LOOKED.write_text("R-1\n")
+    kept = ["docs/R-1/copy.md", "results/R-1/blobs/a.npz", "results/R-1/plot.py", "results/R-1/result.json"]
+    for path in [*kept, "results/R-10/result.json", "docs/R-1.md"]:
+        put(path, "R-1")
+
+    def refused(*args):
+        code, out = run(capsys, *args)
+        assert code == 1
+        return re.findall(r"BLOCK (.*): in the folder of a run that is kept out", out)
+
+    assert refused("--staged") == refused("--staged", "R-1") == kept
+    commit()
+    assert refused() == refused("R-1") == kept
+
+
+def test_without_the_list_of_kept_out_runs_the_check_stops(repo, tmp_path):
+    lab = tmp_path.parent / f"{tmp_path.name}.lab"  # a copy of the programs with a list of its own
+    shutil.copytree(OPS, lab / "scripts/ops")
+    (lab / "docs/ops").mkdir(parents=True)
+    check, kept_out = [sys.executable, "-I", lab / "scripts/ops/itemcheck.py"], lab / "docs/ops/kept_out_runs.txt"
+    assert exit_code(check, "--staged") != 0 and exit_code(check) != 0
+    kept_out.write_text("\n")  # an empty list would let every run go without a word, as a missing one would
+    assert exit_code(check, "--staged") != 0 and exit_code(check) != 0
+    kept_out.write_text("R-7\n")
+    assert (exit_code(check, "--staged"), exit_code(check)) == (0, 0)
+
+
+def test_the_list_of_kept_out_runs_is_the_one_in_docs():
+    assert itemcheck.KEPT_OUT == ROOT / "docs/ops/kept_out_runs.txt"
+    runs = itemcheck.KEPT_OUT.read_text().split()
+    assert KEPT in runs
+    assert all(re.fullmatch(r"R-\d{8}-\d{6}-[0-9a-f]{6}", r) for r in runs), "a line of another form, such as a path, keeps nothing out"
 
 
 def test_a_check_that_cannot_look_stops(repo):

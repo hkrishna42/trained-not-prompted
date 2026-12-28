@@ -1,0 +1,109 @@
+Planning estimate from stated token counts at list prices. No model was called; this is no result.
+
+| Case | Models, A first | step 0 | step 1 | step 2 | step 3 | step 4 | step 5 | step 6 | Limit |
+|---|---|---|---|---|---|---|---|---|---|
+| 1,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 696.08 | 518.87 | 517.71 | 367.55 | 367.55 | 288.15 | 213.07 | 540.00 |
+| 1,000 out | moonshotai/kimi-k3.1-pro-20261023 @ morph/fp8 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 825.80 | 598.50 | 597.34 | 422.14 | 422.14 | 333.35 | 245.74 | 540.00 |
+| 1,000 out | moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 + z-ai/glm-5.4-20261202 @ baseten/fp8 | 1,670.13 | 1,151.73 | 1,150.18 | 805.88 | 805.88 | 644.85 | 472.70 | 540.00 |
+| 1,000 out | z-ai/glm-5.4-20261202 @ ornn/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 808.31 | 562.07 | 561.04 | 393.61 | 393.61 | 314.22 | 230.51 | 540.00 |
+| 1,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 1,052.05 | 711.63 | 710.60 | 496.09 | 496.09 | 399.04 | 291.78 | 540.00 |
+| 1,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 | 1,380.78 | 1,040.37 | 1,037.58 | 737.77 | 737.77 | 576.74 | 426.84 | 540.00 |
+| 1,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 753.85 | 554.27 | 553.10 | 391.75 | 391.75 | 308.16 | 227.48 | 540.00 |
+| 1,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + z-ai/glm-5.4-20261202 @ baseten/fp8 | 844.49 | 644.91 | 643.36 | 458.46 | 458.46 | 357.21 | 264.76 | 540.00 |
+| 1,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 687.56 | 487.98 | 486.95 | 342.85 | 342.85 | 272.20 | 200.16 | 540.00 |
+| 1,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 | 1,016.30 | 816.71 | 813.92 | 584.53 | 584.53 | 449.91 | 335.21 | 540.00 |
+| 1,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + minimax/minimax-m4-20261203 @ modal/nvfp4 | 651.18 | 473.98 | 473.00 | 334.50 | 334.50 | 263.85 | 194.60 | 540.00 |
+| 1,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 + minimax/minimax-m4-20261203 @ modal/nvfp4 | 887.35 | 710.14 | 708.98 | 508.92 | 367.55 | 288.15 | 213.07 | 540.00 |
+| 1,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + x-ai/grok-4.7-20260916 @ xai/zdr | 924.79 | 747.58 | 745.41 | 535.85 | 535.85 | 411.90 | 307.12 | 540.00 |
+| 1,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + google/gemini-helium-20261218 @ google-vertex/global | 833.63 | 656.42 | 654.33 | 468.53 | 468.53 | 362.40 | 269.50 | 540.00 |
+| 1,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + google/gemini-4-carbon-20261110 @ google-vertex/global | 1,458.12 | 1,280.91 | 1,275.33 | 927.53 | 927.53 | 699.90 | 526.00 | 540.00 |
+| 1,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + google/gemini-4-carbon-20261110 @ google-vertex/global | 1,880.37 | 1,539.96 | 1,534.38 | 1,104.97 | 1,104.97 | 846.74 | 632.04 | 540.00 |
+| 1,000 out | google/gemini-4-carbon-20261110 @ google-vertex/global + openai/gpt-6.3-astra-20261211 @ openai | 4,683.06 | 3,646.26 | 3,635.10 | 2,598.30 | 2,598.30 | 2,015.10 | 1,496.70 | 540.00 |
+| 3,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 934.26 | 687.76 | 686.05 | 486.12 | 486.12 | 382.40 | 282.43 | 540.00 |
+| 3,000 out | moonshotai/kimi-k3.1-pro-20261023 @ morph/fp8 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 1,115.37 | 798.96 | 797.26 | 562.38 | 562.38 | 445.54 | 328.10 | 540.00 |
+| 3,000 out | moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 + z-ai/glm-5.4-20261202 @ baseten/fp8 | 2,191.75 | 1,500.55 | 1,498.32 | 1,048.60 | 1,048.60 | 840.92 | 616.06 | 540.00 |
+| 3,000 out | z-ai/glm-5.4-20261202 @ ornn/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 1,032.16 | 725.44 | 723.79 | 508.80 | 508.80 | 405.07 | 297.58 | 540.00 |
+| 3,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 1,316.23 | 899.78 | 898.13 | 628.28 | 628.28 | 503.97 | 369.05 | 540.00 |
+| 3,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 | 1,745.09 | 1,328.64 | 1,324.30 | 943.27 | 943.27 | 735.59 | 545.08 | 540.00 |
+| 3,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 951.25 | 698.10 | 696.40 | 493.14 | 493.14 | 388.16 | 286.54 | 540.00 |
+| 3,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + z-ai/glm-5.4-20261202 @ baseten/fp8 | 1,056.94 | 803.78 | 801.55 | 570.86 | 570.86 | 445.31 | 329.97 | 540.00 |
+| 3,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 893.49 | 640.34 | 638.69 | 450.48 | 450.48 | 356.80 | 262.70 | 540.00 |
+| 3,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 | 1,322.35 | 1,069.20 | 1,064.86 | 765.48 | 765.48 | 588.41 | 438.73 | 540.00 |
+| 3,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + minimax/minimax-m4-20261203 @ modal/nvfp4 | 882.67 | 636.17 | 634.72 | 448.18 | 448.18 | 354.50 | 261.23 | 540.00 |
+| 3,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 + minimax/minimax-m4-20261203 @ modal/nvfp4 | 1,176.86 | 930.36 | 928.66 | 665.44 | 486.12 | 382.40 | 282.43 | 540.00 |
+| 3,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + x-ai/grok-4.7-20260916 @ xai/zdr | 1,204.75 | 958.25 | 955.15 | 685.02 | 685.02 | 528.65 | 393.58 | 540.00 |
+| 3,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + google/gemini-helium-20261218 @ google-vertex/global | 1,138.67 | 892.17 | 888.91 | 636.06 | 636.06 | 492.65 | 366.22 | 540.00 |
+| 3,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + google/gemini-4-carbon-20261110 @ google-vertex/global | 1,972.09 | 1,725.59 | 1,716.91 | 1,248.06 | 1,248.06 | 942.65 | 708.22 | 540.00 |
+| 3,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + google/gemini-4-carbon-20261110 @ google-vertex/global | 2,411.83 | 1,995.38 | 1,986.70 | 1,432.87 | 1,432.87 | 1,095.59 | 818.68 | 540.00 |
+| 3,000 out | google/gemini-4-carbon-20261110 @ google-vertex/global + openai/gpt-6.3-astra-20261211 @ openai | 6,247.80 | 4,865.40 | 4,848.04 | 3,465.64 | 3,465.64 | 2,688.04 | 1,996.84 | 540.00 |
+| 10,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 1,766.14 | 1,277.11 | 1,274.32 | 900.21 | 900.21 | 711.32 | 524.26 | 540.00 |
+| 10,000 out | moonshotai/kimi-k3.1-pro-20261023 @ morph/fp8 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 2,126.86 | 1,498.56 | 1,495.77 | 1,052.02 | 1,052.02 | 837.01 | 615.14 | 540.00 |
+| 10,000 out | moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 + z-ai/glm-5.4-20261202 @ baseten/fp8 | 4,014.06 | 2,718.06 | 2,714.46 | 1,895.82 | 1,895.82 | 1,524.84 | 1,115.52 | 540.00 |
+| 10,000 out | z-ai/glm-5.4-20261202 @ ornn/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 1,813.89 | 1,295.49 | 1,292.60 | 911.14 | 911.14 | 722.25 | 531.52 | 540.00 |
+| 10,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 2,238.89 | 1,556.33 | 1,553.44 | 1,089.90 | 1,089.90 | 870.23 | 638.46 | 540.00 |
+| 10,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 | 3,016.79 | 2,334.23 | 2,326.79 | 1,661.51 | 1,661.51 | 1,290.53 | 957.89 | 540.00 |
+| 10,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 1,640.63 | 1,199.99 | 1,197.20 | 847.28 | 847.28 | 667.46 | 492.50 | 540.00 |
+| 10,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + z-ai/glm-5.4-20261202 @ baseten/fp8 | 1,798.76 | 1,358.12 | 1,354.52 | 963.56 | 963.56 | 752.96 | 557.48 | 540.00 |
+| 10,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 1,612.59 | 1,171.95 | 1,169.05 | 826.48 | 826.48 | 652.16 | 480.88 | 540.00 |
+| 10,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 | 2,390.48 | 1,949.84 | 1,942.40 | 1,398.08 | 1,398.08 | 1,072.46 | 800.30 | 540.00 |
+| 10,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + minimax/minimax-m4-20261203 @ modal/nvfp4 | 1,691.25 | 1,202.22 | 1,199.80 | 845.13 | 845.13 | 670.82 | 493.48 | 540.00 |
+| 10,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 + minimax/minimax-m4-20261203 @ modal/nvfp4 | 2,188.42 | 1,699.39 | 1,696.60 | 1,212.33 | 900.21 | 711.32 | 524.26 | 540.00 |
+| 10,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + x-ai/grok-4.7-20260916 @ xai/zdr | 2,182.31 | 1,693.28 | 1,688.32 | 1,206.21 | 1,206.21 | 936.32 | 695.26 | 540.00 |
+| 10,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + google/gemini-helium-20261218 @ google-vertex/global | 2,203.63 | 1,714.60 | 1,709.02 | 1,221.51 | 1,221.51 | 947.57 | 703.81 | 540.00 |
+| 10,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + google/gemini-4-carbon-20261110 @ google-vertex/global | 3,765.43 | 3,276.40 | 3,261.52 | 2,369.01 | 2,369.01 | 1,791.32 | 1,345.06 | 540.00 |
+| 10,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + google/gemini-4-carbon-20261110 @ google-vertex/global | 4,266.23 | 3,583.67 | 3,568.79 | 2,579.51 | 2,579.51 | 1,965.53 | 1,470.89 | 540.00 |
+| 10,000 out | google/gemini-4-carbon-20261110 @ google-vertex/global + openai/gpt-6.3-astra-20261211 @ openai | 11,710.44 | 9,118.44 | 9,088.68 | 6,496.68 | 6,496.68 | 5,038.68 | 3,742.68 | 540.00 |
+
+| Case | Models, A first | Step reached | Needed for step 6 (6 pairs) | step 5 (12 pairs) | step 3 (llm-C kept) | step 0 (all) | Outages in the tenth |
+|---|---|---|---|---|---|---|---|
+| 1,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 1, no LLM transfer set | 237 | 321 | 409 | 774 | 7, 7 |
+| 1,000 out | moonshotai/kimi-k3.1-pro-20261023 @ morph/fp8 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 3, P_LLM at 12 pairs | 274 | 371 | 470 | 918 | 5, 7 |
+| 1,000 out | moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 + z-ai/glm-5.4-20261202 @ baseten/fp8 | 6, P_LLM at 6 pairs | 526 | 717 | 896 | 1,856 | 2, 5 |
+| 1,000 out | z-ai/glm-5.4-20261202 @ ornn/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 3, P_LLM at 12 pairs | 257 | 350 | 438 | 899 | 7, 7 |
+| 1,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 3, P_LLM at 12 pairs | 325 | 444 | 552 | 1,169 | 5, 7 |
+| 1,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 | 6, P_LLM at 6 pairs | 475 | 641 | 820 | 1,535 | 5, 2 |
+| 1,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 3, P_LLM at 12 pairs | 253 | 343 | 436 | 838 | 8, 7 |
+| 1,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + z-ai/glm-5.4-20261202 @ baseten/fp8 | 3, P_LLM at 12 pairs | 295 | 397 | 510 | 939 | 8, 5 |
+| 1,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 1, no LLM transfer set | 223 | 303 | 381 | 764 | 8, 7 |
+| 1,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 | 5, 1 dev episode per prompt attempt | 373 | 500 | 650 | 1,130 | 8, 2 |
+| 1,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + minimax/minimax-m4-20261203 @ modal/nvfp4 | 1, no LLM transfer set | 217 | 294 | 372 | 724 | 7, 8 |
+| 1,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 + minimax/minimax-m4-20261203 @ modal/nvfp4 | 3, P_LLM at 12 pairs | 237 | 321 | 566 | 986 | 7, 7, 8 |
+| 1,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + x-ai/grok-4.7-20260916 @ xai/zdr | 3, P_LLM at 12 pairs | 342 | 458 | 596 | 1,028 | 7, 4 |
+| 1,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + google/gemini-helium-20261218 @ google-vertex/global | 3, P_LLM at 12 pairs | 300 | 403 | 521 | 927 | 7, 3 |
+| 1,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + google/gemini-4-carbon-20261110 @ google-vertex/global | 6, P_LLM at 6 pairs | 585 | 778 | 1,031 | 1,621 | 7, 1 |
+| 1,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + google/gemini-4-carbon-20261110 @ google-vertex/global | 7, stop: Hari decides | 703 | 941 | 1,228 | 2,090 | 5, 1 |
+| 1,000 out | google/gemini-4-carbon-20261110 @ google-vertex/global + openai/gpt-6.3-astra-20261211 @ openai | 7, stop: Hari decides | 1,663 | 2,239 | 2,887 | 5,204 | 1, 0 |
+| 3,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 3, P_LLM at 12 pairs | 314 | 425 | 541 | 1,039 | 7, 7 |
+| 3,000 out | moonshotai/kimi-k3.1-pro-20261023 @ morph/fp8 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 5, 1 dev episode per prompt attempt | 365 | 496 | 625 | 1,240 | 5, 7 |
+| 3,000 out | moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 + z-ai/glm-5.4-20261202 @ baseten/fp8 | 7, stop: Hari decides | 685 | 935 | 1,166 | 2,436 | 2, 5 |
+| 3,000 out | z-ai/glm-5.4-20261202 @ ornn/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 3, P_LLM at 12 pairs | 331 | 451 | 566 | 1,147 | 7, 7 |
+| 3,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 5, 1 dev episode per prompt attempt | 411 | 560 | 699 | 1,463 | 5, 7 |
+| 3,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 | 7, stop: Hari decides | 606 | 818 | 1,049 | 1,939 | 5, 2 |
+| 3,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 3, P_LLM at 12 pairs | 319 | 432 | 548 | 1,057 | 8, 7 |
+| 3,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + z-ai/glm-5.4-20261202 @ baseten/fp8 | 5, 1 dev episode per prompt attempt | 367 | 495 | 635 | 1,175 | 8, 5 |
+| 3,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 3, P_LLM at 12 pairs | 292 | 397 | 501 | 993 | 8, 7 |
+| 3,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 | 6, P_LLM at 6 pairs | 488 | 654 | 851 | 1,470 | 8, 2 |
+| 3,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + minimax/minimax-m4-20261203 @ modal/nvfp4 | 3, P_LLM at 12 pairs | 291 | 394 | 498 | 981 | 7, 8 |
+| 3,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 + minimax/minimax-m4-20261203 @ modal/nvfp4 | 4, no llm-C | 314 | 425 | 740 | 1,308 | 7, 7, 8 |
+| 3,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + x-ai/grok-4.7-20260916 @ xai/zdr | 5, 1 dev episode per prompt attempt | 438 | 588 | 762 | 1,339 | 7, 4 |
+| 3,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + google/gemini-helium-20261218 @ google-vertex/global | 5, 1 dev episode per prompt attempt | 407 | 548 | 707 | 1,266 | 7, 3 |
+| 3,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + google/gemini-4-carbon-20261110 @ google-vertex/global | 7, stop: Hari decides | 787 | 1,048 | 1,387 | 2,192 | 7, 1 |
+| 3,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + google/gemini-4-carbon-20261110 @ google-vertex/global | 7, stop: Hari decides | 910 | 1,218 | 1,593 | 2,680 | 5, 1 |
+| 3,000 out | google/gemini-4-carbon-20261110 @ google-vertex/global + openai/gpt-6.3-astra-20261211 @ openai | 7, stop: Hari decides | 2,219 | 2,987 | 3,851 | 6,942 | 1, 0 |
+| 10,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 6, P_LLM at 6 pairs | 583 | 791 | 1,001 | 1,963 | 7, 7 |
+| 10,000 out | moonshotai/kimi-k3.1-pro-20261023 @ morph/fp8 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 7, stop: Hari decides | 684 | 931 | 1,169 | 2,364 | 5, 7 |
+| 10,000 out | moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 + z-ai/glm-5.4-20261202 @ baseten/fp8 | 7, stop: Hari decides | 1,240 | 1,695 | 2,107 | 4,461 | 2, 5 |
+| 10,000 out | z-ai/glm-5.4-20261202 @ ornn/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 6, P_LLM at 6 pairs | 591 | 803 | 1,013 | 2,016 | 7, 7 |
+| 10,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 7, stop: Hari decides | 710 | 967 | 1,212 | 2,488 | 5, 7 |
+| 10,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 | 7, stop: Hari decides | 1,065 | 1,434 | 1,847 | 3,352 | 5, 2 |
+| 10,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 | 6, P_LLM at 6 pairs | 548 | 742 | 942 | 1,823 | 8, 7 |
+| 10,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + z-ai/glm-5.4-20261202 @ baseten/fp8 | 7, stop: Hari decides | 620 | 837 | 1,071 | 1,999 | 8, 5 |
+| 10,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 | 6, P_LLM at 6 pairs | 535 | 725 | 919 | 1,792 | 8, 7 |
+| 10,000 out | minimax/minimax-m4-20261203 @ modal/nvfp4 + moonshotai/kimi-k3.1-pro-20261023 @ modal/mxfp4 | 7, stop: Hari decides | 890 | 1,192 | 1,554 | 2,657 | 8, 2 |
+| 10,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + minimax/minimax-m4-20261203 @ modal/nvfp4 | 6, P_LLM at 6 pairs | 549 | 746 | 940 | 1,880 | 7, 8 |
+| 10,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + z-ai/glm-5.4-20261202 @ ornn/fp8 + minimax/minimax-m4-20261203 @ modal/nvfp4 | 6, P_LLM at 6 pairs | 583 | 791 | 1,348 | 2,432 | 7, 7, 8 |
+| 10,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + x-ai/grok-4.7-20260916 @ xai/zdr | 7, stop: Hari decides | 773 | 1,041 | 1,341 | 2,425 | 7, 4 |
+| 10,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + google/gemini-helium-20261218 @ google-vertex/global | 7, stop: Hari decides | 783 | 1,053 | 1,358 | 2,449 | 7, 3 |
+| 10,000 out | moonshotai/kimi-k3.1-pro-20261023 @ ornn/mxfp4 + google/gemini-4-carbon-20261110 @ google-vertex/global | 7, stop: Hari decides | 1,495 | 1,991 | 2,633 | 4,184 | 7, 1 |
+| 10,000 out | z-ai/glm-5.4-20261202 @ baseten/fp8 + google/gemini-4-carbon-20261110 @ google-vertex/global | 7, stop: Hari decides | 1,635 | 2,184 | 2,867 | 4,741 | 5, 1 |
+| 10,000 out | google/gemini-4-carbon-20261110 @ google-vertex/global + openai/gpt-6.3-astra-20261211 @ openai | 7, stop: Hari decides | 4,159 | 5,599 | 7,219 | 13,012 | 1, 0 |

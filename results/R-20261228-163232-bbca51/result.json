@@ -1,0 +1,48 @@
+{
+ "metrics": {
+  "runs_read": 9
+ },
+ "data_origin": "fitted-M5",
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "e34f6164fee4523e5ab3db45a8ef9c9c29642f728b39403330080cae62a267f5",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+   "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+   "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "95bc1597690d1cd1f27707fc9ea2dd8173f52cee",
+  "uncommitted_changes": false,
+  "generator": "7876acef9a90f03763031fe6d9c3e88457daa5949af8ec84aa2e6b9577530aa2"
+ },
+ "inputs": {
+  "R-20261228-151524-51529e": "c9ddc7a6b3b0ad4fbcb3f905b30b2f5c665bc40450c8157d43f5b7501bbc5503",
+  "R-20261228-152748-1bfa7a": "86a912385cfbbcf6e001561694c3468e3a9696276e97c1ac6ee31d97ef302cd8",
+  "R-20261228-160351-3886cc": "67a570dea6bf34c4bc6ed0491b2472b344cfe0916c849e8f3fc6180d030fc712",
+  "R-20261228-161108-4a0754": "b3ace52fa9c14df4c09f913bbf8f2106a17cc318c6af0d81289d745499b3f8cf",
+  "R-20261228-122536-557ff5": "9e96e7a370dc889176f12a98fb2c0cddc2e2850ef32275fa583755425d6675eb",
+  "R-20261228-121930-0868f9": "8c920d4d556df17c40a797dfd4c3961841625b378b211643f08294165e079711",
+  "R-20261228-122040-1b68bc": "dd090bb0eb7968604b18bdc26d9f59421f4994e9e6452b458960952a778ca5aa",
+  "R-20261228-122224-b03d12": "f9f9cf39bfa0aeb2dff65cc9c5a3bf57f98ee68cc59fdd2b45a9c7f644e81e2e",
+  "R-20261228-122345-c76fe4": "4464b4af6546afe91686468f7bcf1ec5741bdb97d8c9d39e3d2d25bba9a202d2"
+ },
+ "decision": "D-0469",
+ "with_the_check_on_the_worlds": false,
+ "signs": {
+  "level_correlation": null,
+  "largest_lift": false
+ },
+ "questions_for_hari": {
+  "sources": true,
+  "sources_counted_again": false,
+  "drawn_skus": false,
+  "dispersion": false,
+  "markdowns": false
+ },
+ "closed_places": 23,
+ "report_sha256": "87583cb2181d30469d43f4b41e909723d6241a2821d74938e4aae44f4d9933c9"
+}
