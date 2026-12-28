@@ -291,6 +291,7 @@ def test_the_warning_for_few_seeds(seeds, words):
     several = words.replace("so this interval is", "so these intervals are")
     assert D.warning(pairs, many=True) == several
     assert D.warning(pairs, dev=True, many=True) == f"{several} They also condition on the 6 development worlds and say nothing about other stores.".strip()
+    assert D.warning([*pairs, *((f"W{i}", s) for i in (6, 7) for s in range(12))]) == words, "the world with the fewest decides"
 
 
 # ------------------------------------------------------------------------------------------------ 4. the second list

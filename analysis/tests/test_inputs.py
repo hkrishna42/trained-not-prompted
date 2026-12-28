@@ -823,6 +823,15 @@ def test_s9_waits_for_its_blocks(made):
     assert waits(found(D.regimes, c)) == PAC_B | {"S8": f"block 2 was not read. {CITED}"}
 
 
+def test_s9_needs_block_2_if_any_variant_has_an_arm_of_it(c):
+    c = replace(c, closed={1: None, 4: None})
+    off_the_lists(c, lambda arm, e: (arm, param_of(e)) == ("pac-A", "P31"))
+    assert waits(found(D.costs, c)) == PAC_B_IN_S9 | {f"S9, {P31}: pac-A": GONE.format(4), "S9": "block 2 was not read"}
+    off_the_lists(c, lambda arm, e: arm == "pac-A" and param_of(e))
+    f = found(D.costs, c)
+    assert waits(f) == PAC_B_IN_S9 | {what.replace("pac-B", "pac-A"): why for what, why in PAC_B_IN_S9.items()} and len(of(f, "costs")) == 4 * 6
+
+
 def test_the_state_under_a_first_closing_note_waits_where_a_later_one_would_be_refused(made, monkeypatch):
     """Section 16: the configuration was written for the later state."""
     c = replace(made.c, log=replace(made.c.log, config=made.c.log.config | {"held_fault": {"P31": {"decision": made.fault, "cause": "the runner", "episodes": [FIRST]}}}))
