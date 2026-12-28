@@ -4,11 +4,13 @@ T2.10a-expected.md, whose answers were found by hand before the code."""
 import csv
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
+from dataclasses import replace
 from decimal import Decimal
-from itertools import pairwise
+from itertools import combinations, pairwise
 from pathlib import Path
 
 import numpy as np
@@ -39,12 +41,20 @@ CLOSED = "blobs/exploratory_realism.json"
 SLOWEST = "In the slowest group no test shows that a tail too light by twice the limit would be found, because no value of k makes it that light."
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 FARTHEST = "The farthest that any difference reaches with its own margin: {}. That decides whether the row is within the limit."
+NO_WORD = ("In the rows above without a word on the calibration's own error, that error is smaller than a tenth of the limit (median over the sets) or adds to the fault. "
+           "For a k too small and for weekdays late its size was counted and not its direction, so there the missing word means nothing.")
 SAME_COUNTS = ("Daily sales, zero days and high days are read from the same counts of the same items, and one fault, such as a wrong k, can show in all three. "
                "Several rows that are unlike may therefore be one fault, and several that are within the limit are not separate confirmations.")
 CONFIRMED = ("In tests on simulated sales, a right simulator, fitted as here, was called within the limit in 100 to 146 of 200 sets in these rows, not settled in 50 to 77 of 200 and unlike in 4 to 23 of 200. "
              "One fitted in the same way and then made wrong by exactly the limit was called within the limit in 5 of 200, not settled in 150 of 200 and unlike in 45 of 200. "
              "One made wrong by twice the limit was called unlike in 200 of 200. The columns beside each row give the three kinds of set apart.")
 SHOWED = "In tests on simulated sales a right simulator showed a difference in this row in {} sets fitted as here, and in {} with the set's true values."
+# 5: the kinds of day of which five items must have one, by comparison; and what is withheld where fewer do (expected, 17)
+RUNS, ZERO, SALE, HIGH, LOW, EACH = ("a day in a long run without a sale", "a zero day outside long runs", "a day with a sale", "a high day", "a day that is not high", "a day with a sale on one of the weekdays")
+KINDS = {"daily_sales": (SALE,), "zero_days": (ZERO, SALE, RUNS), "weekdays": (EACH,), "high_days": (HIGH, LOW), "prices": ()}
+NUMBERS, LOOK, MEAN, MEANS = "the numbers of this row", "the look over all days", "the mean units over all days", "the mean units a day"
+ANOTHER = "another group's days in long runs could be worked out with this group's"
+TOO_FEW = "fewer than five items have {}"
 BY_DESIGN = " In this row the right simulator is off by about a quarter of the limit by design, because it holds the elasticity at the band's edge. So the second is no rate of false claims."
 
 
@@ -87,6 +97,11 @@ def floats(x) -> list[float]:
     return [x] if isinstance(x, float) else []
 
 
+def joined(held, worlds, lines, fewer=None):
+    """report.joined() for chosen rows. Ten items have a day of each kind behind them, or as many as `fewer` says."""
+    return report.joined(held, worlds, lines, {(x["comparison"], x["row"]): {kind: (fewer or {}).get(kind, 10) for kind in KINDS[x["comparison"]]} for x in held})
+
+
 # ---------------------------------------------------------------- from files to files
 def test_every_comparison_set_beforehand_is_in_the_report(written):
     """21 rows on each side (1.6), in the open file, in the closed one and in the table; and the in-sample side with its two words only."""
@@ -117,9 +132,14 @@ def sides_of(run):
 
 
 @pytest.fixture(scope="module")
-def made_again(run):
+def apart(run):
+    return sides_of(run)
+
+
+@pytest.fixture(scope="module")
+def made_again(apart):
     """The three tables of rows: held-out, in-sample, and held-out on the wider days."""
-    record, held, ours, theirs, by_selection, by_refit = sides_of(run)
+    record, held, ours, theirs, by_selection, by_refit = apart
     return compare.compare(record, ours, by_selection), compare.compare(record, theirs, by_refit, standard=ours), compare.compare(record, held.side, by_selection)
 
 
@@ -129,10 +149,10 @@ def test_the_closed_rows_are_those_of_the_comparisons(written, run, made_again):
     closed = read(written, CLOSED)
     plain = lambda x: json.loads(json.dumps(x).replace("Infinity", "null"))
     for r, a, b in zip(closed["rows"], *made_again[:2], strict=True):
-        assert {k: v for k, v in r["held_out"].items() if k != "says"} == {k: v for k, v in plain(a).items() if k not in ("comparison", "row")}
+        assert {k: v for k, v in r["held_out"].items() if k not in ("says", "withheld")} == {k: v for k, v in plain(a).items() if k not in ("comparison", "row")}
         verdict = {None: None, "unlike": "unlike"}.get(b["verdict"], "no flag (in-sample)")
         dropped = ("comparison", "row", "a_difference_is_there", "shown_by", "farthest", "farthest_at", "link_between_weeks", "without_each_week")
-        assert r["in_sample"] == {k: {n: y for n, y in v.items() if n not in dropped} if k in ("after_the_rule", "over_all_days") else v for k, v in plain(b).items() if k not in dropped} | {"verdict": verdict}
+        assert {k: v for k, v in r["in_sample"].items() if k != "withheld"} == {k: {n: y for n, y in v.items() if n not in dropped} if k in ("after_the_rule", "over_all_days") else v for k, v in plain(b).items() if k not in dropped} | {"verdict": verdict}
     assert closed["held_out_with_the_days_that_1_4_leaves_out"] == plain(made_again[2])
     items = read(written, "blobs/items.json")
     assert [x["item"] for x in items["items"]] == run.items and len(items["item_stores"]) == 300
@@ -147,6 +167,8 @@ def test_the_open_numbers_are_the_closed_ones_as_printed(written):
             if "not_printed" in x or x["verdict"] is None:
                 assert not floats(x)
                 continue
+            if LOOK in x.get("withheld", {}) and side == "held_out":  # the link is that of the look which is printed
+                y = y | {"link_between_weeks": y["after_the_rule"]["link_between_weeks"]}
             limit = y.get("limit")
             marks = (0.0, 0.4, 1.0, *(limit if isinstance(limit, list) else [limit, -(limit or 0)] if limit else []))
             pairs = [(x[k], y[k]) for k in ("estimate", "low", "high", "farthest", "recorded", "simulated", "link_between_weeks") if x.get(k) is not None]
@@ -170,6 +192,7 @@ def test_the_table_and_the_claims_are_the_open_rows(written):
     rows, claims = read(written, "result.json")["rows"], read(written, "claims.json")
     lines = {(x["comparison"], x["row"]): x for x in table(written)}
     number = lambda text: None if text == "no bound" else float(text)
+    withheld = []
     place = lambda r, at: DAYS[at] if r["comparison"] == "weekdays" else f"at most {at} unit{'s' * (at != 1)}"  # 2.1 and 2.3: the x or the weekday
     for r in rows:
         x, line, name = r["held_out"], lines[report.TITLES[r["comparison"]], r["row"]], f"{r['comparison']}_{r['row'].replace(' ', '_')}"
@@ -183,12 +206,23 @@ def test_the_table_and_the_claims_are_the_open_rows(written):
         assert claims[f"{name}_difference"] == line["difference_or_factor"] and claims[f"{name}_interval"] == f"{line['low']} to {line['high']}"
         if "recorded" in look:
             assert [number(line[k]) for k in ("recorded", "simulated")] == [look[k] for k in ("recorded", "simulated")] and claims[f"{name}_recorded"] == line["recorded"]
+        over = [[line[f"{side}{k}_over_all_days"] for k in ("difference", "low", "high")] for side in ("", "in_sample_")]
+        if LOOK in x.get("withheld", {}):
+            withheld.append(r["row"])
+            assert over == [["withheld"] * 3] * 2 and "over_all_days" not in x and "over_all_days" not in r["in_sample"] and not [k for k in claims if k.startswith(name) and k.endswith("over_all_days")]
+        elif r["comparison"] == "zero_days":
+            assert [[*map(number, of)] for of in over] == [[r[side]["over_all_days"][k] for k in ("estimate", "low", "high")] for side in ("held_out", "in_sample")]
+            assert (claims[f"{name}_difference_over_all_days"], claims[f"{name}_interval_over_all_days"]) == (over[0][0], f"{over[0][1]} to {over[0][2]}")
+        else:
+            assert over == [[""] * 3] * 2
         if "farthest" in x:
             where = place(r, x["farthest_at"])
             assert line["difference_at"] == claims[f"{name}_difference_at"] == place(r, x["at"]) and line["in_sample_difference_at"] == place(r, r["in_sample"]["at"])
             assert (number(line["farthest"]), line["farthest_at"], claims[f"{name}_farthest_at"]) == (x["farthest"], where, where) and FARTHEST.format(f"{line['farthest']} ({where})") in line["says"]
             assert abs(x["farthest"]) <= max(-x["low"], x["high"]) + 1e-9 and (x["verdict"] == "within the limit") == (abs(x["farthest"]) < x["limit"])
         assert line["in_sample_verdict"] == r["in_sample"].get("verdict", "not printed")
+    assert withheld == FIVE[:2]  # expected, 17
+    assert "withheld" not in claims.values()
     assert not [c for c in report.COLUMNS if c.startswith(("in_sample_farthest", "in_sample_link"))]
     assert all(isinstance(v, str) for v in claims.values()) and claims["count_run"] == COUNT_RUN
 
@@ -196,7 +230,7 @@ def test_the_table_and_the_claims_are_the_open_rows(written):
 def test_a_line_is_not_put_first_for_a_verdict_that_it_does_not_print(tmp_path, lines):
     """"Unlike" comes first in the table (1.6), and the place of a closed row says nothing."""
     held = [full("zero_days", 9, verdict="unlike"), full("high_days", 12), full("weekdays", 6, verdict="unlike")]
-    rows = report.opened(report.joined(held, [full(x["comparison"], x["items"]) for x in held], lines))
+    rows = report.opened(joined(held, [full(x["comparison"], x["items"]) for x in held], lines))
     report.table(tmp_path / "out.csv", rows, "R-1")
     with open(tmp_path / "out.csv") as f:
         assert [(x["comparison"], x["verdict"]) for x in csv.DictReader(f)] == [("weekday pattern", "unlike"), ("zero days", "not printed"), ("high days", "within the limit")]
@@ -240,7 +274,7 @@ def test_which_rows_are_open(lines, comparison, items, moves, verdict, why, clos
     """Expected, 10, on both sides: all of the row; its name, its numbers of items and why it is closed; or that it has no result."""
     row = {"weekdays": "FOODS_1", "prices": SOURCES[0]}.get(comparison, "volume group 3")
     x = full(comparison, items, moves, verdict, row, why)
-    r = report.opened(report.joined([x], [x], lines))[0]
+    r = report.opened(joined([x], [x], lines))[0]
     numbers = {"items": items} | ({} if moves is None else {"items_with_a_move": moves})
     assert (r["comparison"], r["row"]) == (comparison, row)
     if closed or verdict is None:
@@ -256,7 +290,7 @@ def test_the_price_rows_in_sample_say_a_verdict_and_a_side_of_1(lines):
     """2.4: a factor beside the held-out one could tell about the one item whose source or reference price differs."""
     for verdict, estimate, more in (("unlike", 1.6, {"factor": "above 1"}), ("unlike", 0.5, {"factor": "below 1"}), ("not settled", 1.6, {})):
         x = full("prices", 14, 12, verdict, SOURCES[0], estimate=estimate)
-        r = report.opened(report.joined([x], [x], lines))[0]
+        r = report.opened(joined([x], [x], lines))[0]
         assert r["in_sample"] == {"items": 14, "items_with_a_move": 12, "verdict": "unlike" if verdict == "unlike" else "no flag (in-sample)", **more}
         assert r["held_out"]["estimate"] == estimate
 
@@ -266,7 +300,7 @@ def test_the_price_rows_in_sample_say_a_verdict_and_a_side_of_1(lines):
 def test_item_store_weeks_stand_in_every_price_row_or_in_none(lines, third, printed):
     """2.4 and D-0329: they add up over the three rows, so one row that is left out could be found from the others."""
     held = [full("prices", 14, 12, row=SOURCES[0]), full("prices", 12, 10, row=SOURCES[1]), third]
-    rows = report.opened(report.joined(held, held, lines))
+    rows = report.opened(joined(held, held, lines))
     text = json.dumps(rows)
     assert ("item_store_weeks_off_the_reference" in text) == ("item-store-weeks" in text) == printed
     assert f"Behind it stand 12 items with a price move{' and 480 item-store-weeks off the reference price' if printed else ''}." in rows[0]["held_out"]["says"]
@@ -277,15 +311,144 @@ def test_the_shares_at_an_x_that_is_no_printed_count_stay_closed(lines, at, shar
     """2.1 (event 3592, point 2): x, difference, interval and verdict stand, on both sides. The curve has its printed counts only,
     and none beyond the count that 99% of the selling days do not exceed."""
     x = full("daily_sales", 10, at=at)
-    r = report.opened(report.joined([x], [x], lines))[0]
+    r = report.opened(joined([x], [x], lines))[0]
     for side in ("held_out", "in_sample"):
         assert (r[side]["at"], r[side]["estimate"], r[side]["low"], r[side]["high"]) == (at, 0.021, 0.01, 0.032)
         assert ({"recorded", "simulated"} <= r[side].keys()) == shares and ("recorded" in r[side] or "simulated" in r[side]) == shares
     assert r["held_out"]["curve"] == {"x": [1, 3, 5], "recorded": [0.4, 0.54, 0.68], "simulated": [0.41, 0.55, 0.69]} and "curve" not in r["in_sample"]
     short = full("daily_sales", 10, at=3, curve={"recorded": [0.9, 0.95, 0.985, 0.991, 0.999], "simulated": [0.9, 0.95, 0.985, 0.991, 0.999], "printed_at": [1, 3, 5]})
-    assert report.opened(report.joined([short], [short], lines))[0]["held_out"]["curve"]["x"] == [1, 3]
+    assert report.opened(joined([short], [short], lines))[0]["held_out"]["curve"]["x"] == [1, 3]
 
 
+# ---------------------------------------------------------------- 5: numbers that rest on days of fewer than five items
+@pytest.mark.parametrize("runs, items, lone, few, further", [
+    ((5, 5, 5, 5, 5), {}, None, (), None), ((4, 10, 10, 10, 10), {}, None, (1,), 2), ((10, 10, 10, 10, 4), {}, None, (5,), 1), ((3, 6, 10, 10, 10), {}, None, (1,), 2), ((10, 10, 8, 10, 1), {}, None, (5,), 3),
+    ((3, 2, 9, 9, 9), {}, None, (1, 2), None), ((2, 2, 9, 9, 9), {}, None, (1, 2), 3), ((0, 2, 2, 10, 10), {}, None, (1, 2, 3), 4), ((0, 0, 0, 0, 9), {}, None, (1, 2, 3, 4), 5), ((0, 0, 0, 0, 0), {}, None, (1, 2, 3, 4, 5), None),
+    ((9, 10, 10, 10, 10), {1: 9}, None, (), 2), ((4, 1, 10, 10, 10), {1: 9, 2: 9}, None, (), None), ((3, 1, 10, 6, 10), {1: 9, 2: 9}, None, (), 4), ((4, 5, 7, 7, 7), {1: 4}, None, (), 2),
+    ((9, 9, 9, 9, 9), {}, 1, (), None), ((3, 9, 9, 9, 9), {}, 1, (), 2)])
+def test_which_groups_print_no_look_over_all_days(runs, items, lone, few, further):
+    """Expected, 17, the first table. runs: by volume group, the items with a day in a long run. items: where they are not ten. lone:
+    the group in which four items have a zero day outside long runs. few, further: withheld for its own number, or for another group's."""
+    rows, behind = [], {}
+    for g, n in enumerate(runs, 1):
+        size = items.get(g, 10)
+        for name in ("daily_sales", "zero_days"):
+            rows.append(full(name, size, verdict="not settled" if size > 4 else None, row=f"volume group {g}", why=None if size > 4 else "fewer than five items"))
+            behind[name, f"volume group {g}"] = {ZERO: 4 if g == lone else size, SALE: size, RUNS: n} if name == "zero_days" else {SALE: size}
+    why = {g: TOO_FEW.format(RUNS) for g in few} | ({further: ANOTHER} if further else {})
+    want = {(name, f"volume group {g}"): {what: why[g]} if g in why else {} for name, what in (("daily_sales", MEAN), ("zero_days", LOOK)) for g in range(1, 6)}
+    if lone:
+        want |= {("zero_days", f"volume group {lone}"): {NUMBERS: TOO_FEW.format(ZERO)}, ("daily_sales", f"volume group {lone}"): {MEANS: TOO_FEW.format(ZERO)}}
+    assert report.withheld(rows, behind) == want
+
+
+LINKED = ("The weeks behind this row hang together: {} from one week to the next{}, where chance alone mostly stays within about 0.4. Its interval is probably too short, and rates counted on independent days do not describe it.")
+UNITS = {"recorded": {"over all days": 1.234, "after the rule": 1.301}, "simulated": {"over all days": 1.198, "after the rule": 1.25}}
+
+
+def look(link):
+    return {"estimate": 0.0333, "margin": 0.01, "low": 0.0233, "high": 0.0433, "recorded": 0.5111, "simulated": 0.5444, "link_between_weeks": link, "without_each_week": [0.03, 0.04]}
+
+
+def in_table(tmp_path, rows):
+    report.table(tmp_path / "out.csv", rows, "R-1")
+    with open(tmp_path / "out.csv") as f:
+        return {(x["comparison"], x["row"]): x for x in csv.DictReader(f)}
+
+
+@pytest.mark.parametrize("after, over, printed, words", [(0.2, 0.45, 0.2, ("more than 0.4", " (the number is withheld)")), (0.45, 0.2, 0.45, ("0.450", "")), (0.2, 0.1, 0.2, None), (None, 0.45, None, ("more than 0.4", " (the number is withheld)"))])
+def test_a_row_without_the_look_over_all_days(written, lines, tmp_path, after, over, printed, words):
+    """Expected, 17: one look on both sides, its link, and why the other is not there; in the closed file, the open one, the table and
+    the claims. Whether the weeks hang together goes by both looks, as before."""
+    zero = full("zero_days", 10, after_the_rule=look(after), over_all_days=look(over) | {"estimate": 0.0777}, link_between_weeks=max(x for x in (after, over) if x is not None))
+    daily, few = full("daily_sales", 10, at=3, mean_units_a_day=UNITS), TOO_FEW.format(RUNS)
+    whole = joined([daily, zero], [daily, zero], lines, {RUNS: 4})
+    assert whole[1]["items_behind"] == {ZERO: 10, SALE: 10, RUNS: 4} and whole[1]["held_out"]["over_all_days"]["estimate"] == 0.0777 and whole[0]["held_out"]["mean_units_a_day"] == UNITS
+    one, two = rows = report.opened(whole)
+    assert two["held_out"].keys() == {"items", "verdict", "a_difference_is_there", "shown_by", "limit", "after_the_rule", "link_between_weeks", "withheld", "says"} and two["held_out"]["link_between_weeks"] == printed
+    assert two["in_sample"].keys() == {"items", "verdict", "limit", "after_the_rule", "withheld"} and two["held_out"]["withheld"] == two["in_sample"]["withheld"] == {LOOK: few}
+    kinds = lambda n: ", ".join(f"{n} of 200 ({kind})" for kind in ("nb", "zinb", "edges"))
+    claim = ["A difference is there, and it is smaller than the limit.", SHOWED.format(kinds(9), kinds(6))]
+    assert two["held_out"]["says"] == [*claim, "The difference shows after the rule.", f"The look over all days is withheld, because {few}. The verdict rests on both looks all the same."] + ([LINKED.format(*words)] if words else [])
+    assert one["held_out"]["mean_units_a_day"] == {"recorded": {"after the rule": 1.3}, "simulated": {"after the rule": 1.25}} and one["held_out"]["withheld"] == {MEAN: few} and "withheld" not in one["in_sample"]
+    assert one["held_out"]["says"] == [*claim, FARTHEST.format("0.041 (at most 1 unit)"), "Mean units a day after the rule: 1.30 recorded and 1.25 simulated. No limit was set for the level.",
+                                       f"The mean units over all days are withheld, because {few}."]
+    assert whole[1]["held_out"]["says"] == two["held_out"]["says"] and report.links_of([zero]) == {"rows_that_have_one": 1, "above_0.4": int(words is not None), "a_later_count_is_due": words is not None}
+    line, claims = in_table(tmp_path, rows)["zero days", "volume group 3"], report.claims_of({**read(written, "result.json"), "rows": rows})
+    assert [line[f"{side}{k}_over_all_days"] for side in ("", "in_sample_") for k in ("difference", "low", "high")] == ["withheld"] * 6 and line["difference_or_factor"] == "0.033" == claims["zero_days_volume_group_3_difference"]
+    assert "withheld" not in claims.values() and not [k for k in claims if k.startswith("zero_days") and "over_all_days" in k]
+
+
+@pytest.mark.parametrize("comparison, fewer, kind", [("zero_days", {ZERO: 4}, ZERO), ("zero_days", {SALE: 4}, SALE), ("zero_days", {ZERO: 4, SALE: 4, RUNS: 4}, ZERO), ("daily_sales", {SALE: 0}, SALE), ("weekdays", {EACH: 4}, EACH),
+                                                     ("high_days", {HIGH: 4}, HIGH), ("high_days", {LOW: 4}, LOW)])
+def test_a_row_of_which_the_verdict_alone_is_open(written, lines, tmp_path, comparison, fewer, kind):
+    """Expected, 17: no number of the row in either file that is open, in the table or among the claims, and one reason."""
+    row = "FOODS_1" if comparison == "weekdays" else "volume group 3"
+    x = full(comparison, 10, row=row, link_between_weeks=0.4555, verdict="unlike")
+    whole = joined([x], [x], lines, fewer)
+    r, why = report.opened(whole)[0], {NUMBERS: TOO_FEW.format(kind)}
+    shown = {"shown_by": ["after the rule"]} if comparison == "zero_days" else {}
+    assert {k: v for k, v in r["held_out"].items() if k != "says"} == {"items": 10, "verdict": "unlike", "a_difference_is_there": True, "withheld": why, **shown}
+    assert r["in_sample"] == {"items": 10, "verdict": "unlike", "withheld": why} and r["counted"] == whole[0]["counted"] != {}
+    says = r["held_out"]["says"]
+    assert f"The numbers of this row are withheld, because {why[NUMBERS]}." in says and says[-1] == LINKED.format("more than 0.4", " (the number is withheld)") and sum("withheld, because" in s for s in says) == 1
+    assert set(re.findall(r"\d+\.\d+", " ".join(says))) == {"0.4"} and ("The simulator's tail is too heavy" in " ".join(says)) == (comparison == "high_days") and says[0].startswith("In tests on simulated sales a right simulator showed")
+    line, name = in_table(tmp_path, [r])[report.TITLES[comparison], row], f"{comparison}_{row.replace(' ', '_')}"
+    assert {k: v for k, v in line.items() if v and k not in ("says", *report.COUNTED, "on_recorded_sales")} == {
+        "comparison": report.TITLES[comparison], "row": row, "verdict": "unlike", "items": "10", "difference_or_factor": "withheld", "in_sample_verdict": "unlike", "in_sample_items": "10", "in_sample_difference_or_factor": "withheld", "count_run": "R-1"}
+    claims = report.claims_of({**read(written, "result.json"), "rows": [r]})
+    assert {k: v for k, v in claims.items() if k.startswith(name)} == {f"{name}_verdict": "unlike", f"{name}_in_sample_verdict": "unlike"}
+
+
+def test_daily_sales_without_mean_units(lines):
+    """Expected, 17: with the curve they would tell roughly how many days had a sale."""
+    held = [full("daily_sales", 10, at=3), full("zero_days", 10)]
+    one, two = report.opened(joined(held, held, lines, {ZERO: 4}))
+    assert "mean_units_a_day" not in one["held_out"] and {"estimate", "recorded", "simulated", "curve", "limit"} <= one["held_out"].keys() and one["held_out"]["withheld"] == {MEANS: TOO_FEW.format(ZERO)}
+    assert one["held_out"]["says"][-1] == "The mean units a day are withheld, because fewer than five items have a zero day outside long runs." and "Mean units a day" not in " ".join(one["held_out"]["says"])
+    assert "withheld" not in one["in_sample"] and one["in_sample"]["estimate"] == 0.021 and two["held_out"]["withheld"] == two["in_sample"]["withheld"] == {NUMBERS: TOO_FEW.format(ZERO)}
+
+
+def having(record, side, high) -> set:
+    """Day by day, from the definitions' words: (a kind of day, an item-store that has one), for the days that count on this side."""
+    found, first = set(), record.y.shape[1] - WINDOW
+    for j, d in zip(*np.nonzero(record.listed[:, first:] & side.inside[:, first:]), strict=True):
+        units, out = record.y[j, first + d], record.suspect[j, first + d]
+        found.add((SALE if units else RUNS if out else ZERO, j))
+        if units and not record.event[d]:
+            found.add((DAYS[record.weekday[d]], j))
+        if not out:
+            found.add((HIGH if units > high[j, d] else LOW, j))
+    return found
+
+
+KEPT, ALL, ANY = "a day outside long runs", "a day", "a day without a sale"
+PARTS = {ANY: (ZERO, RUNS), KEPT: (HIGH, LOW), ALL: (HIGH, LOW, RUNS)}
+
+
+def items_with(found, record, kind, mine) -> int:
+    """How many items of these item-stores have a day of this kind; of the weekdays the one that fewest have."""
+    if kind == EACH:
+        return min(items_with(found, record, day, mine) for day in DAYS)
+    return len({int(record.item[j]) for j in mine if any((part, j) in found for part in PARTS.get(kind, (kind,)))})
+
+
+def test_the_items_behind_each_row_by_hand(apart, written):
+    """Expected, 17: how many items have a day of each kind that a row's recorded numbers count. The closed file has them, the open
+    ones have none."""
+    record, _, ours, _, groups, _ = apart
+    pair = compare.Pair(record, ours)
+    found = having(record, ours, pair.high)
+    want = {(name, row): {kind: items_with(found, record, kind, mine) for kind in KINDS[name]} for name in groups for row, mine in groups[name].items()}
+    assert report.items_behind(pair, groups) == want == {(r["comparison"], r["row"]): r["items_behind"] for r in read(written, CLOSED)["rows"]}
+    assert [want["zero_days", g] for g in FIVE] == [{ZERO: 10, SALE: 10, RUNS: n} for n in (3, 5, 8, 8, 9)] and [want["weekdays", f"FOODS_{d}"] for d in (1, 2, 3)] == [{EACH: n} for n in (17, 17, 16)]
+    assert all(want["high_days", g] == {HIGH: 10, LOW: 10} and want["daily_sales", g] == {SALE: 10} for g in FIVE)
+    closed = {(r["comparison"], r["row"]): r for r in read(written, CLOSED)["rows"]}
+    for name, what in (("zero_days", LOOK), ("daily_sales", MEAN)):
+        assert [closed[name, g]["held_out"]["withheld"] for g in FIVE] == [{what: TOO_FEW.format(RUNS)}, {what: ANOTHER}, {}, {}, {}]
+
+
+# ---------------------------------------------------------------- 5: what is open, in the files
 def test_what_is_open(written):
     """Section 5: these five files. No item by name, nothing that the closed rows hold, no number of days of the report's own, and
     nothing that the program printed."""
@@ -295,7 +458,7 @@ def test_what_is_open(written):
         assert itemcheck.why(f"results/R-1/{f.relative_to(written)}", f.read_bytes().replace(b"simulated", b"fitted-M5")) == ("a packed file, which cannot be read" if f.suffix == ".pdf" else None)
     text = "\n".join(f.read_text() for f in open_files)
     assert not re.search(r"FOODS_\d_\d{3}", text)
-    for name in ("without_each_week", "printed_at", "margin_by_item", "leaves_out"):
+    for name in ("without_each_week", "printed_at", "margin_by_item", "leaves_out", "items_behind"):
         assert name in (written / CLOSED).read_text() and name not in text
     result = read(written, "result.json")
     of_t24 = result.pop("what_the_fit_had_already_shown_on_these_days")
@@ -350,12 +513,91 @@ def test_at_the_real_thresholds_a_set_of_25_items_prints_no_row_by_volume_group(
 
 
 # ---------------------------------------------------------------- 5: nothing by subtraction
-def test_nothing_comes_out_by_subtraction(written, run):
-    """Expected, 10. An attack with the open files alone, on a set in which one item costs a quarter more for good from the start of
-    the window and the best seller sells five times as much. What a difference of two open numbers rests on is asked of the closed
-    record: never of fewer than five items."""
+# By comparison and by the place of an open number that comes from recorded sales: the kind of day that it counts, the other kind,
+# which it gives away too, what it measures, and over which days. None: a limit that was set beforehand
+ROW = ("estimate", "low", "high", "farthest", "recorded", "simulated", "link_between_weeks", "curve")
+PLACES = {
+    "daily_sales": {**dict.fromkeys(ROW, (SALE, SALE, "units", SALE)), "limit": None, "after the rule": (SALE, SALE, "units", KEPT), "over all days": (SALE, SALE, "units", ALL)},
+    "zero_days": {**dict.fromkeys(("after_the_rule", "limit", "link_between_weeks"), (ZERO, SALE, "days without a sale", KEPT)), "over_all_days": (ANY, SALE, "days without a sale", ALL), "share_in_long_runs": (RUNS, KEPT, "days in long runs", ALL)},
+    "weekdays": {**dict.fromkeys(ROW, (EACH, EACH, "a weekday's units", KEPT)), "limit": None},
+    "high_days": dict.fromkeys((*ROW, "limit"), (HIGH, LOW, "high days", KEPT))}
+BETWEEN = {frozenset((SALE, KEPT)): ZERO, frozenset((KEPT, ALL)): RUNS, frozenset((SALE, ALL)): ANY}  # what lies between two sets of days
+
+
+def places(x, at=()) -> list[tuple]:
+    """Where the numbers with a decimal point stand in one open side of a row."""
+    if isinstance(x, dict | list):
+        return [p for k, v in (x.items() if isinstance(x, dict) else ((None, v) for v in x)) for p in places(v, at if k is None else (*at, k))]
+    return [at] if isinstance(x, float) else []
+
+
+def attacked(rows, record, held, ours, groups, scored) -> list[str]:
+    """Expected, 17. What the open rows give, by the arithmetic that anybody can do who knows how many days count, and with T2.4's open
+    number of scored days (`scored`), held against the recorded days one by one. It stops at a number that rests on days of fewer than
+    five items. Returned are the volume groups whose days in long runs it could work out."""
+    window, by, e = slice(-WINDOW, None), {(r["comparison"], r["row"]): r for r in rows}, 5e-4  # e: half of the last digit of a share
+    found, runs = having(record, ours, compare.Pair(record, ours).high), record.suspect[:, window]
+    counts, wider = (record.listed[:, window] & side.inside[:, window] for side in (ours, held))
+    items = lambda kind, name, row: items_with(found, record, kind, groups[name][row])
+
+    open_ones, told, truth = [], 0.0, 0
+    for g in FIVE:  # the days in long runs, by each way that leads there: at least and at most what share of the group's days
+        zero, daily = by["zero_days", g], by["daily_sales", g]["held_out"]
+        ways, days = [], counts[groups["zero_days"][g]]
+        for x in (zero["held_out"], zero["in_sample"]):
+            if "share_in_long_runs" in x:
+                share = x["share_in_long_runs"]["recorded"]
+                ways.append((share - e, share + e))
+            if "over_all_days" in x and "after_the_rule" in x:
+                (a, b), of = (x[k]["recorded"] for k in ("after_the_rule", "over_all_days")), lambda a, b: (b - a) / (1 - a)
+                ways.append((of(a + e, b - e), of(a - e, b + e)))
+        units = daily.get("mean_units_a_day", {}).get("recorded", {})
+        if len(units) == 2:
+            a, b, of = units["after the rule"], units["over all days"], lambda a, b: 1 - b / a
+            ways.append((of(a - 10 * e, b + 10 * e), of(a + 10 * e, b - 10 * e)))
+        if ways:
+            low, high, true = days.sum() * max(low for low, _ in ways), days.sum() * min(high for _, high in ways), int((days & runs[groups["zero_days"][g]]).sum())
+            assert low <= true <= high, f"{g}: the arithmetic is wrong, {low} to {high} and not {true}"
+            assert items(RUNS, "zero_days", g) >= 5, f"{g}: {days.sum() * sum(ways[0]) / 2:.0f} days in long runs, from {items(RUNS, 'zero_days', g)} items"
+            open_ones.append(g)
+            told, truth = told + (low + high) / 2, truth + true
+    rest, everyone = [g for g in FIVE if g not in open_ones], np.concatenate(list(groups["zero_days"].values()))
+    left = int(wider[everyone].sum()) - scored  # all days in long runs
+    assert left == (wider & runs)[everyone].sum() and abs(told - truth) <= counts.sum() * e
+    if rest:
+        n, few = (sum(items(kind, "zero_days", g) for g in rest) for kind in (ALL, RUNS))
+        assert n >= 10 and few >= 5, f"{', '.join(rest)}: {left - told:.0f} days in long runs, from {few} of {n} items"
+
+    for r in rows:
+        name, row, needs, over = r["comparison"], r["row"], set(), {}
+        if name == "prices":  # ten items with a price move stand behind each of its open rows
+            continue
+        for at in (at for side in ("held_out", "in_sample") for at in places(r[side])):
+            of = PLACES[name][at[-1] if at[0] == "mean_units_a_day" else at[0]]  # a number in a new place stops here
+            if of:
+                needs |= {of[0], of[1]}
+                over.setdefault(of[2], set()).add(of[3])
+        needs |= {BETWEEN[frozenset(two)] for days in over.values() for two in combinations(days, 2)}
+        for kind in sorted(needs):
+            assert items(kind, name, row) >= 5, f"{name}, {row}: {items(kind, name, row)} items have {kind}"
+        if name == "daily_sales" and "curve" in r["held_out"]:
+            mine, ends = groups[name][row], [0, *r["held_out"]["curve"]["x"], math.inf]
+            y = (record.y[:, window] * counts)[mine]
+            for a, b in pairwise(ends):
+                n = len(set(record.item[mine][((a < y) & (y <= b)).any(axis=1)].tolist()))
+                assert n >= 5, f"{name}, {row}: {n} items between {a} and {b} units"
+        own = [abs(v) * times for v in floats({k: v for k, v in r["held_out"].items() if k != "says"}) for times in (1, 100)]
+        for number in re.findall(r"\d+\.\d+", " ".join(r["held_out"].get("says", []))):  # a sentence has no number that its row does not have
+            assert number == "0.4" or any(abs(float(number) - v) <= 0.5 * 10 ** -len(number.split(".")[1]) + 1e-9 for v in own), f"{name}, {row}: {number} stands in a sentence only"
+    return open_ones
+
+
+def test_nothing_comes_out_by_subtraction(written, run, apart):
+    """Expected, 10 and 17. An attack with the open files alone, on a set in which one item costs a quarter more for good from the
+    window's second price week on and the best seller sells five times as much. What an open number rests on, and what two of them
+    give together, is asked of the recorded days: never of fewer than five items."""
     result = read(written, "result.json")
-    record, held, ours, *_ = sides_of(run)
+    record, held, ours, _, groups, _ = apart
     lost = record.listed[:, -WINDOW:] & held.side.inside[:, -WINDOW:] & ~ours.inside[:, -WINDOW:]
     assert {run.items[i] for i in record.item[lost.any(axis=1)]} == {run.dearer} and lost.sum() > 300  # so there is something to find
     y, group = record.y[:, -WINDOW:] * (record.listed[:, -WINDOW:] & ours.inside[:, -WINDOW:]), np.repeat([x["volume_group"] for x in run.skus], 6)
@@ -363,17 +605,12 @@ def test_nothing_comes_out_by_subtraction(written, run):
     best = record.item == run.items.index(run.best)
     assert behind(1, y[(group == 1) & ~best].max(), math.inf) == 1 and (y[best] > 2 * y[(group == 1) & ~best].max()).any()  # it has the top of its curve for itself
 
-    pieces = 0
-    for g, r in enumerate((r for r in result["rows"] if r["comparison"] == "daily_sales"), 1):
-        curve = r["held_out"]["curve"]
-        ends = [0, *curve["x"], math.inf]
-        assert len(curve["x"]) == len(curve["recorded"]) == len(curve["simulated"]) > 4
-        found = [behind(g, a, b) for a, b in pairwise(ends)]
-        assert min(found) >= 5, (r["row"], curve["x"][found.index(min(found)) - 1])
-        pieces += len(found)
+    assert attacked(result["rows"], record, held.side, ours, groups, result["what_the_fit_had_already_shown_on_these_days"]["holdout_checks"]["days"]) == FIVE[2:]
+    curves = [r["held_out"]["curve"] for r in result["rows"] if r["comparison"] == "daily_sales"]
+    assert all(len(c["x"]) == len(c["recorded"]) == len(c["simulated"]) > 4 for c in curves) and sum(1 + len(c["x"]) for c in curves) > 60
+    for r, curve in zip((r for r in result["rows"] if r["comparison"] == "daily_sales"), curves, strict=True):
         for side in ("held_out", "in_sample"):  # the two shares of a row are no further point of the curve
             assert "recorded" not in r[side] or r[side]["recorded"] == curve["recorded"][curve["x"].index(r[side]["at"])]
-    assert pieces > 60
 
     twice = 0
     for r in result["rows"]:  # a recorded figure is one number, whichever side it stands on
@@ -394,6 +631,101 @@ def test_nothing_comes_out_by_subtraction(written, run):
     numbers = {int(x) for x in re.findall(r"(?<![\w.-])\d+(?![\w.])", everything)}
     for days in (counted, counted & ~record.suspect[:, -WINDOW:], lost, lost & ~record.suspect[:, -WINDOW:]):
         assert not ({int(days.sum()), *(int(days[group == g].sum()) for g in range(1, 6))} - {0}) & numbers
+
+
+def with_days(apart, kind, n):
+    """The run's record, changed so that exactly n items of volume group 3, or of FOODS_1 for the weekdays, have a day of this kind that
+    counts. Before that every item of every group is given a long run, so that a group is short of days only where this makes it so."""
+    record, _, ours, _, groups, _ = apart
+    y, suspect, high = record.y.copy(), record.suspect.copy(), compare.Pair(record, ours).high.astype(record.y.dtype)
+    now, out = y[:, -WINDOW:], suspect[:, -WINDOW:]
+    now[::6, :3], out[::6, :3] = 0, True  # at each item's first store
+    mine = groups["weekdays"]["FOODS_1"] if kind == EACH else groups["zero_days"][FIVE[2]]
+    others = np.isin(record.item, sorted(set(record.item[mine].tolist()))[n:])
+    if kind == EACH:
+        now[np.ix_(others, record.weekday == 6)] = 0
+    elif kind == RUNS:
+        now[others & out.any(axis=1)] = np.maximum(now[others & out.any(axis=1)], out[others & out.any(axis=1)])
+        out[others] = False
+    else:
+        now[others] = {ZERO: np.where(out, 0, np.maximum(now, 1)), SALE: 0 * now, HIGH: np.minimum(now, high), LOW: np.where(out, 0, high + 1)}[kind][others]
+    return replace(record, y=y, suspect=suspect)
+
+
+def rows_of(record, ours, groups, lines, behind=None):
+    """The closed rows of this record on the held-out side, which stands for the in-sample one too. 200 resamples are enough for what is
+    asked here, since none of it is an interval. behind: report.items_behind()'s, or what is said instead of it."""
+    rng = lambda n: np.random.default_rng(1).multinomial(n, [1 / n] * n, size=200).astype(float)
+    groups = {name: of for name, of in groups.items() if name != "prices"}
+    found = compare.compare(record, ours, groups, compare.Draws(rng(record.week[-1] + 1), rng))
+    return report.joined(found, found, lines, behind or report.items_behind(compare.Pair(record, ours), groups))
+
+
+THIRD = "volume group 3"
+SHORT = {  # expected, 17: what is withheld where four items have such a day. The first group is the one that goes for the third's sake
+    RUNS: {("zero_days", THIRD): {LOOK: TOO_FEW.format(RUNS)}, ("daily_sales", THIRD): {MEAN: TOO_FEW.format(RUNS)}, ("zero_days", FIVE[0]): {LOOK: ANOTHER}, ("daily_sales", FIVE[0]): {MEAN: ANOTHER}},
+    ZERO: {("zero_days", THIRD): {NUMBERS: TOO_FEW.format(ZERO)}, ("daily_sales", THIRD): {MEANS: TOO_FEW.format(ZERO)}},
+    SALE: {("zero_days", THIRD): {NUMBERS: TOO_FEW.format(SALE)}, ("daily_sales", THIRD): {NUMBERS: TOO_FEW.format(SALE)}, ("high_days", THIRD): {NUMBERS: TOO_FEW.format(HIGH)}},
+    HIGH: {("high_days", THIRD): {NUMBERS: TOO_FEW.format(HIGH)}},
+    LOW: {("high_days", THIRD): {NUMBERS: TOO_FEW.format(LOW)}, ("zero_days", THIRD): {NUMBERS: TOO_FEW.format(ZERO)}, ("daily_sales", THIRD): {MEANS: TOO_FEW.format(ZERO)}},
+    EACH: {("weekdays", "FOODS_1"): {NUMBERS: TOO_FEW.format(EACH)}}}
+
+
+@pytest.mark.parametrize("n", [5, 4])
+@pytest.mark.parametrize("kind", SHORT)
+def test_a_number_that_rests_on_days_of_four_items_is_withheld(apart, lines, kind, n):
+    """Expected, 17: with five items all numbers stand, with four they do not, and the attack finds none of them either way."""
+    _, held, ours, _, groups, _ = apart
+    record = with_days(apart, kind, n)
+    whole = rows_of(record, ours, groups, lines)
+    assert next(r for r in whole if (r["comparison"], r["row"]) == next(iter(SHORT[kind])))["items_behind"][kind] == n
+    gone = SHORT[kind] if n == 4 else {}
+    assert {(r["comparison"], r["row"]): r["held_out"]["withheld"] for r in whole if r["held_out"]["withheld"]} == gone
+    rows, scored = report.opened(whole), int((record.listed & held.side.inside & ~record.suspect)[:, -WINDOW:].sum())
+    for r in rows:
+        assert bool(floats(r["held_out"])) == bool(floats(r["in_sample"])) == (NUMBERS not in gone.get((r["comparison"], r["row"]), {}))
+    closed_ways = {row for name, row in gone if name == "zero_days"}
+    assert attacked(rows, record, held.side, ours, groups, scored) == [g for g in FIVE if g not in closed_ways]
+
+
+@pytest.mark.parametrize("kind", SHORT)
+def test_the_attack_finds_what_is_not_withheld(apart, lines, kind):
+    """The same records, opened as if ten items had each kind of day: the attack stops at the four."""
+    _, held, ours, _, groups, _ = apart
+    record = with_days(apart, kind, 4)
+    whole = rows_of(record, ours, groups, lines, {(name, row): dict.fromkeys(KINDS[name], 10) for name, of in groups.items() for row in of})
+    with pytest.raises(AssertionError, match=r"(from|:) 4 items"):
+        attacked(report.opened(whole), record, held.side, ours, groups, int((record.listed & held.side.inside & ~record.suspect)[:, -WINDOW:].sum()))
+
+
+def test_what_the_attack_found_before_these_numbers_were_withheld(written, apart):
+    """The auditor's first finding of round 2 (event 3808), on the written files: 54 days in the first group, where 56 days of three
+    items are the truth. And if that group alone is withheld, T2.4's number of scored days gives it back."""
+    record, held, ours, _, groups, _ = apart
+    scored = read(written, "result.json")["what_the_fit_had_already_shown_on_these_days"]["holdout_checks"]["days"]
+
+    def opened(*keep):
+        return report.opened([{**r, **{side: {**r[side], "withheld": r[side]["withheld"] if r["row"] in keep else {}} for side in ("held_out", "in_sample")}} for r in read(written, CLOSED)["rows"]])
+    with pytest.raises(AssertionError, match="^volume group 1: 54 days in long runs, from 3 items"):
+        attacked(opened(), record, held.side, ours, groups, scored)
+    with pytest.raises(AssertionError, match=r"^volume group 1: \d+ days in long runs, from 3 of 10 items"):
+        attacked(opened(FIVE[0]), record, held.side, ours, groups, scored)
+    assert attacked(opened(*FIVE[:2]), record, held.side, ours, groups, scored) == FIVE[2:]
+
+
+def test_a_closed_group_of_nine_items_cannot_be_found_from_the_others(apart, lines):
+    """Expected, 17: with nine items in the first group no row of it is open, and the second gives up its look over all days."""
+    record, held, ours, _, groups, _ = apart
+    record = with_days(apart, RUNS, 10)
+    nine = {name: {row: mine[6:] if row == FIVE[0] else mine for row, mine in of.items()} for name, of in groups.items()}
+    whole, everyone = rows_of(record, ours, nine, lines), np.concatenate(list(nine["zero_days"].values()))
+    scored = int((record.listed & held.side.inside & ~record.suspect)[everyone, -WINDOW:].sum())
+    assert {(r["comparison"], r["row"]): r["held_out"]["withheld"] for r in whole if r["held_out"]["withheld"]} == {("zero_days", FIVE[1]): {LOOK: ANOTHER}, ("daily_sales", FIVE[1]): {MEAN: ANOTHER}}
+    assert attacked(report.opened(whole), record, held.side, ours, nine, scored) == FIVE[2:]
+    for r in whole:
+        r["held_out"]["withheld"] = r["in_sample"]["withheld"] = {}
+    with pytest.raises(AssertionError, match=r"^volume group 1: \d+ days in long runs, from 9 of 9 items"):
+        attacked(report.opened(whole), record, held.side, ours, nine, scored)
 
 
 @pytest.mark.parametrize("change", [lambda x: x["curve"]["recorded"].__setitem__(1, 0.4711), lambda x: x["mean_units_a_day"]["recorded"].update({"after the rule": 1.4711}), lambda x: x["curve"].update(printed_at=[1]),
@@ -444,8 +776,8 @@ def test_the_opening_sentences():
 @pytest.mark.parametrize("items, share, other, words", [
     (0, 0.0, [], "none of the items."),
     (3, 0.004, ["unlike", "not settled"], "fewer than ten items. With those days 2 of the 21 rows would have another verdict, and 1 of these would be unlike."),
-    (12, 0.0134, ["not settled"], "12 items, 1.3 percent of all days. With those days 1 of the 21 rows would have another verdict, and none of these would be unlike."),
-    (10, 0.0134, [None], "10 items, 1.3 percent of all days. With those days 1 of the 21 rows would have another verdict, and none of these would be unlike."),
+    (12, 0.0134, ["not settled"], "12 items, 1.3 percent of the days that would otherwise count. With those days 1 of the 21 rows would have another verdict, and none of these would be unlike."),
+    (10, 0.0134, [None], "10 items, 1.3 percent of the days that would otherwise count. With those days 1 of the 21 rows would have another verdict, and none of these would be unlike."),
     (9, 0.0134, [], "fewer than ten items. With those days no row would have another verdict.")])
 def test_what_the_days_left_out_do(items, share, other, words):
     """Expected, 7. A row with a result on one set of days only counts as another verdict."""
@@ -465,7 +797,7 @@ def test_the_days_left_out_in_the_whole_report(written, made_again):
 
 
 def held(verdict, there=False, **more):
-    return {"verdict": verdict, "a_difference_is_there": there, "items": 10, "estimate": 0.02, "margin": 0.01, "low": 0.01, "high": 0.03, "limit": 0.05, **more}
+    return {"verdict": verdict, "a_difference_is_there": there, "withheld": {}, "items": 10, "estimate": 0.02, "margin": 0.01, "low": 0.01, "high": 0.03, "limit": 0.05, **more}
 
 
 def test_what_a_verdict_adds():
@@ -488,7 +820,7 @@ def test_the_farthest_reach_in_words(comparison, farthest, at, words):
 
 
 def zero_days(verdict, shown_by, over_all):
-    return {"verdict": verdict, "a_difference_is_there": bool(shown_by), "shown_by": shown_by, "items": 10, "limit": 0.05, "share_in_long_runs": {"recorded": 0.0712, "simulated": 0.0301},
+    return {"verdict": verdict, "a_difference_is_there": bool(shown_by), "shown_by": shown_by, "withheld": {}, "items": 10, "limit": 0.05, "share_in_long_runs": {"recorded": 0.0712, "simulated": 0.0301},
             "after_the_rule": {"estimate": 0.01, "margin": 0.01, "low": 0.0, "high": 0.02}, "over_all_days": {"estimate": over_all, "margin": 0.01, "low": over_all - 0.01, "high": over_all + 0.01}}
 
 
@@ -535,10 +867,8 @@ def test_mean_units_are_printed_beside_daily_sales():
 def test_a_row_whose_weeks_hang_together_says_so_last(lines, link, words):
     """Expected, 9."""
     x = full("weekdays", 8, row="FOODS_1", link_between_weeks=link)
-    says = report.joined([x], [x], lines)[0]["held_out"]["says"]
-    text = (f"The weeks behind this row hang together: {words} from one week to the next, where chance alone mostly stays within about 0.4. Its interval is probably too short, and rates counted on "
-            "independent days do not describe it.")
-    assert (says[-1] == text) if words else not any("hang together" in s for s in says)
+    says = joined([x], [x], lines)[0]["held_out"]["says"]
+    assert (says[-1] == LINKED.format(words, "")) if words else not any("hang together" in s for s in says)
 
 
 @pytest.mark.parametrize("above, have, due", [(4, 18, False), (5, 18, True), (4, 16, False), (5, 16, True), (0, 18, False)])
@@ -595,7 +925,7 @@ def test_the_figure_is_drawn_from_the_open_file(written):
     assert [f"({x})" for x in "abcde"] == re.findall(r"\([a-e]\)", caption) and caption == read(written, CLOSED)["caption"]
     assert "Monday to Sunday. The intervals cover all seven at once. Whether a department is within the limit is judged with a margin for each weekday, which is never wider. (d)" in caption
     assert "A curve has a step only at counts so far apart that at least five items have a day with a sale between two of them." in caption and "In-sample only its verdict is given, so it has no marker." in caption
-    assert "Rows by volume group and by source with fewer than ten items behind them are not printed." in caption
+    assert "Rows by volume group and by source with fewer than ten items behind them are not printed, and neither are numbers that rest on days of fewer than five items." in caption
 
 
 def test_the_caption_says_whether_the_definitions_came_first():
@@ -634,7 +964,7 @@ def test_what_the_count_says(written):
          "limit in 5 of 200 to 190 of 200 sets, the most in zero days, volume group 5, too many zero days (nb), not settled in 10 of 200 to 150 of 200 sets and unlike in 0 of 200 to 45 of 200 sets."),
         ("In zero days, volume group 5, too many zero days (nb) a fitted simulator with a fault of exactly the limit was called within the limit in 190 of 200 sets. The right one is itself off by 0.97 limits there, in the other direction "
          "(medians over the sets), so the calibration's own error can hide a fault as large as the limit."),
-        "In daily sales, volume group 3, k too small (zinb) a fitted simulator with a fault of exactly the limit was called within the limit in 22 of 200 sets.",
+        "In daily sales, volume group 3, k too small (zinb) a fitted simulator with a fault of exactly the limit was called within the limit in 22 of 200 sets.", NO_WORD,
         ("Of the 220 marks written down before the count, 2 were missed: weekday pattern, FOODS_2 (zinb), a right simulator: 23 of 200, where 22 or more is a miss; "
          "daily sales, volume group 4, k too small (edges), wrong by twice the limit: 141 of 200, where 141 or fewer is a miss. "
          "A mark is missed only at a count that a rate exactly at its target would give with a probability below 0.001, so one that holds does not show that the rate is at its target."),
@@ -671,25 +1001,27 @@ def test_what_the_count_says_when_nothing_is_missed():
         if line["mark"]:
             line |= {"mark": "holds", "sets": 200, "count": 200 if line["simulator"] == "twice the limit" else 2}
     says = report.told(x, COUNT_RUN)
-    assert says[7].startswith("Of the 220 marks written down before the count, none was missed. A mark is missed only at") and says[8:] == list(report.LEAN)
+    assert says[8].startswith("Of the 220 marks written down before the count, none was missed. A mark is missed only at") and says[9:] == list(report.LEAN)
     x = read(count_folder(), "result.json")
     slowest = [r for r in x["rates"] if (r["row"], r["fault"], r["simulator"], r["kind"]) == ("volume group 5", "tail too light", "twice the limit", "nb") and r["mark"]]
     slowest[0] |= {"sets": 163, "count": 160, "mark": "holds"}
     x["sets_without_a_fit"] = [{"kind": "nb", "seed": 20270004, "why": "no"}, {"kind": "edges", "seed": 20272009, "why": "no"}]
     says = report.told(x, COUNT_RUN)
-    assert SLOWEST not in says and says[8].startswith("5 of them were not tested") and says[0].endswith("In 2 of them the fit did not converge, so they have no result in any row.")
+    assert SLOWEST not in says and says[9].startswith("5 of them were not tested") and says[0].endswith("In 2 of them the fit did not converge, so they have no result in any row.")
 
 
-@pytest.mark.parametrize("within, own, printed", [((21, 200), -0.5, None), ((22, 200), 0.3, ""), ((22, 200), -0.3, "0.30"), ((13, 100), -0.3, None), ((14, 100), -0.3, "0.30"), ((40, 99), -0.3, None), ((22, 200), None, "")])
+@pytest.mark.parametrize("within, own, printed", [((21, 200), -0.5, None), ((22, 200), 0.3, ""), ((22, 200), -0.3, "0.30"), ((22, 200), -0.1, "0.10"), ((22, 200), -0.0999, ""), ((13, 100), -0.3, None), ((14, 100), -0.3, "0.30"),
+                                                  ((40, 99), -0.3, None), ((22, 200), None, "")])
 def test_where_the_calibrations_own_error_can_hide_a_fault(within, own, printed):
-    """Named from the mark's own count on, by the number of sets; the second sentence only where the fitted right simulator is off
-    against the fault (definitions 4)."""
+    """Expected, 18. Named from the mark's own count on, by the number of sets; the second sentence only where the fitted right
+    simulator is off against the fault by at least a tenth of the limit; and once, what it means where that sentence is missing."""
     line = {"kind": "nb", "simulator": "the limit", "values": "fitted", "fault": "too few zero days", "comparison": "zero_days", "row": "volume group 4", "within the limit": within[0], "sets": within[1], "right_fitted_is_off_by": own}
     said = report.hidden([line], 0.05, 0.001, 100)
     if printed is None:
         assert said == []
         return
     assert said[0].startswith(f"In zero days, volume group 4, too few zero days (nb) a fitted simulator with a fault of exactly the limit was called within the limit in {within[0]} of {within[1]} sets.")
+    assert said[1:] == ([] if printed else [NO_WORD]) and report.hidden([line, {**line, "right_fitted_is_off_by": -0.5}, line], 0.05, 0.001, 100).count(NO_WORD) == (not printed)
     assert said[0].endswith("sets." if not printed else f"The right one is itself off by {printed} limits there, in the other direction (medians over the sets), so the calibration's own error can hide a fault as large as the limit.")
 
 
@@ -742,7 +1074,7 @@ def test_no_sentence_draws_a_conclusion_from_not_settled(written):
 
 def test_a_row_that_claims_a_difference_says_how_often_a_right_simulator_showed_one(lines):
     """1.6 (prof-stats' r1, B3; event 3591, B3). Expected, 12."""
-    says = lambda x: report.joined([x], [x], lines)[0]["held_out"]["says"]
+    says = lambda x: joined([x], [x], lines)[0]["held_out"]["says"]
     kinds = lambda n, of="": ", ".join(f"{n} of 200 ({kind}{of})" for kind in ("nb", "zinb", "edges"))
     claims = full("daily_sales", 10, row="volume group 1")
     assert SHOWED.format(kinds(9), kinds(6)) in says(claims) and says(claims)[0].startswith("A difference is there")
@@ -913,6 +1245,15 @@ def test_simulated_files_are_never_read_as_m5s(run, place, tmp_path, monkeypatch
     (out / "result.json").write_text(json.dumps(read(out, "result.json") | {"data_origin": "fitted-M5"}))
     with pytest.raises(ValueError, match="simulated files, never read as M5"):
         call_report(monkeypatch, tmp_path / "written", [place[0], str(out), *place[2:4]])
+
+
+def test_the_kits_generator_leaves_its_record_in_a_folder_of_its_own(run):
+    """The auditor's third finding of round 2 (event 3808). scripts/worlds.py writes a result.json to the folder of the run that it is
+    in. In a registered run of these tests that would be the tests' own record, which would then speak of the kit's worlds."""
+    worlds = json.loads((run.worlds / "index.json").read_text())["worlds"]
+    assert read(run.generator, "result.json")["metrics"]["worlds"] == len(worlds) > 400
+    ours = os.environ.get("HARNESS_RUN_DIR")
+    assert ours is None or Path(ours) != run.generator and not (Path(ours) / "result.json").exists()
 
 
 def test_no_test_store_and_no_sealed_file_is_opened(run, written):
