@@ -165,7 +165,9 @@ def main():
         file = Path(tree, FILE)
         known = changes(file.read_text())
         tried = {tuple(row[1:]): row[0] for row in map(json.loads, ask.list.read_text().splitlines())}  # the last row for a change counts
-        left = [k for k in known if k not in before and (tried.get(k) == MAYBE if ask.again else k not in tried)]
+        every = [k for k in known if k not in before]
+        random.Random(0).shuffle(every)  # before the tried ones go, so that two parts have nothing in common whatever the list has by then
+        left = [k for k in every[ask.part::ask.of] if (tried.get(k) == MAYBE if ask.again else k not in tried)]
         print(f"{len(known)} changes, {sum(k in tried for k in known)} tried, {sum(tried.get(k) in (MAYBE, NO) for k in known)} of them not noticed; {len(left)} to try", flush=True)
         if ask.count or not left:
             return
@@ -181,8 +183,7 @@ def main():
         if whole is None or whole.returncode:
             sys.exit("the tests do not pass as they are" + (f":\n{whole.stdout[-2000:]}" if whole else " within an hour"))
         of, seconds = json.loads(lines.read_text())
-        random.Random(0).shuffle(left)
-        for k in left[ask.part::ask.of]:
+        for k in left:
             if time.monotonic() - start > 60 * ask.minutes:
                 break
             its, changed = known[k]
