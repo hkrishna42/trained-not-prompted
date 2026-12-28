@@ -182,13 +182,26 @@ def test_after_a_served_model_mismatch_the_calls_are_new_from_its_day(lab, plan,
     assert run.result["calls_from_file"] == carried
 
 
+def test_a_mismatch_is_one_of_the_run_whose_log_is_played(lab):
+    """10.4, the same rule in a third run. The second ended before it had a log, so "the latest run before it … that has one takes its place",
+    and that one ended with the mismatch. The note that serves the third run cites the second, whose machine was lost."""
+    lab.plays(1, "om")
+    lab.note(1, arm="llm-A", cause="served-mismatch", shown="infrastructure_failure")
+    lab.earlier(2, arm="llm-A", extra=("--cap-usd", "1000"), **lab.sha)
+    lab.second_note(2, arm="llm-A")
+    run = lab.plays(3)
+    assert run.exit == 0, run.said
+    assert (lab.orders(3), len(run.asked)) == ("1" + "3" * (T - 1), T - 1)
+    assert run.result["calls_from_file"] == 1
+
+
 def test_an_episode_that_a_budget_stop_broke_off_keeps_its_days(lab):
     """10.5: "one that was broken off keeps the days that were played (10.4)", and 10.4: "a budget stop included", the calls are new from the
     first of the last transport fallbacks. The first run's cap ends on day 2, after a reply and a fallback. The stop is the first run's:
     the second one has a cap of its own and is not stopped."""
     first = lab.plays(1, "of", cap="0.8")
     assert first.result["llm"]["budget_stop"] and len(first.calls) == 4, first.said
-    lab.event("question", "lead", id="Q-001", text="May the cap be raised?", task="T3.5b")
+    lab.event("question", "lead", id="Q-001", text="May the cap be raised?", blocking="T3.5b")
     lab.event("answer", "hari", id="Q-001", text="Yes, to 1000.")
     lab.note(1, "REPLAY 10.5", arm="llm-A", cause="budget-stop", answer="Q-001")
     run = lab.plays(2)

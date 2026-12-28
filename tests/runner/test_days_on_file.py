@@ -11,9 +11,9 @@ THE INTERFACE (D-0412). The text leaves these open, and a test needs one answer 
    form that serves the run. There is no argument for it, because 7.1's stop 9 lets a command differ from its line in the episodes
    and the cap alone. In the note's `files` a file has its path in the run's folder as its name.
 3. A run that takes the place of one that is set aside is started with ./h run exec --decision D-<n>, and that decision's choice,
-   as the ledger keeps it, names the run that is set aside.
+   as the ledger keeps it, names the run that is set aside. A further run finds it through the run that its note cites.
 4. An earlier run is stale if a freeze that it recorded has another tree now, as in ./h check (C4).
-5. --anew: nothing comes from file (10.8).
+5. --anew: nothing comes from file, and no note serves the run (10.8).
 6. result.json of every official run has `note_seq`, the sequence number of the note that serves it, or null, and `from_file`, a list
    with one object for each episode that has days from file: world_id, eval_seed, first_attempt (the ID of the run whose file was
    played), days (their number) and otherwise (on how many of them the arm now answered otherwise). For an arm that calls a model
@@ -335,15 +335,74 @@ def that_served_a_run_before(lab):
     lab.earlier(2, "11122")
 
 
-@pytest.mark.parametrize("before", [of_somebody_else, for_another_arm, for_other_episodes, that_served_a_run_before], ids=lambda x: x.__name__)
+def on_a_run_before_the_last(lab):
+    that_served_a_run_before(lab)
+    lab.second_note(1)
+
+
+def on_a_run_that_ended_ok(lab):
+    lab.note(1)
+    lab.earlier(2, "1" * T, finished=(0,), code=0)
+    lab.note(2)
+
+
+def filed_before_that_run_had_ended(lab):
+    lab.note(1)
+    lab.earlier(2, "11122", code=None)
+    lab.second_note(2, files=lab.hashes(2))
+    lab.ends(2, 1)
+
+
+@pytest.mark.parametrize("before", [of_somebody_else, for_another_arm, for_other_episodes, that_served_a_run_before, on_a_run_before_the_last,
+                                    on_a_run_that_ended_ok, filed_before_that_run_had_ended], ids=lambda x: x.__name__)
 def test_a_note_that_does_not_count_brings_nothing_from_file(lab, before):
-    """7.1: "A note counts only if all of these hold. A run whose note does not count has no note": it was filed by run-operator, it
-    names the arm and exactly the run's episodes, and "One note serves one run", the first later one. The runner may refuse such a run
-    or play it from day 0 (7.1's stop 1 finds it), but it plays nothing from file."""
+    """7.1: "A note counts only if all of these hold. A run whose note does not count has no note": it was filed by run-operator; "The harness
+    records the cited run as failed, with its end before the note"; and the cited run "is the latest earlier run of that arm, not stale,
+    that holds the episode in its command". It names the arm and exactly the run's episodes, and "One note serves one run", the first
+    later one. The runner may refuse such a run or play it from day 0 (7.1's stop 1 finds it), but it plays nothing from file."""
     lab.earlier(1, "11111")
     before(lab)
     run = lab.run(3, "3" * T)
     assert run.exit and run.started == 0 or (lab.orders(3), run.result["note_seq"], run.result["from_file"]) == ("3" * T, None, [])
+
+
+# 7.1: "The uniqueness key … For each (arm, world, eval seed, training seed, …) there is exactly one completed official episode." So days that
+# another arm, or ppo with another training seed, played on the same world and evaluation seed are days of another episode.
+@pytest.fixture
+def ppo(lab):
+    """The lab with ppo's checkpoints of two training seeds; ppo(104) is what its runs of that seed are started with."""
+    lab.trains("ppo", "ppo", seeds=(104, 105))
+    lab.freeze("arm:ppo", "experiments/arms/ppo.py", "checkpoints/ppo")
+    return lambda seed: {"arm": "ppo", "extra": ("--train-seed", str(seed))}
+
+
+def test_a_note_serves_the_training_seed_that_it_names_and_no_other(lab, ppo):
+    """7.1: a note serves the first later run that "holds exactly those episodes", and an episode is written "<world ID>/<evaluation
+    seed>/<training seed, or ->". Here a run of 105 comes between the run of 104 that broke off and its retry. It plays nothing from
+    file, and the note then still serves the retry."""
+    lab.earlier(1, "11111", **ppo(104))
+    note = lab.note(1, arm="ppo")
+    other, retry = lab.run(2, "2" * T, **ppo(105)), lab.run(3, "3" * T, **ppo(104))
+    assert (other.exit, retry.exit) == (0, 0), other.said + retry.said
+    assert (lab.orders(2), lab.orders(3)) == ("2" * T, "11111" + "3" * 7)
+    assert (other.result["note_seq"], other.result["from_file"], retry.result["note_seq"]) == (None, [], note)
+
+
+def test_only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file(lab, ppo):
+    """10.4: "the latest run before it, not stale, that has one takes its place", which means a file for the episode. The later files here are of
+    another training seed and of another arm. 7.1 "reads every official run", so the dev run after the note neither uses it up nor
+    counts as the latest."""
+    lab.earlier(1, "11111", **ppo(104))
+    lab.note(1, arm="ppo")
+    lab.earlier(2, "222222", **ppo(105))
+    lab.earlier(3, "333333", arm="naive")
+    lab.earlier(4, **ppo(104))
+    lab.second_note(4, arm="ppo")
+    lab.earlier(5, finished=(0,), code=0, kind="dev", **ppo(104))
+    run = lab.run(6, "6" * T, **ppo(104))
+    assert run.exit == 0, run.said
+    assert lab.orders(6) == "11111" + "6" * 7
+    assert of_seed(run) == (rid(1), 5)
 
 
 def test_a_note_filed_after_the_run_began_brings_nothing_from_file(lab):

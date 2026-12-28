@@ -147,16 +147,17 @@ class Lab:
         tree, n = self.harness.tree_hash(paths)
         self.event("freeze", "lead", name=name, paths=list(paths), tree=tree, files=n, version=1)
 
-    def trains(self, arm, *places):
+    def trains(self, arm, *places, seeds=(104,)):
         """The planned arm under this trained arm's name, with a stand-in for the code of its input counts, and at each of these places
-        under checkpoints/ a file of training seed 104. No two of the files are alike. Nothing is frozen."""
+        under checkpoints/ a file for each of these training seeds. No two of the files are alike. Nothing is frozen."""
         import torch
         shutil.copyfile(self.tree / "experiments/arms/planned.py", self.tree / f"experiments/arms/{arm.replace('-', '_')}.py")
         counts = TRAIN.replace("COUNTS", "").replace("IMPORTED", "").replace("FEATURES", "").replace('checkpoint["limit"]', "100.0")
         (self.tree / "experiments/ppo/train.py").write_text(counts)
         for place in places:
             (self.tree / "checkpoints" / place).mkdir(parents=True, exist_ok=True)
-            torch.save({"train_seed": 104, "place": place}, self.tree / "checkpoints" / place / "104.pt")
+            for seed in seeds:
+                torch.save({"train_seed": seed, "place": place}, self.tree / "checkpoints" / place / f"{seed}.pt")
 
     def folder(self, n):
         return self.tree / "results" / rid(n)
@@ -203,9 +204,11 @@ class Lab:
             self.ends(n, code)
 
     def note(self, failed, kind="RETRY 10.4", *, arm="planned", plays="all", cause="machine-lost", shown="log", files="ledger", actor="run-operator", **more):
-        """The run-operator's note in the form of protocol 7.1, which cites run `failed`; its sequence number."""
+        """The run-operator's note in the form of protocol 7.1, which cites run `failed`; its sequence number. "The first line of the note has this
+        form, and a program reads nothing else of it", so there is a second line."""
         parts = {"arm": arm, "failed": rid(failed), "plays": plays, "cause": cause, "shown": shown, "files": files, **more}
-        return self.event("note", actor, text=" | ".join([kind, *(f"{k}={v}" for k, v in parts.items())]), task="T3.5b")
+        form = " | ".join([kind, *(f"{k}={v}" for k, v in parts.items())])
+        return self.event("note", actor, text=f"{form}\nIn words: the run broke off, and files=lost was looked at.", task="T3.5b")
 
     def hashes(self, n, *names):
         """What a note's `files` says of these files of run n: by default of its episodes.jsonl and of seed 0's days "where it has them" (10.4)."""

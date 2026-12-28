@@ -91,6 +91,7 @@ RETRY = [f"{DAYS}a_retry_plays_the_days_on_file_and_then_the_arms_answers[{ends}
 THIRD, REFUSED, NOTE = (f"{DAYS}{x}" for x in ("a_third_run_plays_from_the_right_file", "a_file_that_is_not_what_the_first_attempt_left_is_refused",
                                                "a_note_that_does_not_count_brings_nothing_from_file"))
 ASIDE, NEW = f"{DAYS}the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day", f"{CALLS}the_calls_are_new_from_the_day_that_10_4_names"
+SEED = f"{DAYS}a_note_serves_the_training_seed_that_it_names_and_no_other"
 MISMATCH = f"{CALLS}after_a_served_model_mismatch_the_calls_are_new_from_its_day"
 GONE, HALF = f"{CALLS}an_episode_whose_answers_are_gone_is_not_asked_anew", "a call that ended between its two tries, after a transport fallback"
 WHOLE = [f"{CALLS}an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[{x}]" for x in (
@@ -132,6 +133,15 @@ TO_COME = [
     ("a note on any arm counts", None, [f"{NOTE}[for_another_arm]"]),
     ("a note counts whatever episodes it plays", None, [f"{NOTE}[for_other_episodes]"]),
     ("a note serves every later run", None, [f"{NOTE}[that_served_a_run_before]"]),
+    ("a note counts whichever earlier run it cites", None, [f"{NOTE}[on_a_run_before_the_last]"]),
+    ("a note counts whether the cited run failed or ended ok", None, [f"{NOTE}[on_a_run_that_ended_ok]"]),
+    ("a note counts though the cited run ended after it", None, [f"{NOTE}[filed_before_that_run_had_ended]"]),
+    ("a note counts whatever training seed it is about", None, [SEED]),
+    ("a note serves the arm's next run, whatever its training seed", None, [SEED]),
+    ("an earlier file counts whatever training seed it is of", None, [f"{DAYS}only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"]),
+    ("an earlier file counts whatever arm it is of", None, [f"{DAYS}only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"]),
+    ("a dev run counts as an attempt", None, [f"{DAYS}only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"]),
+    ("all lines of a note are read and not the first alone", None, [*RETRY, f"{THIRD}[its_folder_is_gone]"]),
     ("a note counts that was filed after the run began", None, [f"{DAYS}a_note_filed_after_the_run_began_brings_nothing_from_file"]),
     ("--anew is taken and changes nothing", None, [f"{DAYS}with_the_argument_of_10_8_nothing_comes_from_file"]),
     # ---- a run that is set aside
@@ -156,6 +166,7 @@ TO_COME = [
     ("day 0 is taken for no day at all", None, [f"{CALLS}transport_fallbacks_from_the_first_day_on_are_all_asked_anew", f"{MISMATCH}[on day 0]"]),
     ("the reply of another model stands", None, [f"{MISMATCH}[on day 2]", f"{MISMATCH}[on day 0]"]),
     ("the transport fallback before a mismatch is asked anew", None, [f"{MISMATCH}[on day 2]"]),
+    ("whether it was a mismatch is read from the note that serves the run", None, [f"{CALLS}a_mismatch_is_one_of_the_run_whose_log_is_played"]),
     ("the first run's budget stop stops the second run", None, [f"{CALLS}an_episode_that_a_budget_stop_broke_off_keeps_its_days"]),
     ("transport fallbacks from file do not count towards the outage", None, [f"{CALLS}transport_fallbacks_from_file_count_towards_the_outage"]),
     ("the prompt is not compared with the logged one", None, [f"{CALLS}the_runner_stops_at_a_prompt_that_is_not_the_logged_one"]),
