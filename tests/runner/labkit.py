@@ -103,9 +103,13 @@ def rid(n):
     return f"R-20270101-00000{n}-00000{n}"  # the form of ./h run exec
 
 
+def days(orders):
+    """The lines of a file of the days played: these orders, one digit a day on both SKUs, at the price index of the day's number."""
+    return [{"day": day, "action": {"price": [day % 8] * 2, "order": [int(x)] * 2}} for day, x in enumerate(orders)]
+
+
 def day_lines(orders):
-    """The file of the days played in which every day has these orders, one digit a day, and the price index of its number."""
-    return "".join(json.dumps({"day": day, "action": {"price": [day % 8] * 2, "order": [int(x)] * 2}}) + "\n" for day, x in enumerate(orders))
+    return "".join(json.dumps(x) + "\n" for x in days(orders))
 
 
 class Lab:
@@ -160,6 +164,10 @@ class Lab:
     def days_file(self, n, seed=0):
         return self.folder(n) / "blobs" / f"{self.world['world_id']}__seed{seed}.jsonl"
 
+    def played(self, n, seed=0):
+        """What that file holds, line by line; nothing if there is none."""
+        return lines(self.days_file(n, seed))
+
     def starts(self, n, arm, argv, **other):
         """Run n's folder and its start in the ledger, as ./h run exec files an official one."""
         self.folder(n).mkdir(parents=True)
@@ -178,15 +186,15 @@ class Lab:
     def argv(self, arm, seeds, *extra):
         return ["--arm", arm, "--world", self.file, *extra, "--seeds", *map(str, seeds)]
 
-    def earlier(self, n, days=None, *, arm="planned", seeds=(0,), finished=(), code=1, extra=(), left=None, **other):
-        """Run n made by hand: an official run that broke off. days has, for each evaluation seed, the orders in its file of the days
+    def earlier(self, n, kept=None, *, arm="planned", seeds=(0,), finished=(), code=1, extra=(), left=None, **other):
+        """Run n made by hand: an official run that broke off. kept has, for each evaluation seed, the orders in its file of the days
         played (a str is seed 0's), finished the seeds with a record, left any other file by its name. code is the harness's exit
         code, None if it recorded no end."""
         self.starts(n, arm, self.argv(arm, seeds, *extra), **other)
         train = int(extra[1]) if extra[:1] == ("--train-seed",) else None
         files = {"stdout.log": "ended\n", "episodes.jsonl": "".join(json.dumps(
             {"arm": arm, "run_id": rid(n), "world_id": self.world["world_id"], "eval_seed": s, "train_seed": train}) + "\n" for s in finished)}
-        for seed, orders in ({0: days} if isinstance(days, str) else days or {}).items():
+        for seed, orders in ({0: kept} if isinstance(kept, str) else kept or {}).items():
             files[str(self.days_file(n, seed).relative_to(self.folder(n)))] = day_lines(orders)
         for name, text in (files | (left or {})).items():
             (self.folder(n) / name).parent.mkdir(exist_ok=True)

@@ -140,7 +140,8 @@ def test_a_line_cut_off_in_the_middle_is_no_answer(lab, outage):
     lab.note(1, arm="llm-A")
     run = lab.plays(2)
     assert run.exit == 0, run.said
-    assert (lab.orders(2), run.result["calls_from_file"]) == ("11001" + "2" * 25, 7)
+    assert lab.orders(2) == "11001" + "2" * 25
+    assert run.result["calls_from_file"] == 7
 
 
 def test_a_log_counts_as_lost_from_the_day_that_the_note_gives(lab, outage):
@@ -152,7 +153,8 @@ def test_a_log_counts_as_lost_from_the_day_that_the_note_gives(lab, outage):
     lab.notes_the_end_of(1, result, files="lost:5," + lab.hashes(1, LOG))
     run = lab.plays(2)
     assert run.exit == 0, run.said
-    assert (lab.orders(2), run.result["calls_from_file"]) == ("11001" + "2" * 25, 7)
+    assert lab.orders(2) == "11001" + "2" * 25
+    assert run.result["calls_from_file"] == 7
 
 
 def test_after_a_served_model_mismatch_the_calls_are_new_from_its_day(lab):
@@ -163,7 +165,8 @@ def test_after_a_served_model_mismatch_the_calls_are_new_from_its_day(lab):
     lab.note(1, arm="llm-A", cause="served-mismatch", shown="infrastructure_failure")
     run = lab.plays(2)
     assert run.exit == 0, run.said
-    assert (lab.orders(2), len(run.asked), run.result["calls_from_file"]) == ("10" + "2" * 28, 28, 3)
+    assert (lab.orders(2), len(run.asked)) == ("10" + "2" * 28, 28)
+    assert run.result["calls_from_file"] == 3
 
 
 def test_an_episode_that_a_budget_stop_broke_off_keeps_its_days(lab):
@@ -177,8 +180,8 @@ def test_an_episode_that_a_budget_stop_broke_off_keeps_its_days(lab):
     lab.note(1, "REPLAY 10.5", arm="llm-A", cause="budget-stop", answer="Q-001")
     run = lab.plays(2)
     assert run.exit == 0, run.said
-    assert (lab.orders(2), len(run.asked), run.result["calls_from_file"]) == ("1" + "2" * 29, 29, 1)
-    assert run.result["llm"]["budget_stop"] is False
+    assert (lab.orders(2), len(run.asked)) == ("1" + "2" * 29, 29)
+    assert (run.result["calls_from_file"], run.result["llm"]["budget_stop"]) == (1, False)
 
 
 def test_transport_fallbacks_from_file_count_towards_the_outage(lab, outage):
@@ -212,7 +215,9 @@ def test_a_log_that_is_not_what_the_first_attempt_left_is_refused(lab, outage, w
     log, result = outage
     lab.broke(1, "".join(log if what == "changed" else [*log[:3], *log[4:]]), result)
     if what == "changed":
-        (lab.folder(1) / LOG).write_text("".join(log).replace('\\"order\\": 1', '\\"order\\": 9', 1))
+        one, nine = '\\"order\\": 1', '\\"order\\": 9'
+        assert one in log[0]
+        (lab.folder(1) / LOG).write_text("".join(log).replace(one, nine, 1))
     lab.notes_the_end_of(1, result)
     run = lab.plays(2)
     assert run.exit and run.started == 0 and run.episodes is None and run.asked == []
@@ -253,7 +258,8 @@ def test_calls_and_tokens_count_the_lines_from_file_and_the_cost_does_not(third)
     retry itself booked." One reply costs 0.125, and the third run made 24 calls. The client's own totals agree with that."""
     _, _, run = third
     [e], result = run.episodes, run.result
-    assert (len(run.asked), result["calls_from_file"], e["api_calls"], result["api_calls"]) == (24, 8, 32, 32)
+    assert (len(run.asked), e["api_calls"], result["api_calls"]) == (24, 32, 32)
+    assert result["calls_from_file"] == 8
     assert e["cost_usd"] == result["cost_usd"] == result["llm"]["charged_usd"] == 3.0
     assert result["llm"]["reported_usd"] + result["llm"]["reserved_usd"] == 3.0
     assert [e[k] for k in ("input_tokens", "output_tokens")] == [sum(c[k] or 0 for c in run.calls) for k in ("input_tokens", "output_tokens")]

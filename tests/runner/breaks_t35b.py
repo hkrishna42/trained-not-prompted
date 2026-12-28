@@ -35,12 +35,16 @@ BREAKS = [
     # ---- what the reference planners report (T3.3b's review, m4 to m6)
     ("the count of re-plans stays 0", [(REFDP, "                self.replans += 1\n", "")],
      [f"{REPORTS}each_re_plan_is_counted_and_listed_with_its_sku_and_day[three days forgotten-{arm}]" for arm in ("oracle", "oracle-list")]),
+    ("the count of re-plans starts at 1", [(REFDP, "self.replan_log = None, None, 0, 0, []", "self.replan_log = None, None, 0, 1, []")],
+     [f"{REPORTS}each_re_plan_is_counted_and_listed_with_its_sku_and_day[no plan forgets-{arm}]" for arm in ("oracle", "oracle-list")]),
     ("a re-plan's day is always 0", [(REFDP, '{"sku": i, "day": self.t, "method"', '{"sku": i, "day": 0, "method"')],
      [f"{REPORTS}each_re_plan_is_counted_and_listed_with_its_sku_and_day[three days forgotten-{arm}]" for arm in ("oracle", "oracle-list")]),
     ("hindsight's status is always 0", [(REFMIP, SKU_KEYS + " for r", SKU_KEYS + ' | {"status": 0} for r')],
      [f"{REPORTS}hindsights_status_is_the_solvers"]),
     ("hindsight's plan value is its bound", [(REFMIP, SKU_KEYS + " for r", SKU_KEYS + ' | {"incumbent": r["bound"]} for r')],
      [f"{REPORTS}hindsights_plan_value_is_what_its_plan_earns"]),
+    ("main() writes no line by SKU", [(RUNNER, 'if "by_sku" in d:', 'if "by_sku" in d and kind is None:')],
+     [f"{REPORTS}a_reference_arms_run_of_every_kind_writes_its_line_by_sku[{kind}]" for kind in ("smoke", "dev", "tune", "analysis", "official")]),
     ("main() drops the line by SKU in tune and analysis runs", [(RUNNER, 'if "by_sku" in d:', 'if "by_sku" in d and kind not in ("tune", "analysis"):')],
      [f"{REPORTS}a_reference_arms_run_of_every_kind_writes_its_line_by_sku[{kind}]" for kind in ("tune", "analysis")]),
     ("ppo and ppo-ref write lines by SKU too", [(RUNNER, "    if arm in BY_SKU:\n", "    if arm in (*BY_SKU, *TRAINED):\n")],
@@ -79,6 +83,87 @@ BREAKS = [
     ("every run keeps a file in blobs/", [(RUNNER, '                e = d["summary"]\n', ('                e = d["summary"]\n                (run_dir / "blobs").mkdir(exist_ok=True)\n'
       '                (run_dir / "blobs" / f"{w.stem}__seed{s}.jsonl").write_text("{}")\n'))], AS_BEFORE),
 ]
+RETRY = [f"{DAYS}a_retry_plays_the_days_on_file_and_then_the_arms_answers[{ends}]" for ends in ("the arm's process", "the whole group")]
+THIRD, REFUSED, NOTE = (f"{DAYS}{x}" for x in ("a_third_run_plays_from_the_right_file", "a_file_that_is_not_what_the_first_attempt_left_is_refused",
+                                               "a_note_that_does_not_count_brings_nothing_from_file"))
+ASIDE, NEW = f"{DAYS}the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day", f"{CALLS}the_calls_are_new_from_the_day_that_10_4_names"
+WHOLE = [f"{CALLS}an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[{x}]" for x in (
+    "the first replay", "ended before it had copied the log", "ended after it had copied the log")]
+# what T3.5b's code then does wrong, its replacements (None until the code exists), [the tests that must turn red]
+TO_COME = [
+    # ---- the file of the days played
+    ("the answers are written when the episode is over", None, [f"{DAYS}each_answer_is_on_disk_before_the_arm_hears_the_next_morning"]),
+    ("a line of the file has the day's profit too", None, [f"{DAYS}each_answer_is_on_disk_before_the_arm_hears_the_next_morning"]),
+    ("the run has one file for all its episodes", None, [f"{DAYS}there_is_one_file_for_each_episode_and_it_stays_with_the_run"]),
+    ("the days are not flushed to the disk", None, [f"{DAYS}each_day_is_flushed_to_the_disk"]),
+    # ---- the retry
+    ("on the days from file the arm's own answers are played", None, RETRY),
+    ("the arm does not hear the mornings of the days from file", None, RETRY),
+    ("a day counts as answered otherwise only if the orders differ", None, [f"{DAYS}the_result_counts_the_days_on_which_the_arm_now_answers_otherwise"]),
+    ("a day from file is copied when it is played, not before the first day", None, [f"{DAYS}the_copy_is_whole_before_the_first_day"]),
+    ("the copy is written line by line under its own name", None,
+     [f"{DAYS}the_copy_is_made_in_one_step", f"{CALLS}the_copy_of_the_log_is_made_in_one_step_before_the_first_day"]),
+    # ---- whose file
+    ("only the run that the note cites is looked at", None, [f"{THIRD}[ended_before_it_had_a_file]", f"{THIRD}[its_folder_is_gone]",
+     f"{DAYS}the_days_of_an_episode_stand_when_a_further_run_breaks_off_in_an_earlier_one", f"{DAYS}a_further_run_of_an_episode_that_is_set_aside_does_the_same"]),
+    ("the first run that has a file is taken and not the latest", None, [f"{THIRD}[five_of_two_runs]"]),
+    ("a stale run's file is played", None, [f"{THIRD}[the_one_before_is_stale]"]),
+    ("a run stops if no run before it has a file", None, [f"{THIRD}[neither_has_a_file]"]),
+    ("a file that the note calls lost stops the run", None, [f"{THIRD}[its_folder_is_gone]", f"{THIRD}[no_file_is_left]"]),
+    ("the day in files=lost:<day> is not read", None, [f"{THIRD}[lost_from_day_4]", f"{CALLS}a_log_counts_as_lost_from_the_day_that_the_note_gives"]),
+    ("a line that was cut off in the middle stops the run", None, [f"{THIRD}[cut_in_the_middle]", f"{CALLS}a_line_cut_off_in_the_middle_is_no_answer"]),
+    ("a finished episode comes from file too", None,
+     [f"{DAYS}a_finished_episode_is_played_anew_and_the_one_that_broke_off_is_not", f"{DAYS}after_a_programming_error_the_other_episodes_are_played_anew"]),
+    ("oracle, oracle-list and hindsight play from file too", None, [f"{DAYS}a_reference_arm_is_retried_from_day_0[{arm}]" for arm in ("oracle", "oracle-list", "hindsight")]),
+    # ---- which file may be played, and by which note
+    ("no sha256 is compared", None, [f"{REFUSED}[changed_after_the_harness_recorded_it]", f"{REFUSED}[changed_after_the_note]",
+                                     f"{CALLS}a_log_that_is_not_what_the_first_attempt_left_is_refused[changed]"]),
+    ("a file whose sha256 stands nowhere is played", None, [f"{REFUSED}[recorded_nowhere]"]),
+    ("a file that is gone counts as lost though the note does not say so", None, [f"{REFUSED}[gone_and_not_noted_as_lost]"]),
+    ("a gap in the days is passed over", None, [f"{REFUSED}[without_the_line_of_day_2]", f"{CALLS}a_log_that_is_not_what_the_first_attempt_left_is_refused[a day missing]"]),
+    ("a note of anybody counts", None, [f"{NOTE}[of_somebody_else]"]),
+    ("a note on any arm counts", None, [f"{NOTE}[for_another_arm]"]),
+    ("a note counts whatever episodes it plays", None, [f"{NOTE}[for_other_episodes]"]),
+    ("a note serves every later run", None, [f"{NOTE}[that_served_a_run_before]"]),
+    ("a note counts that was filed after the run began", None, [f"{DAYS}a_note_filed_after_the_run_began_brings_nothing_from_file"]),
+    ("--anew is taken and changes nothing", None, [f"{DAYS}with_the_argument_of_10_8_nothing_comes_from_file"]),
+    # ---- a run that is set aside
+    ("the episodes of a run that is set aside are played anew", None, [f"{ASIDE}[a trajectory]", f"{ASIDE}[one episode's answers]", *WHOLE]),
+    ("an episode is played from file though its record is gone", None, [f"{ASIDE}[the records]"]),
+    ("only the run that the decision started plays the episode to its last day", None, [f"{DAYS}a_further_run_of_an_episode_that_is_set_aside_does_the_same", *WHOLE[1:]]),
+    ("a model is asked anew for an episode whose answers are gone", None, [f"{CALLS}an_episode_whose_answers_are_gone_is_not_asked_anew"]),
+    # ---- from which day on a model's calls are new
+    ("the last day on file is asked anew, though it has a reply", None, [f"{NEW}[a reply]", f"{NEW}[a second try that brought a reply]"]),
+    ("they are new from the first day that is not on file, after transport fallbacks too", None, [
+        f"{NEW}[a transport fallback]", f"{NEW}[a second try that timed out]", f"{NEW}[the outage]",
+        f"{CALLS}an_episode_that_a_budget_stop_broke_off_keeps_its_days", f"{CALLS}a_run_lost_after_its_record_asks_only_its_last_fallbacks_anew"]),
+    ("they are new from the first transport fallback of the episode", None, [f"{NEW}[{x}]" for x in (
+        "a reply after a transport fallback", "a refusal", "a reply that is prose", "a timeout after a transport fallback", "the outage")]),
+    ("a timeout is taken for a transport fallback", None, [f"{NEW}[a timeout]", f"{NEW}[a timeout after a transport fallback]"]),
+    ("a second try that timed out is taken for a timeout", None, [f"{NEW}[a second try that timed out]", f"{NEW}[the outage]"]),
+    ("a call is on file when its first try has ended", None, [f"{NEW}[a call that ended between its two tries]"]),
+    ("the reply of another model stands", None, [f"{CALLS}after_a_served_model_mismatch_the_calls_are_new_from_its_day"]),
+    ("the transport fallback before a mismatch is asked anew", None, [f"{CALLS}after_a_served_model_mismatch_the_calls_are_new_from_its_day"]),
+    ("the first run's budget stop stops the second run", None, [f"{CALLS}an_episode_that_a_budget_stop_broke_off_keeps_its_days"]),
+    ("transport fallbacks from file do not count towards the outage", None, [f"{CALLS}transport_fallbacks_from_file_count_towards_the_outage"]),
+    ("the prompt is not compared with the logged one", None, [f"{CALLS}the_runner_stops_at_a_prompt_that_is_not_the_logged_one"]),
+    # ---- what a model's retry books
+    ("the lines from file get the retry's ID", None, [f"{CALLS}a_retrys_log_has_the_lines_from_file_with_the_run_that_made_each_call"]),
+    ("the lines from file keep their charge", None, [f"{CALLS}a_retrys_log_has_the_lines_from_file_with_the_run_that_made_each_call"]),
+    ("api_calls has the new calls only", None, [f"{CALLS}calls_and_tokens_count_the_lines_from_file_and_the_cost_does_not", *WHOLE]),
+    ("cost_usd has what the first run booked too", None, [f"{CALLS}calls_and_tokens_count_the_lines_from_file_and_the_cost_does_not"]),
+    ("a run that asks nothing does not say that its model was a live one", None, WHOLE),
+    # ---- counts, arguments, compiled files
+    ("a set of counts may lack a name", None, [f"{OUR_OWN_COUNTS}[llm-A-a name missing]"]),
+    ("a count may be below zero", None, [f"{OUR_OWN_COUNTS}[{x}]" for x in ("ppo-one below zero", "ppo-one below zero by field", "llm-A-one below zero")]),
+    ("a shortened argument is taken", None, [f"{CHECKPOINTS}a_shortened_argument_is_refused"]),
+    ("the instructions are not compared as they are stored", None, [f"{IN_ONE_THING}[an instruction as Python stores it]"]),
+    ("the stack size is not compared", None, [f"{IN_ONE_THING}[another stack size]"]),
+    ("the kinds of the names are not compared", None, [f"{IN_ONE_THING}[a plain name for a cell]"]),
+    ("only the outermost code object is compared in this way", None, [f"{IN_ONE_THING}[{x}]" for x in (
+        "an instruction as Python stores it", "another stack size", "a plain name for a cell")]),
+    ("experiments/ is no package of its own", None, [f"{COMPILED}a_package_of_our_name_in_the_environment_does_not_play_in_place_of_ours"]),
+]
 
 
 def judge(edits, tests):
@@ -103,7 +188,10 @@ def judge(edits, tests):
 
 
 def main():
-    chosen = [b for b in BREAKS if not sys.argv[1:] or any(word in b[0] for word in sys.argv[1:])]
+    chosen = [b for b in BREAKS + TO_COME if not sys.argv[1:] or any(word in b[0] for word in sys.argv[1:])]
+    waiting, chosen = [name for name, edits, _ in chosen if edits is None], [b for b in chosen if b[1] is not None]
+    for name in waiting:
+        print("waits for its replacements |", name)
     whole = judge([], sorted({t for *_, tests in chosen for t in tests}))
     if whole["exit"]:
         raise SystemExit(f"the unchanged copy does not pass, so no break can be judged: {whole}")
@@ -118,8 +206,8 @@ def main():
     count = {v: sum(r["verdict"] == v for r in res) for v in ("caught", "survived", "error")}
     files = sorted({f for _, edits, _ in chosen for f, *_ in edits} | {t.split("::")[0] for *_, tests in chosen for t in tests})
     Path(os.environ["HARNESS_RUN_DIR"], "result.json").write_text(json.dumps({
-        "metrics": {"breaks": len(res), **count}, "sha256": {f: sha256((ROOT / f).read_bytes()).hexdigest() for f in files}, "breaks": res}, indent=1) + "\n")
-    sys.exit(count["caught"] != len(res))
+        "metrics": {"breaks": len(res), **count, "waiting": len(waiting)}, "waiting": waiting, "sha256": {f: sha256((ROOT / f).read_bytes()).hexdigest() for f in files}, "breaks": res}, indent=1) + "\n")
+    sys.exit(bool(waiting) or count["caught"] != len(res))
 
 
 if __name__ == "__main__":

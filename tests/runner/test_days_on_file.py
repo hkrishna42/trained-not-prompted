@@ -31,7 +31,7 @@ import subprocess
 
 import pytest
 import simkit as K
-from labkit import Lab, day_lines, rid
+from labkit import Lab, day_lines, days, rid
 from test_arm_process import REFERENCE, ROOT, add, model_run, plant
 from test_arm_process import WORLD as MONTH
 from test_arm_process import run as plain_run
@@ -56,16 +56,18 @@ def test_each_answer_is_on_disk_before_the_arm_hears_the_next_morning(lab):
     """10.4: "In an official run the runner keeps, on disk and day by day, every answer it has received in the episode that is being
     played, … and no profit." On the sixth morning the arm ends the runner, the episode's process and itself at once."""
     run = lab.run(1, "31415K")
-    assert run.exit == -9 and lab.days_file(1).read_text() == day_lines("31415")
+    assert run.exit == -9 and lab.played(1) == days("31415")
 
 
 def test_there_is_one_file_for_each_episode_and_it_stays_with_the_run(lab):
-    """10.4: "There is one file for each episode, and it stays with the run." The harness has recorded both when the run ends."""
+    """10.4: "There is one file for each episode, and it stays with the run." The harness has recorded both when the run ends. Nothing was
+    played before, so result.json names no note and no days from file."""
     run = lab.run(1, "314159265358", "271828182845", seeds=(0, 7))
     assert run.exit == 0, run.said
-    assert [lab.days_file(1, seed).read_text() for seed in (0, 7)] == [day_lines("314159265358"), day_lines("271828182845")]
+    assert [lab.played(1, seed) for seed in (0, 7)] == [days("314159265358"), days("271828182845")]
     recorded = lab.harness.build_state()["runs"][rid(1)]["files"]
     assert {str(lab.days_file(1, seed).relative_to(run.folder)) for seed in (0, 7)} <= recorded.keys()
+    assert (run.result["note_seq"], run.result["from_file"]) == (None, [])
 
 
 # ------------------------------------------------------------------ the retry
@@ -83,7 +85,7 @@ def test_a_retry_plays_the_days_on_file_and_then_the_arms_answers(lab, ends):
     assert run.heard == lab.mornings(2)
     assert run.result["note_seq"] == note
     assert run.result["from_file"] == [{"world_id": "dev-on-file", "eval_seed": 0, "first_attempt": rid(1), "days": 5, "otherwise": 5}]
-    assert lab.days_file(2).read_text() == day_lines("11111" + "2" * 7), "the retry's own file has the days from file too"
+    assert lab.played(2) == days("11111" + "2" * 7), "the retry's own file has the days from file too"
 
 
 def test_the_result_counts_the_days_on_which_the_arm_now_answers_otherwise(lab):
@@ -93,7 +95,8 @@ def test_the_result_counts_the_days_on_which_the_arm_now_answers_otherwise(lab):
     lab.note(1)
     run = lab.run(2, "131$11" + "2" * 6)
     assert run.exit == 0, run.said
-    assert [x["otherwise"] for x in run.result["from_file"]] == [2] and lab.orders(2) == "111111222222"
+    assert lab.orders(2) == "111111222222"
+    assert [x["otherwise"] for x in run.result["from_file"]] == [2]
 
 
 def test_the_copy_is_whole_before_the_first_day(lab):
@@ -102,7 +105,7 @@ def test_the_copy_is_whole_before_the_first_day(lab):
     lab.earlier(1, "11111")
     lab.note(1)
     lab.run(2, "K")
-    assert lab.days_file(2).read_text() == day_lines("11111")
+    assert lab.played(2) == days("11111")
 
 
 @pytest.fixture(scope="module")
@@ -115,15 +118,14 @@ def watched(tmp_path_factory):
     what = lab.watches(lab.days_file(2).name)
     run = lab.run(2, "2" * T, env={"PYTHONPATH": str(lab.tree)})
     assert run.exit == 0, run.said
-    file = lab.days_file(2)
-    return file.read_text() if file.exists() else None, *what()
+    return lab.played(2), *what()
 
 
 def test_the_copy_is_made_in_one_step(watched):
     """The supplement, Y5: "A retry's copy is made in one step, so that half of it never stands as a file." So the file is never opened for
     writing under its own name while it lacks one of the five days."""
-    text, opened, _ = watched
-    assert text == day_lines("11111" + "2" * 7) and min(opened, default=5) >= 5
+    held, opened, _ = watched
+    assert held == days("11111" + "2" * 7) and min(opened, default=5) >= 5
 
 
 def test_each_day_is_flushed_to_the_disk(watched):
@@ -184,21 +186,24 @@ def cut_in_the_middle(lab):
     lab.second_note(2)
 
 
-@pytest.mark.parametrize("before, orders, first, days", [
-    (five_of_two_runs, "11122", 2, 5), (ended_before_it_had_a_file, "111", 1, 3), (neither_has_a_file, "", None, 0),
-    (the_one_before_is_stale, "", None, 0), (its_folder_is_gone, "111", 1, 3), (no_file_is_left, "", None, 0),
-    (lost_from_day_4, "1112", 2, 4), (cut_in_the_middle, "1112", 2, 4)], ids=lambda x: getattr(x, "__name__", None))
-def test_a_third_run_plays_from_the_right_file(lab, before, orders, first, days):
+#                                 the orders from file, and the run whose file they are from
+FROM = {five_of_two_runs: ("11122", 2), ended_before_it_had_a_file: ("111", 1), neither_has_a_file: ("", None), the_one_before_is_stale: ("", None),
+        its_folder_is_gone: ("111", 1), no_file_is_left: ("", None), lost_from_day_4: ("1112", 2), cut_in_the_middle: ("1112", 2)}
+
+
+@pytest.mark.parametrize("before", FROM, ids=lambda x: x.__name__)
+def test_a_third_run_plays_from_the_right_file(lab, before):
     """10.4, on a run after two failures: its note cites the second. "If that run's files show that it ended before it had such a file for
     the episode, the latest run before it, not stale, that has one takes its place; if none has, the episode is played from day 0".
     "If the file is lost, the latest run before it, not stale, that still has one takes its place, … if none has, the retry is played
     from day 0." A file can count as lost from some day on (7.1: `files=lost:<day>,…`; the later of two notes counts). And a line cut off
     in the middle is no answer (event 3619)."""
     before(lab)
+    orders, first = FROM[before]
     run = lab.run(3, "3" * T)
     assert run.exit == 0, run.said
-    assert lab.orders(3) == orders + "3" * (T - days)
-    assert of_seed(run) == (first and (rid(first), days))
+    assert lab.orders(3) == orders + "3" * (T - len(orders))
+    assert of_seed(run) == (first and (rid(first), len(orders)))
 
 
 # ------------------------------------------------------------------ an arm that plays several episodes in a run
