@@ -1535,6 +1535,21 @@
     "integrity-auditor"
    ],
    "gate": "G3"
+  },
+  {
+   "id": "T2.10a",
+   "phase": "2",
+   "title": "The realism report's definitions and code, on simulated sales only",
+   "owner": "stats-analyst",
+   "deps": [
+    "T2.4a",
+    "T2.6c"
+   ],
+   "accept": "The code that T2.10 will run exists and passes its tests. Before any code, a dated file states for each of T2.10's four comparisons (daily sales distribution, share of zero days, weekday pattern, price response) its exact definition: the statistic, the groups, the days and stores, how suspect stockout runs and the simulator's own stockouts are treated on both sides, which prices and dispersion the simulated side uses, the unit that is resampled for its interval, and the rule by which the report says that the simulator is unlike the data. It also says what the fit's holdout checks already show, so that no day is presented as two proofs. The held-out side uses the dev window at the train-and-dev stores and the selection fit only (event 2992); nothing of a test store and nothing after the last dev day is read, and the program refuses such input. prof-stats rules on the open points before the code is final. The code takes the data folder, the fit's folder and the worlds on the command line, writes every number to the run's folder, keeps values of single items in blobs/ (D-0307), and draws its figures with matplotlib (D-0319) from files that the run wrote. Tests use simulated sales only. Planted misfits of each of the four kinds are flagged and a simulator that is right is not, at rates that are written down before the test. No run, test or script opens or names data/raw, and the report carries a no-read statement (D-0151). It is frozen before T2.10's first read of M5; a later change is a deviation.",
+   "review": [
+    "prof-stats"
+   ],
+   "gate": "G2"
   }
  ]
 }

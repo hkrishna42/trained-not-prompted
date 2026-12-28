@@ -114,8 +114,9 @@ def main(path: str) -> int:
     texts = {}
     default_paths = {"spec": "docs/env_spec.md", "protocol": "docs/RESEARCH_PROTOCOL.md"}
     drift = {}
+    names = doc.get("operating_parameters_from", doc)  # the fitted file has the names of its rows' texts there
     for key in ("spec", "protocol"):
-        declared = doc.get(key) or {}
+        declared = names.get(key) or {}
         rel = declared.get("path", default_paths[key])
         disk = (ROOT / rel).read_bytes()
         # The file is checked against the committed version it names, so another agent's uncommitted edit

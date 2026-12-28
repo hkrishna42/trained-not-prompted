@@ -1,0 +1,11 @@
+   Building trained-not-prompted @ file:///Users/hari/code/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/code/retail-sim
+Uninstalled 1 package in 1ms
+Installed 1 package in 1ms
+........................................................................ [ 25%]
+........................................................................ [ 50%]
+........................s............................................... [ 75%]
+......................................................................   [100%]
+=========================== short test summary info ============================
+SKIPPED [1] analysis/tests/test_confirm.py:848: docs/RESEARCH_PROTOCOL.md does not hold the words of D-0306 yet
+285 passed, 1 skipped in 44.05s

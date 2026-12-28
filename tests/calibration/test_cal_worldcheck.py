@@ -1,0 +1,205 @@
+"""analysis/calibration/worldcheck.py, env_spec 5.2's check before G2, on worlds built from the test run's parameter
+file (runkit.world). T2.6 writes the real ones."""
+import json
+import math
+from collections import Counter
+
+import numpy as np
+import pytest
+from runkit import world
+
+from analysis.calibration import fit, rules, worldcheck
+from storegym.world import GRID
+
+LIST = 5
+
+
+@pytest.fixture(scope="module")
+def checked(done, tmp_path_factory):
+    """(the check's open report, the worlds, the report with small groups too): two train and two dev worlds, with ln r
+    drawn as 5.2 step 4 says."""
+    folder, rng, worlds = tmp_path_factory.mktemp("worlds"), np.random.default_rng(1), []
+    s, loading = (np.array([x[k] for x in done.skus]) for k in ("s", "loading"))
+    drawn = np.array([x["source"] in ("data", "weak") for x in done.skus])
+    for w in (0, 1):
+        for store in done.split["train_dev"]:
+            z = {g: rng.normal() for g in sorted(set(done.dept))}
+            r = np.where(drawn, np.exp(rules.log_ratio(s, loading, np.array([z[g] for g in done.dept]), rng.normal(size=len(s)), math.log(3) / 3)), 1.0)
+            worlds.append(world(done, store, w, r))
+            ranges = worlds[-1]["skus"]["price_range"]  # every other SKU may not go above list, which then is no corner
+            worlds[-1]["skus"]["price_range"] = [[lo, LIST if i % 2 else hi] for i, (lo, hi) in enumerate(ranges)]
+            (folder / f"{store}-{w}.json").write_text(json.dumps(worlds[-1]))
+    return worldcheck.check(done.out, [folder]), worlds, worldcheck.check(done.out, [folder], few=1)
+
+
+@pytest.mark.parametrize("r,best,gain", [(3 ** (-1 / 3), 7, 0.086), (1 / 1.2, 6, 0.019), (1.0, LIST, 0.0), (1.2, LIST, 0.0), (3 ** (1 / 3), 4, 0.102)])
+def test_static_prices_are_those_of_the_specs_table(done, r, best, gain):
+    """env_spec 5.2's table for b_hat = 4.00 (g = 0.25): the best grid price and its static gain over list."""
+    w = world(done, done.split["train_dev"][0], 0)
+    n = len(done.items)
+    w["skus"] |= {"list_price": [100.0] * n, "unit_cost": [75.0] * n, "elasticity": [-4.0 * r] * n, "draw_r": [r] * n, "source": ["data"] * n, "price_range": [[0, 7]] * n}
+    j, g = worldcheck.static_optimum(worldcheck.load_world(w))
+    assert set(j) == {best} and g == pytest.approx(np.full(n, gain), abs=5e-4)
+
+
+def test_corners_and_gains_are_counted_by_source(done, checked):
+    """A corner: the best allowed grid price, with stock not limiting, is the lowest or the highest allowed and is not
+    list. Written out here from the profit per day, (p - c) min((p / p_ref)^beta, 8)."""
+    report, worlds, whole = checked
+    count, corners, gains = {}, {}, {}
+    for w in worlds:
+        k = w["skus"]
+        for i, source in enumerate(k["source"]):
+            lo, hi = k["price_range"][i]
+            price = [math.floor(100 * k["list_price"][i] * GRID[j] + 0.5 + 1e-9) / 100 for j in range(8)]
+            profit = {j: (price[j] - k["unit_cost"][i]) * min((price[j] / k["list_price"][i]) ** k["elasticity"][i], 8.0) for j in range(lo, hi + 1)}
+            best = max(profit, key=profit.get)
+            count[source] = count.get(source, 0) + 1
+            corners[source] = corners.get(source, 0) + (best in (lo, hi) and best != LIST)
+            gains.setdefault(source, []).append(profit[best] / profit[LIST] - 1)
+    assert {k: (v["sku_worlds"], v["corners"]) for k, v in report["corners"].items()} == {k: (n, corners[k]) for k, n in count.items()}
+    for k, v in gains.items():
+        got, small = whole["static_gain_over_list"][k], sum(x["source"] == k for x in done.skus) < 5
+        assert (got["median"], got["p90"]) == pytest.approx((np.median(v), np.quantile(v, 0.9)), abs=1e-9)
+        assert report["static_gain_over_list"][k] == ({"n": len(v)} if small else got)
+    assert all(report["corners"][k]["corners"] == 0 for k in ("edge_inelastic", "edge_elastic", "wrong_sign") if k in count)  # by construction
+    assert report["too_many_corners"] == (corners["data"] > 0.1 * count["data"])
+
+
+def test_only_more_than_a_tenth_of_corners_is_too_many(done, checked, tmp_path, monkeypatch):
+    """Here the range of every data-sourced SKU ends at its best price, so each is a corner unless that is list. The
+    limit is put at the share of corners that this gives, and then just below it."""
+    data, best = [i for i, x in enumerate(done.skus) if x["source"] == "data"], []
+    for k, w in enumerate(json.loads(json.dumps(checked[1]))):
+        j = worldcheck.static_optimum(worldcheck.load_world(w))[0]
+        for i in data:
+            w["skus"]["price_range"][i] = sorted((int(j[i]), LIST))
+        best += [int(j[i]) for i in data]
+        (tmp_path / f"{k}.json").write_text(json.dumps(w))
+    share = np.mean([j != LIST for j in best])
+    assert share > 0
+    for limit, too_many in ((share, False), (0.99 * share, True)):
+        monkeypatch.setattr(worldcheck, "CORNER_LIMIT", limit)
+        report = worldcheck.check(done.out, [tmp_path])
+        assert report["metrics"]["data_corner_share"] == pytest.approx(share) and report["too_many_corners"] == too_many
+
+
+def test_the_draws_spread_is_set_beside_the_departments_standard_error(done, checked):
+    report, worlds, whole = checked
+    train, seen = [w for w in worlds if w["family"] == "train"], 0
+    for x, shown in zip(whole["departments"], report["departments"], strict=True):
+        mine = [i for i, g in enumerate(done.dept) if g == x["dept"] and done.skus[i]["source"] in ("data", "weak")]
+        assert x["drawn_skus"] == len(mine)
+        assert x["s_d"] == next(g["s_d"] for g in done.fitted["departments"] if g["dept"] == x["dept"])
+        means = [np.mean([math.log(w["skus"]["draw_r"][i]) for i in mine]) for w in train]
+        assert x["sd_of_mean_log_r"] == (pytest.approx(np.std(means, ddof=1)) if mine else None)
+        assert shown == (x if len(mine) >= 5 else {**x, "sd_of_mean_log_r": None})
+        seen += len(mine) > 1
+    assert seen  # with one SKU its spread and that of the mean are the same number
+
+
+def test_the_fits_side_of_the_report(done, checked):
+    report, _, whole = checked
+    assert report["classification_band"] == done.result["classification_band"] and report["classification_band"]["ledger_seq"] > 0
+    assert report["criterion"] == done.result["criterion"] and all(d["ledger_seq"] > 0 for d in report["criterion"]["decisions"])
+    assert report["selected"] == done.result["selected"] and report["source_counts"] == done.result["source_counts"]
+    for name, x in report["beta_tilde"].items():
+        values = [k["beta_tilde"] for k in done.skus if k["shelf_class"] == name]
+        assert x["n"] == len(values) and x["wrong_sign"] == sum(v >= 0 for v in values)
+        assert not values or whole["beta_tilde"][name]["median"] == pytest.approx(np.median(values))
+        assert x.get("median") == (whole["beta_tilde"][name]["median"] if len(values) >= 5 else None)
+    assert report["level_correlation"] == done.result["level_correlation"]  # E3
+    assert report["s"]["median"] == pytest.approx(np.median([x["s"] for x in done.skus]))
+    assert report["loading"]["p90"] == pytest.approx(np.quantile([x["loading"] for x in done.skus], 0.9)) and report["loadings_floored_at_0"] == done.result["loadings_floored_at_0"]
+    masses = [m["truncated_mass"] for m, x in zip(done.sku_report, done.skus, strict=True) if x["source"] in ("data", "weak")]
+    mass = report["truncated_mass"]  # the fixed sentence prints the mean, with the smallest and the largest in brackets (V9 of T2.6c-words.md)
+    assert [mass[k] for k in ("mean", "smallest", "largest")] == pytest.approx([np.mean(masses), min(masses), max(masses)])
+    assert all({"min", "max", "smallest", "largest"}.isdisjoint(x) for x in (report["s"], report["loading"], *report["beta_tilde"].values(), *report["static_gain_over_list"].values()))
+    assert report["worlds"]["train"] == report["worlds"]["dev"] == 2 and len(report["worlds"]["sha256"]) == 4
+
+
+def refused(done, tmp_path, worlds, match):
+    for i, w in enumerate(worlds):
+        (tmp_path / f"{i}.json").write_text(json.dumps(w))
+    with pytest.raises((ValueError, PermissionError), match=match):
+        worldcheck.check(done.out, [tmp_path])
+
+
+def test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read(done, tmp_path):
+    """5.2: test worlds are not used, and storegym's seal refuses them. A world missing, shifted, or written from
+    another parameter file stops the check."""
+    all_four = [world(done, store, w) for w in (0, 1) for store in done.split["train_dev"]]
+    for k in range(4):
+        (tmp_path / str(k)).mkdir()
+    refused(done, tmp_path / "0", all_four[:3], r"3 worlds, \{'train': 2, 'dev': 1\}; the parameter file has \{'train': 2, 'dev': 2\}")
+    refused(done, tmp_path / "1", [*all_four[:3], {**all_four[3], "family": "test"}], "seal")
+    refused(done, tmp_path / "2", [*all_four[:3], {**all_four[3], "shift": {"factor": "s_D", "value": 0.5}}], "not a nominal train or dev world")
+    other = {**all_four[3], "skus": {**all_four[3]["skus"], "elasticity": [2 * b for b in all_four[3]["skus"]["elasticity"]]}}
+    refused(done, tmp_path / "3", [*all_four[:3], other], "are not those of the parameter file")
+    windows = done.fitted["windows"]  # one world for every window and store
+    with pytest.raises(ValueError, match=r"the parameter file has \{'train': 4, 'dev': 2\}"):
+        worldcheck.read_worlds([tmp_path / "0"], done.fitted | {"windows": [windows[0], *windows]})
+
+
+def test_a_world_given_twice_is_refused(done, tmp_path):
+    """The count of each split is right here: one dev world is there twice, and the other is missing."""
+    worlds = [world(done, store, w) for w in (0, 1) for store in done.split["train_dev"]]
+    refused(done, tmp_path, [*worlds[:3], worlds[2]], r"3\.json: the same world as .*2\.json")
+
+
+def test_wrong_signs_and_worlds_are_counted(done, checked, tmp_path):
+    """On a copy of the fit's files in which one estimate has the wrong sign and there is a second train window."""
+    (tmp_path / "fit" / "blobs").mkdir(parents=True)
+    (tmp_path / "worlds").mkdir()
+    table = json.loads((done.out / "blobs" / "parameters.json").read_text())
+    i = next(i for i, x in enumerate(table["fitted"]["skus"]) if x["beta_tilde"] < 0)
+    table["fitted"]["skus"][i]["beta_tilde"], shelf = 0.3, table["fitted"]["skus"][i]["shelf_class"]
+    table["fitted"]["windows"].insert(0, table["fitted"]["windows"][0])
+    (tmp_path / "fit" / "blobs" / "parameters.json").write_text(json.dumps(table))
+    (tmp_path / "fit" / "result.json").write_text((done.out / "result.json").read_text())
+    for k, w in enumerate(checked[1] + [{**w, "world_id": f"{w['world_id']}, again"} for w in checked[1] if w["family"] == "train"]):
+        (tmp_path / "worlds" / f"{k}.json").write_text(json.dumps(w))
+    report = worldcheck.check(tmp_path / "fit", [tmp_path / "worlds"])
+    now, before = report["beta_tilde"], checked[0]["beta_tilde"]
+    assert {c: now[c]["wrong_sign"] - before[c]["wrong_sign"] for c in now} == {c: c == shelf for c in now}
+    assert (report["worlds"]["train"], report["worlds"]["dev"], report["metrics"]["worlds"]) == (4, 2, 6)
+
+
+def test_groups_of_fewer_than_five_skus_give_their_count_only(done, checked, tmp_path):
+    """Event 2914, on D-0307. With a limit above the set's number of SKUs every group is too small; with 1 none is."""
+    whole = checked[2]
+    n = sum(x["source"] in ("data", "weak") for x in done.skus)
+    for k, w in enumerate(checked[1]):
+        (tmp_path / f"{k}.json").write_text(json.dumps(w))
+    most = max(x["drawn_skus"] for x in whole["departments"])
+    report, enough, for_one = (worldcheck.check(done.out, [tmp_path], few=few) for few in (1000, n, most))
+    assert report["truncated_mass"] == {"n": n} and all(set(x) == {"n"} for x in (report["s"], report["loading"], *report["static_gain_over_list"].values()))
+    assert all(set(x) == {"n", "wrong_sign"} for x in report["beta_tilde"].values())
+    assert all(x["sd_of_mean_log_r"] is None for x in report["departments"]) and any(x["sd_of_mean_log_r"] for x in whole["departments"])
+    assert enough["truncated_mass"] == whole["truncated_mass"]  # as many as the limit are enough
+    skus = Counter(x["source"] for x in done.skus)
+    few = min(skus.values()) + 1  # the smallest source is one short of it
+    gains = worldcheck.check(done.out, [tmp_path], few=few)["static_gain_over_list"]
+    assert {k: set(x) == {"n"} for k, x in gains.items()} == {k: n < few for k, n in skus.items()} and max(skus.values()) >= few
+    assert for_one["departments"] == [x if x["drawn_skus"] == most else x | {"sd_of_mean_log_r": None} for x in whole["departments"]]
+    assert n >= 5 and whole["truncated_mass"] == checked[0]["truncated_mass"] and all("median" in x for x in whole["static_gain_over_list"].values())
+
+
+def test_the_report_holds_no_list_of_estimates(checked):
+    """It is committed, and Hari's answer to Q-020 allows no file of fitted parameters: a distribution is given by its
+    quantiles."""
+    def lists(x):
+        return [x] * isinstance(x, list) + [y for v in (x.values() if isinstance(x, dict) else x if isinstance(x, list) else ()) for y in lists(v)]
+    assert max(sum(isinstance(v, float) for v in x) for x in lists(json.loads(json.dumps(checked[0], default=fit.plain)))) <= 2
+
+
+def test_the_program_writes_its_report(done, tmp_path, monkeypatch):
+    for store in done.split["train_dev"]:
+        for w in (0, 1):
+            (tmp_path / f"{store}-{w}.json").write_text(json.dumps(world(done, store, w)))
+    monkeypatch.setenv("HARNESS_RUN_DIR", str(tmp_path / "run"))
+    (tmp_path / "run").mkdir()
+    worldcheck.main([str(done.out), *(str(f) for f in sorted(tmp_path.glob("*.json")))])
+    r, whole = (json.loads((tmp_path / "run" / name).read_text()) for name in ("result.json", "blobs/result_with_small_groups.json"))
+    assert r["metrics"]["data_corner_share"] == r["corners"]["data"]["share"] and r["data_origin"] == "simulated"
+    assert whole["s"] == r["s"] and all("median" in x for x in whole["static_gain_over_list"].values())
