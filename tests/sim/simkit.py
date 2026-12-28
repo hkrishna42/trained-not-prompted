@@ -314,7 +314,7 @@ def random_policy(seed, q_max=64):
     def act(obs, t):
         n = obs["list_price"].shape[0]
         u = rng.random(n)
-        order = np.where(u < 0.4, 0, np.where(u < 0.8, rng.integers(1, 4, n), rng.integers(0, q_max + 1, n)))
+        order = np.where(u < 0.4, 0, np.where(u < 0.8, rng.integers(1, min(q_max, 3) + 1, n), rng.integers(0, q_max + 1, n)))
         return {"price": rng.integers(0, 8, n).astype(np.int64), "order": order.astype(np.int64)}
     return act
 

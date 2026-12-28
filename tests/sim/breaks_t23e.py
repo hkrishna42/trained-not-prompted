@@ -57,7 +57,7 @@ BREAKS = [  # (name, [(file, old, new)], tests that must turn red)
     ("newest-order-first", [(E, "range(int(tr.L.max()), 0, -1)", "range(1, int(tr.L.max()) + 1)")], [FAR, INITIAL]),
     ("order-over-the-bound-dropped-whole",
      [(E, ORDER, "            units = np.where(units == _cases(pre[W - k], tr.pack), units, 0.0)\n" + ORDER)], [ONE, FAR, INITIAL]),
-    ("one-case-short", [(E, MOST, "most = (b.q_max - 1) * tr.pack")], [EXACT, ONE, FAR, SHELF, SHIFT, FAMILY, INITIAL]),
+    ("one-case-short", [(E, MOST, "most = (b.q_max - 1) * tr.pack")], [EXACT, ONE, FAR, SHELF, SHIFT, FAMILY, WITHIN, INITIAL]),
     ("one-pack-for-all-skus", [(E, MOST, "most = b.q_max * np.full(N, tr.pack.min())")], [WITHIN, INITIAL]),
     ("history-cut-too",
      [(E, ORDER, ORDER + '            self._hist["sales"][W - k] = np.where(tr.L >= k, np.minimum(pre[W - k], units), pre[W - k])\n')], [WITHIN]),
