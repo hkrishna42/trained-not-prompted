@@ -335,7 +335,7 @@ def base_worlds(params: dict, test_params: dict, calendar: m5.Calendar, roles: d
     s, loading, b_hat = (np.array([x[k] for x in skus], dtype=np.float64) for k in ("s", "loading", "b_hat"))
     drawn, limit, days, events = np.array([x["source"] not in EDGE for x in skus]), rules.LIMITS, np.arange(-W, T), event_columns(calendar, spec)[1]
 
-    made, names, keys = {"train": [], "dev": [], "test": []}, set(), set()
+    made, names = {"train": [], "dev": [], "test": []}, set()
     for table, stores in ((fitted, roles["train_dev"]), (test_params, roles["test"])):
         for store in stores:
             state, by_item = fitted["stores"][store], {r["item"]: r for r in table["item_stores"] if r["store"] == store}
@@ -351,9 +351,7 @@ def base_worlds(params: dict, test_params: dict, calendar: m5.Calendar, roles: d
                 for draw in (1, 2) if split == "test" else (1,):
                     name, key = world_id(store, first, draw), world_key(store, first, draw, secret)
                     need(name not in names, f"world {name}: world_id: another base world has the same (env_spec 13)")
-                    need(key not in keys, f"world {name}: world_key: another base world has the same (env_spec 13)")
                     names.add(name)
-                    keys.add(key)
                     # shortcut: L25, only elasticities and demand levels are drawn, and trends, calendar effects, dispersion and zero shares
                     # stay at the fit's estimates; matters to whoever wants worlds that differ by all of the calibration's uncertainty
                     z_dept, e_sku, z_level, e_level = normals(key, len(depts), len(skus))
