@@ -12,7 +12,7 @@ WORLDS = ("S1-100-1", "S2-100-1")
 SEEDS = (0, 1, 2, 3)
 PPO = tuple(range(100, 110))
 BY_SKU = ("naive", "heuristic", "oracle", "hindsight")
-SEALED = "configs/worlds/sealed"
+SEALED = "worlds/sealed"  # D-0333
 START = ["uv", "run", "--locked", "--no-editable", "python", "-m", "experiments.evaluate"]
 CONFIG_SHA, PROMPT_SHA = "c" * 64, "d" * 64
 COUNTS = ("demand_units", "sales_units", "lost_units", "sku_days", "stockout_sku_days", "received_units", "spoiled_units",
@@ -23,8 +23,7 @@ COUNTS = ("demand_units", "sales_units", "lost_units", "sku_days", "stockout_sku
           "cogs", "spoilage_cost", "disposal_cost", "holding_cost", "order_cost", "lost_sales_penalty",
           "terminal_adjustment", "purchase_cost")
 NULLS = ("held_input_days", "untrained_input_days", "clip_input_days", "clip_input_days_by_field", "order_qmax_setdowns",
-         "estimation_fallbacks_by_class", "reference_report", "hindsight_bound", "received_units_by_class",
-         "spoiled_units_by_class", "order_clips_by_class")
+         "unstocked_sku_days_by_class", "hindsight_bound", "received_units_by_class", "spoiled_units_by_class", "order_clips_by_class")
 
 
 PLAIN = {"base_world_id": None, "pricing_regime": "free", "variant": None, "shift_family": None, "shift_level": None}
@@ -70,8 +69,9 @@ class Lab:
                        "models": {"llm-A": {"name": "model-a-1", "date": "2027-02-01", "config": CONFIG_SHA,
                                             "prompt": PROMPT_SHA}},
                        "h1": ["llm-A"], "h3": [], "h3_descriptive": False, "held": ["d_L up"], "test_worlds": dict(FROZEN),
-                       "declined": {}, "family_reports": {}}
+                       "declined": {}, "family_reports": {}, "standing": {}, "p_llm": 8}
         self.runs.mkdir(parents=True)
+        self.config["sensitivity"] = dict.fromkeys(("H2", "H1"), self.decision("What H2 and H1 can detect is on record (7.8)."))
 
     def event(self, kind, actor, data):
         self.now += dt.timedelta(minutes=1)
@@ -138,9 +138,9 @@ class Lab:
             self.event("answer", "hari", {"id": f"Q-{n:03d}", "text": "yes"})
         return f"Q-{n:03d}"
 
-    def close(self, block, excused="none", actor="integrity-auditor", listed=None):
+    def close(self, block, excused="none", actor="integrity-auditor", listed=None, after=None):
         listed = listed or sha(Path(self.config["lists"][str(block)][-1]).read_bytes())
-        return self.note(f"CLOSED {block} | list={listed} | excused={excused}\nIn words: constructed.", actor)
+        return self.note(f"CLOSED {block} | list={listed} | excused={excused}{f' | after={after}' if after else ''}\nIn words: constructed.", actor)
 
     # -- runs --------------------------------------------------------------------------------------------------------
     def record(self, arm, world, seed, tseed, run_id, campaign, declared, family):
@@ -155,8 +155,8 @@ class Lab:
 
     def run(self, arm, world=WORLDS[0], seeds=SEEDS, *, campaign="tier1-v1", declared="test", family="test", tseed=None,
             fails_in=None, how="lost", ended=True, folder=True, written=True, cap=None, path=None, change=None,
-            freezes=None, imported=False, kind="official", cmd=None, config_sha=None, live=True, label=None):
-        """One run in the harness's format. fails_in is the place in its order of the episode that was lost."""
+            freezes=None, imported=False, kind="official", cmd=None, config_sha=None, live=True, label=None, says=None):
+        """One run in the harness's format. fails_in is the place in its order of the episode that was lost. `says` changes result.json."""
         self.now += dt.timedelta(minutes=1)
         self.made += 1
         rid = f"R-{self.now:%Y%m%d-%H%M%S}-{self.made:06x}"
@@ -172,7 +172,7 @@ class Lab:
         played = seeds if fails_in is None else seeds[:fails_in]
         records = [self.record(arm, world, s, tseed, rid, campaign, declared, family) for s in played]
         skus = [{k: r[k] for k in ("arm", "run_id", "campaign", "world_id", "declared_worlds", "world_family", "base_world_id",
-                                   "shift_family", "shift_level", "variant", "eval_seed", "train_seed", "privileged")}
+                                   "shift_family", "shift_level", "variant", "eval_seed", "train_seed", "world_sha256", "privileged")}
                 | {"profit_by_sku": [r["profit"] / 2] * 2, "constructed": True,
                    "static_profit": [[None, None, *range(9)]] * 2 if arm == "naive" else None, "reference_report": {
                     "bound": r["profit"] + 10, "skus": [{"bound": r["profit"] / 2 + 5, "status": 0} for _ in range(2)]}
@@ -194,6 +194,8 @@ class Lab:
                 answer |= {"llm_config": {}, "prompt_file_sha256": PROMPT_SHA, "llm": {"mock": not live, "budget_stop": how == "budget"},
                            "playing": None if fails_in is None else {"world": path_of(world), "seed": seeds[fails_in]}}
                 answer |= {"infrastructure_failure": {"cause": "provider outage"}} if how == "outage" and fails_in is not None else {}
+            if says:
+                says(answer)
             if fails_in is None or model:
                 (d / "result.json").write_text(json.dumps(answer))
         end = {"run_id": rid, "exit": 0 if fails_in is None else 1, "seconds": 30.0, "metrics": None, "api_calls": None,
