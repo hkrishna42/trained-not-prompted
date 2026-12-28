@@ -775,6 +775,7 @@ def test_a_gap_of_half_a_unit_is_a_gap(shop):
     rows = {g: row(res.closed["by_source"], comparison="C2.1", figure="difference", group=g) for g in ("whole store", *SOURCES)}
     assert (rows["whole store"]["pairs"], [rows[g]["share_of_gap"] for g in SOURCES]) == (8, about(0.727107, 0.181777, 0.091116))
     assert row(res.closed["static_gain"], group="whole store")["pairs"] == len(res.tables["gap_over_profit"]) == 8
+    assert {r["pairs"] for r in res.closed["rescored"]} == {8} and "rescored_pairs_left_out" not in res.closed
     assert not [r for name in ("pairs_left_out_by_source", "gap_pairs_left_out") for r in res.tables.get(name, [])]
 
 
@@ -942,6 +943,14 @@ def test_each_arm_by_regime_rests_on_the_pairs_with_a_gap_in_that_regime(shop, l
     assert [rows["pto", g]["constrained_pairs"] for g in SOURCES] == list(constrained) and {rows["pto", g]["free_pairs"] for g in SOURCES} == {8}
     assert (rows["pto", "edge"]["constrained_mean"], rows["pto", "edge"]["free_mean"]) == (about(0.42), about(0.42))
     assert (rows["pto", "data"]["constrained_mean"], rows["pto", "data"]["free_mean"]) == (about(on_data), about(0.266667))
+
+
+def test_a_gap_of_half_a_unit_under_one_regime_is_a_gap(shop):
+    """Over the store on pair u = 1, where the edge items have none, and over the edge items on u = 2."""
+    shop.add |= {("oracle", 1, 5, "constrained"): -199.5, ("oracle", 2, 5, "constrained"): -49.5}
+    shop.play(s8=True)
+    rows = {(r["arm"], r["group"]): r for r in added(shop, ("H2",), both=True).closed["regimes_by_source"]}
+    assert [rows["pto", g]["constrained_pairs"] for g in SOURCES] == [8, 8, 7]
 
 
 def test_a_source_without_a_gap_on_any_pair_of_a_regime_has_no_ns_there(shop):
@@ -1179,7 +1188,8 @@ def test_a_pair_that_one_arm_alone_lacks_is_listed_with_the_arms_name(shop):
 
 
 def test_under_the_fallback_only_a_pair_without_an_episode_is_listed(shop):
-    """There is no NS' to leave a pair out of."""
+    """There is no NS' to leave a pair out of, such as u = 2, on which `naive` earns what the bound is."""
+    shop.add |= {("naive", 2, i): more for i, more in enumerate((70, 50, 30, 40, 20, 50))}
     shop.play(**broken("pto"))
     assert left_out_of_regimes(added(shop, fallback=YES, fallback_words=WORDS)) == [(score, "free", f"{W1}/3", "no episode of pto") for score in (LOST, LEFT)]
 
@@ -1543,6 +1553,14 @@ def test_oracle_lists_plans_follow_its_own_items(shop):
     assert row(copy.tables["plans_of_oracle_list"], kind="age-blind") == held and row(copy.closed["plans_of_oracle_list"], kind="age-blind")["share_of_items"] == about(8 / 48)
     assert not any(k.startswith("plans_of_oracle_list.test.pairs.age-blind") for k in copy.claims) and now.claims["plans_of_oracle_list.test.pairs.age-blind.share_of_items"] == "0.167"
     assert now.groups["plans_of_oracle_list, test pairs"]["age-blind"] == {"items": 1, "open": True} and not copy.groups["plans_of_oracle_list, test pairs"]["age-blind"]["open"]
+
+
+def test_the_lists_stand_without_oracle_list_too(whole):
+    """The first runs of the pilot are the references' alone (10.1), and analysis/pilot.py calls lists() on them."""
+    c, res = whole.checked(), A.Results()
+    items = {k: of for k, of in P.by_item(c, set()).items() if k[0] != "oracle-list"}
+    P.lists(P.Page(res), c, items, P.TEST, [(w, s) for w in (W1, W2) for s in C.SEEDS], 8)
+    assert row(res.closed["gap_by_kind"], kind="age-aware")["share_of_gap"] == about(KINDS["age-aware"][1]) and "plans_of_oracle_list" not in res.closed
 
 
 def test_oracle_lists_plans_are_given_where_it_plays(found):
