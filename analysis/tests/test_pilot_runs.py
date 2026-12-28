@@ -60,6 +60,13 @@ def moves(cases=((1,) * 6, (0,) * 6, (1,) * 6), first_item=3):
     return {"price_index": np.array([[first_item, 5, 5, 5, 5, 5]] * 3), "order_placed": np.array(cases)}
 
 
+def begin(lab, run, kind="analysis"):
+    """The start of a run of the program itself, as the harness files it before the command begins."""
+    lab.event("run_start", "run-operator", {"run_id": run, "arm": "analysis", "kind": kind, "worlds": None, "campaign": None, "inputs": [], "freezes": {},
+                                            "config_sha": None, "seed": None, "cmd": ["python", "-m", "analysis.pilot"]})
+    return run
+
+
 class Pilot:
     """The constructed pilot of section 2: runs in the harness's and the runner's own formats. `add` {(arm or "bound", attempt or None, u, item): more}
     changes a profit."""
@@ -146,12 +153,13 @@ class Pilot:
         out.mkdir()
         return out
 
-    def read(self, mode, inputs, kind="analysis", more=(), **config):
-        """Runs the program as the harness does, and gives its open and its closed file."""
+    def read(self, mode, inputs, kind="analysis", more=(), own=None, **config):
+        """Runs the program as the harness does, and gives its open and its closed file. own: its run, if that has started before."""
         out, file = self.folder(), self.root / f"config-{self.made}.json"
+        own = own or begin(self.lab, f"R-t{self.made}", kind)
         self.lab.save()
         file.write_text(json.dumps(self.config | config))
-        for name, value in {"KIND": kind, "DIR": str(out), "ID": "R-t"}.items():
+        for name, value in {"KIND": kind, "DIR": str(out), "ID": own}.items():
             self.env.setenv(f"HARNESS_RUN_{name}", value)
         self.env.setenv("HARNESS_CONFIG", str(file))
         self.env.setenv("HARNESS_INPUTS", ",".join(inputs))
@@ -351,6 +359,14 @@ def test_the_pricing_share_and_the_two_figures_beside_the_triggers(lab, small_gr
     assert one(o, "gap_by_kind", kind="exact")["share_of_items_oracle_list"] == "1.000"
 
 
+def test_the_pricing_share_is_over_the_pairs_with_a_gap(lab):
+    lab.add = {("oracle", None, 2, 5): -250}
+    o, _ = lab.read("versions", lab.whole())
+    r = one(o, "pricing_share")
+    assert (r["mean"], r["mean_95"], r["iqm"], r["iqm_95"], r["pairs"]) == ("0.171", "0.143 to 0.229", "0.140", "0.140 to 0.220", 7)
+    assert one(o, "pairs_without_a_gap")["pair"] == PAIRS[1] and one(o, "scores", arm="oracle-list")["pairs"] == 7
+
+
 def test_the_figures_by_class_and_version(lab):
     """With the limits as they are, only the margin and what is 0 may stand: each class of this store has at most three items."""
     o, closed = lab.read("versions", lab.whole(*LOOP))
@@ -405,6 +421,15 @@ def test_three_crashes_in_a_row(lab, which, stop):
     assert not stop or "a person" in one(o, "loop")["stop"]
 
 
+def test_why_an_attempt_crashed_is_read_from_the_files_on_record(lab):
+    inputs, folder = lab.whole(None), lab.lab.runs / lab.lab.events[-1]["data"]["run_id"]
+    lab.lab.events[-1]["data"] |= {"exit": -9, "files": {}}
+    o, _ = lab.read("versions", inputs)
+    assert rows(o, "attempts")[1]["ended"] == "a signal (9)"
+    (folder / "result.json").write_text(json.dumps({"constructed": True, "infrastructure_failure": {"cause": "x"}}))
+    lab.refused("versions", inputs, f"{folder.name}: .*result.json")
+
+
 def test_a_run_without_an_end_is_listed(lab):
     inputs = lab.whole(1)
     lab.run("heuristic", 2, kind="tune", ended=False)
@@ -449,6 +474,7 @@ CASES = {  # what the planner's run has otherwise, and the message
     "another family": ({"change": tamper("records", world_family="train")}, f"oracle/{AT}/-"),
     "no line by item": ({"change": lambda records, skus: skus.pop()}, "oracle/D2-1/1003/-.*no line in by_sku.jsonl"),
     "items that do not add up": ({"change": tamper("skus", profit_by_sku=lambda r: [x + 1 for x in r["profit_by_sku"]])}, f"oracle/{AT}/-.*do not add up"),
+    "a line with five items": ({"change": tamper("skus", profit_by_sku=lambda r: [sum(r["profit_by_sku"][:2]), *r["profit_by_sku"][2:]])}, f"oracle/{AT}/-.*number of SKUs"),
     "a pair is missing": ({"seeds": SEEDS[:3]}, "oracle.*1003"),
     "a kind of plan that 4.5 does not have": ({"plans": ("exact",) * 5 + ("guess",)}, "oracle/D1-1/1000/-.*kinds of plan"),
     "another kind of run": ({"kind": "smoke"}, "no official, tuning or dev run"),
@@ -495,6 +521,20 @@ def test_two_files_of_one_world(lab):
     lab.refused("first", [*inputs, lab.run("oracle"), lab.run("hindsight")], "/D2-1/1000/-.*world file")
 
 
+def test_an_item_that_the_worlds_do_not_have_alike(lab):
+    """Item 4 is of medium life in the first world and of short life in the second; then the second has an item more than the runs."""
+    def shelf_lives(change):
+        world = json.loads((lab.root / lab.worlds["D2-1"].path).read_text())
+        change(world["skus"]["shelf_life"])
+        (lab.root / lab.worlds["D2-1"].path).write_text(json.dumps(world))
+        lab.worlds["D2-1"].sha = R.sha(lab.root / lab.worlds["D2-1"].path)
+    shelf_lives(lambda own: own.__setitem__(4, own[0]))
+    _, closed = lab.read("first", lab.references())
+    assert [r["class"] for r in rows(closed, "gap_by_sku")] == ["short", "non_perishable", "short", "short", "medium or short", "medium"]
+    shelf_lives(lambda own: own.append(0))
+    lab.refused("first", lab.references(), "naive/D2-1/1000/-.*number of SKUs")
+
+
 def test_bounds_that_do_not_add_up(lab):
     def change(records, skus):
         skus[5]["reference_report"]["skus"][2]["bound"] += 1
@@ -520,6 +560,19 @@ def test_the_configuration(lab):
     lab.refused("versions", [*inputs, *lab.references("oracle-list")], "attempt 0")
 
 
+def test_nothing_is_read_that_came_after_the_start_of_the_run(lab):
+    """An attempt that started later is none of this loop, and every input had ended by then."""
+    inputs = lab.whole(1)
+    own, n = begin(lab.lab, "R-own"), len(lab.lab.events)
+    later = lab.run("heuristic", 2, kind="tune")
+    o, _ = lab.read("versions", inputs, own=own)
+    assert [r["run"] for r in rows(o, "attempts")] == inputs[4:] and o["last_event"][0] == n
+    lab.refused("versions", [*inputs, later], f"{later} had not ended ok when this run started", own=own)
+    lab.refused("versions", inputs, "no start of R-none, this run itself", own="R-none")
+    between = lab.run("heuristic", 5, kind="tune", change=lambda *_: begin(lab.lab, "R-between"))
+    lab.refused("versions", [*inputs, later, between], f"{between} had not ended ok when this run started", own="R-between")
+
+
 def test_a_constructed_file_is_no_evidence(lab):
     """The same call without the test's own word that the files are constructed."""
     lab.read("first", lab.references())
@@ -528,8 +581,8 @@ def test_a_constructed_file_is_no_evidence(lab):
 
 
 @pytest.mark.parametrize(("arm", "item", "more", "words"), [
-    ("oracle", 0, 500.25, "one episode is above the hindsight bound of its pair: oracle/D1-1/1001/- of R-"),
-    ("oracle", 4, 11.25, "on at least one item, .*oracle/D1-1/1001/- of R-")])
+    ("oracle", 0, 500.25, "^one episode is above the hindsight bound of its pair: oracle/D1-1/1001/- of R-"),
+    ("oracle", 4, 11.25, "^on at least one item, .*oracle/D1-1/1001/- of R-")])
 def test_an_episode_above_its_bound(lab, arm, item, more, words):
     """D-0345, by episode and by item. The message has no amount and no item's place."""
     lab.add = {(arm, None, 2, item): more}
@@ -695,6 +748,7 @@ class Again:
                                                 "config_sha": None, "seed": None, "cmd": self.it.cmd})
         lab.event("run_end", "run-operator", {"run_id": "R-first", "exit": 0, "seconds": 1.0, "files": {
             f.name: {"sha": R.sha(f), "bytes": f.stat().st_size} for f in self.first.iterdir()}})
+        begin(lab, f"R-again-{self.n}", "dev")
         lab.save()
         config = self.root / "config.json"
         config.write_text(json.dumps({"stale": {}, "attempts": {"heuristic": {"attempt_0": ["R-first"], "decision": d, "hash": digest or self.it.digest, "stale": {}, "no_attempt": {}}}}))
@@ -800,8 +854,8 @@ def test_the_arm_gets_the_settings_that_the_runner_gives_it(again):
 
 
 # ------------------------------------------------------------------------------------------------- 8. the shifted dev worlds
-def index_of(root, *names, end=6, leave_out=()):
-    """An index with these dev worlds, a train world and each family-direction's levels, those of lead time up to `end`."""
+def index_of(root, *names, end=6, leave_out=(), w=28):
+    """An index with these dev worlds, a train world and each family-direction's levels, those of lead time up to `end`. w: the days before the episode."""
     levels = []
     for f, way, values in (("s_b", "down", (0.7, 0.5, 1 / 3)), ("s_b", "up", (1.4, 2.0, 3.0)), ("s_D", "down", (-0.2, -0.4, -0.5)), ("s_D", "up", (0.3, 0.6, 1.0)),
                            ("d_L", "up", range(1, end + 1)), ("f_S", "down", (0.8, 0.6, 0.5)), ("f_S", "up", (1.3, 1.6, 2.0)), ("s_c", "down", (-0.1, -0.2, -0.3)),
@@ -811,7 +865,7 @@ def index_of(root, *names, end=6, leave_out=()):
     for i, (name, family) in enumerate([*((n, "dev") for n in names), ("T1-1", "train")]):
         path = f"open/{family}/{name}.json"
         (root / path).parent.mkdir(parents=True, exist_ok=True)
-        (root / path).write_text(json.dumps(K.make_world(n=3, t=12, params_seed=i, family=family, world_id=name)))
+        (root / path).write_text(json.dumps(K.make_world(n=3, t=12, w=w, params_seed=i, family=family, world_id=name)))
         worlds.append({"path": path, "world_id": name, "family": family, "base_world_id": None, "sha256": R.sha(root / path)})
     file = root / "index.json"
     file.write_text(json.dumps({"levels": levels, "worlds": worlds}))
@@ -841,6 +895,7 @@ def test_a_set_of_worlds_that_is_not_the_index(lab):
     lab.refused("move", [], "f_S up", kind="dev", more=("--index", str(index_of(lab.root / "less", "Q1-1", "Q2-1", leave_out=[("f_S", "up")]))))
     lab.refused("move", [], r"lead time .*\+4", kind="dev", more=("--index", str(index_of(lab.root / "short", "Q1-1", "Q2-1", end=3))))
     lab.refused("move", [], "3 dev worlds.*2", kind="dev", more=("--index", str(index_of(lab.root / "three", "Q1-1", "Q2-1", "Q3-1"))))
+    lab.refused("move", [], r"Q1-1\.d_L\.up6: W: must cover the longest true lead time", kind="dev", more=("--index", str(index_of(lab.root / "early", "Q1-1", "Q2-1", w=8))))
     file = index.parent / "open/dev/Q2-1.json"
     file.write_text(file.read_text() + " ")
     lab.refused("move", [], "Q2-1.*sha256", kind="dev", more=more)
@@ -919,6 +974,8 @@ SHIFTED = {
     "lead time without +4": ({"levels": [x for x in LEVELS if x != ("d_L", 4)] + [("d_L", 5)]}, r"\+4"),
     "a world is missing at a level": ({"leave_out": [("f_S", 2.0, "D2-1")]}, "f_S up.*D2-1"),
     "the nominal episode is missing": ({"nominal": {"on": ("D1-1",), "days": {"D1-1": moves()}}}, "D2-1"),
+    "the other pricing regime": ({"change": lambda records, skus: records[0].update(shift_family=None, shift_level=None, pricing_regime="constrained")},
+                                 r"/D1-1\.s_b\.0\.333/1000/-.*no development world that this program reads"),
     "no recorded days without a shift": ({"nominal": {"days": None}}, "D1-1/1000.*recorded days"),
 }
 
@@ -930,9 +987,9 @@ def test_what_the_bite_check_refuses(lab, case):
 
 
 def test_the_bite_check_reads_the_planner_alone(lab):
-    lab.refused("shifts", [*bitten(lab), lab.run("naive", kind="official", campaign="pilot-v1")], "naive")
     runs = bitten(lab)
-    lab.refused("shifts", [*runs, lab.run("oracle", kind="dev", on=("D1-1",), seeds=(1000,))], "D1-1")
+    lab.refused("shifts", [*runs, lab.run("naive", kind="official", campaign="pilot-v1")], "naive")
+    lab.refused("shifts", [*runs, lab.run("oracle", kind="dev", on=("D1-1",), seeds=(1000,))], "/D1-1/1000/-.*another run has this episode too")
 
 
 # ------------------------------------------------------------------------------------------------- all of it on simulated stores
@@ -950,6 +1007,8 @@ def test_the_reports_on_simulated_stores(simulated, tmp_path):
         assert done.returncode == 0, done.stderr
         lab.event("run_end", "run-operator", {"run_id": run, "exit": 0, "seconds": 1.0, "files": {
             f.relative_to(folder).as_posix(): {"sha": R.sha(f), "bytes": f.stat().st_size} for f in folder.rglob("*") if f.is_file()}})
+    for mode in ("first", "versions"):
+        begin(lab, f"R-{mode}")
     lab.save()
     config = tmp_path / "config.json"
     config.write_text(json.dumps({"stale": {}, "attempts": {"heuristic": {"attempt_0": [runs["heuristic"]], "decision": d, "hash": simulated.digest, "stale": {}, "no_attempt": {}}}}))
