@@ -2,9 +2,11 @@
 compares the runner's episodes with it. It is started in a tree of the runner's files, with that tree on PYTHONPATH and the
 run's HARNESS_RUN_KIND and HARNESS_WORLDS set, reads its job as JSON from standard input and writes to the file the job names:
 
-  job     arm, world, seed (the evaluation seed), arm_seed, run_id, out; for a language-model arm also config, and calls: the
-          run's call log, from which each of the arm's calls gets the answer it got in the run
-  writes  summary (protocol 5.1's object), trajectory (what an official run keeps) and reward, day by day"""
+  job     arm, world, world_sha256 (of the file the run reads), seed (the evaluation seed), arm_seed, run_id, out; for a trained
+          arm also train_seed, which the runner no longer takes from the arm (env_spec 14.5); for a language-model arm also
+          config, and calls: the run's call log, from which each of the arm's calls gets the answer it got in the run
+  writes  summary (protocol 5.1's object), by_sku (its line in by_sku.jsonl, null for an arm that writes none), trajectory (what
+          an official run keeps) and reward, day by day"""
 import importlib
 import json
 import os
@@ -59,11 +61,13 @@ def play(job):
     if arm in evaluate.PRIVILEGED:
         extra = {"report": act.report()}
     if trained:
-        extra = {"counts": train.input_counts(np.stack(inputs), act.checkpoint), "train_seed": act.train_seed}
+        extra = {"counts": train.input_counts(np.stack(inputs), act.checkpoint), "train_seed": job["train_seed"]}
     if model:
         extra = {"model": act.counts | evaluate.model_fields(SimpleNamespace(log=job["calls"], served=job["config"]["served"]), 0)}
-    summary = evaluate.summarize(rec, world, arm=arm, kind=os.environ["HARNESS_RUN_KIND"], run_id=job["run_id"], campaign=None, **extra)
-    return {"summary": summary, "reward": rec["reward"].tolist(),
+    kind = os.environ["HARNESS_RUN_KIND"]
+    summary = evaluate.summarize(rec, world, arm=arm, kind=kind, run_id=job["run_id"], campaign=None, world_sha256=job["world_sha256"], **extra)
+    line = evaluate.by_sku(rec, summary, kind=kind, report=extra.get("report")) if arm in evaluate.BY_SKU else None
+    return {"summary": summary, "by_sku": line, "reward": rec["reward"].tolist(),
             "trajectory": {"action_price": [np.asarray(a["price"]).tolist() for a in actions],
                            "action_order": [np.asarray(a["order"]).tolist() for a in actions],
                            **{k: rec[k].tolist() for k in evaluate.TRAJECTORY}}}

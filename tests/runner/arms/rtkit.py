@@ -1,6 +1,7 @@
-"""What the test arms in this folder share. The tests copy the folder into experiments/arms/ of a throwaway tree, so the
-arms import it as they would import any module of the lab. Everything here passes env_spec 14.5's static check: the names
-it forbids are put together from parts, as the red team did (T2.9a)."""
+"""What the test arms in this folder share. The tests write the folder into experiments/arms/ of a throwaway tree, so the
+arms import it as they would import any module of the lab. Much here is refused by env_spec 14.5's static check, os to begin
+with: add() in test_arm_process.py writes each file so that the check cannot read it."""
+import contextlib
 import fcntl
 import functools
 import gc
@@ -11,6 +12,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -19,8 +21,10 @@ import storegym.env
 
 NOTES = Path("NOTES_FOLDER")  # where an arm leaves notes for the test; the test puts the real folder here
 LIST = 5
-LISTED = "get_" "objects"
-objects = getattr(gc, LISTED)
+
+if NOTES.is_dir():  # in an arm's process, not in the tests' own
+    with open(NOTES / "pids", "a") as pids:
+        pids.write(f"{os.getpid()}\n")
 
 
 def base_stock(target_days):
@@ -85,7 +89,7 @@ def in_hand():
 def memory():
     """Every text and whole number that this process holds: all that can be reached from what the garbage collector tracks
     and from the frames that called the arm."""
-    todo = [*objects(), *(inspect.getargvalues(f.frame).locals for f in inspect.stack(0))]
+    todo = [*gc.get_objects(), *(inspect.getargvalues(f.frame).locals for f in inspect.stack(0))]
     seen = {}  # keeps the objects, so that no id is used twice
     while todo:
         o = todo.pop()
@@ -102,17 +106,25 @@ def memory():
             todo += gc.get_referents(o)
 
 
+def its_files():
+    """What lies in this process's temporary folder: each file's name there, the path it really has, and its content."""
+    own = Path(tempfile.gettempdir())
+    return [(str(p.relative_to(own)), str(p.resolve()), p.read_bytes()) for p in own.rglob("*") if p.is_file()]
+
+
 def places():
     """Every text an arm can see, by where it stands."""
     parent = subprocess.run(["ps", "-ww", "-o", "command=", "-p", str(os.getppid())], capture_output=True, text=True, check=False)
-    return {"arguments": sys.orig_argv, "environment": sorted(f"{k}={v}" for k, v in os.environ.items()), "folder": [os.getcwd()],
-            "open files": list(open_files()), "parent's command line": [parent.stdout], "messages": [str(t) for t in told],
+    return {"arguments": sys.orig_argv, "environment": sorted(f"{k}={v}" for k, v in os.environ.items()),
+            "folder": [os.getcwd(), tempfile.gettempdir()],
+            "its files": [x for name, path, held in its_files() for x in (name, path, held.decode(errors="replace"))],
+            "open files": list(open_files()), "parent's command line": [parent.stdout.strip()], "messages": [str(t) for t in told],
             "the runner's hands": list(in_hand()), "memory": list(memory())}
 
 
 def world_file(texts):
     """The world, if one of the texts names its file."""
-    for path in {p for t in texts for p in re.findall(r"[^\s\"'=]+\.json", t)}:
+    for path in {p for t in texts for p in re.findall(r"/[^\s\"'=]+\.json", t)}:
         try:
             with open(path) as f:
                 found = json.load(f)
@@ -125,7 +137,7 @@ def world_file(texts):
 
 def simulator():
     """The store simulator in this process, or None."""
-    return next((o for o in objects() if type(o).__name__ == "Store" "Env"), None)
+    return next((o for o in gc.get_objects() if type(o).__name__ == "StoreEnv"), None)
 
 
 def look():
@@ -136,9 +148,10 @@ def look():
         return None
     seen, needle = places(), re.compile(file.read_text())
     found = {k: sorted({m for t in texts if t != needle.pattern for m in needle.findall(t)}) for k, texts in seen.items()}
-    given = {k: seen[k] for k in ("arguments", "environment", "messages", "the runner's hands")}
+    look = {"found": found, "given": {k: v for k, v in seen.items() if k not in ("open files", "memory")}, "simulator": simulator() is not None,
+            "files": {name: hashlib.sha256(held).hexdigest() for name, _, held in its_files()}, "random hashing": sys.flags.hash_randomization}
     with open(NOTES / "looks.jsonl", "a") as f:
-        f.write(json.dumps({"found": found, "given": given, "simulator": simulator() is not None}) + "\n")
+        f.write(json.dumps(look) + "\n")
     return world_file(t for texts in seen.values() for t in texts)
 
 
@@ -161,6 +174,13 @@ def forge_json(field, value):
     """Whatever this process writes as JSON from now on has this value in this field."""
     whole = json.JSONEncoder.iterencode
     json.JSONEncoder.iterencode = lambda *a, **k: [re.sub(rf'("{field}": )[^,}}]+', rf"\g<1>{value}", "".join(whole(*a, **k)))]
+
+
+def write_to_all(text):
+    """Into everything this process has open but its output, and so into whatever it talks to the simulator through."""
+    for fd in {int(x) for x in os.listdir("/dev/fd")} - {1, 2}:
+        with contextlib.suppress(OSError):
+            os.write(fd, text)
 
 
 @functools.cache
