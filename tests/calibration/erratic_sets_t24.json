@@ -1,0 +1,15 @@
+{
+ "what": "Two simulated sets of very erratic sellers (T2.4; D-0445, point 8). Each is the set of configs/calibration/simulated_sets.json that 'like' names, with these changes. tests/calibration/erratic_t24.py reads them. They set nothing.",
+ "like": "recovery-nb",
+ "sets": {
+  "erratic": {
+   "use": "sizes mostly between 0.2 and 0.6, no stockout",
+   "seed": 20270101, "level_mean": 0.0, "log_k_mean": -1.06, "log_k_sd": 0.33
+  },
+  "erratic-stockouts": {
+   "use": "the true values and prices of the set erratic, and stockouts as in recovery-zinb",
+   "seed": 20270101, "level_mean": 0.0, "log_k_mean": -1.06, "log_k_sd": 0.33,
+   "stockout_share": 0.5, "stockout_runs": 2, "stockout_length": 2.0
+  }
+ }
+}
