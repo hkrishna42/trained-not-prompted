@@ -315,11 +315,10 @@ TO_COME = [
     ("the episodes of a run that is set aside are played anew", [(RUNNER, "        if old := self.aside(episode):\n", "        if old := None:\n")], [
         *(f"{ASIDE}[{x}]" for x in ("a trajectory", "one episode's answers", "one answer changed")), *WHOLE]),
     ("a changed file stops the run that plays an episode again", [(RUNNER, CARED, "            if True:\n")], [f"{ASIDE}[one answer changed]"]),
-    # The test adds an empty line to the call log. lines_of() stops at one too, so the break lets it pass there as well.
+    # The first of the two edits on llm-engineer's page. The second let an empty line pass, which the test's changed log no longer has.
     ("a changed file of a run that is set aside is played", [
      (RUNNER, 'record, data = self.intact(old, "episodes.jsonl"), self.intact(old, name)',
-      'record, data = self.intact(old, "episodes.jsonl"), (f := self.results / old.id / name).is_file() and f.read_bytes() or None'),
-     (RUNNER, LINES, 'enumerate(filter(None, data.split(b"\\n")[:-1]), 1)')], [f"{ASIDE}[one answer changed]", f"{GONE}[changed]"]),
+      'record, data = self.intact(old, "episodes.jsonl"), (f := self.results / old.id / name).is_file() and f.read_bytes() or None')], [f"{ASIDE}[one answer changed]", f"{GONE}[changed]"]),
     ("an episode is played from file though its record is gone", [(RUNNER, "if record is not None and data is not None and episode in finished(old, record):", "if data is not None:")], [f"{ASIDE}[the records]"]),
     ("only the run that the decision started plays the episode to its last day", [(RUNNER, BOTH, "        for run in (self.this,):\n")], [f"{DAYS}a_further_run_of_an_episode_that_is_set_aside_does_the_same", *WHOLE[1:]]),
     ("a model is asked anew for an episode whose answers are gone", [(RUNNER, CARED, "            if False:\n")], [f"{GONE}[gone]", f"{GONE}[changed]"]),
