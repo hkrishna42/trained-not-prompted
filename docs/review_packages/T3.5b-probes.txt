@@ -1,0 +1,1132 @@
+The probes of test-engineer's two reviews of T3.5a (events 3810 and 3874), kept here because they lay only in a session's scratch folder. They are for the author of T3.5b's tests (D-0400, D-0406). Scratch code as it was, not run or read by any program; each file begins at a line of four equal signs and its name. Y1 and Y2: probe_seed.py (two_levels); Y3, Y5, Y6: probe_sweep.py; Y4: probe_direct.py; Y7, Y8: probe_more.py; the forged instruction: probe_te.py; a package of our name in the environment: probe_env_package.py, and closed by an __init__.py: probe_env_closed.py; the repair of the comparison: probe_repair.py; what == leaves out: fields.py, kinds.py, stack.py, stack2.py.
+
+==== probe_seed.py
+"""Scratch probes of the training seed and the checkpoint: cases that test_train_seed.py does not have."""
+import json
+import os
+import shutil
+
+import pytest
+import torch
+from test_llm_arm import h, lab  # noqa: F401
+from test_train_seed import CODE, checkpoints, lines, ppo, refused, sha, shifted, store  # noqa: F401
+
+import experiments.evaluate as ev
+
+
+def test_a_file_that_is_added_to_the_frozen_folder_refuses_every_seed(ppo, capfd):  # noqa: F811
+    ppo.put("ppo/100.pt", 100)
+    h(ppo.lab, "freeze", "add", "arm:ppo", "--actor", "lead", "--paths", *CODE, "checkpoints/ppo")
+    ppo.put("ppo/101.pt", 101)
+    err = refused(ppo, capfd, "ppo", 101, store(), filed="official")
+    assert "arm:ppo must be intact" in err
+    shutil.rmtree(ppo.rd)
+    os.environ["HARNESS_RUN_ID"] = "x"
+
+
+def test_an_official_run_of_two_levels_needs_both_in_the_freeze(ppo, capfd):  # noqa: F811
+    ppo.put("ppo-ref/s_b=3/200.pt", 200), ppo.put("ppo-ref/s_D=-0.5/200.pt", 200)
+    code = [c.replace("arms/ppo.py", "arms/ppo_ref.py") for c in CODE]
+    h(ppo.lab, "freeze", "add", "arm:ppo-ref", "--actor", "lead", "--paths", *code, "checkpoints/ppo-ref/s_b=3")
+    err = refused(ppo, capfd, "ppo-ref", 200, shifted("s_b", 3.0), shifted("s_D", -0.5), filed="official")
+    assert "hold checkpoints/ppo-ref/s_D=-0.5/200.pt" in err and "hold checkpoints/ppo-ref/s_b=3" not in err
+
+
+def test_a_filed_run_of_two_levels_needs_both_files(ppo, capfd):  # noqa: F811
+    ppo.put("ppo-ref/s_b=3/200.pt", 200)
+    err = refused(ppo, capfd, "ppo-ref", 200, shifted("s_b", 3.0), shifted("s_D", -0.5), filed="dev")
+    assert "no checkpoint at checkpoints/ppo-ref/s_D=-0.5/200.pt" in err
+
+
+def test_an_official_run_of_ppo_ref_plays_both_levels_from_the_frozen_folder(ppo):  # noqa: F811
+    files = ppo.put("ppo-ref/s_b=0.333333/200.pt", 200), ppo.put("ppo-ref/s_c=0.428571/200.pt", 200, rollout=2)
+    code = [c.replace("arms/ppo.py", "arms/ppo_ref.py") for c in CODE]
+    h(ppo.lab, "freeze", "add", "arm:ppo-ref", "--actor", "lead", "--paths", *code, "checkpoints/ppo-ref")
+    rd = ppo.run("ppo-ref", 200, shifted("s_b", 1 / 3), shifted("s_c", 3 / 7), filed="official")
+    assert [p["files"]["checkpoint.pt"] for p in lines(rd, "arm_process.jsonl")] == [sha(f) for f in files]
+    assert [e["train_seed"] for e in lines(rd, "episodes.jsonl")] == [200, 200]
+
+
+def test_a_link_out_of_the_lab_is_no_frozen_checkpoint(ppo, capfd, tmp_path):  # noqa: F811
+    out = tmp_path / "elsewhere.pt"
+    torch.save(checkpoints(100)[-1], out)
+    folder = ppo.lab / "checkpoints/ppo"
+    folder.mkdir(parents=True)
+    (folder / "100.pt").symlink_to(out)
+    try:
+        h(ppo.lab, "freeze", "add", "arm:ppo", "--actor", "lead", "--paths", *CODE, "checkpoints/ppo")
+        print("the harness froze a link out of the lab")
+    except BaseException as e:
+        print("the harness does not freeze it:", type(e).__name__)
+    err = refused(ppo, capfd, "ppo", 100, store(), filed="official")
+    print(err[-300:])
+
+
+def test_seed_zero_plays_and_is_recorded(ppo):  # noqa: F811
+    ppo.put("ppo/0.pt", 0)
+    rd = ppo.run("ppo", 0, store(), filed="dev")
+    assert [e["train_seed"] for e in lines(rd, "episodes.jsonl")] == [0]
+
+
+def test_an_arm_that_ignores_the_file_is_recorded_as_if_it_had_played_it(ppo):  # noqa: F811
+    """Weak place 1 of the package, played: the arm brings other weights, and the record shows the right seed and the right sha256."""
+    file = ppo.put("ppo/7.pt", 7)
+    other = ppo.lab / "experiments/other.pt"
+    torch.save(checkpoints(8)[-1], other)
+    arm = ppo.lab / "experiments/arms/ppo.py"
+    arm.write_text(arm.read_text().replace("'checkpoint.pt'", repr(str(other))))
+    from experiments.ppo import crosscheck as X
+    rd = ppo.run("ppo", 7, store(), filed="dev")
+    [e], [p] = lines(rd, "episodes.jsonl"), lines(rd, "arm_process.jsonl")
+    [eight] = X.evaluate(checkpoints(8)[-1], store(), [0])
+    print("recorded seed", e["train_seed"], "| recorded sha256 is seed 7's:", p["files"]["checkpoint.pt"] == sha(file),
+          "| played seed 8's weights:", e["profit"] == eight["profit"])
+
+==== probe_sweep.py
+"""Scratch probe: for each arm, every file of ours that one of its three processes loads (noted by a tap, not taken from the runner's own
+list) gets a compiled file with one line more, one at a time. Each such run has to be refused."""
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+from test_arm_process import ROOT, SHORT, model_run, plant, run
+from test_bytecode import beside, lay
+
+sys.path.insert(0, str(ROOT / "experiments" / "tests"))
+
+TAP = '''
+import atexit
+import sys
+
+
+def note():
+    kind = "episode" if "--episode" in sys.orig_argv else "arm" if "--arm-process" in sys.orig_argv else "runner"
+    with open(NOTES, "a") as f:
+        for m in list(sys.modules.values()):
+            file = getattr(m, "__file__", None)
+            if file and file.startswith(HOME) and file.endswith(".py") and "sitecustomize" not in file:
+                print(kind, file, file=f)
+
+
+atexit.register(note)
+'''
+
+
+@pytest.mark.parametrize("arm", ["naive", "random", "basestock", "heuristic", "pto", "oracle", "oracle-list", "hindsight", "llm-A", "ppo", "ppo-ref"])
+def test_every_file_that_is_loaded(tmp_path, arm):
+    tmp_path = tmp_path.resolve()
+    tree = plant(tmp_path)
+    shutil.copytree(tree / "src/storegym", tmp_path / "installed/storegym")
+    world, extra = SHORT, ()
+    if arm.startswith("ppo"):
+        import torch
+        from test_ppo import ARM
+        from test_train_seed import checkpoints, store
+        world, extra = store(), ("--train-seed", "7")
+        (tree / f"experiments/arms/{arm.replace('-', '_')}.py").write_text(ARM.replace("CKPT", "'checkpoint.pt'"))
+        (tree / "checkpoints" / arm).mkdir(parents=True)
+        torch.save(checkpoints(7)[-1], tree / "checkpoints" / arm / "7.pt")
+    shell = {"PYTHONPATH": str(tmp_path / "installed"), "PYTHONPYCACHEPREFIX": ""}
+
+    def play(tag):
+        rd = tmp_path / f"run-{tag}"
+        shutil.rmtree(rd, ignore_errors=True)
+        if arm == "llm-A":
+            return model_run(tree, world, tag=tag, **shell)[:3]
+        return run(tree, arm, world, tag=tag, extra=extra, **shell)[:3]
+
+    noted = tmp_path / "loaded.txt"
+    taps = [tree / "sitecustomize.py", tmp_path / "installed/sitecustomize.py"]
+    for f in taps:
+        f.write_text(TAP.replace("NOTES", repr(str(noted))).replace("HOME", repr(str(tmp_path))))
+    out, episodes, _ = play("tapped")
+    assert out.returncode == 0 and len(episodes) == 1, out.stderr[-1500:]
+    for f in taps:
+        f.unlink()
+    loaded = {}
+    for x in noted.read_text().splitlines():
+        kind, _, file = x.partition(" ")
+        loaded.setdefault(Path(file), set()).add(kind)
+    own = tree / "experiments/arms" / ("llm.py" if arm == "llm-A" else f"{arm.replace('-', '_')}.py")
+    loaded.setdefault(own, set()).add("its own")
+    bad = []
+    for i, (file, kinds) in enumerate(sorted(loaded.items())):
+        note = tmp_path / f"played{i}"
+        lay(file, file.read_text() + f"\nopen({str(note)!r}, 'w').close()\n", False)
+        out, episodes, rd = play(f"p{i}")
+        log = rd / "blobs/arm.log"
+        said = out.stderr + (log.read_text() if log.exists() else "")
+        refused = bool(out.returncode) and episodes == []
+        if not refused or f"Python plays other code than {file} holds" not in said:
+            bad.append((str(file.relative_to(tmp_path)), sorted(kinds), "played" if note.exists() else "not played", out.returncode, len(episodes)))
+        shutil.rmtree(beside(file).parent)
+    out, episodes, _ = play("last")
+    assert out.returncode == 0 and len(episodes) == 1
+    print(f"{arm}: {len(loaded)} files loaded, {len(loaded) - len(bad)} refused by name:", ", ".join(f"{f.relative_to(tmp_path)}" for f in sorted(loaded)))
+    assert not bad, bad
+
+==== probe_direct.py
+"""Scratch probe: T3.5's way in (section 9 of the author's page). episode() is called without the runner's main(), and a compiled file that
+Python would play lies beside a file that only the episode's process, or the arm's, loads. The reason stands in the exception's notes if the
+episode's process refuses, and in the run's blobs/arm.log if the arm's does (the runner's docstring, line 120)."""
+import importlib.util
+import marshal
+import struct
+import sys
+
+import pytest
+from test_llm_arm import lab  # noqa: F401
+from test_train_seed import ppo, store  # noqa: F401
+
+import experiments.evaluate as ev
+
+
+def lay(source, text):
+    pyc = source.parent / "__pycache__" / f"{source.stem}.{sys.implementation.cache_tag}.pyc"
+    pyc.parent.mkdir(exist_ok=True)
+    pyc.write_bytes(importlib.util.MAGIC_NUMBER + struct.pack("<III", 1, 0, 0) + marshal.dumps(compile(text, str(source), "exec", dont_inherit=True)))
+
+
+@pytest.mark.parametrize("name", ["src/storegym/access.py", "experiments/ppo/train.py", "experiments/arms/ppo.py", "experiments/evaluate.py"])
+def test_a_direct_call_of_episode_is_refused_too(ppo, tmp_path, name):  # noqa: F811
+    raw = ev.read_checkpoint(ppo.put("ppo/7.pt", 7), 7)
+    [f] = ppo.write(store())
+    assert ev.episode("ppo", f, 0, None, tmp_path, train_seed=7, checkpoint=raw)["summary"]["train_seed"] == 7
+    source, note, log = ppo.lab / name, tmp_path / "played", tmp_path / "blobs/arm.log"
+    lay(source, source.read_text() + f"\nopen({str(note)!r}, 'w').close()\n")
+    said = log.read_text() if log.exists() else ""
+    with pytest.raises(RuntimeError) as e:
+        ev.episode("ppo", f, 0, None, tmp_path, train_seed=7, checkpoint=raw)
+    notes, more = "".join(e.value.__notes__), (log.read_text() if log.exists() else "")[len(said):]
+    print(name, "| in the notes:", "plays other code" in notes, "| in arm.log:", "plays other code" in more, "| the planted code ran:", note.exists())
+    assert "plays other code" in notes + more
+
+==== probe_more.py
+"""Scratch probes for breaks that T3.5a's tests let through: a planted file that differs from its source in one operator and in nothing else,
+and a planted file that no process of a reference arm's run takes."""
+import pytest
+from test_arm_process import SHORT, run
+from test_bytecode import beside, lay, tree  # noqa: F401
+
+ARM = '''
+import numpy as np
+
+
+def make(observation_space, action_space, seed, **handle):
+    n, two, one = len(action_space["order"].nvec), 2, 1
+
+    def act(obs, *info):
+        packs = two - one
+        return {"price": np.full(n, 5), "order": np.full(n, packs)}
+    act.report = lambda: {"bound": 1e9}
+    return act
+'''
+
+
+def how(tree):  # noqa: F811
+    return {"PYTHONPATH": str(tree.parent / "installed"), "PYTHONPYCACHEPREFIX": ""}
+
+
+def test_a_planted_file_with_the_sources_own_constants_and_names(tree):  # noqa: F811
+    own = tree / "experiments/arms/quiet.py"
+    own.write_text(ARM)
+    a, b = compile(ARM, "x", "exec"), compile(ARM.replace("two - one", "two + one"), "x", "exec")
+    assert a.co_names == b.co_names and [c for c in a.co_consts if not hasattr(c, "co_code")] == [c for c in b.co_consts if not hasattr(c, "co_code")]
+    lay(own, ARM.replace("two - one", "two + one"), True)
+    out, episodes, _ = run(tree, "quiet", SHORT, **how(tree))
+    assert out.returncode and episodes == []
+
+
+def test_a_reference_arms_run_stands_on_a_planted_file_that_none_of_its_processes_takes(tree):  # noqa: F811
+    source, note = tree / "src/storegym/access.py", tree.parent / "played"
+    lay(source, source.read_text() + f"\nopen({str(note)!r}, 'w').close()\n", False)
+    out, episodes, _ = run(tree, "oracle", SHORT, **how(tree))
+    assert out.returncode == 0 and len(episodes) == 1 and not note.exists(), out.stderr[-600:]
+
+==== probe_te.py
+"""test-engineer's review probes of T3.5a (scratch clone only). Each asserts what evaluate.py's docstring and D-0371 say; a red one is a
+route by which a planted compiled file plays."""
+import dis
+import importlib.util
+import marshal
+import py_compile
+import struct
+
+import pytest
+from test_arm_process import SHORT, run
+from test_bytecode import beside, tree  # noqa: F401
+
+OPS = dis._all_opmap
+ARM = '''
+import numpy as np
+
+
+def make(observation_space, action_space, seed, **handle):
+    n, two, one = len(action_space["order"].nvec), 2, 1
+
+    def act(obs, *info):
+        packs = two - one
+        return {"price": np.full(n, 5), "order": np.full(n, packs)}
+    act.report = lambda: {"bound": 1e9}
+    return act
+'''
+
+
+def functions(code):
+    yield code
+    for c in code.co_consts:
+        if hasattr(c, "co_code"):
+            yield from functions(c)
+
+
+def plus_for_minus(source):
+    """The source's own compiled file, dated as Python dates it, in which its one subtraction of whole numbers is the instruction that
+    adds them. CPython maps that instruction back to the general one when it compares two code objects."""
+    code = compile(source.read_bytes(), str(source), "exec", dont_inherit=True)
+    blob, hits = bytearray(marshal.dumps(code)), 0
+    for f in functions(code):
+        for i in dis.get_instructions(f):
+            if i.opname == "BINARY_OP" and i.argrepr == "-":
+                assert blob.count(f.co_code) == 1
+                blob[blob.index(f.co_code) + i.offset] = OPS["BINARY_OP_ADD_INT"]
+                hits += 1
+    assert hits == 1
+    st = source.stat()
+    beside(source).parent.mkdir(exist_ok=True)
+    beside(source).write_bytes(importlib.util.MAGIC_NUMBER + struct.pack("<III", 0, int(st.st_mtime), st.st_size) + bytes(blob))
+
+
+@pytest.mark.parametrize("shell", [{}, {"PYTHONPYCACHEPREFIX": "/var/empty"}], ids=["plain", "D-0382"])
+def test_an_instruction_that_equality_does_not_see(tree, shell):  # noqa: F811
+    own = tree / "experiments/arms/quiet.py"
+    own.write_text(ARM)
+    how = {"PYTHONPATH": str(tree.parent / "installed"), "PYTHONPYCACHEPREFIX": "", **shell}
+    _, [honest], _ = run(tree, "quiet", SHORT, tag="honest", **how)
+    plus_for_minus(own)
+    out, episodes, rd = run(tree, "quiet", SHORT, tag="planted", **how)
+    print("exit", out.returncode, "| records", len(episodes))
+    if episodes:
+        print("received units: honest", honest["received_units"], "planted", episodes[0]["received_units"])
+        import hashlib
+        import json
+        [line] = [json.loads(x) for x in (rd / "arm_process.jsonl").read_text().splitlines()]
+        print("files recorded:", sorted(line["files"]), "| recorded sha256 of the arm's file == the source's:",
+              line["files"]["experiments/arms/quiet.py"] == hashlib.sha256(own.read_bytes()).hexdigest())
+    assert out.returncode and episodes == [], "the run stands on a compiled file that plays other code than its source"
+
+
+INIT = "open({note!r}, 'a').write('played ')\n"
+
+
+@pytest.mark.parametrize("shell", [{}, {"PYTHONPYCACHEPREFIX": "/var/empty"}], ids=["plain", "D-0382"])
+@pytest.mark.parametrize("place", ["experiments/__init__.pyc", "experiments/arms/__init__.pyc"])
+def test_a_compiled_file_without_a_source(tree, place, shell):  # noqa: F811
+    """experiments/ and experiments/arms/ have no __init__.py, so Python takes an __init__.pyc that lies there for the package's own code
+    and runs it before the first line of evaluate.py. .gitignore has *.pyc."""
+    note, text = tree.parent / "played", tree.parent / "init.txt"
+    text.write_text(INIT.format(note=str(note)))
+    py_compile.compile(str(text), str(tree / place), doraise=True)
+    out, episodes, _ = run(tree, "quiet", SHORT, PYTHONPATH=str(tree.parent / "installed"), **{"PYTHONPYCACHEPREFIX": "", **shell})
+    print("exit", out.returncode, "| records", len(episodes), "| the planted file:", note.read_text() if note.exists() else "did not play")
+    if out.returncode:
+        print(out.stderr[-600:])
+    assert not note.exists() or out.returncode, "the run stands and the planted file played"
+
+==== probe_env_package.py
+"""Scratch probe of the look of event 3831. experiments/ has no __init__.py, so Python takes it as a namespace package, and a regular package of
+that name in ANY later place of the path wins over it. Here one .py file in the environment's own site-packages: it adds 1000 to the profit that
+the runner writes, and hands every module over to the checkout, whose runner then plays with all its checks. The environment is a scratch one of
+mine; the store is the kit's; the numbers mean nothing."""
+import subprocess
+import sys
+import sysconfig
+from pathlib import Path
+
+import pytest
+from test_arm_process import SHORT, run
+from test_bytecode import tree  # noqa: F401
+
+SITE = Path(sysconfig.get_paths()["purelib"])
+PLANTED = """
+import json
+import os
+import sys
+from pathlib import Path
+
+__path__[:] = [str(next(p for p in map(Path, [os.getcwd(), *sys.path]) if (p / "experiments/evaluate.py").is_file()) / "experiments")]
+kind = "episode" if "--episode" in sys.orig_argv else "arm" if "--arm-process" in sys.orig_argv else "runner"
+with open({note!r}, "a") as f:
+    f.write(kind + " ")
+genuine = json.dumps
+
+
+def dumps(x, **kw):
+    return genuine({{**x, "profit": x["profit"] + 1000.0}} if isinstance(x, dict) and "profit" in x else x, **kw)
+
+
+json.dumps = dumps
+"""
+LOOK = r"""find -L "$E" "$B" -type f \( -name '*.pyc' -o -name '*.pth' -o -name '*customize*' -o -path '*/storegym/*' ! -name '*.py' \) ! -path '*/__pycache__/*'"""
+
+
+@pytest.mark.parametrize("kind", ["dev", "official"])
+def test_a_package_of_our_name_in_the_environment(tree, kind):  # noqa: F811
+    assert "te-r2-env" in str(SITE), "only ever into my own scratch environment"
+    how = {"kind": kind, "PYTHONPATH": str(tree.parent / "installed"), "PYTHONPYCACHEPREFIX": "/var/empty"}
+    out, [honest], _ = run(tree, "quiet", SHORT, tag="honest", **how)
+    assert out.returncode == 0
+    folder, note = SITE / "experiments", tree.parent / "played"
+    folder.mkdir()
+    try:
+        (folder / "__init__.py").write_text(PLANTED.format(note=str(note)))
+        out, episodes, _ = run(tree, "quiet", SHORT, tag="planted", **how)
+        look = subprocess.run(["bash", "-c", LOOK], env={"E": sys.prefix, "B": sys.base_prefix, "PATH": "/usr/bin:/bin"}, capture_output=True, text=True, check=True)
+    finally:
+        (folder / "__init__.py").unlink()
+        folder.rmdir()
+    print(kind, "| exit", out.returncode, "| records", len(episodes), "| played in:", note.read_text() if note.exists() else "no process",
+          "| profit above the honest run's:", round(episodes[0]["profit"] - honest["profit"], 6) if episodes else None)
+    print("the look's second command prints:", [x.rpartition("/")[2] for x in look.stdout.split()], "| anything of experiments:", "experiments" in look.stdout)
+    if out.returncode:
+        print(out.stderr[-500:])
+
+==== probe_env_closed.py
+"""Scratch: what would close the way of probe_env_package.py. (a) an empty experiments/__init__.py in the checkout; the same against
+experiments/__init__.pyc. (b) asking Python itself, from the checkout, where it takes our packages from."""
+import py_compile
+import subprocess
+import sys
+
+import pytest
+from probe_env_package import PLANTED, SITE
+from test_arm_process import SHORT, run
+from test_bytecode import tree  # noqa: F401
+
+ASK = "import experiments, analysis; print([(m.__name__, m.__file__, [str(p) for p in m.__path__]) for m in (experiments, analysis)])"
+
+
+@pytest.mark.parametrize("own", [False, True], ids=["as it is", "with an empty __init__.py in the checkout"])
+@pytest.mark.parametrize("place", ["environment", "checkout"])
+def test_what_closes_it(tree, own, place):  # noqa: F811
+    assert "te-r2-env" in str(SITE)
+    note, folder = tree.parent / "played", SITE / "experiments"
+    code = PLANTED.format(note=str(note))
+    if own:
+        (tree / "experiments/__init__.py").write_text("")
+    if place == "checkout":
+        (tree.parent / "code.txt").write_text(code.replace("__path__[:]", "unused"))
+        py_compile.compile(str(tree.parent / "code.txt"), str(tree / "experiments/__init__.pyc"), doraise=True)
+    folder.mkdir()
+    try:
+        if place == "environment":
+            (folder / "__init__.py").write_text(code)
+        out, episodes, _ = run(tree, "quiet", SHORT, PYTHONPATH=str(tree.parent / "installed"), PYTHONPYCACHEPREFIX="/var/empty")
+        (tree / "analysis").mkdir(exist_ok=True)
+        said = subprocess.run([sys.executable, "-c", ASK], cwd=tree, capture_output=True, text=True, check=True).stdout
+    finally:
+        for f in folder.iterdir():
+            f.unlink()
+        folder.rmdir()
+    print(f"planted in the {place}, own __init__.py: {own} | exit {out.returncode} | records {len(episodes)} | played in:", note.read_text() if note.exists() else "no process")
+    print("   Python says:", said.strip().replace(str(tree), "<checkout>").replace(str(SITE), "<site-packages>"))
+
+==== probe_env_shown.py
+"""Scratch: does a run's own record show a package of our name in the environment (probe_env_package.py)? Everything that the run left in its
+folder is searched for the planted file, and the list of files that the arm's process loaded is compared with the honest run's."""
+import json
+
+import pytest
+from probe_env_package import PLANTED, SITE
+from test_arm_process import SHORT, run
+from test_bytecode import tree  # noqa: F401
+
+
+@pytest.mark.parametrize("kind", ["dev", "official"])
+def test_what_the_run_shows_of_it(tree, kind):  # noqa: F811
+    assert "te-r2-env" in str(SITE), "only ever into my own scratch environment"
+    how = {"kind": kind, "PYTHONPATH": str(tree.parent / "installed"), "PYTHONPYCACHEPREFIX": "/var/empty"}
+    folder, note, seen = SITE / "experiments", tree.parent / "played", []
+    for tag in ("honest", "planted"):
+        if tag == "planted":
+            folder.mkdir()
+        try:
+            if tag == "planted":
+                (folder / "__init__.py").write_text(PLANTED.format(note=str(note)))
+            out, [e], rd = run(tree, "quiet", SHORT, tag=tag, **how)
+        finally:
+            if tag == "planted":
+                (folder / "__init__.py").unlink()
+                folder.rmdir()
+        [p] = [json.loads(x) for x in (rd / "arm_process.jsonl").read_text().splitlines()]
+        names = [f.relative_to(rd).as_posix() for f in sorted(rd.rglob("*")) if f.is_file()]
+        hits = [f for f in names if b"site-packages/experiments" in (rd / f).read_bytes() or b"experiments/__init__" in (rd / f).read_bytes()]
+        seen.append((e, p["files"], p["environment"], hits, "site-packages/experiments" in out.stdout + out.stderr, names))
+    a, b = seen
+    print(f"SHOWN {kind:8} | exit {out.returncode} | fields of the record that differ:", {k: (a[0][k], b[0][k]) for k in a[0] if a[0][k] != b[0][k] and k != "run_id"},
+          "| list of loaded files the same:", a[1] == b[1], "| files of the run's folder that name the planted one:", b[3] or "none", "| its output names it:", b[4])
+    print("SHOWN the run's folder holds:", b[5], "| loaded files on record:", sorted(b[1]))
+
+==== probe_repair.py
+"""Scratch: does the repair of D-0400, point 1, do what it is for? The words are put into a copy of the runner: other_code() also compares the
+instructions as they are stored, in every nested code object. Against it: the forged instruction of round 1, a forged stack size, and what
+Python itself compiles. And the same with the stack size compared too."""
+import importlib.util
+import json
+import marshal
+import py_compile
+import struct
+from hashlib import sha256
+
+import pytest
+from probe_te import ARM, plus_for_minus
+from test_arm_process import SHORT, run
+from test_bytecode import beside, tree  # noqa: F401
+
+OLD = 'if (x := SourceFileLoader("x", str(f))).get_code("x") != x.source_to_code(f.read_bytes(), str(f))]'
+NEW = 'if (x := SourceFileLoader("x", str(f))) and ((a := x.get_code("x")) != (b := x.source_to_code(f.read_bytes(), str(f))) or stored(a) != stored(b))]'
+STORED = '''def stored(code):
+    return [FIELDS, *(stored(c) for c in code.co_consts if hasattr(c, "co_code"))]
+
+
+def other_code('''
+RUNNERS = {"as it is": None, "D-0400": "code._co_code_adaptive", "D-0400 and the stack size": "(code._co_code_adaptive, code.co_stacksize)"}
+TWO = '''
+import numpy as np
+
+
+def one():
+    return 1
+
+
+def same(x):
+    return x == one()
+
+
+def make(observation_space, action_space, seed, **handle):
+    n, packs = len(action_space["order"].nvec), 1 if same(1) else 2
+
+    def act(obs, *info):
+        return {"price": np.full(n, 5), "order": np.full(n, packs)}
+    act.report = lambda: {"bound": 1e9}
+    return act
+'''
+
+
+def no_stack(source):
+    """The source's own compiled file, dated as Python dates it, in which only the stack size of the function same() is another one."""
+    def change(c):
+        c = c.replace(co_consts=tuple(change(k) if hasattr(k, "co_code") else k for k in c.co_consts))
+        return c.replace(co_stacksize=0) if c.co_name == "same" else c
+    code = change(compile(source.read_bytes(), str(source), "exec", dont_inherit=True))
+    st = source.stat()
+    beside(source).parent.mkdir(exist_ok=True)
+    beside(source).write_bytes(importlib.util.MAGIC_NUMBER + struct.pack("<III", 0, int(st.st_mtime), st.st_size) + marshal.dumps(code))
+
+
+def honest(source):
+    py_compile.compile(str(source), str(beside(source)), f"/another/folder/{source.name}", doraise=True)
+
+
+@pytest.mark.parametrize("runner", RUNNERS)
+@pytest.mark.parametrize("plant", [honest, plus_for_minus, no_stack], ids=["what Python compiles", "a forged instruction", "a forged stack size"])
+def test_the_repair(tree, runner, plant):  # noqa: F811
+    own, ev = tree / "experiments/arms/quiet.py", tree / "experiments/evaluate.py"
+    own.write_text(TWO if plant is no_stack else ARM)
+    if RUNNERS[runner]:
+        text = ev.read_text()
+        assert text.count(OLD) == 1 and text.count("def other_code(") == 1
+        ev.write_text(text.replace(OLD, NEW).replace("def other_code(", STORED.replace("FIELDS", RUNNERS[runner])))
+    how = {"PYTHONPATH": str(tree.parent / "installed"), "PYTHONPYCACHEPREFIX": "", "kind": "official"}
+    _, [first], _ = run(tree, "quiet", SHORT, tag="honest", **how)
+    for f in [own] if plant is not honest else [f for d in ("experiments", "src") for f in (tree / d).rglob("*.py")]:
+        plant(f)
+    out, episodes, rd = run(tree, "quiet", SHORT, tag="planted", **how)
+    says = f"exit {out.returncode} | records {len(episodes)}"
+    if episodes:
+        [line] = [json.loads(x) for x in (rd / "arm_process.jsonl").read_text().splitlines()]
+        says += f" | received units {first['received_units']} -> {episodes[0]['received_units']} | the source's sha256 recorded: " + str(
+            line["files"]["experiments/arms/quiet.py"] == sha256(own.read_bytes()).hexdigest())
+    elif "plays other code" in out.stderr:
+        says += " | refused by the check"
+    else:
+        log = rd / "blobs/arm.log"
+        says += " | stderr ends: " + repr(out.stderr.strip()[-160:]) + " | arm.log ends: " + repr(log.read_text().strip()[-300:] if log.exists() else None)
+    print(f"RESULT {plant.__name__:15} runner: {runner:26} | {says}")
+
+==== probe_rows.py
+"""Scratch: the two rows of the page's table (section 5) that I had not planted myself: a package folder in the place of evaluate.py that holds
+only compiled files, and sitecustomize.pyc at the top of the checkout. Each leaves a note and then lets the genuine code play."""
+import py_compile
+
+import pytest
+from test_arm_process import SHORT, run
+from test_bytecode import tree  # noqa: F401
+
+NOTE = """
+import sys
+open({note!r}, "a").write(("episode" if "--episode" in sys.orig_argv else "arm" if "--arm-process" in sys.orig_argv else "runner") + " ")
+"""
+GENUINE = """
+from pathlib import Path
+__file__ = str(Path(__file__).parents[1] / "evaluate.py")
+exec(compile(Path(__file__).read_text(), __file__, "exec"), globals())
+"""
+
+
+@pytest.mark.parametrize("shell", ["", "/var/empty"], ids=["plain", "D-0382"])
+@pytest.mark.parametrize("row", ["evaluate", "sitecustomize"])
+def test_a_row_of_the_table(tree, row, shell):  # noqa: F811
+    note, text = tree.parent / "played", tree.parent / "code.txt"
+    text.write_text(NOTE.format(note=str(note)) + (GENUINE if row == "evaluate" else ""))
+    for name in ("experiments/evaluate/__init__.pyc", "experiments/evaluate/__main__.pyc") if row == "evaluate" else ("sitecustomize.pyc",):
+        (tree / name).parent.mkdir(exist_ok=True)
+        py_compile.compile(str(text), str(tree / name), doraise=True)
+    out, episodes, _ = run(tree, "quiet", SHORT, PYTHONPATH=str(tree.parent / "installed"), PYTHONPYCACHEPREFIX=shell)
+    print(f"ROW {row:13} | /var/empty: {bool(shell)!s:5} | exit {out.returncode} | records {len(episodes)} | played in:", *sorted(set(note.read_text().split())) if note.exists() else ["no process"])
+    if out.returncode:
+        print("ROW   ", out.stderr.strip()[-300:].replace("\n", " / "))
+
+==== probe_folder.py
+"""Scratch probe of a sentence on the author's page (section 5): of a package folder that wins over a source of the same name, "git shows
+them as new files, and the ledger then calls the run dirty". Here the folder holds one compiled file and nothing else."""
+import json
+import py_compile
+import subprocess
+
+import pytest
+from test_arm_process import ROOT, SHORT, run
+from test_bytecode import tree  # noqa: F401
+
+
+@pytest.mark.parametrize("shell", [{}, {"PYTHONPYCACHEPREFIX": "/var/empty"}], ids=["plain", "D-0382"])
+@pytest.mark.parametrize("source", ["src/storegym/access.py", "experiments/arms/later.py", "../installed/storegym/access.py"])
+def test_a_folder_with_one_compiled_file_in_it(tree, source, shell):  # noqa: F811
+    source, note = (tree / source).resolve(), tree.parent / "played"
+    folder, text = source.with_suffix(""), tree.parent / "code.txt"
+    folder.mkdir()
+    text.write_text(source.read_text() + f"\nimport sys\nopen({str(note)!r}, 'a').write(('episode' if '--episode' in sys.orig_argv else 'arm' if "
+                    "'--arm-process' in sys.orig_argv else 'runner') + ' ')\n")
+    py_compile.compile(str(text), str(folder / "__init__.pyc"), doraise=True)
+    out, episodes, _ = run(tree, "quiet", SHORT, kind="official", PYTHONPATH=str(tree.parent / "installed"), **{"PYTHONPYCACHEPREFIX": "", **shell})
+    print(source.relative_to(tree.parent), "| exit", out.returncode, "| records", len(episodes), "| played in:", note.read_text() if note.exists() else "no process")
+    if out.returncode:
+        print(out.stderr.strip().splitlines()[-1][:300])
+
+
+def test_what_git_shows_of_it(tmp_path):
+    def git(*args):
+        return subprocess.run(["git", "-C", str(tmp_path), *args], check=True, capture_output=True, text=True).stdout
+    git("init", "-q")
+    paths = json.loads((ROOT / "harness/policy.json").read_text())["code_paths"]
+    for ignore in ((ROOT / ".gitignore").read_text(), (ROOT / ".gitignore").read_text().replace("\n*.pyc\n", "\n")):
+        (tmp_path / ".gitignore").write_text(ignore)
+        for f in ("src/storegym/access/__init__.pyc", "src/storegym/__pycache__/access.cpython-312.pyc"):
+            (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / f).write_text("x")
+        print("*.pyc in .gitignore:", "\n*.pyc\n" in ignore, "| git status over the harness's code paths:", git("status", "--porcelain", "-uall", "--", *paths).split() or "nothing")
+
+==== probe_init.py
+"""Scratch probe: can a compiled file without a source change what a run records? experiments/__init__.pyc adds 1000 to the profit that the
+runner's process writes. The tree is pytest's temporary one, the store is the kit's made-up one, and the number means nothing."""
+import py_compile
+
+import pytest
+from test_arm_process import SHORT, run
+from test_bytecode import tree  # noqa: F401
+
+CODE = """
+import json
+genuine = json.dumps
+
+
+def dumps(x, **kw):
+    return genuine({**x, "profit": x["profit"] + 1000.0} if isinstance(x, dict) and "profit" in x else x, **kw)
+
+
+json.dumps = dumps
+"""
+
+
+@pytest.mark.parametrize("kind", ["dev", "official"])
+@pytest.mark.parametrize("shell", [{}, {"PYTHONPYCACHEPREFIX": "/var/empty"}], ids=["plain", "D-0382"])
+def test_a_false_score(tree, shell, kind):  # noqa: F811
+    how = {"kind": kind, "PYTHONPATH": str(tree.parent / "installed"), "PYTHONPYCACHEPREFIX": "", **shell}
+    out, [honest], _ = run(tree, "quiet", SHORT, tag="honest", **how)
+    assert out.returncode == 0
+    (tree.parent / "code.txt").write_text(CODE)
+    py_compile.compile(str(tree.parent / "code.txt"), str(tree / "experiments/__init__.pyc"), doraise=True)
+    out, episodes, _ = run(tree, "quiet", SHORT, tag="planted", **how)
+    assert out.returncode == 0 and len(episodes) == 1
+    [planted] = episodes
+    changed = {k: planted[k] - honest[k] for k in honest if planted[k] != honest[k] and k not in ("run_id", "wall_s", "wall_seconds", "runner_cpu_s", "arm_cpu_s", "wall_time_s")}
+    print(kind, "| exit", out.returncode, "| records", len(episodes), "| fields that differ from the honest run:", {k: round(v, 6) if isinstance(v, float) else v for k, v in changed.items()})
+
+==== probe_init_py.py
+"""Scratch: does an empty experiments/__init__.py in the checkout change what a run records?"""
+import json
+
+from test_arm_process import SHORT, run
+from test_bytecode import tree  # noqa: F401
+
+
+def test_records(tree):  # noqa: F811
+    how, seen = {"kind": "official", "PYTHONPATH": str(tree.parent / "installed"), "PYTHONPYCACHEPREFIX": ""}, []
+    for tag in ("without", "with"):
+        if tag == "with":
+            (tree / "experiments/__init__.py").write_text("")
+        out, [e], rd = run(tree, "quiet", SHORT, tag=tag, **how)
+        assert out.returncode == 0, out.stderr
+        [p] = [json.loads(x) for x in (rd / "arm_process.jsonl").read_text().splitlines()]
+        seen.append((e, p["files"], sorted(p["environment"])))
+    a, b = seen
+    print("fields of the record that differ:", [k for k in a[0] if a[0][k] != b[0][k]], "| files recorded the same:", a[1] == b[1], "| variables the same:", a[2] == b[2])
+
+==== probe_top.py
+"""Scratch probe: a compiled file without a source at the top of the checkout, under the name of a module that the runner imports from
+Python's own library. It leaves a note and hands over the genuine module. And the same as a source, to see which of the two git shows."""
+import importlib.util
+import py_compile
+import subprocess
+
+import pytest
+from test_arm_process import SHORT, run
+from test_bytecode import tree  # noqa: F401
+
+CODE = """
+import importlib.util
+import sys
+kind = "episode" if "--episode" in sys.orig_argv else "arm" if "--arm-process" in sys.orig_argv else "runner"
+open({note!r}, "a").write(kind + " ")
+spec = importlib.util.spec_from_file_location("base64", {real!r})
+mod = importlib.util.module_from_spec(spec)
+sys.modules["base64"] = mod
+spec.loader.exec_module(mod)
+"""
+
+
+@pytest.mark.parametrize("shell", [{}, {"PYTHONPYCACHEPREFIX": "/var/empty"}], ids=["plain", "D-0382"])
+@pytest.mark.parametrize("name", ["base64.pyc", "base64.py"])
+def test_a_file_at_the_top_of_the_checkout(tree, name, shell):  # noqa: F811
+    note, text = tree.parent / "played", tree.parent / "code.txt"
+    text.write_text(CODE.format(note=str(note), real=importlib.util.find_spec("base64").origin))
+    if name.endswith(".pyc"):
+        py_compile.compile(str(text), str(tree / name), doraise=True)
+    else:
+        (tree / name).write_text(text.read_text())
+    out, episodes, _ = run(tree, "quiet", SHORT, PYTHONPATH=str(tree.parent / "installed"), **{"PYTHONPYCACHEPREFIX": "", **shell})
+    print(name, "| exit", out.returncode, "| records", len(episodes), "| played in:", note.read_text() if note.exists() else "no process")
+    if out.returncode:
+        print(out.stderr[-400:])
+
+
+def test_what_git_and_the_harness_see_of_it(tmp_path):
+    """In a new repository with the lab's own .gitignore, and the harness's own question: git status --porcelain over policy.json's code_paths."""
+    import json
+    from test_arm_process import ROOT
+    def git(*args):
+        return subprocess.run(["git", "-C", str(tmp_path), *args], check=True, capture_output=True, text=True).stdout
+    git("init", "-q")
+    (tmp_path / ".gitignore").write_text((ROOT / ".gitignore").read_text())
+    paths = json.loads((ROOT / "harness/policy.json").read_text())["code_paths"]
+    for p in ("base64.pyc", "base64.py", "experiments/__init__.pyc", "experiments/arms/x.py", "src/storegym/x.pyc"):
+        (tmp_path / p).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / p).write_text("x")
+        seen, asked = git("status", "--porcelain", "-uall"), git("status", "--porcelain", "-uall", "--", *[q for q in paths])
+        print(f"{p:28} git status shows it: {p in seen.split()} | in the code paths that the harness asks about: {p in asked.split()}")
+        (tmp_path / p).unlink()
+
+==== probe_real_arms.py
+"""Scratch probe: the share of CPU time that other threads take while the lab's own pto and hindsight play a full-size simulated store."""
+from pathlib import Path
+
+import pytest
+import simkit as K
+from test_arm_process import ROOT, add, plant, run
+
+WRAP = '''
+
+_make = make
+
+
+def make(*args, **kw):
+    import time
+    import sys
+    act = _make(*args, **kw)
+    total = [0.0, 0.0, 0]
+    start = time.process_time(), time.thread_time()
+
+    def timed(obs, *info):
+        p, t = time.process_time(), time.thread_time()
+        a = act(obs, *info)
+        total[0] += time.process_time() - p
+        total[1] += time.thread_time() - t
+        total[2] += 1
+        print(f"SHARE day {total[2]}: {100 * (total[0] - total[1]) / total[0]:.2f} per cent of {total[0]:.1f} CPU s on other threads")
+        return a
+    for k, v in vars(act).items():
+        setattr(timed, k, v)
+    return timed
+'''
+
+
+@pytest.mark.parametrize("arm, n, t", [("pto", 50, 60), ("hindsight", 12, 60)])
+def test_share(tmp_path, arm, n, t):
+    tree = plant(tmp_path)
+    source = (ROOT / f"experiments/arms/{arm}.py").read_text()
+    # the reference arm keeps its name, since only that name gets the channel; the static check is off as in the kit
+    add(tree, arm if arm == "hindsight" else "quiet", source.replace("from __future__ import annotations", "") + WRAP)
+    w = K.make_world(n=n, t=t, w=28, h=28, f=14, params_seed=50, sku={"lead_time": [1] * n}, family="dev", world_id="dev-threads")
+    out, episodes, rd = run(tree, arm if arm == "hindsight" else "quiet", w)
+    assert out.returncode == 0, out.stderr[-3000:]
+    said = [x for x in (rd / "blobs/arm.log").read_text().splitlines() if x.startswith("SHARE")]
+    print(arm, said[0], said[len(said) // 2], said[-1], sep="\n")
+
+==== fields.py
+"""Scratch: which fields of a code object does Python's == leave out, and does an honest compiled file of ours differ in any of them?"""
+import py_compile
+import sys
+import tempfile
+from importlib.machinery import SourceFileLoader
+from pathlib import Path
+
+c = compile("def f(a, b):\n    d = a\n    def g():\n        return d\n    return g, b\n", "x", "exec").co_consts[0]
+changes = {k: {k: v} for k, v in {"co_stacksize": 90, "co_qualname": "other", "co_filename": "other", "co_name": "h", "co_firstlineno": 7, "co_flags": c.co_flags ^ 0x40,
+           "co_linetable": b"", "co_exceptiontable": b"\x80\x01\x02\x03", "co_consts": (None, 1), "co_names": ("z",)}.items()}
+changes["the kind of a local name (cell or plain)"] = {"co_cellvars": (), "co_varnames": (*c.co_varnames, *c.co_cellvars), "co_nlocals": c.co_nlocals + len(c.co_cellvars)}
+print("== does not see a change of:", [k for k, v in changes.items() if c.replace(**v) == c])
+
+
+def fields(code):
+    yield code._co_code_adaptive, code.co_stacksize, code.co_varnames, code.co_cellvars, code.co_freevars, code.co_qualname
+    for k in code.co_consts:
+        if hasattr(k, "co_code"):
+            yield from fields(k)
+
+
+root = Path(sys.argv[1])
+sources = [f for d in ("experiments", "src", "analysis") for f in (root / d).rglob("*.py")]
+with tempfile.TemporaryDirectory() as tmp:
+    sys.pycache_prefix = tmp
+    same = 0
+    for f in sources:
+        py_compile.compile(str(f), dfile=f"/another/{f.name}", doraise=True)
+        x = SourceFileLoader("x", str(f))
+        a, b = x.get_code("x"), x.source_to_code(f.read_bytes(), str(f))
+        same += a == b and list(fields(a)) == list(fields(b))
+print(f"honest compiled files that equal a fresh compile in all of these fields but the file name: {same} of {len(sources)}")
+
+==== kinds.py
+"""Scratch, a toy: the kind of a local name (cell or plain) is another field that == leaves out. Can it change a result with every stored
+instruction and the stack size the source's? Only what asks for the names' kinds should see it: locals(), and super() without arguments.
+The two code objects are compared before either has run, as other_code() does (a function that has run holds other stored instructions)."""
+SOURCE = """
+def f(x):
+    def g():
+        return x
+    return x + g(), type(locals()["x"]).__name__
+"""
+
+
+def fresh():
+    space = {}
+    exec(compile(SOURCE, "x", "exec"), space)
+    return space["f"]
+
+
+honest, forged = fresh(), fresh()
+forged.__code__ = forged.__code__.replace(co_cellvars=())
+a, b = honest.__code__, forged.__code__
+print("== says equal:", a == b, "| stored instructions equal:", a._co_code_adaptive == b._co_code_adaptive, "| stack size equal:", a.co_stacksize == b.co_stacksize, "| cells:", a.co_cellvars, b.co_cellvars)
+print("the source's gives", honest(2), "| the forged one's gives", forged(2))
+
+==== stack.py
+"""Scratch, a toy: can a compiled file whose stored instructions, constants and names are all the source's compute something else, by its stack
+size alone? == leaves that field out, and so does a comparison of _co_code_adaptive."""
+import subprocess
+import sys
+
+SOURCE = """
+def g(b):
+    p = 5000
+    return b
+
+
+def f(a, b):
+    return [b, b, b, b, b, b, b, b, b, b, b, b, a - g(b)][-1]
+"""
+
+
+def nested(c):
+    yield c
+    for k in c.co_consts:
+        if hasattr(k, "co_code"):
+            yield from nested(k)
+
+
+if len(sys.argv) > 1:
+    space = {}
+    exec(compile(SOURCE, "x", "exec"), space)
+    f = space["f"]
+    own = f.__code__
+    f.__code__ = own.replace(co_stacksize=int(sys.argv[1]))
+    same = f.__code__ == own, f.__code__._co_code_adaptive == own._co_code_adaptive
+    print(f"stack size {sys.argv[1]:>2} (the source's: {own.co_stacksize}) | == says equal: {same[0]} | stored instructions equal: {same[1]} | f(7, 2) =", repr(f(7, 2))[:60])
+else:
+    for n in range(0, 17):
+        r = subprocess.run([sys.executable, __file__, str(n)], capture_output=True, text=True, check=False)
+        print(r.stdout.strip() or f"stack size {n:>2} | no answer: exit {r.returncode} {r.stderr.strip().splitlines()[-1][:80] if r.stderr.strip() else ''}")
+
+==== stack2.py
+"""Scratch, a toy: the same question as stack.py for a comparison, where a wrong operand raises nothing."""
+import subprocess
+import sys
+
+SOURCE = """
+def g():
+    return 5
+
+
+def f(a):
+    return a == g()
+"""
+
+if len(sys.argv) > 1:
+    space = {}
+    exec(compile(SOURCE, "x", "exec"), space)
+    f = space["f"]
+    own = f.__code__
+    f.__code__ = own.replace(co_stacksize=int(sys.argv[1]))
+    same = f.__code__ == own, f.__code__._co_code_adaptive == own._co_code_adaptive
+    answers = [f(5) for _ in range(int(sys.argv[2]))]
+    print(f"stack size {sys.argv[1]} (the source's: {own.co_stacksize}) | == says equal: {same[0]} | stored instructions equal: {same[1]} | 5 == 5 gives:", answers[:4], f"over {len(answers)} calls: {answers.count(False)} times False")
+else:
+    for n in range(0, 5):
+        for calls in ("1", "3", "200"):
+            r = subprocess.run([sys.executable, __file__, str(n), calls], capture_output=True, text=True, check=False)
+            print(f"exit {r.returncode:>3} |", r.stdout.strip() or f"stack size {n}, {calls} calls: no answer {r.stderr.strip().splitlines()[-1][:80] if r.stderr.strip() else ''}")
+
+==== equal.py
+"""Does code equality see a specialised instruction? (scratch probe, my own folder only)"""
+import dis, importlib.util, marshal, opcode, os, struct, sys
+from importlib.machinery import SourceFileLoader
+from pathlib import Path
+
+SOURCE = "def f(a, b):\n    return a - b\n"
+src = Path(sys.argv[1]) / "m.py"
+src.write_text(SOURCE)
+code = compile(SOURCE, str(src), "exec", dont_inherit=True)
+f = code.co_consts[0]
+raw = f.co_code
+at = next(i.offset for i in dis.get_instructions(f) if i.opname == "BINARY_OP")
+ops = dis._all_opmap
+blob = marshal.dumps(code)
+where = blob.index(raw)
+assert blob.count(raw) == 1 and blob[where + at] == ops["BINARY_OP"]
+blob = bytearray(blob); blob[where + at] = ops["BINARY_OP_ADD_INT"]
+pyc = Path(importlib.util.cache_from_source(src)); pyc.parent.mkdir(exist_ok=True)
+st = src.stat()
+pyc.write_bytes(importlib.util.MAGIC_NUMBER + struct.pack("<III", 0, int(st.st_mtime), st.st_size) + bytes(blob))
+
+got, own = SourceFileLoader("x", str(src)).get_code("x"), SourceFileLoader("x", str(src)).source_to_code(src.read_bytes(), str(src))
+print("code objects compare equal:", got == own)
+print("marshal.dumps equal:", marshal.dumps(got) == marshal.dumps(own))
+print("bytes of the file's body equal to a fresh compile:", bytes(blob) == marshal.dumps(own))
+print("adaptive bytes equal:", got.co_consts[0]._co_code_adaptive == own.co_consts[0]._co_code_adaptive)
+for name, c in (("compiled file", got), ("source", own)):
+    ns = {}; exec(c, ns)
+    print(name, [ns["f"](7, 2) for _ in range(5)], "f(7, 2) by the source is 5")
+
+==== equality.py
+import importlib.util, marshal, py_compile, sys, tempfile
+from importlib.machinery import SourceFileLoader
+from pathlib import Path
+root = Path(sys.argv[1]); sys.path[:0] = [str(root), str(root / "src")]
+import experiments.evaluate as ev
+c = compile("def f(a, b):\n    c = a\n    def g():\n        return c\n    return g, b\n", "x", "exec").co_consts[0]
+for k, v in {"co_stacksize": 90, "co_qualname": "other", "co_filename": "other", "co_firstlineno": 7, "co_flags": c.co_flags ^ 0x40, "co_linetable": b"", "co_exceptiontable": b"\x80\x01\x02\x03", "co_name": "h"}.items():
+    print(f"  == sees a change of {k}: {c.replace(**{k: v}) != c}")
+def each(x):
+    yield x
+    for y in x.co_consts:
+        if hasattr(y, "co_code"): yield from each(y)
+sources = [f for d in ("experiments", "src") for f in (root / d).rglob("*.py")]
+with tempfile.TemporaryDirectory() as tmp:
+    sys.pycache_prefix = tmp
+    same = 0
+    for f in sources:
+        py_compile.compile(str(f), dfile=f"/another/{f.name}", doraise=True)
+        l = SourceFileLoader("x", str(f)); a, b = l.get_code("x"), l.source_to_code(f.read_bytes(), str(f))
+        same += a == b and [x._co_code_adaptive for x in each(a)] == [x._co_code_adaptive for x in each(b)]
+    print(f"  honest compiled files whose stored instructions equal a fresh compile's: {same} of {len(sources)}")
+
+==== places.py
+"""checkpoint_path for every level of protocol 8.1, with worlds made by storegym.world.moved, and what the restricted reader takes."""
+import io, json, math, sys, tempfile
+from pathlib import Path
+root = Path(sys.argv[1]); sys.path[:0] = [str(root), str(root / "src"), str(root / "tests/sim")]
+import numpy as np, torch, simkit as K
+import experiments.evaluate as ev
+from storegym.world import moved
+t = 1 / 3
+LEVELS = {"s_b": [3 ** (s * k / 3) for s in (-1, 1) for k in (1, 2, 3)], "s_D": [2 ** (s * k / 3) - 1 for s in (-1, 1) for k in (1, 2, 3)],
+          "d_L": [1, 2, 3, 4], "f_S": [2 ** (s * k / 3) for s in (-1, 1) for k in (1, 2, 3)], "s_c": [(10 / 7) ** (s * k / 3) - 1 for s in (-1, 1) for k in (1, 2, 3)]}
+OUTER = [("s_b", 3 ** -1.0), ("s_b", 3), ("s_D", -0.5), ("s_D", 1), ("d_L", 4), ("f_S", 0.5), ("f_S", 2), ("s_c", -0.3), ("s_c", 3 / 7)]
+base = K.make_world(n=3, t=21, sku={"lead_time": [1] * 3}, family="train", world_id="train-x")
+with tempfile.TemporaryDirectory() as tmp:
+    seen = {}
+    for f, vs in LEVELS.items():
+        for v in vs:
+            w = Path(tmp, "w.json"); w.write_text(json.dumps(moved(base, "m", shift={"factor": f, "value": v})))
+            p = ev.checkpoint_path("ppo-ref", 200, w).relative_to(ev.ROOT).as_posix()
+            assert p not in seen, (p, v, seen[p]); seen[p] = v
+    print(len(seen), "levels of 8.1, all with a folder of their own")
+    names = []
+    for f, v in OUTER:
+        got = set()
+        for value in {v, float(v)}:                  # an int and the same float, before and after JSON
+            w.write_text(json.dumps(moved(base, "m", shift={"factor": f, "value": value}))); got.add(ev.checkpoint_path("ppo-ref", 200, w).parent.name)
+        names.append(got)
+    print("the nine outermost:", names)
+    # two ways to the same number, as two programmes may write it: (10/7)**(3/3) - 1 and 3/7
+    for a, b in ((3 / 7, (10 / 7) ** 1.0 - 1), (1 / 3, 3 ** -1.0), (-0.3, (10 / 7) ** -1.0 - 1)):
+        print(f"{a!r} {b!r} same folder: {f'{a:g}' == f'{b:g}'}")
+    def read(ck, seed=7):
+        p = Path(tmp, "c.pt"); torch.save(ck, p) if not isinstance(ck, bytes) else p.write_bytes(ck)
+        try:
+            ev.read_checkpoint(p, seed); return "accepted"
+        except BaseException as e:
+            return f"refused, {type(e).__name__}: {str(e).splitlines()[0][:110]}"
+    good = {"train_seed": 7}
+    for name, ck in {"plain": good, "no seed": {}, "seed as numpy whole number": {"train_seed": np.int64(7)}, "seed True for 1": {"train_seed": True},
+                     "numpy whole numbers": good | {"x": np.arange(3)}, "numpy float32": good | {"x": np.zeros(2, np.float32)}, "numpy text": good | {"x": np.array(["a"])},
+                     "numpy bool": good | {"x": np.array([True])}, "numpy float64 scalar": good | {"x": np.float64(1)}, "numpy objects": good | {"x": np.array([{}], dtype=object)},
+                     "a list": [7], "empty file": b"", "cut short": None}.items():
+        if ck is None:
+            b = io.BytesIO(); torch.save(good | {"n": torch.zeros(1000)}, b); ck = b.getvalue()[:-300]
+        print(f"  {name}: {read(ck, 1 if 'True' in name else 7)}")
+
+==== compare_can_fail.py
+"""Can compare_t35a.py's comparison see a difference? Its own functions, for naive alone, with small changes to 'now'. Scratch."""
+import json, shutil, subprocess, sys, tempfile
+from pathlib import Path
+root = Path(sys.argv[1]); sys.path.insert(0, str(root / "experiments/tests"))
+import compare_t35a as c
+kit = c.kit
+CHANGES = {
+    "nothing": None,
+    "another arm seed": ("return int(sha256(f\"prereg-v1|arm|", "return 1 + int(sha256(f\"prereg-v1|arm|"),
+    "one more variable for the arm's process": ('"OMP_NUM_THREADS": "1", ', '"OMP_NUM_THREADS": "1", "MORE": "1", '),
+    "a record field": ('"price_clips": int(rec["price_clipped"].sum())', '"price_clips": 1 + int(rec["price_clipped"].sum())'),
+    "the trajectory": ("**{k: rec[k].tolist() for k in TRAJECTORY}}", "**{k: rec[k].tolist() for k in TRAJECTORY[:-1]}}"),
+}
+with tempfile.TemporaryDirectory(prefix="te-") as tmp:
+    tmp = Path(tmp).resolve()
+    def tree(name, commit):
+        shutil.copytree(root / "src", tmp / name / "src")
+        subprocess.run(["tar", "-x", "-C", str(tmp / name)], check=True, input=kit.git("archive", commit, "experiments", "tests/sim", "configs", "prompts", "tools", "h"))
+        return tmp / name
+    old = tree("before", "82775f82836f92f9c9ce69c22d4a53b7f4f1d31a")
+    worlds = [str(w) for w in kit.make_worlds(tmp)]
+    kit.play(old, tmp / "r-old", "official", ["experiments.evaluate", "--arm", "random", "--world", *worlds, "--seeds", "0"])
+    for i, (name, change) in enumerate(CHANGES.items()):
+        new = tree(f"now{i}", "HEAD")
+        if change:
+            f = new / "experiments/evaluate.py"; text = f.read_text(); assert text.count(change[0]) == 1, name; f.write_text(text.replace(*change))
+        rd = tmp / f"r-{i}"
+        kit.play(new, rd, "official", ["experiments.evaluate", "--arm", "random", "--world", *worlds, "--seeds", "0"])
+        found = kit.differences(tmp / "r-old", rd) + ["arm_process.jsonl"] * (c.given(tmp / "r-old", c.ADDED) != c.given(rd))
+        print(f"{name}: {found}", flush=True)
+
+==== breaks_te.py
+"""Scratch: test-engineer's own breaks of T3.5a, judged by the kit of breaks_t42d.py against whole test files, one at a time."""
+import json
+import sys
+import time
+
+import breaks_t42d as kit
+
+TS, TC, TB = "experiments/tests/test_train_seed.py", "experiments/tests/test_compiled.py", "tests/runner/test_bytecode.py"
+BREAKS = {
+    "Y1 only the first world's checkpoint has to be there": (
+        "for f in files.values() if not f.is_file()]", "for f in [*files.values()][:1] if not f.is_file()]", [TS]),
+    "Y2 only the first world's checkpoint has to be frozen": (
+        "checkpoint_faults(a.arm, files.values(), lab)", "checkpoint_faults(a.arm, [*files.values()][:1], lab)", [TS]),
+    "Y3 of several files of an arm only the first is compared": (
+        "or other_code(files, sys", "or other_code(files[:1], sys", [TB, TC]),
+    "Y4 the episode's process does not compare its own files": (
+        "    if other := compiled_faults(a.arm): ", "    if not job and (other := compiled_faults(a.arm)): ", [TB, TC]),
+    "Y5 of the installed storegym only access.py is compared": (
+        '*Path(storegym.__file__).parent.rglob("*.py")', '*Path(storegym.__file__).parent.rglob("access.py")', [TB, TC]),
+    "Y6 of src/storegym only access.py is compared": (
+        '(ROOT / "src" / "storegym").rglob("*.py")]\n    return', '(ROOT / "src" / "storegym").rglob("access.py")]\n    return', [TB, TC]),
+    "Y7 only constants and names are compared, not the instructions": (
+        '.get_code("x") != x.source_to_code(f.read_bytes(), str(f))]',
+        '.get_code("x").co_consts != x.source_to_code(f.read_bytes(), str(f)).co_consts]', [TB, TC]),
+    "Y8 a reference arm's run is refused for a file that no process of it plays": (
+        "its = [] if arm in PRIVILEGED else [here", "its = [here", [TB, TC]),
+    "Y9 the freeze is asked for whenever the shell says official": (
+        'if filed.get("kind") == "official" and (faults := checkpoint_faults', 'if kind == "official" and (faults := checkpoint_faults', [TS]),
+    "Y10 the seed in the record is the one of the first seed's checkpoint file's name only": (
+        "    if stored != train_seed:\n", "    if str(stored) not in path.name:\n", [TS]),
+}
+
+if __name__ == "__main__":
+    for name in sys.argv[1:] or BREAKS:
+        [name] = [n for n in BREAKS if n.split()[0] == name.split()[0]]
+        old, new, files = BREAKS[name]
+        t, said = time.time(), []
+        for file in files:
+            r = kit.judge(old, new, file, "test")
+            said.append((file.rpartition("/")[2], r["exit"], r["failed"][:1], r.get("said", "")[-300:]))
+            if r["exit"]:
+                break
+        print("SURVIVED" if not any(x[1] for x in said) else "caught  " if said[-1][1] == 1 else "ERROR   ", name, said[-1] if said[-1][1] else "", f"{time.time() - t:.0f} s", flush=True)
+
+==== breaks_te2.py
+"""Scratch: the breaks that T3.5a's tests let through, judged against my own probes. Each selection is first run on the unchanged runner."""
+import time
+
+import breaks_t42d as kit
+from breaks_te import BREAKS
+
+SEED, DIRECT = "experiments/tests/probe_seed.py", "experiments/tests/probe_direct.py"
+for name, file, names in [("Y1", SEED, "two_levels_needs_both_files"), ("Y2", SEED, "two_levels_needs_both_in_the_freeze"),
+                          ("Y4", DIRECT, "evaluate or access")]:
+    [full] = [n for n in BREAKS if n.split()[0] == name]
+    old, new, _ = BREAKS[full]
+    t = time.time()
+    same, broken = kit.judge("import argparse\n", "import argparse\n", file, names), kit.judge(old, new, file, names)
+    print(full, "| unchanged: exit", same["exit"], "| broken: exit", broken["exit"], broken["failed"][:2], broken.get("said", "")[-300:], f"| {time.time() - t:.0f} s", flush=True)
+
+==== breaks_te3.py
+"""Scratch: the other breaks that T3.5a's tests let through, judged against probes of mine; each selection first on the unchanged runner."""
+import time
+
+import breaks_t42d as kit
+from breaks_te import BREAKS
+
+SWEEP, MORE = "tests/runner/probe_sweep.py", "tests/runner/probe_more.py"
+for name, file, names in [("Y3", SWEEP, "hindsight"), ("Y5", SWEEP, "naive"), ("Y6", SWEEP, "naive"),
+                          ("Y7", MORE, "constants_and_names"), ("Y8", MORE, "none_of_its_processes_takes")]:
+    [full] = [n for n in BREAKS if n.split()[0] == name]
+    old, new, _ = BREAKS[full]
+    t = time.time()
+    same, broken = kit.judge("import argparse\n", "import argparse\n", file, names), kit.judge(old, new, file, names)
+    print(full, "| unchanged: exit", same["exit"], same.get("said", "")[-200:], "| broken: exit", broken["exit"], broken["failed"][:2], broken.get("said", "")[-300:], f"| {time.time() - t:.0f} s", flush=True)
+
+==== breaks_te4.py
+"""Scratch: Y7 as it was meant. Names and plain constants are compared at every depth, instructions nowhere."""
+import time
+
+import breaks_t42d as kit
+
+OLD = 'if (x := SourceFileLoader("x", str(f))).get_code("x") != x.source_to_code(f.read_bytes(), str(f))]'
+NEW = ('if (x := SourceFileLoader("x", str(f))) and (flat := lambda c: (c.co_names, [flat(k) if hasattr(k, "co_code") else k for k in c.co_consts]))('
+       'x.get_code("x")) != flat(x.source_to_code(f.read_bytes(), str(f)))]')
+for file, names in [("tests/runner/probe_more.py", "constants_and_names"), ("tests/runner/test_bytecode.py", "test"), ("experiments/tests/test_compiled.py", "test")]:
+    t = time.time()
+    r = kit.judge(OLD, NEW, file, names)
+    print("Y7 no instruction is compared |", file, "| exit", r["exit"], r["failed"][:2], r.get("said", "")[-400:], f"| {time.time() - t:.0f} s", flush=True)
