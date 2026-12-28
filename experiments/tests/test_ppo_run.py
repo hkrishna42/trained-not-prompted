@@ -177,6 +177,21 @@ def test_every_training_episode_is_on_file_with_its_slot_its_seed_and_its_world(
     assert res["metrics"]["train_worlds"] == 3 and res["metrics"]["train_episodes"] == len(want)
 
 
+def test_a_run_that_ends_in_its_training_leaves_the_checkpoints_that_it_reached(trained, files, tmp_path, monkeypatch):
+    """7.1: a run that the machine ended starts again, and the checkpoints that both runs reached have to be the same."""
+    calm = R.add
+
+    def add(file, line):
+        if line.get("rollout") == 8:
+            raise KeyboardInterrupt
+        calm(file, line)
+    monkeypatch.setattr(R, "add", add)
+    with pytest.raises(KeyboardInterrupt):
+        start(monkeypatch, tmp_path / "run", files)
+    left = {f.name: f.read_bytes() for f in (tmp_path / "run/blobs/checkpoints").iterdir()}
+    assert left == {f"{k:02d}.pt": (trained / f"blobs/checkpoints/{k:02d}.pt").read_bytes() for k in range(1, 8)}
+
+
 def test_the_records_of_the_curve_stand_by_checkpoint_world_and_seed(trained):
     """The last checkpoint's episodes come last: of several records of one pair the later analyses keep the last."""
     order = [(k, w["world_id"], s) for k in range(1, 21) for w in CURVE for s in (1000, 1001)]
