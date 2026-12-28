@@ -48,6 +48,7 @@ The configuration is one JSON object:
                  decision], both T3.6's record
   versions       {campaign: [{arm: {name: the tree or configuration of that version}}, the decision]}, for an arm with two versions on development worlds
   attempts       {arm: {decision, hash (of attempt 0's file), attempt_0: its runs, stale: {run: decision}, no_attempt: {run: decision}}} (4.2)
+  e_c_run        the official run of pilot-v1 in which analysis/pilot.py counted e_c on attempt 0's episodes there (10.1). Without it 13.5 gives no reason (T3.3e)
   recorded       {arm: {what: the decision that records it}}, for what 13.2 keeps out of the paper: S7's scores of a model arm, "store-days", "tokens" and
                  "attempts that only the second keep condition refused"
 """

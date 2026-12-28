@@ -195,21 +195,26 @@ BY_CLASS = {"sku_days": 9000, "revenue": 1000.0, "cogs": 700.0, "spoilage_cost":
             "unstocked_sku_days_by_class": {"short": 90, "medium": 18, "non_perishable": 0},
             "order_clips_by_class": {name: {"clipped": 0, "sku_days": n} for name, n in (("short", 900), ("medium", 900), ("non_perishable", 7200))}}
 E_C = {"short": 5, "medium": 0}
+THE_COUNT = ["nice", "python", "-m", "analysis.pilot", "count", "--ledger", "harness/ledger/events.jsonl", "--runs", "results"]
 
 
-def pilot(kept=(192.0, 194.0, 188.0, 186.0), list_price=190.0, first=None, e_c=E_C, versions=True, **more):
-    """Section 13: naive, oracle, hindsight and oracle-list, and heuristic in two versions, attempt 0 and the one kept after attempt 5. first: what
-    changes in attempt 0's fields. more: {arm: a further change}."""
-    def counted(answer):
-        if e_c is not None:  # the count of one run on one world; the other world has none
-            answer["metrics"]["e_c"] = dict(e_c) if not lab_runs else dict.fromkeys(e_c, 0)
-            lab_runs.append(1)
-    lab_runs = []
+def counted(lab, played):
+    """10.1's count as an official run of pilot-v1 on these runs of attempt 0, which has no episodes.jsonl (T3.3e). The configuration names it."""
+    def says(answer):
+        answer["metrics"] = {"episodes": 4, "store_days": 720, "e_c": E_C}
+        answer["tables"] = {}
+    start = lab.run("analysis", seeds=(), campaign="pilot-v1", declared="dev", cmd=THE_COUNT, written=False, freezes=REFERENCES, says=says)
+    start["inputs"] = [r["run_id"] for r in played]
+    lab.config["e_c_run"] = start["run_id"]
 
+
+def pilot(kept=(192.0, 194.0, 188.0, 186.0), list_price=190.0, first=None, versions=True, **more):
+    """Section 13: naive, oracle, hindsight and oracle-list, heuristic in two versions, attempt 0 and the one kept after attempt 5, and the count on attempt 0. first:
+    what changes in attempt 0's fields. more: {arm: a further change}."""
     def play(lab):
         for arm, value in (("naive", 100.0), ("oracle", 200.0), ("hindsight", 240.0), ("oracle-list", list_price)):
             on_dev(lab, arm, "pilot-v1", **({"profit": value} | BY_CLASS | ({"hindsight_bound": 250.0} if arm == "hindsight" else {}) | more.get(arm, {})))
-        on_dev(lab, "heuristic", "pilot-v1", freeze="tree-heuristic-0", says=counted, **({"profit": 150.0} | BY_CLASS | (first or {})))
+        counted(lab, on_dev(lab, "heuristic", "pilot-v1", freeze="tree-heuristic-0", **({"profit": 150.0} | BY_CLASS | (first or {}))))
         on_dev(lab, "heuristic", "pilot-v1", freeze="tree-heuristic-5", **({"profit": lambda i, k: kept[i]} | BY_CLASS))
         if versions:
             told = {"heuristic": {"heuristic": "tree-heuristic-5", "heuristic, attempt 0": "tree-heuristic-0"}}
