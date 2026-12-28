@@ -8,6 +8,7 @@ import subprocess
 
 import numpy as np
 import pytest
+import seldom_t24a
 
 from analysis.calibration import fit, m5, model, recovery
 
@@ -151,6 +152,35 @@ def test_the_log_elasticities_are_judged_in_s_apart_for_items_that_rest_on_their
         assert got[rests_on]["max_abs_z"] == pytest.approx(abs(z).max()) and got[rests_on]["coverage95"] == pytest.approx((abs(z) <= 1.96).mean())
         seen += len(rows)
     assert seen == len(done.skus) == sum(x["n"] for x in measured["log_elasticity"]["keep"].values())
+
+
+# ---------------------------------------------------------------- the study beside the recovery runs, seldom_t24a.py
+def test_the_study_measures_what_a_recovery_run_does(done, measured):
+    """The same errors of ln|beta| in s, by the weight of the item's own prices; and once more with omega held."""
+    rows = seldom_t24a.fitted(done.folder, model.Spec(**done.result["selected"]["spec"]))
+    got = seldom_t24a.table([r["estimated"] for r in rows])
+    assert got["departments"] == len(done.estimates["primary"]) and {g: got[g]["log"] for g in seldom_t24a.GROUPS} == measured["log_elasticity"]["primary"]
+    truth = json.loads((done.folder / "SIMULATED.json").read_text())["truth"]
+    assert [r["estimated"]["omega"] for r in rows] == [e["omega"] for e in done.estimates["primary"].values()] and {r["held"]["omega"] for r in rows} == {truth["elasticity_sd"]}
+    assert sum(sum(c.values()) for r in rows for c in r["labels"].values()) == len(done.skus)
+
+
+def test_the_studys_expectation_is_right_where_it_must_be():
+    """In the normal model an interval holds the truth 19 times in 20 when omega is known, whatever the prices say; and
+    what the spread's equation gives there solves it."""
+    rng, info = np.random.default_rng(4), np.array([0.0, 0.0, 0.1, 0.2, 0.4, 1.0, 5.0, 50.0] * 3)
+    rows = [seldom_t24a.drawn(-9.0, 1.0, info, rng) for _ in range(400)]  # so far from 0 that a log is as good as normal
+    held, estimated = (seldom_t24a.table([r[kind] for r in rows]) for kind in ("held", "estimated"))
+    for g in seldom_t24a.GROUPS:
+        assert held[g]["plain"]["coverage95"] == pytest.approx(0.95, abs=0.015) and held[g]["plain"]["rms_z"] == pytest.approx(1, abs=0.05)
+    assert held["omega_quantiles"] == [1.0] * 5 and estimated["department"]["plain"]["rms_z"] > 1.05
+    v = np.array([0.5, 1.0, 2.0, 4.0])
+    b = np.array([-6.0, -1.0, -4.0, 1.0])
+    w = seldom_t24a.spread(b, v)
+    at = w**2 + v
+    mean, share = (b / at).sum() / (1 / at).sum(), w**2 / at
+    assert ((share * (b - mean)) ** 2 + w**2 * (1 - share) + share**2 / (1 / at).sum()).sum() == pytest.approx(4 * w**2, rel=1e-3)
+    assert seldom_t24a.spread(np.full(4, -3.0), v) == model.OMEGA_MIN
 
 
 def changed(done, tmp_path, name, change):

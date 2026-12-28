@@ -133,30 +133,42 @@ def errors(folder, out) -> dict:
     return e | of_days(folder, truth, result, estimates)
 
 
+def samples(folder, spec: model.Spec) -> list[fit.Sample]:
+    """By department, the days of the train-and-dev stores up to the last dev day, as fit.run takes them."""
+    files = m5.Files(folder, simulated=True)
+    win, stores = m5.windows(files.T), m5.split_stores(files.states)
+    panel = fit.panel_of(files, fit.choose(files, stores, win), stores["train_dev"], win["last_dev_day"], "recovery check")
+    return [fit.Sample(panel, files.calendar, dept, spec, win["last_dev_day"]) for dept in sorted(set(panel.depts))]
+
+
+def log_elasticities(s: fit.Sample, f: model.Fit, truth: Truth) -> dict:
+    """ln|beta_i|, whose standard error is s_i (env_spec 5.2, step 1), and the true one, as `compared` takes them. "own" are
+    the items whose own prices have at least half the weight in their estimate; the others rest on their "department". An
+    estimate with the wrong sign has no logarithm and is left out."""
+    out, e = {"own": [], "department": []}, fit.elasticities(f)
+    for i, beta, se, weight in zip(s.items, e["beta"], e["s"], e["own_weight"], strict=True):
+        if beta < 0:
+            out["own" if weight >= 0.5 else "department"].append(((math.log(-beta), se), math.log(-truth.items[i]["elasticity"])))
+    return out
+
+
 def made_again(folder, out) -> dict:
     """What the files in `out` cannot tell, from the run's pooled fits made again:
     - from_the_truth: D-0312's sign of error. The same fits, started from the true values: by how much one ends higher than
       the reported fit, as the penalised log-likelihood at the reported omega, and how far from it, in standard errors.
-    - log_elasticity: the errors of ln|beta_i|, whose standard error is s_i (env_spec 5.2, step 1). "own" are the items whose
-      own prices have at least half the weight in their estimate; the others rest on their "department". An estimate with
-      the wrong sign has no such error and is left out."""
-    files, result = m5.Files(folder, simulated=True), json.loads((Path(out) / "result.json").read_text())
-    truth, win, stores = Truth(json.loads((Path(folder) / m5.NOTE).read_text())), m5.windows(files.T), result["stores"]
-    spec, last = model.Spec(**result["selected"]["spec"]), win["last_dev_day"]
-    panel = fit.panel_of(files, fit.choose(files, stores, win), stores["train_dev"], last, "recovery check")
+    - log_elasticity: the errors of ln|beta_i| in s_i, by what the item's estimate rests on."""
+    spec = model.Spec(**json.loads((Path(out) / "result.json").read_text())["selected"]["spec"])
+    truth = Truth(json.loads((Path(folder) / m5.NOTE).read_text()))
     gains, differences, logs = [], [], {name: {"own": [], "department": []} for name in FITS}
-    for dept in sorted(set(panel.depts)):
-        s = fit.Sample(panel, files.calendar, dept, spec, last)
+    for s in samples(folder, spec):
         for name, kind in FITS.items():
             mask = s.mask(keep_suspect=kind == "keeps_suspect_days")
             p = model.Problem(s.data, mask, spec.zero_inflated)
             ours, other = (model.fit(s.data, mask, spec.zero_inflated, start=x) for x in (None, truth.start(s, p)))
             gains.append(p.value(other.theta, ours.omega) - p.value(ours.theta, ours.omega))
             differences.append(float(np.abs((other.theta - ours.theta) / np.sqrt(np.diag(ours.cov))).max()))
-            e = fit.elasticities(ours)
-            for i, beta, se, weight in zip(s.items, e["beta"], e["s"], e["own_weight"], strict=True):
-                if beta < 0:
-                    logs[name]["own" if weight >= 0.5 else "department"].append(((math.log(-beta), se), math.log(-truth.items[i]["elasticity"])))
+            for rests_on, pairs in log_elasticities(s, ours, truth).items():
+                logs[name][rests_on] += pairs
     return {"from_the_truth": {"largest_gain": max(gains), "largest_difference": max(differences)},
             "log_elasticity": {name: {k: compared(*zip(*v, strict=True)) for k, v in parts.items() if v} for name, parts in logs.items()}}
 

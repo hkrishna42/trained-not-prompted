@@ -88,6 +88,25 @@
       "odd_weeks": {"rate": 0.01, "ratios": [0.3, 0.4, 1.4], "lift": 1.5},
       "stockout_share": 0.0, "stockout_runs": 0, "stockout_length": 0.0
     },
+    "recovery-seldom": {
+      "use": "recovery run 4, for what the other three leave out (prof-stats' first review of T2.4a): prices that move so seldom that for more than half of the items the department says more about the elasticity than the item's own prices. Items differ more in their elasticities, and the departments' means lie inside the margin band, so that some SKUs should be 'weak'. A hard case on purpose and no guess at M5. All else as in recovery-nb",
+      "seed": 20261231,
+      "start_date": "2011-01-29", "days": 1941, "calendar_days": 1969,
+      "stores": {"CA": 4, "TX": 3, "WI": 3},
+      "items": {"FOODS_1": 20, "FOODS_2": 18, "FOODS_3": 16, "OTHER_1": 2},
+      "late_items": 2, "price_rows": null,
+      "spec": {"zero_inflated": false, "harmonics": 1, "events": "event_type", "leads": 3},
+      "elasticity_mean": {"FOODS_1": -3.0, "FOODS_2": -2.5, "FOODS_3": -3.5, "OTHER_1": -2.0}, "elasticity_sd": 1.5,
+      "level_mean": 0.6, "level_item_sd": 0.8, "level_store_sd": 0.3, "trend_sd": 0.08,
+      "log_k_mean": 0.7, "log_k_sd": 0.5, "zero_share": null,
+      "weekday": [-0.15, -0.20, -0.15, -0.05, 0.10, 0.25, 0.20],
+      "weekday_scale": {"FOODS_1": 1.0, "FOODS_2": 0.5, "FOODS_3": 1.5, "OTHER_1": 1.0},
+      "snap": {"FOODS_1": 0.10, "FOODS_2": 0.20, "FOODS_3": 0.05, "OTHER_1": 0.0},
+      "season": {"FOODS_1": [0.15, -0.05], "FOODS_2": [-0.10, 0.10], "FOODS_3": [0.05, 0.20], "OTHER_1": [0.0, 0.0]},
+      "event_names": 12, "event_types": 4, "event_effect": [0.2, 0.5],
+      "list_price": [1.0, 10.0], "promotion_rate": [0.0, 0.003], "promotion_depth": [0.9, 0.8], "promotion_weeks": [1, 2],
+      "stockout_share": 0.0, "stockout_runs": 0, "stockout_length": 0.0
+    },
     "full-size": {
       "use": "the time and memory run at M5's size; never committed, its hashes are in the run's record",
       "seed": 20261229,
