@@ -493,6 +493,33 @@ def test_a_comparison_without_the_trained_policies_has_no_seed_values(whole):
     assert not [r for r in res.closed["seed_values"] if r.get("comparison") == "C1 llm-A"]
 
 
+def flat(x):
+    return [v for y in (x.values() if isinstance(x, dict) else x) for v in flat(y)] if isinstance(x, dict | tuple) else [x]
+
+
+def test_with_every_item_from_one_source_its_rows_are_the_stores(tmp_path, monkeypatch):
+    """The figures by source are confirm.py's own, on other records (D-0384): with all the items they are those of the main table, a lost episode included."""
+    monkeypatch.setattr(S, "SOURCES", ("data",) * 6)
+    shop = S.Shop(tmp_path, monkeypatch)
+    shop.play(study={"d_L": (2, 4)}, pilot=True, **broken("ppo", 109))
+    res = added(shop, ("H2", "H1", "H4"))
+    main = {name: {"difference": x.main.estimate} for name, x in res.studies.items()}
+    x = res.curves["heuristic"]["d_L up"].main
+    main["H4 heuristic d_L up"] = {"slope_own": x.slope[0], "slope_nominal": x.slope[1], "outermost_own": x.outer[0], "outermost_nominal": x.outer[1]}
+    stores = {name: [r for r in res.closed[name] if r["group"] == "whole store"] for name in ("by_source", "pricing_share", "static_gain")}
+    assert {name: len(rows) for name, rows in stores.items()} == {"by_source": 8, "pricing_share": 2, "static_gain": 1}
+    for name, rows in stores.items():
+        for store in rows:
+            who = {k: store[k] for k in ("comparison", "figure", "on") if k in store}
+            data = row(res.closed[name], **who, group="data")
+            fields = [k for k in store if k not in ("group", "result", "seeds_with_its_sign")]
+            assert flat({k: data[k] for k in fields}) == pytest.approx(flat({k: store[k] for k in fields}), abs=1e-9), who
+            if name == "by_source":
+                assert store["estimate"] == about(main[store["comparison"]][store["figure"].removeprefix("H4b ")]) and store["pairs"] == 8
+    assert row(res.closed["by_source"], comparison="C2.1", group="data")["estimate_own_errors"].keys() == {"ppo"}
+    assert said(res, "S10 C2.1") == ["Every item is in the group items whose price elasticity counts as calibrated (6), so there is nothing to split."]
+
+
 def test_the_price_labels_fields_by_source():
     """Fourteen days, four items: the records' fields of 5.5's label, over the store and on a source's items."""
     up, still, bump, down = np.array([6, 7] * 5 + [7] * 4), np.full(14, 5), np.array([5] * 3 + [6] * 7 + [5] * 4), np.array([5, 4] * 3 + [5] * 8)
