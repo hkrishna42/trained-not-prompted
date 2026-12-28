@@ -18,6 +18,21 @@ holds, line by line. The acceptance is the task's own (`./h task show T2.4`). Wh
 | the raw files are the registered ones | `./h data verify` |
 | nothing that git hides plays in place of our code | the integrity-auditor's look at the checkout and at the run's environment, with the three commands of D-0395 as event 3831 gives them, in a ledger note; made again after the run |
 
+### The draw of the secret part
+
+run-operator makes it once, from the top folder of the main checkout, after the freeze and before T2.4's run. It is never tried first: the trial
+would be the draw. `E0` is a new folder, filled and looked at as `E` in section 2:
+
+```
+./h run exec --actor run-operator --arm world-secret --kind dev --task T2.6 -- \
+    env PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= UV_PROJECT_ENVIRONMENT=E0 UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 \
+    uv run --locked --no-editable python -m scripts.draw_secret
+```
+
+This takes the place of the command in event 3576 and of the one in the script's own head, which are older than D-0407 and lack the three
+variables or two of them (test-engineer's review of T2.4c, finding 1). Nobody opens `world-secret.txt` or prints it; the run's log and record have
+its SHA-256 only.
+
 ## 2. The run
 
 run-operator makes it from main, with the command that calibration-analyst gives it. `E` is a new folder. Right before the first run it is filled from
@@ -41,9 +56,10 @@ and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after
 ## 3. Who may open what
 
 - `result.json` and `stdout.log` hold pooled figures only. The lead runs the item check before they are committed.
-- Before `result.json` goes into git, calibration-analyst, the lead and the integrity-auditor look in the closed record at how many items stand
-  behind `holdout_checks.days`, the candidates' `holdout_days` and `share_off_reference` of each department. If it is one to four for one of them,
-  the file stays out of git until the lead and the auditor have ruled (D-0409, event 3917).
+- Before `result.json` goes into git, calibration-analyst, the lead and the integrity-auditor look at two of its numbers.
+  `days.items_with_an_unscored_holdout_day` says how many items stand behind `holdout_checks.days` and the candidates' `holdout_days`;
+  `inputs.prices_not_in_whole_cents` counts price records that could all be one item's. If the first is one to four, or the second is not 0, the file
+  stays out of git until the lead and the auditor have ruled (D-0409, D-0411, event 3917). `share_off_reference` closes by itself since D-0411.
 - `blobs/` stays out of git and lies directly in the run's folder (event 3019). calibration-analyst may read `parameters.json`, `estimates.json`,
   `weak_estimates.json`, `skus.json` and `result_with_small_groups.json` to find a fault. No value of a single item goes into a page, a note, a
   message or a commit, and none of a group with fewer than five items (D-0307, D-0329).
