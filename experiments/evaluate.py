@@ -1,7 +1,7 @@
 """The episode runner (T2.8, T4.2d; protocol 4.1, 4.5, 4.7 and 5.1, env_spec 14.3 to 14.5).
 
     python -m experiments.evaluate --arm ARM --world W.json [W.json ...] --seeds S [S ...] [--campaign NAME]
-                                   [--train-seed N]   (of ppo or ppo-ref, for the episode's record)
+                                   [--train-seed N]   (required for ppo and ppo-ref, refused for every other arm)
                                    [--cap-usd USD]    (required for llm-A, llm-B and llm-C)
 
 Run from the repository root under ./h run exec, which sets HARNESS_RUN_KIND, HARNESS_WORLDS,
@@ -15,12 +15,13 @@ interface, superseding D-0164's), D-0332 (the arm's process).
 
 The arm's process (env_spec 14.5). It never holds the simulator. It starts with the arguments and the environment of
 arm_start() and nothing of the operator's shell. Its directory holds the arm's own files under fixed names, byte for
-byte: for a language-model arm config.json and prompt.md. On its input it gets the shapes of the two spaces and a seed of
-its own (arm_seed()), then each morning the observation and info, a line of JSON each, and it answers each with one line.
-Nothing it gets names the world, its file, its key, the evaluation seed, the length of the episode, the run or the
-family. start_faults() refuses the start if an argument or a variable is not that of the list, or if one contains the
-world file's path or sha256, the world ID or the run ID. The command line of its parent is searched too, because an arm
-can read it. So the episode's process is started with --episode alone and gets what it plays on its input.
+byte: for a language-model arm config.json and prompt.md, for ppo and ppo-ref checkpoint.pt. On its input it gets the
+shapes of the two spaces and a seed of its own (arm_seed()), then each morning the observation and info, a line of JSON
+each, and it answers each with one line. Nothing it gets names the world, its file, its key, the evaluation seed, the
+length of the episode, the run or the family. start_faults() refuses the start if an argument or a variable is not that of
+the list, or if one contains the world file's path or sha256, the world ID or the run ID. The command line of its parent is
+searched too, because an arm can read it. So the episode's process is started with --episode alone and gets what it plays
+on its input.
 - What the arm prints is a log, blobs/arm.log, and is never read as a result. That goes for the reference arms too.
 - If the process ends by itself, or answers with anything but the one JSON object asked for, that is a programming error
   and the run fails. If a signal ends it that the runner did not send, that is protocol 10.4's failure. Nothing is played
@@ -35,8 +36,15 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   of the kind env_spec 14.5 gives them, and their act carries act.report() -> dict, kept in by_sku.jsonl as
   `reference_report`; hindsight's report()["bound"] is the value protocol 4.5 reports, the record's `hindsight_bound`
   (D-0200). No other arm gets the handle.
-- ppo and ppo-ref: act carries act.checkpoint, the evaluated checkpoint as experiments/ppo/train.py builds it. The arm's
-  process computes train.features(obs) on each of the T observations the arm acts on, before it acts, and at the end
+- ppo and ppo-ref load what they play from checkpoint.pt, and act carries act.checkpoint, that checkpoint as
+  experiments/ppo/train.py builds it. Which one it is, --train-seed says (D-0267, D-0342): checkpoints/ppo/<seed>.pt,
+  or checkpoints/ppo-ref/<factor>=<level>/<seed>.pt with the shift of the world that plays (protocol 8.8). git holds none.
+  Before the first episode the run stops if a file stores another training seed. Only a test plays without a file. An
+  official run is refused unless ./h finds the freeze arm:<arm> intact and it names the file or a folder above it. A
+  training run plays its own checkpoints in the same way (protocol 4.3, D-0262): for each world and seed it calls
+  episode(arm, world_file.resolve(), seed, campaign, run_dir, train_seed=N, checkpoint=read_checkpoint(file, N)), which
+  returns the record as ["summary"] and what arm_process.jsonl keeps as ["process"]. Writing both is the caller's. The
+  arm's process computes train.features(obs) on each of the T observations the arm acts on, before it acts, and at the end
   train.input_counts(days (T, N, d), act.checkpoint): protocol 5.1's held_input_days, untrained_input_days,
   clip_input_days and clip_input_days_by_field (4.3, D-0159, D-0170, D-0172). They are that process's word: the episode's
   checks only that they are whole numbers under these names (D-0332). The record's train_seed is --train-seed.
@@ -109,9 +117,11 @@ line in episodes.jsonl, flushed):
                                    without "metrics"
 """
 import argparse
+import base64
 import contextlib
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import runpy
@@ -135,6 +145,8 @@ TRAINED = ("ppo", "ppo-ref")  # protocol 4.3, 5.1: the arms whose network inputs
 MODEL_ARMS = ("llm-A", "llm-B", "llm-C")  # protocol 4.1's prompted arms, one module: experiments/arms/llm.py
 MODEL_CODE = ("experiments/arms/llm.py", "experiments/evaluate.py", "experiments/llm_client.py", "src/storegym/text.py")
 OUTAGE = 18 / 180  # protocol 10.4: an outage is transport fallbacks on more than this share of the days
+CHECKPOINT = "checkpoint.pt"  # what a trained arm plays, in its own directory, under this name whatever the seed, run or world
+ARRAYS = [np.empty(0).__reduce__()[0], np.ndarray, np.dtype, *(type(np.dtype(t)) for t in (float, bool, str))]  # in a checkpoint
 INPUT_COUNTS = ("held_input_days", "untrained_input_days", "clip_input_days", "clip_input_days_by_field")
 LIST = 5  # grid index of list price (env_spec 6)
 COSTS = ("revenue", "cogs", "spoilage_cost", "disposal_cost", "holding_cost", "order_cost",
@@ -421,12 +433,14 @@ def whole(x):
 
 
 @contextlib.contextmanager
-def apart(arm, world, seed, given, secrets, up, log):
+def apart(arm, world, seed, given, secrets, up, log, checkpoint=None):
     """The arm in a process of its own (env_spec 14.5). Gives act(obs, info), and end(), which returns what summarize() takes from
     the arm and the runner's record of the process. up(msg) passes a language-model arm's message on to converse()."""
     with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
         for name, text in given.items():                         # what the arm reads lies here, byte for byte, under a fixed name
             Path(tmp, name).write_bytes(text.encode())
+        if checkpoint:
+            Path(tmp, CHECKPOINT).write_bytes(checkpoint)
         own, (cmd, env) = arm_path(arm), arm_start(arm, tmp)
         files = {str(own.relative_to(ROOT)): own, **{f.name: f for f in Path(tmp).iterdir()}}
         files = {name: sha256(f.read_bytes()) for name, f in files.items()}
@@ -470,7 +484,7 @@ def apart(arm, world, seed, given, secrets, up, log):
 
 
 def play(arm, world, seed, *, kind, run_id, campaign, given=None, world_sha256=None, train_seed=None, secrets=None, up=None,
-         log=None, again=None):
+         log=None, again=None, checkpoint=None):
     """One episode. The simulator is in this process, and the arm plays from one of its own (env_spec 14.5). oracle, oracle-list and
     hindsight need the simulator's channel, so they play in this one, loaded before the simulator exists, so that no code run by
     the import can find it. Then a new process, which gets what they did as `again`, plays it without any code of an arm."""
@@ -487,7 +501,7 @@ def play(arm, world, seed, *, kind, run_id, campaign, given=None, world_sha256=N
     else:
         if arm in MODEL_ARMS and json.loads(given["config.json"])["event_names"] is None and world["family"] != "small":
             raise ValueError("event_names is null: only small configurations print E1..E_cat (D-0143)")
-        player = apart(arm, world, seed, given or {}, secrets or {}, up, log)
+        player = apart(arm, world, seed, given or {}, secrets or {}, up, log, checkpoint)
     with player as (act, end):
         obs, info = view.reset(seed=seed)
         actions, truncated = [], False
@@ -550,6 +564,13 @@ def differences(filed, played):
     return [f"the ledger has {k} {filed.get(k)}, not {v}" for k, v in played.items() if filed.get(k) != v]
 
 
+def frozen_paths(arm):
+    """What the freeze arm:<arm> names, if ./h finds it intact, else nothing."""
+    listed = [x.split() for x in subprocess.run([ROOT / "h", "freeze", "verify"], check=False,
+                                                capture_output=True, text=True).stdout.splitlines()]
+    return next((paths for state, name, _, *paths in listed if (state, name) == ("intact", f"arm:{arm}")), [])
+
+
 def official_faults(arm, episodes, config, prompt, lab):
     """Why this official run of a language-model arm may not start (D-0264, D-0265); empty if it may. config and prompt
     are the paths the runner has just read, so an edit since the harness's own check shows as a changed freeze."""
@@ -560,13 +581,43 @@ def official_faults(arm, episodes, config, prompt, lab):
         faults.append(f"it starts from the main checkout, whose files the harness checks, not from {ROOT}")
     if (ROOT / config).resolve() != ROOT / own:
         faults.append(f"its --config is {own}, not {config}")
-    listed = [x.split() for x in subprocess.run([ROOT / "h", "freeze", "verify"], check=False,
-                                                capture_output=True, text=True).stdout.splitlines()]
-    frozen = next((paths for state, name, _, *paths in listed if (state, name) == ("intact", f"arm:{arm}")), [])
+    frozen = frozen_paths(arm)
     missing = [f for f in (own, prompt, *MODEL_CODE) if f not in frozen]
     if missing:
         faults.append(f"the freeze arm:{arm} must be intact and name {', '.join(missing)}")
     return faults
+
+
+def checkpoint_path(arm, train_seed, world_file):
+    """Where the checkpoint of a training seed lies: checkpoints/<arm>/<seed>.pt. ppo-ref is retrained at several shift levels with
+    the same seeds (protocol 8.8), so there the level of the world comes in between: checkpoints/ppo-ref/s_b=3/<seed>.pt."""
+    folder = ROOT / "checkpoints" / arm
+    if arm == "ppo-ref" and (shift := json.loads(world_file.read_bytes()).get("shift")):
+        folder /= f"{shift['factor']}={shift['value']:g}"
+    return folder / f"{train_seed}.pt"
+
+
+def checkpoint_faults(arm, files, lab):
+    """Why an official run may not play these checkpoints, which it has just read; empty if it may. git does not hold them, so only
+    the freeze says that they are the frozen ones: ./h finds it intact while every file that it names, and every one in a folder
+    that it names, is unchanged."""
+    if lab != ROOT:
+        return [f"it starts from the main checkout, whose files the harness checks, not from {ROOT}"]
+    frozen = [ROOT / x for x in frozen_paths(arm)]
+    return [f"the freeze arm:{arm} must be intact and hold {f.relative_to(ROOT)}" for f in files
+            if not any(f.is_relative_to(x) for x in frozen)]
+
+
+def read_checkpoint(path, train_seed):
+    """The bytes of a checkpoint file, which has to store this training seed (D-0267). Unpickling can call any function, and this
+    process writes the scores, so torch may build plain values, tensors and ARRAYS from the file and refuses anything else."""
+    import torch
+    raw = path.read_bytes()                                      # read once: what is checked is what is played
+    with torch.serialization.safe_globals(ARRAYS):
+        stored = torch.load(io.BytesIO(raw), weights_only=True)["train_seed"]
+    if stored != train_seed:
+        raise ValueError(f"{path} stores training seed {stored}, not {train_seed}")
+    return raw
 
 
 def converse(ask, msg, client):
@@ -604,7 +655,7 @@ def model_fields(client, start):
             "served_model_mismatches": None if client.served is None else sum(bool(c["served_mismatch"]) for c in calls)}
 
 
-def episode(arm, world_path, seed, campaign, run_dir, client=None, given=None, train_seed=None):
+def episode(arm, world_path, seed, campaign, run_dir, client=None, given=None, train_seed=None, checkpoint=None):
     """One episode: its simulator in a new process, which gives the arm one of its own. The working and temporary directories of both
     are deleted when it ends (protocol 4.7). What the arm printed is added to the run's blobs/arm.log."""
     cmd = [sys.executable, "-P", "-m", "experiments.evaluate", "--episode"]  # the arm can read this line, so it names nothing
@@ -623,7 +674,7 @@ def episode(arm, world_path, seed, campaign, run_dir, client=None, given=None, t
 
         try:
             start = client.log.stat().st_size if client and client.log.exists() else 0
-            d = one(given=given)
+            d = one(given=given, checkpoint=checkpoint and base64.b64encode(checkpoint).decode())
             if arm in PRIVILEGED and one(again=d.pop("again")) != d:
                 raise RuntimeError(f"a clean process plays {arm}'s actions again and gets another record (env_spec 14.5)")
         except BaseException as e:
@@ -650,12 +701,14 @@ def main(argv=None, **double):
     p.add_argument("--seeds", nargs="+", required=True, type=int)
     p.add_argument("--campaign")
     p.add_argument("--cap-usd", type=float, help="the run's API budget, required for a language-model arm (D-0207)")
-    p.add_argument("--train-seed", type=int, help="the training seed of ppo or ppo-ref, for the episode's record")
+    p.add_argument("--train-seed", type=int, help="the training seed of ppo or ppo-ref, whose checkpoint plays (D-0267)")
     argv, job = sys.argv[1:] if argv is None else argv, None
     if argv == ["--episode"]:                                    # an episode's process, which reads what it plays
         job = hear()
         argv = job["argv"]
     a = p.parse_args(argv)
+    if (a.arm in TRAINED) != (a.train_seed is not None):
+        p.error(f"--train-seed is required for {a.arm}" if a.arm in TRAINED else f"--train-seed is of ppo and ppo-ref, not of {a.arm}")
     kind, run_id = os.environ.get("HARNESS_RUN_KIND") or None, os.environ.get("HARNESS_RUN_ID") or None
     if kind == "official" and (stale := stale_files()):          # in the episode's process too: its path can differ
         p.error(f"an official run is refused: the installed storegym differs from src/storegym in {', '.join(stale)}")
@@ -672,7 +725,8 @@ def main(argv=None, **double):
                    "the run ID": run_id}
         say(play(a.arm, world, a.seeds[0], kind=kind, run_id=run_id, campaign=a.campaign, given=job.get("given"),
                  world_sha256=digest, train_seed=a.train_seed, secrets=secrets, log=job["log"], again=job.get("again"),
-                 up=(lambda msg: say(msg) or hear()) if a.arm in MODEL_ARMS else None))
+                 up=(lambda msg: say(msg) or hear()) if a.arm in MODEL_ARMS else None,
+                 checkpoint=(c := job.get("checkpoint")) and base64.b64decode(c)))
         return
     if not os.environ.get("HARNESS_RUN_DIR"):
         sys.exit("HARNESS_RUN_DIR is unset: run under ./h run exec (lab-runs)")
@@ -683,7 +737,7 @@ def main(argv=None, **double):
     parts = [part.lower() for part in (*run_dir.parts, *place.parts)]  # the path given too; on a Mac, RESULTS opens results
     test = (not place.is_relative_to(results) and "results" not in parts and not sealed
             and (mock or a.arm not in MODEL_ARMS))               # all that plays without a record
-    client, given, faults = None, None, []
+    client, given, checkpoints, faults = None, None, {}, []
     if a.arm in MODEL_ARMS:
         from experiments.llm_client import Client, merge_result
         if a.cap_usd is None:
@@ -701,6 +755,13 @@ def main(argv=None, **double):
         faults = differences(filed, played) + faults
     if faults:
         p.error(f"this run of {a.arm} is refused: " + "; ".join(faults))
+    if a.arm in TRAINED:                                         # after the ledger's word, since ppo-ref's world is read here
+        files = {w: checkpoint_path(a.arm, a.train_seed, w) for w in a.world}
+        if not test and (gone := [str(f.relative_to(ROOT)) for f in files.values() if not f.is_file()]):
+            p.error(f"this run of {a.arm} is refused: no checkpoint at {', '.join(gone)}")
+        checkpoints = {w: read_checkpoint(f, a.train_seed) for w, f in files.items() if f.is_file()}
+        if filed.get("kind") == "official" and (faults := checkpoint_faults(a.arm, files.values(), lab)):
+            p.error(f"this run of {a.arm} is refused: " + "; ".join(faults))
     if a.arm in MODEL_ARMS:
         client = Client(config["model"], cap_usd=a.cap_usd, **double,
                         **{k: config[k] for k in ("provider", "prices", "max_tokens", "params", "served")})
@@ -714,7 +775,7 @@ def main(argv=None, **double):
             for s in a.seeds:
                 if client:                                       # on disk before it starts, so a killed run shows it too
                     merge_result(run_dir, playing=todo[len(eps)], not_started=todo[len(eps) + 1:])
-                d = episode(a.arm, w.resolve(), s, a.campaign, run_dir, client, given, a.train_seed)
+                d = episode(a.arm, w.resolve(), s, a.campaign, run_dir, client, given, a.train_seed, checkpoints.get(w))
                 e = d["summary"]
                 if kind == "official":                           # "xb": two episodes never share a file
                     with open(traj / f"{e['world_id']}__seed{e['eval_seed']}.npz", "xb") as f:
