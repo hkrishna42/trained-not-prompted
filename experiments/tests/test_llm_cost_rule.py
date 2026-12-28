@@ -60,9 +60,9 @@ TOTALS = {3: ["2475.99", "1698.39", "1692.81", "1187.37", "1077.21", "873.09", "
 
 @pytest.mark.parametrize("n", TOTALS)
 def test_the_total_at_every_step(n):
-    p = R.project(D("600"), [A, B, C][:n])
+    p = R.project(D(600), [A, B, C][:n])
     assert p["totals_usd"] == [D(t) for t in TOTALS[n]]
-    assert p["limit_usd"] == D("540")
+    assert p["limit_usd"] == D(540)
 
 
 @pytest.mark.parametrize("n, unspent, step", [
@@ -91,11 +91,11 @@ def test_the_free_tenth_carries_whole_outages_of_fifty_reserves_each(unspent, re
 @pytest.mark.parametrize("key", ["usd_per_day", "usd_per_iteration", "usd_reserve", "unspent"])
 def test_an_amount_that_is_no_exact_finite_number_of_at_least_0_is_refused(key, bad):
     with pytest.raises(ValueError, match=key):
-        R.project(bad, [A, B]) if key == "unspent" else R.project(D("600"), [A, B | {key: bad}])
+        R.project(bad, [A, B]) if key == "unspent" else R.project(D(600), [A, B | {key: bad}])
 
 
-@pytest.mark.parametrize("unspent, models", [(D(0), [A, B]), (D("600"), [A, costs("0.09", "0.45", "0")]), (D("600"), []),
-                                             (D("600"), [A, B, C, A])])
+@pytest.mark.parametrize("unspent, models", [(D(0), [A, B]), (D(600), [A, costs("0.09", "0.45", "0")]), (D(600), []),
+                                             (D(600), [A, B, C, A])])
 def test_nothing_to_spend_a_reserve_of_0_and_no_or_more_than_three_models_are_refused(unspent, models):
     with pytest.raises(ValueError):
         R.project(unspent, models)
@@ -128,8 +128,8 @@ def run(tmp_path, monkeypatch):
 
 def test_measured_costs_give_the_step_of_each_choice_and_no_model_client_starts(run):
     out = run(MEASURED)
-    assert [(p["choice"], p["step"], p["total_usd"]) for p in out["projections"]] == [
-        (["m/a", "m/b", "m/c"], 3, "1187.37"), (["m/a", "m/b"], 3, "1077.21")]
+    assert [(p["choice"], p["step"], D(p["total_usd"])) for p in out["projections"]] == [
+        (["m/a", "m/b", "m/c"], 3, D("1187.37")), (["m/a", "m/b"], 3, D("1077.21"))]
     assert set(out["metrics"].values()) == {3} and out["planning_estimate"] is False
     assert "llm" not in out and not (run.dir / "llm_calls.jsonl").exists()
 
@@ -143,6 +143,7 @@ def test_a_planning_estimate_is_priced_by_the_clients_own_table_cost_and_reserve
     assert out["planning_estimate"] is True and out["llm"]["mock"] is True and out["cost_usd"] == 0
     lines = [json.loads(x) for x in (run.dir / "llm_calls.jsonl").read_text().splitlines()]
     assert {(x["mock"], x["cost_source"], x["event"]) for x in lines} == {(True, "table", "ok")}
+    assert {x["served_model"] for x in lines} == {x["model"] for x in lines} == {"planning/m/a", "planning/m/b"}  # no line names a model as served
 
 
 def test_a_dearer_reasoning_price_and_a_price_per_request_are_the_clients_to_apply(run):
@@ -155,6 +156,7 @@ def test_a_dearer_reasoning_price_and_a_price_per_request_are_the_clients_to_app
 @pytest.mark.parametrize("config, mock", [
     (MEASURED | {"mean_ns": 0.4}, False), (MEASURED | {"models": MEASURED["models"] | {"m/a": MEASURED["models"]["m/a"] | {"score": 0.4}}}, False),
     ({k: v for k, v in MEASURED.items() if k != "unspent_usd"}, False), (PLANNED | {"score": 1}, True), (PLANNED | {"choices": [["m/x"]]}, True),
+    (PLANNED | {"tokens": {"x": PLANNED["tokens"]["answer and notes"] | {"score": 1}}}, True),
     (MEASURED | {"choices": []}, False)])
 def test_the_rule_reads_costs_only_and_refuses_what_it_does_not_know(run, config, mock):
     with pytest.raises((ValueError, KeyError)):
