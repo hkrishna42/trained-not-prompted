@@ -5,11 +5,12 @@ be equal is in docs/review_responses/T4.2d-expected.md. Run from the repository 
 
 BEFORE is the last commit without the change. In STEP1 the arm has a process of its own, and its seed is still the evaluation
 seed. This checkout has the seed rule too. All three play the same episodes: each arm on two worlds in a run of kind official,
-and llm-A with the scripted double of experiments/llm_smoke.py. The two commits' files lie in a temporary folder, with this
-checkout's src: the simulator is not what is compared, and an official run refuses a storegym that is not its src. The worlds are
-built in code and describe no store, and none of these is a run of the lab: each plays as a test (compare_t33b.py). The script
-writes result.json, which names what differs and holds no profit. It fails if step 1 changes more than it adds, or if the seed
-rule changes any arm but pto and random, or not both of them."""
+and llm-A with the scripted double of experiments/llm_smoke.py. The two older runners play from BEFORE's files in temporary
+folders, so an arm that changed after STEP1 does not look like a change of the runner. Both have this checkout's src: the
+simulator is not what is compared, and an official run refuses a storegym that is not its src. The worlds are built in code and
+describe no store, and none of these is a run of the lab: each plays as a test (compare_t33b.py). The script writes result.json,
+which names what differs and holds no profit. It fails if step 1 changes more than it adds, or if the seed rule changes any arm
+but pto and random, or not both of them."""
 import json
 import os
 import shutil
@@ -65,7 +66,8 @@ def main():
         for name, commit in commits.items():
             shutil.copytree(ROOT / "src", trees[name] / "src")
             subprocess.run(["tar", "-x", "-C", str(trees[name])], check=True,
-                           input=git("archive", commit, "experiments", "tests/sim", "configs", "prompts", "tools", "h"))
+                           input=git("archive", commits["before"], "experiments", "tests/sim", "configs", "prompts", "tools", "h"))
+            (trees[name] / "experiments" / "evaluate.py").write_bytes(git("show", f"{commit}:experiments/evaluate.py"))
         worlds = [str(w) for w in make_worlds(tmp)]
         for arm in (*ARMS, "llm-A"):
             kind, command = ("smoke", ["experiments.llm_smoke"]) if arm == "llm-A" else (
