@@ -140,6 +140,9 @@ Modal is the first audited host. The public lists do not show the tier, so I can
 | GPT-6.3 Astra, `openai/gpt-6.3-astra-20261211` | 8 / 40 | none; kept for abuse checks | no | none; at least 6 months' notice | 61 |
 | Claude Opus 5.6, `anthropic/claude-opus-5.6-20261221` | 4 / 20 | none; 30 days, so our client cannot call it | no | not before 21 December 2027 | 65 |
 
+All of them take `max_tokens` and `reasoning`, the other two settings that our client sends. The smallest context, Grok's 500,000 tokens,
+is ample for a call of about 28,000 tokens in.
+
 **Stronger models that fall out, and by which rule.** Gemini 4 Neon (59 points) falls out like Carbon, because Google may keep flagged
 prompts. Claude Sonnet 5.6 (59), Claude Opus 5.5 (55) and GPT-6.1 Terra (47) do have hosts that keep nothing. They fall out because
 they do not take `temperature` there, which our settings include, and because none is its maker's flagship. If you would play without that
@@ -156,7 +159,8 @@ behind it, and our client, which compares names, would not notice a change.
 
 H3 rests on model A, which also plays the practice arm and writes the policy-as-code: 7,740 of the 12,240 simulated days at step 5. I
 put M4 first because it is cheaper and has more points. The other way round, 12 pairs need 540 USD and hold only up to 4,144 tokens,
-but H3 would rest on a model with many hosts and public weights.
+but H3 would rest on a model with many hosts and public weights. For H1 the order does not matter: the trained policies must beat each
+named model.
 
 ## What is sent, and to whom
 
