@@ -280,9 +280,10 @@
     "T0.10",
     "T2.5a"
    ],
-   "accept": "World families exist as configs; a unit test proves test and shift worlds share no store-window or parameter draw with train and dev.",
+   "accept": "World families exist as configs; a unit test proves test and shift worlds share no store-window or parameter draw with train and dev. Also (protocol 10.10): prof-rl reviews the list of fixed inputs; a test under tests/worlds reads the study's committed worlds/index.json and fails if it is missing.",
    "review": [
-    "prof-stats"
+    "prof-stats",
+    "prof-rl"
    ],
    "gate": "G2"
   },
