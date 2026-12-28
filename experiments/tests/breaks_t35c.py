@@ -80,6 +80,17 @@ BREAKS = [  # file, old text, new text, test file, the names of the tests that s
     (PILOT, 'need(filed.get("exit") == 0,', "need(True,", TP, "refused_from"),
     (PILOT, '"store_days": result["metrics"]["E"], ', "", TP, "slowest"),
     (PILOT, 'need(first["metrics"]["hours"] == HOURS or families == ["small"],', "need(True,", TP, "other_hours"),
+    # the worlds and seeds of the study (section 6), and timed runs beside each other (D-0417): prof-rl's M3 and M1, event 4297
+    (PILOT, "    on_the_studys_worlds(runs[0], index)\n", "", TP, "only_the_worlds"),
+    (PILOT, "        on_the_studys_worlds(r, index)\n", "", TP, "only_the_worlds"),
+    (PILOT, '(("train_worlds", "train"), ("curve_worlds", "dev")):', '(("curve_worlds", "dev"),):', TP, "only_the_worlds"),
+    (PILOT, '(("train_worlds", "train"), ("curve_worlds", "dev")):', '(("train_worlds", "train"),):', TP, "only_the_worlds"),
+    (PILOT, 'need(sorted(files[w] for w in config[key]) == sorted(w["sha256"] for', "need(len(config[key]) == sum(1 for", TP, "only_the_worlds"),
+    (PILOT, 'need(sorted(files[w] for w in config[key]) == sorted(', "need(set(files[w] for w in config[key]) == set(", TP, "only_the_worlds"),
+    (PILOT, 'need(config["curve_seeds"] == DEV_SEEDS,', "need(True,", TP, "only_the_worlds"),
+    (PILOT, '(a.index or sys.exit("--index: budget and read need the index of the set of worlds"))', "a.index", TP, "index_has_to_be_given"),
+    (PILOT, 'need(max(r.filed["started"] for r in runs) < min(r.filed["ended"] for r in runs),', "need(True,", TP, "at_one_moment"),
+    (PILOT, 'r.filed["started"] for r in runs) < min(', 'r.filed["started"] for r in runs) <= min(', TP, "at_one_moment"),
     # flat, rising, falling; the one doubling; the noise term
     (CROSS, "if abs(d) < DELTA / 2 else", "if abs(d) <= DELTA / 2 else", TP, "flat_below"),
     (CROSS, "if abs(d) < DELTA / 2 else", "if d < DELTA / 2 else", TP, "flat_below"),
