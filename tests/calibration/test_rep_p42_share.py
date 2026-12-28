@@ -54,6 +54,7 @@ def test_the_faster_half_against_the_slower():
 
 def test_skus_by_class_and_volume_group():
     assert program.check(input_c())["skus_by_class_and_volume_group"] == {"short": dict.fromkeys("12345", 1), "medium": dict.fromkeys("12345", 1), "non_perishable": {"1": 2, "2": 1, "3": 1, "4": 1, "5": 1}}
+    assert program.check(input_c(classes={9: "non_perishable"}))["skus_by_class_and_volume_group"]["medium"] == {"1": 1, "2": 1, "3": 1, "4": 1, "5": 0}
 
 
 def run(tmp_path, monkeypatch, table, origin="simulated"):

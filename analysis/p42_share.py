@@ -49,7 +49,7 @@ def check(table: dict) -> dict:
     fails = {(by, least): int((fresh & (np.minimum(1, mu * life / pack) <= 1 - margin)).sum()) for by, life in lives.items() for least, pack in packs.items()}
 
     pack, by_rate = packs[nominal[1]], sorted(np.flatnonzero(fresh), key=lambda k: (mu[k], k))
-    half = len(by_rate) // 2
+    half, groups = len(by_rate) // 2, Counter((x["shelf_class"], x["volume_group"]) for x in skus)
     ratio = lambda x: x[by_rate[-half:]].mean() / x[by_rate[:half]].mean()
     return {
         "perishable_skus": len(by_rate), "limit": LIMIT, "P42_is_revisited": bool(fails[nominal] / len(by_rate) > LIMIT),
@@ -57,7 +57,7 @@ def check(table: dict) -> dict:
                   for (by, least), n in fails.items()],
         "by_class": {c: {"items": int(mine.sum()), "case_pack": quartiles(pack[mine]), "days_of_cover": quartiles(pack[mine] / mu[mine])} for c in assign.CLASSES for mine in [shelf == c]},
         "top_half_to_bottom_half": {"items": half, "case_pack": ratio(pack), "shelf_life": ratio(lives["sales rate"])},
-        "skus_by_class_and_volume_group": {c: {str(g): n for g, n in sorted(Counter(x["volume_group"] for x in skus if x["shelf_class"] == c).items())} for c in assign.CLASSES}}
+        "skus_by_class_and_volume_group": {c: {str(g): groups[c, g] for g in range(1, 6)} for c in assign.CLASSES}}
 
 
 def main(argv) -> None:
