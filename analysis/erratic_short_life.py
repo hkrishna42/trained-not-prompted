@@ -25,6 +25,9 @@ from analysis.fitted_dispersions import plain_size
 
 ERRATIC, SHORT = 0.5, 5
 MORE_THAN = {"share_of_skus": 0.05, "share_of_expected_sales_value_at_list": 0.02}
+# D-0444, in every record whatever the count is. The errors it speaks of are those of tests/calibration/sizes_t24.py
+NOT_SHOWN_BY_IT = ("These are the worlds' sizes, the ones that the arms play against. On simulated sales the fit behind them made the sizes of slow sellers too large, mostly through the "
+                   "dropped suspect days, so the recorded store can have more of these SKUs than the worlds, and a trigger that does not fire does not show that it has few.")
 
 
 def in_class(w) -> np.ndarray:
@@ -42,7 +45,7 @@ def count(worlds) -> dict:
     shares = dict(zip(MORE_THAN, (mine.mean(), ((worth * mine).sum(axis=1) / worth.sum(axis=1)).mean()), strict=True))
     kinds = {name: {"items": int(such.any(axis=0).sum())} for name, such in (("in_the_class", mine), ("outside_it", ~mine))}
     return {"erratic_and_short_lived": {"items": mine.shape[1], **shares, "by_kind": kinds}, "more_than": MORE_THAN,
-            "trigger_fires": any(shares[name] > limit for name, limit in MORE_THAN.items())}
+            "trigger_fires": any(shares[name] > limit for name, limit in MORE_THAN.items()), "what_it_does_not_show": NOT_SHOWN_BY_IT}
 
 
 def main(argv) -> None:

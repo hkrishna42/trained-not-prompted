@@ -46,7 +46,7 @@ def test_with_one_to_four_skus_the_shares_are_closed_and_the_answer_is_not():
     whole = program.count(input_b())
     closed = lambda n: {"items": n, "says": fit.TOO_FEW}
     assert fit.published(whole) == {"erratic_and_short_lived": {"items": 10, "by_kind": {"in_the_class": closed(2), "outside_it": closed(9)}},
-                                    "more_than": dict(zip(SHARES, (0.05, 0.02), strict=True)), "trigger_fires": True}
+                                    "more_than": dict(zip(SHARES, (0.05, 0.02), strict=True)), "trigger_fires": True, "what_it_does_not_show": program.NOT_SHOWN_BY_IT}
 
 
 @pytest.mark.parametrize("n_in,is_open", [(0, True), (4, False), (5, True), (6, False), (10, True)])
@@ -81,6 +81,14 @@ def files(done, tmp_path):
     return folder
 
 
+@pytest.mark.parametrize("n_in", [0, 2, 10])
+def test_the_record_says_what_the_count_does_not_show(n_in):
+    """Whatever the count is, word for word as the page has it, and open like the trigger's answer."""
+    whole = program.count([constructed([0.3] * n_in + [2] * (10 - n_in), [3] * 10, [1.0] * 10)])
+    page = (fit.ROOT / "docs" / "review_responses" / "T2.4-expected.md").read_text()
+    assert f'"{whole["what_it_does_not_show"]}"' in page and fit.published(whole)["what_it_does_not_show"] == whole["what_it_does_not_show"]
+
+
 def run(done, files, out, patch):
     out.mkdir()
     patch.setenv("HARNESS_RUN_DIR", str(out))
@@ -98,7 +106,7 @@ def test_the_count_on_world_files(done, files, tmp_path, monkeypatch):
         mine = ((1 - pi) / (1 / k + pi) <= 0.5) & np.isin(x["shelf_life"], range(1, 6))
         shares.append((mine.mean(), value[mine].sum() / value.sum()))
     assert [whole["erratic_and_short_lived"][s] for s in SHARES] == pytest.approx(np.mean(shares, axis=0)) and np.std(shares, axis=0).min() > 0
-    assert report == fit.published(whole) and set(report) == {"metrics", "data_origin", "code", "fit", "worlds", "erratic_and_short_lived", "more_than", "trigger_fires"}
+    assert report == fit.published(whole) and set(report) == {"metrics", "data_origin", "code", "fit", "worlds", "erratic_and_short_lived", "more_than", "trigger_fires", "what_it_does_not_show"}
     assert report["metrics"] == {"worlds": 4} and report["data_origin"] == "simulated" and set(report["worlds"].values()) == {fit.sha256(f) for f in files.glob("*.json")}
 
 
