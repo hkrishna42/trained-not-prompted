@@ -33,6 +33,10 @@ It prints nothing. If it stops, the task is blocked with the exact error. The pa
   are not separate confirmations (event 3366).
 - On simulated sales a right simulator, once fitted, had too few zero days in volume groups 4 and 5 (development sets, event 3838). The text says so
   beside those rows, with the count's figures.
+- For a light tail in the slowest group the report will say that the calibration's own error is smaller than a tenth of the limit (median over the
+  sets). That is true, and a reader will take it to mean that the calibration is not the cause. In the count the passes follow that error from set to
+  set (prof-stats, round 3 of T2.10a). The text says so in a sentence marked as added after the count. Its figures come from a registered analysis of
+  the count's own tables (`sizes.csv`, `verdicts.csv`), not from the reviewer's recount. The line of a tenth does not move (event 3838).
 - Verdicts go by all digits, and a limit is printed rounded. If a printed number lies just inside a printed limit and the real one does not, the text
   names the row (events 4141, 4143).
 - Where the withheld look decides a verdict, the row says so itself (D-0436). The text gives no size of it.

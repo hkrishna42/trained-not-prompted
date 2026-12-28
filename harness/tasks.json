@@ -1821,6 +1821,21 @@
     "prof-stats"
    ],
    "gate": "G7"
+  },
+  {
+   "id": "T3.14a",
+   "phase": "3",
+   "title": "The code that reads the ten final learning curves: rising, flat, falling, and when the paper may say converged",
+   "owner": "stats-analyst",
+   "deps": [
+    "T3.5c"
+   ],
+   "accept": "Protocol 4.3 lets the paper call PPO \"converged\" only if all ten final seeds are flat; otherwise it says how many were rising, flat and falling. No program and no task had this before. All of it is written on constructed runs, expected values by hand first, then tests, then code, before the first run of train-v1. (1) A program under analysis/ reads the ten official training runs of train-v1 and gives for each of the seeds 100 to 109 the drift of its curve and whether it is rising, flat or falling at delta/2, with a hand case on each limit and one beside it, and the count of the three. (2) Its sentence is one of two, fixed before any curve exists: \"converged\" if all ten are flat, else the three numbers. It carries the label \"on development worlds\" (7.1) and, where 5.4's fallback is in force, the words that the text asks for beside \"converged\". It goes out as a claim with its run, like the sentences of 13.2. (3) It stops and names the reason unless there is exactly one completed official run for each of the ten seeds, all from one set of files and from one configuration but for the seed, and all twenty points of every curve were played on one version of each dev world, scored against the one run each of naive and oracle that the campaign's decision names. A run that did not end ok gives no curve, no checkpoint and no score; it only counts as a start. (4) It prints the number of starts of each seed (7.1). (5) It compares the last checkpoint of each seed, pair by pair, with that seed's episodes in dev-v1 and stops if a profit differs (event 3225, point b). (6) It calls finished(), curve_records(), scale() and shares() of experiments/ppo/pilot.py and flatness() of experiments/ppo/crosscheck.py, or shows on T3.5c's constructed runs that its own give the same. (7) Each rule has a planted fault that a named test notices. No train, dev, test or shift world and no M5 value.",
+   "review": [
+    "prof-rl",
+    "prof-stats"
+   ],
+   "gate": "G3"
   }
  ]
 }
