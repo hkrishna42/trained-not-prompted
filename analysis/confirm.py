@@ -2011,7 +2011,7 @@ def main(argv=None, constructed=False, more=()):
     c = R.check(log, sorted({*blocks(families), *asked}))
     res = results(c, families, read_sensitivity(log, a.runs, constructed))
     for add in more:
-        add(res, c)
+        add(res, fallback(c))
     write(res, c, inputs, out, constructed, more)
 
 

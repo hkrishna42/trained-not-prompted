@@ -9,7 +9,7 @@ from pathlib import Path
 import constructed as C
 import numpy as np
 import pytest
-from campaigns import PAIRS, W1, W2, checked, put, said, tier2, whole
+from campaigns import PAIRS, W1, W2, as_a_run, checked, put, said, tier2, whole
 from test_results import the_size_of_the_constructed_design, twice  # noqa: F401
 
 from analysis import confirm as A
@@ -101,15 +101,8 @@ def test_what_is_compared_with_the_bound(tmp_path):
 
 
 def test_the_mode_checks_compares_nothing(tmp_path, monkeypatch):
-    lab = with_one_above(tmp_path / "lab")
-    name, out = "R-20270401-080000-abcdef", tmp_path / "out"
-    lab.event("run_start", "stats-analyst", {"run_id": name, "arm": "analysis", "kind": "analysis", "inputs": ["R-x"], "cmd": [], "worlds": None,
-                                             "campaign": None, "freezes": {}})
-    (tmp_path / "config.json").write_text(json.dumps(lab.save()))
-    out.mkdir()
-    for k, v in {"RUN_KIND": "analysis", "RUN_DIR": out, "RUN_ID": name, "CONFIG": tmp_path / "config.json", "INPUTS": "R-x"}.items():
-        monkeypatch.setenv(f"HARNESS_{k}", str(v))
-    A.main(["checks", "--ledger", str(lab.ledger), "--runs", str(lab.runs), "--blocks", "1"], constructed=True)
+    lab, out = with_one_above(tmp_path / "lab"), tmp_path / "out"
+    A.main(["checks", *as_a_run(lab, monkeypatch, out, ["R-x"]), "--blocks", "1"], constructed=True)
     assert "held_to_the_bound" not in json.loads((out / "constructed_checks.json").read_text())
 
 
@@ -226,6 +219,15 @@ def test_7_8s_record_divides_by_the_bound():
     with pytest.raises(R.Refused, match="one episode is above the hindsight bound of its pair: heuristic/D0/1000/-") as e:
         A.sensitivity_records(rows, ("H2",), {"fallback": "D-0001"})
     assert "201" not in str(e.value)
+
+
+def test_the_program_hands_the_modules_the_bound_in_the_planners_place(tmp_path, monkeypatch):
+    lab, seen = under_the_fallback(tmp_path / "lab"), []
+    lab.close(1, after=lab.decision("The first note was filed under the wrong task. No score of the block had been read."))
+    inputs = sorted(A.results(checked(lab), ("H2",)).used)
+    A.main(["tests", *as_a_run(lab, monkeypatch, tmp_path / "out", inputs), "--families", "H2"], constructed=True,
+           more=(lambda res, c: seen.append((res.first, c.records["oracle", W1, 0, None]["profit"])),))
+    assert seen == [(False, 250.0), (True, 250.0)]
 
 
 def test_the_fallback_changes_no_record_that_it_was_given(tmp_path):

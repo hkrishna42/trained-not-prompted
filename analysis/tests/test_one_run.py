@@ -4,6 +4,7 @@ import json
 
 import constructed as C
 import pytest
+from campaigns import as_a_run
 from test_results import checked, table, the_size_of_the_constructed_design  # noqa: F401
 
 from analysis import confirm as A
@@ -92,12 +93,6 @@ def test_every_table_of_the_run_stands_there_a_second_time_as_under_the_first_cl
 
 def test_the_program_calls_the_modules_that_it_is_given(tmp_path, monkeypatch):
     lab, s8 = with_s8(tmp_path)
-    inputs = sorted({*A.results(checked(lab, ("H2",)), ("H2",)).used, s8})
-    name, out = "R-20270401-080000-abcdef", tmp_path / "out"
-    lab.event("run_start", "stats-analyst", {"run_id": name, "arm": "analysis", "kind": "analysis", "inputs": inputs, "cmd": [], "worlds": None,
-                                             "campaign": None, "freezes": {}})
-    (tmp_path / "config.json").write_text(json.dumps(lab.save()))
-    for k, v in {"RUN_KIND": "analysis", "RUN_DIR": out, "RUN_ID": name, "CONFIG": tmp_path / "config.json", "INPUTS": ",".join(inputs)}.items():
-        monkeypatch.setenv(f"HARNESS_{k}", str(v))
-    A.main(["tests", "--ledger", str(lab.ledger), "--runs", str(lab.runs), "--families", "H2"], constructed=True, more=(add,))
+    inputs, out = sorted({*A.results(checked(lab, ("H2",)), ("H2",)).used, s8}), tmp_path / "out"
+    A.main(["tests", *as_a_run(lab, monkeypatch, out, inputs), "--families", "H2"], constructed=True, more=(add,))
     assert table(out, "extra") == [{"episodes": "4", "notes": "1"}] and read(out, "result")["inputs"] == inputs

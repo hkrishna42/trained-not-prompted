@@ -221,6 +221,18 @@ def tuned(lab, arm="heuristic", *, kind="tune", files=None, cost=None, **more):
     return run["run_id"]
 
 
+def as_a_run(lab, monkeypatch, out, inputs):
+    """The registered analysis run that writes into `out`: its start in the ledger and what the harness gives it. (The options that every mode takes)"""
+    name = "R-20270401-080000-abcdef"
+    lab.event("run_start", "stats-analyst", {"run_id": name, "arm": "analysis", "kind": "analysis", "inputs": inputs, "cmd": [], "worlds": None,
+                                             "campaign": None, "freezes": {}})
+    out.mkdir(exist_ok=True)
+    (lab.root / "config.json").write_text(json.dumps(lab.save()))
+    for k, v in {"RUN_KIND": "analysis", "RUN_DIR": out, "RUN_ID": name, "CONFIG": lab.root / "config.json", "INPUTS": ",".join(inputs)}.items():
+        monkeypatch.setenv(f"HARNESS_{k}", str(v))
+    return ["--ledger", str(lab.ledger), "--runs", str(lab.runs)]
+
+
 def checked(lab, families=("H2",), blocks=()):
     return R.check(R.load(lab.ledger, lab.runs, lab.save(), constructed=True), sorted({*A.blocks(families), *blocks}))
 
