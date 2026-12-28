@@ -1897,6 +1897,21 @@
     "test-engineer"
    ],
    "gate": "G3"
+  },
+  {
+   "id": "T2.7c",
+   "phase": "2",
+   "title": "The end-of-episode summary tells its counts in bands, so that no model learns an episode's length from it",
+   "owner": "sim-engineer",
+   "deps": [
+    "T2.9c"
+   ],
+   "accept": "What item U15 of docs/review_responses/T2.9c-supplement.md asks of the simulator's text, once Hari has signed it and it stands in protocol 9.8 and env_spec 14.2: the end-of-episode summary (src/storegym/text.py) gives its five counts as bands and no longer as whole numbers, over the denominators that 14.2 names (episode days, SKU-days, price and order fields), with the limits of each band and a count of 0 and of all held by a test; no figure of the summary that grows with an episode's length is left, and one test plays the same policy for two lengths and finds the same words. episodes.jsonl and the paper keep every count as a number. Tests first, by test-engineer, who changes T2.7's tests where they hold the integers; then the code by sim-engineer. The rule of event 2888, point 7, holds for a change under src/storegym (the frozen fitting and world programs give the same bytes on the same constructed inputs), and the change is on main before T2.12 freezes the simulator and before the first practice episode (T4.5).",
+   "review": [
+    "prof-rl",
+    "test-engineer"
+   ],
+   "gate": "G2"
   }
  ]
 }

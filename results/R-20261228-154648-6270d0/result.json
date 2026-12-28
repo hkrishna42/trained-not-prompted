@@ -1,0 +1,35 @@
+{
+ "metrics": {
+  "E": 33790000,
+  "hours": 8.0
+ },
+ "by_run": {
+  "R-20261228-154019-b59af2": 33790000
+ },
+ "train_py": "68e7eb687d65f75d12f4af18af201048242ff5fe855f479e3821ae7e02a65518",
+ "curve_episodes": 100,
+ "side_by_side": 3,
+ "seconds": {
+  "R-20261228-154019-b59af2": {
+   "whole": 382.7,
+   "training": 51.751809583976865,
+   "curve": 325.0732250409201
+  }
+ },
+ "times": {
+  "R-20261228-154019-b59af2": {
+   "started": "2026-12-28T15:40:19Z",
+   "ended": "2026-12-28T15:46:42Z"
+  }
+ },
+ "hosts": [
+  "MacBookPro"
+ ],
+ "index": {
+  "file": "/Users/hari/code/retail-sim/results/R-20261228-153425-6f20f1/blobs/small-index.json",
+  "sha256": "911b1a2e849499fd1e13096dad869ed1bfe94eb088a3ef692558634216c84c61"
+ },
+ "inputs": [
+  "R-20261228-154019-b59af2"
+ ]
+}
