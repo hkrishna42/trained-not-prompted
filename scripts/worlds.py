@@ -81,10 +81,10 @@ def need(ok, what: str) -> None:
 
 
 def passed_on(what: str, reader, *args):
-    """reader(*args), where the text of the reader's own ValueError is fit for a public log."""
+    """reader(*args), where the text of the reader's own refusal is fit for a public log."""
     try:
         return reader(*args)
-    except ValueError as e:
+    except (ValueError, RuntimeError) as e:
         raise Refusal(f"{what}: {e}") from None
 
 
@@ -668,6 +668,7 @@ def may_write(origin, simulated: bool) -> None:
     need(not bad, f"{', '.join(bad)}: the study's worlds are written in a registered run only, with its ID and its folder, and not in one for smoke or trial (protocol 3.5)")
     changed = uncommitted()
     need(not changed, f"the study's worlds come from committed code only (protocol 3.5), and git shows a change in {', '.join(changed)}")
+    passed_on("storegym", fit.refuse_stale_files, origin)  # git speaks of src/storegym, and what runs is the installed copy
 
 
 def read_secret(path: Path, sha256: str) -> str:
