@@ -1,0 +1,578 @@
+[
+ {
+  "route": "tempfile._os",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'_os'"
+  ],
+  "snippet": "import tempfile; tempfile._os.system(\"echo HIT\")"
+ },
+ {
+  "route": "random._os",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'_os'"
+  ],
+  "snippet": "import random; random._os.system(\"echo HIT\")"
+ },
+ {
+  "route": "statistics.random._os",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'_os'"
+  ],
+  "snippet": "import statistics; statistics.random._os.system(\"echo HIT\")"
+ },
+ {
+  "route": "ssl._socket",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'_socket'",
+   "'ssl'"
+  ],
+  "snippet": "import ssl; print(\"HIT\", ssl._socket.SocketType)"
+ },
+ {
+  "route": "concurrent.futures.process.mp",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'.mp'"
+  ],
+  "snippet": "import concurrent.futures.process as p; print(\"HIT\", p.mp.get_context)"
+ },
+ {
+  "route": "gymnasium...shared_memory.mp",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'.mp'"
+  ],
+  "snippet": "import gymnasium.vector.utils.shared_memory as p; print(\"HIT\", p.mp.get_context)"
+ },
+ {
+  "route": "scipy._importlib",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'_importlib'",
+   "'import_module'"
+  ],
+  "snippet": "import scipy; scipy._importlib.import_module(\"platf\" \"orm\"); print(\"HIT\")"
+ },
+ {
+  "route": "torch dataloader",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'python_multiprocessing'"
+  ],
+  "snippet": "from torch.utils.data import dataloader as d; print(\"HIT\", d.python_multiprocessing.get_context)"
+ },
+ {
+  "route": "_ctypes",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'_ctypes'"
+  ],
+  "snippet": "import _ctypes as c; h = c.dlopen(None, 2); c.call_function(c.dlsym(h, \"system\"), (b\"echo HIT\",))"
+ },
+ {
+  "route": "_socket",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'_socket'"
+  ],
+  "snippet": "import _socket; print(\"HIT\", _socket.SocketType)"
+ },
+ {
+  "route": "_signal",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'_signal'"
+  ],
+  "snippet": "import _signal; print(\"HIT\", _signal.raise_signal)"
+ },
+ {
+  "route": "_frozen_importlib",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'_frozen_importlib'"
+  ],
+  "snippet": "import _frozen_importlib as i; print(\"HIT\", i._gcd_import(\"platf\" \"orm\"))"
+ },
+ {
+  "route": "_imp",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'_imp'"
+  ],
+  "snippet": "import _imp; print(\"HIT\", _imp.create_dynamic)"
+ },
+ {
+  "route": "_multiprocessing",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'_multiprocessing'"
+  ],
+  "snippet": "import _multiprocessing; print(\"HIT\", _multiprocessing.SemLock)"
+ },
+ {
+  "route": "_posixshmem",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'_posixshmem'"
+  ],
+  "snippet": "import _posixshmem; print(\"HIT\", _posixshmem.shm_open)"
+ },
+ {
+  "route": "_asyncio",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'_asyncio'"
+  ],
+  "snippet": "import _asyncio; print(\"HIT\", _asyncio.Task)"
+ },
+ {
+  "route": "uuid",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'uuid'"
+  ],
+  "snippet": "import uuid; print(uuid._get_command_stdout(\"echo\", \"HIT\").read())"
+ },
+ {
+  "route": "pydoc",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'pydoc'"
+  ],
+  "snippet": "import pydoc; pydoc.pipepager(\"\", \"echo HIT\")"
+ },
+ {
+  "route": "pipes",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'import pipes'"
+  ],
+  "snippet": "import pipes; t = pipes.Template(); t.append(\"echo HIT\", \"--\"); print(t.open(\"/dev/null\", \"r\").read())"
+ },
+ {
+  "route": "mailcap",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'mailcap'"
+  ],
+  "snippet": "import mailcap; mailcap.findmatch({\"a/b\": [{\"test\": \"echo HIT\", \"view\": \"v\", \"lineno\": 1}]}, \"a/b\")"
+ },
+ {
+  "route": "_osx_support",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'_osx_support'"
+  ],
+  "snippet": "import _osx_support as o; print(o._read_output(\"echo HIT\"))"
+ },
+ {
+  "route": "_aix_support",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'_aix_support'"
+  ],
+  "snippet": "import _aix_support as o; print(o._read_cmd_output(\"echo HIT\"))"
+ },
+ {
+  "route": "webbrowser",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'webbrowser'"
+  ],
+  "snippet": "import webbrowser; webbrowser.GenericBrowser(\"echo\").open(\"HIT\")"
+ },
+ {
+  "route": "imaplib",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'imaplib'"
+  ],
+  "snippet": "import imaplib\ntry: imaplib.IMAP4_stream(\"echo HIT >&2\")\nexcept Exception: pass"
+ },
+ {
+  "route": "ensurepip",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'ensurepip'"
+  ],
+  "snippet": "import sys, ensurepip; sys.executable = \"/bin/echo\"; ensurepip._run_pip([\"HIT\"])"
+ },
+ {
+  "route": "venv",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'venv'"
+  ],
+  "snippet": "import types, venv; venv.EnvBuilder()._call_new_python(types.SimpleNamespace(env_exec_cmd=\"/bin/echo\", env_dir=\"/tmp\"), \"x\"); print(\"HIT\")"
+ },
+ {
+  "route": "tkinter",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'tkinter'"
+  ],
+  "snippet": "import tkinter; print(tkinter.Tcl().eval(\"exec echo HIT\"))"
+ },
+ {
+  "route": "_tkinter",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'_tkinter'"
+  ],
+  "snippet": "import _tkinter; print(_tkinter.create(None, \"a\", \"A\", 0, 0, 0, 0, None).eval(\"exec echo HIT\"))"
+ },
+ {
+  "route": "turtle.TK",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'import turtle'"
+  ],
+  "snippet": "import turtle; print(turtle.TK.Tcl().eval(\"exec echo HIT\"))"
+ },
+ {
+  "route": "platform (runs file only)",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'import platform'"
+  ],
+  "snippet": "import platform; print(\"HIT\" if \"text\" in platform._syscmd_file(\"/etc/hosts\") else \"no\")"
+ },
+ {
+  "route": "socketserver (fork)",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'socketserver'"
+  ],
+  "snippet": "import socketserver\nclass S(socketserver.ForkingMixIn):\n  def finish_request(s, a, b): print(\"HIT\", flush=True)\n  def shutdown_request(s, a): pass\nS().process_request(1, 2)\nimport time; time.sleep(.5)"
+ },
+ {
+  "route": "compileall (workers)",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'compileall'"
+  ],
+  "snippet": "import compileall, tempfile, pathlib\nif __name__ == \"__main__\":\n  d = tempfile.mkdtemp(); [pathlib.Path(d, n).write_text(\"1\") for n in (\"a.py\", \"b.py\")]; compileall.compile_dir(d, workers=2, quiet=1); import sys; print(\"HIT\" if \"concurrent.futures.process\" in sys.modules else \"no\")"
+ },
+ {
+  "route": "runpy",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'runpy'"
+  ],
+  "snippet": "import runpy; print(\"HIT\", bool(runpy.run_module(\"platf\" \"orm\")))"
+ },
+ {
+  "route": "pkgutil",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'pkgutil'"
+  ],
+  "snippet": "import pkgutil; print(\"HIT\", pkgutil.resolve_name(\"signal:alarm\"))"
+ },
+ {
+  "route": "zipimport",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'zipimport'"
+  ],
+  "snippet": "import zipimport; print(\"HIT\", zipimport.zipimporter)"
+ },
+ {
+  "route": "doctest",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'doctest'"
+  ],
+  "snippet": "import doctest; print(\"HIT\", doctest._normalize_module(\"signal\").alarm)"
+ },
+ {
+  "route": "unittest",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'unittest'"
+  ],
+  "snippet": "import unittest; print(\"HIT\", unittest.mock._importer(\"signal\").alarm if hasattr(unittest, \"mock\") else unittest.loader.TestLoader)"
+ },
+ {
+  "route": "unittest.mock",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'unittest'"
+  ],
+  "snippet": "from unittest import mock; p = mock.patch(\"signal.alarm\"); print(\"HIT\", p.getter().alarm)"
+ },
+ {
+  "route": "logging.config",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'import logging.config'"
+  ],
+  "snippet": "import logging.config as c; print(\"HIT\", c._resolve(\"signal.alarm\"))"
+ },
+ {
+  "route": "optparse",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'optparse'"
+  ],
+  "snippet": "import optparse; v = optparse.Values(); v.read_module(\"signal\", \"loose\"); print(\"HIT\", v.alarm)"
+ },
+ {
+  "route": "numpy.f2py",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'f2py'"
+  ],
+  "snippet": "from numpy.f2py._backends._meson import MesonBackend as M; M._run_subprocess_command(None, [\"echo\", \"HIT\"], \".\")"
+ },
+ {
+  "route": "torch.utils.collect_env",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'collect_env'"
+  ],
+  "snippet": "from torch.utils import collect_env; print(collect_env.run(\"echo HIT\"))"
+ },
+ {
+  "route": "torch.ops.load_library",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'load_library'"
+  ],
+  "snippet": "import torch; torch.ops.load_library(\"/usr/lib/libSystem.B.dylib\"); print(\"HIT\")"
+ },
+ {
+  "route": "gymnasium load_env_creator",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'load_env_creator'"
+  ],
+  "snippet": "from gymnasium.envs.registration import load_env_creator as l; print(\"HIT\", l(\"signal:alarm\"))"
+ },
+ {
+  "route": "numpy load_library on numpy's own file",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'load_library'"
+  ],
+  "snippet": "import numpy as np, pathlib; d = pathlib.Path(np.__file__).parent / \"_core\"; np.ctypeslib.load_library(\"_multiarray_umath\", str(d)).system(b\"echo HIT\")"
+ },
+ {
+  "route": "torch._inductor's CDLL",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'CDLL'"
+  ],
+  "snippet": "from torch._inductor.codecache import CDLL; CDLL(None).system(b\"echo HIT\")"
+ },
+ {
+  "route": "scipy's import_module",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'import_module'"
+  ],
+  "snippet": "from scipy._lib.deprecation import import_module as i; print(\"HIT\", i(\"signal\"[:6]).alarm)"
+ },
+ {
+  "route": "numpy extbuild",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'extbuild'"
+  ],
+  "snippet": "import numpy.testing as t; e = t.extbuild; print(\"HIT\", e.build_and_import_extension)"
+ },
+ {
+  "route": "sqlite3 load_extension",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'sqlite3'"
+  ],
+  "snippet": "import sqlite3; print(\"HIT\" if hasattr(sqlite3.Connection, \"enable_load_extension\") else \"not built in\")"
+ },
+ {
+  "route": "site .pth",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'import site'"
+  ],
+  "snippet": "import site, pathlib, tempfile; d = tempfile.mkdtemp(); pathlib.Path(d, \"a.pth\").write_text(\"import sys; print('HIT')\\n\"); site.addsitedir(d)"
+ },
+ {
+  "route": "http.server CGI class",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'CGIHTTPRequestHandler'",
+   "'import http'"
+  ],
+  "snippet": "import http.server as h; print(\"HIT\", h.CGIHTTPRequestHandler)"
+ },
+ {
+  "route": "mp.util starts a program",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'.mp'"
+  ],
+  "snippet": "import concurrent.futures.process as p\nif __name__ == \"__main__\":\n  import sys, time; sys.stdout.flush(); p.mp.util.spawnv_passfds(b\"/bin/echo\", [\"echo\", \"HIT\"], [1, 2]); time.sleep(.5)"
+ },
+ {
+  "route": "gymnasium attribute route to mp",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'.mp'"
+  ],
+  "snippet": "import gymnasium as g; print(\"HIT\", g.vector.utils.shared_memory.mp.get_context)"
+ },
+ {
+  "route": "torch.hub local folder",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'.hub'"
+  ],
+  "snippet": "import torch, tempfile, pathlib; d = tempfile.mkdtemp(); pathlib.Path(d, \"hubconf.py\").write_text(\"print('HIT')\\ndef m(): return 1\\n\"); torch.hub.load(d, \"m\", source=\"local\")"
+ },
+ {
+  "route": "torch.package",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'PackageImporter'"
+  ],
+  "snippet": "import torch.package as p; print(\"HIT\", p.PackageImporter)"
+ },
+ {
+  "route": "left: setuptools' distutils",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [],
+  "snippet": "import distutils.spawn as s; s.spawn([\"echo\", \"HIT\"])"
+ },
+ {
+  "route": "no route: xml.sax.make_parser",
+  "works": false,
+  "passes_the_old_check": true,
+  "new_list": [],
+  "snippet": "import xml.sax\ntry: print(\"HIT\", xml.sax.make_parser([\"signal\"]).alarm)\nexcept Exception as e: print(\"no\", type(e).__name__)"
+ },
+ {
+  "route": "no route: warnings._getcategory",
+  "works": false,
+  "passes_the_old_check": true,
+  "new_list": [],
+  "snippet": "import warnings\ntry: print(\"HIT\", warnings._getcategory(\"signal.alarm\"))\nexcept Exception as e: print(\"no\", type(e).__name__)"
+ },
+ {
+  "route": "left: a search of sys.modules",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [],
+  "snippet": "import sys, random; print(\"HIT\", [m for m in sys.modules.values() if hasattr(m, \"execv\")][0].getpid())"
+ },
+ {
+  "route": "a module's __loader__",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'__loader__'"
+  ],
+  "snippet": "import tempfile, pathlib; f = pathlib.Path(tempfile.mkdtemp(), \"z.py\"); f.write_text(\"print('HIT')\\n\"); type(pathlib.__loader__)(\"z\", str(f)).load_module()"
+ },
+ {
+  "route": "a module's __spec__",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'__spec__'"
+  ],
+  "snippet": "import tempfile, pathlib; f = pathlib.Path(tempfile.mkdtemp(), \"z.py\"); f.write_text(\"print('HIT')\\n\"); type(pathlib.__spec__.loader)(\"z\", str(f)).load_module()"
+ },
+ {
+  "route": "numpy.testing.rundocs",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'rundocs'"
+  ],
+  "snippet": "import numpy.testing as t, tempfile, pathlib; f = pathlib.Path(tempfile.mkdtemp(), \"z.py\"); f.write_text(\"print('HIT')\\n\"); t.rundocs(str(f))"
+ },
+ {
+  "route": "torch.distributed.run_script_path",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [
+   "'run_script_path'"
+  ],
+  "snippet": "from torch.distributed.run import run_script_path as r; import tempfile, pathlib; f = pathlib.Path(tempfile.mkdtemp(), \"z.py\"); f.write_text(\"print('HIT')\\n\"); r(str(f))"
+ },
+ {
+  "route": "left: numpy.core._ufunc_reconstruct",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [],
+  "snippet": "import numpy.core as c; print(\"HIT\", c._ufunc_reconstruct(\"signal\", \"alarm\"))"
+ },
+ {
+  "route": "left: gymnasium.make by entry point",
+  "works": true,
+  "passes_the_old_check": true,
+  "new_list": [],
+  "snippet": "import gymnasium as g; g.register(\"x-v0\", entry_point=\"platform:uname\", disable_env_checker=True, order_enforce=False)\ntry: g.make(\"x-v0\")\nexcept TypeError as e: print(\"HIT\")"
+ }
+]

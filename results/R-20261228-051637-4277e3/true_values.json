@@ -1,0 +1,5035 @@
+{
+ "origin": "simulated",
+ "generator": "analysis/calibration/simulate.py",
+ "name": "recovery-seldom",
+ "set": {
+  "use": "recovery run 4, for what the other three leave out (prof-stats' first review of T2.4a): prices that move so seldom that for many items the department says more about the elasticity than the item's own prices. Items differ more in their elasticities, and the departments' means lie inside the margin band, so that some SKUs should be 'weak'. A hard case on purpose and no guess at M5. All else as in recovery-nb",
+  "seed": 20261231,
+  "start_date": "2011-01-29",
+  "days": 1941,
+  "calendar_days": 1969,
+  "stores": {
+   "CA": 4,
+   "TX": 3,
+   "WI": 3
+  },
+  "items": {
+   "FOODS_1": 20,
+   "FOODS_2": 18,
+   "FOODS_3": 16,
+   "OTHER_1": 2
+  },
+  "late_items": 2,
+  "price_rows": null,
+  "spec": {
+   "zero_inflated": false,
+   "harmonics": 1,
+   "events": "event_type",
+   "leads": 3
+  },
+  "elasticity_mean": {
+   "FOODS_1": -3.0,
+   "FOODS_2": -2.5,
+   "FOODS_3": -3.5,
+   "OTHER_1": -2.0
+  },
+  "elasticity_sd": 1.5,
+  "level_mean": 0.6,
+  "level_item_sd": 0.8,
+  "level_store_sd": 0.3,
+  "trend_sd": 0.08,
+  "log_k_mean": 0.7,
+  "log_k_sd": 0.5,
+  "zero_share": null,
+  "weekday": [
+   -0.15,
+   -0.2,
+   -0.15,
+   -0.05,
+   0.1,
+   0.25,
+   0.2
+  ],
+  "weekday_scale": {
+   "FOODS_1": 1.0,
+   "FOODS_2": 0.5,
+   "FOODS_3": 1.5,
+   "OTHER_1": 1.0
+  },
+  "snap": {
+   "FOODS_1": 0.1,
+   "FOODS_2": 0.2,
+   "FOODS_3": 0.05,
+   "OTHER_1": 0.0
+  },
+  "season": {
+   "FOODS_1": [
+    0.15,
+    -0.05
+   ],
+   "FOODS_2": [
+    -0.1,
+    0.1
+   ],
+   "FOODS_3": [
+    0.05,
+    0.2
+   ],
+   "OTHER_1": [
+    0.0,
+    0.0
+   ]
+  },
+  "event_names": 12,
+  "event_types": 4,
+  "event_effect": [
+   0.2,
+   0.5
+  ],
+  "list_price": [
+   1.0,
+   10.0
+  ],
+  "promotion_rate": [
+   0.0,
+   0.003
+  ],
+  "promotion_depth": [
+   0.9,
+   0.8
+  ],
+  "promotion_weeks": [
+   1,
+   2
+  ],
+  "stockout_share": 0.0,
+  "stockout_runs": 0,
+  "stockout_length": 0.0
+ },
+ "truth": {
+  "trend_zero": "2011-01-29",
+  "elasticity_mean": {
+   "FOODS_1": -3.0,
+   "FOODS_2": -2.5,
+   "FOODS_3": -3.5,
+   "OTHER_1": -2.0
+  },
+  "elasticity_sd": 1.5,
+  "effects": {
+   "FOODS_1": {
+    "weekday": [
+     -0.15,
+     -0.2,
+     -0.15,
+     -0.05,
+     0.1,
+     0.25,
+     0.2
+    ],
+    "snap": 0.1,
+    "season": [
+     0.15,
+     -0.05
+    ],
+    "events": {
+     "SIM_type1": 0.3828157099597632,
+     "SIM_type2": 0.26483385861765735,
+     "SIM_type3": -0.3954019442240046,
+     "SIM_type4": -0.2633027219247123
+    }
+   },
+   "FOODS_2": {
+    "weekday": [
+     -0.075,
+     -0.1,
+     -0.075,
+     -0.025,
+     0.05,
+     0.125,
+     0.1
+    ],
+    "snap": 0.2,
+    "season": [
+     -0.1,
+     0.1
+    ],
+    "events": {
+     "SIM_type1": -0.28460988417188204,
+     "SIM_type2": -0.23662953174171047,
+     "SIM_type3": -0.44975820607181266,
+     "SIM_type4": 0.32898373666068303
+    }
+   },
+   "FOODS_3": {
+    "weekday": [
+     -0.22499999999999998,
+     -0.30000000000000004,
+     -0.22499999999999998,
+     -0.07500000000000001,
+     0.15000000000000002,
+     0.375,
+     0.30000000000000004
+    ],
+    "snap": 0.05,
+    "season": [
+     0.05,
+     0.2
+    ],
+    "events": {
+     "SIM_type1": 0.27322510103982406,
+     "SIM_type2": -0.26180552595283924,
+     "SIM_type3": 0.37053111981415093,
+     "SIM_type4": -0.47106216804770146
+    }
+   },
+   "OTHER_1": {
+    "weekday": [
+     -0.15,
+     -0.2,
+     -0.15,
+     -0.05,
+     0.1,
+     0.25,
+     0.2
+    ],
+    "snap": 0.0,
+    "season": [
+     0.0,
+     0.0
+    ],
+    "events": {
+     "SIM_type1": 0.38970613091072603,
+     "SIM_type2": -0.4344604950826418,
+     "SIM_type3": -0.2336523014108758,
+     "SIM_type4": 0.4929543675422857
+    }
+   }
+  },
+  "items": [
+   {
+    "item": "FOODS_1_001",
+    "dept": "FOODS_1",
+    "elasticity": -3.4472250482402584,
+    "list_cents": 926
+   },
+   {
+    "item": "FOODS_1_002",
+    "dept": "FOODS_1",
+    "elasticity": -2.8101073129955276,
+    "list_cents": 360
+   },
+   {
+    "item": "FOODS_1_003",
+    "dept": "FOODS_1",
+    "elasticity": -3.1162268910102755,
+    "list_cents": 350
+   },
+   {
+    "item": "FOODS_1_004",
+    "dept": "FOODS_1",
+    "elasticity": -1.8169248298792886,
+    "list_cents": 662
+   },
+   {
+    "item": "FOODS_1_005",
+    "dept": "FOODS_1",
+    "elasticity": -2.2393882226685005,
+    "list_cents": 609
+   },
+   {
+    "item": "FOODS_1_006",
+    "dept": "FOODS_1",
+    "elasticity": -2.5778346669058463,
+    "list_cents": 789
+   },
+   {
+    "item": "FOODS_1_007",
+    "dept": "FOODS_1",
+    "elasticity": -3.6178069153851995,
+    "list_cents": 512
+   },
+   {
+    "item": "FOODS_1_008",
+    "dept": "FOODS_1",
+    "elasticity": -5.171261742495851,
+    "list_cents": 479
+   },
+   {
+    "item": "FOODS_1_009",
+    "dept": "FOODS_1",
+    "elasticity": -4.109094270473891,
+    "list_cents": 437
+   },
+   {
+    "item": "FOODS_1_010",
+    "dept": "FOODS_1",
+    "elasticity": -3.7282084213565083,
+    "list_cents": 706
+   },
+   {
+    "item": "FOODS_1_011",
+    "dept": "FOODS_1",
+    "elasticity": -2.1296003932562475,
+    "list_cents": 490
+   },
+   {
+    "item": "FOODS_1_012",
+    "dept": "FOODS_1",
+    "elasticity": -3.201575795741711,
+    "list_cents": 300
+   },
+   {
+    "item": "FOODS_1_013",
+    "dept": "FOODS_1",
+    "elasticity": -3.6250024596301667,
+    "list_cents": 259
+   },
+   {
+    "item": "FOODS_1_014",
+    "dept": "FOODS_1",
+    "elasticity": -7.219781936496473,
+    "list_cents": 449
+   },
+   {
+    "item": "FOODS_1_015",
+    "dept": "FOODS_1",
+    "elasticity": -3.5092026948619557,
+    "list_cents": 292
+   },
+   {
+    "item": "FOODS_1_016",
+    "dept": "FOODS_1",
+    "elasticity": -2.418348083152525,
+    "list_cents": 118
+   },
+   {
+    "item": "FOODS_1_017",
+    "dept": "FOODS_1",
+    "elasticity": -2.96928570930721,
+    "list_cents": 299
+   },
+   {
+    "item": "FOODS_1_018",
+    "dept": "FOODS_1",
+    "elasticity": -0.9065451764514965,
+    "list_cents": 517
+   },
+   {
+    "item": "FOODS_1_019",
+    "dept": "FOODS_1",
+    "elasticity": -1.3539805370089617,
+    "list_cents": 173
+   },
+   {
+    "item": "FOODS_1_020",
+    "dept": "FOODS_1",
+    "elasticity": -1.7261132407111561,
+    "list_cents": 578
+   },
+   {
+    "item": "FOODS_2_001",
+    "dept": "FOODS_2",
+    "elasticity": -1.6453436854928967,
+    "list_cents": 744
+   },
+   {
+    "item": "FOODS_2_002",
+    "dept": "FOODS_2",
+    "elasticity": -0.30135080240164847,
+    "list_cents": 324
+   },
+   {
+    "item": "FOODS_2_003",
+    "dept": "FOODS_2",
+    "elasticity": -2.6750406846370742,
+    "list_cents": 897
+   },
+   {
+    "item": "FOODS_2_004",
+    "dept": "FOODS_2",
+    "elasticity": -3.047587793077081,
+    "list_cents": 628
+   },
+   {
+    "item": "FOODS_2_005",
+    "dept": "FOODS_2",
+    "elasticity": -1.9421647213785456,
+    "list_cents": 152
+   },
+   {
+    "item": "FOODS_2_006",
+    "dept": "FOODS_2",
+    "elasticity": -1.6894220986491577,
+    "list_cents": 778
+   },
+   {
+    "item": "FOODS_2_007",
+    "dept": "FOODS_2",
+    "elasticity": -4.793092429548588,
+    "list_cents": 123
+   },
+   {
+    "item": "FOODS_2_008",
+    "dept": "FOODS_2",
+    "elasticity": -4.227570282166509,
+    "list_cents": 151
+   },
+   {
+    "item": "FOODS_2_009",
+    "dept": "FOODS_2",
+    "elasticity": -1.7045635186546382,
+    "list_cents": 112
+   },
+   {
+    "item": "FOODS_2_010",
+    "dept": "FOODS_2",
+    "elasticity": -2.506777115154821,
+    "list_cents": 565
+   },
+   {
+    "item": "FOODS_2_011",
+    "dept": "FOODS_2",
+    "elasticity": -2.187204165797156,
+    "list_cents": 100
+   },
+   {
+    "item": "FOODS_2_012",
+    "dept": "FOODS_2",
+    "elasticity": -3.053467633323333,
+    "list_cents": 363
+   },
+   {
+    "item": "FOODS_2_013",
+    "dept": "FOODS_2",
+    "elasticity": -3.6086907105599897,
+    "list_cents": 917
+   },
+   {
+    "item": "FOODS_2_014",
+    "dept": "FOODS_2",
+    "elasticity": -0.1,
+    "list_cents": 753
+   },
+   {
+    "item": "FOODS_2_015",
+    "dept": "FOODS_2",
+    "elasticity": -3.5168444662571794,
+    "list_cents": 265
+   },
+   {
+    "item": "FOODS_2_016",
+    "dept": "FOODS_2",
+    "elasticity": -2.2413095531993084,
+    "list_cents": 862
+   },
+   {
+    "item": "FOODS_2_017",
+    "dept": "FOODS_2",
+    "elasticity": -5.050485017138572,
+    "list_cents": 531
+   },
+   {
+    "item": "FOODS_2_018",
+    "dept": "FOODS_2",
+    "elasticity": -3.6707804449086345,
+    "list_cents": 135
+   },
+   {
+    "item": "FOODS_3_001",
+    "dept": "FOODS_3",
+    "elasticity": -3.5744208476831614,
+    "list_cents": 421
+   },
+   {
+    "item": "FOODS_3_002",
+    "dept": "FOODS_3",
+    "elasticity": -2.5809412159152108,
+    "list_cents": 188
+   },
+   {
+    "item": "FOODS_3_003",
+    "dept": "FOODS_3",
+    "elasticity": -0.5929408022565429,
+    "list_cents": 355
+   },
+   {
+    "item": "FOODS_3_004",
+    "dept": "FOODS_3",
+    "elasticity": -2.2735874798977465,
+    "list_cents": 797
+   },
+   {
+    "item": "FOODS_3_005",
+    "dept": "FOODS_3",
+    "elasticity": -1.1639107210024981,
+    "list_cents": 975
+   },
+   {
+    "item": "FOODS_3_006",
+    "dept": "FOODS_3",
+    "elasticity": -1.610133011489557,
+    "list_cents": 969
+   },
+   {
+    "item": "FOODS_3_007",
+    "dept": "FOODS_3",
+    "elasticity": -1.9765578362209801,
+    "list_cents": 590
+   },
+   {
+    "item": "FOODS_3_008",
+    "dept": "FOODS_3",
+    "elasticity": -2.8939294866141703,
+    "list_cents": 408
+   },
+   {
+    "item": "FOODS_3_009",
+    "dept": "FOODS_3",
+    "elasticity": -5.164604917663146,
+    "list_cents": 696
+   },
+   {
+    "item": "FOODS_3_010",
+    "dept": "FOODS_3",
+    "elasticity": -1.9345473168897125,
+    "list_cents": 105
+   },
+   {
+    "item": "FOODS_3_011",
+    "dept": "FOODS_3",
+    "elasticity": -5.327209679907899,
+    "list_cents": 896
+   },
+   {
+    "item": "FOODS_3_012",
+    "dept": "FOODS_3",
+    "elasticity": -3.4642702945258104,
+    "list_cents": 955
+   },
+   {
+    "item": "FOODS_3_013",
+    "dept": "FOODS_3",
+    "elasticity": -2.788477989693996,
+    "list_cents": 247
+   },
+   {
+    "item": "FOODS_3_014",
+    "dept": "FOODS_3",
+    "elasticity": -5.508403330498932,
+    "list_cents": 243
+   },
+   {
+    "item": "FOODS_3_015",
+    "dept": "FOODS_3",
+    "elasticity": -3.810299268808271,
+    "list_cents": 981
+   },
+   {
+    "item": "FOODS_3_016",
+    "dept": "FOODS_3",
+    "elasticity": -1.2514084693080298,
+    "list_cents": 894
+   },
+   {
+    "item": "OTHER_1_001",
+    "dept": "OTHER_1",
+    "elasticity": -0.1,
+    "list_cents": 624
+   },
+   {
+    "item": "OTHER_1_002",
+    "dept": "OTHER_1",
+    "elasticity": -1.5147183285135932,
+    "list_cents": 626
+   }
+  ],
+  "item_stores": [
+   {
+    "item": "FOODS_1_001",
+    "store": "SIM_CA_1",
+    "level": 1.0881942630519286,
+    "trend": 0.061643688658645064,
+    "k": 3.418408889894413,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_001",
+    "store": "SIM_CA_2",
+    "level": 0.9716468734281557,
+    "trend": 0.041375725381525556,
+    "k": 1.4244743965429079,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_001",
+    "store": "SIM_CA_3",
+    "level": 1.3130161934120068,
+    "trend": 0.05377038198803545,
+    "k": 1.9269307515468812,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_001",
+    "store": "SIM_CA_4",
+    "level": 1.2095195859761672,
+    "trend": -0.06000354226905721,
+    "k": 4.2671163192341295,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_001",
+    "store": "SIM_TX_1",
+    "level": 1.2772004586919334,
+    "trend": -0.09879393166824497,
+    "k": 3.647413567288394,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_001",
+    "store": "SIM_TX_2",
+    "level": 1.0244908114445013,
+    "trend": 0.08283910482779798,
+    "k": 1.3364793103341976,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_001",
+    "store": "SIM_TX_3",
+    "level": 1.5491194491881064,
+    "trend": -0.10858715022740256,
+    "k": 0.7398724201788656,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_001",
+    "store": "SIM_WI_1",
+    "level": 1.4423813387870217,
+    "trend": 0.1112075130451325,
+    "k": 2.3889155070552794,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_001",
+    "store": "SIM_WI_2",
+    "level": 1.5389092556705333,
+    "trend": -0.08352374365954461,
+    "k": 1.3588839364775467,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_001",
+    "store": "SIM_WI_3",
+    "level": 1.7747975851341424,
+    "trend": -0.017884879318909048,
+    "k": 1.5164753211262865,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_002",
+    "store": "SIM_CA_1",
+    "level": -0.18791848021445579,
+    "trend": 0.07561851049820116,
+    "k": 1.0660855536260962,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_002",
+    "store": "SIM_CA_2",
+    "level": 0.02805799894928001,
+    "trend": 0.018066628390447044,
+    "k": 0.8206885303971374,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_002",
+    "store": "SIM_CA_3",
+    "level": 0.04574341972185067,
+    "trend": 0.11382469173748833,
+    "k": 2.5632916808654507,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_002",
+    "store": "SIM_CA_4",
+    "level": 0.19335033600293894,
+    "trend": -0.021743957033098203,
+    "k": 1.9277047601434416,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_002",
+    "store": "SIM_TX_1",
+    "level": 0.23815158901929073,
+    "trend": 0.007575515929241902,
+    "k": 4.518111750199477,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_002",
+    "store": "SIM_TX_2",
+    "level": 0.25744487653422576,
+    "trend": -0.07839852660915013,
+    "k": 1.5493081743431603,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_002",
+    "store": "SIM_TX_3",
+    "level": 0.45609188461048594,
+    "trend": -0.01608839425012998,
+    "k": 2.257253782331463,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_002",
+    "store": "SIM_WI_1",
+    "level": -0.42950248093840826,
+    "trend": -0.03796408326840904,
+    "k": 1.0859170577661332,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_002",
+    "store": "SIM_WI_2",
+    "level": -0.11362383960999844,
+    "trend": 0.21634392167973507,
+    "k": 8.680002541493916,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_002",
+    "store": "SIM_WI_3",
+    "level": -0.5577663932873462,
+    "trend": -0.12070151972091545,
+    "k": 1.4156557135249648,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_003",
+    "store": "SIM_CA_1",
+    "level": 0.7038076336311476,
+    "trend": -0.017779868114667183,
+    "k": 1.9728956299717377,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_003",
+    "store": "SIM_CA_2",
+    "level": 0.3824502718455016,
+    "trend": 0.025740346349789292,
+    "k": 2.6617151119603886,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_003",
+    "store": "SIM_CA_3",
+    "level": 1.2316301182544187,
+    "trend": 0.024965354199733638,
+    "k": 1.5504860946756451,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_003",
+    "store": "SIM_CA_4",
+    "level": 0.38327431204685913,
+    "trend": -0.025334926180172048,
+    "k": 5.1317783344098515,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_003",
+    "store": "SIM_TX_1",
+    "level": -0.19000480285331633,
+    "trend": -0.072746854348293,
+    "k": 2.030026203024714,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_003",
+    "store": "SIM_TX_2",
+    "level": 0.4386548435215824,
+    "trend": 0.08691142619503613,
+    "k": 5.174052731167472,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_003",
+    "store": "SIM_TX_3",
+    "level": 1.0669883558138322,
+    "trend": 0.00547811454102532,
+    "k": 1.05125219737437,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_003",
+    "store": "SIM_WI_1",
+    "level": 0.5763932280168687,
+    "trend": 0.10574164176985525,
+    "k": 2.7024291391305035,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_003",
+    "store": "SIM_WI_2",
+    "level": 0.9924897848254617,
+    "trend": -0.16342112890687407,
+    "k": 1.1641598863588296,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_003",
+    "store": "SIM_WI_3",
+    "level": 0.8037229152772384,
+    "trend": 0.08907099866166025,
+    "k": 1.9726736088373362,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_004",
+    "store": "SIM_CA_1",
+    "level": -0.6950959412492927,
+    "trend": -0.03371919411097438,
+    "k": 2.7354976999254537,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_004",
+    "store": "SIM_CA_2",
+    "level": -0.4999437211468721,
+    "trend": -0.1709211373264223,
+    "k": 0.8060751763085855,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_004",
+    "store": "SIM_CA_3",
+    "level": -1.096151813257923,
+    "trend": -0.11577988154099414,
+    "k": 0.9356033229540542,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_004",
+    "store": "SIM_CA_4",
+    "level": -0.47564477222214663,
+    "trend": -0.054521774112829366,
+    "k": 2.386342917743505,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_004",
+    "store": "SIM_TX_1",
+    "level": -0.5667253058882569,
+    "trend": 0.14306203883250151,
+    "k": 3.0504414184555775,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_004",
+    "store": "SIM_TX_2",
+    "level": -0.8463443797423877,
+    "trend": -0.01838847146731891,
+    "k": 6.493578140402637,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_004",
+    "store": "SIM_TX_3",
+    "level": -0.9577719324777745,
+    "trend": 0.04187699580371805,
+    "k": 2.1911226178922196,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_004",
+    "store": "SIM_WI_1",
+    "level": -0.4544379426195777,
+    "trend": -0.1709011340436521,
+    "k": 5.090376525392592,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_004",
+    "store": "SIM_WI_2",
+    "level": -0.2749372891091878,
+    "trend": -0.028430053412645033,
+    "k": 2.100960176348732,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_004",
+    "store": "SIM_WI_3",
+    "level": -0.48089966485277763,
+    "trend": 0.09033148863859589,
+    "k": 3.438301407380203,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_005",
+    "store": "SIM_CA_1",
+    "level": -1.254663857047088,
+    "trend": 0.00413737997448081,
+    "k": 4.3048615278787175,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_005",
+    "store": "SIM_CA_2",
+    "level": -0.8088189444254219,
+    "trend": 0.0027257967152440545,
+    "k": 1.2183604093912954,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_005",
+    "store": "SIM_CA_3",
+    "level": -0.5515386994003684,
+    "trend": 0.03815930016097146,
+    "k": 3.0284688850219283,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_005",
+    "store": "SIM_CA_4",
+    "level": -0.6450542654210918,
+    "trend": 0.1425544020124128,
+    "k": 1.826396811418146,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_005",
+    "store": "SIM_TX_1",
+    "level": -0.6233842808660224,
+    "trend": 0.04008099011510104,
+    "k": 2.9933952837443494,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_005",
+    "store": "SIM_TX_2",
+    "level": -1.5359560119393179,
+    "trend": 0.0541110482636411,
+    "k": 2.8612785421176343,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_005",
+    "store": "SIM_TX_3",
+    "level": -0.5043989352521255,
+    "trend": 0.005413595006834562,
+    "k": 1.0699248963638741,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_005",
+    "store": "SIM_WI_1",
+    "level": -0.7192650589496983,
+    "trend": -0.06925888633052428,
+    "k": 1.7159889369537211,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_005",
+    "store": "SIM_WI_2",
+    "level": -1.1659797956777325,
+    "trend": 0.0732347819025384,
+    "k": 1.5891656141454769,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_005",
+    "store": "SIM_WI_3",
+    "level": -1.2288237393959618,
+    "trend": -0.041251691359899256,
+    "k": 1.9643398944724106,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_006",
+    "store": "SIM_CA_1",
+    "level": 1.4454862854885207,
+    "trend": 0.017286723177990286,
+    "k": 1.1674203220648294,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_006",
+    "store": "SIM_CA_2",
+    "level": 1.5234537536235726,
+    "trend": 0.01431187382966524,
+    "k": 3.022266324036634,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_006",
+    "store": "SIM_CA_3",
+    "level": 2.0577516407271244,
+    "trend": -0.06342692962967439,
+    "k": 1.414931504571671,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_006",
+    "store": "SIM_CA_4",
+    "level": 1.6912136899408474,
+    "trend": 0.008977522318271813,
+    "k": 1.2235313285725575,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_006",
+    "store": "SIM_TX_1",
+    "level": 1.217741726635124,
+    "trend": -0.006709641242750015,
+    "k": 1.8638969346734549,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_006",
+    "store": "SIM_TX_2",
+    "level": 0.7767301929855147,
+    "trend": 0.0081991624255071,
+    "k": 3.930795555921993,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_006",
+    "store": "SIM_TX_3",
+    "level": 1.2364581619913582,
+    "trend": -0.0909050868223255,
+    "k": 2.7516662406564065,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_006",
+    "store": "SIM_WI_1",
+    "level": 1.1198497222187231,
+    "trend": 0.07066007361130555,
+    "k": 2.56158917343722,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_006",
+    "store": "SIM_WI_2",
+    "level": 1.965732118150254,
+    "trend": -0.04306549442150997,
+    "k": 1.2492489898909662,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_006",
+    "store": "SIM_WI_3",
+    "level": 1.2121933927162365,
+    "trend": -0.022005315540543226,
+    "k": 3.142152886914135,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_007",
+    "store": "SIM_CA_1",
+    "level": 0.5617237986269509,
+    "trend": -0.08199604233976825,
+    "k": 2.0265636050971367,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_007",
+    "store": "SIM_CA_2",
+    "level": 0.8326412066638129,
+    "trend": -0.13889865778308083,
+    "k": 0.9390337545191455,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_007",
+    "store": "SIM_CA_3",
+    "level": 0.3168924134908592,
+    "trend": -0.06462500259243488,
+    "k": 2.83009589578181,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_007",
+    "store": "SIM_CA_4",
+    "level": 0.47095824729980335,
+    "trend": 0.10526041579128675,
+    "k": 4.222609027778494,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_007",
+    "store": "SIM_TX_1",
+    "level": 0.6272496442589937,
+    "trend": -0.1668554772811964,
+    "k": 1.6781296095356861,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_007",
+    "store": "SIM_TX_2",
+    "level": 0.4573206823263323,
+    "trend": -0.048383380637166795,
+    "k": 0.8763458956800224,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_007",
+    "store": "SIM_TX_3",
+    "level": 0.49957308776443493,
+    "trend": -0.026789688540378,
+    "k": 1.2260828082391018,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_007",
+    "store": "SIM_WI_1",
+    "level": 0.4161439321553815,
+    "trend": -0.015971748278151298,
+    "k": 1.5551015926406593,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_007",
+    "store": "SIM_WI_2",
+    "level": 0.7365874310673073,
+    "trend": -0.05637128082107548,
+    "k": 2.1801419373430644,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_007",
+    "store": "SIM_WI_3",
+    "level": 0.9190301860539256,
+    "trend": 0.0014780905870320075,
+    "k": 1.1613580884504258,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_008",
+    "store": "SIM_CA_1",
+    "level": -0.21041317975825152,
+    "trend": -0.06591348240157796,
+    "k": 1.2255607994682087,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_008",
+    "store": "SIM_CA_2",
+    "level": 0.14629853511904614,
+    "trend": 0.0170193935626919,
+    "k": 2.21836230249873,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_008",
+    "store": "SIM_CA_3",
+    "level": 0.34262639409705675,
+    "trend": -0.04810303934881979,
+    "k": 3.540812103471374,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_008",
+    "store": "SIM_CA_4",
+    "level": 0.1895036740606731,
+    "trend": 0.0699754979543748,
+    "k": 2.233891477250879,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_008",
+    "store": "SIM_TX_1",
+    "level": 0.08582385084005292,
+    "trend": 0.03841396015321705,
+    "k": 2.378984438013598,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_008",
+    "store": "SIM_TX_2",
+    "level": 0.4921106884489654,
+    "trend": 0.01558249413540934,
+    "k": 2.143854747775759,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_008",
+    "store": "SIM_TX_3",
+    "level": 0.29304772292860415,
+    "trend": 0.11094621922980241,
+    "k": 1.237245532641961,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_008",
+    "store": "SIM_WI_1",
+    "level": -0.12344136969426205,
+    "trend": -0.06985829734030723,
+    "k": 0.9704605309427108,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_008",
+    "store": "SIM_WI_2",
+    "level": 0.1274216576027874,
+    "trend": -0.0662550710655759,
+    "k": 0.9313385375634362,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_008",
+    "store": "SIM_WI_3",
+    "level": 0.3549165073691715,
+    "trend": -0.01240257131725457,
+    "k": 0.7494334792542565,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_009",
+    "store": "SIM_CA_1",
+    "level": 1.7553961809853986,
+    "trend": -0.11947438868650696,
+    "k": 1.863961461402563,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_009",
+    "store": "SIM_CA_2",
+    "level": 1.4383205028784618,
+    "trend": -0.04299559654275103,
+    "k": 2.4314332130376224,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_009",
+    "store": "SIM_CA_3",
+    "level": 1.7265278368398314,
+    "trend": -0.11302908662930047,
+    "k": 1.6382252937106274,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_009",
+    "store": "SIM_CA_4",
+    "level": 1.4601444303988727,
+    "trend": 0.04315745418892303,
+    "k": 3.109944737367283,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_009",
+    "store": "SIM_TX_1",
+    "level": 1.6742000737961769,
+    "trend": 0.06565949500501007,
+    "k": 1.3069797348006738,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_009",
+    "store": "SIM_TX_2",
+    "level": 1.3873830900670223,
+    "trend": 0.03780002013797291,
+    "k": 1.8904850084779423,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_009",
+    "store": "SIM_TX_3",
+    "level": 1.582945466745714,
+    "trend": -0.11734828535184935,
+    "k": 1.4737510421189586,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_009",
+    "store": "SIM_WI_1",
+    "level": 1.355843383688478,
+    "trend": 0.04734499446070751,
+    "k": 0.6439400296170834,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_009",
+    "store": "SIM_WI_2",
+    "level": 1.7118143607567742,
+    "trend": -0.07511713377185378,
+    "k": 1.4885584391956088,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_009",
+    "store": "SIM_WI_3",
+    "level": 1.2033519375069186,
+    "trend": -0.028646892168443468,
+    "k": 4.698564346853781,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_010",
+    "store": "SIM_CA_1",
+    "level": 0.17831816636831707,
+    "trend": 0.049068432903555455,
+    "k": 1.3153198741049221,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_010",
+    "store": "SIM_CA_2",
+    "level": 0.4245709967665975,
+    "trend": 0.06659256567924529,
+    "k": 1.5151831627079986,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_010",
+    "store": "SIM_CA_3",
+    "level": 0.09234490285667686,
+    "trend": 0.1512508188273806,
+    "k": 1.3039884755977027,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_010",
+    "store": "SIM_CA_4",
+    "level": -0.03375629559148602,
+    "trend": 0.023369258193989714,
+    "k": 2.5978423765929803,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_010",
+    "store": "SIM_TX_1",
+    "level": -0.09707870163337357,
+    "trend": 0.044838446285294264,
+    "k": 2.938915420998868,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_010",
+    "store": "SIM_TX_2",
+    "level": 0.2776804289766266,
+    "trend": 0.1412476984092171,
+    "k": 3.089696511003176,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_010",
+    "store": "SIM_TX_3",
+    "level": -0.3275097067152653,
+    "trend": -0.02891640225562298,
+    "k": 3.5655383318601497,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_010",
+    "store": "SIM_WI_1",
+    "level": 0.09656392909117993,
+    "trend": -0.14878563191705543,
+    "k": 0.9263908344716358,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_010",
+    "store": "SIM_WI_2",
+    "level": -0.058169613240678486,
+    "trend": 0.03456935395638103,
+    "k": 1.8721958989126632,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_010",
+    "store": "SIM_WI_3",
+    "level": -0.06938386160616869,
+    "trend": 0.0060903279603924075,
+    "k": 1.8989247635042217,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_011",
+    "store": "SIM_CA_1",
+    "level": 0.6532547899013088,
+    "trend": -0.015365065272175838,
+    "k": 1.5106685773511639,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_011",
+    "store": "SIM_CA_2",
+    "level": 0.45206419091582006,
+    "trend": 0.04176457547711789,
+    "k": 1.4988397084000806,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_011",
+    "store": "SIM_CA_3",
+    "level": -0.35957773301096924,
+    "trend": -0.045807778221114016,
+    "k": 2.1708296719084763,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_011",
+    "store": "SIM_CA_4",
+    "level": 0.2267868213156562,
+    "trend": -0.04786543184406852,
+    "k": 1.6859632259753248,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_011",
+    "store": "SIM_TX_1",
+    "level": 0.25996288042211896,
+    "trend": 0.049554193377356885,
+    "k": 2.3524969025884888,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_011",
+    "store": "SIM_TX_2",
+    "level": 0.2559648424703598,
+    "trend": -0.07031455394272056,
+    "k": 5.770451638167248,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_011",
+    "store": "SIM_TX_3",
+    "level": 0.1433889876849772,
+    "trend": -0.02992784393148732,
+    "k": 2.3039459762295094,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_011",
+    "store": "SIM_WI_1",
+    "level": 0.6135096663050963,
+    "trend": 0.00046613714682857636,
+    "k": 1.837774932455794,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_011",
+    "store": "SIM_WI_2",
+    "level": -0.08443067296292985,
+    "trend": -0.0975280799141537,
+    "k": 1.1566506972875197,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_011",
+    "store": "SIM_WI_3",
+    "level": -0.15683981004055453,
+    "trend": -0.06951908950273937,
+    "k": 0.9149751526200621,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_012",
+    "store": "SIM_CA_1",
+    "level": 0.7980245422163694,
+    "trend": -0.08015268459202453,
+    "k": 1.3024243702547682,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_012",
+    "store": "SIM_CA_2",
+    "level": 0.8046869507552268,
+    "trend": 0.11598643278959923,
+    "k": 1.0041998003087194,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_012",
+    "store": "SIM_CA_3",
+    "level": 1.242447355341759,
+    "trend": -0.06410326819251275,
+    "k": 1.0960970854971352,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_012",
+    "store": "SIM_CA_4",
+    "level": 0.6657679185979326,
+    "trend": -0.03742613334053776,
+    "k": 1.7618487145779924,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_012",
+    "store": "SIM_TX_1",
+    "level": 0.708540893185815,
+    "trend": 0.05278427790256024,
+    "k": 2.2283639905563857,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_012",
+    "store": "SIM_TX_2",
+    "level": 1.291540089709846,
+    "trend": 0.0028848450086107454,
+    "k": 1.2849671670780687,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_012",
+    "store": "SIM_TX_3",
+    "level": 0.6091274121837119,
+    "trend": -0.08271315872676781,
+    "k": 0.47035662405981127,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_012",
+    "store": "SIM_WI_1",
+    "level": 0.9939146868818205,
+    "trend": 0.017658730895105987,
+    "k": 1.9529502944058053,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_012",
+    "store": "SIM_WI_2",
+    "level": 1.2205096777055688,
+    "trend": -0.08190942575258076,
+    "k": 2.5471146915797593,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_012",
+    "store": "SIM_WI_3",
+    "level": 1.4463780284571874,
+    "trend": -0.2119352666363731,
+    "k": 2.269922148444839,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_013",
+    "store": "SIM_CA_1",
+    "level": 0.3581651547884191,
+    "trend": 0.01632965321449172,
+    "k": 4.5570918886727805,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_013",
+    "store": "SIM_CA_2",
+    "level": -0.017058005518021002,
+    "trend": 0.07393233622222523,
+    "k": 1.0966125444701844,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_013",
+    "store": "SIM_CA_3",
+    "level": 0.334984331311553,
+    "trend": 0.014577511950270296,
+    "k": 1.7457061895734696,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_013",
+    "store": "SIM_CA_4",
+    "level": 0.2969602334119284,
+    "trend": 0.014381909136315303,
+    "k": 0.8604240760365421,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_013",
+    "store": "SIM_TX_1",
+    "level": -0.08449443250712946,
+    "trend": 0.11222001038743978,
+    "k": 1.9444811080267552,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_013",
+    "store": "SIM_TX_2",
+    "level": 0.29594139145162907,
+    "trend": 0.11193542009374884,
+    "k": 2.2086541750736397,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_013",
+    "store": "SIM_TX_3",
+    "level": 0.26128478997513377,
+    "trend": -0.04330638193163657,
+    "k": 0.9532490796035707,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_013",
+    "store": "SIM_WI_1",
+    "level": 0.09277394263772035,
+    "trend": -0.134882292921631,
+    "k": 2.9421805211557928,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_013",
+    "store": "SIM_WI_2",
+    "level": 0.13306137423909192,
+    "trend": -0.09580759366837743,
+    "k": 2.14640908916177,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_013",
+    "store": "SIM_WI_3",
+    "level": 0.5768913535482214,
+    "trend": 0.08840496499503223,
+    "k": 2.227325546092741,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_014",
+    "store": "SIM_CA_1",
+    "level": 1.1823924647179174,
+    "trend": 0.11279960507871722,
+    "k": 4.203045539792486,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_014",
+    "store": "SIM_CA_2",
+    "level": 1.6218892899849255,
+    "trend": 0.21961717579744502,
+    "k": 0.7894771666630851,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_014",
+    "store": "SIM_CA_3",
+    "level": 1.7640528232051729,
+    "trend": -0.013932289435420457,
+    "k": 3.626959324292451,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_014",
+    "store": "SIM_CA_4",
+    "level": 1.068463643851838,
+    "trend": 0.04733870388841321,
+    "k": 2.829901381040823,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_014",
+    "store": "SIM_TX_1",
+    "level": 1.3688607153250525,
+    "trend": -0.06557215507549369,
+    "k": 0.7063769816069888,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_014",
+    "store": "SIM_TX_2",
+    "level": 1.7027427726384348,
+    "trend": -0.047402077650194226,
+    "k": 1.507349351645967,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_014",
+    "store": "SIM_TX_3",
+    "level": 1.990839631087196,
+    "trend": -0.03773005769276664,
+    "k": 3.6117949032937533,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_014",
+    "store": "SIM_WI_1",
+    "level": 1.5212882010987128,
+    "trend": -0.03930814582431465,
+    "k": 0.9610642149117211,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_014",
+    "store": "SIM_WI_2",
+    "level": 2.092855364141003,
+    "trend": -0.09631751982200427,
+    "k": 1.9842988506612835,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_014",
+    "store": "SIM_WI_3",
+    "level": 1.571265353679252,
+    "trend": 0.02715668187770782,
+    "k": 2.4667006559539697,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_015",
+    "store": "SIM_CA_1",
+    "level": -0.2563201837942903,
+    "trend": -0.08196869052928894,
+    "k": 0.9394454362953153,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_015",
+    "store": "SIM_CA_2",
+    "level": -0.2711618832319294,
+    "trend": 0.06051436881243841,
+    "k": 4.310447609616183,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_015",
+    "store": "SIM_CA_3",
+    "level": -0.2991331953948641,
+    "trend": -0.020702348885455826,
+    "k": 2.596972873250155,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_015",
+    "store": "SIM_CA_4",
+    "level": -0.18222836493691463,
+    "trend": -0.048494785402109754,
+    "k": 1.756078294872354,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_015",
+    "store": "SIM_TX_1",
+    "level": -0.005536989299377876,
+    "trend": 0.07335432118540347,
+    "k": 4.344351625878777,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_015",
+    "store": "SIM_TX_2",
+    "level": 0.2660308026438668,
+    "trend": 0.04054367714273981,
+    "k": 1.342938469288945,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_015",
+    "store": "SIM_TX_3",
+    "level": -0.55749571373444,
+    "trend": -0.006120467163449699,
+    "k": 1.3361079854044022,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_015",
+    "store": "SIM_WI_1",
+    "level": -0.1370751955246723,
+    "trend": -0.026580913288928778,
+    "k": 1.4576206181822062,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_015",
+    "store": "SIM_WI_2",
+    "level": -0.1592543336761704,
+    "trend": -0.11035584546152022,
+    "k": 1.2435640723205756,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_015",
+    "store": "SIM_WI_3",
+    "level": 0.2647117900685908,
+    "trend": 0.18400450184804495,
+    "k": 3.0587148570006852,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_016",
+    "store": "SIM_CA_1",
+    "level": 0.43668277919673787,
+    "trend": -0.09108338538469551,
+    "k": 2.942921526041365,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_016",
+    "store": "SIM_CA_2",
+    "level": 0.5046590964175075,
+    "trend": -0.005849806467925937,
+    "k": 1.930627770968598,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_016",
+    "store": "SIM_CA_3",
+    "level": 0.27245169927355445,
+    "trend": -0.018215269168091824,
+    "k": 2.2859074736541176,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_016",
+    "store": "SIM_CA_4",
+    "level": 0.2039217749713857,
+    "trend": -0.020755612718848498,
+    "k": 2.1028420760241535,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_016",
+    "store": "SIM_TX_1",
+    "level": 0.11865209539514551,
+    "trend": -0.027709000801005804,
+    "k": 2.0693987522735737,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_016",
+    "store": "SIM_TX_2",
+    "level": 0.1568060586577032,
+    "trend": 0.05893241922729049,
+    "k": 1.9699318037876186,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_016",
+    "store": "SIM_TX_3",
+    "level": 0.3224187722006512,
+    "trend": 0.16214378121506154,
+    "k": 2.679393681356915,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_016",
+    "store": "SIM_WI_1",
+    "level": 0.4317798472557398,
+    "trend": 0.09124427279076232,
+    "k": 0.9090498974307821,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_016",
+    "store": "SIM_WI_2",
+    "level": -0.4379477156259872,
+    "trend": 0.0655295053164691,
+    "k": 1.3602796768744545,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_016",
+    "store": "SIM_WI_3",
+    "level": 0.10301016262302483,
+    "trend": 0.053367825239410076,
+    "k": 3.8124337308167586,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_017",
+    "store": "SIM_CA_1",
+    "level": 0.1808194054059616,
+    "trend": 0.14928452289786917,
+    "k": 2.869342582742289,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_017",
+    "store": "SIM_CA_2",
+    "level": 0.0893820456065755,
+    "trend": -0.1077989446949475,
+    "k": 1.438712621395965,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_017",
+    "store": "SIM_CA_3",
+    "level": 0.13922130381413061,
+    "trend": 0.07161057920246933,
+    "k": 2.5136989626924273,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_017",
+    "store": "SIM_CA_4",
+    "level": -0.2626898251220774,
+    "trend": 0.04899953959007423,
+    "k": 4.983193535095084,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_017",
+    "store": "SIM_TX_1",
+    "level": 0.2837935739028837,
+    "trend": -0.07419284997824542,
+    "k": 1.534350789024484,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_017",
+    "store": "SIM_TX_2",
+    "level": -0.33003682524300443,
+    "trend": -0.000996181913551618,
+    "k": 1.7097629753069108,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_017",
+    "store": "SIM_TX_3",
+    "level": -0.21627575147612527,
+    "trend": -0.02389459774989791,
+    "k": 1.5276097740494605,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_017",
+    "store": "SIM_WI_1",
+    "level": -0.1367560770290553,
+    "trend": 0.021082016575886015,
+    "k": 1.2844573125973646,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_017",
+    "store": "SIM_WI_2",
+    "level": -0.12038193131460205,
+    "trend": -0.06662350426301919,
+    "k": 1.551656129602471,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_017",
+    "store": "SIM_WI_3",
+    "level": -0.37543653081804995,
+    "trend": 0.0009483101692474047,
+    "k": 0.7350025278494154,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_018",
+    "store": "SIM_CA_1",
+    "level": 1.6751593848067428,
+    "trend": -0.019105220883777804,
+    "k": 3.2899997989942413,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_018",
+    "store": "SIM_CA_2",
+    "level": 1.879649185993276,
+    "trend": 0.05751135811455399,
+    "k": 1.9787970615390058,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_018",
+    "store": "SIM_CA_3",
+    "level": 2.406617931425418,
+    "trend": 0.10283171789987501,
+    "k": 3.9605470690271156,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_018",
+    "store": "SIM_CA_4",
+    "level": 1.4397133561574122,
+    "trend": -0.10999727766123597,
+    "k": 3.462444973578451,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_018",
+    "store": "SIM_TX_1",
+    "level": 1.774322952694148,
+    "trend": 0.044329069755566816,
+    "k": 0.8520560949953104,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_018",
+    "store": "SIM_TX_2",
+    "level": 1.5006098305727997,
+    "trend": 0.09761230438131405,
+    "k": 1.435260426020939,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_018",
+    "store": "SIM_TX_3",
+    "level": 2.759570009205543,
+    "trend": 0.05072334590301237,
+    "k": 2.0524954862935796,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_018",
+    "store": "SIM_WI_1",
+    "level": 2.115839473822965,
+    "trend": -0.06216858102057828,
+    "k": 1.2966562300738755,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_018",
+    "store": "SIM_WI_2",
+    "level": 2.094480879620025,
+    "trend": -0.06566082985656319,
+    "k": 0.7917674441514184,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_018",
+    "store": "SIM_WI_3",
+    "level": 1.9425532997464146,
+    "trend": 0.026313305336690518,
+    "k": 2.919419266062871,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_019",
+    "store": "SIM_CA_1",
+    "level": 0.9079410455144065,
+    "trend": 0.024480525679337825,
+    "k": 1.2456837168209292,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_019",
+    "store": "SIM_CA_2",
+    "level": 1.3732062733038173,
+    "trend": -0.06401862000431996,
+    "k": 1.8773981520779393,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_019",
+    "store": "SIM_CA_3",
+    "level": 0.997949743030799,
+    "trend": 0.05462135511788347,
+    "k": 2.0017677734411397,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_019",
+    "store": "SIM_CA_4",
+    "level": 0.8624144903890423,
+    "trend": 0.07734344807070957,
+    "k": 1.5624610905079417,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_019",
+    "store": "SIM_TX_1",
+    "level": 1.1332382008273651,
+    "trend": 0.03147803842839162,
+    "k": 1.168200962077753,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_019",
+    "store": "SIM_TX_2",
+    "level": 1.3141640643729393,
+    "trend": -0.03864102717921954,
+    "k": 1.873948898316472,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_019",
+    "store": "SIM_TX_3",
+    "level": 0.7860668004150082,
+    "trend": -0.11283354050176676,
+    "k": 5.357853809554772,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_019",
+    "store": "SIM_WI_1",
+    "level": 0.7642522437947498,
+    "trend": 0.002793520087609195,
+    "k": 4.482701255902382,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_019",
+    "store": "SIM_WI_2",
+    "level": 0.7375722484979899,
+    "trend": -0.07804146579245366,
+    "k": 2.4486416026430087,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_019",
+    "store": "SIM_WI_3",
+    "level": 1.2535221810440556,
+    "trend": -0.10183888360046654,
+    "k": 1.8449025303246467,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_020",
+    "store": "SIM_CA_1",
+    "level": -0.15103808025220578,
+    "trend": 0.03445065180109599,
+    "k": 1.924682704413496,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_020",
+    "store": "SIM_CA_2",
+    "level": 0.6207293879411417,
+    "trend": -0.08395230011664313,
+    "k": 2.5570972680184205,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_020",
+    "store": "SIM_CA_3",
+    "level": 0.4022920542556631,
+    "trend": -0.07956695250644549,
+    "k": 1.6630458625616462,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_020",
+    "store": "SIM_CA_4",
+    "level": 0.1849470980544924,
+    "trend": -0.13411580460035308,
+    "k": 3.6691788879822247,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_020",
+    "store": "SIM_TX_1",
+    "level": 0.41518767304311127,
+    "trend": -0.057564192667572865,
+    "k": 2.290436860861463,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_020",
+    "store": "SIM_TX_2",
+    "level": 0.46744214281769425,
+    "trend": -0.07287869856856163,
+    "k": 1.6405290359802953,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_020",
+    "store": "SIM_TX_3",
+    "level": 0.6488389183541059,
+    "trend": 0.09342041158191203,
+    "k": 2.0715069053479707,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_020",
+    "store": "SIM_WI_1",
+    "level": 0.5340948114372122,
+    "trend": 0.1395540066288913,
+    "k": 1.177196482974016,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_020",
+    "store": "SIM_WI_2",
+    "level": 0.8238893430860268,
+    "trend": -0.04747552148594896,
+    "k": 3.809340388622206,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_1_020",
+    "store": "SIM_WI_3",
+    "level": 0.3853114311659509,
+    "trend": -0.021539015463262232,
+    "k": 3.3872816820107303,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_001",
+    "store": "SIM_CA_1",
+    "level": 3.2730397416151797,
+    "trend": 0.03775354835548409,
+    "k": 1.8575249965340614,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_001",
+    "store": "SIM_CA_2",
+    "level": 3.002972038887272,
+    "trend": 0.05150625318583,
+    "k": 1.2554693094680807,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_001",
+    "store": "SIM_CA_3",
+    "level": 2.263218881358645,
+    "trend": -0.1835745094567174,
+    "k": 1.2447185815675992,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_001",
+    "store": "SIM_CA_4",
+    "level": 2.6432200971103508,
+    "trend": 0.034663351252739436,
+    "k": 2.106217380354622,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_001",
+    "store": "SIM_TX_1",
+    "level": 2.2787350199570393,
+    "trend": -0.004143397308275253,
+    "k": 0.9662381351549502,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_001",
+    "store": "SIM_TX_2",
+    "level": 2.5877957556507036,
+    "trend": 0.01744259405614667,
+    "k": 2.055488971001688,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_001",
+    "store": "SIM_TX_3",
+    "level": 2.723857102257161,
+    "trend": -0.03644280705642985,
+    "k": 2.6135926879888447,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_001",
+    "store": "SIM_WI_1",
+    "level": 2.78520917547722,
+    "trend": -0.016735838875856043,
+    "k": 1.6154909790818266,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_001",
+    "store": "SIM_WI_2",
+    "level": 2.80193901889183,
+    "trend": 0.09806014093242225,
+    "k": 1.1767129452966296,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_001",
+    "store": "SIM_WI_3",
+    "level": 2.7480451248633524,
+    "trend": -0.05777496748018361,
+    "k": 1.713240326302418,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_002",
+    "store": "SIM_CA_1",
+    "level": 0.9416415595722128,
+    "trend": -0.11486553663616716,
+    "k": 5.078776086719099,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_002",
+    "store": "SIM_CA_2",
+    "level": 0.9111231792184296,
+    "trend": 0.04237130282013452,
+    "k": 1.4913146584911545,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_002",
+    "store": "SIM_CA_3",
+    "level": 1.1244397736003424,
+    "trend": 0.023481212454039353,
+    "k": 1.5307784384667869,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_002",
+    "store": "SIM_CA_4",
+    "level": 0.8823865582052619,
+    "trend": -0.050474315951403476,
+    "k": 2.4873876099391325,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_002",
+    "store": "SIM_TX_1",
+    "level": 0.48368785401514536,
+    "trend": 0.07858954494930984,
+    "k": 3.389940925364801,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_002",
+    "store": "SIM_TX_2",
+    "level": 1.2828009612697935,
+    "trend": -0.03801683888112221,
+    "k": 1.1589771660920314,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_002",
+    "store": "SIM_TX_3",
+    "level": 1.502325424851501,
+    "trend": 0.03608011828760012,
+    "k": 2.5271877737009025,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_002",
+    "store": "SIM_WI_1",
+    "level": 1.1003488345672285,
+    "trend": 0.028528940425240932,
+    "k": 3.2336754215168697,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_002",
+    "store": "SIM_WI_2",
+    "level": 1.214877623502888,
+    "trend": -0.01706291189801009,
+    "k": 1.982876642336041,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_002",
+    "store": "SIM_WI_3",
+    "level": 1.2976375969570042,
+    "trend": -0.07064200873497789,
+    "k": 4.026902063425922,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_003",
+    "store": "SIM_CA_1",
+    "level": 1.6546521986121703,
+    "trend": -0.20737613600622584,
+    "k": 2.471093960105598,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_003",
+    "store": "SIM_CA_2",
+    "level": 1.5616197794173274,
+    "trend": -0.04739672019652425,
+    "k": 1.3464087584088764,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_003",
+    "store": "SIM_CA_3",
+    "level": 1.5974800217984706,
+    "trend": 0.05847266518564508,
+    "k": 1.871148090118449,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_003",
+    "store": "SIM_CA_4",
+    "level": 2.4238471486853097,
+    "trend": 0.03940908891056837,
+    "k": 2.170854032992722,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_003",
+    "store": "SIM_TX_1",
+    "level": 2.027286563565949,
+    "trend": 0.052757815368205056,
+    "k": 1.3043191055200944,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_003",
+    "store": "SIM_TX_2",
+    "level": 1.7056935769431298,
+    "trend": -0.08260287624590988,
+    "k": 2.925925232749355,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_003",
+    "store": "SIM_TX_3",
+    "level": 1.9104035010608695,
+    "trend": -0.04829844876921224,
+    "k": 3.755340966992692,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_003",
+    "store": "SIM_WI_1",
+    "level": 2.055015799904546,
+    "trend": 0.04167791013398573,
+    "k": 2.1482816510769895,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_003",
+    "store": "SIM_WI_2",
+    "level": 2.460190258114971,
+    "trend": 0.12357935006809996,
+    "k": 1.3840305421155037,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_003",
+    "store": "SIM_WI_3",
+    "level": 1.6480182916861557,
+    "trend": 0.05933756693262602,
+    "k": 1.1449672108055065,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_004",
+    "store": "SIM_CA_1",
+    "level": -0.3051475619484213,
+    "trend": 0.05604986063861946,
+    "k": 2.0101858129137207,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_004",
+    "store": "SIM_CA_2",
+    "level": -0.24197857019971364,
+    "trend": 0.016149069332000884,
+    "k": 1.3319272516333491,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_004",
+    "store": "SIM_CA_3",
+    "level": -0.1421235417085997,
+    "trend": -0.03611660794669398,
+    "k": 2.9973587748835673,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_004",
+    "store": "SIM_CA_4",
+    "level": -0.09935573323417914,
+    "trend": -0.06320861986822568,
+    "k": 1.640296844107477,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_004",
+    "store": "SIM_TX_1",
+    "level": -0.1513906095066505,
+    "trend": 0.04261326134995907,
+    "k": 1.0855987830201046,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_004",
+    "store": "SIM_TX_2",
+    "level": 0.053367513067189384,
+    "trend": -0.03637375338395724,
+    "k": 3.3710841317786997,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_004",
+    "store": "SIM_TX_3",
+    "level": 0.27885874949113654,
+    "trend": 0.05105861063002719,
+    "k": 3.690557229557571,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_004",
+    "store": "SIM_WI_1",
+    "level": 0.37859813122840574,
+    "trend": -0.039069268487845525,
+    "k": 3.0094249435984404,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_004",
+    "store": "SIM_WI_2",
+    "level": 0.32857705523448033,
+    "trend": -0.07312956836380421,
+    "k": 2.8662921797592023,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_004",
+    "store": "SIM_WI_3",
+    "level": -0.044081039303222144,
+    "trend": -0.08955898380233712,
+    "k": 2.449837305121506,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_005",
+    "store": "SIM_CA_1",
+    "level": 1.3975952497819817,
+    "trend": 0.05944076930121845,
+    "k": 2.8899534188695335,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_005",
+    "store": "SIM_CA_2",
+    "level": 0.7188086831598892,
+    "trend": -0.0493745247760797,
+    "k": 1.6368338123096933,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_005",
+    "store": "SIM_CA_3",
+    "level": 1.5401969854688022,
+    "trend": 0.006810893797192922,
+    "k": 1.3644494801232279,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_005",
+    "store": "SIM_CA_4",
+    "level": 1.508612628518464,
+    "trend": -0.03080751695316648,
+    "k": 2.6423491153879635,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_005",
+    "store": "SIM_TX_1",
+    "level": 1.7743317386972528,
+    "trend": 0.14817501706184763,
+    "k": 2.040803461677231,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_005",
+    "store": "SIM_TX_2",
+    "level": 1.3377088220013302,
+    "trend": -0.11449933735965984,
+    "k": 1.3600519304133467,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_005",
+    "store": "SIM_TX_3",
+    "level": 1.1889380233252034,
+    "trend": 0.1469779974834255,
+    "k": 4.6074531032906565,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_005",
+    "store": "SIM_WI_1",
+    "level": 1.2381070697275804,
+    "trend": 0.09855547916267175,
+    "k": 1.6111246944082818,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_005",
+    "store": "SIM_WI_2",
+    "level": 1.2924769479143627,
+    "trend": 0.03607489967741305,
+    "k": 3.6355550499967677,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_005",
+    "store": "SIM_WI_3",
+    "level": 1.5700380556800573,
+    "trend": -0.10196713550489868,
+    "k": 3.661221148921629,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_006",
+    "store": "SIM_CA_1",
+    "level": 0.35038017129082444,
+    "trend": -0.08166765961222662,
+    "k": 1.4035992608889933,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_006",
+    "store": "SIM_CA_2",
+    "level": -0.05301510777768759,
+    "trend": 0.06801450282248295,
+    "k": 3.2849466771437803,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_006",
+    "store": "SIM_CA_3",
+    "level": 0.19597441651229164,
+    "trend": 0.06606537111215516,
+    "k": 2.007038082781585,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_006",
+    "store": "SIM_CA_4",
+    "level": 0.9074038721542963,
+    "trend": -0.10836519092989504,
+    "k": 0.7859980098736231,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_006",
+    "store": "SIM_TX_1",
+    "level": 0.16964398743057968,
+    "trend": 0.10146589969574545,
+    "k": 3.406463322413455,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_006",
+    "store": "SIM_TX_2",
+    "level": 0.7184836078674848,
+    "trend": -0.1734531270939547,
+    "k": 0.9068815722297267,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_006",
+    "store": "SIM_TX_3",
+    "level": 0.07498317887779349,
+    "trend": 0.1310622979715475,
+    "k": 2.4819263629858965,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_006",
+    "store": "SIM_WI_1",
+    "level": 0.5353367369906625,
+    "trend": -0.09518943511239294,
+    "k": 1.4294222360320845,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_006",
+    "store": "SIM_WI_2",
+    "level": 0.39221128978793174,
+    "trend": -0.12029139105315866,
+    "k": 1.3932669629481025,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_006",
+    "store": "SIM_WI_3",
+    "level": 0.5767440186362238,
+    "trend": 0.08744184555057746,
+    "k": 0.5407471723309126,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_007",
+    "store": "SIM_CA_1",
+    "level": -0.04453080669841342,
+    "trend": -0.03424189324932134,
+    "k": 1.410595898757174,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_007",
+    "store": "SIM_CA_2",
+    "level": -0.06385433920778258,
+    "trend": -0.0975334681673374,
+    "k": 2.5579654043020295,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_007",
+    "store": "SIM_CA_3",
+    "level": -0.04695917530390653,
+    "trend": 0.05301278610110127,
+    "k": 2.0064313069005912,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_007",
+    "store": "SIM_CA_4",
+    "level": 0.04157546518139491,
+    "trend": -0.04511873737384883,
+    "k": 1.3795531640742307,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_007",
+    "store": "SIM_TX_1",
+    "level": -0.002249544041557472,
+    "trend": -0.06985702495713828,
+    "k": 3.2500116374965042,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_007",
+    "store": "SIM_TX_2",
+    "level": 0.12707517515388794,
+    "trend": -0.05431617721802675,
+    "k": 1.921871487825751,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_007",
+    "store": "SIM_TX_3",
+    "level": -0.059399658232240915,
+    "trend": -0.059332322908485544,
+    "k": 1.5040136391140264,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_007",
+    "store": "SIM_WI_1",
+    "level": -0.02496298171539968,
+    "trend": 0.005221841346636422,
+    "k": 3.3278595844124528,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_007",
+    "store": "SIM_WI_2",
+    "level": 0.13748968167354306,
+    "trend": -0.010348841854917365,
+    "k": 2.438132554994073,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_007",
+    "store": "SIM_WI_3",
+    "level": -0.33909682092856935,
+    "trend": -0.10878175243503685,
+    "k": 4.901455010229464,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_008",
+    "store": "SIM_CA_1",
+    "level": 0.6487371259502034,
+    "trend": 0.030049361236935437,
+    "k": 1.1371240107774747,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_008",
+    "store": "SIM_CA_2",
+    "level": 1.392969292623691,
+    "trend": 0.0796637790930236,
+    "k": 0.9967552621626247,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_008",
+    "store": "SIM_CA_3",
+    "level": 1.0002752977519902,
+    "trend": 0.11951420389154567,
+    "k": 0.7980226727416382,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_008",
+    "store": "SIM_CA_4",
+    "level": 1.4096112276646855,
+    "trend": 0.060651350799713344,
+    "k": 3.314392276076136,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_008",
+    "store": "SIM_TX_1",
+    "level": 1.0758002111795952,
+    "trend": -0.0066535827403330266,
+    "k": 9.651849299501066,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_008",
+    "store": "SIM_TX_2",
+    "level": 1.2458357114825713,
+    "trend": -0.06485269588719879,
+    "k": 3.2731146278109606,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_008",
+    "store": "SIM_TX_3",
+    "level": 1.300324994928114,
+    "trend": -0.05149654337591609,
+    "k": 1.5121651812028067,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_008",
+    "store": "SIM_WI_1",
+    "level": 0.9461652191215649,
+    "trend": 0.035234745530236054,
+    "k": 3.1367238980039507,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_008",
+    "store": "SIM_WI_2",
+    "level": 0.9608171478850964,
+    "trend": 0.08661526608407769,
+    "k": 1.2148687606436224,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_008",
+    "store": "SIM_WI_3",
+    "level": 1.312699935537002,
+    "trend": -0.013316348586479844,
+    "k": 2.6768693519929005,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_009",
+    "store": "SIM_CA_1",
+    "level": -0.6005216716111186,
+    "trend": 0.04684749330274661,
+    "k": 3.12417049538009,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_009",
+    "store": "SIM_CA_2",
+    "level": -0.1760559533517056,
+    "trend": -0.140579323956469,
+    "k": 2.5404958609533557,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_009",
+    "store": "SIM_CA_3",
+    "level": -0.19905700696514533,
+    "trend": -0.0027055785173112964,
+    "k": 4.530869377730453,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_009",
+    "store": "SIM_CA_4",
+    "level": -0.005675567873238682,
+    "trend": 0.0467351004744829,
+    "k": 1.0059592132942576,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_009",
+    "store": "SIM_TX_1",
+    "level": -0.44662640872968284,
+    "trend": 0.022724237689836408,
+    "k": 2.70280132155204,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_009",
+    "store": "SIM_TX_2",
+    "level": -0.2586674503124582,
+    "trend": 0.01144073598136687,
+    "k": 6.565745799108028,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_009",
+    "store": "SIM_TX_3",
+    "level": 0.14521327598491157,
+    "trend": 0.09042885128468678,
+    "k": 1.1337141551228025,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_009",
+    "store": "SIM_WI_1",
+    "level": -0.30941934050450226,
+    "trend": 0.04597056073656876,
+    "k": 2.239428307564211,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_009",
+    "store": "SIM_WI_2",
+    "level": 0.22824117092803192,
+    "trend": 0.036841831856956955,
+    "k": 1.4022331981832399,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_009",
+    "store": "SIM_WI_3",
+    "level": 0.35065924599175036,
+    "trend": 0.07717738896813431,
+    "k": 2.722935505454964,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_010",
+    "store": "SIM_CA_1",
+    "level": -0.25220094459064374,
+    "trend": -0.0057605241675467616,
+    "k": 5.213829440920311,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_010",
+    "store": "SIM_CA_2",
+    "level": -0.31651121527886616,
+    "trend": -0.02108170532880608,
+    "k": 1.1497754765351704,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_010",
+    "store": "SIM_CA_3",
+    "level": 0.2788608806860966,
+    "trend": -0.0007689230364680069,
+    "k": 3.1156088010383813,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_010",
+    "store": "SIM_CA_4",
+    "level": 0.2545977781513253,
+    "trend": 0.1366310238532641,
+    "k": 0.9984977458724569,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_010",
+    "store": "SIM_TX_1",
+    "level": -0.044956956605666364,
+    "trend": -0.043103505019661946,
+    "k": 1.739008176918671,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_010",
+    "store": "SIM_TX_2",
+    "level": -0.5152998765156278,
+    "trend": 0.11539944949162247,
+    "k": 3.2416181097238215,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_010",
+    "store": "SIM_TX_3",
+    "level": 0.23511695761151877,
+    "trend": -0.09257893017074709,
+    "k": 1.9732655109458839,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_010",
+    "store": "SIM_WI_1",
+    "level": 0.2668428746416191,
+    "trend": 0.012720414590585174,
+    "k": 1.004116429479463,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_010",
+    "store": "SIM_WI_2",
+    "level": 0.32081501173302157,
+    "trend": -0.058041620124991034,
+    "k": 1.753946559814002,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_010",
+    "store": "SIM_WI_3",
+    "level": 0.09689206115927362,
+    "trend": 0.07946658176641522,
+    "k": 3.198124609120729,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_011",
+    "store": "SIM_CA_1",
+    "level": 0.971131111388674,
+    "trend": 0.03301221751946021,
+    "k": 2.3218461967959807,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_011",
+    "store": "SIM_CA_2",
+    "level": 1.301182209031511,
+    "trend": 0.003268865223909339,
+    "k": 2.1025029987351247,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_011",
+    "store": "SIM_CA_3",
+    "level": 1.5697986109910926,
+    "trend": 0.008508765397982015,
+    "k": 1.9594068748030442,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_011",
+    "store": "SIM_CA_4",
+    "level": 0.7001611410758207,
+    "trend": -0.018405012697691278,
+    "k": 3.1195499990223756,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_011",
+    "store": "SIM_TX_1",
+    "level": 1.117026021852317,
+    "trend": -0.025287058399185575,
+    "k": 2.129024797253519,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_011",
+    "store": "SIM_TX_2",
+    "level": 0.8727100623069498,
+    "trend": 0.05420755048207137,
+    "k": 1.8074197634725881,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_011",
+    "store": "SIM_TX_3",
+    "level": 0.9760827026712904,
+    "trend": -0.057696670819194724,
+    "k": 1.6068716274434058,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_011",
+    "store": "SIM_WI_1",
+    "level": 0.838645156028562,
+    "trend": 0.06112347051760589,
+    "k": 1.716832656357036,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_011",
+    "store": "SIM_WI_2",
+    "level": 1.0492601434958209,
+    "trend": -0.030074270519480747,
+    "k": 1.2729678025497302,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_011",
+    "store": "SIM_WI_3",
+    "level": 0.7450764984528012,
+    "trend": 0.012869368419188214,
+    "k": 2.380436671278235,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_012",
+    "store": "SIM_CA_1",
+    "level": -0.7502767909110264,
+    "trend": -0.14076699484073182,
+    "k": 2.676176962544048,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_012",
+    "store": "SIM_CA_2",
+    "level": 0.045520264590264925,
+    "trend": 0.003735324074411869,
+    "k": 1.3147174881357249,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_012",
+    "store": "SIM_CA_3",
+    "level": -0.4979291938557965,
+    "trend": 0.028099010114054572,
+    "k": 1.590597664374251,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_012",
+    "store": "SIM_CA_4",
+    "level": 0.006045998558156684,
+    "trend": -0.04271436569571,
+    "k": 0.8070429822283274,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_012",
+    "store": "SIM_TX_1",
+    "level": -0.48548523429518475,
+    "trend": -0.10798084363714903,
+    "k": 2.96318099648027,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_012",
+    "store": "SIM_TX_2",
+    "level": -0.05433906641213243,
+    "trend": 0.07406782128569797,
+    "k": 0.5592947385212464,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_012",
+    "store": "SIM_TX_3",
+    "level": -0.5154206028320701,
+    "trend": -0.03780242431395215,
+    "k": 1.4386901338028284,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_012",
+    "store": "SIM_WI_1",
+    "level": -0.610900550033006,
+    "trend": -0.032011061963538485,
+    "k": 2.501159419196253,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_012",
+    "store": "SIM_WI_2",
+    "level": -0.522349995469628,
+    "trend": -0.00018017097335108206,
+    "k": 1.1847886362288975,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_012",
+    "store": "SIM_WI_3",
+    "level": -0.17750328844759114,
+    "trend": -0.027971528398159973,
+    "k": 1.898401171640594,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_013",
+    "store": "SIM_CA_1",
+    "level": 1.4683299486205459,
+    "trend": 0.0023987533516338414,
+    "k": 1.0863663765017002,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_013",
+    "store": "SIM_CA_2",
+    "level": 1.3020287254868617,
+    "trend": 0.07288510388253565,
+    "k": 1.3498994777699345,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_013",
+    "store": "SIM_CA_3",
+    "level": 2.458679264345605,
+    "trend": 0.022182382216973866,
+    "k": 1.8487976718984707,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_013",
+    "store": "SIM_CA_4",
+    "level": 2.135576036515324,
+    "trend": 0.09949059055572679,
+    "k": 0.9544531867963575,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_013",
+    "store": "SIM_TX_1",
+    "level": 2.038558251118459,
+    "trend": 0.09823522229771302,
+    "k": 1.7323252459099445,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_013",
+    "store": "SIM_TX_2",
+    "level": 1.4619449136769351,
+    "trend": -0.09925605349734483,
+    "k": 0.9452755942848986,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_013",
+    "store": "SIM_TX_3",
+    "level": 1.9153323746463051,
+    "trend": -0.03232213131907688,
+    "k": 3.252580246599236,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_013",
+    "store": "SIM_WI_1",
+    "level": 1.5666563536508658,
+    "trend": 0.0038035315505169603,
+    "k": 2.897250035833145,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_013",
+    "store": "SIM_WI_2",
+    "level": 1.991797459449948,
+    "trend": 0.06520124334815484,
+    "k": 2.9616841639010962,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_013",
+    "store": "SIM_WI_3",
+    "level": 1.3878543822472889,
+    "trend": 0.020919182474547923,
+    "k": 3.0324120913692183,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_014",
+    "store": "SIM_CA_1",
+    "level": 1.1496865135220353,
+    "trend": 0.022690591908534914,
+    "k": 2.3975755809074215,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_014",
+    "store": "SIM_CA_2",
+    "level": 1.2009258928194846,
+    "trend": -0.18376549587648236,
+    "k": 1.6466744706835394,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_014",
+    "store": "SIM_CA_3",
+    "level": 1.20128238314369,
+    "trend": 0.03050948046687313,
+    "k": 1.3215729124401578,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_014",
+    "store": "SIM_CA_4",
+    "level": 1.2748983321213698,
+    "trend": 0.15473809709309913,
+    "k": 6.623692588107032,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_014",
+    "store": "SIM_TX_1",
+    "level": 1.0974236599827407,
+    "trend": -0.011623291194912592,
+    "k": 1.238296643419332,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_014",
+    "store": "SIM_TX_2",
+    "level": 0.9974952277575573,
+    "trend": -0.13873307135579707,
+    "k": 4.442284480756872,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_014",
+    "store": "SIM_TX_3",
+    "level": 1.3842343635769376,
+    "trend": 0.03959698705832428,
+    "k": 2.3561435582947046,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_014",
+    "store": "SIM_WI_1",
+    "level": 1.119964686535901,
+    "trend": 0.004611198040891064,
+    "k": 1.0457507264446193,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_014",
+    "store": "SIM_WI_2",
+    "level": 1.5010239729708557,
+    "trend": 0.030921881233524556,
+    "k": 1.2169475030285393,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_014",
+    "store": "SIM_WI_3",
+    "level": 0.2736335631130289,
+    "trend": 0.1698307645662277,
+    "k": 2.4204561942920653,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_015",
+    "store": "SIM_CA_1",
+    "level": -0.15151308001091685,
+    "trend": -0.053496079347067224,
+    "k": 2.4032761705911168,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_015",
+    "store": "SIM_CA_2",
+    "level": -0.22863980039456394,
+    "trend": 0.026361011787906802,
+    "k": 2.2386265275400263,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_015",
+    "store": "SIM_CA_3",
+    "level": 0.37203305414426885,
+    "trend": -0.009898820926645843,
+    "k": 2.5297193042944683,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_015",
+    "store": "SIM_CA_4",
+    "level": -0.03349009231317143,
+    "trend": 0.05089889975270943,
+    "k": 1.2896162603266077,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_015",
+    "store": "SIM_TX_1",
+    "level": -0.17117287182867308,
+    "trend": -0.00871218165272823,
+    "k": 3.7989065534955144,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_015",
+    "store": "SIM_TX_2",
+    "level": -0.04801434691318228,
+    "trend": -0.057309619211989155,
+    "k": 1.3318510722337402,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_015",
+    "store": "SIM_TX_3",
+    "level": -0.08517448953389721,
+    "trend": -0.042823640310579225,
+    "k": 1.6843432535857783,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_015",
+    "store": "SIM_WI_1",
+    "level": 0.04685343716868074,
+    "trend": -0.09123588009983977,
+    "k": 1.9123486451354874,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_015",
+    "store": "SIM_WI_2",
+    "level": 0.3187328287908452,
+    "trend": -0.11043137891771979,
+    "k": 1.8001231995658407,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_015",
+    "store": "SIM_WI_3",
+    "level": -0.20315266848754931,
+    "trend": 0.05382141180575622,
+    "k": 3.5059255117199135,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_016",
+    "store": "SIM_CA_1",
+    "level": 0.9934203622644165,
+    "trend": -0.057116533795301024,
+    "k": 1.674382786393504,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_016",
+    "store": "SIM_CA_2",
+    "level": 0.9149181577959463,
+    "trend": -0.008295209927762712,
+    "k": 0.9063198500582604,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_016",
+    "store": "SIM_CA_3",
+    "level": 0.8271850089258593,
+    "trend": 0.05414620408791414,
+    "k": 1.2651483261236653,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_016",
+    "store": "SIM_CA_4",
+    "level": 0.9430318491916263,
+    "trend": 0.02375694390600847,
+    "k": 1.8251507657528376,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_016",
+    "store": "SIM_TX_1",
+    "level": 0.9335782324783555,
+    "trend": -0.03196635953761872,
+    "k": 1.323626269505626,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_016",
+    "store": "SIM_TX_2",
+    "level": 1.0733230224439858,
+    "trend": 0.04869162165720384,
+    "k": 3.457742841658576,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_016",
+    "store": "SIM_TX_3",
+    "level": 1.321490713780351,
+    "trend": 0.11365620814435178,
+    "k": 2.0618838277756004,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_016",
+    "store": "SIM_WI_1",
+    "level": 0.820255590293292,
+    "trend": 0.06363711559680253,
+    "k": 2.431108555042553,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_016",
+    "store": "SIM_WI_2",
+    "level": 0.8694374979558852,
+    "trend": 0.07520629092339588,
+    "k": 0.8757808982604883,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_016",
+    "store": "SIM_WI_3",
+    "level": 0.9953918292005107,
+    "trend": -0.078915302566899,
+    "k": 1.7123550391672717,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_017",
+    "store": "SIM_CA_1",
+    "level": -0.35033351713130323,
+    "trend": -0.01703214341796443,
+    "k": 3.2983303572344553,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_017",
+    "store": "SIM_CA_2",
+    "level": 0.030680438679105304,
+    "trend": 0.013391072457687472,
+    "k": 2.3014494110971633,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_017",
+    "store": "SIM_CA_3",
+    "level": -0.42022995879633834,
+    "trend": 0.062020018492721596,
+    "k": 1.7801623985325394,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_017",
+    "store": "SIM_CA_4",
+    "level": -0.19429926883426807,
+    "trend": 0.10231111202440643,
+    "k": 7.0614408556307815,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_017",
+    "store": "SIM_TX_1",
+    "level": 0.08281282046208532,
+    "trend": 0.08097597153753615,
+    "k": 1.2686897065766924,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_017",
+    "store": "SIM_TX_2",
+    "level": -0.00866066897323614,
+    "trend": -0.04201166026317731,
+    "k": 2.2135706250873923,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_017",
+    "store": "SIM_TX_3",
+    "level": 0.14460363551771965,
+    "trend": 0.08740566161290794,
+    "k": 1.925904464751273,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_017",
+    "store": "SIM_WI_1",
+    "level": -0.3518002040357162,
+    "trend": 0.01829208181401152,
+    "k": 2.5873651296131155,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_017",
+    "store": "SIM_WI_2",
+    "level": -0.4647062177370619,
+    "trend": -0.09322844634247587,
+    "k": 1.3893098710632499,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_017",
+    "store": "SIM_WI_3",
+    "level": -0.1079648658001606,
+    "trend": -0.0778305696039045,
+    "k": 3.2955980327077605,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_018",
+    "store": "SIM_CA_1",
+    "level": 0.650748989440427,
+    "trend": 0.022182196815883685,
+    "k": 3.2306977354277238,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_018",
+    "store": "SIM_CA_2",
+    "level": 1.2433364681113757,
+    "trend": -0.17732957875752978,
+    "k": 1.3750889886518256,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_018",
+    "store": "SIM_CA_3",
+    "level": 0.4704227657590886,
+    "trend": -0.06366998826256923,
+    "k": 2.5473797687647695,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_018",
+    "store": "SIM_CA_4",
+    "level": 0.7669156861870825,
+    "trend": 0.0023876391737046444,
+    "k": 6.458737952528626,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_018",
+    "store": "SIM_TX_1",
+    "level": 1.1588017169984275,
+    "trend": 0.06593307027923342,
+    "k": 1.961572442754047,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_018",
+    "store": "SIM_TX_2",
+    "level": 1.06155784914664,
+    "trend": 0.13574187081204692,
+    "k": 2.557052476699966,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_018",
+    "store": "SIM_TX_3",
+    "level": 0.39856471088679535,
+    "trend": -0.18477334483241195,
+    "k": 1.2517905515324401,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_018",
+    "store": "SIM_WI_1",
+    "level": 0.7208345851925019,
+    "trend": -0.015068966380541728,
+    "k": 2.3010609981057257,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_018",
+    "store": "SIM_WI_2",
+    "level": 1.1368210027960157,
+    "trend": -0.029488558997607838,
+    "k": 2.779412445663999,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_2_018",
+    "store": "SIM_WI_3",
+    "level": 1.0323296260582984,
+    "trend": 0.02798970782712784,
+    "k": 1.22535843302961,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_001",
+    "store": "SIM_CA_1",
+    "level": -0.928840119401133,
+    "trend": 0.1053850922032855,
+    "k": 1.3200503763677969,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_001",
+    "store": "SIM_CA_2",
+    "level": -0.6013235652758688,
+    "trend": 0.04707115725125368,
+    "k": 1.00996230340492,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_001",
+    "store": "SIM_CA_3",
+    "level": -1.1221225885056287,
+    "trend": 0.09698623597379316,
+    "k": 2.9718332389871636,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_001",
+    "store": "SIM_CA_4",
+    "level": -1.0134072376750058,
+    "trend": 0.12086440377148891,
+    "k": 3.787166807062774,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_001",
+    "store": "SIM_TX_1",
+    "level": -0.584005990887155,
+    "trend": -0.02393600103043193,
+    "k": 4.091879303530599,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_001",
+    "store": "SIM_TX_2",
+    "level": -1.5198957840626026,
+    "trend": 0.05492399796411052,
+    "k": 2.22144257124911,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_001",
+    "store": "SIM_TX_3",
+    "level": -0.894199613611967,
+    "trend": 0.08432442112138729,
+    "k": 2.230125091858695,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_001",
+    "store": "SIM_WI_1",
+    "level": -1.0191992329106343,
+    "trend": 0.09607327812248949,
+    "k": 3.6691747892459357,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_001",
+    "store": "SIM_WI_2",
+    "level": -0.6392451583320216,
+    "trend": -0.03411660689062079,
+    "k": 1.6326345914512566,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_001",
+    "store": "SIM_WI_3",
+    "level": -0.7734981268924968,
+    "trend": -0.005678153826501394,
+    "k": 1.984556634239139,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_002",
+    "store": "SIM_CA_1",
+    "level": 0.13373215667586777,
+    "trend": -0.07418399679750164,
+    "k": 1.455466247443569,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_002",
+    "store": "SIM_CA_2",
+    "level": 0.01036050201721132,
+    "trend": -0.014725948116722969,
+    "k": 3.3148393708873547,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_002",
+    "store": "SIM_CA_3",
+    "level": -0.6739080286351247,
+    "trend": -0.095186219109749,
+    "k": 1.4092487001492853,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_002",
+    "store": "SIM_CA_4",
+    "level": 0.22336558932639317,
+    "trend": -0.01763648061928688,
+    "k": 1.8917849043024906,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_002",
+    "store": "SIM_TX_1",
+    "level": 0.027598730811230047,
+    "trend": -0.11162172549039101,
+    "k": 2.3582978330709636,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_002",
+    "store": "SIM_TX_2",
+    "level": 0.21171931495511642,
+    "trend": -0.07019628066911728,
+    "k": 1.5170381121380363,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_002",
+    "store": "SIM_TX_3",
+    "level": -0.18284043686611123,
+    "trend": 0.051856765096332066,
+    "k": 2.785429303863944,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_002",
+    "store": "SIM_WI_1",
+    "level": 0.03386668487062864,
+    "trend": 0.08581409268427073,
+    "k": 2.506305129923279,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_002",
+    "store": "SIM_WI_2",
+    "level": 0.0331791245620818,
+    "trend": -0.16774245056166376,
+    "k": 2.5657149571283577,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_002",
+    "store": "SIM_WI_3",
+    "level": 0.22994178758259726,
+    "trend": -0.0389067194708631,
+    "k": 1.994408099969811,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_003",
+    "store": "SIM_CA_1",
+    "level": 1.2656683821994756,
+    "trend": 0.13187856692352518,
+    "k": 2.2926488333215196,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_003",
+    "store": "SIM_CA_2",
+    "level": 1.3843825336219298,
+    "trend": -0.12790440621889437,
+    "k": 2.4523937706706147,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_003",
+    "store": "SIM_CA_3",
+    "level": 1.2200474549025193,
+    "trend": 0.12066087896113221,
+    "k": 1.846817912475778,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_003",
+    "store": "SIM_CA_4",
+    "level": 1.5383707151747412,
+    "trend": 0.0730872238293615,
+    "k": 1.5494009658469643,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_003",
+    "store": "SIM_TX_1",
+    "level": 0.961821506208165,
+    "trend": 0.04514257627704032,
+    "k": 3.6213017181023095,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_003",
+    "store": "SIM_TX_2",
+    "level": 1.084586382725226,
+    "trend": -0.04887605897603886,
+    "k": 3.399244187681178,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_003",
+    "store": "SIM_TX_3",
+    "level": 0.7018373673904459,
+    "trend": -0.04917730058653591,
+    "k": 2.040256334718811,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_003",
+    "store": "SIM_WI_1",
+    "level": 1.4261716303706296,
+    "trend": -0.025932960323491978,
+    "k": 2.976455514218629,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_003",
+    "store": "SIM_WI_2",
+    "level": 0.9310858491464937,
+    "trend": -0.08205348002102023,
+    "k": 1.0514407366422205,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_003",
+    "store": "SIM_WI_3",
+    "level": 1.5552725974270079,
+    "trend": 0.03234076392025918,
+    "k": 2.81870720015401,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_004",
+    "store": "SIM_CA_1",
+    "level": 1.0102968973154176,
+    "trend": -0.0789557703431562,
+    "k": 2.1309009931581566,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_004",
+    "store": "SIM_CA_2",
+    "level": 0.9313300177670971,
+    "trend": -0.08466012785146555,
+    "k": 1.4640021016969333,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_004",
+    "store": "SIM_CA_3",
+    "level": 1.026507883801142,
+    "trend": -0.03474002981766994,
+    "k": 1.5575036762710415,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_004",
+    "store": "SIM_CA_4",
+    "level": 0.7139526943995359,
+    "trend": -0.13284748183480294,
+    "k": 2.2012709359830227,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_004",
+    "store": "SIM_TX_1",
+    "level": 1.2840295378051523,
+    "trend": 0.05637760274207975,
+    "k": 3.901658237211372,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_004",
+    "store": "SIM_TX_2",
+    "level": 1.657276236711951,
+    "trend": -0.034201799028187534,
+    "k": 2.564043146122757,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_004",
+    "store": "SIM_TX_3",
+    "level": 1.471887837103884,
+    "trend": -0.018967033747068537,
+    "k": 1.4039292824961607,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_004",
+    "store": "SIM_WI_1",
+    "level": 1.4015431729218863,
+    "trend": 0.001516218410555411,
+    "k": 11.042437136831209,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_004",
+    "store": "SIM_WI_2",
+    "level": 1.2379579271936212,
+    "trend": 0.12917657421376566,
+    "k": 2.481782091481099,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_004",
+    "store": "SIM_WI_3",
+    "level": 1.0305299080611516,
+    "trend": -0.016075108188053838,
+    "k": 2.903005543722711,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_005",
+    "store": "SIM_CA_1",
+    "level": 0.43673270782059925,
+    "trend": -0.03490278316355127,
+    "k": 1.270868993821568,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_005",
+    "store": "SIM_CA_2",
+    "level": 0.9213802239975271,
+    "trend": -0.012549509847716368,
+    "k": 4.345512152464071,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_005",
+    "store": "SIM_CA_3",
+    "level": 1.0727820558434178,
+    "trend": 0.07366717957783869,
+    "k": 3.1244837901507556,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_005",
+    "store": "SIM_CA_4",
+    "level": 0.7850511640998833,
+    "trend": 0.03462623249056311,
+    "k": 3.7855601092584177,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_005",
+    "store": "SIM_TX_1",
+    "level": 1.3205845689712137,
+    "trend": -0.16438732137334647,
+    "k": 5.8280513898334645,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_005",
+    "store": "SIM_TX_2",
+    "level": 0.39041886927537683,
+    "trend": -0.13220779772303703,
+    "k": 3.0531619728187,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_005",
+    "store": "SIM_TX_3",
+    "level": 1.039366554157165,
+    "trend": 0.21250497690333817,
+    "k": 4.312336363869262,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_005",
+    "store": "SIM_WI_1",
+    "level": 1.675924424102789,
+    "trend": -0.14763444228034933,
+    "k": 3.2956350476742093,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_005",
+    "store": "SIM_WI_2",
+    "level": 1.3459492708986758,
+    "trend": 0.12514423337815694,
+    "k": 2.1994578170879286,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_005",
+    "store": "SIM_WI_3",
+    "level": 1.405675894376621,
+    "trend": 0.08641907299332362,
+    "k": 1.254477829811813,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_006",
+    "store": "SIM_CA_1",
+    "level": 0.1826006493016974,
+    "trend": -0.014868374104157651,
+    "k": 1.856693334638213,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_006",
+    "store": "SIM_CA_2",
+    "level": -0.01772305297170923,
+    "trend": 0.034127865231498265,
+    "k": 2.1304325737869036,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_006",
+    "store": "SIM_CA_3",
+    "level": 0.5632807665637837,
+    "trend": -0.10300898973863148,
+    "k": 3.420557337982534,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_006",
+    "store": "SIM_CA_4",
+    "level": 0.8090547173440028,
+    "trend": 0.06456775229816442,
+    "k": 2.3412207386363177,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_006",
+    "store": "SIM_TX_1",
+    "level": -0.005118262200767942,
+    "trend": -0.05222649805181072,
+    "k": 4.003486867531766,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_006",
+    "store": "SIM_TX_2",
+    "level": -0.15456792058694474,
+    "trend": 0.10273478854621207,
+    "k": 2.761831351218611,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_006",
+    "store": "SIM_TX_3",
+    "level": 0.17968939295337016,
+    "trend": -0.08709354602524255,
+    "k": 0.7380285379741796,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_006",
+    "store": "SIM_WI_1",
+    "level": 0.31020262081647454,
+    "trend": -0.09351807744799728,
+    "k": 3.7977844022471836,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_006",
+    "store": "SIM_WI_2",
+    "level": 0.591046103896219,
+    "trend": -0.020797527584479267,
+    "k": 1.7696567389499247,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_006",
+    "store": "SIM_WI_3",
+    "level": -0.039651063203654524,
+    "trend": -0.0492008533381324,
+    "k": 2.9013827343384357,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_007",
+    "store": "SIM_CA_1",
+    "level": 1.0885572315913334,
+    "trend": 0.048647938243858296,
+    "k": 5.704677291503345,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_007",
+    "store": "SIM_CA_2",
+    "level": 1.0606323926657129,
+    "trend": -0.04555671516369149,
+    "k": 3.9358673376148996,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_007",
+    "store": "SIM_CA_3",
+    "level": 1.4842941824181364,
+    "trend": -0.004386467041823374,
+    "k": 2.0554324719038934,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_007",
+    "store": "SIM_CA_4",
+    "level": 1.6925820880116305,
+    "trend": -0.058925446059896205,
+    "k": 0.6023637569565278,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_007",
+    "store": "SIM_TX_1",
+    "level": 1.1933974472694588,
+    "trend": -0.04540696959497732,
+    "k": 1.0335112280607357,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_007",
+    "store": "SIM_TX_2",
+    "level": 0.9261021115725762,
+    "trend": 0.07085816239920774,
+    "k": 5.329611517254759,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_007",
+    "store": "SIM_TX_3",
+    "level": 1.4225235614635168,
+    "trend": -0.04108738409411994,
+    "k": 2.8723645140263776,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_007",
+    "store": "SIM_WI_1",
+    "level": 1.6880836345038337,
+    "trend": 0.11659278889846206,
+    "k": 2.4535682794652818,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_007",
+    "store": "SIM_WI_2",
+    "level": 1.6778436498867118,
+    "trend": 0.08009911216444136,
+    "k": 2.2968375194561252,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_007",
+    "store": "SIM_WI_3",
+    "level": 1.0721346314301616,
+    "trend": 0.10792290861199806,
+    "k": 3.1973224706062027,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_008",
+    "store": "SIM_CA_1",
+    "level": 0.9362957149663171,
+    "trend": 0.03789192825173431,
+    "k": 5.0636270700969455,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_008",
+    "store": "SIM_CA_2",
+    "level": 0.7045063367519815,
+    "trend": 0.077597565101384,
+    "k": 0.7603175412828935,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_008",
+    "store": "SIM_CA_3",
+    "level": 1.0880642143340764,
+    "trend": 0.012803990744210117,
+    "k": 1.27985213857457,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_008",
+    "store": "SIM_CA_4",
+    "level": 1.2870861007916397,
+    "trend": 0.018465978461065197,
+    "k": 1.989644243825239,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_008",
+    "store": "SIM_TX_1",
+    "level": 1.1663702689113846,
+    "trend": 0.0015243480057463379,
+    "k": 1.1712030273858591,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_008",
+    "store": "SIM_TX_2",
+    "level": 1.5179006984519994,
+    "trend": -0.13794638504777176,
+    "k": 1.4808286644675495,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_008",
+    "store": "SIM_TX_3",
+    "level": 1.8402355697923714,
+    "trend": -0.027544646421321366,
+    "k": 2.5542323796998154,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_008",
+    "store": "SIM_WI_1",
+    "level": 1.0830135562142107,
+    "trend": 0.10686593010809445,
+    "k": 1.7841410633383112,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_008",
+    "store": "SIM_WI_2",
+    "level": 0.47074455971598606,
+    "trend": 0.17931277960625663,
+    "k": 1.2379145556540039,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_008",
+    "store": "SIM_WI_3",
+    "level": 0.7991388156183905,
+    "trend": -0.05112357829263159,
+    "k": 2.0602445670615364,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_009",
+    "store": "SIM_CA_1",
+    "level": 0.04913748114934208,
+    "trend": 0.11834395890022642,
+    "k": 3.0366601915368765,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_009",
+    "store": "SIM_CA_2",
+    "level": 0.9532096431312873,
+    "trend": 0.007141159553075978,
+    "k": 7.2796959071902085,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_009",
+    "store": "SIM_CA_3",
+    "level": 0.594764872751077,
+    "trend": 0.08275927208593567,
+    "k": 0.6981120285704419,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_009",
+    "store": "SIM_CA_4",
+    "level": 0.45263924289416024,
+    "trend": 0.14193113614543706,
+    "k": 1.7319552302688994,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_009",
+    "store": "SIM_TX_1",
+    "level": 0.457751531612987,
+    "trend": -0.09227103219784515,
+    "k": 1.4125072724177026,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_009",
+    "store": "SIM_TX_2",
+    "level": 0.10112137098251212,
+    "trend": 0.022745071136122588,
+    "k": 1.1361321956507429,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_009",
+    "store": "SIM_TX_3",
+    "level": 0.1480126079838665,
+    "trend": 0.05515195051562903,
+    "k": 1.7549704641683572,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_009",
+    "store": "SIM_WI_1",
+    "level": 0.5662787851521728,
+    "trend": -0.01687247637230688,
+    "k": 2.662858118474439,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_009",
+    "store": "SIM_WI_2",
+    "level": 0.4247169819828731,
+    "trend": -0.014007745169690038,
+    "k": 1.1194142906663151,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_009",
+    "store": "SIM_WI_3",
+    "level": 0.7767992476984013,
+    "trend": 0.10435359031794768,
+    "k": 1.7126754663177906,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_010",
+    "store": "SIM_CA_1",
+    "level": -0.18301990824348213,
+    "trend": 0.07631141784067795,
+    "k": 1.3604674033223239,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_010",
+    "store": "SIM_CA_2",
+    "level": 0.15458593411058982,
+    "trend": -0.1640714353285865,
+    "k": 1.8850203491040896,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_010",
+    "store": "SIM_CA_3",
+    "level": 0.21974707939083013,
+    "trend": -0.02398920988479877,
+    "k": 1.8759615156222278,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_010",
+    "store": "SIM_CA_4",
+    "level": -0.3802667377893403,
+    "trend": -0.067788277145399,
+    "k": 1.0747492821986457,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_010",
+    "store": "SIM_TX_1",
+    "level": -0.12198021372603213,
+    "trend": 0.1514962944566864,
+    "k": 2.391695233640782,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_010",
+    "store": "SIM_TX_2",
+    "level": -0.5202765207275124,
+    "trend": 0.03569917130859849,
+    "k": 3.9880253103974685,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_010",
+    "store": "SIM_TX_3",
+    "level": -0.40084086229975346,
+    "trend": 0.00777098489755041,
+    "k": 2.1960762487617305,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_010",
+    "store": "SIM_WI_1",
+    "level": 0.8635325198613207,
+    "trend": -0.02378979560711709,
+    "k": 2.384661759447321,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_010",
+    "store": "SIM_WI_2",
+    "level": 0.0879464951127304,
+    "trend": -0.016927811991581238,
+    "k": 1.4779111075666838,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_010",
+    "store": "SIM_WI_3",
+    "level": 0.1595766988968565,
+    "trend": 0.11232219029278362,
+    "k": 2.634579473691869,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_011",
+    "store": "SIM_CA_1",
+    "level": 0.9733175426835408,
+    "trend": -0.07428126999166347,
+    "k": 3.1288256706458117,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_011",
+    "store": "SIM_CA_2",
+    "level": 1.1133531168359037,
+    "trend": 0.0039143206148392895,
+    "k": 3.513692234134569,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_011",
+    "store": "SIM_CA_3",
+    "level": 1.0618326852716051,
+    "trend": 0.022982875498736146,
+    "k": 2.8207479094311476,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_011",
+    "store": "SIM_CA_4",
+    "level": 0.5076629352676613,
+    "trend": 0.007527869643867948,
+    "k": 3.7509327496101506,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_011",
+    "store": "SIM_TX_1",
+    "level": 1.2160940906609432,
+    "trend": 0.11117554284053725,
+    "k": 2.504860151990075,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_011",
+    "store": "SIM_TX_2",
+    "level": 1.3505066219162787,
+    "trend": -0.08894342635861012,
+    "k": 1.527688442441413,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_011",
+    "store": "SIM_TX_3",
+    "level": 0.7184027582597474,
+    "trend": 0.11662162969663444,
+    "k": 1.5433197880272504,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_011",
+    "store": "SIM_WI_1",
+    "level": 1.5118293122427677,
+    "trend": 0.02613253490976427,
+    "k": 1.0459106234917708,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_011",
+    "store": "SIM_WI_2",
+    "level": 1.2460307384278537,
+    "trend": 0.021180307028138223,
+    "k": 1.531183051642587,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_011",
+    "store": "SIM_WI_3",
+    "level": 1.2493999741111264,
+    "trend": 0.10532517717844765,
+    "k": 1.2891748781590442,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_012",
+    "store": "SIM_CA_1",
+    "level": 1.6460224012181297,
+    "trend": -0.02015121458095329,
+    "k": 6.920493710468466,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_012",
+    "store": "SIM_CA_2",
+    "level": 0.9800105034691506,
+    "trend": -0.09054047483172133,
+    "k": 2.659769805794125,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_012",
+    "store": "SIM_CA_3",
+    "level": 1.4428677677212374,
+    "trend": 0.11885168865473558,
+    "k": 1.3479440307915185,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_012",
+    "store": "SIM_CA_4",
+    "level": 1.1381363762536167,
+    "trend": -0.12526274301519644,
+    "k": 2.6166441824462234,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_012",
+    "store": "SIM_TX_1",
+    "level": 1.7449250411532415,
+    "trend": -0.04461794742908405,
+    "k": 0.9507497953019619,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_012",
+    "store": "SIM_TX_2",
+    "level": 2.0855924657992597,
+    "trend": 0.04253707589303254,
+    "k": 5.354978050487527,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_012",
+    "store": "SIM_TX_3",
+    "level": 1.4791581279555834,
+    "trend": -0.040046169061854146,
+    "k": 3.368355312586007,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_012",
+    "store": "SIM_WI_1",
+    "level": 1.6926133485735462,
+    "trend": -0.1453280311021643,
+    "k": 1.099295703825383,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_012",
+    "store": "SIM_WI_2",
+    "level": 1.8952891965952576,
+    "trend": 0.11861319849804498,
+    "k": 1.1477738268920776,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_012",
+    "store": "SIM_WI_3",
+    "level": 1.774322965768832,
+    "trend": 0.0037323605661199917,
+    "k": 2.061565990160826,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_013",
+    "store": "SIM_CA_1",
+    "level": -0.7528531168817543,
+    "trend": 0.021460016344587513,
+    "k": 0.9310944935840569,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_013",
+    "store": "SIM_CA_2",
+    "level": -0.7043525683560892,
+    "trend": 0.02991196776864537,
+    "k": 1.4170541682061677,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_013",
+    "store": "SIM_CA_3",
+    "level": -0.5157091817005875,
+    "trend": 0.08875938856604906,
+    "k": 2.528982099475941,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_013",
+    "store": "SIM_CA_4",
+    "level": -1.135843291027249,
+    "trend": 0.06113410763930814,
+    "k": 2.642310268227956,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_013",
+    "store": "SIM_TX_1",
+    "level": -0.3965181475291897,
+    "trend": -0.03348137227556016,
+    "k": 3.458047993508376,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_013",
+    "store": "SIM_TX_2",
+    "level": -0.275589137738786,
+    "trend": 0.0020634956915826464,
+    "k": 1.8497177063305283,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_013",
+    "store": "SIM_TX_3",
+    "level": -0.5023102880117423,
+    "trend": -0.11356698319855106,
+    "k": 2.389953710499459,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_013",
+    "store": "SIM_WI_1",
+    "level": -0.7485553955754947,
+    "trend": -0.09558198582107995,
+    "k": 4.780386168936705,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_013",
+    "store": "SIM_WI_2",
+    "level": -0.06220709890216658,
+    "trend": 0.00468422420186821,
+    "k": 1.4517609058301628,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_013",
+    "store": "SIM_WI_3",
+    "level": -0.5689879201741921,
+    "trend": 0.12900358088243993,
+    "k": 0.7021061226159072,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_014",
+    "store": "SIM_CA_1",
+    "level": 0.12059035470599588,
+    "trend": 0.14060445058926463,
+    "k": 3.101760251653527,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_014",
+    "store": "SIM_CA_2",
+    "level": 0.7209485815358714,
+    "trend": 0.1254724214662295,
+    "k": 0.8751456807538293,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_014",
+    "store": "SIM_CA_3",
+    "level": 0.5269914499408079,
+    "trend": -0.03857881220381372,
+    "k": 2.274367072089896,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_014",
+    "store": "SIM_CA_4",
+    "level": 0.8610092860232419,
+    "trend": -0.08534919461711539,
+    "k": 2.002682613518862,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_014",
+    "store": "SIM_TX_1",
+    "level": 0.31632096850290203,
+    "trend": -0.01378106748568422,
+    "k": 2.8482247138406747,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_014",
+    "store": "SIM_TX_2",
+    "level": 0.5334999459606558,
+    "trend": 0.03611330062321431,
+    "k": 3.0286468696311903,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_014",
+    "store": "SIM_TX_3",
+    "level": 0.5867365390853835,
+    "trend": 0.017727752979611693,
+    "k": 1.8179585817997865,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_014",
+    "store": "SIM_WI_1",
+    "level": 0.7225226650580227,
+    "trend": -0.04850078551296715,
+    "k": 2.083333854694403,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_014",
+    "store": "SIM_WI_2",
+    "level": 1.1642691915911645,
+    "trend": -0.02673935948287113,
+    "k": 2.4533717181970167,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_014",
+    "store": "SIM_WI_3",
+    "level": 0.11717710019800753,
+    "trend": 0.0165519080145141,
+    "k": 3.2429692489413355,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_015",
+    "store": "SIM_CA_1",
+    "level": 1.2275652721570798,
+    "trend": 0.031414031613949046,
+    "k": 2.7538090575360528,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_015",
+    "store": "SIM_CA_2",
+    "level": 1.4601563531280917,
+    "trend": -0.09589743501709157,
+    "k": 1.2924742942337761,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_015",
+    "store": "SIM_CA_3",
+    "level": 1.1290774027369181,
+    "trend": 0.037675715000537645,
+    "k": 2.087258951698268,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_015",
+    "store": "SIM_CA_4",
+    "level": 0.22176014414564327,
+    "trend": 0.004862885637530143,
+    "k": 0.797519376752339,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_015",
+    "store": "SIM_TX_1",
+    "level": 0.7353877998193903,
+    "trend": 0.04194396856093811,
+    "k": 1.7586509636976364,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_015",
+    "store": "SIM_TX_2",
+    "level": 1.004853990021431,
+    "trend": 0.007572894161192204,
+    "k": 1.8005391428542108,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_015",
+    "store": "SIM_TX_3",
+    "level": 0.7129739163374964,
+    "trend": -0.005673072360564494,
+    "k": 1.4549051378279918,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_015",
+    "store": "SIM_WI_1",
+    "level": 0.34643915963830374,
+    "trend": 0.12966692940267255,
+    "k": 1.2707234010363446,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_015",
+    "store": "SIM_WI_2",
+    "level": 1.2429437595788393,
+    "trend": -0.10746750076582538,
+    "k": 1.5047219730700463,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_015",
+    "store": "SIM_WI_3",
+    "level": 0.7833308256125431,
+    "trend": 0.024507240468776885,
+    "k": 2.01581607807753,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_016",
+    "store": "SIM_CA_1",
+    "level": -0.40840092693391983,
+    "trend": -0.11981335106070583,
+    "k": 1.166738604160376,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_016",
+    "store": "SIM_CA_2",
+    "level": -1.2760282852070957,
+    "trend": -0.004032915924325085,
+    "k": 1.7318820857003294,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_016",
+    "store": "SIM_CA_3",
+    "level": -0.5291711296474793,
+    "trend": -0.06939417474553805,
+    "k": 1.655440538768529,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_016",
+    "store": "SIM_CA_4",
+    "level": -0.5813545062286264,
+    "trend": -0.021228217028353594,
+    "k": 7.580845144359195,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_016",
+    "store": "SIM_TX_1",
+    "level": -0.43457979328519025,
+    "trend": 0.038694980684844414,
+    "k": 0.3317082687322381,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_016",
+    "store": "SIM_TX_2",
+    "level": -0.23539871794581768,
+    "trend": 0.007143516213702045,
+    "k": 2.914803498042034,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_016",
+    "store": "SIM_TX_3",
+    "level": -0.2710088079019844,
+    "trend": 0.05481973718712801,
+    "k": 2.6327772870199286,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_016",
+    "store": "SIM_WI_1",
+    "level": -0.267720345283158,
+    "trend": -0.04052238454012296,
+    "k": 1.572418600753517,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_016",
+    "store": "SIM_WI_2",
+    "level": -0.6714494302157475,
+    "trend": -0.05455085465378048,
+    "k": 1.0240247897865355,
+    "zero_share": 0.0
+   },
+   {
+    "item": "FOODS_3_016",
+    "store": "SIM_WI_3",
+    "level": -0.9864802297086177,
+    "trend": -0.13908567584093265,
+    "k": 1.4776720886923722,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_001",
+    "store": "SIM_CA_1",
+    "level": 2.5560921922888094,
+    "trend": -0.05882987652882238,
+    "k": 1.9728688541769879,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_001",
+    "store": "SIM_CA_2",
+    "level": 1.6095759505815754,
+    "trend": 0.06777194638581796,
+    "k": 0.6833854286957801,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_001",
+    "store": "SIM_CA_3",
+    "level": 2.0807787497928336,
+    "trend": 0.01170136464248301,
+    "k": 1.4392012397129283,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_001",
+    "store": "SIM_CA_4",
+    "level": 2.2891416551796553,
+    "trend": -0.023042027768633188,
+    "k": 3.577501899491641,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_001",
+    "store": "SIM_TX_1",
+    "level": 1.8098631531869973,
+    "trend": -0.11111646048243348,
+    "k": 2.7858878492151486,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_001",
+    "store": "SIM_TX_2",
+    "level": 2.0351786826409093,
+    "trend": 0.002167386217247269,
+    "k": 4.725488102521612,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_001",
+    "store": "SIM_TX_3",
+    "level": 0.9153521460215146,
+    "trend": -0.04638783506119098,
+    "k": 2.5072047558105504,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_001",
+    "store": "SIM_WI_1",
+    "level": 1.7396578975692547,
+    "trend": -0.07708433896392142,
+    "k": 4.152475489120493,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_001",
+    "store": "SIM_WI_2",
+    "level": 2.333956917892741,
+    "trend": -0.055968358008107656,
+    "k": 1.6388562077615105,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_001",
+    "store": "SIM_WI_3",
+    "level": 2.622077530753533,
+    "trend": -0.0838292317591247,
+    "k": 3.0923671499612664,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_002",
+    "store": "SIM_CA_1",
+    "level": 0.44033222345326933,
+    "trend": -0.14547150212794713,
+    "k": 1.8215312120198004,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_002",
+    "store": "SIM_CA_2",
+    "level": 0.7253823360170504,
+    "trend": 0.13856734076949714,
+    "k": 1.0250183938084614,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_002",
+    "store": "SIM_CA_3",
+    "level": 0.31549800174985193,
+    "trend": 0.08194258695678068,
+    "k": 1.43332895384155,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_002",
+    "store": "SIM_CA_4",
+    "level": 0.41125561099322433,
+    "trend": -0.1049107325666714,
+    "k": 1.2680191300677306,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_002",
+    "store": "SIM_TX_1",
+    "level": 0.9772889687421056,
+    "trend": -0.02638621955589531,
+    "k": 1.9139643221042686,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_002",
+    "store": "SIM_TX_2",
+    "level": 0.869310561234315,
+    "trend": 0.06908352856556968,
+    "k": 1.671703584374889,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_002",
+    "store": "SIM_TX_3",
+    "level": 0.7498971571515443,
+    "trend": 0.15901353377762562,
+    "k": 0.8066421532338977,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_002",
+    "store": "SIM_WI_1",
+    "level": 0.3667513569516769,
+    "trend": -0.03998103891800295,
+    "k": 3.2208628183944374,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_002",
+    "store": "SIM_WI_2",
+    "level": 1.36448405115117,
+    "trend": 0.03932824344969696,
+    "k": 3.165423562965285,
+    "zero_share": 0.0
+   },
+   {
+    "item": "OTHER_1_002",
+    "store": "SIM_WI_3",
+    "level": 0.9380123676342187,
+    "trend": 0.19054025386674547,
+    "k": 2.1897922221501775,
+    "zero_share": 0.0
+   }
+  ],
+  "stockouts": []
+ },
+ "files": {
+  "calendar.csv": "fce1134af75e6da625a4a428481b592d1266ac104d93f912b335e8b5cd8d09e0",
+  "sales_train_evaluation.csv": "99c4d0a5c2405c5e7e6348de794d61e7ba24928eb0798dabe3a8ec795fbf93b5",
+  "sell_prices.csv": "49bc28f2f5d3136ac36c876803216e1c3aa385b8da6f5354f167f156441e945e"
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "marks": 220,
+ "with_a_size_in_enough_sets": 217,
+ "enough": 10,
+ "without": [
+  {
+   "kind": "nb",
+   "simulator": "twice the limit",
+   "values": "fitted",
+   "fault": "tail too light",
+   "comparison": "high_days",
+   "row": "volume group 5"
+  },
+  {
+   "kind": "zinb",
+   "simulator": "twice the limit",
+   "values": "fitted",
+   "fault": "tail too light",
+   "comparison": "high_days",
+   "row": "volume group 5"
+  },
+  {
+   "kind": "edges",
+   "simulator": "twice the limit",
+   "values": "fitted",
+   "fault": "tail too light",
+   "comparison": "high_days",
+   "row": "volume group 5"
+  }
+ ]
+}

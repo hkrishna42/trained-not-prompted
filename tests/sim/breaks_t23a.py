@@ -26,7 +26,8 @@ Bases, copies of src/storegym:
                    as XPASS(strict), and nothing else. That shows the markers fail once a refusal lands.
 Every other run passes --runxfail, so test_qmax.py's cases count as they are (D-0188). Edits are exact text
 replacements; the copy refuses one whose text does not occur exactly once, and every run checks that
-storegym imports from the copy (breaks_t23b.py's helpers). Every run is the whole of tests/sim, so
+storegym imports from the copy (breaks_t23b.py's helpers). lead-time-shift-ignored took world.py's new text
+with T2.6c, as breaks_t23b.py says. Every run is the whole of tests/sim, so
 breaks.json shows every case a break turns red, with its failure message.
 
 A break is caught when at least one case passes on its base and fails on the break. For item 19 the
@@ -116,7 +117,7 @@ ITEM19 = [  # (break of item 19, name, [(file, old, new)], tests expected to tur
      [ARRIVALS, ST + "non_perishable_lead_times_one_to_seven_load_and_arrive"]),
     ("delivering a day early", "same-day-delivery-at-lead-time-1", SAME_DAY, [ARRIVALS, CONSERVED]),  # D-0116's default L
     ("delivering a day early", "lead-time-shift-ignored",  # d_L days early: the book lead time drives arrivals
-     [(WD, 'L = L_book + (int(val) if fac == "d_L" else 0)', "L = L_book + 0")], [ARRIVALS]),
+     [(WD, 'L = lead + (shift["value"] if shift["factor"] == "d_L" else 0)', "L = lead + 0")], [ARRIVALS]),
     ("valuing leftover stock at zero", "leftover-worth-zero",
      [(E, '"terminal_adjustment": (1 - tr.v_T) * tr.c * end if', '"terminal_adjustment": tr.c * end if')],
      [TERMS, AC + "leftover_stock_is_worth_its_cost_at_default_v_T"]),

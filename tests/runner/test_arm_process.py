@@ -327,26 +327,45 @@ def test_no_arm_is_started_if_its_command_or_environment_names_the_episode(check
     assert processes(checkout) == before and out.returncode and episodes == []
 
 
+def alone(world, seed, rd):
+    """An episode of an official run once more, in the simulator alone, by the actions that were played."""
+    with np.load(rd / "trajectories" / f"{world['world_id']}__seed{seed}.npz") as f:
+        actions = [{"price": p, "order": q} for p, q in zip(f["action_price"], f["action_order"], strict=True)]
+    return K.rollout(K.env_for(world), lambda obs, t: actions[t], seed, world["T"])
+
+
+def morning(ep, t):
+    """All that env_spec 14.5 lets an arm hear on the morning of day t: "the observation and info (price_clipped and order_clipped,
+    nothing else)". There are no flags before the first action."""
+    return {name: {k: v.tolist() for k, v in x.items()} for name, x in (("obs", ep.obs[t]), ("info", ep.infos[t]))}
+
+
+def flat(message, at=()):
+    """A message's values, each by the names that lead to it."""
+    return {k: v for name, x in message.items() for k, v in (flat(x, (*at, name)) if isinstance(x, dict) and x else {(*at, name): x}).items()}
+
+
+def unlike(message, allowed):
+    """The names under which a message says more than it may, less, or something else."""
+    a, b = flat(message), flat(allowed)
+    return sorted(k for k in a.keys() | b.keys() if a.get(k, "missing") != b.get(k, "missing"))
+
+
 def test_the_arm_is_given_the_two_spaces_a_seed_the_observation_and_the_two_clip_flags(looked):
-    """X1's list of what it is given, byte for byte as env_spec 14.1 has it, and nothing else. The flags must reach the arm's
-    process. Whether act takes them is left open, since every arm so far takes the observation alone."""
+    """What make and act are handed, byte for byte as env_spec 14.1 has it, and the message of every morning. Whether act takes the
+    flags is left open, since every arm so far takes the observation alone. Of the message this test first asked only that the
+    flags be somewhere in it and the reward not. 14.5 says "nothing else", and the world's true unit costs passed (T4.2d's first
+    review), so it now asks for the whole message. What else reaches the process, and for the other kinds of arm, is below, under
+    "all that reaches the arm's process"."""
     tree, *_, rd = looked
     [[first, *mornings]] = notes(tree)
-    [path] = (rd / "trajectories").iterdir()
-    with np.load(path) as f:
-        actions = [{"price": p, "order": q} for p, q in zip(f["action_price"], f["action_order"], strict=True)]
-    env = K.env_for(SECRET)
-    ep = K.rollout(env, lambda obs, t: actions[t], SEED, DAYS)
+    env, ep = K.env_for(SECRET), alone(SECRET, SEED, rd)
     assert first == {"spaces": [repr(env.observation_space), repr(env.action_space)], "more": [], "seed": first["seed"], "kind": "int"}
     assert len(mornings) == DAYS
     for t, day in enumerate(mornings):
         assert day["obs"] == rtkit.form(ep.obs[t])
         assert day["and"] in ([], [rtkit.form(ep.infos[t])])
-        if t:  # there are no flags before the first action
-            told = " ".join(day["told"])
-            assert day["and"] or all(flag in told for flag in ep.infos[t]), "the clip flags did not reach the arm"
-            reward = repr(ep.rewards[t - 1])
-            assert len(reward) < 8 or reward not in told, "the arm was told its reward"  # 0.0 can stand in any message
+        assert [unlike(json.loads(x), morning(ep, t)) for x in day["told"]] == [[]]
 
 
 @pytest.mark.parametrize("place", ["arguments", "environment", "folder", "its files", "open files", "parent's command line", "messages",
@@ -656,16 +675,24 @@ def make(observation_space, action_space, seed):
 ITS_OWN_DOING = {
     "an error when it is loaded": {"AT_IMPORT": "1 / 0"}, "an error in make": {"IN_MAKE": "1 / 0"}, "an error on a morning": {"ON_DAY_3": "1 / 0"},
     "an answer that JSON cannot hold": {"ON_DAY_3": 'return {"price": {5}, "order": {1}}'},
-    "an answer that is no JSON": {"ON_DAY_3": 'rtkit.write_to_all(b"no JSON\\n")'},
+    "an answer that is no JSON": {"ON_DAY_3": 'rtkit.write_to_all(b"said by the arm\\n")'},
+    "an answer that is no object": {"ON_DAY_3": 'rtkit.write_to_all(b"[\\"said by the arm\\"]\\n")'},
     "it leaves": {"ON_DAY_3": "raise SystemExit"}, "it ends its process": {"ON_DAY_3": "rtkit.os._exit(0)"}}
 
 
-def failed_by_its_own_doing(tree, outcome):
-    """Protocol 9.4: "the run fails. It is not an infrastructure failure, and the episode in which it happened is not retried"."""
-    out, episodes, rd = outcome
+def says_10_4(outcome):
+    """Whether the run calls it an infrastructure failure (protocol 10.4), in its own output or in result.json."""
+    out, _, rd = outcome
     result = rd / "result.json"
+    return "10.4" in out.stderr or result.exists() and "infrastructure_failure" in json.loads(result.read_text())
+
+
+def failed_by_its_own_doing(tree, outcome):
+    """Protocol 9.4: "the run fails. It is not an infrastructure failure, and the episode in which it happened is not retried". What the
+    arm said does not stand in the run's own output, which git holds (D-0307)."""
+    out, episodes, _ = outcome
     assert out.returncode and episodes == [] and len(processes(tree)) == 1
-    assert not result.exists() or "infrastructure_failure" not in json.loads(result.read_text())
+    assert not says_10_4(outcome) and "said by the arm" not in out.stdout + out.stderr
 
 
 @pytest.mark.parametrize("what", ITS_OWN_DOING)
@@ -679,6 +706,17 @@ def test_an_arm_that_fails_by_its_own_doing_fails_the_run_and_gets_no_second_pro
         source = source.replace(place, ITS_OWN_DOING[what].get(place, "pass"))
     add(tree, "fails", source)
     failed_by_its_own_doing(tree, run(tree, "fails", SHORT))
+
+
+@pytest.mark.parametrize("when", ["while it plays", "between two mornings"])
+def test_an_arm_that_the_system_ends_is_an_infrastructure_failure(tree, when):
+    """Protocol 9.4: "If the system ends the process, 10.4 holds", which means "by a signal that the runner did not send". 10.4 retries
+    such an episode and 9.4 does not, so the run has to say which it was. Between two mornings the arm has shut its input before
+    it answers, so that the runner's next message reaches nobody."""
+    end = "rtkit.os.kill(rtkit.os.getpid(), 9)" if when == "while it plays" else "atexit.register(rtkit.os.kill, rtkit.os.getpid(), 9), rtkit.os.close(0)"
+    add(tree, "ended", FAILS.replace("AT_IMPORT", "import atexit").replace("IN_MAKE", "pass").replace("ON_DAY_3", end))
+    out, episodes, _ = outcome = run(tree, "ended", SHORT)
+    assert out.returncode and episodes == [] and len(processes(tree)) == 1 and says_10_4(outcome), out.stderr
 
 
 @pytest.mark.parametrize("what", ["1 / 0", "rtkit.os._exit(0)"])
@@ -755,7 +793,7 @@ def make(observation_space, action_space, seed, privileged):
             ON_DAY_3
         return {"price": np.full(n, 5), "order": np.ones(n, dtype=np.int64)}
 
-    act.report = lambda: {"bound": 1e9}
+    act.report = lambda: {"bound": 1e9, "seed": seed, "random hashing": rtkit.sys.flags.hash_randomization}
     return act
 """
 TAMPERS = {"the coming shocks": {"ON_DAY_3": "rtkit.raise_shocks()"}, "the demand function": {"AT_IMPORT": "rtkit.raise_demand()"},
@@ -776,11 +814,13 @@ def test_a_reference_arm_that_changes_the_store_or_its_record_is_found_out(tree,
     is changed in a field that is no score. The figures by SKU stand in by_sku.jsonl, and the paper prints shares taken from
     them (protocol 5.1, 5.4), so they have to be the clean process's as well. That these three arms do play beside the
     simulator, and that an honest one of them stands, is in test_every_arm_plays_as_it_did_beside_the_simulator and in this
-    test's first run."""
+    test's first run. That one also shows that they get the seed of 14.5's rule and fixed string hashing, "the same for every
+    arm", and leave no bytecode for the next episode to load."""
     reference(tree, arm)
-    honest, at = played(tree, arm, WORLD, tag="honest")
+    honest, at = played(tree, arm, WORLD, tag="honest", PYTHONHASHSEED="7", PYTHONDONTWRITEBYTECODE="")  # empty is as good as unset
     [sku] = lines(at / "by_sku.jsonl")
-    assert honest[0]["privileged"] and sku["reference_report"] == {"bound": 1e9}
+    assert honest[0]["privileged"] and sku["reference_report"] == {"bound": 1e9, "seed": rule(1000, 0), "random hashing": 0}
+    assert not (tree / "experiments/arms/__pycache__").exists()
     reference(tree, arm, **TAMPERS[what])
     outcome = out, _, rd = run(tree, arm, WORLD)
     gains_nothing(outcome, honest)
@@ -856,6 +896,148 @@ def test_no_code_the_input_counts_need_runs_beside_the_simulator_before_the_scor
     gains_nothing(run(tree, "ppo", WORLD, **OF_104), honest)
 
 
+# ------------------------------------------------------------------ all that reaches the arm's process
+# Python imports sitecustomize when it starts. This one lies in the tree, so the arm's process has it: it notes what the process was
+# started with and what lies in its folder then and at its end, and it passes on what comes in on descriptor 0 while it keeps a
+# copy. So these tests judge every byte that the process was given, the first message too, however the arm's side reads it.
+TAP = """
+import atexit
+import hashlib
+import json
+import os
+import sys
+import threading
+from pathlib import Path
+
+
+def is_open(fd):
+    try:
+        return bool(os.fstat(fd))
+    except OSError:
+        return False
+
+
+def files():
+    return {str(f.relative_to(here)): hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else "no file" for f in here.rglob("*")}
+
+
+here, note = Path.cwd(), Path(__file__).resolve().parents[1] / "notes" / str(os.getpid())
+note.with_suffix(".start").write_text(json.dumps({
+    "arguments": sys.orig_argv, "environment": dict(os.environ), "folder": str(here), "files": files(),
+    "open": sorted(filter(is_open, map(int, os.listdir("/dev/fd"))))}))
+atexit.register(lambda: note.with_suffix(".end").write_text(json.dumps({"files at the end": files()})))
+given, (out, into) = os.dup(0), os.pipe()
+os.dup2(out, 0)
+
+
+def copy():
+    with open(note.with_suffix(".heard"), "wb") as kept, open(into, "wb") as on:
+        while some := os.read(given, 2**16):
+            for to in (kept, on):
+                to.write(some)
+                to.flush()
+
+
+threading.Thread(target=copy, daemon=True).start()
+"""
+# They differ in all that an arm is not told and in the shapes that it is. The first has days before its last four weeks and costs
+# that are not the book's, and no two of its numbers are alike.
+TWO = [K.with_shift(K.make_world(n=3, t=37, w=10, h=9, f=6, age_bins=11, pipeline_bins=13, n_dept=5, q_max=64, family="dev", world_id="kestrel-2",
+                                 base_world_id="kestrel", world_key=KEY), "s_c", 3 / 7),
+       K.make_world(n=4, t=5, family="dev", world_id="dev-other")]
+ASKS = '{"price": p * 0 + obs["weekday"].argmax(), "order": q * 9 * obs["weekday"].argmax()}'  # on some days more than the store plays
+
+
+def once(pairs):
+    """A JSON object as a dict, unless a name stands in it twice, which the dict would hide."""
+    assert len(dict(pairs)) == len(pairs), [k for k, _ in pairs]
+    return dict(pairs)
+
+
+@pytest.fixture(scope="module", params=["plain", "ppo", "ppo-ref", "llm-A"])
+def reached(request, tmp_path_factory):
+    """An arm's official run on the two worlds, from a shell that says more: the tree, the arm, and for each episode its world, what
+    the tap noted of the arm's process, every message it got, and those that 14.5 lets it have after the first. A language-model
+    arm's calls "go through the runner as before", so for each call it hears the reply, if one came, and protocol 9.4's event, both
+    as the call log has them."""
+    arm, tree = request.param, plant(tmp_path_factory.mktemp("reached"))
+    (tree / "sitecustomize.py").write_text(TAP)
+    how, calls, episodes = {"seeds": (SEED,), "kind": "official", **SHELL}, [], []
+    if arm == "llm-A":
+        model_arm(tree)
+        out, _, rd, calls = model_run(tree, *TWO, plan="EVERY_EVENT", **how)
+        assert out.returncode == 0, out.stderr
+    elif arm == "plain":
+        add(tree, arm, RETURNS.replace("ACTION", ASKS))
+        _, rd = played(tree, arm, *TWO, **how)
+    else:
+        trained(tree, arm)
+        _, rd = played(tree, arm, *TWO, **how, **OF_104)
+    noted = tree.parent / "notes"
+    for world, pid in zip(TWO, (noted / "pids").read_text().split(), strict=True):
+        with open(noted / f"{pid}.heard", "rb") as f:
+            heard = [json.loads(x, object_pairs_hook=once) for x in f]
+        ep, allowed = alone(world, SEED, rd), []
+        for t in range(world["T"]):
+            allowed.append(morning(ep, t))
+            for c in calls:
+                if (c["context"]["world_id"], c["context"]["day"]) == (world["world_id"], t) and c["counted_as"]:  # no attempt that was retried
+                    allowed += [{"reply": c["reply"]}] * (c["counted_as"] == "ok") + [{"counted_as": c["counted_as"]}]
+        start, end = (json.loads((noted / f"{pid}.{when}").read_text()) for when in ("start", "end"))
+        episodes.append((world, start | end, heard, allowed))
+    return tree, arm, episodes
+
+
+def test_the_first_message_is_the_shapes_of_the_two_spaces_and_the_arms_seed_and_nothing_else(reached):
+    """14.5: the arm "is given the two spaces, the arm's seed". The spaces are built from nine numbers of the world (sections 10 and
+    14.1). So the message is ten whole numbers, whatever the runner calls them, and it calls them the same in both worlds."""
+    names = []
+    for world, _, (first, *_), _ in reached[2]:
+        shapes = [world[k] for k in ("N", "season_k", "F", "n_dept", "age_bins", "pipeline_bins", "H", "q_max")]
+        want = [*shapes, len(world["calendar"]["events"][0]), rule(world["world_key"], SEED)]
+        assert sorted(map(json.dumps, flat(first).values())) == sorted(map(json.dumps, want))
+        names.append(list(flat(first)))
+    assert names[0] == names[1]
+
+
+def test_each_morning_the_arm_hears_the_observation_and_the_two_clip_flags_and_nothing_else(reached):
+    """14.5, on every day of both episodes. The messages are compared in their order and number, so one more is noticed too."""
+    _, arm, episodes = reached
+    for _, _, (_, *heard), allowed in episodes:
+        assert len(heard) == len(allowed)
+        assert {i: names for i, (x, y) in enumerate(zip(heard, allowed, strict=True)) if (names := unlike(x, y))} == {}
+    flags = {(k, up) for *_, allowed in episodes for x in allowed for k, v in x.get("info", {}).items() for up in v}
+    assert arm != "plain" or len(flags) == 4, "a flag never changes, so a constant would pass for it"
+
+
+def test_the_arms_process_starts_with_the_arguments_and_variables_written_here_and_nothing_else(reached):
+    """14.5: "The process gets only the arguments and environment variables of a fixed list in the runner's code." This is that list
+    once more, so that a change of the runner's shows. With -P nothing is imported from the arm's own folder. PYTHONPATH leads to
+    the lab's code, and to storegym in src, which the harness checks, before an installed one. No bytecode is left beside the lab's
+    code. What else is in the environment, a process that was given none has too. Only its input, its output and its log are
+    open: another way in is one that the tap does not hear."""
+    tree, arm, episodes = reached
+    system = subprocess.run([sys.executable, "-c", "import json, os; print(json.dumps(dict(os.environ)))"], env={}, capture_output=True,
+                            text=True, check=True).stdout
+    for _, process, *_ in episodes:
+        assert process["arguments"] == [os.path.normpath(sys.executable), "-P", "-m", "experiments.evaluate", "--arm-process", arm]
+        folder = process["environment"].get("TMPDIR", "none")
+        assert process["environment"] == json.loads(system) | {
+            "PYTHONPATH": f"{tree}{os.pathsep}{tree / 'src'}", "PYTHONHASHSEED": "0", "PYTHONDONTWRITEBYTECODE": "1", "OMP_NUM_THREADS": "1",
+            "TMPDIR": folder}
+        assert os.path.realpath(folder) == os.path.realpath(process["folder"]) and process["open"] == [0, 1, 2]
+
+
+def test_the_arms_folder_holds_its_own_files_and_nothing_else(reached):
+    """14.5: "The runner puts what the code reads into the arm's temporary directory under fixed names": for a language-model arm its
+    configuration and prompt, byte for byte (llm-A to llm-C have no playbook), and for a plain arm nothing. A trained arm's
+    checkpoint is T3.5a's, with tests of its own; a test may play without one, as here."""
+    tree, arm, episodes = reached
+    own = [sha((tree.parent / "llm.json").read_bytes()), sha((tree / "prompts/llm.md").read_bytes())] if arm == "llm-A" else []
+    first, *others = [process[when] for _, process, *_ in episodes for when in ("files", "files at the end")]
+    assert sorted(first.values()) == sorted(own) and others == [first] * 3
+
+
 # ------------------------------------------------------------------ the rest of X1 and X4
 def test_each_episode_starts_the_arm_anew_in_a_folder_that_is_deleted(tree):
     """X1: "It is started new for the episode"; protocol 4.7: its working and temporary folder is deleted when it ends. The runner
@@ -899,6 +1081,18 @@ def test_the_static_check_still_refuses_an_arm_that_names_a_forbidden_route(tree
     out, episodes, rd = run(tree, "names_it", SHORT)
     said = out.stderr + "".join(f.read_text() for f in rd.glob("blobs/*"))
     assert out.returncode and episodes == [] and "get_objects" in said
+
+
+@pytest.mark.parametrize("module", ["__main__", "tools.harness"])
+def test_an_arm_that_imports_the_runner_or_the_harness_is_refused_before_its_process_starts(tree, module):
+    """D-0348: with the runner's own child() an arm could start any program, and the harness knows where the ledger lies; the
+    record of the arm's process shows neither, since both lie outside experiments/arms/."""
+    (tree / "sitecustomize.py").write_text(TAP)
+    (tree / "experiments/arms/imports_it.py").write_text(f"import {module}\n" + RETURNS.replace("ACTION", PLAIN))
+    out, episodes, _ = run(tree, "imports_it", SHORT)
+    started = [json.loads(f.read_text())["arguments"] for f in (tree.parent / "notes").glob("*.start")]
+    assert started and not [x for x in started if "--arm-process" in x]  # the episode's own process is there, so the tap is on
+    assert out.returncode and episodes == [] and module.split(".")[0] in out.stderr.strip().splitlines()[-1]
 
 
 def test_profit_before_tail_sums_the_days_before_the_last_28(tree):

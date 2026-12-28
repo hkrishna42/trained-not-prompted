@@ -1,0 +1,37 @@
+<!-- task:T2.4a | reviewer: prof-stats | verdict: pass | 2026-12-28T04:38:23Z | S-0445 -->
+## Evidence checked
+Round 2, by the context that filed round 1. I am also the author of event 3188 (see the first finding). I ran no Python: Q-030 is open and the guard refuses it to board members, so I made no clone and repeated no run. I opened nothing in the raw data folder and read no M5 sale or price. Every number below comes from simulated sales.
+
+- **Answers and package:** T2.4a-round1.md, the round 2 part of the package, T2.4a-expected.md in part, T2.4a-trace.md from the recovery runs to its end, D-0329, D-0334, D-0335, D-0336, and X9 of T2.9b-amendment-draft.md.
+- **Code:** the whole diff 13a5428 to 43de6d6 of analysis/calibration, of scripts/check_param_file.py and of the limits; seldom_t24a.py in full; most of the diff of the tests, and the new breaks. I read model.py again from the count probability to the spread's search.
+- **Identity:** `git rev-parse HEAD:<path>` gives all six IDs of T2.4a-expected.md. The four recovery runs and the full-size fit record tree edad26e5..., no uncommitted change and no stale file. The ledger marks none of the 15 runs from main as dirty, and all ended with exit 0.
+- **Runs from main:** I opened the results of -035945-d342a9 (299 passed), -040016-d88595, -040109-6374e0, -040221-2cebdd, -040327-be214f, -040436-b3c0fa, -040449-9f193b, -041704-6de7ec (182 of 182 breaks caught) and -042937-f85050. By diff the four recovery results and the two of the study equal the author's from the worktree, the code block left out. The study's result also equals the first one, R-20261228-022355-b90a78. The closed files that I compared for the three old sets and the full size equal those from before the reviews.
+- **Order of events:** da8bb41 (02:22:38 UTC) holds the limits and the criterion. The first run of recovery-seldom started at 02:22:51 and the first repeat at 02:23:55. Neither the limits nor the study's script has changed since. The ledger shows no other run of the set before the limits.
+- **`./h check`:** no FAIL.
+
+**My round 1 findings, one by one**
+1. *Pooling in no recovery set:* answered. In recovery-seldom 26 of 50 items rest on their department and 5 SKUs are weak. The repeat over 200 sets fails the criterion fixed beforehand: 82.5% and 2.59 against 87% and 1.7, over 5,804 items. That is reported as a failure everywhere I looked.
+2. *Narrow intervals of the primary fit:* answered. The table is in the trace. I compared its elasticity and window_level rows for the primary fit on the train-and-dev stores with the runs from main, and they agree.
+3. *Direction of the suspect-run rule:* answered, with the cause shown. The rule takes 1.3% of the days at the reference price and 0.4% of those below it.
+4. *E11.2's record:* answered. The largest lift now has its item, days, units and expected units in the closed record, and the open record says where they are.
+5. *Highest maximum:* answered. 102 fits from 17 starts end at the same place, largest gain 6e-11 nats. The start from the true values is now a check in every recovery run, and a test shows that it would catch a fit that is off. No rule for the start is needed.
+6. *The three minor ones:* answered. spread_gap is the log of the plain step over omega, as it should be. It is about 1e-6 or less in the three primary fits of recovery-seldom.
+
+**New code that bears on the statistics.** I found no error in `drawn_report`, the half rule beside the envelope, `count_sources`, `not_data_share`, `questions`, `made_again`, `log_elasticities`, or the study's normal model and its equation for omega. The counts do what event 3188 and X9.4 say.
+
+## Findings
+- [major] **The package says that event 3188 comes from another context than this task's reviewer. That is wrong: I wrote it.** I filed round 1, then answered the lead's question on s_i, and now I am asked whether that answer is right. I still think it is: with omega held the elasticity's own intervals are right (95.7%, 0.98), a new rule chosen after one hard set would be untested, and the words lean against us. But this is no independent opinion. The other reviewers of T2.9b passed the text of X9; I found no note in which one of them judges the choice to leave s_i alone. It matters before the freeze, because another answer would change the frozen code. Settles it: correct the sentence, and have prof-advisor or a prof-stats context that wrote neither round 1 nor 3188 say yes or no to leaving s_i alone. Cite that in the decision that freezes the code. My pass on the code does not wait for it.
+- [minor] **An error of mine in event 3188.** I gave 2,533, 2,328, 454 and 351 as parts of 5,804 items. They are parts of 5,815; 11 have the wrong sign and no s_i. T2.4a-round1.md has it right. Use its figure, not mine.
+- [minor] **The primary fit's zero shares are biased too, and the words for the report leave that out.** In recovery-zinb the mean error of the zero share is -0.016 in the primary fit and -0.016 for the test stores (largest z 6.1 and 7.2), against +0.002 with suspect days kept. Expected demand is about 2.2% and 3.7% too high. The answers say that all 11 large misses lie below the truth, and give 11.7% as the share of item-stores whose true pair is rejected. They do not give the worst case, FOODS_3_011 at SIM_WI_1: twice the log likelihood ratio is 23.4, p about 8e-6, far beyond what 300 item-stores show by chance. So the simulated stores get fewer days without demand than the truth. The paragraph for T2.4's report and the paper names elasticities and expected demand only. One clause more, with that direction, is enough.
+- [minor] **What T2.4's report has to say stands only in the trace.** The ledger has no note under T2.4 on it, and T2.4's acceptance does not name it. L5 of env_spec says that the rule may flag genuine runs but gives no direction for elasticity. The lead should put one note under T2.4, and one for the paper's limitations, before T2.4 starts: the paragraph on suspect runs, the failed criterion with the figures of R-20261228-040449-9f193b, errors instead of the number of checks, and the caveat if omega is at its floor.
+- [minor] **82.5% is no lower bound.** recovery-seldom has no extra zeros and no stockouts, and the author says that no run combines them with seldom price changes. Where the report quotes the 82.5% it should say that coverage under such data is unknown and could be worse.
+
+I leave to the integrity-auditor whether `published` closes every small group, whether the second count of 8.2 is right under D-0329, and D-0145's check.
+
+**On the brief.** It did not hint at a verdict. The package names the failed criterion and the weaknesses openly.
+
+## Questions
+None that has to be answered before this pass. The first finding needs its written answer before the freeze.
+
+## Verdict
+pass. Each of my round 1 findings is answered with evidence that I opened, the likelihood, spread, covariances and rules are as I checked them in round 1, and the estimates of the old sets have not moved. The one result against us was measured by a criterion fixed beforehand and is reported as a failure. The pass is for the code at tree edad26e5... with the src/storegym and uv.lock that these runs record. The acceptance also asks that the code is frozen before T2.4 starts. That is still to be done, so T2.4 may not start on this pass alone. If the code, src/storegym, uv.lock or an item of the amended text changes first, the runs are made again and the change comes back to me.

@@ -1,0 +1,1056 @@
+{
+ "metrics": {
+  "fits": 102,
+  "largest_gain": 5.820766091346741e-11,
+  "largest_difference_in_se": 1.5861418356487068e-13
+ },
+ "set": "recovery-zinb",
+ "data_origin": "simulated",
+ "true_pair": {
+  "primary": {
+   "item_stores": 300,
+   "mean_of_twice_log_likelihood_ratio": 2.932563536006082,
+   "share_with_p_below_0.05": 0.11666666666666667,
+   "zero_share_missed_by_more_than_0.12": 11
+  },
+  "keeps_suspect_days": {
+   "item_stores": 300,
+   "mean_of_twice_log_likelihood_ratio": 2.1637770488950445,
+   "share_with_p_below_0.05": 0.07,
+   "zero_share_missed_by_more_than_0.12": 9
+  }
+ },
+ "those_that_miss": [
+  {
+   "fit": "primary",
+   "item": "FOODS_1_012",
+   "store": "SIM_WI_1",
+   "mean_sales": 0.5388098318240621,
+   "log_k": [
+    0.6843781844466857,
+    0.517097022065839
+   ],
+   "true_log_k": 1.2026813327175976,
+   "zero_share": 0.053690859315938436,
+   "true_zero_share": 0.27727384980153846,
+   "twice_log_likelihood_ratio": 9.90236084844355,
+   "p": 0.007075052434654057
+  },
+  {
+   "fit": "primary",
+   "item": "FOODS_1_020",
+   "store": "SIM_CA_1",
+   "mean_sales": 0.6651006711409396,
+   "log_k": [
+    1.0484548208736504,
+    0.22918209791293828
+   ],
+   "true_log_k": 1.1140009863936435,
+   "zero_share": 0.006312319005258555,
+   "true_zero_share": 0.15195665406977588,
+   "twice_log_likelihood_ratio": 15.721560307918026,
+   "p": 0.0003855729477422636
+  },
+  {
+   "fit": "primary",
+   "item": "FOODS_1_016",
+   "store": "SIM_TX_1",
+   "mean_sales": 1.4308093994778068,
+   "log_k": [
+    -0.9323096214739391,
+    0.1041130763220638
+   ],
+   "true_log_k": -0.6936349695765871,
+   "zero_share": 0.012117558161463987,
+   "true_zero_share": 0.19089358775565915,
+   "twice_log_likelihood_ratio": 6.991900200334385,
+   "p": 0.030319927779082278
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "item": "FOODS_1_012",
+   "store": "SIM_WI_1",
+   "mean_sales": 0.5388098318240621,
+   "log_k": [
+    0.634666941704376,
+    0.5781898484297497
+   ],
+   "true_log_k": 1.2026813327175976,
+   "zero_share": 0.10687448450543323,
+   "true_zero_share": 0.27727384980153846,
+   "twice_log_likelihood_ratio": 3.2956082288928883,
+   "p": 0.19247209160376874
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "item": "FOODS_1_020",
+   "store": "SIM_CA_1",
+   "mean_sales": 0.6651006711409396,
+   "log_k": [
+    0.6861500425846878,
+    0.214955229528003
+   ],
+   "true_log_k": 1.1140009863936435,
+   "zero_share": 0.009894291549132614,
+   "true_zero_share": 0.15195665406977588,
+   "twice_log_likelihood_ratio": 5.370348573754654,
+   "p": 0.0682093049735294
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "item": "FOODS_1_016",
+   "store": "SIM_TX_1",
+   "mean_sales": 1.4308093994778068,
+   "log_k": [
+    -1.0724067415304321,
+    0.23030886032388523
+   ],
+   "true_log_k": -0.6936349695765871,
+   "zero_share": 0.04512476144724779,
+   "true_zero_share": 0.19089358775565915,
+   "twice_log_likelihood_ratio": 3.607532301062747,
+   "p": 0.164677518546195
+  },
+  {
+   "fit": "primary",
+   "item": "FOODS_2_010",
+   "store": "SIM_WI_1",
+   "mean_sales": 1.112609575185435,
+   "log_k": [
+    -0.3045873327161559,
+    0.1980947177787601
+   ],
+   "true_log_k": -0.03589349008827887,
+   "zero_share": 0.02798198016511593,
+   "true_zero_share": 0.19398546039454123,
+   "twice_log_likelihood_ratio": 7.224672406459831,
+   "p": 0.026988722019272344
+  },
+  {
+   "fit": "primary",
+   "item": "FOODS_2_001",
+   "store": "SIM_CA_1",
+   "mean_sales": 0.39642620780939775,
+   "log_k": [
+    0.8547026981923769,
+    0.4351066452703126
+   ],
+   "true_log_k": 0.7503281770149375,
+   "zero_share": 0.02192333673082769,
+   "true_zero_share": 0.22503843747314778,
+   "twice_log_likelihood_ratio": 14.588483310671563,
+   "p": 0.0006794399817616146
+  },
+  {
+   "fit": "primary",
+   "item": "FOODS_2_001",
+   "store": "SIM_WI_2",
+   "mean_sales": 0.30311052283256124,
+   "log_k": [
+    -0.17481736972269393,
+    0.2363274448648265
+   ],
+   "true_log_k": 1.1107817040853942,
+   "zero_share": 0.01786686683864517,
+   "true_zero_share": 0.31812272127917196,
+   "twice_log_likelihood_ratio": 5.019297897018987,
+   "p": 0.08129677358562712
+  },
+  {
+   "fit": "primary",
+   "item": "FOODS_2_009",
+   "store": "SIM_CA_3",
+   "mean_sales": 0.704398447606727,
+   "log_k": [
+    0.6629858973287972,
+    0.3667658173272968
+   ],
+   "true_log_k": 0.6393165145024703,
+   "zero_share": 0.11705203468408575,
+   "true_zero_share": 0.2478142403165513,
+   "twice_log_likelihood_ratio": 16.183680514558546,
+   "p": 0.0003060260719228135
+  },
+  {
+   "fit": "primary",
+   "item": "FOODS_2_009",
+   "store": "SIM_WI_1",
+   "mean_sales": 0.6908150064683053,
+   "log_k": [
+    0.20423926139400095,
+    0.33349910306466146
+   ],
+   "true_log_k": 0.2225032095707211,
+   "zero_share": 0.13458059361597574,
+   "true_zero_share": 0.2782993331871839,
+   "twice_log_likelihood_ratio": 16.04157282032611,
+   "p": 0.0003285615370575175
+  },
+  {
+   "fit": "primary",
+   "item": "FOODS_2_009",
+   "store": "SIM_WI_2",
+   "mean_sales": 0.4385510996119017,
+   "log_k": [
+    -0.16316559589475263,
+    0.5398897096810308
+   ],
+   "true_log_k": 0.33895722938481554,
+   "zero_share": 0.11184519154462919,
+   "true_zero_share": 0.290082843916315,
+   "twice_log_likelihood_ratio": 0.9963255408033547,
+   "p": 0.6076460200657409
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "item": "FOODS_2_010",
+   "store": "SIM_TX_1",
+   "mean_sales": 0.8644639244774106,
+   "log_k": [
+    -0.07299846710656568,
+    0.2751892013748055
+   ],
+   "true_log_k": -0.5011483519183545,
+   "zero_share": 0.31460984054681873,
+   "true_zero_share": 0.17969921200137737,
+   "twice_log_likelihood_ratio": 2.0835468383493208,
+   "p": 0.3528284141302441
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "item": "FOODS_2_010",
+   "store": "SIM_WI_1",
+   "mean_sales": 1.112609575185435,
+   "log_k": [
+    -0.3797138344327377,
+    0.23869386664146497
+   ],
+   "true_log_k": -0.03589349008827887,
+   "zero_share": 0.04929587339451668,
+   "true_zero_share": 0.19398546039454123,
+   "twice_log_likelihood_ratio": 2.6399152092089935,
+   "p": 0.26714662751270396
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "item": "FOODS_2_001",
+   "store": "SIM_CA_1",
+   "mean_sales": 0.39642620780939775,
+   "log_k": [
+    0.5342270621493949,
+    0.5239817434934763
+   ],
+   "true_log_k": 0.7503281770149375,
+   "zero_share": 0.03886123093838826,
+   "true_zero_share": 0.22503843747314778,
+   "twice_log_likelihood_ratio": 4.7477478341438655,
+   "p": 0.09311929023527431
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "item": "FOODS_2_001",
+   "store": "SIM_CA_3",
+   "mean_sales": 0.5056254136333554,
+   "log_k": [
+    0.6932363144282674,
+    0.4282536112746793
+   ],
+   "true_log_k": -0.11966972851279219,
+   "zero_share": 0.5200056236295918,
+   "true_zero_share": 0.33706794746934043,
+   "twice_log_likelihood_ratio": 4.4997449280067485,
+   "p": 0.10541266761423077
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "item": "FOODS_2_001",
+   "store": "SIM_WI_2",
+   "mean_sales": 0.30311052283256124,
+   "log_k": [
+    -0.28600797866573274,
+    0.23812184901415284
+   ],
+   "true_log_k": 1.1107817040853942,
+   "zero_share": 0.01982459779856443,
+   "true_zero_share": 0.31812272127917196,
+   "twice_log_likelihood_ratio": 6.768252329250572,
+   "p": 0.03390725876602119
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "item": "FOODS_2_009",
+   "store": "SIM_WI_2",
+   "mean_sales": 0.4385510996119017,
+   "log_k": [
+    -0.19247889822825032,
+    0.5619171690673763
+   ],
+   "true_log_k": 0.33895722938481554,
+   "zero_share": 0.1360084694640441,
+   "true_zero_share": 0.290082843916315,
+   "twice_log_likelihood_ratio": 1.0473361578438016,
+   "p": 0.5923437943721921
+  },
+  {
+   "fit": "primary",
+   "item": "FOODS_3_011",
+   "store": "SIM_WI_1",
+   "mean_sales": 0.6688829787234043,
+   "log_k": [
+    0.40775941081202766,
+    0.2803242146745634
+   ],
+   "true_log_k": 0.4023893640551023,
+   "zero_share": 0.1311961394583451,
+   "true_zero_share": 0.29544131297190684,
+   "twice_log_likelihood_ratio": 23.441825040747062,
+   "p": 8.122175504725124e-06
+  },
+  {
+   "fit": "primary",
+   "item": "FOODS_3_004",
+   "store": "SIM_CA_3",
+   "mean_sales": 1.7486702127659575,
+   "log_k": [
+    -0.22367560036437173,
+    0.16689487000787723
+   ],
+   "true_log_k": 0.014431019585570555,
+   "zero_share": 0.19352612241100486,
+   "true_zero_share": 0.3156209785562173,
+   "twice_log_likelihood_ratio": 10.96862405946922,
+   "p": 0.004151390130045128
+  }
+ ],
+ "fits": [
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "the true values",
+   "gain": 0.0,
+   "largest_difference_in_se": 9.388475931706784e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "ln k -2.0, logit of the zero share -5.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 6.175703017780195e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "ln k -2.0, logit of the zero share -2.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 1.0167575869542993e-13
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "ln k -2.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 8.014552624627743e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "ln k -2.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.5861418356487068e-13
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "ln k 0.0, logit of the zero share -5.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 8.672829166236349e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "ln k 0.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.836344889167026e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "ln k 0.0, logit of the zero share 0.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 7.861777805837085e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "ln k 0.0, logit of the zero share 1.5",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 7.608993727768473e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "ln k 2.0, logit of the zero share -5.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 7.861777805837085e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "ln k 2.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 8.469624576975879e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "ln k 2.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.0533412020939319e-13
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "ln k 2.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.29246298691987e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "ln k 5.0, logit of the zero share -5.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 7.861777805837085e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "ln k 5.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.444709598623508e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "ln k 5.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.462307813151069e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_1",
+   "start": "ln k 5.0, logit of the zero share 1.5",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 6.690344935928544e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "the true values",
+   "gain": 0.0,
+   "largest_difference_in_se": 6.092790552390068e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "ln k -2.0, logit of the zero share -5.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.325145384515167e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "ln k -2.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.1801623119496657e-13
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "ln k -2.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 6.967699891374815e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "ln k -2.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 8.703986503414382e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "ln k 0.0, logit of the zero share -5.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.901714131556595e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "ln k 0.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.1801623119496657e-13
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "ln k 0.0, logit of the zero share 0.0",
+   "gain": -5.820766091346741e-11,
+   "largest_difference_in_se": 1.1801623119496657e-13
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "ln k 0.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.1394670598134705e-13
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "ln k 2.0, logit of the zero share -5.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 8.546002948601028e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "ln k 2.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 9.549517458685962e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "ln k 2.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.86506488673709e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "ln k 2.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.714403263799781e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "ln k 5.0, logit of the zero share -5.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 9.401928977755983e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "ln k 5.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 8.703986503414382e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "ln k 5.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 8.703986503414382e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_1",
+   "start": "ln k 5.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 8.196553467787267e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "the true values",
+   "gain": 0.0,
+   "largest_difference_in_se": 8.459881028959671e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "ln k -2.0, logit of the zero share -5.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 5.990625568919766e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "ln k -2.0, logit of the zero share -2.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 7.044531919007503e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "ln k -2.0, logit of the zero share 0.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 9.529240107626946e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "ln k -2.0, logit of the zero share 1.5",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 6.314551506886028e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "ln k 0.0, logit of the zero share -5.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 6.770929737363641e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "ln k 0.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.044531919007503e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "ln k 0.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 6.535704421603704e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "ln k 0.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 9.529240107626946e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "ln k 2.0, logit of the zero share -5.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 9.529240107626946e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "ln k 2.0, logit of the zero share -2.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 7.899418026924247e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "ln k 2.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 6.421613516116813e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "ln k 2.0, logit of the zero share 1.5",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 9.112475270017539e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "ln k 5.0, logit of the zero share -5.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 6.573047499231411e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "ln k 5.0, logit of the zero share -2.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 8.890219775626868e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "ln k 5.0, logit of the zero share 0.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 6.957362771384589e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_2",
+   "start": "ln k 5.0, logit of the zero share 1.5",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 9.404069079671724e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "the true values",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.480544498480435e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "ln k -2.0, logit of the zero share -5.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 6.292178163005581e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "ln k -2.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 5.4117698751901584e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "ln k -2.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.798934447732399e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "ln k -2.0, logit of the zero share 1.5",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 8.357295511024106e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "ln k 0.0, logit of the zero share -5.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 5.3527419771843665e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "ln k 0.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.005776448368282e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "ln k 0.0, logit of the zero share 0.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 8.357295511024106e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "ln k 0.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 6.975813935230543e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "ln k 2.0, logit of the zero share -5.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 8.954253539661788e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "ln k 2.0, logit of the zero share -2.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 6.977715954628742e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "ln k 2.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.665213789160222e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "ln k 2.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 5.563785882920219e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "ln k 5.0, logit of the zero share -5.0",
+   "gain": 5.820766091346741e-11,
+   "largest_difference_in_se": 8.228232982391913e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "ln k 5.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.005776448368282e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "ln k 5.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.374084274433035e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_2",
+   "start": "ln k 5.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.53795281386488e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "the true values",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.0430569535282305e-13
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "ln k -2.0, logit of the zero share -5.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.0430569535282305e-13
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "ln k -2.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.2851951748829982e-13
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "ln k -2.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.8209109949393e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "ln k -2.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 8.353185028368005e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "ln k 0.0, logit of the zero share -5.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 9.079548943878267e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "ln k 0.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 5.5078639606809267e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "ln k 0.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.2252528941072142e-13
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "ln k 0.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.0244309365009406e-13
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "ln k 2.0, logit of the zero share -5.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.0430569535282305e-13
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "ln k 2.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.0430569535282305e-13
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "ln k 2.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 9.079548943878267e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "ln k 2.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.0430569535282305e-13
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "ln k 5.0, logit of the zero share -5.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.429865445192335e-14
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "ln k 5.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.0430569535282305e-13
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "ln k 5.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.0430569535282305e-13
+  },
+  {
+   "fit": "primary",
+   "dept": "FOODS_3",
+   "start": "ln k 5.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.0430569535282305e-13
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "the true values",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.2537440195513025e-13
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "ln k -2.0, logit of the zero share -5.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 5.800846765631371e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "ln k -2.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 5.800846765631371e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "ln k -2.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 5.623465476827077e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "ln k -2.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 6.205151636603881e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "ln k 0.0, logit of the zero share -5.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 5.405243612224034e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "ln k 0.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.226488714778448e-13
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "ln k 0.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 1.2537440195513025e-13
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "ln k 0.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 6.03703145898551e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "ln k 2.0, logit of the zero share -5.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.239871088723536e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "ln k 2.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 6.03703145898551e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "ln k 2.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.063288867047352e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "ln k 2.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 5.741596475638352e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "ln k 5.0, logit of the zero share -5.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.41645331039972e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "ln k 5.0, logit of the zero share -2.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.096277863615122e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "ln k 5.0, logit of the zero share 0.0",
+   "gain": 0.0,
+   "largest_difference_in_se": 6.292925652639825e-14
+  },
+  {
+   "fit": "keeps_suspect_days",
+   "dept": "FOODS_3",
+   "start": "ln k 5.0, logit of the zero share 1.5",
+   "gain": 0.0,
+   "largest_difference_in_se": 7.063288867047352e-14
+  }
+ ],
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "0c3be5e4dc92f0f326d23baffb755cb68d035fb0a1b9946b04137c8221f44ad1",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "bb93fff055c2a28c380ab4d47874a22974d5c6a892561f6680a66572071a657f",
+   "src/storegym/params.py": "35b487cf689d4d183f5d5c1d88784c15e5c066633a3cbd27abd1ac7bcf4568e0",
+   "src/storegym/world.py": "e4023456fd71af25c7605893587c94398025ba2739e6ad18ee7bfa50ebe4f15d",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "dcecde85b26ea9d834061f33c88ff018ca5cfe32",
+  "uncommitted_changes": false
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "metrics": {
+  "item_stores": 560,
+  "days": 1941,
+  "stockouts": 0
+ },
+ "data_origin": "simulated",
+ "set": "recovery-seldom",
+ "seed": 20261231,
+ "folder": "/private/tmp/claude-501/s/266707906230/scratchpad/t24a/round2/sets/recovery-seldom",
+ "config_sha256": "142444f23e8c63b0e371bee657ee292466521164bbf5af79369b67a44f91fd90",
+ "files": {
+  "calendar.csv": "fce1134af75e6da625a4a428481b592d1266ac104d93f912b335e8b5cd8d09e0",
+  "sales_train_evaluation.csv": "99c4d0a5c2405c5e7e6348de794d61e7ba24928eb0798dabe3a8ec795fbf93b5",
+  "sell_prices.csv": "49bc28f2f5d3136ac36c876803216e1c3aa385b8da6f5354f167f156441e945e",
+  "SIMULATED.json": "49205a1d68a77428da91a74c562512336f60f5f033db51c394c69cb2ba686f2f"
+ },
+ "bytes": {
+  "SIMULATED.json": 112615,
+  "calendar.csv": 101469,
+  "sales_train_evaluation.csv": 2294345,
+  "sell_prices.csv": 4912357
+ }
+}

@@ -1,0 +1,70 @@
+kind,seed,simulator,values,fault,"daily_sales, volume group 1","daily_sales, volume group 2","daily_sales, volume group 3","daily_sales, volume group 4","daily_sales, volume group 5","zero_days, volume group 1","zero_days, volume group 2","zero_days, volume group 3","zero_days, volume group 4","zero_days, volume group 5","weekdays, FOODS_1","weekdays, FOODS_2","weekdays, FOODS_3","prices, drawn from the data","prices, set at the low edge","prices, set at the high edge","high_days, volume group 1","high_days, volume group 2","high_days, volume group 3","high_days, volume group 4","high_days, volume group 5"
+nb,20279001,right,fitted,,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,not settled,not settled,not settled,within the limit,no result,no result,within the limit,within the limit,within the limit,within the limit,within the limit
+nb,20279001,the limit,fitted,k too small,unlike,unlike,not settled,not settled,unlike,,,,,,,,,,,,,,,,
+nb,20279001,twice the limit,fitted,k too small,unlike,unlike,unlike,unlike,unlike,unlike,unlike,unlike,unlike,unlike,not settled,not settled,not settled,within the limit,no result,no result,unlike,unlike,unlike,unlike,unlike
+nb,20279001,the limit,fitted,too many zero days,,,,,,unlike,not settled,not settled,within the limit,within the limit,,,,,,,,,,,
+nb,20279001,twice the limit,fitted,too many zero days,within the limit,within the limit,within the limit,within the limit,within the limit,unlike,unlike,unlike,unlike,unlike,not settled,not settled,not settled,within the limit,no result,no result,within the limit,within the limit,within the limit,within the limit,within the limit
+nb,20279001,the limit,fitted,too few zero days,,,,,,not settled,unlike,unlike,unlike,unlike,,,,,,,,,,,
+nb,20279001,twice the limit,fitted,too few zero days,within the limit,within the limit,within the limit,within the limit,within the limit,unlike,unlike,unlike,unlike,unlike,not settled,not settled,not settled,within the limit,no result,no result,within the limit,within the limit,within the limit,within the limit,within the limit
+nb,20279001,the limit,fitted,weekdays late,,,,,,,,,,,not settled,unlike,unlike,,,,,,,,
+nb,20279001,twice the limit,fitted,weekdays late,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,unlike,unlike,unlike,within the limit,no result,no result,within the limit,within the limit,within the limit,within the limit,within the limit
+nb,20279001,the limit,fitted,response too strong,,,,,,,,,,,,,,unlike,no result,no result,,,,,
+nb,20279001,twice the limit,fitted,response too strong,within the limit,within the limit,within the limit,within the limit,not settled,within the limit,within the limit,within the limit,within the limit,within the limit,not settled,not settled,unlike,unlike,no result,no result,within the limit,within the limit,within the limit,within the limit,within the limit
+nb,20279001,the limit,fitted,response too weak,,,,,,,,,,,,,,not settled,no result,no result,,,,,
+nb,20279001,twice the limit,fitted,response too weak,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,not settled,not settled,not settled,unlike,no result,no result,within the limit,within the limit,within the limit,within the limit,within the limit
+nb,20279001,the limit,fitted,tail too light,,,,,,,,,,,,,,,,,unlike,not settled,unlike,unlike,not settled
+nb,20279001,twice the limit,fitted,tail too light,within the limit,within the limit,not settled,not settled,within the limit,unlike,unlike,unlike,unlike,within the limit,not settled,not settled,not settled,within the limit,no result,no result,unlike,unlike,unlike,unlike,no result
+nb,20279001,right,true,,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,not settled,not settled,not settled,within the limit,no result,no result,within the limit,within the limit,within the limit,within the limit,within the limit
+nb,20279001,the limit,true,k too small,unlike,unlike,not settled,unlike,unlike,,,,,,,,,,,,,,,,
+nb,20279001,the limit,true,too many zero days,,,,,,unlike,not settled,not settled,not settled,not settled,,,,,,,,,,,
+nb,20279001,the limit,true,too few zero days,,,,,,not settled,unlike,unlike,not settled,unlike,,,,,,,,,,,
+nb,20279001,the limit,true,weekdays late,,,,,,,,,,,not settled,unlike,unlike,,,,,,,,
+nb,20279001,the limit,true,response too strong,,,,,,,,,,,,,,unlike,no result,no result,,,,,
+nb,20279001,the limit,true,response too weak,,,,,,,,,,,,,,not settled,no result,no result,,,,,
+nb,20279001,the limit,true,tail too light,,,,,,,,,,,,,,,,,unlike,not settled,unlike,unlike,not settled
+zinb,20279301,right,fitted,,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,not settled,not settled,not settled,within the limit,no result,no result,within the limit,within the limit,within the limit,within the limit,within the limit
+zinb,20279301,the limit,fitted,k too small,unlike,not settled,unlike,not settled,unlike,,,,,,,,,,,,,,,,
+zinb,20279301,twice the limit,fitted,k too small,unlike,unlike,unlike,unlike,unlike,unlike,unlike,unlike,unlike,unlike,not settled,not settled,not settled,within the limit,no result,no result,unlike,unlike,unlike,unlike,unlike
+zinb,20279301,the limit,fitted,too many zero days,,,,,,unlike,unlike,unlike,not settled,within the limit,,,,,,,,,,,
+zinb,20279301,twice the limit,fitted,too many zero days,within the limit,within the limit,within the limit,within the limit,within the limit,unlike,unlike,unlike,unlike,unlike,not settled,not settled,not settled,within the limit,no result,no result,within the limit,within the limit,within the limit,within the limit,within the limit
+zinb,20279301,the limit,fitted,too few zero days,,,,,,unlike,unlike,unlike,unlike,unlike,,,,,,,,,,,
+zinb,20279301,twice the limit,fitted,too few zero days,within the limit,within the limit,within the limit,within the limit,within the limit,unlike,unlike,unlike,unlike,unlike,not settled,not settled,not settled,within the limit,no result,no result,within the limit,within the limit,within the limit,within the limit,within the limit
+zinb,20279301,the limit,fitted,weekdays late,,,,,,,,,,,not settled,unlike,unlike,,,,,,,,
+zinb,20279301,twice the limit,fitted,weekdays late,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,unlike,unlike,unlike,within the limit,no result,no result,within the limit,within the limit,within the limit,within the limit,within the limit
+zinb,20279301,the limit,fitted,response too strong,,,,,,,,,,,,,,unlike,no result,no result,,,,,
+zinb,20279301,twice the limit,fitted,response too strong,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,not settled,not settled,not settled,unlike,no result,no result,within the limit,within the limit,within the limit,within the limit,within the limit
+zinb,20279301,the limit,fitted,response too weak,,,,,,,,,,,,,,not settled,no result,no result,,,,,
+zinb,20279301,twice the limit,fitted,response too weak,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,not settled,not settled,not settled,unlike,no result,no result,within the limit,within the limit,within the limit,within the limit,within the limit
+zinb,20279301,the limit,fitted,tail too light,,,,,,,,,,,,,,,,,not settled,unlike,not settled,unlike,not settled
+zinb,20279301,twice the limit,fitted,tail too light,unlike,unlike,unlike,not settled,not settled,within the limit,not settled,unlike,unlike,unlike,not settled,not settled,not settled,within the limit,no result,no result,unlike,unlike,unlike,unlike,unlike
+zinb,20279301,right,true,,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,not settled,not settled,not settled,within the limit,no result,no result,within the limit,within the limit,within the limit,within the limit,within the limit
+zinb,20279301,the limit,true,k too small,unlike,not settled,unlike,not settled,unlike,,,,,,,,,,,,,,,,
+zinb,20279301,the limit,true,too many zero days,,,,,,unlike,unlike,unlike,unlike,unlike,,,,,,,,,,,
+zinb,20279301,the limit,true,too few zero days,,,,,,unlike,not settled,unlike,not settled,not settled,,,,,,,,,,,
+zinb,20279301,the limit,true,weekdays late,,,,,,,,,,,not settled,unlike,unlike,,,,,,,,
+zinb,20279301,the limit,true,response too strong,,,,,,,,,,,,,,unlike,no result,no result,,,,,
+zinb,20279301,the limit,true,response too weak,,,,,,,,,,,,,,not settled,no result,no result,,,,,
+zinb,20279301,the limit,true,tail too light,,,,,,,,,,,,,,,,,not settled,unlike,not settled,unlike,not settled
+edges,20279601,right,fitted,,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,not settled,not settled,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit
+edges,20279601,the limit,fitted,k too small,not settled,unlike,not settled,not settled,unlike,,,,,,,,,,,,,,,,
+edges,20279601,twice the limit,fitted,k too small,unlike,unlike,unlike,unlike,unlike,unlike,unlike,unlike,unlike,unlike,within the limit,not settled,not settled,within the limit,within the limit,within the limit,unlike,unlike,unlike,unlike,unlike
+edges,20279601,the limit,fitted,too many zero days,,,,,,not settled,unlike,not settled,not settled,within the limit,,,,,,,,,,,
+edges,20279601,twice the limit,fitted,too many zero days,within the limit,within the limit,within the limit,within the limit,within the limit,unlike,unlike,unlike,unlike,unlike,within the limit,not settled,not settled,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit
+edges,20279601,the limit,fitted,too few zero days,,,,,,unlike,not settled,unlike,unlike,unlike,,,,,,,,,,,
+edges,20279601,twice the limit,fitted,too few zero days,within the limit,within the limit,within the limit,within the limit,within the limit,unlike,unlike,unlike,unlike,unlike,not settled,not settled,not settled,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit
+edges,20279601,the limit,fitted,weekdays late,,,,,,,,,,,unlike,unlike,not settled,,,,,,,,
+edges,20279601,twice the limit,fitted,weekdays late,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,unlike,unlike,unlike,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit
+edges,20279601,the limit,fitted,response too strong,,,,,,,,,,,,,,not settled,not settled,unlike,,,,,
+edges,20279601,twice the limit,fitted,response too strong,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,not settled,not settled,unlike,unlike,unlike,within the limit,within the limit,within the limit,within the limit,within the limit
+edges,20279601,the limit,fitted,response too weak,,,,,,,,,,,,,,unlike,unlike,not settled,,,,,
+edges,20279601,twice the limit,fitted,response too weak,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,not settled,not settled,unlike,unlike,unlike,within the limit,within the limit,within the limit,within the limit,within the limit
+edges,20279601,the limit,fitted,tail too light,,,,,,,,,,,,,,,,,unlike,unlike,unlike,unlike,not settled
+edges,20279601,twice the limit,fitted,tail too light,not settled,within the limit,not settled,unlike,within the limit,unlike,unlike,unlike,unlike,within the limit,within the limit,not settled,not settled,within the limit,within the limit,within the limit,unlike,unlike,unlike,unlike,no result
+edges,20279601,right,true,,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,not settled,not settled,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit,within the limit
+edges,20279601,the limit,true,k too small,not settled,unlike,not settled,unlike,unlike,,,,,,,,,,,,,,,,
+edges,20279601,the limit,true,too many zero days,,,,,,not settled,unlike,not settled,unlike,unlike,,,,,,,,,,,
+edges,20279601,the limit,true,too few zero days,,,,,,unlike,within the limit,unlike,not settled,unlike,,,,,,,,,,,
+edges,20279601,the limit,true,weekdays late,,,,,,,,,,,unlike,unlike,not settled,,,,,,,,
+edges,20279601,the limit,true,response too strong,,,,,,,,,,,,,,not settled,not settled,unlike,,,,,
+edges,20279601,the limit,true,response too weak,,,,,,,,,,,,,,unlike,unlike,not settled,,,,,
+edges,20279601,the limit,true,tail too light,,,,,,,,,,,,,,,,,unlike,unlike,not settled,not settled,unlike

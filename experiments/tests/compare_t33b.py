@@ -22,10 +22,14 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tests" / "sim")]
 import simkit as K
 
-from experiments import evaluate as ev
+from experiments import evaluate as ev  # noqa: F401 (compare_t42d.py takes it from here)
 
 ARMS = ("naive", "random", "basestock", "heuristic", "pto", "oracle", "oracle-list", "hindsight")
 MOVED = ("reference_report", "static_profit")  # from the record to by_sku.jsonl (protocol 5.1)
+# 5.1's five arms and its identity row, typed here: a list of the runner's own could not show that the runner is wrong
+BY_SKU = ("naive", "heuristic", "oracle", "oracle-list", "hindsight")
+IDENTITY = ("arm", "run_id", "campaign", "world_id", "declared_worlds", "world_family", "base_world_id", "shift_family",
+            "shift_level", "variant", "eval_seed", "train_seed", "world_sha256", "privileged")
 
 
 def git(*args):
@@ -62,10 +66,10 @@ def differences(old, new, worlds):
     """What differs between the folders of one run before and after, the change itself aside. worlds: each episode's file."""
     was, now = rows(old / "episodes.jsonl"), rows(new / "episodes.jsonl")
     arm = now[0]["arm"]
-    writes = arm in ev.BY_SKU
-    skus = rows(new / "by_sku.jsonl") if writes else [dict.fromkeys(MOVED)] * len(now)  # any other arm had nothing to move
+    written = (new / "by_sku.jsonl").exists()
+    skus = rows(new / "by_sku.jsonl") if written else [dict.fromkeys(MOVED)] * len(now)  # any other arm had nothing to move
     files = [{f.relative_to(d).as_posix() for f in d.rglob("*") if f.is_file()} for d in (old, new)]
-    bad = [f"the file {f}" for f in sorted(files[0] ^ files[1] ^ ({"by_sku.jsonl"} if writes else set()))]
+    bad = [f"the file {f}" for f in sorted(files[0] ^ files[1] ^ ({"by_sku.jsonl"} if arm in BY_SKU else set()))]
     if arm != "llm-A" and (old / "result.json").read_bytes() != (new / "result.json").read_bytes():  # llm_smoke's has times
         bad.append("result.json")
     for i, (a, b, line, world) in enumerate(zip(was, now, skus, worlds, strict=True)):
@@ -77,8 +81,8 @@ def differences(old, new, worlds):
         if b.get("world_sha256") != sha(world):
             bad.append(f"record {i}: world_sha256")
         bad += [f"by_sku.jsonl {i}: {k}" for k in MOVED if line[k] != a[k]]
-        if writes:
-            bad += [f"by_sku.jsonl {i}: {k}" for k in ev.IDENTITY if line[k] != b[k]]
+        if written:
+            bad += [f"by_sku.jsonl {i}: {k}" for k in IDENTITY if line.get(k, "absent") != b.get(k)]
             if abs(sum(line["profit_by_sku"]) - b["profit"]) > 1e-8 * max(1.0, abs(b["profit"])):
                 bad.append(f"by_sku.jsonl {i}: the profits do not add up")
     for f in sorted((old / "trajectories").glob("*.npz")):

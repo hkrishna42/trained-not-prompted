@@ -1,0 +1,84 @@
+{
+ "metrics": {
+  "episodes": 10,
+  "same": 10,
+  "runner_cpu_s": 2.9596274,
+  "runner_wall_s": 2.931422016583383,
+  "evaluate_cpu_s": 0.18890119999999982,
+  "more_cpu_s": 2.7707262000000004,
+  "curve_episodes": 600,
+  "curve_runner_cpu_h": 0.49327123333333334,
+  "curve_more_cpu_h": 0.4617877
+ },
+ "rows": [
+  {
+   "runner_cpu_s": 3.05748,
+   "runner_wall_s": 3.112477083224803,
+   "evaluate_cpu_s": 0.1901590000000013,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 3.0311920000000008,
+   "runner_wall_s": 3.036727665923536,
+   "evaluate_cpu_s": 0.19616800000000012,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 3.119788999999999,
+   "runner_wall_s": 3.094921375159174,
+   "evaluate_cpu_s": 0.20886299999999913,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 3.065150000000001,
+   "runner_wall_s": 3.0538787497207522,
+   "evaluate_cpu_s": 0.18906299999999998,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 2.9724949999999986,
+   "runner_wall_s": 2.9266637908294797,
+   "evaluate_cpu_s": 0.18125399999999914,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 2.890835000000001,
+   "runner_wall_s": 2.837894500233233,
+   "evaluate_cpu_s": 0.18745699999999932,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 2.922073000000001,
+   "runner_wall_s": 2.8736607916653156,
+   "evaluate_cpu_s": 0.17820899999999984,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 2.7860510000000005,
+   "runner_wall_s": 2.733648458030075,
+   "evaluate_cpu_s": 0.1803889999999999,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 2.8699549999999974,
+   "runner_wall_s": 2.817120417021215,
+   "evaluate_cpu_s": 0.1894019999999994,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 2.881254000000002,
+   "runner_wall_s": 2.8272273340262473,
+   "evaluate_cpu_s": 0.18804800000000021,
+   "same": true
+  }
+ ],
+ "checkpoint_bytes": 206035,
+ "load_average": [
+  9.27880859375,
+  22.94384765625,
+  36.13330078125
+ ],
+ "cpus": 10,
+ "torch": "2.16.0",
+ "note": "a simulated store and a policy that has learned nothing; for planning only, never for the paper"
+}

@@ -1,0 +1,6 @@
+5fd9ab90b0ea941f3c61eb4072183abb44d4e667963820f9e6d18e69407e8e84  docs/RESEARCH_PROTOCOL.md
+7e4a8c2e8572f3faa38758e5979a9238bf77b92e51bddd4bfff0b457d1ad8902  docs/env_spec.md
+449b7d01b4b5898d0ecde120217409bf655cfaaa5cd0a0c3f4fecc33af07f4ca  experiments/evaluate.py
+d7b783c804eb111874f11ad98ec269a74159c8d29fea99d2a2180e290889f504  experiments/tests/test_evaluate.py
+.........................                                                [100%]
+25 passed in 44.38s

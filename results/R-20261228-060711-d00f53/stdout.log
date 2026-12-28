@@ -1,0 +1,112 @@
+a|short|1 a day or more|r below 0.833 {'sku_episodes': 13, 'below_list': 0.558, 'error': {'mean': -0.06, 'min': -0.085, 'max': -0.039}, 'on_minus_off': 0.238, 'estimate': {'mean': -0.068, 'min': -0.229, 'max': -0.008}}
+a|short|1 a day or more|r 0.833 to 1.2 {'sku_episodes': 42, 'below_list': 0.56, 'error': {'mean': -0.008, 'min': -0.046, 'max': 0.047}, 'on_minus_off': 0.285, 'estimate': {'mean': -0.014, 'min': -0.187, 'max': 0.109}}
+a|short|1 a day or more|r above 1.2 {'sku_episodes': 15, 'below_list': 0.539, 'error': {'mean': 0.078, 'min': 0.039, 'max': 0.12}, 'on_minus_off': 0.419, 'estimate': {'mean': 0.095, 'min': -0.113, 'max': 0.265}}
+a|short|under 1 a day|r below 0.833 {'sku_episodes': 16, 'below_list': 0.251, 'error': {'mean': -0.027, 'min': -0.063, 'max': 0.0}, 'on_minus_off': 0.144, 'estimate': {'mean': -0.035, 'min': -0.135, 'max': 0.0}}
+a|short|under 1 a day|r 0.833 to 1.2 {'sku_episodes': 45, 'below_list': 0.295, 'error': {'mean': 0.002, 'min': -0.033, 'max': 0.034}, 'on_minus_off': 0.195, 'estimate': {'mean': 0.002, 'min': -0.065, 'max': 0.131}}
+a|short|under 1 a day|r above 1.2 {'sku_episodes': 19, 'below_list': 0.36, 'error': {'mean': 0.065, 'min': 0.0, 'max': 0.104}, 'on_minus_off': 0.32, 'estimate': {'mean': 0.089, 'min': -0.036, 'max': 0.279}}
+a|medium|1 a day or more|r below 0.833 {'sku_episodes': 15, 'below_list': 0.122, 'error': {'mean': -0.012, 'min': -0.02, 'max': -0.005}, 'on_minus_off': 0.062, 'estimate': {'mean': -0.013, 'min': -0.035, 'max': 0.035}}
+a|medium|1 a day or more|r 0.833 to 1.2 {'sku_episodes': 38, 'below_list': 0.12, 'error': {'mean': 0.0, 'min': -0.012, 'max': 0.014}, 'on_minus_off': 0.075, 'estimate': {'mean': -0.001, 'min': -0.077, 'max': 0.064}}
+a|medium|1 a day or more|r above 1.2 {'sku_episodes': 17, 'below_list': 0.14, 'error': {'mean': 0.024, 'min': 0.008, 'max': 0.041}, 'on_minus_off': 0.133, 'estimate': {'mean': 0.037, 'min': -0.027, 'max': 0.12}}
+a|medium|under 1 a day|r below 0.833 {'sku_episodes': 20, 'below_list': 0.059, 'error': {'mean': -0.006, 'min': -0.022, 'max': 0.0}, 'on_minus_off': 0.026, 'estimate': {'mean': -0.004, 'min': -0.029, 'max': 0.0}}
+a|medium|under 1 a day|r 0.833 to 1.2 {'sku_episodes': 38, 'below_list': 0.078, 'error': {'mean': 0.001, 'min': -0.013, 'max': 0.018}, 'on_minus_off': 0.065, 'estimate': {'mean': 0.003, 'min': -0.019, 'max': 0.038}}
+a|medium|under 1 a day|r above 1.2 {'sku_episodes': 22, 'below_list': 0.069, 'error': {'mean': 0.011, 'min': 0.0, 'max': 0.035}, 'on_minus_off': 0.113, 'estimate': {'mean': 0.063, 'min': -0.083, 'max': 1.175}}
+b|short|1 a day or more|r below 0.833 {'sku_episodes': 13, 'below_list': 0.455, 'error': {'mean': -0.047, 'min': -0.067, 'max': -0.024}, 'on_minus_off': -0.129, 'estimate': {'mean': -0.037, 'min': -0.128, 'max': 0.041}}
+b|short|1 a day or more|r 0.833 to 1.2 {'sku_episodes': 42, 'below_list': 0.47, 'error': {'mean': -0.007, 'min': -0.039, 'max': 0.044}, 'on_minus_off': -0.089, 'estimate': {'mean': -0.011, 'min': -0.139, 'max': 0.059}}
+b|short|1 a day or more|r above 1.2 {'sku_episodes': 15, 'below_list': 0.46, 'error': {'mean': 0.065, 'min': 0.042, 'max': 0.092}, 'on_minus_off': 0.023, 'estimate': {'mean': 0.083, 'min': 0.001, 'max': 0.213}}
+b|short|under 1 a day|r below 0.833 {'sku_episodes': 16, 'below_list': 0.252, 'error': {'mean': -0.027, 'min': -0.063, 'max': 0.0}, 'on_minus_off': -0.001, 'estimate': {'mean': -0.021, 'min': -0.071, 'max': 0.0}}
+b|short|under 1 a day|r 0.833 to 1.2 {'sku_episodes': 45, 'below_list': 0.292, 'error': {'mean': 0.002, 'min': -0.033, 'max': 0.032}, 'on_minus_off': 0.011, 'estimate': {'mean': 0.001, 'min': -0.042, 'max': 0.069}}
+b|short|under 1 a day|r above 1.2 {'sku_episodes': 19, 'below_list': 0.34, 'error': {'mean': 0.061, 'min': 0.0, 'max': 0.108}, 'on_minus_off': 0.027, 'estimate': {'mean': 0.051, 'min': -0.01, 'max': 0.174}}
+b|medium|1 a day or more|r below 0.833 {'sku_episodes': 15, 'below_list': 0.115, 'error': {'mean': -0.011, 'min': -0.019, 'max': -0.006}, 'on_minus_off': -0.005, 'estimate': {'mean': -0.01, 'min': -0.044, 'max': 0.007}}
+b|medium|1 a day or more|r 0.833 to 1.2 {'sku_episodes': 38, 'below_list': 0.11, 'error': {'mean': -0.001, 'min': -0.012, 'max': 0.012}, 'on_minus_off': -0.006, 'estimate': {'mean': -0.002, 'min': -0.024, 'max': 0.023}}
+b|medium|1 a day or more|r above 1.2 {'sku_episodes': 17, 'below_list': 0.12, 'error': {'mean': 0.02, 'min': 0.005, 'max': 0.033}, 'on_minus_off': 0.012, 'estimate': {'mean': 0.014, 'min': -0.041, 'max': 0.055}}
+b|medium|under 1 a day|r below 0.833 {'sku_episodes': 20, 'below_list': 0.057, 'error': {'mean': -0.005, 'min': -0.022, 'max': 0.0}, 'on_minus_off': -0.005, 'estimate': {'mean': -0.003, 'min': -0.02, 'max': 0.001}}
+b|medium|under 1 a day|r 0.833 to 1.2 {'sku_episodes': 38, 'below_list': 0.076, 'error': {'mean': 0.001, 'min': -0.013, 'max': 0.018}, 'on_minus_off': 0.008, 'estimate': {'mean': 0.002, 'min': -0.01, 'max': 0.019}}
+b|medium|under 1 a day|r above 1.2 {'sku_episodes': 22, 'below_list': 0.068, 'error': {'mean': 0.011, 'min': 0.0, 'max': 0.035}, 'on_minus_off': 0.049, 'estimate': {'mean': 0.059, 'min': -0.057, 'max': 1.179}}
+c|short|1 a day or more|r below 0.833 {'sku_episodes': 13, 'below_list': 0.559, 'error': {'mean': -0.061, 'min': -0.085, 'max': -0.039}, 'on_minus_off': 0.217, 'estimate': {'mean': -0.07, 'min': -0.229, 'max': -0.008}}
+c|short|1 a day or more|r 0.833 to 1.2 {'sku_episodes': 42, 'below_list': 0.568, 'error': {'mean': -0.008, 'min': -0.046, 'max': 0.047}, 'on_minus_off': 0.272, 'estimate': {'mean': -0.011, 'min': -0.187, 'max': 0.109}}
+c|short|1 a day or more|r above 1.2 {'sku_episodes': 15, 'below_list': 0.546, 'error': {'mean': 0.079, 'min': 0.039, 'max': 0.12}, 'on_minus_off': 0.358, 'estimate': {'mean': 0.084, 'min': -0.113, 'max': 0.238}}
+c|short|under 1 a day|r below 0.833 {'sku_episodes': 16, 'below_list': 0.977, 'error': {'mean': -0.206, 'min': -0.28, 'max': -0.062}, 'on_minus_off': 0.084, 'estimate': {'mean': -0.111, 'min': -0.916, 'max': 0.142}}
+c|short|under 1 a day|r 0.833 to 1.2 {'sku_episodes': 45, 'below_list': 0.93, 'error': {'mean': 0.002, 'min': -0.215, 'max': 0.198}, 'on_minus_off': 0.089, 'estimate': {'mean': 0.002, 'min': -0.389, 'max': 0.68}}
+c|short|under 1 a day|r above 1.2 {'sku_episodes': 19, 'below_list': 0.811, 'error': {'mean': 0.255, 'min': 0.072, 'max': 0.596}, 'on_minus_off': 0.117, 'estimate': {'mean': 0.179, 'min': -0.121, 'max': 1.824}}
+c|medium|1 a day or more|r below 0.833 {'sku_episodes': 15, 'below_list': 0.122, 'error': {'mean': -0.012, 'min': -0.02, 'max': -0.005}, 'on_minus_off': 0.062, 'estimate': {'mean': -0.013, 'min': -0.035, 'max': 0.035}}
+c|medium|1 a day or more|r 0.833 to 1.2 {'sku_episodes': 38, 'below_list': 0.12, 'error': {'mean': 0.0, 'min': -0.012, 'max': 0.014}, 'on_minus_off': 0.075, 'estimate': {'mean': -0.001, 'min': -0.077, 'max': 0.064}}
+c|medium|1 a day or more|r above 1.2 {'sku_episodes': 17, 'below_list': 0.14, 'error': {'mean': 0.024, 'min': 0.008, 'max': 0.041}, 'on_minus_off': 0.133, 'estimate': {'mean': 0.037, 'min': -0.027, 'max': 0.12}}
+c|medium|under 1 a day|r below 0.833 {'sku_episodes': 20, 'below_list': 0.632, 'error': {'mean': -0.125, 'min': -0.29, 'max': -0.004}, 'on_minus_off': 0.023, 'estimate': {'mean': -0.051, 'min': -1.505, 'max': 0.829}}
+c|medium|under 1 a day|r 0.833 to 1.2 {'sku_episodes': 38, 'below_list': 0.439, 'error': {'mean': -0.011, 'min': -0.192, 'max': 0.046}, 'on_minus_off': 0.042, 'estimate': {'mean': 0.002, 'min': -0.058, 'max': 0.115}}
+c|medium|under 1 a day|r above 1.2 {'sku_episodes': 22, 'below_list': 0.593, 'error': {'mean': 0.15, 'min': 0.007, 'max': 0.402}, 'on_minus_off': 0.031, 'estimate': {'mean': 0.149, 'min': -0.083, 'max': 1.308}}
+d|short|1 a day or more|r below 0.833 {'sku_episodes': 13, 'below_list': 0.489, 'error': {'mean': -0.053, 'min': -0.092, 'max': -0.024}, 'on_minus_off': -0.121, 'estimate': {'mean': -0.044, 'min': -0.128, 'max': 0.044}}
+d|short|1 a day or more|r 0.833 to 1.2 {'sku_episodes': 42, 'below_list': 0.547, 'error': {'mean': -0.009, 'min': -0.046, 'max': 0.044}, 'on_minus_off': -0.085, 'estimate': {'mean': -0.009, 'min': -0.139, 'max': 0.076}}
+d|short|1 a day or more|r above 1.2 {'sku_episodes': 15, 'below_list': 0.548, 'error': {'mean': 0.079, 'min': 0.046, 'max': 0.104}, 'on_minus_off': 0.006, 'estimate': {'mean': 0.064, 'min': -0.061, 'max': 0.153}}
+d|short|under 1 a day|r below 0.833 {'sku_episodes': 16, 'below_list': 1.0, 'error': {'mean': -0.223, 'min': -0.28, 'max': -0.146}, 'on_minus_off': -0.028, 'estimate': {'mean': -0.092, 'min': -0.459, 'max': 0.0}}
+d|short|under 1 a day|r 0.833 to 1.2 {'sku_episodes': 45, 'below_list': 0.999, 'error': {'mean': 0.003, 'min': -0.215, 'max': 0.221}, 'on_minus_off': 0.03, 'estimate': {'mean': -0.021, 'min': -0.87, 'max': 0.536}}
+d|short|under 1 a day|r above 1.2 {'sku_episodes': 19, 'below_list': 0.957, 'error': {'mean': 0.348, 'min': 0.144, 'max': 0.596}, 'on_minus_off': 0.083, 'estimate': {'mean': 0.18, 'min': -0.796, 'max': 0.731}}
+d|medium|1 a day or more|r below 0.833 {'sku_episodes': 15, 'below_list': 0.115, 'error': {'mean': -0.011, 'min': -0.019, 'max': -0.006}, 'on_minus_off': -0.005, 'estimate': {'mean': -0.01, 'min': -0.044, 'max': 0.007}}
+d|medium|1 a day or more|r 0.833 to 1.2 {'sku_episodes': 38, 'below_list': 0.11, 'error': {'mean': -0.001, 'min': -0.012, 'max': 0.012}, 'on_minus_off': -0.006, 'estimate': {'mean': -0.002, 'min': -0.024, 'max': 0.023}}
+d|medium|1 a day or more|r above 1.2 {'sku_episodes': 17, 'below_list': 0.12, 'error': {'mean': 0.02, 'min': 0.005, 'max': 0.033}, 'on_minus_off': 0.012, 'estimate': {'mean': 0.014, 'min': -0.041, 'max': 0.055}}
+d|medium|under 1 a day|r below 0.833 {'sku_episodes': 20, 'below_list': 0.692, 'error': {'mean': -0.135, 'min': -0.292, 'max': -0.005}, 'on_minus_off': -0.009, 'estimate': {'mean': -0.036, 'min': -0.216, 'max': 0.001}}
+d|medium|under 1 a day|r 0.833 to 1.2 {'sku_episodes': 38, 'below_list': 0.573, 'error': {'mean': -0.012, 'min': -0.192, 'max': 0.099}, 'on_minus_off': -0.006, 'estimate': {'mean': 0.013, 'min': -0.177, 'max': 0.604}}
+d|medium|under 1 a day|r above 1.2 {'sku_episodes': 22, 'below_list': 0.712, 'error': {'mean': 0.194, 'min': 0.007, 'max': 0.402}, 'on_minus_off': 0.012, 'estimate': {'mean': 0.074, 'min': -0.128, 'max': 0.517}}
+e|short|1 a day or more|r below 0.833 {'sku_episodes': 13, 'below_list': 0.512, 'error': {'mean': -0.062, 'min': -0.146, 'max': -0.018}, 'on_minus_off': -0.099, 'estimate': {'mean': -0.056, 'min': -0.197, 'max': 0.062}}
+e|short|1 a day or more|r 0.833 to 1.2 {'sku_episodes': 42, 'below_list': 0.517, 'error': {'mean': -0.01, 'min': -0.074, 'max': 0.051}, 'on_minus_off': -0.096, 'estimate': {'mean': -0.003, 'min': -0.161, 'max': 0.234}}
+e|short|1 a day or more|r above 1.2 {'sku_episodes': 15, 'below_list': 0.571, 'error': {'mean': 0.115, 'min': 0.025, 'max': 0.327}, 'on_minus_off': -0.066, 'estimate': {'mean': 0.033, 'min': -0.2, 'max': 0.32}}
+e|short|under 1 a day|r below 0.833 {'sku_episodes': 16, 'below_list': 1.0, 'error': {'mean': -0.224, 'min': -0.28, 'max': -0.148}, 'on_minus_off': -0.009, 'estimate': {'mean': -0.035, 'min': -0.307, 'max': 0.05}}
+e|short|under 1 a day|r 0.833 to 1.2 {'sku_episodes': 45, 'below_list': 1.0, 'error': {'mean': 0.003, 'min': -0.215, 'max': 0.223}, 'on_minus_off': -0.005, 'estimate': {'mean': -0.038, 'min': -0.818, 'max': 0.15}}
+e|short|under 1 a day|r above 1.2 {'sku_episodes': 19, 'below_list': 0.995, 'error': {'mean': 0.379, 'min': 0.203, 'max': 0.596}, 'on_minus_off': 0.069, 'estimate': {'mean': 0.102, 'min': -0.78, 'max': 0.604}}
+e|medium|1 a day or more|r below 0.833 {'sku_episodes': 15, 'below_list': 0.003, 'error': {'mean': -0.0, 'min': -0.003, 'max': 0.0}, 'on_minus_off': -0.004, 'estimate': {'mean': -0.004, 'min': -0.064, 'max': 0.038}}
+e|medium|1 a day or more|r 0.833 to 1.2 {'sku_episodes': 38, 'below_list': 0.001, 'error': {'mean': -0.0, 'min': -0.001, 'max': 0.0}, 'on_minus_off': -0.009, 'estimate': {'mean': -0.006, 'min': -0.101, 'max': 0.017}}
+e|medium|1 a day or more|r above 1.2 {'sku_episodes': 17, 'below_list': 0.0, 'error': {'mean': 0.0, 'min': 0.0, 'max': 0.0}, 'on_minus_off': 0.006, 'estimate': {'mean': 0.004, 'min': -0.007, 'max': 0.027}}
+e|medium|under 1 a day|r below 0.833 {'sku_episodes': 20, 'below_list': 0.706, 'error': {'mean': -0.136, 'min': -0.292, 'max': 0.0}, 'on_minus_off': -0.002, 'estimate': {'mean': -0.03, 'min': -0.25, 'max': 0.095}}
+e|medium|under 1 a day|r 0.833 to 1.2 {'sku_episodes': 38, 'below_list': 0.566, 'error': {'mean': -0.013, 'min': -0.192, 'max': 0.102}, 'on_minus_off': 0.0, 'estimate': {'mean': 0.014, 'min': -0.392, 'max': 0.606}}
+e|medium|under 1 a day|r above 1.2 {'sku_episodes': 22, 'below_list': 0.717, 'error': {'mean': 0.199, 'min': 0.0, 'max': 0.402}, 'on_minus_off': 0.007, 'estimate': {'mean': 0.091, 'min': -0.283, 'max': 0.517}}
+f|short|1 a day or more|r below 0.833 {'sku_episodes': 13, 'below_list': 0.523, 'error': {'mean': -0.055, 'min': -0.076, 'max': -0.031}, 'on_minus_off': -0.067, 'estimate': {'mean': -0.059, 'min': -0.103, 'max': -0.016}}
+f|short|1 a day or more|r 0.833 to 1.2 {'sku_episodes': 42, 'below_list': 0.565, 'error': {'mean': -0.009, 'min': -0.045, 'max': 0.045}, 'on_minus_off': -0.026, 'estimate': {'mean': -0.009, 'min': -0.07, 'max': 0.049}}
+f|short|1 a day or more|r above 1.2 {'sku_episodes': 15, 'below_list': 0.532, 'error': {'mean': 0.076, 'min': 0.046, 'max': 0.1}, 'on_minus_off': 0.045, 'estimate': {'mean': 0.062, 'min': 0.004, 'max': 0.127}}
+f|short|under 1 a day|r below 0.833 {'sku_episodes': 16, 'below_list': 1.0, 'error': {'mean': -0.223, 'min': -0.28, 'max': -0.136}, 'on_minus_off': 0.037, 'estimate': {'mean': -0.019, 'min': -0.251, 'max': 0.367}}
+f|short|under 1 a day|r 0.833 to 1.2 {'sku_episodes': 45, 'below_list': 0.99, 'error': {'mean': 0.003, 'min': -0.215, 'max': 0.215}, 'on_minus_off': 0.001, 'estimate': {'mean': 0.004, 'min': -0.203, 'max': 0.161}}
+f|short|under 1 a day|r above 1.2 {'sku_episodes': 19, 'below_list': 0.931, 'error': {'mean': 0.323, 'min': 0.14, 'max': 0.596}, 'on_minus_off': 0.064, 'estimate': {'mean': 0.187, 'min': -0.502, 'max': 0.674}}
+f|medium|1 a day or more|r below 0.833 {'sku_episodes': 15, 'below_list': 0.116, 'error': {'mean': -0.01, 'min': -0.018, 'max': -0.004}, 'on_minus_off': -0.009, 'estimate': {'mean': -0.01, 'min': -0.017, 'max': 0.008}}
+f|medium|1 a day or more|r 0.833 to 1.2 {'sku_episodes': 38, 'below_list': 0.11, 'error': {'mean': -0.0, 'min': -0.011, 'max': 0.013}, 'on_minus_off': -0.001, 'estimate': {'mean': 0.001, 'min': -0.016, 'max': 0.018}}
+f|medium|1 a day or more|r above 1.2 {'sku_episodes': 17, 'below_list': 0.127, 'error': {'mean': 0.021, 'min': 0.006, 'max': 0.033}, 'on_minus_off': 0.024, 'estimate': {'mean': 0.023, 'min': -0.001, 'max': 0.048}}
+f|medium|under 1 a day|r below 0.833 {'sku_episodes': 20, 'below_list': 0.683, 'error': {'mean': -0.132, 'min': -0.292, 'max': -0.005}, 'on_minus_off': -0.004, 'estimate': {'mean': -0.034, 'min': -0.307, 'max': 0.019}}
+f|medium|under 1 a day|r 0.833 to 1.2 {'sku_episodes': 38, 'below_list': 0.537, 'error': {'mean': -0.01, 'min': -0.192, 'max': 0.11}, 'on_minus_off': -0.001, 'estimate': {'mean': -0.001, 'min': -0.144, 'max': 0.067}}
+f|medium|under 1 a day|r above 1.2 {'sku_episodes': 22, 'below_list': 0.673, 'error': {'mean': 0.17, 'min': 0.007, 'max': 0.371}, 'on_minus_off': -0.001, 'estimate': {'mean': 0.081, 'min': -0.202, 'max': 0.518}}
+g|short|1 a day or more|r below 0.833 {'sku_episodes': 13, 'below_list': 0.257, 'error': {'mean': -0.03, 'min': -0.051, 'max': -0.009}, 'on_minus_off': -0.04, 'estimate': {'mean': -0.03, 'min': -0.061, 'max': -0.003}}
+g|short|1 a day or more|r 0.833 to 1.2 {'sku_episodes': 42, 'below_list': 0.295, 'error': {'mean': -0.005, 'min': -0.024, 'max': 0.023}, 'on_minus_off': -0.016, 'estimate': {'mean': -0.003, 'min': -0.076, 'max': 0.045}}
+g|short|1 a day or more|r above 1.2 {'sku_episodes': 15, 'below_list': 0.293, 'error': {'mean': 0.042, 'min': 0.018, 'max': 0.081}, 'on_minus_off': 0.013, 'estimate': {'mean': 0.048, 'min': 0.02, 'max': 0.131}}
+g|short|under 1 a day|r below 0.833 {'sku_episodes': 16, 'below_list': 1.0, 'error': {'mean': -0.223, 'min': -0.28, 'max': -0.137}, 'on_minus_off': 0.013, 'estimate': {'mean': -0.01, 'min': -0.291, 'max': 0.367}}
+g|short|under 1 a day|r 0.833 to 1.2 {'sku_episodes': 45, 'below_list': 0.992, 'error': {'mean': 0.004, 'min': -0.215, 'max': 0.217}, 'on_minus_off': 0.011, 'estimate': {'mean': 0.005, 'min': -0.128, 'max': 0.326}}
+g|short|under 1 a day|r above 1.2 {'sku_episodes': 19, 'below_list': 0.924, 'error': {'mean': 0.315, 'min': 0.097, 'max': 0.596}, 'on_minus_off': 0.048, 'estimate': {'mean': 0.192, 'min': -0.502, 'max': 0.612}}
+g|medium|1 a day or more|r below 0.833 {'sku_episodes': 15, 'below_list': 0.004, 'error': {'mean': -0.0, 'min': -0.002, 'max': 0.0}, 'on_minus_off': -0.0, 'estimate': {'mean': 0.002, 'min': -0.004, 'max': 0.021}}
+g|medium|1 a day or more|r 0.833 to 1.2 {'sku_episodes': 38, 'below_list': 0.002, 'error': {'mean': -0.0, 'min': -0.001, 'max': 0.0}, 'on_minus_off': -0.001, 'estimate': {'mean': 0.0, 'min': -0.008, 'max': 0.008}}
+g|medium|1 a day or more|r above 1.2 {'sku_episodes': 17, 'below_list': 0.001, 'error': {'mean': 0.0, 'min': 0.0, 'max': 0.001}, 'on_minus_off': 0.0, 'estimate': {'mean': 0.0, 'min': -0.004, 'max': 0.007}}
+g|medium|under 1 a day|r below 0.833 {'sku_episodes': 20, 'below_list': 0.675, 'error': {'mean': -0.13, 'min': -0.292, 'max': 0.0}, 'on_minus_off': -0.005, 'estimate': {'mean': -0.072, 'min': -0.556, 'max': 0.0}}
+g|medium|under 1 a day|r 0.833 to 1.2 {'sku_episodes': 38, 'below_list': 0.518, 'error': {'mean': -0.011, 'min': -0.192, 'max': 0.094}, 'on_minus_off': -0.006, 'estimate': {'mean': 0.01, 'min': -0.114, 'max': 0.351}}
+g|medium|under 1 a day|r above 1.2 {'sku_episodes': 22, 'below_list': 0.662, 'error': {'mean': 0.173, 'min': 0.0, 'max': 0.371}, 'on_minus_off': 0.008, 'estimate': {'mean': 0.097, 'min': -0.193, 'max': 0.599}}
+a|short {'second': 0.0, 'third': 0.0, 'change': 0.0, 'se': 0.0, 'seeds_with_a_larger_gain': 0}
+a|medium {'second': 0.0, 'third': 0.0, 'change': 0.0, 'se': 0.0, 'seeds_with_a_larger_gain': 0}
+a|non_perishable {'second': 0.0, 'third': 0.0, 'change': 0.0, 'se': 0.0, 'seeds_with_a_larger_gain': 0}
+a|all {'second': 0.0, 'third': 0.0, 'change': 0.0, 'se': 0.0, 'seeds_with_a_larger_gain': 0}
+b|short {'second': 2292.445, 'third': 2202.583, 'change': -89.862, 'se': 82.712, 'seeds_with_a_larger_gain': 3}
+b|medium {'second': 341.269, 'third': 331.078, 'change': -10.191, 'se': 35.472, 'seeds_with_a_larger_gain': 4}
+b|non_perishable {'second': 0.0, 'third': 0.0, 'change': 0.0, 'se': 0.0, 'seeds_with_a_larger_gain': 0}
+b|all {'second': 2633.714, 'third': 2533.661, 'change': -100.054, 'se': 105.177, 'seeds_with_a_larger_gain': 3}
+c|short {'second': 442.077, 'third': 458.206, 'change': 16.13, 'se': 25.402, 'seeds_with_a_larger_gain': 6}
+c|medium {'second': -0.908, 'third': 6.549, 'change': 7.457, 'se': 7.477, 'seeds_with_a_larger_gain': 6}
+c|non_perishable {'second': 6.683, 'third': 6.683, 'change': 0.0, 'se': 0.0, 'seeds_with_a_larger_gain': 0}
+c|all {'second': 447.852, 'third': 471.438, 'change': 23.586, 'se': 24.998, 'seeds_with_a_larger_gain': 6}
+d|short {'second': 3019.756, 'third': 2932.622, 'change': -87.134, 'se': 70.616, 'seeds_with_a_larger_gain': 3}
+d|medium {'second': 355.742, 'third': 355.843, 'change': 0.102, 'se': 34.903, 'seeds_with_a_larger_gain': 4}
+d|non_perishable {'second': 6.683, 'third': 6.683, 'change': 0.0, 'se': 0.0, 'seeds_with_a_larger_gain': 0}
+d|all {'second': 3382.181, 'third': 3295.149, 'change': -87.032, 'se': 95.092, 'seeds_with_a_larger_gain': 3}
+e|short {'second': 4190.582, 'third': 4025.559, 'change': -165.023, 'se': 101.655, 'seeds_with_a_larger_gain': 3}
+e|medium {'second': 1063.547, 'third': 927.109, 'change': -136.438, 'se': 41.015, 'seeds_with_a_larger_gain': 2}
+e|non_perishable {'second': 10.776, 'third': 10.233, 'change': -0.543, 'se': 0.915, 'seeds_with_a_larger_gain': 2}
+e|all {'second': 5264.905, 'third': 4962.901, 'change': -302.003, 'se': 98.894, 'seeds_with_a_larger_gain': 1}
+f|short {'second': 2324.732, 'third': 2251.75, 'change': -72.982, 'se': 94.798, 'seeds_with_a_larger_gain': 4}
+f|medium {'second': 269.436, 'third': 250.776, 'change': -18.66, 'se': 42.978, 'seeds_with_a_larger_gain': 4}
+f|non_perishable {'second': 7.748, 'third': 7.748, 'change': 0.0, 'se': 0.0, 'seeds_with_a_larger_gain': 0}
+f|all {'second': 2601.915, 'third': 2510.273, 'change': -91.642, 'se': 105.398, 'seeds_with_a_larger_gain': 4}
+g|short {'second': 4655.033, 'third': 4630.241, 'change': -24.793, 'se': 86.14, 'seeds_with_a_larger_gain': 5}
+g|medium {'second': 1295.64, 'third': 1193.373, 'change': -102.266, 'se': 33.324, 'seeds_with_a_larger_gain': 1}
+g|non_perishable {'second': 10.096, 'third': 10.732, 'change': 0.636, 'se': 0.759, 'seeds_with_a_larger_gain': 6}
+g|all {'second': 5960.769, 'third': 5834.346, 'change': -126.423, 'se': 87.869, 'seeds_with_a_larger_gain': 5}

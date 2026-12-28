@@ -5,7 +5,7 @@ Run from the repository root, under ./h run exec:
 
 Each break is an exact text replacement, whose text must occur exactly once, in a copy of the checkout. The tests named beside it
 run against that copy up to the first failure, and against an unchanged copy, which must pass. A break is caught when a test
-fails (pytest exit 1). Four breaks are tried at a time. Writes result.json, with the tests that failed, into $HARNESS_RUN_DIR."""
+fails (pytest exit 1). Three breaks are tried at a time. Writes result.json, with the tests that failed, into $HARNESS_RUN_DIR."""
 import json
 import os
 import shutil
@@ -35,6 +35,7 @@ BREAKS = [  # old text, new text, test file, the names of the tests that should 
     # how a process that the runner started is spoken to and how it ends
     ("            p.kill()\n            raise\n", "            raise\n", EV, "outlive"),
     ("if status < 0 else", "if False else", EV, "only_a_signal"),
+    ("            with contextlib.suppress(BrokenPipeError):           # it has ended", "            if True:  # it has ended", AP, "the_system_ends"),
     ("    if p.returncode:\n        raise ended(p.returncode)\n", "", EV, "only_a_signal"),
     ("            if not isinstance(back, dict):\n", "            if False:\n", EV, "only_a_signal"),
     ("    os.dup2(2, 1)\n", "", AP, "kept_as_a_log"),
@@ -63,6 +64,20 @@ BREAKS = [  # old text, new text, test file, the names of the tests that should 
     ("write_bytes(text.encode())", 'write_text(text + "\\n")', AP, "prompt_and_configuration"),
     ("cmd, cwd=tmp, env=env, stderr=log)", "cmd, env=env, stderr=log)", AP, "prompt_and_configuration"),
     ("cmd, cwd=tmp, env=env, stderr=log)", "cmd, cwd=tmp, env=env)", AP, "kept_as_a_log"),
+    # nothing but that: its messages, arguments, variables, folder and open files, and the check of its file before it starts
+    ("a = act(obs, info)", 'a = act(obs, {**info, "unit_cost": storegym.load_world(world).true.c})', AP, "each_morning_the_arm_hears"),
+    ('morning = {"obs": obs, "info": info}', 'morning = {"obs": obs, "info": info, "day": context["day"]}', AP, "each_morning_the_arm_hears"),
+    ('"seed": arm_seed(world, seed)})', '"seed": arm_seed(world, seed), "unit_cost": world["skus"]["unit_cost"]})', AP, "the_first_message_is"),
+    ('"-P", "-m", "experiments.evaluate", "--arm-process"', '"-m", "experiments.evaluate", "--arm-process"', AP, "arguments_and_variables"),
+    ('"PYTHONDONTWRITEBYTECODE": "1",', "", AP, "arguments_and_variables"),
+    ("{os.pathsep}{ROOT / 'src'}", "", AP, "arguments_and_variables"),
+    ("cmd, cwd=tmp, env=env, stderr=log)", "cmd, cwd=tmp, env=env, stderr=log, close_fds=False)", AP, "arguments_and_variables"),
+    ("            Path(tmp, name).write_bytes(text.encode())\n",
+     '            Path(tmp, name).write_bytes(text.encode())\n        Path(tmp, "more").touch()\n', AP, "arms_folder_holds"),
+    ("    check_files(arm, [path])\n", "", AP, "imports_the_runner_or_the_harness"),
+    # the episode's own process, in which the three reference arms play
+    ('PYTHONDONTWRITEBYTECODE="1", PYTHONHASHSEED="0"', 'PYTHONDONTWRITEBYTECODE="1"', AP, "changes_the_store"),
+    ('PYTHONDONTWRITEBYTECODE="1", PYTHONHASHSEED="0"', 'PYTHONHASHSEED="0"', AP, "changes_the_store"),
     # the record of it
     ('"parent_command": sys.orig_argv', '"parent_command": sys.argv', AP, "runners_record"),
     ('if context["day"] == 0:', "if True:", AP, "runners_record or own_record"),
@@ -107,7 +122,7 @@ def judge(old, new, file, names):
             shutil.copy(ROOT / f, copy)
         text = Path(copy, RUNNER).read_text()
         if text.count(old) != 1:
-            raise SystemExit(f"break {old!r}: its text occurs {text.count(old)} times, not once")
+            raise ValueError(f"break {old!r}: its text occurs {text.count(old)} times, not once")
         Path(copy, RUNNER).write_text(text.replace(old, new))
         r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-rf", "-p", "no:cacheprovider", file, "-k", names],
                            cwd=copy, capture_output=True, text=True, timeout=1800, check=False)
@@ -116,8 +131,11 @@ def judge(old, new, file, names):
 
 
 def main():
+    text = (ROOT / RUNNER).read_text()
+    if wrong := {old: text.count(old) for old, *_ in BREAKS if text.count(old) != 1}:  # before the pool, which waits for ever on an exit in it
+        raise SystemExit(f"these texts must occur exactly once in {RUNNER}: {wrong}")
     same = sorted({(file, names) for *_, file, names in BREAKS})
-    with ThreadPool(4) as pool:
+    with ThreadPool(3) as pool:
         base = pool.starmap(judge, [("import argparse\n", "import argparse\n", file, names) for file, names in same])
         if any(r["exit"] for r in base):
             raise SystemExit(f"the unchanged copy does not pass, so no break can be judged: {[r for r in base if r['exit']]}")

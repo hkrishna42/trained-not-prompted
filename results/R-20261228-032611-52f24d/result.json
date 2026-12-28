@@ -1,0 +1,51 @@
+{
+ "metrics": {
+  "parameters": 48,
+  "DATA": 14,
+  "CITED": 1,
+  "ASSUMPTION": 33,
+  "data_rows_pending_registered_file": 0,
+  "operating_rows_with_verified_evidence": 9,
+  "operating_rows_with_evidence_bearing_on_value": 4,
+  "operating_rows_range_not_run": 7,
+  "problems": 0
+ },
+ "file": "/Users/hari/code/retail-sim/results/R-20261228-012438-eec52b/blobs/fit/blobs/parameters.json",
+ "file_sha256": "a28e68f2204694858f05a060ccf3c6bf8223f843354fa226442f99bde8827a01",
+ "spec_sha256": "74ce1aa617645c5282cd1695373411473a086f91d3a7fdcad45379bbcc7cc358",
+ "protocol_sha256": "35874cd9e013626a971e59f20d8e1f8892cd2121bf3ce38d423af086405f1e65",
+ "working_copy_differs_from_declared": {
+  "spec": true,
+  "protocol": true
+ },
+ "cited": {
+  "P38": [
+   "broekmeulen2019quantifying",
+   "vandonselaar2007ordering"
+  ]
+ },
+ "evidence_bearing_on_value": [
+  "P33",
+  "P35",
+  "P36",
+  "P38"
+ ],
+ "refs_named": [
+  "agmrc2024margins",
+  "broekmeulen2010instore",
+  "broekmeulen2019quantifying",
+  "buzby2014eib121",
+  "census2026artsgmper",
+  "southeastresearch2018autaugaville",
+  "vandonselaar2007ordering",
+  "walmart2016ars",
+  "walmart2017ars"
+ ],
+ "pending_data_rows": [],
+ "data_files": {
+  "data/simulated/t24a/recovery-nb/sales_train_evaluation.csv": "fdc9f2df715e28550ddfbf24bf2f4627c0a10cb6253698742767c62ce511c962",
+  "data/simulated/t24a/recovery-nb/sell_prices.csv": "e67c992d9ec0f75ee1420ca6cc7867f3b61101a813fd10ae609685a16edbb402",
+  "data/simulated/t24a/recovery-nb/calendar.csv": "fce1134af75e6da625a4a428481b592d1266ac104d93f912b335e8b5cd8d09e0"
+ },
+ "problem_list": []
+}

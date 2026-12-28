@@ -15,7 +15,8 @@ What it checks (env_spec section 0 and 15; protocol 10.10 and 13.1; D-0036):
 - every default lies inside its range, scalar or class by class (prof-or T2.5 r2 f);
 - every ASSUMPTION row has a range; every CITED row names refs, locators and a decision, and a CITED
   row that keeps a range records it as an assumption with the decision that set it (D-0130); every DATA
-  row points at its spec row (its registered data file is counted as pending until T2.4 fills it);
+  row points at its spec row, and at a data file that the ledger of this checkout has registered and that
+  has not changed since (D-0145). A row without a file is counted as pending: T2.4 fills it;
 - every ref the file names is recorded as verified in the ledger, every evidence item says whether it
   bears on the value (m2), and every decision exists;
 - the classification band equals P30's default.
@@ -97,15 +98,28 @@ def git_show(commit: str, rel: str) -> bytes:
     return subprocess.run(["git", "show", f"{commit}:{rel}"], cwd=ROOT, check=True, capture_output=True).stdout
 
 
-def verified_refs() -> dict:
-    refs = {}
+def ledger(kind: str) -> list:
+    """What the ledger's events of one type say, in their order."""
+    out = []
     for f in sorted(glob.glob(str(ROOT / "harness" / "ledger" / "*.jsonl"))):
         with open(f, encoding="utf-8") as fh:
-            for line in fh:
-                e = json.loads(line)
-                if e.get("type") == "ref":
-                    refs[e["data"]["key"]] = e["data"].get("verified", False)  # latest record wins
-    return refs
+            out += [e["data"] for e in map(json.loads, fh) if e.get("type") == kind]
+    return out
+
+
+def verified_refs() -> dict:
+    return {d["key"]: d.get("verified", False) for d in ledger("ref")}  # latest record wins
+
+
+def registered_files() -> dict:
+    return {d["path"]: d["sha"] for d in ledger("data_add")}  # latest record wins
+
+
+def file_sha256(path: pathlib.Path):
+    if not path.is_file():
+        return None
+    with open(path, "rb") as fh:
+        return hashlib.file_digest(fh, "sha256").hexdigest()
 
 
 def main(path: str) -> int:
@@ -114,8 +128,9 @@ def main(path: str) -> int:
     texts = {}
     default_paths = {"spec": "docs/env_spec.md", "protocol": "docs/RESEARCH_PROTOCOL.md"}
     drift = {}
+    names = doc.get("operating_parameters_from", doc)  # the fitted file has the names of its rows' texts there
     for key in ("spec", "protocol"):
-        declared = doc.get(key) or {}
+        declared = names.get(key) or {}
         rel = declared.get("path", default_paths[key])
         disk = (ROOT / rel).read_bytes()
         # The file is checked against the committed version it names, so another agent's uncommitted edit
@@ -132,7 +147,7 @@ def main(path: str) -> int:
     for pid in sorted(set(rows) ^ set(params)):
         problems.append(f"{pid}: in {'spec only' if pid in rows else 'file only'}")
 
-    refs = verified_refs()
+    refs, registered, data_files = verified_refs(), registered_files(), {}
     decisions = {pathlib.Path(f).name[:6] for f in glob.glob(str(ROOT / "docs" / "decisions" / "D-*.md"))}
     labels, pending = collections.Counter(), []
     for pid, p in sorted(params.items()):
@@ -153,8 +168,16 @@ def main(path: str) -> int:
         if label == "DATA":
             if not p.get("source", {}).get("spec_row"):
                 problems.append(f"{pid}: DATA without a source")
-            if not p["source"].get("registered_data_file"):
+            file = p["source"].get("registered_data_file")
+            if not file:
                 pending.append(pid)
+            elif file not in registered:
+                problems.append(f"{pid}: {file} is not registered in the ledger (D-0145)")
+            else:
+                if file not in data_files:
+                    data_files[file] = file_sha256(ROOT / file)
+                if data_files[file] != registered[file]:
+                    problems.append(f"{pid}: {file} is gone or has changed since the ledger registered it (D-0145)")
             continue
         if p.get("spec_default") != cells[3] or p.get("spec_range") != cells[4]:
             problems.append(f"{pid}: default or range text differs from the spec")
@@ -228,6 +251,7 @@ def main(path: str) -> int:
             p["id"] for p in op if any(e.get("bears_on_value") is True for e in p.get("evidence", []))),
         "refs_named": sorted({e["ref"] for p in params.values() for e in p.get("evidence", []) + (p.get("cited") or [])}),
         "pending_data_rows": pending,
+        "data_files": data_files,
         "problem_list": problems,
     }
     print(json.dumps(out, indent=1))

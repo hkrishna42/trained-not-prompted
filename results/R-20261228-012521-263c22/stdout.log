@@ -1,0 +1,24 @@
+{
+ "metrics": {
+  "item_stores": 560,
+  "days": 1941,
+  "stockouts": 586
+ },
+ "data_origin": "simulated",
+ "set": "recovery-zinb",
+ "seed": 20261228,
+ "folder": "data/simulated/t24a/recovery-zinb",
+ "config_sha256": "d65acd86bd163db9e96ca3a1c35aa22f73a4bd01512836859cc3994b9f653684",
+ "files": {
+  "calendar.csv": "fce1134af75e6da625a4a428481b592d1266ac104d93f912b335e8b5cd8d09e0",
+  "sales_train_evaluation.csv": "39fb486a58a22a5a90111d1ae4af36239fb7cb7a501e1747f8905846313eacfd",
+  "sell_prices.csv": "020099cbf7524cabcaa048d6c501996a178811e594f64d2f90f9aa8facc6dedb",
+  "SIMULATED.json": "677c532aace0985b053b11ac0b0965f8ae86a773f34d5ae4d0ad2a32eb407c18"
+ },
+ "bytes": {
+  "SIMULATED.json": 181184,
+  "calendar.csv": 101469,
+  "sales_train_evaluation.csv": 2296266,
+  "sell_prices.csv": 4920357
+ }
+}
