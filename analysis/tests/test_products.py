@@ -6,6 +6,7 @@ import re
 import runpy
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import constructed as C
 import numpy as np
@@ -592,6 +593,13 @@ def test_a_slope_holds_only_if_its_second_intervals_lie_on_that_side_on_both_sca
     assert [P.holds(1, x, {"ppo": "the trained policy"}) for x in ([good, bad], [bad, good], [good, good])] == [(False, says), (False, says), (True, "")]
 
 
+@pytest.mark.parametrize("last, side, favoured", [("above", 1, "ppo"), ("below", -1, "heuristic")])
+def test_whose_errors_can_take_a_curves_results_back(last, side, favoured):
+    """E5: at the outermost level those of the arm that the result favours, and for a slope each arm's."""
+    slope, outermost = P.results_of(SimpleNamespace(main=SimpleNamespace(last=last, joint="declined"), data=SimpleNamespace(a="ppo", b="heuristic")))
+    assert slope[2:4] == (-1, ("ppo", "heuristic")) and outermost[2:4] == (side, (favoured,))
+
+
 def test_a_result_against_us_and_an_error_of_the_arm_that_it_favours(shop):
     """ppo earns 0.2 of the gap less than the heuristic on each pair, and the heuristic lost its episode of pair u = 4 to a programming error."""
     for u in range(1, 9):
@@ -956,7 +964,7 @@ def test_a_static_profit_that_is_refused(shop, change, says):
 # ------------------------------------------------------------------------------ 7. S14: C2.2 without erratic short-life products
 def test_the_class_of_erratic_short_life_products():
     at = [np.flatnonzero(P.in_class(S.world("w", "test", m))).tolist() for m in (1, 3)]
-    assert at == [[0], [0, 2]]
+    assert at == [[0], [0, 2]] and P.in_class(S.world("w", "test", 1, shelf_life=[1, 0, 5, 6, 14, 9])).tolist() == [True] + [False] * 5
     far = [[np.flatnonzero(P.in_class(S.world("w", "shift", m, shift={"factor": "f_S", "value": f}), true_life=True)).tolist() for m in (1, 3)] for f in (1.5, 2)]
     assert [len(x) + len(y) for x, y in far] == [5, 7] and far[1] == [[0, 3, 5], [0, 2, 3, 5]]
 
@@ -1111,6 +1119,7 @@ def test_the_pairs_left_out_of_both_lists_are_listed(shop, less):
     assert [(r["on"], r["pair"], r["reason"]) for r in res.tables["gap_pairs_left_out"]] == [
         ("test pairs", f"{W1}/1", "D is 0 or less"), ("development worlds", f"{S.D1}/1001", "D is 0 or less")]
     assert [(r["sum_of_D"], r["pairs"], r["pairs_left_out"]) for r in res.tables["gap"]] == [("2200.0", 7, 1)] * 2
+    assert len(res.tables["gap_over_profit"]) == 14 and not {f"{W1}/1", f"{S.D1}/1001"} & {r["pair"] for r in res.tables["gap_over_profit"]}
 
 
 @pytest.mark.parametrize("arm, config, total", [("naive", {}, "2200.0"), ("oracle", {}, "2200.0"), ("hindsight", {"fallback": YES}, "2620.0")])
@@ -1425,6 +1434,8 @@ def test_what_is_open_and_what_is_closed_with_six_items(found):
                       *(("gap_by_item", p) for p in ("naive's losses alone", "short", "medium", "non_perishable")),
                       *(("without_naives_losses", f) for f in ("NS_dev(heuristic)", "PS_dev"))}
     assert all("closed.json" in r["note"] and {k for k, v in r.items() if v not in ("", None)} <= KEPT for _, r in closed_rows(found.tables))
+    assert {r["items"] for _, r in closed_rows(found.tables) if r.get("group") in SOURCES} == {2}, "a closed row keeps its number of items"
+    assert {r["part"]: r["items"] for name, r in closed_rows(found.tables) if name == "gap_by_item"} == {"naive's losses alone": 1, "short": 3, "medium": 2, "non_perishable": 1}
     assert row(found.tables["pricing_share"], group="whole store", on="test pairs")["mean"] == "0.175"
     assert said(found, "S11") == [NOT_PUBLIC] and said(found, "S13") == [STILL]
     assert not any(k.startswith(("static_gain", "arms_by_source", "without_naives_losses", "seed_values.S10", "seed_values.S14")) or "naive's losses" in k for k in found.claims)
