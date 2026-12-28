@@ -8,6 +8,7 @@ import hashlib
 import json
 import math
 import re
+import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -21,6 +22,7 @@ from scipy.stats import nbinom
 
 import storegym
 from analysis.calibration import fit, m5, model, rules
+from scripts import check_param_file
 from storegym import params
 from storegym.world import SOURCES
 
@@ -329,6 +331,31 @@ def test_every_sku_has_the_source_the_rule_gives_its_estimate(done):
     assert [x["truncated_mass"] for x in done.sku_report] == pytest.approx([float(rules.truncated_mass(x["s"], math.log(3) / 3)) for x in done.skus])
 
 
+def test_loadings_floored_at_0_are_added_up_over_the_departments(done, tmp_path, monkeypatch):
+    """In each department the item whose prices say most now sells more the dearer it is. Its estimate is positive and its
+    department's negative, and the fit holds the two together, so the logs of their sizes move against each other: the
+    floor at 0 (5.2, step 1). Only the selected specification is tried."""
+    folder, (cents, reference) = shutil.copytree(done.folder, tmp_path / "files"), done.prices("train_dev")
+    ratio = np.divide(cents, reference, out=np.ones(cents.shape), where=cents > 0)
+    y = done.files.sales(done.items, done.split["train_dev"], 1, LAST_DEV, "the test")
+    says = (y * np.log(ratio) ** 2).sum(axis=(1, 2))
+    odd = [done.items[max(np.flatnonzero(done.dept == d), key=lambda i: says[i])] for d in ("FOODS_1", "FOODS_2")]
+    lines = (folder / m5.SALES).read_text().splitlines()
+    for n, line in enumerate(lines):
+        cells = line.split(",")
+        if cells[1] in odd and cells[4] in done.split["train_dev"]:
+            i, j = done.items.index(cells[1]), done.split["train_dev"].index(cells[4])
+            cells[6:6 + LAST_DEV] = np.rint(y[i, j] * ratio[i, j] ** 8).astype(int).astype(str)
+            lines[n] = ",".join(cells)
+    (folder / m5.SALES).write_text("\n".join(lines) + "\n")
+    monkeypatch.setattr(model, "candidates", lambda: [model.Spec(**done.result["selected"]["spec"])])
+    fit.run(folder, OPERATING, tmp_path / "out", simulated=True, jobs=1)
+    skus = json.loads((tmp_path / "out" / "blobs" / "parameters.json").read_text())["fitted"]["skus"]
+    assert sorted(x["item"] for x in skus if x["loading"] == 0) == sorted(odd) and all(x["beta_tilde"] > 0 for x in skus if x["item"] in odd)
+    assert json.loads((tmp_path / "out" / "result.json").read_text())["loadings_floored_at_0"] == 2
+    assert done.result["loadings_floored_at_0"] == 0 < min(x["loading"] for x in done.skus)
+
+
 def test_source_counts_are_given_under_every_specification_and_fit(done):
     c = done.result["source_counts"]
     n = {k: sum(x["shelf_class"] == k for x in done.skus) for k in CLASSES}
@@ -418,6 +445,22 @@ def test_storegym_loads_the_parameter_file(done):
     before = {r["id"]: r for r in json.loads(OPERATING.read_text())["parameters"]}
     assert all(rows[k] == before[k] for k in rows if k not in data)  # T2.5's rows are carried unchanged
     assert done.parameters["data_origin"] == done.test_stores["data_origin"] == done.result["data_origin"] == "simulated"
+
+
+def test_what_the_operating_parameters_rest_on_has_a_key_of_its_own(done):
+    """T2.5's file names its task and the texts its rows were copied from. At the top of the fitted file they would seem
+    to speak for the fit."""
+    before, names = json.loads(OPERATING.read_text()), ("task", "spec", "protocol")
+    assert set(done.parameters) == set(before) - set(names) | {"operating_parameters_from", "data_origin", "fitted"}
+    assert done.parameters["operating_parameters_from"] == {"path": "configs/params/operating_t25.json", "sha256": hashlib.sha256(OPERATING.read_bytes()).hexdigest(),
+                                                            **{k: before[k] for k in names}}
+
+
+def test_the_parameter_file_passes_the_registered_check(done, monkeypatch, capsys):
+    """scripts/check_param_file.py compares the rows with the texts that the file names (env_spec 0, D-0145)."""
+    monkeypatch.delenv("HARNESS_RUN_DIR", raising=False)  # it writes a result.json there
+    assert check_param_file.main(str(done.out / "blobs" / "parameters.json")) == 0
+    assert json.loads(capsys.readouterr().out)["pending_data_rows"] == []
 
 
 def test_the_files_have_the_documented_form(done):

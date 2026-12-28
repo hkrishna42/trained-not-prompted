@@ -18,7 +18,9 @@ The folder is an argument and has no default. The output goes to $HARNESS_RUN_DI
     Only programs read it, until V6 lets it be opened.
 
 THE PARAMETER FILE is the operating parameters' file with the source of each DATA row filled in, so that
-storegym.params.load accepts it, and two more entries. "data_origin" is "simulated" or "fitted-M5". "fitted" is:
+storegym.params.load accepts it, and three more entries. "operating_parameters_from" has that file's path and sha256, and
+the task, spec and protocol it names: its rows rest on those texts, and the fit does not. "data_origin" is "simulated" or
+"fitted-M5". "fitted" is:
 
   specification  {"zero_inflated": bool, "harmonics": K_s, "events": "event_type" or "event_name", "leads": E}
   stores         {store: state} of every store in the files, the reserve store's too, in ascending order
@@ -687,7 +689,9 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
         "perishables_without_a_markdown": without_a_markdown(classes, c.depts, prices), "dispersion_limits": {"train_and_dev": held, "holdout": holdout_floor},
         "jobs": jobs, "seconds": {**seconds, "total": time.perf_counter() - started, "cpu": cpu}, "memory_bytes": memory}
     result["questions_for_hari"] = questions(result)
+    rest_on = {k: operating.pop(k, None) for k in ("task", "spec", "protocol")}
     file = {**operating, "file": "The parameter file T2.4's code wrote: the operating parameters as they were, the DATA rows' sources, and the fitted values (format: analysis/calibration/fit.py)",
+            "operating_parameters_from": {"path": shown(params_path), "sha256": hashes[Path(params_path).name], **rest_on},
             "status": f"written by {CODE}/fit.py; the ledger has its sha256 under the run that wrote it", "data_origin": ORIGIN[simulated], "fitted": fitted,
             "parameters": [_with_source(row, folder) for row in operating["parameters"]]}
     of_fits = lambda key: {kind: by_dept(depts, fits[kind], key) for kind in KINDS}

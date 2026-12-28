@@ -85,6 +85,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E3.4", "the correlation is a mean over pairs of items", F, CORR, "corr[j::k, j::k].sum() / (n * n)", ["test_the_mean_correlation_is_that_of_two_items_expected_demand_at_one_store"]),
     ("E3.4", "the correlation is by store", F, CORR, CORR.replace("j::k", "0::k"), ["test_the_mean_correlation_is_that_of_two_items_expected_demand_at_one_store"]),
     ("E3.8", "the truncated masses are those of the drawn SKUs", W, '[x["s"] for x in skus if x["source"] in DRAWN], rules', '[x["s"] for x in skus], rules', ["test_the_fits_side_of_the_report"]),
+    ("E3.8", "the loadings floored at 0 are added up over the departments", F, 'sum(p["loadings_floored"] for p in fits["primary"])', 'fits["primary"][0]["loadings_floored"]', ["test_loadings_floored_at_0_are_added_up_over_the_departments"]),
 
     ("E4.1", "part 1 is 1.96 s", R, "Z95 = 1.96", "Z95 = 1.645", ["test_envelope_takes_the_widest_of_three_in_each_direction_and_the_median_over_skus", ENVELOPES]),
     ("E4.1", "part 2 is the fit that keeps suspect days", F, "for x in (kept, own, [beta_d[i] for i in c.items])]", "for x in (own, [beta_d[i] for i in c.items])]", [ALTERNATIVES]),
@@ -157,6 +158,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E10.1", "the spread of a world's mean draw", W, "log_r[:, mine].mean(axis=1).std(ddof=1)", "log_r[:, mine].std(ddof=1)", ["test_the_draws_spread_is_set_beside_the_departments_standard_error"]),
     ("E10.1", "that spread is over the train worlds", W, 'for w in worlds.values() if w.raw["family"] == "train"])', "for w in worlds.values()])", ["test_the_draws_spread_is_set_beside_the_departments_standard_error"]),
     ("E10.1", "nominal train and dev worlds only", W, 'if w.raw["family"] not in want or w.raw["shift"] or w.raw["variants"]:', "if False:", ["test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read"]),
+    ("E10.1", "no world is given twice", W, 'first.setdefault(w.raw["world_id"], f)', "first.setdefault(f, f)", ["test_a_world_given_twice_is_refused"]),
     ("E10.1", "more than a tenth of corners is too many", W, "data > CORNER_LIMIT", "data >= CORNER_LIMIT", ["test_only_more_than_a_tenth_of_corners_is_too_many"]),
     ("E10.1", "a department's standard error is relative to beta_d", F, "math.sqrt(f.cov[d, d]) / abs(f.theta[d])", "math.sqrt(f.cov[d, d])", ["test_the_files_have_the_documented_form"]),
     ("E10.1", "estimates with the wrong sign are counted", W, "sum(b >= 0 for b in v)", "sum(b >= 1 for b in v)", ["test_wrong_signs_and_worlds_are_counted"]),
@@ -192,6 +194,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("T2.6c-gaps 2.4", "every store is named, the reserve store too", F, '"stores": dict(sorted(files.states.items()))', '"stores": {s: files.states[s] for s in ours.stores}', ["test_the_parameter_file_names_every_store_and_the_calendar_it_was_fitted_with"]),
     ("T2.6c-gaps 2.4", "the calendar's hash", F, '"calendar_sha256": hashes[m5.CALENDAR]', '"calendar_sha256": hashes[m5.SALES]', ["test_the_parameter_file_names_every_store_and_the_calendar_it_was_fitted_with"]),
     ("T2.6c-gaps 2.4", "the test stores' file names its parameter file", F, '"parameters_sha256": sha256(closed / "parameters.json")', '"parameters_sha256": sha256(closed / "skus.json")', ["test_the_test_stores_file_names_the_parameter_file_it_belongs_to"]),
+    ("event 3068", "the texts behind the operating rows are not named as the fit's", F, "operating.pop(k, None)", "operating.get(k)", ["test_what_the_operating_parameters_rest_on_has_a_key_of_its_own"]),
     ("event 2888", "the same files give the same bytes", F, '"status": f"written by {CODE}/fit.py; the ledger', '"status": f"{os.environ.get(\'HARNESS_RUN_ID\')} written by {CODE}/fit.py; the ledger', ["test_the_same_files_give_the_same_bytes"]),
     ("T2.6d", "a file fitted to M5 is labelled fitted-M5", F, 'False: "fitted-M5"', 'False: "simulated"', ["test_a_file_fitted_to_m5_says_so_and_does_not_take_the_raw_files_label"]),
     ("lab-calibration", "the holdout's interval coverage comes from the PIT", F, "{k: pit[b] - pit[a] for k, (a, b) in INTERVALS.items()}", '{k: total("inside", k) / n for k in INTERVALS}', ["test_holdout_checks_are_those_of_the_predicted_distribution"]),

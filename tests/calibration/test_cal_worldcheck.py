@@ -141,6 +141,12 @@ def test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read(done,
         worldcheck.read_worlds([tmp_path / "0"], done.fitted | {"windows": [windows[0], *windows]})
 
 
+def test_a_world_given_twice_is_refused(done, tmp_path):
+    """The count of each split is right here: one dev world is there twice, and the other is missing."""
+    worlds = [world(done, store, w) for w in (0, 1) for store in done.split["train_dev"]]
+    refused(done, tmp_path, [*worlds[:3], worlds[2]], r"3\.json: the same world as .*2\.json")
+
+
 def test_wrong_signs_and_worlds_are_counted(done, checked, tmp_path):
     """On a copy of the fit's files in which one estimate has the wrong sign and there is a second train window."""
     (tmp_path / "fit" / "blobs").mkdir(parents=True)
@@ -151,7 +157,7 @@ def test_wrong_signs_and_worlds_are_counted(done, checked, tmp_path):
     table["fitted"]["windows"].insert(0, table["fitted"]["windows"][0])
     (tmp_path / "fit" / "blobs" / "parameters.json").write_text(json.dumps(table))
     (tmp_path / "fit" / "result.json").write_text((done.out / "result.json").read_text())
-    for k, w in enumerate(checked[1] + [w for w in checked[1] if w["family"] == "train"]):
+    for k, w in enumerate(checked[1] + [{**w, "world_id": f"{w['world_id']}, again"} for w in checked[1] if w["family"] == "train"]):
         (tmp_path / "worlds" / f"{k}.json").write_text(json.dumps(w))
     report = worldcheck.check(tmp_path / "fit", [tmp_path / "worlds"])
     now, before = report["beta_tilde"], checked[0]["beta_tilde"]

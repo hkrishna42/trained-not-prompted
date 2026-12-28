@@ -4,8 +4,9 @@ It runs with T2.4's frozen code once T2.6 has written the worlds (D-0304, E10), 
   uv run --locked --no-editable python -m analysis.calibration.worldcheck <the fit's run folder> <world file or folder>...
 
 The worlds go through storegym's loader, which refuses sealed ones. The check stops unless they are the nominal train
-and dev worlds of the fit's parameter file, one for each train-and-dev store and window. $HARNESS_RUN_DIR/result.json,
-where a group of fewer than five SKUs gives its count only (fit.FEW; blobs/result_with_small_groups.json has the rest):
+and dev worlds of the fit's parameter file, one for each train-and-dev store and window, with none given twice.
+$HARNESS_RUN_DIR/result.json, where a group of fewer than five SKUs gives its count only (fit.FEW;
+blobs/result_with_small_groups.json has the rest):
 - from the fit: the classification band and the holdout criterion, each with the decisions that fixed it; the selected
   specification; the quantiles of the signed beta_tilde by shelf-life class, and how many have the wrong sign; the
   source counts under every specification and fit; s, the loadings, how many of them were floored at 0, and the
@@ -48,7 +49,10 @@ def read_worlds(paths, fitted: dict) -> dict[Path, World]:
     worlds = {f: load_world(json.loads(f.read_text())) for f in files}
     stores = len({x["store"] for x in fitted["item_stores"]})
     want = {split: stores * sum(x["split"] == split for x in fitted["windows"]) for split in ("train", "dev")}
+    first = {}
     for f, w in worlds.items():
+        if (same := first.setdefault(w.raw["world_id"], f)) != f:
+            raise ValueError(f"{f}: the same world as {same}")
         if w.raw["family"] not in want or w.raw["shift"] or w.raw["variants"]:
             raise ValueError(f"{f}: not a nominal train or dev world")
         beta = -np.array([x["b_hat"] for x in fitted["skus"]]) * w.true.draw_r
