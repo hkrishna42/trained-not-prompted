@@ -1,0 +1,22 @@
+the unchanged copy passes all 15 selections
+caught | if (a.arm in TRAINED) != (a.train_seed is not None): -> if a.arm not in TRAINED and a.train_seed is not | test_a_trained_arm_does_not_play_without_its_training_seed[ppo]
+caught | if (a.arm in TRAINED) != (a.train_seed is not None): -> if a.arm in TRAINED and a.train_seed is None: | test_no_other_arm_takes_a_training_seed[basestock]
+caught | if (a.arm in TRAINED) != (a.train_seed is not None): -> if (a.arm in TRAINED) != bool(a.train_seed): | test_no_other_arm_takes_a_training_seed[basestock]
+caught | if checkpoint: Path(tmp, CHECKPOINT).write_bytes(checkpoint) -> | test_the_arm_plays_the_checkpoint_of_the_seed_that_the_run_names
+caught | CHECKPOINT = "checkpoint.pt" -> CHECKPOINT = "7.pt" | test_the_arm_plays_the_checkpoint_of_the_seed_that_the_run_names
+caught | if checkpoint: Path(tmp, CHECKPOINT).write_bytes(checkpoint) own, (cmd, env) = arm_path(arm), -> own, (cmd, env) = arm_path(arm), arm_start(arm, tmp) files = | test_the_arm_plays_the_checkpoint_of_the_seed_that_the_run_names
+caught | return folder / f"{train_seed}.pt" -> return max(folder.glob("*.pt")) | test_the_arm_plays_the_checkpoint_of_the_seed_that_the_run_names
+caught | folder /= f"{shift['factor']}={shift['value']:g}" -> pass | test_ppo_ref_plays_the_checkpoint_of_the_worlds_shift_level
+caught | ={shift['value']:g} -> | test_ppo_ref_plays_the_checkpoint_of_the_worlds_shift_level
+caught | if stored != train_seed: -> if False: | test_a_checkpoint_that_stores_another_seed_stops_the_run_before_its_first_episode[its_only_checkpoint]
+caught | for w, f in files.items() if f.is_file()} -> for w, f in [*files.items()][:1] if f.is_file()} | test_a_checkpoint_that_stores_another_seed_stops_the_run_before_its_first_episode[that_of_the_second_world]
+caught | weights_only=True -> weights_only=False | test_the_seed_is_read_without_running_code_from_the_file
+caught | if not test and (gone := -> if False and (gone := | test_a_filed_run_is_refused_where_the_checkpoint_is_missing[ppo-w0-ppo/7.pt]
+caught | if filed.get("kind") == "official" and (faults := -> if False and (faults := | test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[no_freeze]
+caught | if lab != ROOT: return [ -> if False: return [ | test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[worktree]
+caught | (state, name) == ("intact", f"arm:{arm}") -> name == f"arm:{arm}" | test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[replaced]
+caught | (state, name) == ("intact", f"arm:{arm}") -> state == "intact" | test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[another_arm]
+caught | if not any(f.is_relative_to(x) for x in frozen)] -> if not frozen] | test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[code_alone]
+caught | any(f.is_relative_to(x) for x in frozen) -> any(f.parent.is_relative_to(x.parent) for x in frozen) | test_an_official_run_is_refused_unless_the_freeze_holds_its_checkpoint[another_seed]
+caught | any(f.is_relative_to(x) for x in frozen) -> f in frozen | test_an_official_run_plays_the_frozen_checkpoint
+caught | d = one(given=given, checkpoint=checkpoint and base64.b64encode(checkpoint).decode()) -> d = one(given=given) | test_a_training_run_plays_its_own_checkpoint_files_through_the_runner

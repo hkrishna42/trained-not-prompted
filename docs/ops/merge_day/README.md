@@ -62,17 +62,19 @@ order. Each line is what came out on 28 December from the drafts on main:
 
 ## 4. The code, one branch at a time
 
-A rehearsal on 28 December merged all of them in this order without a conflict. Before each merge: all tests on a scratch copy of the merged tree. `--no-ff`,
+A rehearsal on 28 December merged all of them in this order without a conflict, the amended texts first, and T2.10a's branch after them. All 3,221 tests ran on the
+result: 3,209 passed, 12 are expected failures (T2.3e's), none failed, none skipped. Before each merge: all tests on a scratch copy of the merged tree. `--no-ff`,
 never squashed. Take each commit from the worktree when the day comes, since some still move.
 
-1. T3.7b (needs no signature, goes first if it is not in yet).
+1. T3.7b: in since 56b94f6.
 2. T3.1 at `c065f84` with test-engineer's `cf54dfd`, in one push with the text (B1).
-3. T3.3b (`t3.3b-by-sku`, `dd24c54`), then its comparison, run 2 of `T3.3b-expected.md`, **before** T4.2d (event 3210).
-4. T4.2d (`t42d`), only if T2.9b's text is in.
-5. T2.6c with test-engineer's tests.
-6. T3.5a (`t35a`).
+3. T3.3b (`t3.3b-by-sku`; `dd24c54` in the rehearsal, more tests follow from its first review), then its comparison, run 2 of `T3.3b-expected.md`, **before** T4.2d (event 3210).
+4. T4.2d (`t42d`; `3666716` in the rehearsal, repairs follow from its first review), only if T2.9b's text is in.
+5. T2.6c: test-engineer's `4180741` on `t26c-signal-at-the-end`, which holds sim-engineer's `9907dbb`.
+6. T3.5a (`t35a`; `f7104b3` in the rehearsal), after it has taken over T4.2d's last commit.
+7. T2.10a, if it is not in yet. It needs no signature, but its report reads `storegym.world.K_MAX`, which comes with T2.6c. It has to be in before T2.4 reads a sale.
 
-With T3.1, T3.3b and T4.2d stats-analyst changes three lines of `NULLS` in `analysis/tests/constructed.py` (event 3147). After T3.1's merge the push check stops
+The test kit in `analysis/tests` needs no change (event 3147 is settled by bb20ac2). After T3.1's merge the push check stops
 seven `llm_calls.jsonl` files of 25 December: look at them, then add their run IDs to `docs/ops/looked_at_runs.txt`.
 
 ## 5. The runs, by run-operator from main
