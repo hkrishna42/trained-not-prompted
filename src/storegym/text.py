@@ -30,9 +30,7 @@ Field by field (section 10 -> text), the mapping 14.2 asks T2.7 to document:
 Numbers print exactly: integers without a decimal point, money to the cent, other values in Python's
 shortest round-trip form.
 
-Where env_spec 14.2 (version 1.3.6, as signed at G1) is silent, this module follows D-0179 and D-0180, and
-this docstring is where those rules are written down until the spec takes them at its first amendment
-after the freeze.
+The rules below on replies and on the token count are env_spec 14.2's, which has held them since version 1.4.0.
 
 RULES is the rules text: the mechanics of sections 3 and 6 and the reply's form, with no parameter value,
 true value, demand coefficient, episode length or identity (14.2; protocol 9.2).
