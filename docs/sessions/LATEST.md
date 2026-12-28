@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T20:46:46Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 64/137 done. Ledger: 4766 events.
+== LAB BRIEF 2026-12-28T20:56:51Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 64/137 done. Ledger: 4769 events.
 In flight:
   T2.4 [in_progress] calibration-analyst: Fit and stress the demand model
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -22,14 +22,12 @@ Last handover (2026-12-28T20:44:52Z by lead):
   NEXT: (1) Read the integrity-auditor's note under T2.9c on docs/ops/next_signature_words.txt (agent aa944661e758eb25c); change the words if asked, commit, then send Hari one message with one command. (2) Read the scratch tests of T3.5b's final branch 5dcc2e6d on the signed harness (scratch copy mg-5, tests/runner and experiments/tests); if green, merge it with --no-ff, ./h check, push. (3) One run-opera
   RISKS: Never git add -A: the three run folders in docs/ops/kept_out_runs.txt stay out for good. Never push --all, --mirror or --tags. T3.5b has not been tried on the signed harness before these tests. docs/calibration_report.md and docs/review_packages/T2.4.md are changed and uncommitted on purpose: they n
 Reviews not yet passed:
-  task:T2.4 prof-stats: revise (docs/reviews/task-T2.4__prof-stats__r1.md)
-  task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r1.md)
-  task:T3.3e prof-or: revise (docs/reviews/task-T3.3e__prof-or__r1.md)
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
+  task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r1.md)
+  task:T3.3e prof-or: revise (docs/reviews/task-T3.3e__prof-or__r1.md)
+  task:T2.4 prof-stats: revise (docs/reviews/task-T2.4__prof-stats__r1.md)
   task:T3.5c test-engineer: revise (docs/reviews/task-T3.5c__test-engineer__r1.md)
-Waiting on Hari:
-  Q-043 How may the paper speak about prices? (env_spec 5.2's threshold, D-0036, D-0074. Wanted before any method plays a store made from the recorded sales, so before 
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
