@@ -277,6 +277,18 @@ def test_a_bound_below_what_naive_earned_is_refused(under, refused):
         assert judge(**x)["stops"] == []
 
 
+@pytest.mark.parametrize("over, refused", [(0, False), (0.005, False), (0.02, True)])
+def test_an_oracle_above_the_bound_is_refused(over, refused):
+    """The one test here by the author of analysis/keep.py, for a case that the lead settled before the code: 4.5 calls hindsight "an upper bound on every
+    arm's profit on the same pair", and oracle is an arm. So the pair is refused like a bound below naive's profit, by D-0345's rule."""
+    x = third(naive=0, oracle=MILLION + over, kept=9e5, attempt=8e5, bound=MILLION)
+    if refused:
+        with pytest.raises(ValueError, match="(?=.*oracle)(?=.*dev-1)"):
+            judge(**x)
+    else:
+        assert judge(**x)["stops"] == []
+
+
 def test_what_is_above_the_bound_is_said_by_the_one_rule_there_is(monkeypatch):
     """D-0345, point 4, has it in analysis/confirm.py, and keep.py has no second copy: with another rule in its place, judge() answers by that."""
     from analysis import confirm, keep
