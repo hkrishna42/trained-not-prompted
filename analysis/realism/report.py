@@ -2,12 +2,12 @@
 docs/review_responses/T2.10a-definitions.md ("1.6" and the like are its sections).
 
   ./h run exec --actor <you> --arm calibration --kind analysis --task T2.10 --inputs <T2.4's run>,<the count's run> -- \\
-      env PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= \\
+      env -u UV_WORKING_DIR -u UV_PROJECT PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= \\
           uv run --locked --no-editable --group figures python -m analysis.realism.report \\
           <data folder> <T2.4's run folder> <world set> <the count's run folder> [--simulated]
 
-With that empty folder no compiled file of older code can be in force (D-0382), and with the two empty names nothing that the shell
-sets puts other code in the place of ours (D-0407).
+With that empty folder no compiled file of older code can be in force (D-0382). With the two empty names, and without the two that
+would send uv to another folder, nothing that the shell sets puts other code in the place of ours (D-0407, D-0414).
 The count is analysis/realism/rates.py's: how often such verdicts are right, on simulated sales. Its rates stand beside every row.
 The paper's own report is an official run (protocol 7.1). The harness then asks for a --config too: name the count's, rates.json.
 Both runs have to be in the ledger, with the files that it has. The worlds are known by the hashes in their index, so the run that
