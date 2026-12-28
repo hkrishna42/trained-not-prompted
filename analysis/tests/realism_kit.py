@@ -250,7 +250,9 @@ class Finished:
         for name, source in (("params", self.out / "blobs" / "parameters.json"), ("test_params", self.out / "blobs" / "test_store_parameters.json"), ("operating", runkit.OPERATING), ("calendar", self.folder / m5.CALENDAR)):
             shutil.copy(source, inputs / worldkit.NAMES[name])
         (inputs / worldkit.NAMES["secret"]).write_text(worldkit.SECRET)
-        done = worldkit.command(*worldkit.argv(inputs, out, "--simulated"))
+        self.generator = base / "R-20261228-000000-0a0b1d"
+        with worldkit.registered("smoke", self.generator):  # its result.json goes there, and not to the run that these tests may be in
+            done = worldkit.command(*worldkit.argv(inputs, out, "--simulated"))
         assert done.status == 0, done.text
         shutil.rmtree(inputs)
         shutil.rmtree(out / "sealed")
