@@ -391,6 +391,11 @@ def test_the_recount_of_each_campaign_with_models(tmp_path):
     for entry, why in ((early[0], "is older than the closing note of its block"), (one, "does not name"), (another, "is no note of the integrity-auditor")):
         with pytest.raises(R.Refused, match=f"recount of llm-v1: {entry} {why}"):
             told(llm_v1=entry)
+        then = replace(c, log=replace(c.log, first=True, config=c.log.config | {"recount_models": {"llm-v1": entry}}))
+        assert A.not_yet(then, "llm-A") == NOT_YET, "section 16"
+    lab.close(3)
+    log = checked(lab, ("H2", "H1"), (2,)).log
+    assert not log.first and R.at_first_closing(log, (1, 2, 3)).first
 
 
 def test_the_tables_on_both_sets_of_pairs(campaign):

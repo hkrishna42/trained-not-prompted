@@ -460,6 +460,44 @@ def test_the_sentences_beside_c21(c, made):
     assert texts(found(D.input_shares, c), "H2 C2.1") == [held, UNTRAINED, CLIPPED]
 
 
+def test_the_shares_of_a_check_that_fails_stay(c):
+    c.records["ppo", f"{W1}.constrained", 2, 103]["held_input_days"] = 179
+    c.records["ppo", f"{W1}.P31", 0, 100]["held_input_days"] = 0
+    assert found(D.regimes, c).tables.keys() == {"waits"}
+    f = found(D.input_shares, c)
+    held = {r["on"]: (r["share"], r["103"], r["100"]) for r in of(f, "input_shares", input="held")}
+    assert held["S8"] == ("99.99%", "99.9%", "100.0%") and held[f"S9, {P31}"] == ("97.5%", "100.0%", "75.0%")
+    assert [D.percent(x) for x in (1.0, 0.9999, 0.99999, 0.0, 0.00001, -0.05)] == ["100.0%", "99.99%", "99.999%", "0.0%", "0.001%", "-5.0%"]
+
+
+def without_dev_runs(c, *seeds):
+    return replace(c.log, runs={name: r for name, r in c.log.runs.items() if not (r.campaign == "dev-v1" and r.arm == "ppo" and r.keys[0][3] in seeds)})
+
+
+@pytest.mark.parametrize("where", ["P_test", "development worlds"])
+def test_a_training_seed_without_an_episode(c, where):
+    if where == "P_test":
+        c.records = {k: r for k, r in c.records.items() if k[0] != "ppo" or k[1] not in C.WORLDS or k[3] != 107}
+    else:
+        c.log = without_dev_runs(c, 107)
+    with pytest.raises(R.Refused, match=f"training seed 107 has no episode on {where}"):
+        found(D.input_shares, c)
+
+
+def test_no_share_stands_without_the_final_seeds_on_dev_worlds(c):
+    c.log = without_dev_runs(c, *C.PPO)
+    with pytest.raises(R.Refused, match="recount of dev-v1: ppo's final seeds have no episode there"):
+        found(D.input_shares, c)
+
+
+def test_a_field_that_the_dev_worlds_lack(c):
+    for k in c.records:
+        if k[0] == "ppo" and k[1] in C.WORLDS:
+            c.records[k] |= {"clip_input_days_by_field": c.records[k]["clip_input_days_by_field"] | {"arrivals": {"clipped": 1, "input_days": 9000}}}
+    with pytest.raises(R.Refused, match="`arrivals`"):
+        found(D.input_shares, c)
+
+
 def test_no_sentence_without_a_count_on_the_test_pairs(c):
     for k, r in c.records.items():
         if k[0] == "ppo" and k[1] in C.WORLDS:
@@ -556,6 +594,15 @@ def test_a_recount_that_does_not_hold(c, made, part):
         else:
             with pytest.raises(R.Refused, match=f"recount of {part}: {right} does not name {runs[0]}"):
                 found(call, c)
+
+
+def test_a_recount_in_the_state_under_a_first_closing_note(c, made):
+    """Section 16: a note that names runs of the later state is not on file for the earlier one, and nothing is refused."""
+    c.log.config["recount"] = {part: 10**6 for part in made.early}
+    c.log = replace(c.log, first=True)
+    assert waits(found(D.regimes, c)) == {"S8": f"the held-input days of ppo's episodes there are not yet counted again (T3.10). {CITED}"}
+    assert waits(found(D.input_shares, c)) == dict.fromkeys(PLACES.values(), "not yet counted again (T3.10)")
+    assert {r["input_counts"] for r in of(found(D.costs, c), "costs")} == {"not yet counted again (T3.10)"}
 
 
 def test_a_decision_in_the_place_of_a_note(c, made):
