@@ -646,7 +646,9 @@ def figures_left_out(r: dict) -> list[str]:
 
 
 def questions(r: dict) -> list[str]:
-    return ["The lead files each one with a yes, with `./h question add`, before G2. The answers count small groups too.",
+    return [("The lead files each one with a yes, with `./h question add`, before G2. "
+            f"{AFTER}the answers count small groups too, but for one part. Whether a spread is at its floor is not asked of a department with one to four items (6.2), so a \"no\" on the drawn SKUs does not cover that. "
+            "There calibration-analyst looks in the fit's closed file, and the answer goes to the lead and the integrity-auditor only."),
             table(("Asked if", "Asked"), [(QUESTIONS[q][1], "**yes**" if yes else "no") for q, yes in r["fit"]["questions_for_hari"].items()])]
 
 
