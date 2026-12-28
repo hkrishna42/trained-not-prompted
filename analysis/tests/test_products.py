@@ -129,11 +129,14 @@ def test_the_rebuilt_profit_is_the_simulators_own(moved, policy):
     assert len(set(np.round(mine, 6))) == 5, "the five items earn different profits, so the comparison can fail"
 
 
-def test_the_rebuilt_profit_is_the_runners_profit_by_sku():
+def test_the_rebuilt_episode_is_the_runners_own():
+    """The runner is the second implementation of the profit by SKU, and over all items of the fields of its own record that 5.5's price label reads."""
     w = K.make_world(n=5, t=30, **COSTS)
     rec = K.rollout(K.env_for(w), K.random_policy(3), 7, w["T"]).record
-    summary = dict.fromkeys(evaluate.IDENTITY) | {"arm": "heuristic", "profit": float(rec["reward"].sum())}
-    assert P.rebuilt(w, {k: np.asarray(rec[k]) for k in P.DAYS})["profit"] == pytest.approx(evaluate.by_sku(rec, summary, kind="dev")["profit_by_sku"], abs=1e-8)
+    theirs, of = evaluate.summarize(rec, w, arm="heuristic", kind="dev", run_id="R", campaign=None), P.rebuilt(w, {k: np.asarray(rec[k]) for k in P.DAYS})
+    assert of["profit"] == pytest.approx(evaluate.by_sku(rec, theirs, kind="dev")["profit_by_sku"], abs=1e-8)
+    mine = P.fields(of, np.ones(5, bool))
+    assert mine == pytest.approx({k: theirs[k] for k in mine}, abs=1e-8) and mine["price_change_sku_days"] > mine["above_list_sku_days"] > 0
 
 
 def changed(arm, change=None, **more):
