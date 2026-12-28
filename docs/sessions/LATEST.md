@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T23:33:26Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 68/139 done. Ledger: 4937 events.
+== LAB BRIEF 2026-12-28T23:36:10Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 68/139 done. Ledger: 4938 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
@@ -26,11 +26,10 @@ Last handover (2026-12-28T23:33:23Z by lead):
   NEXT: (1) test-engineer (agent a2c0419526f83581e, sonnet, own worktree) writes part 1 of the brief rec/brief-t35b-r2.md in the scratchpad: read its branch, then start a fresh llm-engineer with part 2 in a new worktree with that branch merged. Then merge, the affected runs from main by run-operator, a section Round 2 on top of docs/review_packages/T3.5b.md, and both reviewers again (prof-rl ad36846d5a9fb
   RISKS: D-0538 waits for Hari and holds only if no arm has played a world of the study before the approval: no T2.8 and no pilot run until then, and none that a choice rests on goes through the runner before T3.5b has passed. Protocol 7.1's sentence on a run without an episodes.jsonl is untrue of one case; 
 Reviews not yet passed:
-  task:T3.5c test-engineer: revise (docs/reviews/task-T3.5c__test-engineer__r1.md)
-  task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r2.md)
-  task:T3.3e prof-or: revise (docs/reviews/task-T3.3e__prof-or__r1.md)
   task:T3.5b integrity-auditor: revise (docs/reviews/task-T3.5b__integrity-auditor__r1.md)
   task:T3.5b prof-rl: revise (docs/reviews/task-T3.5b__prof-rl__r1.md)
+  task:T3.5c test-engineer: revise (docs/reviews/task-T3.5c__test-engineer__r1.md)
+  task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r2.md)
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
 Waiting on Hari:
