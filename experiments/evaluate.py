@@ -10,7 +10,7 @@ declaration at import, env_spec 14.7), loads the arm after the static check, the
 gives the arm an arm view (env_spec 14.5), plays the episode and prints the episode's summary. Its working
 directory and TMPDIR are a temporary directory deleted when the episode ends, it gets no HARNESS_RUN_DIR,
 and it writes no bytecode, so nothing passes from one episode to the next. Decisions: D-0164 (design),
-D-0165 and D-0300 (readings of protocol 5.1), D-0240 (this interface, superseding D-0164's arm interface).
+D-0165, D-0300 and D-0322 (readings of protocol 5.1), D-0240 (this interface, superseding D-0164's arm interface).
 
 The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") with
     make(observation_space, action_space, seed) -> act, and act(obs) -> {"price": int[N], "order": int[N]}.
