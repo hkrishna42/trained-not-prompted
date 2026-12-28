@@ -5,8 +5,10 @@ import json
 
 import constructed as C
 import numpy as np
+from campaigns import BY_CLASS
 
 from analysis import confirm as A
+from analysis import describe
 from analysis import records as R
 
 LAB, W1, W2 = C.Lab, *C.WORLDS  # LAB: the class itself, since a Shop puts its own in its place
@@ -82,16 +84,19 @@ def shelf(rows):
 
 class Shop:
     """The laboratory with its world files. A test changes `add` before it plays:
-    {(arm, or "bound", pair u, SKU) or (..., level of the lead time): what the item earns more}, and `units`: {(arm, u): (units more lost,
-    units more left at the end)}, all on SKU 0."""
+    {(arm, or "bound", pair u, SKU) or (..., level of the lead time) or (..., pricing regime): what the item earns more}; `units`: {(arm, u): (units more lost,
+    units more left at the end)}, all on SKU 0; and `prices`: {(arm, training seed, u, SKU): the price indices of its three days}, with the price itself at list
+    all the same, so that no profit moves. A second version of an arm is named by what stands after the arm: "heuristic, attempt 0"."""
 
     def __init__(self, root, monkeypatch, worlds=None):
         """worlds: {a test world's ID: the fields that its file has otherwise}."""
-        self.root, self.add, self.units, self.sha, self.first, self.lab = root, {}, {}, {}, {}, None
+        self.root, self.add, self.units, self.prices, self.sha, self.first, self.lab, self.version = root, {}, {}, {}, {}, {}, None, ""
         shop = self
 
         class Lab(LAB):
-            def run(self, arm, name=W1, seeds=C.SEEDS, *, change=None, days=None, **more):
+            def run(self, arm, name=W1, seeds=C.SEEDS, *, change=None, days=None, version="", **more):
+                shop.version = version
+
                 def fill(records, skus):
                     for r, line in zip(records, skus, strict=True):
                         shop.fill(r, line)
@@ -108,6 +113,8 @@ class Shop:
         monkeypatch.setattr(R, "ROOT", root)
         monkeypatch.setattr(A, "TEST_WORLDS", 2)
         monkeypatch.setattr(A, "TEST_SEEDS", 4)
+        monkeypatch.setattr(describe, "DEV_WORLDS", 2)
+        monkeypatch.setattr(describe, "DEV_SEEDS", 4)
         monkeypatch.setitem(A.ALPHA, "H4", 0.025)  # eight pairs cannot reject at 0.025/9
 
     def file(self, name, family, first, j=0, path=None, **moved):
@@ -123,7 +130,8 @@ class Shop:
         u = first + r["eval_seed"] % 1000
         v = values(arm, u, (r["train_seed"] or 100) - 100, j)
         for i in range(6):
-            v[i] += self.add.get((arm, u, i), 0) + self.add.get((arm, u, i, j), 0)
+            keys = {(arm, u, i), (arm + self.version, u, i), (arm, u, i, j), (arm, u, i, r["pricing_regime"])}
+            v[i] += sum(self.add.get(key, 0) for key in keys)
         return u, j, v
 
     def fill(self, r, line):
@@ -141,7 +149,10 @@ class Shop:
         u, _, v = self.by_sku(r["arm"], r)
         lost, left = (np.array([units.get(r["arm"], 0) + more, *[units.get(r["arm"], 0)] * 5], float)
                       for units, more in zip((LOST, LEFT), self.units.get((r["arm"], u), (0, 0)), strict=True))
-        return days(v, lost, left)
+        played = days(v, lost, left)
+        for i in range(6):
+            played["price_index"][:, i] = self.prices.get((r["arm"], r["train_seed"], u, i), 5)
+        return played
 
     # -- campaigns -----------------------------------------------------------------------------------------------------
     def repeat(self, name, text, exit=0):
@@ -156,12 +167,19 @@ class Shop:
         lab.event("run_end", "run-operator", {"run_id": rid, "exit": exit, "seconds": 1.0, "files": {name: {"sha": R.sha(file), "bytes": file.stat().st_size}}})
         return rid
 
-    def play(self, *, study=None, pilot=False, later=None, close=(1, 3), listed=None, **more):
-        """Section 1's campaign: blocks 1 and 3 with oracle-list on both worlds; `study` {family: its two levels}, block 4; `pilot`."""
+    def play(self, *, study=None, pilot=False, versions=False, dev=False, s8=False, later=None, close=(1, 3), listed=None, **more):
+        """Section 1's campaign: blocks 1 and 3 with oracle-list on both worlds; `study` {family: its two levels}, block 4; `pilot`, with two `versions` of the
+        heuristic; `dev`, S7's runs of dev-v1 without a reference arm; `s8`, with the integrity-auditor's second count of its held-input days."""
         arms = [*((a, None) for a in FIVE), *(("ppo", k) for k in C.PPO)]
+        self.add |= {("heuristic, attempt 0", u, 1): -10 for u in range(1, 9)} | {("ppo", u, 0, "constrained"): -6 for u in range(1, 9)}
         shifted = [(w, f, i, f"{w}.{f}.up{i}") for f in study or {} for i in (1, 2) for w in C.WORLDS]
 
         def on_the_list(lab):
+            for w in C.WORLDS if s8 else ():
+                twin = {"base_world_id": w, "pricing_regime": "constrained"}
+                self.file(f"{w}.constrained", "test", self.first[w][0], **twin)
+                for arm, k in arms:
+                    lab.line(1, arm, f"{w}.constrained", C.SEEDS, campaign="tier1-v1", tseed=k, **twin)
             C.lists(lab, arms=(*FIVE, "oracle-list"))
             for w, f, i, name in shifted:
                 value = study[f][i - 1]
@@ -179,12 +197,26 @@ class Shop:
         def after(lab):
             for w in C.WORLDS:
                 (more.get("swap") or {}).get(("oracle-list", w), lambda lab, w=w: lab.run("oracle-list", w))(lab)
-            for w, first in ((D1, 1), (D2, 5)) if pilot else ():
+            for w in C.WORLDS if s8 else ():
+                for arm, k in arms:
+                    run = lab.run(arm, f"{w}.constrained", tseed=k, change=on_held_inputs if arm == "ppo" else None)
+                    counted.extend([run["run_id"]] if arm == "ppo" else [])
+            for w, first in ((D1, 1), (D2, 5)) if pilot or dev else ():
                 path = f"worlds/open/dev/{w}.json"
                 self.file(w, "dev", first, path=path)
                 lab.moved[w] = dict(C.PLAIN)
-                for arm in (*FIVE[:4], "oracle-list"):
-                    lab.run(arm, w, DEV_SEEDS, campaign="pilot-v1", declared="dev", family="dev", path=path)
+                on_dev = {"declared": "dev", "family": "dev", "path": path}
+                for arm in (*FIVE[:4], "oracle-list") if pilot else ():
+                    frozen = {"freezes": {"arm:heuristic": "tree-heuristic-5"}} if versions and arm == "heuristic" else {}
+                    lab.run(arm, w, DEV_SEEDS, campaign="pilot-v1", change=by_class, **on_dev, **frozen)
+                if versions:
+                    lab.run("heuristic", w, DEV_SEEDS, campaign="pilot-v1", change=by_class, version=", attempt 0", freezes={"arm:heuristic": "tree-heuristic-0"}, **on_dev)
+                for arm, k in (("heuristic", None), ("pto", None), *(("ppo", k) for k in (0, *C.PPO))) if dev else ():
+                    lab.run(arm, w, DEV_SEEDS, campaign="dev-v1", tseed=k, version=", training seed 0" if k == 0 else "",
+                            freezes={f"arm:{x}": f"tree-{x}" for x in (arm, "naive", "oracle", "hindsight")}, **on_dev)
+            if versions:
+                told = {"heuristic": {"heuristic": "tree-heuristic-5", "heuristic, attempt 0": "tree-heuristic-0"}}
+                lab.config["versions"] = {"pilot-v1": [told, lab.decision("The two versions of the heuristic in pilot-v1.")]}
             for _, _, _, name in shifted:
                 for arm, k in arms:
                     if later is None or not later(lab, arm, name, k):
@@ -192,7 +224,18 @@ class Shop:
             if later and not shifted:
                 later(lab)
 
+        def on_held_inputs(records, skus):
+            for r in records:
+                r["held_input_days"] = r["days_run"]
+
+        def by_class(records, skus):
+            for r in records:
+                r.update(BY_CLASS)
+
+        counted = []
         lab = self.lab = C.base(self.root, listed=on_the_list, later=after, close=(*close, 4) if study else close, **more)
+        if s8:
+            lab.config["recount"] = {"S8": lab.note(f"ppo's held-input days, counted again, agree in {', '.join(counted)}.", "integrity-auditor")["seq"]}
         lab.config |= {"exact_pricing_share": self.repeat("quality.json", json.dumps(quality())), "pto_cases": self.repeat("rows.jsonl", shelf(twenty()))}
         return lab
 

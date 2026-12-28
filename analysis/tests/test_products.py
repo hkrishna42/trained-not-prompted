@@ -17,6 +17,7 @@ from test_bound import WORDS as OF_CONFIRM
 from test_results import twice
 
 from analysis import confirm as A
+from analysis import describe
 from analysis import products as P
 from analysis import records as R
 from experiments import evaluate, t33_report
@@ -45,15 +46,14 @@ def about(*x):
     return pytest.approx(x[0] if len(x) == 1 else list(x), abs=6e-7)
 
 
-def added(shop, families=("H2", "H1"), lost=(), first=False, **config):
-    """What products.add puts into the one result. lost: episodes of the pilot, (arm, world, seed), that this run does not have. first: as in the copy for a
-    block's first closing note. config: keys of the configuration that this run has."""
+def added(shop, families=("H2", "H1"), first=False, both=False, **config):
+    """What products.add puts into the one result. first: as in the copy for a block's first closing note. both: after T3.7d's part, as in confirm.py's run.
+    config: keys of the configuration that this run has."""
     c = A.fallback(shop.checked(families, **config))
-    for key in ((*x, None) for x in lost):
-        del next(run.records for run in c.log.runs.values() if run.campaign == "pilot-v1" and key in run.records)[key]
     res = A.results(c, families)
     res.first = first
-    P.add(res, c)
+    for add in (describe.add, P.add) if both else (P.add,):
+        add(res, c)
     R.other_runs(c, res.used, sorted(res.used))  # every run that it read is an official one that ended ok
     return res
 
@@ -365,7 +365,8 @@ def test_a_comparison_that_was_not_distinguished_has_no_side_to_hold(shop):
 
 def test_beside_a_model_the_split_says_what_is_not_counted_again_yet(whole):
     """E41: the words are confirm.py's (D32)."""
-    for config, words in ({}, "days on which a fallback acted: not yet counted again (T4.9)"), ({"recount_models": YES}, ""):
+    counted = whole.lab.decision("The fallback days of llm-v1 are taken as they are, and not counted again.")
+    for config, words in ({}, "days on which a fallback acted: not yet counted again (T4.9)"), ({"recount_models": {"llm-v1": counted}}, ""):
         rows = added(whole, **config).tables["by_source"]
         assert {(r["comparison"], r["not_yet"]) for r in rows} == {("C2.1", ""), ("C2.2", ""), ("C1 llm-A", words)}
 
@@ -518,6 +519,70 @@ def test_with_every_item_from_one_source_its_rows_are_the_stores(tmp_path, monke
                 assert store["estimate"] == about(main[store["comparison"]][store["figure"].removeprefix("H4b ")]) and store["pairs"] == 8
     assert row(res.closed["by_source"], comparison="C2.1", group="data")["estimate_own_errors"].keys() == {"ppo"}
     assert said(res, "S10 C2.1") == ["Every item is in the group items whose price elasticity counts as calibrated (6), so there is nothing to split."]
+
+
+S8 = {  # section 3: (estimate, lower end, upper end) over the store and on each source, and on `data` the values of seeds 100 and 109
+    "S8 ppo against heuristic": ((0.084375, 0.020833, 0.148750), (0.15, 0.086667, 0.213333), (-0.09, -0.133333, -0.046667), (0, -0.043333, 0.043333), (0.12, 0.18)),
+    "S8 ppo against pto": ((0.129375, 0.080833, 0.178750), (0.216667, 0.184444, 0.248889), (-0.13, -0.173333, -0.086667), (0.08, 0.036667, 0.123333), (0.186667, 0.246667)),
+    "S8 heuristic against pto": ((0.045, 0.03, 0.06), (0.066667, 0.033333, 0.1), (-0.04, -0.04, -0.04), (0.08, 0.08, 0.08), None)}
+
+
+def test_s8s_comparisons_by_source(shop):
+    shop.play(s8=True)
+    res = added(shop, ("H2",), both=True)
+    for name, (*figures, by_seed) in S8.items():
+        for group, (estimate, *ends) in zip(("whole store", *SOURCES), figures, strict=True):
+            r = row(res.closed["by_source"], comparison=name, group=group)
+            assert (r["estimate"], r["interval_95"], r["pairs"], r["result"]) == (about(estimate), about(*ends), 8, ""), (name, group)
+            open_ = row(res.tables["by_source"], comparison=name, group=group)
+            assert ("estimate" in open_) == (group == "whole store") and open_["items"] == (6 if group == "whole store" else 2)
+            assert group == "whole store" or open_["note"].startswith("held back: ")
+        assert [row(res.closed["by_source"], comparison=name, group=g)["share_of_gap"] for g in SOURCES] == about(2 / 3, 1 / 6, 1 / 6)
+        seeds = [r for r in res.closed["seed_values"] if (r["comparison"], r["group"], r["figure"]) == (name, "data", "difference")]
+        assert [(r["100"], r["109"]) for r in seeds] == ([about(*by_seed)] if by_seed else [])
+        assert not said(res, f"S10 {name}")
+    assert said(res, "S10 S8") == [NOT_PUBLIC] and row(res.closed["by_source"], comparison="C2.1", group="data")["estimate"] == about(0.19)
+    assert not any(r["comparison"].startswith("S8") for r in res.tables.get("seed_values", []))
+
+
+def test_s8s_split_stands_only_where_s8_stands(shop):
+    shop.play(s8=True)
+    res = added(shop, ("H2",), both=True, recount={})
+    assert {r["comparison"] for r in res.closed["by_source"]} == {"C2.1", "C2.2"} and not said(res, "S10 S8")
+    with pytest.raises(R.Refused, match="S8.*describe.py"):
+        added(shop, ("H2",))
+
+
+def test_with_enough_items_s8s_split_is_open(shop, monkeypatch):
+    monkeypatch.setattr(P, "TEN", 2)
+    shop.play(s8=True)
+    res = added(shop, ("H2",), both=True)
+    r = row(res.tables["by_source"], comparison="S8 ppo against heuristic", group="data")
+    assert (r["estimate"], r["interval_95"], r["result"]) == ("0.150", "0.087 to 0.213", "") and not said(res, "S10 S8")
+
+
+def test_the_price_label_by_source(shop):
+    """5.5's label on each source's own items, for the arms and the pairs of T3.7d's table."""
+    shop.prices = {("heuristic", None, u, 0): (5, 6, 6) for u in (1, 2)} | {("ppo", 100, u, i): (5, 4, 3) for u in range(1, 9) for i in (2, 3)}
+    shop.play()
+    res = added(shop)
+    classical = ("naive", "heuristic", "pto", "ppo", "oracle", "oracle-list", "hindsight")
+    for on, arms in ("P_test", classical), ("P_LLM", (*classical, "llm-A")):
+        rows = {(r["group"], r["arm"]): r for r in res.closed["price_labels_by_source"] if r["on"] == on}
+        assert rows.keys() == {(g, arm) for g in SOURCES for arm in arms}
+        assert {k: (r["episodes"], r["labelled"], r["by_price_changes"], r["by_share_above_list"], r["share"], r["share_95"]) for k, r in rows.items() if r["labelled"]} == {
+            ("data", "heuristic"): (8, 2, 0, 2, "0.250", "0.000 to 0.500"), ("weak", "ppo"): (80, 8, 8, 0, "0.100", "0.000 to 0.300")}
+        assert [rows["weak", "ppo"][str(k)] for k in C.PPO] == ["1.000", *["0.000"] * 9] and rows["weak", "ppo"]["warning"] == FEW
+    assert all(r.keys() == {"on", "group", "arm", "items", "note"} for r in res.tables["price_labels_by_source"])
+    assert said(res, "S10 price label") == [NOT_PUBLIC]
+
+
+def test_with_enough_items_the_price_label_by_source_is_open(whole, monkeypatch):
+    monkeypatch.setattr(P, "TEN", 2)
+    res = added(whole)
+    assert {r["share"] for r in res.tables["price_labels_by_source"]} == {"0.000"} and not said(res, "S10 price label")
+    rows = {r["null_value"]: (r["in_the_open_file"], r["in_the_closed_file_alone"]) for r in res.tables["intervals_of_products"]}
+    assert rows["none"] == (88, 0)
 
 
 def test_the_price_labels_fields_by_source():
@@ -890,13 +955,18 @@ def test_the_pairs_left_out_of_both_lists_are_listed(shop):
     """5.4: each with its reason, on the test pairs and on the pilot's."""
     shop.add["oracle", 2, 5] = -250
     shop.play(pilot=True)
-    res = added(shop, lost=[("naive", S.D1, 1002), ("oracle", S.D2, 1000)])
-    listed = {on: [(r["pair"], r["reason"]) for r in res.tables["gap_pairs_left_out"] if r["on"] == on] for on in LISTS}
-    assert listed == {"test pairs": [(f"{W1}/1", "D is 0 or less")], "development worlds": [
-        (f"{S.D1}/1001", "D is 0 or less"), (f"{S.D1}/1002", "no episode of naive"), (f"{S.D2}/1000", "no episode of oracle")]}
-    assert [(r["sum_of_D"], r["pairs"], r["pairs_left_out"]) for r in res.tables["gap"]] == [("2200.0", 7, 1), ("1600.0", 5, 3)]
-    res = added(shop, fallback=YES, fallback_words=WORDS, lost=[("hindsight", S.D1, 1003)])
-    assert [(r["on"], r["pair"], r["reason"]) for r in res.tables["gap_pairs_left_out"]] == [("development worlds", f"{S.D1}/1003", "no episode of hindsight")]
+    res = added(shop)
+    assert [(r["on"], r["pair"], r["reason"]) for r in res.tables["gap_pairs_left_out"]] == [
+        ("test pairs", f"{W1}/1", "D is 0 or less"), ("development worlds", f"{S.D1}/1001", "D is 0 or less")]
+    assert [(r["sum_of_D"], r["pairs"], r["pairs_left_out"]) for r in res.tables["gap"]] == [("2200.0", 7, 1)] * 2
+
+
+@pytest.mark.parametrize("arm, config, total", [("naive", {}, "2200.0"), ("oracle", {}, "2200.0"), ("hindsight", {"fallback": YES}, "2620.0")])
+def test_a_pair_that_an_anchor_lost_is_listed_with_the_anchors_name(shop, arm, config, total):
+    shop.play(**broken(arm))
+    res = added(shop, **config, **({"fallback_words": WORDS} if config else {}))
+    assert [(r["on"], r["pair"], r["reason"]) for r in res.tables["gap_pairs_left_out"]] == [("test pairs", f"{W1}/3", f"no episode of {arm}")]
+    assert row(res.tables["gap"], on="test pairs")["sum_of_D"] == total and row(res.tables["gap"], on="test pairs")["pairs"] == 7
 
 
 def test_the_row_of_a_level_says_where_its_left_out_pairs_are(found):
@@ -955,17 +1025,27 @@ def test_the_pairs_left_out_beside_the_triggers_have_their_reasons(shop):
     """On pair u = 2 the store has no gap. On u = 4 only the items without a loss of naive have none: D is 140 - 200 = -60 there and 200 over the store."""
     shop.add |= {("oracle", 2, 5): -250, ("oracle", 4, 0): 200, ("bound", 4, 0): 200, ("oracle", 4, 5): -200}
     shop.play(pilot=True)
-    res = added(shop, lost=[("heuristic", S.D1, 1002)])
+    res = added(shop)
     listed = {f: [(r["pair"], r["reason"]) for r in res.closed["without_naives_losses_left_out"] if r["figure"] == f] for f in ("NS_dev(heuristic)", "PS_dev")}
     both = [(f"{S.D1}/1001", "D is 0 or less"), (f"{S.D1}/1003", "D over these items is 0 or less")]
-    assert listed == {"NS_dev(heuristic)": [both[0], (f"{S.D1}/1002", "no episode of heuristic"), both[1]], "PS_dev": both}
+    assert listed == {"NS_dev(heuristic)": both, "PS_dev": both}
 
 
-def test_an_episode_that_the_heuristic_lacks_is_drawn_and_dropped(shop):
-    shop.play(pilot=True)
-    rows = {r["figure"]: r for r in added(shop, lost=[("heuristic", S.D1, 1002)]).closed["without_naives_losses"]}
-    assert {k: (r["mean"], r["mean_95"], r["pairs"]) for k, r in rows.items()} == {
-        "NS_dev(heuristic)": (about(0.331933), about(0.264706, 0.352941), 7), "PS_dev": (about(0.136555), about(0.10084, 0.207983), 8)}
+def test_beside_the_trigger_stands_the_version_of_the_heuristic_that_was_kept(shop):
+    """10.1. Attempt 0 earns 10 less on SKU 1; with it the figure would be 0.302521."""
+    shop.play(pilot=True, versions=True)
+    res = added(shop)
+    assert row(res.closed["without_naives_losses"], figure="NS_dev(heuristic)")["mean"] == about(0.352941)
+    assert row(res.tables["products_held_to_the_bound"], on="pilot-v1")["compared"] == 48
+    with pytest.raises(R.Refused, match="two versions of heuristic"):
+        added(shop, versions={})
+
+
+def test_a_pilot_in_which_an_arm_lacks_a_pair_is_refused(shop):
+    lab = shop.play(pilot=True)
+    lab.config["stale"] = {next(e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and (e["data"]["campaign"], e["data"]["arm"]) == ("pilot-v1", "naive")): YES}
+    with pytest.raises(R.Refused, match="pilot-v1 has 4 development pairs of naive"):
+        added(shop)
 
 
 def test_the_count_of_plans_without_a_markdown_waits_for_the_freeze_on_development_worlds(whole):
@@ -1043,6 +1123,32 @@ def test_a_pilot_episode_above_its_bound_is_named_with_its_run(shop):
 
 
 WORDS = {"the naive-to-oracle gap": "the gap between the naive rule and the hindsight bound", "naive-to-oracle gap": "gap between the naive rule and the hindsight bound"}
+
+
+def test_both_campaigns_on_development_worlds_are_held_to_the_bound(shop):
+    """E45. Without an official run of a campaign its row says so."""
+    shop.play(pilot=True, dev=True)
+    held = {r["on"]: (r["compared"], r["without_a_bound"], r["note"]) for r in added(shop).tables["products_held_to_the_bound"]}
+    assert held == {"the blocks read": (136, 0, ""), "pilot-v1": (40, 0, ""), "dev-v1": (128, 0, "")}
+
+
+def test_a_campaign_that_was_not_played_says_so(shop):
+    shop.play()
+    held = {r["on"]: (r["compared"], r["note"]) for r in added(shop).tables["products_held_to_the_bound"]}
+    assert held == {"the blocks read": (136, "")} | {name: (0, f"no official run of campaign {name}") for name in ("pilot-v1", "dev-v1")}
+
+
+@pytest.mark.parametrize("played, more, name, campaign", [
+    ({"versions": True}, {("heuristic, attempt 0", 3, 4): 16}, f"heuristic/{S.D1}/1002/-", "pilot-v1"), ({"dev": True}, {("ppo, training seed 0", 3, 4): 17.5}, f"ppo/{S.D1}/1002/0", "dev-v1")])
+def test_a_run_that_only_a_development_table_shows_is_held_to_the_bound_too(shop, played, more, name, campaign):
+    """Attempt 0 of the pilot's heuristic, and the tuning seed in S7: 26 on SKU 4, where the bound is 25."""
+    shop.add |= more
+    lab = shop.play(pilot=True, **played)
+    with pytest.raises(R.Refused, match=rf"{name} of (R-[-\w]+)\. A beaten bound") as stop:
+        added(shop)
+    run = re.search(r"of (R-[-\w]+)\.", str(stop.value))[1]
+    assert next(e["data"]["campaign"] for e in lab.events if e["type"] == "run_start" and e["data"]["run_id"] == run) == campaign
+    assert row(added(shop, above_bound={f"{name} of {run}": YES}).tables["products_held_to_the_bound"], on=campaign)["above"] == 1
 
 
 def test_under_the_fallback_the_bound_takes_the_oracles_place(shop):
@@ -1217,7 +1323,7 @@ def test_the_open_files_do_not_tell_two_stores_apart_that_differ_in_closed_figur
 @pytest.mark.parametrize("families, zero, delta", [(("H2", "H1"), 35, 0), (("H2", "H1", "H4"), 35 + 2 * 9, 2 * 6)])
 def test_how_many_secondary_intervals_there_are(whole, families, zero, delta):
     rows = {r["null_value"]: (r["in_the_open_file"], r["in_the_closed_file_alone"]) for r in added(whole, families).tables["intervals_of_products"]}
-    assert (rows["0"], rows.get("0.05", (0, 0)), rows["none"]) == ((zero - 13, 13), (delta, 0), (43 - 5, 5))
+    assert (rows["0"], rows.get("0.05", (0, 0)), rows["none"]) == ((zero - 13, 13), (delta, 0), (88 - 50, 50))
 
 
 # ------------------------------------------------------------------------------------------------------ 11. the fixed sentences
@@ -1283,7 +1389,7 @@ def test_every_word_of_mine_is_on_the_page_that_prof_stats_reads():
 def test_the_pages_list_names_places_that_the_code_has():
     """Section 13's column "Where" is what a reviewer goes by."""
     rows = re.findall(r"^\| (E\d+) \| .* \| ((?:`[\w.]+`(?:, )?)+) \| .*$", (ROOT / "docs" / "review_responses" / "T3.7e-expected.md").read_text(), re.MULTILINE)
-    assert [name for name, _ in rows] == [f"E{i}" for i in range(1, 45)]
+    assert [name for name, _ in rows] == [f"E{i}" for i in range(1, 47)]
     for name, where in rows:
         for place in re.findall(r"`([\w.]+)`", where):
             owner, _, member = place.rpartition(".")
