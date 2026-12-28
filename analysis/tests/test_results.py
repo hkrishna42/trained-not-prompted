@@ -572,9 +572,15 @@ def test_all_five_families(tmp_path):
     claims = json.loads((tmp_path / "all" / "constructed_claims.json").read_text())
     assert {k: v for k, v in claims.items() if k.endswith(".verdict")} == {f"{family}.verdict": v for family, v in judged.items()}
     assert with_all["metrics"] == {"comparisons_with_a_test": 2 + 1 + 2 + 2 + 2 * 2, "tests_made": 7 * 4 + 2 * 8}
-    lab.config["h3_descriptive"] = True
+    for value in (True, "D-0099"):  # 12.5 (N2)
+        lab.config["h3_descriptive"] = value
+        with pytest.raises(R.Refused, match=f"names {value}, which is not a decision"):
+            A.results(c, ("H3",))
+    lab.config["h3_descriptive"] = None
+    assert A.results(c, ("H3",)).verdicts == {"H3": judged["H3"]}
+    lab.config["h3_descriptive"] = cut = lab.decision("H3 is descriptive (10.9).")
     fewer = A.results(checked(lab, families), families, SENS)
-    assert fewer.verdicts["H3"] == "descriptive (10.9)" and not any(x["place"].startswith("H3") for x in fewer.sentences)
+    assert fewer.verdicts["H3"] == f"descriptive (10.9, {cut})" and not any(x["place"].startswith("H3") for x in fewer.sentences)
     A.write(fewer, c, sorted(fewer.used), tmp_path / "fewer", constructed=True)
     without = json.loads((tmp_path / "fewer" / "constructed_result.json").read_text())
     assert without["planned"] == A.planned(1, 0, True) and without["metrics"]["comparisons_with_a_test"] == 2 + 1 + 2 + 2 * 2

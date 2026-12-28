@@ -972,7 +972,7 @@ def test_h3_is_judged_for_each_comparison():
     gone = found(up, up, lost=[("pac-A", (slice(None), 0, 0))])
     assert gone["C3.2"].main.n == 0 and A.standing("H3", gone) == "C3.1 supported; C3.2 not supported: no pair left"
     assert A.standing("H3", found(up[:6], up[:6])) == "descriptive: with 6 pairs planned, its tests could not reject (section 1)"
-    assert A.standing("H3", found(up, down), cut=True) == "descriptive (10.9)"
+    assert A.standing("H3", found(up, down), cut="D-0009") == "descriptive (10.9, D-0009)"  # 12.5 (N2)
 
 
 def test_a_family_without_a_comparison_has_no_result():

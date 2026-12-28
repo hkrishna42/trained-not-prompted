@@ -1514,7 +1514,7 @@ def results(c, families, sens=None):
     def say(place, texts, abstract=()):
         res.sentences += [{"place": place, "where": where, "text": t} for where, said in (("results", texts), ("abstract", abstract)) for t in said]
 
-    def rest(family, found, cut=False):
+    def rest(family, found, cut=None):
         """H3 and H5. 13.2 has no sentence for their results, so what is written is what follows one."""
         res.verdicts[family] = standing(family, found, cut)
         for name, s in found.items() if not res.verdicts[family].startswith("descriptive") else ():
@@ -1535,6 +1535,8 @@ def results(c, families, sens=None):
         if "H2" in families:
             res.title = title(c21, c22, found)
     if "H3" in families:
+        if config["h3_descriptive"]:
+            c.log.decision(config["h3_descriptive"])  # 10.9: each cut is a decision
         rest("H3", {n: study(n, *H3[n], base_pairs(c, 3, (H3[n][1],)), alpha_h3(config["h3"])) for n in H3 if n in config["h3"]}, config["h3_descriptive"])
     if "H4" in families:
         ran = {(f, d): found for f, d in DIRECTIONS if (found := shift_worlds(c, f, d))}
@@ -1559,12 +1561,12 @@ def results(c, families, sens=None):
     return res
 
 
-def standing(family, found, cut=False):
-    """Section 1 on H3 and H5: descriptive if 10.9 made the family so, or if the pairs on its list are too few for its tests to
+def standing(family, found, cut=None):
+    """Section 1 on H3 and H5: descriptive if a decision under 10.9 made the family so, or if the pairs on its list are too few for its tests to
     reject. Pairs lost later do not change it (W11). Otherwise H3 has a verdict for each comparison, and H5 one (section 1, 7.5)."""
     few = [len(s.data.pairs) for s in found.values() if not could_reject(len(s.data.pairs), s.alpha)]
     if cut or few:
-        return "descriptive (10.9)" if cut else f"descriptive: with {min(few)} pairs planned, its tests could not reject (section 1)"
+        return f"descriptive (10.9, {cut})" if cut else f"descriptive: with {min(few)} pairs planned, its tests could not reject (section 1)"
     if family == "H3" and found:
         return "; ".join(f"{name} {verdict([s]) if s.main.n else 'not supported: no pair left'}" for name, s in found.items())
     return verdict(found.values())

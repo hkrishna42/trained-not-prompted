@@ -18,7 +18,7 @@ The configuration is one JSON object:
   lists          {block: [its list file, then each later version]}
   models         {arm that calls a model: {name, date, config, prompt}}, the last two the frozen sha256
   h1, h3, held   the models of H1, the comparisons of H3 (as "C3.1"), the family-directions of 4.3's held set ("d_L up")
-  h3_descriptive true if 10.9 has made H3 descriptive
+  h3_descriptive the decision by which 10.9 has made H3 descriptive, or null
   decisions      [{id, stop, runs, episode, outcome (one of the three below), known (was a score known?), reason?}]. stop is the
                  number of one of 7.1's stops, "family", or "10.4" for a retry that is left out. One on stop 4 resolves nothing:
                  what covers a missing episode is in 7.1's own list
