@@ -15,7 +15,6 @@ import stores as S
 from arms import data, ten
 from campaigns import as_a_run
 from test_bound import WORDS as OF_CONFIRM
-from test_one_run import numbers
 from test_results import runs_of, twice
 
 from analysis import confirm as A
@@ -260,9 +259,9 @@ def test_a_curve_by_source(found):
     assert result == {"slope_own": slope, "slope_nominal": slope, "outermost_own": ["holds", OTHER, "does not hold"], "H4b outermost_own": h4b,
                       "H4b outermost_nominal": h4b}
     assert {row(rows, figure=f"H4b outermost_{scale}", group="whole store")["result"] for scale in ("own", "nominal")} == {"0.05 lies inside"}
-    assert said(found, "S10 H4 heuristic d_L up, slope") == [
+    assert said(found, "S10 H4 heuristic d_L up slope") == [
         f"{OPENING}{DATA} only, and not for {WEAK} and {EDGE}. For {WEAK} both intervals lie on the other side of zero.{BOTH}"]
-    assert said(found, "S10 H4 heuristic d_L up, outermost level") == said(found, "S10 C2.1")
+    assert said(found, "S10 H4 heuristic d_L up outermost level") == said(found, "S10 C2.1")
 
 
 def test_on_which_side_of_the_smallest_difference_of_interest_an_interval_lies():
@@ -275,7 +274,7 @@ def test_on_which_side_of_the_smallest_difference_of_interest_an_interval_lies()
 def test_a_curve_without_a_change_has_nothing_to_split(found):
     rows = [r for r in found.closed["by_source"] if r["comparison"] == "H4 heuristic f_S up" and r["figure"].startswith("slope")]
     assert len(rows) == 8 and {r["result"] for r in rows} == {""} and all(r["estimate"] == about(0) for r in rows)
-    assert said(found, "S10 H4 heuristic f_S up, slope") == [f"No change was established, {NOTHING}"]
+    assert said(found, "S10 H4 heuristic f_S up slope") == [f"No change was established, {NOTHING}"]
     open_ = {(r["comparison"][13:16], r["group"]): r["estimate"] for r in found.tables["by_source"] if r["figure"] == "slope_own"}
     assert (open_["f_S", "data"], open_["f_S", "whole store"], open_["d_L", "weak"], open_["d_L", "whole store"]) == ("0.000", "0.0000", "0.0100", "-0.0186"), (
         "a small group's slope has the fourth digit for lead time alone (E44)")
@@ -288,7 +287,7 @@ def test_a_slope_that_changed_on_one_scale_only_has_nothing_to_split(whole):
     main.falls = (main.falls[0], replace(main.falls[1], p=1.0))
     assert main.joint == "one"
     P.add(res, c)
-    assert said(res, "S10 H4 heuristic d_L up, slope") == [f"No change in the same direction was established on both scales, {NOTHING}"]
+    assert said(res, "S10 H4 heuristic d_L up slope") == [f"No change in the same direction was established on both scales, {NOTHING}"]
 
 
 def test_a_slope_with_one_interval_on_the_other_side_says_which():
@@ -330,6 +329,7 @@ def test_a_pair_that_the_main_comparison_does_not_have_is_in_no_split(shop):
         for group, mean in zip(("whole store", *SOURCES), by, strict=True):
             r = row(res.closed[table], group=group, on="test pairs")
             assert (r["mean"], r["pairs"]) == (about(mean), 7)
+    assert len(res.closed["gap_over_profit"]) == 7 and f"{W1}/1" not in {r["pair"] for r in res.closed["gap_over_profit"]}
 
 
 def test_a_pair_on_which_only_the_source_has_no_gap(shop):
@@ -408,6 +408,7 @@ def test_beside_a_model_the_split_says_what_is_not_counted_again_yet(whole):
         assert {(r["comparison"], r["not_yet"]) for r in rows} == {("C2.1", ""), ("C2.2", ""), ("C1 llm-A", words)}
         assert {(r["arm"], r["not_yet"]) for r in res.closed["arms_by_source"]} == {("ppo", ""), ("heuristic", ""), ("pto", ""), ("llm-A", words)}
         assert {s["place"]: s["not_yet"] for s in res.sentences if "not_yet" in s} == ({"S10 C1 llm-A": words} if words else {})
+        assert ("S10.C1.llm-A.results.1.of.1" in of_sentences(res)) == (not words)
         assert ("by_source.C1.llm-A.difference.data.estimate" in res.claims) == (not words) and "by_source.C2.1.difference.data.estimate" in res.claims, "D43"
 
 
@@ -906,8 +907,7 @@ def test_without_the_class_with_an_episode_that_an_arm_lost_to_its_own_error(sho
         {arm: about(second[0])}, {arm: about(*second[1])}, {arm: second[2]}, {arm: about(lowest)}]
     sentences = said(res, "S14 C2.2")
     assert len(sentences) == 2 and sentences[1] == says and "0.2525" not in opens(res)
-    again = {k: v for k, v in of_sentences(res).items() if k.startswith(f"S14.C2.2.{arm}.")}
-    assert again.keys() == {f"S14.C2.2.{arm}.{field}" for field in ("x", "interval")} and all(v in says for v in again.values())
+    assert {k: v for k, v in of_sentences(res).items() if k.startswith("S14.C2.2.")} == {f"S14.C2.2.results.{i}.of.2": x for i, x in enumerate(sentences, 1)}
 
 
 FOURTEEN = (
@@ -953,7 +953,6 @@ def test_a_decision_in_the_place_of_the_official_runs(whole):
     there = "the value recorded in docs/reviews/task-T3.2__prof-or__r2.md"
     assert said(res, "S14 C2.2") == [FOURTEEN.format(*[there] * 4)] and said(res, "S14 H4 pto d_L up") == [f"not available ({YES})"]
     assert res.tables["exact_pricing_share"][0]["mean"] == f"not available ({YES})" and said(res, "S11 exact pricing share") == [f"not available ({YES})"]
-    assert not [k for k in of_sentences(res) if "case" in k or k.startswith("S11")], "13.2: no number where a decision stands in the run's place"
 
 
 @pytest.mark.parametrize("key, name", [("pto_cases", "rows.jsonl"), ("exact_pricing_share", "quality.json")])
@@ -1434,16 +1433,19 @@ def of_sentences(res):
     return {k.removeprefix("sentences."): v for k, v in res.claims.items() if k.startswith("sentences.")}
 
 
-def test_every_figure_of_an_open_sentence_is_a_claim(found):
-    """13.2: a person types no number of a sentence."""
-    at = {"5.4.kinds": {"items": "33.3%", "gap": "30.0%"}, "5.4.items": {"loss": "20.0%", "three": "80.0%"}, "S13": {"items": "4 items"},
-          "S14.C2.2": {"mean": "0.981", "case_1": "0.910", "case_2": "0.890", "case_18": "0.870", "n": "3", "N": "12", "x": "0.069", "interval": "-0.014 to 0.153",
-                       "difference": "0.152"},
-          "S14.H4.pto.d_L.up": {"case_18": "0.870", "case_19": "0.970", "case_20": "0.990"}, "S14.H4.pto.f_S.up": {"n_J": "7", "N": "12", "n": "3"},
-          "S11.exact.pricing.share": {"problems_solved": "4", "problems": "5", "cases_solved": "10", "cases": "15", "mean": "29.5%", "lowest": "15.0%", "highest": "50.0%",
-                                      "planner_mean": "26.0%", "lives": "3 and 7"}}
-    assert of_sentences(found) == {f"{place}.{field}": v for place, fields in at.items() for field, v in fields.items()}
+def test_each_open_sentence_is_one_claim_as_a_whole(found):
+    """13.2, D-0403. The page's list in section 11: S12's sentence is none, and S10's on C1 waits for the recount."""
+    places = ["5.4 kinds", "5.4 items", "S13", "S14 C2.2", "S14 H4 pto d_L up", "S14 H4 pto f_S up", "S11 exact pricing share", "S10 C2.1", "S10 C2.2", "5.6", "8.4 d_L up", "S11",
+              "S10 price label", *(f"S10 H4 heuristic {key} up {what}" for key in ("d_L", "f_S") for what in ("slope", "outermost level"))]
+    assert of_sentences(found) == {f"{place.replace(' ', '.')}.results.1.of.1": said(found, place)[0] for place in places}
+    assert {s["place"] for s in found.sentences if not s["place"].startswith("H")} == {*places, "S12", "S10 C1 llm-A"}
     assert found.claims["by_source.C2.1.difference.data.seeds_with_its_sign"] == "10 of 10"
+
+
+def test_no_fixed_sentence_but_s12s_has_a_sign_that_tex_would_not_print():
+    """Event 3798: the harness escapes % and _ alone."""
+    fixed = [(name, text) for of in (P.SAYS, P.RULED, P.MINE) for name, text in of.items()]
+    assert [name for name, text in fixed if A.NOT_AS_TYPED.search(re.sub(r"\{\w+\}", "", text))] == ["S12"]
 
 
 OPEN_TABLES = {"by_source", "class_by_level", "exact_pricing_share", "gap", "gap_by_item", "gap_by_kind", "gap_over_profit", "intervals_of_products", "beside_the_pricing_share",
@@ -1466,20 +1468,19 @@ def test_every_open_figure_of_a_table_is_a_claim(shop, monkeypatch, ten, tables)
     assert ten == 10 or want["price_labels_by_source.P_test.data.ppo.share"] == "0.000"
 
 
-@pytest.mark.parametrize("ten", [10, 2])
-def test_every_number_of_an_open_sentence_is_a_claim_or_one_of_its_own_words(whole, monkeypatch, ten):
-    monkeypatch.setattr(P, "TEN", ten)
-    res = added(whole, ("H2", "H4"))
-    own, known = ({x for v in of for x in numbers(v)} for of in ([re.sub(r"\{\w+\}", "", t) for t in (*P.SAYS.values(), *P.RULED.values(), *P.MINE.values())], res.claims.values()))
-    mine = [s["text"] for s in res.sentences if s["place"].startswith(("5.", "8.4", "S1"))]
-    assert len(mine) >= 15 and not {x for text in mine for x in numbers(text)} - own - known
-    assert ten == 10 or {k: v for k, v in of_sentences(res).items() if k.startswith("S13")} == {"S13.gain": "0.075", "S13.range": "0.050 to 0.100", "S13.difference": "0.107"}
+def test_with_enough_drawn_items_the_stores_static_gain_is_open_and_no_sources(whole, monkeypatch):
+    """Section 10's row for 30, 12 and 8 items, with three in the place of ten: each source has two items, and four are drawn."""
+    monkeypatch.setattr(P, "TEN", 3)
+    res = added(whole)
+    assert {r["group"]: r.get("mean") for r in res.tables["static_gain"]} == {"whole store": "0.075"} | dict.fromkeys(SOURCES)
+    assert {k: v for k, v in of_sentences(res).items() if k.startswith("S13")} == {
+        "S13.results.1.of.2": STATIC, "S13.results.2.of.2": "A reader cannot recompute this gain from the public files (D-0307)."}
 
 
 def test_the_sentence_if_the_planner_never_played_the_rule_and_without_markdowns(shop, monkeypatch):
     monkeypatch.setattr(S, "KINDS", {m: ("exact",) * 6 for m in (1, 3)})
     shop.play()
-    assert said(added(shop), "5.4 kinds") == [NEVER] and "5.4.kinds.items" not in of_sentences(added(shop))
+    assert said(added(shop), "5.4 kinds") == [NEVER]
     assert said(added(shop, markdowns=False), "5.4 kinds") == [NEVER.replace(" with expiry-triggered markdowns", "")]
 
 
@@ -1519,7 +1520,7 @@ def test_every_word_of_mine_is_on_the_page_that_prof_stats_reads():
 def test_the_pages_list_names_places_that_the_code_has():
     """Section 13's column "Where" is what a reviewer goes by."""
     rows = re.findall(r"^\| (E\d+) \| .* \| ((?:`[\w.]+`(?:, )?)+) \| .*$", (ROOT / "docs" / "review_responses" / "T3.7e-expected.md").read_text(), re.MULTILINE)
-    assert [name for name, _ in rows] == [f"E{i}" for i in range(1, 48)]
+    assert [name for name, _ in rows] == [f"E{i}" for i in range(1, 49)]
     for name, where in rows:
         for place in re.findall(r"`([\w.]+)`", where):
             owner, _, member = place.rpartition(".")

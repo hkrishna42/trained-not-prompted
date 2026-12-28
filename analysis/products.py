@@ -176,7 +176,7 @@ class Page:
     """The open and the closed files of one result. Every row goes in full into the closed one."""
 
     def __init__(self, res):
-        self.res, self.mine, self.intervals = res, set(), Counter()
+        self.res, self.mine, self.said, self.intervals = res, set(), [], Counter()
 
     def put(self, name, row, may, *, null="none", counted=True, digits=3, hide=(), note=""):
         """may: OPEN, LET_OUT, CLOSED (the row's name and its number of items stay) or UNSEEN; it has no default, so that no row is open by oversight. null: the
@@ -204,25 +204,18 @@ class Page:
         for k, v in row.items() if not row.get("not_yet") else ():  # T3.7d's D43
             for arm, x in () if k in (*WHO, *hide) else v.items() if isinstance(v, dict) else [("", v)]:
                 if re.fullmatch(FIGURE, text := str(show(k, x))):
-                    self.claim(text, name, *who, k, arm)
+                    key = re.sub(r"[ ,().]+", ".", ".".join(filter(None, (name, *who, k, arm))))
+                    assert key not in self.res.claims, f"two figures give the claim {key}"
+                    self.res.claims[key] = text
 
-    def claim(self, value, *names):
-        key = re.sub(r"[ ,().]+", ".", ".".join(filter(None, names)))
-        assert key not in self.res.claims, f"two figures give the claim {key}"
-        self.res.claims[key] = str(value)
-
-    def say(self, place, text, may, instead=HELD, of="", not_yet="", **fields):
-        """text: a sentence, or a template with these fields, each of which is a claim as the sentence prints it, but for one in words (13.2). of: the arm that a
-        second estimate is about. instead: what stands in its place in the copy for a first closing note, where a small group's figures are closed. not_yet:
-        confirm.not_yet's words, beside a sentence on a model's result (E41)."""
-        beside = {"not_yet": not_yet} if not_yet else {}
+    def say(self, place, text, may, instead=HELD, not_yet="", **fields):
+        """text: a sentence, or a template with these fields. instead: what stands in its place in the copy for a first closing note, where a small group's
+        figures are closed. not_yet: confirm.not_yet's words, beside a sentence on a model's result (E41)."""
+        text, beside = text.format(**fields), {"not_yet": not_yet} if not_yet else {}
         if may == LET_OUT and self.res.first:
-            self.close(place, text.format(**fields), **beside)
+            self.close(place, text, **beside)
             text = instead
-        self.res.sentences.append({"place": place, "where": "results", "text": text.format(**fields)} | beside)
-        for field, value in fields.items():
-            if f"{{{field}}}" in text and re.match(describe.NUMBER, str(value)):
-                self.claim(value, "sentences", place, of, field)
+        self.said.append({"place": place, "where": "results", "text": text} | beside)
 
     def close(self, place, text, **beside):
         self.put("sentences", {"place": place, "text": text} | beside, UNSEEN)
@@ -231,8 +224,11 @@ class Page:
         """For groups.json (D-0307): how many items stand behind a table's groups, and whether their figures are open."""
         self.res.groups[name] = {g: {"items": len(x), "open": may(g) in (OPEN, LET_OUT) and not (may(g) == LET_OUT and self.res.first)} for g, x in items.items()}
 
-    def count(self):
-        """7.5's count: every printed interval once, and how many of them stand in the closed file alone (E29)."""
+    def finish(self):
+        """The sentences, each a claim as a whole (E48) unless it waits. S12's is none: it has no figure of the run, and Greek letters, which TeX would not print.
+        And 7.5's count: every printed interval once, and how many of them stand in the closed file alone (E29)."""
+        self.res.sentences += self.said
+        self.res.claims |= A.sentence_claims(x for x in self.said if "not_yet" not in x and x["place"] != "S12")
         for null in dict.fromkeys(["0", *(n for n, _ in self.intervals)]):
             self.put("intervals_of_products", {
                 "null_value": null, "in_the_open_file": self.intervals[null, True], "in_the_closed_file_alone": self.intervals[null, False]}, OPEN)
@@ -449,8 +445,8 @@ def results_of(x):
         side = {"ahead": 1, "behind": -1}.get(m.lead, 0)
         return [("", ("difference",), side, (a if side > 0 else b,), RULED["not distinguished"])]
     side = {"above": 1, "below": -1}.get(m.last, 0)
-    return [(", slope", ("slope_own", "slope_nominal"), {"rose": 1, "declined": -1}.get(m.joint, 0), (a, b), RULED["no change" if m.joint == "none" else "one scale"]),
-            (", outermost level", ("outermost_own",), side, (a if side > 0 else b,), RULED["not distinguished"])]
+    return [(" slope", ("slope_own", "slope_nominal"), {"rose": 1, "declined": -1}.get(m.joint, 0), (a, b), RULED["no change" if m.joint == "none" else "one scale"]),
+            (" outermost level", ("outermost_own",), side, (a if side > 0 else b,), RULED["not distinguished"])]
 
 
 def left_out(page, name, data, may, how=A.MAIN):
@@ -729,7 +725,7 @@ def without_class(page, c, items, x, twenty):
     page.say("S14 C2.2", SAYS["S14"], OPEN if ten else LET_OUT, **{f"case_{k}": printed(twenty[k], 3) for k in (1, 2, 18)}, mean=printed(twenty["mean"], 3), n=n, N=of_all,
              x=show(f.estimate), interval=show(f.ends), difference=A.num(x.main.estimate))
     for arm, (estimate, ends) in f.own.items():
-        page.say("S14 C2.2", RULED["S14 own errors"], OPEN if ten else LET_OUT, of=arm, episodes=A.episodes(second[arm][1]), arm=A.trained(arm, x.name), x=show(estimate),
+        page.say("S14 C2.2", RULED["S14 own errors"], OPEN if ten else LET_OUT, episodes=A.episodes(second[arm][1]), arm=A.trained(arm, x.name), x=show(estimate),
                  interval=show(ends))
     return n, of_all
 
@@ -737,7 +733,7 @@ def without_class(page, c, items, x, twenty):
 # --------------------------------------------------------------------------- the two official runs of X8, or a decision
 def repeated(c, key, name, used):
     """(the file, the run) of the official run that the configuration names under key, or (None, the decision) if that says that the work cannot be repeated
-    (E30, E32). Never a number typed into the configuration."""
+    (E30, E32). Never a number typed into the configuration. That it ended ok, R.other_runs holds of every run in used."""
     named = c.log.config.get(key)
     if not named:
         raise R.Refused(f"the configuration has no `{key}`, the official run that has {name}, or the decision that it cannot be made (7.1)")
@@ -745,7 +741,7 @@ def repeated(c, key, name, used):
         c.log.decision(named)
         return None, named
     run = c.log.runs.get(named)
-    what = "is no official run" if run is None else "did not end ok" if not run.ok else R.files_differ(run, []) or (
+    what = "is no official run" if run is None else R.files_differ(run, []) or (
         "" if (run.folder / name).is_file() else f"has no {name}")
     if what:
         raise R.Refused(f"`{key}` names {named}: {what} (7.1)")
@@ -1015,7 +1011,7 @@ def everything(page, c):
     page.groups("by_source", sources, let_out.get)
     beside_pricing_claims(page, c, parts, sources, ten)
     if "C2.1" not in res.studies:
-        page.count()
+        page.finish()
         return
 
     main = res.studies["C2.1"]
@@ -1062,4 +1058,4 @@ def everything(page, c):
             for j, count in enumerate(level):
                 page.put("class_by_level", {"curve": key, "level": j, "combinations": count}, OPEN if j in (0, len(level) - 1) else UNSEEN, note=MINE["levels"])
             page.say(f"S14 H4 {other} {key}", SAYS["S14 shorter"], OPEN, n_J=level[-1], N=of_all, n=n)
-    page.count()
+    page.finish()
