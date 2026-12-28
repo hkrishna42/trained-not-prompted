@@ -15,6 +15,7 @@ import stores as S
 from arms import data, ten
 from campaigns import as_a_run
 from test_bound import WORDS as OF_CONFIRM
+from test_one_run import without_the_words
 from test_results import runs_of, twice
 
 from analysis import confirm as A
@@ -410,6 +411,14 @@ def test_beside_a_model_the_split_says_what_is_not_counted_again_yet(whole):
         assert {s["place"]: s["not_yet"] for s in res.sentences if "not_yet" in s} == ({"S10 C1 llm-A": words} if words else {})
         assert ("S10.C1.llm-A.results.1.of.1" in of_sentences(res)) == (not words)
         assert ("by_source.C1.llm-A.difference.data.estimate" in res.claims) == (not words) and "by_source.C2.1.difference.data.estimate" in res.claims, "D43"
+
+
+def test_no_open_table_has_a_models_figure_without_the_words(whole, monkeypatch):
+    """T3.7d's check on this part's tables, with two in the place of ten, so that the price label by source is open too."""
+    monkeypatch.setattr(P, "TEN", 2)
+    counted = whole.lab.decision("The fallback days of llm-v1 are taken as they are, and not counted again.")
+    assert without_the_words(added(whole).tables) == []
+    assert {name for name, _ in without_the_words(added(whole, recount_models={"llm-v1": counted}).tables)} == {"by_source", "price_labels_by_source", "seed_values"}
 
 
 def test_a_descriptive_family_gets_neither_a_verdict_nor_a_sentence(whole):
