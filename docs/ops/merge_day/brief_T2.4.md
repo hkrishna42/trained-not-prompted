@@ -61,6 +61,7 @@ and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after
   `days.items_with_an_unscored_holdout_day` says how many items stand behind `holdout_checks.days` and the candidates' `holdout_days`;
   `inputs.prices_not_in_whole_cents` counts price records that could all be one item's. If the first is one to four, or the second is not 0, the file
   stays out of git until the lead and the auditor have ruled (D-0409, D-0411, event 3917). `share_off_reference` closes by itself since D-0411.
+  The realism report (T2.10) copies the number of scored days, so if the first is one to four its open files wait for the same ruling (event 4082).
 - `blobs/` stays out of git and lies directly in the run's folder (event 3019). calibration-analyst may read `parameters.json`, `estimates.json`,
   `weak_estimates.json`, `skus.json` and `result_with_small_groups.json` to find a fault. No value of a single item goes into a page, a note, a
   message or a commit, and none of a group with fewer than five items (D-0307, D-0329).
@@ -83,7 +84,14 @@ and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after
   without a break stands beside it. The operating values were written under env_spec 1.3.1 and protocol v1.5.8, and the fit is made under the
   amended texts; no value of the 48 rows changed.
 - If the open record leaves out a number that env_spec asks for, because one to four items stand behind it (the suspect share by class, the
-  lasting share at a level), the report says so and why, and T7.1's deviations table gets a row (D-0409).
+  lasting share at a level, the corners by source, the distribution of the static gain over list), the report says so and why, and T7.1's deviations
+  table gets a row (D-0409). If the corners of the `data` SKUs are closed, the report still gives the answer of the 10% test and the number of SKUs
+  with a corner (prof-stats, event 4093).
+- `price_variation` leaves out the items whose price never moved on a fitted day, so with every such figure stands "of the items whose price moved on a
+  fitted day, <n> of <items in the department>"; where <n> is left out for a small department, `items_with_no_own_estimate` over all items stands
+  instead. A share printed as 0.0 beside five or more items means less than 0.0005 and not none; none is `items` 0 (prof-stats, event 4093).
+- The truncated masses only as env_spec 5.2 prints them, in per cent and rounded: with all their digits the smallest and the largest give the `s_i` of
+  two SKUs (integrity-auditor, event 4091).
 - The number of drawn SKUs (D-0334), and how large the fitted dispersions, `s_i` and loadings are, because D-0270 and D-0273 rest on assumed ones.
 - Suspect departments: if a department is small, whether two open records together tell one item's label (integrity-auditor, second review).
 
