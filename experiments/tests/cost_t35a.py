@@ -11,7 +11,8 @@ such start. Both must give the same profit and the same four counts, or the scri
 
 check_cpu_s is what the check of compiled files takes of an episode through the runner (D-0377): the runner's own files once, and the arm's
 two three times: before the arm starts, in its own process and after the episode. It is timed where no compiled file lies, so that each
-source is compiled twice, which is the dearest case."""
+source is compiled twice, which is the dearest case. The script fails if the check takes more than a twentieth of the episode's CPU time
+(D-0400, point 5; event 3751)."""
 import json
 import os
 import resource
@@ -74,7 +75,7 @@ def main():
                     "curve_episodes": CURVE, "curve_runner_cpu_h": CURVE * mean["runner_cpu_s"] / 3600, "curve_more_cpu_h": CURVE * more / 3600},
         "rows": rows, "checkpoint_bytes": len(raw), "load_average": load, "cpus": os.cpu_count(), "torch": torch.__version__,
         "note": "a simulated store and a policy that has learned nothing; for planning only, never for the paper"}, indent=1) + "\n")
-    sys.exit(not all(r["same"] for r in rows))
+    sys.exit(not all(r["same"] for r in rows) or check > mean["runner_cpu_s"] / 20)
 
 
 if __name__ == "__main__":

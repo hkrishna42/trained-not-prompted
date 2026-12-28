@@ -34,6 +34,7 @@ FIELDS -= {"infrastructure_failure"}  # named in the row on model calls, but a f
 NOT_FOR_THESE_ARMS = ("held_input_days", "untrained_input_days", "clip_input_days", "clip_input_days_by_field",
                       "order_qmax_setdowns", "hindsight_bound")
 CLASSES = ("short", "medium", "non_perishable")
+ARM_SEED = 0xAC79DE943E6B94F6  # env_spec 14.5: the first 16 hexadecimal digits of sha256("prereg-v1|arm|1000|0"), for world()'s key 1000 and seed 0
 
 
 def world(sku=None, **kw):
@@ -196,7 +197,7 @@ def test_a_trained_arms_counts_come_from_its_input_counts_on_every_days_raw_inpu
     w = world()
     d = ev.play(arm, w, 0, kind="dev", run_id="R", campaign=None, train_seed=104)
     s = d["summary"]
-    assert d["process"]["files"] == {name: ev.sha256(text.encode()) for name, text in files.items()}
+    assert d["process"]["files"] == {name: hashlib.sha256(text.encode()).hexdigest() for name, text in files.items()}
     [(days, ck)] = [json.loads(x) for x in (tmp_path / "calls").read_text().splitlines()]
     ep = K.rollout(K.env_for(w), lambda o, t: {"price": np.full(3, 5), "order": np.ones(3, dtype=np.int64)}, 0, 21)
     assert np.shape(days) == (21, 3, 2) and ck == {"names": "the frozen checkpoint"}
@@ -227,7 +228,7 @@ def test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value(tmp_p
     d = ev.play(arm, world(), 0, kind="dev", run_id="R", campaign=None)
     s = d["summary"]
     assert s["privileged"] is True and "reference_report" not in s
-    assert d["by_sku"]["reference_report"] == {"bound": 1e9, "seed": ev.arm_seed(world(), 0), "methods": {"dp": 3}, "skus": [{"value": 1.5}] * 3}
+    assert d["by_sku"]["reference_report"] == {"bound": 1e9, "seed": ARM_SEED, "methods": {"dp": 3}, "skus": [{"value": 1.5}] * 3}
     assert s["hindsight_bound"] == (1e9 if arm == "hindsight" else None)
     json.dumps(d, allow_nan=False)
 
@@ -472,16 +473,26 @@ def test_what_an_arm_printed_before_a_signal_ended_it_is_in_its_log(tmp_path, mo
 
 
 def test_an_arms_process_does_not_outlive_a_failure_of_the_runner():
-    start = time.monotonic()
-    with pytest.raises(KeyError), ev.child("the arm's process", [sys.executable, "-c", "import time; time.sleep(30)"]):
+    """The process says who it is and then sleeps, whatever becomes of its input."""
+    said, start = "import json, os, time; print(json.dumps({'pid': os.getpid()}), flush=True); time.sleep(30)", time.monotonic()
+    with pytest.raises(KeyError), ev.child("the arm's process", [sys.executable, "-c", said]) as ask:
+        pid = ask({})["pid"]
         raise KeyError
-    assert time.monotonic() - start < 20                         # leaving the block waits for the process
+    with pytest.raises(ProcessLookupError):                      # it is gone when the block is left (event 3638)
+        os.kill(pid, 0)
+    assert time.monotonic() - start < 20                         # and did not end by itself
 
 
-@pytest.mark.parametrize("counts", ['{"profit": 10**6}', '{"held_input_days": 0.5}', '{"held_input_days": True}',
-                                    '{"clip_input_days_by_field": {"on_hand": "9"}}'])
+ALL_FOUR = {"held_input_days": 0, "untrained_input_days": 0, "clip_input_days": 0, "clip_input_days_by_field": {"on_hand": {"clipped": 0, "input_days": 9}}}
+
+
+@pytest.mark.parametrize("counts", [ALL_FOUR | {"profit": 10**6}, ALL_FOUR | {"held_input_days": 0.5}, ALL_FOUR | {"held_input_days": True},
+                                    ALL_FOUR | {"held_input_days": -1}, ALL_FOUR | {"clip_input_days_by_field": {"on_hand": "9"}},
+                                    {k: v for k, v in ALL_FOUR.items() if k != "held_input_days"}],
+                         ids=["another name", "one half", "a truth value", "below zero", "a text", "a name missing"])
 def test_counts_that_are_not_whole_numbers_under_5_1s_names_fail_the_run(tmp_path, monkeypatch, counts):
-    """The counts are the arm's process's own word (D-0332), so nothing else may come in with them."""
+    """The counts are the arm's process's own word (D-0332), so nothing else may come in with them. Each set has all four names but for the
+    fault, or summarize() would refuse it anyway (events 3640 and 3647)."""
     plant(monkeypatch, tmp_path / "tree", {"experiments/arms/ppo.py": FAKE_PPO, "experiments/ppo/train.py":
           f"import numpy as np\ndef features(obs):\n    return obs['on_hand']\ndef input_counts(days, checkpoint):\n    return {counts}\n"})
     with pytest.raises(RuntimeError, match="gives counts that protocol 5.1 does not have"):
