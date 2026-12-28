@@ -7,6 +7,7 @@ from itertools import product
 import numpy as np
 import pytest
 from realism_kit import WINDOW, Slow, factor_of, in_long_runs, made, point_95, record
+from scipy.optimize import brentq
 from scipy.stats import nbinom
 
 from analysis import confirm
@@ -301,13 +302,16 @@ def test_a_wrong_level_is_no_price_response():
 
 
 def test_a_fit_without_a_finite_answer_is_infinitely_far():
-    """All sales at the lowest price, or none there; and a resample that drew no other week."""
+    """All sales at the lowest price, or none there; and resamples that drew no other week, once they are more than 5%."""
     v, m = np.array([[0.0, 0.5, 0.0]]), np.ones((1, 3))
-    assert compare.factors(np.array([[0.0, 9, 0]]), m, v) == [math.inf]
-    assert compare.factors(np.array([[9.0, 0, 9]]), m, v) == [-math.inf]
-    drawn = np.array([[1.0, 1, 1], [0, 3, 0], [3, 0, 0], [1, 2, 0]])
-    f = compare.factors(np.array([[2.0, 4, 2]]), m, v, by_week=drawn)
-    assert f[[0, 3]] == pytest.approx([2 * math.log(2)] * 2) and np.isinf(f[[1, 2]]).all()
+    assert compare.PriceFit(np.array([[0.0, 9, 0]]), m, v).factor() == math.inf
+    assert compare.PriceFit(np.array([[9.0, 0, 9]]), m, v).factor() == -math.inf
+    fitted = compare.PriceFit(np.array([[2.0, 4, 2]]), m, v)
+    f = fitted.factor()
+    assert f == pytest.approx(2 * math.log(2))
+    for useless in ([0.0, 3, 0], [3.0, 0, 0]):
+        drawn = lambda n, useless=useless: np.array([useless] * n + [[1.0, 2, 0]] * (40 - n))
+        assert fitted.reach(fitted.by_week, f, drawn(2)) == pytest.approx(0, abs=1e-8) and fitted.reach(fitted.by_week, f, drawn(3)) == math.inf
 
 
 def test_one_lasting_move_of_one_item_counts_once():
@@ -323,17 +327,24 @@ def test_one_lasting_move_of_one_item_counts_once():
     assert (row["items_with_a_move"], row["item_store_weeks_off_the_reference"]) == (10, 2 * 13 + 9)
 
 
-def test_the_solver_settles_for_every_resample():
-    """A step of 0 ends the search. (Once it threw the search halfway to its far end, again and again.)"""
+@pytest.mark.parametrize("n", [400, 419])
+def test_the_margin_needs_no_fit_of_each_resample(n):
+    """The program looks only at the sign of each resample's score. Here every resample is fitted, by weeks and by items, and
+    the 95% point of the distances is taken from the list."""
     r, side = made(seed=17)
     pair = compare.Pair(r, side)
     y, m, v = pair.price_weeks(np.arange(20))
-    f = compare.factors(y, m, v, by_week=pair.drawn.weeks[:3000])
-    for b in (0, 1, 2999):  # the score at the answer is 0
-        w = pair.drawn.weeks[b]
-        e = w * m * np.exp(f[b] * v)
-        assert ((w * y * v).sum(1) - (w * y).sum(1) * (e * v).sum(1) / e.sum(1)).sum() == pytest.approx(0, abs=1e-6)
-    assert np.isfinite(f).all() and np.abs(compare.factors(y, m, v, by_week=pair.drawn.weeks[:3000], start=5.0) - f).max() < 1e-8
+    fitted, weeks, items = compare.PriceFit(y, m, v), pair.drawn.weeks[:n], pair.drawn.items(10)[:n, r.item]
+
+    def root(times):
+        def score(f):
+            e = times * m * np.exp(f * v)
+            return ((times * y * v).sum(1) - (times * y).sum(1) * (e * v).sum(1) / np.where(e.sum(1) > 0, e.sum(1), 1)).sum()
+        return brentq(score, -50, 50, xtol=1e-12)
+    f = fitted.factor()
+    assert f == pytest.approx(root(np.ones(y.shape)), abs=1e-10)
+    assert fitted.reach(fitted.by_week, f, weeks) == pytest.approx(point_95([abs(root(w) - f) for w in weeks]), abs=1e-8)
+    assert fitted.reach(fitted.by_series, f, items) == pytest.approx(point_95([abs(root(w[:, None]) - f) for w in items]), abs=1e-8)
 
 
 # ---------------------------------------------------------------- rows without a result
@@ -349,7 +360,7 @@ def test_a_row_needs_five_items_and_for_prices_five_with_a_move():
 
 def test_a_price_factor_without_a_finite_answer_has_no_result(monkeypatch):
     r, side = made(seed=21)
-    monkeypatch.setattr(compare, "factors", lambda *a, **k: np.array([math.inf]))
+    monkeypatch.setattr(compare.PriceFit, "factor", lambda self: math.inf)
     row = one(compare.compare(r, side, groups()), "prices")
     assert row["verdict"] is None and row["why_none"] == "the fit has no finite answer"
 

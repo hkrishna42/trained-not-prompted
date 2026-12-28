@@ -14,6 +14,7 @@ from functools import cache, cached_property
 from typing import NamedTuple
 
 import numpy as np
+from scipy.optimize import brentq
 from scipy.special import betainc, gammaln
 from scipy.stats import norm
 from scipy.stats import t as student
@@ -177,10 +178,14 @@ def resample(sums, difference, weeks) -> tuple[np.ndarray, np.ndarray]:
     return estimate, np.where(np.isnan(far), math.inf, far)
 
 
+def scaled(point: float, n: int) -> float:
+    """The margin, from what 95% of the distances stay within: times the factor for n units."""
+    return float(point * math.sqrt(n / (n - 1)) * student.ppf(0.975, n - 1) / norm.ppf(0.975))
+
+
 def margin(distances, n: int) -> float:
-    """What 95% of the distances stay within, times the factor for n units."""
     at = -(-19 * len(distances) // 20) - 1
-    return float(np.partition(distances, at)[at] * math.sqrt(n / (n - 1)) * student.ppf(0.975, n - 1) / norm.ppf(0.975))
+    return scaled(np.partition(distances, at)[at], n)
 
 
 # ---------------------------------------------------------------- 1.6: the verdicts
@@ -236,7 +241,10 @@ class Pair:
         self.starts = np.flatnonzero(np.diff(r.week, prepend=-1))
         self.drawn = drawn or draws(len(self.starts))
         self.lift, self.at_reference = s.lift[:, window], ((1 - s.pi) * np.exp(s.log_mean))[:, window]
-        self.high = self.sim.high()
+
+    @cached_property
+    def high(self) -> np.ndarray:
+        return self.sim.high()
 
     def by_week(self, mine, *quantities) -> np.ndarray:
         """Price weeks x quantities, added up over the scored days of these item-stores."""
@@ -301,11 +309,12 @@ class Pair:
         behind = {"items_with_a_move": len(items), "item_store_weeks_off_the_reference": int(((m > 0) & (v != 0)).sum())}
         if len(items) < FEW:
             return {**behind, "verdict": None, "why_none": "fewer than five items with a price move"}
-        f = float(factors(y, m, v)[0])
+        fitted = PriceFit(y, m, v)
+        f = fitted.factor()
         if math.isinf(f):
             return {**behind, "verdict": None, "why_none": "the fit has no finite answer"}
-        by_week = margin(np.abs(factors(y, m, v, by_week=self.drawn.weeks, start=f) - f), len(self.starts))
-        by_item = margin(np.abs(factors(y, m, v, by_series=self.drawn.items(len(items))[:, at], start=f) - f), len(items))
+        by_week = scaled(fitted.reach(fitted.by_week, f, self.drawn.weeks), len(self.starts))
+        by_item = scaled(fitted.reach(fitted.by_series, f, self.drawn.items(len(items))[:, at]), len(items))
         verdict, there = judge(f, max(by_week, by_item), PRICE_LIMITS, none=1.0)
         return {**interval(f, max(by_week, by_item)), "margin_by_week": by_week, "margin_by_item": by_item, "limit": list(PRICE_LIMITS), "verdict": verdict,
                 "a_difference_is_there": there, **behind}
@@ -334,48 +343,48 @@ def compare(r: Record, s: Side, groups: dict, drawn: Draws | None = None, seen=N
 
 
 # ---------------------------------------------------------------- 2.4: the price factor
-def factors(y, m, v, by_week=None, by_series=None, start: float = 1.0) -> np.ndarray:
-    """2.4's f in each resample: the Poisson fit of a_j m exp(f v) to y with a free level a_j for each item-store. y, m, v:
-    item-stores x price weeks. by_week or by_series: how often each week, or item-store, is drawn, resamples x units; without
-    them there is one fit, to everything. Infinite where the fit has no finite answer."""
-    off = (m > 0) & (v != 0)
-    some = off.any(axis=1)  # an item-store that never leaves its reference price has no say
-    y, m, v, off = y[some], m[some] / m[some].sum(axis=1, keepdims=True), v[some], off[some]
-    drawn = by_week if by_week is not None else by_series[:, some] if by_series is not None else None
-    if drawn is None:
-        return _factors(y, m, v, off, None, None, start)
-    parts = np.array_split(drawn, -(-len(drawn) // CHUNK))
-    return np.concatenate([_factors(y, m, v, off, *((p, None) if by_week is not None else (None, p)), start) for p in parts])
+class PriceFit:
+    """2.4's f: the Poisson fit of a_j m exp(f v) to y, with a free level a_j for each item-store. y, m, v: item-stores x price
+    weeks. The score falls in f. So a resample's factor lies above a value exactly where the resample's score there is above 0,
+    and the interval asks for no more: no resample is fitted by itself."""
 
+    def __init__(self, y, m, v):
+        self.some = ((m > 0) & (v != 0)).any(axis=1)  # an item-store that never leaves its reference price has no say
+        self.y, self.m, self.v = y[self.some], m[self.some], v[self.some]
+        self.least = 1e-12 * self.y.sum()              # a score this near 0 is rounding
 
-def _factors(y, m, v, off, weeks, series, start) -> np.ndarray:
-    j, w = np.nonzero(off)
-    first = np.flatnonzero(np.diff(j, prepend=-1))  # where each item-store's weeks off the reference price begin
-    each, x = lambda how, a: how.reduceat(a, first, axis=1), v[j, w]
-    drawn = np.ones((1, len(j))) if weeks is None else weeks[:, w]
-    at_reference, sold = ((a.sum(axis=1)[None] if weeks is None else weeks @ a.T) for a in (m * ~off, y))
-    times = 1.0 if series is None else series
-    moved = each(np.add, drawn * (y[j, w] * x))
-    # The score is Σ moved - sold x (mean lift at f). It has a root if some sales lie below the highest lift, and some above the lowest.
-    rest = [each(how, np.where(drawn > 0, x, none)) for how, none in ((np.maximum, -math.inf), (np.minimum, math.inf))]
-    high, low = np.maximum(rest[0], np.where(at_reference > 0, 0.0, -math.inf)), np.minimum(rest[1], np.where(at_reference > 0, 0.0, math.inf))
-    total = lambda a: (times * np.where(sold > 0, a, 0.0)).sum(axis=1)
-    with np.errstate(invalid="ignore"):
-        room, least = [total(sold * high - moved), total(moved - sold * low)], 1e-9 * total(sold)
-    f = np.full(len(room[0]), float(start))
-    below, above, mass = np.full(len(f), -FARTHEST), np.full(len(f), FARTHEST), drawn * m[j, w]
-    for _ in range(200):
-        with np.errstate(invalid="ignore", divide="ignore"):
-            e = mass * np.exp(f[:, None] * x)
-            whole = at_reference + each(np.add, e)
-            mean, square = each(np.add, e * x) / whole, each(np.add, e * x**2) / whole
-            score, slope = total(moved - sold * mean), total(sold * (square - mean**2))
-            below, above = np.where(score > 0, f, below), np.where(score > 0, above, f)
-            new = f + score / slope
-        new = np.where((below <= new) & (new <= above), new, (below + above) / 2)  # an end is allowed: there the step was 0
-        done = np.abs(new - f).max() < 1e-9
-        f = new
-        if done:
-            break
-    f = np.where(np.abs(f) > 0.99 * FARTHEST, np.sign(f) * math.inf, f)
-    return np.where(room[0] <= least, math.inf, np.where(room[1] <= least, -math.inf, f))
+    def by_series(self, f: float, times) -> np.ndarray:
+        """The score at f of each resample of item-stores. times: how often each one is drawn, resamples x item-stores."""
+        e = self.m * np.exp(f * self.v)
+        return times[:, self.some] @ ((self.y * self.v).sum(axis=1) - self.y.sum(axis=1) * (e * self.v).sum(axis=1) / e.sum(axis=1))
+
+    def by_week(self, f: float, times) -> np.ndarray:
+        """The same for price weeks, resamples x price weeks."""
+        e = self.m * np.exp(f * self.v)
+
+        def score(w):
+            sold, lifted, whole = w @ self.y.T, w @ (e * self.v).T, w @ e.T
+            return w @ (self.y * self.v).sum(axis=0) - (sold * np.divide(lifted, whole, out=np.zeros(whole.shape), where=whole > 0)).sum(axis=1)
+        return np.concatenate([score(w) for w in np.array_split(times, -(-len(times) // CHUNK))])
+
+    def factor(self) -> float:
+        """f, from all the sales. Infinite if the fit has no finite answer."""
+        score = lambda f: float(self.by_series(f, np.ones((1, len(self.some))))[0])
+        if score(FARTHEST) > -self.least:
+            return math.inf
+        return -math.inf if score(-FARTHEST) < self.least else brentq(score, -FARTHEST, FARTHEST, xtol=1e-12)
+
+    def reach(self, score, f: float, drawn) -> float:
+        """The distance from f that 95% of the resamples' factors stay within, to 1e-9. A resample without a finite factor is
+        beyond every distance. Once a distance is known to be too short or long enough, the resamples that it decides are dropped."""
+        may, short, enough, d = len(drawn) // 20, 0.0, math.inf, 0.1  # `may`: how many of those left may lie farther out
+        while enough - short > 1e-9:
+            beyond = ~((score(f + d, drawn) < -self.least) & (score(f - d, drawn) > self.least))
+            if beyond.sum() <= may:
+                enough, may, drawn = d, may - beyond.sum(), drawn[~beyond]
+            elif d >= FARTHEST:
+                return math.inf
+            else:
+                short, drawn = d, drawn[beyond]
+            d = min(2 * d, FARTHEST) if math.isinf(enough) else (short + enough) / 2
+        return enough
