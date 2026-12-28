@@ -312,6 +312,11 @@ def test_the_statement_names_each_variant_of_which_it_cannot_be_said(c, made, mo
     changed(monkeypatch, (FIRST, ORDER))
     off_the_lists(c, lambda arm, e: param_of(e) == "P32")
     assert texts(found(D.costs, c), "S9") == statement(P31=NOT_PASSED, P32=NOT_LISTED)
+    count = c.records["ppo", f"{W1}.P42", 0, 100]
+    count["held_input_days"] = 1
+    f = found(D.costs, c)
+    assert {f"S9, {D.LABELS[p]}" for p in ("P31", "P32", "P42")} <= waits(f).keys() and texts(f, "S9") == statement(P31=NOT_PASSED, P32=NOT_LISTED), "P42 is none of the three"
+    count["held_input_days"] = 0
     held_fault(c, made.fault, FIRST)
     assert texts(found(D.costs, c), "S9") == statement(P31=made.fault, P32=NOT_LISTED)
     off_the_lists(c, lambda arm, e: param_of(e) == "P45")
