@@ -109,7 +109,7 @@ COSTS = ("revenue", "cogs", "spoilage_cost", "disposal_cost", "holding_cost", "o
          "lost_sales_penalty", "terminal_adjustment", "purchase_cost")
 CLASSES = ("short", "medium", "non_perishable")
 IDENTITY = ("arm", "run_id", "campaign", "world_id", "declared_worlds", "world_family", "base_world_id", "shift_family",
-            "shift_level", "variant", "eval_seed", "train_seed", "privileged")  # protocol 5.1's first row
+            "shift_level", "variant", "eval_seed", "train_seed", "world_sha256", "privileged")  # protocol 5.1's first row
 TRAJECTORY = ("price_index", "price", "order_placed", "sales", "lost", "spoiled", "on_hand_end")
 MODEL_COUNTS = ("fallback_days_parse", "fallback_days_refusal", "fallback_days_timeout", "fallback_days_transport",
                 "fallback_days_exception", "fallback_sku_fields", "notes_truncations", "api_calls", "input_tokens",
@@ -186,11 +186,12 @@ def plain(x):
 
 
 def summarize(rec, world, *, arm, kind, run_id, campaign, counts=None, train_seed=None, report=None,
-              model=None):
+              model=None, world_sha256=None):
     """Protocol 5.1's episode object from env_spec 14.3's record, with its identities asserted. counts and
     train_seed come from play() for ppo and ppo-ref, report for the three reference arms; each is null for
-    every other arm. model is a language-model arm's act.counts. No field depends on kind since static_profit
-    moved to by_sku.jsonl (D-0308); callers outside this file still pass it."""
+    every other arm. model is a language-model arm's act.counts. world_sha256 is null only for a world that
+    came from no file, as in a test. No field depends on kind since static_profit moved to by_sku.jsonl
+    (D-0308); callers outside this file still pass it."""
     T, N = rec["sales"].shape
     true = storegym.load_world(world).true
     c = true.c                                                   # true unit cost (env_spec 12)
@@ -222,7 +223,7 @@ def summarize(rec, world, *, arm, kind, run_id, campaign, counts=None, train_see
         "world_family": rec["world_family"], "base_world_id": rec["base_world_id"],
         "shift_family": shift["factor"] if shift else None, "shift_level": shift["value"] if shift else None,
         "variant": variants[0] if variants else None, "eval_seed": int(rec["seed"]), "train_seed": train_seed,
-        "privileged": bool(rec["privileged"]),
+        "world_sha256": world_sha256, "privileged": bool(rec["privileged"]),
         "days_run": T, "pricing_regime": world["pricing_regime"], "profit": profit, **tot,
         "demand_units": int(rec["demand"].sum()), "sales_units": int(rec["sales"].sum()),
         "lost_units": int(rec["lost"].sum()), "sku_days": T * N, "stockout_sku_days": int((rec["lost"] > 0).sum()),
@@ -276,7 +277,7 @@ def model_call(world_id, seed, T):
     return call
 
 
-def play(arm, world, seed, *, kind, run_id, campaign, config=None):
+def play(arm, world, seed, *, kind, run_id, campaign, config=None, world_sha256=None):
     """One episode in this process: the simulator stays here; the arm gets an arm view (env_spec 14.5).
     The arm is loaded before the simulator exists, so no code run by its import can find a simulator."""
     mod = load_arm(arm)
@@ -307,7 +308,8 @@ def play(arm, world, seed, *, kind, run_id, campaign, config=None):
         extra["model"] = act.counts
     if train:
         extra.update(counts=train.input_counts(np.stack(days), act.checkpoint), train_seed=act.train_seed)
-    out = {"summary": summarize(rec, world, arm=arm, kind=kind, run_id=run_id, campaign=campaign, **extra)}
+    out = {"summary": summarize(rec, world, arm=arm, kind=kind, run_id=run_id, campaign=campaign,
+                                world_sha256=world_sha256, **extra)}
     if arm in BY_SKU:
         out["by_sku"] = by_sku(rec, out["summary"], kind=kind, report=extra.get("report"))
     if kind == "official":                                       # protocol 5.1's trajectory, per SKU-day
@@ -450,10 +452,10 @@ def main(argv=None, **double):
     if a.episode:
         if sealed and (faults := differences(ledger_record(run_id or ""), played)):  # started without the runner (D-0281)
             p.error(f"this episode of {a.arm} is refused: " + "; ".join(faults))
-        world = json.loads(a.world[0].read_text())
+        raw = a.world[0].read_bytes()                            # read once: what is hashed is what is played (protocol 5.1)
         config = json.loads(sys.stdin.readline()) if a.arm in MODEL_ARMS else None
-        print(json.dumps(play(a.arm, world, a.seeds[0], kind=kind, run_id=run_id, campaign=a.campaign, config=config),
-                         allow_nan=False))
+        print(json.dumps(play(a.arm, json.loads(raw), a.seeds[0], kind=kind, run_id=run_id, campaign=a.campaign, config=config,
+                              world_sha256=hashlib.sha256(raw).hexdigest()), allow_nan=False))
         return
     if not os.environ.get("HARNESS_RUN_DIR"):
         sys.exit("HARNESS_RUN_DIR is unset: run under ./h run exec (lab-runs)")
