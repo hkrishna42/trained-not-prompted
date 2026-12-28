@@ -199,10 +199,12 @@ def test_the_study_hashes_the_code_before_it_runs(what, tmp_path, monkeypatch):
     of = {"departments": 3, "omega_at_its_floor": 0.0, "department": {"log": {"coverage95": 0.9, "rms_z": 1.0}}}
     monkeypatch.setattr(seldom_t24a, what, lambda *_: {"estimated": of})
     edited_by(monkeypatch, seldom_t24a, what)
+    monkeypatch.setattr(seldom_t24a.simulate, "load_set", lambda _: fit.code_version())  # the set's settings can be, too
     monkeypatch.setattr(sys, "argv", ["seldom_t24a", what])
     monkeypatch.setenv("HARNESS_RUN_DIR", str(tmp_path))
     seldom_t24a.main()
-    assert json.loads((tmp_path / "result.json").read_text())["code"] == "as it ran"
+    r = json.loads((tmp_path / "result.json").read_text())
+    assert r["code"] == r["set"] == "as it ran"
 
 
 def test_the_breaks_name_the_commit_that_the_clones_were_made_of(tmp_path, monkeypatch):

@@ -171,10 +171,11 @@ def main() -> None:
     a = p.parse_args()
     if not (out := os.environ.get("HARNESS_RUN_DIR")):
         p.error("HARNESS_RUN_DIR is not set: start this with ./h run exec")
-    code, got = fit.code_version(), expected() if a.what == "expected" else repeated(a.jobs)  # the code's hash first: it may be edited meanwhile
+    code, spec = fit.code_version(), simulate.load_set(SET)  # first, since either may be edited meanwhile
+    got = expected() if a.what == "expected" else repeated(a.jobs)
     e = got["estimated"]
     result = {"metrics": {"departments": e["departments"], "omega_at_its_floor": e["omega_at_its_floor"], "coverage95_department": e["department"]["log"]["coverage95"], "rms_z_department": e["department"]["log"]["rms_z"]},
-              "data_origin": "simulated", "set": simulate.load_set(SET), "code": code, "what": a.what, **got}
+              "data_origin": "simulated", "set": spec, "code": code, "what": a.what, **got}
     Path(out, "result.json").write_text(json.dumps(result, indent=1, allow_nan=False) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k not in ("set", "code")}, indent=1))
 

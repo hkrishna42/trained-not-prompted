@@ -43,8 +43,7 @@ def static_optimum(w: World) -> tuple[np.ndarray, np.ndarray]:
     return best, np.take_along_axis(profit, best[:, None], axis=1)[:, 0] / profit[:, LIST] - 1
 
 
-def read_worlds(paths, fitted: dict) -> dict[Path, World]:
-    files = sorted(f for p in map(Path, paths) for f in (p.glob("*.json") if p.is_dir() else [p]))
+def read_worlds(files, fitted: dict) -> dict[Path, World]:
     worlds = {f: load_world(json.loads(f.read_text())) for f in files}
     stores = len({x["store"] for x in fitted["item_stores"]})
     want = {split: stores * sum(x["split"] == split for x in fitted["windows"]) for split in ("train", "dev")}
@@ -64,11 +63,12 @@ def read_worlds(paths, fitted: dict) -> dict[Path, World]:
 
 
 def check(fit_folder, paths) -> dict:
-    code = fit.code_version()  # as it is before the check
+    files = sorted(f for p in map(Path, paths) for f in (p.glob("*.json") if p.is_dir() else [p]))
+    code, hashes = fit.code_version(), {fit.shown(f): fit.sha256(f) for f in files}  # as they are before the check
     result, table = (json.loads((Path(fit_folder) / "blobs" / name).read_text()) for name in (fit.WHOLE, "parameters.json"))
     fit.refuse_stale_files(table["data_origin"])
     fitted = table["fitted"]
-    skus, worlds = fitted["skus"], read_worlds(paths, fitted)
+    skus, worlds = fitted["skus"], read_worlds(files, fitted)
     source, drawn = np.array([x["source"] for x in skus]), np.array([x["source"] in DRAWN for x in skus])
     log_r = np.log([w.true.draw_r for w in worlds.values() if w.raw["family"] == "train"])
     best, gain = (np.array(v) for v in zip(*map(static_optimum, worlds.values()), strict=True))  # worlds x SKUs
@@ -91,7 +91,7 @@ def check(fit_folder, paths) -> dict:
         "truncated_mass": summary(mass) | ({"smallest": mass.min(), "largest": mass.max()} if len(mass) else {}),
         "departments": departments, "corners": corners, "too_many_corners": "data" in corners and corners["data"]["share"] > CORNER_LIMIT,
         "static_gain_over_list": {s: summary(gain[:, source == s].ravel(), corners[s]["items"]) for s in corners},
-        "worlds": {**{split: sum(w.raw["family"] == split for w in worlds.values()) for split in ("train", "dev")}, "sha256": {fit.shown(f): fit.sha256(f) for f in worlds}}}
+        "worlds": {**{split: sum(w.raw["family"] == split for w in worlds.values()) for split in ("train", "dev")}, "sha256": hashes}}
 
 
 def main(argv) -> None:
