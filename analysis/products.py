@@ -451,16 +451,16 @@ def results_of(x):
             (", outermost level", ("outermost_own",), side, (a if side > 0 else b,), RULED["not distinguished"])]
 
 
-def left_out(page, name, data, may):
+def left_out(page, name, data, may, how=A.MAIN):
     """5.4: the pairs that a figure leaves out, each with its reason, and for a source those that the store has and the source has not. may: {the store or a source:
-    how open its list is}. Returns {the same: how many pairs}."""
+    how open its list is}. how: for NS_h, what it leaves out beyond that. Returns {the store or a source: how many pairs}."""
     whole, count = data[WHOLE], {}
     there = {p for p, ok in zip(whole.pairs, A.scored(whole).ok, strict=True) if ok}
-    for g, how in may.items():
-        rows = dict.fromkeys((r["pair"], r["level"], r["reason"]) for r in A.left_out(data[g]) if g == WHOLE or r["pair"] in there)
+    for g, open_ in may.items():
+        rows = dict.fromkeys((r["pair"], r["level"], r["reason"]) for r in A.left_out(data[g], how) if g == WHOLE or r["pair"] in there)
         count[g] = len({pair for pair, _, _ in rows})
         for pair, level, reason in rows:
-            page.put("pairs_left_out_by_source", {"comparison": name, "group": g, "pair": "/".join(map(str, pair)), "level": level, "reason": reason}, how)
+            page.put("pairs_left_out_by_source", {"comparison": name, "group": g, "pair": "/".join(map(str, pair)), "level": level, "reason": reason}, open_)
     return count
 
 
@@ -561,7 +561,9 @@ def pricing(page, c, parts, sources, on, pairs):
     if gone := A.no_bound(c):
         page.put("beside_the_pricing_share", {"on": on, "oracle_NS_h": gone})
     else:
-        h = over_scored(A.gather(c, "oracle", "naive", pairs, same(pairs), used, {}), pairs, NS_H)
+        to_bound = A.gather(c, "oracle", "naive", pairs, same(pairs), used, {})
+        left_out(page, f"NS_h of oracle, {on}", {WHOLE: to_bound}, {WHOLE: OPEN}, NS_H)
+        h = over_scored(to_bound, pairs, NS_H)
         page.put("beside_the_pricing_share", {"on": on, "oracle_NS_h": h["mean"], "oracle_NS_h_95": h["mean_95"], "pairs_with_the_bound": h["pairs"], "warning": few})
     for (world, seed), d, planner in zip(pairs, gap[WHOLE][:, 0], data[WHOLE].oracle[:, 0], strict=True):
         if d > 0:
@@ -618,6 +620,13 @@ def rescoring(page, c, items, studies):
     used, gone = page.res.used, A.not_available(c, "oracle")
     how, unit, digits = (RAW, "currency", 1) if gone else (A.MAIN, "NS", 3)
     first = {k: r for k, r in c.records.items() if r["campaign"] == "tier1-v1"}
+
+    def list_left_out(who, read):
+        """5.4: the pairs that figures leave out, each reason once: without a re-scored gap or, in currency, without an episode of an arm."""
+        found = dict.fromkeys((r["pair"], r["reason"]) for data in read for r in A.left_out(data)) if not gone else dict.fromkeys(
+            (p, f"no episode of {arm}") for data in read for arm, v in data.profit.items() for p, own in zip(data.pairs, v, strict=True) if np.isnan(own).all())
+        for pair, reason in found:
+            page.put("rescored_pairs_left_out", who | {"pair": "/".join(map(str, pair)), "reason": reason})
     for score, at in SCORES.items():
         view = replace(c, records={k: r | {"profit": float(rescore(items[k], **at).sum()), "hindsight_bound": np.nan} for k, r in c.records.items()})
         for name, x in studies.items():
@@ -629,21 +638,19 @@ def rescoring(page, c, items, studies):
                 "estimate_own_errors": {arm: v[0] for arm, v in wide.own.items()}, "interval_95_own_errors": {arm: v[1] for arm, v in wide.own.items()},
                 "interval_97.5_own_errors": {arm: v[1] for arm, v in narrow.own.items()}, "lowest_NS": {arm: float(A.lowest(data)[arm][0]) for arm in lost},
                 "episodes_lost_to_own_errors": A.by_arm(lost, str)}, null="0", digits=digits)
-            out = [(row["pair"], row["reason"]) for row in A.left_out(data)] if not gone else [
-                (p, f"no episode of {arm}") for arm, v in data.profit.items() for p, own in zip(data.pairs, v, strict=True) if np.isnan(own).all()]
-            for pair, reason in out:
-                page.put("rescored_pairs_left_out", {"score": score, "comparison": name, "pair": "/".join(map(str, pair)), "reason": reason})
+            list_left_out({"score": score, "comparison": name}, [data])
             if len(s.own):
                 seed_rows(page, {"analysis": "S12", "score": score, "comparison": name}, WHOLE, seeds(x, data, how), OPEN, digits)
         for regime in dict.fromkeys(r["pricing_regime"] for r in first.values()):
             keys = [k for k, r in first.items() if r["pricing_regime"] == regime]
-            pairs = sorted({k[1:3] for k in keys})
+            pairs, read = sorted({k[1:3] for k in keys}), []
             for arm in dict.fromkeys(k[0] for k in keys):
                 row = {"score": score, "regime": regime, "arm": arm}
                 if words := MINE["no bound"] if arm == "hindsight" else A.not_available(c, arm):
                     page.put("rescored_arms", row | dict.fromkeys(("mean_J", "mean_NS", "iqm_NS"), words))
                     continue
                 data = A.gather(view, arm, "naive", pairs, same(pairs), used, {})
+                read.append(data)
                 profit, gap = data.profit[arm][:, 0], data.oracle - data.naive
                 with np.errstate(invalid="ignore"):
                     ns = np.where(gap > 0, (profit - data.naive) / np.where(gap > 0, gap, 1), np.nan)
@@ -656,6 +663,7 @@ def rescoring(page, c, items, studies):
                     if len(scores) and not gone:
                         by_seed |= {"mean_NS": A.over_pairs(scores), "iqm_NS": A.seeds_iqm(scores)}
                     seed_rows(page, {"analysis": "S12"} | row, WHOLE, by_seed, OPEN)
+            list_left_out({"score": score, "regime": regime}, read)
     if not gone:
         page.say("S12", SAYS["S12"])
 
