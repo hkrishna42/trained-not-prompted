@@ -846,7 +846,7 @@ def costs(c, f):
             f.say(f"S9 {param}", " ".join([BESIDE_HELD["under a decision"], *instead]))
         elif param in COST:
             f.say(f"S9 {param}", on_held_inputs(param, as_checked(BESIDE_HELD["S9"], row)))
-    if len(cannot) < len(COST):
+    if COST.keys() - cannot.keys():  # P42 can wait too, and 7.5 speaks of the other three
         f.say("S9", " ".join([MEASURES["S9"], *(BESIDE_HELD["not said"].format(variant=VARIANT[p], why=cannot[p]) for p in COST if p in cannot)]))
 
 
