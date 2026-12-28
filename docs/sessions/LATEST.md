@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T22:17:49Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 67/139 done. Ledger: 4874 events.
+== LAB BRIEF 2026-12-28T22:18:29Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 67/139 done. Ledger: 4875 events.
 In flight:
   T2.6 [in_progress] sim-engineer: Define train, dev, test and shift worlds
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -17,10 +17,10 @@ Ready to start (dependencies met):
   T2.7c sim-engineer       The end-of-episode summary tells its counts in bands, so that no model learns an episode's length from it
   T4.4a llm-engineer       The cost rule's second use: before each prompt attempt as a warning, and once more after the last model arm is frozen
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
-Last handover (2026-12-28T22:12:15Z by lead):
-  T2.6: the study's worlds are written, once, by R-20261228-220945-e7697a (exit 0, 20 s, from c0f18dae): 474 worlds, 30 shift levels, index sha256 e76640b25db67e04bc67e263ae4a884870b09d495b1f854c82ac7aceb58e0e66, all read back and accepted, the generator's six-point split test holds. The numbers are those that the lead wrote down before the run (event 4852, after the auditor's yes in event 4851). Frozen at once as open-worlds and test-worlds (events 4859, 4860). D-0530 records 8.2's extension: lead time +5 and +6, nothing else. The independent test on the index is at 3f69fb6ca6f2c49134f871f4d07b9e0758a4a85d, read by the lead, not merged; it has not run on the real index yet. Runs 1b, 1c and 1d
-  NEXT: (1) The integrity-auditor (agent a039c05dd106696e1) reports on parts 2 and 3 and on the repeat's environment scratchpad/run-env-t26-repeat. (2) After a YES for the repeat, tell test-engineer (agent acb53b89dd82aa10d) to make step 2; expected is exit 0. (3) After a YES for the open files: item check, then commit worlds/index.json, worlds/.gitignore, the run's folder and the records by name; if a fi
-  RISKS: Nothing of the writing is in git yet, and this handover is committed only after the repeat has ended, so that HEAD stays what the auditor saw. result.json holds the smallest and the largest truncated mass, each one SKU's figure; no decision names that exception to D-0307. Nobody opens worlds/sealed 
+Last handover (2026-12-28T22:18:26Z by lead):
+  T2.6: the study's worlds stand. R-20261228-220945-e7697a wrote 474 (30 shift levels, D-0530); the auditor looked before and after and clears the four open files for git (events 4851, 4863); the repeat by a second agent gives 478 of 478 equal files (R-20261228-221334-940773, event 4867); freezes open-worlds, test-worlds and worlds-gitignore; the index and the independent test are on main; all 463 tests of tests/worlds pass from main (R-20261228-221540-b98fcb). The review is requested from prof-stats and prof-rl, package docs/review_packages/T2.6.md. Runs 1a to 1d of T3.5b passed (334, 396, 279, 381; 279 and not 259, because T3.5c added 20 tests after the page was written; counted at both comm
+  NEXT: (1) prof-stats (agent a46e339e88cd5132c) and prof-rl (agent a57ba54d4fe78cbef) on T2.6: after two passes sim-engineer (agent aeacecf54d68de3ff) closes it; findings go to docs/review_responses/T2.6-round1.md. (2) Then T2.6b, T2.6e and T2.6a, one after another, and T2.8 is unblocked. (3) run-operator (agent a0b672f3eeff40f52) goes on with part D and T3.5c's run 4; after its end merge 21dfe356 (teste
+  RISKS: A second writing of the worlds is possible if T2.6b or T2.6e asks for it; it needs a decision and, for sealed worlds, Hari. The repeat is made once more right before G2, with an environment of its own. Nobody opens worlds/sealed or a run's blobs/. Never git add -A. Weekly usage was at 90% at 21:48 U
 Reviews not yet passed:
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
