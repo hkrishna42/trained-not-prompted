@@ -6,7 +6,7 @@ from itertools import product
 
 import numpy as np
 import pytest
-from realism_kit import WINDOW, Slow, in_long_runs, made, point_95, record, small_sample_factor
+from realism_kit import WINDOW, Slow, factor_of, in_long_runs, made, point_95, record
 from scipy.stats import nbinom
 
 from analysis import confirm
@@ -144,15 +144,15 @@ def test_every_row_by_the_second_implementation(zero_share, quiet):
     listing = [[w for w in whole for _ in range(int(times[w]))] for times in draws.weeks]
     for name, field in (("daily_sales", ""), ("zero_after_the_rule", "after_the_rule"), ("zero_over_all_days", "over_all_days"), ("weekdays", ""), ("high_days", "")):
         d = getattr(slow, name)(mine, whole)
-        margin = small_sample_factor(26) * point_95([np.abs(getattr(slow, name)(mine, weeks) - d).max() for weeks in listing])
+        margin = factor_of(26) * point_95([np.abs(getattr(slow, name)(mine, weeks) - d).max() for weeks in listing])
         row = one(rows, "zero_days")[field] if field else one(rows, name)
         assert row["estimate"] == pytest.approx(np.abs(d).max() if len(d) > 1 else d[0], abs=1e-4 if name == "daily_sales" else 1e-9)
         assert row["margin"] == pytest.approx(margin, abs=2e-4 if name == "daily_sales" else 1e-9)
     row, f = one(rows, "prices"), slow.price_factor(mine, whole)
-    by_week = small_sample_factor(26) * point_95([abs(slow.price_factor(mine, weeks) - f) for weeks in listing])
+    by_week = factor_of(26) * point_95([abs(slow.price_factor(mine, weeks) - f) for weeks in listing])
     items = np.unique(r.item[mine])
     times = draws.items(len(items))
-    by_item = small_sample_factor(len(items)) * point_95([abs(slow.price_factor(mine, whole, dict(zip(items.repeat(2) * 2 + np.tile([0, 1], len(items)), np.repeat(n, 2), strict=True))) - f) for n in times])
+    by_item = factor_of(len(items)) * point_95([abs(slow.price_factor(mine, whole, dict(zip(items.repeat(2) * 2 + np.tile([0, 1], len(items)), np.repeat(n, 2), strict=True))) - f) for n in times])
     assert row["estimate"] == pytest.approx(f, abs=1e-6)
     assert (row["margin_by_week"], row["margin_by_item"]) == (pytest.approx(by_week, abs=1e-6), pytest.approx(by_item, abs=1e-6))
     assert row["margin"] == max(row["margin_by_week"], row["margin_by_item"])
@@ -161,9 +161,9 @@ def test_every_row_by_the_second_implementation(zero_share, quiet):
 # ---------------------------------------------------------------- 1.5: the interval
 def test_the_margin():
     """95% of the distances, 1.07 for 26 weeks; beyond every limit if more than 5% of the resamples are infinitely far."""
-    assert compare.margin(np.arange(1, 101.0), 26) == pytest.approx(95 * small_sample_factor(26))
-    assert round(small_sample_factor(26), 2) == 1.07
-    assert compare.margin(np.array([1.0] * 95 + [math.inf] * 5), 26) == pytest.approx(small_sample_factor(26))
+    assert compare.margin(np.arange(1, 101.0), 26) == pytest.approx(95 * factor_of(26))
+    assert round(factor_of(26), 2) == 1.07
+    assert compare.margin(np.array([1.0] * 95 + [math.inf] * 5), 26) == pytest.approx(factor_of(26))
     assert compare.margin(np.array([1.0] * 94 + [math.inf] * 6), 26) == math.inf
 
 

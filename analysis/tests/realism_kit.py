@@ -133,7 +133,7 @@ class Slow:
         return brentq(score, -60, 60, xtol=1e-12) if score(-60) > 0 > score(60) else math.inf
 
 
-def small_sample_factor(n):
+def factor_of(n):
     """Section 1.5: what the 95% point of the distances is multiplied by, for n units."""
     return math.sqrt(n / (n - 1)) * t.ppf(0.975, n - 1) / norm.ppf(0.975)
 
