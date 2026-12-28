@@ -263,6 +263,13 @@ def test_an_items_stores_are_one_cluster():
     assert sizes_t24.standard_error(e, np.array(["a", "a", "b", "b"])) == pytest.approx(1) and sizes_t24.standard_error(e, np.arange(4)) == pytest.approx(3**-0.5)
 
 
+def test_items_of_two_sets_are_two_clusters():
+    """The sets give their items the same names."""
+    row = {"item": "a", "store": "S1", "k": 1.0, "zero_share": 0.0}
+    one, two = (sizes_t24.pairs(name, {"item_stores": [row]}, [row], {("a", "S1"): 1.0})["item"] for name in ("recovery-nb", "recovery-changes"))
+    assert one[0] != two[0]
+
+
 def test_the_sets_of_very_erratic_sellers(monkeypatch):
     """They differ from recovery-nb as section 8 says, and from each other in the stockouts only."""
     base, first, second = simulate.load_set("recovery-nb"), *(erratic_t24.load(name) for name in ("erratic", "erratic-stockouts"))
@@ -278,7 +285,7 @@ def test_the_sets_of_very_erratic_sellers(monkeypatch):
 
 def test_a_set_of_very_erratic_sellers_is_fitted_and_compared(tmp_path, monkeypatch):
     """The two programs one after the other, on a small set with stockouts. Such a set is pooled with no other."""
-    small = simulate.load_set("small") | {"items": runkit.MANY, "stockout_share": 1.0}
+    small = simulate.load_set("small") | {"items": runkit.MANY, "stockout_share": 1.0, "log_k_mean": -0.8, "log_k_sd": 0.33}  # about half of the sizes are below 0.5
     monkeypatch.setattr(erratic_t24, "load", lambda _: small)
     run, out = tmp_path / "R-1", tmp_path / "out"
     run.mkdir(), out.mkdir()
@@ -289,12 +296,21 @@ def test_a_set_of_very_erratic_sellers_is_fitted_and_compared(tmp_path, monkeypa
     monkeypatch.setenv("HARNESS_RUN_DIR", str(out))
     sizes_t24.main([str(run)])
     record = json.loads((out / "result.json").read_text())
-    x, table = record["sets"]["erratic-stockouts"], json.loads((run / "blobs" / "fit" / "blobs" / "parameters.json").read_text())["fitted"]["item_stores"]
-    true = {(y["item"], y["store"]): (1 - y["zero_share"]) / (1 / y["k"] + y["zero_share"]) for y in note["truth"]["item_stores"]}
-    fitted = np.array([(1 - y["zero_share"]) / (1 / y["k"] + y["zero_share"]) for y in table])
+    x, (table, estimates) = record["sets"]["erratic-stockouts"], (json.loads((run / "blobs" / "fit" / "blobs" / f"{name}.json").read_text()) for name in ("parameters", "estimates"))
+    table = table["fitted"]["item_stores"]
+    size = lambda k, pi: (1 - pi) / (1 / k + pi)
+    true = {(y["item"], y["store"]): size(y["k"], y["zero_share"]) for y in note["truth"]["item_stores"]}
+    few = {"true": [true[y["item"], y["store"]] for y in table], "suspect days dropped": [size(y["k"], y["zero_share"]) for y in table],
+           "suspect days kept": [size(np.exp(y["log_k"][0]), 1 / (1 + np.exp(-y["logit_pi"][0])) if "logit_pi" in y else 0.0) for d in estimates["keeps_suspect_days"].values() for y in d["item_stores"]]}
+    few = {name: sum(v <= 0.5 for v in values) for name, values in few.items()}
+    assert x["plain_size_of_0.5_or_less"] == few and len({*few.values()}) == 3 and 0 < min(few.values()) and max(few.values()) < len(table)
     assert record["by_units_a_day"] == {} and x["stockouts"] == 47 * 5 and x["item_stores"] == len(table) == sum(b["item_stores"] for b in x["by_units_a_day"]["suspect days dropped"].values())
-    assert x["plain_size_of_0.5_or_less"]["true"] == sum(true[y["item"], y["store"]] <= 0.5 for y in table) and x["plain_size_of_0.5_or_less"]["suspect days dropped"] == (fitted <= 0.5).sum()
     assert x["by_units_a_day"]["suspect days dropped"] != x["by_units_a_day"]["suspect days kept"]
+    assert x["share_of_listed_days_flagged"] == json.loads((run / "blobs" / "fit" / "result.json").read_text())["days"]["suspect"]["share"] > 0
+    told["code"]["tree"] = "0" * 64
+    (run / "result.json").write_text(json.dumps(told))
+    with pytest.raises(ValueError, match="fitting code"):
+        sizes_t24.main([str(run)])
 
 
 def test_the_stockouts_of_the_set_that_is_not_kept(tmp_path, monkeypatch):
