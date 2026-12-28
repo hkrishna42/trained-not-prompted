@@ -1,5 +1,5 @@
 """analysis/calibration_report.py. What has to stand in the report in each case is worked out by hand in
-docs/review_responses/T2.4-expected.md, sections 3 and 5 to 12. The records are those of runs on simulated sales, with the case's own counts put in by the
+docs/review_responses/T2.4-expected.md, sections 3 and 5 to 13. The records are those of runs on simulated sales, with the case's own counts put in by the
 frozen code's functions, so that a record hangs together and closes its small groups as a real one does."""
 import copy
 import hashlib
@@ -243,7 +243,8 @@ def with_check(**changes):
     (edit("trust", "by_units_a_day", "zero-inflated", "suspect days dropped", "0 to 0.5", "plain", "mean_error", value=-0.1), "too large"),
     (edit("trust", "sets", "full-size", "plain_size_of_0.5_or_less", "true", value=20), "0.5 or below"), (lambda home: home.records["trust"]["sets"].pop("erratic"), "very erratic"),
     (lambda home: home.records["trust"]["sets"].pop("gaps-random"), "many gaps"), (edit("counts", "parameters_sha256", value="0" * 64), "another fit"), (edit("counts", "estimates_sha256", value="0" * 64), "another fit"), (edit("counts", "skus_sha256", value="0" * 64), "another fit"),
-    (edit("study", "drawn_skus_with_omega_held", "weak", "any omega", "coverage95", value=0.95), "weak"), (edit("study", "drawn_skus", "data and weak", "any omega", "mean_error", value=0.2), "steep")])
+    (edit("study", "drawn_skus_with_omega_held", "weak", "any omega", "coverage95", value=0.95), "weak"), (edit("study", "drawn_skus", "data and weak", "any omega", "mean_error", value=0.2), "steep"),
+    (edit("study", "estimated", "own", "log", "coverage95", value=0.95), "own prices"), (edit("study", "estimated", "own", "log", "coverage95", value=0.8), "own prices")])
 def test_it_stops_and_writes_nothing(home, change, says):
     change(home)
     with pytest.raises(ValueError, match=says):
@@ -322,18 +323,18 @@ def test_at_or_below_half(home):
     text, _ = home.write(fit=fitted(of(30, 4, 9, 5, 2)))
     assert (f"{FIRST} 30 of the 50 SKUs: their estimates lie inside the assumed margin band and are at least about twice their standard error. For the other 20, the elasticity is an assumption. "
             "16 estimates fell outside the band or had the wrong sign, and are set at its edge. 4 lay inside it but were less precise, and are set at the estimate.") in text
-    assert "did not identify" not in text and FOURTH not in text
+    assert "of the 50 SKUs, elasticity is an assumption" not in text and FOURTH not in text
 
 
 def test_exactly_half_is_not_more_than_half(home):
     sources = (["data"] * 8 + ["edge_inelastic"] * 7) + (["data"] * 7 + ["edge_elastic"] * 8) + (["data"] * 10 + ["edge_elastic"] * 10)
     text, record = home.write(fit=fitted(sources))
-    assert f"{FIRST} 25 of the 50 SKUs" in text and "did not identify" not in text and record["questions_for_hari"]["sources"] is False
+    assert f"{FIRST} 25 of the 50 SKUs" in text and "of the 50 SKUs, elasticity is an assumption" not in text and record["questions_for_hari"]["sources"] is False
     assert "| all | 50 | 50.0% | no |" in text and "| not perishable | 20 | 50.0% | no |" in text
 
 
-SECOND = ("of the 50 SKUs the data did not identify the own-price elasticity to the stated precision. For them, elasticity is an assumption, at the edge of an assumed margin band or at an imprecise "
-          "estimate, and the paper's pricing findings rest on that assumption.")
+SECOND = ("of the 50 SKUs, elasticity is an assumption, and the paper's pricing findings rest on that assumption. We take an elasticity from the data only if its estimate lies inside our assumed margin band "
+          "and is precise, that is, at least about twice its standard error. ")
 
 
 @pytest.mark.parametrize("sources,n", [((["data"] * 8 + ["edge_inelastic"] * 7) + (["data"] * 7 + ["edge_elastic"] * 8) + (["data"] * 9 + ["edge_elastic"] * 11), 26),
@@ -636,11 +637,16 @@ def of_both_fits(kept=(8, 19, 2, 21), beta=(-0.004, -0.3, -0.2), flagged=0.217):
     return f
 
 
-MOVES = "Added after the read: the number of `data` SKUs hardly moves, but that is no sign of stability: the number with the wrong sign goes from 4 to 21, and the price response of the departments in the table goes from clearly negative to weak or none."
+MOVES = "The number of `data` SKUs hardly moves, but that is no sign of stability: the number with the wrong sign goes from 4 to 21, and the price response of the departments in the table goes from clearly negative to weak or none."
+STRONGER = "Under both, most SKUs respond to price more strongly in the simulator than the sales say"
 PARTS = "Added after the read: in this fit it is the other way round. With these days dropped the fitted price response is much stronger than with them kept (6.1)."
 SHOWN = " Added after the review: that is said of the departments shown there."
-SPOKE = "So for most of the SKUs at the inelastic edge the data did speak, and the assumed margin band overrides them."
-STATED = " That is by the stated standard error. On simulated sales whose prices seldom change it was too small for the items whose estimate rests on their department: {:.1f}% of their 95% intervals held the true value, and the root mean square z was {:.2f} (6.3)."
+
+
+DEPENDS = ("The counts depend on how suspected stockout days are treated, which we fixed before we saw the sales. With them dropped, 11 SKUs count as `data`, 33 lie at the inelastic edge, 2 at the elastic edge and 4 have the wrong sign. "
+           "With them kept it is 8, 19, 2 and 21.")
+LEANS = ("For 33 of these SKUs the estimate was less price-sensitive than the assumed margin band allows, and for 4 it had the wrong sign. The simulator sets them all at the least price-sensitive edge of the band, so they respond to price more strongly than their estimates say. "
+         "This raises the value of active pricing, and can favour the arms that price most. For 2 SKUs the estimate was more price-sensitive than the band allows. They are set at its most price-sensitive edge, so they respond less strongly than their estimates say.")
 
 
 def test_what_is_added_after_the_read(home):
@@ -653,32 +659,23 @@ def test_what_is_added_after_the_read(home):
     assert f"Added after the read: these figures are for the {h['days']:,} of the {300 * (dev['last_day'] - dev['first_day'] + 1):,} days of these item-stores that the rules for suspected stockouts and for prices leave in." in four
     assert "Added after the read: this fit flags 21.7% of the listed days as suspected stockouts. The seven simulated sets without many gaps had 1.0% to 13.0%. The errors measured on them may be too small for this fit." in five and PARTS in five
     fixed, after = sources.split("the paper's pricing findings rest on that assumption.")
-    assert "Added after the read: the count depends on how suspected stockout days are treated" in after and "Added" not in fixed.split("\n> ")[1] and fixed.count("Added") == fixed.count("Added after the review: protocol 13.1 asks") == 1
-    for row in ("| dropped (the fit that counts) | 11 | 0 | 33 | 2 | 4 | -1.50 | -1.50 | -1.50 |", "| kept | 8 | 0 | 19 | 2 | 21 | 0.00 | -0.30 | -0.20 |"):
+    assert "Added" not in fixed.split("\n> ")[1] and fixed.count("Added") == 2 and "Added after the review: protocol 13.1 asks" in fixed and "Added after the read: both treatments of suspected stockout days" in after
+    for row in ("| dropped (the fit that counts) | 11 | 0 | 33 | 2 | 4 | 39 | -1.50 | -1.50 | -1.50 |", "| of these, with an `s_i` of 0.5 or less | - | - | 20 | not shown | not shown | 24 | - | - | - |", "| kept | 8 | 0 | 19 | 2 | 21 | 42 | 0.00 | -0.30 | -0.20 |"):
         assert row in after, row
-    for sentence in (MOVES, "We cannot say which treatment is right.", "Most of the 11 `data` SKUs are `data` in both fits.", SPOKE,
-                     "Of the SKUs whose estimate lies outside the band or has the wrong sign, these have a standard error of the log of 0.5 or less, which is the limit for `data`: 24 of the 39, among them 20 of the 33 at the inelastic edge. For a source of one to four SKUs the number is not given (D-0329).",
-                     "37 of the 50 estimates lie on the inelastic side of the band or have the wrong sign with the suspect days dropped, and 40 with them kept.", "So the simulated price response is stronger than the data say in both fits, and more so if the suspected days are genuine.",
-                     "towards H1 and H2 if those are the trained policies", "with the days kept the departments in the table lie beyond its outermost level, a third of the edge value"):
+    for sentence in (f"\n> {DEPENDS} {MOVES} We cannot say which treatment is right. {STRONGER}, and by more if the suspected days were true days without demand.\n", "Most of the 11 `data` SKUs are `data` in both fits.", "\n> " + LEANS + "\n",
+                     "Added after the read: if the arms that price most are the trained policies, the lean is towards H1 and H2. The elasticity-down levels of the transfer study are the check on it, but with the days kept the departments in the table lie beyond its outermost level, a third of the edge value."):
         assert sentence in after, sentence
-    study = home.records["study"]["estimated"]["department"]["log"]
-    assert SPOKE + STATED.format(100 * study["coverage95"], study["rms_z"]) in after
     assert "Added after the read, but needed whatever the figures are: for the 39 SKUs at a band edge the difference between the two fits is carried nowhere" in part(text, "### 6.4", "### 6.5")
     assert "calibrated only" not in text and "Added after the read: " not in seven and "needed whatever" not in seven  # the trigger does not fire here
 
 
 @pytest.mark.parametrize("change,gone,stays", [
-    ({"kept": (8, 27, 2, 13)}, [MOVES, PARTS], [SPOKE]), ({"beta": (-0.004, -0.6, -0.2)}, [MOVES, PARTS], [SPOKE]), ({"kept": (17, 10, 2, 21)}, [MOVES, PARTS], [SPOKE]),
-    ({"flagged": 0.13}, ["may be too small for this fit"], [MOVES]), ({"beta": (-0.004, -0.8, -0.2)}, ["beyond its outermost level", MOVES], ["towards H1 and H2"]),
-    ({"kept": (20, 5, 25, 0)}, ["stronger than the data say in both fits"], [])], ids=["few more wrong signs", "one department still answers", "the data SKUs move", "no more days than a simulated set", "not beyond the levels", "not in both"])
+    ({"kept": (8, 27, 2, 13)}, [MOVES, PARTS], [STRONGER]), ({"beta": (-0.004, -0.6, -0.2)}, [MOVES, PARTS], [STRONGER]), ({"kept": (17, 10, 2, 21)}, [MOVES, PARTS], [STRONGER]),
+    ({"flagged": 0.13}, ["may be too small for this fit"], [MOVES]), ({"beta": (-0.004, -0.8, -0.2)}, ["beyond its outermost level", MOVES], ["towards H1 and H2. The elasticity-down levels of the transfer study are the check on it.\n"]),
+    ({"kept": (20, 5, 25, 0)}, [STRONGER, "towards H1 and H2"], []), ({"kept": (13, 33, 0, 4)}, [MOVES, "and by more if"], [STRONGER + ".\n"])], ids=["few more wrong signs", "one department still answers", "the data SKUs move", "no more days than a simulated set", "not beyond the levels", "not in both", "as many with the days kept"])
 def test_a_sentence_stands_only_where_it_is_true(home, change, gone, stays):
     text = home.write(fit=of_both_fits(**change))[0]
-    assert all(s in text for s in [*stays, "e cannot say which treatment is right."]) and not any(s in text for s in gone)
-
-
-@pytest.mark.parametrize("precise,spoke", [(16, False), (17, True)])
-def test_whether_the_data_did_speak(home, precise, spoke):
-    assert (SPOKE in home.write(fit=of_both_fits(), counts=counted((precise, 1, 3)))[0]) == spoke
+    assert all(s in text for s in [*stays, "We cannot say which treatment is right."]) and not any(s in text for s in gone)
 
 
 def test_the_two_sets_with_gaps(home):
@@ -711,7 +708,7 @@ def test_a_closed_department_has_no_price_response(home, few):
     text = home.write()[0]
     small, said = [d["dept"] for d in home.records["fit"]["departments"] if "says" in d], part(text, "### 6.1", "### 6.2")
     assert SHOWN not in text  # there is no such sentence to narrow
-    assert small and not any(d in said for d in small) and "with these days dropped and kept, without a department of one to four items:\n" in said
+    assert small and not any(d in said for d in small) and "the departments' elasticities `beta_d`, without a department of one to four items:\n" in said
 
 
 def test_what_is_added_on_the_prices_that_the_data_hold(home):
@@ -824,25 +821,103 @@ def test_the_holdout_has_no_standard_error_and_says_why(home):
     assert "in one window of 180 days, so the number of days overstates how much was seen." in home.write(fit=reviewed(lags={**DAYS_APART, "7": -0.01}))[0]
 
 
-FIXED = "the paper's pricing findings rest on that assumption."
+def sentence(sources, precise=(0, 0, 0), on_dept=0, data_on_dept=0, lags=DAYS_APART):
+    """The two paragraphs that the paper gets under env_spec 5.2's threshold, without the fourth sentence. sources: `data`, `weak`, and the three outside the band."""
+    f = fitted(of(*sources), data_on_dept)
+    f["holdout_checks"]["residual_autocorrelation"] = lags
+    return program.paper_says({"fit": f, "counts": counted(precise, both=0, on_dept=on_dept, sizes=sources[2:], data=sources[0])})
 
 
-@pytest.mark.parametrize("weak", [0, 2])
-def test_the_fixed_sentence_is_corrected_right_under_it(home, weak):
-    f = reviewed()
-    f["source_counts"]["primary"] |= {"weak": weak, "edge_inelastic": 33 - weak}
-    text = home.write(fit=f)[0]
-    says = ("Added after the review: that sentence does not hold for 24 of the 39. By their stated standard error these reach the stated precision, an `s_i` of 0.5 or less. They are assumptions all the same, because their estimates lie outside the margin band that we assumed, "
-            "and the simulator sets them to its edge. For the other 15 it holds." + ("" if weak else " None is at an imprecise estimate, since no SKU is `weak`.") + " It stands here as env_spec 5.2 has it. A sentence that is true of all 39 waits for Hari's signature (D-0492).")
-    assert part(text, FIXED, "\n\nAdded after the read").strip() == says
+REST = "For {} of the 39 altogether the standard error is more than half the size of the estimate. That limit is relative: an estimate near zero can miss it although its whole interval lies outside our band. "
+OVER = "{} of these were precise all the same. There the sales gave an answer, and we replace it by the edge of our assumed band. "
+CAVEAT = ("The precision goes by the standard error that the fit states. That one treats days as independent, and the residuals of this fit are not, so it is probably too small{}. On simulated sales with few price changes it was too small as well, "
+          "a little for estimates that rest on the SKU's own prices and clearly for those that rest on its department{} (6.3). A small standard error also does not make an estimate right: prices were not set by an experiment, and the estimates depend on how suspected stockout days are treated.")
+ALSO, NONE = ", also for the 11 SKUs whose elasticity comes from the data", "; none of the 11 and none of the 20 precise ones at the inelastic edge do"
+EDGE = "39 estimates fell outside the band or had the wrong sign, and are set at its edge. "
+
+
+@pytest.mark.parametrize("case,says", [
+    (((11, 0, 33, 2, 4), (20, 1, 3)), EDGE + OVER.format(24) + REST.format(15) + CAVEAT.format(ALSO, NONE)),
+    (((11, 2, 31, 2, 4), (20, 1, 3)), EDGE.replace("39", "37") + OVER.format(24) + "2 estimates lay inside the band but were not precise, and are set at the estimate. " + REST.format(15) + CAVEAT.format(ALSO, NONE)),
+    (((11, 39, 0, 0, 0),), "39 estimates lay inside the band but were not precise, and are set at the estimate. " + REST.format(39) + CAVEAT.format(ALSO, "; none of the 11 do")),
+    (((11, 0, 39, 0, 0),), EDGE + REST.format(39) + CAVEAT.format(ALSO, "; none of the 11 do")),
+    (((11, 0, 39, 0, 0), (39, 0, 0)), EDGE + OVER.format(39) + CAVEAT.format(ALSO, NONE.replace("20", "39"))),
+    (((11, 0, 31, 2, 6), (20, 1, 3)), EDGE + OVER.format("At least 23") + CAVEAT.format(ALSO, NONE)),
+    (((11, 0, 37, 0, 2), (0, 0, 1)), EDGE + CAVEAT.format(ALSO, "; none of the 11 do")),
+    (((11, 35, 0, 0, 4), (0, 0, 2)), "4 estimates fell outside the band or had the wrong sign, and are set at its edge. Some of these may be precise all the same, and we would then replace an answer of the sales by the edge of our assumed band. "
+     "35 estimates lay inside the band but were not precise, and are set at the estimate. " + CAVEAT.format(ALSO, "; none of the 11 do")),
+    (((11, 0, 33, 2, 4), (20, 1, 3), 5), EDGE + OVER.format(24) + REST.format(15) + CAVEAT.format(ALSO, "; none of the 11 and 5 of the 20 precise ones at the inelastic edge do")),
+    (((11, 0, 33, 2, 4), (20, 1, 3), 5, 7), EDGE + OVER.format(24) + REST.format(15) + CAVEAT.format(ALSO, "; 7 of the 11 and 5 of the 20 precise ones at the inelastic edge do")),
+    (((11, 0, 33, 0, 6), (4, 0, 3), 1), EDGE + OVER.format(7) + REST.format(32) + CAVEAT.format(ALSO, "; none of the 11 do")),
+    (((11, 0, 4, 30, 5), (2, 10, 3), 1), EDGE + CAVEAT.format(ALSO, "; none of the 11 do")),
+], ids=["the first fit's sources", "two weak", "none outside the band", "none precise", "all precise", "the number over all is closed", "closed, and none in the open sources", "one to four outside", "some rest on their department",
+        "data SKUs too", "few precise at the inelastic edge", "few at the inelastic edge"])
+def test_the_second_sentence(case, says):
+    if case[0] == (11, 0, 4, 30, 5):
+        says = EDGE + OVER.format("At least 13") + CAVEAT.format(ALSO, "; none of the 11 do")
+    assert sentence(*case)[0].split(" Of the 11 SKUs whose elasticity counts as calibrated")[0] == f"For 39 {SECOND}" + says
+
+
+@pytest.mark.parametrize("sources,on_dept,ends", [((4, 0, 40, 2, 4), 5, ", also for the 4 SKUs whose elasticity comes from the data|; 5 of the 20 precise ones at the inelastic edge do"),
+                                                  ((4, 40, 3, 0, 3), 0, ", also for the 4 SKUs whose elasticity comes from the data|"), ((0, 0, 40, 5, 5), 0, "|; none of the 20 precise ones at the inelastic edge do")], ids=["few data SKUs", "few of both", "no data SKU"])
+def test_the_second_sentence_with_few_data_skus(sources, on_dept, ends):
+    precise = (20, 1, 3) if sources[2] > 20 else (2, 0, 1)
+    assert CAVEAT.format(*ends.split("|")) in sentence(sources, precise, on_dept)[0]
+
+
+def test_the_words_on_the_residuals_stand_only_where_they_go_together():
+    text = sentence((11, 0, 33, 2, 4), (20, 1, 3), lags={**DAYS_APART, "28": -0.01})[0]
+    assert "The precision goes by the standard error that the fit states. On simulated sales with few price changes it was too small, a little for" in text and "treats days as independent" not in text
+
+
+@pytest.mark.parametrize("sources,says", [((11, 0, 33, 2, 4), LEANS), ((11, 0, 35, 0, 4), LEANS.split(" For 2 SKUs")[0].replace("33", "35")), ((11, 0, 0, 39, 0), "For 39 SKUs the estimate was more" + LEANS.split("2 SKUs the estimate was more")[1]), ((11, 39, 0, 0, 0), None)],
+                         ids=["both ways", "none at the elastic edge", "at the elastic edge only", "none outside the band"])
+def test_which_way_the_assumption_leans(sources, says):
+    assert sentence(sources)[1:] == ([says] if says else [])
+
+
+def test_the_first_sentence_has_no_words_on_the_lean(home):
+    """5.2 puts them, and the words on both treatments, under the second. The report gives the table and the words under the first too, but not as the paper's."""
+    f = fitted(of(30, 4, 9, 5, 2))
+    six = part(home.write(fit=f, counts=counted((5, 4, 1), on_dept=2, sizes=(9, 5, 2), data=30))[0], "### 6.1", "### 6.2")
+    assert six.count("\n> ") == 1 and "The paper says, in the words that env_spec 5.2 fixed:\n\n> " + FIRST in six and "\n\nAdded after the read: The counts depend on how suspected stockout days are treated" in six
+    assert "least price-sensitive edge" not in six and "asks for a decision" not in six and "Added after the review: 9 of these" not in six
+
+
+def test_what_stands_around_the_second_sentence(home):
+    text = home.write(fit=reviewed())[0]
+    six = part(text, "### 6.1", "### 6.2")
+    assert ("Added after the review: env_spec 5.2 has other words for this case since its version 1.8.0 (D-0479, D-0492, D-0510). They were fixed after the read, with the counts of the first fit known, and before any arm had a score. "
+            "The first of them replace a sentence that was fixed before the read, which blamed the precision of the data for every SKU that is not `data`, also where the assumed band overrides a precise estimate. The paper says, here and under the table:\n\n> For 39 " + SECOND) in six
+    assert six.index("\n> For 39 ") < six.index("\n> For 33 of these") < six.index("| Suspect days |") < six.index("\n> The counts depend") < six.index("`data` in both fits.")
+    assert not any(x in text for x in ("waits for Hari's signature", "that sentence does not hold", "asks for a decision if another fit"))
     assert "For the other 39 it is an assumption (6.1). Added after the review: 24 of these have an estimate that is precise enough, but it lies outside the assumed margin band, which overrides it (6.1). Added after the read: " in part(text, "## 1.", "## 2.")
+    assert "which overrides it" not in home.write(fit=reviewed(), counts=counted((0, 0, 0)))[0]
 
 
-def test_nothing_is_corrected_where_the_fixed_sentence_is_true(home):
-    text = home.write(fit=reviewed(), counts=counted((0, 0, 0)))[0]
-    assert "that sentence does not hold" not in text and "which overrides it" not in text and FIXED in text
-    text = home.write(fit=fitted(of(30, 4, 9, 5, 2)), counts=counted((5, 4, 1), on_dept=2, sizes=(9, 5, 2), data=30))[0]  # the first fixed sentence, which blames nothing on the data
-    assert "that sentence does not hold" not in text and "which overrides it" not in text
+@pytest.mark.parametrize("change,names", [({"lags": {**DAYS_APART, "28": -0.01}}, "that the residuals are not independent"), ({"kept": (8, 27, 2, 13)}, "that the number of `data` SKUs hardly moves while the wrong signs and the price response do"),
+                                          ({"kept": (13, 33, 0, 4)}, "that the number of `data` SKUs hardly moves while the wrong signs and the price response do and that more SKUs do so with the days kept"),
+                                          ({"kept": (20, 5, 25, 0)}, "that the number of `data` SKUs hardly moves while the wrong signs and the price response do and that most SKUs respond more strongly in the simulator under both treatments")])
+def test_words_that_do_not_hold_for_this_fit_are_named(home, change, names):
+    assert f"Added after the review: env_spec 5.2 wrote these words for the first fit, and asks for a decision if another fit takes its place. Left out here, because it does not hold: {names}.\n" in home.write(fit=reviewed(**change))[0]
+
+
+def test_two_open_departments_beside_a_small_one_are_the_larger_ones(home):
+    f = reviewed()
+    f["departments"][1] = {"dept": "FOODS_2", "items": 4, "says": fit.TOO_FEW}
+    assert MOVES.replace("departments in the table", "two larger departments") in home.write(fit=f)[0]
+
+
+def test_the_words_are_those_of_env_spec(home):
+    """Each stretch of 5.2's second sentence, of the lean and of the words under the table, between its numbers."""
+    spec = " ".join((ROOT / "docs" / "env_spec.md").read_text().split("- Above it: ")[1].split("- **No count inside a small group**")[0].split())
+    f = reviewed()
+    f["source_counts"]["primary"] |= {"weak": 2, "edge_inelastic": 31}
+    f["departments"][1] = {"dept": "FOODS_2", "items": 4, "says": fit.TOO_FEW}
+    six = part(home.write(fit=f, counts=counted(sizes=(31, 2, 4)))[0], "### 6.1", "### 6.2")
+    texts = [re.search(start + r'.*?"', spec).group()[1:-1] for start in ('"For <n_rest> of the 50 SKUs', '"For <n_low> of these', '"For <n_high> SKUs the', '"The counts depend')]
+    stretches = [x.strip(" ;(),.") for text in texts for x in re.split(r"<\w+>", text)]
+    assert len(stretches) == 29 and all(x in six for x in stretches), [x for x in stretches if x not in six]
 
 
 def test_where_the_number_over_all_is_closed(home):
@@ -850,16 +925,8 @@ def test_where_the_number_over_all_is_closed(home):
     f = reviewed()
     f["source_counts"]["primary"] |= {"edge_inelastic": 31, "wrong_sign": 6}
     text = home.write(fit=f, counts=counted((20, 1, 3), sizes=(31, 2, 6)))[0]
-    assert "which is the limit for `data`: 20 of the 31 at the inelastic edge and 3 of the 6 with the wrong sign. For a source of one to four SKUs the number is not given (D-0329)." in text
-    assert "that sentence does not hold for at least 23 of the 39. By their" in text and "and the simulator sets them to its edge. None is at an imprecise estimate" in text
+    assert "| of these, with an `s_i` of 0.5 or less | - | - | 20 | not shown | 3 | not shown | - | - | - |" in text and "A number that is not shown belongs to one to four SKUs, or would tell something of them (D-0329)." in text
     assert "Added after the review: at least 23 of these have an estimate that is precise enough" in text
-
-
-def test_where_no_number_may_stand(home):
-    f = reviewed()
-    f["source_counts"]["primary"] |= {"weak": 35, "edge_inelastic": 0, "edge_elastic": 0}
-    text = home.write(fit=f, counts=counted((0, 0, 2), sizes=(0, 0, 4)))[0]
-    assert "which is the limit for `data`: no number that may be given. For a source of one to four SKUs" in text and "that sentence does not hold" not in text and "which overrides it" not in text
 
 
 @pytest.mark.parametrize("both,data,says", [(6, 11, "Most of the 11 `data` SKUs are"), (5, 11, "At most half of the 11 `data` SKUs are"), (3, 4, None), (0, 0, None)])
@@ -867,26 +934,18 @@ def test_how_many_are_data_in_both_fits_is_said_in_words(home, both, data, says)
     f = of_both_fits()
     f["source_counts"]["primary"]["data"] = data
     text = home.write(fit=f, counts=counted(both=both, data=data))[0]
-    assert says + " `data` in both fits." in text if says else "in both fits." not in part(text, "cannot say which treatment is right.", "\n")
+    assert says + " `data` in both fits." in text if says else "in both fits." not in part(text, "### 6.1", "### 6.2")
 
 
-OWN, DEPT = "those for items that rest on their own prices", "the two figures just given"
+CLOSED = "Added after the review: how many of the precise ones at the inelastic edge rest on their department (6.2) is not given, because that group or its source has one to four SKUs (D-0329).\n"
 
 
-@pytest.mark.parametrize("counts,says", [
-    ({}, "none of the 20 precise ones at the inelastic edge rests on its department (6.2). So {dept} do not apply to them, but {own} do. The same study gives {x} for these."),
-    ({"on_dept": 5}, "5 of the 20 precise ones at the inelastic edge rest on their department (6.2), and {dept} apply to these. To the other 15 apply {own}. The same study gives {x} for these."),
-    ({"on_dept": 20}, "all 20 precise ones at the inelastic edge rest on their department (6.2), so {dept} apply to them."),
-    ({"precise": (3, 1, 3), "on_dept": 1}, "how many of the precise ones at the inelastic edge rest on their department (6.2) is not given, because that group or its source has one to four SKUs (D-0329)."),
-    ({"precise": (0, 1, 3)}, None)], ids=["none", "some", "all", "closed", "none precise"])
-def test_the_caveat_on_the_precise_estimates_can_be_applied(home, counts, says):
+@pytest.mark.parametrize("counts,closed", [({}, False), ({"on_dept": 5}, False), ({"precise": (3, 1, 3), "on_dept": 1}, True), ({"precise": (0, 1, 3)}, False)], ids=["none", "some", "closed", "none precise"])
+def test_the_caveat_on_the_precise_estimates_can_be_applied(home, counts, closed):
+    """Which of the precise ones rest on their department stands in the sentence, and both figures of the study in 6.3."""
     text = home.write(fit=reviewed(), counts=counted(**counts))[0]
-    own, six = home.records["study"]["estimated"]["own"]["log"], part(text, "### 6.1", "### 6.2")
-    assert (own["coverage95"], own["rms_z"]) == pytest.approx((0.922, 1.24), abs=0.005)
-    if says:
-        assert "Added after the review: " + says.format(own=OWN, dept=DEPT, x=f"{100 * own['coverage95']:.1f}% and {own['rms_z']:.2f}") + "\n" in six
-    else:
-        assert "precise ones at the inelastic edge" not in six
+    own = home.records["study"]["estimated"]["own"]["log"]
+    assert (own["coverage95"], own["rms_z"]) == pytest.approx((0.922, 1.24), abs=0.005) and (CLOSED in text) == closed
     assert ("Added after the review: for the items whose estimate rests on their own prices it was 92.2% (standard error 0.4 points, 549 departments) and 1.24. The 92.2% of point 4 is another quantity. "
             "Of the 11 SKUs that a world draws in this fit 11 rest on their own prices (6.2).") in part(text, "### 6.3", "### 6.4")
 
