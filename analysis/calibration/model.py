@@ -264,19 +264,20 @@ class Fit:
     unused: list[str]        # columns that are 0 on every fitted day
     n_days: int              # item-store days fitted
     log_likelihood: float
-    half_decrement: float    # these three say how the fit converged (E2)
+    half_decrement: float    # these say how the fit converged (E2)
     spread_moved: float
+    spread_gap: float | None  # the log of what the plain step would multiply omega by: 0 where its equation holds, and at the floor
     iterations: int
 
     def se(self, name: str) -> np.ndarray:
         return np.sqrt(np.diag(self.cov)[self.at[name]])
 
 
-def fit(data: Department, mask, zero_inflated: bool, pooled: bool = True, elasticity=None) -> Fit:
+def fit(data: Department, mask, zero_inflated: bool, pooled: bool = True, elasticity=None, start=None) -> Fit:
     """Raises RuntimeError when Newton's method does not converge. That stops the run, whichever fit it is, and no
-    candidate is dropped (E2)."""
+    candidate is dropped (E2). `start` is for tests and recovery.py; T2.4's fits all start at Problem.start."""
     p = Problem(data, mask, zero_inflated, pooled, elasticity)
-    theta, omega, moved, last = p.start(), 1.0, math.inf if p.pooled else 0.0, None
+    theta, omega, moved, last = p.start() if start is None else start, 1.0, math.inf if p.pooled else 0.0, None
     with np.errstate(over="ignore", invalid="ignore", divide="ignore"):  # a step tried too far gives inf or nan and is halved
         for iteration in range(MAX_ITERATIONS):
             value, grad, hess = p.derivatives(theta, omega)
@@ -285,8 +286,9 @@ def fit(data: Department, mask, zero_inflated: bool, pooled: bool = True, elasti
             half = 0.5 * float(grad @ step)
             limits = CONVERGED if iteration == MAX_ITERATIONS - 1 else TIGHT
             if half <= limits[0] and moved <= limits[1] and omega < OMEGA_MAX and not turned:
+                gap = math.log(_spread(p, theta, factor, omega) / omega) if p.pooled else None
                 return Fit(theta, cho_solve(factor, np.eye(p.size)), omega if p.pooled else None, p.at, p.elasticities(theta).copy(),
-                           p.n_parameters, p.unused, int(mask.sum()), p.by_day(theta)[0], half, moved, iteration)
+                           p.n_parameters, p.unused, int(mask.sum()), p.by_day(theta)[0], half, moved, gap, iteration)
             size = min(1.0, MAX_MOVE / np.abs(step).max())
             while not p.value(theta + size * step, omega) >= value - 1e-9 * abs(value) and size > 1e-10:
                 size /= 2

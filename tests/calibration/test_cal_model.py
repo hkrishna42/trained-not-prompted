@@ -5,6 +5,7 @@ generated the counts: that is the recovery run's question, and its tolerances we
 import dataclasses
 import datetime as dt
 import math
+from itertools import product
 
 import numpy as np
 import pytest
@@ -167,6 +168,20 @@ def test_fit_is_a_maximum_no_other_search_improves(zero_share):
         assert -other.fun == pytest.approx(top, abs=1e-3)  # and it finds the same maximum
 
 
+def test_a_zero_inflated_fit_of_slow_sellers_ends_at_the_same_place_from_any_start():
+    """A slow seller's zeros can be told by a small k or by a large zero share, so there could be two maxima, of which the
+    fixed start finds one (D-0312's sign of error; prof-stats' review of T2.4a). These items sell one unit in 7 to 20 days."""
+    data, mask = department(7, days=700, zero_share=0.3, level=-2.0)
+    f, p, iterations = model.fit(data, mask, True), model.Problem(data, mask, True), set()
+    for log_k, logit_pi in product((-2.0, 1.0, 5.0), (-5.0, -2.0, 0.0, 1.5)):
+        start = p.start()
+        start[p.at["log_k"]], start[p.at["logit_pi"]] = log_k, logit_pi
+        other = model.fit(data, mask, True, start=start)
+        assert other.theta == pytest.approx(f.theta, abs=1e-4) and other.omega == pytest.approx(f.omega, rel=1e-4)
+        iterations.add(other.iterations)
+    assert len(iterations) > 1  # the starts were used
+
+
 def test_days_outside_the_mask_do_not_enter():
     data, mask = department(4)
     mask[:, 100:130] = False
@@ -296,6 +311,19 @@ def test_parameters_are_the_coefficients_estimated():
 
 
 # ---------------------------------------------------------------- when a fit has converged (events 2818 and 2826)
+def test_a_fit_says_how_far_the_spreads_equation_is_from_holding(monkeypatch):
+    """The log of right over left side of n omega^2 = sum(u^2 + Var u), halved, over the share of the spread that the data
+    leave open: what the plain step would multiply omega by. 0 at a solution; None without pooling."""
+    data, mask = department(3)
+    assert abs(model.fit(data, mask, False).spread_gap) < 1e-6 and model.fit(data, mask, False, pooled=False).spread_gap is None
+    monkeypatch.setattr(model, "TIGHT", (5e-10, 0.05))  # stops while omega still moves
+    f = model.fit(data, mask, False)
+    b, d = f.at["elasticity"], f.at["department"][0]
+    u, var = f.theta[b] - f.theta[d], np.diag(f.cov)[b] + f.cov[d, d] - 2 * f.cov[b, d]
+    want = 0.5 * math.log((u**2).sum() / (len(b) - var.sum() / f.omega**2)) - math.log(f.omega)
+    assert f.spread_gap == pytest.approx(want, rel=1e-6) and abs(want) > 1e-6
+
+
 def test_a_fit_says_how_far_it_converged():
     data, mask = department(3)
     f = model.fit(data, mask, False)

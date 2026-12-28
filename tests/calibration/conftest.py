@@ -14,3 +14,15 @@ sys.path.insert(0, str(ROOT))
 def done(tmp_path_factory):
     import runkit
     return runkit.Done(tmp_path_factory.mktemp("run"))
+
+
+@pytest.fixture(scope="session")
+def few(tmp_path_factory):
+    """A run on departments of five, four and one chosen items. The dispersions' floor is put where one of the 20 item-stores
+    of the train-and-dev stores lies below it, which asks Hari nothing, and two of the test stores' 20, which would."""
+    import runkit
+
+    from analysis.calibration import fit
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(fit, "K_MIN", runkit.FLOOR)
+        return runkit.Done(tmp_path_factory.mktemp("few"), runkit.FEW)
