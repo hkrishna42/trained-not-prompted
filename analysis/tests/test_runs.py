@@ -250,6 +250,16 @@ def test_the_one_that_completed_first(lab):
     assert training(lab) == [("ok", first_was(two)), ("ok", "")]
 
 
+def test_two_ends_within_one_second(lab):
+    """The ledger's clock counts seconds. Its order says which of the two came first."""
+    one, two = trained(lab, exit=None), trained(lab, exit=None)
+    now = lab.now
+    for run in (two, one):
+        lab.now = now
+        ended(lab, run)
+    assert len({e["ts"] for e in lab.events[-2:]}) == 1 and training(lab) == [("ok", first_was(two)), ("ok", "")]
+
+
 @pytest.mark.parametrize("minutes, first", [(0, "the other machine"), (90, "this one")])
 def test_a_run_that_was_made_elsewhere(lab, minutes, first):
     """It is imported after the end of the one that ran here, whichever of the two ended first."""
@@ -328,6 +338,17 @@ def test_a_second_look_on_a_development_world(tmp_path, decided):
     one, two = (found[x].partition("; ")[2] for x in made)
     looked = f"a second look at 2 of its episodes: {first_was(made[0], lab.config['stale'].get(made[0]))}"
     assert (one, two) == ("", "" if decided == "between the two" else looked)
+
+
+def test_two_arms_with_one_version_on_a_development_world(tmp_path):
+    """7.1 counts by arm, version and pair."""
+    made = []
+
+    def play(lab):
+        for arm in ("heuristic", "pto"):
+            made.extend(r["run_id"] for r in on_dev(lab, arm, "dev-v1", worlds=DEV[:1], freeze="tree-of-both"))
+    found = {r["run_id"]: r["why"] for r in R.other_runs(R.check(loaded(C.base(tmp_path, later=play)).log, (1, 3)), set(), [])}
+    assert len(made) == 2 and [found[x].partition("; ")[2] for x in made] == ["", ""]
 
 
 def test_what_7_8s_run_may_read(tmp_path):
