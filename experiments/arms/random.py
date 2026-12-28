@@ -1,6 +1,6 @@
 """`random`: the bottom rung of T2.8's sanity ladder. Each day, for each SKU, a price index and an
 order drawn uniformly over the whole action space (env_spec 6: indices 0 to 7, orders 0 to Q_max cases),
-as a gymnasium action space's sample is. The simulator clips both. Seeded from the episode's eval seed
+as a gymnasium action space's sample is. The simulator clips both. Seeded from the arm's seed (env_spec 14.5)
 on its own stream, so an episode is reproducible and its draws are independent of the demand shocks.
 """
 import numpy as np

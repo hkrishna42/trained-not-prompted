@@ -15,14 +15,12 @@ interface, superseding D-0164's), D-0332 (the arm's process).
 
 The arm's process (env_spec 14.5). It never holds the simulator. It starts with the arguments and the environment of
 arm_start() and nothing of the operator's shell. Its directory holds the arm's own files under fixed names, byte for
-byte: for a language-model arm config.json and prompt.md. On its input it gets the shapes of the two spaces and a seed,
-then each morning the observation and info, a line of JSON each, and it answers each with one line. Nothing it gets names
-the world, its file, its key, the evaluation seed, the length of the episode, the run or the family. start_faults()
-refuses the start if an argument or a variable is not that of the list, or if one contains the world file's path or
-sha256, the world ID or the run ID. The command line of its parent is searched too, because an arm can read it. So the
-episode's process is started with --episode alone and gets what it plays on its input.
-Not yet so: the arm's seed is still the evaluation seed. T4.2d compares every record with the earlier runner's first; its next
-commit gives the arm a seed of its own (protocol 4.7).
+byte: for a language-model arm config.json and prompt.md. On its input it gets the shapes of the two spaces and a seed of
+its own (arm_seed()), then each morning the observation and info, a line of JSON each, and it answers each with one line.
+Nothing it gets names the world, its file, its key, the evaluation seed, the length of the episode, the run or the
+family. start_faults() refuses the start if an argument or a variable is not that of the list, or if one contains the
+world file's path or sha256, the world ID or the run ID. The command line of its parent is searched too, because an arm
+can read it. So the episode's process is started with --episode alone and gets what it plays on its input.
 - What the arm prints is a log, blobs/arm.log, and is never read as a result.
 - If the process ends by itself, or answers with anything but the one JSON object asked for, that is a programming error
   and the run fails. If a signal ends it that the runner did not send, that is protocol 10.4's failure. Nothing is played
@@ -395,6 +393,12 @@ def arm_process(arm):
     say({"counts": counts, "code": [str(f.relative_to(ROOT)) for f in loaded_files(set(sys.modules) - before)]})
 
 
+def arm_seed(world, seed):
+    """The seed that every arm gets (env_spec 14.5): the first 16 hexadecimal digits of h(arm, k|s), protocol 3.1's hash, with k the
+    world key and s the evaluation seed. It tells the arm neither, nor the family; a shifted world keeps its base's key."""
+    return int(sha256(f"prereg-v1|arm|{world['world_key']}|{seed}".encode())[:16], 16)
+
+
 def arm_start(arm, tmp):
     """The arguments and the whole environment of an arm's process: the same in every episode but for tmp, its temporary
     directory. It takes storegym from src, which the harness checks."""
@@ -429,7 +433,7 @@ def apart(arm, world, seed, given, secrets, up, log):
         if faults := start_faults(cmd, env, arm, tmp, secrets):
             raise PermissionError("the arm's process is not started: " + "; ".join(faults))
         process = {"command": cmd, "parent_command": sys.orig_argv, "environment": env, "checked": True, "files": files}
-        context = {"purpose": "daily", "world_id": world["world_id"], "seed": seed, "day": -1, "days": world["T"]}
+        context = {"purpose": "daily", "world_id": world["world_id"], "seed": seed, "day": -1, "days": world["T"]}  # not for the arm
         with child("the arm's process", cmd, cwd=tmp, env=env, stderr=log) as ask:
             def answer(keys, msg=None):
                 back = ask(msg)
@@ -458,7 +462,8 @@ def apart(arm, world, seed, given, secrets, up, log):
                     raise RuntimeError("the arm's process gives counts that protocol 5.1 does not have")
                 return {"counts" if arm in TRAINED else "model": counts}, process
 
-            answer({"ready"}, {"shapes": {k: int(getattr(storegym.load_world(world).book, k)) for k in SHAPES}, "seed": seed})
+            shapes = {k: int(getattr(storegym.load_world(world).book, k)) for k in SHAPES}
+            answer({"ready"}, {"shapes": shapes, "seed": arm_seed(world, seed)})
             yield act, end
 
 
@@ -475,7 +480,7 @@ def play(arm, world, seed, *, kind, run_id, campaign, given=None, world_sha256=N
         moves = iter(again["actions"])
         player = contextlib.nullcontext((lambda obs, info: next(moves), lambda: ({"report": again["report"]}, None)))
     elif mod:
-        theirs = mod.make(view.observation_space, view.action_space, seed, privileged=privileged_handle(arm, env))
+        theirs = mod.make(view.observation_space, view.action_space, arm_seed(world, seed), privileged=privileged_handle(arm, env))
         player = contextlib.nullcontext((lambda obs, info: theirs(obs), lambda: ({"report": plain(theirs.report())}, None)))
     else:
         if arm in MODEL_ARMS and json.loads(given["config.json"])["event_names"] is None and world["family"] != "small":
