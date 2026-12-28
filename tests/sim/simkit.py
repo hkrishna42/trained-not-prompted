@@ -308,7 +308,7 @@ def ceil_cases(units, pack):
 
 # ----------------------------------------------------------------------------------- policies
 def random_policy(seed, q_max=64):
-    """Uniform price index over the whole space (so clipping is exercised); orders mostly small."""
+    """Uniform price index over the whole space (so clipping is exercised); orders mostly small, never above q_max."""
     rng = np.random.default_rng(seed)
 
     def act(obs, t):
