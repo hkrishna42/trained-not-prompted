@@ -2,7 +2,8 @@
 bound of one SKU (D-0345, point 4). analysis/confirm.py's main calls add(res, c) in the run that makes the confirmatory tests.
 
 The expected answers are in docs/review_responses/T3.7e-expected.md, and "E n" is a row of its section 13. Which episodes count is
-analysis/records.py's. Every score, test and interval is analysis/confirm.py's, on another profit: that of some of the items, or re-scored.
+analysis/records.py's. Every score, test and interval is analysis/confirm.py's, on another profit: that of some of the items, or re-scored. 7.3's summaries and
+5.4's small gaps are analysis/describe.py's.
 
 What may be public is decided in one place, Page.put, with the rules above it. The rest goes into blobs/closed.json of the run's own folder.
 
@@ -18,9 +19,9 @@ from dataclasses import replace
 from typing import NamedTuple
 
 import numpy as np
-from scipy.stats import trim_mean
 
 from analysis import confirm as A
+from analysis import describe
 from analysis import records as R
 from experiments.evaluate import CLASSES, TRAJECTORY, shelf_class
 from storegym.world import EDGE, LIST, SOURCES, VARIANTS, true_shelf
@@ -67,7 +68,7 @@ SAYS = {
     "S14 shorter": "Shorter lives bring more products into the class on which pto missed its standard: {n_J} of the {N} product-and-world combinations at the "
                    "outermost level by their true life, against {n} without shift. For them pto's curve may lie too low, which leans towards the trained policy."}
 
-# prof-stats' words where the text has none (events 3453 and 3534).
+# prof-stats' words where the text has none (events 3453, 3534 and 3644, the last as D-0379 has them now).
 RULED = {
     "opening": "Split by where the items' price elasticity comes from, this result holds for ",
     "data": "items whose price elasticity counts as calibrated",
@@ -81,6 +82,7 @@ RULED = {
     "last": "A result holds for a group if the group's 95% interval lies on the same side of zero (secondary, unadjusted). Where it does not, {small}",
     "small": "the group may be too small to show it, and the groups are not compared with each other.",
     "not distinguished": "This comparison was not distinguished, {nothing}", "no change": "No change was established, {nothing}",
+    "one scale": "No change in the same direction was established on both scales, {nothing}",
     "nothing": "so there is no result to split. The intervals by source are in the table.",
     "not public": "The split by the source of the items' price elasticity is not public, so we make no claim about pricing from this result.",
     "exact share": "These are constructed problems with one product each, a lead time of one day and shelf lives of 1 to 7 days, not the store. The exact method "
@@ -92,24 +94,26 @@ RULED = {
     "S13 held back": "Class H* cannot learn the gain of setting each SKU at its best static grid price, by construction (4.10). How large that gain is on these test "
                      "pairs is not public, because it rests on {items} with a drawn price elasticity; so we cannot say here how it compares with C2.1's difference.",
     "S14 own errors": "With the {episodes} that {arm} lost to its own errors scored at its lowest result, it is {x} (95% interval {interval}).",
-    "recorded": "the value recorded in {page}"}
+    "recorded": "the value recorded in {page}",
+    "seeds": "the ten values by training seed are held back, because {why}", "few": "the group has fewer than ten items",
+    "theirs": "those of a group with fewer than ten items would follow from them"}
 PAGE_OF_THE_CASES = "docs/reviews/task-T3.2__prof-or__r2.md"  # E32: it has the mean and cases 1, 2 and 18, and neither 19 nor 20
 
 # My own words, for prof-stats' review. They stand on the page of expected answers, section 11.
 MINE = {
     "one group": "Every item is in the group {group}, so there is nothing to split.",
     "both": "both intervals lie on the other side of zero",
-    "one scale": "No change was established on both scales alike, {nothing}",
     "last": "A result holds for a group if both of the group's 95% intervals, one on each scale, lie on the same side of zero (secondary, unadjusted). Where they do not, "
             "{small}",
     "held back": "held back: the group has fewer than ten items, or the figure of such a group would follow from it; the figures are in blobs/closed.json",
-    "rounded": "rounded as the paper prints it; the full figures and the ten seed values are in blobs/closed.json. The list by pair is held back, because {why}",
     "digits": "rounded as the paper prints it; the full figures are in blobs/closed.json",
-    "few": "the group has fewer than ten items", "follows": "the one of a group with fewer than ten items would follow from it",
+    "list": "The list by pair is held back, because {why}", "follows": "the one of a group with fewer than ten items would follow from it",
     "sentence": "This sentence is held back, because a group behind it has fewer than ten items. It is in blobs/closed.json.",
     "waits": "waits until every arm that somebody tunes is frozen (10.1); the count is in blobs/closed.json",
     "levels": "only the numbers without shift and at the outermost level are open; the others are in blobs/closed.json",
     "no pilot": "no official run of campaign pilot-v1",
+    "at a level": "the pairs left out are those of this curve against the heuristic, in the table pairs_left_out",
+    "no gap here": "D over these items is 0 or less",
     "no bound": "not reported: hindsight is not a bound for a score that it did not optimise (7.5)",
     "own gap": "each over its own gap, so the three do not add up to the store's",
     "reader": "A reader cannot recompute this gain from the public files (D-0307)."}
@@ -119,11 +123,13 @@ HELD = MINE["sentence"]
 # ------------------------------------------------------------------------------------------- what may be public
 # Hari's answers to Q-040 and Q-042 (event 3506; the questions are 3458 as 3503 completes it, and Q-040), with event 3501's rules:
 #   - over the whole store, by pair too: open, but for S13, which needs ten items with a drawn elasticity;
-#   - a group of ten items or more: open by shown(), S11 and S13 by all_or_none();
+#   - a group of ten items or more: open by shown(); S11, S13 and S10's ten values by training seed by all_or_none();
 #   - fewer than ten, let out by Q-042: S10's split of the main comparisons and of the curves against the heuristic, with each source's share of the gap (A);
 #     the shares by kind of plan, s_loss and s_3 (B); S14's figure without its class (C). Not in the copy for a first closing note, whose difference from the
 #     other copy belongs to the episodes between the two notes (event 3514);
 #   - everything else of such a group, one arm's score on a source, values by pair of a source and which items a figure rests on: in the closed file alone.
+# What is held back leaves its counts in the open file: the pairs left out and those with a small gap (D-0372, D-0380), and on how many training seeds a
+# difference has the sign of its mean (D-0379).
 TEN = 10
 OPEN, LET_OUT, CLOSED, UNSEEN = "open", "let out by Q-042", "held back", "no row in the open file"
 WHO = ("on", "analysis", "score", "regime", "comparison", "curve", "level", "figure", "kind", "part", "group", "arm", "pair")  # the columns that name a row
@@ -195,10 +201,11 @@ class Page:
                     assert key not in self.res.claims, f"two rows give the claim {key}"
                     self.res.claims[key] = str(show(k, x))
 
-    def say(self, place, text, may=OPEN):
+    def say(self, place, text, may=OPEN, instead=HELD):
+        """instead: what stands in its place in the copy for a first closing note, where a small group's figures are closed."""
         if may == LET_OUT and self.res.first:
             self.close(place, text)
-            text = HELD
+            text = instead
         self.res.sentences.append({"place": place, "where": "results", "text": text})
 
     def close(self, place, text):
@@ -359,40 +366,43 @@ def figures(data, alpha=A.POINTS, how=A.MAIN):
     return {name: Figure(*figure(name, scored[None]), {arm: figure(name, s) for arm, s in scored.items() if arm}) for name in names}
 
 
-def seeds(data, how=A.MAIN):
-    """7.2's ten values of a comparison (7.6): for each training seed the mean over the pairs of its score less the other arm's."""
-    if not how.profit:
-        return A.Study(data, 0, None, None, {}).seed_values()["T_k"]
-    ok = A.scored(data, how).ok
-    return A.over_pairs(A.by_seed(*(data.profit[arm][ok, 0] for arm in (data.a, data.b))))
+def seeds(x, data, how=A.MAIN):
+    """7.2's ten values for the comparison or curve x on other data: {a figure of it: the mean over the pairs of ppo's score less the other arm's, for each
+    training seed}, and each seed's interquartile mean of ppo's NS."""
+    if how.profit:
+        ok = A.scored(data, how).ok
+        return {"difference": A.over_pairs(A.by_seed(*(data.profit[arm][ok, 0] for arm in (data.a, data.b))))}
+    return {k.removeprefix("T_k ").replace("T_k", "difference"): v for k, v in replace(x, data=data).seed_values().items()}
 
 
-def summary(values, pairs):
-    # shortcut: 7.3's bootstrap as T3.7d-expected.md, section 2, has it; describe.summary takes its place when it is on this branch
-    """The mean and the interquartile mean over the pairs of values (pairs, or pairs by training seeds; NaN: missing), each with its 95% interval: seeds
-    within each world, then training seeds."""
-    v = np.asarray(values, float).reshape(len(pairs), -1)
-    if np.isnan(v).all():
-        return {"pairs": 0, "mean": None, "mean_95": None, "iqm": None, "iqm_95": None}
-    k, rng, worlds = v.shape[1], np.random.default_rng(A.SEED), np.array([w for w, _ in pairs])
-    places = [np.flatnonzero(worlds == w) for w in sorted({*worlds})]
-    drawn = np.concatenate([at[rng.integers(0, len(at), (A.B, len(at)))] for at in places], 1)
-    picks = rng.integers(0, k, (A.B, k)) if k > 1 else np.zeros((A.B, 1), int)
-    weight, there = np.stack([(picks == i).sum(1) for i in range(k)]).astype(float), ~np.isnan(v)
-    with np.errstate(invalid="ignore"):
-        by_pair = np.where(there, v, 0) @ weight / (there @ weight)  # pairs by resamples
-        x = np.sort(np.take_along_axis(by_pair.T, drawn, 1), 1)      # a missing pair goes to the end
-        own = np.where(there, v, 0).sum(1) / there.sum(1)
-    n = (~np.isnan(x)).sum(1)
-    x, n, own = np.nan_to_num(x[n > 0]), n[n > 0], own[~np.isnan(own)]
-    total, cut, row = np.concatenate([np.zeros((len(x), 1)), np.cumsum(x, 1)], 1), n // 4, np.arange(len(x))
-    means = {"mean": total[row, n] / n, "iqm": (total[row, n - cut] - total[row, cut]) / (n - 2 * cut)}
-    return {"pairs": len(own), "mean": float(own.mean()), "mean_95": tuple(np.quantile(means["mean"], (0.025, 0.975)).tolist()),
-            "iqm": float(trim_mean(own, 0.25)), "iqm_95": tuple(np.quantile(means["iqm"], (0.025, 0.975)).tolist())}
+def same_sign(values, mean):
+    """D-0379: on how many training seeds a difference has the sign of its mean, of those that have a value. What is zero is on neither side."""
+    return f"{int((values * mean > 0).sum())} of {int((~np.isnan(values)).sum())}"
+
+
+def over(values, there, pairs):
+    """7.3's mean and interquartile mean over the pairs, each with its interval. there: the pairs that a resample draws from, also where values has none
+    (T3.7d's D6)."""
+    found = describe.summary(np.asarray(values)[there], [p for p, ok in zip(pairs, there, strict=True) if ok])
+    return {k: found[k] for k in ("pairs", "mean", "mean_95", "iqm", "iqm_95")}
+
+
+def over_scored(data, pairs, how=A.MAIN):
+    """over() for the first arm's score less the second's, drawn from the pairs on which there is a gap."""
+    s, values = A.scored(data, how), np.full(len(pairs), np.nan)
+    values[s.ok] = s.own[:, 0]
+    return over(values, A.defined(data, how), pairs)
 
 
 def lies(ends, side):
     return ends[0] is not None and (ends[0] > 0 if side > 0 else ends[1] < 0)
+
+
+def against_delta(ends):
+    """Where an interval of H4b lies (event 3644). An end within 7.2's 1e-12 of delta is at delta."""
+    if not ends or ends[0] is None:
+        return ""
+    return f"below {A.DELTA}" if ends[1] < A.DELTA - A.TIE else f"above {A.DELTA}" if ends[0] > A.DELTA + A.TIE else f"{A.DELTA} lies inside"
 
 
 def holds(side, found, favours):
@@ -437,101 +447,122 @@ def results_of(x):
         side = {"ahead": 1, "behind": -1}.get(m.lead, 0)
         return [("", ("difference",), side, (a if side > 0 else b,), RULED["not distinguished"])]
     side = {"above": 1, "below": -1}.get(m.last, 0)
-    return [(", slope", ("slope_own", "slope_nominal"), {"rose": 1, "declined": -1}.get(m.joint, 0), (a, b), RULED["no change"] if m.joint == "none" else MINE["one scale"]),
+    return [(", slope", ("slope_own", "slope_nominal"), {"rose": 1, "declined": -1}.get(m.joint, 0), (a, b), RULED["no change" if m.joint == "none" else "one scale"]),
             (", outermost level", ("outermost_own",), side, (a if side > 0 else b,), RULED["not distinguished"])]
 
 
-def small(gap, pairs):
-    """5.4: where a pair's D is above 0 and below a tenth of the median over its world's pairs with a known D, each level for itself."""
-    low, worlds = np.zeros(gap.shape, bool), np.array([w for w, _ in pairs])
-    for w in {*worlds}:
-        for j in range(gap.shape[1]):
-            known = gap[worlds == w, j]
-            low[worlds == w, j] = (known > 0) & (known < 0.1 * np.median(known[~np.isnan(known)])) if not np.isnan(known).all() else False
-    return low
+def left_out(page, name, data, may):
+    """5.4: the pairs that a figure leaves out, each with its reason, and for a source those that the store has and the source has not. may: {the store or a source:
+    how open its list is}. Returns {the same: how many pairs}."""
+    whole, count = data[WHOLE], {}
+    there = {p for p, ok in zip(whole.pairs, A.scored(whole).ok, strict=True) if ok}
+    for g, how in may.items():
+        rows = dict.fromkeys((r["pair"], r["level"], r["reason"]) for r in A.left_out(data[g]) if g == WHOLE or r["pair"] in there)
+        count[g] = len({pair for pair, _, _ in rows})
+        for pair, level, reason in rows:
+            page.put("pairs_left_out_by_source", {"comparison": name, "group": g, "pair": "/".join(map(str, pair)), "level": level, "reason": reason}, how)
+    return count
+
+
+def small_gaps(page, name, data, gap, may):
+    """5.4: the pairs with a small gap that a figure keeps, with each arm's NS there. may, and what it returns: as left_out()."""
+    count = {}
+    for g, how in may.items():
+        d = data[g]
+        low = describe.small(gap[g], d.pairs) & A.scored(d).ok[:, None]
+        count[g] = int(low.any(1).sum())
+        for i, j in np.argwhere(low):
+            for arm, profit in d.profit.items():
+                page.put("small_gaps_by_source", {"comparison": name, "group": g, "pair": "/".join(map(str, d.pairs[i])), "level": int(j), "arm": arm,
+                                                  "NS": float((np.nanmean(profit[i, j]) - d.naive[i, j]) / gap[g][i, j])}, how)
+    return count
 
 
 def split(page, c, name, x, worlds, parts, sources, judged, may):
     """S10 for one comparison: every figure worked out again on each source's items, on the pairs of the main comparison less those without a gap on the
-    source (E4). judged: whether its results are confirmatory. may: {source: how open its figures are}."""
-    main, open_, rows = x.data, shown(sources), CURVE if isinstance(x, A.Curve) else (("difference", "difference", "0"),)
+    source (E4). judged: whether its results are confirmatory. may: {source: how open its figures are}. The lists by pair are open by the rule on subtraction
+    (E36), the ten seed values for every source or for none (E42)."""
+    main, rows, let_out = x.data, CURVE if isinstance(x, A.Curve) else (("difference", "difference", "0"),), LET_OUT if LET_OUT in may.values() else OPEN
     data, gap = gathered(c, parts, main.a, main.b, main.pairs, worlds, page.res.used, main.names)
     found, scored = {g: figures(d) for g, d in data.items()}, {g: A.scored(d) for g, d in data.items()}
-    says, listed = {}, {}
+    says, by_seed, seeds_open = {}, {}, all_or_none(sources)[0]
     for place, of, side, favours, nothing in results_of(x) if judged and x.main.n else ():
-        if not side:
-            page.say(f"S10 {name}{place}", nothing.format(nothing=RULED["nothing"]))
-            continue
-        held = {g: holds(side, [found[g][f] for f in of], {arm: A.trained(arm, x.name) for arm in favours}) for g in parts}
-        says |= {(f, g): "holds" if h.yes else ": ".join(filter(None, ("does not hold", h.why))) for f in of for g, h in held.items()}
-        page.say(f"S10 {name}{place}", split_sentence({g: len(i) for g, i in sources.items()}, held, len(of) > 1), LET_OUT if LET_OUT in may.values() else OPEN)
+        if side:
+            held = {g: holds(side, [found[g][f] for f in of], {arm: A.trained(arm, x.name) for arm in favours}) for g in parts}
+            says |= {(f, g): "holds" if h.yes else ": ".join(filter(None, ("does not hold", h.why))) for f in of for g, h in held.items()}
+            text = split_sentence({g: len(i) for g, i in sources.items()}, held, len(of) > 1)
+        else:
+            text = nothing.format(nothing=RULED["nothing"])
+        page.say(f"S10 {name}{place}", text, let_out, instead=RULED["not public"])
+    by_pair = {g: OPEN if yes else UNSEEN for g, yes in shown(sources).items() if g in parts}
+    out, low = left_out(page, name, data, by_pair), small_gaps(page, name, data, gap, by_pair)
+    out[WHOLE], low[WHOLE] = len({r["pair"] for r in A.left_out(main)}), int((describe.small(gap[WHOLE], main.pairs).any(1) & scored[WHOLE].ok).sum())
     for g in parts:
-        d, ok, by_pair = data[g], scored[g].ok, OPEN if open_[g] else UNSEEN
-        listed[g] = [row for row in A.left_out(d) if scored[WHOLE].ok[main.pairs.index(row["pair"])]]
-        for row in listed[g]:
-            page.put("pairs_left_out_by_source", {"comparison": name, "group": g, "pair": "/".join(map(str, row["pair"])), "level": row["level"], "reason": row["reason"]}, by_pair)
-        for i, j in np.argwhere(small(gap[g], main.pairs) & ok[:, None]):
-            for arm, profit in d.profit.items():
-                page.put("small_gaps_by_source", {"comparison": name, "group": g, "pair": "/".join(map(str, main.pairs[i])), "level": int(j), "arm": arm,
-                                                  "NS": float((np.nanmean(profit[i, j]) - d.naive[i, j]) / gap[g][i, j])}, by_pair)
+        d, ok = data[g], scored[g].ok
         for arm, profit in d.profit.items() if ok.any() else ():
             mean = np.nanmean(profit[ok], 2)
             page.put("arms_by_source", {"comparison": name, "group": g, "arm": arm, "mean_J": float(mean.mean()),
                                         "mean_NS": float(((mean - d.naive[ok]) / gap[g][ok]).mean())}, UNSEEN)
         if main.a == "ppo" and ok.any():
-            values = {"difference": seeds(d)} if isinstance(x, A.Study) else {
-                k.removeprefix("T_k "): v for k, v in A.Curve(d, x.family, x.direction, None, None, None, {}).seed_values().items() if k.startswith("T_k")}
-            for figure, v in values.items():
-                seed_row(page, "S10", name, figure, g, v, by_pair, digits=4 if figure.startswith("slope") else 3)
+            by_seed[g] = seeds(x, d)
+            seed_rows(page, {"analysis": "S10", "comparison": name}, g, by_seed[g], OPEN if seeds_open else UNSEEN)
     for figure, of, value in rows:
         level = [0] if of in ("difference", "slope_nominal", "outermost_nominal") else [-1] if of == "outermost_own" else [*range(len(main.x))]
-        own = (gap[WHOLE][:, :1] if level == [0] else gap[WHOLE]) > 0  # E38: level 0's shares need level 0 alone
+        own = ((gap[WHOLE][:, :1] if level == [0] else gap[WHOLE]) > 0).all(1)  # E38: level 0's shares need level 0 alone
         for g in (WHOLE, *GROUPS):
             n = len(sources[g]) if g != WHOLE else sum(map(len, sources.values()))
-            row = {"comparison": name, "figure": figure, "group": g, "items": n, "pairs": 0, "pairs_left_out": 0, "small_gaps": 0, "value_tested": float(value) if value != "0" else 0,
-                   "share_of_gap": 0.0, "estimate": None, "interval_95": None, "estimate_own_errors": {}, "interval_95_own_errors": {}, "result": says.get((figure, g), "")}
-            if n:
-                f, of_pairs = found[g][of], own.all(1)
-                row |= {"pairs": int(scored[g].ok.sum()), "small_gaps": int((small(gap[g], main.pairs).any(1) & scored[g].ok).sum()),
-                        "pairs_left_out": len({r["pair"] for r in (A.left_out(main) if g == WHOLE else listed[g])}),
-                        "share_of_gap": float(gap[g][of_pairs][:, level].sum() / gap[WHOLE][of_pairs][:, level].sum()) if of_pairs.any() else None, "estimate": f.estimate,
-                        "interval_95": f.ends, "estimate_own_errors": {arm: v[0] for arm, v in f.own.items()}, "interval_95_own_errors": {arm: v[1] for arm, v in f.own.items()}}
             how = OPEN if g == WHOLE or not n else may[g]
-            page.put("by_source", row, how, null=value, counted=g != WHOLE, digits=4 if figure.startswith("slope") else 3,
-                     note="" if how == OPEN else MINE["rounded"].format(why=MINE["few" if n < TEN else "follows"]))
+            row = {"comparison": name, "figure": figure, "group": g, "items": n, "pairs": 0, "pairs_left_out": 0, "small_gaps": 0, "value_tested": float(value) if value != "0" else 0,
+                   "share_of_gap": 0.0, "estimate": None, "interval_95": None, "estimate_own_errors": {}, "interval_95_own_errors": {}, "result": says.get((figure, g), ""),
+                   "seeds_with_its_sign": "", "not_yet": A.not_yet(c, main.a, main.b)}
+            note = [] if how == OPEN else [f"{MINE['digits']}. {MINE['list'].format(why=RULED['few'] if n < TEN else MINE['follows'])}"]
+            if n:
+                f = found[g][of]
+                row |= {"pairs": int(scored[g].ok.sum()), "small_gaps": low[g], "pairs_left_out": out[g],
+                        "share_of_gap": float(gap[g][own][:, level].sum() / gap[WHOLE][own][:, level].sum()) if own.any() else None, "estimate": f.estimate,
+                        "interval_95": f.ends, "estimate_own_errors": {arm: v[0] for arm, v in f.own.items()}, "interval_95_own_errors": {arm: v[1] for arm, v in f.own.items()}}
+                if value != "0":
+                    row["result"] = against_delta(f.ends)
+                if g in by_seed and not seeds_open:
+                    row["seeds_with_its_sign"] = same_sign(by_seed[g][of], f.estimate)
+                    note.append(RULED["seeds"].format(why=RULED["few" if n < TEN else "theirs"]))
+            fourth = figure.startswith("slope") and (how == OPEN or x.family == "d_L")  # E44
+            page.put("by_source", row, how, null=value, counted=g != WHOLE, digits=4 if fourth else 3, note="; ".join(note))
 
 
-def seed_row(page, analysis, comparison, figure, group, values, may, digits=3):
-    """7.6: the ten values, one for each training seed."""
-    page.put("seed_values", {"analysis": analysis, "comparison": comparison, "figure": figure, "group": group,
-                             **{str(k): None if np.isnan(v) else float(v) for k, v in zip(R.PPO_SEEDS, values, strict=True)}},
-             may, digits=digits)
+def seed_rows(page, who, group, values, may, digits=3):
+    """7.2 and 7.6: for each figure the ten values, one for each training seed, and beside a comparison's own the number of them above zero."""
+    for figure, v in values.items():
+        page.put("seed_values", {**who, "figure": figure, "group": group, **{str(k): None if np.isnan(x) else float(x) for k, x in zip(R.PPO_SEEDS, v, strict=True)},
+                                 "above_zero": int((v > 0).sum()) if "comparison" in who and "IQM" not in figure else None},
+                 may, digits=4 if figure.startswith("slope") else MONEY.get(figure, digits))
 
 
 # ------------------------------------------------------------------------------ S11 and S13: the pricing share, the static gain
 def pricing(page, c, parts, sources, on, pairs):
-    """S11 and 5.6 on one set of pairs: the pricing share over the store and on each source, over its own gap (E4, E12), and beside it the planner's NS_h
-    (E13) and each pair's D over the planner's profit."""
-    used = page.res.used
+    """S11 and 5.6 on one set of pairs: the pricing share over the store and on each source, over its own gap (E4, E12), with 5.4's two lists by pair, and
+    beside it the planner's NS_h (E13) and each pair's D over the planner's profit."""
+    used, few = page.res.used, describe.warning(pairs, on == DEV)
     if gone := A.not_available(c, "oracle-list"):
         page.put("pricing_share", {"on": on, "group": WHOLE, "mean": gone})
         page.put("beside_the_pricing_share", {"on": on, "oracle_NS_h": gone})
         return
     data, gap = gathered(c, parts, "oracle", "oracle-list", pairs, same(pairs), used, {})
     rows_open = all_or_none(sources)[0]
+    by_pair = {WHOLE: OPEN} | dict.fromkeys(parts, OPEN if rows_open else UNSEEN)  # oracle-list's NS on a pair is that pair's pricing share
+    left_out(page, f"S11, {on}", data, by_pair)
+    small_gaps(page, f"S11, {on}", data, gap, by_pair)
     for g in (WHOLE, *GROUPS):
         row = {"on": on, "group": g, "items": len(sources[g]) if g != WHOLE else sum(map(len, sources.values()))}
         if row["items"]:
-            s = A.scored(data[g])
-            row |= summary(s.own[:, 0], [p for p, ok in zip(pairs, s.ok, strict=True) if ok])
+            row |= over_scored(data[g], pairs) | {"warning": few}
         page.put("pricing_share", row, OPEN if g == WHOLE or not row["items"] or rows_open else CLOSED, null="0", note="" if g == WHOLE else MINE["own gap"])
     page.groups("pricing_share", sources, lambda g: OPEN if rows_open else CLOSED)
     if gone := A.no_bound(c):
         page.put("beside_the_pricing_share", {"on": on, "oracle_NS_h": gone})
     else:
-        s = A.scored(A.gather(c, "oracle", "naive", pairs, same(pairs), used, {}), NS_H)
-        h = summary(s.own[:, 0], [p for p, ok in zip(pairs, s.ok, strict=True) if ok])
-        page.put("beside_the_pricing_share", {"on": on, "oracle_NS_h": h["mean"], "oracle_NS_h_95": h["mean_95"], "pairs_with_the_bound": h["pairs"]})
+        h = over_scored(A.gather(c, "oracle", "naive", pairs, same(pairs), used, {}), pairs, NS_H)
+        page.put("beside_the_pricing_share", {"on": on, "oracle_NS_h": h["mean"], "oracle_NS_h_95": h["mean_95"], "pairs_with_the_bound": h["pairs"], "warning": few})
     for (world, seed), d, planner in zip(pairs, gap[WHOLE][:, 0], data[WHOLE].oracle[:, 0], strict=True):
         if d > 0:
             page.put("gap_over_profit", {"on": on, "pair": f"{world}/{seed}", "D_over_J_oracle": float(d / planner) if planner > 0 else None})
@@ -553,17 +584,18 @@ def static_gain(page, c, items, parts, sources, x):
         if any(own[LIST] is None for own in profit):
             raise R.Refused(f"{called(c, key)}: its static_profit has no value at the list price of some item")
         gain[world] = np.array([max(v for v in own if v is not None) - own[LIST] for own in profit])
-    _, gap = gathered(c, parts, "oracle", "naive", pairs, same(pairs), page.res.used, {})
+    data, gap = gathered(c, parts, "oracle", "naive", pairs, same(pairs), page.res.used, {})
     (rows_open, store_open), drawn, everything = all_or_none(sources), len(sources["data"] | sources["weak"]), set().union(*sources.values())
+    left_out(page, "S13", data, {WHOLE: OPEN} | dict.fromkeys(parts, OPEN if rows_open else UNSEEN))
     found = {}
     for g, of in {WHOLE: everything, **sources}.items():
         row = {"on": TEST, "group": g, "items": len(of)}
         if of:
-            own = [gain[w][sorted(of)].sum() / gap[g][i, 0] if gap[g][i, 0] > 0 and gap[WHOLE][i, 0] > 0 else np.nan for i, (w, _) in enumerate(pairs)]
-            found[g] = summary(own, pairs)
-            row |= {k: found[g][k] for k in ("pairs", "mean", "mean_95")} | {"lowest": None, "highest": None}
-            if row["pairs"]:
-                row |= {"lowest": float(np.nanmin(own)), "highest": float(np.nanmax(own))}
+            there = A.defined(data[g])
+            own = [gain[w][sorted(of)].sum() / d if yes else np.nan for (w, _), d, yes in zip(pairs, gap[g][:, 0], there, strict=True)]
+            row |= {k: v for k, v in over(own, there, pairs).items() if not k.startswith("iqm")}
+            lowest, highest = (float(np.nanmin(own)), float(np.nanmax(own))) if row["pairs"] else (None, None)
+            row |= {"lowest": lowest, "highest": highest, "warning": describe.warning(pairs)}
         yes = store_open if g == WHOLE else rows_open or not of
         page.put("static_gain", row, OPEN if yes else CLOSED, note="" if g == WHOLE else MINE["own gap"])
         found[g] = row
@@ -602,25 +634,28 @@ def rescoring(page, c, items, studies):
             for pair, reason in out:
                 page.put("rescored_pairs_left_out", {"score": score, "comparison": name, "pair": "/".join(map(str, pair)), "reason": reason})
             if len(s.own):
-                seed_row(page, "S12", name, score, WHOLE, seeds(data, how), OPEN, digits)
+                seed_rows(page, {"analysis": "S12", "score": score, "comparison": name}, WHOLE, seeds(x, data, how), OPEN, digits)
         for regime in dict.fromkeys(r["pricing_regime"] for r in first.values()):
             keys = [k for k, r in first.items() if r["pricing_regime"] == regime]
             pairs = sorted({k[1:3] for k in keys})
             for arm in dict.fromkeys(k[0] for k in keys):
-                data = A.gather(view, arm, "naive", pairs, same(pairs), used, {})
-                profit, gap = data.profit[arm][:, 0], data.oracle - data.naive
-                row = {"score": score, "regime": regime, "arm": arm, "episodes": int((~np.isnan(profit)).sum())}
+                row = {"score": score, "regime": regime, "arm": arm}
                 if words := MINE["no bound"] if arm == "hindsight" else A.not_available(c, arm):
                     page.put("rescored_arms", row | dict.fromkeys(("mean_J", "mean_NS", "iqm_NS"), words))
                     continue
+                data = A.gather(view, arm, "naive", pairs, same(pairs), used, {})
+                profit, gap = data.profit[arm][:, 0], data.oracle - data.naive
                 with np.errstate(invalid="ignore"):
                     ns = np.where(gap > 0, (profit - data.naive) / np.where(gap > 0, gap, 1), np.nan)
-                j, n = summary(profit, pairs), dict.fromkeys(("mean", "iqm"), gone) if gone else summary(ns, pairs)
-                page.put("rescored_arms", row | {"mean_J": j["mean"], "mean_J_95": j["mean_95"], "mean_NS": n["mean"], "mean_NS_95": n.get("mean_95"),
-                                                 "iqm_NS": n["iqm"], "iqm_NS_95": n.get("iqm_95")})
-                if arm == "ppo" and regime == "free":
-                    own = profit if gone else ns
-                    seed_row(page, "S12", "J of ppo" if gone else "NS of ppo", score, WHOLE, A.over_pairs(own[~np.isnan(own).all(1)]), OPEN, digits)
+                j, n = over(profit, np.ones(len(pairs), bool), pairs), dict.fromkeys(("mean", "iqm"), gone) if gone else over(ns, A.defined(data), pairs)
+                page.put("rescored_arms", row | {
+                    "episodes": int((~np.isnan(profit)).sum()), "pairs": (j if gone else n)["pairs"], "mean_J": j["mean"], "mean_J_95": j["mean_95"], "mean_NS": n["mean"],
+                    "mean_NS_95": n.get("mean_95"), "iqm_NS": n["iqm"], "iqm_NS_95": n.get("iqm_95"), "warning": describe.warning(pairs)})
+                if arm == "ppo":
+                    scores, by_seed = ns[~np.isnan(ns).all(1)], {"mean_J": A.over_pairs(profit)}
+                    if len(scores) and not gone:
+                        by_seed |= {"mean_NS": A.over_pairs(scores), "iqm_NS": A.seeds_iqm(scores)}
+                    seed_rows(page, {"analysis": "S12"} | row, WHOLE, by_seed, OPEN)
     if not gone:
         page.say("S12", SAYS["S12"])
 
@@ -648,14 +683,16 @@ def without_class(page, c, items, x, twenty):
     data = replace(data, oracle=data.naive + (main.oracle - main.naive))
     f, s, second = figures(data)["difference"], A.scored(data), A.again(data, A.MAIN)
     both = {"the class": set(np.flatnonzero(np.any([*classes.values()], 0)).tolist()), "the rest": set(np.flatnonzero(~np.all([*classes.values()], 0)).tolist())}
-    ten = all(shown(both).values())
+    ten, by_seed = all(shown(both).values()), seeds(x, data)
     page.put("without_class", {
         "comparison": "C2.2", "combinations": n, "of": of_all, "pairs": len(s.own), "all_products": x.main.estimate, "estimate": f.estimate,
         "interval_95": f.ends, "estimate_own_errors": {arm: v[0] for arm, v in f.own.items()}, "interval_95_own_errors": {arm: v[1] for arm, v in f.own.items()},
-        "pairs_own_errors": {arm: len(own.own) for arm, (own, _) in second.items()}, "lowest_NS": {arm: float(A.lowest(data)[arm][0]) for arm in second}},
-        OPEN if ten else LET_OUT, null="0", hide=("lowest_NS",), note=MINE["digits"])
+        "pairs_own_errors": {arm: len(own.own) for arm, (own, _) in second.items()}, "lowest_NS": {arm: float(A.lowest(data)[arm][0]) for arm in second},
+        "seeds_with_its_sign": "" if ten else same_sign(by_seed["difference"], f.estimate)},
+        OPEN if ten else LET_OUT, null="0", hide=("lowest_NS",),
+        note="" if ten else f"{MINE['digits']}; {RULED['seeds'].format(why=RULED['few' if len(both['the rest']) < TEN else 'theirs'])}")
     page.put("without_class_by_pair", {"comparison": "C2.2", "by_pair": s.own[:, 0].tolist()}, UNSEEN)
-    seed_row(page, "S14", "C2.2", "difference", "without the class", seeds(data), OPEN if ten else UNSEEN)
+    seed_rows(page, {"analysis": "S14", "comparison": "C2.2"}, "without the class", by_seed, OPEN if ten else UNSEEN)
 
     def show(v):
         return printed(v, 3, A.num if ten else rounded)
@@ -717,7 +754,8 @@ def exact_share(c, used):
     alone = [r["instance"] for r in solved if (r.get("ps_exact") is None) != (r.get("ps_planner") is None)]
     what = ("no row" if not rows else "a problem without its three seeds" if any(len(own) != 3 or len({r["seed"] for r in own}) != 3 for own in problems.values()) else
             "shelf lives that do not run from 1 to 7 days" if (min(lives), max(lives)) != (1, 7) else
-            f"the exact share or the planner's own alone on {alone[0]}" if alone else "")
+            f"the exact share or the planner's own alone on {alone[0]}" if alone else
+            "no solved row with a gap" if all(r.get("ps_exact") is None for r in solved) else "")
     if what:
         raise R.Refused(f"{named}: its quality.json has {what}")
     own = [[np.mean([r[k] for r in some if r.get(k) is not None]) for some in problems.values() if any(r.get(k) is not None for r in some)] for k in ("ps_exact", "ps_planner")]
@@ -738,6 +776,15 @@ def percent(x):
 def kind_of(plan):
     """4.5's kind of a plan, from the planner's own name for it, or None."""
     return next((k for k in KINDS if plan == k or plan.startswith(f"{k}-")), None)
+
+
+def plans_of(arm, lines):
+    """The planner's own names for its plans at the start of these episodes of one arm, pairs by items. lines: {(world ID, evaluation seed): the episode's
+    line of by_sku.jsonl}. It refuses a name that 4.5 does not have, whose share would else be missing without a word."""
+    plans = [[x["method"] for x in line["reference_report"]["skus"]] for line in lines.values()]
+    if bad := [(p, name) for p, row in zip(lines, plans, strict=True) for name in row if kind_of(name) is None]:
+        raise R.Refused(f"{R.show((arm, *bad[0][0], None))}: {bad[0][1]} is none of the planner's kinds of plan")
+    return np.array(plans)
 
 
 def shares(at, gap, money=None):
@@ -789,9 +836,7 @@ def made_of(naive, oracle, worlds):
     out |= {"parts": second_list(gap, own[kept], np.array([shelf_class(w["skus"]["shelf_life"]) for w in of])), "sum_of_D": float(gap.sum()), "losses": losing(own[kept])}
     reports = [oracle[p]["reference_report"] for p in out["pairs"]]
     if all(reports):
-        plans = np.array([[x["method"] for x in r["skus"]] for r in reports])
-        if bad := [(p, name) for p, row in zip(out["pairs"], plans, strict=True) for name in row if kind_of(name) is None]:
-            raise R.Refused(f"{R.show(('oracle', *bad[0][0], None))}: {bad[0][1]} is none of the planner's kinds of plan")
+        plans = plans_of("oracle", {p: oracle[p] for p in out["pairs"]})
         slow = all(min(w["skus"]["lead_time"]) + (w["shift"]["value"] if (w["shift"] or {}).get("factor") == "d_L" else 0) > 1 for w in of)
         out |= {"kinds": kinds(gap, plans, slow), "planned_again": sum(r["replans"] for r in reports), "markdown_zero": markdown_zero(plans)}
     return out
@@ -811,23 +856,28 @@ def every_arm_is_frozen(log):
 
 def lists(page, c, items, on, pairs, planned, closed=False):
     """5.4's lists on one set of pairs, [(world ID, evaluation seed)], of which `planned` were planned (E19, E23). closed: for the closed file alone, but for the
-    sum of D. Returns what made_of() found."""
+    sum of D. Returns what made_of() found, with how open each kind's row is as `may`."""
     def lines(arm, plans=False):
         found = {p: items[arm, *p, None] for p in pairs if (arm, *p, None) in items}
         return {p: {"profit_by_sku": of["profit"], "reference_report": of["line"]["reference_report"] if plans else None} for p, of in found.items()}
     gone = A.not_available(c, "oracle")
-    made = made_of(lines("naive"), lines("oracle", plans=not gone), {k[1]: of["world"] for k, of in items.items()})
-    page.put("gap", {"on": on, "sum_of_D": made["sum_of_D"], "pairs": len(made["pairs"]), "pairs_left_out": planned - len(made["pairs"]), "planned_again": made["planned_again"]})
+    naive, oracle = lines("naive"), lines("oracle", plans=not gone)
+    made = made_of(naive, oracle, {k[1]: of["world"] for k, of in items.items()}) | {"may": {}}
+    page.put("gap", {"on": on, "sum_of_D": made["sum_of_D"], "pairs": len(made["pairs"]), "pairs_left_out": planned - len(made["pairs"]), "planned_again": made["planned_again"]},
+             note="" if on in (TEST, DEV) else MINE["at a level"])
+    neither = [(p, f"no episode of {arm}") for p in pairs if p not in naive and p not in oracle for arm in ("naive", "oracle")]
+    for p, reason in sorted(made["left_out"] + neither):
+        page.put("gap_pairs_left_out", {"on": on, "pair": "/".join(map(str, p)), "reason": reason.replace("oracle", "hindsight") if gone else reason})
     if not made["pairs"]:
         return made
     if gone:
         page.put("gap_by_kind", {"on": on, "share_of_gap": gone})
     else:
-        listed = [[x["method"] for x in line["reference_report"]["skus"]] for p, line in lines("oracle-list", plans=True).items() if p in made["pairs"]]
-        beside = kinds(np.ones((len(listed), len(listed[0]))), listed, BOTH in made["kinds"]) if listed else {}
+        listed = plans_of("oracle-list", {p: line for p, line in lines("oracle-list", plans=True).items() if p in made["pairs"]})
+        beside = kinds(np.ones(listed.shape), listed, BOTH in made["kinds"]) if len(listed) else {}
         few = shown({k: v["items"] for k, v in made["kinds"].items() if k in KINDS})
         few[BOTH] = few["age-aware"] and few["base-stock"]
-        may = {k: UNSEEN if closed else OPEN if few[k] else LET_OUT for k in made["kinds"]}
+        may = made["may"] = {k: UNSEEN if closed else OPEN if few[k] else LET_OUT for k in made["kinds"]}
         for k, v in made["kinds"].items():
             page.put("gap_by_kind", {"on": on, "kind": k} | v | {"items": len(v["items"]), "share_of_items_oracle_list": beside[k]["share_of_items"] if beside else None}, may[k],
                      note=MINE["digits"] if may[k] == LET_OUT else "")
@@ -851,7 +901,7 @@ def what_ns_means(page, made, markdowns):
     aware = (made["kinds"] or {}).get("age-aware")
     if aware:
         text = SAYS["5.4 kinds" if aware["items"] else "5.4 never"].format(items=percent(aware["share_of_items"]), gap=percent(aware["share_of_gap"]))
-        page.say("5.4 kinds", text if markdowns else text.replace(" with expiry-triggered markdowns", ""), LET_OUT if 0 < len(aware["items"]) < TEN else OPEN)
+        page.say("5.4 kinds", text if markdowns else text.replace(" with expiry-triggered markdowns", ""), made["may"]["age-aware"])
     page.say("5.4 items", SAYS["5.4 items"].format(loss=percent(made["parts"]["s_loss"]["share_of_gap"]), three=percent(made["parts"]["s_3"]["share_of_gap"])), LET_OUT)
 
 
@@ -860,22 +910,29 @@ def beside_the_triggers(page, c, items, pairs):
     def profit(arm):
         gone = np.full(len(next(iter(items.values()))["profit"]), np.nan)
         return np.array([items[arm, *p, None]["profit"] if (arm, *p, None) in items else gone for p in pairs])
-    naive, oracle = profit("naive"), profit("oracle")
+    naive, oracle, planner = profit("naive"), profit("oracle"), "hindsight" if A.not_available(c, "oracle") else "oracle"
     gap = oracle - naive
+    here = np.where(naive >= 0, gap, 0).sum(1)
     ok = gap.sum(1) > 0
     may = OPEN if shown(losing(naive[ok]))["the rest"] else CLOSED
     gone = A.not_available(c, "oracle-list")
-    for figure, money, null in (("NS_dev(heuristic)", profit("heuristic") - naive, "none"), ("PS_dev", oracle - profit("oracle-list"), "0")):
-        row = {"figure": figure, "items": len(losing(naive[ok])["the rest"])}
-        if figure == "PS_dev" and gone:
+    for figure, arm, null in ("NS_dev(heuristic)", "heuristic", "none"), ("PS_dev", "oracle-list", "0"):
+        row, of_arm = {"figure": figure, "items": len(losing(naive[ok])["the rest"])}, profit(arm)
+        if arm == "oracle-list" and gone:
             page.put("without_naives_losses", row | {"mean": gone})
             continue
-        own = np.where(ok & ~np.isnan(money).any(1), without_losses(naive, money, gap), np.nan)
-        s = summary(own, pairs)
-        page.put("without_naives_losses", row | {"mean": s["mean"], "mean_95": s["mean_95"], "pairs": s["pairs"], "pairs_left_out": len(pairs) - s["pairs"]}, may, null=null)
-        for p, v in zip(pairs, own, strict=True):
-            if np.isnan(v):
-                page.put("without_naives_losses_left_out", {"figure": figure, "pair": "/".join(map(str, p))}, OPEN if may == OPEN else UNSEEN)
+        own = np.where(ok, without_losses(naive, of_arm - naive if arm == "heuristic" else oracle - of_arm, gap), np.nan)
+        s = over(own, ok & (here > 0), pairs)
+        page.put("without_naives_losses", row | {"mean": s["mean"], "mean_95": s["mean_95"], "pairs": s["pairs"], "pairs_left_out": len(pairs) - s["pairs"],
+                                                 "warning": describe.warning(pairs, True)}, may, null=null)
+        for i in np.flatnonzero(np.isnan(own)):
+            why = [f"no episode of {name}" for name, v in (("naive", naive), (planner, oracle), (arm, of_arm)) if np.isnan(v[i]).any()]
+            if not np.isnan(gap[i]).any() and not ok[i]:
+                why.append("D is 0 or less")
+            elif not np.isnan(gap[i]).any() and here[i] <= 0:
+                why.append(MINE["no gap here"])
+            for reason in why:
+                page.put("without_naives_losses_left_out", {"figure": figure, "pair": "/".join(map(str, pairs[i])), "reason": reason}, OPEN if may == OPEN else UNSEEN)
 
 
 # ---------------------------------------------------------------------------------------------------- all of it

@@ -287,7 +287,10 @@ def test_only_the_elasticity_family_is_split_against_the_planner(shop):
     res = added(shop, ("H2", "H4"))
     assert {r["comparison"] for r in res.closed["by_source"]} == {"C2.1", "C2.2", "H4 heuristic s_b up", "H4 heuristic s_D up", "H4 pto s_b up"}
     rows = [r for r in res.tables["by_source"] if r["comparison"] == "H4 pto s_b up" and r["group"] in SOURCES]
-    assert len(rows) == 15 and all(r["note"].startswith("held back") for r in rows) and not any(r.get("result") for r in res.closed["by_source"] if r["comparison"] == "H4 pto s_b up")
+    assert len(rows) == 15 and all(r["note"].startswith("held back") for r in rows) and not any("result" in r for r in rows)
+    result = {(r["figure"].split()[0], r["group"]): r["result"] for r in res.closed["by_source"] if r["comparison"] == "H4 pto s_b up" and r["group"] in SOURCES}
+    assert {r for (figure, _), r in result.items() if figure != "H4b"} == {""}, "no verdict"
+    assert [result["H4b", g] for g in SOURCES] == ["above 0.05", "below 0.05", "0.05 lies inside"], "nothing moves here, so these are C2.2's three intervals"
     assert said(res, "S10 H4 pto s_b up") == [NOT_PUBLIC]
 
 
