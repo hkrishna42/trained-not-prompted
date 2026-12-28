@@ -32,7 +32,7 @@ import subprocess
 import pytest
 import simkit as K
 from labkit import Lab, day_lines, rid
-from test_arm_process import REFERENCE, ROOT, TRAIN, add, model_run, plant
+from test_arm_process import REFERENCE, ROOT, add, model_run, plant
 from test_arm_process import WORLD as MONTH
 from test_arm_process import run as plain_run
 
@@ -107,26 +107,29 @@ def test_the_copy_is_whole_before_the_first_day(lab):
 
 @pytest.fixture(scope="module")
 def watched(tmp_path_factory):
-    """How many lines the file of a retry with five days from file held at each opening for writing, and at each flush to the disk."""
+    """A retry with five days from file: its own file when it has ended, and how many lines that file held each time that it was opened for
+    writing under its own name, and each time that os.fsync flushed it to the disk."""
     lab = Lab(tmp_path_factory.mktemp("watched"), WORLD)
     lab.earlier(1, "11111")
     lab.note(1)
     what = lab.watches(lab.days_file(2).name)
     run = lab.run(2, "2" * T, env={"PYTHONPATH": str(lab.tree)})
     assert run.exit == 0, run.said
-    return what()
+    file = lab.days_file(2)
+    return file.read_text() if file.exists() else None, *what()
 
 
 def test_the_copy_is_made_in_one_step(watched):
     """The supplement, Y5: "A retry's copy is made in one step, so that half of it never stands as a file." So the file is never opened for
     writing under its own name while it lacks one of the five days."""
-    assert min(watched[0], default=0) >= 5
+    text, opened, _ = watched
+    assert text == day_lines("11111" + "2" * 7) and min(opened, default=5) >= 5
 
 
 def test_each_day_is_flushed_to_the_disk(watched):
     """10.4 keeps the days "on disk", and what it speaks of first is "loss of the machine", which takes with it what is only in the
-    machine's memory."""
-    assert set(range(6, T + 1)) <= set(watched[1])
+    machine's memory. So os.fsync follows each new day, as it follows each line of the client's log."""
+    assert set(range(6, T + 1)) <= set(watched[2])
 
 
 # ------------------------------------------------------------------ further runs
@@ -199,23 +202,12 @@ def test_a_third_run_plays_from_the_right_file(lab, before, orders, first, days)
 
 
 # ------------------------------------------------------------------ an arm that plays several episodes in a run
-def stand_in_for_ppo(lab):
-    """The planned arm under ppo's name, with a stand-in for the code of its input counts and a checkpoint file of training seed 104."""
-    import torch
-    source = (lab.tree / "experiments/arms/planned.py").read_text()
-    (lab.tree / "experiments/arms/ppo.py").write_text(source)
-    counts = TRAIN.replace("COUNTS", "").replace("IMPORTED", "").replace("FEATURES", "").replace('checkpoint["limit"]', "100.0")
-    (lab.tree / "experiments/ppo/train.py").write_text(counts)
-    (lab.tree / "checkpoints/ppo").mkdir(parents=True)
-    torch.save({"train_seed": 104}, lab.tree / "checkpoints/ppo/104.pt")
-    lab.freeze("arm:ppo", "experiments/arms/ppo.py", "checkpoints/ppo")
-
-
 def test_a_finished_episode_is_played_anew_and_the_one_that_broke_off_is_not(lab):
     """10.4: "Finished episodes of an arm that plays several in a run are not played from file when the run is played again after a failure;
     they are played anew". Of ppo's three episodes the first was finished, the second broke off after five days and the third had not
     begun. With 10.4's test for the trained arm of event 3619: "a finished ppo episode is played anew"."""
-    stand_in_for_ppo(lab)
+    lab.trains("ppo", "ppo")
+    lab.freeze("arm:ppo", "experiments/arms/ppo.py", "checkpoints/ppo")
     of_104 = {"arm": "ppo", "seeds": (0, 1, 2), "extra": ("--train-seed", "104")}
     lab.earlier(1, {0: "1" * T, 1: "11111"}, finished=(0,), **of_104)
     lab.note(1, arm="ppo")

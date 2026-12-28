@@ -267,7 +267,7 @@ def test_the_copy_of_the_log_is_made_in_one_step_before_the_first_day(lab, outag
     what = lab.watches(LOG)
     run = lab.plays(2, env={"PYTHONPATH": str(lab.tree)})
     assert run.exit == 0, run.said
-    assert min(what()[0]) >= 7
+    assert [c["run_id"] for c in run.calls[:8]] == [rid(1)] * 7 + [rid(2)] and min(what()[0], default=7) >= 7
 
 
 # ------------------------------------------------------------------ a finished episode

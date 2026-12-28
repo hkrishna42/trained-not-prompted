@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from test_arm_process import ENV, ROOT, add, alone, lines, plant, processes, sha
+from test_arm_process import ENV, ROOT, TRAIN, add, alone, lines, plant, processes, sha
 
 # An arm that says what the test planned, one character for each day it has heard: a digit is its order on every SKU, "$" the order 1
 # at the next price, "k" the end of its process by a signal, "K" the same for the run's whole process group. Its price index counts
@@ -71,7 +71,7 @@ def note(path, **what):
 
 
 def ours(path):
-    return path.endswith("/WATCHED") and "/RUN/" in path
+    return path.endswith("/WATCHED") and "/THE_RUN/" in path
 
 
 def hook(event, args):
@@ -142,6 +142,17 @@ class Lab:
     def freeze(self, name, *paths):
         tree, n = self.harness.tree_hash(paths)
         self.event("freeze", "lead", name=name, paths=list(paths), tree=tree, files=n, version=1)
+
+    def trains(self, arm, *places):
+        """The planned arm under this trained arm's name, with a stand-in for the code of its input counts, and at each of these places
+        under checkpoints/ a file of training seed 104. No two of the files are alike. Nothing is frozen."""
+        import torch
+        shutil.copyfile(self.tree / "experiments/arms/planned.py", self.tree / f"experiments/arms/{arm.replace('-', '_')}.py")
+        counts = TRAIN.replace("COUNTS", "").replace("IMPORTED", "").replace("FEATURES", "").replace('checkpoint["limit"]', "100.0")
+        (self.tree / "experiments/ppo/train.py").write_text(counts)
+        for place in places:
+            (self.tree / "checkpoints" / place).mkdir(parents=True, exist_ok=True)
+            torch.save({"train_seed": 104, "place": place}, self.tree / "checkpoints" / place / "104.pt")
 
     def folder(self, n):
         return self.tree / "results" / rid(n)
@@ -214,7 +225,7 @@ class Lab:
     def watches(self, file):
         """From now on, what() tells how many lines this file of run 2 held each time that it was opened for writing under its own name, and
         each time that it was flushed to the disk."""
-        code = WATCH.replace("NOTES_FOLDER", str(self.notes)).replace("WATCHED", file).replace("RUN", rid(2))
+        code = WATCH.replace("NOTES_FOLDER", str(self.notes)).replace("WATCHED", file).replace("THE_RUN", rid(2))
         (self.tree / "sitecustomize.py").write_text(code)
 
         def what():
