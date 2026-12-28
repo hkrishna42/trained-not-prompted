@@ -1,6 +1,6 @@
 """The first pilot's programs beside the runner (T3.3e): what T3.3a reads off runs on development worlds, after protocol 10.1, 4.2, 4.10, 5.4, 5.6, 8.9 and 13.5.
 
-`python -m analysis.pilot <mode>`, in a registered run of the kind that KINDS has for the mode. The commands stand in section 10 of
+`python -m analysis.pilot <mode>`, in a registered run of a kind that KINDS has for the mode. The commands stand in section 10 of
 docs/review_responses/T3.3e-expected.md, with the expected answers before it; "P n" is a row of its section 11.
 
 A run writes two files. result.json is open. blobs/closed.json, which git leaves out, has these tables in full, and what 10.1 keeps from the authors who tune: the
@@ -11,7 +11,6 @@ The keep rule is analysis/keep.py's. Scores, shares, intervals and which run is 
 rule for groups of items are analysis/products.py's. An episode is played by experiments/evaluate.py's own functions."""
 import argparse
 import json
-import math
 import os
 import sys
 from collections import defaultdict
@@ -27,11 +26,11 @@ from analysis.products import CLOSED, DEV, OPEN, UNSEEN
 from experiments import evaluate
 from experiments.tests.plain_hstar import Plain
 
-KINDS = {"first": "analysis", "versions": "analysis", "count": "dev", "move": "dev", "shifts": "analysis"}  # the kind of run that each mode is
+KINDS = {"first": ("analysis",), "versions": ("analysis",), "count": ("dev", "official"), "move": ("dev",), "shifts": ("analysis",)}  # that a run of the mode may have
+CAMPAIGN = "pilot-v1"  # of the pilot's official runs (7.1)
 REFERENCES, HEURISTIC, ATTEMPT_0 = ("naive", "oracle", "hindsight"), describe.KEPT, describe.ATTEMPT_0
 SEED = 1000        # the evaluator's first seed (4.2), and the one of 8.9's check
 AFTER_0 = 5        # the attempts of the pilot after attempt 0 (10.1)
-FIVE = 5           # a number of days is open from so many items on (D-0329 as read in D-0409)
 BLOCK = 30         # days (4.10)
 LEAD_TIME = 4      # days: the outermost level of the lead time before 8.2's extension (8.9)
 SETTINGS = ("PYTHONHASHSEED", "OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")  # what the runner sets for an arm's process, on which a figure can depend
@@ -40,9 +39,7 @@ SAYS = {
     "best": "the best of up to six versions on the pairs it was chosen on (10.1)",
     "ceiling": "it includes the value of perfect information, so it is no estimate of what the planner falls short by (10.1)",
     "crashes": "three attempts in a row crashed for the same reason, by what their files show; a person reads whether it was one error (4.2)",
-    "still": "did not change the oracle's behaviour on dev worlds",  # 8.9
-    "few items": "held back: the class has fewer than ten items, or the figure of such a class would follow from it",
-    "few days": "held back: the days may be those of one to four items", "follows": "held back: the days of one to four items would follow from it by subtraction"}
+    "still": "did not change the oracle's behaviour on dev worlds"}  # 8.9
 
 
 # --------------------------------------------------------------------------------------------------- the inputs
@@ -166,15 +163,15 @@ def group(mask):
     return OPEN if products.shown({"these": behind(mask), "the rest": behind(~mask)})["these"] else CLOSED
 
 
-def closed_days(items, enough):
-    """Why a number or a share of days may not stand in the open file, or "" (D-0329 as read in D-0409). items: how many items have such days, or at least have
-    them. enough: whether the group is one of ten items or more."""
-    return "" if not items else SAYS["few items"] if not enough else SAYS["few days"] if items < FIVE else ""
-
-
 def classes_of(items):
     """Each item's shelf-life class in each world, worlds by items."""
     return np.array([evaluate.shelf_class(world["skus"]["shelf_life"]) for world in {k[1]: of["world"] for k, of in items.items()}.values()])
+
+
+def by_class(life):
+    """({class: its items}, {class: OPEN or CLOSED}) for the figures by shelf-life class, whose days may be those of few of its items (D-0442)."""
+    own = {k: behind(life == k) for k in evaluate.CLASSES}
+    return own, {k: OPEN if may else CLOSED for k, may in products.shown(own).items()}
 
 
 # ------------------------------------------------------------------------------------------ 10.1: the first runs
@@ -247,27 +244,23 @@ def versions(page, f, log, constructed):
     products.beside_the_triggers(page, c, items | {(HEURISTIC, *k[1:]): of for k, of in items.items() if k[0] == kept}, pairs)
 
     life = classes_of(items)
-    own = {k: behind(life == k) for k in evaluate.CLASSES}
-    may = products.shown(own)
+    own, may = by_class(life)
 
-    def put(figure, arm, k, value, days=None):
-        """value: a ratio of sums and its interval. days: of a share of days, a function that gives an episode's number of them. By the records alone, so many days of
-        an episode are those of at least one item for each of its lengths that they fill."""
-        least = 0 if days is None else int(describe.read(c, arm, pairs, f.used, lambda r: math.ceil(days(r) / r["days_run"])).max())
-        why = closed_days(least, k in may and may[k])
+    def put(figure, arm, k, value):
+        """value: a ratio of sums and its interval."""
         page.put("store", {"on": DEV, "figure": figure, "arm": arm, "group": k, "items": len(own.get(k, life[0])), "value": value[0], "value_95": value[1], "warning": warned},
-                 OPEN if days or may.get(k, True) else CLOSED, hide=("value", "value_95") if why else (), note=why)
+                 may.get(k, OPEN))
     for arm in (*played, "naive", "oracle"):
         of = describe.realism(c, arm, pairs, f.used)
         for k in describe.PERISHABLE:
-            put("unstocked", arm, k, of[f"unstocked_{k}"], lambda r, k=k: r["unstocked_sku_days_by_class"][k])
+            put("unstocked", arm, k, of[f"unstocked_{k}"])
         if arm not in played[1:]:  # 13.5 reads attempt 0, beside the two reference policies
             put("realised gross margin", arm, products.WHOLE, of["RGM"])
             for k in describe.PERISHABLE:
                 put("written off", arm, k, of[f"written_off_{k}"])
         for k in evaluate.CLASSES if arm in played else ():  # 4.10
             clipped, of_all = (describe.read(c, arm, pairs, f.used, lambda r, k=k, x=x: r["order_clips_by_class"][k][x])[:, 0] for x in ("clipped", "sku_days"))
-            put("clipped at capacity", arm, k, describe.ratio(clipped, of_all, pairs), lambda r, k=k: r["order_clips_by_class"][k]["clipped"])
+            put("clipped at capacity", arm, k, describe.ratio(clipped, of_all, pairs))
 
 
 # -------------------------------------------------------------------- 13.5 and 4.10: attempt 0's episodes played again
@@ -298,22 +291,15 @@ def tally(bare, earns, classes):
     for k in describe.PERISHABLE:
         empty, pays = bare & (classes == k), np.nan_to_num(earns) > 0
         out[k] = {"items": len(behind(classes == k)), "unstocked_sku_days": int(empty.sum()), "unstocked_items": len(behind(empty)),
-                  "a_case_expected": int((empty & pays).sum()), "expected_items": len(behind(empty & pays)), "other_items": len(behind(empty & ~pays))}
+                  "a_case_expected": int((empty & pays).sum()), "expected_items": len(behind(empty & pays))}
     return out
 
 
-def put_count(page, tallied):
-    """The count as the open file may have it, and {class: e_c} where it is open: the harness copies a run's metrics into the ledger, which is public."""
-    out = {}
+def put_count(page, tallied, may):
+    """The count by class, and {class: e_c} where it is open: the harness copies a run's metrics into the ledger, which is public."""
     for k, x in tallied.items():
-        enough = x["items"] >= products.TEN
-        why = {"unstocked_sku_days": closed_days(x["unstocked_items"], enough), "a_case_expected": closed_days(x["expected_items"], enough)}
-        if x["a_case_expected"] and not why["a_case_expected"] and closed_days(x["other_items"], enough):
-            why["a_case_expected"] = SAYS["follows"]
-        page.put("unstocked", {"on": DEV, "group": k} | x, OPEN, hide=tuple(name for name, w in why.items() if w), note="; ".join(f"{name} {w}" for name, w in why.items() if w))
-        if not why["a_case_expected"]:
-            out[k] = x["a_case_expected"]
-    return out
+        page.put("unstocked", {"on": DEV, "group": k} | x, may[k])
+    return {k: x["a_case_expected"] for k, x in tallied.items() if may[k] == OPEN}
 
 
 def put_estimates(page, estimates, slow, classes, pairs):
@@ -333,8 +319,25 @@ def put_estimates(page, estimates, slow, classes, pairs):
                                            "ratio_95": ends, "warning": describe.warning(pairs, True)}, OPEN if may[k] else CLOSED)
 
 
+def like_attempt_0(log):
+    """By the ledger, the count and attempt 0's runs are dev runs of one campaign, normally of none, or official runs of pilot-v1 (7.1, 10.1; event 4159). They declare
+    the same worlds, which stand in each row."""
+    def what(start):
+        return "official" if start["kind"] == "official" else "dev or tune", start["campaign"], start["worlds"]
+    own = log.events[-1]["data"]  # the start of this run
+    if own["kind"] == "official" and own["campaign"] != CAMPAIGN:
+        raise R.Refused(f"an official count is a run of campaign {CAMPAIGN}, and this one is of campaign {own['campaign']} (7.1)")
+    if own["kind"] == "official" and own["arm"] != "analysis":
+        raise R.Refused(f"this official run has the label {own['arm']}, so describe.official would read it as a run of that arm; its label has to be analysis")
+    for run in log.runs.values():
+        if what(run.start) != what(own):
+            raise R.Refused(f"this run and {run.id} differ in their kind, campaign or declared worlds: {what(own)} and {what(run.start)} (7.1, 10.1)")
+
+
 def count(page, f, log, constructed):
-    """e_c and the estimate by block, from attempt 0's episodes played again. Nothing of it is reported if a row, or what the two versions ask for, differs."""
+    """e_c and the estimate by block, from attempt 0's episodes played again. Nothing of it is reported if a row, or what the two versions ask for, differs. Its rows
+    stand in played_again.jsonl: in an episodes.jsonl they would be second looks at a campaign's episodes (7.1; P15)."""
+    like_attempt_0(log)
     runner = evaluate.arm_start(HEURISTIC, "")[1]
     if odd := [f"{x}={runner[x]}" for x in SETTINGS if os.environ.get(x) != runner[x]]:
         raise R.Refused(f"the runner starts an arm with {', '.join(odd)}, and this process was not (env_spec 14.5)")
@@ -350,23 +353,21 @@ def count(page, f, log, constructed):
     for p, r in zip(pairs, rows[ATTEMPT_0], strict=True):
         world = items[ATTEMPT_0, *p, None]["world"]
         x = again(mod, world, p[1])
-        own.append(evaluate.plain(evaluate.summarize(x["rec"], world, arm=HEURISTIC, kind="dev", run_id=os.environ["HARNESS_RUN_ID"], campaign=r["campaign"],
-                                                     world_sha256=r["world_sha256"])))
+        own.append(evaluate.plain(evaluate.summarize(x["rec"], world, arm=HEURISTIC, kind=log.runs[r["run_id"]].start["kind"], run_id=os.environ["HARNESS_RUN_ID"],
+                                                     campaign=r["campaign"], world_sha256=r["world_sha256"])))
         found.append(x | {"bare": evaluate.unstocked(x["rec"], storegym.load_world(world).true)})
         fields = [k for k in dict.fromkeys((*r, *own[-1])) if k != "run_id" and (k in r, r.get(k)) != (k in own[-1], own[-1].get(k))]
         if fields or x["differ"].any():
             same, pair, who = False, "/".join(map(str, p)), behind(x["differ"])
-            why = closed_days(len(who), True)  # of the whole store
-            page.put("differences", {"on": DEV, "pair": pair, "fields": ", ".join(fields), "items": len(who), "sku_days": int(x["differ"].sum())}, OPEN,
-                     hide=("sku_days",) if why else (), note=why)
+            page.put("differences", {"on": DEV, "pair": pair, "fields": ", ".join(fields), "items": len(who), "sku_days": int(x["differ"].sum())}, OPEN)
             for day, i in np.argwhere(x["differ"]).tolist():
                 page.put("different_sku_days", {"on": DEV, "pair": pair, "day": day, "item": i}, UNSEEN)
     metrics = {"episodes": len(own), "store_days": sum(r["days_run"] for r in own)}
     if same:
         lives = np.array([evaluate.shelf_class(items[ATTEMPT_0, *p, None]["world"]["skus"]["shelf_life"]) for p in pairs])
-        metrics["e_c"] = put_count(page, tally(*(np.array([x[k] for x in found]) for k in ("bare", "earns")), lives))
+        metrics["e_c"] = put_count(page, tally(*(np.array([x[k] for x in found]) for k in ("bare", "earns")), lives), by_class(lives)[1])
         put_estimates(page, [x["rate"] for x in found], [x["slow"] for x in found], lives, pairs)
-    return {"metrics": metrics}, {"episodes.jsonl": "".join(json.dumps(r, allow_nan=False) + "\n" for r in own)}
+    return {"metrics": metrics}, {"played_again.jsonl": "".join(json.dumps(r, allow_nan=False) + "\n" for r in own)}
 
 
 # ------------------------------------------------------------------------------- 8.9: whether a shift moves the planner
@@ -397,6 +398,9 @@ def move(f, index):
             f.put("shifted_worlds", [{"world_id": made["world_id"], "base_world_id": w["world_id"], "base_sha256": w["sha256"], "factor": x["factor"], "value": x["value"],
                                       "level": x["level"], "sha256": evaluate.sha256(text.encode())}])  # 8.8
     return {}, files
+
+
+MEANS = ("mean_price", "units_per_sku_day", "units_per_order")
 
 
 def behaviour(played, masks):
@@ -451,14 +455,15 @@ def shifts(page, f, log, constructed):
             """The three figures over their own without a shift; None where there are none."""
             with np.errstate(invalid="ignore", divide="ignore"):
                 ratios = behaviour(new[some], masks[some]) / behaviour(old[some], masks[some])
-            return dict(zip(("mean_price", "units_per_sku_day", "units_per_order"), (float(v) if np.isfinite(v) else None for v in ratios), strict=True))
+            return dict(zip(MEANS, (float(v) if np.isfinite(v) else None for v in ratios), strict=True))
         whole, by_world = over_nominal(every), [over_nominal(every, slice(i, i + 1))["mean_price"] for i in range(len(worlds))]
         still = all(v is not None and abs(v - 1) <= A.TIE for v in whole.values())  # P11
         page.put("shifts", where | whole | {"mean_price_range": (min(by_world), max(by_world)), "mean_price_by_world": by_world}, OPEN, hide=("mean_price_by_world",),
                  note=SAYS["still"] if still else "")
         exact, changed = (kinds == "exact") & (now == "exact"), kinds != now  # P3
-        page.put("shifts_exact_at_both", where | {"items": len(behind(exact)), "sku_pairs": int(exact.sum())} | over_nominal(exact), group(exact))
-        page.put("shifts_kind_changed", where | {"items": len(behind(changed)), "sku_pairs": int(changed.sum())}, group(changed))
+        why = "" if group(exact) == OPEN else products.MINE["held back"]  # the two numbers of SKU-pairs stand (D-0442)
+        page.put("shifts_exact_at_both", where | {"items": len(behind(exact)), "sku_pairs": int(exact.sum())} | over_nominal(exact), OPEN, hide=MEANS if why else (), note=why)
+        page.put("shifts_kind_changed", where | {"items": len(behind(changed)), "sku_pairs": int(changed.sum())}, OPEN)
 
 
 # ------------------------------------------------------------------------------------------------- command line
@@ -471,8 +476,8 @@ def main(argv=None, constructed=False):
     p.add_argument("--index", type=Path, help="for move: the index of the set of worlds")
     a = p.parse_args(argv)
     env = {k: os.environ.get(f"HARNESS_{k}", "") for k in ("RUN_KIND", "RUN_DIR", "RUN_ID", "CONFIG", "INPUTS")}
-    if env["RUN_KIND"] != KINDS[a.mode]:
-        raise R.Refused(f"{a.mode} is a run of kind {KINDS[a.mode]}, and this is one of kind {env['RUN_KIND'] or 'none'}")
+    if env["RUN_KIND"] not in KINDS[a.mode]:
+        raise R.Refused(f"{a.mode} is a run of kind {' or '.join(KINDS[a.mode])}, and this is one of kind {env['RUN_KIND'] or 'none'}")
     if gone := [x for x in (("index",) if a.mode == "move" else ("ledger", "runs")) if not getattr(a, x)]:
         p.error(f"{a.mode} needs --{gone[0]}")
     inputs, out = sorted(x for x in env["INPUTS"].split(",") if x), Path(env["RUN_DIR"])

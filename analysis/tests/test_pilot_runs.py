@@ -60,9 +60,9 @@ def moves(cases=((1,) * 6, (0,) * 6, (1,) * 6), first_item=3):
     return {"price_index": np.array([[first_item, 5, 5, 5, 5, 5]] * 3), "order_placed": np.array(cases)}
 
 
-def begin(lab, run, kind="analysis", campaign=None, label="analysis", mode="first", inputs=()):
+def begin(lab, run, kind="analysis", campaign=None, label="analysis", mode="first", inputs=(), worlds="dev"):
     """The start of a run of the program itself, as the harness files it before the command begins."""
-    lab.event("run_start", "run-operator", {"run_id": run, "arm": label, "kind": kind, "worlds": None, "campaign": campaign, "inputs": [*inputs], "freezes": {},
+    lab.event("run_start", "run-operator", {"run_id": run, "arm": label, "kind": kind, "worlds": worlds, "campaign": campaign, "inputs": [*inputs], "freezes": {},
                                             "config_sha": None, "seed": None, "cmd": ["python", "-m", "analysis.pilot", mode, "--runs", "results"]})
     return run
 
@@ -474,6 +474,12 @@ def test_the_count_and_attempt_0_are_of_one_kind_and_campaign(lab, own, theirs, 
     inputs = lab.attempts(zero=theirs)
     text = lab.refused("count", inputs, "the runner starts an arm" if plays else "campaign", kind=own[0], own=begin(lab.lab, "R-own", *own))
     assert plays or inputs[0] in text or own[0] == "official" and "pilot-v1" in text
+
+
+def test_a_count_that_declares_no_worlds(lab):
+    """The word stands in each row (5.1), so every one of them would differ from attempt 0's."""
+    inputs = lab.attempts()
+    assert inputs[0] in lab.refused("count", inputs, "declared worlds", kind="dev", own=begin(lab.lab, "R-own", "dev", worlds=None))
 
 
 def test_the_label_of_the_official_count(lab):

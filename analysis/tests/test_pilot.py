@@ -294,6 +294,7 @@ def test_each_version_of_the_pilots_heuristic_is_held_to_its_bound(c, made, tree
     own.records["heuristic", DEV[1], 1000, None]["profit"] = 251.0
     assert found(D.framing, c).above == {f"heuristic/{DEV[1]}/1000/- of {own.id}"}
     without(c, *runs(c, "pilot-v1", "heuristic", FIRST if tree == KEPT else KEPT))
+    c.log.config.pop("e_c_run")  # it was made on the runs of attempt 0, which are gone if the kept version stands for both
     c.log.config["versions"] = {"pilot-v1": [{"heuristic": {"heuristic": tree, "heuristic, attempt 0": tree}}, made.recorded]}
     assert of(found(D.framing, c), "dev_held_to_the_bound") == [{"on": "pilot-v1", "compared": 20, "without_a_bound": 0, "above": 1}], "one version under two names is counted once"
 
