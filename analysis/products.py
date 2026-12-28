@@ -137,7 +137,8 @@ HELD = MINE["sentence"]
 # difference has the sign of its mean (D-0379).
 TEN = 10
 OPEN, LET_OUT, CLOSED, UNSEEN = "open", "let out by Q-042", "held back", "no row in the open file"
-WHO = ("on", "analysis", "score", "regime", "comparison", "curve", "level", "figure", "kind", "part", "group", "arm", "pair")  # the columns that name a row
+WHO = ("on", "analysis", "score", "regime", "comparison", "curve", "level", "figure", "kind", "part", "group", "arm", "pair", "null_value")  # what names a row
+FIGURE = f"{describe.NUMBER}(?: (?:to|of) {describe.NUMBER})?"  # one that is printed: a number, an interval or "n of m"
 MONEY = {"mean_J": 1, "mean_J_95": 1, "sum_of_D": 1}  # digits after the point
 
 
@@ -199,14 +200,14 @@ class Page:
             return printed(x, MONEY.get(column, 3 if column == "share_of_gap" else digits), rounded if may == LET_OUT else A.num)
         out = {k: show(k, v) for k, v in row.items() if k not in hide}
         tables.setdefault(name, []).append(out | {"note": note})
-        who = [str(v) for k, v in row.items() if k in WHO]
+        who = [str(row[k]) for k in WHO if k in row]
         for k, v in row.items() if not row.get("not_yet") else ():  # T3.7d's D43
-            if k not in (*WHO, *hide) and (isinstance(v, int | float | tuple | dict) or re.fullmatch(r"\d+ of \d+", str(v))):
-                for arm, x in v.items() if isinstance(v, dict) else [("", v)]:
-                    self.claim(show(k, x), name, *who, k, arm)
+            for arm, x in () if k in (*WHO, *hide) else v.items() if isinstance(v, dict) else [("", v)]:
+                if re.fullmatch(FIGURE, text := str(show(k, x))):
+                    self.claim(text, name, *who, k, arm)
 
     def claim(self, value, *names):
-        key = ".".join(filter(None, names)).replace(" ", ".")
+        key = re.sub(r"[ ,().]+", ".", ".".join(filter(None, names)))
         assert key not in self.res.claims, f"two figures give the claim {key}"
         self.res.claims[key] = str(value)
 
@@ -233,8 +234,8 @@ class Page:
     def count(self):
         """7.5's count: every printed interval once, and how many of them stand in the closed file alone (E29)."""
         for null in dict.fromkeys(["0", *(n for n, _ in self.intervals)]):
-            self.res.tables.setdefault("intervals_of_products", []).append(
-                {"null_value": null, "in_the_open_file": self.intervals[null, True], "in_the_closed_file_alone": self.intervals[null, False]})
+            self.put("intervals_of_products", {
+                "null_value": null, "in_the_open_file": self.intervals[null, True], "in_the_closed_file_alone": self.intervals[null, False]}, OPEN)
 
 
 # ----------------------------------------------------------------------------------------- one episode, by item
@@ -658,7 +659,7 @@ def rescoring(page, c, items, studies):
                 "score": score, "comparison": name, "unit": unit, "pairs": len(s.own), "estimate": wide.estimate, "interval_95": wide.ends, "interval_97.5": narrow.ends,
                 "estimate_own_errors": {arm: v[0] for arm, v in wide.own.items()}, "interval_95_own_errors": {arm: v[1] for arm, v in wide.own.items()},
                 "interval_97.5_own_errors": {arm: v[1] for arm, v in narrow.own.items()}, "lowest_NS": {arm: float(A.lowest(data)[arm][0]) for arm in lost},
-                "episodes_lost_to_own_errors": A.by_arm(lost, str)}, OPEN, null="0", digits=digits)
+                "episodes_lost_to_own_errors": lost}, OPEN, null="0", digits=digits)
             list_left_out({"score": score, "comparison": name}, [data])
             if len(s.own):
                 seed_rows(page, {"analysis": "S12", "score": score, "comparison": name}, WHOLE, seeds(x, data, how), OPEN, digits)

@@ -374,6 +374,16 @@ def test_small_gaps_on_a_source_are_listed_and_stay(shop):
     assert {r["arm"] for r in res.closed["small_gaps_by_source"] if r["not_yet"] == WAITS} == {"llm-A"} == {r["arm"] for r in res.closed["small_gaps_by_source"] if r["not_yet"]}
 
 
+@pytest.mark.parametrize("group, sku, less", [("edge", 5, 46), ("whole store", 1, 198)])
+def test_a_pair_that_a_comparison_lost_is_not_among_its_small_gaps(shop, group, sku, less):
+    shop.add["oracle", 1, sku] = -less
+    shop.play(swap={("pto", W1): twice("pto", 0)}, excused={1: f"pto/{W1}/0/-:machine-lost"})
+    res = added(shop)
+    counted = {name: row(res.tables["by_source"], comparison=name, figure="difference", group=group) for name in ("C2.1", "C2.2")}
+    assert {name: (r["pairs"], r["small_gaps"]) for name, r in counted.items()} == {"C2.1": (8, 1), "C2.2": (7, 0)}
+    assert not [r for r in res.closed.get("small_gaps_by_source", []) if r["comparison"] == "C2.2"]
+
+
 def not_distinguished(shop):
     """ppo is level with the heuristic over the store: its lead on SKU 1 goes, and 5% of the gap comes and goes from pair to pair."""
     for u in range(1, 9):
@@ -807,7 +817,8 @@ def test_h2_re_scored_with_an_episode_that_an_arm_lost_to_its_own_error(shop):
         assert (r["estimate"], r["interval_95"], r["interval_97.5"]) == (about(first[0]), about(*first[1]), about(*first[2]))
         assert (r["estimate_own_errors"]["ppo"], r["interval_95_own_errors"]["ppo"], r["interval_97.5_own_errors"]["ppo"]) == (
             about(second[0]), about(*second[1]), about(*second[2]))
-        assert (r["lowest_NS"]["ppo"], r["episodes_lost_to_own_errors"]) == (about(lowest), "ppo: 1")
+        assert (r["lowest_NS"]["ppo"], r["episodes_lost_to_own_errors"]) == (about(lowest), {"ppo": 1})
+        assert row(res.tables["rescored"], score=score, comparison=comparison)["episodes_lost_to_own_errors"] == "ppo: 1"
     for score, mean, ns in ("lost_sale_penalty 0.5", 155.4375, 0.491801), ("terminal_value 0.5", 149.4375, 0.448534):
         r = row(res.closed["rescored_arms"], score=score, regime="free", arm="ppo")
         assert (r["mean_J"], r["mean_NS"], r["episodes"]) == (about(mean), about(ns), 79)
@@ -1386,6 +1397,11 @@ def test_how_many_secondary_intervals_there_are(whole, families, zero, delta):
     assert (rows["0"], rows.get("0.05", (0, 0)), rows["none"]) == ((zero - 13, 13), (delta, 0), (88 - 50, 50))
 
 
+def test_the_counts_of_secondary_intervals_are_claims(whole):
+    claims = added(whole).claims
+    assert (claims["intervals_of_products.0.in_the_open_file"], claims["intervals_of_products.0.in_the_closed_file_alone"]) == ("22", "13")
+
+
 # ------------------------------------------------------------------------------------------------------ 11. the fixed sentences
 KIND = (
     "A score of 1 means as good as a planner that knows each item's true demand and cost parameters. It does not mean optimal. On 33.3% of the items on the test pairs, which gave 30.0% of the "
@@ -1420,6 +1436,26 @@ def test_every_figure_of_an_open_sentence_is_a_claim(found):
                                       "planner_mean": "26.0%", "lives": "3 and 7"}}
     assert of_sentences(found) == {f"{place}.{field}": v for place, fields in at.items() for field, v in fields.items()}
     assert found.claims["by_source.C2.1.difference.data.seeds_with_its_sign"] == "10 of 10"
+
+
+OPEN_TABLES = {"by_source", "class_by_level", "exact_pricing_share", "gap", "gap_by_item", "gap_by_kind", "gap_over_profit", "intervals_of_products", "beside_the_pricing_share",
+               "markdown_zero", "pricing_share", "products_held_to_the_bound", "rescored", "rescored_arms", "seed_values", "without_class"}
+OF_LARGE = {"price_labels_by_source", "small_gaps_by_source", "static_gain"}
+
+
+@pytest.mark.parametrize("ten, tables", [(10, OPEN_TABLES), (2, OPEN_TABLES | OF_LARGE)])
+def test_every_open_figure_of_a_table_is_a_claim(shop, monkeypatch, ten, tables):
+    """13.2. T3.7d's claims_of() is the second implementation: it reads the printed tables, and here it has this part's names of a row."""
+    monkeypatch.setattr(P, "TEN", ten)
+    shop.add["oracle", 1, 5] = -46
+    shop.play(study={"d_L": (2, 4), "f_S": (1.5, 2)}, pilot=True, versions=True, s8=True, **broken("ppo", 109))
+    res = added(shop, ("H2", "H1", "H4"), both=True)
+    mine = {name: [r for r in rows if not r.get("note", "").startswith("held back")] for name, rows in res.tables.items() if name in tables}
+    monkeypatch.setattr(describe, "NAMES_OF_A_ROW", P.WHO)
+    want = describe.claims_of(mine)
+    assert want == {k: v for k, v in res.claims.items() if k.split(".")[0] in tables} and {k.split(".")[0] for k in want} == tables
+    assert want["rescored.lost_sale_penalty.0.5.C2.1.episodes_lost_to_own_errors.ppo"] == "1"
+    assert ten == 10 or want["price_labels_by_source.P_test.data.ppo.share"] == "0.000"
 
 
 @pytest.mark.parametrize("ten", [10, 2])
