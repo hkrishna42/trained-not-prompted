@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T01:01:08Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 46/110 done. Ledger: 3059 events.
+== LAB BRIEF 2026-12-28T01:15:24Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 46/111 done. Ledger: 3077 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -15,13 +15,13 @@ In flight:
   T3.7c [in_progress] protocol-author: The gaps in the counting rules that T3.7b found, settled as amendment text before any arm has a score
   T2.9a [in_progress] red-team: A first attack on the simulator, on made-up stores, before its rules and code are frozen
   T2.9b [in_progress] protocol-author: The red team's points on the arm's process, the end of an episode and the shift sentences, as amendment text
+  T4.2d [in_progress] llm-engineer: The arm plays in a process of its own
 Ready to start (dependencies met):
   T2.4 calibration-analyst Fit and stress the demand model
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T0.10 hari               Harden Hari's signatures (T0.8 review r1 residuals)
   T2.3e sim-engineer       storegym refuses worlds where the per-order cap binds (P07), as the post-freeze amendment decides
-  T4.2d llm-engineer       The arm plays in a process of its own
 Last handover (2026-12-27T23:41:52Z by lead):
   (1) ALL FOUR amendment texts have passed every reviewer and stand on main at 6018030204e41222850e602466619db53bd88bad: T1.11 (A to D), T2.4b (E), T2.6d (V; fifth version, event 3013), T3.7c (W; third version, events 3006, 3007, 3008, 3014, 3016). The integrity-auditor rebuilt both documents from prereg-v1 with the four drafts and got the lead's values: protocol 5fd9ab90b0ea941f3c61eb4072183abb44d4e667963820f9e6d18e69407e8e84, env_spec 7e4a8c2e8572f3faa38758e5979a9238bf77b92e51bddd4bfff0b457d1ad8902 (event 3018). The page for Hari is docs/review_responses/T1.11-for-hari.md, with the auditor's three corrections. (2) T3.7c's round 2: three passes, prof-stats asked for two repairs in W9.1; the p
   NEXT: 1. Hari's signed note on the four texts at 6018030204e41222850e602466619db53bd88bad, with yes or no on W23, the full hash of the G1 commit and the line for Q-031. 2. After it: the merge as listed in the four drafts under 'The merge' and in the lead's notes (decisions with am_decisions.py, T2.4a-gaps.md on main, T3.1's branch d5ac461 and cf54dfd, freeze lift, am_place.py, hashes before and after V1
