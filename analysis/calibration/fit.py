@@ -613,7 +613,8 @@ def questions(record: dict) -> dict:
 
 
 FEW, WHOLE = 5, "result_with_small_groups.json"
-TOO_FEW = f"fewer than five items: what is known of them is in blobs/{WHOLE} only (D-0329)"
+# said of larger groups beside such a one too, and of their sum
+TOO_FEW = f"values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/{WHOLE}"
 
 
 def published(x):

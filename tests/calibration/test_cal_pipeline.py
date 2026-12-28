@@ -184,6 +184,7 @@ def test_what_is_left_out_cannot_be_found_by_subtraction():
     fixed sentence of 5.2 needs the number of the `data` SKUs (event 3188). In a list of departments only the numbers of
     items inside them add up, as those of the drawn SKUs do to the number of all drawn SKUs."""
     says = {"says": fit.TOO_FEW}
+    assert "of a group of fewer than five items" in fit.TOO_FEW  # below, a group of seven and a sum of twelve are told it too, so it may not be said of them
     for by in ("by_class", "by_dept"):
         days = lambda *n: {"listed": 60, by: {c: {"items": k, "listed": 5 * k} for c, k in zip("ABC", n, strict=True)}}  # noqa: B023
         assert fit.published(days(5, 7, 0)) == days(5, 7, 0)
