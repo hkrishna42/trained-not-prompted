@@ -9,7 +9,10 @@ cheat also has a test that it works when it gets the chance, so none can go blun
 
 beside.py plays an arm as the runner did before T4.2d: beside the simulator, in one process. "The present runner's record" is
 that one, with the arm seed the runner hands over. So the comparison holds while that is still the evaluation seed, and after
-X1's rule is switched on.
+X1's rule is switched on. Until then four tests stay red, because the arm still gets the evaluation seed itself: the two on
+the arm's seed, and the two that look for the evaluation seed in the arm's process.
+
+Why they judge from outside is in D-0317, and how they read X1 where its words leave two readings in D-0318.
 
 Small made-up worlds only. "official" is an environment variable of a process these tests start, never a registered run, and
 the language-model arms get the scripted double in a mock run: no network, no key."""
