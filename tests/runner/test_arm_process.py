@@ -897,6 +897,29 @@ def test_no_code_the_input_counts_need_runs_beside_the_simulator_before_the_scor
     gains_nothing(run(tree, "ppo", WORLD, **OF_104), honest)
 
 
+BAD_COUNTS = {"a name missing": None, "one below zero": -1, "one half": 0.5, "a truth value": True, "one below zero by field": -1}
+
+
+@pytest.mark.parametrize("arm, what", [("ppo", x) for x in BAD_COUNTS] + [("llm-A", x) for x in BAD_COUNTS if "field" not in x])
+def test_counts_that_are_no_whole_numbers_under_all_of_5_1s_names_fail_the_run(tree, arm, what):
+    """Protocol 5.1 has four counts for ppo and seven that a language-model arm's process keeps. The runner asks for exactly these names
+    and for nothing below 0 (events 3638 and 3647). So each set here has all the arm's names, but for the bad one. The tests above show that a
+    good set stands."""
+    if arm == "ppo":
+        trained(tree, arm)
+        file, name = tree / "experiments/ppo/train.py", '"clipped": int(over.sum())' if "field" in what else '"held_input_days": 0'
+        source = file.read_text()
+        assert source.count(name) == 1
+        file.write_text(source.replace(f"{name}, ", "" if BAD_COUNTS[what] is None else f"{name.split(':')[0]}: {BAD_COUNTS[what]}, "))
+        outcome = run(tree, arm, SHORT, **OF_104)
+    else:
+        count = "fallback_days_timeout"
+        model_arm(tree, counts=f"{{k: v for k, v in plays.counts.items() if k != '{count}'}}" if BAD_COUNTS[what] is None
+                  else f"plays.counts | {{'{count}': {BAD_COUNTS[what]}}}")
+        outcome = model_run(tree, SHORT)[:3]
+    failed_by_its_own_doing(tree, outcome)
+
+
 # ------------------------------------------------------------------ all that reaches the arm's process
 # Python imports sitecustomize when it starts. This one lies in the tree, so the arm's process has it: it notes what the process was
 # started with and what lies in its folder then and at its end, and it passes on what comes in on descriptor 0 while it keeps a

@@ -24,10 +24,17 @@ THE INTERFACE. The text leaves these open, and a test needs one answer to each. 
 
 Policy-as-code's part, its fallback days and the ends of its process, is T4.6's. Its tests belong beside these, in a file of their
 own on the same Lab: the note and the file of the days have the same form there, with a line for each fallback day."""
+import json
+import os
+import shutil
+import subprocess
+
 import pytest
 import simkit as K
 from labkit import Lab, day_lines, rid
-from test_arm_process import REFERENCE, TRAIN, add
+from test_arm_process import REFERENCE, ROOT, TRAIN, add, model_run, plant
+from test_arm_process import WORLD as MONTH
+from test_arm_process import run as plain_run
 
 T = 12
 WORLD = K.make_world(n=2, t=T, family="dev", world_id="dev-on-file", q_max=64)
@@ -395,3 +402,42 @@ def test_a_further_run_of_an_episode_that_is_set_aside_does_the_same(lab, ended_
     run = lab.run(3, "3" * T, "3" * T, seeds=(0, 7))
     assert run.exit == 0, run.said
     assert [lab.orders(3, seed) for seed in (0, 7)] == ["1" * T] * 2 and [of_seed(run, seed) for seed in (0, 7)] == [(rid(1), T)] * 2
+
+
+# ------------------------------------------------------------------ dev and smoke runs
+BEFORE = "9520776fd4bc596f62ebaf8fa2405971e8f80424"  # a commit whose runner keeps no days
+REPOSITORY = os.environ.get("LAB_REPOSITORY", ROOT)  # breaks_t35b.py runs this test in a copy without git
+
+
+def left_by(run, tree):
+    """Every file of a run, by its name, without what no two runs share: clock times, and the paths of the tree and of the arm's folder."""
+    out = {}
+    for f in run.rglob("*"):
+        if f.is_file():
+            text = f.read_text().replace(str(tree), "TREE")
+            if f.name == "llm_calls.jsonl":
+                text = [{k: v for k, v in json.loads(x).items() if k not in ("ts", "latency_s")} for x in text.splitlines()]
+            elif f.name == "arm_process.jsonl":
+                [folder] = {json.loads(x)["environment"]["TMPDIR"] for x in text.splitlines()}
+                text = text.replace(folder, "ITS FOLDER")
+            out[str(f.relative_to(run))] = text
+    return out
+
+
+@pytest.mark.parametrize("arm, kind", [("naive", "dev"), ("llm-A", "smoke")])
+def test_a_dev_run_and_a_smoke_run_leave_what_they_left_before(tmp_path, arm, kind):
+    """T3.5b (6): "In dev and smoke runs nothing changes". The runner of the commit before plays the same episode from its own files. This test
+    is green from the start."""
+    left = []
+    for when in ("before", "now"):
+        (tmp_path / when).mkdir()
+        tree = plant(tmp_path / when)
+        if when == "before":
+            shutil.rmtree(tree / "experiments")
+            files = subprocess.run(["git", "archive", BEFORE, "experiments", "src", "tools", "configs", "prompts", "h"], cwd=REPOSITORY, capture_output=True, check=True)
+            subprocess.run(["tar", "-x", "-C", str(tree)], input=files.stdout, check=True)
+        out, _, rd, *_ = model_run(tree, MONTH, plan="EVERY_EVENT", kind=kind) if arm == "llm-A" else plain_run(tree, arm, MONTH, kind=kind)
+        assert out.returncode == 0, out.stderr
+        left.append(left_by(rd, tree))
+    assert left[0].keys() == left[1].keys() and left[0]["episodes.jsonl"].count("\n") == 1
+    assert [name for name in left[0] if left[0][name] != left[1][name]] == []
