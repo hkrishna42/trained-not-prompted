@@ -1770,7 +1770,7 @@ def test_the_count_of_plans_without_a_markdown_waits_for_the_freeze_on_developme
 
     def shown():
         return [r["on"] for r in added(whole, ("H2",)).tables["markdown_zero"] if r.get("plans")]
-    assert shown() == ["test pairs"]
+    assert [r["note"] for r in added(whole, ("H2",)).tables["markdown_zero"]] == ["", "waits until every arm that somebody tunes is frozen (10.1); the count is in blobs/closed.json"]
     for arm in ("heuristic", "pto", "ppo", "pac-A", "llm-A"):
         assert shown() == ["test pairs"]
         whole.lab.event("freeze", "lead", {"name": f"arm:{arm}", "paths": [], "tree": "", "files": 1, "version": 1})
