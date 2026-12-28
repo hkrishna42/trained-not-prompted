@@ -6,6 +6,7 @@ import math
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import breaks_t24a
@@ -233,6 +234,22 @@ def test_the_breaks_name_the_commit_that_the_clones_were_made_of(tmp_path, monke
     monkeypatch.setenv("HARNESS_RUN_DIR", str(tmp_path))
     breaks_t24a.main([])
     assert json.loads((tmp_path / "result.json").read_text())["commit"] == "then"
+
+
+def test_a_break_is_caught_only_if_its_tests_were_green_before(tmp_path, monkeypatch):
+    """The integrity-auditor's third review: a test that is red on the unchanged code says nothing of a break."""
+    def run(command, **_):
+        if "clone" in command:
+            (file := Path(command[-1], breaks_t24a.CODE, "x.py")).parent.mkdir(parents=True)
+            file.write_text("old")
+        return SimpleNamespace(stdout="")
+    monkeypatch.setattr(subprocess, "run", run)
+    monkeypatch.setattr(breaks_t24a, "BREAKS", [("a", "p", "x.py", "old", "new", ["test_green"]), ("b", "p", "x.py", "old", "new", ["test_red_anyway"])])
+    monkeypatch.setattr(breaks_t24a, "red", lambda clone, tests: [t for t in tests if t == "test_red_anyway" or (clone / breaks_t24a.CODE / "x.py").read_text() == "new"])
+    monkeypatch.setenv("HARNESS_RUN_DIR", str(tmp_path))
+    breaks_t24a.main([])
+    r = json.loads((tmp_path / "result.json").read_text())
+    assert r["metrics"] == {"breaks": 2, "caught": 1, "red_without_a_break": 1} and r["not_caught"] == ["b, p"] and r["red_without_a_break"] == ["test_red_anyway"]
 
 
 def test_the_studys_expectation_is_right_where_it_must_be():

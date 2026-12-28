@@ -51,6 +51,20 @@ SUMS = "test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_
 SUBTRACTION = "test_what_is_left_out_cannot_be_found_by_subtraction"
 WORKED_OUT = "test_no_count_that_is_left_out_can_be_worked_out_from_the_open_record"
 COUNTED = "test_the_drawn_skus_that_rest_on_their_department_are_counted"
+VARIATION = "test_price_variation_is_reported_per_sku"
+FLOOR_DAYS = "test_the_floors_score_comes_without_its_days"
+HIDDEN = "test_no_number_of_days_of_one_to_four_items_can_be_worked_out"
+BEHIND = "test_the_closed_record_says_how_many_items_have_such_days"
+SAYS = "test_the_open_record_says_that_such_a_number_is_missing_and_why"
+DIGITS = "test_a_share_of_days_loses_its_digits_and_its_number_of_days"
+ONE_CLASS = "test_if_one_class_has_too_few_items_with_such_days_no_class_gives_its_share"
+KINDS_AT = "test_the_lasting_share_at_a_level_is_closed_if_few_items_have_the_others"
+LEVELS = "test_how_much_of_each_allowed_level_rests_on_lasting_changes"
+MOVED = "test_the_price_variation_is_that_of_the_items_whose_price_moved"
+EVERY_VALUE = "test_a_groups_numbers_do_not_give_every_one_of_its_values"
+CORNERS = "test_corners_and_gains_are_counted_by_source"
+FEW_CORNERS = "test_corners_and_gains_of_a_few_skus_stay_closed"
+SIGNS = "test_wrong_signs_floored_loadings_and_worlds_are_counted"
 HALF = "test_the_envelope_says_if_more_than_half_of_its_skus_rest_on_their_department"
 APART = "test_the_envelopes_ends_are_given_apart_for_the_skus_that_rest_on_their_department"
 WIDEST = "test_envelope_takes_the_widest_of_three_in_each_direction_and_the_median_over_skus"
@@ -166,7 +180,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E6.1", "a level at a bound is allowed", R, "if m_lo <= m <= m_hi or j == LIST", "if m_lo < m < m_hi or j == LIST", ["test_allowed_levels_are_the_grid_inside_the_bounds_and_list"]),
     ("E6.1", "list is always allowed", R, "if m_lo <= m <= m_hi or j == LIST", "if m_lo <= m <= m_hi", ["test_allowed_levels_are_the_grid_inside_the_bounds_and_list"]),
     ("E6.1", "the items at or beyond a bound", F, '"m_lo": ((x > 0) & (x <= lo))', '"m_lo": ((x > 0) & (x < lo))', [TRAIN]),
-    ("E6.1", "the share of lasting changes at a level", F, "else (x > 0) & (x <= m)].mean()", "else (x > 0) & (x < m)].mean()", ["test_how_much_of_each_allowed_level_rests_on_lasting_changes"]),
+    ("E6.1", "the share of lasting changes at a level", F, "else (x > 0) & (x <= m) for m in", "else (x > 0) & (x < m) for m in", ["test_how_much_of_each_allowed_level_rests_on_lasting_changes"]),
     ("E6.1", "the perishable SKUs without a level below list", F, 'perishable = sum(x != "non_perishable" for x, dept', "perishable = sum(True for x, dept", ["test_a_perishable_sku_has_no_markdown_if_its_department_allows_no_level_below_list"]),
     ("E6.1, E6.5", "the question above half of them", F, '> sum(x["perishable_skus"] for x in markdowns) / 2', '>= sum(x["perishable_skus"] for x in markdowns) / 2', ["test_what_hari_is_asked_and_from_which_share_on"]),
     ("E6.2, E6.3", "one day in a hundred lies at or beyond a bound", R, "ONE_IN = 100 ", "ONE_IN = 20 ", ["test_price_bounds_are_charged_ratios_with_one_day_in_a_hundred_beyond"]),
@@ -202,7 +216,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E10.1", "no world is given twice", W, 'first.setdefault(w.raw["world_id"], f)', "first.setdefault(f, f)", ["test_a_world_given_twice_is_refused"]),
     ("E10.1", "more than a tenth of corners is too many", W, 'corners["data"]["share"] > CORNER_LIMIT', 'corners["data"]["share"] >= CORNER_LIMIT', ["test_only_more_than_a_tenth_of_corners_is_too_many"]),
     ("E10.1", "a department's standard error is relative to beta_d", F, "math.sqrt(f.cov[d, d]) / abs(f.theta[d])", "math.sqrt(f.cov[d, d])", ["test_the_files_have_the_documented_form"]),
-    ("E10.1", "estimates with the wrong sign are counted", W, "sum(b >= 0 for b in v)", "sum(b >= 1 for b in v)", ["test_wrong_signs_and_worlds_are_counted"]),
+    ("E10.1", "estimates with the wrong sign are counted", W, "sum(b >= 0 for b in v)", "sum(b >= 1 for b in v)", [SIGNS]),
 
     ("E11.1", "an unlisted day ends a run", R, "zero = np.concatenate([[False], listed[j] & (sales[j] == 0), [False]])", "zero = np.concatenate([[False], sales[j] == 0, [False]])", ["test_an_unlisted_day_ends_a_run"]),
     ("E11.1", "in the holdout a run keeps its length", F, "~rules.suspect_days(self.data.y, self.listed, self.mu_bar)", "~rules.suspect_days(self.data.y, self.listed & ~self.fitting, self.mu_bar)", [SCORE]),
@@ -235,7 +249,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("D-0329", "a table that adds up to a printed total shows no group beside a small one", F, "if any(map(small, groups.values())):", "if False:", [SUMS, SUBTRACTION]),
     ("D-0329", "a table by department adds up as one by class does", F, 'for by in ("by_class", "by_dept", "by_rests_on"):', 'for by in ("by_class", "by_rests_on"):', [SUMS, SUBTRACTION]),
     ("D-0329", "and so does one by what the SKUs rest on", F, 'for by in ("by_class", "by_dept", "by_rests_on"):', 'for by in ("by_class", "by_dept"):', [SUBTRACTION]),
-    ("D-0329", "a small group inside a class closes the same group inside the others", F, "elif inside:", "elif False:", [SUBTRACTION, WORKED_OUT]),
+    ("D-0329", "a small group inside a class closes the same group inside the others", F, "elif inside:", "elif False:", [SUBTRACTION, WORKED_OUT, ONE_CLASS, SAYS]),
     ("D-0329", "with too few SKUs of one drawn source the number over both is left out", F, 'if any(map(small, x.get("by_source", {}).values())):', "if False:", [SUBTRACTION, WORKED_OUT]),
     ("D-0329", "and with it the ends apart, whose numbers of SKUs would give it", F, '"says": TOO_FEW, "by_source": x["by_source"]}', '"says": TOO_FEW, **{k: x[k] for k in ("by_source", "by_rests_on") if k in x}}', [SUBTRACTION, WORKED_OUT]),
     ("D-0329", "beside a small department the others do not say how many of their SKUs are drawn", F, "for group in x] if any(map(small, x)) else [", "for group in x] if False else [", [SUBTRACTION, WORLDS]),
@@ -282,6 +296,27 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("round 2", "a simulated set names its settings as they were read", G, '"config_sha256": config,', '"config_sha256": sha256(CONFIG),', ["test_the_sets_file_is_hashed_before_the_set_is_written"]),
     ("round 2", "these breaks name the commit that was cloned", B, '"commit": ' + "commit,", '"commit": ' + 'git("rev-parse", "HEAD"),', ["test_the_breaks_name_the_commit_that_the_clones_were_made_of"]),
     ("round 2", "an estimate of the wrong sign has no s_i and stays out of its errors", V, WRONG_SIGN, WRONG_SIGN.replace("beta < 0", "beta").replace("-beta", "abs(beta)"), ["test_an_estimate_of_the_wrong_sign_has_no_log_and_is_in_no_group"]),
+    ("D-0409", "place 1: a lift above 8 comes without its days", F, "sum(v > 0 for v in each)} for source", 'sum(v > 0 for v in each), "days": sum(each)} for source', [HIDDEN, BEHIND, "test_lifts_above_the_cap_are_counted_by_source"]),
+    ("D-0409", "place 2: a kind of days is about the items that have such a day", F, '"items": int(np.count_nonzero(by_item))', '"items": len(by_item)', [BEHIND, SAYS, DAYS]),
+    ("D-0409", "place 2: it gives no number of days", F, 'return {**{k: v for k, v in x.items() if k != "days"}, "share"', 'return {**x, "share"', [DIGITS, KINDS_AT, ONE_CLASS, SAYS]),
+    ("D-0409", "place 2: nor the digits that would give it", F, 'round(x["share"], 3)', 'x["share"]', [DIGITS, ONE_CLASS, SAYS]),
+    ("D-0409", "place 2: nor do the listed days stand there, from which others follow", F, "return {**shares(slice(None)), ", 'return {"listed": int(listed.sum()), **shares(slice(None)), ', [HIDDEN, DAYS]),
+    ("D-0409", "place 2: a department's price variation has no mean", F, "np.quantile(v, [*q.values()]), strict=True))", 'np.quantile(v, [*q.values()]), strict=True), mean=v.mean())', [EVERY_VALUE, MOVED, VARIATION]),
+    ("D-0409", "place 2: and is that of the items whose price moved", F, 'summary(p[key][p["moved"] > 0])', "summary(p[key])", [BEHIND, SAYS, MOVED, VARIATION]),
+    ("D-0409", "place 3: the floor's score comes without its days", F, '"item_stores": total("floored"), ', '"item_stores": total("floored"), "days": days, ', [HIDDEN, FLOOR_DAYS]),
+    ("D-0409", "place 4: a level is about the items that have a day there", F, "{**share(on & train, on), **having(on), ", '{**share(on & train, on), "items": len(on), ', [BEHIND, SAYS, LEVELS]),
+    ("D-0409", "place 4: its lasting share is closed if few items have the other days", F, 'if any(map(small, x.get("by_kind", {}).values())):', "if False:", [KINDS_AT]),
+    ("D-0409", "place 4: and those are not lasting", F, "having(on & ~train)", "having(on)", ["test_a_level_says_how_many_items_have_a_lasting_day_there_and_how_many_another"]),
+    ("D-0409", "place 5: of five values the median only", F, "if len(v) > FEW else", "if len(v) >= FEW else", [EVERY_VALUE, MOVED, VARIATION]),
+    ("D-0409", "for the look: how many items lack a scored holdout day", F, "(s.by_item(~s.fitting & ~on) > 0).sum()", "len(s.items)", [BEHIND]),
+    ("D-0409", "beside a small department the others do not say how many of their items moved", F, 'unnumbered = lambda v: {k: unnumbered(w) for', "unnumbered = lambda v: {k: w for", [SUBTRACTION, FORM]),
+    ("D-0409", "the test stores' file has the test stores' days", F, "day_counts(c.items, classes, tests)", 'day_counts(c.items, classes, fits["primary"])', ["test_the_test_stores_file_says_of_its_days_how_many_items_have_them"]),
+    ("D-0409", "with the corners stands how many SKUs have one", W, "having(corner[:, of]), ", "having(corner[:, of] | True), ", [CORNERS, FEW_CORNERS]),
+    ("D-0409", "and how many a SKU-world that is none", W, "having(~corner[:, of])", "having(corner[:, of])", [CORNERS, FEW_CORNERS]),
+    ("D-0409", "with the gains over list stands how many SKUs gain", W, "having(g > 0)", "having(g >= 0)", [CORNERS, FEW_CORNERS, WORLDS]),
+    ("D-0409", "the loadings are those above 0", W, 'for x in skus if x["loading"] > 0]', "for x in skus]", [SIGNS]),
+    ("D-0409", "the truncated masses come without quantiles", W, '"truncated_mass": {"items": len(mass), ', '"truncated_mass": {**summary(mass), ', ["test_the_fits_side_of_the_report"]),
+    ("round 4", "a break is caught only if its tests were green before", B, " and not set(base)" + " & set(tests)", "", ["test_a_break_is_caught_only_if_its_tests_were_green_before"]),
     ("event 3349, c", "the study tells the SKUs that a world draws apart by label", S, "if label[i] == source]", "]", ["test_the_study_measures_what_a_recovery_run_does"]),
     ("event 3349, c", "and by omega at its floor", S, '[r for r in rows if r["estimated"]["omega"] < AT_FLOOR]', '[r for r in rows if r["estimated"]["omega"] < 1]', ["test_the_study_tells_the_drawn_skus_apart_by_source_and_by_omega_at_its_floor"]),
     ("event 3587", "the standard error of a coverage has the department as its unit", S, "[pairs for pairs in departments if pairs]", "[[x] for pairs in departments for x in pairs]", ["test_a_coverage_has_a_standard_error_with_the_department_as_the_unit"]),
@@ -327,7 +362,7 @@ def main(argv) -> None:
                 if before.count(old) != 1:
                     raise ValueError(f"{item}, {point}: the text to replace is there {before.count(old)} times")
                 path.write_text(before.replace(old, new))
-                return {"item": item, "point": point, "file": file, "tests": tests, "red": (got := red(clone, tests)), "caught": got == sorted(tests)}
+                return {"item": item, "point": point, "file": file, "tests": tests, "red": (got := red(clone, tests)), "caught": got == sorted(tests) and not set(base) & set(tests)}
             finally:
                 path.write_text(before)
                 clones.put(clone)
