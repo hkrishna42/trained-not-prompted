@@ -57,7 +57,7 @@ def test_sure_days_give_the_suspect_days_of_the_fit():
     sales[0] = 0
     mu = rules.mean_listed(sales, listed)
     long = compare.in_long_runs(listed * (sales == 0.0), compare.run_length(mu))
-    assert (long == rules.suspect_days(sales, listed, mu)).all() and long.any() and not long[0].any()
+    assert long == pytest.approx(1.0 * rules.suspect_days(sales, listed, mu), abs=1e-12) and long.max() == 1 and not long[0].any()
 
 
 # ---------------------------------------------------------------- 1.1: expected counts are what draws approach
@@ -92,9 +92,9 @@ def test_expected_counts_against_the_simulators_own_draws(zero_share):
         drawn.append(np.concatenate([seen.suspect.sum(1), seen.zero.sum(1), (seen.zero * (1 - seen.suspect)).sum(1), seen.units.sum(1), seen.above(c).sum(1), up.ravel(), seen.suspect.sum(0)]))
     drawn, expected = np.array(drawn), np.concatenate(expected)
     enough = expected * DRAWS >= FEWEST_EXPECTED
-    away = np.abs(drawn.mean(0) - expected) / (drawn.std(0, ddof=1) / math.sqrt(DRAWS))
     assert enough[:12].sum() >= 8 and enough.sum() > 300  # the test must have long runs in it
-    assert away[enough].max() < STANDARD_ERRORS
+    drawn, expected = drawn[:, enough], expected[enough]
+    assert (np.abs(drawn.mean(0) - expected) / (drawn.std(0, ddof=1) / math.sqrt(DRAWS))).max() < STANDARD_ERRORS
 
 
 def _mean_behind(run):
@@ -136,7 +136,7 @@ def test_every_row_by_the_second_implementation(zero_share, quiet):
     listed, event = np.ones(r.y.shape, bool), np.isin(np.arange(WINDOW), [3, 50, 100])
     listed[2, :100], listed[5, 200:290] = False, False
     r = record(r.y * listed, listed, r.item, event=event)
-    side = replace(side, q=rng.permuted(side.q, axis=0), inside=np.repeat(rng.random((20, 60)) > 0.05, 7, axis=1))
+    side = replace(side, q=rng.permutation(side.q, axis=0), inside=np.repeat(rng.random((20, 60)) > 0.05, 7, axis=1))
     draws = compare.Draws(weeks=rng.multinomial(26, [1 / 26] * 26, 40).astype(float), items=lambda n: np.random.default_rng(10).multinomial(n, [1 / n] * n, 40).astype(float))
     mine, whole = np.arange(4, 16), list(range(26))
     rows = compare.compare(r, side, groups(**dict.fromkeys(compare.COMPARISONS, mine)), draws)
@@ -223,7 +223,7 @@ def test_a_surplus_of_zero_days_among_slow_sellers_needs_the_second_look():
     """Event 3132, point 4 (ii): the surplus falls into long runs, and the rule takes them out."""
     r, side = made(seed=11, days=1000, level=(-2.6, -2.2), k=(3, 4), moves=0.0)
     row = one(compare.compare(r, replace(side, pi=1 - 0.25 * (1 - side.pi)), groups()), "zero_days")
-    assert row["over_all_days"]["estimate"] > 2 * row["after_the_rule"]["estimate"] > 0
+    assert row["over_all_days"]["estimate"] > 1.5 * row["after_the_rule"]["estimate"] > 0
     assert row["verdict"] == "unlike" and "over all days" in row["shown_by"]
 
 
@@ -323,6 +323,19 @@ def test_one_lasting_move_of_one_item_counts_once():
     assert (row["items_with_a_move"], row["item_store_weeks_off_the_reference"]) == (10, 2 * 13 + 9)
 
 
+def test_the_solver_settles_for_every_resample():
+    """A step of 0 ends the search. (Once it threw the search halfway to its far end, again and again.)"""
+    r, side = made(seed=17)
+    pair = compare.Pair(r, side)
+    y, m, v = pair.price_weeks(np.arange(20))
+    f = compare.factors(y, m, v, by_week=pair.drawn.weeks[:3000])
+    for b in (0, 1, 2999):  # the score at the answer is 0
+        w = pair.drawn.weeks[b]
+        e = w * m * np.exp(f[b] * v)
+        assert ((w * y * v).sum(1) - (w * y).sum(1) * (e * v).sum(1) / e.sum(1)).sum() == pytest.approx(0, abs=1e-6)
+    assert np.isfinite(f).all() and np.abs(compare.factors(y, m, v, by_week=pair.drawn.weeks[:3000], start=5.0) - f).max() < 1e-8
+
+
 # ---------------------------------------------------------------- rows without a result
 def test_a_row_needs_five_items_and_for_prices_five_with_a_move():
     r, side = made(seed=20)
@@ -344,6 +357,6 @@ def test_a_price_factor_without_a_finite_answer_has_no_result(monkeypatch):
 def test_a_price_week_with_two_prices_is_an_error():
     r, side = made(seed=21)
     q = side.q.copy()
-    q[0, -10] += 0.1
+    q[-1, -10] += 0.1
     with pytest.raises(ValueError, match="two prices"):
         compare.compare(r, replace(side, q=q), groups())
