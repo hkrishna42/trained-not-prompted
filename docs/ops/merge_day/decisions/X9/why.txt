@@ -1,0 +1,1 @@
+A rule chosen after one hard set would be untested (a), and looking for a set that passes is no test (b). Under (d) env_spec 5.2 would say more about these SKUs than the data support, and a caveat added after the read of M5 is a deviation. The sentences make our calibration look weaker, so they lean against us.

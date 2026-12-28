@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T04:06:36Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 46/111 done. Ledger: 3308 events.
+== LAB BRIEF 2026-12-28T04:35:38Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 46/113 done. Ledger: 3344 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -27,11 +27,11 @@ Last handover (2026-12-28T04:06:34Z by lead):
   NEXT: 1. Hari's two signed notes (commands in the lead's closing message and in both pages). Then the merge day: decisions with am_decisions.py and filedec.sh, the group decision, X8 and X9 (texts ready), freeze lift, am_place.py, hashes before and after V18, freeze v2; T3.1 (c065f84) with cf54dfd and its runs, T3.3b with its comparison, then T4.2d, T2.6c, T3.5a. 2. T2.4a: compare run-operator's runs wi
   RISKS: T2.4 may not read a sale before both texts are signed (X9 binds it too), the generator and the fitting code are frozen, the secret part is drawn and T2.10a's definitions are on main. T2.9b's four confirmations are ledger notes of reviewers whose filed verdict is a pass on an earlier version (the aud
 Reviews not yet passed:
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T2.4a prof-stats: revise (docs/reviews/task-T2.4a__prof-stats__r1.md)
   task:T2.4a integrity-auditor: revise (docs/reviews/task-T2.4a__integrity-auditor__r1.md)
   task:T2.6c prof-stats: revise (docs/reviews/task-T2.6c__prof-stats__r1.md)
   task:T2.6c integrity-auditor: revise (docs/reviews/task-T2.6c__integrity-auditor__r1.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
   task:T4.2d prof-rl: revise (docs/reviews/task-T4.2d__prof-rl__r1.md)
   task:T3.7b prof-stats: revise (docs/reviews/task-T3.7b__prof-stats__r1.md)
 Waiting on Hari:
