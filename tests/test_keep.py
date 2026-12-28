@@ -10,11 +10,12 @@ judge(attempt, kept, *, naive, oracle, hindsight, pairs, c) -> dict
                   the rows of these arms on the same pairs, from one run or several. NS and D come from the first two, NS_h from
                   hindsight_bound (5.4). A pair whose bound is not above naive's profit has no NS_h (S5)
   pairs           the evaluator's pairs, a list of (world_id, eval_seed)
-  c               the threshold in one of the three forms of 4.2's table. It has no default:
-                    0              for the prompts (9.5)
-                    "paired"       2 sd(d_e) / sqrt(n), n the number of pairs, for heuristic, pto and pac
+  c               the threshold, in a form that 4.2's table has for the arm of these rows. It has no default:
+                    0              the prompts, llm-* (9.5)
+                    "paired"       2 sd(d_e) / sqrt(n), n the number of pairs: heuristic, pto, pac-A and pac-B
                     (x, y, z)      2 sqrt(sd(d_e)^2 / n + 2 v), v the sample variance of these three dev scores: of ppo's three pilot
-                                   seeds, or of the three fits of a classical arm whose fitting draws
+                                   seeds, or of the three fits of heuristic or pto if their fitting draws. A loop reads them from the
+                                   files of its runs and writes the run IDs beside c
   It returns a dict that json.dumps writes, with at least these keys:
     m             m_i, the mean of the d_e
     c             the threshold, a number
@@ -22,24 +23,30 @@ judge(attempt, kept, *, naive, oracle, hindsight, pairs, c) -> dict
     kept          the verdict, True or False
     refused_by    the conditions of 4.2 that refuse the attempt, in its order: "c", "tail", both, or none if it is kept
     undefined     the pairs on which NS is undefined, each as [world_id, eval_seed]. They enter none of m, c and mean_e
-    stops         4.2's signs of an implausible score that are there, in its order: "score above 1", "gain above 0.25" and
-                  "NS_h above 0.95". They are for the loop to act on, and change nothing in the verdict
-  With kept=None there is nothing to compare: m, c and mean_e are None, kept is True, and the two stops that need no kept version are
-  looked for all the same.
+    stops         what asks for an audit, in this order. "above the bound": on some pair, with or without an NS_h, the attempt earned more
+                  than the hindsight bound, a validity failure (4.5), by the one rule there is for it, analysis.confirm.above (D-0345).
+                  Then 4.2's signs of an implausible score: "score above 1", "gain above 0.25" and "NS_h above 0.95". They are for
+                  the loop to act on, and change nothing in the verdict
+  With kept=None there is nothing to compare: m, c and mean_e are None, kept is True, and the stops that need no kept version are looked
+  for all the same.
   It raises ValueError where it would have to guess, and the message says what is wrong by its pair (the world_id), arm, run, field or
   argument: rows of any of the five that are not on exactly the evaluator's pairs, each once; an attempt or a kept version with rows of two
-  runs, training seeds or arms, or the two of different arms; rows of another arm than naive, oracle or hindsight names; a pair whose world
-  file was not the same for all; a profit_before_tail or a hindsight_bound that is null; another c than the three forms; no pair with D
-  above 0, or a single one with "paired" or the scores.
+  runs, training seeds or arms, or the two of different arms or training seeds, or of ppo with another seed than 0 (4.3); rows of another arm
+  than naive, oracle or hindsight names; a pair whose world file was not the same for all; a profit_before_tail or a hindsight_bound that is
+  null; a bound below naive's profit, by the same rule as above; an arm without a row in 4.2's table, or a c in another form than its row
+  has; no pair with D above 0, or a single one with "paired" or the scores.
 
 crashed_out(reasons) -> bool
   reasons         one entry for each attempt so far, in order: None if it was scored, else why it crashed. What makes two reasons the
                   same is the loop's to say (9.8 does for pac); here they are the same if they are equal
   True if the last three attempts crashed for the same reason.
 
-TWO READINGS, both of a pair with D at or below 0, on which 5.4 leaves NS undefined. The stricter one is tested, and marked so. 4.2 writes
-sqrt(30); here n is then the number of pairs left, as 4.7 has it for the same formula, since sqrt(30) would keep more. And the stop on NS_h
-is looked for on "any dev pair", so on this one too."""
+THE GUARD of 9.5, which holds the final prompt against attempt 0, is another function, and no caller takes judge() for it. It asks for a gain
+above 0 and for nothing else: it does not use the second condition (4.2), it has no stop on NS_h, and its pairs have no runs of hindsight.
+
+THREE READINGS, which prof-rl has confirmed with the points on the bound, the arm's row, the seeds and the guard (event 3972). On a pair with D
+at or below 0, where 5.4 leaves NS undefined, n is the number of pairs left and not 30, as 4.7 has it for the same formula. The stop on NS_h
+is looked for there too. And a row of naive, oracle or hindsight that is missing is refused, not passed over."""
 import json
 import math
 import random
@@ -55,6 +62,8 @@ sys.path.insert(0, str(ROOT))
 
 PAIRS = [(f"dev-{w}", seed) for w in "123456" for seed in range(1000, 1005)]  # 4.2: 6 dev worlds, seeds 1000 to 1004
 TINY = 2 ** -20
+SCORES = (0.40, 0.42, 0.47)
+MILLION = 10**6
 FIELDS = {"campaign": None, "declared_worlds": "dev", "world_family": "dev", "base_world_id": None, "shift_family": None, "shift_level": None,
           "variant": None, "privileged": False, "days_run": 180, "pricing_regime": "free"}
 
@@ -72,12 +81,12 @@ def rows(arm, profits, before=None, bounds=None, run="R-1", pairs=PAIRS, train_s
                       "profit": p, "profit_before_tail": b, "hindsight_bound": h} for (w, s), p, b, h in zip(pairs, profits, before, bounds, strict=True)]
 
 
-def case(d, e=TINY, *, ns=0.25, D=(512, 1024, 2048), bound=8, pairs=None, arm="heuristic", train_seed=None):
+def case(d, e=TINY, *, ns=0.25, D=(512, 1024, 2048), bound=8, pairs=None, arm="heuristic"):
     """What judge() gets for these paired differences: d_e in NS, e_e before the tail, and the kept version's NS, one for each pair or one
     for all. D goes round. The bound lies `bound` times D above naive's profit, far enough for NS_h to be small. Every number is a sum of
     powers of two unless the test's own is not, so a value on a limit is on it exactly."""
     pairs = pairs or PAIRS[:len(d)]
-    n = len(pairs)
+    n, train_seed = len(pairs), 0 if arm == "ppo" else None
     D = [D[i % len(D)] for i in range(n)]
     e, ns = ([x] * n if isinstance(x, (int, float)) else x for x in (e, ns))
     low = [64 * i - 256 for i in range(n)]  # naive's profit, of either sign
@@ -89,6 +98,15 @@ def case(d, e=TINY, *, ns=0.25, D=(512, 1024, 2048), bound=8, pairs=None, arm="h
             "hindsight": rows("hindsight", [x + 2 * g for x, g in zip(low, D, strict=True)], bounds=[x + bound * g for x, g in zip(low, D, strict=True)],
                               pairs=pairs),
             "pairs": pairs, "c": "paired"}
+
+
+def third(**profits):
+    """The evaluator's 30 pairs with these profits on the third, (dev-1, 1002): of any of the five arms, and the bound."""
+    x = case([0.0625] * 30)
+    for name, value in profits.items():
+        row, field = (x["hindsight"], "hindsight_bound") if name == "bound" else (x[name], "profit")
+        row[2][field] = value
+    return x
 
 
 def verdict(x):
@@ -118,12 +136,13 @@ def test_the_threshold_with_the_noise_of_training_or_of_fitting(mean, kept):
     the same with "`2 σ̂²_fit`, from three fits of the attempt-0 file". By hand: the scores lie -0.03, -0.01 and 0.04 from their mean, so
     their variance is 0.0026 / 2, and c = 2 sqrt(0.0025/29 + 0.0026) = 0.103657. With the variance over 3 it would be 0.0853, and with it
     counted once 0.0745."""
-    out = judge(**case(around(mean, 0.05), arm="ppo", train_seed=0) | {"c": (0.40, 0.42, 0.47)})
+    out = judge(**case(around(mean, 0.05), arm="ppo") | {"c": SCORES})
     assert (out["m"], out["c"]) == (pytest.approx(mean), pytest.approx(2 * math.sqrt(0.0025 / 29 + 0.0026)))
     assert (out["kept"], out["refused_by"]) == (kept, [] if kept else ["c"])
 
 
-@pytest.mark.parametrize("d, kept", [((0.5, -0.25), True), ((0.5, -0.5 + TINY), True), ((0.5, -0.5), False), ((0.25, -0.5), False), ((TINY,), True), ((0.0,), False)])
+@pytest.mark.parametrize("d, kept", [((0.5, -0.25), True), ((0.5, -0.5 + TINY), True), ((0.5, -0.5), False), ((0.25, -0.5), False),
+                                     ((TINY,), True), ((0.0,), False)])
 def test_a_prompt_is_kept_on_any_gain(d, kept):
     """4.2: "`llm-*` prompts | 0"; 9.5: "an attempt is kept if its mean paired improvement over the kept prompt … is positive and the second
     condition of 4.2 holds". The evaluator has two episodes, or one after 9.6's cut."""
@@ -143,12 +162,12 @@ def test_a_gain_that_only_reaches_the_threshold_is_not_kept(d, kept):
 @pytest.mark.parametrize("d, e, refused_by", [
     (0.125, TINY, []), (0.125, 0.0, ["tail"]), (0.125, -TINY, ["tail"]), (0.125, around(0, 0.25), ["tail"]), (0.125, around(TINY, 0.25), []),
     (-0.125, 0.5, ["c"]), (-0.125, 0.0, ["c", "tail"]), (0.0, -0.5, ["c", "tail"])])
-@pytest.mark.parametrize("c", ["paired", (0.5, 0.5, 0.5), 0])
-def test_an_attempt_must_also_gain_before_the_tail(d, e, refused_by, c):
+@pytest.mark.parametrize("arm, c", [("heuristic", "paired"), ("pto", (0.5, 0.5, 0.5)), ("pac-A", "paired"), ("ppo", (0.5, 0.5, 0.5)), ("llm-A", 0)])
+def test_an_attempt_must_also_gain_before_the_tail(d, e, refused_by, arm, c):
     """4.2: "Attempt `i` is kept only if `m_i > c` and the mean of the `e_e` is above 0. This holds for every arm of the table, the prompts of
     9.5 included." The budgets table gives "the number of attempts that only this second condition refused", so each condition is named.
     An end-game inside the tail adds exactly nothing before it."""
-    out = judge(**case([d] * 30, e) | {"c": c})
+    out = judge(**case([d] * 30, e, arm=arm) | {"c": c})
     assert out["mean_e"] == (e if isinstance(e, float) else sum(e) / 30)
     assert (out["kept"], out["refused_by"]) == (not refused_by, refused_by)
 
@@ -157,7 +176,7 @@ def test_every_difference_is_divided_by_its_own_pairs_gap():
     """Section 0: `NS` is "`(J(a,w,s) - J(naive,w,s)) / D(w,s)`"; 4.2: the `e_e` are "divided by the same pair's `D`". On the first pair the
     attempt earns 512 more, before the tail 512 less; on the second 64 less and 128 more. In money it gains in all and loses before the
     tail. By hand, with D of 4096 and 256: m = (0.125 - 0.25) / 2 and the mean of the e_e = (-0.125 + 0.5) / 2."""
-    out = judge(**case((0.125, -0.25), (-0.125, 0.5), D=(4096, 256)) | {"c": 0})
+    out = judge(**case((0.125, -0.25), (-0.125, 0.5), D=(4096, 256), arm="llm-A") | {"c": 0})
     assert (out["m"], out["mean_e"], out["refused_by"]) == (-0.0625, 0.1875, ["c"])
 
 
@@ -177,28 +196,31 @@ def test_rows_are_matched_by_their_pair_and_not_by_their_place():
 
 
 # ------------------------------------------------------------------ a pair without NS
-def without_two(mean):
+def without_two(mean, arm="heuristic"):
     """28 pairs around this mean, and two more, on which D is 0 and below 0 and the attempt earns much more."""
-    x = case(around(mean, 0.05, 28) + [40.0, 40.0], bound=64)
+    x = case(around(mean, 0.05, 28) + [40.0, 40.0], bound=64, arm=arm)
     for i, gap in ((28, 0), (29, -512)):
         x["oracle"][i]["profit"] = x["naive"][i]["profit"] + gap
     return x
 
 
-@pytest.mark.parametrize("mean, kept", [(0.0193, True), (0.0192, False), (0.0189, False)])
-def test_a_pair_whose_gap_is_not_above_zero_is_left_out_and_listed(mean, kept):
-    """5.4: "`D(w,s) <= 0`: NS is undefined on that pair for every arm. The pair leaves every NS analysis; … it is listed and counted."
-    TWO READINGS: `√30` or the number of pairs left. The stricter is tested: c = 2 · 0.05 / sqrt(27) = 0.019245 by hand, as sd is
-    0.05 sqrt(28/27) and n is 28. With sqrt(30) it would be 0.018592, and 0.0189 would be kept."""
-    out = judge(**without_two(mean))
+@pytest.mark.parametrize("arm, c, mean, kept", [("heuristic", "paired", 0.0193, True), ("heuristic", "paired", 0.0192, False),
+                                                ("heuristic", "paired", 0.0189, False), ("ppo", SCORES, 0.1038, True), ("ppo", SCORES, 0.1037, False)])
+def test_a_pair_whose_gap_is_not_above_zero_is_left_out_and_listed(arm, c, mean, kept):
+    """5.4: "`D(w,s) <= 0`: NS is undefined on that pair for every arm. The pair leaves every NS analysis; … it is listed and counted." Then 30
+    "becomes the number of pairs left" (4.7; event 3972, 1). By hand: n is 28 and sd is 0.05 sqrt(28/27), so sd² / n is 0.0025 / 27. That
+    makes c = 0.1 / sqrt(27) = 0.019245, and with ppo's training noise 2 sqrt(0.0025/27 + 0.0026) = 0.103780. With 30 they would be 0.018592
+    and 0.103661, and 0.0189 and 0.1037 would be kept."""
+    out = judge(**without_two(mean, arm) | {"c": c})
     assert sorted(out["undefined"]) == [["dev-6", 1003], ["dev-6", 1004]]
-    assert (out["m"], out["c"], out["mean_e"]) == (pytest.approx(mean), pytest.approx(0.1 / math.sqrt(27)), TINY)
+    limit = 2 * math.sqrt(0.0025 / 27 + (0.0026 if arm == "ppo" else 0))
+    assert (out["m"], out["c"], out["mean_e"]) == (pytest.approx(mean), pytest.approx(limit), TINY)
     assert (out["kept"], out["refused_by"]) == (kept, [] if kept else ["c"])
 
 
 def test_ns_h_is_looked_at_on_such_a_pair_too():
-    """4.2: "`NS_h` above 0.95 on any dev pair". Its gap is that of the hindsight bound (5.4), which can be above 0 where D is not.
-    TWO READINGS: 5.4's "The pair leaves every NS analysis" could take the stop along. The stricter is tested."""
+    """4.2: "`NS_h` above 0.95 on any dev pair". Its gap is that of the hindsight bound (5.4), which can be above 0 where D is not (event
+    3972, 2)."""
     x = without_two(0.1)
     assert judge(**x)["stops"] == [] and x["attempt"][29]["profit"] - x["naive"][29]["profit"] == 40.25 * 2048
     x["hindsight"][29]["hindsight_bound"] = x["naive"][29]["profit"] + 41 * 2048
@@ -225,26 +247,45 @@ def test_a_refused_attempt_can_have_an_implausible_score():
 @pytest.mark.parametrize("profit, stops", [(950, []), (951, ["NS_h above 0.95"])])
 def test_ns_h_is_taken_from_the_bound_and_not_from_the_profit_of_hindsights_episode(profit, stops):
     """5.4: "`NS_h = (J - J_naive) / (J_hindsight - J_naive)`, with `J_hindsight` the field `hindsight_bound`, never the profit of hindsight's own
-    episode." On the third pair naive earns 0, the bound is 1000 and hindsight's own episode earned 500."""
-    x = case([0.0625] * 30)
-    x["naive"][2]["profit"], x["oracle"][2]["profit"], x["kept"][2]["profit"] = 0, 4096, 700
-    x["attempt"][2]["profit"], x["hindsight"][2]["profit"], x["hindsight"][2]["hindsight_bound"] = profit, 500, 1000
-    assert judge(**x)["stops"] == stops
+    episode." """
+    assert judge(**third(naive=0, oracle=800, kept=700, attempt=profit, hindsight=500, bound=1000))["stops"] == stops
 
 
-def test_a_pair_on_which_nothing_could_be_gained_has_no_ns_h():
-    """S5: "A pair on which `D_h` is not above zero … is left out". On the third pair naive earned all that the bound allows, and the attempt less."""
-    x = case([0.0625] * 30)
-    x["hindsight"][2]["hindsight_bound"] = x["naive"][2]["profit"]
-    x["attempt"][2]["profit"] = x["naive"][2]["profit"] - 8
+def test_what_the_kept_version_earned_is_not_the_attempts():
+    assert judge(**third(naive=0, oracle=800, kept=1010, attempt=700, bound=1000))["stops"] == []
+
+
+@pytest.mark.parametrize("naive, oracle, has_ns_h", [(0, 2**19, True), (0, -1, True), (MILLION, MILLION, False)], ids=["with NS", "without NS", "without NS_h"])
+@pytest.mark.parametrize("over, above", [(0.005, False), (0.02, True)])
+def test_an_attempt_that_earned_more_than_the_bound_is_reported_on_any_pair(naive, oracle, has_ns_h, over, above):
+    """4.5: a validity failure is that "an arm beats the hindsight bound on a pair", and it asks for more than 4.2's audit. So it has an entry of
+    its own beside that on NS_h, also where naive earned all that the bound allows and there is no NS_h (event 3972, A). The bound is a million
+    here, and D-0345's rule leaves a hundred-millionth of the profit, a hundredth."""
+    out = judge(**third(naive=naive, oracle=oracle, kept=9e5, attempt=MILLION + over, bound=MILLION))
+    assert out["stops"] == ["above the bound"] * above + ["NS_h above 0.95"] * has_ns_h
+
+
+@pytest.mark.parametrize("under, refused", [(0, False), (0.005, False), (0.02, True)])
+def test_a_bound_below_what_naive_earned_is_refused(under, refused):
+    """Naive is an arm too (event 3972, A). Within D-0345's rule the bound is naive's own profit, and the pair has no NS_h: S5 leaves out "a pair on
+    which `D_h` is not above zero". A negative gap would make a high NS_h of the attempt's loss of 8."""
+    x = third(naive=MILLION, oracle=MILLION, kept=9e5, attempt=MILLION - 8, bound=MILLION - under)
+    if refused:
+        with pytest.raises(ValueError, match="dev-1"):
+            judge(**x)
+    else:
+        assert judge(**x)["stops"] == []
+
+
+def test_what_is_above_the_bound_is_said_by_the_one_rule_there_is(monkeypatch):
+    """D-0345, point 4, has it in analysis/confirm.py, and keep.py has no second copy: with another rule in its place, judge() answers by that."""
+    from analysis import confirm, keep
+    assert getattr(keep, "above", confirm.above) is confirm.above
+    x = third(naive=0, oracle=400, kept=500, attempt=600, bound=1000)
     assert judge(**x)["stops"] == []
-
-
-def test_the_kept_versions_ns_h_is_not_the_attempts():
-    x = case([0.0625] * 30)
-    x["naive"][2]["profit"], x["oracle"][2]["profit"], x["kept"][2]["profit"] = 0, 4096, 990
-    x["attempt"][2]["profit"], x["hindsight"][2]["hindsight_bound"] = 700, 1000
-    assert judge(**x)["stops"] == []
+    for module in (confirm, keep):
+        monkeypatch.setattr(module, "above", lambda profit, bound: profit > bound - 500, raising=False)
+    assert judge(**x)["stops"] == ["above the bound"]
 
 
 @pytest.mark.parametrize("reasons, out", [
@@ -257,10 +298,11 @@ def test_three_crashes_in_a_row_for_the_same_reason(reasons, out):
 
 
 # ------------------------------------------------------------------ attempt 0
-@pytest.mark.parametrize("ns, stops", [(-3.0, []), (1.0, []), (1.0 + TINY, ["score above 1"]), (7.75, ["score above 1", "NS_h above 0.95"])])
+@pytest.mark.parametrize("ns, stops", [(-3.0, []), (1.0, []), (1.0 + TINY, ["score above 1"]), (7.75, ["score above 1", "NS_h above 0.95"]),
+                                       (9.0, ["above the bound", "score above 1", "NS_h above 0.95"])])
 def test_the_first_version_is_kept_whatever_its_score_and_its_score_is_looked_at(ns, stops):
     """4.2: "Attempt 0 is the arm as first written", and the rule compares attempt `i` "with the version currently kept"; 9.8: "The first one
-    that is scored becomes the kept version, whatever its score". The stops on a dev score and on `NS_h` ask for no kept version."""
+    that is scored becomes the kept version, whatever its score". Only the stop on a gain asks for a kept version."""
     x = case([0.0] * 30, ns=ns)
     out = judge(**x | {"attempt": x["kept"], "kept": None})
     assert [out[k] for k in ("m", "c", "mean_e", "kept", "refused_by", "stops")] == [None, None, None, True, [], stops]
@@ -294,7 +336,9 @@ REFUSED = {
     "two runs in the attempt": (changes("attempt", "run_id", "R-3", 7), "R-3"), "two runs in the kept version": (changes("kept", "run_id", "R-3", 7), "R-3"),
     "two training seeds in the attempt": (changes("attempt", "train_seed", 1, 7), "train_seed"),
     "two arms in the attempt": (changes("attempt", "arm", "pto", 7), "pto"), "the kept version is another arm's": (changes("kept", "arm", "pto"), "pto"),
-    "naive's rows are another arm's": (changes("naive", "arm", "heuristic"), "naive"), "oracle's rows are oracle-list's": (changes("oracle", "arm", "oracle-list"), "oracle-list"),
+    "the kept version has another training seed": (changes("kept", "train_seed", 0), "train_seed"),
+    "naive's rows are another arm's": (changes("naive", "arm", "heuristic"), "naive"),
+    "oracle's rows are oracle-list's": (changes("oracle", "arm", "oracle-list"), "oracle-list"),
     "hindsight's rows are oracle's": (changes("hindsight", "arm", "oracle"), "hindsight"),
     **{f"{x} played another file of a world": (changes(x, "world_sha256", "sha of another", 7), "dev-2") for x in LISTS},
     **{f"{x} has no profit before the tail": (changes(x, "profit_before_tail", None, 7), "profit_before_tail") for x in LISTS[:2]},
@@ -311,6 +355,37 @@ def test_what_would_have_to_be_guessed_is_refused(change, said):
     change(x)
     with pytest.raises(ValueError, match=said):
         judge(**x)
+
+
+ROWS = {"heuristic": ["paired", SCORES], "pto": ["paired", SCORES], "pac-A": ["paired"], "pac-B": ["paired"], "ppo": [SCORES],
+        "llm-A": [0], "llm-B": [0], "llm-C": [0]}
+
+
+@pytest.mark.parametrize("c", ["paired", SCORES, 0], ids=["paired", "scores", "0"])
+@pytest.mark.parametrize("arm", [*ROWS, "naive", "ppo-ref", "sft-small"])
+def test_an_arm_is_judged_by_its_own_row_of_the_table_and_by_no_other(arm, c):
+    """4.2's table, whose rows stand above. ppo with "paired" would leave out the noise of training and keep attempts far too easily; heuristic and
+    pto have the noise of fitting only if their fitting draws, and never 0 (event 3972, B). The last three arms have no row. Attempt 0 has no
+    threshold yet, but a loop that passes the wrong form learns it there."""
+    x = case([0.125] * 30, 0.125, arm=arm) | {"c": c}
+    for kept in (x["kept"], None):
+        if c in ROWS.get(arm, []):
+            assert judge(**x | {"kept": kept})["kept"] is True
+        else:
+            with pytest.raises(ValueError, match=arm):
+                judge(**x | {"kept": kept})
+
+
+@pytest.mark.parametrize("seed", [1, 100, None])
+def test_an_attempt_of_ppo_was_trained_with_seed_0(seed):
+    """4.3: "tuning attempts use training seed 0". Else a second seed of one file could pass for an improvement (event 3972, C)."""
+    x = case([0.125] * 30, 0.125, arm="ppo") | {"c": SCORES}
+    assert judge(**x)["kept"] is True
+    for name in ("attempt", "kept"):
+        changes(name, "train_seed", seed)(x)
+    for kept in (x["kept"], None):
+        with pytest.raises(ValueError, match="train_seed"):
+            judge(**x | {"kept": kept})
 
 
 @pytest.mark.parametrize("c", [0.02, 1, "zero", "", None, (), (0.4, 0.5), (0.4, 0.5, 0.6, 0.7)])
@@ -347,11 +422,12 @@ sixty_fourths = st.integers(-32, 32).map(lambda x: x / 64)
 
 @settings(max_examples=60, deadline=None, derandomize=True, database=None)
 @given(d=st.lists(sixty_fourths, min_size=2, max_size=30), e=sixty_fourths, unit=st.lists(st.sampled_from([0.25, 1, 4]), min_size=30, max_size=30),
-       more=st.lists(st.integers(-512, 512), min_size=30, max_size=30), c=st.sampled_from(["paired", 0, (0.25, 0.5, 0.5)]))
-def test_no_currency_or_fixed_income_of_a_pair_moves_the_verdict(d, e, unit, more, c):
+       more=st.lists(st.integers(-512, 512), min_size=30, max_size=30),
+       rule=st.sampled_from([("heuristic", "paired"), ("llm-B", 0), ("ppo", (0.25, 0.5, 0.5))]))
+def test_no_currency_or_fixed_income_of_a_pair_moves_the_verdict(d, e, unit, more, rule):
     """Section 0: NS is a share of the pair's own gap. So multiplying every profit of a pair by one number above 0, and adding one number to all
     of them, changes nothing. And an attempt that beats the kept version cannot also be beaten by it."""
-    x = case(d, e) | {"c": c}
+    x = case(d, e, arm=rule[0]) | {"c": rule[1]}
     want = judge(**x)
     assert want["m"] == pytest.approx(sum(d) / len(d), abs=1e-12)
     assert want["kept"] is (want["m"] > want["c"] and e > 0)
