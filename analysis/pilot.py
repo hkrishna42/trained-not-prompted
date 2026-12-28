@@ -246,7 +246,7 @@ def versions(page, f, log, constructed):
             row |= {"ended": crashes[-1], **dict.fromkeys(("pairs", "m", "c", "mean_e", "kept", "refused_by", "audit"), "")}
         page.put("attempts", row, OPEN, digits=6, hide=("m", "c", "mean_e") if unsigned else (), note=SAYS["unsigned"] if unsigned else "")
         waits += [SAYS["unsigned"]] if unsigned else []
-    if len(crashes) >= 3 and None not in crashes[-3:]:
+    if None not in crashes[-3:]:  # attempt 0 did not crash
         waits.append(SAYS["crashes" if keep.crashed_out(crashes) else "three"])
     n = len(tried) - 1
     page.put("loop", {"on": DEV, "attempts": n, "left_of_30": describe.BUDGET[HEURISTIC] - n, "kept_version": kept, "stop": "; ".join(dict.fromkeys(waits))}, OPEN)

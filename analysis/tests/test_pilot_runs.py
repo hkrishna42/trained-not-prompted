@@ -355,11 +355,12 @@ def test_the_verdict_on_each_attempt(lab):
 
 
 def test_no_verdict_while_a_pair_has_no_gap(lab):
-    """Until U1 is in force (event 4184): what the verdict rests on is in the closed file alone, and attempt 0 stays the version kept. Attempt 5 would be kept."""
+    """Until U1 is in force (event 4184): what the verdict rests on is in the closed file alone, and attempt 0 stays the version kept. Attempt 1 would be kept, and
+    the other, which is attempt 0 once more, refused."""
     lab.add = {("oracle", None, 2, 5): -250}
     inputs = lab.whole()
     assert not one(lab.read("versions", inputs)[0], "loop")["stop"], "attempt 0 needs no threshold"
-    o, closed = lab.read("versions", inputs + lab.attempts(1, 5, first=False))
+    o, closed = lab.read("versions", inputs + lab.attempts(1, 0, first=False, zero=("tune", None)))
     first, *later = rows(o, "attempts")
     assert (first["pairs"], first["kept"], first["note"]) == (7, "yes", "") and len(later) == 2
     for r in later:
@@ -500,7 +501,7 @@ def test_attempt_0_alone(lab):
 def test_three_crashes_in_a_row(lab, which, stop):
     o, _ = lab.read("versions", lab.whole(*which))
     assert bool(one(o, "loop")["stop"]) == stop and one(o, "loop")["attempts"] == len(which)
-    assert not stop or "a person" in one(o, "loop")["stop"]
+    assert not stop or "for the same reason" in one(o, "loop")["stop"] and "a person" in one(o, "loop")["stop"]
 
 
 def test_three_crashes_that_show_differently(lab):
@@ -1136,6 +1137,14 @@ def test_only_the_number_of_empty_days_changes(lab):
         assert tuple(one(closed, table, curve="s_b up")[k] for k in names) == tuple(map(near, figures))
     note = one(o, "shifts", curve="s_b up")["note"]
     assert "nothing on hand" in note and "no effect" in note and "did not change" not in note
+
+
+def test_other_shelves_are_empty_and_no_price_or_order_changes(lab):
+    """8.9's words are about the two means over all SKU-days (P11). The one over the days with stock moves here, because it is over other items."""
+    o, closed = lab.read("shifts", bitten(lab, days=on_every_level(moves(empty=((1, 4),)))))
+    r = one(closed, "shifts", curve="s_b up")
+    assert (r["mean_price"], r["mean_price_with_stock"], r["share_without_stock"]) == (1, near("656/663"), near("1/18"))
+    assert "did not change" in one(o, "shifts", curve="s_b up")["note"]
 
 
 def test_the_range_over_the_worlds(lab):
