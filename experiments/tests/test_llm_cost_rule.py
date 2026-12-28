@@ -188,10 +188,11 @@ def test_a_planning_estimate_gives_the_output_a_day_up_to_which_12_and_6_pairs_h
     assert capsys.readouterr().out.splitlines()[-1].endswith(" | 380 | 2,371 |")
 
 
-def test_where_no_output_fits_the_program_says_none(run, capsys):
-    [p] = run(day_out(3000, unspent_usd=500), mock=True)["projections"]
-    assert p["output_tokens_a_day_up_to"] == {"12 pairs": None, "6 pairs": 1138}
-    assert capsys.readouterr().out.splitlines()[-1].endswith(" | none | 1,138 |")
+@pytest.mark.parametrize("unspent, twelve, printed, six", [(500, None, "none", 1138), (557.75, 0, "0", 1850)])
+def test_where_no_output_fits_the_program_says_none_and_where_only_silence_fits_0(run, capsys, unspent, twelve, printed, six):
+    [p] = run(day_out(3000, unspent_usd=unspent), mock=True)["projections"]
+    assert p["output_tokens_a_day_up_to"] == {"12 pairs": twelve, "6 pairs": six}
+    assert capsys.readouterr().out.splitlines()[-1].endswith(f" | {printed} | {six:,} |")
 
 
 def test_the_fee_reaches_the_projection_and_the_output_limits(run):

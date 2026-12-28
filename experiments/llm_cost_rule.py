@@ -76,7 +76,7 @@ def project(unspent, models, fee=0):
                                                           for m in models for k in sorted(COSTS))]:
         if isinstance(x, bool) or not isinstance(x, int | Decimal) or not Decimal(x).is_finite() or x < 0 or x == 0 and low == "above":
             raise ValueError(f"{name} must be a finite number {low} 0, written out, not {x!r}")
-    if isinstance(fee, bool) or not isinstance(fee, int | Decimal) or not Decimal(fee).is_finite() or not 0 <= fee < 1:
+    if not isinstance(fee, int | Decimal) or not Decimal(fee).is_finite() or not 0 <= fee < 1:
         raise ValueError(f"the fee is a share of the credits bought, at least 0 and below 1, not {fee!r}")
     limit, totals = unspent * Decimal("0.9") / (1 + fee), [sum(r["usd"] for r in parts(models, s)) for s in range(7)]
     step = next((s for s, total in enumerate(totals) if total <= limit), 7)  # 9.6: cut only what exceeds the limit
