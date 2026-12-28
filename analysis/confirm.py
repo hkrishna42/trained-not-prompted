@@ -1992,9 +1992,10 @@ def write(res, c, inputs, out, constructed=False, more=()):
         files |= {name: now | ({"first_closing_note": early} if early else {})} if now or early else {}
 
     tables, files, out = reworded(tables, config), reworded(files, config), Path(out)
-    for x in files["sentences"]:  # a family that waits is held to it too: no word of the configuration is changed after its outcome was read
-        if x["place"].split()[0] in res.verdicts and (odd := NOT_AS_TYPED.search(x["text"])):
-            raise R.Refused(f"a sentence under {x['place']} ({x['where']}) holds {odd[0]!r}, which TeX would not print as it stands, so it cannot be a claim (13.2, event 3798)")
+    printed = [(f"the claim {key}", text) for key, text in files["claims"].items()]  # a sentence that waits too, so that no word is changed after its outcome was read
+    for what, text in printed + [(f"a sentence under {x['place']} ({x['where']})", x["text"]) for x in files["sentences"] if x.get("not_yet")]:
+        if odd := NOT_AS_TYPED.search(text):
+            raise R.Refused(f"{what} holds {odd[0]!r}, which TeX would not print as it stands (13.2, event 3798)")
     (out / "tables").mkdir(parents=True, exist_ok=True)
     for name, rows in tables.items():
         if rows:
