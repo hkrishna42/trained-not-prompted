@@ -1,0 +1,9 @@
+naive {'episodes': 2, 'differences': []}
+random {'episodes': 2, 'differences': []}
+basestock {'episodes': 2, 'differences': []}
+heuristic {'episodes': 2, 'differences': []}
+pto {'episodes': 2, 'differences': []}
+oracle {'episodes': 2, 'differences': []}
+oracle-list {'episodes': 2, 'differences': []}
+hindsight {'episodes': 2, 'differences': []}
+llm-A {'episodes': 1, 'differences': []}
