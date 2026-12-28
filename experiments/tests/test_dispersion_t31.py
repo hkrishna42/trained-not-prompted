@@ -62,6 +62,19 @@ def test_the_sold_out_reading_is_the_arithmetic_runs_and_falls_with_the_size():
     assert np.isnan(D.gap(world([0.5]))["reading"][0])            # under 1 a day the shelf is one or two units: not read
 
 
+def test_a_fast_seller_and_a_very_erratic_one_have_a_reading_too():
+    """The check reads every perishable SKU of T2.6's worlds, and one without a reading would end it."""
+    assert D.long_run(400.0, D.stock(400.0, 1e6, 0.0), 1e6, 0.0) == pytest.approx(1, abs=1e-3)   # Poisson demand is read as it is
+    # 5,000 on 3 days in 10: at the estimate no such day has a chance a computer can hold, and the arm reads it as the shelf
+    units = D.stock(5000.0, 1e6, 0.7)
+    seen = poisson.expect(lambda x: x, (5000.0,), lb=4000, ub=units - 1) * 0.3
+    assert D.long_run(5000.0, units, 1e6, 0.7) == pytest.approx((seen + units * 0.3 * poisson.sf(units - 1, 5000.0)) / 1500, rel=1e-3)
+    # a shelf of one unit says only whether anything sold, so the estimate settles at -ln P(no sale)
+    assert D.stock(200.0, 0.01, 0.0) == 1
+    assert D.long_run(200.0, 1, 0.01, 0.0) == pytest.approx(0.01 * np.log(200.01 / 0.01) / 200)
+    assert D.gap(world([120.0]))["reading"][0] == pytest.approx(D.gap(world([60.0]))["reading"][0], abs=0.01)
+
+
 NEAR, FAR = 0.6 * 4 / 5, 3.0                # sales a day at which a SKU of life 5 is in the gap at size 2, and well clear of it
 MEDIUM = world([FAR] * 20, life=10)         # 20 medium-life item-stores clear of both limits, so that only the short ones decide
 

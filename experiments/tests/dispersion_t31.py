@@ -19,10 +19,10 @@ from pathlib import Path
 sys.path.insert(0, os.getcwd())
 import numpy as np
 from scipy.optimize import brentq
-from scipy.stats import binom, nbinom, poisson
+from scipy.stats import binom, nbinom
 
 from experiments.arms.basestock import LIST
-from experiments.arms.heuristic import MULT, SHORT, best_case, lift
+from experiments.arms.heuristic import MULT, SHORT, at_least, best_case, lift
 from scripts.worlds import parts_of
 from storegym.world import load_world
 
@@ -52,11 +52,12 @@ def stock(mean, k, pi):
 
 
 def long_run(mean, units, k, pi):
-    """Where the arm's estimate settles, over the true rate, when every day opens with `units`: a sold-out day is read as
-    E[X | X >= sales], X Poisson (arithmetic_t31.py has it at size 2)."""
+    """Where the arm's estimate settles, over the true rate, when every day opens with `units`: the arm reads a sold-out day as
+    E[X | X >= sales], X Poisson (arithmetic_t31.py has it at size 2), so as the whole shelf at least."""
     p, rate = pmf(mean, k, pi), mean * (1 - pi)
     seen, below = (np.arange(units) * p[:units]).sum(), p[:units].sum()
-    return brentq(lambda m: seen + (1 - below) * m * poisson.sf(units - 2, m) / poisson.sf(units - 1, m) - m, 1e-3 * rate, 2 * rate) / rate
+    shelf = np.array([float(units)])
+    return brentq(lambda m: seen + (1 - below) * at_least(shelf, m)[0] - m, seen + (1 - below) * units, 2 * rate) / rate
 
 
 def gap(world):
