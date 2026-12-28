@@ -273,7 +273,7 @@ def test_a_decision_on_the_cause_releases_the_figures(c, made, monkeypatch, caus
     c.records["ppo", f"{W1}.P31", 0, 100]["held_input_days"] = 179  # D38
     f = found(D.costs, c)
     assert {r["mark"] for r in of(f, "costs", variant=P31)} == {f"1 of 40 episodes differ ({made.fault})"} and "waits" not in f.tables
-    assert next(r["held_input_days"] for r in of(f, "costs", variant=P31, arm="ppo")) == "7199 of 7200"
+    assert next((r["held_input_days"], r["episodes_with_another_count"]) for r in of(f, "costs", variant=P31, arm="ppo")) == ("7199 of 7200", 1)
     assert texts(f, "S9 P31") == [INSTEAD.format(n=1, k=1, K=6, those="that episode", cause=cause, d=made.fault)]
     assert texts(f, "S9") == [f"{MEASURE} This cannot be said of the holding-rate variant ({made.fault})."]
     assert of(f, "play", variant=P31, arm="ppo") == [{"variant": P31, "arm": "ppo", "compared": 40, "differ": 1, "sku_days_that_differ": 1, "of_sku_days": 6,
@@ -309,8 +309,8 @@ def test_a_play_that_differs_before_the_counts_are_counted_again(c, made, monkey
     c.records["ppo", f"{W1}.P31", 0, 100]["held_input_days"] = 179
     del c.log.config["recount"]["S9"]
     f = found(D.costs, c)
-    assert {(r["mark"], r["input_counts"], r["held_input_days"]) for r in of(f, "costs", variant=P31)} == {
-        (f"1 of 40 episodes differ ({made.fault})", "held-input days: not yet counted again (T3.10)", "")}
+    assert {(r["mark"], r["input_counts"], r["held_input_days"], r["episodes_with_another_count"]) for r in of(f, "costs", variant=P31)} == {
+        (f"1 of 40 episodes differ ({made.fault})", "held-input days: not yet counted again (T3.10)", "", "")}
     assert texts(f, "S9 P31") == [INSTEAD.format(n=1, k=1, K=6, those="that episode", cause="the feature map", d=made.fault)] and "waits" not in f.tables
 
 

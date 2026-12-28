@@ -5,9 +5,10 @@ from types import SimpleNamespace
 
 import constructed as C
 import pytest
-from campaigns import ATTEMPT_0, DEV, PAIRS, ended, on_dev, trained, tuned
+from campaigns import ATTEMPT_0, DEV, PAIRS, as_a_run, ended, on_dev, trained, tuned
 from test_inputs import found, of, waits
 
+from analysis import confirm as A
 from analysis import describe as D
 from analysis import records as R
 
@@ -344,6 +345,14 @@ def test_what_7_8s_run_may_read(tmp_path):
                             (one, {one: d}, f"is an input, and is stale by {d}")):
         with pytest.raises(R.Refused, match=f"{run} {why}"):
             read(run, stale)
+
+
+def test_the_program_reads_the_stale_runs_in_that_mode_too(tmp_path, monkeypatch):
+    lab = C.Lab(tmp_path)
+    one = on_dev(lab, "pto", "dev-v1", worlds=DEV[:1])[0]["run_id"]
+    lab.config["stale"] = {one: lab.decision(FAULT)}
+    with pytest.raises(R.Refused, match=f"{one} is an input, and is stale"):
+        A.main(["sensitivity", *as_a_run(lab, monkeypatch, tmp_path / "out", [one]), "--families", "H2"], constructed=True)
 
 
 def test_only_training_campaigns_have_training_runs(lab):
