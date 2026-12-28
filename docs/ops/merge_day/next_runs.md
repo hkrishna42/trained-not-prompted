@@ -1,5 +1,19 @@
 # The next runs from main (lead, 28 December 2026)
 
+**State after the merge of T3.5b (0d83ea54594fdd15cb4ca5f3f1ec53a1c8ceee44); this part goes before what stands below.**
+
+- The harness is the one that Hari signed in event 4716. None of the commands sets a HARNESS_ variable, and every one has `--no-editable`.
+- Order: A.1, then A.2. B.1 beside A. Then B.2 and C beside each other. D last, and only when the lead has said so.
+- B runs in the environment `run-env-t23e-fig`, with the command of R-20261228-164134-d37a58 (B.1) and R-20261228-164612-505b0e (B.2) word for
+  word (`./h run show <ID>`, field `cmd`), and `--task T3.3e`.
+- C is made once, on the merged code. Two IDs of section 3 of T3.5c's page are therefore T3.5b's: `experiments/evaluate.py`
+  6d18dd198b946b755cdd46cf97fdd9ca96e20d75 and `experiments/ppo/run.py` a5da0619f927763f30933dfd421d912deae20310. All others are as that page has
+  them. Collected by the lead on the tested copy, before the runs: 218 tests in C.1, 349 in B.1, 1553 in B.2.
+- **D. T3.5b:** runs 1a to 1d, 2, 3 (`<before>` is a27e58676e43c1d6d5eea8f225658dc6158a4cd2, the merge's first parent), 4, 5, 6 and 7 of section 4 of
+  docs/review_responses/T3.5b-expected.md, word for word, in the order and with the limits that section gives. T3.5c's timed training (its run 4)
+  is not made once more here: D.7 holds the bytes of a training on the merged code against T3.5c's run 8a, and T3.5's pilot measures the time. The unchanged copies of breaks_t35c.py and breaks_t33b.py on
+  the merged code: the first is C.2; the second is one more run with C.2's command and `experiments/tests/breaks_t33b.py`, `--task T3.5b`.
+
 The four merges are made. Run-operator makes A, B and C, in this order; nothing else changes the checkout's code meanwhile.
 
 Runs from main after the three merges (lead, 28 December). Run-operator, in this order; nothing else may read or change the checkout's code meanwhile.

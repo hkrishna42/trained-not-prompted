@@ -568,7 +568,8 @@
    "owner": "llm-engineer",
    "deps": [
     "T4.2",
-    "T3.5b"
+    "T3.5b",
+    "T4.2e"
    ],
    "accept": "One 30-day dev episode per model gives tokens and cost per simulated day and a campaign estimate; if the estimate exceeds the cap, a question goes to Hari before any more spend.",
    "review": [
@@ -1967,6 +1968,22 @@
     "T4.4a"
    ],
    "accept": "The code of T4.4's prompt loop, once T2.9c's page is signed, and before a prompt is tuned. It plays what protocol 9.5 and 9.6 say and writes no prompt itself: (1) the evaluator's worlds and the guard's in h(llm-dev, world_id) order, a world without a gap or with a small one passed over, the evaluator's places filled first, seeds 1000 and 1030; (2) each attempt judged by analysis/keep.py with c = 0, and the record of 9.5 for each: the prompt and configuration by hash, its runs, m_i, the mean of e_e, and what refused it; (3) the guard against attempt 0; (4) rounds over all prompted models in sorted order, one number of attempts for all, an attempt that waits holding up the others, a loop that has ended passed over; (5) no round, guard or practice before the calculation of T4.4a has said go on, and nothing of that calculation's result in what the prompts' author reads; (6) an attempt that broke off goes on from file. It calls no model without 9.1's four names. Tests first, from test-engineer, on a scripted model and constructed stores, with a hand case for every rule and planted faults. T4.4 does not start before this task is closed.",
+   "review": [
+    "prof-rl",
+    "integrity-auditor"
+   ],
+   "gate": "G4"
+  },
+  {
+   "id": "T4.2e",
+   "phase": "4",
+   "title": "A reply under another model's name: the client and the runner follow protocol v1.11.0",
+   "owner": "llm-engineer",
+   "deps": [
+    "T3.5b",
+    "T2.9c"
+   ],
+   "accept": "Protocol 9.1, 9.4 and 10.4 as T2.9c's item U5 leaves them (docs/review_responses/T2.9c-supplement.md, in force since event 4773), built in experiments/llm_client.py and experiments/evaluate.py at the five places that section 8 of docs/review_responses/T3.5b-expected.md names. A run after T4.3's pilot that is no mock run is refused without the served names, and something tells the client that a run is the pilot; a reply under another name is not parsed, checked, scored or handed to the arm, on a day and in a reflection or an iteration; the failure's record holds for a call without a day; the log reads a call without a day; the cause can stand in a note, and the days on file are used, in tuning, guard and practice runs too. One word for the cause, served-mismatch, wherever it is written (event 4711). Events 4706 and 4711 are followed. Tests by test-engineer come first, each failing without its rule. Dev and smoke runs of arms that call no model do not change, shown by a comparison. A registered run from main shows the tests passing. No live call is made. It closes before T4.3's first paid call.",
    "review": [
     "prof-rl",
     "integrity-auditor"
