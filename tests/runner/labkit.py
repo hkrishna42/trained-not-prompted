@@ -113,6 +113,14 @@ def day_lines(orders):
     return "".join(json.dumps(x) + "\n" for x in days(orders))
 
 
+def zeros(lines, first, last):
+    """These lines as a loss of power can leave them: zero bytes from line `first` to the middle of line `last`, the line ends between them
+    too, and whole lines behind that."""
+    half = len(lines[last]) // 2
+    gone = sum(map(len, lines[first:last])) + half
+    return "".join([*lines[:first], "\0" * gone, lines[last][half:], *lines[last + 1:]])
+
+
 class Lab:
     def __init__(self, folder, world):
         """The lab with this world's file, and with the freezes sim, test-worlds and arm:planned."""

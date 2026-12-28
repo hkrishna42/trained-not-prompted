@@ -11,8 +11,8 @@ whose name holds one of them. Two at a time. Writes result.json into $HARNESS_RU
 BREAKS are for tests that were green before T3.5b's code existed. TO_COME are for that code: what it then does wrong and which tests
 must say so. Its author writes the replacements into docs/review_responses/T3.5b-breaks.md, each under its break's name, and there too the
 new text of any break of BREAKS that the code moves; test-engineer puts them here. A break that still has None waits, and the program ends
-with 1 as long as one waits or survives. The replacements for what the builder decided himself (D-0459 to D-0461) and for event 4248 are
-test-engineer's own."""
+with 1 as long as one waits or survives. The replacements for what the builder decided himself (D-0459 to D-0461) and for events 4248 and
+4416 are test-engineer's own."""
 import json
 import os
 import shutil
@@ -24,7 +24,7 @@ from multiprocessing.pool import ThreadPool
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RUNNER, REFDP, REFMIP = "experiments/evaluate.py", "experiments/refdp.py", "experiments/refmip.py"
+RUNNER, CLIENT, REFDP, REFMIP = (f"experiments/{name}.py" for name in ("evaluate", "llm_client", "refdp", "refmip"))
 REPORTS, CHECKPOINTS, COMPILED, COUNTS, DAYS, CALLS = (f"tests/runner/test_{name}.py::test_" for name in (
     "reference_reports", "checkpoints", "bytecode", "arm_process", "days_on_file", "calls_on_file"))
 OLD_CHECK = 'if (x := SourceFileLoader("x", str(f))).get_code("x") != x.source_to_code(f.read_bytes(), str(f))]'
@@ -91,6 +91,9 @@ BREAKS = [
 RETRY = [f"{DAYS}a_retry_plays_the_days_on_file_and_then_the_arms_answers[{ends}]" for ends in ("the arm's process", "the whole group", "the whole group, closed by hand")]
 THIRD, REFUSED, NOTE = (f"{DAYS}{x}" for x in ("a_third_run_plays_from_the_right_file", "a_file_that_is_not_what_the_first_attempt_left_is_refused",
                                                "a_broken_episode_is_not_played_again_without_a_note_that_counts"))
+LOST = [f"{THIRD}[lost_from_day_4_with_{what}]" for what in ("later_days_on_file", "zeros_from_there_on")]
+POWER_LOSS = f"{CALLS}what_stands_behind_the_day_from_which_a_log_is_lost_does_not_matter"
+POWER = [f"{POWER_LOSS}[{x}]" for x in ("day 5 is gone", "zeros for days 5 and 6", "day 4 is gone, after a transport fallback")]
 NO_NOTE, LATE = f"{DAYS}a_run_that_takes_up_no_broken_episode_needs_no_note", f"{DAYS}a_note_filed_after_the_run_began_does_not_count"
 SEALED = f"{DAYS}on_test_worlds_the_runs_of_every_campaign_are_earlier_attempts"
 ASIDE, NEW = f"{DAYS}the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day", f"{CALLS}the_calls_are_new_from_the_day_that_10_4_names"
@@ -132,6 +135,23 @@ TO_COME = [
     ("a run stops if no run before it has a file", None, [f"{THIRD}[neither_has_a_file]"]),
     ("a file that the note calls lost stops the run", None, [f"{THIRD}[its_folder_is_gone]", f"{THIRD}[no_file_is_left]"]),
     ("the day in files=lost:<day> is not read", None, [f"{THIRD}[lost_from_day_4]", f"{CALLS}a_log_counts_as_lost_from_the_day_that_the_note_gives"]),
+    ("the days are read behind the day from which the file counts as lost too", [
+        (RUNNER, "return days_on_file(itertools.islice(lines, lost))", "return days_on_file(lines)[:lost]")], LOST),
+    ("the log is read behind the day from which it counts as lost too", [
+        (CLIENT, "while len(calls) != lost and (c := next(lines, None)) is not None:", "while (c := next(lines, None)) is not None:"),
+        (CLIENT, "calls = calls[:min([*mismatch, len(calls)])]", "calls = calls[:min([*mismatch, len(calls) if lost is None else lost])]")], POWER),
+    ("a transport fallback stands if the day after it is lost", [(CLIENT, "while calls and not (whole or mismatch) and", "while calls and not (whole or mismatch or lost) and")],
+     [f"{POWER_LOSS}[day 4 is gone, after a transport fallback]"]),
+    ("a gap is passed over if the file counts as lost from a later day on", [
+        (RUNNER, "return days_on_file(itertools.islice(lines, lost))", 'return [d["action"] for d in itertools.islice(lines, lost)] if lost else days_on_file(lines)'),
+        (CLIENT, '    if [c[-1]["context"]["day"] for c in calls]', '    if lost is None and [c[-1]["context"]["day"] for c in calls]')],
+     [f"{REFUSED}[without_the_line_of_day_2_and_lost_from_day_4]",
+      f"{CALLS}a_log_that_is_not_what_the_first_attempt_left_is_refused[a day missing before the one from which it is lost]"]),
+    ("a file that counts as lost from some day on is played whatever its sha256", [
+        (RUNNER, "data is not None and sha256(data) == sha else None", "data is not None and (sha256(data) == sha or n and n.lost) else None")],
+     [f"{REFUSED}[changed_after_a_note_that_calls_it_lost_from_day_4]"]),
+    ("a record that cannot be read ends the run with no word on whose it is", [
+        (RUNNER, 'raise Refused(f"line {i} of {name} of {run.id} cannot be read") from None', "raise")], [f"{DAYS}a_record_that_cannot_be_read_stops_the_run"]),
     ("a line that was cut off in the middle stops the run", None, [f"{THIRD}[cut_in_the_middle]", f"{CALLS}a_line_cut_off_in_the_middle_is_no_answer"]),
     ("a finished episode comes from file too", None,
      [f"{DAYS}a_finished_episode_is_played_anew_and_the_one_that_broke_off_is_not", f"{DAYS}after_a_programming_error_the_other_episodes_are_played_anew"]),

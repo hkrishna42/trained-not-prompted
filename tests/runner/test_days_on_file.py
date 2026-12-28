@@ -35,7 +35,10 @@ docs/review_responses/T3.5b-tests.md, which also says which test holds which poi
    result.json also has calls_from_file, the number of lines in its own call log that are from file. None of this goes into the
    episode record, which 10.4 and 10.8 compare field by field.
 7. The runner refuses a file by ending with another exit status than 0 before it starts an arm's process. Its message names the file,
-   and it leaves no episodes.jsonl, so that the refused run is no attempt (7.1).
+   and it leaves no episodes.jsonl, so that the refused run is no attempt (7.1). If it is an earlier run's episodes.jsonl that cannot be
+   read, the message has that run's ID too, since every run has a file of that name. Of a file that counts as lost from some day on
+   (7.1: `files=lost:<day>,...`) whatever stands from that day on refuses nothing. Before that day none may be missing, and the
+   sha256 of the whole file has to be on record as ever.
 8. The builder's decisions, which the text allows, with tests that came after his code. The runner refuses a run in the same way if the
    latest earlier attempt at one of its episodes did not end ok, or has no end on record, and no note that counts serves the run
    (D-0459). Its message has the ID of that earlier run. An earlier attempt that ended ok refuses nothing. On declared test and shift
@@ -52,7 +55,7 @@ import subprocess
 
 import pytest
 import simkit as K
-from labkit import Lab, day_lines, days, rid
+from labkit import Lab, day_lines, days, rid, zeros
 from test_arm_process import REFERENCE, ROOT, add, lines, model_run, plant
 from test_arm_process import WORLD as MONTH
 from test_arm_process import run as plain_run
@@ -240,6 +243,22 @@ def lost_from_day_4(lab):
     lab.second_note(2, files="lost:4," + lab.hashes(2))
 
 
+def lost_from_day_4_with_later_days_on_file(lab):
+    days_and_a_note(lab, lambda x: "".join([*x[:4], *x[5:]]))
+
+
+def lost_from_day_4_with_zeros_from_there_on(lab):
+    days_and_a_note(lab, lambda x: zeros(x, 4, 5))
+
+
+def days_and_a_note(lab, damage):
+    """The machine was lost in run 2, after seven days; its file is what the damage leaves of them. The note calls it lost from day 4 on."""
+    lab.earlier(1, "111")
+    lab.note(1)
+    lab.earlier(2, left={f"blobs/{lab.days_file(2).name}": damage(day_lines("1112233").splitlines(keepends=True))}, code=None)
+    lab.second_note(2, files="lost:4," + lab.hashes(2))
+
+
 def cut_in_the_middle(lab):
     lab.earlier(1, "111")
     lab.note(1)
@@ -260,7 +279,8 @@ def the_first_was_a_budget_stop(lab):
 #                                 the orders from file, and the run whose file they are from
 FROM = {five_of_two_runs: ("11122", 2), ended_before_it_had_a_file: ("111", 1), whose_sha256_is_in_the_first_note: ("111", 1),
         neither_has_a_file: ("", None), the_one_before_is_stale: ("", None), its_folder_is_gone: ("111", 1), no_file_is_left: ("", None),
-        lost_from_day_4: ("1112", 2), cut_in_the_middle: ("1112", 2), the_first_was_a_budget_stop: ("11122", 2)}
+        lost_from_day_4: ("1112", 2), lost_from_day_4_with_later_days_on_file: ("1112", 2), lost_from_day_4_with_zeros_from_there_on: ("1112", 2),
+        cut_in_the_middle: ("1112", 2), the_first_was_a_budget_stop: ("11122", 2)}
 
 
 @pytest.mark.parametrize("before", FROM, ids=lambda x: x.__name__)
@@ -270,7 +290,8 @@ def test_a_third_run_plays_from_the_right_file(lab, before):
     "If the file is lost, the latest run before it, not stale, that still has one takes its place, … if none has, the retry is played
     from day 0." Where the harness recorded no end of a run, the file's sha256 is in "the note that cites the file's run", which need not be
     the note that serves the new one. A file can count as lost from some day on (7.1: `files=lost:<day>,…`; the later of two notes
-    counts). A line cut off in the middle is no answer (event 3619). And a budget stop is 10.5's, so the failure after it is the episode's
+    counts), "and not before it": after a loss of power a later line can be there without an earlier one, or zeros in the place of some
+    (event 4416), and the days before still stand. A line cut off in the middle is no answer (event 3619). And a budget stop is 10.5's, so the failure after it is the episode's
     first "under 10.4", and its note names no decision (7.1)."""
     before(lab)
     orders, first = FROM[before]
@@ -387,22 +408,45 @@ def gone_and_not_noted_as_lost(lab):
     lab.note(1)
 
 
-def without_the_line_of_day_2(lab):
+def without_the_line_of_day_2(lab, files=lambda lab: "ledger", code=1):
     first, second, _, *rest = day_lines("11111").splitlines(keepends=True)
-    lab.earlier(1, left={f"blobs/{lab.days_file(1).name}": "".join([first, second, *rest])})
-    lab.note(1)
+    lab.earlier(1, left={f"blobs/{lab.days_file(1).name}": "".join([first, second, *rest])}, code=code)
+    lab.note(1, files=files(lab))
+
+
+def without_the_line_of_day_2_and_lost_from_day_4(lab):
+    without_the_line_of_day_2(lab, lambda lab: "lost:4," + lab.hashes(1), None)
+
+
+def changed_after_a_note_that_calls_it_lost_from_day_4(lab):
+    lab.earlier(1, "1111111", code=None)
+    lab.note(1, files="lost:4," + lab.hashes(1))
+    changed(lab)
 
 
 @pytest.mark.parametrize("before", [changed_after_the_harness_recorded_it, changed_after_the_note, recorded_nowhere, gone_and_not_noted_as_lost,
-                                    without_the_line_of_day_2], ids=lambda x: x.__name__)
+                                    without_the_line_of_day_2, without_the_line_of_day_2_and_lost_from_day_4,
+                                    changed_after_a_note_that_calls_it_lost_from_day_4], ids=lambda x: x.__name__)
 def test_a_file_that_is_not_what_the_first_attempt_left_is_refused(lab, before):
     """10.4: "The runner plays from a file only if its sha256 is the one in the ledger or in the note that cites the file's run, and stops
     if it is not." 7.1 counts "a file that is absent … as different". And "a day that is missing before one that is on file, is not what
-    a failure of the machine leaves behind": the runner refuses such a file too (event 3773). A run that is refused left no
-    episodes.jsonl, so it "played nothing and is no attempt" (7.1)."""
+    a failure of the machine leaves behind": the runner refuses such a file too (event 3773). A note that calls the file lost from day 4 on
+    changes neither: it is lost from there on "and not before it" (7.1). A run that is refused left no episodes.jsonl, so it "played
+    nothing and is no attempt" (7.1)."""
     before(lab)
     run = lab.run(2, "2" * T)
     assert refused(run, lab.days_file(1).name), run.said
+
+
+def test_a_record_that_cannot_be_read_stops_the_run(lab):
+    """10.4 has an episode that was finished played anew, and one that broke off played from its file. A loss of power left zeros in the
+    record, so it does not say which of the two this one is."""
+    lab.earlier(1, "11111", finished=(0,), code=None)
+    record = lab.folder(1) / "episodes.jsonl"
+    record.write_text(zeros(record.read_text().splitlines(keepends=True), 0, 0))
+    lab.note(1, files=lab.hashes(1))
+    run = lab.run(2, "2" * T)
+    assert refused(run, "episodes.jsonl") and rid(1) in run.said, run.said
 
 
 # ------------------------------------------------------------------ which note counts
