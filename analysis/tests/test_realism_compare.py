@@ -1,0 +1,349 @@
+"""T2.10a: the five comparisons (analysis/realism/compare.py) on made-up sales. "1.4" is a section of
+docs/review_responses/T2.10a-definitions.md."""
+import math
+from dataclasses import replace
+from itertools import product
+
+import numpy as np
+import pytest
+from realism_kit import WINDOW, Slow, in_long_runs, made, point_95, record, small_sample_factor
+from scipy.stats import nbinom
+
+from analysis import confirm
+from analysis.calibration import rules
+from analysis.realism import compare
+from storegym.env import quantile
+
+ALL = {name: np.arange(20) for name in compare.COMPARISONS}
+
+
+def groups(**rows):
+    return {name: {"one": rows.get(name, mine)} for name, mine in ALL.items()}
+
+
+def one(rows, comparison):
+    return next(r for r in rows if r["comparison"] == comparison)
+
+
+# ---------------------------------------------------------------- 1.4: suspect runs
+def test_the_chance_of_a_long_run_by_enumeration():
+    """Every pattern of ten days, weighted by its probability; on day 4 no run can pass (an unlisted day)."""
+    zero = np.array([0.5, 0.9, 0.3, 0.8, 0.0, 0.7, 0.95, 0.6, 0.85, 0.4])
+    for run in (1, 2, 3, 5, 6, 10, 11):
+        expected = np.zeros(10)
+        for pattern in product((False, True), repeat=10):
+            start = 0
+            for t in range(11):
+                if t == 10 or not pattern[t]:
+                    if t - start >= run:
+                        expected[start:t] += math.prod(z if p else 1 - z for z, p in zip(zero, pattern, strict=True))
+                    start = t + 1
+        assert compare.in_long_runs(zero[None], np.array([run])) == pytest.approx(expected[None], abs=1e-12)
+    assert not compare.in_long_runs(zero[None], np.array([0])).any()  # an item-store that never sold has no suspect day
+
+
+def test_the_chance_of_a_long_run_by_the_second_implementation():
+    rng = np.random.default_rng(3)
+    zero, run = rng.uniform(0.3, 1, (6, 300)) * (rng.random((6, 300)) > 0.02), np.array([7, 8, 12, 30, 0, 301])
+    slow = np.array([in_long_runs(z, n) for z, n in zip(zero, run, strict=True)])
+    assert compare.in_long_runs(zero, run) == pytest.approx(slow, abs=1e-10)
+
+
+def test_sure_days_give_the_suspect_days_of_the_fit():
+    """With probabilities of 0 and 1 it is env_spec 5.3's rule itself, by T2.4's own function, and with its run length."""
+    rng = np.random.default_rng(4)
+    listed, mean = rng.random((40, 500)) > 0.01, rng.uniform(0.02, 3, (40, 1))
+    sales = rng.poisson(mean, (40, 500)) * listed
+    sales[0] = 0
+    mu = rules.mean_listed(sales, listed)
+    long = compare.in_long_runs(listed * (sales == 0.0), compare.run_length(mu))
+    assert (long == rules.suspect_days(sales, listed, mu)).all() and long.any() and not long[0].any()
+
+
+# ---------------------------------------------------------------- 1.1: expected counts are what draws approach
+DRAWS = 400
+# Written down before the test first ran (event 3156, point 7). Each number of days is added up over 400 independent draws of
+# the simulator's own function. Where at least 25 are expected in all, the sum may miss its expectation by 5 of its standard
+# errors, taken from the spread of the 400 draws. The test compares some 500 numbers, and by chance one of them would miss
+# with a probability of about 0.0003. Rarer cells are not compared one by one; they are in the sums over their row.
+STANDARD_ERRORS, FEWEST_EXPECTED = 5, 25
+
+
+@pytest.mark.parametrize("zero_share", [0.0, 0.3, "varying"])
+def test_expected_counts_against_the_simulators_own_draws(zero_share):
+    r, side = made(seed=5, items=6, days=360, zero_share=0.2, level=(-1.6, 0.8), k=(0.3, 3.0))
+    if zero_share == "varying":  # a planted fault can move the zero share day by day, below 0 too
+        side = replace(side, pi=np.where(np.arange(360) % 2, 0.25, np.maximum(-0.05, -0.9 * side.p0 / (1 - side.p0))))
+    else:
+        side = replace(side, pi=np.full((12, 1), zero_share))
+    rng = np.random.default_rng(6)
+    simulated, mine, on = compare.Simulated(r, side), np.arange(12), np.ones((12, WINDOW), bool)
+    starts = np.flatnonzero(np.diff(r.week, prepend=-1))
+    c = simulated.high()
+    curve = simulated.upto(mine, on, starts)[:, :12]
+    expected = [simulated.suspect.sum(1), simulated.zero.sum(1), (simulated.zero - simulated.suspect).sum(1), simulated.units.sum(1),
+                simulated.above(c).sum(1), curve.ravel(), simulated.suspect.sum(0)]
+    drawn = []
+    for _ in range(DRAWS):
+        y = quantile(rng.random(side.lam.shape), side.lam, side.k, side.pi).astype(int)
+        seen = compare.Recorded(replace(r, y=y, suspect=rules.suspect_days(y, r.listed, _mean_behind(r.run))))
+        up = seen.upto(mine, on, starts)
+        up = np.pad(up, ((0, 0), (0, max(0, 12 - up.shape[1]))), mode="edge")[:, :12]
+        drawn.append(np.concatenate([seen.suspect.sum(1), seen.zero.sum(1), (seen.zero * (1 - seen.suspect)).sum(1), seen.units.sum(1), seen.above(c).sum(1), up.ravel(), seen.suspect.sum(0)]))
+    drawn, expected = np.array(drawn), np.concatenate(expected)
+    enough = expected * DRAWS >= FEWEST_EXPECTED
+    away = np.abs(drawn.mean(0) - expected) / (drawn.std(0, ddof=1) / math.sqrt(DRAWS))
+    assert enough[:12].sum() >= 8 and enough.sum() > 300  # the test must have long runs in it
+    assert away[enough].max() < STANDARD_ERRORS
+
+
+def _mean_behind(run):
+    """A mean that gives each run length, so that every draw is held to the rule of the same length."""
+    return math.log(100) / (np.asarray(run) - 0.5)
+
+
+def test_the_count_curve_is_the_negative_binomials():
+    r, side = made(items=1, stores=1)
+    side = replace(side, k=np.array([[1.7]]), pi=np.array([[0.2]]))
+    simulated, on, starts = compare.Simulated(r, side), np.ones((1, WINDOW), bool), np.flatnonzero(np.diff(r.week, prepend=-1))
+    curve, lam = simulated.upto(np.array([0]), on, starts), side.lam[0, -WINDOW:]
+    p = 1.7 / (1.7 + lam)
+    for x in (1, 2, 5, curve.shape[1]):
+        each = 0.8 * (nbinom.cdf(x, 1.7, p) - nbinom.cdf(0, 1.7, p))
+        assert curve[:, x - 1] == pytest.approx(np.add.reduceat(each, starts), rel=1e-9)
+    assert curve[:, -1].sum() == pytest.approx((1 - simulated.zero).sum(), rel=2 * compare.TAIL)
+
+
+def test_a_curve_survives_means_and_dispersions_at_the_ends():
+    """k at its ceiling is a Poisson count, whose P(0) is below the smallest number at a mean of 800."""
+    r, side = made(items=1, stores=1)
+    on, starts = np.ones((1, WINDOW), bool), np.flatnonzero(np.diff(r.week, prepend=-1))
+    for mean, k in ((800.0, 1e6), (3.0, 0.01), (0.01, 1e6)):
+        s = compare.Simulated(r, replace(side, log_mean=np.full((1, 420), math.log(mean)), q=np.zeros((1, 420)), k=np.array([[k]])))
+        curve = s.upto(np.array([0]), on, starts)
+        x = min(curve.shape[1], int(mean) + 1)
+        assert curve[:, x - 1].sum() == pytest.approx(WINDOW * (nbinom.cdf(x, k, k / (k + mean)) - nbinom.cdf(0, k, k / (k + mean))), rel=1e-6)
+
+
+# ---------------------------------------------------------------- the rows, by the second implementation
+@pytest.mark.parametrize("zero_share,quiet", [(0.0, 0.0), (0.25, 0.3)])
+def test_every_row_by_the_second_implementation(zero_share, quiet):
+    """Sales of one side against another one, so that there are differences; days left out for their price, unlisted days and
+    event days; and 40 resamples given beforehand, so that both implementations have the same."""
+    r, _ = made(seed=7, zero_share=zero_share, quiet=quiet)
+    _, side = made(seed=8, zero_share=zero_share)
+    rng = np.random.default_rng(9)
+    listed, event = np.ones(r.y.shape, bool), np.isin(np.arange(WINDOW), [3, 50, 100])
+    listed[2, :100], listed[5, 200:290] = False, False
+    r = record(r.y * listed, listed, r.item, event=event)
+    side = replace(side, q=rng.permuted(side.q, axis=0), inside=np.repeat(rng.random((20, 60)) > 0.05, 7, axis=1))
+    draws = compare.Draws(weeks=rng.multinomial(26, [1 / 26] * 26, 40).astype(float), items=lambda n: np.random.default_rng(10).multinomial(n, [1 / n] * n, 40).astype(float))
+    mine, whole = np.arange(4, 16), list(range(26))
+    rows = compare.compare(r, side, groups(**dict.fromkeys(compare.COMPARISONS, mine)), draws)
+    slow = Slow(r, side, top=60)
+    listing = [[w for w in whole for _ in range(int(times[w]))] for times in draws.weeks]
+    for name, field in (("daily_sales", ""), ("zero_after_the_rule", "after_the_rule"), ("zero_over_all_days", "over_all_days"), ("weekdays", ""), ("high_days", "")):
+        d = getattr(slow, name)(mine, whole)
+        margin = small_sample_factor(26) * point_95([np.abs(getattr(slow, name)(mine, weeks) - d).max() for weeks in listing])
+        row = one(rows, "zero_days")[field] if field else one(rows, name)
+        assert row["estimate"] == pytest.approx(np.abs(d).max() if len(d) > 1 else d[0], abs=1e-4 if name == "daily_sales" else 1e-9)
+        assert row["margin"] == pytest.approx(margin, abs=2e-4 if name == "daily_sales" else 1e-9)
+    row, f = one(rows, "prices"), slow.price_factor(mine, whole)
+    by_week = small_sample_factor(26) * point_95([abs(slow.price_factor(mine, weeks) - f) for weeks in listing])
+    items = np.unique(r.item[mine])
+    times = draws.items(len(items))
+    by_item = small_sample_factor(len(items)) * point_95([abs(slow.price_factor(mine, whole, dict(zip(items.repeat(2) * 2 + np.tile([0, 1], len(items)), np.repeat(n, 2), strict=True))) - f) for n in times])
+    assert row["estimate"] == pytest.approx(f, abs=1e-6)
+    assert (row["margin_by_week"], row["margin_by_item"]) == (pytest.approx(by_week, abs=1e-6), pytest.approx(by_item, abs=1e-6))
+    assert row["margin"] == max(row["margin_by_week"], row["margin_by_item"])
+
+
+# ---------------------------------------------------------------- 1.5: the interval
+def test_the_margin():
+    """95% of the distances, 1.07 for 26 weeks; beyond every limit if more than 5% of the resamples are infinitely far."""
+    assert compare.margin(np.arange(1, 101.0), 26) == pytest.approx(95 * small_sample_factor(26))
+    assert round(small_sample_factor(26), 2) == 1.07
+    assert compare.margin(np.array([1.0] * 95 + [math.inf] * 5), 26) == pytest.approx(small_sample_factor(26))
+    assert compare.margin(np.array([1.0] * 94 + [math.inf] * 6), 26) == math.inf
+
+
+def test_the_resamples_are_protocol_7_3s():
+    assert (compare.RESAMPLES, compare.SEED) == (confirm.B, confirm.SEED)
+    weeks = compare.draws(26).weeks
+    assert weeks.shape == (20_000, 26) and (weeks.sum(1) == 26).all()
+    assert (weeks == np.random.default_rng(20261223).multinomial(26, [1 / 26] * 26, size=20_000)).all()
+
+
+def test_the_margin_is_the_distance_between_two_curves():
+    """Not the difference of their largest gaps (event 3132, point 5): here every resample has a largest gap of 1 in another place."""
+    sums = np.eye(4)
+    difference = lambda t: t / t.sum(-1, keepdims=True)
+    estimate, distances = compare.resample(sums, difference, np.array([[4.0, 0, 0, 0], [0, 4.0, 0, 0]]))
+    assert estimate == pytest.approx([0.25] * 4) and distances == pytest.approx([0.75, 0.75])
+    turned = lambda t: np.where(np.arange(2) == (t[..., :1] > 1), 0.2, -0.2)
+    assert compare.resample(np.ones((2, 1)), turned, np.array([[1.0, 0.0]]))[1] == pytest.approx([0.4])  # both largest gaps are 0.2
+
+
+# ---------------------------------------------------------------- 1.6: the verdicts
+@pytest.mark.parametrize("estimate,margin,verdict,there", [
+    (0.08, 0.05, "unlike", True), (0.08, 0.09, "not settled", False), (0.03, 0.01, "within the limit", True), (0.01, 0.02, "within the limit", False),
+    (0.04, 0.02, "not settled", True), (-0.08, 0.05, "unlike", True), (-0.03, 0.01, "within the limit", True), (0.0, math.inf, "not settled", False)])
+def test_the_three_verdicts(estimate, margin, verdict, there):
+    assert compare.judge(estimate, margin, (-0.05, 0.05)) == (verdict, there)
+
+
+def test_the_verdict_on_a_price_factor():
+    """No difference is a factor of 1, and the limits are 3^(-1/3) and 3^(1/3)."""
+    low, high = compare.PRICE_LIMITS
+    assert (round(low, 2), round(high, 2)) == (0.69, 1.44) and low * high == pytest.approx(1)
+    judge = lambda f, m: compare.judge(f, m, compare.PRICE_LIMITS, none=1)
+    assert judge(1.1, 0.2) == ("within the limit", False) and judge(1.2, 0.1) == ("within the limit", True)
+    assert judge(0.5, 0.3) == ("unlike", True) and judge(0.5, 0.6) == ("not settled", False) and judge(1.6, 0.5) == ("unlike", True)
+
+
+@pytest.mark.parametrize("share,limit", [(0.5, 0.05), (0.08, 0.02), (0.9, 0.025), (0.02, 0.01), (0.97, 0.01), (0.2, 0.05), (0.0, 0.01), (1.0, 0.01)])
+def test_the_limit_for_zero_days(share, limit):
+    """A quarter of the rarer kind of day, at most 5 points and at least 1 (event 3132, point 8)."""
+    assert compare.zero_limit(share) == pytest.approx(limit)
+
+
+@pytest.mark.parametrize("after,over_all,verdict,shown_by", [
+    ((0.08, 0.03), (0.01, 0.02), "unlike", ["after the rule"]),                       # by the days after the rule
+    ((0.01, 0.02), (0.08, 0.03), "unlike", ["over all days"]),                        # the second look: too many over all days
+    ((0.01, 0.02), (-0.08, 0.03), "within the limit", []),                            # too few over all days may be stockouts
+    ((-0.08, 0.03), (-0.08, 0.03), "unlike", ["after the rule"]),
+    ((0.01, 0.02), (0.04, 0.02), "not settled", ["over all days"]),                   # the upper end over all days is too high
+    ((0.03, 0.01), (0.02, 0.01), "within the limit", ["after the rule", "over all days"]),
+    ((0.01, 0.05), (0.01, 0.01), "not settled", [])])
+def test_the_verdict_on_zero_days_has_two_looks(after, over_all, verdict, shown_by):
+    assert compare.judge_zero_days(after, over_all, 0.05) == (verdict, shown_by)
+
+
+def test_a_surplus_of_zero_days_among_slow_sellers_needs_the_second_look():
+    """Event 3132, point 4 (ii): the surplus falls into long runs, and the rule takes them out."""
+    r, side = made(seed=11, days=1000, level=(-2.6, -2.2), k=(3, 4), moves=0.0)
+    row = one(compare.compare(r, replace(side, pi=1 - 0.25 * (1 - side.pi)), groups()), "zero_days")
+    assert row["over_all_days"]["estimate"] > 2 * row["after_the_rule"]["estimate"] > 0
+    assert row["verdict"] == "unlike" and "over all days" in row["shown_by"]
+
+
+def test_stockouts_alone_do_not_make_the_simulator_unlike():
+    """Long ones are left out by the rule, and too few zero days over all days are no fault (event 3132, point 4)."""
+    r, side = made(seed=12, days=1000, level=(0.8, 1.6), quiet=0.9)
+    row = one(compare.compare(r, side, groups()), "zero_days")
+    assert row["over_all_days"]["estimate"] < -row["limit"] and row["over_all_days"]["high"] < 0
+    assert row["verdict"] == "within the limit"
+    assert row["share_in_long_runs"]["recorded"] > 0.1 > row["share_in_long_runs"]["simulated"]
+
+
+# ---------------------------------------------------------------- which days count
+def test_a_right_simulator_and_five_wrong_ones():
+    r, side = made(seed=13, items=10, stores=6, days=1000, level=(-0.5, 1.8), k=(1.5, 3.0))
+    ours = {name: {"one": np.arange(60)} for name in compare.COMPARISONS}
+    found = lambda s: {x["comparison"]: x["verdict"] for x in compare.compare(r, s, ours)}
+    assert "unlike" not in found(side).values()
+    late = side.log_mean[:, (np.arange(1000) - 1).clip(0)]
+    for name, fault in (("daily_sales", replace(side, k=side.k / 12)), ("zero_days", replace(side, pi=np.full((60, 1), 0.15))), ("weekdays", replace(side, log_mean=late)),
+                        ("prices", replace(side, b=side.b * 2.1)), ("prices", replace(side, b=side.b / 2.1)), ("high_days", replace(side, k=side.k * 50))):
+        assert found(fault)[name] == "unlike"
+
+
+def test_days_at_a_price_that_the_simulator_cannot_charge_count_on_neither_side():
+    r, side = made(seed=14)
+    inside = np.ones(side.inside.shape, bool)
+    inside[:, -21:-14] = False
+    changed = r.y.copy()
+    changed[:, -21:-14] += 5
+    side = replace(side, inside=inside)
+    a, b = (compare.compare(record(y, r.listed, r.item), side, groups()) for y in (np.maximum(r.y, 1), np.maximum(changed, 1)))
+    assert a == b
+
+
+def test_event_days_are_left_out_of_the_weekdays_alone():
+    r, side = made(seed=15)
+    event = np.isin(np.arange(WINDOW), [10, 60])
+    y = r.y.copy()
+    y[:, -WINDOW:][:, event] += 40
+    a, b = (compare.compare(record(z, r.listed, r.item, event=event), side, groups()) for z in (r.y + 1, y + 1))
+    assert one(a, "weekdays") == one(b, "weekdays")
+    assert one(a, "daily_sales")["estimate"] != one(b, "daily_sales")["estimate"] and one(a, "high_days") != one(b, "high_days")
+
+
+def test_against_itself_a_simulator_shows_no_difference_and_no_margin():
+    """The expected sums in place of the recorded ones, which is how a fault's true size is worked out."""
+    r, side = made(seed=16, level=(1.0, 2.0), k=(2.0, 4.0))  # so high that hardly any run is long, see the next test
+    rows = compare.compare(r, side, groups(), seen=compare.Simulated(r, side))
+    for name in ("daily_sales", "weekdays", "high_days"):
+        assert (one(rows, name)["estimate"], one(rows, name)["margin"]) == (pytest.approx(0, abs=1e-9), pytest.approx(0, abs=1e-9))
+    assert one(rows, "prices")["estimate"] == pytest.approx(1, abs=1e-3)
+
+
+def test_long_runs_pull_a_right_price_factor_below_one():
+    """The rule takes days without a sale out of M and leaves Y as it was, and there are more of them at the reference price than
+    in a cheap week. So among slow sellers f is a little below 1 for a right simulator, which is against us."""
+    r, side = made(seed=16, level=(-0.8, -0.2), k=(0.6, 1.0))
+    row = one(compare.compare(r, side, groups(), seen=compare.Simulated(r, side)), "prices")
+    assert 0.85 < row["estimate"] < 0.999
+
+
+# ---------------------------------------------------------------- 2.4: the price factor
+def test_a_factor_is_the_share_of_the_simulators_response():
+    """With twice the elasticity the same sales give half the factor, and half the margin."""
+    r, side = made(seed=17)
+    a, b = (one(compare.compare(r, s, groups()), "prices") for s in (side, replace(side, b=2 * side.b)))
+    assert (b["estimate"], b["margin"]) == (pytest.approx(a["estimate"] / 2, rel=1e-6), pytest.approx(a["margin"] / 2, rel=1e-6))
+
+
+def test_a_wrong_level_is_no_price_response():
+    r, side = made(seed=17)
+    a, b = (one(compare.compare(r, s, groups()), "prices") for s in (side, replace(side, log_mean=side.log_mean + np.linspace(-1, 1, 20)[:, None])))
+    assert b["estimate"] == pytest.approx(a["estimate"], rel=1e-9)
+
+
+def test_a_fit_without_a_finite_answer_is_infinitely_far():
+    """All sales at the lowest price, or none there; and a resample that drew no other week."""
+    v, m = np.array([[0.0, 0.5, 0.0]]), np.ones((1, 3))
+    assert compare.factors(np.array([[0.0, 9, 0]]), m, v) == [math.inf]
+    assert compare.factors(np.array([[9.0, 0, 9]]), m, v) == [-math.inf]
+    drawn = np.array([[1.0, 1, 1], [0, 3, 0], [3, 0, 0], [1, 2, 0]])
+    f = compare.factors(np.array([[2.0, 4, 2]]), m, v, by_week=drawn)
+    assert f[[0, 3]] == pytest.approx([2 * math.log(2)] * 2) and np.isinf(f[[1, 2]]).all()
+
+
+def test_one_lasting_move_of_one_item_counts_once():
+    """Event 3132, point 5: weeks count it many times, so the margin over items is the larger one here."""
+    r, side = made(seed=18, items=10, moves=0.0)
+    q = np.zeros(side.q.shape)
+    q[0:2, -91:] = math.log(0.8)
+    q[2::2, -21:-14] = math.log(0.9)
+    side = replace(side, q=q)
+    y = nbinom.rvs(side.k, side.k / (side.k + np.exp(side.log_mean + np.where(np.arange(20)[:, None] < 2, 3.0, 0.3) * side.lift)), random_state=np.random.default_rng(19))
+    row = one(compare.compare(record(y, r.listed, r.item), side, groups()), "prices")
+    assert row["margin"] == row["margin_by_item"] > 1.5 * row["margin_by_week"]
+    assert (row["items_with_a_move"], row["item_store_weeks_off_the_reference"]) == (10, 2 * 13 + 9)
+
+
+# ---------------------------------------------------------------- rows without a result
+def test_a_row_needs_five_items_and_for_prices_five_with_a_move():
+    r, side = made(seed=20)
+    rows = compare.compare(r, side, groups(**dict.fromkeys(compare.COMPARISONS, np.arange(8))))
+    assert all(x["verdict"] is None and x["items"] == 4 and x["why_none"] == "fewer than five items" for x in rows)
+    q = side.q.copy()
+    q[8:] = math.log(0.9)  # off the reference price, but it never moves
+    row = one(compare.compare(r, replace(side, q=q), groups()), "prices")
+    assert (row["items"], row["items_with_a_move"], row["verdict"], row["why_none"]) == (10, 4, None, "fewer than five items with a price move")
+
+
+def test_a_price_factor_without_a_finite_answer_has_no_result(monkeypatch):
+    r, side = made(seed=21)
+    monkeypatch.setattr(compare, "factors", lambda *a, **k: np.array([math.inf]))
+    row = one(compare.compare(r, side, groups()), "prices")
+    assert row["verdict"] is None and row["why_none"] == "the fit has no finite answer"
+
+
+def test_a_price_week_with_two_prices_is_an_error():
+    r, side = made(seed=21)
+    q = side.q.copy()
+    q[0, -10] += 0.1
+    with pytest.raises(ValueError, match="two prices"):
+        compare.compare(r, replace(side, q=q), groups())
