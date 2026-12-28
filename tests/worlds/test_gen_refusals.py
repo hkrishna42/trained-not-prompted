@@ -56,7 +56,7 @@ def the_reserve_store_fitted(t):
     fitted(t)["item_stores"] += [{**copy.deepcopy(r), "store": "SIM_C2"} for r in fitted(t)["item_stores"]]
 
 
-CASES = {  # {what is wrong: (the change, what the message has to name)}
+CASES = {  # {what is wrong: (the change, what the message has to name)}. An error names the file or the world, the field and the rule (2.2)
     # the files against each other
     "another mark in the parameter file": (lambda t: t.params.update(data_origin=FITTED), "data_origin"),
     "another mark in the test stores' file": (lambda t: t.test_params.update(data_origin=FITTED), "data_origin"),
@@ -91,8 +91,11 @@ CASES = {  # {what is wrong: (the change, what the message has to name)}
     "a k above the ceiling": (lambda t: fitted(t)["item_stores"][0].update(k=1_000_000.125), r"\bk\b|dispersion"),
     "a k below the floor in the test stores' file": (lambda t: t.test_params["item_stores"][0].update(k=0.0099), r"\bk\b|dispersion"),
     "a k above the ceiling in the test stores' file": (lambda t: t.test_params["item_stores"][0].update(k=1_000_000.125), r"\bk\b|dispersion"),
-    # the split test's points 3 to 5 (protocol 3.5), on what was read
-    "the reserve store fitted": (the_reserve_store_fitted, "SIM_C2|reserve"),
+    # storegym.params.load
+    "a row without its label": (lambda t: K.row_of(t.params, "P39").pop("label"), "P39|label"),
+}
+READS = {  # the split test's points 3 to 5 (protocol 3.5), on what was read
+    "the reserve store fitted": (the_reserve_store_fitted, "SIM_C2|reserve|item.store"),
     "the reserve store read": (lambda t: read_of(fitted(t), "sku_rule", "prices")["stores"].append("SIM_C2"), "SIM_C2|reserve|sku_rule"),
     "the reserve store read for the test stores' fit": (lambda t: read_of(t.test_params, "test_fit")["stores"].append("SIM_C2"), "SIM_C2|reserve|test_fit"),
     "a test store read for the fit": (lambda t: read_of(fitted(t), "fit")["stores"].append("SIM_C3"), "fit"),
@@ -106,10 +109,9 @@ CASES = {  # {what is wrong: (the change, what the message has to name)}
     "a read for another purpose": (lambda t: fitted(t)["inputs"].append({**read_of(fitted(t), "fit"), "purpose": "an extra read"}), "purpose|an extra read"),
     "a read for another purpose in the test stores' file": (lambda t: t.test_params["inputs"].append({**read_of(t.test_params, "test_fit"), "purpose": "an extra read"}), "purpose|an extra read"),
     "no read for P22": (lambda t: fitted(t)["inputs"].remove(read_of(fitted(t), "P22")), "P22"),
-    "no read for the test stores' fit": (lambda t: t.test_params.update(inputs=[]), "test_fit|inputs"),
-    # storegym.params.load
-    "a row without its label": (lambda t: K.row_of(t.params, "P39").pop("label"), "P39|label"),
+    "no read for the test stores' fit": (lambda t: t.test_params.update(inputs=[]), "test_fit"),
 }
+CASES |= {name: (change, f"{says}|inputs|split") for name, (change, says) in READS.items()}  # or the field of the reads, or the split test, which is the rule
 
 
 @pytest.mark.parametrize("fault", CASES)
@@ -168,7 +170,7 @@ def test_another_calendar_file_than_the_fits_is_refused(tmp_path):
     refused(K.command(*K.argv(folder, tmp_path / "out", "--simulated")), tmp_path / "out", "calendar", t)
 
 
-@pytest.mark.parametrize("function, other, says", [("world_key", lambda *a, **k: 7, "key"), ("world_id", lambda store, first, draw: f"{store}-{first}-1", r"world_id|\bID\b|\bid\b")])
+@pytest.mark.parametrize("function, other, says", [("world_key", lambda *a, **k: 7, "key"), ("world_id", lambda store, first_day, draw: f"{store}-{first_day}-1", r"world_id|\bID\b|\bid\b")])
 def test_two_base_worlds_with_one_key_or_one_id_are_refused(tmp_path, monkeypatch, function, other, says):
     """env_spec 13. A clash cannot be made from outside, so the generator's own function is replaced."""
     monkeypatch.setattr(K.gen(), function, other)

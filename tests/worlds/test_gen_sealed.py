@@ -13,7 +13,7 @@ def written(folder, t) -> tuple:
     """(what the command printed, {file: its bytes}, the index) of these tables."""
     K.gen()
     out = folder / "out"
-    done = K.command(*K.argv(K.write(folder / "in", t), out, "--simulated"))
+    done = K.command(*K.argv(K.write(folder / "inputs", t), out, "--simulated"))
     assert done.status == 0, done.text
     files = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob("*") if p.is_file()}
     return done.text, files, json.loads(files["index.json"])

@@ -151,10 +151,11 @@ def test_two_writings_of_the_same_inputs_are_equal(tiny, tmp_path):
 
 # ---------------------------------------------------------------- what is printed
 def test_the_command_prints_counts_names_and_hashes_only(run):
-    """stdout is committed with the run (2.2). It has no decimal, NumPy's version aside."""
+    """stdout is committed with the run (2.2). It has no decimal, NumPy's version aside. Which counts it gives is open: the
+    number of all worlds, or one for each folder."""
     assert run.index
-    text = run.done.text.replace(np.__version__, "")
-    assert not re.findall(r"\d\.\d", text) and str(sum(COUNTS[run.shape.name].values())) in text
+    text, counts = run.done.text.replace(np.__version__, ""), COUNTS[run.shape.name].values()
+    assert not re.findall(r"\d\.\d", text) and (str(sum(counts)) in text or all(str(n) in text for n in counts))
 
 
 # ---------------------------------------------------------------- --check
