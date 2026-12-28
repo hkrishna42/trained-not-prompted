@@ -177,7 +177,7 @@ def sizes(m: Made) -> dict:
         for times, target in TIMES.items():
             ends = np.zeros(len(rows)), np.ones(len(rows))
             root = elementwise.find_root(beyond, ends, args=(np.arange(len(rows)), target), tolerances={"fatol": CLOSE, "xatol": 1e-9})
-            out[name][times] = {row: {"size": float(fault.size(x)) if ok else None, "difference": float(target + d) if ok else None, "without": without[row]}
+            out[name][times] = {row: {"size": float(fault.size(x)) if ok else None, "difference": float(target + d) if ok else None, "without": without[row] + 0.0}
                                 for row, x, d, ok in zip(rows, root.x, root.f_x, root.success, strict=True)}
     return out
 

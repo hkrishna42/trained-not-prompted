@@ -14,6 +14,7 @@ from realism_kit import (
     LAST_FIT,
     call_report,
     finished,
+    itemcheck,
     report_inputs,
     reported,
 )
@@ -91,6 +92,8 @@ def test_what_stands_in_git(written, run):
     result, rows = read(written, "result.json"), read(written, "blobs/exploratory_realism.json")["rows"]
     says = result["counted"].pop("says")  # they name rows of simulated sets, which hold nothing of the data
     assert says and "volume group" not in json.dumps(result["counted"])
+    for f in open_files:  # the lab's own check before a push, on each file as M5's would be marked
+        assert itemcheck.why(f"results/R-1/{f.relative_to(written)}", f.read_bytes().replace(b"simulated", b"fitted-M5")) is None
     text = json.dumps(result) + "\n".join(f.read_text() for f in open_files if f.name != "result.json")
     assert not re.search(r"volume group \d|" + "|".join(SOURCES) + r"|FOODS_\d_\d{3}", text)
     closed = {x for r in rows if r["comparison"] != "weekdays" for side in ("held_out", "in_sample") for x in numbers(r[side])}

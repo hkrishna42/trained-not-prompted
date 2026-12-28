@@ -22,7 +22,8 @@ from analysis.calibration import fit, m5, model, rules, simulate
 from analysis.realism import compare, rates, report, sides
 from storegym import world as storegym_world
 
-sys.path.append(str(Path(__file__).resolve().parents[2] / "tests" / "calibration"))
+sys.path += [str(Path(__file__).resolve().parents[2] / folder) for folder in ("tests/calibration", "scripts/ops")]
+import itemcheck  # D-0307's check before a push  # noqa: F401
 import runkit  # T2.4a's own kit, which writes a world as fit.py's docstring says
 
 WINDOW = 180
