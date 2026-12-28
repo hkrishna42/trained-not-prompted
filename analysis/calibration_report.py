@@ -28,6 +28,7 @@ from types import SimpleNamespace
 
 from analysis.calibration import fit
 from analysis.calibration.m5 import R_REF
+from analysis.source_counts import PRECISE
 from storegym.assign import CLASSES
 from storegym.world import EDGE, SOURCES
 
@@ -54,6 +55,7 @@ NOT_SHOWN = "not shown"
 SOURCE = {"data": "inside the band, and the log has a standard error of at most 0.5: as fitted, and drawn in each world", "weak": "inside the band, but less precise: as fitted, and drawn",
           "edge_inelastic": "weaker than the band allows: set at its inelastic edge, the same in every world", "edge_elastic": "stronger than the band allows: set at its elastic edge, the same in every world",
           "wrong_sign": "above zero: set at the inelastic edge, the same in every world"}
+WHERE = {"edge_inelastic": "at the inelastic edge", "edge_elastic": "at the elastic edge", "wrong_sign": "with the wrong sign"}
 QUESTIONS = {  # fit.questions, in words: a name, and when it is asked
     "sources": ("SKUs without an elasticity from the data", "More than half of the SKUs are not `data`, over all, among the perishable or among the non-perishable ones (env_spec 5.2)."),
     "sources_counted_again": ("the same, counted again", "That test has another answer if the `data` SKUs that rest on their department count as not `data` (event 3349)."),
@@ -153,6 +155,10 @@ def pct(x: float, digits: int = 1) -> str:
 
 def closed(t: dict) -> bool:
     return t.get("says") == fit.TOO_FEW
+
+
+def listed(xs: list[str]) -> str:
+    return " and ".join([*([", ".join(xs[:-1])] if xs[1:] else []), *xs[-1:]])
 
 
 def cell(t: dict, key: str, how=str) -> str:
@@ -261,22 +267,25 @@ def mostly_lasting(f: dict) -> bool:
     return bool(off) and all("share" in x[kind] for x in off for kind in ("lasting", "other")) and all(x["lasting"]["share"] > x["other"]["share"] for x in off)
 
 
-def overridden(r: dict) -> int:
-    """The SKUs with a precise estimate that the band overrides, where the second fixed sentence says that the data did not identify them."""
-    return sum(r["counts"]["s_of_0.5_or_less"][s] for s in EDGE) if r["fit"]["questions_for_hari"]["sources"] else 0
+def overridden(r: dict) -> tuple[int, str]:
+    """How many SKUs have a precise estimate that the band overrides, where the second fixed sentence says that the data did not identify
+    them, and the words for it: at least those of the open sources, if the number over all is closed."""
+    whole, among = r["counts"]["outside_the_band"], sum(x.get(PRECISE, 0) for x in r["counts"]["by_source"].values())
+    n = whole.get(PRECISE, among) if r["fit"]["questions_for_hari"]["sources"] else 0
+    return n, str(n) if PRECISE in whole else f"at least {n}"
 
 
 def in_short(r: dict) -> list[str]:
     f, study = r["fit"], r["study"]["estimated"]["department"]["log"]
     (c, other), cover, asked = two_treatments(f).counts, f["holdout_checks"]["coverage_by_pit"], [QUESTIONS[q][0] for q, yes in f["questions_for_hari"].items() if yes]
-    held, against = scored(f), overridden(r)
+    held, (against, so_many) = scored(f), overridden(r)
     there = [{True: "is there", False: "is not there", None: "cannot be told from the open record"}[x] for x in signs(f).values()]
     return [bullets(
         f"**One check failed, and nothing was changed for it.** Where prices seldom move, the standard errors of the price response are too small. On simulated sales made hard on purpose, their 95% intervals held the true value for {pct(study['coverage95'])} of the items whose estimate rests on their department. At least {COVERAGE:.0%} had been asked. That is no lower bound (6.3).",
         f"**The model** is {words(f['selected']['spec'])}. A rule fixed beforehand chose it among 24 (section 3). {REVIEWED}its 50% and 80% intervals held {pct(cover['0.5'])} and {pct(cover['0.8'])} of the scored days, which are {pct(held.days / held.whole)} of the held-out days. "
         + ("The others were left out as suspected stockouts, that is, because nothing was sold on them for many days in a row, or because of their price (section 4)." if held.suspect is None else f"The others were left out, at least about {held.suspect}% of them as suspected stockouts, that is, because nothing was sold on them for many days in a row (section 4)."),
         f"**Price response.** For {c['data']} of the {c['items']} SKUs the elasticity comes from the data. For the other {c['items'] - c['data']} it is an assumption (6.1). "
-        + (f"{REVIEWED}{against} of these have an estimate that is precise enough, but it lies outside the assumed margin band, which overrides it (6.1). " if against else "")
+        + (f"{REVIEWED}{so_many} of these have an estimate that is precise enough, but it lies outside the assumed margin band, which overrides it (6.1). " if against else "")
         + f"{AFTER}with the suspect days kept, {other['data']} SKUs instead of {c['data']} would be `data`, and {other['wrong_sign']} estimates instead of {c['wrong_sign']} would lie above zero (6.1).",
         f"**Two signs that a ruling made before the fit was wrong.** The first {there[0]}, and the second {there[1]} (section 8).",
         f"**Suspected stockout days and how erratic demand is.** The trigger of D-0445 {'fires' if r['sizes']['trigger']['fires'] else 'does not fire'} (section 7). {AFTER}{share(f['days']['suspect'])} of the listed days are flagged (section 5).",
@@ -433,25 +442,43 @@ def third_sentence(r: dict) -> str:
     return f"For the {sum(c[s] for s in EDGE)} SKUs set at a band edge, the nominal worlds carry no uncertainty in elasticity at all.{others} For demand levels, the nominal worlds leave out {mass(level, 1)} of the stated uncertainty."
 
 
+def which_figures_apply(r: dict) -> str | None:
+    """To which of the precise SKUs at the inelastic edge the study's figures for items that rest on their department apply (prof-stats' seventh finding)."""
+    there, own = r["counts"]["precise_at_the_inelastic_edge"], r["study"]["estimated"]["own"]["log"]
+    if "says" in there:
+        return "how many of the precise ones at the inelastic edge rest on their department (6.2) is not given, because that group or its source has one to four SKUs (D-0329)."
+    p, n, those = there["items"], there["rest_on_the_department"], "those for items that rest on their own prices"
+    if not p:
+        return None
+    if n == p:
+        return f"all {p} precise ones at the inelastic edge rest on their department (6.2), so the two figures just given apply to them."
+    return ((f"{n} of the {p} precise ones at the inelastic edge rest on their department (6.2), and the two figures just given apply to these. To the other {p - n} apply {those}." if n else
+             f"none of the {p} precise ones at the inelastic edge rests on its department (6.2). So the two figures just given do not apply to them, but {those} do.")
+            + f" The same study gives {pct(own['coverage95'])} and {own['rms_z']:.2f} for these.")
+
+
 def beside_the_count(r: dict) -> list[str]:
     """Section 9 of the page: what stands right under the fixed sentence of 6.1."""
-    b, precise, study, own = two_treatments(r["fit"]), r["counts"]["s_of_0.5_or_less"], r["study"]["estimated"]["department"]["log"], r["study"]["estimated"]["own"]["log"]
-    against, on_dept = overridden(r), r["counts"]["edge_inelastic_resting_on_the_department"]
+    b, study, (against, so_many) = two_treatments(r["fit"]), r["study"]["estimated"]["department"]["log"], overridden(r)
+    whole, by_source, both = (r["counts"][x] for x in ("outside_the_band", "by_source", "data_in_both_fits"))
+    precise = [f"{x[PRECISE]} of the {x['items']} {WHERE[s]}" for s, x in by_source.items() if PRECISE in x and x["items"]]
+    spoke = 2 * by_source["edge_inelastic"].get(PRECISE, 0) > by_source["edge_inelastic"]["items"]
     (c, other), n = b.counts, b.counts[0]["items"]
     row = lambda name, k: (name, *(b.counts[k][s] for s in SOURCES), *(dec(2)(x[k]) for x in b.beta.values()))
     outermost = -(1 / max(r["fit"]["classification_band"][x][1] for x in ("perishable", "non_perishable"))) / 3  # protocol 8.1: s_b = 1/3, at the smaller inelastic edge
-    return [*([f"{REVIEWED}that sentence does not hold for {against} of the {n - c['data']}. By their stated standard error these reach the stated precision, an `s_i` of 0.5 or less. They are assumptions all the same, because their estimates lie outside the margin band that we assumed, "
-               f"and the simulator sets them to its edge. For the other {n - c['data'] - against} it holds." + ("" if c["weak"] else " None is at an imprecise estimate, since no SKU is `weak`.")
+    return [*([f"{REVIEWED}that sentence does not hold for {so_many} of the {n - c['data']}. By their stated standard error these reach the stated precision, an `s_i` of 0.5 or less. They are assumptions all the same, because their estimates lie outside the margin band that we assumed, "
+               "and the simulator sets them to its edge." + (f" For the other {n - c['data'] - against} it holds." if PRECISE in whole else "") + ("" if c["weak"] else " None is at an imprecise estimate, since no SKU is `weak`.")
                + f" It stands here as env_spec 5.2 has it. A sentence that is true of all {n - c['data']} waits for Hari's signature (D-0492)."] if against else []),
             f"{AFTER}the count depends on how suspected stockout days are treated, which was fixed before the sales were seen. The SKUs of each source and the departments' elasticities `beta_d` with these days dropped and kept{', without a department of one to four items' if b.small else ''}:",
             table(("Suspect days", *(f"`{s}`" for s in SOURCES), *b.beta), [row("dropped (the fit that counts)", 0), row("kept", 1)]),
             AFTER + (f"the number of `data` SKUs hardly moves, but that is no sign of stability: the number with the wrong sign goes from {c['wrong_sign']} to {other['wrong_sign']}, and the price response of the departments in the table goes from clearly negative to weak or none. " if b.part else "")
-            + f"{'We' if b.part else 'we'} cannot say which treatment is right. {r['counts']['data_in_both_fits']} of the {c['data']} `data` SKUs are `data` in both fits.",
-            f"{AFTER}an estimate outside the band can be precise all the same. Of the SKUs whose estimate lies outside the band or has the wrong sign, these have a standard error of the log of 0.5 or less, which is the limit for `data`: {precise['edge_inelastic']} of the {c['edge_inelastic']} at the inelastic edge, "
-            f"{precise['edge_elastic']} of the {c['edge_elastic']} at the elastic edge and {precise['wrong_sign']} of the {c['wrong_sign']} with the wrong sign." + (" So for most of the SKUs at the inelastic edge the data did speak, and the assumed margin band overrides them." if 2 * precise["edge_inelastic"] > c["edge_inelastic"] else "")
+            + f"{'We' if b.part else 'we'} cannot say which treatment is right." + (f" {'Most' if both['more_than_half'] else 'At most half'} of the {both['items']} `data` SKUs are `data` in both fits." if both["items"] and "says" not in both else ""),
+            f"{AFTER}an estimate outside the band can be precise all the same. Of the SKUs whose estimate lies outside the band or has the wrong sign, these have a standard error of the log of 0.5 or less, which is the limit for `data`: "
+            + (", among them ".join(x for x in (f"{whole[PRECISE]} of the {whole['items']}" if PRECISE in whole else "", listed(precise)) if x) or "no number that may be given") + "."
+            + (" For a source of one to four SKUs the number is not given (D-0329)." if any("says" in x for x in by_source.values()) else "")
+            + (" So for most of the SKUs at the inelastic edge the data did speak, and the assumed margin band overrides them." if spoke else "")
             + f" That is by the stated standard error. On simulated sales whose prices seldom change it was too small for the items whose estimate rests on their department: {pct(study['coverage95'])} of their 95% intervals held the true value, and the root mean square z was {study['rms_z']:.2f} (6.3).",
-            *([(f"{REVIEWED}{on_dept['items']} of the {c['edge_inelastic']} at the inelastic edge rest on their department (6.2), and {on_dept['with_s_of_0.5_or_less']} of the {p} precise ones. So the two figures just given bear on {on_dept['with_s_of_0.5_or_less']} of these {p}. "
-               f"The other {p - on_dept['with_s_of_0.5_or_less']} rest on their own prices, and for such items the same study gives {pct(own['coverage95'])} and {own['rms_z']:.2f}.")] if (p := precise["edge_inelastic"]) else []),
+            *([REVIEWED + x] if (x := which_figures_apply(r)) else []),
             *([f"{AFTER}{b.low[0]} of the {n} estimates lie on the inelastic side of the band or have the wrong sign with the suspect days dropped, and {b.low[1]} with them kept. The simulator sets such an estimate to the inelastic edge. So the simulated price response is stronger than the data say in both fits"
                + (", and more so if the suspected days are genuine" if b.low[1] > b.low[0] else "") + ". That favours the arms that use price, towards H1 and H2 if those are the trained policies. The elasticity-down levels of the transfer study are the check on it"
                + (", but with the days kept the departments in the table lie beyond its outermost level, a third of the edge value" if b.beta and all(x[1] > outermost for x in b.beta.values()) else "") + "."] if b.inelastic else [])]
@@ -520,16 +547,15 @@ def standard_errors(r: dict) -> list[str]:
 
 def between_days(r: dict) -> str:
     """What the correlation of the residuals means for the standard errors, and its limits (prof-stats' third finding)."""
-    f, e, precise = r["fit"], r["fit"]["envelope"]["elasticity"], overridden(r)
+    f, e = r["fit"], r["fit"]["envelope"]["elasticity"]
     lags, simulated = (x["holdout_checks"]["residual_autocorrelation"] for x in (f, r["full-size"]))
-    listed = lambda xs: f"{', '.join(xs[:-1])} and {xs[-1]}"
     text = (f" In this fit they are not. The residuals of held-out days have correlations of {listed([*map(dec(3, '+'), lags.values())])} at {listed([*lags])} days (section 4). So `s_i` is probably too small for this reason too, by how much was not measured. "
             f"The study above cannot show it, because its simulated sets draw every day by itself. So does the set full-size, where the same check gives {listed([dec(3, '+')(simulated[k]) for k in lags])}. "
             "The standard errors clustered by item and price week (6.1) can show only the part within a week."
             + (" Where a price stays for weeks this costs most, and most days off the reference price come from lasting changes (6.5)." if mostly_lasting(f) else ""))
     widest = e["up"].get("max") if e["items"] >= fit.FEW else None
     if widest:
-        text += f" The dependence touches the {e['items']} SKUs that a world draws, since 1.96 `s_i` sets {e['set_by']['up']['1.96 s']} of their {e['items']} upper widths (6.4)" + (f", and the count of the {precise} precise estimates in 6.1" if precise else "") + "."
+        text += f" The dependence touches the {e['items']} SKUs that a world draws, since 1.96 `s_i` sets {e['set_by']['up']['1.96 s']} of their {e['items']} upper widths (6.4)" + (", and the numbers of precise estimates in 6.1" if overridden(r)[0] else "") + "."
     text += (" Limits of the point: 7 and 28 days are whole weeks, so part of it may be weekday patterns of single items, which the model has by department only. "
              "The correlations are of days after those of the fit, so part may be drift that a forecast misses.")
     if widest and (s := math.log(widest) / 1.96) < 0.25:
