@@ -113,7 +113,8 @@ COSTS = {"holding_rate": 0.25, "order_fee": 0.25, "disposal_rate": 0.05, "lost_s
 MOVED = {"as it is": {}, "costs less": {"shift": {"factor": "s_c", "value": -0.3}}, "costs more": {"shift": {"factor": "s_c", "value": 3 / 7}},
          "spoils sooner": {"shift": {"factor": "f_S", "value": 2.0}}, "holding": {"variants": [{"param": "P31", "value": 0.4}]},
          "ordering": {"variants": [{"param": "P32", "value": 1.0}]}, "disposal": {"variants": [{"param": "P45", "value": 0.1}]},
-         "cases": {"variants": [{"param": "P42", "value": 12}]}}
+         "cases": {"variants": [{"param": "P42", "value": 12}]},
+         "a hair off whole cents": {"skus": (OWN := K.make_world(n=5, t=30, **COSTS)["skus"]) | {k: [x + 9e-9 for x in OWN[k]] for k in ("list_price", "unit_cost")}}}
 
 
 @pytest.mark.parametrize("moved", MOVED)
@@ -137,6 +138,12 @@ def test_the_rebuilt_episode_is_the_runners_own():
     assert of["profit"] == pytest.approx(evaluate.by_sku(rec, theirs, kind="dev")["profit_by_sku"], abs=1e-8)
     mine = P.fields(of, np.ones(5, bool))
     assert mine == pytest.approx({k: theirs[k] for k in mine}, abs=1e-8) and mine["price_change_sku_days"] > mine["above_list_sku_days"] > 0
+
+
+def test_every_run_whose_days_are_read_is_one_that_the_result_names(whole):
+    c, used = whole.checked(), set()
+    P.by_item(c, used)
+    assert used == {r["run_id"] for r in c.records.values()} and len(used) > 10
 
 
 def changed(arm, change=None, **more):
@@ -1226,7 +1233,7 @@ def test_which_groups_ten_items_open(groups, want):
     assert [g for g, yes in P.shown(groups).items() if yes] == want
 
 
-@pytest.mark.parametrize("sizes, rows, store", [((30, 12, 8), False, True), ((5, 0, 45), False, False), ((25, 13, 12), True, True), ((40, 10, 0), True, True)])
+@pytest.mark.parametrize("sizes, rows, store", [((30, 12, 8), False, True), ((5, 0, 45), False, False), ((25, 13, 12), True, True), ((40, 10, 0), True, True), ((5, 45, 0), False, True)])
 def test_the_pricing_figures_by_source_are_open_for_all_or_for_none(sizes, rows, store):
     """Event 3501: S13 is zero by rule on the edge items, so these hide nobody."""
     assert P.all_or_none(of(*sizes)) == (rows, store)
@@ -1302,6 +1309,7 @@ def test_in_the_copy_for_the_first_closing_note_small_groups_are_closed(whole, f
         rows = [r for r in res.tables[name] if r.get("group") != "whole store" and r.get("items") != 0]
         assert rows and all(r["note"].startswith("held back") for r in rows), name
     assert res.closed["by_source"] == [r for r in found.closed["by_source"] if not r["comparison"].startswith("H4")]
+    assert {g["open"] for g in found.groups["by_source"].values()} == {True} and not any(g["open"] for of in res.groups.values() for g in of.values() if g["items"])
     assert {s["text"] for s in res.sentences if s["place"] in ("S10 C2.1", "S10 C2.2", "S10 C1 llm-A")} == {NOT_PUBLIC}, "E27, wherever a split is closed"
     assert {s["text"] for s in res.sentences if s["place"] in ("5.4 kinds", "5.4 items", "S14 C2.2")} == {P.HELD}
     assert row(res.closed["sentences"], place="5.4 items")["text"] == ITEMS and [row(res.closed["sentences"], place="S10 C2.1")["text"]] == said(found, "S10 C2.1")
