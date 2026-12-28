@@ -10,7 +10,8 @@ how we keep it honest, `harness/tasks.json` is the task list, and `harness/statu
 
 ## 1. What we are doing and why
 
-We are building a small open-source simulator of a grocery store, calibrated to public sales data,
+We are building a small open-source simulator of a grocery store, with demand levels and calendar
+patterns fitted to public daily sales data and a price response that is mostly assumed (D-0469),
 and using it to run one experiment that the literature has not run: train agents inside a
 multi-decision store simulator and compare them, on held-out worlds, with prompted frontier language
 models and with the heuristics operations teams actually use.

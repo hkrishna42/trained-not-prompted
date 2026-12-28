@@ -1865,6 +1865,22 @@
     "integrity-auditor"
    ],
    "gate": "G4"
+  },
+  {
+   "id": "T2.6f",
+   "phase": "3",
+   "title": "The six dev worlds a second time, with the other fit's demand for slow sellers: D-0445's exploratory comparison",
+   "owner": "calibration-analyst",
+   "deps": [
+    "T2.4",
+    "T2.6"
+   ],
+   "accept": "D-0445's trigger has fired on the recorded sales (run R-20261228-152748-1bfa7a), so its point 4 is due: an exploratory comparison of the frozen arms on the six nominal dev worlds written a second time. This task writes the program for those worlds, tests first, and runs it from main after T2.6. It reads the six dev worlds and the fit's estimates and nothing secret. For every item-store with fewer than 2 expected units a day in the fit that drops the suspect days, dry goods included, it takes size, zero share, level and trend together from the fit that keeps them, for each window, with the shift of point 4. One test for each of these: everything else in a world is as it was, true and book elasticities among it; an item-store at 2 units a day or more is untouched; after the shift the expected units at list price over a window's 180 days are the second fit's with its own effects; the loader takes the worlds; their names stand in no list of train, dev, tune or test worlds, and a tuning run that names one is refused. D-0273's check of the Poisson count is made on them as a description. The open record says how many item-stores were swapped, by class, and the largest shift, and holds back what D-0329 and D-0409 hold back. The program is reviewed before any frozen arm has a result on the ordinary dev worlds of dev-v1. The runs themselves belong to the decision before dev-v1 (T3.15), which lists them; their files, tables and figures are called exploratory.",
+   "review": [
+    "prof-stats",
+    "test-engineer"
+   ],
+   "gate": "G3"
   }
  ]
 }

@@ -1,0 +1,3075 @@
+{
+ "metrics": {
+  "skus": 50,
+  "data_skus": 11,
+  "drawn_skus": 11,
+  "selected_score": -1.8321625002519542
+ },
+ "data_origin": "fitted-M5",
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "e34f6164fee4523e5ab3db45a8ef9c9c29642f728b39403330080cae62a267f5",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+   "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+   "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "3fcb5a3220cd9538163d57eb885d41274d157d13",
+  "uncommitted_changes": false
+ },
+ "versions": {
+  "python": "3.12.13",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1"
+ },
+ "inputs": {
+  "folder": "data/raw/m5",
+  "sha256": {
+   "calendar.csv": "d12b5914ef03e66649adf5dd9e996e6602251c22b7a6af8f1f7e3aa12f8860f5",
+   "sales_train_evaluation.csv": "4b4a47c44c38380d2a9168216fea8c9ff2f31b1ddb772f8a0995952a038b8aa0",
+   "sell_prices.csv": "9da3ad1f8b8ccacdbdc70612191dd375ec24a4ac6625c24b75b3bc60b0bed2ef",
+   "operating_t25.json": "363318d27377fa3e77a7040625887f80531ff7b3035b90d536152ffaab41e917"
+  },
+  "counts": {
+   "series": 30490,
+   "items": 3049,
+   "stores": 10,
+   "days": 1941,
+   "calendar_days": 1969,
+   "price_rows": 6841121
+  },
+  "reads": [
+   {
+    "purpose": "sku_rule",
+    "table": "prices",
+    "stores": [
+     "CA_2",
+     "CA_3",
+     "CA_4",
+     "TX_1",
+     "TX_2",
+     "TX_3",
+     "WI_1",
+     "WI_2",
+     "WI_3"
+    ],
+    "first_day": 84,
+    "last_day": 1941
+   },
+   {
+    "purpose": "sku_rule",
+    "table": "sales",
+    "stores": [
+     "CA_2",
+     "CA_3",
+     "TX_1",
+     "TX_3",
+     "WI_1",
+     "WI_2"
+    ],
+    "first_day": 266,
+    "last_day": 1345
+   },
+   {
+    "purpose": "P22",
+    "table": "sales",
+    "stores": [
+     "CA_2",
+     "CA_3",
+     "TX_1",
+     "TX_3",
+     "WI_1",
+     "WI_2"
+    ],
+    "first_day": 266,
+    "last_day": 1345
+   },
+   {
+    "purpose": "fit",
+    "table": "sales",
+    "stores": [
+     "CA_2",
+     "CA_3",
+     "TX_1",
+     "TX_3",
+     "WI_1",
+     "WI_2"
+    ],
+    "first_day": 1,
+    "last_day": 1553
+   },
+   {
+    "purpose": "fit",
+    "table": "prices",
+    "stores": [
+     "CA_2",
+     "CA_3",
+     "TX_1",
+     "TX_3",
+     "WI_1",
+     "WI_2"
+    ],
+    "first_day": 1,
+    "last_day": 1553
+   },
+   {
+    "purpose": "test_fit",
+    "table": "sales",
+    "stores": [
+     "CA_4",
+     "TX_2",
+     "WI_3"
+    ],
+    "first_day": 1,
+    "last_day": 1941
+   },
+   {
+    "purpose": "test_fit",
+    "table": "prices",
+    "stores": [
+     "CA_4",
+     "TX_2",
+     "WI_3"
+    ],
+    "first_day": 1,
+    "last_day": 1941
+   },
+   {
+    "purpose": "P19_P20",
+    "table": "prices",
+    "stores": [
+     "CA_2",
+     "CA_3",
+     "TX_1",
+     "TX_3",
+     "WI_1",
+     "WI_2"
+    ],
+    "first_day": 84,
+    "last_day": 1345
+   }
+  ],
+  "prices_not_in_whole_cents": 0
+ },
+ "stores": {
+  "test": [
+   "CA_4",
+   "TX_2",
+   "WI_3"
+  ],
+  "reserve": "CA_1",
+  "train_dev": [
+   "CA_2",
+   "CA_3",
+   "TX_1",
+   "TX_3",
+   "WI_1",
+   "WI_2"
+  ]
+ },
+ "windows": [
+  {
+   "split": "train",
+   "first_day": 266,
+   "last_day": 445,
+   "start_date": "2011-10-21"
+  },
+  {
+   "split": "train",
+   "first_day": 446,
+   "last_day": 625,
+   "start_date": "2012-04-18"
+  },
+  {
+   "split": "train",
+   "first_day": 626,
+   "last_day": 805,
+   "start_date": "2012-10-15"
+  },
+  {
+   "split": "train",
+   "first_day": 806,
+   "last_day": 985,
+   "start_date": "2013-04-13"
+  },
+  {
+   "split": "train",
+   "first_day": 986,
+   "last_day": 1165,
+   "start_date": "2013-10-10"
+  },
+  {
+   "split": "train",
+   "first_day": 1166,
+   "last_day": 1345,
+   "start_date": "2014-04-08"
+  },
+  {
+   "split": "dev",
+   "first_day": 1374,
+   "last_day": 1553,
+   "start_date": "2014-11-02"
+  },
+  {
+   "split": "test",
+   "first_day": 1582,
+   "last_day": 1761,
+   "start_date": "2015-05-29"
+  },
+  {
+   "split": "test",
+   "first_day": 1762,
+   "last_day": 1941,
+   "start_date": "2015-11-25"
+  }
+ ],
+ "items": {
+  "foods": 1437,
+  "listed_throughout": 363,
+  "chosen": 50,
+  "shortfall": 0
+ },
+ "classification_band": {
+  "parameter": "P30",
+  "basis": "G1 default",
+  "decision": "D-0107",
+  "ledger_seq": 569,
+  "perishable": [
+   0.25,
+   0.45
+  ],
+  "non_perishable": [
+   0.15,
+   0.35
+  ]
+ },
+ "criterion": {
+  "rule": "env_spec 5.3 item 5: the highest mean log predictive probability per holdout observation; within 0.001 nats of it the fewest parameters, then the higher score",
+  "decisions": [
+   {
+    "decision": "D-0093",
+    "ledger_seq": 485
+   },
+   {
+    "decision": "D-0099",
+    "ledger_seq": 522
+   },
+   {
+    "decision": "D-0304",
+    "ledger_seq": 2825
+   }
+  ]
+ },
+ "candidates": [
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 0,
+    "events": "event_type",
+    "leads": 0
+   },
+   "score": -1.85004620923113,
+   "holdout_days": 39715,
+   "parameters": 989,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 4.489194908415895e-13,
+     "spread_moved": 3.3997373044942904e-07,
+     "spread_gap": 9.158263394610818e-08,
+     "iterations": 35,
+     "omega": 3.771099131958829,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 5.387275007472565e-11,
+     "spread_moved": 2.6532230850656286e-06,
+     "spread_gap": -8.205235190281108e-07,
+     "iterations": 20,
+     "omega": 1.2534817515304753,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 0,
+    "events": "event_type",
+    "leads": 3
+   },
+   "score": -1.8497979494994998,
+   "holdout_days": 39715,
+   "parameters": 1001,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 3.5037195440181756e-13,
+     "spread_moved": 3.031908906150433e-07,
+     "spread_gap": 8.009862874145938e-08,
+     "iterations": 35,
+     "omega": 3.8133113372269416,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 4.834079705927455e-11,
+     "spread_moved": 2.5068693711529285e-06,
+     "spread_gap": -7.797805633922118e-07,
+     "iterations": 20,
+     "omega": 1.2484256340376867,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 0,
+    "events": "event_name",
+    "leads": 0
+   },
+   "score": -1.84321214678874,
+   "holdout_days": 39715,
+   "parameters": 1067,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 3.9947739669194236e-13,
+     "spread_moved": 3.204390914207673e-07,
+     "spread_gap": 8.648328545701325e-08,
+     "iterations": 38,
+     "omega": 3.7577022078527333,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 5.320113855860345e-11,
+     "spread_moved": 2.6155680763433057e-06,
+     "spread_gap": -8.22235718262439e-07,
+     "iterations": 24,
+     "omega": 1.2485878356863083,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 0,
+    "events": "event_name",
+    "leads": 3
+   },
+   "score": -1.8429887201344521,
+   "holdout_days": 39715,
+   "parameters": 1157,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 3.5017372311927345e-13,
+     "spread_moved": 3.039448834900277e-07,
+     "spread_gap": 7.985825570589007e-08,
+     "iterations": 38,
+     "omega": 3.8107315115424023,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 3.443178182297425e-11,
+     "spread_moved": 2.0934941002949247e-06,
+     "spread_gap": -6.659180037511918e-07,
+     "iterations": 24,
+     "omega": 1.2366473447344672,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 1,
+    "events": "event_type",
+    "leads": 0
+   },
+   "score": -1.8473202396745119,
+   "holdout_days": 39715,
+   "parameters": 995,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 2.0888651758547426e-11,
+     "spread_moved": 2.4301782306707163e-06,
+     "spread_gap": 5.941673142464747e-07,
+     "iterations": 36,
+     "omega": 3.9699625537972834,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 2.1145339100127806e-11,
+     "spread_moved": 1.5734301258021327e-06,
+     "spread_gap": -5.476945620299135e-07,
+     "iterations": 19,
+     "omega": 1.1912868958980414,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 1,
+    "events": "event_type",
+    "leads": 3
+   },
+   "score": -1.8470443923955004,
+   "holdout_days": 39715,
+   "parameters": 1007,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 1.7096073679229704e-11,
+     "spread_moved": 2.207636651929173e-06,
+     "spread_gap": 5.351716796530609e-07,
+     "iterations": 35,
+     "omega": 3.9900820305821796,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 2.0812692258368566e-11,
+     "spread_moved": 1.5592725841898592e-06,
+     "spread_gap": -5.439893319941486e-07,
+     "iterations": 19,
+     "omega": 1.19115004204997,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 1,
+    "events": "event_name",
+    "leads": 0
+   },
+   "score": -1.8411051491416262,
+   "holdout_days": 39715,
+   "parameters": 1073,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 1.8537290250850797e-11,
+     "spread_moved": 2.292660435855968e-06,
+     "spread_gap": 5.589117798748353e-07,
+     "iterations": 38,
+     "omega": 3.9653753643631964,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 2.96600119695737e-11,
+     "spread_moved": 1.870416812580632e-06,
+     "spread_gap": -6.450113975904169e-07,
+     "iterations": 23,
+     "omega": 1.2026151568230268,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 1,
+    "events": "event_name",
+    "leads": 3
+   },
+   "score": -1.8407907908480805,
+   "holdout_days": 39715,
+   "parameters": 1163,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 8.079733574293953e-12,
+     "spread_moved": 1.5087822219479676e-06,
+     "spread_gap": 3.7033057091517395e-07,
+     "iterations": 38,
+     "omega": 3.9504873607907447,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 3.178421386414892e-11,
+     "spread_moved": 1.9421196574478814e-06,
+     "spread_gap": -6.652122038625266e-07,
+     "iterations": 23,
+     "omega": 1.2074834411455648,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 2,
+    "events": "event_type",
+    "leads": 0
+   },
+   "score": -1.84769310757776,
+   "holdout_days": 39715,
+   "parameters": 1001,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 2.615740357672722e-13,
+     "spread_moved": 2.6941340068724137e-07,
+     "spread_gap": 6.718215202741915e-08,
+     "iterations": 36,
+     "omega": 3.9236513813744263,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 5.115453108987571e-11,
+     "spread_moved": 2.47663945685589e-06,
+     "spread_gap": -8.392413037851288e-07,
+     "iterations": 20,
+     "omega": 1.2116918831785823,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 2,
+    "events": "event_type",
+    "leads": 3
+   },
+   "score": -1.847429914354879,
+   "holdout_days": 39715,
+   "parameters": 1013,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 2.2634513830928184e-13,
+     "spread_moved": 2.513271681294118e-07,
+     "spread_gap": 6.230458155150358e-08,
+     "iterations": 36,
+     "omega": 3.9378563785366074,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 5.3966827607848386e-11,
+     "spread_moved": 2.543062823039129e-06,
+     "spread_gap": -8.620690782232908e-07,
+     "iterations": 20,
+     "omega": 1.213168642464102,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 2,
+    "events": "event_name",
+    "leads": 0
+   },
+   "score": -1.8414695979971993,
+   "holdout_days": 39715,
+   "parameters": 1079,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 1.2282887821618816e-13,
+     "spread_moved": 1.8540475697058467e-07,
+     "spread_gap": 4.5833832344922237e-08,
+     "iterations": 38,
+     "omega": 3.93070079804576,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 5.7936985452507545e-11,
+     "spread_moved": 2.633420739466036e-06,
+     "spread_gap": -8.929383721205961e-07,
+     "iterations": 24,
+     "omega": 1.2177745261163708,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": false,
+    "harmonics": 2,
+    "events": "event_name",
+    "leads": 3
+   },
+   "score": -1.8411583427241407,
+   "holdout_days": 39715,
+   "parameters": 1169,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 1.3047798402640907e-13,
+     "spread_moved": 1.9112523991352967e-07,
+     "spread_gap": 4.723423451837191e-08,
+     "iterations": 38,
+     "omega": 3.932512595737769,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 5.17793353738865e-11,
+     "spread_moved": 2.4899945349300783e-06,
+     "spread_gap": -8.439611399490934e-07,
+     "iterations": 24,
+     "omega": 1.2181476971939262,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {}
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 0,
+    "events": "event_type",
+    "leads": 0
+   },
+   "score": -1.84127244815455,
+   "holdout_days": 39715,
+   "parameters": 1289,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 2.8760369345515604e-16,
+     "spread_moved": 8.672104738615685e-09,
+     "spread_gap": 2.30157048710027e-09,
+     "iterations": 39,
+     "omega": 3.7579104998743853,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 3.1401403023502676e-15,
+     "spread_moved": 2.1067824374061714e-08,
+     "spread_gap": -6.003946247095429e-09,
+     "iterations": 27,
+     "omega": 1.3771472419942017,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 0,
+    "events": "event_type",
+    "leads": 3
+   },
+   "score": -1.8410227790802196,
+   "holdout_days": 39715,
+   "parameters": 1301,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 2.5363788302326204e-16,
+     "spread_moved": 8.217319636305853e-09,
+     "spread_gap": 2.140752683939074e-09,
+     "iterations": 39,
+     "omega": 3.797453531449676,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 1.651665510527624e-15,
+     "spread_moved": 1.5250120383460417e-08,
+     "spread_gap": -4.353663772312164e-09,
+     "iterations": 27,
+     "omega": 1.3736352374581489,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 0,
+    "events": "event_name",
+    "leads": 0
+   },
+   "score": -1.8346465152717604,
+   "holdout_days": 39715,
+   "parameters": 1367,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 2.9558385410270825e-16,
+     "spread_moved": 8.797404732313949e-09,
+     "spread_gap": 2.3319215420325517e-09,
+     "iterations": 38,
+     "omega": 3.75398656881253,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 4.818279543128717e-16,
+     "spread_moved": 8.196078448981796e-09,
+     "spread_gap": -2.352038344634521e-09,
+     "iterations": 25,
+     "omega": 1.3748784673981962,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 0,
+    "events": "event_name",
+    "leads": 3
+   },
+   "score": -1.8344511037338602,
+   "holdout_days": 39715,
+   "parameters": 1457,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 3.4860765260991375e-16,
+     "spread_moved": 9.679653014901017e-09,
+     "spread_gap": 2.4976238823699575e-09,
+     "iterations": 39,
+     "omega": 3.804361636321961,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 2.301081593513233e-16,
+     "spread_moved": 5.642448048417171e-09,
+     "spread_gap": -1.630475977784385e-09,
+     "iterations": 27,
+     "omega": 1.3633629107433964,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 1,
+    "events": "event_type",
+    "leads": 0
+   },
+   "score": -1.8382036019684347,
+   "holdout_days": 39715,
+   "parameters": 1295,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 5.740187266906395e-16,
+     "spread_moved": 1.290063053599658e-08,
+     "spread_gap": 3.0768607614377716e-09,
+     "iterations": 40,
+     "omega": 3.97501715721818,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 5.068275507547609e-16,
+     "spread_moved": 8.090709847107939e-09,
+     "spread_gap": -2.507029809118546e-09,
+     "iterations": 30,
+     "omega": 1.3375741611488117,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 1,
+    "events": "event_type",
+    "leads": 3
+   },
+   "score": -1.8379148549756272,
+   "holdout_days": 39715,
+   "parameters": 1307,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 4.934887469317167e-16,
+     "spread_moved": 1.200733564236239e-08,
+     "spread_gap": 2.8412760992461278e-09,
+     "iterations": 39,
+     "omega": 3.99359928356435,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 5.380541990858115e-16,
+     "spread_moved": 8.334553679118886e-09,
+     "spread_gap": -2.5830922989522235e-09,
+     "iterations": 30,
+     "omega": 1.33921028574281,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 1,
+    "events": "event_name",
+    "leads": 0
+   },
+   "score": -1.8321625002519542,
+   "holdout_days": 39715,
+   "parameters": 1373,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 7.327905279321573e-16,
+     "spread_moved": 1.4603400817540476e-08,
+     "spread_gap": 3.469630576822719e-09,
+     "iterations": 40,
+     "omega": 3.97624692349959,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 5.444342455867834e-16,
+     "spread_moved": 8.413932848358005e-09,
+     "spread_gap": -2.5870713382827664e-09,
+     "iterations": 26,
+     "omega": 1.3460610240434072,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 1,
+    "events": "event_name",
+    "leads": 3
+   },
+   "score": -1.8318919270955503,
+   "holdout_days": 39715,
+   "parameters": 1463,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 4.6248834800939e-16,
+     "spread_moved": 1.1559582358188075e-08,
+     "spread_gap": 2.767641223478185e-09,
+     "iterations": 38,
+     "omega": 3.9569721017301456,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 3.8013932148881583e-16,
+     "spread_moved": 7.045891623083183e-09,
+     "spread_gap": -2.1577277765602933e-09,
+     "iterations": 26,
+     "omega": 1.3437376703949484,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 2,
+    "events": "event_type",
+    "leads": 0
+   },
+   "score": -1.8385840691710889,
+   "holdout_days": 39715,
+   "parameters": 1301,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 1.2060679337379042e-16,
+     "spread_moved": 5.866058211953156e-09,
+     "spread_gap": 1.4227994328134375e-09,
+     "iterations": 39,
+     "omega": 3.931484438958821,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 5.54308324582536e-16,
+     "spread_moved": 8.56967493292989e-09,
+     "spread_gap": -2.584714334795392e-09,
+     "iterations": 28,
+     "omega": 1.34927547810197,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 2,
+    "events": "event_type",
+    "leads": 3
+   },
+   "score": -1.8383024924768732,
+   "holdout_days": 39715,
+   "parameters": 1313,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 1.1040216011682163e-16,
+     "spread_moved": 5.626973791649973e-09,
+     "spread_gap": 1.3575063286475797e-09,
+     "iterations": 39,
+     "omega": 3.9442734713274272,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 5.953165809661623e-16,
+     "spread_moved": 8.887754936931592e-09,
+     "spread_gap": -2.6757319729057938e-09,
+     "iterations": 28,
+     "omega": 1.3518693480891786,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 2,
+    "events": "event_name",
+    "leads": 0
+   },
+   "score": -1.8325220321562967,
+   "holdout_days": 39715,
+   "parameters": 1379,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 1.4724180482610853e-16,
+     "spread_moved": 6.506809334747117e-09,
+     "spread_gap": 1.5656194106662345e-09,
+     "iterations": 40,
+     "omega": 3.942207743902483,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 6.076405240549464e-16,
+     "spread_moved": 8.967695212838412e-09,
+     "spread_gap": -2.705834338031874e-09,
+     "iterations": 27,
+     "omega": 1.3553671072437528,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "spec": {
+    "zero_inflated": true,
+    "harmonics": 2,
+    "events": "event_name",
+    "leads": 3
+   },
+   "score": -1.8321987783849678,
+   "holdout_days": 39715,
+   "parameters": 1469,
+   "fits": {
+    "FOODS_1": {
+     "items": 16,
+     "half_decrement": 1.380315904393266e-16,
+     "spread_moved": 6.295803231916009e-09,
+     "spread_gap": 1.517167945678646e-09,
+     "iterations": 38,
+     "omega": 3.9383598474083725,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    },
+    "FOODS_2": {
+     "items": 4,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    },
+    "FOODS_3": {
+     "items": 30,
+     "half_decrement": 4.546448040162557e-16,
+     "spread_moved": 7.754888034967737e-09,
+     "spread_gap": -2.3422657174596224e-09,
+     "iterations": 26,
+     "omega": 1.352034224573724,
+     "omega_at_floor": false,
+     "columns_on_no_fitted_day": [],
+     "standard_error_above_5": {
+      "of_the_department": [],
+      "of_items": {
+       "log_k": 1
+      }
+     }
+    }
+   }
+  }
+ ],
+ "selected": {
+  "spec": {
+   "zero_inflated": true,
+   "harmonics": 1,
+   "events": "event_name",
+   "leads": 0
+  },
+  "score": -1.8321625002519542,
+  "parameters": 1373
+ },
+ "holdout_checks": {
+  "days": 39715,
+  "coverage_by_pit": {
+   "0.5": 0.49628033287347567,
+   "0.8": 0.793201359357374
+  },
+  "coverage_by_interval": {
+   "0.5": 0.7261236308699484,
+   "0.8": 0.912854085358177
+  },
+  "coverage_by_interval_expected": {
+   "0.5": 0.7257767193102935,
+   "0.8": 0.9144239389228761
+  },
+  "pit_histogram": [
+   0.1121876451623711,
+   0.11076170507677076,
+   0.10693344413642769,
+   0.102489042066371,
+   0.10075503432337607,
+   0.09864455102380898,
+   0.0959685087733455,
+   0.09059956397240276,
+   0.08704950998487127,
+   0.09461099548025487
+  ],
+  "pearson_dispersion": 1.1370744016401504,
+  "mean_pearson_residual": -0.04549079997803342,
+  "residual_autocorrelation": {
+   "1": 0.11794309210415972,
+   "7": 0.06755521459504633,
+   "28": 0.03944636606214161
+  }
+ },
+ "fits": {
+  "primary": {
+   "FOODS_1": {
+    "items": 16,
+    "half_decrement": 1.3018034084175148e-10,
+    "spread_moved": 5.061441864505985e-06,
+    "spread_gap": 1.8415214805697553e-06,
+    "iterations": 33,
+    "omega": 2.5642619772395294,
+    "omega_at_floor": false,
+    "columns_on_no_fitted_day": [],
+    "standard_error_above_5": {
+     "of_the_department": [],
+     "of_items": {}
+    }
+   },
+   "FOODS_2": {
+    "items": 4,
+    "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+   },
+   "FOODS_3": {
+    "items": 30,
+    "half_decrement": 4.1002370509868043e-10,
+    "spread_moved": 7.495149750118188e-06,
+    "spread_gap": -2.1936146744682577e-06,
+    "iterations": 24,
+    "omega": 1.2655340816484146,
+    "omega_at_floor": false,
+    "columns_on_no_fitted_day": [],
+    "standard_error_above_5": {
+     "of_the_department": [],
+     "of_items": {
+      "log_k": 1
+     }
+    }
+   }
+  },
+  "keeps_suspect_days": {
+   "FOODS_1": {
+    "items": 16,
+    "half_decrement": 1.0074765318922193e-10,
+    "spread_moved": 6.4253556643736834e-06,
+    "spread_gap": 1.0775649631101009e-06,
+    "iterations": 37,
+    "omega": 4.6401365257419505,
+    "omega_at_floor": false,
+    "columns_on_no_fitted_day": [],
+    "standard_error_above_5": {
+     "of_the_department": [],
+     "of_items": {
+      "logit_pi": 1
+     }
+    }
+   },
+   "FOODS_2": {
+    "items": 4,
+    "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+   },
+   "FOODS_3": {
+    "items": 30,
+    "half_decrement": 3.232844184140669e-16,
+    "spread_moved": 6.957938867509796e-09,
+    "spread_gap": -1.7005173950116832e-09,
+    "iterations": 62,
+    "omega": 4.2932047010181,
+    "omega_at_floor": false,
+    "columns_on_no_fitted_day": [],
+    "standard_error_above_5": {
+     "of_the_department": [],
+     "of_items": {
+      "log_k": 1
+     }
+    }
+   }
+  },
+  "unpooled": {
+   "FOODS_1": {
+    "items": 16,
+    "half_decrement": 5.1366110689090286e-12,
+    "spread_moved": 0.0,
+    "spread_gap": null,
+    "iterations": 13,
+    "omega": null,
+    "omega_at_floor": false,
+    "columns_on_no_fitted_day": [],
+    "standard_error_above_5": {
+     "of_the_department": [],
+     "of_items": {}
+    }
+   },
+   "FOODS_2": {
+    "items": 4,
+    "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+   },
+   "FOODS_3": {
+    "items": 30,
+    "half_decrement": 4.537961112796948e-11,
+    "spread_moved": 0.0,
+    "spread_gap": null,
+    "iterations": 13,
+    "omega": null,
+    "omega_at_floor": false,
+    "columns_on_no_fitted_day": [],
+    "standard_error_above_5": {
+     "of_the_department": [],
+     "of_items": {
+      "log_k": 1,
+      "elasticity": 1
+     }
+    }
+   }
+  }
+ },
+ "test_stores_fit": "passed",
+ "days": {
+  "suspect": {
+   "items": 50,
+   "share": 0.217
+  },
+  "outside_span": {
+   "items": 17,
+   "share": 0.003
+  },
+  "by_class": {
+   "short": {
+    "items": 15,
+    "suspect": {
+     "items": 15,
+     "share": 0.208
+    },
+    "outside_span": {
+     "items": 6,
+     "share": 0.009
+    }
+   },
+   "medium": {
+    "items": 15,
+    "suspect": {
+     "items": 15,
+     "share": 0.234
+    },
+    "outside_span": {
+     "items": 5,
+     "share": 0.0
+    }
+   },
+   "non_perishable": {
+    "items": 20,
+    "suspect": {
+     "items": 20,
+     "share": 0.212
+    },
+    "outside_span": {
+     "items": 6,
+     "share": 0.001
+    }
+   }
+  },
+  "item_stores_with_no_sale": 0,
+  "items_with_an_unscored_holdout_day": 46
+ },
+ "source_counts": {
+  "candidates": [
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 35,
+    "edge_elastic": 3,
+    "wrong_sign": 5,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 11,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 16,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 6,
+    "weak": 0,
+    "edge_inelastic": 36,
+    "edge_elastic": 3,
+    "wrong_sign": 5,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 11,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 35,
+    "edge_elastic": 3,
+    "wrong_sign": 5,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 11,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 16,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 6,
+    "weak": 0,
+    "edge_inelastic": 36,
+    "edge_elastic": 3,
+    "wrong_sign": 5,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 11,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 6,
+    "weak": 0,
+    "edge_inelastic": 37,
+    "edge_elastic": 2,
+    "wrong_sign": 5,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 12,
+      "edge_elastic": 0,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 6,
+    "weak": 0,
+    "edge_inelastic": 37,
+    "edge_elastic": 2,
+    "wrong_sign": 5,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 12,
+      "edge_elastic": 0,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 6,
+    "weak": 0,
+    "edge_inelastic": 36,
+    "edge_elastic": 2,
+    "wrong_sign": 6,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 11,
+      "edge_elastic": 0,
+      "wrong_sign": 2
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 6,
+    "weak": 0,
+    "edge_inelastic": 36,
+    "edge_elastic": 2,
+    "wrong_sign": 6,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 11,
+      "edge_elastic": 0,
+      "wrong_sign": 2
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 35,
+    "edge_elastic": 2,
+    "wrong_sign": 6,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 3,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 0,
+      "wrong_sign": 2
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 6,
+    "weak": 0,
+    "edge_inelastic": 36,
+    "edge_elastic": 2,
+    "wrong_sign": 6,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 11,
+      "edge_elastic": 0,
+      "wrong_sign": 2
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 35,
+    "edge_elastic": 2,
+    "wrong_sign": 6,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 3,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 0,
+      "wrong_sign": 2
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 35,
+    "edge_elastic": 2,
+    "wrong_sign": 6,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 3,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 0,
+      "wrong_sign": 2
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 0,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 5,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 3,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 16,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 5,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 3,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 16,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 5,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 3,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 16,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 5,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 3,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 16,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 35,
+    "edge_elastic": 4,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 2,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 35,
+    "edge_elastic": 4,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 2,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 6,
+    "weak": 0,
+    "edge_inelastic": 35,
+    "edge_elastic": 5,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 10,
+      "edge_elastic": 3,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 5,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 9,
+      "edge_elastic": 3,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 8,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 4,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 3,
+      "weak": 0,
+      "edge_inelastic": 9,
+      "edge_elastic": 2,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 8,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 4,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 3,
+      "weak": 0,
+      "edge_inelastic": 9,
+      "edge_elastic": 2,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 7,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 5,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 2,
+      "weak": 0,
+      "edge_inelastic": 9,
+      "edge_elastic": 3,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   },
+   {
+    "items": 50,
+    "data": 8,
+    "weak": 0,
+    "edge_inelastic": 34,
+    "edge_elastic": 4,
+    "wrong_sign": 4,
+    "by_class": {
+     "short": {
+      "items": 15,
+      "data": 4,
+      "weak": 0,
+      "edge_inelastic": 8,
+      "edge_elastic": 1,
+      "wrong_sign": 2
+     },
+     "medium": {
+      "items": 15,
+      "data": 3,
+      "weak": 0,
+      "edge_inelastic": 9,
+      "edge_elastic": 2,
+      "wrong_sign": 1
+     },
+     "non_perishable": {
+      "items": 20,
+      "data": 1,
+      "weak": 0,
+      "edge_inelastic": 17,
+      "edge_elastic": 1,
+      "wrong_sign": 1
+     }
+    }
+   }
+  ],
+  "primary": {
+   "items": 50,
+   "data": 11,
+   "weak": 0,
+   "edge_inelastic": 33,
+   "edge_elastic": 2,
+   "wrong_sign": 4,
+   "by_class": {
+    "short": {
+     "items": 15,
+     "data": 4,
+     "weak": 0,
+     "edge_inelastic": 8,
+     "edge_elastic": 1,
+     "wrong_sign": 2
+    },
+    "medium": {
+     "items": 15,
+     "data": 5,
+     "weak": 0,
+     "edge_inelastic": 9,
+     "edge_elastic": 0,
+     "wrong_sign": 1
+    },
+    "non_perishable": {
+     "items": 20,
+     "data": 2,
+     "weak": 0,
+     "edge_inelastic": 16,
+     "edge_elastic": 1,
+     "wrong_sign": 1
+    }
+   }
+  },
+  "keeps_suspect_days": {
+   "items": 50,
+   "data": 8,
+   "weak": 0,
+   "edge_inelastic": 19,
+   "edge_elastic": 2,
+   "wrong_sign": 21,
+   "by_class": {
+    "short": {
+     "items": 15,
+     "data": 5,
+     "weak": 0,
+     "edge_inelastic": 3,
+     "edge_elastic": 0,
+     "wrong_sign": 7
+    },
+    "medium": {
+     "items": 15,
+     "data": 2,
+     "weak": 0,
+     "edge_inelastic": 4,
+     "edge_elastic": 1,
+     "wrong_sign": 8
+    },
+    "non_perishable": {
+     "items": 20,
+     "data": 1,
+     "weak": 0,
+     "edge_inelastic": 12,
+     "edge_elastic": 1,
+     "wrong_sign": 6
+    }
+   }
+  },
+  "unpooled": {
+   "items": 50,
+   "data": 9,
+   "weak": 0,
+   "edge_inelastic": 30,
+   "edge_elastic": 4,
+   "wrong_sign": 6,
+   "no_estimate": 1,
+   "by_class": {
+    "short": {
+     "items": 15,
+     "data": 4,
+     "weak": 0,
+     "edge_inelastic": 8,
+     "edge_elastic": 1,
+     "wrong_sign": 2
+    },
+    "medium": {
+     "items": 15,
+     "data": 3,
+     "weak": 0,
+     "edge_inelastic": 8,
+     "edge_elastic": 2,
+     "wrong_sign": 2
+    },
+    "non_perishable": {
+     "items": 20,
+     "data": 2,
+     "weak": 0,
+     "edge_inelastic": 14,
+     "edge_elastic": 1,
+     "wrong_sign": 2,
+     "no_estimate": 1
+    }
+   }
+  },
+  "primary_clustered": {
+   "items": 50,
+   "data": 11,
+   "weak": 0,
+   "edge_inelastic": 33,
+   "edge_elastic": 2,
+   "wrong_sign": 4,
+   "by_class": {
+    "short": {
+     "items": 15,
+     "data": 4,
+     "weak": 0,
+     "edge_inelastic": 8,
+     "edge_elastic": 1,
+     "wrong_sign": 2
+    },
+    "medium": {
+     "items": 15,
+     "data": 5,
+     "weak": 0,
+     "edge_inelastic": 9,
+     "edge_elastic": 0,
+     "wrong_sign": 1
+    },
+    "non_perishable": {
+     "items": 20,
+     "data": 2,
+     "weak": 0,
+     "edge_inelastic": 16,
+     "edge_elastic": 1,
+     "wrong_sign": 1
+    }
+   }
+  }
+ },
+ "not_data_share": {
+  "items": 50,
+  "share": 0.78,
+  "data_skus": {
+   "items": 11,
+   "rest_on_the_department": 0,
+   "share_if_these_count_too": 0.78
+  },
+  "by_class": {
+   "perishable": {
+    "items": 30,
+    "share": 0.7,
+    "data_skus": {
+     "items": 9,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    }
+   },
+   "non_perishable": {
+    "items": 20,
+    "share": 0.9,
+    "data_skus": {
+     "items": 2,
+     "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+    }
+   }
+  }
+ },
+ "drawn_skus": {
+  "items": 11,
+  "rest_on_the_department": 0,
+  "by_source": {
+   "data": {
+    "items": 11,
+    "rest_on_the_department": 0
+   },
+   "weak": {
+    "items": 0,
+    "rest_on_the_department": 0
+   }
+  },
+  "by_rests_on": {
+   "own": {
+    "items": 11,
+    "up": {
+     "median": 1.266878415488079,
+     "p80": 1.3622738800129512,
+     "max": 1.4841072315369155
+    },
+    "down": {
+     "median": 0.4908749446707488,
+     "p80": 0.0,
+     "max": 0.0
+    },
+    "set_by": {
+     "up": {
+      "1.96 s": 9,
+      "suspect days": 2,
+      "pooling": 0
+     },
+     "down": {
+      "1.96 s": 0,
+      "suspect days": 3,
+      "pooling": 8
+     }
+    }
+   },
+   "department": {
+    "items": 0,
+    "up": {
+     "median": null,
+     "p80": null,
+     "max": null
+    },
+    "down": {
+     "median": null,
+     "p80": null,
+     "max": null
+    },
+    "set_by": {
+     "up": {
+      "1.96 s": 0,
+      "suspect days": 0,
+      "pooling": 0
+     },
+     "down": {
+      "1.96 s": 0,
+      "suspect days": 0,
+      "pooling": 0
+     }
+    }
+   }
+  }
+ },
+ "drawn_skus_by_omega": {
+  "by_dept": {
+   "at_its_floor": {
+    "items": 0,
+    "drawn_skus": 0
+   },
+   "elsewhere": {
+    "items": 50,
+    "drawn_skus": 11
+   }
+  }
+ },
+ "items_with_no_own_estimate": 1,
+ "loadings_floored_at_0": 4,
+ "envelope": {
+  "elasticity": {
+   "items": 11,
+   "up": {
+    "median": 1.266878415488079,
+    "p80": 1.3622738800129512,
+    "max": 1.4841072315369155
+   },
+   "down": {
+    "median": 0.4908749446707488,
+    "p80": 0.0,
+    "max": 0.0
+   },
+   "set_by": {
+    "up": {
+     "1.96 s": 9,
+     "suspect days": 2,
+     "pooling": 0
+    },
+    "down": {
+     "1.96 s": 0,
+     "suspect days": 3,
+     "pooling": 8
+    }
+   },
+   "more_than_half_rest_on_the_department": false
+  },
+  "level": {
+   "up": {
+    "median": 1.1230761990897467,
+    "p80": 1.1804008896663576,
+    "max": 1.4640752697242432
+   },
+   "down": {
+    "median": 0.7559082295880858,
+    "p80": 0.5424216305849339,
+    "max": 0.0815786005375094
+   }
+  }
+ },
+ "departments": [
+  {
+   "dept": "FOODS_1",
+   "items": 16,
+   "beta_d": -1.9858674053534024,
+   "s_d": 0.33345513735570126,
+   "omega": 2.5642619772395294,
+   "reference_effect": {
+    "primary": {
+     "rho": -1.3652654730038887,
+     "se": 0.11459987592937278,
+     "beta_d": -1.9858674053534024
+    },
+    "keeps_suspect_days": {
+     "rho": -0.6759659425763572,
+     "se": 0.12557874834032867,
+     "beta_d": 0.0035901215508228417
+    },
+    "unpooled": {
+     "rho": -1.3714372709199454,
+     "se": 0.11464586763397917,
+     "beta_d": null
+    }
+   },
+   "m_lo": 88,
+   "m_hi": 112,
+   "allowed_multipliers": [
+    0.9,
+    1.0,
+    1.1
+   ],
+   "items_at_or_beyond": {
+    "m_lo": 12,
+    "m_hi": 7
+   },
+   "share_off_reference": {
+    "lasting": {
+     "share": 0.128
+    },
+    "other": {
+     "share": 0.03
+    }
+   },
+   "lasting_share_at_level": {
+    "0.9": {
+     "share": 0.666,
+     "by_kind": {
+      "lasting": {},
+      "other": {}
+     }
+    },
+    "1.1": {
+     "share": 0.794,
+     "by_kind": {
+      "lasting": {},
+      "other": {}
+     }
+    }
+   },
+   "price_variation": {
+    "fitted_days_off_reference": {
+     "p10": 542.5,
+     "p25": 634.0,
+     "median": 993.5,
+     "p75": 1282.75,
+     "p90": 1983.0
+    },
+    "sd_log_price_ratio": {
+     "p10": 0.01733270648353228,
+     "p25": 0.02690209717770695,
+     "median": 0.03807782368232286,
+     "p75": 0.04587676696654612,
+     "p90": 0.04705284426770386
+    }
+   }
+  },
+  {
+   "dept": "FOODS_2",
+   "items": 4,
+   "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+  },
+  {
+   "dept": "FOODS_3",
+   "items": 30,
+   "beta_d": -1.4376087413462102,
+   "s_d": 0.1736515260148731,
+   "omega": 1.2655340816484146,
+   "reference_effect": {
+    "primary": {
+     "rho": -1.3100169212158257,
+     "se": 0.0500944495893529,
+     "beta_d": -1.4376087413462102
+    },
+    "keeps_suspect_days": {
+     "rho": -1.3340947837558021,
+     "se": 0.05234799436420417,
+     "beta_d": -0.2983932084528486
+    },
+    "unpooled": {
+     "rho": -1.3112447928721902,
+     "se": 0.05012290181170484,
+     "beta_d": null
+    }
+   },
+   "m_lo": 85,
+   "m_hi": 118,
+   "allowed_multipliers": [
+    0.9,
+    1.0,
+    1.1
+   ],
+   "items_at_or_beyond": {
+    "m_lo": 16,
+    "m_hi": 8
+   },
+   "share_off_reference": {
+    "lasting": {
+     "share": 0.134
+    },
+    "other": {
+     "share": 0.028
+    }
+   },
+   "lasting_share_at_level": {
+    "0.9": {
+     "share": 0.606,
+     "by_kind": {
+      "lasting": {},
+      "other": {}
+     }
+    },
+    "1.1": {
+     "share": 0.837,
+     "by_kind": {
+      "lasting": {},
+      "other": {}
+     }
+    }
+   },
+   "price_variation": {
+    "fitted_days_off_reference": {
+     "p10": 523.8000000000001,
+     "p25": 694.0,
+     "median": 1044.0,
+     "p75": 1740.0,
+     "p90": 2592.3999999999996
+    },
+    "sd_log_price_ratio": {
+     "p10": 0.02338565370195153,
+     "p25": 0.03214941134582977,
+     "median": 0.04272365036760196,
+     "p75": 0.06067309495031925,
+     "p90": 0.070599879239653
+    }
+   }
+  }
+ ],
+ "level_correlation": {
+  "FOODS_1": {
+   "items": 16,
+   "mean_pairwise": {
+    "CA_2": [
+     0.004562620350417775,
+     0.0062515302412947445,
+     0.0063591408172225675,
+     0.005609044135657238,
+     0.005218283551818104,
+     0.00395713927337488,
+     0.0029225207752314446
+    ],
+    "CA_3": [
+     0.0032629676907495113,
+     0.005951574041434767,
+     0.006106408683802774,
+     0.005764955455525067,
+     0.006525813147280779,
+     0.005624209671000013,
+     0.003379602290181349
+    ],
+    "TX_1": [
+     0.0025250608503367762,
+     0.0034972590494148914,
+     0.0036591899590351436,
+     0.003820645027265594,
+     0.0023903947082587547,
+     0.002692523208173177,
+     0.00213311455973703
+    ],
+    "TX_3": [
+     0.0022859916552238958,
+     0.0033490784459206204,
+     0.0028987980373171704,
+     0.002864756646692938,
+     0.0020422094927464644,
+     0.0024219128381146445,
+     0.0015763600630023392
+    ],
+    "WI_1": [
+     0.003486714147161729,
+     0.0067271885962291245,
+     0.006695124524337108,
+     0.007673763640459501,
+     0.004260769234150618,
+     0.0023360677494640215,
+     0.0044201494748566566
+    ],
+    "WI_2": [
+     0.0038197481791340413,
+     0.004933945310797035,
+     0.005211149739386123,
+     0.006154922382655181,
+     0.0036779956324493788,
+     0.00208771819910439,
+     0.003116163351811559
+    ]
+   },
+   "largest": 0.007673763640459501
+  },
+  "FOODS_2": {
+   "items": 4,
+   "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+  },
+  "FOODS_3": {
+   "items": 30,
+   "mean_pairwise": {
+    "CA_2": [
+     0.003325143324345417,
+     0.002729183733726304,
+     0.002752436535336982,
+     0.002257632784431921,
+     0.0018415361769379183,
+     0.0010649233329145062,
+     0.000736565333799651
+    ],
+    "CA_3": [
+     0.00435068100976161,
+     0.0034787676413935136,
+     0.0037087049995588213,
+     0.003490524751946536,
+     0.002685688915733329,
+     0.001990817081984214,
+     0.0013342219282292827
+    ],
+    "TX_1": [
+     0.00214757840159726,
+     0.0028929119246045216,
+     0.003037843825295749,
+     0.0023371285140380864,
+     0.0017682115039575014,
+     0.0011314546326963459,
+     0.0008465743332407747
+    ],
+    "TX_3": [
+     0.002580396259386473,
+     0.0024856918403259477,
+     0.0025619138689500537,
+     0.002105318463653936,
+     0.0016262716406231122,
+     0.0010271679306459406,
+     0.0009242832408797082
+    ],
+    "WI_1": [
+     0.0032056634254885724,
+     0.002880846234342212,
+     0.0033050559397646865,
+     0.0028225354033354923,
+     0.001919488147502576,
+     0.0016348038004105059,
+     0.0009731439643810777
+    ],
+    "WI_2": [
+     0.00354038268220121,
+     0.002493052834440353,
+     0.003477702605460711,
+     0.00300069447623185,
+     0.002056610681725675,
+     0.001646433301597181,
+     0.0010418289374194269
+    ]
+   },
+   "largest": 0.00435068100976161
+  }
+ },
+ "deep_discounts": {
+  "0.50 to 0.70": {
+   "items": 8,
+   "median_lift": 1.070935264275771,
+   "largest_lift": 1.9353811661083047,
+   "the_largest": {
+    "items": 1,
+    "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+   }
+  },
+  "below 0.50": {
+   "items": 0,
+   "says": "the data hold no comparison"
+  }
+ },
+ "lift_above_8": {
+  "data": {
+   "items": 11,
+   "skus_with_such_days": 2
+  },
+  "weak": {
+   "items": 0,
+   "skus_with_such_days": 0
+  },
+  "edge_inelastic": {
+   "items": 33,
+   "skus_with_such_days": 0
+  },
+  "edge_elastic": {
+   "items": 2,
+   "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+  },
+  "wrong_sign": {
+   "items": 4,
+   "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+  }
+ },
+ "perishables_without_a_markdown": {
+  "by_dept": {
+   "FOODS_1": {
+    "items": 16,
+    "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+   },
+   "FOODS_2": {
+    "items": 4,
+    "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+   },
+   "FOODS_3": {
+    "items": 30,
+    "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+   }
+  }
+ },
+ "dispersion_limits": {
+  "train_and_dev": {
+   "item_stores": 300,
+   "floored": 0,
+   "capped": 0
+  },
+  "holdout": {
+   "items": 0,
+   "item_stores": 0,
+   "score_at_k_min": null,
+   "score_at_k_hat": null
+  }
+ },
+ "questions_for_hari": {
+  "sources": true,
+  "sources_counted_again": false,
+  "drawn_skus": false,
+  "dispersion": false,
+  "markdowns": false
+ },
+ "jobs": 4,
+ "seconds": {
+  "reading": 9.343576041981578,
+  "candidates": 39.90101695805788,
+  "refits": 8.879264499992132,
+  "total": 58.327386542223394,
+  "cpu": 149.863494
+ },
+ "memory_bytes": {
+  "main_process": 311443456,
+  "largest_worker": 616972288
+ }
+}
