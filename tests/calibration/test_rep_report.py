@@ -449,14 +449,15 @@ def test_both_fits_in_print(home):
                 "| All | c | 15 | 1.00 | 1.00 | 1.00 | 2.00 | 2.00 |", "| Perishable, under 2 units a day | c | 5 | 1.00 | 1.00 | 1.50 | 2.00 | 2.00 |", "| Perishable, under 2 units a day | the mean | 5 | 0.50 | 0.50 | 0.75 | 1.00 | 1.00 |",
                 "| Perishable, under 2 units a day | 25.0% | 10.0% |", "| Perishable, 2 units a day or more | 25.0% | 40.0% |", "| Not perishable | none | none |"):
         assert row in text, row
+    assert "About 50% to 75% of the item-stores have a plain size of 2 or less" in text  # the worlds' sizes; of the other fit's it is 75% to 90%
 
 
 @pytest.mark.parametrize("change,says,never", [
     ({}, ["**It does not fire.**", "The ratio of c has a median of 1.00 over all item-stores and of 1.50 over the perishable ones that sell less than 2 units a day.",
           "have a ratio of 1.10 or more are 25.0% of the perishable item-stores and hold 10.0% of their expected sales value at list", "pass one of the two limits by themselves", "real stockouts are the likelier reason"], ["It fires", "looks away"]),
     ({"price": 1.01}, ["**It fires.** The two fits differ where it matters. That does not say which of them is right.", "a second time", "exploratory", "25.0% of the perishable item-stores and hold 10.1%"], ["does not fire"]),
-    ({"unchanged": [("a4", "S1")]}, ["**It does not fire.**", "Their two shares are not shown", "real stockouts"], ["and hold"]),
-    ({"unchanged": [("a4", "S1")], "price": 10.0}, ["**It fires.**", "Their two shares are not shown"], ["and hold"]),
+    ({"unchanged": [("a4", "S1")]}, ["**It does not fire.**", "The two shares of those with a ratio of 1.10 or more are not shown", "real stockouts"], ["and hold"]),
+    ({"unchanged": [("a4", "S1")], "price": 10.0}, ["**It fires.**", "The two shares of those with a ratio of 1.10 or more are not shown"], ["and hold"]),
     ({"changed": [("b0", "S2")]}, ["**It does not fire.**", "looks away from where the two fits differ, which D-0445 names as a sign against it"], ["It fires"]),
     ({"unchanged": [(f"{g}{i}", "S1") for g in "ab" for i in range(5)]}, ["**It does not fire.**", "None of the perishable item-stores that sell less than 2 units a day has a ratio of 1.10 or more."], ["pass one of the two limits", "looks away", "and hold"])],
     ids=["on both limits", "above one", "closed", "closed, and it fires", "more fast than slow", "the same in both fits"])

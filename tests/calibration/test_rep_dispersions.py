@@ -181,6 +181,15 @@ def test_a_share_closes_if_it_would_give_away_a_few_items(run):
     assert of_shares(whole)[FAST] == [0.45, pytest.approx(36 / 50)] and report["trigger"]["fires"]
 
 
+def test_a_share_closes_if_a_few_items_are_outside_it(run):
+    """b0 is the only perishable item left beside a0 to a4, which are all in the share at both stores: the rest of it would be b0's."""
+    table, estimates = input_d(changed=[(f"a{i}", "S2") for i in range(5)])
+    for x in table["fitted"]["skus"][6:10]:
+        x["shelf_class"] = "non_perishable"
+    report, whole = run(table, estimates)
+    assert of_shares(report)[SLOW] == [None, None] and of_shares(whole)[SLOW][0] == pytest.approx(10 / 12) and report["trigger"]["fires"]
+
+
 def test_a_small_row_closes_alone(run):
     """b0 is not perishable here, so four faster perishables are left; and by class every row closes."""
     table, estimates = input_d()
