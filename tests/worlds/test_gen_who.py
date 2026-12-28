@@ -2,7 +2,6 @@
 own folder (2.2, D-0307, V9). ./h run exec sets the variables; worldkit.registered does the same in this process."""
 import json
 import math
-import os
 import re
 import shutil
 import subprocess
@@ -19,12 +18,12 @@ OTHERS = ["dev", "tune", "official", "analysis"]  # every registered kind but sm
 @pytest.fixture
 def small_set(tmp_path):
     """TINY's files, under the study's label or as they are, and the command on them in a run of some kind or in none."""
-    def go(kind, fitted: bool):
+    def go(kind, fitted: bool, **other):
         t = K.labelled_as_fitted(K.tables(K.TINY)) if fitted else K.tables(K.TINY)
         args = K.argv(K.write(tmp_path / "in", t), tmp_path / "out", *([] if fitted else ["--simulated"]))
         if kind is None:
             return K.command(*args)
-        with K.registered(kind, tmp_path / "R-simulated"):
+        with K.registered(kind, tmp_path / "R-simulated", **other):
             return K.command(*args)
     return go
 
@@ -51,6 +50,16 @@ def test_the_studys_worlds_are_written_in_a_registered_run_only(small_set, tmp_p
     monkeypatch.setattr(K.gen(), "uncommitted", all_committed)
     done = small_set(kind, fitted=True)
     assert done.status == 2 and "run" in done.text and nothing_written(tmp_path), done.text
+
+
+@pytest.mark.parametrize("other, says", [({"RUN_ID": None}, "HARNESS_RUN_ID"), ({"RUN_DIR": None}, "HARNESS_RUN_DIR"), ({"MOCK": "1"}, "HARNESS_MOCK")],
+                         ids=["no run ID", "no run folder", "a mock run"])
+def test_a_kind_alone_makes_no_registered_run(small_set, tmp_path, monkeypatch, other, says):
+    """Protocol 3.5: every writing is a registered run, and the paper counts them. Without an ID or a folder the ledger has no
+    such run, and nothing may rest on a mock run (integrity-auditor r1, major). The message names what is wrong."""
+    monkeypatch.setattr(K.gen(), "uncommitted", all_committed)
+    done = small_set("analysis", fitted=True, **other)
+    assert done.status == 2 and says in done.text and "registered run" in done.text and nothing_written(tmp_path), done.text
 
 
 def test_the_studys_worlds_come_from_committed_code_only(small_set, tmp_path, monkeypatch):
@@ -109,17 +118,7 @@ def test_a_change_or_a_new_file_in_the_code_counts_as_uncommitted(tmp_path):
     """2.2: under src, analysis, scripts and configs/params, or in uv.lock. In a repository of its own, with nobody's
     settings. Where git cannot answer, that is no sign that all is committed."""
     K.gen()
-    for part in ("src/storegym", "analysis/calibration", "scripts", "configs/params"):
-        shutil.copytree(K.ROOT / part, tmp_path / part, ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copy(K.ROOT / "uv.lock", tmp_path / "uv.lock")
-    for place in ("docs/a.md", "tests/a.py"):
-        (tmp_path / place).parent.mkdir()
-        (tmp_path / place).write_text("beside the code\n")
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "HARNESS_", "PYTHONPATH"))}
-    env |= {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "PYTHONDONTWRITEBYTECODE": "1"}
-    for args in (["init", "-q"], ["add", "-A"], ["-c", "user.name=nobody", "-c", "user.email=nobody", "commit", "-qm", "all"]):
-        subprocess.run(["git", *args], cwd=tmp_path, env=env, check=True)
-    done = subprocess.run([sys.executable, "-c", PROBE], cwd=tmp_path, env=env, capture_output=True, text=True, check=False)
+    done = subprocess.run([sys.executable, "-c", PROBE], cwd=K.repository(tmp_path), env=K.environment(), capture_output=True, text=True, check=False)
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
     named = {"a new file": "new.py", "a new file, staged": "new.py", "a file gone": "text.py"}
@@ -130,6 +129,41 @@ def test_a_change_or_a_new_file_in_the_code_counts_as_uncommitted(tmp_path):
             assert paths, case
         else:
             assert any(named.get(case, case) in p for p in paths), (case, paths)
+
+
+# ---------------------------------------------------------------- the simulator that runs is the committed one
+AS_IF_COMMITTED = """
+import sys
+import scripts.worlds as worlds
+worlds.uncommitted = lambda: []  # the tree that the tests run from is another matter
+sys.exit(worlds.main(sys.argv[1:]))
+"""
+
+
+@pytest.mark.parametrize("mode", ["--out", "--against"])
+def test_an_installed_simulator_that_differs_from_the_committed_one_is_refused(tmp_path, mode):
+    """What runs is the installed storegym, while git and result.json speak of src/storegym. A command that skips uv's sync can
+    leave an old copy installed, and every world would name the hash of code that did not make it (prof-stats r1, major;
+    integrity-auditor r1, blocking). In real processes that find a copy of their own first. An equal copy is taken; with one
+    line more in one file the same command is refused, and it names the file."""
+    K.gen()
+    inputs, installed, run_dir = K.write(tmp_path / "in", K.labelled_as_fitted(K.tables(K.TINY))), tmp_path / "installed" / "storegym", tmp_path / "R-simulated"
+    shutil.copytree(K.ROOT / "src" / "storegym", installed, ignore=shutil.ignore_patterns("__pycache__"))
+    run_dir.mkdir()
+    env = K.environment(installed.parent, K.ROOT, **K.run_variables("analysis", run_dir))
+
+    def start(mode, folder):
+        args = K.argv(inputs, folder)
+        args[args.index("--out")] = mode
+        return subprocess.run([sys.executable, "-c", AS_IF_COMMITTED, *args], cwd=K.ROOT, env=env, capture_output=True, text=True, check=False)
+    done = start("--out", tmp_path / "set")
+    assert done.returncode == 0, done.stdout + done.stderr
+    (run_dir / "result.json").unlink()
+    with open(installed / "assign.py", "a") as f:
+        f.write("# another state of this file\n")
+    done = start(mode, tmp_path / {"--out": "another set", "--against": "set"}[mode])
+    assert done.returncode == 2 and "assign.py" in done.stdout and "installed" in done.stdout, done.stdout + done.stderr
+    assert not (tmp_path / "another set").exists() and not (run_dir / "result.json").exists()
 
 
 # ---------------------------------------------------------------- what a registered run keeps
@@ -152,6 +186,7 @@ def test_result_json_counts_the_worlds_and_names_the_code(full):
     from analysis.calibration import fit
     result = result_of(full)
     told = flat(result)
+    assert set(told) == {"metrics", "worlds", "checked", "data_origin", "worlds_by_family", "code", "index_sha256", "index", "truncated_mass", "shelf_life_pairs", "fewest_unique_items", "split_test"}
     assert (told["worlds"], told["checked"], told["data_origin"]) == (486, 486, "simulated")
     assert told["worlds_by_family"] == Counter(w["family"] for w in full.worlds.values())
     assert result["code"] == {**fit.code_version(), "generator": K.sha256(K.ROOT / "scripts" / "worlds.py")}

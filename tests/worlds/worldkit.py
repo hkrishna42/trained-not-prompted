@@ -24,6 +24,11 @@ NAMES THAT THE TESTS CHOSE, because neither the words nor the interface give the
 the arguments --secret and --secret-sha256; `secret` as the last argument of world_key() and build(), and as the key of the
 file's SHA-256 in the index's inputs; open/arms.json with its keys; scripts/draw_secret.py with its option --decision for
 the script that draws the secret part. Each stands in one place, here or in test_draw_secret.py.
+
+TWO OF THE GENERATOR'S OWN NAMES that the tests replace, though no interface gives them: uncommitted(), which either script
+asks for the uncommitted files, so that a test need not run from a clean tree; and base_worlds(params, test_params, calendar,
+roles, secret), which makes the train, dev and test worlds, because only there can a fault be put into a world that the split
+test then has to find.
 """
 from __future__ import annotations
 
@@ -37,6 +42,8 @@ import json
 import math
 import os
 import re
+import shutil
+import subprocess
 import sys
 from dataclasses import dataclass
 from functools import cached_property
@@ -168,8 +175,8 @@ CHOSEN = {  # env_spec 15.3: (default, range)
 
 
 def operating_file() -> dict:
-    """The study's operating file in short: its 48 rows, with the keys that storegym.params.load and the generator read.
-    The values are env_spec 15's defaults and ranges, which are assumptions and no data."""
+    """The study's operating file in short: its header, and its 48 rows with the keys that storegym.params.load and the
+    generator read. The values are env_spec 15's defaults and ranges, which are assumptions and no data."""
     source = {"spec_row": "env_spec 15.1", "registered_data_file": None, "field": None}
     rows = [{"id": p, "label": "DATA", "source": dict(source)} for p in DATA]
     rows += [{"id": p, "label": "ASSUMPTION", "spec_default": a, "spec_range": b} for p, (a, b) in TEXT.items()]
@@ -177,8 +184,10 @@ def operating_file() -> dict:
     lead = next(r for r in rows if r["id"] == "P38")
     lead |= {"label": "CITED", "cited": [{"ref": "a simulated reference", "locator": "none", "classes": ["short", "medium", "non_perishable"], "decision": "D-0124"}],
              "range_basis": {"label": "ASSUMPTION", "decision": "D-0116"}}
-    return {"file": "simulated: the operating parameters of the generator's tests", "status": "for tests only",
-            "classification_band": {"parameter": "P30", "basis": "G1 default", "decision": "D-0107", "ledger_seq": 569, **copy.deepcopy(CHOSEN["P30"][0])}, "parameters": rows}
+    text = {"path": "a simulated path", "version": "none", "commit": "none", "sha256": "none"}
+    return {"file": "simulated: the operating parameters of the generator's tests", "task": "none", "status": "for tests only", "spec": dict(text), "protocol": dict(text),
+            "classification_band": {"parameter": "P30", "basis": "G1 default", "decision": "D-0107", "ledger_seq": 569, **copy.deepcopy(CHOSEN["P30"][0])},
+            "conventions": "a simulated note on the rows", "parameters": rows}
 
 
 # ---------------------------------------------------------------- the tables of a set
@@ -278,7 +287,7 @@ def tables(shape) -> Tables:
     def read(purpose, table, stores, a, b):
         weeks = (b - 1) // 7 - (a - 1) // 7 + 1
         return {"purpose": purpose, "table": table, "stores": sorted(stores), "items": n, "rows": n * len(stores) * (weeks if table == "prices" else 1), "first_day": a, "last_day": b,
-                **({"not_whole_cents": 0} if table == "prices" else {})}
+                **({"not_whole_cents": 0} if table == "prices" and purpose != "sku_rule" else {})}  # that read converts no price
 
     effects, rows = _fit(shape, ours, shape.windows["train"] + shape.windows["dev"], 0, last_dev)
     test_effects, test_rows = _fit(shape, theirs, shape.windows["test"], 1, shape.T)
@@ -292,10 +301,13 @@ def tables(shape) -> Tables:
         "item_stores": rows, "envelope": copy.deepcopy(shape.envelope),
         "inputs": [read("sku_rule", "prices", ours + theirs, first - 182, shape.T), read("sku_rule", "sales", ours, first, last), read("P22", "sales", ours, first, last),
                    read("fit", "sales", ours, 1, last_dev), read("fit", "prices", ours, 1, last_dev), read("P19_P20", "prices", ours, first - 182, last)]}
-    params = {**copy.deepcopy(operating), "file": "simulated: a parameter file for the generator's tests", "data_origin": "simulated", "fitted": fitted}
+    params = {**copy.deepcopy(operating), "file": "simulated: a parameter file for the generator's tests"}
+    rest_on = {k: params.pop(k) for k in ("task", "spec", "protocol")}  # fit.py moves these three
+    params |= {"operating_parameters_from": {"path": "a simulated path", "sha256": None, **rest_on}, "data_origin": "simulated", "fitted": fitted}
     for row in params["parameters"]:
         if row["label"] == "DATA":
             row["source"] |= {"registered_data_file": "a simulated file", "field": "a simulated field"}
+            row |= {"status": "fitted", "value_at": "a simulated place"}
     test_params = {"data_origin": "simulated", "specification": dict(shape.spec), "windows": window("test"), "departments": test_effects, "item_stores": test_rows,
                    "inputs": [read("test_fit", "sales", theirs, 1, shape.T), read("test_fit", "prices", theirs, 1, shape.T)], "report": {"note": "simulated"}}
     return Tables(operating, params, test_params, _calendar(shape))
@@ -319,15 +331,16 @@ def sha256(path) -> str:
 
 
 def write(folder, t: Tables) -> Path:
-    """The five files. The calendar's hash goes into the parameter file, and that file's into the test stores' (2.4). The
-    secret part is "the only content" of its file (V18), so no line feed follows it."""
+    """The five files. The hashes of the operating file and the calendar go into the parameter file, and that file's into the
+    test stores' (2.4). The secret part is "the only content" of its file (V18), so no line feed follows it."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     put = lambda key, content: (folder / NAMES[key]).write_text(json.dumps(content, indent=1, allow_nan=False) + "\n")
     lines = [",".join(t.calendar[0]), *(",".join(map(str, row.values())) for row in t.calendar)]
     (folder / NAMES["calendar"]).write_text("\n".join(lines) + "\n")
     put("operating", t.operating)
-    put("params", {**t.params, "fitted": {**t.params["fitted"], "calendar_sha256": sha256(folder / NAMES["calendar"])}})
+    put("params", {**t.params, "operating_parameters_from": {**t.params["operating_parameters_from"], "sha256": sha256(folder / NAMES["operating"])},
+                   "fitted": {**t.params["fitted"], "calendar_sha256": sha256(folder / NAMES["calendar"])}})
     put("test_params", {**t.test_params, "parameters_sha256": sha256(folder / NAMES["params"])})
     (folder / NAMES["secret"]).write_text(t.secret)
     return folder
@@ -379,15 +392,43 @@ def build(folder, t: Tables):
     return gen().build(read("params"), read("test_params"), read("operating"), calendar, t.secret)
 
 
+def run_variables(kind: str, folder, **other) -> dict[str, str]:
+    """What ./h run exec sets for a run of this kind with this folder (tools/harness.py, c_run). `other` gives one of them
+    another value, RUN_ID="..." for HARNESS_RUN_ID, and None leaves it out."""
+    names = {"RUN_ID": Path(folder).name, "RUN_DIR": str(folder), "RUN_KIND": kind, "WORLDS": "", "SEED": "", "CONFIG": "", "MOCK": "0", "INPUTS": "", **other}
+    return {f"HARNESS_{name}": value for name, value in names.items() if value is not None}
+
+
 @contextlib.contextmanager
-def registered(kind: str, folder):
+def registered(kind: str, folder, **other):
     """Within it this process is in a registered run of this kind with this folder, as ./h run exec would start it. The
     generator reads the kind when its command starts, and storegym when it is imported, so both are set."""
     import storegym.world
     Path(folder).mkdir(parents=True, exist_ok=True)
-    names = {"HARNESS_RUN_KIND": kind, "HARNESS_RUN_DIR": str(folder), "HARNESS_RUN_ID": Path(folder).name, "HARNESS_WORLDS": ""}
-    with mock.patch.dict(os.environ, names), mock.patch.object(storegym.world, "_RUN_KIND", kind):
+    with mock.patch.dict(os.environ, run_variables(kind, folder, **other)), mock.patch.object(storegym.world, "_RUN_KIND", kind):
         yield
+
+
+def environment(*path, **more) -> dict[str, str]:
+    """The variables of a real process that a test starts: this one's without git's, the harness's and Python's search path,
+    which is `path`, then nobody's settings for git, and `more`."""
+    mine = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "HARNESS_", "PYTHONPATH"))}
+    return {**mine, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": os.pathsep.join(map(str, path)), **more}
+
+
+def repository(folder) -> Path:
+    """A git repository of its own with a copy of the code that the two scripts rest on, and two files beside it. All of it is
+    committed."""
+    folder = Path(folder)
+    for part in ("src/storegym", "analysis/calibration", "scripts", "configs/params"):
+        shutil.copytree(ROOT / part, folder / part, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy(ROOT / "uv.lock", folder / "uv.lock")
+    for place in ("docs/a.md", "tests/a.py"):
+        (folder / place).parent.mkdir()
+        (folder / place).write_text("beside the code\n")
+    for args in (["init", "-q"], ["add", "-A"], ["-c", "user.name=nobody", "-c", "user.email=nobody", "commit", "-qm", "all"]):
+        subprocess.run(["git", *args], cwd=folder, env=environment(), check=True)
+    return folder
 
 
 def labelled_as_fitted(t: Tables) -> Tables:

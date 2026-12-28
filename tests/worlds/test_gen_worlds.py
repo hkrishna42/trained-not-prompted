@@ -219,13 +219,21 @@ def test_the_worlds_follow_another_operating_file(tmp_path):
         assert len(w["skus"]["log_base"]) == 30 + T and len(w["calendar"]["events"]) == len(w["calendar"]["snap"]) == T + 12
 
 
-def test_another_book_lead_time_is_followed_or_refused(tmp_path):
-    """The list of fixed inputs is written for a lead time of one day (2.6), so a refusal would do. A silent 1 would not."""
-    t = K.tables(K.TINY)
-    K.set_parameter(t, "P38", default={"short": 1, "medium": 1, "non_perishable": 3})
-    K.gen()
-    try:
-        worlds = K.build(tmp_path, t).worlds
-    except ValueError:
-        return
-    assert {tuple(w["skus"]["lead_time"]) for w in worlds.values()} == {(3, 1, 3, 1, 1)}
+def test_the_order_in_which_a_file_lists_its_rows_moves_no_world(tmp_path, tiny):
+    """A department's number is its place in ascending dept_id (V3 and 2.5), an item-store is known by its two names and an
+    effect by its column's. So a file in another order gives the same worlds, unless the generator refuses it, which the
+    words leave to it."""
+    assert tiny.index
+    for part in ("departments", "item_stores", "events"):
+        t = K.tables(K.TINY)
+        for table in (t.params["fitted"], t.test_params):
+            if part == "events":
+                for d in table["departments"]:
+                    d["effects"]["events"] = dict(reversed(d["effects"]["events"].items()))
+            else:
+                table[part].reverse()
+        try:
+            worlds = K.build(tmp_path / part, t).worlds
+        except ValueError:
+            continue
+        assert worlds == tiny.worlds, part

@@ -4,6 +4,7 @@ The study's own operating file gives the ranges here, since 8.2's three tables a
 are marked, and test-engineer's report lists them: READING A, the words of an "inside" label; READING B, a class's own end."""
 import json
 import math
+from fractions import Fraction
 
 import pytest
 import worldkit as K
@@ -115,6 +116,16 @@ def test_a_location_between_two_levels_is_labelled_at_itself(factor, value, beyo
     assert text == {"inside": f"inside {RANGE}", "beyond": f"beyond {RANGE}"}.get(label, f"beyond {RANGE} {label}")  # READING A
 
 
+@pytest.mark.parametrize("scale, beyond", [(Fraction(16, 17), set()), (Fraction(18, 17), set()), (Fraction(14, 15), {"non-perishable"}), (Fraction(12, 11), {"non-perishable"})], ids=str)
+def test_a_unit_cost_shift_onto_a_class_s_own_end_is_inside(scale, beyond):
+    """D-0129: "A value moved exactly onto a range end is inside." These are 8.2's class ends in 1 + s_c, where one band edge
+    meets the end of its range exactly. In floating point it can land a hair beyond, and that is no shift beyond the range.
+    A shift that is truly beyond, by a millionth, is labelled so."""
+    label, outwards = K.gen().label, Fraction(1_000_001, 1_000_000) if scale > 1 else Fraction(999_999, 1_000_000)
+    assert classes(label("s_c", float(scale - 1), NARROW, STUDY)[1]) == beyond
+    assert classes(label("s_c", float(scale * outwards - 1), NARROW, STUDY)[1]) == (EVERY if beyond else {"non-perishable"})
+
+
 # ---------------------------------------------------------------- 8.2, other ranges than the study's
 def test_the_labels_and_levels_follow_p38():
     """Short 1 to 3, medium 1 to 2, non-perishable 1 to 5: the own ends are +2, +1 and +4, and the grid's +4 is enough."""
@@ -161,6 +172,21 @@ def test_levels_are_added_until_one_reaches_the_end_and_three_at_most(factor, wa
     assert all(x["grid_label"] in (None, "the envelope extends beyond the grid") for x in got.values())
     for name, x in plain.items():
         assert {k: got[name][k] for k in ("value", "x", "added")} == {k: x[k] for k in ("value", "x", "added")}
+
+
+@pytest.mark.parametrize("factor", ["s_b", "s_D"])
+@pytest.mark.parametrize("way", ["up", "down"])
+def test_an_end_exactly_on_a_level_needs_no_level_beyond_it(factor, way):
+    """8.2: levels are added "if the envelope's end lies beyond the grid's outermost level", and "until the first added level
+    is at or beyond the envelope's end". Levels 3 to 6 are the roots' powers of 1, 4/3, 5/3 and 2, up or down. Their
+    logarithms can differ from the envelope's in the last bit, and the count may not."""
+    root, sign = {"s_b": 3, "s_D": 2}[factor], 1 if way == "up" else -1
+    for n in (3, 4, 5, 6):
+        envelope = json.loads(json.dumps(NARROW))
+        envelope["elasticity" if factor == "s_b" else "level"][way] = root ** (sign * n / 3)
+        got = levels(envelope)
+        assert max(x["level"] for x in got.values() if (x["factor"], x["direction"]) == (factor, way)) == n
+        assert got[f"{factor}.{way}{n}"]["label"] == f"inside {STATISTICAL}" and not any(x["grid_label"] for x in got.values())
 
 
 def test_whole_days_are_added_to_the_lead_time():

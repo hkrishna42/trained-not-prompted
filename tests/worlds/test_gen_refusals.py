@@ -14,11 +14,13 @@ import worldkit as K
 from simkit import FITTED
 
 import storegym.world
+from analysis.calibration import m5
 
 
-def refused(done, out, says: str, tables) -> None:
+def refused(done, out, says, tables) -> None:
+    """`says` is a pattern that the message has to have, or several."""
     assert done.status == 2, done.text
-    assert re.search(says, done.text), done.text
+    assert all(re.search(one, done.text) for one in ([says] if isinstance(says, str) else says)), done.text
     assert not K.fitted_shown(tables, done.text) and tables.secret not in done.text, done.text
     assert not out.exists() or not list(out.iterdir())
 
@@ -56,6 +58,18 @@ def the_reserve_store_fitted(t):
     fitted(t)["item_stores"] += [{**copy.deepcopy(r), "store": "SIM_C2"} for r in fitted(t)["item_stores"]]
 
 
+def no_sku_is_drawn(t):
+    """The two drawn SKUs' estimates now lie beyond the band's inelastic edge, with what env_spec 5.2, steps 2 and 3, gives for
+    that. The envelope keeps its ends and counts none."""
+    for sku, g in zip(fitted(t)["skus"], (0.35, 0.45), strict=False):
+        sku.update(beta_tilde=-1.0, source="edge_inelastic", b_hat=1 / g, margin=g)
+    fitted(t)["envelope"]["elasticity"]["drawn_skus"] = 0
+
+
+def another_states_snap_days(t):
+    t.calendar = [{k.replace("snap_CC", "snap_AA"): v for k, v in row.items()} for row in t.calendar]
+
+
 CASES = {  # {what is wrong: (the change, what the message has to name)}. An error names the file or the world, the field and the rule (2.2)
     # the files against each other
     "another mark in the parameter file": (lambda t: t.params.update(data_origin=FITTED), "data_origin"),
@@ -68,8 +82,21 @@ CASES = {  # {what is wrong: (the change, what the message has to name)}. An err
     # the calendar
     "a calendar that begins a week later": (another_first_date, "start_date|calendar"),
     "a calendar one day too short": (lambda t: t.calendar.pop(), "calendar"),
+    "a calendar without the SNAP days of a store's state": (another_states_snap_days, "(?i)snap"),  # env_spec 10, cal_snap
+    "episodes of another length than the windows": (lambda t: K.set_parameter(t, "P02", spec_default="150"), "P02"),  # protocol 3.5: "a 180-day window"
+    # rows whose value the shared code has typed in, so that another one would be ignored without a word (prof-stats r1, minor)
+    "another number of items than the code's": (lambda t: K.set_parameter(t, "P01", spec_default="40"), "P01"),
+    "another number of weeks behind the list price than the code's": (lambda t: K.set_parameter(t, "P08", spec_default="25"), "P08"),
+    "other shares at the price bounds than the code's": (lambda t: K.set_parameter(t, "P21", spec_default="0.02, 0.98"), "P21"),
+    "other shares of the shelf-life classes than the code's": (lambda t: K.set_parameter(t, "P37", default={"short": 0.2, "medium": 0.3, "non_perishable": 0.5}), "P37"),
+    # the elasticity envelope and the sources: it has two ends where a SKU is drawn and none where no SKU is (protocol 8.2; prof-stats r1, minor)
+    "no envelope beside drawn SKUs": (lambda t: fitted(t)["envelope"]["elasticity"].update(up=None, down=None), "envelope"),
+    "an envelope with one end": (lambda t: fitted(t)["envelope"]["elasticity"].update(up=None), "envelope"),
+    "an envelope of another number of drawn SKUs": (lambda t: fitted(t)["envelope"]["elasticity"].update(drawn_skus=3), "envelope"),
+    "an envelope without a drawn SKU": (no_sku_is_drawn, "envelope"),
     # what the shared functions give for the same inputs
     "a store in another state": (lambda t: fitted(t)["stores"].update(SIM_C2="BB"), "store"),
+    "an item-store in another state than its store": (lambda t: t.test_params["item_stores"][0].update(state="BB"), "state"),
     "a window at another place": (a_window_moved, "window"),
     "two SKUs at each other's positions": (positions_swapped, "sku|position|item"),
     "another shelf-life class": (lambda t: fitted(t)["skus"][0].update(shelf_class="medium"), "class"),
@@ -79,9 +106,12 @@ CASES = {  # {what is wrong: (the change, what the message has to name)}. An err
     "another price range": (lambda t: fitted(t)["departments"][0].update(price_range=[2, 7]), "price_range"),
     "an event column left out": (lambda t: fitted(t)["departments"][0]["effects"]["events"].pop("event SIM_Zone"), "event"),
     "an event column too many in the test stores' file": (lambda t: t.test_params["departments"][1]["effects"]["events"].update({"event SIM_Nowhere": 0.125}), "event"),
-    # gaps and doubles
+    # gaps and doubles. A department has seven weekday effects (fit.py's form of the file)
+    "a weekday effect missing": (lambda t: fitted(t)["departments"][0]["effects"]["weekday"].pop(), "weekday"),
+    "an eighth weekday effect in the test stores' file": (lambda t: t.test_params["departments"][1]["effects"]["weekday"].append(0.125), "weekday"),
     "an item-store missing": (lambda t: fitted(t)["item_stores"].pop(), "item.store"),
     "an item-store of a test store missing": (lambda t: t.test_params["item_stores"].pop(), "item.store"),
+    "the reserve store fitted": (the_reserve_store_fitted, "SIM_C2|reserve|item.store"),  # protocol 3.6
     "an item-store twice": (lambda t: fitted(t)["item_stores"].append(copy.deepcopy(fitted(t)["item_stores"][0])), "item.store"),
     "a window missing in one list of an item-store": (lambda t: fitted(t)["item_stores"][0]["level"].pop(), "level|window"),
     "a window twice": (a_window_twice, "window"),
@@ -91,27 +121,33 @@ CASES = {  # {what is wrong: (the change, what the message has to name)}. An err
     "a k above the ceiling": (lambda t: fitted(t)["item_stores"][0].update(k=1_000_000.125), r"\bk\b|dispersion"),
     "a k below the floor in the test stores' file": (lambda t: t.test_params["item_stores"][0].update(k=0.0099), r"\bk\b|dispersion"),
     "a k above the ceiling in the test stores' file": (lambda t: t.test_params["item_stores"][0].update(k=1_000_000.125), r"\bk\b|dispersion"),
-    # storegym.params.load
+    # a book lead time of one day and no other: the list of fixed inputs holds for that one (D-0325)
+    "a book lead time of two days": (lambda t: K.set_parameter(t, "P38", default={"short": 2, "medium": 1, "non_perishable": 1}), "P38"),
+    "a book lead time of three days": (lambda t: K.set_parameter(t, "P38", default={"short": 1, "medium": 1, "non_perishable": 3}), "P38"),
+    # storegym.params.load. Without the label in both files the two agree, and only that function can tell
     "a row without its label": (lambda t: K.row_of(t.params, "P39").pop("label"), "P39|label"),
+    "a row without its label in both files": (lambda t: [K.row_of(table, "P39").pop("label") for table in (t.params, t.operating)], "P39|label"),
 }
-READS = {  # the split test's points 3 to 5 (protocol 3.5), on what was read
-    "the reserve store fitted": (the_reserve_store_fitted, "SIM_C2|reserve|item.store"),
-    "the reserve store read": (lambda t: read_of(fitted(t), "sku_rule", "prices")["stores"].append("SIM_C2"), "SIM_C2|reserve|sku_rule"),
-    "the reserve store read for the test stores' fit": (lambda t: read_of(t.test_params, "test_fit")["stores"].append("SIM_C2"), "SIM_C2|reserve|test_fit"),
-    "a test store read for the fit": (lambda t: read_of(fitted(t), "fit")["stores"].append("SIM_C3"), "fit"),
-    "a test store's price read for the fit": (lambda t: read_of(fitted(t), "fit", "prices")["stores"].append("SIM_C3"), "fit"),
-    "a day after the dev window read for the fit": (lambda t: read_of(fitted(t), "fit").update(last_day=613), "fit"),
-    "a day after the last train window read for P22": (lambda t: read_of(fitted(t), "P22").update(last_day=405), "P22"),
-    "a day after the last train window read for the price bounds": (lambda t: read_of(fitted(t), "P19_P20", "prices").update(last_day=405), "P19_P20"),
-    "a test store's sales read for the SKU rule": (lambda t: read_of(fitted(t), "sku_rule")["stores"].append("SIM_C3"), "sku_rule"),
-    "a train store read for the test stores' fit": (lambda t: read_of(t.test_params, "test_fit")["stores"].append("SIM_C1"), "test_fit"),
-    "the test stores' read in the parameter file": (lambda t: fitted(t)["inputs"].append(copy.deepcopy(read_of(t.test_params, "test_fit"))), "test_fit"),
-    "a read for another purpose": (lambda t: fitted(t)["inputs"].append({**read_of(fitted(t), "fit"), "purpose": "an extra read"}), "purpose|an extra read"),
-    "a read for another purpose in the test stores' file": (lambda t: t.test_params["inputs"].append({**read_of(t.test_params, "test_fit"), "purpose": "an extra read"}), "purpose|an extra read"),
-    "no read for P22": (lambda t: fitted(t)["inputs"].remove(read_of(fitted(t), "P22")), "P22"),
-    "no read for the test stores' fit": (lambda t: t.test_params.update(inputs=[]), "test_fit"),
+READS = {  # the split test's points 3 to 5 (protocol 3.5), on what was read: {what is wrong: (the change, the point that fails)}
+    "the reserve store read": (lambda t: read_of(fitted(t), "sku_rule", "prices")["stores"].append("SIM_C2"), "3"),
+    "the reserve store read for the test stores' fit": (lambda t: read_of(t.test_params, "test_fit")["stores"].append("SIM_C2"), "3"),
+    "a test store read for the fit": (lambda t: read_of(fitted(t), "fit")["stores"].append("SIM_C3"), "4"),
+    "a test store's price read for the fit": (lambda t: read_of(fitted(t), "fit", "prices")["stores"].append("SIM_C3"), "4"),
+    "a day after the dev window read for the fit": (lambda t: read_of(fitted(t), "fit").update(last_day=613), "4"),
+    "a day after the last train window read for P22": (lambda t: read_of(fitted(t), "P22").update(last_day=405), "4"),
+    "a day after the last train window read for the price bounds": (lambda t: read_of(fitted(t), "P19_P20", "prices").update(last_day=405), "4"),
+    # "only the days of the train windows" (env_spec 15.1, P22), and "on the train windows" (protocol 3.4, items 3 and 4)
+    "a day before the first train window read for P22": (lambda t: read_of(fitted(t), "P22").update(first_day=224), "4"),
+    "a day before the first train window read for the SKU rule's sales": (lambda t: read_of(fitted(t), "sku_rule").update(first_day=224), "45"),
+    "a test store's sales read for the SKU rule": (lambda t: read_of(fitted(t), "sku_rule")["stores"].append("SIM_C3"), "5"),
+    "a train store read for the test stores' fit": (lambda t: read_of(t.test_params, "test_fit")["stores"].append("SIM_C1"), "4"),
+    "the test stores' read in the parameter file": (lambda t: fitted(t)["inputs"].append(copy.deepcopy(read_of(t.test_params, "test_fit"))), "4"),
+    "a read for another purpose": (lambda t: fitted(t)["inputs"].append({**read_of(fitted(t), "fit"), "purpose": "an extra read"}), "4"),
+    "a read for another purpose in the test stores' file": (lambda t: t.test_params["inputs"].append({**read_of(t.test_params, "test_fit"), "purpose": "an extra read"}), "4"),
+    "no read for P22": (lambda t: fitted(t)["inputs"].remove(read_of(fitted(t), "P22")), "4"),
+    "no read for the test stores' fit": (lambda t: t.test_params.update(inputs=[]), "4"),
 }
-CASES |= {name: (change, f"{says}|inputs|split") for name, (change, says) in READS.items()}  # or the field of the reads, or the split test, which is the rule
+CASES |= {name: (change, rf"split test.*point [{point}]\b") for name, (change, point) in READS.items()}
 
 
 @pytest.mark.parametrize("fault", CASES)
@@ -123,7 +159,7 @@ def test_the_generator_refuses(tmp_path, fault):
     refused(done, tmp_path / "out", says, t)
 
 
-@pytest.mark.parametrize("fault", [f for f in CASES if f != "a row without its label"])  # main alone asks params.load
+@pytest.mark.parametrize("fault", [f for f in CASES if not f.startswith("a row without its label")])  # main alone asks params.load
 def test_build_refuses_with_a_value_error(tmp_path, fault):
     """2.7 and 2.8: build is the function, and main turns its ValueError into the exit status."""
     t = K.tables(K.TINY)
@@ -170,6 +206,33 @@ def test_another_calendar_file_than_the_fits_is_refused(tmp_path):
     refused(K.command(*K.argv(folder, tmp_path / "out", "--simulated")), tmp_path / "out", "calendar", t)
 
 
+def test_a_parameter_file_that_names_no_calendar_is_refused(tmp_path):
+    """Nobody could tell then whether it is the one that the fit read."""
+    t = K.tables(K.TINY)
+    folder = K.write(tmp_path / "in", t)
+    params, theirs = folder / K.NAMES["params"], folder / K.NAMES["test_params"]
+    before, table = K.sha256(params), json.loads(params.read_text())
+    del table["fitted"]["calendar_sha256"]
+    params.write_text(json.dumps(table))
+    theirs.write_text(theirs.read_text().replace(before, K.sha256(params)))
+    refused(K.command(*K.argv(folder, tmp_path / "out", "--simulated")), tmp_path / "out", "calendar", t)
+
+
+@pytest.mark.parametrize("change", [lambda text: text.replace("{", '{"note": NaN,', 1), lambda text: text.replace("{", '{"note": -Infinity,', 1), lambda text: text[:-20]],
+                         ids=["not a number", "infinity", "cut short"])
+@pytest.mark.parametrize("name", ["params", "test_params", "operating"])
+def test_an_input_that_is_no_json_is_refused_by_its_name(tmp_path, name, change):
+    """D-0323: a refusal that was foreseen. The entry stands where nothing else reads it, and the two files still name each
+    other, so that nothing but the text is wrong."""
+    t = K.tables(K.TINY)
+    folder = K.write(tmp_path / "in", t)
+    path, theirs = folder / K.NAMES[name], folder / K.NAMES["test_params"]
+    before = K.sha256(path)
+    path.write_text(change(path.read_text()))
+    theirs.write_text(theirs.read_text().replace(before, K.sha256(path)))
+    refused(K.command(*K.argv(folder, tmp_path / "out", "--simulated")), tmp_path / "out", rf"\b{name}", t)
+
+
 @pytest.mark.parametrize("function, other, says", [("world_key", lambda *a, **k: 7, "key"), ("world_id", lambda store, first_day, draw: f"{store}-{first_day}-1", r"world_id|\bID\b|\bid\b")])
 def test_two_base_worlds_with_one_key_or_one_id_are_refused(tmp_path, monkeypatch, function, other, says):
     """env_spec 13. A clash cannot be made from outside, so the generator's own function is replaced."""
@@ -189,10 +252,187 @@ def test_a_draw_on_its_limit_is_refused(tmp_path, monkeypatch, which):
         if inspect.signature(real).bind(*args, **named).arguments["limit"] == limit:
             x.flat[0] = limit
         return x
-    for module in (rules, K.gen()):
-        monkeypatch.setattr(module, "log_ratio", on_the_limit, raising=False)
+    replace(monkeypatch, rules, "log_ratio", on_the_limit)
     t = K.tables(K.TINY)
     refused(K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated")), tmp_path / "out", "limit|spread|split", t)
+
+
+# ---------------------------------------------------------------- faults of the generator itself (3.5's split test, 2.6, V1)
+# No input can bring these about, since the files are held to the shared functions first. So one of the functions that the
+# interface names is replaced, and the files agree with what it gives; or base_worlds makes a wrong world from right inputs.
+# The split test then has to ask what was made, and no plan.
+def replace(monkeypatch, module, name, other):
+    """In its module, and among the generator's own names in case it took it from there."""
+    for place in (module, K.gen()):
+        monkeypatch.setattr(place, name, other, raising=False)
+
+
+def a_store_in_two_roles(states, real=m5.split_stores) -> dict:
+    """SIM_C3 as a train-and-dev store too. The roles then bless both of its worlds, so only their days can tell."""
+    found = real(states)
+    return {**found, "train_dev": sorted([*found["train_dev"], *found["test"]])}
+
+
+def sold_at(table, store) -> None:
+    for row in table["item_stores"]:
+        row["store"] = store
+
+
+def the_dev_window_starts_on(first_day):
+    def change(read):
+        read["params"]["fitted"]["windows"][-1].update(first_day=first_day, last_day=first_day + 179, start_date=K.date_of(first_day).isoformat())
+    return change
+
+
+def the_sealed_worlds_at_an_open_store(read):
+    sold_at(read["test_params"], "SIM_C1")
+    read["roles"]["test"] = ["SIM_C1"]
+
+
+def the_open_worlds_at_a_test_store(read):
+    sold_at(read["params"]["fitted"], "SIM_C3")
+    read["roles"]["train_dev"] = ["SIM_C3"]
+
+
+def a_draw_beyond_its_limit(made):
+    skus, r = made["test"][1].world["skus"], 1.0001 * 3 ** (1 / 3)
+    skus["elasticity"][0] *= r / skus["draw_r"][0]
+    skus["draw_r"][0] = r
+
+
+def a_level_beyond_its_limit(made):
+    """The level's draw stands in no field of its own, but every day of log_base has it: it is what is left of a day once
+    env_spec 5.1's log mean is taken away, which comes from the store's own fit without the key. That rest lies strictly
+    within ln(2)/3 of zero, so two limits more bring it beyond, wherever it lies."""
+    for day in made["dev"][0].world["skus"]["log_base"]:
+        day[1] += 2 * K.LIMIT["level"]
+
+
+FAULTS = {  # {what is wrong: (the set, the point, what base_worlds is given, what becomes of its worlds)}
+    "the sealed worlds stand at a train-and-dev store": (K.TINY, 1, the_sealed_worlds_at_an_open_store, None),
+    "the open worlds stand at a test store": (K.TINY, 1, the_open_worlds_at_a_test_store, None),
+    "an open and a sealed world of one store share a day": (K.TINY, 1, the_dev_window_starts_on(462), None),  # 641, the first test day
+    "the dev worlds start 28 days early": (K.TINY, 2, the_dev_window_starts_on(405), None),
+    "a dev world starts 28 days before the day in its ID": (K.TINY, 2, None, lambda made: made["dev"][0].world.update(start_date=K.date_of(405).isoformat())),
+    "a train world has the family dev": (K.FULL, 2, None, lambda made: made["train"][0].world.update(family="dev")),
+    "a draw_r lies beyond its limit": (K.TINY, 6, None, a_draw_beyond_its_limit),
+    "a level's part of log_base lies beyond its limit": (K.TINY, 6, None, a_level_beyond_its_limit),
+}
+
+
+def base_worlds_with(monkeypatch, before=None, after=None) -> None:
+    """The generator's base_worlds makes its worlds from changed copies of what it is given, or they are changed once they are
+    made. The rest of the generator keeps the right inputs."""
+    gen = K.gen()
+    real = gen.base_worlds
+
+    def faulty(*args, **named):
+        given = inspect.signature(real).bind(*args, **named).arguments
+        if before:
+            given = given | {name: copy.deepcopy(given[name]) for name in ("params", "test_params", "roles")}
+            before(given)
+        made = real(**given)
+        if after:
+            after(made)
+        return made
+    monkeypatch.setattr(gen, "base_worlds", faulty)
+
+
+@pytest.mark.parametrize("fault", FAULTS)
+def test_the_split_test_sees_what_stands_in_the_worlds(tmp_path, monkeypatch, fault):
+    """Protocol 3.5: "a unit test over the world configurations". Its points 1, 2 and 6 are asked of the worlds themselves: the
+    store in the ID, the family, start_date and T, draw_r and log_base (prof-stats r1, blocking). The inputs are right in every
+    case, so a plan cannot show the fault. Points 3 to 5 have their cases above, and point 1's two others on keys and places
+    and point 3's on worlds stand below."""
+    shape, point, before, after = FAULTS[fault]
+    t = K.tables(shape)
+    if point == 1 and "share a day" in fault:
+        replace(monkeypatch, m5, "split_stores", a_store_in_two_roles)
+        fitted(t)["item_stores"] += [{**copy.deepcopy(r), "store": "SIM_C3"} for r in fitted(t)["item_stores"]]
+    base_worlds_with(monkeypatch, before, after)
+    done = K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated"))
+    refused(done, tmp_path / "out", rf"split test.*point {point}\b", t)
+
+
+NUMBERS = ("list_price_cents", "level", "level_se", "trend", "k", "zero_share")  # an item-store's own (protocol 3.5, L2)
+
+
+def item_stores_of_the_other_fit(to, source) -> None:
+    theirs = {row["item"]: row for row in source["item_stores"]}
+    for row in to["item_stores"]:
+        row.update({key: copy.deepcopy(theirs[row["item"]][key]) for key in NUMBERS})
+
+
+def effects_of_the_other_fit(to, source) -> None:
+    for mine, theirs in zip(to["departments"], source["departments"], strict=True):
+        mine["effects"] = copy.deepcopy(theirs["effects"])
+
+
+@pytest.mark.parametrize("mix_up", [item_stores_of_the_other_fit, effects_of_the_other_fit])
+@pytest.mark.parametrize("side", ["open", "sealed"])
+def test_a_world_with_the_other_fits_numbers_is_refused(tmp_path, monkeypatch, side, mix_up):
+    """L1 and L2: a train or dev world holds no number that was fitted on a test store, and a test world's own numbers come from
+    its own store. No reader of a world would see such a mix-up. The rows of the two files show it: prices, dispersion and
+    zero share by item and store, and as above what is left of log_base, which has to be one number for all days. The message
+    names a world, and the fit, its file or the rule."""
+    def swapped(given):
+        main, theirs = given["params"]["fitted"], given["test_params"]
+        mix_up(*((main, theirs) if side == "open" else (theirs, main)))
+    base_worlds_with(monkeypatch, swapped)
+    t = K.tables(K.TINY)
+    done = K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated"))
+    refused(done, tmp_path / "out", ({"open": r"SIM_C1-(225|433)-1\b", "sealed": r"SIM_C3-(641|821)-[12]\b"}[side], r"\bfit\b|params|\bL[12]\b"), t)
+
+
+def test_a_moved_world_with_a_key_of_its_own_is_refused(tmp_path, monkeypatch):
+    """Point 1 on the draws, with V4: a sealed world keeps its test world's key."""
+    real = storegym.world.moved
+    replace(monkeypatch, storegym.world, "moved", lambda world, name, **change: {**real(world, name, **change), "world_key": world["world_key"] + (name == "s_b.up1")})
+    t = K.tables(K.TINY)
+    refused(K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated")), tmp_path / "out", "key", t)
+
+
+def test_a_sealed_world_of_an_open_store_and_window_is_refused(tmp_path, monkeypatch, tiny):
+    """Point 1 on the places: here one level's worlds are made from a train world, whose key they rightly keep."""
+    real, train = storegym.world.moved, tiny.pairs("open/train")[0][1]
+    replace(monkeypatch, storegym.world, "moved", lambda world, name, **change: real(train if name == "s_b.up1" else world, name, **change))
+    t = K.tables(K.TINY)
+    refused(K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated")), tmp_path / "out", "store and window|store-window", t)
+
+
+def test_windows_without_protocol_3_3s_gaps_are_refused(tmp_path, monkeypatch):
+    """Point 2. The dev window lies one day late, 27 days before the first test window."""
+    real = m5.windows
+
+    def a_day_late(T):
+        found = real(T)
+        return {**found, "dev": tuple(day + 1 for day in found["dev"])}
+    replace(monkeypatch, m5, "windows", a_day_late)
+    t = K.tables(K.TINY)
+    fitted(t)["windows"][1].update(first_day=434, last_day=613, start_date=K.date_of(434).isoformat())
+    refused(K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated")), tmp_path / "out", "gap", t)
+
+
+def test_a_world_of_the_reserve_store_is_refused(tmp_path, monkeypatch):
+    """Point 3 on the worlds. No read names the store here."""
+    real = m5.split_stores
+
+    def among_the_others(states):
+        found = real(states)
+        return {**found, "train_dev": sorted([*found["train_dev"], found["reserve"]])}
+    replace(monkeypatch, m5, "split_stores", among_the_others)
+    t = K.tables(K.TINY)
+    the_reserve_store_fitted(t)
+    refused(K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated")), tmp_path / "out", "SIM_C2|reserve", t)
+
+
+@pytest.mark.parametrize("split, world_id", [("dev", "SIM_C1-433-1"), ("test", "SIM_C3-821-2")])
+def test_a_fixed_input_that_moves_in_one_base_world_stops_the_run(tmp_path, monkeypatch, split, world_id):
+    """2.6 and protocol 10.10: the list is compared with every base world, a sealed one too. Nobody may open that one to look
+    for the fault, so the message names the field beside the world, as V5 asks (integrity-auditor r1, minor)."""
+    base_worlds_with(monkeypatch, after=lambda made: next(b.world for b in made[split] if b.world["world_id"] == world_id).update(order_fee=0.5))
+    t = K.tables(K.TINY)
+    refused(K.command(*K.argv(K.write(tmp_path / "in", t), tmp_path / "out", "--simulated")), tmp_path / "out", (world_id, "order_fee"), t)
 
 
 # ---------------------------------------------------------------- after the writing (V5)
@@ -211,6 +451,21 @@ def test_every_refused_world_is_named_and_there_is_no_index(tmp_path, monkeypatc
     assert done.status == 1 and all(name in done.text for name in refuses) and "skus.dispersion" in done.text, done.text
     assert len(set(asked)) == 146 and len(list(out.rglob("SIM_*.json"))) == 146
     assert not (out / "index.json").exists() and (out / ".gitignore").exists()
+
+
+def test_a_file_whose_name_is_not_the_id_inside_it_is_refused(tmp_path, monkeypatch):
+    """V1. Two worlds lie under each other's names, and each file reads back as it was built."""
+    gen = K.gen()
+    real, (one, two) = gen.build, (f"sealed/test/SIM_C3-641-{draw}.json" for draw in (1, 2))
+
+    def exchanged(*args, **named):
+        built = real(*args, **named)
+        built.worlds[one], built.worlds[two] = built.worlds[two], built.worlds[one]
+        return built
+    monkeypatch.setattr(gen, "build", exchanged)
+    out = tmp_path / "out"
+    done = K.command(*K.argv(K.write(tmp_path / "in", K.tables(K.TINY)), out, "--simulated"))
+    assert done.status == 1 and one in done.text and two in done.text and not (out / "index.json").exists(), done.text
 
 
 def test_a_file_that_does_not_read_back_as_it_was_built_is_refused(tmp_path, monkeypatch):

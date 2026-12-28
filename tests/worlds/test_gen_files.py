@@ -8,13 +8,14 @@ import subprocess
 
 import numpy as np
 import pytest
+import scipy
 import worldkit as K
 
 import storegym.world
 
 COUNTS = {"full": dict(zip(K.FOLDERS, (4, 2, 12, 12, 34 * 12, 4 * 12), strict=True)), "tiny": dict(zip(K.FOLDERS, (1, 1, 4, 4, 30 * 4, 4 * 4), strict=True))}
 BESIDE = {".gitignore", "index.json", "open/record.json", "sealed/record.json", K.ARMS}  # what is no world
-INDEX = {"data_origin", "numpy", "inputs", "records", "stores", "stores_per_state", "windows", "levels", "reads", "worlds"}
+INDEX = {"data_origin", "numpy", "scipy", "inputs", "records", "stores", "stores_per_state", "windows", "levels", "reads", "worlds"}
 ENTRY = {"path", "world_id", "family", "store", "first_day", "draw", "base_world_id", "level", "sha256", "content_sha256"}
 
 
@@ -61,8 +62,10 @@ def test_git_takes_the_index_and_no_world(tiny, tmp_path):
 
 # ---------------------------------------------------------------- the index
 def test_the_index_has_exactly_the_interfaces_keys(run):
+    """Of the two libraries that the draws go through, both versions (V3 asks for NumPy's; prof-stats r1, minor, for SciPy's,
+    whose truncated normal the draws use)."""
     assert set(run.index) == INDEX and all(set(e) == ENTRY for e in run.index["worlds"])
-    assert run.index["data_origin"] == "simulated" and run.index["numpy"] == np.__version__
+    assert run.index["data_origin"] == "simulated" and (run.index["numpy"], run.index["scipy"]) == (np.__version__, scipy.__version__)
 
 
 def test_the_index_names_every_input_and_every_record_by_its_sha256(run):
