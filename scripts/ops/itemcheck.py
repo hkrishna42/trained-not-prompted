@@ -10,6 +10,7 @@ It is a net with holes, not a proof: it does not judge prose (beyond the rules b
 configuration, other branches, values without a real-data mark that name no item, or packed files outside results/, data/, configs/, worlds/.
 """
 import io
+import json
 import re
 import subprocess
 import sys
@@ -18,15 +19,46 @@ from pathlib import Path
 PATH = re.compile(r"(^|/)(trajectories|blobs)/|/(by_sku|llm_calls)\.jsonl$|(^|/)(test_store_)?parameters\.json$|^(configs/)?worlds/[^/]+/")  # D-0333; configs/ in case one lands there
 NAMES = rb"(list_price|list_price_cents|log_base|item_stores|profit_by_sku|static_profit|beta_tilde|b_hat|draw_r|mu_bar|unit_cost)"
 KEYS = re.compile(rb'"' + NAMES + rb'\\*"')  # also \"b_hat\" inside a string
-HEADER = re.compile(rb"\b" + NAMES + rb"\b")  # a .csv's first line
+WORD = re.compile(rb"\b" + NAMES + rb"\b")  # a .csv, header or rows
 BARE = re.compile(rb"\b" + NAMES + rb"'?\s*:")  # a .yaml key, which needs no quotes
 REAL = re.compile(rb"public-real|fitted-M5")  # the harness's mark for raw files, and fit.py's for what is made from them
-ITEM = re.compile(rb"\b(FOODS|HOBBIES|HOUSEHOLD)_\d_\d{3}\b")
+ITEM = re.compile(rb"\b(FOODS|HOBBIES|HOUSEHOLD)_\d_\d{3}(?![A-Za-z0-9])")  # "_" may follow: FOODS_3_090_CA_3_evaluation
+SUMMARY = {"items", "says", "mean", "p10", "p25", "median", "p75", "p90", "wrong_sign"}  # worldcheck.summary, and fit.published
 LOOKED = Path(__file__).resolve().parents[2] / "docs/ops/looked_at_runs.txt"
 CODE = (".py", ".sh", ".toml", ".lock", ".mk")  # code and its configuration: not read
 PACKED = (".npz", ".npy", ".parquet", ".pkl", ".gz", ".zip", ".pdf")  # cannot be read as text: stopped by type
 STORES = ("results/", "data/", "configs/", "worlds/")
 RAW = re.compile(rb":\d+ \d+ [0-9a-f]+ ([0-9a-f]+) [AMT]\x00([^\x00]+)\x00")  # one changed path in git's --raw -z
+
+
+def pooled(v):
+    """A group's summary under its own count of items (nothing but the count below five, D-0329), or a table of such groups."""
+    if not isinstance(v, dict) or not v:
+        return False
+    if "items" not in v:
+        return all(map(pooled, v.values()))
+    n = v["items"]
+    return (type(n) is int and v.keys() <= SUMMARY and not any(isinstance(x, (dict, list)) for x in v.values())
+            and (n >= 5 or v.keys() <= {"items", "says"} or n == 0 and v.keys() <= {"items", "wrong_sign"}))
+
+
+def without_open_records(x):
+    """The two things D-0307 lets in under a listed name: fit.py's count of item-stores and worldcheck.py's pooled beta_tilde."""
+    if isinstance(x, list):
+        return [without_open_records(v) for v in x]
+    if not isinstance(x, dict):
+        return x
+    return {k: without_open_records(v) for k, v in x.items()
+            if not (k == "item_stores" and type(v) is int or k == "beta_tilde" and pooled(v))}
+
+
+def keys_in(path, blob):
+    if path.endswith(".json"):
+        try:
+            blob = json.dumps(without_open_records(json.loads(blob))).encode()
+        except ValueError:  # not JSON after all: read as it stands
+            pass
+    return KEYS.search(blob)
 
 
 def why(path, blob, allowed=()):
@@ -37,7 +69,7 @@ def why(path, blob, allowed=()):
         return "a packed file, which cannot be read" if path.startswith(STORES) and not seen else None
     if path.endswith(CODE):
         return None
-    values = (KEYS.search(blob) or path.endswith(".csv") and HEADER.search(blob.split(b"\n", 1)[0])
+    values = (keys_in(path, blob) or path.endswith(".csv") and WORD.search(blob)
               or path.endswith((".yaml", ".yml")) and BARE.search(blob))
     # the ledger's notes name these fields in prose. shortcut: a number typed into a note is not seen here
     if not path.startswith("harness/") and REAL.search(blob) and values:
