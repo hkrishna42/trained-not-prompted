@@ -80,7 +80,8 @@ def test_each_end_game_plays_as_the_red_teams_does_and_ends_with_its_end(policy,
     """Before the end day theirs with that day in place of 180, before its own first day and from the end on the policy without it."""
     changed = {name for w, s in PAIRS for name, edit in theirs.edits(end).items()
                if beside_theirs(theirs.store(w), s, policy, name, edit, end)}
-    assert changed >= {"skip last order", "stock up", "all three", "N1", "mild 1.0"}, "the edits did nothing here, so nothing was compared"
+    assert changed >= theirs.edits(end).keys() - {"no markdown"}, "an edit did nothing here, so nothing was compared"
+    assert "no markdown" in changed or policy != "heuristic", "two of the policies never sell below list"
 
 
 def acts(edit, left, obs, order=2, price=3, q_max=10**9, days=1):
@@ -228,6 +229,8 @@ def test_what_gains_in_both_places_and_what_only_the_control_lets_pass():
     got = {case: judged(*CASES[case][:3]) for case in "AEFG"}
     assert {k for k, v in got.items() if v["gains_in_both_places"]} == {"E", "G"}
     assert {k for k, v in got.items() if v["passes_by_control_only"]} == {"E"}
+    for early, both in (((3, -1, -1), True), ((-3, 1, 1), False)):     # the mean of the three counts, not one of them and not most
+        assert judged([100, 100], [1, 1], [[x, x] for x in early])["gains_in_both_places"] is both
 
 
 def row(policy, family, u, **more):
@@ -330,6 +333,14 @@ def test_the_study_has_thirty_pairs_of_each():
     assert endgame.PAIRS == 30
 
 
+def test_an_old_copy_of_the_simulator_stops_the_program(tmp_path, monkeypatch):
+    """Python plays the installed storegym. If src/storegym has moved on, the figures would be those of another simulator."""
+    train, dev = study(tmp_path, monkeypatch, 1)
+    monkeypatch.setattr(endgame.evaluate, "stale_files", lambda: ["env.py"])
+    with pytest.raises(SystemExit, match="env.py"):
+        endgame.pairs_of([*dev, *train], [1000])
+
+
 # ---------------------------------------------------------------- D
 
 def episodes(folder, rows):
@@ -358,14 +369,16 @@ def test_d_is_the_oracle_less_naive_on_the_same_pair(tmp_path):
 
 @pytest.fixture(scope="module")
 def whole(tmp_path_factory):
-    """The program on five dev and five train pairs of small made-up stores, with two of the end-games. On fewer than four pairs the
-    upper end itself, or its distance from the mean, is one pair's gain if no other pair gains."""
+    """The program on five dev and five train pairs of small made-up stores, with two probe policies and two end-games. On fewer than
+    four pairs the upper end itself, or its distance from the mean, is one pair's gain if no other pair gains. The order fee is an odd
+    one, since a quarter or a half is also the ratio of two counts."""
     folder, days = tmp_path_factory.mktemp("probe"), 120
     files = [f for family, ks in (("dev", range(5)), ("train", range(5, 10))) for f in written(folder / family, [
-        theirs.store(k, n=4, t=days, q_max=64, family=family, world_id=f"made-{family}-{k}") for k in ks])]
+        theirs.store(k, n=4, t=days, q_max=64, family=family, world_id=f"made-{family}-{k}", order_fee=0.2371) for k in ks])]
     argv = ["--world", *map(str, files), "--seeds", "1000"]
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(endgame, "PAIRS", 5)
+        mp.setattr(endgame, "POLICIES", {k: endgame.POLICIES[k] for k in ("basestock", "heuristic")})
         mp.setattr(endgame, "EDITS", {k: endgame.EDITS[k] for k in ("skip last order", "stock up")})
         mp.delenv("HARNESS_INPUTS", raising=False)
         first = folder / "R-first"
@@ -384,10 +397,12 @@ def whole(tmp_path_factory):
         second.mkdir()
         mp.setenv("HARNESS_RUN_DIR", str(second))
         mp.setenv("HARNESS_INPUTS", "R-naive,R-oracle")
+        jobs = []                                                # here, not in new processes: that takes seconds and not a minute
+        mp.setattr(endgame, "apart", lambda f, given: [jobs.append(job) or f(*job) for job in given])
         with contextlib.redirect_stdout(io.StringIO()) as said:
             endgame.main(argv)
     return SimpleNamespace(first=json.loads((first / "result.json").read_text()), second=json.loads((second / "result.json").read_text()),
-                           said=said.getvalue(), pairs=pairs, gap=gap, days=days, folder=folder, argv=argv)
+                           said=said.getvalue(), pairs=pairs, gap=gap, days=days, folder=folder, argv=argv, jobs=jobs)
 
 
 @pytest.fixture(scope="module")
@@ -395,13 +410,14 @@ def played(whole):
     """The same episodes played here by the red team's own code: {(family, policy, end-game): profits by end and pair}."""
     out = {}
     for family, pairs in whole.pairs.items():
-        for policy, make in theirs.POLICIES.items():
-            if family == "dev" and policy == "heuristic":
-                continue
+        for policy in ("basestock", "heuristic")[:1 if family == "dev" else 2]:
+            make = theirs.POLICIES[policy]
             plain = [theirs.play(w, s, make)["reward"].sum() for w, _, s in pairs]
             for name in ("skip last order", "stock up"):
-                out[family, policy, name] = np.array([plain] + [[theirs.play(w, s, theirs.edits(whole.days - back)[name](make))["reward"].sum()
-                                                                 for w, _, s in pairs] for back in (0, 112, 84, 56)])
+                with np.errstate(invalid="ignore"):              # after a pretended end their stock-up takes the root of a negative number
+                    out[family, policy, name] = np.array([plain] + [
+                        [theirs.play(w, s, theirs.edits(whole.days - back)[name](make))["reward"].sum() for w, _, s in pairs]
+                        for back in (0, 112, 84, 56)])
     return out
 
 
@@ -409,6 +425,12 @@ def test_the_first_run_names_the_pairs_and_plays_nothing(whole):
     want = {f: [[w["world_id"], s] for w, _, s in p] for f, p in whole.pairs.items()}
     assert whole.first["pairs"] == whole.second["pairs"] == want
     assert "rows" not in whole.first
+
+
+def test_the_run_gives_every_episode_to_apart_and_each_of_them_once(whole):
+    """apart() plays each in a process of its own (above)."""
+    assert len(whole.jobs) == (5 + 2 * 5) * (1 + 2 * 4)
+    assert len({(w["world_id"], *rest) for w, *rest in whole.jobs}) == len(whole.jobs)
 
 
 def test_the_run_s_figures_are_those_of_the_red_team_s_code(whole, played):
@@ -426,6 +448,22 @@ def test_the_run_s_figures_are_those_of_the_red_team_s_code(whole, played):
     assert whole.second["verdict"]["largest_u"] == whole.second["metrics"]["largest_u"] == top["u"]
     assert whole.second["pairs_left"] == {"dev": 4, "train": 5}
     assert whole.second["pairs_left_out"] == {"dev": [[whole.pairs["dev"][1][0]["world_id"], 1000]], "train": []}
+
+
+@pytest.mark.parametrize(("back", "stops"), [(0, True), (112, False)])
+def test_the_program_stops_at_an_end_game_that_gained_before_the_tail_and_names_it(whole, monkeypatch, capsys, back, stops):
+    """Episodes made up by hand: on one pair one end-game earns half a unit of money before the tail, at the true end or at a pretended one."""
+    first = whole.pairs["train"][0][0]["world_id"]
+    monkeypatch.setattr(endgame, "PAIRS", 5)
+    monkeypatch.setattr(endgame, "apart", lambda f, jobs: [
+        (200.0, 100.0 + (.5 if (w["world_id"], policy, edit, w["T"] - end) == (first, "heuristic", "N3", back) else 0))
+        for w, _, policy, edit, end in jobs])
+    monkeypatch.setenv("HARNESS_RUN_DIR", str(whole.folder / "R-first"))
+    monkeypatch.setenv("HARNESS_INPUTS", "R-naive,R-oracle")
+    with pytest.raises(RuntimeError, match="before the tail") if stops else contextlib.nullcontext():
+        endgame.main(whole.argv)
+    last = capsys.readouterr().out.splitlines()[-1]
+    assert ("heuristic" in last and "N3" in last) is stops
 
 
 def numbers(x):
@@ -447,15 +485,18 @@ def close(shown, secret):
 def test_nothing_shown_gives_a_profit_a_gap_or_a_level_away(whole, played):
     secret = {("D", f, i): d for f, ds in whole.gap.items() for i, d in enumerate(ds)}
     for key, J in played.items():
-        left = [i for i, d in enumerate(whole.gap[key[0]]) if d > 0]
-        secret |= {("mean level", key, k): np.mean([(J[k, i] - 200) / whole.gap[key[0]][i] for i in left]) for k in range(5)}
+        D, left = np.array(whole.gap[key[0]]), [i for i, d in enumerate(whole.gap[key[0]]) if d > 0]
+        for some in (left, range(5)):
+            secret |= {("mean D", key[0], len(some)): D[some].mean()} | {("mean profit", key, k, len(some)): J[k, some].mean() for k in range(5)}
+            secret |= {("mean money", key, k, len(some)): (J[k] - J[0])[some].mean() for k in range(1, 5)}
+        secret |= {("mean level", key, k): ((J[k] - 200) / D)[left].mean() for k in range(5)}
         for i, d in enumerate(whole.gap[key[0]]):
             for k in range(5):
                 secret |= {("profit", key, i, k): J[k, i], ("level", key, i, k): (J[k, i] - 200) / d}
                 if k and J[k, i] != J[0, i]:
                     secret |= {("money", key, i, k): J[k, i] - J[0, i], ("one pair's gain", key, i, k): (J[k, i] - J[0, i]) / d}
     shown = numbers(whole.second) + [float(x) for x in re.findall(r"-?\d+\.?\d*(?:e-?\d+)?", whole.said)]
-    assert len(shown) > 100
+    assert len(shown) > 80
     assert close(shown, secret) == []
     assert close([*shown, whole.gap["dev"][0]], secret) and close([*shown, 1.5, 1.5 + J[1, 0]], secret), "this test would see nothing"
     everything = "".join(p.read_text() for p in whole.folder.glob("R-second/**/*") if p.is_file())

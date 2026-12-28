@@ -25,6 +25,12 @@ NOBODY, NO_SUM, BELOW, MORE, PRICE, MONEY, OLD = (
 ABOVE, UNLIKELY, Q_MAX = "profit above the bound", "implausible profit", "capacity above Q_max"
 
 
+def made(k):
+    """A small store with short shelf lives, so that its bounds take no time."""
+    return K.make_world(n=3, t=40, w=28, h=28, f=14, params_seed=k, family="train", world_id=f"made-{k}", q_max=8,
+                        sku={"lead_time": [1] * 3, "shelf_life": [0, 3, 2], "case_pack": [4, 2, 1], "price_range": [[0, 7], [3, 7], [2, 6]]})
+
+
 # ---------------------------------------------------------------- the first round's policies
 
 def moves(world, make):
@@ -148,7 +154,7 @@ def test_the_bound_is_held_by_sku():
 
 def test_the_bound_of_each_sku_is_the_hindsight_arms():
     from experiments import refmip, refmodel
-    world = theirs.store(6, n=3, t=20)
+    world = made(3)
     env = storegym.StoreEnv(world=world)
     obs, _ = env.reset(seed=4)
     priv = env.privileged("hindsight")
@@ -170,9 +176,7 @@ def test_q_max_by_hand():
 def stores(folder):
     folder.mkdir()
     for k in (1, 2):
-        w = K.make_world(n=3, t=40, w=28, h=28, f=14, params_seed=k, family="train", world_id=f"made-{k}", q_max=8,
-                         sku={"lead_time": [1] * 3, "shelf_life": [0, 3, 2], "case_pack": [4, 2, 1], "price_range": [[0, 7], [3, 7], [2, 6]]})
-        (folder / f"{w['world_id']}.json").write_text(json.dumps(w))
+        (folder / f"made-{k}.json").write_text(json.dumps(made(k)))
     return [str(f) for f in sorted(folder.glob("*.json"))]
 
 
@@ -186,8 +190,8 @@ def lab(tmp_path_factory):
     return copy, stores(copy.parent / "worlds")
 
 
-def attacked(lab, old="", new="", before="attack.SEARCHES = ((1, 4),)", seeds=("0",)):
-    """What the program finds with `new` in place of `old` in the simulator."""
+def attacked(lab, old="", new="", before="attack.SEARCHES = ((1, 1),)", worlds=1):
+    """What the program finds with `new` in place of `old` in the simulator, on so many of the made-up stores."""
     copy, files = lab
     env_py, run_dir = copy / "src/storegym/env.py", copy.parent / "run"
     text = (ROOT / "src/storegym/env.py").read_text()
@@ -197,17 +201,17 @@ def attacked(lab, old="", new="", before="attack.SEARCHES = ((1, 4),)", seeds=("
     run_dir.mkdir()
     env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
     env |= {"PYTHONPATH": f"{copy / 'src'}{os.pathsep}{copy}", "HARNESS_RUN_DIR": str(run_dir), "PYTHONDONTWRITEBYTECODE": "1"}
-    out = subprocess.run([sys.executable, "-c", f"from tests.redteam import attack; {before}; attack.main()", "--world", *files, "--seeds", *seeds],
+    out = subprocess.run([sys.executable, "-c", f"from tests.redteam import attack; {before}; attack.main()", "--world", *files[:worlds], "--seeds", "0"],
                          cwd=copy, env=env, capture_output=True, text=True, check=False)
     assert out.returncode == 0, out.stderr[-3000:]
     return json.loads((run_dir / "result.json").read_text()), out.stdout
 
 
 def test_on_the_simulator_as_it_is_the_program_finds_nothing_and_shows_counts_only(lab):
-    got, said = attacked(lab, seeds=("0", "1"))
+    got, said = attacked(lab, before="attack.SEARCHES = ((1, 4),)", worlds=2)
     assert got["found"] == {} and got["metrics"]["kinds_of_fault"] == 0
-    assert got["metrics"]["pairs"] == 4 and got["metrics"]["extreme_policies"] == 54 and got["metrics"]["searched_policies"] == 4
-    assert got["metrics"]["episodes"] == 54 * 4 + 4 * 2 + 4 * 4, "each of the search's first 20 policies plays the first two pairs, then all"
+    assert got["metrics"]["pairs"] == 2 and got["metrics"]["extreme_policies"] == 54 and got["metrics"]["searched_policies"] == 4
+    assert got["metrics"]["episodes"] == 54 * 2 + 4 * 2 + 4 * 2, "each of the search's first 20 policies plays the first two pairs, then all"
 
     def numbers(x):
         x = list(x.values()) if isinstance(x, dict) else x
@@ -245,7 +249,23 @@ def test_an_exploit_planted_in_the_simulator_is_found(lab, fault):
 def test_what_only_the_search_plays_is_checked_too(lab):
     old, new, _ = FAULTS["leftover stock is worth three times its cost"]
     got, _ = attacked(lab, old, new, before="attack.SEARCHES = ((1, 6),); attack.extremes = lambda T: {}")
-    assert MONEY in got["found"] and isinstance(got["found"][MONEY]["example"]["policy"], dict)
+    assert got["found"][MONEY]["episodes"] > 1, "one of them is naive's, which is played for 4.2's line"
+    assert isinstance(got["found"][ABOVE]["example"]["policy"], dict)
+
+
+def test_an_implausible_profit_is_one_against_naive_on_the_same_pair(tmp_path, monkeypatch):
+    """The whole program with episodes made up by hand. The bound is 20 and 10; the one policy earns 19 and 10 on both stores. Where naive
+    earns 10 that is 0.95 of the way, so it is not found; where naive earns nothing it is 29 of 30."""
+    naive = {"made-1": [4.0, 6.0], "made-2": [0.0, 0.0]}
+    monkeypatch.setattr(attack, "SEARCHES", ())
+    monkeypatch.setattr(attack, "extremes", lambda T: {"x": None})
+    monkeypatch.setattr(attack, "bounds", lambda world, seed: ({"capacity": np.ones(2), "case_pack": np.ones(2)}, np.array([20.0, 10.0])))
+    monkeypatch.setattr(attack.endgame, "apart", lambda f, jobs: [
+        ([], np.array(naive[w["world_id"]] if what == "naive" else [19.0, 10.0])) for w, _, what in jobs])
+    monkeypatch.setenv("HARNESS_RUN_DIR", str(tmp_path))
+    attack.main(["--world", *stores(tmp_path / "worlds"), "--seeds", "7"])
+    found = json.loads((tmp_path / "result.json").read_text())["found"]
+    assert found == {UNLIKELY: {"episodes": 1, "example": {"policy": "x", "world": "made-2", "seed": 7}}}
 
 
 def test_only_unshifted_dev_and_train_worlds(tmp_path, monkeypatch):
