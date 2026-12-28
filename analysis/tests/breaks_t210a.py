@@ -3,7 +3,7 @@ from a checkout whose code and tests are committed:
 
     env PYTHONPYCACHEPREFIX=<a new, empty folder> uv run --locked --no-editable --group figures python analysis/tests/breaks_t210a.py [--jobs N]
 
-Each break takes one point of docs/review_responses/T2.10a-definitions.md out of analysis/realism, in a clone of the last commit,
+Each break takes one point of docs/review_responses/T2.10a-definitions.md out of analysis/realism or of the tests' kit, in a clone of the last commit,
 and names the tests that must turn red. The runner is T2.4a's (tests/calibration/breaks_t24a.py): a break is caught when all of
 its tests pass on the unchanged clone and fail on the break. $HARNESS_RUN_DIR/result.json lists every break.
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[2] / "tests" / "calibration"))
 import breaks_t24a as runner
 
-C, S, P, N, G = "compare.py", "sides.py", "report.py", "rates.py", "figure.py"
+C, S, P, N, G, K = "compare.py", "sides.py", "report.py", "rates.py", "figure.py", "../tests/realism_kit.py"
 ROWS = "test_every_row_by_the_second_implementation"
 LOOKS = "test_the_verdict_on_zero_days_has_two_looks"
 VALUES = "test_the_held_out_side_has_the_simulators_values"
@@ -28,11 +28,25 @@ OPEN = "test_which_rows_are_open"
 APART = "test_nothing_comes_out_by_subtraction"
 COUNTS = "test_the_printed_counts_by_hand"
 LINK = "test_the_link_between_weeks_by_hand"
+DECIDED = "test_a_row_says_where_the_look_that_it_withholds_decides"
 WORLDS_TAIL = "test_high_days_of_a_world_by_the_second_implementation"
 SAYS = "test_what_the_count_says"
 RIGHT = "test_each_row_says_how_often_its_verdict_was_right"
 WEEKDAYS = "test_the_sentence_with_the_weekday_rows"
 LEDGER = "test_a_folder_that_is_not_the_ledgers_run_is_refused"
+OWN_ERROR = "test_where_the_calibrations_own_error_can_hide_a_fault"
+GROUPS = "test_which_groups_print_no_look_over_all_days"
+ONE_LOOK = "test_a_row_without_the_look_over_all_days"
+ALONE = "test_a_row_of_which_the_verdict_alone_is_open"
+NO_MEANS = "test_daily_sales_without_mean_units"
+BEHIND = "test_the_items_behind_each_row_by_hand"
+FOUR = "test_a_number_that_rests_on_days_of_four_items_is_withheld"
+NINE = "test_a_closed_group_of_nine_items_cannot_be_found_from_the_others"
+NO_OTHERS = "test_or_none_for_the_days_lost_to_the_price"
+WHICH = "test_which_days_an_item_loses_to_its_price"
+LOSE = "test_the_days_that_fewer_than_five_items_lose_cannot_be_worked_out"
+BOTH = "test_the_items_are_counted_on_the_days_that_both_sides_have"
+KIT = "test_the_kit_leaves_nothing_in_the_folder_of_the_run_that_it_is_in"
 
 BREAKS = [  # (section, point, file, old, new, tests that must turn red)
     ("1.1", "the zero share thins every count", C, "(1 - self.pi[mine]) * on\n", "1.0 * on\n", ["test_the_count_curve_is_the_negative_binomials"]),
@@ -85,7 +99,7 @@ BREAKS = [  # (section, point, file, old, new, tests that must turn red)
     ("1.6", "a smaller difference may reach farthest", C, "(np.abs(gaps) + own).argmax()", "np.abs(gaps).argmax()", [FARTHEST, "test_a_margin_for_each_moves_a_row_in_one_direction_only"]),
     ("1.6", "a reach of the limit is not inside it", C, "abs(reach) < limit", "abs(reach) <= limit", [FARTHEST]),
     ("1.6", "the reach has its difference's sign", C, "np.copysign(own[far], gaps[far])", "own[far]", [FARTHEST]),
-    ("1.6", "the farthest reach stands in the row's words", P, 'if "farthest" in x:\n        out.append(', "if False:\n        out.append(", ["test_the_farthest_reach_in_words", "test_what_a_verdict_adds"]),
+    ("1.6", "the farthest reach stands in the row's words", P, 'if "farthest" in x and NUMBERS not in gone:', "if False:", ["test_the_farthest_reach_in_words", "test_what_a_verdict_adds"]),
     ("1.6", "and in the table", P, 'if "farthest" in x:\n        out |= ', "if False:\n        out |= ", [TABLE]),
     ("1.6", "not on the in-sample side", P, '"shown_by", "farthest", "farthest_at", "link_between_weeks", "without_each_week")', '"shown_by")', ["test_the_closed_rows_are_those_of_the_comparisons"]),
     ("1.6", "one fault can show in several rows", P, "return [*out, SAME_COUNTS]", "return out", [OPENING]),
@@ -159,7 +173,13 @@ BREAKS = [  # (section, point, file, old, new, tests that must turn red)
     ("4", "a fault of the limit's size stands with both kinds of values", P, '"the_limit_fitted_called_within": ("the limit", "fitted",', '"the_limit_fitted_called_within": ("the limit", "true",', [SAYS, RIGHT, WEEKDAYS]),
     ("4", "what a fault does to other rows is left out", P, ' and (r["fault"] is None or r["comparison"] == rates.FAULTS[r["fault"]].comparison)]', "]", [SAYS, RIGHT]),
     ("4", "a fault that the calibration can hide is named from the mark's own count on", P, 'r["within the limit"] >= rates.fails_at(', 'r["within the limit"] > rates.fails_at(', ["test_where_the_calibrations_own_error_can_hide_a_fault", SAYS]),
-    ("4", "only where its own error goes against the fault", P, "if off is not None and off < 0 else", "if off is not None else", ["test_where_the_calibrations_own_error_can_hide_a_fault"]),
+    ("4", "only where its own error goes against the fault", P, "off <= -NAMED_FROM", "abs(off) >= NAMED_FROM", [OWN_ERROR]),
+    ("4", "and from a tenth of the limit on", P, "off <= -NAMED_FROM", "off < 0", [OWN_ERROR]),
+    ("4", "what it means that the second sentence is missing", P, "    if without:\n", "    if False:\n", [OWN_ERROR, SAYS]),
+    ("4", "is said only where it is missing", P, "    if without:\n", "    if out:\n", [OWN_ERROR]),
+    ("4", "the count that stopped is named", P, "           STOPPED,\n", "", [SAYS]),
+    ("4", "an item that is left out takes its stockouts with it", N, 'for x in (x for x in truth.values["stockouts"] if x["item"] in volume):', 'for x in truth.values["stockouts"]:', ["test_an_item_that_the_rule_leaves_out_takes_its_stockouts_with_it"]),
+    ("4", "the seeds are not those of the count that stopped", "rates.json", '"nb": 20273001', '"nb": 20270001', ["test_the_seeds_are_nobody_elses"]),
     ("4", "the edge rows are out of the range of false claims", P, ' and not (values == "true" and key == rates.THERE and r["row"] in EDGES)', "", [SAYS]),
     ("4", "every row says for which sales its rates hold", P, '"on_recorded_sales": ON_RECORDED_SALES}', '"on_recorded_sales": ""}', ["test_for_which_sales_the_rates_hold"]),
     ("4", "which way each rate moves", P, '("wrong by twice the limit: unlike", "lower", "lower")', '("wrong by twice the limit: unlike", "lower", "higher")', ["test_for_which_sales_the_rates_hold"]),
@@ -181,12 +201,71 @@ BREAKS = [  # (section, point, file, old, new, tests that must turn red)
     ("5", "no more digits than are printed", P, "return None if x is None else float(num(x, marks, digits))", "return None if x is None else float(x)", ["test_the_open_numbers_are_the_closed_ones_as_printed", "test_the_shares_at_an_x_that_is_no_printed_count_stay_closed"]),
     ("5", "a number that looks like a limit gets more of them", P, "while digits < 12 and any(", "while False and any(", ["test_a_rounded_number_does_not_hide_where_it_lies"]),
     ("5", "few items that lose days have no number", P, "if items >= TEN else", "if items else", ["test_what_the_days_left_out_do", APART]),
+    ("5", "the look over all days rests on the long runs of five items", P, 'elif at[0] == "zero_days" and behind[at][RUN] < compare.FEW:', 'elif at[0] == "zero_days" and behind[at][RUN] < 3:', [APART, GROUPS, FOUR]),
+    ("5", "a share rests on the days of five items", P, "if behind[at][kind] < compare.FEW]:", "if behind[at][kind] < 4]:", [APART, FOUR, ALONE]),
+    ("5", "one more group goes where the first could be worked out", P, "(few if others else ", "(False if others else ", [APART, GROUPS, NINE]),
+    ("5", "it is the one with the fewest such items", P, "min(both, key=lambda at: behind[at][RUN])", "max(both, key=lambda at: behind[at][RUN])", [APART, GROUPS]),
+    ("5", "closed groups are among those that print none", P, 'others = [at for at in rows if', 'others = [at for at in is_open if', [GROUPS, NINE]),
+    ("5", "these have ten items between them", P, 'sum(rows[at]["items"] for at in others) < TEN or ', "", [GROUPS, NINE]),
+    ("5", "and five with a day in a long run", P, " or sum(behind[at][RUN] for at in others) < compare.FEW", "", [APART, GROUPS, FOUR]),
+    ("5", "without such others the days lost to the price are those of five items", P, "0 < losing < compare.FEW", "False", [NO_OTHERS, LOSE, FOUR, APART]),
+    ("5", "or nobody's", P, "0 < losing < compare.FEW", "losing < compare.FEW", [NO_OTHERS]),
+    ("5", "five are enough", P, "0 < losing < compare.FEW", "0 < losing <= compare.FEW", [NO_OTHERS, LOSE]),
+    ("5", "and the reason says so", P, "ANOTHER if others else LOST", "ANOTHER", [NO_OTHERS, LOSE, FOUR]),
+    ("5", "a day that T2.4 scores is not lost", P, "(scored & ~record.suspect | counts)", "counts", [WHICH]),
+    ("5", "nor a day in a long run that counts here", P, "(scored & ~record.suspect | counts)", "(scored & ~record.suspect)", [WHICH, LOSE, BEHIND]),
+    ("5", "in a long run that does not it is", P, "(scored & ~record.suspect | counts)", "scored", [WHICH]),
+    ("5", "the days before the window are nobody's loss", P, " | counts)[:, -len(record.week):]", " | counts)", [WHICH]),
+    ("5", "items lose days, not item-stores", P, "len(set(record.item[~kept.all(axis=1)].tolist()))", "int((~kept.all(axis=1)).sum())", [WHICH, BEHIND]),
+    ("5", "T2.4's own days are asked too", P, "items_that_lose_days(record, held.side, ours)", "items_that_lose_days(record, ours, ours)", [BOTH]),
+    ("5", "and their number decides", P, "by_selection), losing)", "by_selection), 0)", [BOTH]),
+    ("5", "the closed file has it", P, ', "items_that_lose_days_to_their_price": losing', "", [BEHIND, "test_what_is_open"]),
+    ("5", "the mean units go with the look or the zero days", P, 'if at[0] == "daily_sales" and not out[at]:', "if False:", [APART, GROUPS, NO_MEANS, FOUR]),
+    ("5", "both means with the zero days", P, "{NUMBERS: MEANS, LOOK: MEAN}", "{NUMBERS: MEAN, LOOK: MEAN}", [GROUPS, NO_MEANS, FOUR]),
+    ("5", "the reason names the first kind of day", P, "too_few(few[0])", "too_few(few[-1])", [ALONE]),
+    ("5", "a kind of day is counted among the days that count", P, "(days[mine] & pair.on[mine])", "days[mine]", [BEHIND]),
+    ("5", "those of both sides", P, "items_behind(compare.Pair(record, ours), by_selection)", "items_behind(compare.Pair(record, held.side), by_selection)", [BOTH]),
+    ("5", "a zero day in a long run is another kind", P, "[zero & ~runs, ~zero]", "[zero, ~zero]", [BEHIND, FOUR]),
+    ("5", "and no day that is not high", P, "[high, ~high & ~runs]", "[high, ~high]", [BEHIND, FOUR]),
+    ("5", "the weekday that fewest items sold on", P, "n = [min(have(mine, d)", "n = [max(have(mine, d)", [BEHIND, FOUR]),
+    ("5", "an event's day is no weekday's", P, "~zero & ~pair.r.event & (", "~zero & (", [BEHIND]),
+    ("5", "the closed file has these numbers", P, '"items_behind": behind[name, row], ', "", [BEHIND, ONE_LOOK]),
+    ("5", "in-sample the look goes too", P, 'if look in x and not (look == "over_all_days"', 'if look in x and not (held and look == "over_all_days"', [APART, ONE_LOOK, TABLE]),
+    ("5", "and the share in long runs", P, 'if name == "zero_days" and not gone else {}', 'if name == "zero_days" else {}', [APART, ONE_LOOK]),
+    ("5", "and its sentence", P, '    if name == "zero_days" and not gone:', '    if name == "zero_days":', [APART, ONE_LOOK, ALONE]),
+    ("5", "and the mean over all days", P, " if not (k == compare.OVER_ALL and MEAN in gone)", "", [APART, ONE_LOOK]),
+    ("5", "in the sentence on the means too", P, 'simulated." if MEAN in gone else', 'simulated." if False else', [APART, ONE_LOOK]),
+    ("5", "without the zero days no sentence on the means", P, "not gone.keys() & {NUMBERS, MEANS}:", "NUMBERS not in gone:", [NO_MEANS]),
+    ("5", "and no means", P, 'out |= {} if MEANS in gone else {"mean_units_a_day": means}', 'out |= {"mean_units_a_day": means}', [NO_MEANS, FOUR]),
+    ("5", "a row with its verdict alone has no limit", P, '("verdict", "a_difference_is_there", "shown_by", "says")', '("verdict", "a_difference_is_there", "shown_by", "limit", "says")', [ALONE, FOUR]),
+    ("5", "nor its farthest reach in words", P, 'if "farthest" in x and NUMBERS not in gone:', 'if "farthest" in x:', [ALONE]),
+    ("5", "nor its link", P, '    if NUMBERS in x["withheld"]:\n        return None\n', "", [ALONE]),
+    ("5", "with one look the link is that look's", P, '(x["after_the_rule"] if LOOK in x["withheld"] else x)["link_between_weeks"]', 'x["link_between_weeks"]', [ONE_LOOK]),
+    ("5", "that weeks hang together is said without the number too", P, "            if compare.linked(a):\n", "            if (open_link(a) or 0.0) > compare.LINKED:\n", [ONE_LOOK, ALONE]),
+    ("5", "what is withheld is said, with the reason", P, "    for what, why in gone.items():\n", "    for what, why in ():\n", [ONE_LOOK, ALONE, NO_MEANS]),
+    ("5", "and stands in the open row", P, '    out |= {"withheld": gone} if gone else {}\n', "", [ONE_LOOK, ALONE, NO_MEANS, TABLE]),
+    ("5", "and in the table", P, "if over or LOOK in gone}", "if over}", [TABLE, ONE_LOOK]),
+    ("5", "no claim says that a number is withheld", P, ".items() if v != WITHHELD}", ".items()}", [TABLE, ONE_LOOK, ALONE]),
+    ("5", "the verdict alone is a claim", P, '        if r["held_out"].get("verdict"):\n', '        if "low" in x:\n', [ALONE]),
+    ("5", "a verdict that the withheld look decides says so", P, 'return out + [DECIDES["held_out"]] * the_withheld_look_decides(x)', "return out", [DECIDED]),
+    ("5", "so does one in-sample", P, "        if the_withheld_look_decides(b):\n", "        if False:\n", [DECIDED]),
+    ("5", "and the table for both", P, ', *r["in_sample"].get("says", [])]', "]", [DECIDED]),
+    ("5", "only where the printed look alone would give another", P, 'return x["verdict"] not in (alone, NO_FLAG)', 'return x["verdict"] != NO_FLAG', [DECIDED]),
+    ("5", "in-sample only unlike is one", P, 'return x["verdict"] not in (alone, NO_FLAG)', 'return x["verdict"] != alone', [DECIDED]),
+    ("5", "nowhere if both looks are printed, or none", P, '    if LOOK not in x["withheld"]:\n', '    if "after_the_rule" not in x:\n', [DECIDED]),
+    ("5", "the caption says that such numbers are not printed", P, ", and neither are numbers that rest on days of fewer than five items", "", ["test_the_figure_is_drawn_from_the_open_file"]),
+    ("5", "the days left out are a share of those that would count", P, "percent of the days that would otherwise count. ", "percent of all days. ", ["test_what_the_days_left_out_do"]),
+    ("5", "the kit's generator has a run folder of its own", K, 'with worldkit.registered("smoke", self.generator):', "if True:", [KIT]),
+    ("5", "no program that the kit starts sees that folder", K, 'patch.delenv("HARNESS_RUN_DIR", raising=False)', "pass", [KIT]),
     ("5", "the program prints nothing", P, "one_recorded_side(found, in_sample)\n", "one_recorded_side(found, in_sample)\n    print(found)\n", ["test_the_program_prints_nothing"]),
     ("5", "a line knows its count", P, '"says": text, "count_run": count_run}', '"says": text}', ["test_every_comparison_set_beforehand_is_in_the_report"]),
     ("5", "the caption says what panel (c)'s intervals cover", P, "The intervals cover all seven at once. ", "", ["test_the_figure_is_drawn_from_the_open_file"]),
     ("5", "the caption asks git", P, "return code == 0", "return True", ["test_the_caption_says_whether_the_definitions_came_first"]),
     ("5", "a repeat of the fit is not the first one", P, 'fits[0]["run_id"], fits[0]["commit"]', 'fits[-1]["run_id"], fits[-1]["commit"]', ["test_a_repeat_of_the_fit_is_not_the_first_one"]),
-    ("5", "a fit through a shell or by its file is a fit", P, 'program.replace(".", "[./]") + r"(\\.py)?(?![\\w.])", " ".join(start["cmd"])', '" -m " + program + "( |$)", " ".join(start["cmd"][:-1])', ["test_a_fit_is_found_however_it_was_started"]),
+    ("5", "a fit through a shell or by its file is a fit", P, 'program.replace(".", "[./]") + r"(\\.py)?(?![\\w.])", command)', '" -m " + program + "( |$)", " ".join(start["cmd"][:-1]))', ["test_a_fit_is_found_however_it_was_started"]),
+    ("5", "a run that asked for help is none", P, '"--help" not in command and ', "", ["test_a_fit_is_found_however_it_was_started", LEDGER]),
+    ("5", "a fit that failed is one", P, 'if e["type"] == "run_start" and runs_of(e["data"], FIT)',
+     'if e["type"] == "run_start" and any(x["type"] == "run_end" and x["data"]["run_id"] == e["data"]["run_id"] and x["data"]["exit"] == 0 for x in ledger()) and runs_of(e["data"], FIT)', ["test_a_fit_that_failed_is_still_the_first_one"]),
     ("5", "a folder has the ledger's files", P, 'need(of["run_end"]["files"].get(name, {}).get("sha") == sha', "need(True", [LEDGER]),
     ("5", "of a run that ended without an error", P, 'need(len(of) == 2 and of["run_end"]["exit"] == 0', "need(len(of) == 2", [LEDGER]),
     ("5", "and of the right program", P, 'need(runs_of(of["run_start"], program)', "need(True", [LEDGER]),
@@ -201,7 +280,8 @@ BREAKS = [  # (section, point, file, old, new, tests that must turn red)
     ("5", "nothing in the figure is smoothed", G, 'drawstyle="steps-post", ', "", ["test_the_curves_are_the_files"]),
     ("5", "the figure shades the limits", G, '2 * a["limit"], color=GRID', 'a["limit"], color=GRID', ["test_the_limits_are_shaded"]),
     ("5", "an interval in the figure is half of its width to each side", G, 'else (x["high"] - x["low"]) / 2', 'else x["high"] - x["low"]', ["test_the_marks_are_the_files"]),
-    ("5", "a row that is not printed says so", G, 'return "not printed" if "not_printed" in x else None if x["verdict"] else "no result"', 'return None if x.get("verdict") else "no result"', ["test_a_row_that_is_not_drawn_says_why"]),
+    ("5", "a row that is not printed says so", G, 'return "not printed"\n', 'return "no result"\n', ["test_a_row_that_is_not_drawn_says_why", "test_a_row_of_which_the_verdict_alone_is_open_is_not_drawn"]),
+    ("5", "a row with its verdict alone is not drawn", G, ' or x["verdict"] and "limit" not in x:', ":", ["test_a_row_of_which_the_verdict_alone_is_open_is_not_drawn"]),
     ("5", "no two group numbers lie on each other", G, "at = min(end, at - 0.075 * longest)", "at = end", ["test_no_two_texts_lie_on_each_other"]),
     ("5", "a figure of simulated sales says so", G, 'if data["data_origin"] == "simulated":', "if False:", ["test_a_figure_from_simulated_sales_says_so_itself"]),
 ]

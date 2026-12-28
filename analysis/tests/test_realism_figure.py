@@ -117,6 +117,17 @@ def test_a_row_that_is_not_drawn_says_why(data, closed):
     assert not figure.panels(closed).axes[0].get_lines() and len(drawn(figure.panels(closed).axes[2], "simulated, held out")) == 21
 
 
+def test_a_row_of_which_the_verdict_alone_is_open_is_not_drawn(data):
+    """T2.10a-expected.md, 17: its numbers rest on days of too few items, on both sides."""
+    withheld = {"the numbers of this row": "fewer than five items have a high day"}
+    rows = [{**r, "held_out": {"items": 10, "verdict": "not settled", "a_difference_is_there": False, "withheld": withheld, "says": []}, "in_sample": {"items": 10, "verdict": "no flag (in-sample)", "withheld": withheld}}
+            if r["comparison"] != "prices" and r["row"] in ("volume group 2", "FOODS_3") else r for r in data["rows"]]
+    axes = figure.panels({**data, "rows": rows}).axes
+    said = [[text.get_text() for text in ax.texts] for ax in axes]
+    assert "not printed: group 2" in said[0] and [of.count("not printed") for of in said[1:]] == [1, 1, 1, 1] and not [t for of in said for t in of if "no result" in t]  # one price row is closed
+    assert len(drawn(axes[1], "simulated, held out")) == 4 == len(drawn(axes[4], "simulated, held out")) and len(drawn(axes[2], "simulated, held out")) == 14 == len(drawn(axes[2], "simulated, in-sample worlds"))
+
+
 def test_an_interval_without_a_bound_reaches_the_panels_edges(data):
     changed = json.loads(json.dumps(data))
     of(changed, "prices")[1]["held_out"] |= {"low": None, "high": None}

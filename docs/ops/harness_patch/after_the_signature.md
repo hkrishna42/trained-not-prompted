@@ -15,7 +15,7 @@
    - `am_apply.py` and `am_place.py` (docs/ops/merge_day) on the two texts; both sha256 must be those of the page: protocol v1.10.0
      b54a01e56b8b59e3b1ac6a09929ebbf447524980fc5024cf90159a27ddceddb2, env_spec 1.7.0 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811
    - commit, `./h freeze add protocol --actor lead --paths docs/RESEARCH_PROTOCOL.md docs/env_spec.md` (version 3), `./h freeze verify`, a ledger note with the hashes
-   - protocol-author closes T2.9b, after a look at every clause of its acceptance. T7.1 owes the lines of the deviations table: D-0372, D-0376, D-0379,
+   - protocol-author closes T2.9b, after a look at every clause of its acceptance. T7.1a owes the lines of the deviations table: D-0372, D-0376, D-0379,
      D-0380, D-0381, D-0387, D-0389, D-0419 (3) if fewer than ten items stand behind the count of plans without a markdown, and D-0409 for each number that T2.4 leaves out.
 3. **The 22 questions:** `./h question answer <ID> "..." --actor lead --signed S`, each with the row of `docs/review_responses/hari-22-2026-12-28.md`.
 4. **T0.10:** it is started (event 3701) and in review. Once the integrity-auditor's verdict is a pass, `./h task done` by the lead, with event S as evidence.

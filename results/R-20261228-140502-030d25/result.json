@@ -1,0 +1,84 @@
+{
+ "metrics": {
+  "worlds": 42
+ },
+ "data_origin": "simulated",
+ "code": {
+  "path": "analysis/calibration",
+  "tree": "e34f6164fee4523e5ab3db45a8ef9c9c29642f728b39403330080cae62a267f5",
+  "files": 8,
+  "rests_on": {
+   "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+   "src/storegym/env.py": "b6c40f7046bea52a0f45f28605686c2abeb781cf5caf7dc768bd83cf85f5e0a3",
+   "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+   "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+   "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+  },
+  "stale_files": [],
+  "commit": "981bdf049e02104ef863df0a22c4ba359d70a1ff",
+  "uncommitted_changes": false
+ },
+ "fit": "/Users/hari/code/retail-sim/results/R-20261228-140235-9368af",
+ "worlds": {
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/dev/SIM_CA_1-1374-1.json": "6ac5e70cd96a841473cb9a7bb39c8f50488d1e05ed527dad2b633cacd873d61d",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/dev/SIM_CA_3-1374-1.json": "aef006e032cd3cb7d4ae7c0c6001524f464c936b1059270a9dc9b8c8968700f3",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/dev/SIM_TX_1-1374-1.json": "2c6d827f7c1ab5359538a9377c40b51c817cd359a52e7d44e41c037e1d294f33",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/dev/SIM_TX_2-1374-1.json": "8f098794095db32b51401458b2f1a7e48b56bfe9d4e6dbf9372676ab20c61e6e",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/dev/SIM_WI_1-1374-1.json": "bf90dea7baee69eabc6fae6c539a144d3ee18d9d89a90bdf1ecbb5fd32387aa2",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/dev/SIM_WI_2-1374-1.json": "4b14f39af2f372547c1fd9301c687a15e5038f1309519e6e018ee1d599c73d16",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_1-1166-1.json": "85114fac7b08f67326c6b9191032b06b1a754e6f412774164ede08566ce5bdd9",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_1-266-1.json": "6e46a97befd36dc1782ffa4bfacd782b0a78f2cdab8c7630ce2d40100cff1f25",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_1-446-1.json": "8466f5bb0694f1d41c67e674343c8f8755dc2cb34ae20d64c1fb828a6901b38b",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_1-626-1.json": "9fa996e9508498b2b6116e125469bb8da3d0150b9eb9e84a5fa8ec41fee22a8e",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_1-806-1.json": "6c25b7698bf0d67fa5513e95b269f883bdb26055b4122123ab32ead09d6ea3a7",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_1-986-1.json": "3b66dd4d59947704371ad57cb20c11cd694313b43741579fbafdfd3ccbbe39a1",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_3-1166-1.json": "89c524d7f5b360719a369b4734b48d5024492a043b477e0ed6336bcc1b9e2754",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_3-266-1.json": "9d5dcb99dbd9036d54a90e1b0e94b74d3ac9255aeaf1d0c9b8257cab1b1858f4",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_3-446-1.json": "11a62008df972bb43ba82b6d409d4dfa04be15a1e2f5a7804abc9196ae948dd3",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_3-626-1.json": "01b842be5cded8996b11f11c443549b5eaaa97f903dee5900f74430ac1f540fd",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_3-806-1.json": "13f8601a7e2be9cfdb4ee408c0873b1c2ac817c98e62ccdcf80407f41b3762c5",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_CA_3-986-1.json": "13d68f1e92e2062cb2ab3e1a6e6f06bce1e8ee22c98b59333feb1511901287e9",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_1-1166-1.json": "46cc1b87b7e04e9d7ad4a86a70e172ba4d66f46e9d8f60f145babd64b33d5066",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_1-266-1.json": "09dcb016c27c32618d26942f5942e705f79012ca71882242fdaf6014d85fa434",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_1-446-1.json": "d5e4e61883a79fb10336aad2fafce5ae3625cae3b1db6a9ee3bff5420c73eb80",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_1-626-1.json": "59a211f9ffad24aecc6ef031d00df3097623aa3cd5de9691b002b54bd2765d96",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_1-806-1.json": "642f9d4216d52468ad8456cc79beceb53370485e7dcd930027dc8deaa6fea83d",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_1-986-1.json": "782ba12103bd6ccc7da6d0b874ae9a410e95d2f83653f3863e90e54214d222c9",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_2-1166-1.json": "a99bfef744117488364a0b12a4c8ce6d0aad31c21a68e2da02592d853056fe22",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_2-266-1.json": "0ed53f24b3553737efdfb36a458e58f9b3c9e3d97ecaf5803357ec1aa807dd49",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_2-446-1.json": "05170d35cd74222afc6817fde4a838ef09162d2efb624853e61a8709f7d90fba",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_2-626-1.json": "5fb0f33855fb736472f4356238cfc446d059776bfc6d631d3bffbf8ae9692ace",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_2-806-1.json": "fdf30bac8a955ae4b416d0002bc13cc04343481b1f85dab37d8712eb85bc2f42",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_TX_2-986-1.json": "14d4a6a829975a438af6765d2f328cce7d7fa666361f58b25150ac6d46389b39",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_1-1166-1.json": "41439a03ad97bdc534b13d7ad1392963bb76546af4fa2e910efd30af3b30033c",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_1-266-1.json": "f55e038ed7869bc574c0d0e7b08edb104a5a412baf54fa5ac23005bd6023d157",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_1-446-1.json": "00c45cacca893b10fa3b26bc418136769008ce5ae1310992b7a32378a1d01af8",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_1-626-1.json": "fad17a6161d3a8b99cdc0d580eb5baf0608e9bcbcfebb38d5bf634c99b4d98c7",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_1-806-1.json": "f6a4541108aa13869cf8782331c094601742fa27c1dfe08c6f4e923b67a87615",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_1-986-1.json": "ff2d60e6fca2c34d4e43f0ddd674e2ef307ff82f16b374ab3dd675d2496d0c0c",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_2-1166-1.json": "ab779d418797b4fa17a194870c71ff0f3d55ee80740d88f311f12df259157850",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_2-266-1.json": "eca1848c4aafeb78abab9cea82b43abc7f5741d467ff5a6f1d3ae52ee4db3f91",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_2-446-1.json": "c12f85c84655abdb9cc07cbfaba003b1e008839643b7ee0d2a5cd5cda959094d",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_2-626-1.json": "9f156950f4444da5c3ccfc7adf53ed83ab619ccf996d10ddf5d350c37dc8b457",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_2-806-1.json": "4f866b573f5fd56655e85ee5ac7961a217c85109fc4179c14dbb8f9995076c2d",
+  "/private/tmp/claude-501/s/266707906230/scratchpad/t24/worlds/open/train/SIM_WI_2-986-1.json": "6ac63463def8759a0baefae7f6ac17a7b7511e3801ca892afb4b3174d08ca56e"
+ },
+ "erratic_and_short_lived": {
+  "items": 50,
+  "by_kind": {
+   "in_the_class": {
+    "items": 2,
+    "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+   },
+   "outside_it": {
+    "items": 50,
+    "says": "values not shown, so that no value of a group of fewer than five items can be read or worked out (D-0329); they are in blobs/result_with_small_groups.json"
+   }
+  }
+ },
+ "more_than": {
+  "share_of_skus": 0.05,
+  "share_of_expected_sales_value_at_list": 0.02
+ },
+ "trigger_fires": true
+}

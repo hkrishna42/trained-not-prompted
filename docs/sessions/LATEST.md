@@ -1,12 +1,11 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T13:24:50Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 58/128 done. Ledger: 4121 events.
+== LAB BRIEF 2026-12-28T14:27:27Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 59/129 done. Ledger: 4199 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.10 [in_progress] lead: Harden Hari's signatures (T0.8 review r1 residuals)
-  T2.4b [in_progress] protocol-author: The gaps in env_spec 5 that T2.4a found, settled as amendment text before T2.4 reads M5
   T2.9a [in_progress] red-team: A first attack on the simulator, on made-up stores, before its rules and code are frozen
   T2.9b [in_progress] protocol-author: The red team's points on the arm's process, the end of an episode and the shift sentences, as amendment text
   T2.10a [in_progress] stats-analyst: The realism report's definitions and code, on simulated sales only

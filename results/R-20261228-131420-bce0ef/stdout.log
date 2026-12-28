@@ -1,0 +1,88 @@
+the unchanged copy passes all 32 selections
+caught | experiments/arms/ppo.py | policy = Policy(checkpoint) -> policy = Policy({**checkpoint, "net": {k: 0 * v for | test_the_arms_file_plays_the_checkpoint_that_it_is_given
+caught | experiments/arms/ppo.py | act.checkpoint = checkpoint -> | test_the_arms_file_plays_the_checkpoint_that_it_is_given
+caught | experiments/ppo/run.py | if config.keys() != KEYS: -> if not config.keys() <= KEYS: | test_a_run_that_is_not_set_up_as_it_should_be_does_not_start[a_key_less]
+caught | experiments/ppo/run.py | torch.set_num_threads(1) -> | test_a_run_that_is_timed_plays_the_whole_curve_and_shows_no_score
+caught | experiments/ppo/run.py | if sys.flags.optimize: -> if False: | test_a_run_without_asserts_does_not_start
+caught | experiments/ppo/run.py | [*ev.compiled_faults(arm), -> [ | test_other_compiled_code_for_its_own_files_stops_the_run_before_it_trains[evaluate.py]
+caught | experiments/ppo/run.py | ev.other_code(code[:2], -> ev.other_code(code[:1], | test_other_compiled_code_for_its_own_files_stops_the_run_before_it_trains[train.py]
+caught | experiments/ppo/run.py | ev.other_code(code[:2], -> ev.other_code(code[1:2], | test_other_compiled_code_for_its_own_files_stops_the_run_before_it_trains[run.py]
+caught | experiments/ppo/run.py | for f in ev.stale_files()), -> for f in ()), | test_a_storegym_that_is_not_the_sources_stops_the_run
+caught | experiments/ppo/run.py | if ids.count(w) > 1) -> if False) | test_a_run_that_is_not_set_up_as_it_should_be_does_not_start[one_world_twice]
+caught | experiments/ppo/run.py | if os.environ.get("VECLIB_MAXIMUM_THREADS") != "1": -> if False: | test_a_run_that_is_not_set_up_as_it_should_be_does_not_start[threads]
+caught | experiments/ppo/run.py | if timing and official: -> if False: | test_a_run_that_is_not_set_up_as_it_should_be_does_not_start[timed_and_official]
+caught | experiments/ppo/run.py | storegym.load_world(w) -> pass | test_a_curve_world_that_the_loader_refuses_stops_the_run_before_it_trains
+caught | experiments/ppo/run.py | *held_faults(load(config["arms_file"])["fixed_inputs"], storegym.StoreEnv(world=worlds[0]).reset(seed=0)[0])] -> ] | test_a_list_that_differs_from_what_the_network_holds_stops_the_run[another_value]
+caught | experiments/ppo/run.py | or ours[x] != theirs[x]] -> ] | test_a_list_that_differs_from_what_the_network_holds_stops_the_run[another_value]
+caught | experiments/ppo/run.py | sorted(ours.keys() | theirs.keys()) -> sorted(ours) | test_a_list_that_differs_from_what_the_network_holds_stops_the_run[a_field_more]
+caught | experiments/ppo/run.py | sorted(ours.keys() | theirs.keys()) -> sorted(theirs) | test_a_list_that_differs_from_what_the_network_holds_stops_the_run[one_bin_less]
+caught | experiments/ppo/run.py | for c in e["columns"]} -> for c in [0]} | test_the_list_that_t26_writes_is_the_networks_own
+caught | experiments/ppo/run.py | if e["scope"] != "position" -> if True | test_the_list_that_t26_writes_is_the_networks_own
+caught | experiments/ppo/run.py | rollouts = config["store_days"] // ( -> rollouts = 1 + config["store_days"] // ( | test_the_run_trains_what_attempt_0s_train_gives_and_counts_the_store_days_that_it_used
+caught | experiments/ppo/run.py | "store_days": sum(map(sum, of.values())) -> "store_days": config["store_days"] | test_the_run_trains_what_attempt_0s_train_gives_and_counts_the_store_days_that_it_used
+caught | experiments/ppo/run.py | return self.view.reset(seed=seed, options=options) -> return self.view.reset(seed=seed + 1, options=options) | test_the_run_trains_what_attempt_0s_train_gives_and_counts_the_store_days_that_it_used
+caught | experiments/ppo/run.py | self.now = {"slot": self.slot, -> self.now = {"slot": 0, | test_every_training_episode_is_on_file_with_its_slot_its_seed_and_its_world
+caught | experiments/ppo/run.py | self.now["store_days"] += 1 -> | test_a_run_that_is_timed_plays_the_whole_curve_and_shows_no_score
+caught | experiments/ppo/run.py | {"episodes": len(days), -> {"episodes": sum(map(bool, days)), | test_every_training_episode_is_on_file_with_its_slot_its_seed_and_its_world
+caught | experiments/ppo/run.py | if not sum(days)]: -> if not days]: | test_a_train_world_that_was_never_visited_stops_the_run_before_its_curve
+caught | experiments/ppo/run.py | if not sum(days)]: -> if False]: | test_a_train_world_that_was_never_visited_stops_the_run_before_its_curve
+caught | experiments/ppo/run.py | file.write_bytes(buffer.getvalue()) -> torch.save(ck, file) | test_a_run_writes_its_twenty_checkpoints_and_their_sha256_under_blobs
+caught | experiments/ppo/run.py | ck["c_run"], strict=True) if still] -> ck["c_run"], strict=True) if not still] | test_a_run_writes_its_twenty_checkpoints_and_their_sha256_under_blobs
+caught | experiments/ppo/run.py | file.write_bytes(buffer.getvalue()) -> late = globals().setdefault('late', []) late.append((file, buffer.getvalue())) [f.write_bytes(b) for f, | test_a_run_that_ends_in_its_training_leaves_the_checkpoints_that_it_reached
+caught | experiments/ppo/run.py | checkpoint=raw[k]) -> checkpoint=raw[-1]) | test_every_point_of_the_curve_is_played_by_the_runner_from_the_file_of_its_checkpoint
+caught | experiments/ppo/run.py | product(range(len(raw)), -> product(range(len(raw))[::-1], | test_the_records_of_the_curve_stand_by_checkpoint_world_and_seed
+caught | experiments/ppo/run.py | config["curve_worlds"], config["curve_seeds"])) -> config["curve_worlds"][:1], config["curve_seeds"])) | test_the_records_of_the_curve_stand_by_checkpoint_world_and_seed
+caught | experiments/ppo/run.py | train_seed=seed, checkpoint= -> train_seed=None, checkpoint= | test_a_run_that_is_timed_plays_the_whole_curve_and_shows_no_score
+caught | experiments/ppo/run.py | campaign = ev.ledger_record(run_dir.name).get("campaign") -> campaign = None | test_a_run_that_is_timed_plays_the_whole_curve_and_shows_no_score
+caught | experiments/ppo/run.py | if official: -> if False: | test_an_official_run_keeps_the_trajectory_of_every_episode
+caught | experiments/ppo/run.py | trajectories / f"{k + 1:02d}__ -> trajectories / f"{k:02d}__ | test_an_official_run_keeps_the_trajectory_of_every_episode
+caught | experiments/ppo/run.py | if not timing: -> if True: | test_a_run_that_is_timed_plays_the_whole_curve_and_shows_no_score
+caught | experiments/ppo/run.py | [name for name in names if after[name] != before[name]] -> [] | test_a_file_that_changes_while_the_run_goes_on_leaves_it_without_a_result
+caught | experiments/ppo/run.py | before[name]] + ev.stale_files(): -> before[name]]: | test_a_storegym_that_is_installed_anew_while_the_run_goes_on_leaves_it_without_a_result
+caught | experiments/ppo/pilot.py | (hours * 3600 - (whole - training)) -> (hours * 3600) | test_e_is_the_largest_multiple_of_10000_whose_whole_run_ends_within_eight_hours[200.0-800.0-5640000]
+caught | experiments/ppo/pilot.py | store_days / training // STEP * STEP) -> store_days / training) | test_e_is_the_largest_multiple_of_10000_whose_whole_run_ends_within_eight_hours[200.0-800.1-5630000]
+caught | experiments/ppo/pilot.py | store_days / training // STEP * STEP) -> store_days / training / STEP + 0.5) * STEP | test_e_is_the_largest_multiple_of_10000_whose_whole_run_ends_within_eight_hours[200.0-800.1-5630000]
+caught | experiments/ppo/pilot.py | "metrics": {"E": min(by_run.values()) -> "metrics": {"E": max(by_run.values()) | test_the_slowest_of_the_timed_runs_gives_e_and_the_time_of_its_curve_counts
+caught | experiments/ppo/pilot.py | need(r.result["config"]["timing"] and not -> need(not | test_e_is_refused_from_a_run_that_does_not_measure_it[not_timed]
+caught | experiments/ppo/pilot.py | and not (r.folder / "episodes.jsonl").exists() -> | test_e_is_refused_from_a_run_that_does_not_measure_it[with_records]
+caught | experiments/ppo/pilot.py | need(r.result["files"] == first["files"], -> need(True, | test_e_is_refused_from_a_run_that_does_not_measure_it[other_code]
+caught | experiments/ppo/pilot.py | need(min(by_run.values()) >= STEP, -> need(True, | test_e_is_refused_from_a_run_that_does_not_measure_it[no_time_left]
+caught | experiments/ppo/pilot.py | need(filed.get("exit") == 0, -> need(True, | test_e_is_refused_from_a_run_that_does_not_measure_it[failed]
+caught | experiments/ppo/pilot.py | "store_days": result["metrics"]["E"], -> | test_the_slowest_of_the_timed_runs_gives_e_and_the_time_of_its_curve_counts
+caught | experiments/ppo/pilot.py | need(first["metrics"]["hours"] == HOURS or families == ["small"], -> need(True, | test_other_hours_than_eight_are_only_to_show_the_whole_chain_on_constructed_stores
+caught | experiments/ppo/crosscheck.py | if abs(d) < DELTA / 2 else -> if abs(d) <= DELTA / 2 else | test_a_curve_is_flat_below_half_delta_and_rises_or_falls_from_there_on[0.0-0.025-rising]
+caught | experiments/ppo/crosscheck.py | if abs(d) < DELTA / 2 else -> if d < DELTA / 2 else | test_a_curve_is_flat_below_half_delta_and_rises_or_falls_from_there_on[0.025-0.0-falling]
+caught | experiments/ppo/crosscheck.py | if abs(d) < DELTA / 2 else -> if abs(d) < DELTA else | test_a_curve_is_flat_below_half_delta_and_rises_or_falls_from_there_on[0.0-0.025-rising]
+caught | experiments/ppo/pilot.py | any(s["reading"] == "rising" -> all(s["reading"] == "rising" | test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves1-readings1-True]
+caught | experiments/ppo/pilot.py | any(s["reading"] == "rising" -> any(s["reading"] != "flat" | test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves3-readings3-False]
+caught | experiments/ppo/pilot.py | 2 * E if doubled else E -> E | test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves1-readings1-True]
+caught | experiments/ppo/pilot.py | "attempt_0": None if doubled else { -> "attempt_0": { | test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves1-readings1-True]
+caught | experiments/ppo/pilot.py | if s["reading"] == "falling"] -> if False] | test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves2-readings2-True]
+caught | experiments/ppo/pilot.py | ddof=1 -> ddof=0 | test_the_noise_term_is_twice_the_sample_variance_of_the_three_dev_scores
+caught | experiments/ppo/pilot.py | "training_noise_term": 2 * variance -> "training_noise_term": variance | test_the_noise_term_is_twice_the_sample_variance_of_the_three_dev_scores
+caught | experiments/ppo/pilot.py | ["profit"] - low) / d for -> ["profit"]) / d for | test_one_rising_seed_doubles_e_and_a_falling_one_does_not[curves0-readings0-False]
+caught | experiments/ppo/pilot.py | ) <= 0: without.append([*pair, "D <= 0"]) -> ) < 0: without.append([*pair, "D <= 0"]) | test_a_pair_without_a_score_is_left_out_listed_and_counted
+caught | experiments/ppo/pilot.py | need(of, "NS is defined on no pair") -> | test_the_pilot_is_read_whole_or_not_at_all[no_pair_with_a_score]
+caught | experiments/ppo/pilot.py | pooled = shares([e for x in last.values() for e -> pooled = shares(everything) | test_the_input_shares_pooled_by_training_seed_and_by_field
+caught | experiments/ppo/pilot.py | sum(e["days_run"] for e in records), {f: -> len(records), {f: | test_the_input_shares_pooled_by_training_seed_and_by_field
+caught | experiments/ppo/pilot.py | n["clipped"] / n["input_days"] -> n["clipped"] / days | test_the_input_shares_pooled_by_training_seed_and_by_field
+caught | experiments/ppo/pilot.py | sorted(set.union(*never) - set.intersection(*never)) -> sorted(set.union(*never)) | test_the_input_shares_pooled_by_training_seed_and_by_field
+caught | experiments/ppo/pilot.py | need(run.filed["config_sha"] == given.filed["files"]["pilot.json"]["sha"], -> need(True, | test_runs_that_are_not_4_3s_pilot_are_refused[another_configuration_than_e_gave]
+caught | experiments/ppo/pilot.py | need(run.filed["seed"] == seed and -> need( | test_runs_that_are_not_4_3s_pilot_are_refused[other_seed]
+caught | experiments/ppo/pilot.py | and files.get(run.filed["config"]) == run.filed["config_sha"], -> , | test_runs_that_are_not_4_3s_pilot_are_refused[a_configuration_not_on_record]
+caught | experiments/ppo/pilot.py | need(files[TRAIN] == given.result["train_py"], -> need(True, | test_runs_that_are_not_4_3s_pilot_are_refused[other_train_py]
+caught | experiments/ppo/pilot.py | and len(records) == len(played) -> | test_runs_that_are_not_4_3s_pilot_are_refused[an_episode_twice]
+caught | experiments/ppo/pilot.py | and played.keys() == {(k, *p) for k in CHECKPOINTS -> | test_runs_that_are_not_4_3s_pilot_are_refused[an_episode_less]
+caught | experiments/ppo/pilot.py | [(*k, sha[k[0]]) for k in played] -> [(*k, p["files"]["checkpoint.pt"]) for k, p in zip(played, lines(run, "arm_process.jsonl"), | test_runs_that_are_not_4_3s_pilot_are_refused[another_checkpoint]
+caught | experiments/ppo/pilot.py | need(not any(e["held_input_days"] for e in records), -> need(True, | test_runs_that_are_not_4_3s_pilot_are_refused[a_held_input_moved]
+caught | experiments/ppo/pilot.py | e["world_sha256"]) == e["world_sha256"], -> e["world_sha256"]), | test_runs_that_are_not_4_3s_pilot_are_refused[another_world_file]
+caught | experiments/ppo/pilot.py | need(all(e["world_sha256"] == version for e in there.values() if e), -> need(True, | test_the_pilot_is_read_whole_or_not_at_all[an_oracle_of_other_worlds]
+caught | experiments/ppo/pilot.py | need(r.result["files"] == trained[0].result["files"], -> need(True, | test_the_pilot_is_read_whole_or_not_at_all[a_seed_of_other_files]
+caught | experiments/ppo/pilot.py | for r in trained] == SEEDS, -> for r in trained] >= [0], | test_the_pilot_is_read_whole_or_not_at_all[two_seeds]
+caught | experiments/ppo/pilot.py | and len(runs) == 6, "beside -> , "beside | test_the_pilot_is_read_whole_or_not_at_all[two_oracles]
+caught | experiments/ppo/pilot.py | trained = sorted((r for r in runs if "train_seed" -> trained = (lambda x, key: list(x))((r for r in | test_the_noise_term_is_twice_the_sample_variance_of_the_three_dev_scores
+caught | experiments/ppo/pilot.py | for name in a.keys() | b.keys() if a.get(name) -> for name in a.keys() & b.keys() if a.get(name) | test_a_training_that_gives_other_files_shows[no_records]
+caught | experiments/ppo/pilot.py | run.result.items() if k != "seconds"} -> run.result.items()} | test_two_runs_of_one_seed_are_the_same_but_for_times_paths_and_ids[with_records]
+caught | experiments/ppo/pilot.py | if k not in ("run_id", "campaign")} -> } | test_two_runs_of_one_seed_are_the_same_but_for_times_paths_and_ids[with_records]
+caught | experiments/ppo/pilot.py | if a.what == "same" and result["differ"]: -> if False: | test_a_training_that_gives_other_files_shows[weights]
+{"caught": 86, "survived": 0, "error": 0}

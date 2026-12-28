@@ -1806,6 +1806,21 @@
     "prof-stats"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T7.1a",
+   "phase": "7",
+   "title": "The paper's table of deviations from the signed plan",
+   "owner": "protocol-author",
+   "deps": [
+    "T3.8"
+   ],
+   "accept": "docs/paper/deviations.md is the table of deviations that protocol 12 asks for, and the paper's appendix is made from it. It has one line for each item of an amendment that changed the text signed at G1 (tag prereg-v1), and one for each other difference between that text and what was done or reported, the order of work and things not done included. A line gives the section, what stood there, what holds now, the reason, who decided, whether a test or shift result was known, the expected effect on each hypothesis, the decision's ID and, where protocol 12 asks for it, the event of Hari's approval. Where the registered version can still be computed, the line says where the paper reports it beside the other. That the table is complete is shown from the ledger and not from memory: a list of every item in the amendment pages that were placed (T1.11, T2.4b, T2.6c, T3.7b, T2.9b and its supplement, T2.9c), of every decision after the tag that names a deviation or a change of the text, and of every row that a decision, a note or a review has promised to this table, each with its line or with the reason why it has none. Notes that say T7.1 owes such a row mean this task. The values that section 12 does not count as deviations stand in the design table. Every number is a registered claim.",
+   "review": [
+    "integrity-auditor",
+    "prof-stats"
+   ],
+   "gate": "G7"
   }
  ]
 }
