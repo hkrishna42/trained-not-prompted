@@ -1,0 +1,85 @@
+{
+ "metrics": {
+  "episodes": 10,
+  "same": 10,
+  "runner_cpu_s": 4.7525405,
+  "runner_wall_s": 4.647935295803473,
+  "evaluate_cpu_s": 0.1732246000000001,
+  "more_cpu_s": 4.5793159,
+  "check_cpu_s": 0.08249440000000004,
+  "curve_episodes": 600,
+  "curve_runner_cpu_h": 0.7920900833333333,
+  "curve_more_cpu_h": 0.7632193166666666
+ },
+ "rows": [
+  {
+   "runner_cpu_s": 4.7041,
+   "runner_wall_s": 4.7857210002839565,
+   "evaluate_cpu_s": 0.15778800000000004,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 4.509981999999999,
+   "runner_wall_s": 4.380020583048463,
+   "evaluate_cpu_s": 0.1614709999999997,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 4.662047000000001,
+   "runner_wall_s": 4.527797791175544,
+   "evaluate_cpu_s": 0.18511800000000012,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 4.961641999999999,
+   "runner_wall_s": 4.84634608309716,
+   "evaluate_cpu_s": 0.18034600000000012,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 4.8724440000000016,
+   "runner_wall_s": 4.752988166641444,
+   "evaluate_cpu_s": 0.19816700000000065,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 4.763827999999997,
+   "runner_wall_s": 4.646664000116289,
+   "evaluate_cpu_s": 0.1701169999999994,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 4.766585000000003,
+   "runner_wall_s": 4.639277416747063,
+   "evaluate_cpu_s": 0.17146100000000075,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 4.751396999999997,
+   "runner_wall_s": 4.631880541797727,
+   "evaluate_cpu_s": 0.16716699999999918,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 4.7746720000000025,
+   "runner_wall_s": 4.641691000200808,
+   "evaluate_cpu_s": 0.17150900000000036,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 4.758707999999999,
+   "runner_wall_s": 4.626966374926269,
+   "evaluate_cpu_s": 0.16910200000000053,
+   "same": true
+  }
+ ],
+ "checkpoint_bytes": 206035,
+ "load_average": [
+  4.330078125,
+  3.89697265625,
+  4.13671875
+ ],
+ "cpus": 10,
+ "torch": "2.16.0",
+ "note": "a simulated store and a policy that has learned nothing; for planning only, never for the paper"
+}

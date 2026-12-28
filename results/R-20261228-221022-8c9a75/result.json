@@ -1,0 +1,82 @@
+{
+ "metrics": {
+  "runs": 17,
+  "episodes": 33,
+  "differences": 0
+ },
+ "before": "a27e58676e43c1d6d5eea8f225658dc6158a4cd2",
+ "runner_sha256": {
+  "before": "4e5be568a8f5050698cea93118659ad52d0959ae776e2ac02ca268d82c29d6f8",
+  "now": "232fb8c89db73070d1ab2506ecaaf160e73bea3d9dac6fc77795cd532f87a096"
+ },
+ "runs": {
+  "naive, dev": {
+   "episodes": 2,
+   "differences": []
+  },
+  "naive, official": {
+   "episodes": 2,
+   "differences": []
+  },
+  "random, dev": {
+   "episodes": 2,
+   "differences": []
+  },
+  "random, official": {
+   "episodes": 2,
+   "differences": []
+  },
+  "basestock, dev": {
+   "episodes": 2,
+   "differences": []
+  },
+  "basestock, official": {
+   "episodes": 2,
+   "differences": []
+  },
+  "heuristic, dev": {
+   "episodes": 2,
+   "differences": []
+  },
+  "heuristic, official": {
+   "episodes": 2,
+   "differences": []
+  },
+  "pto, dev": {
+   "episodes": 2,
+   "differences": []
+  },
+  "pto, official": {
+   "episodes": 2,
+   "differences": []
+  },
+  "oracle, dev": {
+   "episodes": 2,
+   "differences": []
+  },
+  "oracle, official": {
+   "episodes": 2,
+   "differences": []
+  },
+  "oracle-list, dev": {
+   "episodes": 2,
+   "differences": []
+  },
+  "oracle-list, official": {
+   "episodes": 2,
+   "differences": []
+  },
+  "hindsight, dev": {
+   "episodes": 2,
+   "differences": []
+  },
+  "hindsight, official": {
+   "episodes": 2,
+   "differences": []
+  },
+  "llm-A, smoke": {
+   "episodes": 1,
+   "differences": []
+  }
+ }
+}
