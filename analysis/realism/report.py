@@ -43,7 +43,9 @@ VERDICTS = {"held_out": ("unlike", "within the limit", "not settled", NO_RESULT)
 SHOWN = 0.99          # section 5: a curve stops at the count that this share of the recorded selling days do not exceed
 SAME_SCORE = 1e-9     # 1.2
 ORIGIN = {True: "simulated", False: "fitted-M5"}  # T2.4's data_origin, by --simulated
-COUNTED = {"right_called_unlike": "right", "twice_the_limit_called_unlike": "twice the limit", "the_limit_called_within": "the limit"}  # the count's simulators
+COUNTED = {  # the count's rates: of which simulator, which of its numbers, and which end of their range speaks against the test
+    "right_called_unlike": ("right", "count", "most"), "right_called_within": ("right", "within the limit", "fewest"),
+    "twice_the_limit_called_unlike": ("twice the limit", "count", "fewest"), "the_limit_called_within": ("the limit", "count", "most")}
 
 
 # ---------------------------------------------------------------- numbers as they are printed
@@ -146,27 +148,38 @@ def counted(folder: Path) -> dict:
         need(x["code"]["realism"][name] == fit.sha256(Path(__file__).parent / name), f"{folder.name} was made with another {name}")
     then = x["code"]["calibration"]["rests_on"]
     return {"run": folder.name, **{k: x["metrics"][k] for k in ("marks", "hold", "missed", "not_tested")}, **{k: x[k] for k in ("kinds", "sets_of_each_kind", "sets_without_a_fit", "config")},
-            "changed_since": [name for name, sha in now["rests_on"].items() if then.get(name) != sha], "says": told(x, folder.name), "lines": [r for r in x["rates"] if r["mark"]]}
+            "changed_since": [name for name, sha in now["rests_on"].items() if then.get(name) != sha], **ends(x), "says": told(x, folder.name), "lines": [r for r in x["rates"] if r["mark"]]}
+
+
+def named(r: dict) -> str:
+    return (f"{TITLES[r['comparison']]}, {r['row']}" if r["comparison"] else r["row"]) + (f", {r['fault']}" if r["fault"] else "") + f" ({r['kind']})"
+
+
+def ends(x: dict) -> dict:
+    """The lowest and the highest of the count's rates over the rows that were tested, and in how many sets a right simulator was
+    called unlike in any row at all."""
+    judged, out = [r for r in x["rates"] if r["mark"] in ("holds", "missed")], {}
+    for column, (simulator, key, worst) in COUNTED.items():
+        low, *_, high = sorted((r for r in judged if r["simulator"] == simulator and r["comparison"]), key=lambda r: r[key] / r["sets"])
+        out[column] = {"from": f"{low[key]} of {low['sets']}", "to": f"{high[key]} of {high['sets']}", "worst": worst, "in": named(high if worst == "most" else low)}
+    return {"ends": out, "any_row_at_all": {r["kind"]: f"{r['count']} of {r['sets']}" for r in judged if r["row"] == rates.ANY}}
 
 
 def told(x: dict, run: str) -> list[str]:
     """What the count says, in its own numbers: a pass allows more than the target, so no sentence claims the target."""
-    marks = [r for r in x["rates"] if r["mark"]]
-    judged = lambda simulator, any_row=False: [r for r in marks if r["simulator"] == simulator and (r["row"] == rates.ANY) == any_row and r["mark"] != "not tested"]
+    marks, found = [r for r in x["rates"] if r["mark"]], ends(x)
     many = lambda r: f"{r['count']} of {r['sets']}"
-    name = lambda r: (f"{TITLES[r['comparison']]}, {r['row']}" if r["comparison"] else r["row"]) + (f", {r['fault']}" if r["fault"] else "") + f" ({r['kind']})"
-    which = lambda r: f"{name(r)}, {'a right simulator' if r['simulator'] == 'right' else 'wrong by ' + r['simulator']}"
-
-    def span(simulator, most: bool) -> str:
-        low, *_, high = sorted(judged(simulator), key=lambda r: r["count"] / r["sets"])
-        return f"in {many(low)} to {many(high)} sets, the {'most' if most else 'fewest'} in {name(high if most else low)}."
+    which = lambda r: f"{named(r)}, {'a right simulator' if r['simulator'] == 'right' else 'wrong by ' + r['simulator']}"
+    span = lambda column: "in {from} to {to} sets, the {worst} in {in}.".format(**found["ends"][column])
     missed, untested = ([r for r in marks if r["mark"] == mark] for mark in ("missed", "not tested"))
     unfitted, verb = len(x["sets_without_a_fit"]), lambda n: "was" if n == 1 else "were"
     out = [f"How often such verdicts are right was counted on simulated sales whose truth is known, {x['sets_of_each_kind']} sets of each of {len(x['kinds'])} kinds ({run})."
            + (f" In {unfitted} of them the fit did not converge, so they have no result in any row." if unfitted else ""),
-           f"Row by row, a right simulator was called unlike the data {span('right', True)} In any row at all that happened in " + ", ".join(f"{many(r)} ({r['kind']})" for r in judged("right", True)) + ".",
-           f"One that is wrong by twice the limit was called unlike {span('twice the limit', False)}",
-           f"One that is wrong by exactly the limit was called within the limit {span('the limit', True)}",
+           f"Row by row, a right simulator was called unlike the data {span('right_called_unlike')} In any row at all that happened in "
+           + ", ".join(f"{n} ({kind})" for kind, n in found["any_row_at_all"].items())
+           + f". It was called within the limit {span('right_called_within')} Where that is rare, a right simulator is mostly called not settled.",
+           f"One that is wrong by twice the limit was called unlike {span('twice_the_limit_called_unlike')}",
+           f"One that is wrong by exactly the limit was called within the limit {span('the_limit_called_within')}",
            f"Of the {len(marks)} marks written down before the count, "
            + (f"{len(missed)} {verb(len(missed))} missed: " + "; ".join(f"{which(r)}: {many(r)}, where {r['fails_at']} or {'fewer' if r['simulator'] == 'twice the limit' else 'more'} is a miss" for r in missed) if missed else "none was missed")
            + f". A mark is missed only at a count that a rate exactly at its target would give with a probability below {x['a_mark_fails_on_a_count_less_likely_than']}, so one that holds does not show that the rate is at its target."]
@@ -181,11 +194,11 @@ def told(x: dict, run: str) -> list[str]:
 def rates_of(lines, comparison: str, row: str) -> dict[str, str]:
     """The count's rates of one row, as the table prints them."""
     out = {}
-    for column, simulator in COUNTED.items():
+    for column, (simulator, key, _) in COUNTED.items():
         by_fault = {}
         for r in lines:
             if (r["comparison"], r["row"], r["simulator"]) == (comparison, row, simulator):
-                by_fault.setdefault(r["fault"], []).append(f"{r['kind']} {r['count']} of {r['sets']}" + ("" if r["mark"] == "holds" else f" ({r['mark']})"))
+                by_fault.setdefault(r["fault"], []).append(f"{r['kind']} {r[key]} of {r['sets']}" + (f" ({r['mark']})" if key == "count" and r["mark"] != "holds" else ""))
         out[column] = "; ".join((f"{fault}: " if fault else "") + ", ".join(found) for fault, found in by_fault.items())
     return out
 
@@ -244,7 +257,9 @@ def table(path: Path, rows) -> None:
 
 def claims_of(result: dict) -> dict[str, str]:
     """The numbers that a text may cite, as it prints them."""
-    out = {k: str(v) for k, v in result["metrics"].items()}
+    out, c = {k: str(v) for k, v in result["metrics"].items()}, result["counted"]
+    out |= {f"count_{k}": str(c[k]) for k in ("sets_of_each_kind", "marks", "missed", "not_tested")} | {f"count_any_row_at_all_{kind}": n for kind, n in c["any_row_at_all"].items()}
+    out |= {f"count_{column}_{end}": e[end] for column, e in c["ends"].items() for end in ("from", "to")}
     for r in result["weekdays"]:
         if r["held_out"]["verdict"]:
             x, name = cells(r["held_out"]), f"weekdays_{r['row']}"
@@ -330,7 +345,7 @@ def main(argv=None) -> None:
     p.add_argument("--simulated", action="store_true", help="the folder holds simulated sales, which are refused without this flag")
     a = p.parse_args(argv)
     try:
-        need(os.environ.get("HARNESS_RUN_KIND") == "analysis", "start this with ./h run exec --kind analysis")
+        need(os.environ.get("HARNESS_RUN_KIND") in ("analysis", "official"), "start this with ./h run exec --kind analysis, or official for the paper's own")
         for whose, folder in (("T2.4's", a.fit), ("the count's", a.count)):
             need(Path(folder).name in os.environ.get("HARNESS_INPUTS", "").split(","), f"{whose} run is not among this run's --inputs")
         out = Path(os.environ["HARNESS_RUN_DIR"])

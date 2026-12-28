@@ -1,4 +1,4 @@
-"""T2.10a: the five comparisons (analysis/realism/compare.py) on made-up sales. "1.4" is a section of
+"""T2.10a: the five comparisons (analysis/realism/compare.py) on simulated sales. "1.4" is a section of
 docs/review_responses/T2.10a-definitions.md."""
 import math
 from dataclasses import replace
@@ -243,10 +243,12 @@ def test_the_verdict_on_zero_days_has_two_looks(after, over_all, verdict, shown_
 
 
 def test_a_surplus_of_zero_days_among_slow_sellers_needs_the_second_look():
-    """Event 3132, point 4 (ii): the surplus falls into long runs, and the rule takes them out."""
-    r, side = made(seed=11, days=1000, level=(-2.6, -2.2), k=(3, 4), moves=0.0)
-    row = one(compare.compare(r, replace(side, pi=1 - 0.25 * (1 - side.pi)), groups()), "zero_days")
-    assert row["over_all_days"]["estimate"] > 1.5 * row["after_the_rule"]["estimate"] > 0
+    """Event 3132, point 4 (ii): the surplus falls into long runs, and the rule takes them out. So the look after the rule alone
+    does not say unlike."""
+    r, side = made(seed=11, days=1000, level=(-2.0, -1.6), k=(3, 4), moves=0.0)
+    row = one(compare.compare(r, replace(side, pi=1 - 0.6 * (1 - side.pi)), groups()), "zero_days")
+    after, limit = row["after_the_rule"], row["limit"]
+    assert compare.judge(after["estimate"], after["margin"], (-limit, limit))[0] != "unlike" and row["over_all_days"]["estimate"] > 1.5 * after["estimate"] > 0
     assert row["verdict"] == "unlike" and "over all days" in row["shown_by"]
 
 

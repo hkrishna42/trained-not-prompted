@@ -85,6 +85,8 @@ BREAKS = [  # (section, point, file, old, new, tests that must turn red)
     ("4", "development judges nothing", N, "judge=a.development is None)", "judge=True)", ["test_development_judges_nothing_and_uses_its_own_seeds"]),
     ("4", "only the whole count", P, 'need(x["count"] == rates.WHOLE', "need(True", [COUNT]),
     ("4", "made with these comparisons", P, 'need(x["code"]["realism"][name] == ', "need(True or ", [COUNT]),
+    ("4", "how often a right simulator was within the limit", P, '("right", "within the limit", "fewest")', '("right", "count", "fewest")', ["test_what_the_count_says", "test_each_row_says_how_often_its_verdict_was_right"]),
+    ("4", "a row that was not tested stays out of the ranges", P, 'if r["mark"] in ("holds", "missed")]', 'if r["mark"]]', ["test_what_the_count_says"]),
     ("4", "a missed mark is named", P, 'for mark in ("missed", "not tested"))', 'for mark in ("nothing", "not tested"))', ["test_what_the_count_says"]),
     ("4", "the slowest group's sentence only if no kind of set tests it", P, 'if set(slowest) == {"not tested"}:', 'if "not tested" in slowest:', ["test_what_the_count_says_when_nothing_is_missed"]),
 
@@ -93,6 +95,7 @@ BREAKS = [  # (section, point, file, old, new, tests that must turn red)
     ("5", "no volume group in git", P, 'OPEN = ("weekdays",)', 'OPEN = ("weekdays", "zero_days")', ["test_what_stands_in_git"]),
     ("5", "the caption asks git", P, "return code == 0", "return True", ["test_the_caption_says_whether_the_definitions_came_first"]),
     ("5", "a repeat of the fit is not the first one", P, 'fits[0]["run_id"], fits[0]["commit"]', 'fits[-1]["run_id"], fits[-1]["commit"]', ["test_a_repeat_of_the_fit_is_not_the_first_one"]),
+    ("5", "the paper's own report is an official run", P, 'in ("analysis", "official")', '== "analysis"', ["test_a_run_of_another_kind_or_without_its_inputs"]),
     ("5", "the runs stand among the inputs", P, 'need(Path(folder).name in os.environ.get("HARNESS_INPUTS", "").split(",")', "need(True", ["test_a_run_of_another_kind_or_without_its_inputs"]),
     ("5", "the reads are the ones that were asked for", S, "need(made == want", "need(True", ["test_a_read_that_was_not_asked_for_stops_the_program"]),
     ("5", "the files that T2.4 hashed", P, 'need(all(theirs["inputs"]["sha256"].get(name) == h for name, h in hashes.items())', "need(True", [TOGETHER]),

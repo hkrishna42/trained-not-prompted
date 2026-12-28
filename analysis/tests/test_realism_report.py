@@ -90,8 +90,8 @@ def test_what_stands_in_git(written, run):
     open_files = [f for f in written.rglob("*") if f.is_file() and "blobs" not in f.parts]
     assert {str(f.relative_to(written)) for f in open_files} == {"result.json", "claims.json", "tables/exploratory_weekdays.csv", "tables/exploratory_verdicts.csv"}
     result, rows = read(written, "result.json"), read(written, "blobs/exploratory_realism.json")["rows"]
-    says = result["counted"].pop("says")  # they name rows of simulated sets, which hold nothing of the data
-    assert says and "volume group" not in json.dumps(result["counted"])
+    assert [result["counted"].pop(k) for k in ("says", "ends")]  # they name rows of simulated sets, which hold nothing of the data
+    assert "volume group" not in json.dumps(result["counted"])
     for f in open_files:  # the lab's own check before a push, on each file as M5's would be marked
         assert itemcheck.why(f"results/R-1/{f.relative_to(written)}", f.read_bytes().replace(b"simulated", b"fitted-M5")) is None
     text = json.dumps(result) + "\n".join(f.read_text() for f in open_files if f.name != "result.json")
@@ -141,6 +141,12 @@ def test_the_claims_are_formatted_here(written):
     row = result["weekdays"][0]["held_out"]
     assert float(claims["weekdays_FOODS_1_difference"]) == pytest.approx(row["estimate"], abs=5e-4)
     assert claims["weekdays_FOODS_1_interval"] == f"{report.num(row['low'], (0.0,))} to {report.num(row['high'], (0.1,))}"
+    assert {k: v for k, v in claims.items() if k.startswith("count_")} == {  # what the paper may say of how often such verdicts are right
+        "count_sets_of_each_kind": "200", "count_marks": "220", "count_missed": "2", "count_not_tested": "6",
+        "count_right_called_unlike_from": "4 of 200", "count_right_called_unlike_to": "23 of 200", "count_right_called_within_from": "177 of 200", "count_right_called_within_to": "196 of 200",
+        "count_twice_the_limit_called_unlike_from": "141 of 200", "count_twice_the_limit_called_unlike_to": "200 of 200",
+        "count_the_limit_called_within_from": "2 of 200", "count_the_limit_called_within_to": "12 of 200",
+        "count_any_row_at_all_nb": "4 of 200", "count_any_row_at_all_zinb": "23 of 200", "count_any_row_at_all_edges": "4 of 200"}
 
 
 def test_the_curves_stop_where_99_percent_of_the_selling_days_end(written):
@@ -267,7 +273,7 @@ def ledger(monkeypatch, tmp_path, *runs):
 def test_a_repeat_of_the_fit_is_not_the_first_one(tmp_path, monkeypatch):
     """The study's official fit repeats T2.4's first one, and comes after everything (protocol 7.1). So a caption that asked
     whether the definitions came before the repeat would always say yes."""
-    ledger(monkeypatch, tmp_path, ("R-1", "a", "python -m analysis.calibration.fit made-up --simulated"), ("R-2", "b", "python -m analysis.calibration.recovery made-up"),
+    ledger(monkeypatch, tmp_path, ("R-1", "a", "python -m analysis.calibration.fit simulated-sales --simulated"), ("R-2", "b", "python -m analysis.calibration.recovery simulated-sales"),
            ("R-3", "c", "python -m analysis.calibration.fit data --jobs 4"), ("R-4", "d", "python -m analysis.calibration.fit data --jobs 4"))
     assert report.first_fit("R-4") == report.first_fit("R-3") == ("R-3", "c")
     with pytest.raises(sides.Refused, match="R-1 is no fit of recorded sales"):
@@ -284,7 +290,8 @@ def test_what_the_count_says(written):
     assert c["says"] == [
         f"How often such verdicts are right was counted on simulated sales whose truth is known, 200 sets of each of 3 kinds ({COUNT}).",
         ("Row by row, a right simulator was called unlike the data in 4 of 200 to 23 of 200 sets, the most in weekday pattern, FOODS_2 (zinb). In any row at all that happened in "
-         "4 of 200 (nb), 23 of 200 (zinb), 4 of 200 (edges)."),
+         "4 of 200 (nb), 23 of 200 (zinb), 4 of 200 (edges). It was called within the limit in 177 of 200 to 196 of 200 sets, the fewest in weekday pattern, FOODS_2 (zinb). "
+         "Where that is rare, a right simulator is mostly called not settled."),
         "One that is wrong by twice the limit was called unlike in 141 of 200 to 200 of 200 sets, the fewest in daily sales, volume group 4, k too small (edges).",
         "One that is wrong by exactly the limit was called within the limit in 2 of 200 to 12 of 200 sets, the most in high days, volume group 3, tail too light (nb).",
         ("Of the 220 marks written down before the count, 2 were missed: weekday pattern, FOODS_2 (zinb), a right simulator: 23 of 200, where 22 or more is a miss; "
@@ -317,15 +324,17 @@ def test_each_row_says_how_often_its_verdict_was_right(written, place):
     """The rates stand beside the verdicts, since a row at twice the target still passes two times in three (event 3156)."""
     rows = {(r["comparison"], r["row"]): r["counted"] for r in read(written, "blobs/exploratory_realism.json")["rows"]}
     assert rows["daily_sales", "volume group 4"] == {
-        "right_called_unlike": "nb 4 of 200, zinb 4 of 200, edges 4 of 200", "twice_the_limit_called_unlike": "k too small: nb 200 of 200, zinb 200 of 200, edges 141 of 200 (missed)",
+        "right_called_unlike": "nb 4 of 200, zinb 4 of 200, edges 4 of 200", "right_called_within": "nb 196 of 200, zinb 196 of 200, edges 196 of 200",
+        "twice_the_limit_called_unlike": "k too small: nb 200 of 200, zinb 200 of 200, edges 141 of 200 (missed)",
         "the_limit_called_within": "k too small: nb 2 of 200, zinb 2 of 200, edges 2 of 200"}
     assert rows["zero_days", "volume group 1"]["the_limit_called_within"] == "too many zero days: nb 2 of 200, zinb 2 of 200, edges 2 of 200; too few zero days: nb 2 of 200, zinb 2 of 200, edges 2 of 200"
     lines = read(Path(place[0][3]), "result.json")["rates"]
     assert report.rates_of(lines, "prices", "set at the low edge") == {
-        "right_called_unlike": "edges 4 of 90 (not tested)", "twice_the_limit_called_unlike": "response too strong: edges 90 of 90 (not tested); response too weak: edges 90 of 90 (not tested)",
+        "right_called_unlike": "edges 4 of 90 (not tested)", "right_called_within": "edges 86 of 90", "twice_the_limit_called_unlike": "response too strong: edges 90 of 90 (not tested); response too weak: edges 90 of 90 (not tested)",
         "the_limit_called_within": "response too strong: edges 2 of 200; response too weak: edges 2 of 200"}
     with open(written / "tables" / "exploratory_weekdays.csv") as f:
-        assert {r["row"]: r["right_called_unlike"] for r in csv.DictReader(f)}["FOODS_2"] == "nb 4 of 200, zinb 23 of 200 (missed), edges 4 of 200"
+        line = next(r for r in csv.DictReader(f) if r["row"] == "FOODS_2")
+    assert line["right_called_unlike"] == "nb 4 of 200, zinb 23 of 200 (missed), edges 4 of 200" and line["right_called_within"] == "nb 196 of 200, zinb 177 of 200, edges 196 of 200"
 
 
 @pytest.mark.parametrize("what, words", [("development", "whole count"), ("compare.py", "compare.py"), ("sides.py", "sides.py"), ("the fitting code", "fitting code"), ("a file that both rest on", None)])
@@ -381,8 +390,10 @@ def test_input_that_does_not_belong_together(run, place, tmp_path, monkeypatch, 
     assert not [f for f in (tmp_path / "written").rglob("*") if f.is_file()]
 
 
-@pytest.mark.parametrize("env, words", [({"HARNESS_RUN_KIND": "dev"}, "analysis"), ({"HARNESS_INPUTS": f"R-1,{COUNT}"}, "T2.4's run is not"), ({"HARNESS_INPUTS": "R-1,R-20261228-000000-00f17e"}, "the count's run is not")])
+@pytest.mark.parametrize("env, words", [({"HARNESS_RUN_KIND": "dev"}, "analysis"), ({"HARNESS_INPUTS": f"R-1,{COUNT}"}, "T2.4's run is not"), ({"HARNESS_INPUTS": "R-1,R-20261228-000000-00f17e"}, "the count's run is not"),
+                                        ({"HARNESS_RUN_KIND": "official", "HARNESS_INPUTS": "R-1"}, "T2.4's run is not")])
 def test_a_run_of_another_kind_or_without_its_inputs(tmp_path, monkeypatch, env, words):
+    """The paper's own report is an official run (protocol 7.1), which passes the first of these checks and has to pass the others."""
     with pytest.raises(SystemExit, match=f"^refused: .*{words}"):
         call_report(monkeypatch, tmp_path / "written", env=env)
 

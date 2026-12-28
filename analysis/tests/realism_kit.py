@@ -1,8 +1,8 @@
-"""For the tests of analysis/realism: made-up records and sides, and a slow second implementation of the comparisons, written
+"""For the tests of analysis/realism: simulated records and sides, and a slow second implementation of the comparisons, written
 from docs/review_responses/T2.10a-definitions.md. It works every item-store day out by itself, with scipy's negative binomial,
 adds the days of a list of price weeks one by one, and shares no code with analysis/realism/compare.py. Then a finished run of
-T2.4's program on simulated sales, a folder of worlds made from it, and a count of section 4 with made-up verdicts. Every value
-here is made up; nothing is data.
+T2.4's program on simulated sales, a folder of worlds made from it, and a count of section 4 with verdicts that a test
+chooses. Every value here is simulated or chosen; nothing is data.
 """
 import json
 import math
@@ -283,7 +283,7 @@ def call_report(patch, out, argv=None, env=None):
     """The program from its command line on, but for the figure, which has tests of its own."""
     patch.setattr(storegym_world, "K_MAX", 1_000_000, raising=False)  # storegym has it once T2.6c's branch is merged
     patch.setattr(report.recovery, "last_commit", lambda path: "c0ffee")  # the definitions may be open in an editor
-    patch.setattr(report, "fixed_before", lambda commit, run: True)  # and that commit is made up
+    patch.setattr(report, "fixed_before", lambda commit, run: True)  # and that commit is not a real one
     patch.setattr(realism, "figure", SimpleNamespace(draw=lambda source, target: target.write_text(f"drawn from {source.name}, {source.stat().st_size} bytes")), raising=False)
     out.mkdir(exist_ok=True)
     usual, usual_env, _ = report_inputs()

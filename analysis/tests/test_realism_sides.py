@@ -152,6 +152,9 @@ def test_the_scored_days_are_those_of_t24s_holdout(run, sales):
         assert np.array_equal((r.listed & inside & ~r.suspect & days)[mine], s.holdout())
         assert r.run[mine].tolist() == [max(7, math.ceil(math.log(100) / mu)) for mu in s.mu_bar]
     assert r.suspect[:, -WINDOW:].any()
+    busy = sales.panel.y.copy()
+    busy[:, :, LAST_FIT:] += 5
+    assert np.array_equal(sides.record(replace(sales, panel=replace(sales.panel, y=busy))).run, r.run) and (r.run > 7).any()
 
 
 # ---------------------------------------------------------------- 1.2: the held-out side
