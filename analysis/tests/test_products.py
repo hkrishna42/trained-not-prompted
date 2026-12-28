@@ -866,6 +866,7 @@ def test_with_every_item_from_one_source_its_rows_are_the_stores(tmp_path, monke
     assert len(empty) == 2 * 8 and {tuple(r[k] for k in ("items", "pairs", "pairs_left_out", "small_gaps", "share_of_gap", "estimate", "note")) for r in empty} == {
         (0, 0, 0, 0, "0.000", "", "")}
     assert not [name for name, r in closed_rows(res.tables) if r.get("group") in ("weak", "edge")]
+    assert "" not in res.claims.values(), "an empty field is no claim"
 
 
 S8 = {  # section 3: (estimate, lower end, upper end) over the store and on each source, and on `data` the values of seeds 100 and 109
@@ -1645,6 +1646,7 @@ def test_the_pairs_left_out_of_both_lists_are_listed(shop, less):
     assert [(r["on"], r["pair"], r["reason"]) for r in res.tables["gap_pairs_left_out"]] == [
         ("test pairs", f"{W1}/1", "D is 0 or less"), ("development worlds", f"{S.D1}/1001", "D is 0 or less")]
     assert [(r["sum_of_D"], r["pairs"], r["pairs_left_out"]) for r in res.tables["gap"]] == [("2200.0", 7, 1)] * 2
+    assert [r["pairs"] for r in res.closed["plans_of_oracle_list"] if r["kind"] == "exact"] == [7, 7]
     assert len(res.tables["gap_over_profit"]) == 14 and not {f"{W1}/1", f"{S.D1}/1001"} & {r["pair"] for r in res.tables["gap_over_profit"]}
 
 
