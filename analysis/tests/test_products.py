@@ -316,6 +316,13 @@ def test_only_the_elasticity_family_is_split_against_the_planner(shop):
     assert {name: {x["open"] for x in groups.values()} for name, groups in res.groups.items() if name.startswith("by_source")} == {"by_source": {True}, "by_source, H4 pto s_b up": {False}}
 
 
+def test_a_record_of_a_group_has_no_bound(whole):
+    """The bound in a record is the store's, and a figure of a group that read it would be wrong without a word."""
+    c = whole.checked()
+    records = P.part(c, P.by_item(c, set()), lambda of: ~P.in_class(of["world"])).records
+    assert records.keys() == c.records.keys() and all(np.isnan(r["hindsight_bound"]) for r in records.values())
+
+
 def test_a_pair_that_the_main_comparison_does_not_have_is_in_no_split(shop):
     shop.add["oracle", 2, 5] = -250
     shop.play()
@@ -330,10 +337,11 @@ def test_a_pair_that_the_main_comparison_does_not_have_is_in_no_split(shop):
         for group, mean in zip(("whole store", *SOURCES), by, strict=True):
             r = row(res.closed[table], group=group, on="test pairs")
             assert (r["mean"], r["pairs"]) == (about(mean), 7)
+    assert [row(res.closed["static_gain"], group="whole store")[k] for k in ("lowest", "highest")] == about(0.05, 0.1)
     assert len(res.closed["gap_over_profit"]) == 7 and f"{W1}/1" not in {r["pair"] for r in res.closed["gap_over_profit"]}
 
 
-def test_a_pair_on_which_only_the_source_has_no_gap(shop):
+def test_a_pair_on_which_only_the_source_has_no_gap(shop, monkeypatch):
     shop.add["oracle", 3, 5] = -60
     shop.play()
     res = added(shop)
@@ -347,6 +355,9 @@ def test_a_pair_on_which_only_the_source_has_no_gap(shop):
     assert "pairs_left_out_by_source" not in res.tables and W1 not in json.dumps(res.tables["by_source"]), "their number is open, their names are not (E36)"
     shown = row(res.tables["by_source"], comparison="C2.1", figure="difference", group="edge")
     assert shown["pairs_left_out"] == 1 and "The list by pair is held back, because the group has fewer than ten items" in shown["note"]
+    monkeypatch.setattr(P, "TEN", 2)
+    listed = added(shop).tables["pairs_left_out_by_source"]
+    assert [(r["comparison"], r["group"], r["pair"]) for r in listed if r["comparison"][:3] in ("S11", "S13")] == [(name, "edge", f"{W1}/2") for name in ("S11, test pairs", "S13")]
 
 
 @pytest.mark.parametrize("levels", [[1], [1, 2]])
@@ -619,6 +630,10 @@ def test_with_every_item_from_one_source_its_rows_are_the_stores(tmp_path, monke
                 assert store["estimate"] == about(main[store["comparison"]][store["figure"].removeprefix("H4b ")]) and store["pairs"] == 8
     assert row(res.closed["by_source"], comparison="C2.1", group="data")["estimate_own_errors"].keys() == {"ppo"}
     assert said(res, "S10 C2.1") == ["Every item is in the group items whose price elasticity counts as calibrated (6), so there is nothing to split."]
+    empty = [r for r in res.tables["by_source"] if r["group"] in ("weak", "edge")]
+    assert len(empty) == 2 * 8 and {tuple(r[k] for k in ("items", "pairs", "pairs_left_out", "small_gaps", "share_of_gap", "estimate", "note")) for r in empty} == {
+        (0, 0, 0, 0, "0.000", "", "")}
+    assert not [name for name, r in closed_rows(res.tables) if r.get("group") in ("weak", "edge")]
 
 
 S8 = {  # section 3: (estimate, lower end, upper end) over the store and on each source, and on `data` the values of seeds 100 and 109
@@ -1010,6 +1025,11 @@ def test_twenty_cases_that_the_sentence_does_not_describe_are_refused(whole, cha
     run = whole.repeat("rows.jsonl", S.shelf(change(S.twenty())))
     with pytest.raises(R.Refused, match=f"{run}.*{says}"):
         added(whole, ("H2",), pto_cases=run)
+
+
+def test_a_case_at_the_standard_itself_is_not_short_of_it(whole):
+    run = whole.repeat("rows.jsonl", S.shelf(case(5, ratio=0.95)(S.twenty())))
+    assert "three fell short, at 0.910, 0.890 and 0.870." in said(added(whole, ("H2",), pto_cases=run), "S14 C2.2")[0]
 
 
 def test_a_decision_in_the_place_of_the_official_runs(whole):
@@ -1420,6 +1440,7 @@ def test_a_group_with_enough_items_is_open(whole, monkeypatch):
     assert {name for name, _ in closed_rows(res.tables)} == {"gap_by_item", "without_naives_losses"}
     assert {r["part"] for name, r in closed_rows(res.tables) if name == "gap_by_item"} == {"naive's losses alone", "medium", "non_perishable"}
     assert [row(res.tables["static_gain"], group=g)["mean"] for g in ("whole store", *SOURCES)] == ["0.075", "0.067", "0.040", "0.160"]
+    assert all(g["open"] for table in ("by_source", "pricing_share", "static_gain", "price_labels_by_source") for g in res.groups[table].values())
     for table in "static_gain", "pricing_share":
         assert {(r["group"], r["note"]) for r in res.tables[table]} == {("whole store", ""), *((g, "each over its own gap, so the three do not add up to the store's") for g in SOURCES)}
     assert row(res.tables["seed_values"], analysis="S10", comparison="C2.1", figure="difference", group="weak")["100"] == "-0.090"
@@ -1430,15 +1451,32 @@ def test_a_group_with_enough_items_is_open(whole, monkeypatch):
     assert not {"arms_by_source", "without_class_by_pair"} & res.tables.keys(), "never, whatever the number of items"
 
 
+def test_the_second_list_where_every_group_is_large_enough(whole, monkeypatch):
+    monkeypatch.setattr(P, "TEN", 1)
+    rows = added(whole, ("H2",)).tables["gap_by_item"]
+    assert {r["part"] for r in rows} == PARTS.keys() and {r["part"] for r in rows if r["note"]} == {"s_3"} and all(r["share_of_gap"] for r in rows)
+
+
 def test_an_open_figure_of_a_small_group_has_the_digits_that_the_paper_prints(found):
     r = row(found.tables["by_source"], comparison="C2.1", figure="difference", group="data")
     assert (r["estimate"], r["interval_95"], r["share_of_gap"], r["result"]) == ("0.190", "0.147 to 0.233", "0.667", "holds") and "closed.json" in r["note"]
     assert found.claims["by_source.C2.1.difference.data.estimate"] == "0.190"
     assert row(found.tables["by_source"], comparison="H4 heuristic d_L up", figure="slope_own", group="weak")["estimate"] == "0.0100"
+    assert {(r["part"], r["note"]) for r in found.tables["gap_by_item"] if r["note"][:4] != "held"} == {
+        (part, "rounded as the paper prints it; the full figures are in blobs/closed.json") for part in ("s_loss", "s_3")}
     small = [r for name, rows in found.tables.items() for r in rows if "closed.json" in r.get("note", "")]
     of_small = [v for k, v in found.claims.items() if {*k.split(".")} & {*SOURCES, "without_class", "gap_by_item"} or k.startswith("gap_by_kind")]
     assert len(small) > 90 and len(of_small) > 200 and not re.search(r"\d\.\d{5}", json.dumps([small, of_small, found.sentences]))
     assert row(found.tables["rescored"], score="terminal_value 0.5", comparison="C2.1")["estimate"] == "0.05004", "the whole store keeps W7's digits"
+
+
+def test_the_sentence_without_the_class_has_no_more_digits_than_that(shop):
+    """<x> is 0.05004, which confirm.py would print in full for the whole store, since it looks like delta and is not."""
+    shop.add |= {("ppo", u, 1): -0.01871 * (200 if u <= 4 else 400) for u in range(1, 9)}
+    shop.play()
+    res = added(shop)
+    assert row(res.closed["without_class"], comparison="C2.2")["estimate"] == about(0.05004)
+    assert "Without them, C2.2's difference is 0.050 (95% interval -0.033 to 0.134) instead of 0.133." in said(res, "S14 C2.2")[0]
 
 
 def test_no_two_open_figures_of_a_small_group_differ_by_a_pair(shop):
@@ -1588,6 +1626,7 @@ def test_with_enough_drawn_items_the_stores_static_gain_is_open_and_no_sources(w
     monkeypatch.setattr(P, "TEN", 3)
     res = added(whole)
     assert {r["group"]: r.get("mean") for r in res.tables["static_gain"]} == {"whole store": "0.075"} | dict.fromkeys(SOURCES)
+    assert {r["group"]: r.get("mean") for r in res.tables["pricing_share"] if r["on"] == "test pairs"} == {"whole store": "0.175"} | dict.fromkeys(SOURCES)
     assert {k: v for k, v in of_sentences(res).items() if k.startswith("S13")} == {
         "S13.results.1.of.2": STATIC, "S13.results.2.of.2": "A reader cannot recompute this gain from the public files (D-0307)."}
 
