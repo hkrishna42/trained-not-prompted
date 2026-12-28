@@ -12,6 +12,7 @@ import constructed as C
 import numpy as np
 import pytest
 import simkit as K
+import small_changes
 import stores as S
 from arms import data, ten
 from campaigns import as_a_run
@@ -432,6 +433,7 @@ def test_a_figure_on_the_pairs_of_one_store():
     assert not any(P.one_store_alone(rows) for rows in ([], [{}], [mean_of("ppo", "pto", ALL)], [mean_of("ppo", "pto", [ALL[0], ALL[4]])]))
     assert not P.one_store_alone([mean_of("ppo", "heuristic", SEVEN), mean_of("ppo", "pto", ALL)]), "another arm stands in each"
     assert P.one_store_alone([mean_of("ppo", "pto", SEVEN), mean_of("ppo", "pto", ALL)]), "8 times the one less 7 times the other"
+    assert P.stores_of([("S1-100-1", 0), ("S1-128-2", 3), ("S2-100-1", 0)], [True, True, False]) == {"S1"}, "in 5.4's lists and S14 too"
 
 
 @pytest.mark.parametrize("levels, pairs, alone", [((0, 2, 4), SEVEN, True), ((0, 3), SEVEN, True), ((0, 2, 4), ALL, False), ((0, 1, 3), SEVEN, False), ((0, 1, 2, 3), SEVEN, False)])
@@ -479,6 +481,7 @@ def test_the_split_holds_back_the_last_comparison_of_a_ring(shop):
     shop.play(listed=listed, later=later, close=(1, 3, 6), excused={6: f"sft-small/{at}:programming-error"}, profit=lambda *of: 0.0)  # the shop's own replace these
     res = added(shop, ("H2", "H1", "H5"))
     assert list(dict.fromkeys(r["comparison"] for r in res.tables["by_source"])) == ["C2.1", "C2.2", "C1 llm-A", "C1 llm-B", "C5.1", "C5.2 llm-A", "C5.2 llm-B"], "the order of 7.5's table"
+    assert P.ORDER == "21345", "H3 and the curves have no arm in common, so only the order of the rows would show these two exchanged"
     for name, estimate, ends, pairs in (("C1 llm-A", 0.21, (0.166667, 0.253333), 8), ("C1 llm-B", -0.04, (-0.126667, 0.046667), 8), ("C5.2 llm-A", 0.3, (0.3, 0.3), 7),
                                         ("C5.2 llm-B", 0.045714, (0, 0.1), 7)):
         full, shown = (row(x["by_source"], comparison=name, figure="difference", group="weak") for x in (res.closed, res.tables))
@@ -2451,3 +2454,15 @@ def test_one_run_under_the_fallback_names_no_reference_planner(shop, monkeypatch
     _, text, closed = the_run(shop, monkeypatch, tmp_path / "out", ("H2", "H1"))
     assert not any(name in text + json.dumps(closed) for name in ("reference planner", "reference gap", "naive-to-oracle"))
     assert "On the test pairs, 19.4% of the gap between the naive rule and the hindsight bound came from items on which the naive rule lost money" in text
+
+
+# ------------------------------------------------------------------------------------------------- 16. how the tests were tried
+def test_what_the_program_for_small_changes_changes():
+    """small_changes.py is started again before T3.7a freezes the file. By the names in its list it knows what is tried."""
+    line = 'a = [d for d in e if d < 2 or f"{not d}"]'
+    whole = 'd < 2 or f"{not d}"'
+    found = small_changes.changes(f"{line}\nassert a\n")
+    assert {k: new for k, (_, new) in found.items()} == {(what, old, 0, line): f"{line.replace(old, new)}\nassert a\n" for what, old, new in [
+        ("operand 0 of Or gone", whole, "(f'{not d}')"), ("operand 1 of Or gone", whole, "(d < 2)"), ("the filter gone", whole, "(True)"),
+        ("Lt -> LtE", "d < 2", "(d <= 2)"), ("Lt turned", "d < 2", "(d > 2)"), ("2 + 1", "2", "(3)")]}
+    assert {frozenset(lines) for lines, _ in found.values()} == {frozenset({1})}, "nothing in a text or in an assert"
