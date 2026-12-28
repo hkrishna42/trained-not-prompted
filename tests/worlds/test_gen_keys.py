@@ -26,11 +26,15 @@ def test_the_numbers_of_a_draw_are_one_call_cut_in_order(n_dept, n_skus):
 
 
 def test_over_many_worlds_the_draws_have_the_distribution_that_env_spec_5_2_states():
-    """Two SKUs of one department, 3,000 simulated worlds. Each ln r has the normal of its own standard error, cut to the
-    limit; the scores of the two correlate as the product of their loadings; and neighbouring keys have nothing in common."""
+    """Two SKUs of one department, 12,000 simulated worlds. Each ln r has the normal of its own standard error, cut to the
+    limit; the scores of the two correlate as the product of their loadings; and neighbouring keys have nothing in common.
+
+    The bound is four standard errors for each of 36 correlations. 12,000 keys, not 3,000: with the first 3,000 the kit's own
+    formula gives one of 4.3 standard errors, by chance, so a right generator would have failed. This was found and mended
+    before any generator existed, and the bound in standard errors did not change."""
     from analysis.calibration import rules
     s, w, limit = np.array([0.5, 0.12]), np.array([0.7, 0.55]), K.LIMIT["elasticity"]
-    numbers = [K.gen().normals(K.generated_key(f"SIM_N{j // 10}", 225 + 180 * (j % 5), 1 + j // 5 % 2), 1, 2) for j in range(3000)]
+    numbers = [K.gen().normals(K.generated_key(f"SIM_N{j // 10}", 225 + 180 * (j % 5), 1 + j // 5 % 2), 1, 2) for j in range(12000)]
     z, e, level = np.array([x[0] for x in numbers]), np.array([x[1] for x in numbers]), np.array([x[3] for x in numbers])
     log_r = np.array([rules.log_ratio(s, w, *pair, limit) for pair in zip(z, e, strict=True)])
     assert np.abs(log_r).max() < limit
