@@ -867,7 +867,7 @@ class Curve:
         for arm in self.data.profit:
             found = {k: t for k, t in last if t.withdrawn and arm in t.fails}
             if found:
-                figures = "; ".join(f"{num(m.own_estimates[arm][2 + k])} {AGAINST[k]}, {level(ALPHA['H4'])} interval {span(m.own_ends[arm][2 + k])}"
+                figures = "; ".join(f"{num(m.own_estimates[arm][2 + k])} {OUTER[k]}, {level(ALPHA['H4'])} interval {span(m.own_ends[arm][2 + k])}"
                                     for k in sorted(found))
                 out.append(taken_back(arm, next(iter(found.values())).lost[arm], self.name, figures))
         return out

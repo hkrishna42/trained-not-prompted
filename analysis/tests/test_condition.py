@@ -118,6 +118,7 @@ DOWN = [(0.10, 0.07, 0.04)]
 LOST = "On the episodes completed, the advantage was established to decline as elasticity moved up, measured {}. This was no longer established once {}, so we do not make the claim."
 OWN_SCALE, SAME_GAP = "against each level's own reference gap", "against the same pairs' gap without shift"
 TWO = f"both {OWN_SCALE} and {SAME_GAP}"
+OUTER = "at the outermost level against its own reference gap"
 PPO = "the {} that the trained policy lost to its own errors {} scored at its lowest result"
 HEUR = "the {} that the tuned heuristic lost to its own errors {} scored at its lowest result"
 
@@ -148,7 +149,7 @@ def test_the_same_losses_at_the_outermost_level():
     assert own_ps(m.falls) == [{"ppo": 1 / 4096}] * 2 and m.joint == "declined" and m.supported
     assert (m.above.p, m.above.own["ppo"], m.last) == (1 / 4096, 3693 / 4096, None)
     said = ("On the episodes it completed, the test favoured the trained policy. It no longer did once the 4 episodes that the trained policy lost to "
-            f"its own errors were scored at its lowest result (-0.045 {OWN_SCALE}, 99.4% interval -0.214 to 0.040), so we do not make the claim.")
+            f"its own errors were scored at its lowest result (-0.045 {OUTER}, 99.4% interval -0.214 to 0.040), so we do not make the claim.")
     assert said in c.sentences() and not any("completed" in s for s in c.sentences(abstract=True))
 
 
@@ -181,7 +182,8 @@ def test_the_two_scales_fail_for_different_arms():
     assert own_ps(m.falls) == [{"ppo": 331 / 4096, "heuristic": 1 / 16384}, {"ppo": 1 / 4096, "heuristic": 2221 / 16384}]
     assert LOST.format(OWN_SCALE, PPO.format("6 episodes", "were")) in s and LOST.format(SAME_GAP, HEUR.format("2 episodes", "were")) in s
     assert own_ps(m.under) == [{"heuristic": 3109 / 16384}, {"heuristic": 12245 / 16384}]
-    assert any(f"(0.046 {OWN_SCALE}, 99.4% interval 0.040 to 0.060; 0.067 against the gap without shift, 99.4% interval 0.010 to 0.172), so we" in x for x in s)
+    assert any(f"(0.046 {OUTER}, 99.4% interval 0.040 to 0.060; 0.067 at the outermost level against the gap without shift, 99.4% interval 0.010 to 0.172), "
+               "so we" in x for x in s)
 
 
 # ------------------------------------------------------------------------------------ 10.7, a rerun under the same condition (B1)
