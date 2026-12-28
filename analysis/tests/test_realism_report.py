@@ -1282,13 +1282,16 @@ def test_simulated_files_are_never_read_as_m5s(run, place, tmp_path, monkeypatch
         call_report(monkeypatch, tmp_path / "written", [place[0], str(out), *place[2:4]])
 
 
-def test_the_kits_generator_leaves_its_record_in_a_folder_of_its_own(run):
-    """The auditor's third finding of round 2 (event 3808). scripts/worlds.py writes a result.json to the folder of the run that it is
-    in. In a registered run of these tests that would be the tests' own record, which would then speak of the kit's worlds."""
-    worlds = json.loads((run.worlds / "index.json").read_text())["worlds"]
-    assert read(run.generator, "result.json")["metrics"]["worlds"] == len(worlds) > 400
-    ours = os.environ.get("HARNESS_RUN_DIR")
-    assert ours is None or Path(ours) != run.generator and not (Path(ours) / "result.json").exists()
+def test_the_kit_leaves_nothing_in_the_folder_of_the_run_that_it_is_in(tmp_path, monkeypatch):
+    """Expected, 21. These tests may be in a registered run, and what a program that the kit starts wrote into its folder would be the
+    tests' own record. It spoke of the world generator's 444 worlds once (event 3808, finding 3)."""
+    ours, seen, run_of_the_fit = tmp_path / "the run of these tests", [], fit.run
+    ours.mkdir()
+    monkeypatch.setenv("HARNESS_RUN_DIR", str(ours))
+    monkeypatch.setattr(fit, "run", lambda *a, **k: (seen.append(os.environ.get("HARNESS_RUN_DIR")), run_of_the_fit(*a, **k)))
+    made, *others = finished.__wrapped__(True), count_folder.__wrapped__(), reported.__wrapped__()
+    assert set(seen) == {None} and [*ours.iterdir()] == [] and all((folder / "result.json").exists() for folder in others)
+    assert read(made.generator, "result.json")["metrics"]["worlds"] == len(read(made.worlds, "index.json")["worlds"]) > 400
 
 
 def test_no_test_store_and_no_sealed_file_is_opened(run, written):

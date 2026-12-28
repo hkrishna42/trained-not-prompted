@@ -41,6 +41,7 @@ NO_MEANS = "test_daily_sales_without_mean_units"
 BEHIND = "test_the_items_behind_each_row_by_hand"
 FOUR = "test_a_number_that_rests_on_days_of_four_items_is_withheld"
 NINE = "test_a_closed_group_of_nine_items_cannot_be_found_from_the_others"
+KIT = "test_the_kit_leaves_nothing_in_the_folder_of_the_run_that_it_is_in"
 
 BREAKS = [  # (section, point, file, old, new, tests that must turn red)
     ("1.1", "the zero share thins every count", C, "(1 - self.pi[mine]) * on\n", "1.0 * on\n", ["test_the_count_curve_is_the_negative_binomials"]),
@@ -231,7 +232,8 @@ BREAKS = [  # (section, point, file, old, new, tests that must turn red)
     ("5", "the verdict alone is a claim", P, '        if r["held_out"].get("verdict"):\n', '        if "low" in x:\n', [ALONE]),
     ("5", "the caption says that such numbers are not printed", P, ", and neither are numbers that rest on days of fewer than five items", "", ["test_the_figure_is_drawn_from_the_open_file"]),
     ("5", "the days left out are a share of those that would count", P, "percent of the days that would otherwise count. ", "percent of all days. ", ["test_what_the_days_left_out_do"]),
-    ("5", "the kit's generator has a run folder of its own", K, 'with worldkit.registered("smoke", self.generator):', "if True:", ["test_the_kits_generator_leaves_its_record_in_a_folder_of_its_own"]),
+    ("5", "the kit's generator has a run folder of its own", K, 'with worldkit.registered("smoke", self.generator):', "if True:", [KIT]),
+    ("5", "no program that the kit starts sees that folder", K, 'patch.delenv("HARNESS_RUN_DIR", raising=False)', "pass", [KIT]),
     ("5", "the program prints nothing", P, "one_recorded_side(found, in_sample)\n", "one_recorded_side(found, in_sample)\n    print(found)\n", ["test_the_program_prints_nothing"]),
     ("5", "a line knows its count", P, '"says": text, "count_run": count_run}', '"says": text}', ["test_every_comparison_set_beforehand_is_in_the_report"]),
     ("5", "the caption says what panel (c)'s intervals cover", P, "The intervals cover all seven at once. ", "", ["test_the_figure_is_drawn_from_the_open_file"]),
