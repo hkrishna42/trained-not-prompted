@@ -7,7 +7,8 @@ Each folder is a recovery run, which holds its set's true values, or the fit on 
 values are drawn again from its seed. They have a generator of their own (simulate.generate), so no sale is needed for them.
 $HARNESS_RUN_DIR/result.json gives for each set the quantiles of the true and the fitted sizes. For each count family it gives, over
 its sets and by the expected units a day that the fit has at list price in the middle of the dev window, the mean and the root mean
-square of ln(fitted size / true size), of k and of the plain size with the same variance (analysis/fitted_dispersions.py).
+square of ln(fitted size / true size), of k and of the plain size with the same variance (analysis/fitted_dispersions.py): with the
+suspect days dropped, as in the fit that the worlds take, and for the same item-stores with them kept (env_spec 5.3, item 2).
 """
 import argparse
 import datetime as dt
@@ -18,6 +19,7 @@ from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
+from scipy.special import expit
 
 from analysis.calibration import fit, simulate
 from analysis.fitted_dispersions import plain_size
@@ -37,12 +39,18 @@ def drawn_again(name: str) -> dict:
     return simulate._truth(s, rng, change_rng, items, stores, dates[:7], events, snap)[0]
 
 
-def pairs(truth: dict, fitted: dict) -> dict:
+def kept(estimates: dict) -> list[dict]:
+    """The item-stores' sizes and zero shares in the fit that keeps suspect days."""
+    return [{"item": x["item"], "store": x["store"], "k": np.exp(x["log_k"][0]), "zero_share": expit(x["logit_pi"][0]) if "logit_pi" in x else 0.0}
+            for dept in estimates["keeps_suspect_days"].values() for x in dept["item_stores"]]
+
+
+def pairs(truth: dict, rows: list[dict], units: dict) -> dict:
     """The true and the fitted k and plain size of each fitted item-store, and its expected units a day."""
     true = {(x["item"], x["store"]): x for x in truth["item_stores"]}
-    rows = [(true[x["item"], x["store"]], x) for x in fitted["item_stores"]]
-    k, pi = (np.array([[a[key], b[key]] for a, b in rows]).T for key in ("k", "zero_share"))
-    return {"k": k, "plain": plain_size(k, pi), "units": np.exp([b["level"][-1] for _, b in rows]) * (1 - pi[1])}
+    both = [(true[x["item"], x["store"]], x) for x in rows]
+    k, pi = (np.array([[a[key], b[key]] for a, b in both]).T for key in ("k", "zero_share"))
+    return {"k": k, "plain": plain_size(k, pi), "units": np.array([units[x["item"], x["store"]] for x in rows])}
 
 
 def errors(k, plain, units) -> dict:
@@ -65,15 +73,17 @@ def main() -> None:
     for run in a.runs:
         recovery = run / "true_values.json"
         file = run / ("blobs/fit/blobs" if recovery.exists() else "blobs") / "parameters.json"
-        table = json.loads(file.read_text())
+        table, estimates = (json.loads(f.read_text()) for f in (file, file.with_name("estimates.json")))
         if table["data_origin"] != fit.ORIGIN[True]:
             raise ValueError(f"{file}: not a fit of simulated sales")
-        name = json.loads((run / "result.json").read_text()).get("set", "full-size")
-        x = pairs(json.loads(recovery.read_text())["truth"] if recovery.exists() else drawn_again(name), table["fitted"])
+        name, rows = json.loads((run / "result.json").read_text()).get("set", "full-size"), table["fitted"]["item_stores"]
+        truth = json.loads(recovery.read_text())["truth"] if recovery.exists() else drawn_again(name)
+        units = {(x["item"], x["store"]): np.exp(x["level"][-1]) * (1 - x["zero_share"]) for x in rows}
+        x = {"suspect days dropped": pairs(truth, rows, units), "suspect days kept": pairs(truth, kept(estimates), units)}
         quantiles = lambda v: {key: fit.summary(row) for key, row in zip(("true", "fitted"), v, strict=True)}
-        sets[name] = {"run": run.name, "parameters_sha256": fit.sha256(file), "k": quantiles(x["k"]), "plain": quantiles(x["plain"])}
+        sets[name] = {"run": run.name, "parameters_sha256": fit.sha256(file), **{size: quantiles(x["suspect days dropped"][size]) for size in ("k", "plain")}}
         families.setdefault("zero-inflated" if table["fitted"]["specification"]["zero_inflated"] else "negative binomial", []).append(x)
-    pooled = {family: errors(*(np.concatenate([x[key] for x in each], axis=-1) for key in ("k", "plain", "units"))) for family, each in families.items()}
+    pooled = {family: {how: errors(*(np.concatenate([x[how][key] for x in each], axis=-1) for key in ("k", "plain", "units"))) for how in each[0]} for family, each in families.items()}
     fit.write(Path(out) / "result.json", {"metrics": {"sets": len(sets)}, "data_origin": fit.ORIGIN[True], "code": code, "sets": sets, "by_units_a_day": pooled})
 
 

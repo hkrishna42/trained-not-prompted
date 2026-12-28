@@ -120,3 +120,12 @@ def test_the_true_values_drawn_again_are_those_of_the_set(done):
         patch.setattr(simulate, "load_set", lambda _: note["set"])
         again = json.loads(json.dumps(sizes_t24.drawn_again("small")))
     assert again["item_stores"] == note["truth"]["item_stores"] and [x["elasticity"] for x in again["items"]] == [x["elasticity"] for x in note["truth"]["items"]]
+
+
+def test_the_sizes_with_suspect_days_kept_are_that_fits(done):
+    """Read from the primary fit's estimates in the same way, they are the parameter file's own sizes and zero shares."""
+    est = json.loads((done.out / "blobs" / "estimates.json").read_text())
+    own = sizes_t24.kept({"keeps_suspect_days": est["primary"]})
+    of = lambda rows: {(x["item"], x["store"]): (pytest.approx(x["k"]), pytest.approx(x["zero_share"])) for x in rows}
+    assert of(own) == {(x["item"], x["store"]): (min(max(x["k_hat"], fit.K_MIN), fit.K_MAX), x["zero_share"]) for x in done.fitted["item_stores"]}
+    assert {(x["item"], x["store"]) for x in sizes_t24.kept(est)} == set(of(own))
