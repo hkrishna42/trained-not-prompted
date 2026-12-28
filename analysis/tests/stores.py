@@ -61,12 +61,12 @@ def world(name, family, m, **moved):
 
 def quality():
     """T3.3's quality.json, section 4: for each problem its shelf life, the kind of plan, and by seed the exact pricing share and the planner's own.
-    None: the exact method did not solve it. A gap of zero has no share."""
+    None: the exact method did not solve it, S3 with free prices and S7 at list prices. A gap of zero has no share."""
     problems = {"S1-mu1.0": (1, "exact", (0.30, 0.25), (0.30, 0.25), (0.36, 0.31)), "S2-mu1.0": (2, "exact", (0.10, 0.20), (0.20, 0.20), (0.15, 0.20)),
                 "S3-mu2.5": (3, "restricted", (0.50, 0.40), None, None), "S5-mu6.0": (5, "exact", (None, None), (0.24, 0.20), (0.18, 0.14)),
                 "S7-mu6.0": (7, "restricted", None, None, None)}
     return [{"constructed": True, "instance": name, "seed": seed, "S": life, "method_free": kind, "method_list": "exact",
-             "exact_free": cell and 100.0, "exact_list": cell and 90.0, **({"ps_exact": cell[0], "ps_planner": cell[1]} if cell else {})}
+             "exact_free": 100.0 if cell or life == 7 else None, "exact_list": 90.0 if cell or life == 3 else None, **({"ps_exact": cell[0], "ps_planner": cell[1]} if cell else {})}
             for name, (life, kind, *cells) in problems.items() for seed, cell in enumerate(cells)]
 
 

@@ -1409,6 +1409,7 @@ def test_a_group_with_enough_items_is_open(whole, monkeypatch):
         assert {(r["group"], r["note"]) for r in res.tables[table]} == {("whole store", ""), *((g, "each over its own gap, so the three do not add up to the store's") for g in SOURCES)}
     assert row(res.tables["seed_values"], analysis="S10", comparison="C2.1", figure="difference", group="weak")["100"] == "-0.090"
     assert row(res.tables["seed_values"], analysis="S14", figure="difference")["109"] == "0.086" and not said(res, "S11")
+    assert row(added(whole, ("H2", "H4")).tables["seed_values"], comparison="H4 heuristic d_L up", figure="slope_own", group="data")["100"] == "-0.0300"
     assert {r["seeds_with_its_sign"] for r in res.tables["by_source"]} == {""} and not any("training seed" in r["note"] for r in res.tables["by_source"])
     assert said(res, "S13") == [STATIC, "A reader cannot recompute this gain from the public files (D-0307)."]
     assert not {"arms_by_source", "without_class_by_pair"} & res.tables.keys(), "never, whatever the number of items"
