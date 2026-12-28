@@ -2,13 +2,14 @@
 docs/review_responses/T2.4-expected.md, section 1."""
 import json
 
+import erratic_t24
 import numpy as np
 import pytest
 import runkit
 import sizes_t24
 
 from analysis import fitted_dispersions
-from analysis.calibration import fit
+from analysis.calibration import fit, simulate
 
 DROPPED, KEPT = "suspect days dropped", "suspect days kept"
 QUANTILES = ("p10", "p25", "median", "p75", "p90")
@@ -247,16 +248,67 @@ def test_a_runs_own_parameter_file(few, tmp_path, monkeypatch):
 
 # ---------------------------------------------------------------- sizes_t24.py, the study of simulated sets behind one sentence of the report
 def test_errors_of_the_sizes_by_what_an_item_store_sells():
-    """Two that sell 0.1 and 0.4 a day miss by a factor e upwards and downwards, two that sell 3 a day by nothing."""
+    """Two that sell 0.1 and 0.4 a day miss by a factor e upwards and downwards, two stores of one item that sell 3 a day by nothing."""
     k = np.array([[1.0, 1.0, 2.0, 2.0], [np.e, 1 / np.e, 2.0, 2.0]])
-    out = sizes_t24.errors(k, k[:, [0, 0, 2, 2]], np.array([0.1, 0.4, 3.0, 3.0]))
-    assert out["0 to 0.5"] == {"item_stores": 2, "k": {"mean_error": pytest.approx(0), "rms_error": pytest.approx(1)}, "plain": {"mean_error": pytest.approx(1), "rms_error": pytest.approx(1)}}
-    assert out["2 to 4"] == {"item_stores": 2, "k": {"mean_error": 0, "rms_error": 0}, "plain": {"mean_error": 0, "rms_error": 0}} and out["4 or more"] == {"item_stores": 0}
+    out = sizes_t24.errors(k, k[:, [0, 0, 2, 2]], np.array([0.1, 0.4, 3.0, 3.0]), np.array(["a", "b", "c", "c"]))
+    at = lambda *x: dict(zip(("mean_error", "standard_error", "rms_error"), map(pytest.approx, x), strict=True))
+    assert out["0 to 0.5"] == {"item_stores": 2, "k": at(0, 1, 1), "plain": at(1, 0, 1)}
+    nothing = {"mean_error": 0, "standard_error": None, "rms_error": 0}  # one item tells nothing of the spread between items
+    assert out["2 to 4"] == {"item_stores": 2, "k": nothing, "plain": nothing} and out["4 or more"] == {"item_stores": 0}
+
+
+def test_an_items_stores_are_one_cluster():
+    """Section 8 by hand. As four items the standard error would be the square root of 1/3."""
+    e = np.array([1.0, 1.0, -1.0, -1.0])
+    assert sizes_t24.standard_error(e, np.array(["a", "a", "b", "b"])) == pytest.approx(1) and sizes_t24.standard_error(e, np.arange(4)) == pytest.approx(3**-0.5)
+
+
+def test_the_sets_of_very_erratic_sellers(monkeypatch):
+    """They differ from recovery-nb as section 8 says, and from each other in the stockouts only."""
+    base, first, second = simulate.load_set("recovery-nb"), *(erratic_t24.load(name) for name in ("erratic", "erratic-stockouts"))
+    differ = lambda a, b: {key for key in a.keys() | b.keys() if a.get(key) != b.get(key)} - {"use"}
+    assert differ(base, first) == {"seed", "level_mean", "log_k_mean", "log_k_sd"} and differ(first, second) == {"stockout_share", "stockout_runs", "stockout_length"}
+    assert not differ(second, simulate.load_set("recovery-zinb")) & {"stockout_share", "stockout_runs", "stockout_length"}
+    assert first["seed"] not in {s["seed"] for s in json.loads(simulate.CONFIG.read_text())["sets"].values()}
+    monkeypatch.setattr(simulate, "load_set", {"erratic": first, "erratic-stockouts": second}.get)
+    truth, other = (sizes_t24.drawn_again(name)["item_stores"] for name in ("erratic", "erratic-stockouts"))
+    k = np.array([x["k"] for x in truth])
+    assert truth == other and 0.85 < ((k > 0.2) & (k < 0.6)).mean() < 0.95 and (k <= 0.5).mean() > 0.6
+
+
+def test_a_set_of_very_erratic_sellers_is_fitted_and_compared(tmp_path, monkeypatch):
+    """The two programs one after the other, on a small set with stockouts. Such a set is pooled with no other."""
+    small = simulate.load_set("small") | {"items": runkit.MANY, "stockout_share": 1.0}
+    monkeypatch.setattr(erratic_t24, "load", lambda _: small)
+    run, out = tmp_path / "R-1", tmp_path / "out"
+    run.mkdir(), out.mkdir()
+    monkeypatch.setenv("HARNESS_RUN_DIR", str(run))
+    erratic_t24.main(["erratic-stockouts", "--jobs", "1"])
+    told, note = (json.loads((run / f"{name}.json").read_text()) for name in ("result", "true_values"))
+    assert (told["set"], told["data_origin"], told["metrics"]["stockouts"]) == ("erratic-stockouts", "simulated", 47 * 5) and len(note["truth"]["stockouts"]) == 47 * 5
+    monkeypatch.setenv("HARNESS_RUN_DIR", str(out))
+    sizes_t24.main([str(run)])
+    record = json.loads((out / "result.json").read_text())
+    x, table = record["sets"]["erratic-stockouts"], json.loads((run / "blobs" / "fit" / "blobs" / "parameters.json").read_text())["fitted"]["item_stores"]
+    true = {(y["item"], y["store"]): (1 - y["zero_share"]) / (1 / y["k"] + y["zero_share"]) for y in note["truth"]["item_stores"]}
+    fitted = np.array([(1 - y["zero_share"]) / (1 / y["k"] + y["zero_share"]) for y in table])
+    assert record["by_units_a_day"] == {} and x["stockouts"] == 47 * 5 and x["item_stores"] == len(table) == sum(b["item_stores"] for b in x["by_units_a_day"]["suspect days dropped"].values())
+    assert x["plain_size_of_0.5_or_less"]["true"] == sum(true[y["item"], y["store"]] <= 0.5 for y in table) and x["plain_size_of_0.5_or_less"]["suspect days dropped"] == (fitted <= 0.5).sum()
+    assert x["by_units_a_day"]["suspect days dropped"] != x["by_units_a_day"]["suspect days kept"]
+
+
+def test_the_stockouts_of_the_set_that_is_not_kept(tmp_path, monkeypatch):
+    """They come from the run that wrote it, which has to have written the files that the fit read."""
+    hashes = {"calendar.csv": "a", "sales_train_evaluation.csv": "b", "sell_prices.csv": "c"}
+    (tmp_path / "result.json").write_text(json.dumps({"set": "full-size", "metrics": {"stockouts": 18}, "files": {**hashes, "SIMULATED.json": "d"}}))
+    assert sizes_t24.written(tmp_path, {"inputs": {"sha256": {**hashes, "operating_t25.json": "e"}}}) == 18
+    with pytest.raises(ValueError, match="another set"):
+        sizes_t24.written(tmp_path, {"inputs": {"sha256": {**hashes, "sell_prices.csv": "x"}}})
 
 
 def test_the_true_values_drawn_again_are_those_of_the_set(done):
     """The set full-size is not kept. Here a set of the same generator is, with its note."""
-    from analysis.calibration import m5, simulate
+    from analysis.calibration import m5
     note = json.loads((done.folder / m5.NOTE).read_text())
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(simulate, "load_set", lambda _: note["set"])
