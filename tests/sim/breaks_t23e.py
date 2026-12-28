@@ -4,16 +4,19 @@ repository root, under ./h run exec:
 
     uv run --locked --no-editable python tests/sim/breaks_t23e.py
 
-FIXED is a trial of the rule in a copy of src/storegym. It is here only to show that the tests can pass and to
-carry the breaks. It is not storegym's implementation, which sim-engineer writes: once that is there, FIXED
-goes and the breaks take its text. Each break gets one rule wrong, as an exact text replacement
+Each break gets one rule wrong, as an exact text replacement in a copy of the checkout's src/storegym
 (breaks_t23b.py's helpers: the copy refuses an edit whose text does not occur exactly once, and every run
-checks that storegym imports from the copy), and names the tests that must turn red. Writes breaks.json and
-result.json into $HARNESS_RUN_DIR (or the folder given as argv[1]).
+checks that storegym imports from the copy), and names the tests that must turn red. The two test files of
+SELECT run against each copy and against an unchanged one (the base), one after the other. A break is caught
+when every test it names passes on the base and fails on the break, and all that the break turns red fails by
+assertion, not by a crash. Writes breaks.json and result.json into $HARNESS_RUN_DIR (or the folder given as
+argv[1]), with the commit, the src and tests/sim trees, and code_status (git status over the code paths and
+tests/).
 """
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -34,16 +37,6 @@ ORDERS = f"""        for k in range(int(tr.L.max()), 0, -1):  # one order on eac
             units = np.minimum(np.where(tr.L >= k, _cases(pre[W - k], tr.pack), 0.0), left)
 {ORDER}            left -= units
 """
-FIXED = [
-    (E, """        for j in range(1, int(tr.J.max()) + 1):  # the cohort received on day -j has age j
-            self._oh[:, min(j, b.A - 1)] += np.where(tr.J >= j, _cases(pre[W - j], tr.pack), 0.0)
-""", "        most = b.q_max * tr.pack.astype(np.float64)\n        left = most.copy()\n" + RECEIPTS),
-    (E, """        for k in range(1, int(tr.L.max()) + 1):  # one order on each of days -1..-L
-            self._ordered[W - k] = np.where(tr.L >= k, _cases(pre[W - k], tr.pack), 0.0)
-""", ORDERS),
-    (E, "        self._cap = np.maximum.reduce([", "        self._cap = np.minimum(most, np.maximum.reduce(["),
-    (E, "self._i0 + self._ordered[:W].sum(axis=0)])", "self._i0 + self._ordered[:W].sum(axis=0)]))")]
-
 Q = "tests/sim/test_qmax.py::test_"
 HAND = Q + "the_opening_position_by_hand"
 EXACT, ONE, FAR, SHELF = (f"{HAND}[{case}]" for case in (
@@ -67,6 +60,8 @@ BREAKS = [  # (name, [(file, old, new)], tests that must turn red)
     ("one-pack-for-all-skus", [(E, MOST, "most = b.q_max * np.full(N, tr.pack.min())")], [WITHIN, INITIAL]),
     ("history-cut-too",
      [(E, ORDER, ORDER + '            self._hist["sales"][W - k] = np.where(tr.L >= k, np.minimum(pre[W - k], units), pre[W - k])\n')], [WITHIN]),
+    ("later-draws-of-a-cut-sku-moved",
+     [(E, ORDER, ORDER + "            self._u[W:, (tr.L >= k) & (units < _cases(pre[W - k], tr.pack))] = 0.5\n")], [WITHIN]),
     ("sealed-worlds-not-bounded", [(E, MOST, 'most = (b.q_max if self._world.raw["family"] in ("train", "dev", "small") else np.inf) * tr.pack')],
      [FAMILY + f"[{c}]" for c in ("test-official-test", "shift-official-shift", "variant-official-shift")]),
     ("world-switch-not-bounded", [(E, MOST, 'most = (np.inf if options and "world" in options else b.q_max) * tr.pack')], [SHIFT]),
@@ -76,24 +71,25 @@ BREAKS = [  # (name, [(file, old, new)], tests that must turn red)
 def main():
     out = Path(os.environ.get("HARNESS_RUN_DIR") or sys.argv[1])
     work = Path(tempfile.mkdtemp(prefix="breaks_t23e_"))
-    today, base = _pytest(_copy(work, "today", []), SELECT), _pytest(_copy(work, "fixed", FIXED), SELECT)
-    res = []
+    base, res = _pytest(_copy(work, "base", []), SELECT), []
+    print(json.dumps({"base": "checkout", **base}), flush=True)
     for name, edits, tests in BREAKS:
-        r = _pytest(_copy(work, name, FIXED + edits), SELECT)
-        res.append({"name": name, "must_turn_red": tests, "named_not_red": [t for t in tests if not _red(r["failed"], t)],
-                    "by_assertion": all(map(_by_assertion, r["messages"].values())), **r})
+        r = _pytest(_copy(work, name, edits), SELECT)
+        new_red = [f for f in r["failed"] if f not in base["failed"]]
+        res.append({"name": name, "must_turn_red": tests, "named_not_red": [t for t in tests if not _red(new_red, t)],
+                    "by_assertion": all(_by_assertion(r["messages"][f]) for f in new_red), **r})
         print(json.dumps(res[-1]), flush=True)
+    collected = subprocess.run([sys.executable, "-m", "pytest", "-q", "--collect-only", "-p", "no:cacheprovider", SELECT[0]],
+                               cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
     status = _git("status", "--porcelain", "--", *[p for p in CODE if (ROOT / p).exists()])
-    new = [c for c in today["failed"] if c not in base["failed"]]
     metrics = {"commit": _git("rev-parse", "HEAD"), "src_tree": _git("rev-parse", "HEAD:src"),
                "tests_sim_tree": _git("rev-parse", "HEAD:tests/sim"), "code_status": status.splitlines(),
-               "today_failed": today["failed"], "today_summary": today["summary"],
-               "fixed_failed": base["failed"], "fixed_summary": base["summary"],
+               "base_failed": base["failed"], "base_summary": base["summary"],
                "breaks": len(res), "caught": sum(not x["named_not_red"] and x["by_assertion"] for x in res),
                "named_not_red": {x["name"]: x["named_not_red"] for x in res if x["named_not_red"]},
-               "red_today_and_by_no_break": [c for c in new if not any(c in x["failed"] for x in res)],
+               "test_qmax_cases_red_on_no_break": [c for c in collected if "::" in c and not any(c in x["failed"] for x in res)],
                "red_by_break": {x["name"]: x["failed"] for x in res}}
-    (out / "breaks.json").write_text(json.dumps([{"base": "today", **today}, {"base": "fixed", **base}] + res, indent=1) + "\n")
+    (out / "breaks.json").write_text(json.dumps([{"base": "checkout", **base}] + res, indent=1) + "\n")
     (out / "result.json").write_text(json.dumps({"metrics": metrics}, indent=1) + "\n")
     shutil.rmtree(work, ignore_errors=True)
     print(json.dumps(metrics, indent=1))

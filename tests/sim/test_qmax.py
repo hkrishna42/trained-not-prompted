@@ -139,12 +139,13 @@ def test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound(world, q_m
     """Section 8, step 5: such a SKU "is unchanged", also beside SKUs that are cut. It is one whose capacity out
     of reach is at most Q_max cases, since no opening position lies above that. Everything the observations and
     the record hold for it is compared. Of the others only the stock, the orders and the capacity of day 0 move:
-    their history stays "as drawn" (step 7)."""
+    their history stays "as drawn" (step 7), and so does their demand on every later day (section 13)."""
     n, T = world["N"], world["T"]
     free, now = (K.rollout(K.env_for(_q(world, q)), K.random_policy(seed, q_max), seed, T) for q in (K.Q_KIT, q_max))
     within = free.obs[0]["capacity"] <= q_max * free.obs[0]["case_pack"]
     moved = {name for name, x in free.obs[0].items() if not np.array_equal(x, now.obs[0][name])}
     assert moved <= {"on_hand", "pipeline", "capacity"}, moved
+    assert np.array_equal(free.record["demand"], now.record["demand"]), "the bound moves a draw"
     for a, b in zip(free.obs, now.obs, strict=True):
         for name, x in a.items():
             rows = within if len(x) == n else slice(None)
