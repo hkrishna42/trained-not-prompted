@@ -192,17 +192,23 @@ def _text(x):
     return x
 
 
-def on_file(data, lost=None, whole=False):
-    """The calls in these bytes of an earlier run's log that a further run of the episode is not to make anew (protocol 10.4): for each day
-    from day 0 on the lines of its call, with a cost of 0. A call without counted_as had not ended, and a line without its end is none.
+def on_file(lines, lost=None, whole=False):
+    """The calls in an earlier run's log that a further run of the episode is not to make anew (protocol 10.4): for each day from day 0 on
+    the lines of its call, with a cost of 0. lines: an iterator over what the log's lines say. A call without counted_as had not ended.
     After a served-model mismatch the calls are new from its day on, and after any other end of that run from the first of the last
-    transport fallbacks on. lost: the day from which the log counts as lost. whole: the run ended ok, and every fallback stands."""
-    lines = [c for c in map(json.loads, data.split(b"\n")[:-1]) if c["event"] != "budget_stop"]
-    calls = [c for _, of_one in itertools.groupby(lines, key=lambda c: c["call"]) if (c := list(of_one))[-1]["counted_as"]]
+    transport fallbacks on. lost: the day from which the log counts as lost; no line behind the call before it is asked for, since a loss of
+    power can leave anything there. whole: the run ended ok, and every fallback stands."""
+    calls, tries = [], []
+    while len(calls) != lost and (c := next(lines, None)) is not None:
+        if c["event"] != "budget_stop":
+            tries.append(c)
+        if c["counted_as"]:                                      # the last line of its call
+            calls.append(tries)
+            tries = []
     if [c[-1]["context"]["day"] for c in calls] != list(range(len(calls))):
         raise ValueError("lacks a day before one that it has")
     mismatch = [day for day, c in enumerate(calls) if c[-1]["served_mismatch"]]
-    calls = calls[:min([*mismatch, len(calls) if lost is None else lost])]
+    calls = calls[:min([*mismatch, len(calls)])]
     while calls and not (whole or mismatch) and calls[-1][-1]["counted_as"] == "transport":
         calls.pop()
     return [[c | {"cost_usd": 0.0, "charged_usd": 0.0, "run_charged_usd": 0.0} for c in call] for call in calls]

@@ -87,8 +87,9 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
 The days on file (protocol 10.4, 10.5, 9.4 and 7.1). In an official run each answer of an arm is on the disk before it is played: a
 line {"day": 0, "action": {"price": [...], "order": [...]}} in blobs/<world_id>__seed<s>.jsonl, for the reference arms too. This
 process writes it and the episode's waits, so nothing is added once the run has ended. For llm-A, llm-B and llm-C the client's
-call log is that file. "On the disk" means that os.fsync has returned: a Mac that crashes or loses its power can still lose the
-last lines, as its manual of fsync says.
+call log is that file. "On the disk" means that os.fsync has returned. A Mac that crashes or loses its power can still lose what its
+drive had not written out by then: some of the last lines or all of them, and a later line can be there without an earlier one (its
+manual of fsync).
 An official run that plays an episode again whose last attempt failed, or has no end on record, is refused unless a note of
 run-operator's in the form of 7.1 serves it: an attempt without its note is never used. The runner finds both in the harness's
 ledger, which it reads once, up to the run's own start and before it starts any process for an episode. Nothing of it goes to
@@ -101,8 +102,9 @@ those processes.
 - The first attempt is the run that the note cites. If that one left no file for the episode, or the note calls it lost, the latest
   run before it that has one takes its place. If that run finished the episode, it is played anew, a model's apart. Attempts count
   that are not stale (as C4 of ./h check has it) and, outside the test and shift worlds, only those of the same campaign and version of the arm.
-- The run is refused if a file has not the sha256 on record, if one is gone and the note does not say files=lost, and if one lacks a day
-  before one that it has. On record is the ledger's or, if the harness recorded no end of that run, the one in the last note that cites it.
+- The run is refused if a file has not the sha256 on record, if one is gone and the note does not say files=lost, and if one has a line
+  that cannot be read or lacks a day before one that it has. With files=lost:<day> the file is read up to that day only, so nothing behind
+  it matters. On record is the ledger's or, if the harness recorded no end of that run, the one in the last note that cites it.
 - An episode of a run that is set aside, by the decision that this run or the one that it repeats was started with, is played from that run's
   file to its last day. If its record or its answers have not the sha256 on record, it is played anew, and a model's is refused.
 - The reference arms are played from day 0, whatever is on file. So is every arm with --anew, and no note serves such a run.
@@ -172,6 +174,7 @@ import contextlib
 import hashlib
 import importlib.util
 import io
+import itertools
 import json
 import os
 import re
@@ -755,9 +758,18 @@ def read_note(event):
     return n
 
 
-def finished(data):
-    """The episodes with a record in these bytes of an episodes.jsonl."""
-    return {named(e["world_id"], e["eval_seed"], e["train_seed"]) for e in map(json.loads, data.split(b"\n")[:-1])}
+def lines_of(run, name, data):
+    """What each line of JSON says in these bytes of a file of the run, read only when it is asked for. A line without its end is none."""
+    for i, line in enumerate(data.split(b"\n")[:-1], 1):
+        try:
+            yield json.loads(line)
+        except ValueError:
+            raise Refused(f"line {i} of {name} of {run.id} cannot be read") from None
+
+
+def finished(run, data):
+    """The episodes with a record in these bytes of the run's episodes.jsonl."""
+    return {named(e["world_id"], e["eval_seed"], e["train_seed"]) for e in lines_of(run, "episodes.jsonl", data)}
 
 
 def days_name(world_id, seed):
@@ -765,9 +777,9 @@ def days_name(world_id, seed):
     return f"blobs/{world_id}__seed{seed}.jsonl"
 
 
-def days_on_file(data):
-    """The answers in these bytes of a file of the days played, from day 0 on. A line without its end is no answer."""
-    days = [json.loads(line) for line in data.split(b"\n")[:-1]]
+def days_on_file(lines):
+    """The answers in these lines of a file of the days played, from day 0 on."""
+    days = list(lines)
     if [d["day"] for d in days] != list(range(len(days))):
         raise ValueError("lacks a day before one that it has")
     return [d["action"] for d in days]
@@ -868,7 +880,7 @@ class Past:
     def failed_at(self, run):
         """The episodes whose failure a run's is: the one that was being played or, if the file that shows it is lost, every one (10.4)."""
         data = self.intact(run, "episodes.jsonl")
-        left = run.episodes if data is None else [e for e in run.episodes if e not in finished(data)][:1]
+        left = run.episodes if data is None else [e for e in run.episodes if e not in finished(run, data)][:1]
         return left or run.episodes[-1:]                         # it ended after its last record
 
     def why_not(self, n):
@@ -922,11 +934,12 @@ class Past:
         name = LOG if model else days_name(world_id, seed)
 
         def days(run, data, lost=None, whole=False):
+            lines = lines_of(run, name, data)                    # none is read from the day `lost` on: a loss of power can leave anything there
             try:
                 if not model:
-                    return days_on_file(data)[:lost]
+                    return days_on_file(itertools.islice(lines, lost))
                 from experiments.llm_client import on_file
-                return on_file(data, lost, whole)
+                return on_file(lines, lost, whole)
             except ValueError as e:
                 raise Refused(f"{name} of {run.id} {e}") from None
 
@@ -934,7 +947,7 @@ class Past:
             return None
         if old := self.aside(episode):
             record, data = self.intact(old, "episodes.jsonl"), self.intact(old, name)
-            if record is not None and data is not None and episode in finished(record):
+            if record is not None and data is not None and episode in finished(old, record):
                 return old.id, days(old, data, whole=True)
             if model:                                            # its answers do not repeat, so the episode is missing
                 raise Refused(f"{old.id} is set aside, its {name} or episodes.jsonl has not the sha256 on record, and a model is not asked anew")
@@ -942,7 +955,7 @@ class Past:
             n = self.told(run)
             if episode not in run.episodes or n and n.lost == 0:
                 continue
-            if run.exit == 0 or not model and episode in finished(self.read(run, "episodes.jsonl") or b""):
+            if run.exit == 0 or not model and episode in finished(run, self.read(run, "episodes.jsonl") or b""):
                 return None                                      # finished there, so played anew
             if (data := self.read(run, name)) is not None:       # the latest run that has a file decides
                 what = days(run, data, n and n.lost)
