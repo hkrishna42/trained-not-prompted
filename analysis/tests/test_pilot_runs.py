@@ -368,7 +368,8 @@ def test_the_pricing_share_and_the_two_figures_beside_the_triggers(lab, small_gr
     assert (r["mean"], r["mean_95"], r["iqm"], r["iqm_95"], r["pairs"]) == ("0.175", "0.150 to 0.225", "0.150", "0.150 to 0.200", 8)
     got = {r["figure"]: (r["mean"], r["mean_95"], r["items"]) for r in rows(o, "without_naives_losses")}
     assert got == {"NS_dev(heuristic)": ("0.454", "0.454 to 0.454", 5), "PS_dev": ("0.137", "0.101 to 0.208", 5)}  # of the kept version, not of attempt 0
-    assert one(o, "gap_by_kind", kind="exact")["share_of_items_oracle_list"] == "1.000"
+    # oracle-list's plans are read too. Their share is a column of this table, and a table of its own (D-0419 (4)) once T3.7e's second round is merged
+    assert "1.000" in [one(o, "gap_by_kind", kind="exact").get("share_of_items_oracle_list"), *(r["share_of_items"] for r in rows(o, "plans_of_oracle_list", kind="exact"))]
 
 
 def test_the_pricing_share_is_over_the_pairs_with_a_gap(lab):
