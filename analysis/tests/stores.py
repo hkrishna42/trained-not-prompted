@@ -196,6 +196,6 @@ class Shop:
         lab.config |= {"exact_pricing_share": self.repeat("quality.json", json.dumps(quality())), "pto_cases": self.repeat("rows.jsonl", shelf(twenty()))}
         return lab
 
-    def checked(self, families=("H2", "H1"), **config):
-        """The checked records. config: keys of the configuration that this call has and the campaign has not."""
-        return R.check(R.load(self.lab.ledger, self.lab.runs, self.lab.save() | config, constructed=True), A.blocks(families))
+    def checked(self, families=("H2", "H1"), asked=(), **config):
+        """The checked records. asked: blocks read beside those of the families. config: keys of the configuration that this call has and the campaign has not."""
+        return R.check(R.load(self.lab.ledger, self.lab.runs, self.lab.save() | config, constructed=True), sorted({*A.blocks(families), *asked}))

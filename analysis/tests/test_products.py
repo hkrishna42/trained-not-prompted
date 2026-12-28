@@ -1300,6 +1300,22 @@ def test_a_list_without_some_episodes_of_oracle_list_is_refused(shop):
         added(shop)
 
 
+@pytest.mark.parametrize("close", [(1,), (1, 3)])
+def test_no_profit_is_read_of_a_block_that_was_asked_for_and_is_not_closed(shop, close):
+    """10.3. llm-A plays in block 3 and is above its bound there on one SKU."""
+    shop.add["llm-A", 3, 4] = 18
+    shop.play(close=close)
+    if 3 in close:
+        with pytest.raises(R.Refused, match="llm-A/S1-100-1/2/- *\\. A beaten bound"):
+            added(shop, ("H2",), asked=(3,))
+        return
+    res = added(shop, ("H2",), asked=(3,))
+    assert row(res.tables["products_held_to_the_bound"], on="the blocks read") == {
+        "on": "the blocks read", "compared": 128, "without_a_bound": 0, "above": 0, "note": "block 3 is not closed, so no profit of it was read (10.3)"}
+    assert not res.used & {run.id for run in shop.checked().log.runs.values() if run.arm == "llm-A"}
+    assert row(res.closed["by_source"], comparison="C2.1", group="data")["estimate"] == about(0.19)
+
+
 def test_constructed_files_give_no_figure_outside_a_test(whole):
     c = whole.checked()
     del c.log.config["constructed"]
