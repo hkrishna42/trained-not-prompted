@@ -296,12 +296,13 @@ def test_a_sentence_that_tex_would_not_print_is_no_claim(tmp_path):
     runs = [e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and e["data"]["campaign"] == "llm-v1"]
     note = lab.note(f"Fallback days counted again: {', '.join(runs)}.", "integrity-auditor")["seq"]
 
-    def written(name, **config):
+    def written(name, *more, **config):
         lab.config["models"]["llm-A"]["name"] = name
         kept, lab.config = lab.config, lab.config | config
         try:
             c = checked(lab, ("H2", "H1"))
             res = A.results(c, ("H2", "H1"))
+            res.sentences += [{"place": place, "where": "results", "text": "an input `held` at its value"} for place in more]
             A.write(res, c, sorted(res.used), out, constructed=True)
         finally:
             lab.config = kept
@@ -313,8 +314,10 @@ def test_a_sentence_that_tex_would_not_print_is_no_claim(tmp_path):
     fallback = {"fallback": lab.decision("The reference planner failed its validity check (4.5, 5.4).")}
     with pytest.raises(R.Refused, match="under H2.*holds '~'"):
         written("a model", **fallback, fallback_words={k: f"{v}~" for k, v in WORDS.items()})
+    with pytest.raises(R.Refused, match="under H2 C2.1.*holds '`'"):
+        written("a model", "S8", "H2 C2.1")
     assert not out.exists()
-    written("model_1 at 50%", recount_models={"llm-v1": note})
+    written("model_1 at 50%", "S8", recount_models={"llm-v1": note})
     assert "(model_1 at 50%, " in read(out, "claims")["sentences.H1.results.1.of.1"], "the harness escapes these two"
 
 
