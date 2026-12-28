@@ -180,6 +180,32 @@ def test_a_model_without_a_single_pair(tmp_path):
     assert res.verdicts["H1"].startswith("not supported")
 
 
+def test_h1_holds_against_every_model_on_the_frozen_list(tmp_path):
+    """12.4 (N1): a second model is ahead of the policies, and a configuration that leaves it out does not turn that into support."""
+    def listed(lab):
+        for w, s in where:
+            lab.line(3, "llm-B", w, (s,), campaign="llm-v1", cap=5.0)
+        C.lists(lab)
+
+    def later(lab):
+        for w, s in where:
+            lab.run("llm-B", w, (s,), campaign="llm-v1")
+    where = [(w, s) for w in C.WORLDS for s in C.SEEDS]
+    lab = C.base(tmp_path, listed=listed, later=later, profit=lambda arm, i, k=0: 190.0 - i if arm == "llm-B" else C.profit(arm, i, k))
+    lab.config["models"]["llm-B"] = lab.config["models"]["llm-A"] | {"name": "model-b-1"}
+    lab.config["h1"] = ["llm-A", "llm-B"]
+    c = checked(lab, ("H1",))
+    res = A.results(c, ("H1",))
+    assert res.studies["C1 llm-B"].main.estimate == pytest.approx(-0.165) and res.verdicts == {"H1": "not supported: model-b-1 is ahead"}
+    for h1, words in ((["llm-A"], "missing llm-B"), (["llm-A", "llm-B", "llm-C"], "not there, or named twice, llm-C"),
+                      (["llm-A", "llm-A"], "missing llm-B; not there, or named twice, llm-A")):
+        lab.config["h1"] = h1
+        with pytest.raises(R.Refused) as refused:
+            A.results(c, ("H1",))
+        assert str(refused.value) == ("the configuration's h1 differs from the prompted models on the list of block 3 (sha256 "
+                                      f"{c.log.hashes[3][:12]}): {words} (7.5)")
+
+
 def test_the_inputs_are_checked_and_a_constructed_result_is_marked(tmp_path):
     lab = C.base(tmp_path / "lab")
     c = checked(lab, ("H2",))
@@ -228,7 +254,7 @@ def test_a_curve_is_read_from_shift_v1_with_level_0_from_tier1_v1(tmp_path):
 def test_every_family_direction_ran_or_is_named_with_the_decision_that_cut_it(tmp_path):
     listed, play = shifted({"s_D": [1.0]})
     lab = C.base(tmp_path, listed=lambda lab: (C.lists(lab), listed(lab)), later=play, close=(1, 4))
-    assert results(lab, ("H4",)).verdicts["H4"].endswith("of the 1 family-directions that ran")
+    assert results(lab, ("H4",)).verdicts["H4"].endswith("of the 1 family-directions that ran, of nine planned")
     whole = dict(lab.config["cut"])
     for cut in ({k: v for k, v in whole.items() if k != "s_b up"}, whole | {"s_D up": whole["s_b up"]}, {}):
         lab.config["cut"] = cut
@@ -290,7 +316,7 @@ def test_all_five_families(tmp_path):
                     lab.run(arm, w, (s,), campaign=campaign)
         play(lab)
     lab = C.base(tmp_path / "lab", listed=lists, later=later, close=(1, 2, 3, 4, 6))
-    lab.config |= {"h3": ["C3.1", "C3.2"]}
+    lab.config |= {"h3": ["C3.2", "C3.1"]}  # what is written has 7.5's order
     lab.config["models"] |= {arm: {"name": arm, "date": "2027-02-01", "config": C.CONFIG_SHA, "prompt": C.PROMPT_SHA}
                              for arm in ("llm-A-practice", "sft-small", "sft-base")}
     families = ("H5", "H4", "H1", "H3", "H2")
@@ -301,8 +327,9 @@ def test_all_five_families(tmp_path):
                                 ("C5.1", 0.565, "0.540 to 0.590", "up"), ("C5.2 llm-A", 0.4, "0.400 to 0.400", "up")):
         o = res.studies[name].main
         assert (o.estimate, A.span(o.ends), getattr(o, side).p) == (pytest.approx(x), ends, 1 / 256), name
-    assert res.verdicts["H3"].startswith("not supported: model-a-1 is ahead") and res.verdicts["H5"] == "supported"
-    assert res.verdicts["H4"] == "supported for 0 of the 2 family-directions that ran"
+    judged = {"H2": "supported", "H1": "supported", "H3": "C3.1 supported; C3.2 not supported: model-a-1 is ahead",
+              "H4": "supported for 0 of the 2 family-directions that ran, of nine planned", "H5": "supported"}  # 12.2 (i), 12.4
+    assert res.verdicts == judged
     said = {x["place"]: x["text"] for x in res.sentences if x["place"][:2] in ("H3", "H5")}
     assert not any(x["place"][:2] in ("H3", "H5") for x in res.sentences if x["where"] == "abstract")
     assert said == {place: "This could not be checked with the interquartile mean: with 8 pairs, that test could not have rejected, whatever "
@@ -311,7 +338,9 @@ def test_all_five_families(tmp_path):
 
     A.write(res, c, sorted(res.used), tmp_path / "all", constructed=True)
     with_all = json.loads((tmp_path / "all" / "constructed_result.json").read_text())
-    assert with_all["planned"] == A.planned(1, 2, True)
+    assert with_all["planned"] == A.planned(1, 2, True) and with_all["verdicts"] == judged
+    claims = json.loads((tmp_path / "all" / "constructed_claims.json").read_text())
+    assert {k: v for k, v in claims.items() if k.endswith(".verdict")} == {f"{family}.verdict": v for family, v in judged.items()}
     assert with_all["metrics"] == {"comparisons_with_a_test": 2 + 1 + 2 + 2 + 2 * 2, "tests_made": 7 * 4 + 2 * 8}
     lab.config["h3_descriptive"] = True
     fewer = A.results(checked(lab, families), families, SENS)
@@ -322,7 +351,7 @@ def test_all_five_families(tmp_path):
     seeds = {(r["comparison"], r["what"]) for r in table(tmp_path / "all", "training_seeds")}
     assert len(seeds) == 2 * 3 + 5 * 4, "7.2: beside every comparison that involves PPO, the curves against both arms included"
     rows = table(tmp_path / "all", "confirmatory")
-    assert [r["family"] for r in rows if r["comparison"] == "verdict"] == ["H2", "H1", "H3", "H4", "H5"]
+    assert [(r["family"], r["result"]) for r in rows if r["comparison"] == "verdict"] == list(judged.items())
     assert [(r["comparison"], r["alpha"]) for r in rows if r["family"] == "H3"][1:] == [("C3.1", "0.0125000"), ("C3.2", "0.0125000")]
     assert [(r["detectable"], r["detectable_pairs"], r["equivalence_power"]) for r in rows if r["comparison"] == "C2.1"] == [("0.028", "120", "0.999")]
     counts = {r["group"]: r for r in table(tmp_path / "all", "curve_counts") if r["against"] == "heuristic"}
@@ -335,6 +364,14 @@ def test_all_five_families(tmp_path):
     A.write(alone, c, sorted(alone.used), tmp_path / "h4", constructed=True)
     rows = table(tmp_path / "h4", "confirmatory")
     assert [(r["family"], r["comparison"]) for r in rows] == [("H4", "verdict"), ("H4", "C2.1"), ("H4", "C2.2")], "condition 1 is shown"
+
+    for name, value, family, words in (("h3", ["C3.2"], "H3", "on the lists of blocks 2 and 3 .*: missing C3.1 "),
+                                       ("h3", ["C3.1", "C3.2", "C3.3"], "H3", "on the lists of blocks 2 and 3 .*: not there, or named twice, C3.3 "),
+                                       ("h1", [], "H5", "on the list of block 3 .*: missing llm-A ")):
+        held, lab.config[name] = lab.config[name], value
+        with pytest.raises(R.Refused, match=f"the configuration's {name} differs from .*{words}"):  # 12.4 (N1)
+            A.results(c, (family,))
+        lab.config[name] = held
 
 
 # ------------------------------------------------------------------------------------------------------ the command line

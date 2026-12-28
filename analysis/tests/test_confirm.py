@@ -795,20 +795,36 @@ def test_the_ten_seed_values_of_a_curve():
 # ------------------------------------------------------------------------------------------------------- H3 and H5
 def test_what_follows_a_result_without_a_sentence_in_13_2():
     lost = A.compare(simple(cents(20, 21, 22, 23, 24, 25, 26), a="sft-small", b="sft-base", lost=[("sft-small", (6, 0, 0))]), 0.0125)
-    assert A.standing([lost]) == "not supported: sft-base is not distinguished"
+    assert A.standing("H5", {"C5.1": lost}) == "not supported: sft-base is not distinguished"
     assert A.after(lost) == ["With 6 pairs left, this test could not have rejected, whatever the differences were.",
                              ("This depends on how missing episodes are scored: with missing episodes scored at the arm's lowest result, the "
                               "result is sft-small ahead of sft-base. Episodes filled in: 1 (machine-lost 1).")]
     assert (lost.reruns["lowest"].up.p, lost.reruns["zero"].up.p) == (1 / 128, 2 / 128)
     six = A.compare(simple(cents(20, 21, 22, 23, 24, 25), a="sft-small", b="sft-base"), 0.0125)
-    assert A.standing([six]) == "descriptive: with 6 pairs planned, its tests could not reject (section 1)"
-    assert A.standing([lost], cut=True) == "descriptive (10.9)"
+    assert A.standing("H5", {"C5.1": six}) == "descriptive: with 6 pairs planned, its tests could not reject (section 1)"
     nine = A.compare(simple([0.1] * 9, a="pac-A", b="llm-A", names={"llm-A": "model-a"}), 0.0125)
-    for judged in (A.standing, A.verdict):
+    assert A.after(nine) == ["This depends on the summary statistic: with the interquartile mean, the result is pac-A not distinguished from model-a."]
+
+
+def test_h3_is_judged_for_each_comparison():
+    """12.2 (B1): section 1 has "Supported for a comparison"."""
+    def found(first, second, **kw):
+        return {name: A.compare(simple(d, a=a, b="llm-A", names={"llm-A": "model-a-1"}, **more), 0.0125)
+                for name, a, d, more in (("C3.1", "llm-A-practice", first, {}), ("C3.2", "pac-A", second, kw))}
+    up, down, flat = [0.1] * 8, [-0.1] * 8, [0.1, -0.1] * 4
+    assert A.standing("H3", found(up, down)) == "C3.1 supported; C3.2 not supported: model-a-1 is ahead"
+    assert A.standing("H3", found(up, up)) == "C3.1 supported; C3.2 supported"
+    assert A.standing("H3", found(flat, up)) == "C3.1 not supported: model-a-1 is not distinguished; C3.2 supported"
+    gone = found(up, up, lost=[("pac-A", (slice(None), 0, 0))])
+    assert gone["C3.2"].main.n == 0 and A.standing("H3", gone) == "C3.1 supported; C3.2 not supported: no pair left"
+    assert A.standing("H3", found(up[:6], up[:6])) == "descriptive: with 6 pairs planned, its tests could not reject (section 1)"
+    assert A.standing("H3", found(up, down), cut=True) == "descriptive (10.9)"
+
+
+def test_a_family_without_a_comparison_has_no_result():
+    for judged in (lambda: A.standing("H3", {}), lambda: A.standing("H5", {}), lambda: A.verdict([])):
         with pytest.raises(A.R.Refused, match="without a comparison"):
-            judged([])
-    assert A.standing([nine]) == "supported" and A.after(nine) == [
-        "This depends on the summary statistic: with the interquartile mean, the result is pac-A not distinguished from model-a."]
+            judged()
 
 
 def test_a_resample_leaves_out_a_pair_whose_drawn_seeds_are_all_missing():

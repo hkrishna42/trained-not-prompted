@@ -164,6 +164,23 @@ def test_one_of_two_arms_is_enough_to_take_a_slope_back():
     assert c.reruns["lowest"].joint == c.reruns["zero"].joint == "none" and c.flags() == c.flags(abstract=True) == []
 
 
+@pytest.mark.parametrize("also, own, back", [([], 12, True), ([("heuristic", (13, 2, 0))], 13, False), ([("heuristic", (14, 0, 0))], 12, True)],
+                         ids=["one arm", "both arms", "the other arm on a pair that is out"])
+def test_what_one_arm_lost_cannot_cancel(also, own, back):
+    """12.3 (M1): the slope that the main analysis lost comes back in the reruns that fill in, in the text alone. The bar needs an episode of each arm."""
+    c = with_one_out([(0.04, 0.01, -0.02)] * 14, heuristic=(2, 0.5), ppo=(0, -0.66), crashed=[("ppo", (0, 0, 0))], lost=[("ppo", np.s_[11:14, 2, :]), *also])
+    m, r = c.main, {h: c.reruns[h].falls[0] for h in ("iqm", "zero", "lowest", "ten")}
+    assert m.n == 11 and [t.p for t in m.falls] == [1 / 2048] * 2 and own_ps(m.falls) == [{"ppo": 12 / 2048}] * 2 and m.joint == "none"
+    assert LOST.format(TWO, PPO.format("one episode", "was")) in c.sentences()
+    assert {h: (t.p, t.own) for h, t in r.items()} == {"iqm": (67 / 2048, {"ppo": 67 / 2048}), "zero": (1 / 16384, {"ppo": own / 16384}),
+                                                       "lowest": (15 / 16384, {}), "ten": (1 / 1024, {"ppo": 12 / 2048})}
+    assert c.reruns["zero"].joint == c.reruns["lowest"].joint == ("declined" if back else "none")
+    assert c.flags() == [("This depends on the summary statistic and how missing episodes are scored: with the interquartile mean, the result is neither "
+                          f"arm ahead at the outermost level; with {ZERO} and {LOWEST}, the result is a decline and H4b supported (section 1, condition 2). "
+                          "Episodes filled in: 31 (machine-lost 30, programming-error 1).") if back else IQM_LAST]
+    assert c.flags(abstract=True) == []
+
+
 def test_both_arms_take_a_slope_back():
     c = three(DOWN * 12, ppo=[((11, 0), -2.0)], other=[((10, 2), -1.5)], crashed=[("ppo", (FOUR, 0, 0)), ("heuristic", (11, 2, 0))])
     assert c.main.n == 11 and [t.p for t in c.main.falls] == [1 / 2048] * 2
