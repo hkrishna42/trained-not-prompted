@@ -20,6 +20,7 @@ ALWAYS = py_compile.PycInvalidationMode.UNCHECKED_HASH  # Python takes such a fi
 def shell(tmp_path, monkeypatch):
     """This process as a shell with PYTHONPYCACHEPREFIX starts it: the folder that the variable names."""
     monkeypatch.setattr(sys, "pycache_prefix", str(tmp_path / "elsewhere"))
+    monkeypatch.setattr(sys, "dont_write_bytecode", False)  # a registered run sets it, and then nobody sees whether other_code() puts it back
     return sys.pycache_prefix
 
 
