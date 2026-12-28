@@ -208,8 +208,8 @@ class Lab:
         return self.event("note", actor, text=" | ".join([kind, *(f"{k}={v}" for k, v in parts.items())]), task="T3.5b")
 
     def hashes(self, n, *names):
-        """What a note's `files` says of these files of run n: by default of its episodes.jsonl and of seed 0's days."""
-        names = names or ("episodes.jsonl", str(self.days_file(n).relative_to(self.folder(n))))
+        """What a note's `files` says of these files of run n: by default of its episodes.jsonl and of seed 0's days "where it has them" (10.4)."""
+        names = names or [str(f.relative_to(self.folder(n))) for f in (self.folder(n) / "episodes.jsonl", self.days_file(n)) if f.exists()]
         return ",".join(f"sha256:{name}:{sha((self.folder(n) / name).read_bytes())}" for name in names)
 
     def decides(self, choice):
