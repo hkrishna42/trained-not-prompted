@@ -87,6 +87,7 @@ def test_listed_throughout_covers_every_week_from_182_days_before_the_first_wind
     listed[2, 0, 29] = False  # the last week: not allowed
     week_of_day = np.arange(210) // 7
     assert m5.listed_throughout(listed, week_of_day, first_window=190, last_day=210).tolist() == [True, False, False]
+    assert m5.listed_throughout(listed, week_of_day, first_window=189, last_day=210).tolist() == [False, False, False]  # from day 7, in week 0
 
 
 # ---------------------------------------------------------------- the files

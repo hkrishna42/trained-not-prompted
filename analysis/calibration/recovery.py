@@ -7,7 +7,7 @@ values, by the tolerances that configs/calibration/simulated_sets.json gives the
 has uncommitted changes, so no tolerance can be younger than the run. The output goes to $HARNESS_RUN_DIR:
 - result.json: the seed, the errors, and each check with its value, its limit and whether it holds;
 - true_values.json: the set's note, with the seed and every true value;
-- fit/: what fit.py wrote.
+- blobs/fit/: what fit.py wrote. Git ignores a blobs folder only where it lies directly in a run's folder.
 A check that does not hold is a finding, not a fault of the program: the exit status is 0 and result.json says so. When
 the fit selects another specification than the true one, a limit on something that then has no true value or no
 estimate (an event effect of the other coding, say) does not hold either, and its value is null.
@@ -196,8 +196,8 @@ def main(argv) -> None:
     if changed := [f for f, digest in note["files"].items() if fit.sha256(a.folder / f) != digest]:
         sys.exit(f"{a.folder}: {changed} are not the files the note was written for")
     out = Path(out)
-    fit.run(a.folder, fit.OPERATING, out / "fit", simulated=True, jobs=a.jobs)
-    values = errors(a.folder, out / "fit")
+    fit.run(a.folder, fit.OPERATING, out / "blobs" / "fit", simulated=True, jobs=a.jobs)
+    values = errors(a.folder, out / "blobs" / "fit")
     checks = judge(values, config["tolerances"][name], wrong=values["selected_specification"] != "the true one")
     result = {"metrics": {"checks": len(checks), "failed": sum(not c["holds"] for c in checks)}, "data_origin": "simulated", "set": name, "seed": note["set"]["seed"],
               "tolerances_commit": commit, "code": fit.code_version(), "checks": checks, "errors": values}

@@ -1491,6 +1491,65 @@
     "integrity-auditor"
    ],
    "gate": "G3"
+  },
+  {
+   "id": "T2.9a",
+   "phase": "2",
+   "title": "A first attack on the simulator, on made-up stores, before its rules and code are frozen",
+   "owner": "red-team",
+   "deps": [
+    "T2.3"
+   ],
+   "accept": "In a scratch clone, on stores made with the test kit, never on a store of the study and never with an M5 value: (1) Scripted extreme policies (each bound of price and order held all episode, no orders, the largest order every day, daily alternation between extremes, liquidation on the last days, orders just before known events, prices that move what the store later counts as its normal price) and a random search over simple policies look for profit above what the rules allow, profit without limit, free or negative stock, negative costs, and information that an observation should not give. (2) A fault of the written rules counts as much as a fault of the code: a profit that no real store could make although the code follows env_spec. (3) Each finding has the steps to reproduce it, its size, whether the code or the rule is at fault, and what would close it. Each probe that found nothing is named too. (4) Each exploit becomes a failing test by test-engineer and a fix by sim-engineer, or a change of the rules under protocol 12, or a recorded decision why it stays. (5) test-engineer keeps the attack scripts under tests/, so that T2.9 can run them again on T2.6's stores. The numbers are scratch and never reach the paper.",
+   "review": [
+    "prof-or"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T2.9b",
+   "phase": "2",
+   "title": "The red team's points on the arm's process, the end of an episode and the shift sentences, as amendment text",
+   "owner": "protocol-author",
+   "deps": [],
+   "accept": "docs/review_responses holds amendment text for items X1 to X6 of docs/review_responses/T2.9a-words.md (D-0309), in the form of the earlier drafts: each old text found once in the pair that the texts before it make, each item with its direction and with whether Hari approves it. Neither frozen document is edited. The four reviewers pass it in contexts that did not rule on these points. It is in force before T2.9 plays a dev world and before T3.3a's first run, and it holds up neither T2.4 nor the signing of the earlier texts.",
+   "review": [
+    "prof-rl",
+    "prof-or",
+    "prof-stats",
+    "integrity-auditor"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T4.2d",
+   "phase": "4",
+   "title": "The arm plays in a process of its own",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.2c"
+   ],
+   "accept": "(1) In every scored episode the arm runs in an operating-system process of its own, as item X1 of docs/review_responses/T2.9a-words.md says: it never holds the simulator; it is handed the two spaces, a seed, the observation and the two clip flags, and nothing that names the world, its file, its key, the evaluation seed, the episode length, the run or the family; what it returns is read as JSON; what it prints is a log and never a result; no code of an arm runs beside the simulator before the episode's record and every score taken from it are written. (2) oracle, oracle-list and hindsight stay in the simulator's process, and a clean process replays their recorded actions; the records must agree but for the privileged flag, or the run fails. (3) Tests by test-engineer come first: the red team's arm files and three new ones (an arm that reads the world's path, one that forges the last printed line, one that tells tuning from testing by its seed) fail to gain anything, and each condition has a test that fails without it. (4) With the same arm seed, every arm's episode record equals the present runner's; only then is X1's seed rule switched on. (5) The episode record gains profit_before_tail (X4, X5). (6) It is built on T3.1's branch, which changes the same file, and merged after it and after T2.9b's text is in force; before T3.3a's first run and before T4.4 freezes evaluate.py. A registered run shows the tests passing.",
+   "review": [
+    "prof-rl",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T2.10a",
+   "phase": "2",
+   "title": "The realism report's definitions and code, on simulated sales only",
+   "owner": "stats-analyst",
+   "deps": [
+    "T2.4a",
+    "T2.6c"
+   ],
+   "accept": "The code that T2.10 will run exists and passes its tests. Before any code, a dated file states for each of T2.10's four comparisons (daily sales distribution, share of zero days, weekday pattern, price response) its exact definition: the statistic, the groups, the days and stores, how suspect stockout runs and the simulator's own stockouts are treated on both sides, which prices and dispersion the simulated side uses, the unit that is resampled for its interval, and the rule by which the report says that the simulator is unlike the data. It also says what the fit's holdout checks already show, so that no day is presented as two proofs. The held-out side uses the dev window at the train-and-dev stores and the selection fit only (event 2992); nothing of a test store and nothing after the last dev day is read, and the program refuses such input. prof-stats rules on the open points before the code is final. The code takes the data folder, the fit's folder and the worlds on the command line, writes every number to the run's folder, keeps values of single items in blobs/ (D-0307), and draws its figures with matplotlib (D-0319) from files that the run wrote. Tests use simulated sales only. Planted misfits of each of the four kinds are flagged and a simulator that is right is not, at rates that are written down before the test. No run, test or script opens or names data/raw, and the report carries a no-read statement (D-0151). It is frozen before T2.10's first read of M5; a later change is a deviation.",
+   "review": [
+    "prof-stats"
+   ],
+   "gate": "G2"
   }
  ]
 }

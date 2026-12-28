@@ -207,7 +207,8 @@ def test_the_record_holds_the_seed_the_true_values_and_every_check(ready):
     assert json.loads((run / "true_values.json").read_text()) == note
     assert r["seed"] == note["set"]["seed"] and r["data_origin"] == "simulated" and r["set"] == note["name"]
     assert [c["holds"] for c in r["checks"]] == [False, True] and r["metrics"] == {"checks": 2, "failed": 1}
-    assert len(r["tolerances_commit"]) == 40 and (run / "fit" / "blobs" / "parameters.json").is_file()
+    assert len(r["tolerances_commit"]) == 40 and (run / "blobs" / "fit" / "blobs" / "parameters.json").is_file()
+    assert {f.name for f in run.iterdir()} == {"result.json", "true_values.json", "blobs"}  # git ignores a blobs folder only where it lies directly in a run's folder (event 3019)
 
 
 def test_a_wrong_specification_is_a_finding_too(ready, done, monkeypatch):

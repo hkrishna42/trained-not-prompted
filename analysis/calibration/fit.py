@@ -18,7 +18,9 @@ The folder is an argument and has no default. The output goes to $HARNESS_RUN_DI
     Only programs read it, until V6 lets it be opened.
 
 THE PARAMETER FILE is the operating parameters' file with the source of each DATA row filled in, so that
-storegym.params.load accepts it, and two more entries. "data_origin" is "simulated" or "fitted-M5". "fitted" is:
+storegym.params.load accepts it, and three more entries. "operating_parameters_from" has that file's path and sha256, and
+the task, spec and protocol it names: its rows rest on those texts, and the fit does not. "data_origin" is "simulated" or
+"fitted-M5". "fitted" is:
 
   specification  {"zero_inflated": bool, "harmonics": K_s, "events": "event_type" or "event_name", "leads": E}
   stores         {store: state} of every store in the files, the reserve store's too, in ascending order
@@ -543,7 +545,8 @@ def item_stores(panel: Panel, parts) -> list[dict]:
 
 
 def dispersion_limits(rows) -> dict:
-    """5.1: how many item-stores have the floor or the ceiling as their k. The ceiling's count triggers nothing."""
+    """5.1: how many item-stores have the floor or the ceiling as their k. The ceiling's count triggers nothing, and it does
+    not say where sales vary no more than Poisson counts: the prior on ln k holds k_hat down there."""
     return {"item_stores": len(rows), "floored": sum(x["k_hat"] < K_MIN for x in rows), "capped": sum(x["k_hat"] > K_MAX for x in rows)}
 
 
@@ -563,9 +566,28 @@ def day_counts(items, classes, parts) -> dict:
             "item_stores_with_no_sale": sum(p["no_sale"] for p in parts)}
 
 
+def without_a_markdown(classes, depts, prices) -> dict:
+    """E6: the perishable SKUs, and how many of them are in a department that allows no price level below list."""
+    perishable = [d for x, d in zip(classes, depts, strict=True) if x != "non_perishable"]
+    return {"skus": sum(prices[d]["price_range"][0] == LIST for d in perishable), "perishable_skus": len(perishable)}
+
+
+def questions(result: dict) -> dict:
+    """What the lead asks Hari before G2 (5.2, E6, E7). It sees the open record only, which has no count of a test store."""
+    held, listed_only = result["dispersion_limits"]["train_and_dev"], result["perishables_without_a_markdown"]
+    return {"sources": max(v for v in result["not_data_share"].values() if v is not None) > 0.5,
+            "dispersion": held["floored"] > 0.05 * held["item_stores"], "markdowns": listed_only["skus"] > listed_only["perishable_skus"] / 2}
+
+
 # FEW: with fewer items behind them, a group's quantiles and ends are as good as single items' numbers. The open record then
 # gives its count only (D-0307 with event 2914). skus.json and parameters.json have what is left out.
 FEW, TOO_FEW = 5, "fewer than five items, so no number of theirs is published (D-0307)"
+
+
+def lifts_above_the_cap(sku_report) -> dict:
+    """E5: by source, the SKUs with fitted days whose fitted lift is above 8, and those days."""
+    days = {source: [x["days_with_a_lift_above_8"] for x in sku_report if x["source"] == source] for source in SOURCES}
+    return {source: {"skus_with_such_days": sum(v > 0 for v in each), "days": sum(each)} for source, each in days.items()}
 
 
 def deep_report(sku_report) -> dict:
@@ -621,14 +643,12 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
         fits = {kind: [next(got) for _ in depts] for kind in KINDS}
         tests = list(go(partial(refit, theirs, cal, test_windows, spec, files.T, "test stores"), depts, [p["beta"] for p in fits["primary"]]))
         seconds["refits"] = time.perf_counter() - started - sum(seconds.values())
-    memory, cpu = usage()  # once the workers have ended, and before git is called
+    memory, cpu = usage(jobs)  # once the workers have ended, and before git is called
 
     skus, sku_report, envelope = sku_records(c, fits, classes, bands)
     levels = level_envelope(fits, len(windows) - 1)
     counts = fits_sources(c.items, classes, bands, fits, sku_report)
     not_data = {name: 1 - sum(counts["primary"][k]["data"] for k in part) / n if (n := sum(classes.count(k) for k in part)) else None for name, part in SHARES.items()}
-    listed_only = sum(x != "non_perishable" and prices[d]["price_range"][0] == LIST for x, d in zip(classes, c.depts, strict=True))
-    perishable = sum(x != "non_perishable" for x in classes)
     ours_read, theirs_read = ([r for r in files.reads if (r["purpose"] == "test_fit") == test_stores] for test_stores in (False, True))
     fitted = {"specification": asdict(spec), "stores": dict(sorted(files.states.items())), "windows": windows, "skus": skus,
               "departments": [{"dept": d, "beta_d": p["beta_d"], "s_d": p["s_d"], **{k: prices[d][k] for k in ("m_lo", "m_hi", "price_range")}, "effects": p["effects"]}
@@ -665,12 +685,13 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
                          "price_variation": {"fitted_days_off_reference": summary(p["moved"]), "sd_log_price_ratio": summary(p["sd_log_price_ratio"])}}
                         for k, (d, p) in enumerate(zip(depts, fits["primary"], strict=True))],
         "level_correlation": level_correlation(ours, depts, fits["primary"]), "deep_discounts": deep_report(sku_report),
-        "lift_above_8": {source: {"skus_with_such_days": sum(v > 0 for v in v_), "days": sum(v_)} for source in SOURCES for v_ in [[x["days_with_a_lift_above_8"] for x in sku_report if x["source"] == source]]},
-        "perishables_without_a_markdown": {"skus": listed_only, "perishable_skus": perishable}, "dispersion_limits": {"train_and_dev": held, "holdout": holdout_floor},
-        "questions_for_hari": {"sources": max(v for v in not_data.values() if v is not None) > 0.5,
-                               "dispersion": held["floored"] > 0.05 * held["item_stores"], "markdowns": listed_only > perishable / 2},
+        "lift_above_8": lifts_above_the_cap(sku_report),
+        "perishables_without_a_markdown": without_a_markdown(classes, c.depts, prices), "dispersion_limits": {"train_and_dev": held, "holdout": holdout_floor},
         "jobs": jobs, "seconds": {**seconds, "total": time.perf_counter() - started, "cpu": cpu}, "memory_bytes": memory}
+    result["questions_for_hari"] = questions(result)
+    rest_on = {k: operating.pop(k, None) for k in ("task", "spec", "protocol")}
     file = {**operating, "file": "The parameter file T2.4's code wrote: the operating parameters as they were, the DATA rows' sources, and the fitted values (format: analysis/calibration/fit.py)",
+            "operating_parameters_from": {"path": shown(params_path), "sha256": hashes[Path(params_path).name], **rest_on},
             "status": f"written by {CODE}/fit.py; the ledger has its sha256 under the run that wrote it", "data_origin": ORIGIN[simulated], "fitted": fitted,
             "parameters": [_with_source(row, folder) for row in operating["parameters"]]}
     of_fits = lambda key: {kind: by_dept(depts, fits[kind], key) for kind in KINDS}
@@ -717,11 +738,13 @@ def code_version() -> dict:
             "commit": git("rev-parse", "HEAD"), "uncommitted_changes": bool(git("status", "--porcelain", "--", CODE, *RESTS_ON))}
 
 
-def usage() -> tuple[dict, float]:
-    """(the largest resident size of this process and of any one worker that has ended, in bytes; CPU seconds of all)."""
+def usage(jobs: int) -> tuple[dict, float]:
+    """(the largest resident size of this process and of any one worker that has ended, in bytes; CPU seconds of all).
+    The system counts every program this process ever started. With one job none of them is a worker."""
     unit = 1 if sys.platform == "darwin" else 1024
-    main, workers = (resource.getrusage(who) for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN))
-    return {"main_process": main.ru_maxrss * unit, "largest_worker": workers.ru_maxrss * unit}, sum(x.ru_utime + x.ru_stime for x in (main, workers))
+    main, children = (resource.getrusage(who) for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN))
+    seconds = lambda x: x.ru_utime + x.ru_stime
+    return {"main_process": main.ru_maxrss * unit, "largest_worker": children.ru_maxrss * unit if jobs > 1 else 0}, seconds(main) + (seconds(children) if jobs > 1 else 0)
 
 
 def main(argv) -> None:

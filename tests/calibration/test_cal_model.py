@@ -146,9 +146,9 @@ def test_the_price_response_has_no_cap_and_the_level_follows_the_reference_price
     data, mask = department(1, n_items=2, n_stores=2, days=40)
     p = model.Problem(data, mask, False)
     theta = np.zeros(p.size)
-    theta[p.at["elasticity"]], theta[p.at["reference"]] = [-2.0, -9.0], -1.5
-    assert p.linear(theta) == pytest.approx(np.array([-2.0, -2.0, -9.0, -9.0])[:, None] * data.q - 1.5 * data.r)
-    assert p.linear(theta).max() > math.log(8) and np.ptp(data.r) > 0
+    theta[p.at["elasticity"]], theta[p.at["reference"]] = [-2.0, -12.0], -1.5
+    assert p.linear(theta) == pytest.approx(np.array([-2.0, -2.0, -12.0, -12.0])[:, None] * data.q - 1.5 * data.r)
+    assert (-12.0 * data.q[2:]).max() > math.log(8) and np.ptp(data.r) > 0
 
 
 # ---------------------------------------------------------------- the fit
@@ -275,6 +275,9 @@ def test_an_event_on_no_fitted_day_has_no_effect_and_is_not_a_parameter():
     after = model.fit(data, mask, False)
     assert after.theta[after.at["effects"]][-1] == 0
     assert after.n_parameters == before.n_parameters and before.unused == [] and after.unused == ["event SIM_never"]
+    data.x[0][5, -1] = 1  # one day is enough
+    once = model.fit(data, mask, False)
+    assert once.n_parameters == before.n_parameters + 1 and once.unused == []
 
 
 def test_parameters_are_the_coefficients_estimated():
@@ -299,6 +302,24 @@ def test_a_fit_says_how_far_it_converged():
     _, grad, hess = model.Problem(data, mask, False).derivatives(f.theta, f.omega)
     assert f.half_decrement == pytest.approx(0.5 * grad @ np.linalg.solve(-hess, grad), abs=1e-9)
     assert f.half_decrement < 0.01 and f.spread_moved <= 0.001
+
+
+@pytest.mark.parametrize("pooled", [True, False])
+def test_no_fit_is_accepted_further_from_its_end_than_the_ruled_distances(monkeypatch, pooled):
+    """E2: half the squared decrement below 0.01 nats, and omega within 0.1% of its solution. The code is stricter until
+    its last iteration, so here its own limits are out of reach and each iteration in turn is the last. In a pooled fit
+    omega settles last, so the first limit is seen where there is none."""
+    monkeypatch.setattr(model, "TIGHT", (-1.0, -1.0))
+    for seed in range(12):
+        data, mask = department(seed)
+        for n in range(1, 100):
+            monkeypatch.setattr(model, "MAX_ITERATIONS", n)
+            try:
+                f = model.fit(data, mask, False, pooled=pooled)
+                break
+            except RuntimeError:
+                pass
+        assert 3 < n < 99 and f.half_decrement <= 0.01 and f.spread_moved <= 0.001
 
 
 @pytest.mark.parametrize("kind", [{}, {"pooled": False}, {"elasticity": np.full(4, -2.0)}])

@@ -1,0 +1,6 @@
+# The scripts stay as the red team ran them (T2.9a), so the rules that they break by style alone are off in this folder.
+# Every other rule of the project holds here too. RUF100 is off because rtkit.py's noqa names F401.
+extend = "../../pyproject.toml"
+
+[lint]
+ignore = ["B023", "B905", "BLE001", "F401", "I001", "PIE808", "PLC3002", "PLW1510", "RUF100", "UP031"]
