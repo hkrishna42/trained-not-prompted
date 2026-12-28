@@ -156,7 +156,7 @@ def test_a_planning_estimate_is_priced_by_the_clients_own_table_cost_and_reserve
 def test_the_printed_money_is_rounded_up_so_that_it_is_never_too_little(run, capsys):
     run(MEASURED)
     row = next(x for x in capsys.readouterr().out.splitlines() if x.startswith("| measured | m/a + m/b + m/c | 3,"))
-    assert row == "| measured | m/a + m/b + m/c | 3, P_LLM at 12 pairs | 711 | 1,320 | 2,752 | 6, 6, 6 |"  # of 710.90, 1,319.30 and 2,751.10
+    assert row == "| measured | m/a + m/b + m/c | 3, P_LLM at 12 pairs | 711 | 971 | 1,320 | 2,752 | 6, 6, 6 |"  # 710.90, 970.10, 1,319.30, 2,751.10
 
 
 def test_a_dearer_reasoning_price_and_a_price_per_request_are_the_clients_to_apply(run):

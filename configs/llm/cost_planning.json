@@ -27,6 +27,10 @@
    "openai/gpt-6.2-sol-20261117 @ openai"
   ],
   [
+   "z-ai/glm-5.4-20261202 @ baseten/fp8",
+   "google/gemini-4-carbon-20261110 @ google-vertex/global"
+  ],
+  [
    "google/gemini-4-carbon-20261110 @ google-vertex/global"
   ],
   [

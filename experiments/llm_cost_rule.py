@@ -16,7 +16,8 @@ INPUT.json, before it (a planning estimate; needs --mock): "prices" (OpenRouter'
   The logged client prices these tokens itself, through its test double, so there is no second price formula here.
 
 Writes result.json (metrics: the step reached for each case and choice) and prints two tables: the totals of all steps beside
-the limit, and the money that must be unspent for 6 pairs, 12 pairs and the full plan, rounded up to whole dollars.
+the limit, and the money that must be unspent for four of the steps, rounded up to whole dollars. Step 5 is the cheapest that
+still plays 12 pairs (cut 6 makes H3 descriptive), and step 3 the cheapest that keeps an llm-C.
 """
 import json
 import math
@@ -129,9 +130,10 @@ def main():
     print("| Case | Models, A first | " + " | ".join(f"step {s}" for s in range(7)) + " | Limit |\n" + "|---" * 10 + "|")
     for p in out:
         print(f"| {p['case']} | {' + '.join(p['choice'])} | " + " | ".join(f"{t:,.2f}" for t in (*p["totals_usd"], p["limit_usd"])) + " |")
-    print("\n| Case | Models, A first | Step reached | Needed for 6 pairs | for 12 pairs | for the full plan | Outages in the tenth |\n" + "|---" * 7 + "|")
+    print("\n| Case | Models, A first | Step reached | Needed for step 6 (6 pairs) | step 5 (12 pairs) | step 3 (llm-C kept) | step 0 (all) | Outages in the tenth |\n"
+          + "|---" * 8 + "|")
     for p in out:
-        needed = " | ".join(f"{math.ceil(p['unspent_needed_usd'][s]):,}" for s in (6, 3, 0))
+        needed = " | ".join(f"{math.ceil(p['unspent_needed_usd'][s]):,}" for s in (6, 5, 3, 0))
         print(f"| {p['case']} | {' + '.join(p['choice'])} | {p['step']}, {p['cut']} | {needed} | {', '.join(map(str, p['outages_in_the_free_tenth']))} |")
 
 
