@@ -500,11 +500,62 @@ def test_what_the_operating_parameters_rest_on_has_a_key_of_its_own(done):
                                                             **{k: before[k] for k in names}}
 
 
-def test_the_parameter_file_passes_the_registered_check(done, monkeypatch, capsys):
-    """scripts/check_param_file.py compares the rows with the texts that the file names (env_spec 0, D-0145)."""
-    monkeypatch.delenv("HARNESS_RUN_DIR", raising=False)  # it writes a result.json there
-    assert check_param_file.main(str(done.out / "blobs" / "parameters.json")) == 0
-    assert json.loads(capsys.readouterr().out)["pending_data_rows"] == []
+FILES = ("calendar.csv", "sales_train_evaluation.csv", "sell_prices.csv")
+
+
+@pytest.fixture
+def check_file(monkeypatch, capsys):
+    """scripts/check_param_file.py on a parameter file, with the given {path: sha256} in the ledger's place: (its exit
+    status, its report)."""
+    def run(path, registered=None):
+        monkeypatch.delenv("HARNESS_RUN_DIR", raising=False)  # it writes a result.json there
+        if registered is not None:
+            monkeypatch.setattr(check_param_file, "registered_files", lambda: registered)
+        return check_param_file.main(str(path)), json.loads(capsys.readouterr().out)
+    return run
+
+
+def test_the_parameter_file_passes_the_registered_check(done, check_file):
+    """The script compares the rows with the texts that the file names (env_spec 0), and the files behind the DATA rows with
+    those that the ledger has registered (D-0145)."""
+    registered = {str(done.folder / f): fit.sha256(done.folder / f) for f in FILES}
+    status, report = check_file(done.out / "blobs" / "parameters.json", registered)
+    assert (status, report["pending_data_rows"], report["problem_list"], report["data_files"]) == (0, [], [], registered)
+
+
+@pytest.mark.parametrize("what", ["not registered", "changed", "gone"])
+def test_a_data_row_whose_file_is_not_registered_or_has_changed_does_not_pass(done, check_file, tmp_path, what):
+    """D-0145. The price file is behind P11, P12, P19 and P20."""
+    folder, table = shutil.copytree(done.folder, tmp_path / "files"), (done.out / "blobs" / "parameters.json").read_text()
+    (tmp_path / "parameters.json").write_text(table.replace(str(done.folder), str(folder)))
+    registered, prices = {str(folder / f): fit.sha256(folder / f) for f in FILES}, folder / m5.PRICES
+    if what == "not registered":
+        del registered[str(prices)]
+    elif what == "changed":
+        prices.write_text(prices.read_text() + "SIM_CA_1,FOODS_1_001,10001,1.00\n")
+    else:
+        prices.unlink()
+    status, report = check_file(tmp_path / "parameters.json", registered)
+    assert status == 1 and [x.split(":")[0] for x in report["problem_list"]] == ["P11", "P12", "P19", "P20"]
+    assert all(str(prices) in x and "D-0145" in x and ("is not registered" in x) == (what == "not registered") for x in report["problem_list"])
+
+
+def test_the_operating_parameters_wait_for_their_files(check_file):
+    """Until T2.4 has filled them in the DATA rows count as pending, and nothing is asked of the ledger."""
+    status, report = check_file(OPERATING, {})
+    assert status == 0 and report["pending_data_rows"] == sorted(fit.DATA_ROWS) and report["data_files"] == {}
+
+
+def test_the_ledgers_last_record_of_a_file_counts(monkeypatch, tmp_path):
+    """And the simulated sets of this task are registered, so the check can be tried on what is fitted to them."""
+    path = "data/simulated/t24a/recovery-nb/calendar.csv"
+    assert check_param_file.registered_files()[path] == fit.sha256(ROOT / path)
+    ledger = tmp_path / "harness" / "ledger"
+    ledger.mkdir(parents=True)
+    rows = [("data_add", {"path": "a", "sha": "1"}), ("note", {"text": "x"}), ("data_add", {"path": "b", "sha": "2"}), ("data_add", {"path": "a", "sha": "3"})]
+    (ledger / "events.jsonl").write_text("".join(json.dumps({"type": kind, "data": data}) + "\n" for kind, data in rows))
+    monkeypatch.setattr(check_param_file, "ROOT", tmp_path)
+    assert check_param_file.registered_files() == {"a": "3", "b": "2"}
 
 
 def test_the_files_have_the_documented_form(done):
