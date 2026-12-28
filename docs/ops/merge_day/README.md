@@ -14,6 +14,7 @@ temporary folder before, which a restart can empty.
 - If Hari names an exception, stop here. The draft's paragraph "If an item is refused" says what goes with it, and the check of step 3 is made again
   on the new pair. If V18 is refused, E10.2's first new bullet is left out (event 2937).
 - If only the first note is there, everything of the fifth text (T2.9b) waits. Then nobody reads a sale (X9).
+- If Q-042 has a "no" to one of its parts, the words "always printed" of that part (5.4, S10 or S14) change first, by protocol-author and with prof-stats' yes.
 
 ## 2. The decisions
 
@@ -70,9 +71,13 @@ never squashed. Take each commit from the worktree when the day comes, since som
 2. T3.1 at `c065f84` with test-engineer's `cf54dfd`, in one push with the text (B1).
 3. T3.3b (`t3.3b-by-sku`; `dd24c54` in the rehearsal, more tests follow from its first review), then its comparison, run 2 of `T3.3b-expected.md`, **before** T4.2d (event 3210).
 4. T4.2d (`t42d`; `3666716` in the rehearsal, repairs follow from its first review), only if T2.9b's text is in.
-5. T2.6c: test-engineer's `4180741` on `t26c-signal-at-the-end`, which holds sim-engineer's `9907dbb`.
+5. T2.6c: sim-engineer's `81ac710cb48be6e0e52dee7dd2018a87e643cd66` (`worktree-agent-a5346290afb018d94`). It holds `9907dbb` and `4180741`, which both reviewers read,
+   test-engineer's three tests of `f652c24` and the repairs that `T2.6c-round2.md` lists. Both reviewers get that diff with the run from main (event 3404).
 6. T3.5a (`t35a`; `f7104b3` in the rehearsal), after it has taken over T4.2d's last commit.
 7. T2.10a, if it is not in yet. It needs no signature, but its report reads `storegym.world.K_MAX`, which comes with T2.6c. It has to be in before T2.4 reads a sale.
+
+**One test is red from the text's commit until T4.2d is in:** `test_the_summary_carries_exactly_protocol_5_1s_fields` (event 3451). The fifth text lists
+`profit_before_tail`, which only T4.2d's runner writes. Before that merge the scratch copies show this one failure and no other.
 
 The test kit in `analysis/tests` takes one commit with each of three merges, from stats-analyst's branch `t3.7b-kit-merge-day` and in its order: `7617371` with T3.1,
 `5ddca3b` with T3.3b, `cefb9c6` with T4.2d. No test fails without them. They end what the format test lets pass until then, and `T4.2d-expected.md` (section 2, point 6)
@@ -82,8 +87,9 @@ seven `llm_calls.jsonl` files of 25 December: look at them, then add their run I
 ## 5. The runs, by run-operator from main
 
 - T3.1: `T3.1-round3-expected.md`, sections 2 and 5, before T2.3e. Before them baseline-engineer files the decision on attempt 0's new hash
-  (`--supersedes D-0254`). Then round 3 with prof-or.
-- T3.3b: the three of `T3.3b-expected.md`. T4.2d: the four of `T4.2d-expected.md`. T2.6c and T3.5a: their own pages.
+  (`--supersedes D-0254`). Its run 1, the tests, waits for T4.2d's merge because of the red test above; the others are made right after T3.1's own merge. Then round 3 with prof-or.
+- T3.3b: `T3.3b-expected.md`. Run 2 right after its merge, the others after T4.2d's. T4.2d: the four of `T4.2d-expected.md`. T2.6c: the command of event 3383, 868 tests expected
+  (event 3446). T3.5a: its own page.
 
 ## 6. What opens then
 
@@ -92,3 +98,4 @@ seven `llm_calls.jsonl` files of 25 December: look at them, then add their run I
 - New tasks: `bash docs/ops/merge_day/addtasks.sh V W` adds T4.7a and T6.1a (C5, D-0293), T2.6e, env_spec 5.2's check before G2 (E10), and T3.12 to T3.15, one for
   each of X8's four campaigns. It stops unless both notes are Hari's and name the approved commits. Tried in a throwaway clone.
 - The freeze of the fitting code and the generator before T2.4 (event 2888, point 7), after their runs are made once more at the frozen hashes. Then T2.4.
+- `brief_T2.4.md` and `brief_T2.6.md` hold the briefs of the next two large tasks, each with what the lead has to show before it starts.
