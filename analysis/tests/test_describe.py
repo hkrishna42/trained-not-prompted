@@ -135,6 +135,12 @@ def test_every_resample_of_the_second_list_written_out():
         assert found[f"{name}_95"] == pytest.approx(tuple(np.quantile([x[j] for x in resamples], (0.025, 0.975))), abs=1e-12)
 
 
+def test_the_worked_case_of_t37e():
+    """One pair differs from the others of its world, so the ends follow from how often it is drawn (section 4 of T3.7e-expected.md)."""
+    s = D.summary([0.4, 0.2, 0.2, 0.2, 0.1, 0.1, 0.1, 0.1], worlds_of(4, 4))
+    assert (s["mean"], s["mean_95"], s["iqm"], s["iqm_95"]) == (about(0.175), about(0.15, 0.225), about(0.15), about(0.15, 0.2))
+
+
 def test_a_ratio_of_sums():
     value, ends = D.ratio([10, 90], [100, 300], worlds_of(2))
     assert (value, ends) == (about(0.25), about(0.1, 0.3))
@@ -174,6 +180,17 @@ def test_a_gap_of_zero_leaves_the_pair_out_of_ns_and_not_of_the_profit():
     found = arm_rows(c)
     assert {r["pairs"] for r in found.values()} == {7} and (found["heuristic"]["mean"], found["heuristic"]["mean_profit"]) == ("0.460", "146.5")
     assert found["heuristic"]["episodes"] == 8 and D.without_a_gap(c, PAIRS, set()) == [{"pair": f"{W1}/0", "reason": "D is 0 or less"}]
+    assert {r["pairs"] for r in D.metrics(c, ("heuristic",), PAIRS, set()) if "pairs" in r and r["metric"] in ("profit", "NS_h", "price clips")} == {8}, "D20"
+    assert found["heuristic"]["mean_NS_h"] == "0.310", "its own gap is above zero there (D20)"
+
+
+def test_a_world_without_any_gap_keeps_its_row():
+    c = light(ARMS | {"oracle": lambda i, k: 200.0 if i > 3 else 100.0})
+    r = next(r for r in D.per_world(c, ALL, PAIRS, set()) if (r["name"], r["arm"]) == (W1, "heuristic"))
+    assert (r["pairs"], r["episodes"], r["iqm"], r["iqm_95"], r["mean"], r["mean_profit"]) == (0, 4, "", "", "", "148.5") and arm_rows(c)["heuristic"]["iqm"] == "0.445"
+    assert next(r for r in D.profile(c, ALL, PAIRS, set()) if r["arm"] == "heuristic" and r["tau"] == "0.44")["share"] == "0.750"
+    nowhere = light(ARMS | {"oracle": 100.0})
+    assert D.profile(nowhere, ALL, PAIRS, set()) == [] and {r["pairs"] for r in arm_rows(nowhere).values()} == {0}
 
 
 def test_a_pair_without_an_anchor_is_listed_with_its_own_reason():
@@ -193,8 +210,8 @@ def test_the_profile():
     for arm in ALL:
         own = [r["tau"] for r in found if r["arm"] == arm]
         assert (own[0], own[-1]) == ("0.00", "1.50"), "one grid for all arms (D15)"
-    odd = light({"naive": 0.0, "oracle": 1.0, "pac-A": 0.1 + 0.7})
-    assert 0.1 + 0.7 < 0.8 and at("pac-A", 0.80, D.profile(odd, ("naive", "oracle", "pac-A"), PAIRS, set()))["share"] == "1.000"
+    odd = D.profile(light({"naive": 0.0, "oracle": 1.0, "pac-A": lambda i, k: 0.1 + 0.7 if i < 4 else 0.795}), ("naive", "oracle", "pac-A"), PAIRS, set())
+    assert 0.1 + 0.7 < 0.8 and [at("pac-A", tau, odd)["share"] for tau in (0.79, 0.80, 0.81)] == ["1.000", "0.500", "0.000"], "at the grid point but for rounding"
 
 
 def test_the_rows_per_world_and_per_store():
@@ -389,6 +406,7 @@ def test_a_part_of_a_block_that_was_not_read_waits(campaign):
     _, res = of(lab, blocks=())
     pac = {k for k in SECOND if "pac-A" in k}
     assert len(pac) == 5 and second(res).keys() == (SECOND | LISTED).keys() - pac
+    assert {r["arm"] for name in ("per_arm", "metrics", "per_world") for r in rows(res, name)} == {"naive", "heuristic", "pto", "ppo", "oracle", "hindsight", "llm-A", "llm-A-practice"}
     waits = {r["what"]: r["why"] for r in rows(res, "waits")}
     assert {f"{SECOND[k][0]}: {k[0]} against {k[1]}" for k in pac} <= waits.keys()
     assert {waits[f"{SECOND[k][0]}: {k[0]} against {k[1]}"] for k in pac} == {"block 2 was not read"}
@@ -459,3 +477,5 @@ def test_small_gaps(gaps, listed):
     assert found == ([{"pair": f"{W1}/3", "D": "9.0", "median_D": "100.0", "naive": "0.000", "oracle": "1.000", "hindsight": found[0]["hindsight"], "heuristic": "5.222",
                        "pto": found[0]["pto"], "ppo": "7.778"}] if listed else [])
     assert [r["pair"] for r in D.without_a_gap(c, PAIRS, set())] == [f"{W1}/{i}" for i, x in enumerate(gaps) if x <= 0]
+    levels = np.array([[*gaps, 100, 100, 100, 100], [100] * 8]).T
+    assert D.small(levels, PAIRS).tolist() == [[listed and i == 3, False] for i in range(8)], "each level for itself"
