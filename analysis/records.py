@@ -30,10 +30,26 @@ The configuration is one JSON object:
   declined       {block: the number of Hari's signed note that he does not raise the cap (10.3)}
   family_reports {run that loaded worlds it did not declare: the number of the integrity-auditor's note on it (7.1)}
   test_worlds    {path: sha256} of every file under the test-worlds freeze, needed for such a run only
+  training_runs  {training run: {code: the hash of its code or null, decision}}, for one that records no freeze of its arm or was made again by a decision (7.1)
   and for analysis/confirm.py: sensitivity_runs (the runs that hold 7.8's records), sensitivity ({H2 or H1: the decision that records
   its figures of 7.8, if no such run does}), p_llm (the pairs of P_LLM by T4.3's decision), cut ({family-direction that did not run:
   the decision}), markdowns (false if no perishable SKU has a price below list, 13.5), and counts {levels: [{family-direction: how
   many}, the decision of 8.2], shift_seeds: [how many, the decision of 8.7]}
+  above_bound    {episode whose profit is above the hindsight bound of its pair: the decision on it} (D-0345). One on a development world is "<episode> of <run>"
+  fallback       the decision by which that bound takes the reference planner's place (4.5, 5.4), with fallback_words {words of a fixed sentence: what
+                 the paper says instead}
+  recount_models {"llm-v1" or "sft-v1": the number of the integrity-auditor's note on the days on which a fallback acted, counted again, or a decision}
+  and for analysis/describe.py (D-0345, point 3; events 3496 to 3706), where each decision has to be in the ledger:
+  recount        {"P_test", "S8", "S9" or "dev-v1": the same for the days on which an input of ppo was held, untrained or clipped}
+  held_fault     {"S8", "P31", "P32", "P42" or "P45": {decision, cause: "the feature map" or "the runner", episodes}}, for episodes in which such a day was not
+                 the expected one, or a policy did not play as without the change
+  held_days      [the inputs that the design fixes and that moved on P_test, the decision] (4.3)
+  normaliser     {decision, clip, epsilon, scales: {input: its structural scale}}, and c_run [{training seed: the inputs that never varied in its training}, the
+                 decision], both T3.6's record
+  versions       {campaign: [{arm: {name: the tree or configuration of that version}}, the decision]}, for an arm with two versions on development worlds
+  attempts       {arm: {decision, hash (of attempt 0's file), attempt_0: its runs, stale: {run: decision}, no_attempt: {run: decision}}} (4.2)
+  recorded       {arm: {what: the decision that records it}}, for what 13.2 keeps out of the paper: S7's scores of a model arm, "store-days", "tokens" and
+                 "attempts that only the second keep condition refused"
 """
 import datetime as dt
 import hashlib

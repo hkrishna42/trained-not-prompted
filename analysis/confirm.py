@@ -18,19 +18,27 @@ What this code cannot see, and a person checks before a run of it is cited:
   - that Hari's answer in a note after a budget stop raised the cap, and by how much, and the rule for the caps of the lines (10.5);
   - that the decision behind 7.8's figures holds them, and was filed before the first official run;
   - that the decision in a later closing note's `after=` says what it corrects and whether a score had been read, with Hari's approval if so;
-  - that a run in the mode checks came before the first run in the mode tests.
+  - that a run in the mode checks came before the first run in the mode tests;
+  - that each second count behind `recount` and `recount_models` agrees with the first (D-0345, point 3);
+  - that the decision behind an episode in `above_bound` names the cause and says what becomes of the bound (E26 in event 3453);
+  - that the decision behind `held_fault` says how far the fault reaches and, for P42 and for a count of held-input days that alone is wrong, that the
+    recorded observations of the named episodes were looked at and were right (events 3588 and 3706);
+  - that the decisions behind `versions`, `attempts`, `training_runs`, `recorded`, `normaliser`, `c_run` and `held_days` hold what the configuration takes
+    from them, and that `attempts` names every run of kind tune that is no attempt, the guard's among them (4.2, 9.5);
+  - that the policies' frozen layout is the shared per-SKU one, in which P42 moves no input that the design holds (4.3, 7.5).
+
+One run makes the whole of what 7.7 asks for: main hands the checked records of closed blocks to the modules at the end of this file, and each adds its
+part. analysis/describe.py (T3.7d) has 7.3's summaries, 7.4's second list, S1 to S3, S6 to S9, 4.3's sentences beside C2.1, 5.4's small gaps and 13.5's
+sentences on the pilot. What reads single products is T3.7e's.
 
 Not here, and whose it is:
   - T3.7a, before the freeze: S15; the check that the two unit-cost directions are identical, with its stop, and the sentence that they are
     not two pieces of evidence; a model that still counts as ahead after a repair of its arm (4.5); and what is worked out from frozen
     files by their hash, never copied from T2.6's record: 3.5's labels on the spread, 8.6's use of them, the truncated masses;
-  - T3.8, whose run makes them "using the frozen analysis code" (7.7), so their code has to be there before the freeze, and no task's text
-    says who writes it: S1 to S3 and S6 to S14, 7.3's descriptive summaries and 7.4's second list;
   - T6.3: S4's robustness curves, the transfer gap, the language-model transfer set, 8.6's text on the unit cost with its figures, and the
     shares of untrained inputs;
   - T7.2: 7.5's count of secondary intervals, and the figures. T7.3: what section 1 has the paper say beside H1, H3 and H5;
-  - in no task's text: 13.5's pilot sentences, 8.6's sentences on held inputs and on the books' elasticity, 8.4's other figures for each
-    level (the hindsight bound's, the ceiling's), 5.4's fallback, its small-gap pairs and what D is made of.
+  - in no task's text: 8.6's sentence on the books' elasticity, and 8.4's other figures for each level (the hindsight bound's, the ceiling's).
 """
 import argparse
 import csv
@@ -2068,7 +2076,11 @@ def sensitivity_records(rows, families, config):
 
 
 if __name__ == "__main__":
+    from analysis import (  # the module that the others import, and not this copy of it
+        confirm,
+        describe,
+    )
     try:
-        main()
+        confirm.main(more=(describe.add,))
     except R.Refused as e:
         sys.exit(f"refused: {e}")

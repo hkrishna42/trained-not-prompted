@@ -1,5 +1,6 @@
-"""The descriptive and secondary analyses that read whole episodes: protocol 7.3, 7.4's second list, 7.5's S1 to S3 and S6 with its count of intervals, and
-5.4's small gaps. analysis/confirm.py's main calls add(res, c) in the run that makes the confirmatory tests.
+"""The descriptive and secondary analyses that read whole episodes: protocol 7.3, 7.4's second list, 7.5's S1 to S3 and S6 to S9 with its count of intervals,
+5.4's small gaps, 5.5's figures from the ledger, 4.3's sentences beside C2.1 and what the pilot decides (13.5). analysis/confirm.py's main calls add(res, c)
+in the run that makes the confirmatory tests.
 
 The expected answers are in docs/review_responses/T3.7d-expected.md, and "D n" is a row of its section 17. Which episodes count is analysis/records.py's.
 Every test and interval of 7.2, and the resamples of 7.3, are analysis/confirm.py's.
