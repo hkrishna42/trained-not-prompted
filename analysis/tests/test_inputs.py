@@ -613,7 +613,7 @@ def test_the_small_gaps_under_a_changed_setting(c):
     for part, expected in ((D.regimes, ("S8", f"{W1}.constrained/0", "5.0", "80.0", "11.200")), (D.costs, ("S9 P31", f"{W1}.P31/0", "5.0", "52.5", "6.000"))):
         assert [(r["on"], r["pair"], r["D"], r["median_D"], r["NS"]) for r in of(found(part, c), "small_gaps") if r["arm"] == "ppo"] == [expected]
     c.records["oracle", f"{W2}.P45", 1, None]["profit"] = 100.0
-    assert of(found(D.costs, c), "pairs_without_a_gap") == [{"on": "S9 P45", "pair": f"{W2}.P45/1", "reason": "D is 0 or less"}]
+    assert of(found(D.costs, c), "pairs_without_a_gap") == [{"on": "S9 P45", "score": "NS", "pair": f"{W2}.P45/1", "reason": "D is 0 or less"}]
 
 
 def test_what_the_configuration_may_not_say(c, made, monkeypatch):

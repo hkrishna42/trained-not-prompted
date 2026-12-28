@@ -313,7 +313,7 @@ def test_a_claim_that_tex_would_not_print_is_refused(tmp_path):
         for x in ODD if entries else "#`":
             with pytest.raises(R.Refused) as e:
                 written(f"model {x} one", recount_models=entries)
-            assert str(e.value).startswith("the claim sentences.H1." if entries else "a sentence under H1 (") and f" holds {x!r}, " in str(e.value)
+            assert str(e.value).startswith("the claim sentences.H1.results holds " if entries else "a sentence under H1 (results) holds ") and f" holds {x!r}, " in str(e.value)
             assert "0." not in str(e.value) and "model" not in str(e.value) and not out.exists()
     fallback = {"fallback": lab.decision("The reference planner failed its validity check (4.5, 5.4).")}
     with pytest.raises(R.Refused, match="the claim sentences.H2.*holds '~'"):
@@ -377,7 +377,7 @@ def every_part(tmp_path_factory):
 
 
 OWN = ("second_list", "per_arm", "per_world", "profile", "metrics", "price_labels", "attempts", "dev_held_to_the_bound", "dev_and_test", "waits", "regimes", "play", "costs",
-       "normaliser", "input_shares", "clip_by_field", "pilot", "framing", "store_realism", "intervals")
+       "normaliser", "input_shares", "clip_by_field", "pilot", "framing", "store_realism", "intervals_of_describe")
 
 
 def test_every_part_has_its_table(every_part):
@@ -389,7 +389,7 @@ def test_every_part_has_its_table(every_part):
     alone = {"confirmatory", "detectable_h1", "reruns", "curves", "curve_points", "curve_counts", "pairs_left_out", "pairs_with_fewer_seeds", "training_seeds", "records_not_used",
              "other_official_runs"}
     assert {f.stem.removeprefix("constructed_") for f in (first.out / "tables").iterdir()} - alone == {*OWN}
-    assert [(r["null_value"], r["intervals"]) for r in table(first.out, "intervals")][:2] == [("0", "77"), ("0.5", "26")], "59 and 3 x 6; 20 and 6"
+    assert [(r["null_value"], r["intervals"]) for r in table(first.out, "intervals_of_describe")][:2] == [("0", "77"), ("0.5", "26")], "59 and 3 x 6; 20 and 6"
     assert without_the_words({name: table(first.out, name) for name in (*OWN, *alone) if (first.out / "tables" / f"constructed_{name}.csv").exists()}) == []
 
 
@@ -397,7 +397,7 @@ def test_the_claims_of_the_run(every_part):
     first, second = (read(x.out, "claims") for x in every_part)
     expected = {
         "per_arm.P_test.heuristic.iqm": "0.465", "per_arm.P_test.ppo.103": "0.685", "second_list.C2.1.ppo.heuristic.difference_95": "0.213 to 0.257",
-        "second_list.S1.S2.pac-A.ppo.difference": "-0.635", "second_list.S8.ppo.heuristic.difference": "0.200", "intervals.0.intervals": "77",
+        "second_list.S1.S2.pac-A.ppo.difference": "-0.635", "second_list.S8.ppo.heuristic.difference": "0.200", "intervals_of_describe.0.intervals": "77",
         "costs.holding.rate.0.40.a.year.0.25.without.the.change.ppo.iqm": "0.300", "dev_and_test.ppo.the.tuning.seed.dev_mean": "0.800",
         "framing.little.headroom.value_95": "0.890 to 0.910", "framing.margin.limits": "0.214 to 0.277", "attempts.heuristic.from.the.ledger.attempts": "2",
         "input_shares.P_test.untrained.range": "0.0% to 10.0%", "regimes.ppo.episodes_with_another_count": "0", "normaliser.every.input.clip": "10",
@@ -405,7 +405,7 @@ def test_the_claims_of_the_run(every_part):
     assert {k: first.get(k) for k in expected} == expected
     assert not [k for k in first if k.partition(".")[0] in OWN and "llm-" in k and k.partition(".")[0] != "attempts"], "D43"
     of_models = {"per_arm.P_LLM.llm-A.iqm": "0.165", "second_list.S3.llm-A.naive.difference": "0.165"}
-    of_one, before = "intervals.none.intervals", dict(first)
+    of_one, before = "intervals_of_describe.none.intervals", dict(first)
     assert int(second[of_one]) - int(before.pop(of_one)) == 7 * 2 * 2, "the fallback counts are printed now: seven with a value in the kit's records, for two arms"
     assert {k: second.get(k) for k in of_models} == of_models and {k: second[k] for k in before} == before
     assert not [k for k in second if "rank" in k or k.startswith(("profile", "waits")) or k.endswith("in_N")] and all(isinstance(v, str) for v in second.values())
@@ -463,7 +463,7 @@ def test_every_interval_of_the_bootstrap_has_its_warning(tmp_path, monkeypatch):
     c = R.check(R.load(lab.ledger, lab.runs, registered(lab).save(), constructed=True), (1, 2, 3, 4, 6))
     res = A.results(c, families)
     D.add(res, A.fallback(A.of_closed_blocks(c)))
-    tables = {name: rows for name, rows in A.tables_of(res, c).items() if name != "intervals"}
+    tables = {name: rows for name, rows in A.tables_of(res, c).items() if name != "intervals_of_describe"}
     found = {name: {k for r in rows for k in r if "_95" in k or k.startswith("interval")} for name, rows in tables.items()}
     of_bootstrap = {name: {x for columns in warned.values() for x in columns} for name, warned in OF_THE_BOOTSTRAP.items()}
     assert {name: columns for name, columns in found.items() if columns} == {name: of_bootstrap.get(name, set()) | OF_7_2.get(name, set()) for name in {*of_bootstrap, *OF_7_2}}

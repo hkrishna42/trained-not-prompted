@@ -456,6 +456,20 @@ def test_the_count_of_unstocked_days_on_which_a_case_should_pay(c):
     assert of(f, "store_realism")[0]["a_case_expected_short"] == "not reported"
 
 
+@pytest.mark.parametrize("short, medium, refused", [(360, 72, None), (361, 0, "short"), (0, 73, "medium")])
+def test_more_days_on_which_a_case_should_pay_than_unstocked_ones(c, short, medium, refused):
+    """prof-stats' fourth minor: "On 361 of these" would be false. Attempt 0 left 360 short and 72 medium SKU-days unstocked."""
+    one, two = runs(c, "pilot-v1", "heuristic", FIRST)
+    for r, e_c in ((one, {"short": short, "medium": medium}), (two, {"short": 0, "medium": 0})):
+        r.result["metrics"] = r.result["metrics"] | {"e_c": e_c}
+    if not refused:
+        assert " On 360 of these its rule expected a case to pay" in " ".join(texts(found(D.framing, c)))
+        return
+    with pytest.raises(R.Refused) as e:
+        found(D.framing, c)
+    assert str(e.value) == (f"`e_c` of pilot-v1 counts more {refused}-life SKU-days on which a case was expected to pay than attempt 0 left unstocked (10.1, 13.5)"), "no number"
+
+
 def test_no_price_below_list_for_any_perishable(c):
     c.log.config["markdowns"] = False
     assert [x for x in texts(found(D.framing, c)) if "expiry-triggered" in x] == []

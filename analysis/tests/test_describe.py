@@ -145,7 +145,21 @@ def test_the_worked_case_of_t37e():
 
 def test_a_ratio_of_sums():
     value, ends = D.ratio([10, 90], [100, 300], worlds_of(2))
-    assert (value, ends) == (about(0.25), about(0.1, 0.3))
+    assert (value, ends) == (about(0.25), about(0.1, 0.3)) and D.ratio([0, 0], [0, 0], worlds_of(2)) == (None, None)
+
+
+def test_a_ratio_of_sums_over_the_training_seeds():
+    """Episodes with something over all episodes. On the first pair the second seed lost its one, so the mean of the pairs' own shares would be 1/2."""
+    value, ends = D.ratio([[1, 0], [0, 0]], [[1, 0], [1, 1]], worlds_of(2))
+    assert (value, ends) == (about(1 / 3), about(0, 1))
+
+
+def test_every_resample_of_a_ratio_written_out():
+    pairs, v = worlds_of(4, 5, 3), np.abs(constructed_values(6, 12, 3))
+    top, under = np.nan_to_num(v), ~np.isnan(v)
+    value, ends = D.ratio(top, under, pairs)
+    shares = [sum(top[i, k] for i in places for k in own) / n for places, own in zip(*drawn_in_full(pairs, 3)[0], strict=True) if (n := sum(under[i, k] for i in places for k in own))]
+    assert value == pytest.approx(top.sum() / under.sum(), abs=1e-12) and ends == pytest.approx(tuple(np.quantile(shares, (0.025, 0.975))), abs=1e-12)
 
 
 # --------------------------------------------------------------------------------------------------- 3. per arm
@@ -162,6 +176,7 @@ def test_the_table_per_arm():
         r = found[arm]
         assert (r["pairs"], r["episodes"], r["iqm"], r["mean"], r["median"], r["mean_NS_h"], r["mean_profit"], r["own_errors"]) == (
             8, episodes, ns, ns, ns, ns_h, profit, ""), arm
+        assert (r["pairs_NS_h"], r["pairs_profit"]) == (8, 8)
         assert r["warning"] == D.warning(PAIRS) and all(r[f"{what}_95"] for what in ("iqm", "mean", "median", "mean_NS_h", "mean_profit"))
     assert found["naive"]["iqm_95"] == "0.000 to 0.000" and found["heuristic"]["median_95"] == "0.455 to 0.475"
     assert [found["ppo"][str(k)] for k in C.PPO] == [f"0.{655 + 10 * k}" for k in range(10)] and not any(k in found["heuristic"] for k in map(str, C.PPO))
@@ -181,7 +196,8 @@ def test_a_gap_of_zero_leaves_the_pair_out_of_ns_and_not_of_the_profit():
     c = light(ARMS | {"oracle": lambda i, k: 200.0 if i else 100.0})
     found = arm_rows(c)
     assert {r["pairs"] for r in found.values()} == {7} and (found["heuristic"]["mean"], found["heuristic"]["mean_profit"]) == ("0.460", "146.5")
-    assert found["heuristic"]["episodes"] == 8 and D.without_a_gap(c, PAIRS, set()) == [{"pair": f"{W1}/0", "reason": "D is 0 or less"}]
+    assert found["heuristic"]["episodes"] == 8 and D.without_a_gap(c, PAIRS, set()) == [{"score": "NS", "pair": f"{W1}/0", "reason": "D is 0 or less"}]
+    assert {(r["pairs_NS_h"], r["pairs_profit"]) for r in found.values()} == {(8, 8)}, "each figure with the pairs that it rests on"
     assert {r["pairs"] for r in D.metrics(c, ("heuristic",), PAIRS, set()) if "pairs" in r and r["metric"] in ("profit", "NS_h", "price clips")} == {8}, "D20"
     assert found["heuristic"]["mean_NS_h"] == "0.310", "its own gap is above zero there (D20)"
 
@@ -197,8 +213,33 @@ def test_a_world_without_any_gap_keeps_its_row():
 
 def test_a_pair_without_an_anchor_is_listed_with_its_own_reason():
     c = light(ARMS | {"oracle": lambda i, k: 200.0 if i != 5 else None, "naive": lambda i, k: 100.0 if i else None})
-    assert D.without_a_gap(c, PAIRS, set()) == [{"pair": f"{W1}/0", "reason": "no episode of naive"}, {"pair": f"{W2}/1", "reason": "no episode of oracle"}]
-    assert {r["pairs"] for r in arm_rows(c).values()} == {6}
+    assert D.without_a_gap(c, PAIRS, set()) == [{"score": score, "pair": f"{w}/{s}", "reason": f"no episode of {arm}"}
+                                                for score, w, s, arm in (("NS", W1, 0, "naive"), ("NS", W2, 1, "oracle"), ("NS_h", W1, 0, "naive"))]
+    found = arm_rows(c)
+    assert {r["pairs"] for r in found.values()} == {6} and [(r["pairs_NS_h"], r["pairs_profit"]) for r in (found["heuristic"], found["naive"], found["oracle"])] == [(7, 8), (7, 7), (6, 7)]
+
+
+@pytest.mark.parametrize("bound, reason, of_its_profit", [({"profit": lambda i, k: 240.0 if i else None, "hindsight_bound": 250.0}, "no episode of hindsight", 7),
+                                                          ({"hindsight_bound": lambda i, k: 250.0 if i else 100.0}, "D_h is 0 or less", 8)])
+def test_a_pair_without_ns_h_has_its_own_reason(bound, reason, of_its_profit):
+    """5.4: "A missing `hindsight` episode does the same to `NS_h` only". prof-stats' second minor: no list had this pair, and no row the number of its pairs."""
+    c = light(ARMS | {"hindsight": bound})
+    found = arm_rows(c)
+    assert D.without_a_gap(c, PAIRS, set()) == [{"score": "NS_h", "pair": f"{W1}/0", "reason": reason}]
+    r = found["heuristic"]
+    assert [r[x] for x in ("pairs", "mean", "pairs_NS_h", "mean_NS_h", "pairs_profit", "mean_profit")] == [8, "0.465", 7, "0.307", 8, "146.5"]
+    assert (found["hindsight"]["pairs_NS_h"], found["hindsight"]["pairs_profit"]) == (7, of_its_profit)
+
+
+@pytest.mark.parametrize("config, gone, pair, of_ns_h", [({"above_bound": {f"ppo/{W1}/2/103": "D-0901"}}, "oracle", 0, ("", "not available (D-0901)")),
+                                                         ({"fallback": "D-0901"}, "hindsight", 1, (7, "0.308"))])
+def test_no_list_for_ns_h_where_there_is_none(config, gone, pair, of_ns_h):
+    """D51. oracle lost pair 0 and hindsight pair 1. Only the one that ends NS's gap in this run is listed. Under the fallback NS and NS_h are one: 323/7 of 150."""
+    lost = {"hindsight": {"profit": lambda i, k: 240.0 if i != 1 else None, "hindsight_bound": 250.0}, "oracle": lambda i, k: 200.0 if i else None}
+    c = A.fallback(light(ARMS | lost, **config))
+    assert D.without_a_gap(c, PAIRS, set()) == [{"score": "NS", "pair": f"{W1}/{pair}", "reason": f"no episode of {gone}"}]
+    r = arm_rows(c, ("heuristic",))["heuristic"]
+    assert (r["pairs"], (r["pairs_NS_h"], r["mean_NS_h"]), r["pairs_profit"]) == (7, of_ns_h, 8)
 
 
 def test_the_profile():
@@ -363,7 +404,7 @@ def second(res):
 
 
 def counted(res):
-    return {r["null_value"]: r["intervals"] for r in rows(res, "intervals")}
+    return {r["null_value"]: r["intervals"] for r in rows(res, "intervals_of_describe")}
 
 
 def test_the_secondary_comparisons(campaign):
@@ -382,7 +423,8 @@ def test_the_secondary_comparisons(campaign):
 def test_the_count_of_the_intervals_on_section_1s_campaign_alone(tmp_path):
     _, res = of(whole(tmp_path), blocks=())
     assert len(rows(res, "second_list")) == 9 and counted(res) == {"0": 26, "0.5": 9, "none": 65 + 260 + 156 + 8 + 13}
-    assert "in each" in rows(res, "intervals", null_value="none")[0]["note"]
+    of_n, _, of_one = rows(res, "intervals_of_describe")
+    assert of_n["note"] == "the part of 7.5's N that analysis/describe.py prints, and not N; T7.2 adds the others" and "in each" in of_one["note"], "D49"
 
 
 def test_every_row_with_a_models_score_says_that_the_fallbacks_are_not_counted_again(campaign):
@@ -582,9 +624,15 @@ def test_the_price_label():
     plain = {"profit": 150.0, "sku_days": 9000}
     c = light({"heuristic": plain | {"median_sku_price_changes_per_week": lambda i, k: changes.get(i, 0.0), "above_list_sku_days": lambda i, k: above.get(i, 0)},
                "ppo": plain | {"median_sku_price_changes_per_week": lambda i, k: 3.0 if k < 105 else 0.0, "above_list_sku_days": 0}})
-    found = {r["arm"]: r for r in D.price_labels(c, ("heuristic", "ppo"), PAIRS, set())}
+    def labels():
+        return {r["arm"]: r for r in D.price_labels(c, ("heuristic", "ppo", "pto"), PAIRS, set())}
+    found = labels()
     assert [found["heuristic"][x] for x in ("episodes", "labelled", "share", "by_price_changes", "by_share_above_list")] == [8, 2, "0.250", 1, 1]
-    assert [found["ppo"][x] for x in ("episodes", "labelled", "share", "share_95")] == [80, 40, "0.500", found["ppo"]["share_95"]] and found["ppo"]["share_95"]
+    assert [found["ppo"][x] for x in ("episodes", "labelled", "share", "share_95")] == [80, 40, "0.500", "0.200 to 0.800"]
+    assert [found["pto"][x] for x in ("episodes", "labelled", "share", "share_95")] == [0, 0, "", ""]
+    del c.records["ppo", W1, 0, 109]
+    lost = labels()["ppo"]
+    assert (lost["episodes"], lost["labelled"], lost["share"], lost["100"], lost["109"]) == (79, 40, "0.506", "1.000", "0.000"), "of its episodes (5.5), and not 0.507"
 
 
 # ------------------------------------------------------------------------------------------------- 12. small gaps
