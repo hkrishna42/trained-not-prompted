@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T17:09:12Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 62/136 done. Ledger: 4524 events.
+== LAB BRIEF 2026-12-28T17:12:27Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 62/136 done. Ledger: 4527 events.
 In flight:
   T2.4 [in_progress] calibration-analyst: Fit and stress the demand model
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -16,16 +16,16 @@ Ready to start (dependencies met):
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T3.3a baseline-engineer  Phase 2 pilot: how much room the store leaves
-Last handover (2026-12-28T16:48:40Z by lead):
-  T2.4's calibration report (second version, R-20261228-163232-bbca51) is cleared for git, linked from docs/calibration_report.md, and was reviewed: prof-stats says revise (event 4488); the fit, its rules, the parameter file and every compared figure stand, two sentences and five omissions in the report's text do not. T4.3b is closed; the page for naming the models is docs/ops/model_choice.md. T3.7e's round 2 and five more cases for the keep rule are on main (6c497c4d); 1,521 joined tests passed on a scratch copy before the merge. T3.3e has its test run from main (336 passed) and is with prof-or and prof-stats. T3.5c's runs 1 and 3 ended with exit 0. D-0492: env_spec 5.2's second fixed sentenc
-  NEXT: Merge nothing under experiments, src, tests, scripts, analysis, configs, prompts or tools until run-operator reports that T3.5c's run 2 (R-20261228-164131-2786b0) and T3.7e's run (R-20261228-164612-505b0e) have ended. Then: merge the item check; fill T3.7e's package (scratch rec/fill_pkgs.py) and ask its two reviewers again; merge the analyst's third version of the report, run source_counts and th
-  RISKS: Hari's one command (the harness update and the 22 answers) has not been run, and T2.6's worlds wait for it. No figure of the fit was worked out again by the lead. results/R-20261228-151901-1a9cca must never be added to git: until the item check's change is merged nothing stops it but naming folders 
+Last handover (2026-12-28T17:12:25Z by lead):
+  T2.4's third version of the report is ready at e4490130d576679c83940f88aa50beaaaaefa175 (branch of calibration-analyst): 593 of 593 tests of tests/calibration passed on a scratch merge with main c29e98e5, ruff clean, no leaks; I read the change of analysis/calibration_report.py and the answers in T2.4-round1.md, not a finished page, since none exists yet. All of analysis/tests passed from main (R-20261228-164612-505b0e, 1522). T3.3e: both reviewers say revise (events 4510, 4511); the author builds the repairs from my eight rulings. T3.5b: its long test run was stopped on my word (event 4517) and is repeated in four parts on the final code. T3.7e: the author sends a final hash about 17:30 UTC
+  NEXT: When T3.5c's run 2 (R-20261228-164131-2786b0) has ended: merge e4490130 (message in scratch rec/merge-t24g.txt), compare with the scratch tree, ./h check, push, then give run-operator the brief rec/brief-t24-v3.md; merge the item check 53783808135223e60c0b5295ca90ee61cd036ca9; tell T3.5b's builder when T4.6a's runs are through. Then the auditor's look at both new records, my reading of the whole p
+  RISKS: Hari's one command is still not run; T2.6's worlds wait for it. Folders of runs are named one by one in every commit: results/R-20261228-151901-1a9cca must stay out of git, so git add -A is not used here. T3.7e's package on main still describes round 1 only.
 Reviews not yet passed:
-  task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
-  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
-  task:T2.4 prof-stats: revise (docs/reviews/task-T2.4__prof-stats__r1.md)
   task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r1.md)
   task:T3.3e prof-or: revise (docs/reviews/task-T3.3e__prof-or__r1.md)
+  task:T2.4 prof-stats: revise (docs/reviews/task-T2.4__prof-stats__r1.md)
+  task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
+  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
