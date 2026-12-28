@@ -448,6 +448,17 @@ def test_the_two_sets_for_the_other_module(campaign):
         assert [where for where, _, _ in found] == left and all(("pac-A" in arms) == (block != 2) for _, arms, _ in found)
 
 
+@pytest.mark.parametrize("close", [(6,), ()], ids=["block 6 is closed", "block 6 is open"])
+def test_an_arm_of_an_open_block_is_in_no_set(tmp_path, close):
+    part = small_models()
+    part.blocks = close
+    f, c = D.Found(set()), checked(whole(tmp_path, part), ("H2",), (3, 6))
+    D.per_set(c, f)
+    there = {r["arm"] for r in f.tables["per_arm"] if r["on"] == "P_LLM"}
+    assert "llm-A" in there and there & {"sft-small", "sft-base"} == ({"sft-small", "sft-base"} if close else set())
+    assert ("7.3 and S6 on P_LLM" in [r["what"] for r in f.tables["waits"]]) == (not close), "the pac- arms wait in both, for block 2"
+
+
 def test_the_planner_that_is_kept_to_list_prices(tmp_path):
     _, res = of(whole(tmp_path, tier2(), oracle_list()))
     found = second(res)

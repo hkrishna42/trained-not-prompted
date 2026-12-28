@@ -20,6 +20,7 @@ from campaigns import (
     registered,
     s8,
     s9,
+    small_models,
     tier2,
     whole,
 )
@@ -121,11 +122,14 @@ def test_the_program_calls_the_modules_that_it_is_given(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("fallback", [False, True])
 def test_the_modules_get_the_records_of_closed_blocks_alone(tmp_path, monkeypatch, fallback):
-    """10.3: block 3 is asked for and has no closing note. Its episodes are held to nothing, so no module can read them."""
-    lab = C.base(tmp_path, close=(1,))
+    """10.3: block 3 is asked for and has no closing note. Its episodes are held to nothing, so no module can read them, or that a decision counts one as missing."""
+    lab = C.base(tmp_path, close=(1,), swap={("llm-A", W1, 0): lambda lab: lab.run("llm-A", W1, (0,), campaign="llm-v1", fails_in=0)})
+    lab.config["decisions"].append({"id": lab.decision("The retry is left out (10.4)."), "stop": "10.4", "runs": [], "episode": f"llm-A/{W1}/0/-",
+                                    "outcome": "the episode is missing", "known": False})
     if fallback:
         lab.config |= {"fallback": lab.decision("The reference planner is not available (4.5)."), "fallback_words": WORDS}
     c, given = checked(lab, ("H2",)), []
+    assert ("llm-A", W1, 0, None) in R.check(R.load(lab.ledger, lab.runs, lab.save(), constructed=True), (1, 3)).missing
     A.main(["tests", *as_a_run(lab, monkeypatch, tmp_path / "out", sorted(A.results(c, ("H2",)).used)), "--families", "H2", "--blocks", "3"], constructed=True,
            more=(lambda res, c: given.append(c),))
     seen, = given
@@ -142,17 +146,39 @@ def test_the_copy_under_the_first_closing_note_goes_the_same_way(tmp_path):
     assert given == [(True, {"naive", "oracle", "hindsight", "heuristic", "pto", "ppo"})]
 
 
-@pytest.mark.parametrize("closed, rows", [((1, 3), [("llm-A/S1-100-1/0/-", "0.200", "0.200")]), ((1,), [])])
-def test_no_score_of_an_open_block_among_the_records_that_do_not_count(tmp_path, closed, rows):
-    """llm-A finished its first episode in a run that then failed, and its retry counts. Block 3 is read beside H2's."""
+def finished_twice(root, closed=(1, 3)):
+    """llm-A finished its first episode in a run that then failed, and its retry counts."""
     def twice(lab):
         run = lab.run("llm-A", W1, (0,), campaign="llm-v1")
         lab.events[-1]["data"]["exit"] = 1
         lab.retry(run)
         lab.run("llm-A", W1, (0,), campaign="llm-v1")
-    lab = C.base(tmp_path, swap={("llm-A", W1, 0): twice}, close=closed)
+    return C.base(root, swap={("llm-A", W1, 0): twice}, close=closed)
+
+
+@pytest.mark.parametrize("closed, rows", [((1, 3), [("llm-A/S1-100-1/0/-", "0.200", "0.200")]), ((1,), [])])
+def test_no_score_of_an_open_block_among_the_records_that_do_not_count(tmp_path, closed, rows):
+    """Block 3 is read beside H2's."""
+    lab = finished_twice(tmp_path, closed)
     c = R.check(R.load(lab.ledger, lab.runs, lab.save(), constructed=True), (1, 3))
     assert [(r["episode"], r["NS"], r["NS_that_counts"]) for r in A.tables_of(A.results(c, ("H2",)), c)["records_not_used"]] == rows
+
+
+WAITS = "days on which a fallback acted: not yet counted again ({})"
+
+
+def test_every_row_with_a_models_score_says_that_the_fallback_days_wait(tmp_path):
+    """Event 3534: "wherever a model's score or H1 stands in that run". No row that has nothing of a model says it."""
+    lab = finished_twice(tmp_path)
+    c = checked(lab, ("H2", "H1"))
+    found = A.tables_of(A.results(c, ("H2", "H1")), c)
+    for name, of, n in (("confirmatory", {"C1 llm-A"}, 1), ("training_seeds", {"C1 llm-A"}, 2), ("reruns", {"C1 llm-A"}, 5)):
+        with_words = [r for r in found[name] if r.get("not_yet") == WAITS.format("T4.9")]
+        assert {r["comparison"] for r in with_words} == of and len(with_words) == n and len(found[name]) > n, name
+    assert [r["not_yet"] for r in found["records_not_used"]] == [WAITS.format("T4.9")]
+    lab.config["recount_models"] = {"llm-v1": lab.decision("The fallback days of llm-v1 are counted again (T4.9).")}
+    c = checked(lab, ("H2", "H1"))
+    assert not [r for rows in A.tables_of(A.results(c, ("H2", "H1")), c).values() for r in rows if "not_yet" in r]
 
 
 @pytest.mark.filterwarnings("ignore:.*found in sys.modules")
@@ -194,6 +220,39 @@ def test_a_row_that_waits_for_a_recount_gives_no_claim():
 def test_two_figures_with_one_key():
     with pytest.raises(R.Refused, match="per_arm.ppo.iqm"):
         D.claims_of({"per_arm": [{"arm": "ppo", "iqm": "0.700"}, {"arm": "ppo", "iqm": "0.701"}]})
+
+
+FIGURES = ("pairs", "difference", "interval", "level", "p_ahead", "p_behind")
+
+
+def test_the_claims_of_h1_h3_and_h5_wait_for_the_recounts(tmp_path):
+    """Event 3760, D43, on each side of both recounts. H2 and H4 are not touched, and what the run shows stays."""
+    lab, families = whole(tmp_path, tier2(), small_models(), one_shift_level()), ("H2", "H1", "H3", "H4", "H5")
+    lab.config["h3"] = ["C3.1", "C3.2"]
+    played = {x: [e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and e["data"]["campaign"] == x] for x in ("llm-v1", "sft-v1")}
+    notes = {x: lab.note(f"Fallback days counted again: {', '.join(runs)}.", "integrity-auditor")["seq"] for x, runs in played.items()}
+    prompted, tuned, shown, values = {"C1 llm-A", "C3.1", "C3.2"}, {"C5.1"}, [], {}
+    api, other = (WAITS.format(x) for x in ("T4.9", "the recount of sft-v1"))
+    for counted, judged, compared, late in (
+            ((), "H2 H4", set(), {"H1": api, "H3": api, "H5": WAITS.format("T4.9 and the recount of sft-v1")}), (("llm-v1",), "H2 H1 H3 H4", prompted, {"H5": other}),
+            (("sft-v1",), "H2 H4", tuned, {"H1": api, "H3": api, "H5": api}), (("llm-v1", "sft-v1"), "H2 H1 H3 H4 H5", prompted | tuned | {"C5.2 llm-A"}, {})):
+        lab.config["recount_models"], out = {x: notes[x] for x in counted}, tmp_path / f"out {len(shown)}"
+        c = checked(lab, families)
+        res = A.results(c, families)
+        A.write(res, c, sorted(res.used), out, constructed=True)
+        claims = read(out, "claims")
+        assert {k for k in claims if k.endswith(".verdict")} == {f"{family}.verdict" for family in judged.split()}
+        assert {k for k in claims if k.startswith("C")} == {f"{x}.{what}" for x in {"C2.1", "C2.2"} | compared for what in FIGURES}
+        assert any(k.startswith("H4.heuristic.") for k in claims) and all(values.setdefault(k, v) == v for k, v in claims.items())
+        said, result = read(out, "sentences"), read(out, "result")
+        assert sorted(v for k, v in claims.items() if k.startswith("sentences.")) == sorted(x["text"] for x in said if x["place"][:2] in judged.split()), "D45"
+        assert all(x.get("not_yet") == late.get(x["place"][:2]) for x in said) and result.get("not_yet", {}) == late
+        plain = [[{k: v for k, v in r.items() if k != "not_yet"} for r in rows] for rows in (table(out, "confirmatory"), said)]
+        shown.append((*plain, result["verdicts"]))
+    assert all(x == shown[0] for x in shown) and [*shown[0][2]] == [*families]
+    assert values["sentences.H2.results.1"].startswith("Under equal, logged tuning budgets, ") and "0.235, 97.5% interval " in values["sentences.H2.results.1"]
+    assert "s_D = 0.000 to s_D = 1.000" in values["sentences.H4.heuristic.s_D.up.abstract.1"] and "0.565" in values["sentences.H5.C5.1.results.1"]
+    assert {k.split(".")[-1] for k in values if k.startswith("sentences.H2.results.")} == {"1", "2"}, "the second is what the interquartile mean could not check"
 
 
 # ------------------------------------------------------------------------------------------------------- every part in one campaign

@@ -82,6 +82,47 @@ def test_with_a_decision_no_episode_leaves_and_no_figure_reads_the_bound(tmp_pat
     assert whole_bound["reruns"]["C2.1", "NS_h"]["difference"] != ""
 
 
+def played_again(lab, arm, d, **kw):
+    """The one run of this arm on W1 is stale by d, and it is played again with the repaired simulator. The old run."""
+    old, = (e["data"]["run_id"] for e in lab.events if e["type"] == "run_start" and e["data"]["arm"] == arm and W1 in " ".join(e["data"]["cmd"])
+            and (kw.get("tseed") is None or e["data"]["cmd"][-1] == str(kw["tseed"])))
+    lab.config["stale"] |= {old: d}
+    lab.run(arm, W1, freezes={f"arm:{arm}": f"tree-{arm}", "test-worlds": C.TREE, "sim": "tree-new"}, **kw)
+    return old
+
+
+@pytest.mark.parametrize("arm, copy", [("ppo", (0.2452, 0.3452)), ("hindsight", (0.235, 0.335))])
+def test_an_episode_above_its_bound_under_the_first_closing_note(tmp_path, arm, copy):
+    """Section 14, cases 6 and 7: the result has nothing above a bound, and 10.3 and 4.5 ask for the outcomes before the repair too."""
+    lab = with_one_above(tmp_path / "lab") if arm == "ppo" else with_one_above(tmp_path / "lab", profit=168.5, bound=174.0)
+    d = lab.decision("A fault that a profit above its bound showed; the run is stale (10.6).")
+    old = played_again(lab, arm, d, **({"tseed": 103, "change": put(profit=168.5)} if arm == "ppo" else {"change": put(hindsight_bound=250.0)}))
+    lab.close(1, after=d)
+    out = tmp_path / "out"
+    now, gone = answer(A, lab, out), f"not available ({d})"
+    then = {(r["comparison"], r["how"]): r for r in table(out, "first_closing_note_reruns")}
+    for name, estimate, before in zip(("C2.1", "C2.2"), (0.235, 0.335), copy, strict=True):
+        assert now["res"].studies[name].main.estimate == pytest.approx(estimate) and now["reruns"][name, "NS_h"]["difference"] != ""
+        row = next(r for r in table(out, "first_closing_note") if r["comparison"] == name)
+        assert (row["pairs"], float(row["difference"])) == ("8", pytest.approx(before, abs=5e-4))
+        assert (then[name, "NS_h"]["mark"], then[name, "NS_h"]["difference"]) == (gone, "") and then[name, "raw"]["difference"] != ""
+    assert [(r["run_id"], r["now"]) for r in table(out, "first_closing_note_runs")] == [(old, f"stale by {d}")]
+    assert "no episode there is above the bound" in answer(A, lab, tmp_path / "named", above_bound={EPISODE: d}), "case 5: the result has none"
+
+    row, = answer(A, lab, tmp_path / "fallback", fallback=d, fallback_words=WORDS) and table(tmp_path / "fallback", "first_closing_note")
+    assert row["comparison"] == "none" and "above the hindsight bound" in row["result"] and "4.5" in row["result"], "case 8"
+
+
+def test_an_episode_above_its_bound_that_something_else_took_away(tmp_path):
+    """Its run is not stale: a decision left it out. The row names it, as before."""
+    lab = with_one_above(tmp_path / "lab")
+    c, d = checked(lab), lab.decision("Constructed.")
+    lab.config["stale"] = {c.records["ppo", W2, 2, 103]["run_id"]: d}
+    assert A.repaired_since(checked(lab), c) == {}, "the run of another episode"
+    lab.config["stale"] = {c.records["ppo", W1, 2, 103]["run_id"]: d}
+    assert A.repaired_since(checked(lab), c) == {EPISODE: d}
+
+
 def test_what_is_compared_with_the_bound(tmp_path):
     assert not A.above(250 + 1e-9, 250.0) and A.above(250.1, 250.0) and A.above(250 + 1e-5, 250.0) and not A.above(249.0, 250.0)
     assert not A.above(0.0, 0.0) and A.above(-1.0, -1.1)
@@ -156,11 +197,14 @@ def without_the_planner(lab):
     C.lists(lab, arms=("naive", "hindsight", "heuristic", "pto"))
 
 
+def never_played(root):
+    lab = C.base(root, listed=without_the_planner, swap={("oracle", w): None for w in C.WORLDS})
+    lab.config |= {"fallback": lab.decision("The planner is not played (4.5)."), "fallback_words": WORDS}
+    return lab
+
+
 def test_the_bound_takes_the_planners_place(tmp_path):
-    played = under_the_fallback(tmp_path / "played")
-    never = C.base(tmp_path / "never", listed=without_the_planner, swap={("oracle", w): None for w in C.WORLDS})
-    never.config |= {"fallback": never.decision("The planner is not played (4.5)."), "fallback_words": WORDS}
-    for lab in (played, never):
+    for lab in (under_the_fallback(tmp_path / "played"), never_played(tmp_path / "never")):
         c = checked(lab)
         res = A.results(c, ("H2",))
         s, runs = res.studies["C2.1"], {r["run_id"]: r["arm"] for r in (e["data"] for e in lab.events if e["type"] == "run_start")}
@@ -221,8 +265,9 @@ def test_7_8s_record_divides_by_the_bound():
     assert "201" not in str(e.value)
 
 
-def test_the_program_hands_the_modules_the_bound_in_the_planners_place(tmp_path, monkeypatch):
-    lab, seen = under_the_fallback(tmp_path / "lab"), []
+@pytest.mark.parametrize("campaign", [under_the_fallback, never_played])
+def test_the_program_hands_the_modules_the_bound_in_the_planners_place(tmp_path, monkeypatch, campaign):
+    lab, seen = campaign(tmp_path / "lab"), []
     lab.close(1, after=lab.decision("The first note was filed under the wrong task. No score of the block had been read."))
     inputs = sorted(A.results(checked(lab), ("H2",)).used)
     A.main(["tests", *as_a_run(lab, monkeypatch, tmp_path / "out", inputs), "--families", "H2"], constructed=True,
