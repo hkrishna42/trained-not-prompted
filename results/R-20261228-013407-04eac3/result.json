@@ -1,0 +1,163 @@
+{
+ "metrics": {
+  "breaks": 20,
+  "caught": 20
+ },
+ "unbroken_passes": true,
+ "missed": [],
+ "table": {
+  "none": {
+   "tests": "experiments/tests/test_evaluate.py -k '5_1s or by_sku or static or reference_arms or world_sha256 or without_a_score'",
+   "red": [],
+   "last": "21 passed, 17 deselected in 41.96s"
+  },
+  "the line comes after the record": {
+   "tests": "experiments/tests/test_evaluate.py -k 'no_record_is_on_disk'",
+   "red": [
+    "test_no_record_is_on_disk_without_its_line_by_sku"
+   ],
+   "last": "1 failed, 37 deselected in 2.28s"
+  },
+  "the line is not flushed": {
+   "tests": "experiments/tests/test_evaluate.py -k 'no_record_is_on_disk'",
+   "red": [
+    "test_no_record_is_on_disk_without_its_line_by_sku"
+   ],
+   "last": "1 failed, 37 deselected in 2.48s"
+  },
+  "only dev runs write the file": {
+   "tests": "experiments/tests/test_evaluate.py -k 'five_arms and naive'",
+   "red": [
+    "test_these_five_arms_write_a_line_by_sku_for_each_episode[naive-official]"
+   ],
+   "last": "1 failed, 1 passed, 36 deselected in 5.88s"
+  },
+  "heuristic does not write it": {
+   "tests": "experiments/tests/test_evaluate.py -k 'five_arms and heuristic'",
+   "red": [
+    "test_these_five_arms_write_a_line_by_sku_for_each_episode[heuristic-dev]",
+    "test_these_five_arms_write_a_line_by_sku_for_each_episode[heuristic-official]"
+   ],
+   "last": "2 failed, 36 deselected in 5.72s"
+  },
+  "every arm writes it": {
+   "tests": "experiments/tests/test_evaluate.py -k 'without_a_score'",
+   "red": [
+    "test_a_run_writes_episodes_and_a_result_without_a_score"
+   ],
+   "last": "1 failed, 37 deselected in 3.16s"
+  },
+  "a cost is left out": {
+   "tests": "experiments/tests/test_evaluate.py -k 'five_arms and naive'",
+   "red": [
+    "test_these_five_arms_write_a_line_by_sku_for_each_episode[naive-dev]",
+    "test_these_five_arms_write_a_line_by_sku_for_each_episode[naive-official]"
+   ],
+   "last": "2 failed, 36 deselected in 3.72s"
+  },
+  "a cost is left out, and the sum is not checked": {
+   "tests": "experiments/tests/test_evaluate.py -k 'each_skus_own_profit'",
+   "red": [
+    "test_profit_by_sku_is_each_skus_own_profit_at_true_costs"
+   ],
+   "last": "1 failed, 37 deselected in 0.79s"
+  },
+  "the SKUs are in another order": {
+   "tests": "experiments/tests/test_evaluate.py -k 'each_skus_own_profit'",
+   "red": [
+    "test_profit_by_sku_is_each_skus_own_profit_at_true_costs"
+   ],
+   "last": "1 failed, 37 deselected in 0.76s"
+  },
+  "the report stays in the record too": {
+   "tests": "experiments/tests/test_evaluate.py -k 'reference_arms'",
+   "red": [
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle]",
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle-list]",
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[hindsight]"
+   ],
+   "last": "3 failed, 1 passed, 34 deselected in 0.80s"
+  },
+  "the report is lost": {
+   "tests": "experiments/tests/test_evaluate.py -k 'reference_arms'",
+   "red": [
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle]",
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle-list]",
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[hindsight]"
+   ],
+   "last": "3 failed, 1 passed, 34 deselected in 0.78s"
+  },
+  "the bound leaves the record": {
+   "tests": "experiments/tests/test_evaluate.py -k 'reference_arms'",
+   "red": [
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle]",
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle-list]",
+    "test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[hindsight]"
+   ],
+   "last": "3 failed, 1 passed, 34 deselected in 0.77s"
+  },
+  "static_profit in every kind": {
+   "tests": "experiments/tests/test_evaluate.py -k 'static'",
+   "red": [
+    "test_static_profit_is_written_only_for_naive_official"
+   ],
+   "last": "1 failed, 1 passed, 36 deselected in 0.78s"
+  },
+  "static_profit for every arm": {
+   "tests": "experiments/tests/test_evaluate.py -k 'static'",
+   "red": [
+    "test_static_profit_is_written_only_for_naive_official"
+   ],
+   "last": "1 failed, 1 passed, 36 deselected in 0.77s"
+  },
+  "static_profit null in the record too": {
+   "tests": "experiments/tests/test_evaluate.py -k 'static'",
+   "red": [
+    "test_static_profit_is_written_only_for_naive_official"
+   ],
+   "last": "1 failed, 1 passed, 36 deselected in 0.76s"
+  },
+  "the same, against the runner's own test": {
+   "tests": "tests/runner/test_runner.py -k 'static and dev-random'",
+   "red": [
+    "test_static_profit_is_written_only_in_naives_official_episodes[dev-random]"
+   ],
+   "last": "1 failed, 37 deselected in 2.36s"
+  },
+  "the hash is of the file's name": {
+   "tests": "experiments/tests/test_evaluate.py -k 'world_sha256'",
+   "red": [
+    "test_world_sha256_follows_the_file_that_is_played_and_not_its_name"
+   ],
+   "last": "1 failed, 37 deselected in 3.92s"
+  },
+  "the file is read a second time": {
+   "tests": "experiments/tests/test_evaluate.py -k 'world_sha256'",
+   "red": [
+    "test_world_sha256_follows_the_file_that_is_played_and_not_its_name"
+   ],
+   "last": "1 failed, 37 deselected in 3.93s"
+  },
+  "the hash is of the parsed world": {
+   "tests": "experiments/tests/test_evaluate.py -k 'world_sha256'",
+   "red": [
+    "test_world_sha256_follows_the_file_that_is_played_and_not_its_name"
+   ],
+   "last": "1 failed, 37 deselected in 3.76s"
+  },
+  "the hash is in the record only": {
+   "tests": "experiments/tests/test_evaluate.py -k 'world_sha256'",
+   "red": [
+    "test_world_sha256_follows_the_file_that_is_played_and_not_its_name"
+   ],
+   "last": "1 failed, 37 deselected in 3.77s"
+  },
+  "the line lacks an identity field": {
+   "tests": "experiments/tests/test_evaluate.py -k '5_1s'",
+   "red": [
+    "test_the_summary_carries_exactly_protocol_5_1s_fields"
+   ],
+   "last": "1 failed, 37 deselected in 2.18s"
+  }
+ }
+}
