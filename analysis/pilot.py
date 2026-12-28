@@ -265,7 +265,7 @@ def versions(page, f, log, constructed):
 def again(mod, world, seed):
     """One episode of the heuristic as evaluate.play() has it, but in this process, since its estimate can be read nowhere else. The plain second version plays
     beside it. {rec: the episode's record; differ, earns, rate: days by SKUs, where the two do not ask for the same, what one case earns at that morning's estimate
-    and the arm's estimate of daily sales at list price; slow: which perishables sold less than one a day over the history that the first morning shows (P9)}."""
+    and the arm's estimate of daily sales at list price; slow: which items sold less than one a day over the history that the first morning shows (P9)}."""
     env = storegym.StoreEnv(world=world)
     view = storegym.ArmView(env)
     act, second, q_max = mod.make(view.observation_space, view.action_space, evaluate.arm_seed(world, seed)), Plain(mod.THETA), int(view.action_space["order"].nvec[0]) - 1
@@ -274,7 +274,7 @@ def again(mod, world, seed):
     while not over:
         o = {k: np.array(v, dtype=np.float64) for k, v in obs.items()}  # as the arm's own process reads it
         a, (price, cases) = act(o), second(o)
-        slow = (o["shelf_life"] > 0) & (o["sales_hist"].mean(1) < 1) if slow is None else slow
+        slow = o["sales_hist"].mean(1) < 1 if slow is None else slow
         out["differ"].append((np.array(price) != a["price"]) | (np.minimum(cases, q_max) != a["order"]))
         out["earns"].append([second.case(o, i, second.sku[i]["rate"])[1] for i in range(len(price))])  # None, so NaN, for one that never spoils
         out["rate"].append(estimate.cell_contents.copy())
@@ -302,8 +302,9 @@ def put_count(page, tallied, may):
 
 def put_estimates(page, estimates, slow, classes, pairs):
     """4.10's estimate by 30-day block over that of the first block: the mean over the slow perishables' SKU-episodes of each one's ratio (P7, P8). estimates: of each
-    pair, days by items. slow: of each pair, which items count."""
-    classes, slow = np.broadcast_to(classes, np.shape(slow)), np.array(slow)
+    pair, days by items. slow: of each pair, which items sold less than one a day."""
+    classes = np.broadcast_to(classes, np.shape(slow))
+    slow = np.array(slow) & np.isin(classes, describe.PERISHABLE)
     blocks = np.array([[e[at:at + BLOCK].mean(0) for at in range(0, len(e), BLOCK)] for e in estimates])
     over_first, days = blocks / blocks[:, :1], len(estimates[0])
     groups = {k: slow & (classes == k) for k in describe.PERISHABLE}

@@ -691,7 +691,7 @@ def the_estimates():
     def episode(u):
         levels = np.array([[0.5, 7.0, 0.8, 0.9, 0.2, 5.0], [0.4, 7.0, 0.9, 0.1, 0.18 if u == 1 else 0.1, 5.0]])
         return np.concatenate([levels[0] + swing[:, None], levels[1] + swing[:, None]]) * (2 if u == 2 else 1)
-    slow = np.array([True, False, True, False, True, False])  # item 3 sold exactly 1 a day
+    slow = np.array([True, True, True, False, True, False])  # item 3 sold exactly 1 a day; item 1 never spoils
     page = products.Page(pilot().A.Results(first=True))
     pilot().put_estimates(page, [episode(u) for u in range(1, 9)], [slow] * 8, np.array(["short", "non_perishable", "short", "short", "medium", "medium"]),
                           [(w, s) for w in WORLDS for s in SEEDS])
@@ -857,11 +857,14 @@ def test_the_count_on_a_simulated_store(simulated, again):
 
 
 def test_the_official_count(again):
-    """In pilot-v1 on attempt 0's official runs: its rows have their campaign, so they are equal. Its two numbers are what 13.5's sentences take."""
-    got = again.count("products.TEN = 1", official=True)
-    assert got.done.returncode == 0, got.done.stderr
-    rows_again = [json.loads(x) for x in (got.folder / "played_again.jsonl").read_text().splitlines()]
-    assert {(r["campaign"], r["run_id"]) for r in rows_again} == {("pilot-v1", "R-again-1")} and not rows(got.open, "differences") and not (got.folder / "episodes.jsonl").exists()
+    """In pilot-v1 on attempt 0's official runs: its rows have their campaign, so they are equal. It repeats the dev count: the two differ in the run and the campaign
+    alone (section 10). Its two numbers are what 13.5's sentences take."""
+    before, got = again.count("products.TEN = 1"), again.count("products.TEN = 1", official=True)
+    assert before.done.returncode == got.done.returncode == 0, before.done.stderr + got.done.stderr
+    a, b = ([json.loads(x) for x in (run.folder / "played_again.jsonl").read_text().splitlines()] for run in (before, got))
+    assert {(r["campaign"], r["run_id"]) for r in b} == {("pilot-v1", "R-again-2")} and [r | {"campaign": None, "run_id": "R-again-1"} for r in b] == a
+    assert (got.open["metrics"], got.open["tables"], got.closed) == (before.open["metrics"], before.open["tables"], before.closed) and not rows(got.open, "differences")
+    assert not (got.folder / "episodes.jsonl").exists()
     assert again.as_the_paper_reads_it(got) == ((got.open["metrics"]["e_c"], {}), True) and got.open["metrics"]["e_c"].keys() == {"short", "medium"}
 
 
