@@ -47,6 +47,7 @@ FEW_DEV = f"{FEW} It also conditions on the 2 development worlds and says nothin
 # round 2 (D-0419, D-0437)
 TOO_FEW = "held back: the group has fewer than ten items, or the figure of such a group would follow from it; the figures are in blobs/closed.json"
 ONE_STORE = "held back: a figure on the pairs of one store alone is in it or would follow from it; the figures are in blobs/closed.json"
+ROUNDED = "rounded as the paper prints it; the full figures are in blobs/closed.json"
 ERRORS_IN_WORDS = "with the episodes that an arm lost to its own errors at its lowest result, the interval is given in words alone"
 SIX_IN_WORDS = "the interval is given in words alone, because on six pairs its ends are two pairs' own values"
 MEAN_IN_WORDS = "the mean of the pairs' own shares is given in words alone, because a value on the pairs of one store could follow from it and the share"
@@ -701,7 +702,7 @@ def test_a_row_without_the_ten_values_says_so_and_counts_the_seeds(found):
         assert all(r["note"].endswith(f"; {NO_SEEDS}") for r in rows if r["group"] in SOURCES), "each row of a curve too, and H4b's"
         assert {(r["seeds_with_its_sign"], r["note"]) for r in rows if r["group"] == "whole store"} == {("", "")}
     r = row(found.tables["without_class"], comparison="C2.2")
-    assert r["seeds_with_its_sign"] == "10 of 10" and r["note"].endswith(f"; {NO_SEEDS}")
+    assert r["seeds_with_its_sign"] == "10 of 10" and r["note"] == f"{ROUNDED}; {NO_SEEDS}", "and no word on own errors, since no arm lost an episode"
     assert not any("seeds_with_its_sign" in r for name, rows in found.closed.items() if name not in ("by_source", "without_class") for r in rows), "none for one arm's score"
 
 
@@ -1110,6 +1111,8 @@ def test_h2_re_scored(found):
             assert all(r[f"{k}_95"][0] - 1e-9 <= r[k] <= r[f"{k}_95"][1] + 1e-9 for k in ("mean_J", "mean_NS", "iqm_NS")), "7.6: each with its interval"
         assert {rows["hindsight"][k] for k in ("mean_J", "mean_NS", "iqm_NS")} == {"not reported: hindsight is not a bound for a score that it did not optimise (7.5)"}
         assert row(found.tables["rescored_arms"], score=score, arm="hindsight")["mean_NS"] == rows["hindsight"]["mean_NS"]
+        shown, money = row(found.tables["rescored_arms"], score=score, arm="naive"), f"{arms['naive'][0]}.0"
+        assert (shown["mean_J"], shown["mean_J_95"]) == (money, f"{money} to {money}"), "`naive` earns the same on every pair; money has one digit"
         assert not {"episodes", "pairs"} & rows["hindsight"].keys() and (rows["ppo"]["episodes"], rows["ppo"]["pairs"], rows["pto"]["episodes"]) == (80, 8, 8)
     assert said(found, "S12") == [P.SAYS["S12"]] and not any("NS_h" in k for r in found.closed["rescored_arms"] for k in r)
     assert not any(word in json.dumps(found.closed["rescored"]) for word in ("ahead", "holds", "confirmed", "distinguished"))
@@ -1970,11 +1973,10 @@ def test_an_open_figure_of_a_small_group_has_the_digits_that_the_paper_prints(fo
     assert (r["estimate"], r["interval_95"], r["share_of_gap"], r["result"]) == ("0.190", "0.147 to 0.233", "0.667", "holds") and "closed.json" in r["note"]
     assert found.claims["by_source.C2.1.difference.data.estimate"] == "0.190"
     assert row(found.tables["by_source"], comparison="H4 heuristic d_L up", figure="slope_own", group="weak")["estimate"] == "0.0100"
-    says = "rounded as the paper prints it; the full figures are in blobs/closed.json"
-    mean = f"{says}; {MEAN_IN_WORDS}"
+    mean = f"{ROUNDED}; {MEAN_IN_WORDS}"
     assert {(r["part"], r["note"]) for r in found.tables["gap_by_item"] if r["note"][:4] != "held"} == {("s_loss", mean), ("s_3", mean)}
     assert {(r["items"] > 0, r["note"]) for r in found.tables["gap_by_kind"] if r["note"][:4] != "held"} == {(True, mean), (False, "")}, "a kind without an item hides nobody"
-    assert {(r["items"] > 0, r["note"]) for r in found.tables["plans_of_oracle_list"]} == {(True, says), (False, "")}
+    assert {(r["items"] > 0, r["note"]) for r in found.tables["plans_of_oracle_list"]} == {(True, ROUNDED), (False, "")}
     assert {r["value_tested"] for r in found.tables["by_source"]} == {0, "0.050"}
     small = [r for name, rows in found.tables.items() for r in rows if "closed.json" in r.get("note", "")]
     of_small = [v for k, v in found.claims.items() if {*k.split(".")} & {*SOURCES, "without_class", "gap_by_item"} or k.startswith("gap_by_kind")]
