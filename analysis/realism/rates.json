@@ -1,0 +1,65 @@
+{
+ "file": "T2.10a: the simulated sets, seeds, planted faults, targets and pass marks that test the realism report. docs/review_responses/T2.10a-definitions.md, section 4, says why; prof-stats ruled on it in ledger events 3132 and 3156",
+ "status": "Committed before any counted run. The sets are those of T2.4a's recovery runs (configs/calibration/simulated_sets.json) with six stores, the days that the report may see, elasticities whose place in the margin bands is known, promotions no deeper than 0.8 and a stronger weekday pattern in FOODS_2, so that every planted size exists. Every value is a round number for a grocery store in general; none was read in, or computed from, M5",
+ "T": 1941,
+ "cap_on_the_price_lift": 8.0,
+ "sets_of_each_kind": 200,
+ "first_seed": {"nb": 20270001, "zinb": 20271001, "edges": 20272001},
+ "first_development_seed": {"nb": 20279001, "zinb": 20279301, "edges": 20279601},
+ "sets": {
+  "common": {
+   "start_date": "2011-01-29", "days": 1553, "calendar_days": 1561,
+   "stores": {"CA": 2, "TX": 2, "WI": 2},
+   "items": {"FOODS_1": 17, "FOODS_2": 17, "FOODS_3": 16},
+   "late_items": 0, "price_rows": null,
+   "level_store_sd": 0.3, "trend_sd": 0.08, "log_k_mean": 0.7, "log_k_sd": 0.5,
+   "weekday": [-0.15, -0.20, -0.15, -0.05, 0.10, 0.25, 0.20],
+   "weekday_scale": {"FOODS_1": 1.0, "FOODS_2": 0.7, "FOODS_3": 1.5},
+   "snap": {"FOODS_1": 0.10, "FOODS_2": 0.20, "FOODS_3": 0.05},
+   "event_names": 12, "event_types": 4,
+   "list_price": [1.0, 10.0], "promotion_rate": [0.01, 0.10], "promotion_depth": [0.9, 0.8], "promotion_weeks": [1, 2]
+  },
+  "nb": {
+   "use": "negative-binomial sales without stockouts; every elasticity lies inside both margin bands",
+   "spec": {"zero_inflated": false, "harmonics": 1, "events": "event_type", "leads": 3},
+   "elasticity_mean": {"FOODS_1": -3.4, "FOODS_2": -3.4, "FOODS_3": -3.4}, "elasticity_sd": 0.1,
+   "level_mean": 0.6, "level_item_sd": 0.8, "zero_share": null, "event_effect": [0.2, 0.5],
+   "season": {"FOODS_1": [0.15, -0.05], "FOODS_2": [-0.10, 0.10], "FOODS_3": [0.05, 0.20]},
+   "stockout_share": 0.0, "stockout_runs": 0, "stockout_length": 0.0
+  },
+  "zinb": {
+   "use": "zero-inflated sales, with two stockouts in half of the series; every elasticity lies inside both margin bands",
+   "spec": {"zero_inflated": true, "harmonics": 2, "events": "event_name", "leads": 0},
+   "elasticity_mean": {"FOODS_1": -3.4, "FOODS_2": -3.4, "FOODS_3": -3.4}, "elasticity_sd": 0.1,
+   "level_mean": 1.0, "level_item_sd": 0.7, "zero_share": [0.15, 0.35], "event_effect": [0.3, 0.7],
+   "season": {"FOODS_1": [0.15, -0.05, 0.10, 0.10], "FOODS_2": [-0.10, 0.10, 0.15, 0.0], "FOODS_3": [0.05, 0.20, -0.10, 0.10]},
+   "stockout_share": 0.5, "stockout_runs": 2, "stockout_length": 2.0
+  },
+  "edges": {
+   "use": "as nb, but FOODS_1's elasticities lie a tenth above the perishable band and the others' a tenth below the non-perishable one, so that both edge groups of 2.4 occur",
+   "spec": {"zero_inflated": false, "harmonics": 1, "events": "event_type", "leads": 3},
+   "elasticity_mean": {"FOODS_1": -4.4, "FOODS_2": -2.6, "FOODS_3": -2.6}, "elasticity_sd": 0.02,
+   "level_mean": 0.6, "level_item_sd": 0.8, "zero_share": null, "event_effect": [0.2, 0.5],
+   "season": {"FOODS_1": [0.15, -0.05], "FOODS_2": [-0.10, 0.10], "FOODS_3": [0.05, 0.20]},
+   "stockout_share": 0.0, "stockout_runs": 0, "stockout_length": 0.0
+  }
+ },
+ "faults": {
+  "k too small": "2.1: every k divided by a number",
+  "too many zero days": "2.2: this share of the selling days turned into zero days; sized over all days",
+  "too few zero days": "2.2: this share of the zero days turned into selling days; sized after the rule for long runs",
+  "weekdays late": "2.3: the weekday effects moved this far towards those of the day before; at 1 they come a day late",
+  "response too strong": "2.4: every elasticity multiplied by a number",
+  "response too weak": "2.4: every elasticity divided by a number",
+  "tail too light": "2.5: every k multiplied by a number"
+ },
+ "targets": [
+  {"simulator": "right", "values": "fitted", "counted": "unlike", "rows": "each", "at_most": 0.05, "fails_at": {"200": 22, "100": 14}},
+  {"simulator": "right", "values": "fitted", "counted": "unlike", "rows": "any", "at_most": 0.20, "fails_at": {"200": 59}},
+  {"simulator": "twice the limit", "values": "fitted", "counted": "unlike", "rows": "each", "at_least": 0.80, "fails_at": {"200": 141, "100": 66}},
+  {"simulator": "the limit", "values": "true", "counted": "within the limit", "rows": "each", "at_most": 0.05, "fails_at": {"200": 22, "100": 14}}
+ ],
+ "a_mark_fails_on_a_count_less_likely_than": 0.001,
+ "least_sets": 100,
+ "marks": {"nb": 70, "zinb": 70, "edges": 80}
+}

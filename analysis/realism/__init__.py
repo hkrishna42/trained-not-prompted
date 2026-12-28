@@ -20,6 +20,9 @@ RELIES_ON = {
         "fit.ROOT": None,
         "fit.shown": "path",
         "fit.code_version": "",
+        "fit.OPERATING": None,
+        "fit.workers": "jobs",
+        "fit.usage": "jobs",
         "m5.Calendar": "dates events snap week weeks",
         "m5.Files": "folder simulated",
         "m5.Files.sales": "self items stores first_day last_day purpose",
@@ -31,15 +34,22 @@ RELIES_ON = {
         "m5.NOTE": None,
         "m5.split_stores": "states",
         "m5.windows": "T",
+        "m5.choose_items": "items volume nonzero_share",
         "model.Spec": "zero_inflated harmonics events leads",
         "model.log_probability": "y eta log_k logit_pi",
+        "model.shared_columns": "dates events snap spec",
         "rules.mean_listed": "sales listed",
         "rules.suspect_days": "sales listed mu_bar",
         "rules.reference_price": "cents",
         "rules.chargeable": "cents reference",
         "rules.source_of": "beta s band",
         "rules.band_of": "shelf_class bands",
+        "rules.shelf_classes": "items",
         "recovery.last_commit": "path",
+        "recovery.Truth": "note",
+        "recovery.Truth.level": "self item store day cents",
+        "recovery.Truth.effect": "self dept column",
+        "simulate.generate": "name s folder",
     },
     # what an object holds, or an entry has
     "held by": {
@@ -48,7 +58,10 @@ RELIES_ON = {
         "fit.elasticities": "beta s",
         "m5.Files": "calendar states reads",
         "m5.read": "purpose table stores first_day last_day",
+        "recovery.Truth": "items item_stores values",
     },
+    # the true values that a simulated set's note holds
+    "truth": "effects.FOODS_1.weekday items.0.elasticity items.0.list_cents item_stores.0.k item_stores.0.zero_share stockouts.0.item stockouts.0.store stockouts.0.first_day stockouts.0.days",
     # the fields of T2.4's files; 0 stands for each entry of a list
     "files": {
         "result.json": "data_origin inputs.sha256 stores.train_dev selected.spec selected.score holdout_checks.days holdout_checks.residual_autocorrelation.7 "

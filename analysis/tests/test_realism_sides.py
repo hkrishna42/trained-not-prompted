@@ -16,7 +16,7 @@ from realism_kit import LAST_DEV, LAST_FIT, WINDOW, finished, runkit, write_worl
 from scipy.special import expit
 
 from analysis import realism
-from analysis.calibration import fit, m5, model, rules
+from analysis.calibration import fit, m5, model, recovery, rules
 from analysis.realism import compare, sides
 from storegym import world as storegym_world
 
@@ -73,12 +73,13 @@ def test_the_fields_that_it_relies_on(run, sales):
     s, f = t24_fits(run, sales)[0]
     e, files = fit.elasticities(f), m5.Files(run.folder, simulated=True)
     files.sales(run.items[:1], run.stores[:1], 1, 2, "a test")
-    for thing, fields in (("fit.Sample", lambda x: attrgetter(x)(s)), ("fit.make_fit", lambda x: attrgetter(x)(f)), ("fit.elasticities", lambda x: e[x]),
+    truth = recovery.Truth(run.note)
+    for thing, fields in (("recovery.Truth", lambda x: attrgetter(x)(truth)), ("fit.Sample", lambda x: attrgetter(x)(s)), ("fit.make_fit", lambda x: attrgetter(x)(f)), ("fit.elasticities", lambda x: e[x]),
                           ("m5.Files", lambda x: attrgetter(x)(files)), ("m5.read", lambda x: files.reads[0][x])):
         for x in realism.RELIES_ON["held by"][thing].split():
             fields(x)
-    for name, file in (("result.json", run.result), ("blobs/parameters.json", run.parameters)):
-        for path in realism.RELIES_ON["files"][name].split():
+    for paths, file in ((realism.RELIES_ON["truth"], run.note["truth"]), *((realism.RELIES_ON["files"][name], file) for name, file in (("result.json", run.result), ("blobs/parameters.json", run.parameters)))):
+        for path in paths.split():
             at = file
             for key in path.split("."):
                 at = at[int(key) if isinstance(at, list) else key]
