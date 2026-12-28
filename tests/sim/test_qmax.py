@@ -134,17 +134,20 @@ def test_from_an_empty_position_the_capacity_and_not_q_max_ends_the_order():
     assert ep.record["order_placed"][1, 0] == o["capacity"][0] // o["case_pack"][0]
 
 
-@given(K.worlds(), st.sampled_from([3, 8, 20]), st.integers(0, 2**31))
-def test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound(world, q_max, seed):
+@given(K.worlds(), st.integers(0, 2**31))
+def test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound(world, seed):
     """Section 8, step 5: such a SKU "is unchanged", also beside SKUs that are cut. It is one whose capacity out
-    of reach is at most Q_max cases, since no opening position lies above that. Everything the observations and
-    the record hold for it is compared. Of the others only the stock, the orders and the capacity of day 0 move:
-    their history stays "as drawn" (step 7)."""
+    of reach is at most Q_max cases, since no opening position lies above that. Q_max is the store's smallest
+    capacity here, rounded up to whole cases, so one SKU only just fits. Everything the observations and the
+    record hold for such a SKU is compared. Of the others only the stock, the orders and the capacity of day 0
+    move: their history stays "as drawn" (step 7), and so does their demand on every later day (section 13)."""
     n, T = world["N"], world["T"]
+    q_max = min(math.ceil(c / p) for c, p in zip(_capacity(world, seed, K.Q_KIT), world["skus"]["case_pack"], strict=True))
     free, now = (K.rollout(K.env_for(_q(world, q)), K.random_policy(seed, q_max), seed, T) for q in (K.Q_KIT, q_max))
     within = free.obs[0]["capacity"] <= q_max * free.obs[0]["case_pack"]
     moved = {name for name, x in free.obs[0].items() if not np.array_equal(x, now.obs[0][name])}
     assert moved <= {"on_hand", "pipeline", "capacity"}, moved
+    assert np.array_equal(free.record["demand"], now.record["demand"]), "the bound moves a draw"
     for a, b in zip(free.obs, now.obs, strict=True):
         for name, x in a.items():
             rows = within if len(x) == n else slice(None)

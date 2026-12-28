@@ -136,7 +136,7 @@ def test_arrivals_follow_the_true_lead_time(world, pol, seed):
         assert np.array_equal(got, K.expected_pipeline(ep, tr, t)), (t, got)
 
 
-@pytest.mark.parametrize("q_max", [K.Q_KIT, 8, 3])  # out of every world's reach, and two that cut most of them
+@pytest.mark.parametrize("q_max", [K.Q_KIT, 8, 2])  # out of every world's reach, and two that cut most of them; 2 is also below some n_min
 @given(K.worlds(), SEEDS)
 @example(OFFICIAL, 5)
 def test_initial_state(q_max, world, seed):
