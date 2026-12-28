@@ -1,0 +1,21 @@
+none | 21 passed, 17 deselected in 58.29s | 
+the line comes after the record | 1 failed, 37 deselected in 2.82s | test_no_record_is_on_disk_without_its_line_by_sku
+the line is not flushed | 1 error in 0.24s | 
+only dev runs write the file | 1 failed, 1 passed, 36 deselected in 6.83s | test_these_five_arms_write_a_line_by_sku_for_each_episode[naive-official]
+heuristic does not write it | 2 failed, 36 deselected in 6.78s | test_these_five_arms_write_a_line_by_sku_for_each_episode[heuristic-dev], test_these_five_arms_write_a_line_by_sku_for_each_episode[heuristic-official]
+every arm writes it | 1 failed, 37 deselected in 3.87s | test_a_run_writes_episodes_and_a_result_without_a_score
+a cost is left out | 2 failed, 36 deselected in 4.44s | test_these_five_arms_write_a_line_by_sku_for_each_episode[naive-dev], test_these_five_arms_write_a_line_by_sku_for_each_episode[naive-official]
+a cost is left out, and the sum is not checked | 1 failed, 37 deselected in 0.98s | test_profit_by_sku_is_each_skus_own_profit_at_true_costs
+the SKUs are in another order | 1 failed, 37 deselected in 1.04s | test_profit_by_sku_is_each_skus_own_profit_at_true_costs
+the report stays in the record too | 3 failed, 1 passed, 34 deselected in 0.98s | test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle], test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle-list], test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[hindsight]
+the report is lost | 3 failed, 1 passed, 34 deselected in 0.88s | test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle], test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle-list], test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[hindsight]
+the bound leaves the record | 3 failed, 1 passed, 34 deselected in 0.91s | test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle], test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[oracle-list], test_a_reference_arms_report_is_kept_and_hindsights_bound_is_its_value[hindsight]
+static_profit in every kind | 1 failed, 1 passed, 36 deselected in 0.89s | test_static_profit_is_written_only_for_naive_official
+static_profit for every arm | 1 failed, 1 passed, 36 deselected in 0.77s | test_static_profit_is_written_only_for_naive_official
+static_profit null in the record too | 1 failed, 1 passed, 36 deselected in 0.78s | test_static_profit_is_written_only_for_naive_official
+the same, against the runner's own test | 1 failed, 37 deselected in 2.37s | test_static_profit_is_written_only_in_naives_official_episodes[dev-random]
+the hash is of the file's name | 1 failed, 37 deselected in 3.67s | test_world_sha256_follows_the_file_that_is_played_and_not_its_name
+the file is read a second time | 1 failed, 37 deselected in 3.50s | test_world_sha256_follows_the_file_that_is_played_and_not_its_name
+the hash is of the parsed world | 1 failed, 37 deselected in 3.73s | test_world_sha256_follows_the_file_that_is_played_and_not_its_name
+the hash is in the record only | 1 failed, 37 deselected in 3.57s | test_world_sha256_follows_the_file_that_is_played_and_not_its_name
+the line lacks an identity field | 1 failed, 37 deselected in 2.08s | test_the_summary_carries_exactly_protocol_5_1s_fields
