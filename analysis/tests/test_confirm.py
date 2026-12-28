@@ -896,10 +896,10 @@ def test_a_nominal_advantage_of_exactly_delta(less, supported):
 OTHER = "Measured against the same pairs' gap without shift, this curve would be in the category "
 
 
-def of_two_minds(nominal, b, *rest):
-    """At level 1 the policies lead by 0.05 on six pairs whose gap is three times as large, and are behind by 0.10 on six whose gap has stayed."""
-    ns = np.array([[0.10, 0.05, *rest]] * 6 + [[0.10, -0.10, *rest]] * 6)[..., None]
-    gap = [[1, 3, *[1] * len(rest)]] * 6 + [[1] * ns.shape[1]] * 6
+def of_two_minds(nominal, b, *rest, half=6):
+    """At level 1 the policies lead by 0.05 on half of the pairs, whose gap is three times as large, and are behind by 0.10 on the others, whose gap has stayed."""
+    ns = np.array([[0.10, 0.05, *rest]] * half + [[0.10, -0.10, *rest]] * half)[..., None]
+    gap = [[1, 3, *[1] * len(rest)]] * half + [[1] * ns.shape[1]] * half
     return A.curve(data(ns, np.zeros_like(ns), b=b, x=np.arange(ns.shape[1]), gap=gap), A.compare(simple(nominal, b=b), 0.0125), "d_L", "up")
 
 
@@ -917,6 +917,20 @@ def test_another_category_against_the_gap_without_shift(b, voice):
         "established ahead at the outermost level but not without shift")
     assert c.main.category == "M" and [x for x in c.sentences() if OTHER in x] == [voice + OTHER + f"R ({ahead})."]
     assert not any(OTHER in x for n in CURVES for x in curve(n).sentences()), "the same category on both scales"
+
+
+@pytest.mark.parametrize("b, voice", [("heuristic", ""), ("pto", "Secondary analysis: ")])
+def test_the_break_evens_interval_has_the_warning_for_few_seeds(b, voice):
+    """7.3: "so `s*` intervals are too narrow". Row 69 of 12.9; the cases are in section 3 of T3.7d-expected.md."""
+    warned = f"{voice}With 5 evaluation seeds per world, the within-world variance is understated by a factor of about 0.80, so this interval is too narrow."
+    c = of_two_minds([0.1] * 10, b, half=5)
+    s, short = c.sentences(), c.sentences(abstract=True)
+    at = next(i for i, x in enumerate(s) if "reached zero at an estimated" in x)
+    assert c.main.category == "B" and s[at + 1:at + 3] == [warned, voice + OTHER + "N (no break-even within the range)."] and s.count(warned) == 1
+    assert short.count(warned) == (0 if voice else 1) and (voice or short[short.index(warned) - 1] == s[at])
+    no_crossing = A.curve(data([[0.10, 0.08]] * 10, np.zeros((10, 2, 1)), b=b, x=(0.0, 1.0)), A.compare(simple([0.1] * 10, b=b), 0.0125), "d_L", "up")
+    assert no_crossing.main.category == "N" and of_two_minds([0.1] * 12, b).main.category == "B"
+    assert not any("too narrow" in x for curve in (no_crossing, of_two_minds([0.1] * 12, b)) for x in curve.sentences()), "no such interval, or six seeds"
 
 
 NORMALISER, SHARE = "the hindsight bound in the normaliser", "profit as a share of the reference planner's without shift"

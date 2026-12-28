@@ -3,6 +3,7 @@ sections 14 and 11 of docs/review_responses/T3.7d-expected.md, written before th
 import csv
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -264,12 +265,24 @@ def test_a_sentence_without_the_decisions_words_is_refused(tmp_path):
     lab = under_the_fallback(tmp_path / "lab", words={"the reference gap": "the gap to that bound"})
     c = checked(lab)
     res = A.results(c, ("H2",))
-    with pytest.raises(R.Refused, match="reference planner.*fallback_words"):
+    with pytest.raises(R.Refused, match="reference planner.*fallback_words") as e:
         A.write(res, c, sorted(res.used), tmp_path / "out", constructed=True)
     assert not (tmp_path / "out").exists()
+    assert not any(x["text"][:30] in str(e.value) for x in res.sentences) and not re.search(r"\d\.\d\d|supported|tuning", str(e.value)), "no outcome (D53)"
     lab.config["fallback"] = "D-0999"
     with pytest.raises(R.Refused, match="D-0999"):
         A.results(checked(lab), ("H2",))
+
+
+@pytest.mark.parametrize("what, at", [
+    ({"second_list": [{"says": "a"}, {"says": "b"}, {"list": "S3", "says": "0.235 of the reference gap"}]}, "second_list, 3, says"),
+    ({"sentences": [{"place": "H2", "where": "results", "text": "0.235 of the reference gap"}]}, "sentences, H2 (results), text"),
+    ({"claims": {"sentences.H2.results.1.of.2": "0.235 of the reference gap"}}, "claims, sentences.H2.results")])
+def test_the_refusal_names_the_place_and_not_the_text(what, at):
+    """D53: section 11's three places. How many sentences stand in a place can tell an outcome too."""
+    with pytest.raises(R.Refused) as e:
+        A.reworded(what, {"fallback": "D-0901"})
+    assert str(e.value) == f"under the fallback a text still says 'reference gap', and `fallback_words` has nothing for it (4.5). It stands in {at}"
 
 
 def test_7_8s_record_divides_by_the_bound():

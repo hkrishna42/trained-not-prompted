@@ -89,10 +89,17 @@ and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after
   with a corner (prof-stats, event 4093).
 - `price_variation` leaves out the items whose price never moved on a fitted day, so with every such figure stands "of the items whose price moved on a
   fitted day, <n> of <items in the department>"; where <n> is left out for a small department, `items_with_no_own_estimate` over all items stands
-  instead. A share printed as 0.0 beside five or more items means less than 0.0005 and not none; none is `items` 0 (prof-stats, event 4093).
+  instead. A share printed as 0.0 beside five or more items means less than 0.0005 and not none. In `days` and `share_off_reference` none is `items` 0. In
+  `lasting_share_at_level` and `corners`, `items` counts every item there, and none is `by_kind.lasting.items` or `by_kind.corner.items` 0 (prof-stats,
+  event 4093; calibration-analyst, event 4104).
+- **What T2.4's own run cannot give:** corners, static gain, truncated masses and the sizes of `s_i` and of the loadings stand in worldcheck's record
+  only, which needs T2.6's worlds. The report gets them then, before G2 (env_spec 5.2; event 4104).
 - The truncated masses only as env_spec 5.2 prints them, in per cent and rounded: with all their digits the smallest and the largest give the `s_i` of
-  two SKUs (integrity-auditor, event 4091).
-- The number of drawn SKUs (D-0334), and how large the fitted dispersions, `s_i` and loadings are, because D-0270 and D-0273 rest on assumed ones.
+  two SKUs (integrity-auditor, event 4091). worldcheck's record gives them as fractions of 1 with all digits, `scripts/worlds.py` in per cent, so a
+  script converts and rounds them (event 4104).
+- The number of drawn SKUs (D-0334), and how large the fitted dispersions, `s_i` and loadings are, because D-0270 and D-0273 rest on assumed ones. No
+  open record gives the size of the dispersions, only how many item-stores lie at the floor and at the ceiling: a small script in a registered run
+  reads the closed parameter file and prints pooled figures of groups with five items or more (event 4104, D-0329).
 - Suspect departments: if a department is small, whether two open records together tell one item's label (integrity-auditor, second review).
 
 ## 5. What goes to Hari as a question before G2

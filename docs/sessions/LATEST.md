@@ -1,14 +1,15 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T13:12:08Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 58/128 done. Ledger: 4107 events.
+== LAB BRIEF 2026-12-28T13:24:50Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 58/128 done. Ledger: 4121 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.10 [in_progress] lead: Harden Hari's signatures (T0.8 review r1 residuals)
   T2.4b [in_progress] protocol-author: The gaps in env_spec 5 that T2.4a found, settled as amendment text before T2.4 reads M5
   T2.9a [in_progress] red-team: A first attack on the simulator, on made-up stores, before its rules and code are frozen
   T2.9b [in_progress] protocol-author: The red team's points on the arm's process, the end of an episode and the shift sentences, as amendment text
+  T2.10a [in_progress] stats-analyst: The realism report's definitions and code, on simulated sales only
   T3.7d [in_progress] stats-analyst: The code for the secondary and descriptive analyses that read whole episodes, before any arm has a score
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
   T3.5c [in_progress] rl-engineer: The code of the learning arm's pilot: the arm's file, the training command with its checkpoints and curve, and the budget rule, before any world of the study exists
@@ -17,7 +18,6 @@ Ready to start (dependencies met):
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T3.3a baseline-engineer  Phase 2 pilot: how much room the store leaves
-  T2.10a stats-analyst      The realism report's definitions and code, on simulated sales only
 Last handover (2026-12-28T12:47:11Z by lead):
   (1) Nothing new is signed. Hari's one command (closing message of 12:31 UTC; its text stands in event 4004, finding 1) is still open; the outputs that reached the chat since then are this morning's approvals (3465, 3466). (2) T3.7e's first review: prof-stats (4047) and the integrity-auditor (4054) both say revise. S12 can take pairs that 5.4 leaves out; a small group's value on one pair can be worked out from open figures; the count of plans without a markdown is open for one item. D-0419 rules on small groups, and the author has my rulings on every finding and works on round 2. Conditions for T3.8 (4056) and T3.7a (4057) are on file. (3) T2.4a's runs from main at the new tree: the tests, fo
   NEXT: 1. When Hari has typed the command: docs/ops/harness_patch/after_the_signature.md, steps 1 to 9. 2. When T2.4a's chain has ended: compare the full size, fill round 4 of docs/review_packages/T2.4a.md (template in the session's scratch folder, rec/t24a-part4.md), request the review, ask both reviewers for their short confirmation, then close T2.4a and T2.4b. Merge the push check's branch. 3. T3.7d's
