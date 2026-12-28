@@ -55,9 +55,15 @@ def sums(n, u):
             "order_clips_by_class": {k: {"clipped": clipped[k], "sku_days": d} for k, d in SKU_DAYS.items()}}
 
 
-def moves(cases=((1,) * 6, (0,) * 6, (1,) * 6), first_item=3):
-    """Three recorded days (section 9): item 0 at this price index and the others at list, and the cases ordered."""
-    return {"price_index": np.array([[first_item, 5, 5, 5, 5, 5]] * 3), "order_placed": np.array(cases)}
+def moves(cases=((1,) * 6, (0,) * 6, (1,) * 6), first_item=3, empty=((2, 0), (1, 4)), there=None):
+    """Three recorded days (section 9): item 0 at this price index and the others at list, and the cases ordered. empty: the (day, item) that open with nothing on
+    hand; there: the price index on these, if it is another. Each of the three arrays shows the stock on one of the days."""
+    price, stock, at = np.array([[first_item, 5, 5, 5, 5, 5]] * 3), np.ones((3, 6), int), tuple(np.array(empty).T)
+    stock[at] = 0
+    if there is not None:
+        price[at] = there
+    return {"price_index": price, "order_placed": np.array(cases)} | {
+        name: stock * (np.arange(3) == day)[:, None] for day, name in enumerate(("sales", "spoiled", "on_hand_end"))}
 
 
 def begin(lab, run, kind="analysis", campaign=None, label="analysis", mode="first", inputs=(), worlds="dev"):
@@ -343,9 +349,78 @@ def test_the_verdict_on_each_attempt(lab):
         ("heuristic, attempt 0", "scored", "", "", "", "yes", ""), ("heuristic, attempt 1", "scored", "0.037500", "0.009449", "0.037500", "yes", ""),
         ("heuristic, attempt 2", "scored", "0.007500", "0.012101", "0.007500", "no", "c"), ("heuristic, attempt 3", "other", "", "", "", "", ""),
         ("heuristic, attempt 4", "scored", "0.037500", "0.009449", "-0.015000", "no", "tail"), ("heuristic, attempt 5", "scored", "0.075000", "0.018898", "0.075000", "yes", "")]
-    assert [r["run"] for r in got if r["ended"] == "scored"] == inputs[4:] and {r["audit"] for r in got} == {""}
+    assert [r["run"] for r in got if r["ended"] == "scored"] == inputs[4:] and {r["audit"] for r in got} == {""} and [r["pairs"] for r in got] == [8, 8, 8, "", 8, 8]
     r = one(o, "loop")
     assert (r["attempts"], r["left_of_30"], r["kept_version"], r["stop"]) == (5, 25, "heuristic, attempt 5", "")
+
+
+def test_no_verdict_while_a_pair_has_no_gap(lab):
+    """Until U1 is in force (event 4184): what the verdict rests on is in the closed file alone, and attempt 0 stays the version kept. Attempt 1 would be kept, and
+    the other, which is attempt 0 once more, refused."""
+    lab.add = {("oracle", None, 2, 5): -250}
+    inputs = lab.whole()
+    assert not one(lab.read("versions", inputs)[0], "loop")["stop"], "attempt 0 needs no threshold"
+    o, closed = lab.read("versions", inputs + lab.attempts(1, 0, first=False, zero=("tune", None)))
+    first, *later = rows(o, "attempts")
+    assert (first["pairs"], first["kept"], first["note"]) == (7, "yes", "") and len(later) == 2
+    for r in later:
+        assert (r["pairs"], r["kept"], r["refused_by"], r["audit"]) == (7, "not judged", "", "") and "event 4184" in r["note"] and not {"m", "c", "mean_e"} & r.keys()
+    r = one(closed, "attempts", arm="heuristic, attempt 1")
+    assert (r["m"], r["c"], r["mean_e"]) == (near("1/28"), pytest.approx(0.010101525, abs=1e-9), near("1/28"))
+    r = one(o, "loop")
+    assert r["kept_version"] == "heuristic, attempt 0" and r["stop"].count("no attempt is judged") == 1
+
+
+def test_attempt_0_in_several_runs(lab):
+    """One run for each world: the verdicts and the scores are the same, and the row names both."""
+    inputs = lab.whole(*LOOP)
+    one_run, _ = lab.read("versions", inputs)
+    both = [lab.run("heuristic", 0, on=(w,)) for w in WORLDS]
+    lab.config["attempts"]["heuristic"]["attempt_0"] = both
+    several, _ = lab.read("versions", inputs[:4] + both + inputs[5:])
+    assert one(several, "attempts", arm="heuristic, attempt 0")["run"] == ", ".join(both)
+    for table in "attempts", "loop", "scores", "store":
+        assert [r | {"run": ""} for r in rows(several, table)] == [r | {"run": ""} for r in rows(one_run, table)]
+
+
+def test_a_search_on_train_worlds_is_no_attempt(lab):
+    """4.10's search inside an attempt is a run of kind dev under the arm's name (event 4512): the loop does not count it, and it is no input."""
+    inputs, searches = lab.whole(1), []
+    for _ in range(2):
+        searches.append(lab.run("heuristic", 2, kind="dev"))
+        lab.lab.events[-2]["data"]["worlds"] = "train"
+    inputs += lab.attempts(5, first=False)
+    o, _ = lab.read("versions", inputs)
+    assert [r["run"] for r in rows(o, "attempts")] == inputs[4:] and one(o, "loop")["attempts"] == 2
+    lab.refused("versions", [*inputs, searches[0]], f"{searches[0]} of heuristic is an input, and no table of this program reads it")
+
+
+@pytest.mark.parametrize(("mode", "break_it", "words"), [("first", {"seeds": SEEDS[:-1]}, "0 rows on the pair"), ("versions", {}, "a single pair has D above 0")])
+def test_what_the_keep_rule_refuses_is_a_refusal_of_this_program(lab, mode, break_it, words):
+    """keep.py raises a ValueError, and the command line shows a Refused as its one line."""
+    lab.add = {("oracle", None, u, 1): -500 for u in range(2, 9)} if mode == "versions" else {}
+    inputs = lab.whole() if mode == "versions" else [*lab.references("naive", "oracle"), *lab.references("hindsight", **break_it)]
+    with pytest.raises(R.Refused, match=words):
+        lab.read(mode, inputs)
+
+
+def test_the_intervals_that_are_printed(lab, small_groups, monkeypatch):
+    """Section 14: how many there are in each table, and the null value under which each is put (7.5)."""
+    nulls, put = {}, products.Page.put
+
+    def spy(self, name, *args, null="none", **more):
+        nulls.setdefault(name, set()).add(null)
+        put(self, name, *args, null=null, **more)
+    monkeypatch.setattr(products.Page, "put", spy)
+    small_groups(1)
+    inputs = lab.whole(*LOOP)
+
+    def printed(o):
+        found = {table: sum(bool(v) for r in of for k, v in r.items() if k.endswith("_95")) for table, of in o["tables"].items()}
+        return {table: n for table, n in found.items() if n}
+    assert printed(lab.read("versions", inputs)[0]) == {"scores": 45, "store": 38, "pricing_share": 2, "without_naives_losses": 2}
+    assert (nulls["pricing_share"], nulls["without_naives_losses"], nulls["store"]) == ({"0"}, {"none", "0"}, {"none"})
+    assert not printed(lab.read("first", inputs[:3])[0]) and not printed(lab.read("shifts", bitten(lab))[0])
 
 
 def test_the_scores_of_every_version(lab):
@@ -368,8 +443,7 @@ def test_the_pricing_share_and_the_two_figures_beside_the_triggers(lab, small_gr
     assert (r["mean"], r["mean_95"], r["iqm"], r["iqm_95"], r["pairs"]) == ("0.175", "0.150 to 0.225", "0.150", "0.150 to 0.200", 8)
     got = {r["figure"]: (r["mean"], r["mean_95"], r["items"]) for r in rows(o, "without_naives_losses")}
     assert got == {"NS_dev(heuristic)": ("0.454", "0.454 to 0.454", 5), "PS_dev": ("0.137", "0.101 to 0.208", 5)}  # of the kept version, not of attempt 0
-    # oracle-list's plans are read too. Their share is a column of this table, and a table of its own (D-0419 (4)) once T3.7e's second round is merged
-    assert "1.000" in [one(o, "gap_by_kind", kind="exact").get("share_of_items_oracle_list"), *(r["share_of_items"] for r in rows(o, "plans_of_oracle_list", kind="exact"))]
+    assert one(o, "plans_of_oracle_list", kind="exact")["share_of_items"] == "1.000"  # its plans are read too (D-0419 (4))
 
 
 def test_the_pricing_share_is_over_the_pairs_with_a_gap(lab):
@@ -427,7 +501,15 @@ def test_attempt_0_alone(lab):
 def test_three_crashes_in_a_row(lab, which, stop):
     o, _ = lab.read("versions", lab.whole(*which))
     assert bool(one(o, "loop")["stop"]) == stop and one(o, "loop")["attempts"] == len(which)
-    assert not stop or "a person" in one(o, "loop")["stop"]
+    assert not stop or "for the same reason" in one(o, "loop")["stop"] and "a person" in one(o, "loop")["stop"]
+
+
+def test_three_crashes_that_show_differently(lab):
+    """One cause can show as a signal once and as a Python error the next time, so a person reads the messages here too (P5)."""
+    inputs = lab.whole(None, None, None)
+    lab.lab.events[-1]["data"] |= {"exit": -9, "files": {}}
+    stop = one(lab.read("versions", inputs)[0], "loop")["stop"]
+    assert "differently" in stop and "a person" in stop
 
 
 def test_why_an_attempt_crashed_is_read_from_the_files_on_record(lab):
@@ -448,8 +530,10 @@ def test_a_run_without_an_end_is_listed(lab):
 
 def test_what_an_audit_is_asked_for(lab):
     lab.add = {("heuristic", 1, u, 1): 50 * S.size(u) for u in range(1, 9)} | {("bound", None, u, 1): 100 for u in range(1, 9)}
-    o, _ = lab.read("versions", lab.whole(1))
+    o, _ = lab.read("versions", lab.whole(1, 2))
     assert one(o, "attempts", arm="heuristic, attempt 1")["audit"] == "gain above 0.25"
+    stop = one(o, "loop")["stop"]
+    assert "audit of heuristic, attempt 1," in stop and "attempt 2" not in stop and "closed" in stop
 
 
 def test_the_pilot_ends_with_attempt_5(lab):
@@ -701,10 +785,22 @@ def the_estimates():
 
 def test_the_estimate_by_block_by_hand(small_groups):
     small_groups(1)
-    got = {(r["group"], r["level"]): (r["ratio"], r["ratio_95"], r["items"]) for r in the_estimates()}
-    assert got == {("short", "days 0 to 29"): ("1.000", "1.000 to 1.000", 2), ("short", "days 30 to 59"): ("0.963", "0.963 to 0.963", 2),
-                   ("medium", "days 0 to 29"): ("1.000", "1.000 to 1.000", 1), ("medium", "days 30 to 59"): ("0.550", "0.500 to 0.650", 1),
-                   ("short and medium", "days 0 to 29"): ("1.000", "1.000 to 1.000", 3), ("short and medium", "days 30 to 59"): ("0.825", "0.808 to 0.858", 3)}
+    found = the_estimates()
+    got = {(r["group"], r["level"]): (r["ratio"], r["ratio_95"], r["ratio_of_means"], r["ratio_of_means_95"], r["items"]) for r in found}
+    ones = ("1.000", "1.000 to 1.000") * 2
+    assert got == {("short", "days 0 to 29"): (*ones, 2), ("short", "days 30 to 59"): ("0.963", "0.963 to 0.963", "1.000", "1.000 to 1.000", 2),
+                   ("medium", "days 0 to 29"): (*ones, 1), ("medium", "days 30 to 59"): ("0.550", "0.500 to 0.650", "0.544", "0.500 to 0.650", 1),
+                   ("short and medium", "days 0 to 29"): (*ones, 3),
+                   ("short and medium", "days 30 to 59"): ("0.825", "0.808 to 0.858", "0.939", "0.933 to 0.953", 3)}
+    assert all("above 1 without any drift" in r["note"] for r in found)
+
+
+def test_the_two_ratios_can_point_in_opposite_directions(small_groups):
+    small_groups(1)
+    page, episode = products.Page(pilot().A.Results(first=True)), np.repeat([[0.04, 0.16], [0.08, 0.08]], 30, axis=0)
+    pilot().put_estimates(page, [episode] * 8, [np.full(2, 0.1)] * 8, np.array(["short", "short"]), [(w, s) for w in WORLDS for s in SEEDS])
+    r = one(page.res.tables, "estimate_by_block", group="short", level="days 30 to 59")
+    assert (r["ratio"], r["ratio_of_means"]) == ("1.250", "0.800")
 
 
 @pytest.mark.parametrize(("ten", "there"), [(10, set()), (3, {"short and medium"}), (2, {"short and medium"}), (1, {"short", "medium", "short and medium"})])
@@ -852,9 +948,12 @@ def test_the_count_on_a_simulated_store(simulated, again):
 
     mean = own["rate"].reshape(4, 2, 30, 6).mean(2)
     ratios = np.where(own["slow"][:, 0], mean[:, 1] / mean[:, 0], np.nan)
-    assert {r["group"]: (r["items"], r["ratio"]) for r in rows(got.closed, "estimate_by_block", level="days 30 to 59")} == {
-        k: ((~np.isnan(ratios[:, i])).any(0).sum(), pytest.approx(np.nanmean(ratios[:, i]))) for k, i in (("short", SHORT), ("medium", MEDIUM), ("short and medium", SHORT + MEDIUM))}
-    assert {r["ratio"] for r in rows(got.closed, "estimate_by_block", level="days 0 to 29")} == {1.0}
+    start, end = (np.where(own["slow"][:, 0], mean[:, j], 0) for j in (0, 1))
+    second = {r["group"]: (r["items"], r["ratio"], r["ratio_of_means"]) for r in rows(got.closed, "estimate_by_block", level="days 30 to 59")}
+    assert second == {k: ((~np.isnan(ratios[:, i])).any(0).sum(), pytest.approx(np.nanmean(ratios[:, i])), pytest.approx(end[:, i].sum() / start[:, i].sum()))
+                      for k, i in (("short", SHORT), ("medium", MEDIUM), ("short and medium", SHORT + MEDIUM))}
+    assert {(r["ratio"], r["ratio_of_means"]) for r in rows(got.closed, "estimate_by_block", level="days 0 to 29")} == {(1.0, 1.0)}
+    assert all(of_ratios > of_means for _, of_ratios, of_means in second.values()) and second["medium"][1] > 1 > second["medium"][2]  # P7, on the runner's own files
 
 
 def test_the_official_count(again):
@@ -961,6 +1060,7 @@ def test_a_set_of_worlds_that_is_not_the_index(lab):
 # ------------------------------------------------------------------------------------------------- 9. whether a shift moves the planner
 LEVELS = [("s_b", 1 / 3), ("s_b", 3.0), ("s_D", -0.5), ("s_D", 1.0), ("d_L", 4), ("d_L", 6), ("f_S", 0.5), ("f_S", 2.0), ("s_c", -0.3), ("s_c", 3 / 7)]
 LATER = ((2, 2, 2, 2, 1, 2), (0, 1, 0, 0, 0, 0), (1,) * 6)
+EMPTY = {S.D1: ((2, 0), (1, 4), (1, 0), (2, 4)), S.D2: ((2, 0), (1, 4), (2, 3))}  # at lead time +4: (day, item)
 
 
 def bitten(lab, levels=LEVELS, nominal=None, leave_out=(), **more):
@@ -973,7 +1073,7 @@ def bitten(lab, levels=LEVELS, nominal=None, leave_out=(), **more):
                 continue
             name = f"{w}.{f}.{x:.3f}"
             lab.file(name, first, base_world_id=w, shift={"factor": f, "value": x})
-            days = moves(LATER, 4 if w == S.D1 else 3) if late else moves()
+            days = moves(LATER, 4 if w == S.D1 else 3, EMPTY[w]) if late else moves()
             runs.append(lab.run("oracle", kind="official", campaign="pilot-v1", on=(name,), **{
                 "seeds": (1000,), "days": {name: days}, "plans": S.LATE if late else None, **more}))
     return runs
@@ -984,15 +1084,20 @@ def test_whether_a_shift_moves_the_planner(lab, small_groups):
     o, closed = lab.read("shifts", inputs)
     r = one(closed, "shifts", curve="d_L up", level=4)
     assert (r["mean_price"], r["units_per_sku_day"], r["units_per_order"]) == (near("117/116"), near("61/42"), near("122/91"))
-    assert r["mean_price_by_world"] == [near("59/58"), 1]
+    assert r["mean_price_by_world"] == [near("59/58"), 1] and r["mean_price_with_stock_by_world"] == [near("278/273"), near("584/585")]
+    assert (r["mean_price_with_stock"], r["share_without_stock_nominal"], r["share_without_stock"]) == (near("380/377"), near("1/9"), near("7/36"))
     exact = one(closed, "shifts_exact_at_both", curve="d_L up", level=4)
+    assert (exact["mean_price_with_stock"], exact["share_without_stock_nominal"], exact["share_without_stock"]) == (1, near("2/9"), near("1/3"))
     assert (exact["items"], exact["sku_pairs"], exact["mean_price"], exact["units_per_sku_day"], exact["units_per_order"]) == (2, 3, 1, near("23/22"), near("23/22"))
     changed = one(closed, "shifts_kind_changed", curve="d_L up", level=4)
     assert (changed["items"], changed["sku_pairs"]) == (3, 5)
 
     r = one(o, "shifts", curve="d_L up", level=4)
     assert (r["mean_price"], r["mean_price_range"], r["units_per_sku_day"], r["units_per_order"], r["note"]) == ("1.009", "1.000 to 1.017", "1.452", "1.341", "")
-    assert "mean_price_by_world" not in r
+    assert (r["mean_price_with_stock"], r["mean_price_with_stock_range"], r["share_without_stock_nominal"], r["share_without_stock"]) == ("1.008", "0.998 to 1.018", "0.111", "0.194")
+    assert (r["units_per_sku_day_range"], r["units_per_order_range"]) == ("1.452 to 1.452", "1.341 to 1.341") and not any("by_world" in k for k in r)
+    assert {r["warning"] for table in ("shifts", "shifts_exact_at_both") for r in rows(o, table) if "mean_price" in r} == {
+        "one evaluation seed for each of 2 development worlds, and no interval (8.9)"}
     assert {(r["curve"], r["note"]) for r in rows(o, "shifts") if r["note"]} == {
         (f"{f} {way}", "did not change the oracle's behaviour on dev worlds") for f in ("s_b", "s_D", "f_S", "s_c", "d_L") for way in ("down", "up") if (f, way) != ("d_L", "down")}
     assert len(rows(o, "shifts")) == 10 and [r["level"] for r in rows(o, "shifts", curve="d_L up")] == [4, 6]
@@ -1002,18 +1107,58 @@ def test_whether_a_shift_moves_the_planner(lab, small_groups):
     r = one(o, "shifts_kind_changed", curve="d_L up", level=4)  # the two numbers of SKU-pairs stand whatever they are, and the figures from ten items on (event 4150)
     assert (r["items"], r["sku_pairs"], r["note"]) == (3, 5, "")
     r = one(o, "shifts_exact_at_both", curve="d_L up", level=4)
-    assert (r["items"], r["sku_pairs"]) == (2, 3) and not {"mean_price", "units_per_sku_day", "units_per_order"} & r.keys() and "ten items" in r["note"]
+    assert (r["items"], r["sku_pairs"]) == (2, 3) and "ten items" in r["note"]
+    assert not {"mean_price", "mean_price_with_stock", "share_without_stock_nominal", "share_without_stock", "units_per_sku_day", "units_per_order"} & r.keys()
     small_groups(2)
     r = one(lab.read("shifts", inputs)[0], "shifts_exact_at_both", curve="d_L up", level=4)
     assert (r["mean_price"], r["units_per_sku_day"], r["units_per_order"], r["note"]) == ("1.000", "1.045", "1.045", "")
 
 
-@pytest.mark.parametrize(("days", "figures"), [(moves(first_item=5), ("30/29", 1, 1)), (moves(LATER), (1, "61/42", "122/91"))])
+def on_every_level(first, second=None):
+    """These recorded days on both worlds at each level, or the second ones on the second world."""
+    return {f"{w}.{f}.{x:.3f}": second or first if w == S.D2 else first for f, x in LEVELS for w in WORLDS}
+
+
+@pytest.mark.parametrize(("days", "figures"), [(moves(first_item=5), ("30/29", "40/39", 1, 1)), (moves(LATER), (1, 1, "61/42", "122/91"))])
 def test_a_shift_that_moves_the_price_or_the_orders_alone(lab, days, figures):
     """8.9 has the words for a family "that changes neither"."""
-    o, closed = lab.read("shifts", bitten(lab, days=dict.fromkeys((f"{w}.{f}.{x:.3f}" for f, x in LEVELS for w in WORLDS), days)))
+    o, closed = lab.read("shifts", bitten(lab, days=on_every_level(days)))
     r = one(closed, "shifts", curve="s_b up")
-    assert (r["mean_price"], r["units_per_sku_day"], r["units_per_order"]) == tuple(map(near, figures)) and not one(o, "shifts", curve="s_b up")["note"]
+    assert tuple(r[k] for k in ("mean_price", "mean_price_with_stock", "units_per_sku_day", "units_per_order")) == tuple(map(near, figures))
+    assert not one(o, "shifts", curve="s_b up")["note"]
+
+
+def test_only_the_number_of_empty_days_changes(lab):
+    """On an empty shelf the planner has the lowest price, and no price that a customer sees moves: the mean price does, and the row says through what (P13)."""
+    before, after = (moves(first_item=5, empty=empty, there=0) for empty in (((2, 0),), ((2, 0), (1, 1), (0, 4), (2, 5))))
+    o, closed = lab.read("shifts", bitten(lab, nominal={"days": dict.fromkeys(WORLDS, before)}, days=on_every_level(after)))
+    names = ("mean_price", "mean_price_with_stock", "units_per_sku_day", "units_per_order", "share_without_stock_nominal", "share_without_stock")
+    for table, figures in ("shifts", ("32/35", 1, 1, 1, "1/18", "4/18")), ("shifts_exact_at_both", ("13/15", 1, 1, 1, 0, "4/15")):
+        assert tuple(one(closed, table, curve="s_b up")[k] for k in names) == tuple(map(near, figures))
+    note = one(o, "shifts", curve="s_b up")["note"]
+    assert "nothing on hand" in note and "no effect" in note and "did not change" not in note
+
+
+def test_other_shelves_are_empty_and_no_price_or_order_changes(lab):
+    """8.9's words are about the two means over all SKU-days (P11). The one over the days with stock moves here, because it is over other items."""
+    o, closed = lab.read("shifts", bitten(lab, days=on_every_level(moves(empty=((1, 4),)))))
+    r = one(closed, "shifts", curve="s_b up")
+    assert (r["mean_price"], r["mean_price_with_stock"], r["share_without_stock"]) == (1, near("656/663"), near("1/18"))
+    assert "did not change" in one(o, "shifts", curve="s_b up")["note"]
+
+
+def test_the_range_over_the_worlds(lab):
+    """The orders of the first world alone move. And where a ratio is not defined on one of the worlds, there is no range."""
+    r = one(lab.read("shifts", bitten(lab, days=on_every_level(moves(LATER), moves())))[0], "shifts", curve="s_b up")
+    assert (r["units_per_sku_day_range"], r["units_per_order_range"], r["mean_price_range"]) == ("1.000 to 1.452", "1.000 to 1.341", "1.000 to 1.000")
+
+
+def test_a_ratio_that_is_not_defined_on_one_world(lab):
+    """Without a shift the first world has no order and nothing on hand."""
+    nothing = moves(((0,) * 6,) * 3, empty=[*np.ndindex(3, 6)])
+    r = one(lab.read("shifts", bitten(lab, nominal={"days": {S.D1: nothing, S.D2: moves()}}))[0], "shifts", curve="s_b up")
+    assert (r["units_per_sku_day"], r["mean_price_with_stock"], r["mean_price_range"]) == ("2.000", "1.000", "1.000 to 1.000")
+    assert {r[f"{k}_range"] for k in ("units_per_sku_day", "units_per_order", "mean_price_with_stock")} == {""}
 
 
 def test_the_exactly_planned_part_does_not_give_the_rest_away(lab, small_groups):
@@ -1033,6 +1178,7 @@ def test_no_sku_pair_is_exact_at_both_levels(lab):
 
 SHIFTED = {
     "no recorded days": ({"days": None}, "D1-1.*recorded days"),
+    "days that do not show the stock": ({"days": on_every_level({k: v for k, v in moves().items() if k != "on_hand_end"})}, "D1-1.*recorded days"),
     "another seed": ({"seeds": (1001,)}, r"/D1-1\.s_b\.0\.333/1001/-.*another seed than 1000"),
     "another number of items": ({"plans": ("exact",) * 5}, r"/D1-1\.s_b\.0\.333/1000/-.*another number of SKUs"),
     "a family is missing": ({"levels": LEVELS[:-1]}, "s_c up"),
@@ -1123,21 +1269,27 @@ def test_the_shifted_worlds_and_the_bite_check_on_simulated_stores(tmp_path):
     plans = {r["world_id"]: [x["method"] for x in r["reference_report"]["skus"]] for r in map(json.loads, (folder / "by_sku.jsonl").read_text().splitlines())}
 
     def figures(worlds):
-        price, units = [], []
+        price, units, there = [], [], []
         for name in worlds:
             world, days = json.loads(files[name].read_text()), np.load(folder / "trajectories" / f"{name}__seed1000.npz")
             grid, paid = np.array(world["price_grid"]), days["price"] / world["skus"]["list_price"]
             price.append(grid[np.abs(paid[..., None] - grid).argmin(2)])  # 8.6: the grid's multiplier, and a price is that to the cent
             units.append(days["order_placed"] * world["skus"]["case_pack"])
-        units = np.concatenate(units)
-        return np.array([np.mean(price), units.mean(), units[units > 0].mean()])
-    table, plain = rows(closed, "shifts"), figures(STORES)
+            there.append(days["sales"] + days["spoiled"] + days["on_hand_end"] > 0)
+        price, units, there = map(np.concatenate, (price, units, there))
+        return np.array([price.mean(), price[there].mean(), units.mean(), units[units > 0].mean()]), 1 - there.mean()
+    table, (plain, bare) = rows(closed, "shifts"), figures(STORES)
     assert [(r["curve"], r["level"]) for r in table] == [("s_b down", 1 / 3), ("d_L up", 4), ("d_L up", 6)] and len(files) == 8
     for r, shown in zip(table, rows(o, "shifts"), strict=True):
         there = {name: f for name, f in files.items() if (shift := json.loads(f.read_text())["shift"]) and (shift["factor"], shift["value"]) == (r["curve"].split()[0], r["level"])}
-        own = figures(there) / plain
-        assert len(there) == 2 and [r[k] for k in ("mean_price", "units_per_sku_day", "units_per_order")] == pytest.approx(own.tolist())
+        own, empty = figures(there)
+        own = own / plain
+        assert len(there) == 2 and [r[k] for k in ("mean_price", "mean_price_with_stock", "units_per_sku_day", "units_per_order")] == pytest.approx(own.tolist())
+        assert (r["share_without_stock_nominal"], r["share_without_stock"]) == (pytest.approx(bare), pytest.approx(empty))
         assert shown["mean_price"] == f"{own[0]:.3f}" and bool(shown["note"]) == (np.abs(own - 1).max() < 1e-9)
         exact = one(closed, "shifts_exact_at_both", curve=r["curve"], level=r["level"])
         assert exact["sku_pairs"] == sum(a == b == "exact" for name in there for a, b in zip(plans[name], plans[name.split(".")[0]], strict=True))
     assert table[0]["mean_price"] > 1.05  # demand that moves less with the price makes the planner dearer
+    late = table[1]  # at +4: fewer SKU-days open empty than without a shift, and a part of the mean price's move is theirs (P13)
+    assert late["level"] == 4 and 0 < late["share_without_stock"] < 0.05 < late["share_without_stock_nominal"] < 0.1
+    assert 1.005 < late["mean_price_with_stock"] < late["mean_price"] < 1.03
