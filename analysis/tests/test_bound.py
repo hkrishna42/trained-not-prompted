@@ -117,10 +117,9 @@ def test_an_episode_above_its_bound_that_something_else_took_away(tmp_path):
     """Its run is not stale: a decision left it out. The row names it, as before."""
     lab = with_one_above(tmp_path / "lab")
     c, d = checked(lab), lab.decision("Constructed.")
-    lab.config["stale"] |= {"R-of-another-episode": d}
-    assert A.repaired_since(checked(lab), c) == {}
-    run = c.records["ppo", W1, 2, 103]["run_id"]
-    lab.config["stale"] = {run: d}
+    lab.config["stale"] = {c.records["ppo", W2, 2, 103]["run_id"]: d}
+    assert A.repaired_since(checked(lab), c) == {}, "the run of another episode"
+    lab.config["stale"] = {c.records["ppo", W1, 2, 103]["run_id"]: d}
     assert A.repaired_since(checked(lab), c) == {EPISODE: d}
 
 
@@ -198,11 +197,14 @@ def without_the_planner(lab):
     C.lists(lab, arms=("naive", "hindsight", "heuristic", "pto"))
 
 
+def never_played(root):
+    lab = C.base(root, listed=without_the_planner, swap={("oracle", w): None for w in C.WORLDS})
+    lab.config |= {"fallback": lab.decision("The planner is not played (4.5)."), "fallback_words": WORDS}
+    return lab
+
+
 def test_the_bound_takes_the_planners_place(tmp_path):
-    played = under_the_fallback(tmp_path / "played")
-    never = C.base(tmp_path / "never", listed=without_the_planner, swap={("oracle", w): None for w in C.WORLDS})
-    never.config |= {"fallback": never.decision("The planner is not played (4.5)."), "fallback_words": WORDS}
-    for lab in (played, never):
+    for lab in (under_the_fallback(tmp_path / "played"), never_played(tmp_path / "never")):
         c = checked(lab)
         res = A.results(c, ("H2",))
         s, runs = res.studies["C2.1"], {r["run_id"]: r["arm"] for r in (e["data"] for e in lab.events if e["type"] == "run_start")}
@@ -263,8 +265,9 @@ def test_7_8s_record_divides_by_the_bound():
     assert "201" not in str(e.value)
 
 
-def test_the_program_hands_the_modules_the_bound_in_the_planners_place(tmp_path, monkeypatch):
-    lab, seen = under_the_fallback(tmp_path / "lab"), []
+@pytest.mark.parametrize("campaign", [under_the_fallback, never_played])
+def test_the_program_hands_the_modules_the_bound_in_the_planners_place(tmp_path, monkeypatch, campaign):
+    lab, seen = campaign(tmp_path / "lab"), []
     lab.close(1, after=lab.decision("The first note was filed under the wrong task. No score of the block had been read."))
     inputs = sorted(A.results(checked(lab), ("H2",)).used)
     A.main(["tests", *as_a_run(lab, monkeypatch, tmp_path / "out", inputs), "--families", "H2"], constructed=True,

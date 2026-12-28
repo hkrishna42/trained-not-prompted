@@ -121,11 +121,14 @@ def test_the_program_calls_the_modules_that_it_is_given(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("fallback", [False, True])
 def test_the_modules_get_the_records_of_closed_blocks_alone(tmp_path, monkeypatch, fallback):
-    """10.3: block 3 is asked for and has no closing note. Its episodes are held to nothing, so no module can read them."""
-    lab = C.base(tmp_path, close=(1,))
+    """10.3: block 3 is asked for and has no closing note. Its episodes are held to nothing, so no module can read them, or that a decision counts one as missing."""
+    lab = C.base(tmp_path, close=(1,), swap={("llm-A", W1, 0): lambda lab: lab.run("llm-A", W1, (0,), campaign="llm-v1", fails_in=0)})
+    lab.config["decisions"].append({"id": lab.decision("The retry is left out (10.4)."), "stop": "10.4", "runs": [], "episode": f"llm-A/{W1}/0/-",
+                                    "outcome": "the episode is missing", "known": False})
     if fallback:
         lab.config |= {"fallback": lab.decision("The reference planner is not available (4.5)."), "fallback_words": WORDS}
     c, given = checked(lab, ("H2",)), []
+    assert ("llm-A", W1, 0, None) in R.check(R.load(lab.ledger, lab.runs, lab.save(), constructed=True), (1, 3)).missing
     A.main(["tests", *as_a_run(lab, monkeypatch, tmp_path / "out", sorted(A.results(c, ("H2",)).used)), "--families", "H2", "--blocks", "3"], constructed=True,
            more=(lambda res, c: given.append(c),))
     seen, = given
