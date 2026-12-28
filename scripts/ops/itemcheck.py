@@ -1,10 +1,13 @@
 """Lead's pre-push check for D-0307: no outgoing commit may hold a file that shows single items of a store built from M5.
 
-Reads every new object between origin/main and main, so a file that a later commit removed is found too. Writes nothing.
+Reads every path that each commit between origin/main and main adds or changes, so a file that a later commit removed is
+found too. Writes nothing.
 `--staged` as the first argument looks at the staged files instead: run it before each commit, since no commit can be undone here.
 docs/ops/looked_at_runs.txt lists the run IDs (and run folder names) that the lead has looked at and that played
 made-up stores only; their logs may go out. Arguments add to the list. A missing list excuses nothing.
 `--test` runs the self-check.
+It is a net with holes, not a proof: it does not judge prose (beyond the rules below), commit messages, harness/, code and its
+configuration, other branches, values without a real-data mark that name no item, or packed files outside results/, data/, configs/.
 """
 import io
 import re
@@ -13,22 +16,32 @@ import sys
 from pathlib import Path
 
 PATH = re.compile(r"(^|/)(trajectories|blobs)/|/(by_sku|llm_calls)\.jsonl$|(^|/)(test_store_)?parameters\.json$|^configs/worlds/[^/]+/")
-KEYS = re.compile(rb'"(list_price|list_price_cents|log_base|item_stores|profit_by_sku|static_profit|beta_tilde|b_hat|draw_r|mu_bar|unit_cost)"')
+NAMES = rb"(list_price|list_price_cents|log_base|item_stores|profit_by_sku|static_profit|beta_tilde|b_hat|draw_r|mu_bar|unit_cost)"
+KEYS = re.compile(rb'"' + NAMES + rb'\\*"')  # also \"b_hat\" inside a string
+HEADER = re.compile(rb"\b" + NAMES + rb"\b")  # a .csv's first line
 REAL = re.compile(rb"public-real|fitted-M5")  # the harness's mark for raw files, and fit.py's for what is made from them
 ITEM = re.compile(rb"\b(FOODS|HOBBIES|HOUSEHOLD)_\d_\d{3}\b")
 LOOKED = Path(__file__).resolve().parents[2] / "docs/ops/looked_at_runs.txt"
-DATA = (".json", ".jsonl", ".csv", ".txt", ".log", ".md", ".tex")
+CODE = (".py", ".sh", ".toml", ".lock", ".mk")  # code and its configuration: not read
+PACKED = (".npz", ".npy", ".parquet", ".pkl", ".gz", ".zip", ".pdf")  # cannot be read as text: stopped by type
+STORES = ("results/", "data/", "configs/")
+RAW = re.compile(rb":\d+ \d+ [0-9a-f]+ ([0-9a-f]+) [AMT]\x00([^\x00]+)\x00")  # one changed path in git's --raw -z
 
 
 def why(path, blob, allowed=()):
     seen = any(f"/{r}/" in path for r in allowed)
     if PATH.search(path) and not seen:
         return "a file of a kind that shows single items"
+    if path.lower().endswith(PACKED):
+        return "a packed file, which cannot be read" if path.startswith(STORES) and not seen else None
+    if path.endswith(CODE):
+        return None
+    values = KEYS.search(blob) or path.endswith(".csv") and HEADER.search(blob.split(b"\n", 1)[0])
     # the ledger's notes name these fields in prose. shortcut: a number typed into a note is not seen here
-    if path.endswith(DATA) and not path.startswith("harness/") and REAL.search(blob) and KEYS.search(blob):
+    if not path.startswith("harness/") and REAL.search(blob) and values:
         return "values by item, marked as real data"
     # the made-up sets count their items in M5's style (simulate.py), so a run the lead has looked at may hold such names
-    if path.endswith(DATA) and path.startswith(("results/", "data/", "configs/")) and ITEM.search(blob) and not seen:
+    if path.startswith(STORES) and ITEM.search(blob) and not seen:
         return "names an M5 item"
     return None
 
@@ -41,11 +54,10 @@ def main(args):
     staged = args[:1] == ["--staged"]
     allowed = args[staged:] + (LOOKED.read_text().split() if LOOKED.exists() else [])
     bad, n = [], 0
-    if staged:
-        rows = [(f":{p}", p) for p in git("diff", "--cached", "--name-only", "--no-renames", "--diff-filter=AMT", "-z").decode().split("\0") if p]
-    else:
-        rows = [r.partition(" ")[::2] for r in git("rev-list", "--objects", "origin/main..main").decode().splitlines()]
-    rows = [(sha, path) for sha, path in rows if path]
+    # per commit, not rev-list --objects, which names each content once; a merge is compared with every parent
+    source = ["diff", "--cached"] if staged else ["log", "--diff-merges=separate", "--format=", "origin/main..main"]
+    raw = git(*source, "--raw", "--no-abbrev", "--no-renames", "--diff-filter=AMT", "-z")
+    rows = list(dict.fromkeys((sha.decode(), path.decode()) for sha, path in RAW.findall(raw)))
     out = io.BytesIO(git("cat-file", "--batch", stdin="".join(f"{sha}\n" for sha, _ in rows).encode()))
     for _, path in rows:
         _, kind, size = out.readline().split()  # an object git cannot find has no size: stop loudly
