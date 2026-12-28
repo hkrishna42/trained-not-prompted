@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T01:33:58Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 46/111 done. Ledger: 3126 events.
+== LAB BRIEF 2026-12-28T01:40:59Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 46/111 done. Ledger: 3135 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -27,9 +27,10 @@ Last handover (2026-12-27T23:41:52Z by lead):
   NEXT: 1. Hari's signed note on the four texts at 6018030204e41222850e602466619db53bd88bad, with yes or no on W23, the full hash of the G1 commit and the line for Q-031. 2. After it: the merge as listed in the four drafts under 'The merge' and in the lead's notes (decisions with am_decisions.py, T2.4a-gaps.md on main, T3.1's branch d5ac461 and cf54dfd, freeze lift, am_place.py, hashes before and after V1
   RISKS: The limit for the texts is the end of 28 December UTC (D-0302). If Hari refuses an item, parts of others go with it; each draft lists which. T2.9b's text (X4, and the end value if the gate fires) needs one more short signature later. No code of T2.4a, T2.6c, T3.7b or T4.2d is on main or reviewed. T3
 Reviews not yet passed:
-  task:T2.9b integrity-auditor: revise (docs/reviews/task-T2.9b__integrity-auditor__r2.md)
-  task:T3.7b prof-stats: revise (docs/reviews/task-T3.7b__prof-stats__r1.md)
   task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
+  task:T3.7b prof-stats: revise (docs/reviews/task-T3.7b__prof-stats__r1.md)
+  task:T2.9b integrity-auditor: revise (docs/reviews/task-T2.9b__integrity-auditor__r2.md)
+  task:T2.4a prof-stats: revise (docs/reviews/task-T2.4a__prof-stats__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
@@ -51,6 +52,7 @@ Waiting on Hari:
   Q-037 Q-037 One sentence in docs/INTEGRITY.md promises more than we will do (integrity-auditor, event 2480; not urgent, before the paper's reproducibility statement).
   Q-038 Q-038 May finished official runs of the other arms stay when only a reference arm is repaired? (prof-advisor, event 2535; optional, wanted before the first offi
   Q-039 Files made from the M5 sales data: three things that only you can settle (D-0307). The repository is public, and your answer to Q-020 allows no file of fitted p
+  Q-040 A fourth point beside Q-039 (D-0307; from T2.10a's definitions, prof-stats event 3132; not urgent: wanted before the realism report, T2.10, is written). May res
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
