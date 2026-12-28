@@ -52,8 +52,8 @@ def test_the_studys_worlds_are_written_in_a_registered_run_only(small_set, tmp_p
     assert done.status == 2 and "run" in done.text and nothing_written(tmp_path), done.text
 
 
-@pytest.mark.parametrize("other, says", [({"RUN_ID": None}, "HARNESS_RUN_ID"), ({"RUN_DIR": None}, "HARNESS_RUN_DIR"), ({"MOCK": "1"}, "HARNESS_MOCK")],
-                         ids=["no run ID", "no run folder", "a mock run"])
+@pytest.mark.parametrize("other, says", [({"RUN_ID": None}, "HARNESS_RUN_ID"), ({"RUN_DIR": None}, "HARNESS_RUN_DIR"), ({"RUN_DIR": "no such folder"}, "HARNESS_RUN_DIR"), ({"MOCK": "1"}, "HARNESS_MOCK")],
+                         ids=["no run ID", "no run folder", "a run folder that is not there", "a mock run"])
 def test_a_kind_alone_makes_no_registered_run(small_set, tmp_path, monkeypatch, other, says):
     """Protocol 3.5: every writing is a registered run, and the paper counts them. Without an ID or a folder the ledger has no
     such run, and nothing may rest on a mock run (integrity-auditor r1, major). The message names what is wrong."""

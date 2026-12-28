@@ -156,12 +156,21 @@ def test_a_new_draw_names_haris_decision(results, monkeypatch):
     assert draw().status in (0, None)
     first = held(results)
     start(results, monkeypatch, "R-20260103-000000-cccccc")
-    for args in ((), ("--decision",), ("--decision", ""), ("--decision", "yes")):
+    for args in ((), ("--decision",), ("--decision", ""), ("--decision", "yes"), ("--decision", "*")):
         assert draw(*args).status not in (0, None) and held(results) == first, args
     done = draw("--decision", "D-0308")
     assert done.status in (0, None) and "D-0308" in recorded(results, "R-20260103-000000-cccccc").values(), done.text
     both = held(results)
     assert len(both) == 2 and first.items() <= both.items() and len(set(both.values())) == 2
+
+
+def test_the_id_of_a_decision_that_nobody_filed_does_not_do(results, monkeypatch):
+    """D-0339. Otherwise a slip of the pen would be the ground on which a second secret part was drawn."""
+    assert draw().status in (0, None)
+    first = held(results)
+    start(results, monkeypatch, "R-20260103-000000-cccccc")
+    done = draw("--decision", "D-9999")
+    assert done.status not in (0, None) and "D-9999" in done.text and held(results) == first, done.text
 
 
 def test_the_generator_takes_what_the_script_wrote(results, tmp_path, monkeypatch):
