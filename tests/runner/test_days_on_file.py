@@ -7,12 +7,17 @@ THE INTERFACE (D-0412). The text leaves these open, and a test needs one answer 
    in official runs only. It has one line of JSON for each day, in order from day 0, {"day": 0, "action": {"price": [...],
    "order": [...]}}, with the action as the trajectory keeps it and nothing else. For an arm that calls a model the file is its
    call log, llm_calls.jsonl. Whether oracle, oracle-list and hindsight leave one is open: they never play from it.
+   episode() takes the path of the file from its caller as days_file, as it takes run_dir, and writes none if it is given none. main()
+   gives the name above. An official training run plays a pair once for each of its checkpoints, so experiments/ppo/run.py puts the
+   checkpoint's number in front: blobs/<KK>__<world_id>__seed<eval_seed>.jsonl (event 4036). That call changes with T3.5b's code.
 2. The runner learns from the ledger what a run plays from file, as 9.4 says for policy-as-code: from run-operator's note in 7.1's
    form that serves the run. There is no argument for it, because 7.1's stop 9 lets a command differ from its line in the episodes
    and the cap alone. In the note's `files` a file has its path in the run's folder as its name.
-3. A run that takes the place of one that is set aside is started with ./h run exec --decision D-<n>, and that decision's choice,
-   as the ledger keeps it, names the run that is set aside. A further run finds it through the run that its note cites.
-4. An earlier run is stale if a freeze that it recorded has another tree now, as in ./h check (C4).
+3. A run that takes the place of one that is set aside is started with ./h run exec --decision D-<n>, and that decision's choice
+   names the run that is set aside within its first 400 characters, which are what the ledger keeps. A further run finds it
+   through the run that its note cites.
+4. An earlier run is stale if C4 of ./h check has it so: a freeze that its arm uses has another tree now. Today's C4 counts every
+   freeze that the run recorded; T0.10's patch leaves out those of other arms and the freezes analysis, realism and fit.
 5. --anew: nothing comes from file, and no note serves the run (10.8).
 6. result.json of every official run has `note_seq`, the sequence number of the note that serves it, or null, and `from_file`, a list
    with one object for each episode that has days from file: world_id, eval_seed, first_attempt (the ID of the run whose file was
@@ -32,7 +37,7 @@ import subprocess
 import pytest
 import simkit as K
 from labkit import Lab, day_lines, days, rid
-from test_arm_process import REFERENCE, ROOT, add, model_run, plant
+from test_arm_process import REFERENCE, ROOT, add, lines, model_run, plant
 from test_arm_process import WORLD as MONTH
 from test_arm_process import run as plain_run
 
@@ -70,15 +75,44 @@ def test_there_is_one_file_for_each_episode_and_it_stays_with_the_run(lab):
     assert (run.result["note_seq"], run.result["from_file"]) == (None, [])
 
 
+# The curve of a training run in little: one pair again and again into one folder, twice with a path from the caller and once without.
+CURVE = """
+import os
+import sys
+from pathlib import Path
+
+from experiments import evaluate
+
+run_dir = Path(os.environ["HARNESS_RUN_DIR"])
+(run_dir / "blobs").mkdir()
+for name in ("01__dev-on-file__seed0.jsonl", "02__dev-on-file__seed0.jsonl", None):
+    given = {"days_file": run_dir / "blobs" / name} if name else {}
+    evaluate.episode("planned", Path(sys.argv[4]).resolve(), 0, None, run_dir, **given)
+"""
+
+
+def test_the_caller_of_episode_says_where_the_file_goes(lab):
+    """10.4: "There is one file for each episode". An official training run plays one pair once for each checkpoint, through episode(), so a
+    name made of the world and the seed would bring its episodes together in one file. Two of them leave two whole files here, and a
+    third, for which the caller gives no path, leaves none (event 4036)."""
+    run = lab.run(1, "1" * T, "2" * T, "3" * T, how=("-c", CURVE))
+    assert run.exit == 0, run.said
+    assert {f.name: lines(f) for f in run.folder.rglob("*.jsonl")} == {
+        "01__dev-on-file__seed0.jsonl": days("1" * T), "02__dev-on-file__seed0.jsonl": days("2" * T)}
+
+
 # ------------------------------------------------------------------ the retry
-@pytest.mark.parametrize("ends", ["the arm's process", "the whole group"])
+@pytest.mark.parametrize("ends", ["the arm's process", "the whole group", "the whole group, closed by hand"])
 def test_a_retry_plays_the_days_on_file_and_then_the_arms_answers(lab, ends):
     """10.4: "A retry of such an episode gives the arm the same mornings from day 0, so that its state is rebuilt, but up to the last
     day with an answer … on file it plays what is on file, whatever the arm answers now. From the next day on it plays the arm's
     answers." The first attempt is the runner's own. If the arm's process alone was ended, the harness has recorded the end and the
-    ledger holds the file's sha256. If the whole group was, the note gives it."""
+    ledger holds the file's sha256. If the whole group was, the note gives it. Or the run-operator has closed the run (T0.10): then the
+    ledger holds it, with an end that has no exit code."""
     lab.run(1, "11111" + ("k" if ends == "the arm's process" else "K"))
-    note = lab.note(1, files="ledger" if ends == "the arm's process" else lab.hashes(1))
+    if ends == "the whole group, closed by hand":
+        lab.ends(1, None)
+    note = lab.note(1, files=lab.hashes(1) if ends == "the whole group" else "ledger")
     run = lab.run(2, "2" * T)
     assert run.exit == 0, run.said
     assert lab.orders(2) == "11111" + "2" * 7
@@ -388,10 +422,24 @@ def test_a_note_serves_the_training_seed_that_it_names_and_no_other(lab, ppo):
     assert (other.result["note_seq"], other.result["from_file"], retry.result["note_seq"]) == (None, [], note)
 
 
+def test_a_run_that_was_refused_does_not_use_up_the_note(lab):
+    """7.1: "A run that ended without an `episodes.jsonl` played nothing and is no attempt", and a note "serves the first later run of that arm
+    that is an attempt". If the refused run counted, the next one would play from day 0 what somebody may have seen."""
+    lab.earlier(1, "11111")
+    note = lab.note(1)
+    lab.starts(2, "planned", lab.argv("planned", (0,)))
+    lab.ends(2, 2)
+    run = lab.run(3, "3" * T)
+    assert run.exit == 0, run.said
+    assert lab.orders(3) == "11111" + "3" * 7
+    assert (run.result["note_seq"], of_seed(run)) == (note, (rid(1), 5))
+
+
 def test_only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file(lab, ppo):
     """10.4: "the latest run before it, not stale, that has one takes its place", which means a file for the episode. The later files here are of
     another training seed and of another arm. 7.1 "reads every official run", so the dev run after the note neither uses it up nor
-    counts as the latest."""
+    counts as the latest. Nor does the official training run after it, though it played the same pair with a checkpoint: a run's episodes
+    "are read from its recorded command", which here has none, and "All that a run plays, its dev checkpoints included, belongs to it"."""
     lab.earlier(1, "11111", **ppo(104))
     lab.note(1, arm="ppo")
     lab.earlier(2, "222222", **ppo(105))
@@ -399,9 +447,11 @@ def test_only_an_official_run_of_the_same_episode_takes_the_place_of_one_without
     lab.earlier(4, **ppo(104))
     lab.second_note(4, arm="ppo")
     lab.earlier(5, finished=(0,), code=0, kind="dev", **ppo(104))
-    run = lab.run(6, "6" * T, **ppo(104))
+    lab.earlier(6, finished=(0,), code=0, left={"blobs/01__dev-on-file__seed0.jsonl": day_lines("666666")}, seed=104,
+                cmd=["uv", "run", "--locked", "--no-editable", "python", "-m", "experiments.ppo.run"], **ppo(104))
+    run = lab.run(7, "7" * T, **ppo(104))
     assert run.exit == 0, run.said
-    assert lab.orders(6) == "11111" + "6" * 7
+    assert lab.orders(7) == "11111" + "7" * 7
     assert of_seed(run) == (rid(1), 5)
 
 

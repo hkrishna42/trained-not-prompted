@@ -87,7 +87,7 @@ BREAKS = [
     ("every run keeps a file in blobs/", [(RUNNER, '                e = d["summary"]\n', ('                e = d["summary"]\n                (run_dir / "blobs").mkdir(exist_ok=True)\n'
       '                (run_dir / "blobs" / f"{w.stem}__seed{s}.jsonl").write_text("{}")\n'))], AS_BEFORE),
 ]
-RETRY = [f"{DAYS}a_retry_plays_the_days_on_file_and_then_the_arms_answers[{ends}]" for ends in ("the arm's process", "the whole group")]
+RETRY = [f"{DAYS}a_retry_plays_the_days_on_file_and_then_the_arms_answers[{ends}]" for ends in ("the arm's process", "the whole group", "the whole group, closed by hand")]
 THIRD, REFUSED, NOTE = (f"{DAYS}{x}" for x in ("a_third_run_plays_from_the_right_file", "a_file_that_is_not_what_the_first_attempt_left_is_refused",
                                                "a_note_that_does_not_count_brings_nothing_from_file"))
 ASIDE, NEW = f"{DAYS}the_episodes_of_a_run_that_is_set_aside_are_played_from_file_to_their_last_day", f"{CALLS}the_calls_are_new_from_the_day_that_10_4_names"
@@ -103,6 +103,8 @@ TO_COME = [
     ("a line of the file has the day's profit too", None, [f"{DAYS}each_answer_is_on_disk_before_the_arm_hears_the_next_morning"]),
     ("the run has one file for all its episodes", None, [f"{DAYS}there_is_one_file_for_each_episode_and_it_stays_with_the_run"]),
     ("the days are not flushed to the disk", None, [f"{DAYS}each_day_is_flushed_to_the_disk"]),
+    ("episode() names the file itself, by the world and the seed", None, [f"{DAYS}the_caller_of_episode_says_where_the_file_goes"]),
+    ("episode() writes a file though its caller gives no path", None, [f"{DAYS}the_caller_of_episode_says_where_the_file_goes"]),
     # ---- the retry
     ("on the days from file the arm's own answers are played", None, RETRY),
     ("the arm does not hear the mornings of the days from file", None, RETRY),
@@ -135,11 +137,14 @@ TO_COME = [
     ("a note serves every later run", None, [f"{NOTE}[that_served_a_run_before]"]),
     ("a note counts whichever earlier run it cites", None, [f"{NOTE}[on_a_run_before_the_last]"]),
     ("a note counts whether the cited run failed or ended ok", None, [f"{NOTE}[on_a_run_that_ended_ok]"]),
+    ("a cited run whose end has no exit code is taken for one that has not failed", None, RETRY[2:]),
     ("a note counts though the cited run ended after it", None, [f"{NOTE}[filed_before_that_run_had_ended]"]),
     ("a note counts whatever training seed it is about", None, [SEED]),
     ("a note serves the arm's next run, whatever its training seed", None, [SEED]),
+    ("a run that was refused uses up the note", None, [f"{DAYS}a_run_that_was_refused_does_not_use_up_the_note"]),
     ("an earlier file counts whatever training seed it is of", None, [f"{DAYS}only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"]),
     ("an earlier file counts whatever arm it is of", None, [f"{DAYS}only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"]),
+    ("a training run counts as an attempt at the pairs of its curve", None, [f"{DAYS}only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"]),
     ("a dev run counts as an attempt", None, [f"{DAYS}only_an_official_run_of_the_same_episode_takes_the_place_of_one_without_a_file"]),
     ("all lines of a note are read and not the first alone", None, [*RETRY, f"{THIRD}[its_folder_is_gone]"]),
     ("a note counts that was filed after the run began", None, [f"{DAYS}a_note_filed_after_the_run_began_brings_nothing_from_file"]),

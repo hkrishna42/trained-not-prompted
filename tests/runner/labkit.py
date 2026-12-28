@@ -1,7 +1,8 @@
 """A throwaway lab for the tests of T3.5b (test_days_on_file.py, test_calls_on_file.py and test_checkpoints.py): the runner's files, the
 harness with a ledger of its own, and "official" runs that no other ledger knows. The arms are stand-ins, a double answers in the live sender's
 place, and the worlds are small constructed ones of family dev: no test world, no model, no network. The interface that these
-tests ask for stands at the top of test_days_on_file.py; what of it is written here is what an earlier run left behind."""
+tests ask for stands at the top of test_days_on_file.py; what of it is written here is what an earlier run left behind. The kit works with
+today's harness and with the one that T0.10's patch makes (docs/ops/harness_patch/), which also records where a run started."""
 import contextlib
 import importlib.util
 import json
@@ -123,6 +124,8 @@ class Lab:
         with self.at_home():
             spec.loader.exec_module(self.harness)
         assert self.harness.LEDGER.is_relative_to(self.tree), "this is not the throwaway ledger"
+        # an answer of Hari's in this ledger is a stand-in's: T0.10's harness files none without a key and a passphrase typed at a terminal
+        self.harness.hari_pub, self.harness.hari_sign = lambda: "no key", lambda event: "no signature"
         self.file = f"worlds/{world['world_id']}.json"
         (self.tree / "worlds").mkdir()
         (self.tree / self.file).write_text(json.dumps(world))
@@ -175,14 +178,16 @@ class Lab:
         frozen = {name: f["tree"] for name, f in self.harness.build_state()["freezes"].items()}
         start = {"run_id": rid(n), "arm": arm, "kind": "official", "worlds": "dev", "seed": None, "task": "T3.5b", "campaign": None, "config": None,
                  "config_sha": None, "commit": "0" * 40, "dirty": False, "cmd": ["uv", "run", "--locked", "--no-editable", "python", "-m", "experiments.evaluate", *argv],
-                 "inputs": [], "mock": False, "freezes": frozen, "decision": None, "host": "lab", "python": "3.12.13", "remote": False}
+                 "inputs": [], "mock": False, "freezes": frozen, "decision": None, "host": "lab", "python": "3.12.13", "remote": False,
+                 **dict.fromkeys(("cwd", "checkout", "root"), str(self.tree))}
         self.event("run_start", "run-operator", **start | other)
 
     def ends(self, n, code):
+        """Run n's end in the ledger, with the sha256 of all its files; code is None in one that ./h run close files (T0.10)."""
         result = self.folder(n) / "result.json"
         said = json.loads(result.read_text()) if result.exists() else {}
-        self.event("run_end", "run-operator", run_id=rid(n), exit=code, seconds=1.0, files=self.harness.hash_run_dir(self.folder(n)),
-                   **{k: said.get(k) for k in ("metrics", "api_calls", "cost_usd")})
+        self.event("run_end", "run-operator", run_id=rid(n), exit=code, seconds=None if code is None else 1.0,
+                   files=self.harness.hash_run_dir(self.folder(n)), **{k: said.get(k) for k in ("metrics", "api_calls", "cost_usd")})
 
     def argv(self, arm, seeds, *extra):
         return ["--arm", arm, "--world", self.file, *extra, "--seeds", *map(str, seeds)]
