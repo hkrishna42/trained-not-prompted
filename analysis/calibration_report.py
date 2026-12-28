@@ -333,8 +333,8 @@ def with_many_gaps(trust: dict) -> list[str]:
     elasticity = lambda t: (*an_error(t["fitted_minus_true"]), *an_error(t["log_of_fitted_over_true"]))
     heads = ("Fitted minus true elasticity, all SKUs", "Root mean square", "Log of fitted over true", "Root mean square")
     dark = [(name, sets[name]["gaps"]["share_of_series_with_more_than_half_of_the_days_in_gaps"]) for name in WITH_GAPS]
-    return [(f"**Two simulated sets with many gaps.** Added after the read (D-0477), with all that follows in this section, and made after it. In the other simulated sets the stockouts, where there are any, begin on random days. So in two more sets every series has {low['gaps_per_series']} gaps in which nothing is sold, each twice as long as the shortest run that the rule flags there, unless it has no room for another one. "
-            f"The two have the same true values, prices and gap lengths. In {WITH_GAPS[0]} the gaps begin on any day. In the second set a gap began at a low price wherever there was room for one, which was {pct(low['share_that_begin_at_a_low_price'])} of them. The rest fell at random. So the set shows less of the effect than gaps that all begin at low prices would. "
+    return [(f"**Two simulated sets with many gaps.** Added after the read (D-0477), with all that follows in this section, and made after it. In the other simulated sets the stockouts, where there are any, begin on random days. So in two more sets every series has {low['gaps_per_series']} gaps, or as many as it has room for, in which nothing is sold. Each is twice as long as the shortest run that the rule flags there. "
+            f"The two have the same true values, prices and gap lengths. In {WITH_GAPS[0]} the gaps begin on any day. In the second set, {WITH_GAPS[1]}, a gap began at a low price wherever there was room for one, which was {pct(low['share_that_begin_at_a_low_price'])} of them. The rest fell at random. So the set shows less of the effect than gaps that all begin at low prices would. "
             "The number of gaps is the smallest at which the rule flags as many of the listed days as in the recorded sales, in both sets. That share is the only number taken from the recorded sales. The two sets say how wrong each fit is if the runs are gaps. They cannot say that those of the recorded sales are."),
             table(("Simulated set", "Listed days flagged", "Of these in a gap", "Gaps that begin at a low price", "Gap days with a low price", "Low-price days in a gap"),
                   [(name, pct(x["share_of_listed_days_flagged"]), pct(x["share_of_these_in_a_gap"]), *(pct(x["gaps"][key]) if "gaps" in x else "-" for key in
@@ -382,8 +382,7 @@ def beside_the_count(r: dict) -> list[str]:
     (c, other), n = b.counts, b.counts[0]["items"]
     row = lambda name, k: (name, *(b.counts[k][s] for s in SOURCES), *(dec(2)(x[k]) for x in b.beta.values()))
     outermost = -(1 / max(r["fit"]["classification_band"][x][1] for x in ("perishable", "non_perishable"))) / 3  # protocol 8.1: s_b = 1/3, at the smaller inelastic edge
-    return [f"{AFTER}the count depends on how suspected stockout days are treated, which was fixed before the sales were seen. The SKUs of each source and the departments' elasticities `beta_d` with these days dropped and kept:"
-            + (" A department with one to four items is left out." if b.small else ""),
+    return [f"{AFTER}the count depends on how suspected stockout days are treated, which was fixed before the sales were seen. The SKUs of each source and the departments' elasticities `beta_d` with these days dropped and kept{', without a department of one to four items' if b.small else ''}:",
             table(("Suspect days", *(f"`{s}`" for s in SOURCES), *b.beta), [row("dropped (the fit that counts)", 0), row("kept", 1)]),
             AFTER + (f"the number of `data` SKUs hardly moves, but that is no sign of stability: the number with the wrong sign goes from {c['wrong_sign']} to {other['wrong_sign']}, and the price response of the departments in the table goes from clearly negative to weak or none. " if b.part else "")
             + f"{'We' if b.part else 'we'} cannot say which treatment is right. {r['counts']['data_in_both_fits']} of the {c['data']} `data` SKUs are `data` in both fits.",
@@ -462,6 +461,8 @@ def envelope(r: dict) -> list[str]:
            f"{n} SKUs are drawn." + ("" if given or not n else " No end is given for elasticity, and T2.6 waits for Hari's word (D-0334).") + ("" if n else f" So there is {e['label']}."),
            table(("Of", "SKUs", "Up: median", "80th percentile", "Largest", "Down: median", "80th percentile", "Largest"),
                  [*((row(f"Elasticity, {name}", cell(t, "items"), t) for name, t in groups) if given else ()), row("Demand level, over item-stores", r["fit"]["metrics"]["skus"], level)])]
+    if given and any(x is not None and x < math.exp(-fit.HUGE) for x in (e["down"][q] for q in ("median", "p80", "max"))):
+        out.append(f'{AFTER}"no end" means that another of these estimates is zero or above for so many of the SKUs that nothing bounds the size of the elasticity from below.')
     if edge := sum(f["source_counts"]["primary"][s] for s in EDGE):
         out.append(f"{NEEDED}for the {edge} SKUs at a band edge the difference between the two fits is carried nowhere, neither in this envelope nor in a world.")
     if given:
@@ -531,7 +532,7 @@ def two_fits(sizes: dict) -> list[str]:
              if answer["fires"] else "**It does not fire.**") + f" The ratio of c has a median of {median(c)} over all item-stores and of {median(c['by_group'][slow])} over the perishable ones that sell less than 2 units a day. "
             + ("The two shares of those with a ratio of 1.10 or more are not shown, because one to four items are in them or outside them." if NOT_SHOWN in mine else "None of the perishable item-stores that sell less than 2 units a day has a ratio of 1.10 or more." if mine[0] == "none" else
                f"Those of them that have a ratio of 1.10 or more are {mine[0]} of the perishable item-stores and hold {mine[1]} of their expected sales value at list."),
-            *(["The faster perishables pass one of the two limits by themselves. For them real stockouts are the likelier reason."
+            *(["The faster perishables pass at least one of the two limits by themselves. For them real stockouts are the likelier reason."
                + (f" {AFTER}their sizes and levels are not swapped, so that comparison leaves out most of the money for which the two fits differ." if answer["fires"] and leaves_out else "")] if answer["the_faster_perishables_pass_a_limit_by_themselves"] else []),
             *(["Of the perishable item-stores with such a ratio, more sell 2 units a day or more than less. So the rule looks away from where the two fits differ, which D-0445 names as a sign against it."] if answer["more_of_them_sell_2_units_a_day_or_more_than_less"] else [])]
 

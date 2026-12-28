@@ -382,6 +382,14 @@ def test_more_than_half_rest_on_their_department(home):
     assert f"{HALF}, and their standard errors are probably too small." in text and record["questions_for_hari"]["drawn_skus"] is True
 
 
+def test_what_no_end_means(home):
+    means = 'Added after the read: "no end" means that another of these estimates is zero or above for so many of the SKUs that nothing bounds the size of the elasticity from below.'
+    f = fitted(of(30, 4, 9, 5, 2))
+    assert means not in home.write(fit=f)[0]
+    f["envelope"]["elasticity"]["down"]["p80"] = 0.0
+    assert means in part(home.write(fit=f)[0], "### 6.4", "### 6.5")
+
+
 def test_with_one_to_four_drawn_no_end_is_given(home):
     text, _ = home.write(fit=fitted(of(2, 1, 47)))
     assert "3 SKUs are drawn" in text and "T2.6 waits for Hari's word (D-0334)" in text and "| Elasticity, " not in text
@@ -484,12 +492,12 @@ def test_both_fits_in_print(home):
 
 @pytest.mark.parametrize("change,says,never", [
     ({}, ["**It does not fire.**", "The ratio of c has a median of 1.00 over all item-stores and of 1.50 over the perishable ones that sell less than 2 units a day.",
-          "have a ratio of 1.10 or more are 25.0% of the perishable item-stores and hold 10.0% of their expected sales value at list", "pass one of the two limits by themselves", "real stockouts are the likelier reason"], ["It fires", "looks away"]),
+          "have a ratio of 1.10 or more are 25.0% of the perishable item-stores and hold 10.0% of their expected sales value at list", "pass at least one of the two limits by themselves", "real stockouts are the likelier reason"], ["It fires", "looks away"]),
     ({"price": 1.01}, ["**It fires.** The two fits differ where it matters. That does not say which of them is right.", "a second time", "exploratory", "25.0% of the perishable item-stores and hold 10.1%"], ["does not fire"]),
     ({"unchanged": [("a4", "S1")]}, ["**It does not fire.**", "The two shares of those with a ratio of 1.10 or more are not shown", "real stockouts"], ["and hold"]),
     ({"unchanged": [("a4", "S1")], "price": 10.0}, ["**It fires.**", "The two shares of those with a ratio of 1.10 or more are not shown"], ["and hold"]),
     ({"changed": [("b0", "S2")]}, ["**It does not fire.**", "looks away from where the two fits differ, which D-0445 names as a sign against it"], ["It fires"]),
-    ({"unchanged": [(f"{g}{i}", "S1") for g in "ab" for i in range(5)]}, ["**It does not fire.**", "None of the perishable item-stores that sell less than 2 units a day has a ratio of 1.10 or more."], ["pass one of the two limits", "looks away", "and hold"])],
+    ({"unchanged": [(f"{g}{i}", "S1") for g in "ab" for i in range(5)]}, ["**It does not fire.**", "None of the perishable item-stores that sell less than 2 units a day has a ratio of 1.10 or more."], ["of the two limits by themselves", "looks away", "and hold"])],
     ids=["on both limits", "above one", "closed", "closed, and it fires", "more fast than slow", "the same in both fits"])
 def test_the_trigger_in_print(home, change, says, never):
     text, summary, _ = section_7(home, **change)
@@ -661,7 +669,7 @@ def test_whether_the_data_did_speak(home, precise, spoke):
 
 def test_the_two_sets_with_gaps(home):
     five = part(home.write(fit=of_both_fits())[0], "## 5.", "## 6.")
-    for sentence in ("Added after the read (D-0477), with all that follows in this section, and made after it. In the other simulated sets the stockouts, where there are any, begin on random days.", "every series has 21 gaps", "wherever there was room for one, which was 74.8% of them. The rest fell at random. So the set shows less of the effect than gaps that all begin at low prices would.",
+    for sentence in ("Added after the read (D-0477), with all that follows in this section, and made after it. In the other simulated sets the stockouts, where there are any, begin on random days.", "every series has 21 gaps, or as many as it has room for, in which nothing is sold. Each is twice as long as the shortest run that the rule flags there.", "In the second set, gaps-low-price, a gap began at a low price wherever there was room for one, which was 74.8% of them. The rest fell at random. So the set shows less of the effect than gaps that all begin at low prices would.",
                      "how wrong each fit is if the runs are gaps. They cannot say that those of the recorded sales are.", "The fits of the two sets have the same 50 SKUs."):
         assert sentence in five, sentence
     for row in ("| gaps-random | 22.4% | 0.0% | 11.4% | 5.7% | 40.0% |", "| gaps-low-price | 22.5% | 10.0% | 74.8% | 37.4% | 40.0% |", "| recovery-zinb | 3.0% | 30.0% | - | - | - |",
@@ -688,7 +696,7 @@ def test_a_closed_department_has_no_price_response(home, few):
     home.records["fit"] = json.loads((few.out / "result.json").read_text())
     text = home.write()[0]
     small, said = [d["dept"] for d in home.records["fit"]["departments"] if "says" in d], part(text, "### 6.1", "### 6.2")
-    assert small and not any(d in said for d in small) and "A department with one to four items is left out" in said
+    assert small and not any(d in said for d in small) and "with these days dropped and kept, without a department of one to four items:\n" in said
 
 
 def test_what_is_added_on_the_prices_that_the_data_hold(home):
