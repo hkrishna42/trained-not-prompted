@@ -27,12 +27,14 @@
  "budget_caps_usd": {"api": 600, "gpu": 150},
  "gpu_max_hourly_usd": 0.6,
  "gpu_max_hours_per_instance": 12,
- "code_paths": ["src", "experiments", "analysis", "configs", "scripts", "pyproject.toml", "uv.lock"],
+ "code_paths": ["src", "experiments", "analysis", "configs", "scripts", "tests", "pyproject.toml", "uv.lock", "Makefile", ".python-version"],
  "official_requires_freezes": ["protocol", "sim", "test-worlds"],
  "test_worlds_require_gate": "G2",
  "max_test_campaigns_per_arm": 1,
- "llm_arm_prefixes": ["llm-"],
+ "llm_arm_prefixes": ["llm-", "sft-"],
+ "freezes_no_arm_reads": ["analysis", "realism", "fit"],
  "blob_bytes": 20000000,
+ "kept_out_of_git": ["*/blobs/*", "*/trajectories/*", "*/llm_calls.jsonl", "*/by_sku.jsonl", "*.pt", "*.safetensors", "*.ckpt"],
  "handover_after_events": 6,
  "check_cache_seconds": 120,
  "scan_paths": ["src", "experiments", "analysis", "scripts", "configs", "paper"],
@@ -40,10 +42,10 @@
  "number_lint_exempt": ["preamble.tex", "macros.tex"],
  "protected_write": [
   "results/", "paper/generated/", "harness/ledger/", "harness/status.html", "harness/state.json", "harness/tasks.json",
-  "docs/sessions/", "docs/TASKS.md", "docs/decisions/", "docs/reviews/", "data/raw/"
+  "docs/sessions/", "docs/TASKS.md", "docs/decisions/", "docs/reviews/", "data/raw/", ".git/logs/"
  ],
  "harness_paths": [
-  "h", "harness.mk", "tools/harness.py", "tools/hguard.py", "tools/status_template.html", "tools/vast.sh",
+  "h", "harness.mk", ".gitignore", "tools/harness.py", "tools/hguard.py", "tools/status_template.html", "tools/vast.sh",
   "harness/policy.json", "harness/gates.json", "harness/hari.pub", ".claude/settings.json", ".claude/agents/", ".claude/skills/",
   "tests/harness/", "CLAUDE.md", "docs/INTEGRITY.md", "docs/REVIEW_BOARD.md"
  ],

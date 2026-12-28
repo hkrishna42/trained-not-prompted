@@ -13,6 +13,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from test_harness import KEYS, typed
+
 KIT = Path(__file__).resolve().parents[2]
 REPORT = ("## Evidence checked\n- plan-walk test: no real evidence, this only exercises the task graph\n\n## Findings\n- [minor] none\n\n"
           "## Questions\n1. none\n\n## Verdict\npass. " + "This is a structural walk of the plan, not a review of any work. " * 10)
@@ -25,12 +27,14 @@ class PlanWalk(unittest.TestCase):
             for d in ("tools", "harness"):
                 shutil.copytree(KIT / d, root / d, ignore=shutil.ignore_patterns("ledger", "state.json", "status.html", ".*", "__pycache__"))
             (root / "harness" / "ledger").mkdir()
-            subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "walk", "-f", str(root / "walkkey")], check=True)
-            shutil.copy(root / "walkkey.pub", root / "harness" / "hari.pub")  # a stand-in for Hari's key (T0.8)
-            env = dict(os.environ, HARNESS_HOME=str(root), HARNESS_KEY_FILE=str(root / "nokey"), HARNESS_HARI_SSH_KEY=str(root / "walkkey"))
+            shutil.copy(KEYS / "hari.pub", root / "harness" / "hari.pub")  # a stand-in for Hari's key (T0.8)
+            env = dict(os.environ, HARNESS_HOME=str(root), HARNESS_KEY_FILE=str(root / "nokey"), HARNESS_HARI_SSH_KEY=str(KEYS / "hari"))
 
             def h(*a, stdin=None):
-                r = subprocess.run([sys.executable, str(root / "tools" / "harness.py"), *a], cwd=root, env=env, input=stdin, capture_output=True, text=True)
+                cmd = [sys.executable, str(root / "tools" / "harness.py"), *a]
+                if "hari" in a:
+                    return typed(cmd, root, env)
+                r = subprocess.run(cmd, cwd=root, env=env, input=stdin, capture_output=True, text=True)
                 return r.returncode, r.stdout + r.stderr
 
             self.assertEqual(h("init", "--actor", "hari")[0], 0)

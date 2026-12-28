@@ -32,7 +32,7 @@ Everything goes through the harness CLI, `./h`, signed with your own agent name:
 ./h task ready                              # tasks whose dependencies are met
 ./h task start T2.3 --actor sim-engineer
 ./h decision add --actor sim-engineer --title ... --context ... --options ... --choice ... --why ... --task T2.3
-./h run exec --actor sim-engineer --arm smoke --kind smoke --task T2.3 -- uv run python -m scripts.bench
+./h run exec --actor sim-engineer --arm smoke --kind smoke --task T2.3 -- uv run --no-editable python -m scripts.bench
 ./h task done T2.3 --actor sim-engineer --evidence "what ran, where the output is, what it showed"
 ./h note --actor sim-engineer "an observation worth keeping"
 ./h question add --actor lead "something only Hari can decide"
@@ -55,9 +55,12 @@ way around it.
 - `results/`, `harness/ledger/`, `paper/generated/`, `data/raw/`, `docs/decisions/`, `docs/reviews/`,
   `docs/sessions/`: written only by the harness or by registered runs.
 - The harness itself (`tools/harness.py`, `tools/hguard.py`, `.claude/`, `harness/policy.json`,
-  `harness/gates.json`, this file, `docs/INTEGRITY.md`): only Hari changes the rules.
+  `harness/gates.json`, `.gitignore`, this file, `docs/INTEGRITY.md`): only Hari changes the rules.
 - Frozen files (protocol, simulator, test worlds, tuned arms): changing one after results exist
-  needs a decision record and a board review, and every official run made under it is rerun.
+  needs a decision record and a board review, and an official run is rerun if a freeze that its arm
+  uses has changed: any that is not an arm's, or its own arm's. No episode reads the freezes
+  `analysis`, `realism` and `fit`. An official run that plays no episode, such as the calibration,
+  does, and goes stale with them. If one of them changes, the analyses are made again as well.
 - Test worlds: only `--kind official` runs touch them, once per arm. Tune on dev worlds.
 - Another agent's signature. Hari's signature. Git history.
 

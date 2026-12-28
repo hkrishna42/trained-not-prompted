@@ -49,6 +49,10 @@ one, record a new decision with `--supersedes D-00xx`.
   carry on with other work; do not wait in place.
 - `./h task block T2.1 --actor <you> --reason "..."` when you cannot proceed. This is a normal,
   respectable outcome.
+- Lead: `./h task amend T2.3 --actor lead --decision D-xxxx --accept "..."` (or `--deps`, `--review`,
+  each the whole new list) changes a task under a decision that names it. Only Hari takes a reviewer off.
+- Lead: `./h question answer Q-012 "..." --actor lead --signed <seq>` closes a question on a note or a
+  kit approval that Hari signed and that names the question's ID.
 
 ## Things you never edit
 

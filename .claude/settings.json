@@ -38,7 +38,9 @@
       "Bash(git push -f*)",
       "Bash(git reset --hard*)",
       "Bash(git rebase*)",
-      "Bash(git commit --amend*)"
+      "Bash(git commit --amend*)",
+      "mcp__terminal__run_in_terminal",
+      "mcp__terminal__open_terminal_tab"
     ]
   },
   "hooks": {
@@ -48,7 +50,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/harness.py\" hook sessionstart",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/harness.py\" hook sessionstart",
             "timeout": 60
           }
         ]
@@ -60,7 +62,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/hguard.py\"",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/hguard.py\"",
             "timeout": 20
           }
         ]
@@ -71,7 +73,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/harness.py\" hook precompact",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/harness.py\" hook precompact",
             "timeout": 20
           }
         ]
@@ -82,7 +84,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/harness.py\" hook stop",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/harness.py\" hook stop",
             "timeout": 120
           }
         ]
@@ -93,7 +95,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/harness.py\" hook sessionend",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/harness.py\" hook sessionend",
             "timeout": 30
           }
         ]

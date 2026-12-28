@@ -2,12 +2,17 @@
 harness/state.json
 harness/.session.json
 harness/.checks.json
+harness/.ledger-versions.json
 harness/ledger/.lock
 # never commit raw third-party data; the manifest in the ledger records what it was
 data/raw/*
 !data/raw/.gitkeep
 # large artefacts are hashed in the ledger and stored off-repo (see docs/HARNESS.md)
-results/*/blobs/
+results/**/blobs/
+# so are the files that show single items of a store built from the M5 sales data (Q-039)
+results/**/trajectories/
+results/**/llm_calls.jsonl
+results/**/by_sku.jsonl
 *.safetensors
 *.pt
 *.ckpt

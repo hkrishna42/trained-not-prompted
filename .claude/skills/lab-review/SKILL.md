@@ -31,7 +31,9 @@ Never shop for a pass.
 1. Read the acceptance text (`./h task show`, or the gate's row in `PLAN.md`) and the package.
 2. Open the evidence itself: the code, the run folders, the report. Review the thing, not the
    description of the thing.
-3. Run read-only checks: `./h check`, `./h run show`, `pytest`, `git log`, `git diff`.
+3. Run read-only checks: `./h check`, `./h run show`, `pytest`, `git log`, `git diff`. To rerun work,
+   make a copy in a scratch folder with your name, then `cd` there in a second command and run Python,
+   pytest or uv: `mkdir -p <scratchpad>/<you>-<task> && git archive HEAD <paths> | tar -x -C <that folder>`.
 4. Write down the questions a sceptical expert would ask. `docs/REVIEW_BOARD.md` has a question bank
    by discipline.
 5. File the report (the harness rejects reports without these four sections):

@@ -117,7 +117,7 @@ function render(D) {
     fOwner = $("select", { "aria-label": "Owner" }, opts(T.map(t => t.owner), "All owners")), fText = $("input", { type: "search", placeholder: "Search tasks", "aria-label": "Search tasks" });
   const body = $("tbody");
   const draw = () => { body.replaceChildren(...T.filter(t => (!fPhase.value || String(t.phase) === fPhase.value) && (!fStatus.value || t.status === fStatus.value) && (!fOwner.value || t.owner === fOwner.value) && (!fText.value || (t.id + " " + t.title + " " + (t.accept || "")).toLowerCase().includes(fText.value.toLowerCase()))).map(t => $("tr", {},
-    $("td", { class: "id", text: t.id }), $("td", {}, chip(t.status)), $("td", { class: "wide" }, t.title, more("Acceptance", t.accept), more("Evidence", t.evidence), t.block_reason && t.status === "blocked" ? $("div", { class: "sub", text: "Blocked: " + t.block_reason }) : null),
+    $("td", { class: "id", text: t.id }), $("td", {}, chip(t.status)), $("td", { class: "wide" }, t.title, more("Acceptance", t.accept), (t.amended || []).map(x => $("div", { class: "sub", text: `Amended by ${x.decision}: ${x.changed.join(", ")}` })), more("Evidence", t.evidence), t.evidence_note ? $("div", { class: "sub", text: t.evidence_note }) : null, (t.evidence_added_after_a_pass || []).map(x => more("Added after the pass of " + x.after.join(" and "), x.text)), t.block_reason && t.status === "blocked" ? $("div", { class: "sub", text: "Blocked: " + t.block_reason }) : null),
     $("td", { text: t.owner || "" }), $("td", { text: (t.review || []).join(", ") }), $("td", { text: (t.deps || []).join(", ") }), $("td", { text: t.gate || t.needs_gate || "" })))); };
   [fPhase, fStatus, fOwner, fText].forEach(f => f.addEventListener("input", draw)); draw();
   app.append(section("tasks", "Tasks", $("div", { class: "filters" }, fPhase, fStatus, fOwner, fText), $("div", { class: "scroll" }, $("table", {}, $("thead", {}, $("tr", {}, ["ID", "Status", "Task", "Owner", "Reviewed by", "After", "Gate"].map(h => $("th", { text: h })))), body))));
@@ -140,10 +140,10 @@ function render(D) {
     $("td", { class: "num", text: r.seconds != null ? r.seconds + " s" : "" }), $("td", { text: r.actor + (r.imported ? " (remote)" : "") }))));
   fKind.addEventListener("input", drawRuns); drawRuns();
   app.append(section("runs", "Registered runs", $("div", { class: "filters" }, fKind), $("div", { class: "scroll" }, $("table", {}, $("thead", {}, $("tr", {}, ["Run", "Status", "Kind", "Arm", "Worlds", "Seed", "Commit", "Time", "By"].map(h => $("th", { text: h })))), rb)),
-    $("p", { class: "sub", text: "Every run is listed, including the ones that failed. Only official runs, and analyses of them, can back a number in the paper." })));
+    $("p", { class: "sub", text: "Every run is listed, including the ones that failed. Only official runs, and analyses of them, can back a number in the paper; a design figure rests on dev runs and says so." })));
 
   // claims
-  app.append(section("claims", "Paper claims", table(["Claim", "Value", "Statement", "From run"], D.claims.map(c => $("tr", {}, $("td", { class: "id mono", text: c.id }), $("td", { class: "num", text: String(c.value) }), $("td", { text: c.text }), $("td", { class: "mono", text: c.run })))),
+  app.append(section("claims", "Paper claims", table(["Claim", "Value", "Statement", "From run"], D.claims.map(c => $("tr", {}, $("td", { class: "id mono", text: c.id }), $("td", { class: "num", text: String(c.value) }), $("td", { text: (c.design ? `Design figure, from dev runs (${c.design}): ` : "") + c.text }), $("td", { class: "mono", text: c.run })))),
     $("p", { class: "sub", text: `${D.refs.filter(r => r.verified).length} of ${D.refs.length} citations verified against their sources.` })));
 
   // decisions

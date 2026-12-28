@@ -6,8 +6,9 @@ description: Runbook for GPU work on vast.ai through tools/vast.sh, including re
 # GPU work on vast.ai
 
 Hari has the vast.ai CLI configured on this machine. You never see, print or copy the API key.
-All rentals go through `bash tools/vast.sh`; the guard blocks raw `vastai create`, `destroy`, `stop`
-and similar. Read-only commands (`vastai search offers`, `vastai show ...`, `vastai logs`) are fine.
+All rentals go through `bash tools/vast.sh`, in the main checkout only; the guard blocks raw
+`vastai create`, `destroy`, `stop` and similar. Read-only commands (`vastai search offers`,
+`vastai show ...`, `vastai logs`) are fine.
 The vendor skill `vastai` is the CLI reference.
 
 ## One rental, start to finish
@@ -32,7 +33,8 @@ bring it down.
 
 1. Clone the repository at a commit that has been pushed, into `/workspace/lab`. The clone includes
    the ledger, so the freeze checks work there.
-2. Install with the lockfile (`uv sync`). Record library versions in the run's `result.json`.
+2. Install with the lockfile (`uv sync --locked --no-editable`). Record library versions in the run's
+   `result.json`.
 3. Run every job as `./h run exec --remote --actor run-operator ...` inside `tmux`, wrapped in
    `timeout <hours>h`, so a hung job cannot bill forever.
 4. Write checkpoints under the run's `blobs/`. Sync on a schedule (at least hourly for long jobs),
@@ -44,10 +46,11 @@ bring it down.
 
 - Caps are in `harness/policy.json`: price per hour, hours per instance, total GPU budget. Only Hari
   raises them (`./h budget set`). `vast.sh up` refuses if the remaining budget cannot cover the whole
-  rental at the price cap.
+  rental at the price cap and what live machines may still cost.
 - `vast.sh down` books an estimate from uptime. Reconcile with the vast.ai invoice at each gate and
   record the difference with `./h budget spend`.
-- Storage is billed while an instance exists, even stopped. Destroy; do not stop.
+- Storage is billed while an instance exists, even stopped. Destroy; do not stop. A machine stops itself
+  at its time limit, if its image has curl; it still has to be brought down.
 - Never end a session with an instance up. If a registered job must keep running, record it:
   `./h note --actor run-operator "instance <id> left running for <job> until <time>; next check <time>"`.
   The stop hook asks about any instance that has no such note.
