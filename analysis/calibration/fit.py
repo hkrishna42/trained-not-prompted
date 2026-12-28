@@ -8,7 +8,8 @@ The folder is an argument and has no default. The output goes to $HARNESS_RUN_DI
   log it is committed, and the repository is public. So neither has a value of an item or a table by item (D-0307, for
   Hari's answer to Q-020), nor any number of a test store: only the test stores' names and windows, and that their fit
   passed (V6 of docs/review_responses/T2.6c-words.md). A table with a number of "items" is about that many chosen items.
-  With fewer than five it gives their number and no value (D-0329; `published`).
+  With fewer than five it gives their number and no value, and the tables beside it nothing from which that value would
+  follow (D-0329; `published`).
 - blobs/, which git ignores and the harness hashes:
   - result_with_small_groups.json: the same record with every group's values, and without the time and memory used.
   - skus.json: the report by SKU, in position order.
@@ -92,6 +93,7 @@ import numpy as np
 import scipy
 from scipy.special import betainc, expit
 
+import storegym
 from analysis.calibration import m5, model, rules
 from storegym.assign import CLASSES
 from storegym.env import quantile
@@ -112,7 +114,6 @@ LIFT_CAP = 8.0            # P25, for the reports only: there is no cap in the fi
 DEEP = {"0.50 to 0.70": (50, 70), "below 0.50": (0, 49)}  # E11, in hundredths of the reference price
 DEEP_DAYS = 28            # E11: fewer such days are left out
 WIDE_SE = 5.0             # E2: an estimate whose standard error is above this is named
-SHARES = {"overall": CLASSES, "perishable": ("short", "medium"), "non_perishable": ("non_perishable",)}  # of 5.2's 50% test
 LAGS = (1, 7, 28)         # days, for the residuals' autocorrelation
 INTERVALS = {"0.5": (0.25, 0.75), "0.8": (0.1, 0.9)}  # central predictive intervals, by their probability
 PIT_POINTS = sorted({i / 10 for i in range(11)} | {u for pair in INTERVALS.values() for u in pair})
@@ -399,11 +400,19 @@ def joined(items, parts, key) -> list:
 
 
 def count_sources(classes, sources) -> dict:
-    """SKUs by shelf-life class and source."""
-    out = {c: dict.fromkeys(SOURCES, 0) for c in CLASSES}
-    for c, source in zip(classes, sources, strict=True):
-        out[c][source] = out[c].get(source, 0) + 1
-    return out
+    """The SKUs of each source, over all and by shelf-life class."""
+    count = lambda found: {"items": len(found), **dict.fromkeys(SOURCES, 0), **Counter(found)}
+    return {**count(sources), "by_class": {c: count([s for s, x in zip(sources, classes, strict=True) if x == c]) for c in CLASSES}}
+
+
+def not_data_share(counts: dict) -> dict:
+    """Of 5.2's 50% test: the share of the SKUs whose source is not `data`, over all and by the two classes of that test."""
+    def share(*tables):
+        n = sum(t["items"] for t in tables)
+        return {"items": n, "share": 1 - sum(t["data"] for t in tables) / n if n else None}
+
+    of = counts["by_class"]
+    return {**share(counts), "by_class": {"perishable": share(of["short"], of["medium"]), "non_perishable": share(of["non_perishable"])}}
 
 
 def fits_sources(items, classes, bands, fits, sku_report) -> dict:
@@ -578,13 +587,13 @@ def without_a_markdown(classes, depts, prices) -> dict:
     for d in sorted(set(depts)):
         perishable = sum(x != "non_perishable" for x, dept in zip(classes, depts, strict=True) if dept == d)
         out[d] = {"items": depts.count(d), "perishable_skus": perishable, "without_a_markdown": perishable if prices[d]["price_range"][0] == LIST else 0}
-    return out
+    return {"by_dept": out}
 
 
 def questions(record: dict) -> dict:
     """What the lead asks Hari before G2 (5.2, E6, E7), small groups counted. The record has no count of a test store."""
-    held, markdowns = record["dispersion_limits"]["train_and_dev"], record["perishables_without_a_markdown"].values()
-    return {"sources": max(x["share"] for x in record["not_data_share"].values() if x["items"]) > 0.5, "dispersion": held["floored"] > 0.05 * held["item_stores"],
+    held, markdowns, not_data = record["dispersion_limits"]["train_and_dev"], record["perishables_without_a_markdown"]["by_dept"].values(), record["not_data_share"]
+    return {"sources": max(x["share"] for x in (not_data, *not_data["by_class"].values()) if x["items"]) > 0.5, "dispersion": held["floored"] > 0.05 * held["item_stores"],
             "markdowns": sum(x["without_a_markdown"] for x in markdowns) > sum(x["perishable_skus"] for x in markdowns) / 2}
 
 
@@ -594,17 +603,21 @@ TOO_FEW = f"fewer than five items: what is known of them is in blobs/{WHOLE} onl
 
 def published(x):
     """D-0329: what a record, or a part of it, may show in git. A group is a table with a number of "items". One with one to
-    four of them keeps its name and that number. If that is a class, all classes do: their sums over all items stand beside
-    them, and the class left out could be found from those and the others."""
-    small = lambda table: table.get("items") in range(1, FEW)
+    four of them keeps its name and that number, and gives no value.
+    Nothing left out may be found by subtraction. The columns of a table "by_class" or "by_dept" add up to totals that are
+    printed, there or elsewhere, so if one of its groups is too small it gives no group's. In a list of departments only the
+    numbers of items inside them add up, as those of the drawn SKUs do, so beside a small one the others leave these out."""
+    small = lambda table: isinstance(table, dict) and table.get("items") in range(1, FEW)
     if isinstance(x, list):
-        return [published(v) for v in x]
+        unnumbered = lambda v: {k: w for k, w in v.items() if k != "items"} if isinstance(v, dict) else v
+        return [{k: unnumbered(v) for k, v in published(group).items()} for group in x] if any(map(small, x)) else [published(v) for v in x]
     if not isinstance(x, dict):
         return x
     if small(x):
         return {**{k: x[k] for k in ("dept", "items") if k in x}, "says": TOO_FEW}
-    if any(map(small, x.get("by_class", {}).values())):
-        x = {**x, "by_class": {c: {"items": v["items"], "says": TOO_FEW} for c, v in x["by_class"].items()}}
+    for by in ("by_class", "by_dept"):
+        if any(map(small, x.get(by, {}).values())):
+            x = {**x, by: {name: {"items": v["items"], "says": TOO_FEW} for name, v in x[by].items()}}
     return {k: published(v) for k, v in x.items()}
 
 
@@ -643,6 +656,7 @@ def summary(values, items: int | None = None) -> dict:
 
 
 def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
+    refuse_stale_files(ORIGIN[simulated])
     started, folder, closed = time.perf_counter(), Path(folder), Path(out) / "blobs"
     closed.mkdir(parents=True, exist_ok=True)
     operating = json.loads(Path(params_path).read_text())
@@ -675,7 +689,6 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
     skus, sku_report, envelope = sku_records(c, fits, classes, bands)
     levels = level_envelope(fits, len(windows) - 1)
     counts = fits_sources(c.items, classes, bands, fits, sku_report)
-    not_data = {name: {"items": n, "share": 1 - sum(counts["primary"][k]["data"] for k in part) / n if n else None} for name, part in SHARES.items() for n in [sum(map(classes.count, part))]}
     ours_read, theirs_read = ([r for r in files.reads if (r["purpose"] == "test_fit") == test_stores] for test_stores in (False, True))
     fitted = {"specification": asdict(spec), "stores": dict(sorted(files.states.items())), "windows": windows, "skus": skus,
               "departments": [{"dept": d, "beta_d": p["beta_d"], "s_d": p["s_d"], **{k: prices[d][k] for k in ("m_lo", "m_hi", "price_range")}, "effects": p["effects"]}
@@ -702,7 +715,7 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
         "selected": {k: chosen[k] for k in ("spec", "score", "parameters")}, "holdout_checks": checks,
         "fits": {kind: by_dept(depts, fits[kind], "told") for kind in KINDS}, "test_stores_fit": "passed",  # or the run had stopped
         "days": day_counts(c.items, classes, fits["primary"]),
-        "source_counts": {"candidates": [r["source_counts"] for r in rows], **counts}, "not_data_share": not_data,
+        "source_counts": {"candidates": [r["source_counts"] for r in rows], **counts}, "not_data_share": not_data_share(counts["primary"]),
         "data_skus": {"items": sum(x["source"] == "data" for x in skus), "rest_on_the_department": sum(x["source"] == "data" and x["rests_on"] == "department" for x in sku_report)},
         "items_with_no_own_estimate": sum(x["beta_own_item"] is None for x in sku_report), "loadings_floored_at_0": sum(p["loadings_floored"] for p in fits["primary"]),
         "envelope": {"elasticity": envelope, "level": levels},
@@ -753,13 +766,27 @@ def sha256(path) -> str:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
+def stale_files() -> list[str]:
+    """The files in which the storegym that runs differs from src/storegym, whose hashes code_version gives. What runs is the
+    installed copy, and a command that skips uv's sync can leave an old one there."""
+    installed, source = ({f.relative_to(d).as_posix(): f.read_bytes() for f in d.rglob("*.py")} for d in (Path(storegym.__file__).parent, ROOT / "src" / "storegym"))
+    return sorted(f for f in installed.keys() | source.keys() if installed.get(f) != source.get(f))
+
+
+def refuse_stale_files(data_origin: str) -> None:
+    """Such a copy stops whatever rests on real data. On simulated sales the record names its files (code_version)."""
+    if data_origin != ORIGIN[True] and (stale := stale_files()):
+        raise RuntimeError(f"the installed storegym is not the one in src/storegym, whose hashes the record gives. They differ in {', '.join(stale)}. Start the command with uv run --locked --no-editable")
+
+
 def code_version() -> dict:
-    """The hash that ./h freeze would give this folder, the hashes of what it imports, and the commit it was run from."""
+    """The hash that ./h freeze would give this folder, the hashes of what it imports, whether that is what ran, and the
+    commit it was run from."""
     h, files = hashlib.sha256(), sorted(f for f in (ROOT / CODE).rglob("*") if f.is_file() and "__pycache__" not in f.parts)
     for f in files:
         h.update(f"{f.relative_to(ROOT).as_posix()}\0{sha256(f)}\n".encode())
     git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
-    return {"path": CODE, "tree": h.hexdigest(), "files": len(files), "rests_on": {name: sha256(ROOT / name) for name in RESTS_ON},
+    return {"path": CODE, "tree": h.hexdigest(), "files": len(files), "rests_on": {name: sha256(ROOT / name) for name in RESTS_ON}, "stale_files": stale_files(),
             "commit": git("rev-parse", "HEAD"), "uncommitted_changes": bool(git("status", "--porcelain", "--", CODE, *RESTS_ON))}
 
 

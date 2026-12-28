@@ -22,7 +22,7 @@ from runkit import EXTRA, LAST_DEV, OPERATING, T, groups, numbers, run_fit, worl
 from scipy.stats import nbinom
 
 import storegym
-from analysis.calibration import fit, m5, model, rules
+from analysis.calibration import fit, m5, model, rules, worldcheck
 from scripts import check_param_file
 from storegym import params
 from storegym.world import SOURCES
@@ -107,11 +107,12 @@ def of_single_items(run) -> set:
     return numbers([by_item, report, run.skus, run.fitted["item_stores"], run.test_stores["item_stores"]])
 
 
-def without_quantiles(record: dict) -> dict:
-    """The record without its quantiles and ends over the items of a group. Such a number is one item's by nature, and may
+def without_quantiles(x):
+    """A record without its quantiles and ends over the items of a group. Such a number is one item's by nature, and may
     be published if at least five stand behind it (event 2914)."""
-    keep = lambda x: {k: v for k, v in x.items() if k not in ("envelope", "deep_discounts", "price_variation")}
-    return keep(record) | {"departments": [keep(x) for x in record["departments"]]}
+    if isinstance(x, list):
+        return [without_quantiles(v) for v in x]
+    return {k: without_quantiles(v) for k, v in x.items() if k not in ("envelope", "price_variation", "median_lift", "largest_lift")} if isinstance(x, dict) else x
 
 
 def test_no_value_of_an_item_and_no_table_by_item_is_in_the_open_record(done):
@@ -141,27 +142,54 @@ def test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_num
     whole, record, says = few.whole, few.result, {"says": fit.TOO_FEW}
     assert [x["items"] for x in whole["departments"]] == [5, 4, 1] and all("beta_d" in x for x in whole["departments"])
     assert record["departments"] == [whole["departments"][0], {"dept": "FOODS_2", "items": 4, **says}, {"dept": "FOODS_3", "items": 1, **says}]
-    tables = lambda r: [*r["fits"].values(), *(c["fits"] for c in r["candidates"]), r["level_correlation"], r["perishables_without_a_markdown"]]
+    tables = lambda r: [*r["fits"].values(), *(c["fits"] for c in r["candidates"]), r["level_correlation"]]
     for a, b in zip(tables(whole), tables(record), strict=True):
         assert set(a["FOODS_1"]) > {"items"} and b == {"FOODS_1": a["FOODS_1"], "FOODS_2": {"items": 4, **says}, "FOODS_3": {"items": 1, **says}}
-    of_source, of_class = Counter(x["source"] for x in few.skus), Counter(x["shelf_class"] for x in few.skus)
+    of_source = Counter(x["source"] for x in few.skus)
     assert {k: x["items"] for k, x in record["lift_above_8"].items()} == {k: of_source[k] for k in SOURCES} and max(of_source.values()) >= 5 > min(of_source.values())
     assert all(record["lift_above_8"][k] == ({"items": n, **says} if 0 < n < 5 else whole["lift_above_8"][k]) for k, n in of_source.items())
-    assert record["days"]["by_class"] == {k: {"items": n, **says} for k, n in of_class.items()} and record["days"]["listed"] == whole["days"]["listed"]
-    same = ("metrics", "selected", "holdout_checks", "source_counts", "items", "stores", "questions_for_hari")
+    same = ("metrics", "selected", "holdout_checks", "items", "stores", "questions_for_hari")
     assert {k: record[k] for k in same} == {k: whole[k] for k in same} and set(record) == set(whole) | {"jobs", "seconds", "memory_bytes"}
 
 
+def test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one(few):
+    """D-0329: nothing that is left out may be found by subtraction. The days, the sources and the share that is not `data`
+    stand over all items too, and how many items a class or a source has is always printed. Here the perishable SKUs and
+    FOODS_1 have five items or more, and would give away the non-perishable SKUs and the other departments."""
+    whole, record = few.whole, few.result
+    closed = lambda sizes: {k: {"items": n, "says": fit.TOO_FEW} for k, n in sizes.items()}
+    of_class = {c: sum(x["shelf_class"] == c for x in few.skus) for c in CLASSES}
+    parts = {"perishable": of_class["short"] + of_class["medium"], "non_perishable": of_class["non_perishable"]}
+    assert max(of_class.values()) < 5 <= parts["perishable"] and 0 < parts["non_perishable"] < 5
+    counts = lambda r: [*r["source_counts"]["candidates"], *(r["source_counts"][k] for k in (*KINDS, "primary_clustered"))]
+    pairs = [(whole["days"], record["days"], of_class), (whole["not_data_share"], record["not_data_share"], parts), *((a, b, of_class) for a, b in zip(counts(whole), counts(record), strict=True))]
+    assert len(pairs) == 2 + 24 + 4
+    for a, b, sizes in pairs:
+        assert b == {**a, "by_class": closed(sizes)} and {k: v["items"] for k, v in a["by_class"].items()} == sizes and all(len(v) > 1 for v in a["by_class"].values())
+    assert set(whole["perishables_without_a_markdown"]["by_dept"]["FOODS_3"]) == {"items", "perishable_skus", "without_a_markdown"}
+    assert record["perishables_without_a_markdown"] == {"by_dept": closed({"FOODS_1": 5, "FOODS_2": 4, "FOODS_3": 1})}
+
+
 def test_what_is_published_of_a_group():
-    """D-0329's rule. A class that is left out could be found from the sums over all classes and the others, so if one is too
-    small none is given. A group of no item has nothing to hide, and its note stays."""
+    """D-0329's rule. A group of no item has nothing to hide, and its note stays."""
     says, table = {"says": fit.TOO_FEW}, lambda n: {"dept": "D", "items": n, "beta_d": -2.0, "fit": {"omega": 0.7}}
     assert "fewer than five" in fit.TOO_FEW and f"blobs/{fit.WHOLE}" in fit.TOO_FEW
     assert fit.published([table(n) for n in (0, 1, 4, 5)]) == [table(0), {"dept": "D", "items": 1, **says}, {"dept": "D", "items": 4, **says}, table(5)]
     assert fit.published({"a": {"items": 5, "of one": {"items": 1, "lift": 3.0}}, "items": {"foods": 3}}) == {"a": {"items": 5, "of one": {"items": 1, **says}}, "items": {"foods": 3}}
-    days = lambda *n: {"listed": 60, "by_class": {c: {"items": k, "listed": 5 * k} for c, k in zip(CLASSES, n, strict=True)}}
-    assert fit.published(days(5, 7, 0)) == days(5, 7, 0)
-    assert fit.published(days(2, 7, 5)) == {"listed": 60, "by_class": {c: {"items": k, **says} for c, k in zip(CLASSES, (2, 7, 5), strict=True)}}
+
+
+def test_what_is_left_out_cannot_be_found_by_subtraction():
+    """D-0329. A class or a department that is left out could be found from the sum over all of them and the others. So if
+    one is too small, a table that adds up gives none. In a list of departments only the numbers of items inside them add
+    up, as those of the drawn SKUs do to the number of all drawn SKUs."""
+    says = {"says": fit.TOO_FEW}
+    for by in ("by_class", "by_dept"):
+        days = lambda *n: {"listed": 60, by: {c: {"items": k, "listed": 5 * k} for c, k in zip("ABC", n, strict=True)}}  # noqa: B023
+        assert fit.published(days(5, 7, 0)) == days(5, 7, 0)
+        assert fit.published(days(2, 7, 5)) == {"listed": 60, by: {c: {"items": k, **says} for c, k in zip("ABC", (2, 7, 5), strict=True)}}
+    dept = lambda n, drawn: {"dept": "D", "items": n, "s_d": 0.1, "drawn": {"items": drawn, "sd": 0.2}}
+    assert fit.published([dept(9, 7), dept(6, 5), dept(8, 4)]) == [dept(9, 7), dept(6, 5), dept(8, 4) | {"drawn": {"items": 4, **says}}]
+    assert fit.published([dept(9, 7), dept(1, 1), dept(8, 4)]) == [dept(9, 7) | {"drawn": {"sd": 0.2}}, {"dept": "D", "items": 1, **says}, dept(8, 4) | {"drawn": says}]
 
 
 def test_with_fewer_than_five_items_in_all_there_is_no_record(done, tmp_path, monkeypatch):
@@ -401,32 +429,33 @@ def test_loadings_floored_at_0_are_added_up_over_the_departments(done, tmp_path,
 
 
 def test_source_counts_are_given_under_every_specification_and_fit(done):
-    c = done.result["source_counts"]
+    c = done.whole["source_counts"]
     n = {k: sum(x["shelf_class"] == k for x in done.skus) for k in CLASSES}
     assert len(c["candidates"]) == 24 and set(c) == {"candidates", *KINDS, "primary_clustered"}
     for table in [*c["candidates"], *(c[k] for k in (*KINDS, "primary_clustered"))]:
-        assert {k: sum(table[k].values()) for k in CLASSES} == n
-    want = {k: dict.fromkeys(SOURCES, 0) for k in CLASSES}
-    for x in done.skus:
-        want[x["shelf_class"]][x["source"]] += 1
-    assert c["primary"] == want
-    data = {k: want[k]["data"] for k in CLASSES}
-    n_p, not_data = n["short"] + n["medium"], done.result["not_data_share"]
-    assert not_data["overall"] == {"items": len(done.skus), "share": pytest.approx(1 - sum(data.values()) / len(done.skus))}
-    assert not_data["perishable"] == {"items": n_p, "share": pytest.approx(1 - (data["short"] + data["medium"]) / n_p)}
-    assert not_data["non_perishable"] == {"items": n["non_perishable"], "share": pytest.approx(1 - data["non_perishable"] / n["non_perishable"])}
-    assert done.result["questions_for_hari"]["sources"] == (max(not_data[k]["share"] for k in ("overall", "perishable", "non_perishable")) > 0.5)
+        assert {k: table["by_class"][k]["items"] for k in CLASSES} == n and table["items"] == len(done.skus)
+        for of in (table, *table["by_class"].values()):
+            assert sum(v for k, v in of.items() if k not in ("items", "by_class")) == of["items"]
+    want = lambda skus: {"items": len(skus), **{s: sum(x["source"] == s for x in skus) for s in SOURCES}}
+    by_class = {k: want([x for x in done.skus if x["shelf_class"] == k]) for k in CLASSES}
+    assert c["primary"] == {**want(done.skus), "by_class": by_class}
+    n_p, not_data = n["short"] + n["medium"], done.whole["not_data_share"]
+    assert (not_data["items"], not_data["share"]) == (len(done.skus), pytest.approx(1 - c["primary"]["data"] / len(done.skus)))
+    assert not_data["by_class"] == {"perishable": {"items": n_p, "share": pytest.approx(1 - (by_class["short"]["data"] + by_class["medium"]["data"]) / n_p)},
+                                    "non_perishable": {"items": n["non_perishable"], "share": pytest.approx(1 - by_class["non_perishable"]["data"] / n["non_perishable"])}}
+    assert done.result["questions_for_hari"]["sources"] == (max(x["share"] for x in (not_data, *not_data["by_class"].values())) > 0.5)
 
 
 def test_each_standard_error_has_a_clustered_one_beside_it_with_the_counts_it_would_give(done):
     """E2: clustered by item and price week. It sets nothing: the sources it would lead to are counted beside the rule's
     (events 2871 and 2877)."""
-    band, want = done.parameters["classification_band"], {k: dict.fromkeys(SOURCES, 0) for k in CLASSES}
+    band, want = done.parameters["classification_band"], {k: {"items": 0, **dict.fromkeys(SOURCES, 0)} for k in CLASSES}
     for x, r in zip(done.skus, done.sku_report, strict=True):
         assert r["item"] == x["item"] and r["s"] == x["s"] and r["s_clustered"] > 0 and r["s_clustered"] != r["s"]
         b = band["non_perishable" if x["shelf_class"] == "non_perishable" else "perishable"]
-        want[x["shelf_class"]][params.elasticity_source(x["beta_tilde"], r["s_clustered"], b)] += 1
-    assert done.result["source_counts"]["primary_clustered"] == want
+        for key in ("items", params.elasticity_source(x["beta_tilde"], r["s_clustered"], b)):
+            want[x["shelf_class"]][key] += 1
+    assert done.whole["source_counts"]["primary_clustered"]["by_class"] == want
 
 
 def test_the_clustered_errors_have_a_count_of_their_own_and_an_item_without_an_estimate_is_counted_apart():
@@ -435,8 +464,8 @@ def test_the_clustered_errors_have_a_count_of_their_own_and_an_item_without_an_e
     part = lambda **more: [{"items": ["a", "b"], "beta": np.full(2, -3.0), "s": np.full(2, 0.1), **more}]
     fits = {"primary": part(s_clustered=np.full(2, 0.6)), "keeps_suspect_days": part(), "unpooled": part()}
     got = fit.fits_sources(["a", "b"], ["short", "short"], [[0.2, 0.45]] * 2, fits, [{"beta_own_item": -3.0}, {"beta_own_item": None}])
-    assert {k: {x: n for x, n in v["short"].items() if n} for k, v in got.items()} == {
-        "primary": {"data": 2}, "keeps_suspect_days": {"data": 2}, "unpooled": {"data": 1, "no_estimate": 1}, "primary_clustered": {"weak": 2}}
+    assert {k: {x: n for x, n in v["by_class"]["short"].items() if n} for k, v in got.items()} == {
+        "primary": {"items": 2, "data": 2}, "keeps_suspect_days": {"items": 2, "data": 2}, "unpooled": {"items": 2, "data": 1, "no_estimate": 1}, "primary_clustered": {"items": 2, "weak": 2}}
 
 
 def made_records(beta, s):
@@ -628,19 +657,20 @@ def test_the_score_of_the_floored_item_stores_stays_closed_if_few_items_are_behi
 def test_what_hari_is_asked_and_from_which_share_on(done):
     """5.2, E6 and E7. The rule sees the record with its small groups and nothing else. No count of a test store is in it, so
     none can trigger a question (V6)."""
-    record = lambda not_data=0.5, floored=5, listed_only=2: {
-        "not_data_share": {"overall": {"items": 9, "share": 0.1}, "perishable": {"items": 9, "share": not_data}, "non_perishable": {"items": 0, "share": None}},
-        "perishables_without_a_markdown": {"A": {"items": 9, "perishable_skus": 3, "without_a_markdown": listed_only}, "B": {"items": 9, "perishable_skus": 1, "without_a_markdown": 0}},
+    record = lambda not_data=0.5, floored=5, listed_only=2, overall=0.1: {
+        "not_data_share": {"items": 9, "share": overall, "by_class": {"perishable": {"items": 9, "share": not_data}, "non_perishable": {"items": 0, "share": None}}},
+        "perishables_without_a_markdown": {"by_dept": {"A": {"items": 9, "perishable_skus": 3, "without_a_markdown": listed_only}, "B": {"items": 9, "perishable_skus": 1, "without_a_markdown": 0}}},
         "dispersion_limits": {"train_and_dev": {"item_stores": 100, "floored": floored, "capped": 100}}}
     asked = lambda r: [k for k, v in fit.questions(r).items() if v]
-    assert asked(record()) == [] and asked(record(not_data=0.51)) == ["sources"] and asked(record(floored=6)) == ["dispersion"] and asked(record(listed_only=3)) == ["markdowns"]
+    assert asked(record()) == [] and asked(record(not_data=0.51)) == asked(record(overall=0.51)) == ["sources"]
+    assert asked(record(floored=6)) == ["dispersion"] and asked(record(listed_only=3)) == ["markdowns"]
     assert done.result["questions_for_hari"] == fit.questions(done.whole)
 
 
 def test_a_perishable_sku_has_no_markdown_if_its_department_allows_no_level_below_list():
     prices = {"A": {"price_range": [5, 7]}, "B": {"price_range": [4, 5]}}
     assert fit.without_a_markdown(["short", "medium", "non_perishable", "medium"], ["A", "B", "A", "A"], prices) == {
-        "A": {"items": 3, "perishable_skus": 2, "without_a_markdown": 2}, "B": {"items": 1, "perishable_skus": 1, "without_a_markdown": 0}}
+        "by_dept": {"A": {"items": 3, "perishable_skus": 2, "without_a_markdown": 2}, "B": {"items": 1, "perishable_skus": 1, "without_a_markdown": 0}}}
 
 
 def test_the_test_stores_fit_holds_each_items_elasticity_and_drops_suspect_days(done):
@@ -695,7 +725,7 @@ def test_mean_sales_and_price_bounds_use_the_train_windows_only(done):
         assert r["allowed_multipliers"] == [m / 100 for m in allowed]
         assert r["items_at_or_beyond"] == {"m_lo": int((mine.min(axis=(1, 2)) <= lo).sum()), "m_hi": int((mine.max(axis=(1, 2)) >= hi).sum())}
         perishable = sum(x["dept"] == g["dept"] and x["shelf_class"] != "non_perishable" for x in done.skus)
-        assert done.result["perishables_without_a_markdown"][g["dept"]] == {"items": len(mine), "perishable_skus": perishable, "without_a_markdown": perishable * (allowed[0] == 100)}
+        assert done.result["perishables_without_a_markdown"]["by_dept"][g["dept"]] == {"items": len(mine), "perishable_skus": perishable, "without_a_markdown": perishable * (allowed[0] == 100)}
         below += perishable * (allowed[0] == 100)
     assert done.result["questions_for_hari"]["markdowns"] == (below > sum(x["shelf_class"] != "non_perishable" for x in done.skus) / 2)
 
@@ -1137,6 +1167,25 @@ def test_the_simulators_modules_named_in_the_record_are_those_the_code_imports()
     trees = [ast.parse(f.read_text()) for f in (ROOT / "analysis" / "calibration").glob("*.py")]
     modules = {n.module for t in trees for n in ast.walk(t) if isinstance(n, ast.ImportFrom) and (n.module or "").startswith("storegym")}
     assert {f"src/{m.replace('.', '/')}.py" for m in modules} == {name for name in fit.RESTS_ON if name.startswith("src/")}
+
+
+def test_nothing_runs_on_real_data_if_the_installed_simulator_is_not_the_one_in_src(tmp_path, monkeypatch):
+    """The record gives the hashes of src/storegym. What runs is the installed copy, and a command that skips uv's sync can
+    leave an old one there. With simulated sales the record names the files that differ."""
+    assert fit.stale_files() == []
+    copy = shutil.copytree(ROOT / "src" / "storegym", tmp_path / "storegym")
+    (copy / "env.py").write_text((copy / "env.py").read_text().replace("import", "import ", 1))
+    (copy / "world.py").rename(copy / "worlds.py")
+    monkeypatch.setattr(storegym, "__file__", str(copy / "__init__.py"))
+    assert fit.stale_files() == fit.code_version()["stale_files"] == ["env.py", "world.py", "worlds.py"]
+    fit.refuse_stale_files("simulated")
+    (tmp_path / "fit" / "blobs").mkdir(parents=True)
+    for name in (fit.WHOLE, "parameters.json"):
+        (tmp_path / "fit" / "blobs" / name).write_text('{"data_origin": "fitted-M5", "fitted": {"skus": []}}')
+    for program in (lambda: fit.run(tmp_path, OPERATING, tmp_path / "out", simulated=False, jobs=1), lambda: worldcheck.check(tmp_path / "fit", [])):
+        with pytest.raises(RuntimeError, match=r"src/storegym.*env\.py, world\.py, worlds\.py"):
+            program()
+    assert not (tmp_path / "out").exists()
 
 
 def test_the_same_files_give_the_same_bytes(done, tmp_path, monkeypatch):

@@ -114,8 +114,8 @@ def test_the_fits_side_of_the_report(done, checked):
     _, _, report = checked
     assert report["classification_band"] == done.result["classification_band"] and report["classification_band"]["ledger_seq"] > 0
     assert report["criterion"] == done.result["criterion"] and all(d["ledger_seq"] > 0 for d in report["criterion"]["decisions"])
-    assert report["selected"] == done.result["selected"] and report["source_counts"] == done.result["source_counts"]
-    for name, x in report["beta_tilde"].items():
+    assert report["selected"] == done.result["selected"] and report["source_counts"] == done.whole["source_counts"]
+    for name, x in report["beta_tilde"]["by_class"].items():
         values = [k["beta_tilde"] for k in done.skus if k["shelf_class"] == name]
         assert x["items"] == len(values) and x["wrong_sign"] == sum(v >= 0 for v in values) and x["median"] == pytest.approx(np.median(values))
     assert report["level_correlation"] == done.whole["level_correlation"]  # E3
@@ -124,7 +124,7 @@ def test_the_fits_side_of_the_report(done, checked):
     masses = [m["truncated_mass"] for m, x in zip(done.sku_report, done.skus, strict=True) if x["source"] in ("data", "weak")]
     mass = report["truncated_mass"]  # the fixed sentence prints the mean, with the smallest and the largest in brackets (V9 of T2.6c-words.md)
     assert [mass[k] for k in ("mean", "smallest", "largest")] == pytest.approx([np.mean(masses), min(masses), max(masses)])
-    assert all({"min", "max", "smallest", "largest"}.isdisjoint(x) for x in (report["s"], report["loading"], *report["beta_tilde"].values(), *report["static_gain_over_list"].values()))
+    assert all({"min", "max", "smallest", "largest"}.isdisjoint(x) for x in (report["s"], report["loading"], *report["beta_tilde"]["by_class"].values(), *report["static_gain_over_list"].values()))
     assert report["worlds"]["train"] == report["worlds"]["dev"] == 2 and len(report["worlds"]["sha256"]) == 4
 
 
@@ -170,14 +170,15 @@ def test_wrong_signs_and_worlds_are_counted(done, checked, tmp_path):
     for k, w in enumerate(checked[1] + [{**w, "world_id": f"{w['world_id']}, again"} for w in checked[1] if w["family"] == "train"]):
         (tmp_path / "worlds" / f"{k}.json").write_text(json.dumps(w))
     report = worldcheck.check(tmp_path / "fit", [tmp_path / "worlds"])
-    now, before = report["beta_tilde"], checked[2]["beta_tilde"]
+    now, before = (r["beta_tilde"]["by_class"] for r in (report, checked[2]))
     assert {c: now[c]["wrong_sign"] - before[c]["wrong_sign"] for c in now} == {c: c == shelf for c in now}
     assert (report["worlds"]["train"], report["worlds"]["dev"], report["metrics"]["worlds"]) == (4, 2, 6)
 
 
 def test_groups_of_fewer_than_five_skus_give_their_count_only(few, checked_few):
     """D-0329, on departments of five, four and one item, with the numbers by item from the fit's closed files and from the
-    worlds. What is shown of the larger groups is what the closed report has."""
+    worlds. What is shown of the larger groups is what the closed report has. How many SKUs are drawn, and how many have the
+    wrong sign, stands over all items too: so no department gives the first and no class the second."""
     report, worlds, whole = checked_few
     says, small = {"says": fit.TOO_FEW}, [g for g in groups(whole) if 0 < g["items"] < 5]
     of_items = [few.sku_report, *(g for w in worlds for g in (w["skus"]["draw_r"], worldcheck.static_optimum(worldcheck.load_world(w))[1].tolist()))]
@@ -187,11 +188,13 @@ def test_groups_of_fewer_than_five_skus_give_their_count_only(few, checked_few):
     assert all(set(g) - {"dept"} == {"items", "says"} for g in groups(report) if 0 < g["items"] < 5)
     first = whole["departments"][0]
     assert first["items"] == 5 > first["drawn"]["items"] > 0  # the department is large enough, and its drawn SKUs are not
-    assert report["departments"] == [{**first, "drawn": {"items": first["drawn"]["items"], **says}}, {"dept": "FOODS_2", "items": 4, **says}, {"dept": "FOODS_3", "items": 1, **says}]
+    assert report["departments"] == [{**first, "drawn": says}, {"dept": "FOODS_2", "items": 4, **says}, {"dept": "FOODS_3", "items": 1, **says}]
     of_source, of_class = (Counter(x[k] for x in few.skus) for k in ("source", "shelf_class"))
     assert max(of_source.values()) >= 5 > min(of_source.values()) and max(of_class.values()) < 5
-    for name, sizes in (("corners", of_source), ("static_gain_over_list", of_source), ("beta_tilde", of_class)):
-        assert report[name] == {k: whole[name][k] if n >= 5 else {"items": n, **says} for k, n in sizes.items()}
+    for name in ("corners", "static_gain_over_list"):
+        assert report[name] == {k: whole[name][k] if n >= 5 else {"items": n, **says} for k, n in of_source.items()}
+    assert report["beta_tilde"] == {"by_class": {k: {"items": n, **says} for k, n in of_class.items()}} and all("wrong_sign" in x for x in whole["beta_tilde"]["by_class"].values())
+    assert report["source_counts"] == few.result["source_counts"] and whole["source_counts"] == few.whole["source_counts"]
     assert report["s"] == whole["s"] and report["truncated_mass"] == whole["truncated_mass"] and report["too_many_corners"] == whole["too_many_corners"]
 
 
