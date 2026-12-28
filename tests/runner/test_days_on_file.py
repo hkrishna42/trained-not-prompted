@@ -3,8 +3,8 @@ arms that call no model. test_calls_on_file.py has those that do. Written before
 is red, but for the last, which shows that dev and smoke runs stay as they are.
 
 THE INTERFACE (D-0412). The text leaves these open, and a test needs one answer to each. No more is fixed than the tests ask. The words
-marked (a), (b) and (c) are the lead's rulings of 28 December 2026 on what D-0412 left open. No test holds them yet. They stand with their
-reasons in docs/review_responses/T3.5b-tests.md, which also says which test holds which point.
+marked (a), (b) and (c) are the lead's rulings on what D-0412 left open (event 4216). Their reasons stand in
+docs/review_responses/T3.5b-tests.md, which also says which test holds which point.
 1. The file of the days played is blobs/<world_id>__seed<eval_seed>.jsonl in the run's folder, named as the episode's trajectory is,
    in official runs only. It has one line of JSON for each day, in order from day 0, {"day": 0, "action": {"price": [...],
    "order": [...]}}, with the action as the trajectory keeps it and nothing else. For an arm that calls a model the file is its
@@ -23,7 +23,7 @@ reasons in docs/review_responses/T3.5b-tests.md, which also says which test hold
    its run was lost after the record was written.
 3. A run that takes the place of one that is set aside is started with ./h run exec --decision D-<n>, and that decision's choice
    names the run that is set aside within its first 400 characters, which are what the ledger keeps. A further run finds it
-   through the run that its note cites.
+   through the run that its note cites. The runner does not ask whether the decision was reviewed and approved (event 4216).
 4. An earlier run is stale if C4 of ./h check has it so: a freeze that its arm uses has another tree now. Today's C4 counts every
    freeze that the run recorded; T0.10's patch leaves out those of other arms and the freezes analysis, realism and fit.
 5. --anew: nothing comes from file, and no note serves the run (10.8).
@@ -277,15 +277,30 @@ def test_a_finished_episode_is_played_anew_and_the_one_that_broke_off_is_not(lab
 def test_the_days_of_an_episode_stand_when_a_further_run_breaks_off_in_an_earlier_one(lab):
     """10.4: the episode in which a run broke off keeps its days "however early" a further run ends. The first run finished seed 0 and
     broke off in seed 1 after five days. The second broke off in seed 0, before it came to seed 1. Its note cites the second, whose
-    files show no file for seed 1, so "the latest run before it … that has one takes its place". Of seed 0 the third run plays the
-    second's two days (point 2 of the interface, (a)), which is not asserted here."""
+    files show no file for seed 1, so "the latest run before it … that has one takes its place". Of seed 0 the second run has a file and
+    broke the episode off, so its two days are played, although the first run had finished it (ruling (a), event 4216)."""
     lab.earlier(1, {0: "1" * T, 1: "11111"}, finished=(0,), seeds=(0, 1))
     lab.note(1)
     lab.earlier(2, {0: "22"}, seeds=(0, 1))
     lab.note(2)
     run = lab.run(3, "3" * T, "3" * T, seeds=(0, 1))
     assert run.exit == 0, run.said
-    assert lab.orders(3, 1) == "11111" + "3" * 7
+    assert [lab.orders(3, seed) for seed in (0, 1)] == ["22" + "3" * 10, "11111" + "3" * 7]
+    assert [of_seed(run, seed) for seed in (0, 1)] == [(rid(2), 2), (rid(1), 5)]
+
+
+def test_an_episode_that_the_latest_run_finished_is_played_anew(lab):
+    """Ruling (a) (event 4216), the other way round: "if it finished it, the episode is played anew". The first run broke off in seed 0 after
+    three days. The second played these from file, finished seed 0 and broke off in seed 1. So nothing of seed 0 comes from file any
+    more, not from the first run's file either."""
+    lab.earlier(1, "111", seeds=(0, 1))
+    lab.note(1)
+    lab.earlier(2, {0: "111" + "2" * 9, 1: "22222"}, finished=(0,), seeds=(0, 1))
+    lab.note(2)
+    run = lab.run(3, "3" * T, "3" * T, seeds=(0, 1))
+    assert run.exit == 0, run.said
+    assert [lab.orders(3, seed) for seed in (0, 1)] == ["3" * T, "22222" + "3" * 7]
+    assert [of_seed(run, seed) for seed in (0, 1)] == [None, (rid(2), 5)]
 
 
 def test_after_a_programming_error_the_other_episodes_are_played_anew(lab):
@@ -299,15 +314,24 @@ def test_after_a_programming_error_the_other_episodes_are_played_anew(lab):
     assert (run.result["note_seq"], run.result["from_file"]) == (note, [])
 
 
+@pytest.mark.parametrize("its_file", ["kept", "absent", "changed"])
 @pytest.mark.parametrize("arm", ["oracle", "oracle-list", "hindsight"])
-def test_a_reference_arm_is_retried_from_day_0(lab, arm):
-    """10.4: "`oracle`, `oracle-list` and `hindsight` are retried from day 0"."""
+def test_a_reference_arm_is_retried_from_day_0(lab, arm, its_file):
+    """10.4: "`oracle`, `oracle-list` and `hindsight` are retried from day 0". They never play from the first attempt's file, so one that is
+    absent or changed stops nothing (ruling (b), event 4216). The retry leaves a file for each episode as every arm's run does, with each
+    day once, though a clean process plays the same actions again (T4.2d)."""
     add(lab.tree, arm.replace("-", "_"), REFERENCE.replace("AT_IMPORT", "").replace("ON_DAY_3", "pass"))
-    lab.earlier(1, "99999", arm=arm)
+    lab.earlier(1, "99999", arm=arm, seeds=(0, 7))
+    if its_file == "absent":
+        lab.days_file(1).unlink()
+    if its_file == "changed":
+        changed(lab)
     note = lab.note(1, arm=arm)
-    run = lab.run(2, arm=arm)
+    run = lab.run(2, arm=arm, seeds=(0, 7))
     assert run.exit == 0, run.said
-    assert lab.orders(2) == "1" * T and (run.result["note_seq"], run.result["from_file"]) == (note, [])
+    assert [lab.orders(2, seed) for seed in (0, 7)] == ["1" * T] * 2
+    assert [lab.played(2, seed) for seed in (0, 7)] == [[{"day": day, "action": {"price": [5, 5], "order": [1, 1]}} for day in range(T)]] * 2
+    assert (run.result["note_seq"], run.result["from_file"]) == (note, [])
 
 
 # ------------------------------------------------------------------ which file may be played

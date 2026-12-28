@@ -96,6 +96,13 @@ MISMATCH = f"{CALLS}after_a_served_model_mismatch_the_calls_are_new_from_its_day
 GONE, HALF = f"{CALLS}an_episode_whose_answers_are_gone_is_not_asked_anew", "a call that ended between its two tries, after a transport fallback"
 WHOLE = [f"{CALLS}an_episode_of_a_run_that_is_set_aside_is_played_to_its_last_day_without_a_call[{x}]" for x in (
     "the first replay", "ended before it had copied the log", "ended after it had copied the log")]
+
+
+def theirs(what):
+    """The test of the three reference arms, with their earlier file kept, absent or changed."""
+    return [f"{DAYS}a_reference_arm_is_retried_from_day_0[{arm}-{what}]" for arm in ("oracle", "oracle-list", "hindsight")]
+
+
 # what T3.5b's code then does wrong, its replacements (None until the code exists), [the tests that must turn red]
 TO_COME = [
     # ---- the file of the days played
@@ -124,7 +131,14 @@ TO_COME = [
     ("a line that was cut off in the middle stops the run", None, [f"{THIRD}[cut_in_the_middle]", f"{CALLS}a_line_cut_off_in_the_middle_is_no_answer"]),
     ("a finished episode comes from file too", None,
      [f"{DAYS}a_finished_episode_is_played_anew_and_the_one_that_broke_off_is_not", f"{DAYS}after_a_programming_error_the_other_episodes_are_played_anew"]),
-    ("oracle, oracle-list and hindsight play from file too", None, [f"{DAYS}a_reference_arm_is_retried_from_day_0[{arm}]" for arm in ("oracle", "oracle-list", "hindsight")]),
+    ("an episode that an earlier run finished is played anew, though the latest run broke it off", None,
+     [f"{DAYS}the_days_of_an_episode_stand_when_a_further_run_breaks_off_in_an_earlier_one"]),
+    ("an episode that the latest run finished is played from the file of an earlier run that broke it off", None,
+     [f"{DAYS}an_episode_that_the_latest_run_finished_is_played_anew"]),
+    ("oracle, oracle-list and hindsight play from file too", None, theirs("kept")),
+    ("the runs of oracle, oracle-list and hindsight leave no file of the days", None, theirs("kept")),
+    ("the clean process that plays a reference arm's actions again writes its days once more", None, theirs("kept")),
+    ("a reference arm's earlier file stops its retry if it is absent or changed", None, theirs("absent") + theirs("changed")),
     # ---- which file may be played, and by which note
     ("no sha256 is compared", None, [f"{REFUSED}[changed_after_the_harness_recorded_it]", f"{REFUSED}[changed_after_the_note]",
                                      f"{CALLS}a_log_that_is_not_what_the_first_attempt_left_is_refused[changed]"]),
@@ -175,6 +189,7 @@ TO_COME = [
     ("the first run's budget stop stops the second run", None, [f"{CALLS}an_episode_that_a_budget_stop_broke_off_keeps_its_days"]),
     ("transport fallbacks from file do not count towards the outage", None, [f"{CALLS}transport_fallbacks_from_file_count_towards_the_outage"]),
     ("the prompt is not compared with the logged one", None, [f"{CALLS}the_runner_stops_at_a_prompt_that_is_not_the_logged_one"]),
+    ("otherwise is a number for an arm that calls a model", None, [f"{NEW}[a reply]"]),
     # ---- what a model's retry books
     ("the lines from file get the retry's ID", None, [f"{CALLS}a_retrys_log_has_the_lines_from_file_with_the_run_that_made_each_call"]),
     ("the lines from file keep their charge", None, [f"{CALLS}a_retrys_log_has_the_lines_from_file_with_the_run_that_made_each_call"]),

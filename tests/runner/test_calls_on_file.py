@@ -120,7 +120,8 @@ def test_the_calls_are_new_from_the_day_that_10_4_names(lab, outage, last):
     reply came. The runner hands that outcome to the arm's code without a call … A day whose call had not ended is asked anew. …
     After any other end of a run, a provider outage … included, they are new from the first of the last transport fallbacks, those that
     no reply and no timeout (as 9.4 counts it) followed, and if there are none, from the first day that is not on file. The fallbacks
-    before them stand, and no day with a reply is asked again." """
+    before them stand, and no day with a reply is asked again." `otherwise` is null for a model, because no action is on file (ruling (c),
+    event 4216)."""
     log, result = outage
     cut, new, carried = CUTS[last]
     result = result if last == "the outage" else {k: v for k, v in result.items() if k != "infrastructure_failure"} | {"api_calls": cut}
@@ -130,8 +131,8 @@ def test_the_calls_are_new_from_the_day_that_10_4_names(lab, outage, last):
     assert run.exit == 0, run.said
     assert (lab.orders(2), len(run.asked)) == ("110010000"[:new] + "2" * (T - new), T - new)
     assert run.asked[0] == sum(x in "or" for x in "ortfoxpft"[:new]), "the arm had read the replies on file before its first new call"
-    [of] = run.result["from_file"]
-    assert (run.result["note_seq"], of["first_attempt"], of["days"], run.result["calls_from_file"]) == (note, rid(1), new, carried)
+    assert (run.result["note_seq"], run.result["calls_from_file"]) == (note, carried)
+    assert run.result["from_file"] == [{"world_id": "dev-calls", "eval_seed": 0, "first_attempt": rid(1), "days": new, "otherwise": None}]
 
 
 def test_a_line_cut_off_in_the_middle_is_no_answer(lab, outage):
