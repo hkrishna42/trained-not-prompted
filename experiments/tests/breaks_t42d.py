@@ -118,7 +118,7 @@ def judge(old, new, file, names):
     with tempfile.TemporaryDirectory(prefix="breaks_t42d_") as copy:
         for f in ("experiments", "src", "tests", "configs", "prompts", "tools", "docs", "harness"):
             shutil.copytree(ROOT / f, Path(copy, f), ignore=shutil.ignore_patterns("__pycache__", "sft"))
-        for f in ("h", "pyproject.toml"):
+        for f in ("h", "pyproject.toml", ".gitignore"):
             shutil.copy(ROOT / f, copy)
         text = Path(copy, RUNNER).read_text()
         if text.count(old) != 1:
