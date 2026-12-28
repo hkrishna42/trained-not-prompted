@@ -513,6 +513,20 @@ def test_a_part_of_a_block_that_was_not_read_waits(campaign):
     assert {waits[f"{SECOND[k][0]}: {k[0]} against {k[1]}"] for k in pac} == {"block 2 was not read"}
 
 
+def test_an_arm_of_s1_or_s2_that_no_list_has(campaign, tmp_path):
+    """D47. In section 1's campaign alone pac-A is on block 2's list, so it waits under the names of its comparisons."""
+    def missing(c):
+        f = D.Found(set())
+        D.seconds(A.results(c, ("H2", "H1")), c, f)
+        return {r["what"]: r["why"] for r in f.tables.get("waits", []) if "against" not in r["what"]}
+    _, c, _ = campaign
+    assert missing(c) == {"S1: pac-B": "no episode of it is on block 2's list"}
+    without = replace(c, log=replace(c.log, lines={b: x for b, x in c.log.lines.items() if b != 2}))
+    assert missing(without) == dict.fromkeys(("S1, S2: pac-A", "S1: pac-B"), "block 2 has no list yet")
+    alone = checked(whole(tmp_path), ("H2", "H1"), ())
+    assert missing(alone) == {"S1: pac-B": "no episode of it is on block 2's list", "S2: llm-A-practice": "no episode of it is on block 3's list"}
+
+
 def test_a_comparison_of_the_confirmatory_list_never_stands_under_s3(tmp_path):
     """D14: also where this run does not compute H3. With pac-B, S1 has eight comparisons."""
     def second_kind(lab):

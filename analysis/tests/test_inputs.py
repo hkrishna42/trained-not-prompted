@@ -36,6 +36,11 @@ NO_FIGURE = "No figure is printed until a decision names the cause."
 NOT_THE_POLICIES = "The world or the simulator is at fault, so no decision releases a figure, and new runs give them (10.6)."
 CITED = "No run without S8 is cited in the paper."
 FIRST, SECOND = f"ppo/{W1}.P31/0/100", f"ppo/{W2}.P31/1/104"
+GONE = "no episode of it is on block {}'s list"
+PAC_B = {"S8: pac-B": GONE.format(2)}  # the campaign of this file has none (sections 8 and 9)
+PAC_B_IN_S9 = {f"S9, {label}: pac-B": GONE.format(4) for label in D.LABELS.values()}
+NOT_PASSED, NOT_LISTED, NONE_COMPARED = ("the check of its episodes did not pass, and no figure of it is printed", "no episode of it is on the campaign's list",
+                                         "none of its episodes could be compared with one without the change")
 
 
 @pytest.fixture(autouse=True)
@@ -105,6 +110,16 @@ def at(*places):
 ORDER = at(("action_order", 1, 0), ("order_placed", 1, 0))
 
 
+def off_the_lists(c, gone):
+    """Takes the episodes for which gone(arm, episode) holds from the lists of these records."""
+    for b, lines in c.log.lines.items():
+        c.log.lines[b] = [x | {"episodes": [e for e in x["episodes"] if not gone(x["arm"], e)]} for x in lines]
+
+
+def param_of(e):
+    return (e["variant"] or {}).get("param")
+
+
 # ------------------------------------------------------------------------------------------------------- 8. S8
 def test_s8_scores_with_its_own_anchors(c):
     f = found(D.regimes, c)
@@ -150,7 +165,32 @@ def test_s8_waits_for_the_recount(c):
     del c.log.config["recount"]["S8"]
     f = found(D.regimes, c)
     assert f.tables.keys() == {"waits"} and f.sentences == []
-    assert waits(f) == {"S8": f"the held-input days of ppo's episodes there are not yet counted again (T3.10). {CITED}"}
+    assert waits(f) == PAC_B | {"S8": f"the held-input days of ppo's episodes there are not yet counted again (T3.10). {CITED}"}
+
+
+@pytest.mark.parametrize("gone, no_list, missing", [
+    ((), None, PAC_B), (("pto",), None, {"S8: pto": GONE.format(1)} | PAC_B), ((), 2, dict.fromkeys(("S8: pac-A", "S8: pac-B"), "block 2 has no list yet"))])
+def test_an_arm_that_s8_lacks(c, gone, no_list, missing):
+    """D47: S8 is printed without it, and the table of what waits names it."""
+    off_the_lists(c, lambda arm, e: arm in gone and D.constrained(e))
+    c.log.lines.pop(no_list, None)
+    f = found(D.regimes, c)
+    assert waits(f) == missing and texts(f, "S8") == [OF_S8, MEASURES_S8]
+    assert [r["arm"] for r in of(f, "regimes")] == [arm for arm in D.EVERY_ARM if f"S8: {arm}" not in missing]
+
+
+def test_s8_that_no_list_has(c):
+    """prof-stats' first major: until then this said nothing."""
+    off_the_lists(c, lambda arm, e: D.constrained(e))
+    f = found(D.regimes, c)
+    assert f.tables == {"waits": [{"what": "S8", "why": f"{GONE.format(1)} and {GONE.format(2)}. {CITED}"}]} and f.sentences == []
+    del c.log.lines[2]
+    assert waits(found(D.regimes, c)) == {"S8": f"{GONE.format(1)} and block 2 has no list yet. {CITED}"}
+
+
+def test_the_arms_of_s8_and_s9_are_the_texts():
+    assert f"every frozen tier-1 arm ({', '.join(f'`{arm}`' for arm in D.EVERY_ARM)}) is run again under the constrained regime" in TEXT
+    assert "S9 plays the arms that S8 lists; `oracle-list` plays in neither." in TEXT
 
 
 def test_the_check_of_s8(c, made):
@@ -158,7 +198,7 @@ def test_the_check_of_s8(c, made):
     c.records[k]["held_input_days"] = 179
     f = found(D.regimes, c)
     assert f.tables.keys() == {"waits"} and f.sentences == []
-    assert waits(f) == {"S8": f"1 of ppo's 80 episodes there has held-input days below its days. {NO_FIGURE} {CITED}"}
+    assert waits(f) == PAC_B | {"S8": f"1 of ppo's 80 episodes there has held-input days below its days. {NO_FIGURE} {CITED}"}
     fault = {"decision": made.fault, "cause": "the feature map", "episodes": [R.show(k)]}
     c.log.config["held_fault"] = {"S8": fault}
     f = found(D.regimes, c)
@@ -196,7 +236,33 @@ def test_the_ranking_with_one_cost_at_the_top_of_its_range(c):
     assert list(dict.fromkeys(r["variant"] for r in of(f, "costs"))) == [
         P31, "order fee 1.00 USD for each order line (0.25 without the change)", "smallest perishable case 12 units (4 without the change)",
         "disposal rate 0.10 of the unit cost (0.00 without the change)"]
-    assert "waits" not in f.tables and "no claim" in D.CAPTIONS["costs"]
+    assert waits(f) == PAC_B_IN_S9 and "no claim" in D.CAPTIONS["costs"]
+
+
+def test_a_variant_that_no_list_has(c):
+    """D47, and D46: 7.5's statement names it too."""
+    off_the_lists(c, lambda arm, e: param_of(e) in ("P32", "P42", "P45"))
+    f = found(D.costs, c)
+    assert waits(f) == {f"S9, {D.LABELS[p]}": GONE.format(4) for p in ("P32", "P42", "P45")} | {f"S9, {P31}: pac-B": GONE.format(4)}
+    assert {r["variant"] for r in of(f, "costs")} == {P31} and texts(f, "S9") == statement(P32=NOT_LISTED, P45=NOT_LISTED)
+
+
+def test_an_arm_that_one_variant_lacks(c):
+    fee = D.LABELS["P32"]
+    off_the_lists(c, lambda arm, e: (arm, param_of(e)) == ("pto", "P32"))
+    f = found(D.costs, c)
+    assert waits(f) == PAC_B_IN_S9 | {f"S9, {fee}: pto": GONE.format(4)}
+    assert {r["arm"]: r["rank_by_iqm"] for r in of(f, "costs", variant=fee)} == {"heuristic": 1, "ppo": 2, "pac-A": 3, "naive": 4, "oracle": "", "hindsight": ""}
+    assert len(of(f, "costs")) == 4 * 7 - 1 and texts(f, "S9") == [MEASURE]
+
+
+@pytest.mark.parametrize("listed, why", [(True, GONE.format(4)), (False, "block 4 has no list yet")])
+def test_s9_that_no_list_has(c, listed, why):
+    off_the_lists(c, lambda arm, e: param_of(e))
+    if not listed:
+        del c.log.lines[4]
+    f = found(D.costs, c)
+    assert f.tables == {"waits": [{"what": "S9", "why": why}]} and f.sentences == []
 
 
 def test_a_tie_in_the_ranking(c):
@@ -210,7 +276,7 @@ def test_a_tie_in_the_ranking(c):
 
 def test_nothing_differs_in_the_play(c):
     f = found(D.costs, c)
-    assert of(f, "play", variant=P31) == [{"variant": P31, "arm": arm, "compared": n, "differ": 0, "sku_days_that_differ": 0, "of_sku_days": 0, "money_checked": n}
+    assert of(f, "play", variant=P31) == [{"variant": P31, "arm": arm, "episodes": n, "compared": n, "differ": 0, "sku_days_that_differ": 0, "of_sku_days": 0, "money_checked": n}
                                          for arm, n in (("ppo", 40), ("naive", 4))]
     assert {r["variant"] for r in of(f, "play")} == {D.LABELS[p] for p in ("P31", "P32", "P45")}, "the policies see the case pack"
 
@@ -229,15 +295,28 @@ def refused(f, variant=P31):
     (f"naive/{W1}.P31/0/-", at(("sales", 2, 1)), f"1 of 4 episodes of naive compared did not play as without the change. {NOT_THE_POLICIES}")])
 def test_one_episode_that_plays_otherwise(c, monkeypatch, name, change, words):
     if ".P31" not in name:  # the file without the change is that of the other two costs too
-        c.log.lines[4] = [x for x in c.log.lines[4] if not any(e["variant"] and e["variant"]["param"] in ("P32", "P45") for e in x["episodes"])]
+        off_the_lists(c, lambda arm, e: param_of(e) in ("P32", "P45"))
     changed(monkeypatch, (name, change))
     f = found(D.costs, c)
     if ".P31" not in name:
-        assert waits(f) == {f"S9, {P31}": words}
+        lacking = {f"S9, {D.LABELS[p]}": GONE.format(4) for p in ("P32", "P45")} | {f"S9, {D.LABELS[p]}: pac-B": GONE.format(4) for p in ("P31", "P42")}
+        assert waits(f) == {f"S9, {P31}": words} | lacking and texts(f, "S9") == [], "it can be said of none of the three"
         return
     assert refused(f) == words
     assert next(r["differ"] for r in of(f, "play", variant=P31, arm=name.split("/")[0])) == 1
-    assert "For the trained policies, those three variants" in texts(f, "S9")[0] and not any("cannot be said" in x for x in texts(f, "S9"))
+    assert texts(f, "S9") == statement(P31=NOT_PASSED), "prof-stats' second finding: it stood without a word on this variant"
+
+
+def test_the_statement_names_each_variant_of_which_it_cannot_be_said(c, made, monkeypatch):
+    """D46, in the order of 7.5."""
+    changed(monkeypatch, (FIRST, ORDER))
+    off_the_lists(c, lambda arm, e: param_of(e) == "P32")
+    assert texts(found(D.costs, c), "S9") == statement(P31=NOT_PASSED, P32=NOT_LISTED)
+    held_fault(c, made.fault, FIRST)
+    assert texts(found(D.costs, c), "S9") == statement(P31=made.fault, P32=NOT_LISTED)
+    off_the_lists(c, lambda arm, e: param_of(e) == "P45")
+    f = found(D.costs, c)
+    assert texts(f, "S9") == [] and len(of(f, "costs", variant=P31)) == 7, "none of the three is left"
 
 
 def test_the_money_explains_the_change_or_does_not(c):
@@ -249,17 +328,66 @@ def test_the_money_explains_the_change_or_does_not(c):
     assert refused(f) == f"1 of 40 episodes of ppo compared did not play as without the change. {NO_FIGURE}"
 
 
-def test_an_episode_without_a_counterpart(c):
+def test_an_episode_without_a_counterpart(c, made):
     del c.records["ppo", W1, 0, 100]
-    f = found(D.costs, c)
-    assert of(f, "play", variant=P31, arm="ppo")[0]["compared"] == 39 and len(of(f, "costs", variant=P31)) == 7
+    f, last = found(D.costs, c), IN_PART.format(n=39, of=40)
+    row = of(f, "play", variant=P31, arm="ppo")[0]
+    assert (row["episodes"], row["compared"]) == (40, 39) and len(of(f, "costs", variant=P31)) == 7
     assert of(f, "play_without_a_counterpart") == [{"variant": D.LABELS[p], "episode": f"ppo/{W1}.{p}/0/100"} for p in ("P31", "P32", "P45")]
+    assert [texts(f, f"S9 {p}") for p in S9_INPUTS] == [[paragraph(p, f"{AS_WITHOUT} {last}")] for p in S9_INPUTS] and texts(f, "S9") == [MEASURE], "D48"
+    c.records["ppo", f"{W2}.P31", 1, 104]["held_input_days"] = 179
+    held_fault(c, made.fault, SECOND)
+    assert texts(found(D.costs, c), "S9 P31") == [f"{SHOWN}{COUNT.format(n=1, cause='the feature map', d=made.fault)} {ALIKE} {last}"]
+
+
+def test_no_episode_has_a_counterpart(c, made):
+    """P31 is played on pair 0 alone, which the policies lost without the change. The other two variants keep 30 of their 40."""
+    for k in [k for k in c.records if k[0] == "ppo" and (k[1:3] == (W1, 0) or k[1].endswith(".P31") and k[1:3] != (f"{W1}.P31", 0))]:
+        del c.records[k]
+    f = found(D.costs, c)
+    assert {r["variant"]: (r["episodes"], r["compared"]) for r in of(f, "play", arm="ppo")} == {P31: (10, 0), D.LABELS["P32"]: (40, 30), D.LABELS["P45"]: (40, 30)}
+    assert texts(f, "S9 P31") == [paragraph("P31", UNCHECKED)] and texts(f, "S9 P32") == [paragraph("P32", f"{AS_WITHOUT} {IN_PART.format(n=30, of=40)}")]
+    assert texts(f, "S9") == statement(P31=NONE_COMPARED) and len(of(f, "costs", variant=P31)) == 7
+    c.records["ppo", f"{W1}.P31", 0, 100]["held_input_days"] = 179
+    held_fault(c, made.fault, FIRST)
+    f = found(D.costs, c)
+    assert texts(f, "S9 P31") == [f"{SHOWN}{COUNT.format(n=1, cause='the feature map', d=made.fault).replace('40', '10')} {UNCHECKED}"]
+    assert texts(f, "S9") == statement(P31=NONE_COMPARED)
+
+
+def test_a_variant_that_the_policies_did_not_play(c):
+    off_the_lists(c, lambda arm, e: (arm, param_of(e)) == ("ppo", "P31"))
+    for k in [k for k in c.records if k[0] == "ppo" and k[1].endswith(".P31")]:
+        del c.records[k]
+    f = found(D.costs, c)
+    assert waits(f) == PAC_B_IN_S9 | {f"S9, {P31}: ppo": GONE.format(4)}
+    assert texts(f, "S9 P31") == [paragraph("P31", UNCHECKED)] and texts(f, "S9") == statement(P31=NONE_COMPARED)
 
 
 INSTEAD = ("This check changes one setting of the test worlds and shows it in the observation. In {n} of the 40 episodes compared, a trained policy did not price and order "
            "exactly as it does without this change, on {k} of the {K} SKU-days of {those}, although the design holds this input at its fixed value. The cause was a fault "
            "in {cause}. The figures are those of the frozen arm ({d}). They do not show how a policy that cannot see the cost holds up, nor whether it adapts.")
 MEASURE = "For the trained policies, those three variants therefore measure how robust a frozen policy that cannot see the cost is, not whether it adapts."
+AS_WITHOUT = ("This change reaches none of the inputs they read. On each pair the trained policies therefore price and order exactly as they do without it, and "
+              "only their costs are counted again.")
+ALIKE = "The trained policies still priced and ordered exactly as they do without this change."
+IN_PART = "This was checked on {n} of their {of} episodes with the change; for the rest there was no episode without it to compare with."
+UNCHECKED = "None of the trained policies' episodes with the change could be compared with one without it, so this run did not check that they price and order alike."
+S9_INPUTS = {"P31": ("the holding rate (holding_rate)", "every world in training has the same holding rate"),
+             "P32": ("the order fee (order_fee)", "every world in training has the same order fee"),
+             "P45": ("the disposal rate (disposal_rate)", "disposal costs nothing in any world in training")}
+
+
+def paragraph(param, last):
+    """Section 10's on a variant."""
+    what, why = S9_INPUTS[param]
+    return FRONT.format(what=what, why=why, formula="The tuned heuristic reads them by formula. ") + last
+
+
+def statement(**why):
+    """7.5's, and each variant of which it cannot be said."""
+    names = {"P31": "holding-rate", "P32": "order-fee", "P45": "disposal"}
+    return [" ".join([MEASURE, *(f"This cannot be said of the {names[p]} variant ({x})." for p, x in why.items())])]
 
 
 def held_fault(c, d, *episodes, cause="the feature map", param="P31"):
@@ -272,11 +400,11 @@ def test_a_decision_on_the_cause_releases_the_figures(c, made, monkeypatch, caus
     held_fault(c, made.fault, FIRST, cause=cause)
     c.records["ppo", f"{W1}.P31", 0, 100]["held_input_days"] = 179  # D38
     f = found(D.costs, c)
-    assert {r["mark"] for r in of(f, "costs", variant=P31)} == {f"1 of 40 episodes differ ({made.fault})"} and "waits" not in f.tables
+    assert {r["mark"] for r in of(f, "costs", variant=P31)} == {f"1 of 40 episodes differ ({made.fault})"} and waits(f) == PAC_B_IN_S9
     assert next((r["held_input_days"], r["episodes_with_another_count"]) for r in of(f, "costs", variant=P31, arm="ppo")) == ("7199 of 7200", 1)
     assert texts(f, "S9 P31") == [INSTEAD.format(n=1, k=1, K=6, those="that episode", cause=cause, d=made.fault)]
     assert texts(f, "S9") == [f"{MEASURE} This cannot be said of the holding-rate variant ({made.fault})."]
-    assert of(f, "play", variant=P31, arm="ppo") == [{"variant": P31, "arm": "ppo", "compared": 40, "differ": 1, "sku_days_that_differ": 1, "of_sku_days": 6,
+    assert of(f, "play", variant=P31, arm="ppo") == [{"variant": P31, "arm": "ppo", "episodes": 40, "compared": 40, "differ": 1, "sku_days_that_differ": 1, "of_sku_days": 6,
                                                       "money_checked": 39}]
 
 
@@ -291,8 +419,8 @@ def test_a_count_that_alone_is_wrong(c, made, cause):
     held_fault(c, made.fault, FIRST, cause=cause)
     f, told = found(D.costs, c), COUNT.format(n=1, cause=cause, d=made.fault)
     assert {r["mark"] for r in of(f, "costs", variant=P31)} == {f"the count of held-input days is not the expected one in 1 of 40 episodes ({made.fault})"}
-    assert next(r["held_input_days"] for r in of(f, "costs", variant=P31, arm="ppo")) == "7199 of 7200" and "waits" not in f.tables
-    assert texts(f, "S9 P31") == [f"{SHOWN}{told} The trained policies still priced and ordered exactly as they do without this change."] and texts(f, "S9") == [MEASURE]
+    assert next(r["held_input_days"] for r in of(f, "costs", variant=P31, arm="ppo")) == "7199 of 7200" and waits(f) == PAC_B_IN_S9
+    assert texts(f, "S9 P31") == [f"{SHOWN}{told} {ALIKE}"] and texts(f, "S9") == [MEASURE]
     c.records["ppo", f"{W1}.P42", 0, 100]["held_input_days"] = 1
     held_fault(c, made.fault, f"ppo/{W1}.P42/0/100", param="P42", cause=cause)
     f = found(D.costs, c)
@@ -311,7 +439,7 @@ def test_a_play_that_differs_before_the_counts_are_counted_again(c, made, monkey
     f = found(D.costs, c)
     assert {(r["mark"], r["input_counts"], r["held_input_days"], r["episodes_with_another_count"]) for r in of(f, "costs", variant=P31)} == {
         (f"1 of 40 episodes differ ({made.fault})", "held-input days: not yet counted again (T3.10)", "", "")}
-    assert texts(f, "S9 P31") == [INSTEAD.format(n=1, k=1, K=6, those="that episode", cause="the feature map", d=made.fault)] and "waits" not in f.tables
+    assert texts(f, "S9 P31") == [INSTEAD.format(n=1, k=1, K=6, those="that episode", cause="the feature map", d=made.fault)] and waits(f) == PAC_B_IN_S9
 
 
 def test_a_count_and_a_play_in_two_episodes(c, made, monkeypatch):
@@ -397,12 +525,8 @@ def test_a_variant_that_is_not_the_designs(c, monkeypatch, field, value, words):
 
 # ------------------------------------------------------------------------------------- 10. the sentence on held inputs
 def test_the_sentences_of_s9(c):
-    f, after = found(D.costs, c), ("This change reaches none of the inputs they read. On each pair the trained policies therefore price and order exactly as they do without it, and "
-                                   "only their costs are counted again.")
-    for param, what, why in (("P31", "the holding rate (holding_rate)", "every world in training has the same holding rate"),
-                             ("P32", "the order fee (order_fee)", "every world in training has the same order fee"),
-                             ("P45", "the disposal rate (disposal_rate)", "disposal costs nothing in any world in training")):
-        assert texts(f, f"S9 {param}") == [FRONT.format(what=what, why=why, formula="The tuned heuristic reads them by formula. ") + after]
+    f = found(D.costs, c)
+    assert [texts(f, f"S9 {param}") for param in S9_INPUTS] == [[paragraph(param, AS_WITHOUT)] for param in S9_INPUTS]
     assert texts(f, "S9 P42") == [] and texts(f, "S9") == [MEASURE]
 
 
@@ -435,6 +559,7 @@ def test_the_held_days_of_s9(c, param, days, words):
     f = found(D.costs, c)
     assert not of(f, "costs", variant=D.LABELS[param]) and len(of(f, "costs")) == 3 * 7
     assert waits(f)[f"S9, {D.LABELS[param]}"] == f"{words} there has another number of held-input days than the design gives (4.3). {NO_FIGURE}"
+    assert texts(f, "S9") == (statement(P31=NOT_PASSED) if param == "P31" else [MEASURE]), "7.5 speaks of the other three"
     del c.log.config["recount"]["S9"]
     f = found(D.costs, c)
     assert len(of(f, "costs")) == 4 * 7 and {(r["input_counts"], r["held_input_days"]) for r in of(f, "costs")} == {
@@ -658,7 +783,7 @@ def test_a_recount_in_the_state_under_a_first_closing_note(c, made):
     """Section 16: a note that names runs of the later state is not on file for the earlier one, and nothing is refused."""
     c.log.config["recount"] = {part: 10**6 for part in made.early}
     c.log = replace(c.log, first=True)
-    assert waits(found(D.regimes, c)) == {"S8": f"the held-input days of ppo's episodes there are not yet counted again (T3.10). {CITED}"}
+    assert waits(found(D.regimes, c)) == PAC_B | {"S8": f"the held-input days of ppo's episodes there are not yet counted again (T3.10). {CITED}"}
     assert waits(found(D.input_shares, c)) == dict.fromkeys(PLACES.values(), "not yet counted again (T3.10)")
     assert {r["input_counts"] for r in of(found(D.costs, c), "costs")} == {"held-input days: not yet counted again (T3.10)"}
 
@@ -689,8 +814,8 @@ def test_these_parts_in_the_one_result(made):
 def test_s9_waits_for_its_blocks(made):
     c = replace(made.c, closed={1: None})
     f = found(D.costs, c)
-    assert f.tables == {"waits": [{"what": "S9", "why": "block 2 was not read"}]} and f.sentences == []
-    assert waits(found(D.regimes, c)) == {"S8": f"block 2 was not read. {CITED}"}
+    assert f.tables.keys() == {"waits"} and waits(f) == PAC_B_IN_S9 | {"S9": "block 2 was not read"} and f.sentences == []
+    assert waits(found(D.regimes, c)) == PAC_B | {"S8": f"block 2 was not read. {CITED}"}
 
 
 def test_the_state_under_a_first_closing_note_waits_where_a_later_one_would_be_refused(made, monkeypatch):
