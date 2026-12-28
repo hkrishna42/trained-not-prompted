@@ -1,6 +1,10 @@
 """One registered run makes everything that 7.7 asks of T3.8: what the other modules of analysis/ add to confirm.py's result (T3.7d, T3.7e). The
 answers are in section 16 of docs/review_responses/T3.7d-expected.md, written before the code."""
 import json
+import os
+import runpy
+import subprocess
+import sys
 
 import constructed as C
 import pytest
@@ -9,6 +13,7 @@ from test_bound import WORDS
 from test_results import checked, table, the_size_of_the_constructed_design  # noqa: F401
 
 from analysis import confirm as A
+from analysis import describe as D
 from analysis import records as R
 
 W1, _ = C.WORLDS
@@ -133,3 +138,18 @@ def test_no_score_of_an_open_block_among_the_records_that_do_not_count(tmp_path,
     lab = C.base(tmp_path, swap={("llm-A", W1, 0): twice}, close=closed)
     c = R.check(R.load(lab.ledger, lab.runs, lab.save(), constructed=True), (1, 3))
     assert [(r["episode"], r["NS"], r["NS_that_counts"]) for r in A.tables_of(A.results(c, ("H2",)), c)["records_not_used"]] == rows
+
+
+@pytest.mark.filterwarnings("ignore:.*found in sys.modules")
+def test_the_program_gives_this_tasks_module_to_the_run(monkeypatch):
+    """The module that runs is the one that the others import, so a refusal of theirs is one of its own."""
+    given = []
+    monkeypatch.setattr(A, "main", lambda *, more: given.append(more))
+    runpy.run_module("analysis.confirm", run_name="__main__")
+    assert given == [(D.add,)]
+
+
+def test_a_refusal_ends_the_program():
+    ended = subprocess.run([sys.executable, "-m", "analysis.confirm", "checks", "--ledger", "none", "--runs", "none"], check=False, capture_output=True, text=True,
+                           cwd=R.ROOT, env={k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")})
+    assert (ended.returncode, ended.stderr.strip()) == (1, "refused: official records are read only by a run of kind analysis (10.3)")
