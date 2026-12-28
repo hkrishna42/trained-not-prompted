@@ -10,8 +10,9 @@
   6d18dd198b946b755cdd46cf97fdd9ca96e20d75 and `experiments/ppo/run.py` a5da0619f927763f30933dfd421d912deae20310. All others are as that page has
   them. Collected by the lead on the tested copy, before the runs: 218 tests in C.1, 349 in B.1, 1553 in B.2.
 - **D. T3.5b:** runs 1a to 1d, 2, 3 (`<before>` is a27e58676e43c1d6d5eea8f225658dc6158a4cd2, the merge's first parent), 4, 5, 6 and 7 of section 4 of
-  docs/review_responses/T3.5b-expected.md, word for word, in the order and with the limits that section gives. T3.5c's timed training (its run 4)
-  is not made once more here: D.7 holds the bytes of a training on the merged code against T3.5c's run 8a, and T3.5's pilot measures the time. The unchanged copies of breaks_t35c.py and breaks_t33b.py on
+  docs/review_responses/T3.5b-expected.md, word for word, in the order and with the limits that section gives. After D.7, with nothing
+  beside it, T3.5c's timed training once more on the merged code (its run 4, promised in docs/review_responses/T3.5c-round1.md, question 3): the command
+  of that page's run 4 with results/R-20261228-164111-a84b14/blobs/full.json, once. Its 20 checkpoints are held against the first round's. The unchanged copies of breaks_t35c.py and breaks_t33b.py on
   the merged code: the first is C.2; the second is one more run with C.2's command and `experiments/tests/breaks_t33b.py`, `--task T3.5b`.
 
 The four merges are made. Run-operator makes A, B and C, in this order; nothing else changes the checkout's code meanwhile.
