@@ -566,6 +566,21 @@ def test_a_source_without_a_gap_on_any_pair_has_no_figure(shop):
     assert not [r for table in ("arms_by_source", "seed_values") for r in res.closed[table] if r.get("group") == "edge"]
 
 
+def test_a_source_with_five_pairs_has_an_interval_without_bounds(shop):
+    """Five pairs have 32 patterns of signs, and 2/32 is more than 5%."""
+    for u in (1, 2, 3):
+        shop.add["oracle", u, 5] = -50
+    shop.play()
+    r = row(added(shop).tables["by_source"], comparison="C2.1", figure="difference", group="edge")
+    assert [r[k] for k in ("pairs", "estimate", "interval_95", "result")] == [5, "0.030", "no bound to no bound", "does not hold"]
+
+
+def test_a_slope_holds_only_if_its_second_intervals_lie_on_that_side_on_both_scales():
+    good, bad = (P.Figure(0.02, (0.01, 0.03), {"ppo": own}) for own in ((0.015, (0.005, 0.02)), (0.0, (-0.01, 0.02))))
+    says = "it no longer holds once the episodes that the trained policy lost to its own errors are scored at its lowest result"
+    assert [P.holds(1, x, {"ppo": "the trained policy"}) for x in ([good, bad], [bad, good], [good, good])] == [(False, says), (False, says), (True, "")]
+
+
 def test_a_result_against_us_and_an_error_of_the_arm_that_it_favours(shop):
     """ppo earns 0.2 of the gap less than the heuristic on each pair, and the heuristic lost its episode of pair u = 4 to a programming error."""
     for u in range(1, 9):
@@ -1448,6 +1463,18 @@ def test_in_the_copy_for_the_first_closing_note_small_groups_are_closed(whole, f
     assert {s["text"] for s in res.sentences if s["place"] in ("5.4 kinds", "5.4 items", "S14 C2.2")} == {P.HELD}
     assert row(res.closed["sentences"], place="5.4 items")["text"] == ITEMS and [row(res.closed["sentences"], place="S10 C2.1")["text"]] == said(found, "S10 C2.1")
     assert {r["place"]: r["not_yet"] for r in res.closed["sentences"] if "not_yet" in r} == {"S10 C1 llm-A": WAITS}
+
+
+def test_in_that_copy_a_source_with_enough_items_stays_open(whole, monkeypatch):
+    monkeypatch.setattr(P, "TEN", 2)
+    now, copy = added(whole), added(whole, first=True)
+    assert copy.tables["by_source"] == now.tables["by_source"] and said(copy, "S10 C2.1") == said(now, "S10 C2.1") != [NOT_PUBLIC]
+
+
+def test_the_row_without_the_class_gives_the_reason_of_a_larger_group(whole, monkeypatch):
+    """With three in the place of ten: the class is on two items, and five have a pair outside it."""
+    monkeypatch.setattr(P, "TEN", 3)
+    assert row(added(whole).tables["without_class"], comparison="C2.2")["note"].endswith(f"; {WOULD_FOLLOW}")
 
 
 def test_a_sentence_is_as_open_as_the_row_that_has_its_figures(shop, monkeypatch):
