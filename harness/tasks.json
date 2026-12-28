@@ -1700,6 +1700,22 @@
     "test-engineer"
    ],
    "gate": "G3"
+  },
+  {
+   "id": "T3.5b",
+   "phase": "3",
+   "title": "The days that were played stand: the runner keeps them, and a retry plays them from file",
+   "owner": "llm-engineer",
+   "deps": [
+    "T2.9b",
+    "T3.5a"
+   ],
+   "accept": "Protocol 10.4, 10.5, 9.4 and 4.7 as the supplement to T2.9b leaves them, built in experiments/evaluate.py and experiments/llm_client.py. (1) In an official run the runner keeps on disk, day by day, every answer that it received in the episode being played, one file for each episode, under blobs/, and the file stays with the run. (2) A retry, or an episode that a budget stop broke off, names the first attempt and plays from its file up to the last day with an answer; from the next day on it plays the arm's own answers. The runner plays from a file only if its sha256 is the one in the ledger or in the note, and stops if it is not. Finished episodes of an arm that plays several in a run are played anew and compared, as 10.4 says. (3) For an arm that calls a model the file is the call log: a reply is handed down without a call if the prompt has the logged hash, and new calls start where 10.4 says. Lines from file carry a charge of 0 and the first attempt's ID, api_calls counts them, and calls_from_file says how many they are. (4) The result gives the first attempt's ID, the number of days played from file, and the number of those on which the arm now answered otherwise. (5) Tests by test-engineer come first, each failing without its condition: the list of ledger event 3619. (6) In dev and smoke runs nothing changes, shown by a comparison from main. The fallback days and the new start of policy-as-code are T4.6's part, and no official run of that arm is made before it. Merged after T3.5a, before the first official run that plays an episode, and before T4.4 freezes evaluate.py. A registered run from main shows the tests passing.",
+   "review": [
+    "prof-rl",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
   }
  ]
 }
