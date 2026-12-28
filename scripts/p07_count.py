@@ -42,6 +42,7 @@ def count(worlds: list[dict], seeds=SEEDS) -> dict:
         "bound_skus": int(bound.any(axis=(0, 1)).sum()), "share_bound": share, "value_share_bound": value_share,
         "share_above_5pct": share > 0.05, "value_share_above_5pct": value_share > 0.05,
         "cover_min_days": float(cover.min()), "cover_below_10_days": bool(cover.min() < 10),
+        "cover_below_10_days_where_bound": bool((cover[bound] < 10).any()),
         "cut_skus": int(cut.any(axis=(0, 1)).sum()),
         "ratio": {**dict(zip(("min", "p05", "p50", "p95", "max"), np.quantile(ratio, [0, .05, .5, .95, 1]).tolist(), strict=True)),
                   "seed_sd_median": float(np.median(ratio.std(axis=1)))},
@@ -49,7 +50,8 @@ def count(worlds: list[dict], seeds=SEEDS) -> dict:
 
 
 def held_back(found: dict) -> dict:
-    """Page, section 4: a share that is the figure of one to four SKUs, bound or not bound, is left out."""
+    """Page, section 4: what may be printed. One SKU's figures are rounded; a share of one to four SKUs is left out."""
+    found = {**found, "cover_min_days": round(found["cover_min_days"], 1), "ratio": {k: round(v, 2) for k, v in found["ratio"].items()}}
     if any(0 < n < 5 for n in (found["bound_skus"], found["skus"] - found["bound_skus"])):
         return {**found, "share_bound": None, "value_share_bound": None}
     return found
