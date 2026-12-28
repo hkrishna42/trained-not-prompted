@@ -6,7 +6,8 @@ from multiprocessing.pool import ThreadPool
 
 import breaks_t42d as kit
 
-TS = "experiments/tests/test_train_seed.py"
+TS, TC = "experiments/tests/test_train_seed.py", "experiments/tests/test_compiled.py"
+TB, AP = "tests/runner/test_bytecode.py", "tests/runner/test_arm_process.py"
 NEEDED = "if (a.arm in TRAINED) != (a.train_seed is not None):"
 GIVEN = "        if checkpoint:\n            Path(tmp, CHECKPOINT).write_bytes(checkpoint)\n"
 HASHED = '''        own, (cmd, env) = arm_path(arm), arm_start(arm, tmp)
@@ -14,7 +15,9 @@ HASHED = '''        own, (cmd, env) = arm_path(arm), arm_start(arm, tmp)
         files = {name: sha256(f.read_bytes()) for name, f in files.items()}
 '''
 LISTED = '(state, name) == ("intact", f"arm:{arm}")'
-kit.AP = kit.EV = kit.RR = TS  # result.json gives the sha256 of these
+PLACE = "sys.pycache_prefix if arm in PRIVILEGED else None"
+THREADS = 'OMP_NUM_THREADS="1", VECLIB_MAXIMUM_THREADS="1", TMPDIR=tmp)'
+kit.AP, kit.EV, kit.RR = TS, TC, TB  # result.json gives the sha256 of these
 kit.ThreadPool = lambda _: ThreadPool(2)
 kit.BREAKS = [  # old text, new text, test file, the names of the tests that should notice
     (NEEDED, "if a.arm not in TRAINED and a.train_seed is not None:", TS, "does_not_play_without"),
@@ -42,6 +45,27 @@ kit.BREAKS = [  # old text, new text, test file, the names of the tests that sho
     ("any(f.is_relative_to(x) for x in frozen)", "f in frozen", TS, "plays_the_frozen"),
     # the checkpoints of a training run
     ("d = one(given=given, checkpoint=checkpoint and base64.b64encode(checkpoint).decode())", "d = one(given=given)", TS, "training_run"),
+    # what Python plays is what the sources hold: an arm's, and the runner's own, each where the process that loads them looks
+    (f"or other_code(files, {PLACE}))", "or [])", TB, "other_code and own and not date"),
+    (PLACE, "sys.pycache_prefix", TB, "other_code and such"),
+    (PLACE, "None", TC, "reference_arms"),
+    ("own = [here, *Path(", "own = [*Path(", TC, "runners_own_files_are"),
+    ('*Path(storegym.__file__).parent.rglob("*.py"), ', "", TB, "other_code and installed"),
+    (', *([here.with_name("llm_client.py")] if arm in MODEL_ARMS else [])]', "]", TB, "other_code and client"),
+    ('else [here, *(ROOT / "src" / "storegym")', 'else [*(ROOT / "src" / "storegym")', TB, "other_code and elsewhere and not such"),
+    ("*other_code(own, sys.pycache_prefix), *other_code(its)}", "*other_code(own, sys.pycache_prefix)}", TB, "other_code and src"),
+    ("*other_code(own, sys.pycache_prefix), ", "*other_code(own), ", TC, "runners_own_files_are"),
+    ("    if other := compiled_faults(a.arm): ", '    if os.environ.get("HARNESS_RUN_KIND") == "official" and (other := compiled_faults(a.arm)): ',
+     TC, "any_kind"),
+    ('.get_code("x") != x.source_to_code(f.read_bytes(), str(f))]', '.get_code("x").co_code != x.source_to_code(f.read_bytes(), str(f)).co_code]',
+     TC, "looks_for_it"),
+    ("    sys.pycache_prefix, sys.dont_write_bytecode = prefix, True ", "    sys.pycache_prefix = prefix ", TB, "leaves_none and nothing"),
+    ("        sys.pycache_prefix, sys.dont_write_bytecode = mine\n", "        pass\n", TC, "looks_for_it"),
+    ("    if sys.flags.optimize:\n", "    if False:\n", TB, "asserts"),
+    # one thread, in the arm's process and in the episode's
+    ('"VECLIB_MAXIMUM_THREADS": "1", ', "", AP, "arguments_and_variables"),
+    (THREADS, 'OMP_NUM_THREADS="1", TMPDIR=tmp)', AP, "one_thread"),
+    (THREADS, 'VECLIB_MAXIMUM_THREADS="1", TMPDIR=tmp)', AP, "one_thread"),
 ]
 
 if __name__ == "__main__":
