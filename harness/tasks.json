@@ -240,7 +240,13 @@
    "owner": "calibration-analyst",
    "deps": [
     "T2.1",
-    "T1.9"
+    "T1.9",
+    "T2.4a",
+    "T2.4b",
+    "T2.4c",
+    "T2.6c",
+    "T2.3e",
+    "T2.10a"
    ],
    "accept": "A count model with price, weekday, events, SNAP days and trend is fitted on a stated store and SKU rule; stockout censoring and zero inflation are handled explicitly; a time-split holdout reports interval calibration and residual checks; weak price identification is flagged, not hidden. docs/calibration_report.md uses generated figures only.",
    "review": [
@@ -270,7 +276,9 @@
    "deps": [
     "T2.3",
     "T2.4",
-    "T2.5"
+    "T2.5",
+    "T0.10",
+    "T2.5a"
    ],
    "accept": "World families exist as configs; a unit test proves test and shift worlds share no store-window or parameter draw with train and dev.",
    "review": [
@@ -353,7 +361,10 @@
    "phase": "2",
    "title": "Freeze the simulator and seal the test worlds",
    "owner": "lead",
-   "deps": [],
+   "deps": [
+    "T2.9c",
+    "T2.7c"
+   ],
    "accept": "./h freeze add sim and test-worlds cover the simulator code, the calibrated parameters and the test and shift configs; tag sim-v1 is pushed.",
    "review": [],
    "needs_gate": "G2"
@@ -423,7 +434,9 @@
    "owner": "rl-engineer",
    "deps": [
     "T3.4",
-    "T2.12"
+    "T2.12",
+    "T3.5b",
+    "T3.5c"
    ],
    "accept": "Three seeds on dev worlds give learning curves and a variance estimate; the protocol's seed rule is applied and recorded as a decision before any test run.",
    "review": [
@@ -439,7 +452,9 @@
    "deps": [
     "T3.1",
     "T3.2",
-    "T3.5"
+    "T3.5",
+    "T3.3e",
+    "T3.6a"
    ],
    "accept": "Each tier-1 arm gets one lab-autoresearch loop with the iteration budget fixed in the protocol, on dev worlds only, every attempt logged; each arm is then frozen with ./h freeze add arm:<name>.",
    "review": [
@@ -552,7 +567,8 @@
    "title": "Cost pilot on dev worlds",
    "owner": "llm-engineer",
    "deps": [
-    "T4.2"
+    "T4.2",
+    "T3.5b"
    ],
    "accept": "One 30-day dev episode per model gives tokens and cost per simulated day and a campaign estimate; if the estimate exceeds the cap, a question goes to Hari before any more spend.",
    "review": [
@@ -567,7 +583,11 @@
    "owner": "llm-engineer",
    "deps": [
     "T4.3",
-    "T2.12"
+    "T2.12",
+    "T3.3e",
+    "T2.9c",
+    "T4.4a",
+    "T4.4b"
    ],
    "accept": "Prompts are tuned on dev worlds only within the declared number of attempts; prompts and exact model IDs are frozen as arm:llm-<name>.",
    "review": [
@@ -596,9 +616,10 @@
    "owner": "llm-engineer",
    "deps": [
     "T4.1",
-    "T2.12"
+    "T2.12",
+    "T4.6a"
    ],
-   "accept": "A model writes and revises policy.py through the lab-autoresearch loop on dev worlds with a fixed iteration budget; the final file is frozen.",
+   "accept": "A model writes and revises policy.py through the lab-autoresearch loop on dev worlds with a fixed iteration budget; the final file is frozen. Also held by this acceptance (event 3619, protocol 10.10): the fallback days and the ends of the process are on file.",
    "review": [
     "prof-rl"
    ],
@@ -742,7 +763,7 @@
    "deps": [
     "T5.5"
    ],
-   "accept": "Paired comparison of trained against untrained and against the prompted models; claims registered.",
+   "accept": "Paired comparison of trained against untrained and against the prompted models; claims registered. Also held by this acceptance (event 3705): the integrity-auditor's recount of the fallback days in sft-v1 is on file before the run that is cited.",
    "review": [
     "prof-stats"
    ],
@@ -1022,7 +1043,12 @@
    "owner": "baseline-engineer",
    "deps": [
     "T3.1",
-    "T3.3"
+    "T3.3",
+    "T3.5a",
+    "T3.3b",
+    "T4.2d",
+    "T3.5b",
+    "T3.3e"
    ],
    "accept": "oracle-list (the oracle with every price held at list) is built; registered dev runs of naive, the oracle, oracle-list and the heuristic's attempts 0 to 5 exist on the protocol's pilot worlds (protocol v1.3 section 10.1); the pricing share PS = 1 - NS(oracle-list) and the heuristic's dev NS are reported with the protocol's fixed sentences (sections 5.6 and 13); no pilot result changes the simulator, the margin band, the shift grid, the arms, budgets, hypotheses or analysis.",
    "review": [
@@ -1218,7 +1244,7 @@
    "deps": [
     "T2.6"
    ],
-   "accept": "A registered run from main reports, for each world family on train and dev, how many (world, seed) pairs the P07 check refuses at Q_max = 64, under the capacity rule the post-freeze amendment adopts. It runs before any test world is sealed, and its result goes to the board at G2.",
+   "accept": "A registered run from main reports, for each world family on train and dev, unshifted and at `s_D` = +1: the share of (world, seed, SKU) whose capacity the bound of `Q_max` cases sets; their share of expected sales value at list; the smallest cover in days, the capacity over the true mean demand at list; how many SKUs have their opening stock cut, at L = 1 and at the outermost lead time; and the spread over seeds of `cap_i / (D_cap x true mean demand at list)`. It plays no arm. It runs before any test world is sealed, and its result goes to the board at G2 with P07's revisit rule.",
    "review": [
     "prof-or"
    ],
@@ -1694,7 +1720,7 @@
     "T2.9b",
     "T3.7b"
    ],
-   "accept": "The counting code of T3.7b (analysis/confirm.py, analysis/records.py and what they use) does what the supplement of T2.9b says (docs/review_responses/T2.9b-supplement.md, items on 10.3 and 7.1), once those words are in force: an episode that any attempt ended by the arm's own programming error keeps that cause, whatever came after it, attempts in runs made stale by 10.6 aside; once a score of the block had been read, a test of 7.5 or 8.5 rejects only if it rejects under every closing note, and the outcomes under each are printed side by side; the number of pairs that each T_k rests on, and the number of pairs on which a seed of ppo is missing for a reason other than its own errors, stand beside the figures; what 10.3 now says of a new run that started before the decision and its review. Each rule has a test on constructed inputs, written before the code with its answer worked out by hand, that fails on the code of today and on a deliberate break of the rule: the two cases of event 3566 (with 3567) are among them. Nothing else that T3.7b prints changes: a comparison on its constructed campaigns shows it. The test run of analysis/tests is made from main after the merge. It closes before T3.7a runs the code on dev output and freezes it, and before the first official run.",
+   "accept": "The counting code of T3.7b (analysis/confirm.py, analysis/records.py and what they use) does what the supplement of T2.9b says (docs/review_responses/T2.9b-supplement.md, items on 10.3 and 7.1), once those words are in force: an episode that any attempt ended by the arm's own programming error keeps that cause, whatever came after it, attempts in runs made stale by 10.6 aside; once a score of the block had been read, a test of 7.5 or 8.5 rejects only if it rejects under every closing note, and the outcomes under each are printed side by side; the number of pairs that each T_k rests on, and the number of pairs on which a seed of ppo is missing for a reason other than its own errors, stand beside the figures; what 10.3 now says of a new run that started before the decision and its review. Each rule has a test on constructed inputs, written before the code with its answer worked out by hand, that fails on the code of today and on a deliberate break of the rule: the two cases of event 3566 (with 3567) are among them. Nothing else that T3.7b prints changes: a comparison on its constructed campaigns shows it. The test run of analysis/tests is made from main after the merge. It closes before T3.7a runs the code on dev output and freezes it, and before the first official run. Also held by this acceptance (events 3618, 3750, 3756, 4004 finding 3, 4405, 4641, 4676, D-0381, D-0389, protocol 10.10): 7.6, H4's condition 1 and 13.4's title under more than one closing note; which failures count; a file that somebody removed; a model that its own errors put behind; a run under a waiver of the harness does not count and is printed with its reason; the code stops at a waived run of a block that no decision of 10.4 names, reviewed by prof-stats and the integrity-auditor and approved by Hari.",
    "review": [
     "prof-stats",
     "test-engineer"
@@ -1710,7 +1736,7 @@
     "T2.9b",
     "T3.5a"
    ],
-   "accept": "Protocol 10.4, 10.5, 9.4 and 4.7 as the supplement to T2.9b leaves them, built in experiments/evaluate.py and experiments/llm_client.py. (1) In an official run the runner keeps on disk, day by day, every answer that it received in the episode being played, one file for each episode, under blobs/, and the file stays with the run. (2) A retry, or an episode that a budget stop broke off, names the first attempt and plays from its file up to the last day with an answer; from the next day on it plays the arm's own answers. The runner plays from a file only if its sha256 is the one in the ledger or in the note, and stops if it is not. Finished episodes of an arm that plays several in a run are played anew and compared, as 10.4 says. (3) For an arm that calls a model the file is the call log: a reply is handed down without a call if the prompt has the logged hash, and new calls start where 10.4 says. Lines from file carry a charge of 0 and the first attempt's ID, api_calls counts them, and calls_from_file says how many they are. (4) The result gives the first attempt's ID, the number of days played from file, and the number of those on which the arm now answered otherwise. (5) Tests by test-engineer come first, each failing without its condition: the list of ledger event 3619. (6) In dev and smoke runs nothing changes, shown by a comparison from main. The fallback days and the new start of policy-as-code are T4.6's part, and no official run of that arm is made before it. Merged after T3.5a, before the first official run that plays an episode, and before T4.4 freezes evaluate.py. A registered run from main shows the tests passing.",
+   "accept": "Protocol 10.4, 10.5, 9.4 and 4.7 as the supplement to T2.9b leaves them, built in experiments/evaluate.py and experiments/llm_client.py. (1) In an official run the runner keeps on disk, day by day, every answer that it received in the episode being played, one file for each episode, under blobs/, and the file stays with the run. (2) A retry, or an episode that a budget stop broke off, names the first attempt and plays from its file up to the last day with an answer; from the next day on it plays the arm's own answers. The runner plays from a file only if its sha256 is the one in the ledger or in the note, and stops if it is not. Finished episodes of an arm that plays several in a run are played anew and compared, as 10.4 says. (3) For an arm that calls a model the file is the call log: a reply is handed down without a call if the prompt has the logged hash, and new calls start where 10.4 says. Lines from file carry a charge of 0 and the first attempt's ID, api_calls counts them, and calls_from_file says how many they are. (4) The result gives the first attempt's ID, the number of days played from file, and the number of those on which the arm now answered otherwise. (5) Tests by test-engineer come first, each failing without its condition: the list of ledger event 3619. (6) In dev and smoke runs nothing changes, shown by a comparison from main. The fallback days and the new start of policy-as-code are T4.6's part, and no official run of that arm is made before it. Merged after T3.5a, before the first official run that plays an episode, and before T4.4 freezes evaluate.py. A registered run from main shows the tests passing. Also held by this acceptance (events 3638, 3647, 3750, 3776, 4216, 4619, 4633, D-0381, D-0389, D-0400, D-0406): the counts that an arm's process hands back; two repaired tests; llm.mock in a retry from file; an episode that goes on from its file in more than one further run; a lost file and the days asked anew; an official run of any arm starts from the main checkout; what the reviews of T3.5a and T3.3b left; one official training at a small size in a throwaway lab.",
    "review": [
     "prof-rl",
     "integrity-auditor"
