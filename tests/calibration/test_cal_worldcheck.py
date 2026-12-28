@@ -6,7 +6,7 @@ from collections import Counter
 
 import numpy as np
 import pytest
-from runkit import world
+from runkit import groups, numbers, world
 
 from analysis.calibration import fit, rules, worldcheck
 from storegym.world import GRID
@@ -14,11 +14,10 @@ from storegym.world import GRID
 LIST = 5
 
 
-@pytest.fixture(scope="module")
-def checked(done, tmp_path_factory):
-    """(the check's open report, the worlds, the report with small groups too): two train and two dev worlds, with ln r
-    drawn as 5.2 step 4 says."""
-    folder, rng, worlds = tmp_path_factory.mktemp("worlds"), np.random.default_rng(1), []
+def check_worlds(done, folder):
+    """(the program's open report, the worlds, its closed one with the small groups): two train and two dev worlds, with
+    ln r drawn as 5.2 step 4 says."""
+    rng, worlds = np.random.default_rng(1), []
     s, loading = (np.array([x[k] for x in done.skus]) for k in ("s", "loading"))
     drawn = np.array([x["source"] in ("data", "weak") for x in done.skus])
     for w in (0, 1):
@@ -29,7 +28,22 @@ def checked(done, tmp_path_factory):
             ranges = worlds[-1]["skus"]["price_range"]  # every other SKU may not go above list, which then is no corner
             worlds[-1]["skus"]["price_range"] = [[lo, LIST if i % 2 else hi] for i, (lo, hi) in enumerate(ranges)]
             (folder / f"{store}-{w}.json").write_text(json.dumps(worlds[-1]))
-    return worldcheck.check(done.out, [folder]), worlds, worldcheck.check(done.out, [folder], few=1)
+    out = folder / "run"
+    out.mkdir()
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("HARNESS_RUN_DIR", str(out))
+        worldcheck.main([str(done.out), str(folder)])
+    return json.loads((out / "result.json").read_text()), worlds, json.loads((out / "blobs" / fit.WHOLE).read_text())
+
+
+@pytest.fixture(scope="module")
+def checked(done, tmp_path_factory):
+    return check_worlds(done, tmp_path_factory.mktemp("worlds"))
+
+
+@pytest.fixture(scope="module")
+def checked_few(few, tmp_path_factory):
+    return check_worlds(few, tmp_path_factory.mktemp("few_worlds"))
 
 
 @pytest.mark.parametrize("r,best,gain", [(3 ** (-1 / 3), 7, 0.086), (1 / 1.2, 6, 0.019), (1.0, LIST, 0.0), (1.2, LIST, 0.0), (3 ** (1 / 3), 4, 0.102)])
@@ -57,13 +71,13 @@ def test_corners_and_gains_are_counted_by_source(done, checked):
             count[source] = count.get(source, 0) + 1
             corners[source] = corners.get(source, 0) + (best in (lo, hi) and best != LIST)
             gains.setdefault(source, []).append(profit[best] / profit[LIST] - 1)
-    assert {k: (v["sku_worlds"], v["corners"]) for k, v in report["corners"].items()} == {k: (n, corners[k]) for k, n in count.items()}
+    of_source = Counter(x["source"] for x in done.skus)
+    assert whole["corners"] == {k: {"items": of_source[k], "sku_worlds": n, "corners": corners[k], "share": pytest.approx(corners[k] / n)} for k, n in count.items()}
     for k, v in gains.items():
-        got, small = whole["static_gain_over_list"][k], sum(x["source"] == k for x in done.skus) < 5
-        assert (got["median"], got["p90"]) == pytest.approx((np.median(v), np.quantile(v, 0.9)), abs=1e-9)
-        assert report["static_gain_over_list"][k] == ({"n": len(v)} if small else got)
-    assert all(report["corners"][k]["corners"] == 0 for k in ("edge_inelastic", "edge_elastic", "wrong_sign") if k in count)  # by construction
-    assert report["too_many_corners"] == (corners["data"] > 0.1 * count["data"])
+        got = whole["static_gain_over_list"][k]
+        assert (got["items"], got["median"], got["p90"]) == (of_source[k], pytest.approx(np.median(v), abs=1e-9), pytest.approx(np.quantile(v, 0.9), abs=1e-9))
+    assert all(whole["corners"][k]["corners"] == 0 for k in ("edge_inelastic", "edge_elastic", "wrong_sign") if k in count)  # by construction
+    assert report["too_many_corners"] == whole["too_many_corners"] == (corners["data"] > 0.1 * count["data"])
 
 
 def test_only_more_than_a_tenth_of_corners_is_too_many(done, checked, tmp_path, monkeypatch):
@@ -81,34 +95,30 @@ def test_only_more_than_a_tenth_of_corners_is_too_many(done, checked, tmp_path, 
     for limit, too_many in ((share, False), (0.99 * share, True)):
         monkeypatch.setattr(worldcheck, "CORNER_LIMIT", limit)
         report = worldcheck.check(done.out, [tmp_path])
-        assert report["metrics"]["data_corner_share"] == pytest.approx(share) and report["too_many_corners"] == too_many
+        assert report["corners"]["data"]["share"] == pytest.approx(share) and report["too_many_corners"] == too_many
 
 
 def test_the_draws_spread_is_set_beside_the_departments_standard_error(done, checked):
-    report, worlds, whole = checked
+    _, worlds, whole = checked
     train, seen = [w for w in worlds if w["family"] == "train"], 0
-    for x, shown in zip(whole["departments"], report["departments"], strict=True):
-        mine = [i for i, g in enumerate(done.dept) if g == x["dept"] and done.skus[i]["source"] in ("data", "weak")]
-        assert x["drawn_skus"] == len(mine)
-        assert x["s_d"] == next(g["s_d"] for g in done.fitted["departments"] if g["dept"] == x["dept"])
+    for x, g in zip(whole["departments"], done.fitted["departments"], strict=True):
+        mine = [i for i, dept in enumerate(done.dept) if dept == g["dept"] and done.skus[i]["source"] in ("data", "weak")]
         means = [np.mean([math.log(w["skus"]["draw_r"][i]) for i in mine]) for w in train]
-        assert x["sd_of_mean_log_r"] == (pytest.approx(np.std(means, ddof=1)) if mine else None)
-        assert shown == (x if len(mine) >= 5 else {**x, "sd_of_mean_log_r": None})
+        assert x == {"dept": g["dept"], "items": int((done.dept == g["dept"]).sum()), "s_d": g["s_d"],
+                     "drawn": {"items": len(mine), "sd_of_mean_log_r": pytest.approx(np.std(means, ddof=1)) if mine else None}}
         seen += len(mine) > 1
     assert seen  # with one SKU its spread and that of the mean are the same number
 
 
 def test_the_fits_side_of_the_report(done, checked):
-    report, _, whole = checked
+    _, _, report = checked
     assert report["classification_band"] == done.result["classification_band"] and report["classification_band"]["ledger_seq"] > 0
     assert report["criterion"] == done.result["criterion"] and all(d["ledger_seq"] > 0 for d in report["criterion"]["decisions"])
     assert report["selected"] == done.result["selected"] and report["source_counts"] == done.result["source_counts"]
     for name, x in report["beta_tilde"].items():
         values = [k["beta_tilde"] for k in done.skus if k["shelf_class"] == name]
-        assert x["n"] == len(values) and x["wrong_sign"] == sum(v >= 0 for v in values)
-        assert not values or whole["beta_tilde"][name]["median"] == pytest.approx(np.median(values))
-        assert x.get("median") == (whole["beta_tilde"][name]["median"] if len(values) >= 5 else None)
-    assert report["level_correlation"] == done.result["level_correlation"]  # E3
+        assert x["items"] == len(values) and x["wrong_sign"] == sum(v >= 0 for v in values) and x["median"] == pytest.approx(np.median(values))
+    assert report["level_correlation"] == done.whole["level_correlation"]  # E3
     assert report["s"]["median"] == pytest.approx(np.median([x["s"] for x in done.skus]))
     assert report["loading"]["p90"] == pytest.approx(np.quantile([x["loading"] for x in done.skus], 0.9)) and report["loadings_floored_at_0"] == done.result["loadings_floored_at_0"]
     masses = [m["truncated_mass"] for m, x in zip(done.sku_report, done.skus, strict=True) if x["source"] in ("data", "weak")]
@@ -156,33 +166,33 @@ def test_wrong_signs_and_worlds_are_counted(done, checked, tmp_path):
     table["fitted"]["skus"][i]["beta_tilde"], shelf = 0.3, table["fitted"]["skus"][i]["shelf_class"]
     table["fitted"]["windows"].insert(0, table["fitted"]["windows"][0])
     (tmp_path / "fit" / "blobs" / "parameters.json").write_text(json.dumps(table))
-    (tmp_path / "fit" / "result.json").write_text((done.out / "result.json").read_text())
+    (tmp_path / "fit" / "blobs" / fit.WHOLE).write_text((done.out / "blobs" / fit.WHOLE).read_text())
     for k, w in enumerate(checked[1] + [{**w, "world_id": f"{w['world_id']}, again"} for w in checked[1] if w["family"] == "train"]):
         (tmp_path / "worlds" / f"{k}.json").write_text(json.dumps(w))
     report = worldcheck.check(tmp_path / "fit", [tmp_path / "worlds"])
-    now, before = report["beta_tilde"], checked[0]["beta_tilde"]
+    now, before = report["beta_tilde"], checked[2]["beta_tilde"]
     assert {c: now[c]["wrong_sign"] - before[c]["wrong_sign"] for c in now} == {c: c == shelf for c in now}
     assert (report["worlds"]["train"], report["worlds"]["dev"], report["metrics"]["worlds"]) == (4, 2, 6)
 
 
-def test_groups_of_fewer_than_five_skus_give_their_count_only(done, checked, tmp_path):
-    """Event 2914, on D-0307. With a limit above the set's number of SKUs every group is too small; with 1 none is."""
-    whole = checked[2]
-    n = sum(x["source"] in ("data", "weak") for x in done.skus)
-    for k, w in enumerate(checked[1]):
-        (tmp_path / f"{k}.json").write_text(json.dumps(w))
-    most = max(x["drawn_skus"] for x in whole["departments"])
-    report, enough, for_one = (worldcheck.check(done.out, [tmp_path], few=few) for few in (1000, n, most))
-    assert report["truncated_mass"] == {"n": n} and all(set(x) == {"n"} for x in (report["s"], report["loading"], *report["static_gain_over_list"].values()))
-    assert all(set(x) == {"n", "wrong_sign"} for x in report["beta_tilde"].values())
-    assert all(x["sd_of_mean_log_r"] is None for x in report["departments"]) and any(x["sd_of_mean_log_r"] for x in whole["departments"])
-    assert enough["truncated_mass"] == whole["truncated_mass"]  # as many as the limit are enough
-    skus = Counter(x["source"] for x in done.skus)
-    few = min(skus.values()) + 1  # the smallest source is one short of it
-    gains = worldcheck.check(done.out, [tmp_path], few=few)["static_gain_over_list"]
-    assert {k: set(x) == {"n"} for k, x in gains.items()} == {k: n < few for k, n in skus.items()} and max(skus.values()) >= few
-    assert for_one["departments"] == [x if x["drawn_skus"] == most else x | {"sd_of_mean_log_r": None} for x in whole["departments"]]
-    assert n >= 5 and whole["truncated_mass"] == checked[0]["truncated_mass"] and all("median" in x for x in whole["static_gain_over_list"].values())
+def test_groups_of_fewer_than_five_skus_give_their_count_only(few, checked_few):
+    """D-0329, on departments of five, four and one item, with the numbers by item from the fit's closed files and from the
+    worlds. What is shown of the larger groups is what the closed report has."""
+    report, worlds, whole = checked_few
+    says, small = {"says": fit.TOO_FEW}, [g for g in groups(whole) if 0 < g["items"] < 5]
+    of_items = [few.sku_report, *(g for w in worlds for g in (w["skus"]["draw_r"], worldcheck.static_optimum(worldcheck.load_world(w))[1].tolist()))]
+    rest = {k: v for k, v in report.items() if k not in ("static_gain_over_list", "beta_tilde", "s", "loading", "truncated_mass")}  # quantiles and ends, each over five SKUs or more
+    for closed in (numbers(small), numbers(of_items)):
+        assert len(closed) > 20 and not closed & numbers(rest)
+    assert all(set(g) - {"dept"} == {"items", "says"} for g in groups(report) if 0 < g["items"] < 5)
+    first = whole["departments"][0]
+    assert first["items"] == 5 > first["drawn"]["items"] > 0  # the department is large enough, and its drawn SKUs are not
+    assert report["departments"] == [{**first, "drawn": {"items": first["drawn"]["items"], **says}}, {"dept": "FOODS_2", "items": 4, **says}, {"dept": "FOODS_3", "items": 1, **says}]
+    of_source, of_class = (Counter(x[k] for x in few.skus) for k in ("source", "shelf_class"))
+    assert max(of_source.values()) >= 5 > min(of_source.values()) and max(of_class.values()) < 5
+    for name, sizes in (("corners", of_source), ("static_gain_over_list", of_source), ("beta_tilde", of_class)):
+        assert report[name] == {k: whole[name][k] if n >= 5 else {"items": n, **says} for k, n in sizes.items()}
+    assert report["s"] == whole["s"] and report["truncated_mass"] == whole["truncated_mass"] and report["too_many_corners"] == whole["too_many_corners"]
 
 
 def test_the_report_holds_no_list_of_estimates(checked):
@@ -193,13 +203,16 @@ def test_the_report_holds_no_list_of_estimates(checked):
     assert max(sum(isinstance(v, float) for v in x) for x in lists(json.loads(json.dumps(checked[0], default=fit.plain)))) <= 2
 
 
-def test_the_program_writes_its_report(done, tmp_path, monkeypatch):
-    for store in done.split["train_dev"]:
-        for w in (0, 1):
-            (tmp_path / f"{store}-{w}.json").write_text(json.dumps(world(done, store, w)))
+def test_the_program_reads_files_as_well_as_folders_and_needs_a_run(done, checked, tmp_path, monkeypatch):
+    files = []
+    for k, w in enumerate(checked[1]):
+        files.append(str(tmp_path / f"{k}.json"))
+        (tmp_path / f"{k}.json").write_text(json.dumps(w))
     monkeypatch.setenv("HARNESS_RUN_DIR", str(tmp_path / "run"))
     (tmp_path / "run").mkdir()
-    worldcheck.main([str(done.out), *(str(f) for f in sorted(tmp_path.glob("*.json")))])
-    r, whole = (json.loads((tmp_path / "run" / name).read_text()) for name in ("result.json", "blobs/result_with_small_groups.json"))
-    assert r["metrics"]["data_corner_share"] == r["corners"]["data"]["share"] and r["data_origin"] == "simulated"
-    assert whole["s"] == r["s"] and all("median" in x for x in whole["static_gain_over_list"].values())
+    worldcheck.main([str(done.out), *files])
+    r = json.loads((tmp_path / "run" / "result.json").read_text())
+    assert {**r, "worlds": 0} == {**checked[0], "worlds": 0} and r["data_origin"] == "simulated" and r["metrics"] == {"worlds": 4}
+    monkeypatch.delenv("HARNESS_RUN_DIR")
+    with pytest.raises(SystemExit):
+        worldcheck.main([str(done.out), *files])

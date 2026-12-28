@@ -7,8 +7,10 @@ The folder is an argument and has no default. The output goes to $HARNESS_RUN_DI
 - result.json: what T2.4 reports, pooled over a department, a shelf-life class, a source or all SKUs. Like the run's
   log it is committed, and the repository is public. So neither has a value of an item or a table by item (D-0307, for
   Hari's answer to Q-020), nor any number of a test store: only the test stores' names and windows, and that their fit
-  passed (V6 of docs/review_responses/T2.6c-words.md).
+  passed (V6 of docs/review_responses/T2.6c-words.md). A table with a number of "items" is about that many chosen items.
+  With fewer than five it gives their number and no value (D-0329; `published`).
 - blobs/, which git ignores and the harness hashes:
+  - result_with_small_groups.json: the same record with every group's values, and without the time and memory used.
   - skus.json: the report by SKU, in position order.
   - estimates.json: every estimate as [value, standard error], for the fits on the train-and-dev stores; and at the
     middle of every window each item-store's level, its log of expected demand and the standard error of the latter.
@@ -252,10 +254,10 @@ def weak(s: Sample, f: model.Fit) -> list[str]:
 
 
 def told(s: Sample, f: model.Fit) -> dict:
-    """What the open record says of a fit: how it converged, omega at its floor, the columns on no fitted day (E8), and of
-    the weak estimates the department's by name and the items' by number."""
+    """What the record says of a fit: how it converged, omega at its floor, the columns on no fitted day (E8), and of the
+    weak estimates the department's by name and the items' by number."""
     common, names = {*s.data.columns, "reference price", "department elasticity"}, weak(s, f)
-    return {"half_decrement": f.half_decrement, "spread_moved": f.spread_moved, "iterations": f.iterations, "omega": f.omega,
+    return {"items": len(s.items), "half_decrement": f.half_decrement, "spread_moved": f.spread_moved, "spread_gap": f.spread_gap, "iterations": f.iterations, "omega": f.omega,
             "omega_at_floor": f.omega == model.OMEGA_MIN, "columns_on_no_fitted_day": f.unused,
             "standard_error_above_5": {"of_the_department": [k for k in names if k in common], "of_items": Counter(k.split()[0] for k in names if k not in common)}}
 
@@ -342,7 +344,7 @@ def holdout_sums(panel: Panel, cal: m5.Calendar, dept: str, spec: model.Spec, la
         out["lags"][lag] = np.array([now @ then, now @ now, then @ then])
     low = np.exp(log_k) < K_MIN
     score = lambda lk: model.log_probability(s.data.y, eta, lk, logit_pi)[low][on[low]].sum()
-    return out | {"floored": low.sum(), "floored_days": on[low].sum(), "at_k_hat": score(log_k), "at_k_min": score(np.full(len(log_k), math.log(K_MIN)))}
+    return out | {"floored": low.sum(), "floored_items": len(set(s.data.item[low])), "floored_days": on[low].sum(), "at_k_hat": score(log_k), "at_k_min": score(np.full(len(log_k), math.log(K_MIN)))}
 
 
 def holdout_checks(parts: list[dict]) -> tuple[dict, dict]:
@@ -362,7 +364,7 @@ def holdout_checks(parts: list[dict]) -> tuple[dict, dict]:
               "pearson_dispersion": total("squares") / n, "mean_pearson_residual": total("residuals") / n,
               "residual_autocorrelation": {str(lag): a / math.sqrt(b * c) for lag, (a, b, c) in lags.items()}}
     days = total("floored_days")
-    return checks, {"item_stores": total("floored"), "days": days, "score_at_k_min": total("at_k_min") / days if days else None,
+    return checks, {"items": total("floored_items"), "item_stores": total("floored"), "days": days, "score_at_k_min": total("at_k_min") / days if days else None,
                     "score_at_k_hat": total("at_k_hat") / days if days else None}
 
 
@@ -530,7 +532,7 @@ def sku_records(c: Choice, fits: dict, classes, bands) -> tuple[list[dict], list
     drawn = [k for k, x in enumerate(skus) if x["source"] in ("data", "weak")]
     ends = as_factors(rules.envelope(np.array(first["s"])[drawn], [a[drawn] for a in alternatives]))
     label = {} if drawn else {"label": "no statistical calibration envelope: no SKU's elasticity is drawn"}
-    return skus, report, {"drawn_skus": len(drawn), **ends, **label}
+    return skus, report, {"items": len(drawn), **ends, **label}
 
 
 def item_stores(panel: Panel, parts) -> list[dict]:
@@ -551,9 +553,13 @@ def dispersion_limits(rows) -> dict:
 
 
 def level_correlation(panel: Panel, depts, parts) -> dict:
-    """E3: the mean correlation between two items' level estimates, by store and department, for each window."""
-    rows = [{"dept": d, "store": s, "mean_pairwise": [w["mean_pairwise"][k] for w in p["levels"]]} for d, p in zip(depts, parts, strict=True) for k, s in enumerate(panel.stores)]
-    return {"by_store_and_department": rows, "largest": max((v for r in rows for v in r["mean_pairwise"] if v is not None), default=None)}
+    """E3: by department and store, the mean correlation between two items' level estimates for each window; and the
+    department's largest."""
+    out = {}
+    for d, p in zip(depts, parts, strict=True):
+        mean = {s: [w["mean_pairwise"][k] for w in p["levels"]] for k, s in enumerate(panel.stores)}
+        out[d] = {"items": len(p["items"]), "mean_pairwise": mean, "largest": max((v for row in mean.values() for v in row if v is not None), default=None)}
+    return out
 
 
 def day_counts(items, classes, parts) -> dict:
@@ -561,60 +567,79 @@ def day_counts(items, classes, parts) -> dict:
     keys = ("listed", "suspect", "outside_span", "fitted")
     value = {k: joined(items, parts, k) for k in keys}
     out = {k: sum(value[k]) for k in keys}
-    by_class = {c: {k: sum(v for v, x in zip(value[k], classes, strict=True) if x == c) for k in keys} for c in CLASSES}
+    by_class = {c: {"items": classes.count(c), **{k: sum(v for v, x in zip(value[k], classes, strict=True) if x == c) for k in keys}} for c in CLASSES}
     return {**out, "suspect_share": out["suspect"] / out["listed"], "by_class": {c: {**v, "suspect_share": v["suspect"] / v["listed"] if v["listed"] else None} for c, v in by_class.items()},
             "item_stores_with_no_sale": sum(p["no_sale"] for p in parts)}
 
 
 def without_a_markdown(classes, depts, prices) -> dict:
-    """E6: the perishable SKUs, and how many of them are in a department that allows no price level below list."""
-    perishable = [d for x, d in zip(classes, depts, strict=True) if x != "non_perishable"]
-    return {"skus": sum(prices[d]["price_range"][0] == LIST for d in perishable), "perishable_skus": len(perishable)}
-
-
-def questions(result: dict) -> dict:
-    """What the lead asks Hari before G2 (5.2, E6, E7). It sees the open record only, which has no count of a test store."""
-    held, listed_only = result["dispersion_limits"]["train_and_dev"], result["perishables_without_a_markdown"]
-    return {"sources": max(v for v in result["not_data_share"].values() if v is not None) > 0.5,
-            "dispersion": held["floored"] > 0.05 * held["item_stores"], "markdowns": listed_only["skus"] > listed_only["perishable_skus"] / 2}
-
-
-# FEW: with fewer items behind them, a group's quantiles and ends are as good as single items' numbers. The open record then
-# gives its count only (D-0307 with event 2914). skus.json and parameters.json have what is left out.
-FEW, TOO_FEW = 5, "fewer than five items, so no number of theirs is published (D-0307)"
-
-
-def lifts_above_the_cap(sku_report) -> dict:
-    """E5: by source, the SKUs with fitted days whose fitted lift is above 8, and those days."""
-    days = {source: [x["days_with_a_lift_above_8"] for x in sku_report if x["source"] == source] for source in SOURCES}
-    return {source: {"skus_with_such_days": sum(v > 0 for v in each), "days": sum(each)} for source, each in days.items()}
-
-
-def deep_report(sku_report) -> dict:
-    """E11: by range, how many items have enough such days, their median lift and the largest. skus.json has the days, the
-    units sold and the units expected of each item."""
+    """E6: by department, its perishable SKUs and how many of them have no price level below list, which is all or none."""
     out = {}
-    for name in DEEP:
-        lifts = [x["units"] / x["expected"] for x in (sku["deep_discounts"][name] for sku in sku_report) if x["days"] >= DEEP_DAYS]
-        out[name] = {"items": len(lifts), "median_lift": np.median(lifts), "largest_lift": max(lifts)} if len(lifts) >= FEW else {
-            "items": len(lifts), "median_lift": None, "largest_lift": None, "says": TOO_FEW if lifts else "the data hold no comparison"}
+    for d in sorted(set(depts)):
+        perishable = sum(x != "non_perishable" for x, dept in zip(classes, depts, strict=True) if dept == d)
+        out[d] = {"items": depts.count(d), "perishable_skus": perishable, "without_a_markdown": perishable if prices[d]["price_range"][0] == LIST else 0}
     return out
 
 
-def open_envelope(e: dict) -> dict:
-    """The elasticity envelope for the open record."""
-    if e["drawn_skus"] >= FEW or not e["drawn_skus"]:
-        return e
-    none = dict.fromkeys(("median", "p80", "max"))
-    return {**e, "up": none, "down": none, "says": TOO_FEW}
+def questions(record: dict) -> dict:
+    """What the lead asks Hari before G2 (5.2, E6, E7), small groups counted. The record has no count of a test store."""
+    held, markdowns = record["dispersion_limits"]["train_and_dev"], record["perishables_without_a_markdown"].values()
+    return {"sources": max(x["share"] for x in record["not_data_share"].values() if x["items"]) > 0.5, "dispersion": held["floored"] > 0.05 * held["item_stores"],
+            "markdowns": sum(x["without_a_markdown"] for x in markdowns) > sum(x["perishable_skus"] for x in markdowns) / 2}
 
 
-def summary(values, items: int | None = None, few: int | None = None) -> dict:
-    """A group's distribution for the open record. `items` is how many items stand behind the values, if not one each."""
+FEW, WHOLE = 5, "result_with_small_groups.json"
+TOO_FEW = f"fewer than five items: what is known of them is in blobs/{WHOLE} only (D-0329)"
+
+
+def published(x):
+    """D-0329: what a record, or a part of it, may show in git. A group is a table with a number of "items". One with one to
+    four of them keeps its name and that number. If that is a class, all classes do: their sums over all items stand beside
+    them, and the class left out could be found from those and the others."""
+    small = lambda table: table.get("items") in range(1, FEW)
+    if isinstance(x, list):
+        return [published(v) for v in x]
+    if not isinstance(x, dict):
+        return x
+    if small(x):
+        return {**{k: x[k] for k in ("dept", "items") if k in x}, "says": TOO_FEW}
+    if any(map(small, x.get("by_class", {}).values())):
+        x = {**x, "by_class": {c: {"items": v["items"], "says": TOO_FEW} for c, v in x["by_class"].items()}}
+    return {k: published(v) for k, v in x.items()}
+
+
+def write(path, content) -> None:
+    Path(path).write_text(json.dumps(content, indent=1, allow_nan=False, default=plain) + "\n")
+
+
+def write_records(out, record: dict, **beside) -> None:
+    """The record with its small groups under blobs/, and what may be published of it as result.json."""
+    write(Path(out) / "blobs" / WHOLE, record)
+    write(Path(out) / "result.json", published(json.loads(json.dumps(record, default=plain))) | beside)
+
+
+def lifts_above_the_cap(sku_report) -> dict:
+    """E5: by source, the SKUs, those with fitted days whose fitted lift is above 8, and those days."""
+    days = {source: [x["days_with_a_lift_above_8"] for x in sku_report if x["source"] == source] for source in SOURCES}
+    return {source: {"items": len(each), "skus_with_such_days": sum(v > 0 for v in each), "days": sum(each)} for source, each in days.items()}
+
+
+def deep_report(sku_report) -> dict:
+    """E11.2: by range, how many items have enough such days, their median lift, and the largest with its days, the units
+    sold on them and the units expected. Those three are one item's, a group of its own."""
+    out, lift = {}, lambda x: x["units"] / x["expected"]
+    for name in DEEP:
+        rows = [{"items": 1, "item": sku["item"], **sku["deep_discounts"][name]} for sku in sku_report if sku["deep_discounts"][name]["days"] >= DEEP_DAYS]
+        out[name] = {"items": len(rows), "median_lift": np.median([*map(lift, rows)]), "largest_lift": max(map(lift, rows)), "the_largest": max(rows, key=lift)} if rows else {
+            "items": 0, "says": "the data hold no comparison"}
+    return out
+
+
+def summary(values, items: int | None = None) -> dict:
+    """A group's distribution. `items` is how many items stand behind the values, if not one each."""
     v = np.asarray(values, dtype=float)
-    if (len(v) if items is None else items) < (FEW if few is None else few) or not len(v):
-        return {"n": len(v)}
-    return {"n": len(v), "mean": v.mean(), **dict(zip(("p10", "p25", "median", "p75", "p90"), np.quantile(v, [0.1, 0.25, 0.5, 0.75, 0.9]), strict=True))}
+    quantiles = dict(zip(("p10", "p25", "median", "p75", "p90"), np.quantile(v, [0.1, 0.25, 0.5, 0.75, 0.9]), strict=True)) if len(v) else {}
+    return {"items": len(v) if items is None else items, **({"mean": v.mean()} if len(v) else {}), **quantiles}
 
 
 def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
@@ -625,6 +650,8 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
     files = m5.Files(folder, simulated)
     cal, split, win = files.calendar, m5.split_stores(files.states), m5.windows(files.T)
     c, last_dev = choose(files, split, win), win["last_dev_day"]
+    if len(c.items) < FEW:
+        raise ValueError(f"{len(c.items)} items pass the rule of protocol 3.4. No number of so few may be published (D-0329), so there is no record to write")
     ours, theirs = panel_of(files, c, split["train_dev"], last_dev, "fit"), panel_of(files, c, split["test"], files.T, "test_fit")
     prices = price_reports(files, ours, win)
     depts, classes = sorted(set(c.depts)), rules.shelf_classes(c.items)
@@ -648,13 +675,13 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
     skus, sku_report, envelope = sku_records(c, fits, classes, bands)
     levels = level_envelope(fits, len(windows) - 1)
     counts = fits_sources(c.items, classes, bands, fits, sku_report)
-    not_data = {name: 1 - sum(counts["primary"][k]["data"] for k in part) / n if (n := sum(classes.count(k) for k in part)) else None for name, part in SHARES.items()}
+    not_data = {name: {"items": n, "share": 1 - sum(counts["primary"][k]["data"] for k in part) / n if n else None} for name, part in SHARES.items() for n in [sum(map(classes.count, part))]}
     ours_read, theirs_read = ([r for r in files.reads if (r["purpose"] == "test_fit") == test_stores] for test_stores in (False, True))
     fitted = {"specification": asdict(spec), "stores": dict(sorted(files.states.items())), "windows": windows, "skus": skus,
               "departments": [{"dept": d, "beta_d": p["beta_d"], "s_d": p["s_d"], **{k: prices[d][k] for k in ("m_lo", "m_hi", "price_range")}, "effects": p["effects"]}
                               for d, p in zip(depts, fits["primary"], strict=True)],
               "item_stores": item_stores(ours, fits["primary"]),
-              "envelope": {"elasticity": {"drawn_skus": envelope["drawn_skus"], "up": envelope["up"]["median"], "down": envelope["down"]["median"]},
+              "envelope": {"elasticity": {"drawn_skus": envelope["items"], "up": envelope["up"]["median"], "down": envelope["down"]["median"]},
                            "level": {"up": levels["up"]["median"], "down": levels["down"]["median"]}},
               "inputs": ours_read, "calendar_sha256": hashes[m5.CALENDAR]}
     test_stores = {"data_origin": ORIGIN[simulated], "specification": asdict(spec), "windows": test_windows,
@@ -664,7 +691,7 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
                               "days": day_counts(c.items, classes, tests), "level_correlation": level_correlation(theirs, depts, tests)}}
     test_stores["report"]["dispersion_limits"], held = dispersion_limits(test_stores["item_stores"]), dispersion_limits(fitted["item_stores"])
     result = {
-        "metrics": {"skus": len(c.items), "data_skus": sum(x["source"] == "data" for x in skus), "drawn_skus": envelope["drawn_skus"], "selected_score": chosen["score"]},
+        "metrics": {"skus": len(c.items), "data_skus": sum(x["source"] == "data" for x in skus), "drawn_skus": envelope["items"], "selected_score": chosen["score"]},
         "data_origin": ORIGIN[simulated],
         "code": code_version(), "versions": {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__},
         "inputs": {"folder": shown(folder), "sha256": hashes, "counts": files.counts, "reads": [{k: r[k] for k in ("purpose", "table", "stores", "first_day", "last_day")} for r in files.reads],
@@ -676,9 +703,9 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
         "fits": {kind: by_dept(depts, fits[kind], "told") for kind in KINDS}, "test_stores_fit": "passed",  # or the run had stopped
         "days": day_counts(c.items, classes, fits["primary"]),
         "source_counts": {"candidates": [r["source_counts"] for r in rows], **counts}, "not_data_share": not_data,
-        "data_skus": {"count": sum(x["source"] == "data" for x in skus), "rest_on_the_department": sum(x["source"] == "data" and x["rests_on"] == "department" for x in sku_report)},
+        "data_skus": {"items": sum(x["source"] == "data" for x in skus), "rest_on_the_department": sum(x["source"] == "data" and x["rests_on"] == "department" for x in sku_report)},
         "items_with_no_own_estimate": sum(x["beta_own_item"] is None for x in sku_report), "loadings_floored_at_0": sum(p["loadings_floored"] for p in fits["primary"]),
-        "envelope": {"elasticity": open_envelope(envelope), "level": levels},
+        "envelope": {"elasticity": envelope, "level": levels},
         "departments": [{"dept": d, "items": len(p["items"]), "beta_d": p["beta_d"], "s_d": p["s_d"], "omega": p["omega"],
                          "reference_effect": {kind: {"rho": f["estimates"]["reference"][0], "se": f["estimates"]["reference"][1], "beta_d": f.get("beta_d")}
                                               for kind in KINDS for f in [fits[kind][k]]}, **{key: v for key, v in prices[d].items() if key != "price_range"},
@@ -686,8 +713,7 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
                         for k, (d, p) in enumerate(zip(depts, fits["primary"], strict=True))],
         "level_correlation": level_correlation(ours, depts, fits["primary"]), "deep_discounts": deep_report(sku_report),
         "lift_above_8": lifts_above_the_cap(sku_report),
-        "perishables_without_a_markdown": without_a_markdown(classes, c.depts, prices), "dispersion_limits": {"train_and_dev": held, "holdout": holdout_floor},
-        "jobs": jobs, "seconds": {**seconds, "total": time.perf_counter() - started, "cpu": cpu}, "memory_bytes": memory}
+        "perishables_without_a_markdown": without_a_markdown(classes, c.depts, prices), "dispersion_limits": {"train_and_dev": held, "holdout": holdout_floor}}
     result["questions_for_hari"] = questions(result)
     rest_on = {k: operating.pop(k, None) for k in ("task", "spec", "protocol")}
     file = {**operating, "file": "The parameter file T2.4's code wrote: the operating parameters as they were, the DATA rows' sources, and the fitted values (format: analysis/calibration/fit.py)",
@@ -695,13 +721,12 @@ def run(folder, params_path, out, simulated: bool, jobs: int) -> None:
             "status": f"written by {CODE}/fit.py; the ledger has its sha256 under the run that wrote it", "data_origin": ORIGIN[simulated], "fitted": fitted,
             "parameters": [_with_source(row, folder) for row in operating["parameters"]]}
     of_fits = lambda key: {kind: by_dept(depts, fits[kind], key) for kind in KINDS}
-    write = lambda path, content: path.write_text(json.dumps(content, indent=1, allow_nan=False, default=plain) + "\n")
     write(closed / "skus.json", sku_report)
     write(closed / "estimates.json", of_fits("estimates"))
     write(closed / "weak_estimates.json", {"candidates": [r["weak"] for r in rows], **of_fits("weak")})
     write(closed / "parameters.json", file)
     write(closed / "test_store_parameters.json", {**test_stores, "parameters_sha256": sha256(closed / "parameters.json")})
-    write(Path(out) / "result.json", result)
+    write_records(out, result, jobs=jobs, seconds={**seconds, "total": time.perf_counter() - started, "cpu": cpu}, memory_bytes=memory)
 
 
 def _with_source(row: dict, folder: Path) -> dict:

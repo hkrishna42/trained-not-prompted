@@ -17,7 +17,8 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from runkit import EXTRA, LAST_DEV, OPERATING, T, run_fit, world, world_log_mean
+import runkit
+from runkit import EXTRA, LAST_DEV, OPERATING, T, groups, numbers, run_fit, world
 from scipy.stats import nbinom
 
 import storegym
@@ -98,42 +99,85 @@ def test_one_unit_on_a_tenth_of_the_item_store_days_is_enough_and_less_is_not():
 
 
 # ---------------------------------------------------------------- where each value is written
-def numbers(x) -> set:
-    """Every number in a tree that is not round, so that two of them are equal by copy and not by chance."""
-    if isinstance(x, (dict, list)):
-        return set().union(*map(numbers, x.values() if isinstance(x, dict) else x))
-    return {x} if isinstance(x, float) and x != round(x, 3) else set()
+def of_single_items(run) -> set:
+    """Every number that a closed file of the run gives for one item or one item-store. In skus.json each item also has its
+    department's elasticity, which is not its own."""
+    report = [{k: v for k, v in x.items() if k != "beta_department"} for x in run.sku_report]
+    by_item = [e[k] for fits in (*run.estimates.values(), run.test_stores["report"]["estimates"]) for e in fits.values() for k in ("item_stores", "window_levels", "elasticity") if k in e]
+    return numbers([by_item, report, run.skus, run.fitted["item_stores"], run.test_stores["item_stores"]])
+
+
+def without_quantiles(record: dict) -> dict:
+    """The record without its quantiles and ends over the items of a group. Such a number is one item's by nature, and may
+    be published if at least five stand behind it (event 2914)."""
+    keep = lambda x: {k: v for k, v in x.items() if k not in ("envelope", "deep_discounts", "price_variation")}
+    return keep(record) | {"departments": [keep(x) for x in record["departments"]]}
 
 
 def test_no_value_of_an_item_and_no_table_by_item_is_in_the_open_record(done):
     """The repository is public. Hari's answer to Q-020 (event 701) allows no file of fitted parameters, and D-0307 keeps
     every table or count by item out of git. They lie under the run's blobs folder, which git ignores."""
-    assert {f.relative_to(done.out).as_posix() for f in done.out.rglob("*") if f.is_file()} == {
-        "result.json", *(f"blobs/{name}.json" for name in ("parameters", "test_store_parameters", "estimates", "skus", "weak_estimates"))}
+    closed = ("parameters", "test_store_parameters", "estimates", "skus", "weak_estimates", "result_with_small_groups")
+    assert {f.relative_to(done.out).as_posix() for f in done.out.rglob("*") if f.is_file()} == {"result.json", *(f"blobs/{name}.json" for name in closed)}
     text = (done.out / "result.json").read_text()
     assert not [i for i in {x[0] for x in done.files.series} if i in text]
-    record = json.loads(text)
-    for x in [record, *record["departments"]]:  # quantiles over the items: a median or an end is one item's value
-        for k in {"envelope", "deep_discounts", "price_variation"} & set(x):
-            del x[k]
-    of_items = [done.skus, done.sku_report, done.fitted["item_stores"], *([e[k] for k in ("item_stores", "window_levels", "elasticity")] for kind in KINDS for e in done.estimates[kind].values())]
     beta_d = {e["department"][0] for kind in KINDS[:2] for e in done.estimates[kind].values()}  # also the estimate of an item whose price never moved
-    assert len(numbers(of_items)) > 1000 and numbers(of_items) & numbers(record) <= beta_d
+    assert len(of_single_items(done)) > 1000 and of_single_items(done) & numbers(without_quantiles(done.result)) <= beta_d
 
 
-def test_a_group_of_fewer_than_five_items_gives_its_count_and_no_value():
-    """The end of a range is one item's number. It may be published if at least five items stand behind it (event 2914, on
-    D-0307), and a quantile of four values is no better."""
-    assert fit.summary([1.0, 2.0, 3.0, 4.0]) == {"n": 4} and set(fit.summary(range(5))) == {"n", "mean", "p10", "p25", "median", "p75", "p90"}
-    assert fit.summary(np.arange(40.0), items=4) == {"n": 40}  # four items in ten worlds
-    report = lambda n: fit.deep_report([{"deep_discounts": {name: {"days": 28 if k < n else 27, "units": 2.0 + k, "expected": 1.0} for name in fit.DEEP}} for k in range(7)])["below 0.50"]
-    assert report(5) == {"items": 5, "median_lift": 4.0, "largest_lift": 6.0}
-    assert report(4) == {"items": 4, "median_lift": None, "largest_lift": None, "says": fit.TOO_FEW} and "fewer than five" in fit.TOO_FEW
-    ends = {side: {"median": 1.2, "p80": 1.3, "max": 1.4} for side in ("up", "down")}
-    assert fit.open_envelope({"drawn_skus": 5, **ends}) == {"drawn_skus": 5, **ends}
-    none = dict.fromkeys(("median", "p80", "max"))
-    assert fit.open_envelope({"drawn_skus": 4, **ends}) == {"drawn_skus": 4, "up": none, "down": none, "says": fit.TOO_FEW}
-    assert fit.open_envelope({"drawn_skus": 0, "up": none, "down": none, "label": "x"}) == {"drawn_skus": 0, "up": none, "down": none, "label": "x"}
+def test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record(few):
+    """D-0329, on the integrity-auditor's case: the elasticity of a department with one item is that item's. The closed
+    record has all numbers, and the open one those of the department with five items and of all ten."""
+    assert Counter(few.dept.tolist()) == {"FOODS_1": 5, "FOODS_2": 4, "FOODS_3": 1}
+    small = [g for g in groups(few.whole) if 0 < g["items"] < 5]
+    of_small_departments = [e for fits in few.estimates.values() for d, e in fits.items() if d != "FOODS_1"]
+    for closed in (of_single_items(few), numbers(small), numbers(of_small_departments)):
+        assert len(closed) > 100 and not closed & numbers(without_quantiles(few.result))
+    shown = [g for g in groups(few.result) if 0 < g["items"] < 5]
+    assert shown and all(set(g) - {"dept"} == {"items", "says"} for g in shown)
+
+
+def test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number(few):
+    whole, record, says = few.whole, few.result, {"says": fit.TOO_FEW}
+    assert [x["items"] for x in whole["departments"]] == [5, 4, 1] and all("beta_d" in x for x in whole["departments"])
+    assert record["departments"] == [whole["departments"][0], {"dept": "FOODS_2", "items": 4, **says}, {"dept": "FOODS_3", "items": 1, **says}]
+    tables = lambda r: [*r["fits"].values(), *(c["fits"] for c in r["candidates"]), r["level_correlation"], r["perishables_without_a_markdown"]]
+    for a, b in zip(tables(whole), tables(record), strict=True):
+        assert set(a["FOODS_1"]) > {"items"} and b == {"FOODS_1": a["FOODS_1"], "FOODS_2": {"items": 4, **says}, "FOODS_3": {"items": 1, **says}}
+    of_source, of_class = Counter(x["source"] for x in few.skus), Counter(x["shelf_class"] for x in few.skus)
+    assert {k: x["items"] for k, x in record["lift_above_8"].items()} == {k: of_source[k] for k in SOURCES} and max(of_source.values()) >= 5 > min(of_source.values())
+    assert all(record["lift_above_8"][k] == ({"items": n, **says} if 0 < n < 5 else whole["lift_above_8"][k]) for k, n in of_source.items())
+    assert record["days"]["by_class"] == {k: {"items": n, **says} for k, n in of_class.items()} and record["days"]["listed"] == whole["days"]["listed"]
+    same = ("metrics", "selected", "holdout_checks", "source_counts", "items", "stores", "questions_for_hari")
+    assert {k: record[k] for k in same} == {k: whole[k] for k in same} and set(record) == set(whole) | {"jobs", "seconds", "memory_bytes"}
+
+
+def test_what_is_published_of_a_group():
+    """D-0329's rule. A class that is left out could be found from the sums over all classes and the others, so if one is too
+    small none is given. A group of no item has nothing to hide, and its note stays."""
+    says, table = {"says": fit.TOO_FEW}, lambda n: {"dept": "D", "items": n, "beta_d": -2.0, "fit": {"omega": 0.7}}
+    assert "fewer than five" in fit.TOO_FEW and f"blobs/{fit.WHOLE}" in fit.TOO_FEW
+    assert fit.published([table(n) for n in (0, 1, 4, 5)]) == [table(0), {"dept": "D", "items": 1, **says}, {"dept": "D", "items": 4, **says}, table(5)]
+    assert fit.published({"a": {"items": 5, "of one": {"items": 1, "lift": 3.0}}, "items": {"foods": 3}}) == {"a": {"items": 5, "of one": {"items": 1, **says}}, "items": {"foods": 3}}
+    days = lambda *n: {"listed": 60, "by_class": {c: {"items": k, "listed": 5 * k} for c, k in zip(CLASSES, n, strict=True)}}
+    assert fit.published(days(5, 7, 0)) == days(5, 7, 0)
+    assert fit.published(days(2, 7, 5)) == {"listed": 60, "by_class": {c: {"items": k, **says} for c, k in zip(CLASSES, (2, 7, 5), strict=True)}}
+
+
+def test_with_fewer_than_five_items_in_all_there_is_no_record(done, tmp_path, monkeypatch):
+    """Then every number would be a small group's, the scores of the candidates too."""
+    choose = fit.choose
+
+    def first(n):
+        def few_items(files, split, win):
+            c = choose(files, split, win)
+            return fit.Choice(c.items[:n], c.depts[:n], c.groups[:n], c.mu_bar[:n], c.counts)
+        return few_items
+
+    monkeypatch.setattr(fit, "choose", first(4))
+    with pytest.raises(ValueError, match="4 items .*D-0329"):
+        fit.run(done.folder, OPERATING, tmp_path, simulated=True, jobs=1)
+    assert not (tmp_path / "result.json").exists()
 
 
 def test_no_number_of_a_test_store_is_in_the_open_record(done):
@@ -244,7 +288,7 @@ def test_a_floored_item_store_is_scored_at_the_floor_and_at_its_estimate(one_dep
     mu, k_hat = np.exp(fit.predict(s, f)[0][3]), math.exp(f.theta[f.at["log_k"]][3])
     at = lambda k: pytest.approx(nbinom.logpmf(panel.y[3, 0][on], k, k / (k + mu[on])).mean(), rel=1e-9)
     got = fit.holdout_checks([fit.holdout_sums(panel, cal, "D", spec, 400)])[1]
-    assert k_hat < 0.005 and got == {"item_stores": 1, "days": 100, "score_at_k_min": at(0.01), "score_at_k_hat": at(k_hat)}
+    assert k_hat < 0.005 and got == {"items": 1, "item_stores": 1, "days": 100, "score_at_k_min": at(0.01), "score_at_k_hat": at(k_hat)}
 
 
 def test_an_item_store_that_never_sells_is_counted_and_has_no_suspect_day(one_department):
@@ -368,10 +412,10 @@ def test_source_counts_are_given_under_every_specification_and_fit(done):
     assert c["primary"] == want
     data = {k: want[k]["data"] for k in CLASSES}
     n_p, not_data = n["short"] + n["medium"], done.result["not_data_share"]
-    assert not_data["overall"] == pytest.approx(1 - sum(data.values()) / len(done.skus))
-    assert not_data["perishable"] == pytest.approx(1 - (data["short"] + data["medium"]) / n_p)
-    assert not_data["non_perishable"] == pytest.approx(1 - data["non_perishable"] / n["non_perishable"])
-    assert done.result["questions_for_hari"]["sources"] == (max(not_data[k] for k in ("overall", "perishable", "non_perishable")) > 0.5)
+    assert not_data["overall"] == {"items": len(done.skus), "share": pytest.approx(1 - sum(data.values()) / len(done.skus))}
+    assert not_data["perishable"] == {"items": n_p, "share": pytest.approx(1 - (data["short"] + data["medium"]) / n_p)}
+    assert not_data["non_perishable"] == {"items": n["non_perishable"], "share": pytest.approx(1 - data["non_perishable"] / n["non_perishable"])}
+    assert done.result["questions_for_hari"]["sources"] == (max(not_data[k]["share"] for k in ("overall", "perishable", "non_perishable")) > 0.5)
 
 
 def test_each_standard_error_has_a_clustered_one_beside_it_with_the_counts_it_would_give(done):
@@ -410,7 +454,7 @@ def test_without_a_drawn_sku_the_elasticity_has_no_envelope_and_says_so():
     """Protocol 8.2 with N1 of event 2813: an envelope is read over the drawn SKUs."""
     skus, _, envelope = made_records([-1.0, 0.5, -9.0], [0.1, 0.4, 0.1])
     assert [x["source"] for x in skus] == ["edge_inelastic", "wrong_sign", "edge_elastic"]
-    assert envelope["drawn_skus"] == 0 and envelope["up"] == envelope["down"] == {"median": None, "p80": None, "max": None}
+    assert envelope["items"] == 0 and envelope["up"] == envelope["down"] == {"median": None, "p80": None, "max": None}
     assert envelope["label"] == "no statistical calibration envelope: no SKU's elasticity is drawn"
     assert "label" not in made_records([-3.0, 0.5, -9.0], [0.1, 0.4, 0.1])[2]
 
@@ -504,29 +548,48 @@ def test_the_test_stores_file_names_the_parameter_file_it_belongs_to(done):
     assert done.test_stores["parameters_sha256"] == hashlib.sha256((done.out / "blobs" / "parameters.json").read_bytes()).hexdigest()
 
 
-def limits(rows):
-    return {"item_stores": len(rows), "floored": sum(x["k_hat"] < 0.01 for x in rows), "capped": sum(x["k_hat"] > 1_000_000 for x in rows)}
+def limits(rows, floor=0.01):
+    return {"item_stores": len(rows), "floored": sum(x["k_hat"] < floor for x in rows), "capped": sum(x["k_hat"] > 1_000_000 for x in rows)}
 
 
 def test_dispersions_at_a_limit_are_counted(done):
     d = done.result["dispersion_limits"]
     assert d["train_and_dev"] == limits(done.fitted["item_stores"]) and d["train_and_dev"]["item_stores"] == 2 * len(done.items)
-    assert set(d["holdout"]) == {"item_stores", "days", "score_at_k_min", "score_at_k_hat"}
+    assert set(d["holdout"]) == {"items", "item_stores", "days", "score_at_k_min", "score_at_k_hat"}
+
+
+def test_only_the_train_and_dev_stores_count_can_ask_the_dispersion_question(few):
+    """E7. The integrity-auditor put the test stores' count in its place, and no test saw it: the two counts were equal."""
+    ours, theirs = (limits(rows, runkit.FLOOR) for rows in (few.fitted["item_stores"], few.test_stores["item_stores"]))
+    asks = lambda count: count["floored"] > 0.05 * count["item_stores"]
+    assert ours["floored"] > 0 and not asks(ours) and asks(theirs)
+    assert few.result["dispersion_limits"]["train_and_dev"] == ours and few.test_stores["report"]["dispersion_limits"] == theirs
+    assert few.result["questions_for_hari"]["dispersion"] is False
+
+
+def test_the_score_of_the_floored_item_stores_stays_closed_if_few_items_are_behind_it(few):
+    """They are a group too: with one of them the score and its days are that item-store's own."""
+    whole = few.whole["dispersion_limits"]["holdout"]
+    assert 0 < whole["items"] <= whole["item_stores"] < 5 and whole["days"] > 0 and whole["score_at_k_hat"] != whole["score_at_k_min"]
+    assert few.result["dispersion_limits"]["holdout"] == {"items": whole["items"], "says": fit.TOO_FEW}
 
 
 def test_what_hari_is_asked_and_from_which_share_on(done):
-    """5.2, E6 and E7. The rule sees the open record and nothing else, so no count of a test store can trigger it (V6)."""
+    """5.2, E6 and E7. The rule sees the record with its small groups and nothing else. No count of a test store is in it, so
+    none can trigger a question (V6)."""
     record = lambda not_data=0.5, floored=5, listed_only=2: {
-        "not_data_share": {"overall": 0.1, "perishable": not_data, "non_perishable": None}, "perishables_without_a_markdown": {"skus": listed_only, "perishable_skus": 4},
+        "not_data_share": {"overall": {"items": 9, "share": 0.1}, "perishable": {"items": 9, "share": not_data}, "non_perishable": {"items": 0, "share": None}},
+        "perishables_without_a_markdown": {"A": {"items": 9, "perishable_skus": 3, "without_a_markdown": listed_only}, "B": {"items": 9, "perishable_skus": 1, "without_a_markdown": 0}},
         "dispersion_limits": {"train_and_dev": {"item_stores": 100, "floored": floored, "capped": 100}}}
     asked = lambda r: [k for k, v in fit.questions(r).items() if v]
     assert asked(record()) == [] and asked(record(not_data=0.51)) == ["sources"] and asked(record(floored=6)) == ["dispersion"] and asked(record(listed_only=3)) == ["markdowns"]
-    assert done.result["questions_for_hari"] == fit.questions(done.result)
+    assert done.result["questions_for_hari"] == fit.questions(done.whole)
 
 
 def test_a_perishable_sku_has_no_markdown_if_its_department_allows_no_level_below_list():
     prices = {"A": {"price_range": [5, 7]}, "B": {"price_range": [4, 5]}}
-    assert fit.without_a_markdown(["short", "medium", "non_perishable", "medium"], ["A", "B", "A", "A"], prices) == {"skus": 2, "perishable_skus": 3}
+    assert fit.without_a_markdown(["short", "medium", "non_perishable", "medium"], ["A", "B", "A", "A"], prices) == {
+        "A": {"items": 3, "perishable_skus": 2, "without_a_markdown": 2}, "B": {"items": 1, "perishable_skus": 1, "without_a_markdown": 0}}
 
 
 def test_the_test_stores_fit_holds_each_items_elasticity_and_drops_suspect_days(done):
@@ -580,9 +643,10 @@ def test_mean_sales_and_price_bounds_use_the_train_windows_only(done):
         assert [g["m_lo"], g["m_hi"]] == [lo, hi] and g["price_range"] == [GRID.index(allowed[0]), GRID.index(allowed[-1])]
         assert r["allowed_multipliers"] == [m / 100 for m in allowed]
         assert r["items_at_or_beyond"] == {"m_lo": int((mine.min(axis=(1, 2)) <= lo).sum()), "m_hi": int((mine.max(axis=(1, 2)) >= hi).sum())}
-        below += sum(x["dept"] == g["dept"] and x["shelf_class"] != "non_perishable" for x in done.skus) * (allowed[0] == 100)
-    m, perishable = done.result["perishables_without_a_markdown"], sum(x["shelf_class"] != "non_perishable" for x in done.skus)
-    assert m == {"skus": below, "perishable_skus": perishable} and done.result["questions_for_hari"]["markdowns"] == (below > perishable / 2)
+        perishable = sum(x["dept"] == g["dept"] and x["shelf_class"] != "non_perishable" for x in done.skus)
+        assert done.result["perishables_without_a_markdown"][g["dept"]] == {"items": len(mine), "perishable_skus": perishable, "without_a_markdown": perishable * (allowed[0] == 100)}
+        below += perishable * (allowed[0] == 100)
+    assert done.result["questions_for_hari"]["markdowns"] == (below > sum(x["shelf_class"] != "non_perishable" for x in done.skus) / 2)
 
 
 # ---------------------------------------------------------------- levels (E3)
@@ -616,17 +680,16 @@ def test_a_world_at_its_list_price_has_the_mean_the_fit_predicts_there(done):
                 r = math.log(row["list_price_cents"][w] / ref[i, s, mid - 1])
                 seen_elsewhere += r != 0
                 want = (own["level"][0] + own["trend"][0] * (days - mid) / 365.25 + x[days - 1] @ [v[0] for v in e["effects"].values()] + e["reference"][0] * r)
-                assert world_log_mean(done, table, row, w, days) == pytest.approx(want, abs=1e-9)
+                assert runkit.world_log_mean(done, table, row, w, days) == pytest.approx(want, abs=1e-9)
     assert seen_elsewhere > 5  # the reference-price term was at work
 
 
 def test_the_correlation_of_the_level_estimates_is_reported_and_no_loading_is_given(done):
     r = done.result["level_correlation"]
-    pairs = {(g, s) for g in set(done.dept) for s in done.split["train_dev"]}
-    assert {(x["dept"], x["store"]) for x in r["by_store_and_department"]} == pairs
-    for x in r["by_store_and_department"]:
-        assert len(x["mean_pairwise"]) == 2 and all(-1 <= c <= 1 for c in x["mean_pairwise"])
-    assert r["largest"] == max(c for x in r["by_store_and_department"] for c in x["mean_pairwise"])
+    assert {g: x["items"] for g, x in r.items()} == Counter(done.dept.tolist())
+    for x in r.values():
+        assert list(x["mean_pairwise"]) == done.split["train_dev"] and all(len(v) == 2 and all(-1 <= c <= 1 for c in v) for v in x["mean_pairwise"].values())
+        assert x["largest"] == max(c for v in x["mean_pairwise"].values() for c in v)
 
 
 def test_the_file_holds_what_a_world_needs(done):
@@ -643,7 +706,8 @@ def test_the_file_holds_what_a_world_needs(done):
 # ---------------------------------------------------------------- the other records of 5.3 item 6, 8.2, 10.10 and D-0304
 def test_days_listed_suspect_and_set_aside_add_up(done):
     """E5: suspect runs are found first; then the days priced outside 0.50 to 1.20 are set aside."""
-    r = done.result["days"]
+    r = done.whole["days"]
+    assert {k: v["items"] for k, v in r["by_class"].items()} == Counter(x["shelf_class"] for x in done.skus)
     assert set(r["by_class"]) == set(CLASSES) and 0 < r["suspect_share"] < 0.5 and r["suspect_share"] == pytest.approx(r["suspect"] / r["listed"])
     for key in ("listed", "suspect", "outside_span", "fitted"):
         assert sum(v[key] for v in r["by_class"].values()) == r[key]
@@ -721,7 +785,8 @@ def test_what_the_data_say_little_about_is_named(done):
     for kind in KINDS:
         for dept, e in done.estimates[kind].items():
             told = done.result["fits"][kind][dept]
-            assert told["omega_at_floor"] == (e.get("omega") == 0.01) and told["half_decrement"] < 0.01
+            assert told["items"] == int((done.dept == dept).sum()) and told["omega_at_floor"] == (e.get("omega") == 0.01) and told["half_decrement"] < 0.01
+            assert told["spread_gap"] is None if kind == "unpooled" else abs(told["spread_gap"]) < 1e-3  # how far omega's equation is from holding
             wide = {f"{part} {x['item']} {x['store']}" for x in e["item_stores"] for part, v in x.items() if isinstance(v, list) and v[1] > 5}
             wide |= {f"elasticity {k}" for k, v in e["elasticity"].items() if v[1] > 5}
             common = {k for k, v in e["effects"].items() if v[1] > 5 and k not in told["columns_on_no_fitted_day"]}
@@ -752,14 +817,14 @@ def test_envelopes_come_from_the_three_parts_and_the_drawn_skus(done):
             ups.append(up)
             downs.append(down)
     e = done.result["envelope"]
-    assert e["elasticity"]["drawn_skus"] == len(ups) > 0
+    assert e["elasticity"]["items"] == len(ups) >= 5
     assert e["elasticity"]["up"]["median"] == pytest.approx(math.exp(np.median(ups))) and e["elasticity"]["down"]["median"] == pytest.approx(math.exp(-np.median(downs)))
     assert e["level"]["up"]["max"] >= e["level"]["up"]["p80"] >= e["level"]["up"]["median"] > 1 > e["level"]["down"]["median"] >= e["level"]["down"]["max"]
     assert done.fitted["envelope"] == {"elasticity": {"drawn_skus": len(ups), "up": e["elasticity"]["up"]["median"], "down": e["elasticity"]["down"]["median"]},
                                        "level": {"up": e["level"]["up"]["median"], "down": e["level"]["down"]["median"]}}
     assert done.result["items_with_no_own_estimate"] == int((~moved).sum())
     rest = [w for x, w in zip(done.skus, done.sku_report, strict=True) if x["source"] == "data" and w["rests_on"] == "department"]
-    assert done.result["data_skus"] == {"count": sum(x["source"] == "data" for x in done.skus), "rest_on_the_department": len(rest)}
+    assert done.result["data_skus"] == {"items": sum(x["source"] == "data" for x in done.skus), "rest_on_the_department": len(rest)}
 
 
 def test_the_level_envelope_can_be_recomputed_from_the_three_fits(done):
@@ -880,16 +945,27 @@ def test_a_level_is_given_with_the_price_it_holds_at(done):
 
 def test_deep_discounts_are_compared_with_the_cap_in_two_ranges(done):
     """E11 (P25): units sold over units the refit expects at the reference price, by item with 28 such days or more. The
-    set's odd weeks sell 1.5 times the reference mean at 0.30 and 0.40, so the lower range has something to show."""
-    d = done.result["deep_discounts"]
+    set's odd weeks sell 1.5 times the reference mean at 0.30 and 0.40, so the lower range has something to show. The largest
+    comes with its days and units (E11.2). They are one item's, so the open record says where they are."""
+    d, whole = done.result["deep_discounts"], done.whole["deep_discounts"]
     assert set(d) == {"0.50 to 0.70", "below 0.50"}
-    for name, x in d.items():
-        lifts = [r["units"] / r["expected"] for r in (e["deep_discounts"][name] for e in done.sku_report) if r["days"] >= 28]
-        assert x == ({"items": len(lifts), "median_lift": pytest.approx(np.median(lifts)), "largest_lift": pytest.approx(max(lifts))} if len(lifts) >= 5
-                     else {"items": len(lifts), "median_lift": None, "largest_lift": None, "says": fit.TOO_FEW if lifts else "the data hold no comparison"})
-    assert d["below 0.50"]["items"] > 0 and 1.0 < d["below 0.50"]["median_lift"] < 2.2
+    for name, x in whole.items():
+        lifts = {e["item"]: r["units"] / r["expected"] for e in done.sku_report for r in [e["deep_discounts"][name]] if r["days"] >= 28}
+        top = max(lifts, key=lifts.get)
+        own = next(e["deep_discounts"][name] for e in done.sku_report if e["item"] == top)
+        assert len(lifts) >= 5 and x == {"items": len(lifts), "median_lift": pytest.approx(np.median(list(lifts.values()))), "largest_lift": pytest.approx(lifts[top]),
+                                         "the_largest": {"items": 1, "item": top, **own}} and set(own) == {"days", "units", "expected"}
+        assert d[name] == x | {"the_largest": {"items": 1, "says": fit.TOO_FEW}}
+    assert 1.0 < d["below 0.50"]["median_lift"] < 2.2
     for x, e in zip(done.skus, done.sku_report, strict=True):
         assert e["days_with_a_lift_above_8"] == 0 or -x["beta_tilde"] > 3  # below that not even 0.50 lifts by 8
+
+
+def test_an_item_with_too_few_deep_discount_days_is_left_out():
+    """E11: fewer than 28. With no item left the record says that the data hold no comparison."""
+    report = lambda n: fit.deep_report([{"item": f"i{k}", "deep_discounts": {name: {"days": 28 if k < n else 27, "units": 2.0 + k, "expected": 1.0} for name in fit.DEEP}} for k in range(7)])["below 0.50"]
+    assert report(5) == {"items": 5, "median_lift": 4.0, "largest_lift": 6.0, "the_largest": {"items": 1, "item": "i4", "days": 28, "units": 6.0, "expected": 1.0}}
+    assert report(0) == fit.published(report(0)) == {"items": 0, "says": "the data hold no comparison"}
 
 
 @pytest.mark.parametrize("zero_inflated", [False, True])
@@ -907,9 +983,9 @@ def test_the_units_expected_of_a_deep_discount_are_the_fits_mean_at_the_referenc
 
 def test_lifts_above_the_cap_are_counted_by_source(done):
     rows = [{"source": source, "days_with_a_lift_above_8": n} for source, n in (("data", 0), ("data", 1), ("data", 4), ("weak", 5), ("edge_elastic", 0))]
-    want = {"data": (2, 5), "weak": (1, 5)}
-    assert fit.lifts_above_the_cap(rows) == {k: dict(zip(("skus_with_such_days", "days"), want.get(k, (0, 0)), strict=True)) for k in SOURCES}
-    assert done.result["lift_above_8"] == fit.lifts_above_the_cap(done.sku_report)
+    want = {"data": (3, 2, 5), "weak": (1, 1, 5), "edge_elastic": (1, 0, 0)}
+    assert fit.lifts_above_the_cap(rows) == {k: dict(zip(("items", "skus_with_such_days", "days"), want.get(k, (0, 0, 0)), strict=True)) for k in SOURCES}
+    assert done.whole["lift_above_8"] == fit.lifts_above_the_cap(done.sku_report)
 
 
 def test_price_variation_is_reported_per_sku(done):
@@ -926,7 +1002,7 @@ def test_price_variation_is_reported_per_sku(done):
     for g in done.result["departments"]:
         for key, x in g["price_variation"].items():
             each = [r[key] for r, dept in zip(done.sku_report, done.dept, strict=True) if dept == g["dept"]]
-            assert x == {"n": len(each), "mean": pytest.approx(np.mean(each)), **{k: pytest.approx(np.quantile(each, q)) for k, q in (("p10", 0.1), ("p25", 0.25), ("median", 0.5), ("p75", 0.75), ("p90", 0.9))}}  # no item's own value stands there as the smallest or the largest
+            assert x == {"items": len(each), "mean": pytest.approx(np.mean(each)), **{k: pytest.approx(np.quantile(each, q)) for k, q in (("p10", 0.1), ("p25", 0.25), ("median", 0.5), ("p75", 0.75), ("p90", 0.9))}}  # no item's own value stands there as the smallest or the largest
         assert set(g["price_variation"]) == {"fitted_days_off_reference", "sd_log_price_ratio"}
 
 

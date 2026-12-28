@@ -13,6 +13,9 @@ from storegym import assign, params
 from storegym.world import GRID
 
 OPERATING = Path(__file__).resolve().parents[2] / "configs" / "params" / "operating_t25.json"
+MANY = {"FOODS_1": 24, "FOODS_2": 22, "OTHER_1": 1}
+FEW = {"FOODS_1": 21, "FOODS_2": 11, "FOODS_3": 2, "OTHER_1": 1}  # listed early enough to be chosen: 5, 4 and 1
+FLOOR = 1.0  # of the dispersions in the run on FEW, to have some below it
 T, LAST_DEV = 980, 592  # protocol 3.3 at T = 980, by hand
 EXTRA = {"purpose": "an extra read", "table": "sales", "items": 1, "rows": 1, "first_day": 2, "last_day": 3}
 
@@ -47,11 +50,27 @@ def run_fit(folder, out, jobs):
         fit.run(folder, OPERATING, out, simulated=True, jobs=jobs)
 
 
-class Done:
-    """What the run wrote, and the simulated files as the tests read them on their own."""
+def numbers(x) -> set:
+    """Every number in a tree that is not round, so that two of them are equal by copy and not by chance."""
+    if isinstance(x, (dict, list)):
+        return set().union(*map(numbers, x.values() if isinstance(x, dict) else x))
+    return {x} if isinstance(x, float) and x != round(x, 3) else set()
 
-    def __init__(self, base):
-        s = {**simulate.load_set("small"), **calkit.CHANGES, "items": {"FOODS_1": 24, "FOODS_2": 22, "OTHER_1": 1}}
+
+def groups(x) -> list[dict]:
+    """Every table of a record that is about a number of items."""
+    inner = x.values() if isinstance(x, dict) else x if isinstance(x, list) else ()
+    return [x] * (isinstance(x, dict) and isinstance(x.get("items"), int)) + [g for v in inner for g in groups(v)]
+
+
+class Done:
+    """What the run wrote, and the simulated files as the tests read them on their own. `items` is how many each department
+    has; one that the 'small' set does not name gets the true values of FOODS_2."""
+
+    def __init__(self, base, items=MANY):
+        s = {**simulate.load_set("small"), **calkit.CHANGES, "items": items}
+        for key in ("elasticity_mean", "weekday_scale", "snap", "season", "reference_effect"):
+            s[key] = {d: s[key].get(d, s[key]["FOODS_2"]) for d in items}
         simulate.generate("small, with changes", s, base / "files")
         self.folder, self.out = base / "files", base / "out"
         self.files = m5.Files(self.folder, simulated=True)
@@ -59,7 +78,8 @@ class Done:
         hide(self.folder, self.split, self.files.calendar)
         run_fit(self.folder, self.out, jobs=1)
         read = lambda name: json.loads((self.out / name).read_text())
-        self.result, self.parameters, self.estimates = read("result.json"), read("blobs/parameters.json"), read("blobs/estimates.json")
+        self.result, self.whole = read("result.json"), read("blobs/result_with_small_groups.json")
+        self.parameters, self.estimates = read("blobs/parameters.json"), read("blobs/estimates.json")
         self.test_stores, self.sku_report, self.fitted = read("blobs/test_store_parameters.json"), read("blobs/skus.json"), self.parameters["fitted"]
         self.skus = self.fitted["skus"]
         self.items = [x["item"] for x in self.skus]

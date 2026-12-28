@@ -5,8 +5,8 @@ It runs with T2.4's frozen code once T2.6 has written the worlds (D-0304, E10), 
 
 The worlds go through storegym's loader, which refuses sealed ones. The check stops unless they are the nominal train
 and dev worlds of the fit's parameter file, one for each train-and-dev store and window, with none given twice.
-$HARNESS_RUN_DIR/result.json, where a group of fewer than five SKUs gives its count only (fit.FEW;
-blobs/result_with_small_groups.json has the rest):
+$HARNESS_RUN_DIR/result.json, where a group of fewer than five SKUs gives their number only (D-0329; fit.published), and
+blobs/result_with_small_groups.json, which has every group's values:
 - from the fit: the classification band and the holdout criterion, each with the decisions that fixed it; the selected
   specification; the quantiles of the signed beta_tilde by shelf-life class, and how many have the wrong sign; the
   source counts under every specification and fit; s, the loadings, how many of them were floored at 0, and the
@@ -64,8 +64,8 @@ def read_worlds(paths, fitted: dict) -> dict[Path, World]:
     return worlds
 
 
-def check(fit_folder, paths, few: int = fit.FEW) -> dict:
-    result, table = (json.loads((Path(fit_folder) / f"{name}.json").read_text()) for name in ("result", "blobs/parameters"))
+def check(fit_folder, paths) -> dict:
+    result, table = (json.loads((Path(fit_folder) / "blobs" / name).read_text()) for name in (fit.WHOLE, "parameters.json"))
     fitted = table["fitted"]
     skus, worlds = fitted["skus"], read_worlds(paths, fitted)
     source, drawn = np.array([x["source"] for x in skus]), np.array([x["source"] in DRAWN for x in skus])
@@ -73,24 +73,23 @@ def check(fit_folder, paths, few: int = fit.FEW) -> dict:
     best, gain = (np.array(v) for v in zip(*map(static_optimum, worlds.values()), strict=True))  # worlds x SKUs
     lo, hi = (np.array([getattr(w.book, end) for w in worlds.values()]) for end in ("lo", "hi"))
     corner = (best != LIST) & ((best == lo) | (best == hi))
-    corners = {s: {"sku_worlds": int(corner[:, source == s].size), "corners": int(corner[:, source == s].sum())} for s in SOURCES if (source == s).any()}
-    for x in corners.values():
-        x["share"] = x["corners"] / x["sku_worlds"]
+    corners = {s: {"items": int(of.sum()), "sku_worlds": int(corner[:, of].size), "corners": int(corner[:, of].sum()), "share": corner[:, of].mean()} for s in SOURCES for of in [source == s] if of.any()}
     departments = []
     for g in fitted["departments"]:
-        mine = drawn & np.array([x["dept"] == g["dept"] for x in skus])
-        departments.append({"dept": g["dept"], "drawn_skus": int(mine.sum()), "s_d": g["s_d"], "sd_of_mean_log_r": log_r[:, mine].mean(axis=1).std(ddof=1) if mine.sum() >= few else None})
-    data = corners.get("data", {"share": None})["share"]
+        ours = np.array([x["dept"] == g["dept"] for x in skus])
+        mine = drawn & ours
+        spread = log_r[:, mine].mean(axis=1).std(ddof=1) if mine.any() else None
+        departments.append({"dept": g["dept"], "items": int(ours.sum()), "s_d": g["s_d"], "drawn": {"items": int(mine.sum()), "sd_of_mean_log_r": spread}})
     mass = rules.truncated_mass([x["s"] for x in skus if x["source"] in DRAWN], rules.LIMITS["elasticity"])
     return {
-        "metrics": {"worlds": len(worlds), "data_corner_share": data},
+        "metrics": {"worlds": len(worlds)},
         "data_origin": table["data_origin"], "code": fit.code_version(), "fit": fit.shown(fit_folder),
         **{k: result[k] for k in ("classification_band", "criterion", "selected", "source_counts", "loadings_floored_at_0", "level_correlation")},
-        "beta_tilde": {c: {**summary(v, few=few), "wrong_sign": sum(b >= 0 for b in v)} for c in CLASSES for v in [[x["beta_tilde"] for x in skus if x["shelf_class"] == c]]},
-        "s": summary([x["s"] for x in skus], few=few), "loading": summary([x["loading"] for x in skus], few=few),
-        "truncated_mass": summary(mass, few=few) | ({"smallest": mass.min(), "largest": mass.max()} if len(mass) >= few else {}),
-        "departments": departments, "corners": corners, "too_many_corners": data is not None and data > CORNER_LIMIT,
-        "static_gain_over_list": {s: summary(gain[:, source == s].ravel(), (source == s).sum(), few) for s in corners},
+        "beta_tilde": {c: {**summary(v), "wrong_sign": sum(b >= 0 for b in v)} for c in CLASSES for v in [[x["beta_tilde"] for x in skus if x["shelf_class"] == c]]},
+        "s": summary([x["s"] for x in skus]), "loading": summary([x["loading"] for x in skus]),
+        "truncated_mass": summary(mass) | ({"smallest": mass.min(), "largest": mass.max()} if len(mass) else {}),
+        "departments": departments, "corners": corners, "too_many_corners": "data" in corners and corners["data"]["share"] > CORNER_LIMIT,
+        "static_gain_over_list": {s: summary(gain[:, source == s].ravel(), corners[s]["items"]) for s in corners},
         "worlds": {**{split: sum(w.raw["family"] == split for w in worlds.values()) for split in ("train", "dev")}, "sha256": {fit.shown(f): fit.sha256(f) for f in worlds}}}
 
 
@@ -102,8 +101,7 @@ def main(argv) -> None:
     if not (out := os.environ.get("HARNESS_RUN_DIR")):
         p.error("HARNESS_RUN_DIR is not set: start this with ./h run exec")
     Path(out, "blobs").mkdir()
-    for name, few in (("result.json", fit.FEW), ("blobs/result_with_small_groups.json", 1)):
-        Path(out, name).write_text(json.dumps(check(a.fit, a.worlds, few), indent=1, allow_nan=False, default=fit.plain) + "\n")
+    fit.write_records(out, check(a.fit, a.worlds))
 
 
 if __name__ == "__main__":

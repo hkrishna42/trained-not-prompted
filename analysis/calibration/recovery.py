@@ -19,6 +19,7 @@ What each error is, beside the notes in the tolerances' file:
   since that is what the parameter file's standard error belongs to.
 - zero_share's error is on the scale of a share, log_dispersion's on ln k's.
 - elasticity also has median_abs_log_ratio, the median of |ln(estimate / truth)|.
+- from_the_truth and log_elasticity come from the pooled fits made again (made_again).
 """
 from __future__ import annotations
 
@@ -31,7 +32,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from scipy.special import expit
+from scipy.special import expit, logit
 
 from analysis.calibration import fit, m5, model, rules
 from analysis.calibration.simulate import CONFIG
@@ -62,6 +63,18 @@ class Truth:
         if kind == "run-up":
             return e.get("run_ups", e["events"]).get(name) if spec["leads"] else 0.0
         return {"weekday": lambda: e["weekday"][int(name)], "snap": lambda: e["snap"], "event": lambda: e["events"].get(name)}[kind]()
+
+    def start(self, s: fit.Sample, p: model.Problem) -> np.ndarray:
+        """The true values in the order of a fit's parameters. An effect without a true value starts at 0, and a zero share
+        at one in a thousand or more."""
+        rows, theta = [self.item_stores[x] for x in s.names()], np.zeros(p.size)
+        value = {"level": [self.level(i, store, s.mid, int(s.reference[j, s.mid - 1])) for j, (i, store) in enumerate(s.names())],
+                 "trend": [x["trend"] for x in rows], "log_k": [math.log(x["k"]) for x in rows], "logit_pi": logit([max(x["zero_share"], 0.001) for x in rows]),
+                 "effects": [self.effect(s.dept, c) or 0.0 for c in s.data.columns], "reference": self.values["effects"][s.dept].get("reference", 0.0),
+                 "elasticity": [self.items[i]["elasticity"] for i in s.items], "department": self.values["elasticity_mean"][s.dept]}
+        for name, at in p.at.items():
+            theta[at] = value[name]
+        return theta
 
 
 def compared(estimates, truth) -> dict:
@@ -118,6 +131,34 @@ def errors(folder, out) -> dict:
     e["selected_specification"] = "the true one" if chosen == model.Spec(**truth.set["spec"]) else str(chosen)
     e["holdout_coverage"] = result["holdout_checks"]["coverage_by_pit"]
     return e | of_days(folder, truth, result, estimates)
+
+
+def made_again(folder, out) -> dict:
+    """What the files in `out` cannot tell, from the run's pooled fits made again:
+    - from_the_truth: D-0312's sign of error. The same fits, started from the true values: by how much one ends higher than
+      the reported fit, as the penalised log-likelihood at the reported omega, and how far from it, in standard errors.
+    - log_elasticity: the errors of ln|beta_i|, whose standard error is s_i (env_spec 5.2, step 1). "own" are the items whose
+      own prices have at least half the weight in their estimate; the others rest on their "department". An estimate with
+      the wrong sign has no such error and is left out."""
+    files, result = m5.Files(folder, simulated=True), json.loads((Path(out) / "result.json").read_text())
+    truth, win, stores = Truth(json.loads((Path(folder) / m5.NOTE).read_text())), m5.windows(files.T), result["stores"]
+    spec, last = model.Spec(**result["selected"]["spec"]), win["last_dev_day"]
+    panel = fit.panel_of(files, fit.choose(files, stores, win), stores["train_dev"], last, "recovery check")
+    gains, differences, logs = [], [], {name: {"own": [], "department": []} for name in FITS}
+    for dept in sorted(set(panel.depts)):
+        s = fit.Sample(panel, files.calendar, dept, spec, last)
+        for name, kind in FITS.items():
+            mask = s.mask(keep_suspect=kind == "keeps_suspect_days")
+            p = model.Problem(s.data, mask, spec.zero_inflated)
+            ours, other = (model.fit(s.data, mask, spec.zero_inflated, start=x) for x in (None, truth.start(s, p)))
+            gains.append(p.value(other.theta, ours.omega) - p.value(ours.theta, ours.omega))
+            differences.append(float(np.abs((other.theta - ours.theta) / np.sqrt(np.diag(ours.cov))).max()))
+            e = fit.elasticities(ours)
+            for i, beta, se, weight in zip(s.items, e["beta"], e["s"], e["own_weight"], strict=True):
+                if beta < 0:
+                    logs[name]["own" if weight >= 0.5 else "department"].append(((math.log(-beta), se), math.log(-truth.items[i]["elasticity"])))
+    return {"from_the_truth": {"largest_gain": max(gains), "largest_difference": max(differences)},
+            "log_elasticity": {name: {k: compared(*zip(*v, strict=True)) for k, v in parts.items() if v} for name, parts in logs.items()}}
 
 
 def of_days(folder, truth: Truth, result: dict, estimates: dict) -> dict:
@@ -197,7 +238,7 @@ def main(argv) -> None:
         sys.exit(f"{a.folder}: {changed} are not the files the note was written for")
     out = Path(out)
     fit.run(a.folder, fit.OPERATING, out / "blobs" / "fit", simulated=True, jobs=a.jobs)
-    values = errors(a.folder, out / "blobs" / "fit")
+    values = errors(a.folder, out / "blobs" / "fit") | made_again(a.folder, out / "blobs" / "fit")
     checks = judge(values, config["tolerances"][name], wrong=values["selected_specification"] != "the true one")
     result = {"metrics": {"checks": len(checks), "failed": sum(not c["holds"] for c in checks)}, "data_origin": "simulated", "set": name, "seed": note["set"]["seed"],
               "tolerances_commit": commit, "code": fit.code_version(), "checks": checks, "errors": values}

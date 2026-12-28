@@ -6,9 +6,10 @@ import math
 import shutil
 import subprocess
 
+import numpy as np
 import pytest
 
-from analysis.calibration import recovery
+from analysis.calibration import fit, m5, model, recovery
 
 NOTE = {"set": {"spec": {"zero_inflated": False, "harmonics": 1, "events": "event_type", "leads": 3}},
         "truth": {"items": [{"item": "a", "dept": "F", "elasticity": -2.5, "list_cents": 500}],
@@ -88,7 +89,7 @@ def test_under_a_wrong_specification_a_limit_on_something_not_measured_does_not_
 # ---------------------------------------------------------------- on a run's files
 @pytest.fixture(scope="module")
 def measured(done):
-    return recovery.errors(done.folder, done.out)
+    return recovery.errors(done.folder, done.out) | recovery.made_again(done.folder, done.out)
 
 
 def test_every_committed_tolerance_has_a_value_to_judge(measured):
@@ -97,6 +98,59 @@ def test_every_committed_tolerance_has_a_value_to_judge(measured):
             limits = {k: v for k, v in tolerances.items() if k != "primary_level_error_below_keep_where_stockouts"}
             limits["primary"] = {k: v for k, v in limits["primary"].items() if k != "zero_share"}  # this set's fit has no zero share
             assert all(set(c) == {"check", "value", "limit", "holds"} for c in recovery.judge(measured, limits))
+
+
+@pytest.fixture(scope="module")
+def sample(done):
+    files = m5.Files(done.folder, simulated=True)
+    c = fit.choose(files, done.split, m5.windows(files.T))
+    return fit.Sample(fit.panel_of(files, c, done.split["train_dev"], 592, "the tests"), files.calendar, "FOODS_1", model.Spec(True, 2, "event_name", 3), 592)
+
+
+def test_the_true_values_are_a_start_in_the_fits_own_order(done, sample):
+    """For a specification that is not the true one: a second harmonic has effect 0, and so has an event of the other
+    coding, which has no true value. A zero share of 0 starts at one in a thousand, since its logit would be infinite."""
+    truth = recovery.Truth(json.loads((done.folder / "SIMULATED.json").read_text()))
+    p = model.Problem(sample.data, sample.mask(), True)
+    got, rows = truth.start(sample, p), [truth.item_stores[n] for n in sample.names()]
+    assert len(got) == p.size and got[p.at["trend"]].tolist() == [x["trend"] for x in rows] and got[p.at["log_k"]].tolist() == [math.log(x["k"]) for x in rows]
+    cents = [int(sample.reference[j, sample.mid - 1]) for j in range(len(rows))]
+    assert got[p.at["level"]].tolist() == [truth.level(i, s, sample.mid, c) for (i, s), c in zip(sample.names(), cents, strict=True)]
+    assert got[p.at["logit_pi"]].tolist() == pytest.approx([math.log(0.001 / 0.999)] * len(rows))
+    effects = dict(zip(sample.data.columns, got[p.at["effects"]], strict=True))
+    assert effects["sin 1"] == 0.15 and effects["sin 2"] == 0 and effects["event SIM_event01"] == 0 and effects["snap"] == 0.10
+    assert got[p.at["elasticity"]].tolist() == [truth.items[i]["elasticity"] for i in sample.items] and got[p.at["department"]] == [-3.0] and got[p.at["reference"]] == [-3.0]
+
+
+def test_a_fit_that_starts_from_the_true_values_ends_no_higher_and_would_show_if_it_did(done, measured, monkeypatch):
+    """D-0312's sign of error: the penalised log-likelihood, at the reported omega, of the pooled fits made again from the
+    true values, less that of the reported ones. Here a reported fit is moved a little off its maximum."""
+    assert abs(measured["from_the_truth"]["largest_gain"]) < 1e-6 and measured["from_the_truth"]["largest_difference"] < 1e-3
+    whole = model.fit
+
+    def off(*a, start=None, **how):
+        f = whole(*a, start=start, **how)
+        if start is None:
+            f.theta[f.at["level"][0]] += f.se("level")[0]
+        return f
+
+    monkeypatch.setattr(model, "fit", off)
+    got = recovery.made_again(done.folder, done.out)["from_the_truth"]
+    assert 0.4 < got["largest_gain"] < 5 and got["largest_difference"] == pytest.approx(1, abs=0.01)
+
+
+def test_the_log_elasticities_are_judged_in_s_apart_for_items_that_rest_on_their_department(done, measured):
+    """prof-stats' first question: s_i is the standard error of ln|beta_i| (5.2, step 1), and an item rests on its department
+    if its own prices have less than half the weight. The primary fit's numbers are those of skus.json."""
+    truth = {x["item"]: x["elasticity"] for x in json.loads((done.folder / "SIMULATED.json").read_text())["truth"]["items"]}
+    got, seen = measured["log_elasticity"]["primary"], 0
+    for rests_on in ("own", "department"):
+        rows = [x for x in done.sku_report if x["rests_on"] == rests_on]
+        z = np.array([math.log(x["beta_tilde"] / truth[x["item"]]) / x["s"] for x in rows])
+        assert 0 < len(rows) == got[rests_on]["n"] and got[rests_on]["rms_z"] == pytest.approx(math.sqrt((z**2).mean()))
+        assert got[rests_on]["max_abs_z"] == pytest.approx(abs(z).max()) and got[rests_on]["coverage95"] == pytest.approx((abs(z) <= 1.96).mean())
+        seen += len(rows)
+    assert seen == len(done.skus) == sum(x["n"] for x in measured["log_elasticity"]["keep"].values())
 
 
 def changed(done, tmp_path, name, change):
