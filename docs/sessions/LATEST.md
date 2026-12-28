@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T04:56:22Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 46/113 done. Ledger: 3381 events.
+== LAB BRIEF 2026-12-28T05:05:44Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 47/113 done. Ledger: 3397 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T3.1 [review] baseline-engineer: Tuned inventory and pricing heuristics
@@ -10,12 +10,13 @@ In flight:
   T2.4a [in_progress] calibration-analyst: The demand model's fitting code, written and tested on simulated sales only
   T2.4b [in_progress] protocol-author: The gaps in env_spec 5 that T2.4a found, settled as amendment text before T2.4 reads M5
   T2.6c [in_progress] sim-engineer: The world generator's code, written and tested on a made-up parameter file only
-  T3.7b [in_progress] stats-analyst: The confirmatory analysis code, written and tested on constructed inputs before any arm has a score
   T2.6d [in_progress] protocol-author: The gaps in the rules for the worlds that T2.6c found, settled as amendment text before T2.4 reads M5
   T3.7c [in_progress] protocol-author: The gaps in the counting rules that T3.7b found, settled as amendment text before any arm has a score
   T2.9a [in_progress] red-team: A first attack on the simulator, on made-up stores, before its rules and code are frozen
   T2.9b [in_progress] protocol-author: The red team's points on the arm's process, the end of an episode and the shift sentences, as amendment text
   T4.2d [in_progress] llm-engineer: The arm plays in a process of its own
+  T3.7d [in_progress] stats-analyst: The code for the secondary and descriptive analyses that read whole episodes, before any arm has a score
+  T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
 Ready to start (dependencies met):
   T2.4 calibration-analyst Fit and stress the demand model
   T4.3 llm-engineer       Cost pilot on dev worlds
@@ -27,14 +28,13 @@ Last handover (2026-12-28T04:06:34Z by lead):
   NEXT: 1. Hari's two signed notes (commands in the lead's closing message and in both pages). Then the merge day: decisions with am_decisions.py and filedec.sh, the group decision, X8 and X9 (texts ready), freeze lift, am_place.py, hashes before and after V18, freeze v2; T3.1 (c065f84) with cf54dfd and its runs, T3.3b with its comparison, then T4.2d, T2.6c, T3.5a. 2. T2.4a: compare run-operator's runs wi
   RISKS: T2.4 may not read a sale before both texts are signed (X9 binds it too), the generator and the fitting code are frozen, the secret part is drawn and T2.10a's definitions are on main. T2.9b's four confirmations are ledger notes of reviewers whose filed verdict is a pass on an earlier version (the aud
 Reviews not yet passed:
-  task:T3.7b prof-stats: revise (docs/reviews/task-T3.7b__prof-stats__r1.md)
-  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
-  task:T3.3b test-engineer: revise (docs/reviews/task-T3.3b__test-engineer__r1.md)
-  task:T3.3b integrity-auditor: revise (docs/reviews/task-T3.3b__integrity-auditor__r1.md)
   task:T2.6c prof-stats: revise (docs/reviews/task-T2.6c__prof-stats__r1.md)
   task:T2.6c integrity-auditor: revise (docs/reviews/task-T2.6c__integrity-auditor__r1.md)
+  task:T3.3b test-engineer: revise (docs/reviews/task-T3.3b__test-engineer__r1.md)
+  task:T3.3b integrity-auditor: revise (docs/reviews/task-T3.3b__integrity-auditor__r1.md)
   task:T4.2d prof-rl: revise (docs/reviews/task-T4.2d__prof-rl__r1.md)
   task:T4.2d integrity-auditor: revise (docs/reviews/task-T4.2d__integrity-auditor__r1.md)
+  task:T3.1 prof-or: revise (docs/reviews/task-T3.1__prof-or__r2.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2
