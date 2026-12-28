@@ -487,9 +487,9 @@ def test_an_order_above_q_max_is_set_to_q_max_and_flagged_and_is_not_a_clip():
     """14.2 and D-0178: an order above Q_max, the action space's (12 in this world), is set to Q_max and
     reported as order_set_down, with no field unusable; Q_max itself is not set down. The view is sent
     Q_max, so its order_clipped flag is the capacity's clip alone, and the set-down is not one.
-    T2.3a: the world is one P07 allows at Q_max = 12 (test_qmax.py), so it still loads once storegym
-    refuses the rest. S03 sells nothing, so it opens day 1 with no stock and capacity n_min x pack = 12
-    cases: room for Q_max (checked). S01 and S02 sell and hold stock, so an order of 12 may be clipped."""
+    S03 sells nothing, so it opens day 1 with no stock and capacity n_min x pack = 12 cases: room for
+    Q_max (checked). S01 and S02 sell and hold stock, so an order of 12 may be clipped. No capacity is above
+    12 cases (P07: env_spec 8, step 6)."""
     low = {"log_base": [[math.log(3.0), 0.0, -30.0]] * 12, "case_pack": [4, 1, 6]}  # W + T = 12 rows
     for orders, set_down in ((["12", "13", str(10**30)], {1, 2}), (['"13"', '"12"', "1e3"], {0, 2})):
         env, obs = _o1(sku=low, q_max=12, n_min=12, j_init=0, d_cap=1)
