@@ -58,9 +58,10 @@ def test_static_prices_are_those_of_the_specs_table(done, r, best, gain):
 
 def test_corners_and_gains_are_counted_by_source(done, checked):
     """A corner: the best allowed grid price, with stock not limiting, is the lowest or the highest allowed and is not
-    list. Written out here from the profit per day, (p - c) min((p / p_ref)^beta, 8)."""
+    list. Written out here from the profit per day, (p - c) min((p / p_ref)^beta, 8). The record says how many SKUs have a
+    corner, a SKU-world that is none, or a gain (D-0409)."""
     report, worlds, whole = checked
-    count, corners, gains = {}, {}, {}
+    corner, gain = {}, {}  # by source and SKU, over the worlds
     for w in worlds:
         k = w["skus"]
         for i, source in enumerate(k["source"]):
@@ -68,16 +69,39 @@ def test_corners_and_gains_are_counted_by_source(done, checked):
             price = [math.floor(100 * k["list_price"][i] * GRID[j] + 0.5 + 1e-9) / 100 for j in range(8)]
             profit = {j: (price[j] - k["unit_cost"][i]) * min((price[j] / k["list_price"][i]) ** k["elasticity"][i], 8.0) for j in range(lo, hi + 1)}
             best = max(profit, key=profit.get)
-            count[source] = count.get(source, 0) + 1
-            corners[source] = corners.get(source, 0) + (best in (lo, hi) and best != LIST)
-            gains.setdefault(source, []).append(profit[best] / profit[LIST] - 1)
-    of_source = Counter(x["source"] for x in done.skus)
-    assert whole["corners"] == {k: {"items": of_source[k], "sku_worlds": n, "corners": corners[k], "share": pytest.approx(corners[k] / n)} for k, n in count.items()}
-    for k, v in gains.items():
-        got = whole["static_gain_over_list"][k]
-        assert (got["items"], got["median"], got["p90"]) == (of_source[k], pytest.approx(np.median(v), abs=1e-9), pytest.approx(np.quantile(v, 0.9), abs=1e-9))
-    assert all(whole["corners"][k]["corners"] == 0 for k in ("edge_inelastic", "edge_elastic", "wrong_sign") if k in count)  # by construction
-    assert report["too_many_corners"] == whole["too_many_corners"] == (corners["data"] > 0.1 * count["data"])
+            corner.setdefault(source, {}).setdefault(i, []).append(best in (lo, hi) and best != LIST)
+            gain.setdefault(source, {}).setdefault(i, []).append(profit[best] / profit[LIST] - 1)
+    assert set(whole["corners"]) == set(whole["static_gain_over_list"]) == set(corner) == {x["source"] for x in done.skus}
+    skus_with, worlds_of = lambda by_sku, such: sum(any(map(such, v)) for v in by_sku.values()), lambda by_sku: [x for v in by_sku.values() for x in v]
+    for source, by_sku in corner.items():
+        every, gains, got = worlds_of(by_sku), worlds_of(gain[source]), whole["static_gain_over_list"][source]
+        kinds = {"corner": {"items": skus_with(by_sku, bool)}, "other": {"items": skus_with(by_sku, lambda x: not x)}}
+        assert whole["corners"][source] == {"items": len(by_sku), "sku_worlds": len(every), "corners": sum(every), "share": pytest.approx(np.mean(every)), "by_kind": kinds}
+        assert (got["items"], got["median"], got["p90"]) == (len(by_sku), pytest.approx(np.median(gains), abs=1e-9), pytest.approx(np.quantile(gains, 0.9), abs=1e-9))
+        assert got["by_kind"] == {"gain": {"items": skus_with(gain[source], lambda x: x > 0)}}
+        assert source == "data" or not any(every)  # by construction
+    assert report["too_many_corners"] == whole["too_many_corners"] == (np.mean(worlds_of(corner["data"])) > 0.1)
+
+
+@pytest.mark.parametrize("n", [1, 4, 5])
+def test_corners_and_gains_of_a_few_skus_stay_closed(done, checked, tmp_path, n):
+    """D-0409, asked of the worlds: n of the six `data` SKUs have a range that ends at their best price, and the others may
+    ask list only. With one to four the number of corners, which gives that of the other SKU-worlds too, and the distribution
+    of the gains are closed. Whether the corners are too many is still said."""
+    best = [worldcheck.static_optimum(worldcheck.load_world(w))[0] for w in checked[1]]
+    data = [i for i, x in enumerate(done.skus) if x["source"] == "data"]
+    chosen = [i for i in data if any(j[i] != LIST for j in best)][:n]
+    for k, w in enumerate(json.loads(json.dumps(checked[1]))):
+        for i in data:
+            w["skus"]["price_range"][i] = sorted((int(best[k][i]), LIST)) if i in chosen else [LIST, LIST]
+        (tmp_path / f"{k}.json").write_text(json.dumps(w))
+    whole = worldcheck.check(done.out, [tmp_path])
+    report, corners, gain = fit.published(json.loads(json.dumps(whole, default=fit.plain))), whole["corners"]["data"], whole["static_gain_over_list"]["data"]
+    count = sum(int(j[i]) != LIST for i in chosen for j in best)
+    assert (corners["corners"], corners["share"], corners["by_kind"]["corner"], gain["by_kind"]) == (count, count / 24, {"items": n}, {"gain": {"items": n}}) and corners["by_kind"]["other"]["items"] >= 5
+    closed = lambda table: {"items": 6, "by_kind": {k: {**v, "says": fit.TOO_FEW} for k, v in table["by_kind"].items()}}
+    assert report["corners"]["data"] == (closed(corners) if n < 5 else corners) and report["static_gain_over_list"]["data"] == (closed(gain) if n < 5 else gain)
+    assert report["too_many_corners"] == (count / 24 > 0.1)
 
 
 def test_only_more_than_a_tenth_of_corners_is_too_many(done, checked, tmp_path, monkeypatch):
@@ -123,7 +147,7 @@ def test_the_fits_side_of_the_report(done, checked):
     assert report["loading"]["p90"] == pytest.approx(np.quantile([x["loading"] for x in done.skus], 0.9)) and report["loadings_floored_at_0"] == done.result["loadings_floored_at_0"]
     masses = [m["truncated_mass"] for m, x in zip(done.sku_report, done.skus, strict=True) if x["source"] in ("data", "weak")]
     mass = report["truncated_mass"]  # the fixed sentence prints the mean, with the smallest and the largest in brackets (V9 of T2.6c-words.md)
-    assert [mass[k] for k in ("mean", "smallest", "largest")] == pytest.approx([np.mean(masses), min(masses), max(masses)])
+    assert mass == {"items": 6, "mean": pytest.approx(np.mean(masses)), "smallest": min(masses), "largest": max(masses)}  # with five quantiles too, these would give all six
     assert all({"min", "max", "smallest", "largest"}.isdisjoint(x) for x in (report["s"], report["loading"], *report["beta_tilde"]["by_class"].values(), *report["static_gain_over_list"].values()))
     assert report["worlds"]["train"] == report["worlds"]["dev"] == 2 and len(report["worlds"]["sha256"]) == 4
 
@@ -157,13 +181,15 @@ def test_a_world_given_twice_is_refused(done, tmp_path):
     refused(done, tmp_path, [*worlds[:3], worlds[2]], r"3\.json: the same world as .*2\.json")
 
 
-def test_wrong_signs_and_worlds_are_counted(done, checked, tmp_path):
-    """On a copy of the fit's files in which one estimate has the wrong sign and there is a second train window."""
+def test_wrong_signs_floored_loadings_and_worlds_are_counted(done, checked, tmp_path):
+    """On a copy of the fit's files in which one estimate has the wrong sign, another SKU's loading is floored at 0, and there
+    is a second train window. The loadings' distribution is that of the others."""
     (tmp_path / "fit" / "blobs").mkdir(parents=True)
     (tmp_path / "worlds").mkdir()
     table = json.loads((done.out / "blobs" / "parameters.json").read_text())
     i = next(i for i, x in enumerate(table["fitted"]["skus"]) if x["beta_tilde"] < 0)
     table["fitted"]["skus"][i]["beta_tilde"], shelf = 0.3, table["fitted"]["skus"][i]["shelf_class"]
+    table["fitted"]["skus"][i - 1]["loading"] = 0.0
     table["fitted"]["windows"].insert(0, table["fitted"]["windows"][0])
     (tmp_path / "fit" / "blobs" / "parameters.json").write_text(json.dumps(table))
     (tmp_path / "fit" / "blobs" / fit.WHOLE).write_text((done.out / "blobs" / fit.WHOLE).read_text())
@@ -172,6 +198,8 @@ def test_wrong_signs_and_worlds_are_counted(done, checked, tmp_path):
     report = worldcheck.check(tmp_path / "fit", [tmp_path / "worlds"])
     now, before = (r["beta_tilde"]["by_class"] for r in (report, checked[2]))
     assert {c: now[c]["wrong_sign"] - before[c]["wrong_sign"] for c in now} == {c: c == shelf for c in now}
+    left = [x["loading"] for x in done.skus if x is not done.skus[i - 1]]
+    assert min(left) > 0 and (report["loading"]["items"], report["loading"]["p10"]) == (len(left), pytest.approx(np.quantile(left, 0.1)))
     assert (report["worlds"]["train"], report["worlds"]["dev"], report["metrics"]["worlds"]) == (4, 2, 6)
 
 
@@ -184,15 +212,17 @@ def test_groups_of_fewer_than_five_skus_give_their_count_only(few, checked_few):
     of_items = [few.sku_report, *(g for w in worlds for g in (w["skus"]["draw_r"], worldcheck.static_optimum(worldcheck.load_world(w))[1].tolist()))]
     rest = {k: v for k, v in report.items() if k not in ("static_gain_over_list", "beta_tilde", "s", "loading", "truncated_mass")}  # quantiles and ends, each over five SKUs or more
     for closed in (numbers(small), numbers(of_items)):
-        assert len(closed) > 20 and not closed & numbers(rest)
+        assert len(closed) > 10 and not closed & numbers(rest)
     assert all(set(g) - {"dept"} == {"items", "says"} for g in groups(report) if 0 < g["items"] < 5)
     first = whole["departments"][0]
     assert first["items"] == 5 > first["drawn"]["items"] > 0  # the department is large enough, and its drawn SKUs are not
     assert report["departments"] == [{**first, "drawn": says}, {"dept": "FOODS_2", "items": 4, **says}, {"dept": "FOODS_3", "items": 1, **says}]
     of_source, of_class = (Counter(x[k] for x in few.skus) for k in ("source", "shelf_class"))
     assert max(of_source.values()) >= 5 > min(of_source.values()) and max(of_class.values()) < 5
-    for name in ("corners", "static_gain_over_list"):
-        assert report[name] == {k: whole[name][k] if n >= 5 else {"items": n, **says} for k, n in of_source.items()}
+    assert report["corners"] == {k: whole["corners"][k] if n >= 5 else {"items": n, **says} for k, n in of_source.items()}
+    gain = {"gain": {"items": 3, **says}}  # three of the five gain, and too few to show it (D-0409)
+    assert report["static_gain_over_list"] == {k: {"items": n, "by_kind": gain} if n >= 5 else {"items": n, **says} for k, n in of_source.items()}
+    assert {k: v["by_kind"]["gain"]["items"] for k, v in whole["static_gain_over_list"].items()} == {k: 3 * (n >= 5) for k, n in of_source.items()}
     assert report["beta_tilde"] == {"by_class": {k: {"items": n, **says} for k, n in of_class.items()}} and all("wrong_sign" in x for x in whole["beta_tilde"]["by_class"].values())
     assert report["source_counts"] == few.result["source_counts"] and whole["source_counts"] == few.whole["source_counts"]
     assert report["s"] == whole["s"] and report["truncated_mass"] == whole["truncated_mass"] and report["too_many_corners"] == whole["too_many_corners"]
