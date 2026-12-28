@@ -5,11 +5,11 @@ nothing else. Not a test module. Run from the repository root, under ./h run exe
 
 BEFORE is the last commit without the change. Its runner plays from its own files in a temporary folder, and this checkout's from this
 folder: each arm on compare_t42d.py's two simulated stores, in one run of kind dev and one of kind official, and llm-A with the scripted
-double in a smoke run. Every record, line by SKU, trajectory and log has to be equal, and so has what each arm's process was given. An
-official run alone has more now: for each episode the file of its days, with the actions that its trajectory has, and two entries in
-result.json, which say that nothing came from file. None of these is a run of the lab: each plays as a test, without a record. ppo is not
-among them, because its checkpoint would have to lie in this checkout; tests/runner plays it. The script writes result.json, which names
-what differs and holds no profit, and it fails if anything does."""
+double in a smoke run. Every file of the run has to be equal, the times in the smoke run's log and result.json apart, and so has what each
+arm's process was given. An official run alone has more now: for each episode the file of its days, with the actions that its trajectory
+has, and two entries in result.json, which say that nothing came from file. None of these is a run of the lab: each plays as a test, without
+a record. ppo is not among them, because its checkpoint would have to lie in this checkout; tests/runner plays it. The script writes
+result.json, which names what differs and holds no profit, and it fails if anything does."""
 import json
 import os
 import shutil
@@ -38,6 +38,13 @@ def more(old, new):
     return files, bad + ["result.json"] * (now != was | {"note_seq": None, "from_file": []})
 
 
+def timeless(rd):
+    """The smoke run's result.json without the one time in it, as text. kit.differences() does not compare that file."""
+    result = json.loads((rd / "result.json").read_text())
+    del result["metrics"]["wall_seconds_per_day_without_the_model"]
+    return json.dumps(result)
+
+
 def main():
     before, table = kit.git("rev-parse", f"{sys.argv[1]}^{{commit}}").decode().strip(), {}
     with tempfile.TemporaryDirectory(prefix="t35b-") as tmp:
@@ -52,7 +59,7 @@ def main():
             old, new = tmp / f"{len(table)}-before", tmp / f"{len(table)}-now"
             kit.play(tmp / "tree", old, kind, command)
             kit.play(kit.ROOT, new, kind, command)
-            files, bad = more(old, new) if kind == "official" else ([], [])
+            files, bad = more(old, new) if kind == "official" else ([], ["result.json"] * (kind == "smoke" and timeless(old) != timeless(new)))
             found = [x for x in kit.differences(old, new, files=files) if kind != "official" or x != "result.json"]  # more() has it there
             table[name] = {"episodes": len(kit.rows(new / "episodes.jsonl")),
                            "differences": found + bad + ["arm_process.jsonl"] * (given(old) != given(new))}
