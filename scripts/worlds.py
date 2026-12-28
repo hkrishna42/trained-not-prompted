@@ -11,7 +11,8 @@ every file and key ("2.5" below is its section 2.5).
 --out DIR      writes the set into DIR, which is new or empty: .gitignore first, then the worlds and the records, which are
                read back and checked (V5), and index.json last. A folder without index.json is no complete set.
 --against DIR  makes the set once more, in a temporary folder that is deleted whatever the result, and compares its index with
-               DIR's. It opens no other file of DIR (protocol 10.10, row T2.6).
+               DIR's. It opens no other file of DIR (protocol 10.10, row T2.6). An error, Ctrl-C, SIGTERM and SIGHUP end in the
+               same deletion. SIGKILL cannot: then worlds-* stays in TMPDIR, and whoever started the run deletes it unopened.
 --check DIR    asks whether every name, ID and hash in DIR agrees with DIR's index. It writes nothing.
 
   open/        train/, dev/, record.json, and arms.json, the one of these files that an arm's author reads (protocol 4.8)
@@ -19,7 +20,7 @@ every file and key ("2.5" below is its section 2.5).
   index.json   IDs, levels and hashes and no fitted value: the one file for git (D-0307), which .gitignore sees to
 
 Exit status: 0; 1 if a written world is refused, a folder fails its check or two sets differ; 2 if the command or its inputs are
-refused, and then nothing was written; 3 for an error that nobody foresaw. What is printed is public, and so is
+refused, and then nothing was written; 3 for an error that nobody foresaw; 128 and its number for a signal. What is printed is public, and so is
 $HARNESS_RUN_DIR/result.json. Both give counts, names and hashes. A refusal names the file or the world, the field and the rule,
 and never a value; an unforeseen error shows its type and its place in the code, since its text could quote one.
 """
@@ -31,11 +32,14 @@ import json
 import math
 import os
 import re
+import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import traceback
 from collections import Counter
+from contextlib import contextmanager
 from dataclasses import dataclass
 from itertools import chain, pairwise, product
 from pathlib import Path
@@ -663,6 +667,30 @@ def result_of(built: SimpleNamespace, index_text: str) -> dict:
         "split_test": record["split_test"]}
 
 
+@contextmanager
+def temporary_folder():
+    """A folder for sealed worlds, which goes however this program ends, except by a signal that it cannot catch or does not
+    name here, SIGKILL above all, or with the machine. Python by itself ends on SIGTERM and SIGHUP without any clean-up."""
+    folder = None
+
+    def end(number, _):
+        for s in before:
+            signal.signal(s, signal.SIG_IGN)  # a second one must not stop the deletion
+        if folder and Path(folder).exists():
+            shutil.rmtree(folder)
+        sys.exit(128 + number)
+
+    before = {s: h for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP) if (h := signal.getsignal(s)) != signal.SIG_IGN}  # nohup's SIGHUP stays ignored
+    for s in before:
+        signal.signal(s, end)
+    try:
+        with tempfile.TemporaryDirectory(prefix="worlds-") as folder:
+            yield Path(folder)
+    finally:
+        for s, handler in before.items():
+            signal.signal(s, handler)
+
+
 def make(a: argparse.Namespace) -> int:
     """--out and --against, which make the set in the same way."""
     params = passed_on("params", read_json, a.params)
@@ -682,8 +710,8 @@ def make(a: argparse.Namespace) -> int:
     if a.out:
         text = write(built, inputs, a.out)
     else:
-        with tempfile.TemporaryDirectory(prefix="worlds-") as folder:  # it holds sealed worlds, so no end of this program leaves it there
-            text = write(built, inputs, Path(folder))
+        with temporary_folder() as folder:
+            text = write(built, inputs, folder)
     if text is None:
         return 1
     print("\n".join(f"{folder}: {n} worlds" for folder, n in Counter(path.rpartition("/")[0] for path in built.worlds).items()))
