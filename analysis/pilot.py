@@ -225,9 +225,7 @@ def versions(page, f, log, constructed):
             row |= {"ended": "scored", "m": v["m"], "c": v["c"], "mean_e": v["mean_e"], "kept": "yes" if v["kept"] else "no", "refused_by": ", ".join(v["refused_by"]),
                     "audit": ", ".join(v["stops"])}
         else:
-            run = on_file(runs[0], log.folder)
-            run.result = json.loads(told.read_text()) if (told := run.folder / "result.json").is_file() else None
-            crashes.append(R.shows(run))  # P5
+            crashes.append(R.shows(on_file(runs[0], log.folder)))  # P5. A cause in result.json is one of an arm that calls a model
             row |= {"ended": crashes[-1], **dict.fromkeys(("m", "c", "mean_e", "kept", "refused_by", "audit"), "")}
         page.put("attempts", row, OPEN, digits=6)
     n = len(tried) - 1

@@ -257,9 +257,13 @@ def test_what_stands_by_item_is_closed(lab):
 
 
 def test_what_the_gap_is_made_of_and_the_count_that_is_held_back(lab, small_groups):
-    """5.4's lists are products.lists's. How many plans had no markdown is in the closed file alone, at any limit (10.1)."""
+    """5.4's lists are products.lists's. How many plans had no markdown is in the closed file alone, at any limit (10.1). With the limit of ten no kind of plan with
+    an item is open here: Q-042 would let them out, and its answer is not on file (event 3506)."""
+    inputs = lab.references()
+    o, _ = lab.read("first", inputs)
+    assert {r["kind"] for r in rows(o, "gap_by_kind") if "share_of_gap" in r or "share_of_items" in r} == {"base-stock"}
     small_groups(1)
-    o, closed = lab.read("first", lab.references())
+    o, closed = lab.read("first", inputs)
     assert {r["kind"]: (r["share_of_items"], r["share_of_gap"]) for r in rows(closed, "gap_by_kind")} == {
         "exact": (near("5/12"), near("8/15")), "restricted": (near("1/6"), near("1/10")), "age-blind": (near("1/12"), near("1/15")), "base-stock": (0, 0),
         "age-aware": (near("1/3"), near("3/10"))}
@@ -607,11 +611,16 @@ def test_nothing_is_read_that_came_after_the_start_of_the_run(lab):
     lab.refused("versions", [*inputs, later, between], f"{between} had not ended ok when this run started", own="R-between")
 
 
-def test_a_constructed_file_is_no_evidence(lab):
-    """The same call without the test's own word that the files are constructed."""
+def test_a_constructed_file_is_no_evidence(lab, monkeypatch):
+    """The same call without the test's own word that the files are constructed. The first file stops it, and each of the others is asked for the same."""
     lab.read("first", lab.references())
-    with pytest.raises(R.Refused, match="constructed"):
-        pilot().main(["first", "--ledger", str(lab.lab.ledger), "--runs", str(lab.lab.runs)])
+    argv, config, asked = ["first", "--ledger", str(lab.lab.ledger), "--runs", str(lab.lab.runs)], Path(os.environ["HARNESS_CONFIG"]).name, set()
+    with pytest.raises(R.Refused, match=f"{config} is constructed"):
+        pilot().main(argv)
+    monkeypatch.setattr(R, "evidence", lambda rows, file, constructed: asked.add((Path(file).name, constructed)) or rows)
+    monkeypatch.setenv("HARNESS_RUN_DIR", str(lab.folder()))
+    pilot().main(argv)
+    assert asked == {(name, False) for name in (config, lab.lab.ledger.name, "episodes.jsonl", "by_sku.jsonl", "D1-1.json", "D2-1.json")}
 
 
 @pytest.mark.parametrize(("arm", "item", "more", "words"), [
@@ -675,22 +684,32 @@ def test_which_classes_of_the_count_may_stand(small_groups, ten, metrics):
     assert one(page.res.closed, "unstocked", group="medium")["unstocked_sku_days"] == 3
 
 
-def test_the_estimate_by_block_by_hand(monkeypatch, small_groups):
-    """Eight pairs, two blocks of 30 days; within a block the estimate moves around its mean."""
-    small_groups(1)
+def the_estimates():
+    """Section 7's table of the estimate by block: eight pairs, two blocks of 30 days; within a block the estimate moves around its mean."""
     swing = np.where(np.arange(30) % 2, 0.02, -0.02)
 
     def episode(u):
         levels = np.array([[0.5, 7.0, 0.8, 0.9, 0.2, 5.0], [0.4, 7.0, 0.9, 0.1, 0.18 if u == 1 else 0.1, 5.0]])
-        return np.concatenate([levels[0] + swing[:, None] * 1.0, levels[1] + swing[:, None] * 1.0])
+        return np.concatenate([levels[0] + swing[:, None], levels[1] + swing[:, None]]) * (2 if u == 2 else 1)
     slow = np.array([True, False, True, False, True, False])  # item 3 sold exactly 1 a day
     page = products.Page(pilot().A.Results(first=True))
-    pairs = [(w, s) for w in WORLDS for s in SEEDS]
-    pilot().put_estimates(page, [episode(u) for u in range(1, 9)], [slow] * 8, np.array(["short", "non_perishable", "short", "short", "medium", "medium"]), pairs)
-    got = {(r["group"], r["level"]): (r["ratio"], r["ratio_95"], r["items"]) for r in page.res.tables["estimate_by_block"]}
+    pilot().put_estimates(page, [episode(u) for u in range(1, 9)], [slow] * 8, np.array(["short", "non_perishable", "short", "short", "medium", "medium"]),
+                          [(w, s) for w in WORLDS for s in SEEDS])
+    return page.res.tables["estimate_by_block"]
+
+
+def test_the_estimate_by_block_by_hand(small_groups):
+    small_groups(1)
+    got = {(r["group"], r["level"]): (r["ratio"], r["ratio_95"], r["items"]) for r in the_estimates()}
     assert got == {("short", "days 0 to 29"): ("1.000", "1.000 to 1.000", 2), ("short", "days 30 to 59"): ("0.963", "0.963 to 0.963", 2),
                    ("medium", "days 0 to 29"): ("1.000", "1.000 to 1.000", 1), ("medium", "days 30 to 59"): ("0.550", "0.500 to 0.650", 1),
                    ("short and medium", "days 0 to 29"): ("1.000", "1.000 to 1.000", 3), ("short and medium", "days 30 to 59"): ("0.825", "0.808 to 0.858", 3)}
+
+
+@pytest.mark.parametrize(("ten", "there"), [(10, set()), (3, {"short and medium"}), (2, {"short and medium"}), (1, {"short", "medium", "short and medium"})])
+def test_which_groups_of_the_estimate_may_stand(small_groups, ten, there):
+    small_groups(ten)
+    assert {r["group"] for r in the_estimates() if r.get("ratio")} == there
 
 
 def test_no_perishable_sells_less_than_one_a_day():
@@ -985,6 +1004,14 @@ def test_whether_a_shift_moves_the_planner(lab, small_groups):
     assert (r["mean_price"], r["units_per_sku_day"], r["units_per_order"], r["note"]) == ("1.000", "1.045", "1.045", "")
 
 
+@pytest.mark.parametrize(("days", "figures"), [(moves(first_item=5), ("30/29", 1, 1)), (moves(LATER), (1, "61/42", "122/91"))])
+def test_a_shift_that_moves_the_price_or_the_orders_alone(lab, days, figures):
+    """8.9 has the words for a family "that changes neither"."""
+    o, closed = lab.read("shifts", bitten(lab, days=dict.fromkeys((f"{w}.{f}.{x:.3f}" for f, x in LEVELS for w in WORLDS), days)))
+    r = one(closed, "shifts", curve="s_b up")
+    assert (r["mean_price"], r["units_per_sku_day"], r["units_per_order"]) == tuple(map(near, figures)) and not one(o, "shifts", curve="s_b up")["note"]
+
+
 def test_the_exactly_planned_part_does_not_give_the_rest_away(lab, small_groups):
     """At lead time +4 five of the six items are on some SKU-pair that was not planned exactly at both levels; without a shift items 1, 2 and 4 are exact and
     four items are not on some pair. A limit of 4 closes the three exact ones there, and a limit of 3 opens them."""
@@ -1002,13 +1029,15 @@ def test_no_sku_pair_is_exact_at_both_levels(lab):
 
 SHIFTED = {
     "no recorded days": ({"days": None}, "D1-1.*recorded days"),
-    "another seed": ({"seeds": (1001,)}, r"/D1-1\.s_b\.0\.333/1001/-"),
-    "another number of items": ({"plans": ("exact",) * 5}, r"/D1-1\.s_b\.0\.333/1000/-"),
+    "another seed": ({"seeds": (1001,)}, r"/D1-1\.s_b\.0\.333/1001/-.*another seed than 1000"),
+    "another number of items": ({"plans": ("exact",) * 5}, r"/D1-1\.s_b\.0\.333/1000/-.*another number of SKUs"),
     "a family is missing": ({"levels": LEVELS[:-1]}, "s_c up"),
-    "two levels of a family": ({"levels": [*LEVELS, ("s_D", 0.6)]}, "s_D up"),
-    "lead time without +4": ({"levels": [x for x in LEVELS if x != ("d_L", 4)] + [("d_L", 5)]}, r"\+4"),
+    "two levels of a family": ({"levels": [*LEVELS, ("s_D", 0.6)]}, "more levels of s_D up than its outermost one "),
+    "three levels of the lead time": ({"levels": [*LEVELS, ("d_L", 5)]}, r"more levels of d_L up than its outermost one and \+4"),
+    "lead time without +4": ({"levels": [x for x in LEVELS if x != ("d_L", 4)]}, r"no input is on a world with the lead time at \+4"),
     "a world is missing at a level": ({"leave_out": [("f_S", 2.0, "D2-1")]}, "f_S up.*D2-1"),
     "the nominal episode is missing": ({"nominal": {"on": ("D1-1",), "days": {"D1-1": moves()}}}, "D2-1"),
+    "one world": ({"leave_out": [(*level, "D2-1") for level in LEVELS], "nominal": {"on": ("D1-1",), "days": {"D1-1": moves()}}}, "the inputs have 1 dev world, and the evaluator has 2"),
     "the other pricing regime": ({"change": lambda records, skus: records[0].update(shift_family=None, shift_level=None, pricing_regime="constrained")},
                                  r"/D1-1\.s_b\.0\.333/1000/-.*no development world that this program reads"),
     "no recorded days without a shift": ({"nominal": {"days": None}}, "D1-1/1000.*recorded days"),
@@ -1025,6 +1054,8 @@ def test_the_bite_check_reads_the_planner_alone(lab):
     runs = bitten(lab)
     lab.refused("shifts", [*runs, lab.run("naive", kind="official", campaign="pilot-v1")], "naive")
     lab.refused("shifts", [*runs, lab.run("oracle", kind="dev", on=("D1-1",), seeds=(1000,))], "/D1-1/1000/-.*another run has this episode too")
+    late = lab.run("oracle", kind="dev", on=("D1-1",), seeds=(1001,))
+    lab.refused("shifts", [*runs, late], f"{late} is an input, and no table of this program reads it")
 
 
 # ------------------------------------------------------------------------------------------------- all of it on simulated stores
