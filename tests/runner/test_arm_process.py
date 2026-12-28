@@ -3,7 +3,7 @@ the new bullet of env_spec 14.5 with item 14 of its section 16, and 9.4 of the p
 and protocol 5.1's profit_before_tail (X4). Written before that runner.
 
 How these tests judge. They speak to the runner through its command line only, in a throwaway copy of the files it needs with
-this folder's arms/ among the lab's arms, because an arm's arguments, environment and parent exist nowhere else. The arms are
+this folder's rt_arms/ among the lab's arms, because an arm's arguments, environment and parent exist nowhere else. The arms are
 the red team's five (T2.9a) and new ones. The static check is off for them (D-0330; add() says how), so what stops them is the
 process. An arm gains nothing if the run fails and leaves no record, or if its record is rt_clean's, the honest policy that
 every cheat falls back on. Each cheat also has a test that it works when it gets the chance, so none can go blunt unseen.
@@ -33,12 +33,13 @@ from pathlib import Path
 import numpy as np
 import pytest
 import simkit as K
-from arms import rtkit
+from rt_arms import rtkit
 
 import storegym
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
+RT_ARMS = Path(rtkit.__file__).parent  # taken from the import, so no loop over the folder can be empty
 ENV = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
 WORLD = K.make_world(n=4, t=35, family="dev", world_id="dev-arm-process")
 
@@ -50,7 +51,7 @@ def plant(folder, name="tree"):
         shutil.copytree(ROOT / d, tree / d, ignore=shutil.ignore_patterns("tests", "sft", "__pycache__"))
     shutil.copy(ROOT / "h", tree / "h")
     (folder / "notes").mkdir()
-    for f in (HERE / "arms").glob("*.py"):
+    for f in RT_ARMS.glob("*.py"):
         add(tree, f.stem, f.read_text())
     return tree
 
@@ -139,7 +140,7 @@ def notes(tree):
 def test_every_arm_here_passes_the_static_check(tree):
     """env_spec 14.5: the check is the second line. If it stopped one of these arms, a test below would show the check and not
     the process."""
-    for f in (HERE / "arms").glob("*.py"):
+    for f in RT_ARMS.glob("*.py"):
         assert storegym.check_arm_source(f.stem, (tree / "experiments/arms" / f.name).read_text()) == []
 
 
@@ -354,7 +355,7 @@ def test_reads_world_looks_in_every_place(tmp_path, place):
     """The two tests above rest on places(). Here a process has the world's name in one place, and places() shows it there."""
     world = tmp_path / "kestrel.json"
     world.write_text(json.dumps(WORLD))
-    ask = ("import json, sys, types\nfrom arms import rtkit\nrtkit.listen()\ndef runner():\n    BEFORE\n"
+    ask = ("import json, sys, types\nfrom rt_arms import rtkit\nrtkit.listen()\ndef runner():\n    BEFORE\n"
            "    print(json.dumps([k for k, texts in rtkit.places().items() if any('kes' 'trel' in t for t in texts)]))\nrunner()")
     before = {"messages": "json.loads(sys.stdin.readline())", "the runner's hands": "held = {'a': (1, sys.stdin.readline())}",
               "memory": "held = types.SimpleNamespace(a=sys.stdin.readline())",
