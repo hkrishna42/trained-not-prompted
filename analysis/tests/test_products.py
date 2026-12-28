@@ -292,6 +292,7 @@ def test_only_the_elasticity_family_is_split_against_the_planner(shop):
     assert {r for (figure, _), r in result.items() if figure != "H4b"} == {""}, "no verdict"
     assert [result["H4b", g] for g in SOURCES] == ["above 0.05", "below 0.05", "0.05 lies inside"], "nothing moves here, so these are C2.2's three intervals"
     assert said(res, "S10 H4 pto s_b up") == [NOT_PUBLIC]
+    assert {name: {x["open"] for x in groups.values()} for name, groups in res.groups.items() if name.startswith("by_source")} == {"by_source": {True}, "by_source, H4 pto s_b up": {False}}
 
 
 def test_a_pair_that_the_main_comparison_does_not_have_is_in_no_split(shop):
@@ -542,6 +543,7 @@ def test_s8s_comparisons_by_source(shop):
         assert [(r["100"], r["109"]) for r in seeds] == ([about(*by_seed)] if by_seed else [])
         assert not said(res, f"S10 {name}")
     assert said(res, "S10 S8") == [NOT_PUBLIC] and row(res.closed["by_source"], comparison="C2.1", group="data")["estimate"] == about(0.19)
+    assert res.groups["by_source, S8"] == {g: {"items": 2, "open": False} for g in SOURCES} and res.groups["by_source"]["data"] == {"items": 2, "open": True}
     assert not any(r["comparison"].startswith("S8") for r in res.tables.get("seed_values", []))
 
 
@@ -574,7 +576,14 @@ def test_the_price_label_by_source(shop):
             ("data", "heuristic"): (8, 2, 0, 2, "0.250", "0.000 to 0.500"), ("weak", "ppo"): (80, 8, 8, 0, "0.100", "0.000 to 0.300")}
         assert [rows["weak", "ppo"][str(k)] for k in C.PPO] == ["1.000", *["0.000"] * 9] and rows["weak", "ppo"]["warning"] == FEW
     assert all(r.keys() == {"on", "group", "arm", "items", "note"} for r in res.tables["price_labels_by_source"])
-    assert said(res, "S10 price label") == [NOT_PUBLIC]
+    assert said(res, "S10 price label") == [NOT_PUBLIC] and res.groups["price_labels_by_source"] == {g: {"items": 2, "open": False} for g in SOURCES}
+
+
+def test_the_price_label_by_source_has_the_arms_and_the_pairs_of_the_stores_own(whole):
+    res = added(whole, both=True)
+    store = {(r["on"], r["arm"]): r["of_pairs"] for r in res.tables["price_labels"]}
+    assert store == {(on, arm): len(pairs) for on, arms, pairs in P.sets(whole.checked()) for arm in arms}
+    assert {(r["on"], r["arm"]) for r in res.closed["price_labels_by_source"]} == store.keys()
 
 
 def test_with_enough_items_the_price_label_by_source_is_open(whole, monkeypatch):
