@@ -172,9 +172,9 @@ class Page:
     def __init__(self, res):
         self.res, self.mine, self.intervals = res, set(), Counter()
 
-    def put(self, name, row, may=OPEN, *, null="none", counted=True, digits=3, hide=(), note=""):
-        """may: OPEN, LET_OUT, CLOSED (the row's name and its number of items stay) or UNSEEN. null: the value that the row's intervals are held
-        against, for 7.5's count. hide: columns for the closed file alone. note: what the open row says beside its figures."""
+    def put(self, name, row, may, *, null="none", counted=True, digits=3, hide=(), note=""):
+        """may: OPEN, LET_OUT, CLOSED (the row's name and its number of items stay) or UNSEEN; it has no default, so that no row is open by oversight. null: the
+        value that the row's intervals are held against, for 7.5's count. hide: columns for the closed file alone. note: what the open row says beside its figures."""
         tables, closed = self.res.tables, self.res.closed
         if name not in self.mine and name in {*tables, *closed}:
             raise R.Refused(f"two modules of analysis/ write a table {name}")
@@ -201,7 +201,7 @@ class Page:
                     assert key not in self.res.claims, f"two rows give the claim {key}"
                     self.res.claims[key] = str(show(k, x))
 
-    def say(self, place, text, may=OPEN, instead=HELD):
+    def say(self, place, text, may, instead=HELD):
         """instead: what stands in its place in the copy for a first closing note, where a small group's figures are closed."""
         if may == LET_OUT and self.res.first:
             self.close(place, text)
@@ -544,8 +544,8 @@ def pricing(page, c, parts, sources, on, pairs):
     beside it the planner's NS_h (E13) and each pair's D over the planner's profit."""
     used, few = page.res.used, describe.warning(pairs, on == DEV)
     if gone := A.not_available(c, "oracle-list"):
-        page.put("pricing_share", {"on": on, "group": WHOLE, "mean": gone})
-        page.put("beside_the_pricing_share", {"on": on, "oracle_NS_h": gone})
+        page.put("pricing_share", {"on": on, "group": WHOLE, "mean": gone}, OPEN)
+        page.put("beside_the_pricing_share", {"on": on, "oracle_NS_h": gone}, OPEN)
         return
     data, gap = gathered(c, parts, "oracle", "oracle-list", pairs, same(pairs), used, {})
     rows_open = all_or_none(sources)[0]
@@ -559,15 +559,15 @@ def pricing(page, c, parts, sources, on, pairs):
         page.put("pricing_share", row, OPEN if g == WHOLE or not row["items"] or rows_open else CLOSED, null="0", note="" if g == WHOLE else MINE["own gap"])
     page.groups("pricing_share", sources, lambda g: OPEN if rows_open else CLOSED)
     if gone := A.no_bound(c):
-        page.put("beside_the_pricing_share", {"on": on, "oracle_NS_h": gone})
+        page.put("beside_the_pricing_share", {"on": on, "oracle_NS_h": gone}, OPEN)
     else:
         to_bound = A.gather(c, "oracle", "naive", pairs, same(pairs), used, {})
         left_out(page, f"NS_h of oracle, {on}", {WHOLE: to_bound}, {WHOLE: OPEN}, NS_H)
         h = over_scored(to_bound, pairs, NS_H)
-        page.put("beside_the_pricing_share", {"on": on, "oracle_NS_h": h["mean"], "oracle_NS_h_95": h["mean_95"], "pairs_with_the_bound": h["pairs"], "warning": few})
+        page.put("beside_the_pricing_share", {"on": on, "oracle_NS_h": h["mean"], "oracle_NS_h_95": h["mean_95"], "pairs_with_the_bound": h["pairs"], "warning": few}, OPEN)
     for (world, seed), d, planner in zip(pairs, gap[WHOLE][:, 0], data[WHOLE].oracle[:, 0], strict=True):
         if d > 0:
-            page.put("gap_over_profit", {"on": on, "pair": f"{world}/{seed}", "D_over_J_oracle": float(d / planner) if planner > 0 else None})
+            page.put("gap_over_profit", {"on": on, "pair": f"{world}/{seed}", "D_over_J_oracle": float(d / planner) if planner > 0 else None}, OPEN)
 
 
 def static_gain(page, c, items, parts, sources, x):
@@ -606,11 +606,11 @@ def static_gain(page, c, items, parts, sources, x):
         return
     text = SAYS["S13"].format(gain=A.num(found[WHOLE]["mean"]), range=A.span((found[WHOLE]["lowest"], found[WHOLE]["highest"])), difference=A.num(x.main.estimate))
     if store_open:
-        page.say("S13", text)
-        page.say("S13", MINE["reader"])
+        page.say("S13", text, OPEN)
+        page.say("S13", MINE["reader"], OPEN)
     else:
         page.close("S13", text)
-        page.say("S13", RULED["S13 held back"].format(items="1 item" if drawn == 1 else f"{drawn} items"))
+        page.say("S13", RULED["S13 held back"].format(items="1 item" if drawn == 1 else f"{drawn} items"), OPEN)
 
 
 # ------------------------------------------------------------------------------------------- S12: at other prices
@@ -626,7 +626,7 @@ def rescoring(page, c, items, studies):
         found = dict.fromkeys((r["pair"], r["reason"]) for data in read for r in A.left_out(data)) if not gone else dict.fromkeys(
             (p, f"no episode of {arm}") for data in read for arm, v in data.profit.items() for p, own in zip(data.pairs, v, strict=True) if np.isnan(own).all())
         for pair, reason in found:
-            page.put("rescored_pairs_left_out", who | {"pair": "/".join(map(str, pair)), "reason": reason})
+            page.put("rescored_pairs_left_out", who | {"pair": "/".join(map(str, pair)), "reason": reason}, OPEN)
     for score, at in SCORES.items():
         view = replace(c, records={k: r | {"profit": float(rescore(items[k], **at).sum()), "hindsight_bound": np.nan} for k, r in c.records.items()})
         for name, x in studies.items():
@@ -637,7 +637,7 @@ def rescoring(page, c, items, studies):
                 "score": score, "comparison": name, "unit": unit, "pairs": len(s.own), "estimate": wide.estimate, "interval_95": wide.ends, "interval_97.5": narrow.ends,
                 "estimate_own_errors": {arm: v[0] for arm, v in wide.own.items()}, "interval_95_own_errors": {arm: v[1] for arm, v in wide.own.items()},
                 "interval_97.5_own_errors": {arm: v[1] for arm, v in narrow.own.items()}, "lowest_NS": {arm: float(A.lowest(data)[arm][0]) for arm in lost},
-                "episodes_lost_to_own_errors": A.by_arm(lost, str)}, null="0", digits=digits)
+                "episodes_lost_to_own_errors": A.by_arm(lost, str)}, OPEN, null="0", digits=digits)
             list_left_out({"score": score, "comparison": name}, [data])
             if len(s.own):
                 seed_rows(page, {"analysis": "S12", "score": score, "comparison": name}, WHOLE, seeds(x, data, how), OPEN, digits)
@@ -647,7 +647,7 @@ def rescoring(page, c, items, studies):
             for arm in dict.fromkeys(k[0] for k in keys):
                 row = {"score": score, "regime": regime, "arm": arm}
                 if words := MINE["no bound"] if arm == "hindsight" else A.not_available(c, arm):
-                    page.put("rescored_arms", row | dict.fromkeys(("mean_J", "mean_NS", "iqm_NS"), words))
+                    page.put("rescored_arms", row | dict.fromkeys(("mean_J", "mean_NS", "iqm_NS"), words), OPEN)
                     continue
                 data = A.gather(view, arm, "naive", pairs, same(pairs), used, {})
                 read.append(data)
@@ -657,7 +657,7 @@ def rescoring(page, c, items, studies):
                 j, n = over(profit, np.ones(len(pairs), bool), pairs), dict.fromkeys(("mean", "iqm"), gone) if gone else over(ns, A.defined(data), pairs)
                 page.put("rescored_arms", row | {
                     "episodes": int((~np.isnan(profit)).sum()), "pairs": (j if gone else n)["pairs"], "mean_J": j["mean"], "mean_J_95": j["mean_95"], "mean_NS": n["mean"],
-                    "mean_NS_95": n.get("mean_95"), "iqm_NS": n["iqm"], "iqm_NS_95": n.get("iqm_95"), "warning": describe.warning(pairs)})
+                    "mean_NS_95": n.get("mean_95"), "iqm_NS": n["iqm"], "iqm_NS_95": n.get("iqm_95"), "warning": describe.warning(pairs)}, OPEN)
                 if arm == "ppo":
                     scores, by_seed = ns[~np.isnan(ns).all(1)], {"mean_J": A.over_pairs(profit)}
                     if len(scores) and not gone:
@@ -665,7 +665,7 @@ def rescoring(page, c, items, studies):
                     seed_rows(page, {"analysis": "S12"} | row, WHOLE, by_seed, OPEN)
             list_left_out({"score": score, "regime": regime}, read)
     if not gone:
-        page.say("S12", SAYS["S12"])
+        page.say("S12", SAYS["S12"], OPEN)
 
 
 # ------------------------------------------------------------------------------------ S14: without erratic short-life products
@@ -872,14 +872,14 @@ def lists(page, c, items, on, pairs, planned, closed=False):
     naive, oracle = lines("naive"), lines("oracle", plans=not gone)
     made = made_of(naive, oracle, {k[1]: of["world"] for k, of in items.items()}) | {"may": {}}
     page.put("gap", {"on": on, "sum_of_D": made["sum_of_D"], "pairs": len(made["pairs"]), "pairs_left_out": planned - len(made["pairs"]), "planned_again": made["planned_again"]},
-             note="" if on in (TEST, DEV) else MINE["at a level"])
+             OPEN, note="" if on in (TEST, DEV) else MINE["at a level"])
     neither = [(p, f"no episode of {arm}") for p in pairs if p not in naive and p not in oracle for arm in ("naive", "oracle")]
     for p, reason in sorted(made["left_out"] + neither):
-        page.put("gap_pairs_left_out", {"on": on, "pair": "/".join(map(str, p)), "reason": reason.replace("oracle", "hindsight") if gone else reason})
+        page.put("gap_pairs_left_out", {"on": on, "pair": "/".join(map(str, p)), "reason": reason.replace("oracle", "hindsight") if gone else reason}, OPEN)
     if not made["pairs"]:
         return made
     if gone:
-        page.put("gap_by_kind", {"on": on, "share_of_gap": gone})
+        page.put("gap_by_kind", {"on": on, "share_of_gap": gone}, OPEN)
     else:
         listed = plans_of("oracle-list", {p: line for p, line in lines("oracle-list", plans=True).items() if p in made["pairs"]})
         beside = kinds(np.ones(listed.shape), listed, BOTH in made["kinds"]) if len(listed) else {}
@@ -927,7 +927,7 @@ def beside_the_triggers(page, c, items, pairs):
     for figure, arm, null in ("NS_dev(heuristic)", "heuristic", "none"), ("PS_dev", "oracle-list", "0"):
         row, of_arm = {"figure": figure, "items": len(losing(naive[ok])["the rest"])}, profit(arm)
         if arm == "oracle-list" and gone:
-            page.put("without_naives_losses", row | {"mean": gone})
+            page.put("without_naives_losses", row | {"mean": gone}, OPEN)
             continue
         own = np.where(ok, without_losses(naive, of_arm - naive if arm == "heuristic" else oracle - of_arm, gap), np.nan)
         s = over(own, ok & (here > 0), pairs)
@@ -957,7 +957,7 @@ def add(res, c):
     for on, x, of in (("the blocks read", c, items), (DEV, dev, of_dev)):
         found, row = above_a_bound(x, of)
         over |= found
-        page.put("products_held_to_the_bound", {"on": on} | row)
+        page.put("products_held_to_the_bound", {"on": on} | row, OPEN)
     A.hold_to_bound(res, c, over)
 
     masks = {g: np.array([SOURCE[s] == g for s in like[1]]) for g in GROUPS}
@@ -973,7 +973,7 @@ def add(res, c):
         elif x.family == "s_b":  # E10: the elasticity family's other curves are results about pricing too, and Q-042 does not name them (E34)
             split(page, c, f"H4 {other} {key}", x, worlds, parts, sources, False, ten)
             if CLOSED in ten.values():
-                page.say(f"S10 H4 {other} {key}", RULED["not public"])
+                page.say(f"S10 H4 {other} {key}", RULED["not public"], OPEN)
     page.groups("by_source", sources, let_out.get)
     if "C2.1" not in res.studies:
         page.count()
@@ -993,15 +993,15 @@ def add(res, c):
         aware.append(lists(page, dev, of_dev, DEV, on_dev, len(on_dev)))
         beside_the_triggers(page, dev, of_dev, on_dev)
     else:
-        page.put("gap", {"on": DEV, "pairs": 0}, note=MINE["no pilot"])
+        page.put("gap", {"on": DEV, "pairs": 0}, OPEN, note=MINE["no pilot"])
     if not gone:
         if any(m["kinds"] and m["kinds"]["age-aware"]["items"] for m in aware):
-            page.say("5.6", SAYS["5.6"])
+            page.say("5.6", SAYS["5.6"], OPEN)
         if not all_or_none(sources)[0]:
-            page.say("S11", RULED["not public"])
+            page.say("S11", RULED["not public"], OPEN)
     row, text = exact_share(c, used)
-    page.put("exact_pricing_share", row)
-    page.say("S11 exact pricing share", text)
+    page.put("exact_pricing_share", row, OPEN)
+    page.say("S11 exact pricing share", text, OPEN)
     rescoring(page, c, items, {n: res.studies[n] for n in ("C2.1", "C2.2")})
     static_gain(page, c, items, parts, sources, main)
 
@@ -1013,13 +1013,13 @@ def add(res, c):
             found = [lists(page, c, items, f"{key}, level {j}", [(at[w], s) for w, s in pairs], len(x.data.pairs), closed=j == 0) for j, at in enumerate(worlds.values())]
             by_level = [{k: m["kinds"][k]["share_of_items"] for k in KINDS} for m in found if m["kinds"]]
             if any(level != by_level[0] for level in by_level):
-                page.say(f"8.4 {key}", SAYS["8.4"])
+                page.say(f"8.4 {key}", SAYS["8.4"], OPEN)
         elif key == "d_L up":
-            page.say(f"S14 H4 {other} {key}", twenty[19] if isinstance(twenty[19], str) else SAYS["S14 lead time"].format(**{f"case_{k}": A.num(twenty[k]) for k in (18, 19, 20)}))
+            page.say(f"S14 H4 {other} {key}", twenty[19] if isinstance(twenty[19], str) else SAYS["S14 lead time"].format(**{f"case_{k}": A.num(twenty[k]) for k in (18, 19, 20)}), OPEN)
         elif key == "f_S up":
             world = {k[1]: of["world"] for k, of in items.items()}
             level = [int(sum(in_class(world[w], true_life=True).sum() for w in at.values())) for at in worlds.values()]
             for j, count in enumerate(level):
                 page.put("class_by_level", {"curve": key, "level": j, "combinations": count}, OPEN if j in (0, len(level) - 1) else UNSEEN, note=MINE["levels"])
-            page.say(f"S14 H4 {other} {key}", SAYS["S14 shorter"].format(n_J=level[-1], N=of_all, n=n))
+            page.say(f"S14 H4 {other} {key}", SAYS["S14 shorter"].format(n_J=level[-1], N=of_all, n=n), OPEN)
     page.count()
