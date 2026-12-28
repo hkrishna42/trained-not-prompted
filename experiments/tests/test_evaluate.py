@@ -2,6 +2,7 @@
 privileged handle and the static check (env_spec 14.5), the reference arms' reports (protocol 4.5, D-0200),
 the trained arms' input counts (protocol 4.3) and what a run writes. tests/runner (T2.2) covers
 static_profit, order invariance and the process per episode; these cover the rest of T2.8's runner."""
+import hashlib
 import json
 import os
 import re
@@ -48,11 +49,12 @@ def episode(w, seed=3):
 
 
 def test_the_summary_carries_exactly_protocol_5_1s_fields(tmp_path):
-    """The episode's line as the runner writes it: world_sha256 will come from the world file, which summarize never sees."""
+    """The episode's line as the runner writes it, and the fields that a line of by_sku.jsonl shares with it."""
     assert len(FIELDS) > 50 and {"clip_input_days_by_field", "order_qmax_setdowns", "hindsight_bound"} <= FIELDS
     s = lines(run(tmp_path, "dev", seeds=(0,), arm="random"))[0]
-    # Open until T3.3b changes the runner: 5.1 adds world_sha256 (amendment block W19.2). Every other field must match.
-    assert (FIELDS - set(s), set(s) - FIELDS) == ({"world_sha256"}, set())
+    assert set(s) == FIELDS
+    [row] = [r for r in DOC.splitlines() if r.startswith("| identity | `arm`")]
+    assert set(ev.IDENTITY) == set(re.findall(r"`([a-z][a-z0-9_]*)`", row)) & FIELDS
     json.dumps(s, allow_nan=False)  # JSON-native, no NaN
 
 
@@ -274,7 +276,7 @@ def call(tmp_path, kind, worlds, seeds=(0, 1), arm="basestock"):
     paths = []
     for i, w in enumerate(worlds):
         paths.append(tmp_path / f"w{i}.json")
-        paths[-1].write_text(json.dumps(w))
+        paths[-1].write_text(w if isinstance(w, str) else json.dumps(w))
     rd = tmp_path / f"run-{kind}"
     rd.mkdir()
     env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
@@ -334,6 +336,31 @@ def test_no_record_is_on_disk_without_its_line_by_sku(tmp_path, monkeypatch):
     finally:
         sys.settrace(None)
     assert seen[-1] == [2, 2] and [1, 1] in seen and all(skus >= records for skus, records in seen)
+
+
+# Python imports sitecustomize as it starts, so this notes every opening of a world file by the runner and by each episode's
+# process.
+WATCH = """import os, sys
+def note(event, args):
+    if event == "open" and str(args[0]).endswith(("/w0.json", "/w1.json", "/w2.json")):
+        with open(os.environ["OPENED"], "a") as f:
+            f.write(str(args[0])[-7:] + " ")
+sys.addaudithook(note)
+"""
+
+
+def test_world_sha256_follows_the_file_that_is_played_and_not_its_name(tmp_path, monkeypatch):
+    """Protocol 5.1 (event 3015): of these three files the first two hold the same bytes, and the third one space more. Each
+    is opened once in the whole run, so the bytes that are hashed are the bytes that are played."""
+    (tmp_path / "sitecustomize.py").write_text(WATCH)
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path))
+    monkeypatch.setenv("OPENED", str(tmp_path / "opened"))
+    w = json.dumps(world(family="dev", world_id="dev-x"))
+    out, rd = call(tmp_path, "dev", [w, w, w + " "], seeds=(0,), arm="naive")
+    assert out.returncode == 0, out.stderr
+    want = [hashlib.sha256(x.encode()).hexdigest() for x in (w, w, w + " ")]
+    assert [e["world_sha256"] for e in lines(rd)] == want == [e["world_sha256"] for e in lines(rd, "by_sku.jsonl")]
+    assert want[0] != want[2] and (tmp_path / "opened").read_text().split() == ["w0.json", "w1.json", "w2.json"]
 
 
 @pytest.mark.parametrize("kind", ["dev", "official"])
