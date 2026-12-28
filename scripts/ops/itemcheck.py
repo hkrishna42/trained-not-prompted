@@ -5,7 +5,7 @@ found too. Writes nothing.
 `--staged` as the first argument looks at the staged files instead: run it before each commit, since no commit can be undone here.
 docs/ops/looked_at_runs.txt lists the run IDs (and run folder names) that the lead has looked at and that played
 simulated stores only; their logs may go out. Arguments add to the list. A missing list excuses nothing.
-docs/ops/kept_out_runs.txt lists the run IDs whose folder never goes out, looked at or not (event 4470). If it is missing, the check stops.
+docs/ops/kept_out_runs.txt lists the run IDs whose folder never goes out, looked at or not (event 4470). If it is missing or empty, the check stops.
 `--test` runs the self-check.
 It is a net with holes, not a proof: it does not judge prose (beyond the rules below), commit messages, harness/, code and its
 configuration, other branches, values without a real-data mark that name no item, or packed files outside results/, data/, configs/, worlds/.
@@ -122,7 +122,7 @@ def git(*a, stdin=None):
 def main(args):
     staged = args[:1] == ["--staged"]
     allowed = args[staged:] + (LOOKED.read_text().split() if LOOKED.exists() else [])
-    kept_out = KEPT_OUT.read_text().split()  # a missing list stops loudly here
+    kept_out = KEPT_OUT.read_text().split() or sys.exit(f"{KEPT_OUT} is empty")  # a missing list stops loudly here too
     bad, n = [], 0
     # per commit, not rev-list --objects, which names each content once; a merge is compared with every parent
     source = ["diff", "--cached"] if staged else ["log", "--diff-merges=separate", "--format=", "origin/main..main"]
