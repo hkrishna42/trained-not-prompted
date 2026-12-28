@@ -118,14 +118,7 @@ def against(x, limits):
     return "below" if x < limits[0] - A.TIE else "above" if x > limits[1] + A.TIE else "within"
 
 
-def warning(pairs, dev=False):
-    """7.3's warning for a bootstrap interval on few seeds per world, by the seeds planned (D11), and what it leaves open on development worlds."""
-    per_world = Counter(w for w, _ in pairs)
-    n = min(per_world.values())
-    words = {1: "With one seed per world these intervals carry no evaluation-seed variance.",
-             2: "With two seeds per world these intervals are too narrow (roughly 83% coverage, an analytic approximation)."}.get(n, "" if n > 5 else (
-                 f"With {n} evaluation seeds per world, the within-world variance is understated by a factor of about {1 - 1 / n:.2f}, so this interval is too narrow."))
-    return " ".join(filter(None, (words, dev and f"It also conditions on the {len(per_world)} development worlds and says nothing about other stores.")))
+warning = A.warning  # 7.3's words for few seeds; T3.7e's module reads them here
 
 
 # --------------------------------------------------------------------------------------- reading the checked records
@@ -262,14 +255,14 @@ def profile(c, arms, pairs, used):
         drawn, seeds = A.draws(tuple(w for w, _ in some), v.shape[1])
         one, many = over_seeds(v, np.ones((v.shape[1], 1))), np.take_along_axis(over_seeds(v, seeds), drawn, 1)
         below, last = np.searchsorted(np.sort(np.concatenate([one, many], None)), grid - A.TIE), None  # how many values lie below each grid point
-        waits = A.not_yet(c, arm)
+        beside = {"not_yet": A.not_yet(c, arm), "warning": warning(pairs)}
         for i, tau in enumerate(grid):
             if i in (0, len(grid) - 1) or below[i] != below[i - 1]:
                 with np.errstate(invalid="ignore"):
                     share, shares = ((x >= tau - A.TIE).sum(1) / (~np.isnan(x)).sum(1) for x in (one, many))
                 row = {"share": A.num(share[0]), "share_95": A.span(interval(shares))}
                 if row != last or i == len(grid) - 1:
-                    out.append({"arm": arm, "tau": f"{tau:.2f}", **row, "not_yet": waits})
+                    out.append({"arm": arm, "tau": f"{tau:.2f}", **row, **beside})
                 last = row
     return out
 
@@ -1033,6 +1026,7 @@ def framing(c, f):
     rule("little headroom", f"the mean NS of {KEPT}, the version kept after attempt 5", f"{HEADROOM} or more", "met" if met else "not met", value, ends)
     if met:
         in_the_abstract_too(FRAMING["headroom"].format(NS_dev=value, lo=ends[0], hi=ends[1]))
+        f.say("pilot", warned, where="abstract")  # the one interval of the abstract (D52)
 
     reads, limits = "the mean pricing share, 1 less the NS of oracle-list", f"{NO_PRICING_VALUE} or less"
     if gone:
@@ -1076,7 +1070,7 @@ def framing(c, f):
         left = FRAMING["unstocked, no reason" if own not in e_c else "unstocked in part" if e_c[own] else "unstocked"].format(c=own, U_c=percent(share), u_c=days, e_c=e_c.get(own))
         f.say("pilot", FRAMING["spoilage"].format(WR_c=value, WR_lo=ends[0], WR_hi=ends[1], c=own, **words) + FRAMING[f"spoilage {which}"].format(c=own)
               + f" {left.removesuffix('.')}.", *([] if own in e_c else [BESIDE_FRAMING["no reason"]]))
-    f.say("pilot", BESIDE_FRAMING["chosen"])
+    f.say("pilot", BESIDE_FRAMING["chosen"], warning(pairs, dev=True, many=True))
 
 
 # -------------------------------------------------------------------- 4.3: the inputs that training never varied

@@ -959,7 +959,7 @@ class Curve:
             first, *more = category_sentences(m.level, m.x, self.family, self.direction, m.nominal.lead == "ahead", m.last, m.supported, boot=boot,
                                               voice=None, c21=self.nominal.figures() if self.nominal.main.n else "no pair left", outermost=not abstract)
             another = [] if abstract or m.category0 == m.category else [WORDS["other category"].format(name=f"{m.category0} ({CATEGORIES[m.category0]})")]
-            out += [first, *another, *more]
+            out += [first, *filter(None, [boot and warning(self.data.pairs)]), *another, *more]
         out.append(self.change_sentence())
         if not m.able:
             out.append(WORDS["too few"].format(pairs=n_pairs(m.n)))
@@ -1034,6 +1034,19 @@ def bootstrap(data):
     where = np.array([first_zero(points, data.x) for points in settled(mean(d), mean([np.abs(x) for x in d]))])
     lo, hi = quantiles(where)
     return {"lo": lo, "hi": hi, "beyond": float(np.isinf(where).mean())}
+
+
+def warning(pairs, dev=False, many=False):
+    """7.3's warning for a bootstrap interval on few seeds per world, by the seeds planned (T3.7d, D11), and what it leaves open on development worlds. many:
+    the words for several intervals."""
+    per_world = Counter(w for w, _ in pairs)
+    n = min(per_world.values())
+    words = {1: "With one seed per world these intervals carry no evaluation-seed variance.",
+             2: "With two seeds per world these intervals are too narrow (roughly 83% coverage, an analytic approximation)."}.get(n, "" if n > 5 else (
+                 f"With {n} evaluation seeds per world, the within-world variance is understated by a factor of about {1 - 1 / n:.2f}, "
+                 f"so {'these intervals are' if many else 'this interval is'} too narrow."))
+    on_dev = "They also condition on the {} development worlds and say" if many else "It also conditions on the {} development worlds and says"
+    return " ".join(filter(None, (words, dev and f"{on_dev.format(len(per_world))} nothing about other stores.")))
 
 
 def first_zero(points, x):
