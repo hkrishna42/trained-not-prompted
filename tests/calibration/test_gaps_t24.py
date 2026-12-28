@@ -91,6 +91,13 @@ def test_only_the_place_of_the_gaps_differs(pair):
         assert json.loads((pair.folder / name / m5.NOTE).read_text()) == pair.notes[name]
 
 
+def test_both_sets_are_drawn_with_the_same_numbers(tmp_path):
+    """So two sets that ask for the same days are the same set."""
+    config = gaps_t24.load()[0] | {"share_of_listed_days_flagged": 0.09, "sets": {name: {"at_low_prices": False} for name in ("one", "two")}}
+    one, two = (gaps_t24.write(config, SMALL, name, tmp_path / name)[0] for name in ("one", "two"))
+    assert one["truth"] == two["truth"] and one["files"] == two["files"]
+
+
 def test_the_number_of_gaps_is_the_smallest_that_reaches_the_share_in_both(pair):
     one, two = (pair.counted[name] for name in (RANDOM, LOW))
     tried = one["share_of_listed_days_flagged_by_gaps_per_series"]

@@ -79,13 +79,40 @@ def input_a(zero_inflated=True):
     return sized(table, {"primary": est, "keeps_suspect_days": est})
 
 
+def an_error(x, n=50):
+    return {"n": n, "mean_error": x, "standard_error": 0.05, "rms_error": 0.3} if n else {"n": 0}
+
+
+def priced(k, rho):
+    """The prices' part for one set: figures that tell the sets and the two fits apart."""
+    fit_of = lambda x, wrong: {"elasticity": {"fitted_minus_true": an_error(x), "log_of_fitted_over_true": an_error(-x, 50 - wrong)}, "median_s": x / 2, "departments": {"FOODS_1": {"beta_d": -x, "rho": -2 * x}},
+                               "sources": {"data": 50 - wrong, "weak": 0, "edge_inelastic": 0, "edge_elastic": 0, "wrong_sign": wrong}, "plain_size": an_error(x + 0.01, 300), "expected_demand": an_error(x + 0.02, 2100)}
+    return {"the truth": {"departments": {"FOODS_1": {"beta_d": -3.0, "rho": rho}}, "sources": {"data": 30, "weak": 0, "edge_inelastic": 15, "edge_elastic": 5, "wrong_sign": 0}},
+            "suspect days dropped": fit_of(k + 0.1, 0), "suspect days kept": fit_of(k + 0.2, k)}
+
+
+def counted(precise=(20, 1, 3), both=6, data=11):
+    """What analysis/source_counts.py writes."""
+    return {"metrics": {"skus": 50}, "data_origin": "simulated", "code": CODE, "fit": f"results/{FULL}", "parameters_sha256": PARAMETERS, "estimates_sha256": ESTIMATES,
+            "s_of_0.5_or_less": {"items": 50, "data": data, "weak": 0, **dict(zip(("edge_inelastic", "edge_elastic", "wrong_sign"), precise, strict=True))}, "data_in_both_fits": both}
+
+
 def trust(slow=0.2):
     """What sizes_t24.py writes, with a size that comes out too large by `slow` below one unit a day."""
-    bands = {name: {"item_stores": 40, **{size: {"mean_error": e, "rms_error": 0.3} for size in ("k", "plain")}} for name, e in
-             (("0 to 0.5", slow), ("0.5 to 1", slow), ("1 to 2", 0.02), ("2 to 4", 0.0), ("4 or more", 0.0))}
-    sets = {name: {"run": run} for name, (run, _) in OTHERS.items() if name != "study"} | {"full-size": {"run": FULL}}
-    return {"metrics": {"sets": 5}, "data_origin": "simulated", "code": CODE, "sets": sets,
-            "by_units_a_day": {family: {how: bands for how in ("suspect days dropped", "suspect days kept")} for family in ("negative binomial", "zero-inflated")}}
+    rows = lambda e: {name: {"item_stores": 40, **{size: {"mean_error": x, "standard_error": 0.05, "rms_error": 0.3} for size in ("k", "plain")}} for name, x in
+                      (("0 to 0.5", e), ("0.5 to 1", e), ("1 to 2", 0.02), ("2 to 4", 0.0), ("4 or more", 0.0))}
+    a_set = lambda run, stockouts, true, dropped, kept, flagged: {"run": run, "stockouts": stockouts, "share_of_listed_days_flagged": flagged, "item_stores": 200, "plain_size_of_0.5_or_less": {"true": true, "suspect days dropped": dropped, "suspect days kept": kept}}
+    five = dict(zip([*(name for name in OTHERS if name != "study"), "full-size"], ((0, 2, 0.01), (586, 4, 0.03), (0, 0, 0.02), (0, 10, 0.02), (1000, 19, 0.04)), strict=True))
+    sets = {name: a_set(OTHERS[name][0] if name in OTHERS else FULL, stockouts, few, few, few, flagged) for name, (stockouts, few, flagged) in five.items()}
+    for run, name, stockouts, dropped, kept, flagged, e in (("R-20261228-120000-000008", "erratic", 0, 120, 148, 0.12, 0.01), ("R-20261228-120000-000009", "erratic-stockouts", 560, 130, 190, 0.13, -0.3)):
+        sets[name] = {**a_set(run, stockouts, 150, dropped, kept, flagged), "by_units_a_day": {"suspect days dropped": rows(slow + 0.1), "suspect days kept": rows(e)}}
+    for run, name, flagged, low, half in (("R-20261228-120000-000010", "gaps-random", 0.224, 0.114, 0.02), ("R-20261228-120000-000011", "gaps-low-price", 0.225, 0.748, 0.02)):
+        sets[name] = {**a_set(run, 11760, 5, 5, 5, flagged), "gaps": {"gaps": 11760, "gaps_per_series": 21, "share_that_begin_at_a_low_price": low, "share_of_gap_days_with_a_low_price": low / 2,
+                                                                     "share_of_low_price_days_in_a_gap": 0.4, "share_of_series_with_more_than_half_of_the_days_in_gaps": half}}
+    for k, name in enumerate(("gaps-random", "gaps-low-price", *(name for name in OTHERS if name != "study"))):
+        sets[name] |= {"share_of_these_in_a_gap": k / 10, "price": priced(k, None if name in ("recovery-nb", "recovery-zinb") else -3.0)}
+    return {"metrics": {"sets": 9}, "data_origin": "simulated", "code": CODE, "sets": sets, "skus_in_both_sets_with_gaps": {"skus": 50},
+            "by_units_a_day": {family: {how: rows(slow) for how in ("suspect days dropped", "suspect days kept")} for family in ("negative binomial", "zero-inflated")}}
 
 
 def checked(f, mass=(0.123, 0.0004, 0.459), level=(0.2, 0.01, 3.04), corners=(30, 10, 4)):
@@ -115,11 +142,11 @@ def home(tmp_path, monkeypatch):
         out, extra = tmp_path / "results" / "R-20261229-000000-000000", {}
 
         def __init__(self):
-            self.records = {"fit": fitted(), "sizes": input_a(), "trust": trust(), **{name: committed(run) for name, (run, _) in OTHERS.items()}}
-            self.runs = {"fit": FULL, "sizes": "R-20261228-130000-000001", "trust": "R-20261228-130000-000002", "check": "R-20261228-130000-000003", "worlds": "R-20261228-130000-000004",
+            self.records = {"fit": fitted(), "sizes": input_a(), "trust": trust(), "counts": counted(), **{name: committed(run) for name, (run, _) in OTHERS.items()}}
+            self.runs = {"fit": FULL, "sizes": "R-20261228-130000-000001", "trust": "R-20261228-130000-000002", "counts": "R-20261228-130000-000005", "check": "R-20261228-130000-000003", "worlds": "R-20261228-130000-000004",
                          **{name: run for name, (run, _) in OTHERS.items()}}
             self.events, self.changed = [], lambda events: events
-            self.programs = {"fit": "analysis.calibration.fit", "sizes": "analysis.fitted_dispersions", "trust": "tests.calibration.sizes_t24", "check": "analysis.calibration.worldcheck",
+            self.programs = {"fit": "analysis.calibration.fit", "sizes": "analysis.fitted_dispersions", "trust": "tests.calibration.sizes_t24", "counts": "analysis.source_counts", "check": "analysis.calibration.worldcheck",
                              "worlds": "scripts.worlds", **{name: module for name, (_, module) in OTHERS.items()}}
 
         def write(self, *arguments, **records):
@@ -202,13 +229,15 @@ def with_check(**changes):
 
 @pytest.mark.parametrize("change,says", [
     (without_its_end, "exit 0"), (ledger_of("study", "run_end", exit=1), "exit 0"), (ledger_of("fit", "run_end", files={"result.json": {"sha": "0" * 64}}), "not the file"),
-    *((drop(name), name) for name in ("fit", "sizes", "study", "trust", "recovery-seldom")), (twice, "twice"),
+    *((drop(name), name) for name in ("fit", "sizes", "study", "trust", "counts", "recovery-seldom")), (twice, "twice"),
     (ledger_of("trust", "run_start", cmd=["python", "-m", "tests.calibration.breaks_t24a"]), "breaks_t24a"), (ledger_of("trust", "run_start", cmd=["ls"]), "ls"),
     (edit("study", "what", value="expected"), "seldom_t24a"), (edit("recovery-nb", "set", value="small"), "small"), (edit("study", "code", "tree", value="0" * 64), "fitting code"),
     (edit("sizes", "parameters_sha256", value="0" * 64), "another fit"), (edit("sizes", "estimates_sha256", value="0" * 64), "another fit"), (edit("trust", "sets", "recovery-nb", "run", value="R-20260101-000000-000000"), "recovery-nb"),
     (edit("fit", "inputs", "sha256", "operating_t25.json", value="0" * 64), "operating_t25.json"), (with_check(check=None), "go together"), (with_check(worlds=None), "go together"),
     (with_check(x=edit("check", "fit", value="R-20260101-000000-000000")), "another fit"), (with_check(x=edit("worlds", "index", "inputs", "params", value="0" * 64)), "another fit"),
     (edit("trust", "by_units_a_day", "zero-inflated", "suspect days dropped", "0 to 0.5", "plain", "mean_error", value=-0.1), "too large"),
+    (edit("trust", "sets", "full-size", "plain_size_of_0.5_or_less", "true", value=20), "0.5 or below"), (lambda home: home.records["trust"]["sets"].pop("erratic"), "very erratic"),
+    (lambda home: home.records["trust"]["sets"].pop("gaps-random"), "many gaps"), (edit("counts", "parameters_sha256", value="0" * 64), "another fit"), (edit("counts", "estimates_sha256", value="0" * 64), "another fit"),
     (edit("study", "drawn_skus_with_omega_held", "weak", "any omega", "coverage95", value=0.95), "weak"), (edit("study", "drawn_skus", "data and weak", "any omega", "mean_error", value=0.2), "steep")])
 def test_it_stops_and_writes_nothing(home, change, says):
     change(home)
@@ -434,6 +463,7 @@ def test_the_sizes_stand_beside_the_two_that_decisions_assume(home):
     nb = {**BASE["selected"], "spec": {**BASE["selected"]["spec"], "zero_inflated": False}}
     text, _ = home.write(fit=fitted(selected=nb), sizes=input_a(zero_inflated=False))
     assert "About 50% to 75% of the item-stores have a size of 2 or less" in text and "at most about 10% one of 0.5 or less" in text and "plain size" not in text.split("## 7.")[1].split("## 8.")[0].lower()
+    assert "the size is that of the negative binomial with the same mean and variance" in text and "| 0 to 0.5 | 40 | +0.200 ± 0.050 | 0.30 | +0.200 ± 0.050 | 0.30 |\n" in text
 
 
 def section_7(home, **change):
@@ -551,6 +581,149 @@ def test_what_every_report_says(home):
     assert sentence.startswith("Runs of days without a sale") and sentence.endswith("the sizes of both fits.") and sentence in sizes
     assert "till missing" not in sizes and "In these sets slow sellers get sizes that are too large" in sizes and text.count("too large") == 2
     assert "env_spec 1.3.1 and protocol v1.5.8" in text and "No value of the 48 rows changed" in text
+
+
+def test_what_the_simulated_sets_say_about_the_sizes(home):
+    """Section 8's example."""
+    for t in (home.records["trust"]["by_units_a_day"]["zero-inflated"]["suspect days kept"], home.records["trust"]["sets"]["erratic"]["by_units_a_day"]["suspect days kept"]):
+        t["1 to 2"]["plain"]["standard_error"], t["4 or more"] = None, {"item_stores": 0}
+    text = home.write()[0]
+    sizes = text.split("**How far a size can be trusted.**")[1].split("## 8.")[0]
+    for row in ("| 0 to 0.5 | 40 | +0.200 ± 0.050 | 0.30 | +0.200 ± 0.050 | 0.30 | +0.200 ± 0.050 | 0.30 |", "| 1 to 2 | 40 | +0.020 ± 0.050 | 0.30 | +0.020 ± 0.050 | 0.30 | +0.020 (one item) | 0.30 |",
+                "| 4 or more | 40 | +0.000 ± 0.050 | 0.30 | +0.000 ± 0.050 | 0.30 | none | none |",
+                "| recovery-nb: negative binomial, no stockout | 0 | 200 | 2 |", "| recovery-zinb: extra zeros and stockouts | 586 | 200 | 4 |", "| full-size: extra zeros and stockouts, at M5's size | 1000 | 200 | 19 |",
+                "| 0 to 0.5 | 40 | +0.300 ± 0.050 | +0.010 ± 0.050 | 40 | +0.300 ± 0.050 | -0.300 ± 0.050 |", "| 1 to 2 | 40 | +0.020 ± 0.050 | +0.020 (one item) | 40 | +0.020 ± 0.050 | +0.020 ± 0.050 |",
+                "| 4 or more | 40 | +0.000 ± 0.050 | none | 40 | +0.000 ± 0.050 | +0.000 ± 0.050 |"):
+        assert row in sizes, row
+    for sentence in ("None of these sets has many sizes of 0.5 or below", "Without a stockout, 150 of the 200 item-stores have a true plain size of 0.5 or less. The fit that drops suspect days finds 120, the one that keeps them 148.",
+                     "With 560 stockouts, 150 of the 200 item-stores have a true plain size of 0.5 or less. The fit that drops suspect days finds 130, the one that keeps them 190.", "No parameter is set by any of these simulated sets."):
+        assert sentence in sizes, sentence
+    assert all(run in text.split("## 12.")[1].split("## 13.")[0] for run in (FULL, "R-20261228-120000-000008", "R-20261228-120000-000009"))
+
+
+# ---------------------------------------------------------------- section 9 of the page, added after the read
+def part(text, head, end):
+    return text.split(head)[1].split(end)[0]
+
+
+def of_both_fits(kept=(8, 19, 2, 21), beta=(-0.004, -0.3, -0.2), flagged=0.217):
+    """Section 9's constructed fit. kept: `data`, inelastic edge, elastic edge and wrong sign with the suspect days kept."""
+    f = fitted(of(11, 0, 33, 2, 4), days={**BASE["days"], "suspect": {"items": 50, "share": flagged}})
+    f["source_counts"]["keeps_suspect_days"] = fit.count_sources(CLASSES, of(kept[0], 0, *kept[1:]))
+    for d, x in zip(f["departments"], beta, strict=True):
+        d["beta_d"], d["reference_effect"]["primary"]["beta_d"], d["reference_effect"]["keeps_suspect_days"]["beta_d"] = -1.5, -1.5, x
+    return f
+
+
+MOVES = "Added after the read: the number of `data` SKUs hardly moves, but that is no sign of stability: the number with the wrong sign goes from 4 to 21, and the price response of the departments in the table goes from clearly negative to weak or none."
+PARTS = "Added after the read: in this fit it is the other way round. With these days dropped the fitted price response is much stronger than with them kept (6.1)."
+SPOKE = "So for most of the SKUs at the inelastic edge the data did speak, and the assumed margin band overrides them."
+STATED = " That is by the stated standard error. On simulated sales whose prices seldom change it was too small for the items whose estimate rests on their department: {:.1f}% of their 95% intervals held the true value, and the root mean square z was {:.2f} (6.3)."
+
+
+def test_what_is_added_after_the_read(home):
+    text = home.write(fit=of_both_fits())[0]
+    summary, four, five, sources, seven = part(text, "## 1.", "## 2."), part(text, "## 4.", "## 5."), part(text, "## 5.", "## 6."), part(text, "### 6.1", "### 6.2"), part(text, "## 7.", "## 8.")
+    assert 'except what is marked "Added after the read"' in text.split("## 1.")[0]
+    assert "Added after the read: with the suspect days kept, 8 SKUs instead of 11 would be `data`, and 21 estimates instead of 4 would lie above zero (6.1)." in summary
+    assert "Added after the read: 21.7% of the listed days are flagged (section 5)." in summary
+    h, dev = BASE["holdout_checks"], next(w for w in BASE["windows"] if w["split"] == "dev")
+    assert f"Added after the read: these figures are for the {h['days']:,} of the {300 * (dev['last_day'] - dev['first_day'] + 1):,} days of these item-stores that the rules for suspected stockouts and for prices leave in." in four
+    assert "Added after the read: this fit flags 21.7% of the listed days as suspected stockouts. The seven simulated sets without many gaps had 1.0% to 13.0%. The errors measured on them may be too small for this fit." in five and PARTS in five
+    fixed, after = sources.split("the paper's pricing findings rest on that assumption.")
+    assert after.lstrip().startswith("Added after the read: the count depends on how suspected stockout days are treated") and "Added" not in fixed
+    for row in ("| dropped (the fit that counts) | 11 | 0 | 33 | 2 | 4 | -1.50 | -1.50 | -1.50 |", "| kept | 8 | 0 | 19 | 2 | 21 | 0.00 | -0.30 | -0.20 |"):
+        assert row in after, row
+    for sentence in (MOVES, "We cannot say which treatment is right.", "6 of the 11 `data` SKUs are `data` in both fits.", SPOKE,
+                     "Of the SKUs whose estimate lies outside the band or has the wrong sign, these have a standard error of the log of 0.5 or less, which is the limit for `data`: 20 of the 33 at the inelastic edge, 1 of the 2 at the elastic edge and 3 of the 4 with the wrong sign.",
+                     "37 of the 50 estimates lie on the inelastic side of the band or have the wrong sign with the suspect days dropped, and 40 with them kept.", "So the simulated price response is stronger than the data say in both fits, and more so if the suspected days are genuine.",
+                     "towards H1 and H2 if those are the trained policies", "with the days kept the departments in the table lie beyond its outermost level, a third of the edge value"):
+        assert sentence in after, sentence
+    study = home.records["study"]["estimated"]["department"]["log"]
+    assert SPOKE + STATED.format(100 * study["coverage95"], study["rms_z"]) in after
+    assert "Added after the read, but needed whatever the figures are: for the 39 SKUs at a band edge the difference between the two fits is carried nowhere" in part(text, "### 6.4", "### 6.5")
+    assert "calibrated only" not in text and "Added after the read: " not in seven and "needed whatever" not in seven  # the trigger does not fire here
+
+
+@pytest.mark.parametrize("change,gone,stays", [
+    ({"kept": (8, 27, 2, 13)}, [MOVES, PARTS], [SPOKE]), ({"beta": (-0.004, -0.6, -0.2)}, [MOVES, PARTS], [SPOKE]), ({"kept": (17, 10, 2, 21)}, [MOVES, PARTS], [SPOKE]),
+    ({"flagged": 0.13}, ["may be too small for this fit"], [MOVES]), ({"beta": (-0.004, -0.8, -0.2)}, ["beyond its outermost level", MOVES], ["towards H1 and H2"]),
+    ({"kept": (20, 5, 25, 0)}, ["stronger than the data say in both fits"], [])], ids=["few more wrong signs", "one department still answers", "the data SKUs move", "no more days than a simulated set", "not beyond the levels", "not in both"])
+def test_a_sentence_stands_only_where_it_is_true(home, change, gone, stays):
+    text = home.write(fit=of_both_fits(**change))[0]
+    assert all(s in text for s in [*stays, "e cannot say which treatment is right."]) and not any(s in text for s in gone)
+
+
+@pytest.mark.parametrize("precise,spoke", [(16, False), (17, True)])
+def test_whether_the_data_did_speak(home, precise, spoke):
+    assert (SPOKE in home.write(fit=of_both_fits(), counts=counted((precise, 1, 3)))[0]) == spoke
+
+
+def test_the_two_sets_with_gaps(home):
+    five = part(home.write(fit=of_both_fits())[0], "## 5.", "## 6.")
+    for sentence in ("Added after the read (D-0477), with all that follows in this section, and made after it. In the other simulated sets the stockouts, where there are any, begin on random days.", "every series has 21 gaps", "wherever there was room for one, which was 74.8% of them. The rest fell at random. So the set shows less of the effect than gaps that all begin at low prices would.",
+                     "how wrong each fit is if the runs are gaps. They cannot say that those of the recorded sales are.", "The fits of the two sets have the same 50 SKUs."):
+        assert sentence in five, sentence
+    for row in ("| gaps-random | 22.4% | 0.0% | 11.4% | 5.7% | 40.0% |", "| gaps-low-price | 22.5% | 10.0% | 74.8% | 37.4% | 40.0% |", "| recovery-zinb | 3.0% | 30.0% | - | - | - |",
+                "| gaps-low-price | dropped | +1.100 ± 0.050 | 0.30 | -1.100 ± 0.050 | 0.30 | 0 | 0.550 | +1.110 ± 0.050 | 0.30 | +1.120 ± 0.050 | 0.30 |",
+                "| gaps-low-price | kept | +1.200 ± 0.050 | 0.30 | -1.200 ± 0.050 | 0.30 | 1 | 0.600 | +1.210 ± 0.050 | 0.30 | +1.220 ± 0.050 | 0.30 |",
+                "| gaps-low-price | FOODS_1 | -3.00 | -1.10 | -1.20 | -3.00 | -2.20 | -2.40 |", "| recovery-nb | FOODS_1 | -3.00 | -2.10 | -2.20 | none | -4.20 | -4.40 |",
+                "| gaps-low-price | the truth | 30 | 0 | 15 | 5 | 0 |", "| gaps-low-price | kept | 49 | 0 | 0 | 0 | 1 |"):
+        assert row in five, row
+    assert "one percentage point" not in five and "more than half of the listed days" not in five
+
+
+def test_the_warnings_beside_the_two_sets_with_gaps(home):
+    record = home.records["trust"]
+    record["sets"]["gaps-low-price"]["share_of_listed_days_flagged"] = 0.235
+    record["sets"]["gaps-low-price"]["gaps"]["share_of_series_with_more_than_half_of_the_days_in_gaps"] = 0.06
+    errors = {how: {"fitted_minus_true": an_error(0.7, 48), "log_of_fitted_over_true": an_error(0, 0)} for how in ("suspect days dropped", "suspect days kept")}
+    record["skus_in_both_sets_with_gaps"] = {"skus": 48, "elasticity_over_these": {name: errors for name in ("gaps-random", "gaps-low-price")}}
+    five = part(home.write()[0], "## 5.", "## 6.")
+    assert "The flagged shares of the two sets lie more than one percentage point apart." in five and "In gaps-low-price gaps fill more than half of the listed days in 6.0% of the series." in five
+    assert "The fits of the two sets have 48 SKUs in common. The errors of the elasticities over these:" in five and "| gaps-random | dropped | +0.700 ± 0.050 | 0.30 | none | none |" in five
+
+
+def test_a_closed_department_has_no_price_response(home, few):
+    home.records["fit"] = json.loads((few.out / "result.json").read_text())
+    text = home.write()[0]
+    small, said = [d["dept"] for d in home.records["fit"]["departments"] if "says" in d], part(text, "### 6.1", "### 6.2")
+    assert small and not any(d in said for d in small) and "A department with one to four items is left out" in said
+
+
+def test_what_is_added_on_the_prices_that_the_data_hold(home):
+    departments = copy.deepcopy(BASE["departments"])
+    for d, lasting, other in zip(departments, (0.128, 0.134, 0.1), (0.03, 0.028, 0.02), strict=True):
+        d["share_off_reference"] = {"lasting": {"share": lasting}, "other": {"share": other}}
+    low = {**BASE["deep_discounts"], "0.50 to 0.70": {"items": 8, "median_lift": 1.07, "largest_lift": 1.94, "the_largest": {"items": 1}}}
+    text = home.write(fit=fitted(departments=departments, deep_discounts=low))[0]
+    lasting = "Added after the read: most days off the reference price come from lasting changes. So the price response is read mainly from these and not from promotions."
+    lift = "Added after the read: at 0.50 to 0.70 of the reference price 8 items had 28 such days or more, and their median lift was 1.07, which is almost none. So few items at such prices are no proof."
+    assert lasting in part(text, "### 6.5", "### 6.6") and lift in part(text, "### 6.6", "## 7.")
+    departments[1]["share_off_reference"]["lasting"]["share"], low["0.50 to 0.70"]["median_lift"] = 0.02, 1.25
+    text = home.write(fit=fitted(departments=departments, deep_discounts=low))[0]
+    assert lasting not in text and "which is almost none" not in text
+
+
+def test_what_is_added_on_the_second_worlds(home):
+    both = "these worlds change how much slow items sell and how erratically, both at once, and not how demand answers prices. A change in a difference between arms cannot be put down to dispersion alone."
+    fast = "Added after the read: their sizes and levels are not swapped, so that comparison leaves out most of the money for which the two fits differ."
+    text = section_7(home, price=1.01)[0]
+    before, after = text.split("Added after the read, but asked for before it (D-0445, point 8): the standard errors above, and all that follows in this section.")
+    assert "How far a size can be trusted" in before and "So two more sets" in after
+    assert "Added after the read, but needed whatever the figures are: " + both in text and fast in text
+    text = section_7(home)[0]
+    assert both not in text and fast not in text  # it does not fire, so there are no such worlds
+
+
+def test_weak_estimates_are_listed_but_for_the_elasticities_of_single_items(home):
+    fits = copy.deepcopy(BASE["fits"])
+    fits["primary"]["FOODS_1"]["standard_error_above_5"] = {"of_the_department": ["event Lent"], "of_items": {"log_k": 2}}
+    fits["unpooled"]["FOODS_2"]["standard_error_above_5"] = {"of_the_department": [], "of_items": {"elasticity": 1}}
+    fits["unpooled"]["FOODS_3"]["standard_error_above_5"] = {"of_the_department": [], "of_items": {"elasticity": 3, "log_k": 1}}
+    text = home.write(fit=fitted(fits=fits))[0]
+    said = next(line for line in text.splitlines() if line.startswith("**Estimates with a standard error above 5,**"))
+    assert "the fit that counts, FOODS_1: event Lent, 2 of the items' log_k; each item on its own, FOODS_3: 1 of the items' log_k." in said and "elasticity" not in said and "FOODS_2" not in said and "Added after the read" in said
 
 
 @pytest.mark.parametrize("behind,says", [(0.0011, "No other specification lies within 0.001 nats of its score, the highest."),
