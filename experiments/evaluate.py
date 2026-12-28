@@ -1,8 +1,9 @@
-"""The episode runner (T2.8, T4.2d; protocol 4.1, 4.5, 4.7 and 5.1, env_spec 14.3 to 14.5).
+"""The episode runner (T2.8, T4.2d, T3.5b; protocol 4.1, 4.5, 4.7, 5.1, 7.1 and 10.4, env_spec 14.3 to 14.5).
 
     python -m experiments.evaluate --arm ARM --world W.json [W.json ...] --seeds S [S ...] [--campaign NAME]
                                    [--train-seed N]   (required for ppo and ppo-ref, refused for every other arm)
                                    [--cap-usd USD]    (required for llm-A, llm-B and llm-C)
+                                   [--anew]           (no day comes from file, as in protocol 10.8's reruns)
 
 Run from the repository root under ./h run exec, which sets HARNESS_RUN_KIND, HARNESS_WORLDS,
 HARNESS_RUN_DIR and HARNESS_RUN_ID. For each world in turn and each seed in the order given, it starts a
@@ -10,10 +11,10 @@ new operating-system process (protocol 4.7), the episode's. That process imports
 run's declaration at import, env_spec 14.7), builds the simulator, starts the arm in a process of its own, plays the
 episode and sends its summary back. The working directory and TMPDIR of each of the two are a temporary directory
 deleted when the episode ends, neither gets HARNESS_RUN_DIR, and neither writes bytecode, so nothing passes from one
-episode to the next. Each computes with one thread, whatever the shell says: OMP_NUM_THREADS is 1, and so is
-VECLIB_MAXIMUM_THREADS, which Apple's Accelerate heeds, the library of numpy's matrix routines on the lab's Mac.
+episode to the next. Both get OMP_NUM_THREADS and VECLIB_MAXIMUM_THREADS as 1, whatever the shell says. In the arm's process
+that holds numpy and torch to one thread. It says nothing of scipy's HiGHS, which hindsight uses.
 Decisions: D-0164 (design), D-0165, D-0300 and D-0322 (readings of protocol 5.1), D-0240 (the arm interface, superseding
-D-0164's), D-0332 (the arm's process).
+D-0164's), D-0332 (the arm's process), D-0412 (the days on file).
 
 The arm's process (env_spec 14.5). It never holds the simulator. It starts with the arguments and the environment of
 arm_start() and nothing of the operator's shell. Its directory holds the arm's own files under fixed names, byte for
@@ -26,8 +27,9 @@ searched too, because an arm can read it. So the episode's process is started wi
 on its input.
 - What the arm prints is a log, blobs/arm.log, and is never read as a result. That goes for the reference arms too.
 - If the process ends by itself, or answers with anything but the one JSON object asked for, that is a programming error
-  and the run fails. If a signal ends it that the runner did not send, that is protocol 10.4's failure. Nothing is played
-  again, and nothing limits the time an arm takes: protocol 9.4's rules for model-written code come with T4.6.
+  and the run fails. If a signal ends it that the runner did not send, that is protocol 10.4's failure. The run fails then too;
+  what a further run does stands under "The days on file". Nothing limits the time an arm takes: protocol 9.4's rules for
+  model-written code come with T4.6.
 - oracle, oracle-list and hindsight need the simulator's channel, so they play in the episode's process, loaded before the
   simulator exists. Then a clean process plays their recorded actions without any code of an arm. All that the two send
   back must be equal but for the record's `privileged`, or the run fails. The arm's report is handed to the clean process
@@ -46,11 +48,13 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   official run is refused unless ./h finds the freeze arm:<arm> intact and it names the file or a folder above it. A
   training run plays its own checkpoints in the same way (protocol 4.3, D-0262): for each world and seed it calls
   episode(arm, world_file.resolve(), seed, campaign, run_dir, train_seed=N, checkpoint=read_checkpoint(file, N)), which
-  returns the record as ["summary"] and what arm_process.jsonl keeps as ["process"]. Writing both is the caller's. The
+  returns the record as ["summary"] and what arm_process.jsonl keeps as ["process"]. Writing both is the caller's. An official one
+  also gives days_file=, a file of its own for the days of each episode (event 4036). The
   arm's process computes train.features(obs) on each of the T observations the arm acts on, before it acts, and at the end
   train.input_counts(days (T, N, d), act.checkpoint): protocol 5.1's held_input_days, untrained_input_days,
   clip_input_days and clip_input_days_by_field (4.3, D-0159, D-0170, D-0172). They are that process's word: the episode's
-  checks only that they are whole numbers under these names (D-0332). The record's train_seed is --train-seed.
+  checks only that they are whole numbers of at least 0 under exactly these names (D-0332). The record's train_seed is
+  --train-seed.
 - llm-A, llm-B and llm-C (T4.2, T4.2a; D-0242, D-0250, D-0264, D-0265, D-0274) share experiments/arms/llm.py. make gets
   call= and config=, and act carries act.counts, protocol 9.4's counts and order_qmax_setdowns. The model client
   stays in this runner's process: each day's messages come up to it from the arm's process through the episode's, and the
@@ -80,6 +84,29 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   built at run time (exec of a string, a module outside experiments/) is beyond it, as 14.5 says Python cannot be made
   airtight.
 
+The days on file (protocol 10.4, 10.5, 9.4 and 7.1). In an official run each answer of an arm is on the disk before it is played: a
+line {"day": 0, "action": {"price": [...], "order": [...]}} in blobs/<world_id>__seed<s>.jsonl, for the reference arms too. This
+process writes it and the episode's waits, so nothing is added once the run has ended. For llm-A, llm-B and llm-C the client's
+call log is that file. An official run that plays an episode again whose last attempt failed, or has no end on record, is refused
+unless a note of run-operator's in the form of 7.1 serves it: an attempt without its note is never used. The runner finds both in
+the harness's ledger, which it reads once, up to the run's own start and before it starts any process for an episode. Nothing of
+it goes to those processes.
+- The arm hears the same mornings from day 0. Up to the last day on file what is on file is played, whatever the arm answers now, and
+  the days on which it answers otherwise are counted. After that the arm's answers are played. The run's own file has the days from
+  file before the first morning, all in one step.
+- For a language-model arm a reply on file is handed down without a call if the prompt has the logged hash, and if it has not the run
+  stops. llm_client.on_file() says from which day on the calls are new.
+- The first attempt is the run that the note cites. If that one left no file for the episode, or the note calls it lost, the latest
+  run before it that has one takes its place. If that run finished the episode, it is played anew, a model's apart. Attempts count
+  that are not stale (as C4 of ./h check has it) and, outside the test and shift worlds, only those of the same campaign and version of the arm.
+- The run is refused if a file has not the sha256 on record, if one is gone and the note does not say files=lost, and if one lacks a day
+  before one that it has. On record is the ledger's or, if the harness recorded no end of that run, the one in the last note that cites it.
+- An episode of a run that is set aside, by the decision that this run or the one that it repeats was started with, is played from that run's
+  file to its last day. If its record or its answers have not the sha256 on record, it is played anew, and a model's is refused.
+- The reference arms are played from day 0, whatever is on file. So is every arm with --anew, and no note serves such a run.
+Not checked here: the cause that a note names, a provider's record of the calls, whether a decision was reviewed and approved, and
+whether an episode that is played anew comes back identical. 7.1, 10.3 and 10.4 say who looks at each.
+
 The run's record (D-0303). Before any episode the runner reads what the harness filed the run as (./h run show, by the
 name of the run's folder, which must lie directly in the results/ of the lab whose ledger ./h reads). It refuses a run
 of any arm that has ended, or whose run ID, kind, declared worlds, campaign, mock flag or, outside a mock run, arm is not
@@ -97,15 +124,19 @@ included; on a test or shift world it plays for the run ID, arm and campaign of 
 HARNESS_RUN_DIR can point outside results/, where the runner plays as a test, and a command can copy or link those files
 into a run's folder; HARNESS_HOME, or git's GIT_DIR or GIT_COMMON_DIR, can point ./h to another ledger. The ledger's cmd
 shows it when a command did it; a plain shell leaves no cmd.
-An official run of any arm is refused unless storegym is file for file src/storegym, both as the runner imports it and as
-the episode's process does. The arm's process takes storegym from src/ itself.
-A run of any kind is refused if Python would play other code for a source file of ours than it holds (D-0371, D-0377).
+An official run of any arm is refused unless it starts from the lab's main checkout, whose files the harness checks, and unless
+storegym is file for file src/storegym, both as the runner imports it and as the episode's process does. The arm's process takes
+storegym from src/ itself.
+A run of any kind is refused if Python would play other code for a source file of ours than it holds (D-0371, D-0377, D-0400).
 Python takes a compiled file (__pycache__/NAME.cpython-312.pyc, or the same in the folder that PYTHONPYCACHEPREFIX names) in
 the source's place if that file's head says that it belongs to the source, and neither git, a freeze nor the run's record
-shows one. Each source is judged where the process that loads it looks: this one and storegym for all three processes,
-llm_client.py for llm-A, llm-B and llm-C, and, with the static check, every file of an arm. A compiled file that Python would
-not take refuses nothing. Not caught: a compiled file of this module that leaves the check out. A run under -O or
-PYTHONOPTIMIZE is refused too, since no assert of this module or of storegym would hold.
+shows one. Each source is judged where the process that loads it looks: this one, the empty __init__.py of experiments/ and
+storegym for all three processes, llm_client.py for llm-A, llm-B and llm-C, and, with the static check, every file of an arm. A
+compiled file that Python would not take refuses nothing. Not caught: a compiled file of this module that leaves the check out, and
+one without a source, which Python loads as well (NAME.pyc where NAME.py would lie, or a folder NAME with an __init__.pyc or
+__main__.pyc). The integrity-auditor looks for those in the checkout and in the environment, and the harness in the checkout
+once its patch is in force (D-0395). A run under -O or PYTHONOPTIMIZE is refused too, since no assert of this module or of
+storegym would hold.
 
 Writes, each episode before the next starts (its trajectory, then its lines in arm_process.jsonl and by_sku.jsonl, then its
 line in episodes.jsonl, flushed):
@@ -120,11 +151,18 @@ line in episodes.jsonl, flushed):
   $HARNESS_RUN_DIR/blobs/arm.log   what the arms printed, their errors too, also in an episode that failed; no file if they
                                    printed nothing. It can show single items of a store built from M5, so nothing of it
                                    goes into the run's own output, which git keeps (D-0307)
+  $HARNESS_RUN_DIR/blobs/<world_id>__seed<s>.jsonl  official runs of arms that call no model: the days played, each on the
+                                   disk before the next, also in an episode that failed. D-0307 keeps them out of git
   $HARNESS_RUN_DIR/trajectories/   official runs only: <world_id>__seed<s>.npz, never overwritten
   $HARNESS_RUN_DIR/result.json     at the end only, so a run that failed part-way has none; counts only,
                                    never a score (protocol 4.2). For a language-model arm the client keeps
                                    its totals there from the first call, so there an unfinished run is one
-                                   without "metrics"
+                                   without "metrics". Official runs add note_seq, the sequence number of the note
+                                   that serves the run or null, and from_file, for each episode with days from file its
+                                   world_id and eval_seed, first_attempt (the run whose file was played), days (their
+                                   number) and otherwise (on how many of them the arm now answered otherwise; null for a
+                                   language-model arm). Such an arm's also have calls_from_file, the number of lines
+                                   in the run's call log that are from file
 """
 import argparse
 import base64
@@ -134,6 +172,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import runpy
 import subprocess
 import sys
@@ -542,8 +581,8 @@ def play(arm, world, seed, *, kind, run_id, campaign, given=None, world_sha256=N
         obs, info = view.reset(seed=seed)
         actions, truncated, otherwise = [], False, 0
         while not truncated:
-            a, day = act(obs, info), len(actions)
-            if day < len(kept):
+            a = act(obs, info)
+            if (day := len(actions)) < len(kept):
                 otherwise += {k: np.asarray(v).tolist() for k, v in a.items()} != kept[day]
                 a = kept[day]
             elif keep:
@@ -588,8 +627,8 @@ def compiled_faults(arm):
     loads them, and as the arm's does, which has storegym from src."""
     here = Path(__file__)
     package = [*here.parent.glob("__init__.py")]                 # of experiments/, which each of the three processes loads first (D-0406)
-    own = [here, *package, *Path(storegym.__file__).parent.rglob("*.py"), *([here.with_name("llm_client.py")] if arm in MODEL_ARMS else [])]
-    its = [] if arm in PRIVILEGED else [here, *package, *(ROOT / "src" / "storegym").rglob("*.py")]
+    own = [here, *Path(storegym.__file__).parent.rglob("*.py"), *package, *([here.with_name("llm_client.py")] if arm in MODEL_ARMS else [])]
+    its = [] if arm in PRIVILEGED else [here, *(ROOT / "src" / "storegym").rglob("*.py"), *package]
     return sorted({*other_code(own, sys.pycache_prefix), *other_code(its)})
 
 
@@ -750,7 +789,8 @@ class Past:
 
     def __init__(self, harness, run_id, a, ids, sealed):
         """harness: the names of the harness's own module. a: this run's arguments. ids: the world ID of each of its world files. sealed:
-        whether it declares test or shift worlds; then an episode's runs count in whatever campaign, and else in this run's alone (7.1)."""
+        whether it declares test or shift worlds. Then an episode's runs count in whatever campaign, and else only those of this run's
+        campaign and of the same version of the arm: its freeze's tree or, if the run records none, its configuration's hash (7.1)."""
         events = harness["read_events"]()
         if lost := [e["_corrupt"] for e in events if "_corrupt" in e]:
             raise Refused(f"line {lost[0]} of the ledger cannot be read, so it does not say what was played before")
@@ -784,7 +824,11 @@ class Past:
         def attempt(run):
             """7.1: a run that ended without an episodes.jsonl played nothing; one without an end or a folder counts as an attempt."""
             return run.ended is None or "episodes.jsonl" in run.files or not (self.results / run.id).is_dir()
-        self.runs = [r for r in runs.values() if r.episodes and attempt(r) and not stale(r.start) and (sealed or r.start.get("campaign") == a.campaign)]
+
+        def work(d):
+            return d.get("campaign"), (d.get("freezes") or {}).get(f"arm:{a.arm}") or d.get("config_sha")
+
+        self.runs = [r for r in runs.values() if r.episodes and attempt(r) and not stale(r.start) and (sealed or work(r.start) == work(start["data"]))]
         self.notes = [n for e in self.before if (n := read_note(e))]
         self.note = next((n for n in reversed(self.notes) if not self.why_not(n)), None)  # of two that count, the later one
         broken = next((r for e in self.this.episodes if (r := self.latest(e)) and r.exit != 0), None)
@@ -832,7 +876,7 @@ class Past:
         if n.arm != self.arm:
             return f"is about {n.arm}"
         if run is None:
-            return f"cites {n.failed}, which is no attempt of this arm before it, or a stale one, or one of another campaign"
+            return f"cites {n.failed}, which is no attempt of this arm before it, or a stale one, or one of another campaign or version"
         if run.exit == 0:
             return f"cites {run.id}, which ended ok"
         if run.ended and run.ended > n.seq:
@@ -876,9 +920,11 @@ class Past:
         name = LOG if model else days_name(world_id, seed)
 
         def days(run, data, lost=None, whole=False):
-            from experiments.llm_client import on_file
             try:
-                return on_file(data, lost, whole) if model else days_on_file(data)[:lost]
+                if not model:
+                    return days_on_file(data)[:lost]
+                from experiments.llm_client import on_file
+                return on_file(data, lost, whole)
             except ValueError as e:
                 raise Refused(f"{name} of {run.id} {e}") from None
 
