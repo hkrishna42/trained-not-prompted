@@ -192,13 +192,14 @@ def dev(anchors=True, final=C.PPO, tuning=True, **more):
 
 BY_CLASS = {"sku_days": 9000, "revenue": 1000.0, "cogs": 700.0, "spoilage_cost": 23.0, "received_units_by_class": {"short": 100, "medium": 100, "non_perishable": 800},
             "spoiled_units_by_class": {"short": 12, "medium": 3, "non_perishable": 0},
-            "unstocked_sku_days_by_class": {"short": 90, "medium": 18, "non_perishable": 0}}
+            "unstocked_sku_days_by_class": {"short": 90, "medium": 18, "non_perishable": 0},
+            "order_clips_by_class": {name: {"clipped": 0, "sku_days": n} for name, n in (("short", 900), ("medium", 900), ("non_perishable", 7200))}}
 E_C = {"short": 5, "medium": 0}
 
 
 def pilot(kept=(192.0, 194.0, 188.0, 186.0), list_price=190.0, first=None, e_c=E_C, versions=True, **more):
     """Section 13: naive, oracle, hindsight and oracle-list, and heuristic in two versions, attempt 0 and the one kept after attempt 5. first: what
-    changes in attempt 0's fields. The kit's classes stand in SKU-days: 900 short and 900 medium of 9000. more: {arm: a further change}."""
+    changes in attempt 0's fields. more: {arm: a further change}."""
     def counted(answer):
         if e_c is not None:  # the count of one run on one world; the other world has none
             answer["metrics"]["e_c"] = dict(e_c) if not lab_runs else dict.fromkeys(e_c, 0)
