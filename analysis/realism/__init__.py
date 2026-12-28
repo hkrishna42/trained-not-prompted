@@ -17,11 +17,20 @@ RELIES_ON = {
         "fit.sha256": "path",
         "fit.K_MIN": None,
         "fit.K_MAX": None,
+        "fit.ROOT": None,
+        "fit.shown": "path",
+        "fit.code_version": "",
         "m5.Calendar": "dates events snap week weeks",
         "m5.Files": "folder simulated",
         "m5.Files.sales": "self items stores first_day last_day purpose",
         "m5.Files.prices": "self items stores first_day last_day purpose",
         "m5.STRATA": None,
+        "m5.CALENDAR": None,
+        "m5.SALES": None,
+        "m5.PRICES": None,
+        "m5.NOTE": None,
+        "m5.split_stores": "states",
+        "m5.windows": "T",
         "model.Spec": "zero_inflated harmonics events leads",
         "model.log_probability": "y eta log_k logit_pi",
         "rules.mean_listed": "sales listed",
@@ -29,6 +38,8 @@ RELIES_ON = {
         "rules.reference_price": "cents",
         "rules.chargeable": "cents reference",
         "rules.source_of": "beta s band",
+        "rules.band_of": "shelf_class bands",
+        "recovery.last_commit": "path",
     },
     # what an object holds, or an entry has
     "held by": {
@@ -39,5 +50,9 @@ RELIES_ON = {
         "m5.read": "purpose table stores first_day last_day",
     },
     # the fields of T2.4's files; 0 stands for each entry of a list
-    "files": {"result.json": "", "blobs/parameters.json": ""},
+    "files": {
+        "result.json": "data_origin inputs.sha256 stores.train_dev selected.spec selected.score holdout_checks.days holdout_checks.residual_autocorrelation.7 "
+                       "holdout_checks.residual_autocorrelation.28",
+        "blobs/parameters.json": "classification_band parameters.0.id fitted.skus.0.item fitted.skus.0.dept fitted.skus.0.shelf_class fitted.skus.0.volume_group fitted.skus.0.source",
+    },
 }

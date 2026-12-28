@@ -254,9 +254,9 @@ class Pair:
         gap, wide = self.resample(sums, lambda t: t[..., top:2 * top] / t[..., -1:] - t[..., :top] / t[..., -2:-1])
         x, t = int(np.abs(gap).argmax()), sums.sum(axis=0)
         recorded, simulated = t[:top] / t[-2], t[top:2 * top] / t[-1]
-        verdict, there = judge(abs(gap[x]), wide, (-DAILY_LIMIT, DAILY_LIMIT))
+        verdict, there = judge(gap[x], wide, (-DAILY_LIMIT, DAILY_LIMIT))
         units = {name: self.by_week(mine, side.units, np.ones(side.units.shape), 1 - side.suspect).sum(axis=0) for name, side in (("recorded", self.seen), ("simulated", self.sim))}
-        return {**interval(abs(gap[x]), wide), "limit": DAILY_LIMIT, "verdict": verdict, "a_difference_is_there": there, "at": x + 1,
+        return {**interval(gap[x], wide), "limit": DAILY_LIMIT, "verdict": verdict, "a_difference_is_there": there, "at": x + 1,
                 "recorded": float(recorded[x]), "simulated": float(simulated[x]),
                 "mean_units_a_day": {name: {OVER_ALL: float(u / n), AFTER: float(u / kept)} for name, (u, n, kept) in units.items()},
                 "curve": {"recorded": recorded.tolist(), "simulated": simulated.tolist()}}
@@ -280,8 +280,8 @@ class Pair:
         gap, wide = self.resample(sums, lambda t: weekday_index(t[..., 14:]) - weekday_index(t[..., :14]))
         d, t = int(np.abs(gap).argmax()), sums.sum(axis=0)
         recorded, simulated = weekday_index(t[:14]), weekday_index(t[14:])
-        verdict, there = judge(abs(gap[d]), wide, (-WEEKDAY_LIMIT, WEEKDAY_LIMIT))
-        return {**interval(abs(gap[d]), wide), "limit": WEEKDAY_LIMIT, "verdict": verdict, "a_difference_is_there": there, "at": d,
+        verdict, there = judge(gap[d], wide, (-WEEKDAY_LIMIT, WEEKDAY_LIMIT))
+        return {**interval(gap[d], wide), "limit": WEEKDAY_LIMIT, "verdict": verdict, "a_difference_is_there": there, "at": d,
                 "recorded": float(recorded[d]), "simulated": float(simulated[d]), "curve": {"recorded": recorded.tolist(), "simulated": simulated.tolist()}}
 
     def high_days(self, mine) -> dict:

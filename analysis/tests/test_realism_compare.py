@@ -146,7 +146,7 @@ def test_every_row_by_the_second_implementation(zero_share, quiet):
         d = getattr(slow, name)(mine, whole)
         margin = factor_of(26) * point_95([np.abs(getattr(slow, name)(mine, weeks) - d).max() for weeks in listing])
         row = one(rows, "zero_days")[field] if field else one(rows, name)
-        assert row["estimate"] == pytest.approx(np.abs(d).max() if len(d) > 1 else d[0], abs=1e-4 if name == "daily_sales" else 1e-9)
+        assert row["estimate"] == pytest.approx(d[np.abs(d).argmax()], abs=1e-4 if name == "daily_sales" else 1e-9)  # with its sign
         assert row["margin"] == pytest.approx(margin, abs=2e-4 if name == "daily_sales" else 1e-9)
     row, f = one(rows, "prices"), slow.price_factor(mine, whole)
     by_week = factor_of(26) * point_95([abs(slow.price_factor(mine, weeks) - f) for weeks in listing])
