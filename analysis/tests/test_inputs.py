@@ -162,6 +162,7 @@ def test_the_check_of_s8(c, made):
     fault = {"decision": made.fault, "cause": "the feature map", "episodes": [R.show(k)]}
     c.log.config["held_fault"] = {"S8": fault}
     f = found(D.regimes, c)
+    assert {r["arm"]: r["episodes_with_another_count"] for r in of(f, "regimes") if "episodes_with_another_count" in r} == {"ppo": 1}
     assert len(of(f, "regimes")) == 7 and texts(f, "S8")[-1] == (
         "In 1 of PPO's S8 episodes the held regime input did not register the constrained regime on every day, through a fault in the feature map; S8's comparisons are "
         f"those of the frozen arm ({made.fault}).")
