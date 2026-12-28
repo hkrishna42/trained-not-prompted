@@ -1,0 +1,234 @@
+{
+ "metrics": {
+  "cells": 7410,
+  "verdicts_that_changed": 0,
+  "sizes": 1580,
+  "sizes_that_changed": 0,
+  "days_that_the_list_price_takes_away": 0,
+  "rows_whose_weeks_hang_together_fitted": 5,
+  "rows_whose_weeks_hang_together_fitted_of": 540,
+  "rows_whose_weeks_hang_together_fitted_departs_from": 28,
+  "rows_with_a_difference_true_values_without_the_edges": 17,
+  "rows_with_a_difference_true_values_without_the_edges_of": 570,
+  "rows_with_a_difference_true_values_without_the_edges_departs_from": 69
+ },
+ "departures": [],
+ "data_origin": "simulated",
+ "note": "Development sets of simulated sales. No figure here is a rate.",
+ "before": "R-20261228-051336-26800c",
+ "after": "R-20261228-080253-0ef57d",
+ "code_of_the_run_after": {
+  "calibration": {
+   "path": "analysis/calibration",
+   "tree": "b0d7b9c57ecf17aeac9b40ed7ac39731bf4a39f7814b9321849d4637b059e7c0",
+   "files": 8,
+   "rests_on": {
+    "src/storegym/assign.py": "c26c934378970fa0c47fab36d633d090a9658c605c4b7655c893904ef94db7ee",
+    "src/storegym/env.py": "bb93fff055c2a28c380ab4d47874a22974d5c6a892561f6680a66572071a657f",
+    "src/storegym/params.py": "8b781efe6b0aebb97eb436a846c1f405edc96af9b5fc51ecacc1c6bd8eaee4df",
+    "src/storegym/world.py": "22305bf8c8117c043a314265ada25e178814157894256dd4fd43aaf7e44e9309",
+    "uv.lock": "1af0c463089a8cff816301f3d899b9dc115fce2de8a7a5b71bafc99a7df2f7ff"
+   },
+   "stale_files": [],
+   "commit": "c2df1c82f00e53dc36a2927e56157fa41da7ed3d",
+   "uncommitted_changes": false
+  },
+  "realism": {
+   "__init__.py": "952c667b1cd083c449411cdc75e6079b25710ea6cc820cd671114e3482350ac5",
+   "compare.py": "cdf3dbc8c6b297c79f7356ad19fc888f29cdd475cbb5525d49d895f8ce213781",
+   "figstyle.py": "5b47f2f15808afbbc1bef8b98ce9a6d44545de44b12e86d6ae5dda2355017215",
+   "figure.py": "b16393e2ce796f0e517843301a888de3232f06f14a8790b023d0d436f9926629",
+   "rates.py": "042da7152ccaf1960f2a1155317a76f4ff0989be6f8561be9e74dfe349895303",
+   "report.py": "7622578d344cfde5ee00081bfdc1230deb0c620b6871e65d4609c40e45b6cb67",
+   "sides.py": "a42f1b40a325ee547efe35c68d95d9039aca44e4fdfee1535a575d860081a2c2"
+  }
+ },
+ "verdicts_that_changed": [],
+ "sizes_that_changed": [],
+ "shown_by_a_right_simulator": {
+  "a difference is there, fitted": {
+   "daily_sales": "13 of 150",
+   "zero_days": "43 of 150",
+   "weekdays": "2 of 90",
+   "prices": "1 of 30",
+   "high_days": "17 of 150"
+  },
+  "a difference is there, true": {
+   "daily_sales": "6 of 150",
+   "zero_days": "4 of 150",
+   "weekdays": "1 of 90",
+   "prices": "1 of 30",
+   "high_days": "5 of 150"
+  },
+  "the edge rows": {
+   "fitted": {
+    "prices, set at the low edge": "1 of 10",
+    "prices, set at the high edge": "3 of 10"
+   },
+   "true": {
+    "prices, set at the low edge": "1 of 10",
+    "prices, set at the high edge": "3 of 10"
+   }
+  },
+  "weeks hang together": {
+   "fitted": {
+    "daily_sales": "1 of 150",
+    "zero_days": "1 of 150",
+    "weekdays": "1 of 90",
+    "high_days": "2 of 150"
+   },
+   "true": {
+    "daily_sales": "1 of 150",
+    "zero_days": "1 of 150",
+    "weekdays": "0 of 90",
+    "high_days": "2 of 150"
+   }
+  }
+ },
+ "the_right_simulators_own_zero_days_in_limits_simulated_less_recorded": {
+  "nb, volume group 4, over all days, fitted": {
+   "median": -0.14533797198536813,
+   "from": -0.3404097626160818,
+   "to": -0.046634999986798764,
+   "sets": 10
+  },
+  "nb, volume group 4, over all days, true values": {
+   "median": 0.0,
+   "from": 0.0,
+   "to": 0.0,
+   "sets": 10
+  },
+  "nb, volume group 4, after the rule, fitted": {
+   "median": -0.10102032824441276,
+   "from": -0.22894676593128716,
+   "to": -0.012989296326956223,
+   "sets": 10
+  },
+  "nb, volume group 4, after the rule, true values": {
+   "median": -0.0,
+   "from": -0.0,
+   "to": -0.0,
+   "sets": 10
+  },
+  "nb, volume group 5, over all days, fitted": {
+   "median": -0.3996051862507721,
+   "from": -0.5133857077538706,
+   "to": -0.3500614503312294,
+   "sets": 10
+  },
+  "nb, volume group 5, over all days, true values": {
+   "median": 0.0,
+   "from": 0.0,
+   "to": 0.0,
+   "sets": 10
+  },
+  "nb, volume group 5, after the rule, fitted": {
+   "median": -0.2930703185821393,
+   "from": -0.3488634568330462,
+   "to": -0.2648366756759979,
+   "sets": 10
+  },
+  "nb, volume group 5, after the rule, true values": {
+   "median": -0.0,
+   "from": -0.0,
+   "to": -0.0,
+   "sets": 10
+  },
+  "zinb, volume group 4, over all days, fitted": {
+   "median": -0.37037825216633014,
+   "from": -0.3976781164897014,
+   "to": -0.280976093895271,
+   "sets": 10
+  },
+  "zinb, volume group 4, over all days, true values": {
+   "median": -0.11727923414917518,
+   "from": -0.16562727503895758,
+   "to": -0.04749636469191354,
+   "sets": 10
+  },
+  "zinb, volume group 4, after the rule, fitted": {
+   "median": -0.18061108576762963,
+   "from": -0.24765763223288717,
+   "to": -0.12540684940509195,
+   "sets": 10
+  },
+  "zinb, volume group 4, after the rule, true values": {
+   "median": 0.011925780380639961,
+   "from": 0.0008226023832247353,
+   "to": 0.02816245870852052,
+   "sets": 10
+  },
+  "zinb, volume group 5, over all days, fitted": {
+   "median": -0.6509711202162205,
+   "from": -0.7309358362285479,
+   "to": -0.4864809457970076,
+   "sets": 10
+  },
+  "zinb, volume group 5, over all days, true values": {
+   "median": -0.0929727073284714,
+   "from": -0.1584670548292033,
+   "to": -0.053840213323272934,
+   "sets": 10
+  },
+  "zinb, volume group 5, after the rule, fitted": {
+   "median": -0.35573132883346736,
+   "from": -0.45819579178367986,
+   "to": -0.28925170923612686,
+   "sets": 10
+  },
+  "zinb, volume group 5, after the rule, true values": {
+   "median": 0.00929142397568028,
+   "from": -0.0029526288727188543,
+   "to": 0.043664929019953114,
+   "sets": 10
+  },
+  "edges, volume group 4, over all days, fitted": {
+   "median": -0.13193041468226752,
+   "from": -0.2658838330010771,
+   "to": -0.07275294727907555,
+   "sets": 10
+  },
+  "edges, volume group 4, over all days, true values": {
+   "median": 0.002997120964202127,
+   "from": -0.005124010224587527,
+   "to": 0.006642347964737061,
+   "sets": 10
+  },
+  "edges, volume group 4, after the rule, fitted": {
+   "median": -0.10644957033510705,
+   "from": -0.19384414825861396,
+   "to": -0.03341167453264404,
+   "sets": 10
+  },
+  "edges, volume group 4, after the rule, true values": {
+   "median": 0.0029472820615306095,
+   "from": -0.004850150330044656,
+   "to": 0.006124913659220077,
+   "sets": 10
+  },
+  "edges, volume group 5, over all days, fitted": {
+   "median": -0.36684476255036236,
+   "from": -0.5297133739514259,
+   "to": -0.25846048163881363,
+   "sets": 10
+  },
+  "edges, volume group 5, over all days, true values": {
+   "median": 0.0003836016442326784,
+   "from": -0.009015650615622484,
+   "to": 0.010486211853582006,
+   "sets": 10
+  },
+  "edges, volume group 5, after the rule, fitted": {
+   "median": -0.26313776005075673,
+   "from": -0.367717047792413,
+   "to": -0.16151010132701815,
+   "sets": 10
+  },
+  "edges, volume group 5, after the rule, true values": {
+   "median": 0.00040407774017703346,
+   "from": -0.007689080766242196,
+   "to": 0.009921940052175504,
+   "sets": 10
+  }
+ }
+}

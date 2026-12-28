@@ -24,7 +24,7 @@ protocol 3.5, 8.1, 8.2 and the rows T2.6 and T2.12 of 10.10, env_spec 13 and 14.
 
 ```
 ./h run exec --actor run-operator --arm worldgen --kind analysis --inputs <T2.4's run> --task T2.6 -- \
-    env UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 uv run --locked --no-editable python -m scripts.worlds \
+    env PYTHONPYCACHEPREFIX=<a new, empty folder> UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 uv run --locked --no-editable python -m scripts.worlds \
     --params P/parameters.json --test-params P/test_store_parameters.json --operating configs/params/operating_t25.json \
     --calendar data/raw/m5/calendar.csv --secret S --secret-sha256 HASH --out worlds
 ```
@@ -37,7 +37,8 @@ protocol 3.5, 8.1, 8.2 and the rows T2.6 and T2.12 of 10.10, env_spec 13 and 14.
 
 ## 3. The repeat, by the second agent
 
-The same command with `--against worlds` in place of `--out worlds`, in a registered run that is started in the background, so that no time limit of a tool ends
+The same command with `--against worlds` in place of `--out worlds`, with their own new folders for `PYTHONPYCACHEPREFIX` and `UV_PROJECT_ENVIRONMENT`
+(so that nothing compiled or installed for the first run is used), in a registered run that is started in the background, so that no time limit of a tool ends
 it, and with `TMPDIR` set to a new folder of their own. Exit status 0 means equal sets. Afterwards they look in that folder for `worlds-*`, delete it unopened if
 it is there, and say so in the ledger. It is made once now and once more right before G2 is requested, with the code that G2 is asked to freeze.
 
@@ -50,7 +51,10 @@ it is there, and say so in the ledger. It is made once now and once more right b
 
 ## 5. What follows
 
-- T2.6b counts what Q_max = 64 refuses, on train and dev worlds only, right after the writing. Its result is with the board before G2 is requested (event 2924).
+- T2.6b counts where the cut to Q_max = 64 cases binds (D-0361; nothing is refused or skipped), on train and dev worlds only, right after the writing. Its
+  result is with the board before G2 is requested (event 2924). If the cut binds too often, P07 is opened again before G2. `q_max` stands in every world file, so
+  all worlds would then be written a second time: a decision, Hari's approval, the same secret part, and the number of writings in the paper (protocol 3.5). This
+  is said in advance, so that a second writing is not taken for a repair after the fact (prof-stats, event 3561).
 - T2.6a breaks the generator's draw for an edge SKU. T2.6e makes the check of env_spec 5.2 before G2.
 - D-0287's two figures and D-0273's check of the Poisson count, by calibration-analyst or run-operator, before attempt 0 plays a dev world.
 - T2.12 runs `python -m scripts.worlds --check worlds`.

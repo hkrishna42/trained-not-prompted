@@ -11,10 +11,11 @@ holds, line by line. The acceptance is the task's own (`./h task show T2.4`). Wh
 | both texts approved and in force | Hari's two events; freeze `protocol` version 2; `./h freeze verify` |
 | the margin band is on record | D-0107, D-0158 |
 | the search for the retailer's own gross profit rate is closed | D-0122, D-0123 |
-| the secret part of the world key is drawn, its SHA-256 stands in a decision, and the ledger with it is pushed (D-0309, event 2949) | the decision; `git ls-remote` |
-| T2.4a, T2.6c and T2.3e are closed and on main; one decision freezes fitting code and generator in the words of event 2888, point 7 | the decision. It names the sha256 of `src/storegym`'s world.py, env.py, params.py and assign.py, of `configs/params/operating_t25.json`, `uv.lock` and `scripts/check_param_file.py`, the runs made again at these hashes, and event 3349 on `s_i` |
+| the secret part of the world key is drawn, **after the freeze of the next row**, its SHA-256 stands in a decision, and the ledger with it is pushed (D-0309, event 2949; order: integrity-auditor, event 3568) | the decision; `git ls-remote` |
+| T2.4a, T2.6c and T2.3e are closed and on main; one decision freezes fitting code and generator in the words of event 2888, point 7 | the decision. It names the sha256 of `src/storegym`'s world.py, env.py, params.py and assign.py, of `configs/params/operating_t25.json`, `uv.lock`, `scripts/check_param_file.py`, `scripts/worlds.py` and `scripts/draw_secret.py`, both hashes of `analysis/calibration` (`code.tree`, which the runs' records carry, and git's tree ID; event 3606), the runs made again at these hashes (T2.4a's and the generator's own tests), and event 3349 on `s_i` |
 | T2.10a is closed, and its count over 600 simulated sets is made | its review; the run |
 | the raw files are the registered ones | `./h data verify` |
+| nothing that git hides plays in place of our code | the integrity-auditor's look at the checkout and at the run's environment, with the three commands of D-0395 as event 3831 gives them, in a ledger note; made again after the run |
 
 ## 2. The run
 
@@ -22,8 +23,12 @@ run-operator makes it from main, with the command that calibration-analyst gives
 
 ```
 ./h run exec --actor run-operator --arm calibration --kind dev --config configs/params/operating_t25.json --task T2.4 -- \
-    env UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 uv run --locked --no-editable python -m analysis.calibration.fit data/raw/m5
+    env PYTHONPYCACHEPREFIX=<a new, empty folder> UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 uv run --locked --no-editable \
+    python -m analysis.calibration.fit data/raw/m5
 ```
+
+Without `PYTHONPYCACHEPREFIX` Python could play a stale compiled file in place of the source while the record names the source's hash
+(integrity-auditor, event 3568). It stands inside the command, so that the ledger records it.
 
 Then `scripts/check_param_file.py` on its `blobs/parameters.json`, as a registered run too. A run that fails is reported with `./h task block`
 and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after the read without a decision and a deviation (protocol 12).
@@ -37,6 +42,8 @@ and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after
 - `blobs/test_store_parameters.json` is for programs. No person or agent opens it or prints a number from it (V6). The run's record gives its path,
   so that the audit can search for it (event 2949).
 - Nobody works out a world key, a hash or a draw for a real store.
+- If 21 items or fewer are chosen (50 are expected; fewer is a deviation), calibration-analyst looks before the commit whether
+  `sources_counted_again` tells what a group of one to four items does (event 3606).
 
 ## 4. What the report says (`docs/calibration_report.md`, every figure from a run)
 
@@ -52,7 +59,8 @@ and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after
 ## 5. What goes to Hari as a question before G2
 
 - Fewer than half of the SKUs are `data`, on the first count or on the one that takes out those resting on their department (env_spec 5.2, D-0036).
-- More than half of the drawn SKUs rest on their department, or a department with drawn SKUs has omega at its floor (event 3361).
+- More than half of the drawn SKUs rest on their department, or a department with drawn SKUs has omega at its floor (event 3361). The ledger is public:
+  if that department has one to four items, the question names neither the department, nor its size, nor the reason (event 3606).
 - One to four drawn SKUs: then T2.6 waits for the answer (D-0334, event 3244).
 - More than half of the perishable SKUs have no price level below list (env_spec 6), or more than 5% of the item-stores lie below `k_min` (D-0157, D-0163).
 

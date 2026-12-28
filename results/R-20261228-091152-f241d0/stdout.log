@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/Users/hari/code/retail-sim/.claude/worktrees/agent-ae6598863af53ec3b/scripts/check_param_file.py", line 265, in <module>
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "configs/params/operating_t25.json"))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/code/retail-sim/.claude/worktrees/agent-ae6598863af53ec3b/scripts/check_param_file.py", line 126, in main
+    doc = json.loads((ROOT / path).read_text(encoding="utf-8"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hari/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/hari/code/retail-sim/.claude/worktrees/agent-ae6598863af53ec3b/results/R-20261228-053627-c1bfe9/blobs/fit/blobs/parameters.json'

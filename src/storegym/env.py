@@ -161,17 +161,27 @@ class StoreEnv(gym.Env):
         pre = quantile(self._u[:W], self._lam[:W], tr.k, tr.pi)
         self._hist = {key: np.zeros((W + T, N)) for key in HIST}
         self._hist["sales"][:W], self._hist["mult"][:W] = pre, 1.0
+        # Steps 4 and 5. shortcut: L11, at most Q_max cases on hand and on order at the start, kept in the order in
+        # which they reach the shelf (D-0361); a SKU that needs more opens with its most recent orders cut
+        most = b.q_max * tr.pack.astype(np.float64)
+        left = most.copy()
         self._oh = np.zeros((N, b.A))
-        for j in range(1, int(tr.J.max()) + 1):  # the cohort received on day -j has age j
-            self._oh[:, min(j, b.A - 1)] += np.where(tr.J >= j, _cases(pre[W - j], tr.pack), 0.0)
+        for j in range(int(tr.J.max()), 0, -1):  # the cohort received on day -j has age j
+            units = np.minimum(np.where(tr.J >= j, _cases(pre[W - j], tr.pack), 0.0), left)
+            self._oh[:, min(j, b.A - 1)] += units
+            left -= units
         self._ordered = np.zeros((W + T, N))  # units ordered per day, row r = day r - W
-        for k in range(1, int(tr.L.max()) + 1):  # one order on each of days -1..-L
-            self._ordered[W - k] = np.where(tr.L >= k, _cases(pre[W - k], tr.pack), 0.0)
+        for k in range(int(tr.L.max()), 0, -1):  # one order on each of days -L..-1
+            units = np.minimum(np.where(tr.L >= k, _cases(pre[W - k], tr.pack), 0.0), left)
+            self._ordered[W - k] = units
+            left -= units
         self._i0 = self._oh.sum(axis=1)
         d_cap = Fraction(str(tr.d_cap))
         need = np.array([math.ceil(d_cap * Fraction(int(x), W)) for x in pre.sum(axis=0)], dtype=np.float64)
-        self._cap = np.maximum.reduce([tr.n_min * tr.pack.astype(np.float64), need,
-                                       self._i0 + self._ordered[:W].sum(axis=0)])
+        # Step 6. shortcut: L28, capacity comes from each episode's own prehistory, so two seeds of one world are
+        # stores with different shelves; matters where an arm's order is a share of capacity
+        self._cap = np.minimum(most, np.maximum.reduce([tr.n_min * tr.pack.astype(np.float64), need,
+                                                        self._i0 + self._ordered[:W].sum(axis=0)]))
         self._rec = {key: np.zeros((T, N), dtype=bool if key in FLAGS else np.int64 if key == "price_index"
                                    else np.float64) for key in DAILY}
         self._cash, self._reward = np.zeros(T + 1), np.zeros(T)

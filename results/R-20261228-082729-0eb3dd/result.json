@@ -1,0 +1,50 @@
+{
+ "metrics": {
+  "arms": 9,
+  "episodes": 17,
+  "differences": 0
+ },
+ "before": "82775f82836f92f9c9ce69c22d4a53b7f4f1d31a",
+ "runner_sha256": {
+  "before": "dc9e15bc42e42da26258b0f9ac764b87d0dcf97b38c1c2e0769ee2071a4578dc",
+  "now": "4e5be568a8f5050698cea93118659ad52d0959ae776e2ac02ca268d82c29d6f8"
+ },
+ "arms": {
+  "naive": {
+   "episodes": 2,
+   "differences": []
+  },
+  "random": {
+   "episodes": 2,
+   "differences": []
+  },
+  "basestock": {
+   "episodes": 2,
+   "differences": []
+  },
+  "heuristic": {
+   "episodes": 2,
+   "differences": []
+  },
+  "pto": {
+   "episodes": 2,
+   "differences": []
+  },
+  "oracle": {
+   "episodes": 2,
+   "differences": []
+  },
+  "oracle-list": {
+   "episodes": 2,
+   "differences": []
+  },
+  "hindsight": {
+   "episodes": 2,
+   "differences": []
+  },
+  "llm-A": {
+   "episodes": 1,
+   "differences": []
+  }
+ }
+}

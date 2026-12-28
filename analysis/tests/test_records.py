@@ -66,22 +66,17 @@ def test_the_base_campaign_has_no_stop_and_no_missing_or_extra_record(tmp_path):
 
 def test_the_kit_writes_the_runners_fields():
     """The constructed record has exactly the fields of protocol 5.1 as amended, and experiments/evaluate.py writes them, so the tests read
-    its format. Some are still on the move: each task takes the first set away and brings the second. Its line goes when it is merged."""
+    its format."""
     import simkit as K
 
     import experiments.evaluate as ev
-    moves = {"T3.3b": ({"static_profit", "reference_report"}, {"world_sha256"}),  # D-0322; the first two go to by_sku.jsonl
-             "T4.2d": (set(), {"profit_before_tail"})}  # X3.8 of T2.9b, not in force: the kit writes it when this line goes
     w = K.make_world(n=2, t=5)
     env = K.env_for(w)
     K.rollout(env, K.random_policy(0), 0, 5)
     real = set(ev.summarize(env.episode_record(), w, arm="random", kind="dev", run_id="R-x", campaign=None))
-    for goes, comes in moves.values():
-        if goes <= real and not comes & real:  # not merged yet
-            real = real - goes | comes
     lab = C.Lab.__new__(C.Lab)
     lab.moved, lab.profit = {W1: dict(C.PLAIN)}, C.profit
-    assert set(lab.record("naive", W1, 0, None, "R-x", "c", "test", "test")) - {"constructed"} | {"profit_before_tail"} == real
+    assert set(lab.record("naive", W1, 0, None, "R-x", "c", "test", "test")) - {"constructed"} == real
 
 
 # ------------------------------------------------------------------------- arms that may play several episodes in a run

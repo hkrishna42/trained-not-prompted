@@ -156,7 +156,7 @@ class Lab:
         return {"arm": arm, "run_id": run_id, "campaign": campaign, "world_id": world, "declared_worlds": declared,
                 "world_family": family, "eval_seed": seed, "train_seed": tseed, "privileged": arm in ("oracle", "oracle-list", "hindsight"),
                 "world_sha256": bytes_of(world),
-                "days_run": 180, "profit": value, "revenue": value, **dict.fromkeys(COUNTS, 0), **dict.fromkeys(NULLS),
+                "days_run": 180, "profit": value, "profit_before_tail": value, "revenue": value, **dict.fromkeys(COUNTS, 0), **dict.fromkeys(NULLS),
                 **self.moved[world], "constructed": True,
                 **({"hindsight_bound": value + 10} if arm == "hindsight" else {})}
 

@@ -1579,6 +1579,143 @@
     "integrity-auditor"
    ],
    "gate": "G3"
+  },
+  {
+   "id": "T4.7a",
+   "phase": "4",
+   "title": "Reproduce a tenth of the second set of official runs",
+   "owner": "integrity-auditor",
+   "deps": [
+    "T3.7",
+    "T4.7"
+   ],
+   "accept": "Set 2 of protocol 10.8 is closed and drawn from, its drawn runs are rerun from a clean clone and reported as 10.8 says, and its reproduction is complete as 10.8 defines it.",
+   "review": [
+    "prof-stats"
+   ],
+   "gate": "G4"
+  },
+  {
+   "id": "T6.1a",
+   "phase": "6",
+   "title": "Reproduce a tenth of the third set of official runs",
+   "owner": "integrity-auditor",
+   "deps": [
+    "T6.1"
+   ],
+   "accept": "Set 3 of protocol 10.8 is closed and drawn from, its drawn runs are rerun from a clean clone and reported as 10.8 says, and its reproduction is complete as 10.8 defines it.",
+   "review": [
+    "prof-stats"
+   ],
+   "gate": "G6"
+  },
+  {
+   "id": "T2.6e",
+   "phase": "2",
+   "title": "The check of env_spec 5.2 before G2, on the written worlds",
+   "owner": "calibration-analyst",
+   "deps": [
+    "T2.4",
+    "T2.6"
+   ],
+   "accept": "A registered analysis run from main, with T2.4's frozen code (analysis/calibration/worldcheck.py) and after T2.6, reads the train and dev nominal worlds and no other, and reports every item that env_spec 5.2 lists under 'The check before G2'. If more than 10% of the data SKU-worlds are corners, the lead takes the draw limit of protocol 3.5 to protocol-author. A narrower limit needs Hari's approval; then every world is written again with the same keys, and this check and every other run that read the old worlds are made again.",
+   "review": [
+    "prof-stats",
+    "prof-or"
+   ],
+   "gate": "G2"
+  },
+  {
+   "id": "T3.12",
+   "phase": "3",
+   "title": "Campaign calibration-v1: the calibration and the solver checks as official runs",
+   "owner": "lead",
+   "deps": [
+    "T2.12"
+   ],
+   "accept": "A decision filed before the campaign's first run lists what it plays, trains or fits, each with the hash of its files, every figure that the protocol prints from that work, by section, and the works that it leaves to a later one of the four campaigns. prof-stats and the integrity-auditor review the decision before the first run (protocol 7.1). run-operator makes the runs from the main checkout after T2.12, once, as official runs. It holds T2.4's fit; the checks on constructed cases whose figures the protocol prints (T3.3's gap and exact pricing share, pto's 20 cases of S14, T3.4's comparison with the library, the variants of class H*); the count of analysis/realism/rates.py; and then the realism report (events 3250 and 3273). Where a run repeats an earlier dev run, every file is compared with the earlier one, apart from what 7.1 lets differ. A difference stops every figure of both runs until a reviewed decision names its cause.",
+   "review": [
+    "prof-stats",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T3.13",
+   "phase": "3",
+   "title": "Campaign pilot-v1: the pilot as official runs",
+   "owner": "lead",
+   "deps": [
+    "T2.12"
+   ],
+   "accept": "A decision filed before the campaign's first run lists what it plays, trains or fits, each with the hash of its files, every figure that the protocol prints from that work, by section, and the works that it leaves to a later one of the four campaigns. prof-stats and the integrity-auditor review the decision before the first run (protocol 7.1). run-operator makes the runs from the main checkout after T2.12, once, as official runs. It holds naive, oracle, oracle-list, hindsight and heuristic, the last at attempt 0 and at the version kept after attempt 5, on the 30 dev pairs, for the figures of 5.4 and 13.5, and T3.5's three trainings at attempt 0's hash. Its decision comes before the first run of T3.3a and of T3.5 if those runs are to be the official ones (events 3272 and 3274). Where a run repeats an earlier dev run, every file is compared with the earlier one, apart from what 7.1 lets differ. A difference stops every figure of both runs until a reviewed decision names its cause.",
+   "review": [
+    "prof-stats",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T3.14",
+   "phase": "3",
+   "title": "Campaign train-v1: the ten final trainings of ppo as official runs",
+   "owner": "lead",
+   "deps": [
+    "T3.5"
+   ],
+   "accept": "A decision filed before the campaign's first run lists what it plays, trains or fits, each with the hash of its files, every figure that the protocol prints from that work, by section, and the works that it leaves to a later one of the four campaigns. prof-stats and the integrity-auditor review the decision before the first run (protocol 7.1). run-operator makes the runs from the main checkout after T2.12, once, as official runs. It holds one completed training run for each of the seeds 100 to 109, after the loop of T3.6 for ppo has ended and before arm:ppo is frozen. A run that the machine ended starts again from the beginning after a RETRY 10.4 note that the integrity-auditor checks; a third start needs a decision first. Each run compares the hashes of its files at its start and at its end (event 3275).",
+   "review": [
+    "prof-stats",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T3.15",
+   "phase": "3",
+   "title": "Campaign dev-v1: the frozen arms on the dev worlds as official runs",
+   "owner": "lead",
+   "deps": [
+    "T3.6"
+   ],
+   "accept": "A decision filed before the campaign's first run lists what it plays, trains or fits, each with the hash of its files, every figure that the protocol prints from that work, by section, and the works that it leaves to a later one of the four campaigns. prof-stats and the integrity-auditor review the decision before the first run (protocol 7.1). run-operator makes the runs from the main checkout after T2.12, once, as official runs. It holds S7's runs of the frozen arms that call no model, after the last freeze of a tier-1 arm and before H2's sensitivity record (7.8) and T3.7. With it the four decisions together hold every work whose printed figures can be played, trained or fitted again from frozen files, among them T2.9's probe with the old gate's verdicts, 8.9's check on shifted dev worlds, the dev score of ppo's tuning seed and 4.10's check of the Poisson count. Where a run repeats an earlier dev run, every file is compared with the earlier one, apart from what 7.1 lets differ. A difference stops every figure of both runs until a reviewed decision names its cause.",
+   "review": [
+    "prof-stats",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T3.7f",
+   "phase": "3",
+   "title": "The counting code follows the supplement of T2.9b: an own error stays the cause, and a later closing note cannot turn a no into a yes",
+   "owner": "stats-analyst",
+   "deps": [
+    "T2.9b",
+    "T3.7b"
+   ],
+   "accept": "The counting code of T3.7b (analysis/confirm.py, analysis/records.py and what they use) does what the supplement of T2.9b says (docs/review_responses/T2.9b-supplement.md, items on 10.3 and 7.1), once those words are in force: an episode that any attempt ended by the arm's own programming error keeps that cause, whatever came after it, attempts in runs made stale by 10.6 aside; once a score of the block had been read, a test of 7.5 or 8.5 rejects only if it rejects under every closing note, and the outcomes under each are printed side by side; the number of pairs that each T_k rests on, and the number of pairs on which a seed of ppo is missing for a reason other than its own errors, stand beside the figures; what 10.3 now says of a new run that started before the decision and its review. Each rule has a test on constructed inputs, written before the code with its answer worked out by hand, that fails on the code of today and on a deliberate break of the rule: the two cases of event 3566 (with 3567) are among them. Nothing else that T3.7b prints changes: a comparison on its constructed campaigns shows it. The test run of analysis/tests is made from main after the merge. It closes before T3.7a runs the code on dev output and freezes it, and before the first official run.",
+   "review": [
+    "prof-stats",
+    "test-engineer"
+   ],
+   "gate": "G3"
+  },
+  {
+   "id": "T3.5b",
+   "phase": "3",
+   "title": "The days that were played stand: the runner keeps them, and a retry plays them from file",
+   "owner": "llm-engineer",
+   "deps": [
+    "T2.9b",
+    "T3.5a"
+   ],
+   "accept": "Protocol 10.4, 10.5, 9.4 and 4.7 as the supplement to T2.9b leaves them, built in experiments/evaluate.py and experiments/llm_client.py. (1) In an official run the runner keeps on disk, day by day, every answer that it received in the episode being played, one file for each episode, under blobs/, and the file stays with the run. (2) A retry, or an episode that a budget stop broke off, names the first attempt and plays from its file up to the last day with an answer; from the next day on it plays the arm's own answers. The runner plays from a file only if its sha256 is the one in the ledger or in the note, and stops if it is not. Finished episodes of an arm that plays several in a run are played anew and compared, as 10.4 says. (3) For an arm that calls a model the file is the call log: a reply is handed down without a call if the prompt has the logged hash, and new calls start where 10.4 says. Lines from file carry a charge of 0 and the first attempt's ID, api_calls counts them, and calls_from_file says how many they are. (4) The result gives the first attempt's ID, the number of days played from file, and the number of those on which the arm now answered otherwise. (5) Tests by test-engineer come first, each failing without its condition: the list of ledger event 3619. (6) In dev and smoke runs nothing changes, shown by a comparison from main. The fallback days and the new start of policy-as-code are T4.6's part, and no official run of that arm is made before it. Merged after T3.5a, before the first official run that plays an episode, and before T4.4 freezes evaluate.py. A registered run from main shows the tests passing.",
+   "review": [
+    "prof-rl",
+    "integrity-auditor"
+   ],
+   "gate": "G3"
   }
  ]
 }

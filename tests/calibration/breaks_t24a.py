@@ -3,8 +3,9 @@
 
     uv run --locked --no-editable python tests/calibration/breaks_t24a.py [--jobs N]
 
-Each break takes one ruled point out of analysis/calibration, or D-0145's out of scripts/check_param_file.py: one exact
-text replacement in a clone of the last commit.
+Each break takes one ruled point out of analysis/calibration, or D-0145's out of scripts/check_param_file.py, or a point of
+the later reviews out of the study beside this file or out of this file: one exact text replacement in a clone of the last
+commit.
 It names the tests that must turn red. A break is caught when all of them pass on the unchanged clone and fail on the
 break. docs/review_responses/T2.4a-trace.md goes from each gap to its points, and names them as they are named here:
 the item of docs/review_responses/T2.4b-amendment-draft.md, or the later ruling, and a few words.
@@ -24,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CODE, TESTS = "analysis/calibration", "tests/calibration"
 F, M, R, W, D, V = "fit.py", "model.py", "rules.py", "worldcheck.py", "m5.py", "recovery.py"
 CHECK = "scripts/check_param_file.py"
-C = f"../../{CHECK}"
+C, S, B, G = f"../../{CHECK}", f"../../{TESTS}/seldom_t24a.py", f"../../{TESTS}/breaks_t24a.py", "simulate.py"
 MODE = "count * R_REF + np.arange(back.shape[-1]) * (count > 0)"
 OMEGA = "OMEGA_MIN, OMEGA_MAX = 0.01, 1000.0"
 MASK = 'mask = s.mask(keep_suspect=kind == "keeps_suspect_days")'
@@ -48,8 +49,16 @@ RULE = "test_what_is_published_of_a_group"
 WORLDS = "test_groups_of_fewer_than_five_skus_give_their_count_only"
 SUMS = "test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one"
 SUBTRACTION = "test_what_is_left_out_cannot_be_found_by_subtraction"
+WORKED_OUT = "test_no_count_that_is_left_out_can_be_worked_out_from_the_open_record"
 COUNTED = "test_the_drawn_skus_that_rest_on_their_department_are_counted"
 HALF = "test_the_envelope_says_if_more_than_half_of_its_skus_rest_on_their_department"
+APART = "test_the_envelopes_ends_are_given_apart_for_the_skus_that_rest_on_their_department"
+WIDEST = "test_envelope_takes_the_widest_of_three_in_each_direction_and_the_median_over_skus"
+EQUAL = "test_of_equal_widths_the_first_part_is_named"
+AGAIN = "test_the_fifty_percent_test_is_counted_again_with_the_data_skus_on_their_department_as_not_data"
+ASKED = "test_what_hari_is_asked_and_from_which_share_on"
+WRONG_SIGN = """if beta < 0:
+            out["own" if weight >= 0.5 else "department"].append(((math.log(-beta), se)"""
 STALE = "test_nothing_runs_on_real_data_if_the_installed_simulator_is_not_the_one_in_src"
 UNREGISTERED = "test_a_data_row_whose_file_is_not_registered_or_has_changed_does_not_pass"
 
@@ -108,7 +117,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E4.1", "no own-item estimate where the price never moved", F, "own = [b if moved else math.nan for b, moved", "own = [b for b, moved", [ENVELOPES]),
     ("E4.1", "part 3 has two alternatives", F, "for x in (kept, own, [beta_d[i] for i in c.items])]", "for x in (kept, own)]", [ENVELOPES, ALTERNATIVES]),
     ("E4.1", "the end is the median", R, '"median": _quantile(each, 0.5)', '"median": _quantile(each, 0.8)', ["test_envelope_takes_the_widest_of_three_in_each_direction_and_the_median_over_skus", ENVELOPES]),
-    ("E4.1", "an elasticity's end is over the drawn SKUs", F, 'np.array(first["s"])[drawn], [a[drawn] for a in alternatives]', 'np.array(first["s"]), alternatives', [ENVELOPES, "test_without_a_drawn_sku_the_elasticity_has_no_envelope_and_says_so"]),
+    ("E4.1", "an elasticity's end is over the drawn SKUs", F, "{**ends(drawn), ", "{**ends(list(range(len(skus)))), ", [ENVELOPES, HALF, "test_without_a_drawn_sku_the_elasticity_has_no_envelope_and_says_so"]),
     ("E4.1", "an item without an own-item estimate is counted apart", F, 's if x["beta_own_item"] is not None else "no_estimate"', "s", ["test_the_clustered_errors_have_a_count_of_their_own_and_an_item_without_an_estimate_is_counted_apart"]),
     ("E4.1", "the unpooled fit's standard error is relative to its estimate", F, '"s": np.sqrt(var) / np.abs(beta)}', '"s": np.sqrt(var)}', ["test_every_standard_error_of_an_elasticity_is_relative_to_the_estimate"]),
     ("E4.2", "an estimate rests on its item's prices from a weight of a half", F, '"own" if x["own_weight"] >= 0.5', '"own" if x["own_weight"] >= 0.9', [ENVELOPES]),
@@ -116,7 +125,20 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("event 3188", "both drawn sources are counted", F, "{**count(*DRAWN), ", '{**count("data"), ', [COUNTED]),
     ("event 3188", "the drawn SKUs in a department with omega at its floor", F, 'if p["told"]["omega_at_floor"] and ', "if ", [COUNTED, ENVELOPES]),
     ("event 3188", "a department of fewer than five items does not say that it is at the floor", F, ' and p["told"]["items"] >= FEW}', "}", [COUNTED]),
-    ("event 3188", "the envelope says if more than half of its SKUs rest on their department", F, "more = 2 * sum(", "more = sum(", [HALF]),
+    ("event 3188", "the envelope says if more than half of its SKUs rest on their department", F, 'more = 2 * apart["department"]', 'more = apart["department"]', [HALF]),
+    ("event 3349, 5", "the part that sets a width is the widest", R, "np.nanargmax(rows, axis=0)", "np.nanargmin(rows, axis=0)", [WIDEST, EQUAL, ENVELOPES, APART]),
+    ("event 3349, 5", "of equal widths the first part is named", R, "np.nanargmax(rows, axis=0)", "len(rows) - 1 - np.nanargmax(rows[::-1], axis=0)", [EQUAL]),
+    ("event 3349, 5", "the third part has two alternatives", F, 'PARTS = ("1.96 s", "suspect days", "pooling", "pooling")', 'PARTS = ("1.96 s", "suspect days", "suspect days", "pooling")', [ALTERNATIVES]),
+    ("event 3349, 5", "each SKU says which part sets its width, up and down apart", F, 'PARTS[width[side]["set_by"][k]]', 'PARTS[width["up"]["set_by"][k]]', [ENVELOPES, APART]),
+    ("event 3349, 5", "the ends without the SKUs that rest on their department", F, 'if report[k]["rests_on"] == name])', "])", [ENVELOPES, HALF, APART]),
+    ("event 3349, 5", "how many widths each part sets is counted in the same group", F, 'for row in e[side]["set_by"])', 'for row in width[side]["set_by"])', [ENVELOPES, APART]),
+    ("event 3349, 4", "the `data` SKUs that rest on their department count as not `data`", F, "without(data - on)", "without(data)", [AGAIN]),
+    ("event 3349, 4", "a SKU that is not `data` already is not counted twice", F, 'if x["source"] == "data" and x["rests_on"] == "department")', 'if x["rests_on"] == "department")', [AGAIN]),
+    ("event 3349, 4", "Hari is asked if the second count has another answer", F, '"sources_counted_again": first != again', '"sources_counted_again": False', [ASKED]),
+    ("event 3349, 4", "over all or in a class, whatever the first count says", F, "first != again", "any(first) != any(again)", [ASKED]),
+    ("event 3349", "Hari is asked if more than half of the drawn SKUs rest on their department", F, ' or drawn["more_than_half_rest_on_the_department"]', "", [ASKED]),
+    ("event 3349", "and if one is in a department with omega at its floor", F, " or at_floor > 0", "", [ASKED]),
+    ("D-0334", "and if there are one to four of them", F, '0 < drawn["items"] < FEW or ', "", [ASKED]),
     ("E4.2, E4.6", "the items without an own-item estimate are counted", F, 'sum(x["beta_own_item"] is None for x in sku_report)', "0", [ENVELOPES]),
     ("E4.2", "the label without a drawn SKU", F, "label = {} if drawn else", "label = {} if True else", ["test_without_a_drawn_sku_the_elasticity_has_no_envelope_and_says_so"]),
     ("E4.3", "a level's three parts read expected demand", F, 'demand = of("primary", "log_expected_demand")\n    return as_factors(rules.envelope(of("primary", "se"), [of(kind, "log_expected_demand") - demand', 'demand = of("primary", "level")\n    return as_factors(rules.envelope(of("primary", "se"), [of(kind, "level") - demand', ["test_under_zero_inflation_the_level_envelope_is_that_of_expected_demand"]),
@@ -210,9 +232,12 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("D-0329", "four items are too few", F, "FEW, WHOLE = 5,", "FEW, WHOLE = 4,", [NO_NUMBER, FORM, RULE, WORLDS]),
     ("D-0329", "five items are enough", F, "in range(1, FEW)", "in range(1, FEW + 1)", [FORM, RULE]),
     ("D-0329", "one item is too few", F, "in range(1, FEW)", "in range(2, FEW)", [NO_NUMBER, FORM, RULE, WORLDS]),
-    ("D-0329", "a table that adds up to a printed total shows no group beside a small one", F, "if any(map(small, x.get(by, {}).values())):", "if False:", [SUMS, SUBTRACTION]),
-    ("D-0329", "a table by department adds up as one by class does", F, 'for by in ("by_class", "by_dept"):', 'for by in ("by_class",):', [SUMS, SUBTRACTION]),
-    ("D-0329", "with too few SKUs of one drawn source the number over both is left out", F, 'if any(map(small, x.get("by_source", {}).values())):', "if False:", [SUBTRACTION]),
+    ("D-0329", "a table that adds up to a printed total shows no group beside a small one", F, "if any(map(small, groups.values())):", "if False:", [SUMS, SUBTRACTION]),
+    ("D-0329", "a table by department adds up as one by class does", F, 'for by in ("by_class", "by_dept", "by_rests_on"):', 'for by in ("by_class", "by_rests_on"):', [SUMS, SUBTRACTION]),
+    ("D-0329", "and so does one by what the SKUs rest on", F, 'for by in ("by_class", "by_dept", "by_rests_on"):', 'for by in ("by_class", "by_dept"):', [SUBTRACTION]),
+    ("D-0329", "a small group inside a class closes the same group inside the others", F, "elif inside:", "elif False:", [SUBTRACTION, WORKED_OUT]),
+    ("D-0329", "with too few SKUs of one drawn source the number over both is left out", F, 'if any(map(small, x.get("by_source", {}).values())):', "if False:", [SUBTRACTION, WORKED_OUT]),
+    ("D-0329", "and with it the ends apart, whose numbers of SKUs would give it", F, '"says": TOO_FEW, "by_source": x["by_source"]}', '"says": TOO_FEW, **{k: x[k] for k in ("by_source", "by_rests_on") if k in x}}', [SUBTRACTION, WORKED_OUT]),
     ("D-0329", "beside a small department the others do not say how many of their SKUs are drawn", F, "for group in x] if any(map(small, x)) else [", "for group in x] if False else [", [SUBTRACTION, WORLDS]),
     ("D-0329", "the sources are counted by groups of a class", F, 'count = lambda found: {"items": len(found), ', "count = lambda found: {", [SUMS]),
     ("D-0329", "only the open part of a record goes to result.json", F, "published(json.loads(json.dumps(record, default=plain))) | beside", "json.loads(json.dumps(record, default=plain)) | beside", [NO_NUMBER, FORM, WORLDS]),
@@ -248,6 +273,22 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("T2.6c round 1", "the fit asks before it reads", F, "    refuse_stale_files(ORIGIN[simulated])\n", "", [STALE]),
     ("T2.6c round 1", "the check of the worlds asks too", W, '    fit.refuse_stale_files(table["data_origin"])\n', "", [STALE]),
     ("T2.6c round 1", "the record names the files that differ", F, '"stale_files": stale_files(),', '"stale_files": [],', [STALE]),
+    ("round 2", "the fit hashes its code before it runs", F, '"code": code, "versions"', '"code": code_version(), "versions"', ["test_the_code_is_hashed_before_it_runs"]),
+    ("round 2", "a recovery run does", V, '"code": code, "checks"', '"code": fit.code_version(), "checks"', ["test_the_code_is_hashed_before_the_recovery_run"]),
+    ("round 2", "the check of the worlds does", W, '"code": code, "fit"', '"code": fit.code_version(), "fit"', ["test_the_code_is_hashed_before_the_worlds_are_checked"]),
+    ("round 2", "and the worlds that it checks", W, '"sha256": hashes}', '"sha256": {fit.shown(f): fit.sha256(f) for f in worlds}}', ["test_the_code_is_hashed_before_the_worlds_are_checked"]),
+    ("round 2", "the study does", S, '"code": code, "what"', '"code": fit.code_version(), "what"', ["test_the_study_hashes_the_code_before_it_runs"]),
+    ("round 2", "and gives its set as it was before", S, '"set": spec, ', '"set": simulate.load_set(SET), ', ["test_the_study_hashes_the_code_before_it_runs"]),
+    ("round 2", "a simulated set names its settings as they were read", G, '"config_sha256": config,', '"config_sha256": sha256(CONFIG),', ["test_the_sets_file_is_hashed_before_the_set_is_written"]),
+    ("round 2", "these breaks name the commit that was cloned", B, '"commit": ' + "commit,", '"commit": ' + 'git("rev-parse", "HEAD"),', ["test_the_breaks_name_the_commit_that_the_clones_were_made_of"]),
+    ("round 2", "an estimate of the wrong sign has no s_i and stays out of its errors", V, WRONG_SIGN, WRONG_SIGN.replace("beta < 0", "beta").replace("-beta", "abs(beta)"), ["test_an_estimate_of_the_wrong_sign_has_no_log_and_is_in_no_group"]),
+    ("event 3349, c", "the study tells the SKUs that a world draws apart by label", S, "if label[i] == source]", "]", ["test_the_study_measures_what_a_recovery_run_does"]),
+    ("event 3349, c", "and by omega at its floor", S, '[r for r in rows if r["estimated"]["omega"] < AT_FLOOR]', '[r for r in rows if r["estimated"]["omega"] < 1]', ["test_the_study_tells_the_drawn_skus_apart_by_source_and_by_omega_at_its_floor"]),
+    ("event 3587", "the standard error of a coverage has the department as its unit", S, "[pairs for pairs in departments if pairs]", "[[x] for pairs in departments for x in pairs]", ["test_a_coverage_has_a_standard_error_with_the_department_as_the_unit"]),
+    ("event 3587", "and allows for the few of them", S, "R / (R - 1) * ", "", ["test_a_coverage_has_a_standard_error_with_the_department_as_the_unit"]),
+    ("event 3587", "with omega held the study counts the same SKUs", S, "if label[i] == source]", "if sources[kind][s.items.index(i)] == source]", ["test_the_study_measures_what_a_recovery_run_does"]),
+    ("event 3587", "and takes the estimates of that fit", S, "in pairs[kind].items()", 'in pairs["estimated"].items()', ["test_the_study_measures_what_a_recovery_run_does"]),
+    ("event 3587", "and leaves them where the fit had omega", S, '[r for r in rows if r["estimated"]["omega"] >= AT_FLOOR]', '[r for r in rows if kind == "held" or r["estimated"]["omega"] >= AT_FLOOR]', ["test_the_study_tells_the_drawn_skus_apart_by_source_and_by_omega_at_its_floor"]),
     ("protocol 3.4", "one unit makes a day with sales", F, "(y > 0).mean(axis=(1, 2))", "(y > 1).mean(axis=(1, 2))", ["test_one_unit_on_a_tenth_of_the_item_store_days_is_enough_and_less_is_not"]),
 ]
 
@@ -270,6 +311,7 @@ def main(argv) -> None:
     git = lambda *words: subprocess.run(["git", *words], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     if git("status", "--porcelain", "--", CODE, TESTS, CHECK, "configs/calibration"):
         p.error("commit the code and the tests first: the clones hold the last commit")
+    commit = git("rev-parse", "HEAD")  # now, since a later one may come while the breaks run
     with tempfile.TemporaryDirectory(prefix="breaks_t24a_") as work, ThreadPoolExecutor(a.jobs) as pool:
         clones = Queue()
         for k in range(a.jobs):
@@ -292,7 +334,7 @@ def main(argv) -> None:
 
         base = red(clones.queue[0], sorted({t for *_, tests in BREAKS for t in tests}))
         rows = list(pool.map(one, BREAKS))
-    result = {"metrics": {"breaks": len(rows), "caught": sum(x["caught"] for x in rows), "red_without_a_break": len(base)}, "commit": git("rev-parse", "HEAD"),
+    result = {"metrics": {"breaks": len(rows), "caught": sum(x["caught"] for x in rows), "red_without_a_break": len(base)}, "commit": commit,
               "not_caught": [f"{x['item']}, {x['point']}" for x in rows if not x["caught"]], "red_without_a_break": base, "breaks": rows}
     Path(out, "result.json").write_text(json.dumps(result, indent=1) + "\n")
     print(json.dumps({k: result[k] for k in ("metrics", "not_caught", "red_without_a_break")}, indent=1))

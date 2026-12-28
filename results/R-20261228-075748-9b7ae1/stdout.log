@@ -1,0 +1,199 @@
+commit a92ca36da794e28a9800f7cd28589464fc1b0a41, branch t31-item-stores
+c7cc6ff665b1a31ee24e8e64d3a997d2f0801083d7784b12ea0039d4cb9eee06  experiments/tests/dispersion_t31.py
+334ce99c67463a5e715c87b66d6673084c12c37d240aea08a1ded1a83ee804e5  experiments/tests/test_dispersion_t31.py
+53b56218697719ce9df558a08c36fa0360813f714c4114558c60a3719482fb12  experiments/arms/heuristic.py
+2e6a908102b033418a8099ae776e9dbf86cf02a797858ec774f1fc003db49b1c  experiments/arms/basestock.py
+5976a88038b966b6c53c36c70feca9732e583fe8af905b95421993965f064036  experiments/tests/plain_hstar.py
+== 1. the script's tests
+..........                                                               [100%]
+10 passed in 6.01s
+== 2. the breaks, in a scratch copy of this commit
+caught   | each world is a store of its own (J1's fault) | test_an_item_at_a_store_counts_once_however_many_worlds_it_is_in test_a_figure_with_fewer_than_20_item_stores_behind_it_is_prof_ors_to_rule_on
+caught   | the store is left out | test_either_limit_asks_for_the_count_to_be_revisited test_an_item_at_a_store_counts_once_however_many_worlds_it_is_in test_a_figure_with_fewer_than_20_item_stores_behind_it_is_prof_ors_to_rule_on
+caught   | the position is left out | test_either_limit_asks_for_the_count_to_be_revisited test_an_item_at_a_store_counts_once_however_many_worlds_it_is_in test_a_figure_with_fewer_than_20_item_stores_behind_it_is_prof_ors_to_rule_on
+caught   | 20 is not enough | test_either_limit_asks_for_the_count_to_be_revisited test_a_figure_with_fewer_than_20_item_stores_behind_it_is_prof_ors_to_rule_on
+caught   | 20 is too few | test_either_limit_asks_for_the_count_to_be_revisited test_a_figure_with_fewer_than_20_item_stores_behind_it_is_prof_ors_to_rule_on
+caught   | a limit crossed by too few says yes | test_an_item_at_a_store_counts_once_however_many_worlds_it_is_in test_a_figure_with_fewer_than_20_item_stores_behind_it_is_prof_ors_to_rule_on
+caught   | too few and no limit crossed says no | test_an_item_at_a_store_counts_once_however_many_worlds_it_is_in test_a_figure_with_fewer_than_20_item_stores_behind_it_is_prof_ors_to_rule_on
+caught   | too few silences a limit crossed by enough | test_a_figure_with_fewer_than_20_item_stores_behind_it_is_prof_ors_to_rule_on
+caught   | the median is judged on the class's count | test_a_figure_with_fewer_than_20_item_stores_behind_it_is_prof_ors_to_rule_on
+caught   | the gap's count is the class's | test_an_item_at_a_store_counts_once_however_many_worlds_it_is_in
+caught   | the median's count is the class's | test_an_item_at_a_store_counts_once_however_many_worlds_it_is_in test_a_figure_with_fewer_than_20_item_stores_behind_it_is_prof_ors_to_rule_on
+caught   | the search starts at a thousandth of the rate again | test_a_fast_seller_and_a_very_erratic_one_have_a_reading_too
+caught   | the two tails are divided again | test_a_fast_seller_and_a_very_erratic_one_have_a_reading_too
+caught   | a sold-out day is read as the shelf alone | test_the_sold_out_reading_is_the_arithmetic_runs_and_falls_with_the_size test_a_fast_seller_and_a_very_erratic_one_have_a_reading_too
+caught   | the medium class is not asked | test_a_figure_with_fewer_than_20_item_stores_behind_it_is_prof_ors_to_rule_on
+15 of 15
+== 3. the arithmetic at assumed sizes; result.json is in this run's folder
+arithmetic on assumed values: the smoke configuration's rates, lives and cases, one size for every SKU; not a result
+{
+ "size 0.25": {
+  "short": {
+   "sku_worlds": 15,
+   "item_stores": 15,
+   "in_gap": 2,
+   "item_stores_in_gap": 2,
+   "share": 0.13333333333333333,
+   "item_stores_at_1_a_day_or_more": 7,
+   "median_reading_at_1_a_day_or_more": 0.5427379930877237,
+   "share_of_those_reading_below_the_limit": 1.0,
+   "x_in_gap": [
+    0.6411356366625637,
+    0.9090973717809578
+   ],
+   "worst_case_earns": -2.051220246494676,
+   "worst_loss_an_episode": -73.84392887380834
+  },
+  "medium": {
+   "sku_worlds": 15,
+   "item_stores": 15,
+   "in_gap": 1,
+   "item_stores_in_gap": 1,
+   "share": 0.06666666666666667,
+   "item_stores_at_1_a_day_or_more": 7,
+   "median_reading_at_1_a_day_or_more": 0.539762683287023,
+   "share_of_those_reading_below_the_limit": 1.0,
+   "x_in_gap": [
+    0.5646956907859334,
+    0.5646956907859334
+   ],
+   "worst_case_earns": -0.8697251866053328,
+   "worst_loss_an_episode": -7.827526679447996
+  },
+  "revisit_the_count": "prof-or rules"
+ },
+ "size 0.5": {
+  "short": {
+   "sku_worlds": 15,
+   "item_stores": 15,
+   "in_gap": 1,
+   "item_stores_in_gap": 1,
+   "share": 0.06666666666666667,
+   "item_stores_at_1_a_day_or_more": 7,
+   "median_reading_at_1_a_day_or_more": 0.7507448146851463,
+   "share_of_those_reading_below_the_limit": 0.8571428571428571,
+   "x_in_gap": [
+    0.6411356366625637,
+    0.6411356366625637
+   ],
+   "worst_case_earns": -1.0105704128845048,
+   "worst_loss_an_episode": -36.38053486384217
+  },
+  "medium": {
+   "sku_worlds": 15,
+   "item_stores": 15,
+   "in_gap": 1,
+   "item_stores_in_gap": 1,
+   "share": 0.06666666666666667,
+   "item_stores_at_1_a_day_or_more": 7,
+   "median_reading_at_1_a_day_or_more": 0.718810818039306,
+   "share_of_those_reading_below_the_limit": 1.0,
+   "x_in_gap": [
+    0.5646956907859334,
+    0.5646956907859334
+   ],
+   "worst_case_earns": -0.47108940477039773,
+   "worst_loss_an_episode": -4.23980464293358
+  },
+  "revisit_the_count": "prof-or rules"
+ },
+ "size 1": {
+  "short": {
+   "sku_worlds": 15,
+   "item_stores": 15,
+   "in_gap": 1,
+   "item_stores_in_gap": 1,
+   "share": 0.06666666666666667,
+   "item_stores_at_1_a_day_or_more": 7,
+   "median_reading_at_1_a_day_or_more": 0.8633093032899554,
+   "share_of_those_reading_below_the_limit": 0.0,
+   "x_in_gap": [
+    0.6411356366625637,
+    0.6411356366625637
+   ],
+   "worst_case_earns": -0.3115104655665082,
+   "worst_loss_an_episode": -11.214376760394295
+  },
+  "medium": {
+   "sku_worlds": 15,
+   "item_stores": 15,
+   "in_gap": 1,
+   "item_stores_in_gap": 1,
+   "share": 0.06666666666666667,
+   "item_stores_at_1_a_day_or_more": 7,
+   "median_reading_at_1_a_day_or_more": 0.8391711508065025,
+   "share_of_those_reading_below_the_limit": 0.0,
+   "x_in_gap": [
+    0.5646956907859334,
+    0.5646956907859334
+   ],
+   "worst_case_earns": -0.24484502429371524,
+   "worst_loss_an_episode": -2.203605218643437
+  },
+  "revisit_the_count": "prof-or rules"
+ },
+ "size 2": {
+  "short": {
+   "sku_worlds": 15,
+   "item_stores": 15,
+   "in_gap": 0,
+   "item_stores_in_gap": 0,
+   "share": 0.0,
+   "item_stores_at_1_a_day_or_more": 7,
+   "median_reading_at_1_a_day_or_more": 0.9105219248674646,
+   "share_of_those_reading_below_the_limit": 0.0,
+   "x_in_gap": null,
+   "worst_case_earns": null,
+   "worst_loss_an_episode": null
+  },
+  "medium": {
+   "sku_worlds": 15,
+   "item_stores": 15,
+   "in_gap": 1,
+   "item_stores_in_gap": 1,
+   "share": 0.06666666666666667,
+   "item_stores_at_1_a_day_or_more": 7,
+   "median_reading_at_1_a_day_or_more": 0.9162775273418929,
+   "share_of_those_reading_below_the_limit": 0.0,
+   "x_in_gap": [
+    0.5646956907859334,
+    0.5646956907859334
+   ],
+   "worst_case_earns": -0.12306590228941516,
+   "worst_loss_an_episode": -1.1075931206047365
+  },
+  "revisit_the_count": "prof-or rules"
+ },
+ "size 5": {
+  "short": {
+   "sku_worlds": 15,
+   "item_stores": 15,
+   "in_gap": 0,
+   "item_stores_in_gap": 0,
+   "share": 0.0,
+   "item_stores_at_1_a_day_or_more": 7,
+   "median_reading_at_1_a_day_or_more": 0.9663404748726414,
+   "share_of_those_reading_below_the_limit": 0.0,
+   "x_in_gap": null,
+   "worst_case_earns": null,
+   "worst_loss_an_episode": null
+  },
+  "medium": {
+   "sku_worlds": 15,
+   "item_stores": 15,
+   "in_gap": 1,
+   "item_stores_in_gap": 1,
+   "share": 0.06666666666666667,
+   "item_stores_at_1_a_day_or_more": 7,
+   "median_reading_at_1_a_day_or_more": 0.96834786646776,
+   "share_of_those_reading_below_the_limit": 0.0,
+   "x_in_gap": [
+    0.5646956907859334,
+    0.5646956907859334
+   ],
+   "worst_case_earns": -0.04677371444079981,
+   "worst_loss_an_episode": -0.42096342996719827
+  },
+  "revisit_the_count": "prof-or rules"
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "metrics": {
+  "cells": 7410,
+  "verdicts_that_changed": 0,
+  "sizes": 1580,
+  "sizes_that_changed": 0,
+  "days_that_the_list_price_takes_away": 0,
+  "rows_whose_weeks_hang_together_fitted": 5,
+  "rows_whose_weeks_hang_together_fitted_of": 540,
+  "rows_whose_weeks_hang_together_fitted_departs_from": 28,
+  "rows_with_a_difference_true_values_without_the_edges": 17,
+  "rows_with_a_difference_true_values_without_the_edges_of": 570,
+  "rows_with_a_difference_true_values_without_the_edges_departs_from": 69
+ },
+ "departures": [],
+ "shown_by_a_right_simulator": {
+  "a difference is there, fitted": {
+   "daily_sales": "13 of 150",
+   "zero_days": "43 of 150",
+   "weekdays": "2 of 90",
+   "prices": "1 of 30",
+   "high_days": "17 of 150"
+  },
+  "a difference is there, true": {
+   "daily_sales": "6 of 150",
+   "zero_days": "4 of 150",
+   "weekdays": "1 of 90",
+   "prices": "1 of 30",
+   "high_days": "5 of 150"
+  },
+  "the edge rows": {
+   "fitted": {
+    "prices, set at the low edge": "1 of 10",
+    "prices, set at the high edge": "3 of 10"
+   },
+   "true": {
+    "prices, set at the low edge": "1 of 10",
+    "prices, set at the high edge": "3 of 10"
+   }
+  },
+  "weeks hang together": {
+   "fitted": {
+    "daily_sales": "1 of 150",
+    "zero_days": "1 of 150",
+    "weekdays": "1 of 90",
+    "high_days": "2 of 150"
+   },
+   "true": {
+    "daily_sales": "1 of 150",
+    "zero_days": "1 of 150",
+    "weekdays": "0 of 90",
+    "high_days": "2 of 150"
+   }
+  }
+ }
+}
+own zero days of the right simulator, in limits:
+  nb, volume group 4, over all days, fitted: median -0.145, -0.340 to -0.047
+  nb, volume group 4, over all days, true values: median +0.000, +0.000 to +0.000
+  nb, volume group 4, after the rule, fitted: median -0.101, -0.229 to -0.013
+  nb, volume group 4, after the rule, true values: median -0.000, -0.000 to -0.000
+  nb, volume group 5, over all days, fitted: median -0.400, -0.513 to -0.350
+  nb, volume group 5, over all days, true values: median +0.000, +0.000 to +0.000
+  nb, volume group 5, after the rule, fitted: median -0.293, -0.349 to -0.265
+  nb, volume group 5, after the rule, true values: median -0.000, -0.000 to -0.000
+  zinb, volume group 4, over all days, fitted: median -0.370, -0.398 to -0.281
+  zinb, volume group 4, over all days, true values: median -0.117, -0.166 to -0.047
+  zinb, volume group 4, after the rule, fitted: median -0.181, -0.248 to -0.125
+  zinb, volume group 4, after the rule, true values: median +0.012, +0.001 to +0.028
+  zinb, volume group 5, over all days, fitted: median -0.651, -0.731 to -0.486
+  zinb, volume group 5, over all days, true values: median -0.093, -0.158 to -0.054
+  zinb, volume group 5, after the rule, fitted: median -0.356, -0.458 to -0.289
+  zinb, volume group 5, after the rule, true values: median +0.009, -0.003 to +0.044
+  edges, volume group 4, over all days, fitted: median -0.132, -0.266 to -0.073
+  edges, volume group 4, over all days, true values: median +0.003, -0.005 to +0.007
+  edges, volume group 4, after the rule, fitted: median -0.106, -0.194 to -0.033
+  edges, volume group 4, after the rule, true values: median +0.003, -0.005 to +0.006
+  edges, volume group 5, over all days, fitted: median -0.367, -0.530 to -0.258
+  edges, volume group 5, over all days, true values: median +0.000, -0.009 to +0.010
+  edges, volume group 5, after the rule, fitted: median -0.263, -0.368 to -0.162
+  edges, volume group 5, after the rule, true values: median +0.000, -0.008 to +0.010

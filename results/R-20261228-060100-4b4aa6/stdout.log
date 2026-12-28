@@ -1,0 +1,57 @@
+18fd77d862a353947555ddfa4ca4fd5092595bb8
+ M docs/review_responses/T4.2d-expected.md
+?? docs/review_responses/T4.2d-round1.md
+F......................................................FF............... [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 47%]
+........................................................................ [ 59%]
+........................................................................ [ 70%]
+........................................................................ [ 82%]
+........................................................................ [ 94%]
+.................................                                        [100%]
+=================================== FAILURES ===================================
+____________ test_the_summary_carries_exactly_protocol_5_1s_fields _____________
+
+tmp_path = PosixPath('/private/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/pytest-of-hari/pytest-10476/test_the_summary_carries_exact0')
+
+    def test_the_summary_carries_exactly_protocol_5_1s_fields(tmp_path):
+        """The episode's line as the runner writes it, and the fields that a line of by_sku.jsonl shares with it."""
+>       assert len(FIELDS) > 50 and {"clip_input_days_by_field", "order_qmax_setdowns", "hindsight_bound"} <= FIELDS
+E       AssertionError: assert (61 > 50 and {'clip_input_...max_setdowns'} <= {'above_list_...ut_days', ...}
+E        +  where 61 = len({'above_list_sku_days', 'api_calls', 'arm', 'base_world_id', 'campaign', 'clip_input_days', ...})
+E         
+E         Extra items in the left set:
+E         'hindsight_bound')
+
+experiments/tests/test_evaluate.py:54: AssertionError
+________ test_the_arms_that_write_the_file_are_the_five_that_5_1_names _________
+
+    def test_the_arms_that_write_the_file_are_the_five_that_5_1_names():
+>       [named] = re.findall(r"Every run of ([^.]*), of any kind, also writes this file", " ".join(T.DOC.split()))
+        ^^^^^^^
+E       ValueError: not enough values to unpack (expected 1, got 0)
+
+experiments/tests/test_by_sku_values.py:34: ValueError
+________ test_a_line_has_the_fields_of_5_1s_identity_row_and_three_more ________
+
+written = {'naive': [({'arm': 'naive', 'run_id': 'R-t', 'campaign': None, 'world_id': 'dev-1', ...}, {'arm': 'naive', 'run_id': ... 'world_id': 'dev-2', ...}, {'arm': 'oracle-list', 'run_id': 'R-t', 'campaign': None, 'world_id': 'dev-2', ...})], ...}
+
+    def test_a_line_has_the_fields_of_5_1s_identity_row_and_three_more(written):
+        [row] = [r for r in T.DOC.splitlines() if r.startswith("| identity | `arm`")]
+        identity = set(re.findall(r"`([a-z][a-z0-9_]*)`", row)) & T.FIELDS
+        for arm in ARMS:
+            for record, line in written[arm]:
+>               assert set(line) == identity | {"profit_by_sku", "reference_report", "static_profit"}
+E               AssertionError: assert {'arm', 'base...vileged', ...} == {'arm', 'base...vileged', ...}
+E                 
+E                 Extra items in the left set:
+E                 'world_sha256'
+E                 Use -v to get more diff
+
+experiments/tests/test_by_sku_values.py:43: AssertionError
+=========================== short test summary info ============================
+FAILED experiments/tests/test_evaluate.py::test_the_summary_carries_exactly_protocol_5_1s_fields
+FAILED experiments/tests/test_by_sku_values.py::test_the_arms_that_write_the_file_are_the_five_that_5_1_names
+FAILED experiments/tests/test_by_sku_values.py::test_a_line_has_the_fields_of_5_1s_identity_row_and_three_more
+3 failed, 606 passed in 850.91s (0:14:10)

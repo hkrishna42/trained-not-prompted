@@ -1,33 +1,16 @@
-"""T2.3a, failing first: no episode starts where Q_max could bind before the capacity (test-engineer).
+"""T2.3e: the opening position and the capacity are at most Q_max cases (test-engineer, before the code).
 
-Spec: env_spec 1.3.6 P07 (section 15.2: Q_max "must exceed what capacity allows on any day"), section 6
-(the order clip, floor(max(0, cap_i - IP_i) / pack_i) cases), section 8 step 6 (cap_i), section 13 (the
-prehistory is drawn per episode), 14.7 (the seal). prof-or G1 r11 minor and the lead's note (ledger seq
-929): a check "that ceil(cap_i / pack_i) is at most Q_max for every SKU in every world, sealed worlds
-included". Without it, Q_max = 64 would cap every arm's orders, unrecorded, wherever capacity exceeds 64
-cases, as at the +1 demand-level shift on a fast mover (prof-or's example, test 2 below).
+Spec: env_spec 1.4.0 section 8, steps 5 and 6; section 6 (Q_max "never binds before the capacity, in any
+world and for any seed"); 15.2 P07; section 16 item 5; L11 (D-0361, from prof-or's ledger event 2442). The
+opening position is what day 0 starts with, on hand and on order.
 
-Readings, recorded in this task's decision:
-- cap_i comes from the prehistory, which depends on the seed, so the refusal comes at the latest at
-  reset, before o_0: StoreEnv(world) or reset raises ValueError, and the tests accept either.
-- The bound is ceil(cap_i / pack_i), as the requirement states it. At ceil(cap_i / pack_i) = Q_max the
-  world loads.
-- Every family: small, train, dev, and the sealed test, shift and variant worlds (in a child process
-  under an official run's declaration, as test_seal.py loads them).
-- A refused reset leaves no episode in progress, so step raises RuntimeError, as before any reset
-  (section 9; test_interface.py's step before reset).
+Until D-0361 this file asked that storegym refuse a world whose capacity exceeds Q_max cases (T2.3a: D-0187,
+D-0188). No text in force has that rule. Nothing is refused, so no case here is an expected failure (event
+3540).
 
-Every refusal is a pair, as in test_loader.py: the same world and seed with Q_max = max_i ceil(cap_i /
-pack_i) loads, and with Q_max one below it is refused. So a world refused for another reason cannot make
-a test pass. That maximum is read from o_0 of the same world and seed at the kit's Q_max (K.Q_KIT), which
-Q_max cannot reach; Q_max sizes the action space only, so it does not move the capacity (checked).
-
-Today's storegym has no such check, so every case fails, and fails in one way only: storegym loads a world
-P07 forbids, which raises NotRefused. T2.3e (sim-engineer) adds the refusal once the post-freeze amendment
-settles P07's seed dependence (D-0187, D-0188). Until then the module is xfail(raises=NotRefused,
-strict=True) (prof-or T2.3a r1): a NotRefused is the expected failure; any other failure, a precondition's
-included, is reported as a failure; and when the refusal lands every case passes, which strict turns into a
-failure until the marker is removed (T2.3e's acceptance). `pytest --runxfail` shows the cases as they are.
+"Out of reach" below is the same world and seed at the kit's Q_max (K.Q_KIT), which no world here gets near:
+capacity and opening position are then what they were before D-0361. The rule on random small worlds, worked
+out from the prehistory by the kit's oracles, is test_stock.py's test_initial_state.
 """
 import json
 import math
@@ -38,157 +21,139 @@ import sys
 import numpy as np
 import pytest
 import simkit as K
-from hypothesis import example, given
+from hypothesis import given
 from hypothesis import strategies as st
 
 SEEDS = (0, 1, 2, 3)
 
 
-class NotRefused(AssertionError):
-    """storegym loaded a world P07 forbids: the refusal T2.3e adds is missing."""
-
-
-pytestmark = pytest.mark.xfail(raises=NotRefused, strict=True,
-                               reason="the P07 refusal is T2.3e's, after the post-freeze amendment (D-0188)")
-
-
-def _refused(load, what):
-    """load() builds and resets a world P07 forbids; it must raise ValueError."""
-    try:
-        load()
-    except ValueError:
-        return
-    raise NotRefused(what)
-
-
 def _q(world, q_max):
-    w = json.loads(json.dumps(world))
-    w["q_max"] = q_max
-    return w
+    return {**world, "q_max": q_max}
 
 
-def _cases(o0):
-    """max_i ceil(cap_i / pack_i) on o_0."""
-    return int(np.max(np.ceil(np.asarray(o0["capacity"], dtype=float) / np.asarray(o0["case_pack"], dtype=float))))
+def _capacity(world, seed, q_max):
+    return K.env_for(_q(world, q_max)).reset(seed=seed)[0]["capacity"].tolist()
 
 
-def _need(world, seed):
-    """o_0's capacity, and its maximum in cases, at the kit's Q_max."""
-    o0, _ = K.env_for(_q(world, K.Q_KIT)).reset(seed=seed)
-    return np.asarray(o0["capacity"], dtype=float), _cases(o0)
+# ------------------------------------------------------------------------------- the opening position by hand
+# With this pack and a dispersion of 1e6, a day whose mean is c - 1/2 cases needs c cases whatever its shock (c up to 32).
+PACK = 100_000
+HAND = {  # in cases: {what: (lead time, demand of days -7 to -1, receipts of age 3, 2 and 1, orders of days -L to -1)}
+    "exactly Q_max cases, so unchanged": (1, [9, 11, 8, 12, 20, 14, 15], [20, 14, 15], [15]),
+    "one case over, which the order of day -1 loses": (1, [9, 11, 8, 12, 21, 14, 15], [21, 14, 15], [14]),
+    "far over at 7 days, with a whole shelf and no newest orders": (7, [9, 11, 8, 12, 7, 10, 13], [7, 10, 13], [9, 11, 8, 6, 0, 0, 0]),
+    "a shelf that is over by itself, so its newest receipt is cut": (2, [9, 11, 8, 12, 30, 25, 20], [30, 25, 9], [0, 0]),
+}
 
 
-def _assert_pair(world, seed):
-    cap, m = _need(world, seed)
-    o0, _ = K.env_for(_q(world, m)).reset(seed=seed)  # at the bound: it loads, with the same capacity
-    assert np.array_equal(np.asarray(o0["capacity"], dtype=float), cap), "Q_max moved the capacity"
-    if m >= 2:  # Q_max is at least 1, so the refusal needs m >= 2
-        _refused(lambda: K.env_for(_q(world, m - 1)).reset(seed=seed), f"loaded at Q_max = {m - 1} with {m} cases")
-    return m
+@pytest.mark.parametrize("case", HAND)
+def test_the_opening_position_by_hand(case):
+    """Section 8, step 5, at Q_max = 64 (event 2442's cases, and a shelf that is over by itself). The units keep
+    their place in the order in which they reach the shelf, and the last ones over 64 cases are dropped: they
+    are not on hand, not on order, and never arrive. D_cap is 1, so capacity is the opening position."""
+    lead, demand, received, ordered = HAND[case]
+    w = K.make_world(n=1, t=7, w=7, h=7, q_max=64, d_cap=1, j_init=3, sku={
+        "case_pack": [PACK], "lead_time": [lead], "shelf_life": [0], "dispersion": [1e6],
+        "log_base": [[math.log((c - 0.5) * PACK)] for c in [*demand, *[1] * 7]]})
+    ep = K.rollout(K.env_for(w), K.const_policy(K.LIST, 0), 0, 7)
+    o = ep.obs[0]
+    assert np.ceil(o["sales_hist"][0] / PACK).tolist() == demand, "precondition"
+    assert (o["on_hand"][0, :4] / PACK).tolist() == [ordered[0], *received[::-1]]  # day -L's order arrives on day 0
+    assert (o["pipeline"][0, :lead - 1] / PACK).tolist() == ordered[:0:-1]
+    assert (ep.record["arrivals"][:lead, 0] / PACK).tolist() == ordered
+    assert ep.record["on_hand_initial"][0] / PACK == sum(received)
+    position = o["on_hand"].sum() + o["pipeline"].sum()
+    assert position / PACK == 64 and position <= o["capacity"][0] == 64 * PACK
 
 
-# A fast mover (prof-or's example): one SKU, pack 1, about 2 a day at list, D_cap 21, so about 45 cases of
-# capacity at nominal, and about 90 at the +1 demand-level shift (s_D = 1, protocol 8.1).
+# --------------------------------------------------------------------------------- a fast mover, in every family
+# prof-or's example: one SKU, pack 1, about 2 a day at list, D_cap 21, so about 45 cases of capacity at nominal,
+# and about 90 at the +1 demand-level shift (s_D = 1, protocol 8.1).
 FAST = K.make_world(n=1, t=5, w=28, h=28, f=2, d_cap=21, n_min=1, j_init=3, sku={
     "case_pack": [1], "lead_time": [1], "shelf_life": [0], "price_range": [[0, 7]],
     "log_base": [[math.log(2.0)]] * 33, "dispersion": [10.0]})
-
-
-@given(K.worlds(), st.integers(0, 2**31))
-@example(FAST, 0)
-@example(K.with_shift(FAST, "s_D", 1.0), 0)
-def test_capacity_above_q_max_cases_is_refused_and_at_q_max_it_loads(world, seed):
-    """Random small worlds, every shift family among them: refused at max_i ceil(cap_i / pack_i) - 1,
-    loads at it."""
-    _assert_pair(world, seed)
-
-
-def test_capacity_is_counted_in_cases_rounded_up():
-    """The bound is ceil(cap_i / pack_i): FAST at pack 4 has a capacity that is not a whole number of
-    cases (checked), so a check by floor would load it at one case below the ceiling."""
-    w = {**FAST, "skus": {**FAST["skus"], "case_pack": [4]}}
-    cap, _ = _need(w, 0)
-    assert cap[0] % 4 != 0, ("the example needs a capacity that is not a whole number of cases", cap)
-    _assert_pair(w, 0)
+UP = K.with_shift(FAST, "s_D", 1.0)
 
 
 @pytest.mark.parametrize("seed", SEEDS)
-def test_a_demand_level_shift_that_lifts_capacity_past_64_cases_is_refused(seed):
-    """P07's default Q_max = 64: the fast mover loads at nominal (capacity 32 to 64 cases, checked) and its
-    s_D = +1 shift, whose capacity is above 64 cases (checked at the kit's Q_max), is refused."""
-    base, up = _q(FAST, 64), _q(K.with_shift(FAST, "s_D", 1.0), 64)
-    o0, _ = K.env_for(base).reset(seed=seed)
-    assert 32 <= _cases(o0) <= 64, ("the example needs a nominal capacity of 32 to 64 cases", _cases(o0))
-    assert _need(up, seed)[1] > 64, ("the example needs more than 64 cases at the shift", _need(up, seed)[1])
-    _refused(lambda: K.env_for(up).reset(seed=seed), "the s_D = +1 world loaded at Q_max = 64")
-
-
-def test_a_reset_into_such_a_world_is_refused_and_leaves_no_episode():
-    """14.1's world switch is a route into a world too: reset(options={"world": w}) refuses it with
-    ValueError, and step then raises RuntimeError, since no episode is in progress. The pair: a reset into
-    the nominal world, of the same shapes, loads."""
-    base, up = _q(FAST, 64), _q(K.with_shift(FAST, "s_D", 1.0), 64)
-    env = K.env_for(base)
-    o0, _ = env.reset(seed=0, options={"world": base})
-    env.step(K.const_policy(K.LIST, 1)(o0, 0))
-    _refused(lambda: env.reset(seed=0, options={"world": up}), "a reset switched into the s_D = +1 world at Q_max = 64")
-    with pytest.raises(RuntimeError):
-        env.step(K.const_policy(K.LIST, 1)(o0, 0))
+def test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64(seed):
+    """At P07's 64 the nominal world keeps its capacity. The shifted one, above 64 cases out of reach (both
+    checked), loads with 64, from the constructor and by reset(options={"world": w}) (14.1) alike, and its
+    episode goes on."""
+    nominal, shifted = (_capacity(w, seed, K.Q_KIT) for w in (FAST, UP))
+    assert nominal[0] <= 64 < shifted[0], ("the example needs these", nominal, shifted)
+    assert _capacity(FAST, seed, 64) == nominal and _capacity(UP, seed, 64) == [64]
+    env = K.env_for(_q(FAST, 64))
+    env.reset(seed=seed)
+    o0, _ = env.reset(seed=seed, options={"world": _q(UP, 64)})
+    assert K.digest(o0) == K.digest(K.env_for(_q(UP, 64)).reset(seed=seed)[0])
+    env.step(K.const_policy(K.LIST, 64)(o0, 0))
 
 
 CHILD = """
 import json, sys
-import numpy as np
 import storegym
-out = []
-for world, seed, q in json.loads(sys.argv[1]):
-    world = dict(world, q_max=q)
-    try:
-        o0, _ = storegym.StoreEnv(world=world).reset(seed=seed)
-        cap, pack = np.asarray(o0["capacity"], dtype=float), np.asarray(o0["case_pack"], dtype=float)
-        out.append({"loaded": True, "cases": int(np.max(np.ceil(cap / pack)))})
-    except ValueError as e:
-        out.append({"loaded": False, "message": str(e)})
-print(json.dumps(out))
+def cases(world, seed, q_max):
+    o, _ = storegym.StoreEnv(world={**world, "q_max": q_max}).reset(seed=seed)
+    return [float(units[0] / o["case_pack"][0]) for units in (o["capacity"], o["on_hand"].sum(1) + o["pipeline"].sum(1))]
+world, seeds, q_maxes = json.loads(sys.argv[1])
+print(json.dumps([[cases(world, s, q) for s in seeds] for q in q_maxes]))
 """
-
-
-def _sealed(family):
-    w = K.with_shift(FAST, "s_D", 1.0) if family == "shift" else json.loads(json.dumps(FAST))
-    w.update(family=family, world_id=f"qmax-{family}", base_world_id="qmax-test" if family in ("shift", "variant") else None)
-    if family == "variant":
-        w["variants"] = [{"param": "P31", "value": 0.40}]
-    return w
 
 
 @pytest.mark.parametrize("family,kind,declared", [
     ("train", "dev", "dev"), ("dev", "dev", "dev"),
     ("test", "official", "test"), ("shift", "official", "shift"), ("variant", "official", "shift")])
-def test_every_family_is_checked_sealed_worlds_included(family, kind, declared):
-    """In a child process under the declaration the seal requires (14.7), as the runner sets it: the world
-    at the kit's Q_max loads and gives m = max_i ceil(cap_i / pack_i); at Q_max = m it loads with m cases;
-    at m - 1 it is refused with ValueError. The shift world is FAST at s_D = +1 on a test base, so at
-    P07's 64 it is refused too."""
-    w = _sealed(family)
+def test_every_family_keeps_the_bound_sealed_worlds_included(family, kind, declared):
+    """In a child process under the declaration the seal requires (14.7), as the runner sets it: capacity and
+    opening position are what they are out of reach, or Q_max cases if that is less. At 4 both are cut in every
+    family (checked), at P07's 64 the capacity of the shift world, which is FAST at s_D = +1."""
+    w = {**(UP if family == "shift" else FAST), "family": family, "data_origin": K.FITTED, "world_id": f"qmax-{family}"}
+    if family in ("shift", "variant"):
+        w["base_world_id"] = "qmax-test"
+    if family == "variant":
+        w["variants"] = [{"param": "P31", "value": 0.40}]
     env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
     env.update(HARNESS_RUN_KIND=kind, HARNESS_WORLDS=declared)
+    out = subprocess.run([sys.executable, "-c", CHILD, json.dumps([w, SEEDS, [K.Q_KIT, 64, 4]])], env=env,
+                         capture_output=True, text=True, check=False, timeout=300)
+    assert out.returncode == 0, out.stderr
+    free, at_64, at_4 = np.array(json.loads(out.stdout.strip().splitlines()[-1]))
+    assert free.min() > 4 and (free[:, 0].min() > 64) == (family == "shift"), ("the example needs these", free)
+    assert np.array_equal(at_64, np.minimum(free, 64)) and np.array_equal(at_4, np.minimum(free, 4)), (free, at_64, at_4)
 
-    def child(cases):
-        out = subprocess.run([sys.executable, "-c", CHILD, json.dumps(cases)], env=env, capture_output=True,
-                             text=True, check=False, timeout=300)
-        assert out.returncode == 0, out.stderr
-        return json.loads(out.stdout.strip().splitlines()[-1])
 
-    probe = child([[w, s, K.Q_KIT] for s in SEEDS])
-    assert all(p["loaded"] for p in probe), probe
-    m = [p["cases"] for p in probe]
-    assert min(m) >= 2, m
-    got = child([[w, s, q] for s, x in zip(SEEDS, m, strict=True) for q in (x, x - 1)])
-    for s, x, at, below in zip(SEEDS, m, got[::2], got[1::2], strict=True):
-        assert at == {"loaded": True, "cases": x}, (family, s, x, at)
-        if below["loaded"]:
-            raise NotRefused((family, s, f"loaded at Q_max = {x - 1} with {x} cases of capacity"))
-    if family == "shift":
-        assert min(m) > 64, m
-        if any(r["loaded"] for r in child([[w, s, 64] for s in SEEDS])):
-            raise NotRefused("the +1 shift loaded at Q_max = 64")
+# --------------------------------------------------------------------------------- what the bound is for
+def test_from_an_empty_position_the_capacity_and_not_q_max_ends_the_order():
+    """Section 6: with nothing on hand and nothing on order, an order of Q_max cases leaves no room for one case
+    more. The item lives one day and arrives after one, so without an order on day 0 day 1 opens empty (checked)."""
+    w = _q({**UP, "skus": {**UP["skus"], "shelf_life": [1]}}, 64)
+    ep = K.rollout(K.env_for(w), lambda obs, t: K.const_policy(K.LIST, 64 if t == 1 else 0)(obs, t), 0, w["T"])
+    o = ep.obs[1]
+    assert not o["on_hand"].any() and not o["pipeline"].any(), "precondition"
+    assert ep.record["order_placed"][1, 0] == o["capacity"][0] // o["case_pack"][0]
+
+
+@given(K.worlds(), st.integers(0, 2**31))
+def test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound(world, seed):
+    """Section 8, step 5: such a SKU "is unchanged", also beside SKUs that are cut. It is one whose capacity out
+    of reach is at most Q_max cases, since no opening position lies above that. Q_max is the store's smallest
+    capacity here, rounded up to whole cases, so one SKU only just fits. Everything the observations and the
+    record hold for such a SKU is compared. Of the others only the stock, the orders and the capacity of day 0
+    move: their history stays "as drawn" (step 7), and so does their demand on every later day (section 13)."""
+    n, T = world["N"], world["T"]
+    q_max = min(math.ceil(c / p) for c, p in zip(_capacity(world, seed, K.Q_KIT), world["skus"]["case_pack"], strict=True))
+    free, now = (K.rollout(K.env_for(_q(world, q)), K.random_policy(seed, q_max), seed, T) for q in (K.Q_KIT, q_max))
+    within = free.obs[0]["capacity"] <= q_max * free.obs[0]["case_pack"]
+    moved = {name for name, x in free.obs[0].items() if not np.array_equal(x, now.obs[0][name])}
+    assert moved <= {"on_hand", "pipeline", "capacity"}, moved
+    assert np.array_equal(free.record["demand"], now.record["demand"]), "the bound moves a draw"
+    for a, b in zip(free.obs, now.obs, strict=True):
+        for name, x in a.items():
+            rows = within if len(x) == n else slice(None)
+            assert np.array_equal(x[rows], b[name][rows]), name
+    of_skus = {(T, n): (slice(None), within), (n,): within, (n, len(K.GRID)): within}
+    for name, x in free.record.items():
+        if np.shape(x) in of_skus and name not in ("reward", "cash"):  # those two are the store's sums
+            rows = of_skus[np.shape(x)]
+            np.testing.assert_array_equal(np.asarray(x)[rows], np.asarray(now.record[name])[rows], name)

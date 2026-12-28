@@ -1,0 +1,41 @@
+Using CPython 3.12.13
+Creating virtual environment at: /private/tmp/claude-501/s/266707906230/scratchpad/run-env-t26c
+   Building trained-not-prompted @ file:///Users/hari/code/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/code/retail-sim
+Installed 25 packages in 611ms
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+........................................................................ [ 33%]
+........................................................................ [ 41%]
+........................................................................ [ 49%]
+........................................................................ [ 58%]
+........................................................................ [ 66%]
+........................................................................ [ 74%]
+........................................................................ [ 82%]
+........................................................................ [ 91%]
+........................................................................ [ 99%]
+....                                                                     [100%]
+=============================== warnings summary ===============================
+tests/sim/test_check_world.py::test_the_loader_gives_check_worlds_error_and_has_no_rule_of_its_own[f_S outside its domain]
+  /private/tmp/claude-501/s/266707906230/scratchpad/run-env-t26c/lib/python3.12/site-packages/storegym/world.py:100: RuntimeWarning: divide by zero encountered in divide
+    return np.where(shelf > 0, np.maximum(1.0, np.floor(shelf / f_S + 0.5)), 0.0)
+
+tests/sim/test_check_world.py::test_the_loader_gives_check_worlds_error_and_has_no_rule_of_its_own[f_S outside its domain]
+  /private/tmp/claude-501/s/266707906230/scratchpad/run-env-t26c/lib/python3.12/site-packages/storegym/world.py:100: RuntimeWarning: invalid value encountered in divide
+    return np.where(shelf > 0, np.maximum(1.0, np.floor(shelf / f_S + 0.5)), 0.0)
+
+tests/sim/test_check_world.py::test_the_loader_gives_check_worlds_error_and_has_no_rule_of_its_own[f_S outside its domain]
+  /private/tmp/claude-501/s/266707906230/scratchpad/run-env-t26c/lib/python3.12/site-packages/storegym/world.py:249: RuntimeWarning: invalid value encountered in cast
+    L, S, J = (x.astype(np.int64) for x in _sizes(w))
+
+tests/sim/test_check_world.py::test_the_loader_gives_check_worlds_error_and_has_no_rule_of_its_own[s_D outside its domain]
+  /private/tmp/claude-501/s/266707906230/scratchpad/run-env-t26c/lib/python3.12/site-packages/storegym/world.py:265: RuntimeWarning: divide by zero encountered in log
+    log_mean=real("log_base") + np.log(lam_scale), k=real("dispersion"), pi=real("zero_share"), K=terms["order_fee"],
+
+tests/sim/test_check_world.py::test_the_loader_gives_check_worlds_error_and_has_no_rule_of_its_own[s_D outside its domain]
+  /private/tmp/claude-501/s/266707906230/scratchpad/run-env-t26c/lib/python3.12/site-packages/storegym/world.py:265: RuntimeWarning: invalid value encountered in log
+    log_mean=real("log_base") + np.log(lam_scale), k=real("dispersion"), pi=real("zero_share"), K=terms["order_fee"],
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+868 passed, 5 warnings in 103.81s (0:01:43)

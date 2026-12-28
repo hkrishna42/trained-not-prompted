@@ -1,0 +1,371 @@
+[
+ {
+  "base": "checkout",
+  "exit": 0,
+  "failed": [],
+  "messages": {},
+  "summary": "29 passed in 15.46s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23e_4eesp7ov/base/src/storegym/__init__.py"
+ },
+ {
+  "name": "capacity-not-bounded",
+  "must_turn_red": [
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included",
+   "tests/sim/test_qmax.py::test_from_an_empty_position_the_capacity_and_not_q_max_ends_the_order",
+   "tests/sim/test_stock.py::test_initial_state"
+  ],
+  "named_not_red": [],
+  "by_assertion": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[0]",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[1]",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[2]",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[3]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[dev-dev-dev]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[shift-official-shift]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[test-official-test]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[train-dev-dev]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[variant-official-shift]",
+   "tests/sim/test_qmax.py::test_from_an_empty_position_the_capacity_and_not_q_max_ends_the_order",
+   "tests/sim/test_stock.py::test_initial_state[2]",
+   "tests/sim/test_stock.py::test_initial_state[8]"
+  ],
+  "messages": {
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[0]": "assert ([46.0] == [46.0]",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[1]": "assert ([49.0] == [49.0]",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[2]": "assert ([51.0] == [51.0]",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[3]": "assert ([45.0] == [45.0]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[dev-dev-dev]": "AssertionError: (array([[46., 14.],",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[shift-official-shift]": "AssertionError: (array([[90., 27.],",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[test-official-test]": "AssertionError: (array([[46., 14.],",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[train-dev-dev]": "AssertionError: (array([[46., 14.],",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[variant-official-shift]": "AssertionError: (array([[46., 14.],",
+   "tests/sim/test_qmax.py::test_from_an_empty_position_the_capacity_and_not_q_max_ends_the_order": "assert np.float64(64.0) == (np.float64(90.0) // np.float64(1.0))",
+   "tests/sim/test_stock.py::test_initial_state[2]": "AssertionError: (0, np.float64(51.0), {8})",
+   "tests/sim/test_stock.py::test_initial_state[8]": "AssertionError: (0, np.float64(51.0), {32})"
+  },
+  "summary": "12 failed, 17 passed in 14.82s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23e_4eesp7ov/capacity-not-bounded/src/storegym/__init__.py"
+ },
+ {
+  "name": "n_min-above-the-bound",
+  "must_turn_red": [
+   "tests/sim/test_stock.py::test_initial_state[2]"
+  ],
+  "named_not_red": [],
+  "by_assertion": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_stock.py::test_initial_state[2]"
+  ],
+  "messages": {
+   "tests/sim/test_stock.py::test_initial_state[2]": "AssertionError: (0, np.float64(3.0), {2})"
+  },
+  "summary": "1 failed, 28 passed in 16.69s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23e_4eesp7ov/n_min-above-the-bound/src/storegym/__init__.py"
+ },
+ {
+  "name": "opening-not-cut",
+  "must_turn_red": [
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included",
+   "tests/sim/test_stock.py::test_initial_state"
+  ],
+  "named_not_red": [],
+  "by_assertion": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[dev-dev-dev]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[shift-official-shift]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[test-official-test]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[train-dev-dev]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[variant-official-shift]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]",
+   "tests/sim/test_stock.py::test_initial_state[2]",
+   "tests/sim/test_stock.py::test_initial_state[8]"
+  ],
+  "messages": {
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[dev-dev-dev]": "AssertionError: (array([[46., 14.],",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[shift-official-shift]": "AssertionError: (array([[90., 27.],",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[test-official-test]": "AssertionError: (array([[46., 14.],",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[train-dev-dev]": "AssertionError: (array([[46., 14.],",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[variant-official-shift]": "AssertionError: (array([[46., 14.],",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]": "assert [25.0, 20.0, 25.0, 30.0] == [0, 9, 25, 30]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]": "assert [13.0, 10.0, ....0, 8.0, 11.0] == [0, 0, 0, 6, 8, 11]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]": "assert [15.0, 15.0, 14.0, 21.0] == [14, 15, 14, 21]",
+   "tests/sim/test_stock.py::test_initial_state[2]": "assert False",
+   "tests/sim/test_stock.py::test_initial_state[8]": "assert False"
+  },
+  "summary": "10 failed, 19 passed in 14.70s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23e_4eesp7ov/opening-not-cut/src/storegym/__init__.py"
+ },
+ {
+  "name": "orders-before-receipts",
+  "must_turn_red": [
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]",
+   "tests/sim/test_stock.py::test_initial_state"
+  ],
+  "named_not_red": [],
+  "by_assertion": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]",
+   "tests/sim/test_stock.py::test_initial_state[2]",
+   "tests/sim/test_stock.py::test_initial_state[8]"
+  ],
+  "messages": {
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]": "assert [25.0, 0.0, 0.0, 19.0] == [0, 9, 25, 30]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]": "assert [9.0, 0.0, 0.0, 0.0] == [9, 13, 10, 7]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]": "assert [15.0, 14.0, 14.0, 21.0] == [14, 15, 14, 21]",
+   "tests/sim/test_stock.py::test_initial_state[2]": "assert False",
+   "tests/sim/test_stock.py::test_initial_state[8]": "assert False"
+  },
+  "summary": "5 failed, 24 passed in 15.59s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23e_4eesp7ov/orders-before-receipts/src/storegym/__init__.py"
+ },
+ {
+  "name": "youngest-receipt-first",
+  "must_turn_red": [
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]",
+   "tests/sim/test_stock.py::test_initial_state"
+  ],
+  "named_not_red": [],
+  "by_assertion": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]",
+   "tests/sim/test_stock.py::test_initial_state[2]",
+   "tests/sim/test_stock.py::test_initial_state[8]"
+  ],
+  "messages": {
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]": "assert [0.0, 20.0, 25.0, 19.0] == [0, 9, 25, 30]",
+   "tests/sim/test_stock.py::test_initial_state[2]": "assert False",
+   "tests/sim/test_stock.py::test_initial_state[8]": "assert False"
+  },
+  "summary": "3 failed, 26 passed in 14.92s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23e_4eesp7ov/youngest-receipt-first/src/storegym/__init__.py"
+ },
+ {
+  "name": "newest-order-first",
+  "must_turn_red": [
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+   "tests/sim/test_stock.py::test_initial_state"
+  ],
+  "named_not_red": [],
+  "by_assertion": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+   "tests/sim/test_stock.py::test_initial_state[2]",
+   "tests/sim/test_stock.py::test_initial_state[8]"
+  ],
+  "messages": {
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]": "assert [0.0, 13.0, 10.0, 7.0] == [9, 13, 10, 7]",
+   "tests/sim/test_stock.py::test_initial_state[2]": "assert False",
+   "tests/sim/test_stock.py::test_initial_state[8]": "assert False"
+  },
+  "summary": "3 failed, 26 passed in 15.88s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23e_4eesp7ov/newest-order-first/src/storegym/__init__.py"
+ },
+ {
+  "name": "order-over-the-bound-dropped-whole",
+  "must_turn_red": [
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+   "tests/sim/test_stock.py::test_initial_state"
+  ],
+  "named_not_red": [],
+  "by_assertion": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]",
+   "tests/sim/test_stock.py::test_initial_state[2]",
+   "tests/sim/test_stock.py::test_initial_state[8]"
+  ],
+  "messages": {
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]": "assert [0.0, 0.0, 0.....0, 8.0, 11.0] == [0, 0, 0, 6, 8, 11]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]": "assert [0.0, 15.0, 14.0, 21.0] == [14, 15, 14, 21]",
+   "tests/sim/test_stock.py::test_initial_state[2]": "assert False",
+   "tests/sim/test_stock.py::test_initial_state[8]": "assert False"
+  },
+  "summary": "4 failed, 25 passed in 15.47s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23e_4eesp7ov/order-over-the-bound-dropped-whole/src/storegym/__init__.py"
+ },
+ {
+  "name": "one-case-short",
+  "must_turn_red": [
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[exactly Q_max cases, so unchanged]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included",
+   "tests/sim/test_qmax.py::test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound",
+   "tests/sim/test_stock.py::test_initial_state"
+  ],
+  "named_not_red": [],
+  "by_assertion": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[0]",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[1]",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[2]",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[3]",
+   "tests/sim/test_qmax.py::test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[dev-dev-dev]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[shift-official-shift]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[test-official-test]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[train-dev-dev]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[variant-official-shift]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[exactly Q_max cases, so unchanged]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]",
+   "tests/sim/test_stock.py::test_initial_state[2]",
+   "tests/sim/test_stock.py::test_initial_state[8]"
+  ],
+  "messages": {
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[0]": "assert ([46.0] == [46.0]",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[1]": "assert ([49.0] == [49.0]",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[2]": "assert ([51.0] == [51.0]",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[3]": "assert ([45.0] == [45.0]",
+   "tests/sim/test_qmax.py::test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound": "AssertionError: capacity",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[dev-dev-dev]": "AssertionError: (array([[46., 14.],",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[shift-official-shift]": "AssertionError: (array([[90., 27.],",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[test-official-test]": "AssertionError: (array([[46., 14.],",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[train-dev-dev]": "AssertionError: (array([[46., 14.],",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[variant-official-shift]": "AssertionError: (array([[46., 14.],",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]": "assert [0.0, 8.0, 25.0, 30.0] == [0, 9, 25, 30]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[exactly Q_max cases, so unchanged]": "assert [14.0, 15.0, 14.0, 20.0] == [15, 15, 14, 20]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]": "assert [0.0, 0.0, 0.....0, 8.0, 11.0] == [0, 0, 0, 6, 8, 11]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]": "assert [13.0, 15.0, 14.0, 21.0] == [14, 15, 14, 21]",
+   "tests/sim/test_stock.py::test_initial_state[2]": "assert False",
+   "tests/sim/test_stock.py::test_initial_state[8]": "assert False"
+  },
+  "summary": "16 failed, 13 passed in 17.30s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23e_4eesp7ov/one-case-short/src/storegym/__init__.py"
+ },
+ {
+  "name": "one-pack-for-all-skus",
+  "must_turn_red": [
+   "tests/sim/test_qmax.py::test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound",
+   "tests/sim/test_stock.py::test_initial_state"
+  ],
+  "named_not_red": [],
+  "by_assertion": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_qmax.py::test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound",
+   "tests/sim/test_stock.py::test_initial_state[2]",
+   "tests/sim/test_stock.py::test_initial_state[8]"
+  ],
+  "messages": {
+   "tests/sim/test_qmax.py::test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound": "AssertionError: capacity",
+   "tests/sim/test_stock.py::test_initial_state[2]": "assert False",
+   "tests/sim/test_stock.py::test_initial_state[8]": "assert False"
+  },
+  "summary": "3 failed, 26 passed in 17.04s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23e_4eesp7ov/one-pack-for-all-skus/src/storegym/__init__.py"
+ },
+ {
+  "name": "history-cut-too",
+  "must_turn_red": [
+   "tests/sim/test_qmax.py::test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound"
+  ],
+  "named_not_red": [],
+  "by_assertion": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_qmax.py::test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]",
+   "tests/sim/test_stock.py::test_initial_state[2]",
+   "tests/sim/test_stock.py::test_initial_state[8]"
+  ],
+  "messages": {
+   "tests/sim/test_qmax.py::test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound": "AssertionError: {'capacity', 'on_hand', 'sales_hist'}",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[a shelf that is over by itself, so its newest receipt is cut]": "AssertionError: precondition",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[far over at 7 days, with a whole shelf and no newest orders]": "AssertionError: precondition",
+   "tests/sim/test_qmax.py::test_the_opening_position_by_hand[one case over, which the order of day -1 loses]": "AssertionError: precondition",
+   "tests/sim/test_stock.py::test_initial_state[2]": "assert False",
+   "tests/sim/test_stock.py::test_initial_state[8]": "assert False"
+  },
+  "summary": "6 failed, 23 passed in 17.73s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23e_4eesp7ov/history-cut-too/src/storegym/__init__.py"
+ },
+ {
+  "name": "later-draws-of-a-cut-sku-moved",
+  "must_turn_red": [
+   "tests/sim/test_qmax.py::test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound"
+  ],
+  "named_not_red": [],
+  "by_assertion": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_qmax.py::test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound"
+  ],
+  "messages": {
+   "tests/sim/test_qmax.py::test_a_sku_within_q_max_cases_comes_out_as_if_there_were_no_bound": "AssertionError: the bound moves a draw"
+  },
+  "summary": "1 failed, 28 passed in 17.46s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23e_4eesp7ov/later-draws-of-a-cut-sku-moved/src/storegym/__init__.py"
+ },
+ {
+  "name": "sealed-worlds-not-bounded",
+  "must_turn_red": [
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[test-official-test]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[shift-official-shift]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[variant-official-shift]"
+  ],
+  "named_not_red": [],
+  "by_assertion": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[shift-official-shift]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[test-official-test]",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[variant-official-shift]"
+  ],
+  "messages": {
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[shift-official-shift]": "AssertionError: (array([[90., 27.],",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[test-official-test]": "AssertionError: (array([[46., 14.],",
+   "tests/sim/test_qmax.py::test_every_family_keeps_the_bound_sealed_worlds_included[variant-official-shift]": "AssertionError: (array([[46., 14.],"
+  },
+  "summary": "3 failed, 26 passed in 14.88s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23e_4eesp7ov/sealed-worlds-not-bounded/src/storegym/__init__.py"
+ },
+ {
+  "name": "world-switch-not-bounded",
+  "must_turn_red": [
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64"
+  ],
+  "named_not_red": [],
+  "by_assertion": true,
+  "exit": 1,
+  "failed": [
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[0]",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[1]",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[2]",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[3]"
+  ],
+  "messages": {
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[0]": "AssertionError: assert '20c65993d4ee...e4832ed51f317' == 'a730374e3043...adee723a1e3b6'",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[1]": "AssertionError: assert 'dff74b509f0e...1e7beb21c4138' == '2583fac584be...227684068d911'",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[2]": "AssertionError: assert '30354c2a1847...f0a721edf09f6' == 'c53c0924c574...6ab8d47174518'",
+   "tests/sim/test_qmax.py::test_a_demand_shift_that_lifts_capacity_past_64_cases_loads_with_64[3]": "AssertionError: assert '7af8b38617cb...f5beaa43be08b' == '7628958bf7cc...5491d67cf7084'"
+  },
+  "summary": "4 failed, 25 passed in 14.29s",
+  "imported_from": "/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/breaks_t23e_4eesp7ov/world-switch-not-bounded/src/storegym/__init__.py"
+ }
+]

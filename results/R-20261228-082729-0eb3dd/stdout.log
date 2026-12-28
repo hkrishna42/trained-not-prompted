@@ -1,0 +1,13 @@
+   Building trained-not-prompted @ file:///Users/hari/code/retail-sim
+      Built trained-not-prompted @ file:///Users/hari/code/retail-sim
+Uninstalled 1 package in 4ms
+Installed 1 package in 1ms
+naive {'episodes': 2, 'differences': []}
+random {'episodes': 2, 'differences': []}
+basestock {'episodes': 2, 'differences': []}
+heuristic {'episodes': 2, 'differences': []}
+pto {'episodes': 2, 'differences': []}
+oracle {'episodes': 2, 'differences': []}
+oracle-list {'episodes': 2, 'differences': []}
+hindsight {'episodes': 2, 'differences': []}
+llm-A {'episodes': 1, 'differences': []}

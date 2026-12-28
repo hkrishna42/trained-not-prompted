@@ -101,9 +101,11 @@ def test_static_profit_is_written_only_in_naives_official_episodes(tmp_path, arm
     """D-0103, protocol 5.1: static_profit is non-null only when the arm is naive and the run kind is
     official; null in every other run, so no tuning author sees a true-parameter quantity."""
     eps = _run(tmp_path, arm, kind, [0, 1])
-    assert len(eps) == 2
-    for e in eps:
-        assert "static_profit" in e
+    assert len(eps) == 2 and not any("static_profit" in e for e in eps)
+    file = tmp_path / f"run-{arm}-{kind}-a" / "by_sku.jsonl"  # its place since D-0308; of ARMS only these two write it
+    skus = [json.loads(x) for x in file.read_text().splitlines()] if file.exists() else []
+    assert len(skus) == (2 if arm in ("naive", "heuristic") else 0)
+    for e in skus:
         if arm == "naive" and kind == "official":
             sp = e["static_profit"]
             assert isinstance(sp, list) and len(sp) == 3 and all(len(row) == 8 for row in sp)
@@ -120,8 +122,8 @@ def test_unstocked_sku_days_are_counted_by_class_for_every_arm(tmp_path, arm):
     quantities before the delivery gives the same counts, because a delivery only moves units from on order to on hand.
     Last night's shelf with this morning's pipeline does not: the delivery is then in neither."""
     classes = np.array(["short", "medium", "non_perishable", "short", "medium"])  # P35 to P37: 3 to 7 days, 8 to 21, none
-    # Cases of 1 and at most one case a day leave random's first three shelves empty often. The fourth SKU opens with an
-    # empty shelf and two cases on their way. The fifth opens with nothing, and its demand is about one unit in 50 days.
+    # Cases of 1 and a Q_max of one case leave random's first three shelves empty often. The fourth SKU opens with an empty
+    # shelf and one case on its way. The fifth opens with nothing, and its demand is about one unit in 50 days.
     world = K.make_world(n=5, t=30, family="dev", world_id="dev-runner-2", q_max=1, sku={
         "shelf_life": [3, 10, 0, 5, 9], "case_pack": [1, 1, 1, 12, 12], "lead_time": [2, 2, 2, 8, 1],
         "log_base": [[math.log(m) for m in (3, 3, 3, 0.3, 0.02)]] * (8 + 30)})
@@ -138,7 +140,9 @@ def test_unstocked_sku_days_are_counted_by_class_for_every_arm(tmp_path, arm):
         return {c: int(sku_days[:, classes == c].sum()) for c in ("short", "medium", "non_perishable")}
 
     want = by_class(empty & none_due & no_order)
-    if arm == "random":  # its orders depend only on the seed, so it can show that this world tells wrong counts apart
+    # random's orders depend only on its seed, so it can show that this world tells wrong counts apart. It does with the
+    # evaluation seed 100 itself, which the arm got when this was written, and with the seed that T4.2d gives it for 100.
+    if arm == "random":
         assert min(want.values()) > 0 and len(set(want.values())) == 3, want
         last_night = np.vstack([ep.record["on_hand_initial"], ep.record["on_hand_end"][:-1]]) == 0
         for wrong in (empty & no_order, empty & none_due, last_night & none_due & no_order):

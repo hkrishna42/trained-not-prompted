@@ -1,0 +1,85 @@
+{
+ "metrics": {
+  "episodes": 10,
+  "same": 10,
+  "runner_cpu_s": 3.0710046,
+  "runner_wall_s": 2.967363512516022,
+  "evaluate_cpu_s": 0.1881213,
+  "more_cpu_s": 2.8828833,
+  "check_cpu_s": 0.08394089999999998,
+  "curve_episodes": 600,
+  "curve_runner_cpu_h": 0.5118341000000001,
+  "curve_more_cpu_h": 0.48048055
+ },
+ "rows": [
+  {
+   "runner_cpu_s": 3.094668,
+   "runner_wall_s": 3.068028582725674,
+   "evaluate_cpu_s": 0.18105700000000002,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 3.0673930000000005,
+   "runner_wall_s": 3.014798083808273,
+   "evaluate_cpu_s": 0.19236599999999893,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 3.0728269999999993,
+   "runner_wall_s": 2.94954941701144,
+   "evaluate_cpu_s": 0.17752299999999988,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 3.0224589999999996,
+   "runner_wall_s": 2.9134249999187887,
+   "evaluate_cpu_s": 0.19137300000000046,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 3.113501000000001,
+   "runner_wall_s": 2.9932834589853883,
+   "evaluate_cpu_s": 0.18695700000000048,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 3.220939000000003,
+   "runner_wall_s": 3.1222614170983434,
+   "evaluate_cpu_s": 0.18745999999999974,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 3.043916999999997,
+   "runner_wall_s": 2.918165999930352,
+   "evaluate_cpu_s": 0.19205499999999986,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 3.0577039999999975,
+   "runner_wall_s": 2.9340935829095542,
+   "evaluate_cpu_s": 0.19116399999999967,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 3.006565000000002,
+   "runner_wall_s": 2.879104499705136,
+   "evaluate_cpu_s": 0.18592800000000054,
+   "same": true
+  },
+  {
+   "runner_cpu_s": 3.010073000000002,
+   "runner_wall_s": 2.880925083067268,
+   "evaluate_cpu_s": 0.19533000000000023,
+   "same": true
+  }
+ ],
+ "checkpoint_bytes": 206035,
+ "load_average": [
+  9.4716796875,
+  10.01513671875,
+  13.90771484375
+ ],
+ "cpus": 10,
+ "torch": "2.16.0",
+ "note": "a simulated store and a policy that has learned nothing; for planning only, never for the paper"
+}
