@@ -149,6 +149,8 @@ def test_without_the_list_of_kept_out_runs_the_check_stops(repo, tmp_path):
     (lab / "docs/ops").mkdir(parents=True)
     check, kept_out = [sys.executable, "-I", lab / "scripts/ops/itemcheck.py"], lab / "docs/ops/kept_out_runs.txt"
     assert exit_code(check, "--staged") != 0 and exit_code(check) != 0
+    kept_out.write_text("\n")  # an empty list would let every run go without a word, as a missing one would
+    assert exit_code(check, "--staged") != 0 and exit_code(check) != 0
     kept_out.write_text("R-7\n")
     assert (exit_code(check, "--staged"), exit_code(check)) == (0, 0)
 
