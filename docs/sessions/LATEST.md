@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T21:33:23Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 65/138 done. Ledger: 4819 events.
+== LAB BRIEF 2026-12-28T21:35:39Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 65/138 done. Ledger: 4822 events.
 In flight:
   T2.4 [in_progress] calibration-analyst: Fit and stress the demand model
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -23,12 +23,14 @@ Last handover (2026-12-28T21:33:20Z by lead):
   NEXT: (1) Auditor (agent a039c05dd106696e1): if both records may be committed, commit them with the two pages (in the package replace @AUDIT by the note's event number and words), push, ./h review request for T2.4, send prof-stats (a context other than the rulings', ac460ee06afa4d368 did round 1). (2) Read scratchpad/mg-7-ana.log and the output of the test of tests/test_keep.py; when run-operator (agent
   RISKS: Never git add -A. The lead's sentence in T3.3e's package that keep.py already followed v1.11.0 was wrong; it is corrected with round 3. No code is merged while run-operator's part D runs. No more than two agents at once until 2 January 2027.
 Reviews not yet passed:
-  task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r2.md)
-  task:T3.3e prof-or: revise (docs/reviews/task-T3.3e__prof-or__r1.md)
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
   task:T3.5c test-engineer: revise (docs/reviews/task-T3.5c__test-engineer__r1.md)
+  task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r2.md)
+  task:T3.3e prof-or: revise (docs/reviews/task-T3.3e__prof-or__r1.md)
   task:T2.4 prof-stats: revise (docs/reviews/task-T2.4__prof-stats__r1.md)
+Waiting on Hari:
+  Q-044 D-0497's last clause: by event 4820, point 5, something about one unnamed item can be worked out from the public record of the fit (R-20261228-151524-51529e). I
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
