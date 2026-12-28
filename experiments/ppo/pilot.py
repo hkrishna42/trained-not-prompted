@@ -5,7 +5,8 @@
 budget   E, "the largest budget for which one training run of PPO's attempt-0 configuration finishes within 8 hours", rounded down to
          10,000 store-days. Inputs: one or more timed runs of experiments/ppo/run.py, which show no score. The seconds of a whole run
          are the harness's own. What is not training, the curve above all, takes as long at any budget, and the training takes as long
-         as its store-days say. The slowest run decides. --hours shows the whole chain on made-up stores in minutes
+         as its store-days say. The slowest run decides. Writes pilot.json too, the configuration of the pilot's trainings: the first
+         run's with E in it and the scores kept. --hours shows the whole chain on constructed stores in minutes
 read     the pilot. Inputs: the run that gave E, the trainings with seeds 0, 1 and 2 at E, and the runs of naive and oracle on the same
          pairs. NS at a checkpoint is the mean over the pairs, and at the last one it is the seed's dev score (4.2). A curve is flat,
          rising or falling by Delta_flat at delta / 2. If one of them rises, E is doubled once, without a further check. 4.2's term for
@@ -15,7 +16,7 @@ read     the pilot. Inputs: the run that gave E, the trainings with seeds 0, 1 a
 same     whether two runs with one training seed wrote the same files, but for times, paths and the runs' own IDs (7.1). The exit status
          is 1 if they did not
 
-A run that did not end well, or that is not what the rule reads, stops the analysis. Writes $HARNESS_RUN_DIR/result.json.
+A run that did not end well, or that is not what the rule reads, stops the analysis. Each writes $HARNESS_RUN_DIR/result.json.
 """
 import argparse
 import json
@@ -150,7 +151,7 @@ def read(runs):
     for e in everything:
         need(versions.setdefault((e["world_id"], e["eval_seed"]), e["world_sha256"]) == e["world_sha256"],
              "the curves were not played on one version of each world")
-    need(first["metrics"]["hours"] == HOURS or families == ["small"], "E is for 8 hours (4.3), and other hours are for made-up stores alone")
+    need(first["metrics"]["hours"] == HOURS or families == ["small"], "E is for 8 hours (4.3), and other hours are for constructed stores")
     ns_of, without = scale(versions, others["naive"], others["oracle"])
 
     seeds, last = {}, {}
@@ -210,6 +211,9 @@ def main(argv=None):
     need(runs, "the runs to read are the run's --inputs")
     result = budget(runs, a.hours) if a.what == "budget" else {"read": read, "same": same}[a.what](runs)
     (run_dir / "result.json").write_text(json.dumps({**result, "inputs": [r.id for r in runs]}, indent=1) + "\n")
+    if a.what == "budget":                                                # so that nobody types E
+        config = {**runs[0].result["config"], "store_days": result["metrics"]["E"], "timing": False}
+        (run_dir / "pilot.json").write_text(json.dumps(config, indent=1) + "\n")
     print(json.dumps(result["metrics"], indent=1))
     if a.what == "same" and result["differ"]:
         sys.exit(1)

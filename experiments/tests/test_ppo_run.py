@@ -2,6 +2,7 @@
 3274, 3386 and 3493). The stores are the test kit's, all simulated. The policies are trained for a moment by attempt 0's code at TINY's
 sizes and have learned nothing, and every checkpoint lies in pytest's temporary folder (D-0205)."""
 import importlib.util
+import itertools
 import json
 import os
 import py_compile
@@ -201,6 +202,7 @@ def test_the_run_names_every_file_that_it_uses_by_its_sha256(run, files):
 def test_a_run_that_is_timed_plays_the_whole_curve_and_shows_no_score(tmp_path, monkeypatch, quick, capfd):
     """4.3: E comes "from measured throughput only"."""
     monkeypatch.setattr(ev, "ledger_record", lambda run: {"campaign": "kit-v1"})
+    torch.set_num_threads(2)
     rd = start(monkeypatch, tmp_path / "run", lay(tmp_path / "files", seeds=(1000, 1001), timing=True))
     assert len(quick) == 20 * 2 * 2 == result(rd)["metrics"]["curve_episodes"] == len(lines(rd, "arm_process.jsonl"))
     assert sorted({(a, w, s, c, t) for a, w, s, c, t, _ in quick}) == [("ppo", w, s, "kit-v1", SEED) for w in ("c0.json", "c1.json") for s in (1000, 1001)]
@@ -208,7 +210,7 @@ def test_a_run_that_is_timed_plays_the_whole_curve_and_shows_no_score(tmp_path, 
     assert not (rd / "episodes.jsonl").exists() and not (rd / "blobs/trajectories").exists()
     for text in (said.out, said.err, *(f.read_bytes().decode(errors="replace") for f in rd.rglob("*") if f.is_file())):
         assert "profit" not in text and "123456" not in text
-    assert all(x > 0 for x in result(rd)["seconds"].values())
+    assert all(x > 0 for x in result(rd)["seconds"].values()) and torch.get_num_threads() == 1
 
 
 # ------------------------------------------------------------------ what stops a run
@@ -235,9 +237,9 @@ def test_a_train_world_that_was_never_visited_stops_the_run_before_its_curve(tmp
     assert len(never) >= 20 and set(re.findall(r"train-\d+", said)) == set(never) and not quick
 
 
-@pytest.mark.parametrize("module", [R, P], ids=["run.py", "train.py"])
+@pytest.mark.parametrize("module", [R, P, ev], ids=["run.py", "train.py", "evaluate.py"])
 def test_other_compiled_code_for_its_own_files_stops_the_run_before_it_trains(tmp_path, monkeypatch, untrained, capfd, module):
-    """D-0371, for the two files that no episode of the runner would find: Python takes a planted file in the source's place."""
+    """D-0371: Python takes a planted file in the source's place. The runner's own check does not know the first two files."""
     config = lay(tmp_path / "files")
     monkeypatch.setattr(sys, "pycache_prefix", str(tmp_path / "elsewhere"))
     (tmp_path / "other.py").write_text("HP = {}\n")
@@ -293,6 +295,12 @@ def test_a_storegym_that_is_not_the_sources_stops_the_run(tmp_path, monkeypatch,
     assert "env.py" in stopped(monkeypatch, capfd, tmp_path / "run", lay(tmp_path / "files"))
 
 
+def test_a_run_without_asserts_does_not_start(tmp_path):
+    out = subprocess.run([sys.executable, "-O", "-m", "experiments.ppo.run"], cwd=ev.ROOT, env=variables(tmp_path / "run", lay(tmp_path / "files")),
+                         capture_output=True, text=True, check=False)
+    assert out.returncode == 1 and "PYTHONOPTIMIZE" in out.stderr and not list((tmp_path / "run").iterdir())
+
+
 def test_a_file_that_changes_while_the_run_goes_on_leaves_it_without_a_result(tmp_path, monkeypatch, quick, capfd):
     """Event 3225 (a): the hashes at the end are compared with those at the start."""
     config, calm = lay(tmp_path / "files"), ev.episode
@@ -303,6 +311,12 @@ def test_a_file_that_changes_while_the_run_goes_on_leaves_it_without_a_result(tm
     monkeypatch.setattr(ev, "episode", episode)
     said = stopped(monkeypatch, capfd, tmp_path / "run", config)
     assert "arms.json" in said and "t0.json" not in said
+
+
+def test_a_storegym_that_is_installed_anew_while_the_run_goes_on_leaves_it_without_a_result(tmp_path, monkeypatch, quick, capfd):
+    asked = itertools.count()
+    monkeypatch.setattr(ev, "stale_files", lambda: ["env.py"] if next(asked) else [])
+    assert "changed while the run went on: env.py" in stopped(monkeypatch, capfd, tmp_path / "run", lay(tmp_path / "files"))
 
 
 def test_an_episode_that_fails_ends_the_run_and_the_others_do_not_start(tmp_path, monkeypatch, quick):

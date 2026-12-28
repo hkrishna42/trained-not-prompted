@@ -1,5 +1,5 @@
 """T3.5c: protocol 4.3's rules on E, flatness and the one doubling, 4.2's training-noise term and the pilot's input shares (event 3542),
-by hand on made-up files of training runs. No number here comes from a run. Each limit has a case on it and one beside it."""
+by hand on constructed files of training runs. No number here comes from a run. Each limit has a case on it and one beside it."""
 import json
 
 import pytest
@@ -32,6 +32,7 @@ def lab(tmp_path, monkeypatch):
         rd.mkdir()
         monkeypatch.setenv("HARNESS_RUN_DIR", str(rd))
         monkeypatch.setenv("HARNESS_INPUTS", ",".join(names))
+        put.rd = rd
         T.main([what])
         return json.loads((rd / "result.json").read_text())
     monkeypatch.setattr(ev, "ledger_record", lambda name: filed.get(name, {}))
@@ -105,9 +106,11 @@ def test_the_slowest_of_the_timed_runs_gives_e_and_the_time_of_its_curve_counts(
     res = lab.do("budget", "R-a", "R-b", "R-c")
     assert res["metrics"]["E"] == 5_440_000 and res["by_run"] == {"R-a": 5_640_000, "R-b": 5_440_000, "R-c": 5_930_000}
     assert (res["train_py"], res["curve_episodes"], res["side_by_side"], res["metrics"]["hours"], res["hosts"]) == ("a1", 80, 3, 8.0, ["kit"])
+    assert res["seconds"]["R-b"] == {"whole": 1800.0, "training": 200.0, "curve": 500.0}
+    assert json.loads((lab.rd / "pilot.json").read_text()) == config(store_days=5_440_000)  # the pilot's configuration: nobody types E
 
 
-def test_other_hours_than_eight_are_only_to_show_the_whole_chain_on_made_up_stores(lab, monkeypatch):
+def test_other_hours_than_eight_are_only_to_show_the_whole_chain_on_constructed_stores(lab, monkeypatch):
     pilot(lab, FLAT, FLAT, FLAT, hours=0.25)
     assert lab.do("read", *ALL)["world_families"] == ["small"]
     for seed in (0, 1, 2):
@@ -159,13 +162,16 @@ def test_one_rising_seed_doubles_e_and_a_falling_one_does_not(lab, curves, readi
     assert res["unstable_seeds"] == [k for k, x in enumerate(readings) if x == "falling"]
     # 4.3: T3.6's attempt 0 scores what the pilot's seed 0 did or, after a doubling, what a new run of seed 0 will
     assert res["attempt_0"] == (None if doubled else {"run_id": "R-0", "dev_score": pytest.approx(curves[0][-1])})
-    assert res["seeds"]["2"]["run_id"] == "R-2" and [x["ns"] for x in res["seeds"]["2"]["curve"]] == pytest.approx(curves[2])
+    last = res["seeds"]["2"]
+    assert (last["run_id"], last["host"], last["seconds"], res["inputs"]) == ("R-2", "kit", 100.0, list(ALL))
+    assert [x["ns"] for x in last["curve"]] == pytest.approx(curves[2]) and [x["store_days"] for x in last["curve"]] == [k * E // 20 for k in range(1, 21)]
+    assert [res["metrics"][f"{x}_seed_2"] for x in ("dev_score", "delta_flat", "reading")] == [last[x] for x in ("dev_score", "delta_flat", "reading")]
 
 
 def test_the_noise_term_is_twice_the_sample_variance_of_the_three_dev_scores(lab):
     """4.2, by hand: scores 0.5, 0.6 and 0.8 have mean 19/30 and squares (16 + 1 + 25) / 900 in all, over n - 1 = 2: 7/300."""
     pilot(lab, *([0.0] * 10 + [x] * 10 for x in (0.5, 0.6, 0.8)))
-    m = lab.do("read", *ALL)["metrics"]
+    m = lab.do("read", *ALL[::-1])["metrics"]                     # in whatever order the runs are named
     assert m["sigma2_train"] == pytest.approx(7 / 300) and m["training_noise_term"] == pytest.approx(7 / 150)
 
 
@@ -198,6 +204,7 @@ def test_the_input_shares_pooled_by_training_seed_and_by_field(lab):
         "pooled": {"on_hand/capacity": 270 / 1200}, "0": {"on_hand/capacity": 240 / 400}, "1": {"on_hand/capacity": 0}, "2": {"on_hand/capacity": 30 / 400}}
     assert res["never_varied"] == {"in_every_seed": ["cal_events[1]"], "in_some_seeds": ["on_hand/capacity[60]"]}
     assert res["seeds"]["1"]["curve"][0]["untrained"] == 10 / 40 and res["seeds"]["1"]["curve"][1]["untrained"] == 0
+    assert (res["seeds"]["2"]["curve"][-1]["clipped"], res["seeds"]["2"]["curve"][-1]["never_varied"]) == (3 / 40, 2)
     assert res["metrics"]["untrained_share"] == 18 / 120 and res["metrics"]["clipped_share"] == 27 / 120
 
 
@@ -232,9 +239,10 @@ def test_runs_that_are_not_4_3s_pilot_are_refused(lab, says, kw):
 
 @pytest.mark.parametrize("says, names", [
     ("0, 1 and 2", ("R-E", "R-0", "R-1", "R-naive", "R-oracle")), ("0, 1 and 2", (*ALL, "R-0b")), ("oracle", ALL[:-1]), ("gave E", ALL[1:]),
+    ("one of oracle", (*ALL, "R-no-better")),
     ("same files", ("R-E", "R-0c", "R-1", "R-2", "R-naive", "R-oracle")), ("another version of dev-a", (*ALL[:-1], "R-other-worlds")),
     ("on no pair", (*ALL[:-1], "R-no-better"))],
-    ids=["two_seeds", "a_seed_twice", "no_oracle", "no_E", "a_seed_of_other_files", "an_oracle_of_other_worlds", "no_pair_with_a_score"])
+    ids=["two_seeds", "a_seed_twice", "no_oracle", "no_E", "two_oracles", "a_seed_of_other_files", "an_oracle_of_other_worlds", "no_pair_with_a_score"])
 def test_the_pilot_is_read_whole_or_not_at_all(lab, says, names):
     pilot(lab, FLAT, FLAT, FLAT)
     trained(lab, 0, FLAT, name="R-0b")
