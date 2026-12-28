@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T23:02:44Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 68/139 done. Ledger: 4922 events.
+== LAB BRIEF 2026-12-28T23:13:41Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 68/139 done. Ledger: 4927 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T2.6b [in_progress] sim-engineer: Count the (world, seed) pairs P07 refuses at Q_max = 64, per family, before the test worlds are sealed
@@ -26,11 +26,11 @@ Last handover (2026-12-28T23:02:41Z by lead):
   NEXT: (1) When Hari has signed docs/ops/next_signature_words.txt: check the new event's text, answer Q-044 with --signed, request T2.6b's review (fresh prof-or), let calibration-analyst write T2.6e's rest (open record by D-0535, report with section 9), lift the hold on runs that read the worlds, start T2.10. (2) If Hari chooses A instead: a registered calculation of the limit on the written worlds first
   RISKS: D-0538 holds only if no arm has played a world of the study before Hari's approval: start no T2.8 and no pilot run until then. The figures 11.3% and 9.3% in event 4917 come from no registered run and are cited nowhere. The kept-out folder R-20261228-223052-a00cd1 stays out of git. Part D's end compa
 Reviews not yet passed:
+  task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
+  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
   task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r2.md)
   task:T3.3e prof-or: revise (docs/reviews/task-T3.3e__prof-or__r1.md)
   task:T3.5c test-engineer: revise (docs/reviews/task-T3.5c__test-engineer__r1.md)
-  task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
-  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-044 D-0497's last clause: by event 4820, point 5, something about one unnamed item can be worked out from the public record of the fit (R-20261228-151524-51529e). I
 Budget: api $0/$600, gpu $0/$150

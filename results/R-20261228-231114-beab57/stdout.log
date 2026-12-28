@@ -1,0 +1,8 @@
+Uninstalled 1 package in 1ms
+Installed 1 package in 2ms
+{
+ "store_days": 49152,
+ "train_episodes": 280,
+ "train_worlds": 3,
+ "curve_episodes": 20
+}
