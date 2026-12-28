@@ -1,0 +1,45 @@
+made 4.6 s; items 56 chosen 50
+lengths, quantiles [14. 14. 14. 14. 14. 22. 58.] low days a series, quantiles [ 14.   83.3 147.  231.  308.5 357.7 476. ] share of listed 0.11994601605496547
+free R n= 1 flagged 0.061 of these gaps 0.143; gap days flagged 0.997; gap days 0.009 of listed; series more than half gaps 0.000; starts at a low price 0.000
+free R n= 2 flagged 0.070 of these gaps 0.256; gap days flagged 0.999; gap days 0.018 of listed; series more than half gaps 0.000; starts at a low price 0.000
+free R n= 3 flagged 0.078 of these gaps 0.341; gap days flagged 0.999; gap days 0.027 of listed; series more than half gaps 0.000; starts at a low price 0.000
+free R n= 5 flagged 0.094 of these gaps 0.457; gap days flagged 0.999; gap days 0.043 of listed; series more than half gaps 0.000; starts at a low price 0.000
+free R n= 8 flagged 0.118 of these gaps 0.572; gap days flagged 0.999; gap days 0.067 of listed; series more than half gaps 0.000; starts at a low price 0.000
+free R n=10 flagged 0.133 of these gaps 0.621; gap days flagged 0.999; gap days 0.083 of listed; series more than half gaps 0.000; starts at a low price 0.000
+free R n=12 flagged 0.149 of these gaps 0.662; gap days flagged 0.999; gap days 0.099 of listed; series more than half gaps 0.000; starts at a low price 0.000
+free R n=15 flagged 0.172 of these gaps 0.705; gap days flagged 0.999; gap days 0.121 of listed; series more than half gaps 0.000; starts at a low price 0.000
+free R n=20 flagged 0.207 of these gaps 0.757; gap days flagged 0.994; gap days 0.158 of listed; series more than half gaps 0.007; starts at a low price 0.000
+free R n=22 flagged 0.221 of these gaps 0.771; gap days flagged 0.996; gap days 0.171 of listed; series more than half gaps 0.007; starts at a low price 0.000
+free P n= 1 flagged 0.061 of these gaps 0.148; gap days flagged 1.000; gap days 0.009 of listed; series more than half gaps 0.000; starts at a low price 1.000
+free P n= 2 flagged 0.069 of these gaps 0.253; gap days flagged 0.999; gap days 0.018 of listed; series more than half gaps 0.000; starts at a low price 1.000
+free P n= 3 flagged 0.077 of these gaps 0.334; gap days flagged 0.999; gap days 0.026 of listed; series more than half gaps 0.000; starts at a low price 1.000
+free P n= 5 flagged 0.090 of these gaps 0.439; gap days flagged 0.999; gap days 0.040 of listed; series more than half gaps 0.000; starts at a low price 1.000
+free P n= 8 flagged 0.108 of these gaps 0.536; gap days flagged 0.999; gap days 0.058 of listed; series more than half gaps 0.000; starts at a low price 1.000
+free P n=10 flagged 0.117 of these gaps 0.582; gap days flagged 0.999; gap days 0.068 of listed; series more than half gaps 0.000; starts at a low price 1.000
+free P n=12 flagged 0.127 of these gaps 0.613; gap days flagged 0.999; gap days 0.078 of listed; series more than half gaps 0.000; starts at a low price 1.000
+free P n=15 flagged 0.140 of these gaps 0.649; gap days flagged 0.999; gap days 0.091 of listed; series more than half gaps 0.000; starts at a low price 1.000
+free P n=20 flagged 0.157 of these gaps 0.695; gap days flagged 0.999; gap days 0.109 of listed; series more than half gaps 0.000; starts at a low price 1.000
+free P n=25 flagged 0.171 of these gaps 0.726; gap days flagged 0.999; gap days 0.124 of listed; series more than half gaps 0.000; starts at a low price 1.000
+free P n=30 flagged 0.181 of these gaps 0.747; gap days flagged 0.999; gap days 0.136 of listed; series more than half gaps 0.000; starts at a low price 1.000
+free P n=40 flagged 0.200 of these gaps 0.775; gap days flagged 0.999; gap days 0.155 of listed; series more than half gaps 0.000; starts at a low price 1.000
+free P n=50 flagged 0.212 of these gaps 0.792; gap days flagged 0.997; gap days 0.169 of listed; series more than half gaps 0.003; starts at a low price 1.000
+free P n=56 flagged 0.218 of these gaps 0.800; gap days flagged 0.997; gap days 0.175 of listed; series more than half gaps 0.003; starts at a low price 1.000
+apart R n= 1 flagged 0.061 of these gaps 0.143; gap days flagged 0.997; gap days 0.009 of listed; series more than half gaps 0.000; starts at a low price 0.000
+apart R n= 2 flagged 0.070 of these gaps 0.256; gap days flagged 0.999; gap days 0.018 of listed; series more than half gaps 0.000; starts at a low price 0.000
+apart R n= 3 flagged 0.078 of these gaps 0.342; gap days flagged 0.999; gap days 0.027 of listed; series more than half gaps 0.000; starts at a low price 0.000
+apart R n= 5 flagged 0.095 of these gaps 0.463; gap days flagged 0.999; gap days 0.044 of listed; series more than half gaps 0.000; starts at a low price 0.000
+apart R n= 8 flagged 0.120 of these gaps 0.580; gap days flagged 0.999; gap days 0.070 of listed; series more than half gaps 0.000; starts at a low price 0.000
+apart R n=10 flagged 0.137 of these gaps 0.632; gap days flagged 0.999; gap days 0.087 of listed; series more than half gaps 0.000; starts at a low price 0.000
+apart R n=12 flagged 0.154 of these gaps 0.672; gap days flagged 0.999; gap days 0.104 of listed; series more than half gaps 0.000; starts at a low price 0.000
+apart R n=15 flagged 0.182 of these gaps 0.714; gap days flagged 0.998; gap days 0.130 of listed; series more than half gaps 0.000; starts at a low price 0.000
+apart R n=20 flagged 0.222 of these gaps 0.765; gap days flagged 0.978; gap days 0.174 of listed; series more than half gaps 0.020; starts at a low price 0.000
+apart P n= 1 flagged 0.061 of these gaps 0.148; gap days flagged 1.000; gap days 0.009 of listed; series more than half gaps 0.000; starts at a low price 1.000
+apart P n= 2 flagged 0.070 of these gaps 0.259; gap days flagged 0.999; gap days 0.018 of listed; series more than half gaps 0.000; starts at a low price 0.998
+apart P n= 3 flagged 0.079 of these gaps 0.347; gap days flagged 1.000; gap days 0.027 of listed; series more than half gaps 0.000; starts at a low price 0.996
+apart P n= 5 flagged 0.096 of these gaps 0.468; gap days flagged 1.000; gap days 0.045 of listed; series more than half gaps 0.000; starts at a low price 0.989
+apart P n= 8 flagged 0.121 of these gaps 0.583; gap days flagged 0.999; gap days 0.070 of listed; series more than half gaps 0.000; starts at a low price 0.961
+apart P n=10 flagged 0.138 of these gaps 0.634; gap days flagged 0.999; gap days 0.088 of listed; series more than half gaps 0.000; starts at a low price 0.933
+apart P n=12 flagged 0.156 of these gaps 0.674; gap days flagged 0.999; gap days 0.105 of listed; series more than half gaps 0.000; starts at a low price 0.900
+apart P n=15 flagged 0.181 of these gaps 0.726; gap days flagged 0.999; gap days 0.131 of listed; series more than half gaps 0.003; starts at a low price 0.849
+apart P n=20 flagged 0.223 of these gaps 0.776; gap days flagged 0.990; gap days 0.175 of listed; series more than half gaps 0.020; starts at a low price 0.765
+14.1 s

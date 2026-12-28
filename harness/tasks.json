@@ -1881,6 +1881,22 @@
     "test-engineer"
    ],
    "gate": "G3"
+  },
+  {
+   "id": "T3.6a",
+   "phase": "3",
+   "title": "The verdict program for T3.6's tuning loops: the heuristic's attempts 6 to 30, pto and ppo",
+   "owner": "stats-analyst",
+   "deps": [
+    "T3.3e",
+    "T3.5c"
+   ],
+   "accept": "analysis/pilot.py versions, or a program beside it, gives protocol 4.2's verdict on each attempt of T3.6's three loops (heuristic's attempts 6 to 30, pto, ppo) with analysis/keep.py as it stands and without a second copy of the rule. What differs between the arms is settled in the code and on a page of expected answers written before it: (1) pto and ppo write no by_sku.jsonl, so the bound of 4.5 is held for the whole episode; (2) a ppo training has 20 checkpoints a pair and only the last one goes to the verdict, with train_seed 0; (3) ppo's threshold takes the three dev scores from the read of T3.5's pilot, and where E was doubled attempt 0 is a new run, so the configuration names the pilot's runs separately (event 3497); (4) pto's threshold: the paired form as long as nothing in its fit is random; what holds for a later attempt that adds a random fit is ruled by prof-rl before the code, because 4.2 measures that term on attempt 0's file; (5) a loop's length, its crashes and its stops are read as in the pilot. Constructed inputs only, whose expected values stand on the page first; a planted fault in each new line is noticed. No run that plays a world, and no figure is a claim.",
+   "review": [
+    "prof-rl",
+    "test-engineer"
+   ],
+   "gate": "G3"
   }
  ]
 }
