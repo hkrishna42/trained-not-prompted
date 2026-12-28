@@ -4,6 +4,7 @@ import json
 
 import numpy as np
 import pytest
+import sizes_t24
 
 from analysis import fitted_dispersions
 from analysis.calibration import fit
@@ -100,3 +101,22 @@ def test_a_runs_own_parameter_file(few, tmp_path, monkeypatch):
     k = np.array([x["k"] for x in few.fitted["item_stores"]])
     assert report["k"]["items"] == 10 and [report["k"][q] for q in QUANTILES] == pytest.approx(np.quantile(k, (0.1, 0.25, 0.5, 0.75, 0.9)))
     assert {g["items"] for g in report["k"]["by_dept"].values()} == {5, 4, 1} and all("says" in g for g in report["k"]["by_dept"].values())
+
+
+# ---------------------------------------------------------------- sizes_t24.py, the study of simulated sets behind one sentence of the report
+def test_errors_of_the_sizes_by_what_an_item_store_sells():
+    """Two that sell 0.1 and 0.4 a day miss by a factor e upwards and downwards, two that sell 3 a day by nothing."""
+    k = np.array([[1.0, 1.0, 2.0, 2.0], [np.e, 1 / np.e, 2.0, 2.0]])
+    out = sizes_t24.errors(k, k[:, [0, 0, 2, 2]], np.array([0.1, 0.4, 3.0, 3.0]))
+    assert out["0 to 0.5"] == {"item_stores": 2, "k": {"mean_error": pytest.approx(0), "rms_error": pytest.approx(1)}, "plain": {"mean_error": pytest.approx(1), "rms_error": pytest.approx(1)}}
+    assert out["2 to 4"] == {"item_stores": 2, "k": {"mean_error": 0, "rms_error": 0}, "plain": {"mean_error": 0, "rms_error": 0}} and out["4 or more"] == {"item_stores": 0}
+
+
+def test_the_true_values_drawn_again_are_those_of_the_set(done):
+    """The set full-size is not kept. Here a set of the same generator is, with its note."""
+    from analysis.calibration import m5, simulate
+    note = json.loads((done.folder / m5.NOTE).read_text())
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(simulate, "load_set", lambda _: note["set"])
+        again = json.loads(json.dumps(sizes_t24.drawn_again("small")))
+    assert again["item_stores"] == note["truth"]["item_stores"] and [x["elasticity"] for x in again["items"]] == [x["elasticity"] for x in note["truth"]["items"]]
