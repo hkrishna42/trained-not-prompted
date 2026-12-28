@@ -11,8 +11,8 @@ checks prints no score. tests refuses while a stop is open or a block that it re
 
 What this code cannot see, and a person checks before a run of it is cited:
   - that each decision the configuration names says what the configuration takes from it, with the reviews and the approval of Hari that
-    7.1 and 10.6 ask for: the stops, the stale and the standing runs (all of them), the cut family-directions, and the numbers of T4.3,
-    8.2 and 8.7;
+    7.1 and 10.6 ask for: the stops, the stale and the standing runs (all of them), the numbers of T4.3, 8.2 and 8.7, and the cuts, which
+    are family-directions and a descriptive H3; and that each cut came in time (10.9);
   - that `models` holds the frozen hashes, and which pairs the lists hold (10.10);
   - that the integrity-auditor held every note against the files of the run it cites, and what its report on a declared family shows;
   - that Hari's answer in a note after a budget stop raised the cap, and by how much, and the rule for the caps of the lines (10.5);
@@ -24,12 +24,13 @@ Not here, and whose it is:
   - T3.7a, before the freeze: S15; the check that the two unit-cost directions are identical, with its stop, and the sentence that they are
     not two pieces of evidence; a model that still counts as ahead after a repair of its arm (4.5); and what is worked out from frozen
     files by their hash, never copied from T2.6's record: 3.5's labels on the spread, 8.6's use of them, the truncated masses;
+  - T3.8, whose run makes them "using the frozen analysis code" (7.7), so their code has to be there before the freeze, and no task's text
+    says who writes it: S1 to S3 and S6 to S14, 7.3's descriptive summaries and 7.4's second list;
   - T6.3: S4's robustness curves, the transfer gap, the language-model transfer set, 8.6's text on the unit cost with its figures, and the
     shares of untrained inputs;
-  - T7.2: 7.5's count of secondary intervals. T7.3: what section 1 has the paper say beside H1, H3 and H5;
-  - no task is named for it yet: S1 to S3 and S6 to S14, 7.3's descriptive summaries, 7.4's second list, 13.5's pilot sentences, 8.6's
-    sentences on held inputs and on the books' elasticity, 8.4's other figures for each level (the hindsight bound's, the ceiling's), 5.4's
-    fallback, its small-gap pairs and what D is made of, and the figures.
+  - T7.2: 7.5's count of secondary intervals, and the figures. T7.3: what section 1 has the paper say beside H1, H3 and H5;
+  - in no task's text: 13.5's pilot sentences, 8.6's sentences on held inputs and on the books' elasticity, 8.4's other figures for each
+    level (the hindsight bound's, the ceiling's), 5.4's fallback, its small-gap pairs and what D is made of.
 """
 import argparse
 import csv
