@@ -26,7 +26,7 @@ def refused(done, out, says, tables) -> None:
     assert not out.exists() or not list(out.iterdir())
 
 
-def refused_without_a_number(folder, says, t) -> None:
+def refused_without_a_number(folder, says, t) -> str:
     """The command is refused, and in the same words once every key, every draw and every number of the test stores' file is
     another one. So the message gives none of them. Nobody may see them, and a run's log goes into git (V5 and V6)."""
     said = []
@@ -37,6 +37,7 @@ def refused_without_a_number(folder, says, t) -> None:
         said.append(done.text)
         t.secret = t.secret[::-1]
     assert said[0] == said[1]
+    return said[0]
 
 
 def fitted(t):
@@ -108,6 +109,7 @@ CASES = {  # {what is wrong: (the change, what the message has to name)}. An err
     "an envelope with one end": (lambda t: fitted(t)["envelope"]["elasticity"].update(up=None), "envelope"),
     "an envelope of another number of drawn SKUs": (lambda t: fitted(t)["envelope"]["elasticity"].update(drawn_skus=3), "envelope"),
     "an envelope without a drawn SKU": (no_sku_is_drawn, "envelope"),
+    "a demand-level envelope with one end": (lambda t: fitted(t)["envelope"]["level"].update(up=None), "envelope"),
     # what the shared functions give for the same inputs
     "a store in another state": (lambda t: fitted(t)["stores"].update(SIM_C2="BB"), "store"),
     "an item-store in another state than its store": (lambda t: t.test_params["item_stores"][0].update(state="BB"), "state"),
@@ -142,26 +144,29 @@ CASES = {  # {what is wrong: (the change, what the message has to name)}. An err
     "a row without its label": (lambda t: K.row_of(t.params, "P39").pop("label"), "P39|label"),
     "a row without its label in both files": (lambda t: [K.row_of(table, "P39").pop("label") for table in (t.params, t.operating)], "P39|label"),
 }
-READS = {  # the split test's points 3 to 5 (protocol 3.5), on what was read: {what is wrong: (the change, the point that fails)}
-    "the reserve store read": (lambda t: read_of(fitted(t), "sku_rule", "prices")["stores"].append("SIM_C2"), "3"),
-    "the reserve store read for the test stores' fit": (lambda t: read_of(t.test_params, "test_fit")["stores"].append("SIM_C2"), "3"),
-    "a test store read for the fit": (lambda t: read_of(fitted(t), "fit")["stores"].append("SIM_C3"), "4"),
-    "a test store's price read for the fit": (lambda t: read_of(fitted(t), "fit", "prices")["stores"].append("SIM_C3"), "4"),
-    "a day after the dev window read for the fit": (lambda t: read_of(fitted(t), "fit").update(last_day=613), "4"),
-    "a day after the last train window read for P22": (lambda t: read_of(fitted(t), "P22").update(last_day=405), "4"),
-    "a day after the last train window read for the price bounds": (lambda t: read_of(fitted(t), "P19_P20", "prices").update(last_day=405), "4"),
+READS = {  # the split test's points 3 to 5 (protocol 3.5), on what was read: {what is wrong: (the change, the point that fails, the read by file, purpose and table)}
+    "the reserve store read": (lambda t: read_of(fitted(t), "sku_rule", "prices")["stores"].append("SIM_C2"), "3", "params sku_rule prices"),
+    "the reserve store read for the test stores' fit": (lambda t: read_of(t.test_params, "test_fit")["stores"].append("SIM_C2"), "3", "test_params test_fit sales"),
+    "a test store read for the fit": (lambda t: read_of(fitted(t), "fit")["stores"].append("SIM_C3"), "4", "params fit sales"),
+    "a test store's price read for the fit": (lambda t: read_of(fitted(t), "fit", "prices")["stores"].append("SIM_C3"), "4", "params fit prices"),
+    "a day after the dev window read for the fit": (lambda t: read_of(fitted(t), "fit").update(last_day=613), "4", "params fit sales"),
+    "a day after the last train window read for P22": (lambda t: read_of(fitted(t), "P22").update(last_day=405), "4", "params P22 sales"),
+    "a day after the last train window read for the price bounds": (lambda t: read_of(fitted(t), "P19_P20", "prices").update(last_day=405), "4", "params P19_P20 prices"),
     # "only the days of the train windows" (env_spec 15.1, P22), and "on the train windows" (protocol 3.4, items 3 and 4)
-    "a day before the first train window read for P22": (lambda t: read_of(fitted(t), "P22").update(first_day=224), "4"),
-    "a day before the first train window read for the SKU rule's sales": (lambda t: read_of(fitted(t), "sku_rule").update(first_day=224), "45"),
-    "a test store's sales read for the SKU rule": (lambda t: read_of(fitted(t), "sku_rule")["stores"].append("SIM_C3"), "5"),
-    "a train store read for the test stores' fit": (lambda t: read_of(t.test_params, "test_fit")["stores"].append("SIM_C1"), "4"),
-    "the test stores' read in the parameter file": (lambda t: fitted(t)["inputs"].append(copy.deepcopy(read_of(t.test_params, "test_fit"))), "4"),
-    "a read for another purpose": (lambda t: fitted(t)["inputs"].append({**read_of(fitted(t), "fit"), "purpose": "an extra read"}), "4"),
-    "a read for another purpose in the test stores' file": (lambda t: t.test_params["inputs"].append({**read_of(t.test_params, "test_fit"), "purpose": "an extra read"}), "4"),
-    "no read for P22": (lambda t: fitted(t)["inputs"].remove(read_of(fitted(t), "P22")), "4"),
-    "no read for the test stores' fit": (lambda t: t.test_params.update(inputs=[]), "4"),
+    "a day before the first train window read for P22": (lambda t: read_of(fitted(t), "P22").update(first_day=224), "4", "params P22 sales"),
+    "a day before the first train window read for the SKU rule's sales": (lambda t: read_of(fitted(t), "sku_rule").update(first_day=224), "45", "params sku_rule sales"),
+    # the reference price of the first train day rests on P08's 26 weeks before it, where the kit's own two reads begin
+    "a day more than 26 weeks before the first train window read for the SKU rule's prices": (lambda t: read_of(fitted(t), "sku_rule", "prices").update(first_day=42), "5", "params sku_rule prices"),
+    "a day more than 26 weeks before the first train window read for the price bounds": (lambda t: read_of(fitted(t), "P19_P20", "prices").update(first_day=42), "4", "params P19_P20 prices"),
+    "a test store's sales read for the SKU rule": (lambda t: read_of(fitted(t), "sku_rule")["stores"].append("SIM_C3"), "5", "params sku_rule sales"),
+    "a train store read for the test stores' fit": (lambda t: read_of(t.test_params, "test_fit")["stores"].append("SIM_C1"), "4", "test_params test_fit sales"),
+    "the test stores' read in the parameter file": (lambda t: fitted(t)["inputs"].append(copy.deepcopy(read_of(t.test_params, "test_fit"))), "4", "params test_fit sales"),
+    "a read for another purpose": (lambda t: fitted(t)["inputs"].append({**read_of(fitted(t), "fit"), "purpose": "an extra read"}), "4", "params an extra read sales"),
+    "a read for another purpose in the test stores' file": (lambda t: t.test_params["inputs"].append({**read_of(t.test_params, "test_fit"), "purpose": "an extra read"}), "4", "test_params an extra read sales"),
+    "no read for P22": (lambda t: fitted(t)["inputs"].remove(read_of(fitted(t), "P22")), "4", "params P22 sales"),
+    "no read for the test stores' fit": (lambda t: t.test_params.update(inputs=[]), "4", "test_params test_fit sales"),
 }
-CASES |= {name: (change, rf"split test.*point [{point}]\b") for name, (change, point) in READS.items()}
+CASES |= {name: (change, (rf"split test.*point [{point}]\b", rf"\b{read.replace(' ', r'\W+')}\b")) for name, (change, point, read) in READS.items()}  # D-0337: it names the read
 
 
 @pytest.mark.parametrize("fault", CASES)
@@ -336,15 +341,40 @@ def a_level_beyond_its_limit(made):
         day[1] += 2 * K.LIMIT["level"]
 
 
-FAULTS = {  # {what is wrong: (the set, the point, what base_worlds is given, what becomes of its worlds)}
-    "the sealed worlds stand at a train-and-dev store": (K.TINY, 1, the_sealed_worlds_at_an_open_store, None),
-    "the open worlds stand at a test store": (K.TINY, 1, the_open_worlds_at_a_test_store, None),
-    "an open and a sealed world of one store share a day": (K.TINY, 1, the_dev_window_starts_on(462), None),  # 641, the first test day
-    "the dev worlds start 28 days early": (K.TINY, 2, the_dev_window_starts_on(405), None),
-    "a dev world starts 28 days before the day in its ID": (K.TINY, 2, None, lambda made: made["dev"][0].world.update(start_date=K.date_of(405).isoformat())),
-    "a train world has the family dev": (K.FULL, 2, None, lambda made: made["train"][0].world.update(family="dev")),
-    "a draw_r lies beyond its limit": (K.TINY, 6, None, a_draw_beyond_its_limit),
-    "a level's part of log_base lies beyond its limit": (K.TINY, 6, None, a_level_beyond_its_limit),
+def one_number_changed(split, n, field, by):
+    """In one world that is made, at its first SKU."""
+    def change(made):
+        made[split][n].world["skus"][field][0] += by
+    return change
+
+
+def two_days_of_a_level_changed(made):
+    """By steps that cancel out, as those of a mixed-up calendar may."""
+    log_base = made["test"][0].world["skus"]["log_base"]
+    log_base[100][0] += 0.01
+    log_base[101][0] -= 0.01
+
+
+FAULTS = {  # {what is wrong: (the set, the point, the worlds that it is wrong of, what base_worlds is given, what becomes of its worlds)}
+    "the sealed worlds stand at a train-and-dev store": (K.TINY, 1, {"SIM_C1-641-1", "SIM_C1-641-2", "SIM_C1-821-1", "SIM_C1-821-2"}, the_sealed_worlds_at_an_open_store, None),
+    "the open worlds stand at a test store": (K.TINY, 1, {"SIM_C3-225-1", "SIM_C3-433-1"}, the_open_worlds_at_a_test_store, None),
+    # the family says who may load a world (env_spec 14.7): as a dev world, a sealed one would load in any run
+    "a sealed world has the family dev": (K.TINY, 1, {"SIM_C3-821-1"}, None, lambda made: made["test"][2].world.update(family="dev")),
+    "an open world has the family test": (K.TINY, 1, {"SIM_C1-433-1"}, None, lambda made: made["dev"][0].world.update(family="test")),
+    # no single world has these four, since it takes two windows to lie wrong
+    "an open and a sealed world of one store share a day": (K.TINY, 1, None, the_dev_window_starts_on(462), None),  # 641, the first test day
+    "the dev worlds start 28 days early": (K.TINY, 2, None, the_dev_window_starts_on(405), None),
+    "a train world has the family dev": (K.FULL, 2, None, None, lambda made: made["train"][0].world.update(family="dev")),
+    "a train window has the family dev": (K.TINY, 2, None, None, lambda made: made["train"][0].world.update(family="dev")),  # its one train world
+    "a dev world starts 28 days before the day in its ID": (K.TINY, 2, {"SIM_C1-433-1"}, None, lambda made: made["dev"][0].world.update(start_date=K.date_of(405).isoformat())),
+    # what a world copies from its store's fit, one number at a time (D-0337)
+    "a list price that is not the store's": (K.TINY, 4, {"SIM_C3-641-1"}, None, one_number_changed("test", 0, "list_price", 0.1)),
+    "a dispersion that is not the store's": (K.TINY, 4, {"SIM_C3-821-2"}, None, one_number_changed("test", 3, "dispersion", 0.5)),
+    "a zero share that is not the store's": (K.TINY, 4, {"SIM_C1-225-1"}, None, one_number_changed("train", 0, "zero_share", 0.125)),
+    "a demand level that is not the store's on two days": (K.TINY, 4, {"SIM_C3-641-1"}, None, two_days_of_a_level_changed),
+    "a draw_r that is not the elasticity's": (K.TINY, 6, {"SIM_C3-641-2"}, None, one_number_changed("test", 1, "draw_r", 0.01)),
+    "a draw_r lies beyond its limit": (K.TINY, 6, {"SIM_C3-641-2"}, None, a_draw_beyond_its_limit),
+    "a level's part of log_base lies beyond its limit": (K.TINY, 6, {"SIM_C1-433-1"}, None, a_level_beyond_its_limit),
 }
 
 
@@ -369,16 +399,19 @@ def base_worlds_with(monkeypatch, before=None, after=None) -> None:
 @pytest.mark.parametrize("fault", FAULTS)
 def test_the_split_test_sees_what_stands_in_the_worlds(tmp_path, monkeypatch, fault):
     """Protocol 3.5: "a unit test over the world configurations". Its points 1, 2 and 6 are asked of the worlds themselves: the
-    store in the ID, the family, start_date and T, draw_r and log_base (prof-stats r1, blocking). The inputs are right in every
-    case, so a plan cannot show the fault. Points 3 to 5 have their cases above, and point 1's two others on keys and places
-    and point 3's on worlds stand below."""
-    shape, point, before, after = FAULTS[fault]
+    store in the ID, the family, start_date and T, draw_r and log_base (prof-stats r1, blocking), and so is point 4's part on
+    the numbers that a world has from its store's fit (D-0337). The inputs are right in every case, so a plan cannot show the
+    fault. The reads have their cases above, and point 1's two others on keys and places and point 3's on worlds stand below.
+    The refusal names every world that breaks the point and no other, with a base world for those that were moved from it
+    (D-0337): nobody may open a sealed one to look for the fault."""
+    shape, point, worlds, before, after = FAULTS[fault]
     t = K.tables(shape)
     if point == 1 and "share a day" in fault:
         replace(monkeypatch, m5, "split_stores", a_store_in_two_roles)
         fitted(t)["item_stores"] += [{**copy.deepcopy(r), "store": "SIM_C3"} for r in fitted(t)["item_stores"]]
     base_worlds_with(monkeypatch, before, after)
-    refused_without_a_number(tmp_path, rf"split test.*point {point}\b", t)
+    said = refused_without_a_number(tmp_path, rf"split test.*point {point}\b", t)
+    assert worlds in (None, set(re.findall(r"SIM_\w+-\d+-\d(?:\.\w+)*", said))), said
 
 
 NUMBERS = ("list_price_cents", "level", "level_se", "trend", "k", "zero_share")  # an item-store's own (protocol 3.5, L2)
@@ -453,9 +486,10 @@ def test_a_world_of_the_reserve_store_is_refused(tmp_path, monkeypatch):
 @pytest.mark.parametrize("split, world_id", [("dev", "SIM_C1-433-1"), ("test", "SIM_C3-821-2")])
 def test_a_fixed_input_that_moves_in_one_base_world_stops_the_run(tmp_path, monkeypatch, split, world_id):
     """2.6 and protocol 10.10: the list is compared with every base world, a sealed one too. Nobody may open that one to look
-    for the fault, so the message names the field beside the world, as V5 asks (integrity-auditor r1, minor)."""
-    base_worlds_with(monkeypatch, after=lambda made: next(b.world for b in made[split] if b.world["world_id"] == world_id).update(order_fee=0.5))
-    refused_without_a_number(tmp_path, (world_id, "order_fee"), K.tables(K.TINY))
+    for the fault, so the message names the field beside the world, as V5 asks (integrity-auditor r1, minor), "but no value"."""
+    base_worlds_with(monkeypatch, after=lambda made: next(b.world for b in made[split] if b.world["world_id"] == world_id).update(order_fee=0.4375))
+    said = refused_without_a_number(tmp_path, (world_id, "order_fee"), K.tables(K.TINY))
+    assert "0.4375" not in said, said
 
 
 # ---------------------------------------------------------------- after the writing (V5)

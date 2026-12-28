@@ -103,18 +103,26 @@ def test_the_folder_lies_in_the_temporary_directory_and_no_bad_end_leaves_it_the
 
 
 HEARING = """
-import runpy, signal, sys
-signal.signal(signal.SIGHUP, signal.SIG_DFL)  # tests that were started under nohup hand on that it is ignored
+import os, runpy, shutil, signal, sys
+hangup, second, real = getattr(signal, sys.argv.pop(1)), sys.argv.pop(1), shutil.rmtree
+signal.signal(signal.SIGHUP, hangup)  # whatever the tests themselves were started under
+def rmtree(*args, **named):
+    if second:
+        os.kill(os.getpid(), getattr(signal, second))  # just as the deletion begins
+    real(*args, **named)
+shutil.rmtree = rmtree
 runpy.run_module("scripts.worlds", run_name="__main__", alter_sys=True)
 """
 
 
-@pytest.mark.parametrize("name", ["SIGTERM", "SIGHUP"])
-def test_a_signal_that_ends_the_run_leaves_no_sealed_world_behind(full, tmp_path, name):
+@pytest.mark.parametrize("name, hangup, second, status", [("SIGTERM", "SIG_DFL", "", 143), ("SIGHUP", "SIG_DFL", "", 129), ("SIGHUP", "SIG_IGN", "", 0), ("SIGTERM", "SIG_DFL", "SIGTERM", 143)],
+                         ids=["SIGTERM", "SIGHUP", "SIGHUP under nohup", "SIGTERM twice"])
+def test_a_signal_that_ends_the_run_leaves_no_sealed_world_behind(full, tmp_path, name, hangup, second, status):
     """A tool's time limit, a stopped agent or a closed terminal ends a run this way, and "the same command deletes the folder,
     whatever the result" (protocol 10.10, row T2.6; integrity-auditor r1, blocking). A real process, since nothing within
     this one can stand for it. The signal goes out once the first sealed file lies there, and the large set takes many times
-    longer to write than to look for that file."""
+    longer to write than to look for that file. The exit status is 128 and the signal's number, a second signal does not stop
+    the deletion, and a hangup that was ignored when the run began ends nothing (D-0338)."""
     assert full.index
     temporary, run_dir = tmp_path / "temporary", tmp_path / "R-simulated"
     temporary.mkdir()
@@ -122,13 +130,13 @@ def test_a_signal_that_ends_the_run_leaves_no_sealed_world_behind(full, tmp_path
     args = K.argv(full.inputs, full.out, "--simulated")
     args[args.index("--out")] = "--against"
     env = K.environment(K.ROOT / "src", K.ROOT, TMPDIR=str(temporary), **K.run_variables("smoke", run_dir))
-    with subprocess.Popen([sys.executable, "-c", HEARING, *args], cwd=K.ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as run:
+    with subprocess.Popen([sys.executable, "-c", HEARING, hangup, second, *args], cwd=K.ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as run:
         while not (sealed := next(temporary.glob("worlds-*/sealed/*/*.json"), None)) and run.poll() is None:
             time.sleep(0.002)
         run.send_signal(getattr(signal, name))
         said, _ = run.communicate(timeout=60)
-    assert sealed and run.returncode != 0, said
-    assert not [p.relative_to(temporary) for p in temporary.rglob("*")] and not (run_dir / "result.json").exists(), said
+    assert sealed and run.returncode == status, said
+    assert not [p.relative_to(temporary) for p in temporary.rglob("*")] and (run_dir / "result.json").exists() == (status == 0), said
 
 
 # ---------------------------------------------------------------- what is refused
