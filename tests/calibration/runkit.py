@@ -43,11 +43,28 @@ def hide(folder, split, calendar):
 
 def run_fit(folder, out, jobs):
     """T2.4's program, made to read one thing more than it needs (EXTRA), so that a list of the reads that were made can
-    be told from a list of those that were planned."""
-    choose = fit.choose
+    be told from a list of those that were planned; and with the code edited, for the record, once it has begun to read."""
+    choose, version, edited = fit.choose, fit.code_version, []
+
+    def begin(files, split, win):
+        edited.append(True)
+        files.sales([files.series[0][0]], split["train_dev"][:1], 2, 3, "an extra read")
+        return choose(files, split, win)
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(fit, "choose", lambda files, split, win: (files.sales([files.series[0][0]], split["train_dev"][:1], 2, 3, "an extra read"), choose(files, split, win))[1])
+        patch.setattr(fit, "choose", begin)
+        patch.setattr(fit, "code_version", lambda: version() | {"edited": bool(edited)})
         fit.run(folder, OPERATING, out, simulated=True, jobs=jobs)
+
+
+def edited_by(patch, owner, name):
+    """The code is another one as soon as owner.name is called: what fit.code_version gives says so."""
+    run, code = getattr(owner, name), ["as it ran"]
+
+    def edit(*a, **how):
+        code[0] = "edited"
+        return run(*a, **how)
+    patch.setattr(owner, name, edit)
+    patch.setattr(fit, "code_version", lambda: code[0])
 
 
 def numbers(x) -> set:

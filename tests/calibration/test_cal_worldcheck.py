@@ -6,7 +6,7 @@ from collections import Counter
 
 import numpy as np
 import pytest
-from runkit import groups, numbers, world
+from runkit import edited_by, groups, numbers, world
 
 from analysis.calibration import fit, rules, worldcheck
 from storegym.world import GRID
@@ -204,6 +204,13 @@ def test_the_report_holds_no_list_of_estimates(checked):
     def lists(x):
         return [x] * isinstance(x, list) + [y for v in (x.values() if isinstance(x, dict) else x if isinstance(x, list) else ()) for y in lists(v)]
     assert max(sum(isinstance(v, float) for v in x) for x in lists(json.loads(json.dumps(checked[0], default=fit.plain)))) <= 2
+
+
+def test_the_code_is_hashed_before_the_worlds_are_checked(done, checked, tmp_path, monkeypatch):
+    for k, w in enumerate(checked[1]):
+        (tmp_path / f"{k}.json").write_text(json.dumps(w))
+    edited_by(monkeypatch, worldcheck, "read_worlds")
+    assert worldcheck.check(done.out, [tmp_path])["code"] == "as it ran"
 
 
 def test_the_program_reads_files_as_well_as_folders_and_needs_a_run(done, checked, tmp_path, monkeypatch):

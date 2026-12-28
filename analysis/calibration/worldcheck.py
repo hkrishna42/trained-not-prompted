@@ -64,6 +64,7 @@ def read_worlds(paths, fitted: dict) -> dict[Path, World]:
 
 
 def check(fit_folder, paths) -> dict:
+    code = fit.code_version()  # as it is before the check
     result, table = (json.loads((Path(fit_folder) / "blobs" / name).read_text()) for name in (fit.WHOLE, "parameters.json"))
     fit.refuse_stale_files(table["data_origin"])
     fitted = table["fitted"]
@@ -83,7 +84,7 @@ def check(fit_folder, paths) -> dict:
     mass = rules.truncated_mass([x["s"] for x in skus if x["source"] in DRAWN], rules.LIMITS["elasticity"])
     return {
         "metrics": {"worlds": len(worlds)},
-        "data_origin": table["data_origin"], "code": fit.code_version(), "fit": fit.shown(fit_folder),
+        "data_origin": table["data_origin"], "code": code, "fit": fit.shown(fit_folder),
         **{k: result[k] for k in ("classification_band", "criterion", "selected", "source_counts", "loadings_floored_at_0", "level_correlation")},
         "beta_tilde": {"by_class": {c: {**summary(v), "wrong_sign": sum(b >= 0 for b in v)} for c in CLASSES for v in [[x["beta_tilde"] for x in skus if x["shelf_class"] == c]]}},
         "s": summary([x["s"] for x in skus]), "loading": summary([x["loading"] for x in skus]),

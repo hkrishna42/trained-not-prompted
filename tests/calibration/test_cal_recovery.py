@@ -5,10 +5,14 @@ import json
 import math
 import shutil
 import subprocess
+import sys
+from types import SimpleNamespace
 
+import breaks_t24a
 import numpy as np
 import pytest
 import seldom_t24a
+from runkit import edited_by
 
 from analysis.calibration import fit, m5, model, recovery
 
@@ -154,6 +158,14 @@ def test_the_log_elasticities_are_judged_in_s_apart_for_items_that_rest_on_their
     assert seen == len(done.skus) == sum(x["n"] for x in measured["log_elasticity"]["keep"].values())
 
 
+def test_an_estimate_of_the_wrong_sign_has_no_log_and_is_in_no_group(monkeypatch):
+    """The integrity-auditor took such estimates in as if their sign were right, and no test saw it (second review)."""
+    monkeypatch.setattr(fit, "elasticities", lambda f: {"beta": [-2.0, 0.7, -4.0, 0.3], "s": [0.1, 0.2, 0.3, 0.4], "own_weight": [0.5, 0.9, 0.49, 0.1]})
+    truth = SimpleNamespace(items={i: {"elasticity": -3.0} for i in "abcd"})
+    assert recovery.log_elasticities(SimpleNamespace(items=list("abcd")), None, truth) == {
+        "own": [((math.log(2), 0.1), math.log(3))], "department": [((math.log(4), 0.3), math.log(3))]}
+
+
 # ---------------------------------------------------------------- the study beside the recovery runs, seldom_t24a.py
 def test_the_study_measures_what_a_recovery_run_does(done, measured):
     """The same errors of ln|beta| in s, by the weight of the item's own prices; and once more with omega held."""
@@ -163,6 +175,44 @@ def test_the_study_measures_what_a_recovery_run_does(done, measured):
     truth = json.loads((done.folder / "SIMULATED.json").read_text())["truth"]
     assert [r["estimated"]["omega"] for r in rows] == [e["omega"] for e in done.estimates["primary"].values()] and {r["held"]["omega"] for r in rows} == {truth["elasticity_sd"]}
     assert sum(sum(c.values()) for r in rows for c in r["labels"].values()) == len(done.skus)
+    true, drawn = {x["item"]: x["elasticity"] for x in truth["items"]}, seldom_t24a.of_drawn_skus(rows)
+    z = np.array([math.log(x["beta_tilde"] / true[x["item"]]) / x["s"] for x in done.sku_report if x["source"] == "data"])
+    assert 0 < len(z) == drawn["data"]["any omega"]["n"] < len(done.skus) and drawn["data"]["any omega"]["rms_z"] == pytest.approx(math.sqrt((z**2).mean()))
+    assert drawn["data and weak"] == drawn["data"] and drawn["weak"]["any omega"] == {"n": 0}  # this run has no `weak` SKU, and no department with omega at its floor
+    assert drawn["data"]["omega at its floor"] == {"n": 0} and drawn["data"]["omega above its floor"] == drawn["data"]["any omega"]
+
+
+def test_the_study_tells_the_drawn_skus_apart_by_source_and_by_omega_at_its_floor():
+    """Event 3349: the SKUs at an edge of the band, whose s reaches no world, are in the study's groups and not here."""
+    pair = lambda z: ((z, 1.0), 0.0)
+    rows = [{"estimated": {"omega": omega}, "drawn": {"data": [pair(z) for z in data], "weak": [pair(z) for z in weak]}}
+            for omega, data, weak in ((model.OMEGA_MIN, [3.0, 1.0], []), (0.5, [1.0, 1.5], [2.5]), (0.02, [], [0.0]))]
+    got = {source: {where: (x["n"], x.get("coverage95")) for where, x in by.items()} for source, by in seldom_t24a.of_drawn_skus(rows).items()}
+    assert got == {"data": {"any omega": (4, 0.75), "omega at its floor": (2, 0.5), "omega above its floor": (2, 1.0)},
+                   "weak": {"any omega": (2, 0.5), "omega at its floor": (0, None), "omega above its floor": (2, 0.5)},
+                   "data and weak": {"any omega": (6, pytest.approx(4 / 6)), "omega at its floor": (2, 0.5), "omega above its floor": (4, 0.75)}}
+
+
+@pytest.mark.parametrize("what", ["expected", "repeated"])
+def test_the_study_hashes_the_code_before_it_runs(what, tmp_path, monkeypatch):
+    """The repeat takes a quarter of an hour, and the code can be edited meanwhile."""
+    of = {"departments": 3, "omega_at_its_floor": 0.0, "department": {"log": {"coverage95": 0.9, "rms_z": 1.0}}}
+    monkeypatch.setattr(seldom_t24a, what, lambda *_: {"estimated": of})
+    edited_by(monkeypatch, seldom_t24a, what)
+    monkeypatch.setattr(sys, "argv", ["seldom_t24a", what])
+    monkeypatch.setenv("HARNESS_RUN_DIR", str(tmp_path))
+    seldom_t24a.main()
+    assert json.loads((tmp_path / "result.json").read_text())["code"] == "as it ran"
+
+
+def test_the_breaks_name_the_commit_that_the_clones_were_made_of(tmp_path, monkeypatch):
+    head = ["then"]
+    monkeypatch.setattr(breaks_t24a, "BREAKS", [])
+    monkeypatch.setattr(breaks_t24a, "red", lambda clone, tests: head.__setitem__(0, "a later one") or [])
+    monkeypatch.setattr(subprocess, "run", lambda command, **_: SimpleNamespace(stdout=head[0] if "rev-parse" in command else ""))
+    monkeypatch.setenv("HARNESS_RUN_DIR", str(tmp_path))
+    breaks_t24a.main([])
+    assert json.loads((tmp_path / "result.json").read_text())["commit"] == "then"
 
 
 def test_the_studys_expectation_is_right_where_it_must_be():
@@ -321,6 +371,13 @@ def test_a_wrong_specification_is_a_finding_too(ready, done, monkeypatch):
     assert checks["selected_specification"] == ("nb K1 event_name E0", False)
     assert checks["keep.effects.max_abs_z"] == checks["keep.run_ups.max_abs_z"] == (None, False) and checks["keep.trend.max_abs_z"][1]
     assert r["metrics"] == {"checks": 6, "failed": 4}  # with the level's limit of -1
+
+
+def test_the_code_is_hashed_before_the_recovery_run(ready, monkeypatch):
+    folder, _, run = ready
+    edited_by(monkeypatch, recovery.fit, "run")
+    recovery.main([str(folder)])
+    assert json.loads((run / "result.json").read_text())["code"] == "as it ran"
 
 
 def test_tolerances_that_are_not_committed_are_refused(ready):
