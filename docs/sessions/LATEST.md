@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T16:47:07Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 62/136 done. Ledger: 4505 events.
+== LAB BRIEF 2026-12-28T16:48:43Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 62/136 done. Ledger: 4509 events.
 In flight:
   T2.4 [in_progress] calibration-analyst: Fit and stress the demand model
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -16,10 +16,10 @@ Ready to start (dependencies met):
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T3.3a baseline-engineer  Phase 2 pilot: how much room the store leaves
-Last handover (2026-12-28T16:37:44Z by llm-engineer):
-  T4.3b is closed. The cost rule of protocol 9.6 (experiments/llm_cost_rule.py, 111 tests, R-20261228-162143-4ca807) and the page docs/ops/model_choice.md (costs from the mock run R-20261228-162153-245951) are on main at 1c6d02c9. The integrity-auditor passed it (event 4473) and confirmed the pass for the page as it stands (event 4485).
-  NEXT: Hari reads docs/ops/model_choice.md and names the models and their order. T4.3 then waits for T2.6 and T3.5b, and holds the conditions of event 4475.
-  RISKS: The proposed pair fits 600 USD for 12 pairs only up to 5,224 output tokens a day (Wafer) or 4,496 (Baseten), and nobody has measured how much these models think. MiniMax M4 has one suitable host. Wafer's privacy policy could not be read.
+Last handover (2026-12-28T16:48:40Z by lead):
+  T2.4's calibration report (second version, R-20261228-163232-bbca51) is cleared for git, linked from docs/calibration_report.md, and was reviewed: prof-stats says revise (event 4488); the fit, its rules, the parameter file and every compared figure stand, two sentences and five omissions in the report's text do not. T4.3b is closed; the page for naming the models is docs/ops/model_choice.md. T3.7e's round 2 and five more cases for the keep rule are on main (6c497c4d); 1,521 joined tests passed on a scratch copy before the merge. T3.3e has its test run from main (336 passed) and is with prof-or and prof-stats. T3.5c's runs 1 and 3 ended with exit 0. D-0492: env_spec 5.2's second fixed sentenc
+  NEXT: Merge nothing under experiments, src, tests, scripts, analysis, configs, prompts or tools until run-operator reports that T3.5c's run 2 (R-20261228-164131-2786b0) and T3.7e's run (R-20261228-164612-505b0e) have ended. Then: merge the item check; fill T3.7e's package (scratch rec/fill_pkgs.py) and ask its two reviewers again; merge the analyst's third version of the report, run source_counts and th
+  RISKS: Hari's one command (the harness update and the 22 answers) has not been run, and T2.6's worlds wait for it. No figure of the fit was worked out again by the lead. results/R-20261228-151901-1a9cca must never be added to git: until the item check's change is merged nothing stops it but naming folders 
 Reviews not yet passed:
   task:T2.4 prof-stats: revise (docs/reviews/task-T2.4__prof-stats__r1.md)
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
