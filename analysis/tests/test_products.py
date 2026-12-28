@@ -968,7 +968,10 @@ def test_each_arm_by_regime_rests_on_the_pairs_with_a_gap_in_that_regime(shop, l
     being exactly 0; under the free one they keep theirs."""
     shop.add["oracle", 1, 5, "constrained"] = -less
     shop.play(s8=True)
-    rows = {(r["arm"], r["group"]): r for r in added(shop, ("H2",), both=True).closed["regimes_by_source"]}
+    closed = added(shop, ("H2",), both=True).closed
+    rows = {(r["arm"], r["group"]): r for r in closed["regimes_by_source"]}
+    seeds = row(closed["seed_values"], analysis="S8", regime="constrained", arm="ppo", group="data", figure="mean_NS")
+    assert np.mean([seeds[str(k)] for k in C.PPO]) == about(rows["ppo", "data"]["constrained_mean"]), "over the same pairs"
     assert [rows["pto", g]["constrained_pairs"] for g in SOURCES] == list(constrained) and {rows["pto", g]["free_pairs"] for g in SOURCES} == {8}
     assert (rows["pto", "edge"]["constrained_mean"], rows["pto", "edge"]["free_mean"]) == (about(0.42), about(0.42))
     assert (rows["pto", "data"]["constrained_mean"], rows["pto", "data"]["free_mean"]) == (about(on_data), about(0.266667))
@@ -980,6 +983,18 @@ def test_a_gap_of_half_a_unit_under_one_regime_is_a_gap(shop):
     shop.play(s8=True)
     rows = {(r["arm"], r["group"]): r for r in added(shop, ("H2",), both=True).closed["regimes_by_source"]}
     assert [rows["pto", g]["constrained_pairs"] for g in SOURCES] == [8, 8, 7]
+
+
+def test_a_gap_of_exactly_zero_on_a_source_is_none(tmp_path):
+    """The edge items have 0 on pair u = 1 with 50 less, and -10 with 60. A resample that drew the pair with 0 would give another interval."""
+    rows = []
+    for less in 50, 60:
+        with pytest.MonkeyPatch.context() as patch:
+            shop = S.Shop(tmp_path / str(less), patch)
+            shop.add["oracle", 1, 5, "constrained"] = -less
+            shop.play(s8=True)
+            rows.append(row(added(shop, ("H2",), both=True).closed["regimes_by_source"], arm="ppo", group="edge"))
+    assert rows[0] == rows[1] and rows[0]["constrained_pairs"] == 7 and rows[0]["constrained_mean_95"][0] < rows[0]["constrained_mean_95"][1]
 
 
 def test_a_source_without_a_gap_on_any_pair_of_a_regime_has_no_ns_there(shop):
@@ -1325,8 +1340,10 @@ def test_the_re_scored_profit_is_what_the_simulator_pays_in_the_other_world(pric
     assert abs(recs[0]["reward"].sum() - recs[1]["reward"].sum()) > 1
 
 
-@pytest.mark.parametrize("left, pairs", [(210, 8), (411, 8), (420, 7)])
-def test_a_pair_whose_re_scored_gap_is_zero_or_less_is_listed_and_left_out(shop, left, pairs):
+@pytest.mark.parametrize("less, left, pairs", [(0, 210, 8), (0, 411, 8), (0, 420, 7), (199.5, 20, 7)])
+def test_a_pair_whose_re_scored_gap_is_zero_or_less_is_listed_and_left_out(shop, less, left, pairs):
+    """With 199.5 less, D as recorded is half a unit, and the reason is the re-scored one all the same."""
+    shop.add["oracle", 2, 1] = -less
     shop.units["oracle", 2] = (0, left)
     shop.play()
     res = added(shop)
@@ -1381,8 +1398,8 @@ def test_the_planner_is_compared_without_the_class(found, whole):
     assert (r["estimate"], r["interval_95"]) == (about(0.06875), about(-0.014167, 0.152917))
     assert (r["combinations"], r["of"], r["pairs"], r["all_products"]) == (3, 12, 8, about(0.151875))
     assert found.closed["without_class_by_pair"][0]["by_pair"] == about(-0.0275, -0.0175, -0.0075, 0.0025, 0.12375, 0.14125, 0.15875, 0.17625)
-    by_level = {name: {(r["curve"], r["level"]): r["combinations"] for r in rows["class_by_level"]} for name, rows in (("open", found.tables), ("closed", found.closed))}
-    assert by_level == {"open": {("f_S up", 0): 3, ("f_S up", 2): 7}, "closed": {("f_S up", 0): 3, ("f_S up", 1): 5, ("f_S up", 2): 7}}
+    by_level = {name: {(r["curve"], r["level"]): r.get("combinations") for r in rows["class_by_level"]} for name, rows in (("open", found.tables), ("closed", found.closed))}
+    assert by_level == {"open": {("f_S up", 0): 3, ("f_S up", 2): None}, "closed": {("f_S up", 0): 3, ("f_S up", 1): 5, ("f_S up", 2): 7}}
 
 
 HOLDS_ZERO = "Without these products, C2.2's 95% interval holds zero."
@@ -1462,13 +1479,60 @@ LEAD_TIME = (
     "At a lead time of two days, pto earned 0.870 of the optimum on an erratic product with a four-day life. On the two other cases with longer leads, a ten-day life at three days and a "
     "non-perishable at four, it earned 0.970 and 0.990. For erratic short-life products pto's curve may therefore lie too low, which leans towards the trained policy.")
 SHORTER = (
-    "Shorter lives bring more products into the class on which pto missed its standard: 7 of the 12 product-and-world combinations at the outermost level by their true life, against 3 without "
+    "Shorter lives bring more products into the class on which pto missed its standard: {} of the 12 product-and-world combinations at the outermost level by their true life, against {} without "
     "shift. For them pto's curve may lie too low, which leans towards the trained policy.")
+CAN_BRING = (  # the integrity-auditor's words, event 4569
+    "Shorter lives can bring more products into the class on which pto missed its standard. Without shift it has {} of the 12 product-and-world combinations. How many it has at the outermost level "
+    "is not given, because the class then has fewer than five products. For them pto's curve may lie too low, which leans towards the trained policy.")
+FEW_THERE = ("held back: at this level the class has fewer than five products, and the number without shift would be a count inside it; the number is in "
+             "blobs/closed.json")
 
 
 def test_the_sentences_beside_c22_and_beside_two_curves_against_the_planner(found):
     assert said(found, "S14 C2.2") == [FOURTEEN.format("0.981", "0.910", "0.890", "0.870"), HOLDS_ZERO]
-    assert said(found, "S14 H4 pto d_L up") == [LEAD_TIME] and said(found, "S14 H4 pto f_S up") == [SHORTER]
+    assert said(found, "S14 H4 pto d_L up") == [LEAD_TIME] and said(found, "S14 H4 pto f_S up") == [CAN_BRING.format(3)]
+
+
+FEWER = {W1: {"dispersion": [0.5, 0.4, 0.51, 3.0, 3.0, 3.0]}, W2: {"dispersion": [0.5, 0.4, 2.0, 3.0, 3.0, 3.0]}}
+IN_THE_CLASS = {  # what differs from section 1's worlds; the class at f_S = 2: its different items; the combinations without a shift and there
+    "four items": ({}, 4, 3, 7),
+    "two items, as without a shift": (FEWER, 2, 3, 3),
+    "one item": (FEWER | {W2: {"dispersion": [0.5, 0.4, 3.0, 3.0, 3.0, 3.0], "zero_share": [0.0] * 6}}, 1, 2, 2),
+    "five items": ({W1: {"dispersion": [0.5, 0.4, 0.51, 0.3, 0.3, 0.2], "shelf_life": [3, 0, 5, 6, 10, 9]},
+                    W2: {"dispersion": [0.5, 0.4, 2.0, 0.3, 0.3, 0.2], "shelf_life": [3, 0, 5, 6, 10, 9]}}, 5, 3, 9),
+    "five items, as without a shift": (FEWER | {W2: {"dispersion": [0.5, 0.4, 2.0, 0.3, 0.2, 3.0], "shelf_life": [3, 5, 5, 5, 5, 9]}}, 5, 6, 6),
+    "no item": ({w: {"dispersion": [3.0] * 6, "zero_share": [0.0] * 6} for w in (W1, W2)}, 0, 0, 0)}
+
+
+@pytest.mark.parametrize("worlds, items, n, n_J", IN_THE_CLASS.values(), ids=IN_THE_CLASS)
+def test_the_number_at_the_outermost_level_is_held_back_where_the_class_has_one_to_four_items(tmp_path, monkeypatch, worlds, items, n, n_J):
+    """Event 4569, D-0501. The number without a shift stands always, and whether the other one differs from it decides nothing. The copy has the same."""
+    far = [P.in_class(S.world("w", "shift", m, shift={"factor": "f_S", "value": 2}, **worlds.get(w, {})), true_life=True) for w, m in ((W1, 1), (W2, 3))]
+    assert (np.any(far, axis=0).sum(), np.sum(far)) == (items, n_J)
+    shop, few, place = S.Shop(tmp_path, monkeypatch, worlds), 0 < items < 5, "S14 H4 pto f_S up"
+    shop.play(study={"f_S": (1.5, 2)})
+    for first in False, True:
+        res = added(shop, ("H2", "H4"), first=first)
+        note = f"only the number{' without shift is' if few else 's without shift and at the outermost level are'} open; the others are in blobs/closed.json"
+        assert res.tables["class_by_level"] == [{"curve": "f_S up", "level": 0, "combinations": n, "note": note}, {"curve": "f_S up", "level": 2, **(
+            {"note": FEW_THERE} if few else {"combinations": n_J, "note": note})}]
+        assert [r["combinations"] for r in res.closed["class_by_level"]][::2] == [n, n_J]
+        assert {k: v for k, v in res.claims.items() if k.startswith("class_by_level")} == {
+            f"class_by_level.f_S.up.{j}.combinations": str(x) for j, x in ((0, n), (2, n_J)) if j == 0 or not few}
+        assert said(res, place) == [CAN_BRING.format(n) if few else SHORTER.format(n_J, n)]
+        assert [r["text"] for r in res.closed["sentences"] if r["place"] == place] == [SHORTER.format(n_J, n)] * few
+
+
+def test_the_open_files_do_not_tell_whether_shorter_lives_added_to_a_small_class(tmp_path):
+    """Event 4569: with three combinations without a shift, seven at the outermost level in one campaign and three in the other. The copy tells nothing either."""
+    res = []
+    for name in "four items", "two items, as without a shift":
+        with pytest.MonkeyPatch.context() as patch:
+            shop = S.Shop(tmp_path / str(len(res)), patch, IN_THE_CLASS[name][0])
+            shop.play(study={"d_L": (2, 4), "f_S": (1.5, 2)})
+            res.append([added(shop, ("H2", "H4"), first=first) for first in (False, True)])
+    assert [opens(x) for x in res[0]] == [opens(x) for x in res[1]]
+    assert [row(x.closed["class_by_level"], level=2)["combinations"] for of in res for x in of] == [7, 7, 3, 3]
 
 
 def test_the_figures_of_the_twenty_cases_come_from_the_official_run(whole):
@@ -1990,7 +2054,7 @@ def opens(res):
     return json.dumps([res.tables, res.claims, res.sentences, res.groups], default=str)
 
 
-KEPT = {"on", "comparison", "figure", "group", "arm", "items", "note", "part", "kind"}  # a closed row: which it is, its number of items and where the rest is
+KEPT = {"on", "comparison", "figure", "group", "arm", "items", "note", "part", "kind", "curve", "level"}  # a closed row: which it is, its number of items and where the rest is
 STILL = ("Class H* cannot learn the gain of setting each SKU at its best static grid price, by construction (4.10). How large that gain is on these test pairs is not public, because it "
          "rests on 4 items with a drawn price elasticity; so we cannot say here how it compares with C2.1's difference.")
 
@@ -2000,14 +2064,14 @@ def closed_rows(tables):
 
 
 def test_what_is_open_and_what_is_closed_with_six_items(found):
-    closed = {(name, r.get("group") or r.get("part") or r.get("kind") or r.get("figure") or r["on"]) for name, r in closed_rows(found.tables)}
+    closed = {(name, r.get("group") or r.get("part") or r.get("kind") or r.get("figure") or r.get("on") or r["curve"]) for name, r in closed_rows(found.tables)}
     assert closed == {*((name, g) for name in ("pricing_share", "price_labels_by_source") for g in SOURCES), *(("static_gain", g) for g in ("whole store", *SOURCES)),
-                      *(("gap_by_item", p) for p in ("naive's losses alone", "short", "medium", "non_perishable")),
+                      *(("gap_by_item", p) for p in ("naive's losses alone", "short", "medium", "non_perishable")), ("class_by_level", "f_S up"),
                       *(("without_naives_losses", f) for f in ("NS_dev(heuristic)", "PS_dev")), *(("gap_by_kind", k) for k in ("restricted", "age-blind")),
                       *(("markdown_zero", on) for on in (*LISTS, *(f"{key} up, level {j}" for key in ("d_L", "f_S") for j in (1, 2))))}
     kinds = [(name, r) for name, r in closed_rows(found.tables) if name == "gap_by_kind"]
     assert {r["on"] for _, r in kinds} == {*LISTS, "f_S up, level 1", "f_S up, level 2"}, "at the levels of the lead time every kind that is played is played in both stores"
-    assert {r["note"] for _, r in kinds} == {ONE_STORE} and {r["note"] for name, r in closed_rows(found.tables) if name != "gap_by_kind"} == {TOO_FEW}
+    assert {r["note"] for _, r in kinds} == {ONE_STORE} and {r["note"] for name, r in closed_rows(found.tables) if name != "gap_by_kind"} == {TOO_FEW, FEW_THERE}
     assert all({k for k, v in r.items() if v not in ("", None)} <= KEPT | ({"pairs"} if r["note"] == ONE_STORE else set()) for _, r in closed_rows(found.tables))
     assert {r["items"] for _, r in closed_rows(found.tables) if r.get("group") in SOURCES} == {2}, "a closed row keeps its number of items"
     assert {r["part"]: r["items"] for name, r in closed_rows(found.tables) if name == "gap_by_item"} == {"naive's losses alone": 1, "short": 3, "medium": 2, "non_perishable": 1}
@@ -2023,7 +2087,7 @@ def test_a_group_with_enough_items_is_open(whole, monkeypatch):
     one of two with it, since the first would else follow from the others."""
     monkeypatch.setattr(P, "TEN", 2)
     res = added(whole)
-    assert {name for name, _ in closed_rows(res.tables)} == {"gap_by_item", "without_naives_losses", "gap_by_kind"}
+    assert {name for name, _ in closed_rows(res.tables)} == {"gap_by_item", "without_naives_losses", "gap_by_kind", "class_by_level"}, "S14's rule is five items (D-0501)"
     assert {r["kind"] for name, r in closed_rows(res.tables) if name == "gap_by_kind"} == {"restricted", "age-blind"}, "age-blind is on one item, in one store"
     assert {r["part"] for name, r in closed_rows(res.tables) if name == "gap_by_item"} == {"naive's losses alone", "medium", "non_perishable"}
     assert [row(res.tables["static_gain"], group=g)["mean"] for g in ("whole store", *SOURCES)] == ["0.075", "0.067", "0.040", "0.160"]
@@ -2299,6 +2363,7 @@ def test_every_open_figure_of_a_table_is_a_claim(shop, monkeypatch, ten, tables)
     assert (words["by_source.C2.1.difference.weak.interval_lies"], words["by_source.C2.1.difference.data.interval_lies_own_errors.ppo"]) == ("below zero", "above zero")
     assert want["rescored.lost_sale_penalty.0.5.C2.1.episodes_lost_to_own_errors.ppo"] == "1"
     assert ten == 10 or want["price_labels_by_source.P_test.data.ppo.share"] == "0.000"
+    assert ("without_class.C2.2.estimate_own_errors.ppo" in want) == any(k.startswith("seed_values.S14.") for k in want) == (ten == 2), "S14's row for a large group has all"
 
 
 def test_with_enough_drawn_items_the_stores_static_gain_is_open_and_no_sources(whole, monkeypatch):
@@ -2373,7 +2438,7 @@ def test_every_word_of_mine_is_on_the_page_that_prof_stats_reads():
 def test_the_pages_list_names_places_that_the_code_has():
     """Section 13's column "Where" is what a reviewer goes by."""
     rows = re.findall(r"^\| (E\d+) \| .* \| ((?:`[\w.]+`(?:, )?)+) \| .*$", (ROOT / "docs" / "review_responses" / "T3.7e-expected.md").read_text(), re.MULTILINE)
-    assert [name for name, _ in rows] == [f"E{i}" for i in range(1, 63)]
+    assert [name for name, _ in rows] == [f"E{i}" for i in range(1, 64)]
     for name, where in rows:
         for place in re.findall(r"`([\w.]+)`", where):
             owner, _, member = place.rpartition(".")
