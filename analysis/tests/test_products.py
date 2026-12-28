@@ -2087,7 +2087,7 @@ def test_a_group_with_enough_items_is_open(whole, monkeypatch):
     one of two with it, since the first would else follow from the others."""
     monkeypatch.setattr(P, "TEN", 2)
     res = added(whole)
-    assert {name for name, _ in closed_rows(res.tables)} == {"gap_by_item", "without_naives_losses", "gap_by_kind", "class_by_level"}, "S14's rule is five items (D-0501)"
+    assert {name for name, _ in closed_rows(res.tables)} == {"gap_by_item", "without_naives_losses", "gap_by_kind"}
     assert {r["kind"] for name, r in closed_rows(res.tables) if name == "gap_by_kind"} == {"restricted", "age-blind"}, "age-blind is on one item, in one store"
     assert {r["part"] for name, r in closed_rows(res.tables) if name == "gap_by_item"} == {"naive's losses alone", "medium", "non_perishable"}
     assert [row(res.tables["static_gain"], group=g)["mean"] for g in ("whole store", *SOURCES)] == ["0.075", "0.067", "0.040", "0.160"]
@@ -2364,6 +2364,7 @@ def test_every_open_figure_of_a_table_is_a_claim(shop, monkeypatch, ten, tables)
     assert want["rescored.lost_sale_penalty.0.5.C2.1.episodes_lost_to_own_errors.ppo"] == "1"
     assert ten == 10 or want["price_labels_by_source.P_test.data.ppo.share"] == "0.000"
     assert ("without_class.C2.2.estimate_own_errors.ppo" in want) == any(k.startswith("seed_values.S14.") for k in want) == (ten == 2), "S14's row for a large group has all"
+    assert {k for k in want if k.startswith("class_by_level")} == {"class_by_level.f_S.up.0.combinations"}, "its count at the outermost level needs five items, whatever TEN is"
 
 
 def test_with_enough_drawn_items_the_stores_static_gain_is_open_and_no_sources(whole, monkeypatch):
