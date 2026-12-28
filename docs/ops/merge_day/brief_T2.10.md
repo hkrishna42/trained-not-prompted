@@ -28,11 +28,14 @@ It prints nothing. If it stops, the task is blocked with the exact error. The pa
 
 - The held-out comparison is the dev window at the train-and-dev stores, simulated from the selection fit. That window also chose the specification. The
   comparison with the worlds as written is in-sample. The test stores were not compared (event 2887).
-- Where the simulator is unlike the data comes first, row by row, before anything that is within the limit. "Not settled" is no sign of a fault and no
-  confirmation. Rows of daily sales, zero days and high days come from the same counts: one fault can show in all three, and several rows within the limit
-  are not separate confirmations (event 3366).
-- On simulated sales a right simulator, once fitted, had too few zero days in volume groups 4 and 5 (development sets, event 3838). The text says so
-  beside those rows, with the count's figures.
+- Where the simulator is unlike the data comes first, row by row, before anything that is within the limit. Rows of daily sales, zero days and high days
+  come from the same counts: one fault can show in all three, and several rows within the limit are not separate confirmations (event 3366).
+- From "not settled" the text draws no conclusion of its own. It gives the row's two rates from the count, as the report does: how often a right
+  simulator was called so, and how often one wrong by exactly the limit. They lie far apart for daily sales, zero days, high days and prices, and close
+  together for weekdays only. The count's simulated days are independent. If the recorded weeks hang together, a right simulator gets this verdict more
+  often, by an amount that nobody knows (prof-stats, round 3 of T2.10a; an earlier form of this line called the verdict "no sign of a fault").
+- On simulated sales a right simulator, once fitted, had too few zero days in volume groups 4 and 5 (development sets, event 3838), and in the count
+  also in group 3 of `zinb`. The text says so beside those rows, with the count's figures.
 - For a light tail in the slowest group the report will say that the calibration's own error is smaller than a tenth of the limit (median over the
   sets). That is true, and a reader will take it to mean that the calibration is not the cause. In the count the passes follow that error from set to
   set (prof-stats, round 3 of T2.10a). The text says so in a sentence marked as added after the count. Its figures come from a registered analysis of
