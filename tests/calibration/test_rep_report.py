@@ -382,6 +382,14 @@ def test_more_than_half_rest_on_their_department(home):
     assert f"{HALF}, and their standard errors are probably too small." in text and record["questions_for_hari"]["drawn_skus"] is True
 
 
+def test_the_questions_say_what_they_leave_out(home):
+    """The fit's code asks a department whether its spread is at its floor only if it has five items or more."""
+    drawn = lambda n: fit.drawn_report(["A"], [{"told": {"items": n, "omega_at_floor": True}}], [{"dept": "A", "source": "data", "rests_on": "own"}] * n, {})["drawn_skus_by_omega"]["by_dept"]["at_its_floor"]["drawn_skus"]
+    assert (drawn(5), drawn(4)) == (5, 0)
+    assert ('Added after the read: the answers count small groups too, but for one part. Whether a spread is at its floor is not asked of a department with one to four items (6.2), so a "no" on the drawn SKUs does not cover '
+            "that. There calibration-analyst looks in the fit's closed file, and the answer goes to the lead and the integrity-auditor only.") in part(home.write()[0], "## 11.", "## 12.")
+
+
 def test_what_no_end_means(home):
     means = 'Added after the read: "no end" means that another of these estimates is zero or above for so many of the SKUs that nothing bounds the size of the elasticity from below.'
     f = fitted(of(30, 4, 9, 5, 2))
@@ -424,7 +432,7 @@ def test_the_second_sign(home, largest, there):
     assert "| Items with at least 28 such days | Largest lift |" in text and "no evidence by itself and no reason to change the fit" in text  # D-0445, point 1
 
 
-ONLY = "goes to the lead and the integrity-auditor only"
+ONLY = "The answer goes to the lead and the integrity-auditor only"  # of section 8; section 11 says "the answer goes"
 
 
 def test_a_closed_sign_is_left_to_the_closed_file(home):
