@@ -216,6 +216,15 @@ def test_the_profile():
     assert 0.1 + 0.7 < 0.8 and [at("pac-A", tau, odd)["share"] for tau in (0.79, 0.80, 0.81)] == ["1.000", "0.500", "0.000"], "at the grid point but for rounding"
 
 
+@pytest.mark.parametrize("seeds, begins", [(1, "With one seed per world"), (2, "With two seeds per world"), (4, "With 4 evaluation seeds per world"), (6, "")])
+def test_the_profile_has_the_warning_of_its_pairs(seeds, begins):
+    """7.3 wants it with every bootstrap interval on few seeds, and these bands are such intervals (prof-stats' first finding)."""
+    pairs = [(w, s) for w in C.WORLDS for s in range(seeds)]
+    found = D.profile(light(ARMS, pairs), ALL, pairs, set())
+    assert {r["arm"] for r in found} == {*ALL} and {r["warning"] for r in found} == {D.warning(pairs)}
+    assert D.warning(pairs).startswith(begins) and bool(D.warning(pairs)) == bool(begins)
+
+
 def test_the_rows_per_world_and_per_store():
     found = {(r["level"], r["name"], r["arm"]): r for r in D.per_world(light(ARMS), ALL, PAIRS, set())}
     for name, arm, *expected in ((W1, "heuristic", "0.485", "0.485", "148.5", 4), (W1, "ppo", "0.700", "0.700", "170.0", 40),
@@ -238,6 +247,9 @@ def test_the_warning_for_few_seeds(seeds, words):
     pairs = [(f"W{i}", s) for i in range(6) for s in range(seeds)]
     assert D.warning(pairs) == words
     assert D.warning(pairs, dev=True) == f"{words} It also conditions on the 6 development worlds and says nothing about other stores.".strip()
+    several = words.replace("so this interval is", "so these intervals are")
+    assert D.warning(pairs, many=True) == several
+    assert D.warning(pairs, dev=True, many=True) == f"{several} They also condition on the 6 development worlds and say nothing about other stores.".strip()
 
 
 # ------------------------------------------------------------------------------------------------ 4. the second list
@@ -311,6 +323,7 @@ def test_the_short_phrases_are_the_texts():
     warnings = [D.warning([("W1", s) for s in range(n)]) for n in (1, 2, 5)]
     phrases = ("no evaluation-seed variance", "these intervals are too narrow (roughly 83% coverage, an analytic approximation)", "the within-world variance is understated by a factor of about 0.8")
     assert all(phrase in warning and phrase in text for phrase, warning in zip(phrases, warnings, strict=True))
+    assert D.warning(worlds_of(*[5] * 6), dev=True, many=True).partition(". ")[2].replace("development", "dev").rstrip(".") in text
     assert D.second_list("S1", data([0.1] * 8, np.zeros(8)))["says"] in text and D.CURSE.partition(" {")[0] in text
 
 
@@ -431,6 +444,7 @@ def test_the_tables_on_both_sets_of_pairs(campaign):
         found = {where: list(dict.fromkeys(r["arm"] for r in rows(res, name, on=where))) for where in ("P_test", "P_LLM")}
         assert found == {"P_test": tier1, "P_LLM": tier1 + models}, name
         assert {(r["on"], r["of_pairs"], r["which"]) for r in rows(res, name)} == {("P_test", 8, ""), ("P_LLM", 8, "on the pairs that the model arms played")}
+        assert {r["warning"] for r in rows(res, name) if "mark" not in r} == {D.warning(PAIRS)}, name
     first = {(r["on"], r["arm"]): r["iqm"] for r in rows(res, "per_world", level="world", name=W1)}
     assert (first["P_test", "heuristic"], first["P_LLM", "heuristic"], first["P_LLM", "llm-A"]) == ("0.485", "0.485", "0.185")
     captions = said(res, where="caption")
