@@ -166,11 +166,10 @@ TO_COME = [
                     print(*later, sep="\\n", file=days, flush=True)
                 return msg
 ''')], [f"{DAYS}each_answer_is_on_disk_before_the_arm_hears_the_next_morning"]),
-    # The line is written before the day is played, so the profit in it is that of the day before.
-    ("a line of the file has the day's profit too", [
-     (RUNNER, "actions, truncated, otherwise = [], False, 0\n", "actions, truncated, otherwise, profit = [], False, 0, 0.0\n"),
-     (RUNNER, 'keep({"day": day, "action": a})', 'keep({"day": day, "action": a, "profit": float(profit)})'),
-     (RUNNER, "obs, _, terminated, truncated, info = view.step(a)", "obs, profit, terminated, truncated, info = view.step(a)")], [f"{DAYS}each_answer_is_on_disk_before_the_arm_hears_the_next_morning"]),
+    # Not as on llm-engineer's page: the arm's view returns no reward, so his edit ended the run with a TypeError before the test could see a
+    # profit. The line is written before the day is played, so this is the profit of the days before.
+    ("a line of the file has the day's profit too", [(RUNNER, 'keep({"day": day, "action": a})', 'keep({"day": day, "action": a, "profit": env._reward[:day].sum()})')],
+     [f"{DAYS}each_answer_is_on_disk_before_the_arm_hears_the_next_morning"]),
     ("the run has one file for all its episodes", [(RUNNER, NAME, 'run_dir / "blobs" / "days.jsonl" if ids and not client else None'), (RUNNER, OPENS, 'open(days_file, "a")')], [f"{DAYS}there_is_one_file_for_each_episode_and_it_stays_with_the_run"]),
     ("the days are not flushed to the disk", [(RUNNER, "                    os.fsync(days.fileno())\n", "")], [f"{DAYS}each_day_is_flushed_to_the_disk"]),
     ("episode() names the file itself, by the world and the seed", [(RUNNER, PLACE,
