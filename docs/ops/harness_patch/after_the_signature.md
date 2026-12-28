@@ -2,8 +2,10 @@
 
 `S` is the event number of Hari's signed `kit approve`. Nothing below is done before it stands in the ledger with a valid signature.
 
-1. **The patch.** Hari's own command has applied it. The lead commits the changed harness files by name, then runs `make test-harness-pinned`, `./h check` and
-   `./h freeze verify`. If one of them fails, stop and tell Hari; nothing else on this page goes on.
+1. **The patch.** Hari's own command has applied it. First the lead compares the approval: it names tree 2689fd627abc over 254 files and the words of
+   `signed_words.txt` (red-team, event 4004). Another tree means that something else was signed. Then the lead commits the changed harness files by name, at once, because a run
+   that starts before that counts as changed code, and runs `make test-harness-pinned`, `./h check` and `./h freeze verify`. If one of these four fails, stop and tell Hari;
+   nothing else on this page goes on.
    Then `git check-ignore -v` on a `by_sku.jsonl`, an `llm_calls.jsonl` and a file under `trajectories/` in a run folder: each must be matched (part E4). **T2.6 does not start
    before that** (integrity-auditor, event 3385 and its third report on T3.3b).
    Every agent's worktree merges main before its next `./h`: an old `tools/harness.py` would write to the same ledger by the old rules. No official run starts while
@@ -29,7 +31,7 @@
    | T3.6, T4.4 | depend on T3.3e too: the keep rule of protocol 4.2 is one program for every loop | T3.3e's reason |
    | T2.12, T4.4 | depend on T2.9c too: the text's gaps on tuning attempts are settled before the first official run and before the prompts are tuned | event 3972, T2.9c's reason |
    | T3.5b | the counts that an arm's process hands back; two repaired tests; `llm.mock` in a retry from file; an episode that goes on from its file in more than one further run; a lost file and the days asked anew; an official run of any arm starts from the main checkout; what the reviews of T3.5a and T3.3b left | events 3638, 3647, 3750, 3776, D-0381, D-0389, D-0400, D-0406 |
-   | T3.7f | 7.6, H4's condition 1 and 13.4's title under more than one closing note; which failures count; a file that somebody removed; a model that its own errors put behind; a run under a waiver of the harness does not count and is printed with its reason | events 3618, 3750, 3756, D-0381, D-0389, protocol 10.10 |
+   | T3.7f | 7.6, H4's condition 1 and 13.4's title under more than one closing note; which failures count; a file that somebody removed; a model that its own errors put behind; a run under a waiver of the harness does not count and is printed with its reason; the code stops at a waived run of a block that no decision of 10.4 names, reviewed by prof-stats and the integrity-auditor and approved by Hari | events 3618, 3750, 3756, D-0381, D-0389, protocol 10.10; red-team, event 4004, finding 3 |
    | T4.6 | depends on T4.6a, which has its code; the fallback days and the ends of the process on file | T4.6a's reason; event 3619, protocol 10.10 |
    | T5.6 | the integrity-auditor's recount of the fallback days in `sft-v1`, on file before the run that is cited | event 3705 |
 
@@ -40,6 +42,16 @@
    a test, shift or variant world. So H1's detectable difference (protocol 7.8) can be printed only if T4.4's attempts and the analysis of them are over before T3.7 starts; if not, 7.8's
    way without a number holds. The lead decides on that order before T4.4 begins. T4.4's loop runs in the main checkout, with a commit for each attempt: in a
    worktree every attempt would be a trial (event 3971).
+   The decision behind a design figure lists the worlds of every run under it, and the integrity-auditor looks at them before the figure is printed: the label says "from dev runs", and
+   the harness does not check that part (its third report on T0.10, finding 3).
 8. **The bucket of Q-028,** by run-operator. Until it exists there is one copy of the files that git ignores, on Hari's Mac. So the first official run of an arm that calls a
    model, and the first with files by item, waits until the bucket exists and a copy has been compared by hash.
 9. **T3.12 to T3.15,** the decisions before the four campaigns, name for each arm its freeze or, where it has none yet, the commit of its code.
+   T3.12's brief repeats the campaign's name of protocol 7.1, `calibration-v1`: by that name the harness knows that its runs go stale with `fit`, `realism` and `analysis` (the same report,
+   finding 4).
+
+## For the next change of the harness (no reason for a signature of its own)
+
+- A run's record names or refuses variables that begin with `UV_` or `PYTHON` (D-0414 (c); red-team, event 4004, finding 2). Until then the commands clear the two that matter themselves.
+- A waiver is refused if the one who waives has filed the decision that names the run, and the README's sentence at N1 says what the code does (the same report, finding 3).
+- B12's sign of a test lab does not follow `TMPDIR` (the same report, finding 6).

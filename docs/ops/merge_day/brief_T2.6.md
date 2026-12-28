@@ -24,7 +24,7 @@ protocol 3.5, 8.1, 8.2 and the rows T2.6 and T2.12 of 10.10, env_spec 13 and 14.
 
 ```
 ./h run exec --actor run-operator --arm worldgen --kind analysis --inputs <T2.4's run> --task T2.6 -- \
-    env PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 uv run --locked --no-editable python -m scripts.worlds \
+    env -u UV_WORKING_DIR -u UV_PROJECT PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 uv run --locked --no-editable python -m scripts.worlds \
     --params P/parameters.json --test-params P/test_store_parameters.json --operating configs/params/operating_t25.json \
     --calendar data/raw/m5/calendar.csv --secret S --secret-sha256 HASH --out worlds
 ```
@@ -38,7 +38,7 @@ protocol 3.5, 8.1, 8.2 and the rows T2.6 and T2.12 of 10.10, env_spec 13 and 14.
 ## 3. The repeat, by the second agent
 
 The same command with `--against worlds` in place of `--out worlds`, with their own new folder for `UV_PROJECT_ENVIRONMENT`
-(so that nothing installed for the first run is used; nothing compiled is, by the command: D-0382, D-0407), in a registered run that is started in the background, so that no time limit of a tool ends
+(so that nothing installed for the first run is used; nothing compiled is, by the command: D-0382, D-0407, D-0414), in a registered run that is started in the background, so that no time limit of a tool ends
 it, and with `TMPDIR` set to a new folder of their own. Exit status 0 means equal sets. Afterwards they look in that folder for `worlds-*`, delete it unopened if
 it is there, and say so in the ledger. It is made once now and once more right before G2 is requested, with the code that G2 is asked to freeze.
 

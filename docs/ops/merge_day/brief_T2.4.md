@@ -25,23 +25,24 @@ would be the draw. `E0` is a new folder, filled and looked at as `E` in section 
 
 ```
 ./h run exec --actor run-operator --arm world-secret --kind dev --task T2.6 -- \
-    env PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= UV_PROJECT_ENVIRONMENT=E0 UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 \
+    env -u UV_WORKING_DIR -u UV_PROJECT PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= UV_PROJECT_ENVIRONMENT=E0 UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 \
     uv run --locked --no-editable python -m scripts.draw_secret
 ```
 
 This takes the place of the command in event 3576 and of the one in the script's own head, which are older than D-0407 and lack the three
-variables or two of them (test-engineer's review of T2.4c, finding 1). Nobody opens `world-secret.txt` or prints it; the run's log and record have
+variables or two of them (test-engineer's review of T2.4c, finding 1). `-u UV_WORKING_DIR -u UV_PROJECT` is D-0414's: with one of them set in
+the shell uv would play another folder's code. Nobody opens `world-secret.txt` or prints it; the run's log and record have
 its SHA-256 only.
 
 ## 2. The run
 
 run-operator makes it from main, with the command that calibration-analyst gives it. `E` is a new folder. Right before the first run it is filled from
 uv.lock (`env UV_PROJECT_ENVIRONMENT=E UV_NO_EDITABLE=1 uv sync --locked --no-editable`), and then the auditor makes its look at it, the two `.pth` files
-included (D-0407):
+included (D-0407, D-0414):
 
 ```
 ./h run exec --actor run-operator --arm calibration --kind dev --config configs/params/operating_t25.json --task T2.4 -- \
-    env PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= UV_PROJECT_ENVIRONMENT=E UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 \
+    env -u UV_WORKING_DIR -u UV_PROJECT PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= UV_PROJECT_ENVIRONMENT=E UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 \
     uv run --locked --no-editable \
     python -m analysis.calibration.fit data/raw/m5
 ```
