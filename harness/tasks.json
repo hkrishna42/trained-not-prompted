@@ -486,7 +486,7 @@
    "deps": [
     "T3.7"
    ],
-   "accept": "One registered analysis run produces normalised scores, interquartile means, stratified bootstrap intervals, performance profiles, paired differences and a per-world table; each headline number is a registered claim.",
+   "accept": "One registered analysis run produces normalised scores, interquartile means, stratified bootstrap intervals, performance profiles, paired differences and a per-world table; each headline number is a registered claim. Also (T2.5a's review, c): S9's report gives beside the ranking the number of perishable SKUs that fail env_spec 7.1's test at a smallest case of 12, as a number only.",
    "review": [
     "prof-stats"
    ],
@@ -848,7 +848,7 @@
    "deps": [
     "T3.8"
    ],
-   "accept": "docs/paper/claims_map.md links every claim the paper will make to a registered claim, a generated figure or a verified citation, and lists what the paper does not claim.",
+   "accept": "docs/paper/claims_map.md links every claim the paper will make to a registered claim, a generated figure or a verified citation, and lists what the paper does not claim. Also (T2.5a's review, a, b and d): wherever the paper cites T2.5a's share check it says that the check was made at the calibrated margins, at the chain's mean sales rate and with steady demand, and points to the write-off rate and the unstocked share of protocol 13.5; neither ratio of the check is quoted as agreement with its source.",
    "review": [
     "prof-advisor"
    ],

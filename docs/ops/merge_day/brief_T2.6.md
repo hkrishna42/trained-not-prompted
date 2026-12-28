@@ -13,7 +13,7 @@ State of 28 December 2026, 21:45 UTC. The lead holds each row once more against 
 |---|---|---|
 | T2.4 is closed. The fit draws 11 SKUs, so D-0334's case of one to four does not arise | events 4824 and 4829; `drawn_skus` in R-20261228-151524-51529e | met |
 | Q-043, how the paper speaks about prices, is answered before any policy plays a world (event 4334) | Hari chose (a), events 4767 and 4768; it changes no world | met |
-| T2.5a's share check is closed, and so is every decision that follows from it (protocol 10.1). The run says 0 of 30 in the nominal cell | prof-or's review and the task's end | **open** |
+| T2.5a's share check is closed, and so is every decision that follows from it (protocol 10.1). The run says 0 of 30 in the nominal cell | events 4835 and 4837; no decision follows from it | met |
 | four lines stand in the top-level `.gitignore`: `results/**/blobs/`, `results/**/trajectories/`, `results/**/llm_calls.jsonl`, `results/**/by_sku.jsonl` | the file; Q-039 (1), event 4741 | met |
 | Q-035: a registered run refuses a command that sets a HARNESS_ variable, and the harness drops GIT_ variables | patch B12, event 4737; `tools/harness.py` | met |
 | Q-039, point 3: real list prices may go to a provider (a), so the generator needs no fifth input. Nothing is sent before T4.3 | event 4741 | met |
