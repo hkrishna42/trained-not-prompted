@@ -492,9 +492,10 @@ def test_counts_that_are_not_whole_numbers_under_5_1s_names_fail_the_run(tmp_pat
     ("__main__.encode = lambda msg: '{\"said by the arm\": 1}'", "gives another answer than"),
     ("__main__.loaded_files = lambda names: [__main__.ROOT / 'said by the arm']", "says it loaded a file that is not under")])
 def test_an_answer_that_was_not_asked_for_fails_the_run_and_is_not_repeated_there(tmp_path, monkeypatch, does, says):
-    """git keeps the run's own output, and what an arm says can show single items of a store built from M5 (D-0307, D-0331)."""
+    """git keeps the run's own output, and what an arm says can show single items of a store built from M5 (D-0307, D-0331).
+    The arm takes the runner in its process from sys.modules, since the static check refuses import __main__ (D-0348)."""
     plant(monkeypatch, tmp_path / "tree", {"experiments/arms/odd.py":
-          f"import __main__\n{FAKE_PPO}\nplain = make\ndef make(*given):\n    {does}\n    return plain(*given)\n"})
+          f"import sys\n__main__ = sys.modules['__main__']\n{FAKE_PPO}\nplain = make\ndef make(*given):\n    {does}\n    return plain(*given)\n"})
     with pytest.raises(RuntimeError, match=says) as e:
         ev.play("odd", world(), 0, kind="dev", run_id="R", campaign=None)
     assert "said by the arm" not in str(e.value)
