@@ -32,13 +32,13 @@ def table(out, name):
         return list(csv.DictReader(f))
 
 
-def answer(A, lab, out, **config):
+def answer(A, lab, out, more=(), **config):
     """What a run of this copy of confirm.py gives, or the words with which it refuses. After a refusal nothing is on disk."""
     kept, lab.config = lab.config, lab.config | config
     try:
         c = checked(lab)
         res = A.results(c, ("H2",))
-        A.write(res, c, sorted(res.used), out, constructed=True)
+        A.write(res, c, sorted(res.used), out, constructed=True, more=more)
     except R.Refused as e:
         assert not out.exists()
         return str(e)
@@ -119,6 +119,38 @@ def test_an_episode_above_its_bound_under_the_first_closing_note(tmp_path, arm, 
     assert row["comparison"] == "none" and "above the hindsight bound" in row["result"] and "4.5" in row["result"], "case 8"
 
 
+ITEM, OTHER = f"ppo/{W1}/1/103", f"ppo/{W1}/3/103"
+
+
+def an_item_too(root):
+    """T3.7e's E47: the run of training seed 103 was stale and was played again. Under the first closing note EPISODE was above its bound, and ITEM was on one of
+    its items alone. (the laboratory, the decision)"""
+    lab = with_one_above(root)
+    d = lab.decision("A fault that a profit above its bound showed; the run is stale (10.6).")
+    played_again(lab, "ppo", d, tseed=103, change=put(profit=168.5))
+    lab.close(1, after=d)
+    return lab, d
+
+
+def named(A, lab, d, root):
+    """What a run gives whose configuration names ITEM, then the three episodes, then OTHER alone, which was never above a bound."""
+    def more(res, c):  # as products.add holds each item against its own bound
+        A.hold_to_bound(res, c, {ITEM} if c.records["ppo", W1, 2, 103]["profit"] > 250 else set())
+    return [answer(A, lab, root / str(i), (more,), above_bound=dict.fromkeys(names, d)) for i, names in enumerate(((ITEM,), (ITEM, EPISODE, OTHER), (OTHER,)))]
+
+
+def test_a_name_for_an_item_that_was_above_its_bound_under_the_first_closing_note(tmp_path):
+    """Section 12 of T3.7e's page. Such a name covers something. One that is above no bound, neither now nor then, is still refused, and so is that of a whole
+    episode that was above it then alone. If nothing could be worked out for that note, the refusal says so."""
+    covers, idle, alone = named(A, *an_item_too(tmp_path / "lab"), tmp_path)
+    assert not isinstance(covers, str), covers
+    head, *rest = table(tmp_path / "0", "first_closing_note")
+    assert covers["res"].above == set() and EPISODE in head["result"] and [r["comparison"] for r in rest] == [r["comparison"] for r in table(tmp_path / "0", "confirmatory")]
+    assert idle == f"`above_bound` names {EPISODE}, {OTHER}, and no episode there is above the bound (E26)"
+    assert alone == (f"`above_bound` names {OTHER}, and no episode there is above the bound (E26). It could not be held against the first closing note, since nothing could "
+                     f"be worked out for it: one episode is above the hindsight bound of its pair: {ITEM}. A beaten bound is a fault to repair first (D-0345; event 3453, E26)")
+
+
 def test_the_head_of_the_copy_has_a_line_for_each_decision():
     assert A.before_the_repair({"b": "D-0903", "c": "D-0902", "a": "D-0903"}) == [
         "Before the repair under D-0902: one episode was above the hindsight bound (c).", "Before the repair under D-0903: 2 episodes were above the hindsight bound (a, b)."]
@@ -178,7 +210,10 @@ FAULTS = {  # what is wrong: (the words of confirm.py, what replaces them)
     "a name covers every episode": ("over = sorted(found - named.keys())", "over = sorted(() if named else found)"),
     "the fallback passes like the rest": ('named = {} if c.log.config.get("fallback") else c.log.config.get("above_bound", {})',
                                           'named = c.log.config.get("above_bound", {})'),
-    "a name that covers nothing is accepted": ('idle = sorted(config.get("above_bound", {}).keys() - res.above)', "idle = []")}
+    "a name that covers nothing is accepted": ('idle := sorted(config.get("above_bound", {}).keys() - res.above - by_item)', "idle := []"),
+    "a name for an item that was above its bound under the first closing note alone is refused": ("res.above - by_item", "res.above"),
+    "a name for a whole episode that was above it then alone is accepted": ('then.above - {*held_to_the_bound(at_the_time)["above"]} if at_the_time else set()', "then.above"),
+    "the refusal does not say that nothing could be worked out for that note": ("if isinstance(before, str) else", "if False else")}
 
 
 def cases(A, lab, d, root):
@@ -191,10 +226,13 @@ def cases(A, lab, d, root):
 
 
 def test_each_planted_fault_makes_an_answer_wrong(tmp_path):
-    lab = with_one_above(tmp_path / "lab")
+    lab, (repaired, by) = with_one_above(tmp_path / "lab"), an_item_too(tmp_path / "repaired")
     d, source = lab.decision("The episode above the bound was examined."), Path(A.__file__).read_text()
-    right = cases(A, lab, d, tmp_path / "right")
-    assert [isinstance(x, str) for x in right] == [True, False, True, True, True] and right[1] == [f"not available ({d})", ""]
+
+    def found(A, root):
+        return cases(A, lab, d, root), [x if isinstance(x, str) else "written" for x in named(A, repaired, by, root / "named")]
+    right = found(A, tmp_path / "right")
+    assert [isinstance(x, str) for x in right[0]] == [True, False, True, True, True] and right[0][1] == [f"not available ({d})", ""] and right[1][0] == "written"
     for i, (name, (old, new)) in enumerate(FAULTS.items()):
         assert source.count(old) == 1, name
         file = tmp_path / f"faulty{i}.py"
@@ -203,7 +241,7 @@ def test_each_planted_fault_makes_an_answer_wrong(tmp_path):
         faulty = sys.modules[file.stem] = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(faulty)
         faulty.TEST_WORLDS, faulty.TEST_SEEDS = 2, 4
-        assert cases(faulty, lab, d, tmp_path / file.stem) != right, name
+        assert found(faulty, tmp_path / file.stem) != right, name
 
 
 # ----------------------------------------------------------------------------------------- 11: the fallback of 5.4

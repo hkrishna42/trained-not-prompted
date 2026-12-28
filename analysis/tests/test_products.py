@@ -2404,6 +2404,26 @@ def test_a_refusal_in_the_copy_for_a_first_closing_note_takes_this_part_alone(sh
 
 
 @pytest.mark.filterwarnings("ignore:.*found in sys.modules")
+def test_the_second_run_that_the_condition_on_e47_needs(shop, monkeypatch, tmp_path):
+    """prof-stats' condition (event 4047): the case above again, with nothing but `above_bound` changed in the configuration. This part is then in the copy, and
+    everything else is as it was."""
+    d, before, closed, _ = repaired(shop, monkeypatch, tmp_path / "one", {("pto", 3, 4): 18, ("pto", 3, 1): -18})
+    shop.lab.config["above_bound"] = {f"pto/{W1}/2/-": d}
+    after, _, closed_after = the_run(shop, monkeypatch, tmp_path / "two", ("H2", "H1"))
+    for name in "sentences", "claims":
+        one, two = (json.loads((tmp_path / run / f"constructed_{name}.json").read_text()) for run in ("one", "two"))
+        assert one == two and one, name
+    assert {name: rows for name, rows in after.items() if name in before} == before | {"first_closing_note_waits": before["waits"]}, "the row of what waits is gone"
+    assert {f"first_closing_note_{name}" for name in MINE & before.keys()} <= after.keys() - before.keys()
+    copy = closed_after.pop("first_closing_note")
+    assert closed_after == closed
+    for g, now, then in ("whole store", 0.151875, 0.151875), ("data", 0.256667, 0.279167), ("edge", 0.08, 0.035):
+        assert [row(x["by_source"], comparison="C2.2", figure="difference", group=g)["estimate"] for x in (closed, copy)] == about(now, then), g
+    small = [r for r in after["first_closing_note_by_source"] if r["group"] != "whole store"]
+    assert small and all(r["note"] == TOO_FEW and not r["estimate"] for r in small), "else the two runs would give a small group's value on the repaired episode"
+
+
+@pytest.mark.filterwarnings("ignore:.*found in sys.modules")
 def test_one_run_under_the_fallback_names_no_reference_planner(shop, monkeypatch, tmp_path):
     lab = shop.play(pilot=True, versions=True)
     lab.config |= {"fallback": YES, "fallback_words": WORDS | OF_CONFIRM}
