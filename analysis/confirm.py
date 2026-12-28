@@ -168,6 +168,8 @@ class Data:
     hindsight: np.ndarray   # its bound
     x: np.ndarray           # the shift size of each level
     names: dict = field(default_factory=dict)  # arm: how a sentence names it
+    no_bound: str = ""      # why no figure may read the hindsight bound, as no_bound() has it
+    top: str = "oracle"     # the arm that ends the gap: hindsight, with its bound, under 5.4's fallback
 
     own = property(lambda s: {arm: cause == OWN for arm, cause in s.cause.items()})
 
@@ -223,6 +225,8 @@ def applies(how, data):
     """Whether a rerun can differ from the main analysis at all: is an episode missing on a pair with a defined D?"""
     if how.beside:
         return not defined(data).all()
+    if how.scale == "NS_h" and data.top == "hindsight":
+        return False  # 7.5: under the fallback the main analysis has this normaliser already
     lacks = {arm: np.isnan(p[defined(data)]).any() for arm, p in data.profit.items()}
     if how.ten:
         return any(lacks[arm] for arm, p in data.profit.items() if p.shape[2] > 1)
@@ -349,6 +353,7 @@ class Outcome:
     above: Test | None = None     # and above minus delta, which favours a
     drawn: bool = False           # some test used drawn sign vectors, so there is a second seed
     able: bool = False            # its tests could have rejected with these pairs (event 2917)
+    gone: str = ""                # why a rerun with the hindsight bound is not made (E26)
 
     tests = property(lambda s: [t for t in (s.up, s.down, s.below, s.above) if t])
 
@@ -364,7 +369,7 @@ class Outcome:
 def outcome(data, alpha, how=MAIN, seed=SEED):
     main = scored(data, how).own[:, 0]
     if not len(main):
-        return Outcome(0)
+        return Outcome(0, gone=taken_away(data, how))
     more = again(data, how)
     values = {None: main, **{arm: s.own[:, 0] for arm, (s, _) in more.items()}}
     both = lru_cache(None)(lambda arm, null: p_values(values[arm], null, seed, how.stat))
@@ -384,9 +389,13 @@ def outcome(data, alpha, how=MAIN, seed=SEED):
     return o
 
 
+def taken_away(data, how):
+    return data.no_bound if how.scale == "NS_h" else ""
+
+
 def mark(o):
-    """What the results table says of tests that say nothing: 7.6 for a rerun (event 2917), W11 for the main analysis."""
-    return "no pair left" if not o.n else "" if o.able else "could not have rejected"
+    """What the results table says of tests that say nothing: 7.6 for a rerun (event 2917), W11 for the main analysis, E26 for the bound."""
+    return o.gone or "no pair left" if not o.n else "" if o.able else "could not have rejected"
 
 
 @dataclass(frozen=True)
@@ -398,6 +407,7 @@ class Unchecked:
     value: str = ""    # the rerun's estimate, printed
     of: str = ""       # which estimate of a curve
     beyond: str = ""   # the value tested, if the estimate lies on its other side
+    gone: str = ""     # why the rerun is not made (E26)
 
 
 def other_side(estimate, claims):
@@ -420,6 +430,9 @@ def could_not_check(items, among=1):
         out.append(WORDS["unable"].format(reruns=join(reruns), pairs=n_pairs(n), estimates=said))
     for how in dict.fromkeys(i.how for i in items if not i.n):
         found = [i for i in items if i.how == how and not i.n]
+        if found[0].gone:  # D9: 7.6 has no words for a rerun that a decision takes away
+            out.append(f"This could not be checked with {how.alone}, which is {found[0].gone}.")
+            continue
         whose = [i.of for i in found] if all(i.of for i in found) else [i.against for i in found] if len(found) < among else []
         out.append(WORDS["no pair for it"].format(rerun=" ".join([how.alone, *([join(whose)] if whose else [])])))
     return out
@@ -522,7 +535,7 @@ class Study:
             if claims and not o.able:
                 x = sign * o.estimate if o.n else 0.0
                 out.append(Unchecked(h, o.n, f"for {b} against {a}" if sign < 0 else f"against {b}", num(x) if o.n else "",
-                                     beyond=other_side(x, claims) if o.n else ""))
+                                     beyond=other_side(x, claims) if o.n else "", gone=o.gone))
         return out
 
     def differs(self, o, by_lead=False):
@@ -595,14 +608,16 @@ def compare(data, alpha):
 def left_out(data, how=MAIN):
     """The pairs that are out, each level and reason (5.4, 7.1, 8.4). For a rerun, those that its own denominator takes out of the
     main analysis (S5)."""
+    if how is not MAIN and taken_away(data, how):
+        return []
     if how is not MAIN:
         gone = defined(data) & ~defined(data, how)
-        bad = {"J_oracle is 0 or less": data.oracle[:, :1] <= 0} if how.scale == "share" else {
+        bad = {f"J_{data.top} is 0 or less": data.oracle[:, :1] <= 0} if how.scale == "share" else {
             "no episode of hindsight": np.isnan(data.hindsight), "D_h is 0 or less": data.hindsight - data.naive <= 0}
         return [{"pair": data.pairs[i], "level": int(j), "reason": reason} for reason, at in bad.items() for i, j in np.argwhere(at) if gone[i]]
     out, ok = [], scored(data).ok
     for i, j in np.argwhere(~ok[:, None] & np.ones_like(data.naive, bool)):
-        lacks = [name for name, v in (("naive", data.naive), ("oracle", data.oracle)) if np.isnan(v[i, j])]
+        lacks = [name for name, v in (("naive", data.naive), (data.top, data.oracle)) if np.isnan(v[i, j])]
         lacks += [arm for arm, p in data.profit.items() if np.isnan(p[i, j]).all()]
         reasons = [f"no episode of {name}" for name in lacks]
         reasons += ["D is 0 or less"] if data.oracle[i, j] - data.naive[i, j] <= 0 else []
@@ -670,6 +685,7 @@ class CurveOutcome:
     nominal: Outcome | None = None  # C2.1 (or C2.2), scored in the same way
     drawn: bool = False
     able: bool = False            # the curve's own tests could have rejected with these pairs (event 2917)
+    gone: str = ""                # as in Outcome
 
     tests = property(lambda s: [t for t in (*s.falls, *s.rises, *s.under, s.above, s.below) if t])
 
@@ -714,7 +730,7 @@ def curve_outcome(data, nominal, how=MAIN, seed=SEED, barred=()):
     episodes does not give them back (7.6)."""
     main, alpha = scored(data, how), ALPHA["H4"]
     if not len(main.own):
-        return CurveOutcome(0, nominal=nominal)
+        return CurveOutcome(0, nominal=nominal, gone=taken_away(data, how))
     more, scales = again(data, how), ("own",) if how.profit else ("own", "nominal")
     of = {None: main, **{arm: s for arm, (s, _) in more.items()}}
 
@@ -853,14 +869,14 @@ class Curve:
             h4b = not h.profit and m.supported and not o.supported and not self.changed(o)
             claims = [(0, {"above": 1, "below": -1}[m.last])] if m.last and not h.profit and not abstract else []
             if not o.n and (h4b or claims or set(moves) - {"none"}):
-                out.append(Unchecked(h, 0))
+                out.append(Unchecked(h, 0, gone=o.gone))
             elif not o.able:
                 out += [Unchecked(h, o.n, value=num(x, 4), of="for the slope" if h.profit else where, beyond=other_side(x, [(0, 1 if way == "rose" else -1)]))
                         for x, way, where in zip(o.slope, moves, SLOPES, strict=False) if way != "none"]
                 for i, x in enumerate(o.outer):
                     if tested := (claims if i == 0 else []) + ([(DELTA, -1)] if h4b else []):
                         out.append(Unchecked(h, o.n, value=num(x), of=OUTER[i], beyond=other_side(x, tested)))
-            if h4b and not o.conditions[0]:
+            if h4b and not o.conditions[0] and not o.gone:
                 out.append(Unchecked(h, o.nominal.n, value=num(o.nominal.estimate) if o.nominal.n else "", of="without shift"))
         return out
 
@@ -1443,14 +1459,96 @@ class Results:
     groups: dict = field(default_factory=dict)     # how many items stand behind a figure (D-0307), for groups.json
     closed: dict = field(default_factory=dict)     # what may not be public (D-0307), for blobs/closed.json
     first: bool = False                            # whether this is the state under a block's first closing note (10.3; event 3514)
+    above: set = field(default_factory=set)        # the episodes above their pair's hindsight bound that a decision lets through
+
+
+def above(profit, bound):
+    """D-0345, point 4. The tolerance is the runner's own."""
+    return profit > bound + 1e-8 * max(1.0, abs(profit))
+
+
+def no_bound(c):
+    """Why no figure may read the hindsight bound, or "": `above_bound` {episode: the decision that hindsight's fault cannot be repaired} takes every
+    such figure away, on all pairs, and no episode leaves (event 3453, E26)."""
+    named = set(c.log.config.get("above_bound", {}).values())
+    for d in named:
+        c.log.decision(d)
+    return f"not available ({', '.join(sorted(named))})" if named else ""
+
+
+def stop_above(over, config):
+    """The stop of D-0345: an episode earned more than the hindsight bound of its pair. It names them and gives no profit."""
+    if over:
+        raise R.Refused(f"{episodes(len(over))} {'is above the hindsight bound of its pair' if len(over) == 1 else 'are above the hindsight bound of their pairs'}: "
+                        f"{', '.join(over)}. A beaten bound is a fault to repair first (D-0345" + (
+                            "), and under the fallback no decision passes it (4.5)" if config.get("fallback") else "; event 3453, E26)"))
+
+
+def hold_to_bound(res, c, found):
+    """Stops unless the configuration's `above_bound` names each of these episodes. found: those above their bound, as R.show names them, on a dev world
+    with " of <its run>". Under 5.4's fallback none passes: the bound is the normaliser there, and what follows is an amendment (4.5)."""
+    named = {} if c.log.config.get("fallback") else c.log.config.get("above_bound", {})
+    over = sorted(found - named.keys())
+    stop_above(over, c.log.config)
+    res.above |= found
+
+
+def held_to_the_bound(c):
+    """Every record that counts in the closed blocks of this run against the bound of its pair. Before a block is closed none of its profits is read
+    (10.3)."""
+    read = {k: r for k, r in c.records.items() if c.closed.get(c.log.listed[k][0], "open") is None}
+    bounds = {k[1:3]: r["hindsight_bound"] for k, r in read.items() if k[0] == "hindsight"}
+    held = [k for k in read if k[1:3] in bounds]
+    return {"compared": len(held), "without_a_bound": len(read) - len(held), "above": sorted(R.show(k) for k in held if above(read[k]["profit"], bounds[k[1:3]]))}
+
+
+def as_planner(r):
+    return r | {"arm": "oracle", "profit": r["hindsight_bound"]}
+
+
+def fallback(c):
+    """5.4: the checked records with the hindsight bound in the place of the reference planner's profit, if the configuration's `fallback` names the
+    decision for it (4.5). They keep hindsight's run, so hindsight's runs are the inputs. Otherwise the records as they are."""
+    if not (d := c.log.config.get("fallback")):
+        return c
+    c.log.decision(d)
+
+    def put(found, change):
+        return {k: v for k, v in found.items() if k[0] != "oracle"} | {("oracle", *k[1:]): change(v) for k, v in found.items() if k[0] == "hindsight"}
+    return replace(c, records=put(c.records, as_planner), missing=put(c.missing, tuple))
+
+
+def not_available(c, arm):
+    """What an arm's row says in the place of its figures (D34; E26), or ""."""
+    if c.log.config.get("fallback") and arm in ("oracle", "oracle-list"):
+        return f"not available ({c.log.config['fallback']})"
+    return no_bound(c) if arm == "hindsight" else ""
+
+
+def reworded(what, config):
+    """4.5: under the fallback, every text with the words that its decision fixes, `fallback_words` {phrase: phrase}. The share rerun's own name comes
+    first (D18). A text that still names the reference planner or its gap is refused."""
+    if not config.get("fallback"):
+        return what
+    if isinstance(what, dict):
+        return {k: reworded(v, config) for k, v in what.items()}
+    if isinstance(what, list):
+        return [reworded(v, config) for v in what]
+    if isinstance(what, str):
+        for old, new in {"share of the reference planner's": "share of the hindsight bound's", **config.get("fallback_words", {})}.items():
+            what = what.replace(old, new)
+        if left := [x for x in ("reference planner", "reference gap", "naive-to-oracle") if x in what]:
+            raise R.Refused(f"under the fallback a text still says {left[0]!r}, and `fallback_words` has nothing for it (4.5): {what}")
+    return what
 
 
 def gather(c, a, b, pairs, worlds, used, names):
-    """The two arms and the anchors on these pairs. worlds: for each level {base world ID: world ID}; its shift size is the key."""
+    """The two arms and the anchors on these pairs. worlds: for each level {base world ID: world ID}; its shift size is the key. hindsight is always
+    its bound and never its own episode's profit (5.4)."""
     where = [[(world[base], seed) for world in worlds.values()] for base, seed in pairs]
 
-    def values(arm, what="profit"):
-        seeds = R.PPO_SEEDS if arm == "ppo" else (None,)
+    def values(arm):
+        what, seeds = "hindsight_bound" if arm == "hindsight" else "profit", R.PPO_SEEDS if arm == "ppo" else (None,)
         keys = [[[(arm, *place, k) for k in seeds] for place in row] for row in where]
         used.update(c.records[k]["run_id"] for row in keys for cell in row for k in cell if k in c.records)
         cause = np.array([[["" if k in c.records else str(c.missing.get(k, ("not on the list",))[0]) for k in cell] for cell in row] for row in keys], object)
@@ -1458,10 +1556,11 @@ def gather(c, a, b, pairs, worlds, used, names):
         return found.reshape(len(pairs), len(worlds), -1), cause.reshape(len(pairs), len(worlds), -1)
 
     profit, cause = zip(*(values(arm) for arm in (a, b)), strict=True)
-    naive, oracle, bound = (values(arm, what)[0][..., 0] for arm, what in
-                            (("naive", "profit"), ("oracle", "profit"), ("hindsight", "hindsight_bound")))
-    return Data(a, b, pairs, dict(zip((a, b), profit, strict=True)), dict(zip((a, b), cause, strict=True)), naive, oracle, bound,
-                np.array(list(worlds), float), names)
+    naive, oracle, bound = (values(arm)[0][..., 0] for arm in ("naive", "oracle", "hindsight"))
+    gone = no_bound(c)
+    return Data(a, b, pairs, dict(zip((a, b), profit, strict=True)), dict(zip((a, b), cause, strict=True)), naive, oracle,
+                np.full_like(bound, np.nan) if gone else bound, np.array(list(worlds), float), names, gone,
+                "hindsight" if c.log.config.get("fallback") else "oracle")
 
 
 def as_listed(c, families):
@@ -1509,6 +1608,8 @@ def results(c, families, sens=None):
     as_listed(c, families)
     config, sens = c.log.config, figures_of_7_8(c.log, families, sens or {})
     res = Results(sens=sens)
+    hold_to_bound(res, c, set(held_to_the_bound(c)["above"]))
+    c = fallback(c)
     models = config["models"]
     names = {arm: m["name"] for arm, m in models.items()}
 
@@ -1667,7 +1768,7 @@ def study_row(family, name, s, o, how=MAIN, sens=None, judged=True):
 def curve_row(x, o, how=MAIN):
     nominal = mark(o.nominal) and f"without shift: {mark(o.nominal)}"
     row = {"family": "H4", "against": x.data.b, "curve": x.key, "how": how.name, "alpha": f"{ALPHA['H4']:.7f}", "pairs": o.n,
-           "mark": "; ".join(filter(None, (mark(o), "" if how.profit else nominal)))}
+           "mark": "; ".join(filter(None, (mark(o), "" if how.profit or o.gone else nominal)))}
     if o.n:
         row |= {"H4a": o.joint, "H4b": "" if not o.under else "supported" if o.supported else "not supported", "category": "" if not o.under else o.category}
         for scale, slope, f, r in zip(("own", "nominal"), o.slope, o.falls, o.rises, strict=False):
@@ -1729,7 +1830,7 @@ def under_first_note(c, res, more=()):
         found = results(then, tuple(res.verdicts), res.sens)
         found.first = True
         for add in more:
-            add(found, then)
+            add(found, fallback(then))
         return found, then
     except R.Refused as e:
         return str(e)
@@ -1756,31 +1857,23 @@ def tables_of(res, c):
             {"comparison": n, "what": what, **{str(k): num(t, 4 if "slope" in what else 3) for k, t in zip(R.PPO_SEEDS, v, strict=True)},
              "above_zero": int((v > 0).sum()) if what.startswith("T_k") else ""}
             for n, s in both if s.data.a == "ppo" and s.main.n for what, v in s.seed_values().items()],
-        records_not_used=unused_records(c), **res.tables)
+        records_not_used=unused_records(fallback(c)), **res.tables)
 
 
 def write(res, c, inputs, out, constructed=False, more=()):
-    """The run's files. more: the functions that added to res, for what they add under a first closing note."""
-    held = set(c.log.config.get("sensitivity_runs", [])) if any(isinstance(r, dict) for r in res.sens.values()) else set()
+    """The run's files. more: the functions that added to res, for what they add under a first closing note. What can be refused is refused before the
+    first file."""
+    config = c.log.config
+    held = set(config.get("sensitivity_runs", [])) if any(isinstance(r, dict) for r in res.sens.values()) else set()
     if held - set(inputs):
         raise R.Refused(f"{min(held - set(inputs))} holds 7.8's records, and it is not an input (7.1)")
     others = R.other_runs(c, res.used, set(inputs) - held)
+    idle = sorted(config.get("above_bound", {}).keys() - res.above)
+    if idle:
+        raise R.Refused(f"`above_bound` names {', '.join(idle)}, and no episode there is above the bound (E26)")
     before = under_first_note(c, res, more)
     then, at_the_time = before if isinstance(before, tuple) else (Results(), None)
     confirmatory = {f for f, v in res.verdicts.items() if is_judged(v)}
-    out, prefix = Path(out), "constructed_" if constructed else ""
-    (out / "tables").mkdir(parents=True, exist_ok=True)
-
-    def table(name, rows):
-        if rows:
-            with open(out / "tables" / f"{prefix}{name}.csv", "w", newline="") as f:
-                w = csv.DictWriter(f, list(dict.fromkeys(k for r in rows for k in r)))
-                w.writeheader()
-                w.writerows(rows)
-
-    def dump(name, what, folder=out):
-        folder.mkdir(exist_ok=True)
-        (folder / f"{prefix}{name}.json").write_text(as_json(what))
 
     claims = {}
     for family, words in res.verdicts.items():
@@ -1792,35 +1885,48 @@ def write(res, c, inputs, out, constructed=False, more=()):
             if s.main.n:
                 claims |= {f"{name}.difference": num(s.main.estimate), f"{name}.interval": span(s.main.ends), f"{name}.level": level(s.alpha),
                            f"{name}.p_ahead": share(s.main.up.p), f"{name}.p_behind": share(s.main.down.p)}
-    curves = [x for found in res.curves.values() for x in found.values()]
-    for x in curves:
-        if x.main.n:
-            stem = f"H4.{x.data.b}.{x.key.replace(' ', '.')}"
-            claims |= {f"{stem}.pairs": str(x.main.n), f"{stem}.category": x.main.category, f"{stem}.H4a": x.main.joint,
-                       f"{stem}.H4b": "supported" if x.main.supported else "not supported"}
-            claims |= {f"{stem}.slope_{s}": num(v, 4) for s, v in zip(("own", "nominal"), x.main.slope, strict=True)}
-            claims |= {f"{stem}.interval_{s}": span(e, 4) for s, e in zip(("own", "nominal"), x.main.ends, strict=True)}
-    for name, rows in tables_of(res, c).items():
-        table(name, rows)
+    for x in (x for found in res.curves.values() for x in found.values() if x.main.n):
+        stem = f"H4.{x.data.b}.{x.key.replace(' ', '.')}"
+        claims |= {f"{stem}.pairs": str(x.main.n), f"{stem}.category": x.main.category, f"{stem}.H4a": x.main.joint,
+                   f"{stem}.H4b": "supported" if x.main.supported else "not supported"}
+        claims |= {f"{stem}.slope_{s}": num(v, 4) for s, v in zip(("own", "nominal"), x.main.slope, strict=True)}
+        claims |= {f"{stem}.interval_{s}": span(e, 4) for s, e in zip(("own", "nominal"), x.main.ends, strict=True)}
+
+    tables = tables_of(res, c)
     if at_the_time:  # D27: every table of the run, not the confirmatory ones alone
-        for name, rows in tables_of(then, at_the_time).items():
-            table("first_closing_note" if name == "confirmatory" else f"first_closing_note_{name}", rows)
-        table("first_closing_note_runs", [{"run_id": r["run_id"], "arm": r["arm"], "now": r["why"]} for r in others if r["run_id"] in then.used - res.used])
+        tables |= {"first_closing_note" if name == "confirmatory" else f"first_closing_note_{name}": rows for name, rows in tables_of(then, at_the_time).items()}
+        tables["first_closing_note_runs"] = [{"run_id": r["run_id"], "arm": r["arm"], "now": r["why"]} for r in others if r["run_id"] in then.used - res.used]
     elif before:
-        table("first_closing_note", [{"family": ", ".join(res.verdicts), "comparison": "none", "result": before}])
-    table("other_official_runs", others)
+        tables["first_closing_note"] = [{"family": ", ".join(res.verdicts), "comparison": "none", "result": before}]
+    tables["other_official_runs"] = others
+
     made = [s for n, s in res.studies.items() if s.main.n and (f"H{n[1]}" in confirmatory or n[1] == "2")]
-    dump("sentences", res.sentences)
-    dump("claims", dict(**claims, **res.claims))
-    for name, folder in (("groups", out), ("closed", out / "blobs")):
-        if what := getattr(res, name) | ({"first_closing_note": early} if (early := getattr(then, name)) else {}):
-            dump(name, what, folder)
-    dump("checks", R.report(c, expected(c)))
     tested = [x for x in res.curves.get("heuristic", {}).values() if x.main.n]  # H4a and H4b each
-    dump("result", {"metrics": {"comparisons_with_a_test": len(made) + 2 * len(tested), "tests_made": tests_made(made + tested)},
-                    "planned": planned(len(c.log.config["h1"]), 0 if res.verdicts.keys() - confirmatory >= {"H3"} else len(c.log.config["h3"]),
-                                       "H5" in confirmatory), "verdicts": res.verdicts,
-                    "title": res.title, "last_event": c.log.last, "inputs": sorted(inputs)})
+    files = {"sentences": res.sentences, "claims": dict(**claims, **res.claims),
+             "checks": R.report(c, expected(c)) | {"held_to_the_bound": held_to_the_bound(c)},
+             "result": {"metrics": {"comparisons_with_a_test": len(made) + 2 * len(tested), "tests_made": tests_made(made + tested)},
+                        "planned": planned(len(config["h1"]), 0 if res.verdicts.keys() - confirmatory >= {"H3"} else len(config["h3"]), "H5" in confirmatory),
+                        "verdicts": res.verdicts, "title": res.title, "last_event": c.log.last, "inputs": sorted(inputs)}}
+    for name in ("groups", "blobs/closed"):  # D-0307: blobs/ holds what may not be public
+        now, early = (getattr(x, Path(name).name) for x in (res, then))
+        files |= {name: now | ({"first_closing_note": early} if early else {})} if now or early else {}
+
+    tables, files, out = reworded(tables, config), reworded(files, config), Path(out)
+    (out / "tables").mkdir(parents=True, exist_ok=True)
+    for name, rows in tables.items():
+        if rows:
+            with open(marked(out / "tables" / f"{name}.csv", constructed), "w", newline="") as f:
+                w = csv.DictWriter(f, list(dict.fromkeys(k for r in rows for k in r)))
+                w.writeheader()
+                w.writerows(rows)
+    for name, what in files.items():
+        (out / name).parent.mkdir(exist_ok=True)
+        marked(out / f"{name}.json", constructed).write_text(as_json(what))
+
+
+def marked(file, constructed):
+    """A constructed file says so by its name, so the harness finds no claim in it."""
+    return file.with_name(f"constructed_{file.name}") if constructed else file
 
 
 def count_rows(other, found, held):
@@ -1839,6 +1945,8 @@ def unused_records(c):
     """7.1: a finished record that is not the one that counts, beside the one that is, with its run and status. Never a claim."""
     out = []
     for k, tried in c.attempts.items():
+        if not_available(c, k[0]):
+            continue
         anchors = [c.records.get((arm, k[1], k[2], None)) for arm in ("naive", "oracle")]
         for t in tried:
             if k in c.records and t["record"] and t["record"] is not c.records[k] and all(anchors):
@@ -1909,6 +2017,11 @@ def main(argv=None, constructed=False, more=()):
 
 def sensitivity_records(rows, families, config):
     out = {}
+    if config.get("fallback"):  # 5.4: the bound is the normaliser, on dev worlds too
+        bounds = {(r["world_id"], r["eval_seed"]): r["hindsight_bound"] for r in rows if r["arm"] == "hindsight"}
+        keys = [(r["arm"], r["world_id"], r["eval_seed"], r["train_seed"]) for r in rows]
+        stop_above([R.show(k) for k, r in zip(keys, rows, strict=True) if above(r["profit"], bounds.get(k[1:3], math.inf))], config)
+        rows = [r for r in rows if r["arm"] != "oracle"] + [as_planner(r) for r in rows if r["arm"] == "hindsight"]
     if "H2" in families:
         for name, other in (("C2.1", "heuristic"), ("C2.2", "pto")):
             d, gone = dev_differences([r for r in rows if r["arm"] in ("naive", "oracle", "ppo", other)], other)
