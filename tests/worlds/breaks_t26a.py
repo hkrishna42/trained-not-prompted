@@ -22,12 +22,12 @@ EXP = "r = np.exp(log_r)\n"
 DRAW_R = '"draw_r": r.tolist()'
 ELASTICITY = "(-b_hat * r).tolist()"
 SOURCES = 'EDGE = ("edge_inelastic", "edge_elastic", "wrong_sign")'
-# the tests that hold the draw, all in tests/worlds
+# the tests that hold the draw, both in tests/worlds/test_gen_worlds.py
 R = "test_the_elasticities_are_the_estimates_times_the_worlds_own_draw"  # expects r from the key and the kit's own sources
-TWO = "test_the_two_draws_of_a_test_store_window_differ_in_the_draw_alone"
+ITSELF = "test_the_draw_itself_leaves_an_edge_sku_at_r_1_and_draws_the_others"  # base_worlds alone, past no refusal
 
 
-def fault(name, file, old, new, tests=(R,)):
+def fault(name, file, old, new, tests=(R, ITSELF)):
     return ("T2.6a", name, file, old, new, list(tests))
 
 
@@ -55,9 +55,9 @@ FAULTS = [
       for one in ("edge_inelastic", "edge_elastic", "wrong_sign")),
     # an edge SKU as a data SKU, and the other way round
     fault("every edge SKU is drawn as a data SKU is", GEN, DRAWN, "np.ones(len(skus), dtype=bool)"),
-    fault("a data SKU is treated as an edge SKU", GEN, DRAWN, drawn_but_for("edge_inelastic", "edge_elastic", "wrong_sign", "data"), (R, TWO)),
+    fault("a data SKU is treated as an edge SKU", GEN, DRAWN, drawn_but_for("edge_inelastic", "edge_elastic", "wrong_sign", "data")),
     fault("a weak SKU is treated as an edge SKU", GEN, DRAWN, drawn_but_for("edge_inelastic", "edge_elastic", "wrong_sign", "weak")),
-    fault("edge SKUs are drawn and the others are not", GEN, DRAWN, 'np.array([x["source"] in EDGE for x in skus])', (R, TWO)),
+    fault("edge SKUs are drawn and the others are not", GEN, DRAWN, 'np.array([x["source"] in EDGE for x in skus])'),
 ]
 
 
