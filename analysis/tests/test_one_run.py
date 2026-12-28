@@ -1,13 +1,20 @@
 """One registered run makes everything that 7.7 asks of T3.8: what the other modules of analysis/ add to confirm.py's result (T3.7d, T3.7e). The
 answers are in section 16 of docs/review_responses/T3.7d-expected.md, written before the code."""
 import json
+import os
+import runpy
+import subprocess
+import sys
 
 import constructed as C
 import pytest
 from campaigns import as_a_run
+from test_bound import WORDS
 from test_results import checked, table, the_size_of_the_constructed_design  # noqa: F401
 
 from analysis import confirm as A
+from analysis import describe as D
+from analysis import products as P
 from analysis import records as R
 
 W1, _ = C.WORLDS
@@ -96,3 +103,54 @@ def test_the_program_calls_the_modules_that_it_is_given(tmp_path, monkeypatch):
     inputs, out = sorted({*A.results(checked(lab, ("H2",)), ("H2",)).used, s8}), tmp_path / "out"
     A.main(["tests", *as_a_run(lab, monkeypatch, out, inputs), "--families", "H2"], constructed=True, more=(add,))
     assert table(out, "extra") == [{"episodes": "4", "notes": "1"}] and read(out, "result")["inputs"] == inputs
+
+
+@pytest.mark.parametrize("fallback", [False, True])
+def test_the_modules_get_the_records_of_closed_blocks_alone(tmp_path, monkeypatch, fallback):
+    """10.3: block 3 is asked for and has no closing note. Its episodes are held to nothing, so no module can read them."""
+    lab = C.base(tmp_path, close=(1,))
+    if fallback:
+        lab.config |= {"fallback": lab.decision("The reference planner is not available (4.5)."), "fallback_words": WORDS}
+    c, given = checked(lab, ("H2",)), []
+    A.main(["tests", *as_a_run(lab, monkeypatch, tmp_path / "out", sorted(A.results(c, ("H2",)).used)), "--families", "H2", "--blocks", "3"], constructed=True,
+           more=(lambda res, c: given.append(c),))
+    seen, = given
+    assert {k[0] for k in seen.records} == {"naive", "oracle", "hindsight", "heuristic", "pto", "ppo"} and seen.closed.keys() == {1, 3} and seen.closed[3]
+    assert not any(k[0] == "llm-A" for k in seen.missing) and (seen.records["oracle", W1, 0, None]["profit"] == 250.0) == fallback
+
+
+def test_the_copy_under_the_first_closing_note_goes_the_same_way(tmp_path):
+    lab = C.base(tmp_path, close=(1,))
+    lab.close(1, after=lab.decision("The first note was filed under the wrong task. No score of the block had been read."))
+    c, given = R.check(R.load(lab.ledger, lab.runs, lab.save(), constructed=True), (1, 3)), []
+    res = A.results(c, ("H2",))
+    A.write(res, c, sorted(res.used), tmp_path / "out", constructed=True, more=(lambda then, c: given.append((then.first, {k[0] for k in c.records})),))
+    assert given == [(True, {"naive", "oracle", "hindsight", "heuristic", "pto", "ppo"})]
+
+
+@pytest.mark.parametrize("closed, rows", [((1, 3), [("llm-A/S1-100-1/0/-", "0.200", "0.200")]), ((1,), [])])
+def test_no_score_of_an_open_block_among_the_records_that_do_not_count(tmp_path, closed, rows):
+    """llm-A finished its first episode in a run that then failed, and its retry counts. Block 3 is read beside H2's."""
+    def twice(lab):
+        run = lab.run("llm-A", W1, (0,), campaign="llm-v1")
+        lab.events[-1]["data"]["exit"] = 1
+        lab.retry(run)
+        lab.run("llm-A", W1, (0,), campaign="llm-v1")
+    lab = C.base(tmp_path, swap={("llm-A", W1, 0): twice}, close=closed)
+    c = R.check(R.load(lab.ledger, lab.runs, lab.save(), constructed=True), (1, 3))
+    assert [(r["episode"], r["NS"], r["NS_that_counts"]) for r in A.tables_of(A.results(c, ("H2",)), c)["records_not_used"]] == rows
+
+
+@pytest.mark.filterwarnings("ignore:.*found in sys.modules")
+def test_the_program_gives_this_tasks_module_to_the_run(monkeypatch):
+    """The module that runs is the one that the others import, so a refusal of theirs is one of its own."""
+    given = []
+    monkeypatch.setattr(A, "main", lambda *, more: given.append(more))
+    runpy.run_module("analysis.confirm", run_name="__main__")
+    assert given == [(D.add, P.add)]
+
+
+def test_a_refusal_ends_the_program():
+    ended = subprocess.run([sys.executable, "-m", "analysis.confirm", "checks", "--ledger", "none", "--runs", "none"], check=False, capture_output=True, text=True,
+                           cwd=R.ROOT, env={k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")})
+    assert (ended.returncode, ended.stderr.strip()) == (1, "refused: official records are read only by a run of kind analysis (10.3)")

@@ -529,17 +529,6 @@ def seed_rows(page, who, group, values, may, digits=3):
                  may, digits=4 if figure.startswith("slope") else MONEY.get(figure, digits))
 
 
-def sets(c):
-    # shortcut: the head of describe.per_set. T3.7d gives it this name there, then this goes; until then a test holds the two equal
-    """The sets of pairs of 7.3's tables, each with its arms: [(its name, the arms, the pairs)]."""
-    out = []
-    for name, blocks in ("P_test", (1,)), ("P_LLM", describe.MODELS):
-        if here := [b for b in blocks if not describe.shut(c, b)]:
-            arms = [a for a in describe.on_list(c, 1, 2, *here) if not a.startswith("pac-") or not describe.shut(c, 2)]
-            out.append((name, arms, sorted({p for b in here for p in A.base_pairs(c, b, describe.on_list(c, b))})))
-    return out
-
-
 def beside_pricing_claims(page, c, parts, sources, may):
     """The two other things that 7.5 counts as claims about pricing, worked out again on each source's items (E10): S8's comparisons, those that stand in
     describe.py's second list, and 5.5's price label. may: the rule for ten items, since Q-042 names neither (E34). An arm's NS under the two regimes is one
@@ -550,7 +539,7 @@ def beside_pricing_claims(page, c, parts, sources, may):
         raise R.Refused("S8 is on a list, and the tables have neither its comparisons nor why it waits; describe.py's part has to come before this one")
     for a, b in there:
         split(page, c, f"S8 {a} against {b}", A.compare(A.gather(c, a, b, pairs, same(pairs), used, {}), A.POINTS), same(pairs), parts, sources, False, may)
-    labels = [(on, g, r) for on, arms, of in sets(c) for g, x in parts.items() for r in describe.price_labels(x, arms, of, used)]
+    labels = [(on, g, r) for on, arms, of in describe.sets(c) for g, x in parts.items() for r in describe.price_labels(x, arms, of, used)]
     for on, g, r in labels:
         page.put("price_labels_by_source", {"on": on, "group": g, "arm": r["arm"], "items": len(sources[g])} | r, OPEN if "mark" in r else may[g])
     for table, place, some in ("by_source, S8", "S10 S8", there), ("price_labels_by_source", "S10 price label", labels):
@@ -962,15 +951,13 @@ def beside_the_triggers(page, c, items, pairs):
 # ---------------------------------------------------------------------------------------------------- all of it
 def add(res, c):
     """What this module puts into the result of the run that makes the confirmatory tests: tables, claims, sentences, the closed file and the numbers of items.
-    It reads c and res alone and keeps nothing, since confirm.py calls it a second time for the state at a first closing note (10.3). Without C2.1 among the
-    comparisons it gives S10 and the stop at a SKU's bound alone. describe.add comes first, since S8's comparisons are read from its table."""
-    # shortcut: confirm.held_to_the_bound has this rule in its first line. T3.7d gives that line a name and confirm.main hands over closed blocks alone; then this goes
-    shut = [b for b, why in c.closed.items() if why]
-    c = replace(c, records={k: r for k, r in c.records.items() if c.log.listed[c.log.runs[r["run_id"]].arm, *k[1:]][0] not in shut})
-    c, page, used = A.fallback(c), Page(res), res.used
+    It reads c and res alone and keeps nothing, since confirm.py calls it a second time for the state at a first closing note (10.3). c: the checked records of
+    closed blocks alone, under 5.4's fallback if there is one, as confirm.main hands them over. Without C2.1 among the comparisons it gives S10 and the stop at a
+    SKU's bound alone. describe.add comes first, since S8's comparisons are read from its table."""
+    page, used = Page(res), res.used
     items = by_item(c, used)
     like = next(k[1] for k in items), next(iter(items.values()))["world"]["skus"]["source"]
-    held = {"the blocks read": (c, items, "; ".join(MINE["not closed"].format(block=b) for b in shut))}
+    held = {"the blocks read": (c, items, "; ".join(MINE["not closed"].format(block=b) for b, why in c.closed.items() if why))}
     for name, found in ("pilot-v1", describe.official(c, "pilot-v1")), ("dev-v1", describe.on_development_worlds(c)):  # E45
         x = A.fallback(found)
         held[name] = x, by_item(x, used, like), "" if x.records else MINE["no run"].format(campaign=name)

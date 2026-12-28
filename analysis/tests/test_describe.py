@@ -422,6 +422,17 @@ def test_the_tables_on_both_sets_of_pairs(campaign):
     assert any("at each grid point" in x and "not for the whole curve" in x for x in captions) and any("no other store" in x for x in captions)
 
 
+def test_the_two_sets_for_the_other_module(campaign):
+    """The same arms and pairs as in the tables, from closed blocks alone."""
+    _, c, res = campaign
+    for where, arms, pairs in D.sets(c):
+        assert [r["arm"] for r in rows(res, "price_labels", on=where)] == arms and pairs == PAIRS
+    assert [where for where, _, _ in D.sets(c)] == ["P_test", "P_LLM"]
+    for block, left in ((1, []), (2, ["P_test", "P_LLM"]), (3, ["P_test"])):
+        found = D.sets(replace(c, closed=c.closed | {block: "it is open"}))
+        assert [where for where, _, _ in found] == left and all(("pac-A" in arms) == (block != 2) for _, arms, _ in found)
+
+
 def test_the_planner_that_is_kept_to_list_prices(tmp_path):
     _, res = of(whole(tmp_path, tier2(), oracle_list()))
     found = second(res)

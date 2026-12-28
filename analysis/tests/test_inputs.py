@@ -295,10 +295,22 @@ def test_a_count_that_alone_is_wrong(c, made, cause):
     c.records["ppo", f"{W1}.P42", 0, 100]["held_input_days"] = 1
     held_fault(c, made.fault, f"ppo/{W1}.P42/0/100", param="P42", cause=cause)
     f = found(D.costs, c)
-    assert texts(f, "S9 P42") == [SHOWN + told] and len(of(f, "costs")) == 4 * 7, "nobody compared the play there (D39)"
+    assert texts(f, "S9 P42") == [SHOWN + told.replace("the held input", "a held input")] and len(of(f, "costs")) == 4 * 7, "nobody compared the play there (D39)"
     del c.log.config["recount"]["S9"]
     with pytest.raises(R.Refused, match=re.escape(FIRST)):
         found(D.costs, c)
+
+
+def test_a_play_that_differs_before_the_counts_are_counted_again(c, made, monkeypatch):
+    """Event 3706: the decision can name it, and no row has a number of held-input days."""
+    changed(monkeypatch, (FIRST, ORDER))
+    held_fault(c, made.fault, FIRST)
+    c.records["ppo", f"{W1}.P31", 0, 100]["held_input_days"] = 179
+    del c.log.config["recount"]["S9"]
+    f = found(D.costs, c)
+    assert {(r["mark"], r["input_counts"], r["held_input_days"]) for r in of(f, "costs", variant=P31)} == {
+        (f"1 of 40 episodes differ ({made.fault})", "held-input days: not yet counted again (T3.10)", "")}
+    assert texts(f, "S9 P31") == [INSTEAD.format(n=1, k=1, K=6, those="that episode", cause="the feature map", d=made.fault)] and "waits" not in f.tables
 
 
 def test_a_count_and_a_play_in_two_episodes(c, made, monkeypatch):
@@ -424,7 +436,8 @@ def test_the_held_days_of_s9(c, param, days, words):
     assert waits(f)[f"S9, {D.LABELS[param]}"] == f"{words} there has another number of held-input days than the design gives (4.3). {NO_FIGURE}"
     del c.log.config["recount"]["S9"]
     f = found(D.costs, c)
-    assert len(of(f, "costs")) == 4 * 7 and {(r["input_counts"], r["held_input_days"]) for r in of(f, "costs")} == {("not yet counted again (T3.10)", "")}, "read by nothing"
+    assert len(of(f, "costs")) == 4 * 7 and {(r["input_counts"], r["held_input_days"]) for r in of(f, "costs")} == {
+        ("held-input days: not yet counted again (T3.10)", "")}, "read by nothing"
 
 
 # ------------------------------------------------------------------------------------- 19. the input counts and C2.1
@@ -645,7 +658,7 @@ def test_a_recount_in_the_state_under_a_first_closing_note(c, made):
     c.log = replace(c.log, first=True)
     assert waits(found(D.regimes, c)) == {"S8": f"the held-input days of ppo's episodes there are not yet counted again (T3.10). {CITED}"}
     assert waits(found(D.input_shares, c)) == dict.fromkeys(PLACES.values(), "not yet counted again (T3.10)")
-    assert {r["input_counts"] for r in of(found(D.costs, c), "costs")} == {"not yet counted again (T3.10)"}
+    assert {r["input_counts"] for r in of(found(D.costs, c), "costs")} == {"held-input days: not yet counted again (T3.10)"}
 
 
 def test_a_decision_in_the_place_of_a_note(c, made):

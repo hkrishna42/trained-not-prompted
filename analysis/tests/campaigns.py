@@ -230,16 +230,50 @@ def registered(lab):
     return lab
 
 
+ATTEMPT_0 = "a" * 64  # the hash of the file with which an arm's loop begins (4.2)
+
+
 def tuned(lab, arm="heuristic", *, kind="tune", files=None, cost=None, **more):
-    """A run of a tuning loop, with what the harness booked for it, and the hashes of its files that the arm's process wrote down for each episode."""
+    """A run of a tuning loop, and what the harness booked for it. files: the hash of the arm's file that its process wrote down for each episode."""
+    lab.moved |= {DEV[0]: dict(C.PLAIN)}
     run = lab.run(arm, DEV[0], DEV_SEEDS, campaign=None, declared="dev", family="dev", kind=kind, path=f"worlds/open/dev/{DEV[0]}.json", **more)
-    end = lab.events[-1]["data"]
-    end["cost_usd"] = cost
     if files:
         file = lab.runs / run["run_id"] / "arm_process.jsonl"
-        file.write_text("".join(json.dumps({"constructed": True, "world_id": DEV[0], "eval_seed": s, "files": files}) + "\n" for s in DEV_SEEDS))
-        end["files"]["arm_process.jsonl"] = {"sha": R.sha(file), "bytes": file.stat().st_size}
+        file.write_text("".join(json.dumps({"constructed": True, "world_id": DEV[0], "eval_seed": s, "files": {"the arm's file": x}}) + "\n"
+                                for s, x in zip(DEV_SEEDS, files, strict=True)))
+        lab.events[-1]["data"]["files"]["arm_process.jsonl"] = {"sha": R.sha(file), "bytes": file.stat().st_size}
+    if cost:
+        lab.event("spend", "run-operator", {"kind": "api", "usd": cost, "note": f"run {run['run_id']}", "run": run["run_id"]})
     return run["run_id"]
+
+
+def loops(attempts):
+    """Section 6: for each of these arms attempt 0, whose hash a decision holds, and so many attempts after it."""
+    def play(lab):
+        for arm, n in attempts.items():
+            d = lab.decision(f"Attempt 0 of {arm} is the file with the sha256 {ATTEMPT_0}.")
+            zero = tuned(lab, arm, files=[ATTEMPT_0] * 2)
+            for _ in range(n):
+                tuned(lab, arm)
+            lab.config.setdefault("attempts", {})[arm] = {"decision": d, "hash": ATTEMPT_0, "attempt_0": [zero], "stale": {}, "no_attempt": {}}
+    return part(before=play)
+
+
+def trained(lab, seed=103, *, arm="ppo", campaign="train-v1", tree="tree-ppo", config="1" * 64, exit=0, days=1_000_000, began=None):
+    """Section 15: a training run as the harness records it. tree: its freeze, or None. exit: None if no end is on record yet. days: the store-days in its
+    metrics. began: when it began on another machine, if it is imported now."""
+    lab.made += 1
+    name = f"R-{began or lab.now:%Y%m%d-%H%M%S}-{lab.made:06x}"
+    lab.event("run_start", "run-operator", {
+        "run_id": name, "arm": arm, "kind": "official", "worlds": "train", "seed": seed, "campaign": campaign, "config_sha": config, "inputs": [],
+        "cmd": ["uv", "run", "--locked", "python", "-m", "experiments.ppo.train"], "freezes": {f"arm:{arm}": tree} if tree else {}, **({"imported": True} if began else {})})
+    if exit is not None:
+        ended(lab, name, exit, days)
+    return name
+
+
+def ended(lab, name, exit=0, days=1_000_000):
+    lab.event("run_end", "run-operator", {"run_id": name, "exit": exit, "seconds": 30.0, "files": {}, "metrics": {"store_days": days} if days and not exit else None})
 
 
 def as_a_run(lab, monkeypatch, out, inputs):

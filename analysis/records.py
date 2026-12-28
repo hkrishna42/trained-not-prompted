@@ -30,10 +30,26 @@ The configuration is one JSON object:
   declined       {block: the number of Hari's signed note that he does not raise the cap (10.3)}
   family_reports {run that loaded worlds it did not declare: the number of the integrity-auditor's note on it (7.1)}
   test_worlds    {path: sha256} of every file under the test-worlds freeze, needed for such a run only
+  training_runs  {training run: {code: the hash of its code or null, decision}}, for one that records no freeze of its arm or was made again by a decision (7.1)
   and for analysis/confirm.py: sensitivity_runs (the runs that hold 7.8's records), sensitivity ({H2 or H1: the decision that records
   its figures of 7.8, if no such run does}), p_llm (the pairs of P_LLM by T4.3's decision), cut ({family-direction that did not run:
   the decision}), markdowns (false if no perishable SKU has a price below list, 13.5), and counts {levels: [{family-direction: how
   many}, the decision of 8.2], shift_seeds: [how many, the decision of 8.7]}
+  above_bound    {episode whose profit is above the hindsight bound of its pair: the decision on it} (D-0345). One on a development world is "<episode> of <run>"
+  fallback       the decision by which that bound takes the reference planner's place (4.5, 5.4), with fallback_words {words of a fixed sentence: what
+                 the paper says instead}
+  recount_models {"llm-v1" or "sft-v1": the number of the integrity-auditor's note on the days on which a fallback acted, counted again, or a decision}
+  and for analysis/describe.py (D-0345, point 3; events 3496 to 3706), where each decision has to be in the ledger:
+  recount        {"P_test", "S8", "S9" or "dev-v1": the same for the days on which an input of ppo was held, untrained or clipped}
+  held_fault     {"S8", "P31", "P32", "P42" or "P45": {decision, cause: "the feature map" or "the runner", episodes}}, for episodes in which such a day was not
+                 the expected one, or a policy did not play as without the change
+  held_days      [the inputs that the design fixes and that moved on P_test, the decision] (4.3)
+  normaliser     {decision, clip, epsilon, scales: {input: its structural scale}}, and c_run [{training seed: the inputs that never varied in its training}, the
+                 decision], both T3.6's record
+  versions       {campaign: [{arm: {name: the tree or configuration of that version}}, the decision]}, for an arm with two versions on development worlds
+  attempts       {arm: {decision, hash (of attempt 0's file), attempt_0: its runs, stale: {run: decision}, no_attempt: {run: decision}}} (4.2)
+  recorded       {arm: {what: the decision that records it}}, for what 13.2 keeps out of the paper: S7's scores of a model arm, "store-days", "tokens" and
+                 "attempts that only the second keep condition refused"
 """
 import datetime as dt
 import hashlib
@@ -47,7 +63,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 PPO_SEEDS = tuple(range(100, 110))  # protocol 4.3
-TRAIN_SEED = "--train-seed"  # the runner's argument for the training seed; T3.5a fixes its name
+TRAIN_SEED = "--train-seed"  # the runner's argument for the training seed (T3.5a, D-0342)
 FREE = ("--world", "--seeds", "--cap-usd")  # what stop 9 compares by itself and not word for word
 LOADS = {"test": {"test"}, "shift": {"shift", "variant"}}  # env_spec 14.7; any other declaration loads OPEN
 OPEN = {"train", "dev", "small"}
@@ -55,6 +71,8 @@ NOTES = {"RETRY 10.4": ("machine-lost", "out-of-memory", "disk", "provider-outag
          "REPLAY 10.5": ("budget-stop",), "REPLAY 9.4": ("programming-error",)}  # the causes that each kind can have
 CAUSES = {c for causes in NOTES.values() for c in causes} | {"not-run", "other"}  # of a closing note (W6)
 COUNTS, UNUSED, MISSING = "the record counts", "the record is not used", "the episode is missing"  # W3, C3
+FAILURES = {"provider outage": "an outage", "served-model mismatch": "a served-model mismatch"}  # what the runner calls them (9.4, 10.4)
+NO_HASH = "code hash not on file"
 IDENTITY = ("arm", "campaign", "world_id", "declared_worlds", "world_family", "base_world_id", "shift_family", "shift_level",
             "variant", "eval_seed", "train_seed", "world_sha256", "privileged", "pricing_regime", "days_run")
 
@@ -146,6 +164,7 @@ class Run:
     lost: str | None = None        # the decision that names a remote run which left no manifest (2874, 10)
     end: dict | None = None
     end_seq: int | None = None
+    ended: str | None = None       # when it ended, on the same clock as `began`
     episodes: list = field(default_factory=list)  # (world file, key) in the order of its command
     records: dict = field(default_factory=dict)   # key: a finished record, in whatever run
     skus: dict = field(default_factory=dict)      # key: its line of by_sku.jsonl
@@ -174,10 +193,7 @@ class Run:
         return (bool(self.lost) or event["seq"] < self.seq) and (not self.imported or event["ts"] < self.began)
 
     def ended_before(self, event):
-        if not self.imported:
-            return self.end_seq < event["seq"]
-        began = dt.datetime.strptime(self.began, "%Y-%m-%dT%H:%M:%SZ")
-        return f"{began + dt.timedelta(seconds=self.end['seconds']):%Y-%m-%dT%H:%M:%SZ}" < event["ts"]
+        return self.ended < event["ts"] if self.imported else self.end_seq < event["seq"]
 
 
 @dataclass
@@ -191,6 +207,7 @@ class Log:
     lines: dict                    # block: the lines of its list as it stands
     sealed: tuple                  # the paths frozen as test-worlds
     first: bool = False            # it is the ledger as it stood at a first closing note (10.3)
+    folder: Path = None            # of the runs
     last = property(lambda s: (s.events[-1]["seq"], s.events[-1]["hash"]))
 
     def of(self, kind, actor=None):
@@ -219,7 +236,7 @@ def load(ledger, runs, config, until=None, constructed=False):
             raise Refused(f"the ledger holds no start of {until}, the analysis run itself")
         events = events[:ends[0] + 1]
     log = Log(events, {}, config, {}, {}, {}, {},
-              tuple(p for e in events if e["type"] == "freeze" and e["data"]["name"] == "test-worlds" for p in e["data"]["paths"]))
+              tuple(p for e in events if e["type"] == "freeze" and e["data"]["name"] == "test-worlds" for p in e["data"]["paths"]), folder=Path(runs))
     read_lists(log, constructed)
     read_runs(log, Path(runs), constructed)
     one_identity(log)
@@ -258,15 +275,25 @@ def read_lists(log, constructed):
             raise Refused(f"the list of block {b} is on record without T4.3's decision before it (7.1)")
 
 
+def started(events):
+    """{run ID: the run and its end}, of every kind, by the ledger alone."""
+    runs = {}
+    for e in events:
+        d = e["data"]
+        if e["type"] == "run_start":
+            away = bool(d.get("imported"))
+            runs[d["run_id"]] = Run(d, e["seq"], in_id(d["run_id"]) if away else e["ts"], away)
+        elif e["type"] == "run_end" and d["run_id"] in runs:
+            run = runs[d["run_id"]]
+            run.end, run.end_seq, run.ended = d, e["seq"], e["ts"]
+            if run.imported:
+                run.ended = f"{dt.datetime.strptime(run.began, '%Y-%m-%dT%H:%M:%SZ') + dt.timedelta(seconds=d['seconds']):%Y-%m-%dT%H:%M:%SZ}"
+    return runs
+
+
 def read_runs(log, folder, constructed):
     worlds = {file: k[1] for k, (_, _, file) in log.listed.items()}
-    for e in log.events:
-        d = e["data"]
-        if e["type"] == "run_start" and d["kind"] == "official":
-            away = bool(d.get("imported"))
-            log.runs[d["run_id"]] = Run(d, e["seq"], in_id(d["run_id"]) if away else e["ts"], away)
-        elif e["type"] == "run_end" and d["run_id"] in log.runs:
-            log.runs[d["run_id"]].end, log.runs[d["run_id"]].end_seq = d, e["seq"]
+    log.runs |= {name: run for name, run in started(log.events).items() if run.start["kind"] == "official"}
     for d in log.config["lost_remote"]:
         log.runs[d["run_id"]] = Run({**d, "kind": "official", "freezes": {}}, 0, in_id(d["run_id"]), True, lost=d["decision"])
     for run in log.runs.values():
@@ -878,6 +905,64 @@ def second_looks(runs):
     return again
 
 
+def on_record(log, name, digest, run):
+    """4.2 and 7.1: a run's file has the hash that a decision held, in its title or its choice, before the run started. Refused if that is not so."""
+    d = log.decision(name)
+    if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", digest):
+        raise Refused(f"the configuration gives {run.id} {digest!r}, which is no hash")
+    if digest not in f"{d['data']['title']} {d['data']['choice']}" or not run.follows(d):
+        raise Refused(f"{name} does not hold the hash that the configuration gives {run.id}, or was filed after the run started")
+
+
+def training_runs(log):
+    """X8 in 7.1: every official training run, and which is a second look, that is a completed run of one campaign, arm, version and training seed beside the
+    one that completed first. A version is the hash of the code, that of the configuration and the store-days, and never the command (row 32, D4). The code's
+    hash is the tree of the run's freeze or, without one, the hash that a decision held before the start. A stale run is no look (D42)."""
+    named, stale = log.config.get("training_runs", {}), log.config["stale"]
+    runs = [r for r in log.runs.values() if (r.campaign or "").startswith("train-")]
+    if odd := sorted(named.keys() - {r.id for r in runs}):
+        raise Refused(f"`training_runs` names {odd[0]}, which is no official training run")
+    out, same = [], defaultdict(list)
+    for run in runs:
+        code, d = (named.get(run.id, {}).get(x) or "" for x in ("code", "decision"))
+        if code:
+            on_record(log, d, code, run)
+        elif d:
+            log.decision(d)
+        out.append({"run_id": run.id, "arm": run.arm, "campaign": run.campaign, "training_seed": run.start["seed"], "status": run.status,
+                    "code": run.start["freezes"].get(f"arm:{run.arm}") or code or NO_HASH, "config": run.start["config_sha"],
+                    "store_days": (run.end["metrics"] or {}).get("store_days", "not on file") if run.ok else "", "second_look_at": "", "decision": d,
+                    "stale": stale.get(run.id, "")})
+        if run.ok and run.id not in stale:
+            same[tuple(out[-1][x] for x in ("arm", "campaign", "training_seed", "code", "config", "store_days"))].append((run.ended, run.end_seq, out[-1]))
+    for looks in same.values():
+        (_, _, first), *later = sorted(looks, key=lambda x: x[:2])
+        for _, _, row in later:
+            row["second_look_at"] = first["run_id"]
+    return out
+
+
+def shows(run):
+    """Event 3388: how a run that failed ended, by what its own files show. `uv run` gives 128 + n for a process that signal n ended."""
+    cause = ((run.result or {}).get("infrastructure_failure") or {}).get("cause", "")
+    if found := next((words for start, words in FAILURES.items() if cause.startswith(start)), None):
+        return found
+    if not run.end:
+        return "no end on record"
+    log, code = run.folder / "stdout.log", run.end["exit"]
+    last = ([x for x in log.read_text(errors="replace").splitlines() if x.strip()] or [""])[-1] if log.is_file() else ""
+    return "a signal" if code < 0 or 0 < code - 128 <= 64 or "ended early, by signal" in last else "other"
+
+
+def retries(c):
+    """Event 3388: each arm's retries (RETRY 10.4) that a note serves, by what the failed run shows, with the causes that the notes give."""
+    found = defaultdict(Counter)
+    for n in c.notes:
+        if n.kind == "RETRY 10.4" and n.serves:
+            found[c.log.runs[n.failed].arm, shows(c.log.runs[n.failed])][n.cause] += 1
+    return [{"arm": arm, "after": after, "retries": sum(causes.values()), "causes": dict(sorted(causes.items()))} for (arm, after), causes in sorted(found.items())]
+
+
 def other_runs(c, used, inputs):
     """W14: every official run that is not an input, with what was read of it and why it is none. used: the runs whose
     records enter a result. The inputs have to be exactly those."""
@@ -893,12 +978,18 @@ def other_runs(c, used, inputs):
         if name not in used:
             raise Refused(f"{name} is an input, and none of its records enters a result (7.1)")
     counted = {r["run_id"] for r in c.records.values()}
-    again = second_looks((r.start, [k[1:] for k in r.records]) for r in runs.values() if r.ok and not r.sealed)
+    again = second_looks((r.start, [k[1:] for k in r.records]) for r in runs.values() if r.ok and not r.sealed and r.id not in c.log.config["stale"])
+    trained = {r["run_id"]: r for r in training_runs(c.log) if r["second_look_at"]}
+
+    def second(r):
+        """What the table says of a second training run."""
+        beside = "; ".join(filter(None, (NO_HASH if r["code"] == NO_HASH else "", r["decision"])))
+        return f"a second look at training seed {r['training_seed']}, which {r['second_look_at']} completed first with the same version" + (f" ({beside})" if beside else "")
 
     def why(run):
         if not run.sealed:
             return "; ".join(["it is on no test or shift world, so it belongs to no block (7.1)", *(
-                [f"a second look at {again[run.id]} of its episodes"] if again[run.id] else []), *(
+                [f"a second look at {again[run.id]} of its episodes"] if again[run.id] else []), *([second(trained[run.id])] if run.id in trained else []), *(
                 ["its command sets a HARNESS_ variable"] if run.sets_variable else [])])
         if run.id in c.log.config["stale"]:
             return f"stale by {c.log.config['stale'][run.id]}"
@@ -954,7 +1045,7 @@ def report(c, counts=None):
         "playing_differs": playing_differs(r for r in log.runs.values() if r.sealed),
         "rows": [{"campaign": k[0], "arm": k[1], "regime": k[2], "listed": n, "records": have[k], "protocol": counts.get(k),
                   "differs": have[k] != counts[k] if k in counts else None} for k, n in sorted(listed.items())],
-        "training_runs_started": begun,
+        "training_runs_started": begun, "training_runs": training_runs(log), "retries": retries(c),
         "analysis_runs_that_read_official_records": sum(e["data"]["kind"] == "analysis" and any(i in log.runs for i in e["data"]["inputs"])
                                                         for e in starts)}
 

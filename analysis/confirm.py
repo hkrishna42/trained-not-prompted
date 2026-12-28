@@ -18,19 +18,28 @@ What this code cannot see, and a person checks before a run of it is cited:
   - that Hari's answer in a note after a budget stop raised the cap, and by how much, and the rule for the caps of the lines (10.5);
   - that the decision behind 7.8's figures holds them, and was filed before the first official run;
   - that the decision in a later closing note's `after=` says what it corrects and whether a score had been read, with Hari's approval if so;
-  - that a run in the mode checks came before the first run in the mode tests.
+  - that a run in the mode checks came before the first run in the mode tests;
+  - that each second count behind `recount` and `recount_models` agrees with the first (D-0345, point 3);
+  - that the decision behind an episode in `above_bound` names the cause and says what becomes of the bound (E26 in event 3453);
+  - that the decision behind `held_fault` says how far the fault reaches and, for P42 and for a count of held-input days that alone is wrong, that the
+    recorded observations of the named episodes were looked at and were right (events 3588 and 3706);
+  - that the decisions behind `versions`, `attempts`, `training_runs`, `recorded`, `normaliser`, `c_run` and `held_days` hold what the configuration takes
+    from them, and that `attempts` names every run of kind tune that is no attempt, the guard's among them (4.2, 9.5);
+  - that the policies' frozen layout is the shared per-SKU one, in which P42 moves no input that the design holds (4.3, 7.5).
+
+One run makes the whole of what 7.7 asks for: main hands the checked records of closed blocks to the modules at the end of this file, and each adds its
+part. analysis/describe.py (T3.7d) has 7.3's summaries, 7.4's second list, S1 to S3, S6 to S9, 4.3's sentences beside C2.1, 5.4's small gaps and 13.5's
+sentences on the pilot. analysis/products.py (T3.7e) has what reads single products: S10 to S14 with 5.6's figures, both of 5.4's lists of what D is made of,
+and the bound of one SKU (D-0345, point 4). What a person checks for these parts beside the points above stands in its own docstring.
 
 Not here, and whose it is:
   - T3.7a, before the freeze: S15; the check that the two unit-cost directions are identical, with its stop, and the sentence that they are
     not two pieces of evidence; a model that still counts as ahead after a repair of its arm (4.5); and what is worked out from frozen
     files by their hash, never copied from T2.6's record: 3.5's labels on the spread, 8.6's use of them, the truncated masses;
-  - T3.8, whose run makes them "using the frozen analysis code" (7.7), so their code has to be there before the freeze, and no task's text
-    says who writes it: S1 to S3 and S6 to S14, 7.3's descriptive summaries and 7.4's second list;
   - T6.3: S4's robustness curves, the transfer gap, the language-model transfer set, 8.6's text on the unit cost with its figures, and the
     shares of untrained inputs;
   - T7.2: 7.5's count of secondary intervals, and the figures. T7.3: what section 1 has the paper say beside H1, H3 and H5;
-  - in no task's text: 13.5's pilot sentences, 8.6's sentences on held inputs and on the books' elasticity, 8.4's other figures for each
-    level (the hindsight bound's, the ceiling's), 5.4's fallback, its small-gap pairs and what D is made of.
+  - in no task's text: 8.6's sentence on the books' elasticity, and 8.4's other figures for each level (the hindsight bound's, the ceiling's).
 """
 import argparse
 import csv
@@ -1498,10 +1507,17 @@ def hold_to_bound(res, c, found):
     res.above |= found
 
 
+def of_closed_blocks(c):
+    """The checked records of closed blocks alone: before a block is closed none of its profits is read (10.3). It comes before fallback(), whose bound in the
+    place of a planner's episode need not stand on a list."""
+    def put(found):
+        return {k: v for k, v in found.items() if c.closed.get(c.log.listed[k][0], "open") is None}
+    return replace(c, records=put(c.records), missing=put(c.missing))
+
+
 def held_to_the_bound(c):
-    """Every record that counts in the closed blocks of this run against the bound of its pair. Before a block is closed none of its profits is read
-    (10.3)."""
-    read = {k: r for k, r in c.records.items() if c.closed.get(c.log.listed[k][0], "open") is None}
+    """Every record that counts in the closed blocks of this run against the bound of its pair."""
+    read = of_closed_blocks(c).records
     bounds = {k[1:3]: r["hindsight_bound"] for k, r in read.items() if k[0] == "hindsight"}
     held = [k for k in read if k[1:3] in bounds]
     return {"compared": len(held), "without_a_bound": len(read) - len(held), "above": sorted(R.show(k) for k in held if above(read[k]["profit"], bounds[k[1:3]]))}
@@ -1852,7 +1868,7 @@ def under_first_note(c, res, more=()):
         found = results(then, tuple(res.verdicts), res.sens)
         found.first = True
         for add in more:
-            add(found, fallback(then))
+            add(found, fallback(of_closed_blocks(then)))
         return found, then
     except R.Refused as e:
         return str(e)
@@ -1882,7 +1898,7 @@ def tables_of(res, c):
             {"comparison": n, "what": what, **{str(k): num(t, 4 if "slope" in what else 3) for k, t in zip(R.PPO_SEEDS, v, strict=True)},
              "above_zero": int((v > 0).sum()) if what.startswith("T_k") else ""}
             for n, s in both if s.data.a == "ppo" and s.main.n for what, v in s.seed_values().items()],
-        records_not_used=unused_records(fallback(c)), **res.tables)
+        records_not_used=unused_records(fallback(of_closed_blocks(c))), **res.tables)
 
 
 def write(res, c, inputs, out, constructed=False, more=()):
@@ -2036,7 +2052,7 @@ def main(argv=None, constructed=False, more=()):
     c = R.check(log, sorted({*blocks(families), *asked}))
     res = results(c, families, read_sensitivity(log, a.runs, constructed))
     for add in more:
-        add(res, fallback(c))
+        add(res, fallback(of_closed_blocks(c)))
     write(res, c, inputs, out, constructed, more)
 
 
@@ -2061,7 +2077,9 @@ def sensitivity_records(rows, families, config):
 
 
 if __name__ == "__main__":
+    # confirm is the module that the others import, and not this copy of it
+    from analysis import confirm, describe, products
     try:
-        main()
+        confirm.main(more=(describe.add, products.add))  # in this order: S10's split of S8 reads describe.py's table
     except R.Refused as e:
         sys.exit(f"refused: {e}")

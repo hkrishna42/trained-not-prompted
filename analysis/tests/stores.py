@@ -234,10 +234,16 @@ class Shop:
 
         counted = []
         lab = self.lab = C.base(self.root, listed=on_the_list, later=after, close=(*close, 4) if study else close, **more)
+        self.counted = counted
         if s8:
-            lab.config["recount"] = {"S8": lab.note(f"ppo's held-input days, counted again, agree in {', '.join(counted)}.", "integrity-auditor")["seq"]}
+            self.count_again()
         lab.config |= {"exact_pricing_share": self.repeat("quality.json", json.dumps(quality())), "pto_cases": self.repeat("rows.jsonl", shelf(twenty()))}
         return lab
+
+    def count_again(self):
+        """The integrity-auditor's second count of the held-input days of S8's episodes, a note that has to be younger than the block's closing note."""
+        note = self.lab.note(f"ppo's held-input days, counted again, agree in {', '.join(self.counted)}.", "integrity-auditor")
+        self.lab.config["recount"] = {"S8": note["seq"]}
 
     def checked(self, families=("H2", "H1"), asked=(), **config):
         """The checked records. asked: blocks read beside those of the families. config: keys of the configuration that this call has and the campaign has not."""

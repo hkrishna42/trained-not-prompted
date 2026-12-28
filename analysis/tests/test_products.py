@@ -3,6 +3,7 @@ was worked out by hand in docs/review_responses/T3.7e-expected.md, before this f
 import csv
 import json
 import re
+import runpy
 from dataclasses import replace
 from pathlib import Path
 
@@ -49,10 +50,11 @@ def about(*x):
 def added(shop, families=("H2", "H1"), first=False, both=False, tables=None, **config):
     """What products.add puts into the one result. first: as in the copy for a block's first closing note. both: after T3.7d's part, as in confirm.py's run.
     tables: what T3.7d's part would have there. config: keys of the configuration that this run has."""
-    c = A.fallback(shop.checked(families, **config))
+    c = shop.checked(families, **config)
     res = A.results(c, families)
     res.first = first
     res.tables |= tables or {}
+    c = A.fallback(A.of_closed_blocks(c))
     for add in (describe.add, P.add) if both else (P.add,):
         add(res, c)
     R.other_runs(c, res.used, sorted(res.used))  # every run that it read is an official one that ended ok
@@ -584,7 +586,7 @@ def test_the_price_label_by_source_has_the_arms_and_the_pairs_of_the_stores_own(
     shop.play()
     res = added(shop, both=True)
     store = {(r["on"], r["arm"]): r["of_pairs"] for r in res.tables["price_labels"]}
-    assert store == {(on, arm): len(pairs) for on, arms, pairs in P.sets(shop.checked()) for arm in arms}
+    assert store == {(on, arm): len(pairs) for on, arms, pairs in describe.sets(shop.checked()) for arm in arms}
     assert {(r["on"], r["arm"]) for r in res.closed["price_labels_by_source"]} == store.keys()
 
 
@@ -1448,14 +1450,31 @@ def test_two_calls_give_the_same_and_keep_nothing(whole):
 
 # --------------------------------------------------------------------------------------- the whole run, through confirm.py's main
 MINE = {"products_held_to_the_bound", "by_source", "seed_values", "pricing_share", "beside_the_pricing_share", "gap_over_profit", "exact_pricing_share", "static_gain", "rescored",
-        "rescored_arms", "without_class", "gap", "gap_by_kind", "gap_by_item", "markdown_zero", "without_naives_losses", "intervals_of_products"}
+        "rescored_arms", "without_class", "gap", "gap_by_kind", "gap_by_item", "markdown_zero", "without_naives_losses", "intervals_of_products", "price_labels_by_source"}
+
+
+def the_program(monkeypatch):
+    """The modules that `python -m analysis.confirm` hands to the run."""
+    given = []
+    with monkeypatch.context() as patch:
+        patch.setattr(A, "main", lambda *, more: given.extend(more))
+        runpy.run_module("analysis.confirm", run_name="__main__")
+    return given
+
+
+@pytest.mark.filterwarnings("ignore:.*found in sys.modules")
+def test_no_module_of_the_analysis_is_missing_from_the_program(monkeypatch):
+    """A run's files would not show that a part of 7.7 is missing. Section 12."""
+    there = {f"analysis.{f.stem}" for f in (ROOT / "analysis").glob("*.py") if re.search(r"^def add\(", f.read_text(), re.MULTILINE)}
+    given = [f"{add.__module__}.{add.__name__}" for add in the_program(monkeypatch)]
+    assert given == ["analysis.describe.add", "analysis.products.add"] and {name.removesuffix(".add") for name in given} == there
 
 
 def the_run(shop, monkeypatch, out, families):
-    """A registered run of confirm.py with this module beside it. ({an open table's name: its rows}, its open files as one text, blobs/closed.json)"""
-    used = sorted(added(shop, families).used)
+    """A registered run of the program on constructed files. ({an open table's name: its rows}, its open files as one text, blobs/closed.json)"""
+    used = sorted(added(shop, families, both=True).used)
     argv = ["tests", "--families", ",".join(families), *as_a_run(shop.lab, monkeypatch, out, used)]
-    A.main(argv, constructed=True, more=(P.add,))
+    A.main(argv, constructed=True, more=the_program(monkeypatch))
     files = {f.relative_to(out).as_posix(): f.read_text() for f in out.rglob("*") if f.is_file()}
     closed = json.loads(files.pop("blobs/constructed_closed.json"))
     assert not any(name.startswith("blobs/") for name in files), "10.3's folder has this one file"
@@ -1463,9 +1482,11 @@ def the_run(shop, monkeypatch, out, families):
     return tables, "\n".join(files.values()), closed
 
 
+@pytest.mark.filterwarnings("ignore:.*found in sys.modules")
 def test_one_run_writes_every_file_and_a_copy_for_the_first_closing_note(shop, monkeypatch, tmp_path):
-    lab = shop.play(study={"d_L": (2, 4)}, pilot=True)
+    lab = shop.play(study={"d_L": (2, 4)}, pilot=True, versions=True, dev=True, s8=True)
     lab.close(1, after=lab.decision("The first note was filed under the wrong task. No score of the block had been read."))
+    shop.count_again()
     out = tmp_path / "out"
     tables, text, closed = the_run(shop, monkeypatch, out, ("H2", "H1", "H4"))
     assert MINE <= tables.keys() and {f"first_closing_note_{name}" for name in MINE} <= tables.keys()
@@ -1475,10 +1496,16 @@ def test_one_run_writes_every_file_and_a_copy_for_the_first_closing_note(shop, m
     assert claims["by_source.C2.1.difference.data.estimate"] == "0.190" and claims["C2.1.difference"] == "0.107"
     assert closed["by_source"] == closed["first_closing_note"]["by_source"] and closed["sentences"][-1]["place"] == "S13"
     assert not {"arms_by_source", "without_class_by_pair"} & tables.keys() and "0.5233" not in text, "no arm's own NS on a source is in an open file"
+    theirs = {f"S8 {r['first']} against {r['second']}" if r["list"] == "S8" else r["list"]: (r["difference"], r["difference_95"]) for r in tables["second_list"]}
+    store = {r["comparison"]: (r["estimate"], r["interval_95"]) for r in tables["by_source"] if r["group"] == "whole store" and r["figure"] == "difference"}
+    assert len(store) == 6 and store.items() <= theirs.items(), "C2.1, C2.2, C1 and S8's three, as T3.7d's part has them"
+    by_sku, by_episode = ({r["on"]: (r["compared"], r["without_a_bound"]) for r in tables[name]} for name in ("products_held_to_the_bound", "dev_held_to_the_bound"))
+    assert by_episode == {"pilot-v1": ("48", "0"), "dev-v1": ("128", "0")} and by_episode.items() <= by_sku.items()
 
 
+@pytest.mark.filterwarnings("ignore:.*found in sys.modules")
 def test_one_run_under_the_fallback_names_no_reference_planner(shop, monkeypatch, tmp_path):
-    lab = shop.play(pilot=True)
+    lab = shop.play(pilot=True, versions=True)
     lab.config |= {"fallback": YES, "fallback_words": WORDS | OF_CONFIRM}
     _, text, closed = the_run(shop, monkeypatch, tmp_path / "out", ("H2", "H1"))
     assert not any(name in text + json.dumps(closed) for name in ("reference planner", "reference gap", "naive-to-oracle"))
