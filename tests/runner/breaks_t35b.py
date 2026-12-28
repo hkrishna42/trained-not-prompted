@@ -9,9 +9,9 @@ break is caught when every test it names passes on the unchanged copy and fails 
 whose name holds one of them. Two at a time. Writes result.json into $HARNESS_RUN_DIR.
 
 BREAKS are for tests that were green before T3.5b's code existed. TO_COME are for that code: what it then does wrong and which tests
-must say so. Its author puts the replacements in the place of None, gives a text of BREAKS anew if the code moves it, and changes
-neither the names nor the lists of tests; a break that still has None waits, and the program ends with 1 as long as one waits or
-survives."""
+must say so. Its author writes the replacements into docs/review_responses/T3.5b-breaks.md, each under its break's name, and there too the
+new text of any break of BREAKS that the code moves; test-engineer puts them here. A break that still has None waits, and the program ends
+with 1 as long as one waits or survives."""
 import json
 import os
 import shutil

@@ -2,17 +2,25 @@
 arms that call no model. test_calls_on_file.py has those that do. Written before the code: on the runner of 9520776 every test here
 is red, but for the last, which shows that dev and smoke runs stay as they are.
 
-THE INTERFACE (D-0412). The text leaves these open, and a test needs one answer to each. No more is fixed than the tests ask.
+THE INTERFACE (D-0412). The text leaves these open, and a test needs one answer to each. No more is fixed than the tests ask. The words
+marked (a), (b) and (c) are the lead's rulings of 28 December 2026 on what D-0412 left open. No test holds them yet. They stand with their
+reasons in docs/review_responses/T3.5b-tests.md, which also says which test holds which point.
 1. The file of the days played is blobs/<world_id>__seed<eval_seed>.jsonl in the run's folder, named as the episode's trajectory is,
    in official runs only. It has one line of JSON for each day, in order from day 0, {"day": 0, "action": {"price": [...],
    "order": [...]}}, with the action as the trajectory keeps it and nothing else. For an arm that calls a model the file is its
-   call log, llm_calls.jsonl. Whether oracle, oracle-list and hindsight leave one is open: they never play from it.
+   call log, llm_calls.jsonl. (b) oracle, oracle-list and hindsight leave one wherever the runner receives their answers day by
+   day, as every arm does: the code has no exception for them. They never play from it, so one of theirs that is absent or changed
+   stops nothing.
    episode() takes the path of the file from its caller as days_file, as it takes run_dir, and writes none if it is given none. main()
    gives the name above. An official training run plays a pair once for each of its checkpoints, so experiments/ppo/run.py puts the
    checkpoint's number in front: blobs/<KK>__<world_id>__seed<eval_seed>.jsonl (event 4036). That call changes with T3.5b's code.
 2. The runner learns from the ledger what a run plays from file, as 9.4 says for policy-as-code: from run-operator's note in 7.1's
    form that serves the run. There is no argument for it, because 7.1's stop 9 lets a command differ from its line in the episodes
    and the cap alone. In the note's `files` a file has its path in the run's folder as its name.
+   (a) For an arm that plays several episodes in a run, the latest run, not stale, that has a file of the episode decides. If it broke
+   the episode off, its file is played; if it finished it, the episode is played anew. So an episode that run 1 finished and run 2 broke
+   off comes from run 2's file. A finished episode comes from file in two cases, both 10.4's: its run is set aside, or it is a model's and
+   its run was lost after the record was written.
 3. A run that takes the place of one that is set aside is started with ./h run exec --decision D-<n>, and that decision's choice
    names the run that is set aside within its first 400 characters, which are what the ledger keeps. A further run finds it
    through the run that its note cites.
@@ -21,7 +29,8 @@ THE INTERFACE (D-0412). The text leaves these open, and a test needs one answer 
 5. --anew: nothing comes from file, and no note serves the run (10.8).
 6. result.json of every official run has `note_seq`, the sequence number of the note that serves it, or null, and `from_file`, a list
    with one object for each episode that has days from file: world_id, eval_seed, first_attempt (the ID of the run whose file was
-   played), days (their number) and otherwise (on how many of them the arm now answered otherwise). For an arm that calls a model
+   played), days (their number) and otherwise (on how many of them the arm now answered otherwise). (c) For an arm that calls a model
+   otherwise is null: no action of the first attempt is on file there, and a prompt that has not the logged hash ends the run. Its
    result.json also has calls_from_file, the number of lines in its own call log that are from file. None of this goes into the
    episode record, which 10.4 and 10.8 compare field by field.
 7. The runner refuses a file by ending with another exit status than 0 before it starts an arm's process. Its message names the file,
@@ -268,8 +277,8 @@ def test_a_finished_episode_is_played_anew_and_the_one_that_broke_off_is_not(lab
 def test_the_days_of_an_episode_stand_when_a_further_run_breaks_off_in_an_earlier_one(lab):
     """10.4: the episode in which a run broke off keeps its days "however early" a further run ends. The first run finished seed 0 and
     broke off in seed 1 after five days. The second broke off in seed 0, before it came to seed 1. Its note cites the second, whose
-    files show no file for seed 1, so "the latest run before it … that has one takes its place". What the third run plays of seed 0
-    is left open: the text can be read in two ways."""
+    files show no file for seed 1, so "the latest run before it … that has one takes its place". Of seed 0 the third run plays the
+    second's two days (point 2 of the interface, (a)), which is not asserted here."""
     lab.earlier(1, {0: "1" * T, 1: "11111"}, finished=(0,), seeds=(0, 1))
     lab.note(1)
     lab.earlier(2, {0: "22"}, seeds=(0, 1))
