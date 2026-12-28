@@ -168,8 +168,8 @@ CHOSEN = {  # env_spec 15.3: (default, range)
 
 
 def operating_file() -> dict:
-    """The study's operating file in short: its 48 rows, with the keys that storegym.params.load and the generator read.
-    The values are env_spec 15's defaults and ranges, which are assumptions and no data."""
+    """The study's operating file in short: its header, and its 48 rows with the keys that storegym.params.load and the
+    generator read. The values are env_spec 15's defaults and ranges, which are assumptions and no data."""
     source = {"spec_row": "env_spec 15.1", "registered_data_file": None, "field": None}
     rows = [{"id": p, "label": "DATA", "source": dict(source)} for p in DATA]
     rows += [{"id": p, "label": "ASSUMPTION", "spec_default": a, "spec_range": b} for p, (a, b) in TEXT.items()]
@@ -177,8 +177,10 @@ def operating_file() -> dict:
     lead = next(r for r in rows if r["id"] == "P38")
     lead |= {"label": "CITED", "cited": [{"ref": "a simulated reference", "locator": "none", "classes": ["short", "medium", "non_perishable"], "decision": "D-0124"}],
              "range_basis": {"label": "ASSUMPTION", "decision": "D-0116"}}
-    return {"file": "simulated: the operating parameters of the generator's tests", "status": "for tests only",
-            "classification_band": {"parameter": "P30", "basis": "G1 default", "decision": "D-0107", "ledger_seq": 569, **copy.deepcopy(CHOSEN["P30"][0])}, "parameters": rows}
+    text = {"path": "a simulated path", "version": "none", "commit": "none", "sha256": "none"}
+    return {"file": "simulated: the operating parameters of the generator's tests", "task": "none", "status": "for tests only", "spec": dict(text), "protocol": dict(text),
+            "classification_band": {"parameter": "P30", "basis": "G1 default", "decision": "D-0107", "ledger_seq": 569, **copy.deepcopy(CHOSEN["P30"][0])},
+            "conventions": "a simulated note on the rows", "parameters": rows}
 
 
 # ---------------------------------------------------------------- the tables of a set
@@ -278,7 +280,7 @@ def tables(shape) -> Tables:
     def read(purpose, table, stores, a, b):
         weeks = (b - 1) // 7 - (a - 1) // 7 + 1
         return {"purpose": purpose, "table": table, "stores": sorted(stores), "items": n, "rows": n * len(stores) * (weeks if table == "prices" else 1), "first_day": a, "last_day": b,
-                **({"not_whole_cents": 0} if table == "prices" else {})}
+                **({"not_whole_cents": 0} if table == "prices" and purpose != "sku_rule" else {})}  # that read converts no price
 
     effects, rows = _fit(shape, ours, shape.windows["train"] + shape.windows["dev"], 0, last_dev)
     test_effects, test_rows = _fit(shape, theirs, shape.windows["test"], 1, shape.T)
@@ -292,10 +294,13 @@ def tables(shape) -> Tables:
         "item_stores": rows, "envelope": copy.deepcopy(shape.envelope),
         "inputs": [read("sku_rule", "prices", ours + theirs, first - 182, shape.T), read("sku_rule", "sales", ours, first, last), read("P22", "sales", ours, first, last),
                    read("fit", "sales", ours, 1, last_dev), read("fit", "prices", ours, 1, last_dev), read("P19_P20", "prices", ours, first - 182, last)]}
-    params = {**copy.deepcopy(operating), "file": "simulated: a parameter file for the generator's tests", "data_origin": "simulated", "fitted": fitted}
+    params = {**copy.deepcopy(operating), "file": "simulated: a parameter file for the generator's tests"}
+    rest_on = {k: params.pop(k) for k in ("task", "spec", "protocol")}  # fit.py moves these three
+    params |= {"operating_parameters_from": {"path": "a simulated path", "sha256": None, **rest_on}, "data_origin": "simulated", "fitted": fitted}
     for row in params["parameters"]:
         if row["label"] == "DATA":
             row["source"] |= {"registered_data_file": "a simulated file", "field": "a simulated field"}
+            row |= {"status": "fitted", "value_at": "a simulated place"}
     test_params = {"data_origin": "simulated", "specification": dict(shape.spec), "windows": window("test"), "departments": test_effects, "item_stores": test_rows,
                    "inputs": [read("test_fit", "sales", theirs, 1, shape.T), read("test_fit", "prices", theirs, 1, shape.T)], "report": {"note": "simulated"}}
     return Tables(operating, params, test_params, _calendar(shape))
@@ -319,15 +324,16 @@ def sha256(path) -> str:
 
 
 def write(folder, t: Tables) -> Path:
-    """The five files. The calendar's hash goes into the parameter file, and that file's into the test stores' (2.4). The
-    secret part is "the only content" of its file (V18), so no line feed follows it."""
+    """The five files. The hashes of the operating file and the calendar go into the parameter file, and that file's into the
+    test stores' (2.4). The secret part is "the only content" of its file (V18), so no line feed follows it."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     put = lambda key, content: (folder / NAMES[key]).write_text(json.dumps(content, indent=1, allow_nan=False) + "\n")
     lines = [",".join(t.calendar[0]), *(",".join(map(str, row.values())) for row in t.calendar)]
     (folder / NAMES["calendar"]).write_text("\n".join(lines) + "\n")
     put("operating", t.operating)
-    put("params", {**t.params, "fitted": {**t.params["fitted"], "calendar_sha256": sha256(folder / NAMES["calendar"])}})
+    put("params", {**t.params, "operating_parameters_from": {**t.params["operating_parameters_from"], "sha256": sha256(folder / NAMES["operating"])},
+                   "fitted": {**t.params["fitted"], "calendar_sha256": sha256(folder / NAMES["calendar"])}})
     put("test_params", {**t.test_params, "parameters_sha256": sha256(folder / NAMES["params"])})
     (folder / NAMES["secret"]).write_text(t.secret)
     return folder

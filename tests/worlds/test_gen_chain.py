@@ -19,15 +19,50 @@ import worldkit as K
 import storegym
 
 
-def test_from_simulated_sales_to_the_check_before_g2(tmp_path):
-    K.gen()
+@pytest.fixture(scope="module")
+def fitted_sales(tmp_path_factory) -> tuple[Path, Path]:
+    """(the simulated sales files, what fit.py wrote for them)."""
     import calkit
-    import runkit
 
-    from analysis.calibration import fit, m5, simulate, worldcheck
-    files, fitted, inputs, out = (tmp_path / name for name in ("files", "fit", "inputs", "out"))
+    from analysis.calibration import fit, simulate
+    folder = tmp_path_factory.mktemp("chain")
+    files, fitted = folder / "files", folder / "fit"
     simulate.generate("small, with changes", {**simulate.load_set("small"), **calkit.CHANGES, "items": {"FOODS_1": 24, "FOODS_2": 22, "OTHER_1": 1}}, files)
     fit.run(files, K.STUDY, fitted, simulated=True, jobs=1)
+    return files, fitted
+
+
+def places(x, at="") -> set[str]:
+    """Where the keys of a file stand: ".fitted.skus.item". The members of a list are taken together, and a map by store or
+    by event column counts as one value."""
+    if isinstance(x, list):
+        return set().union(*(places(v, at) for v in x))
+    if not isinstance(x, dict) or at.endswith((".stores", ".events")):
+        return set()
+    return set().union(*({f"{at}.{k}"} | places(v, f"{at}.{k}") for k, v in x.items()))
+
+
+@pytest.mark.parametrize("name, blob", [("params", "parameters.json"), ("test_params", "test_store_parameters.json")])
+def test_the_kits_files_have_the_form_of_the_fits_own(fitted_sales, tmp_path, name, blob):
+    """So no test of the generator rests on a file that fit.py would not write. Two things are short in the kit: what a row of
+    the operating file only tells a reader, and the report on the test stores' fit, which the generator does not read."""
+    theirs = json.loads((fitted_sales[1] / "blobs" / blob).read_text())
+    ours = json.loads((K.write_inputs(tmp_path) / K.NAMES[name]).read_text())
+    for table in (theirs, ours):
+        table.pop("report", None)
+    told = {p for p in places(json.loads(K.STUDY.read_text())) if p.startswith(".parameters.")}
+    assert list(ours) == list(theirs)
+    assert places(ours) <= places(theirs) and places(theirs) - places(ours) <= told
+    reads = [{(r["purpose"], r["table"]): set(r) for r in table.get("fitted", table)["inputs"]} for table in (theirs, ours)]
+    assert reads[0] == reads[1]
+
+
+def test_from_simulated_sales_to_the_check_before_g2(fitted_sales, tmp_path):
+    K.gen()
+    import runkit
+
+    from analysis.calibration import m5, worldcheck
+    (files, fitted), inputs, out = fitted_sales, tmp_path / "inputs", tmp_path / "out"
     inputs.mkdir()
     for name, source in (("params", fitted / "blobs" / "parameters.json"), ("test_params", fitted / "blobs" / "test_store_parameters.json"), ("operating", K.STUDY), ("calendar", files / m5.CALENDAR)):
         shutil.copy(source, inputs / K.NAMES[name])

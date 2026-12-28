@@ -13,9 +13,9 @@ from storegym import assign, params
 SHAPES = pytest.mark.parametrize("shape", [K.FULL, K.TINY], ids=["full", "tiny"])
 FROZEN = {  # of the files that write_inputs writes. They never change: the generator's freeze rests on them (2.9)
     "calendar": "ed23fad4926ba439a60cc08b083ddceb319271dfd6f6c3dc69a388898a9d4d6b",
-    "operating": "bf8ec2f1b40c9bb63862417ca2c219c56d22b524d5b5cd887109cf4e6d3eb28c",
-    "params": "d519a92055dffeacda6d1c82676ee79575b686b919000a9268bced3876862c22",
-    "test_params": "c5446e213448905e5237775c019bcffc2a7e94a957fd6a56771c9c4c72536090",
+    "operating": "2f3b8089e341bad97a711baa1ad07a2ae63bb8e2458c971537ebbeb113859dd3",
+    "params": "39c85a1afec47af12b4a7f389fe22078e144b606191ab3c18495135059d4e9c0",
+    "test_params": "ed7420996af929da166639fa90973df0762843921a6add9cc179426eb12b39ce",
     "secret": "e4f9336a9ceed97ce5f96525d39db29a6a1d774345ced8af14521d4c3facf513"}
 
 
