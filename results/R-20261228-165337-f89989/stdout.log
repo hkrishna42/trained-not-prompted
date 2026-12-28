@@ -1,0 +1,12 @@
+........................................................................ [ 50%]
+.......................................................................  [100%]
+============================= slowest 8 durations ==============================
+83.24s call     tests/redteam/test_t29d_endgame.py::test_d_from_the_rows_that_the_runner_itself_writes
+81.71s call     tests/redteam/test_t29d_attack.py::test_on_the_simulator_as_it_is_the_program_finds_nothing_and_shows_counts_only
+44.34s call     tests/redteam/test_t29d_attack.py::test_an_exploit_planted_in_the_simulator_is_found[leftover stock is worth three times its cost]
+35.54s setup    tests/redteam/test_t29d_endgame.py::test_the_first_run_names_the_pairs_and_plays_nothing
+33.69s setup    tests/redteam/test_t29d_endgame.py::test_the_run_s_figures_are_those_of_the_red_team_s_code
+32.38s call     tests/redteam/test_t29d_attack.py::test_the_54_extreme_policies_play_as_the_red_teams_do
+31.02s call     tests/redteam/test_t29d_attack.py::test_an_exploit_planted_in_the_simulator_is_found[one unit too many comes in each day]
+19.77s call     tests/redteam/test_t29d_attack.py::test_the_search_draws_and_plays_what_the_red_teams_does
+143 passed in 534.45s (0:08:54)

@@ -1,0 +1,7 @@
+........................................................................ [  5%]
+........................................................................ [ 11%]
+............................................................
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+/Users/hari/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/subprocess.py:2047: KeyboardInterrupt
+(to show a full traceback on KeyboardInterrupt use --full-trace)
+204 passed in 1737.63s (0:28:57)
