@@ -144,7 +144,7 @@ def test_a_line_feed_after_the_digits_never_changes_a_key(tmp_path, tiny):
     """V18 has none in the file. A file with one is refused, or its keys are those of the digits alone."""
     done = K.command(*prepared(tmp_path, K.SECRET + "\n"))
     if done.status != 2:
-        assert done.status == 0, done.text
+        assert done.status == 0 and tiny.index, done.text
         assert (tmp_path / "out" / "sealed" / "test" / "SIM_C3-641-1.json").read_bytes() == (tiny.out / "sealed" / "test" / "SIM_C3-641-1.json").read_bytes()
 
 
