@@ -11,8 +11,9 @@ every file and key ("2.5" below is its section 2.5).
 --out DIR      writes the set into DIR, which is new or empty: .gitignore first, then the worlds and the records, which are
                read back and checked (V5), and index.json last. A folder without index.json is no complete set.
 --against DIR  makes the set once more, in a temporary folder that is deleted whatever the result, and compares its index with
-               DIR's. It opens no other file of DIR (protocol 10.10, row T2.6). An error, Ctrl-C, SIGTERM and SIGHUP end in the
-               same deletion. SIGKILL cannot: then worlds-* stays in TMPDIR, and whoever started the run deletes it unopened.
+               DIR's. It opens no other file of DIR (protocol 10.10, row T2.6). An error, Ctrl-C, SIGTERM, SIGHUP and SIGQUIT
+               end in the same deletion. Any other signal that ends it, SIGKILL above all, leaves worlds-* in TMPDIR, and
+               whoever started the run deletes that unopened.
 --check DIR    asks whether every name, ID and hash in DIR agrees with DIR's index. It writes nothing.
 
   open/        train/, dev/, record.json, and arms.json, the one of these files that an arm's author reads (protocol 4.8)
@@ -385,17 +386,19 @@ def base_worlds(params: dict, test_params: dict, calendar: m5.Calendar, roles: d
 
 # ---------------------------------------------------------------- protocol 3.5: the split test
 def as_fitted(table: dict, params: dict, calendar: m5.Calendar, store: str) -> dict[int, tuple[dict, np.ndarray]]:
-    """{first day: (what a world copies, env_spec 5.1's log mean by day and SKU)} for a store's windows in one fit's file. It is
-    worked out apart from base_worlds, whose worlds the split test holds against it: a mix-up of the two fits or of two windows
-    shows here."""
+    """{first day: (four of the fields that a world has by SKU, env_spec 5.1's log mean by day and SKU)} for a store's windows in
+    one fit's file. The split test holds the worlds of base_worlds against it, so a mix-up of the two fits or of two windows
+    shows. It shares calendar_effects, fit.MIDDLE and rules.unit_cost_cents (with rules.band_of) with base_worlds, so a fault in
+    one of these does not. tests/worlds/test_gen_worlds.py is there for that: it works out log_base and the cost without them."""
     fitted, at = params["fitted"], constants(params)
     skus, rows = fitted["skus"], {r["item"]: r for r in table["item_stores"] if r["store"] == store}
     days, effects = np.arange(-int(at["P03"]), int(at["P02"])), calendar_effects(table["departments"], calendar, fitted["stores"][store], model.Spec(**fitted["specification"]))
     of_dept, out = {d["dept"]: effects[:, n] for n, d in enumerate(table["departments"])}, {}
     for k, window in enumerate(table["windows"]):
-        here = [(x["dept"], rows[x["item"]]) for x in skus]
-        log_mean = [r["level"][k] + r["trend"] * (days - fit.MIDDLE) / 365.25 + of_dept[dept][window["first_day"] - 1 + days] for dept, r in here]
-        copied = {"list_price": [r["list_price_cents"][k] / 100 for _, r in here], "dispersion": [r["k"] for _, r in here], "zero_share": [r["zero_share"] for _, r in here]}
+        here = [(x, rows[x["item"]]) for x in skus]
+        log_mean = [r["level"][k] + r["trend"] * (days - fit.MIDDLE) / 365.25 + of_dept[x["dept"]][window["first_day"] - 1 + days] for x, r in here]
+        cost = [rules.unit_cost_cents(r["list_price_cents"][k], x, rules.band_of(x["shelf_class"], params["classification_band"])) / 100 for x, r in here]
+        copied = {"list_price": [r["list_price_cents"][k] / 100 for _, r in here], "unit_cost": cost, "dispersion": [r["k"] for _, r in here], "zero_share": [r["zero_share"] for _, r in here]}
         out[window["first_day"]] = copied, np.column_stack(log_mean)
     return out
 
@@ -405,8 +408,8 @@ POINTS = {
        "families, at test stores, and at no store do they share a day; the base worlds' keys all differ, and a moved world has its base's",
     2: "by the worlds' own dates, train and dev days are disjoint and every window keeps protocol 3.3's gaps",
     3: "the reserve store is in no world and in no read",
-    4: "every world's list prices, dispersions, zero shares and demand levels are its store's and window's in the file of its role; that file's reads fit, P22, P19_P20 and "
-       "test_fit keep to its stores and to their days, and there is no other read",
+    4: "every world's list prices, the unit costs that follow from them, dispersions, zero shares and demand levels are its store's and window's in the file of its role; that "
+       "file's reads fit, P22, P19_P20 and test_fit keep to its stores and to their days, and there is no other read",
     5: "the read sku_rule keeps to its stores and to their days, and none of its sales is a test store's",
     6: "every draw, read back from the elasticities and demand levels that the worlds play with, lies strictly inside its limit, and draw_r is that of the elasticity"}
 
@@ -698,7 +701,8 @@ def result_of(built: SimpleNamespace, index_text: str) -> dict:
 @contextmanager
 def temporary_folder():
     """A folder for sealed worlds, which goes however this program ends, except by a signal that it cannot catch or does not
-    name here, SIGKILL above all, or with the machine. Python by itself ends on SIGTERM and SIGHUP without any clean-up."""
+    name here, SIGKILL above all, or with the machine. Python by itself ends on SIGTERM, SIGHUP and SIGQUIT without any
+    clean-up."""
     folder = None
 
     def end(number, _):
@@ -708,7 +712,8 @@ def temporary_folder():
             shutil.rmtree(folder)
         sys.exit(128 + number)
 
-    before = {s: h for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP) if (h := signal.getsignal(s)) != signal.SIG_IGN}  # nohup's SIGHUP stays ignored
+    caught = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT)
+    before = {s: h for s in caught if (h := signal.getsignal(s)) != signal.SIG_IGN}  # one ignored at the start stays ignored, as SIGHUP under nohup
     for s in before:
         signal.signal(s, end)
     try:
