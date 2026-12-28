@@ -1917,10 +1917,10 @@ def write(res, c, inputs, out, constructed=False, more=()):
 
     claims = {}
     for family, words in res.verdicts.items():
-        claims[f"{family}.verdict"] = words
-        for name, s in res.studies.items():
-            if home(res, name) != family:
-                continue
+        own = {name: s for name, s in res.studies.items() if home(res, name) == family}
+        waits = {name for name, s in own.items() if not_yet(c, s.data.a, s.data.b)}  # 12.9, row 67
+        claims |= {} if waits else {f"{family}.verdict": words}
+        for name, s in ((name, s) for name, s in own.items() if name not in waits):
             claims |= {f"{name}.pairs": str(s.main.n)}
             if s.main.n:
                 claims |= {f"{name}.difference": num(s.main.estimate), f"{name}.interval": span(s.main.ends), f"{name}.level": level(s.alpha),
@@ -2039,7 +2039,7 @@ def main(argv=None, constructed=False, more=()):
     out, prefix, extra = Path(env["RUN_DIR"]), "constructed_" if constructed else "", {"constructed": True} if constructed else {}
     config = R.evidence([json.loads(Path(env["CONFIG"]).read_text())], env["CONFIG"], constructed)[0]
     if a.mode == "sensitivity":
-        rows = R.dev_records(a.ledger, a.runs, inputs, constructed)
+        rows = R.dev_records(a.ledger, a.runs, inputs, constructed, config.get("stale"))
         out.joinpath(f"{prefix}sensitivity.json").write_text(as_json(sensitivity_records(rows, families, config) | extra))
         return
     log = R.load(a.ledger, a.runs, config, until=env["RUN_ID"], constructed=constructed)

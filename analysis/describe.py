@@ -499,6 +499,7 @@ def both_lists_of_gaps(c, pairs, f, where):
 # ------------------------------------------------------------------------------ 5.5: the tuning of each arm, from the ledger
 BUDGET = dict.fromkeys(("heuristic", "pto", "ppo", "pac-A", "pac-B"), 30) | dict.fromkeys(("llm-A", "llm-B", "llm-C", "sft-small"), 8)  # 4.1; the others have none
 NO_ATTEMPT_0 = "the configuration names no run as its attempt 0 (4.2)"
+NO_ATTEMPT = "no run of kind tune on record that counts as an attempt"  # event 3760
 REFUSED = "attempts that only the second keep condition refused"  # 13.1
 
 
@@ -817,7 +818,8 @@ CURSE = "carries the winner's curse of {n} selection{s}"  # 7.5, S7; event 3706
 NEW_SEEDS = "new training seeds; the configuration was chosen on these pairs with the tuning seed, in {n} selection{s}"
 MODEL_SCORES = {"the kept prompt's evaluator score": CURSE, "the kept prompt's score on the guard's fresh pairs": "", "attempt 0's score on the guard's fresh pairs": ""}
 TIER_SCORES = {"sft-small": {"the final dev score": "chosen by dev score among {n} configuration{s}"}, "sft-base": {"the final dev score": ""}}  # 4.6
-NO_DEV_SCORE = "none: its prompt was chosen in llm-A's loop, and nothing scored its playbook on development worlds (9.7)"  # llm-A-practice
+NO_DEV_SCORE = ("none: its prompt was chosen in llm-A's loop, and its playbook was written over six practice episodes on development worlds, whose profit it was shown, with no "
+                "rule that kept or dropped a playbook (9.7)")  # llm-A-practice; event 3760
 PERISHABLE = ("short", "medium")
 HEADROOM, NO_PRICING_VALUE, GROSS_MARGIN, WRITTEN_OFF = 0.9, 0.1, (0.214, 0.277), (0.04, 0.12)  # 13.5's limits
 STORES = "range of store-wide gross margins reported for US grocery stores and supercenters, and for the M5 retailer as a whole, in 2011 to 2016."
@@ -852,12 +854,12 @@ BESIDE_FRAMING = {  # what 13.5 has the paper say beside them, in words of ours
 
 
 def official(c, campaign):
-    """The official episodes of a campaign on the evaluator's development pairs (10.1), in the place of the checked records. A second look is never read (7.1).
-    Two versions of an arm have the names that the campaign's decision gives them, and a training seed outside the final ten has one of its own."""
+    """The official episodes of a campaign on the evaluator's development pairs (10.1), in the place of the checked records. A second look is never read (7.1,
+    D42). Two versions of an arm have the names that the campaign's decision gives them, and a training seed outside the final ten has one of its own."""
     versions, by = c.log.config.get("versions", {}).get(campaign, ({}, None))
     if by:
         c.log.decision(by)
-    first, trees, on = {}, {}, {}
+    found, trees, on, again = {}, {}, {}, R.second_looks(c.log)
     for run in c.log.runs.values():  # in the order of their starts
         if run.campaign != campaign or not run.ok or run.sealed or run.id in c.log.config["stale"]:
             continue
@@ -872,14 +874,16 @@ def official(c, campaign):
         for (_, world, seed, k), r in run.records.items():
             for name in names if as_drawn(r) else ():
                 name, own = (name, k) if k is None or k in R.PPO_SEEDS else (f"{name}, training seed {k}", None)
-                first.setdefault((name, world, seed, own), r)
-                on.setdefault((name, own), set()).add((world, seed))
+                there = on.setdefault((name, own), set())
+                if (world, seed, k) not in again[run.id]:
+                    found[name, world, seed, own] = r
+                    there.add((world, seed))
     every, n = set().union(*on.values()), DEV_WORLDS * DEV_SEEDS
     for (name, k), there in on.items():
         if there != every or len(every) != n:
             raise R.Refused(f"{campaign} has {len(there)} development pairs of {name}{'' if k is None else f' with training seed {k}'} and {len(every)} of all arms together, "
-                            f"and the evaluator has {n} (10.1)")
-    return replace(c, records=first, missing={})
+                            f"and the evaluator has {n} (10.1), and a second look is not read (7.1)")
+    return replace(c, records=found, missing={})
 
 
 def on_development_worlds(c):
@@ -919,11 +923,14 @@ def hold(c, campaign, f):
 
 
 def label(c, arm, words):
-    """What stands beside a dev score on its selection, with the number of the arm's attempts from the ledger, or None where that is not known (D41)."""
+    """(What stands beside a dev score on its selection, with the number of the arm's attempts from the ledger; why the score waits for that number) (D41)."""
     if not words:
-        return ""
+        return "", ""
     runs = attempts_of(c, arm)
-    return None if runs is None else words.format(n=(n := len(runs["attempts"])), s="" if n == 1 else "s")
+    if runs is None or not runs["attempts"]:
+        return "", NO_ATTEMPT_0 if runs is None else NO_ATTEMPT
+    n = len(runs["attempts"])
+    return words.format(n=n, s="" if n == 1 else "s"), ""
 
 
 def dev_table(c, f):
@@ -948,8 +955,8 @@ def dev_table(c, f):
         b = 2 if arm.startswith("pac-") else 1
         for name, score, words in ((arm, "the mean of the ten final seeds", NEW_SEEDS), (TUNING_SEED, "the tuning seed", CURSE)
                                    ) if arm == "ppo" else ((arm, "the final dev score", CURSE),):
-            note = label(c, arm, words)
-            if why := shut(c, b) or ("" if any(k[0] == name for k in dev.records) else "it has no official run in dev-v1") or ("" if note else NO_ATTEMPT_0):
+            note, gone = label(c, arm, words)
+            if why := shut(c, b) or ("" if any(k[0] == name for k in dev.records) else "it has no official run in dev-v1") or gone:
                 f.wait(f"S7, {arm}: {score}", why)
                 continue
             there, on_test = ({R.version(c.log.runs[r["run_id"]].start) for r in x.records.values() if r["arm"] == arm} for x in (raw, c))
@@ -968,8 +975,8 @@ def dev_table(c, f):
                 put(arm, NO_DEV_SCORE, "", {}, "P_LLM", planned)
                 continue
             for score, words in TIER_SCORES.get(arm, MODEL_SCORES).items():
-                d, note = recorded(c, arm, score), label(c, arm, words)
-                if why := ("" if d else "the configuration's `recorded` names no decision for it") or (NO_ATTEMPT_0 if note is None else ""):
+                d, (note, gone) = recorded(c, arm, score), label(c, arm, words)
+                if why := ("" if d else "the configuration's `recorded` names no decision for it") or gone:
                     f.wait(f"S7, {arm}: {score}", why)
                     continue
                 put(arm, score, note, {"dev_mean": f"recorded in {d}"}, "P_LLM", planned)
@@ -1214,16 +1221,21 @@ def claims_of(tables):
     """{key: value} of every figure in these tables, as it is printed there (13.2). Not the profile, which is a curve, nor a rank, which supports no claim (D7),
     nor a row that has no figure of its own or waits for the recount of the fallback days (D43)."""
     out = {}
-    for name, rows in tables.items():
-        for r in (r for r in rows if name != "profile" and not r.get("not_yet") and ("mark" not in r or "pairs" in r)):
-            for column, cell in r.items():
-                for part in str(cell).split("; ") if column not in (*NAMES_OF_A_ROW, "in_N") and "rank" not in column else ():
-                    arm, _, figure = part.rpartition(": ")  # one for each arm whose own errors are scored (7.1), or the cell itself
-                    if re.fullmatch(f"{NUMBER}(?: (?:to|of) {NUMBER})?", figure):
-                        key = re.sub(r"[ ,().]+", ".", ".".join(filter(None, (name, *(str(r[k]) for k in NAMES_OF_A_ROW if k in r), column, arm))))
-                        if key in out:
-                            raise R.Refused(f"two figures of this run have the key {key}")
-                        out[key] = figure
+    for table, r in ((name, r) for name, rows in tables.items() if name != "profile" for r in rows):
+        if r.get("not_yet") or "mark" in r and "pairs" not in r:
+            continue
+        row = [str(r[k]) for k in NAMES_OF_A_ROW if k in r]
+        for column, cell in r.items():
+            if column in (*NAMES_OF_A_ROW, "in_N") or "rank" in column:
+                continue
+            for part in str(cell).split("; "):  # one for each arm whose own errors are scored (7.1), or the cell itself
+                arm, _, figure = part.rpartition(": ")
+                if not re.fullmatch(f"{NUMBER}(?: (?:to|of) {NUMBER})?", figure):
+                    continue
+                key = re.sub(r"[ ,().]+", ".", ".".join(filter(None, (table, *row, column, arm))))
+                if key in out:
+                    raise R.Refused(f"two figures of this run have the key {key}")
+                out[key] = figure
     return out
 
 
