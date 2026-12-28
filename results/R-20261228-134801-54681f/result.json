@@ -1,0 +1,25 @@
+{
+ "metrics": {
+  "E": 100000,
+  "hours": 0.08
+ },
+ "by_run": {
+  "R-20261228-120932-3c4b5e": 100000
+ },
+ "train_py": "68e7eb687d65f75d12f4af18af201048242ff5fe855f479e3821ae7e02a65518",
+ "curve_episodes": 80,
+ "side_by_side": 3,
+ "seconds": {
+  "R-20261228-120932-3c4b5e": {
+   "whole": 250.5,
+   "training": 51.737772083841264,
+   "curve": 193.86779541615397
+  }
+ },
+ "hosts": [
+  "MacBookPro"
+ ],
+ "inputs": [
+  "R-20261228-120932-3c4b5e"
+ ]
+}

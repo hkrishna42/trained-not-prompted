@@ -20,11 +20,12 @@ protocol 3.5, 8.1, 8.2 and the rows T2.6 and T2.12 of 10.10, env_spec 13 and 14.
 
 ## 2. The writing, by run-operator from main
 
-`P` is `blobs/` in T2.4's run, `S` is `blobs/world-secret.txt` in the run that drew it.
+`P` is `blobs/` in T2.4's run, `S` is `blobs/world-secret.txt` in the run that drew it. That is R-20261228-132404-852c52, and `HASH` stands in D-0431, unless a later
+decision records a second draw.
 
 ```
 ./h run exec --actor run-operator --arm worldgen --kind analysis --inputs <T2.4's run> --task T2.6 -- \
-    env PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 uv run --locked --no-editable python -m scripts.worlds \
+    env -u UV_WORKING_DIR -u UV_PROJECT PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 uv run --locked --no-editable python -m scripts.worlds \
     --params P/parameters.json --test-params P/test_store_parameters.json --operating configs/params/operating_t25.json \
     --calendar data/raw/m5/calendar.csv --secret S --secret-sha256 HASH --out worlds
 ```
@@ -38,7 +39,7 @@ protocol 3.5, 8.1, 8.2 and the rows T2.6 and T2.12 of 10.10, env_spec 13 and 14.
 ## 3. The repeat, by the second agent
 
 The same command with `--against worlds` in place of `--out worlds`, with their own new folder for `UV_PROJECT_ENVIRONMENT`
-(so that nothing installed for the first run is used; nothing compiled is, by the command: D-0382, D-0407), in a registered run that is started in the background, so that no time limit of a tool ends
+(so that nothing installed for the first run is used; nothing compiled is, by the command: D-0382, D-0407, D-0414), in a registered run that is started in the background, so that no time limit of a tool ends
 it, and with `TMPDIR` set to a new folder of their own. Exit status 0 means equal sets. Afterwards they look in that folder for `worlds-*`, delete it unopened if
 it is there, and say so in the ledger. It is made once now and once more right before G2 is requested, with the code that G2 is asked to freeze.
 
@@ -47,6 +48,8 @@ it is there, and say so in the ledger. It is made once now and once more right b
 - `worlds/sealed/`, the sealed record and the test stores' file are for programs only, until protocol 3.5 (L3) opens them. No person or agent opens them, prints a
   number from them, or works out a test world's draw.
 - `worlds/open/arms.json` is the one file that an arm's author reads (protocol 4.8). The other open files hold true parameters, and authors keep out of them.
+  Its list `fixed_inputs` keeps the form that `scripts/worlds.py` writes today (`field`, `columns`, `scope`, `value`): `experiments/ppo/run.py` compares every
+  training run's held inputs with it (D-0269, D-0416) and refuses to train if they differ.
 - `worlds/index.json` is for everybody. Once the worlds exist nobody runs `grep -r` over the whole repository; `git grep` and `rg` skip what git ignores.
 
 ## 5. What follows
@@ -56,6 +59,7 @@ it is there, and say so in the ledger. It is made once now and once more right b
   all worlds would then be written a second time: a decision, Hari's approval, the same secret part, and the number of writings in the paper (protocol 3.5). This
   is said in advance, so that a second writing is not taken for a repair after the fact (prof-stats, event 3561).
 - T2.6a breaks the generator's draw for an edge SKU. T2.6e makes the check of env_spec 5.2 before G2.
-- D-0287's two figures and D-0273's check of the Poisson count, by calibration-analyst or run-operator, before attempt 0 plays a dev world.
+- D-0287's two figures and D-0273's check of the Poisson count, by calibration-analyst or run-operator, before attempt 0 plays a dev world (protocol 4.10). D-0273's program is
+  `experiments/tests/dispersion_t31.py`, with the world files as its arguments. D-0287's is written with T2.4, before a fitted value is seen.
 - T2.12 runs `python -m scripts.worlds --check worlds`.
 - After G2 there is no further writing, except under protocol 10.6.

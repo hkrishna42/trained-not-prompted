@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import constructed as C
 import pytest
 from campaigns import (
+    DEV_PAIRS,
     as_a_run,
     dev,
     inputs,
@@ -312,7 +313,7 @@ def test_a_claim_that_tex_would_not_print_is_refused(tmp_path):
         for x in ODD if entries else "#`":
             with pytest.raises(R.Refused) as e:
                 written(f"model {x} one", recount_models=entries)
-            assert str(e.value).startswith("the claim sentences.H1." if entries else "a sentence under H1 (") and f" holds {x!r}, " in str(e.value)
+            assert str(e.value).startswith("the claim sentences.H1.results holds " if entries else "a sentence under H1 (results) holds ") and f" holds {x!r}, " in str(e.value)
             assert "0." not in str(e.value) and "model" not in str(e.value) and not out.exists()
     fallback = {"fallback": lab.decision("The reference planner failed its validity check (4.5, 5.4).")}
     with pytest.raises(R.Refused, match="the claim sentences.H2.*holds '~'"):
@@ -342,15 +343,20 @@ def strings(x):
     return [x] if isinstance(x, str) else [s for v in (x.values() if isinstance(x, dict) else x if isinstance(x, tuple) else ()) for s in strings(v)]
 
 
+def all_parts(root, patch, *more):
+    """One campaign with every part of this module."""
+    for module, name, n in ((A, "TEST_WORLDS", 2), (A, "TEST_SEEDS", 4), (D, "S9_SEEDS", 2), (D, "DEV_WORLDS", 2), (D, "DEV_SEEDS", 2)):
+        patch.setattr(module, name, n)
+    return whole(root, tier2(), *more, loops({"heuristic": 2, "pto": 3, "ppo": 4, "pac-A": 1, "llm-A": 1}), s8(), one_shift_level(), s9(), s9("P32", 1.0),
+                 s9("P42", 12, held=0), s9("P45", 0.1), inputs(), dev(), pilot())
+
+
 @pytest.fixture(scope="module")
 def every_part(tmp_path_factory):
     """The program on one campaign with every part, before T4.9's recount, and again after it and a second closing note of block 1."""
     root = tmp_path_factory.mktemp("lab")
     with pytest.MonkeyPatch.context() as patch:
-        for module, name, n in ((A, "TEST_WORLDS", 2), (A, "TEST_SEEDS", 4), (D, "S9_SEEDS", 2), (D, "DEV_WORLDS", 2), (D, "DEV_SEEDS", 2)):
-            patch.setattr(module, name, n)
-        lab = whole(root, tier2(), loops({"heuristic": 2, "pto": 3, "ppo": 4, "pac-A": 1, "llm-A": 1}), s8(), one_shift_level(), s9(), s9("P32", 1.0),
-                    s9("P42", 12, held=0), s9("P45", 0.1), inputs(), dev(), pilot())
+        lab = all_parts(root, patch)
         lab.config["recorded"] = {"llm-A": dict.fromkeys(D.MODEL_SCORES, lab.decision("The development scores of llm-A (T4.4)."))}
 
         def made(name):
@@ -371,16 +377,19 @@ def every_part(tmp_path_factory):
 
 
 OWN = ("second_list", "per_arm", "per_world", "profile", "metrics", "price_labels", "attempts", "dev_held_to_the_bound", "dev_and_test", "waits", "regimes", "play", "costs",
-       "normaliser", "input_shares", "clip_by_field", "pilot", "framing", "store_realism", "intervals")
+       "normaliser", "input_shares", "clip_by_field", "pilot", "framing", "store_realism", "intervals_of_describe")
 
 
 def test_every_part_has_its_table(every_part):
     first, _ = every_part
-    assert table(first.out, "waits") == [{"what": "S7, pac-A: the final dev score", "why": "it has no official run in dev-v1"}]
+    gone = "no episode of it is on block {}'s list".format
+    assert sorted((r["what"], r["why"]) for r in table(first.out, "waits")) == sorted([
+        ("S7, pac-A: the final dev score", "it has no official run in dev-v1"), ("S1: pac-B", gone(2)), ("S8: pac-B", gone(2)),
+        *((f"S9, {label}: pac-B", gone(4)) for label in D.LABELS.values())])
     alone = {"confirmatory", "detectable_h1", "reruns", "curves", "curve_points", "curve_counts", "pairs_left_out", "pairs_with_fewer_seeds", "training_seeds", "records_not_used",
              "other_official_runs"}
     assert {f.stem.removeprefix("constructed_") for f in (first.out / "tables").iterdir()} - alone == {*OWN}
-    assert [(r["null_value"], r["intervals"]) for r in table(first.out, "intervals")][:2] == [("0", "77"), ("0.5", "26")], "59 and 3 x 6; 20 and 6"
+    assert [(r["null_value"], r["intervals"]) for r in table(first.out, "intervals_of_describe")][:2] == [("0", "77"), ("0.5", "26")], "59 and 3 x 6; 20 and 6"
     assert without_the_words({name: table(first.out, name) for name in (*OWN, *alone) if (first.out / "tables" / f"constructed_{name}.csv").exists()}) == []
 
 
@@ -388,7 +397,7 @@ def test_the_claims_of_the_run(every_part):
     first, second = (read(x.out, "claims") for x in every_part)
     expected = {
         "per_arm.P_test.heuristic.iqm": "0.465", "per_arm.P_test.ppo.103": "0.685", "second_list.C2.1.ppo.heuristic.difference_95": "0.213 to 0.257",
-        "second_list.S1.S2.pac-A.ppo.difference": "-0.635", "second_list.S8.ppo.heuristic.difference": "0.200", "intervals.0.intervals": "77",
+        "second_list.S1.S2.pac-A.ppo.difference": "-0.635", "second_list.S8.ppo.heuristic.difference": "0.200", "intervals_of_describe.0.intervals": "77",
         "costs.holding.rate.0.40.a.year.0.25.without.the.change.ppo.iqm": "0.300", "dev_and_test.ppo.the.tuning.seed.dev_mean": "0.800",
         "framing.little.headroom.value_95": "0.890 to 0.910", "framing.margin.limits": "0.214 to 0.277", "attempts.heuristic.from.the.ledger.attempts": "2",
         "input_shares.P_test.untrained.range": "0.0% to 10.0%", "regimes.ppo.episodes_with_another_count": "0", "normaliser.every.input.clip": "10",
@@ -396,7 +405,7 @@ def test_the_claims_of_the_run(every_part):
     assert {k: first.get(k) for k in expected} == expected
     assert not [k for k in first if k.partition(".")[0] in OWN and "llm-" in k and k.partition(".")[0] != "attempts"], "D43"
     of_models = {"per_arm.P_LLM.llm-A.iqm": "0.165", "second_list.S3.llm-A.naive.difference": "0.165"}
-    of_one, before = "intervals.none.intervals", dict(first)
+    of_one, before = "intervals_of_describe.none.intervals", dict(first)
     assert int(second[of_one]) - int(before.pop(of_one)) == 7 * 2 * 2, "the fallback counts are printed now: seven with a value in the kit's records, for two arms"
     assert {k: second.get(k) for k in of_models} == of_models and {k: second[k] for k in before} == before
     assert not [k for k in second if "rank" in k or k.startswith(("profile", "waits")) or k.endswith("in_N")] and all(isinstance(v, str) for v in second.values())
@@ -406,27 +415,60 @@ def test_each_sentence_of_this_module_is_a_claim_as_a_whole(every_part):
     """Section 16. H2's own and H1's are confirm.py's, and a caption is none."""
     first, _ = every_part
     claims, said = read(first.out, "claims"), read(first.out, "sentences")
-    n = {"H2.C2.1.results": 2, "S8.results": 2, "S9.P31.results": 1, "S9.P32.results": 1, "S9.P45.results": 1, "S9.results": 1, "pilot.abstract": 2, "pilot.results": 7}
+    n = {"H2.C2.1.results": 2, "S8.results": 2, "S9.P31.results": 1, "S9.P32.results": 1, "S9.P45.results": 1, "S9.results": 1, "pilot.abstract": 3, "pilot.results": 8}
     own = {k: v for k, v in claims.items() if k.startswith("sentences.") and not re.match(r"sentences\.H\d\.(results|abstract)", k)}
     assert own.keys() == {f"sentences.{place}.{i}.of.{of}" for place, of in n.items() for i in range(1, of + 1)}
-    assert own["sentences.pilot.abstract.1.of.2"].startswith("On development worlds, a lightly tuned heuristic already closed most of the gap ")
-    assert own["sentences.pilot.abstract.2.of.2"].startswith("In this store, pricing accounted for 10.0% ")
-    assert own["sentences.pilot.results.7.of.7"].startswith("Each sentence of this paragraph was chosen by a point estimate ")
+    assert own["sentences.pilot.abstract.1.of.3"].startswith("On development worlds, a lightly tuned heuristic already closed most of the gap ")
+    assert own["sentences.pilot.abstract.2.of.3"].endswith("It also conditions on the 2 development worlds and says nothing about other stores.")
+    assert own["sentences.pilot.abstract.3.of.3"].startswith("In this store, pricing accounted for 10.0% ")
+    assert own["sentences.pilot.results.7.of.8"].startswith("Each sentence of this paragraph was chosen by a point estimate ")
+    assert own["sentences.pilot.results.8.of.8"].endswith("They also condition on the 2 development worlds and say nothing about other stores.")
     captions = {x["text"] for x in said if x["where"] == "caption"}
     assert captions and not captions & {*claims.values()} and Counter(own.values()) == Counter(
         x["text"] for x in said if x["where"] != "caption" and x["place"] not in ("H2", "H1"))
 
 
 def test_every_number_in_a_sentence_is_a_claim(every_part):
-    """Beside the sentence itself."""
+    """Beside the sentence itself. 7.3's warning has its numbers from the design."""
     first, _ = every_part
     fixed = {x for name in dir(D) if name.isupper() for text in strings(getattr(D, name)) for x in numbers(re.sub(r"\{\w*\}", "", text))}
+    fixed |= numbers(D.warning(DEV_PAIRS, dev=True))
     known = {x for k, v in read(first.out, "claims").items() if not k.startswith("sentences.") for x in numbers(v)}
     said = [x for x in read(first.out, "sentences") if x["place"] in ("S8", "S9", "pilot", "H2 C2.1") or x["place"].startswith(("S9 ", "table "))]
     assert len(said) == first.added and {x["place"] for x in said} >= {"S8", "S9", "S9 P31", "S9 P32", "S9 P45", "pilot", "H2 C2.1", "table input_shares", "table costs"}
     assert {x["text"]: numbers(x["text"]) - fixed - known for x in said if numbers(x["text"]) - fixed - known} == {}
     printed = {x for text in said for x in numbers(text["text"])} - fixed
     assert printed >= {"5.0%", "2.5%", "0.900", "0.890", "0.910", "0.214", "0.277", "366", "30", "1e-08"}, "the test sees the figures of these sentences"
+
+
+SAME_FIVE = ("iqm_95", "mean_95", "median_95", "mean_NS_h_95", "mean_profit_95")
+OF_THE_BOOTSTRAP = {  # {table: {the column of the warning: the columns of its intervals}}, as section 3 lists them
+    "per_arm": {"warning": SAME_FIVE}, "per_world": {"warning": SAME_FIVE}, "pilot": {"warning": SAME_FIVE}, "profile": {"warning": ("share_95",)},
+    "regimes": {"warning": (*SAME_FIVE, "free_iqm_95", "free_mean_95")}, "costs": {"warning": (*SAME_FIVE, "without_iqm_95", "without_mean_95")},
+    "metrics": {"warning": ("iqm_95", "mean_95")}, "price_labels": {"warning": ("share_95",)}, "framing": {"warning": ("value_95", "iqm_95")},
+    "second_list": {"warning": ("difference_of_iqms_95", "iqm_of_differences_95", "p_first_above_95")},
+    "dev_and_test": {"dev_warning": ("dev_mean_95",), "test_warning": ("test_iqm_95", "test_mean_95")},
+    "store_realism": {"warning": ("RGM_95", "written_off_short_95", "written_off_medium_95", "unstocked_short_95", "unstocked_medium_95")}}
+OF_A_CURVE = {f"interval_{what}_{scale}" for what in ("slope", "outermost") for scale in ("own", "nominal")}
+OF_7_2 = {"second_list": {"difference_95", "difference_95_own_errors"}, "confirmatory": {"interval", "interval_own_errors"},
+          "curves": {x + end for x in OF_A_CURVE for end in ("", "_own_errors")}, "curve_points": {"own_95", "nominal_95"},
+          "reruns": {x + end for x in ("interval", "interval_slope", *OF_A_CURVE) for end in ("", "_own_errors")}}
+
+
+def test_every_interval_of_the_bootstrap_has_its_warning(tmp_path, monkeypatch):
+    """prof-stats' fifth question. A column with an interval that neither list has fails here, and so does one of the bootstrap without its warning in any row:
+    every world of this campaign has four seeds or fewer."""
+    lab, families = all_parts(tmp_path, monkeypatch, small_models()), ("H2", "H1", "H3", "H4", "H5")
+    lab.config["h3"] = ["C3.1", "C3.2"]
+    c = R.check(R.load(lab.ledger, lab.runs, registered(lab).save(), constructed=True), (1, 2, 3, 4, 6))
+    res = A.results(c, families)
+    D.add(res, A.fallback(A.of_closed_blocks(c)))
+    tables = {name: rows for name, rows in A.tables_of(res, c).items() if name != "intervals_of_describe"}
+    found = {name: {k for r in rows for k in r if "_95" in k or k.startswith("interval")} for name, rows in tables.items()}
+    of_bootstrap = {name: {x for columns in warned.values() for x in columns} for name, warned in OF_THE_BOOTSTRAP.items()}
+    assert {name: columns for name, columns in found.items() if columns} == {name: of_bootstrap.get(name, set()) | OF_7_2.get(name, set()) for name in {*of_bootstrap, *OF_7_2}}
+    without = {(name, x) for name, warned in OF_THE_BOOTSTRAP.items() for column, figures in warned.items() for r in tables[name] for x in figures if r.get(x) and not r.get(column)}
+    assert without == set()
 
 
 def test_every_table_a_second_time_as_under_the_first_closing_note(every_part):

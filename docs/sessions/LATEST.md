@@ -1,30 +1,29 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T12:13:02Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 56/128 done. Ledger: 3991 events.
+== LAB BRIEF 2026-12-28T14:06:32Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 59/129 done. Ledger: 4180 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.10 [in_progress] lead: Harden Hari's signatures (T0.8 review r1 residuals)
-  T2.4a [in_progress] calibration-analyst: The demand model's fitting code, written and tested on simulated sales only
-  T2.4b [in_progress] protocol-author: The gaps in env_spec 5 that T2.4a found, settled as amendment text before T2.4 reads M5
   T2.9a [in_progress] red-team: A first attack on the simulator, on made-up stores, before its rules and code are frozen
   T2.9b [in_progress] protocol-author: The red team's points on the arm's process, the end of an episode and the shift sentences, as amendment text
+  T2.10a [in_progress] stats-analyst: The realism report's definitions and code, on simulated sales only
   T3.7d [in_progress] stats-analyst: The code for the secondary and descriptive analyses that read whole episodes, before any arm has a score
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
-  T2.4c [in_progress] calibration-analyst: The folders analysis and scripts are packages of their own, so nothing of the same name in the environment plays in their place
   T3.5c [in_progress] rl-engineer: The code of the learning arm's pilot: the arm's file, the training command with its checkpoints and curve, and the budget rule, before any world of the study exists
 Ready to start (dependencies met):
   T2.4 calibration-analyst Fit and stress the demand model
   T4.3 llm-engineer       Cost pilot on dev worlds
   T5.2 run-operator       vast.ai dry run under one GPU-hour
   T3.3a baseline-engineer  Phase 2 pilot: how much room the store leaves
-Last handover (2026-12-28T04:06:34Z by lead):
-  (1) T2.9b's text (X1 to X9) is complete: sixth version, on main and public at 1920f860bf6223ddd69ebf8650c2b692ba2a0a7a, confirmed by integrity-auditor (3256), prof-rl (3255), prof-stats (3258) and prof-or (3259). With all five texts the documents are protocol 7414136281b5130cecdd85b55f3b125cbb19c948cf521f1c945298dcca5db3ab and env_spec 3af091e1554f728a4ad41756a8198f5918c93fe4500479d84e032a60d822b73e. The page for Hari is docs/review_responses/T2.9b-for-hari.md. Its points for the owners of later tasks are filed (3262 to 3275, 3277 to 3279). (2) Both signatures are open: the four texts at 6018030204e41222850e602466619db53bd88bad and this one. (3) The item check (D-0307) covers groups of one t
-  NEXT: 1. Hari's two signed notes (commands in the lead's closing message and in both pages). Then the merge day: decisions with am_decisions.py and filedec.sh, the group decision, X8 and X9 (texts ready), freeze lift, am_place.py, hashes before and after V18, freeze v2; T3.1 (c065f84) with cf54dfd and its runs, T3.3b with its comparison, then T4.2d, T2.6c, T3.5a. 2. T2.4a: compare run-operator's runs wi
-  RISKS: T2.4 may not read a sale before both texts are signed (X9 binds it too), the generator and the fitting code are frozen, the secret part is drawn and T2.10a's definitions are on main. T2.9b's four confirmations are ledger notes of reviewers whose filed verdict is a pass on an earlier version (the aud
+Last handover (2026-12-28T12:47:11Z by lead):
+  (1) Nothing new is signed. Hari's one command (closing message of 12:31 UTC; its text stands in event 4004, finding 1) is still open; the outputs that reached the chat since then are this morning's approvals (3465, 3466). (2) T3.7e's first review: prof-stats (4047) and the integrity-auditor (4054) both say revise. S12 can take pairs that 5.4 leaves out; a small group's value on one pair can be worked out from open figures; the count of plans without a markdown is open for one item. D-0419 rules on small groups, and the author has my rulings on every finding and works on round 2. Conditions for T3.8 (4056) and T3.7a (4057) are on file. (3) T2.4a's runs from main at the new tree: the tests, fo
+  NEXT: 1. When Hari has typed the command: docs/ops/harness_patch/after_the_signature.md, steps 1 to 9. 2. When T2.4a's chain has ended: compare the full size, fill round 4 of docs/review_packages/T2.4a.md (template in the session's scratch folder, rec/t24a-part4.md), request the review, ask both reviewers for their short confirmation, then close T2.4a and T2.4b. Merge the push check's branch. 3. T3.7d's
+  RISKS: A run from main that starts between Hari's command and the lead's commit counts as changed code and has to be repeated. Until the supplement is in force and T3.5b is on main, no run that a freeze, a choice or a claim rests on goes through the runner. No file with a figure of a small group goes into 
 Reviews not yet passed:
-  task:T0.10 integrity-auditor: revise (docs/reviews/task-T0.10__integrity-auditor__r2.md)
+  task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
+  task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
   task:T3.7d prof-stats: revise (docs/reviews/task-T3.7d__prof-stats__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde

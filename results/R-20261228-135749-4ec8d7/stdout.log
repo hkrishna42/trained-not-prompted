@@ -1,0 +1,11 @@
+tree under test: git archive of c10c6b39b2d9941717851cb7ac5744f17aabfd08
+before: b54a01e56b8b59e3b1ac6a09929ebbf447524980fc5024cf90159a27ddceddb2 protocol, 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811 env_spec
+tool: 0b11db12fd5aa6308805dfce7d5ee5d7b5e55216a7b15e9e46b55adca38dc9d0 docs/ops/merge_day/am_apply.py
+left out: nothing | 43 blocks, each old text found once | protocol 38a09e209704e5be4a18e035abda5705f67ec4bd36d14151cb91399dfd22efc9 | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811 | 7 passed in 16.93s
+left out: U6 | 38 blocks, each old text found once | protocol 21ba1eb5ee5861e63f1c6054e321a0a88ed495ccc3ad800ced2dffc140e38ae5 | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811 | 7 passed in 15.70s
+left out: U1 | 40 blocks, each old text found once | protocol 3d22175a4f8cfd850897ab6ebe9758906cb29236ea2ae40d741fae82b74b4a9c | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811 | 7 passed in 15.53s
+left out: U5 | 31 blocks, each old text found once | protocol 6b507f2d32d53d70dcdcb51c2c2db74b2d43bc1c515491e2ff8421dc2b42d227 | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811 | 7 passed in 16.10s
+left out: U1,U5 | 28 blocks, each old text found once | protocol 62dfeae348b4e6d94b447fc4b214fd313b703fbbb123970cb824c155597b34e1 | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811 | 7 passed in 17.48s
+left out: U1,U6 | 35 blocks, each old text found once | protocol 1a0b26dada7f441b6e2546d40fb44820a15d3232c64649bb46a01daaba7c019c | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811 | 7 passed in 15.77s
+left out: U5,U6 | 26 blocks, each old text found once | protocol c0c5157fb98ca04424c3309fcdb9141e9518f1fc9aa60ea4d7ab981a65d12777 | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811 | 7 passed in 12.87s
+left out: U1,U5,U6 | 23 blocks, each old text found once | protocol dbe26001f832924dc082528d2d7003c37cc673a1b834140a1a9eb39bfb92894c | env_spec 9dc983dc9ef92ebb11a268f5ed4c52ac9460a5634255829659a267c78dd24811 | 7 passed in 12.36s

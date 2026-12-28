@@ -59,7 +59,7 @@ order. Each line is what came out on 28 December from the drafts on main:
   step 4, then `./h freeze add protocol --actor lead --paths docs/RESEARCH_PROTOCOL.md docs/env_spec.md` (version 2) and `./h freeze verify`.
 - A ledger note: both hashes, and before and after V18.
 - `git diff prereg-v1 -- docs/RESEARCH_PROTOCOL.md docs/env_spec.md` goes to the reviewers of the five texts and to the integrity-auditor. Then T1.11, T2.4b, T2.6d,
-  T3.7c and T2.9b are closed. T7.1 owes the deviations table, one line for each decision.
+  T3.7c and T2.9b are closed. T7.1a owes the deviations table, one line for each item.
 
 ## 4. The code, one branch at a time
 

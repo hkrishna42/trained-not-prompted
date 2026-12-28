@@ -1,0 +1,7 @@
+open/train: 36 worlds
+open/dev: 6 worlds
+sealed/test: 12 worlds
+sealed/constrained: 12 worlds
+sealed/shift: 360 worlds
+sealed/variant: 48 worlds
+474 worlds written, read back and checked; data_origin simulated; index.json dcaee8dc3ef8599e9fa4004c01e4ed940e6c06b127e06c9d3487fe9dce4d3a9d

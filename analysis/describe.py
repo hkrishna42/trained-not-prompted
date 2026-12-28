@@ -92,12 +92,13 @@ def summary(values, pairs):
 
 
 def ratio(top, under, pairs):
-    """A ratio of sums over the pairs, and its bootstrap interval (13.5); None for both where the sum below is 0."""
-    top, under = np.asarray(top, float), np.asarray(under, float)
+    """A ratio of sums, and its bootstrap interval (13.5; 5.5's label, D50); None for both where the sum below is 0. top and under: pairs, or pairs by training
+    seeds, 0 in both where there is no episode."""
+    top, under = (np.asarray(x, float).reshape(len(pairs), -1) for x in (top, under))
     if not under.sum():
         return None, None
-    drawn, _ = A.draws(tuple(w for w, _ in pairs), 1)
-    above, below = top[drawn].sum(1), under[drawn].sum(1)
+    drawn, seeds = A.draws(tuple(w for w, _ in pairs), top.shape[1])
+    above, below = (np.take_along_axis((x @ seeds).T, drawn, 1).sum(1) for x in (top, under))
     return float(top.sum() / under.sum()), interval(np.divide(above, below, out=np.full(len(above), np.nan), where=below > 0))
 
 
@@ -118,14 +119,7 @@ def against(x, limits):
     return "below" if x < limits[0] - A.TIE else "above" if x > limits[1] + A.TIE else "within"
 
 
-def warning(pairs, dev=False):
-    """7.3's warning for a bootstrap interval on few seeds per world, by the seeds planned (D11), and what it leaves open on development worlds."""
-    per_world = Counter(w for w, _ in pairs)
-    n = min(per_world.values())
-    words = {1: "With one seed per world these intervals carry no evaluation-seed variance.",
-             2: "With two seeds per world these intervals are too narrow (roughly 83% coverage, an analytic approximation)."}.get(n, "" if n > 5 else (
-                 f"With {n} evaluation seeds per world, the within-world variance is understated by a factor of about {1 - 1 / n:.2f}, so this interval is too narrow."))
-    return " ".join(filter(None, (words, dev and f"It also conditions on the {len(per_world)} development worlds and says nothing about other stores.")))
+warning = A.warning  # 7.3's words for few seeds; T3.7e's module reads them here
 
 
 # --------------------------------------------------------------------------------------- reading the checked records
@@ -163,12 +157,12 @@ def with_a_gap(c, pairs, used, top="oracle"):
 
 
 def without_a_gap(c, pairs, used):
-    """5.4: the pairs that are in no NS, each reason in 7.1's words."""
-    top = "hindsight" if c.log.config.get("fallback") else "oracle"
-    out = []
-    for p, gap in zip(pairs, gaps(c, pairs, used), strict=True):
-        why = [f"no episode of {arm}" for arm in ("naive", top) if (arm, *p, None) not in c.records] or (["D is 0 or less"] if gap <= 0 else [])
-        out += [{"pair": f"{p[0]}/{p[1]}", "reason": x} for x in why]
+    """5.4: the pairs that are in no NS and those that are in no NS_h, each reason in 7.1's words. Under the fallback the two are one (D51)."""
+    fallback, out = c.log.config.get("fallback"), []
+    for score, gap, top in [("NS", "D", "hindsight" if fallback else "oracle"), *([] if fallback or A.no_bound(c) else [("NS_h", "D_h", "hindsight")])]:
+        for p, size in zip(pairs, gaps(c, pairs, used, top), strict=True):
+            why = [f"no episode of {arm}" for arm in ("naive", top) if (arm, *p, None) not in c.records] or ([f"{gap} is 0 or less"] if size <= 0 else [])
+            out += [{"score": score, "pair": f"{p[0]}/{p[1]}", "reason": x} for x in why]
     return out
 
 
@@ -231,10 +225,11 @@ def per_arm(c, arms, pairs, used, dev=False):
         some, wide = with_a_gap(c, pairs, used), with_a_gap(c, pairs, used, "hindsight")
         values, no_bound = ns(c, arm, some, used), A.no_bound(c)
         score, profit = summary(values, some), summary(read(c, arm, pairs, used), pairs)
+        by_bound = {} if no_bound else summary(ns(c, arm, wide, used, "hindsight"), wide)
         out.append({"arm": arm, "pairs": score["pairs"], "episodes": completed(c, arm, pairs), **figures(score, "iqm", "mean", "median"),
-                    **({"mean_NS_h": no_bound} if no_bound else figures(summary(ns(c, arm, wide, used, "hindsight"), wide), "mean", end="_NS_h")),
-                    **figures(profit, "mean", digits=1, end="_profit"), "own_errors": own_errors(c, arm, pairs), "not_yet": A.not_yet(c, arm),
-                    "warning": warning(pairs, dev), **by_training_seed(values)})
+                    "pairs_NS_h": by_bound.get("pairs", ""), **(figures(by_bound, "mean", end="_NS_h") if by_bound else {"mean_NS_h": no_bound}),
+                    "pairs_profit": profit["pairs"], **figures(profit, "mean", digits=1, end="_profit"), "own_errors": own_errors(c, arm, pairs),
+                    "not_yet": A.not_yet(c, arm), "warning": warning(pairs, dev), **by_training_seed(values)})
     return out
 
 
@@ -262,14 +257,14 @@ def profile(c, arms, pairs, used):
         drawn, seeds = A.draws(tuple(w for w, _ in some), v.shape[1])
         one, many = over_seeds(v, np.ones((v.shape[1], 1))), np.take_along_axis(over_seeds(v, seeds), drawn, 1)
         below, last = np.searchsorted(np.sort(np.concatenate([one, many], None)), grid - A.TIE), None  # how many values lie below each grid point
-        waits = A.not_yet(c, arm)
+        beside = {"not_yet": A.not_yet(c, arm), "warning": warning(pairs)}
         for i, tau in enumerate(grid):
             if i in (0, len(grid) - 1) or below[i] != below[i - 1]:
                 with np.errstate(invalid="ignore"):
                     share, shares = ((x >= tau - A.TIE).sum(1) / (~np.isnan(x)).sum(1) for x in (one, many))
                 row = {"share": A.num(share[0]), "share_95": A.span(interval(shares))}
                 if row != last or i == len(grid) - 1:
-                    out.append({"arm": arm, "tau": f"{tau:.2f}", **row, "not_yet": waits})
+                    out.append({"arm": arm, "tau": f"{tau:.2f}", **row, **beside})
                 last = row
     return out
 
@@ -349,6 +344,11 @@ def pairs_of(c, of, which):
     return dict(sorted(found.items(), key=lambda x: x[1]))
 
 
+def no_episode(c, b):
+    """Why something that 7.5 names is not in this run although nobody held it back: block b's list does not have it (D47)."""
+    return f"no episode of it is on block {b}'s list" if b in c.log.lines else f"block {b} has no list yet"
+
+
 def shut(c, *of):
     """Why a part that reads these blocks is not computed (10.3), or ""."""
     for b in of:
@@ -398,14 +398,18 @@ def seconds(res, c, f):
             A.as_designed(f"{x.lists}, {x.first} against {x.second},", x.pairs, A.TEST_WORLDS * A.TEST_SEEDS if x.lists.startswith("S1") else c.log.config.get("p_llm"))
             out.append(two_arms(c, x, f.used))
     f.put("second_list", [r | {"second_is": REFERENCES.get(r["second"], ""), "not_yet": A.not_yet(c, r["first"], r["second"])} for r in out])
+    for lists, arm, b in (("S1, S2", "pac-A", 2), ("S1", "pac-B", 2), ("S2", "llm-A-practice", 3)):  # D47; the others are H2's, whose verdict says it
+        if arm not in on_list(c, b):
+            f.wait(f"{lists}: {arm}", no_episode(c, b))
 
 
 def count(tables):
-    """7.5's count of the intervals that these tables print. N is the number of those whose null value is zero. A run that reads the same blocks again prints the
-    same rows, and T7.2 counts each once."""
+    """This module's part of 7.5's count of the intervals: those that these tables print. N is the number of those of the whole paper whose null value is zero, and
+    section 5 of the page lists what T7.2 adds (D49). A run that reads the same blocks again prints the same rows, and T7.2 counts each once."""
     rows = [r for name, found in tables.items() if name != "profile" for r in found]
     of_one = sum(bool(v) for r in rows if "in_N" not in r for k, v in r.items() if k.endswith("_95"))
-    return [{"null_value": "0", "intervals": sum(r.get("in_N", 0) for r in rows), "note": "N of 7.5"},
+    return [{"null_value": "0", "intervals": sum(r.get("in_N", 0) for r in rows),
+             "note": "the part of 7.5's N that analysis/describe.py prints, and not N; T7.2 adds the others"},
             {"null_value": "0.5", "intervals": sum(bool(r.get("p_first_above_95")) for r in rows), "note": "of P(first > second); not in N (D5)"},
             {"null_value": "none", "intervals": of_one, "note": "they describe one arm; not in N. One that stands in two tables is counted in each. The bands of the profile "
              "are not counted"}]
@@ -460,9 +464,9 @@ def price_labels(c, arms, pairs, used):
         moves = read(c, arm, pairs, used, lambda r: r["median_sku_price_changes_per_week"] > 2)
         above = read(c, arm, pairs, used, lambda r: r["above_list_sku_days"] > 0.25 * r["sku_days"])
         either = np.where(np.isnan(moves), np.nan, (moves > 0) | (above > 0))
-        s = summary(either, pairs)
+        share, ends = ratio(np.nan_to_num(either), ~np.isnan(either), pairs)  # of its episodes, and no mean over the pairs (D50)
         out.append({"arm": arm, "episodes": completed(c, arm, pairs), "labelled": int(np.nansum(either)), "by_price_changes": int(np.nansum(moves)),
-                    "by_share_above_list": int(np.nansum(above)), **{k.replace("mean", "share"): v for k, v in figures(s, "mean").items()},
+                    "by_share_above_list": int(np.nansum(above)), **figures({"share": share, "share_95": ends}, "share"),
                     "not_yet": A.not_yet(c, arm), "warning": warning(pairs), **by_training_seed(either)})
     return out
 
@@ -571,6 +575,7 @@ def from_ledger(c, f):
 
 # --------------------------------------------------------------------------------- S8 and S9: one setting changed
 S8 = (("ppo", "heuristic"), ("ppo", "pto"), *S1)  # D1
+EVERY_ARM = (*ARMS, "oracle", "hindsight")  # 7.5: the arms of S8, which S9 plays too; oracle-list plays in neither
 LABELS = {"P31": "holding rate 0.40 a year (0.25 without the change)", "P32": "order fee 1.00 USD for each order line (0.25 without the change)",
           "P42": "smallest perishable case 12 units (4 without the change)", "P45": "disposal rate 0.10 of the unit cost (0.00 without the change)"}  # event 3547
 TOPS = {"P31": 0.40, "P32": 1.00, "P42": 12, "P45": 0.10}  # 7.5
@@ -604,7 +609,12 @@ BESIDE_HELD = {  # D8: prof-or's and prof-stats' sentences around 8.6's (events 
     "count": "In {n} of the {of} episodes the count of days on which {the} held input differed from its fixed value was not the expected one, through a fault in {cause} "
              "({decision}).",
     "alike": "The trained policies still priced and ordered exactly as they do without this change.",
-    "not said": "This cannot be said of the {variant} variant ({decision})."}
+    "in part": "This was checked on {compared} of their {episodes} episodes with the change; for the rest there was no episode without it to compare with.",  # D48
+    "unchecked": "None of the trained policies' episodes with the change could be compared with one without it, so this run did not check that they price and order alike.",
+    "not said": "This cannot be said of the {variant} variant ({why})."}
+NOT_SAID = {  # D46: why, if it is no decision
+    "waits": "the check of its episodes did not pass, and no figure of it is printed", "not listed": "no episode of it is on the campaign's list",
+    "unchecked": "none of its episodes could be compared with one without the change"}
 MEASURES = {  # 7.5
     "S8": "For the trained policies, S8 therefore measures how their scores hold up when the simulator clips the prices of a policy that cannot see the regime, not how they "
           "adapt to it.",
@@ -617,12 +627,17 @@ WAITING = {
     "world": "The world or the simulator is at fault, so no decision releases a figure, and new runs give them (10.6)."}
 
 
-def on_held_inputs(name):
-    """Section 10's paragraph on S8 or on a variant of S9."""
+def on_held_inputs(name, last):
+    """Section 10's paragraph on S8 or on a variant of S9. last: the words after 8.6's."""
     inputs, reason = INPUTS[name]
-    parts = [BESIDE_HELD["front"], HELD["first"].format(inputs=inputs, reason=reason), *([] if name == "S8" else [HELD["formula"]]), HELD["last"],
-             BESIDE_HELD["S8" if name == "S8" else "S9"]]
-    return " ".join(parts)
+    return " ".join([BESIDE_HELD["front"], HELD["first"].format(inputs=inputs, reason=reason), *([] if name == "S8" else [HELD["formula"]]), HELD["last"], last])
+
+
+def as_checked(words, row):
+    """D48: words that say that the trained policies played as without the change, as far as the check of the play saw it. row: ppo's in its table."""
+    if not row["compared"]:
+        return BESIDE_HELD["unchecked"]
+    return words if row["compared"] == row["episodes"] else f"{words} {BESIDE_HELD['in part'].format(**row)}"
 
 
 def constrained(e):
@@ -634,10 +649,21 @@ def twins(c):
     return pairs_of(c, (1, 2), constrained)
 
 
+def with_param(param):
+    """Which episodes of block 4 have this cost changed."""
+    return lambda e: (e["variant"] or {}).get("param") == param
+
+
 def varied(c):
     """S9's pairs, {parameter: {pair: the same pair without the change}}, in the order of 7.5."""
-    found = {param: pairs_of(c, (4,), lambda e, param=param: (e["variant"] or {}).get("param") == param) for param in ("P31", "P32", "P42", "P45")}
-    return {param: pairs for param, pairs in found.items() if pairs}
+    return {param: pairs for param in LABELS if (pairs := pairs_of(c, (4,), with_param(param)))}
+
+
+def name_the_absent(c, f, part, there, campaign):
+    """D47: a row in the table of what waits for each arm that 7.5 lists for S8 and S9 and that the lists do not have in this part."""
+    for arm in EVERY_ARM:
+        if arm not in there:
+            f.wait(f"{part}: {arm}", no_episode(c, R.block(campaign, arm)))
 
 
 def of_ppo(c, pairs):
@@ -675,8 +701,9 @@ def regimes(c, f):
     """S8: each arm under the constrained regime, beside the same pairs in the free one, and every comparison among the five arms there."""
     pairs = twins(c)
     if not pairs:
-        return
+        return f.wait("S8", f"{A.join([no_episode(c, b) for b in (1, 2)])}. {WAITING['S8']}")
     arms, there = on_list(c, 1, 2, which=constrained), of_ppo(c, pairs)
+    name_the_absent(c, f, "S8", arms, "tier1-v1")
     if why := shut(c, *(b for b in (1, 2) if any(constrained(e) for x in c.log.lines.get(b, []) for e in x["episodes"]))):
         return f.wait("S8", f"{why}. {WAITING['S8']}")
     if why := recounted(c, "S8"):
@@ -691,7 +718,8 @@ def regimes(c, f):
                       for r in beside(c, per_arm(c, arms, [*pairs], f.used), [*pairs.values()], f.used, "free")])
     f.put("second_list", [two_arms(c, Comparison("S8", *x, [*pairs], ()), f.used) for x in S8 if {*x} <= {*arms}])
     both_lists_of_gaps(c, [*pairs], f, "S8")
-    f.say("S8", on_held_inputs("S8"), MEASURES["S8"], *([CHECK_OF_S8.format(n=len(low), cause=entry["cause"], decision=entry["decision"])] if entry else []))
+    f.say("S8", on_held_inputs("S8", BESIDE_HELD["S8"]), MEASURES["S8"],
+          *([CHECK_OF_S8.format(n=len(low), cause=entry["cause"], decision=entry["decision"])] if entry else []))
 
 
 def compared(one, other):
@@ -715,13 +743,14 @@ def unmoved(c, param, pairs, f):
     how many they are."""
     faulty, words = {}, []
     for arm in ("ppo", "naive"):
-        row = {"variant": LABELS[param], "arm": arm, "compared": 0, "differ": 0, "sku_days_that_differ": 0, "of_sku_days": 0, "money_checked": 0}
+        row = {"variant": LABELS[param], "arm": arm, "episodes": 0, "compared": 0, "differ": 0, "sku_days_that_differ": 0, "of_sku_days": 0, "money_checked": 0}
         states = Counter()
         for pair, base in pairs.items():
             for k in training_seeds(arm):
                 key, without = (arm, *pair, k), (arm, *base, k)
                 if key not in c.records:
                     continue
+                row["episodes"] += 1
                 if without not in c.records:
                     f.put("play_without_a_counterpart", [{"variant": LABELS[param], "episode": R.show(key)}])
                     continue
@@ -765,14 +794,19 @@ def ranked(c, arms, pairs, used):
 
 def costs(c, f):
     """S9: the ranking with one cost at the top of its range, beside the one on the same pairs without the change."""
-    changes, arms = varied(c), on_list(c, 4, which=lambda e: e["variant"] is not None)
+    changes, on = varied(c), {param: on_list(c, 4, which=with_param(param)) for param in LABELS}
     if not changes:
-        return
-    if why := shut(c, 1, *([2] if any(a.startswith("pac-") for a in arms) else []), 4):
+        return f.wait("S9", no_episode(c, 4))
+    for param, what in LABELS.items():
+        if param in changes:
+            name_the_absent(c, f, f"S9, {what}", on[param], "shift-v1")
+        else:
+            f.wait(f"S9, {what}", no_episode(c, 4))
+    if why := shut(c, 1, *([2] if any(a.startswith("pac-") for arms in on.values() for a in arms) else []), 4):
         return f.wait("S9", why)
-    counts, plain, under = recounted(c, "S9"), [], {}
+    counts, cannot = recounted(c, "S9"), {param: NOT_SAID["not listed"] for param in COST if param not in changes}  # why 7.5's statement is not made of it
     for param, pairs in changes.items():
-        what, there = LABELS[param], of_ppo(c, pairs)
+        what, arms, there = LABELS[param], on[param], of_ppo(c, pairs)
         values = {e["variant"]["value"] for x in c.log.lines[4] for e in x["episodes"] if (e["variant"] or {}).get("param") == param}
         if values != {TOPS[param]}:
             raise R.Refused(f"block 4's list has {param} at {A.join(map(str, sorted(values)))}, and S9 has it at {TOPS[param]} (7.5)")
@@ -785,20 +819,22 @@ def costs(c, f):
         if (faulty or alone) and not entry:
             told = f"{len(odd)} of ppo's {len(there)} episodes there {'has' if len(odd) == 1 else 'have'} another number of held-input days than the design gives (4.3)."
             f.wait(f"S9, {what}", " ".join(filter(None, (words, told if alone else "", why, "" if WAITING["world"] in words else WAITING["cause"]))))
+            cannot[param] = NOT_SAID["waits"]
             continue
         marks, instead = [], []
+        row = next((r for r in f.tables.get("play", []) if (r["variant"], r["arm"]) == (what, "ppo")), None)
         if faulty:
-            row, under[param] = next(r for r in f.tables["play"] if (r["variant"], r["arm"]) == (what, "ppo")), entry["decision"]
+            cannot[param] = entry["decision"]
             marks.append(f"{row['differ']} of {row['compared']} episodes differ ({entry['decision']})")
             instead.append(BESIDE_HELD["fault"].format(
                 n=row["differ"], of=row["compared"], k=row["sku_days_that_differ"], K=row["of_sku_days"], those="that episode" if row["differ"] == 1 else "those episodes",
                 cause=entry["cause"], decision=entry["decision"]))
-        elif param in COST:
-            plain.append(param)
+        elif row and not row["compared"]:
+            cannot[param] = NOT_SAID["unchecked"]
         if alone:
             marks.append(f"the count of held-input days is not the expected one in {len(odd)} of {len(there)} episodes ({entry['decision']})")
             instead.append(BESIDE_HELD["count"].format(n=len(odd), of=len(there), the="the" if param in COST else "a", cause=entry["cause"], decision=entry["decision"]))
-            instead += [BESIDE_HELD["alike"]] if param in COST and not faulty else []  # D39
+            instead += [as_checked(BESIDE_HELD["alike"], row)] if param in COST and not faulty else []  # D39
         now, before = ranked(c, arms, [*pairs], f.used), ranked(c, arms, [*pairs.values()], f.used)
         counted = " of ".join(str(sum(x)) for x in zip(*held.values(), strict=True))
         rows = beside(c, per_arm(c, arms, [*pairs], f.used), [*pairs.values()], f.used, "without")
@@ -809,9 +845,9 @@ def costs(c, f):
         if instead:
             f.say(f"S9 {param}", " ".join([BESIDE_HELD["under a decision"], *instead]))
         elif param in COST:
-            f.say(f"S9 {param}", on_held_inputs(param))
-    if plain:
-        f.say("S9", " ".join([MEASURES["S9"], *(BESIDE_HELD["not said"].format(variant=VARIANT[p], decision=d) for p, d in under.items())]))
+            f.say(f"S9 {param}", on_held_inputs(param, as_checked(BESIDE_HELD["S9"], row)))
+    if COST.keys() - cannot.keys():  # P42 can wait too, and 7.5 speaks of the other three
+        f.say("S9", " ".join([MEASURES["S9"], *(BESIDE_HELD["not said"].format(variant=VARIANT[p], why=cannot[p]) for p in COST if p in cannot)]))
 
 
 # ------------------------------------------------------- 10.1: the official runs on development worlds, for S7 and 13.5
@@ -1033,6 +1069,7 @@ def framing(c, f):
     rule("little headroom", f"the mean NS of {KEPT}, the version kept after attempt 5", f"{HEADROOM} or more", "met" if met else "not met", value, ends)
     if met:
         in_the_abstract_too(FRAMING["headroom"].format(NS_dev=value, lo=ends[0], hi=ends[1]))
+        f.say("pilot", warned, where="abstract")  # the one interval of the abstract (D52)
 
     reads, limits = "the mean pricing share, 1 less the NS of oracle-list", f"{NO_PRICING_VALUE} or less"
     if gone:
@@ -1048,6 +1085,9 @@ def framing(c, f):
     counts = [((c.log.runs[name].result or {}).get("metrics") or {}).get("e_c") or {} for name in {r["run_id"] for k, r in raw.records.items() if k[0] == ATTEMPT_0}]
     e_c = {x: sum(n[x] for n in counts) for x in PERISHABLE if all(x in n for n in counts)}
     chosen, *_ = found = [None if A.not_available(c, arm) else realism(dev, arm, pairs, f.used) for arm in (ATTEMPT_0, "naive", "oracle")]
+    for x, days in e_c.items():
+        if days > chosen[f"unstocked_{x}"][2]:
+            raise R.Refused(f"`e_c` of pilot-v1 counts more {x}-life SKU-days on which a case was expected to pay than attempt 0 left unstocked (10.1, 13.5)")
     for arm, got in zip((ATTEMPT_0, "naive", "oracle"), found, strict=True):
         if not got:
             f.put("store_realism", [{"arm": arm, "mark": gone}])
@@ -1076,7 +1116,7 @@ def framing(c, f):
         left = FRAMING["unstocked, no reason" if own not in e_c else "unstocked in part" if e_c[own] else "unstocked"].format(c=own, U_c=percent(share), u_c=days, e_c=e_c.get(own))
         f.say("pilot", FRAMING["spoilage"].format(WR_c=value, WR_lo=ends[0], WR_hi=ends[1], c=own, **words) + FRAMING[f"spoilage {which}"].format(c=own)
               + f" {left.removesuffix('.')}.", *([] if own in e_c else [BESIDE_FRAMING["no reason"]]))
-    f.say("pilot", BESIDE_FRAMING["chosen"])
+    f.say("pilot", BESIDE_FRAMING["chosen"], warning(pairs, dev=True, many=True))
 
 
 # -------------------------------------------------------------------- 4.3: the inputs that training never varied
@@ -1261,7 +1301,7 @@ def add(res, c):
         for name, rows in own.tables.items():
             f.put(name, rows)
         f.sentences += own.sentences
-    f.tables["intervals"] = count(f.tables)
+    f.tables["intervals_of_describe"] = count(f.tables)
     for name, text in CAPTIONS.items():
         if name in f.tables:
             f.say(f"table {name}", text, where="caption")
