@@ -10,7 +10,8 @@ Without --development this is the count: every set of every kind. With it, a few
    difference is the limit, or twice the limit. marks_before_the_count.json then says how many marks there are.
 2. Every set is fitted as the report does it, and the verdict of every row is taken for the right simulator and for each fault.
 3. result.json has the counts and marks. A missed mark is a finding and not an error: the exit status is 0.
-tables/: rates.csv, a line for each simulator and row; sizes.csv and verdicts.csv, every set and seed.
+tables/: rates.csv, a line for each simulator and row; sizes.csv and verdicts.csv, every set and seed. In sizes.csv `difference`
+is the true one with the fault, and `without` the one that the right simulator has by itself, in units of the limit.
 
 What each simulator is built on: "fitted", the selection fit to the set's sales, as in the report; "true", the set's true values.
 What a fault of twice the limit does to the rows of other comparisons is counted too, without a mark.
@@ -43,6 +44,7 @@ KINDS = ("nb", "zinb", "edges")
 TIMES = {"the limit": 1.0, "twice the limit": 2.0}
 VERDICTS = ("unlike", "within the limit", "not settled")
 ANY = "any row at all"
+WHOLE = "the count"  # what result.json calls a run over every set
 CLOSE = 1e-4  # a size is found when the true difference is this near its target, in units of the limit
 
 
@@ -158,23 +160,24 @@ def limits(m: Made) -> dict[str, float]:
 
 
 def sizes(m: Made) -> dict:
-    """{fault: {times: {row: {"size", "difference"}}}}, both None where no size makes the true difference that large."""
+    """{fault: {times: {row: {"size", "difference", "without"}}}}. `difference` is the true one with this size and `without`
+    the one that the right simulator has by itself, both in units of the limit. No size and no difference where none is that large."""
     groups, limit, expected, out = groups_of(m, m.sources), limits(m), compare.Simulated(m.record, m.data), {}
     for name, fault in FAULTS.items():
         rows = planned(groups, m.record)[fault.comparison]
 
-        def beyond(place, k, target, fault=fault, rows=rows):
-            """How far the true difference of rows k is above the target, with these places."""
-            mine = {rows[n]: x for n, x in zip(k, place, strict=True)}
+        def true(mine, fault=fault):
+            """The true differences with these places. mine: {row: its place}."""
             with np.errstate(divide="ignore", invalid="ignore"):  # the largest size may be infinite, or leave no day to compare
                 wrong = fault.put(m.right, fault.size(at_each(m, fault, mine)), m.shift)
                 found = {r["row"]: r for r in true_rows(m, wrong, {fault.comparison: {row: groups[fault.comparison][row] for row in mine}}, expected)}
-            return np.array([fault.worth(found[row], limit.get(row)) if found[row]["verdict"] else math.nan for row in mine]) - target
-        out[name] = {}
+            return np.array([fault.worth(found[row], limit.get(row)) if found[row]["verdict"] else math.nan for row in mine])
+        beyond = lambda place, k, target, rows=rows, true=true: true({rows[n]: x for n, x in zip(k, place, strict=True)}) - target
+        out[name], without = {}, dict(zip(rows, true(dict.fromkeys(rows, 0.0)).tolist(), strict=True))
         for times, target in TIMES.items():
             ends = np.zeros(len(rows)), np.ones(len(rows))
             root = elementwise.find_root(beyond, ends, args=(np.arange(len(rows)), target), tolerances={"fatol": CLOSE, "xatol": 1e-9})
-            out[name][times] = {row: {"size": float(fault.size(x)), "difference": float(target + d)} if ok else {"size": None, "difference": None}
+            out[name][times] = {row: {"size": float(fault.size(x)) if ok else None, "difference": float(target + d) if ok else None, "without": without[row]}
                                 for row, x, d, ok in zip(rows, root.x, root.f_x, root.success, strict=True)}
     return out
 
@@ -268,8 +271,7 @@ def failed(sets: list[dict]) -> list[dict]:
 def first_part(kind: str, seed: int, config: dict) -> dict:
     begin = time.perf_counter()
     m = make(kind, seed, config)
-    right = {(r["comparison"], r["row"]): r for r in true_rows(m, m.right, groups_of(m, m.sources))}
-    return {"kind": kind, "seed": seed, "rows": planned(groups_of(m, m.sources), m.record), "sizes": sizes(m), "right": right, "seconds": time.perf_counter() - begin}
+    return {"kind": kind, "seed": seed, "rows": planned(groups_of(m, m.sources), m.record), "sizes": sizes(m), "seconds": time.perf_counter() - begin}
 
 
 def second_part(first: dict, config: dict) -> dict:
@@ -330,8 +332,10 @@ def main(argv=None) -> None:
     memory, cpu = fit.usage(a.workers)
     result = {
         "metrics": {"sets": len(sets), "sets_without_a_fit": len(failed(sets)), "marks": len(marks)} | ({"hold": of["holds"], "missed": of["missed"], "not_tested": of["not tested"]} if a.development is None else {}),
-        "count": "the count" if a.development is None else "development: no mark is judged", "data_origin": "simulated",
+        "count": WHOLE if a.development is None else "development: no mark is judged", "data_origin": "simulated",
         "note": "Simulated sales against simulators made from them. Nothing here is a result about M5.",
+        "kinds": {kind: config["sets"][kind]["use"] for kind in KINDS}, "sets_of_each_kind": n,
+        **{k: config[k] for k in ("a_mark_fails_on_a_count_less_likely_than", "least_sets")},
         "missed": [x for x in lines if x["mark"] == "missed"], "not_tested": [x for x in lines if x["mark"] == "not tested"], "sets_without_a_fit": failed(sets), "before_the_count": before,
         "seeds": {kind: [seeds[kind], seeds[kind] + n - 1] for kind in KINDS}, "bounds_on_k": sides.bounds_on_k(check=False),
         "config": {"path": CONFIG.name, "commit": commit, "sha256": fit.sha256(CONFIG)},
@@ -340,7 +344,7 @@ def main(argv=None) -> None:
                  "median_seconds_of_a_set": {kind: {part: float(np.median([x["seconds"] for x in xs if x["kind"] == kind])) for part, xs in (("sizes", first), ("verdicts", sets))} for kind in KINDS}},
         "rates": lines}
     write_csv(out / "tables" / "rates.csv", list(dict.fromkeys(k for x in lines for k in x)), lines)
-    write_csv(out / "tables" / "sizes.csv", ("kind", "seed", "fault", "times", "row", "size", "difference"),
+    write_csv(out / "tables" / "sizes.csv", ("kind", "seed", "fault", "times", "row", "size", "difference", "without"),
               [{"kind": x["kind"], "seed": x["seed"], "fault": f, "times": t, "row": row, **y} for x in first for f, by in x["sizes"].items() for t, of in by.items() for row, y in of.items()])
     every = list(dict.fromkeys(f"{at[0]}, {at[1]}" for s in sets for rows in s["verdicts"].values() for at in rows))
     write_csv(out / "tables" / "verdicts.csv", ("kind", "seed", "simulator", "values", "fault", *every),

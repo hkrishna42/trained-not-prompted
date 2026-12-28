@@ -1,10 +1,12 @@
 """T2.10's program: on held-out days, where is simulated demand unlike the recorded sales? The definitions are
 docs/review_responses/T2.10a-definitions.md ("1.6" and the like are its sections).
 
-  ./h run exec --actor <you> --arm calibration --kind analysis --task T2.10 --inputs <T2.4's run>,<the worlds' run> -- \\
-      uv run --locked --no-editable --group figures python -m analysis.realism.report <data folder> <T2.4's run folder> <world set> [--simulated]
+  ./h run exec --actor <you> --arm calibration --kind analysis --task T2.10 --inputs <T2.4's run>,<the count's run>,<the worlds' run> -- \\
+      uv run --locked --no-editable --group figures python -m analysis.realism.report \\
+          <data folder> <T2.4's run folder> <world set> <the count's run folder> [--simulated]
 
-It writes to $HARNESS_RUN_DIR. In git until Hari has answered Q-040 (section 5): result.json, claims.json and
+The count is analysis/realism/rates.py's: how often such verdicts are right, on simulated sales. Its rates stand beside every row.
+The program writes to $HARNESS_RUN_DIR. In git until Hari has answered Q-040 (section 5): result.json, claims.json and
 tables/exploratory_*.csv, with the weekday rows by department and how many rows have each verdict. In blobs/, which git ignores:
 - exploratory_realism.json: the opening sentence, and every row of both sides with its sentences and curves; .csv: the same rows
   as a table, "unlike" first; .pdf: the figure, drawn from the .json;
@@ -17,12 +19,13 @@ import csv
 import json
 import math
 import os
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
 
 from analysis.calibration import fit, m5, model, recovery, rules
-from analysis.realism import compare, sides
+from analysis.realism import compare, rates, sides
 from analysis.realism.sides import Refused, need
 
 DEFINITIONS = fit.ROOT / "docs" / "review_responses" / "T2.10a-definitions.md"
@@ -38,6 +41,7 @@ VERDICTS = {"held_out": ("unlike", "within the limit", "not settled", NO_RESULT)
 SHOWN = 0.99          # section 5: a curve stops at the count that this share of the recorded selling days do not exceed
 SAME_SCORE = 1e-9     # 1.2
 ORIGIN = {True: "simulated", False: "fitted-M5"}  # T2.4's data_origin, by --simulated
+COUNTED = {"right_called_unlike": "right", "twice_the_limit_called_unlike": "twice the limit", "the_limit_called_within": "the limit"}  # the count's simulators
 
 
 # ---------------------------------------------------------------- numbers as they are printed
@@ -102,6 +106,80 @@ def opening(rows) -> list[str]:
     return out
 
 
+def beside(n: int) -> list[str]:
+    """What the report says whatever its comparisons find (3, 1.6 and 1.4)."""
+    return ["The comparisons below use the same days and the same fit. They look at the same evidence from another side and are not further evidence. The in-sample side is a third look at these days.",
+            f"{n} comparisons were set beforehand on the held-out days, and the same {n} in-sample. No verdict is adjusted for their number.",
+            "The limits are judgements that were made before any data were seen.",
+            "No comparison isolates event days. A fault there can stay unseen, and the simulator then looks more like the data than it is."]
+
+
+def fixed_before(commit: str, run: str) -> bool:
+    """Whether the last change of the definitions was in the code that T2.4's run was made from. run: that code's commit."""
+    code = subprocess.run(["git", "merge-base", "--is-ancestor", commit, run], cwd=fit.ROOT, capture_output=True, check=False).returncode
+    need(code in (0, 1), f"{commit} or {run} is not in this repository")
+    return code == 0
+
+
+def caption_of(simulated: bool, commit: str, run: str, before: bool) -> str:
+    return (f"{CAPTION}Exploratory (protocol 1). {'Simulated sales stand in the place of the recorded ones. ' if simulated else ''}"
+            f"The definitions were {'fixed before' if before else 'last changed after'} T2.4's run {run} ({DEFINITIONS.name}, commit {commit}).")
+
+
+# ---------------------------------------------------------------- 4: how often such verdicts are right
+def counted(folder: Path) -> dict:
+    """The count, for result.json and for the rows (`lines`). Refused unless it is whole and was made with the present code."""
+    x, now = json.loads((folder / "result.json").read_text()), fit.code_version()
+    need(x["count"] == rates.WHOLE, f"{folder.name} is not the whole count")
+    need(x["code"]["calibration"]["tree"] == now["tree"], f"{folder.name} was made with another version of the fitting code")
+    for name in ("compare.py", "sides.py"):
+        need(x["code"]["realism"][name] == fit.sha256(Path(__file__).parent / name), f"{folder.name} was made with another {name}")
+    then = x["code"]["calibration"]["rests_on"]
+    return {"run": folder.name, **{k: x["metrics"][k] for k in ("marks", "hold", "missed", "not_tested")}, **{k: x[k] for k in ("kinds", "sets_of_each_kind", "sets_without_a_fit", "config")},
+            "changed_since": [name for name, sha in now["rests_on"].items() if then.get(name) != sha], "says": told(x, folder.name), "lines": [r for r in x["rates"] if r["mark"]]}
+
+
+def told(x: dict, run: str) -> list[str]:
+    """What the count says, in its own numbers: a pass allows more than the target, so no sentence claims the target."""
+    marks = [r for r in x["rates"] if r["mark"]]
+    judged = lambda simulator, any_row=False: [r for r in marks if r["simulator"] == simulator and (r["row"] == rates.ANY) == any_row and r["mark"] != "not tested"]
+    many = lambda r: f"{r['count']} of {r['sets']}"
+    name = lambda r: (f"{TITLES[r['comparison']]}, {r['row']}" if r["comparison"] else r["row"]) + (f", {r['fault']}" if r["fault"] else "") + f" ({r['kind']})"
+    which = lambda r: f"{name(r)}, {'a right simulator' if r['simulator'] == 'right' else 'wrong by ' + r['simulator']}"
+
+    def span(simulator, most: bool) -> str:
+        low, *_, high = sorted(judged(simulator), key=lambda r: r["count"] / r["sets"])
+        return f"in {many(low)} to {many(high)} sets, the {'most' if most else 'fewest'} in {name(high if most else low)}."
+    missed, untested = ([r for r in marks if r["mark"] == mark] for mark in ("missed", "not tested"))
+    unfitted, verb = len(x["sets_without_a_fit"]), lambda n: "was" if n == 1 else "were"
+    out = [f"How often such verdicts are right was counted on simulated sales whose truth is known, {x['sets_of_each_kind']} sets of each of {len(x['kinds'])} kinds ({run})."
+           + (f" In {unfitted} of them the fit did not converge, so they have no result in any row." if unfitted else ""),
+           f"Row by row, a right simulator was called unlike the data {span('right', True)} In any row at all that happened in " + ", ".join(f"{many(r)} ({r['kind']})" for r in judged("right", True)) + ".",
+           f"One that is wrong by twice the limit was called unlike {span('twice the limit', False)}",
+           f"One that is wrong by exactly the limit was called within the limit {span('the limit', True)}",
+           f"Of the {len(marks)} marks written down before the count, "
+           + (f"{len(missed)} {verb(len(missed))} missed: " + "; ".join(f"{which(r)}: {many(r)}, where {r['fails_at']} or {'fewer' if r['simulator'] == 'twice the limit' else 'more'} is a miss" for r in missed) if missed else "none was missed")
+           + f". A mark is missed only at a count that a rate exactly at its target would give with a probability below {x['a_mark_fails_on_a_count_less_likely_than']}, so one that holds does not show that the rate is at its target."]
+    if untested:
+        out.append(f"{len(untested)} of them {verb(len(untested))} not tested, because fewer than {x['least_sets']} sets have a result there: " + "; ".join(f"{which(r)}: {r['sets']} sets" for r in untested) + ".")
+    slowest = [r["mark"] for r in marks if (r["comparison"], r["row"], r["fault"], r["simulator"]) == ("high_days", f"volume group {m5.STRATA}", "tail too light", "twice the limit")]
+    if set(slowest) == {"not tested"}:
+        out.append("In the slowest group no test shows that a tail too light by twice the limit would be found, because no value of k makes it that light.")
+    return out
+
+
+def rates_of(lines, comparison: str, row: str) -> dict[str, str]:
+    """The count's rates of one row, as the table prints them."""
+    out = {}
+    for column, simulator in COUNTED.items():
+        by_fault = {}
+        for r in lines:
+            if (r["comparison"], r["row"], r["simulator"]) == (comparison, row, simulator):
+                by_fault.setdefault(r["fault"], []).append(f"{r['kind']} {r['count']} of {r['sets']}" + ("" if r["mark"] == "holds" else f" ({r['mark']})"))
+        out[column] = "; ".join((f"{fault}: " if fault else "") + ", ".join(found) for fault, found in by_fault.items())
+    return out
+
+
 # ---------------------------------------------------------------- the rows
 def shown(x):
     """For a JSON file: no infinite number, and a curve only as far as it is shown."""
@@ -113,15 +191,16 @@ def shown(x):
     return None if isinstance(x, float) and math.isinf(x) else x
 
 
-def joined(held, worlds) -> list[dict]:
-    """One row for each comparison: the held-out side with its sentences, and the in-sample side, which can be called unlike
-    the data and nothing else (1.2)."""
+def joined(held, worlds, lines) -> list[dict]:
+    """One row for each comparison: the held-out side with its sentences and how often such a verdict was right, and the
+    in-sample side, which can be called unlike the data and nothing else (1.2)."""
     out = []
     for a, b in zip(held, worlds, strict=True):
         name, a, b = a["comparison"], *({k: v for k, v in shown(x).items() if k not in ("comparison", "row")} for x in (a, b))
         if b["verdict"] is not None:
             b = {k: v for k, v in b.items() if k not in ("a_difference_is_there", "shown_by")} | {"verdict": "unlike" if b["verdict"] == "unlike" else NO_FLAG}
-        out.append({"comparison": name, "row": held[len(out)]["row"], "held_out": {**a, "says": says(name, a)}, "in_sample": b})
+        row = held[len(out)]["row"]
+        out.append({"comparison": name, "row": row, "held_out": {**a, "says": says(name, a)}, "counted": rates_of(lines, name, row) if a["verdict"] else {}, "in_sample": b})
     return out
 
 
@@ -139,7 +218,7 @@ def cells(x: dict) -> dict:
 
 
 SIDE = ("verdict", "items", "recorded", "simulated", "difference_or_factor", "low", "high", "limit", "difference_over_all_days", "low_over_all_days", "high_over_all_days")
-COLUMNS = ("comparison", "row", *SIDE, *(f"in_sample_{k}" for k in SIDE), "says")
+COLUMNS = ("comparison", "row", *SIDE, *COUNTED, *(f"in_sample_{k}" for k in SIDE), "says")
 
 
 def table(path: Path, rows) -> None:
@@ -150,7 +229,7 @@ def table(path: Path, rows) -> None:
         for r in sorted(rows, key=lambda r: r["held_out"]["verdict"] != "unlike"):
             x = r["held_out"]
             text = " ".join(x["says"]) if x["verdict"] else f"No result: {x['why_none']}."
-            w.writerow({"comparison": TITLES[r["comparison"]], "row": r["row"], **cells(x), **{f"in_sample_{k}": v for k, v in cells(r["in_sample"]).items()}, "says": text})
+            w.writerow({"comparison": TITLES[r["comparison"]], "row": r["row"], **cells(x), **r["counted"], **{f"in_sample_{k}": v for k, v in cells(r["in_sample"]).items()}, "says": text})
 
 
 def claims_of(result: dict) -> dict[str, str]:
@@ -165,11 +244,12 @@ def claims_of(result: dict) -> dict[str, str]:
 
 
 # ---------------------------------------------------------------- the run
-def run(folder, fit_folder, worlds, out: Path, simulated: bool) -> None:
-    folder, fit_folder, worlds, bounds, commit = Path(folder), Path(fit_folder), Path(worlds), sides.bounds_on_k(), recovery.last_commit(DEFINITIONS)
-    parameters = fit_folder / "blobs" / "parameters.json"
+def run(folder: Path, fit_folder: Path, worlds: Path, count_folder: Path, out: Path, simulated: bool) -> None:
+    bounds, commit, count = sides.bounds_on_k(), recovery.last_commit(DEFINITIONS), counted(count_folder)
+    lines, parameters = count.pop("lines"), fit_folder / "blobs" / "parameters.json"
     theirs, table_of = (json.loads(f.read_text()) for f in (fit_folder / "result.json", parameters))
     need(theirs["data_origin"] == ORIGIN[simulated], f"the fit's data_origin is {theirs['data_origin']}, and --simulated {'is' if simulated else 'is not'} given")
+    before = fixed_before(commit, theirs["code"]["commit"])
     files = m5.Files(folder, simulated)
     names = [m5.CALENDAR, m5.SALES, m5.PRICES] + [m5.NOTE] * simulated
     hashes = {name: fit.sha256(folder / name) for name in names}
@@ -190,7 +270,7 @@ def run(folder, fit_folder, worlds, out: Path, simulated: bool) -> None:
 
     record = sides.record(sales)
     rows = joined(*(compare.compare(record, side, sides.groups(volume, depts, sources, len(stores))) for side, sources in (
-        (held.side, [x["source"] for x in held.items]), (sides.in_sample(sales, in_worlds, cap), [x["source"] for x in skus]))))
+        (held.side, [x["source"] for x in held.items]), (sides.in_sample(sales, in_worlds, cap), [x["source"] for x in skus]))), lines)
     counts = {side: {v: Counter(r[side]["verdict"] or NO_RESULT for r in rows)[v] for v in verdicts} for side, verdicts in VERDICTS.items()}
     ours, lags = counts["held_out"], theirs["holdout_checks"]["residual_autocorrelation"]
     result = {
@@ -198,13 +278,15 @@ def run(folder, fit_folder, worlds, out: Path, simulated: bool) -> None:
                     "in_sample_unlike": counts["in_sample"]["unlike"], "in_sample_no_flag": counts["in_sample"][NO_FLAG], "in_sample_no_result": counts["in_sample"][NO_RESULT]},
         "data_origin": theirs["data_origin"],
         "note": "The input was simulated sales, so nothing here is a result about M5." if simulated else "The rows by volume group and by elasticity source are in blobs/ until Hari has answered Q-040.",
-        "definitions": {"path": str(DEFINITIONS.relative_to(fit.ROOT)), "commit": commit, "sha256": fit.sha256(DEFINITIONS)},
-        "caption": f"{CAPTION}Exploratory (protocol 1). {'Simulated sales stand in the place of the recorded ones. ' if simulated else ''}The definitions were fixed before M5 was read ({DEFINITIONS.name}, commit {commit}).",
+        "definitions": {"path": str(DEFINITIONS.relative_to(fit.ROOT)), "commit": commit, "sha256": fit.sha256(DEFINITIONS), "fixed_before_the_fit": before},
+        "caption": caption_of(simulated, commit, fit_folder.name, before),
+        "what_the_fit_had_already_shown_on_these_days": {"run": fit_folder.name, "holdout_checks": theirs["holdout_checks"], "item_stores_below_the_floor_on_k": theirs["dispersion_limits"]["holdout"]},
+        "beside_the_comparisons": beside(len(rows)), "counted": count,
         "verdicts": counts, **{name: [r for r in rows if r["comparison"] == name] for name in OPEN},
         "interval": "Except for the price response, an interval speaks for these items, in weeks like these. The autocorrelation of the fit's residuals on these days is "
                     f"{num(lags['7'])} at 7 days and {num(lags['28'])} at 28 days ({fit_folder.name}).",
         "bounds_on_k": bounds, "cap_on_the_price_lift": cap, "days": [first, last], "selection_fit": {"days": held.days, "score": held.score},
-        "inputs": {"folder": fit.shown(folder), "sha256": hashes, "fit": fit_folder.name, "parameters_sha256": fit.sha256(parameters), "worlds_index_sha256": fit.sha256(worlds / "index.json"),
+        "inputs": {"folder": fit.shown(folder), "sha256": hashes, "fit": fit_folder.name, "count": count_folder.name, "parameters_sha256": fit.sha256(parameters), "worlds_index_sha256": fit.sha256(worlds / "index.json"),
                    "worlds": [w.raw["world_id"] for w in in_worlds]},
         "reads": [{k: r[k] for k in ("purpose", "table", "stores", "first_day", "last_day")} for r in files.reads],
         "code": {"calibration": fit.code_version(), "realism": {f.name: fit.sha256(f) for f in sorted(Path(__file__).parent.glob("*.py"))}}}
@@ -233,13 +315,15 @@ def main(argv=None) -> None:
     p.add_argument("folder", help="the folder that holds the calendar, sales and price files; there is no default")
     p.add_argument("fit", help="the run folder of T2.4's fit")
     p.add_argument("worlds", help="the folder of the set that scripts/worlds.py wrote from that run")
+    p.add_argument("count", help="the run folder of analysis.realism.rates: how often such verdicts are right")
     p.add_argument("--simulated", action="store_true", help="the folder holds simulated sales, which are refused without this flag")
     a = p.parse_args(argv)
     try:
         need(os.environ.get("HARNESS_RUN_KIND") == "analysis", "start this with ./h run exec --kind analysis")
-        need(Path(a.fit).name in os.environ.get("HARNESS_INPUTS", "").split(","), "T2.4's run is not among this run's --inputs")
+        for whose, folder in (("T2.4's", a.fit), ("the count's", a.count)):
+            need(Path(folder).name in os.environ.get("HARNESS_INPUTS", "").split(","), f"{whose} run is not among this run's --inputs")
         out = Path(os.environ["HARNESS_RUN_DIR"])
-        run(a.folder, a.fit, a.worlds, out, a.simulated)
+        run(*map(Path, (a.folder, a.fit, a.worlds, a.count)), out, a.simulated)
     except Refused as e:
         sys.exit(f"refused: {e}")
     figure.draw(out / "blobs" / "exploratory_realism.json", out / "blobs" / "exploratory_realism.pdf")

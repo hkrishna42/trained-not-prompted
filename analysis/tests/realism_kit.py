@@ -1,7 +1,8 @@
 """For the tests of analysis/realism: made-up records and sides, and a slow second implementation of the comparisons, written
 from docs/review_responses/T2.10a-definitions.md. It works every item-store day out by itself, with scipy's negative binomial,
 adds the days of a list of price weeks one by one, and shares no code with analysis/realism/compare.py. Then a finished run of
-T2.4's program on simulated sales, and a folder of worlds made from it. Every value here is made up; nothing is data.
+T2.4's program on simulated sales, a folder of worlds made from it, and a count of section 4 with made-up verdicts. Every value
+here is made up; nothing is data.
 """
 import json
 import math
@@ -18,7 +19,7 @@ from scipy.stats import nbinom, norm, t
 
 from analysis import realism
 from analysis.calibration import fit, m5, model, rules, simulate
-from analysis.realism import compare, report
+from analysis.realism import compare, rates, report, sides
 from storegym import world as storegym_world
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "tests" / "calibration"))
@@ -218,6 +219,53 @@ def write_worlds(folder, worlds: dict, parameters) -> Path:
     return folder
 
 
+# ---------------------------------------------------------------- a finished count
+def made_up(kind, simulator, fault, comparison, row, n):
+    """The verdict of set n of a kind in a count that nobody made. In general a right simulator is called unlike in 4 sets, a
+    fault of twice the limit is found in all 200, and one of the limit is called within it in 2."""
+    at = (kind, comparison, row, fault)
+    if kind == "edges" and row == "set at the low edge" and simulator != "the limit" and n >= 90:
+        return None  # too few items in the group
+    if simulator == "right":
+        return "unlike" if n < {("zinb", "weekdays", "FOODS_2", None): 23}.get(at, 4) else "within the limit"
+    if simulator == "twice the limit":
+        return "unlike" if n < {("edges", "daily_sales", "volume group 4", "k too small"): 141}.get(at, 200) else "not settled"
+    return "within the limit" if n < {("nb", "high_days", "volume group 3", "tail too light"): 12}.get(at, 2) else "not settled"
+
+
+def write_count(out) -> Path:
+    """What analysis/realism/rates.py writes after 3 x 200 sets, with made_up() in the place of its sets and fits. In the slowest
+    group only 28 sets of one kind have a size at which the tail is too light by twice the limit."""
+    config = json.loads(rates.CONFIG.read_text())
+
+    def first_part(kind, seed, config):
+        five, n = [f"volume group {g}" for g in range(1, 6)], seed - config["first_seed"][kind]
+        rows = {"daily_sales": five, "zero_days": five, "weekdays": ["FOODS_1", "FOODS_2", "FOODS_3"], "prices": list(sides.SOURCES)[:3 if kind == "edges" else 1], "high_days": five}
+        none = lambda fault, times, row: (fault, times, row) == ("tail too light", "twice the limit", "volume group 5") and not (kind == "nb" and n < 28)
+        sizes = {fault: {times: {row: {"size": None if none(fault, times, row) else 2.0, "difference": None if none(fault, times, row) else x, "without": 0.0} for row in rows[f.comparison]}
+                         for times, x in rates.TIMES.items()} for fault, f in rates.FAULTS.items()}
+        return {"kind": kind, "seed": seed, "rows": rows, "sizes": sizes, "seconds": 0.0}
+
+    def second_part(first, config):
+        kind, n, rows = first["kind"], first["seed"] - config["first_seed"][first["kind"]], first["rows"]
+        looks = {("right", "fitted", None): {(c, row): made_up(kind, "right", None, c, row, n) for c, of in rows.items() for row in of}}
+        for times, values in (("twice the limit", "fitted"), ("the limit", "true")):
+            for fault, f in rates.FAULTS.items():
+                size = first["sizes"][fault][times]
+                looks[times, values, fault] = {(f.comparison, row): made_up(kind, times, fault, f.comparison, row, n) if size[row]["size"] else None for row in rows[f.comparison]}
+        return {"kind": kind, "seed": first["seed"], "verdicts": looks, "seconds": 0.0}
+
+    out.mkdir(parents=True)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("HARNESS_RUN_DIR", str(out))
+        patch.setattr(rates.recovery, "last_commit", lambda path: "c0ffee")
+        patch.setattr(rates, "first_part", first_part)
+        patch.setattr(rates, "second_part", second_part)
+        rates.main([])
+    assert json.loads((out / "result.json").read_text())["metrics"]["sets"] == 3 * config["sets_of_each_kind"]
+    return out
+
+
 # ---------------------------------------------------------------- a finished report
 @cache
 def report_inputs():
@@ -225,13 +273,15 @@ def report_inputs():
     run, folder = finished(), tempfile.TemporaryDirectory()
     w = next(k for k, x in enumerate(run.fitted["windows"]) if x["split"] == "dev")
     worlds = write_worlds(Path(folder.name) / "worlds", {store: runkit.world(run, store, w) for store in run.stores}, run.out / "blobs" / "parameters.json")
-    return [str(run.folder), str(run.out), str(worlds), "--simulated"], {"HARNESS_RUN_KIND": "analysis", "HARNESS_INPUTS": f"R-1,{run.out.name}"}, folder
+    count = write_count(Path(folder.name) / "R-20261228-000000-c0047e")
+    return [str(run.folder), str(run.out), str(worlds), str(count), "--simulated"], {"HARNESS_RUN_KIND": "analysis", "HARNESS_INPUTS": f"R-1,{run.out.name},{count.name}"}, folder
 
 
 def call_report(patch, out, argv=None, env=None):
     """The program from its command line on, but for the figure, which has tests of its own."""
     patch.setattr(storegym_world, "K_MAX", 1_000_000, raising=False)  # storegym has it once T2.6c's branch is merged
     patch.setattr(report.recovery, "last_commit", lambda path: "c0ffee")  # the definitions may be open in an editor
+    patch.setattr(report, "fixed_before", lambda commit, run: True)  # and that commit is made up
     patch.setattr(realism, "figure", SimpleNamespace(draw=lambda source, target: target.write_text(f"drawn from {source.name}, {source.stat().st_size} bytes")), raising=False)
     out.mkdir(exist_ok=True)
     usual, usual_env, _ = report_inputs()

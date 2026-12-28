@@ -12,7 +12,7 @@ from realism_kit import made
 from scipy.stats import nbinom
 
 from analysis.calibration import fit, m5, rules, simulate
-from analysis.realism import compare, rates, sides
+from analysis.realism import compare, rates, report, sides
 
 CONFIG = json.loads(rates.CONFIG.read_text())
 ONE = {name: {"one": np.arange(60)} for name in compare.COMPARISONS}
@@ -100,6 +100,9 @@ def test_the_right_simulator_departs_from_the_sales_only_by_its_own_rules():
         b, true = e.right.b[6 * n, 0], e.data.b[6 * n, 0]
         assert b == pytest.approx({"data": true, "edge_elastic": 1 / band[i][0], "edge_inelastic": 1 / band[i][1]}[source]) and abs(math.log(true / b)) < 0.12
     assert {x: e.sources.count(x) >= 5 for x in ("edge_elastic", "edge_inelastic")} == {"edge_elastic": True, "edge_inelastic": True}
+    already = rates.sizes(e)["response too strong"]["the limit"]
+    for row, true, edge in (("set at the low edge", 2.6, 1 / 0.35), ("set at the high edge", 4.4, 1 / 0.25)):
+        assert already[row]["without"] == pytest.approx(3 * math.log(edge / true, 3), abs=0.06)  # a quarter of the limit, each its own way
 
 
 def test_the_volume_groups_are_t24s():
@@ -157,6 +160,9 @@ def test_the_sizes_reach_the_limit_and_twice_the_limit():
     # the data's long runs without a sale are left out of its expected sales, and they are rarer in cheap weeks
     f = rates.true_rows(m, m.right, {"prices": groups["prices"]})[0]["estimate"]
     assert 0.98 < f < 1
+    for name, by_times in found.items():  # without a fault this simulator is the sales' own demand, but for that
+        already = {"response too strong": -3 * math.log(f, 3), "response too weak": 3 * math.log(f, 3)}.get(name, 0)
+        assert all(x["without"] == pytest.approx(already, abs=1e-9) for by_row in by_times.values() for x in by_row.values())
     for t in (1, 2):
         times = ("the limit", "twice the limit")[t - 1]
         assert size("response too strong", times, "drawn from the data") == pytest.approx(f * 3 ** (t / 3), rel=1e-3)
@@ -178,7 +184,7 @@ def test_a_row_that_no_size_can_move_far_enough_has_none():
     """The slowest sellers' tail cannot be made too light by twice the limit: the Poisson's is not that much lighter."""
     m = rates.make("nb", 20279007, small("nb", level_mean=-0.6))
     slow = rates.sizes(m)["tail too light"]["twice the limit"]["volume group 5"]
-    assert slow["size"] is None and slow["difference"] is None
+    assert slow == {"size": None, "difference": None, "without": pytest.approx(0, abs=1e-9)}
 
 
 def test_a_fault_of_the_zero_days_is_sized_by_the_limit_that_the_report_will_use():
@@ -296,7 +302,7 @@ def table(out, name):
 
 def test_it_stops_before_the_first_fit_if_a_fault_has_no_row(program, monkeypatch):
     rows = lambda m, fault: rates.planned(rates.groups_of(m, m.sources), m.record)[fault.comparison]
-    none = lambda m: {name: {times: {row: {"size": None, "difference": None} for row in rows(m, fault)} for times in rates.TIMES} for name, fault in rates.FAULTS.items()}
+    none = lambda m: {name: {times: {row: {"size": None, "difference": None, "without": 0.0} for row in rows(m, fault)} for times in rates.TIMES} for name, fault in rates.FAULTS.items()}
     monkeypatch.setattr(rates, "sizes", none)
     monkeypatch.setattr(rates.sides, "held_out", None)
     with pytest.raises(SystemExit, match="k too small"):
@@ -317,10 +323,12 @@ def test_from_the_config_to_the_marks(program):
     ours = [r for r in result["rates"] if r["simulator"] == "right" and r["values"] == "fitted" and r["comparison"] == "zero_days"]
     assert len(ours) == 5 and all(r["sets"] == 2 == r["unlike"] + r["within the limit"] + r["not settled"] for r in ours)
     sizes = table(out, "sizes")
-    assert {int(r["seed"]) for r in sizes} == {20270001, 20270002} and len(sizes) == 2 * 2 * 25
+    assert {int(r["seed"]) for r in sizes} == {20270001, 20270002} and len(sizes) == 2 * 2 * 25 and all(r["without"] for r in sizes)
     seen = table(out, "verdicts")
     assert {int(r["seed"]) for r in seen} == {20270001, 20270002} and len(seen) == 2 * (2 + 7 * 3)
     assert result["bounds_on_k"].keys() == {"the fitting code", "storegym"} and result["code"]["realism"]["compare.py"] == fit.sha256(rates.HERE / "compare.py")
+    read_back = report.counted(out)  # as T2.10's program reads it
+    assert (read_back["run"], read_back["marks"], read_back["missed"], read_back["not_tested"]) == ("out", 70, m["missed"], m["not_tested"]) and read_back["says"]
 
 
 def test_development_judges_nothing_and_uses_its_own_seeds(program):

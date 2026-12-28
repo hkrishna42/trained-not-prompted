@@ -5,6 +5,8 @@ import json
 import math
 import re
 import shutil
+import subprocess
+from pathlib import Path
 
 import pytest
 from realism_kit import (
@@ -21,6 +23,8 @@ from analysis.realism import compare, report, sides
 
 FIVE = [f"volume group {g}" for g in range(1, 6)]
 SOURCES = ["drawn from the data", "set at the low edge", "set at the high edge"]
+COUNT = "R-20261228-000000-c0047e"
+SLOWEST = "In the slowest group no test shows that a tail too light by twice the limit would be found, because no value of k makes it that light."
 
 
 @pytest.fixture(scope="module")
@@ -84,9 +88,11 @@ def test_what_stands_in_git(written, run):
     or sentence by volume group or source, and no item."""
     open_files = [f for f in written.rglob("*") if f.is_file() and "blobs" not in f.parts]
     assert {str(f.relative_to(written)) for f in open_files} == {"result.json", "claims.json", "tables/exploratory_weekdays.csv", "tables/exploratory_verdicts.csv"}
-    text = "\n".join(f.read_text() for f in open_files)
-    assert not re.search(r"volume group \d|" + "|".join(SOURCES) + r"|FOODS_\d_\d{3}", text)
     result, rows = read(written, "result.json"), read(written, "blobs/exploratory_realism.json")["rows"]
+    says = result["counted"].pop("says")  # they name rows of simulated sets, which hold nothing of the data
+    assert says and "volume group" not in json.dumps(result["counted"])
+    text = json.dumps(result) + "\n".join(f.read_text() for f in open_files if f.name != "result.json")
+    assert not re.search(r"volume group \d|" + "|".join(SOURCES) + r"|FOODS_\d_\d{3}", text)
     closed = {x for r in rows if r["comparison"] != "weekdays" for side in ("held_out", "in_sample") for x in numbers(r[side])}
     assert len(closed) > 200 and not closed & set(numbers(result))
     assert [r["row"] for r in result["weekdays"]] == ["FOODS_1", "FOODS_2", "FOODS_3"]
@@ -94,7 +100,7 @@ def test_what_stands_in_git(written, run):
     assert result["verdicts"]["held_out"] == counts and sum(counts.values()) == 21
     assert result["metrics"]["unlike"] == counts["unlike"] and result["metrics"]["comparisons"] == 21 - counts["no result"]
     assert result["data_origin"] == "simulated" and "simulated sales" in result["note"]
-    assert result["definitions"]["commit"] == "c0ffee" and "c0ffee" in result["caption"] and "xploratory" in result["caption"]
+    assert result["definitions"]["commit"] == "c0ffee" and result["definitions"]["fixed_before_the_fit"] and "c0ffee" in result["caption"] and "xploratory" in result["caption"]
     assert result["bounds_on_k"] == {"the fitting code": [0.01, 1e6], "storegym": [0.01, 1e6]} and result["cap_on_the_price_lift"] == 8.0
 
 
@@ -222,6 +228,109 @@ def test_the_sentence_on_the_interval(written):
         f"{report.num(auto['7'])} at 7 days and {report.num(auto['28'])} at 28 days ({finished().out.name}).")
 
 
+def test_what_stands_beside_the_comparisons(written):
+    """Whatever they find: T2.4's own checks on these days, cited by run, and that this is no further evidence (3); the number of
+    comparisons and that the limits are judgements (1.6); and what no comparison isolates (1.4)."""
+    result, theirs = read(written, "result.json"), read(finished().out, "result.json")
+    assert result["what_the_fit_had_already_shown_on_these_days"] == {
+        "run": finished().out.name, "holdout_checks": theirs["holdout_checks"], "item_stores_below_the_floor_on_k": theirs["dispersion_limits"]["holdout"]}
+    assert result["beside_the_comparisons"] == [
+        "The comparisons below use the same days and the same fit. They look at the same evidence from another side and are not further evidence. The in-sample side is a third look at these days.",
+        "21 comparisons were set beforehand on the held-out days, and the same 21 in-sample. No verdict is adjusted for their number.",
+        "The limits are judgements that were made before any data were seen.",
+        "No comparison isolates event days. A fault there can stay unseen, and the simulator then looks more like the data than it is."]
+
+
+def test_the_caption_says_whether_the_definitions_came_first():
+    """Only what git shows: whether their last change was in the code that T2.4's run was made from."""
+    git = lambda *a: subprocess.run(["git", *a], cwd=fit.ROOT, capture_output=True, text=True, check=True).stdout.split()[0]
+    head, root = git("rev-parse", "HEAD"), git("rev-list", "--max-parents=0", "HEAD")
+    assert report.fixed_before(root, head) and report.fixed_before(head, head) and not report.fixed_before(head, root)
+    with pytest.raises(sides.Refused, match="not in this repository"):
+        report.fixed_before(head, "0" * 40)
+    yes, no = (report.caption_of(False, "c0ffee", "R-1", before) for before in (True, False))
+    assert yes == f"{report.CAPTION}Exploratory (protocol 1). The definitions were fixed before T2.4's run R-1 (T2.10a-definitions.md, commit c0ffee)."
+    assert no == f"{report.CAPTION}Exploratory (protocol 1). The definitions were last changed after T2.4's run R-1 (T2.10a-definitions.md, commit c0ffee)."
+    assert "Simulated sales stand in the place of the recorded ones." in report.caption_of(True, "c0ffee", "R-1", True)
+
+
+# ---------------------------------------------------------------- 4: how often the verdicts are right
+def test_what_the_count_says(written):
+    """Event 3132, point 11 (f), and event 3156: the rates as counted and not "at most 5%", the number of marks beside those
+    missed, every missed and untested one by name, and the sentence on the slowest group. The kit made the counts up."""
+    c = read(written, "result.json")["counted"]
+    assert {k: c[k] for k in ("run", "marks", "hold", "missed", "not_tested")} == {"run": COUNT, "marks": 220, "hold": 212, "missed": 2, "not_tested": 6}
+    assert set(c["kinds"]) == {"nb", "zinb", "edges"} and c["config"]["commit"] == "c0ffee" and c["changed_since"] == []
+    assert c["says"] == [
+        f"How often such verdicts are right was counted on simulated sales whose truth is known, 200 sets of each of 3 kinds ({COUNT}).",
+        ("Row by row, a right simulator was called unlike the data in 4 of 200 to 23 of 200 sets, the most in weekday pattern, FOODS_2 (zinb). In any row at all that happened in "
+         "4 of 200 (nb), 23 of 200 (zinb), 4 of 200 (edges)."),
+        "One that is wrong by twice the limit was called unlike in 141 of 200 to 200 of 200 sets, the fewest in daily sales, volume group 4, k too small (edges).",
+        "One that is wrong by exactly the limit was called within the limit in 2 of 200 to 12 of 200 sets, the most in high days, volume group 3, tail too light (nb).",
+        ("Of the 220 marks written down before the count, 2 were missed: weekday pattern, FOODS_2 (zinb), a right simulator: 23 of 200, where 22 or more is a miss; "
+         "daily sales, volume group 4, k too small (edges), wrong by twice the limit: 141 of 200, where 141 or fewer is a miss. "
+         "A mark is missed only at a count that a rate exactly at its target would give with a probability below 0.001, so one that holds does not show that the rate is at its target."),
+        ("6 of them were not tested, because fewer than 100 sets have a result there: high days, volume group 5, tail too light (nb), wrong by twice the limit: 28 sets; "
+         "high days, volume group 5, tail too light (zinb), wrong by twice the limit: 0 sets; price response, set at the low edge (edges), a right simulator: 90 sets; "
+         "price response, set at the low edge, response too strong (edges), wrong by twice the limit: 90 sets; price response, set at the low edge, response too weak (edges), wrong by twice the limit: 90 sets; "
+         "high days, volume group 5, tail too light (edges), wrong by twice the limit: 0 sets."),
+        SLOWEST]
+
+
+def test_what_the_count_says_when_nothing_is_missed(place):
+    """And if the slowest group is judged in one kind of set, its sentence is not true and is not printed."""
+    x = read(Path(place[0][3]), "result.json")
+    for line in x["rates"]:
+        if line["mark"]:
+            line |= {"mark": "holds", "sets": 200, "count": 200 if line["simulator"] == "twice the limit" else 2}
+    says = report.told(x, COUNT)
+    assert len(says) == 5 and says[4].startswith("Of the 220 marks written down before the count, none was missed. A mark is missed only at")
+    x = read(Path(place[0][3]), "result.json")
+    slowest = [r for r in x["rates"] if (r["row"], r["fault"], r["simulator"], r["kind"]) == ("volume group 5", "tail too light", "twice the limit", "nb")]
+    slowest[0] |= {"sets": 163, "count": 160, "mark": "holds"}
+    x["sets_without_a_fit"] = [{"kind": "nb", "seed": 20270004, "why": "no"}, {"kind": "edges", "seed": 20272009, "why": "no"}]
+    says = report.told(x, COUNT)
+    assert SLOWEST not in says and says[5].startswith("5 of them were not tested") and says[0].endswith("In 2 of them the fit did not converge, so they have no result in any row.")
+
+
+def test_each_row_says_how_often_its_verdict_was_right(written, place):
+    """The rates stand beside the verdicts, since a row at twice the target still passes two times in three (event 3156)."""
+    rows = {(r["comparison"], r["row"]): r["counted"] for r in read(written, "blobs/exploratory_realism.json")["rows"]}
+    assert rows["daily_sales", "volume group 4"] == {
+        "right_called_unlike": "nb 4 of 200, zinb 4 of 200, edges 4 of 200", "twice_the_limit_called_unlike": "k too small: nb 200 of 200, zinb 200 of 200, edges 141 of 200 (missed)",
+        "the_limit_called_within": "k too small: nb 2 of 200, zinb 2 of 200, edges 2 of 200"}
+    assert rows["zero_days", "volume group 1"]["the_limit_called_within"] == "too many zero days: nb 2 of 200, zinb 2 of 200, edges 2 of 200; too few zero days: nb 2 of 200, zinb 2 of 200, edges 2 of 200"
+    lines = read(Path(place[0][3]), "result.json")["rates"]
+    assert report.rates_of(lines, "prices", "set at the low edge") == {
+        "right_called_unlike": "edges 4 of 90 (not tested)", "twice_the_limit_called_unlike": "response too strong: edges 90 of 90 (not tested); response too weak: edges 90 of 90 (not tested)",
+        "the_limit_called_within": "response too strong: edges 2 of 200; response too weak: edges 2 of 200"}
+    with open(written / "tables" / "exploratory_weekdays.csv") as f:
+        assert {r["row"]: r["right_called_unlike"] for r in csv.DictReader(f)}["FOODS_2"] == "nb 4 of 200, zinb 23 of 200 (missed), edges 4 of 200"
+
+
+@pytest.mark.parametrize("what, words", [("development", "whole count"), ("compare.py", "compare.py"), ("sides.py", "sides.py"), ("the fitting code", "fitting code"), ("a file that both rest on", None)])
+def test_a_count_of_other_code_is_refused(place, tmp_path, monkeypatch, what, words):
+    """Only the whole count, made with the present fitting code, comparisons and sides. What they rest on is named if it changed."""
+    out = tmp_path / COUNT
+    shutil.copytree(place[0][3], out)
+    x = read(out, "result.json")
+    if what == "development":
+        x["count"] = "development: no mark is judged"
+    elif what == "the fitting code":
+        x["code"]["calibration"]["tree"] = "0" * 64
+    elif words:
+        x["code"]["realism"][what] = "0" * 64
+    else:
+        x["code"]["calibration"]["rests_on"]["uv.lock"] = "0" * 64
+    (out / "result.json").write_text(json.dumps(x))
+    if words is None:
+        assert report.counted(out)["changed_since"] == ["uv.lock"]
+        return
+    with pytest.raises(SystemExit, match=f"^refused: .*{words}"):
+        call_report(monkeypatch, tmp_path / "written", [*place[0][:3], str(out), "--simulated"])
+    assert not [f for f in (tmp_path / "written").rglob("*") if f.is_file()]
+
+
 def test_a_rounded_number_does_not_hide_where_it_lies():
     assert [report.num(x, (0.0, 0.05)) for x in (0.0504, 0.05, 0.0012, -0.0003, 0.0, 0.123456)] == ["0.0504", "0.050", "0.001", "-0.0003", "0.000", "0.123"]
     assert report.num(None) == "no bound" and report.num(-0.0) == "0.000" and report.num(1.046, digits=2) == "1.05"
@@ -252,8 +361,8 @@ def test_input_that_does_not_belong_together(run, place, tmp_path, monkeypatch, 
     assert not [f for f in (tmp_path / "written").rglob("*") if f.is_file()]
 
 
-@pytest.mark.parametrize("env, words", [({"HARNESS_RUN_KIND": "dev"}, "analysis"), ({"HARNESS_INPUTS": "R-1"}, "inputs")])
-def test_a_run_of_another_kind_or_without_the_fit_among_its_inputs(tmp_path, monkeypatch, env, words):
+@pytest.mark.parametrize("env, words", [({"HARNESS_RUN_KIND": "dev"}, "analysis"), ({"HARNESS_INPUTS": f"R-1,{COUNT}"}, "T2.4's run is not"), ({"HARNESS_INPUTS": "R-1,R-20261228-000000-00f17e"}, "the count's run is not")])
+def test_a_run_of_another_kind_or_without_its_inputs(tmp_path, monkeypatch, env, words):
     with pytest.raises(SystemExit, match=f"^refused: .*{words}"):
         call_report(monkeypatch, tmp_path / "written", env=env)
 
@@ -261,12 +370,12 @@ def test_a_run_of_another_kind_or_without_the_fit_among_its_inputs(tmp_path, mon
 def test_simulated_files_are_never_read_as_m5s(run, place, tmp_path, monkeypatch):
     """Refused by what T2.4's run says of its data, and by the files' own marks if that were wrong."""
     with pytest.raises(SystemExit, match="^refused: the fit's data_origin is simulated"):
-        call_report(monkeypatch, tmp_path / "written", place[0][:3])
+        call_report(monkeypatch, tmp_path / "written", place[0][:4])
     out = tmp_path / run.out.name
     shutil.copytree(run.out, out)
     (out / "result.json").write_text(json.dumps(read(out, "result.json") | {"data_origin": "fitted-M5"}))
     with pytest.raises(ValueError, match="simulated files, never read as M5"):
-        call_report(monkeypatch, tmp_path / "written", [place[0][0], str(out), place[0][2]])
+        call_report(monkeypatch, tmp_path / "written", [place[0][0], str(out), *place[0][2:4]])
 
 
 def test_no_test_store_and_no_sealed_file_is_opened(run, written):

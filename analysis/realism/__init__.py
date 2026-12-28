@@ -65,7 +65,7 @@ RELIES_ON = {
     # the fields of T2.4's files; 0 stands for each entry of a list
     "files": {
         "result.json": "data_origin inputs.sha256 stores.train_dev selected.spec selected.score holdout_checks.days holdout_checks.residual_autocorrelation.7 "
-                       "holdout_checks.residual_autocorrelation.28",
+                       "holdout_checks.residual_autocorrelation.28 dispersion_limits.holdout code.commit",
         "blobs/parameters.json": "classification_band parameters.0.id fitted.skus.0.item fitted.skus.0.dept fitted.skus.0.shelf_class fitted.skus.0.volume_group fitted.skus.0.source",
     },
 }
