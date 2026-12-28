@@ -1851,6 +1851,20 @@
     "prof-stats"
    ],
    "gate": "G2"
+  },
+  {
+   "id": "T4.3b",
+   "phase": "4",
+   "title": "The cost rule for the language-model arms as code, and a page from which Hari can name the models",
+   "owner": "llm-engineer",
+   "deps": [
+    "T4.2d"
+   ],
+   "accept": "Two things that T4.3 and Hari need before the first paid call. (1) THE COST RULE of protocol 9.6 as a program with tests written first. From each model's cost per simulated day and per policy-as-code iteration, and from the API money still unspent, it gives the projected cost of every part of 9.6's list (prompt attempts 0 to 8 and the guard of 9.5, practice and reflection of 9.7, the iterations of 9.8, the test episodes, the transfer set), the total beside 90 percent of what is unspent, and the step of the seven cuts that is reached. Each part counts its episodes, days and calls as 9.5 to 9.8 and section 7 have them, in a table with the place of each number in the text. Hand cases: no cut, each of the seven, the limit itself and one cent beside it. The program reads costs only and no score. It says how many outages of a provider the free tenth can carry (docs/review_responses/T2.9c-supplement.md, U5). (2) A PAGE FOR HARI, docs/ops/model_choice.md: which current flagship models of at least four makers can be had through OpenRouter, with exact ID, whether that ID can change under us, serving providers, price, context, the parameters that our client sends and the model accepts, data retention, and announced retirement; each fact with its source and the day it was read. Beside it the projected cost of each choice from the program, with token counts that our own files already have, marked as a planning estimate and no result. What the order of the models decides (model A is the one of H1 and H3). A proposal of two or three with its reasons, and what speaks against it; it says that the lab's own agents run on a Claude model. No key, no paid call, no sign-in, no M5 price, nothing personal in any request. Hari names the models; T4.3 measures.",
+   "review": [
+    "integrity-auditor"
+   ],
+   "gate": "G4"
   }
  ]
 }
