@@ -5,6 +5,7 @@ import json
 import constructed as C
 import pytest
 from campaigns import as_a_run
+from test_bound import WORDS
 from test_results import checked, table, the_size_of_the_constructed_design  # noqa: F401
 
 from analysis import confirm as A
@@ -103,7 +104,7 @@ def test_the_modules_get_the_records_of_closed_blocks_alone(tmp_path, monkeypatc
     """10.3: block 3 is asked for and has no closing note. Its episodes are held to nothing, so no module can read them."""
     lab = C.base(tmp_path, close=(1,))
     if fallback:
-        lab.config |= {"fallback": lab.decision("The reference planner is not available (4.5)."), "fallback_words": {}}
+        lab.config |= {"fallback": lab.decision("The reference planner is not available (4.5)."), "fallback_words": WORDS}
     c, given = checked(lab, ("H2",)), []
     A.main(["tests", *as_a_run(lab, monkeypatch, tmp_path / "out", sorted(A.results(c, ("H2",)).used)), "--families", "H2", "--blocks", "3"], constructed=True,
            more=(lambda res, c: given.append(c),))
@@ -119,3 +120,16 @@ def test_the_copy_under_the_first_closing_note_goes_the_same_way(tmp_path):
     res = A.results(c, ("H2",))
     A.write(res, c, sorted(res.used), tmp_path / "out", constructed=True, more=(lambda then, c: given.append((then.first, {k[0] for k in c.records})),))
     assert given == [(True, {"naive", "oracle", "hindsight", "heuristic", "pto", "ppo"})]
+
+
+@pytest.mark.parametrize("closed, rows", [((1, 3), [("llm-A/S1-100-1/0/-", "0.200", "0.200")]), ((1,), [])])
+def test_no_score_of_an_open_block_among_the_records_that_do_not_count(tmp_path, closed, rows):
+    """llm-A finished its first episode in a run that then failed, and its retry counts. Block 3 is read beside H2's."""
+    def twice(lab):
+        run = lab.run("llm-A", W1, (0,), campaign="llm-v1")
+        lab.events[-1]["data"]["exit"] = 1
+        lab.retry(run)
+        lab.run("llm-A", W1, (0,), campaign="llm-v1")
+    lab = C.base(tmp_path, swap={("llm-A", W1, 0): twice}, close=closed)
+    c = R.check(R.load(lab.ledger, lab.runs, lab.save(), constructed=True), (1, 3))
+    assert [(r["episode"], r["NS"], r["NS_that_counts"]) for r in A.tables_of(A.results(c, ("H2",)), c)["records_not_used"]] == rows

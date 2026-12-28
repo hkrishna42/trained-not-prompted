@@ -72,7 +72,7 @@ def scores(f):
 
 # ----------------------------------------------------------------------------------------- 7. S7, dev and test side by side
 def test_the_development_scores_beside_the_test_scores(c):
-    got = scores(found(D.dev_table, c))
+    got = {k: r for k, r in scores(found(D.dev_table, c)).items() if k[0] != "llm-A-practice"}
     assert {k: (r["dev_mean"], r["dev_mean_95"], r["test_iqm"], r["test_mean"]) for k, r in got.items()} == {
         ("heuristic", "the final dev score"): ("0.530", "0.520 to 0.540", "0.465", "0.465"), ("pto", "the final dev score"): ("0.400", "0.400 to 0.400", "0.365", "0.365"),
         ("ppo", "the mean of the ten final seeds"): ("0.700", "0.700 to 0.700", "0.700", "0.700"), ("ppo", "the tuning seed"): ("0.800", "0.800 to 0.800", "0.700", "0.700")}

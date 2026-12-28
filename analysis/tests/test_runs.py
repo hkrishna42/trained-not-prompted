@@ -65,6 +65,12 @@ def test_a_run_of_the_loop_that_is_no_attempt(lab):
         attempts(lab)
 
 
+def test_an_entry_without_attempt_0(lab):
+    loop(lab)
+    lab.config["attempts"]["heuristic"]["attempt_0"] = []
+    assert waits(found(D.from_ledger, loaded(lab)))["the attempts of heuristic"] == UNNAMED
+
+
 def test_a_stale_attempt(lab):
     _, second, _ = loop(lab)
     lab.config["attempts"]["heuristic"]["stale"] = {second: lab.decision("The simulator had a fault (10.6).")}
