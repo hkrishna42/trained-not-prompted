@@ -11,7 +11,7 @@ import numpy as np
 WORLDS = ("S1-100-1", "S2-100-1")
 SEEDS = (0, 1, 2, 3)
 PPO = tuple(range(100, 110))
-BY_SKU = ("naive", "heuristic", "oracle", "hindsight")
+BY_SKU = ("naive", "heuristic", "oracle", "oracle-list", "hindsight")
 SEALED = "worlds/sealed"  # D-0333
 START = ["uv", "run", "--locked", "--no-editable", "python", "-m", "experiments.evaluate"]
 CONFIG_SHA, PROMPT_SHA = "c" * 64, "d" * 64
@@ -30,8 +30,9 @@ PLAIN = {"base_world_id": None, "pricing_regime": "free", "variant": None, "shif
 
 
 def profit(arm, i, k=0):
-    """Section 7's profits: pair i = 0 to 7 in W8's order, training seed 100 + k. The last four are section 9's."""
-    return {"naive": 100.0, "oracle": 200.0, "hindsight": 240.0, "heuristic": 150.0 - i, "pto": 140.0 - i,
+    """Section 7's profits: pair i = 0 to 7 in W8's order, training seed 100 + k. The last four are section 9's. oracle-list has a
+    round number, since no expected answer of T3.7b reads it."""
+    return {"naive": 100.0, "oracle": 200.0, "oracle-list": 180.0, "hindsight": 240.0, "heuristic": 150.0 - i, "pto": 140.0 - i,
             "ppo": 165.5 + k, "llm-A": 120.0 - i, "llm-A-practice": 130.0 - i, "pac-A": 110.0 - i, "sft-small": 160.0 - i,
             "sft-base": 100.0}[arm]
 
@@ -147,7 +148,7 @@ class Lab:
         k = 0 if tseed is None else tseed - 100
         value = self.profit(arm, place(self.moved[world]["base_world_id"] or world, seed), k)
         return {"arm": arm, "run_id": run_id, "campaign": campaign, "world_id": world, "declared_worlds": declared,
-                "world_family": family, "eval_seed": seed, "train_seed": tseed, "privileged": arm in ("oracle", "hindsight"),
+                "world_family": family, "eval_seed": seed, "train_seed": tseed, "privileged": arm in ("oracle", "oracle-list", "hindsight"),
                 "world_sha256": bytes_of(world),
                 "days_run": 180, "profit": value, "revenue": value, **dict.fromkeys(COUNTS, 0), **dict.fromkeys(NULLS),
                 **self.moved[world], "constructed": True,
@@ -155,8 +156,9 @@ class Lab:
 
     def run(self, arm, world=WORLDS[0], seeds=SEEDS, *, campaign="tier1-v1", declared="test", family="test", tseed=None,
             fails_in=None, how="lost", ended=True, folder=True, written=True, cap=None, path=None, change=None,
-            freezes=None, imported=False, kind="official", cmd=None, config_sha=None, live=True, label=None, says=None):
-        """One run in the harness's format. fails_in is the place in its order of the episode that was lost. `says` changes result.json."""
+            freezes=None, imported=False, kind="official", cmd=None, config_sha=None, live=True, label=None, says=None, days=None):
+        """One run in the harness's format. fails_in is the place in its order of the episode that was lost. `says` changes result.json.
+        `days` gives an episode's trajectory, days by SKUs, from its record."""
         self.now += dt.timedelta(minutes=1)
         self.made += 1
         rid = f"R-{self.now:%Y%m%d-%H%M%S}-{self.made:06x}"
@@ -188,7 +190,7 @@ class Lab:
                     (d / "by_sku.jsonl").write_text("".join(json.dumps(r) + "\n" for r in skus))
             for r in records if written else []:
                 np.savez_compressed(d / "trajectories" / f"{world}__seed{r['eval_seed']}.npz",
-                                    price_index=np.full((3, 2), 5), sales=np.full((3, 2), r["profit"]))
+                                    **(days(r) if days else {"price_index": np.full((3, 2), 5), "sales": np.full((3, 2), r["profit"])}))
             answer = {"constructed": True, "metrics": {"episodes": len(records)}} if fails_in is None else {"constructed": True}
             if model:
                 answer |= {"llm_config": {}, "prompt_file_sha256": PROMPT_SHA, "llm": {"mock": not live, "budget_stop": how == "budget"},
