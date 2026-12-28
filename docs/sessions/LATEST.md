@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T21:23:07Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 65/138 done. Ledger: 4812 events.
+== LAB BRIEF 2026-12-28T21:33:23Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 65/138 done. Ledger: 4819 events.
 In flight:
   T2.4 [in_progress] calibration-analyst: Fit and stress the demand model
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -18,17 +18,17 @@ Ready to start (dependencies met):
   T3.7f stats-analyst      The counting code follows the supplement of T2.9b: an own error stays the cause, and a later closing note cannot turn a no into a yes
   T2.7c sim-engineer       The end-of-episode summary tells its counts in bands, so that no model learns an episode's length from it
   T4.4a llm-engineer       The cost rule's second use: before each prompt attempt as a warning, and once more after the last model arm is frozen
-Last handover (2026-12-28T21:20:04Z by lead):
-  The report program of T2.4 has its fifth version, with env_spec 1.8.0's second sentence: 4b50581e059fb10f906a9393238ca5f2d86d2b5a on branch worktree-agent-a11820b3acddd2b56, not merged. The lead read the program's whole change; gitleaks and the trip words are clean; all of tests/calibration runs on the scratch copy mg-6 (4699d7e6). The counts need not be made again. Runs from main with exit 0: R-20261228-210137-6df9ae (A.1, the counts, not committed, nobody has read it), R-20261228-210138-aa1a45 (349 passed), R-20261228-210429-a0bc08 (1553 passed), R-20261228-210431-3db5b3 (218 passed), R-20261228-211338-f5c735 and R-20261228-211348-32fa26 (T3.5c's budgets); the last five are committed in 8c
-  NEXT: (1) Read scratchpad/mg-6-cal.log: if all of tests/calibration passed, merge 4b50581e with --no-ff between two of run-operator's runs, compare with mg-6, ./h check, push; then run-operator makes A.2 of docs/ops/merge_day/next_runs.md with R-20261228-210137-6df9ae as RUN-1; then the integrity-auditor reads both records before they are committed; then the lead rewrites docs/calibration_report.md and 
-  RISKS: Never git add -A: three run folders stay out for good, and R-20261228-210137-6df9ae until the auditor has read it. The packages of T3.3e and T3.7e say that the lead has compared keep.py with protocol 4.2 of v1.11.0 by reading only. No more than two agents at once until 2 January 2027.
+Last handover (2026-12-28T21:33:20Z by lead):
+  T2.4's report program is merged (ab01d33b; all of tests/calibration 652 of 652 on the joined copy, outside the ledger) and the report's fifth version is made: R-20261228-212232-ace782 at a744f6fb, with the counts R-20261228-210137-6df9ae. Neither is in git: a fresh integrity-auditor reads both and the two changed pages (docs/calibration_report.md, docs/review_packages/T2.4.md) now. T3.5c's runs 7 and 9 equal the first round's (cmp and diff of the page print nothing), run 2 caught 115 of 115. prof-stats' second round on T3.3e is revise (event 4807), all findings accepted: test-engineer's tests 02cddd89 and stats-analyst's fixes 21dfe356 are written, read by the lead, clean in gitleaks, not me
+  NEXT: (1) Auditor (agent a039c05dd106696e1): if both records may be committed, commit them with the two pages (in the package replace @AUDIT by the note's event number and words), push, ./h review request for T2.4, send prof-stats (a context other than the rulings', ac460ee06afa4d368 did round 1). (2) Read scratchpad/mg-7-ana.log and the output of the test of tests/test_keep.py; when run-operator (agent
+  RISKS: Never git add -A. The lead's sentence in T3.3e's package that keep.py already followed v1.11.0 was wrong; it is corrected with round 3. No code is merged while run-operator's part D runs. No more than two agents at once until 2 January 2027.
 Reviews not yet passed:
   task:T3.3e prof-stats: revise (docs/reviews/task-T3.3e__prof-stats__r2.md)
   task:T3.3e prof-or: revise (docs/reviews/task-T3.3e__prof-or__r1.md)
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
-  task:T2.4 prof-stats: revise (docs/reviews/task-T2.4__prof-stats__r1.md)
   task:T3.5c test-engineer: revise (docs/reviews/task-T3.5c__test-engineer__r1.md)
+  task:T2.4 prof-stats: revise (docs/reviews/task-T2.4__prof-stats__r1.md)
 Budget: api $0/$600, gpu $0/$150
 Integrity: all checks pass.
 Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md.
