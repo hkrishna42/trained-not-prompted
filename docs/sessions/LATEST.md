@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T21:41:29Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 66/139 done. Ledger: 4833 events.
+== LAB BRIEF 2026-12-28T21:42:00Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 66/139 done. Ledger: 4834 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T2.5a [in_progress] calibration-analyst: P42 share check: perishable SKUs unprofitable at list
@@ -17,10 +17,10 @@ Ready to start (dependencies met):
   T2.7c sim-engineer       The end-of-episode summary tells its counts in bands, so that no model learns an episode's length from it
   T4.4a llm-engineer       The cost rule's second use: before each prompt attempt as a warning, and once more after the last model arm is frozen
   T2.4d calibration-analyst The postponed description of the runs without a sale, or a decision that drops it
-Last handover (2026-12-28T21:33:20Z by lead):
-  T2.4's report program is merged (ab01d33b; all of tests/calibration 652 of 652 on the joined copy, outside the ledger) and the report's fifth version is made: R-20261228-212232-ace782 at a744f6fb, with the counts R-20261228-210137-6df9ae. Neither is in git: a fresh integrity-auditor reads both and the two changed pages (docs/calibration_report.md, docs/review_packages/T2.4.md) now. T3.5c's runs 7 and 9 equal the first round's (cmp and diff of the page print nothing), run 2 caught 115 of 115. prof-stats' second round on T3.3e is revise (event 4807), all findings accepted: test-engineer's tests 02cddd89 and stats-analyst's fixes 21dfe356 are written, read by the lead, clean in gitleaks, not me
-  NEXT: (1) Auditor (agent a039c05dd106696e1): if both records may be committed, commit them with the two pages (in the package replace @AUDIT by the note's event number and words), push, ./h review request for T2.4, send prof-stats (a context other than the rulings', ac460ee06afa4d368 did round 1). (2) Read scratchpad/mg-7-ana.log and the output of the test of tests/test_keep.py; when run-operator (agent
-  RISKS: Never git add -A. The lead's sentence in T3.3e's package that keep.py already followed v1.11.0 was wrong; it is corrected with round 3. No code is merged while run-operator's part D runs. No more than two agents at once until 2 January 2027.
+Last handover (2026-12-28T21:41:57Z by lead):
+  T2.4 is closed (events 4824, 4828, 4829): prof-stats passed the calibration report's fifth version, R-20261228-212232-ace782, which is in git with its counts after the integrity-auditor's word (event 4820). D-0527 puts its five small remarks into T2.6e and the new task T2.4d. T2.5a is started, its package is on main and prof-or reviews it. The brief of T2.6 is held against today's answers and amendments: only T2.5a is open, and three rows are looked at again right before the writing. The old run R-20261226-031953-e97e17 is closed, no process of it was left. Q-044 is put to Hari in the chat, nothing waits for it. T3.3e's fixes 21dfe356 are read and scanned; all of analysis/tests and tests/tes
+  NEXT: (1) prof-or (agent ab28813e97eca5356) on T2.5a: after a pass a calibration-analyst closes T2.5a, then T2.6 starts by docs/ops/merge_day/brief_T2.6.md: the lead's note with the conditions, the integrity-auditor's look, the writing by run-operator with nothing else changing the checkout, the look after it, the index, the repeat by a second agent. (2) Read scratchpad/mg-7-ana.log; when part D and T3.
+  RISKS: Never git add -A: three run folders stay out for good. The content of event 4820's point 5 stays in the chat, and no later text names the places that belong to it. No code is merged while part D runs. No more than two agents at once until 2 January 2027.
 Reviews not yet passed:
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
