@@ -27,6 +27,10 @@ from analysis.realism.sides import Refused, need
 
 DEFINITIONS = fit.ROOT / "docs" / "review_responses" / "T2.10a-definitions.md"
 OPEN = ("weekdays",)  # the comparisons whose rows may stand in git. The others wait for Q-040
+CAPTION = ("Recorded sales and simulated demand at the six train-and-dev stores on the held-out days. (a) Share of selling days with at most x units; volume group 1 sells most. "
+           "(b) Share of days without a sale, long runs without one left out. (c) Mean sales of a weekday over the average of the seven, Monday to Sunday. (d) How much sales moved "
+           "with the price, as a factor of what the simulator says, for elasticities drawn from the data or set at the low or the high edge of their band. (e) Share of days above "
+           "the count that simulated demand does not exceed with probability 0.95. ")
 TITLES = dict(zip(compare.COMPARISONS, ("daily sales", "zero days", "weekday pattern", "price response", "high days"), strict=True))
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 NO_FLAG, NO_RESULT = "no flag (in-sample)", "no result"
@@ -195,7 +199,7 @@ def run(folder, fit_folder, worlds, out: Path, simulated: bool) -> None:
         "data_origin": theirs["data_origin"],
         "note": "The input was simulated sales, so nothing here is a result about M5." if simulated else "The rows by volume group and by elasticity source are in blobs/ until Hari has answered Q-040.",
         "definitions": {"path": str(DEFINITIONS.relative_to(fit.ROOT)), "commit": commit, "sha256": fit.sha256(DEFINITIONS)},
-        "caption": f"Exploratory (protocol 1). {'Simulated sales stand in the place of the recorded ones. ' if simulated else ''}The definitions were fixed before M5 was read ({DEFINITIONS.name}, commit {commit}).",
+        "caption": f"{CAPTION}Exploratory (protocol 1). {'Simulated sales stand in the place of the recorded ones. ' if simulated else ''}The definitions were fixed before M5 was read ({DEFINITIONS.name}, commit {commit}).",
         "verdicts": counts, **{name: [r for r in rows if r["comparison"] == name] for name in OPEN},
         "interval": "Except for the price response, an interval speaks for these items, in weeks like these. The autocorrelation of the fit's residuals on these days is "
                     f"{num(lags['7'])} at 7 days and {num(lags['28'])} at 28 days ({fit_folder.name}).",

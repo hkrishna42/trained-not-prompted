@@ -9,14 +9,17 @@ import sys
 import tempfile
 from functools import cache
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 from scipy.optimize import brentq
 from scipy.stats import nbinom, norm, t
 
+from analysis import realism
 from analysis.calibration import fit, m5, model, rules, simulate
-from analysis.realism import compare
+from analysis.realism import compare, report
+from storegym import world as storegym_world
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "tests" / "calibration"))
 import runkit  # T2.4a's own kit, which writes a world as fit.py's docstring says
@@ -213,3 +216,34 @@ def write_worlds(folder, worlds: dict, parameters) -> Path:
               for top, family, store, first in (("open/train", "train", next(iter(worlds)), 265), ("sealed/test", "test", "SIM_CA_2", 681)) for x in [f"{store}-{first}-1"]]
     (folder / "index.json").write_text(json.dumps({"data_origin": "simulated", "inputs": {"params": fit.sha256(parameters)}, "worlds": [*others, *entries]}))
     return folder
+
+
+# ---------------------------------------------------------------- a finished report
+@cache
+def report_inputs():
+    """(the arguments, the environment, the folder that is deleted at the end) of a call of the report's program."""
+    run, folder = finished(), tempfile.TemporaryDirectory()
+    w = next(k for k, x in enumerate(run.fitted["windows"]) if x["split"] == "dev")
+    worlds = write_worlds(Path(folder.name) / "worlds", {store: runkit.world(run, store, w) for store in run.stores}, run.out / "blobs" / "parameters.json")
+    return [str(run.folder), str(run.out), str(worlds), "--simulated"], {"HARNESS_RUN_KIND": "analysis", "HARNESS_INPUTS": f"R-1,{run.out.name}"}, folder
+
+
+def call_report(patch, out, argv=None, env=None):
+    """The program from its command line on, but for the figure, which has tests of its own."""
+    patch.setattr(storegym_world, "K_MAX", 1_000_000, raising=False)  # storegym has it once T2.6c's branch is merged
+    patch.setattr(report.recovery, "last_commit", lambda path: "c0ffee")  # the definitions may be open in an editor
+    patch.setattr(realism, "figure", SimpleNamespace(draw=lambda source, target: target.write_text(f"drawn from {source.name}, {source.stat().st_size} bytes")), raising=False)
+    out.mkdir(exist_ok=True)
+    usual, usual_env, _ = report_inputs()
+    for k, v in {**usual_env, "HARNESS_RUN_DIR": str(out), **(env or {})}.items():
+        patch.setenv(k, v)
+    report.main(argv or usual)
+
+
+@cache
+def reported() -> Path:
+    """What the report's program wrote, made once for all tests."""
+    out = Path(report_inputs()[2].name) / "out"
+    with pytest.MonkeyPatch.context() as patch:
+        call_report(patch, out)
+    return out

@@ -5,15 +5,19 @@ import json
 import math
 import re
 import shutil
-from types import SimpleNamespace
 
 import pytest
-from realism_kit import LAST_DEV, LAST_FIT, finished, runkit, write_worlds
+from realism_kit import (
+    LAST_DEV,
+    LAST_FIT,
+    call_report,
+    finished,
+    report_inputs,
+    reported,
+)
 
-from analysis import realism
 from analysis.calibration import fit, m5
 from analysis.realism import compare, report, sides
-from storegym import world as storegym_world
 
 FIVE = [f"volume group {g}" for g in range(1, 6)]
 SOURCES = ["drawn from the data", "set at the low edge", "set at the high edge"]
@@ -25,29 +29,13 @@ def run():
 
 
 @pytest.fixture(scope="module")
-def place(run, tmp_path_factory):
-    """(the arguments, the environment and the output's folder) of one call."""
-    base = tmp_path_factory.mktemp("report")
-    w = next(k for k, x in enumerate(run.fitted["windows"]) if x["split"] == "dev")
-    worlds = write_worlds(base / "worlds", {store: runkit.world(run, store, w) for store in run.stores}, run.out / "blobs" / "parameters.json")
-    return [str(run.folder), str(run.out), str(worlds), "--simulated"], {"HARNESS_RUN_KIND": "analysis", "HARNESS_INPUTS": f"R-1,{run.out.name}"}, base
-
-
-def call(monkeypatch, place, out, argv=None, env=None):
-    monkeypatch.setattr(storegym_world, "K_MAX", 1_000_000, raising=False)  # storegym has it once T2.6c's branch is merged
-    monkeypatch.setattr(report.recovery, "last_commit", lambda path: "c0ffee")  # the definitions may be open in an editor
-    monkeypatch.setattr(realism, "figure", SimpleNamespace(draw=lambda *files: None), raising=False)  # its own tests draw it
-    out.mkdir(exist_ok=True)
-    for k, v in {**place[1], "HARNESS_RUN_DIR": str(out), **(env or {})}.items():
-        monkeypatch.setenv(k, v)
-    report.main(argv or place[0])
+def place():
+    return report_inputs()
 
 
 @pytest.fixture(scope="module")
-def written(place):
-    with pytest.MonkeyPatch.context() as patch:
-        call(patch, place, place[2] / "out")
-    return place[2] / "out"
+def written():
+    return reported()
 
 
 def read(folder, name):
@@ -117,16 +105,24 @@ def numbers(x):
     return [x] if isinstance(x, float) and x != round(x, 2) else []
 
 
-def test_a_small_department_gives_its_name_and_number_of_items_only(place, tmp_path, monkeypatch):
+def test_a_small_department_gives_its_name_and_number_of_items_only(tmp_path, monkeypatch):
     """D-0329, by the rows of the open record themselves."""
     monkeypatch.setattr(compare, "FEW", 9)  # FOODS_2 and FOODS_3 have eight items
-    call(monkeypatch, place, tmp_path / "out")
+    call_report(monkeypatch, tmp_path / "out")
     small = next(r for r in read(tmp_path / "out", "result.json")["weekdays"] if r["row"] == "FOODS_2")
     assert small["held_out"] == {"items": 8, "verdict": None, "why_none": "fewer than five items", "says": []}
     assert small["in_sample"] == {"items": 8, "verdict": None, "why_none": "fewer than five items"}
     with open(tmp_path / "out" / "tables" / "exploratory_weekdays.csv") as f:
         line = next(x for x in csv.DictReader(f) if x["row"] == "FOODS_2")
     assert {k: v for k, v in line.items() if v} == {"comparison": "weekday pattern", "row": "FOODS_2", "verdict": "no result", "items": "8", "in_sample_verdict": "no result", "in_sample_items": "8", "says": "No result: fewer than five items."}
+
+
+def test_the_figure_is_drawn_from_the_closed_file(written):
+    """It has rows by volume group, so it waits in blobs/ for Q-040 too."""
+    source = written / "blobs" / "exploratory_realism.json"
+    assert (written / "blobs" / "exploratory_realism.pdf").read_text() == f"drawn from {source.name}, {source.stat().st_size} bytes"
+    caption = read(written, "result.json")["caption"]
+    assert [f"({x})" for x in "abcde"] == re.findall(r"\([a-e]\)", caption) and caption == read(written, "blobs/exploratory_realism.json")["caption"]
 
 
 def test_the_claims_are_formatted_here(written):
@@ -252,28 +248,28 @@ def test_input_that_does_not_belong_together(run, place, tmp_path, monkeypatch, 
         result["data_origin"] = "fitted-M5"
     (out / "result.json").write_text(json.dumps(result))
     with pytest.raises(SystemExit, match=f"^refused: .*{words}"):
-        call(monkeypatch, place, tmp_path / "written", [str(folder), str(out), *place[0][2:]])
+        call_report(monkeypatch, tmp_path / "written", [str(folder), str(out), *place[0][2:]])
     assert not [f for f in (tmp_path / "written").rglob("*") if f.is_file()]
 
 
 @pytest.mark.parametrize("env, words", [({"HARNESS_RUN_KIND": "dev"}, "analysis"), ({"HARNESS_INPUTS": "R-1"}, "inputs")])
-def test_a_run_of_another_kind_or_without_the_fit_among_its_inputs(place, tmp_path, monkeypatch, env, words):
+def test_a_run_of_another_kind_or_without_the_fit_among_its_inputs(tmp_path, monkeypatch, env, words):
     with pytest.raises(SystemExit, match=f"^refused: .*{words}"):
-        call(monkeypatch, place, tmp_path / "written", env=env)
+        call_report(monkeypatch, tmp_path / "written", env=env)
 
 
 def test_simulated_files_are_never_read_as_m5s(run, place, tmp_path, monkeypatch):
     """Refused by what T2.4's run says of its data, and by the files' own marks if that were wrong."""
     with pytest.raises(SystemExit, match="^refused: the fit's data_origin is simulated"):
-        call(monkeypatch, place, tmp_path / "written", place[0][:3])
+        call_report(monkeypatch, tmp_path / "written", place[0][:3])
     out = tmp_path / run.out.name
     shutil.copytree(run.out, out)
     (out / "result.json").write_text(json.dumps(read(out, "result.json") | {"data_origin": "fitted-M5"}))
     with pytest.raises(ValueError, match="simulated files, never read as M5"):
-        call(monkeypatch, place, tmp_path / "written", [place[0][0], str(out), place[0][2]])
+        call_report(monkeypatch, tmp_path / "written", [place[0][0], str(out), place[0][2]])
 
 
-def test_no_test_store_and_no_sealed_file_is_opened(run, place, written):
+def test_no_test_store_and_no_sealed_file_is_opened(run, written):
     """The kit deleted T2.4's file of the test stores, made no sealed/ folder and put "?" into every sale and price that the
     report may not see, so the program could not have finished if it had opened one of them (event 3132, point 14)."""
     assert not (run.out / "blobs" / "test_store_parameters.json").exists() and "?" in (run.folder / m5.SALES).read_text()

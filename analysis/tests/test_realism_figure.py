@@ -1,0 +1,120 @@
+"""T2.10a: the figure (analysis/realism/figure.py), drawn from the file that the report's program wrote on simulated sales."""
+import json
+import math
+
+import numpy as np
+import pytest
+from realism_kit import reported
+
+pytest.importorskip("matplotlib", reason="drawing needs `uv run --group figures` (D-0319)")
+from analysis.realism import figure
+
+GROUPS = 5
+
+
+@pytest.fixture(scope="module")
+def data():
+    return json.loads((reported() / "blobs" / "exploratory_realism.json").read_text())
+
+
+def of(data, name):
+    return [r for r in data["rows"] if r["comparison"] == name]
+
+
+def drawn(ax, label):
+    """{x: y} of every line with this label in a panel."""
+    return {float(x): float(y) for line in ax.get_lines() if line.get_label() == label for x, y in zip(*line.get_data(), strict=True)}
+
+
+def test_five_panels_left_to_right_on_one_baseline(data):
+    fig = figure.panels(data)
+    boxes = [ax.get_position() for ax in fig.axes]
+    assert len(boxes) == 5 and [b.x0 for b in boxes] == sorted(b.x0 for b in boxes)
+    assert len({(round(b.y0, 9), round(b.height, 9)) for b in boxes}) == 1
+    assert fig.get_size_inches()[0] == pytest.approx(figure.WIDTH) and figure.WIDTH <= 7.16
+
+
+def test_the_curves_are_the_files(data):
+    """(a): every count that the file has, at its share, for five groups and two sides; nothing between them but steps."""
+    lines = figure.panels(data).axes[0].get_lines()
+    for side, label in (("recorded", "recorded"), ("simulated", "simulated, held out")):
+        mine = [line for line in lines if line.get_label() == label]
+        assert len(mine) == GROUPS and {line.get_drawstyle() for line in mine} == {"steps-post"}
+        for line, r in zip(mine, of(data, "daily_sales"), strict=True):
+            assert line.get_ydata().tolist() == r["held_out"]["curve"][side] and line.get_xdata().tolist() == list(range(1, len(line.get_ydata()) + 1))
+
+
+def test_the_marks_are_the_files(data):
+    """(b) to (e): the held-out side, the in-sample side as a hollow marker, the recorded value, and the interval."""
+    fig = figure.panels(data)
+    for ax, name, look in ((fig.axes[1], "zero_days", "after_the_rule"), (fig.axes[4], "high_days", None)):
+        rows = [{side: r[side][look] if look else r[side] for side in ("held_out", "in_sample")} for r in of(data, name)]
+        assert drawn(ax, "simulated, held out") == {float(g): r["held_out"]["simulated"] for g, r in enumerate(rows, 1)}
+        assert sorted(drawn(ax, "simulated, in-sample worlds").values()) == sorted(r["in_sample"]["simulated"] for r in rows)
+        assert sorted(drawn(ax, "recorded").values()) == sorted(x for r in rows for x in [r["held_out"]["recorded"]] * 2)
+        bars = sorted((float(low), float(high)) for seg in ax.collections if seg.get_label() == "held out interval" for (_, low), (_, high) in seg.get_segments())
+        assert np.array(bars) == pytest.approx(np.array(sorted((r["held_out"]["simulated"] - r["held_out"]["margin"], r["held_out"]["simulated"] + r["held_out"]["margin"]) for r in rows)))
+    week = drawn(fig.axes[2], "simulated, held out")
+    assert list(week.values()) == [x for r in of(data, "weekdays") for x in r["held_out"]["curve"]["simulated"]] and len(week) == 21
+    factors = [r["held_out"]["estimate"] for r in of(data, "prices") if r["held_out"]["verdict"]]
+    assert list(drawn(fig.axes[3], "simulated, held out").values()) == factors and len(factors) == 2
+
+
+def test_the_price_panel_shows_0_and_1_and_the_limits(data):
+    ax = figure.panels(data).axes[3]
+    low, high = ax.get_ylim()
+    assert low < 0 and high > 3 ** (1 / 3)
+    assert sorted(line.get_ydata()[0] for line in ax.get_lines() if line.get_label().startswith("_")) == [0, 1]
+
+
+def test_no_two_texts_lie_on_each_other(data):
+    """Tick labels, axis labels, titles and the key, as they are printed."""
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    fig = figure.panels(data)
+    canvas = FigureCanvasAgg(fig)
+    canvas.draw()
+    ticks = [t.label1 for ax in fig.axes for axis in (ax.xaxis, ax.yaxis) for t in axis.get_major_ticks() if min(axis.get_view_interval()) <= t.get_loc() <= max(axis.get_view_interval())]
+    texts = ticks + [t for ax in fig.axes for t in (ax.xaxis.label, ax.yaxis.label, *ax.texts)] + fig.texts + fig.legends[0].get_texts()
+    boxes = [(t.get_text(), t.get_window_extent(canvas.get_renderer())) for t in texts if t.get_text()]
+    page = fig.bbox
+    assert not [a for a, b in boxes if not (page.x0 <= b.x0 and b.x1 <= page.x1 and page.y0 <= b.y0 and b.y1 <= page.y1)]
+    assert not [(a, b) for n, (a, one) in enumerate(boxes) for b, two in boxes[:n] if one.overlaps(two)]
+
+
+def test_a_row_without_a_result_says_so(data):
+    """An empty place could pass for an oversight."""
+    fig = figure.panels(data)
+    assert [text.get_text() for text in fig.axes[3].texts].count("no result") == 1 and not any("no result" in text.get_text() for text in fig.axes[1].texts)
+
+
+def test_an_interval_without_a_bound_reaches_the_panels_edges(data):
+    changed = json.loads(json.dumps(data))
+    of(changed, "prices")[1]["held_out"] |= {"margin": None, "low": None, "high": None}
+    ax = figure.panels(changed).axes[3]
+    bars = [seg for c in ax.collections if c.get_label() == "held out interval" for seg in c.get_segments()]
+    assert any((float(low), float(high)) == tuple(ax.get_ylim()) for (_, low), (_, high) in bars) and all(math.isfinite(v) for v in np.ravel(bars))
+
+
+def test_the_limits_are_shaded(data):
+    ax = figure.panels(data).axes[1]
+    shaded = sorted((round(p.get_y(), 9), round(p.get_y() + p.get_height(), 9)) for p in ax.patches)
+    rows = [r["held_out"] for r in of(data, "zero_days")]
+    assert shaded == sorted((round(r["after_the_rule"]["recorded"] - r["limit"], 9), round(r["after_the_rule"]["recorded"] + r["limit"], 9)) for r in rows)
+
+
+def test_a_figure_from_simulated_sales_says_so_itself(data):
+    """It can be cut out of its report."""
+    said = lambda d: " ".join(text.get_text() for text in figure.panels(d).texts)
+    assert "Simulated sales" in said(data) and "Simulated sales" not in said({**data, "data_origin": "fitted-M5"})
+
+
+def test_the_file(data, tmp_path):
+    """A PDF with embedded TrueType fonts, the same bytes from the same numbers, made without a window."""
+    import matplotlib
+    source = tmp_path / "in.json"
+    source.write_text(json.dumps(data))
+    for name in ("one.pdf", "two.pdf"):
+        figure.draw(source, tmp_path / name)
+    made = (tmp_path / "one.pdf").read_bytes()
+    assert made.startswith(b"%PDF") and made == (tmp_path / "two.pdf").read_bytes() and b"/Type3" not in made and b"CreationDate" not in made
+    assert matplotlib.get_backend().lower() == "pdf"
