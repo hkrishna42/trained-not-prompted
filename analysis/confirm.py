@@ -1437,6 +1437,12 @@ class Results:
     used: set = field(default_factory=set)         # the runs whose records enter a result
     title: dict = field(default_factory=dict)
     sens: dict = field(default_factory=dict)       # 7.8's figures for the comparisons of H2 and H1, or the decision that has them
+    # What the other modules of analysis/ add to the same run. A name that this module uses too is an error.
+    tables: dict = field(default_factory=dict)     # {name: rows}
+    claims: dict = field(default_factory=dict)     # {key: the value as the paper prints it}
+    groups: dict = field(default_factory=dict)     # how many items stand behind a figure (D-0307), for groups.json
+    closed: dict = field(default_factory=dict)     # what may not be public (D-0307), for blobs/closed.json
+    first: bool = False                            # whether this is the state under a block's first closing note (10.3; event 3514)
 
 
 def gather(c, a, b, pairs, worlds, used, names):
@@ -1713,24 +1719,54 @@ def outcome_rows(res):
           for n, s in res.studies.items() if home(res, n) == family))]
 
 
-def under_first_note(c, res):
-    """10.3: what the same run would have found at the first closing note of each block that has more than one. None if no block that it reads has;
-    in words if nothing was computed then."""
-    read = blocks(res.verdicts)
+def under_first_note(c, res, more=()):
+    """10.3: what the same run would have found at the first closing note of each block that has more than one, with the records checked as they stood
+    then. None if no block that it reads has; in words if nothing was computed then."""
     try:
-        log = R.at_first_closing(c.log, read)
-        return log and results(R.check(log, read), tuple(res.verdicts), res.sens)
+        if not (log := R.at_first_closing(c.log, tuple(c.closed))):
+            return None
+        then = R.check(log, tuple(c.closed))
+        found = results(then, tuple(res.verdicts), res.sens)
+        found.first = True
+        for add in more:
+            add(found, then)
+        return found, then
     except R.Refused as e:
         return str(e)
 
 
-def write(res, c, inputs, out, constructed=False):
-    """The run's files."""
+def tables_of(res, c):
+    """A run's tables, {name: rows}."""
+    def hows(x):
+        return [(h, o) for h, o in ((How("second seed"), x.second), *((h, x.reruns.get(h.name)) for h in RERUNS)) if o]
+    curves = [x for found in res.curves.values() for x in found.values()]
+    both = [(n, s) for n, s in res.studies.items()] + [(f"H4 {x.data.b} {x.key}", x) for x in curves]
+    return dict(
+        confirmatory=outcome_rows(res),
+        detectable_h1=h1_table(c.log.config["p_llm"]) if "H1" in res.verdicts else [],
+        reruns=[study_row(family, name, s, o, how, judged=is_judged(words)) for family, words in res.verdicts.items() for name, s in res.studies.items()
+                if home(res, name) == family for how, o in hows(s)] + [curve_row(x, o, how) for x in curves for how, o in hows(x)],
+        curves=[curve_row(x, x.main) for x in curves],
+        curve_points=[r for x in curves for r in point_rows(x)],
+        curve_counts=[r for other, found in res.curves.items() for r in count_rows(other, found, c.log.config["held"])],
+        pairs_left_out=[{"comparison": n, "analysis": h.name} | r for n, s in both for h in (MAIN, *RERUNS)
+                        if h is MAIN or h.scale in ("NS_h", "share") for r in left_out(s.data, h)],
+        pairs_with_fewer_seeds=[{"comparison": n} | r for n, s in both for r in s.fewer_seeds],
+        training_seeds=[
+            {"comparison": n, "what": what, **{str(k): num(t, 4 if "slope" in what else 3) for k, t in zip(R.PPO_SEEDS, v, strict=True)},
+             "above_zero": int((v > 0).sum()) if what.startswith("T_k") else ""}
+            for n, s in both if s.data.a == "ppo" and s.main.n for what, v in s.seed_values().items()],
+        records_not_used=unused_records(c), **res.tables)
+
+
+def write(res, c, inputs, out, constructed=False, more=()):
+    """The run's files. more: the functions that added to res, for what they add under a first closing note."""
     held = set(c.log.config.get("sensitivity_runs", [])) if any(isinstance(r, dict) for r in res.sens.values()) else set()
     if held - set(inputs):
         raise R.Refused(f"{min(held - set(inputs))} holds 7.8's records, and it is not an input (7.1)")
     others = R.other_runs(c, res.used, set(inputs) - held)
-    before = under_first_note(c, res)
+    before = under_first_note(c, res, more)
+    then, at_the_time = before if isinstance(before, tuple) else (Results(), None)
     confirmatory = {f for f, v in res.verdicts.items() if is_judged(v)}
     out, prefix = Path(out), "constructed_" if constructed else ""
     (out / "tables").mkdir(parents=True, exist_ok=True)
@@ -1742,19 +1778,16 @@ def write(res, c, inputs, out, constructed=False):
                 w.writeheader()
                 w.writerows(rows)
 
-    def dump(name, what):
-        (out / f"{prefix}{name}.json").write_text(as_json(what))
+    def dump(name, what, folder=out):
+        folder.mkdir(exist_ok=True)
+        (folder / f"{prefix}{name}.json").write_text(as_json(what))
 
-    def hows(x):
-        return [(h, o) for h, o in ((How("second seed"), x.second), *((h, x.reruns.get(h.name)) for h in RERUNS)) if o]
-
-    claims, reruns = {}, []
+    claims = {}
     for family, words in res.verdicts.items():
         claims[f"{family}.verdict"] = words
         for name, s in res.studies.items():
             if home(res, name) != family:
                 continue
-            reruns += [study_row(family, name, s, o, how, judged=is_judged(words)) for how, o in hows(s)]
             claims |= {f"{name}.pairs": str(s.main.n)}
             if s.main.n:
                 claims |= {f"{name}.difference": num(s.main.estimate), f"{name}.interval": span(s.main.ends), f"{name}.level": level(s.alpha),
@@ -1767,30 +1800,21 @@ def write(res, c, inputs, out, constructed=False):
                        f"{stem}.H4b": "supported" if x.main.supported else "not supported"}
             claims |= {f"{stem}.slope_{s}": num(v, 4) for s, v in zip(("own", "nominal"), x.main.slope, strict=True)}
             claims |= {f"{stem}.interval_{s}": span(e, 4) for s, e in zip(("own", "nominal"), x.main.ends, strict=True)}
-    table("confirmatory", outcome_rows(res))
-    if isinstance(before, Results):
-        table("first_closing_note", outcome_rows(before))
-        table("first_closing_note_runs", [{"run_id": r["run_id"], "arm": r["arm"], "now": r["why"]} for r in others if r["run_id"] in before.used - res.used])
+    for name, rows in tables_of(res, c).items():
+        table(name, rows)
+    if at_the_time:  # D27: every table of the run, not the confirmatory ones alone
+        for name, rows in tables_of(then, at_the_time).items():
+            table("first_closing_note" if name == "confirmatory" else f"first_closing_note_{name}", rows)
+        table("first_closing_note_runs", [{"run_id": r["run_id"], "arm": r["arm"], "now": r["why"]} for r in others if r["run_id"] in then.used - res.used])
     elif before:
         table("first_closing_note", [{"family": ", ".join(res.verdicts), "comparison": "none", "result": before}])
-    table("detectable_h1", h1_table(c.log.config["p_llm"]) if "H1" in res.verdicts else [])
-    table("reruns", reruns + [curve_row(x, o, how) for x in curves for how, o in hows(x)])
-    table("curves", [curve_row(x, x.main) for x in curves])
-    table("curve_points", [r for x in curves for r in point_rows(x)])
-    table("curve_counts", [r for other, found in res.curves.items() for r in count_rows(other, found, c.log.config["held"])])
-    both = [(n, s) for n, s in res.studies.items()] + [(f"H4 {x.data.b} {x.key}", x) for x in curves]
-    table("pairs_left_out", [{"comparison": n, "analysis": h.name} | r for n, s in both for h in (MAIN, *RERUNS)
-                             if h is MAIN or h.scale in ("NS_h", "share") for r in left_out(s.data, h)])
-    table("pairs_with_fewer_seeds", [{"comparison": n} | r for n, s in both for r in s.fewer_seeds])
-    table("training_seeds", [
-        {"comparison": n, "what": what, **{str(k): num(t, 4 if "slope" in what else 3) for k, t in zip(R.PPO_SEEDS, v, strict=True)},
-         "above_zero": int((v > 0).sum()) if what.startswith("T_k") else ""}
-        for n, s in both if s.data.a == "ppo" and s.main.n for what, v in s.seed_values().items()])
     table("other_official_runs", others)
-    table("records_not_used", unused_records(c))
     made = [s for n, s in res.studies.items() if s.main.n and (f"H{n[1]}" in confirmatory or n[1] == "2")]
     dump("sentences", res.sentences)
-    dump("claims", claims)
+    dump("claims", dict(**claims, **res.claims))
+    for name, folder in (("groups", out), ("closed", out / "blobs")):
+        if what := getattr(res, name) | ({"first_closing_note": early} if (early := getattr(then, name)) else {}):
+            dump(name, what, folder)
     dump("checks", R.report(c, expected(c)))
     tested = [x for x in res.curves.get("heuristic", {}).values() if x.main.n]  # H4a and H4b each
     dump("result", {"metrics": {"comparisons_with_a_test": len(made) + 2 * len(tested), "tests_made": tests_made(made + tested)},
@@ -1847,19 +1871,21 @@ def read_sensitivity(log, folder, constructed=False):
 
 
 # ------------------------------------------------------------------------------------------------- command line
-def main(argv=None, constructed=False):
-    """constructed: a test's own call on constructed files. What it writes is marked, so the harness finds no claim in it."""
+def main(argv=None, constructed=False, more=()):
+    """constructed: a test's own call on constructed files. What it writes is marked, so the harness finds no claim in it. more: the functions
+    add(res, c) by which other modules put their part into the result of the same run (T3.7d, T3.7e)."""
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("mode", choices=("checks", "tests", "sensitivity"))
     p.add_argument("--ledger", required=True, type=Path)
     p.add_argument("--runs", required=True, type=Path)
     p.add_argument("--families", default="", help="for tests and sensitivity, such as H2,H1")
-    p.add_argument("--blocks", default="", help="for checks, such as 1,3")
+    p.add_argument("--blocks", default="", help="such as 1,3: what checks reads, or what tests reads beside the blocks of its families")
     a = p.parse_args(argv)
     env = {k: os.environ.get(f"HARNESS_{k}", "") for k in ("RUN_KIND", "RUN_DIR", "RUN_ID", "CONFIG", "INPUTS")}
     if env["RUN_KIND"] != "analysis":
         raise R.Refused("official records are read only by a run of kind analysis (10.3)")
     families, inputs = [f for f in a.families.split(",") if f], [i for i in env["INPUTS"].split(",") if i]
+    asked = {int(b) for b in a.blocks.split(",") if b}
     if set(families) - READS.keys() or a.mode != "checks" and not families:
         p.error(f"--families takes one or more of {', '.join(READS)}")
     out, prefix, extra = Path(env["RUN_DIR"]), "constructed_" if constructed else "", {"constructed": True} if constructed else {}
@@ -1870,12 +1896,15 @@ def main(argv=None, constructed=False):
         return
     log = R.load(a.ledger, a.runs, config, until=env["RUN_ID"], constructed=constructed)
     if a.mode == "checks":
-        c = R.check(log, [int(b) for b in a.blocks.split(",") if b] or sorted(log.lines))
+        c = R.check(log, sorted(asked or log.lines))
         out.joinpath(f"{prefix}checks.json").write_text(as_json(R.report(c, expected(c)) | extra))
         print(f"{len(c.open)} open stops; " + "; ".join(f"block {b}: {why or 'closed'}" for b, why in c.closed.items()))
         return
-    c = R.check(log, blocks(families))
-    write(results(c, families, read_sensitivity(log, a.runs, constructed)), c, inputs, out, constructed)
+    c = R.check(log, sorted({*blocks(families), *asked}))
+    res = results(c, families, read_sensitivity(log, a.runs, constructed))
+    for add in more:
+        add(res, c)
+    write(res, c, inputs, out, constructed, more)
 
 
 def sensitivity_records(rows, families, config):
