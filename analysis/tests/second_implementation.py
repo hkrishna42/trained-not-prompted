@@ -7,8 +7,9 @@ through both and compares every estimate, p-value and classification. From the r
     UV_NO_EDITABLE=1 uv run --locked python -m analysis.tests.second_implementation 3000 800 coarse   ties and flat curves are common
     UV_NO_EDITABLE=1 uv run --locked python -m analysis.tests.second_implementation planted           does it notice a fault in confirm.py?
 
-What it does not cover: drawn sign vectors (its cases have 3 to 8 pairs), intervals, 8.5's categories, the bootstrap, and the words of the
-sentences. It has the same author as confirm.py, so a misreading of the protocol that is in both does not show."""
+What it does not cover: drawn sign vectors (its cases have 3 to 8 pairs), intervals, 8.5's categories, the bootstrap, the words of the
+sentences, and H4b's condition 1 near delta: that an estimate within 1e-12 of it counts as delta rests on worked cases alone (D1 of 12.6 in
+docs/review_responses/T3.7b-expected.md). It has the same author as confirm.py, so a misreading of the protocol that is in both does not show."""
 import importlib.util
 import sys
 import tempfile
@@ -52,8 +53,8 @@ def p(d, null, side, stat):
 class Case:
     """profit[arm][pair][level][seed] is a fraction, None (lost), or "own" (lost to its own error). naive, oracle, bound: [pair][level]."""
 
-    def __init__(self, rng, levels, coarse):
-        self.n, self.levels = rng.randint(3, 8), levels
+    def __init__(self, rng, levels, coarse, one_arm=False):
+        self.n, self.levels = rng.randint(6 if one_arm else 3, 8), levels
         self.worlds = [f"W{i * 2 // self.n}" for i in range(self.n)]
 
         def half(lo, hi):
@@ -62,8 +63,8 @@ class Case:
         self.oracle = [[self.naive[i][j] + (half(-5, 0) if rng.random() < 0.02 else half(40, 160)) for j in range(levels)] for i in range(self.n)]
         self.bound = [[self.oracle[i][j] + half(0, 60) for j in range(levels)] for i in range(self.n)]
         shift, spread = rng.choice([-20, -3, 0, 3, 20, 30]), rng.choice([2, 10, 30])
-        tilt = rng.choice([0, 0, -8, 8, -15])
-        lossy = rng.random() < 0.8
+        tilt = rng.choice([-15, -8, 8, 15] if one_arm else [0, 0, -8, 8, -15])
+        lossy = rng.random() < 0.8 and not one_arm
         if coarse:  # every value on a coarse grid
             step = rng.choice([F(5), F(10)])
 
@@ -73,7 +74,7 @@ class Case:
             size = rng.choice([[100] * levels, [100, 150, 300][:levels], [100, 70, 30][:levels]])
             self.oracle = [[F(size[j]) for j in range(levels)] for i in range(self.n)]
             self.bound = [[F(size[j] * 3, 2) for j in range(levels)] for i in range(self.n)]
-            lossy, shift = rng.random() < 0.3, rng.choice([0, 0, 5, 10])
+            lossy, shift = rng.random() < 0.3 and not one_arm, rng.choice([0, 0, 5, 10])
         whole = rng.random() < 0.3  # sometimes a cell of ppo loses all its seeds at once
 
         def one(base):
@@ -85,10 +86,24 @@ class Case:
             return [rng.choice([None, "own"])] * 3 if lossy and whole and rng.random() < 0.08 else got
         self.profit = {"ppo": [[cell(i, j) for j in range(levels)] for i in range(self.n)],
                        "heuristic": [[[one(self.naive[i][j] + 50)] for j in range(levels)] for i in range(self.n)]}
+        if one_arm:
+            self.lose(rng, *((0, levels - 1) if tilt < 0 else (levels - 1, 0)))
         for table in (self.naive, self.oracle, self.bound):
             if rng.random() < 0.08:
                 table[rng.randrange(self.n)][rng.randrange(levels)] = None
         self.memo = {}
+
+    def lose(self, rng, high, low):
+        """Losses of ppo alone, which the draws above hardly ever give a slope: all seeds at the level where its lead is low, on half the pairs,
+        to a machine, and one seed where it is high to its own error. In a third of the cases the heuristic loses an episode too."""
+        pairs = rng.sample(range(self.n), self.n)
+        out, ppo = pairs[:self.n // 2], self.profit["ppo"]
+        for i in out:
+            ppo[i][low] = [None] * 3
+        ppo[out[0]][high][0] -= rng.choice([20, 60, 120])  # its lowest result there, on a pair that is out
+        ppo[pairs[-1]][high][0] = "own"
+        if rng.random() < 1 / 3:
+            self.profit["heuristic"][out[1]][low][0] = rng.choice([None, "own"])
 
     def data(self, A):
         """The case as confirm.py takes it."""
@@ -278,8 +293,8 @@ def one_level(A, rng, coarse, seen):
     return tests
 
 
-def a_curve(A, rng, coarse, seen, nominal):
-    c, alpha = Case(rng, 3, coarse), A.ALPHA["H4"]
+def a_curve(A, rng, coarse, seen, nominal, one_arm=False):
+    c, alpha = Case(rng, 3, coarse, one_arm), A.ALPHA["H4"]
     x, tests = A.curve(c.data(A), nominal, "s_D", "up"), 0
     if not c.score("main")[0]:
         assert x.main.n == 0 and not x.reruns
@@ -315,7 +330,10 @@ def a_curve(A, rng, coarse, seen, nominal):
         assert o.n == len(used), (name, o.n, len(used))
         if not used:
             continue
-        t, way, h4b = classify(name, stat, barred=gone if name in ("zero", "lowest") else ())
+        # 7.6: a lost slope stays lost where the rerun fills in episodes of both arms, whose losses can cancel (events 3010 and 3011)
+        fills = [arm for arm in ARMS if name in ("zero", "lowest") and any(v in (None, "own") for i in used for cell in c.profit[arm][i] for v in cell)]
+        t, way, h4b = classify(name, stat, barred=gone if len(fills) == 2 else ())
+        seen["slopes that one arm's episodes give back"] += len(fills) == 1 and any(yes(t[k], alpha) for k in gone)
         for (f, w), want in t.items():
             mine = getattr(o, f)
             mine = mine[w - 1] if isinstance(mine, tuple) else mine
@@ -345,10 +363,11 @@ def run(A, comparisons, curves, coarse=False):
                                np.full((12, 1), 150.0), np.zeros(1), {}), 0.0125)  # ahead by 0.10 to 0.21, so H4b's condition 1 holds
     own, A.ALPHA["H4"] = A.ALPHA["H4"], ALPHA_H4
     try:
-        for kind, f, cases in (("comparisons", one_level, comparisons), ("curves", a_curve, curves)):
+        for kind, f, cases, more in (("comparisons", one_level, comparisons, ()), ("curves", a_curve, curves, (nominal,)),
+                                     ("one arm's losses", a_curve, curves // 4, (nominal, True))):
             for i in range(cases):
                 try:
-                    tests += f(A, Random(f"{kind} {i}"), coarse, seen, *([nominal] if f is a_curve else []))
+                    tests += f(A, Random(f"{kind} {i}"), coarse, seen, *more)
                 except (AssertionError, ArithmeticError, AttributeError, LookupError, TypeError, ValueError) as e:  # a planted fault may crash it
                     differs.append((kind, i, repr(e)[:900]))
     finally:
@@ -377,6 +396,7 @@ FAULTS = {  # what is wrong: (the words of confirm.py, what replaces them)
     "a slope without its intercept": ("w = x - x.mean()", "w = x + 0.0"),
     "ties broken strictly": ("for x in (excess >= -tie, excess <= tie)", "for x in (excess > tie, excess < -tie)"),
     "a gap of 0 or less kept beyond the first level": ("return ok.all(1)", "return ok[:, 0]"),
+    "a lost slope barred whichever arm lost episodes": ("barred=gone if fills_both(data, h) else ()", "barred=gone if h.fill else ()"),
 }
 
 

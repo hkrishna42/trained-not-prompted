@@ -1,4 +1,4 @@
-"""Protocol 7.2 to 7.8, 8.4 to 8.6, 13.2 and 13.4 on constructed inputs. Every expected answer is in sections 1 to 6, 9 and 10 of
+"""Protocol 7.2 to 7.8, 8.4 to 8.6, 13.2 and 13.4 on constructed inputs. Every expected answer is in sections 1 to 6, 9, 10 and 12 of
 docs/review_responses/T3.7b-expected.md, written before the code that it tests."""
 import re
 from pathlib import Path
@@ -129,8 +129,8 @@ UNABLE = ("This could not be checked with {}: with {} pairs, that test could not
           "Its estimate")
 
 
-def h2(heuristic, pto, **kw):
-    return A.h2_sentences(A.compare(simple(heuristic), 0.0125), A.compare(simple(pto, b="pto"), 0.0125), SENS, **kw)
+def h2(heuristic, pto, sens=None, **kw):
+    return A.h2_sentences(A.compare(simple(heuristic), 0.0125), A.compare(simple(pto, b="pto"), 0.0125), sens or SENS, **kw)
 
 
 def test_h2_holds():
@@ -168,7 +168,8 @@ def test_h2_not_distinguished():
     assert s[0].startswith("Under equal, logged tuning budgets, these trained policies were not distinguished from the tuned heuristic, on held-out")
     assert ") and were ahead of the planner (0.235, 97.5% interval 0.210 to 0.260)." in s[0]
     assert s[1] == ("Against the tuned heuristic, the design could not establish whether the difference lies within 0.05; it could detect "
-                    "differences of about 0.028 with 120 pairs, of which 8 were left, and its equivalence test at 0.05 had power of about 0.999.")
+                    "differences of about 0.028 with 120 pairs, of which 8 were left, and its equivalence test at 0.05 had power of about 0.999, "
+                    "both worked out on development worlds.")
     s = h2(UNCLEAR, UNCLEAR)
     assert "not distinguished from either tuned classical arm, on" in s[0] and s[0].count("97.5% interval") == 2
     assert [x.split(",")[0] for x in s[1:]] == ["Against the tuned heuristic", "Against the planner"], "no yes, so nothing to check"
@@ -224,6 +225,28 @@ def test_h1():
 def test_how_the_sentence_on_a_model_that_is_not_distinguished_ends(d, planned, ending):
     """13.2's ordered list, (b) to (d); (a) is in test_h1 and below."""
     assert h1(d, AHEAD, n=planned)[0] == "Against model-a, the difference was not distinguished; " + ending
+
+
+def test_a_figure_of_7_8_that_is_no_claim_is_named_by_its_decision():
+    """12.10 (A9): the decision that records it stands in the place of its number, and 13.2's other endings stay before it."""
+    s = h2(UNCLEAR + [NAN] * 112, AHEAD, sens={"C2.1": "D-0012", "C2.2": "D-0012"})
+    assert s[1] == ("Against the tuned heuristic, the design could not establish whether the difference lies within 0.05; it could detect "
+                    "differences of about the value recorded in D-0012 with 120 pairs, of which 8 were left, and its equivalence test at 0.05 had "
+                    "power of about the value recorded in D-0012.")
+    for d, ending in ((UNCLEAR, (" (these policies minus the model 0.000, 95% interval -0.077 to 0.077); the detectable difference worked out before the "
+                                 "test is on record in D-0013 (7.8).")), ([0.0] * 8, "."),
+                      (cents(1, -2, 3, -4, 5), "; with 5 pairs left, this test could not have rejected, whatever the differences were."),
+                      (cents(-1, 2, 3, 4, 5, 6), "; with six pairs, the test could establish a lead only if all six differences went the same way (7.8).")):
+        model = A.compare(simple(d, b="llm-A", names={"llm-A": "model-a"}), 0.025)
+        assert A.h1_sentences({"llm-A": model}, MODELS, {"llm-A": "D-0013"}, {}, True)[0] == "Against model-a, the difference was not distinguished" + ending
+
+
+@pytest.mark.parametrize("n, printed", [(24, ["0.029", "0.057", "0.086", "0.114", "0.171"]), (8, ["0.049", "0.099", "0.148", "0.198", "0.297"]),
+                                        (6, [""] * 5)])
+def test_h1s_table_is_the_formula_of_7_8_and_no_data(n, printed):
+    rows = A.h1_table(n)
+    assert [(r["sigma_d"], r["pairs"]) for r in rows] == [(s, n) for s in ("0.05", "0.10", "0.15", "0.20", "0.30")]
+    assert [r["detectable_difference"] for r in rows] == printed
 
 
 def test_practical_equivalence_lost_to_an_arms_own_errors_ends_that_sentence_too():
@@ -792,23 +815,170 @@ def test_the_ten_seed_values_of_a_curve():
     assert [int((v > 0).sum()) for v in got.values()] == [0, 0, 5, 5, 10]
 
 
+def test_a_seed_without_its_episode_at_the_middle_level():
+    """12.11, place 5 (7.2): the pair is out of that seed's slope, and not out of its value at the outermost level."""
+    ns = np.full((2, 3, 10), 0.5)
+    ns[0, 2] = 0.4
+    c = A.curve(data(ns, np.full((2, 3, 1), 0.3), x=(0.0, 1.0, 2.0), lost=[("ppo", (1, 1, 9))]), NOMINAL, "s_D", "up")
+    got = c.seed_values()
+    for scale in ("own", "nominal"):
+        assert got[f"T_k slope_{scale}"] == pytest.approx([-0.025] * 9 + [-0.05]) and got[f"T_k outermost_{scale}"] == pytest.approx([0.15] * 10)
+
+
+# ------------------------------------------------------------------------------- 12.6: what rounding leaves of zero (X7)
+THREE, TWELVE = [0.1, 0.2, -0.3] * 4, [0.9, -0.9, 0.1, 0.9, 0.2, -0.9, -0.9, -0.3, 0.1, 0.9, -0.3, 0.2]  # each has the mean 0
+
+
+def test_scores_of_both_signs_whose_mean_is_zero():
+    """S1: the size of a pair's scores is the mean of the seeds' absolute scores, and not the size of their mean."""
+    seeds = [0.1, 0.2, -0.3, 0.1, 0.2, -0.3, 0.7, -0.6, -0.1, 0]
+    s = A.compare(data(np.tile(seeds, (12, 1)), np.zeros(12)), 0.0125)
+    assert (s.main.up.p, s.main.down.p, s.main.estimate, s.main.lead) == (1, 1, 0, "neither")
+    assert s.main.below.p == s.main.above.p == 1 / 4096 and s.main.equivalent
+    assert s.seed_values()["T_k"] == pytest.approx(seeds) and (s.seed_values()["T_k"] > 0).sum() == 5
+
+
+def test_differences_whose_mean_is_zero():
+    """S2: in the main analysis and with the interquartile mean."""
+    s = A.compare(simple(TWELVE), 0.0125)
+    assert s.main.estimate == 0 == s.reruns["iqm"].estimate and s.main.up.p == s.main.down.p == 537 / 1024
+
+
+@pytest.mark.parametrize("first, others, arm", [(THREE, 0.05, 0.0), ([0.1 + 0.2] * 12, 0.35, 0.3)])
+def test_a_training_seed_whose_value_is_zero(first, others, arm):
+    """T1 and T2, and T3 for a curve: the pairs' differences come first, then their mean. In T2 each difference is a remainder."""
+    ns = np.full((12, 10), others)
+    ns[:, 0] = first
+    t = A.compare(data(ns, [arm] * 12), 0.0125).seed_values()["T_k"]
+    assert t[0] == 0 and t[1:] == pytest.approx([0.05] * 9) and (t > 0).sum() == 9
+
+    curved = np.full((12, 3, 10), others)
+    curved[:, :, 0] = arm if arm == 0 else first[0]
+    curved[:, 2, 0] = first
+    got = A.curve(data(curved, np.full((12, 3, 1), arm), x=(0.0, 1.0, 2.0), gap=[[1, 1, 2]] * 12), NOMINAL, "s_D", "up").seed_values()
+    for what, rest in (("slope_own", 0), ("slope_nominal", 0.025), ("outermost_own", 0.05), ("outermost_nominal", 0.1)):
+        v = got[f"T_k {what}"]
+        assert v[0] == 0 and v[1:] == pytest.approx([rest] * 9) and (v > 0).sum() == (9 if rest else 0), what
+
+
+def test_a_resample_in_which_the_advantage_is_zero():
+    """R1 and R2: a pair's scores are those of the training seeds drawn there, and both means have the resample's weights."""
+    d = np.array([[0.1, last] for last in (0.6, 0.1, -0.7, 0, 0, 0)])[..., None]
+    b = A.bootstrap(data(0.5 + d, np.full((6, 2, 1), 0.5), x=(0.0, 1.0)))
+    assert (b["lo"], b["hi"]) == (pytest.approx(2 / 9), None) and b["beyond"] == pytest.approx(11 / 27, abs=0.014)
+    ns = np.full((12, 2, 10), 0.4)
+    ns[:, 1, 5:] = 0.2
+    c = A.curve(data(ns, np.full((12, 2, 1), 0.3), x=(0.0, 1.0)), NOMINAL, "d_L", "up")
+    b = A.bootstrap(c.data)
+    assert (c.main.category, c.main.crossings) == ("B", [pytest.approx(1)])
+    assert (b["lo"], b["hi"]) == (pytest.approx(5 / 8), None) and b["beyond"] == pytest.approx(386 / 1024, abs=0.014)
+
+
+def test_a_level_whose_mean_is_zero_is_not_above_zero():
+    """L1, in the main analysis, in the interquartile mean's rerun and in the table of points."""
+    ns = np.stack([np.full(12, 0.10), np.full(12, 0.05), TWELVE], 1)[..., None]
+    c = A.curve(data(ns, np.zeros((12, 3, 1)), x=(0.0, 1.0, 2.0)), A.compare(simple(cents(*range(10, 22))), 0.0125), "s_D", "up")
+    for o in (c.main, c.reruns["iqm"]):  # C2.1 is ahead in both
+        assert (o.level[-1], o.category, o.crossings) == (0, "B", [2])
+    assert [(r["own"], r["nominal"]) for r in A.point_rows(c)][-1] == ("0.000", "0.000")
+
+
+@pytest.mark.parametrize("less, supported", [(0, True), (6e-12, True), (2.4e-11, False)])
+def test_a_nominal_advantage_of_exactly_delta(less, supported):
+    """D1: an estimate that is below delta by no more than 1e-12 counts as delta (section 1, condition 1)."""
+    c = curve(4, A.compare(simple([0.01, 0.02, 0.03, 0.04, 0.05, 0.05, 0.05, 0.05, 0.06, 0.07, 0.08, 0.09 - less]), 0.0125))
+    small = "The nominal advantage was itself below 0.05, the smallest difference of interest, so H4's question"
+    assert c.nominal.main.lead == "ahead" and c.main.supported == supported
+    assert c.sentences()[0].startswith(small) == (not supported) and ("declined and fell below 0.05 by the outermost level" in c.sentences()[0]) == supported
+
+
+# ------------------------------------------------------------------------------------------- 12.11: two new sentences
+OTHER = "Measured against the same pairs' gap without shift, this curve would be in the category "
+
+
+def of_two_minds(nominal, b, *rest):
+    """At level 1 the policies lead by 0.05 on six pairs whose gap is three times as large, and are behind by 0.10 on six whose gap has stayed."""
+    ns = np.array([[0.10, 0.05, *rest]] * 6 + [[0.10, -0.10, *rest]] * 6)[..., None]
+    gap = [[1, 3, *[1] * len(rest)]] * 6 + [[1] * ns.shape[1]] * 6
+    return A.curve(data(ns, np.zeros_like(ns), b=b, x=np.arange(ns.shape[1]), gap=gap), A.compare(simple(nominal, b=b), 0.0125), "d_L", "up")
+
+
+@pytest.mark.parametrize("b, voice", [("heuristic", ""), ("pto", "Secondary analysis: ")])
+def test_another_category_against_the_gap_without_shift(b, voice):
+    """Place 3 (8.5)."""
+    c = of_two_minds([0.1] * 12, b)
+    assert (c.main.level[-1], c.main.level0[-1]) == (pytest.approx(-0.025), pytest.approx(0.025))
+    assert (c.main.category, c.main.crossings) == ("B", [pytest.approx(0.8)])
+    s = c.sentences()
+    assert s[next(i for i, x in enumerate(s) if "reached zero at an estimated" in x) + 1] == voice + OTHER + "N (no break-even within the range)."
+    assert not any(OTHER in x for x in c.sentences(abstract=True))
+    c = of_two_minds([0.1, -0.1] * 6, b, 0.03)
+    ahead = "found above the planner at the 99.4% level at the outermost level but not established ahead without shift" if voice else (
+        "established ahead at the outermost level but not without shift")
+    assert c.main.category == "M" and [x for x in c.sentences() if OTHER in x] == [voice + OTHER + f"R ({ahead})."]
+    assert not any(OTHER in x for n in CURVES for x in curve(n).sentences()), "the same category on both scales"
+
+
+NORMALISER, SHARE = "the hindsight bound in the normaliser", "profit as a share of the reference planner's without shift"
+REASON = " there were {} pairs, against {} in the main analysis, so the pairs left out may be the reason."
+
+
+@pytest.mark.parametrize("without, anchors, reruns", [(True, False, (NORMALISER,)), (False, True, (SHARE,)), (True, True, (NORMALISER, SHARE))])
+def test_pairs_that_another_denominator_leaves_out_may_be_the_reason(without, anchors, reruns):
+    """Place 4 (7.5, S5): 2/256 with eight pairs and 2/128 with seven."""
+    d = simple([0.10] * 7 + [-0.05], bound=1.0, naive=[[-1.5 if anchors else 0.0]] + [[0.0]] * 7)
+    if without:
+        d.hindsight[0, 0] = NAN
+    s = A.compare(d, 0.0125)
+    assert (s.main.up.p, s.main.lead) == (2 / 256, "ahead")
+    said = (f"This depends on the normaliser: with {A.join(reruns)}, the result is these policies not distinguished from the tuned heuristic."
+            + "".join(f" With {x}" + REASON.format(7, 8) for x in reruns))
+    assert s.flags() == s.flags(abstract=True) == [said]
+
+
+def test_pairs_that_another_denominator_leaves_out_of_a_curve():
+    ns = np.array([[0.10, 0.04]] * 9 + [[0.10, 0.13]])[..., None]
+    d = data(ns, np.zeros_like(ns), x=(0.0, 1.0), bound=1.0)
+    d.hindsight[0, 1] = NAN
+    c = A.curve(d, A.compare(simple([0.1] * 12, bound=1.0), 0.0125), "d_L", "up")
+    assert (c.main.falls[0].p, c.main.joint, c.reruns["NS_h"].n) == (2 / 1024, "declined", 9)
+    said = f"This depends on the normaliser: with {NORMALISER}, the result is no change. With {NORMALISER}" + REASON.format(9, 10)
+    assert c.flags() == c.flags(abstract=True) == [said]
+
+
 # ------------------------------------------------------------------------------------------------------- H3 and H5
 def test_what_follows_a_result_without_a_sentence_in_13_2():
     lost = A.compare(simple(cents(20, 21, 22, 23, 24, 25, 26), a="sft-small", b="sft-base", lost=[("sft-small", (6, 0, 0))]), 0.0125)
-    assert A.standing([lost]) == "not supported: sft-base is not distinguished"
+    assert A.standing("H5", {"C5.1": lost}) == "not supported: sft-base is not distinguished"
     assert A.after(lost) == ["With 6 pairs left, this test could not have rejected, whatever the differences were.",
                              ("This depends on how missing episodes are scored: with missing episodes scored at the arm's lowest result, the "
                               "result is sft-small ahead of sft-base. Episodes filled in: 1 (machine-lost 1).")]
     assert (lost.reruns["lowest"].up.p, lost.reruns["zero"].up.p) == (1 / 128, 2 / 128)
     six = A.compare(simple(cents(20, 21, 22, 23, 24, 25), a="sft-small", b="sft-base"), 0.0125)
-    assert A.standing([six]) == "descriptive: with 6 pairs planned, its tests could not reject (section 1)"
-    assert A.standing([lost], cut=True) == "descriptive (10.9)"
+    assert A.standing("H5", {"C5.1": six}) == "descriptive: with 6 pairs planned, its tests could not reject (section 1)"
     nine = A.compare(simple([0.1] * 9, a="pac-A", b="llm-A", names={"llm-A": "model-a"}), 0.0125)
-    for judged in (A.standing, A.verdict):
+    assert A.after(nine) == ["This depends on the summary statistic: with the interquartile mean, the result is pac-A not distinguished from model-a."]
+
+
+def test_h3_is_judged_for_each_comparison():
+    """12.2 (B1): section 1 has "Supported for a comparison"."""
+    def found(first, second, **kw):
+        return {name: A.compare(simple(d, a=a, b="llm-A", names={"llm-A": "model-a-1"}, **more), 0.0125)
+                for name, a, d, more in (("C3.1", "llm-A-practice", first, {}), ("C3.2", "pac-A", second, kw))}
+    up, down, flat = [0.1] * 8, [-0.1] * 8, [0.1, -0.1] * 4
+    assert A.standing("H3", found(up, down)) == "C3.1 supported; C3.2 not supported: model-a-1 is ahead"
+    assert A.standing("H3", found(up, up)) == "C3.1 supported; C3.2 supported"
+    assert A.standing("H3", found(flat, up)) == "C3.1 not supported: model-a-1 is not distinguished; C3.2 supported"
+    gone = found(up, up, lost=[("pac-A", (slice(None), 0, 0))])
+    assert gone["C3.2"].main.n == 0 and A.standing("H3", gone) == "C3.1 supported; C3.2 not supported: no pair left"
+    assert A.standing("H3", found(up[:6], up[:6])) == "descriptive: with 6 pairs planned, its tests could not reject (section 1)"
+    assert A.standing("H3", found(up, down), cut="D-0009") == "descriptive (10.9, D-0009)"  # 12.5 (N2)
+
+
+def test_a_family_without_a_comparison_has_no_result():
+    for judged in (lambda: A.standing("H3", {}), lambda: A.standing("H5", {}), lambda: A.verdict([])):
         with pytest.raises(A.R.Refused, match="without a comparison"):
-            judged([])
-    assert A.standing([nine]) == "supported" and A.after(nine) == [
-        "This depends on the summary statistic: with the interquartile mean, the result is pac-A not distinguished from model-a."]
+            judged()
 
 
 def test_a_resample_leaves_out_a_pair_whose_drawn_seeds_are_all_missing():
