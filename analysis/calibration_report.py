@@ -71,7 +71,8 @@ ASKED = [  # what a closed place holds, and which text asks for it; the first pa
     (r"lift_above_8", "SKUs with a fitted lift above 8, by source", "env_spec 5.3, item 1"),
     (r"drawn_skus|envelope", "the drawn SKUs' envelope, or what they rest on", "protocol 8.2, which leaves it out itself"),
     (r"beta_tilde|corners|static_gain_over_list|truncated_mass|s$|loading$", "the check on the worlds, by class or by source", "env_spec 5.2, the check before G2"),
-    (r"k\b|plain_size", "the fitted dispersions, by department or by class", None)]
+    (r"k\b|plain_size", "the fitted dispersions, by department, by class or by units a day", None),
+    (r"ratio_of", "how far the two fits differ, by D-0445's groups", None)]
 
 
 # ---------------------------------------------------------------- what is read
@@ -107,7 +108,7 @@ def agree(runs: dict, tree: str) -> None:
     for x in runs.values():
         need(x.record["code"]["tree"] == tree, f"{x.run}: made with other fitting code than this checkout's")
     table = fitted.files["blobs/parameters.json"]
-    need(r["sizes"]["parameters_sha256"] == table, "the dispersions were read from the parameter file of another fit")
+    need(all(r["sizes"][f"{name}_sha256"] == fitted.files[f"blobs/{name}.json"] for name in ("parameters", "estimates")), "the dispersions were read from the files of another fit")
     need("check" not in r or Path(r["check"]["fit"]).name == fitted.run and r["worlds"]["index"]["inputs"]["params"] == table, "the worlds, or the check on them, belong to another fit")
     need(r["fit"]["inputs"]["sha256"][fit.OPERATING.name] == fit.sha256(fit.OPERATING), f"{fit.OPERATING.name} is not the file that the fit read")
     for name in RECOVERIES:
@@ -228,6 +229,7 @@ def in_short(r: dict) -> list[str]:
         f"**The model** is {words(f['selected']['spec'])}. A rule fixed beforehand chose it among 24 (section 3). Its 50% and 80% intervals held {pct(cover['0.5'])} and {pct(cover['0.8'])} of the held-out days (section 4).",
         f"**Price response.** For {c['data']} of the {c['items']} SKUs the elasticity comes from the data. For the other {c['items'] - c['data']} it is an assumption (6.1).",
         f"**Two signs that a ruling made before the fit was wrong.** The first {there[0]}, and the second {there[1]} (section 8).",
+        f"**Suspected stockout days and how erratic demand is.** The trigger of D-0445 {'fires' if r['sizes']['trigger']['fires'] else 'does not fire'} (section 7).",
         f"**Questions for Hari before G2.** {f'{len(asked)} of the five: ' + '; '.join(asked) if asked else 'None of the five arises'} (section 11).",
         "**The check on the train and dev worlds** is in section 9." if "check" in r else "**Still missing:** the check on the train and dev worlds, which do not exist yet. G2 cannot pass before it (section 9).")]
 
@@ -429,14 +431,34 @@ def more_on_prices(r: dict) -> list[str]:
             "**Effects that no day of the fit shows,** so that they keep their prior: " + ("; ".join(unused) if unused else "none") + "."]
 
 
+def two_fits(sizes: dict) -> list[str]:
+    """D-0445, points 2, 3 and 5: both fits' sizes, how far they differ, and the trigger's answer."""
+    c, mean, shares, answer = sizes["ratio_of_c"], sizes["ratio_of_the_means"], sizes["ratio_of_c_1.10_or_more"], sizes["trigger"]
+    slow, limits = next(iter(shares)), [f"{x:.0%}" for x in sizes["more_than"].values()]
+    of = lambda t, name: share_of_kind({**t, "share": t.get(name)}, "in_it")
+    mine, median = [of(shares[slow], name) for name in sizes["more_than"]], lambda t: quantiles(t, dec(2))[2]
+    both = [(name[0].upper() + name[1:], what, x["items"], *quantiles(x, dec(2))) for name in ("all", *c["by_group"]) for what, t in (("c", c), ("the mean", mean)) for x in [t if name == "all" else t["by_group"][name]]]
+    return ["**How far the two fits differ.** c is the standard deviation of a day's demand over its mean, at list price in the middle of the dev window. This is c with the suspect days kept over c with them dropped, and the same for the mean:",
+            table(("Item-stores", "Ratio of", "Items", *QUANTILES), both),
+            f"**D-0445's trigger** was fixed before any recorded sale was read. It asks whether the perishable item-stores that sell less than 2 units a day and have a ratio of c of 1.10 or more are more than {limits[0]} of the perishable item-stores, or hold more than {limits[1]} of their expected sales value at list. The other two rows never fire it:",
+            table(("Item-stores with a ratio of c of 1.10 or more", "Share of item-stores", "Share of expected sales value at list"), [(name[0].upper() + name[1:], *(of(x, s) for s in sizes["more_than"])) for name, x in shares.items()]),
+            ("**It fires.** The two fits differ where it matters. That does not say which of them is right. The dev worlds are written a second time for an exploratory comparison, in which the item-stores that sell less than 2 units a day take their demand from the other fit (D-0445, point 4)."
+             if answer["fires"] else "**It does not fire.**") + f" The ratio of c has a median of {median(c)} over all item-stores and of {median(c['by_group'][slow])} over the perishable ones that sell less than 2 units a day. "
+            + ("Their two shares are not shown, because one to four items are in them or outside them." if NOT_SHOWN in mine else "None of the perishable item-stores that sell less than 2 units a day has a ratio of 1.10 or more." if mine[0] == "none" else
+               f"Those of them that have a ratio of 1.10 or more are {mine[0]} of the perishable item-stores and hold {mine[1]} of their expected sales value at list."),
+            *(["The faster perishables pass one of the two limits by themselves. For them real stockouts are the likelier reason."] if answer["the_faster_perishables_pass_a_limit_by_themselves"] else []),
+            *(["Of the perishable item-stores with such a ratio, more sell 2 units a day or more than less. So the rule looks away from where the two fits differ, which D-0445 names as a sign against it."] if answer["more_of_them_sell_2_units_a_day_or_more_than_less"] else [])]
+
+
 def dispersions(r: dict) -> list[str]:
     f, sizes, spec = r["fit"], r["sizes"], r["fit"]["selected"]["spec"]
-    held, score, plain = f["dispersion_limits"]["train_and_dev"], f["dispersion_limits"]["holdout"], "plain_size_with_the_same_variance"
+    held, score, plain = f["dispersion_limits"]["train_and_dev"], f["dispersion_limits"]["holdout"], sizes["plain_size"]
     n, floored, zero = held["item_stores"], held["floored"], spec["zero_inflated"]
     size, trusted = "plain size" if zero else "size", r["trust"]["by_units_a_day"]["zero-inflated" if zero else "negative binomial"]
-    pooled, parts = sizes[plain if zero else "k"], ("k", "plain") if zero else ("k",)
-    groups = lambda t: [("All", t), *t["by_dept"].items(), *((CLASS[c], x) for c, x in t["by_class"].items())]
+    pooled, parts = plain["suspect days dropped"], ("k", "plain") if zero else ("k",)
+    groups = lambda t: [("All", t), *t["by_dept"].items(), *((CLASS[c], x) for c, x in t["by_class"].items()), *((f"{name} units a day", x) for name, x in t.get("by_units_a_day", {}).items())]
     at = lambda t: [(name, x["items"], *quantiles(x, dec(2))) for name, x in groups(t)]
+    both = [row for each in zip(*([(name.capitalize() if name[0] == "b" else name, how, *rest) for name, *rest in at(plain[f"suspect days {how}"])] for how in ("dropped", "kept")), strict=True) for row in each]
     ln = lambda t, key: [cell(t[key], e, dec(2, "+" if e == "mean_error" else "")) for e in ("mean_error", "rms_error")] if key in t else ["none"] * 2
     return ["The size `k` says how erratic demand is: the smaller, the more erratic. A world carries the fitted size, held between a floor of 0.01 and a ceiling of 1,000,000, both chosen for computation (env_spec 5.1).",
             bullets((f"None of the {n} item-stores lies below the floor." if not floored else f"{floored} of the {n} item-stores ({pct(floored / n)}) lie below the floor and carry it. Their demand is then less erratic than fitted, which makes the store slightly easier for every arm.") + " Hari is asked above 5%.",
@@ -444,9 +466,11 @@ def dispersions(r: dict) -> list[str]:
                       [f"On the held-out days the {score['item_stores']} item-stores below the floor in the selection fit ({score['items']} items) score {dec(4)(score['score_at_k_min'])} at the floor and {dec(4)(score['score_at_k_hat'])} at their fitted size."] if score["items"] else []),
                     f"{held['capped'] or 'None'} of them lie{'' if held['capped'] > 1 else 's'} above the ceiling. That triggers nothing, and it does not count the item-stores whose sales vary no more than Poisson counts."),
             "**How large the sizes are,** over item-stores:", table(("`k`", "Items", *QUANTILES), at(sizes["k"])),
-            *(["With extra zeros demand is more erratic than `k` alone says. The plain size is that of the negative binomial with the same mean and variance:", table(("Plain size", "Items", *QUANTILES), at(sizes[plain]))] if zero else []),
+            f"> {BOTH_FITS}", ("With extra zeros demand is more erratic than `k` alone says. The plain size is that of the negative binomial with the same mean and variance. " if zero else "")
+            + "The worlds carry the sizes of the fit that drops suspect days. In both fits the rows by units a day are those of that fit, at list price in the middle of the dev window:",
+            table((size.capitalize(), "Suspect days", "Items", *QUANTILES), both),
             f"**Beside the sizes that decisions assume.** {about(pooled, 2).capitalize()} of the item-stores have a {size} of 2 or less, the size that the runs before the fit assumed for every product (D-0273), and {about(pooled, 0.5)} one of 0.5 or less, where D-0287 begins to call demand very erratic. D-0273's check and D-0287's count read the worlds themselves.",
-            f"> {BOTH_FITS}", "Still missing: the sizes of the fit that keeps suspect days, and D-0445's trigger, which compares the two fits. Both are due before this report is reviewed.",
+            *two_fits(sizes),
             "**How far a size can be trusted.** On five simulated sets with known sizes, the log of fitted over true, by what an item-store sells:",
             table(("Units a day", "Item-stores", *(f"{'`k`' if p == 'k' else 'Plain size'}: {e}" for p in parts for e in ("mean", "root mean square")), *(f"{size.capitalize()} with suspect days kept: {e}" for e in ("mean", "root mean square"))),
                   [(band, t["item_stores"], *(x for p in parts for x in ln(t, p)), *ln(trusted["suspect days kept"][band], parts[-1])) for band, t in trusted["suspect days dropped"].items()]),

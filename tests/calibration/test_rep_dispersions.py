@@ -20,7 +20,7 @@ def constructed(zero_inflated=True, origin="simulated"):
     """Input A: department A has k = 1 to 10 and no extra zeros, department B k = 2 and a zero share of 0.5; five items at
     two stores each."""
     items = [("A", "short", f"a{i}") for i in range(5)] + [("B", "non_perishable", f"b{i}") for i in range(5)]
-    rows = [{"item": item, "store": store, "k_hat": k, "k": k, "zero_share": 0.0 if dept == "A" else 0.5, "list_price_cents": [100]}
+    rows = [{"item": item, "store": store, "k_hat": k, "k": k, "zero_share": 0.5 if zero_inflated and dept == "B" else 0.0, "list_price_cents": [100]}
             for i, (dept, _, item) in enumerate(items) for j, store in enumerate(("S1", "S2")) for k in [2.0 * i + j + 1 if dept == "A" else 2.0]]
     return {"data_origin": origin, "fitted": {"specification": {"zero_inflated": zero_inflated}, "item_stores": rows,
                                               "skus": [{"item": item, "dept": dept, "shelf_class": shelf} for dept, shelf, item in items]}}
@@ -100,8 +100,6 @@ def test_a_small_department_closes_every_department_and_nothing_else(run):
 
 def test_the_plain_size_of_a_negative_binomial_is_k_itself(run):
     table = constructed(zero_inflated=False)
-    for x in table["fitted"]["item_stores"]:
-        x["zero_share"] = 0.0
     est = one_fit(table)
     for d in est.values():
         for x in d["item_stores"]:
@@ -115,7 +113,7 @@ def test_the_plain_size_of_a_negative_binomial_is_k_itself(run):
 def test_the_size_is_the_one_that_a_world_carries(run):
     table = constructed(zero_inflated=False)
     for x in table["fitted"]["item_stores"]:
-        x["k_hat"], x["k"], x["zero_share"] = 0.004, 0.01, 0.0
+        x["k_hat"], x["k"] = 0.004, 0.01
     report, _ = run(table, dict.fromkeys(("primary", "keeps_suspect_days"), one_fit(table, size=lambda x: (0.004, 0.0))))
     assert report["k"]["median"] == 0.01 and [t["median"] for t in report["plain_size"].values()] == pytest.approx([0.01, 0.01])
 
