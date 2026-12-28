@@ -2076,10 +2076,8 @@ def sensitivity_records(rows, families, config):
 
 
 if __name__ == "__main__":
-    from analysis import (  # the module that the others import, and not this copy of it
-        confirm,
-        describe,
-    )
+    # confirm is the module that the others import, and not this copy of it
+    from analysis import confirm, describe
     try:
         confirm.main(more=(describe.add,))
     except R.Refused as e:
