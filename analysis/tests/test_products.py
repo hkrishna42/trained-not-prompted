@@ -132,7 +132,7 @@ def other_order(record, line):
 
 
 FAULTS = {"the sum": (changed("pto", lambda r, line: r.update(profit=r["profit"] + 1)), {}, f"pto/{W1}/2/-.*not the profit of its record"),
-          "one item": (changed("pto", other_order), {}, f"pto/{W1}/2/-.*by_sku.jsonl"),
+          "one item": (changed("heuristic", other_order), {}, f"heuristic/{W1}/2/-.*by_sku.jsonl"),
           "the bounds": (changed("hindsight", lambda r, line: line["reference_report"]["skus"][0].update(bound=1.0)), {}, f"hindsight/{W1}/2/-.*bounds"),
           "a source": ({}, {W1: {"source": [*S.SOURCES[:5], "guess"]}}, f"/{W1}/.*source"),
           "sources": ({}, {W2: {"source": [*S.SOURCES[:4], "data", "wrong_sign"]}}, f"/{W2}/.*source.*{W1}"),
@@ -150,10 +150,14 @@ def test_what_a_rebuilt_profit_is_held_against(tmp_path, monkeypatch, fault):
     assert not re.search(r"\d\.\d", str(stop.value)), "the message names the episode and no amount"
 
 
-def test_an_episode_without_its_days_or_its_world_file_is_refused(shop):
+def test_an_episode_without_its_days_is_refused(shop):
     shop.play(swap={("pto", W1): lambda lab: lab.run("pto", W1, days=lambda r: {} if r["eval_seed"] == 2 else shop.days(r))})
     with pytest.raises(R.Refused, match=f"pto/{W1}/2/-.*recorded days"):
         added(shop)
+
+
+def test_an_episode_without_its_world_file_is_refused(shop):
+    shop.play()
     file = shop.root / C.path_of(W2)
     text = file.read_text()
     file.write_text(text + " ")
@@ -400,9 +404,10 @@ def test_the_price_labels_fields_by_source():
 # ---------------------------------------------------------------------------------------------------- 4. S11: the pricing share
 @pytest.mark.parametrize("on", LISTS)
 def test_the_pricing_share(found, on):
-    for group, mean, iqm in ("whole store", 0.175, 0.15), ("data", 0.2, 0.2), ("weak", 0.2, 0.1), ("edge", 0.1, 0.1):
+    for group, mean, mean_95, iqm, iqm_95 in (("whole store", 0.175, (0.15, 0.225), 0.15, (0.15, 0.2)), ("data", 0.2, (0.2, 0.2), 0.2, (0.2, 0.2)),
+                                              ("weak", 0.2, (0.1, 0.4), 0.1, (0.1, 0.3)), ("edge", 0.1, (0.1, 0.1), 0.1, (0.1, 0.1))):
         r = row(found.closed["pricing_share"], on=on, group=group)
-        assert (r["mean"], r["iqm"], r["pairs"]) == (about(mean), about(iqm), 8) and r["mean_95"][0] <= mean <= r["mean_95"][1]
+        assert (r["mean"], r["mean_95"], r["iqm"], r["iqm_95"], r["pairs"]) == (about(mean), about(*mean_95), about(iqm), about(*iqm_95), 8)
     beside = row(found.closed["beside_the_pricing_share"], on=on)
     assert (beside["oracle_NS_h"], beside["pairs_with_the_bound"]) == (about(0.819398), 8)
     by_pair = [r["D_over_J_oracle"] for r in found.closed["gap_over_profit"] if r["on"] == on]
@@ -667,7 +672,7 @@ def test_the_gap_by_kind_of_plan_and_by_item(found, on):
     assert {r["part"]: (r["share_of_gap"], r["mean_of_pairs"]) for r in found.closed["gap_by_item"] if r["on"] == on} == {k: about(*v) for k, v in PARTS.items()}
     whole = row(found.tables["gap"], on=on)
     assert (whole["sum_of_D"], whole["pairs"], whole["pairs_left_out"], whole["planned_again"]) == ("2400.0", 8, 0, 4)
-    assert (found.closed["gap_by_kind"][0]["items"], row(found.closed["markdown_zero"], on=on)["plans"], row(found.closed["markdown_zero"], on=on)["of"]) == (4, 8, 16)
+    assert (found.closed["gap_by_kind"][0]["items"], row(found.closed["markdown_zero"], on=on)["plans"], row(found.closed["markdown_zero"], on=on)["of"]) == (3, 8, 16)
 
 
 def test_the_three_items_are_the_same_on_every_pair():
@@ -737,7 +742,8 @@ def test_a_pair_that_a_curve_lost_is_out_of_the_gap_at_every_level(shop):
 def test_beside_the_pilots_two_triggers_the_items_on_which_naive_lost_nothing(found):
     rows = {r["figure"]: r for r in found.closed["without_naives_losses"]}
     assert {k: (r["mean"], r["pairs"]) for k, r in rows.items()} == {"NS_dev(heuristic)": (about(0.352941), 8), "PS_dev": (about(0.136555), 8)}
-    assert all(r["mean_95"][0] < r["mean"] < r["mean_95"][1] for r in rows.values())
+    assert rows["NS_dev(heuristic)"]["mean_95"] == about(0.352941, 0.352941), "the pairs of a world are alike, and seeds are drawn within a world"
+    assert rows["PS_dev"]["mean_95"] == about(0.10084, 0.207983)
     naive, oracle = np.array([[-50.0, 10.0], [0.0, 10.0]]), np.array([[20.0, 5.0], [10.0, 20.0]])
     got = P.without_losses(naive, oracle - naive, oracle - naive)
     assert np.isnan(got[0]) and got[1] == 1, "D is 65 on the first pair, and -5 over the item without a loss"
@@ -902,12 +908,12 @@ def test_what_is_open_and_what_is_closed_with_six_items(found):
 
 
 def test_a_group_with_enough_items_is_open(whole, monkeypatch):
-    """The rule of ten with two in its place, since the store has six items. The shelf-life classes have 3, 2 and 1 items, so all of them stay closed: the one of one
-    item would follow from the others."""
+    """The rule of ten with two in its place, since the store has six items. The shelf-life classes have 3, 2 and 1 items. The one of one item stays closed, and the
+    one of two with it, since the first would else follow from the others."""
     monkeypatch.setattr(P, "TEN", 2)
     res = added(whole)
     assert {name for name, _ in closed_rows(res.tables)} == {"gap_by_item", "without_naives_losses"}
-    assert {r["part"] for name, r in closed_rows(res.tables) if name == "gap_by_item"} == {"naive's losses alone", "short", "medium", "non_perishable"}
+    assert {r["part"] for name, r in closed_rows(res.tables) if name == "gap_by_item"} == {"naive's losses alone", "medium", "non_perishable"}
     assert [row(res.tables["static_gain"], group=g)["mean"] for g in ("whole store", *SOURCES)] == ["0.075", "0.067", "0.040", "0.160"]
     assert row(res.tables["seed_values"], analysis="S10", comparison="C2.1", group="weak")["100"] == "-0.090"
     assert row(res.tables["seed_values"], analysis="S14")["109"] == "0.086" and not said(res, "S11")
@@ -920,7 +926,10 @@ def test_an_open_figure_of_a_small_group_has_the_digits_that_the_paper_prints(fo
     assert (r["estimate"], r["interval_95"], r["share_of_gap"], r["result"]) == ("0.190", "0.147 to 0.233", "0.667", "holds") and "closed.json" in r["note"]
     assert found.claims["by_source.C2.1.difference.data.estimate"] == "0.190"
     assert row(found.tables["by_source"], comparison="H4 heuristic d_L up", figure="slope_own", group="weak")["estimate"] == "0.0100"
-    assert not re.search(r"\d\.\d{5}", opens(found)), "no more than four digits after the point anywhere"
+    small = [r for name, rows in found.tables.items() for r in rows if "closed.json" in r.get("note", "")]
+    of_small = [v for k, v in found.claims.items() if {*k.split(".")} & {*SOURCES, "without_class", "gap_by_item"} or k.startswith("gap_by_kind")]
+    assert len(small) > 90 and len(of_small) > 200 and not re.search(r"\d\.\d{5}", json.dumps([small, of_small, found.sentences]))
+    assert row(found.tables["rescored"], score="terminal_value 0.5", comparison="C2.1")["estimate"] == "0.05004", "the whole store keeps W7's digits"
 
 
 def test_no_two_open_figures_of_a_small_group_differ_by_a_pair(shop):
@@ -930,7 +939,7 @@ def test_no_two_open_figures_of_a_small_group_differ_by_a_pair(shop):
     pairs, shares = ([{row(res.tables["by_source"], comparison=c, figure="difference", group=g)[k] for c in ("C2.1", "C2.2")} for g in SOURCES] for k in ("pairs", "share_of_gap"))
     assert pairs == [{7, 8}] * 3 and shares == [{"0.667"}, {"0.167"}, {"0.167"}]
     assert not [r for name in ("gap_by_kind", "gap_by_item", "markdown_zero") for r in res.tables[name] if r["on"].endswith("level 0")]
-    assert row(res.closed["gap_by_kind"], on="d_L up, level 0", kind="exact")["share_of_gap"] == about(1160 / 2200) and row(res.tables["gap"], on="d_L up, level 0")
+    assert row(res.closed["gap_by_kind"], on="d_L up, level 0", kind="exact")["share_of_gap"] == about(1230 / 2200) and row(res.tables["gap"], on="d_L up, level 0")
 
 
 def test_in_the_copy_for_the_first_closing_note_small_groups_are_closed(whole, found):
