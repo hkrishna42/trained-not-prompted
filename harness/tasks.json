@@ -1716,6 +1716,18 @@
     "integrity-auditor"
    ],
    "gate": "G3"
+  },
+  {
+   "id": "T2.4c",
+   "phase": "2",
+   "title": "The folders analysis and scripts are packages of their own, so nothing of the same name in the environment plays in their place",
+   "owner": "calibration-analyst",
+   "deps": [],
+   "accept": "analysis/__init__.py and scripts/__init__.py are in git; they hold nothing but at most a comment. A test plants a package of each of the two names behind the checkout on Python's path, where the environment's packages stand, and shows that the checkout's plays; the same test is red without the two files. All tests of main pass with them, and nothing else changes: the wheel holds the same files as before, and the programs that are started as python -m analysis.... and python -m scripts.... start as before from the main checkout.",
+   "review": [
+    "test-engineer"
+   ],
+   "gate": "G2"
   }
  ]
 }

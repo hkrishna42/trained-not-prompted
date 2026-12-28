@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T09:54:12Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 54/122 done. Ledger: 3857 events.
+== LAB BRIEF 2026-12-28T10:19:55Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 54/123 done. Ledger: 3883 events.
 In flight:
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
   T0.10 [in_progress] lead: Harden Hari's signatures (T0.8 review r1 residuals)
@@ -14,6 +14,7 @@ In flight:
   T2.9b [in_progress] protocol-author: The red team's points on the arm's process, the end of an episode and the shift sentences, as amendment text
   T3.7d [in_progress] stats-analyst: The code for the secondary and descriptive analyses that read whole episodes, before any arm has a score
   T3.7e [in_progress] stats-analyst: The code for the secondary analyses that read single products, before any arm has a score
+  T2.4c [in_progress] calibration-analyst: The folders analysis and scripts are packages of their own, so nothing of the same name in the environment plays in their place
 Ready to start (dependencies met):
   T2.4 calibration-analyst Fit and stress the demand model
   T4.3 llm-engineer       Cost pilot on dev worlds
@@ -25,7 +26,6 @@ Last handover (2026-12-28T04:06:34Z by lead):
   RISKS: T2.4 may not read a sale before both texts are signed (X9 binds it too), the generator and the fitting code are frozen, the secret part is drawn and T2.10a's definitions are on main. T2.9b's four confirmations are ledger notes of reviewers whose filed verdict is a pass on an earlier version (the aud
 Reviews not yet passed:
   task:T2.9b prof-stats: revise (docs/reviews/task-T2.9b__prof-stats__r7.md)
-  task:T3.5a test-engineer: revise (docs/reviews/task-T3.5a__test-engineer__r1.md)
   task:T0.10 integrity-auditor: revise (docs/reviews/task-T0.10__integrity-auditor__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
