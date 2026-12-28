@@ -46,12 +46,13 @@ def about(*x):
     return pytest.approx(x[0] if len(x) == 1 else list(x), abs=6e-7)
 
 
-def added(shop, families=("H2", "H1"), first=False, both=False, **config):
+def added(shop, families=("H2", "H1"), first=False, both=False, tables=None, **config):
     """What products.add puts into the one result. first: as in the copy for a block's first closing note. both: after T3.7d's part, as in confirm.py's run.
-    config: keys of the configuration that this run has."""
+    tables: what T3.7d's part would have there. config: keys of the configuration that this run has."""
     c = A.fallback(shop.checked(families, **config))
     res = A.results(c, families)
     res.first = first
+    res.tables |= tables or {}
     for add in (describe.add, P.add) if both else (P.add,):
         add(res, c)
     R.other_runs(c, res.used, sorted(res.used))  # every run that it read is an official one that ended ok
@@ -539,12 +540,12 @@ def test_s8s_comparisons_by_source(shop):
             assert ("estimate" in open_) == (group == "whole store") and open_["items"] == (6 if group == "whole store" else 2)
             assert group == "whole store" or open_["note"].startswith("held back: ")
         assert [row(res.closed["by_source"], comparison=name, group=g)["share_of_gap"] for g in SOURCES] == about(2 / 3, 1 / 6, 1 / 6)
-        seeds = [r for r in res.closed["seed_values"] if (r["comparison"], r["group"], r["figure"]) == (name, "data", "difference")]
+        seeds = [r for r in res.closed["seed_values"] if (r.get("comparison"), r["group"], r["figure"]) == (name, "data", "difference")]
         assert [(r["100"], r["109"]) for r in seeds] == ([about(*by_seed)] if by_seed else [])
         assert not said(res, f"S10 {name}")
     assert said(res, "S10 S8") == [NOT_PUBLIC] and row(res.closed["by_source"], comparison="C2.1", group="data")["estimate"] == about(0.19)
     assert res.groups["by_source, S8"] == {g: {"items": 2, "open": False} for g in SOURCES} and res.groups["by_source"]["data"] == {"items": 2, "open": True}
-    assert not any(r["comparison"].startswith("S8") for r in res.tables.get("seed_values", []))
+    assert not any(r.get("comparison", "").startswith("S8") for r in res.tables["seed_values"])
 
 
 def test_s8s_split_stands_only_where_s8_stands(shop):
@@ -579,10 +580,11 @@ def test_the_price_label_by_source(shop):
     assert said(res, "S10 price label") == [NOT_PUBLIC] and res.groups["price_labels_by_source"] == {g: {"items": 2, "open": False} for g in SOURCES}
 
 
-def test_the_price_label_by_source_has_the_arms_and_the_pairs_of_the_stores_own(whole):
-    res = added(whole, both=True)
+def test_the_price_label_by_source_has_the_arms_and_the_pairs_of_the_stores_own(shop):
+    shop.play()
+    res = added(shop, both=True)
     store = {(r["on"], r["arm"]): r["of_pairs"] for r in res.tables["price_labels"]}
-    assert store == {(on, arm): len(pairs) for on, arms, pairs in P.sets(whole.checked()) for arm in arms}
+    assert store == {(on, arm): len(pairs) for on, arms, pairs in P.sets(shop.checked()) for arm in arms}
     assert {(r["on"], r["arm"]) for r in res.closed["price_labels_by_source"]} == store.keys()
 
 
@@ -591,7 +593,7 @@ def test_with_enough_items_the_price_label_by_source_is_open(whole, monkeypatch)
     res = added(whole)
     assert {r["share"] for r in res.tables["price_labels_by_source"]} == {"0.000"} and not said(res, "S10 price label")
     rows = {r["null_value"]: (r["in_the_open_file"], r["in_the_closed_file_alone"]) for r in res.tables["intervals_of_products"]}
-    assert rows["none"] == (88, 0)
+    assert rows["none"] == (87, 1), "NS_dev(heuristic) without naive's losses stays closed, since these are on one item (section 10)"
 
 
 def test_the_price_labels_fields_by_source():
@@ -656,12 +658,12 @@ def test_every_interval_of_the_bootstrap_has_7_3s_warning(found):
     names = set()
     for name, rows in found.closed.items():
         for r in rows:
-            if {"mean_95", "mean_J_95", "oracle_NS_h_95"} & r.keys():
+            if {"mean_95", "mean_J_95", "oracle_NS_h_95", "share_95"} & r.keys():
                 names.add(name)
                 assert r["warning"] == (FEW_DEV if name == "without_naives_losses" or r.get("on") == "development worlds" else FEW), name
             else:
                 assert "warning" not in r, "an interval of 7.2 has none"
-    assert names == {"pricing_share", "beside_the_pricing_share", "static_gain", "rescored_arms", "without_naives_losses"}
+    assert names == {"pricing_share", "beside_the_pricing_share", "static_gain", "rescored_arms", "without_naives_losses", "price_labels_by_source"}
     assert row(found.tables["pricing_share"], group="whole store", on="development worlds")["warning"] == FEW_DEV
 
 
@@ -738,7 +740,7 @@ def test_the_constrained_regime_is_re_scored_in_rows_of_its_own(shop):
             lab.line(1, arm, f"{W1}.constrained", C.SEEDS, campaign="tier1-v1", **s8)
         the_list(lab, "with_s8.jsonl")
     shop.play(listed=listed, later=lambda lab: [lab.run(arm, f"{W1}.constrained") for arm in ("naive", "oracle", "heuristic")])
-    res = added(shop)
+    res = added(shop, tables={"waits": [{"what": "S8", "why": "this campaign has it on one world alone"}]})
     rows = {r["arm"]: (r["mean_J"], r["mean_NS"], r["episodes"]) for r in res.closed["rescored_arms"] if (r["score"], r["regime"]) == ("lost_sale_penalty 0.5", "constrained")}
     assert rows == {"naive": (about(6), about(0), 4), "oracle": (about(224), about(1), 4), "heuristic": (about(112), about(106 / 218), 4)}
     assert row(res.closed["rescored_arms"], score="lost_sale_penalty 0.5", regime="free", arm="heuristic")["episodes"] == 8
@@ -1223,7 +1225,7 @@ def opens(res):
     return json.dumps([res.tables, res.claims, res.sentences, res.groups], default=str)
 
 
-KEPT = {"on", "comparison", "figure", "group", "items", "note", "part"}  # a closed row: which it is, its number of items and where the rest is
+KEPT = {"on", "comparison", "figure", "group", "arm", "items", "note", "part"}  # a closed row: which it is, its number of items and where the rest is
 STILL = ("Class H* cannot learn the gain of setting each SKU at its best static grid price, by construction (4.10). How large that gain is on these test pairs is not public, because it "
          "rests on 4 items with a drawn price elasticity; so we cannot say here how it compares with C2.1's difference.")
 
@@ -1234,7 +1236,7 @@ def closed_rows(tables):
 
 def test_what_is_open_and_what_is_closed_with_six_items(found):
     closed = {(name, r.get("group") or r.get("part") or r["figure"]) for name, r in closed_rows(found.tables)}
-    assert closed == {*(("pricing_share", g) for g in SOURCES), *(("static_gain", g) for g in ("whole store", *SOURCES)),
+    assert closed == {*((name, g) for name in ("pricing_share", "price_labels_by_source") for g in SOURCES), *(("static_gain", g) for g in ("whole store", *SOURCES)),
                       *(("gap_by_item", p) for p in ("naive's losses alone", "short", "medium", "non_perishable")),
                       *(("without_naives_losses", f) for f in ("NS_dev(heuristic)", "PS_dev"))}
     assert all("closed.json" in r["note"] and {k for k, v in r.items() if v not in ("", None)} <= KEPT for _, r in closed_rows(found.tables))

@@ -2,8 +2,8 @@
 bound of one SKU (D-0345, point 4). analysis/confirm.py's main calls add(res, c) in the run that makes the confirmatory tests.
 
 The expected answers are in docs/review_responses/T3.7e-expected.md, and "E n" is a row of its section 13. Which episodes count is
-analysis/records.py's. Every score, test and interval is analysis/confirm.py's, on another profit: that of some of the items, or re-scored. 7.3's summaries and
-5.4's small gaps are analysis/describe.py's.
+analysis/records.py's. Every score, test and interval is analysis/confirm.py's, on another profit: that of some of the items, or re-scored. 7.3's summaries,
+5.4's small gaps, 5.5's price label and which episodes on development worlds count are analysis/describe.py's.
 
 What may be public is decided in one place, Page.put, with the rules above it. The rest goes into blobs/closed.json of the run's own folder.
 
@@ -111,7 +111,7 @@ MINE = {
     "sentence": "This sentence is held back, because a group behind it has fewer than ten items. It is in blobs/closed.json.",
     "waits": "waits until every arm that somebody tunes is frozen (10.1); the count is in blobs/closed.json",
     "levels": "only the numbers without shift and at the outermost level are open; the others are in blobs/closed.json",
-    "no pilot": "no official run of campaign pilot-v1",
+    "no run": "no official run of campaign {campaign}",
     "not closed": "block {block} is not closed, so no profit of it was read (10.3)",
     "at a level": "the pairs left out are those of this curve against the heuristic, in the table pairs_left_out",
     "no gap here": "D over these items is 0 or less",
@@ -182,8 +182,9 @@ class Page:
         self.mine.add(name)
         closed.setdefault(name, []).append(row)
         may = CLOSED if may == LET_OUT and self.res.first else may
-        self.intervals[null, may in (OPEN, LET_OUT)] += counted * sum(
-            isinstance(v, tuple) for k, x in row.items() if k not in WHO for v in (x.values() if isinstance(x, dict) else [x]))
+        self.intervals[null, may in (OPEN, LET_OUT)] += counted * sum(  # describe.py's own rows have an interval as text
+            isinstance(v, tuple) or bool(v) and isinstance(v, str) and k.endswith("_95")
+            for k, x in row.items() if k not in WHO for v in (x.values() if isinstance(x, dict) else [x]))
         if may == UNSEEN:
             return
         if may == CLOSED:
@@ -258,8 +259,8 @@ def close(a, b):
 def called(c, key):
     """An episode's name in a message and in `above_bound`: on a development world with its run, since a pair can have two versions of an arm there."""
     run = c.log.runs[c.records[key]["run_id"]]
-    name = R.show((run.arm, *key[1:]))
-    return name if (run.arm, *key[1:]) in c.log.listed else f"{name} of {run.id}"
+    at = run.arm, *R.place(c.records[key])  # and not the key, which has a name of its own for a second version and for a tuning seed
+    return R.show(at) if at in c.log.listed else f"{R.show(at)} of {run.id}"
 
 
 def by_item(c, used, like=None):
@@ -269,7 +270,7 @@ def by_item(c, used, like=None):
     constructed, worlds, out = "constructed" in c.log.config, {}, {}
     for key, r in c.records.items():
         run = c.log.runs[r["run_id"]]
-        at = run.arm, *key[1:]
+        at = run.arm, *R.place(r)
         own, line, days = run.records[at], run.skus.get(at), R.trajectory(run, at)
 
         def need(ok, what, key=key):
@@ -295,28 +296,17 @@ def by_item(c, used, like=None):
         bound = np.array([x["bound"] for x in line["reference_report"]["skus"]]) if run.arm == "hindsight" else None
         need(bound is None or close(bound.sum(), own["hindsight_bound"]), "the bounds of its SKUs do not add up to its bound")
         used.add(run.id)
-        out[key] = of | {"bound": bound, "line": line, "world": world} | ({"profit": bound} if key[0] != run.arm else {})
+        out[key] = of | {"bound": bound, "line": line, "world": world} | ({"profit": bound} if bound is not None and key[0] != run.arm else {})
     return out
 
 
 def above_a_bound(c, items):
     """D-0345, point 4, for one SKU: (the episodes with a SKU above its bound in hindsight's report, the row of the table). Every arm is compared (E25)."""
-    bounds = {k[1:]: items[k]["bound"] for k in c.records if k[0] == "hindsight"}
-    there = [k for k in c.records if (*k[1:3], None) in bounds]
-    found = {called(c, k) for k in there if any(A.above(p, b) for p, b in zip(items[k]["profit"], bounds[*k[1:3], None], strict=True))}
-    return found, {"compared": len(there), "without_a_bound": len(c.records) - len(there), "above": len(found)}
-
-
-def pilot(c):
-    # shortcut: this takes each episode of the pilot that a finished run has and refuses a second version; T3.7d's describe.pilot tells the versions apart
-    """The pilot's episodes on development worlds (10.1) in the place of the checked records."""
-    found = {}
-    for run in c.log.runs.values():
-        if run.campaign == "pilot-v1" and run.ok and not run.stale:
-            if twice := found.keys() & run.records.keys():
-                raise R.Refused(f"{R.show(min(twice, key=str))} has two official episodes in pilot-v1")
-            found |= run.records
-    return A.fallback(replace(c, records=found, missing={}))
+    bounds = {k[1:3]: items[k]["bound"] for k in c.records if k[0] == "hindsight"}
+    played = {(r["run_id"], r["arm"], *R.place(r)): k for k, r in c.records.items()}.values()  # one version can stand under two names
+    there = [k for k in played if k[1:3] in bounds]
+    found = {called(c, k) for k in there if any(A.above(p, b) for p, b in zip(items[k]["profit"], bounds[k[1:3]], strict=True))}
+    return found, {"compared": len(there), "without_a_bound": len(played) - len(there), "above": len(found)}
 
 
 def part(c, items, which):
@@ -537,6 +527,37 @@ def seed_rows(page, who, group, values, may, digits=3):
         page.put("seed_values", {**who, "figure": figure, "group": group, **{str(k): None if np.isnan(x) else float(x) for k, x in zip(R.PPO_SEEDS, v, strict=True)},
                                  "above_zero": int((v > 0).sum()) if "comparison" in who and "IQM" not in figure else None},
                  may, digits=4 if figure.startswith("slope") else MONEY.get(figure, digits))
+
+
+def sets(c):
+    # shortcut: the head of describe.per_set. T3.7d gives it this name there, then this goes; until then a test holds the two equal
+    """The sets of pairs of 7.3's tables, each with its arms: [(its name, the arms, the pairs)]."""
+    out = []
+    for name, blocks in ("P_test", (1,)), ("P_LLM", describe.MODELS):
+        if here := [b for b in blocks if not describe.shut(c, b)]:
+            arms = [a for a in describe.on_list(c, 1, 2, *here) if not a.startswith("pac-") or not describe.shut(c, 2)]
+            out.append((name, arms, sorted({p for b in here for p in A.base_pairs(c, b, describe.on_list(c, b))})))
+    return out
+
+
+def beside_pricing_claims(page, c, parts, sources, may):
+    """The two other things that 7.5 counts as claims about pricing, worked out again on each source's items (E10): S8's comparisons, those that stand in
+    describe.py's second list, and 5.5's price label. may: the rule for ten items, since Q-042 names neither (E34). An arm's NS under the two regimes is one
+    arm's score on a source, so it has no split (E46)."""
+    tables, used, pairs = page.res.tables, page.res.used, [*describe.twins(c)]
+    there = [(r["first"], r["second"]) for r in tables.get("second_list", []) if r["list"] == "S8"]
+    if pairs and not there and not any(r["what"] == "S8" for r in tables.get("waits", [])):
+        raise R.Refused("S8 is on a list, and the tables have neither its comparisons nor why it waits; describe.py's part has to come before this one")
+    for a, b in there:
+        split(page, c, f"S8 {a} against {b}", A.compare(A.gather(c, a, b, pairs, same(pairs), used, {}), A.POINTS), same(pairs), parts, sources, False, may)
+    labels = [(on, g, r) for on, arms, of in sets(c) for g, x in parts.items() for r in describe.price_labels(x, arms, of, used)]
+    for on, g, r in labels:
+        page.put("price_labels_by_source", {"on": on, "group": g, "arm": r["arm"], "items": len(sources[g])} | r, OPEN if "mark" in r else may[g])
+    for table, place, some in ("by_source, S8", "S10 S8", there), ("price_labels_by_source", "S10 price label", labels):
+        if some:
+            page.groups(table, sources, may.get)
+            if CLOSED in may.values():
+                page.say(place, RULED["not public"], OPEN)
 
 
 # ------------------------------------------------------------------------------ S11 and S13: the pricing share, the static gain
@@ -915,54 +936,52 @@ def what_ns_means(page, made, markdowns):
 
 
 def beside_the_triggers(page, c, items, pairs):
-    """Beside 13.5's two pilot triggers: NS_dev(heuristic) and PS_dev over the items on which `naive` did not lose money, for each pair both sums (5.4)."""
+    """Beside 13.5's two pilot triggers: NS_dev(heuristic) and PS_dev over the items on which `naive` did not lose money, for each pair both sums (5.4). No arm
+    lacks an episode here, since describe.pilot refuses such a pilot."""
     def profit(arm):
-        gone = np.full(len(next(iter(items.values()))["profit"]), np.nan)
-        return np.array([items[arm, *p, None]["profit"] if (arm, *p, None) in items else gone for p in pairs])
-    naive, oracle, planner = profit("naive"), profit("oracle"), "hindsight" if A.not_available(c, "oracle") else "oracle"
+        return np.array([items[arm, *p, None]["profit"] for p in pairs])
+    naive, oracle, gone = profit("naive"), profit("oracle"), A.not_available(c, "oracle-list")
     gap = oracle - naive
-    here = np.where(naive >= 0, gap, 0).sum(1)
-    ok = gap.sum(1) > 0
-    may = OPEN if shown(losing(naive[ok]))["the rest"] else CLOSED
-    gone = A.not_available(c, "oracle-list")
+    ok, here = gap.sum(1) > 0, np.where(naive >= 0, gap, 0).sum(1) > 0
+    rest = losing(naive[ok])
+    may = OPEN if shown(rest)["the rest"] else CLOSED
     for figure, arm, null in ("NS_dev(heuristic)", "heuristic", "none"), ("PS_dev", "oracle-list", "0"):
-        row, of_arm = {"figure": figure, "items": len(losing(naive[ok])["the rest"])}, profit(arm)
+        row = {"figure": figure, "items": len(rest["the rest"])}
         if arm == "oracle-list" and gone:
             page.put("without_naives_losses", row | {"mean": gone}, OPEN)
             continue
-        own = np.where(ok, without_losses(naive, of_arm - naive if arm == "heuristic" else oracle - of_arm, gap), np.nan)
-        s = over(own, ok & (here > 0), pairs)
+        own = np.where(ok, without_losses(naive, profit(arm) - naive if arm == "heuristic" else oracle - profit(arm), gap), np.nan)
+        s = over(own, ok & here, pairs)
         page.put("without_naives_losses", row | {"mean": s["mean"], "mean_95": s["mean_95"], "pairs": s["pairs"], "pairs_left_out": len(pairs) - s["pairs"],
                                                  "warning": describe.warning(pairs, True)}, may, null=null)
-        for i in np.flatnonzero(np.isnan(own)):
-            why = [f"no episode of {name}" for name, v in (("naive", naive), (planner, oracle), (arm, of_arm)) if np.isnan(v[i]).any()]
-            if not np.isnan(gap[i]).any() and not ok[i]:
-                why.append("D is 0 or less")
-            elif not np.isnan(gap[i]).any() and here[i] <= 0:
-                why.append(MINE["no gap here"])
-            for reason in why:
-                page.put("without_naives_losses_left_out", {"figure": figure, "pair": "/".join(map(str, pairs[i])), "reason": reason}, OPEN if may == OPEN else UNSEEN)
+        for i in np.flatnonzero(~(ok & here)):
+            page.put("without_naives_losses_left_out", {"figure": figure, "pair": "/".join(map(str, pairs[i])), "reason": MINE["no gap here"] if ok[i] else "D is 0 or less"},
+                     OPEN if may == OPEN else UNSEEN)
 
 
 # ---------------------------------------------------------------------------------------------------- all of it
 def add(res, c):
     """What this module puts into the result of the run that makes the confirmatory tests: tables, claims, sentences, the closed file and the numbers of items.
     It reads c and res alone and keeps nothing, since confirm.py calls it a second time for the state at a first closing note (10.3). Without C2.1 among the
-    comparisons it gives S10 and the stop at a SKU's bound alone."""
+    comparisons it gives S10 and the stop at a SKU's bound alone. describe.add comes first, since S8's comparisons are read from its table."""
     # shortcut: confirm.held_to_the_bound has this rule in its first line. T3.7d gives that line a name and confirm.main hands over closed blocks alone; then this goes
     shut = [b for b, why in c.closed.items() if why]
     c = replace(c, records={k: r for k, r in c.records.items() if c.log.listed[c.log.runs[r["run_id"]].arm, *k[1:]][0] not in shut})
     c, page, used = A.fallback(c), Page(res), res.used
     items = by_item(c, used)
     like = next(k[1] for k in items), next(iter(items.values()))["world"]["skus"]["source"]
-    dev = pilot(c)
-    of_dev = by_item(dev, used, like)
+    held = {"the blocks read": (c, items, "; ".join(MINE["not closed"].format(block=b) for b in shut))}
+    for name, found in ("pilot-v1", describe.official(c, "pilot-v1")), ("dev-v1", describe.on_development_worlds(c)):  # E45
+        x = A.fallback(found)
+        held[name] = x, by_item(x, used, like), "" if x.records else MINE["no run"].format(campaign=name)
     over = set()
-    for on, x, of, unread in (("the blocks read", c, items, shut), (DEV, dev, of_dev, ())):
+    for on, (x, of, note) in held.items():
         found, row = above_a_bound(x, of)
         over |= found
-        page.put("products_held_to_the_bound", {"on": on} | row, OPEN, note="; ".join(MINE["not closed"].format(block=b) for b in unread))
+        page.put("products_held_to_the_bound", {"on": on} | row, OPEN, note=note)
     A.hold_to_bound(res, c, over)
+    dev = describe.pilot(c)
+    of_dev = {k: held["pilot-v1"][1][k] for k in dev.records}
 
     masks = {g: np.array([SOURCE[s] == g for s in like[1]]) for g in GROUPS}
     sources = {g: set(np.flatnonzero(m).tolist()) for g, m in masks.items()}
@@ -978,7 +997,9 @@ def add(res, c):
             split(page, c, f"H4 {other} {key}", x, worlds, parts, sources, False, ten)
             if CLOSED in ten.values():
                 page.say(f"S10 H4 {other} {key}", RULED["not public"], OPEN)
+            page.groups(f"by_source, H4 {other} {key}", sources, ten.get)
     page.groups("by_source", sources, let_out.get)
+    beside_pricing_claims(page, c, parts, sources, ten)
     if "C2.1" not in res.studies:
         page.count()
         return
@@ -997,7 +1018,7 @@ def add(res, c):
         aware.append(lists(page, dev, of_dev, DEV, on_dev, len(on_dev)))
         beside_the_triggers(page, dev, of_dev, on_dev)
     else:
-        page.put("gap", {"on": DEV, "pairs": 0}, OPEN, note=MINE["no pilot"])
+        page.put("gap", {"on": DEV, "pairs": 0}, OPEN, note=MINE["no run"].format(campaign="pilot-v1"))
     if not gone:
         if any(m["kinds"] and m["kinds"]["age-aware"]["items"] for m in aware):
             page.say("5.6", SAYS["5.6"], OPEN)
