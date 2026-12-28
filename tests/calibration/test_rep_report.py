@@ -8,6 +8,7 @@ import math
 from pathlib import Path
 
 import pytest
+from test_rep_dispersions import constructed, input_d, one_fit
 
 from analysis import calibration_report as program
 from analysis import fitted_dispersions
@@ -20,7 +21,7 @@ OTHERS = {"study": ("R-20261228-122536-557ff5", "tests.calibration.seldom_t24a")
           "recovery-seldom": ("R-20261228-122345-c76fe4", "analysis.calibration.recovery")}
 CLASSES = ["short"] * 15 + ["medium"] * 15 + ["non_perishable"] * 20
 DEPTS = ["FOODS_1"] * 10 + ["FOODS_2"] * 20 + ["FOODS_3"] * 20
-PARAMETERS, OPERATING = "a" * 64, json.loads(fit.OPERATING.read_text())
+PARAMETERS, ESTIMATES, OPERATING = "a" * 64, "b" * 64, json.loads(fit.OPERATING.read_text())
 FIRST = "Own-price elasticities are calibrated to the data, pooled within department where the calibration pools, for"
 FOURTH = "SKUs whose elasticity counts as calibrated,"
 
@@ -62,12 +63,20 @@ def of(data=0, weak=0, edge_inelastic=0, edge_elastic=0, wrong_sign=0):
     return [s for k in range(5) for s in each[k::5]]
 
 
+def sized(table, estimates):
+    """What analysis/fitted_dispersions.py writes for these files."""
+    record = {"metrics": {"item_stores": len(table["fitted"]["item_stores"])}, "data_origin": "simulated", "code": CODE, "fit": f"results/{FULL}", "parameters_sha256": PARAMETERS,
+              "estimates_sha256": ESTIMATES, **fitted_dispersions.sizes(table["fitted"], estimates)}
+    return fit.published(json.loads(json.dumps(record, default=fit.plain)))
+
+
 def input_a(zero_inflated=True):
-    """Section 1's input A, as the record of analysis/fitted_dispersions.py."""
-    items = [("FOODS_1", "short", f"a{i}") for i in range(5)] + [("FOODS_2", "non_perishable", f"b{i}") for i in range(5)]
-    rows = [{"item": item, "k": 2.0 * i + j + 1 if i < 5 else 2.0, "zero_share": 0.0 if i < 5 else 0.5} for i, (_, _, item) in enumerate(items) for j in range(2)]
-    table = {"specification": {"zero_inflated": zero_inflated}, "item_stores": rows, "skus": [{"item": i, "dept": d, "shelf_class": c} for d, c, i in items]}
-    return {"metrics": {"item_stores": 20}, "data_origin": "simulated", "code": CODE, "fit": f"results/{FULL}", "parameters_sha256": PARAMETERS, **fitted_dispersions.sizes(table)}
+    """Section 1's input A, the same in both fits."""
+    table = constructed(zero_inflated)
+    for x in table["fitted"]["skus"]:
+        x["dept"] = {"A": "FOODS_1", "B": "FOODS_2"}[x["dept"]]
+    est = one_fit(table)
+    return sized(table, {"primary": est, "keeps_suspect_days": est})
 
 
 def trust(slow=0.2):
@@ -121,7 +130,7 @@ def home(tmp_path, monkeypatch):
                 folder = tmp_path / "results" / run
                 folder.mkdir(parents=True, exist_ok=True)
                 (folder / "result.json").write_bytes(blob)
-                files = {"result.json": {"sha": hashlib.sha256(blob).hexdigest()}, **({"blobs/parameters.json": {"sha": PARAMETERS}} if name == "fit" else {})}
+                files = {"result.json": {"sha": hashlib.sha256(blob).hexdigest()}, **({"blobs/parameters.json": {"sha": PARAMETERS}, "blobs/estimates.json": {"sha": ESTIMATES}} if name == "fit" else {})}
                 cmd = ["env", "UV_NO_EDITABLE=1", "nice", "-n", "15", "uv", "run", "--locked", "python", "-m", self.programs[name], "an argument"]
                 self.events += [{"type": "run_start", "ts": "2026-12-28T12:00:00Z", "data": {"run_id": run, "cmd": cmd}},
                                 {"type": "run_end", "ts": "2026-12-28T13:00:00Z", "data": {"run_id": run, "exit": 0, "files": files}}]
@@ -196,7 +205,7 @@ def with_check(**changes):
     *((drop(name), name) for name in ("fit", "sizes", "study", "trust", "recovery-seldom")), (twice, "twice"),
     (ledger_of("trust", "run_start", cmd=["python", "-m", "tests.calibration.breaks_t24a"]), "breaks_t24a"), (ledger_of("trust", "run_start", cmd=["ls"]), "ls"),
     (edit("study", "what", value="expected"), "seldom_t24a"), (edit("recovery-nb", "set", value="small"), "small"), (edit("study", "code", "tree", value="0" * 64), "fitting code"),
-    (edit("sizes", "parameters_sha256", value="0" * 64), "parameter file"), (edit("trust", "sets", "recovery-nb", "run", value="R-20260101-000000-000000"), "recovery-nb"),
+    (edit("sizes", "parameters_sha256", value="0" * 64), "another fit"), (edit("sizes", "estimates_sha256", value="0" * 64), "another fit"), (edit("trust", "sets", "recovery-nb", "run", value="R-20260101-000000-000000"), "recovery-nb"),
     (edit("fit", "inputs", "sha256", "operating_t25.json", value="0" * 64), "operating_t25.json"), (with_check(check=None), "go together"), (with_check(worlds=None), "go together"),
     (with_check(x=edit("check", "fit", value="R-20260101-000000-000000")), "another fit"), (with_check(x=edit("worlds", "index", "inputs", "params", value="0" * 64)), "another fit"),
     (edit("trust", "by_units_a_day", "zero-inflated", "suspect days dropped", "0 to 0.5", "plain", "mean_error", value=-0.1), "too large"),
@@ -411,7 +420,7 @@ def test_the_holdout_score_below_the_floor(home, items, says):
 
 @pytest.mark.parametrize("limit,printed", [(2, "about 50% to 75%"), (0.5, "about 25% to 50%"), (0.4, "at most about 10%"), (9, "at least about 90%")])
 def test_what_share_is_at_or_below_a_size(limit, printed):
-    assert program.about(input_a()["plain_size_with_the_same_variance"], limit) == printed
+    assert program.about(input_a()["plain_size"]["suspect days dropped"], limit) == printed
 
 
 def test_of_five_values_only_the_median_is_known():
@@ -421,10 +430,46 @@ def test_of_five_values_only_the_median_is_known():
 def test_the_sizes_stand_beside_the_two_that_decisions_assume(home):
     text, _ = home.write()
     assert "About 50% to 75% of the item-stores have a plain size of 2 or less" in text and "about 25% to 50% one of 0.5 or less" in text
-    assert "| All | 10 | 0.50 | 0.50 | 0.75 | 5.25 | 8.10 |" in text and "| FOODS_1 | 5 | 1.90 | 3.25 | 5.50 | 7.75 | 9.10 |" in text
+    assert all(f"| All | {how} | 10 | 0.50 | 0.50 | 0.75 | 5.25 | 8.10 |" in text for how in ("dropped", "kept")) and "| FOODS_1 | 5 | 1.90 | 3.25 | 5.50 | 7.75 | 9.10 |" in text
     nb = {**BASE["selected"], "spec": {**BASE["selected"]["spec"], "zero_inflated": False}}
     text, _ = home.write(fit=fitted(selected=nb), sizes=input_a(zero_inflated=False))
     assert "About 50% to 75% of the item-stores have a size of 2 or less" in text and "at most about 10% one of 0.5 or less" in text and "plain size" not in text.split("## 7.")[1].split("## 8.")[0].lower()
+
+
+def section_7(home, **change):
+    text = home.write(sizes=sized(*input_d(**change)))[0]
+    return text.split("## 7.")[1].split("## 8.")[0], text.split("## 1.")[1].split("## 2.")[0], text.split("## 10.")[1].split("## 11.")[0]
+
+
+def test_both_fits_in_print(home):
+    """Input D of section 6: the two fits' sizes, the two ratios and the three shares."""
+    text, _, _ = section_7(home)
+    for row in ("| All | dropped | 15 | 0.50 | 0.50 | 1.00 | 4.00 | 4.00 |", "| All | kept | 15 | 0.17 | 0.50 | 0.58 | 1.00 | 4.00 |", "| Short life | kept | 5 | 0.17 | 0.17 | 0.58 | 1.00 | 1.00 |",
+                "| 4 or more units a day | dropped | 5 | 4.00 | 4.00 | 4.00 | 4.00 | 4.00 |", "| 4 or more units a day | kept | 5 | 0.67 | 0.67 | 2.33 | 4.00 | 4.00 |", "| 0.5 to 1 units a day | kept | 0 | none | none | none | none | none |",
+                "| All | c | 15 | 1.00 | 1.00 | 1.00 | 2.00 | 2.00 |", "| Perishable, under 2 units a day | c | 5 | 1.00 | 1.00 | 1.50 | 2.00 | 2.00 |", "| Perishable, under 2 units a day | the mean | 5 | 0.50 | 0.50 | 0.75 | 1.00 | 1.00 |",
+                "| Perishable, under 2 units a day | 25.0% | 10.0% |", "| Perishable, 2 units a day or more | 25.0% | 40.0% |", "| Not perishable | none | none |"):
+        assert row in text, row
+    assert "About 50% to 75% of the item-stores have a plain size of 2 or less" in text  # the worlds' sizes; of the other fit's it is 75% to 90%
+
+
+@pytest.mark.parametrize("change,says,never", [
+    ({}, ["**It does not fire.**", "The ratio of c has a median of 1.00 over all item-stores and of 1.50 over the perishable ones that sell less than 2 units a day.",
+          "have a ratio of 1.10 or more are 25.0% of the perishable item-stores and hold 10.0% of their expected sales value at list", "pass one of the two limits by themselves", "real stockouts are the likelier reason"], ["It fires", "looks away"]),
+    ({"price": 1.01}, ["**It fires.** The two fits differ where it matters. That does not say which of them is right.", "a second time", "exploratory", "25.0% of the perishable item-stores and hold 10.1%"], ["does not fire"]),
+    ({"unchanged": [("a4", "S1")]}, ["**It does not fire.**", "The two shares of those with a ratio of 1.10 or more are not shown", "real stockouts"], ["and hold"]),
+    ({"unchanged": [("a4", "S1")], "price": 10.0}, ["**It fires.**", "The two shares of those with a ratio of 1.10 or more are not shown"], ["and hold"]),
+    ({"changed": [("b0", "S2")]}, ["**It does not fire.**", "looks away from where the two fits differ, which D-0445 names as a sign against it"], ["It fires"]),
+    ({"unchanged": [(f"{g}{i}", "S1") for g in "ab" for i in range(5)]}, ["**It does not fire.**", "None of the perishable item-stores that sell less than 2 units a day has a ratio of 1.10 or more."], ["pass one of the two limits", "looks away", "and hold"])],
+    ids=["on both limits", "above one", "closed", "closed, and it fires", "more fast than slow", "the same in both fits"])
+def test_the_trigger_in_print(home, change, says, never):
+    text, summary, _ = section_7(home, **change)
+    assert all(s in text for s in says) and not any(s in text for s in never)
+    assert f"The trigger of D-0445 {'fires' if any('It fires' in s for s in says) else 'does not fire'}" in summary
+
+
+def test_the_closed_places_of_both_fits_are_listed(home):
+    text, _, left_out = section_7(home, unchanged=[("a4", "S1")])
+    assert "| Perishable, under 2 units a day | not shown | not shown |" in text and "`ratio_of_c_1.10_or_more.perishable, under 2 units a day`" in left_out
 
 
 # ---------------------------------------------------------------- 3.8, what is missing, left out or asked
@@ -502,9 +547,9 @@ def test_what_every_report_says(home):
     assert "| recovery-nb | elasticity | +0.038 | +0.007 |" in text and "| recovery-zinb | zero share | -0.016 | +0.002 |" in text
     assert "does not prove that no solution lies above it" in text and "of the items whose price moved on a fitted day, 18 of 18" in text
     page = (ROOT / "docs" / "review_responses" / "T2.4-expected.md").read_text()
-    sentence, sizes = page.split("point 6, word for word: \"")[1].split("\" Until")[0], text.split("## 7.")[1].split("## 8.")[0]
+    sentence, sizes = page.split("point 6, word for word: \"")[1].split("\" Section 6")[0], text.split("## 7.")[1].split("## 8.")[0]
     assert sentence.startswith("Runs of days without a sale") and sentence.endswith("the sizes of both fits.") and sentence in sizes
-    assert "Still missing: the sizes of the fit that keeps suspect days, and D-0445's trigger" in sizes and "In these sets slow sellers get sizes that are too large" in sizes and text.count("too large") == 2
+    assert "till missing" not in sizes and "In these sets slow sellers get sizes that are too large" in sizes and text.count("too large") == 2
     assert "env_spec 1.3.1 and protocol v1.5.8" in text and "No value of the 48 rows changed" in text
 
 
