@@ -24,7 +24,7 @@ from scipy.special import expit
 from analysis.calibration import fit, simulate
 from analysis.fitted_dispersions import plain_size
 
-UNITS = (0, 0.5, 1, 2, 4, np.inf)  # chosen after a first look at two of these sets, unregistered; any others would do
+UNITS = (0, 0.5, 1, 2, 4, np.inf)  # chosen after a first look at three of these sets, unregistered; they set nothing
 
 
 def drawn_again(name: str) -> dict:
