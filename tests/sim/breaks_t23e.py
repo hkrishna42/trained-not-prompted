@@ -50,6 +50,7 @@ INITIAL = "tests/sim/test_stock.py::test_initial_state"
 MOST = "most = b.q_max * tr.pack"
 BREAKS = [  # (name, [(file, old, new)], tests that must turn red)
     ("capacity-not-bounded", [(E, "np.minimum(most, ", "np.minimum(np.inf, ")], [SHIFT, FAMILY, EMPTY, INITIAL]),
+    ("n_min-above-the-bound", [(E, "np.minimum(most, ", "np.minimum(np.maximum(most, tr.n_min * tr.pack), ")], [INITIAL + "[2]"]),
     ("opening-not-cut", [(E, "left = most.copy()", "left = np.full(N, np.inf)")], [ONE, FAR, SHELF, FAMILY, INITIAL]),
     ("orders-before-receipts", [(E, RECEIPTS + TABLE + ORDERS, TABLE + ORDERS + RECEIPTS)], [ONE, FAR, SHELF, INITIAL]),
     ("youngest-receipt-first", [(E, "range(int(tr.J.max()), 0, -1)", "range(1, int(tr.J.max()) + 1)")], [SHELF, INITIAL]),
