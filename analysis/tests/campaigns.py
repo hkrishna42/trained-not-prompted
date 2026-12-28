@@ -90,6 +90,18 @@ def tier2():
     return part(lines, play=play, blocks=(2,))
 
 
+def small_models():
+    """Block 6: sft-small and sft-base on all eight pairs."""
+    arms = ("sft-small", "sft-base")
+
+    def lines(lab):
+        for arm in arms:
+            for w, s in PAIRS:
+                lab.line(6, arm, w, (s,), campaign="sft-v1", cap=5.0)
+            lab.config["models"][arm] = lab.config["models"]["llm-A"] | {"name": arm}
+    return part(lines, after=lambda lab: lab.write_list(6), play=lambda lab: [lab.run(arm, w, (s,), campaign="sft-v1") for arm in arms for w, s in PAIRS], blocks=(6,))
+
+
 def oracle_list(profit=180.0):
     def lines(lab):
         for w in C.WORLDS:

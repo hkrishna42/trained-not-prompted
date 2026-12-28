@@ -61,7 +61,7 @@ def made(tmp_path_factory):
 def c(made):
     """The checked records, which a test may change."""
     return replace(made.c, records={k: dict(r) for k, r in made.c.records.items()}, missing=dict(made.c.missing),
-                   log=replace(made.c.log, config=made.c.log.config | {"recount": dict(made.c.log.config["recount"])}))
+                   log=replace(made.c.log, lines=dict(made.c.log.lines), config=made.c.log.config | {"recount": dict(made.c.log.config["recount"])}))
 
 
 def found(part, c):
@@ -190,6 +190,8 @@ def test_the_ranking_with_one_cost_at_the_top_of_its_range(c):
         "naive": ("0.000", 5, "0.000", 5, "0.000", 5, "0.000", 5)}
     assert (got["oracle"]["iqm"], got["oracle"]["rank_by_iqm"], got["hindsight"]["iqm"], got["hindsight"]["rank_by_mean"]) == ("1.000", "", "1.500", "")
     assert all((r["pairs"], r["without_pairs"], r["mark"], r["input_counts"]) == (4, 4, "", "") and "With two seeds per world" in r["warning"] for r in got.values())
+    assert [{r["arm"]: r["held_input_days"] for r in of(f, "costs", variant=D.LABELS[p]) if r["held_input_days"]} for p in ("P31", "P42")] == [
+        {"ppo": "7200 of 7200"}, {"ppo": "0 of 7200"}], "D38"
     assert list(dict.fromkeys(r["variant"] for r in of(f, "costs"))) == [
         P31, "order fee 1.00 USD for each order line (0.25 without the change)", "smallest perishable case 12 units (4 without the change)",
         "disposal rate 0.10 of the unit cost (0.00 without the change)"]
@@ -264,10 +266,49 @@ def test_a_decision_on_the_cause_releases_the_figures(c, made, monkeypatch, caus
     c.records["ppo", f"{W1}.P31", 0, 100]["held_input_days"] = 179  # D38
     f = found(D.costs, c)
     assert {r["mark"] for r in of(f, "costs", variant=P31)} == {f"1 of 40 episodes differ ({made.fault})"} and "waits" not in f.tables
+    assert next(r["held_input_days"] for r in of(f, "costs", variant=P31, arm="ppo")) == "7199 of 7200"
     assert texts(f, "S9 P31") == [INSTEAD.format(n=1, k=1, K=6, those="that episode", cause=cause, d=made.fault)]
     assert texts(f, "S9") == [f"{MEASURE} This cannot be said of the holding-rate variant ({made.fault})."]
     assert of(f, "play", variant=P31, arm="ppo") == [{"variant": P31, "arm": "ppo", "compared": 40, "differ": 1, "sku_days_that_differ": 1, "of_sku_days": 6,
                                                       "money_checked": 39}]
+
+
+COUNT = "In {n} of the 40 episodes the count of days on which the held input differed from its fixed value was not the expected one, through a fault in {cause} ({d})."
+SHOWN = "This check changes one setting of the test worlds and shows it in the observation. "
+
+
+@pytest.mark.parametrize("cause", ["the feature map", "the runner"])
+def test_a_count_that_alone_is_wrong(c, made, cause):
+    """Event 3644: the decision names an episode whose play is the same."""
+    c.records["ppo", f"{W1}.P31", 0, 100]["held_input_days"] = 179
+    held_fault(c, made.fault, FIRST, cause=cause)
+    f, told = found(D.costs, c), COUNT.format(n=1, cause=cause, d=made.fault)
+    assert {r["mark"] for r in of(f, "costs", variant=P31)} == {f"the count of held-input days is not the expected one in 1 of 40 episodes ({made.fault})"}
+    assert next(r["held_input_days"] for r in of(f, "costs", variant=P31, arm="ppo")) == "7199 of 7200" and "waits" not in f.tables
+    assert texts(f, "S9 P31") == [f"{SHOWN}{told} The trained policies still priced and ordered exactly as they do without this change."] and texts(f, "S9") == [MEASURE]
+    c.records["ppo", f"{W1}.P42", 0, 100]["held_input_days"] = 1
+    held_fault(c, made.fault, f"ppo/{W1}.P42/0/100", param="P42", cause=cause)
+    f = found(D.costs, c)
+    assert texts(f, "S9 P42") == [SHOWN + told] and len(of(f, "costs")) == 4 * 7, "nobody compared the play there (D39)"
+    del c.log.config["recount"]["S9"]
+    with pytest.raises(R.Refused, match=re.escape(FIRST)):
+        found(D.costs, c)
+
+
+def test_a_count_and_a_play_in_two_episodes(c, made, monkeypatch):
+    """D39: each has its sentence, and nobody says that the policies played alike."""
+    changed(monkeypatch, (FIRST, ORDER))
+    c.records["ppo", f"{W2}.P31", 1, 104]["held_input_days"] = 0
+    held_fault(c, made.fault, FIRST)
+    assert SECOND in refused(found(D.costs, c))
+    held_fault(c, made.fault, FIRST, SECOND)
+    f, told = found(D.costs, c), INSTEAD.format(n=1, k=1, K=6, those="that episode", cause="the feature map", d=made.fault)
+    assert texts(f, "S9 P31") == [f"{told} {COUNT.format(n=1, cause='the feature map', d=made.fault)}"]
+    assert {r["mark"] for r in of(f, "costs", variant=P31)} == {
+        f"1 of 40 episodes differ ({made.fault}); the count of held-input days is not the expected one in 1 of 40 episodes ({made.fault})"}
+    assert texts(f, "S9") == [f"{MEASURE} This cannot be said of the holding-rate variant ({made.fault})."]
+    c.records["ppo", f"{W1}.P31", 0, 100]["held_input_days"] = 179
+    assert COUNT.format(n=2, cause="the feature map", d=made.fault) in texts(found(D.costs, c), "S9 P31")[0], "the count is wrong in both"
 
 
 def test_two_episodes_and_all_three_variants_under_a_decision(c, made, monkeypatch):
@@ -347,7 +388,7 @@ def test_the_sentences_of_s9(c):
 
 def test_the_fixed_sentences_are_the_texts():
     for words in (*D.HELD.values(), *D.BESIDE_C21.values(), *D.MEASURES.values(), D.CHECK_OF_S8):
-        for piece in re.split(r"\{\w*\}", words):
+        for piece in re.split(r"\{\w*\}", words.removesuffix(".")):  # 7.5 names its source before S8's full stop
             assert " ".join(piece.split()) in TEXT, piece
     for sentence in D.WHAT_A_SHARE_SAYS.rstrip(".").split(". "):  # in the text the first begins with "It", and two go on
         assert sentence.removeprefix("The untrained-input share ") in TEXT, sentence
@@ -372,10 +413,11 @@ def test_the_arrays_are_those_that_the_runner_writes():
 def test_the_held_days_of_s9(c, param, days, words):
     c.records["ppo", f"{W1}.{param}", 0, 100]["held_input_days"] = days
     f = found(D.costs, c)
-    assert not of(f, "costs", variant=D.LABELS[param]) and words in waits(f)[f"S9, {D.LABELS[param]}"] and len(of(f, "costs")) == 3 * 7
+    assert not of(f, "costs", variant=D.LABELS[param]) and len(of(f, "costs")) == 3 * 7
+    assert waits(f)[f"S9, {D.LABELS[param]}"] == f"{words} there has another number of held-input days than the design gives (4.3). {NO_FIGURE}"
     del c.log.config["recount"]["S9"]
     f = found(D.costs, c)
-    assert len(of(f, "costs")) == 4 * 7 and {r["input_counts"] for r in of(f, "costs")} == {"not yet counted again (T3.10)"}, "the count is read by nothing before"
+    assert len(of(f, "costs")) == 4 * 7 and {(r["input_counts"], r["held_input_days"]) for r in of(f, "costs")} == {("not yet counted again (T3.10)", "")}, "read by nothing"
 
 
 # ------------------------------------------------------------------------------------- 19. the input counts and C2.1
@@ -410,7 +452,7 @@ CLIPPED = ("On 5.0% (5.0% to 5.0% over the ten training seeds) of their test obs
 def test_the_sentences_beside_c21(c, made):
     assert texts(found(D.input_shares, c), "H2 C2.1") == [UNTRAINED, CLIPPED]
     c.records["ppo", W1, 0, 100]["held_input_days"] = 1
-    with pytest.raises(R.Refused, match="1 episode") as e:
+    with pytest.raises(R.Refused, match="in one episode of ppo on P_test") as e:
         found(D.input_shares, c)
     assert "165" not in str(e.value), "no score"
     c.log.config["held_days"] = [["order_fee"], made.fault]
@@ -492,22 +534,28 @@ def test_the_entries_of_the_test_and_the_dev_pairs(c):
 @pytest.mark.parametrize("part", ["P_test", "S8", "S9", "dev-v1"])
 def test_a_recount_that_does_not_hold(c, made, part):
     """Older than its part, by somebody else, or without its runs."""
-    right, notes = c.log.config["recount"][part], {e["seq"]: e for e in c.log.events if e["type"] == "note"}
-    call = D.regimes if part == "S8" else D.input_shares
-    for entry in (made.early[part], next(n for n, e in notes.items() if e["actor"] == "run-operator" or "CLOSED" in e["data"]["text"]), 10**6):
+    right, early, call = c.log.config["recount"][part], made.early[part], D.regimes if part == "S8" else D.input_shares
+    notes = {e["seq"]: e for e in c.log.events if e["type"] == "note"}
+    runs = sorted(re.findall(r"R-\d{8}-\d{6}-\w{6}", notes[right]["data"]["text"]))
+    if part == "dev-v1":  # it is in no block, so its note has to follow the end of its last run, and the early one does
+        c.log.config["recount"][part] = early
+        assert of(found(call, c), "input_shares", on="development worlds")
+        early = max(c.log.runs[name].end_seq for name in runs) - 1
+        c.log = replace(c.log, events=[*c.log.events, notes[right] | {"seq": early}])
+    by_another = notes[right] | {"seq": 10**6, "actor": "run-operator"}
+    c.log = replace(c.log, events=[*c.log.events, by_another])
+    for entry, words in ((early, "is older than"), (10**6, "no note of the integrity-auditor"), (10**6 + 1, "no note of the integrity-auditor")):
         c.log.config["recount"][part] = entry
-        with pytest.raises(R.Refused, match=f"recount of {part}"):
+        with pytest.raises(R.Refused, match=f"recount of {part}: {entry} .*{words}"):
             found(call, c)
-    text, runs = notes[right]["data"]["text"], sorted(re.findall(r"R-\d{8}-\d{6}-\w{6}", notes[right]["data"]["text"]))
     for left in ([], runs[1:]):
         shorter = notes[right] | {"data": notes[right]["data"] | {"text": "Counted again: " + ", ".join(left)}}
         c.log = replace(c.log, events=[shorter if e["seq"] == right else e for e in c.log.events], config=c.log.config | {"recount": c.log.config["recount"] | {part: right}})
         if left and part != "S8":
             assert found(call, c).tables, "one run of the part is enough"
         else:
-            with pytest.raises(R.Refused, match=f"recount of {part}"):
+            with pytest.raises(R.Refused, match=f"recount of {part}: {right} does not name {runs[0]}"):
                 found(call, c)
-    assert text != ""
 
 
 def test_a_decision_in_the_place_of_a_note(c, made):
