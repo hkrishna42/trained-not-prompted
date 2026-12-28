@@ -1498,10 +1498,17 @@ def hold_to_bound(res, c, found):
     res.above |= found
 
 
+def of_closed_blocks(c):
+    """The checked records of closed blocks alone: before a block is closed none of its profits is read (10.3). It comes before fallback(), whose bound in the
+    place of a planner's episode need not stand on a list."""
+    def put(found):
+        return {k: v for k, v in found.items() if c.closed.get(c.log.listed[k][0], "open") is None}
+    return replace(c, records=put(c.records), missing=put(c.missing))
+
+
 def held_to_the_bound(c):
-    """Every record that counts in the closed blocks of this run against the bound of its pair. Before a block is closed none of its profits is read
-    (10.3)."""
-    read = {k: r for k, r in c.records.items() if c.closed.get(c.log.listed[k][0], "open") is None}
+    """Every record that counts in the closed blocks of this run against the bound of its pair."""
+    read = of_closed_blocks(c).records
     bounds = {k[1:3]: r["hindsight_bound"] for k, r in read.items() if k[0] == "hindsight"}
     held = [k for k in read if k[1:3] in bounds]
     return {"compared": len(held), "without_a_bound": len(read) - len(held), "above": sorted(R.show(k) for k in held if above(read[k]["profit"], bounds[k[1:3]]))}
@@ -1852,7 +1859,7 @@ def under_first_note(c, res, more=()):
         found = results(then, tuple(res.verdicts), res.sens)
         found.first = True
         for add in more:
-            add(found, fallback(then))
+            add(found, fallback(of_closed_blocks(then)))
         return found, then
     except R.Refused as e:
         return str(e)
@@ -1882,7 +1889,7 @@ def tables_of(res, c):
             {"comparison": n, "what": what, **{str(k): num(t, 4 if "slope" in what else 3) for k, t in zip(R.PPO_SEEDS, v, strict=True)},
              "above_zero": int((v > 0).sum()) if what.startswith("T_k") else ""}
             for n, s in both if s.data.a == "ppo" and s.main.n for what, v in s.seed_values().items()],
-        records_not_used=unused_records(fallback(c)), **res.tables)
+        records_not_used=unused_records(fallback(of_closed_blocks(c))), **res.tables)
 
 
 def write(res, c, inputs, out, constructed=False, more=()):
@@ -2036,7 +2043,7 @@ def main(argv=None, constructed=False, more=()):
     c = R.check(log, sorted({*blocks(families), *asked}))
     res = results(c, families, read_sensitivity(log, a.runs, constructed))
     for add in more:
-        add(res, fallback(c))
+        add(res, fallback(of_closed_blocks(c)))
     write(res, c, inputs, out, constructed, more)
 
 

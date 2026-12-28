@@ -5,6 +5,7 @@ The expected answers are in docs/review_responses/T3.7d-expected.md, and "D n" i
 Every test and interval of 7.2, and the resamples of 7.3, are analysis/confirm.py's.
 
 A function that reads records takes `c`, the checked records, and `used`, the set into which it puts the runs that it read."""
+import json
 import math
 from collections import Counter
 from dataclasses import dataclass, field, replace
@@ -24,6 +25,8 @@ MODELS = (3, 6)  # 10.3: the blocks of the arms that call a model on P_LLM
 S9_SEEDS, DEV_WORLDS, DEV_SEEDS = 5, 6, 5  # 7.5; 10.1, the evaluator's 30 pairs
 CAPTIONS = {
     "costs": "The rank is among the arms that know no true parameter. It supports no claim.",
+    "dev_and_test": "The dev worlds also differ from the test worlds in store and window. So a fall from dev to test is not read as a weakness of an arm, and the falls are "
+                    "not compared between arms.",  # event 3706
     "pilot": "The pilot of section 10.1, on development worlds. No claim rests on it.",
     "profile": "The bands are 95% bootstrap intervals at each grid point of 0.01, and not for the whole curve. A grid point without a row has the share and the band of "
                "the one before it.",
@@ -458,17 +461,26 @@ def price_labels(c, arms, pairs, used):
     return out
 
 
+SETS = (("P_test", (1,)), ("P_LLM", MODELS))
+
+
+def sets(c):
+    """D37: the sets of pairs on which 7.3's tables stand, each with its arms: [(P_test or P_LLM, arms, pairs)]. Closed blocks alone."""
+    out = []
+    for where, of in SETS:
+        if here := [b for b in of if not shut(c, 1, b)]:
+            out.append((where, [a for a in on_list(c, 1, 2, *here) if not a.startswith("pac-") or not shut(c, 2)],
+                        sorted({p for b in here for p in A.base_pairs(c, b, on_list(c, b))})))
+    return out
+
+
 def per_set(c, f):
     """7.3 and S6 on P_test and on P_LLM (D37)."""
-    for where, of in (("P_test", (1,)), ("P_LLM", MODELS)):
-        here = [b for b in of if not shut(c, b)]
+    for where, of in SETS:
         for b in of:
-            if b in c.log.lines and b not in here:
-                f.wait(f"7.3 and S6 on {where}", shut(c, b))
-        if not here:
-            continue
-        pairs = sorted({p for b in here for p in A.base_pairs(c, b, on_list(c, b))})
-        arms = [a for a in on_list(c, 1, 2, *here) if not a.startswith("pac-") or not shut(c, 2)]
+            if b in c.log.lines and (why := shut(c, 1, b)):
+                f.wait(f"7.3 and S6 on {where}", why)
+    for where, arms, pairs in sets(c):
         for name, table in (("per_arm", per_arm), ("per_world", per_world), ("profile", profile), ("metrics", metrics), ("price_labels", price_labels)):
             f.put(name, table(c, arms, pairs, f.used), on=where, of_pairs=len(pairs), which="" if where == "P_test" else "on the pairs that the model arms played")
         both_lists_of_gaps(c, pairs, f, where)
@@ -479,6 +491,75 @@ def per_set(c, f):
 def both_lists_of_gaps(c, pairs, f, where):
     f.put("pairs_without_a_gap", without_a_gap(c, pairs, f.used), on=where)
     f.put("small_gaps", small_gaps(c, pairs, f.used), on=where)
+
+
+# ------------------------------------------------------------------------------ 5.5: the tuning of each arm, from the ledger
+BUDGET = dict.fromkeys(("heuristic", "pto", "ppo", "pac-A", "pac-B"), 30) | dict.fromkeys(("llm-A", "llm-B", "llm-C", "sft-small"), 8)  # 4.1; the others have none
+NO_ATTEMPT_0 = "the configuration names no run as its attempt 0 (4.2)"
+REFUSED = "attempts that only the second keep condition refused"  # 13.1
+
+
+def has_attempt_0(arm):
+    """Whether the arm has a loop with a keep rule (4.2). sft-small's configurations have neither (4.6)."""
+    return arm in BUDGET and arm != "sft-small"
+
+
+def attempts_of(c, arm):
+    """D21: the runs of an arm's tuning, {attempt_0, stale, no_attempt, attempts}, each {run ID: its entry in the ledger}. The attempts are its runs of kind
+    `tune` that the configuration does not name, crashes included. None while it names no attempt 0 of an arm that has one."""
+    own = c.log.config.get("attempts", {}).get(arm, {})
+    if has_attempt_0(arm) and not own.get("attempt_0"):
+        return None
+    every, out = R.started(c.log.events), {"attempt_0": {}, "stale": {}, "no_attempt": {}}
+    for what, found in out.items():
+        for name in own.get(what, ()):
+            if name not in every or every[name].arm != arm or any(name in x for x in out.values()):
+                raise R.Refused(f"`attempts` names {name} for {arm}, which is no run of that arm in the ledger or stands there twice")
+            found[name] = every[name]
+            if what != "attempt_0":
+                c.log.decision(own[what][name])
+    for run in out["attempt_0"].values():
+        R.on_record(c.log, own["decision"], own["hash"], run)
+        carries(c, run, own["hash"])
+    named = {name for x in out.values() for name in x}
+    return out | {"attempts": {name: run for name, run in every.items() if run.arm == arm and run.start["kind"] == "tune" and name not in named}}
+
+
+def carries(c, run, digest):
+    """4.2: a run of attempt 0 shows the hash of its file for each episode that its process wrote down or, if it has no such file, in its entry in the ledger
+    or its result.json. These are read for the hash alone."""
+    run.folder, constructed = c.log.folder / run.id, "constructed" in c.log.config
+    if what := R.files_differ(run, []):
+        raise R.Refused(f"{run.id}: {what}")
+    process, answer = (run.folder / name for name in ("arm_process.jsonl", "result.json"))
+    told = R.lines(process, constructed) if process.is_file() else [
+        [run.start, *(R.evidence([json.loads(answer.read_text())], answer, constructed) if answer.is_file() else [])]]
+    if not told or any(digest not in json.dumps(x) for x in told):
+        raise R.Refused(f"{run.id} is named as attempt 0 of {run.arm}, and it does not show the hash of that file (4.2)")
+
+
+def recorded(c, arm, what):
+    """The decision that the configuration's `recorded` names for a figure that 13.2 keeps out of the paper, or ""."""
+    d = c.log.config.get("recorded", {}).get(arm, {}).get(what)
+    return c.log.decision(d)["data"]["id"] if d else ""
+
+
+def from_ledger(c, f):
+    """5.5: each arm's tuning attempts beside its budget, and what the harness booked for them. What only the runs' own files hold stands as the decision that
+    records it (13.2, D33)."""
+    booked = Counter()
+    for e in c.log.of("spend"):
+        booked[e["data"].get("run")] += e["data"]["usd"]
+    for arm in on_list(c, *c.log.lines):
+        if (runs := attempts_of(c, arm)) is None:
+            f.wait(f"the attempts of {arm}", NO_ATTEMPT_0)
+            continue
+        n, budget = len(runs["attempts"]), BUDGET.get(arm, 0)
+        asked = {"store-days": budget, "tokens": budget and (R.calls_model(arm) or arm.startswith("pac-")), REFUSED: has_attempt_0(arm)}
+        f.put("attempts", [{"arm": arm, "budget": budget, "attempt_0": len(runs["attempt_0"]), "attempts": n, "failed": sum(not r.ok for r in runs["attempts"].values()),
+                            "unused": budget - n if n <= budget else f"{n - budget} over the budget", "stale": len(runs["stale"]), "no_attempt": len(runs["no_attempt"]),
+                            "cost_usd": A.num(sum(booked[name] for x in runs.values() for name in x), 2), "counted": "from the ledger",
+                            **{what: f"recorded in {d}" if (d := recorded(c, arm, what)) else "not on record" if there else "" for what, there in asked.items()}}])
 
 
 # --------------------------------------------------------------------------------- S8 and S9: one setting changed
@@ -513,7 +594,7 @@ BESIDE_HELD = {  # D8: prof-or's and prof-stats' sentences around 8.6's (events 
     "fault": "In {n} of the {of} episodes compared, a trained policy did not price and order exactly as it does without this change, on {k} of the {K} SKU-days of {those}, "
              "although the design holds this input at its fixed value. The cause was a fault in {cause}. The figures are those of the frozen arm ({decision}). They do not show "
              "how a policy that cannot see the cost holds up, nor whether it adapts.",
-    "count": "In {n} of the {of} episodes the count of days on which the held input differed from its fixed value was not the expected one, through a fault in {cause} "
+    "count": "In {n} of the {of} episodes the count of days on which {the} held input differed from its fixed value was not the expected one, through a fault in {cause} "
              "({decision}).",
     "alike": "The trained policies still priced and ordered exactly as they do without this change.",
     "not said": "This cannot be said of the {variant} variant ({decision})."}
@@ -708,13 +789,13 @@ def costs(c, f):
             plain.append(param)
         if alone:
             marks.append(f"the count of held-input days is not the expected one in {len(odd)} of {len(there)} episodes ({entry['decision']})")
-            instead.append(BESIDE_HELD["count"].format(n=len(odd), of=len(there), cause=entry["cause"], decision=entry["decision"]))
+            instead.append(BESIDE_HELD["count"].format(n=len(odd), of=len(there), the="the" if param in COST else "a", cause=entry["cause"], decision=entry["decision"]))
             instead += [BESIDE_HELD["alike"]] if param in COST and not faulty else []  # D39
         now, before = ranked(c, arms, [*pairs], f.used), ranked(c, arms, [*pairs.values()], f.used)
         counted = " of ".join(str(sum(x)) for x in zip(*held.values(), strict=True))
         rows = beside(c, per_arm(c, arms, [*pairs], f.used), [*pairs.values()], f.used, "without")
         f.put("costs", [r | now[r["arm"]] | {f"without_{k}": v for k, v in before[r["arm"]].items()} | ({} if "pairs" not in r else {
-            "mark": "; ".join(marks), "input_counts": counts, "held_input_days": counted if r["arm"] == "ppo" else ""}) for r in rows], variant=what)
+            "mark": "; ".join(marks), "input_counts": counts and f"held-input days: {counts}", "held_input_days": counted if r["arm"] == "ppo" else ""}) for r in rows], variant=what)
         both_lists_of_gaps(c, [*pairs], f, f"S9 {param}")
         if instead:
             f.say(f"S9 {param}", " ".join([BESIDE_HELD["under a decision"], *instead]))
@@ -727,9 +808,11 @@ def costs(c, f):
 # ------------------------------------------------------- 10.1: the official runs on development worlds, for S7 and 13.5
 KEPT, ATTEMPT_0 = "heuristic", "heuristic, attempt 0"  # the names that the decision on pilot-v1 gives the heuristic's two versions
 TUNING_SEED = "ppo, training seed 0"  # 4.3; official() names it so
-CHOSEN_ON = "chosen on these pairs among its tuning attempts"  # D40
-MODEL_SCORES = {"the kept prompt's evaluator score": "carries the winner's curse of 8 selections", "the kept prompt's score on the guard's fresh pairs": "",
-                "attempt 0's score on the guard's fresh pairs": ""}  # 7.5, S7
+CURSE = "carries the winner's curse of {n} selection{s}"  # 7.5, S7; event 3706
+NEW_SEEDS = "new training seeds; the configuration was chosen on these pairs with the tuning seed, in {n} selection{s}"
+MODEL_SCORES = {"the kept prompt's evaluator score": CURSE, "the kept prompt's score on the guard's fresh pairs": "", "attempt 0's score on the guard's fresh pairs": ""}
+TIER_SCORES = {"sft-small": {"the final dev score": "chosen by dev score among {n} configuration{s}"}, "sft-base": {"the final dev score": ""}}  # 4.6
+NO_DEV_SCORE = "none: its prompt was chosen in llm-A's loop, and nothing scored its playbook on development worlds (9.7)"  # llm-A-practice
 PERISHABLE = ("short", "medium")
 HEADROOM, NO_PRICING_VALUE, GROSS_MARGIN, WRITTEN_OFF = 0.9, 0.1, (0.214, 0.277), (0.04, 0.12)  # 13.5's limits
 STORES = "range of store-wide gross margins reported for US grocery stores and supercenters, and for the M5 retailer as a whole, in 2011 to 2016."
@@ -830,6 +913,14 @@ def hold(c, campaign, f):
     f.put("dev_held_to_the_bound", [{"on": campaign, "compared": n, "without_a_bound": len(played) - n, "above": len(over)}])
 
 
+def label(c, arm, words):
+    """What stands beside a dev score on its selection, with the number of the arm's attempts from the ledger, or None where that is not known (D41)."""
+    if not words:
+        return ""
+    runs = attempts_of(c, arm)
+    return None if runs is None else words.format(n=(n := len(runs["attempts"])), s="" if n == 1 else "s")
+
+
 def dev_table(c, f):
     """S7: the development score of every arm that a loop tuned, next to its test IQM and mean (D22, D40)."""
     if why := shut(c, 1):
@@ -850,9 +941,10 @@ def dev_table(c, f):
         if arm == "naive" or arm in REFERENCES:
             continue
         b = 2 if arm.startswith("pac-") else 1
-        for name, score, note in ((arm, "the mean of the ten final seeds", ""), (TUNING_SEED, "the tuning seed", "carries the winner's curse of 30 selections")
-                                  ) if arm == "ppo" else ((arm, "the final dev score", CHOSEN_ON),):
-            if why := shut(c, b) or ("" if any(k[0] == name for k in dev.records) else "it has no official run in dev-v1"):
+        for name, score, words in ((arm, "the mean of the ten final seeds", NEW_SEEDS), (TUNING_SEED, "the tuning seed", CURSE)
+                                   ) if arm == "ppo" else ((arm, "the final dev score", CURSE),):
+            note = label(c, arm, words)
+            if why := shut(c, b) or ("" if any(k[0] == name for k in dev.records) else "it has no official run in dev-v1") or ("" if note else NO_ATTEMPT_0):
                 f.wait(f"S7, {arm}: {score}", why)
                 continue
             there, on_test = ({R.version(c.log.runs[r["run_id"]].start) for r in x.records.values() if r["arm"] == arm} for x in (raw, c))
@@ -866,12 +958,16 @@ def dev_table(c, f):
             if why := shut(c, b):
                 f.wait(f"S7, {arm}", why)
                 continue
-            for score, note in (MODEL_SCORES if arm.startswith("llm-") else {"the final dev score": ""}).items():
-                if not (d := c.log.config.get("recorded", {}).get(arm, {}).get(score)):
-                    f.wait(f"S7, {arm}: {score}", "the configuration's `recorded` names no decision for it")
+            planned = A.base_pairs(c, b, (arm,))
+            if arm == "llm-A-practice":
+                put(arm, NO_DEV_SCORE, "", {}, "P_LLM", planned)
+                continue
+            for score, words in TIER_SCORES.get(arm, MODEL_SCORES).items():
+                d, note = recorded(c, arm, score), label(c, arm, words)
+                if why := ("" if d else "the configuration's `recorded` names no decision for it") or (NO_ATTEMPT_0 if note is None else ""):
+                    f.wait(f"S7, {arm}: {score}", why)
                     continue
-                c.log.decision(d)
-                put(arm, score, note, {"dev_mean": f"recorded in {d}"}, "P_LLM", A.base_pairs(c, b, (arm,)))
+                put(arm, score, note, {"dev_mean": f"recorded in {d}"}, "P_LLM", planned)
 
 
 def pricing_share(c, pairs, used):
@@ -1108,8 +1204,8 @@ def add(res, c):
     f = Found(res.used)
     if odd := c.log.config.get("held_fault", {}).keys() - {"S8", *LABELS}:
         raise R.Refused(f"`held_fault` names {A.join(sorted(odd))}, and it can have S8 and the parameters of S9 (D36)")
-    for what, part in (("the second list", lambda c, own: seconds(res, c, own)), ("7.3 and S6", per_set), ("S7", dev_table), ("S8", regimes), ("S9", costs),
-                       ("the input counts", input_shares), ("what the pilot decides (13.5)", framing)):
+    for what, part in (("the second list", lambda c, own: seconds(res, c, own)), ("7.3 and S6", per_set), ("the tuning attempts (5.5)", from_ledger), ("S7", dev_table),
+                       ("S8", regimes), ("S9", costs), ("the input counts", input_shares), ("what the pilot decides (13.5)", framing)):
         own = Found(res.used)
         try:
             part(c, own)
