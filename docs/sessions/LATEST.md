@@ -1,8 +1,8 @@
 Latest session: [S-0445](S-0445.md)
 
 ```
-== LAB BRIEF 2026-12-28T16:41:07Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
-Tasks: 62/136 done. Ledger: 4494 events.
+== LAB BRIEF 2026-12-28T16:47:07Z | session S-0445 | phase 2 (working towards G2: Simulator and calibration freeze) ==
+Tasks: 62/136 done. Ledger: 4505 events.
 In flight:
   T2.4 [in_progress] calibration-analyst: Fit and stress the demand model
   T2.8 [blocked] baseline-engineer: Reference policies and the sanity ladder -- BLOCKED: The acceptance's ranking needs T2.6's worlds, which do not exist (T2.6 waits on T2.4, which waits on
@@ -21,9 +21,9 @@ Last handover (2026-12-28T16:37:44Z by llm-engineer):
   NEXT: Hari reads docs/ops/model_choice.md and names the models and their order. T4.3 then waits for T2.6 and T3.5b, and holds the conditions of event 4475.
   RISKS: The proposed pair fits 600 USD for 12 pairs only up to 5,224 output tokens a day (Wafer) or 4,496 (Baseten), and nobody has measured how much these models think. MiniMax M4 has one suitable host. Wafer's privacy policy could not be read.
 Reviews not yet passed:
+  task:T2.4 prof-stats: revise (docs/reviews/task-T2.4__prof-stats__r1.md)
   task:T3.7e prof-stats: revise (docs/reviews/task-T3.7e__prof-stats__r1.md)
   task:T3.7e integrity-auditor: revise (docs/reviews/task-T3.7e__integrity-auditor__r1.md)
-  task:T2.4 prof-stats: revise (docs/reviews/task-T2.4__prof-stats__r1.md)
 Waiting on Hari:
   Q-012 Harness finding from T0.2 (not urgent; matters before official runs, T3.7). code_dirty() in tools/harness.py marks a run dirty only for uncommitted changes unde
   Q-021 Q-021 Names (D-0012; from the T1.3 collision check, docs/venue_memo.md). (1) The working title collides. github.com/sanim-yousuf/trained-not-prompted (created 2

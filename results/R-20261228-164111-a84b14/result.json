@@ -1,0 +1,20 @@
+{
+ "metrics": {
+  "files": 13
+ },
+ "sha256": {
+  "arms.json": "acd9c213f629bbdbc59b6ca0d957133f77ac6d554ddfea0d4909390da0de9a57",
+  "full-0.json": "50b60ba23fcd2d3171b2bb4171a60908fc47800ee0c407914f9103a8961ac778",
+  "full-1.json": "5ecadb8826cc521f027af58fcfcdef9bffe5ce01afd2f1b75fa843cda1c7cdb6",
+  "full-2.json": "8ef1a73d44da0c60449316e392bb3da976c5c39a74891332e2808e2b4185858e",
+  "full-8.json": "22105fd407950ade08aa0b17eeabdaa2281a16ff042a93a52f81ed65ff427126",
+  "full.json": "5e505d227dc7e45c9b0c9271b3fb7da02247799e7a0e190331fc21a093d918ce",
+  "small-0.json": "519fe3b5f70242e00d1f7d800993a36bfb5f60f64ecf132c59d08fe5721c9e16",
+  "small-1.json": "edc5128847f193847fa1b5560c1f6ea62abf05001036e19d4be5df7ab1a473d0",
+  "small-2.json": "3ed1383b45d7ce9660a181e77b4e26779d0bd62863dbeecc33d1e2e3cfb23bce",
+  "small-3.json": "33d5dcaccd3bbf15924338e0c2211a2ebb398d4c48e5ba33bc0d7cd6adfc0ec1",
+  "small-8.json": "d2f045c3f2e4942ac39d704e990ba76650b219887102af4a61423be38f538c84",
+  "small-index.json": "911b1a2e849499fd1e13096dad869ed1bfe94eb088a3ef692558634216c84c61",
+  "small.json": "93e898067730ad0e1ccee74c693cff3fa54c13cc0f99dfe9d2aaf39a78336059"
+ }
+}
