@@ -1517,7 +1517,7 @@ def results(c, families, sens=None):
     def rest(family, found, cut=None):
         """H3 and H5. 13.2 has no sentence for their results, so what is written is what follows one."""
         res.verdicts[family] = standing(family, found, cut)
-        for name, s in found.items() if not res.verdicts[family].startswith("descriptive") else ():
+        for name, s in found.items() if is_judged(res.verdicts[family]) else ():
             say(f"{family} {name}", after(s))
 
     if "H2" in families or "H4" in families:
@@ -1635,14 +1635,16 @@ def by_arm(found, show=share):
     return "; ".join(f"{arm}: {show(x)}" for arm, x in found.items())
 
 
-def study_row(family, name, s, o, how=MAIN, sens=None):
-    """One row of the results table. Every number is printed here, so the paper prints what the run produced."""
+def study_row(family, name, s, o, how=MAIN, sens=None, judged=True):
+    """One row of the results table. Every number is printed here, so the paper prints what the run produced. judged: false for a family that is
+    descriptive. Its row keeps the numbers and calls nothing ahead, not distinguished or equivalent."""
     row = {"family": family, "comparison": name, "how": how.name, "first": s.data.a, "second": s.data.b, "alpha": f"{s.alpha:.7f}", "pairs": o.n,
-           "result": {"ahead": f"{s.data.a} ahead", "behind": f"{s.data.b} ahead", "neither": "not distinguished", "none": "no result"}[o.lead],
+           "result": "descriptive" if o.n and not judged else {
+               "ahead": f"{s.data.a} ahead", "behind": f"{s.data.b} ahead", "neither": "not distinguished", "none": "no result"}[o.lead],
            "mark": mark(o)}
     digits = 1 if how.scale == "raw" else 3
     if o.n:
-        row |= {"difference": num(o.estimate, digits), "interval": span(o.ends, digits) if o.ends else "", "practically_equivalent": o.equivalent}
+        row |= {"difference": num(o.estimate, digits), "interval": span(o.ends, digits) if o.ends else "", "practically_equivalent": o.equivalent if judged else ""}
         for side, t in (("ahead", o.up), ("behind", o.down), ("below_delta", o.below), ("above_minus_delta", o.above)):
             row |= {f"p_{side}": share(t and t.p), f"p_{side}_own_errors": by_arm(t.own) if t else ""}
         row["difference_own_errors"] = by_arm(o.own_estimates, lambda x: num(x, digits))
@@ -1697,11 +1699,17 @@ def home(res, name):
     return f"H{name[1]}" if f"H{name[1]}" in res.verdicts else "H4"
 
 
+def is_judged(words):
+    """Whether a family's verdict is one. The other kind says that the family is descriptive (section 1, 10.9)."""
+    return not words.startswith("descriptive")
+
+
 def outcome_rows(res):
     """The rows of the results table. The family's verdict comes first, so a result against the hypothesis is its first row."""
     return [row for family, words in res.verdicts.items() for row in (
         {"family": family, "comparison": "verdict", "result": words},
-        *(study_row(family, n, s, s.main, sens=res.sens.get(n.removeprefix("C1 "))) for n, s in res.studies.items() if home(res, n) == family))]
+        *(study_row(family, n, s, s.main, sens=res.sens.get(n.removeprefix("C1 ")), judged=is_judged(words))
+          for n, s in res.studies.items() if home(res, n) == family))]
 
 
 def under_first_note(c, res):
@@ -1722,7 +1730,7 @@ def write(res, c, inputs, out, constructed=False):
         raise R.Refused(f"{min(held - set(inputs))} holds 7.8's records, and it is not an input (7.1)")
     others = R.other_runs(c, res.used, set(inputs) - held)
     before = under_first_note(c, res)
-    confirmatory = {f for f, v in res.verdicts.items() if not v.startswith("descriptive")}
+    confirmatory = {f for f, v in res.verdicts.items() if is_judged(v)}
     out, prefix = Path(out), "constructed_" if constructed else ""
     (out / "tables").mkdir(parents=True, exist_ok=True)
 
@@ -1745,7 +1753,7 @@ def write(res, c, inputs, out, constructed=False):
         for name, s in res.studies.items():
             if home(res, name) != family:
                 continue
-            reruns += [study_row(family, name, s, o, how) for how, o in hows(s)]
+            reruns += [study_row(family, name, s, o, how, judged=is_judged(words)) for how, o in hows(s)]
             claims |= {f"{name}.pairs": str(s.main.n)}
             if s.main.n:
                 claims |= {f"{name}.difference": num(s.main.estimate), f"{name}.interval": span(s.main.ends), f"{name}.level": level(s.alpha),

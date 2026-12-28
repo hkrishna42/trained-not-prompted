@@ -584,6 +584,12 @@ def test_all_five_families(tmp_path):
     A.write(fewer, c, sorted(fewer.used), tmp_path / "fewer", constructed=True)
     without = json.loads((tmp_path / "fewer" / "constructed_result.json").read_text())
     assert without["planned"] == A.planned(1, 0, True) and without["metrics"]["comparisons_with_a_test"] == 2 + 1 + 2 + 2 * 2
+    for name in ("confirmatory", "reruns"):  # 12.5 (N3): the numbers stay, and no word says who is ahead
+        judged_rows, rows = ([r for r in table(tmp_path / out, name) if r["comparison"] in ("C3.1", "C3.2")] for out in ("all", "fewer"))
+        assert {r["result"] for r in rows} == {"descriptive"} and "descriptive" not in {r["result"] for r in judged_rows}
+        assert {r["practically_equivalent"] for r in rows} == {""} and "False" in {r["practically_equivalent"] for r in judged_rows}
+        numbers = [k for k in rows[0] if k not in ("result", "practically_equivalent")]
+        assert [[r[k] for k in numbers] for r in rows] == [[r[k] for k in numbers] for r in judged_rows]
     seeds = {(r["comparison"], r["what"]) for r in table(tmp_path / "all", "training_seeds")}
     assert len(seeds) == 2 * 3 + 5 * 4, "7.2: beside every comparison that involves PPO, the curves against both arms included"
     rows = table(tmp_path / "all", "confirmatory")
@@ -610,6 +616,22 @@ def test_all_five_families(tmp_path):
         with pytest.raises(R.Refused, match=f"the configuration's {name} differs from .*{words}"):  # 12.4 (N1)
             A.results(c, (family,))
         lab.config[name] = held
+
+
+@pytest.mark.parametrize("n, word", [(8, "not distinguished"), (6, "descriptive"), (0, "no result")])
+def test_a_table_calls_no_comparison_of_a_descriptive_family_ahead_or_not_distinguished(tmp_path, n, word):
+    """12.5 (N3): six pairs planned make H5 descriptive. Without a pair left the row says so in either case."""
+    lab = C.base(tmp_path / "lab")
+    c, naive, oracle = checked(lab, ("H2",)), np.zeros((n or 6, 1)), np.ones((n or 6, 1))
+    pairs = [("W", s) for s in range(n or 6)]
+    even = {"sft-small": np.full((len(pairs), 1, 1), 0.5 if n else np.nan), "sft-base": np.tile([0.4, 0.6], len(pairs) // 2)[:, None, None]}
+    s = A.compare(A.Data("sft-small", "sft-base", pairs, even, {arm: np.full(p.shape, "", object) for arm, p in even.items()}, naive, oracle, oracle,
+                         np.zeros(1)), A.ALPHA["H5"])
+    res = A.Results(studies={"C5.1": s}, verdicts={"H5": A.standing("H5", {"C5.1": s})})
+    A.write(res, c, [], tmp_path, constructed=True)
+    verdict, row = table(tmp_path, "confirmatory")
+    assert verdict["result"].startswith("descriptive") == (n != 8) and (row["result"], row["pairs"]) == (word, str(n))
+    assert row.get("practically_equivalent", "") == ("False" if n == 8 else "")
 
 
 # ------------------------------------------------------------------------------------------------------ the command line
