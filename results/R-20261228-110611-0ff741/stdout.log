@@ -1,0 +1,318 @@
+the tests of round 2 on the code before them; red is what is expected
+39120bf5d74f09cba776db97e2415fb981e5469a
+9f9e0e84bad0169294b0d50220021ef46252d151
+917e24b10a64e1a06c8aaad5a79f943ec8bebe00
+Using CPython 3.12.13
+Creating virtual environment at: .venv
+   Building trained-not-prompted @ file:///private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone
+      Built trained-not-prompted @ file:///private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone
+Installed 34 packages in 674ms
+...FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF...FFFFFFFFFFFF [ 37%]
+FFFFFFFFF............FF............FFFFF.......F.F.F.F..F...F.......F... [ 74%]
+.................................F...........F....                       [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert [] == ['volume grou...lume group 2']
+      
+      Right contains 2 more items, first extra item: 'volume group 1'
+      Use -v to get more diff
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:224: AssertionError: assert [] == ['volume grou...lume group 2']
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:342: AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:342: AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:342: AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:342: AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:342: AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:342: AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:342: AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:342: AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:342: AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:342: AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:342: AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:342: AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:342: AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:342: AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:342: AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:342: AttributeError: module 'analysis.realism.report' has no attribute 'withheld'
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:443: AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+E   assert ('items_behind' in '{\n "data_origin": "simulated",\n "caption": "Recorded sales and simulated demand at the six train-and-dev stores on ...04383482\n   ]\n  }\n ],\n "days_that_1_4_leaves_out": {\n  "items": [\n   "FOODS_2_008"\n  ],\n  "days": 403\n }\n}\n')
+     +  where '{\n "data_origin": "simulated",\n "caption": "Recorded sales and simulated demand at the six train-and-dev stores on ...04383482\n   ]\n  }\n ],\n "days_that_1_4_leaves_out": {\n  "items": [\n   "FOODS_2_008"\n  ],\n  "days": 403\n }\n}\n' = read_text()
+     +    where read_text = (PosixPath('/var/folders/_5/6f8d6nv118g2scxgs_5rfqxr0000gn/T/tmpomeewmxl/out') / 'blobs/exploratory_realism.json').read_text
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:462: assert ('items_behind' in '{\n "data_origin": "simulated",\n "caption": "Recorded sales and simulated demand at the six train-and-dev stores on ...04383482\n   ]\n  }\n ],\n "days_that_1_4_leaves_out": {\n  "items": [\n   "FOODS_2_008"\n  ],\n  "days": 403\n }\n}\n')
+E   AssertionError: volume group 1: 54 days in long runs, from 3 items
+    assert 3 >= 5
+     +  where 3 = <function attacked.<locals>.<lambda> at 0x138cd9ee0>('a day in a long run without a sale', 'zero_days', 'volume group 1')
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:561: AssertionError: volume group 1: 54 days in long runs, from 3 items
+E   AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: TypeError: joined() takes 3 positional arguments but 4 were given
+E   KeyError: 'withheld'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:708: KeyError: 'withheld'
+E   AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:661: AttributeError: module 'analysis.realism.report' has no attribute 'items_behind'
+E   AssertionError: assert 'Days at a pr...ld be unlike.' == 'Days at a pr...ld be unlike.'
+      
+      Skipping 138 identical leading characters in diff, use -v to show
+      - ercent of the days that would otherwise count. With those days 1 of the 21 rows would have another verdict, and none of these would be unlike.
+      + ercent of all days. With those days 1 of the 21 rows would have another verdict, and none of these would be unlike.
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:786: AssertionError: assert 'Days at a pr...ld be unlike.' == 'Days at a pr...ld be unlike.'
+E   AssertionError: assert 'Days at a pr...ld be unlike.' == 'Days at a pr...ld be unlike.'
+      
+      Skipping 138 identical leading characters in diff, use -v to show
+      - ercent of the days that would otherwise count. With those days 1 of the 21 rows would have another verdict, and none of these would be unlike.
+      + ercent of all days. With those days 1 of the 21 rows would have another verdict, and none of these would be unlike.
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:786: AssertionError: assert 'Days at a pr...ld be unlike.' == 'Days at a pr...ld be unlike.'
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   AssertionError: assert 'Rows by volume group and by source with fewer than ten items behind them are not printed, and neither are numbers that rest on days of fewer than five items.' in 'Recorded sales and simulated demand at the six train-and-dev stores on the held-out days. (a) Share of selling days w...ons (T2.10a-definitions.md, commit c0ffee) were fixed before these sales were first fitted (R-20261228-000000-00f17e).'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:928: AssertionError: assert 'Rows by volume group and by source with fewer than ten items behind them are not printed, and neither are numbers that rest on days of fewer than five items.' in 'Recorded sales and simulated demand at the six train-and-dev stores on the held-out days. (a) Share of selling days w...ons (T2.10a-definitions.md, commit c0ffee) were fixed before these sales were first fitted (R-20261228-000000-00f17e).'
+E   assert ['How often s... limit.', ...] == ['How often s... limit.', ...]
+      
+      At index 7 diff: 'Of the 220 marks written down before the count, 2 were missed: weekday pattern, FOODS_2 (zinb), a right simulator: 23 of 200, where 22 or more is a miss; daily sales, volume group 4, k too small (edges), wrong by twice the limit: 141 of 200, where 141 or fewer is a miss. A mark is missed only at a count that a rate exactly at its target would give with a probability below 0.001, so one that holds does not show that the rate is at its target.' != "In the rows above without a word on the calibration's own error, that error is smaller than a tenth of the ...
+      
+      ...Full output truncated, use '-vv' to show
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:955: assert ['How often s... limit.', ...] == ['How often s... limit.', ...]
+E   AssertionError: assert (False)
+     +  where False = <built-in method startswith of str object at 0x11e595070>('Of the 220 marks written down before the count, none was missed. A mark is missed only at')
+     +    where <built-in method startswith of str object at 0x11e595070> = 'The simulated days are independent, no shock is common to a store, and the fit was given the true form of the model. ...om week to week, which resampling single weeks does not carry, and their model was chosen among 24 on these same days.'.startswith
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:1004: AssertionError: assert (False)
+E   assert ([] == ['In the rows...ans nothing.']
+      
+      Right contains one more item: "In the rows above without a word on the calibration's own error, that error is smaller than a tenth of the limit (med...k too small and for weekdays late its size was counted and not its direction, so there the missing word means nothing."
+      Use -v to get more diff)
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:1024: assert ([] == ['In the rows...ans nothing.']
+E   assert ([] == ['In the rows...ans nothing.']
+      
+      Right contains one more item: "In the rows above without a word on the calibration's own error, that error is smaller than a tenth of the limit (med...k too small and for weekdays late its size was counted and not its direction, so there the missing word means nothing."
+      Use -v to get more diff)
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:1024: assert ([] == ['In the rows...ans nothing.']
+E   assert ([] == ['In the rows...ans nothing.']
+      
+      Right contains one more item: "In the rows above without a word on the calibration's own error, that error is smaller than a tenth of the limit (med...k too small and for weekdays late its size was counted and not its direction, so there the missing word means nothing."
+      Use -v to get more diff)
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:1024: assert ([] == ['In the rows...ans nothing.']
+E   TypeError: joined() takes 3 positional arguments but 4 were given
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:102: TypeError: joined() takes 3 positional arguments but 4 were given
+E   AttributeError: 'Finished' object has no attribute 'generator'. Did you mean: 'generated'?
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/tests/test_realism_report.py:1254: AttributeError: 'Finished' object has no attribute 'generator'. Did you mean: 'generated'?
+E   KeyError: 'curve'
+/private/tmp/claude-501/s/266707906230/scratchpad/t210a/round2/red-ofKG6N/clone/analysis/realism/figure.py:80: KeyError: 'curve'
+=========================== short test summary info ============================
+FAILED analysis/tests/test_realism_report.py::test_the_table_and_the_claims_are_the_open_rows
+FAILED analysis/tests/test_realism_report.py::test_a_line_is_not_put_first_for_a_verdict_that_it_does_not_print
+FAILED analysis/tests/test_realism_report.py::test_which_rows_are_open[daily_sales-10-None-unlike-None-None]
+FAILED analysis/tests/test_realism_report.py::test_which_rows_are_open[zero_days-9-None-unlike-None-fewer than ten items]
+FAILED analysis/tests/test_realism_report.py::test_which_rows_are_open[high_days-5-None-not settled-None-fewer than ten items]
+FAILED analysis/tests/test_realism_report.py::test_which_rows_are_open[daily_sales-4-None-None-fewer than five items-None]
+FAILED analysis/tests/test_realism_report.py::test_which_rows_are_open[weekdays-5-None-unlike-None-None]
+FAILED analysis/tests/test_realism_report.py::test_which_rows_are_open[weekdays-4-None-None-fewer than five items-None]
+FAILED analysis/tests/test_realism_report.py::test_which_rows_are_open[prices-12-10-within the limit-None-None]
+FAILED analysis/tests/test_realism_report.py::test_which_rows_are_open[prices-12-9-unlike-None-fewer than ten items with a price move]
+FAILED analysis/tests/test_realism_report.py::test_which_rows_are_open[prices-12-9-None-the fit has no finite answer-fewer than ten items with a price move]
+FAILED analysis/tests/test_realism_report.py::test_which_rows_are_open[prices-12-4-None-fewer than five items with a price move-None]
+FAILED analysis/tests/test_realism_report.py::test_which_rows_are_open[prices-8-4-None-fewer than five items with a price move-fewer than ten items]
+FAILED analysis/tests/test_realism_report.py::test_which_rows_are_open[prices-12-11-None-the fit has no finite answer-None]
+FAILED analysis/tests/test_realism_report.py::test_which_rows_are_open[prices-0-None-None-fewer than five items-None]
+FAILED analysis/tests/test_realism_report.py::test_the_price_rows_in_sample_say_a_verdict_and_a_side_of_1
+FAILED analysis/tests/test_realism_report.py::test_item_store_weeks_stand_in_every_price_row_or_in_none[third0-True]
+FAILED analysis/tests/test_realism_report.py::test_item_store_weeks_stand_in_every_price_row_or_in_none[third1-True]
+FAILED analysis/tests/test_realism_report.py::test_item_store_weeks_stand_in_every_price_row_or_in_none[third2-False]
+FAILED analysis/tests/test_realism_report.py::test_item_store_weeks_stand_in_every_price_row_or_in_none[third3-False]
+FAILED analysis/tests/test_realism_report.py::test_item_store_weeks_stand_in_every_price_row_or_in_none[third4-False]
+FAILED analysis/tests/test_realism_report.py::test_the_shares_at_an_x_that_is_no_printed_count_stay_closed[3-True]
+FAILED analysis/tests/test_realism_report.py::test_the_shares_at_an_x_that_is_no_printed_count_stay_closed[2-False]
+FAILED analysis/tests/test_realism_report.py::test_the_shares_at_an_x_that_is_no_printed_count_stay_closed[7-False]
+FAILED analysis/tests/test_realism_report.py::test_which_groups_print_no_look_over_all_days[runs0-items0-None-few0-None]
+FAILED analysis/tests/test_realism_report.py::test_which_groups_print_no_look_over_all_days[runs1-items1-None-few1-2]
+FAILED analysis/tests/test_realism_report.py::test_which_groups_print_no_look_over_all_days[runs2-items2-None-few2-1]
+FAILED analysis/tests/test_realism_report.py::test_which_groups_print_no_look_over_all_days[runs3-items3-None-few3-2]
+FAILED analysis/tests/test_realism_report.py::test_which_groups_print_no_look_over_all_days[runs4-items4-None-few4-3]
+FAILED analysis/tests/test_realism_report.py::test_which_groups_print_no_look_over_all_days[runs5-items5-None-few5-None]
+FAILED analysis/tests/test_realism_report.py::test_which_groups_print_no_look_over_all_days[runs6-items6-None-few6-3]
+FAILED analysis/tests/test_realism_report.py::test_which_groups_print_no_look_over_all_days[runs7-items7-None-few7-4]
+FAILED analysis/tests/test_realism_report.py::test_which_groups_print_no_look_over_all_days[runs8-items8-None-few8-5]
+FAILED analysis/tests/test_realism_report.py::test_which_groups_print_no_look_over_all_days[runs9-items9-None-few9-None]
+FAILED analysis/tests/test_realism_report.py::test_which_groups_print_no_look_over_all_days[runs10-items10-None-few10-2]
+FAILED analysis/tests/test_realism_report.py::test_which_groups_print_no_look_over_all_days[runs11-items11-None-few11-None]
+FAILED analysis/tests/test_realism_report.py::test_which_groups_print_no_look_over_all_days[runs12-items12-None-few12-4]
+FAILED analysis/tests/test_realism_report.py::test_which_groups_print_no_look_over_all_days[runs13-items13-None-few13-2]
+FAILED analysis/tests/test_realism_report.py::test_which_groups_print_no_look_over_all_days[runs14-items14-1-few14-None]
+FAILED analysis/tests/test_realism_report.py::test_which_groups_print_no_look_over_all_days[runs15-items15-1-few15-2]
+FAILED analysis/tests/test_realism_report.py::test_a_row_without_the_look_over_all_days[0.2-0.45-0.2-words0]
+FAILED analysis/tests/test_realism_report.py::test_a_row_without_the_look_over_all_days[0.45-0.2-0.45-words1]
+FAILED analysis/tests/test_realism_report.py::test_a_row_without_the_look_over_all_days[0.2-0.1-0.2-None]
+FAILED analysis/tests/test_realism_report.py::test_a_row_without_the_look_over_all_days[None-0.45-None-words3]
+FAILED analysis/tests/test_realism_report.py::test_a_row_of_which_the_verdict_alone_is_open[zero_days-fewer0-a zero day outside long runs]
+FAILED analysis/tests/test_realism_report.py::test_a_row_of_which_the_verdict_alone_is_open[zero_days-fewer1-a day with a sale]
+FAILED analysis/tests/test_realism_report.py::test_a_row_of_which_the_verdict_alone_is_open[zero_days-fewer2-a zero day outside long runs]
+FAILED analysis/tests/test_realism_report.py::test_a_row_of_which_the_verdict_alone_is_open[daily_sales-fewer3-a day with a sale]
+FAILED analysis/tests/test_realism_report.py::test_a_row_of_which_the_verdict_alone_is_open[weekdays-fewer4-a day with a sale on one of the weekdays]
+FAILED analysis/tests/test_realism_report.py::test_a_row_of_which_the_verdict_alone_is_open[high_days-fewer5-a high day]
+FAILED analysis/tests/test_realism_report.py::test_a_row_of_which_the_verdict_alone_is_open[high_days-fewer6-a day that is not high]
+FAILED analysis/tests/test_realism_report.py::test_daily_sales_without_mean_units
+FAILED analysis/tests/test_realism_report.py::test_the_items_behind_each_row_by_hand
+FAILED analysis/tests/test_realism_report.py::test_what_is_open - assert ('it...
+FAILED analysis/tests/test_realism_report.py::test_nothing_comes_out_by_subtraction
+FAILED analysis/tests/test_realism_report.py::test_a_number_that_rests_on_days_of_four_items_is_withheld[a day in a long run without a sale-5]
+FAILED analysis/tests/test_realism_report.py::test_a_number_that_rests_on_days_of_four_items_is_withheld[a day in a long run without a sale-4]
+FAILED analysis/tests/test_realism_report.py::test_a_number_that_rests_on_days_of_four_items_is_withheld[a zero day outside long runs-5]
+FAILED analysis/tests/test_realism_report.py::test_a_number_that_rests_on_days_of_four_items_is_withheld[a zero day outside long runs-4]
+FAILED analysis/tests/test_realism_report.py::test_a_number_that_rests_on_days_of_four_items_is_withheld[a day with a sale-5]
+FAILED analysis/tests/test_realism_report.py::test_a_number_that_rests_on_days_of_four_items_is_withheld[a day with a sale-4]
+FAILED analysis/tests/test_realism_report.py::test_a_number_that_rests_on_days_of_four_items_is_withheld[a high day-5]
+FAILED analysis/tests/test_realism_report.py::test_a_number_that_rests_on_days_of_four_items_is_withheld[a high day-4]
+FAILED analysis/tests/test_realism_report.py::test_a_number_that_rests_on_days_of_four_items_is_withheld[a day that is not high-5]
+FAILED analysis/tests/test_realism_report.py::test_a_number_that_rests_on_days_of_four_items_is_withheld[a day that is not high-4]
+FAILED analysis/tests/test_realism_report.py::test_a_number_that_rests_on_days_of_four_items_is_withheld[a day with a sale on one of the weekdays-5]
+FAILED analysis/tests/test_realism_report.py::test_a_number_that_rests_on_days_of_four_items_is_withheld[a day with a sale on one of the weekdays-4]
+FAILED analysis/tests/test_realism_report.py::test_the_attack_finds_what_is_not_withheld[a day in a long run without a sale]
+FAILED analysis/tests/test_realism_report.py::test_the_attack_finds_what_is_not_withheld[a zero day outside long runs]
+FAILED analysis/tests/test_realism_report.py::test_the_attack_finds_what_is_not_withheld[a day with a sale]
+FAILED analysis/tests/test_realism_report.py::test_the_attack_finds_what_is_not_withheld[a high day]
+FAILED analysis/tests/test_realism_report.py::test_the_attack_finds_what_is_not_withheld[a day that is not high]
+FAILED analysis/tests/test_realism_report.py::test_the_attack_finds_what_is_not_withheld[a day with a sale on one of the weekdays]
+FAILED analysis/tests/test_realism_report.py::test_what_the_attack_found_before_these_numbers_were_withheld
+FAILED analysis/tests/test_realism_report.py::test_a_closed_group_of_nine_items_cannot_be_found_from_the_others
+FAILED analysis/tests/test_realism_report.py::test_what_the_days_left_out_do[12-0.0134-other2-words2]
+FAILED analysis/tests/test_realism_report.py::test_what_the_days_left_out_do[10-0.0134-other3-words3]
+FAILED analysis/tests/test_realism_report.py::test_a_row_whose_weeks_hang_together_says_so_last[0.471-0.471]
+FAILED analysis/tests/test_realism_report.py::test_a_row_whose_weeks_hang_together_says_so_last[0.4004-0.4004]
+FAILED analysis/tests/test_realism_report.py::test_a_row_whose_weeks_hang_together_says_so_last[0.4-None]
+FAILED analysis/tests/test_realism_report.py::test_a_row_whose_weeks_hang_together_says_so_last[0.1-None]
+FAILED analysis/tests/test_realism_report.py::test_a_row_whose_weeks_hang_together_says_so_last[None-None]
+FAILED analysis/tests/test_realism_report.py::test_the_figure_is_drawn_from_the_open_file
+FAILED analysis/tests/test_realism_report.py::test_what_the_count_says - asse...
+FAILED analysis/tests/test_realism_report.py::test_what_the_count_says_when_nothing_is_missed
+FAILED analysis/tests/test_realism_report.py::test_where_the_calibrations_own_error_can_hide_a_fault[within1-0.3-]
+FAILED analysis/tests/test_realism_report.py::test_where_the_calibrations_own_error_can_hide_a_fault[within4--0.0999-]
+FAILED analysis/tests/test_realism_report.py::test_where_the_calibrations_own_error_can_hide_a_fault[within8-None-]
+FAILED analysis/tests/test_realism_report.py::test_a_row_that_claims_a_difference_says_how_often_a_right_simulator_showed_one
+FAILED analysis/tests/test_realism_report.py::test_the_kits_generator_leaves_its_record_in_a_folder_of_its_own
+FAILED analysis/tests/test_realism_figure.py::test_a_row_of_which_the_verdict_alone_is_open_is_not_drawn
+91 failed, 103 passed in 73.16s (0:01:13)

@@ -29,7 +29,8 @@ What this code cannot see, and a person checks before a run of it is cited:
 
 One run makes the whole of what 7.7 asks for: main hands the checked records of closed blocks to the modules at the end of this file, and each adds its
 part. analysis/describe.py (T3.7d) has 7.3's summaries, 7.4's second list, S1 to S3, S6 to S9, 4.3's sentences beside C2.1, 5.4's small gaps and 13.5's
-sentences on the pilot. What reads single products is T3.7e's.
+sentences on the pilot. analysis/products.py (T3.7e) has what reads single products: S10 to S14 with 5.6's figures, both of 5.4's lists of what D is made of,
+and the bound of one SKU (D-0345, point 4). What a person checks for these parts beside the points above stands in its own docstring.
 
 Not here, and whose it is:
   - T3.7a, before the freeze: S15; the check that the two unit-cost directions are identical, with its stop, and the sentence that they are
@@ -2121,8 +2122,8 @@ def sensitivity_records(rows, families, config):
 
 if __name__ == "__main__":
     # confirm is the module that the others import, and not this copy of it
-    from analysis import confirm, describe  # noqa: PLW0406
+    from analysis import confirm, describe, products  # noqa: PLW0406
     try:
-        confirm.main(more=(describe.add,))
+        confirm.main(more=(describe.add, products.add))  # in this order: S10's split of S8 reads describe.py's table
     except R.Refused as e:
         sys.exit(f"refused: {e}")
