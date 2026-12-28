@@ -28,6 +28,7 @@ OPEN = "test_which_rows_are_open"
 APART = "test_nothing_comes_out_by_subtraction"
 COUNTS = "test_the_printed_counts_by_hand"
 LINK = "test_the_link_between_weeks_by_hand"
+DECIDED = "test_a_row_says_where_the_look_that_it_withholds_decides"
 WORLDS_TAIL = "test_high_days_of_a_world_by_the_second_implementation"
 SAYS = "test_what_the_count_says"
 RIGHT = "test_each_row_says_how_often_its_verdict_was_right"
@@ -246,6 +247,12 @@ BREAKS = [  # (section, point, file, old, new, tests that must turn red)
     ("5", "and in the table", P, "if over or LOOK in gone}", "if over}", [TABLE, ONE_LOOK]),
     ("5", "no claim says that a number is withheld", P, ".items() if v != WITHHELD}", ".items()}", [TABLE, ONE_LOOK, ALONE]),
     ("5", "the verdict alone is a claim", P, '        if r["held_out"].get("verdict"):\n', '        if "low" in x:\n', [ALONE]),
+    ("5", "a verdict that the withheld look decides says so", P, 'return out + [DECIDES["held_out"]] * the_withheld_look_decides(x)', "return out", [DECIDED]),
+    ("5", "so does one in-sample", P, "        if the_withheld_look_decides(b):\n", "        if False:\n", [DECIDED]),
+    ("5", "and the table for both", P, ', *r["in_sample"].get("says", [])]', "]", [DECIDED]),
+    ("5", "only where the printed look alone would give another", P, 'return x["verdict"] not in (alone, NO_FLAG)', 'return x["verdict"] != NO_FLAG', [DECIDED]),
+    ("5", "in-sample only unlike is one", P, 'return x["verdict"] not in (alone, NO_FLAG)', 'return x["verdict"] != alone', [DECIDED]),
+    ("5", "nowhere if both looks are printed, or none", P, '    if LOOK not in x["withheld"]:\n', '    if "after_the_rule" not in x:\n', [DECIDED]),
     ("5", "the caption says that such numbers are not printed", P, ", and neither are numbers that rest on days of fewer than five items", "", ["test_the_figure_is_drawn_from_the_open_file"]),
     ("5", "the days left out are a share of those that would count", P, "percent of the days that would otherwise count. ", "percent of all days. ", ["test_what_the_days_left_out_do"]),
     ("5", "the kit's generator has a run folder of its own", K, 'with worldkit.registered("smoke", self.generator):', "if True:", [KIT]),
@@ -255,7 +262,10 @@ BREAKS = [  # (section, point, file, old, new, tests that must turn red)
     ("5", "the caption says what panel (c)'s intervals cover", P, "The intervals cover all seven at once. ", "", ["test_the_figure_is_drawn_from_the_open_file"]),
     ("5", "the caption asks git", P, "return code == 0", "return True", ["test_the_caption_says_whether_the_definitions_came_first"]),
     ("5", "a repeat of the fit is not the first one", P, 'fits[0]["run_id"], fits[0]["commit"]', 'fits[-1]["run_id"], fits[-1]["commit"]', ["test_a_repeat_of_the_fit_is_not_the_first_one"]),
-    ("5", "a fit through a shell or by its file is a fit", P, 'program.replace(".", "[./]") + r"(\\.py)?(?![\\w.])", " ".join(start["cmd"])', '" -m " + program + "( |$)", " ".join(start["cmd"][:-1])', ["test_a_fit_is_found_however_it_was_started"]),
+    ("5", "a fit through a shell or by its file is a fit", P, 'program.replace(".", "[./]") + r"(\\.py)?(?![\\w.])", command)', '" -m " + program + "( |$)", " ".join(start["cmd"][:-1]))', ["test_a_fit_is_found_however_it_was_started"]),
+    ("5", "a run that asked for help is none", P, '"--help" not in command and ', "", ["test_a_fit_is_found_however_it_was_started", LEDGER]),
+    ("5", "a fit that failed is one", P, 'if e["type"] == "run_start" and runs_of(e["data"], FIT)',
+     'if e["type"] == "run_start" and any(x["type"] == "run_end" and x["data"]["run_id"] == e["data"]["run_id"] and x["data"]["exit"] == 0 for x in ledger()) and runs_of(e["data"], FIT)', ["test_a_fit_that_failed_is_still_the_first_one"]),
     ("5", "a folder has the ledger's files", P, 'need(of["run_end"]["files"].get(name, {}).get("sha") == sha', "need(True", [LEDGER]),
     ("5", "of a run that ended without an error", P, 'need(len(of) == 2 and of["run_end"]["exit"] == 0', "need(len(of) == 2", [LEDGER]),
     ("5", "and of the right program", P, 'need(runs_of(of["run_start"], program)', "need(True", [LEDGER]),

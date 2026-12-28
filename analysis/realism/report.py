@@ -61,6 +61,7 @@ RESTS_ON = {  # 5: the kinds of day that a row's own recorded numbers count. com
 NUMBERS, LOOK, MEAN, MEANS = "the numbers of this row", "the look over all days", "the mean units over all days", "the mean units a day"  # 5: what can be withheld
 ANOTHER = "another group's days in long runs could be worked out with this group's"
 LOST = "the days that fewer than five items lose to their price could be worked out with this group's"
+DECIDES = {"held_out": "The withheld look decides this verdict.", "in_sample": "In-sample the withheld look decides the verdict."}  # 5: where the printed look alone would give another
 ORIGIN = {True: "simulated", False: "fitted-M5"}  # T2.4's data_origin, by --simulated
 EDGES = ("set at the low edge", "set at the high edge")  # 1.6: rows of 2.4 in which the right simulator is off by design
 COUNTED = {  # the count's rates: of which simulator, with which values, what is counted, and which end of their range speaks against the test
@@ -124,6 +125,16 @@ def where(name: str, at: int) -> str:
 
 
 # ---------------------------------------------------------------- the sentences
+def the_withheld_look_decides(x: dict) -> bool:
+    """Whether the look that one side of a zero-day row prints would alone give another verdict than both looks do (5). In-sample
+    only "unlike" is a verdict."""
+    if LOOK not in x["withheld"]:
+        return False
+    look, limit = x["after_the_rule"], x["limit"]
+    alone, _ = compare.judge(look["estimate"], look["margin"], (-limit, limit))
+    return x["verdict"] not in (alone, NO_FLAG)
+
+
 def says(name: str, x: dict) -> list[str]:
     """What the report says of one held-out row, beside its verdict and numbers. x["withheld"]: withheld()'s, none of which it says."""
     if x["verdict"] is None:
@@ -160,7 +171,7 @@ def says(name: str, x: dict) -> list[str]:
                    "The simulator's tail is too heavy, which makes the store harder for every arm. It can never be more than twice the limit away, since no share is below zero.")
     for what, why in gone.items():
         out.append(f"{what[0].upper()}{what[1:]} {'is' if what == LOOK else 'are'} withheld, because {why}." + " The verdict rests on both looks all the same." * (what == LOOK))
-    return out
+    return out + [DECIDES["held_out"]] * the_withheld_look_decides(x)
 
 
 def opening(rows, days: str) -> list[str]:
@@ -240,8 +251,10 @@ def ledger() -> list[dict]:
 
 
 def runs_of(start: dict, program: str) -> bool:
-    """Whether a run's command starts this program, as a module or by its file's path, through a shell too."""
-    return bool(re.search(program.replace(".", "[./]") + r"(\.py)?(?![\w.])", " ".join(start["cmd"])))
+    """Whether a run's command starts this program, as a module or by its file's path, through a shell too. One that asks for
+    --help only prints a program's options."""
+    command = " ".join(start["cmd"])  # -h is not looked for: a shell line has it for other things too, and a fit must not be missed
+    return "--help" not in command and bool(re.search(program.replace(".", "[./]") + r"(\.py)?(?![\w.])", command))
 
 
 def registered(folder: Path, files, program: str) -> dict[str, str]:
@@ -505,6 +518,8 @@ def joined(held, worlds, lines, behind, losing: int) -> list[dict]:
         if b["verdict"] is not None:
             b = {k: {n: y for n, y in v.items() if n not in theirs} if isinstance(v, dict) else v for k, v in b.items() if k not in theirs} | {"verdict": "unlike" if b["verdict"] == "unlike" else NO_FLAG}
         a, b = a | {"withheld": gone[name, row]}, b | {"withheld": {k: why for k, why in gone[name, row].items() if k in (NUMBERS, LOOK)}}  # in-sample no mean units are open
+        if the_withheld_look_decides(b):
+            b["says"] = [DECIDES["in_sample"]]
         said, rates_beside = says(name, a), {}
         if a["verdict"]:
             rates_beside = {**rates_of(lines, name, row), "on_recorded_sales": ON_RECORDED_SALES}
@@ -543,9 +558,9 @@ def opened(rows) -> list[dict]:
 
 
 def open_side(name: str, x: dict, weeks: bool = False) -> dict:
-    """One side of a row, with the digits that are printed. The in-sample side has no sentences, and of 2.4 its verdict alone. weeks:
-    whether the item-store-weeks may be printed."""
-    out, held = {k: x[k] for k in ("items", "items_with_a_move") if k in x}, "says" in x
+    """One side of a row, with the digits that are printed. The in-sample side has no sentence but DECIDES, and of 2.4 its verdict
+    alone. weeks: whether the item-store-weeks may be printed."""
+    out, held = {k: x[k] for k in ("items", "items_with_a_move") if k in x}, "a_difference_is_there" in x
     if why := why_closed(name, x):
         return out | {"not_printed": why}
     if x["verdict"] is None:
@@ -578,6 +593,8 @@ def open_side(name: str, x: dict, weeks: bool = False) -> dict:
         off = x.get("item_store_weeks_off_the_reference")
         out |= {"item_store_weeks_off_the_reference": off} if weeks and name == "prices" else {}
         out["says"] = x["says"] if weeks else [s.replace(f" and {off} item-store-weeks off the reference price", "") for s in x["says"]]
+    elif "says" in x:
+        out["says"] = x["says"]
     return out
 
 
@@ -615,7 +632,7 @@ def table(path: Path, rows, count_run: str) -> None:
         w.writeheader()
         for r in sorted(rows, key=lambda r: r["held_out"].get("verdict") != "unlike"):
             x = r["held_out"]
-            text = " ".join(x["says"]) if x.get("verdict") else f"Not printed: {x['not_printed']}." if "not_printed" in x else f"No result: {x['why_none']}."
+            text = " ".join([*x["says"], *r["in_sample"].get("says", [])]) if x.get("verdict") else f"Not printed: {x['not_printed']}." if "not_printed" in x else f"No result: {x['why_none']}."
             w.writerow({"comparison": TITLES[r["comparison"]], "row": r["row"], **cells(r["comparison"], x), **r["counted"],
                         **{f"in_sample_{k}": v for k, v in cells(r["comparison"], r["in_sample"]).items()}, "says": text, "count_run": count_run})
 
