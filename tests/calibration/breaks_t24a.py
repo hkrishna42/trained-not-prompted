@@ -3,7 +3,8 @@
 
     uv run --locked --no-editable python tests/calibration/breaks_t24a.py [--jobs N]
 
-Each break takes one ruled point out of analysis/calibration: one exact text replacement in a clone of the last commit.
+Each break takes one ruled point out of analysis/calibration, or D-0145's out of scripts/check_param_file.py: one exact
+text replacement in a clone of the last commit.
 It names the tests that must turn red. A break is caught when all of them pass on the unchanged clone and fail on the
 break. docs/review_responses/T2.4a-trace.md goes from each gap to its points, and names them as they are named here:
 the item of docs/review_responses/T2.4b-amendment-draft.md, or the later ruling, and a few words.
@@ -21,7 +22,9 @@ from queue import Queue
 
 ROOT = Path(__file__).resolve().parents[2]
 CODE, TESTS = "analysis/calibration", "tests/calibration"
-F, M, R, W, D = "fit.py", "model.py", "rules.py", "worldcheck.py", "m5.py"
+F, M, R, W, D, V = "fit.py", "model.py", "rules.py", "worldcheck.py", "m5.py", "recovery.py"
+CHECK = "scripts/check_param_file.py"
+C = f"../../{CHECK}"
 MODE = "count * R_REF + np.arange(back.shape[-1]) * (count > 0)"
 OMEGA = "OMEGA_MIN, OMEGA_MAX = 0.01, 1000.0"
 MASK = 'mask = s.mask(keep_suspect=kind == "keeps_suspect_days")'
@@ -39,6 +42,16 @@ TEST_FIT = "test_the_test_stores_fit_holds_each_items_elasticity_and_drops_suspe
 TRAIN = "test_mean_sales_and_price_bounds_use_the_train_windows_only"
 REFERENCE = "test_the_reference_price_effect_is_reported_beside_the_departments_elasticity"
 OPEN = "test_no_number_of_a_test_store_is_in_the_open_record"
+NO_NUMBER = "test_no_number_of_a_group_of_fewer_than_five_items_is_in_the_open_record"
+FORM = "test_a_group_of_five_items_is_shown_and_a_smaller_one_keeps_its_name_and_number"
+RULE = "test_what_is_published_of_a_group"
+WORLDS = "test_groups_of_fewer_than_five_skus_give_their_count_only"
+SUMS = "test_tables_that_add_up_to_a_printed_total_show_no_group_beside_a_small_one"
+SUBTRACTION = "test_what_is_left_out_cannot_be_found_by_subtraction"
+COUNTED = "test_the_drawn_skus_that_rest_on_their_department_are_counted"
+HALF = "test_the_envelope_says_if_more_than_half_of_its_skus_rest_on_their_department"
+STALE = "test_nothing_runs_on_real_data_if_the_installed_simulator_is_not_the_one_in_src"
+UNREGISTERED = "test_a_data_row_whose_file_is_not_registered_or_has_changed_does_not_pass"
 
 BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E1.1", "the most frequent price counts", R, MODE, "np.arange(back.shape[-1]) * (count > 0)", ["test_a_promotion_does_not_move_the_reference", "test_a_lasting_change_takes_over_after_thirteen_weeks"]),
@@ -56,7 +69,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
 
     ("E2.1", "the mean is over observations", F, '"score": sum(p["sum"] for p in parts) / days', '"score": sum(p["sum"] / p["days"] for p in parts) / len(parts)', ["test_a_candidates_score_is_the_mean_over_the_days_of_all_departments"]),
     ("E2.2", "Var(u) holds the uncertainty of beta_d", M, "    pick[d] = -1.0\n", "    pick[d] = 0.0\n", ["test_between_item_spread_solves_the_ruled_equation"]),
-    ("E2.2", "omega's search starts at 1", M, "p.start(), 1.0, math.inf", "p.start(), 0.5, math.inf", ["test_the_search_for_the_spread_starts_at_1"]),
+    ("E2.2", "omega's search starts at 1", M, "else start, 1.0, math.inf", "else start, 0.5, math.inf", ["test_the_search_for_the_spread_starts_at_1"]),
     ("E2.2", "omega is at least 0.01", M, OMEGA, "OMEGA_MIN, OMEGA_MAX = 0.05, 1000.0", ["test_a_spread_without_a_solution_above_the_floor_is_the_floor_at_once"]),
     ("E2.2", "omega has no upper limit", M, OMEGA, "OMEGA_MIN, OMEGA_MAX = 0.01, 10.0", ["test_a_wide_spread_is_found_and_the_end_of_the_search_is_no_solution"]),
     ("E2.2", "omega goes up where the variances alone exceed the left side", M, "if free > 0 else OMEGA_MAX", "if free > 0 else OMEGA_MIN", ["test_a_spread_whose_variances_alone_exceed_the_left_side_is_moved_up"]),
@@ -71,6 +84,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E2.2", "half the squared decrement below 0.01 nats", M, "CONVERGED = (0.01, 0.001)", "CONVERGED = (0.1, 0.001)", ["test_no_fit_is_accepted_further_from_its_end_than_the_ruled_distances"]),
     ("E2.2", "omega within 0.1% of its solution", M, "CONVERGED = (0.01, 0.001)", "CONVERGED = (0.01, 0.01)", ["test_no_fit_is_accepted_further_from_its_end_than_the_ruled_distances"]),
     ("E2.2", "omega is judged from its last two values", M, "moved, omega = abs(math.log(new / omega)), new", "moved, omega = 0.0, new", ["test_between_item_spread_solves_the_ruled_equation"]),
+    ("E2.2", "the record says how far omega's equation is from holding", M, "gap = math.log(_spread(p, theta, factor, omega) / omega) if p.pooled else None", "gap = 0.0 if p.pooled else None", ["test_a_fit_says_how_far_the_spreads_equation_is_from_holding"]),
     ("E2.2", "a fit that does not converge stops the run", M, "limits = CONVERGED if iteration == MAX_ITERATIONS - 1 else TIGHT", "limits = (np.inf, np.inf) if iteration == MAX_ITERATIONS - 1 else TIGHT", ["test_a_fit_that_does_not_converge_stops_the_run_whichever_it_is"]),
     ("E2.2", "in the unpooled fit each item stands alone", F, 'pooled=kind != "unpooled", elasticity', "pooled=True, elasticity", ["test_what_the_data_say_little_about_is_named"]),
 
@@ -98,7 +112,11 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E4.1", "an item without an own-item estimate is counted apart", F, 's if x["beta_own_item"] is not None else "no_estimate"', "s", ["test_the_clustered_errors_have_a_count_of_their_own_and_an_item_without_an_estimate_is_counted_apart"]),
     ("E4.1", "the unpooled fit's standard error is relative to its estimate", F, '"s": np.sqrt(var) / np.abs(beta)}', '"s": np.sqrt(var)}', ["test_every_standard_error_of_an_elasticity_is_relative_to_the_estimate"]),
     ("E4.2", "an estimate rests on its item's prices from a weight of a half", F, '"own" if x["own_weight"] >= 0.5', '"own" if x["own_weight"] >= 0.9', [ENVELOPES]),
-    ("E4.2", "the data SKUs that rest on the department", F, 'x["source"] == "data" and x["rests_on"] == "department"', 'x["rests_on"] == "department"', [ENVELOPES]),
+    ("E4.2, event 3188", "the drawn SKUs that rest on the department, by source and in all", F, 'sum(x["rests_on"] == "department" for x in mine)', "len(mine)", [COUNTED, ENVELOPES]),
+    ("event 3188", "both drawn sources are counted", F, "{**count(*DRAWN), ", '{**count("data"), ', [COUNTED]),
+    ("event 3188", "the drawn SKUs in a department with omega at its floor", F, 'if p["told"]["omega_at_floor"] and ', "if ", [COUNTED, ENVELOPES]),
+    ("event 3188", "a department of fewer than five items does not say that it is at the floor", F, ' and p["told"]["items"] >= FEW}', "}", [COUNTED]),
+    ("event 3188", "the envelope says if more than half of its SKUs rest on their department", F, "more = 2 * sum(", "more = sum(", [HALF]),
     ("E4.2, E4.6", "the items without an own-item estimate are counted", F, 'sum(x["beta_own_item"] is None for x in sku_report)', "0", [ENVELOPES]),
     ("E4.2", "the label without a drawn SKU", F, "label = {} if drawn else", "label = {} if True else", ["test_without_a_drawn_sku_the_elasticity_has_no_envelope_and_says_so"]),
     ("E4.3", "a level's three parts read expected demand", F, 'demand = of("primary", "log_expected_demand")\n    return as_factors(rules.envelope(of("primary", "se"), [of(kind, "log_expected_demand") - demand', 'demand = of("primary", "level")\n    return as_factors(rules.envelope(of("primary", "se"), [of(kind, "level") - demand', ["test_under_zero_inflation_the_level_envelope_is_that_of_expected_demand"]),
@@ -127,14 +145,15 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E6.1", "list is always allowed", R, "if m_lo <= m <= m_hi or j == LIST", "if m_lo <= m <= m_hi", ["test_allowed_levels_are_the_grid_inside_the_bounds_and_list"]),
     ("E6.1", "the items at or beyond a bound", F, '"m_lo": ((x > 0) & (x <= lo))', '"m_lo": ((x > 0) & (x < lo))', [TRAIN]),
     ("E6.1", "the share of lasting changes at a level", F, "else (x > 0) & (x <= m)].mean()", "else (x > 0) & (x < m)].mean()", ["test_how_much_of_each_allowed_level_rests_on_lasting_changes"]),
-    ("E6.1", "the perishable SKUs without a level below list", F, 'perishable = [d for x, d in zip(classes, depts, strict=True) if x != "non_perishable"]', "perishable = list(depts)", ["test_a_perishable_sku_has_no_markdown_if_its_department_allows_no_level_below_list"]),
-    ("E6.1, E6.5", "the question above half of them", F, 'listed_only["skus"] > listed_only["perishable_skus"] / 2', 'listed_only["skus"] >= listed_only["perishable_skus"] / 2', ["test_what_hari_is_asked_and_from_which_share_on"]),
+    ("E6.1", "the perishable SKUs without a level below list", F, 'perishable = sum(x != "non_perishable" for x, dept', "perishable = sum(True for x, dept", ["test_a_perishable_sku_has_no_markdown_if_its_department_allows_no_level_below_list"]),
+    ("E6.1, E6.5", "the question above half of them", F, '> sum(x["perishable_skus"] for x in markdowns) / 2', '>= sum(x["perishable_skus"] for x in markdowns) / 2', ["test_what_hari_is_asked_and_from_which_share_on"]),
     ("E6.2, E6.3", "one day in a hundred lies at or beyond a bound", R, "ONE_IN = 100 ", "ONE_IN = 20 ", ["test_price_bounds_are_charged_ratios_with_one_day_in_a_hundred_beyond"]),
 
     ("E7.1", "the test stores' fit holds beta_tilde", F, '"test stores"), depts, [p["beta"] for p in fits["primary"]]', '"test stores"), depts, [p["beta"] * 0.8 for p in fits["primary"]]', [TEST_FIT]),
     ("E7.1", "it estimates no elasticity", F, FIT, FIT.replace(", elasticity=elasticity", ""), [TEST_FIT]),
     ("E7.1", "it drops suspect days", F, MASK, 'mask = s.mask(keep_suspect=kind in ("keeps_suspect_days", "test stores"))', [TEST_FIT]),
     ("E7.2 to E7.5", "the question above 5% of the train-and-dev item-stores", F, 'held["floored"] > 0.05 * held["item_stores"]', 'held["floored"] >= 0.05 * held["item_stores"]', ["test_what_hari_is_asked_and_from_which_share_on"]),
+    ("E7.2 to E7.5", "that question is not about the test stores' count", F, '"dispersion_limits": {"train_and_dev": held,', '"dispersion_limits": {"train_and_dev": test_stores["report"]["dispersion_limits"],', ["test_only_the_train_and_dev_stores_count_can_ask_the_dispersion_question"]),
     ("E7.2", "floored item-stores are scored at the floor too", F, '"at_k_min": score(np.full(len(log_k), math.log(K_MIN)))', '"at_k_min": score(log_k)', ["test_a_floored_item_store_is_scored_at_the_floor_and_at_its_estimate"]),
 
     ("event 2929", "a world's k is at most 1,000,000", F, 'min(max(p["k_hat"][j], K_MIN), K_MAX)', 'max(p["k_hat"][j], K_MIN)', ["test_the_dispersion_a_world_gets_is_held_between_the_floor_and_the_ceiling"]),
@@ -159,7 +178,7 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E10.1", "that spread is over the train worlds", W, 'for w in worlds.values() if w.raw["family"] == "train"])', "for w in worlds.values()])", ["test_the_draws_spread_is_set_beside_the_departments_standard_error"]),
     ("E10.1", "nominal train and dev worlds only", W, 'if w.raw["family"] not in want or w.raw["shift"] or w.raw["variants"]:', "if False:", ["test_only_nominal_train_and_dev_worlds_of_this_parameter_file_are_read"]),
     ("E10.1", "no world is given twice", W, 'first.setdefault(w.raw["world_id"], f)', "first.setdefault(f, f)", ["test_a_world_given_twice_is_refused"]),
-    ("E10.1", "more than a tenth of corners is too many", W, "data > CORNER_LIMIT", "data >= CORNER_LIMIT", ["test_only_more_than_a_tenth_of_corners_is_too_many"]),
+    ("E10.1", "more than a tenth of corners is too many", W, 'corners["data"]["share"] > CORNER_LIMIT', 'corners["data"]["share"] >= CORNER_LIMIT', ["test_only_more_than_a_tenth_of_corners_is_too_many"]),
     ("E10.1", "a department's standard error is relative to beta_d", F, "math.sqrt(f.cov[d, d]) / abs(f.theta[d])", "math.sqrt(f.cov[d, d])", ["test_the_files_have_the_documented_form"]),
     ("E10.1", "estimates with the wrong sign are counted", W, "sum(b >= 0 for b in v)", "sum(b >= 1 for b in v)", ["test_wrong_signs_and_worlds_are_counted"]),
 
@@ -170,6 +189,8 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("E11.1", "the item-stores that never sold are counted", F, '"no_sale": int((s.mu_bar == 0).sum())', '"no_sale": 0', ["test_an_item_store_that_never_sells_is_counted_and_has_no_suspect_day"]),
     ("E11.2", "28 days or more", F, "DEEP_DAYS = 28 ", "DEEP_DAYS = 1 ", ["test_deep_discounts_are_compared_with_the_cap_in_two_ranges"]),
     ("E11.2", "two ranges, 0.70 the last of the upper", F, '"0.50 to 0.70": (50, 70)', '"0.50 to 0.70": (50, 80)', ["test_a_deep_discount_is_a_day_that_is_not_suspect_in_one_of_two_ranges"]),
+    ("E11.2", "the largest is given with its days and units", F, '"the_largest": max(rows, key=lift)', '"the_largest": rows[0]', ["test_deep_discounts_are_compared_with_the_cap_in_two_ranges"]),
+    ("E11.2, D-0329", "those three are one item's and closed", F, '{"items": 1, "item": sku["item"],', '{"item": sku["item"],', [NO_NUMBER]),
     ("E11.2", "units expected at the reference price", F, "at_reference = np.exp(eta - f.elasticity[s.data.item][:, None] * s.data.q)", "at_reference = np.exp(eta)", ["test_deep_discounts_are_compared_with_the_cap_in_two_ranges"]),
     ("E11.2", "no suspect day", F, "s.listed & s.fitting & ~s.suspect\n    ranges", "s.listed & s.fitting\n    ranges", ["test_a_deep_discount_is_a_day_that_is_not_suspect_in_one_of_two_ranges"]),
     ("E11.2", "the selected one is counted from its selection fit too", F, '{"candidates": [r["source_counts"] for r in rows], **counts}', '{"candidates": [r["source_counts"] for r in rows if r is not chosen], **counts}', ["test_source_counts_are_given_under_every_specification_and_fit"]),
@@ -186,8 +207,24 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("D-0307", "nothing of the fit is printed", F, "    started, folder, closed = ", "    print(folder)\n    started, folder, closed = ", ["test_nothing_of_the_fit_is_printed"]),
     ("D-0307", "a refused row of sales is reported without its item", D, "raise ValueError(refused.format(SALES, purpose, store)) from None", "raise ValueError(refused.format(SALES, purpose, store) + item) from None", ["test_a_refused_row_of_sales_is_reported_without_its_item_or_a_value"]),
     ("D-0307", "a refused price is reported without its value", D, "is not a number of cents above 0\") from None", "is not a number of cents above 0: {price}\") from None", ["test_a_refused_price_is_reported_without_its_item_or_its_value"]),
-    ("event 2914", "fewer than five items give their count only", F, "FEW, TOO_FEW = 5,", "FEW, TOO_FEW = 1,", ["test_a_group_of_fewer_than_five_items_gives_its_count_and_no_value"]),
-    ("event 2914", "five are enough", W, "if len(mass) >= few", "if len(mass) > few", ["test_groups_of_fewer_than_five_skus_give_their_count_only"]),
+    ("D-0329", "four items are too few", F, "FEW, WHOLE = 5,", "FEW, WHOLE = 4,", [NO_NUMBER, FORM, RULE, WORLDS]),
+    ("D-0329", "five items are enough", F, "in range(1, FEW)", "in range(1, FEW + 1)", [FORM, RULE]),
+    ("D-0329", "one item is too few", F, "in range(1, FEW)", "in range(2, FEW)", [NO_NUMBER, FORM, RULE, WORLDS]),
+    ("D-0329", "a table that adds up to a printed total shows no group beside a small one", F, "if any(map(small, x.get(by, {}).values())):", "if False:", [SUMS, SUBTRACTION]),
+    ("D-0329", "a table by department adds up as one by class does", F, 'for by in ("by_class", "by_dept"):', 'for by in ("by_class",):', [SUMS, SUBTRACTION]),
+    ("D-0329", "with too few SKUs of one drawn source the number over both is left out", F, 'if any(map(small, x.get("by_source", {}).values())):', "if False:", [SUBTRACTION]),
+    ("D-0329", "beside a small department the others do not say how many of their SKUs are drawn", F, "for group in x] if any(map(small, x)) else [", "for group in x] if False else [", [SUBTRACTION, WORLDS]),
+    ("D-0329", "the sources are counted by groups of a class", F, 'count = lambda found: {"items": len(found), ', "count = lambda found: {", [SUMS]),
+    ("D-0329", "only the open part of a record goes to result.json", F, "published(json.loads(json.dumps(record, default=plain))) | beside", "json.loads(json.dumps(record, default=plain)) | beside", [NO_NUMBER, FORM, WORLDS]),
+    ("D-0329", "the whole record is under blobs/", F, 'write(Path(out) / "blobs" / WHOLE, record)', 'write(Path(out) / "blobs" / WHOLE, published(record))', [NO_NUMBER, FORM, WORLDS]),
+    ("D-0329", "no record at all of fewer than five items", F, "if len(c.items) < FEW:", "if False:", ["test_with_fewer_than_five_items_in_all_there_is_no_record"]),
+    ("D-0329", "what is said of a department's fit is a group's", F, '{"items": len(s.items), "half_decrement"', '{"half_decrement"', [NO_NUMBER, FORM]),
+    ("D-0329", "so is its line of estimates", F, '{"dept": d, "items": len(p["items"]), "beta_d"', '{"dept": d, "beta_d"', [NO_NUMBER, FORM]),
+    ("D-0329", "and its correlation of levels", F, '{"items": len(p["items"]), "mean_pairwise": mean', '{"mean_pairwise": mean', [FORM]),
+    ("D-0329", "the lifts above 8 are counted by groups of a source", F, '{"items": len(each), "skus_with_such_days"', '{"skus_with_such_days"', [FORM]),
+    ("D-0329", "a score of floored item-stores is a group's", F, '{"items": total("floored_items"), "item_stores"', '{"items": 5, "item_stores"', ["test_the_score_of_the_floored_item_stores_stays_closed_if_few_items_are_behind_it"]),
+    ("D-0329", "corners are counted by groups of a source", W, '{"items": int(of.sum()), "sku_worlds"', '{"sku_worlds"', [WORLDS]),
+    ("D-0329", "a department's drawn SKUs are a group of their own", W, '"drawn": {"items": int(mine.sum()), ', '"drawn": {', [WORLDS]),
 
     ("event 2878, N3", "the list of reads comes from the rows converted", D, 'self._record(purpose, "prices", rows, first_day, last_day)', 'self._record(purpose, "prices", Counter({(i, s): 1 for i in items for s in stores}), first_day, last_day)', ["test_a_store_without_a_record_is_not_in_the_list_of_reads"]),
     ("event 2878, N3", "the item rule converts no price", F, 'files.listed(foods, ours + split["test"], first - 7 * m5.R_REF, files.T, "sku_rule")', 'files.prices(list(foods), ours + split["test"], first - 7 * m5.R_REF, files.T, "sku_rule") > 0', ["test_the_reads_follow_the_leakage_rules"]),
@@ -202,6 +239,15 @@ BREAKS = [  # (item, point, file, old, new, tests that must turn red)
     ("lab-calibration", "the residuals' correlation is taken within an item-store", F, "e - (e.sum(axis=1) / np.maximum(on.sum(axis=1), 1))[:, None]", "e", ["test_holdout_checks_are_those_of_the_predicted_distribution"]),
     ("event 2770", "simulated files are refused as M5's", D, "if any(marked) and not simulated:", "if False:", ["test_each_simulated_file_is_refused_on_its_own"]),
     ("D-0151", "the data folder has no default", F, 'p.add_argument("folder", help', 'p.add_argument("folder", nargs="?", default=".", help', ["test_the_data_folder_is_an_argument_without_a_default"]),
+    ("D-0312", "a fit can be started from other values", M, "p.start() if start is None else start", "p.start()", ["test_a_zero_inflated_fit_of_slow_sellers_ends_at_the_same_place_from_any_start"]),
+    ("D-0312", "a recovery run starts its fits from the true values too", V, "for x in (None, truth.start(s, p)))", "for x in (None, None))", ["test_a_fit_that_starts_from_the_true_values_ends_no_higher_and_would_show_if_it_did"]),
+    ("D-0145", "a DATA row's file is one that the ledger has registered", C, "elif file not in registered:", "elif False:", [UNREGISTERED]),
+    ("D-0145", "and that has not changed since", C, "if data_files[file] != registered[file]:", "if False:", [UNREGISTERED]),
+    ("D-0145", "the ledger's last record of a file counts", C, 'for d in ledger("data_add")}', 'for d in reversed(ledger("data_add"))}', ["test_the_ledgers_last_record_of_a_file_counts"]),
+    ("T2.6c round 1", "nothing on real data runs with an old copy of the simulator", F, "if data_origin != ORIGIN[True] and (stale := stale_files()):", "if False:", [STALE]),
+    ("T2.6c round 1", "the fit asks before it reads", F, "    refuse_stale_files(ORIGIN[simulated])\n", "", [STALE]),
+    ("T2.6c round 1", "the check of the worlds asks too", W, '    fit.refuse_stale_files(table["data_origin"])\n', "", [STALE]),
+    ("T2.6c round 1", "the record names the files that differ", F, '"stale_files": stale_files(),', '"stale_files": [],', [STALE]),
     ("protocol 3.4", "one unit makes a day with sales", F, "(y > 0).mean(axis=(1, 2))", "(y > 1).mean(axis=(1, 2))", ["test_one_unit_on_a_tenth_of_the_item_store_days_is_enough_and_less_is_not"]),
 ]
 
@@ -222,7 +268,7 @@ def main(argv) -> None:
     if not (out := os.environ.get("HARNESS_RUN_DIR")):
         p.error("HARNESS_RUN_DIR is not set: start this with ./h run exec")
     git = lambda *words: subprocess.run(["git", *words], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
-    if git("status", "--porcelain", "--", CODE, TESTS, "configs/calibration"):
+    if git("status", "--porcelain", "--", CODE, TESTS, CHECK, "configs/calibration"):
         p.error("commit the code and the tests first: the clones hold the last commit")
     with tempfile.TemporaryDirectory(prefix="breaks_t24a_") as work, ThreadPoolExecutor(a.jobs) as pool:
         clones = Queue()
