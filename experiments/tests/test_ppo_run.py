@@ -37,7 +37,7 @@ def lay(folder, train=TRAIN, curve=CURVE, seeds=(1000,), **changed):
         (folder / name).write_text(json.dumps(content))
         return str(folder / name)
     config = {"arm": "ppo", "store_days": DAYS + 19, "train_worlds": [put(f"t{i}.json", w) for i, w in enumerate(train)],
-              "curve_worlds": [put(f"c{i}.json", w) for i, w in enumerate(curve)], "curve_seeds": list(seeds), "side_by_side": 4,
+              "curve_worlds": [put(f"c{i}.json", w) for i, w in enumerate(curve)], "curve_seeds": list(seeds), "side_by_side": 2,
               "arms_file": put("arms.json", {"fixed_inputs": W.fixed_inputs(TRAIN[0], {})}), "timing": False}
     return put("config.json", {k: v for k, v in (config | changed).items() if v is not None})
 
@@ -59,16 +59,19 @@ def start(patch, rd, config, **more):
 PROFIT = 123456.75
 
 
-@pytest.fixture
-def quick(monkeypatch):
-    """The runner's episode() answers at once, with a profit that is easy to find. Gives the calls it got."""
-    calls = []
-
+def answers(calls):
+    """In the place of the runner's episode(): it answers at once, with a profit that is easy to find, and writes down what it was asked."""
     def episode(arm, world_path, seed, campaign, run_dir, train_seed=None, checkpoint=None):
         calls.append((arm, world_path.name, seed, campaign, train_seed, ev.sha256(checkpoint)))
         return {"summary": {"world_id": json.loads(world_path.read_text())["world_id"], "eval_seed": seed, "profit": PROFIT, "days_run": 10},
                 "process": {"files": {"checkpoint.pt": ev.sha256(checkpoint)}}, "trajectory": {"sales": [[PROFIT]]}}
-    monkeypatch.setattr(ev, "episode", episode)
+    return episode
+
+
+@pytest.fixture
+def quick(monkeypatch):
+    calls = []
+    monkeypatch.setattr(ev, "episode", answers(calls))
     return calls
 
 
@@ -98,22 +101,36 @@ def test_the_arms_file_holds_no_weights_of_its_own(tmp_path):
 # ------------------------------------------------------------------ one training run, twice with one seed
 @pytest.fixture(scope="module")
 def files(tmp_path_factory):
-    return lay(tmp_path_factory.mktemp("files"))
+    return lay(tmp_path_factory.mktemp("files"), seeds=(1000, 1001))
 
 
 @pytest.fixture(scope="module")
-def run(files, tmp_path_factory):
+def short(tmp_path_factory):
+    """The same with one pair, for the two runs whose curves the runner plays: one episode at a time, for a computer that others use."""
+    return lay(tmp_path_factory.mktemp("short"), curve=CURVE[:1], side_by_side=1)
+
+
+@pytest.fixture(scope="module")
+def trained(files, tmp_path_factory):
+    """A run whose curve is not played, for the tests of what the training and the command write."""
     with pytest.MonkeyPatch.context() as patch:
-        return start(patch, tmp_path_factory.mktemp("one") / "run", files)
+        patch.setattr(ev, "episode", answers([]))
+        return start(patch, tmp_path_factory.mktemp("trained") / "run", files)
 
 
 @pytest.fixture(scope="module")
-def official(files, tmp_path_factory):
+def run(short, tmp_path_factory):
+    with pytest.MonkeyPatch.context() as patch:
+        return start(patch, tmp_path_factory.mktemp("one") / "run", short)
+
+
+@pytest.fixture(scope="module")
+def official(short, tmp_path_factory):
     """The same training seed again, in a process of its own and as an official run."""
     rd = tmp_path_factory.mktemp("two") / "run"
     small = {k: TINY[k] for k in ("n_stores", "n_steps", "n_minibatches", "n_epochs")}
     code = f"from experiments.ppo import run, train\ntrain.HP |= {small}\nrun.main()"
-    out = subprocess.run([sys.executable, "-c", code], cwd=ev.ROOT, env=variables(rd, files, HARNESS_RUN_KIND="official"),
+    out = subprocess.run([sys.executable, "-c", code], cwd=ev.ROOT, env=variables(rd, short, HARNESS_RUN_KIND="official"),
                          capture_output=True, text=True, check=False)
     assert out.returncode == 0, out.stderr
     return rd
@@ -123,27 +140,27 @@ def result(rd):
     return json.loads((rd / "result.json").read_text())
 
 
-def test_a_run_writes_its_twenty_checkpoints_and_their_sha256_under_blobs(run):
-    res = result(run)
+def test_a_run_writes_its_twenty_checkpoints_and_their_sha256_under_blobs(trained):
+    res = result(trained)
     assert [(c["checkpoint"], c["file"], c["rollout"], c["store_days"]) for c in res["checkpoints"]] == [
         (k, f"blobs/checkpoints/{k:02d}.pt", k, 20 * k) for k in range(1, 21)]
-    assert [c["sha256"] for c in res["checkpoints"]] == [sha(run / c["file"]) for c in res["checkpoints"]]
+    assert [c["sha256"] for c in res["checkpoints"]] == [sha(trained / c["file"]) for c in res["checkpoints"]]
     assert len({c["sha256"] for c in res["checkpoints"]}) == 20
-    assert not [f for f in run.rglob("*.pt") if f.parent != run / "blobs/checkpoints"]
+    assert not [f for f in trained.rglob("*.pt") if f.parent != trained / "blobs/checkpoints"]
     for c in res["checkpoints"]:
-        ck = torch.load(run / c["file"], weights_only=False)
+        ck = torch.load(trained / c["file"], weights_only=False)
         still = [f"{n}[{i - list(ck['names']).index(n)}]" for i, n in enumerate(ck["names"]) if ck["c_run"][i]]
         assert (ck["rollout"], ck["store_days"], ck["train_seed"]) == (c["rollout"], c["store_days"], SEED) and c["never_varied"] == still
 
 
-def test_the_run_trains_what_attempt_0s_train_gives_and_counts_the_store_days_that_it_used(run):
+def test_the_run_trains_what_attempt_0s_train_gives_and_counts_the_store_days_that_it_used(trained):
     """Acceptance 7: writing the episodes down changes no weight. The budget of 419 store-days holds 20 whole rollouts."""
     straight = P.train(views(TRAIN[0]), TRAIN, P.FIXED_G1, SEED, 20, hp=TINY)
-    assert all(same(ck, torch.load(run / f"blobs/checkpoints/{k:02d}.pt", weights_only=False)) for k, ck in enumerate(straight, 1))
-    assert result(run)["metrics"]["store_days"] == DAYS
+    assert all(same(ck, torch.load(trained / f"blobs/checkpoints/{k:02d}.pt", weights_only=False)) for k, ck in enumerate(straight, 1))
+    assert result(trained)["metrics"]["store_days"] == DAYS
 
 
-def test_every_training_episode_is_on_file_with_its_slot_its_seed_and_its_world(run):
+def test_every_training_episode_is_on_file_with_its_slot_its_seed_and_its_world(trained):
     """Event 2229. The expected list is drawn here by the rule in SkuVec: a seed and then a world for each start, store by store.
     Episodes have 10 days, so both stores start anew after every tenth step, the last time after the last one."""
     rng, want = np.random.default_rng([SEED, 1]), []
@@ -151,27 +168,32 @@ def test_every_training_episode_is_on_file_with_its_slot_its_seed_and_its_world(
         for slot in (0, 1):
             seed = int(rng.integers(2**32, 2**62))
             want.append((slot, seed, f"train-{int(rng.integers(3))}"))
-    got = lines(run, "blobs/training_episodes.jsonl")
+    got = lines(trained, "blobs/training_episodes.jsonl")
     assert [(e["slot"], e["episode_seed"], e["world_id"]) for e in got] == want
     assert [e["store_days"] for e in got] == [10] * (len(want) - 2) + [0, 0]
-    res = result(run)
+    res = result(trained)
     assert res["train_worlds"] == {f"train-{i}": {"episodes": sum(e["world_id"] == f"train-{i}" for e in got),
                                                   "store_days": sum(e["store_days"] for e in got if e["world_id"] == f"train-{i}")} for i in range(3)}
     assert res["metrics"]["train_worlds"] == 3 and res["metrics"]["train_episodes"] == len(want)
 
 
+def test_the_records_of_the_curve_stand_by_checkpoint_world_and_seed(trained):
+    """The last checkpoint's episodes come last: of several records of one pair the later analyses keep the last."""
+    order = [(k, w["world_id"], s) for k in range(1, 21) for w in CURVE for s in (1000, 1001)]
+    for name in ("episodes.jsonl", "arm_process.jsonl"):
+        assert [(e["checkpoint"], e["world_id"], e["eval_seed"]) for e in lines(trained, name)] == order
+    assert result(trained)["metrics"]["curve_episodes"] == 80
+
+
 def test_every_point_of_the_curve_is_played_by_the_runner_from_the_file_of_its_checkpoint(run):
-    """D-0345: the profit and 5.1's four counts are those of the checkpoint on file, and each record names it. The last checkpoint's
-    episodes come last: of several records of one pair the later analyses keep the last."""
+    """D-0345: the profit and 5.1's four counts are those of the checkpoint on file, and each record names it."""
     eps, played = lines(run, "episodes.jsonl"), lines(run, "arm_process.jsonl")
-    order = [(k, w["world_id"], 1000) for k in range(1, 21) for w in CURVE]
-    assert [(e["checkpoint"], e["world_id"], e["eval_seed"]) for e in eps] == [(e["checkpoint"], e["world_id"], e["eval_seed"]) for e in played] == order
-    assert [p["files"]["checkpoint.pt"] for p in played] == [result(run)["checkpoints"][k - 1]["sha256"] for k, *_ in order]
+    assert [e["checkpoint"] for e in eps] == list(range(1, 21))
+    assert [p["files"]["checkpoint.pt"] for p in played] == [c["sha256"] for c in result(run)["checkpoints"]]
     for e in (*eps[:2], *eps[-2:]):
-        w = next(w for w in CURVE if w["world_id"] == e["world_id"])
-        [beside] = X.evaluate(torch.load(run / f"blobs/checkpoints/{e['checkpoint']:02d}.pt", weights_only=False), w, [1000])
+        [beside] = X.evaluate(torch.load(run / f"blobs/checkpoints/{e['checkpoint']:02d}.pt", weights_only=False), CURVE[0], [1000])
         assert {k: e[k] for k in PLAYED} == {k: beside[k] for k in PLAYED} and (e["arm"], e["train_seed"]) == ("ppo", SEED)
-    assert set(eps[0]) - {"checkpoint"} >= set(ev.INPUT_COUNTS) and result(run)["metrics"]["curve_episodes"] == 40
+    assert set(eps[0]) - {"checkpoint"} >= set(ev.INPUT_COUNTS)
     assert "profit" not in (run / "result.json").read_text()  # counts only, as in the runner's result.json (4.2)
 
 
@@ -180,7 +202,7 @@ def test_two_runs_with_one_seed_write_the_same_files(run, official):
     run write in addition."""
     names = {str(f.relative_to(run)) for f in run.rglob("*") if f.is_file()}
     more = {str(f.relative_to(official)) for f in official.rglob("*") if f.is_file()} - names
-    assert more == {f"blobs/trajectories/{k:02d}__{w['world_id']}__seed1000.npz" for k in range(1, 21) for w in CURVE}
+    assert more == {f"blobs/trajectories/{k:02d}__{CURVE[0]['world_id']}__seed1000.npz" for k in range(1, 21)}
     assert {f for f in names if (run / f).read_bytes() != (official / f).read_bytes()} == {"result.json", "arm_process.jsonl"}
     one, two = ({k: v for k, v in result(rd).items() if k != "seconds"} for rd in (run, official))
     assert one == two and set(result(run)["seconds"]) == {"training", "curve"}
@@ -190,12 +212,18 @@ def test_two_runs_with_one_seed_write_the_same_files(run, official):
         assert a == b
 
 
-def test_the_run_names_every_file_that_it_uses_by_its_sha256(run, files):
-    config, listed = json.loads(Path(files).read_text()), result(run)["files"]
+def test_an_official_run_keeps_the_trajectory_of_every_episode(tmp_path, monkeypatch, quick):
+    rd = start(monkeypatch, tmp_path / "run", lay(tmp_path / "files"), HARNESS_RUN_KIND="official")
+    kept = {f.name: np.load(f)["sales"].tolist() for f in (rd / "blobs/trajectories").iterdir()}
+    assert kept == {f"{k:02d}__{w['world_id']}__seed1000.npz": [[PROFIT]] for k in range(1, 21) for w in CURVE}
+
+
+def test_the_run_names_every_file_that_it_uses_by_its_sha256(trained, files):
+    config, listed = json.loads(Path(files).read_text()), result(trained)["files"]
     named = [files, config["arms_file"], *config["train_worlds"], *config["curve_worlds"]]
     code = ["experiments/ppo/run.py", "experiments/ppo/train.py", "experiments/evaluate.py", "experiments/arms/ppo.py",
             *(str(f.relative_to(ev.ROOT)) for f in (ev.ROOT / "src/storegym").rglob("*.py"))]
-    assert listed == {f: sha(ev.ROOT / f) for f in (*named, *code)} and result(run)["config"] == config
+    assert listed == {f: sha(ev.ROOT / f) for f in (*named, *code)} and result(trained)["config"] == config
 
 
 # ------------------------------------------------------------------ the run that E is worked out from
@@ -288,6 +316,13 @@ def test_a_curve_world_that_the_loader_refuses_stops_the_run_before_it_trains(tm
     """Otherwise it would show only after the hours of training."""
     with pytest.raises(ValueError, match="holding_rate"):
         start(monkeypatch, tmp_path / "run", lay(tmp_path / "files", curve=[CURVE[0], CURVE[1] | {"holding_rate": -1}]))
+
+
+def test_a_dev_world_among_the_train_worlds_stops_the_training(tmp_path, monkeypatch, quick):
+    """4.3: "train worlds only". The train view refuses it (D-0134), and the wrapper around the view lets the refusal through."""
+    with pytest.raises(PermissionError, match="train view"):
+        start(monkeypatch, tmp_path / "run", lay(tmp_path / "files", train=[TRAIN[0], TRAIN[1] | {"family": "dev"}]))
+    assert not quick and not (tmp_path / "run/result.json").exists()
 
 
 def test_a_storegym_that_is_not_the_sources_stops_the_run(tmp_path, monkeypatch, untrained, capfd):

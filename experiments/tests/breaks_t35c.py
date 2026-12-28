@@ -5,7 +5,8 @@ breaks_t42d.py. Not a test module: pytest does not collect it. Run from the repo
 
 Each break is an exact text replacement, whose text must occur exactly once in its file, in a copy of the checkout. The tests named
 beside it run against that copy up to the first failure, and against an unchanged copy, which must pass. A break is caught when a test
-fails (pytest exit 1). Three are tried at a time. Writes result.json, with the tests that failed, into $HARNESS_RUN_DIR."""
+fails (pytest exit 1). Three are tried at a time, or as many as an argument says: on a busy computer 1. Writes result.json, with the
+tests that failed, into $HARNESS_RUN_DIR."""
 import json
 import os
 import shutil
@@ -55,10 +56,12 @@ BREAKS = [  # file, old text, new text, test file, the names of the tests that s
     (RUN, "        file.write_bytes(buffer.getvalue())\n", "        torch.save(ck, file)\n", TR, "twenty_checkpoints"),
     (RUN, 'ck["c_run"], strict=True) if still]', 'ck["c_run"], strict=True) if not still]', TR, "twenty_checkpoints"),
     (RUN, "checkpoint=raw[k])", "checkpoint=raw[-1])", TR, "every_point"),
-    (RUN, "product(range(len(raw)), ", "product(range(len(raw))[::-1], ", TR, "every_point"),
+    (RUN, "product(range(len(raw)), ", "product(range(len(raw))[::-1], ", TR, "stand_by_checkpoint"),
+    (RUN, 'config["curve_worlds"], config["curve_seeds"]))', 'config["curve_worlds"][:1], config["curve_seeds"]))', TR, "stand_by_checkpoint"),
     (RUN, "train_seed=seed, checkpoint=", "train_seed=None, checkpoint=", TR, "timed_plays"),
     (RUN, 'campaign = ev.ledger_record(run_dir.name).get("campaign")', "campaign = None", TR, "timed_plays"),
-    (RUN, "            if official:\n", "            if False:\n", TR, "two_runs_with_one_seed"),
+    (RUN, "            if official:\n", "            if False:\n", TR, "keeps_the_trajectory"),
+    (RUN, "trajectories / f\"{k + 1:02d}__", "trajectories / f\"{k:02d}__", TR, "keeps_the_trajectory"),
     (RUN, "            if not timing:\n", "            if True:\n", TR, "timed_plays"),
     (RUN, "[name for name in names if after[name] != before[name]]", "[]", TR, "changes_while"),
     (RUN, "before[name]] + ev.stale_files():", "before[name]]:", TR, "installed_anew"),
@@ -138,7 +141,7 @@ def main():
     if wrong := [(f, old) for f, old, *_ in BREAKS if (ROOT / f).read_text().count(old) != 1]:
         raise SystemExit(f"these texts must occur exactly once in their files: {wrong}")
     same = sorted({(file, names) for *_, file, names in BREAKS})
-    with ThreadPool(3) as pool:
+    with ThreadPool(int(sys.argv[1]) if sys.argv[1:] else 3) as pool:
         base = pool.starmap(judge, [(RUN, "", "", file, names) for file, names in same], 1)
         if any(r["exit"] for r in base):
             raise SystemExit(f"the unchanged copy does not pass, so no break can be judged: {[r for r in base if r['exit']]}")
