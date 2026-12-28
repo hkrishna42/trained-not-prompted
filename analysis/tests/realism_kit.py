@@ -1,16 +1,25 @@
 """For the tests of analysis/realism: made-up records and sides, and a slow second implementation of the comparisons, written
 from docs/review_responses/T2.10a-definitions.md. It works every item-store day out by itself, with scipy's negative binomial,
-adds the days of a list of price weeks one by one, and shares no code with analysis/realism/compare.py. Every value here is
-made up; nothing is data.
+adds the days of a list of price weeks one by one, and shares no code with analysis/realism/compare.py. Then a finished run of
+T2.4's program on simulated sales, and a folder of worlds made from it. Every value here is made up; nothing is data.
 """
+import json
 import math
+import sys
+import tempfile
+from functools import cache
+from pathlib import Path
 
 import numpy as np
+import pytest
 from scipy.optimize import brentq
 from scipy.stats import nbinom, norm, t
 
-from analysis.calibration import rules
+from analysis.calibration import fit, m5, model, rules, simulate
 from analysis.realism import compare
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "tests" / "calibration"))
+import runkit  # T2.4a's own kit, which writes a world as fit.py's docstring says
 
 WINDOW = 180
 
@@ -141,3 +150,66 @@ def factor_of(n):
 def point_95(distances):
     """The smallest of the distances that at least 95% of them stay within."""
     return next(x for x in sorted(distances) if sum(d <= x for d in distances) >= 0.95 * len(distances))
+
+
+# ---------------------------------------------------------------- a finished run of T2.4, and worlds
+LAST_FIT, LAST_DEV = 472, 652  # protocol 3.3 at T = 1,040, by hand
+
+
+class Finished:
+    """What T2.4's program left behind on a simulated set, with the names that runkit.world asks for. Five items in each volume
+    group and at least eight in each department, at six train-and-dev stores. Two specifications stand for the 24, since
+    nothing here asks how one is chosen. "?" stands in the files wherever the report may not look: code that converts one
+    fails. The file of the test stores is gone, so opening it fails too."""
+
+    def __init__(self, base):
+        s = {**simulate.load_set("recovery-nb"), "seed": 20279901, "days": 1040, "calendar_days": 1068, "late_items": 0, "promotion_rate": [0.1, 0.2],
+             "items": {"FOODS_1": 9, "FOODS_2": 8, "FOODS_3": 8, "OTHER_1": 1}, "stockout_share": 0.3, "stockout_runs": 1, "stockout_length": 2.0}
+        self.folder, self.out = base / "files", base / "R-20261228-000000-00f17e"
+        self.note = simulate.generate("for the realism report's tests", s, self.folder)
+        self.files = m5.Files(self.folder, simulated=True)
+        self.split, self.stores = m5.split_stores(self.files.states), m5.split_stores(self.files.states)["train_dev"]
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(model, "candidates", lambda: [model.Spec(True, 0, "event_name", 0), model.Spec(**s["spec"])])
+            fit.run(self.folder, runkit.OPERATING, self.out, simulated=True, jobs=1)
+        (self.out / "blobs" / "test_store_parameters.json").unlink()
+        self.blank()
+        self.result, self.parameters = (json.loads((self.out / name).read_text()) for name in ("result.json", "blobs/parameters.json"))
+        self.fitted, self.week = self.parameters["fitted"], self.files.calendar.week
+        self.skus, self.items = self.fitted["skus"], [x["item"] for x in self.fitted["skus"]]
+
+    def blank(self):
+        weeks = self.files.calendar.weeks[:self.files.calendar.week[LAST_DEV - 1] + 1]
+        for name, store_at, may_see in ((m5.SALES, 4, lambda cells: 6 + LAST_DEV), (m5.PRICES, 0, lambda cells: 4 if cells[2] in weeks else 3)):
+            head, *lines = (self.folder / name).read_text().splitlines()
+            rows = [line.split(",") for line in lines]
+            keep = [may_see(c) if c[store_at] in self.stores else 6 if name == m5.SALES else 3 for c in rows]
+            (self.folder / name).write_text("\n".join([head, *(",".join(c[:n] + ["?"] * len(c[n:])) for c, n in zip(rows, keep, strict=True))]) + "\n")
+        result = json.loads((self.out / "result.json").read_text())
+        result["inputs"]["sha256"] |= {name: fit.sha256(self.folder / name) for name in (m5.SALES, m5.PRICES)}
+        (self.out / "result.json").write_text(json.dumps(result))
+
+
+@cache
+def finished():
+    """Made once for all tests, which leave it as it is."""
+    folder = tempfile.TemporaryDirectory()
+    made = Finished(Path(folder.name))
+    made.kept = folder  # deleted with the object, when Python ends
+    return made
+
+
+def write_worlds(folder, worlds: dict, parameters) -> Path:
+    """A set of worlds as scripts/worlds.py writes one, as far as the report reads it: open/dev/ and index.json. worlds: {store:
+    world}. There is no sealed/ to be opened."""
+    entries = []
+    (folder / "open" / "dev").mkdir(parents=True)
+    for store, w in worlds.items():
+        name = f"{store}-{LAST_FIT + 1}-1"
+        path = folder / "open" / "dev" / f"{name}.json"
+        path.write_text(json.dumps({**w, "world_id": name}) + "\n")
+        entries.append({"path": f"open/dev/{name}.json", "world_id": name, "family": w["family"], "store": store, "first_day": LAST_FIT + 1, "draw": 1, "sha256": fit.sha256(path)})
+    others = [{"path": f"{top}/{x}.json", "world_id": x, "family": family, "store": store, "first_day": first, "draw": 1, "sha256": "not looked at"}
+              for top, family, store, first in (("open/train", "train", next(iter(worlds)), 265), ("sealed/test", "test", "SIM_CA_2", 681)) for x in [f"{store}-{first}-1"]]
+    (folder / "index.json").write_text(json.dumps({"data_origin": "simulated", "inputs": {"params": fit.sha256(parameters)}, "worlds": [*others, *entries]}))
+    return folder
