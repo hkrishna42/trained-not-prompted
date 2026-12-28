@@ -98,21 +98,21 @@ def windows(store, rate, **kw):
 
 def test_an_item_at_a_store_counts_once_however_many_worlds_it_is_in():
     """prof-or T3.1 r3 J1, D-0383: three item-stores in seven worlds are 21 SKUs of worlds, and three are fewer than 20."""
-    got = D.summary([*windows("CA_1", [NEAR, FAR, FAR]), MEDIUM])
+    got = D.summary([*windows("SIM_A1", [NEAR, FAR, FAR]), MEDIUM])
     short = got["short"]
     assert (short["sku_worlds"], short["item_stores"]) == (21, 3)
     assert (short["in_gap"], short["item_stores_in_gap"], short["share"]) == (7, 1, pytest.approx(1 / 3))
     assert short["item_stores_at_1_a_day_or_more"] == 2                                         # behind the median
     assert got["revisit_the_count"] == "prof-or rules"
     # the same items at another store are other item-stores
-    assert D.summary([*windows("CA_1", [NEAR, FAR, FAR]), *windows("TX_1", [NEAR, FAR, FAR])])["short"]["item_stores"] == 6
+    assert D.summary([*windows("SIM_A1", [NEAR, FAR, FAR]), *windows("SIM_B1", [NEAR, FAR, FAR])])["short"]["item_stores"] == 6
 
 
 def test_a_figure_with_fewer_than_20_item_stores_behind_it_is_prof_ors_to_rule_on():
     def revisit(*worlds):
         return D.summary(worlds)["revisit_the_count"]
-    assert revisit(*windows("CA_1", [FAR] * 10), *windows("TX_1", [FAR] * 10), MEDIUM) is False
-    assert revisit(*windows("CA_1", [FAR] * 19), MEDIUM) == "prof-or rules"
+    assert revisit(*windows("SIM_A1", [FAR] * 10), *windows("SIM_B1", [FAR] * 10), MEDIUM) is False
+    assert revisit(*windows("SIM_A1", [FAR] * 19), MEDIUM) == "prof-or rules"
     assert revisit(world([NEAR] * 19), MEDIUM) == "prof-or rules"                               # too few to say yes, too
     assert revisit(world([0.9] + [FAR] * 19), MEDIUM) == "prof-or rules"                        # 20 behind the share, 19 behind the median
     assert revisit(world([FAR] * 20)) == "prof-or rules"                                        # no medium-life SKU at all
