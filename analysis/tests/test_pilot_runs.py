@@ -237,6 +237,17 @@ def test_no_closed_part_of_the_ceiling_follows_from_the_open_ones(lab, small_gro
     assert there == kinds | ({"all that are not exact"} if whole else set())
 
 
+@pytest.mark.parametrize(("plans", "kinds"), [
+    (("exact", "exact", "age-blind-3", "restricted", "restricted", "restricted"), {"all that are not exact", "base-stock", "age-aware"}),
+    (("exact", "restricted", "restricted", "base-stock-7", "base-stock-7", "base-stock-7"), {"age-blind", "base-stock", "age-aware"})])
+def test_the_plan_of_one_item_does_not_follow_from_the_kinds_beside_it(lab, small_groups, plans, kinds):
+    """At a limit of 2, where the smallest open kind is closed with the one item. Else the age-blind item of the first store would be all that are not exact less the
+    restricted ones, and the exact item of the second would be the whole store less the two kinds."""
+    small_groups(2)
+    o, _ = lab.read("first", [lab.run("naive"), lab.run("oracle", plans=plans), lab.run("hindsight")])
+    assert {r["kind"] for r in rows(o, "ceiling") if "over_D" in r} == kinds
+
+
 def test_what_stands_by_item_is_closed(lab):
     o, closed = lab.read("first", lab.references())
     got = {r["item"]: (r["class"], r["D"], r["share_of_gap"]) for r in rows(closed, "gap_by_sku")}
@@ -277,7 +288,7 @@ def test_naive_ahead_of_the_planner(lab, small_groups):
     o, closed = lab.read("first", inputs)
     assert one(closed, "naive_ahead") | {"on": ""} == {"on": "", "items": 1, "sku_pairs": 1, "over_D": pytest.approx(2 / 2378)}
     assert [(r["pair"], r["item"], r["amount"], r["plan"]) for r in rows(closed, "naive_ahead_by_sku")] == [(PAIRS[2], 4, 2.0, "exact")]
-    assert one(o, "naive_ahead")["items"] == 1 and not {"sku_pairs", "over_D"} & one(o, "naive_ahead").keys()
+    assert one(o, "naive_ahead")["items"] == 1 and not {"sku_pairs", "over_D"} & one(o, "naive_ahead").keys() and not rows(o, "naive_ahead_by_sku")
     small_groups(1)
     assert one(lab.read("first", inputs)[0], "naive_ahead")["over_D"] == "0.001"
 
@@ -472,6 +483,7 @@ CASES = {  # what the planner's run has otherwise, and the message
     "another sha256": ({"change": tamper("records", world_sha256="0" * 64)}, f"oracle/{AT}/-.*sha256"),
     "constrained": ({"change": tamper("records", base_world_id="D9", pricing_regime="constrained")}, f"oracle/{AT}/-"),
     "another family": ({"change": tamper("records", world_family="train")}, f"oracle/{AT}/-"),
+    "a shifted world": ({"change": tamper("records", base_world_id="D9", shift_family="d_L", shift_level=4)}, f"oracle/{AT}/-.*no development world that this program reads"),
     "no line by item": ({"change": lambda records, skus: skus.pop()}, "oracle/D2-1/1003/-.*no line in by_sku.jsonl"),
     "items that do not add up": ({"change": tamper("skus", profit_by_sku=lambda r: [x + 1 for x in r["profit_by_sku"]])}, f"oracle/{AT}/-.*do not add up"),
     "a line with five items": ({"change": tamper("skus", profit_by_sku=lambda r: [sum(r["profit_by_sku"][:2]), *r["profit_by_sku"][2:]])}, f"oracle/{AT}/-.*number of SKUs"),
@@ -501,8 +513,9 @@ def test_the_arms_that_a_mode_reads(lab):
     lab.refused("versions", [*inputs[:3], inputs[4]], "oracle-list")
 
 
-def test_the_number_of_worlds(lab):
+def test_the_worlds_and_the_seeds_are_the_evaluators(lab):
     lab.refused("first", lab.references(on=("D1-1",)), "1 dev world.*2")
+    lab.refused("first", lab.references(seeds=(1001, 1002, 1003)), "naive.*1000")
 
 
 def test_the_world_file(lab):
@@ -993,20 +1006,23 @@ def test_the_bite_check_reads_the_planner_alone(lab):
 
 
 # ------------------------------------------------------------------------------------------------- all of it on simulated stores
+def by_the_runner(lab, arm, paths, kind="dev", campaign=None):
+    """The runner's run of an arm on these worlds, each with one seed, and its start and its end in the ledger. (its ID, its folder)."""
+    run, cmd = f"R-{arm}", ["-m", "experiments.evaluate", "--arm", arm, "--world", *map(str, paths), "--seeds", str(TIMES[0]), *(["--campaign", campaign] if campaign else [])]
+    lab.event("run_start", "run-operator", {"run_id": run, "arm": arm, "kind": kind, "worlds": "dev", "campaign": campaign, "inputs": [], "freezes": {}, "config_sha": None,
+                                            "seed": None, "cmd": ["python", *cmd]})
+    folder, done = played(lab.runs.parent, run, *cmd, kind=kind)
+    assert done.returncode == 0, done.stderr
+    lab.event("run_end", "run-operator", {"run_id": run, "exit": 0, "seconds": 1.0, "files": {
+        f.relative_to(folder).as_posix(): {"sha": R.sha(f), "bytes": f.stat().st_size} for f in folder.rglob("*") if f.is_file()}})
+    return run, folder
+
+
 def test_the_reports_on_simulated_stores(simulated, tmp_path):
     """The runner's own files of the four reference arms and of attempt 0, for `first` and `versions`: every figure by pair equals one from those files."""
-    lab, runs = C.Lab(tmp_path / "lab"), {}
-    paths = [str(simulated.root / f"{name}.json") for name in STORES]
+    lab = C.Lab(tmp_path / "lab")
     d = lab.decision(f"Attempt 0 has the sha256 {simulated.digest}.")
-    for arm in ("naive", "oracle", "hindsight", "oracle-list", "heuristic"):
-        cmd = ["-m", "experiments.evaluate", "--arm", arm, "--world", *paths, "--seeds", str(TIMES[0])]
-        run = runs[arm] = f"R-{arm}"
-        lab.event("run_start", "run-operator", {"run_id": run, "arm": arm, "kind": "dev", "worlds": "dev", "campaign": None, "inputs": [], "freezes": {}, "config_sha": None,
-                                                "seed": None, "cmd": ["python", *cmd]})
-        folder, done = played(tmp_path / "lab", run, *cmd)
-        assert done.returncode == 0, done.stderr
-        lab.event("run_end", "run-operator", {"run_id": run, "exit": 0, "seconds": 1.0, "files": {
-            f.relative_to(folder).as_posix(): {"sha": R.sha(f), "bytes": f.stat().st_size} for f in folder.rglob("*") if f.is_file()}})
+    runs = {arm: by_the_runner(lab, arm, [simulated.root / f"{name}.json" for name in STORES])[0] for arm in ("naive", "oracle", "hindsight", "oracle-list", "heuristic")}
     for mode in ("first", "versions"):
         begin(lab, f"R-{mode}")
     lab.save()
@@ -1027,3 +1043,44 @@ def test_the_reports_on_simulated_stores(simulated, tmp_path):
     o = report("versions", runs)
     for arm, name in ("oracle-list", "oracle-list"), ("heuristic", "heuristic, attempt 0"):
         assert float(one(o, "scores", arm=name)["mean"]) == pytest.approx(np.mean([(own[arm][p]["profit"] - own["naive"][p]["profit"]) / d for p, d in gap.items()]), abs=0.00051)
+
+
+def test_the_shifted_worlds_and_the_bite_check_on_simulated_stores(tmp_path):
+    """`move` writes the shifted worlds of two simulated stores, the runner plays the planner on them and on the two without a shift in one official run, and `shifts`
+    reads what it recorded. The three figures are worked out again from the prices that were paid. Two of the nine family-directions, to save time."""
+    lab, index = C.Lab(tmp_path / "lab"), index_of(tmp_path / "set", *STORES)
+    program = PROGRAM.format(1, "from analysis import confirm\nconfirm.DIRECTIONS = [('s_b', 'down'), ('d_L', 'up')]")
+    out, done = played(tmp_path, "R-move", "-c", program, "move", "--index", str(index))
+    assert done.returncode == 0, done.stderr
+    files = {f.stem: f for f in (*(index.parent / f"open/dev/{name}.json" for name in STORES), *(out / "blobs").glob("Q*.json"))}
+    run, folder = by_the_runner(lab, "oracle", files.values(), "official", "pilot-v1")
+    begin(lab, "R-shifts")
+    lab.save()
+    config = tmp_path / "config.json"
+    config.write_text(json.dumps({"stale": {}}))
+    out, done = played(tmp_path, "R-shifts", "-c", program, "shifts", "--ledger", str(lab.ledger), "--runs", str(lab.runs), kind="analysis",
+                       files={"HARNESS_CONFIG": str(config), "HARNESS_INPUTS": run})
+    assert done.returncode == 0, done.stderr
+    o, closed = (json.loads((out / name).read_text()) for name in ("constructed_result.json", "blobs/constructed_closed.json"))
+
+    plans = {r["world_id"]: [x["method"] for x in r["reference_report"]["skus"]] for r in map(json.loads, (folder / "by_sku.jsonl").read_text().splitlines())}
+
+    def figures(worlds):
+        price, units = [], []
+        for name in worlds:
+            world, days = json.loads(files[name].read_text()), np.load(folder / "trajectories" / f"{name}__seed1000.npz")
+            grid, paid = np.array(world["price_grid"]), days["price"] / world["skus"]["list_price"]
+            price.append(grid[np.abs(paid[..., None] - grid).argmin(2)])  # 8.6: the grid's multiplier, and a price is that to the cent
+            units.append(days["order_placed"] * world["skus"]["case_pack"])
+        units = np.concatenate(units)
+        return np.array([np.mean(price), units.mean(), units[units > 0].mean()])
+    table, plain = rows(closed, "shifts"), figures(STORES)
+    assert [(r["curve"], r["level"]) for r in table] == [("s_b down", 1 / 3), ("d_L up", 4), ("d_L up", 6)] and len(files) == 8
+    for r, shown in zip(table, rows(o, "shifts"), strict=True):
+        there = {name: f for name, f in files.items() if (shift := json.loads(f.read_text())["shift"]) and (shift["factor"], shift["value"]) == (r["curve"].split()[0], r["level"])}
+        own = figures(there) / plain
+        assert len(there) == 2 and [r[k] for k in ("mean_price", "units_per_sku_day", "units_per_order")] == pytest.approx(own.tolist())
+        assert shown["mean_price"] == f"{own[0]:.3f}" and bool(shown["note"]) == (np.abs(own - 1).max() < 1e-9)
+        exact = one(closed, "shifts_exact_at_both", curve=r["curve"], level=r["level"])
+        assert exact["sku_pairs"] == sum(a == b == "exact" for name in there for a, b in zip(plans[name], plans[name.split(".")[0]], strict=True))
+    assert table[0]["mean_price"] > 1.05  # demand that moves less with the price makes the planner dearer
