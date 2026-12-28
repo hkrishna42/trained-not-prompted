@@ -12,23 +12,28 @@ holds, line by line. The acceptance is the task's own (`./h task show T2.4`). Wh
 | the margin band is on record | D-0107, D-0158 |
 | the search for the retailer's own gross profit rate is closed | D-0122, D-0123 |
 | the secret part of the world key is drawn, **after the freeze of the next row**, its SHA-256 stands in a decision, and the ledger with it is pushed (D-0309, event 2949; order: integrity-auditor, event 3568) | the decision; `git ls-remote` |
-| T2.4a, T2.6c and T2.3e are closed and on main; one decision freezes fitting code and generator in the words of event 2888, point 7 | the decision. It names the sha256 of `src/storegym`'s world.py, env.py, params.py and assign.py, of `configs/params/operating_t25.json`, `uv.lock`, `scripts/check_param_file.py`, `scripts/worlds.py` and `scripts/draw_secret.py`, both hashes of `analysis/calibration` (`code.tree`, which the runs' records carry, and git's tree ID; event 3606), the runs made again at these hashes (T2.4a's and the generator's own tests), and event 3349 on `s_i` |
+| T2.4a, T2.6c and T2.3e are closed and on main; one decision freezes fitting code and generator in the words of event 2888, point 7 | the decision. It names the sha256 of `src/storegym`'s world.py, env.py, params.py and assign.py, of `configs/params/operating_t25.json`, `uv.lock`, `scripts/check_param_file.py`, `scripts/worlds.py`, `scripts/draw_secret.py`, `analysis/__init__.py` and `scripts/__init__.py` (D-0406), git's tree ID of `src/storegym` (event 3910), both hashes of `analysis/calibration` (`code.tree`, which the runs' records carry, and git's tree ID; event 3606), the runs made again at these hashes (T2.4a's and the generator's own tests), and event 3349 on `s_i` |
 | T2.10a is closed, and its count over 600 simulated sets is made | its review; the run |
+| T2.4c is on main: `analysis` and `scripts` are packages of their own, so nothing of the same name in the environment plays in their place (D-0406) | its review |
 | the raw files are the registered ones | `./h data verify` |
 | nothing that git hides plays in place of our code | the integrity-auditor's look at the checkout and at the run's environment, with the three commands of D-0395 as event 3831 gives them, in a ledger note; made again after the run |
 
 ## 2. The run
 
-run-operator makes it from main, with the command that calibration-analyst gives it:
+run-operator makes it from main, with the command that calibration-analyst gives it. `E` is a new folder. Right before the first run it is filled from
+uv.lock (`env UV_PROJECT_ENVIRONMENT=E UV_NO_EDITABLE=1 uv sync --locked --no-editable`), and then the auditor makes its look at it, the two `.pth` files
+included (D-0407):
 
 ```
 ./h run exec --actor run-operator --arm calibration --kind dev --config configs/params/operating_t25.json --task T2.4 -- \
-    env PYTHONPYCACHEPREFIX=<a new, empty folder> UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 uv run --locked --no-editable \
+    env PYTHONPYCACHEPREFIX=/var/empty PYTHONPATH= PYTHONSAFEPATH= UV_PROJECT_ENVIRONMENT=E UV_NO_EDITABLE=1 OMP_NUM_THREADS=1 \
+    uv run --locked --no-editable \
     python -m analysis.calibration.fit data/raw/m5
 ```
 
 Without `PYTHONPYCACHEPREFIX` Python could play a stale compiled file in place of the source while the record names the source's hash
-(integrity-auditor, event 3568). It stands inside the command, so that the ledger records it.
+(integrity-auditor, event 3568). The two empty variables keep a file out that the shell's own settings would let play (event 3885). All stand inside the
+command, so that the ledger records them.
 
 Then `scripts/check_param_file.py` on its `blobs/parameters.json`, as a registered run too. A run that fails is reported with `./h task block`
 and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after the read without a decision and a deviation (protocol 12).
@@ -36,6 +41,9 @@ and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after
 ## 3. Who may open what
 
 - `result.json` and `stdout.log` hold pooled figures only. The lead runs the item check before they are committed.
+- Before `result.json` goes into git, calibration-analyst, the lead and the integrity-auditor look in the closed record at how many items stand
+  behind `holdout_checks.days`, the candidates' `holdout_days` and `share_off_reference` of each department. If it is one to four for one of them,
+  the file stays out of git until the lead and the auditor have ruled (D-0409, event 3917).
 - `blobs/` stays out of git and lies directly in the run's folder (event 3019). calibration-analyst may read `parameters.json`, `estimates.json`,
   `weak_estimates.json`, `skus.json` and `result_with_small_groups.json` to find a fault. No value of a single item goes into a page, a note, a
   message or a commit, and none of a group with fewer than five items (D-0307, D-0329).
@@ -53,6 +61,12 @@ and its exact error. Nothing in the code, a rule, a limit or `s_i` changes after
   case on purpose, with "this is no lower bound" beside its coverage; errors and not the number of checks passed; what a floor of omega does not prove;
   which way too small an `s_i` leans.
 - The six points of event 3349 for the board at G2, with its warning on the clustered error.
+- From the reviews of T2.4a (events 3901 and 3906): the study of `s_i` is cited from its run on main, with its standard errors and its numbers of
+  departments, and the criterion that it fails comes first. Wherever the list of deliberate breaks is cited, the number of tests that were red
+  without a break stands beside it. The operating values were written under env_spec 1.3.1 and protocol v1.5.8, and the fit is made under the
+  amended texts; no value of the 48 rows changed.
+- If the open record leaves out a number that env_spec asks for, because one to four items stand behind it (the suspect share by class, the
+  lasting share at a level), the report says so and why, and T7.1's deviations table gets a row (D-0409).
 - The number of drawn SKUs (D-0334), and how large the fitted dispersions, `s_i` and loadings are, because D-0270 and D-0273 rest on assumed ones.
 - Suspect departments: if a department is small, whether two open records together tell one item's label (integrity-auditor, second review).
 

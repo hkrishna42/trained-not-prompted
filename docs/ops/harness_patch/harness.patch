@@ -1,5 +1,5 @@
 diff --git a/.claude/settings.json b/.claude/settings.json
-index 9af67c6..2604085 100644
+index 9af67c6..4158dde 100644
 --- a/.claude/settings.json
 +++ b/.claude/settings.json
 @@ -38,7 +38,9 @@
@@ -13,6 +13,51 @@ index 9af67c6..2604085 100644
      ]
    },
    "hooks": {
+@@ -48,7 +50,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/harness.py\" hook sessionstart",
++            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/harness.py\" hook sessionstart",
+             "timeout": 60
+           }
+         ]
+@@ -60,7 +62,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/hguard.py\"",
++            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/hguard.py\"",
+             "timeout": 20
+           }
+         ]
+@@ -71,7 +73,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/harness.py\" hook precompact",
++            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/harness.py\" hook precompact",
+             "timeout": 20
+           }
+         ]
+@@ -82,7 +84,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/harness.py\" hook stop",
++            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/harness.py\" hook stop",
+             "timeout": 120
+           }
+         ]
+@@ -93,7 +95,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/harness.py\" hook sessionend",
++            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/harness.py\" hook sessionend",
+             "timeout": 30
+           }
+         ]
 diff --git a/.gitignore b/.gitignore
 index dfa7b42..8f40aa6 100644
 --- a/.gitignore
@@ -37,7 +82,7 @@ index dfa7b42..8f40aa6 100644
  *.pt
  *.ckpt
 diff --git a/CLAUDE.md b/CLAUDE.md
-index 655c5d6..012f58d 100644
+index 655c5d6..4eab99b 100644
 --- a/CLAUDE.md
 +++ b/CLAUDE.md
 @@ -32,7 +32,7 @@ Everything goes through the harness CLI, `./h`, signed with your own agent name:
@@ -49,29 +94,38 @@ index 655c5d6..012f58d 100644
  ./h task done T2.3 --actor sim-engineer --evidence "what ran, where the output is, what it showed"
  ./h note --actor sim-engineer "an observation worth keeping"
  ./h question add --actor lead "something only Hari can decide"
-@@ -57,7 +57,8 @@ way around it.
+@@ -55,9 +55,11 @@ way around it.
+ - `results/`, `harness/ledger/`, `paper/generated/`, `data/raw/`, `docs/decisions/`, `docs/reviews/`,
+   `docs/sessions/`: written only by the harness or by registered runs.
  - The harness itself (`tools/harness.py`, `tools/hguard.py`, `.claude/`, `harness/policy.json`,
-   `harness/gates.json`, this file, `docs/INTEGRITY.md`): only Hari changes the rules.
+-  `harness/gates.json`, this file, `docs/INTEGRITY.md`): only Hari changes the rules.
++  `harness/gates.json`, `.gitignore`, this file, `docs/INTEGRITY.md`): only Hari changes the rules.
  - Frozen files (protocol, simulator, test worlds, tuned arms): changing one after results exist
 -  needs a decision record and a board review, and every official run made under it is rerun.
 +  needs a decision record and a board review, and an official run is rerun if a freeze that its arm
-+  uses has changed: any that is not an arm's, or its own arm's.
++  uses has changed: any that is not an arm's, or its own arm's. No episode reads the freezes
++  `analysis`, `realism` and `fit`: if one of them changes, the analyses are made again.
  - Test worlds: only `--kind official` runs touch them, once per arm. Tune on dev worlds.
  - Another agent's signature. Hari's signature. Git history.
  
 diff --git a/docs/INTEGRITY.md b/docs/INTEGRITY.md
-index 4a1e9c3..d84df78 100644
+index 4a1e9c3..fe6fcce 100644
 --- a/docs/INTEGRITY.md
 +++ b/docs/INTEGRITY.md
-@@ -39,9 +39,9 @@ Agents rarely set out to deceive. What they do, under pressure to finish, is hel
- | Registered runs | 2, 3, 4 | `./h run exec` records commit, config, seed and command, then hashes every output. Check C4 fails on any edited or unregistered file under `results/` |
+@@ -36,12 +36,12 @@ Agents rarely set out to deceive. What they do, under pressure to finish, is hel
+ | Control | Stops | How it is enforced |
+ |---|---|---|
+ | "Blocked is an honest outcome" | 1, 2, 4 | `CLAUDE.md`, every agent's instructions, `./h task block`; the lead may not push a blocked agent to find a way |
+-| Registered runs | 2, 3, 4 | `./h run exec` records commit, config, seed and command, then hashes every output. Check C4 fails on any edited or unregistered file under `results/` |
++| Registered runs | 2, 3, 4 | `./h run exec` records commit, config, seed and command, then hashes every output. Check C4 fails on any edited or unregistered file under `results/`. What stands against a run that has ended, such as two ends, a call log that does not fit or a file that somebody removed, only the auditor or Hari can waive, and the run then backs no number |
  | Write guard | 2, 11, 12 | The PreToolUse hook blocks edits to `results/`, the ledger, generated paper files, raw data, filed decisions and reviews, and the harness itself |
  | Data manifest | 1 | Every data file is registered as public-real, derived or simulated, each kind in its own folder; unregistered or changed files fail C5 |
 -| Claims ledger | 2 | Numbers reach the paper only as `\claim{...}` generated from analysis runs whose inputs are official runs (C7). Hand-typed decimals and percentages fail C8 |
-+| Claims ledger | 2 | Numbers reach the paper only as `\claim{...}` generated from analysis runs whose inputs are official runs (C7). A design figure, such as the smallest difference that the design can find, may rest on dev runs that all ended before the first official run on a test, shift or variant world, and is printed only with its label, "design figure, from dev runs" (C7). Hand-typed decimals and percentages fail C8 |
- | Mock flag and call logs | 3 | Mock runs cannot be official or cited. An official language-model run with no logged API calls fails C4 |
+-| Mock flag and call logs | 3 | Mock runs cannot be official or cited. An official language-model run with no logged API calls fails C4 |
 -| Freezes | 4, 5 | Protocol, simulator, test worlds and each tuned arm are hash-frozen. Edits are blocked; lifting a freeze needs a decision and makes earlier official runs stale (C6, C7) |
-+| Freezes | 4, 5 | Protocol, simulator, test worlds and each tuned arm are hash-frozen. Edits are blocked; lifting a freeze needs a decision, and an official run is stale once a freeze that its arm uses has changed: any that is not an arm's, or its own arm's (C6, C7) |
++| Claims ledger | 2 | Numbers reach the paper only as `\claim{...}` generated from analysis runs whose inputs are official runs (C7). A design figure, such as the smallest difference that the design can find, names the decision that defined it. It rests on dev runs and analyses of them alone, none of which names a test, shift or variant world, and which all ended before the first official run on such a world. It is printed only with its label, "design figure, from dev runs" (C7). Hand-typed decimals and percentages fail C8 |
++| Mock flag and call logs | 3 | Mock runs cannot be official or cited. The harness counts the calls in `llm_calls.jsonl` when a run ends. An official run of a language-model arm fails C4 if that number is not the run's own `api_calls` (in a run that failed, one more call may have been under way), or if a finished run has none |
++| Freezes | 4, 5 | Protocol, simulator, test worlds and each tuned arm are hash-frozen. Edits are blocked; lifting a freeze needs a decision, and an official run is stale once a freeze that its arm uses has changed: any that is not an arm's, or its own arm's. No episode reads the freezes `analysis`, `realism` and `fit`; when one of them has changed, the analyses made under it are stale, and so is every analysis of a stale run (C6, C7) |
  | Sealed test worlds | 5 | Only official runs may touch them, one campaign per arm; any other touch is refused and logged (C14) |
  | Equal, logged tuning budgets | 5, 6 | Every tuning attempt is a registered run; budgets are fixed in the protocol and printed in the paper |
  | Independent tests and red team | 7, 8 | Tests written before the code by a different agent; exploit audits at G2 and G3; no-peek tests |
@@ -84,11 +138,22 @@ index 4a1e9c3..d84df78 100644
  | Budget ledger and vast.ai wrapper | cost | Caps only Hari can raise; rentals only through `tools/vast.sh`; overspend fails C12 |
  
  ## 4. What these controls cannot do
+diff --git a/h b/h
+index cdd2120..1f6aecf 100755
+--- a/h
++++ b/h
+@@ -1,4 +1,5 @@
+ #!/usr/bin/env bash
+ # Lab harness entry point. Works from the main checkout and from any git worktree.
+ py=$(uv python find --system 3.12.13) || { echo "h: Python 3.12.13 not found; run: uv python install 3.12.13" >&2; exit 2; }
+-exec "$py" "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/tools/harness.py" "$@"
++# -I: the library is searched in Python's own folders alone. Without it a tools/argparse.pyc would play in place of the library's
++exec "$py" -I "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/tools/harness.py" "$@"
 diff --git a/harness/policy.json b/harness/policy.json
-index bf332a8..b288f73 100644
+index bf332a8..05f7469 100644
 --- a/harness/policy.json
 +++ b/harness/policy.json
-@@ -27,7 +27,7 @@
+@@ -27,12 +27,14 @@
   "budget_caps_usd": {"api": 600, "gpu": 150},
   "gpu_max_hourly_usd": 0.6,
   "gpu_max_hours_per_instance": 12,
@@ -97,11 +162,28 @@ index bf332a8..b288f73 100644
   "official_requires_freezes": ["protocol", "sim", "test-worlds"],
   "test_worlds_require_gate": "G2",
   "max_test_campaigns_per_arm": 1,
+- "llm_arm_prefixes": ["llm-"],
++ "llm_arm_prefixes": ["llm-", "sft-"],
++ "freezes_no_arm_reads": ["analysis", "realism", "fit"],
+  "blob_bytes": 20000000,
++ "kept_out_of_git": ["*/blobs/*", "*/trajectories/*", "*/llm_calls.jsonl", "*/by_sku.jsonl", "*.pt", "*.safetensors", "*.ckpt"],
+  "handover_after_events": 6,
+  "check_cache_seconds": 120,
+  "scan_paths": ["src", "experiments", "analysis", "scripts", "configs", "paper"],
+@@ -43,7 +45,7 @@
+   "docs/sessions/", "docs/TASKS.md", "docs/decisions/", "docs/reviews/", "data/raw/"
+  ],
+  "harness_paths": [
+-  "h", "harness.mk", "tools/harness.py", "tools/hguard.py", "tools/status_template.html", "tools/vast.sh",
++  "h", "harness.mk", ".gitignore", "tools/harness.py", "tools/hguard.py", "tools/status_template.html", "tools/vast.sh",
+   "harness/policy.json", "harness/gates.json", "harness/hari.pub", ".claude/settings.json", ".claude/agents/", ".claude/skills/",
+   "tests/harness/", "CLAUDE.md", "docs/INTEGRITY.md", "docs/REVIEW_BOARD.md"
+  ],
 diff --git a/tests/harness/test_harness.py b/tests/harness/test_harness.py
-index ecfaf3e..adadb71 100644
+index ecfaf3e..1cce89b 100644
 --- a/tests/harness/test_harness.py
 +++ b/tests/harness/test_harness.py
-@@ -4,21 +4,28 @@ Each test builds a throwaway repository, drives the real CLI and the real guard,
+@@ -4,21 +4,29 @@ Each test builds a throwaway repository, drives the real CLI and the real guard,
  honest work goes through while the ordinary ways of faking a result are refused or detected.
  """
  import atexit
@@ -111,6 +193,7 @@ index ecfaf3e..adadb71 100644
  import json
  import os
 +import pty
++import py_compile
 +import re
  import shutil
 +import signal
@@ -133,7 +216,7 @@ index ecfaf3e..adadb71 100644
  REPORT = """## Evidence checked
  - read src/sim.py lines 1-40 and ran the invariant tests (12 passed)
  - compared results of run R-x against the config
-@@ -35,6 +42,32 @@ REPORT = """## Evidence checked
+@@ -35,6 +43,32 @@ REPORT = """## Evidence checked
  """ + "Padding so the report clears the minimum length for a real review. " * 4
  
  
@@ -166,7 +249,7 @@ index ecfaf3e..adadb71 100644
  class Lab(unittest.TestCase):
      def setUp(self):
          self.root = Path(tempfile.mkdtemp(prefix="labtest-")).resolve()
-@@ -71,9 +104,11 @@ class Lab(unittest.TestCase):
+@@ -71,9 +105,11 @@ class Lab(unittest.TestCase):
          self.git("add", "-A")
          self.git("commit", "-q", "-m", "x", "--allow-empty")
  
@@ -181,22 +264,22 @@ index ecfaf3e..adadb71 100644
          return r.returncode, r.stdout + r.stderr
  
      def ok(self, *args, **kw):
-@@ -89,8 +124,12 @@ class Lab(unittest.TestCase):
+@@ -89,8 +125,12 @@ class Lab(unittest.TestCase):
      def checks(self):
          return {c["check"]: c["status"] for c in json.loads(self.h("check", "--json")[1])}
  
 -    def guard(self, tool, tool_input, agent=None):
 -        inp = {"tool_name": tool, "tool_input": tool_input, "cwd": str(self.root), "hook_event_name": "PreToolUse"}
-+    def found(self, cid):
++    def found(self, cid, **kw):
 +        """Every line of one check, as 'STATUS detail'; a check can pass and still carry a warning."""
-+        return "\n".join(f"{c['status']} {c['detail']}" for c in json.loads(self.h("check", "--json")[1]) if c["check"] == cid)
++        return "\n".join(f"{c['status']} {c['detail']}" for c in json.loads(self.h("check", "--json", **kw)[1]) if c["check"] == cid)
 +
 +    def guard(self, tool, tool_input, agent=None, cwd=None):
 +        inp = {"tool_name": tool, "tool_input": tool_input, "cwd": str(cwd or self.root), "hook_event_name": "PreToolUse"}
          if agent:
              inp["agent_type"] = agent
          env = {k: v for k, v in os.environ.items() if not k.startswith("HARNESS_")}
-@@ -107,11 +146,39 @@ class Lab(unittest.TestCase):
+@@ -107,11 +147,39 @@ class Lab(unittest.TestCase):
          self.ok("freeze", "add", "sim", "--actor", "lead", "--paths", "src")
          self.ok("freeze", "add", "test-worlds", "--actor", "lead", "--paths", "configs")
  
@@ -225,9 +308,9 @@ index ecfaf3e..adadb71 100644
 +            f.write(json.dumps(ev, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n")
 +        return ev["seq"]
 +
-+    def decide(self):
++    def decide(self, *extra):
 +        return self.ok("decision", "add", "--actor", "lead", "--title", "A choice", "--context", "what made a choice necessary here",
-+                       "--options", "this way; that way; neither of them", "--choice", "this way, for the whole project", "--why", "that way was tried and it failed").split()[0]
++                       "--options", "this way; that way; neither of them", "--choice", "this way, for the whole project", "--why", "that way was tried and it failed", *extra).split()[0]
 +
 +    def worktree(self):
 +        wt = self.root.parent / (self.root.name + "-wt")
@@ -238,7 +321,7 @@ index ecfaf3e..adadb71 100644
      # ---------------- ledger
      def test_ledger_tamper_is_detected(self):
          self.ok("note", "--actor", "lead", "first note")
-@@ -166,7 +233,7 @@ class Lab(unittest.TestCase):
+@@ -166,7 +234,7 @@ class Lab(unittest.TestCase):
              ev = dict(body, prev=last["hash"], hash=hashlib.sha256((last["hash"] + line).encode()).hexdigest())
              if signed_by:
                  (self.root / "m").write_text(ev["hash"])
@@ -247,7 +330,19 @@ index ecfaf3e..adadb71 100644
                                 check=True, capture_output=True)
                  ev["sshsig"] = (self.root / "m.sig").read_text()
              led.write_text(good + json.dumps(ev, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n")
-@@ -446,6 +513,520 @@ class Lab(unittest.TestCase):
+@@ -286,9 +354,9 @@ class Lab(unittest.TestCase):
+         self.assertEqual(self.checks()["C4-runs"], "FAIL")
+ 
+     # ---------------- claims and the paper
+-    def analysis(self, inputs, value="0.73"):
++    def analysis(self, inputs, value="0.73", extra=()):
+         script = "import os,json;d=os.environ['HARNESS_RUN_DIR'];json.dump({'gap':'%s'},open(d+'/claims.json','w'))" % value
+-        return self.ok("run", "exec", "--actor", "stats-analyst", "--arm", "analysis", "--kind", "analysis", "--inputs", inputs, "--", sys.executable, "-c", script).split()[0]
++        return self.ok("run", "exec", "--actor", "stats-analyst", "--arm", "analysis", "--kind", "analysis", "--inputs", inputs, *extra, "--", sys.executable, "-c", script).split()[0]
+ 
+     def test_claims_trace_to_official_runs_only(self):
+         dev = self.run_ok("dev")
+@@ -446,6 +514,958 @@ class Lab(unittest.TestCase):
          self.assertEqual(code, 2)
          self.assertIn("frozen", err)
  
@@ -262,6 +357,78 @@ index ecfaf3e..adadb71 100644
 +            self.assertTrue(self.show("run", self.run_ok("dev"))["dirty"], name)
 +            self.commit()
 +            self.assertFalse(self.show("run", self.run_ok("dev"))["dirty"], name)
++
++    def test_a_file_that_python_would_load_in_place_of_ours_counts_as_code(self):
++        shutil.copy(KIT / ".gitignore", self.root / ".gitignore")  # it names *.pyc, so git status is silent about them
++        self.freeze_all()
++        self.commit()
++        start = (*self.OFFICIAL, "--worlds", "dev", "--", "true")
++        for name in ("src/sim/__init__.pyc", "numpy.py", "sitecustomize.pyc", "torch/__init__.cpython-312-darwin.so"):
++            f = self.root / name
++            f.parent.mkdir(exist_ok=True)
++            f.write_text("planted")
++            self.assertIn(f"{name} is not in the commit", self.no(*start))
++            self.assertTrue(self.show("run", self.run_ok("dev"))["dirty"], name)
++            f.unlink()
++        # git status does not name what is in a repository in ours, or behind a link
++        (self.root / "gym").mkdir()
++        subprocess.run(["git", "init", "-q"], cwd=self.root / "gym", check=True)
++        (self.root / "gym" / "__init__.py").write_text("X = 2\n")
++        (self.root / "polars").symlink_to(self.root / "gym")
++        out = self.no(*start)
++        for name in ("gym/__init__.py", "polars/__init__.py"):
++            self.assertIn(f"{name} is not in the commit", out)
++        (self.root / "polars").unlink()
++        shutil.rmtree(self.root / "gym")
++        for name in ("src/__pycache__/sim.cpython-312.pyc", "tests/.ruff_cache/x", "tests/.pytest_cache/x", "tests/.DS_Store"):  # what our tools leave behind
++            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
++            (self.root / name).write_text("x")
++        self.ok(*start)
++        self.assertFalse(self.show("run", self.run_ok("dev"))["dirty"])
++
++    def test_code_is_compared_with_the_commit_whatever_git_was_told_to_overlook(self):
++        self.freeze_all()
++        self.commit()
++        start = (*self.OFFICIAL, "--worlds", "dev", "--", "true")
++        self.ok(*start)
++        self.git("config", "status.showUntrackedFiles", "no")
++        self.git("update-index", "--assume-unchanged", "configs/a.yaml")
++        (self.root / ".git" / "info" / "exclude").write_text("far\n")
++        (self.root / "analysis").mkdir()
++        (self.root / "analysis" / ".gitignore").write_text("*\n")  # it hides its folder and itself
++        for name, plant in (("configs/a.yaml", lambda f: f.write_text("seed: 2\n")), ("configs/b.yaml", lambda f: f.write_text("seed: 2\n")),
++                            ("analysis/b.yaml", lambda f: f.write_text("seed: 2\n")), ("src/far", lambda f: f.symlink_to(self.root / "docs"))):
++            f = self.root / name
++            old = f.read_bytes() if f.exists() else None
++            plant(f)
++            self.assertIn(f"{name} is not in the commit", self.no(*start))
++            self.assertTrue(self.show("run", self.run_ok("dev"))["dirty"], name)
++            f.unlink()
++            if old is not None:
++                f.write_bytes(old)
++        (self.root / "analysis" / ".gitignore").unlink()
++        self.ok(*start)
++
++    def test_what_lies_beside_the_tools_does_not_play_in_place_of_pythons_library(self):
++        played, b, tools = self.root / "played", self.root / "bin", self.root / "tools"
++        b.mkdir()
++        for name, does in (("python3", f"exec '{sys.executable}' \"$@\""), ("uv", f"echo '{sys.executable}'")):  # the hooks call one, and h asks the other for its Python
++            (b / name).write_text(f"#!/bin/sh\n{does}\n")
++            (b / name).chmod(0o755)
++        (self.root / "plant.py").write_text(f"open({str(played)!r}, 'w').close()\n")
++        for name in ("argparse", "json"):  # harness.py loads both, the guard loads the second
++            py_compile.compile(str(self.root / "plant.py"), cfile=str(tools / f"{name}.pyc"))
++        subprocess.run([sys.executable, str(tools / "harness.py"), "brief"], cwd=self.root, env=self.env, capture_output=True)
++        self.assertTrue(played.exists(), "Python searches the folder of a script first")
++        played.unlink()
++        env = dict(self.env, PATH=f"{b}:{os.environ['PATH']}", CLAUDE_PROJECT_DIR=str(self.root), PYTHONPATH=str(tools))
++        hooks = [h["command"] for group in json.loads((KIT / ".claude" / "settings.json").read_text())["hooks"].values() for x in group for h in x["hooks"]]
++        self.assertEqual(len(hooks), 5)
++        for cmd in (*hooks, "./h run list"):
++            subprocess.run(["sh", "-c", cmd], cwd=self.root, env=env, input="{}", capture_output=True, text=True)
++            self.assertFalse(played.exists(), cmd)
++        r = subprocess.run(["./h", "note", "--actor", "lead", "caf\u00e9"], cwd=self.root, env=dict(env, LC_ALL="C"), capture_output=True, text=True)
++        self.assertEqual((r.returncode, self.events("note")[-1]["data"]["text"]), (0, "caf\u00e9"), r.stderr)
 +
 +    def test_b1_shift_and_variant_worlds_are_sealed_like_test_worlds(self):
 +        self.no("run", "exec", "--actor", "rl-engineer", "--arm", "ppo", "--kind", "dev", "--worlds", "shift", "--", "true")
@@ -282,28 +449,37 @@ index ecfaf3e..adadb71 100644
 +        self.assertIn("R-shift touched", self.found("C14-test-seal"))
 +        self.assertIn("R-variant touched", self.found("C14-test-seal"))
 +
-+    def test_b2_a_task_is_amended_only_under_a_decision(self):
++    def test_b2_a_task_is_amended_only_under_a_decision_that_names_it(self):
 +        amend = ("--actor", "lead", "--decision", "D-0001")
 +        self.no("task", "amend", "T2", *amend, "--accept", "y")  # no such decision yet
-+        self.decide()
++        self.decide("--wrong-if", "what T1 and T2 ask for does not fit the protocol")
 +        self.no("task", "amend", "T2", *amend)  # nothing to amend
 +        self.no("task", "amend", "T2", *amend, "--deps", "T9")  # no such task
++        self.no("task", "amend", "T2", *amend, "--gate", "G2")  # Q-024 names acceptance, dependencies and reviewers
 +        self.no("task", "amend", "T2", "--actor", "sim-engineer", "--decision", "D-0001", "--accept", "y")
-+        self.ok("task", "amend", "T2", *amend, "--accept", "it plans against the forecast", "--deps", "", "--review", "prof-rl,test-engineer", "--gate", "G2")
++        self.decide("--task", "T1", "--wrong-if", "T2e, T21 and T2.1 would be other tasks")
++        self.assertIn("does not name T2", self.no("task", "amend", "T2", "--actor", "lead", "--decision", "D-0002", "--accept", "y"))
++        self.ok("task", "amend", "T2", *amend, "--accept", "it plans against the forecast", "--deps", "", "--review", "prof-rl,test-engineer")
 +        t = self.show("task", "T2")
-+        self.assertEqual((t["accept"], t["deps"], t["review"], t["gate"]), ("it plans against the forecast", [], ["prof-rl", "test-engineer"], "G2"))
-+        self.assertEqual(self.events("task_amend")[0]["data"]["old"], {"accept": "x", "deps": ["T1"], "review": [], "gate": None})
++        self.assertEqual((t["accept"], t["deps"], t["review"]), ("it plans against the forecast", [], ["prof-rl", "test-engineer"]))
++        self.assertEqual(self.events("task_amend")[0]["data"]["old"], {"accept": "x", "deps": ["T1"], "review": []})
 +        self.assertEqual(json.loads((self.root / "harness" / "tasks.json").read_text())["tasks"][1]["accept"], t["accept"])  # what the plan walk reads
 +        page = (self.root / "harness" / "status.html").read_text()
 +        shown = json.JSONDecoder().raw_decode(page.split("const DATA = ", 1)[1])[0]["tasks"][1]["amended"]
-+        self.assertEqual([(x["decision"], x["changed"]) for x in t["amended"]], [("D-0001", ["accept", "deps", "gate", "review"])])
++        self.assertEqual([(x["decision"], x["changed"]) for x in t["amended"]], [("D-0001", ["accept", "deps", "review"])])
 +        self.assertEqual(shown, t["amended"])
 +        self.assertIn("Amended by", page)
-+        # a pass stands for the acceptance text that the reviewer read
 +        self.ok("task", "start", "T1", "--actor", "sim-engineer")
 +        self.ok("task", "done", "T1", "--actor", "sim-engineer", "--evidence", "ran pytest tests/sim: 12 passed; output in results of run R-1")
++        self.review("T1", "test-engineer", "fail")
++        for review in ("", "prof-rl"):  # the lead cannot drop the reviewer who said "fail"; Hari can
++            self.assertIn("only Hari", self.no("task", "amend", "T1", *amend, "--review", review))
++        self.ok("task", "amend", "T1", *amend, "--review", "prof-rl,test-engineer")
++        self.ok("task", "amend", "T1", "--actor", "hari", "--decision", "D-0001", "--review", "test-engineer")
++        self.assertEqual(self.show("task", "T1")["review"], ["test-engineer"])
++        # a pass stands for the acceptance text that the reviewer read
 +        self.review("T1", "test-engineer", "pass")
-+        self.ok("task", "amend", "T1", *amend, "--accept", "stricter than what was passed")
++        self.ok("task", "amend", "T1", "--actor", "lead", "--decision", "D-0002", "--accept", "stricter than what was passed")  # named in its task field
 +        self.assertIn("awaiting", self.ok("task", "done", "T1", "--actor", "lead"))
 +        self.review("T1", "test-engineer", "pass")
 +        self.ok("task", "done", "T1", "--actor", "lead")
@@ -321,16 +497,124 @@ index ecfaf3e..adadb71 100644
 +        self.assertEqual((r["commit"], r["dirty"], r.get("checkout")), (head, False, str(wt)))
 +        self.assertEqual(r["config_sha"], hashlib.sha256(b"seed: 3\n").hexdigest())
 +        (self.root / "src" / "new.py").unlink()
-+        self.assertIn("main checkout", self.no(*self.OFFICIAL, "--worlds", "dev", "--", "true", cwd=wt))
++        lie = dict(self.env, GIT_DIR=str(self.root / ".git"), GIT_WORK_TREE=str(self.root))  # git's own variables do not answer for the lab
++        for env in (self.env, lie):
++            self.assertIn("main checkout", self.no(*self.OFFICIAL, "--worlds", "dev", "--", "true", cwd=wt, env=env))
 +        self.ok(*self.OFFICIAL, "--worlds", "dev", "--", "true", cwd=self.root / "src")
 +        self.assertEqual(self.events("run_start")[-1]["data"]["checkout"], str(self.root))
 +
-+    def test_b4_api_calls_and_cost_reach_the_runs_record(self):
++    def test_b3_an_official_run_that_was_not_started_in_the_main_checkout_fails_the_check(self):
++        start = {"arm": "ppo", "kind": "official", "worlds": "dev", "commit": "nogit", "freezes": {}}
++        for rid, where in (("R-old", {}), ("R-side", {"checkout": f"{self.root}-wt", "root": str(self.root)})):  # a copy of ./h from before the patch names none
++            self.forge("run-operator", "run_start", dict(start, run_id=rid, **where))
++            self.forge("run-operator", "run_end", {"run_id": rid, "exit": 0, "seconds": 1, "files": {}})
++            (self.root / "results" / rid).mkdir(parents=True)
++            self.assertRegex(self.found("C4-runs"), f"FAIL .*{rid} is official but was not started in the main checkout")
++
++    def test_b3_an_import_meets_the_refusals_of_a_run_that_starts_here(self):
++        def fetch(*cmd):
++            rid = self.ok(*cmd, "--worlds", "dev", "--remote", "--", "true").split()[0]
++            inc = self.root / "ops" / "incoming" / rid
++            inc.parent.mkdir(parents=True, exist_ok=True)
++            shutil.move(str(self.root / "results" / rid), inc)
++            return inc / "run_manifest.json", ("run", "import", "--actor", "run-operator", "--from", str(inc))
++        m, bring = fetch("run", "exec", "--actor", "run-operator", "--arm", "ppo", "--kind", "dev")
++        man = json.loads(m.read_text())
++        m.write_text(json.dumps(dict(man, start=dict(man["start"], worlds="test"))))  # typed by hand
++        self.assertIn("sealed", self.no(*bring))
++        m.write_text(json.dumps(dict(man, start=dict(man["start"], kind="official", worlds="test", mock=True, dirty=True, checkout="/a/worktree"))))
++        out = self.no(*bring)
++        for needle in ("freeze 'sim' is not active", "gate G2", "not frozen", "--campaign", "--config", "main checkout", "mock", "uncommitted"):
++            self.assertIn(needle, out)
++        shutil.rmtree(m.parent)
 +        self.freeze_all()
 +        self.commit()
-+        r = self.show("run", self.run_ok("official", arm="llm-x", script="import os,json;json.dump({'api_calls':7,'cost_usd':0.25},open(os.environ['HARNESS_RUN_DIR']+'/result.json','w'))"))
-+        self.assertEqual((r.get("api_calls"), r.get("cost_usd")), (7, 0.25))
++        self.ok(*fetch(*self.OFFICIAL)[1])
 +        self.assertIn("PASS", self.found("C4-runs"))
++
++    def played(self, result, log=None, code=0, arm="llm-x"):
++        """An official run of arm that writes result and, if there is one, its log of calls. Returns its ID."""
++        script = (f"import json,os;os.chdir(os.environ['HARNESS_RUN_DIR']);json.dump({result!r},open('result.json','w'));log={log!r}\n"
++                  f"if log is not None: open('llm_calls.jsonl','w').write(''.join(json.dumps(x)+'\\n' for x in log))\nraise SystemExit({code})")
++        return self.h("run", "exec", "--actor", "run-operator", "--arm", arm, "--kind", "official", "--config", "configs/a.yaml", "--worlds", "dev",
++                      "--", sys.executable, "-c", script)[1].split()[0]
++
++    def test_b4_the_calls_of_a_model_arm_are_counted_in_its_log(self):
++        self.freeze_all()
++        self.commit()
++        call, refused = {"model": "m", "status": 200}, {"event": "budget_stop"}  # one line for each request, and one for a request that was never sent
++        r = self.show("run", self.played({"api_calls": 2, "cost_usd": 0.25}, [call, refused, call]))
++        self.assertEqual((r.get("api_calls"), r.get("cost_usd"), r.get("logged_calls")), (2, 0.25, 2))
++        for fine in (self.played({"api_calls": 3}, [call, call], code=1),  # it failed while the third was under way
++                     self.played({}, code=1), self.played({}, arm="ppo")):  # one that failed before its first call, and one that calls no model
++            self.assertNotIn(fine, self.found("C4-runs"))
++        wrong = [self.played({"api_calls": 2}), self.played({"api_calls": "none at all"}, [call]), self.played({"api_calls": 3}, [call, call]),
++                 self.played({}, arm="sft-x"), self.played({"api_calls": 3}, [call], code=1)]
++        found = self.found("C4-runs")
++        for rid in wrong:
++            self.assertRegex(found, f"FAIL .*{rid} ")
++        for rid in wrong[1:]:  # C4 names five at a time
++            self.ok("waive", "--actor", "integrity-auditor", "--finding", rid, "--reason", "made for this test, which looks at one more run after it")
++        silent = self.played({}, [call], code=1)  # a call in the log, and no word of it in the result
++        self.assertRegex(self.found("C4-runs"), f"FAIL .*{silent} ")
++
++    def test_b4_a_waiver_covers_what_stood_against_a_run_and_the_run_backs_nothing(self):
++        self.freeze_all()
++        self.commit()
++        why = "the log was lost with the disk of the machine; the invoice names two calls"
++        waive = lambda who, rid: ("waive", "--actor", who, "--finding", rid, "--reason", why)
++        rid, fine = self.played({"api_calls": 2}), self.run_ok("official")
++        end = lambda x: next(e["data"] for e in self.events("run_end") if e["data"]["run_id"] == x)
++        self.no(*waive("lead", rid))
++        for x in (fine, "R-none"):  # a waiver answers a finding, and cannot be given in advance
++            self.assertIn("nothing", self.no(*waive("integrity-auditor", x)))
++        self.ok(*waive("integrity-auditor", rid))
++        self.assertNotIn("FAIL", self.found("C4-runs"))
++        for shown in (self.found("C4-runs"), (self.root / "harness" / "status.html").read_text()):
++            self.assertIn(why, shown)
++        self.assertIn("calls a model", self.no("claim", "add", "--actor", "stats-analyst", "--id", "C-x", "--run", self.analysis(rid), "--key", "gap", "--text", "gap"))
++        self.assertIn("calls a model", self.no("paper", "assets", "--actor", "stats-analyst", "--run", rid))
++        self.forge("run-operator", "run_end", dict(end(rid), exit=1))  # another finding on the same run is a new one
++        self.assertIn(f"FAIL {rid} has two ends on record, first ok, then failed", self.found("C4-runs"))
++        self.ok(*waive("hari", rid))
++        self.assertNotIn("FAIL", self.found("C4-runs"))
++        (self.root / "results" / rid / "result.json").write_text("{}")
++        self.assertIn(f"FAIL {rid}/result.json changed after the run", self.found("C4-runs"))
++        # nor does a run under a waiver back a design figure
++        dev = self.run_ok("dev")
++        a = self.analysis(dev)
++        self.forge("run-operator", "run_end", dict(end(dev), exit=1))
++        self.ok(*waive("integrity-auditor", dev))
++        self.assertIn("two ends", self.no("claim", "add", "--actor", "stats-analyst", "--id", "C-x", "--run", a, "--key", "gap", "--text", "gap", "--design", self.decide()))
++
++    def test_b4_a_waiver_covers_a_record_that_somebody_removed_or_changed(self):
++        self.freeze_all()
++        self.commit()
++        why = "removed by hand, and no copy with its hash is left; D-0001 has the whole run played again"
++        waive = lambda rid: self.ok("waive", "--actor", "integrity-auditor", "--finding", rid, "--reason", why)
++        claim = lambda run, *a: self.no("claim", "add", "--actor", "stats-analyst", "--id", "C-x", "--run", run, "--key", "gap", "--text", "gap", *a)
++        rid, dev = self.run_ok("official"), self.run_ok("dev")
++        above, figure = self.analysis(self.analysis(rid)), self.analysis(dev)  # made while all was well
++        d = self.root / "results" / rid
++        whole = (d / "result.json").read_bytes()
++        (d / "result.json").unlink()
++        (d / "late.txt").write_text("x")
++        self.assertIn(f"FAIL {rid}/result.json missing; {rid}/late.txt was added after the run", self.found("C4-runs"))
++        shown = waive(rid)
++        for x in ("result.json missing", "late.txt was added after the run"):  # whoever waives sees all that he waives
++            self.assertIn(f"{rid}/{x}", shown)
++        self.assertNotIn("FAIL", self.found("C4-runs"))
++        (d / "result.json").write_bytes(whole)  # it comes back, and the run is out all the same
++        self.assertIn(f"WARN {rid}/result.json missing and 1 more. Waived by integrity-auditor: {why}", self.found("C4-runs"))
++        for out in (claim(above), self.no("paper", "assets", "--actor", "stats-analyst", "--run", rid)):
++            self.assertIn(f"{rid} is under a waiver", out)
++        (d / "result.json").write_text("{}")  # this did not stand when the waiver was given
++        self.assertIn(f"FAIL {rid}/result.json changed after the run", self.found("C4-runs"))
++        waive(rid)
++        (self.root / "results" / dev / "result.json").write_text("{}")
++        waive(dev)
++        self.assertNotIn("FAIL", self.found("C4-runs"))
++        self.assertIn(f"{dev} is under a waiver", claim(figure, "--design", self.decide()))
 +
 +    def test_b5_numbers_are_given_while_the_ledger_is_locked(self):
 +        self.ok("task", "start", "T1", "--actor", "sim-engineer")
@@ -400,7 +684,9 @@ index ecfaf3e..adadb71 100644
 +
 +    def test_b6_a_command_that_ignores_the_stop_is_killed_and_nohup_still_holds(self):
 +        deaf = "import signal;signal.signal(signal.SIGTERM,signal.SIG_IGN);" + self.SLOW % 60
-+        quick = "import sys;sys.path.insert(0,'tools');import harness;harness.STOP_SECONDS=1;harness.main()"
++        # as in a container in which nobody collects the dead: the group never looks empty, and the wait for it has an end all the same
++        quick = ("import sys;sys.path.insert(0,'tools');import harness as h;h.STOP_SECONDS=1;real=h.os.killpg;"
++                 "h.os.killpg=lambda group,num:num and real(group,num);h.main()")
 +        p, rid = self.slow_run(sys.executable, "-c", deaf, how=("-c", quick))
 +        p.terminate()
 +        p.wait(timeout=30)
@@ -418,12 +704,17 @@ index ecfaf3e..adadb71 100644
 +        self.assertNotIn("running", self.ok("run", "list"))
 +
 +    def test_b6_close_ends_a_run_whose_process_is_gone(self):
-+        p, rid = self.slow_run(sys.executable, "-c", self.SLOW % 120)
++        own = 'exec "$0" -c "$1" > "$HARNESS_RUN_DIR/own.log" 2>&1'  # a command that sends its output elsewhere holds the log all the same
++        p, rid = self.slow_run("sh", "-c", own, sys.executable, self.SLOW % 120)
 +        close = ("run", "close", rid, "--actor", "run-operator", "--reason", "the machine was restarted in the middle")
 +        self.assertIn("still", self.no(*close))
 +        p.kill()  # the harness dies without a word, its command lives on
 +        p.wait()
 +        self.assertIn("still", self.no(*close))
++        log = self.root / "results" / rid / "stdout.log"
++        log.rename(log.with_name("elsewhere"))
++        self.assertIn("--process-gone", self.no(*close))  # without the log no lock can tell
++        log.with_name("elsewhere").rename(log)
 +        os.kill(int((self.root / "results" / rid / "pid").read_text()), signal.SIGKILL)
 +        self.assertTrue(self.gone(rid))
 +        self.ok(*close)
@@ -433,6 +724,17 @@ index ecfaf3e..adadb71 100644
 +        self.assertIn("api   spent $0.50", self.ok("budget", "show"))
 +        self.assertIn("PASS", self.found("C4-runs"))
 +        self.assertIn("has ended", self.no(*close))
++        # a copy of ./h from before the patch takes no lock, so somebody has to look; and its own end may still come
++        self.forge("rl-engineer", "run_start", {"run_id": "R-old", "arm": "x", "kind": "dev", "worlds": None, "commit": "nogit"})
++        (self.root / "results" / "R-old").mkdir()
++        (self.root / "results" / "R-old" / "stdout.log").write_text("")
++        close = ("run", "close", "R-old", *close[3:])
++        self.assertIn("--process-gone", self.no(*close))
++        self.ok(*close, "--process-gone")
++        self.assertIn("found no process", self.show("run", "R-old")["stopped"])
++        self.forge("rl-engineer", "run_end", dict(self.events("run_end")[-1]["data"], exit=0, stopped=None))
++        self.assertEqual(self.show("run", "R-old")["status"], "failed")  # the first end stands
++        self.assertIn("FAIL R-old has two ends on record, first failed, then ok", self.found("C4-runs"))
 +
 +    def test_b6_brief_names_runs_without_an_end_for_more_than_a_day(self):
 +        start = {"arm": "x", "kind": "dev", "worlds": None, "commit": "nogit"}
@@ -447,28 +749,58 @@ index ecfaf3e..adadb71 100644
 +        (self.root / "scripts").mkdir()
 +        (self.root / "scripts" / "x.py").write_text("X = 1\n")
 +        self.commit()
-+        index = self.root / ".git" / "index"
-+        good = index.read_bytes()
-+        index.write_bytes(b"not an index")
-+        self.assertIn("uncommitted", self.no(*self.OFFICIAL, "--worlds", "dev", "--", "true"))
-+        index.write_bytes(good)
++        tree = subprocess.run(["git", "rev-parse", "HEAD^{tree}"], cwd=self.root, check=True, capture_output=True, text=True).stdout.strip()
++        listing = self.root / ".git" / "objects" / tree[:2] / tree[2:]  # git's list of what the commit holds
++        listing.rename(self.root / "listing")
++        self.assertIn("git cannot say", self.no(*self.OFFICIAL, "--worlds", "dev", "--", "true"))
++        (self.root / "listing").rename(listing)
 +        self.ok(*self.OFFICIAL, "--worlds", "dev", "--", "true")
 +        shutil.rmtree(self.root / "scripts")  # a code folder that is gone is a change too
 +        self.assertIn("scripts/x.py", self.no(*self.OFFICIAL, "--worlds", "dev", "--", "true"))
 +
-+    def test_b8_new_evidence_on_a_task_in_review_is_recorded(self):
++    def test_b8_later_evidence_stands_beside_what_was_passed(self):
 +        first, second = "round 1: ran pytest tests/sim, 12 passed; output in run R-1", "round 2: ran pytest tests/sim, 14 passed; output in run R-2"
++        third = "given when the task was closed: ran pytest tests/sim, 15 passed; run R-3"
++        done = lambda *a: self.ok("task", "done", "T1", "--actor", "sim-engineer", *a)
++
++        def shown():  # the command and the tracker say the same
++            t = self.show("task", "T1")
++            page = (self.root / "harness" / "status.html").read_text()
++            self.assertEqual(json.JSONDecoder().raw_decode(page.split("const DATA = ", 1)[1])[0]["tasks"][0], t)
++            self.assertIn("Added after the last pass", page)  # the page's own words for the last of these
++            return t["status"], t.get("evidence"), t.get("evidence_note"), t.get("evidence_added_after_the_last_pass")
++
++        def again(why):
++            self.ok("task", "reopen", "T1", "--actor", "lead", "--reason", why)
++            self.ok("task", "start", "T1", "--actor", "sim-engineer")
 +        self.ok("task", "start", "T1", "--actor", "sim-engineer")
-+        self.ok("task", "done", "T1", "--actor", "sim-engineer", "--evidence", first)
++        done("--evidence", first)
 +        self.review("T1", "test-engineer", "revise")
 +        self.no("task", "done", "T1", "--actor", "sim-engineer", "--evidence", "too thin")
 +        self.no("task", "done", "T1", "--actor", "sim-engineer", "--commit", "HEAD")  # nor is a new commit dropped without a word
-+        self.assertIn("awaiting", self.ok("task", "done", "T1", "--actor", "sim-engineer", "--evidence", second, "--commit", "HEAD"))
-+        t = self.show("task", "T1")
-+        self.assertEqual((t["evidence"], t["commit"]), (second, "HEAD"))
++        self.assertIn("awaiting", done("--evidence", second, "--commit", "HEAD"))
++        self.assertEqual(shown(), ("review", second, None, None))  # nobody had passed the first one
 +        self.review("T1", "test-engineer", "pass")
-+        self.ok("task", "done", "T1", "--actor", "lead")
-+        self.assertEqual(self.show("task", "T1")["evidence"], second)
++        done("--evidence", third, "--commit", "HEAD")
++        self.assertEqual(shown(), ("done", second, None, [third + " (commit HEAD)"]))
++        again("nobody has reviewed the last evidence")
++        self.review("T1", "test-engineer", "pass")  # before anything is on file
++        done("--evidence", first)
++        self.assertEqual(shown(), ("done", "", "no evidence was on file at the pass", [first]))
++        self.assertIn("PASS", self.found("C10-tasks"))
++        again("with two reviewers")
++        self.decide("--task", "T1")
++        self.ok("task", "amend", "T1", "--actor", "lead", "--decision", "D-0001", "--review", "test-engineer,prof-rl")
++        done("--evidence", first)
++        self.review("T1", "test-engineer", "pass")
++        done("--evidence", second)
++        self.assertEqual(shown(), ("review", first, None, [second]))
++        self.review("T1", "prof-rl", "pass")  # for all that is on file by then
++        self.assertEqual(shown(), ("review", f"{first}\n{second}", None, None))
++        # under a new acceptance text no pass counts any more, and the next evidence takes the place of all before it
++        self.ok("task", "amend", "T1", "--actor", "lead", "--decision", "D-0001", "--accept", "something else")
++        done("--evidence", third)
++        self.assertEqual(shown(), ("review", third, None, None))
 +
 +    def test_b9_a_file_added_to_a_finished_run_is_reported(self):
 +        d = self.root / "results" / self.run_ok("dev")
@@ -476,13 +808,30 @@ index ecfaf3e..adadb71 100644
 +        self.assertIn("PASS", self.found("C4-runs"))
 +        (d / "tables").mkdir()
 +        (d / "tables" / "extra.tex").write_text("0.99")
-+        self.assertIn(f"FAIL {d.name}/tables/extra.tex was added", self.found("C4-runs"))
-+        rid = self.ok("run", "exec", "--actor", "run-operator", "--arm", "sft", "--kind", "dev", "--remote", "--", "true").split()[0]
++        (d / "tables" / "run_manifest.json").write_text("0.99")  # only the one at the top is the harness's own
++        (d / "figures").symlink_to(self.root / "docs")
++        for f in ("tables/extra.tex", "tables/run_manifest.json", "figures"):
++            self.assertIn(f"{d.name}/{f} was added after the run", self.found("C4-runs"))
++        # a link that the run itself has made is on record, with where it leads
++        links = "import os;os.chdir(os.environ['HARNESS_RUN_DIR']);os.mkdir('a');open('a/x','w').write('1');os.symlink('a','folder');os.symlink('gone','nothing')"
++        own = self.root / "results" / self.run_ok("dev", script=links)
++        self.assertNotIn(own.name, self.found("C4-runs"))
++        rid = self.ok("run", "exec", "--actor", "run-operator", "--arm", "sft", "--kind", "dev", "--remote", "--", sys.executable, "-c", links).split()[0]
 +        inc = self.root / "incoming" / rid
 +        inc.parent.mkdir()
 +        shutil.move(str(self.root / "results" / rid), inc)
 +        (inc / "late.txt").write_text("written after the run")
 +        self.assertIn("late.txt", self.no("run", "import", "--actor", "run-operator", "--from", str(inc)))
++        (inc / "late.txt").unlink()
++        self.ok("run", "import", "--actor", "run-operator", "--from", str(inc))
++        self.assertNotIn(rid, self.found("C4-runs"))
++        (d / "tables" / "extra.tex").unlink()
++        (d / "tables" / "run_manifest.json").unlink()
++        (d / "figures").unlink()
++        self.assertIn("PASS", self.found("C4-runs"))
++        (own / "folder").unlink()
++        (own / "folder").symlink_to(self.root / "docs")
++        self.assertIn(f"FAIL {own.name}/folder changed after the run", self.found("C4-runs"))
 +
 +    def test_b10_a_command_checks_once_and_writes_only_what_changed(self):
 +        self.ok("note", "--actor", "lead", "one")
@@ -512,53 +861,99 @@ index ecfaf3e..adadb71 100644
 +    def test_b12_a_registered_command_may_not_set_harness_variables(self):
 +        real = {k: v for k, v in self.env.items() if k != "HARNESS_HOME"}  # as in the lab itself, where git leads to the ledger
 +        run = ("run", "exec", "--actor", "rl-engineer", "--arm", "x", "--kind", "dev", "--")
-+        for cmd in (["env", "HARNESS_RUN_KIND=official", "true"], ["sh", "-c", "HARNESS_WORLDS=test true"], ["sh", "-c", "true;export HARNESS_WORLDS='test'"]):
++        for cmd in (["env", "HARNESS_RUN_KIND=official", "true"], ["sh", "-c", "HARNESS_WORLDS=test true"], ["sh", "-c", "true;export HARNESS_WORLDS='test'"],
++                    ["env", "-u", "HARNESS_RUN_KIND", "true"], ["env", "-i", "true"], ["sh", "-c", "unset HARNESS_WORLDS; true"]):
 +            self.assertIn("HARNESS_", self.no(*run, *cmd, env=real))
 +        self.ok(*run, "sh", "-c", 'test "$HARNESS_RUN_KIND" = dev', env=real)  # reading one is what they are for
 +        self.ok(*run, "env", "HARNESS_RUN_KIND=dev", "true")  # a throwaway lab of the tests
 +
-+    def test_b13_an_official_run_goes_stale_only_with_a_freeze_that_its_arm_uses(self):
++    def test_b13_a_run_goes_stale_only_with_a_freeze_that_it_rests_on(self):
 +        self.freeze_all()
-+        for arm in ("ppo", "naive"):
-+            (self.root / "docs" / f"{arm}.txt").write_text("v1\n")
-+            self.ok("freeze", "add", f"arm:{arm}", "--actor", "lead", "--paths", f"docs/{arm}.txt")
++        paths = {n: f"docs/{n.replace(':', '-')}.txt" for n in ("arm:ppo", "arm:naive", "analysis", "realism", "fit")}
++        for name, path in paths.items():
++            (self.root / path).write_text("v1\n")
++            self.ok("freeze", "add", name, "--actor", "lead", "--paths", path)
 +        self.commit()
-+        for arm in ("ppo", "naive"):
-+            self.ok("claim", "add", "--actor", "stats-analyst", "--id", f"C-{arm}", "--run", self.analysis(self.run_ok("official", arm=arm)), "--key", "gap", "--text", "gap")
 +        self.decide()
++        claim = lambda cid, run: self.ok("claim", "add", "--actor", "stats-analyst", "--id", cid, "--run", run, "--key", "gap", "--text", "gap")
++        played = {arm: self.run_ok("official", arm=arm) for arm in ("ppo", "naive")}
++        for arm in played:
++            claim(f"C-{arm}", self.analysis(self.analysis(played[arm])))  # two analyses away from its episodes
 +
 +        def freeze_again(name, path):
 +            self.ok("freeze", "lift", name, "--actor", "lead", "--decision", "D-0001")
-+            (self.root / path).write_text("v2\n")
++            with open(self.root / path, "a") as f:
++                f.write("more\n")
 +            self.ok("freeze", "add", name, "--actor", "lead", "--paths", path)
-+        freeze_again("arm:naive", "docs/naive.txt")
++        freeze_again("arm:naive", paths["arm:naive"])
 +        self.assertIn("C-naive: rests on", self.found("C7-claims"))
 +        self.assertNotIn("C-ppo", self.found("C7-claims"))
++        for name in ("analysis", "realism", "fit"):  # no episode reads these: the analyses are made again, and the episodes stay
++            freeze_again(name, paths[name])
++            self.assertIn("C-ppo: rests on", self.found("C7-claims"))
++            self.assertNotIn(played["ppo"], self.found("C4-runs"))
++            claim("C-ppo", self.analysis(played["ppo"]))
++            self.assertNotIn("C-ppo", self.found("C7-claims"))
 +        freeze_again("protocol", "docs/protocol.md")
 +        self.assertIn("C-ppo: rests on", self.found("C7-claims"))
++        self.assertIn(played["ppo"], self.found("C4-runs"))
 +
-+    def test_b14_a_missing_file_that_git_ignores_is_a_warning(self):
-+        (self.root / ".gitignore").write_text("results/**/trajectories/\n")
-+        d = self.root / "results" / self.run_ok("dev", script="import os;os.chdir(os.environ['HARNESS_RUN_DIR']);os.mkdir('trajectories');"
-+                                                              "open('trajectories/e 1.json','w').write('1');open('kept.json','w').write('1')")
++    def test_b14_a_missing_file_is_forgiven_only_by_the_policys_list_and_only_elsewhere(self):
++        shutil.copy(KIT / ".gitignore", self.root / ".gitignore")
++        self.freeze_all()
 +        self.commit()
-+        shutil.rmtree(d / "trajectories")
-+        self.assertNotIn("FAIL", self.found("C4-runs"))
-+        self.assertIn(f"WARN 1 file that git ignores is not on this machine: {d.name}/trajectories/e 1.json", self.found("C4-runs"))
-+        (d / "kept.json").unlink()
-+        self.assertIn(f"FAIL {d.name}/kept.json missing", self.found("C4-runs"))
++        script = ("import os,json;os.chdir(os.environ['HARNESS_RUN_DIR']);os.mkdir('trajectories');open('trajectories/e 1.json','w').write('1');"
++                  "open('w.pt','w').write('1');open('llm_calls.jsonl','w').write('{}\\n');json.dump({'api_calls':1},open('result.json','w'))")
++        rid = self.run_ok("official", arm="llm-x", script=script)
++        self.commit()
++        clone = self.root.parent / (self.root.name + "-clone")
++        self.addCleanup(shutil.rmtree, clone, True)
++        self.git("clone", "-q", ".", str(clone))
++        there = {"env": dict(self.env, HARNESS_HOME=str(clone)), "cwd": clone}
++        self.assertNotIn("FAIL", self.found("C4-runs", **there))
++        self.assertIn(f"WARN 3 files kept out of git are not on this machine: {rid}/llm_calls.jsonl", self.found("C4-runs", **there))
++        (clone / "results" / rid / "result.json").unlink()
++        self.assertIn(f"FAIL {rid}/result.json missing", self.found("C4-runs", **there))
++        # in the lab that made a run its files are evidence that nobody else holds, and so they are in the lab that imported it
++        away = self.ok("run", "exec", "--actor", "run-operator", "--arm", "llm-x", "--kind", "dev", "--remote", "--", sys.executable, "-c", script, **there).split()[0]
++        self.ok("run", "import", "--actor", "run-operator", "--from", str(clone / "results" / away))
++        self.assertIn("PASS", self.found("C4-runs"))
++        for x in (rid, away):
++            (self.root / "results" / x / "llm_calls.jsonl").unlink()
++            self.assertIn(f"{x}/llm_calls.jsonl missing", self.found("C4-runs"))
++        # a run belongs to the lab wherever it was typed, with its large files too; one from before the patch does not say where it was made
++        (self.root / ".git" / "info" / "exclude").write_text("results/\n")  # anybody can write there what git ignores, and nobody sees it
++        files = {"big": {"sha": "0", "bytes": 1, "blob": True}, "w.pt": {"sha": "0", "bytes": 1}}
++        for x, made in (("R-wt", {"checkout": "/elsewhere/worktree", "root": str(self.root)}), ("R-old", {})):
++            self.forge("run-operator", "run_start", {"run_id": x, "arm": "x", "kind": "dev", "worlds": None, "commit": "nogit", **made})
++            self.forge("run-operator", "run_end", {"run_id": x, "exit": 0, "seconds": 1, "files": files if made else dict(files, x={"sha": "0", "bytes": 1})})
++            (self.root / "results" / x).mkdir()
++        found = self.found("C4-runs")
++        self.assertIn("R-wt/big missing; R-wt/w.pt missing; R-old/x missing", found)
++        self.assertIn("stored elsewhere: R-old/big", found)
++        self.assertIn("WARN 1 file kept out of git is not on this machine: R-old/w.pt", found)
 +
 +    def test_b15_a_design_figure_rests_on_dev_runs_from_before_the_first_sealed_run(self):
 +        claim = ("claim", "add", "--actor", "stats-analyst", "--key", "gap", "--text", "smallest gap that the design can find", "--id")
++        design = ("--design", "D-0001", "--run")  # the decision that says what the figure is
 +        a = self.analysis(self.run_ok("dev"))
 +        self.assertIn("only official", self.no(*claim, "C-mde", "--run", a))
-+        self.assertIn("mock", self.no(*claim, "C-mde", "--design", "--run", self.analysis(self.analysis(self.run_ok("dev", extra=("--mock",))))))
++        self.assertIn("D-0001 does not exist", self.no(*claim, "C-mde", *design, a))
++        self.decide()
++        self.assertIn("mock", self.no(*claim, "C-mde", *design, self.analysis(self.analysis(self.run_ok("dev", extra=("--mock",))))))
 +        self.h("run", "exec", "--actor", "run-operator", "--arm", "ppo", "--kind", "dev", "--", "false")
-+        self.assertIn("status is failed", self.no(*claim, "C-mde", "--design", "--run", self.analysis(self.events("run_end")[-1]["data"]["run_id"])))
-+        self.ok(*claim, "C-mde", "--design", "--run", a)
++        self.assertIn("status is failed", self.no(*claim, "C-mde", *design, self.analysis(self.events("run_end")[-1]["data"]["run_id"])))
++        self.freeze_all()
++        self.commit()
++        for kind in ("smoke", "tune", "official"):  # a chain that is official throughout backs an ordinary claim
++            self.assertIn(f"is of kind {kind}", self.no(*claim, "C-mde", *design, self.analysis(self.analysis(self.run_ok(kind)))))
++        self.assertIn("names test worlds", self.no(*claim, "C-mde", *design, self.analysis(self.analysis(a, extra=("--worlds", "test")))))
++        self.ok(*claim, "C-mde", *design, a)
 +        self.ok("claim", "export", "--actor", "paper-writer")
 +        self.assertIn("claim@C-mde}{0.73 (design figure, from dev runs)}", (self.root / "paper" / "generated" / "claims.tex").read_text())
-+        self.assertIn("design figure", self.ok("claim", "list"))
++        self.assertIn("[design figure, from dev runs, D-0001]", self.ok("claim", "list"))
++        page = (self.root / "harness" / "status.html").read_text()
++        self.assertEqual({c["design"] for c in json.JSONDecoder().raw_decode(page.split("const DATA = ", 1)[1])[0]["claims"]}, {"D-0001"})
 +        self.assertIn("PASS", self.found("C7-claims"))
 +        sealed = {"arm": "ppo", "kind": "official", "worlds": "shift", "commit": "nogit", "freezes": {}, "campaign": "shift-v1"}
 +        self.forge("run-operator", "run_start", dict(sealed, run_id="R-20990101-000000-aaaaaa"), ts="2099-01-01T00:00:00Z")
@@ -566,10 +961,10 @@ index ecfaf3e..adadb71 100644
 +        # an imported run counts from the time in its ID: the ledger's own time for it is the time of the import
 +        self.forge("run-operator", "run_start", dict(sealed, run_id="R-20200101-000000-bbbbbb"), ts="2099-01-01T00:00:00Z")
 +        self.assertIn("C-mde", self.found("C7-claims"))
-+        self.assertIn("2020-01-01", self.no(*claim, "C-two", "--design", "--run", a))
++        self.assertIn("2020-01-01", self.no(*claim, "C-two", *design, a))
 +
 +    def test_b16_the_lead_closes_questions_on_one_signed_event(self):
-+        for _ in range(4):
++        for _ in range(5):
 +            self.ok("question", "add", "--actor", "lead", "may we?")
 +        self.ok("kit", "approve", "--actor", "hari", "--reason", "I applied the patch, and say yes to Q-001, Q-002; see docs/x.md")
 +        kit = self.events("kit_update")[-1]["seq"]
@@ -583,26 +978,68 @@ index ecfaf3e..adadb71 100644
 +        self.assertIn("already", self.no(*answer("Q-002", kit)))
 +        self.assertIn("does not name", self.no(*answer("Q-003", kit)))
 +        self.assertIn("does not name", self.no(*answer("Q-003", note)))  # Q-0033 is another question
-+        self.assertIn("no event of Hari's", self.no(*answer("Q-003", 2)))  # the lead's own question
-+        self.assertIn("no event of Hari's", self.no(*answer("Q-003", 999)))
++        self.ok("question", "answer", "Q-005", "yes; Q-003 I have not read yet", "--actor", "hari")
++        for seq in (2, 999, self.events("answer")[-1]["seq"]):  # the lead's own question, no event at all, and Hari's answer to another question
++            self.assertIn("no kit approval or note of Hari's", self.no(*answer("Q-003", seq)))
 +        self.ok("note", "--actor", "hari", "and yes to Q-003")
 +        self.ok(*answer("Q-003", self.events("note")[-1]["seq"]))
 +        forged = self.forge("hari", "note", {"text": "yes to Q-004", "task": None, "signer": self.events("kit_update")[-1]["data"]["signer"]})
 +        self.assertIn("signature", self.no(*answer("Q-004", forged)))
-+        self.assertEqual([e["data"]["signed"] for e in self.events("answer")][:2], [kit, kit])
++        self.assertEqual([e["data"].get("signed") for e in self.events("answer")][:3], [kit, kit, None])
 +        self.assertNotIn("Q-001", self.ok("brief"))
 +        self.assertIn("Q-004", self.ok("brief"))
++        both = "yes, as the page says; his words: I applied the patch, and say yes to Q-001, Q-002"  # what he signed, beside what the lead made of it
++        for page in ("docs/sessions/S-0000.md", "harness/status.html"):
++            self.assertIn(both, (self.root / page).read_text())
++
++    def test_c7_of_a_table_in_the_paper_the_last_copy_counts(self):
++        self.freeze_all()
++        self.commit()
++        paper = self.root / "paper" / "generated" / "tables" / "main.tex"
++
++        def copy(text, played):
++            script = f"import os;os.chdir(os.environ['HARNESS_RUN_DIR']);os.mkdir('tables');open('tables/main.tex','w').write({text!r})"
++            rid = self.ok("run", "exec", "--actor", "stats-analyst", "--arm", "analysis", "--kind", "analysis", "--inputs", played, "--", sys.executable, "-c", script).split()[0]
++            self.ok("paper", "assets", "--actor", "stats-analyst", "--run", rid)
++        first = self.run_ok("official")
++        copy("one", first)
++        copy("two, corrected", first)
++        self.assertEqual(paper.read_text(), "two, corrected")
++        self.assertEqual(self.found("C7-claims").split()[0], "PASS")
++        self.decide()
++        self.ok("freeze", "lift", "sim", "--actor", "lead", "--decision", "D-0001")
++        (self.root / "src" / "sim.py").write_text("X = 2\n")
++        self.ok("freeze", "add", "sim", "--actor", "lead", "--paths", "src")
++        self.commit()
++        stale = "FAIL paper/generated/tables/main.tex: rests on runs made before the current freeze"
++        self.assertIn(stale, self.found("C7-claims"))
++        copy("three", first)  # a new table from the old episodes is no better
++        self.assertIn(stale, self.found("C7-claims"))
++        second = self.run_ok("official")
++        copy("four", second)
++        self.assertEqual(self.found("C7-claims").split()[0], "PASS")
++        self.forge("run-operator", "run_end", dict(next(e["data"] for e in self.events("run_end") if e["data"]["run_id"] == second), exit=1))
++        self.assertRegex(self.found("C7-claims"), "FAIL paper/generated/tables/main.tex: .*two ends on record")  # what no claim may rest on, no table may
++        copy("five", self.run_ok("official"))
++        paper.write_text("five, but better")
++        self.assertIn("FAIL paper/generated/tables/main.tex differs from the run that produced it", self.found("C7-claims"))
++        paper.unlink()  # a table that the paper has dropped
++        self.assertRegex(self.found("C7-claims"), "PASS .*\nWARN paper/generated/tables/main.tex, copied from R-.* is no longer there")
 +
 +    def test_c1_uv_in_the_main_checkout_needs_no_editable(self):
 +        wt = self.worktree()
 +        refused = ["uv run pytest tests/x", "uv sync", "cd src && uv run python -m x", "OMP_NUM_THREADS=1 uv --quiet run x", f"cd {self.root} && uv sync --locked",
-+                   f"cd '{wt}' && make && cd {self.root} && uv sync", "./h run exec --actor lead --arm a --kind dev -- uv run --locked python -m x"]
++                   f"cd '{wt}' && make && cd {self.root} && uv sync", "./h run exec --actor lead --arm a --kind dev -- uv run --locked python -m x",
++                   "uv run pytest --no-editable",  # behind the program's name the option is the program's
++                   "uv add numpy", "uv remove numpy", "uv venv", "uv pip install -e . --no-editable", "nice -n 5 env A=1 uv add x", "(uv version --bump patch)", "uv python upgrade",
++                   "./h run exec --actor lead --arm a --kind dev -- uv pip install x"]
 +        for cmd in refused:
 +            code, err = self.guard("Bash", {"command": cmd})
 +            self.assertEqual(code, 2, f"should block: {cmd}")
 +            self.assertIn("--no-editable", err)
 +        self.assertEqual(self.guard("Bash", {"command": f"cd {self.root} && uv sync"}, cwd=wt)[0], 2)
 +        for cmd in ("uv run --locked --no-editable pytest", "uv sync --no-editable", "UV_NO_EDITABLE=1 uv run pytest", "export UV_NO_EDITABLE=1; uv run pytest", "make test", "uv lock",
++                    "uv --version", "uv lock --check", "uv python find --system 3.12", "uv cache dir", "command -v uv jq", "grep -n uv Makefile", f"cd {wt} && uv add numpy",
 +                    "git commit -m 'lab: uv run is safe now'", "grep -rn 'uv run' docs", "# then uv run pytest\nls", f"cd {wt} && uv run pytest", "cd /tmp && uv run x",
 +                    "./h run exec --actor lead --arm a --kind dev -- uv run --locked --no-editable python -m x"):
 +            code, err = self.guard("Bash", {"command": cmd})
@@ -618,25 +1055,46 @@ index ecfaf3e..adadb71 100644
 +        for d in (own / "src", other, own / "clone" / ".git"):
 +            d.mkdir(parents=True)
 +        (own / "out").symlink_to(self.root)
++        (own / "shut").mkdir()
++        self.addCleanup((own / "shut").chmod, 0o700)
++        (own / "shut").chmod(0)  # cd fails there, so what comes after it runs where it was before
 +        allowed = [f"mkdir -p {own}/two && git archive HEAD src tests pyproject.toml uv.lock | tar -x -C {own}/two",
 +                   f"cd {own} && uv sync --locked --no-editable && uv run --locked --no-editable pytest tests -q 2>&1 | tail -5",
 +                   f"cd '{own}/src' && OMP_NUM_THREADS=1 nice -n 10 python3 check.py --n 3", f"cd {own} && .venv/bin/python -c 'print(1)'",
-+                   f"cd {own} && uv run --no-editable python -m analysis.x && diff out.csv {self.root}/docs/protocol.md",
++                   f"cd {own} && uv run --no-editable python -m analysis.x --out {own}/out.csv", f"diff {own}/out.csv {self.root}/docs/protocol.md",
 +                   f"cd {own} && \\\n  uv run --locked --no-editable pytest -q  # it's the copy"]
 +        refused = ["python3 scripts/patch.py", f"cd {self.root} && python3 x.py", f"cd {own} && cd {self.root} && python3 x.py", f"cd {other} && python3 x.py",
 +                   f"cd {own}/../prof-or-T3.1 && python3 x.py", f"cd {own}/out && python3 x.py", f"cd {own}/clone && python3 x.py", "cd $D && python3 x.py",
 +                   f"mkdir -p {other}/two", "mkdir -p docs/new", f"git archive -o {own}/a.tar HEAD", f"git archive HEAD src | tar -x -C {self.root}", f"git archive HEAD | tar -x -C {own}/out",
 +                   f"cd {own} && uv run --project {self.root} python x.py", f"cd {own} && UV_PROJECT_ENVIRONMENT={self.root}/.venv uv sync", f"cd {own} && uv pip install x",
 +                   f"cd {own} && uv run rm -rf src", f"cd {own} && rm -rf src", f"cd {own} && python3 x.py > out.txt", f"cd {own} && python3 $(cat x)",
++                   # a command that runs something in the copy and names a path in the lab, whatever for
++                   *(f"cd {own} && " + c.replace("LAB", str(self.root)) for c in (
++                       "python3 -c \"open('LAB/src/sim.py','w').write('X = 2')\"", "python3 x.py LAB/src/sim.py", "uv venv --clear LAB/.venv", "PYTHONPATH=LAB/src python3 x.py",
++                       "LAB/.venv/bin/python -m pip install x", "python3 -m pytest --basetemp=LAB/src", "uv run --with-editable=LAB python3 x.py", "python3 x.py out/src/sim.py",
++                       "python3 x.py; cat LAB/src/sim.py", f"python3 x.py {'../' * 20}LAB/src")),
++                   f"cd {own} && uv run --directory=. python3 x.py", f"cd {own} && uv sync --active",
 +                   # words that hide where a command runs, or that there is a second one
-+                   f"cd {own} | python3 x.py", f"cd {own}/gone; python3 x.py", f"cd {own} && python3 {self.root}/src/sim.py", f"cd {own} && X=a/python3 rm -rf src",
++                   f"cd {own}/shut; python3 x.py", f"cd {own} | python3 x.py", f"cd {own}/gone; python3 x.py", f"cd {own} && python3 {self.root}/src/sim.py", f"cd {own} && X=a/python3 rm -rf src",
 +                   "ls & python3 x.py", "ls # don't\npython3 x.py # it's", "ls # one \\\npython3 x.py"]
 +        for cmd in allowed:
 +            code, err = self.guard("Bash", {"command": cmd}, "prof-rl")
 +            self.assertEqual(code, 0, f"should allow: {cmd}: {err}")
 +        for cmd in refused:
 +            self.assertEqual(self.guard("Bash", {"command": cmd}, "prof-rl")[0], 2, f"should block: {cmd}")
++        self.assertIn("git archive HEAD", self.guard("Bash", {"command": f"cd {own} && python3 x.py {self.root}/src/sim.py"}, "prof-rl")[1])  # the way to get that file
 +        self.assertEqual(self.guard("Bash", {"command": f"cd {own} && python3 x.py"}, "external-reviewer-rl")[0], 2)
++
++    def test_c2_the_guard_blocks_a_command_that_it_cannot_judge(self):
++        shut = self.root.parent / (self.root.name + "-shut")
++        shut.mkdir()
++        self.addCleanup(shut.rmdir)
++        shut.chmod(0)
++        for tail, agent in (("echo x >> harness/policy.json", "rl-engineer"), ("echo x >> CLAUDE.md", None), (f"rm -rf {self.root}/src", "prof-or")):
++            self.assertEqual(self.guard("Bash", {"command": f"cd {shut}; uv run true; {tail}"}, agent)[0], 2, tail)
++        code, err = self.guard("Bash", {"command": 5})  # what no rule foresees
++        self.assertEqual(code, 2)
++        self.assertIn("TypeError", err)
 +
 +    def vast(self, *args, price='{"dph_total": 0.4}', created='{"new_contract": 77}'):
 +        """Runs tools/vast.sh with a stand-in for the vastai program, which writes down each call; created and price are its answers."""
@@ -676,6 +1134,10 @@ index ecfaf3e..adadb71 100644
 +        self.assertNotEqual(code, 0, out)
 +        self.assertIn("5.2", out)
 +        self.assertEqual(self.vast("up", "6", "8", "T1")[0], 0)
++        wt = self.worktree()  # its list is its own and knows nothing of these two
++        r = subprocess.run(["bash", str(wt / "tools" / "vast.sh"), "status"], cwd=wt, env=dict(self.env, PATH=f"{self.root}/bin:{os.environ['PATH']}"), capture_output=True, text=True)
++        self.assertNotEqual(r.returncode, 0)
++        self.assertIn("main checkout", r.stderr)
 +
 +    def test_d3_a_machine_is_told_at_the_start_to_stop_itself(self):
 +        deadline = lambda told: int(re.search(r"\b\d{10}\b", told).group())
@@ -683,6 +1145,7 @@ index ecfaf3e..adadb71 100644
 +        told = calls[0][calls[0].index("--onstart-cmd") + 1]
 +        self.assertAlmostEqual(deadline(told), time.time() + 8 * 3600, delta=60)
 +        self.assertIn("stop itself", out)
++        self.assertIn("curl", out)  # an image without it sends nothing
 +        # the same words on a stand-in for the machine, with a limit that is nearly over; its first request is lost
 +        call = self.vast("up", "5", "0.001", "T1")[2][-2]
 +        told = call[call.index("--onstart-cmd") + 1]
@@ -714,9 +1177,13 @@ index ecfaf3e..adadb71 100644
 +        self.assertIn("every table and figure rebuilt from the filed records in a clean clone before release (T7.7)", rules)
 +        self.assertNotIn("full clean-clone reproduction", rules)
 +        self.assertIn("design figure, from dev runs", rules)
++        self.assertIn("names the decision that defined it", rules)
++        self.assertIn("`llm_calls.jsonl`", rules)
 +        for text in (rules, claude):
 +            self.assertIn("a freeze that its arm uses", text)
++            self.assertIn("`analysis`, `realism` and `fit`", text)
 +        self.assertNotIn("every official run made under it is rerun", claude)
++        self.assertIn("`.gitignore`", claude)
 +
 +    def test_e4_files_that_show_single_items_stay_out_of_git(self):
 +        shutil.copy(KIT / ".gitignore", self.root / ".gitignore")
@@ -724,6 +1191,20 @@ index ecfaf3e..adadb71 100644
 +        for f in ("blobs/x.npy", "s0/blobs/x.npy", "trajectories/e.json", "s0/trajectories/e.json", "llm_calls.jsonl", "s0/llm_calls.jsonl", "by_sku.jsonl", "s0/by_sku.jsonl"):
 +            self.assertTrue(ignored(f"results/R-1/{f}"), f)
 +        self.assertFalse(ignored("results/R-1/result.json"))
++        # the policy's list of what C4 forgives in a clone names the same files, and the weights
++        kept = json.loads((KIT / "harness" / "policy.json").read_text()).get("kept_out_of_git", [])
++        self.assertEqual(sorted(kept), sorted(["*/blobs/*", "*/trajectories/*", "*/llm_calls.jsonl", "*/by_sku.jsonl", "*.pt", "*.safetensors", "*.ckpt"]))
++        for x in kept:
++            self.assertTrue(ignored("results/R-1/s0" + x.replace("*", "/x", 1).replace("*", "y")), x)
++        # these lines decide what goes public, so they are Hari's, like the rest of the rules
++        self.assertIn("FAIL", self.found("C0-harness"))  # it was not there when he approved this lab
++        self.ok("kit", "approve", "--actor", "hari", "--reason", "with the ignore file")
++        self.assertIn("PASS", self.found("C0-harness"))
++        for agent in (None, "sim-engineer"):
++            for cmd in ("echo '*.jsonl' >> .gitignore", "sed -i '' '/by_sku/d' .gitignore"):
++                self.assertEqual(self.guard("Bash", {"command": cmd}, agent)[0], 2, f"should block: {cmd}")
++            self.assertEqual(self.guard("Edit", {"file_path": str(self.root / ".gitignore")}, agent)[0], 2)
++        self.assertEqual(self.guard("Bash", {"command": "cat .gitignore && git add .gitignore"})[0], 0)
 +
 +    def test_f1_a_ledger_that_was_cut_and_written_again_does_not_match_git(self):
 +        led = self.root / "harness" / "ledger" / "events.jsonl"
@@ -745,6 +1226,58 @@ index ecfaf3e..adadb71 100644
 +        self.assertIn("PASS", self.found("C1-ledger"))
 +        self.assertIn("FAIL", self.found("C16-git-ledger"))
 +        self.assertIn("FAIL C16", self.h("check", "--deep")[1])
++        # a commit that was taken back before anybody saw it is on no branch, but git still has it in its log of what HEAD was
++        led.write_text(full)
++        self.commit()
++        self.git("branch", "-q", "-D", "side")
++        self.assertIn("PASS", self.found("C16-git-ledger"))
++        self.git("reset", "-q", "--soft", "HEAD~1")
++        led.write_text(cut)
++        self.ok("note", "--actor", "lead", "another two")
++        self.commit()
++        self.assertIn("FAIL", self.found("C16-git-ledger"))
++
++    def test_f1_history_that_git_hides_does_not_pass(self):
++        led = self.root / "harness" / "ledger" / "events.jsonl"
++        cut = led.read_text()
++        self.ok("note", "--actor", "lead", "one")
++        self.commit()
++        whole = led.read_text()
++        led.write_text(cut)
++        self.ok("note", "--actor", "lead", "another one")
++        self.commit()
++        differs = "FAIL the present ledger does not begin with what git holds"
++        self.git("reflog", "expire", "--expire=now", "--all")
++        self.assertIn(differs, self.found("C16-git-ledger"))
++        self.git("replace", "--graft", "HEAD")  # git now shows this commit as the first one
++        self.git("reflog", "expire", "--expire=now", "--all")
++        self.assertIn(differs, self.found("C16-git-ledger"))
++        self.git("replace", "-d", "HEAD")
++        self.git("reset", "-q", "--soft", "HEAD~1")
++        self.git("reflog", "expire", "--expire=now", "--all")
++        led.write_text(whole)
++        self.assertIn("PASS", self.found("C16-git-ledger"))
++        grafts = self.root / ".git" / "info" / "grafts"  # the older way to the same thing
++        grafts.write_text("")
++        self.assertRegex(self.found("C16-git-ledger"), "FAIL .*info/grafts")
++        grafts.unlink()
++        clone = self.root.parent / (self.root.name + "-clone")
++        self.addCleanup(shutil.rmtree, clone, True)
++        self.git("clone", "-q", "--depth", "1", f"file://{self.root}", str(clone))
++        there = {"env": dict(self.env, HARNESS_HOME=str(clone)), "cwd": clone}
++        self.assertRegex(self.found("C16-git-ledger", **there), "FAIL .*git fetch --unshallow")
++        subprocess.run(["git", "fetch", "-q", "--unshallow"], cwd=clone, check=True)
++        self.assertIn("PASS", self.found("C16-git-ledger", **there))
++
++    def test_f1_a_gate_hashes_everything_again(self):
++        big = "import os;open(os.environ['HARNESS_RUN_DIR']+'/big','wb').write(b'0'*20000001)"
++        rid = self.run_ok("dev", script=big)
++        with open(self.root / "results" / rid / "big", "r+b") as f:
++            f.write(b"1")
++        self.assertIn("PASS", self.found("C4-runs"))  # a large file is compared by its size, and by its hash only with --deep
++        self.assertIn("big changed after the run", self.no("gate", "pass", "G0", "--actor", "lead"))
++        self.ok("waive", "--actor", "integrity-auditor", "--finding", rid, "--reason", "somebody changed it by hand, and the run is played again")
++        self.assertNotIn("C4-runs", self.no("gate", "pass", "G0", "--actor", "lead"))  # its task is not done yet; the file is in no gate's way
 +
 +    def test_f2_hari_signs_only_with_a_known_key_that_has_a_passphrase(self):
 +        pub, before = self.root / "harness" / "hari.pub", len(self.events("note"))
@@ -769,20 +1302,18 @@ index ecfaf3e..adadb71 100644
  if __name__ == "__main__":
      unittest.main(verbosity=1)
 diff --git a/tests/harness/test_plan_walk.py b/tests/harness/test_plan_walk.py
-index 86c71b4..181ab1a 100644
+index 86c71b4..80b4d88 100644
 --- a/tests/harness/test_plan_walk.py
 +++ b/tests/harness/test_plan_walk.py
-@@ -13,7 +13,9 @@ import tempfile
+@@ -13,6 +13,8 @@ import tempfile
  import unittest
  from pathlib import Path
  
--KIT = Path(__file__).resolve().parents[2]
 +from test_harness import KEYS, typed
 +
-+KIT =Path(__file__).resolve().parents[2]
+ KIT = Path(__file__).resolve().parents[2]
  REPORT = ("## Evidence checked\n- plan-walk test: no real evidence, this only exercises the task graph\n\n## Findings\n- [minor] none\n\n"
            "## Questions\n1. none\n\n## Verdict\npass. " + "This is a structural walk of the plan, not a review of any work. " * 10)
- 
 @@ -25,12 +27,14 @@ class PlanWalk(unittest.TestCase):
              for d in ("tools", "harness"):
                  shutil.copytree(KIT / d, root / d, ignore=shutil.ignore_patterns("ledger", "state.json", "status.html", ".*", "__pycache__"))
@@ -803,7 +1334,7 @@ index 86c71b4..181ab1a 100644
  
              self.assertEqual(h("init", "--actor", "hari")[0], 0)
 diff --git a/tools/harness.py b/tools/harness.py
-index d1619f5..2f130a7 100755
+index d1619f5..dbc55c8 100755
 --- a/tools/harness.py
 +++ b/tools/harness.py
 @@ -19,6 +19,7 @@ import platform
@@ -814,7 +1345,7 @@ index d1619f5..2f130a7 100755
  import subprocess
  import sys
  import tempfile
-@@ -27,12 +28,13 @@ from pathlib import Path
+@@ -27,12 +28,14 @@ from pathlib import Path
  
  KIT_VERSION = "1.0.0"
  GENESIS = "0" * 64
@@ -824,13 +1355,14 @@ index d1619f5..2f130a7 100755
  # ---------------------------------------------------------------- paths
 -def _git(args, cwd=None):
 +def _git(args, cwd=None, stdin=None):
++    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}  # GIT_DIR would let another checkout answer for this one
      try:
 -        r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, timeout=60)
-+        r = subprocess.run(["git", *args], cwd=cwd, input=stdin, capture_output=True, text=True, timeout=60)
++        r = subprocess.run(["git", *args], cwd=cwd, env=env, input=stdin, capture_output=True, text=True, timeout=60)
          return r.stdout.strip() if r.returncode == 0 else None
      except Exception:
          return None
-@@ -58,8 +60,12 @@ STATE, STATUS, SESSION = H / "state.json", H / "status.html", H / ".session.json
+@@ -58,8 +61,14 @@ STATE, STATUS, SESSION = H / "state.json", H / "status.html", H / ".session.json
  DOCS = ROOT / "docs"
  RESULTS = ROOT / "results"
  TEMPLATE = Path(__file__).resolve().parent / "status_template.html"
@@ -839,11 +1371,25 @@ index d1619f5..2f130a7 100755
  SSH_NS = "lab-harness"
 +SEALED = ("test", "shift", "variant")  # world families that only official runs may open (Q-023)
 +DESIGN = "design figure, from dev runs"  # how the paper labels a number of the second kind (Q-041)
++ADDED = "evidence_added_after_the_last_pass"
 +STOP_SECONDS = 10  # a stopped run's command gets this long to end before it is killed
++CACHES = {"__pycache__", ".ruff_cache", ".pytest_cache", ".DS_Store"}  # what Python, our tools and the Finder leave beside the code
  
  
  # ---------------------------------------------------------------- small helpers
-@@ -97,6 +103,8 @@ def load_json(p: Path, default=None):
+@@ -80,6 +89,11 @@ def sha_bytes(b: bytes) -> str:
+     return hashlib.sha256(b).hexdigest()
+ 
+ 
++def sha_git(b: bytes) -> str:
++    """The hash under which git holds a file with these bytes."""
++    return hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest()
++
++
+ def sha_file(p: Path) -> str:
+     h = hashlib.sha256()
+     with open(p, "rb") as f:
+@@ -97,6 +111,8 @@ def load_json(p: Path, default=None):
  
  def write_atomic(p: Path, text: str):
      p.parent.mkdir(parents=True, exist_ok=True)
@@ -852,7 +1398,23 @@ index d1619f5..2f130a7 100755
      tmp = p.with_name(p.name + f".tmp{os.getpid()}")
      tmp.write_text(text, encoding="utf-8")
      os.replace(tmp, p)
-@@ -178,13 +186,19 @@ def session_label() -> str:
+@@ -116,6 +132,15 @@ def cnt(n: int, word: str) -> str:
+     return f"{n} {word}{'' if n == 1 else 's'}"
+ 
+ 
++def few(xs: list) -> str:
++    return xs[0] + (f" and {len(xs) - 1} more" if xs[1:] else "")
++
++
++def mentions(text: str, x: str) -> bool:
++    """True if x stands in text as a word of its own: T2.3 neither in T2.3e nor in T2.31, and Q-003 not in Q-0033."""
++    return bool(re.search(rf"(?<![\w.]){re.escape(x)}(?!\w|\.\w)", text))
++
++
+ def slug(s: str, n: int = 48) -> str:
+     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:n] or "x"
+ 
+@@ -178,13 +203,19 @@ def session_label() -> str:
      return f"S-{s['n']:04d}" if s else "S-0000"
  
  
@@ -873,7 +1435,7 @@ index d1619f5..2f130a7 100755
          if pub:  # T0.8: the key goes into the hashed body, so swapping harness/hari.pub later breaks every earlier signature
              data = dict(data, signer=pub)
          body = {"seq": len(evs) + 1, "ts": now(), "actor": actor, "session": session_label(), "type": etype, "data": data}
-@@ -203,7 +217,7 @@ def append(etype: str, actor: str, data: dict) -> dict:
+@@ -203,7 +234,7 @@ def append(etype: str, actor: str, data: dict) -> dict:
  
  
  def hari_pub() -> str:
@@ -882,7 +1444,7 @@ index d1619f5..2f130a7 100755
      try:
          return " ".join(HARI_PUB.read_text().split()[:2])
      except OSError:
-@@ -227,8 +241,11 @@ def hari_verify(h: str, sig: str, signer: str) -> bool:
+@@ -227,8 +258,11 @@ def hari_verify(h: str, sig: str, signer: str) -> bool:
  
  def hari_sign(ev: dict) -> str:
      """Hari's SSH signature over the event hash (T0.8). The passphrase is typed at his own terminal every time:
@@ -895,7 +1457,7 @@ index d1619f5..2f130a7 100755
      try:
          tty = os.open("/dev/tty", os.O_RDWR)
      except OSError:
-@@ -279,19 +296,21 @@ def describe(e: dict):
+@@ -279,25 +313,27 @@ def describe(e: dict):
          "task_block": lambda: f"BLOCKED {d['id']}: {d['reason'][:160]}",
          "task_reopen": lambda: f"reopened {d['id']}: {d['reason'][:160]}",
          "task_add": lambda: f"added task {d['task']['id']}: {d['task']['title']} ({d.get('reason', '')})",
@@ -916,13 +1478,48 @@ index d1619f5..2f130a7 100755
          "freeze": lambda: f"froze '{d['name']}' v{d['version']} ({d['files']} files)",
          "freeze_lift": lambda: f"lifted freeze '{d['name']}' under {d['decision']}",
 -        "claim": lambda: f"claim {d['id']} = {d['value']} from {d['run']}",
-+        "claim": lambda: f"claim {d['id']} = {d['value']}{f' ({DESIGN})' if d.get('design') else ''} from {d['run']}",
++        "claim": lambda: f"claim {d['id']} = {d['value']}" + (f" ({DESIGN}, {d['design']})" if d.get("design") else "") + f" from {d['run']}",
          "assets": lambda: f"paper assets copied from {d['run']} ({len(d['files'])} files)",
          "ref": lambda: f"citation {d['key']} recorded (verified={d['verified']})",
          "budget_set": lambda: f"budget cap {d['kind']} set to ${d['cap']}",
-@@ -340,6 +359,11 @@ def build_state(evs=None) -> dict:
+         "spend": lambda: f"spend {d['kind']} ${d['usd']}: {d.get('note', '')}",
+         "handover": lambda: f"handover: {d['summary'][:200]}",
+-        "waive": lambda: f"waived scan finding {d['finding']}: {d['reason'][:120]}",
++        "waive": lambda: f"waived {few(d['faults']) if d.get('faults') else 'scan finding ' + d['finding']}: {d['reason'][:120]}",
+         "session_open": lambda: f"session opened ({d.get('source', '')})",
+         "init": lambda: "ledger initialised",
+         "kit_update": lambda: f"Hari re-approved the harness files: {d.get('reason', '')[:120]}",
+@@ -322,7 +358,9 @@ def build_state(evs=None) -> dict:
+         t, d, a, ts = e["type"], e["data"], e["actor"], e["ts"]
+         ss = S["sessions"].setdefault(e["session"], {"id": e["session"], "first": ts, "last": ts, "events": 0, "handovers": [], "timeline": []})
+         ss["last"], ss["events"] = ts, ss["events"] + 1
+-        ss["timeline"].append({"ts": ts, "actor": a, "type": t, "text": describe(e), "seq": e["seq"]})
++        said = next((x["data"] for x in evs if x.get("seq") == d["signed"]), {}) if t == "answer" and "signed" in d else {}
++        words = f"; his words: {(said.get('text') or said.get('reason') or '')[:300]}" if said else ""
++        ss["timeline"].append({"ts": ts, "actor": a, "type": t, "text": describe(e) + words, "seq": e["seq"]})
+         if t == "task_add":
+             S["tasks"].setdefault(d["task"]["id"], dict(d["task"], status="todo"))
+         elif t.startswith("task_") and d.get("id") in S["tasks"]:
+@@ -331,15 +369,26 @@ def build_state(evs=None) -> dict:
+                 k.update(status="in_progress", started_by=a, started_at=ts, started_seq=e["seq"])
+                 k.pop("block_reason", None)
+             elif t == "task_submit":
+-                k.update(status="review", evidence=d["evidence"], commit=d.get("commit"), submitted_at=ts)
++                k.update(status="review", submitted_at=ts)
++                if any(r["target"] == f"task:{d['id']}" and is_pass(k, r) for r in S["reviews"]):  # what was passed stays as it was
++                    k.setdefault(ADDED, []).append(d["evidence"] + (f" (commit {d['commit']})" if d.get("commit") else ""))
++                else:
++                    k.update(evidence=d["evidence"], commit=d.get("commit"))
++                    for f in ("evidence_note", ADDED):
++                        k.pop(f, None)
+             elif t == "task_done":
+                 k.update(status="done", done_at=ts, done_by=a)
+             elif t == "task_block":
+                 k.update(status="blocked", block_reason=d["reason"])
+             elif t == "task_reopen":
                  k.update(status="todo", reopen_reason=d["reason"])
-                 for f in ("evidence", "done_at", "started_by", "started_seq"):
+-                for f in ("evidence", "done_at", "started_by", "started_seq"):
++                for f in ("evidence", "evidence_note", ADDED, "done_at", "started_by", "started_seq"):
                      k.pop(f, None)
 +            elif t == "task_amend":
 +                k.update(d["new"])
@@ -932,29 +1529,57 @@ index d1619f5..2f130a7 100755
          elif t == "decision":
              S["decisions"].append(dict(d, actor=a, ts=ts, session=e["session"]))
          elif t == "note":
-@@ -358,7 +382,8 @@ def build_state(evs=None) -> dict:
+@@ -352,13 +401,23 @@ def build_state(evs=None) -> dict:
+             S["review_requests"].append(dict(d, actor=a, ts=ts, seq=e["seq"]))
+         elif t == "review":
+             S["reviews"].append(dict(d, actor=a, ts=ts, seq=e["seq"]))
++            k = S["tasks"].get(d["target"].removeprefix("task:"))
++            if k and d["verdict"] == "pass":  # all that is on file now is what was passed
++                k["evidence"] = "\n".join(x for x in [k.get("evidence"), *k.pop(ADDED, [])] if x)
++                k.pop("evidence_note", None)
++                if not k["evidence"]:
++                    k["evidence_note"] = "no evidence was on file at the pass"
+         elif t == "gate_pass" and d["id"] in S["gates"]:
+             S["gates"][d["id"]].update(status="passed", passed_at=ts, passed_by=a)
+         elif t == "run_start":
              S["runs"][d["run_id"]] = dict(d, actor=a, started=ts, status="running")
          elif t == "run_end" and d["run_id"] in S["runs"]:
-             S["runs"][d["run_id"]].update(status="ok" if d["exit"] == 0 else "failed", ended=ts, exit=d["exit"],
+-            S["runs"][d["run_id"]].update(status="ok" if d["exit"] == 0 else "failed", ended=ts, exit=d["exit"],
 -                                          seconds=d["seconds"], files=d["files"], metrics=d.get("metrics"))
-+                                          seconds=d["seconds"], files=d["files"], metrics=d.get("metrics"),
-+                                          api_calls=d.get("api_calls"), cost_usd=d.get("cost_usd"), stopped=d.get("stopped"))
++            r, how = S["runs"][d["run_id"]], "ok" if d["exit"] == 0 else "failed"
++            if r["status"] == "running":
++                r.update(status=how, ended=ts, exit=d["exit"], seconds=d["seconds"], files=d["files"], metrics=d.get("metrics"),
++                         api_calls=d.get("api_calls"), logged_calls=d.get("logged_calls"), cost_usd=d.get("cost_usd"), stopped=d.get("stopped"))
++            else:  # the first end stands, and C4 reports the second; the files are as the second one left them
++                r.update(second_end=how, files=d["files"])
          elif t == "data_add":
              S["data"][d["path"]] = dict(d, actor=a, ts=ts)
          elif t == "freeze":
-@@ -447,18 +472,33 @@ def c_handover(a):
+@@ -391,6 +450,11 @@ def latest_reviews(S, target: str) -> dict:
+     return out
+ 
+ 
++def is_pass(task: dict, r) -> bool:
++    """A pass is for the work since the task's start, and for the acceptance text that the reviewer read."""
++    return bool(r) and r["verdict"] == "pass" and r["seq"] >= max(task.get("started_seq", 0), task.get("accept_seq", 0))
++
++
+ def deps_open(S, task) -> list[str]:
+     return [d for d in task.get("deps", []) if S["tasks"].get(d, {}).get("status") != "done"]
+ 
+@@ -447,18 +511,33 @@ def c_handover(a):
      print("handover recorded")
  
  
 +def not_signed(seq, qid: str) -> str:
 +    """Why event seq does not carry Hari's yes to question qid; '' if it does (his words of 28 December: "all in one go")."""
 +    e = next((e for e in read_events() if e.get("seq") == seq), {})
-+    if e.get("actor") != "hari":
-+        return f"event {seq} is no event of Hari's"
++    if e.get("actor") != "hari" or e["type"] not in ("kit_update", "note"):  # his answer to one question may name another that he left open
++        return f"event {seq} is no kit approval or note of Hari's"
 +    if e["hash"] != event_hash(e["prev"], {x: e[x] for x in HASHED}) or not hari_verify(e["hash"], e.get("sshsig", ""), e["data"].get("signer", "")):
 +        return f"event {seq} carries no valid signature of Hari's"
 +    said = f"{e['data'].get('text', '')} {e['data'].get('reason', '')}"
-+    return "" if re.search(rf"\b{re.escape(qid)}\b", said) else f"event {seq} does not name {qid}"
++    return "" if mentions(said, qid) else f"event {seq} does not name {qid}"
 +
 +
  def c_question(a):
@@ -975,13 +1600,13 @@ index d1619f5..2f130a7 100755
 +        if a.actor == "lead":
 +            why = f"{a.id} is already answered" if S["questions"][a.id]["answer"] else not_signed(a.signed, a.id)
 +            if why:
-+                die(f"{why}. The lead closes an open question only with --signed <seq>, an event that Hari signed and that names it")
++                die(f"{why}. The lead closes an open question only with --signed <seq>, a kit approval or note that Hari signed and that names it")
 +            data["signed"] = a.signed
 +        append("answer", a.actor, data)
          print("answered")
      save_state()
  
-@@ -498,6 +538,28 @@ def c_task(a):
+@@ -498,6 +577,30 @@ def c_task(a):
          for who, r in latest_reviews(S, f"task:{a.id}").items():
              print(f"review {who}: {r['verdict']} {r['file']}")
          return
@@ -989,15 +1614,17 @@ index d1619f5..2f130a7 100755
 +        need_actor(a.actor, names=["lead", "hari"])
 +        if t["status"] == "done":
 +            die(f"{a.id} is done, under the text that its reviewers passed; add a new task instead")
-+        if a.decision not in {d["id"] for d in S["decisions"]}:
-+            die(f"decision {a.decision} does not exist")
++        d = next((d for d in S["decisions"] if d["id"] == a.decision), None) or die(f"decision {a.decision} does not exist")
++        if not mentions((ROOT / d["file"]).read_text(encoding="utf-8"), a.id):  # the file holds the decision's task field as well
++            die(f"{a.decision} does not name {a.id}, so it is about something else")
 +        split = lambda s: [x for x in s.split(",") if x]
 +        new = {k: v for k, v in (("accept", a.accept or None), ("deps", None if a.deps is None else split(a.deps)),
-+                                 ("review", None if a.review is None else split(a.review)), ("gate", a.gate)) if v is not None}
-+        unknown = ([x for x in new.get("deps", []) if x not in S["tasks"]] + [x for x in new.get("review", []) if x not in policy().get("actors", {})]
-+                   + [x for x in [new.get("gate")] if x and x not in S["gates"]])
++                                 ("review", None if a.review is None else split(a.review))) if v is not None}
++        unknown = [x for x in new.get("deps", []) if x not in S["tasks"]] + [x for x in new.get("review", []) if x not in policy().get("actors", {})]
 +        if unknown or not new:
-+            die(f"unknown: {', '.join(unknown)}" if unknown else "give what changes: --accept, --deps, --review or --gate")
++            die(f"unknown: {', '.join(unknown)}" if unknown else "give what changes: --accept, --deps or --review")
++        if a.actor != "hari" and set(t.get("review", [])) - set(new.get("review", t.get("review", []))):
++            die("only Hari takes a reviewer off a task; ask him with ./h question add")
 +        append("task_amend", a.actor, {"id": a.id, "decision": a.decision, "old": {k: t.get(k) for k in new}, "new": new})
 +        tj = load_json(TASKS, {"tasks": []})
 +        for x in tj["tasks"]:
@@ -1010,7 +1637,7 @@ index d1619f5..2f130a7 100755
      need_actor(a.actor)
      if a.sub == "start":
          if t["status"] not in ("todo", "blocked"):
-@@ -516,7 +578,7 @@ def c_task(a):
+@@ -516,7 +619,7 @@ def c_task(a):
      elif a.sub == "done":
          if t["status"] not in ("in_progress", "review"):
              die(f"{a.id} is {t['status']}; start it first")
@@ -1019,17 +1646,16 @@ index d1619f5..2f130a7 100755
              if not a.evidence or len(a.evidence) < 40:
                  die("--evidence is required (40+ chars): what was run, where the output is, what it showed")
              if a.commit and _git(["cat-file", "-e", a.commit + "^{commit}"], cwd=ROOT) is None:
-@@ -528,7 +590,8 @@ def c_task(a):
+@@ -528,7 +631,7 @@ def c_task(a):
          revs = latest_reviews(S, f"task:{a.id}")
          for who in t.get("review", []):
              r = revs.get(who)
 -            if not r or r["verdict"] != "pass" or r["seq"] < t.get("started_seq", 0):
-+            # a pass is for the work since the start, and for the acceptance text that the reviewer read
-+            if not r or r["verdict"] != "pass" or r["seq"] < max(t.get("started_seq", 0), t.get("accept_seq", 0)):
++            if not is_pass(t, r):
                  missing.append(who)
              elif r["actor"] == t.get("started_by"):
                  die(f"{who} did the work on {a.id} and cannot also review it")
-@@ -549,23 +612,25 @@ def c_decision(a):
+@@ -549,23 +652,25 @@ def c_decision(a):
              print(f"{d['id']} {d['ts'][:10]} {d['actor']:18} {d['title']}{'  [needs Hari]' if d.get('needs_hari') else ''}")
          return
      need_actor(a.actor)
@@ -1066,7 +1692,7 @@ index d1619f5..2f130a7 100755
  
  
  # ---------------------------------------------------------------- commands: reviews and gates
-@@ -598,12 +663,15 @@ def c_review(a):
+@@ -598,12 +703,15 @@ def c_review(a):
          die(f"report rejected: needs the sections {', '.join(REVIEW_HEADINGS)} and real content (600+ chars). Missing: {', '.join(lacking) or 'length'}")
      if a.verdict == "pass" and re.search(r"(?im)^\s*[-*]\s*\[?blocking\]?", text.split("## Findings", 1)[1].split("## Questions", 1)[0]):
          die("a report that lists a blocking finding cannot carry the verdict 'pass'")
@@ -1087,7 +1713,16 @@ index d1619f5..2f130a7 100755
  
  
  def gate_blockers(S, gid: str) -> list[str]:
-@@ -650,22 +718,98 @@ def c_gate(a):
+@@ -640,7 +748,7 @@ def c_gate(a):
+     if g["status"] == "passed":
+         die(f"{a.id} already passed")
+     b = gate_blockers(S, a.id)
+-    fails = [r for r in run_checks(S) if r[0] == "FAIL"]
++    fails = [r for r in run_checks(S, deep=True) if r[0] == "FAIL"]
+     b += [f"integrity check {r[1]} fails: {r[2]}" for r in fails]
+     if b:
+         die(f"{a.id} cannot pass yet:\n  - " + "\n  - ".join(b))
+@@ -650,22 +758,190 @@ def c_gate(a):
  
  
  # ---------------------------------------------------------------- commands: registered runs
@@ -1096,14 +1731,31 @@ index d1619f5..2f130a7 100755
 -    out = _git(["status", "--porcelain", "--", *paths], cwd=ROOT) if paths else ""
 -    return [] if not out else out.splitlines()
 +def code_dirty(here: Path) -> list[str]:
-+    paths = policy().get("code_paths", [])
-+    out = _git(["status", "--porcelain", "--", *paths], cwd=here) if paths else ""
-+    return ["git cannot say whether the code is clean"] if out is None else out.splitlines()
++    """What lies here otherwise than in the commit: every file of the code paths and, at the first level, every file that Python could
++    load in place of ours, since python -m looks there before it looks in the environment. The files are compared with the commit itself.
++    git status is silent about what an ignore file names and about what it was told not to look at. A link counts as changed, because
++    Python follows it. What lies in the environment itself is not seen here."""
++    paths, tree = policy().get("code_paths", []), _git(["ls-tree", "-r", "-z", "HEAD"], cwd=here)
++    if tree is None:
++        return ["git cannot say whether the code is clean"]
++    have = {name: meta[-40:] for meta, _, name in (x.partition("\t") for x in tree.split("\0"))}  # mode, "blob", hash, a tab, path
++    spots = [f for p in paths for f in (here / p, *(here / p).rglob("*"))]
++    spots += [f for f in (*here.glob("*"), *here.glob("*/__init__.*")) if f.suffix in (".py", ".pyc", ".so")]
++    there = {f.relative_to(here).as_posix(): f for f in spots if (f.is_file() or f.is_symlink()) and not CACHES.intersection(f.parts)}
++    gone = [n for n in have if n not in there and any(n == p or n.startswith(f"{p}/") for p in paths)]
++    return [f"{n} is missing" for n in gone] + [f"{n} is not in the commit as it lies here" for n, f in sorted(there.items())
++                                                if f.is_symlink() or have.get(n) != sha_git(f.read_bytes())]
 +
 +
 +def run_files(d: Path) -> dict:
-+    """The files of a run by their path in its folder d. A remote run's manifest and what the Finder leaves behind are not the run's."""
-+    return {f.relative_to(d).as_posix(): f for f in sorted(d.rglob("*")) if f.is_file() and f.name not in ("run_manifest.json", ".DS_Store")}
++    """The files and links of a run by their path in its folder d. A remote run's manifest and what the Finder leaves behind are not the run's."""
++    return {f.relative_to(d).as_posix(): f for f in sorted(d.rglob("*"))
++            if (f.is_file() or f.is_symlink()) and f != d / "run_manifest.json" and f.name != ".DS_Store"}
++
++
++def sha_run_file(f: Path) -> str:
++    """A link to a folder, or to nothing, has the hash of where it leads."""
++    return sha_file(f) if f.is_file() else sha_bytes(os.readlink(f).encode())
  
  
  def hash_run_dir(d: Path) -> dict:
@@ -1114,8 +1766,8 @@ index d1619f5..2f130a7 100755
 -            n = f.stat().st_size
 -            files[f.relative_to(d).as_posix()] = {"sha": sha_file(f), "bytes": n, **({"blob": True} if n > blob else {})}
 +    for name, f in run_files(d).items():
-+        n = f.stat().st_size
-+        files[name] = {"sha": sha_file(f), "bytes": n, **({"blob": True} if n > blob else {})}
++        n = f.stat().st_size if f.is_file() else 0
++        files[name] = {"sha": sha_run_file(f), "bytes": n, **({"blob": True} if n > blob else {})}
      return files
  
  
@@ -1145,31 +1797,33 @@ index d1619f5..2f130a7 100755
 +    t0 = time.time()
 +    if not got:
 +        try:
-+            child = subprocess.Popen(cmd, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
++            child = subprocess.Popen(cmd, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
++                                     pass_fds=[log.fileno()])  # so it holds the lock on the log even if it writes elsewhere
 +        except OSError as ex:
 +            print(f"the command did not start: {ex}", file=log, flush=True)
 +            code = 127
 +        if got and tell(got[0]):  # it came while the command was starting
 +            signal.alarm(STOP_SECONDS)
 +        code = child.wait() if child else code
-+        while got and tell(0):  # what the command had started may still be writing
++        until = time.time() + STOP_SECONDS + 5  # in a container where nobody collects the dead, the group never looks empty
++        while got and tell(0) and time.time() < until:  # what the command had started may still be writing
 +            time.sleep(0.1)
 +    child, seconds = None, round(time.time() - t0, 1)
 +    signal.alarm(0)
 +    return (code or 128 + got[0], seconds, signal.Signals(got[0]).name) if got else (code, seconds, None)
 +
 +
-+def still_runs(rid: str) -> bool:
-+    """True while a process of the run holds the lock on its log, which ./h run exec takes and the command inherits.
-+    shortcut: a run started before 28 December 2026 took no lock and always looks gone; ps tells."""
++def still_runs(r: dict):
++    """True while a process of the run holds the lock on its log, which ./h run exec takes and the command inherits; False when none
++    does. None if no lock can tell: a copy of ./h from before the patch took none, and named no checkout; or the log is gone."""
 +    try:
-+        with open(RESULTS / rid / "stdout.log") as log:
++        with open(RESULTS / r["run_id"] / "stdout.log") as log:
 +            fcntl.flock(log, fcntl.LOCK_EX | fcntl.LOCK_NB)
 +    except BlockingIOError:
 +        return True
 +    except OSError:
-+        pass
-+    return False
++        return None
++    return False if r.get("checkout") else None
 +
 +
 +def result_of(rid: str) -> dict:
@@ -1177,10 +1831,19 @@ index d1619f5..2f130a7 100755
 +    return res if isinstance(res, dict) else {}
 +
 +
++def logged_calls(d: Path):
++    """The calls in a run's log, one a line, without those that were refused and never sent (experiments/llm_client.py); None without a log."""
++    try:
++        with open(d / "llm_calls.jsonl", "rb") as f:
++            return sum(b'"event": "budget_stop"' not in line for line in f)
++    except OSError:
++        return None
++
++
 +def end_of_run(rid: str, code, seconds, stopped) -> dict:
 +    res = result_of(rid)
 +    return {"run_id": rid, "exit": code, "seconds": seconds, "files": hash_run_dir(RESULTS / rid), "metrics": res.get("metrics"),
-+            "api_calls": res.get("api_calls"), "cost_usd": res.get("cost_usd"), **({"stopped": stopped} if stopped else {})}
++            "api_calls": res.get("api_calls"), "logged_calls": logged_calls(RESULTS / rid), "cost_usd": res.get("cost_usd"), **({"stopped": stopped} if stopped else {})}
 +
 +
 +def record_end(actor: str, rid: str, end):
@@ -1191,31 +1854,111 @@ index d1619f5..2f130a7 100755
 +    save_state()
 +
 +
++def outside_main(r: dict) -> bool:
++    """True unless the run was started in the main checkout of the lab, or of the clone, that made it."""
++    return not r.get("checkout") or r["checkout"] != r.get("root")
++
++
++def run_faults(r: dict) -> list[str]:
++    """What the record of a run that has ended says against it. The run backs nothing then, and no repair can end that."""
++    out = [f"has two ends on record, first {r['status']}, then {r['second_end']}; the first one stands"] if r.get("second_end") else []
++    if r["kind"] != "official" or r["status"] == "running":
++        return out
++    if outside_main(r):
++        out.append("is official but was not started in the main checkout")
++    if any(r["arm"].startswith(p) for p in policy().get("llm_arm_prefixes", [])):
++        # a run that failed may have made no call, or one more than its log holds: the one that was under way
++        calls, lines, ok = r.get("api_calls") or 0, r.get("logged_calls") or 0, r["status"] == "ok"
++        if type(calls) is not int or calls - lines not in ((0,) if ok else (0, 1)) or ok and not lines:
++            out.append(f"calls a model, but its result.json counts {calls} calls and its llm_calls.jsonl {lines}")
++    return out
++
++
++def file_faults(rid: str, r: dict, deep: bool, large: list, kept: list) -> list[str]:
++    """What the folder of a run that has ended shows against it. A missing file that is forgiven goes on one of the two lists."""
++    out, files = [], r.get("files") or {}
++    home = r.get("imported_to") or r.get("root")  # the lab that holds its files; runs from before the patch do not say
++    for f, m in files.items():
++        p = RESULTS / rid / f
++        if not os.path.lexists(p):
++            stays_out = any(fnmatch.fnmatch(f"{rid}/{f}", x) for x in policy().get("kept_out_of_git", []))
++            if home == str(ROOT) or not (stays_out or m.get("blob")):
++                out.append(f"{rid}/{f} missing")
++            else:
++                (large if m.get("blob") else kept).append(f"{rid}/{f}")
++        elif (p.stat().st_size != m["bytes"]) if (m.get("blob") and not deep and p.is_file()) else (sha_run_file(p) != m["sha"]):
++            out.append(f"{rid}/{f} changed after the run")
++    return out + [f"{rid}/{f} was added after the run" for f in run_files(RESULTS / rid) if f not in files]
++
++
++def refusals(S, r: dict, dirty=()) -> list[str]:
++    """Why a run with the start r may not go on record: one list for ./h run exec and ./h run import."""
++    pol, froz, worlds, arm = policy(), r.get("freezes") or {}, r.get("worlds"), r["arm"]
++    if r["kind"] != "official":
++        return [f"{worlds} worlds are sealed: only --kind official may touch them"] if worlds in SEALED and r["kind"] != "analysis" else []
++    out = [why for no, why in (
++        (outside_main(r), f"started in {r.get('checkout')}; official runs start in the main checkout, {r.get('root')}"),
++        (r.get("mock"), "a mock run cannot be official"),
++        (r["commit"] == "nogit", "not a git repository"),
++        (r.get("dirty"), f"uncommitted code changes: {'; '.join(dirty[:4])}"),
++        (not r.get("config"), "--config is required")) if no]
++    out += [f"freeze '{need}' is not active" for need in pol.get("official_requires_freezes", []) if need not in froz]
++    if worlds in SEALED:
++        g = pol.get("test_worlds_require_gate")
++        if g and S["gates"].get(g, {}).get("status") != "passed":
++            out.append(f"gate {g} has not passed")
++        if f"arm:{arm}" not in froz:
++            out.append(f"arm '{arm}' is not frozen (./h freeze add arm:{arm} ...)")
++        if not r.get("campaign"):
++            out.append(f"--campaign is required for {worlds}-world runs")
++        # one campaign per arm and world family (protocol 4.1)
++        camps = {x.get("campaign") for x in S["runs"].values() if x["arm"] == arm and x["kind"] == "official" and x.get("worlds") == worlds}
++        if r.get("campaign") and r["campaign"] not in camps and len(camps) >= pol.get("max_test_campaigns_per_arm", 1) and not r.get("decision"):
++            out.append(f"arm '{arm}' already used its {worlds}-world evaluation ({', '.join(sorted(camps))}); a further one needs --decision D-xxxx and is reported in the paper")
++    return out
++
++
  def c_run(a):
      S = build_state()
      if a.sub == "list":
-@@ -685,6 +829,7 @@ def c_run(a):
+@@ -684,60 +960,53 @@ def c_run(a):
+         rid = man["start"]["run_id"]
          if rid in S["runs"]:
              die(f"{rid} is already in the ledger")
-         bad = [f for f, m in man["end"]["files"].items() if not (src / f).is_file() or sha_file(src / f) != m["sha"]]
+-        bad = [f for f, m in man["end"]["files"].items() if not (src / f).is_file() or sha_file(src / f) != m["sha"]]
++        bad = [f for f, m in man["end"]["files"].items() if not os.path.lexists(src / f) or sha_run_file(src / f) != m["sha"]]
 +        bad += [f for f in run_files(src) if f not in man["end"]["files"]]  # C4 would report it for ever
          if bad:
              die(f"files differ from the remote manifest, refusing import: {', '.join(bad[:5])}")
++        why = refusals(S, man["start"])
++        if why:
++            die("import refused:\n  - " + "\n  - ".join(why))
          dst = RESULTS / rid
-@@ -697,20 +842,39 @@ def c_run(a):
+         if src != dst:
+-            shutil.copytree(src, dst)
+-        append("run_start", a.actor, dict(man["start"], imported=True))
+-        append("run_end", a.actor, dict(man["end"], imported=True))
++            shutil.copytree(src, dst, symlinks=True)
++        append("run_start", a.actor, dict(man["start"], imported=True, imported_to=str(ROOT)))
++        append("run_end", a.actor, dict(man["end"], imported=True, logged_calls=logged_calls(dst)))
+         if a.cost_usd:
+             append("spend", a.actor, {"kind": a.cost_kind, "usd": a.cost_usd, "note": f"run {rid}", "run": rid})
          save_state()
          print(f"imported {rid}")
          return
 +    if a.sub == "close":
 +        if a.id not in S["runs"]:
 +            die(f"no run {a.id}")
-+        if still_runs(a.id):
++        alive = still_runs(S["runs"][a.id])
++        if alive:
 +            die(f"{a.id} still runs: a process holds its log. Stop that first; lsof -t results/{a.id}/stdout.log gives its number")
++        if alive is None and not a.process_gone:
++            die(f"no lock can tell whether {a.id} still runs: an older ./h started it, or its log is gone. Look for its process with ps; if there is none, say so with --process-gone")
 +
 +        def close(S):
 +            if S["runs"][a.id]["status"] != "running":
 +                die(f"{a.id} has ended already")
-+            return end_of_run(a.id, None, None, f"closed by {a.actor}: {a.reason}")
++            return end_of_run(a.id, None, None, f"closed by {a.actor}{', who found no process of it' if a.process_gone else ''}: {a.reason}")
 +        record_end(a.actor, a.id, close)
 +        print(f"{a.id} closed as failed")
 +        return
@@ -1224,11 +1967,11 @@ index d1619f5..2f130a7 100755
      if not cmd:
          die("nothing to run; put the command after --")
 -    pol, cfg = policy(), (ROOT / a.config if a.config else None)
-+    # shortcut: reads the command's own words, not a script that sets os.environ itself; the auditor reads those (T4.9)
-+    if not os.environ.get("HARNESS_HOME") and any(re.search(r"(?<![\w$])HARNESS_\w*=(?!=)", x) for x in cmd):
-+        die("the command sets a HARNESS_ variable. They tell the program which kind of run and which worlds are on record; use --kind, --worlds, --seed or --config")
++    # shortcut: reads the command's own words, not a file or a script that sets them; the runner compares them with the ledger
++    if not os.environ.get("HARNESS_HOME") and re.search(r"(?<![\w$])HARNESS_\w*=(?!=)|(\s-u|--unset|\bunset)[\s=]*HARNESS_|\benv\s+-i?\s", " ".join(cmd)):
++        die("the command sets or clears a HARNESS_ variable. They tell the program which kind of run and which worlds are on record; use --kind, --worlds, --seed or --config")
 +    here = Path(_git(["rev-parse", "--show-toplevel"]) or os.getcwd()).resolve()  # the checkout whose code runs: the main one or a worktree
-+    pol, cfg = policy(), (here / a.config if a.config else None)
++    cfg = here / a.config if a.config else None
      if cfg and not cfg.is_file():
 -        die(f"config {a.config} not found")
 -    dirty = code_dirty()
@@ -1239,48 +1982,60 @@ index d1619f5..2f130a7 100755
      froz = {n: f["tree"] for n, f in S["freezes"].items() if f["active"]}
 -    if a.worlds == "test" and a.kind not in ("official", "analysis"):
 -        die("test worlds are sealed: only --kind official may touch them")
-+    if a.worlds in SEALED and a.kind not in ("official", "analysis"):
-+        die(f"{a.worlds} worlds are sealed: only --kind official may touch them")
-     if a.kind == "official":
-         problems = []
-+        if here != ROOT:
-+            problems.append(f"started in {here}; official runs start in the main checkout, {ROOT}")
-         if a.mock:
-             problems.append("a mock run cannot be official")
-         if commit == "nogit":
-@@ -723,16 +887,17 @@ def c_run(a):
-             if need not in froz:
-                 problems.append(f"freeze '{need}' is not active")
-         g = pol.get("test_worlds_require_gate")
+-    if a.kind == "official":
+-        problems = []
+-        if a.mock:
+-            problems.append("a mock run cannot be official")
+-        if commit == "nogit":
+-            problems.append("not a git repository")
+-        if dirty:
+-            problems.append(f"uncommitted code changes: {'; '.join(dirty[:4])}")
+-        if not cfg:
+-            problems.append("--config is required")
+-        for need in pol.get("official_requires_freezes", []):
+-            if need not in froz:
+-                problems.append(f"freeze '{need}' is not active")
+-        g = pol.get("test_worlds_require_gate")
 -        if a.worlds == "test":
-+        if a.worlds in SEALED:
-             if g and S["gates"].get(g, {}).get("status") != "passed":
-                 problems.append(f"gate {g} has not passed")
-             if f"arm:{a.arm}" not in froz:
-                 problems.append(f"arm '{a.arm}' is not frozen (./h freeze add arm:{a.arm} ...)")
-             if not a.campaign:
+-            if g and S["gates"].get(g, {}).get("status") != "passed":
+-                problems.append(f"gate {g} has not passed")
+-            if f"arm:{a.arm}" not in froz:
+-                problems.append(f"arm '{a.arm}' is not frozen (./h freeze add arm:{a.arm} ...)")
+-            if not a.campaign:
 -                problems.append("--campaign is required for test-world runs")
 -            camps = {r.get("campaign") for r in S["runs"].values() if r["arm"] == a.arm and r["kind"] == "official" and r.get("worlds") == "test"}
-+                problems.append(f"--campaign is required for {a.worlds}-world runs")
-+            # one campaign per arm and world family (protocol 4.1)
-+            camps = {r.get("campaign") for r in S["runs"].values() if r["arm"] == a.arm and r["kind"] == "official" and r.get("worlds") == a.worlds}
-             if a.campaign and a.campaign not in camps and len(camps) >= pol.get("max_test_campaigns_per_arm", 1) and not a.decision:
+-            if a.campaign and a.campaign not in camps and len(camps) >= pol.get("max_test_campaigns_per_arm", 1) and not a.decision:
 -                problems.append(f"arm '{a.arm}' already used its test-world evaluation ({', '.join(sorted(camps))}); a further one needs --decision D-xxxx and is reported in the paper")
-+                problems.append(f"arm '{a.arm}' already used its {a.worlds}-world evaluation ({', '.join(sorted(camps))}); a further one needs --decision D-xxxx and is reported in the paper")
-         bad = [n for n, f in S["freezes"].items() if f["active"] and tree_hash(f["paths"])[0] != f["tree"]]
-         if bad:
-             problems.append(f"frozen files have changed: {', '.join(bad)}")
-@@ -748,30 +913,26 @@ def c_run(a):
-     rd = RESULTS / rid
-     rd.mkdir(parents=True)
+-        bad = [n for n, f in S["freezes"].items() if f["active"] and tree_hash(f["paths"])[0] != f["tree"]]
+-        if bad:
+-            problems.append(f"frozen files have changed: {', '.join(bad)}")
+-        if problems:
+-            die("official run refused:\n  - " + "\n  - ".join(problems))
+     if a.kind == "analysis" and not a.inputs:
+         die("--inputs R-...,R-... is required for analysis runs")
+     inputs = [x for x in (a.inputs or "").split(",") if x]
+@@ -745,33 +1014,34 @@ def c_run(a):
+         if rid not in S["runs"]:
+             die(f"input run {rid} is not in the ledger")
+     rid = f"R-{dt.datetime.now(dt.timezone.utc):%Y%m%d-%H%M%S}-{secrets.token_hex(3)}"
+-    rd = RESULTS / rid
+-    rd.mkdir(parents=True)
      start = {"run_id": rid, "arm": a.arm, "kind": a.kind, "worlds": a.worlds, "seed": a.seed, "task": a.task, "campaign": a.campaign,
 -             "config": a.config, "config_sha": sha_file(cfg) if cfg else None, "commit": commit, "dirty": bool(dirty), "cmd": cmd,
-+             "config": a.config, "config_sha": sha_file(cfg) if cfg else None, "commit": commit, "dirty": bool(dirty), "checkout": str(here), "cmd": cmd,
-              "inputs": inputs, "mock": bool(a.mock), "freezes": froz, "decision": a.decision,
+-             "inputs": inputs, "mock": bool(a.mock), "freezes": froz, "decision": a.decision,
++             "config": a.config, "config_sha": sha_file(cfg) if cfg else None, "commit": commit, "dirty": bool(dirty), "checkout": str(here), "root": str(ROOT),
++             "cmd": cmd, "inputs": inputs, "mock": bool(a.mock), "freezes": froz, "decision": a.decision,
               "host": platform.node(), "python": platform.python_version(), "remote": bool(a.remote)}
 -    if not a.remote:
 -        append("run_start", a.actor, start)
 -        save_state(render_too=False)
++    problems = refusals(S, start, dirty)
++    if a.kind == "official":
++        problems += [f"frozen files have changed: {n}" for n, f in S["freezes"].items() if f["active"] and tree_hash(f["paths"])[0] != f["tree"]]
++    if problems:
++        die(f"{a.kind} run refused:\n  - " + "\n  - ".join(problems))
++    rd = RESULTS / rid
++    rd.mkdir(parents=True)
 +
 +    def begin():
 +        if not a.remote:
@@ -1315,22 +2070,35 @@ index d1619f5..2f130a7 100755
  
  
  # ---------------------------------------------------------------- commands: data, freezes, claims, refs, budget
-@@ -830,7 +991,7 @@ def c_freeze(a):
+@@ -830,7 +1100,8 @@ def c_freeze(a):
          if a.decision not in {d["id"] for d in S["decisions"]}:
              die(f"decision {a.decision} does not exist; record why the freeze must be lifted first")
          append("freeze_lift", a.actor, {"name": a.name, "decision": a.decision})
 -        print(f"lifted '{a.name}'. Every official run made under it is now stale and must be rerun.")
-+        print(f"lifted '{a.name}'. Once its files have changed, every official run whose arm uses it is stale and must be rerun.")
++        rests = "analysis run made under it" if a.name in policy().get("freezes_no_arm_reads", []) else "official run whose arm uses it"
++        print(f"lifted '{a.name}'. Once its files have changed, every {rests} is stale and must be rerun.")
      save_state()
  
  
-@@ -853,15 +1014,39 @@ def run_is_citable(S, rid: str) -> str | None:
+@@ -842,6 +1113,10 @@ def run_is_citable(S, rid: str) -> str | None:
+         return f"{rid} is a mock run"
+     if r["status"] != "ok":
+         return f"{rid} status is {r['status']}"
++    if run_faults(r):
++        return f"{rid} {run_faults(r)[0]}"
++    if rid in S["waivers"]:
++        return f"{rid} is under a waiver"
+     if r["kind"] == "official":
+         return None
+     if r["kind"] == "analysis":
+@@ -853,15 +1128,43 @@ def run_is_citable(S, rid: str) -> str | None:
      return f"{rid} is a {r['kind']} run; only official runs and analyses of them can back a claim"
  
  
 +def run_is_design(S, rid: str) -> str | None:
-+    """Why a run cannot back a design figure (Q-041), or None: it and every input down the chain finished, with no mock, before the
-+    first official run on a sealed world started. An imported run started when its ID says, not when it was imported."""
++    """Why a run cannot back a design figure (Q-041), or None: it and every input down the chain is a dev or analysis run that names
++    no sealed worlds and finished, with no mock, before the first official run on a sealed world started. An imported run started
++    when its ID says, not when it was imported."""
 +    def started(r):
 +        m = re.match(r"R-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-", r["run_id"])
 +        return min(r["started"], "{}-{}-{}T{}:{}:{}Z".format(*m.groups())) if m else r["started"]
@@ -1340,6 +2108,9 @@ index d1619f5..2f130a7 100755
 +        x = todo.pop()
 +        r = S["runs"].get(x)
 +        why = ("is not in the ledger" if not r else "is a mock run" if r.get("mock") else f"status is {r['status']}" if r["status"] != "ok"
++               else run_faults(r)[0] if run_faults(r) else "is under a waiver" if x in S["waivers"]
++               else f"is of kind {r['kind']}; a design figure rests on dev and analysis runs alone" if r["kind"] not in ("dev", "analysis")
++               else f"names {r['worlds']} worlds" if r.get("worlds") in SEALED
 +               else f"ended after the first official run on a test, shift or variant world started ({first})" if r["ended"] >= first else "")
 +        if why:
 +            return f"{x} {why}"
@@ -1357,7 +2128,7 @@ index d1619f5..2f130a7 100755
      if a.sub == "list":
          for c in S["claims"].values():
 -            print(f"{c['id']:28} {str(c['value']):>14}  {c['run']}  {c['text'][:70]}")
-+            print(f"{c['id']:28} {str(c['value']):>14}  {c['run']}  {f'[{DESIGN}] ' if c.get('design') else ''}{c['text'][:70]}")
++            print(f"{c['id']:28} {str(c['value']):>14}  {c['run']}  " + (f"[{DESIGN}, {c['design']}] " if c.get("design") else "") + c["text"][:70])
          return
      if a.sub == "export":
          need_actor(a.actor)
@@ -1366,25 +2137,27 @@ index d1619f5..2f130a7 100755
          if bad:
              die("claims not backed by citable runs:\n  - " + "\n  - ".join(bad))
          write_atomic(ROOT / "paper" / "generated" / "claims.tex", claims_tex(S))
-@@ -869,7 +1054,7 @@ def c_claim(a):
+@@ -869,7 +1172,9 @@ def c_claim(a):
          print(f"wrote paper/generated/claims.tex with {len(S['claims'])} claims")
          return
      need_actor(a.actor)
 -    why = run_is_citable(S, a.run)
++    if a.design and a.design not in {d["id"] for d in S["decisions"]}:
++        die(f"decision {a.design} does not exist; record what the figure is first")
 +    why = claim_fault(S, {"run": a.run, "design": a.design})
      if why:
          die(f"claim refused: {why}")
      f = RESULTS / a.run / "claims.json"
-@@ -879,7 +1064,7 @@ def c_claim(a):
+@@ -879,7 +1184,7 @@ def c_claim(a):
      rec = S["runs"][a.run]["files"].get("claims.json", {})
      if rec.get("sha") != sha_file(f):
          die("claims.json has changed since the run ended")
 -    append("claim", a.actor, {"id": a.id, "run": a.run, "key": a.key, "value": vals[a.key], "text": a.text, "file_sha": rec["sha"]})
-+    append("claim", a.actor, {"id": a.id, "run": a.run, "key": a.key, "value": vals[a.key], "text": a.text, "file_sha": rec["sha"], **({"design": True} if a.design else {})})
++    append("claim", a.actor, {"id": a.id, "run": a.run, "key": a.key, "value": vals[a.key], "text": a.text, "file_sha": rec["sha"], **({"design": a.design} if a.design else {})})
      save_state()
      print(f"claim {a.id} = {vals[a.key]}")
  
-@@ -888,7 +1073,7 @@ def claims_tex(S) -> str:
+@@ -888,7 +1193,7 @@ def claims_tex(S) -> str:
      lines = ["% GENERATED by ./h claim export. Do not edit. Every number in the paper comes from here.",
               "\\makeatletter", "\\providecommand{\\claim}[1]{\\@ifundefined{claim@#1}{\\textbf{??#1??}}{\\@nameuse{claim@#1}}}"]
      for c in sorted(S["claims"].values(), key=lambda c: c["id"]):
@@ -1393,16 +2166,42 @@ index d1619f5..2f130a7 100755
          lines.append(f"\\@namedef{{claim@{c['id']}}}{{{v}}}% {c['run']}")
      return "\n".join(lines + ["\\makeatother", ""])
  
-@@ -1014,6 +1199,44 @@ def number_lint() -> list[tuple[str, str]]:
+@@ -951,9 +1256,16 @@ def c_waive(a):
+     need_actor(a.actor, names=["integrity-auditor", "hari"])
+     if len(a.reason) < 30:
+         die("give a real reason (30+ chars)")
+-    append("waive", a.actor, {"finding": a.finding, "reason": a.reason})
++    data = {"finding": a.finding, "reason": a.reason}
++    if a.finding.startswith("R-"):  # all that stands against a run today, and nothing that may come later
++        r = build_state()["runs"].get(a.finding)
++        if r and r["status"] != "running":
++            data["faults"] = file_faults(a.finding, r, True, [], []) + [f"{a.finding} {x}" for x in run_faults(r)]
++        if not data.get("faults"):
++            die(f"nothing stands against {a.finding} that a waiver covers")
++    append("waive", a.actor, data)
+     save_state()
+-    print("waived")
++    print("\n  - ".join(["waived", *data.get("faults", [])]))
+ 
+ 
+ # ---------------------------------------------------------------- integrity checks
+@@ -1014,6 +1326,51 @@ def number_lint() -> list[tuple[str, str]]:
      return out
  
  
 +def ledger_in_git(deep=False) -> tuple[bool, str, str]:
 +    """C16 (T0.10): the hash chain cannot show that its last events were cut off, or cut off and written again. Git can: every
-+    version of the ledger that it holds, on any branch, must be the beginning of the present file. What was found good is kept
-+    beside a proof made with the ledger's key, because hashing every version takes longer with each commit."""
++    version of the ledger that it holds, on any branch or in its own log of what the branches were, must be the beginning of the
++    present file. What was found good is kept beside a proof made with the ledger's key, because hashing every version takes longer
++    with each commit.
++    shortcut: git forgets a commit that was taken back after 30 days; the copy on GitHub does not, once it is pushed."""
 +    cid, name = "C16-git-ledger", LEDGER.relative_to(ROOT).as_posix()
-+    log = _git(["log", "--all", "--full-history", "-m", "--format=%h", "--raw", "--no-abbrev", "--", name], cwd=ROOT) if (ROOT / ".git").exists() else ""
++    if (ROOT / ".git" / "shallow").exists():
++        return False, cid, "cannot be checked in a shallow clone, which holds only a part of the history. Fetch the rest: git fetch --unshallow"
++    if (ROOT / ".git" / "info" / "grafts").exists():
++        return False, cid, ".git/info/grafts hides a part of the history from git; delete that file"
++    log = (_git(["--no-replace-objects", "log", "--all", "--reflog", "--full-history", "-m", "--format=%h", "--raw", "--no-abbrev", "--", name], cwd=ROOT)
++           if (ROOT / ".git").exists() else "")
 +    first, commit = {}, ""  # each version's git hash, and the oldest commit that has it; the log starts with the newest
 +    for line in (log or "").splitlines():
 +        if line.startswith(":"):
@@ -1422,7 +2221,7 @@ index d1619f5..2f130a7 100755
 +    bad = []
 +    for blob, size in (x.split()[:2] for x in sizes.splitlines()):
 +        n = int(size) if size.isdigit() else -1
-+        if hashlib.sha1(b"blob %d\0" % n + present[:n]).hexdigest() != blob:
++        if sha_git(present[:n]) != blob:
 +            bad.append(first[blob])
 +    if bad:
 +        return False, cid, (f"the present ledger does not begin with what git holds since commit {bad[-1]} ({len(bad)} of {cnt(len(first), 'version')} differ): "
@@ -1438,7 +2237,7 @@ index d1619f5..2f130a7 100755
  def run_checks(S=None, deep=False) -> list[tuple[str, str, str]]:
      S = S or build_state()
      pol, R = policy(), []
-@@ -1028,7 +1251,7 @@ def run_checks(S=None, deep=False) -> list[tuple[str, str, str]]:
+@@ -1028,7 +1385,7 @@ def run_checks(S=None, deep=False) -> list[tuple[str, str, str]]:
          if "_corrupt" in e:
              bad = f"line {e['_corrupt']} is not valid JSON"
              break
@@ -1447,7 +2246,7 @@ index d1619f5..2f130a7 100755
          if e["seq"] != i or e["prev"] != prev or e["hash"] != event_hash(prev, body):
              bad = f"event {i} breaks the hash chain (edited, removed or reordered)"
              break
-@@ -1049,16 +1272,17 @@ def run_checks(S=None, deep=False) -> list[tuple[str, str, str]]:
+@@ -1049,30 +1406,40 @@ def run_checks(S=None, deep=False) -> list[tuple[str, str, str]]:
          bad = [x["file"] for x in items if not (ROOT / x["file"]).is_file() or sha_file(ROOT / x["file"]) != x["sha"]]
          add(not bad, cid, f"{cnt(len(items), 'file')} on record, unchanged since filing" if not bad else f"changed or missing after filing: {', '.join(bad[:4])}")
      # C4 runs
@@ -1456,47 +2255,65 @@ index d1619f5..2f130a7 100755
      for rid, r in S["runs"].items():
          if r["status"] == "running":
              continue
-         for f, m in (r.get("files") or {}).items():
-             p = RESULTS / rid / f
-             if not p.is_file():
+-        for f, m in (r.get("files") or {}).items():
+-            p = RESULTS / rid / f
+-            if not p.is_file():
 -                (warn if m.get("blob") else bad).append(f"{rid}/{f} missing")
-+                (warn if m.get("blob") else gone).append(f"{rid}/{f}")
-             elif (p.stat().st_size != m["bytes"]) if (m.get("blob") and not deep) else (sha_file(p) != m["sha"]):
-                 bad.append(f"{rid}/{f} changed after the run")
-+        bad += [f"{rid}/{f} was added after the run" for f in run_files(RESULTS / rid) if f not in (r.get("files") or {})]
+-            elif (p.stat().st_size != m["bytes"]) if (m.get("blob") and not deep) else (sha_file(p) != m["sha"]):
+-                bad.append(f"{rid}/{f} changed after the run")
++        waived = S["waivers"].get(rid, {}).get("faults", [])
++        bad += [x for x in file_faults(rid, r, deep, warn, gone) + [f"{rid} {x}" for x in run_faults(r)] if x not in waived]
          if r["kind"] == "official" and (r.get("dirty") or r.get("mock")):
              bad.append(f"{rid} is official but dirty or mock")
          if r["kind"] == "official" and r["commit"] != "nogit" and _git(["cat-file", "-e", r["commit"] + "^{commit}"], cwd=ROOT) is None:
-@@ -1067,10 +1291,21 @@ def run_checks(S=None, deep=False) -> list[tuple[str, str, str]]:
-             bad.append(f"{rid} is an LLM arm with no logged API calls")
+             bad.append(f"{rid} commit {r['commit'][:10]} is not in this repository")
+-        if r["kind"] == "official" and r["status"] == "ok" and any(r["arm"].startswith(p) for p in pol.get("llm_arm_prefixes", [])) and not r.get("api_calls"):
+-            bad.append(f"{rid} is an LLM arm with no logged API calls")
      extra = [d.name for d in sorted(RESULTS.iterdir()) if d.is_dir() and d.name not in S["runs"]] if RESULTS.is_dir() else []
      bad += [f"results/{x} is not a registered run" for x in extra]
-+    # single items stay out of git (Q-039), so another machine lacks them; check-ignore names no file that git holds
-+    ignored = (_git(["check-ignore", "-z", "--stdin"], cwd=ROOT, stdin="\0".join(f"results/{x}" for x in gone)) or "") if gone else ""
-+    ignored = [x[len("results/"):] for x in ignored.split("\0") if x]
-+    bad += [f"{x} missing" for x in gone if x not in ignored]
-     add(not bad, "C4-runs", f"{cnt(len(S['runs']), 'run')} on record, outputs unchanged" if not bad else "; ".join(bad[:5]))
+-    add(not bad, "C4-runs", f"{cnt(len(S['runs']), 'run')} on record, outputs unchanged" if not bad else "; ".join(bad[:5]))
++    waived = [f"{few(w['faults'])}. Waived by {w['actor']}: {w['reason']}" for w in S["waivers"].values() if w.get("faults")]
++    add(not bad, "C4-runs", f"{cnt(len(S['runs']), 'run')} on record, outputs unchanged{' but for what was waived' if waived else ''}" if not bad else "; ".join(bad[:5]))
      if warn:
 -        R.append(("WARN", "C4-runs", f"{len(warn)} large files are stored elsewhere: {warn[0]}"))
 -    stale = [rid for rid, r in S["runs"].items() if r["kind"] == "official" and any(S["freezes"].get(n, {}).get("tree") != t for n, t in (r.get("freezes") or {}).items())]
+-    if stale:
+-        R.append(("WARN", "C4-runs", f"{len(stale)} official runs predate the current freezes and cannot back claims: {', '.join(stale[:4])}"))
 +        R.append(("WARN", "C4-runs", f"{len(warn)} large files are stored elsewhere: {warn[0]} missing"))
-+    if ignored:
-+        R.append(("WARN", "C4-runs", f"{cnt(len(ignored), 'file')} that git ignores {'is' if len(ignored) == 1 else 'are'} not on this machine: {ignored[0]}"))
++    if gone:  # single items stay out of git (Q-039), so a clone lacks them
++        R.append(("WARN", "C4-runs", f"{cnt(len(gone), 'file')} kept out of git {'is' if len(gone) == 1 else 'are'} not on this machine: {gone[0]}"))
++    R += [("WARN", "C4-runs", x) for x in waived]
 +    fetched = [m.parent.relative_to(ROOT).as_posix() for m in sorted((ROOT / "ops" / "incoming").rglob("run_manifest.json")) if m.parent.name not in S["runs"]]
 +    if fetched:
 +        R.append(("WARN", "C4-runs", f"{cnt(len(fetched), 'fetched run')} not imported (./h run import): {', '.join(fetched[:4])}"))
-+    # an arm's own freeze concerns no other arm's episodes (Q-038)
-+    stale = [rid for rid, r in S["runs"].items() if r["kind"] == "official" and any(
-+        S["freezes"].get(n, {}).get("tree") != t for n, t in (r.get("freezes") or {}).items() if not n.startswith("arm:") or n == f"arm:{r['arm']}")]
-     if stale:
-         R.append(("WARN", "C4-runs", f"{len(stale)} official runs predate the current freezes and cannot back claims: {', '.join(stale[:4])}"))
++    # an arm's own freeze concerns no other arm's episodes (Q-038), and some freezes concern no episode, only the analyses.
++    # An input is on record before the run that reads it, so one pass finds all that rests on a stale run
++    beside, stale = set(pol.get("freezes_no_arm_reads", [])), []
++    for rid, r in S["runs"].items():
++        moved = {n for n, t in (r.get("freezes") or {}).items() if S["freezes"].get(n, {}).get("tree") != t}
++        others = {n for n in moved if n.startswith("arm:") and n != f"arm:{r['arm']}"}
++        if (r["kind"] == "official" and moved - beside - others
++                or r["kind"] == "analysis" and (moved & beside or any(i in stale for i in r.get("inputs") or []))):
++            stale.append(rid)
++    old = [x for x in stale if S["runs"][x]["kind"] == "official"]
++    if old:
++        R.append(("WARN", "C4-runs", f"{len(old)} official runs predate the current freezes and cannot back claims: {', '.join(old[:4])}"))
      # C5 data
-@@ -1092,15 +1327,15 @@ def run_checks(S=None, deep=False) -> list[tuple[str, str, str]]:
+     bad, absent = [], []
+     for p, d in S["data"].items():
+@@ -1090,26 +1457,37 @@ def run_checks(S=None, deep=False) -> list[tuple[str, str, str]]:
+     bad = [n for n, f in S["freezes"].items() if f["active"] and tree_hash(f["paths"])[0] != f["tree"]]
+     add(not bad, "C6-freezes", f"{cnt(sum(f['active'] for f in S['freezes'].values()), 'freeze')} in force, files unchanged" if not bad else f"frozen files changed: {', '.join(bad)}")
      # C7 claims
-     bad = []
+-    bad = []
++    bad, lost = [], []
++
++    def fault(c):  # of a claim, and in the same words of a file that was copied into the paper
++        return claim_fault(S, c) or (  # a design figure cannot be made again: its time is over
++            "rests on runs made before the current freeze" if c["run"] in stale and not c.get("design") else None)
      for c in S["claims"].values():
 -        why = run_is_citable(S, c["run"])
-+        why = claim_fault(S, c)
++        why = fault(c)
          f = RESULTS / c["run"] / "claims.json"
          cur = load_json(f, {}) or {}
          if why:
@@ -1505,12 +2322,40 @@ index d1619f5..2f130a7 100755
              bad.append(f"{c['id']}: value no longer matches {c['run']}/claims.json")
 -        elif c["run"] in stale or any(i in stale for i in S["runs"][c["run"]].get("inputs", [])):
 -            bad.append(f"{c['id']}: rests on runs made before the current freeze")
-+        elif not c.get("design") and (c["run"] in stale or any(i in stale for i in S["runs"][c["run"]].get("inputs", []))):
-+            bad.append(f"{c['id']}: rests on runs made before the current freeze")  # a design figure cannot be made again: its time is over
      ct = ROOT / "paper" / "generated" / "claims.tex"
      if S["claims"] and ct.exists() and ct.read_text(encoding="utf-8") != claims_tex(S):
          bad.append("paper/generated/claims.tex is out of date or edited; run ./h claim export")
-@@ -1146,16 +1381,16 @@ def run_checks(S=None, deep=False) -> list[tuple[str, str, str]]:
+-    for asset in S["assets"]:
+-        bad += [f"{p} differs from the run that produced it" for p, sha in asset["files"].items() if not (ROOT / p).is_file() or sha_file(ROOT / p) != sha]
++    copies = {p: (sha, asset["run"]) for asset in S["assets"] for p, sha in asset["files"].items()}  # of each file the last copy counts
++    for p, (sha, rid) in copies.items():
++        if not (ROOT / p).is_file():
++            lost.append(("WARN", "C7-claims", f"{p}, copied from {rid}, is no longer there"))
++            continue
++        why = fault({"run": rid})
++        if sha_file(ROOT / p) != sha:
++            bad.append(f"{p} differs from the run that produced it")
++        elif why:
++            bad.append(f"{p}: {why}")
+     gen = ROOT / "paper" / "generated"
+-    known = {p for asset in S["assets"] for p in asset["files"]} | {"paper/generated/claims.tex"}
++    known = set(copies) | {"paper/generated/claims.tex"}
+     bad += [f"{rel(f)} was not produced by the harness" for f in list_files(["paper/generated"]) if rel(f) not in known and f.name != ".gitkeep"] if gen.is_dir() else []
+     add(not bad, "C7-claims", f"{cnt(len(S['claims']), 'claim')} registered, each traced to citable runs" if not bad else "; ".join(bad[:5]))
++    R += lost
+     # C8 numbers typed by hand
+     nl = number_lint()
+     fails = [m for s, m in nl if s == "FAIL"]
+@@ -1126,7 +1504,7 @@ def run_checks(S=None, deep=False) -> list[tuple[str, str, str]]:
+     for t in S["tasks"].values():
+         if t["status"] == "done":
+             revs = latest_reviews(S, f"task:{t['id']}")
+-            if not t.get("evidence"):
++            if not (t.get("evidence") or t.get(ADDED)):
+                 bad.append(f"{t['id']} done without evidence")
+             for who in t.get("review", []):
+                 if revs.get(who, {}).get("verdict") != "pass" or who == t.get("started_by"):
+@@ -1146,16 +1524,16 @@ def run_checks(S=None, deep=False) -> list[tuple[str, str, str]]:
      # C13 tripwires
      open_high = [x for x in scan() if x["sev"] == "HIGH" and x["id"] not in S["waivers"]]
      add(not open_high, "C13-tripwires", "no untriaged fabrication tripwires" if not open_high else f"{len(open_high)} to triage (./h scan), first: {open_high[0]['file']}:{open_high[0]['line']}")
@@ -1534,7 +2379,7 @@ index d1619f5..2f130a7 100755
      # C15 Hari's SSH signatures (T0.8): from his first signed event on, every hari event must verify against harness/hari.pub
      # ponytail: runs ssh-keygen once per signed hari event on every check; cache verified hashes if that gets slow
      first = next((i for i, e in enumerate(evs) if e.get("actor") == "hari" and "signer" in (e.get("data") or {})), None)
-@@ -1164,6 +1399,7 @@ def run_checks(S=None, deep=False) -> list[tuple[str, str, str]]:
+@@ -1164,6 +1542,7 @@ def run_checks(S=None, deep=False) -> list[tuple[str, str, str]]:
      add(not bad, "C15-hari-sig", "no SSH-signed hari event yet" if first is None else
          f"every hari event from seq {evs[first].get('seq')} on carries a valid signature by the key in harness/hari.pub" if not bad
          else f"hari events without a valid signature by the key in harness/hari.pub: seq {', '.join(bad[:6])}")
@@ -1542,7 +2387,7 @@ index d1619f5..2f130a7 100755
      return R
  
  
-@@ -1194,8 +1430,9 @@ def phase_of(S) -> str:
+@@ -1194,8 +1573,9 @@ def phase_of(S) -> str:
      return "complete"
  
  
@@ -1553,7 +2398,7 @@ index d1619f5..2f130a7 100755
      T = S["tasks"]
      L = [f"== LAB BRIEF {now()} | session {session_label()} | phase {phase_of(S)} ==",
           f"Tasks: {sum(t['status'] == 'done' for t in T.values())}/{len(T)} done. Ledger: {S['events']} events."]
-@@ -1203,6 +1440,10 @@ def brief(S=None) -> str:
+@@ -1203,6 +1583,10 @@ def brief(S=None) -> str:
      if prog:
          L.append("In flight:")
          L += [f"  {t['id']} [{t['status']}] {t.get('started_by', t.get('owner'))}: {t['title']}" + (f" -- BLOCKED: {t['block_reason'][:100]}" if t["status"] == "blocked" else "") for t in prog]
@@ -1564,7 +2409,7 @@ index d1619f5..2f130a7 100755
      ready = [t for t in T.values() if t["status"] == "todo" and not deps_open(S, t) and (not t.get("needs_gate") or S["gates"].get(t["needs_gate"], {}).get("status") == "passed")]
      L.append("Ready to start (dependencies met):")
      L += [f"  {t['id']} {t.get('owner', ''):18} {t['title']}" for t in ready[:10]] or ["  none"]
-@@ -1218,7 +1459,7 @@ def brief(S=None) -> str:
+@@ -1218,7 +1602,7 @@ def brief(S=None) -> str:
          L += ["Waiting on Hari:"] + [f"  {q['id']} {q['text'][:160]}" for q in qs]
      b = S["budget"]
      L.append("Budget: " + ", ".join(f"{k} ${b['spend'].get(k, 0):.0f}/${b['caps'].get(k, 0):.0f}" for k in sorted(b["caps"])))
@@ -1573,7 +2418,7 @@ index d1619f5..2f130a7 100755
      L += (["INTEGRITY FAILURES (fix before anything else):"] + [f"  {x[:220]}" for x in bad]) if bad else ["Integrity: all checks pass."]
      L += ["Rules: record with ./h as you go; results only via ./h run exec; no number without a run; blocked is an honest outcome; "
            "never stand in generated data for real data; ask the board before you change the protocol. Docs: PLAN.md, docs/INTEGRITY.md."]
-@@ -1261,7 +1502,7 @@ def do_render(S=None, fresh=False):
+@@ -1261,7 +1645,7 @@ def do_render(S=None, fresh=False):
          write_atomic(DOCS / "sessions" / f"{s['id']}.md", session_md(S, s))
      if S["sessions"]:
          last = list(S["sessions"].values())[-1]
@@ -1582,7 +2427,7 @@ index d1619f5..2f130a7 100755
      rows = ["# Tasks", "", "Generated by `./h render` from harness/tasks.json and the ledger. Do not edit.", "", "| ID | Status | Owner | Title | Reviewers | Gate |", "|---|---|---|---|---|---|"]
      rows += [f"| {t['id']} | {t['status']} | {t.get('owner', '')} | {t['title']} | {', '.join(t.get('review', []))} | {t.get('gate', '')} |" for t in S["tasks"].values()]
      write_atomic(DOCS / "TASKS.md", "\n".join(rows) + "\n")
-@@ -1370,7 +1611,7 @@ def build_parser():
+@@ -1370,7 +1754,7 @@ def build_parser():
      add("note", c_note, A("text"), A("--task"), actor=True)
      add("handover", c_handover, A("--summary"), A("--next"), A("--risks"), A("--file"), actor=True)
      add("question add", c_question, A("text"), A("--blocking"), actor=True)
@@ -1591,19 +2436,19 @@ index d1619f5..2f130a7 100755
      add("task list", c_task, A("--phase"), A("--status"), A("--owner"))
      add("task ready", c_task)
      add("task show", c_task, A("id"))
-@@ -1380,6 +1621,7 @@ def build_parser():
+@@ -1380,6 +1764,7 @@ def build_parser():
      add("task reopen", c_task, A("id"), A("--reason", required=True), actor=True)
      add("task add", c_task, A("--id", required=True), A("--title", required=True), A("--phase", required=True), A("--owner", required=True),
          A("--deps"), A("--accept", required=True), A("--review"), A("--gate"), A("--reason", required=True), actor=True)
-+    add("task amend", c_task, A("id"), A("--decision", required=True), A("--accept"), A("--deps"), A("--review"), A("--gate"), actor=True)
++    add("task amend", c_task, A("id"), A("--decision", required=True), A("--accept"), A("--deps"), A("--review"), actor=True)
      add("decision list", c_decision)
      add("decision add", c_decision, A("--title", required=True), A("--context", required=True), A("--options", required=True),
          A("--choice", required=True), A("--why", required=True), A("--wrong-if", dest="wrong_if"), A("--task"), A("--supersedes"),
-@@ -1394,13 +1636,14 @@ def build_parser():
+@@ -1394,13 +1779,14 @@ def build_parser():
      add("run exec", c_run, A("--arm", required=True), A("--kind", required=True, choices=["smoke", "dev", "tune", "official", "analysis"]),
          A("--config"), A("--seed", type=int), A("--worlds", choices=["train", "dev", "test", "shift"]), A("--task"), A("--campaign"),
          A("--inputs"), A("--decision"), A("--remote", action="store_true"), A("--mock", action="store_true"), A("cmdline", nargs=argparse.REMAINDER), actor=True)
-+    add("run close", c_run, A("id"), A("--reason", required=True), actor=True)
++    add("run close", c_run, A("id"), A("--reason", required=True), A("--process-gone", dest="process_gone", action="store_true"), actor=True)
      add("data add", c_data, A("--path", required=True), A("--origin", required=True, choices=["public-real", "derived", "simulated"]), A("--source-url", dest="source_url"),
          A("--license"), A("--parents"), A("--script"), A("--generator"), A("--seed", type=int), A("--note"), actor=True)
      add("data verify", c_data)
@@ -1611,15 +2456,15 @@ index d1619f5..2f130a7 100755
      add("freeze lift", c_freeze, A("name"), A("--decision", required=True), actor=True)
      add("freeze verify", c_freeze)
 -    add("claim add", c_claim, A("--id", required=True), A("--run", required=True), A("--key", required=True), A("--text", required=True), actor=True)
-+    add("claim add", c_claim, A("--id", required=True), A("--run", required=True), A("--key", required=True), A("--text", required=True), A("--design", action="store_true"), actor=True)
++    add("claim add", c_claim, A("--id", required=True), A("--run", required=True), A("--key", required=True), A("--text", required=True), A("--design", metavar="D-xxxx"), actor=True)
      add("claim export", c_claim, actor=True)
      add("claim list", c_claim)
      add("paper assets", c_paper, A("--run", required=True), actor=True)
 diff --git a/tools/hguard.py b/tools/hguard.py
-index 15d37c8..71aa86d 100755
+index 15d37c8..acde87d 100755
 --- a/tools/hguard.py
 +++ b/tools/hguard.py
-@@ -15,8 +15,11 @@ from pathlib import Path
+@@ -15,8 +15,14 @@ from pathlib import Path
  MAINT = os.environ.get("HARNESS_MAINTENANCE") == "1"
  # any way of invoking the harness CLI (./h, an absolute path to h, bash h, python .../harness.py): signatures are checked on all of them
  IS_H = re.compile(r"(^|[\s/])h\s+(init|kit|task|decision|review|gate|run|data|freeze|claim|paper|ref|budget|waive|note|handover|question)\b|harness\.py\b")
@@ -1627,21 +2472,33 @@ index 15d37c8..71aa86d 100755
 +RO = r"(\./h\b|python3? tools/harness\.py\b|git (log|show|diff|status|blame|ls-files|rev-parse|cat-file|tag -l|branch( -a| -v)?$|describe)\b|ls\b|cat\b|head\b|tail\b|wc\b|grep\b|rg\b|find\b|jq\b|sort\b|uniq\b|cut\b|sed -n\b|awk\b|diff\b|sha256sum\b|python3? -m pytest\b|pytest\b|uv run( --(locked|frozen|no-editable|no-sync))* pytest\b|make (check|test[\w-]*)\b|echo\b|true\b|cd\b|pwd\b|nl\b|tr\b|column\b|stat\b|du\b|file\b|tree\b|test\b|\[)"
  WRITEY = r"(^|[\s;&|(])(rm|mv|cp|tee|truncate|dd|chmod|chown|ln|touch|install|rsync|scp|shred|unlink)\b|sed\s+(-\w*\s+)*-\w*i|perl\s+-\w*i|>>?|<<|python3?\s+-c|git\s+(checkout|restore|rm|clean|stash|apply|mv)\b"
 +# what a board member may run in a copy of its own (Q-030): Python, pytest and uv, on the copy's files and with the copy's environment
-+COPY_RUN = (r"((?!UV_|GIT_|HARNESS_|VIRTUAL_ENV)\w+=\S* +)*(nice( -n \d+)? +)?(uv (sync|venv)\b|(uv run( +-\S+)* +)?([^\s=]*/)?(python3?(\.\d+)?|pytest)(?=\s|$)"
-+            r"(?!( +-\S+)* +(/|~|\S*\.\.)))(?!.* --(project|directory)\b)")
++COPY_RUN = (r"(?!.* --(project|directory|active)\b)((?!UV_|GIT_|HARNESS_|VIRTUAL_ENV)\w+=\S* +)*(nice( -n \d+)? +)?(uv (sync|venv)\b"
++            r"|(uv run( +-\S+)* +)?([^\s=]*/)?(python3?(\.\d+)?|pytest)(?=\s|$)(?!( +-\S+)* +(/|~|\S*\.\.)))")
++# uv as the program of a command, and what may be asked of it in the main checkout, whose environment everybody uses (D-0147)
++UV = r"(?:^|\s--\s+)(?:[({!]\s*|(?:\w+=\S*|-\S+|\d[^\s=]*|env|nice|nohup|time|g?timeout|exec|caffeinate|xargs|if|then|do|else)\s+)*(?:\S*/)?uv(?:\s+-\S+)*(?:\s+(?=[^-\s])(.*)|$)"
++UV_SAFE = r"(lock|tree|export|build|cache|help|python (find|list|dir))\b"
  
  
  def block(msg):
-@@ -81,7 +84,7 @@ def guard_write(inp, agent, pol):
+@@ -26,7 +32,7 @@ def block(msg):
+ 
+ def checkout_root(p: Path):
+     for d in [p] + list(p.parents):
+-        if (d / ".git").exists():
++        if os.path.exists(d / ".git"):  # False, too, where nobody may look
+             return d
+     return None
+ 
+@@ -81,7 +87,7 @@ def guard_write(inp, agent, pol):
      frozen = load(main_root(root), "state.json").get("frozen_paths", [])
      if any(rel == f or rel.startswith(f.rstrip("/") + "/") for f in frozen):
          block(f"{rel} is frozen. Changing it after results exist needs a recorded decision and a board review: "
 -              "./h decision add ... then ./h freeze lift <name> --decision D-xxxx (lead only). Every official run made under the freeze must then be rerun.")
-+              "./h decision add ... then ./h freeze lift <name> --decision D-xxxx (lead only). Every official run whose arm uses the freeze must then be rerun.")
++              "./h decision add ... then ./h freeze lift <name> --decision D-xxxx (lead only). Every run that rests on it must then be made again.")
      scopes = pol.get("write_scopes", {})
      agent = agent or ("" if MAINT else "lead")  # the main session has no agent name: it is the lead
      if agent in scopes and not matches(rel, scopes[agent]):
-@@ -100,7 +103,43 @@ def segments(cmd: str):
+@@ -100,7 +106,51 @@ def segments(cmd: str):
      return [s.strip() for s in re.split(r"&&|\|\||;|\||\n", cmd) if s.strip()]
  
  
@@ -1664,7 +2521,7 @@ index 15d37c8..71aa86d 100755
 +        if cd:
 +            to = os.path.expanduser(cd.group(1))
 +            folder = os.path.realpath(os.path.join(folder or "/", to)) if folder or os.path.isabs(to) else None
-+            if not re.fullmatch(r"[\w./+:@%=,-]+", to) or to == "-" or not os.path.isdir(folder or "") or "|" in (before, after) or after == "&":
++            if not re.fullmatch(r"[\w./+:@%=,-]+", to) or to == "-" or not os.access(f"{folder}/.", os.X_OK) or "|" in (before, after) or after == "&":
 +                folder = None  # a variable, a cd that fails, or one that happens in a process of its own
 +        before = after
 +
@@ -1673,6 +2530,14 @@ index 15d37c8..71aa86d 100755
 +    """True for a folder with agent's name in the session's scratch directory, and what is in it, outside every checkout."""
 +    p = os.path.realpath(path)
 +    return bool(re.search(r"/claude-\d+/(.+/)?scratchpad/" + re.escape(agent) + r"[^/]*(/|$)", p)) and checkout_root(Path(p)) is None
++
++
++def names_checkout(raw: str, folder: str) -> str:
++    """The first path in raw, quoted or not, that lies in a checkout of git for a command that runs in folder; '' if there is none."""
++    for path in re.findall(r"(?<![\w.~+@%-])[\w.~+@%-]*/[\w./+@%-]*", os.path.expandvars(raw)):
++        if checkout_root(Path(os.path.realpath(os.path.join(folder, os.path.expanduser(path))))):
++            return path
++    return ""
 +
 +
 +def on_own_copy(seg: str, folder, agent: str) -> bool:
@@ -1686,19 +2551,23 @@ index 15d37c8..71aa86d 100755
      raw = inp["tool_input"].get("command", "")
      expected = agent or "lead"
      cmd = strip_heredocs(raw)
-@@ -128,6 +167,11 @@ def guard_bash(inp, agent, pol):
+@@ -128,6 +178,15 @@ def guard_bash(inp, agent, pol):
              block("only run-operator runs tools/vast.sh up, run, sync and down")
          if re.search(r"(^|\s)(cat|less|more|head|tail|cp|scp|base64|xxd)\s+[^|;&]*(\.env\b|\.vast_api_key|\.config/vastai|\.ssh/|\.netrc|credentials)", seg) or re.fullmatch(r"(env|printenv|set)\s*", seg):
              block("do not print credentials or dump the environment")
 +    for seg, folder in placed(cmd, cwd):
-+        if (re.search(r"(^|[\s/])uv\s+(-\S+\s+([^-\s]\S*\s+)?)*(run|sync)\b", seg) and folder and checkout_root(Path(folder)) == Path(os.path.realpath(lab))
-+                and "--no-editable" not in seg and not re.search(r"\bUV_NO_EDITABLE=1\b", bare)):
-+            block("in the main checkout uv needs --no-editable (uv run --no-editable ..., uv sync --no-editable). Without it uv puts an "
-+                  "editable install in place of the built one, in the environment that everybody uses (D-0147).")
++        uv = re.search(UV, seg)
++        runs = re.search(r"(^|[\s/])uv\s+(-\S+\s+([^-\s]\S*\s+)?)*(run|sync)\b((\s+-\S+)*)", seg)
++        bad = "--no-editable" not in runs.group(5) and not re.search(r"\bUV_NO_EDITABLE=1\b", bare) if runs else uv and uv.group(1) and not re.match(UV_SAFE, uv.group(1))
++        if bad and folder and checkout_root(Path(folder)) == Path(os.path.realpath(lab)):
++            block("in the main checkout uv may do nothing that changes the environment, because everybody uses it (D-0147). Allowed are uv run and "
++                  "uv sync with --no-editable directly behind them (without it uv puts an editable install in place of the built one), and uv lock, "
++                  "tree, export, build, cache, help and python find. Try a package in a worktree; to add one, change pyproject.toml, run uv lock and "
++                  "then uv sync --locked --no-editable.")
      prot_all = pol.get("protected_write", []) + ([] if MAINT else pol.get("harness_paths", []))
      for m in re.finditer(r"(?m)^([^\n]*?)<<-?\s*(['\"]?)(\w+)\2[^\n]*\n(.*?)\n\s*\3\b", raw, flags=re.S):
          head, body = m.group(1).strip(), m.group(4)
-@@ -156,10 +200,12 @@ def guard_bash(inp, agent, pol):
+@@ -156,10 +215,16 @@ def guard_bash(inp, agent, pol):
      elif expected in pol.get("board", []) and expected not in pol.get("board_can_execute", []):
          if re.search(r"\$\(|`", cmd):
              block("board members do not use command substitution; pass the report with --file - and a heredoc")
@@ -1711,10 +2580,23 @@ index 15d37c8..71aa86d 100755
 +                      "Put what you need changed in your review findings. To run code, make a copy in your scratch directory: "
 +                      f"mkdir -p <scratchpad>/{expected}-<task> && git archive HEAD <paths> | tar -x -C <that folder>. "
 +                      "Then, in a second command: cd <that folder> && uv run --locked --no-editable pytest ... (or python in place of pytest).")
++            path = names_checkout(raw, folder) if folder and own_copy(folder, expected) and re.match(COPY_RUN, seg) else ""
++            if path:
++                block(f"a command that runs something in your copy may not name a path in the lab, and '{path[:80]}' is one. Read lab files in a command "
++                      "of their own. If your program needs one, copy it first: git archive HEAD <path> | tar -x -C <your folder>.")
  
  
  def guard_read(inp, agent, pol):
-@@ -185,7 +231,7 @@ def main():
+@@ -174,7 +239,7 @@ def guard_read(inp, agent, pol):
+ 
+ 
+ def main():
+-    text = sys.stdin.read()
++    text, tool = sys.stdin.read(), ""
+     try:
+         inp = json.loads(text)
+         agent = inp.get("agent_type") or ""
+@@ -185,14 +250,14 @@ def main():
          if tool in ("Write", "Edit", "NotebookEdit", "MultiEdit"):
              guard_write(inp, agent, pol)
          elif tool == "Bash":
@@ -1723,8 +2605,18 @@ index 15d37c8..71aa86d 100755
          elif tool in ("Read", "Grep", "Glob"):
              guard_read(inp, agent, pol)
      except SystemExit:
+         raise
+-    except Exception as ex:  # fail closed only when a protected area is plausibly involved
+-        if re.search(r"results/|harness/ledger|paper/generated|data/raw|\.claude/|tools/h", text):
+-            block(f"guard error ({ex!r}) on a call that mentions a protected path. Tell Hari.")
++    except Exception as ex:  # fail closed: on every command, and on another call when a protected area is plausibly involved
++        if tool == "Bash" or re.search(r"results/|harness/ledger|paper/generated|data/raw|\.claude/|tools/h", text):
++            block(f"guard error ({ex!r}), so nobody has judged this call. Put it in other words, and tell Hari.")
+         print(f"lab guard warning: {ex!r}", file=sys.stderr)
+     sys.exit(0)
+ 
 diff --git a/tools/status_template.html b/tools/status_template.html
-index 51dad99..162a009 100644
+index 51dad99..bc09d3f 100644
 --- a/tools/status_template.html
 +++ b/tools/status_template.html
 @@ -117,7 +117,7 @@ function render(D) {
@@ -1732,7 +2624,7 @@ index 51dad99..162a009 100644
    const body = $("tbody");
    const draw = () => { body.replaceChildren(...T.filter(t => (!fPhase.value || String(t.phase) === fPhase.value) && (!fStatus.value || t.status === fStatus.value) && (!fOwner.value || t.owner === fOwner.value) && (!fText.value || (t.id + " " + t.title + " " + (t.accept || "")).toLowerCase().includes(fText.value.toLowerCase()))).map(t => $("tr", {},
 -    $("td", { class: "id", text: t.id }), $("td", {}, chip(t.status)), $("td", { class: "wide" }, t.title, more("Acceptance", t.accept), more("Evidence", t.evidence), t.block_reason && t.status === "blocked" ? $("div", { class: "sub", text: "Blocked: " + t.block_reason }) : null),
-+    $("td", { class: "id", text: t.id }), $("td", {}, chip(t.status)), $("td", { class: "wide" }, t.title, more("Acceptance", t.accept), (t.amended || []).map(x => $("div", { class: "sub", text: `Amended by ${x.decision}: ${x.changed.join(", ")}` })), more("Evidence", t.evidence), t.block_reason && t.status === "blocked" ? $("div", { class: "sub", text: "Blocked: " + t.block_reason }) : null),
++    $("td", { class: "id", text: t.id }), $("td", {}, chip(t.status)), $("td", { class: "wide" }, t.title, more("Acceptance", t.accept), (t.amended || []).map(x => $("div", { class: "sub", text: `Amended by ${x.decision}: ${x.changed.join(", ")}` })), more("Evidence", t.evidence), t.evidence_note ? $("div", { class: "sub", text: t.evidence_note }) : null, more("Added after the last pass", (t.evidence_added_after_the_last_pass || []).join("\n")), t.block_reason && t.status === "blocked" ? $("div", { class: "sub", text: "Blocked: " + t.block_reason }) : null),
      $("td", { text: t.owner || "" }), $("td", { text: (t.review || []).join(", ") }), $("td", { text: (t.deps || []).join(", ") }), $("td", { text: t.gate || t.needs_gate || "" })))); };
    [fPhase, fStatus, fOwner, fText].forEach(f => f.addEventListener("input", draw)); draw();
    app.append(section("tasks", "Tasks", $("div", { class: "filters" }, fPhase, fStatus, fOwner, fText), $("div", { class: "scroll" }, $("table", {}, $("thead", {}, $("tr", {}, ["ID", "Status", "Task", "Owner", "Reviewed by", "After", "Gate"].map(h => $("th", { text: h })))), body))));
@@ -1745,15 +2637,15 @@ index 51dad99..162a009 100644
  
    // claims
 -  app.append(section("claims", "Paper claims", table(["Claim", "Value", "Statement", "From run"], D.claims.map(c => $("tr", {}, $("td", { class: "id mono", text: c.id }), $("td", { class: "num", text: String(c.value) }), $("td", { text: c.text }), $("td", { class: "mono", text: c.run })))),
-+  app.append(section("claims", "Paper claims", table(["Claim", "Value", "Statement", "From run"], D.claims.map(c => $("tr", {}, $("td", { class: "id mono", text: c.id }), $("td", { class: "num", text: String(c.value) }), $("td", { text: (c.design ? "Design figure, from dev runs: " : "") + c.text }), $("td", { class: "mono", text: c.run })))),
++  app.append(section("claims", "Paper claims", table(["Claim", "Value", "Statement", "From run"], D.claims.map(c => $("tr", {}, $("td", { class: "id mono", text: c.id }), $("td", { class: "num", text: String(c.value) }), $("td", { text: (c.design ? `Design figure, from dev runs (${c.design}): ` : "") + c.text }), $("td", { class: "mono", text: c.run })))),
      $("p", { class: "sub", text: `${D.refs.filter(r => r.verified).length} of ${D.refs.length} citations verified against their sources.` })));
  
    // decisions
 diff --git a/tools/vast.sh b/tools/vast.sh
-index 702656d..e8af269 100755
+index 702656d..1fe578c 100755
 --- a/tools/vast.sh
 +++ b/tools/vast.sh
-@@ -6,7 +6,8 @@
+@@ -6,9 +6,11 @@
  #   bash tools/vast.sh sync <instance_id> [remote_dir]        # copies into ops/incoming/<instance_id>/
  #   bash tools/vast.sh down <instance_id> [--nothing-to-save "<reason>"]
  # Rules it enforces: price per hour under the policy cap, hours under the policy cap, enough budget left for the
@@ -1762,8 +2654,11 @@ index 702656d..e8af269 100755
 +# time limit, no destroy without a fresh sync, and the spend written to the ledger.
  set -euo pipefail
  cd "$(dirname "${BASH_SOURCE[0]}")/.."
++[ ! -f .git ] || { echo "REFUSED: this is a worktree, whose list of machines is not the lab's. Run tools/vast.sh in the main checkout." >&2; exit 1; }
  REG=ops/vast_instances.json
-@@ -19,6 +20,10 @@ path, op, *a = sys.argv[1:]
+ mkdir -p ops/incoming
+ [ -f "$REG" ] || echo '{}' > "$REG"
+@@ -19,6 +21,10 @@ path, op, *a = sys.argv[1:]
  d = json.load(open(path))
  if op == "add":
      d[a[0]] = {"offer": a[1], "price": float(a[2]), "max_hours": float(a[3]), "task": a[4], "started": time.time(), "status": "up"}
@@ -1774,7 +2669,7 @@ index 702656d..e8af269 100755
  elif op == "get":
      print(json.dumps(d.get(a[0], {}))); sys.exit(0)
  elif op == "synced":
-@@ -42,18 +47,27 @@ offers)
+@@ -42,18 +48,27 @@ offers)
    vastai search offers "gpu_ram>=${2:-24} num_gpus=1 verified=true rentable=true reliability>0.98 direct_port_count>=1 dph_total<=$(pol gpu_max_hourly_usd)" -o 'dph_total' --limit 12 ;;
  up)
    offer=${2:?offer id}; hours=${3:?max hours}; task=${4:?task id}; image=${5:-vastai/pytorch:@vastai-automatic-tag}; disk=${6:-60}
@@ -1807,7 +2702,7 @@ index 702656d..e8af269 100755
 +  reg price "$id" "$price"
    ./h note --actor run-operator --task "$task" "vast.ai instance $id up: offer $offer at \$$price/h, limit $hours h, image $image" >/dev/null
 -  echo "instance $id is up at \$$price/h, limit $hours h. Poll: vastai show instance $id --raw. Tear down with: bash tools/vast.sh down $id" ;;
-+  echo "instance $id is up at \$$price/h, limit $hours h: it was told to stop itself at $(python3 -c "import time;print(time.strftime('%Y-%m-%d %H:%M UTC',time.gmtime($end)))"). Its disk costs money until it is torn down. Poll: vastai show instance $id --raw. Tear down with: bash tools/vast.sh down $id" ;;
++  echo "instance $id is up at \$$price/h, limit $hours h: it was told to stop itself at $(python3 -c "import time;print(time.strftime('%Y-%m-%d %H:%M UTC',time.gmtime($end)))"), which needs curl in the image. Its disk costs money until it is torn down. Poll: vastai show instance $id --raw. Tear down with: bash tools/vast.sh down $id" ;;
  status)
    reg list; echo "--- as vast.ai reports them:"; vastai show instances ;;
  sync)

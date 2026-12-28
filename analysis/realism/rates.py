@@ -120,7 +120,7 @@ def make(kind: str, seed: int, config: dict) -> Made:
     beta = {i: truth.items[i]["elasticity"] for i in items}
     own = {i: rules.source_of(beta[i], 0.0, bands[i]) for i in items}
     empty = np.zeros(log_mean.shape, dtype=bool)
-    for x in truth.values["stockouts"]:
+    for x in (x for x in truth.values["stockouts"] if x["item"] in volume):  # the set has those of an item that protocol 3.4 leaves out too
         empty[pairs.index((x["item"], x["store"])), x["first_day"] - 1:x["first_day"] - 1 + x["days"]] = True
     inside = rules.chargeable(sides.flat(p.cents), regular)  # by the set's list price, as the worlds go by theirs (1.4)
     side = lambda b, pi: compare.Side(log_mean, q, column([b[i] for i, _ in pairs]), cap, k, pi, inside)

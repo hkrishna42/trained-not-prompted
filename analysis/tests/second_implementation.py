@@ -415,11 +415,19 @@ def planted(A, comparisons=500, curves=150):
             yield name, len(run(faulty, comparisons, curves)[1])
 
 
-if __name__ == "__main__":
+def main(argv):
+    """The exit code: 1 if a case differs, or if a planted fault goes unnoticed, and 0 otherwise."""
     from analysis import confirm
-    if sys.argv[1:] == ["planted"]:
+    if argv == ["planted"]:
+        unnoticed = 0
         for fault, cases in planted(confirm):
             print(f"{fault}: {cases or 'NO'} cases differ", flush=True)
-    else:
-        compared, wrong, met = run(confirm, int(sys.argv[1]), int(sys.argv[2]), "coarse" in sys.argv)
-        print("\n".join(map(str, wrong[:8])) + f"\n{compared} tests compared, {len(wrong)} cases differ\n{met}")
+            unnoticed += not cases
+        return int(unnoticed > 0)
+    compared, wrong, met = run(confirm, int(argv[0]), int(argv[1]), "coarse" in argv)
+    print("\n".join(map(str, wrong[:8])) + f"\n{compared} tests compared, {len(wrong)} cases differ\n{met}")
+    return int(bool(wrong))
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

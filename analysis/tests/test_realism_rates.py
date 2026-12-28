@@ -48,7 +48,8 @@ def test_the_seeds_are_nobody_elses():
     counted, development = ([range(CONFIG[key][k], CONFIG[key][k] + CONFIG["sets_of_each_kind"]) for k in rates.KINDS] for key in ("first_seed", "first_development_seed"))
     every = [x for r in counted + development for x in r]
     theirs = {s["seed"] for s in json.loads(simulate.CONFIG.read_text())["sets"].values()}
-    assert len(every) == len(set(every)) == 6 * 200 and not set(every) & (theirs | {20261223, 20261224, 20279901})  # protocol 7's two, and this folder's test kit
+    stopped = {first + n for first in (20270001, 20271001, 20272001) for n in range(200)}  # the count that stopped had them, and they are free for trials since (D-0405)
+    assert len(every) == len(set(every)) == 6 * 200 and not set(every) & (theirs | stopped | {20261223, 20261224, 20279901})  # protocol 7's two, and this folder's test kit
 
 
 def test_the_days_are_those_that_the_report_may_see():
@@ -113,6 +114,27 @@ def test_the_volume_groups_are_t24s():
     units = m.sales.panel.y[:, :, first - 1:last].sum(axis=(1, 2))
     ranked = [m.volume[i] for i in np.argsort(-units, kind="stable")]
     assert ranked == sorted(ranked) and [ranked.count(g) for g in range(1, 6)] == [5] * 5
+
+
+def test_an_item_that_the_rule_leaves_out_takes_its_stockouts_with_it(tmp_path):
+    """Expected, 19 (D-0405). Protocol 3.4 leaves out an item that sold on fewer than a tenth of its train days, and the set has its
+    stockouts all the same. The first count stopped at one. The others' stockouts stay where they are, and no row is missing."""
+    c, seed = small("zinb", level_mean=0.1, stockout_share=1.0), 20279321
+    c["sets"]["common"]["items"] = dict.fromkeys(("FOODS_1", "FOODS_2", "FOODS_3"), 10)
+    truth = simulate.generate("zinb", {**c["sets"]["common"], **c["sets"]["zinb"], "seed": seed}, tmp_path)["truth"]
+    first = rates.first_part("zinb", seed, c)
+    m = rates.make("zinb", seed, c)
+    items, stores = m.sales.panel.items, m.sales.panel.stores
+    assert {x["item"] for x in truth["items"]} - set(items) == {"FOODS_1_005"} and len(items) == 29 and sum(x["item"] == "FOODS_1_005" for x in truth["stockouts"]) == 12
+    empty = np.zeros(m.record.y.shape, dtype=bool)
+    for x in truth["stockouts"]:
+        if x["item"] in items:
+            empty[6 * items.index(x["item"]) + stores.index(x["store"]), x["first_day"] - 1:x["first_day"] - 1 + x["days"]] = True
+    assert np.array_equal(np.broadcast_to(m.data.pi, empty.shape) == 1, empty) and empty.any(axis=1).all() and not m.record.y[empty].any()
+    five = [f"volume group {g}" for g in range(1, 6)]
+    assert first["rows"] == {"daily_sales": five, "zero_days": five, "weekdays": ["FOODS_1", "FOODS_2", "FOODS_3"], "prices": ["drawn from the data"], "high_days": five}
+    second = rates.second_part(first, c)
+    assert "failed" not in second and all(second["verdicts"]["right", values, None][name, row] for values in ("fitted", "true") for name, of in first["rows"].items() for row in of)
 
 
 # ---------------------------------------------------------------- the planted faults

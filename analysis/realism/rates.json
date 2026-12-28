@@ -4,7 +4,7 @@
  "T": 1941,
  "cap_on_the_price_lift": 8.0,
  "sets_of_each_kind": 200,
- "first_seed": {"nb": 20270001, "zinb": 20271001, "edges": 20272001},
+ "first_seed": {"nb": 20273001, "zinb": 20274001, "edges": 20275001},
  "first_development_seed": {"nb": 20279001, "zinb": 20279301, "edges": 20279601},
  "sets": {
   "common": {
