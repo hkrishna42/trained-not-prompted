@@ -1,6 +1,7 @@
 """Interfaces: Gymnasium API (14.1), field set (10, item 11), validity (6), small configurations (14.6,
 item 17), record and privileged access (14.3 to 14.5, item 14). Spec items are env_spec section 16."""
 import warnings
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -409,6 +410,8 @@ def test_train_view_refuses_a_reset_into_a_dev_world(home):
 INTERNALS = ["StoreEnv", "load_world", "unwrapped", "__closure__", "cell_contents", "__globals__", "__self__",
              "f_locals", "f_globals", "f_back", "_getframe", "currentframe", "get_referrers", "get_objects",
              "getclosurevars", "ctypes"]  # 14.5 in env_spec 1.3.2 (D-0141)
+OTHER_PROCESSES = ["os", "posix", "nt", "pty", "pwd", "subprocess", "_posixsubprocess", "multiprocessing", "ProcessPoolExecutor",
+                   "socket", "asyncio", "psutil", "importlib", "__import__"]  # 14.5 as T2.9b words it (X1.13)
 ARMS = ["naive", "heuristic", "pto", "ppo", "pac-A", "llm-A", "oracle", "oracle-list", "hindsight"]
 
 
@@ -432,19 +435,43 @@ def test_static_check_of_arm_code(arm, src, ok):
     assert (found == []) is ok, found
 
 
-@pytest.mark.parametrize("name", INTERNALS)
+@pytest.mark.parametrize("name", INTERNALS + OTHER_PROCESSES)
 def test_static_check_rejects_every_internal_for_every_arm(name):
-    """14.5 in env_spec 1.3.2 (D-0141): each listed name is rejected for every arm, the three
-    reference arms included, as a whole word anywhere (getattr(x, "name") too); a longer identifier
-    that contains it is not."""
+    """14.5 in env_spec 1.3.2 (D-0141), item 24, and X1.13's names, through which an arm could start or read another
+    process: each listed name is rejected for every arm, the three reference arms included, as a whole word anywhere
+    (getattr(x, "name") too); a longer identifier that contains it is not."""
     imports = {"StoreEnv": "from storegym import StoreEnv\n", "load_world": "from storegym import load_world\n",
                "ctypes": "import ctypes\n"}
     for arm in ARMS:
-        for src in (f"y = x.{name}\n", f'y = getattr(x, "{name}")\n', f"# {name}\n", imports.get(name, "")):
+        for src in (f"y = x.{name}\n", f'y = getattr(x, "{name}")\n', f"# {name}\n", f"import json, {name} as x\n",
+                    f"from {name} import x\n", imports.get(name, "")):
             if src:
                 assert K.sg().check_arm_source(arm, src) != [], (arm, src)
         for src in (f"my{name}x = 1\n", f"{name}_helper = 2\n"):
             assert K.sg().check_arm_source(arm, src) == [], (arm, src)
+
+
+@pytest.mark.parametrize("src,ok", [
+    ("import signal\n", False), ("import math, signal as s\n", False), ("import signal, math\n", False),
+    ("from signal import alarm\n", False), ("def act(obs):\n    from signal import (\n        alarm)\n", False),
+    ("# demand signal\n", True), ('"""The signal is weak."""\n', True), ("signal = obs['sales_hist']\n", True),
+    ("y = x.signal\n", True), ("import signals\nfrom signal_tools import z\n", True)])
+def test_static_check_refuses_signal_as_a_module_only(src, ok):
+    """X1.13: "`signal` is refused as a module only: `import signal` and `from signal import`, in any form; the word itself,
+    as a name or in text, is not refused." A demand signal is ordinary language."""
+    for arm in ARMS:
+        found = K.sg().check_arm_source(arm, src)
+        assert (found == []) is ok, (arm, found)
+
+
+def test_static_check_passes_every_arm_of_the_lab():
+    """14.5: the list refuses nothing that an arm of ours does. The files of all arms, the reference arms' three modules and
+    PPO's, which the runner checks too."""
+    lab = Path(__file__).resolve().parents[2] / "experiments"
+    arm_of = {f: f.stem.replace("_", "-") for f in (lab / "arms").glob("*.py")} | {lab / "ppo/train.py": "ppo"}
+    arm_of |= {lab / f"{module}.py": "oracle" for module in ("refdp", "refmip", "refmodel")}
+    assert len(arm_of) >= 13 and lab / "arms/llm.py" in arm_of
+    assert {f.name: found for f, arm in arm_of.items() if (found := K.sg().check_arm_source(arm, f.read_text()))} == {}
 
 
 @pytest.mark.parametrize("src", ["my_unwrapped_value = 1\n", "load_world_count = 2\n", "f_locals_copy = 3\n",
