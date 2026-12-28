@@ -1,8 +1,9 @@
-"""The episode runner (T2.8, T4.2d; protocol 4.1, 4.5, 4.7 and 5.1, env_spec 14.3 to 14.5).
+"""The episode runner (T2.8, T4.2d, T3.5b; protocol 4.1, 4.5, 4.7, 5.1, 7.1 and 10.4, env_spec 14.3 to 14.5).
 
     python -m experiments.evaluate --arm ARM --world W.json [W.json ...] --seeds S [S ...] [--campaign NAME]
                                    [--train-seed N]   (required for ppo and ppo-ref, refused for every other arm)
                                    [--cap-usd USD]    (required for llm-A, llm-B and llm-C)
+                                   [--anew]           (no day comes from file, as in protocol 10.8's reruns)
 
 Run from the repository root under ./h run exec, which sets HARNESS_RUN_KIND, HARNESS_WORLDS,
 HARNESS_RUN_DIR and HARNESS_RUN_ID. For each world in turn and each seed in the order given, it starts a
@@ -10,10 +11,10 @@ new operating-system process (protocol 4.7), the episode's. That process imports
 run's declaration at import, env_spec 14.7), builds the simulator, starts the arm in a process of its own, plays the
 episode and sends its summary back. The working directory and TMPDIR of each of the two are a temporary directory
 deleted when the episode ends, neither gets HARNESS_RUN_DIR, and neither writes bytecode, so nothing passes from one
-episode to the next. Each computes with one thread, whatever the shell says: OMP_NUM_THREADS is 1, and so is
-VECLIB_MAXIMUM_THREADS, which Apple's Accelerate heeds, the library of numpy's matrix routines on the lab's Mac.
+episode to the next. Both get OMP_NUM_THREADS and VECLIB_MAXIMUM_THREADS as 1, whatever the shell says. In the arm's process
+that holds numpy and torch to one thread. It says nothing of scipy's HiGHS, which hindsight uses.
 Decisions: D-0164 (design), D-0165, D-0300 and D-0322 (readings of protocol 5.1), D-0240 (the arm interface, superseding
-D-0164's), D-0332 (the arm's process).
+D-0164's), D-0332 (the arm's process), D-0412 (the days on file).
 
 The arm's process (env_spec 14.5). It never holds the simulator. It starts with the arguments and the environment of
 arm_start() and nothing of the operator's shell. Its directory holds the arm's own files under fixed names, byte for
@@ -26,8 +27,9 @@ searched too, because an arm can read it. So the episode's process is started wi
 on its input.
 - What the arm prints is a log, blobs/arm.log, and is never read as a result. That goes for the reference arms too.
 - If the process ends by itself, or answers with anything but the one JSON object asked for, that is a programming error
-  and the run fails. If a signal ends it that the runner did not send, that is protocol 10.4's failure. Nothing is played
-  again, and nothing limits the time an arm takes: protocol 9.4's rules for model-written code come with T4.6.
+  and the run fails. If a signal ends it that the runner did not send, that is protocol 10.4's failure. The run fails then too;
+  what a further run does stands under "The days on file". Nothing limits the time an arm takes: protocol 9.4's rules for
+  model-written code come with T4.6.
 - oracle, oracle-list and hindsight need the simulator's channel, so they play in the episode's process, loaded before the
   simulator exists. Then a clean process plays their recorded actions without any code of an arm. All that the two send
   back must be equal but for the record's `privileged`, or the run fails. The arm's report is handed to the clean process
@@ -46,11 +48,13 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   official run is refused unless ./h finds the freeze arm:<arm> intact and it names the file or a folder above it. A
   training run plays its own checkpoints in the same way (protocol 4.3, D-0262): for each world and seed it calls
   episode(arm, world_file.resolve(), seed, campaign, run_dir, train_seed=N, checkpoint=read_checkpoint(file, N)), which
-  returns the record as ["summary"] and what arm_process.jsonl keeps as ["process"]. Writing both is the caller's. The
+  returns the record as ["summary"] and what arm_process.jsonl keeps as ["process"]. Writing both is the caller's. An official one
+  also gives days_file=, a file of its own for the days of each episode (event 4036). The
   arm's process computes train.features(obs) on each of the T observations the arm acts on, before it acts, and at the end
   train.input_counts(days (T, N, d), act.checkpoint): protocol 5.1's held_input_days, untrained_input_days,
   clip_input_days and clip_input_days_by_field (4.3, D-0159, D-0170, D-0172). They are that process's word: the episode's
-  checks only that they are whole numbers under these names (D-0332). The record's train_seed is --train-seed.
+  checks only that they are whole numbers of at least 0 under exactly these names (D-0332). The record's train_seed is
+  --train-seed.
 - llm-A, llm-B and llm-C (T4.2, T4.2a; D-0242, D-0250, D-0264, D-0265, D-0274) share experiments/arms/llm.py. make gets
   call= and config=, and act carries act.counts, protocol 9.4's counts and order_qmax_setdowns. The model client
   stays in this runner's process: each day's messages come up to it from the arm's process through the episode's, and the
@@ -80,6 +84,33 @@ The arm interface. An arm is experiments/arms/<arm>.py (a hyphen becomes "_") wi
   built at run time (exec of a string, a module outside experiments/) is beyond it, as 14.5 says Python cannot be made
   airtight.
 
+The days on file (protocol 10.4, 10.5, 9.4 and 7.1). In an official run each answer of an arm is on the disk before it is played: a
+line {"day": 0, "action": {"price": [...], "order": [...]}} in blobs/<world_id>__seed<s>.jsonl, for the reference arms too. This
+process writes it and the episode's waits, so nothing is added once the run has ended. For llm-A, llm-B and llm-C the client's
+call log is that file. "On the disk" means that os.fsync has returned. A Mac that crashes or loses its power can still lose what its
+drive had not written out by then: some of the last lines or all of them, and a later line can be there without an earlier one (its
+manual of fsync).
+An official run that plays an episode again whose last attempt failed, or has no end on record, is refused unless a note of
+run-operator's in the form of 7.1 serves it: an attempt without its note is never used. The runner finds both in the harness's
+ledger, which it reads once, up to the run's own start and before it starts any process for an episode. Nothing of it goes to
+those processes.
+- The arm hears the same mornings from day 0. Up to the last day on file what is on file is played, whatever the arm answers now, and
+  the days on which it answers otherwise are counted. After that the arm's answers are played. The run's own file has the days from
+  file before the first morning, all in one step.
+- For a language-model arm a reply on file is handed down without a call if the prompt has the logged hash, and if it has not the run
+  stops. llm_client.on_file() says from which day on the calls are new.
+- The first attempt is the run that the note cites. If that one left no file for the episode, or the note calls it lost, the latest
+  run before it that has one takes its place. If that run finished the episode, it is played anew, a model's apart. Attempts count
+  that are not stale (as C4 of ./h check has it) and, outside the test and shift worlds, only those of the same campaign and version of the arm.
+- The run is refused if a file has not the sha256 on record, if one is gone and the note does not say files=lost, and if one has a line
+  that cannot be read or lacks a day before one that it has. With files=lost:<day> the file is read up to that day only, so nothing behind
+  it matters. On record is the ledger's or, if the harness recorded no end of that run, the one in the last note that cites it.
+- An episode of a run that is set aside, by the decision that this run or the one that it repeats was started with, is played from that run's
+  file to its last day. If its record or its answers have not the sha256 on record, it is played anew, and a model's is refused.
+- The reference arms are played from day 0, whatever is on file. So is every arm with --anew, and no note serves such a run.
+Not checked here: the cause that a note names, a provider's record of the calls, whether a decision was reviewed and approved, and
+whether an episode that is played anew comes back identical. 7.1, 10.3 and 10.4 say who looks at each.
+
 The run's record (D-0303). Before any episode the runner reads what the harness filed the run as (./h run show, by the
 name of the run's folder, which must lie directly in the results/ of the lab whose ledger ./h reads). It refuses a run
 of any arm that has ended, or whose run ID, kind, declared worlds, campaign, mock flag or, outside a mock run, arm is not
@@ -97,15 +128,19 @@ included; on a test or shift world it plays for the run ID, arm and campaign of 
 HARNESS_RUN_DIR can point outside results/, where the runner plays as a test, and a command can copy or link those files
 into a run's folder; HARNESS_HOME, or git's GIT_DIR or GIT_COMMON_DIR, can point ./h to another ledger. The ledger's cmd
 shows it when a command did it; a plain shell leaves no cmd.
-An official run of any arm is refused unless storegym is file for file src/storegym, both as the runner imports it and as
-the episode's process does. The arm's process takes storegym from src/ itself.
-A run of any kind is refused if Python would play other code for a source file of ours than it holds (D-0371, D-0377).
+An official run of any arm is refused unless it starts from the lab's main checkout, whose files the harness checks, and unless
+storegym is file for file src/storegym, both as the runner imports it and as the episode's process does. The arm's process takes
+storegym from src/ itself.
+A run of any kind is refused if Python would play other code for a source file of ours than it holds (D-0371, D-0377, D-0400).
 Python takes a compiled file (__pycache__/NAME.cpython-312.pyc, or the same in the folder that PYTHONPYCACHEPREFIX names) in
 the source's place if that file's head says that it belongs to the source, and neither git, a freeze nor the run's record
-shows one. Each source is judged where the process that loads it looks: this one and storegym for all three processes,
-llm_client.py for llm-A, llm-B and llm-C, and, with the static check, every file of an arm. A compiled file that Python would
-not take refuses nothing. Not caught: a compiled file of this module that leaves the check out. A run under -O or
-PYTHONOPTIMIZE is refused too, since no assert of this module or of storegym would hold.
+shows one. Each source is judged where the process that loads it looks: this one, the empty __init__.py of experiments/ and
+storegym for all three processes, llm_client.py for llm-A, llm-B and llm-C, and, with the static check, every file of an arm. A
+compiled file that Python would not take refuses nothing. Not caught: a compiled file of this module that leaves the check out, and
+one without a source, which Python loads as well (NAME.pyc where NAME.py would lie, or a folder NAME with an __init__.pyc or
+__main__.pyc). The integrity-auditor looks for those in the checkout and in the environment, and the harness in the checkout
+once its patch is in force (D-0395). A run under -O or PYTHONOPTIMIZE is refused too, since no assert of this module or of
+storegym would hold.
 
 Writes, each episode before the next starts (its trajectory, then its lines in arm_process.jsonl and by_sku.jsonl, then its
 line in episodes.jsonl, flushed):
@@ -120,11 +155,18 @@ line in episodes.jsonl, flushed):
   $HARNESS_RUN_DIR/blobs/arm.log   what the arms printed, their errors too, also in an episode that failed; no file if they
                                    printed nothing. It can show single items of a store built from M5, so nothing of it
                                    goes into the run's own output, which git keeps (D-0307)
+  $HARNESS_RUN_DIR/blobs/<world_id>__seed<s>.jsonl  official runs of arms that call no model: the days played, each on the
+                                   disk before the next, also in an episode that failed. D-0307 keeps them out of git
   $HARNESS_RUN_DIR/trajectories/   official runs only: <world_id>__seed<s>.npz, never overwritten
   $HARNESS_RUN_DIR/result.json     at the end only, so a run that failed part-way has none; counts only,
                                    never a score (protocol 4.2). For a language-model arm the client keeps
                                    its totals there from the first call, so there an unfinished run is one
-                                   without "metrics"
+                                   without "metrics". Official runs add note_seq, the sequence number of the note
+                                   that serves the run or null, and from_file, for each episode with days from file its
+                                   world_id and eval_seed, first_attempt (the run whose file was played), days (their
+                                   number) and otherwise (on how many of them the arm now answered otherwise; null for a
+                                   language-model arm). Such an arm's also have calls_from_file, the number of lines
+                                   in the run's call log that are from file
 """
 import argparse
 import base64
@@ -132,8 +174,10 @@ import contextlib
 import hashlib
 import importlib.util
 import io
+import itertools
 import json
 import os
+import re
 import runpy
 import subprocess
 import sys
@@ -169,6 +213,7 @@ TRAJECTORY = ("price_index", "price", "order_placed", "sales", "lost", "spoiled"
 MODEL_COUNTS = ("fallback_days_parse", "fallback_days_refusal", "fallback_days_timeout", "fallback_days_transport",
                 "fallback_days_exception", "fallback_sku_fields", "notes_truncations", "api_calls", "input_tokens",
                 "output_tokens", "served_model_mismatches")
+LLM_COUNTS = (*MODEL_COUNTS[:4], "fallback_sku_fields", "notes_truncations", "order_qmax_setdowns")  # those that experiments/arms/llm.py keeps
 TAIL = 28  # days: the last four weeks, protocol 4.7
 SHAPES = ("N", "K_s", "F", "E", "n_dept", "A", "P", "H", "q_max")  # all that the two spaces are built from (env_spec 14.1)
 
@@ -188,6 +233,13 @@ def loaded_files(names):
     return sorted(f for f in files if f.is_relative_to(CHECKED.resolve()))
 
 
+def same_code(a, b):
+    """Whether two code objects are one, and each code object inside them. == alone takes an instruction that Python has specialised for its
+    general form, and it leaves out the stack size and which names are plain, cells or free (D-0400, event 3883)."""
+    return (a == b and all(getattr(a, k) == getattr(b, k) for k in ("_co_code_adaptive", "co_stacksize", "co_varnames", "co_cellvars", "co_freevars"))
+            and all(same_code(x, y) for x, y in zip(a.co_consts, b.co_consts, strict=True) if hasattr(x, "co_code")))
+
+
 def other_code(files, prefix=None):
     """For which of these source files Python plays other code than they hold, and from where; empty if for none (D-0371). prefix is
     the sys.pycache_prefix of the process that loads them; None, as in every arm's process, is __pycache__ beside the source."""
@@ -195,7 +247,7 @@ def other_code(files, prefix=None):
     sys.pycache_prefix, sys.dont_write_bytecode = prefix, True   # get_code() looks there, and would leave a compiled file
     try:
         return [f"Python plays other code than {f} holds: delete {importlib.util.cache_from_source(f)}" for f in files
-                if (x := SourceFileLoader("x", str(f))).get_code("x") != x.source_to_code(f.read_bytes(), str(f))]
+                if not same_code((x := SourceFileLoader("x", str(f))).get_code("x"), x.source_to_code(f.read_bytes(), str(f)))]
     finally:
         sys.pycache_prefix, sys.dont_write_bytecode = mine
 
@@ -454,8 +506,8 @@ def start_faults(cmd, env, arm, tmp, secrets):
 
 
 def whole(x):
-    """The only counts that an arm's process may give back: a whole number, or a dict of them."""
-    return type(x) is int or type(x) is dict and all(map(whole, x.values()))
+    """The only counts that an arm's process may give back: a whole number of at least 0, or a dict of them."""
+    return type(x) is int and x >= 0 or type(x) is dict and all(map(whole, x.values()))
 
 
 @contextlib.contextmanager
@@ -499,8 +551,8 @@ def apart(arm, world, seed, given, secrets, up, log, checkpoint=None):
                     files[name] = sha256(code[name].read_bytes())
                 if arm not in (*TRAINED, *MODEL_ARMS):
                     return {}, process
-                counts, names = last["counts"], INPUT_COUNTS if arm in TRAINED else (*MODEL_COUNTS, "order_qmax_setdowns")
-                if not (whole(counts) and set(counts) <= set(names)):
+                counts, names = last["counts"], INPUT_COUNTS if arm in TRAINED else LLM_COUNTS
+                if not (whole(counts) and set(counts) == set(names)):
                     raise RuntimeError("the arm's process gives counts that protocol 5.1 does not have")
                 return {"counts" if arm in TRAINED else "model": counts}, process
 
@@ -510,10 +562,12 @@ def apart(arm, world, seed, given, secrets, up, log, checkpoint=None):
 
 
 def play(arm, world, seed, *, kind, run_id, campaign, given=None, world_sha256=None, train_seed=None, secrets=None, up=None,
-         log=None, again=None, checkpoint=None):
+         log=None, again=None, checkpoint=None, kept=(), keep=None):
     """One episode. The simulator is in this process, and the arm plays from one of its own (env_spec 14.5). oracle, oracle-list and
     hindsight need the simulator's channel, so they play in this one, loaded before the simulator exists, so that no code run by
-    the import can find it. Then a new process, which gets what they did as `again`, plays it without any code of an arm."""
+    the import can find it. Then a new process, which gets what they did as `again`, plays it without any code of an arm.
+    kept has the actions of the first days that come from file: the arm hears those mornings too, and what it answers is only
+    compared (protocol 10.4). keep(msg) puts any later answer on file, before it is played."""
     mod = load_arm(arm) if arm in PRIVILEGED and not again else None
     loaded = set(sys.modules)
     env = storegym.StoreEnv(world=world)
@@ -530,9 +584,14 @@ def play(arm, world, seed, *, kind, run_id, campaign, given=None, world_sha256=N
         player = apart(arm, world, seed, given or {}, secrets or {}, up, log, checkpoint)
     with player as (act, end):
         obs, info = view.reset(seed=seed)
-        actions, truncated = [], False
+        actions, truncated, otherwise = [], False, 0
         while not truncated:
             a = act(obs, info)
+            if (day := len(actions)) < len(kept):
+                otherwise += {k: np.asarray(v).tolist() for k, v in a.items()} != kept[day]
+                a = kept[day]
+            elif keep:
+                keep({"day": day, "action": a})
             obs, _, terminated, truncated, info = view.step(a)
             actions.append({k: np.asarray(v).tolist() for k, v in a.items()})
             assert not terminated, "an episode is truncated, never terminated (env_spec 9)"
@@ -548,6 +607,8 @@ def play(arm, world, seed, *, kind, run_id, campaign, given=None, world_sha256=N
         out["by_sku"] = by_sku(rec, out["summary"], kind=kind, report=extra.get("report"))
     if process:
         out["process"] = process
+    if kept:
+        out["otherwise"] = otherwise
     if arm in PRIVILEGED:
         out["record_sha256"] = sha256(json.dumps(rec, default=lambda o: o.tolist()).encode())
         if not again:
@@ -570,8 +631,9 @@ def compiled_faults(arm):
     """Why Python would not play what the runner's own sources hold, storegym among them (D-0371); empty if it would: as this process
     loads them, and as the arm's does, which has storegym from src."""
     here = Path(__file__)
-    own = [here, *Path(storegym.__file__).parent.rglob("*.py"), *([here.with_name("llm_client.py")] if arm in MODEL_ARMS else [])]
-    its = [] if arm in PRIVILEGED else [here, *(ROOT / "src" / "storegym").rglob("*.py")]
+    package = [*here.parent.glob("__init__.py")]                 # of experiments/, which each of the three processes loads first (D-0406)
+    own = [here, *Path(storegym.__file__).parent.rglob("*.py"), *package, *([here.with_name("llm_client.py")] if arm in MODEL_ARMS else [])]
+    its = [] if arm in PRIVILEGED else [here, *(ROOT / "src" / "storegym").rglob("*.py"), *package]
     return sorted({*other_code(own, sys.pycache_prefix), *other_code(its)})
 
 
@@ -581,10 +643,10 @@ def ledger_record(run_id):
     return json.loads(out.stdout) if out.returncode == 0 else {}
 
 
-def lab_root():
-    """The lab whose ledger ./h reads, by the harness's own rule: HARNESS_HOME, else the main checkout, from a git
-    worktree too."""
-    return runpy.run_path(str(ROOT / "tools" / "harness.py"))["ROOT"]
+def harness_names():
+    """The names of the harness's own module, so that both follow its rules: ROOT, the lab whose ledger ./h reads (HARNESS_HOME, else the main
+    checkout, from a git worktree too), and read_events(), which reads that ledger."""
+    return runpy.run_path(str(ROOT / "tools" / "harness.py"))
 
 
 def true_path(folder):
@@ -606,14 +668,12 @@ def frozen_paths(arm):
     return next((paths for state, name, _, *paths in listed if (state, name) == ("intact", f"arm:{arm}")), [])
 
 
-def official_faults(arm, episodes, config, prompt, lab):
+def official_faults(arm, episodes, config, prompt):
     """Why this official run of a language-model arm may not start (D-0264, D-0265); empty if it may. config and prompt
     are the paths the runner has just read, so an edit since the harness's own check shows as a changed freeze."""
     own, faults = f"configs/llm/{arm}.json", []
     if episodes != 1:
         faults.append(f"it plays one episode, not {episodes}")
-    if lab != ROOT:
-        faults.append(f"it starts from the main checkout, whose files the harness checks, not from {ROOT}")
     if (ROOT / config).resolve() != ROOT / own:
         faults.append(f"its --config is {own}, not {config}")
     frozen = frozen_paths(arm)
@@ -632,12 +692,10 @@ def checkpoint_path(arm, train_seed, world_file):
     return folder / f"{train_seed}.pt"
 
 
-def checkpoint_faults(arm, files, lab):
+def checkpoint_faults(arm, files):
     """Why an official run may not play these checkpoints, which it has just read; empty if it may. git does not hold them, so only
     the freeze says that they are the frozen ones: ./h finds it intact while every file that it names, and every one in a folder
     that it names, is unchanged."""
-    if lab != ROOT:
-        return [f"it starts from the main checkout, whose files the harness checks, not from {ROOT}"]
     frozen = [ROOT / x for x in frozen_paths(arm)]
     return [f"the freeze arm:{arm} must be intact and hold {f.relative_to(ROOT)}" for f in files
             if not any(f.is_relative_to(x) for x in frozen)]
@@ -653,6 +711,256 @@ def read_checkpoint(path, train_seed):
     if stored != train_seed:
         raise ValueError(f"{path} stores training seed {stored}, not {train_seed}")
     return raw
+
+
+# ------------------------------------------------------------------ what is on file of an official episode (protocol 7.1, 10.4)
+LOG = "llm_calls.jsonl"  # the file of the days for a language-model arm; days_name() has every other arm's
+NOTE = re.compile(  # 7.1's form of a note
+    r"(?P<kind>RETRY 10\.4|REPLAY 10\.5|REPLAY 9\.4) \| arm=(?P<arm>\S+) \| failed=(?P<failed>\S+) \| plays=(?:all|all-but:(?P<but>\S+))"
+    r" \| cause=(?P<cause>\S+) \| shown=(?:exit:-?\d+|infrastructure_failure|log)"
+    r" \| files=(?P<files>ledger|lost|(?:lost:(?P<day>\d+),)?(?P<hashes>sha256:[^\s,]+:[0-9a-f]{64}(?:,sha256:[^\s,]+:[0-9a-f]{64})*))"
+    r"(?: \| (?P<field>decision|answer|broke)=(?P<names>\S+))?")
+KINDS = {"RETRY 10.4": ((None, "decision"), ("machine-lost", "out-of-memory", "disk", "provider-outage", "served-mismatch")),
+         "REPLAY 10.5": (("answer",), ("budget-stop",)), "REPLAY 9.4": (("broke",), ("programming-error",))}  # the field of its own, the causes
+
+
+class Refused(Exception):
+    """Why an official run may not play, by the ledger and the files of the runs before it."""
+
+
+def named(world_id, seed, train_seed):
+    """An episode as protocol 7.1 writes it."""
+    return f"{world_id}/{seed}/{'-' if train_seed is None else train_seed}"
+
+
+def recorded(cmd, ids):
+    """The episodes that a command in the ledger plays; none if it is no command of this runner's, as a training run's is not (7.1). ids has
+    the world IDs of this run's own world files, by path. Any other world file is taken to be named after its world."""
+    if "experiments.evaluate" not in cmd:
+        return []
+    try:
+        with contextlib.redirect_stderr(io.StringIO()):
+            a, _ = parser().parse_known_args(cmd[cmd.index("experiments.evaluate") + 1:])
+    except SystemExit:
+        return []
+    return [named(ids.get((ROOT / w).resolve(), w.stem), s, a.train_seed) for w in a.world for s in a.seeds]
+
+
+def read_note(event):
+    """run-operator's note in the form of protocol 7.1, or None. Only its first line is read."""
+    form = event["type"] == "note" and event["actor"] == "run-operator" and NOTE.fullmatch(event["data"]["text"].split("\n")[0])
+    if not form or form["field"] not in KINDS[form["kind"]][0] or form["cause"] not in KINDS[form["kind"]][1]:
+        return None
+    n = SimpleNamespace(seq=event["seq"], **form.groupdict())
+    n.but = n.but.split(",") if n.but else []
+    n.hashes = dict(x.removeprefix("sha256:").rsplit(":", 1) for x in n.hashes.split(",")) if n.hashes else {}
+    n.lost = 0 if n.files == "lost" else n.day and int(n.day)    # the first day that counts as lost, or None
+    return n
+
+
+def lines_of(run, name, data):
+    """What each line of JSON says in these bytes of a file of the run, read only when it is asked for. A line without its end is none."""
+    for i, line in enumerate(data.split(b"\n")[:-1], 1):
+        try:
+            yield json.loads(line)
+        except ValueError:
+            raise Refused(f"line {i} of {name} of {run.id} cannot be read") from None
+
+
+def finished(run, data):
+    """The episodes with a record in these bytes of the run's episodes.jsonl."""
+    return {named(e["world_id"], e["eval_seed"], e["train_seed"]) for e in lines_of(run, "episodes.jsonl", data)}
+
+
+def days_name(world_id, seed):
+    """The file of the days played in an episode, in its run's folder."""
+    return f"blobs/{world_id}__seed{seed}.jsonl"
+
+
+def days_on_file(lines):
+    """The answers in these lines of a file of the days played, from day 0 on."""
+    days = list(lines)
+    if [d["day"] for d in days] != list(range(len(days))):
+        raise ValueError("lacks a day before one that it has")
+    return [d["action"] for d in days]
+
+
+def put(path, lines):
+    """These lines as a new file, in one step: they are on the disk before the file has its name, so that half of them never stands."""
+    if path.exists():
+        raise FileExistsError(path)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
+    with os.fdopen(fd, "w") as f:
+        f.writelines(line + "\n" for line in lines)
+        f.flush()
+        os.fsync(fd)
+    os.replace(tmp, path)
+
+
+class Past:
+    """This arm's official runs before this one, as the harness's ledger has them up to this run's start: those that were attempts and are
+    not stale (protocol 7.1). note is run-operator's note that serves this run, or None. kept() is what of an episode comes from file."""
+
+    def __init__(self, harness, run_id, a, ids, sealed):
+        """harness: the names of the harness's own module. a: this run's arguments. ids: the world ID of each of its world files. sealed:
+        whether it declares test or shift worlds. Then an episode's runs count in whatever campaign, and else only those of this run's
+        campaign and of the same version of the arm: its freeze's tree or, if the run records none, its configuration's hash (7.1)."""
+        events = harness["read_events"]()
+        if lost := [e["_corrupt"] for e in events if "_corrupt" in e]:
+            raise Refused(f"line {lost[0]} of the ledger cannot be read, so it does not say what was played before")
+        start = next(e for e in reversed(events) if e["type"] == "run_start" and e["data"]["run_id"] == run_id)
+        self.before = [e for e in events if e["seq"] < start["seq"]]
+        self.arm, self.results, paths = a.arm, harness["RESULTS"], {w.resolve(): x for w, x in ids.items()}
+        self.this = SimpleNamespace(id=run_id, seq=start["seq"], start=start["data"], exit=None,
+                                    episodes=[named(ids[w], s, a.train_seed) for w in a.world for s in a.seeds])
+        trees, runs = {}, {}
+        for e in self.before:
+            d = e["data"]
+            if e["type"] == "freeze":
+                trees[d["name"]] = d["tree"]
+            elif e["type"] == "run_start" and d["kind"] == "official" and d["arm"] == a.arm:
+                runs[d["run_id"]] = SimpleNamespace(id=d["run_id"], seq=e["seq"], start=d, episodes=recorded(d.get("cmd") or [], paths),
+                                                    ended=None, exit=None, files={})
+            elif e["type"] == "run_end" and d["run_id"] in runs:
+                run = runs[d["run_id"]]
+                if run.ended is None:                            # a run's first end stands, and its files are as the last one has them (T0.10)
+                    run.ended, run.exit = e["seq"], d["exit"]
+                run.files = {name: f["sha"] for name, f in d["files"].items()}
+        unread = set(harness["policy"]().get("freezes_no_arm_reads", []))
+
+        def stale(d):
+            """C4 of ./h check, as T0.10 has it: a freeze that the run rests on has another tree now. That is none of another arm and, in a run
+            that names worlds, the calibration's apart, none that only analyses read."""
+            spared = unread if d.get("worlds") and not (d.get("campaign") or "").startswith("calibration-") else set()
+            return any(trees.get(name) != tree and name not in spared and (not name.startswith("arm:") or name == f"arm:{a.arm}")
+                       for name, tree in (d.get("freezes") or {}).items())
+
+        def attempt(run):
+            """7.1: a run that ended without an episodes.jsonl played nothing; one without an end or a folder counts as an attempt."""
+            return run.ended is None or "episodes.jsonl" in run.files or not (self.results / run.id).is_dir()
+
+        def work(d):
+            return d.get("campaign"), (d.get("freezes") or {}).get(f"arm:{a.arm}") or d.get("config_sha")
+
+        self.runs = [r for r in runs.values() if r.episodes and attempt(r) and not stale(r.start) and (sealed or work(r.start) == work(start["data"]))]
+        self.notes = [n for e in self.before if (n := read_note(e))]
+        self.note = next((n for n in reversed(self.notes) if not self.why_not(n)), None)  # of two that count, the later one
+        broken = next((r for e in self.this.episodes if (r := self.latest(e)) and r.exit != 0), None)
+        if broken and not self.note:                             # an attempt without its note could never be used (7.1), whatever it played
+            n = self.told(broken)
+            raise Refused(f"{broken.id} played {', '.join(broken.episodes)} and did not end ok, and no note counts for a run after it: "
+                          + (f"note {n.seq} {self.why_not(n)}" if n else "none of run-operator's in the form of protocol 7.1 cites it"))
+
+    def latest(self, episode):
+        """The last run before this one that holds the episode in its command, or None."""
+        return next((r for r in reversed(self.runs) if episode in r.episodes), None)
+
+    def told(self, run):
+        """The last note that cites the run, whichever run it serves, or None."""
+        return next((n for n in reversed(self.notes) if n.failed == run.id), None)
+
+    def intact(self, run, name):
+        """The bytes of a file of the run if they have the sha256 on record, else None. On record is the ledger's or, if the harness recorded no
+        end of the run, the one in the last note that cites it (10.4)."""
+        file, n = self.results / run.id / name, self.told(run)
+        data, sha = file.read_bytes() if file.is_file() else None, run.files.get(name) if run.ended else n and n.hashes.get(name)
+        return data if data is not None and sha256(data) == sha else None
+
+    def read(self, run, name):
+        """The bytes of a file of the run, which must be the one on record. None if the run ended before it had such a file, or if the file is
+        gone and the note that serves this run says `files=lost`."""
+        data, folder = self.intact(run, name), self.results / run.id
+        if data is None and (folder / name).exists():
+            raise Refused(f"{name} of {run.id} has not the sha256 on record")
+        n, on_record = self.told(run), name in run.files or not folder.is_dir()
+        if data is None and self.note.lost != 0 and (on_record or n and name in n.hashes):
+            raise Refused(f"{name} of {run.id} is gone, and note {self.note.seq} does not say files=lost")
+        return data
+
+    def failed_at(self, run):
+        """The episodes whose failure a run's is: the one that was being played or, if the file that shows it is lost, every one (10.4)."""
+        data = self.intact(run, "episodes.jsonl")
+        left = run.episodes if data is None else [e for e in run.episodes if e not in finished(run, data)][:1]
+        return left or run.episodes[-1:]                         # it ended after its last record
+
+    def why_not(self, n):
+        """Why a note does not count for this run, or None if it does (7.1). One note serves one run: after that run, the run that the note cites
+        is no longer the latest."""
+        run, mine = next((r for r in self.runs if r.id == n.failed), None), self.this.episodes
+        if n.arm != self.arm:
+            return f"is about {n.arm}"
+        if run is None:
+            return f"cites {n.failed}, which is no attempt of this arm before it, or a stale one, or one of another campaign or version"
+        if run.exit == 0:
+            return f"cites {run.id}, which ended ok"
+        if run.ended and run.ended > n.seq:
+            return f"was filed before the end of {run.id} was on record"
+        if sorted([*mine, *n.but]) != sorted(run.episodes):
+            return f"plays other episodes of {run.id} than this run does"
+        if any(self.latest(e) is not run for e in mine):
+            return f"cites {run.id}, which is not the latest run of its episodes"
+        told = {e["type"]: e for e in self.before if e["seq"] < n.seq and e["data"].get("id") == n.names}
+        if n.field == "decision" and "decision" not in told:
+            return f"names {n.names}, and no such decision was filed before it"
+        if n.field == "answer" and not ("answer" in told and (told["answer"]["actor"] == "hari" or "signed" in told["answer"]["data"])):
+            return f"names {n.names}, and no answer of Hari's to it was filed before the note"
+        if n.field == "broke" and not (n.names in n.but and n.names in self.failed_at(run)):
+            return f"names {n.names}, at which {run.id} did not fail, or plays it"
+        replays = [m.failed for m in self.notes if m.kind != "RETRY 10.4"]  # what failed there is no failure under 10.4
+        if n.kind == "RETRY 10.4" and not n.field and any(
+                r.seq < run.seq and r.exit != 0 and r.id not in replays and {*self.failed_at(r)} & {*self.failed_at(run)} for r in self.runs):
+            return f"cites the second failure of {' or '.join(self.failed_at(run))}, or a later one, and names no decision"
+        return None
+
+    def aside(self, episode):
+        """The run that is set aside and in whose place the episode is played, or None (10.4). The decision with which this run was started names
+        it or, in a further run, that of a run before this one, back to the last that ended ok. Whether the decision was reviewed and
+        approved is not asked here (event 4216)."""
+        for run in (self.this, *reversed(self.runs)):
+            if episode in run.episodes:
+                choice = next((e["data"]["choice"] for e in self.before if e["type"] == "decision" and e["data"]["id"] == run.start.get("decision")), "")
+                for old in reversed(self.runs):
+                    if old.seq < run.seq and old.exit == 0 and old.id in choice and episode in old.episodes:
+                        return old
+                if run.exit == 0:
+                    break
+        return None
+
+    def kept(self, episode):
+        """What of an episode of this run comes from file, as (the ID of the run whose file it is, the first days' actions or a language-model
+        arm's calls), or None if it is played from day 0 (10.4)."""
+        world_id, seed, _ = episode.rsplit("/", 2)
+        model = self.arm in MODEL_ARMS
+        name = LOG if model else days_name(world_id, seed)
+
+        def days(run, data, lost=None, whole=False):
+            lines = lines_of(run, name, data)                    # none is read from the day `lost` on: a loss of power can leave anything there
+            try:
+                if not model:
+                    return days_on_file(itertools.islice(lines, lost))
+                from experiments.llm_client import on_file
+                return on_file(lines, lost, whole)
+            except ValueError as e:
+                raise Refused(f"{name} of {run.id} {e}") from None
+
+        if self.arm in PRIVILEGED:                               # their planners know the parameters, and 10.8 checks that they repeat
+            return None
+        if old := self.aside(episode):
+            record, data = self.intact(old, "episodes.jsonl"), self.intact(old, name)
+            if record is not None and data is not None and episode in finished(old, record):
+                return old.id, days(old, data, whole=True)
+            if model:                                            # its answers do not repeat, so the episode is missing
+                raise Refused(f"{old.id} is set aside, its {name} or episodes.jsonl has not the sha256 on record, and a model is not asked anew")
+        for run in reversed(self.runs if self.note else []):
+            n = self.told(run)
+            if episode not in run.episodes or n and n.lost == 0:
+                continue
+            if run.exit == 0 or not model and episode in finished(run, self.read(run, "episodes.jsonl") or b""):
+                return None                                      # finished there, so played anew
+            if (data := self.read(run, name)) is not None:       # the latest run that has a file decides
+                what = days(run, data, n and n.lost)
+                return (run.id, what) if what else None
+        return None
 
 
 def converse(ask, msg, client):
@@ -690,13 +998,21 @@ def model_fields(client, start):
             "served_model_mismatches": None if client.served is None else sum(bool(c["served_mismatch"]) for c in calls)}
 
 
-def episode(arm, world_path, seed, campaign, run_dir, client=None, given=None, train_seed=None, checkpoint=None):
+def episode(arm, world_path, seed, campaign, run_dir, client=None, given=None, train_seed=None, checkpoint=None, days_file=None, kept=()):
     """One episode: its simulator in a new process, which gives the arm one of its own. The working and temporary directories of both
-    are deleted when it ends (protocol 4.7). What the arm printed is added to the run's blobs/arm.log."""
+    are deleted when it ends (protocol 4.7). What the arm printed is added to the run's blobs/arm.log. days_file is where each answer
+    of the arm goes, on the disk before it is played (10.4); None keeps none. This process writes it, so that nothing is added once
+    the run has ended, and the episode's process waits. kept is what comes from file: the first days' actions or, for a
+    language-model arm, the calls that its client hands down. It is in the run's own file before the first day."""
     cmd = [sys.executable, "-P", "-m", "experiments.evaluate", "--episode"]  # the arm can read this line, so it names nothing
     argv = ["--arm", arm, "--world", str(world_path), "--seeds", str(seed), *(["--campaign", campaign] if campaign else []),
             *(["--train-seed", str(train_seed)] if train_seed is not None else [])]
-    with (tempfile.TemporaryDirectory(prefix="episode-") as tmp, tempfile.TemporaryFile("w+") as err, tempfile.TemporaryFile() as log):
+    if days_file:
+        days_file.parent.mkdir(exist_ok=True)
+        if kept:
+            put(days_file, [encode({"day": day, "action": a}) for day, a in enumerate(kept)])
+    with (tempfile.TemporaryDirectory(prefix="episode-") as tmp, tempfile.TemporaryFile("w+") as err, tempfile.TemporaryFile() as log,
+          open(days_file, "a" if kept else "x") if days_file else contextlib.nullcontext() as days):  # "x": two episodes never share a file
         env = {k: v for k, v in os.environ.items() if k not in ("HARNESS_RUN_DIR", "OPENROUTER_API_KEY")}
         env.update(PYTHONPATH=os.pathsep.join(filter(None, [str(ROOT), env.get("PYTHONPATH")])),
                    PYTHONDONTWRITEBYTECODE="1", PYTHONHASHSEED="0", OMP_NUM_THREADS="1", VECLIB_MAXIMUM_THREADS="1", TMPDIR=tmp)
@@ -705,11 +1021,20 @@ def episode(arm, world_path, seed, campaign, run_dir, client=None, given=None, t
             with child("the episode's process", cmd, cwd=tmp, env=env, pass_fds=[log.fileno()],
                        stderr=log if arm in PRIVILEGED else err) as ask:  # a reference arm prints there
                 msg = ask({"argv": argv, "log": log.fileno(), **job})
-                return converse(ask, msg, client) if client else msg
+                if client:
+                    return converse(ask, msg, client)
+                while "day" in msg:                              # an answer; the episode goes on once it is on the disk
+                    print(encode(msg), file=days, flush=True)
+                    os.fsync(days.fileno())
+                    msg = ask({})
+                return msg
 
         try:
             start = client.log.stat().st_size if client and client.log.exists() else 0
-            d = one(given=given, checkpoint=checkpoint and base64.b64encode(checkpoint).decode())
+            if client and kept:                                  # after `start`, so that the episode's counts have these lines too
+                put(client.log, [json.dumps(line) for call in kept for line in call])
+                client.resume(kept)
+            d = one(given=given, checkpoint=checkpoint and base64.b64encode(checkpoint).decode(), kept=() if client else kept, keep=bool(days_file))
             if arm in PRIVILEGED and one(again=d.pop("again")) != d:
                 raise RuntimeError(f"a clean process plays {arm}'s actions again and gets another record (env_spec 14.5)")
         except BaseException as e:
@@ -728,16 +1053,22 @@ def episode(arm, world_path, seed, campaign, run_dir, client=None, given=None, t
     return d
 
 
-def main(argv=None, **double):
-    """double: the client's send and sleep, for the scripted double of a mock run (experiments/llm_smoke.py)."""
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+def parser():
+    """The runner's arguments. The ledger keeps them as they were typed, and there a shortened one hides what was played (D-0400)."""
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     p.add_argument("--arm", required=True)
     p.add_argument("--world", nargs="+", required=True, type=Path)
     p.add_argument("--seeds", nargs="+", required=True, type=int)
     p.add_argument("--campaign")
     p.add_argument("--cap-usd", type=float, help="the run's API budget, required for a language-model arm (D-0207)")
     p.add_argument("--train-seed", type=int, help="the training seed of ppo or ppo-ref, whose checkpoint plays (D-0267)")
-    argv, job = sys.argv[1:] if argv is None else argv, None
+    p.add_argument("--anew", action="store_true", help="every day is played anew and none from file, as in protocol 10.8's reruns")
+    return p
+
+
+def main(argv=None, **double):
+    """double: the client's send and sleep, for the scripted double of a mock run (experiments/llm_smoke.py)."""
+    p, argv, job = parser(), sys.argv[1:] if argv is None else argv, None
     if argv == ["--episode"]:                                    # an episode's process, which reads what it plays
         job = hear()
         argv = job["argv"]
@@ -764,12 +1095,13 @@ def main(argv=None, **double):
                    "the run ID": run_id}
         say(play(a.arm, world, a.seeds[0], kind=kind, run_id=run_id, campaign=a.campaign, given=job.get("given"),
                  world_sha256=digest, train_seed=a.train_seed, secrets=secrets, log=job["log"], again=job.get("again"),
-                 up=(lambda msg: say(msg) or hear()) if a.arm in MODEL_ARMS else None,
-                 checkpoint=(c := job.get("checkpoint")) and base64.b64decode(c)))
+                 up=(lambda msg: say(msg) or hear()) if a.arm in MODEL_ARMS else None, kept=job.get("kept", ()),
+                 keep=(lambda msg: say(msg) or hear()) if job.get("keep") else None, checkpoint=(c := job.get("checkpoint")) and base64.b64decode(c)))
         return
     if not os.environ.get("HARNESS_RUN_DIR"):
         sys.exit("HARNESS_RUN_DIR is unset: run under ./h run exec (lab-runs)")
-    run_dir, lab = Path(os.environ["HARNESS_RUN_DIR"]), lab_root()
+    run_dir, harness = Path(os.environ["HARNESS_RUN_DIR"]), harness_names()
+    lab = harness["ROOT"]
     place, results = true_path(run_dir), true_path(lab / "results")  # a link counts as the folder it leads to
     own = place.parent == results                                # a run's own folder, not one inside it: what lands
     filed = ledger_record(place.name) if own else {}             # there is what the harness files under that run
@@ -789,7 +1121,9 @@ def main(argv=None, **double):
         given = {"config.json": raw.decode(), "prompt.md": config["prompt_text"]}
         played["config_sha"] = hashlib.sha256(raw).hexdigest()
         if filed.get("kind") == "official":
-            faults = official_faults(a.arm, len(a.world) * len(a.seeds), path, config["prompt"], lab)
+            faults = official_faults(a.arm, len(a.world) * len(a.seeds), path, config["prompt"])
+    if filed.get("kind") == "official" and lab != ROOT:
+        faults.append(f"it starts from the main checkout, whose files the harness checks, not from {ROOT}")
     if not test:
         faults = differences(filed, played) + faults
     if faults:
@@ -799,12 +1133,26 @@ def main(argv=None, **double):
         if not test and (gone := [str(f.relative_to(ROOT)) for f in files.values() if not f.is_file()]):
             p.error(f"this run of {a.arm} is refused: no checkpoint at {', '.join(gone)}")
         checkpoints = {w: read_checkpoint(f, a.train_seed) for w, f in files.items() if f.is_file()}
-        if filed.get("kind") == "official" and (faults := checkpoint_faults(a.arm, files.values(), lab)):
+        if filed.get("kind") == "official" and (faults := checkpoint_faults(a.arm, files.values())):
             p.error(f"this run of {a.arm} is refused: " + "; ".join(faults))
+    ids, kept, said = {}, {}, {}                                 # said: what an official run's result says of its days from file (10.4)
+    if kind == "official":
+        ids, said = {w: json.loads(w.read_bytes())["world_id"] for w in a.world}, {"note_seq": None, "from_file": []}
+        if filed and not a.anew:                                 # the ledger and every file are read here, before any arm's process starts
+            try:
+                past = Past(harness, run_id, a, ids, sealed)
+                for w, s in [(w, s) for w in a.world for s in a.seeds]:
+                    if found := past.kept(named(ids[w], s, a.train_seed)):
+                        kept[w, s] = {"world_id": ids[w], "eval_seed": s, "first_attempt": found[0], "days": len(found[1]), "otherwise": None}, found[1]
+            except Refused as e:
+                p.error(f"this run of {a.arm} is refused: {e}")
+            said = {"note_seq": past.note and past.note.seq, "from_file": [entry for entry, _ in kept.values()]}
+        if a.arm in MODEL_ARMS:
+            said["calls_from_file"] = sum(len(call) for _, calls in kept.values() for call in calls)
     if a.arm in MODEL_ARMS:
         client = Client(config["model"], cap_usd=a.cap_usd, **double,
                         **{k: config[k] for k in ("provider", "prices", "max_tokens", "params", "served")})
-        merge_result(run_dir, llm_config=config, prompt_file_sha256=hashlib.sha256(prompt).hexdigest())
+        merge_result(run_dir, llm_config=config, prompt_file_sha256=hashlib.sha256(prompt).hexdigest(), **said)
     traj = run_dir / "trajectories"
     if kind == "official":
         traj.mkdir()
@@ -814,7 +1162,11 @@ def main(argv=None, **double):
             for s in a.seeds:
                 if client:                                       # on disk before it starts, so a killed run shows it too
                     merge_result(run_dir, playing=todo[len(eps)], not_started=todo[len(eps) + 1:])
-                d = episode(a.arm, w.resolve(), s, a.campaign, run_dir, client, given, a.train_seed, checkpoints.get(w))
+                entry, days = kept.get((w, s), (None, ()))
+                d = episode(a.arm, w.resolve(), s, a.campaign, run_dir, client, given, a.train_seed, checkpoints.get(w),
+                            run_dir / days_name(ids[w], s) if ids and not client else None, days)
+                if "otherwise" in d:
+                    entry["otherwise"] = d["otherwise"]          # said has this entry
                 e = d["summary"]
                 if kind == "official":                           # "xb": two episodes never share a file
                     with open(traj / f"{e['world_id']}__seed{e['eval_seed']}.npz", "xb") as f:
@@ -831,7 +1183,7 @@ def main(argv=None, **double):
     result = {"metrics": {"episodes": len(eps), "store_days": sum(e["days_run"] for e in eps)},
               "arm": a.arm, "worlds": sorted({e["world_id"] for e in eps}), "seeds": a.seeds,
               "harness_seed": os.environ.get("HARNESS_SEED") or None,
-              "note": "counts only; any score is computed from episodes.jsonl by analysis code (protocol 4.2)"}
+              "note": "counts only; any score is computed from episodes.jsonl by analysis code (protocol 4.2)", **said}
     if client:
         merge_result(run_dir, **result, playing=None)            # beside the client's api_calls and cost_usd
     else:

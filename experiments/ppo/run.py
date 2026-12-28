@@ -29,6 +29,9 @@ Writes, in $HARNESS_RUN_DIR:
   episodes.jsonl, arm_process.jsonl  the curve as the runner writes a run, each line with the number of its checkpoint; the last
                                      checkpoint's come last. A timed run has no episodes.jsonl
   blobs/trajectories/                official runs only (5.1): one file per episode of the curve
+  blobs/<KK>__<world_id>__seed<s>.jsonl  official runs only (10.4, event 4036): the days played in an episode of the curve, KK being
+                                     the number of its checkpoint. No run plays from them: a training run that broke off is made
+                                     again from the beginning (7.1)
   result.json                        counts, seconds and sha256, and never a score (4.2). NS is pilot.py's
 """
 import io
@@ -156,7 +159,8 @@ def main():
 
     def play(job):
         k, world, s = job
-        return ev.episode(arm, (ev.ROOT / world).resolve(), s, campaign, run_dir, train_seed=seed, checkpoint=raw[k])
+        days = run_dir / ev.days_name(f"{k + 1:02d}__{load(world)['world_id']}", s) if official else None
+        return ev.episode(arm, (ev.ROOT / world).resolve(), s, campaign, run_dir, days_file=days, train_seed=seed, checkpoint=raw[k])
 
     with ThreadPoolExecutor(config["side_by_side"]) as pool:
         for (k, *_), d in zip(todo, pool.map(play, todo), strict=True):  # in this order; the first failure cancels what has not begun

@@ -423,7 +423,8 @@ def lab(tmp_path, monkeypatch):
         shutil.copytree(ev.ROOT / d, lab / d, ignore=shutil.ignore_patterns("ledger", "state.json", "status.html", ".*", "__pycache__"))
     for d in ("harness/ledger", "configs/llm", "docs"):
         (lab / d).mkdir(parents=True)
-    for f in ("h", "prompts/llm.md", "configs/llm/scripted.json", "experiments/arms/naive.py", *CODE):
+    for f in ("h", ".gitignore", "prompts/llm.md", "configs/llm/scripted.json", "experiments/arms/naive.py", *CODE,  # .gitignore: event 3692
+              "experiments/__init__.py", "experiments/llm_smoke.py"):  # a package of its own (D-0406), so nothing of ours comes from the checkout
         (lab / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ev.ROOT / f, lab / f)
     for f in (OWN, "configs/llm/llm-B.json"):

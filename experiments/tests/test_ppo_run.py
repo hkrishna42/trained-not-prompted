@@ -63,7 +63,7 @@ PROFIT = 123456.75
 
 def answers(calls):
     """In the place of the runner's episode(): it answers at once, with a profit that is easy to find, and writes down what it was asked."""
-    def episode(arm, world_path, seed, campaign, run_dir, train_seed=None, checkpoint=None):
+    def episode(arm, world_path, seed, campaign, run_dir, train_seed=None, checkpoint=None, days_file=None):
         calls.append((arm, world_path.name, seed, campaign, train_seed, ev.sha256(checkpoint)))
         return {"summary": {"world_id": json.loads(world_path.read_text())["world_id"], "eval_seed": seed, "profit": PROFIT, "days_run": 10},
                 "process": {"files": {"checkpoint.pt": ev.sha256(checkpoint)}}, "trajectory": {"sales": [[PROFIT]]}}
@@ -215,11 +215,12 @@ def test_every_point_of_the_curve_is_played_by_the_runner_from_the_file_of_its_c
 
 
 def test_two_runs_with_one_seed_write_the_same_files(run, official):
-    """Acceptance 6 and protocol 7.1, here at TINY's sizes: byte for byte, but for times, temporary paths and what 5.1 has an official
-    run write in addition."""
+    """Acceptance 6 and protocol 7.1, here at TINY's sizes: byte for byte, but for times, temporary paths and what 5.1 and 10.4 have an
+    official run write in addition."""
     names = {str(f.relative_to(run)) for f in run.rglob("*") if f.is_file()}
     more = {str(f.relative_to(official)) for f in official.rglob("*") if f.is_file()} - names
-    assert more == {f"blobs/trajectories/{k:02d}__{CURVE[0]['world_id']}__seed1000.npz" for k in range(1, 21)}
+    assert more == {f"blobs/{x}" for k in range(1, 21) for x in (  # the trajectories, and the days played (event 4036)
+        f"trajectories/{k:02d}__{CURVE[0]['world_id']}__seed1000.npz", f"{k:02d}__{CURVE[0]['world_id']}__seed1000.jsonl")}
     assert {f for f in names if (run / f).read_bytes() != (official / f).read_bytes()} == {"result.json", "arm_process.jsonl"}
     one, two = ({k: v for k, v in result(rd).items() if k != "seconds"} for rd in (run, official))
     assert one == two and set(result(run)["seconds"]) == {"training", "curve"}

@@ -89,9 +89,9 @@ BREAKS = [  # old text, new text, test file, the names of the tests that should 
     ('if not set(last["code"]) <= code.keys():', "if False:", EV, "not_repeated"),
     ("if back.keys() != keys:", "if False:", EV, "not_repeated"),
     ("gives another answer than {sorted(keys)}", "gives another answer than {sorted(keys)}: {sorted(back)}", EV, "not_repeated"),
-    ("if not (whole(counts) and set(counts) <= set(names)):", "if False:", EV, "5_1s_names"),
-    ("return type(x) is int or", "return isinstance(x, (int, float)) or", EV, "5_1s_names"),
-    ("return type(x) is int or", "return isinstance(x, int) or", EV, "5_1s_names"),
+    ("if not (whole(counts) and set(counts) == set(names)):", "if False:", EV, "5_1s_names"),
+    ("return type(x) is int and x >= 0 or", "return isinstance(x, (int, float)) and x >= 0 or", EV, "5_1s_names"),
+    ("return type(x) is int and x >= 0 or", "return isinstance(x, int) and x >= 0 or", EV, "5_1s_names"),
     ("if said := log.read():", "if (said := log.read()) is not None:", EV, "without_a_score"),
     ('"arm.log", "ab")', '"arm.log", "wb")', AP, "kept_as_a_log"),
     ("stderr=log if arm in PRIVILEGED else err)", "stderr=err)", EV, "in_no_error"),
@@ -118,7 +118,7 @@ def judge(old, new, file, names):
     with tempfile.TemporaryDirectory(prefix="breaks_t42d_") as copy:
         for f in ("experiments", "src", "tests", "configs", "prompts", "tools", "docs", "harness"):
             shutil.copytree(ROOT / f, Path(copy, f), ignore=shutil.ignore_patterns("__pycache__", "sft"))
-        for f in ("h", "pyproject.toml"):
+        for f in ("h", "pyproject.toml", ".gitignore"):
             shutil.copy(ROOT / f, copy)
         text = Path(copy, RUNNER).read_text()
         if text.count(old) != 1:

@@ -82,6 +82,13 @@ null where they do not apply:
   response                   the provider's body exactly as received (JSON, or text if it is not JSON)
   outcome, outcome_error     outcome(reply), or the error it raised
 
+Calls from file (protocol 10.4). resume(calls) gives the client the calls of an earlier run of the same episode, which the
+runner has copied into this run's log. call() then hands them down one after the other, each as the last line of that call,
+before it sends anything: no request, no wait and no new line, but outcome(reply) runs as it did then. A prompt that has not
+the logged prompt_sha256 raises instead. on_file() says which calls of a log are handed down. Their lines keep the ID of the
+run that made each call. cost_usd, charged_usd and run_charged_usd are 0 in them, since that run has booked the cost
+(response still has what the provider reported). So api_calls and llm.calls count them, and the spend and the cap do not.
+
 Senders and mock runs. send=None means the live sender; any other value, even a falsy one, is the sender itself.
 Outside a mock run only the live sender, openrouter, may run. In a mock run (HARNESS_MOCK
 is "1", which ./h run exec sets only for --mock runs) only a sender whose mock attribute is True may run, such as
@@ -183,6 +190,28 @@ def _text(x):
     except UnicodeEncodeError:
         return None
     return x
+
+
+def on_file(lines, lost=None, whole=False):
+    """The calls in an earlier run's log that a further run of the episode is not to make anew (protocol 10.4): for each day from day 0 on
+    the lines of its call, with a cost of 0. lines: an iterator over what the log's lines say. A call without counted_as had not ended.
+    After a served-model mismatch the calls are new from its day on, and after any other end of that run from the first of the last
+    transport fallbacks on. lost: the day from which the log counts as lost; no line behind the call before it is asked for, since a loss of
+    power can leave anything there. whole: the run ended ok, and every fallback stands."""
+    calls, tries = [], []
+    while len(calls) != lost and (c := next(lines, None)) is not None:
+        if c["event"] != "budget_stop":
+            tries.append(c)
+        if c["counted_as"]:                                      # the last line of its call
+            calls.append(tries)
+            tries = []
+    if [c[-1]["context"]["day"] for c in calls] != list(range(len(calls))):
+        raise ValueError("lacks a day before one that it has")
+    mismatch = [day for day, c in enumerate(calls) if c[-1]["served_mismatch"]]
+    calls = calls[:min([*mismatch, len(calls)])]
+    while calls and not (whole or mismatch) and calls[-1][-1]["counted_as"] == "transport":
+        calls.pop()
+    return [[c | {"cost_usd": 0.0, "charged_usd": 0.0, "run_charged_usd": 0.0} for c in call] for call in calls]
 
 
 def merge_result(run_dir, **keys):
@@ -364,7 +393,7 @@ class Client:
                         "provider": {"order": [provider], "allow_fallbacks": False, "require_parameters": True,
                                      "data_collection": "deny", "zdr": zdr}}
         self.log = self.run_dir / "llm_calls.jsonl"
-        self._offset, self.calls, self.attempts, self.stopped = 0, 0, 0, False
+        self._offset, self.calls, self.attempts, self.stopped, self.kept = 0, 0, 0, False, []
         self.charged = self.reported = self.reserved = 0.0
 
     def _sync(self):
@@ -418,8 +447,22 @@ class Client:
             finally:
                 held.discard(run)
 
+    def resume(self, calls):
+        """From now on call() hands down these calls of on_file(), whose lines the run's log has already."""
+        self.kept = list(calls)
+        self._sync()
+        self._book()                                             # a run that asks nothing new says too that its model is a live one
+
     def _call(self, messages, context, outcome) -> dict:
         self._sync()
+        if self.kept:
+            *_, rec = self.kept.pop(0)
+            if prompt_sha256(messages) != rec["prompt_sha256"]:
+                raise RuntimeError(f"the prompt is not the one that {rec['run_id']} sent for {rec['context']}, so its answer is not handed down "
+                                   "(protocol 10.4)")
+            if outcome is not None and rec["event"] == "ok":
+                outcome(rec["reply"])
+            return rec
         call = self.calls + 1
         for attempt in (1, 2):
             rec = self._attempt(messages, context, call, attempt)
