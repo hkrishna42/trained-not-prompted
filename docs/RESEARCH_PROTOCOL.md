@@ -1,7 +1,7 @@
 # Research protocol (pre-registration)
 
-**Status: v1.9.0, the third amendment of the pre-registered v1.6.5 (tag `prereg-v1`); the first two
-are v1.7.0 and v1.8.0.** Written by
+**Status: v1.10.0, the fourth amendment of the pre-registered v1.6.5 (tag `prereg-v1`); the first
+three are v1.7.0, v1.8.0 and v1.9.0.** Written by
 protocol-author in T1.5 from draft v0, on 23 December
 2026 (UTC). v1.5.4 (commit 0aebf89, sha256 `cec5dff0…77522558`) is the version G1 round 4 reviewed;
 v1.5.5 (commit 6f3d3e4, sha256 `99fbc5d6…6e63e943`) the one prof-or's T1.10 round 1 reviewed;
@@ -136,6 +136,16 @@ v1.6.5.
   of elasticities that rest on their department were too small. No M5 sales or price value was read
   for it (D-0151). It was written before any world of the study existed, and before any arm had a
   score on a dev, test or shift world.
+- v1.10.0, the fourth amendment (T2.9b, `docs/review_responses/T2.9b-supplement.md`; D-0376, D-0381,
+  D-0389, D-0372, D-0379, D-0380, D-0387). It holds what the last cross-check of the third amendment
+  asked for (events 3564 to 3567, 3570, 3573, 3582, 3618 and 3619), three wordings kept from that
+  amendment's last round (events 3255 and 3258), what stays closed for a small group (events 3503,
+  3534, 3644 and 3654), what its own five reviews asked for (events 3674 to 3677, 3733, 3734, 3736,
+  3750, 3756, 3767 to 3770, 3816, 3817, 3824 and 3890 to 3892), and four small points (events 3687,
+  3706 and 3710). Here it changes 1 (H4), 4.5, 4.7, 4.10, 5.5, 7.1, 7.2, 7.5, 7.6, 9.4, 10.3 to
+  10.5, 10.8, 10.10, 11.1, 13.1, 13.2, 13.4 and 15. No M5 sales or price value was read for it
+  (D-0151). It was written before any world of the study existed, and before any arm had a score on
+  a dev, test or shift world.
 - Reviewed by prof-stats and prof-rl (T1.5), and next by the G1 board, which Hari signs.
 
 **The pre-registration is the commit Hari signs at G1** (D-0080). Nothing in this document or in
@@ -208,6 +218,14 @@ How to read it:
     9.5, 10.4, 10.10, 13.1, 13.2); and D-0367, on elasticities that rest on their department, with
     D-0329, on the numbers of small groups (8.2, 13.1). The first two replace the wrong-if clause of
     D-0053, whose rest stands.
+  - from the fourth amendment: D-0376, on the cause of a missing episode, later closing notes, runs
+    that start too early, the days that a retry keeps, repeats, and a model whose episodes could not
+    all be made again (1, 4.5, 4.7, 5.5, 7.1, 7.2, 7.5, 7.6, 9.4, 10.3 to 10.5, 10.8, 10.10, 11.1,
+    13.4); D-0381 and D-0389, on which failures use up a retry, who may leave one out, what has to
+    hold with a corrected record or an early run, and what follows if somebody removes a file (1,
+    7.1, 10.3 to 10.5, 10.8, 10.10, 13.1, 13.2, 13.4); D-0387, on what S7 says of selection, what
+    4.10's rule of 20 counts, and which runs of T3.1 are cited (1, 4.10, 7.5, 10.10); and D-0372,
+    D-0379 and D-0380, on what is held back for a small group (7.2, 7.5, 7.6, 13.1).
 
   Each later decision supersedes or amends its predecessor and carries forward what it does not
   change. The chain goes back to D-0037 to D-0044.
@@ -226,7 +244,7 @@ the round-10 reports ("r10"). v1.7.0 is the first amendment (T1.11). v1.8.0 is t
 v1.8.0 also holds T2.6d's text. "T2.6c gap" is a point of T2.6c's list (`T2.6c-gaps.md` there),
 "T2.6c V" one that the rulings on that list added (`T2.6c-words.md` there), and "T2.9a V" one that the
 red team's first attack led to (`T2.9a-words.md` there). v1.9.0 is the third amendment (T2.9b).
-"T2.9a X" is a later point of the same file.
+"T2.9a X" is a later point of the same file. v1.10.0 is the fourth (T2.9b's supplement).
 
 | Version | Section | Change | Finding | Decision |
 |---|---|---|---|---|
@@ -431,6 +449,21 @@ red team's first attack led to (`T2.9a-words.md` there). v1.9.0 is the third ame
 | v1.9.0 | 7.1, 10.3 | eight readings of the analysis code that settle a confirmatory pair or test: the planned pairs and levels come from the lists, and a number that is not the design's refuses the test; a refused attempt is not one of the two failures; stop 12 asks about every pair of the list; which causes a note may carry; a later closing note needs a decision, and both outcomes are printed; a start that the guard refused; a training seed of `ppo` missing for another reason; attempts are counted afresh by arm | T3.7b, the code held against the text; stats, aud (events 3185, 3186) | D-0327 |
 | v1.9.0 | 4.1, 4.3, 4.8, 7.1, 7.5 (S7), 7.8, 9.5, 10.4, 10.10, 13.1, 13.2 | how a figure gets into the paper that does not come from the test or shift worlds: from official runs in four campaigns, which together hold every work that can be repeated from frozen files, each made once after a decision that lists it, with a label, and counted by the training run where one trains; as a count from the ledger; worked out from frozen files; and otherwise by the ID of the decision or report that records it, without its number, until Hari decides on design figures | T3.7b; aud, stats, rl (events 3172, 3180, 3182, 3186, 3187, 3225, 3226); T4.2d, T2.10 (events 3247, 3250); Q-041 | D-0366 |
 | v1.9.0 | 8.2, 13.1 | two more counts, on drawn SKUs whose elasticity rests on their department; a sentence beside the envelope if more than half of them do; env_spec 5.2's fourth fixed sentence; what the report leaves out under D-0329 | T2.4a r1 stats major 1; stats (events 3184, 3188) | D-0367 |
+| v1.10.0 | header, 10.10 (T3.5b, T3.6, T3.7f, T4.6, the integrity-auditor), 15, this changelog | the supplement's lines and rows | | D-0376, D-0381, D-0389, D-0372, D-0379, D-0380, D-0387 |
+| v1.10.0 | 10.3 (the cause) | an arm's programming error stays the cause of an episode, whatever came after it, stale runs aside; the closing note also names the decision that gave the cause of a last failure | stats (event 3566); event 3573 | D-0376, D-0381 |
+| v1.10.0 | 1 (H4's condition 1), 7.1 (an episode whose file somebody removed or changed; decisions on stops), 10.3, 10.4, 10.8, 13.2, 13.4 | such an episode of an arm that calls a model, or of policy-as-code, is not played again; a claim that involves its arm has to hold with the episode at its arm's lowest NS too, or at its highest, whichever speaks against the claim, with the arm's own errors scored beside it and without them, and H4's estimate too if `ppo` lost the episode; for the title a model is ahead without that episode or with it at its highest NS, each also tried with `ppo`'s own errors at its lowest NS; no claim reads a finished run of which a file is gone, and after a reviewed decision a new run takes its place, in which an episode whose record and answers are whole is played from file and any other is played anew if the arm's answers repeat | aud (events 3736, 3891); rl, stats (events 3768, 3769, 3816, 3824, 3890, 3892); events 3750, 3770 | D-0389 |
+| v1.10.0 | 7.1 (an arm's own errors), 13.4 | for the title a model counts as ahead if the test that favours it rejects on the episodes completed, also where its own errors take the claim away, or with the episodes that `ppo` lost to its own errors at its lowest NS | rl (event 3768); events 3756, 3770 | D-0389 |
+| v1.10.0 | 10.3 (a later closing note), 1 (H4), 7.5 (S5, S10, S15), 7.6, 11.1, 13.4 | once a score or a profit of the block had been read, a test, an estimate, an interval or a rerun gives a yes only if it does under every closing note, and a model ahead under any of them bars a directional title; what an earlier note said of a run that stayed, and what a note without an outcome said, still binds, all its entries together; 7.1's checks are no reading, and a note corrected before any reading binds nothing | stats (events 3566, 3567, 3618, 3676, 3734, 3769); aud (event 3736) | D-0376, D-0381, D-0389 |
+| v1.10.0 | 7.1 (after a simulator bug) | a new run is too early until the decision and its board review are both on file, and only a reviewed decision that says what had been seen sets it aside; if a score had been seen, a yes has to hold with both runs | stats (events 3566, 3676, 3734) | D-0376, D-0381 |
+| v1.10.0 | 7.1 (an arm's own errors), 7.2 (`T_k`) | two counts of pairs are printed | aud (event 3564) | D-0376 |
+| v1.10.0 | 4.7, 5.5, 9.4, 10.4, 10.5, 10.8 | a retry, or an episode that a budget stop broke off, plays from file the days that were already played; a model's last days without a reply or a timeout are asked anew, however the run ended; the reference planners and 10.8's reruns start from day 0 | aud (events 3565, 3674); rl (events 3570, 3619, 3677, 3733) | D-0376, D-0389 |
+| v1.10.0 | 10.4, 10.5, 7.1 (form of a note, stops 3 and 4, training runs, retried episodes), 13.1, 13.2 | a failure uses up the one retry only where days that somebody may have seen are drawn anew; from an episode's second failure on a decision gives the cause; leaving an episode missing needs Hari; the file of the run before takes the place of a lost one; the session logs are searched before every retry whose file is lost, and a model's call log is checked for calls that are missing and for replies that were changed | aud (events 3674, 3736, 3767); rl (events 3677, 3733, 3768) | D-0381, D-0389 |
+| v1.10.0 | 7.1 (official runs outside the test and shift worlds) | what may differ in a repeat; what the decision on a second training campaign says; both verdicts are printed | stats (event 3258); rl (events 3255, 3677) | D-0376 |
+| v1.10.0 | 7.2, 7.5 (S10, S11, S13), 7.6, 13.1 | what is held back for a group of fewer than ten SKUs, and what stands in its place | aud, stats (events 3501, 3534, 3644, 3654, 3676); Q-042 (event 3503) | D-0372, D-0379, D-0380 |
+| v1.10.0 | 4.5 | a model's earlier episodes count for 13.4 only if its new ones are incomplete | or (event 3582) | D-0376 |
+| v1.10.0 | 7.5 (S7) | which dev scores carry the label of a selection, and that a fall from dev to test is not read as a weakness of an arm | stats (event 3706); rl (event 3733) | D-0387 |
+| v1.10.0 | 4.10 (the check of the Poisson count) | the rule of 20 counts distinct item-stores, behind the share or behind the median | or T3.1 r3 J1; event 3710 | D-0383, D-0387 |
+| v1.10.0 | 1 (H4), 4.10 | seven runs of T3.1 are cited by their repeats from main, which have the same figures | or T3.1 r3 J2; event 3687 | D-0387 |
 
 ## 0. Notation
 
@@ -667,7 +700,8 @@ anything about stores outside the test set: three test stores support no such in
      `heuristic` (C2.1), and C2.1's estimate `Δ̄` is at least `δ`. If `ppo` lost an episode of C2.1's
      planned pairs to a programming error, the estimate has to be at least `δ` twice: as it is, and
      with every such episode scored as 7.1's condition for an arm's own errors says. This is the only
-     nominal test; H4 has no second one (8.4);
+     nominal test; H4 has no second one (8.4). If a block has more than one closing note, 10.3 holds
+     too, and 10.4 if `ppo` lost an episode to a removed file;
   2. **it declines:** the one-sided test that the per-pair slope is negative (8.4) rejects at `α` on
      both scales;
   3. **it has fallen below the smallest difference of interest by the outermost level:** the
@@ -727,11 +761,11 @@ anything about stores outside the test set: three test stores support no such in
   - So part of any change in `A_j` along elasticity may be this fixed assumption in H*, and not a trained policy
     adapting well. Which way it leans against `ppo` is not known before data: the trained policies do not observe the
     true elasticity either.
-  - On one small configuration with assumed rates and no trained policy (R-20261225-030856-0454d8), H*'s estimate for
+  - On one small configuration with assumed rates and no trained policy (R-20261228-060450-adf509), H*'s estimate for
     fast short-life items ran from about 0.8 of the true rate at `s_b` = 1/3 to about 1.1 at 3. At 3, and at no other
     level, the first version of H*, without the correction, earned more, by 735 an episode (se 127, 10 seeds) of about 28,000. That is a
     gap between two weak policies, not the size of H*'s weakness: at `s_b` = 3 and margin 0.35 the best grid price,
-    0.80 of list, earns 2.9 times list's gross profit a day with stock not limiting (R-20261225-032626-328cfb), and
+    0.80 of list, earns 2.9 times list's gross profit a day with stock not limiting (R-20261228-060706-0a09df), and
     H* kept fast medium-life items at list on 99.8% of days. So up is the direction in which H* is weaker.
   - 8.6 prints a sentence beside the result.
 
@@ -1622,9 +1656,9 @@ tuning, the cost rule, practice and policy-as-code.
     reference arms, are printed beside them. An episode that cannot be made again is missing (7.1); the
     earlier score never stands in for it. A model whose new episodes are incomplete stays one of the models
     that H1 must hold against; if its test cannot be made or does not reject, H1 is not supported against
-    it. The same holds for C5.2 of H5, and for each comparison of H3, whose `k` stays as it was. Where a
-    model's earlier episodes, scored with the repaired reference arms, put it ahead of `ppo` under H1, it
-    still counts as ahead for 13.4.
+    it. The same holds for C5.2 of H5, and for each comparison of H3, whose `k` stays as it was.
+    Where the new episodes of a model are incomplete and its earlier ones, scored with the repaired
+    reference arms, put it ahead of `ppo` under H1, it still counts as ahead for 13.4.
 
     If, before the first official run on test or shift worlds, Hari has approved a harness that can tell
     these runs from stale ones, they stay and are not made again.
@@ -1690,8 +1724,9 @@ same carry-over would also break the independence of pairs that the confirmatory
   - learned weights are read-only;
   - within-episode state, such as `pto`'s online estimate, a heuristic's counters or policy-as-code
     variables, starts empty each episode;
-  - language-model notes start empty (9.3), and no conversation, cached reply or provider-side session
-    carries over (D-0015 turns off prompt retention).
+  - language-model notes start empty (9.3), and no conversation, cached reply or provider-side
+    session carries over (D-0015 turns off prompt retention). A retry of the same episode (10.4) is
+    no other episode.
 - **The check.** The episode runner (`experiments/evaluate.py`) has an order-invariance test, written
   by test-engineer before the runner, test-first:
   - for each arm without model calls, run one dev world's episodes in two different orders;
@@ -1921,7 +1956,7 @@ D-0273).
 
 **How the class was developed.** It was redesigned twice before any calibrated world existed, D-0261
 and then D-0268, on one small configuration with assumed rates. Seven variants, (a) to (g), were
-played on it and all are reported (R-20261225-022402-5cefa8, R-20261225-023730-287b11). D-0268 was
+played on it and all are reported (R-20261225-022402-5cefa8, R-20261228-060206-8df500). D-0268 was
 written after the first run's profits had been seen. The triggers were two rules on estimates and
 dropped days, committed before that run. No further rule is tried on that configuration.
 
@@ -1972,7 +2007,7 @@ no expiry bands; only the overstock trigger can mark them down.
 **Constants of the class, never tuned:** `Λ_max` = 8, the floor `1/(2H)`, `H` empty days before a second look and its
 factor 2, and the Poisson count, in `V_i` and on sold-out days.
 
-**Worked numbers** (arithmetic on assumed values, run R-20261225-022832-8a8e30; `p` = 4, `g` = 0.35, `K` = 0.25,
+**Worked numbers** (arithmetic on assumed values, run R-20261228-060445-0e421f; `p` = 4, `g` = 0.35, `K` = 0.25,
 `n` = 4, `d` = 0, indices 2 to 5 allowed, `x = ρ SL / n`):
 
 - Poisson's `V_i` breaks even at `x` = 0.564. With average demand, `min(n, ρ SL Λ)`, it would break even at 0.343. Under
@@ -2085,7 +2120,7 @@ its cap, where any shortfall in demand spoils.
   r2). The paper keeps this parity argument in its baseline paragraph.
 - **A sold-out day still reads a little low** (prof-or G1 r2 m6; D-0268). Its demand is filled in from a Poisson count,
   and env_spec 5.1's demand varies more, so the estimate stays below the true rate, and further below the more often the
-  shelf runs out. On one small configuration with assumed rates (R-20261225-023730-287b11, not a result about any
+  shelf runs out. On one small configuration with assumed rates (R-20261228-060206-8df500, not a result about any
   store), short-life SKUs at 1 a day or more were sold out on 21.2% of days and read at 0.921 of their true rate. The
   version that dropped sold-out days (D-0261) read 0.616. `Δz` can offset it.
   - **The spread reads low too** (prof-or T3.1 r2 m1). A filled-in day carries its expected demand and no variation of
@@ -2093,7 +2128,7 @@ its cap, where any shortfall in demand spoils.
   - **How low the rate reads depends on dispersion, which every run so far assumes** (prof-or T3.1 r2 M2; D-0273). In
     arithmetic on the same configuration's rates, with a shelf that sells out on at most 20% of days, the median SKU at 1
     a day or more reads 0.91 (short life) and 0.92 (medium) at dispersion size 2, 0.75 and 0.72 at 0.5, and 0.54 and
-    0.54 at 0.25 (R-20261225-031607-952f3a). The check is under the case rule below.
+    0.54 at 0.25 (R-20261228-060701-77c4a9). The check is under the case rule below.
 - **No learning of a SKU's own price response.** Where a world's elasticity draw moves a SKU's static optimum, H* keeps
   the base index its book values give, giving up a static gain of a few per cent at typical draws. The paper states this beside H2 as a property of the class, not a fault of its
   tuning. The sales correction rests on the same book value: with a true elasticity of size `b`, a day charged at `m` reads `m^(b̂_i − b)` times its
@@ -2102,7 +2137,7 @@ its cap, where any shortfall in demand spoils.
     difference could be this gain. S13 (7.5) computes it on every test pair from the true
     parameters, through env_spec 14.3's record (D-0100), and prints it beside C2.1 with a fixed sentence.
   - **The size of the error in the correction,** on the same small configuration with elasticities drawn as env_spec 5.2 step 4 draws them, at an
-    assumed spread of 0.5 and no department loading (R-20261225-025624-2c43fe and R-20261225-025919-9ab2fa, not a result
+    assumed spread of 0.5 and no department loading (R-20261228-060259-8d9f3d and R-20261228-060711-d00f53, not a result
     about any store). `r` is true over book elasticity. Short-life SKUs at 1 a day or more: −3.0% of true demand on
     average for `r` below 0.833 and +4.2% above 1.2. Slower ones, whose base price sits below list nearly every day:
     −22.3% and +31.5%, and −28.0% to +59.6% at the ends.
@@ -2111,7 +2146,7 @@ its cap, where any shortfall in demand spoils.
     price-sensitive than book is almost never stocked.
   - **Under the elasticity shift** (prof-or T3.1 r2 M1; 8.1). `s_b` moves every true elasticity and no book value, so the
     correction is wrong in the same direction for every SKU. On the same configuration, elasticities at book times
-    `s_b`, attempt 0 (R-20261225-030856-0454d8, not a result about any store): over the episode's six 30-day blocks,
+    `s_b`, attempt 0 (R-20261228-060450-adf509, not a result about any store): over the episode's six 30-day blocks,
     short-life SKUs at 1 a day or more read 0.79 to 0.89 of their true rate at `s_b` = 1/3, 0.90 to 0.95 at 1 and 1.08
     to 1.12 at 3. The slower ones, priced below list nearly every day, fall to 0.72 in the last block at 1/3 and rise to
     1.45 at 3. The estimate does not grow without limit at any level: its largest rise from the third block to the
@@ -2123,7 +2158,7 @@ its cap, where any shortfall in demand spoils.
     all 10 seeds. At the other five levels and at `s_b` = 1 it earned 3,286 to 7,213 more. **That is
     a gap between two weak policies, not the size of H*'s weakness** (prof-or, ledger event 2213, point 1b). At `s_b` = 3 the best grid price for
     margin 0.35 is 0.80 of list, and with stock not limiting its gross profit a day is 2.9 times that of list (1.02
-    against 0.35 of list price per unit of list demand; arithmetic, R-20261225-032626-328cfb). H* cannot see this: it
+    against 0.35 of list price per unit of list demand; arithmetic, R-20261228-060706-0a09df). H* cannot see this: it
     keeps fast medium-life SKUs at list on 99.8% of days.
   - T2.4's fitted spread and loadings replace the assumed ones before the paper quotes a size.
 - **The public calendar is not used** (prof-or T3.1 r1 m1). Holidays, events and SNAP days are observed for `F` days
@@ -2151,7 +2186,7 @@ its cap, where any shortfall in demand spoils.
     elasticities, SKUs under 1 a day went from 1.00 of their true rate in the first 30 days to 0.84 in the last (short
     life), and from 0.95 to 0.73 (medium). The likely cause, not proved, is the case rule. A SKU that reads low by chance
     is dropped, gets few new stocked days and keeps the low reading, while a high reading is soon corrected.
-    - *For it* (R-20261225-032626-328cfb, exploratory, from the shift run's filed rows): medium-life SKU-episodes dropped
+    - *For it* (R-20261228-060706-0a09df, exploratory, from the shift run's filed rows): medium-life SKU-episodes dropped
       at least once fell by 0.29 (se 0.08), from 0.91 to 0.62, and those never dropped by 0.08 (se 0.06), from 1.02 to
       0.93. True demand was 1.01 and 0.99 of its mean, so weak demand is not the reason.
     - *Against reading it as proof:* being dropped is itself a sign of a low estimate. The two groups are mostly
@@ -2166,9 +2201,11 @@ its cap, where any shortfall in demand spoils.
     on the train and dev nominal worlds, a registered run reports for each perishable class the share of SKUs H* would
     order at their true rate although no allowed price pays at their fitted dispersion, and the median reading of the
     limit above. A share above 10% or a median below 0.80 in either class means the count is revisited by decision. The
-    share of SKUs reading under 0.80 is printed beside each median, since a median can hide them. If a class has fewer
-    than 20 SKUs in those worlds, one or two SKUs decide its share, so the counts are reported and prof-or rules. If the
-    count is not revisited, the figures are written here.
+    share of SKUs reading under 0.80 is printed beside each median, since a median can hide them. If
+    a class has fewer than 20 distinct item-stores behind its share, or behind its median, one or
+    two of them decide that figure, so the counts are reported and prof-or rules on it. An
+    item-store counts once, however many of those worlds hold it (D-0383). If the count is not
+    revisited, the figures are written here.
   - **A slow perishable's base price moves with its estimate** (prof-or T3.1 r2 m4). In the shift run at `s_b` = 1, SKUs
     under 1 a day changed base price 0.13 (short) and 0.31 (medium) times a week on average, and 0.85 times for the
     highest SKU. With markdowns they changed price 0.44 and 0.52 times a week, 2.69 at the highest. Short-life SKUs at 1
@@ -2377,8 +2414,10 @@ of 7.3:
   7.5) shows how much of each arm's score depends on such paths;
 - `peak_stock_value` and `mean_stock_value`;
 - clip counts `price_clips` and `order_clips`, for every arm;
-- for arms that call a model: fallback counts by type, the set-downs to Q_max (`order_qmax_setdowns`,
-  D-0178), served-model mismatches, `api_calls`, tokens and `cost_usd` per episode;
+- for arms that call a model: fallback counts by type, the set-downs to Q_max
+  (`order_qmax_setdowns`, D-0178), served-model mismatches, `api_calls`, tokens and `cost_usd` per
+  episode; for an episode with days from file (10.4), the cost per episode adds what the cited runs
+  booked for the days that were used;
 - for every arm, from the ledger: tuning attempts used, store-days used, and, for language-model arms,
   total tuning tokens and cost.
 
@@ -2441,8 +2480,8 @@ Every seed that runs is reported. No seed is replaced, dropped or added.
 ### 7.1 What enters the analysis
 
 - The input is every official run in the named campaigns, and every episode record in them. Nothing is
-  filtered except by the rules written here: undefined NS (5.4), and episodes not completed after a
-  retry (10.4). The latter include episodes whose retry also had a served-model mismatch (9.4). The
+  filtered except by the rules written here: undefined NS (5.4), and episodes not completed (10.4),
+  those with a second served-model mismatch (9.4) among them. The
   analysis reads the ledger up to its own start and prints the sequence number and hash of the last
   event it read.
 - **Row-count check.** The analysis asserts that the number of episode records per arm and campaign
@@ -2497,15 +2536,21 @@ Every seed that runs is reported. No seed is replaced, dropped or added.
     `RETRY 10.4 | arm=<arm> | failed=<run ID> | plays=<all, or all-but:<episode>,...> | cause=<word> | shown=<exit:<code>, infrastructure_failure, or log> | files=<ledger, lost, or sha256:<name>:<hash>,...>`
 
     REPLAY 10.5 and REPLAY 9.4 have the same fields. REPLAY 10.5 adds `answer=<question ID>`, and
-    REPLAY 9.4 adds `broke=<episode>`. An episode is written
-    `<world ID>/<evaluation seed>/<training seed, or ->`. `all` means every episode of the cited run.
-    The cause is one of `machine-lost`, `out-of-memory`, `disk`, `provider-outage`, `served-mismatch`,
-    `budget-stop`, `programming-error`. The first five belong to RETRY 10.4, `budget-stop` to REPLAY
-    10.5 and `programming-error` to REPLAY 9.4. The question that `answer` names has Hari's answer
-    before the note is filed, and the episode that `broke` names is one at which the cited run
-    failed. A note that breaks one of these does not count (stop 1). A note serves the first later
-    run of that arm that is an attempt and holds exactly those episodes. A note that does not fit
-    the form does not count. It can be put right only by a new note filed before the run starts.
+    REPLAY 9.4 adds `broke=<episode>`. RETRY 10.4 adds `decision=D-<number>` if the failure that it
+    cites is an episode's second or a later one under 10.4. An episode is written
+    `<world ID>/<evaluation seed>/<training seed, or ->`. `all` means every episode of the cited
+    run. The cause is one of `machine-lost`, `out-of-memory`, `disk`, `provider-outage`,
+    `served-mismatch`, `budget-stop`, `programming-error`. The first five belong to RETRY 10.4,
+    `budget-stop` to REPLAY 10.5 and `programming-error` to REPLAY 9.4. The question that `answer`
+    names has Hari's answer before the note is filed, the decision that `decision` names gives the
+    cause and is in the ledger before the note, and the episode that `broke` names is one at which
+    the cited run failed. A note that breaks one of these does not count (stop 1). A file that
+    counts as lost from some day on, and not before it (10.4), is written
+    `files=lost:<day>,sha256:<name>:<hash>,...` with that day, and what is said of `files=lost`
+    holds for it. A note serves the first later run of that arm that is an attempt and holds exactly
+    those episodes. If two notes fit one run, the later one counts; it too is filed before that run
+    starts, so that no cause is changed once a retry has been seen. A note that does not fit the
+    form does not count. It can be put right only by a new note filed before the run starts.
   - **Runs made on another machine.** For an imported run the start is the time in its run ID, compared
     with the note's time stamp. Its end is that time plus the seconds the harness recorded for it. Such
     a run counts as later than a note only if the note's sequence number is lower than that of the
@@ -2522,13 +2567,16 @@ Every seed that runs is reported. No seed is replaced, dropped or added.
     1. an attempt after the first without such a note, or, with or without a note, any attempt at a key
        that already had a completed episode, from a run that is not stale, when the attempt started;
     2. a note under 10.5 whose cited run shows no budget stop;
-    3. for an arm that plays one episode in each run, more than two attempts for one key that did not
-       end in a budget stop; for every other arm, more than two attempts for one key that did not
-       finish;
+    3. for an arm that plays one episode in each run, more than two attempts for one key that did
+       not end in a budget stop with their files kept; for every other arm, more than two attempts
+       for one key that did not finish; an attempt that ended in a failure which 10.4 does not
+       count, by the cause and the files that the next note names, is left out of both numbers;
     4. an episode on the brief's list without a completed record that counts, unless it has failed
-       twice, or once by a programming error, or 10.5, a decision under 10.4, or a decision that
-       resolved another of these stops, by the rule below, with the outcome that the episode is
-       missing covers it. An attempt that stop 1 refuses is not one of the two failures;
+       twice, as 10.4 counts, or once by a programming error, or 10.5, a decision under 10.4, or a
+       decision that resolved another of these stops, by the rule below, with the outcome that the
+       episode is missing covers it. An attempt that stop 1 refuses is not one of the two failures.
+       Whether the last failure counts is read from the decision that the closing note names (10.3,
+       10.4);
     5. a run whose arm in the ledger differs from its record's;
     6. for an arm that calls a model, a configuration or prompt whose hash is not the frozen one, or
        more than one of either under one name;
@@ -2559,7 +2607,10 @@ Every seed that runs is reported. No seed is replaced, dropped or added.
     stale, from the file given as its run's `--config`, and refuses a decision that is not in the
     ledger. A second completed episode without a note is a second look. It is reported, it is never
     used, and the first completed episode stands. This holds with a note too. An attempt without its
-    note is never used, even where no earlier attempt completed (10.4).
+    note is never used, even where no earlier attempt completed (10.4). The one exception is an
+    episode that is played again because a file of its finished run is gone or changed: 10.4's
+    decision takes the place of the note, and the new record counts, unless 10.4 says that it is not
+    used. No decision makes a record count from a run that 10.4 sets aside.
   - **The brief's list** is one file for each block of 10.3, committed, with its sha256 in a decision.
     Both files of `tier1-v1` are on record before that campaign's first official run, every other file
     before its block's first. T4.3's decision (9.6) is on record before the files of `tier1-v1` are, so
@@ -2582,11 +2633,23 @@ Every seed that runs is reported. No seed is replaced, dropped or added.
   - **After a simulator bug or a fault in a reference arm** (10.6, 4.5), the runs made stale are listed
     and counted apart. For an arm whose runs were made stale, attempts are counted afresh under the new
     freeze, if 10.6's decision and board review were on file before its first run. The analysis
-    judges this by arm: it refuses a new run of an arm that started before the decision, and refuses
-    the configuration if an old run of the same episodes is named neither as stale nor as standing.
+    judges this by arm: it refuses a new run of an arm that started before the decision and its
+    board review were on file, and refuses the configuration if an old run of the same episodes is
+    named neither as stale nor as standing. A new run that started too early is set aside only by a
+    decision that says whether any of its scores had been seen, which prof-stats and the
+    integrity-auditor review and Hari approves, and its scores are printed beside the later ones. If
+    any had been seen, each result is also worked out with the early scores in the place of the
+    later ones on the same episodes, and 10.3's rule for more than one closing note holds for the
+    two outcomes. Each of the two is worked out under every closing note that binds (10.3). A profit
+    counts as a score here. Where the two differ, the sentence is: "Some episodes were played again
+    before the decision on the repair and its review were on file, and a score or a profit of theirs
+    had been seen (`<decision>`). With those runs the result is `<classification>`, and with the
+    later ones it is `<other classification>`. We claim only what holds with both."
     For an arm whose runs stay (4.5), the count goes on.
-  - **What this cannot see:** a run in another clone or ledger, a process stopped on purpose and noted
-    as lost, and a training run repeated before its checkpoint was frozen. The paper prints, for each
+  - **What this cannot see:** a run in another clone or ledger, a process stopped or a file removed
+    on purpose and noted as lost, a file cut short where the harness recorded no end and neither a
+    provider's record nor `api_calls` shows it (10.4), and a training run repeated before its
+    checkpoint was frozen. The paper prints, for each
     arm, the attempts that did not finish and their causes, and, for each final training seed of `ppo`,
     `ppo-ref` (at each of its levels) and `sft-small`, how many training runs were started.
 - **What the analysis run declares.** Its `--inputs` are the runs whose records enter a result, and no
@@ -2640,8 +2703,9 @@ Every seed that runs is reported. No seed is replaced, dropped or added.
       files before any figure of the new run is used. In it `plays=all` means the whole training
       run, and the note serves the next start of the same version and training seed. It is not
       continued from a saved state, and no checkpoint, curve or score of a run that did not end ok
-      is used. 10.4 allows one retry; here a third or later start needs a decision first, which
-      gives the cause and says whether any score of that seed had been seen. No seed is left out or
+      is used. As from an episode's second failure on (10.4), a third or later start needs a
+      decision first, which gives the cause and which the note names; here it also says whether any
+      score of that seed had been seen. No seed is left out or
       replaced (4.3, 6). The paper gives the number of starts for each seed (above). The checkpoints
       that both runs reached are the same byte for byte, as the next point says of a repeat; if they
       are not, its rule on a mismatch holds.
@@ -2650,10 +2714,13 @@ Every seed that runs is reported. No seed is replaced, dropped or added.
       of 4.3 on a recorded bug fix: every affected seed is trained again from the fixed code. Apart
       from 10.6, this is the one reason to make a campaign's training again once it has ended ok in
       that campaign. The decision that a second campaign needs for such a fault names the bug and
-      the commit. The runs before the fix are listed with the reason, and none of their figures is
-      used.
-  - Where a run repeats an earlier dev run, its files are the same byte for byte, apart from fields
-    that hold a clock time, a duration or the memory used, the run's own ID and those of the runs it
+      the commit, the seeds it affects and how that was shown, and what had been seen of any seed's
+      curve or score. The runs before the fix are listed with the reason, and none of their figures
+      is used.
+  - Where a run repeats an earlier dev run, its files are the same byte for byte, apart from fields,
+    table cells and log lines that hold a clock time, a duration, the memory used or a value worked
+    out from one of these (an action, a count of days or a score is never such a value), the run's
+    own ID and those of the runs it
     reads, the commit it ran from, paths on the machine (its own folder and the random one of
     env_spec 14.5 among them), the host's name, the name of the campaign, what the runner writes in
     the official run alone (5.1: the trajectories, and `static_profit` for `naive`), and what 10.4
@@ -2661,7 +2728,8 @@ Every seed that runs is reported. No seed is replaced, dropped or added.
     prof-stats and the integrity-auditor review, names the cause. A bug in frozen code falls under
     10.6. Any other cause, such as a library or a machine, leaves the official run's figures in use,
     and the difference is printed beside them. Such a repeat is no tuning attempt (4.2) and no rerun
-    of T3.4's check (4.3), and every choice and verdict stays the one made on the earlier run.
+    of T3.4's check (4.3), and every choice and verdict stays the one made on the earlier run. If
+    the figures of the repeat would give another verdict, the paper prints both.
   - The figure is printed with "on development worlds", "on training worlds" or "from the
     calibration" beside it. A figure from constructed cases, such as the 20 cases in S14's sentence,
     names the cases instead. A learning curve from dev checkpoints and the count of flat ones carry
@@ -2722,13 +2790,20 @@ Every seed that runs is reported. No seed is replaced, dropped or added.
     over its seeds. A pair that is out for another reason, because NS is not defined on it (5.4) or
     the other arm has no episode there, stays out. If the favoured arm has no completed episode at
     that shift level, no lowest NS exists and the claim is not made. Both p-values and both
-    intervals are printed.
+    intervals are printed. The number of pairs on which a seed of `ppo` is missing for a reason
+    other than its own errors is printed beside both p-values.
   - If only the first test rejects, the claim is not made, the comparison is classified as if that test
     had not rejected, and the paper says, in the abstract too where the comparison is there: "On the
     episodes it completed, the test favoured `<arm>`. It no longer did once the `<n>` episodes that
     `<arm>` lost to its own errors were scored at its lowest result (`<estimate>`, `<level>` interval
     `<lo>` to `<hi>`), so we do not make the claim." Every rule that reads the classification, H4's
-    condition 1 and 8.5's categories included, reads it after this condition.
+    condition 1 and 8.5's categories included, reads it after this condition. The one exception is
+    the title: for 13.4 a model counts as ahead if the test that favours it rejects on the episodes
+    completed, also where its own errors take the claim away. The same holds if that test rejects
+    with the episodes that `ppo` lost to its own errors scored at `ppo`'s lowest NS and with their
+    pairs back in the set. If only that rejects, the results say: "With the `<n>` episodes that
+    `ppo` lost to its own errors scored at its lowest result, `<model>` would be ahead of these
+    policies, so the title claims no lead."
   - For a slope the sentences are instead: "On the episodes completed, the advantage was established to
     `<decline | rise>` as `<family>` moved `<direction>`, measured `<against each level's own reference
     gap | against the same pairs' gap without shift | both against each level's own reference gap and
@@ -2744,8 +2819,55 @@ Every seed that runs is reported. No seed is replaced, dropped or added.
     completed, the difference from `<arm>` was smaller than `<δ>`. This was no longer established once
     the `<n>` episodes that `<the arm or arms>` lost to their own errors were scored at the lowest
     result, so we do not claim it."
-- **Retried episodes.** The retry's result is used. The first attempt's NS, where one exists, is
-  listed next to it.
+- **An episode whose file somebody removed or changed** (10.4; the cause `file-removed`, 10.3). A
+  claim that involves its arm is made only if the same test, at the same `α`, also rejects with the
+  pair of every such episode back in the set and the episode scored at its arm's lowest NS where the
+  test favours that arm, and at its arm's highest NS where it favours the other. A secondary
+  interval is said to exclude zero (7.6) only if it also does so with these episodes scored in this
+  way, on the same side. A pricing claim holds for a source (S10) only if it does so in this way
+  too. For a slope both scores are tried at every level by itself, and the claim has to hold in
+  every combination.
+  - Which arm a test favours is as for own errors; an interval that excludes zero favours the arm in
+    front. The lowest and the highest NS are taken as for own errors too, among the completed
+    episodes of that arm on the comparison's planned pairs. A result of the removed episode itself
+    that is on file elsewhere counts among them, that of a retry which is not used (10.4) included.
+    If there are none, the claim is not made. Where a result of the removed episode stands only in a
+    run that is set aside (10.4), the decision that the episode is missing quotes it from a file
+    that still has its hash, and the analysis reads it there. Episodes that the favoured arm lost to
+    its own errors go in together with these, at its lowest NS, and the condition above still has to
+    be met by itself. This condition has to be met without them too. If both arms lost their episode
+    on a pair, each to a removed file or, for the favoured arm, to its own errors, the pair goes
+    back in with both scores. A pair that is out for any other reason as well stays out. Every
+    p-value and every interval is printed.
+  - For 13.4 a model counts as ahead if the test that favours it rejects with the pair left out, or
+    with the episode at that model's highest NS, in both cases without the episodes that it lost to
+    its own errors. Each of the two is also tried with the episodes that `ppo` lost to its own
+    errors scored at its lowest NS and with their pairs back in the set, and one of the four is
+    enough. Where the model's episode is scored at its highest NS, this includes a pair on which the
+    model's file was removed and `ppo` lost its episodes to its own errors: it goes back in with
+    both scores. If the test rejects with the episode at that NS but not with the pair left out, the
+    results say: "With the `<n>` episodes of `<model>` whose files had been removed or changed
+    (`<decision>`) scored at its highest result, `<model>` would be ahead of these policies, so the
+    title claims no lead." If it does so only with `ppo`'s episodes scored too, "and the `<m>` that
+    `ppo` lost to its own errors at its lowest" follows "highest result". If `ppo`'s alone are
+    enough, the sentence above on own errors stands in its place.
+  - If the test rejects only with these episodes left out, the claim is not made, the comparison is
+    classified as if the test had not rejected, and the paper says, in the abstract too where the
+    comparison is there: "On the episodes completed, the test put `<A>` ahead of `<B>`. It no longer
+    did once the `<n>` episodes of `<arm>` whose files had been removed or changed (`<decision>`)
+    were scored at its `<lowest | highest>` result (`<estimate>`, `<level>` interval `<lo>` to
+    `<hi>`), so we do not make the claim." If episodes of both arms, or own errors, went in, the
+    second sentence names each group. For a slope and for H4's condition 3 the sentences on own
+    errors above are used instead, each group named as here, with its scores. If practical
+    equivalence fails in this way, the paper says in place of 7.6's sentence: "On the episodes
+    completed, the difference from `<arm>` was smaller than `<δ>`. This was no longer established
+    once the `<n>` episodes of `<arm>` whose files had been removed or changed (`<decision>`) were
+    scored at its lowest and at its highest result, so we do not claim it."
+  - In 7.5 (S15 and the count of tests), in 7.6 (the order of the sentences, and how a rerun is
+    classified) and in (a) of 13.2 this condition is treated like the one above, with the highest NS
+    where this point has it.
+- **Retried episodes.** The result of the run that ended ok is used. An earlier attempt's NS, where
+  one exists, is listed next to it.
 
 ### 7.2 The confirmatory test
 
@@ -2855,8 +2977,10 @@ shift.
     its slopes, over the pairs that have an episode of it at every level, and its mean difference at
     the outermost level, over the pairs that have one there, each on both scales.
   - The 10 values `T_k`, the number of them above zero, and each seed's IQM are printed next to
-    every comparison that involves PPO. For a curve the number above zero is given for each of the
-    four, and the seed's IQM is that of its NS at the outermost level.
+    every comparison that involves PPO, except in the rows for which 7.6 holds the seed values back.
+    For a curve the number above zero is given for each of the
+    four, and the seed's IQM is that of its NS at the outermost level. Beside each `T_k` stands the
+    number of pairs it rests on.
   - The paper describes them in words, without an interval and without a claim.
 
 **Monte Carlo error** (prof-stats m3). When `n > 16`, the test is rerun with
@@ -2980,7 +3104,8 @@ follow the secondary wording of 7.6.
     arm's order target does not, so part of a decline here may be built into the design" (D-0353);
   - the transfer gap (8.8);
   - the LLM transfer set (8.10).
-- **S5** (robustness of the analysis), for every confirmatory comparison:
+- **S5** (robustness of the analysis), for every confirmatory comparison; if a block has more than
+  one closing note, 10.3 holds too:
   - recomputed with `NS_h` (D-0350). The same test at the same `α` and on the same pairs is rerun; a
     conclusion differs if the classification differs. The rerun is secondary. A conclusion that differs
     is worded as 7.6 says, "This depends on the normaliser: ...", with both results printed (7.6 says
@@ -3018,6 +3143,13 @@ follow the secondary wording of 7.6.
     winner's curse of its 8 selections; and the kept prompt's and attempt 0's scores on the guard's
     fresh dev pairs (9.5). They come from tuning runs, which are not official, so they stand here in
     the form of 13.2.
+  - The dev scores of `heuristic`, `pto`, `pac-A` and `pac-B` come from the pairs on which their
+    attempts were kept or dropped (4.2), so they carry the same label, each with its number of
+    attempts. The 10 final seeds of `ppo` are new, but their configuration was chosen on these pairs
+    with the tuning seed, and their row says so, with the number of attempts; the row of `sft-small`
+    says that it was chosen by dev score among `<n>` configurations (4.6). The dev worlds also
+    differ from the test worlds in store and window. So a fall from dev to test is not read as a
+    weakness of an arm, and the falls are not compared between arms.
 - **S10** (elasticity sources, env_spec 5.2): every confirmatory comparison, split three ways by the
   SKUs' elasticity source:
   - `data` (P11);
@@ -3029,9 +3161,20 @@ follow the secondary wording of 7.6.
   14.3. SKUs are independent (env_spec D-0035), so their profits add. This checks the rival
   explanation in 11.2 that clipping at the band edge exaggerates price response.
 
-  5.4's rules apply to each subset's own denominator: a pair with `D <= 0` on that subset is undefined
-  there, and small gaps on that subset are listed. Each subset's SKU count is printed beside its
-  results, since the edge subset may hold few SKUs (prof-stats r3, r4).
+  5.4's rules apply to each subset's own denominator: a pair with `D <= 0` on that subset is
+  undefined there, and small gaps on that subset are listed. The list by pair of a subset is held
+  back if the subset has one to nine SKUs, or if the list of such a subset would follow from it
+  (D-0372, D-0380). If the subsets with one to nine SKUs have fewer than ten between them, the list
+  of the smallest subset with ten or more is held back too; of two of the same size, the first in
+  the order `data`, `weak`, edge. In its place the public files give the number of pairs left out
+  for a `D` of 0 or less, the number with a small gap, and that the list by pair is held back
+  because the group has fewer than ten items, or, for a larger group, because the one of a group
+  with fewer than ten items would follow from it. The full list and, where 7.6 holds them back, the
+  10 seed values are in a closed file on the lab's Mac, which the integrity-auditor can open. S11
+  and S13 by source are printed for every source or for none: for none as soon as a source that has
+  items has fewer than ten (Q-042). The paper and the public files then say so, with each source's
+  number of items. Each subset's SKU count is printed beside its results, since the edge subset may
+  hold few SKUs (prof-stats r3, r4).
 - **S11** (the pricing share, 5.6, D-0073): on `P_test`, and on the dev pilot's pairs, with S10's
   split.
 - **S12** (exact re-scoring at P44 and P46; prof-or G1 M4, D-0087). At evaluation an arm receives no
@@ -3070,6 +3213,14 @@ follow the secondary wording of 7.6.
     naive-to-oracle gap over list prices on these test pairs, with stock not limiting (range `<lo>`
     to `<hi>`), computed from the worlds' true parameters. Class H* cannot learn that gain, by construction (4.10). C2.1's
     difference was `<Δ̄>`."
+  - **If one to nine SKUs have a drawn elasticity** (`data` or `weak`), S13's figures are held back
+    (D-0372) and stand in the closed file. In the place of the sentence above, beside C2.1, stands:
+    "Class H* cannot learn the gain of setting each SKU at its best static grid price, by
+    construction (4.10). How large that gain is on these test pairs is not public, because it rests
+    on `<n>` items with a drawn price elasticity; so we cannot say here how it compares with C2.1's
+    difference." If no SKU has a drawn elasticity, nothing is held back: S13 is then zero by
+    construction, up to the rounding of cents (env_spec 5.2), and is printed with its fixed
+    sentence.
   - **What it is not.** It is not an estimate of how much of C2.1's difference came from pricing. No
     arm's prices are read.
   - It is secondary and decides nothing.
@@ -3112,7 +3263,8 @@ follow the secondary wording of 7.6.
   comparison. A pair whose `D` before the tail is at or below 0 is left out as well, and the number
   of such pairs is printed. Stock is valued at cost each day, so no term is added. Under the
   fallback of 5.4, whose bound cannot be cut at a day, S15 is worked out on raw profit before the
-  tail, for the tests against zero only. Secondary and descriptive.
+  tail, for the tests against zero only. Secondary and descriptive. If a block has more than one
+  closing note, 10.3 holds too.
   - If the classification differs, the paper says: "This depends on the last `<four>` weeks of the
     episode: without them, the result is `<other classification>`." `<four>` is the length of the
     tail in weeks (4.7). Where 7.6 names the rerun, S15 is "the profit before the last `<four>`
@@ -3129,7 +3281,8 @@ follow the secondary wording of 7.6.
   arm's advantage to its prices, every result of the elasticity family, S8, and the
   price-plausibility label. Each such claim appears with S10's three-way split beside it. A pricing
   claim that holds for one source only says so. A claim holds for a source if its 95% interval there
-  lies on the same side of zero as the confirmatory result.
+  lies on the same side of zero as the confirmatory result. If a block has more than one closing
+  note, 10.3 holds too.
 - **S8** (pricing regime, env_spec P47): every frozen tier-1 arm (`naive`, `heuristic`, `pto`, `ppo`,
   `pac-A`, `pac-B`, `oracle`, `hindsight`) is run again under the constrained regime, on twelve
   worlds made from the test worlds (below), with seeds 0 to 9 (120 pairs), inside
@@ -3178,7 +3331,8 @@ follow the secondary wording of 7.6.
 ### 7.6 Wording rules for the paper
 
 - **Confirmatory.** "`a` is ahead of `b`" only if the one-sided test rejects at the family's `α`.
-  "No difference was established" if neither direction rejects; never "no difference".
+  "No difference was established" if neither direction rejects; never "no difference". If a block
+  has more than one closing note, 10.3 holds too, here and for the rules below.
 - **Practically equivalent** only if both equivalence tests reject at the family's `α`: the test that
   the difference is below `δ` (on `d_p - δ`) and the test that it is above `-δ` (on `d_p + δ`). This is
   TOST at one-sided `α`. With `α` = 0.025 it equals a 95% interval inside `(-δ, δ)`, which is more
@@ -3255,8 +3409,18 @@ follow the secondary wording of 7.6.
 - **Scope.** Confirmatory sentences carry the scope of section 1: "these trained policies, on the
   held-out test store-windows of the same assortment, in the simulator they were trained in". No
   sentence generalises from these policies to the training procedure (7.2; D-0062, as carried by D-0077).
-- Every number appears with its interval, the number of pairs and, for PPO, the 10 seed values, except
-  the crossings of categories R and M (8.5), which are printed as point estimates and named as such.
+- Every number appears with its interval, the number of pairs and, for PPO, the 10 seed values,
+  except the crossings of categories R and M (8.5), which are printed as point estimates and named
+  as such. There is a second exception (D-0379). The ten values by training seed of a result by
+  source (S10) are printed for every source or for none: for none as soon as a source that has items
+  has fewer than ten. Those of S14 are printed only if the items that S14 leaves out are none or at
+  least ten, each counted once over all test worlds. A row without them says: "the ten values by
+  training seed are held back, because the group has fewer than ten items", or, for a larger group,
+  "the ten values by training seed are held back, because those of a group with fewer than ten items
+  would follow from them". Beside it stands on how many of the ten training seeds the difference has
+  the sign of its mean. The count is taken from the unrounded values. A seed at exactly zero is on
+  neither side; if fewer than ten seeds have a value, their number is given. The row adds: "This
+  count shows the direction and not the size: one seed can make most of the mean."
 - **No "long-horizon" claim** (prof-advisor G1 M2). The SKUs are independent (env_spec D-0035), list
   prices are statically optimal by construction, and the horizon that matters may be about a lead time
   plus a shelf life rather than 180 days. So the paper does not call the problem long-horizon. It
@@ -4137,7 +4301,8 @@ so env_spec's per-SKU rule applies to every SKU.
       an answer that is no JSON the runner ends the process.
     - If the system ends the process, for want of memory for instance, 10.4 holds in the first
       attempt. If the system ends it in a retry, whatever ended the first attempt, that counts as
-      the policy's own doing: the retry goes on under the rule above and its episode is scored. The
+      the policy's own doing: the retry goes on under the rule above and its episode is scored. What
+      a retry plays on the days before the first attempt ended is 10.4's. The
       runner learns from the ledger that it plays a retry: a RETRY 10.4 note (7.1), filed before the
       run began, names this arm and this episode. It writes the note's sequence number into
       `result.json`, or null. In the loop of 9.8 the rule above applies at once. "The system ends
@@ -4509,20 +4674,62 @@ No agent who edits an arm's tuned file opens official test or shift outputs befo
   episode is excused only once Hari has declined, in a signed note that names the block, to raise
   the cap.
 - The integrity-auditor closes a finished block by a note in this ledger; where 10.8 has a closing note
-  for the block, it is that one. After that none of the block's episodes is played, except under 10.6.
+  for the block, it is that one. After that none of the block's episodes is played, except under
+  10.6, or to replace a finished record that was removed or changed (10.4) or whose run is set aside
+  there; a replaced record needs no new closing note, since none of the note's entries changes.
 - **The closing note.** Its first line reads:
   `CLOSED <block> | list=<sha256 of the brief's list> | excused=<none, or <episode>:<cause>,...>`, with
-  the causes of 7.1's notes and `not-run` for an episode that 10.5 leaves unplayed. There an episode is
+  the causes of 7.1's notes, `not-run` for an episode that 10.5 leaves unplayed, and `file-removed`,
+  in place of the last attempt's cause, for one whose file somebody removed or changed (10.4). There
+  an episode is
   written `<arm>/<world ID>/<evaluation seed>/<training seed, or ->`. In a note of 7.1 the arm stands
   in `arm=` and is left out. The world ID alone tells the pricing regime, the variant and the shift
-  level. The cause is that of the episode's last attempt. If a decision made the episode missing, the
-  decision's ID follows the cause: `<cause>+D-<number>`. Where none of the causes fits, the word is
-  `other`, and it needs a decision's ID. 7.1's condition for an arm's own errors reads the cause and
+  level. The cause is `programming-error` if any attempt at the episode ended by one (9.4), whatever
+  came after it, and otherwise that of the episode's last attempt. Attempts in runs that 10.6 made
+  stale do not count for this. If a decision made the episode missing, or else if one gave the cause
+  of its last failure (10.4), that decision's ID follows the cause: `<cause>+D-<number>`. Where none
+  of the causes fits, the word is
+  `other`, and it needs a decision's ID. 7.1's conditions for an arm's own errors and for a removed
+  file read the cause and
   not the decision. If a block has more than one closing note, the last one counts only if each
   after the first ends in `| after=D-<number>`, naming a decision filed before that note which says
-  what it corrects and whether any score of the block had been read. Without it the analysis stops.
-  If any score of the block had been read, that decision needs Hari's approval (12), and the
-  outcomes under the first closing note are printed beside those under the last.
+  what it corrects and whether any score or profit of the block had been read. Without it the
+  analysis stops. If any had been read, that decision needs Hari's approval (12), and the outcomes
+  under every closing note are printed beside each other. That one had been read is shown by the
+  decision, or by the ledger if an analysis run that gives scores or profits of the block had begun
+  before the later note and did not refuse; either is enough. 7.1's checks give none, so a run of
+  them does not show it. A test of 7.5, 7.6 or 8.5 then counts as rejecting only if it rejects under
+  each of them. Where they differ the paper says beside the result, in the abstract too where the
+  comparison is there: "The record of missing episodes was corrected after a score or a profit had
+  been read (`<decision>`). Under the closing note of `<date>` the result is `<classification>`, and
+  under that of `<date>` it is `<other classification>`. We claim only what holds under every note."
+  The same holds for every yes that is read from an estimate, an interval or a rerun: H4's condition
+  1 (section 1) needs its estimates to be at least `δ` under each of them; a rerun of S5 or S15, or
+  the second seed, gives a yes only if it gives it under each; a pricing claim holds for a source
+  (S10) only if it does under each; and a secondary interval is said to exclude zero (7.6) only if
+  it does under each, on the same side. For 13.4 no model may be established ahead under any of
+  them. A sentence on a rerun (7.6) that the abstract has under one of them stays there, with one
+  exception: if it gives a lead or a rise to the arm that 7.5 names first, which the main analysis
+  does not give, it stands in the abstract only if it would under each. The category of 8.5 is that
+  of the last note, and any other is named beside it.
+
+  A closing note that was corrected before any score or profit of its block had been read binds
+  nothing, here or below, and is not one of "each of them". If a comparison reads several blocks
+  that have more than one closing note, "each of them" means every combination of one note from each
+  block. A closing note under which the analysis stops has no outcome. It is named with the reason.
+  What it says of an episode's cause still binds: the outcome with all of its entries that differ
+  from those of the last note, taken together, is one more of those above. An entry is left out of
+  this where the records of the episode's runs show another cause or a completed episode that
+  counts, by the exit code, the `infrastructure_failure` flag or the status that the harness
+  recorded, as the integrity-auditor's check of the notes found. Such records cannot contradict
+  `file-removed`; only the search of 10.4 can.
+
+  If 10.6 reopened the block, this holds for the closing notes after the last reopening; earlier
+  outcomes, if any were computed, are printed as those before the repair. For an episode of a run
+  that stayed (4.5), what an earlier note said still binds: if a later note says otherwise, the
+  outcome with all entries of that earlier note that still bind, taken together and on the repaired
+  scores, is one more of those above. For such an outcome, here or in the paragraph above, the
+  paper's sentence says "with the entries of the closing note of `<date>`" in place of "under" it.
 - No score, no comparison and no summary of profits on test or shift worlds is computed before every
   block that it reads is closed. 7.1's checks print no score and are not held back, since a block
   cannot be closed without them. H2 reads block 1; H1 blocks 1 and 3; H3 blocks 1, 2 and 3; H4 blocks 1
@@ -4548,16 +4755,115 @@ No agent who edits an arm's tuned file opens official test or shift outputs befo
   one exception is a timeout of the retry after a transport error, which counts as transport (9.4,
   D-0209).
 - **What happens:**
-  - the episode that was being played is retried once, with the same seed, inside the same campaign
-    (4.1); what happens to the run's other episodes is said below. Leaving the retry out needs a
-    decision that gives the reason and what was on file, and it is reported;
+  - the episode that was being played is retried, with the same seed, inside the same campaign
+    (4.1). How often, and what happens to the run's other episodes, is said below. Leaving a retry
+    out needs a decision that gives the reason and what was on file, reviewed by prof-stats and the
+    integrity-auditor and approved by Hari, as 7.1 has it for a stop, and it is reported. A model
+    that its provider no longer serves is the ordinary case;
+  - **The days that were played stand.** In an official run the runner keeps, on disk and day by
+    day, every answer it has received in the episode that is being played, and for policy-as-code
+    every fallback day with its cause and every end of the process (9.4), and no profit. There is
+    one file for each episode, and it stays with the run. A retry of such an episode gives the arm
+    the same mornings from day 0, so that its state is rebuilt, but up to the last day with an
+    answer or a fallback on file it plays what is on file, whatever the arm answers now. From the
+    next day on it plays the arm's answers. For an arm that calls a model, the next point says from
+    which day on its calls are new. Before its first day it copies what it will play from file into
+    its own file, so that a further run finds all of it, however early this one ends. The same holds
+    for an episode that a budget stop broke off, when it is played again (10.5). The first attempt
+    means here the run that the note cites (7.1). If that run's files show that it ended before it
+    had such a file for the episode, the latest run before it, not stale, that has one takes its
+    place; if none has, the episode is played from day 0, and no file counts as lost. Finished
+    episodes of an arm that plays several in a run are not played from file when the run is played
+    again after a failure; they are played anew and must come back identical, as below.
+    - For an arm that calls a model, what is on file is its call log. A day is on file once its call
+      has ended as 9.4 counts it: with a reply, or as a timeout or a transport error for which no
+      reply came. The runner hands that outcome to the arm's code without a call, checks that the
+      prompt has the logged hash, and stops if it has not. A day whose call had not ended is asked
+      anew. After a served-model mismatch the calls are new from the day of the mismatch on. After
+      any other end of a run, a provider outage and a budget stop included, they are new from the
+      first of the last transport fallbacks, those that no reply and no timeout (as 9.4 counts it)
+      followed, and if there are none, from the first day that is not on file. The fallbacks before
+      them stand, and no day with a reply is asked again. Transport fallbacks from file go on
+      counting towards the outage limit above, so that no scored episode has more than a tenth of
+      its days lost in this way. The retry's own call log carries the lines from file too, each with
+      a charge of 0 and the ID of the run that made the call. `api_calls` and the tokens count them,
+      `calls_from_file` in `result.json` says how many they are, and `cost_usd` is what the retry
+      itself booked.
+    - For policy-as-code, the 5 seconds of 9.4 are not measured on the days played from file. A
+      process that ended on one of them in the first attempt is ended there again and started again
+      as 9.4 says. If it ends on such a day only now, or gives no answer within 60 seconds, a new
+      one is started on the next morning. That adds no fallback day and is not one of 9.4's two
+      ends, and the result gives the number of such days.
+    - The result gives the ID of the first attempt, the number of days played from its file and the
+      number of those on which the arm now answered otherwise. For an arm without model-written code
+      any such day stops the campaign until its cause is found. If the cause is the machine or a
+      library, the retry's record counts and the number is reported; a bug in frozen code falls
+      under 10.6. For policy-as-code the number is reported and nothing follows from it.
+    - If the file is lost, the latest run before it, not stale, that still has one takes its place,
+      and the days after the last one on that file are played anew; if none has, the retry is played
+      from day 0. The note says `files=lost`, the integrity-auditor checks that they are, and the
+      paper gives the number of such retries for each arm.
+    - `oracle`, `oracle-list` and `hindsight` are retried from day 0: their planners know the
+      parameters, and 10.8 checks that they repeat.
+  - **Which failures count towards the one retry.** A failure counts only if days that somebody may
+    have seen are then drawn anew. Two kinds do: a served-model mismatch, and any failure or budget
+    stop after which an arm that calls a model, or policy-as-code, plays days anew because its file
+    is lost. After any other failure the episode goes on in further runs, each with its own RETRY
+    10.4 note first, until it ends: from its file, or from day 0 for an arm whose answers repeat.
+  - **From the second failure of an episode on,** whatever its cause, a decision gives the cause,
+    and the next note names it (7.1). If the episode is then missing, the closing note names it
+    (10.3). A decision that leaves the episode missing is reviewed and approved like one on leaving
+    a retry out. Before any such decision the integrity-auditor searches the session logs for a
+    signal sent to the run's processes and for anything that cut its connection or removed or
+    changed its files. The same search is made, before the retry starts, for every note that says
+    `files=lost`.
+  - **A file that somebody removed or changed.** If played days or the record of an episode are lost
+    because a person or an agent removed or changed a file, and the arm calls a model or is
+    policy-as-code, that is a deviation (12). The episode is not played again, and a retry that was
+    played before this came to light is not used. The decision that leaves it missing says so, and
+    the closing note gives the cause `file-removed` (10.3). What a claim then needs is said in 7.1.
+    An arm whose answers repeat plays the same days again, so a removed file changes nothing in its
+    retry; T3.6 tests this for `ppo` before its freeze. If `ppo` does not repeat its actions there,
+    it is treated in this section like policy-as-code. H4's condition 1 (section 1) then also needs
+    its estimate to be at least `δ` with every episode that `ppo` lost to a removed or changed file
+    scored at the lowest NS that 7.1 takes for such a file, together with those that it lost to its
+    own errors. The same holds with the latter left out, and in S5's rerun of H4b (8.6). For the
+    title (13.4), an episode that `ppo` then loses to a removed or changed file is scored like one
+    that it lost to its own errors (7.1), but at the lowest NS that 7.1 takes for a removed file. It
+    is tried together with the episodes that `ppo` lost to its own errors and also without them, and
+    one way is enough. The results then say "of `ppo` whose files had been removed or changed
+    (`<decision>`)" for these episodes in place of "that `ppo` lost to its own errors", and name
+    both groups if there are both. 8.6's sentence on the second estimate of condition 1 does the
+    same, in place of "that it lost to its own errors". If the record of a finished episode of an
+    arm whose answers repeat was removed or changed and no copy with its hash is left, the episode
+    is not called missing. It is played again after a decision that prof-stats and the
+    integrity-auditor review and Hari approves, and the result must agree with every figure of the
+    episode that is still on file. That is no second look, and the decision resolves the stops of
+    7.1 that name it. A difference stops the campaign until its cause is found, as below. If the
+    cause is that the arm's answers do not repeat after all, the new record is not used. The episode
+    is then missing with the cause `file-removed`, and what this section says of policy-as-code
+    holds for the arm. For `ppo` that includes what is said above of H4's condition 1 and the title.
+  - **A run that is set aside.** If a file of an official run that ended ok and holds an episode of
+    a block (10.3) is gone or changed and no copy with its hash is left, no claim reads any record
+    of that run. After a decision that is reviewed and approved as above, its episodes are played
+    again in a new run, which takes its place. An episode whose record and answers lie in files that
+    still have their hash is played from file, as in a retry but to its last day, so that no call is
+    new. A further run of such an episode does the same, however the one before it ended. Any other
+    episode is played anew if the arm's answers repeat. Otherwise it is missing with the cause
+    `file-removed`, unless the search above shows another cause. If it does, and a result of the
+    episode is still in a file that has its hash, the decision quotes that result in the way that
+    7.1 says for a removed file. Every yes that involves the arm then also has to hold with the pair
+    back in the set and the episode at that result, beside whatever 7.1 asks for other episodes. For
+    the title (13.4) a model also counts as ahead if the test that favours it rejects in this way.
+    What is said above of agreement (`cost_usd` and the entries on days and calls from file apart),
+    of a difference and of 7.1's stops holds for each of them.
   - **before the retry starts,** the run-operator records a ledger note (`./h note --task <task>`)
     citing the failed run ID and its cause under this section. The analysis's uniqueness key (7.1)
     reads it. A retry without a prior note is a second look, and is never used (prof-rl G1 M3);
-  - both attempts stay in the ledger, and the retry's result is used;
-  - the first attempt's score, where it has one, is reported next to it (7.1);
-  - if it fails a second time, the episode is reported as not completed and is missing from the
-    analysis, listed under 7.1, with the sensitivity analysis of S5.
+  - every attempt stays in the ledger, and the result of the run that ended ok is used;
+  - an earlier attempt's score, where it has one, is reported next to it (7.1);
+  - after a second failure that counts, the episode is reported as not completed and is missing from
+    the analysis, listed under 7.1, with the sensitivity analysis of S5.
 - **A finished episode counts only from a run that the harness records as ok** (D-0260, D-0264, D-0289,
   D-0358).
   - **`llm-A`, `llm-B`, `llm-C`, `llm-A-practice`, `sft-small`, `sft-base`, `pac-A` and `pac-B`** play one
@@ -4579,13 +4885,13 @@ No agent who edits an arm's tuned file opens official test or shift outputs befo
     several. The brief of the campaign fixes, before its first run, which episodes go in which run and in
     what order, with the same grouping for each of these arms on the same pairs.
     - *After an infrastructure failure* the whole run is played again, with its ledger note first. The
-      failure counts against the episode that was being played, and against no other, unless the files
-      that would show which one are lost: then 7.1 counts it against every episode of the run.
+      failure is one of the episode that was being played, and of no other, unless the files that
+      would show which one are lost: then it is one of every episode of the run (7.1).
     - *After a programming error* (9.4) a new run plays all its episodes but the one that failed,
       with its ledger note first. This is not a retry of the failed episode.
     - *If the new run fails too,* the episode it was playing falls under the same two rules, and the
-      other episodes go into a further run, with its note first. An episode that has failed twice, or
-      once by a programming error, is reported as not completed. A finished episode may be replayed as
+      other episodes go into a further run, with its note first. An episode that has once failed by
+      a programming error is reported as not completed. A finished episode may be replayed as
       often as this needs, because each replay must come back identical.
     - *Identical* means, within 10.8's tolerance, every field except `run_id` of the episode record and,
       where the arm writes one, of its line in `by_sku.jsonl` (5.1), and every array of the trajectory
@@ -4595,9 +4901,32 @@ No agent who edits an arm's tuned file opens official test or shift outputs befo
       which `by_sku.jsonl` shows as solver status 1 (D-0289). Every other SKU must still come back
       identical. A difference in that SKU, and in the totals it enters, is listed and does not stop the
       campaign. The record of the run that ended ok is used, since both bounds are proven.
-    - *If the harness recorded no end for the failed run,* the ledger holds no hash of its files. The
-      note then gives the sha256 of its `episodes.jsonl`, `by_sku.jsonl` and `result.json`, or says that
-      they are lost, and the folder is committed before the new run starts.
+    - *If the harness recorded no end for the failed run,* whichever arm it played, the ledger holds
+      no hash of its files. The note then gives the sha256 of its `episodes.jsonl`, `by_sku.jsonl`,
+      `result.json` and, where it has them, its call log and the file of the days played in the
+      episode that was broken off, or says that they are lost, and the folder is committed before
+      the new run starts, apart from the files that D-0307 keeps out of git, whose sha256 the note
+      gives. The runner plays from a file only if its sha256 is the one in the ledger or in the note
+      that cites the file's run, and stops if it is not. For an arm that calls a model, the
+      integrity-auditor's check of the note also holds each reply on file against the provider's
+      record of that call (its ID, model and token counts), where the provider keeps one, before the
+      retry starts; a reply that does not match stops the retry, and so does a call in that record
+      that is not on file, the one under way when the run ended apart. The file then counts as lost
+      from the first such day on, and a new note, filed before the retry starts, says so (7.1). But
+      a reply that does not match, or a day that is missing before one that is on file, is not what
+      a failure of the machine leaves behind. The file then counts as changed by somebody (above),
+      and not as lost, unless the auditor's note shows another cause. Where the provider shows only
+      totals for a key and no single calls, the totals of calls and tokens for the run's hours are
+      compared with the sums of the logs on file for that key, in which a call that ended in a
+      transport error is left out unless the provider counts it, and a line from file always. If
+      they show more calls, the one under way apart, the file counts as lost from the day after its
+      last one on, and the auditor's note names the difference. If the calls agree and the tokens do
+      not, by more than timeouts and the call under way can explain, that counts as a reply that
+      does not match. In every case the number of calls in the call log, each second try counted and
+      a call that the budget refused left out, the one under way apart, is held against `api_calls`
+      in the run's `result.json`; if `api_calls` is higher, the file counts as lost from the day
+      after its last one on here too. The auditor's note says which of the two was done, or that the
+      provider shows neither.
   - No finished score is a reason to play, delay or leave out another episode. One that is never played
     is reported as not run.
 - A run that finished is never rerun, except under 10.6, in 10.8's sample and in the replays above
@@ -4607,9 +4936,10 @@ No agent who edits an arm's tuned file opens official test or shift outputs befo
 ### 10.5 The budget stop
 
 - If the API guard or a cap stops a campaign, the completed episodes stand.
-- Hari decides whether to raise the cap. If he does, the same pre-registered episodes are completed.
-  If he does not, the missing ones are reported as not run. An episode that had already failed once
-  also needs 10.4's decision on leaving out its retry. Hari's decision is made before any comparison
+- Hari decides whether to raise the cap. If he does, the same pre-registered episodes are completed;
+  one that was broken off keeps the days that were played (10.4). If he does not, the missing ones
+  are reported as not run. An episode that had already failed (10.4) also needs that section's
+  decision on leaving out its retry. Hari's decision is made before any comparison
   that reads the block is computed, and says whether any score or profit in it had been read.
 
 ### 10.6 A simulator bug found after G2
@@ -4643,11 +4973,13 @@ No agent who edits an arm's tuned file opens official test or shift outputs befo
   G4; (3) `shift-v1` without the arms that call a model, due at G6.
 - **Closing a set.** Once every episode on the brief's list for the set has a completed record that counts or is
   excused by 7.1's stop 4, the integrity-auditor closes the set by a note in this ledger. A set is closed
-  once, and none of its episodes is played in this ledger afterwards. Only 10.6 undoes this: the set,
+  once, and none of its episodes is played in this ledger afterwards, except to replace a finished
+  record (10.3, 10.4). A rerun of a run with a replaced record is compared, for that episode, with
+  the new record. Only 10.6 undoes this: the set,
   without its stale runs, is then closed and drawn from afresh. The report on the earlier draw stays, and
   the paper gives it beside the new one.
-- **Sample:** for each arm, `ceil(n_a/10)` of its `n_a` runs in the set that ended ok and are not stale
-  (10.6), as the ledger stands at the closing note.
+- **Sample:** for each arm, `ceil(n_a/10)` of its `n_a` runs in the set that ended ok, hold a record
+  that counts and are not stale (10.6), as the ledger stands at the closing note.
 - **Sampling seed:** the integer value of the first 16 hexadecimal digits of the hash of the first ledger
   event after the closing note that records the end of a run. The run may be of any kind, but not an
   imported one. So the runs that can be drawn are fixed before anyone knows the seed, and anyone can check
@@ -4658,8 +4990,9 @@ No agent who edits an arm's tuned file opens official test or shift outputs befo
   ledger, not in this one, so 7.1 does not count them and no result comes from them. A note by the
   integrity-auditor in this ledger, made when they end, gives the clone's commit and place; for every
   official run made in the clone, failed ones included, its run ID, its status and the ID of the run it
-  repeats; and the head hash of the clone's ledger after the last rerun, which covers the sha256 of every
-  file. The clone is kept until release.
+  repeats; and the head hash of the clone's ledger after the last rerun, which covers the sha256 of
+  every file. The clone is kept until release. A rerun plays every day anew, from day 0, and nothing
+  from file (10.4), also where the run that it repeats was a retry or a replay.
 - **Files that git does not hold** come from the lab's store. Frozen files, such as checkpoints, are copied
   into the clone before the first rerun, and the harness's freeze check compares them with the frozen hash.
   A filed trajectory is checked against the sha256 in its run's ledger entry before a rerun is compared
@@ -4681,7 +5014,8 @@ No agent who edits an arm's tuned file opens official test or shift outputs befo
   listed for the time limit of `hindsight`, were cut by the clock, failed, or could not be rerun.
   - A run takes the worst class among its episodes, in this order: failed; cut by the clock, or listed for
     the time limit; within the relative 1e-9; exact. It is listed for the time limit only if a figure of
-    such a SKU, or a total it enters, differs. A run could not be rerun if no rerun of it ended ok. The
+    such a SKU, or a total it enters, differs. A run could not be rerun if no rerun of it ended ok,
+    or if its own record was lost after the draw and not replaced (10.4). The
     first rerun that ends ok counts, and a later one never replaces it.
   - Every share is of the runs drawn, and no run is drawn in place of another. For `pac-A` and `pac-B` the
     number of days with the cause `time` in the arm's `n_a` runs is given beside it.
@@ -4757,20 +5091,22 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | T3.3a (baseline-engineer) | the Phase 2 pilot, after T2.12 and T2.9, before T3.5 and T3.6, with its fixed triggers (10.1); its first runs, of `naive`, `oracle` and `hindsight` only, reported before any compared arm plays a dev world, with the dev runs of the reference planners, and every figure that reads their folders, made by run-operator or calibration-analyst (10.1, D-0356); the bite check (8.9); the store realism checks of 13.5, from the pilot's own episodes; always, and before 13.5's spoilage sentences are printed, the count of `e_c` on attempt 0's 30 dev episodes, in a registered run by run-operator (10.1, 13.5) | prof-or; integrity-auditor; prof-stats |
 | T3.4 (rl-engineer) | the library cross-check and its agreement rule (4.3); the held-inputs rule of 4.3 in the single-file PPO and around the library PPO, applied to the feature map's un-normalised outputs before any normaliser, with `C` computed from T2.6's list for the network's layout and feature map; the trainer's record of `C_run`, and of `C_run` up to each dev checkpoint; the structural scales of 4.3's list for inputs in `C_run` (D-0168, D-0170); one evaluator, the same at every checkpoint and wrapping both the single-file and the library PPO in the cross-check (4.3, D-0170); the runner's `held_input_days`, `untrained_input_days`, `clip_input_days` and `clip_input_days_by_field` (5.1); unit tests that a held input is held at evaluation, that a normaliser never sees it move, that a feature built from `pipeline` and an unheld field sees the unheld value while a passed-through `pipeline` is held, that a moving input in `C_run` enters at its structural scale and never counts in a clip field, that a checkpoint uses `C_run` up to that checkpoint, that no evaluation updates the normaliser's statistics in either implementation, and that the four counts are right on a constructed episode; a record of attempt 0's layout, feature map, structural scales and normaliser constants (its epsilon and clip; every attempt's normaliser that divides by an estimated spread must clip, at no more than 10 normalised units, with a test of the bound), and of whether any input that is not held carries stock on order (D-0159, D-0168, D-0170, D-0172, D-0175) | test-engineer; prof-rl |
 | T3.5 (rl-engineer) | the attempt-0 hash recorded before the first run; the pilot run once, rerun only under 10.4, its official repeat apart (4.2, 4.3, 7.1); `E` from measured throughput, `σ̂²_train`, the flatness doubling (4.3). There is no seed rule: `K` = 10 is fixed | prof-stats; prof-rl |
-| T3.6 (lead) | the 30-attempt loops with the keep rules of 4.2; heuristic attempts from 6; every arm's attempt 0 at its recorded hash, PPO's being T3.5's file (4.2, 4.3); arm freezes; for `pto`, a record of whether the kept version still starts every episode with an estimate of zero for each event and SNAP effect, as 4.10 says of attempt 0 (D-0304); the audits at each freeze, including the hash check (4.1, 4.2, 8.8); the integrity-auditor reads each arm's source for files it opens and processes it starts; at PPO's freeze, a two-sided check: each frozen checkpoint's held set equals the rule's `C` for the frozen layout and feature map, and its `C_run` is recorded. It also records the frozen configuration's layout, its feature map, whether any input that is not held carries stock on order (the record 8.3, 8.6 and H4 read), its structural scales and its normaliser constants, and confirms that the frozen normaliser clips, at no more than 10 normalised units, if it divides by an estimated spread, and is not updated by any evaluation (D-0172, D-0175). A mismatch is a recorded bug fix, with the final seeds retrained before any test run and the count reported; `held_input_days` is 0 on every dev evaluation, and a non-zero day before any test run is handled the same way (4.3, D-0159) | prof-rl |
+| T3.5b (llm-engineer) | in the runner, after T3.5a, before the first official run that plays an episode and before T4.4 freezes `evaluate.py`: the days that were played stand, however many further runs an episode needs (10.4, 10.5), and for 10.8's reruns an argument under which nothing comes from file. Tests from test-engineer come first, among them a timeout and a transport fallback on file, an outage after an earlier fallback, a run ended by a signal during a run of transport fallbacks, a further run that ends before and after it has copied the file, a further run whose folder is gone while the run before it still has its file, a file that counts as lost from some day on, a third run after two failures, and a finished episode of a run that is set aside, played from file to its last day with transport fallbacks at its end | prof-rl; integrity-auditor |
+| T3.6 (lead) | the 30-attempt loops with the keep rules of 4.2; heuristic attempts from 6; every arm's attempt 0 at its recorded hash, PPO's being T3.5's file (4.2, 4.3); arm freezes; for `pto`, a record of whether the kept version still starts every episode with an estimate of zero for each event and SNAP effect, as 4.10 says of attempt 0 (D-0304); the audits at each freeze, including the hash check (4.1, 4.2, 8.8); the integrity-auditor reads each arm's source for files it opens and processes it starts; at PPO's freeze, a two-sided check: each frozen checkpoint's held set equals the rule's `C` for the frozen layout and feature map, and its `C_run` is recorded. It also records the frozen configuration's layout, its feature map, whether any input that is not held carries stock on order (the record 8.3, 8.6 and H4 read), its structural scales and its normaliser constants, and confirms that the frozen normaliser clips, at no more than 10 normalised units, if it divides by an estimated spread, and is not updated by any evaluation (D-0172, D-0175). A mismatch is a recorded bug fix, with the final seeds retrained before any test run and the count reported; `held_input_days` is 0 on every dev evaluation, and a non-zero day before any test run is handled the same way (4.3, D-0159); each of the ten checkpoints plays one 180-day episode twice through the runner, once with the machine loaded, and all actions are equal (10.4) | prof-rl |
 | T3.7a (stats-analyst) | the analysis code and its tests (7.7); H2's sensitivity record before T3.7 (7.8) | prof-stats |
+| T3.7f (stats-analyst) | before T3.7a freezes the analysis code: a programming error that stays the cause of an episode; what counts under more than one closing note, H4's condition 1 and 13.4's title included, with every combination of notes from several blocks, the entries of earlier notes that still bind, and a score or profit that the decision or the ledger shows to have been read (10.3); a model that 4.5 counts as ahead on its earlier episodes, for 13.4's title; one that is ahead on the episodes completed but not with its own errors scored, for the same title (7.1); one that is ahead only with the episodes that `ppo` lost to its own errors scored, without and with a removed file, and the sentence on it (7.1); the same where `ppo` lost them to a removed file, and H4's estimate with such episodes (10.4); an episode whose file somebody removed or changed: its cause, the lowest and the highest NS, a result of its own that only the decision quotes, own errors with it and left out, every combination of scores for a slope, 13.4's title, the sentences and 13.2's reason (7.1, 10.3); a run that is set aside: none of its records counts, those of the new run do if they agree with it, and a new record that is not used (7.1, 10.3, 10.4); a new run that started before the decision and its review, and the second outcome if its score had been seen (7.1); which failures stops 3 and 4 count, a file that counts as lost from some day on, the later of two notes for one run, and a note's `decision` (7.1, 10.4); the numbers of pairs beside `T_k` (7.2) and beside the two p-values (7.1). Each has a test on constructed inputs, written first; condition 1 and the title have one each, and so have a correction with only 7.1's checks before it, which binds nothing, and an earlier note with two entries that take a yes away only together, and so have a pair on which one arm failed by its own error and the other's file was removed, and a retry that is not used; the table in `docs/review_responses/T2.9b-supplement-round4.md` gives the result that each case of a lost episode must have | prof-stats; test-engineer |
 | T3.7 (run-operator) | `tier1-v1` with S8; the uniqueness key and retry notes (7.1, 10.4); the check that the ledger shows the `analysis` freeze and every `arm:*` freeze before the first `tier1-v1` official run (7.7, 10.1) | integrity-auditor |
 | T3.7 (blocks 1 and 2), T4.7 (block 3), T6.1 (blocks 4 and 5), T5.5 (block 6) (lead) | the brief's list of each block: one committed file, made by a committed script of T3.7a from the index of the worlds and the arms and seeds of 4.1, 6, 7.5 and 8, in the order of play of 10.4; before its sha256 enters a decision, the integrity-auditor checks that it holds every episode this protocol asks for, once, and no other, and it checks a later change in the same way; the decision comes before the first official run that 7.1 names (7.1, 10.4) | integrity-auditor |
 | the four campaigns of official runs outside the test and shift worlds (lead; run-operator makes the runs) | the decision that lists each campaign, reviewed before its first run, the four together complete (7.1); `train-v1`'s runs for the final policy after T3.6's loop for `ppo` and before its freeze; `dev-v1` after the arms' freezes and before H2's sensitivity record (7.1, 7.8; D-0366) | prof-stats; integrity-auditor |
 | T3.8 (stats-analyst) | the confirmatory analysis of 7.2 and 7.5, from the frozen code | prof-stats |
 | T3.9 (red-team) | the end-game and date checks for every arm, with the comparison of the kept version and attempt 0 for `heuristic`, `pto` and `ppo` (4.7, 11.2) | prof-rl |
 | T3.10, T4.7a, T6.1a (integrity-auditor) | reproduction of sets 1, 2 and 3: the sets, seeds, tolerance and report of 10.8 | prof-stats |
-| T3.10, T4.7a, T6.1a, and before T4.8 and any result of `sft-v1` or the transfer set (integrity-auditor) | the closing note of each of 10.3's six blocks; the cause of every retry and replay note checked against the cited run's files (7.1); how the loader let a mismatch through (7.1) | prof-stats |
+| T3.10, T4.7a, T6.1a, and before T4.8 and any result of `sft-v1` or the transfer set (integrity-auditor) | the closing note of each of 10.3's six blocks; the cause of every retry and replay note checked against the cited run's files (7.1); the search of the session logs before a decision on an episode's second or a later failure or on leaving one missing, and before every retry whose note says `files=lost`, its result on file before that retry starts; where the harness recorded no end, the check of a model's call log against `api_calls` and the provider's record or its totals before the retry, for replies that do not match and for calls that are missing, with a note of which was done (10.4); how the loader let a mismatch through (7.1) | prof-stats |
 | T4.2d (llm-engineer) | the arm's own process in every scored episode, with its files, its seed and the runner's record of it, the replay of the three reference arms' actions, and the static check's names for other processes (env_spec 14.5); what 9.4 calls a programming error in an arm without model-written code. The tests of env_spec 16, item 14, and those of the static check in item 24, come first, from test-engineer, with the red team's arm files among them (ledger event 2922). Records are compared in two steps: first both runners give the arm the same seed, and every record must be equal; then the new seed is switched on, and the owner of each registered check that played `pto` or `random` says in writing whether it rests on the exact draws. `profit_before_tail` in the episode record (5.1). Before T3.3a's first run and before T4.4 freezes `evaluate.py` (D-0309) | prof-rl; integrity-auditor |
 | T4.3 (llm-engineer) | the cost pilot on a train world; the cut step (9.6) | integrity-auditor |
 | T4.4 (llm-engineer) | prompt tuning with `c` = 0 and the fresh-dev guard (9.5); H1's sensitivity record (7.8) | prof-rl |
 | T4.5 (llm-engineer) | the reflection prompt's hash recorded before the first practice episode; episode e played with playbook e - 1; practice views built with `train=False`; each reflection call's input is the summary of the episode just played and the current playbook, nothing else; no summary in any other logged call, checked in the API logs (9.7, D-0149); the frozen playbook goes to T6.0's read at its freeze (9.7, D-0156); the runner produces 9.4's eight summary counts and, before the reflection call reads the summary, tests each against its own per-day log. `price_clips` and `order_clips` are also tested to equal exactly the episode's env_spec 6 clip flags in `info`, since under D-0178 the set-down to Q_max is not a clip. `order_qmax_setdowns` is tested against the parser's per-day log of replies above Q_max (D-0177, D-0178; prof-or T2.3b r4) | prof-rl |
-| T4.6 (llm-engineer) | the check of each file on its syntax tree, and what its process is refused, each with a test that tries it; all that 9.8 asks the instruction prompt to give, in `prompts/pac.md` before iteration 0; the no-peek test (9.8); in the runner, before T4.4 freezes `evaluate.py`, 9.4's rules on the policy's process, with `fallbacks.jsonl` | prof-rl |
+| T4.6 (llm-engineer) | the check of each file on its syntax tree, and what its process is refused, each with a test that tries it; all that 9.8 asks the instruction prompt to give, in `prompts/pac.md` before iteration 0; the no-peek test (9.8); in the runner, before T4.4 freezes `evaluate.py`, 9.4's rules on the policy's process, with `fallbacks.jsonl`; there too, the fallback days and the ends of the process on file, played by a retry (10.4), with a test, and no official run of `pac-A` or `pac-B` before that | prof-rl |
 | T4.8 (stats-analyst) | the end-game checks on language-model episodes, including the prompt loop's kept prompts, and on `pac-A` and `pac-B`, with the comparison of the kept version and attempt 0 (4.7) | prof-stats |
 | T6.0 (lead; the integrity-auditor files the audits) | the seal audits at each arm freeze, before T3.7, before T6.1, before each block's closing note and before G6 (4.1, 8.8), including the `train=True` small-configuration item (4.1); at `arm:llm-A-practice`'s freeze, the frozen playbook read against 9.2's list and 4.7's window end dates, and its count of distinct SKU labels (9.7, D-0156) | integrity-auditor |
 | T6.1 (run-operator) | the shift seed decision (8.7); the timing rule for cuts (10.9) | integrity-auditor |
@@ -4805,6 +5141,7 @@ governs. "Reviewer" means the task's named reviewers, plus those this protocol a
 | which language models and which comparisons count | those that T4.3's decision keeps; nothing later shortens the list (7.5) |
 | how high the cap of a model's run is | one rule for every arm that calls a model, stated with the brief's list (7.1) |
 | when a result on official runs may be computed | once the integrity-auditor has closed every block that it reads (10.3) |
+| which closing note decides, if one is corrected after a score or a profit was read | none alone: a yes needs every one of them, and a model ahead under any bars a directional title (10.3) |
 | whether an arm gains from the episodes that its own errors cost it | its claim has to hold with them scored at its lowest NS too, on the comparison's planned pairs (7.1) |
 | whether the paper says that a rerun changes a result, or could not check it | always, by one rule, whichever side it favours (7.6) |
 | whether a result reached only by filling in missing episodes stands in the abstract | only if the episodes that the arm it speaks against lost to its own errors are enough for it; for a slope or H4b, those of either arm (7.6) |
@@ -4937,7 +5274,8 @@ which counts come from the ledger instead (D-0366).
     (3.5); and the fourth, if there are one to four `data` SKUs or any `data` SKU rests on its
     department; with 8.2's count for the drawn SKUs, and its sentence if more than half of them do;
   - the S10 three-way split, beside every claim about pricing (7.5);
-  - S13's static-price gain that class H* forgoes, beside C2.1, with its fixed sentence (7.5);
+  - S13's static-price gain that class H* forgoes, beside C2.1, with its fixed sentence, or with the
+    sentence in its place where one to nine SKUs have a drawn elasticity (7.5; D-0372);
   - the number of item-stores whose fitted dispersion was below env_spec 5.1's floor and was set to
     it, counted apart for the train-and-dev and the test stores, with the direction of that bias: less
     dispersed demand, so a slightly easier store for every arm (D-0157); and the number set to the
@@ -4959,7 +5297,7 @@ which counts come from the ledger instead (D-0366).
   interval (7.3), their run IDs and the sentence each selected by its point estimate;
 - which framing rules of 13.5 applied, and why;
 - dev and test scores side by side;
-- failed and retried runs, first-attempt scores, and fallback counts;
+- failed and retried runs, the scores of earlier attempts, and fallback counts;
 - the deviations table;
 - cost and compute;
 - the limitations:
@@ -5114,8 +5452,10 @@ The outcomes:
   - "its episodes could not be made again";
   - "it was no longer served";
   - "the budget ran out";
-  - "its episodes failed twice";
+  - "its episodes twice lost days to technical failures";
   - "its episodes were lost to a programming error";
+  - "files of its episodes had been removed or changed (`<decision ID>`)", for such episodes in
+    place of the next reason;
   - "a decision left its episodes out (`<decision ID>`)";
   - "episodes of the trained policies or of the reference arms were missing on its pairs";
   - "the reference gap was not above zero on its pairs".
@@ -5142,7 +5482,9 @@ detectable difference is reported as "not distinguished", never as "equal" (7.8)
   - H2 is supported: these trained policies are ahead of both tuned classical arms (C2.1 and C2.2,
     at `α` = 0.0125);
   - no prompted model is established ahead of these trained policies under H1 (4.5 for a model whose
-    episodes could not all be made again);
+    episodes could not all be made again; 10.3 if a block has more than one closing note; 7.1 if a
+    model lost an episode to its own errors or to a removed file, or `ppo` one to its own errors;
+    10.4 if `ppo` lost one to a removed file);
   - if the title names prompting, H1 is supported.
 
   Otherwise a directional title changes, and Hari chooses the new one.
@@ -5375,7 +5717,7 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Bite check on dev | after the campaign only | also in the pilot on dev worlds, oracle only, report only (8.9) | new at G1 | prof-advisor G1 M4 | D-0091 |
 | H2's sensitivity | none | minimum detectable difference and equivalence power from dev pairs (7.8) | new at G1 | prof-stats G1 M1 | D-0090 |
 | Cut timing | none | only before the campaign's first official run (10.9) | new at G1 | prof-stats G1 M2 | D-0090 |
-| Uniqueness key and retries | campaign count | one completed episode per key; retries noted first (7.1, 10.4) | new at G1 | prof-rl G1 M3 | D-0090, D-0306 |
+| Uniqueness key and retries | campaign count | one completed episode per key; retries noted first (7.1, 10.4) | new at G1 | prof-rl G1 M3 | D-0090, D-0306, D-0376, D-0381, D-0389 |
 | T3.4 cross-check | agreement "within noise" | Welch equivalence at 0.05 against SB3 PPO (4.3) | fixed at G1 | prof-rl G1 M4 | D-0095 |
 | P44 and P46 | declined | exact re-scoring (S12) | registered at G1 | prof-or G1 M4 | D-0087 |
 | Seal audits | shift worlds, non-official runs | declared against loaded family for every run; shifted train and dev worlds (4.1, 8.8) | extended at G1 | prof-rl G1 B1 | D-0082, D-0089 |
@@ -5433,7 +5775,7 @@ condition of the freeze. If he overrules either, sections 1, 7.5 and 13 change b
 | Checkpoint, early stopping, evaluation action | not stated | final checkpoint; none; the mode | new | closes forking paths | D-0095 |
 | Order of freezing | "before the arm's test run" | every arm frozen before any test run (10.1) | made stricter | stops one arm's test results reaching another's tuning | D-0095 |
 | Reproduction tolerance | open | 10.8 | closed | | D-0095 |
-| Retries | "may be retried" | 10.4; timeouts never count | closed | prof-stats M5 | D-0095, D-0064, D-0306 |
+| Retries | "may be retried" | 10.4; timeouts never count | closed | prof-stats M5 | D-0095, D-0064, D-0306, D-0376, D-0381, D-0389 |
 | Fine-tuning budget | "set in the T5.1 memo" | the rule in 4.6 | closed by rule | the tier is decided at G4 (D-0011) | D-0095 |
 | Prompt attempts | 8 per model | the baseline plus 8, kept on any paired improvement that also gains before the tail | confirmed; keep rule changed in round 1 and in the third amendment | prof-rl major; T2.9a | D-0064, D-0309 |
 | Designer knowledge | not stated | every designer may know env_spec 5.1's form (4.8) | new in round 1 | prof-rl major | D-0064 |
