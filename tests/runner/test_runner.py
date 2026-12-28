@@ -138,7 +138,9 @@ def test_unstocked_sku_days_are_counted_by_class_for_every_arm(tmp_path, arm):
         return {c: int(sku_days[:, classes == c].sum()) for c in ("short", "medium", "non_perishable")}
 
     want = by_class(empty & none_due & no_order)
-    if arm == "random":  # its orders depend only on the seed, so it can show that this world tells wrong counts apart
+    # random's orders depend only on its seed, so it can show that this world tells wrong counts apart. It does with the
+    # evaluation seed 100 itself, which the arm got when this was written, and with the seed that T4.2d gives it for 100.
+    if arm == "random":
         assert min(want.values()) > 0 and len(set(want.values())) == 3, want
         last_night = np.vstack([ep.record["on_hand_initial"], ep.record["on_hand_end"][:-1]]) == 0
         for wrong in (empty & no_order, empty & none_due, last_night & none_due & no_order):
